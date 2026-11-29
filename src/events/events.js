@@ -792,6 +792,15 @@ export const unvaultingCountdown = "GWS1";
 export const unvaultingLevel = "GWLevel";
 export const unvaultingEvent = "GWS0";
 export const unvaultingAfter = "PGW";
+// The Final Showdown (9.40 and 9.41; events/finalshowdown.js has how they play it), plain names: Athena_POI_Foundations'
+// BP_Generic_TimerManager watches CDTime (the sky platforms' countdown holograms), BP_CattusDoggus_Scripting watches CVD1 (the
+// lead-up, which ends at the event), CVDL (streams in DoggusCattus, the fight's level) and CVD0 (the fight, from its start),
+// and BP_CatFoundationManager reads PCVD (after the fight: Pressure Plant's foundations as the fight left them).
+export const finalShowdownCountdown = "CDTime";
+export const finalShowdownLeadUp = "CVD1";
+export const finalShowdownLevel = "CVDL";
+export const finalShowdownEvent = "CVD0";
+export const finalShowdownAfter = "PCVD";
 export const highStakes2018 = "HighStakes2018";
 export const ltmHeist = "EventFlag.LTM_Heist";
 const build40 = 4039451;

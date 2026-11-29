@@ -9,7 +9,7 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // with Update v9.41 (23 July); its Jetpack: "July 20th 2019: Temporarily unvaulted ... after The Final Showdown" (2:00 to
 // 2:05 PM ET, 18:00 to 18:05 UTC). So the calendar serves the flag from the event's end to 9.41's day (events/datedflags.js
 // jetpack940; 🟡 00:00 UTC on the 23rd), the admin's times, or off, and the switch serves it always or never
-// (events/season4flags.js). The Final Showdown itself is the game server's (BP_CattusDoggus_Scripting), not a calendar flag.
+// (events/season4flags.js). The Final Showdown itself is events/finalshowdown.js's.
 export const jetpack940Event = datedEvent("jetpack940");
 
 export function jetpack940States(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {

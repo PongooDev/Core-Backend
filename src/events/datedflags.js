@@ -4,7 +4,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
-  worldCupBattleBus } from "./events.js";
+  worldCupBattleBus, finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -314,6 +314,20 @@ const overtime941End = season9EndDay;
 // to the birthday, then the birthday bus with the birthday.
 const birthday941At = Date.parse("2019-07-25T00:00:00.000Z");
 const worldCupBus941At = Date.parse("2019-07-23T00:00:00.000Z");
+// 9.40's Final Showdown (events/finalshowdown.js has how 9.40 and 9.41 play it and the sources): 20 July 2019, 2 PM ET (18:00
+// UTC) by the Fortnite Wiki and the press.
+// - CDTime and CVD1, the sky platforms' countdown and the lead-up, from Update v9.40's day (17 July; 🟡 00:00 UTC, the day the
+//   platforms' countdown is reported) to the fight: both count to their activeUntil.
+// - CVDL (DoggusCattus streamed in) from the lead-up's last 30 minutes (BP_CattusDoggus_Scripting's own 30-minute mark: the
+//   final circle over Pressure Plant, the time of day; 🟡 no source gives Epic's) to the fight's end.
+// - CVD0, the fight: its sequence (Cattus/CattusDoggus, playback 112000 to 7507200 at 24000 ticks a second) is 308 s long,
+//   played from its TimeSinceBegin; it ends with it, so a match that starts later doesn't play the sequence past its end.
+// - PCVD, after: Pressure Plant's foundations as the fight left them, from the fight's end to the season's end.
+const finalShowdownAt = Date.parse("2019-07-20T18:00:00.000Z");
+const finalShowdownCountdownAt = Date.parse("2019-07-17T00:00:00.000Z");
+const finalShowdownLevelAt = finalShowdownAt - 30 * 60000;
+const finalShowdownSequenceMs = 308000;
+const finalShowdownEnd = finalShowdownAt + finalShowdownSequenceMs;
 // 8.51's Unvaulting (events/unvaulting.js has how 8.51 plays it and the sources). The Fortnite Wiki's Unvaulting: 4 May 2019,
 // 2:00 to 2:05 PM ET (18:00 UTC); its Vault: "April 30th 2019: An orange hologram appeared above one of The Vault rune
 // slots. May 1st 2019: The fifth rune has appeared above the Volcano ... May 3rd 2019: The fifth and final rune has entered
@@ -616,6 +630,14 @@ export const datedEvents = [
       step("birthday", "The 2nd Birthday: its challenges, cakes and Battle Bus", [anniversary2019BR, birthday941CalendarEvent, birthdayBattleBus2nd],
         birthday941At, season9EndDay)
     ] },
+  // 9.40's Final Showdown (events/finalshowdown.js; 9.41 has only its "after" step on Epic's dates): the countdown, the fight's
+  // level, the fight and the island after it. "Start now" (or any time on the fight's step) plays it then, on 9.41 too.
+  { id: "finalShowdown", name: "The Final Showdown (9.40, 9.41)", season: 9, flag: finalShowdownEvent, anchor: "event", parts: 4, steps: [
+    step("countdown", "The sky platforms' countdown to the fight", [finalShowdownCountdown, finalShowdownLeadUp], finalShowdownCountdownAt, finalShowdownAt),
+    step("level", "The fight's level streamed in", [finalShowdownLevel], finalShowdownLevelAt, finalShowdownEnd),
+    step("event", "The Final Showdown: the mech against the monster", [finalShowdownEvent], finalShowdownAt, finalShowdownEnd),
+    step("after", "After the fight: Pressure Plant as the fight left it", [finalShowdownAfter], finalShowdownEnd, null)
+  ] },
   // 8.51's Unvaulting (events/unvaulting.js): the fifth rune, the countdown, the event and the island after it. "Start now"
   // (or any time on the event's step) plays it then, the steps before it at Epic's spacing.
   { id: "unvaulting", name: "the Unvaulting (8.51)", season: 8, flag: unvaultingEvent, anchor: "event", parts: 6, steps: [
