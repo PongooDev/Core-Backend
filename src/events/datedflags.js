@@ -3,7 +3,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   festivusCountdown, festivusLevel, festivusShow, iceKingClock, iceKingCountdown, iceKingCountdownCheck, iceKingIceLegion, iceKingLeadUp, iceKingLoadLevel, iceKingLoadSequence, iceKingStorm, iceKingStormPast,
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
-  unvaultingDay, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup } from "./events.js";
+  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -207,6 +207,12 @@ const blockBuilds910 = [["2019-05-09", "Swash-buckling Seas, by TheBoneRattler"]
 // wiki's next build, 18 June, is 9.30's). 9.20 came out mid-season, so its first build is up from the lap's first day, as
 // 9.10's.
 const blockBuilds920 = [["2019-05-09", "Firebase Omega, by DrDoofenschmerz"], ["2019-06-12", "Mythical Mayhem, by TeamFusion"]];
+// 9.40 (CL-7315705, Update v9.40, 17 July 2019): Athena_POI_Foundations' SLAB_1 streams Athena/Maps/Block/8_30's
+// Block_25x25_CordialCourtyard ("Cordial Courtyard", GonzoTheWizard), SLAB_2 its Llama Sphinx (Prudiz), SLAB_3 and SLAB_4
+// the blank Block (not served). The Fortnite Wiki's The Block: Cordial Courtyard "brought back" on 17 July 2019 (Update
+// v9.40's day), Llama Sphinx on 24 July (Update v9.41's; 9.40's paks already have it, as 9.20's had Mythical Mayhem), on to
+// the season's end. 9.40 came out mid-season, so its first build is up from the lap's first day, as 9.30's.
+const blockBuilds940 = [["2019-05-09", "Cordial Courtyard, by GonzoTheWizard"], ["2019-07-24", "Llama Sphinx, by Prudiz"]];
 // The Block's 9.30 rotation (Fortnite Wiki, The Block, Update v9.30) matches the four placed foundations in order.
 // Looming Llama returned June 18 and fills earlier replay days as in 9.20. The dates have no recorded switch hour.
 const blockBuilds930 = [["2019-05-09", "Looming Llama"], ["2019-06-25", "Harmony Hotel"],
@@ -286,6 +292,10 @@ const hordeRushEnd = Date.parse("2019-06-20T00:00:00.000Z");
 export const fourteenDaysSummerAt = Date.parse("2019-06-25T13:00:00.000Z");
 const fourteenDaysSummerEnd = Date.parse("2019-07-16T00:00:00.000Z");
 const summerDayMs = 24 * 60 * 60 * 1000;
+// 9.40's Jetpack (events/jetpack940.js): from The Final Showdown's end, 20 July 2019 18:05 UTC (2:05 PM ET), to Update
+// v9.41's day, 23 July (🟡 00:00 UTC).
+const jetpack940At = Date.parse("2019-07-20T18:05:00.000Z");
+const jetpack940End = Date.parse("2019-07-23T00:00:00.000Z");
 // 8.51's Unvaulting (events/unvaulting.js has how 8.51 plays it and the sources). The Fortnite Wiki's Unvaulting: 4 May 2019,
 // 2:00 to 2:05 PM ET (18:00 UTC); its Vault: "April 30th 2019: An orange hologram appeared above one of The Vault rune
 // slots. May 1st 2019: The fifth rune has appeared above the Volcano ... May 3rd 2019: The fifth and final rune has entered
@@ -474,6 +484,8 @@ export const datedEvents = [
     steps: blockSteps(blockBuilds920) },
   { id: "block930", name: "The Block's community builds (9.30)", season: 9, flag: blockSlab(1), anchor: "slab1", parts: 4, modes: blockModes,
     steps: blockSteps(blockBuilds930) },
+  { id: "block940", name: "The Block's community builds (9.40)", season: 9, flag: blockSlab(1), anchor: "slab1", parts: 2, modes: blockModes,
+    steps: blockSteps(blockBuilds940) },
   // 7.20's Ice King (events/icestorm.js): steps that overlap, each a calendar name's own window. Held "before" the event by
   // default (the sphere over Polar Peak and the default modes) until the admin starts it ("Start now", a time, or Epic's
   // dates on the replay); its storm switches Solo, Duos and Squads to the Ice Storm's (events/ltms.js fromIceStorm).
@@ -556,19 +568,23 @@ export const datedEvents = [
       step("challenges", "The Downtown Drop Challenges", [ltmVigilante, downtownDropCalendarEvent], downtownDropAt, downtownDropEnd)
     ] },
   // 9.21's Horde Rush Challenges (events/horderush.js): one step, the flag and the schedule's calendar event.
-  { id: "hordeRush", name: "the Horde Rush Challenges (9.21, 9.30)", season: 9, flag: ltmMash, anchor: "challenges", parts: 1,
+  { id: "hordeRush", name: "the Horde Rush Challenges (9.21 – 9.40)", season: 9, flag: ltmMash, anchor: "challenges", parts: 1,
     challenges: "Schedule_LTM_Mash", steps: [
       step("challenges", "The Horde Rush Challenges", [ltmMash, hordeRushCalendarEvent], hordeRushAt, hordeRushEnd)
     ] },
   // 9.30's 14 Days of Summer (events/fourteendayssummer.js): the challenges' flag and calendar event for the whole event,
   // and each day's unvaulted weapon for its day.
-  { id: "fourteenDaysSummer", name: "the 14 Days of Summer (9.30)", season: 9, flag: ltm14DaysOfSummer, anchor: "challenges", parts: 2,
+  { id: "fourteenDaysSummer", name: "the 14 Days of Summer (9.30, 9.40)", season: 9, flag: ltm14DaysOfSummer, anchor: "challenges", parts: 2,
     challenges: "Schedule_14DaysOfSummer", steps: [
       step("challenges", "The 14 Days of Summer: a challenge a day", [ltm14DaysOfSummer, fourteenDaysSummerCalendarEvent],
         fourteenDaysSummerAt, fourteenDaysSummerEnd),
       ...Array.from({ length: 14 }, (_, index) => step(`unvault${index + 1}`, `Day ${index + 1}'s unvaulted weapon`,
         [unvaultingDay(index + 1)], fourteenDaysSummerAt + index * summerDayMs, fourteenDaysSummerAt + (index + 1) * summerDayMs))
     ] },
+  // 9.40's Jetpack (events/jetpack940.js): one step, the flag.
+  { id: "jetpack940", name: "the Jetpack's return (9.40)", season: 9, flag: jetpackFlag, anchor: "jetpack", parts: 1, steps: [
+    step("jetpack", "The Jetpack is back in the loot", [jetpackFlag], jetpack940At, jetpack940End)
+  ] },
   // 8.51's Unvaulting (events/unvaulting.js): the fifth rune, the countdown, the event and the island after it. "Start now"
   // (or any time on the event's step) plays it then, the steps before it at Epic's spacing.
   { id: "unvaulting", name: "the Unvaulting (8.51)", season: 8, flag: unvaultingEvent, anchor: "event", parts: 6, steps: [

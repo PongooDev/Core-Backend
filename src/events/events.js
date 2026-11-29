@@ -575,6 +575,17 @@ export const activeStorms = "EventFlag.ActiveStorms";
 // EventFlag.LTM_14DaysOfSummer and CalendarEvent_Season9_14DaysOfSummer (Schedule_14DaysOfSummer and its bundle), and
 // EventFlag.Unvaulting.Day1 to Day14 (Balance/ItemsForEventMapping: the day's unvaulted weapon in the loot, and a map
 // sublevel each). Season 9's lobby, Wargames, Tales of Beyond and Beyond the Stellar Horizon run on.
+//
+// 9.40 (CL-7315705, Update v9.40, 17 July 2019): 9.30's 81 names (the same byte scan, 597,952 files; the keychain opens
+// all its keyed paks but pakchunk1002) and seven more: EventFlag.Jetpack (Balance/ItemsForEventMapping: the Jetpack in the
+// loot, the Fortnite Wiki's "July 20th 2019: Temporarily unvaulted ... after The Final Showdown", events/datedflags.js
+// jetpack940), and Update v9.41's, which 9.40's paks already hold: EventFlag.LTE_S9_Overtime and
+// CalendarEvent_Season9_Overtime (Season9_OT_Schedule, the wiki's "available from July 23rd 2019"),
+// EventFlag.Anniversary2019_BR and CalendarEvent_Anniversary2019_BR (Schedule_Birthday2019_BR, "from July 25th 2019"),
+// EventFlag.BirthdayBattleBus2nd and EventFlag.WorldCupBattleBus (Items/Events/Athena/BR_Decor_BirthdayBus_2nd and
+// BR_Decor_WorldCupBus). Update v9.41 came out on 23 July 2019, so Epic served those on 9.41, not 9.40: they aren't
+// served here (as 8.50 doesn't serve 8.51's Overtime Challenges, events/extracredit.js). Season 9's lobby, Wargames, Tales
+// of Beyond and Beyond the Stellar Horizon run on, and Save the World's 2nd Birthday (birthday2019) is 9.40's own.
 export const ltm14DaysOfFortnite = "EventFlag.LTM_14DaysOfFortnite";
 export const ltmWinterDeimos = "EventFlag.LTM_WinterDeimos";
 export const lteFestivus = "EventFlag.LTE_Festivus";
@@ -604,6 +615,10 @@ export const ltmMash = "EventFlag.LTM_Mash";
 // 9.30's 14 Days of Summer (events/fourteendayssummer.js): its challenges' flag and each day's unvaulted weapon's.
 export const ltm14DaysOfSummer = "EventFlag.LTM_14DaysOfSummer";
 export const unvaultingDay = (day) => `EventFlag.Unvaulting.Day${day}`;
+// 9.40's Jetpack in the loot (events/datedflags.js jetpack940).
+export const jetpackFlag = "EventFlag.Jetpack";
+// 9.40's Save the World 2nd Birthday (events/birthday2019.js).
+export const birthday2019 = "Birthday2019";
 export const frostnite = "EventFlag.Frostnite";
 export const frostnite2018 = "Frostnite2018";
 export const blockbuster2018 = "Blockbuster2018";
@@ -801,6 +816,7 @@ const build910 = 6639283;
 const build920 = 6822798;
 const build921 = 6922310;
 const build930 = 7095426;
+const build940 = 7315705;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -855,15 +871,19 @@ const events = [
   { name: lobbySeason7, flag: lobbySeason7, firstBuild: build700, lastBuild: build740 },
   // 8.00's (above): Season 8's lobby background, the frontend's lobby map (LobbyBG_Season8); 8.20's to 8.51's too.
   { name: lobbySeason8, flag: lobbySeason8, firstBuild: build800, lastBuild: build851 },
-  // 9.00's (above): Season 9's lobby background (LobbyBG_Season9), and the Fortbytes' event; 9.01's to 9.30's too.
-  { name: lobbySeason9, flag: lobbySeason9, firstBuild: build900, lastBuild: build930 },
-  // 9.00's Wargames (Update v9.00: "Introducing: Wargames!", events/wargames.js), on 9.01 to 9.30 too.
-  { name: wargames, flag: wargamesFlag, firstBuild: build900, lastBuild: build930 },
+  // 9.00's (above): Season 9's lobby background (LobbyBG_Season9), and the Fortbytes' event; 9.01's to 9.40's too.
+  { name: lobbySeason9, flag: lobbySeason9, firstBuild: build900, lastBuild: build940 },
+  // 9.00's Wargames (Update v9.00: "Introducing: Wargames!", events/wargames.js), on 9.01 to 9.40 too.
+  { name: wargames, flag: wargamesFlag, firstBuild: build900, lastBuild: build940 },
   // 9.00's Tales of Beyond (events/talesofbeyond.js), on 9.01 to 9.30 too; 9.20's paks no longer name EventFlag.Season9.
   { name: talesOfBeyond, flag: season9Flag, firstBuild: build900, lastBuild: build910 },
-  { name: talesOfBeyond, flag: season9Phase1, firstBuild: build900, lastBuild: build930 },
-  // 9.20's Beyond the Stellar Horizon (events/talesofbeyond.js), on 9.21 and 9.30 too.
-  { name: stellarHorizon, flag: season9Phase2, firstBuild: build920, lastBuild: build930 },
+  { name: talesOfBeyond, flag: season9Phase1, firstBuild: build900, lastBuild: build940 },
+  // 9.20's Beyond the Stellar Horizon (events/talesofbeyond.js), on 9.21 to 9.40 too.
+  { name: stellarHorizon, flag: season9Phase2, firstBuild: build920, lastBuild: build940 },
+  // 9.40's Save the World 2nd Birthday (events/birthday2019.js): its paks have no flag of its own, so it runs with Beyond
+  // the Stellar Horizon's Phase2, the whole of 9.40 (Update v9.40's quests and llama, "starting July 16 and ending on
+  // August 1", outlast its 17 to 23 July).
+  { name: birthday2019, flag: season9Phase2, firstBuild: build940, lastBuild: build940 },
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase2, firstBuild: build820, lastBuild: build851 },

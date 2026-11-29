@@ -180,6 +180,9 @@ const held910 = {
 // are The Blues, MissionGen_Blue and "All weapon drops are Rare", so no earlier Solid Gold holds there). Its other held
 // assets are 9.21's (the held910 sizes against 9.30's playlist dump; 237 assets, all its paks but the keyed pakchunk1011).
 const held930 = Object.fromEntries(Object.entries(held910).filter(([playlistName]) => !playlistName.startsWith("Playlist_SolidGold_")));
+// 9.40 (CL-7315705): 9.30's. Each held asset is the same in 9.40's playlist dump as in 9.30's (231 assets, all its paks but
+// the keyed pakchunk1002), and every asset each one names is in 9.40's paks; 9.40 drops the 14 Days of Summer's Bison, Pow,
+// Race and Tag playlists (none an earlier season's) and adds nine Creative play-only ones.
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -187,5 +190,6 @@ export const buildPlaylists = {
   6639283: held910,
   6822798: held910,
   6922310: held910,
-  7095426: held930
+  7095426: held930,
+  7315705: held930
 };

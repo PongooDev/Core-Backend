@@ -7,6 +7,7 @@ import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { roadTrip2018, roadTripLlama, roadTripTickets } from "../events/roadtrip2018.js";
 import { birthday2018, birthdayLlama, birthdayLlamaPrice } from "../events/birthday2018.js";
+import { birthday2019, birthday2019Llama, birthday2019LlamaPrice } from "../events/birthday2019.js";
 import { frostnite2018, winterLlama2018 } from "../events/frostnite2018.js";
 import { firecrackerTickets, springLlama } from "../events/spring2018.js";
 import { springTickets } from "../events/spring2019.js";
@@ -183,7 +184,11 @@ const eventOffers = [
     currencyType: "GameItem", currencySubType: summerTickets, price: 500, always: true, event: [talesOfBeyond, wargames] },
   { offerId: "core_event_scifi2019_llama", templateId: sciFiLlama, title: "Sci-Fi Llama", currencyType: "GameItem",
     currencySubType: summerTickets, price: 500, always: true, event: [stellarHorizon, talesOfBeyond, wargames], fromBuild: sciFiLlamaBuild,
-    replaces: "core_event_military2019_llama" }
+    replaces: "core_event_military2019_llama" },
+  // 9.40's 2nd Year Birthday Llama (events/birthday2019.js): "available in the Loot tab of the Save the World Store for 1000
+  // summer tickets" (Update v9.40), beside the Sci-Fi Llama.
+  { offerId: "core_event_birthday2019_llama", templateId: birthday2019Llama, title: "2nd Year Birthday Llama",
+    currencyType: "GameItem", currencySubType: summerTickets, price: birthday2019LlamaPrice, always: true, event: birthday2019 }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,

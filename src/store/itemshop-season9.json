@@ -1,5 +1,5 @@
 {
- "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> 2019 pages (fortnite.weirdgloop.org, ?action=raw; May 9th 2019 - July 31st 2019, Season 9 whole run, 84 days; a day split in two pages (May 17th, May 22nd, June 6th, June 12th, July 20th, July 26th) from its Part 1, the shop at UTC midnight), read 2026-11-25, the items and prices as charged that day (featured = the wiki featured tiles, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back). Each item is matched to 9.30's (CL-7095426) data, which has every cosmetic of 9.20's (CL-6822798) and 90 more (the summer outfits, Stars and Stripes back blings and 14 Days of Summer rewards), 9.20's having every cosmetic of 9.10's (CL-6639283) but Gemini (never sold) and 49 more, 9.10's being 9.01's (CL-6428087) and 39 more, itself 9.00's (CL-6337466) and seven more, by its display name and type (an Emote never to an emoticon, spray or toy of the same name: July's Crabby emote is a later build's, not 4.0's Crabby emoticon); a build serves the ones its own data has. Items 9.30 lacks are left out (the later updates' cosmetics: the World Cup set, the Copper Wasp...; the Hang Time set was sold only as its bundle); Battle Pass Tiers, bundles, free (0 V-Bucks) items and Limited Time Offers / real-money tiles are left out too.",
+ "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> 2019 pages (fortnite.weirdgloop.org, ?action=raw; May 9th 2019 - July 31st 2019, Season 9 whole run, 84 days; a day split in two pages (May 17th, May 22nd, June 6th, June 12th, July 20th, July 26th) from its Part 1, the shop at UTC midnight), read 2026-11-25, the items and prices as charged that day (featured = the wiki featured tiles, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back). Each item is matched to 9.40's (CL-7315705) data, which has every cosmetic of 9.30's (CL-7095426) and 58 more (the Banner troopers and their gear, Mecha Team Leader, Cyber Karate, World Cup and Birthday sets), 9.30's having every cosmetic of 9.20's (CL-6822798) and 90 more (the summer outfits, Stars and Stripes back blings and 14 Days of Summer rewards), 9.20's having every cosmetic of 9.10's (CL-6639283) but Gemini (never sold) and 49 more, 9.10's being 9.01's (CL-6428087) and 39 more, itself 9.00's (CL-6337466) and seven more, by its display name and type (an Emote never to an emoticon, spray or toy of the same name: July's Crabby emote is a later build's, not 4.0's Crabby emoticon); a build serves the ones its own data has. Items 9.40 lacks are left out (the later updates' cosmetics: the Copper Wasp, Lil' Whip...; the Hang Time set was sold only as its bundle); Battle Pass Tiers, bundles, free (0 V-Bucks) items and Limited Time Offers / real-money tiles are left out too.",
  "days": [
   {
    "date": "2019-05-09",
@@ -5589,7 +5589,85 @@
   },
   {
    "date": "2019-07-18",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_444_athena_commando_f_bannerc",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_445_athena_commando_f_bannerd",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_442_athena_commando_f_bannera",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_443_athena_commando_f_bannerb",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_447_athena_commando_m_bannerb",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_449_athena_commando_m_bannerd",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_446_athena_commando_m_bannera",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_448_athena_commando_m_bannerc",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaBackpack:bid_289_banner",
+     400,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_222_banner",
+     500,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_153_banner",
+     500,
+     {
+      "tile": 3
+     }
+    ]
+   ],
    "daily": [
     [
      "AthenaPickaxe:pickaxe_id_179_starwand",
@@ -5611,21 +5689,198 @@
   },
   {
    "date": "2019-07-19",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_444_athena_commando_f_bannerc",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_445_athena_commando_f_bannerd",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_442_athena_commando_f_bannera",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_443_athena_commando_f_bannerb",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_447_athena_commando_m_bannerb",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_449_athena_commando_m_bannerd",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_446_athena_commando_m_bannera",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_448_athena_commando_m_bannerc",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaBackpack:bid_289_banner",
+     400,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_222_banner",
+     500,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_153_banner",
+     500,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_475_athena_commando_m_multibot",
+     1600
+    ]
+   ],
    "daily": [
     [
      "AthenaPickaxe:pickaxe_id_074_sharpdresser",
      800
     ],
     [
+     "AthenaItemWrap:wrap_101_multibot",
+     500
+    ],
+    [
+     "AthenaDance:eid_teammonster",
+     100
+    ],
+    [
      "AthenaDance:eid_fancyfeet",
      500
+    ],
+    [
+     "AthenaDance:eid_teamrobot",
+     100
     ]
    ]
   },
   {
    "date": "2019-07-20",
    "featured": [
+    [
+     "AthenaCharacter:cid_444_athena_commando_f_bannerc",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_445_athena_commando_f_bannerd",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_442_athena_commando_f_bannera",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_443_athena_commando_f_bannerb",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_447_athena_commando_m_bannerb",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_449_athena_commando_m_bannerd",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_446_athena_commando_m_bannera",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_448_athena_commando_m_bannerc",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaBackpack:bid_289_banner",
+     400,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_222_banner",
+     500,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_153_banner",
+     500,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaCharacter:cid_105_athena_commando_f_spaceblack",
      2000,
@@ -5648,9 +5903,21 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_475_athena_commando_m_multibot",
+     1600
     ]
    ],
    "daily": [
+    [
+     "AthenaDance:eid_teammonster",
+     100
+    ],
+    [
+     "AthenaDance:eid_teamrobot",
+     100
+    ],
     [
      "AthenaDance:eid_billybounce",
      500
@@ -5662,12 +5929,54 @@
     [
      "AthenaCharacter:cid_269_athena_commando_m_wizard",
      1500
+    ],
+    [
+     "AthenaItemWrap:wrap_101_multibot",
+     500
     ]
    ]
   },
   {
    "date": "2019-07-21",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_475_athena_commando_m_multibot",
+     1600,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_236_multibot1h",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_101_multibot",
+     500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaDance:eid_onearmfloss",
+     500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_473_athena_commando_m_cyberkarate",
+     1500
+    ],
+    [
+     "AthenaCharacter:cid_472_athena_commando_f_cyberkarate",
+     1200
+    ]
+   ],
    "daily": [
     [
      "AthenaCharacter:cid_135_athena_commando_f_jailbird",
@@ -5688,6 +5997,10 @@
     [
      "AthenaDance:eid_dreamfeet",
      500
+    ],
+    [
+     "AthenaItemWrap:wrap_099_cyberkarate",
+     300
     ]
    ]
   },
@@ -5713,6 +6026,20 @@
      1200,
      {
       "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_473_athena_commando_m_cyberkarate",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_472_athena_commando_f_cyberkarate",
+     1200,
+     {
+      "tile": 2
      }
     ],
     [
@@ -5875,6 +6202,10 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_476_athena_commando_f_futurebiker",
+     1200
     ]
    ],
    "daily": [
@@ -5950,6 +6281,10 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_476_athena_commando_f_futurebiker",
+     1200
     ]
    ],
    "daily": [
@@ -5967,6 +6302,10 @@
     ],
     [
      "AthenaDance:eid_hopper",
+     500
+    ],
+    [
+     "AthenaItemWrap:wrap_100_digitalshift",
      500
     ],
     [
@@ -6000,12 +6339,104 @@
       "tile": 1,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_444_athena_commando_f_bannerc",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_445_athena_commando_f_bannerd",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_442_athena_commando_f_bannera",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_443_athena_commando_f_bannerb",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_447_athena_commando_m_bannerb",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_449_athena_commando_m_bannerd",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_446_athena_commando_m_bannera",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_448_athena_commando_m_bannerc",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaBackpack:bid_289_banner",
+     400,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_222_banner",
+     500,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_153_banner",
+     500,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_478_athena_commando_f_worldcup",
+     800
+    ],
+    [
+     "AthenaItemWrap:wrap_102_worldcup2019",
+     500
     ]
    ],
    "daily": [
     [
      "AthenaCharacter:cid_247_athena_commando_m_guanyu",
      1500
+    ],
+    [
+     "AthenaDance:eid_doublesnap",
+     200
     ],
     [
      "AthenaDance:eid_crabdance",
@@ -6033,6 +6464,14 @@
    "date": "2019-07-27",
    "featured": [
     [
+     "AthenaPickaxe:pickaxe_id_249_squishy1h",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
      "AthenaDance:eid_squishydance",
      500,
      {
@@ -6056,6 +6495,20 @@
      }
     ],
     [
+     "AthenaCharacter:cid_478_athena_commando_f_worldcup",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_102_worldcup2019",
+     500,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_142_teriyakifish",
      500,
      {
@@ -6068,6 +6521,86 @@
      800,
      {
       "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_444_athena_commando_f_bannerc",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_445_athena_commando_f_bannerd",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_442_athena_commando_f_bannera",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_443_athena_commando_f_bannerb",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_447_athena_commando_m_bannerb",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_449_athena_commando_m_bannerd",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_446_athena_commando_m_bannera",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_448_athena_commando_m_bannerc",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaBackpack:bid_289_banner",
+     400,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_222_banner",
+     500,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_153_banner",
+     500,
+     {
+      "tile": 3,
       "banner": "CollectTheSet"
      }
     ],
@@ -6091,12 +6624,24 @@
     [
      "AthenaCharacter:cid_317_athena_commando_m_winterghoul",
      1500
+    ],
+    [
+     "AthenaDance:eid_trophycelebration",
+     200
     ]
    ]
   },
   {
    "date": "2019-07-28",
    "featured": [
+    [
+     "AthenaPickaxe:pickaxe_id_249_squishy1h",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaDance:eid_squishydance",
      500,
@@ -6121,6 +6666,20 @@
      }
     ],
     [
+     "AthenaCharacter:cid_478_athena_commando_f_worldcup",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_102_worldcup2019",
+     500,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_142_teriyakifish",
      500,
      {
@@ -6137,6 +6696,86 @@
      }
     ],
     [
+     "AthenaCharacter:cid_444_athena_commando_f_bannerc",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_445_athena_commando_f_bannerd",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_442_athena_commando_f_bannera",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_443_athena_commando_f_bannerb",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_447_athena_commando_m_bannerb",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_449_athena_commando_m_bannerd",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_446_athena_commando_m_bannera",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_448_athena_commando_m_bannerc",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaBackpack:bid_289_banner",
+     400,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_222_banner",
+     500,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_153_banner",
+     500,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
      "AthenaCharacter:cid_333_athena_commando_m_squishy",
      1500
     ]
@@ -6145,6 +6784,10 @@
     [
      "AthenaCharacter:cid_336_athena_commando_m_dragonmask",
      1200
+    ],
+    [
+     "AthenaDance:eid_trophycelebration",
+     200
     ],
     [
      "AthenaDance:eid_kpopdance02",
@@ -6321,6 +6964,10 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_471_athena_commando_f_bani",
+     1200
     ]
    ],
    "daily": [
@@ -6396,9 +7043,17 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_471_athena_commando_f_bani",
+     1200
     ]
    ],
    "daily": [
+    [
+     "AthenaDance:eid_hiptobesquare",
+     500
+    ],
     [
      "AthenaDance:eid_warehouse",
      800

@@ -6,6 +6,7 @@ import { springBookPages, springEventQuests } from "./spring2018.js";
 import { blockbusterEventQuests } from "./blockbuster2018.js";
 import { roadTripEventQuests } from "./roadtrip2018.js";
 import { birthdayEventQuests } from "./birthday2018.js";
+import { birthday2019EventQuests } from "./birthday2019.js";
 import { cramSessionEventQuests } from "./cramsession2018.js";
 import { frostniteEventQuests } from "./frostnite2018.js";
 import { spring2019EventQuests } from "./spring2019.js";
@@ -43,13 +44,14 @@ export const candy = "AccountResource:eventcurrency_candy";
 // events/mutantstorms.js, Survive the Holidays', events/winter2017.js, Spring It On!'s, events/spring2018.js, and Into the
 // Storm's, events/storm2018.js, Blockbuster's, events/blockbuster2018.js, Road Trip's, events/roadtrip2018.js, the
 // Birthday's, events/birthday2018.js, Cram Session's, events/cramsession2018.js, Frostnite's, events/frostnite2018.js, and
-// 9.00's Wargames', events/wargames.js, Tales of Beyond's, events/talesofbeyond.js, and 9.30's 14 Days of Summer's,
-// events/fourteendayssummer.js).
+// 9.00's Wargames', events/wargames.js, Tales of Beyond's, events/talesofbeyond.js, 9.30's 14 Days of Summer's,
+// events/fourteendayssummer.js, and 9.40's 2nd Birthday's, events/birthday2019.js).
 export function eventQuests() {
   return [...(isEventActive(fortnitemares) ? fortnitemaresQuests.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
     ...winterEventQuests(), ...mutantStorms2018EventQuests(), ...springEventQuests(), ...stormEventQuests(),
     ...blockbusterEventQuests(), ...roadTripEventQuests(), ...birthdayEventQuests(), ...cramSessionEventQuests(), ...frostniteEventQuests(),
-    ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests()];
+    ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests(),
+    ...birthday2019EventQuests()];
 }
 
 // The event's collection book pages, the "Fortnitemares Items" category (CollectionCategoryTable Halloween2017): its

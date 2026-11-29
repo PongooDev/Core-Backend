@@ -97,15 +97,36 @@ let arenaProvider = () => null;
 export function configureArena(provider) {
   arenaProvider = typeof provider === "function" ? provider : () => provider;
 }
+export const arenaStore = () => arenaProvider();
+
+// 9.40's (CL-7315705) career flag (Update v9.40: "Players can now choose a flag to display on their career profile ... on
+// tournament leaderboards"). The flag screen (0x913A2340 from the image base 0xffff80088db90000, Fort.FlagSelection) sends
+// FortMcpUtils' ReplacePlayerTokensUrl, DefaultGame.ini's "/api/game/v2/events/v2/setSubgroup/`AccountId", as a POST of
+// {subgroupName: "GeoIdentity", subgroupValue: <the flag's region id>} (0x8F3CC000, its writer 0x8F3CE840), and on success
+// keeps its own last-change time for the 30-day cooldown. It reads a player's flag from their events service tokens: the
+// first "GroupIdentity_GeoIdentity_<region id>" one (0x9139F060, 0x913BC150), DefaultFlagRegionId without one; the
+// tournament manager asks the team's with GET /api/v1/players/<gameId>/tokens?teamAccountIds= (0x8DF569A0's table; answer
+// {accounts: [{accountId, tokens}]}, 0x8DFC25E0, 0x8DFC2570). So a subgroup is kept per player (tournaments/arena.js) and
+// served as that token from 9.40 on.
+export const subgroupBuild = 7315705;
+export const subgroupToken = (name, value) => `GroupIdentity_${name}_${value}`;
+export const subgroupTokensOf = (accountId, build, arena = arenaProvider()) => (Number(build) >= subgroupBuild
+  ? Object.entries(arena?.subgroups?.(accountId) ?? {}).map(([name, value]) => subgroupToken(name, value)) : []);
 
 // FEventsServicePlayer. On a build with the Arena (8.20 on, #420) it holds the player's division tokens and their Hype
-// (persistentScores, which 8.20's reader has: CL-5625478 "persistentScores"; 7.40's has none), the build's season's (#442).
+// (persistentScores, which 8.20's reader has: CL-5625478 "persistentScores"; 7.40's has none), the build's season's (#442),
+// and from 9.40 their subgroups' (above).
 export const eventsPlayerOf = (accountId, gameId = eventsGameId, build = null, arena = arenaProvider()) => {
   if (!hasArena(build)) return { gameId, accountId, tokens: [], pendingPayouts: [], teams: {} };
   const season = arenaSeasonOf(build);
   const { tokens, persistentScores } = arenaPlayerOf(arena?.get?.(accountId, season), season);
-  return { gameId, accountId, tokens, persistentScores, pendingPayouts: [], teams: {} };
+  return { gameId, accountId, tokens: [...tokens, ...subgroupTokensOf(accountId, build, arena)], persistentScores, pendingPayouts: [], teams: {} };
 };
+
+// The team tokens answer: each account's events service tokens, as eventsPlayerOf's.
+export const eventsTeamTokens = (accountIds, gameId = eventsGameId, build = null, arena = arenaProvider()) => ({
+  accounts: accountIds.map((accountId) => ({ accountId, tokens: eventsPlayerOf(accountId, gameId, build, arena).tokens }))
+});
 
 // An event as FEventsServiceEvent: from its announcement to its last window's end, a window for each of its times, each
 // counting down from the announcement as 6.10's (tournamentOf).

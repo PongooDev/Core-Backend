@@ -590,11 +590,15 @@ const yarrrNow = () => storeEventNow() === spring2019;
 // June 5 at 8 PM Eastern Time", 9.20's first day on UTC): the Fortnite Wiki's "An Epic Tar Pit Schematic can now be
 // purchased from the Event Store for 600 Gold" (Schematic:SID_Floor_Tar_VR_T01, new in 9.20's data); 🟡 one, as the
 // heroes.
+// 9.40 (CL-7315705) adds Update v9.40's "8-Bit Demo returns to the Event Store! ... Available in the Event Store starting
+// July 17 at 8 PM Eastern Time" (Hero:HID_Constructor_016_M_V1_BlockBuster_SR_T01, Blockbuster's "8-Bit Demo"), at a
+// legendary hero's 2,800 Gold, one (🟡 the notes give no price or limit), on 9.40 from its first day.
 const season9StoreBuild = 6428087;
 export const season9EventItems = [{ templateId: "Hero:hid_constructor_027_dinoconstructor_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_commando_029_dinosoldier_sr_t01", price: 2800, limit: 1, fromBuild: 6573057 },
   { templateId: "Hero:hid_outlander_027_dinooutlander_sr_t01", price: 2800, limit: 1, fromBuild: 6639283 },
-  { templateId: "Schematic:sid_floor_tar_vr_t01", price: 600, limit: 1, fromBuild: 6822798 }];
+  { templateId: "Schematic:sid_floor_tar_vr_t01", price: 600, limit: 1, fromBuild: 6822798 },
+  { templateId: "Hero:hid_constructor_016_m_v1_blockbuster_sr_t01", price: 2800, limit: 1, fromBuild: 7315705 }];
 const season9Items = (now) => season9EventItems.filter(({ templateId, fromBuild }) => !(Number(currentBuild()) < (fromBuild ?? 0))
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, ...item }) => item);
 export const season9StoreEnd = "2019-08-01T00:00:00.000Z";

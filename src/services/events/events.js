@@ -3,7 +3,8 @@ import { requireAuth } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { currentBuild } from "../../builds/context.js";
 import { sendError } from "../../errors.js";
-import { eventsAccountHistory, eventsDownload, eventsLeaderboard, eventsPlayerOf, eventsWindowHistory, isEventsServiceBuild } from "../../tournaments/eventsservice.js";
+import { eventsAccountHistory, eventsDownload, eventsLeaderboard, eventsPlayerOf, eventsTeamTokens, eventsWindowHistory, isEventsServiceBuild,
+  subgroupBuild } from "../../tournaments/eventsservice.js";
 
 // Epic's events service (OnlineSubsystemMcp.OnlineEventsServiceMcp: ServiceName "events", BasePath /api/v1,
 // events-public-service-live.ol.epicgames.com), which 7.30's (CL-4834550) and 7.40's (CL-5046157) Events tab asks in place
@@ -69,6 +70,14 @@ export function eventsServiceRoutes(context) {
       { page: text(req.query.page), rank: text(req.query.rank) }, new Date(), context.tournaments, req.params.gameId);
     if (leaderboard === null) return noWindow(req, res);
     res.json(leaderboard);
+  });
+
+  // 9.40's team tokens (tournaments/eventsservice.js subgroupTokensOf): GET /api/v1/players/<gameId>/tokens?teamAccountIds=
+  // (the comma-separated team), before the player route, whose :accountId it would match. Older builds don't ask it.
+  router.get("/api/v1/players/:gameId/tokens", forBuild, auth, (req, res, next) => {
+    if (Number(currentBuild()) < subgroupBuild) return next();
+    const accountIds = [...new Set(text(req.query.teamAccountIds).split(",").map((id) => id.trim()).filter((id) => /^[A-Za-z0-9_-]{1,64}$/.test(id)))];
+    res.json(eventsTeamTokens(accountIds, req.params.gameId, currentBuild()));
   });
 
   router.get("/api/v1/players/:gameId/:accountId", forBuild, auth, own, (req, res) => {

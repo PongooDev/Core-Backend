@@ -167,6 +167,18 @@ export function createArenaStore(dataDir, thresholds = () => divisionThresholdsO
       return fs.readdirSync(dir).filter((accountId) => fs.existsSync(file(accountId)) && load(accountId).seasons?.[seasonNumber])
         .map((accountId) => ({ accountId, ...this.get(accountId, seasonNumber) }));
     },
+    // 9.40's career flag (tournaments/eventsservice.js subgroupTokensOf): the player's subgroups, {<subgroupName>:
+    // <subgroupValue>}, kept beside the seasons as they belong to no season.
+    subgroups(accountId) {
+      return { ...(load(accountId).subgroups ?? {}) };
+    },
+    setSubgroup(accountId, name, value) {
+      const data = load(accountId);
+      data.subgroups = { ...(data.subgroups ?? {}), [name]: value };
+      fs.mkdirSync(path.dirname(file(accountId)), { recursive: true });
+      writeJson(file(accountId), data);
+      return data.subgroups;
+    },
     // Back to no Hype and Division I (the matches counted stay, so a result isn't counted twice); false for no record.
     reset(accountId, seasonNumber = arenaSeason) {
       const data = load(accountId);

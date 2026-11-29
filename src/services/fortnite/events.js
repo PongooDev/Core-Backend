@@ -5,7 +5,7 @@ import { currentBuild } from "../../builds/context.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 import { sessionMembers } from "../../matchmaking/sessions.js";
-import { pendingRewardsBuild } from "../../tournaments/eventsservice.js";
+import { arenaStore, pendingRewardsBuild, subgroupBuild } from "../../tournaments/eventsservice.js";
 import { eventWindowHistory, hasShowdown, tournamentAndHistory, tournamentsCompleteMessage } from "../../tournaments/showdown.js";
 
 // 6.10's in-game tournaments (tournaments/showdown.js has what the client does with each): FortMcpUtils' three event URLs,
@@ -74,6 +74,22 @@ export function eventRoutes(context) {
   router.post(`${base}/v2/processPendingRewards/:accountId`, (req, res, next) => (Number(currentBuild()) >= pendingRewardsBuild ? next() : next("router")), auth, (req, res) => {
     if (!own(req, res)) return;
     res.json([]);
+  });
+
+  // 9.40's ReplacePlayerTokensUrl, POST .../events/v2/setSubgroup/<accountId> {subgroupName, subgroupValue}: the career
+  // flag (tournaments/eventsservice.js subgroupTokensOf). 🟡 Epic's answer isn't recorded and the client reads none (an
+  // McpUtils request: any success counts), so 204; a malformed subgroup is Epic's validation_failed, and the 30-day
+  // cooldown stays the client's own.
+  router.post(`${base}/v2/setSubgroup/:accountId`, (req, res, next) => (Number(currentBuild()) >= subgroupBuild ? next() : next("router")), auth, (req, res) => {
+    if (!own(req, res)) return;
+    const name = req.body?.subgroupName, value = req.body?.subgroupValue;
+    const valid = (part) => typeof part === "string" && /^[A-Za-z0-9-]{1,32}$/.test(part);
+    if (!valid(name) || !valid(value)) {
+      return sendError(res, 400, "errors.com.epicgames.validation.validation_failed", "A subgroup has a name and a value");
+    }
+    arenaStore()?.setSubgroup?.(req.params.accountId, name, value);
+    log("Battle Royale", `${req.params.accountId} set subgroup ${name} to ${value}`);
+    res.status(204).end();
   });
 
   const text = (value) => (typeof value === "string" && value.length <= 128 ? value : "");

@@ -659,6 +659,15 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   Wargames), `cardpacks.json`, `characters.json`, `collectionbook.json`, `alterations.json`, `fabricator.json`, `banners.json`,
   `objectivestats.json`
   and `upgrades.json` change; the overlay is a full one against Cert.
+  9.40's (CL-7315705, Update v9.40) is `4.23.0-7315705+++Fortnite+Release-9.40` (no `Build.version`; the build folder is
+  `windows-9.40`, with `FortniteGame` at its top) with 9.30's full data (Cert's files with `gamedata/7095426` applied) as
+  the fifth argument and the main key FModel's settings hold for its build folder. Its keyed paks are pakchunk1000 to 1007,
+  of which the keychain opens all but 1002. No extractor change. Against 9.30 `athena.json` (58 more cosmetics: the Banner
+  troopers, Mecha Team Leader, Cyber Karate, World Cup and Birthday sets; Update v9.41's Season9_OT_Schedule and
+  Schedule_Birthday2019_BR; 21 more quests), `quests.json` (Save the World's AnniversaryQuest_2019 pair), `items.json`,
+  `cardpacks.json` (the 2nd Year Birthday Llama), `characters.json` (Birthday Brigade Jonesy), `collectionbook.json`,
+  `alterations.json`, `fabricator.json`, `banners.json`, `homebasenodes.json` (the Storm Shield Defense 10 hero loadouts),
+  `dailyrewards.json` and `upgrades.json` change; `world.json` is 9.30's. The overlay is a full one against Cert.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

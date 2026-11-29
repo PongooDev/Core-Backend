@@ -194,6 +194,27 @@ function receiverRefusal({ senderId, receiverId, receiver, friends, offer, now, 
   return null;
 }
 
+// 9.40's (CL-7315705) gifting screen asks, for each friend picked, GET .../storefront/v2/gift/check_eligibility/recipient/
+// <accountId>/offer/<offerId> (0x914E4040 from the image base 0xffff80088db90000, on the MCP service) before it moves on:
+// its answer handler (0x914E4580) takes a success to the finalize screen (0x914FC940, the body unread), a 404 as "Not a
+// Fortnite Player" ("This Epic friend does not have a Fortnite account"), any other 4xx as "Already owned" ("This friend
+// already owns this item") and anything else as a request error. So the receiver is checked as a gift's (receiverRefusal):
+// no account or no athena profile is a 404, a refusal its own error code with 400 (🟡 Epic's status codes beyond the
+// screen's split aren't recorded), and a gift that may be sent the offer's price and grants, as Epic's service answered
+// (🟡 the body's shape: {price, items}; the client reads none of it). null when gifting or the offer doesn't allow it.
+export function giftEligibility({ senderId, receiverId, receiver, friends, offer, settingsValue = settingsProvider(), now = new Date() }) {
+  if (!giftingOn(currentBuild(), settingsValue, now) || !offer || !(isGiftableOffer(offer) || isGiftableBattlePass(offer))
+    || !offerGiftingOn(offer, currentBuild(), settingsValue, now)) return null;
+  if (!receiver || !receiver.hasProfile("athena")) return { status: 404 };
+  const code = onTheServer(() => receiverRefusal({ senderId, receiverId, receiver, friends, offer, now, friendDays: giftingFriendDays(settingsValue) }));
+  if (code) return { status: 400, code };
+  return { status: 200, body: {
+    price: { currencyType: offer.currencyType, currencySubType: offer.currencySubType ?? "", regularPrice: offer.price, finalPrice: offer.price,
+      saleExpiration: "9999-12-31T23:59:59.999Z", basePrice: offer.price },
+    items: grantsOf(offer).map(({ templateId, quantity = 1 }) => ({ itemType: templateId, itemGuid: templateId, itemProfile: "athena", itemQuantity: quantity }))
+  } };
+}
+
 // Whether an account has a season's Battle Pass: in its athena profile's season, or in the season's record it keeps aside
 // (profiles/seasons.js coreSeasons).
 function ownsSeasonPass(session, season) {

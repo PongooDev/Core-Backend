@@ -43,6 +43,15 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // services/fortnite/voice.js gives 8.20+ (account ".<issuer>.<accountId>.", issuer as namespace); otherwise the unknown
 // route, as voice.js does.
 //
+// Disconnect (9.40, CL-7315705, addresses from the image base 0xffff80088db90000; not in 9.30): FOnlinePartySystemMcpV2's
+// Tick queues a disconnect for a party whose member lost its connection (0x8E0DB240, "Queueing async task to disconnect
+// from party"; also the OnlineParty.DisconnectFromParty command), whose request (0x8DF9AC60, PartyMembers/Disconnect) is
+// POST .../parties/{partyId}/members/{accountId}/disconnect with the connection's meta patch {delete, id, override, update}
+// (0x8DFD3EF0). The member stays in the party with the connection marked disconnected_at, and the others hear
+// MEMBER_DISCONNECTED, which 9.30's and 9.40's notification table already reads. 🟡 Epic's service then expired the member
+// after the party's offline time (MEMBER_EXPIRED); Core keeps them until they leave, make a new party at their next login, or
+// join it again (MEMBER_CONNECTED).
+//
 // Parties live in memory, as they did for Epic only while their members were online: a restarted backend has none,
 // and the client makes a new one at its next login.
 
@@ -276,6 +285,33 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     res.status(204).end();
   });
 
+  // A member's connection lost (Disconnect, above): MEMBER_DISCONNECTED to everyone in the party.
+  router.post(`${base}/parties/:partyId/members/:accountId/disconnect`, auth, own, findParty, inParty, (req, res) => {
+    const party = req.party;
+    const member = memberOf(party, req.params.accountId);
+    const body = isObject(req.body) ? req.body : {};
+    const connection = member.connections.find((entry) => typeof body.id === "string" && entry.id === body.id) ?? member.connections[0];
+    const at = now();
+    if (connection) {
+      applyMeta(connection.meta, body);
+      connection.disconnected_at = at;
+      connection.updated_at = at;
+    }
+    member.revision += 1;
+    member.updated_at = at;
+    changed(party);
+    notify(party, "MEMBER_DISCONNECTED", {
+      account_id: member.account_id,
+      account_dn: member.meta["urn:epic:member:dn_s"] ?? displayName(member.account_id),
+      connection,
+      member_state_updated: {},
+      joined_at: member.joined_at,
+      updated_at: member.updated_at,
+      revision: party.revision
+    });
+    res.status(204).end();
+  });
+
   // Leaving (one's own account) or a kick (the captain, another member's).
   router.delete(`${base}/parties/:partyId/members/:accountId`, auth, findParty, inParty, (req, res) => {
     const party = req.party;
@@ -307,6 +343,16 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       party.invites = party.invites.filter((invite) => invite.sent_to !== accountId);
       changed(party);
       notify(party, "MEMBER_JOINED", joinedNotice(party, member));
+    } else {
+      // A member back after a disconnect (above) joins again on its new connection: MEMBER_CONNECTED.
+      const member = memberOf(party, accountId);
+      if (member.connections.some((connection) => connection.disconnected_at)) {
+        member.connections = newMember(accountId, joinInfo).connections;
+        member.revision += 1;
+        member.updated_at = now();
+        changed(party);
+        notify(party, "MEMBER_CONNECTED", joinedNotice(party, member));
+      }
     }
     return res.json({ status: "JOINED", party_id: party.id });
   }
