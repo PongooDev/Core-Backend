@@ -149,3 +149,27 @@ export function payoutLines(event) {
 // tournaments/showdown.js, names the prizes instead), and Core gives the prizes, not the client.
 export const rewardTableOf = (event) => (event.payoutTable ?? []).filter((row) => row.scoringType === "value")
   .map((row) => ({ pointsEarned: row.threshold, mcpTokenRewards: [...row.items] }));
+
+// An event's prizes as the events service's template payoutTable (Core-Backend #454), for the builds whose tournament
+// screen has a Prizes tab. 9.41's reader (CL-7609292; the template's serializer 0xFFFF800985463D40 and its rows'
+// 0xFFFF800985465320, 0xFFFF800985464FD0, 0xFFFF800985464F30): [{scoringType, rolling, ranks: [{threshold, payouts:
+// [{rewardType, rewardMode, value, quantity}]}]}]. UFortTournamentPayoutModal (UI/Events/TournamentPayoutModal, in 9.40's
+// paks too) lists the template's rows (0xFFFF8009868D6D80): scoringType "value" as "{N} Points", "rank" as "Top {N}"
+// (0xFFFF8009868C5410, 0xFFFF8009868F50F0); a payout shows when its rewardType is "ecomm", "game" or "token"
+// (0xFFFF8009868D7310), and a game payout of value "mtxCurrency" reads "{quantity} VBucks", any other value is an item's
+// FPrimaryAssetId "<type>:<name>" (0xFFFF8009868F42A0, 0xFFFF800986492430), which a cosmetic's template id is. With no
+// row the modal shows NotifyNoPayouts. Core's own rows are its "value" and "rank" ones (tournaments/store.js
+// validatePayoutTable), so each becomes one rank of its kind. 🟡 rewardMode "standard" and rolling false are Core's: the
+// client reads neither.
+export function eventsServicePayoutTable(event) {
+  const rows = event.payoutTable ?? [];
+  return ["value", "rank"].map((scoringType) => ({
+    scoringType,
+    rolling: false,
+    ranks: rows.filter((row) => row.scoringType === scoringType).map((row) => ({
+      threshold: row.threshold,
+      payouts: [...(row.vbucks ? [{ rewardType: "game", rewardMode: "standard", value: "mtxCurrency", quantity: row.vbucks }] : []),
+        ...row.items.map((templateId) => ({ rewardType: "game", rewardMode: "standard", value: templateId, quantity: 1 }))]
+    }))
+  })).filter((table) => table.ranks.length);
+}

@@ -4,7 +4,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createTournamentStore, leaderboardOf, validatePayoutTable } from "../src/tournaments/store.js";
-import { createPayoutSettler, payoutKey, payoutLines, payoutsDue, rewardTableOf, unknownPayoutItems } from "../src/tournaments/payouts.js";
+import { createPayoutSettler, eventsServicePayoutTable, payoutKey, payoutLines, payoutsDue, rewardTableOf, unknownPayoutItems } from "../src/tournaments/payouts.js";
+import { eventsDownload } from "../src/tournaments/eventsservice.js";
 import { tournamentInformationFor, tournamentOf } from "../src/tournaments/showdown.js";
 import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -176,3 +177,26 @@ test("the admin panel's prizes: refused for an unknown item, a points prize give
     backend.close();
   }
 });
+
+// Core-Backend #454: 9.40's Prizes tab (UFortTournamentPayoutModal) lists the events service template's payoutTable.
+test("9.40 on: an event's template carries its prizes as the events service's payoutTable; 9.30 and older templates are unchanged (#454)", () => withStore((store) => {
+  const event = store.create({ name: "Cup", playlist: "tournamentS9Solo", payoutTable: [
+    { scoringType: "rank", threshold: 1, vbucks: 1000, items: [outfit] },
+    { scoringType: "rank", threshold: 10, vbucks: 100 },
+    { scoringType: "value", threshold: 20, items: [outfit] }
+  ] });
+  assert.deepEqual(eventsServicePayoutTable(event), [
+    { scoringType: "value", rolling: false, ranks: [
+      { threshold: 20, payouts: [{ rewardType: "game", rewardMode: "standard", value: outfit, quantity: 1 }] }] },
+    { scoringType: "rank", rolling: false, ranks: [
+      { threshold: 1, payouts: [{ rewardType: "game", rewardMode: "standard", value: "mtxCurrency", quantity: 1000 },
+        { rewardType: "game", rewardMode: "standard", value: outfit, quantity: 1 }] },
+      { threshold: 10, payouts: [{ rewardType: "game", rewardMode: "standard", value: "mtxCurrency", quantity: 100 }] }] }
+  ]);
+  const templateOn = (build) => eventsDownload("ann", build, {}, new Date(), store).templates.find((template) => template.eventTemplateId === event.id);
+  assert.deepEqual(templateOn("7315705").payoutTable, eventsServicePayoutTable(event));
+  assert.deepEqual(templateOn("7609292").payoutTable, eventsServicePayoutTable(event));
+  assert.equal(Object.hasOwn(templateOn("7095426"), "payoutTable"), false, "9.30: as before");
+  const none = store.create({ name: "No prizes", playlist: "tournamentS9Solo" });
+  assert.deepEqual(eventsDownload("ann", "7315705", {}, new Date(), store).templates.find((template) => template.eventTemplateId === none.id).payoutTable, []);
+}));

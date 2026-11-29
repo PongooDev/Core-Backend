@@ -2,6 +2,7 @@ import { regionMembers, serverRegionCodes } from "../matchmaking/regions.js";
 import { arenaEvents, arenaPlayerOf, arenaSeasonOf, hasArena } from "./arena.js";
 import { eliminationsStat, eventWindowsOf, eventsServiceBuild, hasShowdown, historiesOf, placementStat, showdownEvents, showdownPlaylistOf, showdownTiers,
   teamOf, tournamentIdOf } from "./showdown.js";
+import { eventsServicePayoutTable } from "./payouts.js";
 import { matchWindowOf, rankRows, scoringOf } from "./store.js";
 
 // 7.40's and 7.30's Events tab (CL-5046157 and CL-4834550, below; their exes in IDA, Epic's names from the 21.40 PDB). 7.40's
@@ -159,8 +160,14 @@ function eventOf(event, gameId, { region, platform } = {}) {
   };
 }
 
-// An event's rules as FEventsServiceEventTemplate: 6.10's reward tiers (showdownTiers) on its Showdown playlist.
-function templateOf(event, gameId) {
+// The first build whose template has a payoutTable, which its tournament screen's Prizes tab lists (Core-Backend #454;
+// tournaments/payouts.js eventsServicePayoutTable): 9.40 (CL-7315705; its paks' UI/Events/TournamentPayoutModal, the
+// reader read in 9.41's exe). 8.30's exe has neither the field nor the modal; 9.00 to 9.30 aren't checked.
+export const payoutTableBuild = 7315705;
+
+// An event's rules as FEventsServiceEventTemplate: 6.10's reward tiers (showdownTiers) on its Showdown playlist, and from
+// 9.40 its prizes.
+function templateOf(event, gameId, build = null) {
   const { placement, eliminations } = showdownTiers(event);
   const counted = scoringOf(event).countedMatches;
   return {
@@ -169,7 +176,8 @@ function templateOf(event, gameId) {
     playlistId: showdownPlaylistOf(event).playlistName,
     matchCap: Number.isInteger(counted) ? counted : 0,
     scoringRules: [{ trackedStat: placementStat, matchRule: "lte", rewardTiers: placement },
-      ...(eliminations.length ? [{ trackedStat: eliminationsStat, matchRule: "gte", rewardTiers: eliminations }] : [])]
+      ...(eliminations.length ? [{ trackedStat: eliminationsStat, matchRule: "gte", rewardTiers: eliminations }] : [])],
+    ...(Number(build) >= payoutTableBuild ? { payoutTable: eventsServicePayoutTable(event) } : {})
   };
 }
 
@@ -237,7 +245,7 @@ export function eventsDownload(accountId, build, query = {}, now = new Date(), s
   return {
     player: eventsPlayerOf(accountId, gameId, build, arena),
     events: [...events.map((event) => eventOf(event, gameId, query)), ...arenas.events],
-    templates: [...events.map((event) => templateOf(event, gameId)), ...arenas.templates],
+    templates: [...events.map((event) => templateOf(event, gameId, build)), ...arenas.templates],
     scores: events.flatMap((event) => scoresOf(event, accountId, gameId))
   };
 }
