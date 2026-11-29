@@ -1,9 +1,12 @@
 import express from "express";
-import { requireAuth, requireDedicatedServer } from "../../accounts/auth.js";
+import { dedicatedServerClient, isDedicatedServerToken } from "../../accounts/clients.js";
+import { requireAuth } from "../../accounts/auth.js";
+import { isServerAccountName } from "../../accounts/password.js";
 import { sendError } from "../../errors.js";
 import { playlistNameOfId } from "../../events/ltms.js";
 import { seasonNumber } from "../../profiles/seasons.js";
 import { windowEnd, windows } from "../../stats/store.js";
+import { allowsHosting, defaultHostingIps, requestAddress } from "../../network.js";
 
 // The playlists Battle Royale's stats screen shows (Balance/DataTables/LeaderboardStats: "<stat>_pc_m0_p<n>"): solo,
 // duo and squad. The client's platform is always pc.
@@ -17,7 +20,7 @@ const playlists = [2, 10, 9];
 // "_pc_m0_p<playlist>", from what Core recorded
 // (src/stats/store.js; a stat it hasn't is absent, 0). The screen's "Last Updated" is GameplayStat.BR.LastModified
 // (br_lastmodified_*, Unix seconds; "Never" when missing): when the playlist was last recorded, else now.
-export function statsRoutes({ tokens, stats, accounts }) {
+export function statsRoutes({ tokens, stats, accounts, settings }) {
   const router = express.Router();
 
   router.get("/fortnite/api/stats/accountId/:accountId/bulk/window/:window", requireAuth(tokens), (req, res) => {
@@ -177,14 +180,26 @@ export function statsRoutes({ tokens, stats, accounts }) {
 
   // Epic's stats ingestion service (FOnlineStatsIngestionServiceMcp; 9.21 UpdateStats 0x5393F0, IOnlineStats'
   // UpdateStats 0x53A480), host statsingestion-public-service-live.ol.epicgames.com with no service path (CoreV2 #723's
-  // server log). 9.20 to 9.30's gameservers upload with the DedicatedServer client: AFortAthenaMutator_Mash::
+  // server log). 9.20 to 9.30's gameservers upload (with the credential below): AFortAthenaMutator_Mash::
   // ReportLocalPlayerStats (0x11BECF0) each Horde Rush player's score as PlayerStatsNames[0]
   // (mash_bestscore_gamepad_m0_playlist_mash_squads, MashMutator's default), and AFortAthenaMutator_Crucible::
   // ReportCrucibleStatsRaw (0x11BE2E0) a Blueprint's TMap<FString, int64>. The body (0x5393F0) is
   // {timestamp, appId, stats: [{ownerId, stats: {<stat>: number}}]}, POSTed to /api/stats/<appId> ("fortnite"); the
   // answer's body is never read (0x53A750 logs only the result), so 🟡 Core answers 204. Stats v2 above then answers
   // the uploaded stats by name.
-  router.post("/api/stats/:appId", requireAuth(tokens), requireDedicatedServer, (req, res) => {
+  // The upload goes out with the server's "Client" credential, not "DedicatedServer": 9.30 0x640240 looks up the
+  // literal "Client" (initializer 0xE3170) in the service's permissions and 0x65A5C0 queues the request on that
+  // client's token (CoreV2 #730's host log, Core-Backend #450: 403 missing_permission). Epic's servers had their own
+  // client there; a Core server's is the game's, so 🟡 its client_credentials token counts only when the upload comes
+  // from this PC or a Trusted Hosting IP, the addresses allowed to take the DedicatedServer token or log in as
+  // CoreServer{n}. A player's own token is still refused.
+  const isGameserver = (req) => isDedicatedServerToken(req.session)
+    || (!req.session.accountId && allowsHosting(requestAddress(req), settings?.get?.().allowedHostingIps ?? defaultHostingIps))
+    || isServerAccountName(accounts.get(req.session.accountId)?.displayName);
+  const requireGameserver = (req, res, next) => isGameserver(req) ? next() : sendError(res, 403, "errors.com.epicgames.common.missing_permission",
+    `stats ingestion needs a gameserver's client_credentials token (DedicatedServer client ${dedicatedServerClient.id}, or the game client from a Trusted Hosting IP)`);
+
+  router.post("/api/stats/:appId", requireAuth(tokens), requireGameserver, (req, res) => {
     const uploads = Array.isArray(req.body?.stats) ? req.body.stats : [];
     for (const upload of uploads) {
       const ownerId = upload?.ownerId;

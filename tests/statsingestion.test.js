@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
+import { clientToken, dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 
 // CoreV2 #723: 9.20+ gameservers upload Horde Rush's score and the Crucible's times to the stats ingestion service.
 const bestScore = "mash_bestscore_gamepad_m0_playlist_mash_squads";
@@ -47,6 +47,31 @@ test("a gameserver's stats ingestion upload answers 204 and the stats come back 
       headers: { Authorization: `bearer ${again.token}` } });
     assert.equal(account.body.stats[courseTime], 99000);
     assert.ok(!("junk" in account.body.stats));
+  } finally {
+    backend.close();
+  }
+});
+
+// Core-Backend #450: 9.30's ReportLocalPlayerStats goes out with the server's "Client" credential (0x640240), a
+// client_credentials token of the game's own client, so the 9.30 host's upload was refused.
+test("a gameserver's Client credential and server account upload from a Trusted Hosting IP; a player's token can't", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "IngestClientPlayer");
+    const server = await userLogin(backend.port, "CoreServer7");
+    const client = await clientToken(backend.port);
+    const upload = (token, score) => post(backend.port, "/api/stats/fortnite", token,
+      { timestamp: Math.floor(Date.now() / 1000), appId: "fortnite", stats: [{ ownerId: player.accountId, stats: { [bestScore]: score } }] });
+
+    const refused = await upload(player.token, 99999);
+    assert.equal(refused.status, 403);
+    assert.equal(refused.body.errorCode, "errors.com.epicgames.common.missing_permission");
+    assert.equal((await upload(client, 2500)).status, 204);
+    assert.equal((await upload(server.token, 3100)).status, 204);
+
+    const account = await send({ host: "127.0.0.1", port: backend.port, path: `/fortnite/api/statsv2/account/${player.accountId}`,
+      headers: { Authorization: `bearer ${player.token}` } });
+    assert.equal(account.body.stats[bestScore], 3100);
   } finally {
     backend.close();
   }
