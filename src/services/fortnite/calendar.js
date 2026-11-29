@@ -32,6 +32,8 @@ import { downtownDropStates } from "../../events/downtowndrop.js";
 import { hordeRushStates } from "../../events/horderush.js";
 import { fourteenDaysSummerStates } from "../../events/fourteendayssummer.js";
 import { jetpack940States } from "../../events/jetpack940.js";
+import { overtime941States } from "../../events/overtime941.js";
+import { birthday941States } from "../../events/birthday941.js";
 import { extraCreditStates } from "../../events/extracredit.js";
 import { unvaultingStates } from "../../events/unvaulting.js";
 import { earthquakesStates, s8HeatStates } from "../../events/s8leadup.js";
@@ -133,12 +135,13 @@ export function calendarRoutes({ tokens, settings }) {
     // (events/overtime.js) and the lead-up to Season 8 (events/s8leadup.js: 7.30's tremors too), Season 8's event challenges,
     // 8.51's Overtime Challenges (events/extracredit.js) and the Unvaulting (events/unvaulting.js), 9.01's Wick's Bounty
     // Challenges (events/wicksbounty.js), 9.10's Downtown Drop Challenges (events/downtowndrop.js), 9.21's Horde Rush
-    // Challenges (events/horderush.js), 9.30's 14 Days of Summer (events/fourteendayssummer.js) and 9.40's Jetpack
-    // (events/jetpack940.js) as one schedule.
+    // Challenges (events/horderush.js), 9.30's 14 Days of Summer (events/fourteendayssummer.js), 9.40's Jetpack
+    // (events/jetpack940.js) and 9.41's Overtime Challenges (events/overtime941.js) and 2nd Birthday (events/birthday941.js)
+    // as one schedule.
     const rocket = mergeTimedStates(rocketLaunchStates(now), odditiesStates(now), tomatoRiftStates(now), cubeStates(now), highStakesStates(now),
       islandStates(now), butterflyStates(now), fortnitemaresDecorStates(now), distantFogStates(now), birthdayChallengeStates(now), blockStates(now), fourteenDaysStates(now), holidayDecorStates(now),
       iceStormStates(now), iceKingStates(now), iceStormMeltStates(now), festivusStates(now), showtimeStates(now), overtimeStates(now), highStakes2019States(now), buccaneersBountyStates(now), airRoyaleStates(now), endgameStates(now),
-      extraCreditStates(now), unvaultingStates(now), wicksBountyStates(now), downtownDropStates(now), hordeRushStates(now), fourteenDaysSummerStates(now), jetpack940States(now),
+      extraCreditStates(now), unvaultingStates(now), wicksBountyStates(now), downtownDropStates(now), hordeRushStates(now), fourteenDaysSummerStates(now), jetpack940States(now), overtime941States(now), birthday941States(now),
       earthquakesStates(now), s8HeatStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,

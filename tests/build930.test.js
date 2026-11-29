@@ -69,8 +69,8 @@ test("9.30 is known as 9.30 on its own data", () => {
   assert.equal(dataBuild(v921), v921, "9.21 keeps its own data");
   assert.equal(dataBuild("7200000"), v930);
   assert.equal(releasedOn(v930), Date.UTC(2019, 5, 18));
-  assert.equal(buildOfSeason(9), "7315705", "9.40 is Season 9's newest");
-  assert.equal(seasonName(9), "Season 9 (9.00 – 9.40)");
+  assert.equal(buildOfSeason(9), "7609292", "9.41 is Season 9's newest");
+  assert.equal(seasonName(9), "Season 9 (9.00 – 9.41)");
   const season = inBuild(v930, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [9, "BRSeason9", 100]);
   assert.equal(inBuild(v930, seasonOfBuild), 9);
@@ -114,9 +114,9 @@ test("the 14 Days of Summer Challenges: one with the bundle, one more each day f
     assert.deepEqual(inBuild(v921, () => fourteenDaysSummerFlagsNow(at("2019-06-27T12:00:00Z"))), [], "9.21 has none of it");
     assert.equal(inBuild(v930, () => eventDaysOf(ltm14DaysOfSummer, at("2019-06-27T14:00:00Z"))), 2);
   });
-  assert.deepEqual(season4Flag(ltm14DaysOfSummer).builds, [7095426, 7315705]);
-  assert.deepEqual(season4Flag(unvaultingDay(9)).builds, [7095426, 7315705]);
-  assert.deepEqual(eventCard("fourteenDaysSummer").ranges, [[7095426, 7315705]]);
+  assert.deepEqual(season4Flag(ltm14DaysOfSummer).builds, [7095426, 7609292]);
+  assert.deepEqual(season4Flag(unvaultingDay(9)).builds, [7095426, 7609292]);
+  assert.deepEqual(eventCard("fourteenDaysSummer").ranges, [[7095426, 7609292]]);
   withConfig({ mode: "auto", seasonStarts: { 9: replayDaysAgo(48) } }, () => withSession(v930, "summer930", (session) => {
     setUpAthena(session);
     athenaQuestLogin(session);
@@ -203,11 +203,11 @@ test("Season 9's events run on to 9.30 with its four returning Block levels", ()
     }
   });
   assert.equal(blockEventOf(v921)?.id, "block920");
-  for (const id of ["season9Lobby", "wargames", "talesOfBeyond"]) assert.deepEqual(eventCard(id).ranges, [[6337466, 7315705]], id);
-  assert.deepEqual(eventCard("stellarHorizon").ranges, [[6822798, 7315705]]);
-  assert.deepEqual(season4Flag(ltmWax).builds, [6428087, 7315705]);
-  assert.deepEqual(season4Flag(ltmVigilante).builds, [6573057, 7315705]);
-  assert.deepEqual(season4Flag(ltmMash).builds, [6922310, 7315705]);
+  for (const id of ["season9Lobby", "wargames", "talesOfBeyond"]) assert.deepEqual(eventCard(id).ranges, [[6337466, 7609292]], id);
+  assert.deepEqual(eventCard("stellarHorizon").ranges, [[6822798, 7609292]]);
+  assert.deepEqual(season4Flag(ltmWax).builds, [6428087, 7609292]);
+  assert.deepEqual(season4Flag(ltmVigilante).builds, [6573057, 7609292]);
+  assert.deepEqual(season4Flag(ltmMash).builds, [6922310, 7609292]);
   withConfig(season9, () => {
     assert.deepEqual(inBuild(v930, () => hordeRushFlagsNow(at("2019-06-19T12:00:00Z"))).includes(ltmMash), true);
   });

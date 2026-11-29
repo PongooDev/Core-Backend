@@ -47,15 +47,15 @@ const withConfig = (config, run) => {
 const season9 = { mode: "auto", seasonStarts: { 9: "2019-05-09" } };
 const typesOf = (states) => states[0]?.events.map(({ eventType }) => eventType) ?? [];
 
-test("9.40 is known as 9.40 on its own data, Season 9's newest", () => {
+test("9.40 is known as 9.40 on its own data", () => {
   assert.equal(versionOf(v940), "9.40");
   assert.equal(allowedBuildList(["9.40"]).join(), v940);
   assert.equal(dataBuild(v940), v940);
   assert.equal(dataBuild(v930), v930, "9.30 keeps its own data");
   assert.equal(dataBuild("7400000"), v940);
   assert.equal(releasedOn(v940), Date.UTC(2019, 6, 17));
-  assert.equal(buildOfSeason(9), v940);
-  assert.equal(seasonName(9), "Season 9 (9.00 – 9.40)");
+  assert.equal(buildOfSeason(9), "7609292", "9.41 is Season 9's newest");
+  assert.equal(seasonName(9), "Season 9 (9.00 – 9.41)");
   const season = inBuild(v940, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [9, "BRSeason9", 100]);
   assert.equal(inBuild(v940, seasonOfBuild), 9);
@@ -83,13 +83,13 @@ test("Season 9's events run on to 9.40; Update v9.41's Overtime and Birthday fla
   for (const flag of ["EventFlag.LTE_S9_Overtime", "EventFlag.Anniversary2019_BR", "EventFlag.BirthdayBattleBus2nd", "EventFlag.WorldCupBattleBus", jetpackFlag]) {
     assert.equal(flags.includes(flag), false, flag);
   }
-  for (const id of ["season9Lobby", "wargames", "talesOfBeyond"]) assert.deepEqual(eventCard(id).ranges, [[6337466, 7315705]], id);
-  assert.deepEqual(eventCard("stellarHorizon").ranges, [[6822798, 7315705]]);
-  assert.deepEqual(season4Flag(ltmWax).builds, [6428087, 7315705]);
-  assert.deepEqual(season4Flag(ltmVigilante).builds, [6573057, 7315705]);
-  assert.deepEqual(season4Flag(ltmMash).builds, [6922310, 7315705]);
-  assert.deepEqual(season4Flag(ltm14DaysOfSummer).builds, [7095426, 7315705]);
-  assert.deepEqual(season4Flag(unvaultingDay(3)).builds, [7095426, 7315705]);
+  for (const id of ["season9Lobby", "wargames", "talesOfBeyond"]) assert.deepEqual(eventCard(id).ranges, [[6337466, 7609292]], id);
+  assert.deepEqual(eventCard("stellarHorizon").ranges, [[6822798, 7609292]]);
+  assert.deepEqual(season4Flag(ltmWax).builds, [6428087, 7609292]);
+  assert.deepEqual(season4Flag(ltmVigilante).builds, [6573057, 7609292]);
+  assert.deepEqual(season4Flag(ltmMash).builds, [6922310, 7609292]);
+  assert.deepEqual(season4Flag(ltm14DaysOfSummer).builds, [7095426, 7609292]);
+  assert.deepEqual(season4Flag(unvaultingDay(3)).builds, [7095426, 7609292]);
   for (const id of ["fiftyFiftySeason9", "teamRumbleSeason9", "swordFightSeason9Squads", "hordeRush", "arenaSolo", "tournamentS9Solo", "creative",
     "useWithCareDuos", "classicSeason9Squads"]) {
     assert.equal(hasLtm(id, v940), true, id);

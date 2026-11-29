@@ -206,7 +206,8 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // are as they were. 9.40 (CL-7315705) adds the 29 of its cosmetics the shop sold, 100 times from 18 July on: the eight
 // Banner troopers with the Banner Cape, Emblematic and Custom Cruiser, Mecha Team Leader with his gear and the Team Monster
 // and Team Mech emotes, the Cyber Karate pair (Tsuki and her partner), Bachii, Mika, World Warrior with her wrap, the Squared
-// wrap, Mello Mallets and four emotes (1,134 of 1,184); 9.30's days are as they were.
+// wrap, Mello Mallets and four emotes (1,134 of 1,184); 9.30's days are as they were. 9.41 (CL-7609292) has 9.40's cosmetics
+// (its athena data is 9.40's but four Neon Lines quests), so its shop is 9.40's.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

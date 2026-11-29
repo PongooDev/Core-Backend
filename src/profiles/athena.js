@@ -16,6 +16,8 @@ import { downtownDropFlagsNow } from "../events/downtowndrop.js";
 import { hordeRushFlagsNow } from "../events/horderush.js";
 import { fourteenDaysSummerFlagsNow } from "../events/fourteendayssummer.js";
 import { extraCreditFlagsNow } from "../events/extracredit.js";
+import { overtime941FlagsNow } from "../events/overtime941.js";
+import { birthday941FlagsNow } from "../events/birthday941.js";
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
 import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
@@ -1569,7 +1571,9 @@ function settleSeasonGrants(session) {
 // (events/wicksbounty.js), and 9.10's BundleSchedule_Event_VigilanteBoard (EventFlag.LTM_Vigilante, the Downtown Drop
 // Challenges) while its dates do (events/downtowndrop.js), and 9.21's Schedule_LTM_Mash (EventFlag.LTM_Mash, the Horde Rush
 // Challenges) while its dates do (events/horderush.js), and 9.30's Schedule_14DaysOfSummer (EventFlag.LTM_14DaysOfSummer)
-// while its dates do (events/fourteendayssummer.js). A schedule the season's Battle Pass gives isn't one: 9.00's Season9_Fortbyte_Schedule names
+// while its dates do (events/fourteendayssummer.js), and 9.41's Season9_OT_Schedule (EventFlag.LTE_S9_Overtime, the Season 9
+// Overtime Challenges) and Schedule_Birthday2019_BR (EventFlag.Anniversary2019_BR, the 2nd Birthday Challenges) while their
+// dates do (events/overtime941.js, events/birthday941.js). A schedule the season's Battle Pass gives isn't one: 9.00's Season9_Fortbyte_Schedule names
 // EventFlag.LobbySeason9 only for its quests' DaysFromEventStart (events/fortbytes.js), and AthenaSeason9's tier 1 paid
 // rewards give it, so only Battle Pass owners have the Fortbytes (Update v9.00: "available to Battle Pass owners").
 const battlePassSchedules = () => new Set([...(athenaSeason()?.bookPaidRewards ?? []), ...(athenaSeason()?.bookFreeRewards ?? [])]
@@ -1580,7 +1584,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.

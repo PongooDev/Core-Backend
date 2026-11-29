@@ -3,7 +3,8 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   festivusCountdown, festivusLevel, festivusShow, iceKingClock, iceKingCountdown, iceKingCountdownCheck, iceKingIceLegion, iceKingLeadUp, iceKingLoadLevel, iceKingLoadSequence, iceKingStorm, iceKingStormPast,
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
-  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup } from "./events.js";
+  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
+  worldCupBattleBus } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -31,6 +32,10 @@ export const downtownDropCalendarEvent = "CalendarEvent_Season9_Vigilante";
 export const hordeRushCalendarEvent = "CalendarEvent_Season9_Mash";
 // 9.30's Schedule_14DaysOfSummer (the 14 Days of Summer Challenges) the same way.
 export const fourteenDaysSummerCalendarEvent = "CalendarEvent_Season9_14DaysOfSummer";
+// 9.41's Season9_OT_Schedule (the Season 9 Overtime Challenges) the same way, its bundle's flag beside it.
+export const overtime941CalendarEvent = "CalendarEvent_Season9_Overtime";
+// 9.41's Schedule_Birthday2019_BR (the 2nd Birthday Challenges) the same way.
+export const birthday941CalendarEvent = "CalendarEvent_Anniversary2019_BR";
 
 // Season 5's small dated event-flag events, step by step, and the admin's own times for them (Core-Backend #311): 5.21's
 // Tomato Town rift (events/tomatorift.js), 5.30's Cube (events/cube.js; 5.40's and 5.41's too) and 5.40's High Stakes
@@ -296,6 +301,19 @@ const summerDayMs = 24 * 60 * 60 * 1000;
 // v9.41's day, 23 July (🟡 00:00 UTC).
 const jetpack940At = Date.parse("2019-07-20T18:05:00.000Z");
 const jetpack940End = Date.parse("2019-07-23T00:00:00.000Z");
+// 9.41's Season 9 Overtime Challenges (events/overtime941.js): the Fortnite Wiki's "available from July 23rd 2019 to July
+// 31st 2019" (Update v9.41's day; 🟡 00:00 UTC, to the last day's end, which is Season 9's). The bundle opens three more
+// challenges on its fourth and seventh days itself (DaysFromEventStart 3 and 6).
+const overtime941At = Date.parse("2019-07-23T00:00:00.000Z");
+const overtime941End = season9EndDay;
+// 9.41's 2nd Birthday (events/birthday941.js): the Fortnite Wiki's 2nd Birthday Challenges, "available from July 25th 2019 to
+// July 31st 2019", and Season 9's "Update v9.41 Hotfix (July 25th 2019)": the Birthday Presents and Birthday Cakes (the cakes'
+// POI levels name EventFlag.Anniversary2019_BR; 🟡 00:00 UTC, to the season's end). The Battle Bus decors: 🟡 Epic's days aren't recorded
+// (the wiki's Battle Bus lists the World Cup bus under Update v9.41 and the birthday bus beside the birthday), and the two
+// can't fly at once (each is an AthenaSeasonalDecorEvent's BattleBusOverride), so the World Cup bus from Update v9.41's day
+// to the birthday, then the birthday bus with the birthday.
+const birthday941At = Date.parse("2019-07-25T00:00:00.000Z");
+const worldCupBus941At = Date.parse("2019-07-23T00:00:00.000Z");
 // 8.51's Unvaulting (events/unvaulting.js has how 8.51 plays it and the sources). The Fortnite Wiki's Unvaulting: 4 May 2019,
 // 2:00 to 2:05 PM ET (18:00 UTC); its Vault: "April 30th 2019: An orange hologram appeared above one of The Vault rune
 // slots. May 1st 2019: The fifth rune has appeared above the Volcano ... May 3rd 2019: The fifth and final rune has entered
@@ -484,7 +502,7 @@ export const datedEvents = [
     steps: blockSteps(blockBuilds920) },
   { id: "block930", name: "The Block's community builds (9.30)", season: 9, flag: blockSlab(1), anchor: "slab1", parts: 4, modes: blockModes,
     steps: blockSteps(blockBuilds930) },
-  { id: "block940", name: "The Block's community builds (9.40)", season: 9, flag: blockSlab(1), anchor: "slab1", parts: 2, modes: blockModes,
+  { id: "block940", name: "The Block's community builds (9.40, 9.41)", season: 9, flag: blockSlab(1), anchor: "slab1", parts: 2, modes: blockModes,
     steps: blockSteps(blockBuilds940) },
   // 7.20's Ice King (events/icestorm.js): steps that overlap, each a calendar name's own window. Held "before" the event by
   // default (the sphere over Polar Peak and the default modes) until the admin starts it ("Start now", a time, or Epic's
@@ -585,6 +603,19 @@ export const datedEvents = [
   { id: "jetpack940", name: "the Jetpack's return (9.40)", season: 9, flag: jetpackFlag, anchor: "jetpack", parts: 1, steps: [
     step("jetpack", "The Jetpack is back in the loot", [jetpackFlag], jetpack940At, jetpack940End)
   ] },
+  // 9.41's Season 9 Overtime Challenges (events/overtime941.js): one step, the flag and the schedule's calendar event.
+  { id: "overtime941", name: "the Season 9 Overtime Challenges (9.41)", season: 9, flag: lteS9Overtime, anchor: "challenges", parts: 1,
+    challenges: "Season9_OT_Schedule", steps: [
+      step("challenges", "The Season 9 Overtime Challenges", [lteS9Overtime, overtime941CalendarEvent], overtime941At, overtime941End)
+    ] },
+  // 9.41's 2nd Birthday (events/birthday941.js): the challenges' and cakes' flag with the schedule's calendar event,
+  // and the two Battle Bus decors one after the other.
+  { id: "birthday941", name: "the 2nd Birthday and the World Cup bus (9.41)", season: 9, flag: anniversary2019BR, anchor: "birthday", parts: 2,
+    challenges: "Schedule_Birthday2019_BR", steps: [
+      step("worldCupBus", "The World Cup Battle Bus", [worldCupBattleBus], worldCupBus941At, birthday941At),
+      step("birthday", "The 2nd Birthday: its challenges, cakes and Battle Bus", [anniversary2019BR, birthday941CalendarEvent, birthdayBattleBus2nd],
+        birthday941At, season9EndDay)
+    ] },
   // 8.51's Unvaulting (events/unvaulting.js): the fifth rune, the countdown, the event and the island after it. "Start now"
   // (or any time on the event's step) plays it then, the steps before it at Epic's spacing.
   { id: "unvaulting", name: "the Unvaulting (8.51)", season: 8, flag: unvaultingEvent, anchor: "event", parts: 6, steps: [

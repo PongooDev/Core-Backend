@@ -303,7 +303,24 @@ export const spring2018End = "2018-02-22T00:00:00.000Z";
 // events/fourteendayssummer.js): from 27 June and 4 July 00:00 UTC on Season 9's replay, after 9.21's weeks; 🟡 one each, the
 // bat at a legendary schematic's 1,680 Gold and the heroes at a legendary hero's 2,800. Update v9.30's "The Chrome Commandos
 // Return!" names no store or days, so they aren't offered.
+// 9.40 (CL-7315705): Update v9.40 names no Weekly Store item (its 8-Bit Demo is the Event Store's), so it has 9.30's weeks.
+// 9.41's (CL-7609292): Update v9.41's "Pulsar 9000 added to the Weekly Store ... Available in the Weekly Store from Wednesday,
+// July 24th at 8 PM ET until Wednesday, July 31st at 8 PM ET" (Schematic:SID_Shotgun_RetroSciFi_SR_Ore_T01, "Pulsar 9000",
+// in 9.40's and 9.41's data): from 25 July 00:00 UTC on Season 9's replay to the season's end, after 9.30's weeks; 🟡 one, at a
+// legendary schematic's 1,680 Gold (Epic's price isn't recorded).
 const weeklyFeaturedByBuild = [
+  { firstBuild: 7609292, season: 9, weeks: [
+    { from: "2019-07-25T00:00:00.000Z", items: [{ templateId: "Schematic:sid_shotgun_retroscifi_sr_ore_t01", price: 1680, limit: 1 }] },
+    { from: "2019-07-11T00:00:00.000Z", items: [] },
+    { from: "2019-07-04T00:00:00.000Z", items: [{ templateId: "Hero:hid_commando_guntough_f_4thjuly_sr_t01", price: 2800, limit: 1 },
+      { templateId: "Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", price: 2800, limit: 1 },
+      { templateId: "Hero:hid_outlander_010_m_4thjuly_sr_t01", price: 2800, limit: 1 }] },
+    { from: "2019-06-27T00:00:00.000Z", items: [{ templateId: "Schematic:sid_blunt_light_retroscifi_sr_ore_t01", price: 1680, limit: 1 }] },
+    { from: "2019-06-20T00:00:00.000Z", items: [] },
+    { from: "2019-06-13T00:00:00.000Z", items: [{ templateId: "Schematic:sid_pistol_retroscifi_sr_ore_t01", price: 1680, limit: 1 }] },
+    { from: "2019-06-06T00:00:00.000Z", items: [{ templateId: "Hero:hid_outlander_zoneharvest_blockbuster_sr_t01", price: 2800, limit: 1 }] },
+    { from: null, items: [] }
+  ] },
   { firstBuild: 7095426, season: 9, weeks: [
     { from: "2019-07-11T00:00:00.000Z", items: [] },
     { from: "2019-07-04T00:00:00.000Z", items: [{ templateId: "Hero:hid_commando_guntough_f_4thjuly_sr_t01", price: 2800, limit: 1 },

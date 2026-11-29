@@ -78,7 +78,9 @@ import { currentEventsConfig } from "./events.js";
 // last two days are 9.30's), and add LTM_14DaysOfSummer and Unvaulting.Day1 to Day14, the 14 Days of Summer, served by their
 // dates (events/fourteendayssummer.js). 9.40's (CL-7315705) keep all of them, so they run to 9.40, and add Jetpack, the
 // Jetpack's return to the loot after The Final Showdown, served by its dates (events/datedflags.js jetpack940). Its
-// LTE_S9_Overtime is Update v9.41's (events/events.js): not served.
+// LTE_S9_Overtime is Update v9.41's (events/events.js): not served there. 9.41's (CL-7609292) are 9.40's (the same 88 names):
+// they run to 9.41 but the Jetpack (vaulted with Update v9.41), and LTE_S9_Overtime (events/overtime941.js),
+// Anniversary2019_BR, BirthdayBattleBus2nd and WorldCupBattleBus (events/birthday941.js) are served by their dates.
 //
 // The admin panel switches each one "on" or "off" over what the build serves by itself (events config
 // season4Flags.overrides; absent: the build's own, events/events.js), in the Automatic mode. On, a flag is served with
@@ -122,6 +124,7 @@ const b920 = 6822798;
 const b921 = 6922310;
 const b930 = 7095426;
 const b940 = 7315705;
+const b941 = 7609292;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -349,33 +352,45 @@ export const season4FlagGroups = [
   ] },
   // 9.01's Wick's Bounty Challenges (Athena/Items/ChallengeBundleSchedules/LTM/Schedule_LTM_Wax, events/wicksbounty.js):
   // served by their dates on Season 9's replay, or always or never by their switch.
-  { id: "wicksBounty", name: "Battle Royale: the Wick's Bounty Challenges (9.01 – 9.40)", flags: [
-    flag("LTM_Wax", [b901, b940], "The Wick's Bounty Challenges (Schedule_LTM_Wax: win Wick's Bounty for the One Shot umbrella, play 5 matches for the Boogeyman wrap, gold tokens, 20 in one match, shotgun and assault rifle damage; any 5 for the Gold Token back bling; from 16 May 2019)")
+  { id: "wicksBounty", name: "Battle Royale: the Wick's Bounty Challenges (9.01 – 9.41)", flags: [
+    flag("LTM_Wax", [b901, b941], "The Wick's Bounty Challenges (Schedule_LTM_Wax: win Wick's Bounty for the One Shot umbrella, play 5 matches for the Boogeyman wrap, gold tokens, 20 in one match, shotgun and assault rifle damage; any 5 for the Gold Token back bling; from 16 May 2019)")
   ] },
   // 9.10's Downtown Drop Challenges (Athena/Items/ChallengeBundleSchedules/Styles/BundleSchedule_Event_VigilanteBoard,
   // events/downtowndrop.js): served by their dates on Season 9's replay, or always or never by their switch.
-  { id: "downtownDrop", name: "Battle Royale: the Downtown Drop Challenges (9.10 – 9.40)", flags: [
-    flag("LTM_Vigilante", [b9100, b940], "The Downtown Drop Challenges (BundleSchedule_Event_VigilanteBoard: 13 challenges in the Downtown Drop LTM's island, two at once and the rest a day at a time; any 1 for the Back Board back bling, each for a spray or a Back Board style, all 13 for its Sweaty style; from 22 May 2019)")
+  { id: "downtownDrop", name: "Battle Royale: the Downtown Drop Challenges (9.10 – 9.41)", flags: [
+    flag("LTM_Vigilante", [b9100, b941], "The Downtown Drop Challenges (BundleSchedule_Event_VigilanteBoard: 13 challenges in the Downtown Drop LTM's island, two at once and the rest a day at a time; any 1 for the Back Board back bling, each for a spray or a Back Board style, all 13 for its Sweaty style; from 22 May 2019)")
   ] },
   // 9.21's Horde Rush Challenges (Athena/Items/ChallengeBundleSchedules/LTM/Schedule_LTM_Mash, events/horderush.js): served
   // by their dates on Season 9's replay, or always or never by their switch.
-  { id: "hordeRush", name: "Battle Royale: the Horde Rush Challenges (9.21 – 9.40)", flags: [
-    flag("LTM_Mash", [b921, b940], "The Horde Rush Challenges (Schedule_LTM_Mash: headshots on the Horde, Poison Fiends or Explosive Brutes from 5 m, score multipliers, Spawn Obelisk damage, Gold Brutes, a win without being eliminated, four team-score stages; all 7 for the Fiend wrap; from 13 to 19 June 2019)")
+  { id: "hordeRush", name: "Battle Royale: the Horde Rush Challenges (9.21 – 9.41)", flags: [
+    flag("LTM_Mash", [b921, b941], "The Horde Rush Challenges (Schedule_LTM_Mash: headshots on the Horde, Poison Fiends or Explosive Brutes from 5 m, score multipliers, Spawn Obelisk damage, Gold Brutes, a win without being eliminated, four team-score stages; all 7 for the Fiend wrap; from 13 to 19 June 2019)")
   ] },
   // 9.30's 14 Days of Summer (Athena/Items/ChallengeBundleSchedules/LTM/Schedule_14DaysOfSummer and Balance/
   // ItemsForEventMapping, events/fourteendayssummer.js): served by their dates on Season 9's replay, or always or never by
   // their switches.
-  { id: "fourteenDaysSummer", name: "Battle Royale and Save the World: the 14 Days of Summer (9.30, 9.40)", flags: [
-    flag("LTM_14DaysOfSummer", [b930, b940], "The 14 Days of Summer challenges (Schedule_14DaysOfSummer: one more each day, all 14 for the Banana Smoothie back bling) and Save the World's summer quests (one a day, all 14 for the Boom Bow); from 25 June to 15 July 2019"),
+  { id: "fourteenDaysSummer", name: "Battle Royale and Save the World: the 14 Days of Summer (9.30 – 9.41)", flags: [
+    flag("LTM_14DaysOfSummer", [b930, b941], "The 14 Days of Summer challenges (Schedule_14DaysOfSummer: one more each day, all 14 for the Banana Smoothie back bling) and Save the World's summer quests (one a day, all 14 for the Boom Bow); from 25 June to 15 July 2019"),
     ...["the Light Machine Gun", "the Quad Launcher", "the Burst Assault Rifle", "the Crossbow", "the Heavy Shotgun", "the Scoped Revolver",
       "the Compact SMG", "the Thermal Scoped Assault Rifle", "the Six Shooter", "the Bottle Rockets", "the Double Barrel Shotgun",
       "the Tactical Submachine Gun", "the Bolt-Action Sniper Rifle", "the Suppressed Assault Rifle"].map((weapon, index) =>
-      flag(`Unvaulting.Day${index + 1}`, [b930, b940], `Day ${index + 1}'s unvaulted weapon in the loot: ${weapon} (ItemsForEventMapping; ${25 + index > 30 ? `${index - 5} July` : `${25 + index} June`} 2019, for a day)`))
+      flag(`Unvaulting.Day${index + 1}`, [b930, b941], `Day ${index + 1}'s unvaulted weapon in the loot: ${weapon} (ItemsForEventMapping; ${25 + index > 30 ? `${index - 5} July` : `${25 + index} June`} 2019, for a day)`))
   ] },
   // 9.40's Jetpack (Balance/ItemsForEventMapping's EventFlag.Jetpack, events/datedflags.js jetpack940): served by its dates
   // on Season 9's replay, or always or never by its switch.
   { id: "jetpack940", name: "Battle Royale: the Jetpack's return (9.40)", flags: [
     flag("Jetpack", [b940, b940], "The Jetpack in the loot (ItemsForEventMapping; from The Final Showdown, 20 July 2019, to Update v9.41, 23 July)")
+  ] },
+  // 9.41's Season 9 Overtime Challenges (Athena/Items/ChallengeBundleSchedules/Season9/Season9_OT_Schedule,
+  // events/overtime941.js): served by their dates on Season 9's replay, or always or never by their switch.
+  { id: "overtime941", name: "Battle Royale: the Season 9 Overtime Challenges (9.41)", flags: [
+    flag("LTE_S9_Overtime", [b941, b941], "The Season 9 Overtime Challenges (Season9_OT_Schedule: the Battle Pass's two-stage styles for Bunker Jonesy, Stratus and Masako, assists with a friend, shotgun damage and a visit to Polar Peak, Loot Lake and Pressure Plant, three more on the fourth and seventh days; the Ready to Fight, Quest for the Cup and Season 9 loading screens; from 23 to 31 July 2019)")
+  ] },
+  // 9.41's 2nd Birthday and the World Cup Battle Bus (events/birthday941.js): served by their dates on Season 9's replay, or
+  // always or never by their switches.
+  { id: "birthday941", name: "Battle Royale: the 2nd Birthday and the World Cup Battle Bus (9.41)", flags: [
+    flag("Anniversary2019_BR", [b941, b941], "The 2nd Birthday Challenges (Schedule_Birthday2019_BR: 10 matches, dance at 10 Birthday Cakes, outlast 500, 50 health or shield from cake; all 4 for the Birthday Slice pickaxe) and the Birthday Cakes; from 25 to 31 July 2019"),
+    flag("BirthdayBattleBus2nd", [b941, b941], "The 2nd Birthday Battle Bus (BR_Decor_BirthdayBus_2nd)"),
+    flag("WorldCupBattleBus", [b941, b941], "The World Cup Battle Bus (BR_Decor_WorldCupBus)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },
