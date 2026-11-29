@@ -244,6 +244,10 @@ export const eventCards = [
   { id: "season9Lobby", kind: "build", seasons: [9], name: "Season 9 lobby and Fortbytes", builds: "9.00 – 9.41", ranges: [[6337466, 7609292]],
     about: "Battle Royale's Season 9 lobby: EventFlag.LobbySeason9 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season9). It is also the event of the Battle Pass's Fortbytes (Season9_Fortbyte_Schedule): each Fortbyte unlocks its set number of days after the flag's start, Season 9's first day on its replay.",
     flags: ["EventFlag.LobbySeason9"] },
+  // 9.00's to 9.41's Fortbytes (events/fortbytes.js, Core-Backend #456): Epic's days, or every day come at once.
+  { id: "fortbytes", kind: "choice", choice: "fortbytes", seasons: [9], name: "Fortbytes", builds: "9.00 – 9.41", ranges: [[6337466, 7609292]],
+    about: "The Battle Pass's 100 Fortbyte challenges (Season9_Fortbyte_Schedule). Epic's days: 18 on Season 9's first day and the rest each on its own day of Season 9's replay (42 of them only from day 100, past the season's end, as 9.00's paks have them). All unlocked: every Fortbyte challenge is given at the player's next login, with the same rewards, Fortbyte count and Neo Tubes contrail for all 100. Needs the Battle Pass and the Season 9 lobby's flag (the Automatic event mode); the tier Fortbytes still need their tier. Challenges already given stay when switched back.",
+    flags: ["EventFlag.LobbySeason9"] },
   // 9.01's Wick's Bounty Challenges (events/wicksbounty.js).
   { id: "wicksBounty", kind: "dated", dated: "wicksBounty", seasons: [9], name: "Wick's Bounty Challenges", builds: "9.01 – 9.41", ranges: [[6428087, 7609292]],
     key: "challenges", endOfKey: true, startLabel: "Challenges start", endLabel: "Challenges end",
@@ -305,12 +309,13 @@ export const meteorStrikePhases = [["none", "Comet only"], ["broadcast", "TVs sh
 export const iceKingSnowPhases = [["event", "Follows the storm"], ["none", "Season 7's own snow"], ["full", "Island under snow"]];
 export const siphonPhases = [["build", "As Epic ran it"], ["on", "On"], ["off", "Off"]];
 export const spring2019Phases = [["dates", "Epic's dates"], ["on", "On"], ["off", "Off"]];
+export const fortbytesPhases = [["dates", "Epic's dates"], ["all", "All unlocked"]];
 export const unvaultedItemPhases = [["vote", "The servers' vote (the Drum Gun until one reports)"], ["GW.DrumGun", "Drum Gun"], ["GW.Tac", "Tactical SMG"],
   ["GW.Grappler", "Grappler"], ["GW.Bouncer", "Bouncer"], ["GW.Sword", "Infinity Blade"], ["Plane", "Planes"]];
 // The choice cards' settings: the events config's key, its phases and its default.
 const choices = { meteorStrike: { phases: meteorStrikePhases, fallback: "meteors" }, iceKingSnow: { phases: iceKingSnowPhases, fallback: "event" },
   siphon: { phases: siphonPhases, fallback: "build" }, spring2019: { phases: spring2019Phases, fallback: "dates" },
-  unvaultedItem: { phases: unvaultedItemPhases, fallback: "vote" } };
+  unvaultedItem: { phases: unvaultedItemPhases, fallback: "vote" }, fortbytes: { phases: fortbytesPhases, fallback: "dates" } };
 const choiceOf = (card) => choices[card.choice ?? "meteorStrike"];
 const eventModeNames = { force_fortnitemares: "forces Fortnitemares 2017", force_mutantstorms: "forces the Mutant Storms", force_winter2017: "forces Survive the Holidays",
   custom: "serves only the flags listed under Advanced" };
@@ -365,6 +370,10 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
         if (phase[0] === "off") return { tone: "off", text: "Off" };
         if (phase[0] === "on") return { tone: "on", nowLabel: "on", text: "On now: Love Storm on 8.00 and 8.20, Yarrr! on 8.20" };
         return { tone: "dates", nowLabel: "on", text: "Follows Epic's dates on Season 8's replay: Love Storm all season (8.00 and 8.20), Yarrr! from 27 March (8.20)" };
+      }
+      if (key === "fortbytes") {
+        return phase[0] === "all" ? { tone: "on", nowLabel: "all unlocked", text: "On now: every Fortbyte challenge at the next login" }
+          : { tone: "dates", nowLabel: "on", text: "Follows Epic's dates: each Fortbyte on its day of Season 9's replay" };
       }
       if (key === "unvaultedItem") {
         return phase[0] === "vote" ? { tone: "dates", text: "Follows the vote: the first 8.51 server's winner, the Drum Gun until one reports" }
