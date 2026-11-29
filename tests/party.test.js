@@ -120,6 +120,15 @@ test("9.10's pings: a ping reaches the one pinged and the summary, who joins the
     assert.deepEqual((await get(backend.port, `${base}/user/${two.accountId}`, two.token)).body.pings.map(({ sent_by }) => sent_by), [one.accountId]);
     assert.equal((await post(backend.port, `${base}/user/${two.accountId}/pings/${one.accountId}`, (await userLogin(backend.port, "PingOther")).token, {})).status, 403);
 
+    // GetPingerParties (9.40): only the one pinged, with a live ping, gets the pinger's parties, as GET .../parties/{id} has them.
+    const pingerParties = await get(backend.port, `${base}/user/${two.accountId}/pings/${one.accountId}/parties`, two.token);
+    assert.equal(pingerParties.status, 200);
+    assert.deepEqual(pingerParties.body, [(await get(backend.port, `${base}/parties/${party.id}`, one.token)).body]);
+    assert.equal((await get(backend.port, `${base}/user/${two.accountId}/pings/${one.accountId}/parties`, one.token)).status, 403);
+    const unpinged = await get(backend.port, `${base}/user/${one.accountId}/pings/${two.accountId}/parties`, one.token);
+    assert.equal(unpinged.status, 404);
+    assert.equal(unpinged.body.errorCode, "errors.com.epicgames.social.party.ping_not_found");
+
     // JoinPartyFromPing: the one pinged joins the pinger's party, though it is invite only, and the ping is gone.
     const joined = await post(backend.port, `${base}/user/${two.accountId}/pings/${one.accountId}/join`, two.token,
       { connection: { id: two.jid, meta: {} }, meta: { "urn:epic:member:dn_s": "PingGuest" } });
@@ -128,6 +137,7 @@ test("9.10's pings: a ping reaches the one pinged and the summary, who joins the
     assert.deepEqual((await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members.map(({ account_id }) => account_id),
       [one.accountId, two.accountId]);
     assert.deepEqual((await get(backend.port, `${base}/user/${two.accountId}`, two.token)).body.pings, []);
+    assert.equal((await get(backend.port, `${base}/user/${two.accountId}/pings/${one.accountId}/parties`, two.token)).status, 404);
 
     // DeletePing: taken back, it leaves the summary.
     await post(backend.port, `${base}/user/${two.accountId}/pings/${one.accountId}`, one.token, {});

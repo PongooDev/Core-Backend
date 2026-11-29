@@ -23,7 +23,8 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // party_state_updated, party_state_removed, party_state_overrode, inviter_id and invitee_id from them.
 //
 // Pings (9.10, CL-6573057: FOnlinePartySystemMcpV2's PartyUser requests CreatePing 0x3F8B90, DeletePing 0x3F9280 and
-// JoinPartyFromPing 0x3F9F60, new beside 9.01's): POST and DELETE .../user/{accountId}/pings/{fromAccountId}, and POST .../pings/{fromAccountId}/join,
+// JoinPartyFromPing 0x3F9F60, new beside 9.01's): POST and DELETE .../user/{accountId}/pings/{fromAccountId}, and POST .../pings/{fromAccountId}/join
+// (and GET .../pings/{fromAccountId}/parties by 9.40: GetPingerParties, below),
 // a ping being a player's request that another join their party without an invite. Its notification is PING, which 9.01
 // already read ({ns, pinger_id, expires}, 9.10 0x566C80, with the pinger's display name), and the user summary lists the
 // pings sent to a player. The token's account is the pinger when it creates one, and the joiner when it joins from one:
@@ -401,6 +402,22 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     parties.removePing(req.params.accountId, req.params.fromAccountId);
     parties.removePing(req.params.fromAccountId, req.params.accountId);
     res.status(204).end();
+  });
+
+  // GetPingerParties (PartyPings; its URL is in 9.40 CL-7315705's and 9.41 CL-7609292's exes, not 9.00's; 9.10-9.30 not
+  // checked). QueryPartyJoinabilityByPing, as the one pinged accepts the ping or invite, asks
+  // GET .../user/{accountId}/pings/{fromAccountId}/parties with its local user as accountId and the pinger as
+  // fromAccountId (9.41 IDB, image base 0xffff800985030000: request 0xFFFF80098543F8E0, task 0xFFFF8009855B0200, its
+  // +144 and +360). The answer is a JSON array of parties (FJsonValue TryGetArray, 0xFFFF8009853EC680), each read like
+  // GET .../parties/{id}'s; the client picks the one whose urn:epic:cfg:party-type-id meta is its party type (0xFFFF8009855B8D90), else fails the join.
+  // Only the one pinged, with a live ping from the pinger, is answered; 🟡 the error codes are Core's choice.
+  router.get(`${base}/user/:accountId/pings/:fromAccountId/parties`, auth, own, (req, res) => {
+    const { accountId, fromAccountId } = req.params;
+    if (!parties.pingFrom(accountId, fromAccountId)) {
+      return partyError(res, 404, "ping_not_found", `Sorry, we couldn't find a ping from ${fromAccountId} to ${accountId}`, [fromAccountId, accountId]);
+    }
+    const party = parties.of(fromAccountId);
+    res.json(party ? [party] : []);
   });
 
   // Joining from a ping: the token's account joins the other's party, whoever pinged whom.
