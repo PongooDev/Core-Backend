@@ -39,7 +39,7 @@ import { applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefa
 import { brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, originalOwnerStyles, originalOwnerTokens,
   scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
-  seasonNumber, settleSeasonPromise, settleSeasonRewards, switchSeason } from "./seasons.js";
+  seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, switchSeason } from "./seasons.js";
 
 // Battle Royale's profile from 1.8, athena (UFortMcpProfileAthena, a quest profile): its cosmetics, the loadout the
 // locker equips, the banner, the season level and the daily challenges.
@@ -1635,4 +1635,5 @@ export function athenaQuestLogin(session) {
   settleHiddenBanners(session);
   settleUnpaidBattleStars(session);
   settleSeasonPromise(session, seasonFunctions);
+  settleFreeBattlePassToken(session, seasonFunctions);
 }

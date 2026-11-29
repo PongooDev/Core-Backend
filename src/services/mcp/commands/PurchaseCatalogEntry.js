@@ -69,7 +69,9 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
       throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed",
         `Only ${tiersLeft(athena)} Battle Pass tiers are left to buy`);
     }
-    recordBattlePassSpend(session, spendMtx(tracker, total));
+    // The pass for the season's free token (battlepass/season2.js seasonFreeToken, #757) takes the token athena holds.
+    if (offer.currencyType === "GameItem") spendItem(session.profile("athena"), offer.currencySubType, total);
+    else recordBattlePassSpend(session, spendMtx(tracker, total));
     const items = [];
     if (offer.battlePass !== "tier") items.push(...buyBattlePass(session, seasonRewardFunctions()));
     if (tiers) items.push(...buyTiers(session, tiers, seasonRewardFunctions()));

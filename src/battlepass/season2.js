@@ -263,6 +263,30 @@ const seasonTexts = {
   9: { passOfferId: "core_br_season9_battlepass", pass: season9PassDescription, bundle: season9BundleDescription, bundleAsset: "BattlePassWithLevels" }
 };
 
+// The free Season 8 Battle Pass (CoreV2 #757). 7.40's (CL-5046157) Overtime Challenges give Token:Athena_FreeBattlePassToken
+// ("Season 8 Battle Pass", events/overtime.js); 8.00's (CL-5203069) paks no longer have it, but
+// Token:Athena_BattlePassDiscountToken_S08 (FortTokenType, ProfileType Athena, "Season 8 Battle Pass", the Battle Pass
+// icon T-FNBR-BattlePass), which AthenaSeason8 names as its FreeTokenItemPrimaryAssetId (UAthenaSeasonItemDefinition
+// +0x3A0). 8.00's Battle Pass tab reads it: UFortMcpProfileAthena 0xDB7580 (HasUnclaimedBattlePassDiscountToken) is false
+// once book_purchased is set in the profile's season (season_num), else true while the athena profile holds the
+// "Token:<name>" the season names; USeasonPassScreenBase::CanClaimBattlePassDiscountToken (0x33D26D0) also needs
+// UFortRuntimeOptions' bEnableBattlePass and bEnableBattlePassTokenClaim (+0x106, +0x108; the constructor 0x162ED10
+// sets both). AthenaSeasonTab then shows "You have earned a free Season {SeasonNum} Battle Pass, claim it now!", and its
+// ClaimFreeSeasonBtn opens BattlePassDirectAcquisitionScreen on the season's storefront (OpenPurchaseScreen), the same
+// screen the purchase button opens, whose tiles are the storefront's offers that pass their requirements (8.00's check
+// 0xA92280: RequireItemOwnership counts the item over every profile, 0xA97F20). So the claim is a catalog purchase:
+// token holders are offered the pass for the token, the token is the price the purchase takes, and the V-Bucks pass is
+// left out for them. The tile shows a GameItem price as the price item's icon and count
+// (AthenaDirectAcquisitionOfferWidget SetupPrice), here the Battle Pass icon and 1.
+// 🟡 The offer itself is Core's: Epic's BRSeason8 catalog isn't at hand, so its id, the token price and that the bundle
+// stays at 2,800 V-Bucks are Core's choices on the client's own flow.
+const seasonFreeTokens = { 8: "Token:athena_battlepassdiscounttoken_s08" };
+// The token that gives the season's pass for free (its FreeTokenItemPrimaryAssetId), in a build whose data has it.
+export const seasonFreeToken = () => {
+  const token = seasonFreeTokens[athenaSeason()?.seasonNumber];
+  return token && getItem(token) ? token : null;
+};
+
 // The season's tier offer id: AthenaSeason3's (and AthenaSeason4's, 5's, 6's and 7's) BattlePassLevelOfferID from Season 3, else the modal's.
 const seasonTierOfferId = (season) => season.battlePassLevelOfferId || tierOfferId;
 
@@ -274,10 +298,17 @@ const seasonOffers = () => {
   const name = `Season ${season.seasonNumber}`;
   const asset = (kind) => `/Game/Catalog/DisplayAssets/DA_BR_Season${season.seasonNumber}_${kind}.DA_BR_Season${season.seasonNumber}_${kind}`;
   const offer = (fields) => ({ currencyType: "MtxCurrency", currencySubType: "", itemGrants: [], storefront: season.storefront, ...fields });
+  const freeToken = seasonFreeToken();
+  const holding = (requirementType) => (freeToken ? [{ requirementType, requiredId: freeToken, minQuantity: 1 }] : []);
   return [
+    ...(freeToken ? [offer({ offerId: `core_br_season${season.seasonNumber}_battlepass_token`, devName: `BR.Season${season.seasonNumber}.BattlePass.Token.01`,
+      battlePass: "pass", freeToken: true, title: "Battle Pass", shortDescription: name, description: texts.pass,
+      currencyType: "GameItem", currencySubType: freeToken, price: 1, displayAssetPath: asset("BattlePass"),
+      requirements: holding("RequireItemOwnership") })] : []),
     offer({ offerId: texts.passOfferId, devName: `BR.Season${season.seasonNumber}.BattlePass.01`, battlePass: "pass",
       title: "Battle Pass", shortDescription: name, description: texts.pass,
-      price: battlePassPrice, regularPrice: Math.max(battlePassPrice, passRegularPrice), displayAssetPath: asset("BattlePass") }),
+      price: battlePassPrice, regularPrice: Math.max(battlePassPrice, passRegularPrice), displayAssetPath: asset("BattlePass"),
+      ...(freeToken ? { requirements: holding("DenyOnItemOwnership") } : {}) }),
     offer({ offerId: `core_br_season${season.seasonNumber}_battlebundle`, devName: `BR.Season${season.seasonNumber}.BattleBundle.01`, battlePass: "bundle",
       title: "Battle Bundle", shortDescription: `Battle pass + ${bundleTiers} tiers!`, description: texts.bundle,
       price: bundlePrice, displayAssetPath: asset(texts.bundleAsset) }),
@@ -317,10 +348,13 @@ export function starSaleOffer(date) {
   };
 }
 
-// The season's storefront offers for a player (ownsPass: their book_purchased): the pass and bundle until it is bought,
-// the tiers always.
-export const battlePassOffers = ({ ownsPass = false } = {}) => seasonOffers()
-  .filter((offer) => offer.battlePass === "tier" || !ownsPass);
+// The season's storefront offers for a player (ownsPass: their book_purchased; holdsFreeToken: their athena profile holds
+// the season's free token): the pass and bundle until it is bought, the pass for the token in place of the V-Bucks one
+// while the token is held, the tiers always.
+export const battlePassOffers = ({ ownsPass = false, holdsFreeToken = false } = {}) => seasonOffers()
+  .filter((offer) => offer.battlePass === "tier" || !ownsPass)
+  .filter((offer) => (offer.freeToken ? holdsFreeToken
+    : !(holdsFreeToken && offer.requirements?.some(({ requirementType }) => requirementType === "DenyOnItemOwnership"))));
 
 // Every Battle Pass offer, owned or not, for a purchase.
 export const anyBattlePassOffer = (offerId) => seasonOffers().find((offer) => offer.offerId === offerId)

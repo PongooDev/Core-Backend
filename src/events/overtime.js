@@ -20,8 +20,8 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // quest login on or after their day (profiles/challenges.js, events/fourteendays.js eventDaysOf), and the calendar serves
 // the flag and the bundle's calendar event on their dates (events/datedflags.js overtime), or the admin's times, or off;
 // the switch serves the flag always or never (events/season4flags.js).
-// 🟡 What Epic's service did with Athena_FreeBattlePassToken (the Season 8 pass, given at Season 8's start) isn't in the
-// client; Core keeps the token on the account, as the quest gives it, for a Season 8 build to read.
+// On a Season 8 build the token becomes AthenaSeason8's Athena_BattlePassDiscountToken_S08 (profiles/seasons.js
+// settleFreeBattlePassToken), which the Battle Pass tab claims as the Season 8 pass (battlepass/season2.js seasonFreeToken).
 export const overtimeEvent = datedEvent("overtime");
 export const overtimeBuild = 5046157;
 const dayMs = 24 * 60 * 60 * 1000;

@@ -9,6 +9,7 @@ import { findItem } from "./items.js";
 import { battlePassGiftBox, giveGiftBox } from "./giftboxes.js";
 import { grant } from "./progress.js";
 import { grantVariantToken } from "./variants.js";
+import { seasonFreeToken } from "../battlepass/season2.js";
 
 // Battle Royale's seasons (Core-Backend #145). 1.8 to 1.10 are Season 1; 1.11 (CL-3807424) is Season 2, which starts every
 // player again at level 1 with a Battle Pass, as Epic's did when Season 1 ended on 13 December 2017. 2.1 (CL-3825894, 10
@@ -552,6 +553,26 @@ export function settleSeasonPromise(session, athena) {
   const starId = battleStarTemplateId();
   giveGiftBox(session, promiseGiftBox, [{ profileId: "athena", itemId: starId, templateId: starId, quantity: stars }]);
   addBookXp(session, stars, athena);
+}
+
+// 7.40's Overtime token on a Season 8 build (CoreV2 #757): the 13 free Overtime Challenges give
+// Token:Athena_FreeBattlePassToken (events/overtime.js), which 8.00's (CL-5203069) paks no longer have; their Season 8
+// pass is AthenaSeason8's FreeTokenItemPrimaryAssetId, Token:Athena_BattlePassDiscountToken_S08, under the same name
+// ("Season 8 Battle Pass"), claimed in the Battle Pass tab (battlepass/season2.js seasonFreeToken). In the season the
+// token stands for, the 7.40 token athena holds becomes that one, as many as are held.
+// 🟡 Epic's service made the change between the two; how (at Season 8's start, at the quest's reward) isn't recorded.
+const overtimeFreeToken = "Token:athena_freebattlepasstoken";
+const overtimeTokenSeason = 8;
+export function settleFreeBattlePassToken(session, athena) {
+  const freeToken = seasonFreeToken();
+  const tracker = session.profile("athena");
+  if (!freeToken || athenaSeason()?.seasonNumber !== overtimeTokenSeason || profileSeason(tracker.profile) !== overtimeTokenSeason) return;
+  const held = Object.entries(tracker.profile.items).filter(([, item]) => sameTemplate(item.templateId, overtimeFreeToken));
+  const quantity = held.reduce((sum, [, item]) => sum + (item.quantity ?? 1), 0);
+  if (!quantity) return;
+  for (const [itemId] of held) tracker.removeItem(itemId);
+  log("Battle Royale", `${session.accountId}'s Overtime ${overtimeFreeToken} is the Season ${overtimeTokenSeason} ${freeToken}`);
+  athena.acquireAthenaToken(session, freeToken, quantity);
 }
 
 // The season's last tier, and how many tiers a player at a tier can still buy.
