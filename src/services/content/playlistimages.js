@@ -207,7 +207,28 @@ const hordeRushTile = `${cdn}/playlistinformation/09BR_LTM_HordeRush_Mode_Tile-1
 // in its name the file's SHA-1). 9.10's Unvaulted (Playlist_Unvaulted_Squads) has that page's BR_LTM_Unvaulted, 7.00's
 // unvaultedTile (checked again 2026-11-27: 200, 526,103 bytes, its SHA-1 the hash). Every other playlist 4.0 to 9.21 serve
 // that still has no tile is named on that page by no entry, or only by a later event's tile (Playlist_Music_Highest).
+// 9.30's 14 Days of Summer modes have their tiles there too (below).
 const wicksBountyTile = `${cdn}/playlistinformation/09BR_Social_LTM_WicksBounty_Announce_PlaylistTile-1024x512-df3870c355530a7591c7a3fa453c15686c862989.jpg`;
+// 9.30's (CL-7095426) 14 Days of Summer modes (Core-Backend #453): the same page (its playlistinformation, lastModified
+// 2019-10-29) names a 09BR_14DoS_LTM_*_ModeTile under playlistinformation/14DaysofSummer/ for each, no border; each on
+// Epic's CDN, checked 2026-11-29: 200, image/jpeg, the hash in each name the file's SHA-1. It names Tag!'s for
+// Playlist_Tag_Squads and Storm Chasers' for Playlist_Race_12 only: Playlist_Tag_Solo and Playlist_Race are the same modes,
+// so they take them. Rumble's Playlist_Respawn_Squads has that page's BR06_ModeTile_TDM, 6.31's teamRumbleTile.
+const summer = `${cdn}/playlistinformation/14DaysofSummer`;
+const waterBalloonsTile = `${summer}/09BR_14DoS_LTM_WaterBalloons_ModeTile-1024x512-ea418e1a4fb6ce21d5f01f2ac18ae60e41e9ef74.jpg`;
+const tagTile = `${summer}/09BR_14DoS_LTM_Tag_ModeTile-1024x512-d4471981ccdc8d9f444d1f416b3f4458612da006.jpg`;
+const builtToLastTile = `${summer}/09BR_14DoS_LTM_BuilttoLast_ModeTile-1024x512-cf95f4701f41c608ae8590fe588a5a0ea25ed68a.jpg`;
+const siphonRumbleTile = `${summer}/09BR_14DoS_LTM_SiphonRumble_ModeTile-1024x512-02ad3c97e4cdc7172f6ea59140b89b004f95886a.jpg`;
+const buildersParadiseTile = `${summer}/09BR_14DoS_LTM_BuildersParadise_ModeTile-1024x512-730a5ffe51c8f0420b91529d1fc05e081aa2071c.jpg`;
+const loadoutSwapTile = `${summer}/09BR_14DoS_LTM_LoadoutSwap_ModeTile-1024x512-f73c146f8ccc7998aab14f8c1957f0ad01faa933.jpg`;
+const headshotsTile = `${summer}/09BR_14DoS_LTM_DeaglesandHeadshots_ModeTile-1024x512-4d969f5a9126ba71b7ee77088fd22df5b4c7caba.jpg`;
+const heavyMetalTile = `${summer}/09BR_14DoS_LTM_HeavyMetal_ModeTile-1024x512-4db8223707fb313220eef577dafde5c14106e49d.jpg`;
+const powerUpTile = `${summer}/09BR_14DoS_LTM_PowerUp_ModeTile-1024x512-7e1824071133f9eac4ca44c701605923893c85bf.jpg`;
+const strategicStructuresTile = `${summer}/09BR_14DoS_LTM_StrategicStructures_ModeTile-1024x512-4f6f448375284fef60fe2a2c15f292115ebec558.jpg`;
+const lavaRumbleTile = `${summer}/09BR_14DoS_LTM_LavaRumble_ModeTile-1024x512-29cc6ad680519d8f792bf1fa4053cf9191f84b6e.jpg`;
+const leaveNoneBehindTile = `${summer}/09BR_14DoS_LTM_LeaveNoneBehind_ModeTile-1024x512-bfe65d02a5d42577d22c133d25ad9c9fb62a35a0.jpg`;
+const surfinTile = `${summer}/09BR_14DoS_LTM_Surfin_ModeTile-1024x512-ebff23e30b121cfe3eecf173949c055325522090.jpg`;
+const tankBattleTile = `${summer}/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg`;
 
 // Epic's picture of each playlist, by PlaylistName.
 export const epicPlaylistImages = {
@@ -322,7 +343,24 @@ export const epicPlaylistImages = {
   Playlist_Wax_Squads: wicksBountyTile,
   Playlist_Unvaulted_Squads: unvaultedTile,
   // 9.21's Horde Rush (above).
-  Playlist_Mash_Squads: hordeRushTile
+  Playlist_Mash_Squads: hordeRushTile,
+  // 9.30's 14 Days of Summer (above).
+  Playlist_Bison_Respawn: waterBalloonsTile,
+  Playlist_Tag_Squads: tagTile,
+  Playlist_Tag_Solo: tagTile,
+  Playlist_Care_Duos: builtToLastTile,
+  Playlist_Respawn_20_Sif: siphonRumbleTile,
+  Playlist_Paradise_Squads: buildersParadiseTile,
+  Playlist_Swap_Squads_Respawn: loadoutSwapTile,
+  Playlist_Beagles_Duos: headshotsTile,
+  Playlist_Heavy_Squads: heavyMetalTile,
+  Playlist_Pow_Solo: powerUpTile,
+  Playlist_Strategic_Squads: strategicStructuresTile,
+  Playlist_Respawn_20_Lava: lavaRumbleTile,
+  Playlist_Behind_Duos: leaveNoneBehindTile,
+  Playlist_Respawn_Squads: teamRumbleTile,
+  Playlist_Race: surfinTile,
+  Playlist_Tank_Squads: tankBattleTile
 };
 // The 14 Days of Fortnite's own tiles for playlists an earlier build's page already shows with another (7.10, CL-4667333,
 // and later): Disco Domination's holiday rerun (Playlist_Disco_32_Alt, BR_LTM_HolidayDisco) and Wild West's Squads

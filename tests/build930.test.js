@@ -27,6 +27,7 @@ import { athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { playlistInformationFor } from "../src/services/content/playlistimages.js";
 import { storefronts } from "../src/store/catalog.js";
 import { weeklyStorefront } from "../src/store/eventstore.js";
 import { seasonOfBuild } from "../src/store/itemshop.js";
@@ -168,6 +169,24 @@ test("the 14 Days of Summer's modes, each by its day; Content Update v9.30 #3's 
   }
   assert.equal(ltmOn("hordeRush", v930, dated, at("2019-06-19T12:00:00Z")), true, "Horde Rush's last days are 9.30's");
   for (const id of ["endgame", "foodFight"]) assert.deepEqual([hasLtm(id, v930), isHeldLtm(id, v930)], [true, true], id);
+});
+
+// #453: each 14 Days of Summer mode's tile is Epic's 09BR_14DoS_LTM_* (Rumble's its BR06_ModeTile_TDM); 9.21's page has none.
+test("the 14 Days of Summer's sixteen modes have Epic's tiles on 9.30's page, no border (#453)", () => {
+  const tiles = (build) => Object.fromEntries(playlistInformationFor(build).playlist_info.playlists.map((entry) => [entry.playlist_name, entry]));
+  const summer = "https://cdn2.unrealengine.com/Fortnite/fortnite-game/playlistinformation/14DaysofSummer/09BR_14DoS_LTM_";
+  const page930 = tiles(v930);
+  for (const [name, file] of [["Playlist_Bison_Respawn", "WaterBalloons"], ["Playlist_Tag_Squads", "Tag"], ["Playlist_Tag_Solo", "Tag"],
+    ["Playlist_Care_Duos", "BuilttoLast"], ["Playlist_Respawn_20_Sif", "SiphonRumble"], ["Playlist_Paradise_Squads", "BuildersParadise"],
+    ["Playlist_Swap_Squads_Respawn", "LoadoutSwap"], ["Playlist_Beagles_Duos", "DeaglesandHeadshots"], ["Playlist_Heavy_Squads", "HeavyMetal"],
+    ["Playlist_Pow_Solo", "PowerUp"], ["Playlist_Strategic_Squads", "StrategicStructures"], ["Playlist_Respawn_20_Lava", "LavaRumble"],
+    ["Playlist_Behind_Duos", "LeaveNoneBehind"], ["Playlist_Race", "Surfin"], ["Playlist_Tank_Squads", "TankBattle"]]) {
+    assert.ok(page930[name]?.image.startsWith(`${summer}${file}_ModeTile-1024x512-`), name);
+    assert.equal(page930[name].special_border, "None", name);
+  }
+  assert.match(page930.Playlist_Respawn_Squads.image, /playlistinformation\/BR06_ModeTile_TDM-1024x512-/);
+  const page921 = tiles(v921);
+  for (const name of ["Playlist_Bison_Respawn", "Playlist_Tag_Squads", "Playlist_Race", "Playlist_Respawn_Squads"]) assert.equal(page921[name], undefined, name);
 });
 
 test("Season 9's events run on to 9.30 with its four returning Block levels", () => {

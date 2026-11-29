@@ -61,7 +61,7 @@ test("every playlist of 4.0 on has a tile entry: the default modes and the LTMs,
   // Every Epic picture is a playlist the list has, on Epic's CDN.
   for (const [name, url] of Object.entries(epicPlaylistImages)) {
     assert.ok(names.includes(name), name);
-    assert.match(url, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/[\w.-]+\.(png|jpg)$/);
+    assert.match(url, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/)?[\w.-]+\.(png|jpg)$/);
   }
 });
 
@@ -143,19 +143,16 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // 8.40's Air Royale (Playlist_Goose_Duos) and Food Fight: Deep Fried (Playlist_Barrier_16_B_Lava) have Epic's (#422), and
   // 8.50's Endgame (Playlist_Ashton_*) the page's Playlist_Ashton_Sm tile, and 9.21's Horde Rush (Playlist_Mash_Squads) its
   // 09BR_LTM_HordeRush_Mode_Tile (#446), 9.01's Wick's Bounty (Playlist_Wax_*) its WicksBounty_Announce_PlaylistTile and 9.10's
-  // Unvaulted (Playlist_Unvaulted_Squads) BR_LTM_Unvaulted. 9.00's Trios (Playlist_Trios) and 9.30's 14 Days of Summer modes have
-  // none recorded (🟡 the default tile until one of Epic's is found).
+  // Unvaulted (Playlist_Unvaulted_Squads) BR_LTM_Unvaulted, and 9.30's 14 Days of Summer modes their 09BR_14DoS_LTM_* tiles (#453).
+  // 9.00's Trios (Playlist_Trios) has none recorded (🟡 the default tile until one of Epic's is found).
   assert.deepEqual(without, [
-    "Playlist_Beagles_Duos", "Playlist_Behind_Duos", "Playlist_Bison_Respawn", "Playlist_Care_Duos", "Playlist_Deimos_DuoShow",
-    "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow", "Playlist_Deimos_SquadShow",
-    "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Heavy_Squads",
+    "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
+    "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads",
     "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Music_Highest",
-    "Playlist_Paradise_Squads", "Playlist_Pow_Solo", "Playlist_Race", "Playlist_Respawn_20_Lava", "Playlist_Respawn_20_Sif",
-    "Playlist_Respawn_Squads", "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
+    "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
-    "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Strategic_Squads", "Playlist_Swap_Squads_Respawn",
-    "Playlist_Tag_Solo", "Playlist_Tag_Squads", "Playlist_Tank_Squads", "Playlist_Trios"]);
+    "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Trios"]);
   const score = "https://cdn2.unrealengine.com/Fortnite/fortnite-game/playlisttiles/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
   for (const name of ["Playlist_Score_Solo", "Playlist_Score_Duos", "Playlist_Score_Squads"]) assert.equal(epicPlaylistImages[name], score, name);
   // Season 5's others, as Epic's page of 28 August 2018 named them.
@@ -339,7 +336,23 @@ const tileFiles = [
   [["Playlist_Wax_Solo", "Playlist_Wax_Duos", "Playlist_Wax_Squads"],
     "playlistinformation/09BR_Social_LTM_WicksBounty_Announce_PlaylistTile-1024x512-df3870c355530a7591c7a3fa453c15686c862989.jpg"],
   // 9.21's Horde Rush (#446).
-  [["Playlist_Mash_Squads"], "playlistinformation/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg"]
+  [["Playlist_Mash_Squads"], "playlistinformation/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg"],
+  // 9.30's 14 Days of Summer (#453); Rumble's Playlist_Respawn_Squads the page's BR06_ModeTile_TDM.
+  [["Playlist_Bison_Respawn"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_WaterBalloons_ModeTile-1024x512-ea418e1a4fb6ce21d5f01f2ac18ae60e41e9ef74.jpg"],
+  [["Playlist_Tag_Squads", "Playlist_Tag_Solo"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_Tag_ModeTile-1024x512-d4471981ccdc8d9f444d1f416b3f4458612da006.jpg"],
+  [["Playlist_Care_Duos"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_BuilttoLast_ModeTile-1024x512-cf95f4701f41c608ae8590fe588a5a0ea25ed68a.jpg"],
+  [["Playlist_Respawn_20_Sif"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_SiphonRumble_ModeTile-1024x512-02ad3c97e4cdc7172f6ea59140b89b004f95886a.jpg"],
+  [["Playlist_Paradise_Squads"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_BuildersParadise_ModeTile-1024x512-730a5ffe51c8f0420b91529d1fc05e081aa2071c.jpg"],
+  [["Playlist_Swap_Squads_Respawn"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_LoadoutSwap_ModeTile-1024x512-f73c146f8ccc7998aab14f8c1957f0ad01faa933.jpg"],
+  [["Playlist_Beagles_Duos"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_DeaglesandHeadshots_ModeTile-1024x512-4d969f5a9126ba71b7ee77088fd22df5b4c7caba.jpg"],
+  [["Playlist_Heavy_Squads"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_HeavyMetal_ModeTile-1024x512-4db8223707fb313220eef577dafde5c14106e49d.jpg"],
+  [["Playlist_Pow_Solo"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_PowerUp_ModeTile-1024x512-7e1824071133f9eac4ca44c701605923893c85bf.jpg"],
+  [["Playlist_Strategic_Squads"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_StrategicStructures_ModeTile-1024x512-4f6f448375284fef60fe2a2c15f292115ebec558.jpg"],
+  [["Playlist_Respawn_20_Lava"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_LavaRumble_ModeTile-1024x512-29cc6ad680519d8f792bf1fa4053cf9191f84b6e.jpg"],
+  [["Playlist_Behind_Duos"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_LeaveNoneBehind_ModeTile-1024x512-bfe65d02a5d42577d22c133d25ad9c9fb62a35a0.jpg"],
+  [["Playlist_Race"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_Surfin_ModeTile-1024x512-ebff23e30b121cfe3eecf173949c055325522090.jpg"],
+  [["Playlist_Tank_Squads"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg"],
+  [["Playlist_Respawn_Squads"], "playlistinformation/BR06_ModeTile_TDM-1024x512-878ba9f92deb153ec85f2bcbce925e185344290e.jpg"]
 ];
 const tileOf = Object.fromEntries(tileFiles.flatMap(([names, file]) => names.map((name) => [name, epicTile(file)])));
 // 7.10 on: the 14 Days of Fortnite's own tiles for two playlists the earlier pages show with another.
@@ -358,11 +371,7 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   // Season 8's tournaments' (#421): their tiles are tournamentinformation's.
   "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Squads",
   // 9.00's Trios: no tile of Epic's recorded.
-  "Playlist_Trios",
-  // 9.30's 14 Days of Summer modes: no tile of Epic's recorded.
-  "Playlist_Bison_Respawn", "Playlist_Tag_Squads", "Playlist_Tag_Solo", "Playlist_Care_Duos", "Playlist_Respawn_20_Sif",
-  "Playlist_Paradise_Squads", "Playlist_Swap_Squads_Respawn", "Playlist_Beagles_Duos", "Playlist_Heavy_Squads", "Playlist_Pow_Solo",
-  "Playlist_Strategic_Squads", "Playlist_Respawn_20_Lava", "Playlist_Behind_Duos", "Playlist_Respawn_Squads", "Playlist_Race", "Playlist_Tank_Squads"];
+  "Playlist_Trios"];
 const tileBuilds = Object.keys(buildVersions).filter((build) => Number(build) >= Number(v40));
 const pageTiles = (build) => {
   const page = contentPage(undefined, undefined, build);
@@ -416,7 +425,7 @@ test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.3
 test("every tile is a picture on Epic's CDN, which the -httpproxy tunnels to the real site: Core ships none", () => {
   for (const build of tileBuilds) {
     for (const { name, image } of pageTiles(build).entries) {
-      assert.match(image, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/[\w.-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
+      assert.match(image, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/)?[\w.-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
       assert.equal(imageHostOf(image), "cdn2.unrealengine.com:443");
       assert.equal(isImageHost(imageHostOf(image)), true, `${build} ${name} tunnelled`);
     }
