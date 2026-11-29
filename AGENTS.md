@@ -105,8 +105,8 @@ the result. Fallback commands, from the worktree, in PowerShell (`npm.cmd`, beca
 
 ```
 node --test tests/<file>.test.js tests/<other>.test.js      # while iterating: only the touched files
-# No full local run: CI (.github/workflows/test.yml) runs the whole suite on every push; check it with
-# `gh run list -R PongooDev/Core-Backend -L 3` after pushing and fix a red run straight away.
+# No full local run: CI (.github/workflows/test.yml) runs the whole suite on every push. Agents don't wait for
+# the run: push and report. The coordinator checks it later (`gh run list -R PongooDev/Core-Backend -L 3`).
 node src/main.js --port 5711 --data D:\CoreWork\<task>-data --local-only --qos-ping-port 0 --vivox-sip-port 0
 ```
 
@@ -147,7 +147,7 @@ node src/main.js --port 5711 --data D:\CoreWork\<task>-data --local-only --qos-p
 - [ ] The reporter's build was checked, by its CL, and every other build the change touches still answers as before.
 - [ ] Facts in the code have their source in a comment (build, CL, address, asset, patch notes).
 - [ ] Tests pin the new behaviour for the build(s) it is for, and that other builds are unchanged where it matters.
-- [ ] The test files covering the change pass locally, and the CI run for the push is green.
+- [ ] The test files covering the change pass locally. (Don't wait for the push's CI run; the coordinator checks it.)
 - [ ] No test or run used port 5595 or the real `data` folder.
 - [ ] The commit message and issue comment say what was verified (tests, a test backend, a real client) and what not.
 - [ ] Rebased, pushed, issue commented, the 5595 backend restarted on the new main and listening again, worktree
