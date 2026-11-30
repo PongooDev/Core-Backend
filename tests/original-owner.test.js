@@ -269,6 +269,10 @@ function everyTokenStyle() {
   }
   return tokens;
 }
+// The styles those tokens unlock: one fewer, as 10.00's (CL-7704164) VTID_299_RustRemix_BackBling_ColorC and
+// VTID_300_RustRemix_BackBling_ColorD both name BID_320_RustLordRemix's Material Mat3 (its paks; Mat4 has no token), so the
+// full locker gives the second token nothing new.
+const distinctStyles = (tokens) => new Set([...tokens.values()].map(({ cosmetic, channel, variant }) => `${cosmetic.toLowerCase()}|${channel}|${variant}`)).size;
 const ownsStyle = (profile, token) => (Object.values(profile.items).find((item) => item.templateId.toLowerCase() === token.cosmetic.toLowerCase())?.attributes.variants ?? [])
   .some((entry) => entry.channel === token.channel && entry.owned.includes(token.variant));
 
@@ -282,10 +286,10 @@ test("the full locker's styles: every style of every build's cosmetics, taken ba
     // The panel names no build.
     const session = openSession(store, name);
     grantFullLocker(session);
-    assert.equal(grantLockerStyles(session), tokens.size, name);
+    assert.equal(grantLockerStyles(session), distinctStyles(tokens), name);
     const { profile } = session.profile("athena");
     for (const [id, token] of tokens) assert.equal(ownsStyle(profile, token), true, `${name} ${id}`);
-    assert.equal(profile.coreGrantedStyles.length, tokens.size);
+    assert.equal(profile.coreGrantedStyles.length, distinctStyles(tokens));
     assert.deepEqual(fullLockerState(profile, session.profile("profile0").profile).styles, { owned: tokens.size, total: tokens.size });
     assert.equal(grantLockerStyles(session), 0, "once");
     // The style worn doesn't change, and no token waits for a cosmetic.
@@ -375,9 +379,9 @@ test("the admin panel's Grant full locker unlocks every style, counts them, and 
 
     const given = await admin("grant-all");
     assert.equal(given.status, 200);
-    assert.equal(given.body.granted.styles, total);
+    assert.equal(given.body.granted.styles, distinctStyles(everyTokenStyle()));
     assert.deepEqual(given.body.locker.styles, { owned: total, total });
-    assert.equal(given.body.locker.granted, given.body.granted.cosmetics + given.body.granted.banners + total);
+    assert.equal(given.body.locker.granted, given.body.granted.cosmetics + given.body.granted.banners + given.body.granted.styles);
     assert.deepEqual((await admin("grant-all")).body.granted, { cosmetics: 0, banners: 0, styles: 0 });
 
     // A 6.02 client: every style its files gate behind a token is owned on its cosmetic, the default one worn.
