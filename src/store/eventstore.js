@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
-import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, isEventActive, mutantStorms2018, roadTrip2018, spring2018, spring2019,
-  spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
+import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, hitTheRoadFlag, isEventActive, mutantStorms2018, roadTrip2018,
+  spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
 import { frostnite2018StoreEnd, frostniteEventItems } from "../events/frostnite2018.js";
 import { getItem } from "../gamedata/items.js";
@@ -312,13 +312,23 @@ export const spring2018End = "2018-02-22T00:00:00.000Z";
 // Store from Wednesday, August 21st at 8 PM ET, until Wednesday, August 28th at 8 PM ET" (Schematic:
 // SID_Explosive_Launcher_RatRod_SR_Ore_T01, the Rat Rod set's Legendary rocket launcher, new in 10.10's data): from 22 to 29
 // August 00:00 UTC on Season X's replay; 🟡 one, at a legendary schematic's 1,680 Gold (Epic's price isn't recorded). Update
-// v10.10's Thunder Thora is the Event Store's, which Season X (Hit the Road) doesn't open here.
+// v10.10's Thunder Thora is the Event Store's (season10EventItems).
+// 10.00's: Content Update v10.00's (CL-7704164) "Typewriter returns to the Event Store! ... Available in the Weekly Store from
+// Wednesday, August 7th at 8 PM ET until Wednesday, August 14th at 8 PM ET" (Schematic:SID_Assault_AutoDrum_SR_Ore_T01,
+// Road Trip's Typewriter): from 8 to 15 August 00:00 UTC on Season X's replay, on CL-7704164 and 10.10; 🟡 one, at a
+// legendary schematic's 1,680 Gold. Update v10.00's CL-7658179 came out before it: Season X's weeks with nothing featured
+// (it took 9.41's Season 9 weeks before).
+const typewriterWeek1000 = { from: "2019-08-08T00:00:00.000Z", items: [{ templateId: "Schematic:sid_assault_autodrum_sr_ore_t01", price: 1680, limit: 1 }] };
 const weeklyFeaturedByBuild = [
   { firstBuild: 7955722, season: 10, weeks: [
     { from: "2019-08-29T00:00:00.000Z", items: [] },
     { from: "2019-08-22T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_launcher_ratrod_sr_ore_t01", price: 1680, limit: 1 }] },
+    { from: "2019-08-15T00:00:00.000Z", items: [] },
+    typewriterWeek1000,
     { from: null, items: [] }
   ] },
+  { firstBuild: 7704164, season: 10, weeks: [{ from: "2019-08-15T00:00:00.000Z", items: [] }, typewriterWeek1000, { from: null, items: [] }] },
+  { firstBuild: 7658179, season: 10, weeks: [{ from: null, items: [] }] },
   { firstBuild: 7609292, season: 9, weeks: [
     { from: "2019-07-25T00:00:00.000Z", items: [{ templateId: "Schematic:sid_shotgun_retroscifi_sr_ore_t01", price: 1680, limit: 1 }] },
     { from: "2019-07-11T00:00:00.000Z", items: [] },
@@ -448,6 +458,7 @@ function storeEventNow() {
   if (isEventActive(frostnite2018)) return frostnite2018;
   if (isEventActive(spring2019Phase2)) return spring2019;
   if (Number(currentBuild()) >= season9StoreBuild && isEventActive(talesOfBeyond)) return talesOfBeyond;
+  if (isEventActive(hitTheRoadFlag)) return hitTheRoad;
   return null;
 }
 const storms2018 = () => storeEventNow() === mutantStorms2018;
@@ -630,22 +641,39 @@ const season9Items = (now) => season9EventItems.filter(({ templateId, fromBuild 
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, ...item }) => item);
 export const season9StoreEnd = "2019-08-01T00:00:00.000Z";
 const season9Now = () => storeEventNow() === talesOfBeyond;
+// 10.00's Season X store, while Hit the Road runs (events/hittheroad.js): Update v10.00's "Cloaked Star returns to the Event
+// Store! Cloaked in mystery, this Mythic Ninja uses throwing stars" (Hero:HID_Ninja_Myth02_SR_T01, "The Cloaked Star",
+// Blockbuster's), and Update v10.10's (14 August 2019) "Thunder Thora rumbles back into the Event Store! ... Available in
+// the Event Store starting August 14 at 8:00 PM Eastern Time" (Hero:HID_Constructor_011_F_V1_RoadTrip_SR_T01, Road Trip's
+// Machinist Thora, "Thunder Thora" in 10.00's data), on 10.10 (CL-7955722, Content Update v10.10, after it) only. 🟡 The
+// notes give no prices: a Mythic hero's 3,200 Gold and Thora's Road Trip 2,800, one each, from each build's first day. Its
+// trackers are Season10.* (Core's name); its items count down to Season X's end, 13 October 2019 (its replay's 73 days, 1
+// August to 12 October, events/datedflags.js), on Season X's replay.
+export const season10EventItems = [{ templateId: "Hero:hid_ninja_myth02_sr_t01", price: 3200, limit: 1 },
+  { templateId: "Hero:hid_constructor_011_f_v1_roadtrip_sr_t01", price: 2800, limit: 1, fromBuild: 7955722 }];
+const season10Items = (now) => season10EventItems.filter(({ templateId, fromBuild }) => !(Number(currentBuild()) < (fromBuild ?? 0))
+  && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, ...item }) => item);
+export const season10StoreEnd = "2019-10-13T00:00:00.000Z";
+const season10Now = () => storeEventNow() === hitTheRoad;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.
 const noEventNow = () => storeEventNow() === null;
 const persistentOnlyNow = () => noEventNow() && Number(currentBuild()) >= persistentWeeklyBuild;
 const eventItemsNow = (now = new Date()) => (storms2018() ? stormsEventItems : springNow() ? springItemsNow() : blockbusterNow() ? blockbusterItems(now)
   : roadTripNow() ? roadTripEventItems(now) : cramSessionNow() ? cramSessionItems(now) : fortnitemaresNow() ? fortnitemaresItems(now)
-    : frostniteNow() ? frostniteItems(now) : yarrrNow() ? yarrrItems() : season9Now() ? season9Items(now) : persistentOnlyNow() ? [] : eventItems);
+    : frostniteNow() ? frostniteItems(now) : yarrrNow() ? yarrrItems() : season9Now() ? season9Items(now) : season10Now() ? season10Items(now)
+      : persistentOnlyNow() ? [] : eventItems);
 export const eventStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWSpecialEventStoreFront"
   : springNow() ? "Spring2018.STWSpecialEventStoreFront" : blockbusterNow() ? "Blockbuster2018.STWSpecialEventStoreFront"
     : roadTripNow() ? "RoadTrip2018.STWSpecialEventStoreFront" : cramSessionNow() ? "CramSession2018.STWSpecialEventStoreFront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWSpecialEventStoreFront" : frostniteNow() ? "Winter2018.STWSpecialEventStoreFront"
-        : yarrrNow() ? "Spring2019.STWSpecialEventStoreFront" : season9Now() ? "Season9.STWSpecialEventStoreFront" : eventStoreInstance);
+        : yarrrNow() ? "Spring2019.STWSpecialEventStoreFront" : season9Now() ? "Season9.STWSpecialEventStoreFront"
+          : season10Now() ? "Season10.STWSpecialEventStoreFront" : eventStoreInstance);
 export const weeklyStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWRotationalEventStorefront"
   : springNow() ? "Spring2018.STWRotationalEventStorefront" : blockbusterNow() ? "Blockbuster2018.STWRotationalEventStorefront"
     : roadTripNow() ? "RoadTrip2018.STWRotationalEventStorefront" : cramSessionNow() ? "CramSession2018.STWRotationalEventStorefront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWRotationalEventStorefront" : frostniteNow() ? "Winter2018.STWRotationalEventStorefront"
-        : yarrrNow() ? "Spring2019.STWRotationalEventStorefront" : season9Now() ? "Season9.STWRotationalEventStorefront" : weeklyStoreInstance);
+        : yarrrNow() ? "Spring2019.STWRotationalEventStorefront" : season9Now() ? "Season9.STWRotationalEventStorefront"
+          : season10Now() ? "Season10.STWRotationalEventStorefront" : weeklyStoreInstance);
 
 // The store is open while the requesting build runs Survive the Holidays (or 2.3's to 2.4.2's storms, 2.5's Spring It
 // On!, 3.5.1's Into the Storm, 4.0's to 4.2's Blockbuster, 5.0's Road Trip or 6.00's Cram Session) and its data has
@@ -666,7 +694,8 @@ export function eventStoreEnds(now = new Date()) {
   if (!hasEventStore()) return {};
   const end = storms2018() ? mutantStorms2018End : springNow() ? spring2018End : blockbusterNow() ? blockbuster2018End
     : roadTripNow() ? roadTrip2018End : cramSessionNow() ? cramSession2018End : fortnitemaresNow() ? fortnitemares2018StoreEnd
-      : frostniteNow() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd : persistentOnlyNow() ? null : winter2017End;
+      : frostniteNow() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd
+        : season10Now() ? season10StoreEnd : persistentOnlyNow() ? null : winter2017End;
   if (!end) return { stwEventStoreEnd: weeklyStoreEnd(now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
   return { stwEventStoreEnd: nextReplayOf(end, now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
 }

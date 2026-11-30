@@ -32,6 +32,12 @@ export { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase };
 
 export const hitTheRoadTickets = "AccountResource:eventcurrency_roadtrip";
 
+// What the tickets buy (store/catalog.js): Update v10.00's "Legendary Troll Stash Event Llama is available. Cost: 1000 Hit
+// the Road Tickets. Llamas now contain Cyberpunk Heroes and Vacuum Tube Weapon Schematics": CardPack_Jackpot_Event
+// ("Legendary Troll Stash Llama", "Contains at least 8 definitely-not-stolen items", cardpacks/contents.js).
+export const trollStashEventLlama = "CardPack:cardpack_jackpot_event";
+export const trollStashEventLlamaPrice = 1000;
+
 // Each phase's week on Season X's replay (store/itemshop.js seasonMoment): the season's first day, 1 August 2019, and a
 // week each after it, the last to the season's end. 🟡 00:00 UTC on Thursdays (Epic's weekly 8 PM ET); the wiki gives the
 // weeks' order, not their days.
@@ -44,8 +50,10 @@ export function hitTheRoadWeekNow(now = new Date()) {
   return [...hitTheRoadWeeks].reverse().find(({ from }) => moment >= from) ?? hitTheRoadWeeks[0];
 }
 
-// Whether one of the events.js rows of Hit the Road is served now: EventFlag.Mayday all along, each phase in its week.
-export const hitTheRoadFlagServed = (flag, now = new Date()) => flag === hitTheRoadFlag || hitTheRoadWeekNow(now).flag === flag;
+// Whether one of the events.js rows of Hit the Road is served now: each phase in its week, the others (EventFlag.Mayday and
+// the alerts' flags) all along.
+export const hitTheRoadFlagServed = (flag, now = new Date()) => !hitTheRoadWeeks.some((week) => week.flag === flag)
+  || hitTheRoadWeekNow(now).flag === flag;
 scheduleEventFlags(hitTheRoad, (flag) => hitTheRoadFlagServed(flag));
 
 // The event's quests, given at quest login while it runs (the wiki's "General Quests ... available until the end of the

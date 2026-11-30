@@ -9,7 +9,7 @@ import { rollContents } from "../src/cardpacks/contents.js";
 import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { hitTheRoadDaily, hitTheRoadEventQuests, hitTheRoadFlag, hitTheRoadFlagServed, hitTheRoadPhase, hitTheRoadQuests, hitTheRoadTickets,
-  hitTheRoadWeekNow, maydayBadgeTickets, refreshHitTheRoadDaily, ticketsPerObjective } from "../src/events/hittheroad.js";
+  hitTheRoadWeekNow, maydayBadgeTickets, refreshHitTheRoadDaily, ticketsPerObjective, trollStashEventLlama } from "../src/events/hittheroad.js";
 import { eventQuestLine, removeEndedEventQuests } from "../src/events/quests.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { grantBadgeRewards } from "../src/profiles/badges.js";
@@ -17,6 +17,8 @@ import { findQuestItem } from "../src/profiles/quests.js";
 import { grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { findOffer, storefronts } from "../src/store/catalog.js";
+import { eventStoreEnds, eventStoreInstanceNow, eventStorefront, weeklyStorefront } from "../src/store/eventstore.js";
 import { findMission, worldInfo } from "../src/world/theaters.js";
 import { hitTheRoadGenerator, hitTheRoadId, hitTheRoadTag, hitTheRoadZones } from "../src/world/hittheroad.js";
 
@@ -159,3 +161,46 @@ test("an ended week's escort quest leaves the quest log unfinished", () => {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
+
+test("Hit the Road Tickets buy the Legendary Troll Stash Llama: 1,000, eight items with a Legendary and a Vacuum Tube schematic", () => withSeasonX(() => {
+  inBuild(v1000, () => {
+    const offer = findOffer("core_event_mayday2019_llama");
+    assert.ok(offer);
+    assert.deepEqual([offer.templateId, offer.currencySubType, offer.price], [trollStashEventLlama, hitTheRoadTickets, 1000]);
+    const contents = rollContents(trollStashEventLlama);
+    assert.ok(contents.length >= 8, JSON.stringify(contents));
+    assert.ok(contents.some(({ templateId }) => /vacuumtube_(vr|sr)_ore_t01$/.test(templateId)), JSON.stringify(contents));
+    assert.ok(contents.some(({ templateId }) => /_sr_(ore_)?t01$/.test(templateId)), JSON.stringify(contents));
+  });
+  inBuild(v941, () => assert.equal(findOffer("core_event_mayday2019_llama"), undefined));
+}));
+
+test("Season X's Event Store: Cloaked Star, Thunder Thora on 10.10, the Typewriter and V6 Launcher weeks", () => withSeasonX(() => {
+  const entries = (now, name) => storefronts(null, now).find((storefront) => storefront.name === name).catalogEntries
+    .map((entry) => [entry.itemGrants[0].templateId, entry.prices[0].finalPrice]);
+  inBuild(v1000, () => {
+    const event = entries(week1, eventStorefront);
+    assert.deepEqual(event, [["Hero:hid_ninja_myth02_sr_t01", 3200]]);
+    assert.equal(eventStoreInstanceNow(), "Season10.STWSpecialEventStoreFront");
+    assert.ok(eventStoreEnds(week1).stwEventStoreEnd);
+    assert.ok(entries(week2, weeklyStorefront).some(([templateId]) => templateId === "Schematic:sid_assault_autodrum_sr_ore_t01"));
+    assert.ok(!entries(week1, weeklyStorefront).some(([templateId]) => templateId === "Schematic:sid_assault_autodrum_sr_ore_t01"));
+  });
+  inBuild(v10000, () => assert.ok(!entries(week2, weeklyStorefront).some(([templateId]) => templateId.includes("autodrum") || templateId.includes("retroscifi"))));
+  inBuild(v1010, () => {
+    assert.ok(entries(week4, eventStorefront).some(([templateId, price]) => templateId === "Hero:hid_constructor_011_f_v1_roadtrip_sr_t01" && price === 2800));
+    assert.ok(entries(week4, weeklyStorefront).some(([templateId]) => templateId === "Schematic:sid_explosive_launcher_ratrod_sr_ore_t01"));
+  });
+}));
+
+test("Mutant Storm alerts run with Hit the Road and pay Hit the Road Tickets", () => withSeasonX(() => {
+  inBuild(v1000, () => {
+    const flags = activeEventFlags(v1000);
+    assert.ok(flags.includes("EventFlag.ActiveStorms") && flags.includes("EventFlag.PassiveMiniBosses"));
+    const info = worldInfo(week1);
+    const storms = info.missionAlerts.flatMap(({ availableMissionAlerts }) => availableMissionAlerts).filter(({ categoryName }) => categoryName === "StormCategory");
+    assert.ok(storms.length > 0);
+    assert.ok(storms.every((alert) => alert.missionAlertRewards.items.some(({ itemType }) => itemType === hitTheRoadTickets)), JSON.stringify(storms[0]));
+  });
+  assert.equal(activeEventFlags(v941).includes("EventFlag.ActiveStorms"), false);
+}));

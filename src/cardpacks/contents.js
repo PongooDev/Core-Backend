@@ -365,6 +365,20 @@ const sciFiLlama2019Items = (rarity) => [...["piercing_spear_retroscifi", "snipe
   "assault_burst_retroscifi", "blunt_hammer_retroscifi"].map((name) => `Schematic:sid_${name}_${rarity}_ore_t01`),
 ...["commando_030_retroscifisoldier", "constructor_028_retroscificonstructor", "outlander_029_retroscifioutlander",
   "ninja_030_retroscifininja"].map((name) => `Hero:hid_${name}_${rarity}_t01`)].filter(hasItem);
+// The Legendary Troll Stash Event Llama (CardPack_Jackpot_Event, group CardPack_Jackpot_Event), sold for Hit the Road Tickets
+// in 10.00 (store/catalog.js, events/hittheroad.js): "Contains at least 8 definitely-not-stolen items", and Update v10.00's
+// "Llamas now contain Cyberpunk Heroes and Vacuum Tube Weapon Schematics". No loot table ships, so Core's (🟡): eight items
+// as a Legendary Troll Stash (a Gold Llama's odds), one of them Legendary, and one Vacuum Tube schematic (Epic or a quarter
+// of the time Legendary). Which heroes the notes' Cyberpunk set are isn't in the data, so none is singled out.
+const vacuumTubeItems = (rarity) => ["assault_vacuumtube", "edged_axe_heavy_vacuumtube", "edged_sword_medium_vacuumtube", "launcher_vacuumtube",
+  "piercing_spear_vacuumtube", "pistol_vacuumtube_auto", "pistol_vacuumtube_revolver", "shotgun_vacuumtube", "sniper_vacuumtube"]
+  .map((name) => `Schematic:sid_${name}_${rarity}_ore_t01`).filter(hasItem);
+export const trollStashEventCount = 8;
+function trollStashEventLlama() {
+  const items = llama({ count: trollStashEventCount - 2, rarity: llamas.cardpack_gold.rarity, coins: 0 });
+  return [...items, ...one(weighted(mixedKinds), null, "sr"), ...pickOne(vacuumTubeItems(weighted([["vr", 75], ["sr", 25]])))];
+}
+
 function sciFiLlama2019() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(sciFiLlama2019Items(weighted([["vr", 75], ["sr", 25]])))];
 }
@@ -402,6 +416,7 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_military") return militaryLlama2019();
   if (group === "cardpack_event_2019_military_inner") return pickOne(militaryLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season9") return sciFiLlama2019();
+  if (group === "cardpack_jackpot_event") return trollStashEventLlama();
   if (group === "cardpack_event_2019_season9_inner") return pickOne(sciFiLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   const vindertechWeapon = vindertechPack(group);
   if (vindertechWeapon?.length) return vindertechWeapon;

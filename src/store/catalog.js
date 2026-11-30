@@ -13,6 +13,7 @@ import { firecrackerTickets, springLlama } from "../events/spring2018.js";
 import { springTickets } from "../events/spring2019.js";
 import { intoTheStormLlama } from "../events/storm2018.js";
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
+import { hitTheRoadFlag, hitTheRoadTickets, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
@@ -188,7 +189,11 @@ const eventOffers = [
   // 9.40's 2nd Year Birthday Llama (events/birthday2019.js): "available in the Loot tab of the Save the World Store for 1000
   // summer tickets" (Update v9.40), beside the Sci-Fi Llama.
   { offerId: "core_event_birthday2019_llama", templateId: birthday2019Llama, title: "2nd Year Birthday Llama",
-    currencyType: "GameItem", currencySubType: summerTickets, price: birthday2019LlamaPrice, always: true, event: birthday2019 }
+    currencyType: "GameItem", currencySubType: summerTickets, price: birthday2019LlamaPrice, always: true, event: birthday2019 },
+  // 10.00's Hit the Road (events/hittheroad.js): "Legendary Troll Stash Event Llama is available. Cost: 1000 Hit the Road
+  // Tickets" (Update v10.00).
+  { offerId: "core_event_mayday2019_llama", templateId: trollStashEventLlama, title: "Legendary Troll Stash Llama",
+    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: trollStashEventLlamaPrice, always: true, event: hitTheRoadFlag }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,

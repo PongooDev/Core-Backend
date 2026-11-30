@@ -947,6 +947,12 @@ const events = [
   // escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1010 },
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1010 })),
+  // Update v10.00: "Mutant Storm Mission Alerts grant Hit the Road Tickets and are more numerous. Miniboss Mission Alerts no
+  // longer grant Event Tickets and are less numerous": 10.00's StormCategory rows (MissionAlert_Storm) need
+  // EventFlag.ActiveStorms and its Mini-Boss General rows EventFlag.PassiveMiniBosses, as 7.00's Season 7 Warmup's
+  // (world/theaters.js: the storms' tickets and targets).
+  { name: hitTheRoad, flag: activeStorms, firstBuild: build10000, lastBuild: build1010 },
+  { name: hitTheRoad, flag: passiveMiniBosses, firstBuild: build10000, lastBuild: build1010 },
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase2, firstBuild: build820, lastBuild: build851 },

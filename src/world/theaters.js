@@ -17,6 +17,7 @@ import { hordeTheater, hordeWeeklyTheater, isHorde, isHordeTierGroup } from "./h
 import { drawCannyValleyAct1, drawCannyValleyAct2 } from "./cannyvalley.js";
 import { frostniteReward, frostniteTheater, isFrostnite } from "./frostnite.js";
 import { hitTheRoadReward, hitTheRoadTheater, isHitTheRoad } from "./hittheroad.js";
+import { hitTheRoadFlag, hitTheRoadTickets } from "../events/hittheroad.js";
 import { placeLandmarks } from "./landmarks.js";
 import { linkedQuests, questPath } from "./quests.js";
 import { isSurvival, survivalAlertGenerators, survivalReward, survivalTheater } from "./survival.js";
@@ -522,7 +523,10 @@ const alertRewards = {
     ...(isEventActive(mutantStorms) || isEventActive(mutantStorms2018) || isEventActive(storm2018) ? [[stormTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : []),
     // 7.00's Season 7 Warmup (events/events.js): "Mutant Storm mission alerts ... will grant Snowflake Tickets", Survive the
     // Holidays' tickets (🟡 Core's amount, 10 per tile difficulty, as the storms' Storm Tickets).
-    ...(isEventActive(season7Warmup2018) ? [[snowflakeTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : [])
+    ...(isEventActive(season7Warmup2018) ? [[snowflakeTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : []),
+    // 10.00's Hit the Road (events/hittheroad.js): "Mutant Storm Mission Alerts grant Hit the Road Tickets" (🟡 Core's amount,
+    // as the Warmup's).
+    ...(isEventActive(hitTheRoadFlag) && getItem(hitTheRoadTickets) ? [[hitTheRoadTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : [])
   ],
   MissionAlert_StormLow: (row) => [[`CardPack:zcp_reagent_c_t0${zoneOfRow(row)}_high`, 1]],
   // Outside Spring It On! (4.2's, Core-Backend #277) a group alert pays two of its zone's evolution material packs: 🟡 Epic's
@@ -825,7 +829,8 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
           (mission) => alertFor(data, mission, "StormCategory")?.name === row.name));
       }
     } else if (zone) {
-      const target = (isEventActive(mutantStorms2018) ? stormTargets2018 : stormTargets)[zone - 1];
+      // 10.00's Hit the Road's storms "are more numerous": 🟡 2.3's targets (the notes give no number).
+      const target = (isEventActive(mutantStorms2018) || isEventActive(hitTheRoadFlag) ? stormTargets2018 : stormTargets)[zone - 1];
       for (let index = 0; index < target; index++) {
         alerts.push(...place("StormCategory", `${data.uniqueId}:${day}:alert:storm:${index}`, anyRow("StormCategory")));
       }
