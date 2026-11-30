@@ -17,6 +17,9 @@ import { blockbusterTickets, upgradeLlamaBlockbusterTickets } from "../../../eve
 import { stormTickets, upgradeLlamaTickets } from "../../../events/mutantstorms.js";
 import { firecrackerTickets, upgradeLlamaFirecrackers } from "../../../events/spring2018.js";
 
+const holdsItem = (tracker, templateId, amount) => Object.values(tracker.profile.items)
+  .filter((item) => item.templateId.toLowerCase() === templateId.toLowerCase()).reduce((sum, item) => sum + item.quantity, 0) >= amount;
+
 // A GameItem price: the account item it names, from its stacks.
 function spendItem(tracker, templateId, amount) {
   const stacks = Object.entries(tracker.profile.items).filter(([, item]) => item.templateId.toLowerCase() === templateId.toLowerCase());
@@ -69,9 +72,16 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
       throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed",
         `Only ${tiersLeft(athena)} Battle Pass tiers are left to buy`);
     }
-    // The pass for the season's free token (battlepass/season2.js seasonFreeToken, #757) takes the token athena holds.
-    if (offer.currencyType === "GameItem") spendItem(session.profile("athena"), offer.currencySubType, total);
-    else recordBattlePassSpend(session, spendMtx(tracker, total));
+    // The pass or bundle at the season's free token's discount (battlepass/season2.js seasonFreeToken, #757) takes the token
+    // athena holds, as its requirement asks.
+    const athenaTracker = session.profile("athena");
+    for (const { requiredId, minQuantity } of offer.freeToken ? offer.requirements : []) {
+      if (!holdsItem(athenaTracker, requiredId, minQuantity)) {
+        throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", `${offer.title} at this price needs ${requiredId}`);
+      }
+    }
+    recordBattlePassSpend(session, spendMtx(tracker, total));
+    for (const { requiredId, minQuantity } of offer.freeToken ? offer.requirements : []) spendItem(athenaTracker, requiredId, minQuantity);
     const items = [];
     if (offer.battlePass !== "tier") items.push(...buyBattlePass(session, seasonRewardFunctions()));
     if (tiers) items.push(...buyTiers(session, tiers, seasonRewardFunctions()));

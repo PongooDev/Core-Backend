@@ -61,9 +61,11 @@ test("8.00 is known, on its own data, Season 8's first build", () => {
   assert.equal(inBuild(v800, seasonOfBuild), 8);
   // Gifting is 6.31's and later, so 8.00 has it.
   assert.equal(hasGifting(v800), true);
-  // Its Battle Pass offers: Season 8's own pass and bundle, 950 and 2,800 V-Bucks, and its data's tier offer.
+  // Its Battle Pass offers: Season 8's own pass and bundle, 950 and 2,800 V-Bucks, and its data's tier offer; ahead of them
+  // the pass and bundle at the free token's discount (#757, tests/freebattlepass-season8.test.js).
   assert.deepEqual(inBuild(v800, () => battlePassOffers()).map(({ offerId, storefront, price }) => [offerId, storefront, price]),
-    [["core_br_season8_battlepass", "BRSeason8", 950], ["core_br_season8_battlebundle", "BRSeason8", 2800],
+    [["core_br_season8_battlepass_token", "BRSeason8", 0], ["core_br_season8_battlebundle_token", "BRSeason8", 1850],
+      ["core_br_season8_battlepass", "BRSeason8", 950], ["core_br_season8_battlebundle", "BRSeason8", 2800],
       ["E07E41D52D4A425F8DC6592496B75301", "BRSeason8", 150]]);
 });
 

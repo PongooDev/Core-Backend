@@ -60,7 +60,8 @@ test("8.20 is known, on its own data", () => {
   const season = inBuild(v820, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [8, "BRSeason8", 100]);
   assert.deepEqual(inBuild(v820, () => battlePassOffers()).map(({ offerId, price }) => [offerId, price]),
-    [["core_br_season8_battlepass", 950], ["core_br_season8_battlebundle", 2800], ["E07E41D52D4A425F8DC6592496B75301", 150]]);
+    [["core_br_season8_battlepass_token", 0], ["core_br_season8_battlebundle_token", 1850],
+      ["core_br_season8_battlepass", 950], ["core_br_season8_battlebundle", 2800], ["E07E41D52D4A425F8DC6592496B75301", 150]]);
 });
 
 test("8.20's cosmetics: 78 more than 8.00 (Kuno, Kenji, Psion, Marino, the pirates...), three of 8.00's keyed ones gone", () => {

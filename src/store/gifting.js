@@ -136,7 +136,8 @@ export const giftingOn = (build = currentBuild(), settingsValue = settingsProvid
 
 // A catalog offer that can be gifted: the item shop's cosmetics, for V-Bucks; and the Battle Pass itself.
 export const isGiftableOffer = (offer) => Boolean(offer?.athena) && !offer.seasonLevel && offer.currencyType === "MtxCurrency";
-export const isGiftableBattlePass = (offer) => offer?.battlePass === "pass" && offer.currencyType === "MtxCurrency";
+// Not the pass at the season's free token's discount (battlepass/season2.js), which is the holder's own.
+export const isGiftableBattlePass = (offer) => offer?.battlePass === "pass" && offer.currencyType === "MtxCurrency" && !offer.freeToken;
 // Whether the offer may be gifted now, by its kind's switch (and dates).
 export const offerGiftingOn = (offer, build = currentBuild(), settingsValue = settingsProvider(), now = new Date()) =>
   (isGiftableOffer(offer) && itemGiftingOn(build, settingsValue, now))

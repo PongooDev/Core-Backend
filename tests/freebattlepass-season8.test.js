@@ -46,22 +46,39 @@ function overtimePlayer(store, name) {
   });
 }
 
+const require = (requirementType) => [{ requirementType, requiredId: s08Token, minQuantity: 1 }];
+const allOffers = ["core_br_season8_battlepass_token", "core_br_season8_battlebundle_token", "core_br_season8_battlepass",
+  "core_br_season8_battlebundle", "E07E41D52D4A425F8DC6592496B75301"];
+
 test("Season 8's free token: AthenaSeason8's FreeTokenItemPrimaryAssetId in 8.00's data, none on 7.40 or Season 9", () => {
   assert.equal(inBuild(v800, seasonFreeToken), s08Token);
   assert.equal(inBuild(v740, seasonFreeToken), null, "7.40's data has only the Overtime token");
   assert.equal(inBuild(v900, seasonFreeToken), null, "Season 9 names no free token");
-  // Without the token the offers are as before: the V-Bucks pass first, denied to a token holder by the client's check.
+  // Every player gets the discounted pass and bundle for a holder and the full-price ones for the rest; the client
+  // shows the ones whose requirements its profile meets.
   const offers = inBuild(v800, () => battlePassOffers());
-  assert.deepEqual(offers.map(({ offerId, price }) => [offerId, price]),
-    [["core_br_season8_battlepass", 950], ["core_br_season8_battlebundle", 2800], ["E07E41D52D4A425F8DC6592496B75301", 150]]);
-  assert.deepEqual(offers[0].requirements, [{ requirementType: "DenyOnItemOwnership", requiredId: s08Token, minQuantity: 1 }]);
-  // Seasons without a free token keep offers without requirements.
-  assert.equal(inBuild(v740, () => battlePassOffers())[0].requirements, undefined);
-  assert.equal(inBuild(v900, () => battlePassOffers())[0].requirements, undefined);
+  assert.deepEqual(offers.map(({ offerId, price, regularPrice, requirements }) => [offerId, price, regularPrice ?? price, requirements]), [
+    ["core_br_season8_battlepass_token", 0, 950, require("RequireItemOwnership")],
+    ["core_br_season8_battlebundle_token", 1850, 2800, require("RequireItemOwnership")],
+    ["core_br_season8_battlepass", 950, 1800, require("DenyOnItemOwnership")],
+    ["core_br_season8_battlebundle", 2800, 2800, require("DenyOnItemOwnership")],
+    ["E07E41D52D4A425F8DC6592496B75301", 150, 150, undefined]]);
+  assert.ok(offers.every(({ currencyType }) => currencyType === "MtxCurrency"));
+  // Seasons without a free token keep their offers as before.
+  for (const build of [v740, v900]) {
+    const other = inBuild(build, () => battlePassOffers());
+    assert.equal(other.length, 3, build);
+    assert.ok(other.every(({ requirements }) => requirements === undefined), build);
+  }
 });
 
-test("7.40's Overtime token becomes Season 8's on 8.00, and the pass is claimed for it", () => withStore((store) => {
+test("7.40's Overtime token becomes Season 8's on 8.00; the pass is free and the bundle 1,850 with it", () => withStore((store) => {
   overtimePlayer(store, "overtime757");
+  // The catalog the client fetches at login, before its quest login turns the token, already holds the discounted offers.
+  inBuild(v800, () => {
+    const session = openSession(store, "overtime757");
+    assert.deepEqual(passStorefront(session).catalogEntries.map(({ offerId }) => offerId), allOffers);
+  });
   inBuild(v740, () => {
     const session = openSession(store, "overtime757");
     athenaQuestLogin(session);
@@ -76,20 +93,18 @@ test("7.40's Overtime token becomes Season 8's on 8.00, and the pass is claimed 
     assert.equal(held(session, overtimeToken), 0);
     assert.equal(held(session, s08Token), 1);
 
-    // The storefront offers the pass for the token in place of the V-Bucks pass; the bundle and tiers stay.
     const entries = passStorefront(session).catalogEntries;
-    assert.deepEqual(entries.map(({ offerId }) => offerId),
-      ["core_br_season8_battlepass_token", "core_br_season8_battlebundle", "E07E41D52D4A425F8DC6592496B75301"]);
-    const [claim] = entries;
+    assert.deepEqual(entries.map(({ offerId }) => offerId), allOffers);
+    const [claim, bundle] = entries;
     assert.equal(claim.devName, "BR.Season8.BattlePass.Token.01");
-    assert.deepEqual(claim.prices.map(({ currencyType, currencySubType, finalPrice }) => [currencyType, currencySubType, finalPrice]),
-      [["GameItem", s08Token, 1]]);
-    assert.deepEqual(claim.requirements, [{ requirementType: "RequireItemOwnership", requiredId: s08Token, minQuantity: 1 }]);
+    assert.deepEqual(claim.prices.map(({ currencyType, regularPrice, finalPrice }) => [currencyType, regularPrice, finalPrice]), [["MtxCurrency", 950, 0]]);
+    assert.deepEqual(bundle.prices.map(({ currencyType, regularPrice, finalPrice }) => [currencyType, regularPrice, finalPrice]), [["MtxCurrency", 2800, 1850]]);
+    assert.deepEqual(claim.requirements, require("RequireItemOwnership"));
     assert.equal(claim.displayAssetPath, "/Game/Catalog/DisplayAssets/DA_BR_Season8_BattlePass.DA_BR_Season8_BattlePass");
 
     // The claim takes the token and no V-Bucks.
     grant(session, "Currency:mtxpurchased", 1000);
-    buy(session, { offerId: claim.offerId, currency: "GameItem", currencySubType: s08Token, expectedPrice: 1 });
+    buy(session, { offerId: claim.offerId, currency: "MtxCurrency", expectedPrice: 0 });
     assert.equal(session.profile("athena").profile.stats.attributes.book_purchased, true);
     assert.equal(held(session, s08Token), 0);
     const account = session.profile("profile0").profile;
@@ -102,16 +117,39 @@ test("7.40's Overtime token becomes Season 8's on 8.00, and the pass is claimed 
   });
 }));
 
-test("Without the token the pass isn't claimed for it, and 7.40's token stays on 7.40", () => withStore((store) => {
+test("The bundle at the token's discount: 1,850 V-Bucks and the token, and nothing taken when the V-Bucks fall short", () => withStore((store) => {
+  overtimePlayer(store, "bundle757");
+  inBuild(v800, () => {
+    const session = openSession(store, "bundle757");
+    setUpAthena(session);
+    athenaQuestLogin(session);
+    grant(session, "Currency:mtxpurchased", 1000);
+    assert.throws(() => buy(session, { offerId: "core_br_season8_battlebundle_token", currency: "MtxCurrency", expectedPrice: 1850 }));
+    assert.equal(held(session, s08Token), 1, "the token stays when the V-Bucks fall short");
+    grant(session, "Currency:mtxpurchased", 1000);
+    buy(session, { offerId: "core_br_season8_battlebundle_token", currency: "MtxCurrency", expectedPrice: 1850 });
+    const { attributes } = session.profile("athena").profile.stats;
+    assert.equal(attributes.book_purchased, true);
+    assert.equal(attributes.book_level, 26);
+    assert.equal(held(session, s08Token), 0);
+    const account = session.profile("profile0").profile;
+    assert.equal(account.items[findItem(account, "Currency:mtxpurchased")].quantity, 150);
+    session.commit();
+  });
+}));
+
+test("Without the token the discounted offers aren't sold, and 7.40's token stays on 7.40", () => withStore((store) => {
   inBuild(v800, () => {
     const session = openSession(store, "notoken757");
     setUpAthena(session);
     athenaQuestLogin(session);
-    assert.deepEqual(passStorefront(session).catalogEntries.map(({ offerId }) => offerId),
-      ["core_br_season8_battlepass", "core_br_season8_battlebundle", "E07E41D52D4A425F8DC6592496B75301"]);
-    assert.throws(() => buy(session, { offerId: "core_br_season8_battlepass_token", currency: "GameItem", currencySubType: s08Token }),
-      /costs 1 Token:athena_battlepassdiscounttoken_s08 and you have 0/);
+    grant(session, "Currency:mtxpurchased", 3000);
+    for (const offerId of ["core_br_season8_battlepass_token", "core_br_season8_battlebundle_token"]) {
+      assert.throws(() => buy(session, { offerId, currency: "MtxCurrency" }), /needs Token:athena_battlepassdiscounttoken_s08/);
+    }
     assert.equal(session.profile("athena").profile.stats.attributes.book_purchased ?? false, false);
+    const account = session.profile("profile0").profile;
+    assert.equal(account.items[findItem(account, "Currency:mtxpurchased")].quantity, 3000);
     session.commit();
   });
   overtimePlayer(store, "stays757");

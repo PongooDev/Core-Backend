@@ -1,4 +1,4 @@
-import { anyBattlePassOffer, battlePassOffers, seasonFreeToken } from "../battlepass/season2.js";
+import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
@@ -328,9 +328,7 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   const seasonShop = { name: seasonStorefront, catalogEntries: seasonShopOffers().map((offer, index) => offerJson(offer, -index)) };
   const eventStore = Object.entries(eventStoreOffers(now))
     .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => offerJson(offer, -index)) }));
-  const freeToken = seasonFreeToken();
-  const passOffers = battlePassOffers({ ownsPass: athena?.stats.attributes.book_purchased === true,
-    holdsFreeToken: Boolean(freeToken && athena && holds(athena, freeToken)) });
+  const passOffers = battlePassOffers({ ownsPass: athena?.stats.attributes.book_purchased === true });
   const battlePass = passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => offerJson(offer, -index)) }] : [];
   // The Store tab's V-Bucks packs, while the admin panel has them on (store/currency.js).
   const currency = { name: currencyStorefront, catalogEntries: (vbuckPacks ? currencyOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
