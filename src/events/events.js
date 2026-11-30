@@ -616,6 +616,14 @@ export const activeStorms = "EventFlag.ActiveStorms";
 // EventFlag.Season10.Phase2 (QuestMap2's Season10BQuestData, "The Long Road Home", events/longroadhome.js). Its
 // Athena_POI_Foundations keeps the lab's selects but drops Retail Row's (RBVA's foundation streams Athena_POI_REC_001_b
 // itself: Retail Row is the map's own from 10.20, as Tilted Town from 10.10). Season X's lobby and Hit the Road run on.
+//
+// 10.30 (CL-8569414, Update v10.30): the same byte scan (641,115 files; the keychain opens all its keyed paks but
+// pakchunk1002, 1005, 1010 and 1014) finds 10.20's names and four more: the Urgent Missions' EventFlag.Season10_UrgentMission_7
+// with CalendarEvent_Season10_UrgentMission_7 (Summer Slurp, events/seasonx.js) and EventFlag.S10_Mystery with
+// CalendarEvent_Season10_Mystery (A Meteoric Rise, Season10_Schedule_MysteryMission). Its Athena_POI_Foundations has
+// no lab stage selects (Warehouse_S10's Int_e and Ext_c are the map's own) but one, BP_CalendarDynamicPOI_VLB_Rkt, whose
+// RKT_Final turns on Athena_Warehouse_001_5x9_Rkt_a (StartDisabled); Moisty Palms and Greasy Grove have no calendar name.
+// Season X's lobby, Hit the Road and The Long Road Home run on.
 export const ltm14DaysOfFortnite = "EventFlag.LTM_14DaysOfFortnite";
 export const ltmWinterDeimos = "EventFlag.LTM_WinterDeimos";
 export const lteFestivus = "EventFlag.LTE_Festivus";
@@ -691,6 +699,10 @@ export const urgentMission4 = "EventFlag.Season10_UrgentMission_4";
 // 10.20's two more (Schedule_BR_S10_Daily_Week05 and _Week06).
 export const urgentMission5 = "EventFlag.Season10_UrgentMission_5";
 export const urgentMission6 = "EventFlag.Season10_UrgentMission_6";
+// 10.30's one more (Schedule_BR_S10_Daily_Week07).
+export const urgentMission7 = "EventFlag.Season10_UrgentMission_7";
+// 10.30's A Meteoric Rise (events/seasonx.js): Season10_Schedule_MysteryMission's EventName.
+export const s10Mystery = "EventFlag.S10_Mystery";
 // 10.20's Welcome to Pandora challenges (events/seasonx.js): Season10_Schedule_Event_Oak's EventName, Fortnite X Mayhem's.
 export const s10Oak = "EventFlag.S10_Oak";
 // Save the World's Hit the Road (10.00, PongooDev/CoreV2#773, events/hittheroad.js): QuestMap2's Season10AQuestData
@@ -891,6 +903,7 @@ const build941 = 7609292;
 const build10000 = 7658179;
 const build1010 = 7955722;
 const build1020 = 8456527;
+const build1030 = 8569414;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -959,20 +972,20 @@ const events = [
   // on August 1", outlast both: 17 July to Season 10's 1 August).
   { name: birthday2019, flag: season9Phase2, firstBuild: build940, lastBuild: build941 },
   // 10.00's (above): Season X's lobby background (LobbyBG_Season10), on both of its builds (CL-7658179 on CL-7704164's data),
-  // and on 10.10 and 10.20.
-  { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1020 },
-  // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 and 10.20 too: EventFlag.Mayday all along, each
+  // and on 10.10 to 10.30.
+  { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1030 },
+  // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.30 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
-  { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1020 },
-  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1020 })),
-  // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road.
-  { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1020 },
+  { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1030 },
+  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1030 })),
+  // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 too.
+  { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1030 },
   // Update v10.00: "Mutant Storm Mission Alerts grant Hit the Road Tickets and are more numerous. Miniboss Mission Alerts no
   // longer grant Event Tickets and are less numerous": 10.00's StormCategory rows (MissionAlert_Storm) need
   // EventFlag.ActiveStorms and its Mini-Boss General rows EventFlag.PassiveMiniBosses, as 7.00's Season 7 Warmup's
   // (world/theaters.js: the storms' tickets and targets).
-  { name: hitTheRoad, flag: activeStorms, firstBuild: build10000, lastBuild: build1020 },
-  { name: hitTheRoad, flag: passiveMiniBosses, firstBuild: build10000, lastBuild: build1020 },
+  { name: hitTheRoad, flag: activeStorms, firstBuild: build10000, lastBuild: build1030 },
+  { name: hitTheRoad, flag: passiveMiniBosses, firstBuild: build10000, lastBuild: build1030 },
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase2, firstBuild: build820, lastBuild: build851 },

@@ -700,6 +700,16 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   Theater_Starlight rows), `alterations.json`, `cardpacks.json` (the Rad Llama), `characters.json`, `collectionbook.json`,
   `homebasenodes.json`, `objectivestats.json`, `banners.json` and `upgrades.json` (the Boombox and Sound Wall recipes,
   Update v10.20's cheaper Healing Pad, the `_t06` evolutions gone) change.
+  10.30's (CL-8569414, Update v10.30) is `4.23.0-8569414+++Fortnite+Release-10.30` (no `Build.version`) with 10.20's full
+  data (Cert's files with `gamedata/8456527` applied) as the fifth argument and the main key FModel's settings hold for its
+  build folder. Its keyed paks are pakchunk1000 to 1016, of which the keychain opens all but 1002, 1005, 1010 and 1014. No
+  extractor change. Against 10.20 `athena.json` (53 more cosmetics: Guaco, Sizzle Sgt., Moxie, Payback, Limelight, Hotwire,
+  The Scientist and Star Surge, P-1000; Urgent Mission 7, A Meteoric Rise, the P-1000 Challenges, Season X's Missions 7 to
+  9 filled in; 36 more quests), `items.json` (the Boombox launcher, three Creative devices), `quests.json` (Hit the Road's
+  weeks 7 and 8, Strange Lands' three runs, the placeholder `(TEMP)` S10_Fetch_Quest_B1, _B2, S10_Kill_Quest_B3 and
+  CannyValley_Reactive_DemoTape that nothing grants), `world.json` (their quest paths, BP_ZT_Athena_EmptyTest),
+  `cardpacks.json`, `characters.json`, `collectionbook.json`, `objectivestats.json`, `upgrades.json` (the Boombox launcher's
+  recipes) and the files whose keys only changed order change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

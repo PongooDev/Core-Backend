@@ -334,6 +334,35 @@ export function lobbyFor(changelist) {
   };
 }
 
+// 10.30 (CL-8569414) drops FCmsJsonMessages.Lobby (its SDK's FCmsJsonMessages is BattleRoyaleNews, TournamentInformation,
+// KoreanCafe, SubGameInfo and CreativeAds) and AFortCmsLobbyDirector becomes ADynamicBackgroundDirector, whose
+// DynamicBackgroundKey (EDynamicBackgroudKey: Lobby, Vault) picks its entry from the page's own dynamicbackgrounds section
+// (UCMSContext 0x3A3E290: the page's "dynamicbackgrounds" object, re-read when its "lastModified" changes) as
+// FDynamicBackgroundsSource {_title, _locale, lastModified, backgrounds: FDynamicBackgrounds {backgrounds: [FDynamicBackground
+// {_title, _locale, key, backgroundimage, stage}]}}. On a change (0x3B3D910) the director logs "Dynamic Backgrounds Changed:
+// Stage '%s' BackgroundImage '%s'" and broadcasts the stage, else "Couldn't find dynamic background for key". 10.30's
+// Frontend_Lobby_Background (CMSLobbyDirector_3, key Lobby) switches on "summer", "worldcup", "seasonx" and "blackmonday" as
+// 10.20's, and Frontend_BG_Main's (CMSLobbyDirector_2, key Vault) BP_Frontend_ShopBG shows its own backdrop only for
+// "blackmonday". So Season X's "seasonx" is served for both keys, with no backgroundimage. 🟡 Epic's 10.30 page isn't in a
+// capture; the vault entry's stage is Core's.
+const dynamicBackgroundBuilds = [
+  { first: 8569414, stage: "seasonx", activeDate: "2019-08-01T13:00:00.000Z", lastModified: "2026-11-30T00:00:00.000Z" }
+];
+export function dynamicBackgroundsFor(changelist) {
+  const cl = Number(changelist);
+  const entry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
+  if (!entry) return null;
+  const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
+  return {
+    backgrounds: { backgrounds: [background("lobby"), background("vault")], _type: "DynamicBackgroundList" },
+    _title: "dynamicbackgrounds",
+    _noIndex: false,
+    _activeDate: entry.activeDate,
+    lastModified: entry.lastModified,
+    _locale: "en-US"
+  };
+}
+
 // (the Events tab's tournaments: tournaments/showdown.js tournamentInformationFor)
 export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defaultLoginMessage, changelist = undefined, subgameSelect = undefined,
   imageOrigin = undefined, saveTheWorldNews = undefined, lobbyNotice = undefined, playlistImages = undefined, creativeAds = undefined,
@@ -341,6 +370,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
   const creativeads = creativeAdsFor(changelist, creativeAds);
   const creativeFeaturesSection = creativeFeaturesFor(changelist, creativeFeatures, imageOrigin);
   const lobby = lobbyFor(changelist);
+  const dynamicbackgrounds = dynamicBackgroundsFor(changelist);
   const battleRoyaleNews = battleRoyaleNewsFor(news, changelist, imageOrigin);
   // The mode select tiles (playlistimages.js): 4.0's to 5.30's playlistimages (Core-Backend #260, #319) and 5.40's
   // playlistinformation (#321), whose pictures the CMS cache keeps as the news one.
@@ -380,7 +410,9 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     // 7.40's Creative lobby's featured creations.
     ...(creativeFeaturesSection ? { creativeFeatures: creativeFeaturesSection } : {}),
     // Season X's lobby background.
-    ...(lobby ? { lobby } : {})
+    ...(lobby ? { lobby } : {}),
+    // 10.30's lobby and shop backgrounds.
+    ...(dynamicbackgrounds ? { dynamicbackgrounds } : {})
   };
   if (loginMessage) {
     page.loginmessage = { loginmessage: { message: messageOf(loginMessage, defaultLoginMessage, changelist) } };

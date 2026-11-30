@@ -1,9 +1,10 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows, oakCalendarEvent, urgentMission1CalendarEvent, urgentMission2CalendarEvent,
-  urgentMission3CalendarEvent, urgentMission4CalendarEvent, urgentMission5CalendarEvent, urgentMission6CalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, s10Oak, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4, urgentMission5,
-  urgentMission6 } from "./events.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, mysteryCalendarEvent, oakCalendarEvent, urgentMission1CalendarEvent,
+  urgentMission2CalendarEvent, urgentMission3CalendarEvent, urgentMission4CalendarEvent, urgentMission5CalendarEvent, urgentMission6CalendarEvent,
+  urgentMission7CalendarEvent } from "./datedflags.js";
+import { currentEventsConfig, s10Mystery, s10Oak, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
+  urgentMission5, urgentMission6, urgentMission7 } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 // Season X's (10.00: CL-7658179, Update v10.00, and CL-7704164, Content Update v10.00, whose data both play on) dated
@@ -27,20 +28,28 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // 10.20 (CL-8456527) adds Schedule_BR_S10_Daily_Week05 and _Week06 (QuestBundle_BR_S10_Daily_Week05 and _Week06,
 // "Catastrophic" and "The Return", EventFlag.Season10_UrgentMission_5 and _6, the Catastrophic and The Return loading
 // screens at seven), and plays all six on its own dates (events/datedflags.js urgentMissions1020).
+//
+// 10.30 (CL-8569414) adds Schedule_BR_S10_Daily_Week07 (QuestBundle_BR_S10_Daily_Week07, "Summer Slurp",
+// EventFlag.Season10_UrgentMission_7, the Summer Slurp loading screen at seven), and plays all seven on its own dates
+// (events/datedflags.js urgentMissions1030).
 export const urgentMissionsEvent = datedEvent("urgentMissions1000");
 export const urgentMissions1010Event = datedEvent("urgentMissions1010");
 export const urgentMissions1020Event = datedEvent("urgentMissions1020");
+export const urgentMissions1030Event = datedEvent("urgentMissions1030");
 const urgentMissions1010Build = 7955722;
 const urgentMissions1020Build = 8456527;
-// The build's own Urgent Missions event (10.20's six from its CL on, 10.10's four, 10.00's two before).
-export const urgentMissionsEventOf = (changelist = currentBuild()) => Number(changelist) >= urgentMissions1020Build ? urgentMissions1020Event
-  : Number(changelist) >= urgentMissions1010Build ? urgentMissions1010Event : urgentMissionsEvent;
+const urgentMissions1030Build = 8569414;
+// The build's own Urgent Missions event (10.30's seven from its CL on, 10.20's six, 10.10's four, 10.00's two before).
+export const urgentMissionsEventOf = (changelist = currentBuild()) => Number(changelist) >= urgentMissions1030Build ? urgentMissions1030Event
+  : Number(changelist) >= urgentMissions1020Build ? urgentMissions1020Event
+    : Number(changelist) >= urgentMissions1010Build ? urgentMissions1010Event : urgentMissionsEvent;
 const dayMs = 24 * 60 * 60 * 1000;
 const missionSteps = { [urgentMission1]: "mission1", [urgentMission2]: "mission2", [urgentMission3]: "mission3", [urgentMission4]: "mission4",
-  [urgentMission5]: "mission5", [urgentMission6]: "mission6" };
+  [urgentMission5]: "mission5", [urgentMission6]: "mission6", [urgentMission7]: "mission7" };
 const missionCalendarEvents = { [urgentMission1]: urgentMission1CalendarEvent, [urgentMission2]: urgentMission2CalendarEvent,
   [urgentMission3]: urgentMission3CalendarEvent, [urgentMission4]: urgentMission4CalendarEvent,
-  [urgentMission5]: urgentMission5CalendarEvent, [urgentMission6]: urgentMission6CalendarEvent };
+  [urgentMission5]: urgentMission5CalendarEvent, [urgentMission6]: urgentMission6CalendarEvent,
+  [urgentMission7]: urgentMission7CalendarEvent };
 
 export function urgentMissionsStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const entry = season4Flag(urgentMission1);
@@ -101,6 +110,11 @@ export function urgentMissionDay(flag, now = new Date(), changelist = currentBui
 // 10.20 (CL-8456527): its Athena_POI_Foundations keeps only the lab's two selects; LF_Athena_POI_25x28RBVA streams
 // Athena_POI_REC_001_b itself (Retail Row is the map's own, as Tilted Town), and Pandora's Rift Zone at Paradise Palms'
 // oasis has no calendar name either. The lab stays at its fourth stage (events/datedflags.js riftZones1020).
+//
+// 10.30 (CL-8569414): Warehouse_S10's Int_e and Ext_c are the map's own (no lab stage selects), and Moisty Palms' and Greasy
+// Grove's Rift Zones have no calendar name either. Its one select, BP_CalendarDynamicPOI_VLB_Rkt, turns on
+// Athena_Warehouse_001_5x9_Rkt_a (StartDisabled) for RKT_Final; no source dates it on 10.30 (🟡), so nothing serves it and
+// 10.30 has no map event.
 export const riftZonesEvent = datedEvent("riftZones1000");
 export const riftZones1010Event = datedEvent("riftZones1010");
 export const riftZones1020Event = datedEvent("riftZones1020");
@@ -123,7 +137,8 @@ export function riftZonesStates(now = new Date(), changelist = currentBuild(), c
 // Mayhem wrap (Wrap_132_BarbequeLarry), the challenges' own rewards the Psycho and Crunk Bunny sprays and the Vault banner.
 // The schedule is given at the quest login while its flag is served (profiles/athena.js settleEventSchedules), and the
 // calendar serves the flag on its dates (events/datedflags.js pandora1020), the admin's times, or off; its switch serves
-// it always or never (events/season4flags.js).
+// it always or never (events/season4flags.js). 10.30's (CL-8569414) paks keep the schedule and its flags, so 10.30 plays it on
+// the same dates.
 export const pandora1020Event = datedEvent("pandora1020");
 export const pandora1020Build = 8456527;
 
@@ -142,3 +157,31 @@ export function pandora1020States(now = new Date(), changelist = currentBuild(),
 // The flags served now by their dates (none outside them), for the quest login's event schedules.
 export const pandora1020FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (pandora1020States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// A Meteoric Rise (10.30, CL-8569414), Season X's Mystery Mission. The Fortnite Wiki's A Meteoric Rise Missions: "available
+// from September 14th 2019 to October 13th 2019 for all Battle Pass owners", rewarding the Star Surge back bling and The
+// Scientist outfit. 10.30's paks have Athena/Items/ChallengeBundleSchedules/Season10/Season10_Schedule_MysteryMission
+// (ChallengeCategory.Mission, EventName EventFlag.S10_Mystery, CalendarEventName CalendarEvent_Season10_Mystery), whose one
+// bundle, MissionBundle_S10_Mystery, gives three of its seven quests with it and each other one challenge later; its steps
+// pay Battle Stars, BID_359_MeteorManRemix at four and CID_540_Athena_Commando_M_MeteorManRemix with
+// Token:athena_s10_mystery at seven. AthenaSeason10's Battle Pass rewards don't name the schedule, so the quest login gives
+// it while its flag is served and the account has the Battle Pass (profiles/athena.js settleEventSchedules); the calendar
+// serves the flag on its dates (events/datedflags.js mystery1030), the admin's times, or off; its switch serves it always
+// or never (events/season4flags.js).
+export const mystery1030Event = datedEvent("mystery1030");
+export const mysterySchedule = "season10_schedule_mysterymission";
+
+export function mystery1030States(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const entry = season4Flag(s10Mystery);
+  if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const { off, on } = season4Overrides(changelist, config);
+  const nowMs = now.getTime();
+  const windows = datedWindows(mystery1030Event, datedSettings(config).mystery1030, nowMs,
+    seasonMoment(now, null, mystery1030Event.season).getTime());
+  const skipped = new Set([...off, ...on]);
+  if (skipped.has(s10Mystery)) skipped.add(mysteryCalendarEvent);
+  return datedParts(windows, nowMs, mystery1030Event.parts, skipped);
+}
+
+export const mystery1030FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  (mystery1030States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);

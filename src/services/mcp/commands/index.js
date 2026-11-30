@@ -112,6 +112,9 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   and CreateNewIsland's locale and title: server commands there too. Its UFortMcpProfileAthena::SetCosmeticLockerSlot
 //   (wrapper 0x1EC1C70) is sent only for a profile whose cosmetic_locker_item_id stat names a CosmeticLocker item
 //   (0x1273D30); the athena profile has none, so the locker sends EquipBattleRoyaleCustomization (0x1EC1380) as before.
+//   10.30 (CL-8569414) adds UFortMcpProfileAthena::SetCosmeticLockerBanner (wrapper 0x1EEECC0), which the banner screen
+//   (0x129C860) sends only when the same CosmeticLocker item getter (0x1286640) finds one; the athena profile has none, so
+//   10.30's banner screen sends SetBattleRoyaleBanner (0x1EEEAF0) as before.
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {

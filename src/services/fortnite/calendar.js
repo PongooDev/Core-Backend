@@ -36,7 +36,7 @@ import { jetpack940States } from "../../events/jetpack940.js";
 import { overtime941States } from "../../events/overtime941.js";
 import { birthday941States } from "../../events/birthday941.js";
 import { battleBusEvents } from "../../events/battlebus.js";
-import { pandora1020States, riftZonesStates, urgentMissionsStates } from "../../events/seasonx.js";
+import { mystery1030States, pandora1020States, riftZonesStates, urgentMissionsStates } from "../../events/seasonx.js";
 import { extraCreditStates } from "../../events/extracredit.js";
 import { unvaultingStates } from "../../events/unvaulting.js";
 import { earthquakesStates, s8HeatStates } from "../../events/s8leadup.js";
@@ -145,7 +145,7 @@ export function calendarRoutes({ tokens, settings }) {
     const rocket = mergeTimedStates(rocketLaunchStates(now), odditiesStates(now), tomatoRiftStates(now), cubeStates(now), highStakesStates(now),
       islandStates(now), butterflyStates(now), fortnitemaresDecorStates(now), distantFogStates(now), birthdayChallengeStates(now), blockStates(now), fourteenDaysStates(now), holidayDecorStates(now),
       iceStormStates(now), iceKingStates(now), iceStormMeltStates(now), festivusStates(now), showtimeStates(now), overtimeStates(now), highStakes2019States(now), buccaneersBountyStates(now), airRoyaleStates(now), endgameStates(now),
-      extraCreditStates(now), unvaultingStates(now), wicksBountyStates(now), downtownDropStates(now), hordeRushStates(now), fourteenDaysSummerStates(now), jetpack940States(now), overtime941States(now), birthday941States(now), urgentMissionsStates(now), riftZonesStates(now), pandora1020States(now), finalShowdownStates(now),
+      extraCreditStates(now), unvaultingStates(now), wicksBountyStates(now), downtownDropStates(now), hordeRushStates(now), fourteenDaysSummerStates(now), jetpack940States(now), overtime941States(now), birthday941States(now), urgentMissionsStates(now), riftZonesStates(now), pandora1020States(now), mystery1030States(now), finalShowdownStates(now),
       earthquakesStates(now), s8HeatStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,

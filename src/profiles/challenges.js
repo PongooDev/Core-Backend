@@ -535,6 +535,9 @@ export function grantChallengeSchedule(session, templateId, athena, now = new Da
 // 3 for VTID_232), both ChallengeCategory.Style: the notes' "a challenge pack unique to the set".
 // 9.20 (CL-6822798) adds BundleSchedule_Styles_NeonLines, Breakpoint's (CID_429_Athena_Commando_F_NeonLines: four
 // "complete daily challenges" quests for her styles), ChallengeCategory.Style.
+// 10.30 (CL-8569414) adds BundleSchedule_Styles_PeelyMech, "P-1000 Challenges", "Additional challenges for P-1000."
+// (CID_534_Athena_Commando_M_PeelyMech; Athena/Items/Quests/RMT: five "complete daily challenges" quests, 100 V-Bucks each),
+// ChallengeCategory.Style.
 export const isStylesCategory = (category) => category === "Styles" || category === "ChallengeCategory.Style" || String(category ?? "").startsWith("Styles_");
 export const styleSchedules = {
   bundleschedule_styles_tomatohead: "AthenaCharacter:cid_109_athena_commando_m_pizza",
@@ -546,7 +549,8 @@ export const styleSchedules = {
   season8_ruin_schedule: "AthenaCharacter:cid_378_athena_commando_m_furnaceface",
   bundleschedule_styles_vigilante_male: "AthenaCharacter:cid_424_athena_commando_m_vigilante",
   bundleschedule_styles_painter: "AthenaCharacter:cid_423_athena_commando_f_painter",
-  bundleschedule_styles_neonlines: "AthenaCharacter:cid_429_athena_commando_f_neonlines"
+  bundleschedule_styles_neonlines: "AthenaCharacter:cid_429_athena_commando_f_neonlines",
+  bundleschedule_styles_peelymech: "AthenaCharacter:cid_534_athena_commando_m_peelymech"
 };
 export function settleStyleSchedules(session, athena, now = new Date()) {
   const schedules = athenaChallengeSchedules() ?? {};

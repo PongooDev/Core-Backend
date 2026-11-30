@@ -72,8 +72,10 @@ import { currentEventsConfig } from "./events.js";
 //   Athena/Maps/Block/10_10's, SLAB_3 and SLAB_4 the blank Block; it plays block1010's dates.
 // - 10.20 (CL-8456527): SLAB_1 Ironclad City (FiveWalnut), SLAB_2 Modern Hotel (EagleBro277), both Athena/Maps/Block/10_20's,
 //   SLAB_3 and SLAB_4 the blank Block; it plays block1020's dates.
+// - 10.30 (CL-8569414): SLAB_1 Seventeen Hundred (MrSlickWillyz), SLAB_2 Athena Temple (legendary-chuan-qi), both
+//   Athena/Maps/Block/10_30's, SLAB_3 and SLAB_4 the blank Block; it plays block1030's dates.
 // So this serves each build its own names by Epic's dates on Season 7's replay (events/datedflags.js block700 and
-// block710, block720, block730, block740, block800, block820, block830, block850, block900, block910, block920, block930, block940, block1000, block1010 and block1020; the admin panel's cards set custom times). 7.10's blank Block isn't served: a Core gameserver loads its
+// block710, block720, block730, block740, block800, block820, block830, block850, block900, block910, block920, block930, block940, block1000, block1010, block1020 and block1030; the admin panel's cards set custom times). 7.10's blank Block isn't served: a Core gameserver loads its
 // match's playlist before it takes the hotfix (7.00's: the playlist's data at frame 393, the hotfix at 506, the calendar
 // at 526), so a Default.Slab.Disabled row would come after BP_SlabScripting had read it; and 7.10 shipped with Grimy Greens
 // up, so its dates start with it. The calendar comes after both builds' watchers are made, and a match keeps what it
@@ -103,6 +105,7 @@ export const block10000Build = 7658179;
 export const block1000Build = 7704164;
 export const block1010Build = 7955722;
 export const block1020Build = 8456527;
+export const block1030Build = 8569414;
 const blockEvents = { [block700Build]: "block700", [block710Build]: "block710", [block720Build]: "block720", [block730Build]: "block730",
   [block740Build]: "block740", [block800Build]: "block800", [block820Build]: "block820",
   [block830Build]: "block830", [block840Build]: "block830",
@@ -110,7 +113,7 @@ const blockEvents = { [block700Build]: "block700", [block710Build]: "block710", 
   [block9100Build]: "block910", [block910Build]: "block910", [block920Build]: "block920", [block921Build]: "block920",
   [block930Build]: "block930", [block940Build]: "block940", [block941Build]: "block940",
   [block10000Build]: "block1000", [block1000Build]: "block1000", [block1010Build]: "block1010",
-  [block1020Build]: "block1020" };
+  [block1020Build]: "block1020", [block1030Build]: "block1030" };
 
 export const block700Event = datedEvent("block700");
 export const block710Event = datedEvent("block710");

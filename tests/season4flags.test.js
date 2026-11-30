@@ -56,7 +56,9 @@ test("every event flag of Season 4's paks is in the catalog, in a group", () => 
     // and 10.10's two more Urgent Missions,
     "Season10_UrgentMission_3", "Season10_UrgentMission_4",
     // and 10.20's two more and its Welcome to Pandora Challenges,
-    "Season10_UrgentMission_5", "Season10_UrgentMission_6", "S10_Oak"].map((name) => `EventFlag.${name}`)
+    "Season10_UrgentMission_5", "Season10_UrgentMission_6", "S10_Oak",
+    // and 10.30's one more and A Meteoric Rise,
+    "Season10_UrgentMission_7", "S10_Mystery"].map((name) => `EventFlag.${name}`)
     // and that scripting's POI0 and POI1, which aren't EventFlag.* (events/events.js islandPoi), 7.10's decor's TopSecret
     // (CL-4667333's server-assets pak, events/holidaydecor.js) and 6.21's island decor's HW_01 to HW_08 (its client map
     // levels' BP_CalendarProps, events/holidaydecor.js).

@@ -217,7 +217,9 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // pages' items its data has (Major Lazer, the B.R.U.T.E. pair, Gutbomb and Hothouse, Oppressor, Infinity,
 // Freestyle, Fennix...), 846 of the 1,017; 10.00 is served only those its own data has, as before. 10.20 (CL-8456527) adds
 // 28 more (Vulture, Sledge, Hard Charger, Aeronaut and their sets, Llama Conga, Jitterbug, Hang on, Tsssss, Llama Beat,
-// four wraps), 874 of the 1,017; the earlier builds keep theirs.
+// four wraps), 874 of the 1,017; 10.30 (CL-8569414) 56 more (Guaco, Sizzle Sgt., Moxie, Payback, Limelight, Hotwire, PJ
+// Pepperoni, Slumber, Sureshot, Toxic Tagger, Street Striker, Starlie, Swamp Stalker, Catastrophe named in its data, Rage
+// Quit, Pizza Party, Taco Time, Wiggle Wild...), 930 of the 1,017; the earlier builds keep theirs.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

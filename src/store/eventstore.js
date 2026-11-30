@@ -323,6 +323,7 @@ const typewriterWeek1000 = { from: "2019-08-08T00:00:00.000Z", items: [{ templat
 // Store from Wednesday, September 4 at 8 PM ET, until Wednesday, September 11 at 8 PM ET" (Schematic:
 // SID_Pistol_Boombox_SR_Ore_T01, "Hot Mix", the Boombox set's Legendary pistol, new in 10.20's data): from 5 to 12 September
 // 00:00 UTC on Season X's replay, after 10.10's weeks; 🟡 one, at a legendary schematic's 1,680 Gold.
+// 10.30 (CL-8569414): Update v10.30 names no Weekly Store item (Field Agent Rio is the Event Store's), so it has 10.20's weeks.
 const v6LauncherWeek1010 = { from: "2019-08-22T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_launcher_ratrod_sr_ore_t01", price: 1680, limit: 1 }] };
 const weeklyFeaturedByBuild = [
   { firstBuild: 8456527, season: 10, weeks: [
@@ -666,9 +667,13 @@ const season9Now = () => storeEventNow() === talesOfBeyond;
 // Update v10.20's "Carbide answers the call of action, and returns to the event store! ... Available in the Event Store
 // starting August 28 at 8:00 PM Eastern Time" (Hero:HID_Commando_Myth03_SR_T01, "Carbide", Mythic): on 10.20 (CL-8456527,
 // released after it) from its first day, as Thora on 10.10; 🟡 at a Mythic hero's 3,200, one.
+// Update v10.30's "Field Agent Rio shifts back into the Event Store! ... Available in the Event store starting September 11
+// at 8 PM Eastern Time" (Hero:HID_Outlander_Myth03_SR_T01, "Field Agent Rio", Mythic): on 10.30 (CL-8569414) from its first
+// day; 🟡 at a Mythic hero's 3,200, one.
 export const season10EventItems = [{ templateId: "Hero:hid_ninja_myth02_sr_t01", price: 3200, limit: 1 },
   { templateId: "Hero:hid_constructor_011_f_v1_roadtrip_sr_t01", price: 2800, limit: 1, fromBuild: 7955722 },
-  { templateId: "Hero:hid_commando_myth03_sr_t01", price: 3200, limit: 1, fromBuild: 8456527 }];
+  { templateId: "Hero:hid_commando_myth03_sr_t01", price: 3200, limit: 1, fromBuild: 8456527 },
+  { templateId: "Hero:hid_outlander_myth03_sr_t01", price: 3200, limit: 1, fromBuild: 8569414 }];
 const season10Items = (now) => season10EventItems.filter(({ templateId, fromBuild }) => !(Number(currentBuild()) < (fromBuild ?? 0))
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, ...item }) => item);
 export const season10StoreEnd = "2019-10-13T00:00:00.000Z";

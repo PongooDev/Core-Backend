@@ -231,6 +231,11 @@ const held1010 = held1000;
 // Soaring 50s's (bDisplayRespawnWidget, DBNOType NotWhenRespawning) and Team Rumble's Squads (no AirCraftBehavior) differ,
 // and all 848 /Game/ paths the 92 name are in 10.20's paks (its file list).
 const { Playlist_Score_Duos: _scoreDuos, Playlist_Score_Solo: _scoreSolo, Playlist_Score_Squads: _scoreSquads, ...held1020 } = held1010;
+// 10.30 (CL-8569414): 10.20's. Its playlist dump (235 assets, all its paks but the keyed pakchunk1002, 1005, 1010 and 1014)
+// is 10.20's and the three Playlist_Ox_Fortnite_B_* (Athena.Playlist.FortniteB, MissionGen_Fortnite_B: a work-in-progress
+// mode no update shipped, not held); each of the 92 held is the same asset as 10.20's (their ids and sizes), and all 848
+// /Game/ paths they name are in 10.30's paks (its file list).
+const held1030 = held1020;
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -244,5 +249,6 @@ export const buildPlaylists = {
   7658179: held1000,
   7704164: held1000,
   7955722: held1010,
-  8456527: held1020
+  8456527: held1020,
+  8569414: held1030
 };

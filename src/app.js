@@ -56,6 +56,7 @@ import { coreTlsRoutes } from "./services/core/tls.js";
 import { datarouterRoutes } from "./services/datarouter/data.js";
 import { eulaRoutes } from "./services/eulatracking/agreements.js";
 import { contentControlsRoutes } from "./services/contentcontrols/users.js";
+import { socialBanRoutes } from "./services/socialban/bans.js";
 import { accessRoutes } from "./services/fortnite/access.js";
 import { chatRoutes, generalChatRooms } from "./services/fortnite/chat.js";
 import { linksRoutes } from "./services/links/links.js";
@@ -325,6 +326,8 @@ export function createApp(config, context = createContext(config)) {
   app.use(twitchRoutes(context));
   app.use(privacyRoutes(context));
   app.use(contentControlsRoutes(context));
+  // 10.30's social ban service (services/socialban/bans.js).
+  app.use(socialBanRoutes(context));
   app.use(friendsRoutes(context));
   // 8.30's party service (services/party/parties.js): without it its login fails at "Failed To Create Party".
   app.use(partyRoutes(context));

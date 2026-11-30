@@ -1,0 +1,15 @@
+import express from "express";
+import { requireAuth } from "../../accounts/auth.js";
+
+// Epic's social ban service (social-ban-public-service-live.ol.epicgames.com), new in 10.30 (CL-8569414):
+// FOnlineSocialBanServiceMcp's DefaultEngine.ini section is BasePath "/socialban/api/public/v1" with GetSocialBanUrl
+// "/`AccountId/ban". GetSocialBan (10.30 RVA 0x5430D0) asks it for the local account once its cache (300 s) has no record,
+// and its completion (0x543E80) takes either a JSON ban record (its serializer, 0x588050, reads "starts_at" and
+// "ends_at") or HTTP 204 as a successful answer, and caches the result; the social panel's RichText_SocialBan text
+// (UFortSocialToolkit::HandleSocialBanStatusChanged) shows only for a banned player. Core has no social bans, so every
+// account is answered 204, no ban.
+export function socialBanRoutes({ tokens }) {
+  const router = express.Router();
+  router.get("/socialban/api/public/v1/:accountId/ban", requireAuth(tokens), (req, res) => res.status(204).end());
+  return router;
+}
