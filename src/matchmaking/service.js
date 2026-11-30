@@ -359,6 +359,14 @@ export const teamSquadsOptionBuild = 3915963;
 // party's Squad Fill is on, where 4.2 (0x29A3F10) and earlier send "true" or "false". 4.4.0 (CL-4117433) is taken as
 // 4.4.2 (CoreV2 #377).
 export const fillTeamTrueOnlyBuild = 4117433;
+// 9.20 (CL-6822798) on: the match abandon process. StartMatchAbandonProcess (9.21 0x10D8060, 9.41 0x1161790) counts the
+// players of each party reservation (UPartyBeaconState::Reservations, one per AssignMatch party), not the team's: 9.20,
+// 9.21 and 9.41 make a reservation of fewer than the playlist's MaxTeamSize CanAbandon, and OnMatchAbandonTimeout
+// (9.21 0x10C56F0) kicks it 15 s into the aircraft ("Your team has choosen to abandon the match due to missing
+// players", CoreV2#758). 9.30 (0x112EDC0) counts only a reservation's removed members. 🟡 Core's choice (the owner's,
+// 2026-11-29): from this build the parties that fill a squad together are one AssignMatch party, so the squad is one
+// reservation and its fill players count as its members. How Epic's matchmaking sent a filled squad isn't recorded.
+export const fillSquadReservationBuild = 6822798;
 // Late joining (Core-Backend #122, the admin panel's Matchmaking settings). The servers' MMS client (1.9
 // MatchmakingServiceDedicatedServer 0x3BF2730) knows only Registered, AssignMatch and UnassignMatch, takes an
 // AssignMatch only while Registered, and leaves the service once its match is assigned (0x709370), so the protocol has
@@ -614,7 +622,8 @@ export const teamsOfPlaylist = (playlistId, build = null) => {
 // counts of the team's parties that make each of its squads, in order. The squads count up from 1 across the teams;
 // without the option each team is one squad (SquadId i + 1). With teamsAreSquads false the result is that: one entry per
 // team (its parties, squad by squad) and the option on its `squads` property (null where a team is one squad).
-export function formTeams(parties, teams, { teamsAreSquads = true, preferLastTeamOnTie = false } = {}) {
+// With fillSquadsAsOneParty (fillSquadReservationBuild on) a squad of several parties that fill is one party.
+export function formTeams(parties, teams, { teamsAreSquads = true, preferLastTeamOnTie = false, fillSquadsAsOneParty = false } = {}) {
   if (!teams) return parties.map((party) => [party.players]);
   const { maxTeamCount, maxTeamSize, maxSquadSize } = teams;
   const squadsOf = (group) => {
@@ -633,6 +642,7 @@ export function formTeams(parties, teams, { teamsAreSquads = true, preferLastTea
         squads.push({ fill: piece.fill, parties: [piece.players], players: piece.players.length });
       }
     }
+    if (fillSquadsAsOneParty) for (const squad of squads) if (squad.fill && squad.parties.length > 1) squad.parties = [squad.parties.flat()];
     return squads;
   };
 
@@ -901,7 +911,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       && Object.hasOwn(playlistTeamsFrom850, playlistId);
     const preferLastTeamOnTie = isEndgameAssignment && crypto.randomInt(2) === 1;
     return formTeams(parties.map((party) => ({ players: party.ticket.partyPlayerIds, fill: fills(party) })), teamsOfPlaylist(playlistId, build),
-      { teamsAreSquads: Number(serverBuild ?? build) < teamSquadsOptionBuild, preferLastTeamOnTie });
+      { teamsAreSquads: Number(serverBuild ?? build) < teamSquadsOptionBuild, preferLastTeamOnTie,
+        fillSquadsAsOneParty: Number(serverBuild ?? build) >= fillSquadReservationBuild });
   };
 
   function issueTicket(kind, fields) {

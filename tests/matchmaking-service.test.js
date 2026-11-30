@@ -5,7 +5,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, formTeams, isPartyOnlyBucket, parseBucket, playlistTeamsOf, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
+import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, parseBucket, playlistTeamsOf, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
 import { regionGroup, regionList, regionMembers, regionOf, regionsOverlap, servedRegions } from "../src/matchmaking/regions.js";
 import { certUserAgent, dedicatedServerToken, del, get, openTunnel, post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -193,6 +193,23 @@ test("parties that fill share teams up to the playlist's team size; the others p
   // A party bigger than a team is split, or the server would have no team with room for its reservation.
   assert.deepEqual(formTeams([party(true, "a", "b", "c"), party(true, "d")], teams(2)), [[["a", "b"]], [["c"], ["d"]]]);
   assert.deepEqual(formTeams([party(false, "a", "b", "c"), party(true, "d")], teams(2)), [[["a", "b"]], [["c"]], [["d"]]]);
+});
+
+// CoreV2 #758: from 9.20 (CL-6822798) a squad that parties fill together is one party, so the server's beacon has one
+// reservation for it and StartMatchAbandonProcess counts its fill players; No Fill parties and lone parties are unchanged.
+test("from 9.20 the parties that fill a squad together are one AssignMatch party", () => {
+  assert.equal(fillSquadReservationBuild, 6822798);
+  const party = (fill, ...players) => ({ players, fill });
+  const squads = { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 };
+  const parties = [party(true, "a"), party(true, "b", "c"), party(false, "d"), party(true, "e", "f", "g"), party(true, "h")];
+  assert.deepEqual([...formTeams(parties, squads, { teamsAreSquads: false, fillSquadsAsOneParty: true })],
+    [[["e", "f", "g", "a"]], [["b", "c", "h"]], [["d"]]]);
+  assert.deepEqual([...formTeams(parties, squads, { teamsAreSquads: false })], [[["e", "f", "g"], ["a"]], [["b", "c"], ["h"]], [["d"]]]);
+  // Teams of several squads (5 x 20): a fill squad is one party, and match.option.squads counts it as one.
+  const fiveByTwenty = { maxTeamCount: 5, maxTeamSize: 20, maxSquadSize: 4 };
+  const large = formTeams([party(true, "a"), party(true, "b"), party(false, "c")], fiveByTwenty, { teamsAreSquads: false, fillSquadsAsOneParty: true });
+  assert.deepEqual([...large], [[["a", "b"]], [["c"]]]);
+  assert.equal(large.squads, "1;1");
 });
 
 // CoreV2 #238: from 3.1 AssignMatch's teams[i] is the beacon's team i, its squads in match.option.squads.
