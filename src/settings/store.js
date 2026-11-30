@@ -107,7 +107,9 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "stormChasers", "tankBattleSquads",
   "highExplosivesSeason9Squads", "sneakySilencersSeason9Solo", "classicSeason9Squads", "catchSeason9Squads", "blitzSeason9Squads",
   // 10.00's (CL-7704164) Team Rumble and Arsenal.
-  "teamRumbleSeasonX", "arsenalSeasonX"];
+  "teamRumbleSeasonX", "arsenalSeasonX",
+  // 10.10's (CL-7955722) Sword Fight.
+  "swordFightSeasonXSquads", "swordFightSeasonXDuos"];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
 // which those builds' shipped lobbies offer. A settings file from before them (matchmakingModesRevision under 1) kept them
 // off only because that was the default, so they are turned on once.

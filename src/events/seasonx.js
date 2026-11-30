@@ -1,7 +1,8 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows, urgentMission1CalendarEvent, urgentMission2CalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, seasonalEventsOn, urgentMission1, urgentMission2 } from "./events.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, urgentMission1CalendarEvent, urgentMission2CalendarEvent, urgentMission3CalendarEvent,
+  urgentMission4CalendarEvent } from "./datedflags.js";
+import { currentEventsConfig, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4 } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 // Season X's (10.00: CL-7658179, Update v10.00, and CL-7704164, Content Update v10.00, whose data both play on) dated
@@ -17,22 +18,32 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // (profiles/challenges.js, events/fourteendays.js eventDaysOf), and the calendar serves each flag and calendar event on
 // the Fortnite Wiki's dates (events/datedflags.js urgentMissions1000), or the admin's times, or off; the switches serve a
 // flag always or never (events/season4flags.js).
+//
+// 10.10 (CL-7955722) adds two more, Schedule_BR_S10_Daily_Week03 and _Week04 (QuestBundle_BR_S10_Daily_Week03 and _Week04,
+// "The Leftovers" and "Junk Storm", EventFlag.Season10_UrgentMission_3 and _4 the same way, the Leftovers and Junk Storm
+// loading screens at seven), and plays all four on its own dates (events/datedflags.js urgentMissions1010).
 export const urgentMissionsEvent = datedEvent("urgentMissions1000");
+export const urgentMissions1010Event = datedEvent("urgentMissions1010");
+const urgentMissions1010Build = 7955722;
+// The build's own Urgent Missions event (10.10's four from its CL on, 10.00's two before).
+export const urgentMissionsEventOf = (changelist = currentBuild()) =>
+  Number(changelist) >= urgentMissions1010Build ? urgentMissions1010Event : urgentMissionsEvent;
 const dayMs = 24 * 60 * 60 * 1000;
-const missionSteps = { [urgentMission1]: "mission1", [urgentMission2]: "mission2" };
+const missionSteps = { [urgentMission1]: "mission1", [urgentMission2]: "mission2", [urgentMission3]: "mission3", [urgentMission4]: "mission4" };
+const missionCalendarEvents = { [urgentMission1]: urgentMission1CalendarEvent, [urgentMission2]: urgentMission2CalendarEvent,
+  [urgentMission3]: urgentMission3CalendarEvent, [urgentMission4]: urgentMission4CalendarEvent };
 
 export function urgentMissionsStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const entry = season4Flag(urgentMission1);
   if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const event = urgentMissionsEventOf(changelist);
   const { off, on } = season4Overrides(changelist, config);
   const nowMs = now.getTime();
-  const windows = datedWindows(urgentMissionsEvent, datedSettings(config).urgentMissions1000, nowMs,
-    seasonMoment(now, null, urgentMissionsEvent.season).getTime());
+  const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime());
   // A switched flag takes its calendar event with it.
   const skipped = new Set([...off, ...on]);
-  if (skipped.has(urgentMission1)) skipped.add(urgentMission1CalendarEvent);
-  if (skipped.has(urgentMission2)) skipped.add(urgentMission2CalendarEvent);
-  return datedParts(windows, nowMs, urgentMissionsEvent.parts, skipped);
+  for (const [flag, calendarEvent] of Object.entries(missionCalendarEvents)) if (skipped.has(flag)) skipped.add(calendarEvent);
+  return datedParts(windows, nowMs, event.parts, skipped);
 }
 
 // The flags served now by the missions' dates (none outside them), for the quest login's event schedules.
@@ -49,13 +60,15 @@ export function urgentMissionDay(flag, now = new Date(), changelist = currentBui
   if (off.includes(flag)) return null;
   if (on.includes(flag)) return Infinity;
   if (!urgentMissionsFlagsNow(now, changelist, config).includes(flag)) return null;
-  const setting = datedSettings(config).urgentMissions1000;
-  const own = urgentMissionsEvent.steps.find(({ id }) => id === missionSteps[flag]);
+  const event = urgentMissionsEventOf(changelist);
+  const setting = datedSettings(config)[event.id];
+  const own = event.steps.find(({ id }) => id === missionSteps[flag]);
+  if (!own) return null;
   const start = setting.mode === "custom"
     ? Date.parse(setting.schedule.find(({ step }) => step === own.id)?.startAt ?? "")
     : null;
   const days = start === null
-    ? Math.floor((seasonMoment(now, null, urgentMissionsEvent.season).getTime() - own.start) / dayMs)
+    ? Math.floor((seasonMoment(now, null, event.season).getTime() - own.start) / dayMs)
     : Math.floor((now.getTime() - start) / dayMs);
   return Number.isFinite(days) && days >= 0 ? days : null;
 }
@@ -70,13 +83,19 @@ export function urgentMissionDay(flag, now = new Date(), changelist = currentBui
 // Tilted Town over Neo Tilted. The calendar serves each on the Fortnite Wiki's dates (events/datedflags.js
 // riftZones1000), or the admin's times. It is the map, not an event, as the Block (events/block.js): served whatever the
 // Seasonal Events switch and the event mode say, on 10.00's builds only. A match keeps the level its foundations took.
+//
+// 10.10 (CL-7955722): its Athena_POI_Foundations keeps the lab's two selects (VLB_1 to VLB_4) but has no Tilted Town select
+// (no RBWW: Tilted Town is the map's own) and adds BP_CalendarDynamicPOISelect_0, Retail Row's Rift Zone (RBVA:
+// LF_Athena_POI_25x28RBVA over Mega Mall's LF_Athena_POI_25x28_72), served on its own dates (events/datedflags.js
+// riftZones1010).
 export const riftZonesEvent = datedEvent("riftZones1000");
-const seasonXBuilds = [7658179, 7704164];
+export const riftZones1010Event = datedEvent("riftZones1010");
+const riftZonesEvents = { 7658179: riftZonesEvent, 7704164: riftZonesEvent, 7955722: riftZones1010Event };
 
 export function riftZonesStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  if (!seasonXBuilds.includes(Number(changelist))) return [];
+  const event = riftZonesEvents[Number(changelist)];
+  if (!event) return [];
   const nowMs = now.getTime();
-  const windows = datedWindows(riftZonesEvent, datedSettings(config).riftZones1000, nowMs,
-    seasonMoment(now, null, riftZonesEvent.season).getTime());
-  return datedParts(windows, nowMs, riftZonesEvent.parts);
+  const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime());
+  return datedParts(windows, nowMs, event.parts);
 }

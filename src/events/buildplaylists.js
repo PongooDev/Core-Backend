@@ -219,6 +219,11 @@ const held1000 = {
   Playlist_Wax_Solo: [1002, 72, 1, 1],
   Playlist_Wax_Squads: [1004, 72, 4, 4]
 };
+// 10.10 (CL-7955722): 10.00's. Against 10.10's playlist dump (232 assets, all its paks but the keyed pakchunk1002) each held
+// asset is 10.00's but for its GameplayTagContainer, Heavy Metal's Squads PlaylistUIData, Team Rumble's Squads texts and
+// Soaring 50s's (10.10's own Modifier_Soaring_50s, its loot tables and game data; the same id and sizes), and every /Game/
+// path each one names is in 10.10's paks.
+const held1010 = held1000;
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -230,5 +235,6 @@ export const buildPlaylists = {
   7315705: held930,
   7609292: held930,
   7658179: held1000,
-  7704164: held1000
+  7704164: held1000,
+  7955722: held1010
 };

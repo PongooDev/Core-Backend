@@ -678,6 +678,17 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   and Season X style schedules), `items.json`, `quests.json`, `cardpacks.json`, `characters.json`, `collectionbook.json`,
   `alterations.json`, `banners.json`, `expeditions.json`, `fabricator.json`, `homebasenodes.json`, `inventory.json`,
   `objectivestats.json`, `squads.json`, `transmog.json`, `upgrades.json` and `world.json` change. CL-7658179 (Update v10.00) has no paks here.
+  10.10's (CL-7955722, Content Update v10.10) is `4.23.0-7955722+++Fortnite+Release-10.10` (no `Build.version`) with
+  10.00's full data (Cert's files with `gamedata/7704164` applied) as the fifth argument and the main key FModel's settings
+  hold for its build folder. Its keyed paks are pakchunk1000 to 1007, of which the keychain opens all but 1002. Extractor
+  changes: 10.10 splits `Balance/DefaultGameData` into `DefaultGameDataCommon` (FortGameData), `DefaultGameDataCosmetics`,
+  `DefaultGameDataSTW` and `DefaultGameDataBR` (DefaultGame.ini's GameDataName* keys), each property under its old name, so
+  their properties together are read as DefaultGameData's; it drops `Balance/AthenaGameData` (its season levels are
+  AthenaSeason10's, as since 1.11); and it takes the fabricator out (OutpostData has no FabricatorData), so
+  `fabricator.json` keeps only `postTemplateId` and no goo values. Against 10.00 `athena.json` (50 more cosmetics, the
+  Missions' Worlds Collide and later weeks, Urgent Missions 3 and 4), `items.json` (the V6 Launcher, SMG transform keys),
+  `alterations.json`, `cardpacks.json`, `characters.json`, `collectionbook.json`, `fabricator.json`, `transmog.json`,
+  `upgrades.json`, `banners.json` and `world.json` (one mission generator less) change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

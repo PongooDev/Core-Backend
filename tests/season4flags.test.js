@@ -52,7 +52,9 @@ test("every event flag of Season 4's paks is in the catalog, in a group", () => 
     "LobbySeason7", "WinterBattleBus", "LTM_14DaysOfFortnite", "Frostnite", "LTM_WinterDeimos", "LTE_Festivus", "LTE_S7_OverTime",
     "LTM_HighStakes", "LTE_BootyBay", "LTM_Goose", "LTM_Ashton", "LTE_S8_ExtraCredit", "LTM_Wax", "LTM_Vigilante", "LTM_Mash", "LTM_14DaysOfSummer",
     ...Array.from({ length: 14 }, (_, index) => `Unvaulting.Day${index + 1}`), "Jetpack", "LTE_S9_Overtime", "Anniversary2019_BR",
-    "BirthdayBattleBus2nd", "WorldCupBattleBus", "Season10_UrgentMission_1", "Season10_UrgentMission_2"].map((name) => `EventFlag.${name}`)
+    "BirthdayBattleBus2nd", "WorldCupBattleBus", "Season10_UrgentMission_1", "Season10_UrgentMission_2",
+    // and 10.10's two more Urgent Missions,
+    "Season10_UrgentMission_3", "Season10_UrgentMission_4"].map((name) => `EventFlag.${name}`)
     // and that scripting's POI0 and POI1, which aren't EventFlag.* (events/events.js islandPoi), 7.10's decor's TopSecret
     // (CL-4667333's server-assets pak, events/holidaydecor.js) and 6.21's island decor's HW_01 to HW_08 (its client map
     // levels' BP_CalendarProps, events/holidaydecor.js).

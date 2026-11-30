@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
@@ -52,6 +53,12 @@ import { creativeProfileBuild } from "../../profiles/ids.js";
 // checkout takes the island over (a crashed server, or one whose player left without a checkin, never keeps it from its
 // owner); an upload without a checkout (autolock) waits until a checkout has gone unused for 15 minutes, or its pid's game
 // session has ended past that.
+//
+// 10.10 (CL-7955722) splits the sidecar: USidecarDss holds the DSS URLs (DssCheckoutUrl, DssDownloadUrl, DssUploadUrl,
+// DssCheckinUrl, DssRestoreUrl; set by 0xC17020) and its checkout is /api/dss/v1/`app_name/`file_path/checkout?dl=`dl, with
+// no pid: the sidecar knew the server process by its connection. A checkout without a pid is held by the token that sent
+// it (a server process's own client_credentials token; its digest, never the token itself). The new USidecarInventorySys's
+// /api/inventory/v1 routes (0xC17190) are a server's own and aren't served.
 export const dssApp = "creative";
 export const maxIslandBytes = 16 * 1024 * 1024;
 export const lockIdleMs = 15 * 60 * 1000;
@@ -189,6 +196,9 @@ function holdBackOlderSave(dataDir, island, data, meta, build) {
     size: data.length, updated: new Date().toISOString() }));
   return { incoming, stored, file };
 }
+
+// The holder of a checkout that names no pid (10.10's, above): the requesting token, by its digest.
+const checkoutHolderOf = (req) => `token-${crypto.createHash("sha256").update(String(req.session?.token ?? "")).digest("hex").slice(0, 16)}`;
 
 export function dssRoutes({ tokens, profiles, sessions, dataDir, islandLinks }) {
   const router = express.Router();
@@ -340,8 +350,7 @@ export function dssRoutes({ tokens, profiles, sessions, dataDir, islandLinks }) 
       return dssError(res, 400, "operation_not_allowed", `${dssApp}/${filePath} is a checkpoint, written by a restore`, [dssApp, filePath]);
     }
     if (operation === "checkout") {
-      const pid = String(req.query.pid ?? "").slice(0, 128);
-      if (!pid) return sendError(res, 400, "errors.com.epicgames.validation.validation_failed", "pid is required");
+      const pid = String(req.query.pid ?? "").slice(0, 128) || checkoutHolderOf(req);
       // A player is on one server at a time, so the island's newest server takes it: one that crashed, or whose player
       // left without the island being checked in, never keeps it from its owner (the contract of #471).
       if (held && info.lock.pid !== pid) {

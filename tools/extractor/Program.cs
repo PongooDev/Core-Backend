@@ -451,11 +451,13 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
 // else DisintegrationToFabricationRatio times the disintegration value. The fabricator's own numbers come from OutpostData's
 // FabricatorBuildingData, whose constructor defaults (UFortOutpostData sub_54DDF0) are FabricationDuration 1,
 // DisintegrationToFabricationRatio 3 and QuantumGooProductionTime 10.
+// 10.10 (CL-7955722) took the fabricator out of the game: FortOutpostData has no FabricatorData (nor CraftingTableData) and
+// UFortMcpProfileWorld no DisintegrateItems, FabricateItem or AbortDisintegration, so its fabricator.json has no goo values.
 var outpostData = LoadExport(provider, JsonValue.Create("/Game/TheOutpost/OutpostData.OutpostData"), "FortOutpostData")["Properties"]!;
-var fabricatorData = outpostData["FabricatorData"]!;
-var fabricationRatio = fabricatorData["DisintegrationToFabricationRatio"]?.GetValue<int>() ?? 3;
+var fabricatorData = outpostData["FabricatorData"];
+var fabricationRatio = fabricatorData?["DisintegrationToFabricationRatio"]?.GetValue<int>() ?? 3;
 var tableValues = new Dictionary<string, int>(StringComparer.Ordinal);
-foreach (var (_, row) in LoadRows(provider, fabricatorData["DefaultIngredientDisintergrationData"]))
+foreach (var (_, row) in fabricatorData is null ? new JsonObject() : LoadRows(provider, fabricatorData["DefaultIngredientDisintergrationData"]))
 {
     if (row?["ItemDefinition"] is { } rowItem && AssetPath(rowItem) is { Length: > 0 } rowPath and not "None")
         tableValues.TryAdd(assetTypes.TemplateId(rowPath), row["DisintegrationValue"]?.GetValue<int>() ?? 0);
@@ -475,7 +477,7 @@ int DisintegrationValue(string templateId, int depth)
     return disintegrationValues[templateId] = value;
 }
 var fabricatorValues = new SortedDictionary<string, object>(StringComparer.Ordinal);
-foreach (var (templateId, flags) in disintegrationItems)
+foreach (var (templateId, flags) in disintegrationItems.Where(_ => fabricatorData is not null))
 {
     var disintegration = DisintegrationValue(templateId, 0);
     fabricatorValues[templateId] = new SortedDictionary<string, object>(StringComparer.Ordinal)
@@ -485,7 +487,11 @@ foreach (var (templateId, flags) in disintegrationItems)
     };
 }
 string OutpostTemplateId(JsonNode? definition) => $"Outpost:{AssetName(AssetPath(definition)).ToLowerInvariant()}";
-var fabricator = new SortedDictionary<string, object>(StringComparer.Ordinal)
+var fabricator = fabricatorData is null ? new SortedDictionary<string, object>(StringComparer.Ordinal)
+{
+    ["postTemplateId"] = OutpostTemplateId(outpostData["OutpostUpgradeAndPrestigeData"]?["ItemDefinition"]),
+    ["values"] = fabricatorValues
+} : new SortedDictionary<string, object>(StringComparer.Ordinal)
 {
     ["fabricatorTemplateId"] = OutpostTemplateId(fabricatorData["ItemDefinition"]),
     ["postTemplateId"] = OutpostTemplateId(outpostData["OutpostUpgradeAndPrestigeData"]?["ItemDefinition"]),
@@ -499,9 +505,26 @@ var fabricator = new SortedDictionary<string, object>(StringComparer.Ordinal)
 
 // The client calls the schedule without a token "Default" and looks rows up by the name "%d".
 var dailyRewards = new List<SortedDictionary<string, object>>();
-if (!provider.TryLoadPackage("FortniteGame/Content/Balance/DefaultGameData.uasset", out var gameDataPackage))
-    throw new InvalidOperationException("DefaultGameData not found");
-var gameData = JsonNode.Parse(JsonConvert.SerializeObject(gameDataPackage.GetExports().First(e => e.ExportType == "FortGameData")))!;
+// 10.10 (CL-7955722) split UFortGameData in four (DefaultGame.ini GameDataNameCommon, GameDataNameCosmetics, GameDataNameSTW and
+// GameDataNameBR: Balance/DefaultGameDataCommon, a FortGameData, and DefaultGameDataCosmetics, DefaultGameDataSTW and
+// DefaultGameDataBR, a GameDataCosmetics, GameDataSTW and GameDataBR), each property under its old name in one of them, so
+// their properties together are DefaultGameData's.
+JsonNode gameData;
+if (provider.TryLoadPackage("FortniteGame/Content/Balance/DefaultGameData.uasset", out var gameDataPackage))
+    gameData = JsonNode.Parse(JsonConvert.SerializeObject(gameDataPackage.GetExports().First(e => e.ExportType == "FortGameData")))!;
+else
+{
+    var splitProperties = new JsonObject();
+    foreach (var (name, type) in new[] { ("DefaultGameDataCommon", "FortGameData"), ("DefaultGameDataCosmetics", "GameDataCosmetics"), ("DefaultGameDataSTW", "GameDataSTW"), ("DefaultGameDataBR", "GameDataBR") })
+    {
+        if (!provider.TryLoadPackage($"FortniteGame/Content/Balance/{name}.uasset", out var splitPackage))
+            throw new InvalidOperationException($"neither DefaultGameData nor {name} found");
+        var split = JsonNode.Parse(JsonConvert.SerializeObject(splitPackage.GetExports().First(e => e.ExportType == type)))!;
+        foreach (var (key, value) in split["Properties"]?.AsObject() ?? new JsonObject())
+            if (!splitProperties.ContainsKey(key)) splitProperties[key] = value?.DeepClone();
+    }
+    gameData = new JsonObject { ["Properties"] = splitProperties };
+}
 // DefaultGameData holds the schedules up to 1.2; 1.7.2 moved them to their own asset
 // (Balance/DailyRewardScheduleDefinitions, UFortDailyRewardScheduleDefinitions Schedules), which also names each one.
 var scheduleSource = gameData["Properties"]?["DailyRewardSchedules"];
@@ -1612,9 +1635,14 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         athenaDisplayAssets[match.Value.TemplateId] = objectPath;
     }
 }
-if (provider.TryLoadPackage("FortniteGame/Content/Balance/AthenaGameData.uasset", out var athenaGameData))
+// 10.10 (CL-7955722) has no Balance/AthenaGameData: Battle Royale's game data is DefaultGameDataBR (a GameDataBR, see
+// DefaultGameData above), which names no SeasonXpLevelsTable, so its season levels are its newest season's as since 1.11.
+var hasAthenaGameData = provider.TryLoadPackage("FortniteGame/Content/Balance/AthenaGameData.uasset", out var athenaGameData);
+if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/DefaultGameDataBR.uasset", out _))
 {
-    var athenaData = JsonNode.Parse(JsonConvert.SerializeObject(athenaGameData.GetExports().First(e => e.ExportType == "AthenaGameData")))!["Properties"];
+    var athenaData = hasAthenaGameData
+        ? JsonNode.Parse(JsonConvert.SerializeObject(athenaGameData!.GetExports().First(e => e.ExportType == "AthenaGameData")))!["Properties"]
+        : new JsonObject();
     // 1.11 (CL 3807424, Season 2) takes AthenaGameData's SeasonXpLevelsTable out: each season's AthenaSeasonItemDefinition
     // (Athena/Items/Seasons/AthenaSeason<n>) names its own SeasonXpCurve, so the newest season's levels are taken.
     // 2.5 (CL 3889387, still Season 2) ships AthenaSeason3 ahead of its season: it names AthenaSeason2's SeasonXpCurve and

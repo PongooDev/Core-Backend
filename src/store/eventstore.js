@@ -308,7 +308,17 @@ export const spring2018End = "2018-02-22T00:00:00.000Z";
 // July 24th at 8 PM ET until Wednesday, July 31st at 8 PM ET" (Schematic:SID_Shotgun_RetroSciFi_SR_Ore_T01, "Pulsar 9000",
 // in 9.40's and 9.41's data): from 25 July 00:00 UTC on Season 9's replay to the season's end, after 9.30's weeks; 🟡 one, at a
 // legendary schematic's 1,680 Gold (Epic's price isn't recorded).
+// 10.10's (CL-7955722): Content Update v10.10's "The V6 Launcher explodes into the Weekly Store! ... Available in the Weekly
+// Store from Wednesday, August 21st at 8 PM ET, until Wednesday, August 28th at 8 PM ET" (Schematic:
+// SID_Explosive_Launcher_RatRod_SR_Ore_T01, the Rat Rod set's Legendary rocket launcher, new in 10.10's data): from 22 to 29
+// August 00:00 UTC on Season X's replay; 🟡 one, at a legendary schematic's 1,680 Gold (Epic's price isn't recorded). Update
+// v10.10's Thunder Thora is the Event Store's, which Season X (Hit the Road) doesn't open here.
 const weeklyFeaturedByBuild = [
+  { firstBuild: 7955722, season: 10, weeks: [
+    { from: "2019-08-29T00:00:00.000Z", items: [] },
+    { from: "2019-08-22T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_launcher_ratrod_sr_ore_t01", price: 1680, limit: 1 }] },
+    { from: null, items: [] }
+  ] },
   { firstBuild: 7609292, season: 9, weeks: [
     { from: "2019-07-25T00:00:00.000Z", items: [{ templateId: "Schematic:sid_shotgun_retroscifi_sr_ore_t01", price: 1680, limit: 1 }] },
     { from: "2019-07-11T00:00:00.000Z", items: [] },

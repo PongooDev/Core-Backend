@@ -324,7 +324,7 @@ export const eventCards = [
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the 2nd Birthday Battle Bus while the 2nd Birthday is on (its card or the Anniversary2019_BR switch), the World Cup Battle Bus otherwise (Update v9.41's). Restart the game server after a change.",
     flags: ["EventFlag.WorldCupBattleBus", "EventFlag.BirthdayBattleBus2nd"] },
   // 10.00's Season X lobby (events/events.js).
-  { id: "seasonXLobby", kind: "build", seasons: [10], name: "Season X lobby", builds: "10.00", ranges: [[7658179, 7704164]],
+  { id: "seasonXLobby", kind: "build", seasons: [10], name: "Season X lobby", builds: "10.00 – 10.10", ranges: [[7658179, 7955722]],
     about: "Battle Royale's Season X lobby: EventFlag.LobbySeason10 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season10).",
     flags: ["EventFlag.LobbySeason10"] },
   // 10.00's Block (events/block.js): Tasty Tropics, then Dome Town on Content Update v10.00's day (both in 10.00's paks).
@@ -339,7 +339,21 @@ export const eventCards = [
   // 10.00's map (events/seasonx.js): Dusty Depot's lab and Tilted Town.
   { id: "riftZones1000", kind: "dated", dated: "riftZones1000", seasons: [10], name: "Dusty Depot's lab and Tilted Town", builds: "10.00", ranges: [[7658179, 7704164]], always: true,
     key: "tiltedTown", endOfKey: true, startLabel: "Tilted Town appears", endLabel: "Tilted Town leaves",
-    about: "Season X's map changes the calendar picks in Athena_POI_Foundations: Dusty Depot's grey warehouse becomes a lab in four stages (VLB_1 on 4 August 2019, VLB_2 on 6 August, VLB_3 on 8 August, VLB_4 on 14 August) and Neo Tilted becomes Tilted Town, the Wild West Rift Zone (RBWW, from Content Update v10.00's 6 August to 21 September). A match keeps what it started with. 🟡 00:00 UTC on the wiki's days." }
+    about: "Season X's map changes the calendar picks in Athena_POI_Foundations: Dusty Depot's grey warehouse becomes a lab in four stages (VLB_1 on 4 August 2019, VLB_2 on 6 August, VLB_3 on 8 August, VLB_4 on 14 August) and Neo Tilted becomes Tilted Town, the Wild West Rift Zone (RBWW, from Content Update v10.00's 6 August to 21 September). A match keeps what it started with. 🟡 00:00 UTC on the wiki's days." },
+  // 10.10's Block (events/block.js): Rallred Valley, then Magmatic Metallurgy on Content Update v10.10's day.
+  { id: "block1010", kind: "dated", dated: "block1010", seasons: [10], name: "The Block's community builds (10.10)", builds: "10.10", ranges: [[7955722, 7955722]], always: true,
+    key: "slab1", endStep: "slab2", startLabel: "Rallred Valley goes up", endLabel: "Magmatic Metallurgy goes up",
+    about: "10.10's two community-built islands on the Block, each a level in its paks: Rallred Valley (BobbyMcSwanson; Update v10.10, 14 August 2019, up from the replay's first day as 10.10 came mid-season) and Magmatic Metallurgy (Feralidragon, 20 August, Content Update v10.10's day, on to the season's end). Each match keeps the level selected when it starts. 🟡 Changes use 00:00 UTC on the wiki's days." },
+  // 10.10's Urgent Missions (events/seasonx.js): 10.00's two and two more.
+  { id: "urgentMissions1010", kind: "dated", dated: "urgentMissions1010", seasons: [10], name: "Urgent Missions", builds: "10.10", ranges: [[7955722, 7955722]],
+    key: "mission1", endStep: "mission4", startLabel: "B.R.U.T.E. Squad starts", endLabel: "Junk Storm starts",
+    about: "Season X's Urgent Missions in 10.10, each a week: B.R.U.T.E. Squad (Schedule_BR_S10_Daily_Week01, 2 to 8 August 2019), Shootout At Sundown (Week02, 8 to 15 August), The Leftovers (Week03, 15 to 22 August) and Junk Storm (Week04, 22 to 29 August), a quest more each day, all seven for their loading screens.",
+    flags: ["EventFlag.Season10_UrgentMission_1", "CalendarEvent_Season10_UrgentMission_1", "EventFlag.Season10_UrgentMission_2", "CalendarEvent_Season10_UrgentMission_2",
+      "EventFlag.Season10_UrgentMission_3", "CalendarEvent_Season10_UrgentMission_3", "EventFlag.Season10_UrgentMission_4", "CalendarEvent_Season10_UrgentMission_4"] },
+  // 10.10's map (events/seasonx.js): Dusty Depot's lab and Retail Row's Rift Zone.
+  { id: "riftZones1010", kind: "dated", dated: "riftZones1010", seasons: [10], name: "Dusty Depot's lab and Retail Row", builds: "10.10", ranges: [[7955722, 7955722]], always: true,
+    key: "retailRow", endOfKey: true, startLabel: "Retail Row appears", endLabel: "Retail Row leaves",
+    about: "10.10's map changes the calendar picks in Athena_POI_Foundations: Dusty Depot's lab in four stages as 10.00's (VLB_1 on 4 August 2019 to VLB_4 on 14 August) and Mega Mall becomes Retail Row, the Fiends' Rift Zone (RBVA, from Update v10.10's 14 August to the season's end). Tilted Town is 10.10's map itself, with no calendar name. A match keeps what it started with. 🟡 00:00 UTC on the wiki's days." }
 ];
 export const eventCard = (id) => eventCards.find((card) => card.id === id);
 

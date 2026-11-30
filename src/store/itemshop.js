@@ -213,7 +213,9 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // from its first day, 1 August 2019, to its last, 12 October 2019 (itemshop-season10.json, the same wiki pages, which
 // from 28 August use the ShopTabC2 tabs; a day split in two pages from its Part 1), replayed in a 73-day cycle from the
 // day 10.00 is first served. Its items are those 10.00's data has (766 of the 1,017 the pages list); the later updates'
-// (Major Lazer, the B.R.U.T.E. pair, Gutbomb, Hothouse...) wait for their builds' data.
+// (Major Lazer, the B.R.U.T.E. pair, Gutbomb, Hothouse...) wait for their builds' data. 10.10 (CL-7955722) adds 80 of the
+// pages' items its data has (Major Lazer, the B.R.U.T.E. pair, Gutbomb and Hothouse, Oppressor, Infinity,
+// Freestyle, Fennix...), 846 of the 1,017; 10.00 is served only those its own data has, as before.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
