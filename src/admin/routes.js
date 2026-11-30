@@ -220,7 +220,8 @@ const eventBuilds = [
   { version: "9.41", cl: 7609292, event: "Season 9 lobby, the Fortbytes, Beyond the Stellar Horizon, the Overtime Challenges, the 2nd Birthday" },
   { version: "10.00", cl: 7658179, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab" },
   { version: "10.00", cl: 7704164, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab, Tilted Town" },
-  { version: "10.10", cl: 7955722, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab, Retail Row" }
+  { version: "10.10", cl: 7955722, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab, Retail Row" },
+  { version: "10.20", cl: 8456527, event: "Season X lobby, the Urgent Missions, Welcome to Pandora, Dusty Depot's lab, The Long Road Home" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

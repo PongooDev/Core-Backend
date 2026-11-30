@@ -13,6 +13,7 @@ import { luckOfTheStormQuests, springQuests } from "./spring2018.js";
 import { loveStormQuests, spring2019Phase1, spring2019Phase2, yarrrQuests } from "./spring2019.js";
 import { intoTheStormQuests } from "./storm2018.js";
 import { season9Phase1, season9Phase2, stellarHorizonQuests, talesOfBeyondQuests } from "./talesofbeyond.js";
+import { longRoadHomeQuests, season10Phase2 } from "./longroadhome.js";
 import { hitTheRoadDaily, hitTheRoadFlag, hitTheRoadPhase, hitTheRoadQuests, hitTheRoadWeeklyQuests } from "./hittheroad.js";
 import { wargames, wargamesLineQuests } from "./wargames.js";
 import { winterQuests } from "./winter2017.js";
@@ -38,7 +39,8 @@ import { winterQuests } from "./winter2017.js";
 // (Love Storm's LoveQuest_2019, Yarrr!'s PirateQuest_2019, events/spring2019.js), as each chapter's days are its own;
 // 9.00's Wargames its Boot Camp, visibility and Daily Challenge quests (events/wargames.js), and Tales of Beyond its
 // S9_*_A line and 9.20's Beyond the Stellar Horizon its S9_*_B line (events/talesofbeyond.js). 10.00's Hit the Road its
-// Mayday2019 quests, and each weekly escort quest its own week's (events/hittheroad.js: "Week N Only").
+// Mayday2019 quests, and each weekly escort quest its own week's (events/hittheroad.js: "Week N Only"); 10.20's The Long
+// Road Home its S10_*_A line (events/longroadhome.js).
 // A function: roadtrip2018.js reads Season 5's replay clock (store/itemshop.js), whose imports come back here.
 const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }, { flag: mutantStorms, starting: mutantStormsQuests },
   { flag: winter2017, starting: winterQuests }, { flag: mutantStorms2018, starting: mutantStorms2018Quests },
@@ -49,7 +51,8 @@ const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }
   { flag: spring2019Phase2, starting: yarrrQuests }, { flag: wargames, starting: wargamesLineQuests() },
   { flag: season9Phase1, starting: talesOfBeyondQuests }, { flag: season9Phase2, starting: stellarHorizonQuests },
   { flag: hitTheRoadFlag, starting: [...hitTheRoadQuests, hitTheRoadDaily] },
-  ...hitTheRoadWeeklyQuests.map(({ phase, questId }) => ({ flag: hitTheRoadPhase(phase), starting: [questId] }))];
+  ...hitTheRoadWeeklyQuests.map(({ phase, questId }) => ({ flag: hitTheRoadPhase(phase), starting: [questId] })),
+  { flag: season10Phase2, starting: longRoadHomeQuests }];
 
 const questRewards = (quest) => [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? []), ...(quest?.selectableRewards ?? []).flat()]
   .filter((reward) => reward.templateId.toLowerCase().startsWith("quest:"))

@@ -214,6 +214,13 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       pings: parties.pingsTo(req.params.accountId) });
   });
 
+  // 10.20's (CL-8456527) PartyUserNotifications PeekCounters: GET /api/v1/{namespace}/user/{accountId}/notifications/
+  // undelivered/count (0x43BD50), read as FCountResponse {invites, pings} (0x4260C0: both required), the user's waiting
+  // invites and pings.
+  router.get(`${base}/user/:accountId/notifications/undelivered/count`, auth, own, (req, res) => {
+    res.json({ invites: parties.invitesTo(req.params.accountId).length, pings: parties.pingsTo(req.params.accountId).length });
+  });
+
   router.post(`${base}/parties`, auth, (req, res) => {
     const accountId = req.session.accountId;
     const body = isObject(req.body) ? req.body : {};

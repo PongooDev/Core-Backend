@@ -106,6 +106,12 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   10.10 (CL-7955722) has the wrappers and its server sends the first three (MakeNewCreativePlot_Implementation 0x12A0D90
 //   and the others are intact), so they are answered as server commands there (server.js, profiles/creative.js);
 //   Core's gameserver sends UpdatePlotPublishInfo after its publish.
+//   10.20 (CL-8456527) adds DuplicateIsland {islandId, locale, newTitle} and CreateNewIslandFromLinkCode {linkCode, locale,
+//   title} (wrappers 0x1ECEB20 and 0x1ECE120; DuplicateCreativePlot_Implementation 0x12A1010 sends the first, then
+//   OnDuplicateCreativePlotComplete 0x12AE910 only reports the result, so the copy of the island's save is the backend's),
+//   and CreateNewIsland's locale and title: server commands there too. Its UFortMcpProfileAthena::SetCosmeticLockerSlot
+//   (wrapper 0x1EC1C70) is sent only for a profile whose cosmetic_locker_item_id stat names a CosmeticLocker item
+//   (0x1273D30); the athena profile has none, so the locker sends EquipBattleRoyaleCustomization (0x1EC1380) as before.
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {

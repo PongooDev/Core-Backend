@@ -689,6 +689,17 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   Missions' Worlds Collide and later weeks, Urgent Missions 3 and 4), `items.json` (the V6 Launcher, SMG transform keys),
   `alterations.json`, `cardpacks.json`, `characters.json`, `collectionbook.json`, `fabricator.json`, `transmog.json`,
   `upgrades.json`, `banners.json` and `world.json` (one mission generator less) change.
+  10.20's (CL-8456527, Content Update v10.20) is `4.23.0-8456527+++Fortnite+Release-10.20` (no `Build.version`) with
+  10.10's full data (Cert's files with `gamedata/7955722` applied) as the fifth argument and the main key FModel's settings
+  hold for its build folder. Its keyed paks are pakchunk1000 to 1008, of which the keychain opens all but 1003. No extractor
+  change. Against 10.10 `athena.json` (47 more cosmetics: the Psycho Bandit set, Rogue Spider Knight, Vulture, Sledge, the
+  Save the World pickaxes Pickaxe_ID_STW001 to _STW007; Urgent Missions 5 and 6, the Welcome to Pandora challenges,
+  Rogue Spider Knight's styles; 82 more quests), `items.json` (the Boombox set, the Rad heroes, the Sound Wall trap; the
+  608 placeholder `_t06` schematics are gone from 10.20's paks), `quests.json` (The Long Road Home, Hit the Road's weeks 5
+  and 6, Strange Lands and Well-Traveled, the pickaxe quests), `world.json` (MissionGen_LongWayHome, ZT_LongWayHome, the
+  Theater_Starlight rows), `alterations.json`, `cardpacks.json` (the Rad Llama), `characters.json`, `collectionbook.json`,
+  `homebasenodes.json`, `objectivestats.json`, `banners.json` and `upgrades.json` (the Boombox and Sound Wall recipes,
+  Update v10.20's cheaper Healing Pad, the `_t06` evolutions gone) change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

@@ -9,7 +9,7 @@ import { removeQuests } from "./quests.js";
 export { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase };
 
 // Save the World's Hit the Road (10.00: Update v10.00, CL-7658179, 1 August 2019, and CL-7704164, which both play on;
-// 10.10, CL-7955722; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
+// 10.10, CL-7955722; 10.20, CL-8456527; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
 // and help Quinn get to the Radio Station to spin her Song of the Summer in this road trip adventure ... If the vehicle
 // loses all of its health the road trip ends, but players earn rewards based on the number of objectives completed. You
 // start the trip without your gear or supplies ... Unlike previous events, Hit the Road uses Power Levels instead of
@@ -37,6 +37,12 @@ export const hitTheRoadTickets = "AccountResource:eventcurrency_roadtrip";
 // ("Legendary Troll Stash Llama", "Contains at least 8 definitely-not-stolen items", cardpacks/contents.js).
 export const trollStashEventLlama = "CardPack:cardpack_jackpot_event";
 export const trollStashEventLlamaPrice = 1000;
+// 10.20's (CL-8456527) Rad Llama (CardPack_Event_2019_Season10, 10.10's "(TEMP) Placeholder Llama" named): Update v10.20's
+// "The Rad Llama is now available! Contains 4 new Totally Rad Heroes and 5 Boombox Weapons. Cost: 500 Hit the Road Tickets"
+// (cardpacks/contents.js).
+export const radLlama = "CardPack:cardpack_event_2019_season10";
+export const radLlamaPrice = 500;
+export const radLlamaBuild = 8456527;
 
 // Each phase's week on Season X's replay (store/itemshop.js seasonMoment): the season's first day, 1 August 2019, and a
 // week each after it, the last to the season's end. 🟡 00:00 UTC on Thursdays (Epic's weekly 8 PM ET); the wiki gives the
@@ -61,25 +67,35 @@ scheduleEventFlags(hitTheRoad, (flag) => hitTheRoadFlagServed(flag));
 // objective once), Eliminate Mist Monsters, Loot Chests, the two flawless runs (no damage to the vehicle, the second at
 // Endgame difficulty: their banners) and the repeatable Epic Mixtape (25 cassette tapes, MaydayQuest_2019_Cassette, its
 // hidden reward itself again).
+// 10.20 (CL-8456527) adds two more: Update v10.20's "New Sound Wall Trap is available via the new Hit the Road Quest,
+// 'Well-Traveled'" (MaydayQuest_2019_TruckTravel: 2,500 in the truck, Schematic:SID_Wall_Speaker_VR_T01) and
+// MaydayQuest_2019_StrangeLands (a custom Hit the Road stat in a won mission; a choice of Mythic Ninja_Myth03 or
+// Outlander_Myth02).
 export const hitTheRoadQuests = [
   "maydayquest_2019_completesubmissions",
   "maydayquest_2019_killmistmonsters",
   "maydayquest_2019_lootchests",
   "maydayquest_2019_novehicledamage",
   "maydayquest_2019_novehicledamage_endgame",
-  "maydayquest_2019_collectcasettes_repeatable"
+  "maydayquest_2019_collectcasettes_repeatable",
+  "maydayquest_2019_trucktravel",
+  "maydayquest_2019_strangelands"
 ];
 export const hitTheRoadDaily = "maydayquest_2019_daily_complete";
 
 // The weekly escort quests (Quests/Events/Mayday2019/Weekly), each "Week N Only", by the character its stat names:
 // MaydayQuest_2019_Complete_Week1 (complete_quinn1) in week 1, _Week4 (complete_crackshot1, Crackshot's first week, the
-// wiki's week 2), and 10.10's _Complete_Penny1 and _CloakedStar1 in weeks 3 and 4. The later characters' stats are in the
-// data, their quests aren't (no build of Core's has them).
+// wiki's week 2), 10.10's _Complete_Penny1 and _CloakedStar1 in weeks 3 and 4, and 10.20's _Complete_Quinn2 and
+// _Crackshot2 in weeks 5 and 6 (Update v10.20's "Part 2 available starting August 28 at 8:00 PM Eastern Time", Content
+// Update v10.20's "help Crackshot make his way to the Radio Station again"). The later characters' stats are in the data,
+// their quests aren't (no build of Core's has them).
 export const hitTheRoadWeeklyQuests = [
   { phase: 1, questId: "maydayquest_2019_complete_week1" },
   { phase: 2, questId: "maydayquest_2019_complete_week4" },
   { phase: 3, questId: "maydayquest_2019_complete_penny1" },
-  { phase: 4, questId: "maydayquest_2019_complete_cloakedstar1" }
+  { phase: 4, questId: "maydayquest_2019_complete_cloakedstar1" },
+  { phase: 5, questId: "maydayquest_2019_complete_quinn2" },
+  { phase: 6, questId: "maydayquest_2019_complete_crackshot2" }
 ];
 
 export function hitTheRoadEventQuests(now = new Date()) {

@@ -224,6 +224,13 @@ const held1000 = {
 // Soaring 50s's (10.10's own Modifier_Soaring_50s, its loot tables and game data; the same id and sizes), and every /Game/
 // path each one names is in 10.10's paks.
 const held1010 = held1000;
+// 10.20 (CL-8456527): 10.10's less Score Royale (Playlist_Score_Solo, _Duos and _Squads, gone from 10.20's paks with their
+// Athena/Playlists/Score folder). Against 10.20's playlist dump (232 assets, all its paks but the keyed pakchunk1003) every
+// other held asset has 10.10's id and sizes; Ashton's three and Mash's (no PlaylistUIDataList), Wax's three (one
+// PlaylistUIData, WaxUIData_Win), Close Encounters' three (AGID_BoostJumpPack_Shotguns in ItemsToFullyLoad),
+// Soaring 50s's (bDisplayRespawnWidget, DBNOType NotWhenRespawning) and Team Rumble's Squads (no AirCraftBehavior) differ,
+// and all 848 /Game/ paths the 92 name are in 10.20's paks (its file list).
+const { Playlist_Score_Duos: _scoreDuos, Playlist_Score_Solo: _scoreSolo, Playlist_Score_Squads: _scoreSquads, ...held1020 } = held1010;
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -236,5 +243,6 @@ export const buildPlaylists = {
   7609292: held930,
   7658179: held1000,
   7704164: held1000,
-  7955722: held1010
+  7955722: held1010,
+  8456527: held1020
 };

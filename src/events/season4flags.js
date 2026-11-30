@@ -128,6 +128,7 @@ const b940 = 7315705;
 const b941 = 7609292;
 const b10000 = 7658179;
 const b1010 = 7955722;
+const b1020 = 8456527;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -398,12 +399,20 @@ export const season4FlagGroups = [
   ] },
   // 10.00's Urgent Missions (Athena/Items/ChallengeBundleSchedules/Season10/UrgentMissions, events/seasonx.js): served by
   // their dates on Season X's replay, or always or never by their switches.
-  { id: "urgentMissions1000", name: "Battle Royale: the Urgent Missions (10.00, 10.10)", flags: [
-    flag("Season10_UrgentMission_1", [b10000, b1010], "B.R.U.T.E. Squad (Schedule_BR_S10_Daily_Week01: a quest a day for seven days, all seven for the B.R.U.T.E. Squad loading screen; from 2 to 8 August 2019)"),
-    flag("Season10_UrgentMission_2", [b10000, b1010], "Shootout At Sundown (Schedule_BR_S10_Daily_Week02: a quest a day for seven days, all seven for the Shootout At Sundown loading screen; from 8 to 15 August 2019)"),
+  { id: "urgentMissions1000", name: "Battle Royale: the Urgent Missions (10.00 – 10.20)", flags: [
+    flag("Season10_UrgentMission_1", [b10000, b1020], "B.R.U.T.E. Squad (Schedule_BR_S10_Daily_Week01: a quest a day for seven days, all seven for the B.R.U.T.E. Squad loading screen; from 2 to 8 August 2019)"),
+    flag("Season10_UrgentMission_2", [b10000, b1020], "Shootout At Sundown (Schedule_BR_S10_Daily_Week02: a quest a day for seven days, all seven for the Shootout At Sundown loading screen; from 8 to 15 August 2019)"),
     // 10.10's two more.
-    flag("Season10_UrgentMission_3", [b1010, b1010], "The Leftovers (Schedule_BR_S10_Daily_Week03: a quest a day for seven days, all seven for The Leftovers loading screen; from 15 to 22 August 2019)"),
-    flag("Season10_UrgentMission_4", [b1010, b1010], "Junk Storm (Schedule_BR_S10_Daily_Week04: a quest a day for seven days, all seven for the Junk Storm loading screen; from 22 to 29 August 2019)")
+    flag("Season10_UrgentMission_3", [b1010, b1020], "The Leftovers (Schedule_BR_S10_Daily_Week03: a quest a day for seven days, all seven for The Leftovers loading screen; from 15 to 22 August 2019)"),
+    flag("Season10_UrgentMission_4", [b1010, b1020], "Junk Storm (Schedule_BR_S10_Daily_Week04: a quest a day for seven days, all seven for the Junk Storm loading screen; from 22 to 29 August 2019)"),
+    // 10.20's two more.
+    flag("Season10_UrgentMission_5", [b1020, b1020], "Catastrophic (Schedule_BR_S10_Daily_Week05: a quest a day for seven days, all seven for the Catastrophic loading screen; from 29 August to 4 September 2019)"),
+    flag("Season10_UrgentMission_6", [b1020, b1020], "The Return (Schedule_BR_S10_Daily_Week06: a quest a day for seven days, all seven for The Return loading screen; from 5 to 11 September 2019)")
+  ] },
+  // 10.20's Welcome to Pandora challenges (Athena/Items/ChallengeBundleSchedules/Season10/Season10_Schedule_Event_Oak,
+  // events/seasonx.js): served by their dates on Season X's replay, or always or never by their switch.
+  { id: "pandora1020", name: "Battle Royale: the Welcome to Pandora Challenges (10.20)", flags: [
+    flag("S10_Oak", [b1020, b1020], "Fortnite X Mayhem's Welcome to Pandora Challenges (Season10_Schedule_Event_Oak: Cash, eliminations, chests and shields in Pandora, Claptrap's eye, Vault Symbols; all 6 for the Mayhem wrap; from 27 August to 10 September 2019)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

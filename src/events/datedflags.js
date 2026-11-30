@@ -4,7 +4,8 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
-  finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4 } from "./events.js";
+  finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
+  urgentMission5, urgentMission6, s10Oak } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -42,6 +43,11 @@ export const urgentMission2CalendarEvent = "CalendarEvent_Season10_UrgentMission
 // 10.10's (Schedule_BR_S10_Daily_Week03 and _Week04) the same way.
 export const urgentMission3CalendarEvent = "CalendarEvent_Season10_UrgentMission_3";
 export const urgentMission4CalendarEvent = "CalendarEvent_Season10_UrgentMission_4";
+// 10.20's (Schedule_BR_S10_Daily_Week05 and _Week06) the same way.
+export const urgentMission5CalendarEvent = "CalendarEvent_Season10_UrgentMission_5";
+export const urgentMission6CalendarEvent = "CalendarEvent_Season10_UrgentMission_6";
+// 10.20's Season10_Schedule_Event_Oak (the Welcome to Pandora Challenges) the same way.
+export const oakCalendarEvent = "CalendarEvent_Season10_Oak";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -267,6 +273,22 @@ const blockBuilds1010 = [["2019-08-01", "Rallred Valley, by BobbyMcSwanson"], ["
 const urgentMission3At = Date.parse("2019-08-15T00:00:00.000Z");
 const urgentMission4At = Date.parse("2019-08-22T00:00:00.000Z");
 const urgentMission4End = Date.parse("2019-08-30T00:00:00.000Z");
+// 10.20's Urgent Missions (events/seasonx.js): 10.10's four, Junk Storm to the next mission's day, then the Fortnite Wiki's
+// Catastrophic Missions, "available from August 29th 2019 to September 4th 2019", and The Return Missions, "from September
+// 5th 2019 to September 11th 2019" (🟡 00:00 UTC, the end the day after the last).
+const urgentMission5At = Date.parse("2019-08-29T00:00:00.000Z");
+const urgentMission6At = Date.parse("2019-09-05T00:00:00.000Z");
+const urgentMission6End = Date.parse("2019-09-12T00:00:00.000Z");
+// 10.20 (CL-8456527): Athena_POI_Foundations' SLAB_1 streams Athena/Maps/Block/10_20's Block_25x25_Ironclad_City ("Ironclad
+// City", FiveWalnut), SLAB_2 Block_25x25_Modern_Hotel ("Modern Hotel", EagleBro277), SLAB_3 and SLAB_4 the blank Block. The
+// Fortnite Wiki's The Block: FIVEWALNUT's Block on 27 August 2019 (Update v10.20), EagleBro277's on 3 September (Content
+// Update v10.20's day), on to Update v10.30's. Up from the lap's first day, as 10.10's Block.
+const blockBuilds1020 = [["2019-08-01", "Ironclad City, by FiveWalnut"], ["2019-09-03", "Modern Hotel, by EagleBro277"]];
+// 10.20's map (events/seasonx.js): only the lab's selects are left, at the fourth stage from the lap's first day as on 10.10.
+// 10.20's Welcome to Pandora Challenges (events/seasonx.js): the Fortnite Wiki's "available from August 27th 2019 to
+// September 10th 2019" (Update v10.20's day; 🟡 00:00 UTC, to the last day's end).
+const pandora1020At = Date.parse("2019-08-27T00:00:00.000Z");
+const pandora1020End = Date.parse("2019-09-11T00:00:00.000Z");
 // 10.10's map (events/seasonx.js): Dusty Depot's lab at its fourth stage and Retail Row's Rift Zone, both Update v10.10's
 // (14 August: "A Rift Zone has replaced the Mega Mall POI with Retail Row"; 🟡 on to the season's end: no source dates its
 // close). No 10.10 build ran without them, so on the replay they are up from the lap's first day, as 10.10's Block.
@@ -595,6 +617,24 @@ export const datedEvents = [
   { id: "riftZones1010", name: "Season X's map: Dusty Depot's lab and Retail Row (10.10)", season: 10, flag: retailRow, anchor: "retailRow", parts: 2, steps: [
       step("lab4", "Dusty Depot: the lab updated again", [dustyDepotLab(4)], season10FirstDay, null),
       step("retailRow", "Retail Row, the Fiends' Rift Zone over Mega Mall", [retailRow], season10FirstDay, null)
+    ] },
+  { id: "block1020", name: "The Block's community builds (10.20)", season: 10, flag: blockSlab(1), anchor: "slab1", parts: 2, modes: blockModes,
+    steps: blockSteps(blockBuilds1020) },
+  { id: "urgentMissions1020", name: "the Urgent Missions (10.20)", season: 10, flag: urgentMission1, anchor: "mission1", parts: 6,
+    challenges: "Schedule_BR_S10_Daily_Week01", steps: [
+      step("mission1", "B.R.U.T.E. Squad", [urgentMission1, urgentMission1CalendarEvent], urgentMission1At, urgentMission2At),
+      step("mission2", "Shootout At Sundown", [urgentMission2, urgentMission2CalendarEvent], urgentMission2At, urgentMission2End),
+      step("mission3", "The Leftovers", [urgentMission3, urgentMission3CalendarEvent], urgentMission3At, urgentMission4At),
+      step("mission4", "Junk Storm", [urgentMission4, urgentMission4CalendarEvent], urgentMission4At, urgentMission5At),
+      step("mission5", "Catastrophic", [urgentMission5, urgentMission5CalendarEvent], urgentMission5At, urgentMission6At),
+      step("mission6", "The Return", [urgentMission6, urgentMission6CalendarEvent], urgentMission6At, urgentMission6End)
+    ] },
+  { id: "riftZones1020", name: "Season X's map: Dusty Depot's lab (10.20)", season: 10, flag: dustyDepotLab(4), anchor: "lab4", parts: 1, steps: [
+      step("lab4", "Dusty Depot: the lab updated again", [dustyDepotLab(4)], season10FirstDay, null)
+    ] },
+  { id: "pandora1020", name: "the Welcome to Pandora Challenges (10.20)", season: 10, flag: s10Oak, anchor: "pandora", parts: 1,
+    challenges: "Season10_Schedule_Event_Oak", steps: [
+      step("pandora", "Welcome to Pandora: Fortnite X Mayhem's challenges", [s10Oak, oakCalendarEvent], pandora1020At, pandora1020End)
     ] },
   // 7.20's Ice King (events/icestorm.js): steps that overlap, each a calendar name's own window. Held "before" the event by
   // default (the sphere over Polar Peak and the default modes) until the admin starts it ("Start now", a time, or Epic's

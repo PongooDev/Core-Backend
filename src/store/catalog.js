@@ -13,7 +13,7 @@ import { firecrackerTickets, springLlama } from "../events/spring2018.js";
 import { springTickets } from "../events/spring2019.js";
 import { intoTheStormLlama } from "../events/storm2018.js";
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
-import { hitTheRoadFlag, hitTheRoadTickets, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
+import { hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
@@ -193,7 +193,10 @@ const eventOffers = [
   // 10.00's Hit the Road (events/hittheroad.js): "Legendary Troll Stash Event Llama is available. Cost: 1000 Hit the Road
   // Tickets" (Update v10.00).
   { offerId: "core_event_mayday2019_llama", templateId: trollStashEventLlama, title: "Legendary Troll Stash Llama",
-    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: trollStashEventLlamaPrice, always: true, event: hitTheRoadFlag }
+    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: trollStashEventLlamaPrice, always: true, event: hitTheRoadFlag },
+  // 10.20's Rad Llama (events/hittheroad.js), beside it; 10.10's data has its pack only as a placeholder.
+  { offerId: "core_event_season10_llama", templateId: radLlama, title: "Rad Llama",
+    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: radLlamaPrice, always: true, event: hitTheRoadFlag, fromBuild: radLlamaBuild }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { hitTheRoadFlag } from "../events/hittheroad.js";
+import { season10Phase2 } from "../events/longroadhome.js";
 import { isEventActive } from "../events/events.js";
 import { frostniteTheaterSlot } from "../events/frostnite2018.js";
 import { perBuild } from "../gamedata/read.js";
@@ -33,6 +34,17 @@ export const hitTheRoadGenerator = "/Game/World/MissionGens/MissionGen_Mayday.Mi
 const pin = "/Game/Environments/WorldMap/Blueprints/WM_PinMayday.WM_PinMayday_C";
 const image = "/Game/UI/Frontend/Campaign/EventCallOut/T-EventQuest-Mayday.T-EventQuest-Mayday";
 const difficultyTable = "/Game/Balance/DataTables/GameDifficultyGrowthBounds.GameDifficultyGrowthBounds";
+
+// 10.20 (CL-8456527) adds The Long Road Home's landmark (events/longroadhome.js): MissionGen_LongWayHome
+// (MissionInfo_DD_Landmark, Missions/Primary/EventLandmarks/Season10/DoubleDown: S10_Landmark_Quest_A1's Meteor landmark) on
+// ZoneThemes/Landmarks/ZT_LongWayHome (BP_ZT_LongWayHome, "The City", BP_Hex_TheCity), and GameDifficultyGrowthBounds'
+// Theater_Starlight_* rows, Hit the Road's eight power levels with its loot tier groups (Mission_Select_Mayday_T01-T08). 🟡
+// Where Epic placed it isn't in the client: a second row of this theater while EventFlag.Season10.Phase2 is served, a tile
+// per Starlight difficulty, each with the landmark every day.
+export const longRoadHomeGenerator = "/Game/World/MissionGens/EventPrimaryMissions/MissionGen_LongWayHome.MissionGen_LongWayHome_C";
+const longRoadHomeTheme = "/Game/World/ZoneThemes/Landmarks/ZT_LongWayHome/BP_ZT_LongWayHome.BP_ZT_LongWayHome_C";
+const longRoadHomeRows = ["Start_Zone5", "Normal_Zone3", "Normal_Zone5", "Hard_Zone3", "Hard_Zone5", "Nightmare_Zone3", "Nightmare_Zone5", "Endgame_Zone5"]
+  .map((zone) => `Theater_Starlight_${zone}`);
 
 // Each difficulty row's zone theme.
 export const hitTheRoadZones = {
@@ -74,7 +86,13 @@ const layout = perBuild((read) => {
       tileIndices: [tileIndex], requirements: noRequirements() });
   });
 
+  const landmarks = missionGenerators[longRoadHomeGenerator] && zoneThemes[longRoadHomeTheme]
+    ? longRoadHomeRows.filter((rowName) => difficulties[rowName]).map((rowName) => ({ rowName, row: difficulties[rowName] }))
+      .sort((a, b) => (a.row.recommendedRating ?? 0) - (b.row.recommendedRating ?? 0))
+    : [];
+
   return {
+    landmarks,
     data: {
       displayName: everyLanguage("Hit the Road"),
       uniqueId: hitTheRoadId,
@@ -106,7 +124,21 @@ const layout = perBuild((read) => {
 export function hitTheRoadTheater() {
   if (!isEventActive(hitTheRoadFlag)) return null;
   const made = layout();
-  return made ? structuredClone(made) : null;
+  if (!made) return null;
+  const { landmarks, ...theater } = structuredClone(made);
+  if (landmarks.length && isEventActive(season10Phase2)) {
+    landmarks.forEach((landmark, index) => {
+      const tileIndex = theater.data.tiles.push({
+        tileType: "AlwaysActive", zoneTheme: longRoadHomeTheme, requirements: noRequirements(), linkedQuests: [], xCoordinate: 1 + index, yCoordinate: 3,
+        missionWeightOverrides: [], difficultyWeightOverrides: [], canBeMissionAlert: false, tileTags: { gameplayTags: [] }
+      }) - 1;
+      theater.fixedMissions.push({ tileIndex, missionGenerator: longRoadHomeGenerator,
+        missionDifficultyInfo: { dataTable: difficultyTable, rowName: landmark.rowName }, tierGroupName: landmark.row.lootTierGroup ?? "" });
+      theater.data.regions.push({ displayName: `The Long Road Home (${landmark.row.recommendedRating}+)`, regionTags: tagged(null),
+        tileIndices: [tileIndex], requirements: noRequirements() });
+    });
+  }
+  return theater;
 }
 
 export const isHitTheRoad = (theaterId) => theaterId === hitTheRoadId;

@@ -45,7 +45,7 @@ test("10.10 is CL-7955722 on its own data, Season X's Battle Pass as 10.00's", (
   assert.equal(dataBuild(v1000), v1000, "10.00 keeps its own data");
   assert.equal(dataBuild(v10000), v1000);
   assert.equal(releasedOn(v1010), Date.UTC(2019, 7, 20));
-  assert.equal(seasonName(10), "Season X (10.00 – 10.10)");
+  assert.equal(seasonName(10), "Season X (10.00 – 10.20)");
   const season = inBuild(v1010, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [10, "BRSeason10", 100]);
   assert.deepEqual(season, inBuild(v1000, athenaSeason), "AthenaSeason10 is 10.00's");
@@ -95,14 +95,14 @@ test("10.10's Urgent Missions: 10.00's two, The Leftovers from 15 August and Jun
   withConfig({ ...seasonX, season4Flags: { overrides: { [urgentMission4]: "off" } } }, () => {
     assert.deepEqual(inBuild(v1010, () => urgentMissionsFlagsNow(at("2019-08-25T12:00:00Z"))), [], "switched off, never");
   });
-  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 7955722]);
-  assert.deepEqual(season4Flag(urgentMission3).builds, [7955722, 7955722]);
+  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8456527]);
+  assert.deepEqual(season4Flag(urgentMission3).builds, [7955722, 8456527]);
   assert.deepEqual(eventCard("urgentMissions1010").ranges, [[7955722, 7955722]]);
 });
 
 test("10.10's lobby is Season X's", () => {
   assert.ok(activeEventFlags(v1010).includes(lobbySeason10));
-  assert.deepEqual(eventCard("seasonXLobby").ranges, [[7658179, 7955722]]);
+  assert.deepEqual(eventCard("seasonXLobby").ranges, [[7658179, 8456527]]);
 });
 
 test("10.10's map: the lab's fourth stage and Retail Row's Rift Zone from the lap's first day, no Tilted Town calendar name", () => {

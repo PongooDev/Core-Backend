@@ -8,6 +8,7 @@ import { grantItem } from "./items.js";
 import { expandStormShield } from "./outposts.js";
 import { grantQuest, isDone, questIdOf } from "./quests.js";
 import { changesResearch, updatingCollectors } from "../research/collector.js";
+import { stwCosmeticReward } from "./stwpickaxes.js";
 
 const typeOf = (templateId) => templateId.split(":")[0].toLowerCase();
 const sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
@@ -88,6 +89,9 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
 export function grant(session, templateId, quantity, options = {}) {
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).
   templateId = consumedInto(templateId) ?? templateId;
+  // From 10.20 a Battle Royale cosmetic reward goes to the athena profile (profiles/stwpickaxes.js).
+  const cosmetic = stwCosmeticReward(session, templateId);
+  if (cosmetic) return cosmetic;
   // A node or buff that changes the research collector's rate banks what it gathered first (research/collector.js).
   const granted = changesResearch(templateId)
     ? updatingCollectors(session, () => grantItem(session, templateId, quantity, options))

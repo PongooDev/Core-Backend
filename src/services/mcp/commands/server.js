@@ -6,8 +6,9 @@ import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
 import { advanceAthenaObjectives } from "../../../profiles/athena.js";
 import { clearEndedFrostniteRun, noteFrostniteRunEnded } from "../../../events/frostnite2018.js";
-import { createNewIsland, deleteIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata, updatePlotPublishInfo } from "../../../profiles/creative.js";
-import { removeIslandFiles } from "../../dss/dss.js";
+import { createNewIsland, createNewIslandFromLinkCode, deleteIsland, duplicateIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata,
+  updatePlotPublishInfo } from "../../../profiles/creative.js";
+import { copyIslandSave, removeIslandFiles, storePublishedCopy } from "../../dss/dss.js";
 import { grantBadgeRewards } from "../../../profiles/badges.js";
 import { grantItemCacheRewards } from "../../../profiles/itemcaches.js";
 import { abortDisintegration, depositPostResources, disintegrateItems, fabricateItem } from "../../../profiles/fabricator.js";
@@ -246,6 +247,19 @@ export const serverCommands = {
   DeleteIsland: deleteIsland,
   RestoreDeletedIsland: restoreDeletedIsland,
   UpdatePlotPublishInfo: updatePlotPublishInfo,
+  // 10.20's (CL-8456527) Duplicate button: the server's DuplicateCreativePlot and MakeNewCreativePlotFromLinkCode send these.
+  DuplicateIsland: (args) => duplicateIsland(args, { onLost: ({ plotItemId }) => removeIslandFiles(args.context.dataDir, { owner: args.session.accountId, plotItemId }),
+    copySave: ({ from, to }) => copyIslandSave(args.context.dataDir, args.session.accountId, from, to) }),
+  CreateNewIslandFromLinkCode: (args) => createNewIslandFromLinkCode(args, {
+    onLost: ({ plotItemId }) => removeIslandFiles(args.context.dataDir, { owner: args.session.accountId, plotItemId }),
+    findLink: (code) => {
+      const link = args.context.islandLinks?.get(code);
+      return link && link.active !== false ? link : null;
+    },
+    storeSave: ({ to, link }) => {
+      const version = args.context.islandLinks.servedVersion(link);
+      storePublishedCopy(args.context.dataDir, args.session.accountId, to, args.context.islandLinks.publicFile(link.accountId, link.mnemonic, version), { ...link, version });
+    } }),
   // A player's first time in a theater: the server sends it while theater0's player_loadout still says bPlayerIsNew, and
   // won't save that profile until it doesn't (UFortMcpProfileWorld::IsSafeToSave checks CachedPlayerLoadout).
   InitializeTheater({ tracker, profileId }) {

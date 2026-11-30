@@ -169,6 +169,35 @@ export function storeIsland(dataDir, island, info, data, meta, build = null) {
   info.updated = new Date().toISOString();
 }
 
+// 10.20's DuplicateIsland (profiles/creative.js): the source island's last save written as the new island's, with its meta
+// and build; nothing when the source was never saved (the copy starts empty, as a new island).
+export function copyIslandSave(dataDir, owner, from, to) {
+  const source = { owner, plotItemId: from };
+  const data = readIslandSave(dataDir, source);
+  if (!data) return false;
+  const sourceInfo = readIslandInfo(dataDir, source);
+  const island = { owner, plotItemId: to };
+  const info = { copiedFrom: { plotItemId: from, at: new Date().toISOString() } };
+  storeIsland(dataDir, island, info, data, sourceInfo.meta ?? {}, sourceInfo.build ?? null);
+  saveIslandInfo(dataDir, island, info);
+  return true;
+}
+// 10.20's CreateNewIslandFromLinkCode: a published version's file (services/links/islands.js) written as the new island's.
+export function storePublishedCopy(dataDir, owner, to, file, link) {
+  let data;
+  try {
+    data = fs.readFileSync(file);
+  } catch {
+    return false;
+  }
+  if (!data.length) return false;
+  const island = { owner, plotItemId: to };
+  const info = { copiedFrom: { mnemonic: link.mnemonic, version: link.version, at: new Date().toISOString() } };
+  storeIsland(dataDir, island, info, data, {}, null);
+  saveIslandInfo(dataDir, island, info);
+  return true;
+}
+
 // An island file's SaveVersion: the int16 after its header's record name (an FString, "None"), before the record's
 // compressed blocks (tag 0x9E2A83C1, a few bytes on). 8.00 writes 5, 8.20 8, 8.50 and 8.51 10. Null when the data doesn't
 // start that way.

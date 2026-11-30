@@ -379,6 +379,21 @@ function trollStashEventLlama() {
   return [...items, ...one(weighted(mixedKinds), null, "sr"), ...pickOne(vacuumTubeItems(weighted([["vr", 75], ["sr", 25]])))];
 }
 
+// The Rad Llama (CardPack_Event_2019_Season10, 10.20), sold for Hit the Road Tickets (store/catalog.js): "Guarantees at least
+// one Epic or better limited time Boombox weapon or Hero!", its inner packs CardPack_Event_2019_Season10_VR and _SR (group
+// CardPack_Event_2019_Season10_Inner). Update v10.20's "Contains 4 new Totally Rad Heroes and 5 Boombox Weapons": Breakbeat
+// Wildcat (Commando_031_RadSoldier), Power Pop Penny (Constructor_030_RadConstructor), Varsity Hiro (Ninja_031_RadNinja),
+// Main Stage Quinn (Outlander_030_RadOutlander), and the Beat Blaster, Crescendo, Earsplitter, Mic Drop and Woofer (the
+// Boombox assault rifle, sniper, spear, club and shotgun; the Hot Mix pistol is the Weekly Store's). An Upgrade Llama's
+// items and one of them, as the Sci-Fi Llama's (🟡 the odds are Core's).
+const radLlama2019Items = (rarity) => [...["assault_boombox", "sniper_boombox", "piercing_spear_boombox", "blunt_light_boombox",
+  "shotgun_boombox_break"].map((name) => `Schematic:sid_${name}_${rarity}_ore_t01`),
+...["commando_031_radsoldier", "constructor_030_radconstructor", "ninja_031_radninja", "outlander_030_radoutlander"]
+  .map((name) => `Hero:hid_${name}_${rarity}_t01`)].filter(hasItem);
+function radLlama2019() {
+  return [...llama(llamas.cardpack_bronze), ...pickOne(radLlama2019Items(weighted([["vr", 75], ["sr", 25]])))];
+}
+
 function sciFiLlama2019() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(sciFiLlama2019Items(weighted([["vr", 75], ["sr", 25]])))];
 }
@@ -418,6 +433,8 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_season9") return sciFiLlama2019();
   if (group === "cardpack_jackpot_event") return trollStashEventLlama();
   if (group === "cardpack_event_2019_season9_inner") return pickOne(sciFiLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
+  if (group === "cardpack_event_2019_season10" && radLlama2019Items("vr").length) return radLlama2019();
+  if (group === "cardpack_event_2019_season10_inner") return pickOne(radLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   const vindertechWeapon = vindertechPack(group);
   if (vindertechWeapon?.length) return vindertechWeapon;
   const cosplayer = /^cardpack_cb_halloween_2017_worker_([a-z]+)$/.exec(group);

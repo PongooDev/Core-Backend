@@ -1,8 +1,9 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows, urgentMission1CalendarEvent, urgentMission2CalendarEvent, urgentMission3CalendarEvent,
-  urgentMission4CalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4 } from "./events.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, oakCalendarEvent, urgentMission1CalendarEvent, urgentMission2CalendarEvent,
+  urgentMission3CalendarEvent, urgentMission4CalendarEvent, urgentMission5CalendarEvent, urgentMission6CalendarEvent } from "./datedflags.js";
+import { currentEventsConfig, s10Oak, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4, urgentMission5,
+  urgentMission6 } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 // Season X's (10.00: CL-7658179, Update v10.00, and CL-7704164, Content Update v10.00, whose data both play on) dated
@@ -22,16 +23,24 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // 10.10 (CL-7955722) adds two more, Schedule_BR_S10_Daily_Week03 and _Week04 (QuestBundle_BR_S10_Daily_Week03 and _Week04,
 // "The Leftovers" and "Junk Storm", EventFlag.Season10_UrgentMission_3 and _4 the same way, the Leftovers and Junk Storm
 // loading screens at seven), and plays all four on its own dates (events/datedflags.js urgentMissions1010).
+//
+// 10.20 (CL-8456527) adds Schedule_BR_S10_Daily_Week05 and _Week06 (QuestBundle_BR_S10_Daily_Week05 and _Week06,
+// "Catastrophic" and "The Return", EventFlag.Season10_UrgentMission_5 and _6, the Catastrophic and The Return loading
+// screens at seven), and plays all six on its own dates (events/datedflags.js urgentMissions1020).
 export const urgentMissionsEvent = datedEvent("urgentMissions1000");
 export const urgentMissions1010Event = datedEvent("urgentMissions1010");
+export const urgentMissions1020Event = datedEvent("urgentMissions1020");
 const urgentMissions1010Build = 7955722;
-// The build's own Urgent Missions event (10.10's four from its CL on, 10.00's two before).
-export const urgentMissionsEventOf = (changelist = currentBuild()) =>
-  Number(changelist) >= urgentMissions1010Build ? urgentMissions1010Event : urgentMissionsEvent;
+const urgentMissions1020Build = 8456527;
+// The build's own Urgent Missions event (10.20's six from its CL on, 10.10's four, 10.00's two before).
+export const urgentMissionsEventOf = (changelist = currentBuild()) => Number(changelist) >= urgentMissions1020Build ? urgentMissions1020Event
+  : Number(changelist) >= urgentMissions1010Build ? urgentMissions1010Event : urgentMissionsEvent;
 const dayMs = 24 * 60 * 60 * 1000;
-const missionSteps = { [urgentMission1]: "mission1", [urgentMission2]: "mission2", [urgentMission3]: "mission3", [urgentMission4]: "mission4" };
+const missionSteps = { [urgentMission1]: "mission1", [urgentMission2]: "mission2", [urgentMission3]: "mission3", [urgentMission4]: "mission4",
+  [urgentMission5]: "mission5", [urgentMission6]: "mission6" };
 const missionCalendarEvents = { [urgentMission1]: urgentMission1CalendarEvent, [urgentMission2]: urgentMission2CalendarEvent,
-  [urgentMission3]: urgentMission3CalendarEvent, [urgentMission4]: urgentMission4CalendarEvent };
+  [urgentMission3]: urgentMission3CalendarEvent, [urgentMission4]: urgentMission4CalendarEvent,
+  [urgentMission5]: urgentMission5CalendarEvent, [urgentMission6]: urgentMission6CalendarEvent };
 
 export function urgentMissionsStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const entry = season4Flag(urgentMission1);
@@ -88,9 +97,14 @@ export function urgentMissionDay(flag, now = new Date(), changelist = currentBui
 // (no RBWW: Tilted Town is the map's own) and adds BP_CalendarDynamicPOISelect_0, Retail Row's Rift Zone (RBVA:
 // LF_Athena_POI_25x28RBVA over Mega Mall's LF_Athena_POI_25x28_72), served on its own dates (events/datedflags.js
 // riftZones1010).
+//
+// 10.20 (CL-8456527): its Athena_POI_Foundations keeps only the lab's two selects; LF_Athena_POI_25x28RBVA streams
+// Athena_POI_REC_001_b itself (Retail Row is the map's own, as Tilted Town), and Pandora's Rift Zone at Paradise Palms'
+// oasis has no calendar name either. The lab stays at its fourth stage (events/datedflags.js riftZones1020).
 export const riftZonesEvent = datedEvent("riftZones1000");
 export const riftZones1010Event = datedEvent("riftZones1010");
-const riftZonesEvents = { 7658179: riftZonesEvent, 7704164: riftZonesEvent, 7955722: riftZones1010Event };
+export const riftZones1020Event = datedEvent("riftZones1020");
+const riftZonesEvents = { 7658179: riftZonesEvent, 7704164: riftZonesEvent, 7955722: riftZones1010Event, 8456527: riftZones1020Event };
 
 export function riftZonesStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = riftZonesEvents[Number(changelist)];
@@ -99,3 +113,32 @@ export function riftZonesStates(now = new Date(), changelist = currentBuild(), c
   const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime());
   return datedParts(windows, nowMs, event.parts);
 }
+
+// Fortnite X Mayhem's Welcome to Pandora challenges (10.20, CL-8456527). Update v10.20: "Fortnite X Mayhem ... check out a
+// Rift Zone based on Pandora. This collab also includes themed Challenges with free rewards"; the Fortnite Wiki's Welcome to
+// Pandora Challenges, "available from August 27th 2019 to September 10th 2019". 10.20's paks have
+// Athena/Items/ChallengeBundleSchedules/Season10/Season10_Schedule_Event_Oak (ChallengeCategory.Event, EventName
+// EventFlag.S10_Oak, CalendarEventName CalendarEvent_Season10_Oak), whose one bundle, QuestBundle_Event_Oak, gives its six
+// challenges with it (Cash, eliminations, chests and shields in Pandora, Claptrap's eye, Vault Symbols); all six for the
+// Mayhem wrap (Wrap_132_BarbequeLarry), the challenges' own rewards the Psycho and Crunk Bunny sprays and the Vault banner.
+// The schedule is given at the quest login while its flag is served (profiles/athena.js settleEventSchedules), and the
+// calendar serves the flag on its dates (events/datedflags.js pandora1020), the admin's times, or off; its switch serves
+// it always or never (events/season4flags.js).
+export const pandora1020Event = datedEvent("pandora1020");
+export const pandora1020Build = 8456527;
+
+export function pandora1020States(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const entry = season4Flag(s10Oak);
+  if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const { off, on } = season4Overrides(changelist, config);
+  const nowMs = now.getTime();
+  const windows = datedWindows(pandora1020Event, datedSettings(config).pandora1020, nowMs,
+    seasonMoment(now, null, pandora1020Event.season).getTime());
+  const skipped = new Set([...off, ...on]);
+  if (skipped.has(s10Oak)) skipped.add(oakCalendarEvent);
+  return datedParts(windows, nowMs, pandora1020Event.parts, skipped);
+}
+
+// The flags served now by their dates (none outside them), for the quest login's event schedules.
+export const pandora1020FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  (pandora1020States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);

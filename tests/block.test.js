@@ -144,7 +144,7 @@ test("the gameserver calendar timeline carries the Block names for each build", 
 
     const overview = (await get(backend.port, "/admin/api/events/overview")).body;
     assert.deepEqual(overview.datedFlags.events.filter(({ id }) => id.startsWith("block")).map(({ id, mode }) => [id, mode]),
-      [["block700", "custom"], ["block710", "dates"], ["block720", "dates"], ["block730", "dates"], ["block740", "dates"], ["block800", "dates"], ["block820", "dates"], ["block830", "dates"], ["block850", "dates"], ["block900", "dates"], ["block910", "dates"], ["block920", "dates"], ["block930", "dates"], ["block940", "dates"], ["block1000", "dates"], ["block1010", "dates"]]);
+      [["block700", "custom"], ["block710", "dates"], ["block720", "dates"], ["block730", "dates"], ["block740", "dates"], ["block800", "dates"], ["block820", "dates"], ["block830", "dates"], ["block850", "dates"], ["block900", "dates"], ["block910", "dates"], ["block920", "dates"], ["block930", "dates"], ["block940", "dates"], ["block1000", "dates"], ["block1010", "dates"], ["block1020", "dates"]]);
   } finally {
     await backend.close();
   }

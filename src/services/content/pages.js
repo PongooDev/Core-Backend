@@ -295,7 +295,7 @@ export function creativeFeaturesFor(changelist, configured = undefined) {
   };
 }
 
-// Season X's lobby background (10.00 CL-7658179 and CL-7704164, 10.10 CL-7955722). EventFlag.LobbySeason10's
+// Season X's lobby background (10.00 CL-7658179 and CL-7704164, 10.10 CL-7955722, 10.20 CL-8456527). EventFlag.LobbySeason10's
 // LobbyBG_Season10 puts Battle Royale's lobby in Maps/UI/Frontend_Lobby_Background, whose CMSLobbyDirector
 // (AFortCmsLobbyDirector) takes its stage from this page's lobby section (FCmsJsonMessages.Lobby, FLobbySource {_title,
 // _locale, BackgroundImage, Stage}, read case-insensitively). Its BeginPlay (10.10 RVA 0x3BAC660, vtable +0x300)
@@ -306,7 +306,7 @@ export function creativeFeaturesFor(changelist, configured = undefined) {
 // carries its own texture, so the section is served with no BackgroundImage: Epic's CDN picture isn't known and isn't
 // needed.
 // FLobbySource is first in 9.30's SDK (its "summer" and "worldcup" stages aren't served yet).
-const seasonXLobbyBuilds = { first: 7658179, last: 7955722 };
+const seasonXLobbyBuilds = { first: 7658179, last: 8456527 };
 export function lobbyFor(changelist) {
   const cl = Number(changelist);
   if (!(cl >= seasonXLobbyBuilds.first && cl <= seasonXLobbyBuilds.last)) return null;

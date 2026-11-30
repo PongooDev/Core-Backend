@@ -217,7 +217,11 @@ export const playerPlotTypes = [
   { templateId: "CreativePlot:desert_large_02", count: 0, firstBuild: 7955722, name: "Wasteland Island" },
   { templateId: "CreativePlot:volcano_large_02", count: 0, firstBuild: 7955722, name: "Caldera Island" },
   { templateId: "CreativePlot:kevin_large", count: 0, firstBuild: 7955722, name: "Kevin Floating Island" },
-  { templateId: "CreativePlot:flatgrid_large", count: 0, firstBuild: 7955722, name: "Grid Island" }
+  { templateId: "CreativePlot:flatgrid_large", count: 0, firstBuild: 7955722, name: "Grid Island" },
+  // Update v10.20's "Arid Island - A desert themed canyon with high peaks and jagged rocks": Pandora_Large ("Arid Island
+  // {islandIndex}", PID_Playset_105x105_Composed_Pandora, 105 x 105, bIsAvailableToUsers), new in 10.20's (CL-8456527) paks;
+  // made with the Island Select's Create as 10.10's.
+  { templateId: "CreativePlot:pandora_large", count: 0, firstBuild: 8456527, name: "Arid Island" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;
@@ -383,15 +387,27 @@ export const maxPlotsOf = (profile) => Number(profile.stats.attributes.max_islan
 // A plot template id as the server sends it (UFortCreativeRealEstatePlotItemDefinition's template id, "CreativePlot:<name>",
 // or the bare name), if it is a player island type of this build.
 export function createdPlotType(templateId, build = currentBuild()) {
-  const name = String(templateId ?? "").replace(/^CreativePlot:/i, "");
+  // A link's islandType may be the definition's object path (/Game/Playgrounds/Items/Plots/Desert_Large.Desert_Large).
+  const name = String(templateId ?? "").replace(/^CreativePlot:/i, "").replace(/^.*[/.]/, "");
   const type = playerPlotType(`CreativePlot:${name}`);
   return type && Number(build) >= type.firstBuild ? type : null;
 }
 
-// CreateNewIsland {templateId}: a new island of that type, numbered after the account's others of it.
-export function createNewIsland({ req, tracker, session }, { onLost } = {}) {
-  const type = createdPlotType(req.body?.templateId);
-  if (!type) throw islandRefused("item_not_found", `${String(req.body?.templateId ?? "")} isn't an island type`, [String(req.body?.templateId ?? "")]);
+// 10.20 (CL-8456527) gives CreateNewIsland a locale and title ({templateId, locale, title}) and adds Update v10.20's
+// "Duplicate" button ("Added 'Duplicate' button to the Game Creation menu to allow players to create a quick duplicate of an
+// existing island"): DuplicateIsland {islandId, locale, newTitle}, and CreateNewIslandFromLinkCode {linkCode, locale,
+// title}, AFortPlayerControllerAthena's DuplicateCreativePlot and MakeNewCreativePlotFromLinkCode (10.20's SDK, with
+// ClientBroadcastOnDuplicateCreativePlotFinished). A title of 3 to 40 characters (SetCreativePlotMetadata's limits) is the
+// new island's title, else it keeps its type's name.
+const titleAttributes = (locale, title) => {
+  const cleanTitle = String(title ?? "").trim();
+  const cleanLocale = String(locale ?? "").trim();
+  return { ...(cleanTitle.length >= metadataLimits.title[0] && cleanTitle.length <= metadataLimits.title[1] ? { title: cleanTitle } : {}),
+    ...(cleanTitle && cleanLocale && cleanLocale.length <= metadataLimits.locale[1] ? { locale: cleanLocale } : {}) };
+};
+
+// A new island of a type within the limit: its item (numbered after the account's others of the type), or a refusal.
+function makeIsland(tracker, session, type, attributes, { onLost } = {}) {
   const active = activePlots(tracker.profile).length;
   if (active >= maxPlotsOf(tracker.profile)) {
     throw islandRefused("island_limit_reached", `Too many islands (${active} of ${maxPlotsOf(tracker.profile)})`, [String(maxPlotsOf(tracker.profile)), String(active)]);
@@ -401,8 +417,45 @@ export function createNewIsland({ req, tracker, session }, { onLost } = {}) {
   const islandIndex = freeIslandIndex(tracker.profile, type.templateId);
   // 🟡 last_used_date now: 10.10's Island Select loads the list's first island after a create, and Core's server lists the
   // islands by last use (PongooDev/CoreV2 LoadCreativePlots), so the new one is first and loads into the player's rift.
-  tracker.addItem(plotItemId, { templateId: type.templateId, attributes: { islandIndex, item_seen: false, last_used_date: new Date().toISOString() }, quantity: 1 });
+  tracker.addItem(plotItemId, { templateId: type.templateId, attributes: { islandIndex, item_seen: false, last_used_date: new Date().toISOString(), ...attributes }, quantity: 1 });
+  return { plotItemId, islandIndex };
+}
+
+// CreateNewIsland {templateId[, locale, title]}: a new, empty island of that type.
+export function createNewIsland({ req, tracker, session }, { onLost } = {}) {
+  const type = createdPlotType(req.body?.templateId);
+  if (!type) throw islandRefused("item_not_found", `${String(req.body?.templateId ?? "")} isn't an island type`, [String(req.body?.templateId ?? "")]);
+  const { plotItemId, islandIndex } = makeIsland(tracker, session, type, titleAttributes(req.body?.locale, req.body?.title), { onLost });
   log("Creative", `${session?.accountId ?? ""} made ${type.name} ${islandIndex} (${plotItemId})`);
+}
+
+// DuplicateIsland {islandId, locale, newTitle}: a new island of the same type with a copy of the island's save
+// (copySave({from, to}), services/dss/dss.js copyIslandSave) and its description, under the new title.
+export function duplicateIsland({ req, tracker, session }, { onLost, copySave = () => {} } = {}) {
+  const sourceId = String(req.body?.islandId ?? "");
+  const source = plotItem(tracker.profile, sourceId);
+  if (!source) throw plotNotFound(sourceId);
+  if (isDeletedPlot(source)) throw islandRefused("island_already_deleted", `Island ${sourceId} is deleted`, [sourceId]);
+  const type = createdPlotType(source.templateId);
+  if (!type) throw islandRefused("item_not_found", `${source.templateId} isn't an island type`, [String(source.templateId)]);
+  const copied = Object.fromEntries(["tagline", "youtube_video_id", "introduction"].filter((name) => typeof source.attributes?.[name] === "string")
+    .map((name) => [name, source.attributes[name]]));
+  const { plotItemId, islandIndex } = makeIsland(tracker, session, type, { ...copied, ...titleAttributes(req.body?.locale, req.body?.newTitle) }, { onLost });
+  copySave({ from: sourceId, to: plotItemId });
+  log("Creative", `${session?.accountId ?? ""} duplicated their island ${sourceId} as ${type.name} ${islandIndex} (${plotItemId})`);
+}
+
+// CreateNewIslandFromLinkCode {linkCode, locale, title}: a new island of the published island's type with a copy of the
+// version its code serves (findLink(code): the code's link; storeSave({to, link}) writes its file as the island's).
+export function createNewIslandFromLinkCode({ req, tracker, session }, { onLost, findLink = () => null, storeSave = () => {} } = {}) {
+  const code = String(req.body?.linkCode ?? "");
+  const link = findLink(code);
+  if (!link) throw islandRefused("item_not_found", `No island has the code ${code}`, [code]);
+  const type = createdPlotType(link.islandType);
+  if (!type) throw islandRefused("item_not_found", `${link.islandType} isn't an island type of this build`, [String(link.islandType)]);
+  const { plotItemId, islandIndex } = makeIsland(tracker, session, type, titleAttributes(req.body?.locale, req.body?.title), { onLost });
+  storeSave({ to: plotItemId, link });
+  log("Creative", `${session?.accountId ?? ""} made ${type.name} ${islandIndex} (${plotItemId}) from the code ${code}`);
 }
 
 // DeleteIsland {plotItemId}: the island goes to the Deleted Islands tab.

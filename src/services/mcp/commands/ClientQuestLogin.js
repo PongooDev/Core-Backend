@@ -10,6 +10,7 @@ import { athenaQuestLogin } from "../../../profiles/athena.js";
 import { refreshDailyQuests } from "../../../profiles/dailies.js";
 import { grant, refreshHeldItems, revertHeldProgress } from "../../../profiles/progress.js";
 import { settleQuestLine } from "../../../profiles/questline.js";
+import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
 import { eventFlagsNotification } from "./RequestEventFlags.js";
 
 // The client may send this several times a session and logs out after 5 failed retries, so it must always succeed.
@@ -52,6 +53,8 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     refreshWargamesDailies(session);
     // 10.00's Hit the Road daily quest (events/hittheroad.js).
     refreshHitTheRoadDaily(session);
+    // 10.20's Save the World pickaxes for Battle Royale (profiles/stwpickaxes.js).
+    grantStwPickaxeQuests(session, grant);
     refreshHeldItems(session);
   }
   if (activeEventFlags().length) notifications.push(eventFlagsNotification());

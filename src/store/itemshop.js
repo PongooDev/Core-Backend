@@ -215,7 +215,9 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // day 10.00 is first served. Its items are those 10.00's data has (766 of the 1,017 the pages list); the later updates'
 // (Major Lazer, the B.R.U.T.E. pair, Gutbomb, Hothouse...) wait for their builds' data. 10.10 (CL-7955722) adds 80 of the
 // pages' items its data has (Major Lazer, the B.R.U.T.E. pair, Gutbomb and Hothouse, Oppressor, Infinity,
-// Freestyle, Fennix...), 846 of the 1,017; 10.00 is served only those its own data has, as before.
+// Freestyle, Fennix...), 846 of the 1,017; 10.00 is served only those its own data has, as before. 10.20 (CL-8456527) adds
+// 28 more (Vulture, Sledge, Hard Charger, Aeronaut and their sets, Llama Conga, Jitterbug, Hang on, Tsssss, Llama Beat,
+// four wraps), 874 of the 1,017; the earlier builds keep theirs.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

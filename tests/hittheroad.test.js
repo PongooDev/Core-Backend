@@ -84,12 +84,13 @@ test("EventFlag.Mayday all season, and each week's escort flag in its week", () 
     assert.equal(flags.filter((flag) => flag.startsWith(`${hitTheRoadFlag}.Quests.Phase`)).length, 1, build);
   }
   assert.equal(activeEventFlags(v941).includes(hitTheRoadFlag), false);
-  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 7955722]]);
+  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 8456527]]);
 }));
 
 test("its quests come at quest login while it runs, each weekly escort in its week", () => withSeasonX(() => {
   inBuild(v1000, () => {
-    for (const questId of [...hitTheRoadQuests, hitTheRoadDaily]) assert.ok(getQuest(questId), questId);
+    // 10.20's Well-Traveled and Strange Lands are its own (tests/build1020.test.js).
+    for (const questId of [...hitTheRoadQuests.filter((id) => !/_trucktravel$|_strangelands$/.test(id)), hitTheRoadDaily]) assert.ok(getQuest(questId), questId);
     assert.ok(hitTheRoadEventQuests(week1).includes("maydayquest_2019_complete_week1"));
     assert.ok(!hitTheRoadEventQuests(week1).includes("maydayquest_2019_complete_week4"));
     assert.ok(hitTheRoadEventQuests(week2).includes("maydayquest_2019_complete_week4"));
