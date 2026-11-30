@@ -10169,6 +10169,70 @@ Each starts active; quests the account already has are left as they are.`, {
             rerender(api("/admin/api/creative/featured", { codes }), codes.length ? `Featured: ${codes.join(", ")}` : "The rifts load the week's suggested islands");
           }, "primary")));
 
+      // The Creative lobby's FEATURED CREATIONS panel (7.40+, Core-Backend #453): the content page's creativeFeatures.
+      const featureImageSrc = (value) => (/^https?:\/\/\S+$/i.test(value) || /^\/content\/api\/news-images\/[0-9a-f]{32}\.(png|jpg)$/.test(value) ? value : "");
+      const featureRows = (view.creativeFeatures ?? []).map((feature) => ({ ...feature }));
+      const featureList = el("div", { style: "display:flex; flex-direction:column; gap:10px; margin-top:12px;" });
+      const renderFeatures = () => featureList.replaceChildren(...(featureRows.length ? featureRows.map((feature, index) => {
+        const input = (key, placeholder, width, maxlength) => {
+          const field = el("input", { class: "field", value: feature[key] ?? "", placeholder, maxlength, style: `width:${width};` });
+          field.addEventListener("input", () => { feature[key] = field.value; });
+          return field;
+        };
+        const image = input("image", "Picture: https://... or upload", "260px", 2048);
+        const preview = el("span", { class: "muted", text: "No picture" });
+        const showPreview = () => {
+          const src = featureImageSrc(feature.image ?? "");
+          if (!src) return preview.replaceChildren(document.createTextNode("No picture"));
+          const img = el("img", { alt: "", style: "width:128px; height:72px; border-radius:6px; border:1px solid var(--line); object-fit:cover; background:var(--surface-2);" });
+          img.referrerPolicy = "no-referrer";
+          img.src = src;
+          preview.replaceChildren(img);
+        };
+        image.addEventListener("change", showPreview);
+        showPreview();
+        const file = el("input", { type: "file", accept: "image/png,image/jpeg", style: "display:none" });
+        file.addEventListener("change", async () => {
+          const chosen = file.files?.[0];
+          file.value = "";
+          if (!chosen) return;
+          if (chosen.size > 4 * 1024 * 1024) return toast("The image is over 4 MB", true);
+          const encoded = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+            reader.onerror = () => reject(reader.error);
+            reader.readAsDataURL(chosen);
+          }).catch(() => null);
+          if (!encoded) return toast("Couldn't read the image", true);
+          const uploaded = await act(api("/admin/api/news/image", { data: encoded }), "Picture uploaded: save to use it");
+          if (uploaded?.image) {
+            feature.image = uploaded.image;
+            image.value = uploaded.image;
+            showPreview();
+          }
+        });
+        return el("div", { class: "actions", style: "gap:8px; flex-wrap:wrap; align-items:center; padding:8px 0; border-top:1px solid var(--line);" },
+          el("span", { class: "muted", style: "min-width:18px;", text: String(index + 1) }),
+          preview,
+          input("header", "Title", "180px", 128),
+          input("creator_name", "Creator", "140px", 64),
+          input("island_code", "1234-5678-9012", "140px", 32),
+          input("description", "Description", "220px", 512),
+          image, file,
+          btn("Upload", () => file.click(), "ghost small"),
+          btn("Remove", () => { featureRows.splice(index, 1); renderFeatures(); }, "ghost small"));
+      }) : [el("div", { class: "empty", text: "None: the panel stays hidden, as Epic's empty section left it." })]));
+      renderFeatures();
+      const creationsSection = el("section", { class: "panel", style: "margin-top:16px;" },
+        el("div", { class: "panel-head" }, el("h2", { text: "Featured creations" }),
+          (view.creativeFeatures ?? []).length ? chip(`${view.creativeFeatures.length} set`, "sky") : chip("None (Epic's)")),
+        el("p", { class: "note", style: "margin:0;", text: "The FEATURED CREATIONS panel beside Creative in the lobby (7.40 and later): a slideshow of islands, each with its picture, title, creator and code. Epic's own list from that time isn't known, so none show until you add them. Pictures are an http:// or https:// URL or a PNG/JPEG upload (up to 4 MB and 2.5 million pixels). Players see a change when the game next reads the news." }),
+        featureList,
+        el("div", { class: "actions", style: "margin-top:12px; gap:8px;" },
+          btn("+ Add creation", () => { if (featureRows.length < 20) { featureRows.push({ header: "", creator_name: "", island_code: "", description: "", image: "" }); renderFeatures(); } }, "ghost"),
+          btn("Save featured creations", () => rerender(api("/admin/api/creative/features", { features: featureRows }),
+            featureRows.length ? "Featured creations saved" : "No featured creations"), "primary")));
+
       // The week's suggested islands: the island code screen lists the first one first, and the featured rifts load them
       // while no featured island is set.
       const suggestion = view.suggestion;
@@ -10265,7 +10329,7 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", {}, el("h1", { text: "Creative" }),
             el("div", { class: "muted", text: "Published islands, their codes and the hub's featured rifts (7.10 and later). A player's own islands, saves and backups are on their page, Creative tab." })),
           el("div", { class: "actions" }, btn("Refresh", showCreative, "ghost"))),
-        earlyAccessSection, featuredSection, suggestionSection, publishSection, linksSection);
+        earlyAccessSection, featuredSection, creationsSection, suggestionSection, publishSection, linksSection);
     }
 
     // A player's Creative islands (the Players page's Creative tab): saves, the in-game backup, the admin's backups.

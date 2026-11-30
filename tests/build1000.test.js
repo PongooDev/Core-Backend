@@ -212,8 +212,13 @@ test("10.00 answers ChallengeBundleLevelUp, and its timeline has Season X's lobb
   }
 });
 
-test("Season X's lobby stage on 10.00's two CLs and 10.10, none on 9.41", () => {
-  for (const build of ["7658179", "7704164", "7955722"]) assert.equal(lobbyFor(build)?.stage, "seasonx", build);
-  for (const build of ["7609292", "7315705", undefined]) assert.equal(lobbyFor(build), null, String(build));
-  assert.equal(lobbyFor("7704164").backgroundimage, undefined);
+test("Season X's lobby stage on 10.00's two CLs to 10.20; 9.30 and 9.40 summer, 9.41 the World Cup (#453), none before 9.30", () => {
+  for (const build of ["7658179", "7704164", "7955722", "8456527"]) assert.equal(lobbyFor(build)?.stage, "seasonx", build);
+  for (const build of ["7095426", "7315705"]) assert.equal(lobbyFor(build)?.stage, "summer", build);
+  assert.equal(lobbyFor("7609292")?.stage, "worldcup");
+  for (const build of ["6922310", "6822798", "6337466", undefined]) assert.equal(lobbyFor(build), null, String(build));
+  for (const build of ["7095426", "7609292", "7704164"]) {
+    assert.equal(lobbyFor(build)._title, "lobby");
+    assert.equal(lobbyFor(build).backgroundimage, undefined, build);
+  }
 });

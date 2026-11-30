@@ -13,7 +13,7 @@ import { createProfileStore } from "../src/profiles/store.js";
 import { contentPage, creativeAdsFor, creativeFeaturesFor } from "../src/services/content/pages.js";
 import { metaOf, parseIslandPath } from "../src/services/dss/dss.js";
 import { configureItemShop } from "../src/store/itemshop.js";
-import { clientToken, dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import { clientToken, dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // 7.00's Creative (PongooDev/CoreV2#471): the lobby's Creative playlist, Update v7.00's early access, the islands of the
 // creative profile, their saves on the DSS (the servers' sidecar requests), the server's two Creative commands and the hub's
@@ -444,4 +444,36 @@ test("7.40 to 9.41 get the Creative lobby's featured creations section (#453): E
     ad_type: "Island", ad_color_preset: "Default", image: "https://example.com/f.png" }]);
   assert.ok(contentPage(undefined, undefined, "7095426", undefined, undefined, undefined, undefined, undefined, undefined,
     [{ image: "https://example.com/f.png" }])._images_.includes("https://example.com/f.png"));
+});
+
+test("the admin panel's featured creations (#453): saved with an uploaded picture, served on the content page from 7.40", async () => {
+  const backend = await startBackend();
+  try {
+    const admin = (url, body) => (body === undefined ? get(backend.port, `/admin/api${url}`) : post(backend.port, `/admin/api${url}`, undefined, body));
+    const pageFor = (changelist) => send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/content/api/pages/fortnite-game",
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-9.30-CL-${changelist} Windows/10.0.19045.1.768.64bit` } });
+    assert.deepEqual((await admin("/creative")).body.creativeFeatures, []);
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]), Buffer.from("IHDR", "latin1"),
+      Buffer.from([0, 0, 4, 0, 0, 0, 2, 0, 8, 2, 0, 0, 0]), Buffer.alloc(16)]);
+    const uploaded = await admin("/news/image", { data: png.toString("base64") });
+    assert.equal(uploaded.status, 200);
+    assert.equal((await admin("/creative/features", { features: [{ header: "Bad", image: "javascript:alert(1)" }] })).status, 400);
+    assert.equal((await admin("/creative/features", { features: [{ header: "Bad", island_code: "12-34" }] })).status, 400);
+    const saved = await admin("/creative/features", { features: [
+      { header: "Sky Race", creator_name: "Someone", island_code: "1234-5678-9012", description: "Race the sky", image: uploaded.body.image },
+      { header: "", island_code: "", image: "" }] });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.creativeFeatures.length, 1);
+    const ads = (await pageFor("7095426")).body.creativeFeatures.ad_info.ads;
+    assert.deepEqual(ads, [{ header: "Sky Race", sub_header: "", description: "Race the sky", creator_name: "Someone", island_code: "1234-5678-9012",
+      ad_type: "Island", ad_color_preset: "Default", image: `http://127.0.0.1:${backend.port}${uploaded.body.image}` }]);
+    // The news page's pruning keeps the picture the featured creations use.
+    await admin("/news", { battleRoyaleNews: { title: "Hi", body: "There", image: "" } });
+    assert.ok(fs.existsSync(path.join(backend.dataDir, "news-images", uploaded.body.image.split("/").pop())));
+    assert.equal((await pageFor("4834550")).body.creativeFeatures, undefined);
+    assert.deepEqual((await admin("/creative/features", { features: [] })).body.creativeFeatures, []);
+    assert.deepEqual((await pageFor("7095426")).body.creativeFeatures.ad_info.ads, []);
+  } finally {
+    backend.close();
+  }
 });

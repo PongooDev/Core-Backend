@@ -258,7 +258,7 @@ const creativeAdsOf = (configured) => (Array.isArray(configured) ? configured : 
     island_code: adText(ad.island_code, 32),
     ad_type: enumName(adTypes, ad.ad_type),
     ad_color_preset: enumName(adColorPresets, ad.ad_color_preset),
-    image: adText(ad.image, 1024)
+    image: adText(ad.image, 2048)
   }));
 export function creativeAdsFor(changelist, configured = undefined) {
   if (Number(changelist) < creativeAdsBuild) return null;
@@ -281,41 +281,55 @@ export function creativeAdsFor(changelist, configured = undefined) {
 // two days after 9.30's release; its ads before that (8.20 to 9.21) are in no copy of Epic's page and no capture of its
 // CDN found (searched 2026-11-30), so Epic's own features aren't known. Core serves the section as Epic's later page had
 // it, with no ads, or the host's (config.json "creativeFeatures": [{header, sub_header, description, creator_name,
-// island_code, ad_type, ad_color_preset, image}], as creativeAds). FString keys match case-insensitively, so Epic's
-// "creativeFeatures" is the client's "creativefeatures".
+// island_code, ad_type, ad_color_preset, image}], as creativeAds; the admin panel's Creative page keeps them in settings
+// "creativeFeatures", their pictures uploads on this backend's /content/api/news-images, handed out under imageOrigin like
+// the news'). FString keys match case-insensitively, so Epic's "creativeFeatures" is the client's "creativefeatures".
 const creativeFeaturesBuild = 5046157;
-export function creativeFeaturesFor(changelist, configured = undefined) {
+export function creativeFeaturesFor(changelist, configured = undefined, imageOrigin = undefined) {
   if (!(Number(changelist) >= creativeFeaturesBuild)) return null;
   return {
     _title: "Creative Features",
-    ad_info: { _type: "Creative Ad Info", ads: creativeAdsOf(configured) },
+    ad_info: { _type: "Creative Ad Info", ads: creativeAdsOf(configured).map((ad) => ({ ...ad, image: newsImageUrl(ad.image, imageOrigin) })) },
     _activeDate: "2019-03-27T14:47:20.426Z",
     lastModified: "2019-06-20T22:06:24.590Z",
     _locale: "en-US"
   };
 }
 
-// Season X's lobby background (10.00 CL-7658179 and CL-7704164, 10.10 CL-7955722, 10.20 CL-8456527). EventFlag.LobbySeason10's
-// LobbyBG_Season10 puts Battle Royale's lobby in Maps/UI/Frontend_Lobby_Background, whose CMSLobbyDirector
-// (AFortCmsLobbyDirector) takes its stage from this page's lobby section (FCmsJsonMessages.Lobby, FLobbySource {_title,
-// _locale, BackgroundImage, Stage}, read case-insensitively). Its BeginPlay (10.10 RVA 0x3BAC660, vtable +0x300)
-// copies Stage into PresetStageName, requests BackgroundImage only when it is set, else logs
-// "Lobby Directory: Preset Stage Only" and broadcasts OnEnvironmentChanged(nullptr, PresetStageName). The level's
-// switch on it: "seasonx" is T_Lobby_SeasonX_BG with M_FrontendBackplate_Master_SeasonX; a missing stage (anything but
-// "summer", "worldcup" and "seasonx") is the plain M_FrontendBackplate_Master1 blue triangle grid. Season X's preset
-// carries its own texture, so the section is served with no BackgroundImage: Epic's CDN picture isn't known and isn't
-// needed.
-// FLobbySource is first in 9.30's SDK (its "summer" and "worldcup" stages aren't served yet).
-const seasonXLobbyBuilds = { first: 7658179, last: 8456527 };
+// Battle Royale's lobby background from 9.30 (CL-7095426): the content page's lobby section (FCmsJsonMessages.Lobby,
+// FLobbySource {_title, _locale, BackgroundImage, Stage}, read case-insensitively; first in 9.30's SDK, as is
+// AFortCmsLobbyDirector). The season's lobby flag puts Battle Royale's lobby in Maps/UI/Frontend_Lobby_Background
+// (LobbyBG_Season9 for EventFlag.LobbySeason9 on 9.00 to 9.41, LobbyBG_Season10 for EventFlag.LobbySeason10 on 10.00 to
+// 10.20: both AthenaLobbyBackgroundLevelName in 10.20's paks), whose CMSLobbyDirector takes its stage from this section.
+// Its BeginPlay (10.10 RVA 0x3BAC660, vtable +0x300) copies Stage into PresetStageName, requests BackgroundImage only when
+// it is set, else logs "Lobby Directory: Preset Stage Only" and broadcasts OnEnvironmentChanged(nullptr, PresetStageName).
+// The level's switch on it (10.20's Frontend_Lobby_Background): "summer" is T_Background_Summer with
+// M_FrontendBackplate_Master_Summer (the teal summer lobby), "worldcup" T_FWC_Lobby_1 with M_FrontendBackplate_Master_WorldCup,
+// "seasonx" T_Lobby_SeasonX_BG with M_FrontendBackplate_Master_SeasonX; anything else (no section) the plain
+// M_FrontendBackplate_Master1 blue triangle grid. Each preset carries its own texture, so no BackgroundImage is served.
+// Epic's section (its October 2019 page, the Wayback Machine's capture of fortnitecontent-website-prod07): _activeDate
+// 2019-05-31, lastModified 2019-07-31 with "seasonx", Season X's set the day before it began. Its earlier stages aren't in
+// any capture; 🟡 Core serves "summer" on 9.30 and 9.40 (the summer of the 14 Days of Summer, 25 June 2019, Core-Backend
+// #453's 9.30 screenshot) and "worldcup" on 9.41 (Update v9.41, 23 July 2019, the World Cup Finals' update: its World
+// Cup Battle Bus; the Finals were 26 to 28 July). 9.30's to 9.41's paks weren't installed to check their own level's
+// switch: 10.20's is the evidence. On 10.10+ the director reads the stage once at the first lobby load, a race with the
+// content page, so a first login's blue grid there is the build's own.
+const lobbyStages = [
+  { first: 7095426, last: 7315705, stage: "summer", activeDate: "2019-05-31T21:24:39.892Z", lastModified: "2019-06-25T13:00:00.000Z" },
+  { first: 7609292, last: 7609292, stage: "worldcup", activeDate: "2019-05-31T21:24:39.892Z", lastModified: "2019-07-23T13:00:00.000Z" },
+  // 10.00 (CL-7658179 and CL-7704164), 10.10 (CL-7955722), 10.20 (CL-8456527).
+  { first: 7658179, last: 8456527, stage: "seasonx", activeDate: "2019-08-01T13:00:00.000Z", lastModified: "2026-11-30T00:00:00.000Z" }
+];
 export function lobbyFor(changelist) {
   const cl = Number(changelist);
-  if (!(cl >= seasonXLobbyBuilds.first && cl <= seasonXLobbyBuilds.last)) return null;
+  const entry = lobbyStages.find(({ first, last }) => cl >= first && cl <= last);
+  if (!entry) return null;
   return {
-    stage: "seasonx",
+    stage: entry.stage,
     _title: "lobby",
     _noIndex: false,
-    _activeDate: "2019-08-01T13:00:00.000Z",
-    lastModified: "2026-11-30T00:00:00.000Z",
+    _activeDate: entry.activeDate,
+    lastModified: entry.lastModified,
     _locale: "en-US"
   };
 }
@@ -325,7 +339,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
   imageOrigin = undefined, saveTheWorldNews = undefined, lobbyNotice = undefined, playlistImages = undefined, creativeAds = undefined,
   creativeFeatures = undefined) {
   const creativeads = creativeAdsFor(changelist, creativeAds);
-  const creativeFeaturesSection = creativeFeaturesFor(changelist, creativeFeatures);
+  const creativeFeaturesSection = creativeFeaturesFor(changelist, creativeFeatures, imageOrigin);
   const lobby = lobbyFor(changelist);
   const battleRoyaleNews = battleRoyaleNewsFor(news, changelist, imageOrigin);
   // The mode select tiles (playlistimages.js): 4.0's to 5.30's playlistimages (Core-Backend #260, #319) and 5.40's
@@ -393,7 +407,7 @@ export function contentRoutes(context, config = {}) {
     const subgameSelect = settings.subgameSelect ?? config.subgameSelect;
     res.json(contentPage(news, loginMessage, getBuild(req), subgameSelect, newsImageOrigin(req), settings.saveTheWorldNews ?? config.saveTheWorldNews,
       settings.lobbyNotice ?? config.lobbyNotice, settings.playlistImages ?? config.playlistImages, config.creativeAds,
-      config.creativeFeatures));
+      settings.creativeFeatures ?? config.creativeFeatures));
   });
   router.get(`${newsImagePath}/:name`, serveNewsImage(context?.dataDir ?? config.dataDir));
   // The tournaments' own pictures (tournaments/showdown.js showdownImageSlots, Core-Backend #336).

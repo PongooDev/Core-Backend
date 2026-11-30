@@ -1528,8 +1528,9 @@ export function adminRoutes(context) {
   const customPlaylistImages = (current) => current.playlistImages ?? context.config?.playlistImages ?? {};
   // Every upload the settings still use (the news picture and the playlists'), which pruning keeps.
   // The uploads still in use: the news picture, the mode select tiles' and the in-game events' pictures (#336).
+  // The Creative lobby's featured creations' pictures (#453, admin/creative.js) too.
   const usedImages = (current) => [current?.battleRoyaleNews?.image, ...Object.values(current?.playlistImages ?? {}),
-    ...customShowdownImages(context.tournaments)];
+    ...customShowdownImages(context.tournaments), ...(Array.isArray(current?.creativeFeatures) ? current.creativeFeatures : []).map((ad) => ad?.image)];
 
   // In-game news, login messages, and mode select screen text
   router.get("/admin/api/news", (req, res) => {

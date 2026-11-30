@@ -692,6 +692,15 @@ function playlistImageMap(value) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
+// The Creative lobby's featured creations (Core-Backend #453, admin/creative.js): the content page's creativeFeatures ads.
+const creativeFeatureKeys = ["header", "sub_header", "description", "creator_name", "island_code", "ad_type", "image"];
+function creativeFeatureList(value) {
+  if (!Array.isArray(value)) return undefined;
+  const list = value.filter((entry) => entry && typeof entry === "object").slice(0, 20)
+    .map((entry) => Object.fromEntries(creativeFeatureKeys.map((key) => [key, String(entry[key] ?? "").slice(0, key === "image" ? 2048 : 512)])));
+  return list.length ? list : undefined;
+}
+
 function structureLimitValue(value) {
   if (value === null || (typeof value === "string" && !value.trim())) return null;
   const limit = typeof value === "string" ? Number(value) : value;
@@ -925,6 +934,8 @@ export function createSettingsStore(dataDir) {
       }
       const loadedPlaylistImages = playlistImageMap(loaded.playlistImages);
       if (loadedPlaylistImages) settings.playlistImages = loadedPlaylistImages;
+      const loadedCreativeFeatures = creativeFeatureList(loaded.creativeFeatures);
+      if (loadedCreativeFeatures) settings.creativeFeatures = loadedCreativeFeatures;
       if (loaded.lobbyNotice && typeof loaded.lobbyNotice === "object") {
         settings.lobbyNotice = {
           enabled: loaded.lobbyNotice.enabled === true,
@@ -1001,6 +1012,7 @@ export function createSettingsStore(dataDir) {
         loginMessage: settings.loginMessage ? { ...settings.loginMessage } : undefined,
         lobbyNotice: settings.lobbyNotice ? { ...settings.lobbyNotice } : undefined,
         playlistImages: settings.playlistImages ? { ...settings.playlistImages } : undefined,
+        creativeFeatures: settings.creativeFeatures ? settings.creativeFeatures.map((entry) => ({ ...entry })) : undefined,
         subgameSelect: settings.subgameSelect ? JSON.parse(JSON.stringify(settings.subgameSelect)) : undefined,
         itemShop: settings.itemShop ? JSON.parse(JSON.stringify(settings.itemShop)) : { mode: "fnbr", rotationHour: 0, weeklyDurationDays: 7 },
         events: JSON.parse(JSON.stringify(settings.events ?? defaults.events)),
@@ -1131,6 +1143,11 @@ export function createSettingsStore(dataDir) {
         const images = playlistImageMap(partial.playlistImages);
         if (images) settings.playlistImages = images;
         else delete settings.playlistImages;
+      }
+      if (partial.creativeFeatures !== undefined) {
+        const features = creativeFeatureList(partial.creativeFeatures);
+        if (features) settings.creativeFeatures = features;
+        else delete settings.creativeFeatures;
       }
       if (partial.lobbyNotice && typeof partial.lobbyNotice === "object") {
         settings.lobbyNotice = {

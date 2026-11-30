@@ -8,6 +8,7 @@ import { log } from "../log.js";
 import { creativeReplayDay, daysUntilIslandsForEveryone, plotItem, plotsOf, setPublishInfo } from "../profiles/creative.js";
 import { openSession } from "../profiles/session.js";
 import { islandFileOf, islandFolder, lockIdleMs, maxIslandBytes, readIslandInfo, saveIslandInfo, storeIsland } from "../services/dss/dss.js";
+import { newsImageValue } from "../services/content/images.js";
 import { exportIsland, importIsland, IslandTransferError, maxIslandFileBytes } from "../services/dss/transfer.js";
 import { notifyProfiles } from "../services/mcp/profile.js";
 import { linkJson, maxFeatured, maxTagline, maxTitle, normalizeMnemonic } from "../services/links/islands.js";
@@ -26,11 +27,16 @@ import { createAdminGate } from "./local.js";
 //   as the DSS's "previous", so a restore can be undone with Restore previous), downloaded, or made from an uploaded file.
 //   A restore is refused while a server has the island checked out and has used it within 15 minutes (it would save over
 //   it); the player leaving the island, or the server stopping, frees it.
+// - The Creative lobby's FEATURED CREATIONS panel (Core-Backend #453): the content page's creativeFeatures ads
+//   (services/content/pages.js creativeFeaturesFor, 7.40+), kept in settings "creativeFeatures", each picture an http(s)
+//   URL or an upload from /admin/api/news/image (admin/routes.js keeps the uploads in use).
 const invalid = (res, message) => sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", message);
 const notFound = (res, what) => sendError(res, 404, "errors.com.epicgames.common.not_found", `${what} was not found`);
 const backupIdPattern = /^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}$/;
 export const maxBackups = 20;
 const maxNote = 80;
+const maxCreativeFeatures = 20;
+const featureFields = { header: 128, sub_header: 128, description: 512, creator_name: 64, island_code: 32 };
 
 export function creativeAdminRoutes(context) {
   const { accounts, profiles, settings, islandLinks, adminAuth, dataDir } = context;
@@ -58,6 +64,7 @@ export function creativeAdminRoutes(context) {
     suggestion: suggestionView(),
     // 7.00's early access switch (Core-Backend #410) and where Season 7's replay stands.
     earlyAccess: { on: settings.get().creativeEarlyAccess !== false, replayDay: creativeReplayDay(), daysLeft: daysUntilIslandsForEveryone() },
+    creativeFeatures: Array.isArray(settings.get().creativeFeatures) ? settings.get().creativeFeatures : (context.config?.creativeFeatures ?? []),
     publishers: enabledCreators(settings.get()).filter((creator) => creator.accountId)
       .map((creator) => ({ accountId: creator.accountId, code: creator.code, displayName: nameOf(creator.accountId) }))
   });
@@ -75,6 +82,28 @@ export function creativeAdminRoutes(context) {
       if (!islandLinks.get(mnemonic)) return invalid(res, `No island is published as ${mnemonic}`);
     }
     islandLinks.setFeatured(codes);
+    res.json(overview());
+  });
+
+  // {features: [{header, sub_header, description, creator_name, island_code, image}]}: the lobby's featured creations, in
+  // order; an empty list (or null) leaves Epic's empty section.
+  router.post("/admin/api/creative/features", (req, res) => {
+    const list = req.body?.features ?? [];
+    if (!Array.isArray(list)) return invalid(res, "features must be a list");
+    if (list.length > maxCreativeFeatures) return invalid(res, `At most ${maxCreativeFeatures} featured creations`);
+    const features = [];
+    for (const entry of list) {
+      if (!entry || typeof entry !== "object") return invalid(res, "Each featured creation is an object");
+      const feature = Object.fromEntries(Object.entries(featureFields).map(([key, limit]) => [key, String(entry[key] ?? "").trim().slice(0, limit)]));
+      if (feature.island_code && !normalizeMnemonic(feature.island_code)) return invalid(res, `${feature.island_code} isn't an island code (1234-5678-9012)`);
+      if (feature.island_code) feature.island_code = normalizeMnemonic(feature.island_code);
+      const image = newsImageValue(entry.image, dataDir);
+      if (image === null) return invalid(res, "The image must be an http:// or https:// URL, or an uploaded image");
+      if (!feature.header && !feature.island_code && !image) continue;
+      // 🟡 EFortCreativeAdType Island: Epic's own featured entries aren't known (services/content/pages.js).
+      features.push({ ...feature, ad_type: "Island", image });
+    }
+    settings.update({ creativeFeatures: features.length ? features : null });
     res.json(overview());
   });
 
