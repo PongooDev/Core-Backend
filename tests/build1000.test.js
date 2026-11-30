@@ -22,6 +22,7 @@ import { configureChallenges, levelUpChallengeBundle } from "../src/profiles/cha
 import { buildOfSeason, buyBattlePass, takeUpSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { lobbyFor } from "../src/services/content/pages.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -202,7 +203,17 @@ test("10.00 answers ChallengeBundleLevelUp, and its timeline has Season X's lobb
     assert.equal(timeline.status, 200);
     const names = timeline.body.channels["client-events"].states.flatMap(({ activeEvents }) => activeEvents.map(({ eventType }) => eventType));
     assert.ok(names.includes(lobbySeason10), JSON.stringify(names));
+    // LobbyBG_Season10's Frontend_Lobby_Background takes its stage from the page's lobby section.
+    const page = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/content/api/pages/fortnite-game", headers });
+    assert.equal(page.status, 200);
+    assert.equal(page.body.lobby?.stage, "seasonx");
   } finally {
     backend.close();
   }
+});
+
+test("Season X's lobby stage on 10.00's two CLs and 10.10, none on 9.41", () => {
+  for (const build of ["7658179", "7704164", "7955722"]) assert.equal(lobbyFor(build)?.stage, "seasonx", build);
+  for (const build of ["7609292", "7315705", undefined]) assert.equal(lobbyFor(build), null, String(build));
+  assert.equal(lobbyFor("7704164").backgroundimage, undefined);
 });

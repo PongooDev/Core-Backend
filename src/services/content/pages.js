@@ -295,12 +295,38 @@ export function creativeFeaturesFor(changelist, configured = undefined) {
   };
 }
 
+// Season X's lobby background (10.00 CL-7658179 and CL-7704164, 10.10 CL-7955722). EventFlag.LobbySeason10's
+// LobbyBG_Season10 puts Battle Royale's lobby in Maps/UI/Frontend_Lobby_Background, whose CMSLobbyDirector
+// (AFortCmsLobbyDirector) takes its stage from this page's lobby section (FCmsJsonMessages.Lobby, FLobbySource {_title,
+// _locale, BackgroundImage, Stage}, read case-insensitively). Its BeginPlay (10.10 RVA 0x3BAC660, vtable +0x300)
+// copies Stage into PresetStageName, requests BackgroundImage only when it is set, else logs
+// "Lobby Directory: Preset Stage Only" and broadcasts OnEnvironmentChanged(nullptr, PresetStageName). The level's
+// switch on it: "seasonx" is T_Lobby_SeasonX_BG with M_FrontendBackplate_Master_SeasonX; a missing stage (anything but
+// "summer", "worldcup" and "seasonx") is the plain M_FrontendBackplate_Master1 blue triangle grid. Season X's preset
+// carries its own texture, so the section is served with no BackgroundImage: Epic's CDN picture isn't known and isn't
+// needed.
+// FLobbySource is first in 9.30's SDK (its "summer" and "worldcup" stages aren't served yet).
+const seasonXLobbyBuilds = { first: 7658179, last: 7955722 };
+export function lobbyFor(changelist) {
+  const cl = Number(changelist);
+  if (!(cl >= seasonXLobbyBuilds.first && cl <= seasonXLobbyBuilds.last)) return null;
+  return {
+    stage: "seasonx",
+    _title: "lobby",
+    _noIndex: false,
+    _activeDate: "2019-08-01T13:00:00.000Z",
+    lastModified: "2026-11-30T00:00:00.000Z",
+    _locale: "en-US"
+  };
+}
+
 // (the Events tab's tournaments: tournaments/showdown.js tournamentInformationFor)
 export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defaultLoginMessage, changelist = undefined, subgameSelect = undefined,
   imageOrigin = undefined, saveTheWorldNews = undefined, lobbyNotice = undefined, playlistImages = undefined, creativeAds = undefined,
   creativeFeatures = undefined) {
   const creativeads = creativeAdsFor(changelist, creativeAds);
   const creativeFeaturesSection = creativeFeaturesFor(changelist, creativeFeatures);
+  const lobby = lobbyFor(changelist);
   const battleRoyaleNews = battleRoyaleNewsFor(news, changelist, imageOrigin);
   // The mode select tiles (playlistimages.js): 4.0's to 5.30's playlistimages (Core-Backend #260, #319) and 5.40's
   // playlistinformation (#321), whose pictures the CMS cache keeps as the news one.
@@ -338,7 +364,9 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     // 7.00's Creative hub's ads.
     ...(creativeads ? { creativeads } : {}),
     // 7.40's Creative lobby's featured creations.
-    ...(creativeFeaturesSection ? { creativeFeatures: creativeFeaturesSection } : {})
+    ...(creativeFeaturesSection ? { creativeFeatures: creativeFeaturesSection } : {}),
+    // Season X's lobby background.
+    ...(lobby ? { lobby } : {})
   };
   if (loginMessage) {
     page.loginmessage = { loginmessage: { message: messageOf(loginMessage, defaultLoginMessage, changelist) } };
