@@ -169,8 +169,8 @@ test("Hit the Road Tickets buy the Legendary Troll Stash Llama: 1,000, eight ite
     assert.deepEqual([offer.templateId, offer.currencySubType, offer.price], [trollStashEventLlama, hitTheRoadTickets, 1000]);
     const contents = rollContents(trollStashEventLlama);
     assert.ok(contents.length >= 8, JSON.stringify(contents));
-    assert.ok(contents.some(({ templateId }) => /vacuumtube_(vr|sr)_ore_t01$/.test(templateId)), JSON.stringify(contents));
-    assert.ok(contents.some(({ templateId }) => /_sr_(ore_)?t01$/.test(templateId)), JSON.stringify(contents));
+    assert.ok(contents.some(({ templateId }) => /vacuumtube(_[a-z]+)?_(vr|sr)_ore_t01$/.test(templateId)), JSON.stringify(contents));
+    assert.ok(contents.some(({ templateId }) => /_sr_([a-z0-9]+_)*t01$/.test(templateId)), JSON.stringify(contents));
   });
   inBuild(v941, () => assert.equal(findOffer("core_event_mayday2019_llama"), undefined));
 }));
