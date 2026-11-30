@@ -190,6 +190,20 @@ To run the tests:
 npm test
 ```
 
+### Running with Docker
+
+Every push to main publishes an image to the GitHub Container Registry:
+
+```
+docker run -d --name core-backend   -p 5595:5595 -p 22222:22222/udp -p 5060:5060/udp -p 5060:5060/tcp -p 5062-5199:5062-5199/udp   -v core-backend-data:/data   ghcr.io/pongoodev/core-backend:latest
+```
+
+Accounts, profiles, logs and settings are kept in the `core-backend-data` volume (`/data` in the container). The image
+starts with remote access on, so the published ports answer from other PCs; set the address friends use on the admin
+panel's Friends page (`http://<host>:5595/admin`) or add `--public-address <ip or host>` after the image name. In the
+launcher, point the backend at `http://<host>:5595`. Other options (`config.json` values as command-line options) go
+after the image name too.
+
 ### Local https (buying V-Bucks on 7.00 and later)
 
 The same port also answers https: a connection that starts with a TLS handshake gets https, anything else plain http,

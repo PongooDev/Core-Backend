@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+node_modules
+data
+docs
+tests
+tools
+*.md
+.env
+.env.*
+config.json
+Dockerfile
+.dockerignore
