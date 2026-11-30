@@ -10,7 +10,7 @@ import { isPartyOnlyBucket, parseBucket } from "../src/matchmaking/service.js";
 import { configureCreativeEarlyAccess, creativeAccessGlobals, creativeEntitled, creativePartyHosts, inCreativeEarlyAccess, earlyAccessMessage, islandsForEveryone, plotsOf, plotTemplateId, settleCreativePlots } from "../src/profiles/creative.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
-import { contentPage, creativeAdsFor } from "../src/services/content/pages.js";
+import { contentPage, creativeAdsFor, creativeFeaturesFor } from "../src/services/content/pages.js";
 import { metaOf, parseIslandPath } from "../src/services/dss/dss.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { clientToken, dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
@@ -428,4 +428,20 @@ test("7.00's content page has the Creative hub's ads section, empty unless the h
     ad_type: "Playset", ad_color_preset: "Default", image: "https://example.com/a.png" }]);
   assert.ok(contentPage(undefined, undefined, v700, undefined, undefined, undefined, undefined, undefined,
     [{ image: "https://example.com/b.png" }])._images_.includes("https://example.com/b.png"));
+});
+
+test("7.40 to 9.41 get the Creative lobby's featured creations section (#453): Epic's later one, no ads, unless the host gives them", () => {
+  for (const build of ["5046157", "7095426", "7609292"]) {
+    const section = contentPage(undefined, undefined, build).creativeFeatures;
+    assert.equal(section._title, "Creative Features", build);
+    assert.equal(section.lastModified, "2019-06-20T22:06:24.590Z");
+    assert.deepEqual(section.ad_info, { _type: "Creative Ad Info", ads: [] });
+  }
+  for (const build of ["4834550", v700, v631, undefined]) assert.equal(contentPage(undefined, undefined, build).creativeFeatures, undefined, build);
+  const ads = creativeFeaturesFor("7095426", [{ header: "Featured", island_code: "1234-5678-9012", creator_name: "Someone",
+    ad_type: "island", image: "https://example.com/f.png" }]).ad_info.ads;
+  assert.deepEqual(ads, [{ header: "Featured", sub_header: "", description: "", creator_name: "Someone", island_code: "1234-5678-9012",
+    ad_type: "Island", ad_color_preset: "Default", image: "https://example.com/f.png" }]);
+  assert.ok(contentPage(undefined, undefined, "7095426", undefined, undefined, undefined, undefined, undefined, undefined,
+    [{ image: "https://example.com/f.png" }])._images_.includes("https://example.com/f.png"));
 });

@@ -249,9 +249,8 @@ const adColorPresets = ["Default", "Emphasized", "Common", "Uncommon", "Rare", "
 const maxCreativeAds = 20;
 const adText = (value, limit = 512) => (typeof value === "string" ? value.slice(0, limit) : "");
 const enumName = (names, value) => names.find((name) => name.toLowerCase() === String(value ?? "").toLowerCase()) ?? names[0];
-export function creativeAdsFor(changelist, configured = undefined) {
-  if (Number(changelist) < creativeAdsBuild) return null;
-  const ads = (Array.isArray(configured) ? configured : []).filter((ad) => ad && typeof ad === "object").slice(0, maxCreativeAds).map((ad) => ({
+const creativeAdsOf = (configured) => (Array.isArray(configured) ? configured : []).filter((ad) => ad && typeof ad === "object")
+  .slice(0, maxCreativeAds).map((ad) => ({
     header: adText(ad.header, 128),
     sub_header: adText(ad.sub_header, 128),
     description: adText(ad.description),
@@ -261,19 +260,47 @@ export function creativeAdsFor(changelist, configured = undefined) {
     ad_color_preset: enumName(adColorPresets, ad.ad_color_preset),
     image: adText(ad.image, 1024)
   }));
+export function creativeAdsFor(changelist, configured = undefined) {
+  if (Number(changelist) < creativeAdsBuild) return null;
   return {
     _title: "creative-ads",
-    ad_info: { _type: "Creative Ad Info", ads },
+    ad_info: { _type: "Creative Ad Info", ads: creativeAdsOf(configured) },
     _activeDate: "2018-12-06T00:00:00.000Z",
     lastModified: "2026-11-16T00:00:00.000Z",
     _locale: "en-US"
   };
 }
 
+// The Creative lobby's FEATURED CREATIONS panel (Core-Backend #453): FeaturedCreativeContent_C, on the native
+// UFeaturedCreativeContent (first in the 7.40 SDK, CL-5046157; 7.00 to 7.30 have none, and 7.10's exe has no
+// "creativefeatures"; 9.00's and 9.40's have it). Its setup (9.41 CL-7609292, RVA 0x37A4A30, via 0x380EF40) reads
+// the page's creativefeatures section with the creativeads reader (0x3814E60: ad_info.ads[],
+// each an FCreativeAdData), hands the ads and their image URLs to OnSetupAds (the panel's CMSImageSlideShow, IslandName,
+// IslandCreator, IslandDetails); with no ad it calls no OnSetupAds (its vtable +0x248 with true instead). Epic's section (LawinServer's contentpages.json copy:
+// "Creative Features", _activeDate 2019-03-27, Update v8.20's day, lastModified 2019-06-20) had no ads from 20 June 2019,
+// two days after 9.30's release; its ads before that (8.20 to 9.21) are in no copy of Epic's page and no capture of its
+// CDN found (searched 2026-11-30), so Epic's own features aren't known. Core serves the section as Epic's later page had
+// it, with no ads, or the host's (config.json "creativeFeatures": [{header, sub_header, description, creator_name,
+// island_code, ad_type, ad_color_preset, image}], as creativeAds). FString keys match case-insensitively, so Epic's
+// "creativeFeatures" is the client's "creativefeatures".
+const creativeFeaturesBuild = 5046157;
+export function creativeFeaturesFor(changelist, configured = undefined) {
+  if (!(Number(changelist) >= creativeFeaturesBuild)) return null;
+  return {
+    _title: "Creative Features",
+    ad_info: { _type: "Creative Ad Info", ads: creativeAdsOf(configured) },
+    _activeDate: "2019-03-27T14:47:20.426Z",
+    lastModified: "2019-06-20T22:06:24.590Z",
+    _locale: "en-US"
+  };
+}
+
 // (the Events tab's tournaments: tournaments/showdown.js tournamentInformationFor)
 export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defaultLoginMessage, changelist = undefined, subgameSelect = undefined,
-  imageOrigin = undefined, saveTheWorldNews = undefined, lobbyNotice = undefined, playlistImages = undefined, creativeAds = undefined) {
+  imageOrigin = undefined, saveTheWorldNews = undefined, lobbyNotice = undefined, playlistImages = undefined, creativeAds = undefined,
+  creativeFeatures = undefined) {
   const creativeads = creativeAdsFor(changelist, creativeAds);
+  const creativeFeaturesSection = creativeFeaturesFor(changelist, creativeFeatures);
   const battleRoyaleNews = battleRoyaleNewsFor(news, changelist, imageOrigin);
   // The mode select tiles (playlistimages.js): 4.0's to 5.30's playlistimages (Core-Backend #260, #319) and 5.40's
   // playlistinformation (#321), whose pictures the CMS cache keeps as the news one.
@@ -298,7 +325,8 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
       ...Object.values(subgameselectdata).map((entry) => entry.message.image),
       ...showdownImagesFor(changelist, new Date(), undefined, imageOrigin),
       ...arenaEntries.flatMap((entry) => [entry.poster_front_image, entry.poster_back_image, entry.playlist_tile_image]),
-      ...(creativeads?.ad_info.ads ?? []).map((ad) => ad.image)].filter(Boolean))],
+      ...(creativeads?.ad_info.ads ?? []).map((ad) => ad.image),
+      ...(creativeFeaturesSection?.ad_info.ads ?? []).map((ad) => ad.image)].filter(Boolean))],
     battleRoyaleNews,
     subgameselectdata,
     emergencynotice: emergencyNoticeFor(lobbyNotice, changelist),
@@ -308,7 +336,9 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     // 6.10's Events tab: its tournaments' texts (tournaments/showdown.js).
     ...(tournamentinformation ? { tournamentinformation } : {}),
     // 7.00's Creative hub's ads.
-    ...(creativeads ? { creativeads } : {})
+    ...(creativeads ? { creativeads } : {}),
+    // 7.40's Creative lobby's featured creations.
+    ...(creativeFeaturesSection ? { creativeFeatures: creativeFeaturesSection } : {})
   };
   if (loginMessage) {
     page.loginmessage = { loginmessage: { message: messageOf(loginMessage, defaultLoginMessage, changelist) } };
@@ -334,7 +364,8 @@ export function contentRoutes(context, config = {}) {
     const loginMessage = loginMessageEnabled ? (settings.loginMessage ?? config.loginMessage ?? defaultLoginMessage) : null;
     const subgameSelect = settings.subgameSelect ?? config.subgameSelect;
     res.json(contentPage(news, loginMessage, getBuild(req), subgameSelect, newsImageOrigin(req), settings.saveTheWorldNews ?? config.saveTheWorldNews,
-      settings.lobbyNotice ?? config.lobbyNotice, settings.playlistImages ?? config.playlistImages, config.creativeAds));
+      settings.lobbyNotice ?? config.lobbyNotice, settings.playlistImages ?? config.playlistImages, config.creativeAds,
+      config.creativeFeatures));
   });
   router.get(`${newsImagePath}/:name`, serveNewsImage(context?.dataDir ?? config.dataDir));
   // The tournaments' own pictures (tournaments/showdown.js showdownImageSlots, Core-Backend #336).

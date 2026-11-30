@@ -101,6 +101,12 @@ export const playlistImagesBuild = 4039451;
 // _FoodFight16; each checked on the CDN 2026-11-16: 200, image/jpeg, the hash in its name the file's SHA-1); they come in
 // with 7.10's LTMs (below), as every picture here is a playlist some build's LTM names, and so do the 14 Days' Holiday
 // Disco (BR_LTM_HolidayDisco) and Wild West (BR_LTM_WildWest), checked the same way, on 7.10's page only.
+// Seasons 8 and 9 the same (#453, searched 2026-11-30): the Wayback Machine's captures of the CDN's playlistinformation
+// (its 08BR_, 09BR_ and v94/ files), playlisttiles, playlistimages and tournamentinformation folders hold LTM tiles only;
+// the first default-mode tiles there are Season X's v94/10BR_Launch_ModeTiles_Solo, _Duos, _Squad and _Trios_v3, then
+// Season 11's 11BR_Launch_ModeTiles_*. LawinServer's copy (playlistinformation lastModified 2019-10-29) and its forks
+// (Revival-Backend's per-season copies are the same page) still name BR_LobbyTileArt for the three. No copy or capture
+// names a tile for the Arena's Playlist_ShowdownAlt_Solo or _Duos either, so its tile keeps the default picture.
 export const playlistInformationBuild = 4352937;
 
 const cdn = "https://cdn2.unrealengine.com/Fortnite/fortnite-game";
