@@ -357,7 +357,7 @@ export const eventCards = [
   // 10.10's map (events/seasonx.js): Dusty Depot's lab and Retail Row's Rift Zone.
   { id: "riftZones1010", kind: "dated", dated: "riftZones1010", seasons: [10], name: "Dusty Depot's lab and Retail Row", builds: "10.10", ranges: [[7955722, 7955722]], always: true,
     key: "retailRow", endOfKey: true, startLabel: "Retail Row appears", endLabel: "Retail Row leaves",
-    about: "10.10's map changes the calendar picks in Athena_POI_Foundations: Dusty Depot's lab in four stages as 10.00's (VLB_1 on 4 August 2019 to VLB_4 on 14 August) and Mega Mall becomes Retail Row, the Fiends' Rift Zone (RBVA, from Update v10.10's 14 August to the season's end). Tilted Town is 10.10's map itself, with no calendar name. A match keeps what it started with. 🟡 00:00 UTC on the wiki's days." }
+    about: "10.10's map changes the calendar picks in Athena_POI_Foundations: Dusty Depot's lab at its fourth stage (VLB_4) and Mega Mall becomes Retail Row, the Fiends' Rift Zone (RBVA), both Update v10.10's (14 August 2019), so up from the replay's first day as 10.10 came mid-season, on to the season's end. Tilted Town is 10.10's map itself, with no calendar name. A match keeps what it started with." }
 ];
 export const eventCard = (id) => eventCards.find((card) => card.id === id);
 

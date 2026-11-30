@@ -105,11 +105,12 @@ test("10.10's lobby is Season X's", () => {
   assert.deepEqual(eventCard("seasonXLobby").ranges, [[7658179, 7955722]]);
 });
 
-test("10.10's map: the lab as 10.00's, Retail Row's Rift Zone from 14 August, no Tilted Town calendar name", () => {
+test("10.10's map: the lab's fourth stage and Retail Row's Rift Zone from the lap's first day, no Tilted Town calendar name", () => {
   withConfig(seasonX, () => {
     const types = (iso, build = v1010) => typesOf(inBuild(build, () => riftZonesStates(at(iso)))).sort();
-    assert.deepEqual(types("2019-08-05T12:00:00Z"), [dustyDepotLab(1)]);
-    assert.deepEqual(types("2019-08-07T12:00:00Z"), [dustyDepotLab(2)]);
+    assert.deepEqual(types("2019-08-01T00:00:00Z"), [dustyDepotLab(4), retailRow].sort(), "10.10 shipped with both");
+    assert.deepEqual(types("2019-08-07T12:00:00Z"), [dustyDepotLab(4), retailRow].sort());
+    assert.deepEqual(types("2019-08-07T12:00:00Z", v1000), [dustyDepotLab(2), tiltedTown].sort(), "10.00 as it was");
     assert.deepEqual(types("2019-08-20T12:00:00Z"), [dustyDepotLab(4), retailRow].sort());
     assert.deepEqual(types("2019-10-01T12:00:00Z"), [dustyDepotLab(4), retailRow].sort());
     assert.deepEqual(types("2019-08-20T12:00:00Z", v1000), [dustyDepotLab(4), tiltedTown].sort(), "10.00 as it was");

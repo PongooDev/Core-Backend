@@ -267,8 +267,9 @@ const blockBuilds1010 = [["2019-08-01", "Rallred Valley, by BobbyMcSwanson"], ["
 const urgentMission3At = Date.parse("2019-08-15T00:00:00.000Z");
 const urgentMission4At = Date.parse("2019-08-22T00:00:00.000Z");
 const urgentMission4End = Date.parse("2019-08-30T00:00:00.000Z");
-// 10.10's map (events/seasonx.js): Dusty Depot's lab as 10.00's, and Retail Row's Rift Zone from Update v10.10's 14 August
-// ("A Rift Zone has replaced the Mega Mall POI with Retail Row"; 🟡 on to the season's end: no source dates its close).
+// 10.10's map (events/seasonx.js): Dusty Depot's lab at its fourth stage and Retail Row's Rift Zone, both Update v10.10's
+// (14 August: "A Rift Zone has replaced the Mega Mall POI with Retail Row"; 🟡 on to the season's end: no source dates its
+// close). No 10.10 build ran without them, so on the replay they are up from the lap's first day, as 10.10's Block.
 // The Block's 9.30 rotation (Fortnite Wiki, The Block, Update v9.30) matches the four placed foundations in order.
 // Looming Llama returned June 18 and fills earlier replay days as in 9.20. The dates have no recorded switch hour.
 const blockBuilds930 = [["2019-05-09", "Looming Llama"], ["2019-06-25", "Harmony Hotel"],
@@ -591,12 +592,9 @@ export const datedEvents = [
       step("mission3", "The Leftovers", [urgentMission3, urgentMission3CalendarEvent], urgentMission3At, urgentMission4At),
       step("mission4", "Junk Storm", [urgentMission4, urgentMission4CalendarEvent], urgentMission4At, urgentMission4End)
     ] },
-  { id: "riftZones1010", name: "Season X's map: Dusty Depot's lab and Retail Row (10.10)", season: 10, flag: retailRow, anchor: "retailRow", parts: 4, steps: [
-      step("lab1", "Dusty Depot: the lab inside the grey warehouse", [dustyDepotLab(1)], at10("2019-08-04"), at10("2019-08-06")),
-      step("lab2", "Dusty Depot: the grey warehouse rebuilt", [dustyDepotLab(2)], at10("2019-08-06"), at10("2019-08-08")),
-      step("lab3", "Dusty Depot: the satellite and the second floor", [dustyDepotLab(3)], at10("2019-08-08"), at10("2019-08-14")),
-      step("lab4", "Dusty Depot: the lab updated again", [dustyDepotLab(4)], at10("2019-08-14"), null),
-      step("retailRow", "Retail Row, the Fiends' Rift Zone over Mega Mall", [retailRow], at10("2019-08-14"), null)
+  { id: "riftZones1010", name: "Season X's map: Dusty Depot's lab and Retail Row (10.10)", season: 10, flag: retailRow, anchor: "retailRow", parts: 2, steps: [
+      step("lab4", "Dusty Depot: the lab updated again", [dustyDepotLab(4)], season10FirstDay, null),
+      step("retailRow", "Retail Row, the Fiends' Rift Zone over Mega Mall", [retailRow], season10FirstDay, null)
     ] },
   // 7.20's Ice King (events/icestorm.js): steps that overlap, each a calendar name's own window. Held "before" the event by
   // default (the sphere over Polar Peak and the default modes) until the admin starts it ("Start now", a time, or Epic's
