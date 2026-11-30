@@ -1,0 +1,21 @@
+# Docker Compose for Core Backend: `docker compose up -d`
+name: core-backend
+
+services:
+  core-backend:
+    image: ghcr.io/pongoodev/core-backend:latest
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5595:5595"                  # HTTP, HTTPS and XMPP
+      - "22222:22222/udp"            # the game's region pings
+      - "5060:5060/udp"              # Vivox SIP
+      - "5060:5060/tcp"
+      - "5062-5199:5062-5199/udp"    # Vivox voice (RTP and RTCP)
+    volumes:
+      - core-backend-data:/data      # accounts, profiles, tokens, logs, islands and settings
+    # Extra options are added after the image's own `node src/main.js --data /data --remote-access`:
+    # command: ["--public-address", "203.0.113.10"]
+
+volumes:
+  core-backend-data:

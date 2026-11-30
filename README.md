@@ -204,6 +204,22 @@ panel's Friends page (`http://<host>:5595/admin`) or add `--public-address <ip o
 launcher, point the backend at `http://<host>:5595`. Other options (`config.json` values as command-line options) go
 after the image name too.
 
+With Docker Compose, the repository's `compose.yaml` does the same (image, ports, the `core-backend-data` volume and
+`restart: unless-stopped`):
+
+```
+docker compose up -d
+```
+
+Extra options go in the file's `command:` line (for example `command: ["--public-address", "203.0.113.10"]`); they are
+added after the image's own options. To update to the newest image:
+
+```
+docker compose pull && docker compose up -d
+```
+
+`docker compose up -d --build` builds the image from this checkout instead of pulling it.
+
 ### Local https (buying V-Bucks on 7.00 and later)
 
 The same port also answers https: a connection that starts with a TLS handshake gets https, anything else plain http,
