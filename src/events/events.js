@@ -598,8 +598,8 @@ export const activeStorms = "EventFlag.ActiveStorms";
 // FortnitemaresPhase1 and 2, Outpost, RoadTrip2018 and Spring2019.Phase1 and 2, and 16 more: EventFlag.LobbySeason10
 // (Items/Events/Shared/LobbyBG_Season10, Season X's lobby background, served on 10.00), the two Urgent Missions'
 // EventFlag.Season10_UrgentMission_1 and _2 with their CalendarEvent_ names (events/seasonx.js), and Save the World's
-// EventFlag.Mayday and Mayday.Quests.Phase1 to 10 (Hit the Road: QuestMap2's Season10AQuestData and Mission_Mayday; its
-// mission, quests and tickets aren't served yet, so neither are they). Season X's map names its own changes in
+// EventFlag.Mayday and Mayday.Quests.Phase1 to 10 (Hit the Road: QuestMap2's Season10AQuestData and Mission_Mayday's
+// weekly escort, events/hittheroad.js, PongooDev/CoreV2#773). Season X's map names its own changes in
 // Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors (events/seasonx.js: Dusty Depot's VLB_1 to VLB_4, Tilted
 // Town's RBWW) and the Block's slabs (events/block.js). Season 9's lobby and events end with 9.41.
 //
@@ -607,7 +607,7 @@ export const activeStorms = "EventFlag.ActiveStorms";
 // paks but pakchunk1002): 10.00's 94 and the two new Urgent Missions' EventFlag.Season10_UrgentMission_3 and _4 with their
 // CalendarEvent_ names (The Leftovers and Junk Storm, events/seasonx.js). Its Athena_POI_Foundations drops Tilted Town's
 // select (RBWW: Tilted Town is the map's own from 10.10) and adds Retail Row's Rift Zone (BP_CalendarDynamicPOISelect_0,
-// RBVA); the lab's VLB_1 to VLB_4 are 10.00's. Season X's lobby runs on.
+// RBVA); the lab's VLB_1 to VLB_4 are 10.00's. Season X's lobby and Hit the Road run on.
 export const ltm14DaysOfFortnite = "EventFlag.LTM_14DaysOfFortnite";
 export const ltmWinterDeimos = "EventFlag.LTM_WinterDeimos";
 export const lteFestivus = "EventFlag.LTE_Festivus";
@@ -680,6 +680,11 @@ export const urgentMission2 = "EventFlag.Season10_UrgentMission_2";
 // 10.10's two more (Schedule_BR_S10_Daily_Week03 and _Week04).
 export const urgentMission3 = "EventFlag.Season10_UrgentMission_3";
 export const urgentMission4 = "EventFlag.Season10_UrgentMission_4";
+// Save the World's Hit the Road (10.00, PongooDev/CoreV2#773, events/hittheroad.js): QuestMap2's Season10AQuestData
+// callout (EventCalloutQuestFlag EventFlag.Mayday) and Mission_Mayday's weekly escort (EventFlag.Mayday.Quests.Phase<n>).
+export const hitTheRoad = "HitTheRoad";
+export const hitTheRoadFlag = "EventFlag.Mayday";
+export const hitTheRoadPhase = (phase) => `EventFlag.Mayday.Quests.Phase${phase}`;
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -938,6 +943,10 @@ const events = [
   // 10.00's (above): Season X's lobby background (LobbyBG_Season10), on both of its builds (CL-7658179 on CL-7704164's data),
   // and on 10.10.
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1010 },
+  // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 too: EventFlag.Mayday all along, each week's
+  // escort flag in its week of Season X's replay.
+  { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1010 },
+  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1010 })),
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase2, firstBuild: build820, lastBuild: build851 },

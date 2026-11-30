@@ -1,0 +1,107 @@
+import { getItem } from "../gamedata/items.js";
+import { getQuest } from "../gamedata/quests.js";
+import { findQuestItem } from "../profiles/quests.js";
+import { grant } from "../profiles/progress.js";
+import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase, isEventActive, scheduleEventFlags } from "./events.js";
+import { removeQuests } from "./quests.js";
+
+export { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase };
+
+// Save the World's Hit the Road (10.00: Update v10.00, CL-7658179, 1 August 2019, and CL-7704164, which both play on;
+// 10.10, CL-7955722; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
+// and help Quinn get to the Radio Station to spin her Song of the Summer in this road trip adventure ... If the vehicle
+// loses all of its health the road trip ends, but players earn rewards based on the number of objectives completed. You
+// start the trip without your gear or supplies ... Unlike previous events, Hit the Road uses Power Levels instead of
+// Storm Shield Defense progress to match players to the correct difficulty ... New event quests have also been added to
+// give players a chance to earn even more Hit the Road tickets. Search everything you can for cassette tapes, helping
+// Lars craft the perfect summer mix tape, and earning some Hit the Road event tickets."
+// What the build ships and the backend serves:
+// - the mission, MissionGen_Mayday (MissionInfo_Mayday, Mission_Mayday, Maps/Zones/Events/Mayday2018/Zone_Mayday_2018), in
+//   a theater of its own (world/hittheroad.js), with its zones' Hit the Road Rewards packs (ZCP_Mayday_T01-T08,
+//   cardpacks/contents.js) and the objectives' badges' tickets (maydayBadgeTickets);
+// - the quest map's "Hit the Road" callout (QuestMap2's Season10AQuestData and QuestMapScreen: EventCalloutQuestFlag
+//   EventFlag.Mayday);
+// - the week's escort, EventFlag.Mayday.Quests.Phase1 to 10: Mission_Mayday's SetupWeeklyCharacter takes the first flag
+//   of its WeeklyCharacterEventStringMap the seasonal event manager has active (IsEventFlagActive) as its CharacterSelect
+//   (MaydayCharacters_List): Phase1 Quinn, 2 Crackshot, 3 Penny, 4 Cloaked Star, 5 Quinn Two, 6 Crackshot Final, 7 Penny
+//   Final, 8 Cloaked Star Two, 9 Quinn Final, 10 Beatbot, the Fortnite Wiki's Hit the Road weeks 1 to 10 ("Escort Quinn",
+//   "Escort Crackshot" ... "Escort Beat Bot", "Week N Only");
+// - the event's quests (Quests/Events/Mayday2019, category LTR_Mayday2019), which nothing in the data grants.
+// Its tickets are Road Trip's (AccountResource:EventCurrency_RoadTrip, renamed "Hit the Road Tickets" in 10.00's data).
+
+export const hitTheRoadTickets = "AccountResource:eventcurrency_roadtrip";
+
+// Each phase's week on Season X's replay (store/itemshop.js seasonMoment): the season's first day, 1 August 2019, and a
+// week each after it, the last to the season's end. 🟡 00:00 UTC on Thursdays (Epic's weekly 8 PM ET); the wiki gives the
+// weeks' order, not their days.
+export const hitTheRoadWeeks = Array.from({ length: 10 }, (_, index) => ({
+  phase: index + 1, flag: hitTheRoadPhase(index + 1), from: Date.UTC(2019, 7, 1 + 7 * index) }));
+
+// The week Season X's replay stands in now. Reading the clock never starts the replay (as Spring 2019's chapters).
+export function hitTheRoadWeekNow(now = new Date()) {
+  const moment = withoutSeasonStartRecording(() => seasonMoment(now, null, 10)).getTime();
+  return [...hitTheRoadWeeks].reverse().find(({ from }) => moment >= from) ?? hitTheRoadWeeks[0];
+}
+
+// Whether one of the events.js rows of Hit the Road is served now: EventFlag.Mayday all along, each phase in its week.
+export const hitTheRoadFlagServed = (flag, now = new Date()) => flag === hitTheRoadFlag || hitTheRoadWeekNow(now).flag === flag;
+scheduleEventFlags(hitTheRoad, (flag) => hitTheRoadFlagServed(flag));
+
+// The event's quests, given at quest login while it runs (the wiki's "General Quests ... available until the end of the
+// Season"): the daily "Hit the Road" (maydayquest_2019_daily_complete, refreshHitTheRoadDaily), "Ultimate Guide" (every
+// objective once), Eliminate Mist Monsters, Loot Chests, the two flawless runs (no damage to the vehicle, the second at
+// Endgame difficulty: their banners) and the repeatable Epic Mixtape (25 cassette tapes, MaydayQuest_2019_Cassette, its
+// hidden reward itself again).
+export const hitTheRoadQuests = [
+  "maydayquest_2019_completesubmissions",
+  "maydayquest_2019_killmistmonsters",
+  "maydayquest_2019_lootchests",
+  "maydayquest_2019_novehicledamage",
+  "maydayquest_2019_novehicledamage_endgame",
+  "maydayquest_2019_collectcasettes_repeatable"
+];
+export const hitTheRoadDaily = "maydayquest_2019_daily_complete";
+
+// The weekly escort quests (Quests/Events/Mayday2019/Weekly), each "Week N Only", by the character its stat names:
+// MaydayQuest_2019_Complete_Week1 (complete_quinn1) in week 1, _Week4 (complete_crackshot1, Crackshot's first week, the
+// wiki's week 2), and 10.10's _Complete_Penny1 and _CloakedStar1 in weeks 3 and 4. The later characters' stats are in the
+// data, their quests aren't (no build of Core's has them).
+export const hitTheRoadWeeklyQuests = [
+  { phase: 1, questId: "maydayquest_2019_complete_week1" },
+  { phase: 2, questId: "maydayquest_2019_complete_week4" },
+  { phase: 3, questId: "maydayquest_2019_complete_penny1" },
+  { phase: 4, questId: "maydayquest_2019_complete_cloakedstar1" }
+];
+
+export function hitTheRoadEventQuests(now = new Date()) {
+  if (!isEventActive(hitTheRoadFlag)) return [];
+  const { phase } = hitTheRoadWeekNow(now);
+  return [...hitTheRoadQuests, ...hitTheRoadWeeklyQuests.filter((week) => week.phase === phase).map(({ questId }) => questId)]
+    .filter((questId) => getQuest(questId));
+}
+
+// The daily quest, one a UTC day: the day before's goes, finished or not, and the day's is given (🟡 the wiki's "Hit the
+// Road (Daily)"; its quest is an Optional one, so Epic's servers handed out each day's).
+export function refreshHitTheRoadDaily(session, now = new Date()) {
+  if (!isEventActive(hitTheRoadFlag) || !getQuest(hitTheRoadDaily)) return;
+  const tracker = session.profile("profile0");
+  const day = now.toISOString().slice(0, 10);
+  const held = findQuestItem(tracker.profile, hitTheRoadDaily);
+  if (held && (tracker.profile.coreHitTheRoadDay ?? "") === day) return;
+  if (held) removeQuests(tracker, (item) => item.templateId.toLowerCase() === `quest:${hitTheRoadDaily}`);
+  grant(session, `Quest:${hitTheRoadDaily}`, 1);
+  tracker.profile.coreHitTheRoadDay = day;
+}
+
+// The objectives' badges (WorldItem:Mayday_Badge_*, "Hit the Road - Bridge Out Completed" ... "Radio Station Completed",
+// the mission's GrantRewardBadge as each objective and the final defense are won), the notes' "rewards based on the
+// number of objectives completed". No badge carries a reward in the data (Epic's servers gave them), so Core's (🟡):
+// ticketsPerObjective Hit the Road Tickets for each objective and twice that for reaching the radio station.
+export const ticketsPerObjective = 50;
+const isMaydayBadge = (templateId) => /^worlditem:mayday_badge_[a-z]+$/i.test(templateId ?? "");
+export function maydayBadgeTickets(templateId, count) {
+  if (!isMaydayBadge(templateId) || !getItem(hitTheRoadTickets)) return [];
+  const each = /_radiostation$/i.test(templateId) ? 2 * ticketsPerObjective : ticketsPerObjective;
+  return [{ templateId: hitTheRoadTickets, quantity: each * count }];
+}

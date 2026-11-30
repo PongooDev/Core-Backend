@@ -327,6 +327,10 @@ export const eventCards = [
   { id: "seasonXLobby", kind: "build", seasons: [10], name: "Season X lobby", builds: "10.00 – 10.10", ranges: [[7658179, 7955722]],
     about: "Battle Royale's Season X lobby: EventFlag.LobbySeason10 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season10).",
     flags: ["EventFlag.LobbySeason10"] },
+  // 10.00's Save the World Hit the Road (events/hittheroad.js, PongooDev/CoreV2#773).
+  { id: "hitTheRoad", kind: "build", seasons: [10], name: "Hit the Road (Save the World)", builds: "10.00 – 10.10", ranges: [[7658179, 7955722]],
+    about: "Save the World's Season X event: the Hit the Road theater on the world map, a zone for each difficulty from 15 to 140 power, open to every player (power levels, not Storm Shield Defenses), each with its Hit the Road mission every day: escort the hover-truck to the radio station through four random objectives, starting without your gear. Its rewards are the zone's Hit the Road Rewards pack and Hit the Road Tickets for each objective won. The quest map's Hit the Road callout and the event's quests: the daily Hit the Road, Ultimate Guide, Eliminate Mist Monsters, Loot Chests, the two flawless runs (banners) and the repeatable Epic Mixtape (cassette tapes), and each week's escort quest (Quinn in week 1, Crackshot in week 2, on 10.10 Penny and Cloaked Star in weeks 3 and 4). The week's escort is the mission's own: Quinn, Crackshot, Penny, Cloaked Star, then their second runs, Quinn's last and Beatbot, a week each from 1 August 2019 on Season X's replay. 🟡 The theater's layout, the rewards' amounts and the weeks' 00:00 UTC Thursdays are Core's.",
+    flags: ["EventFlag.Mayday", "EventFlag.Mayday.Quests.Phase1"] },
   // 10.00's Block (events/block.js): Tasty Tropics, then Dome Town on Content Update v10.00's day (both in 10.00's paks).
   { id: "block1000", kind: "dated", dated: "block1000", seasons: [10], name: "The Block's community builds (10.00)", builds: "10.00", ranges: [[7658179, 7704164]], always: true,
     key: "slab1", endStep: "slab2", startLabel: "Tasty Tropics goes up", endLabel: "Dome Town goes up",

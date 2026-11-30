@@ -3,6 +3,7 @@ import { eventQuests } from "../../../events/fortnitemares.js";
 import { settleFounderHeroes2018 } from "../../../events/fortnitemares2018.js";
 import { convertEventLeftovers } from "../../../events/leftovers.js";
 import { eventQuestsToRestore, removeEndedEventQuests, startEventRuns } from "../../../events/quests.js";
+import { refreshHitTheRoadDaily } from "../../../events/hittheroad.js";
 import { refreshWargamesDailies } from "../../../events/wargames.js";
 import { startingQuests } from "../../../gamedata/quests.js";
 import { athenaQuestLogin } from "../../../profiles/athena.js";
@@ -49,6 +50,8 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     refreshDailyQuests(session);
     // 9.00's Wargames Daily Challenges, a slot per unlocked zone (events/wargames.js).
     refreshWargamesDailies(session);
+    // 10.00's Hit the Road daily quest (events/hittheroad.js).
+    refreshHitTheRoadDaily(session);
     refreshHeldItems(session);
   }
   if (activeEventFlags().length) notifications.push(eventFlagsNotification());

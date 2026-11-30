@@ -131,6 +131,17 @@ function zoneReward(group, templateId, info) {
     return [...resource("AccountResource:eventcurrency_snowballs", 50 * tier), ...resource("AccountResource:eventcurrency_scaling", 50 * tier),
       ...Object.values(xp).flatMap((id) => resource(id, xpByLevel[Math.min(tier, 6)])), ...one("schematic", null, tier <= 3 ? "r" : tier <= 5 ? "vr" : "sr")];
   }
+  // "Hit the Road Rewards" (ZCP_Mayday_T01-T08, a Hit the Road mission's: world/hittheroad.js), "XP, Event Tickets, Gold,
+  // and an assortment of Rare items, based on how far you get!" How far the road trip got comes with the objectives' badges
+  // (events/hittheroad.js: their Hit the Road Tickets, profiles/badges.js); the pack is the zone's, by its tier (1 at 15
+  // power to 8 at 140). Its contents are Core's (🟡: Epic's servers rolled them), Frostnite's for Hit the Road Tickets: 50
+  // tickets and 50 Gold a tier, hero, survivor and schematic XP as a zone reward pack of the tier's level (capped at 6),
+  // and one schematic, Rare to tier 3, Epic to tier 5, Legendary above.
+  if (group === "zcp_mayday") {
+    const tier = Math.min(Math.max(Number(/_t(\d\d)$/.exec(templateId.toLowerCase())?.[1] ?? info.lootTier ?? 1) || 1, 1), 8);
+    return [...resource("AccountResource:eventcurrency_roadtrip", 50 * tier), ...resource("AccountResource:eventcurrency_scaling", 50 * tier),
+      ...Object.values(xp).flatMap((id) => resource(id, xpByLevel[Math.min(tier, 6)])), ...one("schematic", null, tier <= 3 ? "r" : tier <= 5 ? "vr" : "sr")];
+  }
   return [];
 }
 
@@ -403,6 +414,14 @@ export function rollContents(templateId) {
   if (group.startsWith("cardpack_bronze") || group.startsWith("cardpack_event")) return llama(llamas.cardpack_bronze);
   const wargamesBanner = /^cardpack_wargames_banner_([a-z]+)$/.exec(group);
   if (wargamesBanner) return wargamesBannerOf(wargamesBanner[1]);
+  // 10.00's Hit the Road (events/hittheroad.js): "Hit the Road Event Banner" (CardPack_Mayday2019_Banner_MaydayIconNormal,
+  // 10.10's _MaydayIconHard, "An exclusive homebase banner!"), the flawless runs' quests': BannerIcons' MaydayIconNormal and
+  // MaydayIconHard rows.
+  const maydayBanner = /^cardpack_mayday2019_banner_(maydayicon[a-z]+)$/.exec(group);
+  if (maydayBanner) {
+    const banner = bannerTemplateId(`HomebaseBannerIcon:${maydayBanner[1]}`);
+    return banner ? [{ templateId: banner, quantity: 1 }] : [];
+  }
   if (group.startsWith("zcp_")) return zoneReward(group, templateId, withRarity);
   if (group.startsWith("cacheroll_")) return itemCache(group, templateId);
   if (group.startsWith("cardpack_founders_")) return founders(group);
