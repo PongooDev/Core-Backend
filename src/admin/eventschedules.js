@@ -286,7 +286,7 @@ export const eventCards = [
   // 9.40's and 9.41's Final Showdown (events/finalshowdown.js).
   { id: "finalShowdown", kind: "dated", dated: "finalShowdown", seasons: [9], name: "The Final Showdown (live event)", builds: "9.40 – 9.41", ranges: [[7315705, 7609292]],
     key: "event", startLabel: "The fight starts",
-    about: "Season 9's live event, 20 July 2019 at 2 PM ET (18:00 UTC): the sky platforms' countdown from Update v9.40, the lead-up (in its last 30 minutes the final circle over Pressure Plant and the evening sky, then everyone invincible, weapons and HUDs off), the fight's level streamed in, the fight (the Cattus mech against the Doggus monster, 5 minutes) and the island after it to the season's end. Every Battle Royale match running then plays it, not Creative or Playground. 9.41 came out after it, so on Epic's dates 9.41 has the island after the fight; Start now or a time on the fight's step plays it on 9.40 and 9.41 alike, the steps before it at Epic's spacing: a time a few minutes ahead lets running matches show the countdown's end. Off leaves the island as it was before. 🟡 The countdown's first day (00:00 UTC on 17 July) and the level's half hour aren't recorded.",
+    about: "Season 9's live event. It ran on 9.40, on 20 July 2019 at 18:00 UTC (2 PM ET): the sky platforms' countdown from Update v9.40, the lead-up (in its last 30 minutes the final circle over Pressure Plant and the evening sky, then everyone invincible, weapons and HUDs off), the fight's level streamed in, the fight (the Cattus mech against the Doggus monster, 5 minutes) and the island after it to the season's end. Every Battle Royale match running then plays it, not Creative or Playground. On Epic's dates 9.41 always shows the island after the fight (it came out on 23 July, after the event), whatever the steps below say. To watch the event on 9.40 or 9.41, press Start now (or set a time on the fight's step): it plays the steps before it at Epic's spacing, and a time a few minutes ahead lets running matches show the countdown's end. Off leaves the island as it was before. 🟡 The countdown's first day (00:00 UTC on 17 July) and the level's half hour aren't recorded.",
     flags: ["CDTime", "CVD1", "CVDL", "CVD0", "PCVD"] },
   // 9.00's Save the World Wargames (events/wargames.js, PongooDev/CoreV2#655).
   { id: "wargames", kind: "build", seasons: [9], name: "Wargames (Save the World)", builds: "9.00 – 9.41", ranges: [[6337466, 7609292]],
@@ -435,6 +435,13 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
       return { tone: "on", nowLabel: "before the event", text: "On now: the map before the event (Fortnitemares' Cube Monsters' days, POI0), and the Fortnitemares modes back with it; the Butterfly doesn't play" };
     }
     const state = stepsState(event.steps.map((step) => ({ label: step.label, ...(step.current ?? { startAt: null, endAt: null }) })).filter((step) => step.startAt), nowMs);
+    if (card.id === "finalShowdown" && event.mode === "dates") {
+      // On Epic's dates 9.41 is always served PCVD (events/finalshowdown.js), whatever the 9.40 steps say.
+      const result = datesPrefix(state);
+      const after = "9.41 shows the island after the fight (Start now plays the event on 9.40 and 9.41)";
+      return state.tone === "on" ? { ...result, text: `${result.text}. On 9.41: ${after}` }
+        : { ...result, text: `${result.text}. On 9.41: ${after}`, nowLabel: "the island after the fight", onRanges: [[7609292, 7609292]] };
+    }
     return event.mode === "dates" ? datesPrefix(state) : state;
   };
 

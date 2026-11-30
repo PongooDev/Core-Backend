@@ -174,3 +174,15 @@ test("the Events page's API: the overview's plain words, the one control and wha
     backend.close();
   }
 });
+
+test("the Final Showdown card: on Epic's dates 9.41 is the island after the fight, and Start now plays the event", () => {
+  const showdown = eventCards.find((entry) => entry.id === "finalShowdown");
+  assert.match(showdown.about, /ran on 9\.40, on 20 July 2019 at 18:00 UTC/);
+  assert.match(showdown.about, /9\.41 always shows the island after the fight/);
+  assert.match(showdown.about, /Start now/);
+  const dated = { events: [{ id: "finalShowdown", mode: "dates", modes: ["off", "dates", "custom"], steps: [] }] };
+  const [entry] = eventSchedules({ now: new Date("2026-11-30T00:00:00Z"), dated }).filter((card) => card.id === "finalShowdown");
+  assert.match(entry.state.text, /On 9\.41: 9\.41 shows the island after the fight/);
+  assert.deepEqual(entry.state.onRanges, [[7609292, 7609292]]);
+  assert.equal(entry.state.nowLabel, "the island after the fight");
+});
