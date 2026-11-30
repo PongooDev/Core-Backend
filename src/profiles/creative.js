@@ -399,7 +399,9 @@ export function createNewIsland({ req, tracker, session }, { onLost } = {}) {
   loseDeletedIslands(tracker, { room: maxIslandPlots + maxDeletedIslands - 1, onLost, accountId: session?.accountId });
   const plotItemId = crypto.randomUUID();
   const islandIndex = freeIslandIndex(tracker.profile, type.templateId);
-  tracker.addItem(plotItemId, { templateId: type.templateId, attributes: { islandIndex, item_seen: false }, quantity: 1 });
+  // 🟡 last_used_date now: 10.10's Island Select loads the list's first island after a create, and Core's server lists the
+  // islands by last use (PongooDev/CoreV2 LoadCreativePlots), so the new one is first and loads into the player's rift.
+  tracker.addItem(plotItemId, { templateId: type.templateId, attributes: { islandIndex, item_seen: false, last_used_date: new Date().toISOString() }, quantity: 1 });
   log("Creative", `${session?.accountId ?? ""} made ${type.name} ${islandIndex} (${plotItemId})`);
 }
 

@@ -45,6 +45,8 @@ test("10.10's profile has max_island_plots 50 and one island to start from; the 
     }
     const items = Object.values((await queryCreative(backend.port, player)).items).map((item) => `${item.templateId} ${item.attributes.islandIndex}`).sort();
     assert.deepEqual(items, ["CreativePlot:flatgrid_large 1", "CreativePlot:icelake_large 1", "CreativePlot:temperate_medium 1", "CreativePlot:temperate_medium 2"]);
+    const made = Object.values((await queryCreative(backend.port, player)).items).filter((item) => item.attributes.islandIndex === 2 || item.templateId !== "CreativePlot:temperate_medium");
+    assert.ok(made.every((item) => !Number.isNaN(Date.parse(item.attributes.last_used_date))), "a new island is the most recently used: the Island Select loads it");
 
     for (const templateId of ["CreativePlot:razor_medium", "CreativePlot:featured_temperate_medium1", ""]) {
       const refused = await mcp(backend.port, server, "CreateNewIsland", { templateId }, "dedicated_server");
