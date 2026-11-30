@@ -35,6 +35,7 @@ const v940 = "7315705";
 const v930 = "7095426";
 const userAgent940 = "game=Fortnite, engine=UE4, build=++Fortnite+Release-9.40-CL-7315705";
 const userAgent930 = "game=Fortnite, engine=UE4, build=++Fortnite+Release-9.30-CL-7095426";
+const userAgent1000 = "game=Fortnite, engine=UE4, build=++Fortnite+Release-10.0-CL-7704164";
 const at = (iso) => new Date(iso);
 const withConfig = (config, run) => {
   configureEvents(config);
@@ -201,6 +202,11 @@ test("9.40's endpoints: the career flag's setSubgroup and the team tokens, the g
       [[one.accountId, true], [two.accountId, false]]);
     const old = await call("GET", `/api/v1/players/Fortnite/${one.accountId}`, one.token, userAgent930);
     assert.equal(old.body.tokens.includes(flag), false, "9.30 has no flags");
+    // Season X has no Arena, but its stats page still reads the flag token (Core-Backend #460).
+    const seasonX = await call("GET", `/api/v1/players/Fortnite/${one.accountId}`, one.token, userAgent1000);
+    assert.ok(seasonX.body.tokens.includes(flag), JSON.stringify(seasonX.body));
+    const seasonXTeam = await call("GET", `/api/v1/players/Fortnite/tokens?teamAccountIds=${one.accountId}`, one.token, userAgent1000);
+    assert.deepEqual(seasonXTeam.body.accounts, [{ accountId: one.accountId, tokens: [flag] }]);
 
     const unknown = await call("GET", "/fortnite/api/storefront/v2/gift/check_eligibility/recipient/nobody940/offer/core_x", one.token);
     assert.equal(unknown.status, 400, "an offer that isn't in the store");

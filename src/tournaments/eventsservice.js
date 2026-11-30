@@ -115,10 +115,12 @@ export const subgroupTokensOf = (accountId, build, arena = arenaProvider()) => (
   ? Object.entries(arena?.subgroups?.(accountId) ?? {}).map(([name, value]) => subgroupToken(name, value)) : []);
 
 // FEventsServicePlayer. On a build with the Arena (8.20 on, #420) it holds the player's division tokens and their Hype
-// (persistentScores, which 8.20's reader has: CL-5625478 "persistentScores"; 7.40's has none), the build's season's (#442),
-// and from 9.40 their subgroups' (above).
+// (persistentScores, which 8.20's reader has: CL-5625478 "persistentScores"; 7.40's has none), the build's season's (#442).
+// From 9.40 it holds their subgroups' (above) with or without the Arena: Season X (10.00 on) has no Arena LTM of Core's,
+// and 10.20's flag reader still takes the GroupIdentity_GeoIdentity_ token (0xffff8009cdb671f0, image base
+// 0xffff8009ca1a0000; Core-Backend #460).
 export const eventsPlayerOf = (accountId, gameId = eventsGameId, build = null, arena = arenaProvider()) => {
-  if (!hasArena(build)) return { gameId, accountId, tokens: [], pendingPayouts: [], teams: {} };
+  if (!hasArena(build)) return { gameId, accountId, tokens: subgroupTokensOf(accountId, build, arena), pendingPayouts: [], teams: {} };
   const season = arenaSeasonOf(build);
   const { tokens, persistentScores } = arenaPlayerOf(arena?.get?.(accountId, season), season);
   return { gameId, accountId, tokens: [...tokens, ...subgroupTokensOf(accountId, build, arena)], persistentScores, pendingPayouts: [], teams: {} };
