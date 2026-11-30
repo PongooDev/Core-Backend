@@ -11,10 +11,12 @@ import { notifyProfiles } from "../mcp/profile.js";
 // - GET  /core/api/creative/islands?build=           the account's islands and free slots
 // - GET  /core/api/creative/islands/:plotItemId/export   one island as a .coreisland file
 // - POST /core/api/creative/islands/import?build=    a .coreisland file (the body as is) made a new island of the account
+// - PUT  /core/api/creative/islands/:plotItemId/active-version  {version: n | null}: the version the island's code serves
+//   (Update v10.10's lock, which Epic's website set: services/links/islands.js setActiveVersion)
 export const islandImportPath = "/core/api/creative/islands/import";
 
 export function coreIslandRoutes(context) {
-  const { tokens, accounts } = context;
+  const { tokens, accounts, islandLinks } = context;
   const router = express.Router();
   const base = "/core/api/creative/islands";
   router.use(base, requireAuth(tokens));
@@ -48,6 +50,21 @@ export function coreIslandRoutes(context) {
     } catch (error) {
       failed(res, error);
     }
+  });
+
+  router.put(`${base}/:plotItemId/active-version`, express.json(), (req, res) => {
+    const account = playerOf(req, res);
+    if (!account) return;
+    const link = islandLinks?.ofIsland?.(account.id, req.params.plotItemId);
+    if (!link) return sendError(res, 404, "errors.com.epicgames.creative.island_not_published", "That island isn't published");
+    const version = req.body?.version ?? null;
+    if (version !== null && !Number.isInteger(version)) {
+      return sendError(res, 400, "errors.com.epicgames.validation.validation_failed", "version is a version number, or null for the newest");
+    }
+    if (!islandLinks.setActiveVersion(link.mnemonic, version)) {
+      return sendError(res, 404, "errors.com.epicgames.creative.version_not_found", `${link.mnemonic} has no version ${version}`);
+    }
+    res.json(listIslands(context, account, buildOf(req)));
   });
 
   // The body is read whole before any refusal, so the answer never cuts off an upload in progress.

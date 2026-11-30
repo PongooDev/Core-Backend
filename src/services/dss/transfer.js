@@ -5,12 +5,13 @@ import zlib from "node:zlib";
 import { buildVersions, versionOf } from "../../builds/detect.js";
 import { inBuild, onTheServer } from "../../builds/context.js";
 import { log } from "../../log.js";
-import { creativeEntitled, playerPlotType, playerPlotTypes, plotItem, plotsOf, settleCreativePlots } from "../../profiles/creative.js";
+import { activePlots, createdPlotType, creativeEntitled, freeIslandIndex, hasIslandSelect, isDeletedPlot, loseDeletedIslands, maxDeletedIslands, maxIslandPlots,
+  maxPlotsOf, playerPlotType, playerPlotTypes, plotItem, plotsOf, settleCreativePlots } from "../../profiles/creative.js";
 import { creativeProfileBuild } from "../../profiles/ids.js";
 import { openSession } from "../../profiles/session.js";
 import { maxTagline, maxTitle } from "../links/islands.js";
 import { creativeChangelist, islandFileOf, islandFolder, islandInfoFile, islandPreviousFile, lockIdleMs, maxIslandBytes, readIslandInfo,
-  readIslandSave, saveIslandInfo, storeIsland } from "./dss.js";
+  readIslandSave, removeIslandFiles, saveIslandInfo, storeIsland } from "./dss.js";
 
 // 🟡 Core's own: a player's Creative island as one portable file, to take it from one Core backend to another
 // (Core-Launcher #21). Islands on the same backend are shared with island codes (services/links/islands.js); a file moves
@@ -37,6 +38,13 @@ import { creativeChangelist, islandFileOf, islandFolder, islandInfoFile, islandP
 // int16, in the 7.00 to 7.40 SDKs) and the record class grows from build to build (0x148 bytes on 7.00, 0x400 on 7.40), and
 // Epic's islands were kept from update to update, so a newer build reads an older island; an older build isn't known to
 // read a newer one, so an import is refused where the importing player's build is older than the island's.
+//
+// 10.10 (CL-7955722, Update v10.10's Island Select, profiles/creative.js islandSelectBuild): a player has up to 50
+// islands of any of the sixteen types, made and deleted in game, with a Deleted Islands tab. There an import makes a new
+// island of the file's type (as the Island Select's Create would) instead of filling a free slot, within the same limit
+// and losing the oldest deleted islands the same way; the list shows each island's deleted state, its code's versions and
+// the version the code serves (the owner's lock, PUT .../:plotItemId/active-version, services/core/islands.js). An
+// export carries no deleted state or code: an imported island is a new, unpublished one. Older builds keep their slots.
 export const islandFileFormat = "core-island";
 export const islandFileVersion = 1;
 export const islandFileExtension = ".coreisland";
@@ -113,7 +121,10 @@ function islandsView(context, account, target) {
     return {
       plotItemId, templateId: item.templateId, islandIndex: item.attributes?.islandIndex ?? null,
       name: typeName(type, item.attributes?.islandIndex), islandName: item.attributes?.islandName ?? "",
-      title: state.link?.title ?? state.info.imported?.title ?? "", published: state.link ? state.link.mnemonic : null,
+      title: state.link?.title ?? state.info.imported?.title ?? item.attributes?.title ?? "", published: state.link ? state.link.mnemonic : null,
+      publishedVersion: state.link ? state.link.version : null, activeVersion: state.link ? state.link.activeVersion ?? null : null,
+      versions: state.link ? context.islandLinks?.versionsOf?.(state.link) ?? [] : [],
+      deleted: isDeletedPlot(item), deletedAt: isDeletedPlot(item) ? item.attributes.deleted_at : null,
       saved: state.saved, size: state.saved ? state.info.size ?? fs.statSync(islandFileOf(context.dataDir, state.island)).size : 0,
       updated: state.saved ? state.info.updated ?? null : null, inUse: state.inUse, free: state.free,
       build: source ? { changelist: source.changelist, version: versionOf(source.changelist), from: source.from } : null,
@@ -122,6 +133,13 @@ function islandsView(context, account, target) {
     };
   }).sort((a, b) => playerPlotTypes.indexOf(playerPlotType(a.templateId)) - playerPlotTypes.indexOf(playerPlotType(b.templateId)) || (a.islandIndex ?? 0) - (b.islandIndex ?? 0));
   const entitled = creativeEntitled(openSession(profiles, account.id, { setUp: false }));
+  if (target && hasIslandSelect(target)) {
+    const active = islands.filter((island) => !island.deleted).length;
+    const limit = profile ? maxPlotsOf(profile) : maxIslandPlots;
+    return { accountId: account.id, displayName: account.displayName, build: target, buildVersion: versionOf(target), maxFileBytes: maxIslandFileBytes,
+      islandSelect: true, islands, slots: [{ templateId: "", name: "Islands", limit, islands: active, free: entitled ? Math.max(0, limit - active) : 0,
+        firstBuild: String(playerPlotTypes.at(-1).firstBuild), firstVersion: versionOf(String(playerPlotTypes.at(-1).firstBuild)) }] };
+  }
   const slots = playerPlotTypes.filter((type) => !target || Number(target) >= type.firstBuild).map((type) => {
     const ofType = islands.filter((island) => island.templateId.toLowerCase() === type.templateId.toLowerCase());
     const missing = entitled ? Math.max(0, type.count - ofType.length) : 0;
@@ -166,8 +184,8 @@ export function exportIsland(context, account, plotItemId) {
     island: {
       type: type.templateId,
       name: clean(item.attributes?.islandName, maxIslandName),
-      title: clean(state.link?.title ?? state.info.imported?.title, maxTitle),
-      description: clean(state.link?.tagline ?? state.info.imported?.description, maxTagline),
+      title: clean(state.link?.title ?? state.info.imported?.title ?? item.attributes?.title, maxTitle),
+      description: clean(state.link?.tagline ?? state.info.imported?.description ?? item.attributes?.introduction, maxTagline),
       meta: knownMeta(state.info.meta)
     },
     save: { compression: "gzip", size: save.length, sha256: crypto.createHash("sha256").update(save).digest("hex"), data: compressed.toString("base64") }
@@ -250,8 +268,11 @@ export function importIsland(context, account, contents, { build = null, notify 
   if (requested !== null && Number(requested) < creativeProfileBuild) {
     throw refuse(400, "creative_unavailable", `Creative islands need Fortnite 7.00 or later; your build is ${buildLabel(requested)}`);
   }
-  const target = requested ?? String(newestBuild());
+  // Without a build (the admin panel's import): the build the player last played when it loads the file, as the island's
+  // slots or 10.10's new island are that build's, else the newest.
   const fileLabel = buildLabel(file.build);
+  const lastBuild = creativeChangelist(account?.lastBuild);
+  const target = requested ?? (lastBuild && Number(lastBuild) >= Math.max(Number(file.build), file.type.firstBuild) ? lastBuild : String(newestBuild()));
   if (Number(target) < file.type.firstBuild) {
     throw refuse(400, "island_type_unavailable", `This island is a ${file.type.name}, which Creative has from ${buildLabel(file.type.firstBuild)} on; your build is ${buildLabel(target)}`);
   }
@@ -262,6 +283,7 @@ export function importIsland(context, account, contents, { build = null, notify 
   }
   // On the importing player's build, as their game's first look at the creative profile would: an entitled account gets
   // the islands it is due (profiles/creative.js), then the import takes the lowest free one of its type.
+  if (hasIslandSelect(target)) return importAsNewIsland(context, account, file, target, notify);
   return onTheServer(() => inBuild(target, () => {
     const session = openSession(profiles, account.id);
     settleCreativePlots(session);
@@ -294,5 +316,41 @@ export function importIsland(context, account, contents, { build = null, notify 
     const name = typeName(file.type, islandIndex);
     log("Creative", `${account.displayName} imported an island into ${name} (${plotItemId}, was ${slot.island.plotItemId}): ${file.save.length} bytes from ${fileLabel}${file.title ? `, "${file.title}"` : ""}`);
     return { plotItemId, templateId: slot.item.templateId, islandIndex, name, title: file.title, build: { changelist: file.build, version: versionOf(file.build) } };
+  }));
+}
+
+// 10.10's import: a new island of the file's type, as the Island Select's Create makes one (profiles/creative.js
+// createNewIsland), with the file's title as its own (the Description tab's title, its name in the Island Select).
+function importAsNewIsland(context, account, file, target, notify) {
+  const { profiles, dataDir } = context;
+  return onTheServer(() => inBuild(target, () => {
+    const session = openSession(profiles, account.id);
+    const onLost = ({ plotItemId }) => removeIslandFiles(dataDir, { owner: account.id, plotItemId });
+    settleCreativePlots(session, new Date(), { onLost });
+    const tracker = session.profile("creative");
+    if (!createdPlotType(file.type.templateId, target)) {
+      throw refuse(400, "island_type_unavailable", `${file.type.name} isn't one of ${buildLabel(target)}'s island types`);
+    }
+    const active = activePlots(tracker.profile).length;
+    if (active >= maxPlotsOf(tracker.profile)) {
+      throw refuse(409, "island_limit_reached", `${account.displayName} has ${active} islands, the most there can be (${maxPlotsOf(tracker.profile)}). Delete one in game (My Island, Island Select), then import again`);
+    }
+    loseDeletedIslands(tracker, { room: maxIslandPlots + maxDeletedIslands - 1, onLost, accountId: account.id });
+    const plotItemId = crypto.randomUUID();
+    const island = { owner: account.id, plotItemId };
+    const info = {};
+    storeIsland(dataDir, island, info, file.save, file.meta, file.build);
+    info.imported = { at: new Date().toISOString(), title: file.title, description: file.description };
+    saveIslandInfo(dataDir, island, info);
+    const islandIndex = freeIslandIndex(tracker.profile, file.type.templateId);
+    const attributes = { islandIndex, item_seen: false };
+    if (file.title.length >= 3) attributes.title = file.title;
+    if (file.description) attributes.introduction = file.description;
+    tracker.addItem(plotItemId, { templateId: file.type.templateId, attributes, quantity: 1 });
+    session.commit();
+    notify(session);
+    const name = typeName(file.type, islandIndex);
+    log("Creative", `${account.displayName} imported an island as ${name} (${plotItemId}): ${file.save.length} bytes from ${buildLabel(file.build)}${file.title ? `, "${file.title}"` : ""}`);
+    return { plotItemId, templateId: file.type.templateId, islandIndex, name, title: file.title, build: { changelist: file.build, version: versionOf(file.build) } };
   }));
 }

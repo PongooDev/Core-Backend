@@ -103,6 +103,9 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   their FNames' initialisers (0x148B40 to 0x148C00) reference the FNames (0x5A39E40 to 0x5A39E70); no wrapper in 7.40,
 //   so no code there sends them. Their sibling SetCreativePlotMetadata (in SetCreativePlotIslandName's place) has no
 //   wrapper either, but Core's gameserver sends it from its restored UpdateCreativePlotData (server.js).
+//   10.10 (CL-7955722) has the wrappers and its server sends the first three (MakeNewCreativePlot_Implementation 0x12A0D90
+//   and the others are intact), so they are answered as server commands there (server.js, profiles/creative.js);
+//   Core's gameserver sends UpdatePlotPublishInfo after its publish.
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {

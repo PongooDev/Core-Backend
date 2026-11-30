@@ -49,11 +49,11 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir }
   router.get("/links/api/:namespace/mnemonic/:mnemonic", requireAuth(tokens), (req, res) => {
     const link = activeLink(req.params.mnemonic);
     if (!link) return noLink(res, req.params.mnemonic);
-    res.json(linkJson(link));
+    res.json(linkJson(link, islandLinks.servedVersion(link, req.query.v)));
   });
 
   router.get("/links/api/:namespace/author/:accountId", requireAuth(tokens), (req, res) => {
-    res.json((islandLinks?.byAuthor(req.params.accountId) ?? []).filter((link) => activeLink(link.mnemonic)).map(linkJson));
+    res.json((islandLinks?.byAuthor(req.params.accountId) ?? []).filter((link) => activeLink(link.mnemonic)).map((link) => linkJson(link, islandLinks.servedVersion(link))));
   });
 
   // CreateLink: the server's publish of the player's island.
@@ -152,7 +152,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir }
     const seen = new Set();
     const results = entries.filter((entry) => !seen.has(entry.mnemonic) && seen.add(entry.mnemonic))
       .map((entry) => ({ link: activeLink(entry.mnemonic), sortDate: entry.sortDate }))
-      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link), sortDate: entry.sortDate }));
+      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link)), sortDate: entry.sortDate }));
     res.json({ results: results.slice(0, limit), hasMore: results.length > limit });
   });
   router.put(`${favorites}/:mnemonic`, requireAuth(tokens), (req, res) => {
@@ -201,7 +201,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir }
     const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 100));
     const results = readHistory(req.params.accountId)
       .map((entry) => ({ link: activeLink(entry.mnemonic), sortDate: entry.sortDate }))
-      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link), sortDate: entry.sortDate }));
+      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link)), sortDate: entry.sortDate }));
     res.json({ results: results.slice(0, limit), hasMore: results.length > limit });
   });
   router.delete(`${history}/:mnemonic`, requireAuth(tokens), (req, res) => {

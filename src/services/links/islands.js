@@ -101,6 +101,38 @@ export function createIslandLinkStore(dataDir) {
     return link;
   }
 
+  // The versions of a link still on disk, oldest first.
+  const versionsOf = (link) => {
+    if (!link) return [];
+    const versions = [];
+    for (let version = 1; version <= link.version; version++) if (fs.existsSync(publicFile(link.accountId, link.mnemonic, version))) versions.push(version);
+    return versions;
+  };
+  // The version a code answers (see linkJson): a requested one that is on disk, else the owner's active version while its
+  // file is there, else the newest.
+  function servedVersion(link, requested = null) {
+    if (!link) return null;
+    const asked = Number.parseInt(requested, 10);
+    if (Number.isInteger(asked) && asked >= 1 && asked <= link.version && fs.existsSync(publicFile(link.accountId, link.mnemonic, asked))) return asked;
+    const active = link.activeVersion;
+    if (Number.isInteger(active) && active >= 1 && active <= link.version && fs.existsSync(publicFile(link.accountId, link.mnemonic, active))) return active;
+    return link.version;
+  }
+  // The owner's lock (Update v10.10: "The owner of a published code can lock their island code so players only access the
+  // specified version by default", on Epic's website): `version` a version on disk, or null for the newest. Returns the
+  // link, or null when the version isn't one of it.
+  function setActiveVersion(mnemonic, version) {
+    const link = get(mnemonic);
+    if (!link) return null;
+    if (version !== null && !versionsOf(link).includes(version)) return null;
+    if (version === null) delete link.activeVersion;
+    else link.activeVersion = version;
+    link.updated = new Date().toISOString();
+    save();
+    log("Creative", `Island ${link.mnemonic} ${version === null ? "serves its newest version" : `is locked to version ${version}`}`);
+    return link;
+  }
+
   // {title?, tagline?, active?}: an admin's change to a link.
   function update(mnemonic, changes) {
     const link = get(mnemonic);
@@ -183,7 +215,7 @@ export function createIslandLinkStore(dataDir) {
   }
 
   return { get, list, byAuthor, ofIsland, fileOf, publish, update, remove, publicFile, featured, activeFeatured, setFeatured, suggested,
-    setSuggestionSchedule, repickSuggested };
+    setSuggestionSchedule, repickSuggested, versionsOf, servedVersion, setActiveVersion };
 }
 
 // The suggested islands' schedule: the weekday (0 Sunday to 6 Saturday) and hour (UTC) each week's pick starts.
@@ -214,8 +246,10 @@ function shuffled(items) {
   return copy;
 }
 
-// A link as the links service answers it (the fields 7.10's serializer reads, with the rest of Epic's link answer).
-export function linkJson(link) {
+// A link as the links service answers it (the fields 7.10's serializer reads, with the rest of Epic's link answer), at
+// `version` (default its newest). 10.10's QueryLinkByMnemonic asks /api/`namespace/mnemonic/`mnemonic?v=%d for a version
+// ("Querying link Mnemonic=%s Version=%d", a code typed as "<code>?v=<n>", "%s?v=%d"), else the link's active one.
+export function linkJson(link, version = link.version) {
   return {
     namespace: linksNamespace,
     accountId: link.accountId,
@@ -227,9 +261,9 @@ export function linkJson(link) {
       tagline: link.tagline ?? "",
       locale: link.locale || "en",
       islandType: link.islandType,
-      _filePath: publicIslandPath(link.accountId, link.mnemonic, link.version)
+      _filePath: publicIslandPath(link.accountId, link.mnemonic, version)
     },
-    version: link.version,
+    version,
     active: link.active !== false,
     disabled: link.active === false,
     created: link.created,

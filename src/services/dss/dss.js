@@ -127,6 +127,16 @@ export function readIslandSave(dataDir, island) {
   }
   return null;
 }
+// Every file of an island (its save, record, previous version, checkpoint and the admin's backups): an island 10.10's
+// Deleted Islands tab lost for good (profiles/creative.js loseDeletedIslands).
+export function removeIslandFiles(dataDir, island) {
+  const checkpoint = { ...island, checkpoint: true };
+  for (const file of [islandFileOf(dataDir, island), islandInfoFile(dataDir, island), islandPreviousFile(dataDir, island),
+    islandFileOf(dataDir, checkpoint), islandInfoFile(dataDir, checkpoint), islandPreviousFile(dataDir, checkpoint)]) {
+    fs.rmSync(file, { force: true });
+  }
+  fs.rmSync(path.join(islandFolder(dataDir, island.owner), `${island.plotItemId}.backups`), { recursive: true, force: true });
+}
 export function readIslandInfo(dataDir, island) {
   try {
     return JSON.parse(fs.readFileSync(islandInfoFile(dataDir, island), "utf8"));

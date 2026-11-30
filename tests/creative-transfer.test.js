@@ -247,7 +247,8 @@ test("an import takes the lowest free slot of its type, up to the type's limit; 
     assert.equal(Buffer.from(exported.body.save.data, "base64").length > 0, true);
     const other = await userLogin(backend.port, "IslandReceiver21");
     await plotsOf(backend.port, other, agentOf(v720, "7.20"));
-    const adminImport = await admin(`/accounts/${other.accountId}/creative/import`, JSON.stringify(exported.body));
+    // The player's 7.20 (without a build, a player who never played gets the newest build's: 10.10's new island).
+    const adminImport = await admin(`/accounts/${other.accountId}/creative/import?build=${v720}`, JSON.stringify(exported.body));
     assert.equal(adminImport.status, 200, JSON.stringify(adminImport.body));
     assert.equal(adminImport.body.imported.islandIndex, 1);
     assert.equal(adminImport.body.islands.find((island) => island.plotItemId === adminImport.body.imported.plotItemId).save.size, "into the reset slot".length);

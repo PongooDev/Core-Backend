@@ -6,7 +6,8 @@ import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
 import { advanceAthenaObjectives } from "../../../profiles/athena.js";
 import { clearEndedFrostniteRun, noteFrostniteRunEnded } from "../../../events/frostnite2018.js";
-import { modifyPlotPermissions, setLastUsedPlot, setPlotMetadata } from "../../../profiles/creative.js";
+import { createNewIsland, deleteIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata, updatePlotPublishInfo } from "../../../profiles/creative.js";
+import { removeIslandFiles } from "../../dss/dss.js";
 import { grantBadgeRewards } from "../../../profiles/badges.js";
 import { grantItemCacheRewards } from "../../../profiles/itemcaches.js";
 import { abortDisintegration, depositPostResources, disintegrateItems, fabricateItem } from "../../../profiles/fabricator.js";
@@ -239,6 +240,12 @@ export const serverCommands = {
   ModifyCreativePlotPermissions: modifyPlotPermissions,
   // 7.40's (CL-5046157) SetCreativePlotMetadata, an island's title and description (PongooDev/CoreV2#545).
   SetCreativePlotMetadata: setPlotMetadata,
+  // 10.10's (CL-7955722) Island Select (profiles/creative.js islandSelectBuild): the server's MakeNewCreativePlot,
+  // DestroyCreativePlot and RestoreCreativePlot send these; UpdatePlotPublishInfo is Core's gameserver's after a publish.
+  CreateNewIsland: (args) => createNewIsland(args, { onLost: ({ plotItemId }) => removeIslandFiles(args.context.dataDir, { owner: args.session.accountId, plotItemId }) }),
+  DeleteIsland: deleteIsland,
+  RestoreDeletedIsland: restoreDeletedIsland,
+  UpdatePlotPublishInfo: updatePlotPublishInfo,
   // A player's first time in a theater: the server sends it while theater0's player_loadout still says bPlayerIsNew, and
   // won't save that profile until it doesn't (UFortMcpProfileWorld::IsSafeToSave checks CachedPlayerLoadout).
   InitializeTheater({ tracker, profileId }) {

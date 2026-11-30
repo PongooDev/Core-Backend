@@ -5,7 +5,8 @@ import express from "express";
 import { versionOf } from "../builds/detect.js";
 import { sendError } from "../errors.js";
 import { log } from "../log.js";
-import { creativeReplayDay, daysUntilIslandsForEveryone, plotItem, plotsOf } from "../profiles/creative.js";
+import { creativeReplayDay, daysUntilIslandsForEveryone, plotItem, plotsOf, setPublishInfo } from "../profiles/creative.js";
+import { openSession } from "../profiles/session.js";
 import { islandFileOf, islandFolder, lockIdleMs, maxIslandBytes, readIslandInfo, saveIslandInfo, storeIsland } from "../services/dss/dss.js";
 import { exportIsland, importIsland, IslandTransferError, maxIslandFileBytes } from "../services/dss/transfer.js";
 import { notifyProfiles } from "../services/mcp/profile.js";
@@ -39,6 +40,7 @@ export function creativeAdminRoutes(context) {
 
   const linkView = (link) => ({
     ...linkJson(link), title: link.title, tagline: link.tagline, plotItemId: link.plotItemId, size: link.size ?? null,
+    activeVersion: link.activeVersion ?? null, versions: islandLinks.versionsOf(link),
     publishedBy: link.publishedBy ?? "player", authorName: nameOf(link.accountId), featuredSlot: islandLinks.featured().indexOf(link.mnemonic)
   });
   const suggestionView = () => {
@@ -91,14 +93,19 @@ export function creativeAdminRoutes(context) {
     res.json(overview());
   });
 
-  // {title?, tagline?, active?}: a published island's title, tagline or on/off.
+  // {title?, tagline?, active?, activeVersion?}: a published island's title, tagline, on/off or the version its code serves
+  // (a version number, or null for the newest: Update v10.10's version lock, services/links/islands.js).
   router.post("/admin/api/creative/links/:mnemonic", (req, res) => {
     const link = islandLinks.get(req.params.mnemonic);
     if (!link) return notFound(res, `Island ${req.params.mnemonic}`);
-    const { title, tagline, active } = req.body ?? {};
+    const { title, tagline, active, activeVersion } = req.body ?? {};
     if (title !== undefined && (typeof title !== "string" || title.trim().length < 3 || title.trim().length > maxTitle)) return invalid(res, `A title is 3 to ${maxTitle} characters`);
     if (tagline !== undefined && (typeof tagline !== "string" || tagline.length > maxTagline)) return invalid(res, `A description is at most ${maxTagline} characters`);
     if (active !== undefined && typeof active !== "boolean") return invalid(res, "active must be true or false");
+    if (activeVersion !== undefined && activeVersion !== null && !islandLinks.versionsOf(link).includes(activeVersion)) {
+      return invalid(res, `${link.mnemonic} has no version ${activeVersion} on disk`);
+    }
+    if (activeVersion !== undefined) islandLinks.setActiveVersion(link.mnemonic, activeVersion);
     islandLinks.update(link.mnemonic, { title, tagline, active });
     log("Creative", `Island ${link.mnemonic} changed by the admin${active === undefined ? "" : active ? " (on)" : " (off)"}`);
     res.json(overview());
@@ -131,6 +138,12 @@ export function creativeAdminRoutes(context) {
     if (!fs.existsSync(file)) return invalid(res, "That island has never been saved");
     const link = islandLinks.publish({ accountId: account.id, creatorName: publisherOf(account.id, settings.get())?.code ?? account.displayName,
       plotItemId, islandType: plot.templateId, title, tagline, contents: fs.readFileSync(file), by: "admin" });
+    // The plot's code and version, as the server's UpdatePlotPublishInfo sets them after a player's publish (10.10's
+    // Island Select shows them).
+    const session = openSession(profiles, account.id, { setUp: false });
+    setPublishInfo(session.profile("creative"), plotItemId, link.mnemonic, link.version);
+    session.commit();
+    notifyProfiles(context, session);
     res.json({ ...overview(), published: linkView(link) });
   });
 

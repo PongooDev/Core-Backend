@@ -9,6 +9,7 @@ import { isKnownProfile } from "../../profiles/ids.js";
 import { settleCreativePlots } from "../../profiles/creative.js";
 import { lockTimeout } from "../../profiles/locks.js";
 import { settleCloudSaves } from "../../profiles/outposts.js";
+import { removeIslandFiles } from "../dss/dss.js";
 import { openSession, storedProfileId } from "../../profiles/session.js";
 import { adminCommands, clientCommands } from "./commands/index.js";
 import { publicCommands, serverCommands } from "./commands/server.js";
@@ -143,7 +144,9 @@ function runCommand(commands, context, {
     if (storedId === "profile0" || profileId === "metadata") settleCloudSaves(session);
     // 7.00's Creative islands, once the account may have them (profiles/creative.js): whoever asks for the profile first,
     // the player's lobby or a Creative server, finds them.
-    if (profileId === "creative") settleCreativePlots(session);
+    if (profileId === "creative") {
+      settleCreativePlots(session, new Date(), { onLost: ({ plotItemId }) => removeIslandFiles(dataDir, { owner: req.params.accountId, plotItemId }) });
+    }
     const tracker = session.profile(profileId);
     const notifications = [];
     // Some server commands change several players at once (EarnScore); each other player gets their own session.

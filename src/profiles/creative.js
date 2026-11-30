@@ -211,19 +211,88 @@ export const playerPlotTypes = [
   { templateId: tropicalPlotTemplateId, count: 1, firstBuild: tropicalIslandsBuild, name: "Tropical Island" },
   { templateId: riversEdgePlotTemplateId, count: 1, firstBuild: tropicalIslandsBuild, name: "Rivers Edge Island" },
   { templateId: meadowPlotTemplateId, count: 1, firstBuild: meadowIslandBuild, name: "Meadow Island" },
-  { templateId: canyonPlotTemplateId, count: 1, firstBuild: canyonIslandBuild, name: "Canyon Island" }
+  { templateId: canyonPlotTemplateId, count: 1, firstBuild: canyonIslandBuild, name: "Canyon Island" },
+  // 10.10's (CL-7955722) own: only made with the Island Select's Create (CreateNewIsland, below), never given.
+  { templateId: "CreativePlot:icelake_large", count: 0, firstBuild: 7955722, name: "Ice Lake Island" },
+  { templateId: "CreativePlot:desert_large_02", count: 0, firstBuild: 7955722, name: "Wasteland Island" },
+  { templateId: "CreativePlot:volcano_large_02", count: 0, firstBuild: 7955722, name: "Caldera Island" },
+  { templateId: "CreativePlot:kevin_large", count: 0, firstBuild: 7955722, name: "Kevin Floating Island" },
+  { templateId: "CreativePlot:flatgrid_large", count: 0, firstBuild: 7955722, name: "Grid Island" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;
 const plotSets = (build = currentBuild()) => playerPlotTypes.filter((type) => type.templateId === plotTemplateId || Number(build) >= type.firstBuild);
 
+// Update v10.10's (CL-7955722) Island Select: "Create up to 50 islands", from the sixteen island types it lists (Temperate,
+// Meadow, Arctic, Frosty Fortress, Ice Lake, Canyon, Wasteland, Tropical, Rivers Edge, Volcano, Sandbar, Caldera, Kevin
+// Floating, Black Glass, Grid and The Block: the sixteen FortCreativeRealEstatePlotItemDefinitions of 10.10's
+// /Game/Playgrounds/Items/Plots with bIsAvailableToUsers and a player island's {islandIndex} name; Razor_Medium, Loki_*,
+// Temperate_Small and the Featured ones aren't), and its Deleted Islands tab. 10.10's server sends the commands itself:
+// AFortPlayerControllerAthena's MakeNewCreativePlot_Implementation (0x12A0D90), DestroyCreativePlot_ (0x1293720) and
+// RestoreCreativePlot_ (0x12AB490) are intact and send UFortMcpProfileCreative's CreateNewIsland {templateId} (wrapper
+// 0x1E95200, NAME_CreateNewIsland), DeleteIsland {plotItemId} (0x1E954E0) and RestoreDeletedIsland {plotItemId} (0x1E96550)
+// on McpDedicatedServerCommandUrl, then ClientBroadcastOn*CreativePlotFinished. The limit is the server's: its
+// IsAtPlotLimit (0x129FEB0) reads the profile's max_island_plots stat (0x189CAC0, 1 when the stat is missing) into the
+// replicated MaxPlotCount and counts the CreativePlot items whose deleted_at is FDateTime::MaxValue (missing or null:
+// the item template's deleted_at, 0x17513A0, and the item loader 0x1743F30). A deleted island is its item with deleted_at
+// set; it is restored with deleted_at removed.
+// 🟡 "Once you have 50 islands and 5 deleted islands, the oldest deleted islands are permanently lost each time you create
+// a new island": at most 55 plots are kept, and a create that would make more first loses the oldest deleted ones. The
+// notes' "can be recovered for a limited time" gives no length: 30 days here, after which a deleted island is lost the
+// next time the profile is opened.
+export const islandSelectBuild = 7955722;
+export const maxIslandPlots = 50;
+export const maxDeletedIslands = 5;
+export const deletedIslandDays = 30;
+export const hasIslandSelect = (build = currentBuild()) => Number(build) >= islandSelectBuild;
+export const isDeletedPlot = (item) => typeof item?.attributes?.deleted_at === "string" && item.attributes.deleted_at !== "";
+// Lowest island number free among the account's islands of a type (deleted ones keep theirs).
+export const freeIslandIndex = (profile, templateId) => {
+  const used = new Set(plotsOf(profile).filter(([, item]) => String(item.templateId).toLowerCase() === templateId.toLowerCase())
+    .map(([, item]) => Number(item.attributes?.islandIndex)));
+  let index = 1;
+  while (used.has(index)) index++;
+  return index;
+};
+// The deleted islands that are lost now: past deletedIslandDays, then the oldest beyond what `room` leaves (the plots kept
+// at most, less any about to be made). Each goes from the profile and onLost({plotItemId, item}) removes its files.
+export function loseDeletedIslands(tracker, { now = new Date(), room = maxIslandPlots + maxDeletedIslands, onLost = () => {}, accountId = "" } = {}) {
+  const plots = plotsOf(tracker.profile);
+  const deleted = plots.filter(([, item]) => isDeletedPlot(item))
+    .sort(([, a], [, b]) => String(a.attributes.deleted_at).localeCompare(String(b.attributes.deleted_at)));
+  const expired = deleted.filter(([, item]) => now.getTime() - Date.parse(item.attributes.deleted_at) > deletedIslandDays * 86_400_000);
+  const lost = new Set(expired.map(([plotItemId]) => plotItemId));
+  for (const [plotItemId] of deleted) {
+    if (plots.length - lost.size <= room) break;
+    lost.add(plotItemId);
+  }
+  for (const plotItemId of lost) {
+    const item = tracker.profile.items[plotItemId];
+    tracker.removeItem(plotItemId);
+    if (tracker.profile.stats.attributes.last_used_plot === plotItemId) tracker.removeStat("last_used_plot");
+    onLost({ plotItemId, item });
+    log("Creative", `${accountId || "An account"}'s deleted island ${plotItemId} (${item.templateId}) is lost for good`);
+  }
+  return lost.size;
+}
+
 // The account's islands, once it is entitled, on 7.00 and later: four, from 7.10 four Arctic islands and two Blocks, from
 // 7.20 a Frosty Fortress, from 8.20 a Sandbar, a Volcano and a Black Glass island, from 8.30 a Tropical and a Rivers Edge
-// island, from 9.00 a Meadow island, and from 9.20 a Canyon island.
+// island, from 9.00 a Meadow island, and from 9.20 a Canyon island. From 10.10 the player makes their own (above): the
+// profile gets max_island_plots, keeps the islands it has, loses its expired deleted ones (onLost, loseDeletedIslands),
+// and 🟡 an account with no island at all gets one Island to start from.
 // Returns how many were given.
-export function settleCreativePlots(session, now = new Date()) {
+export function settleCreativePlots(session, now = new Date(), { onLost } = {}) {
   if (!hasCreative() || !creativeEntitled(session, now)) return 0;
   const tracker = session.profile("creative");
+  if (hasIslandSelect()) {
+    if (tracker.profile.stats.attributes.max_island_plots !== maxIslandPlots) tracker.setStat("max_island_plots", maxIslandPlots);
+    loseDeletedIslands(tracker, { now, onLost, accountId: session.accountId });
+    if (plotsOf(tracker.profile).length) return 0;
+    tracker.addItem(crypto.randomUUID(), { templateId: plotTemplateId, attributes: { islandIndex: 1, item_seen: false }, quantity: 1 });
+    log("Creative", `${session.accountId}: their first Creative island given (10.10's Island Select makes the others)`);
+    return 1;
+  }
   let given = 0;
   for (const { templateId, count } of plotSets()) {
     const have = plotsOf(tracker.profile).filter(([, item]) => String(item.templateId).toLowerCase() === templateId.toLowerCase());
@@ -254,6 +323,9 @@ export function setLastUsedPlot({ req, tracker }) {
   const plotItemId = String(req.body?.plotItemId ?? "");
   if (!plotItem(tracker.profile, plotItemId)) throw plotNotFound(plotItemId);
   if (tracker.profile.stats.attributes.last_used_plot !== plotItemId) tracker.setStat("last_used_plot", plotItemId);
+  // 10.10's item loader reads last_used_date (the Island Select's FCreativeIslandData LastLoadedDate); 🟡 set here, where
+  // the server reports the load.
+  if (hasIslandSelect()) tracker.setItemAttribute(plotItemId, "last_used_date", new Date().toISOString());
 }
 
 // ModifyCreativePlotPermissions {permission, accountIds} (dedicated server; sub_C97DA0 through 0x15B5410): who may build on
@@ -303,3 +375,70 @@ export function setPlotMetadata({ req, tracker }) {
 }
 // The profile's third command, SetCreativePlotIslandName {plotItemId, islandName} (client), has no sender in 7.00 (only its
 // FName's initialiser references it: services/mcp/commands/index.js), so it stays unknown and islandName stays "".
+
+// 10.10's Island Select commands (dedicated server; see islandSelectBuild). onLost removes a lost island's files.
+const islandRefused = (code, message, vars = []) => new McpError(`errors.com.epicgames.fortnite.${code}`, message, vars);
+export const activePlots = (profile) => plotsOf(profile).filter(([, item]) => !isDeletedPlot(item));
+export const maxPlotsOf = (profile) => Number(profile.stats.attributes.max_island_plots ?? 1);
+// A plot template id as the server sends it (UFortCreativeRealEstatePlotItemDefinition's template id, "CreativePlot:<name>",
+// or the bare name), if it is a player island type of this build.
+export function createdPlotType(templateId, build = currentBuild()) {
+  const name = String(templateId ?? "").replace(/^CreativePlot:/i, "");
+  const type = playerPlotType(`CreativePlot:${name}`);
+  return type && Number(build) >= type.firstBuild ? type : null;
+}
+
+// CreateNewIsland {templateId}: a new island of that type, numbered after the account's others of it.
+export function createNewIsland({ req, tracker, session }, { onLost } = {}) {
+  const type = createdPlotType(req.body?.templateId);
+  if (!type) throw islandRefused("item_not_found", `${String(req.body?.templateId ?? "")} isn't an island type`, [String(req.body?.templateId ?? "")]);
+  const active = activePlots(tracker.profile).length;
+  if (active >= maxPlotsOf(tracker.profile)) {
+    throw islandRefused("island_limit_reached", `Too many islands (${active} of ${maxPlotsOf(tracker.profile)})`, [String(maxPlotsOf(tracker.profile)), String(active)]);
+  }
+  loseDeletedIslands(tracker, { room: maxIslandPlots + maxDeletedIslands - 1, onLost, accountId: session?.accountId });
+  const plotItemId = crypto.randomUUID();
+  const islandIndex = freeIslandIndex(tracker.profile, type.templateId);
+  tracker.addItem(plotItemId, { templateId: type.templateId, attributes: { islandIndex, item_seen: false }, quantity: 1 });
+  log("Creative", `${session?.accountId ?? ""} made ${type.name} ${islandIndex} (${plotItemId})`);
+}
+
+// DeleteIsland {plotItemId}: the island goes to the Deleted Islands tab.
+export function deleteIsland({ req, tracker, session }) {
+  const plotItemId = String(req.body?.plotItemId ?? "");
+  const plot = plotItem(tracker.profile, plotItemId);
+  if (!plot) throw plotNotFound(plotItemId);
+  if (isDeletedPlot(plot)) throw islandRefused("island_already_deleted", `Island ${plotItemId} is already deleted`, [plotItemId]);
+  tracker.setItemAttribute(plotItemId, "deleted_at", new Date().toISOString());
+  log("Creative", `${session?.accountId ?? ""} deleted their island ${plotItemId}`);
+}
+
+// RestoreDeletedIsland {plotItemId}: a deleted island back, within the limit.
+export function restoreDeletedIsland({ req, tracker, session }) {
+  const plotItemId = String(req.body?.plotItemId ?? "");
+  const plot = plotItem(tracker.profile, plotItemId);
+  if (!plot) throw plotNotFound(plotItemId);
+  if (!isDeletedPlot(plot)) throw islandRefused("island_not_deleted", `Island ${plotItemId} is not deleted`, [plotItemId]);
+  const active = activePlots(tracker.profile).length;
+  if (active >= maxPlotsOf(tracker.profile)) {
+    throw islandRefused("island_limit_reached", `Too many islands (${active} of ${maxPlotsOf(tracker.profile)})`, [String(maxPlotsOf(tracker.profile)), String(active)]);
+  }
+  tracker.removeItemAttribute(plotItemId, "deleted_at");
+  log("Creative", `${session?.accountId ?? ""} restored their island ${plotItemId}`);
+}
+
+// UpdatePlotPublishInfo {plotItemId, linkCode, linkVersion} (7.40's FName, CL-5046157; 10.10's item loader reads
+// island_code, last_published_version and last_published_date): the island's code and version after the server's publish.
+// Re-publishing keeps the code (services/links/islands.js), so the item gets the same code with a new version.
+export function updatePlotPublishInfo({ req, tracker }) {
+  const plotItemId = String(req.body?.plotItemId ?? "");
+  if (!plotItem(tracker.profile, plotItemId)) throw plotNotFound(plotItemId);
+  const linkCode = String(req.body?.linkCode ?? "").slice(0, 32);
+  const linkVersion = Number.isInteger(req.body?.linkVersion) ? req.body.linkVersion : Number.parseInt(req.body?.linkVersion, 10) || 0;
+  setPublishInfo(tracker, plotItemId, linkCode, linkVersion);
+}
+export function setPublishInfo(tracker, plotItemId, linkCode, linkVersion, now = new Date()) {
+  tracker.setItemAttribute(plotItemId, "island_code", linkCode);
+  tracker.setItemAttribute(plotItemId, "last_published_version", linkVersion);
+  tracker.setItemAttribute(plotItemId, "last_published_date", now.toISOString());
+}
