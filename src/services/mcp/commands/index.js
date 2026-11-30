@@ -3,6 +3,7 @@ import { convertLegacyAlterations, respecAlteration, upgradeAlteration } from ".
 import { assignWorkerToSquad } from "./AssignWorkerToSquad.js";
 import { assignWorkerToSquadBatch } from "./AssignWorkerToSquadBatch.js";
 import { bulkEquipBattleRoyaleCustomization } from "./BulkEquipBattleRoyaleCustomization.js";
+import { challengeBundleLevelUp } from "./ChallengeBundleLevelUp.js";
 import { claimCollectedResources } from "./ClaimCollectedResources.js";
 import { claimDifficultyIncreaseRewards } from "./ClaimDifficultyIncreaseRewards.js";
 import { claimImportFriendsReward } from "./ClaimImportFriendsReward.js";
@@ -113,6 +114,7 @@ export const clientCommands = {
   AssignWorkerToSquad: assignWorkerToSquad,
   AssignWorkerToSquadBatch: assignWorkerToSquadBatch,
   BulkEquipBattleRoyaleCustomization: bulkEquipBattleRoyaleCustomization,
+  ChallengeBundleLevelUp: challengeBundleLevelUp,
   ClaimCollectionBookPageRewards: claimCollectionBookPageRewards,
   ClaimCollectionBookRewards: claimCollectionBookRewards,
   ClaimCollectedResources: claimCollectedResources,

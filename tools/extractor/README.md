@@ -668,6 +668,16 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   `cardpacks.json` (the 2nd Year Birthday Llama), `characters.json` (Birthday Brigade Jonesy), `collectionbook.json`,
   `alterations.json`, `fabricator.json`, `banners.json`, `homebasenodes.json` (the Storm Shield Defense 10 hero loadouts),
   `dailyrewards.json` and `upgrades.json` change; `world.json` is 9.30's. The overlay is a full one against Cert.
+  10.00's (CL-7704164, Content Update v10.00) is `4.23.0-7704164+++Fortnite+Release-10.00` (no `Build.version`; the build
+  folder is `windows-10.00`, with `FortniteGame` at its top) with 9.41's full data (Cert's files with `gamedata/7609292`
+  applied) as the fifth argument and the main key FModel's settings hold for its build folder. Its keyed paks are
+  pakchunk1000 to 1003, of which the keychain opens all but 1000. Extractor change: Season X's Missions name two more
+  `QuestUnlockType`s, ChallengesCompletedToUnlock and BundleLevelup, written as `unlockType`/`unlockValue` like
+  DaysFromEventStart, and a `BundleCompletionRewards` step's `bBundlePrestige` is written as `prestige`. Against 9.41
+  `athena.json` (146 more cosmetics and one gone, `eid_majorlazerdance`; AthenaSeason10; the Missions, Urgent Missions
+  and Season X style schedules), `items.json`, `quests.json`, `cardpacks.json`, `characters.json`, `collectionbook.json`,
+  `alterations.json`, `banners.json`, `expeditions.json`, `fabricator.json`, `homebasenodes.json`, `inventory.json`,
+  `objectivestats.json`, `squads.json`, `transmog.json`, `upgrades.json` and `world.json` change. CL-7658179 (Update v10.00) has no paks here.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

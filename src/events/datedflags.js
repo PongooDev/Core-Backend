@@ -4,7 +4,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
-  finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel } from "./events.js";
+  finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2 } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -36,6 +36,14 @@ export const fourteenDaysSummerCalendarEvent = "CalendarEvent_Season9_14DaysOfSu
 export const overtime941CalendarEvent = "CalendarEvent_Season9_Overtime";
 // 9.41's Schedule_Birthday2019_BR (the 2nd Birthday Challenges) the same way.
 export const birthday941CalendarEvent = "CalendarEvent_Anniversary2019_BR";
+// 10.00's Urgent Missions' schedules (Schedule_BR_S10_Daily_Week01 and _Week02) the same way, each its bundle's flag beside it.
+export const urgentMission1CalendarEvent = "CalendarEvent_Season10_UrgentMission_1";
+export const urgentMission2CalendarEvent = "CalendarEvent_Season10_UrgentMission_2";
+// 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
+// Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
+// (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
+export const dustyDepotLab = (stage) => `VLB_${stage}`;
+export const tiltedTown = "RBWW";
 
 // Season 5's small dated event-flag events, step by step, and the admin's own times for them (Core-Backend #311): 5.21's
 // Tomato Town rift (events/tomatorift.js), 5.30's Cube (events/cube.js; 5.40's and 5.41's too) and 5.40's High Stakes
@@ -73,8 +81,11 @@ export const season8EndDay = Date.parse("2019-05-09T00:00:00.000Z");
 // Season 9's replay: its 84 days, 9 May to 31 July 2019 (store/itemshop-season9.json; Season 10 began 1 August).
 export const season9FirstDay = Date.parse("2019-05-09T00:00:00.000Z");
 export const season9EndDay = Date.parse("2019-08-01T00:00:00.000Z");
+// Season X's replay: its 73 days, 1 August to 12 October 2019 (store/itemshop-season10.json; The End on 13 October).
+export const season10FirstDay = Date.parse("2019-08-01T00:00:00.000Z");
+export const season10EndDay = Date.parse("2019-10-13T00:00:00.000Z");
 const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, season6EndDay], 7: [season7FirstDay, season7EndDay],
-  8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay] };
+  8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay] };
 export const datedSeasonOf = (event) => event.season ?? 5;
 const daysOf = (event) => seasonDays[datedSeasonOf(event)];
 // The replay's moment now for an event's season: momentNowMs is that moment (ms), or a function of the season that gives it.
@@ -218,6 +229,26 @@ const blockBuilds920 = [["2019-05-09", "Firebase Omega, by DrDoofenschmerz"], ["
 // v9.40's day), Llama Sphinx on 24 July (Update v9.41's; 9.40's paks already have it, as 9.20's had Mythical Mayhem), on to
 // the season's end. 9.40 came out mid-season, so its first build is up from the lap's first day, as 9.30's.
 const blockBuilds940 = [["2019-05-09", "Cordial Courtyard, by GonzoTheWizard"], ["2019-07-24", "Llama Sphinx, by Prudiz"]];
+// 10.00 (CL-7704164): Athena_POI_Foundations' SLAB_1 streams Athena/Maps/Block/10_00's Block_25x25_TastyTropics, SLAB_2
+// Block_25x25_DomeTown, SLAB_3 and SLAB_4 the blank Block (not served); BP_SlabScripting as 9.41's. The Fortnite Wiki's The
+// Block: W4term2lon's Block on 1 August 2019 (Update v10.00, Season X's first day), "Dome Town" by Okyt on 6 August (Content
+// Update v10.00), on to the season's end (🟡 the wiki's next build, 14 August, isn't in 10.00's paks). CL-7658179 (no paks
+// here) plays its dates too.
+const blockBuilds1000 = [["2019-08-01", "Tasty Tropics, by W4term2lon"], ["2019-08-06", "Dome Town, by Okyt"]];
+// 10.00's Urgent Missions (events/seasonx.js): the Fortnite Wiki's B.R.U.T.E. Squad Missions, "available from August 2nd
+// 2019 to August 8th 2019", and Shootout At Sundown Missions, "from August 8th 2019 to August 15th 2019" (🟡 00:00 UTC,
+// the end the day after the last).
+const urgentMission1At = Date.parse("2019-08-02T00:00:00.000Z");
+const urgentMission2At = Date.parse("2019-08-08T00:00:00.000Z");
+const urgentMission2End = Date.parse("2019-08-16T00:00:00.000Z");
+// 10.00's map changes (events/seasonx.js), the Fortnite Wiki's Dusty Depot: "A small laboratory and a chalkboard were added
+// inside the grey warehouse" on 4 August 2019 (VLB_1: Int_b), "The exterior of the grey warehouse, as well as the interior
+// was updated" on 6 August (VLB_2: Ext_b, Int_c), "Another satellite was added ... a second floor and more computers" on
+// 8 August (VLB_3: Ext_b, Int_d) and "updated again" on 14 August (VLB_4: Int_d; Update v10.10's day, 10.00's paks
+// already have it), each the lab's stage to the next (the select loads its first key whose event is active); Tilted Town
+// (RBWW: LF_Athena_POI_50x53_RBWW, Athena_POI_City_003, and Neo Tilted's actors hidden) from Content Update v10.00, 6
+// August, to Gotham City's 21 September (Update v10.31's; the wiki's Tilted Town). 🟡 00:00 UTC each, no hours recorded.
+const at10 = (date) => Date.parse(`${date}T00:00:00.000Z`);
 // The Block's 9.30 rotation (Fortnite Wiki, The Block, Update v9.30) matches the four placed foundations in order.
 // Looming Llama returned June 18 and fills earlier replay days as in 9.20. The dates have no recorded switch hour.
 const blockBuilds930 = [["2019-05-09", "Looming Llama"], ["2019-06-25", "Harmony Hotel"],
@@ -515,6 +546,22 @@ export const datedEvents = [
     steps: blockSteps(blockBuilds930) },
   { id: "block940", name: "The Block's community builds (9.40, 9.41)", season: 9, flag: blockSlab(1), anchor: "slab1", parts: 2, modes: blockModes,
     steps: blockSteps(blockBuilds940) },
+  { id: "block1000", name: "The Block's community builds (10.00)", season: 10, flag: blockSlab(1), anchor: "slab1", parts: 2, modes: blockModes,
+    steps: blockSteps(blockBuilds1000) },
+  // 10.00's Urgent Missions (events/seasonx.js): one step each, its flag and its schedule's calendar event.
+  { id: "urgentMissions1000", name: "the Urgent Missions (10.00)", season: 10, flag: urgentMission1, anchor: "mission1", parts: 2,
+    challenges: "Schedule_BR_S10_Daily_Week01", steps: [
+      step("mission1", "B.R.U.T.E. Squad", [urgentMission1, urgentMission1CalendarEvent], urgentMission1At, urgentMission2At),
+      step("mission2", "Shootout At Sundown", [urgentMission2, urgentMission2CalendarEvent], urgentMission2At, urgentMission2End)
+    ] },
+  // 10.00's map (events/seasonx.js): Dusty Depot's lab, stage by stage, and Tilted Town.
+  { id: "riftZones1000", name: "Season X's map: Dusty Depot's lab and Tilted Town (10.00)", season: 10, flag: tiltedTown, anchor: "tiltedTown", parts: 4, steps: [
+      step("lab1", "Dusty Depot: the lab inside the grey warehouse", [dustyDepotLab(1)], at10("2019-08-04"), at10("2019-08-06")),
+      step("lab2", "Dusty Depot: the grey warehouse rebuilt", [dustyDepotLab(2)], at10("2019-08-06"), at10("2019-08-08")),
+      step("lab3", "Dusty Depot: the satellite and the second floor", [dustyDepotLab(3)], at10("2019-08-08"), at10("2019-08-14")),
+      step("lab4", "Dusty Depot: the lab updated again", [dustyDepotLab(4)], at10("2019-08-14"), null),
+      step("tiltedTown", "Tilted Town, the Wild West Rift Zone", [tiltedTown], at10("2019-08-06"), at10("2019-09-21"))
+    ] },
   // 7.20's Ice King (events/icestorm.js): steps that overlap, each a calendar name's own window. Held "before" the event by
   // default (the sphere over Polar Peak and the default modes) until the admin starts it ("Start now", a time, or Epic's
   // dates on the replay); its storm switches Solo, Duos and Squads to the Ice Storm's (events/ltms.js fromIceStorm).

@@ -105,7 +105,9 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "teamSplashdown", "tagSquads", "tagSolo", "useWithCareDuos", "teamRumbleSiphon", "buildersParadiseSquads", "loadoutSwapSquads",
   "headshotsDuos", "heavyMetalSquads", "powerUpSolo", "strategicStructuresSquads", "teamRumbleLava", "leaveNoneBehindDuos", "rumbleSquads",
   "stormChasers", "tankBattleSquads",
-  "highExplosivesSeason9Squads", "sneakySilencersSeason9Solo", "classicSeason9Squads", "catchSeason9Squads", "blitzSeason9Squads"];
+  "highExplosivesSeason9Squads", "sneakySilencersSeason9Solo", "classicSeason9Squads", "catchSeason9Squads", "blitzSeason9Squads",
+  // 10.00's (CL-7704164) Team Rumble and Arsenal.
+  "teamRumbleSeasonX", "arsenalSeasonX"];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
 // which those builds' shipped lobbies offer. A settings file from before them (matchmakingModesRevision under 1) kept them
 // off only because that was the default, so they are turned on once.
@@ -137,6 +139,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "teamSplashdown", "tagSquads", "tagSolo", "useWithCareDuos", "teamRumbleSiphon", "buildersParadiseSquads", "loadoutSwapSquads",
   "headshotsDuos", "heavyMetalSquads", "powerUpSolo", "strategicStructuresSquads", "teamRumbleLava", "leaveNoneBehindDuos", "rumbleSquads",
   "stormChasers", "tankBattleSquads",
+  // 10.00's Team Rumble, the large team mode its shipped lobby offers.
+  "teamRumbleSeasonX",
   // The Arena's tiles (Core-Backend #423): shown until an admin hides one.
   "arenaSolo", "arenaDuos"];
 export const matchmakingModesRevision = 1;

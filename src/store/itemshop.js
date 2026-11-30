@@ -208,6 +208,12 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // and Team Mech emotes, the Cyber Karate pair (Tsuki and her partner), Bachii, Mika, World Warrior with her wrap, the Squared
 // wrap, Mello Mallets and four emotes (1,134 of 1,184); 9.30's days are as they were. 9.41 (CL-7609292) has 9.40's cosmetics
 // (its athena data is 9.40's but four Neon Lines quests), so its shop is 9.40's.
+//
+// 10.00 (CL-7704164; CL-7658179 on its data) is Season X, with its own shop the same way: Epic's of Season X, day by day
+// from its first day, 1 August 2019, to its last, 12 October 2019 (itemshop-season10.json, the same wiki pages, which
+// from 28 August use the ShopTabC2 tabs; a day split in two pages from its Part 1), replayed in a 73-day cycle from the
+// day 10.00 is first served. Its items are those 10.00's data has (766 of the 1,017 the pages list); the later updates'
+// (Major Lazer, the B.R.U.T.E. pair, Gutbomb, Hothouse...) wait for their builds' data.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
@@ -217,7 +223,7 @@ const readHistory = (file) => {
 const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("itemshop-season2.json"),
   3: readHistory("itemshop-season3.json"), 4: readHistory("itemshop-season4.json"), 5: readHistory("itemshop-season5.json"),
   6: readHistory("itemshop-season6.json"), 7: readHistory("itemshop-season7.json"),
-  8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json") };
+  8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json"), 10: readHistory("itemshop-season10.json") };
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
@@ -238,8 +244,8 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // cycle, and re-anchoring it would jump their shops and countdowns), unless an admin sets its start too. With no
 // recorder (no settings store), Season 2 also keeps its history's first day. Season 3 starts the same way, on the day
 // 3.0 is first served, Season 4 on the day 4.0 is, Season 5 on the day 5.0 is, Season 6 on the day 6.00 is, Season 7
-// on the day 7.00 is, Season 8 on the day 8.00 is, and Season 9 on the day 9.00 is.
-const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9];
+// on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, and Season X on the day 10.00 is.
+const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 let seasonStartRecorder = null;
 let recordSeasonStarts = true;
 export function configureSeasonStarts(recorder) {

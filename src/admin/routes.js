@@ -217,7 +217,9 @@ const eventBuilds = [
   { version: "9.21", cl: 6922310, event: "Season 9 lobby, the Fortbytes, Beyond the Stellar Horizon, Horde Rush's challenges" },
   { version: "9.30", cl: 7095426, event: "Season 9 lobby, the Fortbytes, Beyond the Stellar Horizon, the 14 Days of Summer" },
   { version: "9.40", cl: 7315705, event: "Season 9 lobby, the Fortbytes, Beyond the Stellar Horizon, the Jetpack, the 2nd Birthday" },
-  { version: "9.41", cl: 7609292, event: "Season 9 lobby, the Fortbytes, Beyond the Stellar Horizon, the Overtime Challenges, the 2nd Birthday" }
+  { version: "9.41", cl: 7609292, event: "Season 9 lobby, the Fortbytes, Beyond the Stellar Horizon, the Overtime Challenges, the 2nd Birthday" },
+  { version: "10.00", cl: 7658179, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab" },
+  { version: "10.00", cl: 7704164, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab, Tilted Town" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

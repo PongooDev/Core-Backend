@@ -126,6 +126,8 @@ const b921 = 6922310;
 const b930 = 7095426;
 const b940 = 7315705;
 const b941 = 7609292;
+const b10000 = 7658179;
+const b1000 = 7704164;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -393,6 +395,12 @@ export const season4FlagGroups = [
     flag("Anniversary2019_BR", [b941, b941], "The 2nd Birthday Challenges (Schedule_Birthday2019_BR: 10 matches, dance at 10 Birthday Cakes, outlast 500, 50 health or shield from cake; all 4 for the Birthday Slice pickaxe) and the Birthday Cakes; from 25 to 31 July 2019"),
     flag("BirthdayBattleBus2nd", [b941, b941], "The 2nd Birthday Battle Bus (BR_Decor_BirthdayBus_2nd; with Anniversary2019_BR)"),
     flag("WorldCupBattleBus", [b941, b941], "The World Cup Battle Bus (BR_Decor_WorldCupBus; 9.41's bus while the birthday's isn't)")
+  ] },
+  // 10.00's Urgent Missions (Athena/Items/ChallengeBundleSchedules/Season10/UrgentMissions, events/seasonx.js): served by
+  // their dates on Season X's replay, or always or never by their switches.
+  { id: "urgentMissions1000", name: "Battle Royale: the Urgent Missions (10.00)", flags: [
+    flag("Season10_UrgentMission_1", [b10000, b1000], "B.R.U.T.E. Squad (Schedule_BR_S10_Daily_Week01: a quest a day for seven days, all seven for the B.R.U.T.E. Squad loading screen; from 2 to 8 August 2019)"),
+    flag("Season10_UrgentMission_2", [b10000, b1000], "Shootout At Sundown (Schedule_BR_S10_Daily_Week02: a quest a day for seven days, all seven for the Shootout At Sundown loading screen; from 8 to 15 August 2019)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

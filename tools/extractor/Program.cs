@@ -1413,7 +1413,11 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
                 // 7.10 (CL 4667333) adds DaysFromEventStart: a quest of an event's bundle that comes UnlockValue days after the
                 // event began (QuestBundle_14DaysOfFortnite: the first with the bundle, one more each day to the fourteenth),
                 // written as unlockType and unlockValue.
-                if (unlock == "DaysFromEventStart")
+                // 10.00 (CL 7704164, Season X) adds the Missions' two: ChallengesCompletedToUnlock, a quest that comes once
+                // UnlockValue of the bundle's quests are done (MissionBundle_S10_01A's fourth at one, the next at two...),
+                // and BundleLevelup, a prestige quest that comes once the bundle has levelled up UnlockValue times (the
+                // BundleCompletionRewards step marked bBundlePrestige, its seventh), both written as unlockType and unlockValue.
+                if (unlock is "DaysFromEventStart" or "ChallengesCompletedToUnlock" or "BundleLevelup")
                 {
                     quest["unlockType"] = unlock;
                     quest["unlockValue"] = info["UnlockValue"]?.GetValue<int>() ?? 0;
@@ -1430,12 +1434,19 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         };
         if (properties["BundleCompletionRewards"] is JsonArray steps)
         {
-            bundle["completionSteps"] = steps.OfType<JsonObject>().Select(step => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+            // 10.00's (CL 7704164) bBundlePrestige marks the step that levels the bundle up (a Mission's seventh: its prestige
+            // quests come, BundleLevelup), written as prestige when set.
+            bundle["completionSteps"] = steps.OfType<JsonObject>().Select(step =>
             {
-                ["count"] = step["CompletionCount"]?.GetValue<int>() ?? -1,
-                ["rewards"] = RewardList(new JsonArray((step["Rewards"]?.AsArray() ?? []).OfType<JsonObject>()
-                    .Where(reward => Enum(reward["RewardType"]) != "NonExportedFakeReward").Select(reward => reward.DeepClone()).ToArray()), assetTypes, giftBoxes: true)
-            }).Where(step => ((List<object>)((SortedDictionary<string, object>)step)["rewards"]).Count > 0).ToList();
+                var entry = new SortedDictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["count"] = step["CompletionCount"]?.GetValue<int>() ?? -1,
+                    ["rewards"] = RewardList(new JsonArray((step["Rewards"]?.AsArray() ?? []).OfType<JsonObject>()
+                        .Where(reward => Enum(reward["RewardType"]) != "NonExportedFakeReward").Select(reward => reward.DeepClone()).ToArray()), assetTypes, giftBoxes: true)
+                };
+                if (step["bBundlePrestige"]?.GetValue<bool>() == true) entry["prestige"] = true;
+                return (object)entry;
+            }).Where(step => ((List<object>)((SortedDictionary<string, object>)step)["rewards"]).Count > 0 || ((SortedDictionary<string, object>)step).ContainsKey("prestige")).ToList();
         }
         challengeBundles[export.Name.ToLowerInvariant()] = bundle;
         if (properties["CalendarEventTag"]?.GetValue<string>() is { Length: > 0 } bundleTag and not "None") bundleEventTags[export.Name.ToLowerInvariant()] = bundleTag;

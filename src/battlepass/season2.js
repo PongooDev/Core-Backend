@@ -86,8 +86,17 @@ import { currentBattlePassConfig } from "./season1.js";
 // and the Fortbytes (Season9_Fortbyte_Schedule, events/fortbytes.js); the free half of the weeks is every player's
 // (Season9_Free_Schedule, SeasonGrantsToEveryone), and its tier 100 Vendetta (Season9_BattleSuit_Schedule). The offers'
 // texts are Core's again, in Season 8's form, from what AthenaSeason9's pass and its first 25 tiers give.
+// Season X's Battle Pass (10.00, CL-7704164) is AthenaSeason10's the same way: 100 tiers, the BRSeason10 storefront, its own
+// display assets (DA_BR_Season10_BattlePass, DA_BR_Season10_BattlePassWithLevels), its own tier offer
+// (BattlePassLevelOfferID AF1B7AC14A5F6A9ED255B88902120757), at Epic's prices (the Fortnite Wiki's Season X: 950 V-Bucks, the
+// bundle 2,800). Its tier 1 Battle Pass rewards give Catalyst and X-Lord, the Missions (Season10_Mission_Schedule, a Mission
+// a week, and Season10_SeasonLevel_Mission_Schedule), the Zero Point challenges (Season10_SeasonX_Schedule) and the seven
+// outfits' style schedules (Season10_<outfit>_Schedule); its tier 100 Ultima Knight. AthenaSeason10 has no
+// SeasonGrantsToEveryone: Season X's Missions are the Battle Pass's (Update v10.00: "Missions ... New Battle Pass
+// feature!"). The offers' texts are Core's again, in Season 9's form, from what AthenaSeason10's pass and its first 25
+// tiers give.
 // The admin panel's Battle Pass tab sets each season's pass and bundle prices (battlepass.season2, .season3, .season4,
-// .season5, .season6, .season7, .season8, .season9).
+// .season5, .season6, .season7, .season8, .season9, .season10).
 export const tierOfferId = "F86AC2ED4B3EA4B2D65EF1B2629572A0";
 export const tierPrice = 150;
 export const bundleTiers = 25;
@@ -96,7 +105,7 @@ export const defaultSeasonTwo = { battlePassPrice: 950, bundlePrice: 2800 };
 // Each season's default prices: Season 3's, Season 4's, Season 5's, Season 6's and Season 7's are Season 2's.
 export const defaultSeasonPrices = { 2: defaultSeasonTwo, 3: { battlePassPrice: 950, bundlePrice: 2800 }, 4: { battlePassPrice: 950, bundlePrice: 2800 },
   5: { battlePassPrice: 950, bundlePrice: 2800 }, 6: { battlePassPrice: 950, bundlePrice: 2800 }, 7: { battlePassPrice: 950, bundlePrice: 2800 },
-  8: { battlePassPrice: 950, bundlePrice: 2800 }, 9: { battlePassPrice: 950, bundlePrice: 2800 } };
+  8: { battlePassPrice: 950, bundlePrice: 2800 }, 9: { battlePassPrice: 950, bundlePrice: 2800 }, 10: { battlePassPrice: 950, bundlePrice: 2800 } };
 
 export function sanitizeSeasonPrices(input, current, defaults = defaultSeasonTwo) {
   const result = { ...defaults, ...(current ?? {}) };
@@ -252,6 +261,24 @@ const season9BundleDescription = [
   "  • Exclusive Weekly Challenges", "  • and more!", "",
   "Play to level up your Battle Pass the rest of the way, up to Vendetta at tier 100. Want it all faster? You can use V-Bucks to buy levels any time!"
 ].join("\r\n");
+const season10PassDescription = [
+  "Season X: Aug 1 - Oct 6", "",
+  "Instantly get these items:",
+  "  • Catalyst Outfit", "  • X-Lord Outfit", "  • 50% Bonus Season Match XP", "  • 60% Bonus Season Friend Match XP",
+  "  • Missions", "",
+  "Play to level up your Battle Pass, unlocking up to 100 tiers of rewards (typically takes 75 to 150 hours of play). Want it all faster? You can use V-Bucks to buy levels any time!",
+  "  • Ultima Knight plus 4 other outfits", "  • Progressive Catalyst, X-Lord and Ultima Knight challenges", "  • 5 Wraps", "  • 2 Music Tracks",
+  "  • 4 Gliders", "  • 4 Contrails", "  • 14 Loading Screens", "  • 1300 V-Bucks",
+  "  • Sprays, Emotes and Emoticons", "  • and more!"
+].join("\r\n");
+const season10BundleDescription = [
+  "Season X: Aug 1 - Oct 6", "",
+  `Instantly get the Battle Pass and ${bundleTiers} tiers.`,
+  "  • Catalyst Outfit", "  • X-Lord Outfit", "  • Tilted Teknique Outfit", "  • Junk Bucket Glider", "  • Cosmic Cleavers Harvesting Tool",
+  "  • Emote Camo Wrap", "  • The Final Showdown Music", "  • 300 V-Bucks", "  • 70% Bonus Season Match XP", "  • 80% Bonus Season Friend Match XP",
+  "  • Missions", "  • and more!", "",
+  "Play to level up your Battle Pass the rest of the way, up to Ultima Knight at tier 100. Want it all faster? You can use V-Bucks to buy levels any time!"
+].join("\r\n");
 const seasonTexts = {
   2: { passOfferId: battlePassOfferId, pass: passDescription, bundle: bundleDescription, bundleAsset: "BattlePass" },
   3: { passOfferId: "core_br_season3_battlepass", pass: season3PassDescription, bundle: season3BundleDescription, bundleAsset: "BattlePassWithLevels" },
@@ -260,7 +287,8 @@ const seasonTexts = {
   6: { passOfferId: "core_br_season6_battlepass", pass: season6PassDescription, bundle: season6BundleDescription, bundleAsset: "BattlePassWithLevels" },
   7: { passOfferId: "core_br_season7_battlepass", pass: season7PassDescription, bundle: season7BundleDescription, bundleAsset: "BattlePassWithLevels" },
   8: { passOfferId: "core_br_season8_battlepass", pass: season8PassDescription, bundle: season8BundleDescription, bundleAsset: "BattlePassWithLevels" },
-  9: { passOfferId: "core_br_season9_battlepass", pass: season9PassDescription, bundle: season9BundleDescription, bundleAsset: "BattlePassWithLevels" }
+  9: { passOfferId: "core_br_season9_battlepass", pass: season9PassDescription, bundle: season9BundleDescription, bundleAsset: "BattlePassWithLevels" },
+  10: { passOfferId: "core_br_season10_battlepass", pass: season10PassDescription, bundle: season10BundleDescription, bundleAsset: "BattlePassWithLevels" }
 };
 
 // The free Season 8 Battle Pass (CoreV2 #757). 7.40's (CL-5046157) Overtime Challenges give Token:Athena_FreeBattlePassToken

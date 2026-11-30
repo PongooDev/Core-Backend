@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows, fourteenDaysCalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, lobbySeason9, ltm14DaysOfSummer, lteBootyBay, lteFestivus, lteS7Overtime, lteS8ExtraCredit, lteS9Overtime, ltm14DaysOfFortnite, ltmAshton, ltmGoose, ltmWinterDeimos, seasonalEventsOn } from "./events.js";
+import { currentEventsConfig, lobbySeason9, ltm14DaysOfSummer, lteBootyBay, lteFestivus, lteS7Overtime, lteS8ExtraCredit, lteS9Overtime, ltm14DaysOfFortnite, ltmAshton, ltmGoose, ltmWinterDeimos, seasonalEventsOn, urgentMission1, urgentMission2 } from "./events.js";
 import { showtimeDay } from "./festivus.js";
 import { overtimeDay } from "./overtime.js";
 import { buccaneersBountyDay } from "./buccaneersbounty.js";
@@ -9,6 +9,7 @@ import { airRoyaleDay } from "./airroyale.js";
 import { endgameDay } from "./endgame.js";
 import { extraCreditDay } from "./extracredit.js";
 import { overtime941Day } from "./overtime941.js";
+import { urgentMissionDay } from "./seasonx.js";
 import { fortbytesDay } from "./fortbytes.js";
 import { fourteenDaysSummerDay } from "./fourteendayssummer.js";
 import { iceStormDay } from "./icestorm.js";
@@ -76,14 +77,16 @@ export function fourteenDaysDay(now = new Date(), changelist = currentBuild(), c
 // (events/overtime.js), 8.30's Buccaneer's Bounty Challenges' (events/buccaneersbounty.js), 8.40's Air Royale
 // Challenges' (events/airroyale.js), 8.50's Endgame Challenges' (events/endgame.js), 8.51's Season 8 Overtime
 // Challenges' (events/extracredit.js), 9.00's Fortbytes' (events/fortbytes.js, the Season 9 lobby's flag) and 9.30's 14 Days
-// of Summer's (events/fourteendayssummer.js) and 9.41's Season 9 Overtime Challenges' (events/overtime941.js) count days; no
-// other event's does.
+// of Summer's (events/fourteendayssummer.js), 9.41's Season 9 Overtime Challenges' (events/overtime941.js) and 10.00's
+// Urgent Missions' (events/seasonx.js, each from its own start) count days; no other event's does.
 const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWinterDeimos.toLowerCase()]: iceStormDay,
   [lteFestivus.toLowerCase()]: showtimeDay, [lteS7Overtime.toLowerCase()]: overtimeDay,
   [lteBootyBay.toLowerCase()]: buccaneersBountyDay, [ltmGoose.toLowerCase()]: airRoyaleDay,
   [ltmAshton.toLowerCase()]: endgameDay, [lteS8ExtraCredit.toLowerCase()]: extraCreditDay,
   [lobbySeason9.toLowerCase()]: fortbytesDay, [ltm14DaysOfSummer.toLowerCase()]: fourteenDaysSummerDay,
-  [lteS9Overtime.toLowerCase()]: overtime941Day };
+  [lteS9Overtime.toLowerCase()]: overtime941Day,
+  [urgentMission1.toLowerCase()]: (now) => urgentMissionDay(urgentMission1, now),
+  [urgentMission2.toLowerCase()]: (now) => urgentMissionDay(urgentMission2, now) };
 export const eventDaysOf = (eventName, now = new Date()) => eventDays[String(eventName ?? "").toLowerCase()]?.(now) ?? null;
 
 export { fourteenDaysCalendarEvent };

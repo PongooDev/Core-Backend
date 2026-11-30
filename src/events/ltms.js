@@ -716,6 +716,22 @@ const build930 = 7095426;
 // 25th": Playlist_Creative_PuppyHugs, 35, 2 × 8, already in 9.40's paks), isn't served: as Downtown Drop's, its
 // PG_Island_GroupMaster_DirectMatch level loads the creator's published island, which isn't in the paks.
 const season9Window = [{ builds: [build900, build941], start: "2019-05-09", end: "2019-08-01" }];
+// 10.00 (CL-7658179, Update v10.00, 1 August 2019, and CL-7704164, Content Update v10.00, 6 August; CL-7658179 plays on
+// CL-7704164's data), Season X's first build. Its 225 playlist assets are 9.41's less Creative's nine CW_Squad_FFA play-only
+// ones, with Creative's Squad_Battle_16_A, _32_A and _32_B (Junkyard Juke, Sky Station Showdown, World Run) added; Team
+// Rumble's (Playlist_Respawn_*) now carry Athena.Playlist.TeamRumble, which Season X's Missions count (build_structures_
+// in_teamrumble...), and Solid Gold's are Solid Gold again. Its DefaultGame.ini's lobby puts Team Rumble
+// (Playlist_Respawn_24) where 9.41's had 50v50, beside Playground and Creative, so Team Rumble is on by default and 50v50
+// is a held Season 9 mode (events/buildplaylists.js). Content Update v10.00's "Limited Time Rotation: Arsenal ... Coming
+// Soon. Team Type: Solos | Respawning: On" is Playlist_Gungame_Reverse (999, "Arsenal", 20 players, parties of 4 in
+// 10.00's asset), served by its Original dates (🟡 no source gives its days: from the Content Update's day to Update
+// v10.10's, 14 August) and off by default. Update v10.00's and Content Update v10.00's Creative LTMs (Junkyard Juke, Sky
+// Station Showdown) load the creators' islands through PG_Island_GroupMaster_DirectMatch, as Prop Hunt, so they aren't
+// served. Season 9's entries end with 9.41: 10.00 is a new season (seasonOf).
+const build10000 = 7658179;
+const build1000 = 7704164;
+const season10Window = [{ builds: [build10000, build1000], start: "2019-08-01", end: "2019-10-13" }];
+const arsenal1000Window = [{ builds: [build1000, build1000], start: "2019-08-06", end: "2019-08-14" }];
 // 9.00's rotation (Update v9.00's "Limited Time Mode Rotation"): 🟡 no source gives its days; from 9.00's day to 9.01's.
 const rotation900Window = [{ builds: [build900, build941], start: "2019-05-09", end: "2019-05-15" }];
 // 9.01's Wick's Bounty (below): the Fortnite Wiki's first days, Squads 16 May, Duos 19 May, Solo 20 May 2019; 🟡 no source
@@ -1023,7 +1039,7 @@ export const ltms = [
   // #314): 5.10's, 5.21's, 5.30's and 6.00's to 6.10's shipped DefaultGame.ini enable Playlist_Playground in the lobby
   // (FrontEndPlaylistData, AdvertiseType Updated), as Epic ran it from 25 July to the season's end, and on through Season
   // 6. 6.01's has the custom options (above): the same playlist, so the same mode here.
-  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build941], seasons: [5, 6, 7, 8, 9], defaultOn: true,
+  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build1000], seasons: [5, 6, 7, 8, 9, 10], defaultOn: true,
     original: [{ builds: [build5100, build541], start: "2018-07-25", end: "2018-09-27" }, ...season6Window, ...season7Window, ...season8Window, ...season9Window],
     teams: "4 Teams × 4", description: "Playground again, with team select: up to four players on up to four teams, respawns, 10x resources, golf carts (Playlist_Playground, 5.10's)." },
   { id: "flyExplosives", name: "Fly Explosives (Squads)", playlistId: 122, playlistName: "Playlist_FlyExplosives_Squads", eventFlag: null, builds: [build510, build510], seasons: [5], newIn: build510,
@@ -1592,6 +1608,13 @@ export const ltms = [
   { id: "teamRumbleSeason9", name: "Team Rumble (Season 9)", playlistId: 280, playlistName: "Playlist_Respawn_24", eventFlag: null, builds: [build9100, build941], seasons: [9],
     original: [{ builds: [build9100, build941], start: "2019-05-22", end: "2019-08-01" }],
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: Season 9's core mode (Playlist_Respawn_24, 9.10's)." },
+  // 10.00's Team Rumble and Arsenal (above).
+  { id: "teamRumbleSeasonX", name: "Team Rumble (Season X)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build10000, build1000], seasons: [10], defaultOn: true,
+    original: season10Window,
+    teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 10.00's lobby ships it in 50v50's place (Playlist_Respawn_24, 10.00's)." },
+  { id: "arsenalSeasonX", name: "Arsenal (Season X)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1000, build1000], seasons: [10],
+    original: arsenal1000Window,
+    teams: "20 Teams × 1", description: "Everyone starts with the same powerful weapon; each elimination gives a slightly weaker one, and the first through every weapon wins; respawn on: Content Update v10.00's limited time rotation (Playlist_Gungame_Reverse, 10.00's)." },
   // 9.20 (CL-6822798, Update v9.20, 6 June 2019). Its 177 playlist assets are 9.10's (every one the same asset but
   // Creative's play-only playlists, Downtown Drop's, Playground V2's, the Fortnite_B_*_G, Lite_* and Gungame_Reverse
   // ones, none served) and 12 more: 7.40's Playlist_Sword_Solo, _Duos and _Squads back (335 to 337, the same names, ids
@@ -1747,7 +1770,7 @@ export const ltms = [
   // party's alone, as Playground's (matchmaking/service.js isPartyOnlyBucket: a free server per party), never with bots
   // (matchmaking/botmodes.js), and before 13 December 2018 only Battle Pass owners queue it (profiles/creative.js, Update
   // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini).
-  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build941], seasons: [7, 8, 9], defaultOn: true,
+  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1000], seasons: [7, 8, 9, 10], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
     teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." }
 ];
@@ -1873,7 +1896,7 @@ export function eventTagOfPlaylist(playlistId, build = currentBuild()) {
   return ltm && inRange(ltm.builds, build) ? ltm.tag351 ?? ltm.playlistId : undefined;
 }
 
-const seasonOf = (build) => (Number(build) >= build900 ? 9 : Number(build) >= build800 ? 8 : Number(build) >= build700 ? 7 : Number(build) >= build6000 ? 6 : Number(build) >= build500 ? 5 : Number(build) >= build40 ? 4 : Number(build) >= build30 ? 3
+const seasonOf = (build) => (Number(build) >= build10000 ? 10 : Number(build) >= build900 ? 9 : Number(build) >= build800 ? 8 : Number(build) >= build700 ? 7 : Number(build) >= build6000 ? 6 : Number(build) >= build500 ? 5 : Number(build) >= build40 ? 4 : Number(build) >= build30 ? 3
   : Number(build) >= build111 ? 2 : 1);
 const day = (date) => Date.parse(`${date}T00:00:00Z`);
 // An LTM's original windows ([] for none): {builds, start, end, season}, start and end in ms of Epic's calendar (UTC), end

@@ -185,6 +185,40 @@ const held930 = Object.fromEntries(Object.entries(held910).filter(([playlistName
 // Race and Tag playlists (none an earlier season's) and adds nine Creative play-only ones.
 // 9.41 (CL-7609292): 9.40's. Its playlist dump is 9.40's exactly (the same 231 assets, all its paks but the keyed
 // pakchunk1001).
+// 10.00 (CL-7704164; CL-7658179 on its data): 9.41's 70 and Season 9's own 25 (the playlists of Season 9's LTMs, events/
+// ltms.js, Season 9 being 10.00's earlier season), against 10.00's playlist dump (225 assets, all its paks but the keyed
+// pakchunk1000): each listed asset is 9.41's, or differs from it only by its GameplayTagContainer (Team Rumble's playlists
+// add Athena.Playlist.TeamRumble), UIDescription, ResourceRates (Heavy Metal's own) or, for Solid Gold, its mission
+// generator and name (9.30's to 9.41's Playlist_SolidGold_* were The Blues; 10.00's are Solid Gold again), and every
+// /Game/ path it names is in 10.00's paks. Team Rumble (Playlist_Respawn_24) and Playground are 10.00's own (events/ltms.js).
+const held1000 = {
+  ...held930,
+  Playlist_50v50: [50, 2, 50, 4],
+  Playlist_Beagles_Duos: [1026, 100, 2, 2],
+  Playlist_Behind_Duos: [1018, 100, 2, 2],
+  Playlist_Care_Duos: [1009, 100, 2, 2],
+  Playlist_Close_Squad: [46, 100, 4, 4],
+  Playlist_Heavy_Squads: [372, 100, 4, 4],
+  Playlist_Low_Squads: [252, 100, 4, 4],
+  Playlist_Mash_Squads: [514, 1, 4, 4],
+  Playlist_Paradise_Squads: [1013, 100, 4, 4],
+  Playlist_Respawn_20_Lava: [1001, 2, 20, 4],
+  Playlist_Respawn_20_Sif: [1023, 2, 20, 4],
+  Playlist_Respawn_Squads: [283, 48, 4, 4],
+  Playlist_Snipers_Duos: [40, 100, 2, 2],
+  Playlist_SolidGold_Squads: [27, 100, 4, 4],
+  Playlist_Strategic_Squads: [1038, 100, 4, 4],
+  Playlist_Swap_Squads_Respawn: [1043, 48, 4, 4],
+  Playlist_Sword_Duos: [336, 100, 2, 2],
+  Playlist_Sword_Solo: [335, 100, 1, 1],
+  Playlist_Sword_Squads: [337, 100, 4, 4],
+  Playlist_Tank_Squads: [1016, 100, 4, 4],
+  Playlist_Trios: [201, 100, 3, 3],
+  Playlist_Unvaulted_Squads: [332, 100, 4, 4],
+  Playlist_Wax_Duos: [1003, 72, 2, 2],
+  Playlist_Wax_Solo: [1002, 72, 1, 1],
+  Playlist_Wax_Squads: [1004, 72, 4, 4]
+};
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -194,5 +228,7 @@ export const buildPlaylists = {
   6922310: held910,
   7095426: held930,
   7315705: held930,
-  7609292: held930
+  7609292: held930,
+  7658179: held1000,
+  7704164: held1000
 };

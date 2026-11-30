@@ -376,9 +376,22 @@ const epicPlaylistImagesFrom710 = {
   Playlist_WW_Squads: wildWest14DaysTile
 };
 const playlistImages710Build = 4667333;
+// Season X's own tiles for the default modes (10.00, CL-7658179 and CL-7704164, and later): the CDN's
+// playlistinformation/v94/10BR_Launch_ModeTiles_Solo, _Duos and _Squad (the Wayback Machine's CDX of that folder, read
+// 2026-11-30; each fetched from the CDN: 200, image/jpeg, the hash in its name the file's SHA-1), the first default-mode
+// tiles Epic's page named (#453). The folder's _Trios_v3 is a later Trios tile; 10.00's lobby ships no Trios mode, so it
+// isn't served. 9.41's and earlier pages keep BR_LobbyTileArt.
+const v94 = `${cdn}/playlistinformation/v94`;
+const epicPlaylistImagesFrom1000 = {
+  Playlist_DefaultSolo: `${v94}/10BR_Launch_ModeTiles_Solo-1024x512-6daf5706c1dbd9ce8c3e957933054a821a266927.jpg`,
+  Playlist_DefaultDuo: `${v94}/10BR_Launch_ModeTiles_Duos-1024x512-216bf4710dda9fc9a7834c63e33bffa2bf103833.jpg`,
+  Playlist_DefaultSquad: `${v94}/10BR_Launch_ModeTiles_Squad-1024x512-4cc69a8feaab758fd9e254f3aca5479e0851d2f4.jpg`
+};
+const playlistImages1000Build = 7658179;
 // Epic's picture of a playlist on a build's page (any build's for none).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName] ?? null;
+  (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName] ?? null;
 
 // The border Epic's page gave a playlist's tile (playlistinformation special_border, 5.40 on): The Getaway's High Stakes one.
 export const playlistBorders = {

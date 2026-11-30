@@ -62,8 +62,10 @@ import { hasSeasonHistory, seasonMoment, seasonOfBuild } from "./itemshop.js";
 //   4th 2018: Disabled Gifting"; "February 18th 2019: Enabled Gifting" (Update v7.40, Share the Love), and on from then
 //   (the issue's "kept in the game afterwards"; 🟡 the wiki calls the February return "for a limited time" and gives no
 //   end, so Core keeps it on from there). Each window is whole UTC days, its end the day it went off.
-// - The Battle Pass: "The Battle Pass can now be gifted" with Update v10.00 (Season X, 1 August 2019). No build Core
-//   supports reaches Season X, so with Original dates on the Battle Pass isn't giftable on any of them.
+// - The Battle Pass: "The Battle Pass can now be gifted" with Update v10.00 (Season X, 1 August 2019). 10.00 (CL-7704164,
+//   Season X's first build) is the first Core supports there: with Original dates on its Battle Pass is giftable on Season
+//   X's replay, and on no earlier build. (Update v10.00's "Available on all platforms ... until August 15th" is left as the
+//   wiki's open end.)
 // 🟡 On 7.00 to 7.20 the February return is on Season 7's replay too, though Epic's clients by then were 7.40's: these
 // builds have the same gifting code (UFortRuntimeOptions' bDisableGifting, the gifting screen), and the dates are what the
 // issue asks to follow.

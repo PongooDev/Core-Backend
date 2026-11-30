@@ -7,7 +7,7 @@ import { buildVersions } from "../src/builds/detect.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { imageHostOf, isImageHost } from "../src/services/content/imagehosts.js";
 import { contentPage } from "../src/services/content/pages.js";
-import { epicPlaylistImages, playlistImageModes, playlistImagesFor, playlistInformationFor } from "../src/services/content/playlistimages.js";
+import { epicPlaylistImageOf, epicPlaylistImages, playlistImageModes, playlistImagesFor, playlistInformationFor } from "../src/services/content/playlistimages.js";
 import { get, post, send, startBackend } from "./helpers.js";
 
 // Core-Backend #260: 4.0's mode select tiles read the content page's playlistimages.playlistimages.images[]
@@ -61,7 +61,7 @@ test("every playlist of 4.0 on has a tile entry: the default modes and the LTMs,
   // Every Epic picture is a playlist the list has, on Epic's CDN.
   for (const [name, url] of Object.entries(epicPlaylistImages)) {
     assert.ok(names.includes(name), name);
-    assert.match(url, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/)?[\w.-]+\.(png|jpg)$/);
+    assert.match(url, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.-]+\.(png|jpg)$/);
   }
 });
 
@@ -144,10 +144,11 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // 8.50's Endgame (Playlist_Ashton_*) the page's Playlist_Ashton_Sm tile, and 9.21's Horde Rush (Playlist_Mash_Squads) its
   // 09BR_LTM_HordeRush_Mode_Tile (#446), 9.01's Wick's Bounty (Playlist_Wax_*) its WicksBounty_Announce_PlaylistTile and 9.10's
   // Unvaulted (Playlist_Unvaulted_Squads) BR_LTM_Unvaulted, and 9.30's 14 Days of Summer modes their 09BR_14DoS_LTM_* tiles (#453).
-  // 9.00's Trios (Playlist_Trios) has none recorded (🟡 the default tile until one of Epic's is found).
+  // 9.00's Trios (Playlist_Trios) has none recorded (🟡 the default tile until one of Epic's is found), nor 10.00's Arsenal
+  // (Playlist_Gungame_Reverse: the CDN's only gun game tile is 9.30's 14 Days of Summer 09BR_14DoS_LTM_GunGame_ModeTile).
   assert.deepEqual(without, [
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
-    "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads",
+    "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
     "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Music_Highest",
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
@@ -360,14 +361,17 @@ const tileFrom710Of = {
   Playlist_Disco_32_Alt: epicTile("playlistinformation/BR_LTM_HolidayDisco-1024x512-684bd4b41613e59d895a477389515a8b4878da6a.jpg"),
   Playlist_WW_Squads: epicTile("playlistinformation/BR_LTM_WildWest-1024x512-42779242a5a73d654332d9d0afe0983f9d8401d0.jpg")
 };
-const expectedTile = (name, build) => (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name];
+// Season X's default-mode tiles from 10.00 (CL-7658179) on.
+const tileFrom1000Of = { Playlist_DefaultSolo: "10BR_Launch_ModeTiles_Solo", Playlist_DefaultDuo: "10BR_Launch_ModeTiles_Duos", Playlist_DefaultSquad: "10BR_Launch_ModeTiles_Squad" };
+const expectedTile = (name, build) => (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
+  ?? (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name];
 // No tile of Epic's: Sky Supply and Impact never ran, 6.10's glider redeploy defaults no page names, the tournaments' playlists
 // take their tile from tournamentinformation, and 7.30's Party at Pleasant Park's only tile on Epic's pages is a later event's.
 const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Impact_Solo", "Playlist_Impact_Duos",
   "Playlist_Impact_Squads", "Playlist_GRD_Solo", "Playlist_GRD_Duos", "Playlist_GRD_Squads", "Playlist_Showdown_Solo", "Playlist_Showdown_Duos",
   "Playlist_Showdown_Squads", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Squads", "Playlist_Deimos_SoloShow",
   "Playlist_Deimos_DuoShow", "Playlist_Deimos_SquadShow", "Playlist_Deimos_Solo_WinterShow", "Playlist_Deimos_Duo_WinterShow",
-  "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest",
+  "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest", "Playlist_Gungame_Reverse",
   // Season 8's tournaments' (#421): their tiles are tournamentinformation's.
   "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Squads",
   // 9.00's Trios: no tile of Epic's recorded.
@@ -381,8 +385,8 @@ const pageTiles = (build) => {
   return { page, entries, byName: new Map(entries.map((entry) => [entry.name, entry])) };
 };
 
-test("every build from 4.0 to 9.41 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "7609292"]);
+test("every build from 4.0 to 10.00 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "7704164"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);
@@ -425,7 +429,7 @@ test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.3
 test("every tile is a picture on Epic's CDN, which the -httpproxy tunnels to the real site: Core ships none", () => {
   for (const build of tileBuilds) {
     for (const { name, image } of pageTiles(build).entries) {
-      assert.match(image, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/)?[\w.-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
+      assert.match(image, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
       assert.equal(imageHostOf(image), "cdn2.unrealengine.com:443");
       assert.equal(isImageHost(imageHostOf(image)), true, `${build} ${name} tunnelled`);
     }

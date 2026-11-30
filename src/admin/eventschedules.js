@@ -322,7 +322,24 @@ export const eventCards = [
     flags: ["EventFlag.HalloweenBattleBus"] },
   { id: "battleBus941", kind: "choice", choice: "battleBus", group: "build941", seasons: [9], name: "Battle Bus", builds: "9.41", ranges: [[7609292, 7609292]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the 2nd Birthday Battle Bus while the 2nd Birthday is on (its card or the Anniversary2019_BR switch), the World Cup Battle Bus otherwise (Update v9.41's). Restart the game server after a change.",
-    flags: ["EventFlag.WorldCupBattleBus", "EventFlag.BirthdayBattleBus2nd"] }
+    flags: ["EventFlag.WorldCupBattleBus", "EventFlag.BirthdayBattleBus2nd"] },
+  // 10.00's Season X lobby (events/events.js).
+  { id: "seasonXLobby", kind: "build", seasons: [10], name: "Season X lobby", builds: "10.00", ranges: [[7658179, 7704164]],
+    about: "Battle Royale's Season X lobby: EventFlag.LobbySeason10 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season10).",
+    flags: ["EventFlag.LobbySeason10"] },
+  // 10.00's Block (events/block.js): Tasty Tropics, then Dome Town on Content Update v10.00's day (both in 10.00's paks).
+  { id: "block1000", kind: "dated", dated: "block1000", seasons: [10], name: "The Block's community builds (10.00)", builds: "10.00", ranges: [[7658179, 7704164]], always: true,
+    key: "slab1", endStep: "slab2", startLabel: "Tasty Tropics goes up", endLabel: "Dome Town goes up",
+    about: "10.00's two community-built islands on the Block, each a level in its paks: Tasty Tropics (W4term2lon; Update v10.00, 1 August 2019, Season X's first day) and Dome Town (Okyt, 6 August, Content Update v10.00's day, on to the season's end). Each match keeps the level selected when it starts. 🟡 Changes use 00:00 UTC on the wiki's days." },
+  // 10.00's Urgent Missions (events/seasonx.js).
+  { id: "urgentMissions1000", kind: "dated", dated: "urgentMissions1000", seasons: [10], name: "Urgent Missions", builds: "10.00", ranges: [[7658179, 7704164]],
+    key: "mission1", endStep: "mission2", startLabel: "B.R.U.T.E. Squad starts", endLabel: "Shootout At Sundown starts",
+    about: "Season X's two Urgent Missions, each a week: B.R.U.T.E. Squad (Schedule_BR_S10_Daily_Week01, 2 to 8 August 2019) and Shootout At Sundown (Schedule_BR_S10_Daily_Week02, 8 to 15 August), a quest more each day, all seven for their loading screens.",
+    flags: ["EventFlag.Season10_UrgentMission_1", "CalendarEvent_Season10_UrgentMission_1", "EventFlag.Season10_UrgentMission_2", "CalendarEvent_Season10_UrgentMission_2"] },
+  // 10.00's map (events/seasonx.js): Dusty Depot's lab and Tilted Town.
+  { id: "riftZones1000", kind: "dated", dated: "riftZones1000", seasons: [10], name: "Dusty Depot's lab and Tilted Town", builds: "10.00", ranges: [[7658179, 7704164]], always: true,
+    key: "tiltedTown", endOfKey: true, startLabel: "Tilted Town appears", endLabel: "Tilted Town leaves",
+    about: "Season X's map changes the calendar picks in Athena_POI_Foundations: Dusty Depot's grey warehouse becomes a lab in four stages (VLB_1 on 4 August 2019, VLB_2 on 6 August, VLB_3 on 8 August, VLB_4 on 14 August) and Neo Tilted becomes Tilted Town, the Wild West Rift Zone (RBWW, from Content Update v10.00's 6 August to 21 September). A match keeps what it started with. 🟡 00:00 UTC on the wiki's days." }
 ];
 export const eventCard = (id) => eventCards.find((card) => card.id === id);
 

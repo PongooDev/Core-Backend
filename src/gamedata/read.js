@@ -35,9 +35,12 @@ export const dataBuilds = [certBuild, ...(fs.existsSync(dir) ? fs.readdirSync(di
 // earlier of its two builds), whose paks Core has no copy of, plays on CL-6639283's (gamedata/6639283, Content Update
 // v9.10's, a week later in the same season); it would otherwise get 9.01's, without the Hang Time set, the Downtown Drop
 // Challenges, Space Rocks and Rex Jonesy. Content Update v9.10's own additions in that data (the Burst SMG, Hexed's quests,
-// Fossil Southie) are gated by changelist where they are served (events/wargames.js, store/eventstore.js).
+// Fossil Southie) are gated by changelist where they are served (events/wargames.js, store/eventstore.js). 10.00's CL-7658179
+// (Update v10.00's), whose paks Core has no copy of, plays on CL-7704164's (gamedata/7704164, Content Update v10.00's, five
+// days later); it would otherwise get 9.41's, without Season X. Content Update v10.00's own additions (Tilted Town, the
+// Automatic Sniper Rifle) are the map's and the game server's loot, not this data's.
 export const laterData = { 4117433: "4132537", 4127312: "4132537", 4159770: "4166199", 4204761: "4214610", 4225813: "4240749",
-  4395664: "4402180", 4417689: "4424678", 4442095: "4461277", 4464155: "4480234", 4476098: "4480234", 6573057: "6639283" };
+  4395664: "4402180", 4417689: "4424678", 4442095: "4461277", 4464155: "4480234", 4476098: "4480234", 6573057: "6639283", 7658179: "7704164" };
 
 export function dataBuild(changelist) {
   if (dataBuilds.includes(changelist)) return changelist;

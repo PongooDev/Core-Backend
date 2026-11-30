@@ -592,6 +592,16 @@ export const activeStorms = "EventFlag.ActiveStorms";
 // (events/overtime941.js), the 2nd Birthday's challenges and cakes and the two Battle Bus decors (events/birthday941.js), on
 // their dates; the Jetpack is vaulted again (9.40's alone). Season 9's lobby, Wargames, Tales of Beyond, Beyond the Stellar
 // Horizon and Save the World's 2nd Birthday run on.
+//
+// 10.00 (CL-7704164, Content Update v10.00; CL-7658179, Update v10.00, plays on its data): 94 names (the same byte scan,
+// 610,936 files; the keychain opens all its keyed paks but pakchunk1000): 9.41's 88 less Blockbuster2018Phase1 to 4,
+// FortnitemaresPhase1 and 2, Outpost, RoadTrip2018 and Spring2019.Phase1 and 2, and 16 more: EventFlag.LobbySeason10
+// (Items/Events/Shared/LobbyBG_Season10, Season X's lobby background, served on 10.00), the two Urgent Missions'
+// EventFlag.Season10_UrgentMission_1 and _2 with their CalendarEvent_ names (events/seasonx.js), and Save the World's
+// EventFlag.Mayday and Mayday.Quests.Phase1 to 10 (Hit the Road: QuestMap2's Season10AQuestData and Mission_Mayday; its
+// mission, quests and tickets aren't served yet, so neither are they). Season X's map names its own changes in
+// Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors (events/seasonx.js: Dusty Depot's VLB_1 to VLB_4, Tilted
+// Town's RBWW) and the Block's slabs (events/block.js). Season 9's lobby and events end with 9.41.
 export const ltm14DaysOfFortnite = "EventFlag.LTM_14DaysOfFortnite";
 export const ltmWinterDeimos = "EventFlag.LTM_WinterDeimos";
 export const lteFestivus = "EventFlag.LTE_Festivus";
@@ -655,6 +665,12 @@ export const holidayDecor710 = "TopSecret";
 export const holidayDecorProps710 = ["HLDY_01", "HLDY_02", "HLDY_03", "HLDY_04", "HLDY_05", "HLDY_06", "HLDY_07"];
 export const lobbySeason8 = "EventFlag.LobbySeason8";
 export const lobbySeason9 = "EventFlag.LobbySeason9";
+// 10.00's (CL-7704164) Season X lobby: Items/Events/Shared/LobbyBG_Season10's RequiredEventTag, the lobby background.
+export const lobbySeason10 = "EventFlag.LobbySeason10";
+// 10.00's Urgent Missions (events/seasonx.js): Athena/Items/ChallengeBundleSchedules/Season10/UrgentMissions'
+// Schedule_BR_S10_Daily_Week01 and _Week02, each its bundle's CalendarEventTag with its CalendarEventName.
+export const urgentMission1 = "EventFlag.Season10_UrgentMission_1";
+export const urgentMission2 = "EventFlag.Season10_UrgentMission_2";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -841,6 +857,8 @@ const build921 = 6922310;
 const build930 = 7095426;
 const build940 = 7315705;
 const build941 = 7609292;
+const build10000 = 7658179;
+const build1000 = 7704164;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -908,6 +926,8 @@ const events = [
   // the Stellar Horizon's Phase2, the whole of 9.40 and 9.41 (Update v9.40's quests and llama, "starting July 16 and ending
   // on August 1", outlast both: 17 July to Season 10's 1 August).
   { name: birthday2019, flag: season9Phase2, firstBuild: build940, lastBuild: build941 },
+  // 10.00's (above): Season X's lobby background (LobbyBG_Season10), on both of its builds (CL-7658179 on CL-7704164's data).
+  { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1000 },
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase2, firstBuild: build820, lastBuild: build851 },

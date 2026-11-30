@@ -297,7 +297,17 @@ export function previewPlan(draft, now = new Date(), settingsValue = settingsPro
 // Ice Storm Challenges: two more each day for five days) the same. No other build's data has one.
 const dayUnlocked = ({ unlockType, unlockValue }, eventName, now) => unlockType === "DaysFromEventStart"
   && (eventDaysOf(eventName, now) ?? -1) >= unlockValue;
-const givesQuest = (tracker, entry, eventName = null, now = new Date()) => (entry.grantWithBundle || dayUnlocked(entry, eventName, now))
+// 10.00's (CL-7704164) Missions (Season10_Mission_Schedule's MissionBundle_S10_*): a quest of the bundle comes once
+// UnlockValue of its quests are done (ChallengesCompletedToUnlock: MissionBundle_S10_01A's fourth at one, its fifth at two),
+// or once the bundle has levelled up UnlockValue times (BundleLevelup: the prestige quests). bundleItem is the held
+// bundle's item (num_quests_completed, level), none for a bundle being given (nothing done, level 0).
+const progressUnlocked = ({ unlockType, unlockValue }, bundleItem) => (unlockType === "ChallengesCompletedToUnlock"
+  ? (bundleItem?.attributes.num_quests_completed ?? 0) >= unlockValue
+  : unlockType === "BundleLevelup" && (bundleItem?.attributes.level ?? 0) >= unlockValue);
+const unlocksByProgress = (bundleId) => (athenaChallengeBundles()[bundleId]?.quests ?? [])
+  .some(({ unlockType }) => unlockType === "ChallengesCompletedToUnlock" || unlockType === "BundleLevelup");
+const givesQuest = (tracker, entry, eventName = null, now = new Date(), bundleItem = null) => (entry.grantWithBundle
+  || dayUnlocked(entry, eventName, now) || progressUnlocked(entry, bundleItem))
   && Boolean(getAthenaQuest(entry.quest)) && (!entry.requiresBattlePass || tracker.profile.stats.attributes.book_purchased === true);
 // The event a held schedule item's schedule runs with (its eventName), or null.
 const scheduleEventOf = (profile, scheduleItemId) => {
@@ -367,7 +377,7 @@ function topUpBundle(session, bundleItemId, bundleId, athena) {
   const eventName = scheduleEventOf(tracker.profile, bundleItem.attributes.challenge_bundle_schedule_id);
   for (const entry of bundle.quests) {
     const { quest } = entry;
-    if (heldQuests.has(quest) || !givesQuest(tracker, entry, eventName)) continue;
+    if (heldQuests.has(quest) || !givesQuest(tracker, entry, eventName, new Date(), bundleItem)) continue;
     const held = heldQuest(tracker.profile, quest);
     if (held) {
       heldQuests.add(quest);
@@ -737,14 +747,40 @@ function linkStagedQuests(session, athena) {
 // token (Token:AthenaBattlePass_WeeklyChallenge_Token) for each challenge, 5,000 season XP at four, and at all seven the
 // weekly bundle token (Token:AthenaBattlePass_WeeklyBundle_Token) the Road Trip challenges count
 // (Quest_BR_S5_Cumulative_CollectTokens_01 to _07, one to seven weeks done).
-// A quest two bundles list (CoreV2 #433, mergeDuplicateQuests) counts in each.
-export function countBundleQuest(session, questItemId, giveReward) {
+// A quest two bundles list (CoreV2 #433, mergeDuplicateQuests) counts in each. athena (athena.js's season functions) gives
+// the quests the new count unlocks (a Mission's ChallengesCompletedToUnlock, progressUnlocked) at once.
+export function countBundleQuest(session, questItemId, giveReward, athena = null) {
   const tracker = session.profile("athena");
   const bundleItemId = tracker.profile.items[questItemId]?.attributes.challenge_bundle_id;
   const listing = heldOf(tracker.profile, "challengebundle")
     .filter(([itemId, item]) => itemId !== bundleItemId && (item.attributes.grantedquestinstanceids ?? []).includes(questItemId))
     .map(([itemId]) => itemId);
-  return [bundleItemId, ...listing].filter(Boolean).flatMap((itemId) => countBundle(session, itemId, giveReward));
+  return [bundleItemId, ...listing].filter(Boolean).flatMap((itemId) => {
+    const given = countBundle(session, itemId, giveReward);
+    const item = tracker.profile.items[itemId];
+    if (athena && item && unlocksByProgress(idOf(item.templateId))) topUpBundle(session, itemId, idOf(item.templateId), athena);
+    return given;
+  });
+}
+
+// 10.00's (CL-7704164) UFortMcpProfileAthena::ChallengeBundleLevelUp {bundleIdToLevel} (the 10.00 SDK's
+// FortMcpProfileAthena_ChallengeBundleLevelUp; the one MCP function 10.00 adds to 9.41's): a Mission's prestige. The
+// client offers it while UFortChallengeBundleItem::CanLevelUpBundle (CL-7658179 0x1D38C10, its exec) holds, the
+// item's Level (UFortAccountItem +0xB8, the attribute level) below its max_allowed_bundle_level (+0x100), which the
+// bundle's BundleCompletionRewards step marked bBundlePrestige raises (countBundle, a Mission's seventh challenge). The
+// level up gives the bundle's BundleLevelup quests (topUpBundle). 🟡 Epic's error for a bundle that can't level up isn't
+// recorded: Core answers errors.com.epicgames.fortnite.item_not_found for no bundle, invalid_parameter for one at its
+// max.
+export function levelUpChallengeBundle(session, bundleItemId, athena) {
+  const tracker = session.profile("athena");
+  const item = tracker.profile.items[bundleItemId];
+  if (!item || typeOf(item.templateId) !== "challengebundle") return { error: "item_not_found" };
+  const level = item.attributes.level ?? 0;
+  if (level >= (item.attributes.max_allowed_bundle_level ?? 0)) return { error: "invalid_parameter" };
+  tracker.setItemAttribute(bundleItemId, "level", level + 1);
+  log("Battle Royale", `${session.accountId} levelled ${idOf(item.templateId)} up to ${level + 1}`);
+  topUpBundle(session, bundleItemId, idOf(item.templateId), athena);
+  return { level: level + 1 };
 }
 
 // A bundle's challenge is done when its last stage is (CoreV2 #709): the challenges tab shows a staged challenge at the
@@ -783,6 +819,9 @@ function countBundle(session, bundleItemId, giveReward) {
     const total = bundle.quests.length;
     const reached = bundle.completionSteps.filter(({ count }) => (count < 0 ? before < total && done >= total : before < count && done >= count));
     if (reached.length) log("Battle Royale", `${session.accountId} completed ${done} of ${bundleId}'s challenges`);
+    // 10.00's bBundlePrestige step (extractor: prestige) lets the bundle level up once more (levelUpChallengeBundle).
+    const prestige = reached.filter((step) => step.prestige).length;
+    if (prestige) tracker.setItemAttribute(bundleItemId, "max_allowed_bundle_level", (bundleItem.attributes.max_allowed_bundle_level ?? 0) + prestige);
     return giveBundleRewards(session, bundleId, reached.flatMap(({ rewards }) => rewards), giveReward);
   }
   if (!bundle || before >= bundle.completionThreshold || done < bundle.completionThreshold) return [];
