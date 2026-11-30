@@ -854,3 +854,38 @@ test("#447: Season 9 offers Laguna until Wilde is available and grants the Wilde
     backend.close();
   }
 });
+
+test("#459: Season X offers The Red Strike Pack on 10.00 to 10.20 in The Wilde Pack's place and grants it once", async () => {
+  const redStrike = findRealMoneyOffer("core_starter_br_s10");
+  const wilde = findRealMoneyOffer("core_starter_br_s9");
+  assert.deepEqual([redStrike.title, redStrike.season, redStrike.price, redStrike.currencyCode, redStrike.oncePerAccount],
+    ["The Red Strike Pack", 10, 499, "USD", true]);
+  for (const cl of ["7704164", "7955722", "8456527"]) {
+    assert.equal(inBuild(cl, () => isOffered(redStrike)), true, cl);
+    assert.equal(inBuild(cl, () => isOffered(wilde)), false, cl);
+  }
+  for (const cl of ["7095426", "7609292"]) assert.equal(inBuild(cl, () => isOffered(redStrike)), false, cl);
+  assert.equal(inBuild("7609292", () => isOffered(wilde)), true);
+
+  const backend = await startBackend();
+  const agent = "Fortnite/++Fortnite+Release-10.10-CL-7955722 Windows/10.0.19045.1.256.64bit";
+  try {
+    const player = await userLogin(backend.port, "RedStrikeShopper");
+    const offer = currencyOf(await catalog(backend.port, player.token, agent)).catalogEntries.find((entry) => entry.offerId === redStrike.offerId);
+    assert.deepEqual([offer.title, offer.displayAssetPath], ["The Red Strike Pack",
+      "/Game/Catalog/DisplayAssets/DA_Featured_CID_384_Athena_Commando_M_StreetAssasin.DA_Featured_CID_384_Athena_Commando_M_StreetAssasin"]);
+    const id = offer.appStoreId[1];
+    const page = await open(backend.port, id, agent);
+    assert.equal(page.status, 200);
+    assert.equal((await complete(backend.port, purchaseIdOf(page.body))).status, 200);
+    const athena = await query(backend.port, player.accountId, player.token, "athena", agent);
+    assert.equal(owned(athena, "AthenaCharacter:CID_384_Athena_Commando_M_StreetAssassin").length, 1);
+    assert.equal(owned(athena, "AthenaBackpack:BID_247_StreetAssassin").length, 1);
+    const core = await query(backend.port, player.accountId, player.token, "common_core", agent);
+    assert.equal(vbucks(core, "Currency:MtxPurchased"), 500);
+    assert.equal(vbucks(core, "Currency:MtxPurchaseBonus"), 100);
+    assert.equal((await open(backend.port, id, agent)).status, 409);
+  } finally {
+    backend.close();
+  }
+});

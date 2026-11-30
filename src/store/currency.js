@@ -177,8 +177,29 @@ const wildePack = {
   description: "Wilde outfit, Palette Pack back bling and 600 V-Bucks",
   displayAssetPath: displayAsset("DA_Featured_CID_420_Athena_Commando_F_WhiteTiger"),
   season: 9,
+  // Epic sold it on into Season X until The Red Strike Pack replaced it on 15 August 2019 (10.10), so a Season X build
+  // without the Red Strike Pack's cosmetics offers it in that pack's place.
+  sold: [{ season: 9 }, { season: 10, unlessOffered: "core_starter_br_s10" }],
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_420_Athena_Commando_F_WhiteTiger", "AthenaBackpack:BID_277_WhiteTiger"]
+};
+// The Red Strike Pack (Core-Backend #459) is Season X's: the Red Strike outfit (CID_384_Athena_Commando_M_StreetAssassin)
+// and the Bladed Bag back bling (BID_247_StreetAssassin), Epic rarity of the Gold Mask set, with 600 V-Bucks for $4.99, one
+// per account ("Silence your foes with the Red Strike Pack."; the Fortnite Wiki's The Red Strike Pack: added in Update
+// v10.10, in the store from 15 August 2019, the day after The Wilde Pack's last, to 28 October 2019). 10.00's
+// (CL-7704164), 10.10's (CL-7955722) and 10.20's (CL-8456527) data have both cosmetics, and 10.20's paks Red Strike's
+// featured display asset, a FortMtxOfferData with its -RMT details image, under Epic's misspelt name
+// DA_Featured_CID_384_Athena_Commando_M_StreetAssasin. So, as the packs before it, it is offered on a Season X build
+// whose cosmetics have both, for the whole season.
+const redStrikePack = {
+  ...pack(600, 100, 499),
+  offerId: "core_starter_br_s10",
+  title: "The Red Strike Pack",
+  description: "Red Strike outfit, Bladed Bag back bling and 600 V-Bucks",
+  displayAssetPath: displayAsset("DA_Featured_CID_384_Athena_Commando_M_StreetAssasin"),
+  season: 10,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_384_Athena_Commando_M_StreetAssassin", "AthenaBackpack:BID_247_StreetAssassin"]
 };
 // The Deep Freeze Bundle (Core-Backend #356) is a Season 6 real-money pack: the Frostbite outfit
 // (CID_261_Athena_Commando_M_RaptorArcticCamo), the Freezing Point back bling (BID_142_RaptorArcticCamo), the Chill-Axe
@@ -235,7 +256,7 @@ const foundersPackOffer = (from, to) => {
 const foundersPackOffers = foundersOnSale.flatMap((to) => [0, 1, 2, 3].filter((from) => from < to).map((from) => foundersPackOffer(from, to)));
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
-  wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, deepFreezeBundle, ...foundersPackOffers];
+  wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, redStrikePack, deepFreezeBundle, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
