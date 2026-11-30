@@ -9,6 +9,7 @@ import { defaultIceKingSnow, sanitizeIceKingSnow } from "../events/icestorm.js";
 import { defaultSiphon, sanitizeSiphon } from "../events/siphon.js";
 import { defaultSpring2019, sanitizeSpring2019 } from "../events/spring2019.js";
 import { defaultFortbytes, sanitizeFortbytes } from "../events/fortbytes.js";
+import { defaultBattleBus, sanitizeBattleBus } from "../events/battlebus.js";
 import { defaultRocketLaunch, sanitizeRocketLaunch } from "../events/rocketlaunch.js";
 import { defaultSeason4Flags, sanitizeSeason4Flags } from "../events/season4flags.js";
 import { defaultDatedFlags, sanitizeDatedFlags } from "../events/datedflags.js";
@@ -358,6 +359,9 @@ const defaults = {
     // 9.00's to 9.41's Fortbytes (events/fortbytes.js, Core-Backend #456): "dates" (each on its day of Season 9's replay) or
     // "all" (every one at the next quest login).
     fortbytes: defaultFortbytes,
+    // The Battle Bus per build (events/battlebus.js, Core-Backend #458): {card group: a bus}; a group not listed follows
+    // Epic's dates.
+    battleBus: defaultBattleBus,
     // 4.5's rocket launch, Blast Off (events/rocketlaunch.js): its mode ("off", "dates": Epic's on the replay, "custom": its
     // launch time), the time and the countdown.
     rocketLaunch: defaultRocketLaunch,
@@ -592,6 +596,7 @@ function sanitizeEvents(input, current = defaults.events) {
   if (input.siphon !== undefined) result.siphon = sanitizeSiphon(input.siphon, result.siphon ?? defaultSiphon);
   if (input.spring2019 !== undefined) result.spring2019 = sanitizeSpring2019(input.spring2019, result.spring2019 ?? defaultSpring2019);
   if (input.fortbytes !== undefined) result.fortbytes = sanitizeFortbytes(input.fortbytes, result.fortbytes ?? defaultFortbytes);
+  if (input.battleBus !== undefined) result.battleBus = sanitizeBattleBus(input.battleBus, result.battleBus ?? defaultBattleBus);
   if (input.rocketLaunch !== undefined) result.rocketLaunch = sanitizeRocketLaunch(input.rocketLaunch, result.rocketLaunch ?? defaultRocketLaunch);
   if (input.season4Flags !== undefined) result.season4Flags = sanitizeSeason4Flags(input.season4Flags, result.season4Flags ?? defaultSeason4Flags);
   if (input.datedFlags !== undefined) result.datedFlags = sanitizeDatedFlags(input.datedFlags, result.datedFlags ?? defaultDatedFlags);

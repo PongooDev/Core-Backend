@@ -80,7 +80,8 @@ import { currentEventsConfig } from "./events.js";
 // Jetpack's return to the loot after The Final Showdown, served by its dates (events/datedflags.js jetpack940). Its
 // LTE_S9_Overtime is Update v9.41's (events/events.js): not served there. 9.41's (CL-7609292) are 9.40's (the same 88 names):
 // they run to 9.41 but the Jetpack (vaulted with Update v9.41), and LTE_S9_Overtime (events/overtime941.js),
-// Anniversary2019_BR, BirthdayBattleBus2nd and WorldCupBattleBus (events/birthday941.js) are served by their dates.
+// Anniversary2019_BR and BirthdayBattleBus2nd (events/birthday941.js) are served by their dates, WorldCupBattleBus whenever
+// the birthday bus isn't (events/battlebus.js).
 //
 // The admin panel switches each one "on" or "off" over what the build serves by itself (events config
 // season4Flags.overrides; absent: the build's own, events/events.js), in the Automatic mode. On, a flag is served with
@@ -386,11 +387,12 @@ export const season4FlagGroups = [
     flag("LTE_S9_Overtime", [b941, b941], "The Season 9 Overtime Challenges (Season9_OT_Schedule: the Battle Pass's two-stage styles for Bunker Jonesy, Stratus and Masako, assists with a friend, shotgun damage and a visit to Polar Peak, Loot Lake and Pressure Plant, three more on the fourth and seventh days; the Ready to Fight, Quest for the Cup and Season 9 loading screens; from 23 to 31 July 2019)")
   ] },
   // 9.41's 2nd Birthday and the World Cup Battle Bus (events/birthday941.js): served by their dates on Season 9's replay, or
-  // always or never by their switches.
+  // always or never by their switches. The birthday bus goes with Anniversary2019_BR and the World Cup bus flies otherwise
+  // (events/battlebus.js), unless a bus's own switch says else.
   { id: "birthday941", name: "Battle Royale: the 2nd Birthday and the World Cup Battle Bus (9.41)", flags: [
     flag("Anniversary2019_BR", [b941, b941], "The 2nd Birthday Challenges (Schedule_Birthday2019_BR: 10 matches, dance at 10 Birthday Cakes, outlast 500, 50 health or shield from cake; all 4 for the Birthday Slice pickaxe) and the Birthday Cakes; from 25 to 31 July 2019"),
-    flag("BirthdayBattleBus2nd", [b941, b941], "The 2nd Birthday Battle Bus (BR_Decor_BirthdayBus_2nd)"),
-    flag("WorldCupBattleBus", [b941, b941], "The World Cup Battle Bus (BR_Decor_WorldCupBus)")
+    flag("BirthdayBattleBus2nd", [b941, b941], "The 2nd Birthday Battle Bus (BR_Decor_BirthdayBus_2nd; with Anniversary2019_BR)"),
+    flag("WorldCupBattleBus", [b941, b941], "The World Cup Battle Bus (BR_Decor_WorldCupBus; 9.41's bus while the birthday's isn't)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

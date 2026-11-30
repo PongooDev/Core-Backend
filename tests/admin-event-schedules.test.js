@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { get, post, startBackend } from "./helpers.js";
 import { buildsNow, eventCards, eventSchedules, scheduleEventPatch } from "../src/admin/eventschedules.js";
+import { battleBusEvents, battleBusGroups, sanitizeBattleBus } from "../src/events/battlebus.js";
 import { datedEvent } from "../src/events/datedflags.js";
+import { inBuild } from "../src/builds/context.js";
+import { configureEvents } from "../src/events/events.js";
 import { originalRocketLaunch, replayRocketLaunch, rocketLaunchStatus, rocketLaunchTimes, sanitizeRocketLaunch } from "../src/events/rocketlaunch.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../src/store/itemshop.js";
 
@@ -185,4 +188,40 @@ test("the Final Showdown card: on Epic's dates 9.41 is the island after the figh
   assert.match(entry.state.text, /On 9\.41: 9\.41 shows the island after the fight/);
   assert.deepEqual(entry.state.onRanges, [[7609292, 7609292]]);
   assert.equal(entry.state.nowLabel, "the island after the fight");
+});
+
+test("the Battle Bus cards (#458): one per build group with an event bus, Epic's dates by default, or a bus that build's paks hold", () => {
+  const cards = eventCards.filter(({ choice }) => choice === "battleBus");
+  assert.deepEqual(cards.map(({ group }) => group), battleBusGroups.map(({ id }) => id));
+  const modes = Object.fromEntries(eventSchedules({ now: new Date(), config: {} }).filter(({ id }) => id.startsWith("battleBus")).map(({ id, mode, modes }) => [id, [mode, ...modes]]));
+  assert.deepEqual(modes, {
+    battleBus2: ["dates", "dates", "standard", "winter"], battleBus5: ["dates", "dates", "standard", "birthday"], battleBus6: ["dates", "dates", "standard", "halloween"],
+    battleBus700: ["dates", "dates", "standard", "halloween", "winter"], battleBus710: ["dates", "dates", "standard", "halloween", "holiday"],
+    battleBus7: ["dates", "dates", "standard", "halloween"], battleBus941: ["dates", "dates", "standard", "worldCup", "birthday2nd"] });
+  assert.deepEqual(scheduleEventPatch({ event: "battleBus6", mode: "halloween" }), { patch: { battleBus: { season6: "halloween" } } });
+  assert.ok(scheduleEventPatch({ event: "battleBus6", mode: "winter" }).error, "6.20's paks have no holiday bus");
+  assert.deepEqual(sanitizeBattleBus({ season6: "dates", build941: "worldCup", season7: "worldCup", nope: "standard" }, { season6: "halloween" }), { build941: "worldCup" });
+
+  const types = (cl, events, battleBus) => {
+    configureEvents({ mode: "auto", battleBus });
+    try {
+      return inBuild(cl, () => battleBusEvents(events.map((eventType) => ({ eventType, activeUntil: "9999-12-31T23:59:59.999Z" })))).map(({ eventType }) => eventType);
+    } finally {
+      configureEvents(null);
+    }
+  };
+  // Epic's dates leave every build but 9.41 as its events serve it.
+  assert.deepEqual(types("3807424", ["EventFlag.Winter2017", "EventFlag.WinterBattleBus"]), ["EventFlag.Winter2017", "EventFlag.WinterBattleBus"]);
+  assert.deepEqual(types("3807424", ["EventFlag.Winter2017", "EventFlag.WinterBattleBus"], { winter2017: "standard" }), ["EventFlag.Winter2017"]);
+  assert.deepEqual(types("4240749", ["EventFlag.Anniversary2018_BR"], { birthday2018: "birthday" }), ["EventFlag.Anniversary2018_BR", "EventFlag.BirthdayBattleBus"]);
+  assert.deepEqual(types("4543176", [], { season6: "halloween" }), ["EventFlag.HalloweenBattleBus"]);
+  assert.deepEqual(types("4629139", ["EventFlag.HalloweenBattleBus"], { build700: "winter" }), ["EventFlag.WinterBattleBus"]);
+  assert.deepEqual(types("4667333", ["TopSecret", "HLDY_01"], { build710: "halloween" }), ["HLDY_01", "EventFlag.HalloweenBattleBus"]);
+  assert.deepEqual(types("4424678", ["EventFlag.LobbySeason6"], { birthday2018: "birthday" }), ["EventFlag.LobbySeason6"], "6.01 has no card");
+  configureEvents({ mode: "force_winter2017", battleBus: { winter2017: "standard" } });
+  try {
+    assert.deepEqual(inBuild("3807424", () => battleBusEvents([{ eventType: "EventFlag.WinterBattleBus", activeUntil: "x" }])).length, 1, "only the Automatic mode");
+  } finally {
+    configureEvents(null);
+  }
 });

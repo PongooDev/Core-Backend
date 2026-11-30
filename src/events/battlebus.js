@@ -1,0 +1,92 @@
+import { currentBuild } from "../builds/context.js";
+import { anniversary2019BR, birthdayBattleBus, birthdayBattleBus2nd, currentEventsConfig, eventsActiveUntil, halloweenBattleBus, holidayDecor710,
+  seasonalEventsOn, winterBattleBus, worldCupBattleBus } from "./events.js";
+import { season4Overrides } from "./season4flags.js";
+
+// The Battle Bus a match flies (Core-Backend #458). An event bus is an AthenaSeasonalDecorEvent (Items/Events/Athena's
+// BR_Decor_*Bus) with a BattleBusOverride (its BBID_ item), on while its RequiredEventTag is among the calendar's
+// client-events flags; with none on the match flies the standard bus (BBID_DefaultBus). Only one override flies, so the
+// admin panel's Battle Bus card for a build picks one: Epic's dates (the build's own flags, the default), the standard bus,
+// or one of the event buses the build's paks hold (the flag scans of events/events.js and events/season4flags.js):
+// - 1.11 and 2.1: BR_Decor_WinterBus (EventFlag.WinterBattleBus, Winterfest 2017's);
+// - 5.10 to 6.00: BR_Decor_BirthdayBus (EventFlag.BirthdayBattleBus, 5.10's 1st Birthday; 6.01's paks drop it);
+// - 6.20 to 7.40: BR_Decor_HalloweenBus (EventFlag.HalloweenBattleBus, 6.20's and 6.21's Fortnitemares), and on 7.00 1.11's
+//   EventFlag.WinterBattleBus again, on 7.10 BR_Decor_WinterBus under TopSecret (events/holidaydecor.js: the same flag
+//   turns BR_Decor_SupplyDropHoliday on, so the holiday supply drops go with it);
+// - 9.41: BR_Decor_WorldCupBus (EventFlag.WorldCupBattleBus) and BR_Decor_BirthdayBus_2nd (EventFlag.BirthdayBattleBus2nd).
+// Applied to the calendar's client-events (services/fortnite/calendar.js), in the Automatic mode with the seasonal events
+// on, as the switches are (events/season4flags.js).
+const standard = { id: "standard", label: "The standard Battle Bus", flag: null };
+const winter = { id: "winter", label: "The holiday Battle Bus (BR_Decor_WinterBus)", flag: winterBattleBus };
+const birthday = { id: "birthday", label: "The birthday Battle Bus (BR_Decor_BirthdayBus)", flag: birthdayBattleBus };
+const halloween = { id: "halloween", label: "The Halloween Battle Bus (BR_Decor_HalloweenBus)", flag: halloweenBattleBus };
+const holiday710 = { id: "holiday", label: "The holiday Battle Bus and supply drops (BR_Decor_WinterBus)", flag: holidayDecor710 };
+const worldCup = { id: "worldCup", label: "The World Cup Battle Bus (BR_Decor_WorldCupBus)", flag: worldCupBattleBus };
+const birthday2nd = { id: "birthday2nd", label: "The 2nd Birthday Battle Bus (BR_Decor_BirthdayBus_2nd)", flag: birthdayBattleBus2nd };
+
+// 9.41's own: the World Cup bus from Update v9.41 (23 July 2019) and the birthday bus with the 2nd Birthday (Epic switched
+// EventFlag.BirthdayBattleBus2nd on with EventFlag.Anniversary2019_BR in the 25 July hotfix, events/birthday941.js), so the
+// birthday bus flies while the birthday's flag is served (its dates, the admin's times or its switch) and the World Cup bus
+// otherwise. 🟡 Epic's days for the buses aren't recorded; each bus's own switch still turns it on or off.
+function epicBus941(events, changelist, config) {
+  const { on, off } = season4Overrides(changelist, config);
+  const birthdayOn = on.includes(birthdayBattleBus2nd)
+    || (!off.includes(birthdayBattleBus2nd) && events.some(({ eventType }) => eventType === anniversary2019BR));
+  if (birthdayOn) {
+    const since = events.find(({ eventType }) => eventType === anniversary2019BR);
+    const rest = events.filter(({ eventType }) => eventType !== worldCupBattleBus && eventType !== birthdayBattleBus2nd);
+    return [...rest, since ? { ...since, eventType: birthdayBattleBus2nd } : { eventType: birthdayBattleBus2nd, activeUntil: eventsActiveUntil }];
+  }
+  const rest = events.filter(({ eventType }) => eventType !== birthdayBattleBus2nd && eventType !== worldCupBattleBus);
+  return off.includes(worldCupBattleBus) ? rest : [...rest, { eventType: worldCupBattleBus, activeUntil: eventsActiveUntil }];
+}
+
+// Each card's builds (inclusive changelist ranges), its buses and the events config's battleBus key.
+export const battleBusGroups = [
+  { id: "winter2017", ranges: [[3807424, 3825894]], buses: [standard, winter] },
+  { id: "birthday2018", ranges: [[4225813, 4402180]], buses: [standard, birthday] },
+  { id: "season6", ranges: [[4497486, 4573279]], buses: [standard, halloween] },
+  { id: "build700", ranges: [[4629139, 4629139]], buses: [standard, halloween, winter] },
+  { id: "build710", ranges: [[4667333, 4667333]], buses: [standard, halloween, holiday710] },
+  { id: "season7", ranges: [[4727874, 5046157]], buses: [standard, halloween] },
+  { id: "build941", ranges: [[7609292, 7609292]], buses: [standard, worldCup, birthday2nd], epic: epicBus941 }
+];
+
+export const battleBusGroupOf = (changelist) => {
+  const number = Number(changelist);
+  return Number.isInteger(number) ? battleBusGroups.find(({ ranges }) => ranges.some(([first, last]) => number >= first && number <= last)) : undefined;
+};
+export const battleBusModes = (group) => ["dates", ...group.buses.map(({ id }) => id)];
+
+// The events config's battleBus: {group id: "dates" | a bus id of that group}; "dates" or null removes the group's.
+export const defaultBattleBus = {};
+export function sanitizeBattleBus(value, current = defaultBattleBus) {
+  const result = {};
+  for (const [id, choice] of Object.entries(current && typeof current === "object" ? current : {})) {
+    const group = battleBusGroups.find((entry) => entry.id === id);
+    if (group && choice !== "dates" && battleBusModes(group).includes(choice)) result[id] = choice;
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return result;
+  for (const [id, choice] of Object.entries(value)) {
+    const group = battleBusGroups.find((entry) => entry.id === id);
+    if (!group) continue;
+    if (choice === "dates" || choice === null) delete result[id];
+    else if (battleBusModes(group).includes(choice)) result[id] = choice;
+  }
+  return result;
+}
+
+export const battleBusChoice = (group, config = currentEventsConfig()) => sanitizeBattleBus(config?.battleBus)[group.id] ?? "dates";
+
+// The calendar's events ([{eventType, activeUntil, activeSince?}]) with the build's Battle Bus: unchanged on a build without
+// a card, outside the Automatic mode or with the seasonal events off.
+export function battleBusEvents(events, changelist = currentBuild(), config = currentEventsConfig()) {
+  const group = battleBusGroupOf(changelist);
+  if (!group || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return events;
+  const choice = battleBusChoice(group, config);
+  if (choice === "dates") return group.epic ? group.epic(events, changelist, config) : events;
+  const flags = group.buses.map(({ flag }) => flag).filter(Boolean);
+  const rest = events.filter(({ eventType }) => !flags.includes(eventType));
+  const bus = group.buses.find(({ id }) => id === choice);
+  return bus?.flag ? [...rest, { eventType: bus.flag, activeUntil: eventsActiveUntil }] : rest;
+}

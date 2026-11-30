@@ -22,7 +22,8 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // Epic switched them on from the calendar with Update v9.41 (23 July) and its 25 July hotfix, so 9.40 (17 to 23 July) never
 // had them; they are 9.41's. The schedule is given at the quest login while its flag is served (profiles/athena.js
 // settleEventSchedules), and the calendar serves the flags on their dates (events/datedflags.js birthday941), the admin's
-// times, or off; each flag's switch serves it always or never (events/season4flags.js).
+// times, or off; each flag's switch serves it always or never (events/season4flags.js). The birthday bus flies while
+// Anniversary2019_BR is served, by its dates, times or switch, and the World Cup bus otherwise (events/battlebus.js).
 export const birthday941Event = datedEvent("birthday941");
 export const birthday941Build = 7609292;
 

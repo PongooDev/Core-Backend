@@ -35,6 +35,7 @@ import { finalShowdownStates } from "../../events/finalshowdown.js";
 import { jetpack940States } from "../../events/jetpack940.js";
 import { overtime941States } from "../../events/overtime941.js";
 import { birthday941States } from "../../events/birthday941.js";
+import { battleBusEvents } from "../../events/battlebus.js";
 import { extraCreditStates } from "../../events/extracredit.js";
 import { unvaultingStates } from "../../events/unvaulting.js";
 import { earthquakesStates, s8HeatStates } from "../../events/s8leadup.js";
@@ -153,9 +154,13 @@ export function calendarRoutes({ tokens, settings }) {
     // events/fortnitemares2018.js); every other flag never ends.
     const untilOf = (flag) => (flag === ltmFortnitemares ? fortnitemaresActiveUntil(flag, now)
       : flag === ltmLilKevin ? lilKevinActiveUntil(flag, now) : birthdayActiveUntil(flag, now));
-    const activeEvents = flags.map((flag) => ({ [seasonal ? "eventType" : "eventName"]: flag, activeUntil: untilOf(flag) }));
+    const own = flags.map((flag) => ({ eventType: flag, activeUntil: untilOf(flag) }));
+    // The build's Battle Bus over each state's events (events/battlebus.js, the admin panel's Battle Bus card).
+    const served = (events) => battleBusEvents(events);
+    const named = (events) => events.map(({ eventType, ...times }) => ({ [seasonal ? "eventType" : "eventName"]: eventType, ...times }));
+    const ownServed = served(own);
     const state = {
-      ...(seasonal ? { activeEventFlags: flags } : {}),
+      ...(seasonal ? { activeEventFlags: ownServed.map(({ eventType }) => eventType) } : {}),
       ...(season ? { seasonNumber: season.seasonNumber, seasonTemplateId: seasonTemplateId() } : {}),
       ...(seasonBegin ? { seasonBegin } : {}),
       ...(seasonEnds ? { seasonEnd: seasonEnds.toISOString() } : {}),
@@ -165,13 +170,15 @@ export function calendarRoutes({ tokens, settings }) {
     const validFrom = "2017-01-01T00:00:00.000Z";
     // A part of the rocket launch or the rifts: the build's events and flags with theirs (its first part from validFrom).
     const states = rocket.length
-      ? rocket.map((part, index) => ({
-        validFrom: index === 0 ? validFrom : new Date(part.validFrom).toISOString(),
-        activeEvents: [...activeEvents, ...part.events.map(({ eventType, activeSince, activeUntil }) =>
-          ({ [seasonal ? "eventType" : "eventName"]: eventType, activeUntil, activeSince }))],
-        state: { ...state, ...(seasonal ? { activeEventFlags: [...flags, ...part.events.map(({ eventType }) => eventType)] } : {}) }
-      }))
-      : [{ validFrom, activeEvents, state }];
+      ? rocket.map((part, index) => {
+        const events = served([...own, ...part.events.map(({ eventType, activeSince, activeUntil }) => ({ eventType, activeUntil, activeSince }))]);
+        return {
+          validFrom: index === 0 ? validFrom : new Date(part.validFrom).toISOString(),
+          activeEvents: named(events),
+          state: { ...state, ...(seasonal ? { activeEventFlags: events.map(({ eventType }) => eventType) } : {}) }
+        };
+      })
+      : [{ validFrom, activeEvents: named(ownServed), state }];
     res.json({
       channels: {
         "client-events": { states, cacheExpire },

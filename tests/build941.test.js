@@ -6,6 +6,7 @@ import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { birthday2019EventQuests } from "../src/events/birthday2019.js";
 import { birthday941CalendarEvent, birthday941FlagsNow, birthday941States } from "../src/events/birthday941.js";
+import { battleBusEvents, battleBusGroupOf } from "../src/events/battlebus.js";
 import { blockEventOf, blockStates } from "../src/events/block.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { activeEventFlags, anniversary2019BR, birthdayBattleBus2nd, blockSlab, configureEvents, jetpackFlag, lobbySeason9, lteS9Overtime, ltm14DaysOfSummer, ltmMash,
@@ -22,10 +23,10 @@ import { dataBuild } from "../src/gamedata/read.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { storefronts } from "../src/store/catalog.js";
 import { weeklyStorefront } from "../src/store/eventstore.js";
-import { send, startBackend, userLogin } from "./helpers.js";
+import { post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 9.41 (CL-7609292, Update v9.41, 23 July 2019), Season 9's last build, on its own data (gamedata/7609292): the
-// Season 9 Overtime Challenges, the 2nd Birthday and the World Cup and birthday Battle Buses, 9.40's Block, Save the World's
+// Season 9 Overtime Challenges, the 2nd Birthday and the World Cup and birthday Battle Buses (events/battlebus.js), 9.40's Block, Save the World's
 // Pulsar 9000. (The Final Showdown's calendar, 9.40's and 9.41's, is events/finalshowdown.js's, with its own test file.)
 const v941 = "7609292";
 const v940 = "7315705";
@@ -113,7 +114,7 @@ test("the Season 9 Overtime Challenges: 23 to 31 July on 9.41, three more on the
   assert.deepEqual(eventCard("overtime941").ranges, [[7609292, 7609292]]);
 });
 
-test("the 2nd Birthday on 9.41: the World Cup bus from 23 July, then the challenges, cakes and birthday bus from 25 July", () => {
+test("the 2nd Birthday on 9.41: the challenges, cakes and birthday bus from 25 July", () => {
   inBuild(v941, () => {
     const schedule = athenaChallengeSchedules().schedule_birthday2019_br;
     assert.deepEqual([schedule.eventName, schedule.category], [anniversary2019BR, "ChallengeCategory.Event"]);
@@ -121,17 +122,68 @@ test("the 2nd Birthday on 9.41: the World Cup bus from 23 July, then the challen
   });
   withConfig(season9, () => {
     const types = (iso, build = v941) => typesOf(inBuild(build, () => birthday941States(at(iso)))).sort();
-    assert.deepEqual(types("2019-07-22T12:00:00Z"), []);
-    assert.deepEqual(types("2019-07-24T12:00:00Z"), [worldCupBattleBus]);
+    assert.deepEqual(types("2019-07-24T12:00:00Z"), []);
     assert.deepEqual(types("2019-07-26T12:00:00Z"), [anniversary2019BR, birthday941CalendarEvent, birthdayBattleBus2nd].sort());
     assert.deepEqual(types("2019-07-26T12:00:00Z", v940), []);
     const challenges = inBuild(v941, () => birthday941States(at("2019-07-26T12:00:00Z")))[0].events.find(({ eventType }) => eventType === anniversary2019BR);
     assert.equal(challenges.activeUntil, "2019-08-01T00:00:00.000Z", "the challenges tab counts down to the season's end");
   });
-  withConfig({ ...season9, season4Flags: { overrides: { [worldCupBattleBus]: "off" } } }, () => {
-    assert.deepEqual(inBuild(v941, () => birthday941FlagsNow(at("2019-07-24T12:00:00Z"))), [], "switched off, never");
+  withConfig({ ...season9, season4Flags: { overrides: { [anniversary2019BR]: "off" } } }, () => {
+    assert.deepEqual(inBuild(v941, () => birthday941FlagsNow(at("2019-07-26T12:00:00Z"))).sort(), [birthday941CalendarEvent, birthdayBattleBus2nd].sort(),
+      "switched off, the challenges' flag isn't served by its dates");
   });
   assert.deepEqual(eventCard("birthday941").ranges, [[7609292, 7609292]]);
+});
+
+test("9.41's Battle Bus (#458): the birthday bus with the 2nd Birthday's flag, the World Cup bus otherwise, or the admin's", () => {
+  const bus = (events, config = season9) => withConfig(config, () => inBuild(v941, () => battleBusEvents(events)))
+    .map(({ eventType }) => eventType).filter((type) => type === worldCupBattleBus || type === birthdayBattleBus2nd);
+  const birthday = { eventType: anniversary2019BR, activeSince: "2019-07-25T00:00:00.000Z", activeUntil: "2019-08-01T00:00:00.000Z" };
+  assert.deepEqual(bus([]), [worldCupBattleBus], "without the birthday the World Cup bus flies");
+  assert.deepEqual(bus([birthday]), [birthdayBattleBus2nd], "the birthday's flag brings its bus");
+  assert.deepEqual(bus([birthday, { eventType: birthdayBattleBus2nd, activeUntil: birthday.activeUntil }]), [birthdayBattleBus2nd]);
+  assert.deepEqual(bus([{ eventType: birthdayBattleBus2nd, activeUntil: "9999-12-31T23:59:59.999Z" }]), [worldCupBattleBus],
+    "the birthday bus goes with the birthday's flag, not by itself");
+  const timed = withConfig(season9, () => inBuild(v941, () => battleBusEvents([birthday]))).find(({ eventType }) => eventType === birthdayBattleBus2nd);
+  assert.deepEqual([timed.activeSince, timed.activeUntil], [birthday.activeSince, birthday.activeUntil], "the bus runs for the birthday's times");
+  const switched = (overrides) => ({ ...season9, season4Flags: { overrides } });
+  assert.deepEqual(bus([], switched({ [birthdayBattleBus2nd]: "on" })), [birthdayBattleBus2nd]);
+  assert.deepEqual(bus([birthday], switched({ [birthdayBattleBus2nd]: "off" })), [worldCupBattleBus]);
+  assert.deepEqual(bus([], switched({ [worldCupBattleBus]: "off" })), [], "the World Cup bus switched off: the standard bus");
+  assert.deepEqual(bus([birthday], { ...season9, battleBus: { build941: "worldCup" } }), [worldCupBattleBus]);
+  assert.deepEqual(bus([], { ...season9, battleBus: { build941: "birthday2nd" } }), [birthdayBattleBus2nd]);
+  assert.deepEqual(bus([birthday], { ...season9, battleBus: { build941: "standard" } }), []);
+  assert.deepEqual(withConfig({ ...season9, battleBus: { build941: "standard" } }, () => inBuild(v941, () => battleBusEvents([birthday]))), [birthday],
+    "the challenges stay");
+  assert.deepEqual(withConfig(season9, () => inBuild(v940, () => battleBusEvents([]))), [], "9.40 flies the standard bus");
+  assert.deepEqual(battleBusGroupOf(v941).buses.map(({ id }) => id), ["standard", "worldCup", "birthday2nd"]);
+});
+
+test("9.41's calendar flies the World Cup bus, the birthday bus with the birthday, and the admin panel's Battle Bus", async () => {
+  const backend = await startBackend();
+  try {
+    const { token } = await userLogin(backend.port, "BattleBus941");
+    const flags = async () => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline",
+      headers: { "User-Agent": userAgent941, Authorization: `bearer ${token}` } })).body.channels["client-events"].states[0].state.activeEventFlags;
+    const buses = async () => (await flags()).filter((flag) => flag === worldCupBattleBus || flag === birthdayBattleBus2nd);
+    const schedule = (body) => post(backend.port, "/admin/api/events/schedule", undefined, body);
+    assert.equal((await schedule({ event: "birthday941", mode: "off" })).status, 200);
+    assert.deepEqual(await buses(), [worldCupBattleBus], "the birthday off: the World Cup bus");
+    assert.equal((await schedule({ event: "birthday941", mode: "now" })).status, 200);
+    assert.ok((await flags()).includes(anniversary2019BR));
+    assert.deepEqual(await buses(), [birthdayBattleBus2nd], "the birthday on: its bus");
+    assert.equal((await schedule({ event: "battleBus941", mode: "worldCup" })).status, 200);
+    assert.deepEqual(await buses(), [worldCupBattleBus], "the admin's bus over the birthday's");
+    assert.ok((await flags()).includes(anniversary2019BR), "the challenges stay");
+    const standard = await schedule({ event: "battleBus941", mode: "standard" });
+    assert.equal(standard.status, 200);
+    assert.deepEqual(await buses(), []);
+    const card = standard.body.schedules.find(({ id }) => id === "battleBus941");
+    assert.deepEqual([card.kind, card.mode, card.modes], ["choice", "standard", ["dates", "standard", "worldCup", "birthday2nd"]]);
+    assert.equal((await schedule({ event: "battleBus941", mode: "halloween" })).status, 400, "only 9.41's buses");
+  } finally {
+    await backend.close();
+  }
 });
 
 test("9.41's Block is 9.40's: Cordial Courtyard, then Llama Sphinx from 24 July", () => {

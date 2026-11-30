@@ -1,5 +1,6 @@
 import { datedEvent, datedModesOf, shiftedDatedSchedule, validDatedSchedule } from "../events/datedflags.js";
 import { spacedOdditySchedule } from "../events/season4flags.js";
+import { battleBusChoice, battleBusGroups } from "../events/battlebus.js";
 
 // The admin panel's Events page, in plain words (Core-Backend #351): each event as players know it, the builds it is on, its
 // state now ("on now", "scheduled", "off", "follows Epic's dates") and one control (Off, Epic's dates, Custom start/end, Start
@@ -278,11 +279,11 @@ export const eventCards = [
     key: "challenges", endOfKey: true, startLabel: "Challenges start", endLabel: "Challenges end",
     about: "Update v9.41's Overtime Challenges (Season9_OT_Schedule): the Battle Pass's three two-stage ones (tiers 23, 71 and 87, then 3, 6 and 9 free Overtime challenges) for Bunker Jonesy's, Stratus's and Masako's styles, assists with a friend, shotgun damage and a visit to Polar Peak, Loot Lake and Pressure Plant at the start, three more on each of the fourth and seventh days; the Ready to Fight, Quest for the Cup and Season 9 loading screens; all 12 for 15,000 XP. 23 to 31 July 2019 by the Fortnite Wiki. 🟡 00:00 UTC, to the season's end.",
     flags: ["EventFlag.LTE_S9_Overtime", "CalendarEvent_Season9_Overtime"] },
-  // 9.41's 2nd Birthday and the World Cup Battle Bus (events/birthday941.js).
-  { id: "birthday941", kind: "dated", dated: "birthday941", seasons: [9], name: "Fortnite's 2nd Birthday and the World Cup Battle Bus", builds: "9.41", ranges: [[7609292, 7609292]],
+  // 9.41's 2nd Birthday (events/birthday941.js; its bus: events/battlebus.js).
+  { id: "birthday941", kind: "dated", dated: "birthday941", seasons: [9], name: "Fortnite's 2nd Birthday", builds: "9.41", ranges: [[7609292, 7609292]],
     key: "birthday", endOfKey: true, startLabel: "Birthday starts", endLabel: "Birthday ends",
-    about: "The World Cup Battle Bus from Update v9.41's day, then the 2nd Birthday: its four challenges (Schedule_Birthday2019_BR: play 10 matches, dance at 10 Birthday Cakes, outlast 500 opponents, gain 50 health or shield from cake; all four for the Birthday Slice pickaxe), the Birthday Cakes around the island and the birthday Battle Bus, from 25 July 2019 to the season's end (the Fortnite Wiki's 25 to 31 July). 🟡 The buses' days aren't recorded and only one can fly at a time; 00:00 UTC.",
-    flags: ["EventFlag.WorldCupBattleBus", "EventFlag.Anniversary2019_BR", "CalendarEvent_Anniversary2019_BR", "EventFlag.BirthdayBattleBus2nd"] },
+    about: "The 2nd Birthday: its four challenges (Schedule_Birthday2019_BR: play 10 matches, dance at 10 Birthday Cakes, outlast 500 opponents, gain 50 health or shield from cake; all four for the Birthday Slice pickaxe), the Birthday Cakes around the island and the birthday Battle Bus, from 25 July 2019 to the season's end (the Fortnite Wiki's 25 to 31 July). Whenever the birthday is on (its dates, Custom, Start now, or the Anniversary2019_BR switch) the birthday bus flies; otherwise 9.41 flies the World Cup Battle Bus. The 9.41 Battle Bus card picks another. 🟡 00:00 UTC.",
+    flags: ["EventFlag.Anniversary2019_BR", "CalendarEvent_Anniversary2019_BR", "EventFlag.BirthdayBattleBus2nd"] },
   // 9.40's and 9.41's Final Showdown (events/finalshowdown.js).
   { id: "finalShowdown", kind: "dated", dated: "finalShowdown", seasons: [9], name: "The Final Showdown (live event)", builds: "9.40 – 9.41", ranges: [[7315705, 7609292]],
     key: "event", startLabel: "The fight starts",
@@ -299,7 +300,29 @@ export const eventCards = [
   // 9.20's Save the World Beyond the Stellar Horizon (events/talesofbeyond.js).
   { id: "stellarHorizon", kind: "build", seasons: [9], name: "Beyond the Stellar Horizon (Save the World)", builds: "9.20 – 9.41", ranges: [[6822798, 7609292]],
     about: "Update v9.20's Save the World quest line on the quest map's Beyond the Stellar Horizon pages: the VSS Gallant takes flight once more. 15 quests from S9_Fetch_Quest_B1, each opening the next, paying Summer Tickets and Gold, with the Mythic outlander Azalea Clark on the fourteenth. Summer Tickets buy the Sci-Fi Llama (500) in the Loot tab while this, Tales of Beyond or Wargames is on. Tales of Beyond runs beside it. 🟡 Epic's days aren't recorded: on for all of 9.20 and 9.21.",
-    flags: ["EventFlag.Season9.Phase2"] }
+    flags: ["EventFlag.Season9.Phase2"] },
+  // The Battle Bus per build (events/battlebus.js, Core-Backend #458): Epic's dates or one of the buses the build's paks hold.
+  { id: "battleBus2", kind: "choice", choice: "battleBus", group: "winter2017", seasons: [2], name: "Battle Bus", builds: "1.11 – 2.1", ranges: [[3807424, 3825894]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the holiday Battle Bus all through Winterfest 2017 (Survive the Holidays). Restart the game server after a change.",
+    flags: ["EventFlag.WinterBattleBus"] },
+  { id: "battleBus5", kind: "choice", choice: "battleBus", group: "birthday2018", seasons: [5, 6], name: "Battle Bus", builds: "5.10 – 6.00", ranges: [[4225813, 4402180]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the birthday Battle Bus on 5.10 (Fortnite's 1st Birthday), the standard bus on 5.21 to 6.00, whose paks still hold the birthday one (or the BirthdayBattleBus switch). Restart the game server after a change.",
+    flags: ["EventFlag.BirthdayBattleBus"] },
+  { id: "battleBus6", kind: "choice", choice: "battleBus", group: "season6", seasons: [6], name: "Battle Bus", builds: "6.20 – 6.31", ranges: [[4497486, 4573279]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the Halloween Battle Bus on 6.20 and 6.21 (Fortnitemares 2018), the standard bus on 6.22 to 6.31 (or the HalloweenBattleBus switch). Restart the game server after a change.",
+    flags: ["EventFlag.HalloweenBattleBus"] },
+  { id: "battleBus700", kind: "choice", choice: "battleBus", group: "build700", seasons: [7], name: "Battle Bus", builds: "7.00", ranges: [[4629139, 4629139]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the standard bus (or the HalloweenBattleBus and WinterBattleBus switches); 7.00's paks hold the Halloween and the holiday buses. Restart the game server after a change.",
+    flags: ["EventFlag.HalloweenBattleBus", "EventFlag.WinterBattleBus"] },
+  { id: "battleBus710", kind: "choice", choice: "battleBus", group: "build710", seasons: [7], name: "Battle Bus", builds: "7.10", ranges: [[4667333, 4667333]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the holiday Battle Bus with the holiday decor (its card's dates), the standard bus otherwise. The holiday bus's flag (TopSecret) also turns on the holiday supply drops, so they come and go with it. Restart the game server after a change.",
+    flags: ["EventFlag.HalloweenBattleBus", "TopSecret"] },
+  { id: "battleBus7", kind: "choice", choice: "battleBus", group: "season7", seasons: [7], name: "Battle Bus", builds: "7.20 – 7.40", ranges: [[4727874, 5046157]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the standard bus (or the HalloweenBattleBus switch); these builds' paks still hold the Halloween bus. Restart the game server after a change.",
+    flags: ["EventFlag.HalloweenBattleBus"] },
+  { id: "battleBus941", kind: "choice", choice: "battleBus", group: "build941", seasons: [9], name: "Battle Bus", builds: "9.41", ranges: [[7609292, 7609292]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the 2nd Birthday Battle Bus while the 2nd Birthday is on (its card or the Anniversary2019_BR switch), the World Cup Battle Bus otherwise (Update v9.41's). Restart the game server after a change.",
+    flags: ["EventFlag.WorldCupBattleBus", "EventFlag.BirthdayBattleBus2nd"] }
 ];
 export const eventCard = (id) => eventCards.find((card) => card.id === id);
 
@@ -316,7 +339,12 @@ export const unvaultedItemPhases = [["vote", "The servers' vote (the Drum Gun un
 const choices = { meteorStrike: { phases: meteorStrikePhases, fallback: "meteors" }, iceKingSnow: { phases: iceKingSnowPhases, fallback: "event" },
   siphon: { phases: siphonPhases, fallback: "build" }, spring2019: { phases: spring2019Phases, fallback: "dates" },
   unvaultedItem: { phases: unvaultedItemPhases, fallback: "vote" }, fortbytes: { phases: fortbytesPhases, fallback: "dates" } };
-const choiceOf = (card) => choices[card.choice ?? "meteorStrike"];
+// The Battle Bus cards' phases are their group's buses (events/battlebus.js), kept per group in the events config's battleBus.
+const busGroupOf = (card) => battleBusGroups.find(({ id }) => id === card.group);
+const choiceOf = (card) => (card.choice === "battleBus"
+  ? { phases: [["dates", "Epic's dates"], ...busGroupOf(card).buses.map(({ id, label }) => [id, label])], fallback: "dates" }
+  : choices[card.choice ?? "meteorStrike"]);
+const choiceValue = (card, config) => (card.choice === "battleBus" ? battleBusChoice(busGroupOf(card), config) : config[card.choice ?? "meteorStrike"]);
 const eventModeNames = { force_fortnitemares: "forces Fortnitemares 2017", force_mutantstorms: "forces the Mutant Storms", force_winter2017: "forces Survive the Holidays",
   custom: "serves only the flags listed under Advanced" };
 
@@ -361,7 +389,11 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
     if (card.kind === "choice") {
       const { phases, fallback } = choiceOf(card);
       const key = card.choice ?? "meteorStrike";
-      const phase = phases.find(([id]) => id === (config[key] ?? fallback)) ?? phases.find(([id]) => id === fallback);
+      const phase = phases.find(([id]) => id === (choiceValue(card, config) ?? fallback)) ?? phases.find(([id]) => id === fallback);
+      if (key === "battleBus") {
+        return phase[0] === "dates" ? { tone: "dates", text: "Follows Epic's dates: the bus the build's events fly" }
+          : { tone: "on", nowLabel: phase[1].toLowerCase(), text: `On now: ${phase[1]}, whatever the events` };
+      }
       if (key === "siphon") {
         return phase[0] === "build" ? { tone: "dates", nowLabel: "on", onRanges: [[5046157, 5203069]], text: "Follows Epic's: on in 7.40 and 8.00, off in 8.20 (Update v8.20 took it out of the core modes)" }
           : phase[0] === "on" ? { tone: "on", nowLabel: "on", text: "On now: on 7.40, 8.00 and 8.20" } : { tone: "off", text: "Off" };
@@ -451,7 +483,7 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
     if (card.kind === "contentUpdates") return { mode: config.contentUpdates?.mode ?? "season", modes: ["season", "all"] };
     if (card.kind === "choice") {
       const { phases, fallback } = choiceOf(card);
-      return { mode: config[card.choice ?? "meteorStrike"] ?? fallback, modes: phases.map(([id]) => id), labels: Object.fromEntries(phases) };
+      return { mode: choiceValue(card, config) ?? fallback, modes: phases.map(([id]) => id), labels: Object.fromEntries(phases) };
     }
     if (card.kind === "storm") return { mode: storm?.mode ?? "dates", modes: ["off", "dates", "always"], percent: storm?.percent ?? 10 };
     if (card.kind === "rocket") {
@@ -520,6 +552,7 @@ export function scheduleEventPatch(body, config = {}, now = new Date()) {
   const iso = (value) => new Date(value).toISOString();
 
   if (card.kind === "contentUpdates") return { patch: { contentUpdates: { mode } } };
+  if (card.kind === "choice" && card.choice === "battleBus") return { patch: { battleBus: { [card.group]: mode } } };
   if (card.kind === "choice") return { patch: { [card.choice ?? "meteorStrike"]: mode } };
   if (card.kind === "storm") {
     const percent = body.percent === undefined ? undefined : Number(body.percent);

@@ -4,7 +4,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
-  worldCupBattleBus, finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel } from "./events.js";
+  finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -308,12 +308,9 @@ const overtime941At = Date.parse("2019-07-23T00:00:00.000Z");
 const overtime941End = season9EndDay;
 // 9.41's 2nd Birthday (events/birthday941.js): the Fortnite Wiki's 2nd Birthday Challenges, "available from July 25th 2019 to
 // July 31st 2019", and Season 9's "Update v9.41 Hotfix (July 25th 2019)": the Birthday Presents and Birthday Cakes (the cakes'
-// POI levels name EventFlag.Anniversary2019_BR; 🟡 00:00 UTC, to the season's end). The Battle Bus decors: 🟡 Epic's days aren't recorded
-// (the wiki's Battle Bus lists the World Cup bus under Update v9.41 and the birthday bus beside the birthday), and the two
-// can't fly at once (each is an AthenaSeasonalDecorEvent's BattleBusOverride), so the World Cup bus from Update v9.41's day
-// to the birthday, then the birthday bus with the birthday.
+// POI levels name EventFlag.Anniversary2019_BR; 🟡 00:00 UTC, to the season's end), with the birthday bus. The World Cup bus
+// flies on 9.41 whenever the birthday bus doesn't (events/battlebus.js: the two are BattleBusOverrides, one at a time).
 const birthday941At = Date.parse("2019-07-25T00:00:00.000Z");
-const worldCupBus941At = Date.parse("2019-07-23T00:00:00.000Z");
 // 9.40's Final Showdown (events/finalshowdown.js has how 9.40 and 9.41 play it and the sources): 20 July 2019, 2 PM ET (18:00
 // UTC) by the Fortnite Wiki and the press.
 // - CDTime and CVD1, the sky platforms' countdown and the lead-up, from Update v9.40's day (17 July; 🟡 00:00 UTC, the day the
@@ -622,11 +619,10 @@ export const datedEvents = [
     challenges: "Season9_OT_Schedule", steps: [
       step("challenges", "The Season 9 Overtime Challenges", [lteS9Overtime, overtime941CalendarEvent], overtime941At, overtime941End)
     ] },
-  // 9.41's 2nd Birthday (events/birthday941.js): the challenges' and cakes' flag with the schedule's calendar event,
-  // and the two Battle Bus decors one after the other.
-  { id: "birthday941", name: "the 2nd Birthday and the World Cup bus (9.41)", season: 9, flag: anniversary2019BR, anchor: "birthday", parts: 2,
+  // 9.41's 2nd Birthday (events/birthday941.js): the challenges' and cakes' flag with the schedule's calendar event and
+  // the birthday bus (the World Cup bus is 9.41's otherwise: events/battlebus.js).
+  { id: "birthday941", name: "the 2nd Birthday (9.41)", season: 9, flag: anniversary2019BR, anchor: "birthday", parts: 1,
     challenges: "Schedule_Birthday2019_BR", steps: [
-      step("worldCupBus", "The World Cup Battle Bus", [worldCupBattleBus], worldCupBus941At, birthday941At),
       step("birthday", "The 2nd Birthday: its challenges, cakes and Battle Bus", [anniversary2019BR, birthday941CalendarEvent, birthdayBattleBus2nd],
         birthday941At, season9EndDay)
     ] },
