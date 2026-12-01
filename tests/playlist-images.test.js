@@ -146,14 +146,15 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // Unvaulted (Playlist_Unvaulted_Squads) BR_LTM_Unvaulted, and 9.30's 14 Days of Summer modes their 09BR_14DoS_LTM_* tiles (#453).
   // 9.00's Trios (Playlist_Trios) has none recorded (🟡 the default tile until one of Epic's is found), nor 10.00's Arsenal
   // (Playlist_Gungame_Reverse: the CDN's only gun game tile is 9.30's 14 Days of Summer 09BR_14DoS_LTM_GunGame_ModeTile),
-  // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family.
+  // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
+  // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
   assert.deepEqual(without, [
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
     "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Music_Highest",
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
-    "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
+    "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
     "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Trios"]);
   const score = "https://cdn2.unrealengine.com/Fortnite/fortnite-game/playlisttiles/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
   for (const name of ["Playlist_Score_Solo", "Playlist_Score_Duos", "Playlist_Score_Squads"]) assert.equal(epicPlaylistImages[name], score, name);
@@ -378,6 +379,8 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest", "Playlist_Gungame_Reverse",
   // Season 8's tournaments' (#421): their tiles are tournamentinformation's.
   "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Squads",
+  // Season X's tournaments' Trios (#465): its tiles are tournamentinformation's too.
+  "Playlist_ShowdownTournament_Trios",
   // 9.00's Trios and 10.00's Arena Trios: no tile of Epic's recorded.
   "Playlist_Trios", "Playlist_ShowdownAlt_Trios"];
 const tileBuilds = Object.keys(buildVersions).filter((build) => Number(build) >= Number(v40));

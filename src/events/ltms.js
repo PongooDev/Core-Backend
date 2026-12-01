@@ -1829,6 +1829,22 @@ export const ltms = [
     teams: "100 Teams × 2", description: "Season 9's in-game tournaments' Duos playlist, for full duos: the Online Opens' (Playlist_ShowdownTournament_Duos, 9.00's)." },
   { id: "tournamentS9Squads", name: "Tournament (Season 9, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build900, build941], seasons: [9], tournament: true,
     teams: "100 Teams × 4", description: "Season 9's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 9.00's)." },
+  // Season X's in-game tournaments (Core-Backend #465): 10.00's to 10.40's paks keep the three (58082 to 58084), and 10.10's
+  // add Playlist_ShowdownTournament_Trios (58085, "Tournament", bIsTournament, MaxTeamSize 3, MaxPlayers 99, full parties,
+  // Athena.Playlist.Tournament; 10.40's asset). 10.40's Compete tab (UFortShowdownScreen, its tile list 0xffff8008966504D0
+  // from the image base 0xffff8008929c0000) lists every downloaded event but those with a window whose metadata has a
+  // divisionRank (0xffff8008942A5C40): the Arena is never a Compete tile, only these events are. Without them Season X had
+  // no event the tab could list, and it showed its Overlay_NoTournamentContent ("trouble retrieving data from the Events
+  // Neural Network", ShowdownScreen's switch on an empty ScrollBox_TournamentList). An admin panel event of one is listed in
+  // the Compete tab of 10.00 to 10.40, as on 8.20 to 9.41.
+  { id: "tournamentS10Solo", name: "Tournament (Season X, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build10000, build1040], seasons: [10], tournament: true,
+    teams: "100 Teams × 1", description: "Season X's in-game tournaments' Solo playlist (Playlist_ShowdownTournament_Solo, 10.00's)." },
+  { id: "tournamentS10Duos", name: "Tournament (Season X, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build10000, build1040], seasons: [10], tournament: true,
+    teams: "100 Teams × 2", description: "Season X's in-game tournaments' Duos playlist, for full duos (Playlist_ShowdownTournament_Duos, 10.00's)." },
+  { id: "tournamentS10Squads", name: "Tournament (Season X, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build10000, build1040], seasons: [10], tournament: true,
+    teams: "100 Teams × 4", description: "Season X's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 10.00's)." },
+  { id: "tournamentS10Trios", name: "Tournament (Season X, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1010, build1040], seasons: [10], tournament: true,
+    teams: "33 Teams × 3", description: "Season X's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 10.10's)." },
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
   // Your rules.": MinPlayers 1, MaxPlayers 16, MaxSocialPartySize 4, bAllowJoinInProgress, bEnableCreativeMode,
