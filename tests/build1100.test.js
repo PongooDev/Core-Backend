@@ -231,6 +231,24 @@ test("11.00's medals punch the daily punch card, ten a day, its XP and rested XP
   assert.deepEqual(withSession(v1040, (session) => punchMedals(session, [{ templateId: "Accolades:x", count: 1, medal: true }])).punched, [], "10.40 has no punch card");
 });
 
+// The match HUD's punch card places medals only on the profile's MedalsPunchCard:dailypunchcard (CoreV2 #837), so the
+// quest login holds today's card before the first match.
+test("11.00's quest login holds today's daily punch card; 10.40 gets none", () => {
+  const cardOf = (session) => Object.values(session.profile("athena").profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
+  withSession(v1100, (session) => {
+    athenaQuestLogin(session);
+    const card = cardOf(session);
+    assert.ok(card, "the login grants the card");
+    assert.deepEqual(card.attributes.medal_punch_list, []);
+    athenaQuestLogin(session);
+    assert.equal(Object.values(session.profile("athena").profile.items).filter(({ templateId }) => templateId === punchCardTemplateId).length, 1, "one card");
+  });
+  withSession(v1040, (session) => {
+    athenaQuestLogin(session);
+    assert.equal(cardOf(session), undefined);
+  });
+});
+
 test("an 11.00 result's accolade XP is its match XP, its medals' punches on top; older results keep the formula", async () => {
   const backend = await startBackend();
   try {

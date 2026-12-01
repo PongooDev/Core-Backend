@@ -974,12 +974,11 @@ export function matchXpAwards(playlistId, { place, kills, secondsAlive }) {
 // counts each tier the player still holds.
 export const punchCardTemplateId = "MedalsPunchCard:dailypunchcard";
 const dayMs = 24 * 60 * 60 * 1000;
-export function punchMedals(session, accolades, now = Date.now()) {
-  const card = athenaSeason()?.punchCard;
-  const punches = card?.xp?.length ?? 0;
-  const result = { xp: 0, restedXp: 0, punched: [] };
-  const medals = (Array.isArray(accolades) ? accolades : []).filter((accolade) => accolade?.medal === true && typeof accolade.templateId === "string");
-  if (!punches || !medals.length) return result;
+
+// Today's punch card, held from the quest login on (settleDailyPunchCard): the match HUD's punch card (UAthenaPunchCard,
+// 11.00 0x7FF6FC082860) places a medal only on the athena item MedalsPunchCard:dailypunchcard, so without it no medal
+// was placed in the match (CoreV2 #837). A new day's card starts empty.
+function dailyPunchCard(session, now) {
   const tracker = session.profile("athena");
   const day = Math.floor((now - (releasedOn(currentBuild()) ?? 0)) / dayMs);
   let [itemId, item] = Object.entries(tracker.profile.items).find(([, entry]) => entry.templateId === punchCardTemplateId) ?? [];
@@ -988,7 +987,25 @@ export function punchMedals(session, accolades, now = Date.now()) {
     item = { templateId: punchCardTemplateId, attributes: { medal_punch_list: [], days_since_season_start_grant: day }, quantity: 1 };
     tracker.addItem(itemId, item);
   }
-  const list = item.attributes.days_since_season_start_grant === day && Array.isArray(item.attributes.medal_punch_list) ? [...item.attributes.medal_punch_list] : [];
+  if (item.attributes.days_since_season_start_grant !== day) {
+    tracker.setItemAttribute(itemId, "medal_punch_list", []);
+    tracker.setItemAttribute(itemId, "days_since_season_start_grant", day);
+    return { tracker, itemId, list: [] };
+  }
+  return { tracker, itemId, list: Array.isArray(item.attributes.medal_punch_list) ? [...item.attributes.medal_punch_list] : [] };
+}
+
+function settleDailyPunchCard(session, now = Date.now()) {
+  if (athenaSeason()?.punchCard?.xp?.length) dailyPunchCard(session, now);
+}
+
+export function punchMedals(session, accolades, now = Date.now()) {
+  const card = athenaSeason()?.punchCard;
+  const punches = card?.xp?.length ?? 0;
+  const result = { xp: 0, restedXp: 0, punched: [] };
+  const medals = (Array.isArray(accolades) ? accolades : []).filter((accolade) => accolade?.medal === true && typeof accolade.templateId === "string");
+  if (!punches || !medals.length) return result;
+  const { tracker, itemId, list } = dailyPunchCard(session, now);
   const rowOf = (rows, punch) => rows?.find((row) => row.punch === punch)?.value ?? 0;
   for (const medal of medals) {
     for (let index = 0; index < Math.min(Number(medal.count) || 0, punches) && list.length < punches; index++) {
@@ -999,7 +1016,6 @@ export function punchMedals(session, accolades, now = Date.now()) {
     }
   }
   tracker.setItemAttribute(itemId, "medal_punch_list", list);
-  if (item.attributes.days_since_season_start_grant !== day) tracker.setItemAttribute(itemId, "days_since_season_start_grant", day);
   if (result.restedXp > 0) {
     const { attributes } = tracker.profile.stats;
     const maxAccrue = athenaSeason()?.restedXp?.maxAccrue ?? 0;
@@ -1723,4 +1739,5 @@ export function athenaQuestLogin(session) {
   settleUnpaidBattleStars(session);
   settleSeasonPromise(session, seasonFunctions);
   settleFreeBattlePassToken(session, seasonFunctions);
+  settleDailyPunchCard(session);
 }
