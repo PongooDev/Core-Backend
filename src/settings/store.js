@@ -110,7 +110,9 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   // 10.00's (CL-7704164) Team Rumble and Arsenal.
   "teamRumbleSeasonX", "arsenalSeasonX",
   // 10.10's (CL-7955722) Sword Fight.
-  "swordFightSeasonXSquads", "swordFightSeasonXDuos"];
+  "swordFightSeasonXSquads", "swordFightSeasonXDuos",
+  // 10.40's (CL-9380822) The Combine and The End (its live event's playlist, on there as 8.51's Unvaulting).
+  "theCombine", "theEnd"];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
 // which those builds' shipped lobbies offer. A settings file from before them (matchmakingModesRevision under 1) kept them
 // off only because that was the default, so they are turned on once.
@@ -136,6 +138,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "loveShotDuos", "swordFightSquads", "catchSolo", "catchDuos", "catchSquads", "driftin",
   // 8.00's 50v50, the mode its shipped lobby offers, and 8.51's Unvaulting, the event's playlist (as Party at Pleasant Park).
   "fiftyFiftySeason8", "unvaulting",
+  // 10.40's The End, the live event's playlist, as 8.51's Unvaulting.
+  "theEnd",
   // 9.00's 50v50, the mode its shipped lobby offers, 9.21's Horde Rush, the update's event playlist, and 9.30's 14 Days of
   // Summer modes, as 7.10's 14 Days of Fortnite's.
   "fiftyFiftySeason9", "hordeRush",
