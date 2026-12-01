@@ -5665,6 +5665,227 @@
       ],
       "visualStyle": ""
     },
+    "season11_feat_bundle": {
+      "careerQuests": [
+        "feat_season11_bandageinstorm",
+        "feat_season11_petpet",
+        "feat_season11_winduos",
+        "feat_season11_winsolos",
+        "feat_season11_winsquads",
+        "feat_season11_harvestwoodsinglematch",
+        "feat_season11_harveststonesinglematch",
+        "feat_season11_harvestmetalsinglematch",
+        "feat_season11_landedfirsttime",
+        "feat_season11_usemedkitat1hp",
+        "feat_season11_killafteropeningsupplydrop",
+        "feat_season11_lifeguard",
+        "feat_season11_destroyhollyhedges",
+        "feat_season11_destroyfishstickdecorations",
+        "feat_season11_eliminateopponentspowerplant",
+        "feat_season11_gainshieldslurpyswamp",
+        "feat_season11_catchfishsunnyshores",
+        "feat_season11_eliminateopponentdirtydocksafterjumpingfrombus",
+        "feat_season11_landsalty",
+        "feat_season11_winsolomanyelims",
+        "feat_season11_eliminatetrapmountainmeadows",
+        "feat_season11_revivedinfrenzyfarmbarn",
+        "feat_season11_pickupcommonpistol",
+        "feat_season11_eatflooper",
+        "feat_season11_eatflopper",
+        "feat_season11_eatmanyflopper",
+        "feat_season11_eliminatewatersmg",
+        "feat_season11_winsolos10",
+        "feat_season11_winsolos100",
+        "feat_season11_winduos10",
+        "feat_season11_winduos100",
+        "feat_season11_winsquads10",
+        "feat_season11_winsquads100",
+        "feat_season11_winteamrumble",
+        "feat_season11_winteamrumble100",
+        "feat_season11_reachlevel110",
+        "feat_season11_reachlevel250",
+        "feat_season11_completemission",
+        "feat_season11_completeallmissions",
+        "feat_season11_catchfishbucketnice",
+        "feat_season11_deathbucketnice",
+        "feat_season11_eliminatebucketnice"
+      ],
+      "completionRewards": [],
+      "completionThreshold": 0,
+      "deleteQuestsOnCompletion": true,
+      "quests": [
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_bandageinstorm"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_petpet"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winduos"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winsolos"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winsquads"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_harvestwoodsinglematch"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_harveststonesinglematch"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_harvestmetalsinglematch"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_landedfirsttime"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_usemedkitat1hp"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_killafteropeningsupplydrop"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_lifeguard"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_destroyhollyhedges"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_destroyfishstickdecorations"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eliminateopponentspowerplant"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_gainshieldslurpyswamp"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_catchfishsunnyshores"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eliminateopponentdirtydocksafterjumpingfrombus"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_landsalty"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winsolomanyelims"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eliminatetrapmountainmeadows"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_revivedinfrenzyfarmbarn"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_pickupcommonpistol"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eatflooper"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eatflopper"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eatmanyflopper"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eliminatewatersmg"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winsolos10"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winsolos100"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winduos10"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winduos100"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winsquads10"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winsquads100"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winteamrumble"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_winteamrumble100"
+        },
+        {
+          "grantWithBundle": true,
+          "quest": "feat_season11_reachlevel110"
+        },
+        {
+          "grantWithBundle": true,
+          "quest": "feat_season11_reachlevel250"
+        },
+        {
+          "grantWithBundle": true,
+          "quest": "feat_season11_completemission"
+        },
+        {
+          "grantWithBundle": true,
+          "quest": "feat_season11_completeallmissions"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_catchfishbucketnice"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_deathbucketnice"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_eliminatebucketnice"
+        }
+      ],
+      "storeCompletionTimes": true,
+      "visualStyle": ""
+    },
     "unlockpreviewbundle_s10_blackknight": {
       "completionRewards": [],
       "completionThreshold": 0,
@@ -6503,6 +6724,16 @@
         }
       ],
       "category": "ChallengeCategory.Event"
+    },
+    "season11_feat_bundleschedule": {
+      "bundles": [
+        {
+          "bundle": "season11_feat_bundle",
+          "unlockType": "OnScheduleGranted",
+          "unlockValue": 0
+        }
+      ],
+      "category": "ChallengeCategory.Feats"
     },
     "season11_mission_schedule": {
       "bundles": [
@@ -26772,10 +27003,33 @@
       "templateId": "",
       "type": "ComplexCustom"
     },
+    "carry_teammate_distance": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "targetTags": "Athena.Achievements.CarryTeammate",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
     "carry_teammate_instorm": {
       "condition": "",
       "sourceTags": "Quest.Metadata.Carry.Teammate.InStorm",
       "targetTags": "",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
+    "catch_fish_bucketnice": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,FlopperSpawn",
+      "targetTags": "Item.Consumable.Bucket.Nice",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
+    "catch_fish_sunnyshores": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,FlopperSpawn,Athena.Location.POI.SunnyShores",
+      "targetTags": "Athena.Achievements.CatchFish",
       "templateId": "",
       "type": "ComplexCustom"
     },
@@ -26911,6 +27165,14 @@
       "contextTags": "Athena.Playlist",
       "sourceTags": "Homebase.Class",
       "targetTags": "Building.Resource.Wood",
+      "templateId": "",
+      "type": "Collect"
+    },
+    "collect_common_pistol": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "Rarity.Common,Weapon.Ranged.pistol",
       "templateId": "",
       "type": "Collect"
     },
@@ -29845,6 +30107,22 @@
       "templateId": "",
       "type": "ComplexCustom"
     },
+    "death_player_bucketnice": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Item.Consumable.Bucket.Nice",
+      "targetTags": "Homebase.Class",
+      "templateId": "",
+      "type": "Death"
+    },
+    "death_player_falldamage": {
+      "condition": "Target.Tags MissingTag Homebase.Class",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Gameplay.Damage.Environment.Falling",
+      "targetTags": "",
+      "templateId": "",
+      "type": "Death"
+    },
     "destroy_athena_cacti_in_desert": {
       "condition": "",
       "contextTags": "Athena.Playlist",
@@ -30166,6 +30444,14 @@
       "templateId": "",
       "type": "Destroy"
     },
+    "destroy_fishstick_heads": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Athena.Location.POI.BeachyBluffs",
+      "targetTags": "Athena.Achievements.FishstickHead",
+      "templateId": "",
+      "type": "Destroy"
+    },
     "destroy_fortnitemares_ghostdeco_dusty": {
       "condition": "",
       "contextTags": "Athena.Playlist.Deimos",
@@ -30333,6 +30619,14 @@
       "templateId": "",
       "type": "Destroy"
     },
+    "destroy_hedges_in_holly_hedges": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Athena.Location.POI.HollyHedges",
+      "targetTags": "Athena.Achievements.HollyHedgesHedge",
+      "templateId": "",
+      "type": "Destroy"
+    },
     "destroy_lootcarrier_greaterthan100m": {
       "condition": "",
       "contextTags": "Athena.Playlist",
@@ -30416,6 +30710,28 @@
       "templateId": "",
       "type": "Custom"
     },
+    "eat_flooper": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "targetTags": "Athena.Achievements.EatFlooper",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
+    "eat_flopper": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "targetTags": "Athena.Achievements.EatFlopper",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
+    "elim_dirtydocks_after_jumping_from_bus": {
+      "condition": "Source.Tags HasTag Athena.Location.POI.DirtyDocks || Target.Tags HasTag Athena.Location.POI.DirtyDocks",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Athena.Achievements.RecentlyJumpedFromBus",
+      "targetTags": "Homebase.Class",
+      "templateId": "",
+      "type": "Kill"
+    },
     "elim_lazylake_or_mistymeadows": {
       "condition": "Source.Tags HasTag Athena.Location.POI.LazyLake || Target.Tags HasTag Athena.Location.POI.LazyLake || Source.Tags HasTag Athena.Location.POI.MountainMeadow || Target.Tags HasTag Athena.Location.POI.MountainMeadow",
       "contextTags": "Athena.Playlist",
@@ -30429,6 +30745,22 @@
       "contextTags": "Athena.Playlist",
       "sourceTags": "Homebase.Class",
       "targetTags": "Homebase.Class",
+      "templateId": "",
+      "type": "Kill"
+    },
+    "elim_powerplant": {
+      "condition": "Source.Tags HasTag Athena.Location.POI.PowerPlant || Target.Tags HasTag Athena.Location.POI.PowerPlant",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "Homebase.Class",
+      "templateId": "",
+      "type": "Kill"
+    },
+    "elim_trap_mountainmeadow": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,trap.hostile",
+      "targetTags": "Homebase.Class,Athena.Location.POI.MountainMeadow",
       "templateId": "",
       "type": "Kill"
     },
@@ -30509,6 +30841,14 @@
       "targetTags": "",
       "templateId": "",
       "type": "Visit"
+    },
+    "gain_shield_slurpyswamp": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Athena.Location.POI.SlurpySwamp",
+      "targetTags": "Athena.Achievements.SlurpySwampShields",
+      "templateId": "",
+      "type": "Heal"
     },
     "generic_custom_chain_01": {
       "condition": "",
@@ -31290,6 +31630,13 @@
       "templateId": "",
       "type": "Heal"
     },
+    "heal_bandage_bazooka": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "targetTags": "Athena.Achievements.HealBandageBazooka",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
     "heal_creative_player": {
       "condition": "Target.Tags HasTag Trait.Restoration.Health || Target.Tags HasTag Trait.Restoration.Shields",
       "contextTags": "Athena.Creative",
@@ -31324,6 +31671,14 @@
     },
     "heal_player_bandage": {
       "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "Item.Consumable.Bandage,Trait.Restoration.Health",
+      "templateId": "",
+      "type": "Heal"
+    },
+    "heal_player_bandage_instorm": {
+      "condition": "Source.Tags MissingTag Gameplay.InsideSafeZone",
       "contextTags": "Athena.Playlist",
       "sourceTags": "Homebase.Class",
       "targetTags": "Item.Consumable.Bandage,Trait.Restoration.Health",
@@ -33764,6 +34119,14 @@
       "templateId": "",
       "type": "Interact"
     },
+    "interact_athena_treasurechest_drivein": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Athena.Location.Quests.DriveInTheater",
+      "targetTags": "Building.Type.Container.TreasureChest",
+      "templateId": "",
+      "type": "Interact"
+    },
     "interact_athena_treasurechest_dusty_or_pleasant": {
       "condition": "Source.Tags HasTag Athena.Location.POI.DustyDivot || Source.Tags HasTag Athena.Location.POI.PleasantPark",
       "contextTags": "Athena.Playlist",
@@ -34769,6 +35132,22 @@
       "templateId": "",
       "type": "Interact"
     },
+    "interact_hiding_dumpster": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "Building.Type.Prop.Hiding.Dumpster",
+      "templateId": "",
+      "type": "Interact"
+    },
+    "interact_hiding_haystack": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "Building.Type.Prop.Hiding.HayStack",
+      "templateId": "",
+      "type": "Interact"
+    },
     "interact_location_chests_ammo_theblock": {
       "condition": "Target.Tags HasTag Building.Type.Container.Ammobox || Target.Tags HasTag Building.Type.Container.TreasureChest",
       "contextTags": "Athena.Playlist",
@@ -34873,6 +35252,22 @@
       "templateId": "",
       "type": "Interact"
     },
+    "kill_after_opening_supplydrop": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "Homebase.Class,Athena.Achievements.RecentlyOpenedSupplyDrop",
+      "templateId": "",
+      "type": "Kill"
+    },
+    "kill_bucketnice": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Item.Consumable.Bucket.Nice",
+      "targetTags": "Homebase.Class",
+      "templateId": "",
+      "type": "Kill"
+    },
     "kill_player_greaterthan100_teamrumble": {
       "condition": "Athena.KillDistance>=100",
       "contextTags": "Athena.Playlist.TeamRumble",
@@ -34904,6 +35299,14 @@
       "targetTags": "Athena.Quests.AbilityTrigger.TeamRumble.ElimsInOneLife",
       "templateId": "",
       "type": "ComplexCustom"
+    },
+    "kill_smg_water": {
+      "condition": "Source.Tags HasTag Gameplay.Action.Player.SurfaceSwimming || Target.Tags HasTag Gameplay.Action.Player.SurfaceSwimming",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,weapon.ranged.smg",
+      "targetTags": "Homebase.Class",
+      "templateId": "",
+      "type": "Kill"
     },
     "killcontribution_athena_mash_golden_monster": {
       "condition": "",
@@ -35681,6 +36084,14 @@
       "templateId": "",
       "type": "Kill"
     },
+    "land_anywhere": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "",
+      "templateId": "",
+      "type": "Land"
+    },
     "land_frosty_or_haunted": {
       "condition": "Source.Tags HasTag Athena.Location.POI.FrostyFlights || Source.Tags HasTag Athena.Location.POI.HauntedHills",
       "contextTags": "Athena.Playlist",
@@ -36225,6 +36636,13 @@
       "templateId": "",
       "type": "Land"
     },
+    "land_starting_safe_zone_team_rumble": {
+      "condition": "",
+      "contextTags": "Athena.Playlist.TeamRumble",
+      "targetTags": "Athena.Achievements.LandedInStartingSafeZone",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
     "land_tilted_or_fatal": {
       "condition": "Source.Tags HasTag Athena.Location.POI.TiltedTowers || Source.Tags HasTag Athena.Location.POI.FatalFields",
       "contextTags": "Athena.Playlist",
@@ -36525,6 +36943,22 @@
       "templateId": "",
       "type": "RevivePlayer"
     },
+    "revive_athena_player_swimming": {
+      "condition": "Source.Tags HasTag Gameplay.Action.Player.SurfaceSwimming || Target.Tags HasTag Gameplay.Action.Player.SurfaceSwimming",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class",
+      "targetTags": "Homebase.Class",
+      "templateId": "",
+      "type": "RevivePlayer"
+    },
+    "revived_in_barn": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Athena.Location.Quests.FrenzyFarmBarn",
+      "targetTags": "Athena.Achievements.Revived",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
     "score_athena_claypigeon": {
       "condition": "",
       "targetTags": "",
@@ -36559,6 +36993,14 @@
       "condition": "",
       "contextTags": "Athena.Playlist",
       "sourceTags": "Homebase.Class,Gameplay.Athena.Quests.GoalScorer.Soccer,Athena.Location.Quests.RecCenter",
+      "targetTags": "",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
+    "score_goal_soccerfield_pleasant": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "sourceTags": "Homebase.Class,Gameplay.Athena.Quests.GoalScorer.Soccer,Athena.Location.POI.PleasantPark",
       "targetTags": "",
       "templateId": "",
       "type": "ComplexCustom"
@@ -37556,6 +37998,13 @@
       "templateId": "",
       "type": "SquadDamage"
     },
+    "stood_in_cabin_long_time": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "targetTags": "Athena.Achievements.CabinLongTime",
+      "templateId": "",
+      "type": "ComplexCustom"
+    },
     "thank_fds_location_bus_driver_and_top20": {
       "condition": "Athena.Rank <=20 && Athena.MaxTeamSize <5 && Source.Tags HasTag Gameplay.Action.Player.ThankBusDriver",
       "contextTags": "Athena.Playlist",
@@ -38100,6 +38549,13 @@
       "targetTags": "",
       "templateId": "",
       "type": "Custom"
+    },
+    "use_medkit_1_hp": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "targetTags": "Item.Consumable.Medkit,Trait.Restoration.Health,Athena.Achievements.1hp",
+      "templateId": "",
+      "type": "Heal"
     },
     "use_port_a_gift": {
       "condition": "",
@@ -40945,6 +41401,20 @@
       "targetTags": "",
       "templateId": "",
       "type": "AthenaRank"
+    },
+    "win_solo_10_kills": {
+      "condition": "Athena.Rank == 1 && Athena.Kills >= 10",
+      "contextTags": "Athena.Playlist.Solo",
+      "targetTags": "",
+      "templateId": "",
+      "type": "AthenaRank"
+    },
+    "yeet_opponent": {
+      "condition": "",
+      "contextTags": "Athena.Playlist",
+      "targetTags": "Athena.Achievements.Yeet",
+      "templateId": "",
+      "type": "ComplexCustom"
     }
   },
   "quests": {
@@ -41641,6 +42111,584 @@
         }
       ],
       "type": "AthenaEvent"
+    },
+    "feat_season11_bandageinstorm": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_bandageinstorm",
+          "stat": "heal_player_bandage_instorm"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_cabinlongtime": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_cabinlongtime",
+          "stat": "stood_in_cabin_long_time"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_carryteammatedistance": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_carryteammatedistance",
+          "stat": "carry_teammate_distance"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_catchfishbucketnice": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_catchfishbucketnice",
+          "stat": "catch_fish_bucketnice"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_catchfishsunnyshores": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_catchfishsunnyshores",
+          "stat": "catch_fish_sunnyshores"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_completeallmissions": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 10,
+          "item": "Token:feat_s11_missioncompletetoken",
+          "itemEvent": "HasItem",
+          "name": "feat_season11_completeallmissions"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_completemission": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "item": "Token:feat_s11_missioncompletetoken",
+          "itemEvent": "HasItem",
+          "name": "feat_season11_completemission"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_deathbucketnice": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_deathbucketnice",
+          "stat": "death_player_bucketnice"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_destroyfishstickdecorations": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 20,
+          "name": "feat_season11_destroyfishstickdecorations",
+          "stat": "destroy_fishstick_heads"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_destroyhollyhedges": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 500,
+          "name": "feat_season11_destroyhollyhedges",
+          "stat": "destroy_hedges_in_holly_hedges"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eatflooper": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_eatflooper",
+          "stat": "eat_flooper"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eatflopper": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_eatflopper",
+          "stat": "eat_flopper"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eatmanyflopper": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 100,
+          "name": "feat_season11_eatmanyflopper",
+          "stat": "eat_flopper"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eliminatebucketnice": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_eliminatebucketnice",
+          "stat": "kill_bucketnice"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eliminateopponentdirtydocksafterjumpingfrombus": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_eliminateopponentdirtydocksafterjumpingfrombus",
+          "stat": "elim_dirtydocks_after_jumping_from_bus"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eliminateopponentspowerplant": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 235,
+          "name": "feat_season11_eliminateopponentspowerplant",
+          "stat": "elim_powerplant"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eliminateselffalldamage": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_eliminateselffalldamage",
+          "stat": "death_player_falldamage"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eliminatetrapmountainmeadows": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_eliminatetrapmountainmeadows",
+          "stat": "elim_trap_mountainmeadow"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_eliminatewatersmg": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_eliminatewatersmg",
+          "stat": "kill_smg_water"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_gainshieldslurpyswamp": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 10000,
+          "name": "feat_season11_gainshieldslurpyswamp",
+          "stat": "gain_shield_slurpyswamp"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_harvestmetalsinglematch": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 999,
+          "name": "feat_s11_harvestmetalsinglematch",
+          "stat": "collect_building_resources_metal"
+        }
+      ],
+      "singleMatch": true,
+      "type": "Task"
+    },
+    "feat_season11_harveststonesinglematch": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 999,
+          "name": "feat_s11_harveststonesinglematch",
+          "stat": "collect_building_resources_stone"
+        }
+      ],
+      "singleMatch": true,
+      "type": "Task"
+    },
+    "feat_season11_harvestwoodsinglematch": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 999,
+          "name": "feat_s11_harvestwoodsinglematch",
+          "stat": "collect_building_resources_wood"
+        }
+      ],
+      "singleMatch": true,
+      "type": "Task"
+    },
+    "feat_season11_healbandagebazooka": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1000,
+          "name": "feat_season11_healbandagebazooka",
+          "stat": "heal_bandage_bazooka"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_hidedumpster": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_hidedumpster",
+          "stat": "interact_hiding_dumpster"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_hidehaystack": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_hidehaystack",
+          "stat": "interact_hiding_haystack"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_killafteropeningsupplydrop": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_killafteropeningsupplydrop",
+          "stat": "kill_after_opening_supplydrop"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_landedfirsttime": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_landedfirsttime",
+          "stat": "land_anywhere"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_landsafezoneteamrumble": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_landsafezoneteamrumble",
+          "stat": "land_starting_safe_zone_team_rumble"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_landsalty": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 100,
+          "name": "feat_season11_landsalty",
+          "stat": "land_location_saltysprings"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_lifeguard": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_lifeguard",
+          "stat": "revive_athena_player_swimming"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_openchestsdriveinsinglematch": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 7,
+          "name": "feat_season11_openchestsdriveinsinglematch",
+          "stat": "interact_athena_treasurechest_drivein"
+        }
+      ],
+      "singleMatch": true,
+      "type": "Task"
+    },
+    "feat_season11_petpet": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_petpet",
+          "stat": "interact_athena_pet"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_pickupcommonpistol": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_pickupcommonpistol",
+          "stat": "collect_common_pistol"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_reachlevel110": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 110,
+          "itemEvent": "HasLeveledUpAthenaSeason",
+          "name": "feat_season11_reachlevel110"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_reachlevel250": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 250,
+          "itemEvent": "HasLeveledUpAthenaSeason",
+          "name": "feat_season11_reachlevel250"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_revivedinfrenzyfarmbarn": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_revivedinfrenzyfarmbarn",
+          "stat": "revived_in_barn"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_scoresoccergoalpleasant": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_scoresoccergoalpleasant",
+          "stat": "score_goal_soccerfield_pleasant"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_usemedkitat1hp": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_usemedkitat1hp",
+          "stat": "use_medkit_1_hp"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winduos": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_winduos",
+          "stat": "win_athena_duo"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winduos10": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 10,
+          "name": "feat_season11_winduos10",
+          "stat": "win_athena_duo"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winduos100": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 100,
+          "name": "feat_season11_winduos100",
+          "stat": "win_athena_duo"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winsolomanyelims": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_winsolomanyelims",
+          "stat": "win_solo_10_kills"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winsolos": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_winsolos",
+          "stat": "win_athena_solo"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winsolos10": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 10,
+          "name": "feat_season11_winsolos10",
+          "stat": "win_athena_solo"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winsolos100": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 100,
+          "name": "feat_season11_winsolos100",
+          "stat": "win_athena_solo"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winsquads": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_s11_winsquads",
+          "stat": "win_athena_squad"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winsquads10": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 10,
+          "name": "feat_season11_winsquads10",
+          "stat": "win_athena_squad"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winsquads100": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 100,
+          "name": "feat_season11_winsquads100",
+          "stat": "win_athena_squad"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winteamrumble": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_winteamrumble",
+          "stat": "win_matches_teamrumble"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_winteamrumble100": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 100,
+          "name": "feat_season11_winteamrumble100",
+          "stat": "win_matches_teamrumble"
+        }
+      ],
+      "type": "Task"
+    },
+    "feat_season11_yeet": {
+      "feat": true,
+      "objectives": [
+        {
+          "count": 1,
+          "name": "feat_season11_yeet",
+          "stat": "yeet_opponent"
+        }
+      ],
+      "type": "Task"
     },
     "quest_br_3biomecontext_stage1_destroy_cacti_desert": {
       "objectives": [

@@ -735,7 +735,11 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   paks are pakchunk1000 to 1004, all on the keychain. One extractor change: an XP-only season (AthenaSeason11's
   bXpOnlySeason) adds `xpOnlySeason`, `extendedLevels` (SeasonXpOnlyExtendedCurve, levels 100 to 999), `restedXp`
   (RestedXpDailyGrant, RestedXpMaxAccrue, RestedXpMultiplier), `battlePassOfferId` and `punchCard` (the medals'
-  DailyPunchCard: each punch's XP and rested XP) to the season; earlier seasons extract as before. Against 10.40 every file
+  DailyPunchCard: each punch's XP and rested XP) to the season; earlier seasons extract as before. A second one, for the
+  Career screen's Feats: UFortFeatItemDefinition quests (`Athena/Items/Quests/Feats`) are written as quests with `feat`, a
+  bundle tagged ChallengeBundle.Token.Store.CompletionTimes gets `storeCompletionTimes` and its `CareerQuestBitShifts` as
+  `careerQuests`, one tagged ChallengeBundle.Operation.DeleteQuestsOnCompletion `deleteQuestsOnCompletion`, and the
+  schedules SeasonGrantsToEveryone gives are written with the season's (Season11_Feat_BundleSchedule and Season11_Feat_Bundle). Against 10.40 every file
   but `accountlevels.json`, `dailyrewards.json`, `fabricator.json` and `research.json` changes: `athena.json` (AthenaSeason11,
   its XP table of 10,000 to 80,000 a level, 157 cosmetics, the Season 11 Missions, Alter Ego and Unfused challenges).
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that

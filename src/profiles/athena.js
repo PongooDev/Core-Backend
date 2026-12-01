@@ -39,7 +39,7 @@ import { grant } from "./progress.js";
 import { applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken, grantVariantToken,
   itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken } from "./variants.js";
 import { brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, originalOwnerStyles, originalOwnerTokens,
-  scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules } from "./challenges.js";
+  recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
   seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, switchSeason } from "./seasons.js";
 
@@ -1009,13 +1009,16 @@ function completeQuest(session, itemId) {
   // counts them.
   // 4.0's hidden challenges (bHidden: Quest_BR_S4W<n>_Cumulative_CompleteAll, done when a week's challenges are, and the
   // cumulative challenges' hidden Quest_BR_S4_Cumulative_Quest<n>) are never shown, so they settle the same way.
-  if (quest.type === "AthenaChallengeBundleQuest" || quest.hidden) {
+  // 11.00's Feats (FortFeatItemDefinition, extractor feat) have no Collect Rewards either: the Career screen shows them from
+  // their bundle's progress token, which takes them once done (profiles/challenges.js recordCareerQuest).
+  if (quest.type === "AthenaChallengeBundleQuest" || quest.hidden || quest.feat) {
     log("Battle Royale", `${session.accountId} completed the challenge ${questIdOf(item)}`);
     claimAthenaQuest(session, itemId);
     giveQuestGiftBox(session, itemId);
     countBundleQuest(session, itemId, (rewardSession, reward) => giveSeasonReward(rewardSession, reward, seasonFunctions), seasonFunctions);
     itemObjectives(session, "HasCompletedQuest", `Quest:${questIdOf(item)}`, 1);
     settleHeldObjectives(session);
+    recordCareerQuest(session, itemId);
     return;
   }
   itemObjectives(session, "HasCompletedQuest", `Quest:${questIdOf(item)}`, 1);
@@ -1634,7 +1637,7 @@ function settleFinishedChallenges(session) {
   const tracker = session.profile("athena");
   for (const [itemId, item] of Object.entries(tracker.profile.items)) {
     const quest = typeOf(item.templateId) === "quest" && athenaQuestOf(item);
-    if (!quest || quest.type !== "AthenaChallengeBundleQuest" || !quest.objectives.length) continue;
+    if (!quest || (quest.type !== "AthenaChallengeBundleQuest" && !quest.feat) || !quest.objectives.length) continue;
     const state = item.attributes.quest_state;
     const met = quest.objectives.filter((objective) => (item.attributes[`completion_${objective.name}`] ?? 0) >= objective.count).length
       >= (quest.objectiveCompletionCount ?? quest.objectives.length);
@@ -1646,6 +1649,9 @@ function settleFinishedChallenges(session) {
       claimAthenaQuest(session, itemId);
       giveQuestGiftBox(session, itemId);
       countBundleQuest(session, itemId, (rewardSession, reward) => giveSeasonReward(rewardSession, reward, seasonFunctions), seasonFunctions);
+      recordCareerQuest(session, itemId);
+    } else if (state === "Claimed" && quest.feat) {
+      recordCareerQuest(session, itemId);
     }
   }
 }

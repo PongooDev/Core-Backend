@@ -9,9 +9,10 @@ import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { activeEventFlags, configureEvents, lobbySeason10, lobbySeason11 } from "../src/events/events.js";
 import { ltms } from "../src/events/ltms.js";
-import { athenaCosmetics, athenaSeason, seasonLevels } from "../src/gamedata/athena.js";
+import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { addSeasonXp, athenaQuestLogin, maxSeasonLevel, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, maxSeasonLevel, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { featRuntimeOptions } from "../src/profiles/challenges.js";
 import { buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -163,4 +164,45 @@ test("11.00 answers its login: the timeline, the content page, the catalog and t
   } finally {
     backend.close();
   }
+});
+
+// 11.00's Feats, the Career screen's timeline (profiles/challenges.js recordCareerQuest): Season11_Feat_BundleSchedule for
+// everyone, its bundle's 42 feats, and a feat done kept in the bundle's progress token and taken out of the profile.
+test("11.00's Feats: everyone's feat bundle, a done feat kept in the progress token with its time, and none for 10.40", () => {
+  const bundle = inBuild(v1100, () => athenaChallengeBundles().season11_feat_bundle);
+  assert.equal(bundle.careerQuests.length, 42);
+  assert.deepEqual([bundle.storeCompletionTimes, bundle.deleteQuestsOnCompletion], [true, true]);
+  assert.equal(bundle.careerQuests.indexOf("feat_season11_petpet"), 1);
+  assert.equal(inBuild(v1100, () => getAthenaQuest("feat_season11_winsolos")).feat, true);
+  assert.ok(inBuild(v1100, athenaSeason).grantsToEveryone.some(({ templateId }) => templateId.toLowerCase() === "challengebundleschedule:season11_feat_bundleschedule"));
+  assert.equal(inBuild(v1040, () => Object.values(athenaChallengeBundles()).some((entry) => entry.careerQuests)), false, "10.40 has no feats");
+  assert.deepEqual(featRuntimeOptions(v1100), ["bShowFeatsOnClient=true"]);
+  assert.deepEqual(featRuntimeOptions(v1040), []);
+  withSession(v1100, (session) => {
+    athenaQuestLogin(session);
+    const items = () => session.profile("athena").profile.items;
+    const held = (type) => Object.entries(items()).filter(([, item]) => item.templateId.toLowerCase().startsWith(type));
+    assert.equal(held("challengebundleschedule:season11_feat_bundleschedule").length, 1);
+    const [[bundleItemId, bundleItem]] = held("challengebundle:season11_feat_bundle");
+    assert.equal(bundleItem.attributes.grantedquestinstanceids.length, 42, "every feat, the Manually ones too");
+    assert.equal(held("quest:feat_").length, 42);
+    const before = Math.floor(Date.now() / 60_000);
+    advanceAthenaObjectives(session, [{ statName: "Feat_S11_PetPet", count: 1 }]);
+    assert.equal(held("quest:feat_season11_petpet").length, 0, "the done feat's quest goes (DeleteQuestsOnCompletion)");
+    const [[, token]] = held("challengebundlecompletiontoken:challengebundleprogresstracker");
+    assert.equal(token.attributes.bundle_template, "ChallengeBundle:season11_feat_bundle");
+    assert.deepEqual(token.attributes.completion_bits, [2, 0]);
+    assert.equal(token.attributes.completion_times.length, 42);
+    assert.ok(token.attributes.completion_times[1] >= before && token.attributes.completion_times[1] <= before + 1);
+    assert.equal(token.attributes.completion_times.filter((time) => time > 0).length, 1);
+    const bundleNow = items()[bundleItemId].attributes;
+    assert.deepEqual([bundleNow.num_quests_completed, bundleNow.grantedquestinstanceids.length], [1, 41]);
+    athenaQuestLogin(session);
+    assert.equal(held("quest:feat_season11_petpet").length, 0, "a recorded feat isn't given again");
+    assert.equal(items()[bundleItemId].attributes.grantedquestinstanceids.length, 41);
+  });
+  withSession(v1040, (session) => {
+    athenaQuestLogin(session);
+    assert.equal(Object.values(session.profile("athena").profile.items).some(({ templateId }) => /feat/i.test(templateId)), false);
+  });
 });

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { inBuild } from "../builds/context.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, getAthenaQuest } from "../gamedata/athena.js";
 import { log } from "../log.js";
 import { seasonHistoryStart, seasonMoment } from "../store/itemshop.js";
@@ -315,6 +316,82 @@ const scheduleEventOf = (profile, scheduleItemId) => {
   return (item && athenaChallengeSchedules()?.[idOf(item.templateId)]?.eventName) ?? null;
 };
 
+// 11.00's (CL-9603448, Chapter 2 Season 1) Feats, the Career screen's timeline (UAthenaCareerScreen, ListView_FeatTimeline;
+// shown while UFortRuntimeOptions' bShowFeatsOnClient, +0x927, holds, which its constructor 0x7ff6fa325390 sets): every
+// player gets Season11_Feat_BundleSchedule (AthenaSeason11's SeasonGrantsToEveryone) and its Season11_Feat_Bundle, 42
+// FortFeatItemDefinition quests ("Your Time to Shine": Won a Solo match during Season 1). The bundle's gameplay tags say
+// how the MCP keeps them: ChallengeBundle.Token.Store.CompletionTimes and ChallengeBundle.Operation.DeleteQuestsOnCompletion.
+// A feat done is kept in the bundle's progress token, ChallengeBundleCompletionToken:ChallengeBundleProgressTracker
+// (UFortChallengeBundleProgressToken {bundle_template, completion_bits, completion_times}), at its place in the bundle's
+// CareerQuestBitShifts (athena.json careerQuests), and its quest item goes. The timeline (0x7ff6fc0a3210) lists, for each
+// bundle the profile holds, every quest whose completion_times entry (0x7ff6f9aaca00: the token whose BundleItemDef is
+// the bundle, the quest's index in CareerQuestBitShifts) is above 0, as that many minutes after 1 January 1970.
+// 🟡 Core's where the client doesn't say: the feats are given with the bundle whatever their QuestUnlockType (35 are
+// Manually, which nothing else grants, and the gameserver's quest manager only advances quests the profile holds), a
+// feat recorded in the token isn't given again, completion_bits is a bit per index in int32 words (bit i % 32 of word
+// i / 32), completion_times holds an entry for every index, and bundle_template is the bundle's template id.
+const careerTokenTemplate = "ChallengeBundleCompletionToken:challengebundleprogresstracker";
+const careerToken = (profile, bundleId) => heldOf(profile, "challengebundlecompletiontoken")
+  .find(([, item]) => String(item.attributes.bundle_template ?? "").toLowerCase() === `challengebundle:${bundleId}`);
+const careerIndex = (bundleId, questId) => (athenaChallengeBundles()?.[bundleId]?.careerQuests ?? []).indexOf(String(questId).toLowerCase());
+export function careerQuestDone(profile, bundleId, questId) {
+  const index = careerIndex(bundleId, questId);
+  const bits = careerToken(profile, bundleId)?.[1].attributes.completion_bits ?? [];
+  return index >= 0 && ((bits[index >> 5] ?? 0) & (1 << (index & 31))) !== 0;
+}
+const givesCareerQuest = (tracker, bundleId, entry) => careerIndex(bundleId, entry.quest) >= 0 && Boolean(getAthenaQuest(entry.quest))
+  && !careerQuestDone(tracker.profile, bundleId, entry.quest);
+
+// The DefaultRuntimeOptions hotfix's line for the Career screen's feats ([/Script/FortniteGame.FortRuntimeOptions]), for a
+// build whose data has a bundle that keeps completion times: bShowFeatsOnClient, which picks the feat timeline over the
+// older career layout (0x7ff6fc022830: ListView_FeatTimeline filled and ShowFeats(true, ...) while it holds). 🟡 The
+// constructor sets it true; whether 11.00's shipped config turns it off isn't checked, so the hotfix says true.
+export const featRuntimeOptions = (changelist) => (inBuild(String(changelist), () => Object.values(athenaChallengeBundles() ?? {})
+  .some((bundle) => bundle.storeCompletionTimes)) ? ["bShowFeatsOnClient=true"] : []);
+
+// A quest of a bundle that keeps completion times, done (athena.js completeQuest): the token records it and, for a bundle
+// that deletes its quests on completion, the quest item goes and the bundle no longer lists it. The bundle's count is the
+// token's. False for any other quest.
+export function recordCareerQuest(session, questItemId, now = new Date()) {
+  const tracker = session.profile("athena");
+  const questItem = tracker.profile.items[questItemId];
+  const bundleItemId = questItem?.attributes.challenge_bundle_id;
+  const bundleItem = bundleItemId && tracker.profile.items[bundleItemId];
+  const bundleId = bundleItem && idOf(bundleItem.templateId);
+  const bundle = bundleId && athenaChallengeBundles()?.[bundleId];
+  const index = bundle?.storeCompletionTimes ? careerIndex(bundleId, idOf(questItem.templateId)) : -1;
+  if (index < 0) return false;
+  const count = bundle.careerQuests.length;
+  let token = careerToken(tracker.profile, bundleId);
+  if (!token) {
+    const tokenId = crypto.randomUUID();
+    tracker.addItem(tokenId, {
+      templateId: careerTokenTemplate,
+      attributes: { bundle_template: `ChallengeBundle:${bundleId}`, completion_bits: Array(Math.ceil(count / 32)).fill(0), completion_times: Array(count).fill(0) },
+      quantity: 1
+    });
+    token = [tokenId, tracker.profile.items[tokenId]];
+  }
+  const [tokenId, { attributes }] = token;
+  const bits = Array.from({ length: Math.ceil(count / 32) }, (_, word) => attributes.completion_bits?.[word] ?? 0);
+  bits[index >> 5] = (bits[index >> 5] | (1 << (index & 31))) | 0;
+  const times = Array.from({ length: count }, (_, at) => attributes.completion_times?.[at] ?? 0);
+  if (!(times[index] > 0)) times[index] = Math.floor(now.getTime() / 60_000);
+  tracker.setItemAttribute(tokenId, "completion_bits", bits);
+  tracker.setItemAttribute(tokenId, "completion_times", times);
+  const done = bundle.careerQuests.filter((_, at) => (bits[at >> 5] & (1 << (at & 31))) !== 0).length;
+  tracker.setItemAttribute(bundleItemId, "num_quests_completed", done);
+  tracker.setItemAttribute(bundleItemId, "num_progress_quests_completed", done);
+  if (bundle.deleteQuestsOnCompletion) {
+    const listed = (bundleItem.attributes.grantedquestinstanceids ?? []).filter((id) => id !== questItemId);
+    tracker.setItemAttribute(bundleItemId, "grantedquestinstanceids", listed);
+    tracker.setItemAttribute(bundleItemId, "num_granted_bundle_quests", listed.length);
+    tracker.removeItem(questItemId);
+  }
+  log("Battle Royale", `${session.accountId} completed the feat ${idOf(questItem.templateId)} (${done} of ${count} in ${bundleId})`);
+  return true;
+}
+
 // One quest item per quest definition (CoreV2 #433). The game keeps a player's quests by their definition: the quest
 // manager's GetQuestWithDefinition returns the one quest of a definition, and the progress the gameserver shows the client
 // (AFortPlayerController::UpdatedObjectiveStats, 6.20's setter 0x129BDD0) is keyed by the quest's definition and the
@@ -337,7 +414,7 @@ function grantBundle(session, scheduleItemId, bundleId, athena) {
   const eventName = scheduleEventOf(tracker.profile, scheduleItemId);
   for (const entry of bundle.quests) {
     const { quest } = entry;
-    if (!givesQuest(tracker, entry, eventName)) continue;
+    if (bundle.storeCompletionTimes ? !givesCareerQuest(tracker, bundleId, entry) : !givesQuest(tracker, entry, eventName)) continue;
     const held = heldQuest(tracker.profile, quest);
     if (held) {
       if (!questIds.includes(held[0])) questIds.push(held[0]);
@@ -377,7 +454,8 @@ function topUpBundle(session, bundleItemId, bundleId, athena) {
   const eventName = scheduleEventOf(tracker.profile, bundleItem.attributes.challenge_bundle_schedule_id);
   for (const entry of bundle.quests) {
     const { quest } = entry;
-    if (heldQuests.has(quest) || !givesQuest(tracker, entry, eventName, new Date(), bundleItem)) continue;
+    if (heldQuests.has(quest)) continue;
+    if (bundle.storeCompletionTimes ? !givesCareerQuest(tracker, bundleId, entry) : !givesQuest(tracker, entry, eventName, new Date(), bundleItem)) continue;
     const held = heldQuest(tracker.profile, quest);
     if (held) {
       heldQuests.add(quest);

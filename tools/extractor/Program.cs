@@ -1366,9 +1366,12 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
             new JsonObject { ["ItemPrimaryAssetId"] = new JsonObject { ["PrimaryAssetType"] = new JsonObject { ["Name"] = "AccountResource" }, ["PrimaryAssetName"] = "athenabattlestar" }, ["Quantity"] = 5 });
         daily["HiddenRewards"] ??= new JsonArray(new JsonObject { ["TemplateId"] = "Token:athena_dailychallenge_token", ["Quantity"] = 1 });
     }
-    if (export.ExportType is "FortQuestItemDefinition" or "AthenaDailyQuestDefinition")
+    // 11.00 (CL 9603448, Chapter 2 Season 1) adds the Feats (Athena/Items/Quests/Feats, UFortFeatItemDefinition: a
+    // UFortQuestItemDefinition with FeatSeries), the Career screen's timeline, written as quests with feat.
+    if (export.ExportType is "FortQuestItemDefinition" or "AthenaDailyQuestDefinition" or "FortFeatItemDefinition")
     {
         var quest = (SortedDictionary<string, object>)Quest(properties, assetTypes);
+        if (export.ExportType == "FortFeatItemDefinition") quest["feat"] = true;
         if (properties["Category"]?["RowName"]?.GetValue<string>() is { } category and not "None") quest["category"] = category;
         if (properties["Weight"]?.GetValue<float>() is float weight) quest["weight"] = weight;
         // 3.0's (CL 3901517) challenge bundles' quests (EFortQuestType::AthenaChallengeBundleQuest) can be done by some of
@@ -1473,6 +1476,19 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
                 return (object)entry;
             }).Where(step => ((List<object>)((SortedDictionary<string, object>)step)["rewards"]).Count > 0 || ((SortedDictionary<string, object>)step).ContainsKey("prestige")).ToList();
         }
+        // 11.00 (CL 9603448): a bundle tagged ChallengeBundle.Token.Store.CompletionTimes (storeCompletionTimes) has the MCP
+        // keep its quests' completions in a progress token (ChallengeBundleCompletionToken:ChallengeBundleProgressTracker,
+        // UFortChallengeBundleProgressToken's bundle_template, completion_bits and completion_times) by their place in its
+        // CareerQuestBitShifts, written as careerQuests; ChallengeBundle.Operation.DeleteQuestsOnCompletion
+        // (deleteQuestsOnCompletion) has it take the quest done away. Season11_Feat_Bundle has both. Every bundle carries
+        // CareerQuestBitShifts (an editor-made list), so only such a bundle's is written.
+        var bundleTags = Strings(properties["GameplayTags"]);
+        if (bundleTags.Contains("ChallengeBundle.Token.Store.CompletionTimes"))
+        {
+            bundle["storeCompletionTimes"] = true;
+            bundle["careerQuests"] = (properties["CareerQuestBitShifts"]?.AsArray() ?? []).Select(quest => (object)AssetName(AssetPath(quest)).ToLowerInvariant()).ToList();
+        }
+        if (bundleTags.Contains("ChallengeBundle.Operation.DeleteQuestsOnCompletion")) bundle["deleteQuestsOnCompletion"] = true;
         challengeBundles[export.Name.ToLowerInvariant()] = bundle;
         if (properties["CalendarEventTag"]?.GetValue<string>() is { Length: > 0 } bundleTag and not "None") bundleEventTags[export.Name.ToLowerInvariant()] = bundleTag;
         continue;
@@ -1885,6 +1901,11 @@ if (athenaSeason is not null && athenaSeason.ContainsKey("challengeSchedulesAlwa
         .Select(templateId => templateId.Split(':')[1].ToLowerInvariant())
         .Concat((List<string>)athenaSeason["challengeSchedulesAlwaysShown"])
         .Concat(athenaSeason.TryGetValue("challengeSchedulePaid", out var paid) ? [(string)paid] : Array.Empty<string>())
+        // and the ones the season gives everyone (SeasonGrantsToEveryone: 11.00's Season11_Feat_BundleSchedule, which
+        // nothing else names; the others it gives are in challengeSchedulesAlwaysShown too).
+        .Concat((athenaSeason.TryGetValue("grantsToEveryone", out var everyone) ? (List<object>)everyone : [])
+            .Select(reward => (string)((SortedDictionary<string, object>)reward)["templateId"]).Where(templateId => templateId.StartsWith("ChallengeBundleSchedule:", StringComparison.OrdinalIgnoreCase))
+            .Select(templateId => templateId.Split(':')[1].ToLowerInvariant()))
         // and the event schedules (5.10's Schedule_Birthday2018_BR, given while its event flag runs).
         .Concat(challengeSchedules.Where(entry => ((SortedDictionary<string, object>)entry.Value).ContainsKey("eventName")).Select(entry => entry.Key))
         // and an outfit's own challenges (CategoryID "Styles": 5.30's BundleSchedule_Styles_Tomatohead and 6.02's
