@@ -13,6 +13,7 @@ import { configureLtms, takesDefaultsPlace } from "./events/ltms.js";
 import { configureChallenges } from "./profiles/challenges.js";
 import { affiliateRoutes, configureCreators, isEnabledCreator } from "./store/creators.js";
 import { configureGifting } from "./store/gifting.js";
+import { configureApolloIntro } from "./events/apollointro.js";
 import { configureCreativeEarlyAccess } from "./profiles/creative.js";
 import { createCreatorPayoutStore } from "./store/creatorpayouts.js";
 import { configureBattlePass } from "./battlepass/season1.js";
@@ -115,6 +116,7 @@ export function createContext(config) {
   configureChallenges(() => settings.get());
   configureCreators(() => settings.get());
   configureGifting(() => settings.get());
+  configureApolloIntro(() => settings.get());
   configureCreativeEarlyAccess(() => settings.get().creativeEarlyAccess !== false);
   configureSeasonStarts((season, date) => {
     settings.recordSeasonStart(season, date);

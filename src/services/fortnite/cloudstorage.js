@@ -25,6 +25,7 @@ import { hasUndo } from "../../store/refunds.js";
 import { showdownRuntimeOptions } from "../../tournaments/showdown.js";
 import { creativeRuntimeOptions } from "../links/islands.js";
 import { theEndRuntimeOptions } from "../../events/theend.js";
+import { apolloIntroRuntimeOptions } from "../../events/apollointro.js";
 import { createNetwork, httpsProxied, sentToHost } from "../../network.js";
 import { purchaseFlowSection } from "./purchase.js";
 import { keychain } from "./storefront.js";
@@ -240,6 +241,7 @@ const chatSection = (build) => ["[/Script/FortniteGame.FortOnlineAccount]", "bIs
 // 9.20's (CL-6822798) Undo (store/refunds.js) is off in it as shipped (bEnableUndoPurchase, in the client since 9.10): the
 // file turns it on from 9.20, Update v9.20's.
 // 10.40's (CL-9380822) black hole after The End: RockyRidgeMode or RockyRidgeFlags (events/theend.js theEndRuntimeOptions).
+// 11.00's (CL-9603448) Chapter 2 intro: bEnableApolloIntro (events/apollointro.js apolloIntroRuntimeOptions).
 const replaysBuild = 4000805;
 const creatorsUrl = (req, network) => {
   const proxied = httpsProxied(req);
@@ -253,7 +255,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     "bEnableReplayRecording=true", "bEnableLargeTeamReplayRecording=true", ...affiliateRuntimeOptions(changelist, settingsValue, { creatorsUrl: url }),
     ...showdownRuntimeOptions(changelist, settingsValue), ...giftingRuntimeOptions(changelist, settingsValue),
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
-    ...theEndRuntimeOptions(changelist), ""].join("\r\n"), "utf8")
+    ...theEndRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ""].join("\r\n"), "utf8")
 } : {});
 // 7.00's (CL-4629139) and later Creative servers keep their islands in the DSS through the sidecar service
 // (services/dss/dss.js, PongooDev/CoreV2#471): USidecarSys's base URL is the "MCP" online subsystem's

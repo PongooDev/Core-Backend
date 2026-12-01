@@ -31,6 +31,7 @@ import { claimQuest, completeQuest, grant, skipTutorial } from "../profiles/prog
 import { isOriginalOwner, markOriginalOwner, markedOriginalOwner, shopBuildOf, shopSeasonOf } from "../profiles/origins.js";
 import { createOutpost, storedCloudSaveProfile } from "../profiles/outposts.js";
 import { questIdOf, tutorialCompleted } from "../profiles/quests.js";
+import { introGamePlayedStat } from "../events/apollointro.js";
 import { openSession } from "../profiles/session.js";
 import { dataStyleChannels, editItemStyles, heldItemId, maxStyleChannels, maxStyleOptions, styledCosmeticIds, styleTag } from "../profiles/variants.js";
 import { backpackState, inOverflow, vaultState, worldStackCap } from "../profiles/vault.js";
@@ -260,6 +261,8 @@ export function adminRoutes(context) {
       level: profile?.stats.attributes.level ?? null,
       vbucks: profile ? sum(profile, currencies[0].templates) : 0,
       tutorialCompleted: profile ? tutorialCompleted(profile) : false,
+      // 11.00's Chapter 2 intro seen (events/apollointro.js).
+      chapterTwoIntroPlayed: profile?.stats.attributes[introGamePlayedStat] === true,
       online: online(account.id),
       banned: isActiveBan(account.banned) ? account.banned : null,
       // The Custom Matchmaking permission (#186): the player's party may open a custom matchmaking key.
@@ -1138,6 +1141,13 @@ export function adminRoutes(context) {
 
   router.post("/admin/api/accounts/:accountId/skip-tutorial", change(({ session }) => skipTutorial(session)));
 
+  // 11.00's Chapter 2 intro plays again at the account's next launch (events/apollointro.js): common_core's
+  // intro_game_played cleared.
+  router.post("/admin/api/accounts/:accountId/chapter-two-intro/reset", change(({ session }) => {
+    const tracker = session.profile("profile0");
+    if (tracker.profile.stats.attributes[introGamePlayedStat] === true) tracker.setStat(introGamePlayedStat, false);
+  }));
+
   // Today's mission alert quota back to full.
   router.post("/admin/api/accounts/:accountId/mission-alerts/reset", change(({ session }) => {
     const tracker = session.profile("profile0");
@@ -1464,6 +1474,7 @@ export function adminRoutes(context) {
       giftingOriginalDates: req.body?.giftingOriginalDates,
       purchaseMode: req.body?.purchaseMode,
       twitchPrimePack: req.body?.twitchPrimePack,
+      chapterTwoIntro: req.body?.chapterTwoIntro,
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
       matchStartCountdown: req.body?.matchStartCountdown,
       matchStartBufferSeconds: req.body?.matchStartBufferSeconds,

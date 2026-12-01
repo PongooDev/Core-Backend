@@ -3927,7 +3927,15 @@
       };
       return el("div", { class: "actions", style: "margin-bottom:10px" },
         chip(`Season level ${fmt(br.level)} / ${fmt(br.maxLevel)}`, "sky"), input, btn("Set level", set, "primary small"),
-        battlePassReset(a));
+        battlePassReset(a), chapterTwoIntroReset(a));
+    }
+
+    // 11.00's Chapter 2 intro (Settings, Gameplay): seen once per account; this plays it again at the next launch.
+    function chapterTwoIntroReset(a) {
+      return btn(a.chapterTwoIntroPlayed ? "Replay Chapter 2 intro" : "Chapter 2 intro not seen yet",
+        () => act(api(`/admin/api/accounts/${a.id}/chapter-two-intro/reset`, {})).then((account) =>
+          setAccount(account, account && `${a.displayName} gets the Chapter 2 intro at their next 11.00 launch`)),
+        "ghost small", { disabled: !a.chapterTwoIntroPlayed, title: "11.00's first-launch trailer and sky drop" });
     }
 
     // A season's Battle Pass back to before the player bought it (Core-Backend #201): the season picker lists the seasons
@@ -10823,6 +10831,19 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.twitchPrimePack === true, (checked) =>
               save({ twitchPrimePack: checked }, checked ? "Season 3 players get the Twitch Prime pack" : "The Twitch Prime pack is off"))),
           el("p", { class: "note", text: "When enabled, a player whose locker loads on a Season 3 build (3.0 and later) is given Twitch Prime Pack #1's Sub Commander outfit and Slipstream glider, if they lack them. Its four sprays aren't in Season 3's builds, so they are not given. Turning it off doesn't take back what was given. Creators (Item Shop, Support-A-Creator) get both full Twitch Prime packs with a switch of their own there." }));
+      const panelChapterTwoIntro = el("section", { class: "panel", style: "margin-top:16px" },
+          (() => {
+            const modes = [["once", "Once per account"], ["always", "Every launch"], ["off", "Off"]];
+            const mode = settings.chapterTwoIntro ?? "once";
+            return el("div", { class: "panel-head", style: "margin-bottom:8px" },
+              el("div", { class: "actions" },
+                el("h2", { text: "Chapter 2 Intro (11.00)" }),
+                mode === "off" ? chip("Off") : chip(modes.find(([value]) => value === mode)?.[1] ?? mode, "good")),
+              el("select", { class: "field", "aria-label": "When the Chapter 2 intro plays", style: "min-width:200px;",
+                onchange: (e) => save({ chapterTwoIntro: e.target.value }, `Chapter 2 intro: ${modes.find(([value]) => value === e.target.value)?.[1] ?? e.target.value}`) },
+                modes.map(([value, label]) => el("option", { value, text: label, selected: value === mode }))));
+          })(),
+          el("p", { class: "note", text: "On Fortnite 11.00 a player's first launch plays the Chapter 2 trailer and drops them from the sky onto the new island, with no lobby and no bus, as Epic did on 15 October 2019. Once per account is Epic's: the game marks the account when the movie starts. Every launch plays it each time the game starts. Off goes straight to the lobby. An account's intro can be played again from its page (Battle Royale, Replay Chapter 2 intro). A change reaches a player when their game restarts." }));
       const panelVoice = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },
@@ -10980,7 +11001,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelVoice], (key) => { state.settingsSub = key; });
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelVoice], (key) => { state.settingsSub = key; });
 
       $("view").replaceChildren(
         el("div", { class: "view-head" },

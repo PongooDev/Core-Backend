@@ -16,6 +16,7 @@ import { defaultDatedFlags, sanitizeDatedFlags } from "../events/datedflags.js";
 import { defaultStormDestruction, sanitizeStormDestruction } from "../events/stormdestruction.js";
 import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, withLegacyNames } from "../store/creators.js";
 import { defaultGiftingFriendDays, giftingFriendDaysValue } from "../store/gifting.js";
+import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
 import { regionPingServers } from "../matchmaking/qos.js";
 import { regionHostingIps, regionList, serverRegionCodes } from "../matchmaking/regions.js";
 import { customMatchServers } from "../matchmaking/custom-servers.js";
@@ -301,6 +302,8 @@ const defaults = {
   // Season 3's Twitch Prime pack (Core-Backend #229, profiles/athena.js twitchPrimeCosmetics): the Sub Commander outfit and
   // the Slipstream glider, given to a player whose athena profile loads on a 3.x build. Off by default.
   twitchPrimePack: false,
+  // 11.00's Chapter 2 intro (events/apollointro.js): "once" per account (Epic's), "always" or "off".
+  chapterTwoIntro: defaultApolloIntro,
   // 7.00's Creative early access (Core-Backend #410, profiles/creative.js inCreativeEarlyAccess): on, Epic's dates.
   creativeEarlyAccess: true,
   // The server regions (Core-Backend #142, matchmaking/regions.js servedRegions): a server whose region (its -McpRegion)
@@ -933,6 +936,7 @@ export function createSettingsStore(dataDir) {
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
       settings.purchaseMode = loaded.purchaseMode === "code" ? "code" : "free";
       settings.twitchPrimePack = loaded.twitchPrimePack === true;
+      settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
       settings.matchStartCountdown = loaded.matchStartCountdown !== false;
       settings.matchStartBufferSeconds = matchStartBufferValue(loaded.matchStartBufferSeconds) ?? defaults.matchStartBufferSeconds;
@@ -1131,6 +1135,7 @@ export function createSettingsStore(dataDir) {
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);
       if (partial.purchaseMode === "free" || partial.purchaseMode === "code") settings.purchaseMode = partial.purchaseMode;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
+      settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;
       if (typeof partial.matchStartCountdown === "boolean") settings.matchStartCountdown = partial.matchStartCountdown;
       settings.matchStartBufferSeconds = matchStartBufferValue(partial.matchStartBufferSeconds) ?? settings.matchStartBufferSeconds;

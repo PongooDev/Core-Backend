@@ -1,0 +1,53 @@
+import { currentBuild } from "../builds/context.js";
+
+// Chapter 2's intro (code name Apollo): on 11.00 a player's first launch played the Chapter 2 trailer and dropped them
+// from the sky onto the new island, with no lobby and no bus. How 11.00 (CL-9603448, IDA image base 0x7ff6f8520000) does
+// it, from its exe and paks:
+// - The switches are UFortRuntimeOptions' (config RuntimeOptions; GetDefault 0x7ff6fa330930), which the constructor
+//   (0x7ff6fa325390) sets as: bForceApolloIntroSkipSubgameSelect (+0xC4C) true, bEnableApolloIntro (+0xC4D) false,
+//   ApolloIntroQueueTimeoutSeconds 120, ApolloIntroMaxRetries 10, ApolloIntroSecondsBetweenRetries 2, TriagedApolloIntro,
+//   _NewPlayers and _PastPlayers true, their max levels 5, ApolloIntroShowMovie true, the three playlist names empty.
+//   So the intro is off as shipped, and Epic's hotfix turned it on.
+// - Whether the account has seen it is common_core's stat intro_game_played, a bool ("Has the player seen the chapter
+//   two intro", the cvar Eleven.Intro.Seen beside it overrides it on the client). 0x7ff6f9ed9e90: with bEnableApolloIntro
+//   on, a profile whose stat isn't true (or is missing) and no Eleven.Intro.Seen means the intro plays.
+// - The frontend (0x7ff6fc4cc5d0, "APOLLO INTRO - Should we show the apollo intro?") then skips the subgame select and
+//   UFortUIStateWidget_Frontend's ApolloIntro flow leaves the party, starts a new one and matchmakes into one of its
+//   playlists (0x7ff6fc4d9ec0, by the triage above and athena's level and past_seasons): Playlist_Intro_Apollo_NewPlayer
+//   (1083, MaxPlayers 1), _PastPlayer (1085, 10) or _CurrentPlayer (1084, 50), the rest of the 100 Phoebe bots
+//   (GameplayMod_Phoebe_DM_SpawnInAir), all BR solos with no aircraft
+//   (AirCraftBehavior NoAircraft) and the Apollo_WarpAfterMovie modifier: Mutator_WarmupMovie (the trailer,
+//   SeasonCurrentTrailer, 76.16 s), Mutator_SpawnInAir and Mutator_IntroTimeOfDay.
+// - In the match, AFortAthenaMutator_WarmupMovie's client side sends UFortMcpProfileCommonCore::SetIntroGamePlayed (no
+//   parameters; 0x7ff6fa542cc0, from 0x7ff6f9972c92) as the movie starts, so the next launch goes to the lobby.
+// What the backend serves for it, on 11.00 (CL-9603448) only (🟡 11.00's first CL-9562734 isn't checked: no IDB of it):
+// - The DefaultRuntimeOptions hotfix's bEnableApolloIntro (apolloIntroRuntimeOptions): on unless the admin turns it off.
+// - SetIntroGamePlayed (services/mcp/commands/SetIntroGamePlayed.js) sets intro_game_played, common_core's stat
+//   (profiles/common.js). A new account has none, so it plays the intro once, as every account did on 11.00's day.
+// - The admin panel's Chapter 2 intro (settings chapterTwoIntro): "once" (Epic's), "always" (🟡 Core's: the stat is never
+//   served or set, so every launch plays it) or "off" (bEnableApolloIntro=false). An account's own intro is replayed with
+//   the account's Replay Chapter 2 intro (admin/routes.js), which clears its stat.
+// The matchmaking takes the intro playlists as any other solo playlist; the gameserver plays them with the game's own
+// mutators (CoreV2).
+export const apolloIntroBuilds = [9603448];
+export const apolloIntroModes = ["once", "always", "off"];
+export const defaultApolloIntro = "once";
+export const introGamePlayedStat = "intro_game_played";
+
+let settingsProvider = () => undefined;
+export function configureApolloIntro(provider) {
+  settingsProvider = typeof provider === "function" ? provider : () => provider;
+}
+
+export const hasApolloIntro = (build = currentBuild()) => apolloIntroBuilds.includes(Number(build));
+export const apolloIntroModeValue = (value) => (apolloIntroModes.includes(value) ? value : undefined);
+export const apolloIntroMode = (settingsValue = settingsProvider()) => apolloIntroModeValue(settingsValue?.chapterTwoIntro) ?? defaultApolloIntro;
+
+// The DefaultRuntimeOptions hotfix's lines for the intro ([/Script/FortniteGame.FortRuntimeOptions]).
+export function apolloIntroRuntimeOptions(build, settingsValue = settingsProvider()) {
+  if (!hasApolloIntro(build)) return [];
+  return [`bEnableApolloIntro=${apolloIntroMode(settingsValue) !== "off"}`];
+}
+
+// Whether common_core serves and SetIntroGamePlayed keeps intro_game_played: not while every launch plays the intro.
+export const keepsIntroGamePlayed = (settingsValue = settingsProvider()) => apolloIntroMode(settingsValue) !== "always";

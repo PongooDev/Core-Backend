@@ -50,6 +50,7 @@ import { setDefaultHeroSquad } from "./SetDefaultHeroSquad.js";
 import { setGameplayStats } from "./SetGameplayStats.js";
 import { setHomebaseBanner } from "./SetHomebaseBanner.js";
 import { setHomebaseMeta } from "./SetHomebaseMeta.js";
+import { setIntroGamePlayed } from "./SetIntroGamePlayed.js";
 import { setHomebaseName } from "./SetHomebaseName.js";
 import { setItemFavoriteStatus, setItemFavoriteStatusBatch } from "./SetItemFavoriteStatus.js";
 import { setMtxPlatform } from "./SetMtxPlatform.js";
@@ -189,6 +190,7 @@ export const clientCommands = {
   SetHomebaseBanner: setHomebaseBanner,
   SetHomebaseMeta: setHomebaseMeta,
   SetHomebaseName: setHomebaseName,
+  SetIntroGamePlayed: setIntroGamePlayed,
   SetItemFavoriteStatus: setItemFavoriteStatus,
   SetItemFavoriteStatusBatch: setItemFavoriteStatusBatch,
   SetLoadoutName: setLoadoutNameCommand,

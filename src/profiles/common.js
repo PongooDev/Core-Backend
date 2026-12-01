@@ -1,4 +1,5 @@
 import { currentBuild } from "../builds/context.js";
+import { introGamePlayedStat, keepsIntroGamePlayed } from "../events/apollointro.js";
 import { isMtxCurrency } from "./items.js";
 
 // 3.5 (3.5.1, CL-4000805, the first build after 3.3 that Core knows: there is no 3.4) splits profile0 three ways.
@@ -75,9 +76,11 @@ export function itemView(templateId) {
 // 9.20's Undo stats (store/refunds.js) are common_core's too: the purchase screen reads undo_timeout and undo_cooldowns
 // from AFortPlayerController's CommonCoreMcpProfile (0x19C8; 9.21 0xffff80085C7798A0 and 0xffff80085C77F110). Sent with
 // campaign's, the screen found no window and hid Undo on its first one-second tick (Core-Backend #445).
+// 11.00's intro_game_played (events/apollointro.js) is common_core's: UFortMcpProfileCommonCore's stats are where
+// 0x7ff6f9ed9e90 reads it.
 const coreStats = new Set(["current_mtx_platform", "in_app_purchases", "daily_purchases", "weekly_purchases", "monthly_purchases",
   "mtx_purchase_history", "mtx_affiliate", "mtx_affiliate_set_time", "gift_history", "allowed_to_receive_gifts", "allowed_to_send_gifts",
-  "import_friends_claimed", "mfa_enabled", "ban_status", "undo_timeout", "undo_cooldowns"]);
+  "import_friends_claimed", "mfa_enabled", "ban_status", "undo_timeout", "undo_cooldowns", introGamePlayedStat]);
 
 export const statView = (name) => (coreStats.has(name) ? "common_core" : "campaign");
 
@@ -102,6 +105,8 @@ const walletItem = (item) => (isMtxCurrency(item.templateId) ? { ...item, attrib
 export function viewProfile({ version, wipeNumber, stats, items }, viewId) {
   if (viewId === "common_public") return { version, wipeNumber, stats: { attributes: publicStats(stats.attributes.homebase) }, items: {} };
   const attributes = Object.fromEntries(Object.entries(stats.attributes).filter(([name]) => statView(name) === viewId));
+  // With the admin panel's Chapter 2 intro on every launch, no account has seen it (events/apollointro.js).
+  if (!keepsIntroGamePlayed()) delete attributes[introGamePlayedStat];
   // 3.6's purchase history (store/refunds.js) reads mtx_purchase_history's refundCredits as the returns left: an account
   // that has bought nothing since has its three.
   if (viewId === "common_core" && !attributes.mtx_purchase_history && Number(currentBuild()) >= refundsBuild) {
