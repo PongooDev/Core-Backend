@@ -729,6 +729,15 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   P groups), `collectionbook.json`, `upgrades.json` (the new schematics' recipes), `quests.json` (Hit the Road's
   Complete_Quinn3 and _Beatbot, the Timeless quests' counts, Canny Valley's after-credits demo tape), `objectivestats.json`
   (Season 11's placeholder quests' stats) and `world.json` (their quest paths, BP_ZT_Athena_Crucible) change.
+  11.00's (CL-9603448, Update v11.00, Chapter 2 Season 1) is `4.24.0-9603448+++Fortnite+Release-11.00` (no
+  `Build.version`; UE 4.24, mapped in `Program.cs` as FModel reads its paks) with 10.40's full data (Cert's files with
+  `gamedata/9380822` applied) as the fifth argument and the main key FModel's settings hold for its build folder. Its keyed
+  paks are pakchunk1000 to 1004, all on the keychain. One extractor change: an XP-only season (AthenaSeason11's
+  bXpOnlySeason) adds `xpOnlySeason`, `extendedLevels` (SeasonXpOnlyExtendedCurve, levels 100 to 999), `restedXp`
+  (RestedXpDailyGrant, RestedXpMaxAccrue, RestedXpMultiplier), `battlePassOfferId` and `punchCard` (the medals'
+  DailyPunchCard: each punch's XP and rested XP) to the season; earlier seasons extract as before. Against 10.40 every file
+  but `accountlevels.json`, `dailyrewards.json`, `fabricator.json` and `research.json` changes: `athena.json` (AthenaSeason11,
+  its XP table of 10,000 to 80,000 a level, 157 cosmetics, the Season 11 Missions, Alter Ego and Unfused challenges).
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

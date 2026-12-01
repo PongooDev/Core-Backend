@@ -225,6 +225,14 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // Season X build; 10.40 (CL-9380822) 37 more (Stoneheart and Cupid's Dagger, The Paradigm, Go Home! and Welcome!, placeholders
 // in its data matched by their assets, Red Jade, Ruby, Statuesque, Poof, the Yellow Camo four...), 992 of the 1,017; each
 // build is served only the items its own data has.
+//
+// 11.00 (CL-9603448; CL-9562734 on its data) is Chapter 2 Season 1, with its own shop the same way: Epic's of the season, day
+// by day from its first day, 15 October 2019, to its last, 19 February 2020 (itemshop-season11.json, the same wiki pages;
+// a day split in two pages from its Part 1; from 28 January 2020 the pages are lists without prices, each item taking its
+// last price), replayed in a 128-day cycle from the day 11.00 is first served. Its items are those 11.00's data has (1,483
+// of the 2,092 the pages list; Zero, Black Hole and Zero Point, the Shadow Ark, Molten Omen, Dark Power Chord and
+// Wavebreaker sets, placeholders in its data, matched by their assets); the later updates' (Fortnitemares 2019, the Star
+// Wars Shop, Winterfest...) wait for their builds' data.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
@@ -234,7 +242,8 @@ const readHistory = (file) => {
 const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("itemshop-season2.json"),
   3: readHistory("itemshop-season3.json"), 4: readHistory("itemshop-season4.json"), 5: readHistory("itemshop-season5.json"),
   6: readHistory("itemshop-season6.json"), 7: readHistory("itemshop-season7.json"),
-  8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json"), 10: readHistory("itemshop-season10.json") };
+  8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json"), 10: readHistory("itemshop-season10.json"),
+  11: readHistory("itemshop-season11.json") };
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
@@ -255,8 +264,9 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // cycle, and re-anchoring it would jump their shops and countdowns), unless an admin sets its start too. With no
 // recorder (no settings store), Season 2 also keeps its history's first day. Season 3 starts the same way, on the day
 // 3.0 is first served, Season 4 on the day 4.0 is, Season 5 on the day 5.0 is, Season 6 on the day 6.00 is, Season 7
-// on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, and Season X on the day 10.00 is.
-const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+// on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, Season X on the day 10.00 is, and
+// Chapter 2 Season 1 on the day 11.00 is.
+const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 let seasonStartRecorder = null;
 let recordSeasonStarts = true;
 export function configureSeasonStarts(recorder) {

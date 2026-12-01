@@ -40,7 +40,8 @@ export const dataBuilds = [certBuild, ...(fs.existsSync(dir) ? fs.readdirSync(di
 // days later); it would otherwise get 9.41's, without Season X. Content Update v10.00's own additions (Tilted Town, the
 // Automatic Sniper Rifle) are the map's and the game server's loot, not this data's.
 export const laterData = { 4117433: "4132537", 4127312: "4132537", 4159770: "4166199", 4204761: "4214610", 4225813: "4240749",
-  4395664: "4402180", 4417689: "4424678", 4442095: "4461277", 4464155: "4480234", 4476098: "4480234", 6573057: "6639283", 7658179: "7704164" };
+  4395664: "4402180", 4417689: "4424678", 4442095: "4461277", 4464155: "4480234", 4476098: "4480234", 6573057: "6639283", 7658179: "7704164",
+  9562734: "9603448" };
 
 // Asked on every game data lookup, so each changelist's answer is kept.
 const dataBuildOf = new Map();

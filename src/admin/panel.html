@@ -2196,7 +2196,8 @@
       { id: "7", label: "Season 7 (7.00 – 7.40)", from: "7.00+", days: 84 },
       { id: "8", label: "Season 8 (8.00 – 8.51)", from: "8.00+", days: 70 },
       { id: "9", label: "Season 9 (9.00 – 9.41)", from: "9.00+", days: 84 },
-      { id: "10", label: "Season X (10.00 – 10.40)", from: "10.00+", days: 73 }
+      { id: "10", label: "Season X (10.00 – 10.40)", from: "10.00+", days: 73 },
+      { id: "11", label: "Chapter 2 Season 1 (11.00)", from: "11.00+", days: 128 }
     ];
     const seasonOf = (id) => SEASONS.find((entry) => entry.id === String(id)) ?? SEASONS[0];
     const seasonRoute = (accountId) => SEASONS.find((entry) => accountId === `season${entry.id}` || accountId === entry.id)?.id ?? null;
@@ -9970,7 +9971,7 @@ Each starts active; quests the account already has are left as they are.`, {
       if (!data || state.view !== "arena") return;
       const rerender = () => showArena();
       const seasonSelect = el("select", { class: "field", "aria-label": "Arena season" },
-        ...data.seasons.map((number) => el("option", { value: String(number), text: number === 10 ? "Season X" : `Season ${number}`, selected: number === data.season })));
+        ...data.seasons.map((number) => el("option", { value: String(number), text: number === 10 ? "Season X" : number === 11 ? "Chapter 2 Season 1" : `Season ${number}`, selected: number === data.season })));
       seasonSelect.addEventListener("change", () => { state.arenaSeason = Number(seasonSelect.value); rerender(); });
       const inputs = data.hypeToLeave.map((value, index) => el("input", { class: "field num", type: "number", min: "1", max: String(data.maxHypeToLeave),
         step: "1", value: String(value), style: "width:110px;", "aria-label": `Hype to leave Division ${index + 1}` }));

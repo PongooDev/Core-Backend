@@ -777,6 +777,11 @@ const build1010 = 7955722;
 // 10.40 (the Arena's Batman Grapnel Gun and Explosive Batarang are the playlists' loot, not the backend's).
 const build1040 = 9380822;
 const season10Window = [{ builds: [build10000, build1040], start: "2019-08-01", end: "2019-10-13" }];
+// Chapter 2 Season 1 (11.00, CL-9562734 on CL-9603448's data): its replay is 15 October 2019 to 20 February 2020
+// (store/itemshop-season11.json's 128 days).
+const build11000 = 9562734;
+const build1100 = 9603448;
+const season11Window = [{ builds: [build11000, build1100], start: "2019-10-15", end: "2020-02-20" }];
 const arsenal1000Window = [{ builds: [build1000, build1040], start: "2019-08-06", end: "2019-08-14" }];
 const swordFight1010Window = [{ builds: [build1010, build1040], start: "2019-08-14", end: "2019-08-20" }];
 const combine1040Window = [{ builds: [build1040, build1040], start: "2019-09-25", end: "2019-10-13" }];
@@ -1169,7 +1174,7 @@ export const ltms = [
   // #314): 5.10's, 5.21's, 5.30's and 6.00's to 6.10's shipped DefaultGame.ini enable Playlist_Playground in the lobby
   // (FrontEndPlaylistData, AdvertiseType Updated), as Epic ran it from 25 July to the season's end, and on through Season
   // 6. 6.01's has the custom options (above): the same playlist, so the same mode here.
-  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build1040], seasons: [5, 6, 7, 8, 9, 10], defaultOn: true,
+  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build1100], seasons: [5, 6, 7, 8, 9, 10, 11], defaultOn: true,
     original: [{ builds: [build5100, build541], start: "2018-07-25", end: "2018-09-27" }, ...season6Window, ...season7Window, ...season8Window, ...season9Window],
     teams: "4 Teams × 4", description: "Playground again, with team select: up to four players on up to four teams, respawns, 10x resources, golf carts (Playlist_Playground, 5.10's)." },
   { id: "flyExplosives", name: "Fly Explosives (Squads)", playlistId: 122, playlistName: "Playlist_FlyExplosives_Squads", eventFlag: null, builds: [build510, build510], seasons: [5], newIn: build510,
@@ -1761,6 +1766,11 @@ export const ltms = [
     teams: "2 Teams × 32", description: "This is The End. Season X's and Chapter 1's last live event: the rocket launches from Dusty Depot, the Seven arrive, the meteor hits the Zero Point; no eliminations (Playlist_Music_High, 10.40's)." },
   // 10.40's Creative play-only playlists (above, Core-Backend #466).
   ...creativeIslandLtms1040,
+  // 11.00's lobby keeps Team Rumble (DefaultGame.ini FrontEndPlaylistData: Playlist_Respawn_24 bIsDefaultPlaylist,
+  // DisplayPriority 3, beside Solo, Duos and Squads; its asset 280, Athena.Playlist.TeamRumble, 2 teams of 20).
+  { id: "teamRumbleSeason11", name: "Team Rumble (Chapter 2 Season 1)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build11000, build1100], seasons: [11], defaultOn: true,
+    original: season11Window,
+    teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 11.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 9.20 (CL-6822798, Update v9.20, 6 June 2019). Its 177 playlist assets are 9.10's (every one the same asset but
   // Creative's play-only playlists, Downtown Drop's, Playground V2's, the Fortnite_B_*_G, Lite_* and Gungame_Reverse
   // ones, none served) and 12 more: 7.40's Playlist_Sword_Solo, _Duos and _Squads back (335 to 337, the same names, ids
@@ -1939,8 +1949,9 @@ export const ltms = [
   // admin panel switch, no Original dates, and a matchmaking setting saved for it before is ignored. A Creative match is its
   // party's alone, as Playground's (matchmaking/service.js isPartyOnlyBucket: a free server per party), never with bots
   // (matchmaking/botmodes.js), and before 13 December 2018 only Battle Pass owners queue it (profiles/creative.js, Update
-  // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini).
-  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1040], seasons: [7, 8, 9, 10], defaultOn: true,
+  // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini), and 11.00's (its
+  // DefaultGame.ini, bDisplayAsNew).
+  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1100], seasons: [7, 8, 9, 10, 11], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
     teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." }
 ];

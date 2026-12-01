@@ -19,7 +19,7 @@ const data = perBuild((read) => {
     season,
     displayAssets,
     quests,
-    levels: [...levels].sort((a, b) => a.level - b.level),
+    levels: withExtendedLevels([...levels].sort((a, b) => a.level - b.level), season),
     objectiveStats,
     // The daily challenges the quest log offers (EFortQuestType::AthenaDailyQuest). The others of their folder are the
     // Archive's (type Athena, weight 0, Battle Bucks rewards), which 1.8 no longer gives.
@@ -90,6 +90,20 @@ export const isHeldCountedItem = (templateId) => data().heldCountedItems.has(Str
 
 // A daily's chance against the others (FortQuestItemDefinition Weight, 1 unless the asset says).
 export const dailyWeight = (questId) => getAthenaQuest(questId)?.weight ?? 1;
+
+// 11.00's XP-only season (AthenaSeason11 bXpOnlySeason) levels on past its curve's last row (99, so level 100 and on) on
+// SeasonXpOnlyExtendedCurve (Athena_Season11_ExtendedXP: 100 to 999, each XpPerLevel until UntilLevel), to level 1,000.
+function withExtendedLevels(levels, season) {
+  if (!season?.xpOnlySeason || !season.extendedLevels?.length || !levels.length) return levels;
+  const last = levels[levels.length - 1];
+  let xpTotal = last.xpTotal + last.xpToNextLevel;
+  const extended = season.extendedLevels.filter(({ level }) => level > last.level).map(({ level, xpToNextLevel }) => {
+    const row = { level, xpToNextLevel, xpTotal };
+    xpTotal += xpToNextLevel;
+    return row;
+  });
+  return [...levels, ...extended];
+}
 
 // SeasonXpTable (FAthenaLevelUpData): [{level, xpToNextLevel, xpTotal, chaseReward?}], by level.
 export const seasonLevels = () => data().levels;

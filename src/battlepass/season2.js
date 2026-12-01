@@ -95,8 +95,15 @@ import { currentBattlePassConfig } from "./season1.js";
 // SeasonGrantsToEveryone: Season X's Missions are the Battle Pass's (Update v10.00: "Missions ... New Battle Pass
 // feature!"). The offers' texts are Core's again, in Season 9's form, from what AthenaSeason10's pass and its first 25
 // tiers give.
+// Chapter 2 Season 1's Battle Pass (11.00, CL-9603448) is AthenaSeason11's the same way: 100 tiers, the BRSeason11
+// storefront, its own display assets (DA_BR_Season11_BattlePass, DA_BR_Season11_BattlePassWithLevels), its tier offer
+// (BattlePassLevelOfferID 70DBDA11425B10AF7A005D82DB54BC59), and, new in 11.00's UAthenaSeasonItemDefinition, the pass's own
+// offer id (BattlePassOfferId 571D433C47E98F020EF099894CAF3B6A), which is the pass's offer here. Its tier 1 Battle Pass
+// rewards give Turk and Journey and the Alter Ego challenges (Season11_AlterEgo_Schedule), its tier 100 Fusion and the
+// Unfused challenges. The season is XP only (profiles/athena.js): tiers come with the season levels, no Battle Stars. The
+// offers' texts are Core's again, in Season X's form, from what AthenaSeason11's pass and its first 25 tiers give.
 // The admin panel's Battle Pass tab sets each season's pass and bundle prices (battlepass.season2, .season3, .season4,
-// .season5, .season6, .season7, .season8, .season9, .season10).
+// .season5, .season6, .season7, .season8, .season9, .season10, .season11).
 export const tierOfferId = "F86AC2ED4B3EA4B2D65EF1B2629572A0";
 export const tierPrice = 150;
 export const bundleTiers = 25;
@@ -105,7 +112,8 @@ export const defaultSeasonTwo = { battlePassPrice: 950, bundlePrice: 2800 };
 // Each season's default prices: Season 3's, Season 4's, Season 5's, Season 6's and Season 7's are Season 2's.
 export const defaultSeasonPrices = { 2: defaultSeasonTwo, 3: { battlePassPrice: 950, bundlePrice: 2800 }, 4: { battlePassPrice: 950, bundlePrice: 2800 },
   5: { battlePassPrice: 950, bundlePrice: 2800 }, 6: { battlePassPrice: 950, bundlePrice: 2800 }, 7: { battlePassPrice: 950, bundlePrice: 2800 },
-  8: { battlePassPrice: 950, bundlePrice: 2800 }, 9: { battlePassPrice: 950, bundlePrice: 2800 }, 10: { battlePassPrice: 950, bundlePrice: 2800 } };
+  8: { battlePassPrice: 950, bundlePrice: 2800 }, 9: { battlePassPrice: 950, bundlePrice: 2800 }, 10: { battlePassPrice: 950, bundlePrice: 2800 },
+  11: { battlePassPrice: 950, bundlePrice: 2800 } };
 
 export function sanitizeSeasonPrices(input, current, defaults = defaultSeasonTwo) {
   const result = { ...defaults, ...(current ?? {}) };
@@ -279,6 +287,22 @@ const season10BundleDescription = [
   "  • Missions", "  • and more!", "",
   "Play to level up your Battle Pass the rest of the way, up to Ultima Knight at tier 100. Want it all faster? You can use V-Bucks to buy levels any time!"
 ].join("\r\n");
+const season11PassDescription = [
+  "Chapter 2 - Season 1", "",
+  "Instantly get these items:",
+  "  • Turk Outfit", "  • Journey Outfit", "  • Alter Ego Challenges", "",
+  "Play to level up your Battle Pass, unlocking up to 100 levels of rewards. Earn XP and Medals in every match. Want it all faster? You can use V-Bucks to buy levels any time!",
+  "  • Fusion plus 4 other outfits", "  • Progressive Alter Ego and Unfused challenges", "  • 6 Wraps", "  • 3 Music Tracks",
+  "  • 5 Gliders", "  • 5 Contrails", "  • 16 Loading Screens", "  • 1500 V-Bucks",
+  "  • Sprays, Emotes and Emoticons", "  • and more!"
+].join("\r\n");
+const season11BundleDescription = [
+  "Chapter 2 - Season 1", "",
+  `Instantly get the Battle Pass and ${bundleTiers} levels.`,
+  "  • Turk Outfit", "  • Journey Outfit", "  • Rippley vs Sludge Outfit", "  • Sky Trawler Glider", "  • Angler Axes Harvesting Tool",
+  "  • Slurpstream Wrap", "  • 300 V-Bucks", "  • Alter Ego Challenges", "  • and more!", "",
+  "Play to level up your Battle Pass the rest of the way, up to Fusion at level 100. Want it all faster? You can use V-Bucks to buy levels any time!"
+].join("\r\n");
 const seasonTexts = {
   2: { passOfferId: battlePassOfferId, pass: passDescription, bundle: bundleDescription, bundleAsset: "BattlePass" },
   3: { passOfferId: "core_br_season3_battlepass", pass: season3PassDescription, bundle: season3BundleDescription, bundleAsset: "BattlePassWithLevels" },
@@ -288,7 +312,8 @@ const seasonTexts = {
   7: { passOfferId: "core_br_season7_battlepass", pass: season7PassDescription, bundle: season7BundleDescription, bundleAsset: "BattlePassWithLevels" },
   8: { passOfferId: "core_br_season8_battlepass", pass: season8PassDescription, bundle: season8BundleDescription, bundleAsset: "BattlePassWithLevels" },
   9: { passOfferId: "core_br_season9_battlepass", pass: season9PassDescription, bundle: season9BundleDescription, bundleAsset: "BattlePassWithLevels" },
-  10: { passOfferId: "core_br_season10_battlepass", pass: season10PassDescription, bundle: season10BundleDescription, bundleAsset: "BattlePassWithLevels" }
+  10: { passOfferId: "core_br_season10_battlepass", pass: season10PassDescription, bundle: season10BundleDescription, bundleAsset: "BattlePassWithLevels" },
+  11: { passOfferId: "core_br_season11_battlepass", pass: season11PassDescription, bundle: season11BundleDescription, bundleAsset: "BattlePassWithLevels" }
 };
 
 // The free Season 8 Battle Pass (CoreV2 #757). 7.40's (CL-5046157) Overtime Challenges give Token:Athena_FreeBattlePassToken
@@ -343,7 +368,7 @@ const seasonOffers = () => {
   const denied = freeToken ? requiring("DenyOnItemOwnership") : {};
   return [
     ...discounted,
-    offer({ ...pass, offerId: texts.passOfferId, devName: `BR.Season${season.seasonNumber}.BattlePass.01`,
+    offer({ ...pass, offerId: season.battlePassOfferId || texts.passOfferId, devName: `BR.Season${season.seasonNumber}.BattlePass.01`,
       price: battlePassPrice, regularPrice: Math.max(battlePassPrice, passRegularPrice), ...denied }),
     offer({ ...bundle, offerId: `core_br_season${season.seasonNumber}_battlebundle`, devName: `BR.Season${season.seasonNumber}.BattleBundle.01`,
       price: bundlePrice, ...denied }),

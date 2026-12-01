@@ -56,6 +56,8 @@ var game = engine switch
     "4.22" => EGame.GAME_UE4_22,
     // 8.30 (CL 5793395) is UE 4.23, as FModel reads its paks; 8.40 (CL 6005771), 8.50 (CL 6058028) and 9.00 (CL 6337466) too.
     "4.23" => EGame.GAME_UE4_23,
+    // 11.00 (CL 9603448, Chapter 2 Season 1) is UE 4.24, as FModel reads its paks.
+    "4.24" => EGame.GAME_UE4_24,
     _ => throw new NotSupportedException($"Engine {engine} is not mapped yet")
 };
 
@@ -1714,6 +1716,50 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
         var removedAtEnd = (newestSeason["TokensToRemoveAtSeasonEnd"]?.AsArray() ?? []).Select(entry => assetTypes.TemplateId(ObjectPath(AssetPath(entry))))
             .Where(templateId => templateId is not (null or "" or "None")).Cast<object>().ToList();
         if (removedAtEnd.Count > 0) athenaSeason["removedAtSeasonEnd"] = removedAtEnd;
+        // From 11.00 (CL 9603448, Chapter 2 Season 1) a season can be XP only (bXpOnlySeason): no Battle Stars, the
+        // tiers on the season levels' own curve (BookXpCurve is SeasonXpCurve, Athena_Season11_XP), the levels going on
+        // past NumSeasonLevels on SeasonXpOnlyExtendedCurve (FAthenaExtendedXPCurveEntry rows keyed by level: XpPerLevel
+        // until UntilLevel), with rested XP (RestedXpDailyGrant, RestedXpMaxAccrue, RestedXpMultiplier) and the pass's
+        // own offer id (BattlePassOfferId). The medals' punch card (Athena/Items/ChallengeBundles/DailyPunchCard, a
+        // FortMedalsPunchCardItemDefinition) gives each punch's XP (PunchCardXpRewards) and rested XP (PunchCardRestXp),
+        // curves keyed by the punch's number. Earlier seasons have none of these and extract as before.
+        if (newestSeason["bXpOnlySeason"]?.GetValue<bool>() == true)
+        {
+            athenaSeason["xpOnlySeason"] = true;
+            athenaSeason["extendedLevels"] = LoadRows(provider, newestSeason["SeasonXpOnlyExtendedCurve"])
+                .Select(r => (level: int.Parse(r.Key), row: r.Value!)).OrderBy(r => r.level)
+                .Select(r => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["level"] = r.level, ["xpToNextLevel"] = r.row["XpPerLevel"]!.GetValue<int>(), ["untilLevel"] = r.row["UntilLevel"]!.GetValue<int>()
+                }).ToList();
+            athenaSeason["restedXp"] = new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["dailyGrant"] = newestSeason["RestedXpDailyGrant"]?.GetValue<int>() ?? 0,
+                ["maxAccrue"] = newestSeason["RestedXpMaxAccrue"]?.GetValue<int>() ?? 0,
+                ["multiplier"] = newestSeason["RestedXpMultiplier"]?.GetValue<double>() ?? 0
+            };
+            athenaSeason["battlePassOfferId"] = newestSeason["BattlePassOfferId"]?.GetValue<string>() ?? "";
+            if (provider.TryLoadPackage("FortniteGame/Content/Athena/Items/ChallengeBundles/DailyPunchCard.uasset", out var punchCardPackage))
+            {
+                var punchCard = JsonNode.Parse(JsonConvert.SerializeObject(punchCardPackage.GetExports().First(e => e.ExportType == "FortMedalsPunchCardItemDefinition")))!["Properties"]!;
+                List<object> PunchCurve(JsonNode? scalable)
+                {
+                    var curveTable = scalable?["Curve"]?["CurveTable"];
+                    var rowName = scalable?["Curve"]?["RowName"]?.GetValue<string>();
+                    var scale = scalable?["Value"]?.GetValue<double>() ?? 1;
+                    if (curveTable is null || rowName is null || !provider.TryLoadPackage(curveTable["ObjectPath"]!.GetValue<string>().Split('.')[0] + ".uasset", out var tablePackage)) return [];
+                    var table = JsonNode.Parse(JsonConvert.SerializeObject(tablePackage.GetExports().First(e => e.ExportType == "CurveTable")))!;
+                    return (table["Rows"]?[rowName]?["Keys"]?.AsArray() ?? []).Select(key => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["punch"] = (int)key!["Time"]!.GetValue<double>(), ["value"] = (int)Math.Round(key["Value"]!.GetValue<double>() * scale)
+                    }).ToList();
+                }
+                athenaSeason["punchCard"] = new SortedDictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["xp"] = PunchCurve(punchCard["PunchCardXpRewards"]), ["restedXp"] = PunchCurve(punchCard["PunchCardRestXp"])
+                };
+            }
+        }
         // The seasons before it, whose definitions the build still has (6.02, CL 4461277, has AthenaSeason3 to 5 beside its
         // own AthenaSeason6): a challenge schedule such a season's rewards give that its TokensToRemoveAtSeasonEnd doesn't
         // name isn't taken when that season ends, so a player who got it still has it in this build's season. AthenaSeason5

@@ -115,6 +115,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "swordFightSeasonXSquads", "swordFightSeasonXDuos",
   // 10.40's (CL-9380822) The Combine and The End (its live event's playlist, on there as 8.51's Unvaulting).
   "theCombine", "theEnd",
+  // 11.00's (CL-9603448) Team Rumble.
+  "teamRumbleSeason11",
   // 10.40's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms1040.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
@@ -152,6 +154,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "stormChasers", "tankBattleSquads",
   // 10.00's Team Rumble, the large team mode its shipped lobby offers.
   "teamRumbleSeasonX",
+  // 11.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in its shipped lobby.
+  "teamRumbleSeason11",
   // The Arena's tiles (Core-Backend #423, #462): shown until an admin hides one.
   "arenaSolo", "arenaDuos", "arenaTrios"];
 export const matchmakingModesRevision = 1;

@@ -384,7 +384,11 @@ export function lobbyFor(changelist) {
 const dynamicBackgroundBuilds = [
   { first: 8569414, stage: "seasonx", activeDate: "2019-08-01T13:00:00.000Z", lastModified: "2026-11-30T00:00:00.000Z" },
   { first: 9380822, stage: "seasonx", activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2019-09-25T20:03:58.956Z",
-    vault: { stage: "default", backgroundimage: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Flobby%2FT_Background_Summer-2048x1024-37957ac10d82d67eab41c7c87615102307fd9afa.png" } }
+    vault: { stage: "default", backgroundimage: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Flobby%2FT_Background_Summer-2048x1024-37957ac10d82d67eab41c7c87615102307fd9afa.png" } },
+  // 11.00 (CL-9562734 and CL-9603448): its Frontend_Lobby_Background adds "season11" to the switch, the Chapter 2 lobby
+  // (T_Background_LobbyDefault with M_FrontendBackplate_Master1_Season11; FModel's decompile of 11.00's level). 🟡 Epic's
+  // 11.00 section isn't in a capture: its activeDate is Update v11.00's day, and the vault gets the same stage.
+  { first: 9562734, stage: "season11", activeDate: "2019-10-15T08:00:00.000Z", lastModified: "2026-12-01T00:00:00.000Z" }
 ];
 const blackMondayBackgrounds = { first: 8723043, stage: "blackmonday", activeDate: "2019-09-21T00:00:00.000Z",
   lastModified: "2026-12-01T00:00:00.000Z" };

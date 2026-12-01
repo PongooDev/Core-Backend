@@ -860,16 +860,38 @@ export function addSeasonXp(session, amount) {
   }
   const accountLevel = accountLevelOf(tracker.profile, level);
   if (attributes.accountLevel !== accountLevel) tracker.setStat("accountLevel", accountLevel);
+  settleXpOnlyBook(tracker);
   gainedXpObjectives(session, Math.floor(amount));
   settleChaseRewards(session);
   settleSeasonRewards(session, seasonFunctions);
   settleLevelObjectives(session);
 }
 
+// An XP-only season (11.00's AthenaSeason11, bXpOnlySeason) has no Battle Stars: its BookXpCurve is its SeasonXpCurve
+// (Athena_Season11_XP for both), so the tier is the season level up to NumBookLevels, with the same XP into it, and the
+// last tier keeps none. 🟡 Epic's profile kept book_level and book_xp beside level and xp in Chapter 2 (11.00's
+// UFortMcpProfileAthena still reads both); that they moved together is Core's reading of the shared curve.
+export function settleXpOnlyBook(tracker) {
+  const season = athenaSeason();
+  if (!season?.xpOnlySeason) return;
+  const { attributes } = tracker.profile.stats;
+  const level = attributes.level ?? 1;
+  const tier = Math.min(level, season.numBookLevels);
+  const bookXp = tier >= season.numBookLevels ? 0 : attributes.xp ?? 0;
+  if (attributes.book_level !== tier) tracker.setStat("book_level", tier);
+  if (attributes.book_xp !== bookXp) tracker.setStat("book_xp", bookXp);
+}
+
 // The season level an admin sets (Core-Backend #106): the start of that level (no XP into it) and its chase rewards up to
 // it. Going down takes nothing back, as XP only ever moved the level up. The level a 1.8 lobby can show, 1 to the last
 // season level.
-export const maxSeasonLevel = () => athenaSeason()?.numSeasonLevels ?? seasonLevels().reduce((max, entry) => Math.max(max, entry.level), 1);
+// An XP-only season (11.00) goes on past NumSeasonLevels to one past its extended curve's last row (gamedata/athena.js).
+export const maxSeasonLevel = () => {
+  const season = athenaSeason();
+  const lastRow = () => seasonLevels().reduce((max, entry) => Math.max(max, entry.level), 1);
+  if (season?.xpOnlySeason) return Math.max(season.numSeasonLevels, lastRow() + 1);
+  return season?.numSeasonLevels ?? lastRow();
+};
 export function setSeasonLevel(session, level) {
   const tracker = session.profile("athena");
   const { attributes } = tracker.profile.stats;
@@ -877,13 +899,14 @@ export function setSeasonLevel(session, level) {
   if (attributes.xp !== 0) tracker.setStat("xp", 0);
   const accountLevel = accountLevelOf(tracker.profile, level);
   if (attributes.accountLevel !== accountLevel) tracker.setStat("accountLevel", accountLevel);
+  settleXpOnlyBook(tracker);
   log("Battle Royale", `${session.accountId} set to season level ${level} from the admin panel`);
   settleChaseRewards(session);
   settleSeasonRewards(session, seasonFunctions);
 }
 
 // What profiles/seasons.js gives season rewards with.
-const seasonFunctions = { addSeasonXp, grantCosmetic, grantAthenaQuest, settleBattlePassDaily, acquireAthenaToken, settleHeldObjectives,
+const seasonFunctions = { addSeasonXp, settleXpOnlyBook, grantCosmetic, grantAthenaQuest, settleBattlePassDaily, acquireAthenaToken, settleHeldObjectives,
   // A schedule a tier gives (6.00's progressive ones at the pass's tier 1) counts the tokens already held at once.
   grantChallengeSchedule: (session, templateId) => {
     grantSchedule(session, templateId, seasonFunctions);

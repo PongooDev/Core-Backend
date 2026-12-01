@@ -50,15 +50,21 @@ export const seasonNumber = () => athenaSeason()?.seasonNumber ?? firstSeason;
 export const seasonTemplateId = () => `AthenaSeason:athenaseason${seasonNumber()}`;
 
 // The stats each season keeps of its own.
+// From Season 11 (11.00) the season also has rested XP and the XP past the last level: 11.00's UFortMcpProfileAthena
+// GetSeasonRestedXp and GetSeasonOverflowXp read the stats its exe names rested_xp and xp_overflow (🟡 which name each
+// getter reads is Core's pairing; both start at 0).
+const firstRestedSeason = 11;
 const seasonStats = (season) => (season > firstSeason
-  ? ["level", "xp", "book_level", "book_xp", "book_purchased", "season_match_boost", "season_friend_match_boost"]
+  ? ["level", "xp", "book_level", "book_xp", "book_purchased", "season_match_boost", "season_friend_match_boost",
+    ...(season >= firstRestedSeason ? ["rested_xp", "xp_overflow"] : [])]
   : ["level", "xp"]);
 const freshStats = (season) => (season > firstSeason
-  ? { level: 1, xp: 0, book_level: 1, book_xp: 0, book_purchased: false, season_match_boost: 0, season_friend_match_boost: 0 }
+  ? { level: 1, xp: 0, book_level: 1, book_xp: 0, book_purchased: false, season_match_boost: 0, season_friend_match_boost: 0,
+    ...(season >= firstRestedSeason ? { rested_xp: 0, xp_overflow: 0 } : {}) }
   : { level: 1, xp: 0 });
 // What a Season 1 profile doesn't hold: the stats only later seasons have (their values wait in profile.coreSeasons).
 const laterSeasonStats = ["season_num", "past_seasons",
-  ...seasonStats(firstSeason + 1).filter((name) => !seasonStats(firstSeason).includes(name))];
+  ...seasonStats(firstRestedSeason).filter((name) => !seasonStats(firstSeason).includes(name))];
 const strayStats = (profile) => (profileSeason(profile) === firstSeason
   ? laterSeasonStats.filter((name) => Object.hasOwn(profile.stats.attributes, name)) : []);
 
@@ -137,6 +143,8 @@ export function switchSeason(session) {
     if (attributes[name] !== taken[name]) tracker.setStat(name, taken[name]);
   }
   if (to > firstSeason) {
+    // A season without rested XP (10.40 after 11.00) doesn't keep 11.00's stats; they wait in coreSeasons.
+    for (const name of seasonStats(from)) if (!seasonStats(to).includes(name) && Object.hasOwn(attributes, name)) tracker.removeStat(name);
     tracker.setStat("season_num", to);
     // The seasons before this one that were played (a record with any progress).
     const past = Object.entries(kept).map(([season, stats]) => [Number(season), stats])
@@ -598,10 +606,16 @@ export function recordBattlePassSpend(session, spent) {
 }
 
 // Tiers bought: the tier moves on and keeps its Battle Stars ("Your current progress will be applied to the next tier"),
-// and gives what the tiers reached give.
+// and gives what the tiers reached give. In an XP-only season (11.00) a tier is a season level, so the level moves on
+// with its XP kept and the tier follows it (profiles/athena.js settleXpOnlyBook).
 export function buyTiers(session, count, athena) {
   const tracker = session.profile("athena");
   const tier = Math.min(lastTier(), (tracker.profile.stats.attributes.book_level ?? 1) + count);
+  if (athenaSeason()?.xpOnlySeason) {
+    const level = Math.max(tracker.profile.stats.attributes.level ?? 1, tier);
+    if (tracker.profile.stats.attributes.level !== level) tracker.setStat("level", level);
+    athena.settleXpOnlyBook(tracker);
+  }
   tracker.setStat("book_level", tier);
   if (tier >= lastTier() && tracker.profile.stats.attributes.book_xp) tracker.setStat("book_xp", 0);
   log("Battle Royale", `${session.accountId} bought ${count} Battle Pass tier${count === 1 ? "" : "s"}, to tier ${tier}`);

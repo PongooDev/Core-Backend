@@ -707,6 +707,9 @@ export const lobbySeason8 = "EventFlag.LobbySeason8";
 export const lobbySeason9 = "EventFlag.LobbySeason9";
 // 10.00's (CL-7704164) Season X lobby: Items/Events/Shared/LobbyBG_Season10's RequiredEventTag, the lobby background.
 export const lobbySeason10 = "EventFlag.LobbySeason10";
+// 11.00's (CL-9603448) Chapter 2 Season 1 lobby: Items/Events/Shared/LobbyBG_Season11's RequiredEventTag (EventPriority
+// 15), Battle Royale's lobby on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11.
+export const lobbySeason11 = "EventFlag.LobbySeason11";
 // 10.00's Urgent Missions (events/seasonx.js): Athena/Items/ChallengeBundleSchedules/Season10/UrgentMissions'
 // Schedule_BR_S10_Daily_Week01 and _Week02, each its bundle's CalendarEventTag with its CalendarEventName.
 export const urgentMission1 = "EventFlag.Season10_UrgentMission_1";
@@ -949,6 +952,8 @@ const build10000 = 7658179;
 const build1010 = 7955722;
 const build1020 = 8456527;
 const build1040 = 9380822;
+const build11000 = 9562734;
+const build1100 = 9603448;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1019,6 +1024,8 @@ const events = [
   // 10.00's (above): Season X's lobby background (LobbyBG_Season10), on both of its builds (CL-7658179 on CL-7704164's data),
   // and on 10.10 to 10.40.
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
+  // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data).
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1100 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },
