@@ -207,6 +207,35 @@ test("11.00's Feats: everyone's feat bundle, a done feat kept in the progress to
   });
 });
 
+// Core-Backend #472: a feat done in a match comes as the gameserver's UpdateQuests (CoreV2's SaveStatEvents, its objective's
+// BackendName), after the gameserver's QueryProfile, and lands in the progress token the client's Career screen reads.
+test("11.00's Feats: the gameserver's UpdateQuests completes a feat into the bundle's progress token", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Feats1100");
+    const serverToken = await dedicatedServerToken(backend.port);
+    const go = (token, route, command, body = {}) => send({ host: "127.0.0.1", port: backend.port, method: "POST",
+      path: `/fortnite/api/game/v2/profile/${player.accountId}/${route}/${command}?profileId=athena&rvn=-1`,
+      headers: { "User-Agent": userAgent1100, Authorization: `bearer ${token}`, "Content-Type": "application/json" } }, JSON.stringify(body));
+    const items = (response) => Object.values(response.body.profileChanges[0].profile.items);
+    const feats = (response) => items(response).filter(({ templateId }) => templateId.toLowerCase().startsWith("quest:feat_"));
+    assert.equal((await go(player.token, "client", "ClientQuestLogin")).status, 200);
+    assert.equal(feats(await go(serverToken, "dedicated_server", "QueryProfile")).length, 42, "the gameserver's copy holds every feat");
+    const update = await go(serverToken, "dedicated_server", "UpdateQuests",
+      { advance: [{ statName: "feat_season11_landedfirsttime", count: 1 }, { statName: "feat_season11_pickupcommonpistol", count: 1 }] });
+    assert.equal(update.status, 200);
+    const after = await go(player.token, "client", "QueryProfile");
+    assert.equal(feats(after).length, 40);
+    const token = items(after).find(({ templateId }) => templateId.toLowerCase() === "challengebundlecompletiontoken:challengebundleprogresstracker");
+    const careerQuests = inBuild(v1100, () => athenaChallengeBundles().season11_feat_bundle.careerQuests);
+    const done = careerQuests.filter((_, index) => (token.attributes.completion_bits[index >> 5] & (1 << (index & 31))) !== 0);
+    assert.deepEqual(done.sort(), ["feat_season11_landedfirsttime", "feat_season11_pickupcommonpistol"]);
+    assert.equal(token.attributes.completion_times.filter((time) => time > 0).length, 2);
+  } finally {
+    backend.close();
+  }
+});
+
 // 11.00's medals (CoreV2's recordresults accoladeXp and accolades, Epic's EndBattleRoyaleGame TotalXPAccum and Medals):
 // the medals punch the daily punch card, each punch's XP and rested XP from DailyPunchCard, ten a day.
 test("11.00's medals punch the daily punch card, ten a day, its XP and rested XP", () => {
