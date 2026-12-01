@@ -76,8 +76,9 @@ export function botModeCandidates(playlist, build = currentBuild()) {
   const playlistId = Number.isInteger(number) && number > 0 ? number : playlistIdOfName(String(playlist), build);
   if (!Number.isInteger(playlistId) || playlistId <= 0) return [];
   if (Object.hasOwn(defaultModeOfPlaylist, playlistId)) return [defaultModeOfPlaylist[playlistId]];
-  // Creative is only ever its PlaylistName's (above): by its id, 35, the match is Playground's.
-  const of = ltms.filter((ltm) => ltm.playlistId === playlistId && known.has(ltm.id) && !noBotModes.has(ltm.id));
+  // Creative is only ever its PlaylistName's (above): by its id, 35, the match is Playground's, so 10.40's 43 Creative
+  // play-only playlists (creativeIsland, all PlaylistId 35) are never candidates by id.
+  const of = ltms.filter((ltm) => ltm.playlistId === playlistId && known.has(ltm.id) && !noBotModes.has(ltm.id) && !ltm.creativeIsland);
   const onBuild = of.filter((ltm) => hasLtm(ltm.id, build));
   return (onBuild.length ? onBuild.slice(0, 1) : of).map((ltm) => ltm.id);
 }
