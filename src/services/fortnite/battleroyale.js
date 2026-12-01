@@ -10,7 +10,7 @@ import { log } from "../../log.js";
 import { takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
-import { addSeasonXp, awardVictory, matchXp, matchXpAwards, recordMatchProgress, rewardSources, umbrellaTypeOf } from "../../profiles/athena.js";
+import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, recordMatchProgress, rewardSources, umbrellaTypeOf } from "../../profiles/athena.js";
 import { lootEntry } from "../../profiles/items.js";
 import { boostedMatchXp, inProfileSeason, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
 import { grant } from "../../profiles/progress.js";
@@ -35,7 +35,7 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 // - recordwin: POST {playlistId, accountIds}, the winners at the end of the match (OnRecordWinnerComplete, 0x3F4950,
 //   request 0x72E130): a win (br_placetop1) each.
 // - recordresults: Core's (CoreV2's server; the 1.7.2 server reports nothing else), POST {playlistId, results:
-//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side}], countWins, matchId}, when a team is out of the match or has won: its
+//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, accolades?}], countWins, matchId}, when a team is out of the match or has won: its
 //   players' match, place, kills and time alive. 1.8 has neither winners nor recordwin (Core-Backend #81: no
 //   "battleroyale/recordwin" in its exe), so CoreV2 sends countWins: true from a build without it and a place 1 there
 //   is the win too; without countWins (1.7.2, or a CoreV2 from before) recordwin counts it, so a win isn't counted
@@ -60,6 +60,13 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   one pays nothing either, as there is no telling it from a replay.
 // The gameserver's own login records the players on a session it hosts, the DedicatedServer client (CoreV2) anyone's;
 // other players are skipped, so a player's own token can't award itself wins. recordwin answers 204 whatever it kept.
+
+// From 11.00 (Chapter 2) a result also has the match's XP events, as Epic's server sent them in EndBattleRoyaleGame
+// (TotalXPAccum and Medals): accoladeXp, the XP its accolades gave in the match (the XP component's TotalXpEarned), and
+// accolades, [{templateId, count, medal}] (PlayerAccolades; medal for EFortAccoladeType::Medal). That XP is the match's
+// season XP in place of Core's placement, kills and time formula (Chapter 2 has no other match XP), and its medals punch
+// the daily punch card (profiles/athena.js punchMedals), whose XP is added on top. The end-of-match screen lists them as
+// MatchXP and Medals. Older builds send neither and keep the formula.
 
 // How long a paid match is remembered. CoreV2 reports a player once a match, when their team is out or has won; a
 // replay of a report weeks later isn't something a gameserver does.
@@ -249,7 +256,9 @@ export function battleRoyaleRoutes(context) {
       }
       const win = countWins && place === 1;
       const bpMultiplier = currentBattlePassConfig()?.xpMultiplier ?? 1.0;
-      const earnedXp = Math.floor(matchXp(playlistId, { place, kills, secondsAlive }) * bpMultiplier);
+      const accoladeXp = count(result.accoladeXp, 10000000);
+      const accolades = accoladeXp === null || !Array.isArray(result.accolades) ? [] : result.accolades.slice(0, 500);
+      const earnedXp = Math.floor((accoladeXp ?? matchXp(playlistId, { place, kills, secondsAlive })) * bpMultiplier);
       const score = count(result.score, 1000000) ?? earnedXp;
       const session = openSession(profiles, result.accountId);
       const build = matchBuild(result.accountId);
@@ -311,12 +320,17 @@ export function battleRoyaleRoutes(context) {
         recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends: squadFriendsOf(playlistId, results, result.accountId, place),
           side: sideOf(result) });
         // 1.11's Battle Pass adds its match XP boost (profiles/seasons.js).
-        const seasonXp = boostedMatchXp(session, earnedXp);
+        const punchCard = punchMedals(session, accolades);
+        if (punchCard.punched.length) log("Battle Royale", `${result.accountId} punched ${punchCard.punched.join(", ")} on the daily punch card: ${punchCard.xp} XP, ${punchCard.restedXp} rested XP`);
+        const seasonXp = boostedMatchXp(session, earnedXp) + punchCard.xp;
         addSeasonXp(session, seasonXp);
         // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373); a playlist
         // in a default's place (Fortnitemares, the Ice Storm: events/ltms.js takesDefaultsPlace, #464) gives them too.
         const victory = place === 1 && (isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)) ? awardVictory(session) : [];
-        answered.push(rewardResult(session, result.accountId, before, matchXpAwards(playlistId, { place, kills, secondsAlive }), seasonXp, victory));
+        const sources = rewardSources();
+        const awards = accoladeXp === null ? matchXpAwards(playlistId, { place, kills, secondsAlive })
+          : [{ rewardSource: sources.MatchXP ?? sources.Medals, xp: seasonXp - punchCard.xp }, { rewardSource: sources.Medals, xp: punchCard.xp }].filter(({ xp }) => xp > 0);
+        answered.push(rewardResult(session, result.accountId, before, awards, seasonXp, victory));
       };
       if (session.hasProfile("athena")) {
         if (build) inBuild(build, progress);

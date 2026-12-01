@@ -24,6 +24,7 @@ import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
 import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
+import { releasedOn } from "../builds/detect.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
   getAthenaQuest, heldItemEvents, isHeldCountedItem, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
@@ -940,6 +941,8 @@ export function matchXp(playlistId, result) {
 // (TEXT("ERewardSource::FirstWin") with 6), and 1.8's and 1.9.1's names, 1.8.2's in the same order (Core-Backend #373).
 // 5.0's launch build CL-4204761, of which Core has no copy, is taken to be 5.0's (CL-4214610's) as the same release.
 const rewardSourceLists = [
+  // 11.00 adds MatchXP after BookLevelUp (CL-9603448's SDK; CL-9562734 taken to be the same release).
+  { firstBuild: 9562734, names: ["Invalid", "MinutesPlayed", "FirstKill", "TeamKills", "FirstRevive", "AdditionalRevives", "Placement", "Medals", "FirstWin", "SeasonLevelUp", "BookLevelUp", "MatchXP"] },
   { firstBuild: 4204761, names: ["Invalid", "MinutesPlayed", "FirstKill", "TeamKills", "FirstRevive", "AdditionalRevives", "Placement", "Medals", "FirstWin", "SeasonLevelUp", "BookLevelUp"] },
   { firstBuild: 3807424, names: ["Invalid", "MinutesPlayed", "FirstKill", "TeamKills", "Placement", "Medals", "FirstWin", "SeasonLevelUp", "BookLevelUp"] },
   { firstBuild: 0, names: ["Invalid", "MinutesPlayed", "FirstKill", "TeamKills", "Placement", "Medals", "FirstWin"] }
@@ -959,6 +962,51 @@ export function matchXpAwards(playlistId, { place, kills, secondsAlive }) {
     { rewardSource: sources.TeamKills, xp: kills * 50 },
     { rewardSource: sources.Placement, xp: placement }
   ].filter(({ xp }) => xp > 0);
+}
+
+// 11.00's daily punch card (Chapter 2's medals): the athena item MedalsPunchCard:dailypunchcard (UFortMedalsPunchCardItem,
+// the exe's attribute names medal_punch_list and days_since_season_start_grant) keeps the medals that punched it today,
+// one punch each, up to the card's punches (DailyPunchCard's PunchCardXpRewards rows, gamedata season.punchCard). The
+// n-th punch gives the n-th row's XP and rested XP (PunchCardRestXp), the rested XP up to the season's RestedXpMaxAccrue.
+// The medals are the match's accolades the gameserver reports with medal: true (EFortAccoladeType::Medal), each count
+// times. The day is counted from the build's release (builds/detect.js releasedOn, 15 October 2019 for 11.00; the UTC
+// day number where Core has no date). 🟡 A medal's higher tier (Silver after Bronze) is a punch of its own, as the report
+// counts each tier the player still holds.
+export const punchCardTemplateId = "MedalsPunchCard:dailypunchcard";
+const dayMs = 24 * 60 * 60 * 1000;
+export function punchMedals(session, accolades, now = Date.now()) {
+  const card = athenaSeason()?.punchCard;
+  const punches = card?.xp?.length ?? 0;
+  const result = { xp: 0, restedXp: 0, punched: [] };
+  const medals = (Array.isArray(accolades) ? accolades : []).filter((accolade) => accolade?.medal === true && typeof accolade.templateId === "string");
+  if (!punches || !medals.length) return result;
+  const tracker = session.profile("athena");
+  const day = Math.floor((now - (releasedOn(currentBuild()) ?? 0)) / dayMs);
+  let [itemId, item] = Object.entries(tracker.profile.items).find(([, entry]) => entry.templateId === punchCardTemplateId) ?? [];
+  if (!itemId) {
+    itemId = crypto.randomUUID();
+    item = { templateId: punchCardTemplateId, attributes: { medal_punch_list: [], days_since_season_start_grant: day }, quantity: 1 };
+    tracker.addItem(itemId, item);
+  }
+  const list = item.attributes.days_since_season_start_grant === day && Array.isArray(item.attributes.medal_punch_list) ? [...item.attributes.medal_punch_list] : [];
+  const rowOf = (rows, punch) => rows?.find((row) => row.punch === punch)?.value ?? 0;
+  for (const medal of medals) {
+    for (let index = 0; index < Math.min(Number(medal.count) || 0, punches) && list.length < punches; index++) {
+      list.push(medal.templateId);
+      result.xp += rowOf(card.xp, list.length);
+      result.restedXp += rowOf(card.restedXp, list.length);
+      result.punched.push(medal.templateId);
+    }
+  }
+  tracker.setItemAttribute(itemId, "medal_punch_list", list);
+  if (item.attributes.days_since_season_start_grant !== day) tracker.setItemAttribute(itemId, "days_since_season_start_grant", day);
+  if (result.restedXp > 0) {
+    const { attributes } = tracker.profile.stats;
+    const maxAccrue = athenaSeason()?.restedXp?.maxAccrue ?? 0;
+    const rested = Math.min((attributes.rested_xp ?? 0) + result.restedXp, maxAccrue > 0 ? maxAccrue : Number.MAX_SAFE_INTEGER);
+    if (rested !== attributes.rested_xp) tracker.setStat("rested_xp", rested);
+  }
+  return result;
 }
 
 // Quests (the daily challenges): quest items in athena, as in profile0 (quest_state, completion_<objective>).

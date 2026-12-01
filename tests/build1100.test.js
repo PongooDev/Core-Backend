@@ -11,14 +11,14 @@ import { activeEventFlags, configureEvents, lobbySeason10, lobbySeason11 } from 
 import { ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, maxSeasonLevel, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { featRuntimeOptions } from "../src/profiles/challenges.js";
 import { buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { hasSeasonHistory } from "../src/store/itemshop.js";
-import { send, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.00 (Update v11.00, 15 October 2019), Chapter 2 Season 1: CL-9603448 on its own data (gamedata/9603448) and
 // CL-9562734, whose paks Core has no copy of, on it.
@@ -205,4 +205,54 @@ test("11.00's Feats: everyone's feat bundle, a done feat kept in the progress to
     athenaQuestLogin(session);
     assert.equal(Object.values(session.profile("athena").profile.items).some(({ templateId }) => /feat/i.test(templateId)), false);
   });
+});
+
+// 11.00's medals (CoreV2's recordresults accoladeXp and accolades, Epic's EndBattleRoyaleGame TotalXPAccum and Medals):
+// the medals punch the daily punch card, each punch's XP and rested XP from DailyPunchCard, ten a day.
+test("11.00's medals punch the daily punch card, ten a day, its XP and rested XP", () => {
+  withSession(v1100, (session) => {
+    session.profile("athena");
+    const releasedDay = Date.UTC(2019, 9, 15);
+    const bronze = { templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 1, medal: true };
+    const popup = { templateId: "Accolades:AccoladeId_012_Elimination", count: 3, medal: false };
+    const first = punchMedals(session, [bronze, popup], releasedDay + 3600000);
+    assert.deepEqual(first, { xp: 2000, restedXp: 2777, punched: [bronze.templateId] });
+    const card = () => Object.values(session.profile("athena").profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
+    assert.deepEqual(card().attributes, { medal_punch_list: [bronze.templateId], days_since_season_start_grant: 0 });
+    const rest = punchMedals(session, [{ ...bronze, count: 20 }], releasedDay + 7200000);
+    assert.equal(rest.punched.length, 9, "the card has ten punches");
+    assert.equal(card().attributes.medal_punch_list.length, 10);
+    assert.equal(session.profile("athena").profile.stats.attributes.rested_xp, 27770, "ten punches of rested XP, under RestedXpMaxAccrue");
+    assert.deepEqual(punchMedals(session, [bronze], releasedDay + 7200000).punched, [], "a full card takes no more today");
+    assert.deepEqual(punchMedals(session, [bronze], releasedDay + 86400000 + 1).punched, [bronze.templateId], "a new day, a new card");
+    assert.deepEqual(card().attributes, { medal_punch_list: [bronze.templateId], days_since_season_start_grant: 1 });
+    assert.deepEqual(punchMedals(session, [], releasedDay), { xp: 0, restedXp: 0, punched: [] });
+  });
+  assert.deepEqual(withSession(v1040, (session) => punchMedals(session, [{ templateId: "Accolades:x", count: 1, medal: true }])).punched, [], "10.40 has no punch card");
+});
+
+test("an 11.00 result's accolade XP is its match XP, its medals' punches on top; older results keep the formula", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Medals1100");
+    const headers = { "User-Agent": userAgent1100, Authorization: `bearer ${player.token}`, "Content-Type": "application/json" };
+    const go = (method, urlPath, body, token = player.token) => send({ host: "127.0.0.1", port: backend.port, method, path: urlPath,
+      headers: { ...headers, Authorization: `bearer ${token}` } }, body ? JSON.stringify(body) : undefined);
+    assert.equal((await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/ClientQuestLogin?profileId=athena&rvn=-1`, {})).status, 200);
+    const dedicated = await dedicatedServerToken(backend.port);
+    const report = await go("POST", "/fortnite/api/game/v2/battleroyale/recordresults", { playlistId: 2, matchId: "medals1100", countWins: true,
+      results: [{ accountId: player.accountId, place: 40, kills: 1, botKills: 0, secondsAlive: 300, accoladeXp: 1200,
+        accolades: [{ templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 1, medal: true }, { templateId: "Accolades:AccoladeId_012_Elimination", count: 1, medal: false }] }] }, dedicated);
+    assert.equal(report.status, 200);
+    const [result] = report.body.results;
+    assert.equal(result.totalSeasonXpGained, 1200 + 2000);
+    assert.deepEqual(result.rewards.map(({ rewardSource, seasonXp }) => [rewardSource, seasonXp]), [[11, 1200], [7, 2000]], "MatchXP and Medals");
+    const query = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});
+    const { profile } = query.body.profileChanges[0];
+    const card = Object.values(profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
+    assert.deepEqual(card.attributes.medal_punch_list, ["Accolades:AccoladeId_014_Elimination_Bronze"]);
+    assert.equal(profile.stats.attributes.rested_xp, 2777);
+  } finally {
+    backend.close();
+  }
 });
