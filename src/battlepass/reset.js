@@ -1,7 +1,7 @@
 import { inBuild } from "../builds/context.js";
-import { athenaSeason, getAthenaQuest, seasonLevels } from "../gamedata/athena.js";
+import { athenaSeason, athenaSeasonOf, getAthenaQuest, seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
-import { buildGameData, dataBuilds } from "../gamedata/read.js";
+import { dataBuilds } from "../gamedata/read.js";
 import { log } from "../log.js";
 import { lockerCosmeticId, removeLockerCosmetic, seasonRewardFunctions } from "../profiles/athena.js";
 import { trackChanges } from "../profiles/changes.js";
@@ -41,7 +41,7 @@ const idOf = (templateId) => String(templateId).split(":")[1]?.toLowerCase();
 const sameId = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
 // The seasons with a Battle Pass in any build's data, in order.
-export const battlePassSeasons = () => [...new Set(dataBuilds.map((build) => buildGameData(build, "athena", {}).season?.seasonNumber)
+export const battlePassSeasons = () => [...new Set(dataBuilds.map((build) => athenaSeasonOf(build)?.seasonNumber)
   .filter((season) => season > 1))].sort((a, b) => a - b);
 
 const freshPass = { book_level: 1, book_xp: 0, book_purchased: false, season_match_boost: 0, season_friend_match_boost: 0 };

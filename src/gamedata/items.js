@@ -1,11 +1,14 @@
 import { perBuild } from "./read.js";
 
-const data = perBuild((read) => ({
-  items: new Map(Object.entries(read("items", {})).map(([templateId, item]) => [templateId.toLowerCase(), { templateId, ...item }])),
-  characters: new Map(Object.entries(read("characters", {})).map(([templateId, character]) => [templateId.toLowerCase(), character])),
-  cardPacks: new Map(Object.entries(read("cardpacks", {})).map(([templateId, pack]) => [templateId.toLowerCase(), { templateId, ...pack }])),
-  cloudSaveProfile: Object.values(read("items", {})).find((item) => item.class === "FortOutpostItemDefinition")?.profile ?? "profile"
-}));
+const data = perBuild((read) => {
+  const items = read("items", {});
+  return {
+    items: new Map(Object.entries(items).map(([templateId, item]) => [templateId.toLowerCase(), { templateId, ...item }])),
+    characters: new Map(Object.entries(read("characters", {})).map(([templateId, character]) => [templateId.toLowerCase(), character])),
+    cardPacks: new Map(Object.entries(read("cardpacks", {})).map(([templateId, pack]) => [templateId.toLowerCase(), { templateId, ...pack }])),
+    cloudSaveProfile: Object.values(items).find((item) => item.class === "FortOutpostItemDefinition")?.profile ?? "profile"
+  };
+});
 
 export function getItem(templateId) {
   return data().items.get(templateId.toLowerCase());

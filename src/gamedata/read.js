@@ -42,7 +42,14 @@ export const dataBuilds = [certBuild, ...(fs.existsSync(dir) ? fs.readdirSync(di
 export const laterData = { 4117433: "4132537", 4127312: "4132537", 4159770: "4166199", 4204761: "4214610", 4225813: "4240749",
   4395664: "4402180", 4417689: "4424678", 4442095: "4461277", 4464155: "4480234", 4476098: "4480234", 6573057: "6639283", 7658179: "7704164" };
 
+// Asked on every game data lookup, so each changelist's answer is kept.
+const dataBuildOf = new Map();
 export function dataBuild(changelist) {
+  if (!dataBuildOf.has(changelist)) dataBuildOf.set(changelist, closestDataBuild(changelist));
+  return dataBuildOf.get(changelist);
+}
+
+function closestDataBuild(changelist) {
   if (dataBuilds.includes(changelist)) return changelist;
   if (laterData[changelist] && dataBuilds.includes(laterData[changelist])) return laterData[changelist];
   const number = Number(changelist);

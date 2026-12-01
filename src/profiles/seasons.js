@@ -1,9 +1,9 @@
 import { currentBuild, inBuild, isOnTheServer } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, getAthenaQuest, seasonLevels } from "../gamedata/athena.js";
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaSeasonOf, getAthenaQuest, seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
-import { buildGameData, dataBuilds } from "../gamedata/read.js";
+import { dataBuilds } from "../gamedata/read.js";
 import { log } from "../log.js";
 import { findItem } from "./items.js";
 import { battlePassGiftBox, giveGiftBox } from "./giftboxes.js";
@@ -77,7 +77,7 @@ export const seasonNeedsSwitch = (profile) => (namesAthenaBuild() && profileSeas
 // athena data is 1.8's, what such work always read).
 export function buildOfSeason(season) {
   if (season === firstSeason) return certBuild;
-  const builds = dataBuilds.filter((build) => (buildGameData(build, "athena", {}).season?.seasonNumber ?? firstSeason) === season);
+  const builds = dataBuilds.filter((build) => (athenaSeasonOf(build)?.seasonNumber ?? firstSeason) === season);
   return builds.length ? builds.reduce((newest, build) => (Number(build) > Number(newest) ? build : newest)) : certBuild;
 }
 
@@ -184,7 +184,7 @@ const idOfTemplate = (templateId) => String(templateId).split(":")[1]?.toLowerCa
 
 // The seasons after Season 1 that some build's data has.
 let knownLaterSeasons;
-const laterSeasons = () => (knownLaterSeasons ??= [...new Set(dataBuilds.map((build) => buildGameData(build, "athena", {}).season?.seasonNumber)
+const laterSeasons = () => (knownLaterSeasons ??= [...new Set(dataBuilds.map((build) => athenaSeasonOf(build)?.seasonNumber)
   .filter((season) => season > firstSeason))].sort((a, b) => a - b));
 
 // A season's challenges by its data: {schedules, bundles, quests (those that come without a bundle)}, lower-cased ids.

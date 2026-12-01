@@ -93,3 +93,42 @@ test("in-memory profile store cache invalidates when disk file is mutated", asyn
     backend.close();
   }
 });
+
+// Core-Backend #467: a first 10.40 catalog for an account last on 9.41 sets up its locker for Season X, which asks every
+// data build's season and cosmetics (profiles/seasons.js buildOfSeason, gamedata/athena.js splitOffBackpacks). Those come
+// from the per-build cache that prepareAthenaData fills at start; reading each build's athena.json afresh held the event
+// loop for about 9 s on a reporter's PC.
+test("a first catalog reads no build's athena data again once prepareAthenaData has run", async () => {
+  const { prepareAthenaData } = await import("../src/gamedata/athena.js");
+  const backend = await startBackend();
+  const agent = (version, cl) => `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${cl}`;
+  const send = (ua, method, reqPath, token, body) => new Promise((resolve, reject) => {
+    const req = http.request({ host: "127.0.0.1", port: backend.port, method, path: reqPath,
+      headers: { "User-Agent": ua, ...(token ? { Authorization: `bearer ${token}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) } }, (res) => {
+      let data = "";
+      res.on("data", (chunk) => (data += chunk));
+      res.on("end", () => resolve({ status: res.statusCode, body: data }));
+    });
+    req.on("error", reject);
+    req.end(body);
+  });
+  const readFileSync = fs.readFileSync;
+  try {
+    const { token, accountId } = await userLogin(backend.port, "coldcatalog");
+    const query = (ua, profileId) => send(ua, "POST", `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=${profileId}&rvn=-1`, token, "{}");
+    assert.equal((await query(agent("9.41", 7609292), "athena")).status, 200);
+    await prepareAthenaData();
+
+    const athenaReads = [];
+    fs.readFileSync = function (file, ...rest) {
+      if (/gamedata[\/](\d+[\/])?athena\.json$/.test(String(file))) athenaReads.push(path.relative(process.cwd(), String(file)));
+      return readFileSync.call(this, file, ...rest);
+    };
+    const catalog = await send(agent("10.40", 9380822), "GET", "/fortnite/api/storefront/v2/catalog", token);
+    assert.equal(catalog.status, 200);
+    assert.deepEqual(athenaReads, []);
+  } finally {
+    fs.readFileSync = readFileSync;
+    backend.close();
+  }
+});

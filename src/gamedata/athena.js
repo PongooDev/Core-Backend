@@ -1,4 +1,5 @@
-import { activeBuild, buildGameData, dataBuilds, perBuild } from "./read.js";
+import { inBuild } from "../builds/context.js";
+import { activeBuild, dataBuilds, perBuild } from "./read.js";
 
 // The item events of objectives that count an item the athena profile holds (EFortQuestObjectiveItemEvent HasItem; 7.00,
 // CL-4629139, adds HasAccumulatedItem = 16 after it, and its data names that for the quests that were HasItem on 6.31).
@@ -59,7 +60,7 @@ const splitBackpacks = perBuild((read) => {
   if (!backpacks.length) return result;
   const earlier = dataBuilds.filter((build) => Number(build) < Number(activeBuild()));
   for (const build of earlier) {
-    for (const [outfit, cosmetic] of Object.entries(buildGameData(build, "athena", {}).cosmetics ?? {})) {
+    for (const [outfit, cosmetic] of Object.entries(inBuild(build, athenaCosmetics))) {
       const worn = new Set(cosmetics[outfit]?.backpackParts ?? []);
       const split = (cosmetic.backpackParts ?? []).filter((part) => !worn.has(part));
       if (!split.length || result[outfit.toLowerCase()]) continue;
@@ -112,6 +113,22 @@ export function athenaObjectiveStat(stat) {
 // reaching a tier gives the free pass and the Battle Pass)}. Undefined for 1.8 to 1.10, Season 1's builds, whose
 // AthenaGameData names the season levels itself and which have no Battle Pass.
 export const athenaSeason = () => data().season;
+
+// The season of a data build's athena data. Work across every build (profiles/seasons.js buildOfSeason, battlepass/reset.js)
+// reads it through the per-build cache: a fresh read of each build's athena.json took about 40 ms a build, so a first
+// catalog that set up an account's locker read them all several times over and held the event loop for seconds
+// (Core-Backend #467).
+export const athenaSeasonOf = (build) => inBuild(build, athenaSeason);
+
+// Every data build's athena data, read once the backend listens, a build per event loop turn, after
+// gamedata/templates.js prepareForeignTemplates: the first locker set up reads them all (profiles/athena.js neverGivenTemplate,
+// splitOffBackpacks above, buildOfSeason), so a first catalog or QueryProfile doesn't read them while a client waits.
+export async function prepareAthenaData() {
+  for (const build of dataBuilds) {
+    inBuild(build, data);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+}
 
 // Battle Royale's loot tables, whole (tools/extractor): {"/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client":
 // {<row name>: {<property>: value}}, ...}, every property in the form UDataTable::CreateTableFromJSONString reads. Only
