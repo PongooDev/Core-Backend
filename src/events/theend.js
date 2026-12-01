@@ -70,8 +70,14 @@ export const theEndFlagsNow = (now = new Date(), changelist = currentBuild(), co
 // - With the admin's black hole off: 🟡 RockyRidgeFlags=NoBernieNoOff (Core's), for clients and gameservers. A client that
 //   saved "NoBernieNo" no longer matches it, and the gameserver, which reads its own hotfix, sends its players back to the
 //   lobby instead (ReturnToNight compares RockyRidgeFlags with "NoBernieNo").
-// - Otherwise nothing: the 10.40 defaults. A player who was at the end keeps the black hole after the window, as Epic's
-//   10.40 client kept it (its saved UserPreferredFrontend), until the admin turns it off.
+// - Otherwise the 10.40 defaults (RockyRidgeMode empty, RockyRidgeFlags "NoBernieNo"). A player who was at the end keeps
+//   the black hole after the window, as Epic's 10.40 client kept it (its saved UserPreferredFrontend), until the admin
+//   turns it off.
+// Both keys are always in the file on 10.40, the defaults spelled out (PongooDev/CoreV2#820): a hotfix that drops a key
+// leaves the value the last file set, as the config reload only sets the keys it finds. #820's gameserver got
+// RockyRidgeFlags=NoBernieNoOff while the switch was off (its 828-byte DefaultRuntimeOptions.ini at 13:40), the
+// switch's line gone at 14:00 (797 bytes), and at the event's end still read NoBernieNoOff: "1 players go back to the
+// lobby (the backend has the black hole off)".
 // The window: from each NN0's end. 🟡 On Epic's dates to Chapter 2's day (15 October 2019 00:00 UTC, the day v11.00 came:
 // datedflags.js floatingIslandEnd's), so the season's replay goes on in its next lap; on the admin's times (Custom, Start
 // now) it stays until the admin turns the black hole off or schedules The End again.
@@ -99,6 +105,6 @@ export function theEndBlackHoleWindow(now = new Date(), changelist = currentBuil
 // The DefaultRuntimeOptions hotfix's lines for The End's black hole ([/Script/FortniteGame.FortRuntimeOptions]).
 export function theEndRuntimeOptions(changelist, now = new Date(), config = currentEventsConfig()) {
   if (Number(changelist) !== theEndBuild) return [];
-  if (!theEndBlackHoleOn(config)) return [`RockyRidgeFlags=${nightNightFrontendOff}`];
-  return theEndBlackHoleWindow(now, changelist, config) ? [`RockyRidgeMode=${nightNightFrontend}`] : [];
+  const mode = theEndBlackHoleWindow(now, changelist, config) ? nightNightFrontend : "";
+  return [`RockyRidgeMode=${mode}`, `RockyRidgeFlags=${theEndBlackHoleOn(config) ? nightNightFrontend : nightNightFrontendOff}`];
 }

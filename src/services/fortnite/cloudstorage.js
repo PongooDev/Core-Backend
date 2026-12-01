@@ -240,7 +240,7 @@ const chatSection = (build) => ["[/Script/FortniteGame.FortOnlineAccount]", "bIs
 // admin panel has gifting on, and off again otherwise (store/gifting.js).
 // 9.20's (CL-6822798) Undo (store/refunds.js) is off in it as shipped (bEnableUndoPurchase, in the client since 9.10): the
 // file turns it on from 9.20, Update v9.20's.
-// 10.40's (CL-9380822) black hole after The End: RockyRidgeMode or RockyRidgeFlags (events/theend.js theEndRuntimeOptions).
+// 10.40's (CL-9380822) black hole after The End: RockyRidgeMode and RockyRidgeFlags, always both (events/theend.js theEndRuntimeOptions).
 // 11.00's (CL-9603448) Chapter 2 intro: bEnableApolloIntro (events/apollointro.js apolloIntroRuntimeOptions).
 const replaysBuild = 4000805;
 const creatorsUrl = (req, network) => {

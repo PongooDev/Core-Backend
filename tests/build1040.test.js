@@ -251,13 +251,14 @@ test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, n
   const schedule = shiftedDatedSchedule(event, { startAt: "2026-11-29T23:00:00.000Z" });
   const custom = { ...seasonX, datedFlags: { theEnd: { mode: "custom", schedule } } };
   withConfig(custom, () => {
-    // Nothing before the event's end (315 s after the launch); the default flags, which ClientReportPhaseFound saves.
-    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T22:00:00Z")), []);
-    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:05:00Z")), []);
+    // The defaults before the event's end (315 s after the launch), spelled out so an earlier file's values don't stay
+    // (#820); RockyRidgeFlags is what ClientReportPhaseFound saves.
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T22:00:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNo"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:05:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNo"]);
     assert.equal(theEndBlackHoleWindow(at("2026-11-29T23:05:00Z"), v1040), null);
     // From its end, on the admin's times for good.
-    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:05:30Z")), ["RockyRidgeMode=NoBernieNo"]);
-    assert.deepEqual(theEndRuntimeOptions(v1040, at("2027-02-01T00:00:00Z")), ["RockyRidgeMode=NoBernieNo"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:05:30Z")), ["RockyRidgeMode=NoBernieNo", "RockyRidgeFlags=NoBernieNo"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2027-02-01T00:00:00Z")), ["RockyRidgeMode=NoBernieNo", "RockyRidgeFlags=NoBernieNo"]);
     assert.equal(theEndBlackHoleWindow(at("2026-12-10T00:00:00Z"), v1040).until, Infinity);
     assert.deepEqual(theEndRuntimeOptions(v1031, at("2026-11-29T23:30:00Z")), [], "10.31 hasn't it");
     // The lobby offers nothing and matchmaking takes nothing, the event's playlist included.
@@ -273,16 +274,16 @@ test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, n
   });
   // Off: the frontend's saved preference no longer matches, and the gameserver sends its players to the lobby.
   withConfig({ ...custom, theEndBlackHole: "off" }, () => {
-    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:30:00Z")), ["RockyRidgeFlags=NoBernieNoOff"]);
-    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:02:00Z")), ["RockyRidgeFlags=NoBernieNoOff"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:30:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNoOff"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:02:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNoOff"]);
     assert.equal(ltmEventLock(v1040, {}, at("2026-11-29T23:30:00Z")), null);
   });
   // On Epic's dates: to Chapter 2's day (15 October 2019) on the replay, then the season goes on.
   withConfig(seasonX, () => {
-    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-13T18:04:00Z")), []);
-    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-14T12:00:00Z")), ["RockyRidgeMode=NoBernieNo"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-13T18:04:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNo"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-14T12:00:00Z")), ["RockyRidgeMode=NoBernieNo", "RockyRidgeFlags=NoBernieNo"]);
     assert.equal(theEndBlackHoleWindow(nextLap("2019-10-14T12:00:00Z"), v1040).until, nextLap("2019-10-15T00:00:00Z").getTime());
-    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-15T00:00:01Z")), []);
+    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-15T00:00:01Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNo"]);
   });
   // The admin's switch on the card.
   assert.deepEqual(scheduleEventPatch({ event: "theEnd", blackHole: "off" }), { patch: { theEndBlackHole: "off" } });
