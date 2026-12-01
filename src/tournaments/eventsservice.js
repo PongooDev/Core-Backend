@@ -183,6 +183,11 @@ function templateOf(event, gameId, build = null) {
   };
 }
 
+// 8.50's match history (UFortEventTeamMatchHistoryModal::SetupMatchHistory, read in 9.20's exe, 0x1195BC0) shows a session's
+// minutes from its trackedStats' TIME_ALIVE_STAT, in seconds ("?? Minutes" without it), its eliminations from
+// TEAM_ELIMS_STAT_INDEX and its placement from PLACEMENT_STAT_INDEX. 🟡 Read in 9.20's exe only (8.50's database is unreadable).
+const timeAliveStat = "TIME_ALIVE_STAT";
+
 // A player's teams in one window of an event: historiesOf's (the points, with what they were for), with each match of it
 // as a session (its id, when it was recorded, its placement and the team's eliminations).
 function teamScoresOf(event, accountId, windowId) {
@@ -228,7 +233,8 @@ export function windowLeaderboardOf(event, windowId, gameId = eventsGameId) {
     sessionHistory: played.map((match, index) => ({
       sessionId: match.matchId ?? `${event.id}-${index + 1}`,
       endTime: match.at ?? event.createdAt,
-      trackedStats: { [placementStat]: match.place, [eliminationsStat]: match.kills }
+      trackedStats: { [placementStat]: match.place, [eliminationsStat]: match.kills,
+        ...(Number.isInteger(match.secondsAlive) ? { [timeAliveStat]: match.secondsAlive } : {}) }
     }))
   }));
 }

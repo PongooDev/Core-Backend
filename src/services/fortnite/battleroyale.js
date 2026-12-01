@@ -266,8 +266,10 @@ export function battleRoyaleRoutes(context) {
       const showdown = isShowdownPlaylist(playlistId);
       const team = showdown ? results.filter((other) => other?.place === result.place && typeof other?.accountId === "string" && accounts.get(other.accountId)) : [];
       const teamKills = showdown ? team.reduce((total, other) => total + (count(other.kills, 1000) ?? 0), 0) : kills;
+      // A team lasted until its last player was out.
+      const teamSeconds = showdown ? Math.max(secondsAlive, ...team.map((other) => count(other.secondsAlive, 24 * 60 * 60) ?? 0)) : secondsAlive;
       for (const { eventId, points } of context.tournaments?.recordResult(result.accountId, playlistId,
-        { place, kills: teamKills, matchId, team: team.map((other) => other.accountId),
+        { place, kills: teamKills, secondsAlive: teamSeconds, matchId, team: team.map((other) => other.accountId),
           build: build ?? (Object.hasOwn(buildVersions, currentBuild()) ? currentBuild() : null) }) ?? []) {
         log("Battle Royale", `${result.accountId} scored ${points} points in tournament event ${eventId}`);
         if (showdown) context.xmpp?.notify(result.accountId, tournamentsCompleteMessage, {});

@@ -153,6 +153,15 @@ test("a team is one leaderboard entry, however many of its players are recorded;
   assert.deepEqual(entries[0].sessionHistory[0].trackedStats, { PLACEMENT_STAT_INDEX: 2, TEAM_ELIMS_STAT_INDEX: 6 });
 }));
 
+test("a recorded match's seconds alive are its session's TIME_ALIVE_STAT, which 8.50's match history shows as its minutes", () => withStore((store) => {
+  const event = store.create({ name: "Duo Cup", playlist: "showdownDuos", ...day1 }, created);
+  store.recordResult("ann", 58072, { place: 3, kills: 2, secondsAlive: 1125, matchId: "t1", build: v740, team: ["ann", "bob"] }, during1);
+  store.recordResult("ann", 58072, { place: 9, kills: 0, matchId: "t2", build: v740, team: ["ann", "bob"] }, during1);
+  const [entry] = windowLeaderboardOf(store.get(event.id), event.id);
+  assert.deepEqual(entry.sessionHistory.map(({ trackedStats }) => trackedStats), [
+    { PLACEMENT_STAT_INDEX: 3, TEAM_ELIMS_STAT_INDEX: 2, TIME_ALIVE_STAT: 1125 }, { PLACEMENT_STAT_INDEX: 9, TEAM_ELIMS_STAT_INDEX: 0 }]);
+}));
+
 test("the hotfix's Events tab lines are the same on every build with the tab: 7.30's and 7.40's own constructors turn the event leaderboards on", () => withStore((store) => {
   const now = at("2026-11-12T12:00:00.000Z");
   for (const build of [v610, v720, v730, v740]) {

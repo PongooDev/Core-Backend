@@ -688,8 +688,9 @@ export function createTournamentStore(dataDir) {
     // team: the accounts the player played the match with, themselves among them (an in-game event's history names
     // them; kills are then the team's). only: one event's id, for a report that names its event. An event of several
     // times (#364) takes it only within one of them, and notes which (window); the counted matches are the event's. An
-    // invite-only event (#383) takes only its invited players' matches.
-    recordResult(accountId, playlistId, { place, kills, matchId = null, build = null, team = null, only = null }, now = new Date()) {
+    // invite-only event (#383) takes only its invited players' matches. secondsAlive: how long the player (the team, in a
+    // team's match) lasted, which 8.50's match history shows as the match's minutes (TIME_ALIVE_STAT, tournaments/eventsservice.js).
+    recordResult(accountId, playlistId, { place, kills, secondsAlive = null, matchId = null, build = null, team = null, only = null }, now = new Date()) {
       const scored = [];
       for (const event of Object.values(load().events)) {
         const window = event.playlistId === Number(playlistId) ? runningWindowOf(event, now) : null;
@@ -701,7 +702,7 @@ export function createTournamentStore(dataDir) {
         if (matchId && player.matches.some((match) => match.matchId === matchId)) continue;
         if (!countsAnotherMatch(ruleset, player.matches.length)) continue;
         const points = matchPoints(ruleset, { place, kills });
-        player.matches.push({ matchId, place, kills, points, ...(Array.isArray(team) && team.length > 1 ? { team: [...team] } : {}),
+        player.matches.push({ matchId, place, kills, points, ...(Number.isInteger(secondsAlive) && secondsAlive >= 0 ? { secondsAlive } : {}), ...(Array.isArray(team) && team.length > 1 ? { team: [...team] } : {}),
           ...(event.windows?.length ? { window: window.id } : {}), at: now.toISOString() });
         scored.push({ eventId: event.id, points });
       }
