@@ -410,6 +410,14 @@ export const playlistBorders = {
   Playlist_Bling_Solo: "HighStakes"
 };
 
+// The violator (the tile's corner banner, playlistinformation violator) Epic's page gave a playlist. Epic's page of 13 October
+// 2019 (the capture in theEndTile's comment) lists three entries: Playlist_Music_High with The End's picture alone, Playlist_Crucible_Solo's tile
+// and Playlist_Music_High again with Season 9's RobotFight tile and violator "LIVE EVENT!"; Core serves one entry with The End's picture and
+// that violator. Only 10.40 serves Playlist_Music_High, so no other build's page gets it.
+export const playlistViolators = {
+  Playlist_Music_High: "LIVE EVENT!"
+};
+
 const defaultModes = [
   { playlistName: "Playlist_DefaultSolo", name: "Solo" },
   { playlistName: "Playlist_DefaultDuo", name: "Duos" },
@@ -469,6 +477,7 @@ export function playlistInformationFor(changelist, custom = {}, origin = undefin
   if (!readsPlaylistInformation(changelist)) return undefined;
   const playlists = playlistImageModes(changelist)
     .map(({ playlistName }) => ({ image: playlistImageOf(playlistName, custom, origin, changelist), playlist_name: playlistName,
+      ...(playlistViolators[playlistName] ? { violator: playlistViolators[playlistName] } : {}),
       special_border: playlistBorders[playlistName] ?? "None", _type: "FortPlaylistInfo" }))
     .filter((entry) => entry.image);
   return {

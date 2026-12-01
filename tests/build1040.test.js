@@ -306,6 +306,9 @@ test("10.40's The End playlist and The Combine have Epic's tiles; 10.40's Block 
   const tiles = (build) => contentPage(undefined, undefined, build).playlistinformation.playlist_info.playlists.map(({ playlist_name: name }) => name);
   assert.ok(tiles(v1040).includes("Playlist_Music_High"));
   assert.equal(tiles("4834550").includes("Playlist_Music_High"), false, "no earlier build serves Playlist_Music_High");
+  const theEnd = contentPage(undefined, undefined, v1040).playlistinformation.playlist_info.playlists.find(({ playlist_name: name }) => name === "Playlist_Music_High");
+  assert.equal(theEnd.violator, "LIVE EVENT!", "Epic's page gives The End's tile its LIVE EVENT! violator");
+  assert.equal(theEnd.special_border, "None");
   assert.equal(blockEventOf(v1040)?.id, "block1040");
   withConfig(seasonX, () => {
     assert.deepEqual(typesOf(inBuild(v1040, () => blockStates(at("2019-10-01T00:00:00Z")))), [blockSlab(1)]);
