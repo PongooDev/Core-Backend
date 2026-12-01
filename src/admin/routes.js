@@ -1654,13 +1654,14 @@ export function adminRoutes(context) {
       ...(fortnitemaresParts ? [{ text: `Challenge parts: ${fortnitemaresParts.mode === "manual" ? "unlocked by hand" : "unlock on Epic's days"}, ${fortnitemaresParts.parts.filter((p) => p.unlocked).length} of ${fortnitemaresParts.totalParts} unlocked now`, href: "#/challenges/season6" }] : []),
       { text: `Fortnitemares modes take Solo's, Duos' and Squads' place: ${replacesDefaultsOn(s) ? "on" : "off"}`, href: "#/matchmaking" }
     ] };
-    const schedules = eventSchedules({
+    // The cards preview The End's black hole window, which reads Season X's start: a season not served yet isn't started by it.
+    const schedules = withoutSeasonStartRecording(() => eventSchedules({
       now, config: eventsConfig, seasonalEvents: s.seasonalEvents !== false,
       rocket: withoutSeasonStartRecording(() => rocketLaunchStatus(now, eventsConfig)),
       dated: datedStatus(now, eventsConfig),
       season4: withoutSeasonStartRecording(() => season4FlagsStatus(now, eventsConfig)),
       storm, links
-    });
+    }));
     return { schedules, buildsNow: buildsNow(eventBuilds, schedules, storm) };
   }
 
