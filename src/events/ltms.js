@@ -734,7 +734,8 @@ const build1000 = 7704164;
 // GameplayTagContainer, which 10.10 sets on nearly all of them, Team Rumble's and Heavy Metal's PlaylistUIData and texts,
 // and Soaring 50s's own modifier, loot and game data) and seven more: Creative's Squad_Battle_16_B and _8_B ("World Run",
 // Update v10.10's LTM, a creators' island through PG_Island_GroupMaster_DirectMatch, so not served), the Arena's
-// Playlist_ShowdownTournament_Trios and _ShowdownTesting_Trios (Arena isn't served after 9.41) and Bounty's
+// Playlist_ShowdownTournament_Trios and _ShowdownTesting_Trios (the tournaments' trios; the Arena's Trios is
+// Playlist_ShowdownAlt_Trios, #462) and Bounty's
 // Playlist_Bounty_Solo, _Duos and _Squads (1101 to 1103; 🟡 no record of Epic running them on 10.10, so not served). Its
 // DefaultGame.ini's lobby is 10.00's: Team Rumble, Playground and Creative run on. Update v10.10's "Unvaulted only in the
 // Sword Fight Squads and Duos LTMs: Infinity Blade" is Playlist_Sword_Duos and _Squads (336, 337, 10.10's), served by their
@@ -1765,10 +1766,18 @@ export const ltms = [
   // tile: a hidden mode's event stays out of the events download (tournaments/arena.js). Season 9 keeps it (#442): 9.00's to
   // 9.20's paks hold the same two playlists (58074, 58075, "Arena", ArenaScoringHUD in the match), and 9.00 on serve
   // Season 9's events and Hype, apart from Season 8's (tournaments/arena.js arenaSeasonOf).
-  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
-    teams: "100 Teams × 1", description: "Seasons 8 and 9's Arena: Hype for placements and eliminations, seven divisions from the Open League to the Champion League, each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
+  // Season X (Core-Backend #462): Update v10.00's "Season kicks off with Solos and Trios Arena. Hype will be reset ... 10
+  // Divisions" (Epic's v10.00 patch notes). Its Solo is the same Playlist_ShowdownAlt_Solo (58074, "Arena", DivisionLoading;
+  // 10.30's tagged Athena.Playlist.Arena.Solo), its Trios 7.40's Playlist_ShowdownAlt_Trios (58078, full trios; 10.30's
+  // tagged Athena.Playlist.Arena.Trios), and Duos left the Arena (🟡 the patch notes of 10.00 to 10.40 name no Duos Arena,
+  // though Epic's content page of 13 October 2019 still has an arena_duos tile). 10.00 on serve Season X's events, ten
+  // divisions and Hype (tournaments/arena.js).
+  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1030], seasons: [8, 9, 10], arena: true, defaultOn: true,
+    teams: "100 Teams × 1", description: "Seasons 8, 9 and X's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, Season X's ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
   { id: "arenaDuos", name: "Arena (Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
+  { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1030], seasons: [10], arena: true, defaultOn: true,
+    teams: "33 Teams × 3", description: "Season X's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 7.40's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
   // ShowdownLoading and ShowdownScoringHUD, full parties; 8.30's to 8.51's are 8.20's; 8.51's add the tag Athena.Playlist.Tournament), the Season 8 cups' (Update v8.20's

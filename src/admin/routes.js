@@ -85,7 +85,7 @@ import { showItemImages } from "../services/portal/images.js";
 import { defaultInGameRuleset, defaultRuleset, displayColorFields, displayTextFields, leaderboardOf, matchesInWindow, maxQualifierPlaces, maxWindows,
   rulesets, scoringOf, statusOf, tournamentPlaylists, windowsOf } from "../tournaments/store.js";
 import { currentShowdownEvent, customShowdownImages, showdownBuild, showdownColors, showdownImagePath, showdownImageSlots } from "../tournaments/showdown.js";
-import { arenaLtms, arenaSeason, arenaSeasons, divisionThresholdsOf } from "../tournaments/arena.js";
+import { arenaLtms, arenaSeason, arenaSeasons, seasonThresholdsOf, seasonXScoring } from "../tournaments/arena.js";
 import { payEvent, payoutLines, settleEvent, unknownPayoutItems } from "../tournaments/payouts.js";
 import { createWinterRoyale, winterRoyaleFirstDay, winterRoyaleRegions } from "../tournaments/winterroyale.js";
 
@@ -2879,16 +2879,19 @@ export function adminRoutes(context) {
     const unknown = unknownPayoutItems(table);
     return unknown.length ? `No build has ${[...new Set(unknown)].join(", ")}: a prize can't give it.` : null;
   };
-  // The Arena tab (Core-Backend #423, tournaments/arena.js): a season's Arena players by Hype (Season 8's, or Season 9's
-  // with ?season=9 or a body's season, #442), their reset, and the Hype each division takes to leave (both seasons').
-  const arenaLeagues = ["Open League", "Open League", "Open League", "Contender League", "Contender League", "Contender League", "Champion League"];
+  // The Arena tab (Core-Backend #423, tournaments/arena.js): a season's Arena players by Hype (Season 8's, or Season 9's or
+  // Season X's with ?season=9 or 10 or a body's season, #442, #462), their reset, and the Hype each division takes to leave
+  // (Seasons 8's and 9's setting; Season X's are Epic's v10.00 patch notes', fixed).
+  const leagues = (open, contender, champion) => [...Array(open).fill("Open League"), ...Array(contender).fill("Contender League"), ...Array(champion).fill("Champion League")];
+  const arenaLeaguesOf = (season) => (season === 10 ? leagues(4, 3, 3) : leagues(3, 3, 1));
   const arenaSeasonAsked = (req) => {
     const asked = Number(req.query?.season ?? req.body?.season ?? arenaSeason);
     return arenaSeasons.includes(asked) ? asked : null;
   };
   function arenaPayload(season = arenaSeason) {
     const s = settings.get();
-    const thresholds = divisionThresholdsOf(s);
+    const thresholds = seasonThresholdsOf(season, s);
+    const arenaLeagues = arenaLeaguesOf(season);
     const players = context.arena.list(season).map((record) => {
       const account = accounts.get(record.accountId);
       return { accountId: record.accountId, displayName: account?.displayName ?? record.accountId, hype: record.hype, division: record.division + 1,
@@ -2897,15 +2900,19 @@ export function adminRoutes(context) {
     return {
       divisions: thresholds.map((threshold, index) => ({ division: index + 1, league: arenaLeagues[index], hypeToLeave: index + 1 < thresholds.length ? threshold : null })),
       defaultHypeToLeave: defaultArenaDivisionHype,
-      hypeToLeave: thresholds.slice(0, -1),
+      // The setting (Seasons 8's and 9's), whichever season is listed.
+      hypeToLeave: arenaDivisionHypeValue(s.arenaDivisionHype),
       maxHypeToLeave: maxArenaDivisionHype,
+      // Season X's divisions and scoring are Epic's (tournaments/arena.js), not the settings below.
+      fixed: season === 10,
+      ...(season === 10 ? { seasonScoring: seasonXScoring } : {}),
       // The scoring (settings arenaScoring): victory points and top-N placement tiers for each mode, the points of an
       // elimination, and each division's bus fare.
       scoring: arenaScoringValue(s.arenaScoring),
       defaultScoring: defaultArenaScoring,
       maxPoints: maxArenaPoints,
       // The Arena's tiles by mode (matchmaking's switches, on by default), on the builds that have them.
-      modes: arenaLtms.map((ltm) => ({ id: ltm.id, name: ltm.name, shown: s.matchmakingModes?.[ltm.id] !== false })),
+      modes: arenaLtms.filter((ltm) => ltm.seasons.includes(season)).map((ltm) => ({ id: ltm.id, name: ltm.name, shown: s.matchmakingModes?.[ltm.id] !== false })),
       season,
       seasons: arenaSeasons,
       players

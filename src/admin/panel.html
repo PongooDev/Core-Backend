@@ -9933,16 +9933,29 @@ Each starts active; quests the account already has are left as they are.`, {
           }, "ghost")));
     }
 
-    // The Arena (tournaments/arena.js): Season 8's (8.20 to 8.51) or Season 9's (9.00 to 9.10, #442) players by Hype, their
-    // reset, and the Hype each division takes to leave (Core's guesses from #420, both seasons'). Its Solo and Duos tiles are
-    // switched on the Matchmaking tab.
+    // Season X's divisions and scoring (Epic's v10.00 patch notes, #462), shown, not edited.
+    function seasonXPanel(data) {
+      const sc = data.seasonScoring;
+      const line = (mode) => `${mode}: Victory Royale ${sc.placementTiers[mode][0][1]}, ` + sc.placementTiers[mode].slice(1).map(([upTo, points]) => `top ${upTo} ${points}`).join(", ")
+        + `, ${sc.eliminationPoints[mode]} an elimination`;
+      return el("section", { class: "panel", style: "margin-top:16px;" },
+        el("div", { class: "panel-head" }, el("h2", { text: "Season X divisions and scoring" })),
+        el("div", { class: "note", text: "Epic's own numbers from the v10.00 patch notes, so they aren't edited here (the settings below the season picker are Seasons 8's and 9's). The notes say only where the bus fare goes up (Divisions 3, 4, 5, 7, 8, 9 and 10): the amounts are Core's." }),
+        el("div", { style: "display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;" },
+          ...data.divisions.map((division) => chip(`Division ${division.division} (${division.league}): ${division.hypeToLeave === null ? "top" : `leave at ${fmt(division.hypeToLeave)}`}, bus fare ${sc.busFares[division.division - 1]}`, ""))),
+        ...Object.keys(sc.placementTiers).map((mode) => el("div", { class: "muted", style: "margin-top:8px;", text: line(mode) })));
+    }
+
+    // The Arena (tournaments/arena.js): Season 8's (8.20 to 8.51), Season 9's (9.00 to 9.41, #442) or Season X's (10.00 on,
+    // #462) players by Hype, their reset, and the Hype each division takes to leave (Core's guesses from #420, Seasons 8's
+    // and 9's; Season X's Epic's). Its tiles are switched on the Matchmaking tab.
     async function showArena() {
       const season = state.arenaSeason ?? 8;
       const data = await act(api(`/admin/api/arena?season=${season}`));
       if (!data || state.view !== "arena") return;
       const rerender = () => showArena();
       const seasonSelect = el("select", { class: "field", "aria-label": "Arena season" },
-        ...data.seasons.map((number) => el("option", { value: String(number), text: `Season ${number}`, selected: number === data.season })));
+        ...data.seasons.map((number) => el("option", { value: String(number), text: number === 10 ? "Season X" : `Season ${number}`, selected: number === data.season })));
       seasonSelect.addEventListener("change", () => { state.arenaSeason = Number(seasonSelect.value); rerender(); });
       const inputs = data.hypeToLeave.map((value, index) => el("input", { class: "field num", type: "number", min: "1", max: String(data.maxHypeToLeave),
         step: "1", value: String(value), style: "width:110px;", "aria-label": `Hype to leave Division ${index + 1}` }));
@@ -9966,15 +9979,16 @@ Each starts active; quests the account already has are left as they are.`, {
             }, "ghost"))),
         el("section", { class: "panel" },
           el("div", { class: "panel-head" }, el("h2", { text: "Modes" })),
-          el("div", { class: "note", text: "The Arena has a tile in the game's mode select for each mode below: Season 8's on 8.20 to 8.51, Season 9's on 9.00 to 9.10. Each season keeps its own Hype and divisions; the season picked above is the one listed and reset here. Show or hide a mode on the Matchmaking tab: a hidden mode has no event in the events download, no tile and no ticket." }),
+          el("div", { class: "note", text: "The Arena has a tile in the game's mode select for each mode below: Season 8's (Solo, Duos) on 8.20 to 8.51, Season 9's (Solo, Duos) on 9.00 to 9.41, Season X's (Solo, Trios) on 10.00 on. Each season keeps its own Hype and divisions; the season picked above is the one listed and reset here. Show or hide a mode on the Matchmaking tab: a hidden mode has no event in the events download, no tile and no ticket." }),
           el("div", { style: "display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;" },
             ...data.modes.map((mode) => chip(`${mode.name}: ${mode.shown ? "shown" : "hidden"}`, mode.shown ? "good" : "warn")))),
+        ...(data.fixed ? [seasonXPanel(data)] : []),
         el("section", { class: "panel", style: "margin-top:16px;" },
-          el("div", { class: "panel-head" }, el("h2", { text: "Hype to leave each division" })),
-          el("div", { class: "note", text: "The Hype a player needs in total to move up from each division (cumulative), in both seasons. Epic's numbers aren't recorded: the defaults are Core's guesses from community records of Season 8. Each is above the one before; Division 7 (the Champion League) has no next division. A change reaches the game's events at a player's next lobby visit; players keep the divisions they have reached and move up by their next match's Hype." }),
+          el("div", { class: "panel-head" }, el("h2", { text: data.fixed ? "Hype to leave each division (Seasons 8 and 9)" : "Hype to leave each division" })),
+          el("div", { class: "note", text: "The Hype a player needs in total to move up from each division (cumulative), in Seasons 8 and 9. Epic's numbers aren't recorded: the defaults are Core's guesses from community records of Season 8. Each is above the one before; Division 7 (the Champion League) has no next division. A change reaches the game's events at a player's next lobby visit; players keep the divisions they have reached and move up by their next match's Hype." }),
           el("div", { style: "display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; align-items:flex-end;" },
             ...inputs.map((input, index) => el("label", { style: "display:flex; flex-direction:column; gap:4px;" },
-              el("span", { class: "muted", style: "font-size:12px;", text: `Division ${index + 1} (${data.divisions[index].league})` }), input))),
+              el("span", { class: "muted", style: "font-size:12px;", text: data.fixed ? `Division ${index + 1}` : `Division ${index + 1} (${data.divisions[index].league})` }), input))),
           el("div", { class: "actions", style: "margin-top:12px; justify-content:flex-start; gap:8px;" },
             btn("Save", saveThresholds, "primary"),
             btn("Back to defaults", async () => {
@@ -9987,7 +10001,7 @@ Each starts active; quests the account already has are left as they are.`, {
             ["#", (row) => String(row.rank), "num"],
             ["Player", (row) => el("a", { href: `#/players/${row.accountId}`, text: row.displayName })],
             ["Hype", (row) => el("strong", { text: fmt(row.hype) }), "num"],
-            ["Division", (row) => chip(`Division ${row.division} (${row.league})`, row.division > 6 ? "accent" : row.division > 3 ? "sky" : "")],
+            ["Division", (row) => chip(`Division ${row.division} (${row.league})`, row.league === "Champion League" ? "accent" : row.league === "Contender League" ? "sky" : "")],
             ["Matches", (row) => String(row.matches), "num"],
             ["", (row) => el("div", { class: "actions" }, btn("Reset", async () => {
               if (!await confirmModal(`Reset ${row.displayName}'s Season ${data.season} Arena Hype (${row.hype}) and division (${row.division}) to 0 and Division 1?`, { title: "Reset Player", confirmText: "Reset", confirmKind: "danger" })) return;

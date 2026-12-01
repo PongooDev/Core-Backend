@@ -64,13 +64,26 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // their Season 8 Hype, from 0; Season 8's stays as it was for 8.20 to 8.51. 🟡 Season 9's thresholds, scoring and bus
 // fares aren't recorded either (the patch notes of 9.00 to 9.10 name no Arena change): Season 8's (the admin panel's) serve
 // both seasons. Its windows begin on 9.00's release (9 May 2019), with no end.
+//
+// Season X's Arena (Core-Backend #462): 10.00 (both CLs), 10.10, 10.20 and 10.30. Epic's v10.00 patch notes: "Season kicks
+// off with Solos and Trios Arena. Hype will be reset at the start of Season X, with a new scoring structure in place. 10
+// Divisions": Open I to IV (from 0, 500, 1000, 1500), Contender I to III (2000, 3000, 4500), Champion I to III (6500,
+// 10000, 14000+); "standardized points and bus fares across all playlists": Solo 20 an elimination, top 25 60, top 15 30,
+// top 5 30, Victory Royale 60; Trios 7 an elimination (per team member), top 8 60, top 4 30, top 2 30, Victory Royale 60;
+// "Bus fare increases at Divisions 3, 4, 5, 7, 8, 9 and 10". So Season X serves the notes' ladder and scoring, not the
+// admin panel's Season 8 and 9 settings. 10.20's and 10.30's paks have ten division badges (UI/Frontend/Showdown/
+// Materials/league, M_UI_LeagueDivision_Badge1 to 10), and their exes still read divisionRank, ThresholdToAdvanceDivision,
+// persistentScoreId, persistentScores and requireAllTokens. 🟡 The notes give no bus fare amounts: Core's are 10 more at
+// each division they name (0, 0, 10, 20, 30, 30, 40, 50, 60, 70). Ids as Season 9's with the season's number
+// (epicgames_Arena_S10_<mode>, ARENA_S10_Division<N>); the windows begin on Season X's first day (1 August 2019).
 export const arenaSeason = 8;
 const season9Build = 6337466;
-// The Arena season of a build's client: 8 for 8.20 to 8.51, 9 from 9.00.
-export const arenaSeasonOf = (build) => (Number(build) >= season9Build ? 9 : 8);
-export const arenaSeasons = [8, 9];
+const seasonXBuild = 7658179;
+// The Arena season of a build's client: 8 for 8.20 to 8.51, 9 for 9.00 to 9.41, 10 from 10.00.
+export const arenaSeasonOf = (build) => (Number(build) >= seasonXBuild ? 10 : Number(build) >= season9Build ? 9 : 8);
+export const arenaSeasons = [8, 9, 10];
 export const hypeScoreId = "Hype";
-const modeSizes = { Solo: 1, Duos: 2 };
+const modeSizes = { Solo: 1, Duos: 2, Trios: 3 };
 // Hype to leave each division, cumulative; the Champion League's is the largest int32 (it has no next division; the client
 // reads the field as an int). The first six are the admin panel's Arena tab's setting (settings arenaDivisionHype, #423),
 // these the defaults.
@@ -78,6 +91,10 @@ const noNextDivision = 2147483647;
 export const divisionThresholds = [...defaultArenaDivisionHype, noNextDivision];
 // The thresholds in force: the settings' (the defaults for none or a bad list), with the last division's.
 export const divisionThresholdsOf = (settingsValue = currentSettings()) => [...arenaDivisionHypeValue(settingsValue?.arenaDivisionHype), noNextDivision];
+// Season X's Hype to leave Divisions 1 to 9 (Epic's v10.00 patch notes).
+export const seasonXDivisionHype = [500, 1000, 1500, 2000, 3000, 4500, 6500, 10000, 14000];
+// A season's thresholds: Season X's own, Seasons 8's and 9's the settings'.
+export const seasonThresholdsOf = (season, settingsValue = currentSettings()) => (season === 10 ? [...seasonXDivisionHype, noNextDivision] : divisionThresholdsOf(settingsValue));
 // The scoring in force (the admin panel's Arena tab's setting arenaScoring, #423; the defaults for none or a bad one): the
 // bus fare of each division, the points of a team elimination, and for each mode the placement tiers [N, points] a place of
 // N or better earns, the first the win's.
@@ -89,15 +106,24 @@ export function arenaScoringOf(settingsValue = currentSettings()) {
     placementTiers: Object.fromEntries(Object.keys(scoring.victoryPoints).map((mode) => [mode, [[1, scoring.victoryPoints[mode]], ...scoring.placements[mode]]]))
   };
 }
+// Season X's scoring (Epic's v10.00 patch notes; 🟡 the bus fares' amounts are Core's, above), its eliminations by mode.
+export const seasonXScoring = {
+  busFares: [0, 0, 10, 20, 30, 30, 40, 50, 60, 70],
+  eliminationPoints: { Solo: 20, Trios: 7 },
+  placementTiers: { Solo: [[1, 60], [5, 30], [15, 30], [25, 60]], Trios: [[1, 60], [2, 30], [4, 30], [8, 60]] }
+};
+// A season's scoring: Season X's own, Seasons 8's and 9's the settings'.
+export const seasonScoringOf = (season, settingsValue = currentSettings()) => (season === 10 ? seasonXScoring : arenaScoringOf(settingsValue));
+const eliminationPointsOf = (scoring, mode) => (typeof scoring.eliminationPoints === "number" ? scoring.eliminationPoints : scoring.eliminationPoints[mode] ?? 0);
 const defaultScoring = arenaScoringOf({ arenaScoring: defaultArenaScoring });
 export const divisionBusFares = defaultScoring.busFares;
 export const placementTiers = defaultScoring.placementTiers;
 export const matchPlayedStat = "MATCH_PLAYED_STAT";
 // The client shows 99 one-point elimination tiers as "each elimination" (0x1579620).
 const eliminationTiers = 99;
-const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z" };
+const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z", 10: "2019-08-01T00:00:00.000Z" };
 const noEnd = "9999-12-31T23:59:59.000Z";
-// The Arena windows' length in whole hours, from the season's first build's release (8.20's, 9.00's) to FDateTime's last
+// The Arena windows' length in whole hours, from the season's first build's release (8.20's, 9.00's, 10.00's) to FDateTime's last
 // day: every event window Core serves to a build of the season is shorter, as each begins later
 // (tournaments/showdown.js showdownRuntimeOptions, #425).
 const windowHoursOf = (season) => Math.floor((Date.parse(noEnd) - Date.parse(arenaBeginsOf[season])) / 3600000);
@@ -109,7 +135,7 @@ export const arenaLtms = ltms.filter((ltm) => ltm.arena);
 const modeOf = (ltm) => ltm.playlistName.replace(/^Playlist_ShowdownAlt_/, "");
 export const arenaLtmsOf = (build) => arenaLtms.filter((ltm) => hasLtm(ltm.id, build));
 export const hasArena = (build) => arenaLtmsOf(build).length > 0;
-// The build's Arena modes whose switch is on (matchmakingModes arenaSolo and arenaDuos, on by default; #423): a hidden mode has
+// The build's Arena modes whose switch is on (matchmakingModes arenaSolo, arenaDuos and arenaTrios, on by default; #423): a hidden mode has
 // no event in the download, no tile and no ticket.
 export const shownArenaLtmsOf = (build, settingsValue = currentSettings()) => arenaLtmsOf(build).filter((ltm) => settingsValue?.matchmakingModes?.[ltm.id] !== false);
 export const showsArena = (build, settingsValue = currentSettings()) => shownArenaLtmsOf(build, settingsValue).length > 0;
@@ -123,10 +149,10 @@ export const divisionToken = (rank, season = arenaSeason) => `ARENA_S${season}_D
 // The division a Hype total reaches (0-based), by the thresholds alone.
 export const divisionOfHype = (hype, thresholds = divisionThresholds) => thresholds.findIndex((threshold) => hype < threshold);
 
-// A player's Arena record of a season (8 or 9, Season 8 where none is named): {hype, division (the highest reached), matches:
-// [matchId]}, each season's apart in the player's arena.json. thresholds: the division thresholds in force (the admin
-// panel's setting).
-export function createArenaStore(dataDir, thresholds = () => divisionThresholdsOf()) {
+// A player's Arena record of a season (8, 9 or 10, Season 8 where none is named): {hype, division (the highest reached),
+// matches: [matchId]}, each season's apart in the player's arena.json. thresholds(season): the season's division thresholds
+// in force (the admin panel's setting for Seasons 8 and 9).
+export function createArenaStore(dataDir, thresholds = (season) => seasonThresholdsOf(season)) {
   const dir = path.join(dataDir, "accounts");
   const file = (accountId) => path.join(dir, accountId, "arena.json");
   const empty = () => ({ hype: 0, division: 0, matches: [] });
@@ -145,7 +171,7 @@ export function createArenaStore(dataDir, thresholds = () => divisionThresholdsO
       const season = { ...empty(), ...(data.seasons?.[seasonNumber] ?? {}) };
       if (matchId && season.matches.includes(matchId)) return null;
       season.hype = Math.max(0, season.hype + points);
-      season.division = Math.max(season.division, divisionOfHype(season.hype, thresholds()));
+      season.division = Math.max(season.division, divisionOfHype(season.hype, thresholds(seasonNumber)));
       if (matchId) season.matches = [...season.matches.slice(-199), matchId];
       data.seasons = { ...(data.seasons ?? {}), [seasonNumber]: season };
       fs.mkdirSync(path.dirname(file(accountId)), { recursive: true });
@@ -155,7 +181,7 @@ export function createArenaStore(dataDir, thresholds = () => divisionThresholdsO
     set(accountId, hype, seasonNumber = arenaSeason) {
       const data = load(accountId);
       const season = { ...empty(), ...(data.seasons?.[seasonNumber] ?? {}), hype: Math.max(0, Math.floor(hype)) };
-      season.division = divisionOfHype(season.hype, thresholds());
+      season.division = divisionOfHype(season.hype, thresholds(seasonNumber));
       data.seasons = { ...(data.seasons ?? {}), [seasonNumber]: season };
       fs.mkdirSync(path.dirname(file(accountId)), { recursive: true });
       writeJson(file(accountId), data);
@@ -203,7 +229,7 @@ function scoringRulesOf(mode, rank, scoring) {
   const fare = scoring.busFares[rank];
   return [
     { trackedStat: placementStat, matchRule: "lte", rewardTiers: scoring.placementTiers[mode].map(([keyValue, pointsEarned]) => ({ keyValue, pointsEarned })) },
-    { trackedStat: eliminationsStat, matchRule: "gte", rewardTiers: Array.from({ length: eliminationTiers }, (_, index) => ({ keyValue: index + 1, pointsEarned: scoring.eliminationPoints })) },
+    { trackedStat: eliminationsStat, matchRule: "gte", rewardTiers: Array.from({ length: eliminationTiers }, (_, index) => ({ keyValue: index + 1, pointsEarned: eliminationPointsOf(scoring, mode) })) },
     ...(fare ? [{ trackedStat: matchPlayedStat, matchRule: "gte", rewardTiers: [{ keyValue: 1, pointsEarned: -fare }] }] : [])
   ];
 }
@@ -257,8 +283,8 @@ export function arenaEvents(build, { gameId, regions = [], platforms = [] }, set
   const templates = [];
   const season = arenaSeasonOf(build);
   const begins = arenaBeginsOf[season];
-  const thresholds = divisionThresholdsOf(settingsValue);
-  const scoring = arenaScoringOf(settingsValue);
+  const thresholds = seasonThresholdsOf(season, settingsValue);
+  const scoring = seasonScoringOf(season, settingsValue);
   for (const ltm of shownArenaLtmsOf(build, settingsValue)) {
     const mode = modeOf(ltm);
     const ranks = thresholds.map((_, rank) => rank);
@@ -282,17 +308,19 @@ export function arenaTicket({ playlistId, tournamentId = "", windowId = "", part
   const season = arenaSeasonOf(build);
   if (tournamentId && tournamentId !== arenaEventId(mode, season)) return refuse("invalid_tournament_id", "Tournament does not exist.");
   const held = record?.division ?? 0;
-  const rank = windowId ? divisionThresholds.findIndex((_, index) => divisionWindowId(mode, index, season) === windowId) : held;
+  const rank = windowId ? seasonThresholdsOf(season, settingsValue).findIndex((_, index) => divisionWindowId(mode, index, season) === windowId) : held;
   if (rank < 0 || rank > held) return refuse("invalid_event_window_id", `Tournament ${arenaEventId(mode, season)} has no event window ${windowId}.`);
   if (partySize !== modeSizes[mode]) return refuse("wrong_number_of_event_players", "You need to be in a full party for this tournament.");
   return { ltm, mode, rank };
 }
 
-// A match's Hype for a player in a division: the placement tiers reached, a point a team elimination, less the bus fare.
-export function arenaMatchPoints(mode, rank, { place, teamKills }, settingsValue = currentSettings()) {
-  const { placementTiers, busFares, eliminationPoints } = arenaScoringOf(settingsValue);
+// A match's Hype for a player in a division of a season (Season 8's where none is named): the placement tiers reached,
+// the elimination points for each team elimination, less the bus fare.
+export function arenaMatchPoints(mode, rank, { place, teamKills }, settingsValue = currentSettings(), season = arenaSeason) {
+  const scoring = seasonScoringOf(season, settingsValue);
+  const { placementTiers, busFares } = scoring;
   const placement = placementTiers[mode].filter(([upTo]) => place <= upTo).reduce((total, [, points]) => total + points, 0);
-  return placement + Math.min(Math.max(0, teamKills), eliminationTiers) * eliminationPoints - busFares[Math.min(rank, busFares.length - 1)];
+  return placement + Math.min(Math.max(0, teamKills), eliminationTiers) * eliminationPointsOf(scoring, mode) - busFares[Math.min(rank, busFares.length - 1)];
 }
 
 // The mode of a build's Arena playlist, or null.
@@ -305,7 +333,8 @@ export const arenaModeOf = (playlistId, build) => {
 // page (the Wayback Machine's capture of fortnitecontent-website-prod07's fortnite-game of 2019-10-13), Arena_ModeSelect_
 // Generic_Solo4 and _Duo4. Each on Epic's CDN, checked 2026-11-24: 200, image/png, 308,136 and 413,849 bytes, the hash in
 // each name the file's SHA-1. That is Season X (10.x) art: only builds from 10.00 serve it. The page has no Season 8 Arena
-// entry, so 8.20 to 8.40 serve none and the game shows its default tile (🟡 Season 8's own tile isn't recorded).
+// entry, so 8.20 to 8.40 serve none and the game shows its default tile (🟡 Season 8's own tile isn't recorded). Nor has it an
+// arena_trios entry, so Season X's Arena Trios (#462) keeps Core's own picture below (🟡 its tile isn't recorded).
 export const arenaTileImages = {
   Solo: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2FArena_ModeSelect_Generic_Solo4-1024x512-8a00c8b712843e0af102a7a43629f50c8987d927.png",
   Duos: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2FArena_ModeSelect_Generic_Duo4-1024x512-f9fd6282b090f61754c29bb28965d15d397d78e4.png"

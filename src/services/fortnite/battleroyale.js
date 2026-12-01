@@ -274,7 +274,7 @@ export function battleRoyaleRoutes(context) {
         const event = context.tournaments.get(eventId);
         if (event) payPlayerOnSession(context.tournaments, event, session);
       }
-      // Season 8's and 9's Arena (Core-Backend #420, #442, tournaments/arena.js): the match's Hype, by the division the
+      // Seasons 8's, 9's and X's Arena (Core-Backend #420, #442, #462, tournaments/arena.js): the match's Hype, by the division the
       // player held in the build's season, for the team's place and eliminations together (the team as above: the report's
       // players of this place).
       const arenaBuild = build ?? (Object.hasOwn(buildVersions, currentBuild()) ? currentBuild() : null);
@@ -284,7 +284,7 @@ export function battleRoyaleRoutes(context) {
         const teamKills = mates.reduce((total, other) => total + (count(other.kills, 1000) ?? 0), 0);
         const arenaSeason = arenaSeasonOf(arenaBuild);
         const { division } = context.arena.get(result.accountId, arenaSeason);
-        const hype = arenaMatchPoints(arenaMode, division, { place, teamKills });
+        const hype = arenaMatchPoints(arenaMode, division, { place, teamKills }, undefined, arenaSeason);
         const record = context.arena.record(result.accountId, { matchId, points: hype }, arenaSeason);
         if (record) log("Battle Royale", `${result.accountId} earned ${hype} Hype in Season ${arenaSeason}'s Arena ${arenaMode} (division ${division + 1}): ${record.hype} Hype, division ${record.division + 1}`);
       }

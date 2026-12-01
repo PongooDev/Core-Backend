@@ -134,7 +134,7 @@ test("the admin Arena tab over HTTP: the leaderboard, the thresholds, the resets
 
     // Hiding Solo on the Matchmaking tab takes its event out of the download, its entry out of the content page, and its tickets.
     const listed = (await admin(backend, "/matchmaking/overview")).body.ltms.list.filter((ltm) => ltm.arena);
-    assert.deepEqual(listed.map((ltm) => [ltm.id, ltm.enabled]), [["arenaSolo", true], ["arenaDuos", true]]);
+    assert.deepEqual(listed.map((ltm) => [ltm.id, ltm.enabled]), [["arenaSolo", true], ["arenaDuos", true], ["arenaTrios", true]]);
     const hidden = await admin(backend, "/matchmaking/config", { modes: { arenaSolo: false } });
     assert.deepEqual([hidden.body.modes.arenaSolo, hidden.body.modes.arenaDuos], [false, true]);
     assert.deepEqual((await admin(backend, "/arena")).body.modes.map((mode) => mode.shown), [false, true]);

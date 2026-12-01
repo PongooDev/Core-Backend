@@ -202,7 +202,7 @@ test("9.40's endpoints: the career flag's setSubgroup and the team tokens, the g
       [[one.accountId, true], [two.accountId, false]]);
     const old = await call("GET", `/api/v1/players/Fortnite/${one.accountId}`, one.token, userAgent930);
     assert.equal(old.body.tokens.includes(flag), false, "9.30 has no flags");
-    // Season X has no Arena, but its stats page still reads the flag token (Core-Backend #460).
+    // Season X's stats page still reads the flag token (Core-Backend #460), beside its Arena tokens (#462).
     const seasonX = await call("GET", `/api/v1/players/Fortnite/${one.accountId}`, one.token, userAgent1000);
     assert.ok(seasonX.body.tokens.includes(flag), JSON.stringify(seasonX.body));
     const seasonXTeam = await call("GET", `/api/v1/players/Fortnite/tokens?teamAccountIds=${one.accountId}`, one.token, userAgent1000);
