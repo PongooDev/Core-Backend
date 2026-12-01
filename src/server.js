@@ -16,6 +16,12 @@ export async function createServer(config) {
   const context = createContext(config);
   context.backups?.start();
   const server = http.createServer(createApp(config, context));
+  // Idle keep-alive connections stay open until the client closes them (Core-Backend #467). The game's libcurl (7.55)
+  // keeps its connections with no idle limit and can't resend a POST it already sent. Node's default 5-second timeout
+  // came due while the event loop was busy (10.40's first catalog, about 9 seconds) and, once the loop ran again, closed
+  // sockets with a request already waiting on them: the client read a reset (libcurl error 56) and failed QueryProfile
+  // with mcpprofilegroup.connection_failure. Other machines' connections are still dropped when remote access goes off.
+  server.keepAliveTimeout = 0;
   // Picture hosts (Core-Backend #260; the tournaments' too, #336) are tunnelled to the real site; every other CONNECT is
   // the backend's own.
   await enableProxy(server, (target) => isImageHost(target, context.settings?.get?.() ?? {}, config, customShowdownImages(context.tournaments)));
