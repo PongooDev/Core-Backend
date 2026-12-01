@@ -37,13 +37,16 @@ import { currentEventsConfig, seasonalEventsOn, theEndEvent as theEndShowFlag } 
 export const theEndEvent = datedEvent("theEnd");
 export const theEndBuild = 9380822;
 
-// The End's calendar events as parts [{validFrom (ms), events: [{eventType, activeSince, activeUntil}]}], from the part that
-// holds now on: on 10.40 with the seasonal events on, in the Automatic mode.
+// The End's calendar events and the black hole's lobby flag (lobbySeason10Night) as parts [{validFrom (ms), events:
+// [{eventType, activeSince, activeUntil}]}], from the part that holds now on: on 10.40 with the seasonal events on, in the
+// Automatic mode.
 export function theEndStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (Number(changelist) !== theEndBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
-  const windows = datedWindows(theEndEvent, datedSettings(config).theEnd, nowMs, seasonMoment(now, null, theEndEvent.season).getTime());
-  return datedParts(windows, nowMs, theEndEvent.parts);
+  const setting = datedSettings(config).theEnd;
+  const windows = datedWindows(theEndEvent, setting, nowMs, seasonMoment(now, null, theEndEvent.season).getTime());
+  const blackHole = theEndBlackHoleOn(config) ? blackHoleWindows(windows, setting).map((window) => ({ eventType: lobbySeason10Night, ...window })) : [];
+  return datedParts([...windows, ...blackHole], nowMs, theEndEvent.parts + 1);
 }
 
 // The End's names served now (none outside its steps).
@@ -88,18 +91,30 @@ const theEndBlackHoleEpicMs = Date.parse("2019-10-15T00:00:00.000Z") - theEndEnd
 export const nightNightFrontend = "NoBernieNo";
 export const nightNightFrontendOff = "NoBernieNoOff";
 
+// The black hole's lobby (PongooDev/CoreV2#820). 10.40's frontend streams the Battle Royale lobby's background level from
+// the active ULobbyBackgroundTakeoverEvent of the highest EventPriority (the picker 0x...93E3D100 takes the first of the
+// calendar's active event items, sorted by EventPriority, 0x...94286A90; with none, UFortGameData's
+// DefaultLobbyBackgroundLevel, DefaultGameDataCommon's Maps/UI/Frontend_Lobby_Background), again at every calendar change
+// (0x...93E46760). 10.40's two: Items/Events/Shared/LobbyBG_Season10 (EventFlag.LobbySeason10, priority 5,
+// Maps/UI/Frontend_Lobby_Background) and LobbyBG_Season10_1 (EventFlag.LobbySeason10_1, priority 10,
+// /Game/Maps/Frontend_Lobby_Background_1: the lobby with the NightNightFrontend sequence into the black hole, whose actors
+// FrontEnd_RockyRidge's FindRockyLevelActors looks for). So EventFlag.LobbySeason10_1 is served over LobbySeason10 in the
+// black hole's window, and the frontend changes lobby as it starts.
+export const lobbySeason10Night = "EventFlag.LobbySeason10_1";
+
+// The black hole's windows [{since, until (ms, Infinity: until turned off)}]: from each NN0's end.
+function blackHoleWindows(windows, setting) {
+  return windows.filter(({ eventType, until }) => eventType === theEndShowFlag && Number.isFinite(until))
+    .map(({ until: since }) => ({ since, until: setting.mode === "custom" ? Infinity : since + theEndBlackHoleEpicMs }));
+}
+
 // The black hole's window holding now: {since, until (ms, Infinity: until turned off)}, or null.
 export function theEndBlackHoleWindow(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (Number(changelist) !== theEndBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto" || !theEndBlackHoleOn(config)) return null;
   const setting = datedSettings(config).theEnd;
   const nowMs = now.getTime();
-  const shows = datedWindows(theEndEvent, setting, nowMs, seasonMoment(now, null, theEndEvent.season).getTime())
-    .filter(({ eventType, until }) => eventType === theEndShowFlag && Number.isFinite(until));
-  for (const { until: since } of shows) {
-    const until = setting.mode === "custom" ? Infinity : since + theEndBlackHoleEpicMs;
-    if (since <= nowMs && nowMs < until) return { since, until };
-  }
-  return null;
+  const windows = datedWindows(theEndEvent, setting, nowMs, seasonMoment(now, null, theEndEvent.season).getTime());
+  return blackHoleWindows(windows, setting).find(({ since, until }) => since <= nowMs && nowMs < until) ?? null;
 }
 
 // The DefaultRuntimeOptions hotfix's lines for The End's black hole ([/Script/FortniteGame.FortRuntimeOptions]).

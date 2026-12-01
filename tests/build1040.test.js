@@ -22,7 +22,7 @@ import { hasLtm, isHeldLtm, ltmEventLock, ltmModes, ltmOn } from "../src/events/
 import { season4Flag } from "../src/events/season4flags.js";
 import { blackMonday1031States, mystery1030States, overtime1040States, pandora1020States, riftZonesStates, urgentMissionsStates,
   zoneWars1040States } from "../src/events/seasonx.js";
-import { theEndBlackHoleWindow, theEndFlagsNow, theEndRuntimeOptions, theEndStates } from "../src/events/theend.js";
+import { lobbySeason10Night, theEndBlackHoleWindow, theEndFlagsNow, theEndRuntimeOptions, theEndStates } from "../src/events/theend.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -209,7 +209,12 @@ test("The End on Epic's dates: the countdown from 5 October, the klaxons from 10
     // The lap ends at 13 October 00:00: the event is 18 hours into the next lap's first day.
     assert.deepEqual(types(nextLap("2019-10-13T17:45:00Z")), [theEndKlaxons, theEndLeadUp, theEndLevel].sort());
     assert.deepEqual(types(nextLap("2019-10-13T18:03:00Z")), [theEndEvent, theEndLevel].sort());
-    assert.deepEqual(types(nextLap("2019-10-13T18:06:00Z")), [], "over after its 315 s");
+    // Over after its 315 s: then the black hole's lobby (LobbyBG_Season10_1, CoreV2 #820) to Chapter 2's day.
+    assert.deepEqual(types(nextLap("2019-10-13T18:06:00Z")), [lobbySeason10Night]);
+    assert.deepEqual(types(nextLap("2019-10-14T23:59:00Z")), [lobbySeason10Night]);
+    assert.deepEqual(types(nextLap("2019-10-15T00:00:01Z")), []);
+    const nightAt = inBuild(v1040, () => theEndStates(nextLap("2019-10-13T18:03:00Z"))).find(({ events }) => events.some(({ eventType }) => eventType === lobbySeason10Night));
+    assert.equal(nightAt?.validFrom, nextLap("2019-10-13T18:05:15Z").getTime(), "the lobby changes as the event ends");
     const leadUp = inBuild(v1040, () => theEndStates(at("2019-10-06T12:00:00Z")))[0].events.find(({ eventType }) => eventType === theEndLeadUp);
     assert.equal(Date.parse(leadUp.activeUntil) - Date.parse(leadUp.activeSince), (8 * 24) * 3600000, "the eight-day countdown");
     const fight = inBuild(v1040, () => theEndStates(nextLap("2019-10-13T18:01:00Z")))[0].events.find(({ eventType }) => eventType === theEndEvent);
@@ -218,6 +223,10 @@ test("The End on Epic's dates: the countdown from 5 October, the klaxons from 10
   });
   withConfig({ ...seasonX, datedFlags: { theEnd: { mode: "off" } } }, () => {
     assert.deepEqual(inBuild(v1040, () => theEndFlagsNow(at("2019-10-06T12:00:00Z"))), []);
+    assert.deepEqual(inBuild(v1040, () => theEndFlagsNow(nextLap("2019-10-14T12:00:00Z"))), []);
+  });
+  withConfig({ ...seasonX, theEndBlackHole: "off" }, () => {
+    assert.deepEqual(typesOf(inBuild(v1040, () => theEndStates(nextLap("2019-10-14T12:00:00Z")))), [], "the black hole off: Season X's lobby");
   });
   const card = eventCard("theEnd");
   assert.deepEqual(card.ranges, [[9380822, 9380822]]);
@@ -231,7 +240,7 @@ test("The End on the admin's times: Start now plays it then, the steps before it
     const types = (iso) => typesOf(inBuild(v1040, () => theEndStates(at(iso))));
     assert.deepEqual(types("2026-11-29T22:55:00Z"), [theEndKlaxons, theEndLeadUp, theEndLevel].sort());
     assert.deepEqual(types("2026-11-29T23:01:00Z"), [theEndEvent, theEndLevel].sort());
-    assert.deepEqual(types("2026-11-30T00:00:00Z"), []);
+    assert.deepEqual(types("2026-11-30T00:00:00Z"), [lobbySeason10Night], "the black hole's lobby, on the admin's times until turned off");
     // Its playlist alone in the lobby from the level's start to the event's end, and the news leads with it.
     assert.deepEqual(inBuild(v1040, () => eventPlaylistLock(v1040, {}, at("2026-11-29T22:40:00Z")))?.ltm, "theEnd");
     assert.equal(eventPlaylistLock(v1040, {}, at("2026-11-29T22:20:00Z")), null);
