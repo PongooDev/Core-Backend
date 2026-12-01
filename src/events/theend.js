@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, seasonalEventsOn } from "./events.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, theEndEnd } from "./datedflags.js";
+import { currentEventsConfig, seasonalEventsOn, theEndEvent as theEndShowFlag } from "./events.js";
 
 // The End, Season X's and Chapter 1's last live event (13 October 2019, 2 PM ET, 18:00 UTC, on 10.40): the Scientist's rocket
 // launched from Dusty Depot, the Seven's rockets came out of the Rift Beacons' rifts, the meteor was driven into the Zero
@@ -49,3 +49,56 @@ export function theEndStates(now = new Date(), changelist = currentBuild(), conf
 // The End's names served now (none outside its steps).
 export const theEndFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (theEndStates(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// The black hole after The End (PongooDev/CoreV2#810). Epic's servers had no match to play from the event's end to Chapter
+// 2 (v11.00): the 10.40 client showed only the black hole. How 10.40 (CL-9380822, IDA image base 0xffff8008929c0000) does
+// it, all client side and switched from outside:
+// - The frontend (0x3D336D0) shows UFortRuntimeOptions' RockyRidgePath (+0xBA8; the constructor 0x1C92AE0 sets
+//   Class'/Game/UI/Foundation/RockyRidge/FrontEnd_RockyRidge.FrontEnd_RockyRidge_C') instead of the lobby when
+//   RockyRidgeMode (+0xB98, empty) is "NoBernieNo", when the game instance's NightNight flags (+0x16B, +0x16C) are set, or
+//   when UFortGameUserSettings' UserPreferredFrontend (+0x558, config) equals RockyRidgeFlags (+0xBB8, "NoBernieNo";
+//   0x15BF010). Comparisons ignore case.
+// - AFortPlayerControllerAthena::ClientReportPhaseFound("NoBernieNo") (0x1233280, a reliable client RPC) sets the game
+//   instance's flag, saves RockyRidgeFlags into UserPreferredFrontend (0x15C1350) and returns to the menu. The gameserver
+//   sends it as the event ends (CoreV2's ANightNightBase::ReturnToNight). So the client writes GameUserSettings itself:
+//   neither the backend nor the launcher does.
+// None of bEnableFrontendMeshRockyRidgeCheck, bShouldAllowNightNightMode, bForceEverybodyToGoNightNight and the rest of
+// the later builds' NightNight runtime options is in 10.40 (no member, no string), so they aren't served.
+// What the DefaultRuntimeOptions hotfix carries on 10.40 (theEndRuntimeOptions):
+// - In the black hole's window: RockyRidgeMode=NoBernieNo, so every player's frontend is the black hole, those who weren't
+//   in the event too. The lobby offers no playlist and matchmaking takes no ticket (events/eventplaylists.js).
+// - With the admin's black hole off: 🟡 RockyRidgeFlags=NoBernieNoOff (Core's), for clients and gameservers. A client that
+//   saved "NoBernieNo" no longer matches it, and the gameserver, which reads its own hotfix, sends its players back to the
+//   lobby instead (ReturnToNight compares RockyRidgeFlags with "NoBernieNo").
+// - Otherwise nothing: the 10.40 defaults. A player who was at the end keeps the black hole after the window, as Epic's
+//   10.40 client kept it (its saved UserPreferredFrontend), until the admin turns it off.
+// The window: from each NN0's end. 🟡 On Epic's dates to Chapter 2's day (15 October 2019 00:00 UTC, the day v11.00 came:
+// datedflags.js floatingIslandEnd's), so the season's replay goes on in its next lap; on the admin's times (Custom, Start
+// now) it stays until the admin turns the black hole off or schedules The End again.
+export const theEndBlackHoleModes = ["on", "off"];
+export const defaultTheEndBlackHole = "on";
+export const theEndBlackHoleOn = (config = currentEventsConfig()) => (config?.theEndBlackHole ?? defaultTheEndBlackHole) !== "off";
+const theEndBlackHoleEpicMs = Date.parse("2019-10-15T00:00:00.000Z") - theEndEnd;
+export const nightNightFrontend = "NoBernieNo";
+export const nightNightFrontendOff = "NoBernieNoOff";
+
+// The black hole's window holding now: {since, until (ms, Infinity: until turned off)}, or null.
+export function theEndBlackHoleWindow(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  if (Number(changelist) !== theEndBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto" || !theEndBlackHoleOn(config)) return null;
+  const setting = datedSettings(config).theEnd;
+  const nowMs = now.getTime();
+  const shows = datedWindows(theEndEvent, setting, nowMs, seasonMoment(now, null, theEndEvent.season).getTime())
+    .filter(({ eventType, until }) => eventType === theEndShowFlag && Number.isFinite(until));
+  for (const { until: since } of shows) {
+    const until = setting.mode === "custom" ? Infinity : since + theEndBlackHoleEpicMs;
+    if (since <= nowMs && nowMs < until) return { since, until };
+  }
+  return null;
+}
+
+// The DefaultRuntimeOptions hotfix's lines for The End's black hole ([/Script/FortniteGame.FortRuntimeOptions]).
+export function theEndRuntimeOptions(changelist, now = new Date(), config = currentEventsConfig()) {
+  if (Number(changelist) !== theEndBuild) return [];
+  if (!theEndBlackHoleOn(config)) return [`RockyRidgeFlags=${nightNightFrontendOff}`];
+  return theEndBlackHoleWindow(now, changelist, config) ? [`RockyRidgeMode=${nightNightFrontend}`] : [];
+}

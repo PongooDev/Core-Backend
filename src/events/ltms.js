@@ -2104,7 +2104,7 @@ const defaultModeIds = ["solo", "duo", "squad"];
 // build's lobby offers that playlist alone, over the switches, Original dates and All game modes; null otherwise.
 export function ltmEventLock(build, settingsValue = settingsProvider(), now = new Date()) {
   const lock = eventPlaylistLock(build, settingsValue, now);
-  return lock && hasLtm(lock.ltm, build) ? lock : null;
+  return lock && (lock.blackHole || hasLtm(lock.ltm, build)) ? lock : null;
 }
 
 // The matchmaking modes in force ({solo, duo, ..., <ltm id>: boolean}): the admin's, with each LTM's by its original

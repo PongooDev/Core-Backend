@@ -1,6 +1,7 @@
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedSettings, datedWindows } from "./datedflags.js";
 import { currentEventsConfig, festivusShow, seasonalEventsOn, theEndEvent, theEndLevel, unvaultingEvent, unvaultingLevel } from "./events.js";
+import { theEndBlackHoleWindow } from "./theend.js";
 
 // Live events with their own playlist (Core-Backend #436): before the event Epic took every other playlist out of the
 // lobby, the event's alone left, and put them back once it was over. Each entry: the dated event (events/datedflags.js),
@@ -19,14 +20,15 @@ import { currentEventsConfig, festivusShow, seasonalEventsOn, theEndEvent, theEn
 // - The End (10.40, Playlist_Music_High, events/theend.js): Epic's page on the event's day (the Wayback Machine's capture of
 //   fortnite-game, 13 October 2019 19:11 UTC) gives Playlist_Music_High The End's picture and "LIVE EVENT!", and the
 //   playlists of every other mode were off for it. The lock opens with the "level" step (NNL, BP_NightNight_Scripting's own
-//   30 minutes before the launch) and ends with the "event" step (NN0). 🟡 No source gives the minute the modes went; after
-//   the event Epic's lobby had no mode at all (the black hole), which the backend doesn't serve: the modes come back.
+//   30 minutes before the launch) and ends with the "event" step (NN0). 🟡 No source gives the minute the modes went. After
+//   the event Epic's lobby had no mode at all: in the black hole's window (events/theend.js theEndBlackHoleWindow, its own
+//   admin switch, not this one) the lock offers no playlist (ltm null), so the lobby lists none and no ticket is taken.
 export const eventLeadMs = 30 * 60000;
 // events/unvaulting.js unvaultingBuild and events/festivus.js festivusBuild, not imported: both load events/ltms.js, which
 // loads this file.
 const unvaultingBuild = 6165369;
 const festivusBuild = 4834550;
-// events/theend.js theEndBuild, not imported for the same reason.
+// events/theend.js theEndBuild, not imported for the same reason (its theEndBlackHoleWindow, a function, is only called).
 const theEndBuild = 9380822;
 export const eventPlaylistEvents = [
   { event: "unvaulting", build: unvaultingBuild, ltm: "unvaulting", flag: unvaultingEvent, leadFlag: unvaultingLevel },
@@ -40,6 +42,8 @@ export const eventPlaylistsLockOn = (settingsValue) => settingsValue?.lockEventP
 // The lock in force on the build now: {event, ltm, since, until (ms)}, or null. Only while the event is scheduled (the
 // seasonal events on, the Automatic mode, the event on Epic's dates or the admin's times, "Start now" among them).
 export function eventPlaylistLock(build, settingsValue, now = new Date(), config = currentEventsConfig()) {
+  const blackHole = theEndBlackHoleWindow(now, build, config);
+  if (blackHole) return { event: "theEnd", ltm: null, blackHole: true, ...blackHole };
   if (!eventPlaylistsLockOn(settingsValue)) return null;
   const entry = eventPlaylistEvents.find((own) => own.build === Number(build));
   if (!entry || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return null;

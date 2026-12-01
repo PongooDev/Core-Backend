@@ -73,7 +73,8 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // ends, the tournaments, the Arena and Creative too refused.
     const lock = ltmEventLock(currentBuild(), settingsValue);
     if (lock && ltm?.id !== lock.ltm) {
-      log("Matchmaking", `Refused ${accountId}'s ticket for bucket ${bucketId}: only ${lock.ltm} is offered until ` +
+      log("Matchmaking", lock.blackHole ? `Refused ${accountId}'s ticket for bucket ${bucketId}: the black hole after The End offers no match ` +
+        `(admin panel, Events, The End)` : `Refused ${accountId}'s ticket for bucket ${bucketId}: only ${lock.ltm} is offered until ` +
         `${new Date(lock.until).toISOString()} (admin panel, Matchmaking, Live events offer only their playlist)`);
       return sendError(res, 400, "errors.com.epicgames.fortnite.matchmaking_disabled", `Matchmaking for ${mode ?? playlistId} is currently disabled`);
     }

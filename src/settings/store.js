@@ -373,6 +373,8 @@ const defaults = {
     // 9.00's to 9.41's Fortbytes (events/fortbytes.js, Core-Backend #456): "dates" (each on its day of Season 9's replay) or
     // "all" (every one at the next quest login).
     fortbytes: defaultFortbytes,
+    // 10.40's black hole after The End (events/theend.js theEndBlackHoleWindow, PongooDev/CoreV2#810): "on" or "off".
+    theEndBlackHole: "on",
     // The Battle Bus per build (events/battlebus.js, Core-Backend #458): {card group: a bus}; a group not listed follows
     // Epic's dates.
     battleBus: defaultBattleBus,
@@ -610,6 +612,7 @@ function sanitizeEvents(input, current = defaults.events) {
   if (input.siphon !== undefined) result.siphon = sanitizeSiphon(input.siphon, result.siphon ?? defaultSiphon);
   if (input.spring2019 !== undefined) result.spring2019 = sanitizeSpring2019(input.spring2019, result.spring2019 ?? defaultSpring2019);
   if (input.fortbytes !== undefined) result.fortbytes = sanitizeFortbytes(input.fortbytes, result.fortbytes ?? defaultFortbytes);
+  if (input.theEndBlackHole !== undefined) result.theEndBlackHole = ["on", "off"].includes(input.theEndBlackHole) ? input.theEndBlackHole : (result.theEndBlackHole ?? "on");
   if (input.battleBus !== undefined) result.battleBus = sanitizeBattleBus(input.battleBus, result.battleBus ?? defaultBattleBus);
   if (input.rocketLaunch !== undefined) result.rocketLaunch = sanitizeRocketLaunch(input.rocketLaunch, result.rocketLaunch ?? defaultRocketLaunch);
   if (input.season4Flags !== undefined) result.season4Flags = sanitizeSeason4Flags(input.season4Flags, result.season4Flags ?? defaultSeason4Flags);

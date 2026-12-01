@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { eventCard } from "../src/admin/eventschedules.js";
+import { eventCard, eventSchedules, scheduleEventPatch } from "../src/admin/eventschedules.js";
 import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
@@ -18,11 +18,11 @@ import { eventPlaylistLock } from "../src/events/eventplaylists.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { hitTheRoadEventQuests } from "../src/events/hittheroad.js";
 import { timelessEventQuests } from "../src/events/longroadhome.js";
-import { hasLtm, isHeldLtm, ltmModes } from "../src/events/ltms.js";
+import { hasLtm, isHeldLtm, ltmEventLock, ltmModes, ltmOn } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { blackMonday1031States, mystery1030States, overtime1040States, pandora1020States, riftZonesStates, urgentMissionsStates,
   zoneWars1040States } from "../src/events/seasonx.js";
-import { theEndFlagsNow, theEndStates } from "../src/events/theend.js";
+import { theEndBlackHoleWindow, theEndFlagsNow, theEndRuntimeOptions, theEndStates } from "../src/events/theend.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -244,6 +244,50 @@ test("The End on the admin's times: Start now plays it then, the steps before it
     const page = inBuild(v1040, () => contentPage(undefined, undefined, v1040));
     assert.ok(page.battleRoyaleNews.news.messages !== undefined);
   });
+});
+
+test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, no mode to play, until the admin turns it off", () => {
+  const event = datedEvent("theEnd");
+  const schedule = shiftedDatedSchedule(event, { startAt: "2026-11-29T23:00:00.000Z" });
+  const custom = { ...seasonX, datedFlags: { theEnd: { mode: "custom", schedule } } };
+  withConfig(custom, () => {
+    // Nothing before the event's end (315 s after the launch); the default flags, which ClientReportPhaseFound saves.
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T22:00:00Z")), []);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:05:00Z")), []);
+    assert.equal(theEndBlackHoleWindow(at("2026-11-29T23:05:00Z"), v1040), null);
+    // From its end, on the admin's times for good.
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:05:30Z")), ["RockyRidgeMode=NoBernieNo"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2027-02-01T00:00:00Z")), ["RockyRidgeMode=NoBernieNo"]);
+    assert.equal(theEndBlackHoleWindow(at("2026-12-10T00:00:00Z"), v1040).until, Infinity);
+    assert.deepEqual(theEndRuntimeOptions(v1031, at("2026-11-29T23:30:00Z")), [], "10.31 hasn't it");
+    // The lobby offers nothing and matchmaking takes nothing, the event's playlist included.
+    const lock = ltmEventLock(v1040, { lockEventPlaylists: false }, at("2026-11-29T23:30:00Z"));
+    assert.equal(lock?.blackHole, true);
+    assert.equal(lock.ltm, null);
+    const modes = ltmModes(v1040, { matchmakingModes: { solo: true, duo: true } }, at("2026-11-29T23:30:00Z"));
+    assert.equal(Object.values(modes).some(Boolean), false);
+    assert.equal(ltmOn("theEnd", v1040, {}, at("2026-11-29T23:30:00Z")), false);
+    const card = eventSchedules({ now: at("2026-11-29T23:30:00Z"), config: custom, dated: { events: [{ id: "theEnd", mode: "custom", steps: [] }] } }).find(({ id }) => id === "theEnd");
+    assert.equal(card.blackHole, "on");
+    assert.equal(card.state.nowLabel, "the black hole");
+  });
+  // Off: the frontend's saved preference no longer matches, and the gameserver sends its players to the lobby.
+  withConfig({ ...custom, theEndBlackHole: "off" }, () => {
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:30:00Z")), ["RockyRidgeFlags=NoBernieNoOff"]);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:02:00Z")), ["RockyRidgeFlags=NoBernieNoOff"]);
+    assert.equal(ltmEventLock(v1040, {}, at("2026-11-29T23:30:00Z")), null);
+  });
+  // On Epic's dates: to Chapter 2's day (15 October 2019) on the replay, then the season goes on.
+  withConfig(seasonX, () => {
+    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-13T18:04:00Z")), []);
+    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-14T12:00:00Z")), ["RockyRidgeMode=NoBernieNo"]);
+    assert.equal(theEndBlackHoleWindow(nextLap("2019-10-14T12:00:00Z"), v1040).until, nextLap("2019-10-15T00:00:00Z").getTime());
+    assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-15T00:00:01Z")), []);
+  });
+  // The admin's switch on the card.
+  assert.deepEqual(scheduleEventPatch({ event: "theEnd", blackHole: "off" }), { patch: { theEndBlackHole: "off" } });
+  assert.ok(scheduleEventPatch({ event: "theEnd", blackHole: "maybe" }).error);
+  assert.ok(scheduleEventPatch({ event: "riftZones1040", blackHole: "off" }).error, "only The End's card has it");
 });
 
 test("10.40's The End playlist and The Combine have Epic's tiles; 10.40's Block is Deadly Arena", () => {

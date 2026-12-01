@@ -8770,6 +8770,12 @@ Each starts active; quests the account already has are left as they are.`, {
           if (ok) scheduleAction({ event: card.id, mode: "soon" }, `${card.name}: ${card.soon.label.toLowerCase()}`);
         }, "ghost small") : null;
         const extra = advancedOf(card).filter(Boolean);
+        // The End's black hole after the event (events/theend.js).
+        const blackHoleRow = card.blackHole ? el("div", { style: "display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px;" },
+          el("span", { style: "font-size:12px;", class: "font-semibold", text: "Black hole after the event" }),
+          el("div", { class: "seg", role: "group", "aria-label": `${card.name}: black hole after the event` }, [["on", "On"], ["off", "Off"]].map(([value, label]) =>
+            el("button", { type: "button", "aria-pressed": String(card.blackHole === value), text: label,
+              onclick: () => scheduleAction({ event: card.id, blackHole: value }, `${card.name}: black hole ${label.toLowerCase()}`) })))) : null;
         return el("div", { "data-event": card.id, style: "padding:14px 16px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm);" },
           el("div", { style: "display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;" },
             el("div", {},
@@ -8783,6 +8789,7 @@ Each starts active; quests the account already has are left as they are.`, {
               el("div", { class: "seg", role: "group", "aria-label": `When ${card.name} runs` }, segButtons), startNow, startSoon)
             : el("div", { class: "muted", style: "font-size:12px; margin-top:8px;", text: "Runs on its builds by itself; the event mode above switches it." }),
           customRow,
+          blackHoleRow,
           (card.links || []).length ? el("div", { style: "margin-top:8px;" }, card.links.map((link) => el("a", { href: link.href, style: "display:block; font-size:12px; margin-top:4px;", text: `${link.text} →` }))) : null,
           card.flags.length || extra.length ? el("details", { style: "margin-top:10px;" },
             el("summary", { class: "muted", style: "cursor:pointer; font-size:12px;", text: "Advanced" }),
