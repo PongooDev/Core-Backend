@@ -756,10 +756,13 @@ const build1010 = 7955722;
 // default Solo, Duos and Squads, Team Rumble, the tutorial and the three Creative play-only playlists change. Its
 // DefaultGame.ini's lobby is 10.20's. Update v10.30's notes name no LTM, so no new one is served; Team Rumble, Playground,
 // Creative, Arsenal and Sword Fight run on to 10.30 by their dates.
-const build1030 = 8569414;
-const season10Window = [{ builds: [build10000, build1030], start: "2019-08-01", end: "2019-10-13" }];
-const arsenal1000Window = [{ builds: [build1000, build1030], start: "2019-08-06", end: "2019-08-14" }];
-const swordFight1010Window = [{ builds: [build1010, build1030], start: "2019-08-14", end: "2019-08-20" }];
+// 10.31 (CL-8723043, Update v10.31, 18 September 2019). Its 235 playlist assets are 10.30's (the default Solo, Duos and
+// Squads and the Arena and Showdown playlists change); its DefaultGame.ini's lobby is 10.30's. Update v10.31's notes name no
+// LTM, so no new one is served; Season X's modes and the Arena run on to 10.31.
+const build1031 = 8723043;
+const season10Window = [{ builds: [build10000, build1031], start: "2019-08-01", end: "2019-10-13" }];
+const arsenal1000Window = [{ builds: [build1000, build1031], start: "2019-08-06", end: "2019-08-14" }];
+const swordFight1010Window = [{ builds: [build1010, build1031], start: "2019-08-14", end: "2019-08-20" }];
 // 9.00's rotation (Update v9.00's "Limited Time Mode Rotation"): 🟡 no source gives its days; from 9.00's day to 9.01's.
 const rotation900Window = [{ builds: [build900, build941], start: "2019-05-09", end: "2019-05-15" }];
 // 9.01's Wick's Bounty (below): the Fortnite Wiki's first days, Squads 16 May, Duos 19 May, Solo 20 May 2019; 🟡 no source
@@ -1067,7 +1070,7 @@ export const ltms = [
   // #314): 5.10's, 5.21's, 5.30's and 6.00's to 6.10's shipped DefaultGame.ini enable Playlist_Playground in the lobby
   // (FrontEndPlaylistData, AdvertiseType Updated), as Epic ran it from 25 July to the season's end, and on through Season
   // 6. 6.01's has the custom options (above): the same playlist, so the same mode here.
-  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build1030], seasons: [5, 6, 7, 8, 9, 10], defaultOn: true,
+  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build1031], seasons: [5, 6, 7, 8, 9, 10], defaultOn: true,
     original: [{ builds: [build5100, build541], start: "2018-07-25", end: "2018-09-27" }, ...season6Window, ...season7Window, ...season8Window, ...season9Window],
     teams: "4 Teams × 4", description: "Playground again, with team select: up to four players on up to four teams, respawns, 10x resources, golf carts (Playlist_Playground, 5.10's)." },
   { id: "flyExplosives", name: "Fly Explosives (Squads)", playlistId: 122, playlistName: "Playlist_FlyExplosives_Squads", eventFlag: null, builds: [build510, build510], seasons: [5], newIn: build510,
@@ -1637,17 +1640,17 @@ export const ltms = [
     original: [{ builds: [build9100, build941], start: "2019-05-22", end: "2019-08-01" }],
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: Season 9's core mode (Playlist_Respawn_24, 9.10's)." },
   // 10.00's Team Rumble and Arsenal (above).
-  { id: "teamRumbleSeasonX", name: "Team Rumble (Season X)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build10000, build1030], seasons: [10], defaultOn: true,
+  { id: "teamRumbleSeasonX", name: "Team Rumble (Season X)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build10000, build1031], seasons: [10], defaultOn: true,
     original: season10Window,
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 10.00's lobby ships it in 50v50's place (Playlist_Respawn_24, 10.00's)." },
-  { id: "arsenalSeasonX", name: "Arsenal (Season X)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1000, build1030], seasons: [10],
+  { id: "arsenalSeasonX", name: "Arsenal (Season X)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1000, build1031], seasons: [10],
     original: arsenal1000Window,
     teams: "20 Teams × 1", description: "Everyone starts with the same powerful weapon; each elimination gives a slightly weaker one, and the first through every weapon wins; respawn on: Content Update v10.00's limited time rotation (Playlist_Gungame_Reverse, 10.00's)." },
   // 10.10's Sword Fight (above).
-  { id: "swordFightSeasonXSquads", name: "Sword Fight (Season X, Squads)", playlistId: 337, playlistName: "Playlist_Sword_Squads", eventFlag: null, builds: [build1010, build1030], seasons: [10],
+  { id: "swordFightSeasonXSquads", name: "Sword Fight (Season X, Squads)", playlistId: 337, playlistName: "Playlist_Sword_Squads", eventFlag: null, builds: [build1010, build1031], seasons: [10],
     original: swordFight1010Window,
     teams: "100 Teams × 4", description: "Epic or better weapons in chests, now and then an Infinity Blade (its environmental damage 600 from Update v10.10): Update v10.10's Sword Fight (Playlist_Sword_Squads, 10.10's)." },
-  { id: "swordFightSeasonXDuos", name: "Sword Fight (Season X, Duos)", playlistId: 336, playlistName: "Playlist_Sword_Duos", eventFlag: null, builds: [build1010, build1030], seasons: [10],
+  { id: "swordFightSeasonXDuos", name: "Sword Fight (Season X, Duos)", playlistId: 336, playlistName: "Playlist_Sword_Duos", eventFlag: null, builds: [build1010, build1031], seasons: [10],
     original: swordFight1010Window,
     teams: "100 Teams × 2", description: "Epic or better weapons and the Infinity Blade in chests: Update v10.10's Sword Fight (Playlist_Sword_Duos, 10.10's)." },
   // 9.20 (CL-6822798, Update v9.20, 6 June 2019). Its 177 playlist assets are 9.10's (every one the same asset but
@@ -1770,13 +1773,13 @@ export const ltms = [
   // Divisions" (Epic's v10.00 patch notes). Its Solo is the same Playlist_ShowdownAlt_Solo (58074, "Arena", DivisionLoading;
   // 10.30's tagged Athena.Playlist.Arena.Solo), its Trios 7.40's Playlist_ShowdownAlt_Trios (58078, full trios; 10.30's
   // tagged Athena.Playlist.Arena.Trios), and Duos left the Arena (🟡 the patch notes of 10.00 to 10.40 name no Duos Arena,
-  // though Epic's content page of 13 October 2019 still has an arena_duos tile). 10.00 on serve Season X's events, ten
+  // though Epic's content page of 13 October 2019 still has an arena_duos tile). 10.00 to 10.31 serve Season X's events, ten
   // divisions and Hype (tournaments/arena.js).
-  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1030], seasons: [8, 9, 10], arena: true, defaultOn: true,
+  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1031], seasons: [8, 9, 10], arena: true, defaultOn: true,
     teams: "100 Teams × 1", description: "Seasons 8, 9 and X's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, Season X's ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
   { id: "arenaDuos", name: "Arena (Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
-  { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1030], seasons: [10], arena: true, defaultOn: true,
+  { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1031], seasons: [10], arena: true, defaultOn: true,
     teams: "33 Teams × 3", description: "Season X's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 7.40's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
@@ -1813,7 +1816,7 @@ export const ltms = [
   // party's alone, as Playground's (matchmaking/service.js isPartyOnlyBucket: a free server per party), never with bots
   // (matchmaking/botmodes.js), and before 13 December 2018 only Battle Pass owners queue it (profiles/creative.js, Update
   // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini).
-  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1030], seasons: [7, 8, 9, 10], defaultOn: true,
+  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1031], seasons: [7, 8, 9, 10], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
     teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." }
 ];

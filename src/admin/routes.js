@@ -222,7 +222,8 @@ const eventBuilds = [
   { version: "10.00", cl: 7704164, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab, Tilted Town" },
   { version: "10.10", cl: 7955722, event: "Season X lobby, the Urgent Missions, Dusty Depot's lab, Retail Row" },
   { version: "10.20", cl: 8456527, event: "Season X lobby, the Urgent Missions, Welcome to Pandora, Dusty Depot's lab, The Long Road Home" },
-  { version: "10.30", cl: 8569414, event: "Season X lobby, the Urgent Missions, A Meteoric Rise, The Long Road Home" }
+  { version: "10.30", cl: 8569414, event: "Season X lobby, the Urgent Missions, A Meteoric Rise, The Long Road Home" },
+  { version: "10.31", cl: 8723043, event: "Season X lobby, the Urgent Missions, A Meteoric Rise, Welcome to Gotham City, The Long Road Home" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

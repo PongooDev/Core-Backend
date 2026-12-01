@@ -5,7 +5,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
-  urgentMission5, urgentMission6, urgentMission7, s10Oak, s10Mystery } from "./events.js";
+  urgentMission5, urgentMission6, urgentMission7, urgentMission8, s10Oak, s10Mystery, lteBlackMonday } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -51,6 +51,10 @@ export const oakCalendarEvent = "CalendarEvent_Season10_Oak";
 // 10.30's (Schedule_BR_S10_Daily_Week07) and Season10_Schedule_MysteryMission (A Meteoric Rise) the same way.
 export const urgentMission7CalendarEvent = "CalendarEvent_Season10_UrgentMission_7";
 export const mysteryCalendarEvent = "CalendarEvent_Season10_Mystery";
+// 10.31's (Schedule_BR_S10_Daily_Week08) and Season10_Schedule_Event_BlackMonday (the Welcome to Gotham City Challenges)
+// the same way.
+export const urgentMission8CalendarEvent = "CalendarEvent_Season10_UrgentMission_8";
+export const blackMondayCalendarEvent = "CalendarEvent_Season10_BlackMonday";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -59,6 +63,9 @@ export const tiltedTown = "RBWW";
 // 10.10's Retail Row Rift Zone (BP_CalendarDynamicPOISelect_0: RBVA, LF_Athena_POI_25x28RBVA over Mega Mall's
 // LF_Athena_POI_25x28_72).
 export const retailRow = "RBVA";
+// 10.31's Gotham City Rift Zone (BP_CalendarDynamicPOISelect_2: RBBMS, LF_Athena_POI_50x53_RBBM over Tilted Town's
+// LF_Athena_POI_50x53_RBWW).
+export const gothamCity = "RBBMS";
 
 // Season 5's small dated event-flag events, step by step, and the admin's own times for them (Core-Backend #311): 5.21's
 // Tomato Town rift (events/tomatorift.js), 5.30's Cube (events/cube.js; 5.40's and 5.41's too) and 5.40's High Stakes
@@ -305,6 +312,17 @@ const urgentMission7End = Date.parse("2019-09-19T00:00:00.000Z");
 // 10.30's A Meteoric Rise Missions (events/seasonx.js): the Fortnite Wiki's "available from September 14th 2019 to October
 // 13th 2019 for all Battle Pass owners" (🟡 00:00 UTC, on to the season's end).
 const mystery1030At = Date.parse("2019-09-14T00:00:00.000Z");
+// 10.31's Urgent Missions (events/seasonx.js): 10.30's seven, then the Fortnite Wiki's Gothic Missions, "available from
+// September 19th 2019 to September 25th 2019" (🟡 00:00 UTC, the end the day after the last).
+const urgentMission8At = Date.parse("2019-09-19T00:00:00.000Z");
+const urgentMission8End = Date.parse("2019-09-26T00:00:00.000Z");
+// 10.31's map (events/seasonx.js): Gotham City over Tilted Town from the Fortnite Wiki's Gotham City "Release September 21st
+// 2019", on to the season's end ("Removed October 13th 2019"). 🟡 00:00 UTC.
+const gotham1031At = Date.parse("2019-09-21T00:00:00.000Z");
+// 10.31's Welcome to Gotham City Challenges (events/seasonx.js): the Fortnite Wiki's "available from September 21st 2019 to
+// September 31st 2019", a day September hasn't (🟡 00:00 UTC, to 30 September's end).
+const blackMonday1031At = Date.parse("2019-09-21T00:00:00.000Z");
+const blackMonday1031End = Date.parse("2019-10-01T00:00:00.000Z");
 // 10.10's map (events/seasonx.js): Dusty Depot's lab at its fourth stage and Retail Row's Rift Zone, both Update v10.10's
 // (14 August: "A Rift Zone has replaced the Mega Mall POI with Retail Row"; 🟡 on to the season's end: no source dates its
 // close). No 10.10 build ran without them, so on the replay they are up from the lap's first day, as 10.10's Block.
@@ -660,11 +678,29 @@ export const datedEvents = [
       step("mission6", "The Return", [urgentMission6, urgentMission6CalendarEvent], urgentMission6At, urgentMission7At),
       step("mission7", "Summer Slurp", [urgentMission7, urgentMission7CalendarEvent], urgentMission7At, urgentMission7End)
     ] },
-  { id: "mystery1030", name: "A Meteoric Rise (10.30)", season: 10, flag: s10Mystery, anchor: "mystery", parts: 1,
+  { id: "riftZones1031", name: "Season X's map: Gotham City (10.31)", season: 10, flag: gothamCity, anchor: "gotham", parts: 1, steps: [
+      step("gotham", "Gotham City, the Fortnite X Batman Rift Zone over Tilted Town", [gothamCity], gotham1031At, null)
+    ] },
+  { id: "urgentMissions1031", name: "the Urgent Missions (10.31)", season: 10, flag: urgentMission1, anchor: "mission1", parts: 8,
+    challenges: "Schedule_BR_S10_Daily_Week01", steps: [
+      step("mission1", "B.R.U.T.E. Squad", [urgentMission1, urgentMission1CalendarEvent], urgentMission1At, urgentMission2At),
+      step("mission2", "Shootout At Sundown", [urgentMission2, urgentMission2CalendarEvent], urgentMission2At, urgentMission2End),
+      step("mission3", "The Leftovers", [urgentMission3, urgentMission3CalendarEvent], urgentMission3At, urgentMission4At),
+      step("mission4", "Junk Storm", [urgentMission4, urgentMission4CalendarEvent], urgentMission4At, urgentMission5At),
+      step("mission5", "Catastrophic", [urgentMission5, urgentMission5CalendarEvent], urgentMission5At, urgentMission6At),
+      step("mission6", "The Return", [urgentMission6, urgentMission6CalendarEvent], urgentMission6At, urgentMission7At),
+      step("mission7", "Summer Slurp", [urgentMission7, urgentMission7CalendarEvent], urgentMission7At, urgentMission8At),
+      step("mission8", "Gothic", [urgentMission8, urgentMission8CalendarEvent], urgentMission8At, urgentMission8End)
+    ] },
+  { id: "mystery1030", name: "A Meteoric Rise (10.30, 10.31)", season: 10, flag: s10Mystery, anchor: "mystery", parts: 1,
     challenges: "Season10_Schedule_MysteryMission", steps: [
       step("mystery", "A Meteoric Rise: the Mystery Mission, for Battle Pass owners", [s10Mystery, mysteryCalendarEvent], mystery1030At, null)
     ] },
-  { id: "pandora1020", name: "the Welcome to Pandora Challenges (10.20, 10.30)", season: 10, flag: s10Oak, anchor: "pandora", parts: 1,
+  { id: "blackMonday1031", name: "the Welcome to Gotham City Challenges (10.31)", season: 10, flag: lteBlackMonday, anchor: "gotham", parts: 1,
+    challenges: "Season10_Schedule_Event_BlackMonday", steps: [
+      step("gotham", "Welcome to Gotham City: Fortnite X Batman's challenges", [lteBlackMonday, blackMondayCalendarEvent], blackMonday1031At, blackMonday1031End)
+    ] },
+  { id: "pandora1020", name: "the Welcome to Pandora Challenges (10.20 – 10.31)", season: 10, flag: s10Oak, anchor: "pandora", parts: 1,
     challenges: "Season10_Schedule_Event_Oak", steps: [
       step("pandora", "Welcome to Pandora: Fortnite X Mayhem's challenges", [s10Oak, oakCalendarEvent], pandora1020At, pandora1020End)
     ] },

@@ -84,7 +84,7 @@ test("EventFlag.Mayday all season, and each week's escort flag in its week", () 
     assert.equal(flags.filter((flag) => flag.startsWith(`${hitTheRoadFlag}.Quests.Phase`)).length, 1, build);
   }
   assert.equal(activeEventFlags(v941).includes(hitTheRoadFlag), false);
-  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 8569414]]);
+  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 8723043]]);
 }));
 
 test("its quests come at quest login while it runs, each weekly escort in its week", () => withSeasonX(() => {

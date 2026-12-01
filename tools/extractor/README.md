@@ -710,6 +710,14 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   CannyValley_Reactive_DemoTape that nothing grants), `world.json` (their quest paths, BP_ZT_Athena_EmptyTest),
   `cardpacks.json`, `characters.json`, `collectionbook.json`, `objectivestats.json`, `upgrades.json` (the Boombox launcher's
   recipes) and the files whose keys only changed order change.
+  10.31's (CL-8723043, Update v10.31) is `4.23.0-8723043+++Fortnite+Release-10.31` (no `Build.version`) with 10.30's full
+  data (Cert's files with `gamedata/8569414` applied) as the fifth argument and the main key FModel's settings hold for its
+  build folder. Its keyed paks are pakchunk1000 to 1011, of which the keychain opens all but 1001, 1003, 1006 and 1009. No
+  extractor change. Against 10.30 only `athena.json` (Fortnite X Batman's nineteen cosmetics, whose names are placeholders
+  such as `Set_01_EA` in its data; the Gothic Urgent Missions and the Welcome to Gotham City Challenges; A Meteoric Rise's
+  quests marked `requiresBattlePass`), `banners.json` (BRS10BlackMonday, BRS10BlackMondayTeaser), `characters.json` and
+  `items.json` (the Batman heroes, WID_Athena_BadgerBangsNew and WID_Badger_Grape_VR, the Explosive Batarang's and the
+  Batman Grapnel Gun's; the TID_ZippyTroutTrap traps' durability; TID_Creative_CreaturePlacer gone) change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

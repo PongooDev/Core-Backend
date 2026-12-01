@@ -74,6 +74,8 @@ import { currentEventsConfig } from "./events.js";
 //   SLAB_3 and SLAB_4 the blank Block; it plays block1020's dates.
 // - 10.30 (CL-8569414): SLAB_1 Seventeen Hundred (MrSlickWillyz), SLAB_2 Athena Temple (legendary-chuan-qi), both
 //   Athena/Maps/Block/10_30's, SLAB_3 and SLAB_4 the blank Block; it plays block1030's dates.
+// - 10.31 (CL-8723043): 10.30's (its Athena_POI_Foundations' slabs stream the same levels, and its paks have no other
+//   Block level), on block1030's dates: Athena Temple went up on Update v10.31's day.
 // So this serves each build its own names by Epic's dates on Season 7's replay (events/datedflags.js block700 and
 // block710, block720, block730, block740, block800, block820, block830, block850, block900, block910, block920, block930, block940, block1000, block1010, block1020 and block1030; the admin panel's cards set custom times). 7.10's blank Block isn't served: a Core gameserver loads its
 // match's playlist before it takes the hotfix (7.00's: the playlist's data at frame 393, the hotfix at 506, the calendar
@@ -106,6 +108,7 @@ export const block1000Build = 7704164;
 export const block1010Build = 7955722;
 export const block1020Build = 8456527;
 export const block1030Build = 8569414;
+export const block1031Build = 8723043;
 const blockEvents = { [block700Build]: "block700", [block710Build]: "block710", [block720Build]: "block720", [block730Build]: "block730",
   [block740Build]: "block740", [block800Build]: "block800", [block820Build]: "block820",
   [block830Build]: "block830", [block840Build]: "block830",
@@ -113,7 +116,7 @@ const blockEvents = { [block700Build]: "block700", [block710Build]: "block710", 
   [block9100Build]: "block910", [block910Build]: "block910", [block920Build]: "block920", [block921Build]: "block920",
   [block930Build]: "block930", [block940Build]: "block940", [block941Build]: "block940",
   [block10000Build]: "block1000", [block1000Build]: "block1000", [block1010Build]: "block1010",
-  [block1020Build]: "block1020", [block1030Build]: "block1030" };
+  [block1020Build]: "block1020", [block1030Build]: "block1030", [block1031Build]: "block1030" };
 
 export const block700Event = datedEvent("block700");
 export const block710Event = datedEvent("block710");

@@ -855,12 +855,12 @@ test("#447: Season 9 offers Laguna until Wilde is available and grants the Wilde
   }
 });
 
-test("#459: Season X offers The Red Strike Pack on 10.00 to 10.30 in The Wilde Pack's place and grants it once", async () => {
+test("#459: Season X offers The Red Strike Pack on 10.00 to 10.31 in The Wilde Pack's place and grants it once", async () => {
   const redStrike = findRealMoneyOffer("core_starter_br_s10");
   const wilde = findRealMoneyOffer("core_starter_br_s9");
   assert.deepEqual([redStrike.title, redStrike.season, redStrike.price, redStrike.currencyCode, redStrike.oncePerAccount],
     ["The Red Strike Pack", 10, 499, "USD", true]);
-  for (const cl of ["7704164", "7955722", "8456527", "8569414"]) {
+  for (const cl of ["7704164", "7955722", "8456527", "8569414", "8723043"]) {
     assert.equal(inBuild(cl, () => isOffered(redStrike)), true, cl);
     assert.equal(inBuild(cl, () => isOffered(wilde)), false, cl);
   }

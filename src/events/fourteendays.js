@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows, fourteenDaysCalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, lobbySeason9, ltm14DaysOfSummer, lteBootyBay, lteFestivus, lteS7Overtime, lteS8ExtraCredit, lteS9Overtime, ltm14DaysOfFortnite, ltmAshton, ltmGoose, ltmWinterDeimos, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4, urgentMission5, urgentMission6, urgentMission7 } from "./events.js";
+import { currentEventsConfig, lobbySeason9, ltm14DaysOfSummer, lteBootyBay, lteFestivus, lteS7Overtime, lteS8ExtraCredit, lteS9Overtime, ltm14DaysOfFortnite, ltmAshton, ltmGoose, ltmWinterDeimos, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8 } from "./events.js";
 import { showtimeDay } from "./festivus.js";
 import { overtimeDay } from "./overtime.js";
 import { buccaneersBountyDay } from "./buccaneersbounty.js";
@@ -78,7 +78,7 @@ export function fourteenDaysDay(now = new Date(), changelist = currentBuild(), c
 // Challenges' (events/airroyale.js), 8.50's Endgame Challenges' (events/endgame.js), 8.51's Season 8 Overtime
 // Challenges' (events/extracredit.js), 9.00's Fortbytes' (events/fortbytes.js, the Season 9 lobby's flag) and 9.30's 14 Days
 // of Summer's (events/fourteendayssummer.js), 9.41's Season 9 Overtime Challenges' (events/overtime941.js) and 10.00's
-// 10.10's to 10.30's Urgent Missions' (events/seasonx.js, each from its own start) count days; no other event's does.
+// 10.10's to 10.31's Urgent Missions' (events/seasonx.js, each from its own start) count days; no other event's does.
 const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWinterDeimos.toLowerCase()]: iceStormDay,
   [lteFestivus.toLowerCase()]: showtimeDay, [lteS7Overtime.toLowerCase()]: overtimeDay,
   [lteBootyBay.toLowerCase()]: buccaneersBountyDay, [ltmGoose.toLowerCase()]: airRoyaleDay,
@@ -91,7 +91,8 @@ const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWi
   [urgentMission4.toLowerCase()]: (now) => urgentMissionDay(urgentMission4, now),
   [urgentMission5.toLowerCase()]: (now) => urgentMissionDay(urgentMission5, now),
   [urgentMission6.toLowerCase()]: (now) => urgentMissionDay(urgentMission6, now),
-  [urgentMission7.toLowerCase()]: (now) => urgentMissionDay(urgentMission7, now) };
+  [urgentMission7.toLowerCase()]: (now) => urgentMissionDay(urgentMission7, now),
+  [urgentMission8.toLowerCase()]: (now) => urgentMissionDay(urgentMission8, now) };
 export const eventDaysOf = (eventName, now = new Date()) => eventDays[String(eventName ?? "").toLowerCase()]?.(now) ?? null;
 
 export { fourteenDaysCalendarEvent };

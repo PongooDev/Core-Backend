@@ -324,17 +324,27 @@ const typewriterWeek1000 = { from: "2019-08-08T00:00:00.000Z", items: [{ templat
 // SID_Pistol_Boombox_SR_Ore_T01, "Hot Mix", the Boombox set's Legendary pistol, new in 10.20's data): from 5 to 12 September
 // 00:00 UTC on Season X's replay, after 10.10's weeks; 🟡 one, at a legendary schematic's 1,680 Gold.
 // 10.30 (CL-8569414): Update v10.30 names no Weekly Store item (Field Agent Rio is the Event Store's), so it has 10.20's weeks.
+// 10.31 (CL-8723043): Update v10.31's "The Deciblaster bounces into the Weekly Store! ... Available in the Weekly Store from
+// Wednesday, September 18 at 8 PM ET until Wednesday, September 25 at 8 PM ET" (Schematic:SID_Explosive_Boombox_SR_Ore_T01,
+// the Boombox set's Legendary launcher, "Deciblaster" on the Fortnite Wiki, in 10.30's and 10.31's data): from 19 to 26
+// September 00:00 UTC on Season X's replay, after 10.20's weeks; 🟡 one, at the Fortnite Wiki's 2,800 Gold.
 const v6LauncherWeek1010 = { from: "2019-08-22T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_launcher_ratrod_sr_ore_t01", price: 1680, limit: 1 }] };
+const weeks1020 = [
+  { from: "2019-09-12T00:00:00.000Z", items: [] },
+  { from: "2019-09-05T00:00:00.000Z", items: [{ templateId: "Schematic:sid_pistol_boombox_sr_ore_t01", price: 1680, limit: 1 }] },
+  { from: "2019-08-29T00:00:00.000Z", items: [] },
+  v6LauncherWeek1010,
+  { from: "2019-08-15T00:00:00.000Z", items: [] },
+  typewriterWeek1000,
+  { from: null, items: [] }
+];
 const weeklyFeaturedByBuild = [
-  { firstBuild: 8456527, season: 10, weeks: [
-    { from: "2019-09-12T00:00:00.000Z", items: [] },
-    { from: "2019-09-05T00:00:00.000Z", items: [{ templateId: "Schematic:sid_pistol_boombox_sr_ore_t01", price: 1680, limit: 1 }] },
-    { from: "2019-08-29T00:00:00.000Z", items: [] },
-    v6LauncherWeek1010,
-    { from: "2019-08-15T00:00:00.000Z", items: [] },
-    typewriterWeek1000,
-    { from: null, items: [] }
+  { firstBuild: 8723043, season: 10, weeks: [
+    { from: "2019-09-26T00:00:00.000Z", items: [] },
+    { from: "2019-09-19T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_boombox_sr_ore_t01", price: 2800, limit: 1 }] },
+    ...weeks1020
   ] },
+  { firstBuild: 8456527, season: 10, weeks: weeks1020 },
   { firstBuild: 7955722, season: 10, weeks: [
     { from: "2019-08-29T00:00:00.000Z", items: [] },
     v6LauncherWeek1010,

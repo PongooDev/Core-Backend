@@ -3,6 +3,8 @@ import { arenaTournamentInformation, hasArena } from "../../tournaments/arena.js
 import express from "express";
 import { inBuild } from "../../builds/context.js";
 import { getBuild, versionOf } from "../../builds/detect.js";
+import { lteBlackMonday } from "../../events/events.js";
+import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
 import { athenaSeason } from "../../gamedata/athena.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
 import { playlistImagesFor, playlistInformationFor } from "./playlistimages.js";
@@ -345,13 +347,22 @@ export function lobbyFor(changelist) {
 // 10.20's, and Frontend_BG_Main's (CMSLobbyDirector_2, key Vault) BP_Frontend_ShopBG shows its own backdrop only for
 // "blackmonday". So Season X's "seasonx" is served for both keys, with no backgroundimage. 🟡 Epic's 10.30 page isn't in a
 // capture; the vault entry's stage is Core's.
+// 10.31 (CL-8723043) brings Fortnite X Batman, whose "blackmonday" both levels already switch on: 10.31's
+// Frontend_Lobby_Background shows Gotham City's backplate for it and BP_Frontend_ShopBG its own shop backdrop. So while the
+// Welcome to Gotham City Challenges' flag is served (EventFlag.LTE_BlackMonday, events/seasonx.js blackMonday1031) both
+// keys are "blackmonday", with a lastModified of its own so the director re-reads the section; "seasonx" before and after.
+// 🟡 Epic's days for the backgrounds aren't in a capture: they follow the challenges'.
 const dynamicBackgroundBuilds = [
   { first: 8569414, stage: "seasonx", activeDate: "2019-08-01T13:00:00.000Z", lastModified: "2026-11-30T00:00:00.000Z" }
 ];
-export function dynamicBackgroundsFor(changelist) {
+const blackMondayBackgrounds = { first: 8723043, stage: "blackmonday", activeDate: "2019-09-21T00:00:00.000Z",
+  lastModified: "2026-12-01T00:00:00.000Z" };
+export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const cl = Number(changelist);
-  const entry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
-  if (!entry) return null;
+  const seasonEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
+  if (!seasonEntry) return null;
+  const entry = cl >= blackMondayBackgrounds.first && blackMonday1031FlagsNow(now, String(cl)).includes(lteBlackMonday)
+    ? blackMondayBackgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
   return {
     backgrounds: { backgrounds: [background("lobby"), background("vault")], _type: "DynamicBackgroundList" },

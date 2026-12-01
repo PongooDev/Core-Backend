@@ -9,7 +9,7 @@ import { removeQuests } from "./quests.js";
 export { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase };
 
 // Save the World's Hit the Road (10.00: Update v10.00, CL-7658179, 1 August 2019, and CL-7704164, which both play on;
-// 10.10, CL-7955722; 10.20, CL-8456527; 10.30, CL-8569414; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
+// 10.10, CL-7955722; 10.20, CL-8456527; 10.30, CL-8569414; 10.31, CL-8723043; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
 // and help Quinn get to the Radio Station to spin her Song of the Summer in this road trip adventure ... If the vehicle
 // loses all of its health the road trip ends, but players earn rewards based on the number of objectives completed. You
 // start the trip without your gear or supplies ... Unlike previous events, Hit the Road uses Power Levels instead of

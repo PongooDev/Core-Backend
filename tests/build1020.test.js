@@ -61,7 +61,7 @@ test("10.20 is CL-8456527 on its own data, Season X's Battle Pass as 10.10's", (
   assert.equal(dataBuild(v1020), v1020);
   assert.equal(dataBuild(v1010), v1010, "10.10 keeps its own data");
   assert.equal(releasedOn(v1020), Date.UTC(2019, 8, 3));
-  assert.equal(seasonName(10), "Season X (10.00 – 10.30)");
+  assert.equal(seasonName(10), "Season X (10.00 – 10.31)");
   const season = inBuild(v1020, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [10, "BRSeason10", 100]);
   assert.deepEqual(season.bookPaidRewards, inBuild(v1010, athenaSeason).bookPaidRewards, "AthenaSeason10's tiers are 10.10's");
@@ -103,8 +103,8 @@ test("10.20's Urgent Missions: 10.10's four, Catastrophic from 29 August and The
     assert.equal(inBuild(v1020, () => eventDaysOf(urgentMission5, at("2019-08-31T12:00:00Z"))), 2);
     assert.equal(inBuild(v1020, () => eventDaysOf(urgentMission6, at("2019-09-05T12:00:00Z"))), 0);
   });
-  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8569414]);
-  assert.deepEqual(season4Flag(urgentMission5).builds, [8456527, 8569414]);
+  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8723043]);
+  assert.deepEqual(season4Flag(urgentMission5).builds, [8456527, 8723043]);
   assert.deepEqual(eventCard("urgentMissions1020").ranges, [[8456527, 8456527]]);
 });
 
@@ -126,13 +126,13 @@ test("10.20's Welcome to Pandora challenges: Season10_Schedule_Event_Oak from 27
   withConfig({ ...seasonX, season4Flags: { overrides: { [s10Oak]: "off" } } }, () => {
     assert.deepEqual(inBuild(v1020, () => pandora1020FlagsNow(at("2019-08-28T12:00:00Z"))), [], "switched off, never");
   });
-  assert.deepEqual(season4Flag(s10Oak).builds, [8456527, 8569414]);
-  assert.deepEqual(eventCard("pandora1020").ranges, [[8456527, 8569414]]);
+  assert.deepEqual(season4Flag(s10Oak).builds, [8456527, 8723043]);
+  assert.deepEqual(eventCard("pandora1020").ranges, [[8456527, 8723043]]);
 });
 
 test("10.20's lobby is Season X's", () => {
   assert.ok(activeEventFlags(v1020).includes(lobbySeason10));
-  assert.deepEqual(eventCard("seasonXLobby").ranges, [[7658179, 8569414]]);
+  assert.deepEqual(eventCard("seasonXLobby").ranges, [[7658179, 8723043]]);
   assert.equal(lobbyFor(v1020)?.stage, "seasonx");
 });
 
@@ -222,7 +222,7 @@ test("10.20's The Long Road Home: EventFlag.Season10.Phase2, its first quest and
     assert.deepEqual(longRoadHomeEventQuests(), []);
     assert.equal(hitTheRoadTheater().fixedMissions.some(({ missionGenerator }) => missionGenerator === longRoadHomeGenerator), false);
   });
-  assert.deepEqual(eventCard("longRoadHome").ranges, [[8456527, 8569414]]);
+  assert.deepEqual(eventCard("longRoadHome").ranges, [[8456527, 8723043]]);
 });
 
 test("10.20's Save the World pickaxes: quest login gives the chain, a player past Stonewood's first defense gets the pickaxes in Battle Royale", async () => {

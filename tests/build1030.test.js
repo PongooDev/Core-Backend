@@ -59,7 +59,7 @@ test("10.30 is CL-8569414 on its own data, Season X's Battle Pass as 10.20's", (
   assert.equal(dataBuild(v1030), v1030);
   assert.equal(dataBuild(v1020), v1020, "10.20 keeps its own data");
   assert.equal(releasedOn(v1030), Date.UTC(2019, 8, 11));
-  assert.equal(seasonName(10), "Season X (10.00 – 10.30)");
+  assert.equal(seasonName(10), "Season X (10.00 – 10.31)");
   const season = inBuild(v1030, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [10, "BRSeason10", 100]);
   assert.deepEqual(season.bookPaidRewards, inBuild(v1020, athenaSeason).bookPaidRewards, "AthenaSeason10's tiers are 10.20's");
@@ -92,8 +92,8 @@ test("10.30's Urgent Missions: 10.20's six and Summer Slurp from 12 to 18 Septem
     assert.deepEqual(types("2019-09-12T12:00:00Z", v1020), [], "10.20 as it was");
     assert.equal(inBuild(v1030, () => eventDaysOf(urgentMission7, at("2019-09-15T12:00:00Z"))), 3);
   });
-  assert.deepEqual(season4Flag(urgentMission7).builds, [8569414, 8569414]);
-  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8569414]);
+  assert.deepEqual(season4Flag(urgentMission7).builds, [8569414, 8723043]);
+  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8723043]);
   assert.deepEqual(eventCard("urgentMissions1030").ranges, [[8569414, 8569414]]);
   assert.deepEqual(eventCard("urgentMissions1020").ranges, [[8456527, 8456527]]);
 });
@@ -113,7 +113,7 @@ test("10.30's A Meteoric Rise: from 14 September, given at the quest login to Ba
     assert.deepEqual(types("2019-10-12T12:00:00Z"), [s10Mystery, mysteryCalendarEvent]);
     assert.deepEqual(types("2019-09-14T12:00:00Z", v1020), [], "10.20 hasn't it");
   });
-  assert.deepEqual(eventCard("mystery1030").ranges, [[8569414, 8569414]]);
+  assert.deepEqual(eventCard("mystery1030").ranges, [[8569414, 8723043]]);
 
   // The replay's lap stands at 20 September today.
   const start = new Date(Date.now() - 50 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -138,7 +138,7 @@ test("10.30 keeps the Welcome to Pandora Challenges on their dates", () => {
     assert.deepEqual(types("2019-08-28T12:00:00Z"), [s10Oak, oakCalendarEvent]);
     assert.deepEqual(types("2019-09-11T12:00:00Z"), []);
   });
-  assert.deepEqual(season4Flag(s10Oak).builds, [8456527, 8569414]);
+  assert.deepEqual(season4Flag(s10Oak).builds, [8456527, 8723043]);
 });
 
 test("10.30's lobby: Season X's flag, and the stage from the dynamic backgrounds section instead of the lobby one", () => {
@@ -219,7 +219,7 @@ test("Save the World on 10.30: Penny's and Cloaked Star's second runs in weeks 7
     });
   });
   assert.ok(activeEventFlags(v1030).includes(season10Phase2));
-  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 8569414]]);
+  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 8723043]]);
 });
 
 test("10.30 answers the social ban service: no ban", async () => {

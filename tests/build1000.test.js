@@ -55,8 +55,8 @@ test("10.00 is two builds, both 10.00, on CL-7704164's data: Season X", () => {
   assert.equal(dataBuild(v941), v941, "9.41 keeps its own data");
   assert.equal(releasedOn(v10000), Date.UTC(2019, 7, 1));
   assert.equal(releasedOn(v1000), Date.UTC(2019, 7, 6));
-  assert.equal(seasonName(10), "Season X (10.00 – 10.30)");
-  assert.equal(buildOfSeason(10), "8569414", "10.30 is Season X's newest data");
+  assert.equal(seasonName(10), "Season X (10.00 – 10.31)");
+  assert.equal(buildOfSeason(10), "8723043", "10.31 is Season X's newest data");
   for (const build of [v1000, v10000]) {
     const season = inBuild(build, athenaSeason);
     assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [10, "BRSeason10", 100]);
@@ -121,7 +121,7 @@ test("10.00's lobby is Season X's; Season 9's lobby ends with 9.41", () => {
     assert.equal(flags.includes(urgentMission1), false, "only by its dates");
   }
   assert.equal(activeEventFlags(v941).includes(lobbySeason10), false);
-  assert.deepEqual(eventCard("seasonXLobby").ranges, [[7658179, 8569414]]);
+  assert.deepEqual(eventCard("seasonXLobby").ranges, [[7658179, 8723043]]);
 });
 
 test("the Urgent Missions: B.R.U.T.E. Squad from 2 August, Shootout At Sundown from 8 to 15 August, a quest a day", () => {
@@ -143,7 +143,7 @@ test("the Urgent Missions: B.R.U.T.E. Squad from 2 August, Shootout At Sundown f
   withConfig({ ...seasonX, season4Flags: { overrides: { [urgentMission2]: "off" } } }, () => {
     assert.deepEqual(inBuild(v1000, () => urgentMissionsFlagsNow(at("2019-08-10T12:00:00Z"))), [], "switched off, never");
   });
-  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8569414]);
+  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8723043]);
 });
 
 test("Season X's map: Dusty Depot's lab stage by stage, Tilted Town from 6 August, on 10.00 only", () => {

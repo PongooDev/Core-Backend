@@ -219,7 +219,10 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // 28 more (Vulture, Sledge, Hard Charger, Aeronaut and their sets, Llama Conga, Jitterbug, Hang on, Tsssss, Llama Beat,
 // four wraps), 874 of the 1,017; 10.30 (CL-8569414) 56 more (Guaco, Sizzle Sgt., Moxie, Payback, Limelight, Hotwire, PJ
 // Pepperoni, Slumber, Sureshot, Toxic Tagger, Street Striker, Starlie, Swamp Stalker, Catastrophe named in its data, Rage
-// Quit, Pizza Party, Taco Time, Wiggle Wild...), 930 of the 1,017; the earlier builds keep theirs.
+// Quit, Pizza Party, Taco Time, Wiggle Wild...), 930 of the 1,017; 10.31 (CL-8723043) Fortnite X Batman's (Catwoman Comic
+// Book Outfit, Cat's Claws, Batglider, Whipcrack, Bat Signal, Caped Crusader: placeholder names in its data, matched by their
+// assets), 955 of the 1,017; 13 August's Brush Your Shoulders, whose tile names it in "<small>", is now matched on every
+// Season X build; each build is served only the items its own data has.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

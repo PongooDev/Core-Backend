@@ -1,10 +1,10 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows, mysteryCalendarEvent, oakCalendarEvent, urgentMission1CalendarEvent,
-  urgentMission2CalendarEvent, urgentMission3CalendarEvent, urgentMission4CalendarEvent, urgentMission5CalendarEvent, urgentMission6CalendarEvent,
-  urgentMission7CalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, s10Mystery, s10Oak, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
-  urgentMission5, urgentMission6, urgentMission7 } from "./events.js";
+import { blackMondayCalendarEvent, datedEvent, datedParts, datedSettings, datedWindows, mysteryCalendarEvent, oakCalendarEvent,
+  urgentMission1CalendarEvent, urgentMission2CalendarEvent, urgentMission3CalendarEvent, urgentMission4CalendarEvent, urgentMission5CalendarEvent,
+  urgentMission6CalendarEvent, urgentMission7CalendarEvent, urgentMission8CalendarEvent } from "./datedflags.js";
+import { currentEventsConfig, lteBlackMonday, s10Mystery, s10Oak, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3,
+  urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8 } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 // Season X's (10.00: CL-7658179, Update v10.00, and CL-7704164, Content Update v10.00, whose data both play on) dated
@@ -32,24 +32,33 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // 10.30 (CL-8569414) adds Schedule_BR_S10_Daily_Week07 (QuestBundle_BR_S10_Daily_Week07, "Summer Slurp",
 // EventFlag.Season10_UrgentMission_7, the Summer Slurp loading screen at seven), and plays all seven on its own dates
 // (events/datedflags.js urgentMissions1030).
+//
+// 10.31 (CL-8723043) adds Schedule_BR_S10_Daily_Week08 (QuestBundle_BR_S10_Daily_Week08, EventFlag.Season10_UrgentMission_8,
+// the Gothic loading screen, LSID_172_S10Cumulative08, at three), and plays all eight on its own dates (events/datedflags.js
+// urgentMissions1031).
 export const urgentMissionsEvent = datedEvent("urgentMissions1000");
 export const urgentMissions1010Event = datedEvent("urgentMissions1010");
 export const urgentMissions1020Event = datedEvent("urgentMissions1020");
 export const urgentMissions1030Event = datedEvent("urgentMissions1030");
+export const urgentMissions1031Event = datedEvent("urgentMissions1031");
 const urgentMissions1010Build = 7955722;
 const urgentMissions1020Build = 8456527;
 const urgentMissions1030Build = 8569414;
-// The build's own Urgent Missions event (10.30's seven from its CL on, 10.20's six, 10.10's four, 10.00's two before).
-export const urgentMissionsEventOf = (changelist = currentBuild()) => Number(changelist) >= urgentMissions1030Build ? urgentMissions1030Event
+const urgentMissions1031Build = 8723043;
+// The build's own Urgent Missions event (10.31's eight from its CL on, 10.30's seven, 10.20's six, 10.10's four, 10.00's two
+// before).
+export const urgentMissionsEventOf = (changelist = currentBuild()) => Number(changelist) >= urgentMissions1031Build ? urgentMissions1031Event
+  : Number(changelist) >= urgentMissions1030Build ? urgentMissions1030Event
   : Number(changelist) >= urgentMissions1020Build ? urgentMissions1020Event
     : Number(changelist) >= urgentMissions1010Build ? urgentMissions1010Event : urgentMissionsEvent;
 const dayMs = 24 * 60 * 60 * 1000;
 const missionSteps = { [urgentMission1]: "mission1", [urgentMission2]: "mission2", [urgentMission3]: "mission3", [urgentMission4]: "mission4",
-  [urgentMission5]: "mission5", [urgentMission6]: "mission6", [urgentMission7]: "mission7" };
+  [urgentMission5]: "mission5", [urgentMission6]: "mission6", [urgentMission7]: "mission7",
+  [urgentMission8]: "mission8" };
 const missionCalendarEvents = { [urgentMission1]: urgentMission1CalendarEvent, [urgentMission2]: urgentMission2CalendarEvent,
   [urgentMission3]: urgentMission3CalendarEvent, [urgentMission4]: urgentMission4CalendarEvent,
   [urgentMission5]: urgentMission5CalendarEvent, [urgentMission6]: urgentMission6CalendarEvent,
-  [urgentMission7]: urgentMission7CalendarEvent };
+  [urgentMission7]: urgentMission7CalendarEvent, [urgentMission8]: urgentMission8CalendarEvent };
 
 export function urgentMissionsStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const entry = season4Flag(urgentMission1);
@@ -115,10 +124,17 @@ export function urgentMissionDay(flag, now = new Date(), changelist = currentBui
 // Grove's Rift Zones have no calendar name either. Its one select, BP_CalendarDynamicPOI_VLB_Rkt, turns on
 // Athena_Warehouse_001_5x9_Rkt_a (StartDisabled) for RKT_Final; no source dates it on 10.30 (🟡), so nothing serves it and
 // 10.30 has no map event.
+//
+// 10.31 (CL-8723043): its Athena_POI_Foundations keeps 10.30's rocket select and adds BP_CalendarDynamicPOISelect_2 again,
+// now Gotham City (Update v10.31: "a Rift Zone has turned Tilted Town into Gotham City!"): key RBBMS turns on
+// LF_Athena_POI_50x53_RBBM over Tilted Town's LF_Athena_POI_50x53_RBWW, its DefaultFoundation. It is served on the Fortnite
+// Wiki's dates (events/datedflags.js riftZones1031).
 export const riftZonesEvent = datedEvent("riftZones1000");
 export const riftZones1010Event = datedEvent("riftZones1010");
 export const riftZones1020Event = datedEvent("riftZones1020");
-const riftZonesEvents = { 7658179: riftZonesEvent, 7704164: riftZonesEvent, 7955722: riftZones1010Event, 8456527: riftZones1020Event };
+export const riftZones1031Event = datedEvent("riftZones1031");
+const riftZonesEvents = { 7658179: riftZonesEvent, 7704164: riftZonesEvent, 7955722: riftZones1010Event, 8456527: riftZones1020Event,
+  8723043: riftZones1031Event };
 
 export function riftZonesStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = riftZonesEvents[Number(changelist)];
@@ -137,8 +153,8 @@ export function riftZonesStates(now = new Date(), changelist = currentBuild(), c
 // Mayhem wrap (Wrap_132_BarbequeLarry), the challenges' own rewards the Psycho and Crunk Bunny sprays and the Vault banner.
 // The schedule is given at the quest login while its flag is served (profiles/athena.js settleEventSchedules), and the
 // calendar serves the flag on its dates (events/datedflags.js pandora1020), the admin's times, or off; its switch serves
-// it always or never (events/season4flags.js). 10.30's (CL-8569414) paks keep the schedule and its flags, so 10.30 plays it on
-// the same dates.
+// it always or never (events/season4flags.js). 10.30's (CL-8569414) and 10.31's (CL-8723043) paks keep the schedule and its
+// flags, so they play it on the same dates.
 export const pandora1020Event = datedEvent("pandora1020");
 export const pandora1020Build = 8456527;
 
@@ -167,7 +183,8 @@ export const pandora1020FlagsNow = (now = new Date(), changelist = currentBuild(
 // Token:athena_s10_mystery at seven. AthenaSeason10's Battle Pass rewards don't name the schedule, so the quest login gives
 // it while its flag is served and the account has the Battle Pass (profiles/athena.js settleEventSchedules); the calendar
 // serves the flag on its dates (events/datedflags.js mystery1030), the admin's times, or off; its switch serves it always
-// or never (events/season4flags.js).
+// or never (events/season4flags.js). 10.31 (CL-8723043) keeps it, its quests now marked bRequiresBattlePass, on the same
+// dates.
 export const mystery1030Event = datedEvent("mystery1030");
 export const mysterySchedule = "season10_schedule_mysterymission";
 
@@ -185,3 +202,30 @@ export function mystery1030States(now = new Date(), changelist = currentBuild(),
 
 export const mystery1030FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (mystery1030States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// Fortnite X Batman's Welcome to Gotham City Challenges (10.31, CL-8723043). Update v10.31: "As part of the Fortnite X Batman
+// crossover, a Rift Zone has turned Tilted Town into Gotham City!"; the Fortnite Wiki's Welcome to Gotham City Challenges,
+// "available from September 21st 2019". 10.31's paks have Athena/Items/ChallengeBundleSchedules/Season10/
+// Season10_Schedule_Event_BlackMonday (ChallengeCategory.Event, EventName EventFlag.LTE_BlackMonday, CalendarEventName
+// CalendarEvent_Season10_BlackMonday, CleanUpOnBundleCompletion), whose one bundle, QuestBundle_Event_BlackMonday, gives its
+// six challenges with it (Athena/Items/Quests/LTE/BlackMonday: Explosive Batarang damage, Bat Signals, the Batman Grapnel
+// Gun, Joker gas canisters...); LSID_178_BlackMonday at two, BannerToken_005_BlackMonday with SPID_159_BlackMonday01 at four,
+// Glider_ID_177_BlackMondayFemale (the Catwing) at all six. The schedule is given at the quest login while its flag is served
+// (profiles/athena.js settleEventSchedules), and the calendar serves the flag on its dates (events/datedflags.js
+// blackMonday1031), the admin's times, or off; its switch serves it always or never (events/season4flags.js).
+export const blackMonday1031Event = datedEvent("blackMonday1031");
+
+export function blackMonday1031States(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const entry = season4Flag(lteBlackMonday);
+  if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const { off, on } = season4Overrides(changelist, config);
+  const nowMs = now.getTime();
+  const windows = datedWindows(blackMonday1031Event, datedSettings(config).blackMonday1031, nowMs,
+    seasonMoment(now, null, blackMonday1031Event.season).getTime());
+  const skipped = new Set([...off, ...on]);
+  if (skipped.has(lteBlackMonday)) skipped.add(blackMondayCalendarEvent);
+  return datedParts(windows, nowMs, blackMonday1031Event.parts, skipped);
+}
+
+export const blackMonday1031FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  (blackMonday1031States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);

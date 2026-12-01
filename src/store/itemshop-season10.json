@@ -1,5 +1,5 @@
 {
- "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> 2019 pages (fortnite.weirdgloop.org, ?action=raw; August 1st 2019 - October 12th 2019, Season X whole run, 73 days; a day split in two pages (August 14, August 27, September 11, September 21, September 26, October 9) from its Part 1, the shop at UTC midnight), read 2026-11-30, the items and prices as charged that day (featured = the wiki featured tiles, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back). Each item is matched to 10.30's (CL-8569414) data, else 10.20's (CL-8456527), else 10.10's (CL-7955722), else 10.00's (CL-7704164), by its display name and type (an Emote never to an emoticon, spray or toy of the same name); items none has are left out (the later updates' cosmetics: Catwoman, Stoneheart...), 930 of the 1,017 the pages list; each build is served only the items its own data has.",
+ "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> 2019 pages (fortnite.weirdgloop.org, ?action=raw; August 1st 2019 - October 12th 2019, Season X whole run, 73 days; a day split in two pages (August 14, August 27, September 11, September 21, September 26, October 9) from its Part 1, the shop at UTC midnight), read 2026-11-30, the items and prices as charged that day (featured = the wiki featured tiles, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back). Each item is matched to 10.31's (CL-8723043) data, else 10.30's (CL-8569414), else 10.20's (CL-8456527), else 10.10's (CL-7955722), else 10.00's (CL-7704164), by its display name and type (an Emote never to an emoticon, spray or toy of the same name; a name's <small> markup dropped; 10.31's Fortnite X Batman cosmetics, whose names in its data are placeholders (Set_01_*), by their assets: Catwoman Comic Book Outfit CID_530_Athena_Commando_F_BlackMonday, Cat's Claws Pickaxe_ID_276_BlackMondayFemale1H, Batglider Glider_ID_178_BlackMondayMale, Whipcrack EID_BlackMondayFemale, Bat Signal EID_BlackMondayMale, Caped Crusader MusicPack_030_BlackMonday); items none has are left out (the later updates' cosmetics: Stoneheart, Ruby, The Paradigm...; bundles), 955 of the 1,017 the pages list; each build is served only the items its own data has.",
  "days": [
   {
    "date": "2019-08-01",
@@ -1042,6 +1042,10 @@
     [
      "AthenaCharacter:cid_290_athena_commando_f_bluebadass",
      1200
+    ],
+    [
+     "AthenaDance:eid_dustoffshoulders",
+     200
     ],
     [
      "AthenaCharacter:cid_242_athena_commando_f_bullseye",
@@ -4267,21 +4271,107 @@
   },
   {
    "date": "2019-09-22",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaDance:eid_blackmondayfemale_6ho4l",
+     300,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1200,
+     {
+      "banner": "CollectTheSet"
+     }
+    ]
+   ],
    "daily": [
     [
      "AthenaDance:eid_alien",
      500
     ],
     [
+     "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
+     200
+    ],
+    [
      "AthenaCharacter:cid_016_athena_commando_f",
      800
+    ],
+    [
+     "AthenaDance:eid_blackmondaymale_e0vsb",
+     300
     ]
    ]
   },
   {
    "date": "2019-09-23",
    "featured": [
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1200,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaDance:eid_blackmondayfemale_6ho4l",
+     300,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaDance:eid_blackmondaymale_e0vsb",
+     300,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
+     200,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaCharacter:cid_482_athena_commando_f_pizzapit",
      1200
@@ -4400,6 +4490,53 @@
      1200,
      {
       "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1500,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
+     800,
+     {
+      "tile": 4,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1200,
+     {
+      "tile": 4,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaDance:eid_blackmondayfemale_6ho4l",
+     300,
+     {
+      "tile": 4,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaDance:eid_blackmondaymale_e0vsb",
+     300,
+     {
+      "tile": 4,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
+     200,
+     {
+      "tile": 4,
       "banner": "CollectTheSet"
      }
     ]
@@ -5786,6 +5923,53 @@
      500,
      {
       "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1500,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
+     800,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1200,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaDance:eid_blackmondayfemale_6ho4l",
+     300,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaDance:eid_blackmondaymale_e0vsb",
+     300,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
+     200,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
      }
     ]
    ],
