@@ -369,7 +369,10 @@ const tileFrom710Of = {
 };
 // Season X's default-mode tiles from 10.00 (CL-7658179) on.
 const tileFrom1000Of = { Playlist_DefaultSolo: "10BR_Launch_ModeTiles_Solo", Playlist_DefaultDuo: "10BR_Launch_ModeTiles_Duos", Playlist_DefaultSquad: "10BR_Launch_ModeTiles_Squad" };
-const expectedTile = (name, build) => (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
+// Chapter 2 Season 1's from 11.00 (CL-9562734, both CLs): the page of 7 December 2019 (the only capture after the season began).
+const tileFrom1100Of = { Playlist_DefaultSolo: "11BR_Launch_ModeTiles_Solo", Playlist_DefaultDuo: "11BR_Launch_ModeTiles_Duos", Playlist_DefaultSquad: "11BR_Launch_ModeTiles_Squad" };
+const expectedTile = (name, build) => (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
+  ?? (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name];
 // No tile of Epic's: Sky Supply and Impact never ran, 6.10's glider redeploy defaults no page names, the tournaments' playlists
 // take their tile from tournamentinformation, and 7.30's Party at Pleasant Park's only tile on Epic's pages is a later event's.
@@ -384,6 +387,18 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   "Playlist_ShowdownTournament_Trios",
   // 9.00's Trios and 10.00's Arena Trios: no tile of Epic's recorded.
   "Playlist_Trios", "Playlist_ShowdownAlt_Trios"];
+test("11.00's default modes (both CLs) show Chapter 2's tiles, Season X's stay on 10.x", () => {
+  const sha = { Playlist_DefaultSolo: "867508f824d65b998c1e11180306eeb720b1aa11", Playlist_DefaultDuo: "b73da22f5ef25695bd78814e0c708253a2cfd66b",
+    Playlist_DefaultSquad: "4bca2b25311bd5b8c6bd4a4aa32b2bfa2fadbf78" };
+  for (const [name, hash] of Object.entries(sha)) {
+    for (const build of ["9562734", "9603448"]) assert.match(epicPlaylistImageOf(name, build), new RegExp(String.raw`/v94/11BR_Launch_ModeTiles_\w+-1024x512-${hash}\.jpg$`), `${build} ${name}`);
+    for (const build of ["7658179", "7955722", "9380822"]) assert.match(epicPlaylistImageOf(name, build), /\/v94\/10BR_Launch_ModeTiles_/, `${build} ${name}`);
+  }
+  const byName = new Map(playlistInformationFor("9562734").playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
+  assert.equal(byName.get("Playlist_Respawn_24"), epicPlaylistImageOf("Playlist_Respawn_24", "9380822"));
+  assert.equal(byName.get("Playlist_PlaygroundV2"), epicPlaylistImageOf("Playlist_PlaygroundV2", "9380822"));
+});
+
 const tileBuilds = Object.keys(buildVersions).filter((build) => Number(build) >= Number(v40));
 const pageTiles = (build) => {
   const page = contentPage(undefined, undefined, build);

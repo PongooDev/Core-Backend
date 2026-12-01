@@ -398,9 +398,26 @@ const epicPlaylistImagesFrom1000 = {
   Playlist_DefaultSquad: `${v94}/10BR_Launch_ModeTiles_Squad-1024x512-4cc69a8feaab758fd9e254f3aca5479e0851d2f4.jpg`
 };
 const playlistImages1000Build = 7658179;
+// Chapter 2 Season 1's own tiles for the default modes (11.00, CL-9562734 and CL-9603448): the 11BR_Launch_ModeTiles_Solo,
+// _Duos and _Squad of Epic's fortnite-game page, the only capture the Wayback Machine holds from after the season began
+// (7 December 2019 19:39 UTC, ?lang=es; the CDX of the host, the page's path and its prefix, searched 2026-12-01 for
+// 14 October 2019 to 1 April 2020: that one page and none other; playlistinformation lastModified 2019-11-27). The earlier
+// capture (13 October 2019, theEndTile's) still names Season X's 10BR_Launch tiles. The 7 December page names Trios' tile
+// too (11BR_Launch_ModeTiles_Trios); 11.00's lobby has no Trios mode. Its Playlist_Respawn_24 (Team Rumble) and
+// Playlist_PlaygroundV2 (Creative) keep the BR06_ModeTile_TDM and CM_LobbyTileArt tiles above, as the same page names
+// them; its Playground is Playlist_Creative_PlayOnly (_40) with BR_LTM-Tile_Playground, the tile Playlist_Playground has
+// here. Each default-mode tile on Epic's CDN, checked 2026-12-01: 200, image/jpeg, 46,169, 51,013 and 80,009 bytes, the
+// hash in each name the file's SHA-1. One capture only, so both 11.00 CLs take it.
+const epicPlaylistImagesFrom1100 = {
+  Playlist_DefaultSolo: `${v94}/11BR_Launch_ModeTiles_Solo-1024x512-867508f824d65b998c1e11180306eeb720b1aa11.jpg`,
+  Playlist_DefaultDuo: `${v94}/11BR_Launch_ModeTiles_Duos-1024x512-b73da22f5ef25695bd78814e0c708253a2cfd66b.jpg`,
+  Playlist_DefaultSquad: `${v94}/11BR_Launch_ModeTiles_Squad-1024x512-4bca2b25311bd5b8c6bd4a4aa32b2bfa2fadbf78.jpg`
+};
+const playlistImages1100Build = 9562734;
 // Epic's picture of a playlist on a build's page (any build's for none).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName] ?? null;
 
 // The border Epic's page gave a playlist's tile (playlistinformation special_border, 5.40 on): The Getaway's High Stakes one.
