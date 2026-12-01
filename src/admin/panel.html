@@ -10183,6 +10183,28 @@ Each starts active; quests the account already has are left as they are.`, {
             rerender(api("/admin/api/creative/featured", { codes }), codes.length ? `Featured: ${codes.join(", ")}` : "The rifts load the week's suggested islands");
           }, "primary")));
 
+      // 10.40's Creative island LTMs (Core-Backend #466): the published islands each play-only playlist loads.
+      const ltmIslandRows = (view.ltmIslands ?? []).map((ltm) => {
+        const codes = el("input", { class: "field mono", value: ltm.codes.map((code) => code.mnemonic).join(", "), placeholder: "1234-5678-9012",
+          list: "creative-ltm-island-codes", style: "width:240px;", "aria-label": `${ltm.name} island codes` });
+        return el("tr", {},
+          el("td", {}, el("div", { text: ltm.name }), el("div", { class: "muted mono", style: "font-size:11px;", text: ltm.playlistName })),
+          el("td", { text: ltm.teams }),
+          el("td", {}, el("div", { class: "actions", style: "gap:6px; flex-wrap:nowrap;" }, codes,
+            btn("Save", () => rerender(api("/admin/api/creative/ltm-islands", { playlistName: ltm.playlistName, codes: codes.value.split(/[\s,]+/).filter(Boolean) }),
+              codes.value.trim() ? `${ltm.name} loads ${codes.value.trim()}` : `${ltm.name} has no island and isn't offered`), "ghost small")),
+            ltm.codes.length ? el("div", { class: "muted", style: "font-size:11px;", text: ltm.codes.map((code) => `${code.mnemonic} ${code.title ?? "(unpublished)"}${code.active ? "" : " (off)"}`).join(" · ") }) : null),
+          el("td", {}, !ltm.codes.length ? chip("No island") : ltm.enabled ? chip("On", "good") : chip("Off (Matchmaking)")));
+      });
+      const ltmIslandsSection = el("section", { class: "panel", style: "margin-top:16px;" },
+        el("div", { class: "panel-head" }, el("h2", { text: "Creative island modes (10.40)" }),
+          chip(`${(view.ltmIslands ?? []).filter((ltm) => ltm.codes.length).length} with an island`, "sky")),
+        el("p", { class: "note", style: "margin:0;", text: "10.40's Creative play-only playlists (Zone Wars, Junkyard Juke, World Run, Prop Hunt, Creative Team Battle and the others) each load a creator's island by its code, which Epic's servers took from the hotfix (PlaylistCuratedContent). Their islands aren't in the game files, so import an island file into a player's island (Players, Creative tab), publish it (Publish a player's island, above) and set its code here. Zone Wars' random queues pick one of their codes each match; the others load the first. A playlist without an island isn't offered; with one, turn it on with its switch on the Matchmaking page (Zone Wars also follows Original dates, 27 September to 6 October). A gameserver reads the codes as it starts." }),
+        el("div", { class: "table-wrap", style: "margin-top:12px;" }, el("table", {},
+          el("thead", {}, el("tr", {}, ["Mode", "Teams", "Island codes", "Status"].map((text) => el("th", { text })))),
+          el("tbody", {}, ltmIslandRows))),
+        el("datalist", { id: "creative-ltm-island-codes" }, view.links.map((link) => el("option", { value: link.mnemonic, label: link.title }))));
+
       // The Creative lobby's FEATURED CREATIONS panel (7.40+, Core-Backend #453): the content page's creativeFeatures.
       const featureImageSrc = (value) => (/^https?:\/\/\S+$/i.test(value) || /^\/content\/api\/news-images\/[0-9a-f]{32}\.(png|jpg)$/.test(value) ? value : "");
       const featureRows = (view.creativeFeatures ?? []).map((feature) => ({ ...feature }));
@@ -10343,7 +10365,7 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", {}, el("h1", { text: "Creative" }),
             el("div", { class: "muted", text: "Published islands, their codes and the hub's featured rifts (7.10 and later). A player's own islands, saves and backups are on their page, Creative tab." })),
           el("div", { class: "actions" }, btn("Refresh", showCreative, "ghost"))),
-        earlyAccessSection, featuredSection, creationsSection, suggestionSection, publishSection, linksSection);
+        earlyAccessSection, featuredSection, creationsSection, suggestionSection, publishSection, linksSection, ltmIslandsSection);
     }
 
     // A player's Creative islands (the Players page's Creative tab): saves, the in-game backup, the admin's backups.

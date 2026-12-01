@@ -2416,7 +2416,8 @@ export function adminRoutes(context) {
       // The other event queues (Core-Backend #190, #191) and 3.5.1's playlists (#257), with their teams on the last build
       // that has them (the matchmaking's, playlistTeamsOf; 100 teams of 4 for one it doesn't know).
       ...schedule.list.filter((ltm) => ltm.id !== "fiftyFifty" && ltm.id !== "shootingTest").map((ltm) => {
-        const teams = playlistTeamsOf(`${ltm.lastBuild}:0:NA:${ltm.playlistId}`, ltm.lastBuild) ?? { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 };
+        // 10.40's Creative island LTMs (#466) share PlaylistId 35: their own assets' teams.
+        const teams = ltm.playlistTeams ?? playlistTeamsOf(`${ltm.lastBuild}:0:NA:${ltm.playlistId}`, ltm.lastBuild) ?? { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 };
         return {
           id: ltm.id,
           name: ltm.name351 ? `${ltm.name} / ${ltm.name351}` : ltm.name,

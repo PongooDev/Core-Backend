@@ -444,7 +444,7 @@ export const eventCards = [
     flags: ["EventFlag.LTE_S10_Overtime", "CalendarEvent_Season10_Overtime"] },
   { id: "zoneWars1040", kind: "dated", dated: "zoneWars1040", seasons: [10], name: "Zone Wars Challenges", builds: "10.40", ranges: [[9380822, 9380822]],
     key: "zoneWars", endOfKey: true, startLabel: "The challenges start", endLabel: "The challenges end",
-    about: "The Zone Wars Challenges (BundleSchedule_Event_ZebraWallet): play Zone Wars matches, eliminations, assault rifle and shotgun damage, healing and building in Zone Wars; all six for the Starcrest Shift back bling and its style. Epic's dates: 27 September (8 AM ET) to 6 October 2019. The Zone Wars LTMs themselves are the creators' islands, which Core doesn't serve.",
+    about: "The Zone Wars Challenges (BundleSchedule_Event_ZebraWallet): play Zone Wars matches, eliminations, assault rifle and shotgun damage, healing and building in Zone Wars; all six for the Starcrest Shift back bling and its style. Epic's dates: 27 September (8 AM ET) to 6 October 2019. The Zone Wars LTMs themselves are the creators' islands: on 10.40 they are offered once an imported island's code is set for them (Creative page).",
     flags: ["EventFlag.LTM_ZebraWallet", "CalendarEvent_Season10_ZebraWallet"] },
   // 10.40's The End (events/theend.js).
   { id: "theEnd", kind: "dated", dated: "theEnd", seasons: [10], name: "The End (live event)", builds: "10.40", ranges: [[9380822, 9380822]],

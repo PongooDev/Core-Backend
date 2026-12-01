@@ -148,7 +148,8 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // (Playlist_Gungame_Reverse: the CDN's only gun game tile is 9.30's 14 Days of Summer 09BR_14DoS_LTM_GunGame_ModeTile),
   // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
   // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
-  assert.deepEqual(without, [
+  // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one).
+  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), [
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
     "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Music_Highest",

@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../../json-file.js";
+import { creativeIslandLtms1040, creativeLtmCodes, hasLtm } from "../../events/ltms.js";
 import { log } from "../../log.js";
 
 // Published Creative islands (PongooDev/CoreV2#488): the links service's links of type Creative:Island, each a copy of a
@@ -309,12 +310,32 @@ export function sanitizeFeatured(list) {
 //   Battle Royale rifts by the bus (PG_Island_GroupMaster_BR_Portals: Sunny Steps and the others, each skydiving onto
 //   its part of the island), BR_Portals_Disabled their closed copy. With neither the pads stay empty
 //   (PongooDev/CoreV2#654). Only Epic's hotfix set it; the gameserver streams the flag's levels.
+// - PlaylistCuratedContent (10.40 CL-9380822 +0x980; the member is in 9.10 and later): each Creative island LTM's codes by
+//   its PlaylistName (events/ltms.js creativeIslandLtms1040, Core-Backend #466). The playlist's island volume loads the
+//   playlist's first code (Zone Wars' random queues a random one) as it begins play (10.40 0xffff800893DE5670), the link
+//   answered here as any island code's. Only the codes the admin set that are still active links go in; the whole map is
+//   written each time (a TMap's config value is imported whole), so a removed code leaves it. Only builds that have such
+//   an LTM get the line.
 export const creativeLinksBuild = 4667333;
 export const playlistConditionalFlagsBuild = 6165369;
-export function creativeRuntimeOptions(build, islandLinks) {
+const quoted = (text) => `"${text}"`;
+export function playlistCuratedContent(build, islandLinks, settingsValue) {
+  const playlists = creativeIslandLtms1040.filter((ltm) => hasLtm(ltm.id, build));
+  if (!playlists.length) return [];
+  const isActive = (code) => {
+    const link = islandLinks?.get?.(code);
+    return Boolean(link && link.active !== false && fs.existsSync(islandLinks.fileOf(link)));
+  };
+  const entries = playlists.map((ltm) => [ltm.playlistName, creativeLtmCodes(ltm.playlistName, settingsValue).filter(isActive)])
+    .filter(([, codes]) => codes.length)
+    .map(([name, codes]) => `(${quoted(name)},(CuratedLinkCodes=(${codes.map(quoted).join(",")})))`);
+  return [`PlaylistCuratedContent=(${entries.join(",")})`];
+}
+export function creativeRuntimeOptions(build, islandLinks, settingsValue = undefined) {
   if (Number(build) < creativeLinksBuild) return [];
   const featured = islandLinks?.activeFeatured?.() ?? [];
   const conditional = Number(build) >= playlistConditionalFlagsBuild ? ["!PlaylistConditionalFlags=ClearArray", "+PlaylistConditionalFlags=BR_Portals_Enabled"] : [];
   return ["PublishingEnabledForWhitelistedAccounts=true", "bEnableIslandCheckpoints=true", "bEnableIslandCodeEntryOnCuratedPortal=true",
-    "!CuratedLinkCodes=ClearArray", ...featured.map((code) => `+CuratedLinkCodes=${code}`), ...conditional];
+    "!CuratedLinkCodes=ClearArray", ...featured.map((code) => `+CuratedLinkCodes=${code}`), ...conditional,
+    ...playlistCuratedContent(build, islandLinks, settingsValue)];
 }

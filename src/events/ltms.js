@@ -765,8 +765,9 @@ const build1010 = 7955722;
 // v10.40's "In this new playlist, your goal is to reach the end as fast as possible while eliminating all targets along the
 // way"), served from its day to the season's end by its Original dates and off by default (its DefaultGame.ini's lobby is
 // 10.31's, without it), and Creative's ten Playlist_Creative_ZebraWallet_* ("Zone Wars: Colosseum", Desert, Downhill River,
-// Vortex and their party and random queues: the creators' islands through PG_Island_GroupMaster_DirectMatch, as Season X's
-// other Creative LTMs, so not served; their challenges are events/seasonx.js zoneWars1040's). Playlist_Music_Low to _Highest
+// Vortex and their party and random queues: the creators' islands through PG_Island_GroupMaster_DirectMatch, served with
+// 10.40's other Creative play-only playlists once the admin sets an island for them, below; their challenges are
+// events/seasonx.js zoneWars1040's). Playlist_Music_Low to _Highest
 // (321 to 325, two teams of 24 to 50) are now "The End" (Playlist.SpecialEventNoKilling, MusicLoadoutModifier swapped for
 // BigTeamGliderModifier, bForceLTMLoadingScreenBackground): the live event's own playlists (events/theend.js), though
 // BP_NightNight_Scripting plays the event in every Battle Royale playlist but Creative's and Playground's. Epic's page on the
@@ -783,6 +784,84 @@ const combine1040Window = [{ builds: [build1040, build1040], start: "2019-09-25"
 // level, events/eventplaylists.js). The replay's lap ends at 13 October 00:00 UTC, so Original dates alone never reaches it:
 // the event's lock serves it.
 const theEndWindow = [{ builds: [build1040, build1040], start: Date.parse("2019-10-13T17:00:00Z"), end: Date.parse("2019-10-13T18:06:00Z") }];
+// 10.40's Creative play-only playlists (Athena/Playlists/Creative/Creative_PlayOnlyPlaylists, Core-Backend #466): each loads
+// Athena_Playground and PG_Island_GroupMaster_DirectMatch (Zone Wars' _Random and _Random2:
+// PG_Island_GroupMaster_RandomDirectMatch; Creative Team Battle v2: LTM_Base and DirectMatch), whose one island volume's
+// LevelSave has LinkCodeNumberToAutoLoad 0 (RandomDirectMatch's also bLoadRandomLinkCode). None of them bundles its
+// island: the paks have no level or save of the creators' islands, only the playlists, their MissionGen_* (loading screen
+// texts) and Zone Wars' challenges. The island is a published link the server loads by its code, as the hub's featured
+// rifts' are (10.40, image base 0xffff8008929c0000): UFortLevelSaveComponent's BeginPlay (0xffff800893FBFBD0) picks a code
+// with 0xffff800893DE5670, which looks the game state's playlist name up in UFortRuntimeOptions' PlaylistCuratedContent
+// (+0x980, TMap<FString, FFortPlaylistCuratedContent{CuratedLinkCodes}>) and takes CuratedLinkCodes[LinkCodeNumberToAutoLoad]
+// (a random one with bLoadRandomLinkCode); else the game instance's featured islands state's list for the playlist; else
+// the options' own CuratedLinkCodes (the hub's featured rifts' codes); and loads it (0xffff800893FDF250, "Attempting to
+// load plot from mnemonic %s"). So Epic's servers took each LTM's island code from the runtime options. Core can't fetch
+// Epic's creators' islands: an admin imports an island file, publishes it (admin panel, Creative) and sets its code for the
+// playlist (settings creativeLtmIslands; services/links/islands.js creativeRuntimeOptions writes PlaylistCuratedContent).
+// A playlist is on (ltmOn) only while it has such a code, then by its switch (off by default) or Original dates. Each
+// entry's teams are the 10.40 asset's [MaxTeamCount, MaxTeamSize, MaxSquadSize] (matchmaking/service.js teamsOfBucket:
+// they all share PlaylistId 35). Of these, Update v10.40's notes name only Zone Wars, whose playlists 🟡 get the Zone Wars
+// Challenges' dates (events/seasonx.js zoneWars1040: 27 September to 6 October 2019; no source gives the playlists' own).
+// 10.00 to 10.31's copies of Junkyard Juke, Sky Station Showdown, World Run, Echo Point, Knock Town and Vertigo stay
+// unserved.
+const zoneWars1040Window = [{ builds: [build1040, build1040], start: "2019-09-27", end: "2019-10-07" }];
+const creativeIslandLtm = ([suffix, id, name, maxTeamCount, maxTeamSize, maxSquadSize, description, original]) => ({
+  id, name, playlistId: 35, playlistName: `Playlist_Creative_${suffix}`, eventFlag: null, builds: [build1040, build1040], seasons: [10],
+  creativeIsland: true, playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize }, ...(original ? { original } : {}),
+  teams: `${maxTeamCount} Team${maxTeamCount === 1 ? "" : "s"} × ${maxTeamSize}`,
+  description: `${description} A creator's island: playable once an imported island's code is set for it (Creative page; Playlist_Creative_${suffix}, 10.40's).`
+});
+const zoneWars = "a moving end-game storm, randomized full kits, respawning until the storm (Season X's Zone Wars Challenges).";
+export const creativeIslandLtms1040 = [
+  ["BeachAssault", "creativeBeachAssault", "Beach Assault (Creative)", 2, 8, 4, "Prudiz's island: storm the beach defenses."],
+  ["EpicPanda", "creativeEchoPoint", "Echo Point (Creative)", 2, 8, 4, "BluDrive and Tollmolia's island, an LTM Creator Contest top 3."],
+  ["KaleTofu", "creativeKnockTown", "Knock Town (Creative)", 16, 16, 4, "AlanShinohara's island, an LTM Creator Contest top 3."],
+  ["Splf", "creativeVertigo", "Vertigo (Creative)", 12, 12, 4, "DICO's island: shoot the floor out from underneath your opponents."],
+  ["PuppyHugs", "creativePropHunt", "Prop Hunt (Creative)", 2, 8, 4, "Stray Kite's hide and seek: two rounds, switching roles."],
+  ["PuppyHugs_40", "creativePuppyHugs40", "Puppy Hugs 40 (Creative)", 2, 40, 40, "Prop Hunt's 40-player playlist."],
+  ["Vigilante", "creativeDowntownDrop", "Downtown Drop (Creative)", 4, 4, 4, "NotNellaf and Tollmolia's downtown run."],
+  ["Squad_Battle_16_A", "creativeJunkyardJuke", "Junkyard Juke (Creative)", 4, 4, 4, "The Hollywood Game Jam 2019 creators' island for the Creative World Cup."],
+  ["Squad_Battle_16_B", "creativeWorldRun16", "World Run (Creative, 16)", 4, 4, 4, "The Game Jam Hollywood creators' island for the World Cup Creative Finals."],
+  ["Squad_Battle_32_A", "creativeSkyStationShowdown", "Sky Station Showdown (Creative)", 8, 4, 4, "Team Evolve's island from Fortnite Block Party and the Creative World Cup."],
+  ["Squad_Battle_32_B", "creativeWorldRun32", "World Run (Creative, 32)", 8, 4, 4, "The Game Jam Hollywood creators' island for the World Cup Creative Finals."],
+  ["Squad_Battle_8_B", "creativeWorldRun8", "World Run (Creative, 8)", 4, 2, 2, "The Game Jam Hollywood creators' island for the World Cup Creative Finals."],
+  ["ZebraWallet_A", "creativeZoneWarsColosseum", "Zone Wars: Colosseum (Creative)", 16, 16, 4, `Jesgran's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_A2", "creativeZoneWarsColosseumSolo", "Zone Wars: Colosseum (Creative, alone)", 16, 1, 1, `Jesgran's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_D", "creativeZoneWarsDesertSolo", "Zone Wars: Desert (Creative, alone)", 16, 1, 1, `Jotapegame's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_D2", "creativeZoneWarsDesert", "Zone Wars: Desert (Creative)", 16, 16, 4, `Jotapegame's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_DH", "creativeZoneWarsDownhillRiver", "Zone Wars: Downhill River (Creative)", 16, 16, 4, `Enigma's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_DH2", "creativeZoneWarsDownhillRiverSolo", "Zone Wars: Downhill River (Creative, alone)", 16, 1, 1, `Enigma's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_V", "creativeZoneWarsVortex", "Zone Wars: Vortex (Creative)", 16, 16, 4, `Zeroyahero's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_V2", "creativeZoneWarsVortexSolo", "Zone Wars: Vortex (Creative, alone)", 16, 1, 1, `Zeroyahero's Zone Wars: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_Random", "creativeZoneWarsRandom", "Zone Wars (Creative, random island)", 16, 16, 4, `Zone Wars on a random one of its codes each match: ${zoneWars}`, zoneWars1040Window],
+  ["ZebraWallet_Random2", "creativeZoneWarsRandomSolo", "Zone Wars (Creative, random island, alone)", 16, 1, 1, `Zone Wars on a random one of its codes each match: ${zoneWars}`, zoneWars1040Window],
+  ["FFA_v1", "creativeFreeForAll", "Creative Free For All", 16, 1, 1, "Community created free for all games."],
+  ["LTM_v1", "creativeTeamBattle16", "Creative Team Battle (16 teams)", 16, 16, 4, "Community created team battles."],
+  ["TDM_v1", "creativeTeamBattle", "Creative Team Battle", 2, 8, 4, "Community created team battles."],
+  ["TDM_v2", "creativeTeamBattleV2", "Creative Team Battle v2", 2, 8, 4, "Community created team battles, on LTM_Base."],
+  ["LTM_16_2v14", "creative16Player2v14", "Creative 16 Player 2v14", 2, 14, 14, "Two against fourteen."],
+  ["LTM_16_8v8", "creative16Player8v8", "Creative 16 Player 8v8", 2, 8, 8, "Eight against eight."],
+  ["LTM_16_Coop", "creative16PlayerCoop", "Creative 16 Player Co-op", 1, 16, 16, "Sixteen players on one team."],
+  ["LTM_16_FFA", "creative16PlayerFfa", "Creative 16 Player FFA", 16, 1, 1, "Sixteen players, free for all."],
+  ["LTM_40_FFA", "creative40PlayerFfa", "Creative 40 Player FFA", 40, 1, 1, "Forty players, free for all."],
+  ["LTM_40_v1", "creative8SquadBattle", "Creative 8 Squad Battle", 8, 4, 4, "Eight squads of four."],
+  ["LTM_40_v3", "creative8SquadBattle3", "Creative 8 Squad Battle 3", 8, 4, 4, "Eight squads of four."],
+  ["LTM_Solo_1", "creativeSolo1", "Creative Solo 1", 1, 1, 1, "One player."],
+  ["LTM_Solo_2", "creativeSolo2", "Creative Solo 2", 1, 1, 1, "One player."],
+  ["LTM_Solo_3", "creativeSolo3", "Creative Solo 3", 1, 1, 1, "One player."],
+  ["LTM_Squad_1", "creativeSquad1", "Creative Squad 1", 1, 4, 4, "One squad of four."],
+  ["LTM_Squad_FFA_1", "creative4PlayerFfa1", "Creative 4 Player FFA 1", 4, 1, 1, "Four players, free for all."],
+  ["LTM_Squad_FFA_2", "creative4PlayerFfa2", "Creative 4 Player FFA 2", 4, 1, 1, "Four players, free for all."],
+  ["Map_16", "creativeMap16", "Creative Map 16", 16, 16, 16, "A community created map for 16 players."],
+  ["Map_40", "creativeMap40", "Creative Map 40", 40, 40, 4, "A community created map for 40 players."],
+  ["Map_60", "creativeMap60", "Creative Map 60", 60, 60, 4, "A community created map for 60 players."],
+  ["Map_100", "creativeMap100", "Creative Map 100", 100, 100, 4, "A community created map for 100 players."]
+].map(creativeIslandLtm);
+// A Creative island LTM's codes as the admin set them (settings creativeLtmIslands: {<PlaylistName>: [codes]}), [] for none.
+export const creativeLtmCodes = (playlistName, settingsValue) => {
+  const codes = settingsValue?.creativeLtmIslands?.[playlistName];
+  return Array.isArray(codes) ? codes.filter((code) => typeof code === "string" && code) : [];
+};
 // 9.00's rotation (Update v9.00's "Limited Time Mode Rotation"): 🟡 no source gives its days; from 9.00's day to 9.01's.
 const rotation900Window = [{ builds: [build900, build941], start: "2019-05-09", end: "2019-05-15" }];
 // 9.01's Wick's Bounty (below): the Fortnite Wiki's first days, Squads 16 May, Duos 19 May, Solo 20 May 2019; 🟡 no source
@@ -1680,6 +1759,8 @@ export const ltms = [
   { id: "theEnd", name: "The End", playlistId: 323, playlistName: "Playlist_Music_High", eventFlag: null, builds: [build1040, build1040], seasons: [10],
     advertise: "New", original: theEndWindow,
     teams: "2 Teams × 32", description: "This is The End. Season X's and Chapter 1's last live event: the rocket launches from Dusty Depot, the Seven arrive, the meteor hits the Zero Point; no eliminations (Playlist_Music_High, 10.40's)." },
+  // 10.40's Creative play-only playlists (above, Core-Backend #466).
+  ...creativeIslandLtms1040,
   // 9.20 (CL-6822798, Update v9.20, 6 June 2019). Its 177 playlist assets are 9.10's (every one the same asset but
   // Creative's play-only playlists, Downtown Drop's, Playground V2's, the Fortnite_B_*_G, Lite_* and Gungame_Reverse
   // ones, none served) and 12 more: 7.40's Playlist_Sword_Solo, _Duos and _Squads back (335 to 337, the same names, ids
@@ -2062,6 +2143,9 @@ export function ltmOn(id, build, settingsValue = settingsProvider(), now = new D
   const lock = ltmEventLock(build, settingsValue, now);
   if (lock) return id === lock.ltm;
   if (isHeldLtm(id, build)) return heldLtmOn(ltm, settingsValue);
+  // A creator's island LTM (10.40's Creative play-only playlists, #466) needs the admin's island code: without one the
+  // server would load the hub's featured island or nothing.
+  if (ltm.creativeIsland && !creativeLtmCodes(ltm.playlistName, settingsValue).length) return false;
   // A game mode always on where the build has it (7.00's Creative, #375), whatever the settings say.
   if (ltm.alwaysOn || isNewIn(ltm, build)) return true;
   // 6.21's Fortnitemares modes (Core-Backend #354): the Leaky Lake's state, not the dates; off once the Butterfly has
@@ -2107,8 +2191,9 @@ export function ltmFrontEndPlaylists(build, settingsValue = settingsProvider(), 
   if (Number(build) < frontEndPlaylistBuild) return [];
   const seen = new Set();
   // Season 8's Arena (#420) is no FrontEndPlaylistData entry: its tile is the events service's (tournaments/arena.js). A held
-  // playlist (#440) is listed only while it is on, so the build's list is otherwise as before.
-  return ltms.filter((ltm) => ltm.playlistName && !ltm.arena && hasLtm(ltm.id, build) && (!isHeldLtm(ltm.id, build) || ltmOn(ltm.id, build, settingsValue, now))
+  // playlist (#440) or a creator's island LTM (#466) is listed only while it is on, so the build's list is otherwise as before.
+  return ltms.filter((ltm) => ltm.playlistName && !ltm.arena && hasLtm(ltm.id, build)
+    && ((!isHeldLtm(ltm.id, build) && !ltm.creativeIsland) || ltmOn(ltm.id, build, settingsValue, now))
     && !seen.has(ltm.playlistName) && seen.add(ltm.playlistName))
     .map((ltm, index) => ({ name: ltm.playlistName, enabled: ltmOn(ltm.id, build, settingsValue, now),
       priority: shippedPriority[ltm.playlistName] ?? 20 + index, ltm }));
@@ -2234,6 +2319,10 @@ export function ltmSchedule(settingsValue, now = new Date()) {
       // The last build that has it (its teams there: matchmaking/service.js playlistTeamsOf).
       lastBuild: lastBuildOf(ltm.builds),
       teams: ltm.teams,
+      // A Creative island LTM's own teams and the island codes set for it (#466).
+      playlistTeams: ltm.playlistTeams ?? null,
+      creativeIsland: ltm.creativeIsland === true,
+      islandCodes: ltm.creativeIsland ? creativeLtmCodes(ltm.playlistName, settingsValue) : null,
       description: ltm.description,
       enabled: ltm.defaultOn ? modes[ltm.id] !== false : modes[ltm.id] === true,
       // The builds it is new in, where it is on whatever its switch (null for none): "3.2", "3.5.1 and 3.5.2".

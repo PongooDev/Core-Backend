@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import { versionOf } from "../builds/detect.js";
+import { creativeIslandLtms1040, creativeLtmCodes } from "../events/ltms.js";
 import { sendError } from "../errors.js";
 import { log } from "../log.js";
 import { creativeReplayDay, daysUntilIslandsForEveryone, plotItem, plotsOf, setPublishInfo } from "../profiles/creative.js";
@@ -30,6 +31,9 @@ import { createAdminGate } from "./local.js";
 // - The Creative lobby's FEATURED CREATIONS panel (Core-Backend #453): the content page's creativeFeatures ads
 //   (services/content/pages.js creativeFeaturesFor, 7.40+), kept in settings "creativeFeatures", each picture an http(s)
 //   URL or an upload from /admin/api/news/image (admin/routes.js keeps the uploads in use).
+// - 10.40's Creative island LTMs (Core-Backend #466, events/ltms.js creativeIslandLtms1040): the published islands each
+//   playlist loads (settings "creativeLtmIslands", the hotfix's PlaylistCuratedContent). A playlist is offered only while
+//   it has one; its switch is the Matchmaking page's, beside the other modes.
 const invalid = (res, message) => sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", message);
 const notFound = (res, what) => sendError(res, 404, "errors.com.epicgames.common.not_found", `${what} was not found`);
 const backupIdPattern = /^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}$/;
@@ -64,6 +68,11 @@ export function creativeAdminRoutes(context) {
     suggestion: suggestionView(),
     // 7.00's early access switch (Core-Backend #410) and where Season 7's replay stands.
     earlyAccess: { on: settings.get().creativeEarlyAccess !== false, replayDay: creativeReplayDay(), daysLeft: daysUntilIslandsForEveryone() },
+    ltmIslands: creativeIslandLtms1040.map((ltm) => ({ id: ltm.id, name: ltm.name, playlistName: ltm.playlistName, teams: ltm.teams,
+      enabled: settings.get().matchmakingModes?.[ltm.id] === true, codes: creativeLtmCodes(ltm.playlistName, settings.get()).map((code) => {
+        const link = islandLinks.get(code);
+        return { mnemonic: code, title: link?.title ?? null, active: Boolean(link && link.active !== false) };
+      }) })),
     creativeFeatures: Array.isArray(settings.get().creativeFeatures) ? settings.get().creativeFeatures : (context.config?.creativeFeatures ?? []),
     publishers: enabledCreators(settings.get()).filter((creator) => creator.accountId)
       .map((creator) => ({ accountId: creator.accountId, code: creator.code, displayName: nameOf(creator.accountId) }))
@@ -82,6 +91,29 @@ export function creativeAdminRoutes(context) {
       if (!islandLinks.get(mnemonic)) return invalid(res, `No island is published as ${mnemonic}`);
     }
     islandLinks.setFeatured(codes);
+    res.json(overview());
+  });
+
+  // {playlistName, codes: [island codes]}: the published islands a 10.40 Creative island LTM loads (the first; Zone Wars'
+  // random queues one of them at random). An empty list takes the playlist out of the lobby.
+  router.post("/admin/api/creative/ltm-islands", (req, res) => {
+    const ltm = creativeIslandLtms1040.find((entry) => entry.playlistName === req.body?.playlistName);
+    if (!ltm) return invalid(res, `${req.body?.playlistName} isn't a Creative island playlist`);
+    const list = Array.isArray(req.body?.codes) ? req.body.codes.filter((code) => String(code ?? "").trim()) : null;
+    if (!list) return invalid(res, "codes must be a list of island codes");
+    if (list.length > 16) return invalid(res, "At most 16 islands a playlist");
+    const codes = [];
+    for (const code of list) {
+      const mnemonic = normalizeMnemonic(code);
+      if (!mnemonic) return invalid(res, `${code} isn't an island code (1234-5678-9012)`);
+      if (!islandLinks.get(mnemonic)) return invalid(res, `No island is published as ${mnemonic}`);
+      if (!codes.includes(mnemonic)) codes.push(mnemonic);
+    }
+    const islands = { ...(settings.get().creativeLtmIslands ?? {}) };
+    if (codes.length) islands[ltm.playlistName] = codes;
+    else delete islands[ltm.playlistName];
+    settings.update({ creativeLtmIslands: Object.keys(islands).length ? islands : null });
+    log("Creative", `${ltm.playlistName} loads ${codes.join(", ") || "no island (not offered)"}`);
     res.json(overview());
   });
 

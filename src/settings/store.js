@@ -23,6 +23,7 @@ import { serverModeRules } from "../matchmaking/server-modes.js";
 import { allowedBuildList } from "../builds/allowed.js";
 import { defaultBotModes, sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
 import { battleRoyaleSeasons } from "../builds/detect.js";
+import { creativeIslandLtms1040 } from "../events/ltms.js";
 
 // The Battle Royale modes a region's server limits (serverLimits) count, each 0 (no limit) by default.
 const limitModes = ["solo", "duo", "squad", "fiftyFifty", "shootingTest", "highExplosives", "sneakySilencers", "sniperShootout",
@@ -112,7 +113,9 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   // 10.10's (CL-7955722) Sword Fight.
   "swordFightSeasonXSquads", "swordFightSeasonXDuos",
   // 10.40's (CL-9380822) The Combine and The End (its live event's playlist, on there as 8.51's Unvaulting).
-  "theCombine", "theEnd"];
+  "theCombine", "theEnd",
+  // 10.40's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
+  ...creativeIslandLtms1040.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
 // which those builds' shipped lobbies offer. A settings file from before them (matchmakingModesRevision under 1) kept them
 // off only because that was the default, so they are turned on once.
@@ -706,6 +709,16 @@ function creativeFeatureList(value) {
   return list.length ? list : undefined;
 }
 
+// 10.40's Creative island LTMs' codes (Core-Backend #466, admin/creative.js): {<PlaylistName>: [island codes]}, the
+// hotfix's PlaylistCuratedContent (services/links/islands.js).
+function creativeLtmIslandMap(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const entries = Object.entries(value).filter(([playlistName, codes]) => /^Playlist_Creative_\w{1,64}$/.test(playlistName) && Array.isArray(codes))
+    .map(([playlistName, codes]) => [playlistName, codes.filter((code) => typeof code === "string" && /^\d{4}-\d{4}-\d{4}$/.test(code)).slice(0, 16)])
+    .filter(([, codes]) => codes.length);
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
 function structureLimitValue(value) {
   if (value === null || (typeof value === "string" && !value.trim())) return null;
   const limit = typeof value === "string" ? Number(value) : value;
@@ -941,6 +954,8 @@ export function createSettingsStore(dataDir) {
       if (loadedPlaylistImages) settings.playlistImages = loadedPlaylistImages;
       const loadedCreativeFeatures = creativeFeatureList(loaded.creativeFeatures);
       if (loadedCreativeFeatures) settings.creativeFeatures = loadedCreativeFeatures;
+      const loadedCreativeLtmIslands = creativeLtmIslandMap(loaded.creativeLtmIslands);
+      if (loadedCreativeLtmIslands) settings.creativeLtmIslands = loadedCreativeLtmIslands;
       if (loaded.lobbyNotice && typeof loaded.lobbyNotice === "object") {
         settings.lobbyNotice = {
           enabled: loaded.lobbyNotice.enabled === true,
@@ -1018,6 +1033,7 @@ export function createSettingsStore(dataDir) {
         lobbyNotice: settings.lobbyNotice ? { ...settings.lobbyNotice } : undefined,
         playlistImages: settings.playlistImages ? { ...settings.playlistImages } : undefined,
         creativeFeatures: settings.creativeFeatures ? settings.creativeFeatures.map((entry) => ({ ...entry })) : undefined,
+        creativeLtmIslands: settings.creativeLtmIslands ? JSON.parse(JSON.stringify(settings.creativeLtmIslands)) : undefined,
         subgameSelect: settings.subgameSelect ? JSON.parse(JSON.stringify(settings.subgameSelect)) : undefined,
         itemShop: settings.itemShop ? JSON.parse(JSON.stringify(settings.itemShop)) : { mode: "fnbr", rotationHour: 0, weeklyDurationDays: 7 },
         events: JSON.parse(JSON.stringify(settings.events ?? defaults.events)),
@@ -1153,6 +1169,11 @@ export function createSettingsStore(dataDir) {
         const features = creativeFeatureList(partial.creativeFeatures);
         if (features) settings.creativeFeatures = features;
         else delete settings.creativeFeatures;
+      }
+      if (partial.creativeLtmIslands !== undefined) {
+        const islands = creativeLtmIslandMap(partial.creativeLtmIslands);
+        if (islands) settings.creativeLtmIslands = islands;
+        else delete settings.creativeLtmIslands;
       }
       if (partial.lobbyNotice && typeof partial.lobbyNotice === "object") {
         settings.lobbyNotice = {

@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { heldPlaylistTeams, iceStormMatchBucket, ltms, playlistIdOfName } from "../events/ltms.js";
+import { heldPlaylistTeams, iceStormMatchBucket, ltmOfBucketPlaylist, ltms, playlistIdOfName } from "../events/ltms.js";
 import { shootingTestPlaylist, shootingTestTeams } from "../events/shootingtest.js";
 import { log } from "../log.js";
 import { inIpRanges } from "../network.js";
@@ -437,7 +437,11 @@ export const customScopeOf = (ticket) => (ticket?.customKey ? `${bucketKey(ticke
 // once (no gather wait, nobody else would come). The party's fill choice still decides the admin panel's "Fill players'
 // teams with bots" teammates (noFill), as anywhere else.
 export const playgroundPlaylists = new Set(ltms.filter((ltm) => /^Playlist_Playground/.test(ltm.playlistName ?? "")).map((ltm) => ltm.playlistId));
-export const isPartyOnlyBucket = (bucketId, build) => playgroundPlaylists.has(parseBucket(bucketId, build).playlistId);
+// 10.40's Creative island LTMs (#466) share Playground's 35 but are public matches.
+export const isPartyOnlyBucket = (bucketId, build) => {
+  const bucket = parseBucket(bucketId, build);
+  return playgroundPlaylists.has(bucket.playlistId) && !ownTeamsOf(bucket, build);
+};
 // 7.00's Creative (PongooDev/CoreV2#471, events/ltms.js `creative`, Playlist_PlaygroundV2, 35) is party-only too, as Playground
 // is: a party's own server, assigned at once, no other party matched in. But its friends join it in progress through the
 // social panel's "Join Creative Server" (Update v7.00: "Players will have the ability to join in progress games with any of
@@ -560,7 +564,17 @@ export function serverRegion(patterns) {
 // The teams of a bucket's playlist ({maxTeamCount, maxTeamSize, maxSquadSize}), or null for one the server doesn't know.
 // Shooting Test #1's (15, 2.4 to 2.5) are the build's (events/shootingtest.js: solo from 2.4.2, where the servers' table
 // still has 100 teams of 4), the build being the parties' changelist (their tickets'); without one, 2.4.2's.
-export const playlistTeamsOf = (bucketId, build = null) => teamsOfPlaylist(parseBucket(bucketId, build).playlistId, build);
+export const playlistTeamsOf = (bucketId, build = null) => {
+  const bucket = parseBucket(bucketId, build);
+  return ownTeamsOf(bucket, build) ?? teamsOfPlaylist(bucket.playlistId, build);
+};
+// A named bucket's playlist with teams of its own (playlistTeams: 10.40's Creative island LTMs, #466, which all share
+// PlaylistId 35, so the id can't tell them apart), or null.
+function ownTeamsOf({ playlistName }, build) {
+  if (!playlistName) return null;
+  const ltm = ltmOfBucketPlaylist({ playlistName }, build ?? undefined);
+  return ltm?.playlistTeams && ltm.playlistName.toLowerCase() === String(playlistName).toLowerCase() ? ltm.playlistTeams : null;
+}
 
 // The same by playlist id: what the match results' V-Bucks read a limited-time playlist's mode from (CoreV2 #294).
 export const teamsOfPlaylist = (playlistId, build = null) => {
@@ -919,7 +933,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const isEndgameAssignment = (serverCl === playlistTeams850Build || serverCl === endgame851Build)
       && Object.hasOwn(playlistTeamsFrom850, playlistId);
     const preferLastTeamOnTie = isEndgameAssignment && crypto.randomInt(2) === 1;
-    return formTeams(parties.map((party) => ({ players: party.ticket.partyPlayerIds, fill: fills(party) })), teamsOfPlaylist(playlistId, build),
+    return formTeams(parties.map((party) => ({ players: party.ticket.partyPlayerIds, fill: fills(party) })),
+      ownTeamsOf(parseBucket(bucketId, build), build) ?? teamsOfPlaylist(playlistId, build),
       { teamsAreSquads: Number(serverBuild ?? build) < teamSquadsOptionBuild, preferLastTeamOnTie,
         fillSquadsAsOneParty: Number(serverBuild ?? build) >= fillSquadReservationBuild });
   };
