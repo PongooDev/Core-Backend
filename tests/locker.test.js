@@ -241,7 +241,7 @@ test("the admin panel gives the full locker and takes back only what it gave", a
       // 1.11's Winter Bus (back in 7.10's data), 3.5.2's Smooth Ride and 3.6's Ride the Lightning.
       "AthenaBattleBus:bbid_winterbus", "AthenaDance:eid_smoothride",
       "AthenaSkyDiveContrail:trails_id_008_ridethelightning"])]
-      .filter((id) => !/cid_00\d_athena_commando_\w_default|duo_umbrella|squad_umbrella|eid_gunshow|emoji_placeholder|musicpack_000_default|^athena[a-z]+:[a-z]+_random$/i.test(id));
+      .filter((id) => !/cid_00\d_athena_commando_\w_default|duo_umbrella|squad_umbrella|eid_gunshow|emoji_placeholder|musicpack_000_default|^athena[a-z]+:[a-z]+_random$|^athenadance:eid_(hifive|goatdance)_sync/i.test(id));
     const bannerRows = inBuild("3724489", bannerIds);
     const icon = bannerRows.find((id) => /^HomebaseBannerIcon:FounderTier/.test(id));
     assert.ok(icon && !Object.values((await account()).items).some((item) => item.templateId === icon));
@@ -340,15 +340,15 @@ test("what giveAllCosmetics gave stays once the panel gives the full locker", ()
   // forty-seven (the Psycho Bandit set, Rogue Spider Knight, Vulture, the Save the World pickaxes...) and its banner
   // (BRS10BarbequeLarry, the Vault), and 10.30's fifty-three (Guaco, Sizzle Sgt., Moxie, The Scientist, P-1000...; no new
   // banner), and 10.31's nineteen (Fortnite X Batman's) and its two banners (BRS10BlackMonday, BRS10BlackMondayTeaser), and
-  // 10.40's forty-one (The Paradigm, Stoneheart, the Zone Wars outfits...; no new banner), and 11.00's hundred and fifty-seven
-  // (Chapter 2 Season 1's Battle Pass and shop sets) and its thirty-seven banners.
-  assert.deepEqual(grantFullLocker(session), { cosmetics: 2076, banners: inBuild("9603448", bannerIds).length - held });
+  // 10.40's forty-one (The Paradigm, Stoneheart, the Zone Wars outfits...; no new banner), and 11.00's hundred and fifty-three
+  // (Chapter 2 Season 1's Battle Pass and shop sets; not the synced emotes' four halves) and its thirty-seven banners.
+  assert.deepEqual(grantFullLocker(session), { cosmetics: 2072, banners: inBuild("9603448", bannerIds).length - held });
   session.commit();
   for (const profileId of ["athena", "profile0"]) createProfileStore(dataDir).save(session.profile(profileId).profile);
 
   session = locker({});
-  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 2076);
-  assert.equal(removeFullLocker(session).cosmetics, total + 2076 - 6);
+  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 2072);
+  assert.equal(removeFullLocker(session).cosmetics, total + 2072 - 6);
 })));
 
 // Core-Backend #161: the full locker gave Cert's EID_GunShow, a consumable emote no one was given, which 1.11's emote
@@ -391,6 +391,17 @@ test("the full locker leaves out the GUN SHOW consumable emote and the placehold
   session.commit();
   createProfileStore(dataDir).save(session.profile("athena").profile);
   assert.ok(!locker().profile("athena").profile.items[unreleased[0]]);
+})));
+
+test("11.00's synced emotes: the locker holds High Five and Double Up, never their halves the game plays (bNeverPersisted)", () => withStore((dataDir) => inBuild("9603448", () => {
+  const halves = ["AthenaDance:eid_hifive_sync", "AthenaDance:eid_hifive_syncowned", "AthenaDance:eid_goatdance_sync", "AthenaDance:eid_goatdance_sync_owned"];
+  for (const id of halves) assert.equal(athenaCosmetics()[id]?.neverPersisted, true, id);
+  const session = openSession(createProfileStore(dataDir), "highfive");
+  grantFullLocker(session);
+  const { items } = session.profile("athena").profile;
+  assert.ok(items["AthenaDance:eid_hifive"] && items["AthenaDance:eid_goatdance"]);
+  for (const id of halves) assert.ok(!items[id], id);
+  assert.equal(grantCosmetic(session, halves[0]), null);
 })));
 
 test("the admin panel sets an account's Battle Royale season level, with its chase rewards (Core-Backend #106)", async () => {
@@ -470,7 +481,7 @@ test("the admin panel gives single cosmetics of the chosen build, and refuses wh
     // unused umbrellas.
     listed = await list("?build=3724489");
     const lockerIds = inBuild("3724489", () => Object.keys(athenaCosmetics()))
-      .filter((id) => !/cid_00\d_athena_commando_\w_default|duo_umbrella|squad_umbrella|eid_gunshow|emoji_placeholder|musicpack_000_default|^athena[a-z]+:[a-z]+_random$/i.test(id));
+      .filter((id) => !/cid_00\d_athena_commando_\w_default|duo_umbrella|squad_umbrella|eid_gunshow|emoji_placeholder|musicpack_000_default|^athena[a-z]+:[a-z]+_random$|^athenadance:eid_(hifive|goatdance)_sync/i.test(id));
     assert.deepEqual([listed.body.build, listed.body.total, listed.body.matches], ["3724489", lockerIds.length, lockerIds.length]);
     assert.deepEqual(listed.body.items.map((item) => item.templateId).sort(), [...lockerIds].sort());
     const byId = (body, templateId) => body.items.find((item) => item.templateId === templateId);

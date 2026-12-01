@@ -1521,6 +1521,9 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         ["name"] = displayName,
         ["rarity"] = Enum(properties["Rarity"]) ?? "Ordinary"
     };
+    // bNeverPersisted (UFortItemDefinition, off by default for cosmetics): 11.00's synced emotes' halves (EID_HiFive_Sync,
+    // EID_GoatDance_Sync and their owned versions), which the game plays and never saves to a profile.
+    if (properties["bNeverPersisted"]?.GetValue<bool>() == true) ((SortedDictionary<string, object>)athenaCosmetics[cosmeticId])["neverPersisted"] = true;
     // 4.0's styles (ItemVariants: FortCosmeticCharacterPartVariant and the like, the package's own exports): each channel
     // (VariantChannelTag) with its options' variant tags, the default (bIsDefault) and those unlocked from the start
     // (bStartUnlocked), as the athena profile's variants attribute names them (the tags' last part: "Progressive",

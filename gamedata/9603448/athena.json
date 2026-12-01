@@ -17527,11 +17527,13 @@
     "AthenaDance:eid_goatdance_sync": {
       "class": "AthenaDanceItemDefinition",
       "name": "Double Up",
+      "neverPersisted": true,
       "rarity": "Sturdy"
     },
     "AthenaDance:eid_goatdance_sync_owned": {
       "class": "AthenaDanceItemDefinition",
       "name": "Double Up",
+      "neverPersisted": true,
       "rarity": "Sturdy"
     },
     "AthenaDance:eid_golfclap": {
@@ -17617,11 +17619,13 @@
     "AthenaDance:eid_hifive_sync": {
       "class": "AthenaDanceItemDefinition",
       "name": "High Five",
+      "neverPersisted": true,
       "rarity": "Sturdy"
     },
     "AthenaDance:eid_hifive_syncowned": {
       "class": "AthenaDanceItemDefinition",
       "name": "High Five",
+      "neverPersisted": true,
       "rarity": "Sturdy"
     },
     "AthenaDance:eid_hilowwave": {

@@ -136,8 +136,12 @@ const notLockerItems = [...randomCharacters, ...unusedUmbrellas, defaultMusicPac
 //   cosmetic. The only one, Cert's EID_GunShow ("GUN SHOW"), is in every build's data and was never given; 1.11's and
 //   2.1's emote wheel shows a held one in its own slot, as "GUN SHOW (x1)".
 // - a placeholder (its display name "Placeholder"): 1.11's and 2.1's Emoji_Placeholder, the stand-in emoticon.
+// - one the game never saves to a profile (bNeverPersisted, the data's neverPersisted): 11.00's synced emotes' halves,
+//   EID_HiFive_Sync and _SyncOwned, EID_GoatDance_Sync and _Sync_Owned, which the owned emote's GAB_GroupEmoteRequest
+//   plays on both players once a partner joins (CoreV2's AFortPlayerPawn::PlayGroupEmote); the locker holds only
+//   EID_HiFive and EID_GoatDance.
 const neverGiven = (cosmetic) => cosmetic?.class === "AthenaConsumableEmoteItemDefinition"
-  || String(cosmetic?.name ?? "").trim().toLowerCase() === "placeholder";
+  || String(cosmetic?.name ?? "").trim().toLowerCase() === "placeholder" || cosmetic?.neverPersisted === true;
 // Their template ids in any build's data, lower-cased: a profile is shared by every build. Made on first use.
 let neverGivenIds;
 const neverGivenTemplate = (templateId) => {
