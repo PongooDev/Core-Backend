@@ -5,7 +5,8 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
-  urgentMission5, urgentMission6, urgentMission7, urgentMission8, s10Oak, s10Mystery, lteBlackMonday } from "./events.js";
+  urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
+  ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -55,6 +56,12 @@ export const mysteryCalendarEvent = "CalendarEvent_Season10_Mystery";
 // the same way.
 export const urgentMission8CalendarEvent = "CalendarEvent_Season10_UrgentMission_8";
 export const blackMondayCalendarEvent = "CalendarEvent_Season10_BlackMonday";
+// 10.40's (Schedule_BR_S10_Daily_Week09 and _Week10), Season10_OT_Schedule (Out of Time) and BundleSchedule_Event_ZebraWallet
+// (the Zone Wars Challenges) the same way.
+export const urgentMission9CalendarEvent = "CalendarEvent_Season10_UrgentMission_9";
+export const urgentMission10CalendarEvent = "CalendarEvent_Season10_UrgentMission_10";
+export const overtime1040CalendarEvent = "CalendarEvent_Season10_Overtime";
+export const zoneWarsCalendarEvent = "CalendarEvent_Season10_ZebraWallet";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -66,6 +73,11 @@ export const retailRow = "RBVA";
 // 10.31's Gotham City Rift Zone (BP_CalendarDynamicPOISelect_2: RBBMS, LF_Athena_POI_50x53_RBBM over Tilted Town's
 // LF_Athena_POI_50x53_RBWW).
 export const gothamCity = "RBBMS";
+// The floating island's return (10.30 on): Athena_POI_Foundations' BP_NewIslandScripting (Athena/Prototype/Blueprints/Island)
+// reads RBFI when its match is ready (GetCalendarEventInformation, not a watcher) and, while it is active, puts the island
+// (LF_Athena_StreamingTest16: Athena_POI_LakeIsland_004, StartDisabled) along its spline at the event's TimeSpanRatio and
+// turns it on; without RBFI the island stays off.
+export const floatingIsland = "RBFI";
 
 // Season 5's small dated event-flag events, step by step, and the admin's own times for them (Core-Backend #311): 5.21's
 // Tomato Town rift (events/tomatorift.js), 5.30's Cube (events/cube.js; 5.40's and 5.41's too) and 5.40's High Stakes
@@ -323,6 +335,52 @@ const gotham1031At = Date.parse("2019-09-21T00:00:00.000Z");
 // September 31st 2019", a day September hasn't (🟡 00:00 UTC, to 30 September's end).
 const blackMonday1031At = Date.parse("2019-09-21T00:00:00.000Z");
 const blackMonday1031End = Date.parse("2019-10-01T00:00:00.000Z");
+// 10.40's Urgent Missions (events/seasonx.js): 10.31's eight, then the Fortnite Wiki's Ready or not... Missions, "available
+// from September 26th 2019 to October 2nd 2019", and Last Stop Missions, "available from October 3rd 2019 to October 13th
+// 2019" (🟡 00:00 UTC; the last on to the season's end).
+const urgentMission9At = Date.parse("2019-09-26T00:00:00.000Z");
+const urgentMission10At = Date.parse("2019-10-03T00:00:00.000Z");
+// 10.40's Out of Time Challenges (events/seasonx.js): the Fortnite Wiki's "available from October 8th 2019 to October 13th
+// 2019" (Epic's tweet of 8 October: "The Season X Overtime Challenges have begun"; 🟡 00:00 UTC, on to the season's end).
+const overtime1040At = Date.parse("2019-10-08T00:00:00.000Z");
+// 10.40's Zone Wars Challenges (events/seasonx.js): Epic's tweet "The free set of Zone Wars challenges now unlock September
+// 27 at 8:00am ET!" (12:00 UTC), to the Fortnite Wiki's last day, 6 October 2019 (🟡 to its end).
+const zoneWars1040At = Date.parse("2019-09-27T12:00:00.000Z");
+const zoneWars1040End = Date.parse("2019-10-07T00:00:00.000Z");
+// 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
+// Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
+const blockBuilds1040 = [["2019-08-01", "Deadly Arena, by Sunday"]];
+// The floating island (events/seasonx.js riftZones1030, riftZones1031, riftZones1040): the Fortnite Wiki's Season X
+// timeline, "September 3rd 2019: The Floating Island from Season 6 has re-appeared just northwest of Fatal Fields", moving a
+// little each day until "October 13th 2019: ... It has nearly reached it's starting point". BP_NewIslandScripting places it
+// by the share of RBFI's window gone, so its window is that one loop: 🟡 3 September 00:00 UTC to 15 October 2019 (the
+// black hole's end, Chapter 1's), so that it nearly closes the loop on The End's day.
+const floatingIslandAt = Date.parse("2019-09-03T00:00:00.000Z");
+const floatingIslandEnd = Date.parse("2019-10-15T00:00:00.000Z");
+// The End (10.40, events/theend.js has how 10.40 plays it and the sources): 13 October 2019, 2 PM ET (18:00 UTC), the
+// Fortnite Wiki's The End (Chapter 1) and Season X's timeline.
+// - NN1, the lead-up, from the wiki's "October 5th 2019: An eight-day countdown has appeared above The Rocket at Dusty Depot
+//   and on TVs across the map" (🟡 the day's 18:00 UTC, eight days before) to the launch: BP_Generic_TimerManager counts its
+//   TimeUntilEnd on the rocket's hologram, and BP_NightNight_Scripting acts on its last 30 minutes and 120 s.
+// - RKT_WRHS_Final, the warehouse's final state and Dusty Depot's klaxons, from the wiki's "October 10th 2019: Sirens can now
+//   be heard every minute" (🟡 00:00 UTC) to the launch: BP_NightNight_Countdown_Audio sounds the launch warning when it ends.
+// - NNL (NightNightSequenceMap streamed in) from the lead-up's last 30 minutes (the Blueprint's own 30-minute mark, as 9.40's
+//   CVDL; 🟡 no source gives Epic's) to the event's end.
+// - NN0, the event: BP_NightNight_Scripting starts its sequence (NightNight_Animation_Master, playback 0 to 6,840,000 at
+//   24,000 ticks a second: 285 s) DelaySequenceStart (30 s) after NN0's start, so the event is 315 s; a match that joins later
+//   than ActualPointOfNoReturn (255 s) returns its players to the menu.
+// - RKT_Final, the finished rocket in the grey warehouse (Athena_Warehouse_001_5x9_Rkt_a): Update v10.40's "laser pointers
+//   were added to the rocket" (Rocket Stage 7); no 10.40 ran without it, so up from the lap's first day (as 10.10's lab) to
+//   the event's end (events/seasonx.js riftZones1040).
+// The season's replay ends at 13 October 00:00 UTC (its shop's last day is 12 October), so on Epic's dates The End falls
+// 18 hours into the next lap's first day, as it did 73 days and 18 hours after Season X began.
+export const theEndAt = Date.parse("2019-10-13T18:00:00.000Z");
+const theEndCountdownAt = Date.parse("2019-10-05T18:00:00.000Z");
+const theEndKlaxonsAt = Date.parse("2019-10-10T00:00:00.000Z");
+const theEndLevelAt = theEndAt - 30 * 60000;
+export const theEndSequenceDelayMs = 30000;
+export const theEndSequenceMs = 285000;
+export const theEndEnd = theEndAt + theEndSequenceDelayMs + theEndSequenceMs;
 // 10.10's map (events/seasonx.js): Dusty Depot's lab at its fourth stage and Retail Row's Rift Zone, both Update v10.10's
 // (14 August: "A Rift Zone has replaced the Mega Mall POI with Retail Row"; 🟡 on to the season's end: no source dates its
 // close). No 10.10 build ran without them, so on the replay they are up from the lap's first day, as 10.10's Block.
@@ -678,8 +736,9 @@ export const datedEvents = [
       step("mission6", "The Return", [urgentMission6, urgentMission6CalendarEvent], urgentMission6At, urgentMission7At),
       step("mission7", "Summer Slurp", [urgentMission7, urgentMission7CalendarEvent], urgentMission7At, urgentMission7End)
     ] },
-  { id: "riftZones1031", name: "Season X's map: Gotham City (10.31)", season: 10, flag: gothamCity, anchor: "gotham", parts: 1, steps: [
-      step("gotham", "Gotham City, the Fortnite X Batman Rift Zone over Tilted Town", [gothamCity], gotham1031At, null)
+  { id: "riftZones1031", name: "Season X's map: Gotham City and the floating island (10.31)", season: 10, flag: gothamCity, anchor: "gotham", parts: 2, steps: [
+      step("gotham", "Gotham City, the Fortnite X Batman Rift Zone over Tilted Town", [gothamCity], gotham1031At, null),
+      step("island", "The floating island back, on its loop over the map", [floatingIsland], floatingIslandAt, floatingIslandEnd)
     ] },
   { id: "urgentMissions1031", name: "the Urgent Missions (10.31)", season: 10, flag: urgentMission1, anchor: "mission1", parts: 8,
     challenges: "Schedule_BR_S10_Daily_Week01", steps: [
@@ -692,15 +751,53 @@ export const datedEvents = [
       step("mission7", "Summer Slurp", [urgentMission7, urgentMission7CalendarEvent], urgentMission7At, urgentMission8At),
       step("mission8", "Gothic", [urgentMission8, urgentMission8CalendarEvent], urgentMission8At, urgentMission8End)
     ] },
-  { id: "mystery1030", name: "A Meteoric Rise (10.30, 10.31)", season: 10, flag: s10Mystery, anchor: "mystery", parts: 1,
+  { id: "block1040", name: "The Block's community build (10.40)", season: 10, flag: blockSlab(1), anchor: "slab1", parts: 1, modes: blockModes,
+    steps: blockSteps(blockBuilds1040) },
+  { id: "urgentMissions1040", name: "the Urgent Missions (10.40)", season: 10, flag: urgentMission1, anchor: "mission1", parts: 10,
+    challenges: "Schedule_BR_S10_Daily_Week01", steps: [
+      step("mission1", "B.R.U.T.E. Squad", [urgentMission1, urgentMission1CalendarEvent], urgentMission1At, urgentMission2At),
+      step("mission2", "Shootout At Sundown", [urgentMission2, urgentMission2CalendarEvent], urgentMission2At, urgentMission2End),
+      step("mission3", "The Leftovers", [urgentMission3, urgentMission3CalendarEvent], urgentMission3At, urgentMission4At),
+      step("mission4", "Junk Storm", [urgentMission4, urgentMission4CalendarEvent], urgentMission4At, urgentMission5At),
+      step("mission5", "Catastrophic", [urgentMission5, urgentMission5CalendarEvent], urgentMission5At, urgentMission6At),
+      step("mission6", "The Return", [urgentMission6, urgentMission6CalendarEvent], urgentMission6At, urgentMission7At),
+      step("mission7", "Summer Slurp", [urgentMission7, urgentMission7CalendarEvent], urgentMission7At, urgentMission8At),
+      step("mission8", "Gothic", [urgentMission8, urgentMission8CalendarEvent], urgentMission8At, urgentMission9At),
+      step("mission9", "Ready or not...", [urgentMission9, urgentMission9CalendarEvent], urgentMission9At, urgentMission10At),
+      step("mission10", "Last Stop", [urgentMission10, urgentMission10CalendarEvent], urgentMission10At, null)
+    ] },
+  { id: "riftZones1030", name: "Season X's map: the floating island (10.30)", season: 10, flag: floatingIsland, anchor: "island", parts: 1, steps: [
+      step("island", "The floating island back, on its loop over the map", [floatingIsland], floatingIslandAt, floatingIslandEnd)
+    ] },
+  { id: "riftZones1040", name: "Season X's map: the rocket and the floating island (10.40)", season: 10, flag: theEndRocket, anchor: "rocket", parts: 2, steps: [
+      step("rocket", "Dusty Depot: the finished rocket in the grey warehouse", [theEndRocket], season10FirstDay, theEndEnd),
+      step("island", "The floating island back, on its loop over the map", [floatingIsland], floatingIslandAt, floatingIslandEnd)
+    ] },
+  { id: "overtime1040", name: "the Out of Time Challenges (10.40)", season: 10, flag: lteS10Overtime, anchor: "overtime", parts: 1,
+    challenges: "Season10_OT_Schedule", steps: [
+      step("overtime", "Out of Time: Season X's overtime challenges", [lteS10Overtime, overtime1040CalendarEvent], overtime1040At, null)
+    ] },
+  { id: "zoneWars1040", name: "the Zone Wars Challenges (10.40)", season: 10, flag: ltmZebraWallet, anchor: "zoneWars", parts: 1,
+    challenges: "BundleSchedule_Event_ZebraWallet", steps: [
+      step("zoneWars", "Zone Wars: the community LTMs' challenges", [ltmZebraWallet, zoneWarsCalendarEvent], zoneWars1040At, zoneWars1040End)
+    ] },
+  // 10.40's The End (events/theend.js): the countdown, the klaxons, the event's level and the event. "Start now" (or any
+  // time on the event's step) plays it then, the steps before it at Epic's spacing.
+  { id: "theEnd", name: "The End (10.40)", season: 10, flag: theEndEvent, anchor: "event", parts: 5, steps: [
+    step("countdown", "The countdown over the rocket: the lead-up to the launch", [theEndLeadUp], theEndCountdownAt, theEndAt),
+    step("klaxons", "Dusty Depot's klaxons and the warehouse opened for the launch", [theEndKlaxons], theEndKlaxonsAt, theEndAt),
+    step("level", "The event's level streamed in", [theEndLevel], theEndLevelAt, theEndEnd),
+    step("event", "The End: the rocket, the Seven, the meteor and the Zero Point", [theEndEvent], theEndAt, theEndEnd)
+  ] },
+  { id: "mystery1030", name: "A Meteoric Rise (10.30 – 10.40)", season: 10, flag: s10Mystery, anchor: "mystery", parts: 1,
     challenges: "Season10_Schedule_MysteryMission", steps: [
       step("mystery", "A Meteoric Rise: the Mystery Mission, for Battle Pass owners", [s10Mystery, mysteryCalendarEvent], mystery1030At, null)
     ] },
-  { id: "blackMonday1031", name: "the Welcome to Gotham City Challenges (10.31)", season: 10, flag: lteBlackMonday, anchor: "gotham", parts: 1,
+  { id: "blackMonday1031", name: "the Welcome to Gotham City Challenges (10.31, 10.40)", season: 10, flag: lteBlackMonday, anchor: "gotham", parts: 1,
     challenges: "Season10_Schedule_Event_BlackMonday", steps: [
       step("gotham", "Welcome to Gotham City: Fortnite X Batman's challenges", [lteBlackMonday, blackMondayCalendarEvent], blackMonday1031At, blackMonday1031End)
     ] },
-  { id: "pandora1020", name: "the Welcome to Pandora Challenges (10.20 – 10.31)", season: 10, flag: s10Oak, anchor: "pandora", parts: 1,
+  { id: "pandora1020", name: "the Welcome to Pandora Challenges (10.20 – 10.40)", season: 10, flag: s10Oak, anchor: "pandora", parts: 1,
     challenges: "Season10_Schedule_Event_Oak", steps: [
       step("pandora", "Welcome to Pandora: Fortnite X Mayhem's challenges", [s10Oak, oakCalendarEvent], pandora1020At, pandora1020End)
     ] },

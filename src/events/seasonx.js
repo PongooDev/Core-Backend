@@ -1,10 +1,12 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { blackMondayCalendarEvent, datedEvent, datedParts, datedSettings, datedWindows, mysteryCalendarEvent, oakCalendarEvent,
-  urgentMission1CalendarEvent, urgentMission2CalendarEvent, urgentMission3CalendarEvent, urgentMission4CalendarEvent, urgentMission5CalendarEvent,
-  urgentMission6CalendarEvent, urgentMission7CalendarEvent, urgentMission8CalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, lteBlackMonday, s10Mystery, s10Oak, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3,
-  urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8 } from "./events.js";
+  overtime1040CalendarEvent, urgentMission1CalendarEvent, urgentMission2CalendarEvent, urgentMission3CalendarEvent, urgentMission4CalendarEvent,
+  urgentMission5CalendarEvent, urgentMission6CalendarEvent, urgentMission7CalendarEvent, urgentMission8CalendarEvent, urgentMission9CalendarEvent,
+  urgentMission10CalendarEvent, zoneWarsCalendarEvent } from "./datedflags.js";
+import { currentEventsConfig, lteBlackMonday, lteS10Overtime, ltmZebraWallet, s10Mystery, s10Oak, seasonalEventsOn, urgentMission1,
+  urgentMission2, urgentMission3, urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9,
+  urgentMission10 } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 // Season X's (10.00: CL-7658179, Update v10.00, and CL-7704164, Content Update v10.00, whose data both play on) dated
@@ -36,29 +38,38 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // 10.31 (CL-8723043) adds Schedule_BR_S10_Daily_Week08 (QuestBundle_BR_S10_Daily_Week08, EventFlag.Season10_UrgentMission_8,
 // the Gothic loading screen, LSID_172_S10Cumulative08, at three), and plays all eight on its own dates (events/datedflags.js
 // urgentMissions1031).
+//
+// 10.40 (CL-9380822) adds Schedule_BR_S10_Daily_Week09 and _Week10 (QuestBundle_BR_S10_Daily_Week09 "Ready or not..." and
+// _Week10 "Last Stop", EventFlag.Season10_UrgentMission_9 and _10, the Ready or not... and Last Stop loading screens,
+// LSID_173_S10Cumulative09 and LSID_174_S10Cumulative10, at three), and plays all ten on its own dates (events/datedflags.js
+// urgentMissions1040).
 export const urgentMissionsEvent = datedEvent("urgentMissions1000");
 export const urgentMissions1010Event = datedEvent("urgentMissions1010");
 export const urgentMissions1020Event = datedEvent("urgentMissions1020");
 export const urgentMissions1030Event = datedEvent("urgentMissions1030");
 export const urgentMissions1031Event = datedEvent("urgentMissions1031");
+export const urgentMissions1040Event = datedEvent("urgentMissions1040");
 const urgentMissions1010Build = 7955722;
 const urgentMissions1020Build = 8456527;
 const urgentMissions1030Build = 8569414;
 const urgentMissions1031Build = 8723043;
-// The build's own Urgent Missions event (10.31's eight from its CL on, 10.30's seven, 10.20's six, 10.10's four, 10.00's two
-// before).
-export const urgentMissionsEventOf = (changelist = currentBuild()) => Number(changelist) >= urgentMissions1031Build ? urgentMissions1031Event
+const urgentMissions1040Build = 9380822;
+// The build's own Urgent Missions event (10.40's ten from its CL on, 10.31's eight, 10.30's seven, 10.20's six, 10.10's four,
+// 10.00's two before).
+export const urgentMissionsEventOf = (changelist = currentBuild()) => Number(changelist) >= urgentMissions1040Build ? urgentMissions1040Event
+  : Number(changelist) >= urgentMissions1031Build ? urgentMissions1031Event
   : Number(changelist) >= urgentMissions1030Build ? urgentMissions1030Event
   : Number(changelist) >= urgentMissions1020Build ? urgentMissions1020Event
     : Number(changelist) >= urgentMissions1010Build ? urgentMissions1010Event : urgentMissionsEvent;
 const dayMs = 24 * 60 * 60 * 1000;
 const missionSteps = { [urgentMission1]: "mission1", [urgentMission2]: "mission2", [urgentMission3]: "mission3", [urgentMission4]: "mission4",
   [urgentMission5]: "mission5", [urgentMission6]: "mission6", [urgentMission7]: "mission7",
-  [urgentMission8]: "mission8" };
+  [urgentMission8]: "mission8", [urgentMission9]: "mission9", [urgentMission10]: "mission10" };
 const missionCalendarEvents = { [urgentMission1]: urgentMission1CalendarEvent, [urgentMission2]: urgentMission2CalendarEvent,
   [urgentMission3]: urgentMission3CalendarEvent, [urgentMission4]: urgentMission4CalendarEvent,
   [urgentMission5]: urgentMission5CalendarEvent, [urgentMission6]: urgentMission6CalendarEvent,
-  [urgentMission7]: urgentMission7CalendarEvent, [urgentMission8]: urgentMission8CalendarEvent };
+  [urgentMission7]: urgentMission7CalendarEvent, [urgentMission8]: urgentMission8CalendarEvent,
+  [urgentMission9]: urgentMission9CalendarEvent, [urgentMission10]: urgentMission10CalendarEvent };
 
 export function urgentMissionsStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const entry = season4Flag(urgentMission1);
@@ -129,12 +140,26 @@ export function urgentMissionDay(flag, now = new Date(), changelist = currentBui
 // now Gotham City (Update v10.31: "a Rift Zone has turned Tilted Town into Gotham City!"): key RBBMS turns on
 // LF_Athena_POI_50x53_RBBM over Tilted Town's LF_Athena_POI_50x53_RBWW, its DefaultFoundation. It is served on the Fortnite
 // Wiki's dates (events/datedflags.js riftZones1031).
+//
+// The floating island (10.30 on): 10.30's, 10.31's and 10.40's Athena_POI_Foundations place BP_NewIslandScripting, which
+// reads RBFI as its match gets ready and, while RBFI is active, puts Season 6's floating island (LF_Athena_StreamingTest16:
+// Athena_POI_LakeIsland_004) along its spline as far as RBFI's window has run (TimeSpanRatio), so it moves a little each
+// day over the event's days (events/datedflags.js floatingIsland). It is served with each build's map (riftZones1030,
+// riftZones1031, riftZones1040).
+//
+// 10.40 (CL-9380822): its Athena_POI_Foundations has no Gotham City select (LF_Athena_POI_50x53_RBWW streams
+// Athena_POI_City_BM_001 itself: Gotham City is the map's own, as Pandora's was), and two rocket selects:
+// BP_CalendarDynamicPOI_VLB_Rkt (RKT_Final: LF_Athena_POI_5x9_VLB_Rkt, Athena_Warehouse_001_5x9_Rkt_a, StartDisabled), the
+// finished rocket, served from the lap's first day to The End (riftZones1040), and _VLB_Rkt_Wrhs (RKT_WRHS_Final:
+// LF_Athena_POI_5x9_VLB_Ext_fnl over _Ext_d), the open warehouse, served with The End's klaxons (events/theend.js).
 export const riftZonesEvent = datedEvent("riftZones1000");
 export const riftZones1010Event = datedEvent("riftZones1010");
 export const riftZones1020Event = datedEvent("riftZones1020");
+export const riftZones1030Event = datedEvent("riftZones1030");
 export const riftZones1031Event = datedEvent("riftZones1031");
+export const riftZones1040Event = datedEvent("riftZones1040");
 const riftZonesEvents = { 7658179: riftZonesEvent, 7704164: riftZonesEvent, 7955722: riftZones1010Event, 8456527: riftZones1020Event,
-  8723043: riftZones1031Event };
+  8569414: riftZones1030Event, 8723043: riftZones1031Event, 9380822: riftZones1040Event };
 
 export function riftZonesStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = riftZonesEvents[Number(changelist)];
@@ -153,8 +178,8 @@ export function riftZonesStates(now = new Date(), changelist = currentBuild(), c
 // Mayhem wrap (Wrap_132_BarbequeLarry), the challenges' own rewards the Psycho and Crunk Bunny sprays and the Vault banner.
 // The schedule is given at the quest login while its flag is served (profiles/athena.js settleEventSchedules), and the
 // calendar serves the flag on its dates (events/datedflags.js pandora1020), the admin's times, or off; its switch serves
-// it always or never (events/season4flags.js). 10.30's (CL-8569414) and 10.31's (CL-8723043) paks keep the schedule and its
-// flags, so they play it on the same dates.
+// it always or never (events/season4flags.js). 10.30's (CL-8569414), 10.31's (CL-8723043) and 10.40's (CL-9380822) paks keep
+// the schedule and its flags, so they play it on the same dates.
 export const pandora1020Event = datedEvent("pandora1020");
 export const pandora1020Build = 8456527;
 
@@ -184,7 +209,7 @@ export const pandora1020FlagsNow = (now = new Date(), changelist = currentBuild(
 // it while its flag is served and the account has the Battle Pass (profiles/athena.js settleEventSchedules); the calendar
 // serves the flag on its dates (events/datedflags.js mystery1030), the admin's times, or off; its switch serves it always
 // or never (events/season4flags.js). 10.31 (CL-8723043) keeps it, its quests now marked bRequiresBattlePass, on the same
-// dates.
+// dates, and 10.40 (CL-9380822) too.
 export const mystery1030Event = datedEvent("mystery1030");
 export const mysterySchedule = "season10_schedule_mysterymission";
 
@@ -212,7 +237,8 @@ export const mystery1030FlagsNow = (now = new Date(), changelist = currentBuild(
 // Gun, Joker gas canisters...); LSID_178_BlackMonday at two, BannerToken_005_BlackMonday with SPID_159_BlackMonday01 at four,
 // Glider_ID_177_BlackMondayFemale (the Catwing) at all six. The schedule is given at the quest login while its flag is served
 // (profiles/athena.js settleEventSchedules), and the calendar serves the flag on its dates (events/datedflags.js
-// blackMonday1031), the admin's times, or off; its switch serves it always or never (events/season4flags.js).
+// blackMonday1031), the admin's times, or off; its switch serves it always or never (events/season4flags.js). 10.40's
+// (CL-9380822) paks keep the schedule (no longer CleanUpOnBundleCompletion) and its flags, so it plays them on the same dates.
 export const blackMonday1031Event = datedEvent("blackMonday1031");
 
 export function blackMonday1031States(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
@@ -229,3 +255,73 @@ export function blackMonday1031States(now = new Date(), changelist = currentBuil
 
 export const blackMonday1031FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (blackMonday1031States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// A dated challenge schedule's calendar states (the flag and its schedule's calendar event, on its dates, the admin's times,
+// or off; the flag's switch serves it always or never and takes the calendar event with it).
+function scheduleStates(event, flag, calendarEvent, now, changelist, config) {
+  const entry = season4Flag(flag);
+  if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const { off, on } = season4Overrides(changelist, config);
+  const nowMs = now.getTime();
+  const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime());
+  const skipped = new Set([...off, ...on]);
+  if (skipped.has(flag)) skipped.add(calendarEvent);
+  return datedParts(windows, nowMs, event.parts, skipped);
+}
+
+// Season X's Out of Time Challenges (10.40, CL-9380822). The Fortnite Wiki's Out of Time Challenges, "available from October
+// 8th 2019 to October 13th 2019", "extra styles for Season X Battle Pass Outfits and the Season X Loading Screen"; Epic's
+// tweet of 8 October: "The Season X Overtime Challenges have begun. Complete objectives to earn new Styles for Battle Pass
+// Outfits, a Back Bling, and a Loading Screen." 10.40's paks have Athena/Items/ChallengeBundleSchedules/Season10/
+// Season10_OT_Schedule (ChallengeCategory.Event, CalendarEventName CalendarEvent_Season10_Overtime), whose one bundle,
+// QuestBundle_S10_OT ("Out Of Time", CalendarEventTag EventFlag.LTE_S10_Overtime), gives five quests with it and four more
+// DaysFromEventStart 1 and 2: the Battle Pass tiers 47, 70 and 87 (each RequiresBattlePass, Y0ND3R's, Sparkle Supreme's and
+// Eternal Voyager's styles after it), the Visitor recordings (Quest_BR_S10_NightNight_Interact, _02 and _03, six
+// LifeTape consoles), damage, outlast and chests; all six of the shown ones for LSID_179_SXKey. Its hidden token
+// (Token:Athena_S10Overtime_Challenge_Token) leaves at the season's end (AthenaSeason10's RemovedAtSeasonEnd). The schedule
+// is given at the quest login while its flag is served (profiles/athena.js settleEventSchedules), the later quests on their
+// days (events/fourteendays.js eventDaysOf), and the calendar serves the flag on its dates (events/datedflags.js
+// overtime1040), the admin's times, or off.
+export const overtime1040Event = datedEvent("overtime1040");
+
+export const overtime1040States = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  scheduleStates(overtime1040Event, lteS10Overtime, overtime1040CalendarEvent, now, changelist, config);
+
+export const overtime1040FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  (overtime1040States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// How many whole days Out of Time has run, for its quests that unlock DaysFromEventStart: from its own start on Season X's
+// replay (the admin's own start in the custom mode), null while its flag isn't served; Infinity while its switch serves it.
+export function overtime1040Day(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const entry = season4Flag(lteS10Overtime);
+  if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn()) return null;
+  const { off, on } = season4Overrides(changelist, config);
+  if (off.includes(lteS10Overtime)) return null;
+  if (on.includes(lteS10Overtime)) return Infinity;
+  if (!overtime1040FlagsNow(now, changelist, config).includes(lteS10Overtime)) return null;
+  const setting = datedSettings(config).overtime1040;
+  const [own] = overtime1040Event.steps;
+  const start = setting.mode === "custom" ? Date.parse(setting.schedule.find(({ step }) => step === own.id)?.startAt ?? "") : null;
+  const days = start === null
+    ? Math.floor((seasonMoment(now, null, overtime1040Event.season).getTime() - own.start) / dayMs)
+    : Math.floor((now.getTime() - start) / dayMs);
+  return Number.isFinite(days) && days >= 0 ? days : null;
+}
+
+// The Zone Wars Challenges (10.40, CL-9380822). Update v10.40: "The #FortniteZoneWars battle is on ... Play the most popular
+// Zone Wars games created by the community as LTMs"; Epic's tweet: "The free set of Zone Wars challenges now unlock
+// September 27 at 8:00am ET!"; the Fortnite Wiki's Zone Wars Challenges, "available from September 26th 2019 to October 6th
+// 2019". 10.40's paks have Athena/Items/ChallengeBundleSchedules/Styles/BundleSchedule_Event_ZebraWallet (ChallengeCategory.
+// Event, EventName EventFlag.LTM_ZebraWallet, CalendarEventName CalendarEvent_Season10_ZebraWallet), whose one bundle,
+// QuestBundle_Event_ZebraWallet, gives its six challenges with it (Zone Wars matches, eliminations, assault rifle and
+// shotgun damage, healing, building, all in Playlist_Creative_ZebraWallet_*); the Starcrest Shift back bling
+// (BID_278_VigilanteBoard) at all six and its VTID_351 style. The schedule is given at the quest login while its flag is
+// served, and the calendar serves the flag on its dates (events/datedflags.js zoneWars1040), the admin's times, or off.
+// The Zone Wars LTMs themselves load the creators' islands (events/ltms.js), so they aren't served.
+export const zoneWars1040Event = datedEvent("zoneWars1040");
+
+export const zoneWars1040States = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  scheduleStates(zoneWars1040Event, ltmZebraWallet, zoneWarsCalendarEvent, now, changelist, config);
+
+export const zoneWars1040FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  (zoneWars1040States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);

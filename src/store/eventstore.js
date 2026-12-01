@@ -328,6 +328,11 @@ const typewriterWeek1000 = { from: "2019-08-08T00:00:00.000Z", items: [{ templat
 // Wednesday, September 18 at 8 PM ET until Wednesday, September 25 at 8 PM ET" (Schematic:SID_Explosive_Boombox_SR_Ore_T01,
 // the Boombox set's Legendary launcher, "Deciblaster" on the Fortnite Wiki, in 10.30's and 10.31's data): from 19 to 26
 // September 00:00 UTC on Season X's replay, after 10.20's weeks; 🟡 one, at the Fortnite Wiki's 2,800 Gold.
+// 10.40 (CL-9380822): Update v10.40's "The Staccato Shotto blasts into the Weekly Store! Automatic piercing shotgun with a high
+// capacity, impact, and rate of fire. Available in the Weekly Store from Wednesday, September 25 at 8 PM ET until Wednesday,
+// October 2 at 8 PM ET" (Schematic:SID_Shotgun_Boombox_Drum_SR_Ore_T01, the Boombox set's Legendary drum shotgun, new in
+// 10.40's data): from 26 September to 3 October 00:00 UTC on Season X's replay, after 10.31's weeks; 🟡 one, at a legendary
+// schematic's 1,680 Gold (no source gives its price).
 const v6LauncherWeek1010 = { from: "2019-08-22T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_launcher_ratrod_sr_ore_t01", price: 1680, limit: 1 }] };
 const weeks1020 = [
   { from: "2019-09-12T00:00:00.000Z", items: [] },
@@ -338,12 +343,18 @@ const weeks1020 = [
   typewriterWeek1000,
   { from: null, items: [] }
 ];
+const deciblasterWeeks1031 = [
+  { from: "2019-09-26T00:00:00.000Z", items: [] },
+  { from: "2019-09-19T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_boombox_sr_ore_t01", price: 2800, limit: 1 }] },
+  ...weeks1020
+];
 const weeklyFeaturedByBuild = [
-  { firstBuild: 8723043, season: 10, weeks: [
-    { from: "2019-09-26T00:00:00.000Z", items: [] },
-    { from: "2019-09-19T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_boombox_sr_ore_t01", price: 2800, limit: 1 }] },
-    ...weeks1020
+  { firstBuild: 9380822, season: 10, weeks: [
+    { from: "2019-10-03T00:00:00.000Z", items: [] },
+    { from: "2019-09-26T00:00:00.000Z", items: [{ templateId: "Schematic:sid_shotgun_boombox_drum_sr_ore_t01", price: 1680, limit: 1 }] },
+    ...deciblasterWeeks1031.slice(1)
   ] },
+  { firstBuild: 8723043, season: 10, weeks: deciblasterWeeks1031 },
   { firstBuild: 8456527, season: 10, weeks: weeks1020 },
   { firstBuild: 7955722, season: 10, weeks: [
     { from: "2019-08-29T00:00:00.000Z", items: [] },

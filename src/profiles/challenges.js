@@ -538,6 +538,10 @@ export function grantChallengeSchedule(session, templateId, athena, now = new Da
 // 10.30 (CL-8569414) adds BundleSchedule_Styles_PeelyMech, "P-1000 Challenges", "Additional challenges for P-1000."
 // (CID_534_Athena_Commando_M_PeelyMech; Athena/Items/Quests/RMT: five "complete daily challenges" quests, 100 V-Bucks each),
 // ChallengeCategory.Style.
+// 10.40 (CL-9380822) adds BundleSchedule_Styles_FrostMysteryMale, Hot Zone's (CID_501_Athena_Commando_M_FrostMystery: play
+// Creative games, build and shotgun damage in Creative; all three for VTID_356), and _FrostMysteryFemale, Danger Zone's
+// (CID_542_Athena_Commando_F_CarbideFrostMystery: play Creative games, assault rifle damage and healing in Creative; all three
+// for VTID_355), the Zone Wars outfits' challenges, both ChallengeCategory.Style, CleanUpOnBundleCompletion.
 export const isStylesCategory = (category) => category === "Styles" || category === "ChallengeCategory.Style" || String(category ?? "").startsWith("Styles_");
 export const styleSchedules = {
   bundleschedule_styles_tomatohead: "AthenaCharacter:cid_109_athena_commando_m_pizza",
@@ -550,7 +554,9 @@ export const styleSchedules = {
   bundleschedule_styles_vigilante_male: "AthenaCharacter:cid_424_athena_commando_m_vigilante",
   bundleschedule_styles_painter: "AthenaCharacter:cid_423_athena_commando_f_painter",
   bundleschedule_styles_neonlines: "AthenaCharacter:cid_429_athena_commando_f_neonlines",
-  bundleschedule_styles_peelymech: "AthenaCharacter:cid_534_athena_commando_m_peelymech"
+  bundleschedule_styles_peelymech: "AthenaCharacter:cid_534_athena_commando_m_peelymech",
+  bundleschedule_styles_frostmysterymale: "AthenaCharacter:cid_501_athena_commando_m_frostmystery",
+  bundleschedule_styles_frostmysteryfemale: "AthenaCharacter:cid_542_athena_commando_f_carbidefrostmystery"
 };
 export function settleStyleSchedules(session, athena, now = new Date()) {
   const schedules = athenaChallengeSchedules() ?? {};

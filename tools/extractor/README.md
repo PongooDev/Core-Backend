@@ -718,6 +718,17 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   quests marked `requiresBattlePass`), `banners.json` (BRS10BlackMonday, BRS10BlackMondayTeaser), `characters.json` and
   `items.json` (the Batman heroes, WID_Athena_BadgerBangsNew and WID_Badger_Grape_VR, the Explosive Batarang's and the
   Batman Grapnel Gun's; the TID_ZippyTroutTrap traps' durability; TID_Creative_CreaturePlacer gone) change.
+  10.40's (CL-9380822, Update v10.40) is `4.23.0-9380822+++Fortnite+Release-10.40` (no `Build.version`) with 10.31's full
+  data (Cert's files with `gamedata/8723043` applied) as the fifth argument and the main key FModel's settings hold for its
+  build folder. Its keyed paks are pakchunk1000 to 1004 and 1007, of which the keychain opens all but 1001. No extractor
+  change. Against 10.31 `athena.json` (41 cosmetics, some with placeholder names such as `Set_01_DA` in its data: The
+  Paradigm, Stoneheart and Cupid's Dagger, the Go Home! and Welcome! emotes; the Ready or not... and Last Stop Urgent
+  Missions, Out of Time, the Zone Wars Challenges, Hot Zone's and Danger Zone's style challenges, Season X's ninth week;
+  `removedAtSeasonEnd` gains the Out of Time token; 37 more objective stats), `characters.json`, `items.json` (their heroes,
+  the Boombox hammer and drum shotgun schematics, Deco_Butterfly), `alterations.json` (the BlackMetal and Melee.Damage.N to
+  P groups), `collectionbook.json`, `upgrades.json` (the new schematics' recipes), `quests.json` (Hit the Road's
+  Complete_Quinn3 and _Beatbot, the Timeless quests' counts, Canny Valley's after-credits demo tape), `objectivestats.json`
+  (Season 11's placeholder quests' stats) and `world.json` (their quest paths, BP_ZT_Athena_Crucible) change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

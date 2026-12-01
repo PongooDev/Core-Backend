@@ -3,8 +3,9 @@ import { arenaTournamentInformation, hasArena } from "../../tournaments/arena.js
 import express from "express";
 import { inBuild } from "../../builds/context.js";
 import { getBuild, versionOf } from "../../builds/detect.js";
-import { lteBlackMonday } from "../../events/events.js";
+import { lteBlackMonday, theEndEvent, theEndLeadUp } from "../../events/events.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
+import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
 import { playlistImagesFor, playlistInformationFor } from "./playlistimages.js";
@@ -172,7 +173,30 @@ export const newsMessagesBuild = 3757339;
 
 const readsNewsMessages = (changelist) => /^\d+$/.test(changelist ?? "") && Number(changelist) >= newsMessagesBuild;
 
-export function battleRoyaleNewsFor(news, changelist, imageOrigin = undefined) {
+// The End's news (10.40): Epic's page on the event's day (the Wayback Machine's capture of fortnite-game, 13 October 2019
+// 19:11 UTC; battleroyalenews lastModified 2019-10-13T14:16:25.106Z) leads with "The End Is Near" ("Today.", the
+// battleroyalenews/v10411 Tease3 picture; on Epic's CDN, checked 2026-12-01: 200, image/jpeg, 121,426 bytes, its SHA-1 the
+// hash in its name). It is put first in 10.40's news while The End's lead-up has under a day left and while the event
+// runs (events/theend.js). 🟡 The earlier teasers of the countdown's days aren't in a capture.
+const theEndNews = { image: "https://cdn2.unrealengine.com/Fortnite/fortnite-game/battleroyalenews/v10411/Tease3-1024x512-d4735ddabecf6faf135e661c3e59747dbddb09dc.jpg",
+  hidden: false, _type: "CommonUI Simple Message Base", title: "The End Is Near", body: "Today.", spotlight: false };
+const dayMs = 24 * 60 * 60 * 1000;
+export function theEndNewsFor(changelist, now = new Date()) {
+  if (Number(changelist) !== theEndBuild) return null;
+  const events = theEndStates(now, String(changelist))[0]?.events ?? [];
+  const leadUp = events.find(({ eventType }) => eventType === theEndLeadUp);
+  const near = leadUp && Date.parse(leadUp.activeUntil) - now.getTime() <= dayMs;
+  return near || events.some(({ eventType }) => eventType === theEndEvent) ? theEndNews : null;
+}
+
+export function battleRoyaleNewsFor(news, changelist, imageOrigin = undefined, now = new Date()) {
+  const own = battleRoyaleNewsOf(news, changelist, imageOrigin);
+  const theEnd = theEndNewsFor(changelist, now);
+  if (theEnd && own.news.messages) own.news.messages = [theEnd, ...own.news.messages];
+  return own;
+}
+
+function battleRoyaleNewsOf(news, changelist, imageOrigin) {
   if (!news) {
     if (readsNewsMessages(changelist)) {
       return { news: { messages: [], region_messages: [], platform_messages: [] } };
@@ -352,8 +376,15 @@ export function lobbyFor(changelist) {
 // Welcome to Gotham City Challenges' flag is served (EventFlag.LTE_BlackMonday, events/seasonx.js blackMonday1031) both
 // keys are "blackmonday", with a lastModified of its own so the director re-reads the section; "seasonx" before and after.
 // 🟡 Epic's days for the backgrounds aren't in a capture: they follow the challenges'.
+// 10.40 (CL-9380822): Epic's own section is in the Wayback Machine's capture of fortnite-game (13 October 2019 19:11 UTC),
+// lastModified 2019-09-25T20:03:58.956Z, Update v10.40's day: lobby "seasonx", and vault "default" with backgroundimage
+// T_Background_Summer (cdn2's lobby folder; checked 2026-12-01: 200, image/png, 229,820 bytes, its SHA-1 the hash in its
+// name). Epic changed the vault's stage that day and the blackmonday backgrounds were gone, so 10.40 is served that section
+// as it was, whatever the Welcome to Gotham City Challenges' days.
 const dynamicBackgroundBuilds = [
-  { first: 8569414, stage: "seasonx", activeDate: "2019-08-01T13:00:00.000Z", lastModified: "2026-11-30T00:00:00.000Z" }
+  { first: 8569414, stage: "seasonx", activeDate: "2019-08-01T13:00:00.000Z", lastModified: "2026-11-30T00:00:00.000Z" },
+  { first: 9380822, stage: "seasonx", activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2019-09-25T20:03:58.956Z",
+    vault: { stage: "default", backgroundimage: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Flobby%2FT_Background_Summer-2048x1024-37957ac10d82d67eab41c7c87615102307fd9afa.png" } }
 ];
 const blackMondayBackgrounds = { first: 8723043, stage: "blackmonday", activeDate: "2019-09-21T00:00:00.000Z",
   lastModified: "2026-12-01T00:00:00.000Z" };
@@ -361,11 +392,13 @@ export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const cl = Number(changelist);
   const seasonEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
   if (!seasonEntry) return null;
-  const entry = cl >= blackMondayBackgrounds.first && blackMonday1031FlagsNow(now, String(cl)).includes(lteBlackMonday)
+  const entry = !seasonEntry.vault && cl >= blackMondayBackgrounds.first && blackMonday1031FlagsNow(now, String(cl)).includes(lteBlackMonday)
     ? blackMondayBackgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
+  const vault = entry.vault ? { backgroundimage: entry.vault.backgroundimage, stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
+    : background("vault");
   return {
-    backgrounds: { backgrounds: [background("lobby"), background("vault")], _type: "DynamicBackgroundList" },
+    backgrounds: { backgrounds: [background("lobby"), vault], _type: "DynamicBackgroundList" },
     _title: "dynamicbackgrounds",
     _noIndex: false,
     _activeDate: entry.activeDate,

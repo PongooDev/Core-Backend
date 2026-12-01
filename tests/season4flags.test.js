@@ -59,8 +59,10 @@ test("every event flag of Season 4's paks is in the catalog, in a group", () => 
     "Season10_UrgentMission_5", "Season10_UrgentMission_6", "S10_Oak",
     // and 10.30's one more and A Meteoric Rise,
     "Season10_UrgentMission_7", "S10_Mystery",
-    // and 10.31's one more and the Welcome to Gotham City Challenges.
-    "Season10_UrgentMission_8", "LTE_BlackMonday"].map((name) => `EventFlag.${name}`)
+    // and 10.31's one more and the Welcome to Gotham City Challenges,
+    "Season10_UrgentMission_8", "LTE_BlackMonday",
+    // and 10.40's two more, the Out of Time Challenges and the Zone Wars Challenges.
+    "Season10_UrgentMission_9", "Season10_UrgentMission_10", "LTE_S10_Overtime", "LTM_ZebraWallet"].map((name) => `EventFlag.${name}`)
     // and that scripting's POI0 and POI1, which aren't EventFlag.* (events/events.js islandPoi), 7.10's decor's TopSecret
     // (CL-4667333's server-assets pak, events/holidaydecor.js) and 6.21's island decor's HW_01 to HW_08 (its client map
     // levels' BP_CalendarProps, events/holidaydecor.js).

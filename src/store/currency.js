@@ -187,8 +187,8 @@ const wildePack = {
 // and the Bladed Bag back bling (BID_247_StreetAssassin), Epic rarity of the Gold Mask set, with 600 V-Bucks for $4.99, one
 // per account ("Silence your foes with the Red Strike Pack."; the Fortnite Wiki's The Red Strike Pack: added in Update
 // v10.10, in the store from 15 August 2019, the day after The Wilde Pack's last, to 28 October 2019). 10.00's
-// (CL-7704164), 10.10's (CL-7955722), 10.20's (CL-8456527), 10.30's (CL-8569414) and 10.31's (CL-8723043) data have both
-// cosmetics, and 10.20's to 10.31's paks Red Strike's featured display asset, a FortMtxOfferData with its -RMT details image, under Epic's misspelt
+// (CL-7704164), 10.10's (CL-7955722), 10.20's (CL-8456527), 10.30's (CL-8569414), 10.31's (CL-8723043) and 10.40's
+// (CL-9380822) data have both cosmetics, and 10.20's to 10.40's paks Red Strike's featured display asset, a FortMtxOfferData with its -RMT details image, under Epic's misspelt
 // name DA_Featured_CID_384_Athena_Commando_M_StreetAssasin. So, as the packs before it, it is offered on a Season X build
 // whose cosmetics have both, for the whole season.
 const redStrikePack = {

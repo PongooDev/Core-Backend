@@ -222,7 +222,9 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // Quit, Pizza Party, Taco Time, Wiggle Wild...), 930 of the 1,017; 10.31 (CL-8723043) Fortnite X Batman's (Catwoman Comic
 // Book Outfit, Cat's Claws, Batglider, Whipcrack, Bat Signal, Caped Crusader: placeholder names in its data, matched by their
 // assets), 955 of the 1,017; 13 August's Brush Your Shoulders, whose tile names it in "<small>", is now matched on every
-// Season X build; each build is served only the items its own data has.
+// Season X build; 10.40 (CL-9380822) 37 more (Stoneheart and Cupid's Dagger, The Paradigm, Go Home! and Welcome!, placeholders
+// in its data matched by their assets, Red Jade, Ruby, Statuesque, Poof, the Yellow Camo four...), 992 of the 1,017; each
+// build is served only the items its own data has.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

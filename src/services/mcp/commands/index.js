@@ -116,6 +116,7 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   (0x129C860) sends only when the same CosmeticLocker item getter (0x1286640) finds one; the athena profile has none, so
 //   10.30's banner screen sends SetBattleRoyaleBanner (0x1EEEAF0) as before.
 //   10.31 (CL-8723043) has 10.30's UFortMcpProfile* functions (its SDK's 130, the same names), so no new command.
+//   10.40 (CL-9380822) has them too (its SDK's 130, the same names): no new command.
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {

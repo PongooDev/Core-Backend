@@ -239,6 +239,11 @@ const held1030 = held1020;
 // 10.31 (CL-8723043): 10.30's. Its playlist dump (235 assets, all its paks but the keyed pakchunk1001, 1003, 1006 and 1009)
 // has 10.30's names; each of the 92 held has 10.30's properties, and only the default and Arena/Showdown playlists change.
 const held1031 = held1030;
+// 10.40 (CL-9380822): 10.31's. Its playlist dump (246 assets, all its paks but the keyed pakchunk1001) is 10.31's and The
+// Combine's Playlist_Crucible_Solo and Zone Wars' ten Playlist_Creative_ZebraWallet_* (events/ltms.js); 85 of the 92 held
+// have 10.31's properties and the other seven differ only in their RespawnType or texts (Soaring 50s, Team Rumble's Lava,
+// Siphon and Squads, Wick's Bounty's three), and all 848 /Game/ paths they name are in 10.40's paks (its file list).
+const held1040 = held1031;
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -254,5 +259,6 @@ export const buildPlaylists = {
   7955722: held1010,
   8456527: held1020,
   8569414: held1030,
-  8723043: held1031
+  8723043: held1031,
+  9380822: held1040
 };

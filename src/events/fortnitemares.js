@@ -8,7 +8,7 @@ import { roadTripEventQuests } from "./roadtrip2018.js";
 import { birthdayEventQuests } from "./birthday2018.js";
 import { birthday2019EventQuests } from "./birthday2019.js";
 import { hitTheRoadEventQuests } from "./hittheroad.js";
-import { longRoadHomeEventQuests } from "./longroadhome.js";
+import { longRoadHomeEventQuests, timelessEventQuests } from "./longroadhome.js";
 import { cramSessionEventQuests } from "./cramsession2018.js";
 import { frostniteEventQuests } from "./frostnite2018.js";
 import { spring2019EventQuests } from "./spring2019.js";
@@ -48,13 +48,13 @@ export const candy = "AccountResource:eventcurrency_candy";
 // Birthday's, events/birthday2018.js, Cram Session's, events/cramsession2018.js, Frostnite's, events/frostnite2018.js, and
 // 9.00's Wargames', events/wargames.js, Tales of Beyond's, events/talesofbeyond.js, 9.30's 14 Days of Summer's,
 // events/fourteendayssummer.js, 9.40's 2nd Birthday's, events/birthday2019.js, 10.00's Hit the Road's,
-// events/hittheroad.js, and 10.20's The Long Road Home's, events/longroadhome.js).
+// events/hittheroad.js, 10.20's The Long Road Home's and 10.40's Timeless', events/longroadhome.js).
 export function eventQuests() {
   return [...(isEventActive(fortnitemares) ? fortnitemaresQuests.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
     ...winterEventQuests(), ...mutantStorms2018EventQuests(), ...springEventQuests(), ...stormEventQuests(),
     ...blockbusterEventQuests(), ...roadTripEventQuests(), ...birthdayEventQuests(), ...cramSessionEventQuests(), ...frostniteEventQuests(),
     ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests(),
-    ...birthday2019EventQuests(), ...hitTheRoadEventQuests(), ...longRoadHomeEventQuests()];
+    ...birthday2019EventQuests(), ...hitTheRoadEventQuests(), ...longRoadHomeEventQuests(), ...timelessEventQuests()];
 }
 
 // The event's collection book pages, the "Fortnitemares Items" category (CollectionCategoryTable Halloween2017): its

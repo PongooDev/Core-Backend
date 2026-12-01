@@ -1,6 +1,6 @@
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, festivusShow, seasonalEventsOn, unvaultingEvent, unvaultingLevel } from "./events.js";
+import { currentEventsConfig, festivusShow, seasonalEventsOn, theEndEvent, theEndLevel, unvaultingEvent, unvaultingLevel } from "./events.js";
 
 // Live events with their own playlist (Core-Backend #436): before the event Epic took every other playlist out of the
 // lobby, the event's alone left, and put them back once it was over. Each entry: the dated event (events/datedflags.js),
@@ -16,14 +16,22 @@ import { currentEventsConfig, festivusShow, seasonalEventsOn, unvaultingEvent, u
 //   each show's ("show", "encore": F1), from eventLeadMs before it to its end; between the two the lobby is as before.
 //   🟡 No source gives the lead: eventLeadMs is the half hour Epic gave its later live events (the playlist alone from 30
 //   minutes before, as for The End and later).
+// - The End (10.40, Playlist_Music_High, events/theend.js): Epic's page on the event's day (the Wayback Machine's capture of
+//   fortnite-game, 13 October 2019 19:11 UTC) gives Playlist_Music_High The End's picture and "LIVE EVENT!", and the
+//   playlists of every other mode were off for it. The lock opens with the "level" step (NNL, BP_NightNight_Scripting's own
+//   30 minutes before the launch) and ends with the "event" step (NN0). 🟡 No source gives the minute the modes went; after
+//   the event Epic's lobby had no mode at all (the black hole), which the backend doesn't serve: the modes come back.
 export const eventLeadMs = 30 * 60000;
 // events/unvaulting.js unvaultingBuild and events/festivus.js festivusBuild, not imported: both load events/ltms.js, which
 // loads this file.
 const unvaultingBuild = 6165369;
 const festivusBuild = 4834550;
+// events/theend.js theEndBuild, not imported for the same reason.
+const theEndBuild = 9380822;
 export const eventPlaylistEvents = [
   { event: "unvaulting", build: unvaultingBuild, ltm: "unvaulting", flag: unvaultingEvent, leadFlag: unvaultingLevel },
-  { event: "festivus", build: festivusBuild, ltm: "partyAtPleasantPark", flag: festivusShow, leadFlag: null }
+  { event: "festivus", build: festivusBuild, ltm: "partyAtPleasantPark", flag: festivusShow, leadFlag: null },
+  { event: "theEnd", build: theEndBuild, ltm: "theEnd", flag: theEndEvent, leadFlag: theEndLevel }
 ];
 
 // The admin panel's switch (settings lockEventPlaylists), on unless false, as Epic's lobby was.

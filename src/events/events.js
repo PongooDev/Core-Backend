@@ -631,6 +631,17 @@ export const activeStorms = "EventFlag.ActiveStorms";
 // (Fortnite X Batman's Welcome to Gotham City Challenges, events/seasonx.js). Its Athena_POI_Foundations adds Gotham City's
 // select, RBBMS (BP_CalendarDynamicPOISelect_2, over Tilted Town; events/seasonx.js riftZones1031), a name the byte scan
 // doesn't list. Season X's lobby, Hit the Road and The Long Road Home run on.
+//
+// 10.40 (CL-9380822, Update v10.40): the same byte scan (693,716 files; the keychain opens all its keyed paks but
+// pakchunk1001) finds 10.31's names and these: the Urgent Missions' EventFlag.Season10_UrgentMission_9 and _10 with their
+// CalendarEvent_ names ("Ready or not..." and "Last Stop"), Out of Time's EventFlag.LTE_S10_Overtime with
+// CalendarEvent_Season10_Overtime (Season10_OT_Schedule), the Zone Wars Challenges' EventFlag.LTM_ZebraWallet with
+// CalendarEvent_Season10_ZebraWallet (BundleSchedule_Event_ZebraWallet), and Save the World's EventFlag.Season10.Phase3
+// (QuestMap2's Season10CQuestData, "Timeless", events/longroadhome.js). Its Athena_POI_Foundations drops Gotham City's
+// select (LF_Athena_POI_50x53_RBWW streams Athena_POI_City_BM_001 itself: Gotham City is the map's own), keeps the floating
+// island's BP_NewIslandScripting (RBFI) and has The End's actors (events/theend.js), names the byte scan doesn't list:
+// BP_NightNight_Scripting (NN1, NNL, NN0), BP_Generic_TimerManager (NN1), BP_NightNight_Countdown_Audio (RKT_WRHS_Final)
+// and the rocket's two selects (RKT_Final, RKT_WRHS_Final). Season X's lobby, Hit the Road and The Long Road Home run on.
 export const ltm14DaysOfFortnite = "EventFlag.LTM_14DaysOfFortnite";
 export const ltmWinterDeimos = "EventFlag.LTM_WinterDeimos";
 export const lteFestivus = "EventFlag.LTE_Festivus";
@@ -710,6 +721,13 @@ export const urgentMission6 = "EventFlag.Season10_UrgentMission_6";
 export const urgentMission7 = "EventFlag.Season10_UrgentMission_7";
 // 10.31's one more (Schedule_BR_S10_Daily_Week08).
 export const urgentMission8 = "EventFlag.Season10_UrgentMission_8";
+// 10.40's two more (Schedule_BR_S10_Daily_Week09 and _Week10).
+export const urgentMission9 = "EventFlag.Season10_UrgentMission_9";
+export const urgentMission10 = "EventFlag.Season10_UrgentMission_10";
+// 10.40's Out of Time Challenges (events/seasonx.js): Season10_OT_Schedule's EventName, Season X's overtime.
+export const lteS10Overtime = "EventFlag.LTE_S10_Overtime";
+// 10.40's Zone Wars Challenges (events/seasonx.js): BundleSchedule_Event_ZebraWallet's EventName.
+export const ltmZebraWallet = "EventFlag.LTM_ZebraWallet";
 // 10.31's Welcome to Gotham City Challenges (events/seasonx.js): Season10_Schedule_Event_BlackMonday's EventName, Fortnite X
 // Batman's.
 export const lteBlackMonday = "EventFlag.LTE_BlackMonday";
@@ -726,6 +744,10 @@ export const hitTheRoadPhase = (phase) => `EventFlag.Mayday.Quests.Phase${phase}
 // Season10BQuestMap's pages (EventCalloutQuestFlag EventFlag.Season10.Phase2).
 export const longRoadHome = "LongRoadHome";
 export const season10Phase2 = "EventFlag.Season10.Phase2";
+// Save the World's Timeless (10.40, events/longroadhome.js): QuestMap2's Season10CQuestData callout and Season10CQuestMap's
+// page (EventCalloutQuestFlag EventFlag.Season10.Phase3).
+export const timeless = "Timeless";
+export const season10Phase3 = "EventFlag.Season10.Phase3";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -872,6 +894,17 @@ export const finalShowdownLeadUp = "CVD1";
 export const finalShowdownLevel = "CVDL";
 export const finalShowdownEvent = "CVD0";
 export const finalShowdownAfter = "PCVD";
+// The End (10.40, events/theend.js has how 10.40 plays it), plain names: Athena_POI_Foundations' BP_NightNight_Scripting
+// watches NN1 (the lead-up, which ends at the event), NNL (streams in NightNightSequenceMap, the event's level) and NN0 (the
+// event, from its start); BP_Generic_TimerManager counts NN1 down on the rocket's hologram (BP_Countdown_Child_NightNight);
+// BP_NightNight_Countdown_Audio sounds Dusty Depot's klaxons while RKT_WRHS_Final runs and the launch warning when it
+// ends; the rocket's selects put the finished rocket (RKT_Final: LF_Athena_POI_5x9_VLB_Rkt, Athena_Warehouse_001_5x9_Rkt_a)
+// and the open warehouse (RKT_WRHS_Final: LF_Athena_POI_5x9_VLB_Ext_fnl over _Ext_d) on the map.
+export const theEndLeadUp = "NN1";
+export const theEndLevel = "NNL";
+export const theEndEvent = "NN0";
+export const theEndRocket = "RKT_Final";
+export const theEndKlaxons = "RKT_WRHS_Final";
 export const highStakes2018 = "HighStakes2018";
 export const ltmHeist = "EventFlag.LTM_Heist";
 const build40 = 4039451;
@@ -915,7 +948,7 @@ const build941 = 7609292;
 const build10000 = 7658179;
 const build1010 = 7955722;
 const build1020 = 8456527;
-const build1031 = 8723043;
+const build1040 = 9380822;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -984,20 +1017,22 @@ const events = [
   // on August 1", outlast both: 17 July to Season 10's 1 August).
   { name: birthday2019, flag: season9Phase2, firstBuild: build940, lastBuild: build941 },
   // 10.00's (above): Season X's lobby background (LobbyBG_Season10), on both of its builds (CL-7658179 on CL-7704164's data),
-  // and on 10.10 to 10.31.
-  { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1031 },
-  // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.31 too: EventFlag.Mayday all along, each
+  // and on 10.10 to 10.40.
+  { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
+  // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
-  { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1031 },
-  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1031 })),
-  // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 and 10.31 too.
-  { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1031 },
+  { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },
+  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1040 })),
+  // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.
+  { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1040 },
+  // 10.40's Timeless (events/longroadhome.js), beside them.
+  { name: timeless, flag: season10Phase3, firstBuild: build1040, lastBuild: build1040 },
   // Update v10.00: "Mutant Storm Mission Alerts grant Hit the Road Tickets and are more numerous. Miniboss Mission Alerts no
   // longer grant Event Tickets and are less numerous": 10.00's StormCategory rows (MissionAlert_Storm) need
   // EventFlag.ActiveStorms and its Mini-Boss General rows EventFlag.PassiveMiniBosses, as 7.00's Season 7 Warmup's
   // (world/theaters.js: the storms' tickets and targets).
-  { name: hitTheRoad, flag: activeStorms, firstBuild: build10000, lastBuild: build1031 },
-  { name: hitTheRoad, flag: passiveMiniBosses, firstBuild: build10000, lastBuild: build1031 },
+  { name: hitTheRoad, flag: activeStorms, firstBuild: build10000, lastBuild: build1040 },
+  { name: hitTheRoad, flag: passiveMiniBosses, firstBuild: build10000, lastBuild: build1040 },
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase2, firstBuild: build820, lastBuild: build851 },

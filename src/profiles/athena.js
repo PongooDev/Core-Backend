@@ -18,7 +18,8 @@ import { fourteenDaysSummerFlagsNow } from "../events/fourteendayssummer.js";
 import { extraCreditFlagsNow } from "../events/extracredit.js";
 import { overtime941FlagsNow } from "../events/overtime941.js";
 import { birthday941FlagsNow } from "../events/birthday941.js";
-import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, pandora1020FlagsNow, urgentMissionsFlagsNow } from "../events/seasonx.js";
+import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime1040FlagsNow, pandora1020FlagsNow, urgentMissionsFlagsNow,
+  zoneWars1040FlagsNow } from "../events/seasonx.js";
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
 import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
@@ -1579,7 +1580,9 @@ function settleSeasonGrants(session) {
 // and 10.20's Season10_Schedule_Event_Oak (EventFlag.S10_Oak, the Welcome to Pandora Challenges) while its dates do, and
 // 10.30's Season10_Schedule_MysteryMission (EventFlag.S10_Mystery, A Meteoric Rise) while its dates do, to Battle Pass
 // owners only ("for all Battle Pass owners"; no Battle Pass reward names it), and 10.31's
-// Season10_Schedule_Event_BlackMonday (EventFlag.LTE_BlackMonday, the Welcome to Gotham City Challenges) while its dates do. A schedule the season's Battle Pass gives isn't one: 9.00's Season9_Fortbyte_Schedule names
+// Season10_Schedule_Event_BlackMonday (EventFlag.LTE_BlackMonday, the Welcome to Gotham City Challenges) while its dates do,
+// and 10.40's Season10_OT_Schedule (EventFlag.LTE_S10_Overtime, Out of Time) and BundleSchedule_Event_ZebraWallet
+// (EventFlag.LTM_ZebraWallet, the Zone Wars Challenges) while theirs do. A schedule the season's Battle Pass gives isn't one: 9.00's Season9_Fortbyte_Schedule names
 // EventFlag.LobbySeason9 only for its quests' DaysFromEventStart (events/fortbytes.js), and AthenaSeason9's tier 1 paid
 // rewards give it, so only Battle Pass owners have the Fortbytes (Update v9.00: "available to Battle Pass owners").
 const battlePassSchedules = () => new Set([...(athenaSeason()?.bookPaidRewards ?? []), ...(athenaSeason()?.bookFreeRewards ?? [])]
@@ -1590,7 +1593,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.

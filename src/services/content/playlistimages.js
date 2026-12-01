@@ -235,6 +235,14 @@ const lavaRumbleTile = `${summer}/09BR_14DoS_LTM_LavaRumble_ModeTile-1024x512-29
 const leaveNoneBehindTile = `${summer}/09BR_14DoS_LTM_LeaveNoneBehind_ModeTile-1024x512-bfe65d02a5d42577d22c133d25ad9c9fb62a35a0.jpg`;
 const surfinTile = `${summer}/09BR_14DoS_LTM_Surfin_ModeTile-1024x512-ebff23e30b121cfe3eecf173949c055325522090.jpg`;
 const tankBattleTile = `${summer}/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg`;
+// 10.40's (CL-9380822) The End and The Combine: Epic's page on the event's day (the Wayback Machine's capture of
+// fortnite-game, 13 October 2019 19:11 UTC, playlistinformation lastModified 2019-10-13T10:36:46.023Z) names
+// MechVisitor_NOREFLECTION_Screenshot (the Visitor, 3840x2160; its later page, 10BR_In-Game_Farewell_ModeTile) for
+// Playlist_Music_High, The End's playlist (events/ltms.js theEnd, the only build that serves it), and 10BR_TheCombine_ModeTile
+// for Playlist_Crucible_Solo; no border. Each on Epic's CDN, checked 2026-12-01: 200 (image/png, 1,620,023 bytes; image/jpeg,
+// 114,360 bytes), the hash in each name the file's SHA-1. Its Zone Wars tiles are the creators' LTMs', which aren't served.
+const theEndTile = `${cdn}/playlistinformation/v94/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png`;
+const combineTile = `${cdn}/playlistinformation/v94/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg`;
 
 // Epic's picture of each playlist, by PlaylistName.
 export const epicPlaylistImages = {
@@ -366,7 +374,9 @@ export const epicPlaylistImages = {
   Playlist_Behind_Duos: leaveNoneBehindTile,
   Playlist_Respawn_Squads: teamRumbleTile,
   Playlist_Race: surfinTile,
-  Playlist_Tank_Squads: tankBattleTile
+  Playlist_Tank_Squads: tankBattleTile,
+  Playlist_Music_High: theEndTile,
+  Playlist_Crucible_Solo: combineTile
 };
 // The 14 Days of Fortnite's own tiles for playlists an earlier build's page already shows with another (7.10, CL-4667333,
 // and later): Disco Domination's holiday rerun (Playlist_Disco_32_Alt, BR_LTM_HolidayDisco) and Wild West's Squads

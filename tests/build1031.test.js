@@ -58,7 +58,7 @@ test("10.31 is CL-8723043 on its own data, Season X's Battle Pass as 10.30's", (
   assert.equal(dataBuild(v1031), v1031);
   assert.equal(dataBuild(v1030), v1030, "10.30 keeps its own data");
   assert.equal(releasedOn(v1031), Date.UTC(2019, 8, 18));
-  assert.equal(seasonName(10), "Season X (10.00 – 10.31)");
+  assert.equal(seasonName(10), "Season X (10.00 – 10.40)");
   const season = inBuild(v1031, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [10, "BRSeason10", 100]);
   assert.deepEqual(season.bookPaidRewards, inBuild(v1030, athenaSeason).bookPaidRewards, "AthenaSeason10's tiers are 10.30's");
@@ -88,9 +88,9 @@ test("10.31's Urgent Missions: 10.30's seven and Gothic from 19 to 25 September"
     assert.deepEqual(types("2019-09-19T12:00:00Z", v1030), [], "10.30 as it was");
     assert.equal(inBuild(v1031, () => eventDaysOf(urgentMission8, at("2019-09-22T12:00:00Z"))), 3);
   });
-  assert.deepEqual(season4Flag(urgentMission8).builds, [8723043, 8723043]);
-  assert.deepEqual(season4Flag(urgentMission7).builds, [8569414, 8723043]);
-  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 8723043]);
+  assert.deepEqual(season4Flag(urgentMission8).builds, [8723043, 9380822]);
+  assert.deepEqual(season4Flag(urgentMission7).builds, [8569414, 9380822]);
+  assert.deepEqual(season4Flag(urgentMission1).builds, [7658179, 9380822]);
   assert.deepEqual(eventCard("urgentMissions1031").ranges, [[8723043, 8723043]]);
   assert.deepEqual(eventCard("urgentMissions1030").ranges, [[8569414, 8569414]]);
 });
@@ -108,8 +108,8 @@ test("10.31's Welcome to Gotham City Challenges: from 21 to 30 September, given 
     assert.deepEqual(types("2019-10-01T12:00:00Z"), []);
     assert.deepEqual(types("2019-09-21T12:00:00Z", v1030), [], "10.30 hasn't it");
   });
-  assert.deepEqual(season4Flag(lteBlackMonday).builds, [8723043, 8723043]);
-  assert.deepEqual(eventCard("blackMonday1031").ranges, [[8723043, 8723043]]);
+  assert.deepEqual(season4Flag(lteBlackMonday).builds, [8723043, 9380822]);
+  assert.deepEqual(eventCard("blackMonday1031").ranges, [[8723043, 9380822]]);
 
   // The replay's lap stands at 22 September today.
   const start = new Date(Date.now() - 52 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -132,9 +132,9 @@ test("10.31 keeps A Meteoric Rise and the Welcome to Pandora Challenges on their
     assert.deepEqual(typesOf(inBuild(v1031, () => mystery1030States(at("2019-09-20T12:00:00Z")))), [s10Mystery, mysteryCalendarEvent]);
     assert.deepEqual(typesOf(inBuild(v1031, () => pandora1020States(at("2019-08-28T12:00:00Z")))), [s10Oak, "CalendarEvent_Season10_Oak"]);
   });
-  assert.deepEqual(season4Flag(s10Mystery).builds, [8569414, 8723043]);
-  assert.deepEqual(season4Flag(s10Oak).builds, [8456527, 8723043]);
-  assert.deepEqual(eventCard("mystery1030").ranges, [[8569414, 8723043]]);
+  assert.deepEqual(season4Flag(s10Mystery).builds, [8569414, 9380822]);
+  assert.deepEqual(season4Flag(s10Oak).builds, [8456527, 9380822]);
+  assert.deepEqual(eventCard("mystery1030").ranges, [[8569414, 9380822]]);
 });
 
 test("10.31's lobby and shop backgrounds: Season X's, and blackmonday while the Gotham City challenges run", () => {
@@ -153,10 +153,11 @@ test("10.31's lobby and shop backgrounds: Season X's, and blackmonday while the 
 test("10.31's map: Gotham City over Tilted Town from 21 September to the season's end", () => {
   withConfig(seasonX, () => {
     const types = (iso, build = v1031) => typesOf(inBuild(build, () => riftZonesStates(at(iso))));
-    assert.deepEqual(types("2019-09-20T12:00:00Z"), []);
-    assert.deepEqual(types("2019-09-21T12:00:00Z"), [gothamCity]);
-    assert.deepEqual(types("2019-10-12T12:00:00Z"), [gothamCity]);
-    assert.deepEqual(types("2019-09-21T12:00:00Z", v1030), [], "10.30 as it was");
+    // Season 6's floating island on its loop from 3 September (RBFI, 10.40's work), beside it.
+    assert.deepEqual(types("2019-09-20T12:00:00Z"), ["RBFI"]);
+    assert.deepEqual(types("2019-09-21T12:00:00Z").sort(), [gothamCity, "RBFI"].sort());
+    assert.deepEqual(types("2019-10-12T12:00:00Z").sort(), [gothamCity, "RBFI"].sort());
+    assert.deepEqual(types("2019-09-21T12:00:00Z", v1030), ["RBFI"], "10.30 has the island, not Gotham City");
   });
   assert.deepEqual(eventCard("riftZones1031").ranges, [[8723043, 8723043]]);
 });
@@ -206,8 +207,8 @@ test("Save the World on 10.31: Hit the Road and The Long Road Home run on, the D
     assert.deepEqual(inBuild(v1030, () => sold("2019-09-20T12:00:00Z")), [], "10.30 as it was");
   });
   assert.ok(activeEventFlags(v1031).includes(season10Phase2));
-  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 8723043]]);
-  assert.deepEqual(eventCard("longRoadHome").ranges, [[8456527, 8723043]]);
+  assert.deepEqual(eventCard("hitTheRoad").ranges, [[7658179, 9380822]]);
+  assert.deepEqual(eventCard("longRoadHome").ranges, [[8456527, 9380822]]);
 });
 
 test("10.31 answers the social ban service, a timeline and a content page", async () => {

@@ -9,7 +9,7 @@ import { removeQuests } from "./quests.js";
 export { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase };
 
 // Save the World's Hit the Road (10.00: Update v10.00, CL-7658179, 1 August 2019, and CL-7704164, which both play on;
-// 10.10, CL-7955722; 10.20, CL-8456527; 10.30, CL-8569414; 10.31, CL-8723043; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
+// 10.10, CL-7955722; 10.20, CL-8456527; 10.30, CL-8569414; 10.31, CL-8723043; 10.40, CL-9380822; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
 // and help Quinn get to the Radio Station to spin her Song of the Summer in this road trip adventure ... If the vehicle
 // loses all of its health the road trip ends, but players earn rewards based on the number of objectives completed. You
 // start the trip without your gear or supplies ... Unlike previous events, Hit the Road uses Power Levels instead of
@@ -92,7 +92,9 @@ export const hitTheRoadDaily = "maydayquest_2019_daily_complete";
 // _Crackshot2 in weeks 5 and 6 (Update v10.20's "Part 2 available starting August 28 at 8:00 PM Eastern Time", Content
 // Update v10.20's "help Crackshot make his way to the Radio Station again"), and 10.30's _Complete_Penny2 and
 // _CloakedStar2 in weeks 7 and 8 (Update v10.30's "Penny Hits the Road Part 2: This week, help Penny make her way to the
-// Radio Station"). Quinn's last and Beatbot's stats are in the data, their quests aren't (no build of Core's has them).
+// Radio Station"), and 10.40's _Complete_Quinn3 and _Beatbot in weeks 9 and 10 (Update v10.40's "Quinn Hits the Road for the
+// last time! This week, help Quinn make her last trek through the Strangelands en route to the Radio Station"; Beatbot's
+// three runs pay the Hit the Road loading screen, LSID_STW001_HitTheRoad). Earlier builds' data has neither quest.
 export const hitTheRoadWeeklyQuests = [
   { phase: 1, questId: "maydayquest_2019_complete_week1" },
   { phase: 2, questId: "maydayquest_2019_complete_week4" },
@@ -101,7 +103,9 @@ export const hitTheRoadWeeklyQuests = [
   { phase: 5, questId: "maydayquest_2019_complete_quinn2" },
   { phase: 6, questId: "maydayquest_2019_complete_crackshot2" },
   { phase: 7, questId: "maydayquest_2019_complete_penny2" },
-  { phase: 8, questId: "maydayquest_2019_complete_cloakedstar2" }
+  { phase: 8, questId: "maydayquest_2019_complete_cloakedstar2" },
+  { phase: 9, questId: "maydayquest_2019_complete_quinn3" },
+  { phase: 10, questId: "maydayquest_2019_complete_beatbot" }
 ];
 
 export function hitTheRoadEventQuests(now = new Date()) {
