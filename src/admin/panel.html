@@ -2014,6 +2014,7 @@
             <option value="8">Season 8</option>
             <option value="9">Season 9</option>
             <option value="10">Season X</option>
+            <option value="11">Chapter 2 Season 1</option>
           </select>
         </div>
         <a href="#/seasons" data-view="seasons" title="Season Workspace"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -2199,6 +2200,8 @@
       { id: "10", label: "Season X (10.00 – 10.40)", from: "10.00+", days: 73 },
       { id: "11", label: "Chapter 2 Season 1 (11.00)", from: "11.00+", days: 128 }
     ];
+    // The season as players name it: Season X for 10, Chapter 2 Season 1 for 11 (builds/detect.js seasonName).
+    const seasonTitle = (id) => (String(id) === "10" ? "Season X" : String(id) === "11" ? "Chapter 2 Season 1" : `Season ${id}`);
     const seasonOf = (id) => SEASONS.find((entry) => entry.id === String(id)) ?? SEASONS[0];
     const seasonRoute = (accountId) => SEASONS.find((entry) => accountId === `season${entry.id}` || accountId === entry.id)?.id ?? null;
     const seasonBreadcrumb = (parentHash, parentLabel, currentSeasonLabel) => document.createDocumentFragment();
@@ -5257,7 +5260,7 @@ Each starts active; quests the account already has are left as they are.`, {
         });
 
         const seasonPills = el("div", { class: "subtabs", role: "tablist", style: "margin:0;" },
-          [["all", "All Seasons"], ...SEASONS.map(({ id }) => [id, `Season ${id}`])].map(([sId, sLabel]) =>
+          [["all", "All Seasons"], ...SEASONS.map(({ id }) => [id, seasonTitle(id)])].map(([sId, sLabel]) =>
             el("button", {
               type: "button",
               role: "tab",
@@ -5337,7 +5340,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
       const showReplayDay = () => {
         const replayDay = data.ltms?.seasonMoments?.[ltmSeason];
-        replayDayText.textContent = replayDay ? `Season ${ltmSeason} replay day: ${fmtDay(replayDay)}` : `Season ${ltmSeason}: no LTM dates`;
+        replayDayText.textContent = replayDay ? `${seasonTitle(ltmSeason)} replay day: ${fmtDay(replayDay)}` : `${seasonTitle(ltmSeason)}: no LTM dates`;
       };
       showReplayDay();
       state.onActiveSeason = (season) => {
@@ -5504,7 +5507,7 @@ Each starts active; quests the account already has are left as they are.`, {
           botModesSeason = e.target.value;
           renderBotModes();
         }
-      }, ...[["all", "All seasons"], ...SEASONS.map(({ id }) => [id, `Season ${id}`])].map(([value, label]) =>
+      }, ...[["all", "All seasons"], ...SEASONS.map(({ id }) => [id, seasonTitle(id)])].map(([value, label]) =>
         el("option", { value, text: label, selected: value === botModesSeason })));
       const botModesSearch = el("input", {
         class: "field",
@@ -7551,9 +7554,9 @@ Each starts active; quests the account already has are left as they are.`, {
       if (activeMode === "fnbr") {
         configSection = el("section", { class: "panel" },
           el("div", { class: "panel-head" },
-            el("h2", { text: `Historical Item Shop (Season ${currentShopSeason})` }),
+            el("h2", { text: `Historical Item Shop (${seasonTitle(currentShopSeason)})` }),
             chip("Active Mode", "good")),
-          el("p", { class: "note", text: `The item shop displays the authentic daily and weekly item shop offers from Fortnite Season ${currentShopSeason} (${seasonOf(currentShopSeason).days}-day rotation cycle).` }),
+          el("p", { class: "note", text: `The item shop displays the authentic daily and weekly item shop offers from Fortnite ${seasonTitle(currentShopSeason)} (${seasonOf(currentShopSeason).days}-day rotation cycle).` }),
           el("div", { class: "actions", style: "margin-top:14px;" },
             btn("Randomize Once", async () => {
               const res = await act(api("/admin/api/shop/randomize", { season: currentShopSeason }), "Item shop randomized!");
@@ -7723,7 +7726,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
       const previewSection = el("section", { class: "panel", style: "margin-top:20px;" },
         el("div", { class: "panel-head" },
-          el("h2", { text: `Live In-Game Shop Preview (Season ${currentShopSeason})` }),
+          el("h2", { text: `Live In-Game Shop Preview (${seasonTitle(currentShopSeason)})` }),
           chip(`Rotates at ${shop.rotationHour ?? 0}:00 UTC`, "sky")),
         el("p", { class: "note", text: `This is the current live shop displayed to players on ${seasonOf(currentShopSeason).from} in the Battle Royale Store tab.` }),
 
@@ -7780,7 +7783,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const form = { mode: plan.mode, startDate: plan.startDate, startTime: plan.startTime ?? "00:00", intervalDays: plan.intervalDays, manualWeeks: plan.manualWeeks, weeksAvailable: plan.weeksAvailable };
       const modeLabels = { original: "Original dates", interval: "Every N days from a start date", manual: "Manual" };
       const help = {
-        original: `Each week unlocks on its day of Season ${season}, on the season's replay: Week 1 on the replay's first day, each next week 7 days later (22 February to 19 April 2018 for Season 3). The challenges tab's countdowns are exact.`,
+        original: `Each week unlocks on its day of ${seasonTitle(season)}, on the season's replay: Week 1 on the replay's first day, each next week 7 days later (22 February to 19 April 2018 for Season 3). The challenges tab's countdowns are exact.`,
         interval: "Week 1 unlocks on the start date at the start time (UTC; the table shows your own time), each next week the chosen number of days later. With 7 days every countdown in the challenges tab is exact. With another interval only the next locked week's countdown is exact: the game counts every week 7 days apart from the season's start, so the weeks after it show 7 days apart.",
         manual: "The first weeks you set are unlocked now; the others stay locked until you raise the number. Manual has no unlock dates, so the challenges tab can't show a real countdown: it shows the next locked week a week from today."
       };
@@ -7867,7 +7870,7 @@ Each starts active; quests the account already has are left as they are.`, {
       return el("section", { class: "panel", style: "margin-top:16px" },
         el("div", { class: "panel-head", style: "margin-bottom:8px" }, el("h2", { text: "Weekly Challenges" }),
           chip(data.challengesAllUnlocked ? "All unlocked" : `${modeLabels[plan.mode]} · ${plan.weeks.filter((w) => w.unlocked).length} of ${total} unlocked`, data.challengesAllUnlocked ? "accent" : "")),
-        el("p", { class: "note", text: `Choose when Season ${season}'s ${total} weeks of challenges unlock and how many are available. Changes reach a player at their next login. "Unlock all weeks now" sets Manual with every week available and unlocked.` }),
+        el("p", { class: "note", text: `Choose when ${seasonTitle(season)}'s ${total} weeks of challenges unlock and how many are available. Changes reach a player at their next login. "Unlock all weeks now" sets Manual with every week available and unlocked.` }),
         el("div", { style: "display:flex; gap:24px; flex-wrap:wrap; align-items:center; margin-top:12px;" },
           field("Unlock mode", modeSelect), startField, timeField, intervalField, manualField,
           field("Weeks available", numberInput("weeksAvailable", 1, total))),
@@ -7890,7 +7893,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const title = `${plan.category || plan.schedule} Challenges`;
       const modeLabels = { original: "Original days", manual: "Manual" };
       const help = {
-        original: `Each part unlocks on its day of Season ${season}'s replay, as the game files have it (the Fortnitemares Challenges' Parts 2, 3 and 4 32, 34 and 36 days into the season: 29 October, 31 October and 2 November on the replay). With the weekly challenges on their original dates the challenges tab counts down to these days; with the weeks on another mode its countdown is off and can read "Unlocking soon" early.`,
+        original: `Each part unlocks on its day of ${seasonTitle(season)}'s replay, as the game files have it (the Fortnitemares Challenges' Parts 2, 3 and 4 32, 34 and 36 days into the season: 29 October, 31 October and 2 November on the replay). With the weekly challenges on their original dates the challenges tab counts down to these days; with the weeks on another mode its countdown is off and can read "Unlocking soon" early.`,
         manual: "The first parts you set are unlocked now; the others stay locked until you raise the number. The challenges tab shows a locked part as \"Unlocking soon\" or with a countdown from the season's start, which doesn't apply here."
       };
       const dateText = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -7968,7 +7971,7 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { class: "view-head" },
           el("div", {},
             el("h1", { text: "Battle Pass & Progression", style: "margin:0 0 4px;" }),
-            el("div", { class: "muted", text: `Season ${season}'s Battle Pass (${seasonLabel.slice(10, -1)}): its V-Bucks prices and the rewards of its tiers` })),
+            el("div", { class: "muted", text: `${seasonTitle(season)}'s Battle Pass (${seasonLabel.slice(seasonLabel.indexOf("(") + 1, -1)}): its V-Bucks prices and the rewards of its tiers` })),
           el("div", { class: "actions" },
             btn("Save Prices", async () => {
               await act(api("/admin/api/battlepass/config", { [`season${season}`]: { ...form } }), `Season ${season} Battle Pass prices saved`);
@@ -9029,14 +9032,14 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { class: "tiles" },
           tile("Daily Store Reset", [dailyTimerEl, el("span", { class: "sub", text: `${dailyResetDate.toUTCString().slice(17, 22)} UTC (${dailyResetDate.toLocaleDateString(undefined, { month: "short", day: "numeric" })})` })]),
           tile("Weekly Store Reset", [weeklyTimerEl, el("span", { class: "sub", text: `${weeklyResetDate.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })} · ${weeklyResetDate.toUTCString().slice(17, 22)} UTC` })]),
-          tile(`Season ${season} Clock`, [seasonTimerEl, el("span", { class: "sub", text: `Ends ${seasonResetDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}` })])),
+          tile(`${seasonTitle(season)} Clock`, [seasonTimerEl, el("span", { class: "sub", text: `Ends ${seasonResetDate.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}` })])),
 
         // The events (Core-Backend #351): the season's, each with its state and one control.
         el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("h2", { text: `${seasonOf(season).label.split(" (")[0]}'s events` }),
             el("div", { class: "seg", role: "group", "aria-label": "Season" },
-              SEASONS.map(({ id }) => el("button", { type: "button", "aria-pressed": String(id === String(season)), text: `Season ${id}`, onclick: () => pickEventsSeason(id) })))),
+              SEASONS.map(({ id }) => el("button", { type: "button", "aria-pressed": String(id === String(season)), text: seasonTitle(id), onclick: () => pickEventsSeason(id) })))),
           el("p", { class: "note", text: "Each event runs on its own builds. Off: it doesn't run. Epic's dates: it runs on the days Epic ran it, on the season's replay. Custom: it runs at the times you pick. Start now: it starts at once. Running matches pick a change up within a few seconds." }),
           notAutomatic ? el("div", { class: "note", style: "margin-top:8px; color:var(--warn);", text: form.mode === "off"
             ? "The event mode is No events at all: nothing below runs until you set it back to Automatic."
@@ -9971,7 +9974,7 @@ Each starts active; quests the account already has are left as they are.`, {
       if (!data || state.view !== "arena") return;
       const rerender = () => showArena();
       const seasonSelect = el("select", { class: "field", "aria-label": "Arena season" },
-        ...data.seasons.map((number) => el("option", { value: String(number), text: number === 10 ? "Season X" : number === 11 ? "Chapter 2 Season 1" : `Season ${number}`, selected: number === data.season })));
+        ...data.seasons.map((number) => el("option", { value: String(number), text: seasonTitle(number), selected: number === data.season })));
       seasonSelect.addEventListener("change", () => { state.arenaSeason = Number(seasonSelect.value); rerender(); });
       const inputs = data.hypeToLeave.map((value, index) => el("input", { class: "field num", type: "number", min: "1", max: String(data.maxHypeToLeave),
         step: "1", value: String(value), style: "width:110px;", "aria-label": `Hype to leave Division ${index + 1}` }));
@@ -10525,7 +10528,7 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { class: "view-head" },
           el("div", {},
             el("h1", { text: `Challenges: ${seasonLabel}`, style: "margin:0 0 4px;" }),
-            el("div", { class: "muted", text: `Weekly challenge unlock schedules and auto-completion for Season ${season}` })),
+            el("div", { class: "muted", text: `Weekly challenge unlock schedules and auto-completion for ${seasonTitle(season)}` })),
           el("div", { class: "actions" },
             btn("View Battle Pass Tiers", () => { location.hash = `#/battlepass/season${season}`; }, "ghost"),
             btn("Refresh", showChallenges, "ghost"))),
@@ -10558,9 +10561,9 @@ Each starts active; quests the account already has are left as they are.`, {
           syncSeasonDropdown();
           showSeasons();
         }
-      }, el("span", { text: `Season ${s.id}` })));
+      }, el("span", { text: seasonTitle(s.id) })));
 
-      const activeEvent = eventsData?.activeEvent || (season === "1" ? "Fortnitemares (1.8) / Vindertech (1.9)" : season === "2" ? "Survive the Holidays (1.11)" : season === "3" ? "Spring It On! (3.0)" : season === "4" ? "Blockbuster (4.0)" : "Road Trip (5.0)");
+      const activeEvent = eventsData?.activeEvent || (season === "1" ? "Fortnitemares (1.8) / Vindertech (1.9)" : season === "2" ? "Survive the Holidays (1.11)" : season === "3" ? "Spring It On! (3.0)" : season === "4" ? "Blockbuster (4.0)" : season === "5" ? "Road Trip (5.0)" : "—");
       const passInfo = season === "1" ? "Season Shop (Level Unlocks)" : `${bpData?.tiers?.length || (season === "2" ? 70 : 100)} Tiers`;
 
       $("view").replaceChildren(
@@ -10631,8 +10634,8 @@ Each starts active; quests the account already has are left as they are.`, {
                 el("h2", { text: "📜 Challenges & Quests" }),
                 chip(Number(season) >= 3 ? (bpData?.challengesAllUnlocked ? "All Unlocked" : "Scheduled") : "Standard", "accent")),
               el("p", { class: "note", text: Number(season) >= 3
-                ? `Manage Season ${season}'s 10 weeks of Battle Pass challenges, unlock schedules, and the broken challenge auto-completer.`
-                : `Season ${season} progression mechanics and challenge assignments.` }),
+                ? `Manage ${seasonTitle(season)}'s 10 weeks of Battle Pass challenges, unlock schedules, and the broken challenge auto-completer.`
+                : `${seasonTitle(season)} progression mechanics and challenge assignments.` }),
               el("div", { style: "margin:16px 0; display:flex; gap:12px; flex-wrap:wrap;" },
                 el("div", { class: "tile small" }, el("div", { class: "label", text: "Broken Challenges" }), el("div", { class: "value", text: bpData?.brokenChallenges?.enabled ? "Fixing" : "Off" })),
                 el("div", { class: "tile small" }, el("div", { class: "label", text: "Schedule Mode" }), el("div", { class: "value", text: bpData?.challenges?.mode || "Original" }))
