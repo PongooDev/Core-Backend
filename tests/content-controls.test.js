@@ -17,10 +17,9 @@ test("content-controls answers the user with no parental controls set", async ()
     const player = await userLogin(backend.port, "ContentControlsPlayer");
 
     const response = await downloadUser(backend.port, player.accountId, player.token);
-    assert.equal(response.status, 200);
-    assert.deepEqual(response.body, {
-      data: { principalId: player.accountId, ageGate: 0, contentControlsEnabled: false, pinGatedPurchasingEnabled: false },
-    });
+    // No user, not a user with the flag off: the client takes any success as controls on (PongooDev/CoreV2#819).
+    assert.equal(response.status, 404);
+    assert.match(response.body.errorCode, /onlinecontentcontrolsservicemcp\.user_not_found$/);
 
     assert.equal((await downloadUser(backend.port, player.accountId)).status, 401);
   } finally {
@@ -64,7 +63,7 @@ test("content-controls: create the user with a PIN, verify it, save and serve th
     const admin = await post(backend.port, `/admin/api/accounts/${id}/content-controls/clear`, undefined, {});
     assert.equal(admin.status, 200);
     assert.equal(admin.body.contentControls, null);
-    assert.equal((await downloadUser(backend.port, id, player.token)).body.data.contentControlsEnabled, false);
+    assert.equal((await downloadUser(backend.port, id, player.token)).status, 404);
     assert.equal((await get(backend.port, rulesPath, player.token)).body.data.result.canUseVoiceChat, true);
   } finally {
     backend.close();

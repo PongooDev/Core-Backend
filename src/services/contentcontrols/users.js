@@ -67,10 +67,18 @@ export function contentControlsRoutes({ tokens, accounts }) {
     return account;
   };
 
-  // DownloadUser: {"data": FContentControlsUser} (#444, 9.21 0x3CDC80; parse 0x418A20/0x419010).
+  // DownloadUser: {"data": FContentControlsUser} (#444, 9.21 0x3CDC80; parse 0x418A20/0x419010). A success is all the
+  // client reads as "controls on": UFortContentControlsManager::OnDownloadUserComplete copies the user, then sets its
+  // enabled flag (+0xA4 on 10.40 CL-9380822, 0x8941A80DA; 9.41 sub_9867AD8D0 +0x74) to 1 whatever contentControlsEnabled
+  // said, so Settings shows "LOCKED BY PARENTAL CONTROLS" (PongooDev/CoreV2#819). A user with no controls therefore gets
+  // the error path, which leaves the flag off: user_not_found, as for UpdateRules below.
   router.get("/content-controls/:accountId", auth, (req, res) => {
     const account = accounts.get(req.params.accountId);
-    res.json({ data: account ? contentControlsUser(account) : contentControlsUser({ id: req.params.accountId }) });
+    if (!account?.contentControls?.enabled) {
+      return sendError(res, 404, "errors.com.epicgames.oss.onlinecontentcontrolsservicemcp.user_not_found",
+        "Content controls aren't set up for this account");
+    }
+    res.json({ data: contentControlsUser(account) });
   });
 
   // CreateUser: FContentControlsServiceCreateUserParams {principalId, pin, pinConfirm} on the service root (CreateUserUrl
