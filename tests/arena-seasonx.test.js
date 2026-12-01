@@ -97,9 +97,9 @@ test("a Season X ticket: Season X's event, a held window, and a full trio for Tr
   assert.equal(code({ playlistId: 58074, tournamentId: "epicgames_Arena_S10_Solo", windowId: "Arena_S10_Division10_Solo", partySize: 1, record }), "invalid_event_window_id");
 });
 
-test("the content page's Season X Arena entries: Season X's Solo tile, Core's own picture for Trios", () => {
+test("the content page's Season X Arena entries: Season X's Solo and Trios tiles", () => {
   const entries = arenaTournamentInformation(seasonX[3], undefined, {});
   assert.deepEqual(entries.map((entry) => entry.tournament_display_id), ["epicgames_Arena_S10_Solo", "epicgames_Arena_S10_Trios"]);
   assert.match(entries[0].playlist_tile_image, /Arena_ModeSelect_Generic_Solo4/);
-  assert.ok(!entries[1].playlist_tile_image.includes("Arena_ModeSelect"), "no Trios art recorded");
+  assert.match(entries[1].playlist_tile_image, /Arena_ModeSelect_Generic_Trio-1024x512-d8c7af4f62cb1206a2e0820e4ff90923eea0bd76\.png$/);
 });

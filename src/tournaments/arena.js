@@ -333,11 +333,21 @@ export const arenaModeOf = (playlistId, build) => {
 // page (the Wayback Machine's capture of fortnitecontent-website-prod07's fortnite-game of 2019-10-13), Arena_ModeSelect_
 // Generic_Solo4 and _Duo4. Each on Epic's CDN, checked 2026-11-24: 200, image/png, 308,136 and 413,849 bytes, the hash in
 // each name the file's SHA-1. That is Season X (10.x) art: only builds from 10.00 serve it. The page has no Season 8 Arena
-// entry, so 8.20 to 8.40 serve none and the game shows its default tile (🟡 Season 8's own tile isn't recorded). Nor has it an
-// arena_trios entry, so Season X's Arena Trios (#462) keeps Core's own picture below (🟡 its tile isn't recorded).
+// entry, so 8.20 to 8.40 serve none and the game shows its default tile (🟡 Season 8's own tile isn't recorded). Season X's
+// Arena Trios (#462) takes Arena_ModeSelect_Generic_Trio, the same set's third tile (not on that page, found in CoreGamer32D's
+// ArenaPlaylistImages repo, its "Season 8" folder, which holds all three: Solo4 and Duo4 there are byte-identical to the two
+// above, and Trios existed only in Season X, so the folder's label isn't evidence of a Season 8 or 9 tile). On Epic's CDN,
+// checked 2026-12-01: 200, image/png, 167,969 bytes, the hash in its name the file's SHA-1.
+// Later seasons' (for builds Core doesn't serve an Arena on; same folder, each checked 2026-12-01: 200, SHA-1 matches):
+// Season 11's 11BR_Arena_ModeTiles_Solo_ModeTile-1024x512-6cee09d7bcf82ce3f32ca7c77ca04948121ce617.jpg, _Duos-1024x512-
+// a431d8587eb87ad5630eada21b60bca9874d116a.jpg and _Squad_ModeTile-1024x512-c543a187ce733be5ee9f6d17bfb74fb1f2e15f4a.jpg, and
+// Season 12's 12BR_Arena_Solo_ModeTile-1024x512-f0ecee555f69c65e8a0eace05372371bebcb050f.jpg, _Duos_ModeTile-1024x512-
+// cbd3591ad3f947abc96302dfa987252838877dd5.jpg and _Trios_ModeTile-1024x512-0de17721b00d08e2922af6449e6cf001177a36e2.jpg, all
+// under the same Fortnite%2Ffortnite-game%2Ftournaments%2F path.
 export const arenaTileImages = {
   Solo: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2FArena_ModeSelect_Generic_Solo4-1024x512-8a00c8b712843e0af102a7a43629f50c8987d927.png",
-  Duos: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2FArena_ModeSelect_Generic_Duo4-1024x512-f9fd6282b090f61754c29bb28965d15d397d78e4.png"
+  Duos: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2FArena_ModeSelect_Generic_Duo4-1024x512-f9fd6282b090f61754c29bb28965d15d397d78e4.png",
+  Trios: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2FArena_ModeSelect_Generic_Trio-1024x512-d8c7af4f62cb1206a2e0820e4ff90923eea0bd76.png"
 };
 
 const arenaTileOf = (mode, build) => (Number.parseInt(versionOf(build) ?? "", 10) >= 10 ? arenaTileImages[mode] : undefined);
