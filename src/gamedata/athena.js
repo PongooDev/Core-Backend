@@ -52,8 +52,8 @@ export const athenaCosmetics = () => data().cosmetics;
 // the longest such name: BID_014_SkiGirl for CID_061_Athena_Commando_F_SkiGirl, BID_015_SkiGirl_USA for its _USA,
 // BID_005_Raptor for "Raptor". Empty for builds with no such back bling.
 const nameKey = (text) => String(text).toLowerCase().replace(/[^a-z0-9]/g, "");
-const splitBackpacks = perBuild((read) => {
-  const { cosmetics = {} } = read("athena", {});
+const splitBackpacks = perBuild(() => {
+  const cosmetics = athenaCosmetics();
   const backpacks = Object.entries(cosmetics).filter(([, cosmetic]) => cosmetic.parts?.length)
     .map(([id, cosmetic]) => ({ id, parts: cosmetic.parts, key: nameKey(id.split(":")[1].replace(/^bid_\d+_/, "")) }));
   const result = {};

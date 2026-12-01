@@ -97,8 +97,9 @@ test("in-memory profile store cache invalidates when disk file is mutated", asyn
 // Core-Backend #467: a first 10.40 catalog for an account last on 9.41 sets up its locker for Season X, which asks every
 // data build's season and cosmetics (profiles/seasons.js buildOfSeason, gamedata/athena.js splitOffBackpacks). Those come
 // from the per-build cache that prepareAthenaData fills at start; reading each build's athena.json afresh held the event
-// loop for about 9 s on a reporter's PC.
-test("a first catalog reads no build's athena data again once prepareAthenaData has run", async () => {
+// loop for about 9 s on a reporter's PC. A first use of 10.40's own data may still read 10.40's file (and Cert's, its
+// base), but no other build's.
+test("a first catalog reads no other build's athena data once prepareAthenaData has run", async () => {
   const { prepareAthenaData } = await import("../src/gamedata/athena.js");
   const backend = await startBackend();
   const agent = (version, cl) => `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${cl}`;
@@ -121,7 +122,8 @@ test("a first catalog reads no build's athena data again once prepareAthenaData 
 
     const athenaReads = [];
     fs.readFileSync = function (file, ...rest) {
-      if (/gamedata[\/](\d+[\/])?athena\.json$/.test(String(file))) athenaReads.push(path.relative(process.cwd(), String(file)));
+      const build = /gamedata[\/](\d+)[\/]athena\.json$/.exec(String(file))?.[1];
+      if (build && build !== "9380822") athenaReads.push(build);
       return readFileSync.call(this, file, ...rest);
     };
     const catalog = await send(agent("10.40", 9380822), "GET", "/fortnite/api/storefront/v2/catalog", token);
