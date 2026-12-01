@@ -2098,6 +2098,11 @@ export function ltmFrontEndPlaylists(build, settingsValue = settingsProvider(), 
       priority: shippedPriority[ltm.playlistName] ?? 20 + index, ltm }));
 }
 
+// A playlist Epic's lobby put in a default mode's place (`replaces`: 6.20's and 6.21's Fortnitemares, 47 to 49; 7.20's Ice
+// Storm, 282 to 284): while it ran it was the season's Solo, Duos or Squads, so its win is a main-mode win for the victory
+// umbrellas (profiles/athena.js, Core-Backend #464), as the default's is.
+export const takesDefaultsPlace = (playlistId) => ltms.some((ltm) => ltm.replaces && ltm.playlistId === Number(playlistId));
+
 // The LTMs that take a default mode's place in the build's lobby now (Core-Backend #348: 6.20's and 6.21's Fortnitemares
 // Solo, Duos and Squads, each `replaces` its default; 7.20's Ice Storm Solo, Duos and Squads the same): each of them that
 // is on (ltmOn), while the admin panel lets them (settings fortnitemaresReplacesDefaults, on unless false). Returns

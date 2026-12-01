@@ -7,6 +7,7 @@ import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { currentBuild, inBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
 import { log } from "../../log.js";
+import { takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
 import { addSeasonXp, awardVictory, matchXp, matchXpAwards, recordMatchProgress, rewardSources, umbrellaTypeOf } from "../../profiles/athena.js";
@@ -310,8 +311,9 @@ export function battleRoyaleRoutes(context) {
         // 1.11's Battle Pass adds its match XP boost (profiles/seasons.js).
         const seasonXp = boostedMatchXp(session, earnedXp);
         addSeasonXp(session, seasonXp);
-        // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373).
-        const victory = place === 1 && isMainPlaylist(playlistId) ? awardVictory(session) : [];
+        // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373); a playlist
+        // in a default's place (Fortnitemares, the Ice Storm: events/ltms.js takesDefaultsPlace, #464) gives them too.
+        const victory = place === 1 && (isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)) ? awardVictory(session) : [];
         answered.push(rewardResult(session, result.accountId, before, matchXpAwards(playlistId, { place, kills, secondsAlive }), seasonXp, victory));
       };
       if (session.hasProfile("athena")) {

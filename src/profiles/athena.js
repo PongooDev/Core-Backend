@@ -181,7 +181,7 @@ const sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
 const migrated = (profile, name) => (profile.coreMigrations ?? []).includes(name);
 
 // The victory umbrellas (Core-Backend #84, #157): a win in a main mode (solo, duo or squad, stats/store.js isMainPlaylist;
-// not a limited-time playlist) gives The Umbrella (Solo_Umbrella, "The fabled victory umbrella."), for an account's first
+// or a playlist in a default's place, events/ltms.js takesDefaultsPlace; not another limited-time playlist) gives The Umbrella (Solo_Umbrella, "The fabled victory umbrella."), for an account's first
 // win in any season, and a first win in a season from Season 2 gives that season's own umbrella too: Season 2's Snowflake
 // (Umbrella_Snowflake, in 1.11's and 2.1's data). Season 1 has none beyond The Umbrella, and a season's umbrella isn't
 // earned in another season. An account that owns Save the World also gets the Founder's Umbrella ("Founder's exclusive!")

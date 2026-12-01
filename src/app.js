@@ -9,7 +9,7 @@ import { createReportStore } from "./reports/store.js";
 import { configureItemShop, configureSeasonStarts } from "./store/itemshop.js";
 import { requestBuild } from "./builds/context.js";
 import { configureEvents, holdEvents, releaseHeldEvents, seasonalEvents } from "./events/events.js";
-import { configureLtms } from "./events/ltms.js";
+import { configureLtms, takesDefaultsPlace } from "./events/ltms.js";
 import { configureChallenges } from "./profiles/challenges.js";
 import { affiliateRoutes, configureCreators, isEnabledCreator } from "./store/creators.js";
 import { configureGifting } from "./store/gifting.js";
@@ -152,7 +152,7 @@ export function createContext(config) {
   const profiles = createProfileStore(config.dataDir, {
     giveAllCosmetics: config.giveAllCosmetics === true,
     defaultFoundersAccess: () => settings.get().defaultFoundersAccess === true,
-    wonSeasons: (accountId) => stats.wonSeasons(accountId),
+    wonSeasons: (accountId) => stats.wonSeasons(accountId, (playlistId) => isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)),
     // The admin panel's Twitch Prime pack for Season 3 players (Core-Backend #229, profiles/athena.js).
     twitchPrimePack: () => settings.get().twitchPrimePack === true,
     // Support-A-Creator's Twitch Prime packs (Core-Backend #349, profiles/athena.js): whether the account is given them, an

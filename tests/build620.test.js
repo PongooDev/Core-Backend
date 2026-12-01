@@ -33,7 +33,7 @@ import { bundledBackBlings, itemShopOffers } from "../src/store/itemshop.js";
 import { hasShowdown, showdownTicket, tournamentInformationFor } from "../src/tournaments/showdown.js";
 import { createTournamentStore, tournamentPlaylists } from "../src/tournaments/store.js";
 import { hexsylvania } from "../src/world/hexsylvania.js";
-import { get, post, send, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 6.20 (Update v6.20, 24 October 2018, Season 6): one build, CL-4497486, on its own data (gamedata/4497486). It
 // keeps 6.00's to 6.10's Season 6 (Battle Pass, the schedules #334 carries over, the outfits' challenges, Support-A-Creator,
@@ -613,6 +613,50 @@ test("a 6.20 player matchmakes: Solo and Fortnitemares reach Queued and a 6.20 s
     assert.equal((await ticketFor("playlist_deimos_solo")).status, 400, "switched off");
   } finally {
     for (const client of clients) client.close();
+    backend.close();
+  }
+});
+
+// Core-Backend #464: on 6.20 Fortnitemares' Solo, Duos and Squads (47 to 49) are the lobby's three in the defaults' place
+// (#348), so a win there, as CoreV2 reports it (recordresults), gives The Umbrella and Season 6's Webrella
+// (Umbrella_Season_06), once; Disco Domination, an LTM beside them, none. 7.20's Ice Storm modes (282 to 284) the same.
+test("a 6.20 Fortnitemares win gives Season 6's victory umbrella, once; 7.20's Ice Storm win Season 7's", async () => {
+  const backend = await startBackend();
+  try {
+    const as = (build, version, urlPath, token, body) => {
+      const text = JSON.stringify(body);
+      return send({ host: "127.0.0.1", port: backend.port, method: "POST", path: urlPath, headers: {
+        "User-Agent": build ? `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${build}` : "Core V2",
+        Authorization: `bearer ${token}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } }, text);
+    };
+    const umbrellasOf = async (player, build, version) => {
+      const { body } = await as(build, version, `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, player.token, {});
+      const { profile } = [body, ...(body.multiUpdate ?? [])].find((update) => update.profileId === "athena").profileChanges[0];
+      return Object.values(profile.items).map(({ templateId }) => templateId)
+        .filter((templateId) => /umbrella/i.test(templateId) && templateId !== "AthenaGlider:founderumbrella").sort();
+    };
+    const dedicated = await dedicatedServerToken(backend.port);
+    const win = (player, playlistId, matchId) => as(null, null, "/fortnite/api/game/v2/battleroyale/recordresults", dedicated,
+      { playlistId, matchId, countWins: true, results: [{ accountId: player.accountId, place: 1, kills: 2, botKills: 0, secondsAlive: 900 }] });
+    const firstWinItems = (response) => response.body.results[0].rewards.flatMap(({ items }) => items ?? []).map(({ itemType }) => itemType)
+      .filter((templateId) => templateId !== "AthenaGlider:founderumbrella");
+    for (const [name, build, version, playlistId, expected] of [
+      ["Win620Deimos", v620, "6.20", 47, ["AthenaGlider:solo_umbrella", "AthenaGlider:umbrella_season_06"]],
+      ["Win620DeimosSquad", v620, "6.20", 49, ["AthenaGlider:solo_umbrella", "AthenaGlider:umbrella_season_06"]],
+      ["Win620Disco", v620, "6.20", 231, []],
+      ["Win720IceStorm", "4727874", "7.20", 282, ["AthenaGlider:solo_umbrella", "AthenaGlider:umbrella_season_07"]]]) {
+      const player = await userLogin(backend.port, name);
+      assert.deepEqual(await umbrellasOf(player, build, version), [], name);
+      // The match's build is the one the player's lobby named (QueryProfile above).
+      const first = await win(player, playlistId, `${name}1`);
+      assert.equal(first.status, 200);
+      assert.deepEqual(firstWinItems(first).sort(), expected, name);
+      assert.deepEqual(await umbrellasOf(player, build, version), expected, name);
+      const second = await win(player, playlistId, `${name}2`);
+      assert.deepEqual(firstWinItems(second), [], `${name}: a second win gives nothing again`);
+      assert.deepEqual(await umbrellasOf(player, build, version), expected, name);
+    }
+  } finally {
     backend.close();
   }
 });
