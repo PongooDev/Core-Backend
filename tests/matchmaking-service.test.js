@@ -149,6 +149,17 @@ test("a bucket names the playlist and region; a server's pattern takes any playl
   assert.ok(!bucketMatches("1944448041:0:NA:**", "858118782:0:NA:2"));
 });
 
+// CoreV2 #809: a 10.40 server on The Combine's map serves only its playlist, the others exclude it (AFortGameMode's
+// PlaylistsToServe and PlaylistsToExclude), against the client's lowercased four fields.
+test("a server's served and excluded playlists match the players' playlist field in any case", () => {
+  const combine = "9380822:0:NA:playlist_crucible_solo";
+  assert.ok(bucketMatches("9380822:0:NA:Playlist_Crucible_Solo:**", combine));
+  assert.ok(!bucketMatches("9380822:0:NA:Playlist_Crucible_Solo:**", "9380822:0:NA:playlist_defaultsolo"));
+  assert.ok(bucketMatches("*:*:*:Playlist_Crucible_Solo:**", combine));
+  assert.ok(!bucketMatches("*:*:*:Playlist_Crucible_Solo:**", "9380822:0:NA:playlist_defaultsolo"));
+  assert.ok(bucketMatches("9380822:0:NA:**", combine));
+});
+
 // From 4.4 (CL-4117433) the client's bucket names its playlist, lowercased ("%u:%d:%s:%s"; 4.2's and earlier
 // "%u:%d:%s:%d"): these are 4.4's, 4.5's and 5.0's own, from their clients' logs.
 test("4.4 to 5.0's buckets name the playlist, which resolves to its id; the bucket the server gets is the client's", () => {

@@ -693,14 +693,20 @@ export function formTeams(parties, teams, { teamsAreSquads = true, preferLastTea
 // servers register one pattern, "<netcl>:0:NA:**", where 1.7.2's registered "...:*" and "...:*:*:*" (Core-Backend #74:
 // 1.8 players were never matched). The region field (the third) compares regions, so a server started with
 // -McpRegion=na takes NA's, NAE's and NAW's players and an NAE server NAE's and NA's (regions.js regionsOverlap, #123);
-// with anyRegion it takes any region's.
+// with anyRegion it takes any region's. A server serving named playlists (AFortGameMode's PlaylistsToServe, CoreV2 #809)
+// registers "<netcl>:0:NA:<playlist>:**" and one excluding them "*:*:*:<playlist>:**" (10.40 0x17DD5F0), against the
+// players' four fields ("<netcl>:0:NA:playlist_crucible_solo"): there "**" matches no field, and the playlist field
+// any case.
 export function bucketMatches(pattern, bucketId, { anyRegion = false } = {}) {
   const want = String(pattern).split(":");
   const have = String(bucketId).split(":");
   const rest = want.at(-1) === "**";
   const fields = rest ? want.slice(0, -1) : want;
-  const same = (field, index) => field === "*" || (index === 2 ? anyRegion || regionsOverlap(field, have[index]) : field === have[index]);
-  return (rest ? have.length > fields.length : want.length === have.length) && fields.every(same);
+  const same = (field, index) => field === "*" || (index === 2 ? anyRegion || regionsOverlap(field, have[index])
+    : index === 3 ? field.toLowerCase() === String(have[index] ?? "").toLowerCase() : field === have[index]);
+  const playlistNamed = fields.length > 3;
+  const restMatches = playlistNamed ? have.length >= fields.length : have.length > fields.length;
+  return (rest ? restMatches : want.length === have.length) && fields.every(same);
 }
 
 // Queued's estimatedWaitSec, from the time left until a forming match is assigned. The client shows "N/A" for an ETA
@@ -742,7 +748,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   const secret = crypto.randomBytes(32);
   const sign = (payload) => crypto.createHmac("sha256", secret).update(payload).digest("base64");
 
-  // Registered gameservers waiting for a match: {sessionId, accountId, patterns, maxPlayers, ws, forming}.
+  // Registered gameservers waiting for a match: {sessionId, accountId, patterns, excluded, maxPlayers, ws, forming}.
   const servers = new Set();
   // Parties waiting for a server: {ticket, ws, size}.
   const waiting = [];
@@ -828,7 +834,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const takes = servedRegions(server.region, serverRegions()).has(regionOf(parseBucket(bucketId).region));
     return takes ? withRegion(bucketId, server.regionField) : bucketId;
   }
-  const takesBucket = (server, bucketId, options) => server.patterns.some((pattern) => bucketMatches(pattern, inServerRegion(server, bucketId), options));
+  const takesBucket = (server, bucketId, options) => {
+    const bucket = inServerRegion(server, bucketId);
+    return server.patterns.some((pattern) => bucketMatches(pattern, bucket, options)) && !server.excluded.some((pattern) => bucketMatches(pattern, bucket, options));
+  };
 
   // Custom matchmaking servers (#227): whether a server is one, and whether a party's custom match has servers of its own.
   const reserved = (server) => reservationsOf(server.address, customServers()).length > 0;
@@ -1485,7 +1494,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
 
   function acceptServer(ws, ticket) {
     const regionField = serverRegion(ticket.bucketIds);
-    const server = { sessionId: ticket.sessionId, accountId: ticket.accountId, patterns: ticket.bucketIds, maxPlayers: ticket.maxPlayers, ws,
+    const server = { sessionId: ticket.sessionId, accountId: ticket.accountId, patterns: ticket.bucketIds, excluded: ticket.excludedBucketIds ?? [], maxPlayers: ticket.maxPlayers, ws,
       build: Number(ticket.build) || null, forming: null, regionField, region: regionField === null ? "any region" : regionOf(regionField),
       // The IP its session was registered from (#227).
       address: sessions.get(ticket.sessionId)?.sourceAddress ?? "" };
@@ -1511,7 +1520,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       dropServer(server, "left the matchmaking service");
     });
     ws.send(message("Registered", {}));
-    say(`Session ${server.sessionId} registered for ${server.patterns.join(", ")} (${regionName(server.region)}, ${server.maxPlayers} players)` +
+    say(`Session ${server.sessionId} registered for ${server.patterns.join(", ")}${server.excluded.length ? ` but ${server.excluded.join(", ")}` : ""} (${regionName(server.region)}, ${server.maxPlayers} players)` +
       (reserved(server) ? `, a custom matchmaking server (${server.address})` : "") +
       (modesText(server) ? `, hosting only ${modesText(server)} (${server.address}:${portOf(server) ?? "any port"}, Server Game Modes)` : "") +
       (tournamentPlaylistsOf(server).length ? `, a tournament server for playlist ${[...new Set(tournamentPlaylistsOf(server))].join(", ")} (${server.address})` : ""));
