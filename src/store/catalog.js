@@ -19,7 +19,7 @@ import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront } from "./currency.js";
 import { eventStoreOffers } from "./eventstore.js";
-import { giftInfoOf } from "./gifting.js";
+import { giftInfoOf, offerGiftingOn } from "./gifting.js";
 import { itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
 import { seasonShopOffers, seasonStorefront } from "./seasonshop.js";
@@ -336,7 +336,15 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   const seasonShop = { name: seasonStorefront, catalogEntries: seasonShopOffers().map((offer, index) => offerJson(offer, -index)) };
   const eventStore = Object.entries(eventStoreOffers(now))
     .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => offerJson(offer, -index)) }));
-  const passOffers = battlePassOffers({ ownsPass: athena?.stats.attributes.book_purchased === true });
+  // An owner keeps the pass offer while it can be gifted (Core-Backend #475): Epic's catalog was the same for every account,
+  // and the client's Battle Pass gifting reads the season storefront's gift offer with no ownership check (11.00
+  // CL-9562734's CanGiftBattlePass, 0x131F480 from its dump's image base: an offer of the storefront whose giftInfo is
+  // enabled and whose metaInfo SeasonGift is "true", plus a "BPGifting" storefront offer granting Token:battlepassgift;
+  // 🟡 Core serves neither of those two yet, so 10.00 to 11.00's season-tab gift button stays hidden and the pass offer's
+  // own giftInfo is what offers the gift). A second purchase of it is still refused (PurchaseCatalogEntry).
+  const ownsPass = athena?.stats.attributes.book_purchased === true;
+  const passOffers = battlePassOffers()
+    .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer)));
   const battlePass = passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => offerJson(offer, -index)) }] : [];
   // The Store tab's V-Bucks packs, while the admin panel has them on (store/currency.js).
   const currency = { name: currencyStorefront, catalogEntries: (vbuckPacks ? currencyOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };

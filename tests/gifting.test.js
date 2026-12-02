@@ -13,6 +13,7 @@ import { giftCatalogEntry } from "../src/services/mcp/commands/GiftCatalogEntry.
 import { createSettingsStore } from "../src/settings/store.js";
 import { battlePassGiftingOn, configureGifting, giftInfoOf, giftingRuntimeOptions, giftsInLastDay, itemGiftingOn, notEligibleError, receiverErrors } from "../src/store/gifting.js";
 import { battlePassOffers } from "../src/battlepass/season2.js";
+import { storefronts } from "../src/store/catalog.js";
 import { configureItemShop, itemShopOffers } from "../src/store/itemshop.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -339,3 +340,20 @@ test("#386: a Battle Pass gift gives the receiver the sender's season's pass; an
   const box = Object.values(sessionFor("alice").profile("profile0").profile.items).find(({ templateId }) => templateId === "GiftBox:GB_GiftWrap3");
   assert.equal(box.attributes.fromAccountId, "sender");
 }));
+
+test("#475: the catalog keeps the pass offer for an owner only while it can be gifted", () => {
+  inBuild("9603448", () => {
+    const athena = { stats: { attributes: { book_purchased: true } } };
+    const passIds = (settingsValue) => {
+      configureGifting(settingsValue);
+      return storefronts({ items: {} }, new Date(), { athena }).flatMap(({ catalogEntries }) => catalogEntries)
+        .filter(({ devName }) => /BattlePass\.01$|BattleBundle\.01$/.test(devName ?? "")).map(({ devName }) => devName);
+    };
+    try {
+      assert.deepEqual(passIds({}), [], "Battle Pass gifting off: an owner isn't sent the pass or the bundle");
+      assert.deepEqual(passIds({ giftingBattlePass: true }), ["BR.Season11.BattlePass.01"], "on: the pass, not the bundle");
+    } finally {
+      configureGifting(undefined);
+    }
+  });
+});
