@@ -11,14 +11,16 @@ import { activeEventFlags, configureEvents, lobbySeason10, lobbySeason11 } from 
 import { ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions,
+  superchargeXp } from "../src/profiles/athena.js";
 import { featRuntimeOptions } from "../src/profiles/challenges.js";
 import { buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
+import { superchargedXpValue } from "../src/settings/store.js";
 import { hasSeasonHistory } from "../src/store/itemshop.js";
-import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.00 (Update v11.00, 15 October 2019), Chapter 2 Season 1: CL-9603448 on its own data (gamedata/9603448) and
 // CL-9562734, whose paks Core has no copy of, on it.
@@ -299,6 +301,74 @@ test("an 11.00 result's accolade XP is its match XP, its medals' punches on top;
     const card = Object.values(profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
     assert.deepEqual(card.attributes.medal_punch_list, ["Accolades:AccoladeId_014_Elimination_Bronze"]);
     assert.equal(profile.stats.attributes.rested_xp, 2777);
+
+    // The next match begins with 2,777 Supercharged XP: its 1,200 XP takes all of it (x 3.75 would be 3,300 more), the
+    // medal's punch none, and the punch's own Supercharged XP waits for the match after.
+    const second = await go("POST", "/fortnite/api/game/v2/battleroyale/recordresults", { playlistId: 2, matchId: "medals1100b", countWins: true,
+      results: [{ accountId: player.accountId, place: 30, kills: 0, botKills: 0, secondsAlive: 300, accoladeXp: 1200,
+        accolades: [{ templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 1, medal: true }] }] }, dedicated);
+    const [boosted] = second.body.results;
+    assert.equal(boosted.totalSeasonXpGained, 1200 + 2777 + 2000);
+    assert.deepEqual(boosted.rewards.map(({ rewardSource, seasonXp }) => [rewardSource, seasonXp]), [[11, 3977], [7, 2000]]);
+    const after = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});
+    assert.equal(after.body.profileChanges[0].profile.stats.attributes.rested_xp, 2777, "used up, then the second punch's");
+  } finally {
+    backend.close();
+  }
+});
+
+// Supercharged XP (Chapter 2, AthenaSeason11 RestedXpMultiplier 3.75, RestedXpMaxAccrue 55,540): the XP earned takes
+// 2.75 times itself from rested_xp until it runs out; the admin panel turns it off or sets its values.
+test("11.00's Supercharged XP multiplies the XP earned until it runs out; the admin's values and Off", () => {
+  try {
+    withSession(v1100, (session) => {
+      const tracker = session.profile("athena");
+      const rested = () => tracker.profile.stats.attributes.rested_xp;
+      tracker.setStat("rested_xp", 10000);
+      assert.deepEqual(superchargeXp(session, [1000, 2000]), [2750, 5500]);
+      assert.equal(rested(), 1750);
+      assert.deepEqual(superchargeXp(session, [1000]), [1750], "the last of it");
+      assert.deepEqual(superchargeXp(session, [1000]), [0], "none left");
+      tracker.setStat("rested_xp", 1000);
+      assert.deepEqual(superchargeXp(session, [1000], 0), [0], "only what the match began with");
+      assert.equal(rested(), 1000);
+
+      configureSuperchargedXp({ enabled: true, multiplier: 2, maxAccrue: 3000, medalXp: 500 });
+      assert.deepEqual(superchargeXp(session, [400]), [400]);
+      tracker.setStat("rested_xp", 2800);
+      const releasedDay = Date.UTC(2019, 9, 15);
+      const bronze = { templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 2, medal: true };
+      assert.equal(punchMedals(session, [bronze], releasedDay).restedXp, 1000, "the admin's 500 a medal");
+      assert.equal(rested(), 3000, "held up to the admin's most");
+
+      configureSuperchargedXp({ enabled: false });
+      assert.deepEqual(superchargeXp(session, [1000]), [0]);
+      assert.equal(punchMedals(session, [bronze], releasedDay + 86400000).restedXp, 0, "Off: medals give none");
+      athenaQuestLogin(session);
+      assert.equal(rested(), 0, "Off: cleared at the login");
+    });
+    withSession(v1040, (session) => {
+      configureSuperchargedXp({ enabled: true });
+      assert.deepEqual(superchargeXp(session, [1000]), [0], "10.40 has none");
+      assert.equal(session.profile("athena").profile.stats.attributes.rested_xp, undefined);
+    });
+  } finally {
+    configureSuperchargedXp(undefined);
+  }
+  assert.deepEqual(superchargedXpValue(undefined), { enabled: true, multiplier: null, maxAccrue: null, medalXp: null }, "on, Epic's values");
+  assert.deepEqual(superchargedXpValue({ multiplier: "2.5", maxAccrue: -1, medalXp: 100 }), { enabled: true, multiplier: 2.5, maxAccrue: null, medalXp: 100 });
+  assert.deepEqual(superchargedXpValue({ enabled: false, multiplier: 99 }, { enabled: true, multiplier: 2, maxAccrue: 10, medalXp: null }),
+    { enabled: false, multiplier: 2, maxAccrue: 10, medalXp: null });
+  assert.deepEqual(superchargedXpValue({ multiplier: null }, { enabled: true, multiplier: 2, maxAccrue: null, medalXp: null }).multiplier, null, "blank is Epic's");
+});
+
+test("the admin panel saves Supercharged XP under Settings", async () => {
+  const backend = await startBackend();
+  try {
+    assert.equal((await get(backend.port, "/admin/api/settings")).body.superchargedXp.enabled, true);
+    const saved = await post(backend.port, "/admin/api/settings", undefined, { superchargedXp: { enabled: false, multiplier: 3 } });
+    assert.equal(saved.status, 200);
+    assert.deepEqual(saved.body.superchargedXp, { enabled: false, multiplier: 3, maxAccrue: null, medalXp: null });
   } finally {
     backend.close();
   }

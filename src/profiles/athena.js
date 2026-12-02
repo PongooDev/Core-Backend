@@ -1020,13 +1020,67 @@ export function punchMedals(session, accolades, now = Date.now()) {
     }
   }
   tracker.setItemAttribute(itemId, "medal_punch_list", list);
+  const supercharged = superchargedXpRules();
+  if (!supercharged) result.restedXp = 0;
+  else if (supercharged.medalXp !== null) result.restedXp = supercharged.medalXp * result.punched.length;
   if (result.restedXp > 0) {
     const { attributes } = tracker.profile.stats;
-    const maxAccrue = athenaSeason()?.restedXp?.maxAccrue ?? 0;
+    const { maxAccrue } = supercharged;
     const rested = Math.min((attributes.rested_xp ?? 0) + result.restedXp, maxAccrue > 0 ? maxAccrue : Number.MAX_SAFE_INTEGER);
     if (rested !== attributes.rested_xp) tracker.setStat("rested_xp", rested);
   }
   return result;
+}
+
+// Chapter 2's Supercharged XP (11.00, the athena stat rested_xp): AthenaSeason11 has RestedXpDailyGrant 0,
+// RestedXpMaxAccrue 55,540 and RestedXpMultiplier 3.75, so it comes only from the daily punch card's medals (PunchCardRestXp
+// 2,777 a punch, ten a day: two days' punches fill it) and boosts the XP earned while some is left. 11.00's
+// UFortMcpProfileAthena::GetSeasonRestedXp (CL-9562734 RVA 0x1329440) reads rested_xp only while season_num is the
+// season; in a match UFortPlayerControllerAthenaXPComponent::InitRestedXp (RVA 0x13946E0) sets the replicated RestXP that
+// the HUD's XP bar and feed show (UpdateRestXP, FXPEventInfo RestedValuePortion), and EndBattleRoyaleGame reports the
+// RestedXPAccum the match used. 11.00 names no other rested stat (rested_xp_mult, rested_xp_exchange... are later
+// seasons'). 🟡 The client's copy has no XP event code to show how the multiplier applied; Core reads it as
+// RestedXpMultiplier times the XP earned, the part past the XP earned (x 2.75) taken from rested_xp until it runs out.
+// The admin panel (settings superchargedXp) turns it off or sets the multiplier, the most it holds and each medal's.
+let superchargedSetting = () => undefined;
+export function configureSuperchargedXp(provider) {
+  superchargedSetting = typeof provider === "function" ? provider : () => provider;
+}
+function superchargedXpRules() {
+  const restedXp = athenaSeason()?.restedXp;
+  if (!(restedXp?.multiplier > 0)) return null;
+  const setting = superchargedSetting() ?? {};
+  if (setting.enabled === false) return null;
+  return {
+    multiplier: setting.multiplier ?? restedXp.multiplier,
+    maxAccrue: setting.maxAccrue ?? restedXp.maxAccrue ?? 0,
+    medalXp: setting.medalXp ?? null
+  };
+}
+
+// The Supercharged XP the XP earned takes (and the profile loses), each part in turn: [bonus of parts[0], ...]. available
+// is what the match began with (InitRestedXp's), so the rested XP its own medals give waits for the next match.
+export const superchargedXpOf = (session) => superchargedXpRules() ? Math.max(0, session.profile("athena").profile.stats.attributes.rested_xp ?? 0) : 0;
+export function superchargeXp(session, parts, available = superchargedXpOf(session)) {
+  const rules = superchargedXpRules();
+  const tracker = session.profile("athena");
+  const { attributes } = tracker.profile.stats;
+  if (!rules || !Object.hasOwn(attributes, "rested_xp")) return parts.map(() => 0);
+  let left = Math.min(Math.max(0, available), Math.max(0, attributes.rested_xp ?? 0));
+  const bonuses = parts.map((xp) => {
+    const bonus = Math.min(left, Math.floor(Math.max(0, xp) * Math.max(0, rules.multiplier - 1)));
+    left -= bonus;
+    return bonus;
+  });
+  const used = bonuses.reduce((total, bonus) => total + bonus, 0);
+  if (used > 0) tracker.setStat("rested_xp", attributes.rested_xp - used);
+  return bonuses;
+}
+
+// Supercharged XP off: an account's is cleared at its next login, so the XP bar shows none.
+function settleSuperchargedXp(session) {
+  const { attributes } = session.profile("athena").profile.stats;
+  if (athenaSeason()?.restedXp && !superchargedXpRules() && attributes.rested_xp) session.profile("athena").setStat("rested_xp", 0);
 }
 
 // Quests (the daily challenges): quest items in athena, as in profile0 (quest_state, completion_<objective>).
@@ -1744,4 +1798,5 @@ export function athenaQuestLogin(session) {
   settleSeasonPromise(session, seasonFunctions);
   settleFreeBattlePassToken(session, seasonFunctions);
   settleDailyPunchCard(session);
+  settleSuperchargedXp(session);
 }

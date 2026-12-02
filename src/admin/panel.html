@@ -10850,6 +10850,44 @@ Each starts active; quests the account already has are left as they are.`, {
                 modes.map(([value, label]) => el("option", { value, text: label, selected: value === mode }))));
           })(),
           el("p", { class: "note", text: "On Fortnite 11.00 a player's first launch plays the Chapter 2 trailer and drops them from the sky onto the new island, with no lobby and no bus, as Epic did on 15 October 2019. Once per account is Epic's: the game marks the account when the movie starts. Every launch plays it each time the game starts. Off goes straight to the lobby. An account's intro can be played again from its page (Battle Royale, Replay Chapter 2 intro). A change reaches a player when their game restarts." }));
+      const panelSuperchargedXp = el("section", { class: "panel", style: "margin-top:16px" },
+          (() => {
+            const own = settings.superchargedXp ?? {};
+            const on = own.enabled !== false;
+            const custom = own.multiplier != null || own.maxAccrue != null || own.medalXp != null;
+            return el("div", { class: "panel-head", style: "margin-bottom:8px" },
+              el("div", { class: "actions" },
+                el("h2", { text: "Supercharged XP (11.00+)" }),
+                on ? chip(custom ? "On, custom" : "On", "good") : chip("Off")),
+              toggleSwitch(on, (checked) =>
+                save({ superchargedXp: { enabled: checked } }, checked ? "Supercharged XP is on" : "Supercharged XP is off")));
+          })(),
+          el("p", { class: "note", text: "Chapter 2's Supercharged XP, as Epic had it on 11.00: each medal that punches the daily punch card also gives Supercharged XP (2,777 a punch, up to 55,540 held), and while a player has some, the XP they earn in a match and from medals is multiplied (3.75x) until it runs out. The XP bar shows what is left. Leave a box blank for Epic's value. Off, medals give none and a player's is cleared at their next login. Builds before 11.00 have no Supercharged XP and are unaffected." }),
+          (() => {
+            const own = settings.superchargedXp ?? {};
+            const numberInput = (value, label, placeholder, attrs) => el("input", { class: "field num", type: "number", value: value ?? "", placeholder, "aria-label": label, style: "width:130px;", ...attrs });
+            const multiplier = numberInput(own.multiplier, "Supercharged XP multiplier", "3.75", { min: 1, max: 20, step: "0.05" });
+            const maxAccrue = numberInput(own.maxAccrue, "Most Supercharged XP held", "55540", { min: 0, max: 10000000, step: 1 });
+            const medalXp = numberInput(own.medalXp, "Supercharged XP per medal", "2777", { min: 0, max: 10000000, step: 1 });
+            const value = (input) => (input.value.trim() === "" ? null : Number(input.value));
+            return el("div", {},
+              el("div", { class: "actions", style: "margin-top:12px; align-items:center; gap:8px; flex-wrap:wrap;" },
+                el("span", { class: "muted", text: "Multiplier" }), multiplier,
+                el("span", { class: "muted", text: "Most held" }), maxAccrue,
+                el("span", { class: "muted", text: "Per medal" }), medalXp),
+              el("div", { class: "actions", style: "margin-top:12px; gap:8px;" },
+                btn("Save", () => {
+                  const values = { multiplier: value(multiplier), maxAccrue: value(maxAccrue), medalXp: value(medalXp) };
+                  if (values.multiplier !== null && !(Number.isFinite(values.multiplier) && values.multiplier >= 1 && values.multiplier <= 20)) {
+                    return toast("The multiplier must be from 1 to 20, or blank", true);
+                  }
+                  if (![values.maxAccrue, values.medalXp].every((number) => number === null || (Number.isInteger(number) && number >= 0 && number <= 10000000))) {
+                    return toast("Amounts must be whole numbers from 0 to 10000000, or blank", true);
+                  }
+                  save({ superchargedXp: values }, "Supercharged XP saved");
+                }, "primary"),
+                btn("Use Epic's", () => save({ superchargedXp: { multiplier: null, maxAccrue: null, medalXp: null } }, "Supercharged XP uses Epic's values"), "ghost")));
+          })());
       const panelVoice = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },
@@ -11007,7 +11045,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelVoice], (key) => { state.settingsSub = key; });
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelVoice], (key) => { state.settingsSub = key; });
 
       $("view").replaceChildren(
         el("div", { class: "view-head" },

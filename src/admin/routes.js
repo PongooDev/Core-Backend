@@ -1477,6 +1477,7 @@ export function adminRoutes(context) {
       purchaseMode: req.body?.purchaseMode,
       twitchPrimePack: req.body?.twitchPrimePack,
       chapterTwoIntro: req.body?.chapterTwoIntro,
+      superchargedXp: req.body?.superchargedXp,
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
       matchStartCountdown: req.body?.matchStartCountdown,
       matchStartBufferSeconds: req.body?.matchStartBufferSeconds,

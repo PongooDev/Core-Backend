@@ -308,6 +308,10 @@ const defaults = {
   twitchPrimePack: false,
   // 11.00's Chapter 2 intro (events/apollointro.js): "once" per account (Epic's), "always" or "off".
   chapterTwoIntro: defaultApolloIntro,
+  // Chapter 2's Supercharged XP (11.00+, profiles/athena.js superchargedXp): on, as Epic had it. multiplier, maxAccrue
+  // and medalXp null are the season's own (AthenaSeason11 RestedXpMultiplier 3.75, RestedXpMaxAccrue 55,540,
+  // DailyPunchCard PunchCardRestXp 2,777 a punch).
+  superchargedXp: { enabled: true, multiplier: null, maxAccrue: null, medalXp: null },
   // 7.00's Creative early access (Core-Backend #410, profiles/creative.js inCreativeEarlyAccess): on, Epic's dates.
   creativeEarlyAccess: true,
   // The server regions (Core-Backend #142, matchmaking/regions.js servedRegions): a server whose region (its -McpRegion)
@@ -766,6 +770,24 @@ export function sidebarWidthValue(value) {
   return typeof value === "number" && Number.isFinite(value)
     ? Math.min(Math.max(Math.round(value), minSidebarWidth), maxSidebarWidth) : undefined;
 }
+// Supercharged XP (11.00+): each field on its own, an invalid one keeping its previous value; null is the season's.
+export const maxSuperchargedMultiplier = 20;
+export const maxSuperchargedXp = 10000000;
+export function superchargedXpValue(value, base = defaults.superchargedXp) {
+  const given = value && typeof value === "object" && !Array.isArray(value) ? value : {};
+  const field = (name, valid) => {
+    if (!Object.hasOwn(given, name)) return base?.[name] ?? null;
+    const raw = typeof given[name] === "string" && given[name].trim() ? Number(given[name]) : given[name];
+    if (raw === null || raw === "") return null;
+    return valid(raw) ? raw : base?.[name] ?? null;
+  };
+  return {
+    enabled: typeof given.enabled === "boolean" ? given.enabled : base?.enabled !== false,
+    multiplier: field("multiplier", (number) => typeof number === "number" && Number.isFinite(number) && number >= 1 && number <= maxSuperchargedMultiplier),
+    maxAccrue: field("maxAccrue", (number) => Number.isInteger(number) && number >= 0 && number <= maxSuperchargedXp),
+    medalXp: field("medalXp", (number) => Number.isInteger(number) && number >= 0 && number <= maxSuperchargedXp)
+  };
+}
 export const maxMatchStartBufferSeconds = 120;
 function matchStartBufferValue(value) {
   const seconds = typeof value === "string" && value.trim() ? Number(value) : value;
@@ -941,6 +963,7 @@ export function createSettingsStore(dataDir) {
       settings.purchaseMode = loaded.purchaseMode === "code" ? "code" : "free";
       settings.twitchPrimePack = loaded.twitchPrimePack === true;
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
+      settings.superchargedXp = superchargedXpValue(loaded.superchargedXp);
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
       settings.matchStartCountdown = loaded.matchStartCountdown !== false;
       settings.matchStartBufferSeconds = matchStartBufferValue(loaded.matchStartBufferSeconds) ?? defaults.matchStartBufferSeconds;
@@ -1140,6 +1163,7 @@ export function createSettingsStore(dataDir) {
       if (partial.purchaseMode === "free" || partial.purchaseMode === "code") settings.purchaseMode = partial.purchaseMode;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;
+      if (partial.superchargedXp !== undefined) settings.superchargedXp = superchargedXpValue(partial.superchargedXp, settings.superchargedXp);
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;
       if (typeof partial.matchStartCountdown === "boolean") settings.matchStartCountdown = partial.matchStartCountdown;
       settings.matchStartBufferSeconds = matchStartBufferValue(partial.matchStartBufferSeconds) ?? settings.matchStartBufferSeconds;

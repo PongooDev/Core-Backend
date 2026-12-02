@@ -10,7 +10,8 @@ import { log } from "../../log.js";
 import { takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
-import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, recordMatchProgress, rewardSources, umbrellaTypeOf } from "../../profiles/athena.js";
+import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, recordMatchProgress, rewardSources, superchargedXpOf, superchargeXp,
+  umbrellaTypeOf } from "../../profiles/athena.js";
 import { lootEntry } from "../../profiles/items.js";
 import { boostedMatchXp, inProfileSeason, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
 import { grant } from "../../profiles/progress.js";
@@ -319,17 +320,23 @@ export function battleRoyaleRoutes(context) {
         const before = progressOf(session);
         recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends: squadFriendsOf(playlistId, results, result.accountId, place),
           side: sideOf(result) });
+        const supercharged = superchargedXpOf(session);
         // 1.11's Battle Pass adds its match XP boost (profiles/seasons.js).
         const punchCard = punchMedals(session, accolades);
         if (punchCard.punched.length) log("Battle Royale", `${result.accountId} punched ${punchCard.punched.join(", ")} on the daily punch card: ${punchCard.xp} XP, ${punchCard.restedXp} rested XP`);
-        const seasonXp = boostedMatchXp(session, earnedXp) + punchCard.xp;
+        // 11.00's Supercharged XP (profiles/athena.js superchargeXp) boosts the match's XP, then the medals', from what the
+        // match began with.
+        const [matchBonus, medalBonus] = superchargeXp(session, [earnedXp, punchCard.xp], supercharged);
+        if (matchBonus + medalBonus) log("Battle Royale", `${result.accountId} used ${matchBonus + medalBonus} Supercharged XP`);
+        const medalXp = punchCard.xp + medalBonus;
+        const seasonXp = boostedMatchXp(session, earnedXp) + matchBonus + medalXp;
         addSeasonXp(session, seasonXp);
         // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373); a playlist
         // in a default's place (Fortnitemares, the Ice Storm: events/ltms.js takesDefaultsPlace, #464) gives them too.
         const victory = place === 1 && (isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)) ? awardVictory(session) : [];
         const sources = rewardSources();
         const awards = accoladeXp === null ? matchXpAwards(playlistId, { place, kills, secondsAlive })
-          : [{ rewardSource: sources.MatchXP ?? sources.Medals, xp: seasonXp - punchCard.xp }, { rewardSource: sources.Medals, xp: punchCard.xp }].filter(({ xp }) => xp > 0);
+          : [{ rewardSource: sources.MatchXP ?? sources.Medals, xp: seasonXp - medalXp }, { rewardSource: sources.Medals, xp: medalXp }].filter(({ xp }) => xp > 0);
         answered.push(rewardResult(session, result.accountId, before, awards, seasonXp, victory));
       };
       if (session.hasProfile("athena")) {
