@@ -50,10 +50,10 @@ test("giftInfo and the hotfix: 6.31 and later only, on by default, off with the 
 });
 
 // A sender, receivers and friendships, in one build.
-function world(fn) {
+function world(fn, build = v631) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-gifting-"));
   try {
-    return inBuild(v631, () => {
+    return inBuild(build, () => {
       const profiles = createProfileStore(dataDir);
       const sessions = new Map();
       const sessionFor = (accountId) => (accountId === "nobody" ? null : sessions.get(accountId) ?? sessions.set(accountId, openSession(profiles, accountId)).get(accountId));
@@ -340,6 +340,37 @@ test("#386: a Battle Pass gift gives the receiver the sender's season's pass; an
   const box = Object.values(sessionFor("alice").profile("profile0").profile.items).find(({ templateId }) => templateId === "GiftBox:GB_GiftWrap3");
   assert.equal(box.attributes.fromAccountId, "sender");
 }));
+
+test("#476: a Battle Pass gift on Season X and 11.00 unlocks the gifter's season gift wrap", () => {
+  for (const [build, season] of [["9380822", 10], ["9603448", 11]]) world(({ sessionFor, befriend, gift, setSettings }) => {
+    const offer = battlePassOffers().find(({ battlePass }) => battlePass === "pass");
+    grant(sessionFor("sender"), "Currency:MtxPurchased", 5000);
+    befriend("sender", "alice");
+    befriend("sender", "bob");
+    sessionFor("alice").profile("athena");
+    sessionFor("bob").profile("athena");
+    setSettings({ giftingBattlePass: true });
+    const unlock = `GiftBoxUnlock:s${season}battlepassgb`;
+    const unlocks = () => Object.values(sessionFor("sender").profile("profile0").profile.items).filter(({ templateId }) => templateId === unlock);
+    assert.equal(unlocks().length, 0);
+    gift({ offerId: offer.offerId, receiverAccountIds: ["alice"] });
+    assert.equal(unlocks().length, 1, `${build} gives the gifter ${unlock}`);
+    gift({ offerId: offer.offerId, receiverAccountIds: ["bob"], giftWrapTemplateId: `GiftBox:GB_S${season}_Gifter` });
+    assert.equal(unlocks().length, 1, "once");
+    const box = Object.values(sessionFor("bob").profile("profile0").profile.items).find(({ attributes }) => attributes?.fromAccountId === "sender");
+    assert.equal(box.templateId, `GiftBox:GB_S${season}_Gifter`, "the unlocked wrap can be picked");
+  }, build);
+  world(({ sessionFor, befriend, gift, setSettings }) => {
+    const offer = battlePassOffers().find(({ battlePass }) => battlePass === "pass");
+    grant(sessionFor("sender"), "Currency:MtxPurchased", 5000);
+    befriend("sender", "alice");
+    sessionFor("alice").profile("athena");
+    setSettings({ giftingBattlePass: true });
+    gift({ offerId: offer.offerId, receiverAccountIds: ["alice"] });
+    assert.equal(Object.values(sessionFor("sender").profile("profile0").profile.items).some(({ templateId }) => templateId.startsWith("GiftBoxUnlock:")), false,
+      "6.31 has no gifter unlock");
+  });
+});
 
 test("#475: the catalog keeps the pass offer for an owner only while it can be gifted", () => {
   inBuild("9603448", () => {

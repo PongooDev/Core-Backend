@@ -83,6 +83,22 @@ export const defaultGiftingFriendDays = 2;
 export const maxGiftingFriendDays = 30;
 export const defaultGiftBox = "GiftBox:GB_Default";
 const giftWraps = ["GiftBox:GB_GiftWrap1", "GiftBox:GB_GiftWrap2", "GiftBox:GB_GiftWrap3", "GiftBox:GB_GiftWrap4"];
+// The gifter's reward for a Battle Pass gift (Core-Backend #476): Season X's and Chapter 2 Season 1's paks have a
+// FortGiftBoxUnlockItemDefinition (EFortItemType::GiftBoxUnlock) per season, Items/GiftBoxes/Unlocks/S10BattlePassGB
+// (10.00 to 11.00) and S11BattlePassGB (11.00), whose UnlockedGiftBox is the gift wrap GB_S10_Gifter or GB_S11_Gifter
+// (UserFree, "{Gifter} SENT YOU A GIFT!"). 11.00's (CL-9562734) gifting screen, 0x3CFD010 from its dump's image base,
+// looks through the gift offer's grants for a GiftBoxUnlock the sender doesn't hold yet, so the sender gets it with the
+// gift. The sender holds it in common_core (profile0 here, as the gift boxes; 🟡 its profile isn't read from the exe), and
+// may then wrap gifts in its wrap.
+const battlePassGifterUnlocks = {
+  10: { unlock: "GiftBoxUnlock:s10battlepassgb", wrap: "GiftBox:GB_S10_Gifter" },
+  11: { unlock: "GiftBoxUnlock:s11battlepassgb", wrap: "GiftBox:GB_S11_Gifter" }
+};
+const holdsTemplate = (tracker, templateId) => Object.values(tracker.profile.items)
+  .some((item) => item.templateId.toLowerCase() === templateId.toLowerCase() && (item.quantity ?? 1) > 0);
+// The wraps the sender may pick: the free four and each Battle Pass gift wrap they have unlocked.
+const wrapsOf = (tracker) => [...giftWraps,
+  ...Object.values(battlePassGifterUnlocks).filter(({ unlock }) => holdsTemplate(tracker, unlock)).map(({ wrap }) => wrap)];
 const dayMs = 24 * 60 * 60 * 1000;
 const maxMessageLength = 100;
 
@@ -282,7 +298,7 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
   }
 
   spendMtx(tracker, total);
-  const wrap = giftWraps.find((id) => id.toLowerCase() === String(giftWrapTemplateId ?? "").toLowerCase()) ?? defaultGiftBox;
+  const wrap = wrapsOf(tracker).find((id) => id.toLowerCase() === String(giftWrapTemplateId ?? "").toLowerCase()) ?? defaultGiftBox;
   const message = String(personalMessage ?? "").slice(0, maxMessageLength);
   const date = now.toISOString();
   const season = seasonNumber();
@@ -308,6 +324,11 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
       receivedFrom: { ...(theirs.receivedFrom ?? {}), [session.accountId]: date } });
     log("Gifting", `${session.accountId} gave ${receiverId} ${offerId} (${offer.price} V-Bucks) in ${wrap}`);
   });
+  const gifterUnlock = pass ? battlePassGifterUnlocks[season]?.unlock : undefined;
+  if (gifterUnlock && !holdsTemplate(tracker, gifterUnlock)) {
+    tracker.addItem(crypto.randomUUID(), { templateId: gifterUnlock, attributes: {}, quantity: 1 });
+    log("Gifting", `${session.accountId} unlocked ${gifterUnlock} for gifting the Season ${season} Battle Pass`);
+  }
   const mine = historyOf(tracker);
   const gifts = (Array.isArray(mine.gifts) ? mine.gifts : []).filter((gift) => Date.parse(gift?.date) >= now.getTime() - dayMs);
   tracker.setStat("gift_history", {
