@@ -1482,6 +1482,9 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         // CareerQuestBitShifts, written as careerQuests; ChallengeBundle.Operation.DeleteQuestsOnCompletion
         // (deleteQuestsOnCompletion) has it take the quest done away. Season11_Feat_Bundle has both. Every bundle carries
         // CareerQuestBitShifts (an editor-made list), so only such a bundle's is written.
+        // Core's server assets pak isn't read here, but the game loads its copy where it has one: 11.00 CL-9603448's
+        // Season11_Feat_Bundle there has 43 entries (Feat_Season11_HideDumpster at 12), the build's pakchunk10_s2 42, and
+        // gamedata/9603448/athena.json carries the 43 by hand (tests/build1100.test.js checks it). Keep it on a re-extract.
         var bundleTags = Strings(properties["GameplayTags"]);
         if (bundleTags.Contains("ChallengeBundle.Token.Store.CompletionTimes"))
         {

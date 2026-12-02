@@ -5679,6 +5679,7 @@
         "feat_season11_usemedkitat1hp",
         "feat_season11_killafteropeningsupplydrop",
         "feat_season11_lifeguard",
+        "feat_season11_hidedumpster",
         "feat_season11_destroyhollyhedges",
         "feat_season11_destroyfishstickdecorations",
         "feat_season11_eliminateopponentspowerplant",
@@ -5761,6 +5762,10 @@
         {
           "grantWithBundle": false,
           "quest": "feat_season11_lifeguard"
+        },
+        {
+          "grantWithBundle": false,
+          "quest": "feat_season11_hidedumpster"
         },
         {
           "grantWithBundle": false,

@@ -170,10 +170,10 @@ test("11.00 answers its login: the timeline, the content page, the catalog and t
 });
 
 // 11.00's Feats, the Career screen's timeline (profiles/challenges.js recordCareerQuest): Season11_Feat_BundleSchedule for
-// everyone, its bundle's 42 feats, and a feat done kept in the bundle's progress token and taken out of the profile.
+// everyone, its bundle's 43 feats, and a feat done kept in the bundle's progress token and taken out of the profile.
 test("11.00's Feats: everyone's feat bundle, a done feat kept in the progress token with its time, and none for 10.40", () => {
   const bundle = inBuild(v1100, () => athenaChallengeBundles().season11_feat_bundle);
-  assert.equal(bundle.careerQuests.length, 42);
+  assert.equal(bundle.careerQuests.length, 43);
   assert.deepEqual([bundle.storeCompletionTimes, bundle.deleteQuestsOnCompletion], [true, true]);
   assert.equal(bundle.careerQuests.indexOf("feat_season11_petpet"), 1);
   assert.equal(inBuild(v1100, () => getAthenaQuest("feat_season11_winsolos")).feat, true);
@@ -187,22 +187,22 @@ test("11.00's Feats: everyone's feat bundle, a done feat kept in the progress to
     const held = (type) => Object.entries(items()).filter(([, item]) => item.templateId.toLowerCase().startsWith(type));
     assert.equal(held("challengebundleschedule:season11_feat_bundleschedule").length, 1);
     const [[bundleItemId, bundleItem]] = held("challengebundle:season11_feat_bundle");
-    assert.equal(bundleItem.attributes.grantedquestinstanceids.length, 42, "every feat, the Manually ones too");
-    assert.equal(held("quest:feat_").length, 42);
+    assert.equal(bundleItem.attributes.grantedquestinstanceids.length, 43, "every feat, the Manually ones too");
+    assert.equal(held("quest:feat_").length, 43);
     const before = Math.floor(Date.now() / 60_000);
     advanceAthenaObjectives(session, [{ statName: "Feat_S11_PetPet", count: 1 }]);
     assert.equal(held("quest:feat_season11_petpet").length, 0, "the done feat's quest goes (DeleteQuestsOnCompletion)");
     const [[, token]] = held("challengebundlecompletiontoken:challengebundleprogresstracker");
     assert.equal(token.attributes.bundle_template, "ChallengeBundle:season11_feat_bundle");
     assert.deepEqual(token.attributes.completion_bits, [2, 0]);
-    assert.equal(token.attributes.completion_times.length, 42);
+    assert.equal(token.attributes.completion_times.length, 43);
     assert.ok(token.attributes.completion_times[1] >= before && token.attributes.completion_times[1] <= before + 1);
     assert.equal(token.attributes.completion_times.filter((time) => time > 0).length, 1);
     const bundleNow = items()[bundleItemId].attributes;
-    assert.deepEqual([bundleNow.num_quests_completed, bundleNow.grantedquestinstanceids.length], [1, 41]);
+    assert.deepEqual([bundleNow.num_quests_completed, bundleNow.grantedquestinstanceids.length], [1, 42]);
     athenaQuestLogin(session);
     assert.equal(held("quest:feat_season11_petpet").length, 0, "a recorded feat isn't given again");
-    assert.equal(items()[bundleItemId].attributes.grantedquestinstanceids.length, 41);
+    assert.equal(items()[bundleItemId].attributes.grantedquestinstanceids.length, 42);
   });
   withSession(v1040, (session) => {
     athenaQuestLogin(session);
@@ -223,12 +223,12 @@ test("11.00's Feats: the gameserver's UpdateQuests completes a feat into the bun
     const items = (response) => Object.values(response.body.profileChanges[0].profile.items);
     const feats = (response) => items(response).filter(({ templateId }) => templateId.toLowerCase().startsWith("quest:feat_"));
     assert.equal((await go(player.token, "client", "ClientQuestLogin")).status, 200);
-    assert.equal(feats(await go(serverToken, "dedicated_server", "QueryProfile")).length, 42, "the gameserver's copy holds every feat");
+    assert.equal(feats(await go(serverToken, "dedicated_server", "QueryProfile")).length, 43, "the gameserver's copy holds every feat");
     const update = await go(serverToken, "dedicated_server", "UpdateQuests",
       { advance: [{ statName: "feat_season11_landedfirsttime", count: 1 }, { statName: "feat_season11_pickupcommonpistol", count: 1 }] });
     assert.equal(update.status, 200);
     const after = await go(player.token, "client", "QueryProfile");
-    assert.equal(feats(after).length, 40);
+    assert.equal(feats(after).length, 41);
     const token = items(after).find(({ templateId }) => templateId.toLowerCase() === "challengebundlecompletiontoken:challengebundleprogresstracker");
     const careerQuests = inBuild(v1100, () => athenaChallengeBundles().season11_feat_bundle.careerQuests);
     const done = careerQuests.filter((_, index) => (token.attributes.completion_bits[index >> 5] & (1 << (index & 31))) !== 0);
@@ -237,6 +237,46 @@ test("11.00's Feats: the gameserver's UpdateQuests completes a feat into the bun
   } finally {
     backend.close();
   }
+});
+
+// The Career screen's timeline names a token entry by its place in CareerQuestBitShifts as the game loads Season11_Feat_Bundle
+// (Core's server assets pak's 43, Feat_Season11_HideDumpster at 12). Eating a Flopper (GA_Athena_Flopper's
+// Feat_Season11_EatFlopper) lands at 25, a Slurpfish's Feat_Season11_EatFlooper at 24; a token Core wrote with the build
+// pak's 42 moves its entries from 12 on up one.
+test("11.00's Feats: a Flopper and a Slurpfish land at their own CareerQuestBitShifts places, and a 42-entry token moves up", () => {
+  const careerQuests = inBuild(v1100, () => athenaChallengeBundles().season11_feat_bundle.careerQuests);
+  assert.deepEqual([12, 24, 25].map((at) => careerQuests[at]), ["feat_season11_hidedumpster", "feat_season11_eatflooper", "feat_season11_eatflopper"]);
+  const done = (token) => token.attributes.completion_times.flatMap((time, at) => (time > 0 ? [careerQuests[at]] : []));
+  const bitsOf = (token) => careerQuests.filter((_, at) => (token.attributes.completion_bits[at >> 5] & (1 << (at & 31))) !== 0);
+  withSession(v1100, (session) => {
+    athenaQuestLogin(session);
+    const token = () => Object.values(session.profile("athena").profile.items)
+      .find(({ templateId }) => templateId.toLowerCase() === "challengebundlecompletiontoken:challengebundleprogresstracker");
+    advanceAthenaObjectives(session, [{ statName: "Feat_Season11_EatFlopper", count: 1 }]);
+    assert.deepEqual(done(token()), ["feat_season11_eatflopper"], "a Flopper is the Flopper feat, not the Slurpfish one");
+    assert.equal(token().attributes.completion_times[24], 0);
+    advanceAthenaObjectives(session, [{ statName: "Feat_Season11_EatFlooper", count: 1 }]);
+    assert.deepEqual(done(token()), ["feat_season11_eatflooper", "feat_season11_eatflopper"]);
+    assert.deepEqual(bitsOf(token()), ["feat_season11_eatflooper", "feat_season11_eatflopper"]);
+  });
+  withSession(v1100, (session) => {
+    athenaQuestLogin(session);
+    const tracker = session.profile("athena");
+    const [[bundleItemId]] = Object.entries(tracker.profile.items).filter(([, item]) => item.templateId.toLowerCase() === "challengebundle:season11_feat_bundle");
+    // The owner's token from Core's earlier data: WinSolos 3, LandedFirstTime 8, WinSoloManyElims 19, PickUpCommonPistol 22.
+    const times = Array(42).fill(0);
+    for (const at of [3, 8, 19, 22]) times[at] = 29937125;
+    tracker.addItem("earlier-token", { templateId: "ChallengeBundleCompletionToken:challengebundleprogresstracker",
+      attributes: { bundle_template: "ChallengeBundle:season11_feat_bundle", completion_bits: [4718856, 0], completion_times: times }, quantity: 1 });
+    athenaQuestLogin(session);
+    const token = tracker.profile.items["earlier-token"];
+    assert.equal(token.attributes.completion_times.length, 43);
+    const expected = ["feat_season11_winsolos", "feat_season11_landedfirsttime", "feat_season11_winsolomanyelims", "feat_season11_pickupcommonpistol"];
+    assert.deepEqual(done(token), expected);
+    assert.deepEqual(bitsOf(token), expected);
+    assert.ok(tracker.profile.items[bundleItemId].attributes.grantedquestinstanceids
+      .some((id) => tracker.profile.items[id]?.templateId.toLowerCase() === "quest:feat_season11_hidedumpster"), "HideDumpster isn't taken as done");
+  });
 });
 
 // 11.00's medals (CoreV2's recordresults accoladeXp and accolades, Epic's EndBattleRoyaleGame TotalXPAccum and Medals):

@@ -342,6 +342,38 @@ export function careerQuestDone(profile, bundleId, questId) {
 const givesCareerQuest = (tracker, bundleId, entry) => careerIndex(bundleId, entry.quest) >= 0 && Boolean(getAthenaQuest(entry.quest))
   && !careerQuestDone(tracker.profile, bundleId, entry.quest);
 
+// The token's index is the quest's place in CareerQuestBitShifts as the game loads the bundle, and with Core's server
+// assets pak (pakchunkCoreServerAssets-WindowsClient_P.pak, which the client and gameserver both mount and which wins over
+// the build's paks) 11.00 CL-9603448 loads its 43-entry Season11_Feat_Bundle, Feat_Season11_HideDumpster at 12. The
+// build's own pakchunk10_s2 copy has 42 entries without it, and Core's data read that one until this was found: a token
+// it wrote has 42 entries, each feat from Feat_Season11_DestroyHollyHedges on one place early (Feat_Season11_EatFlopper
+// at 24, which the timeline showed as 24's Feat_Season11_EatFlooper, "Slurpfish contain..."). Such a token's entries move
+// up past the quest that data lacked.
+const earlierCareerLayouts = { season11_feat_bundle: { count: 42, lacked: "feat_season11_hidedumpster" } };
+function settleCareerToken(tracker, bundleId) {
+  const token = careerToken(tracker.profile, bundleId);
+  const earlier = earlierCareerLayouts[bundleId];
+  const careerQuests = athenaChallengeBundles()?.[bundleId]?.careerQuests ?? [];
+  const at = careerQuests.indexOf(earlier?.lacked);
+  if (!token || at < 0 || careerQuests.length !== earlier.count + 1) return;
+  const [tokenId, { attributes }] = token;
+  if ((attributes.completion_times ?? []).length !== earlier.count) return;
+  const times = [...attributes.completion_times.slice(0, at), 0, ...attributes.completion_times.slice(at)];
+  const wasDone = (index) => ((attributes.completion_bits?.[index >> 5] ?? 0) & (1 << (index & 31))) !== 0;
+  const bits = Array(Math.ceil(careerQuests.length / 32)).fill(0);
+  for (let index = 0; index < earlier.count; index++) {
+    if (!wasDone(index)) continue;
+    const moved = index < at ? index : index + 1;
+    bits[moved >> 5] = (bits[moved >> 5] | (1 << (moved & 31))) | 0;
+  }
+  tracker.setItemAttribute(tokenId, "completion_bits", bits);
+  tracker.setItemAttribute(tokenId, "completion_times", times);
+}
+export function settleCareerTokens(session) {
+  const tracker = session.profile("athena");
+  for (const bundleId of Object.keys(earlierCareerLayouts)) settleCareerToken(tracker, bundleId);
+}
+
 // The DefaultRuntimeOptions hotfix's line for the Career screen's feats ([/Script/FortniteGame.FortRuntimeOptions]), for a
 // build whose data has a bundle that keeps completion times: bShowFeatsOnClient, which picks the feat timeline over the
 // older career layout (0x7ff6fc022830: ListView_FeatTimeline filled and ShowFeats(true, ...) while it holds). 🟡 The
@@ -361,6 +393,7 @@ export function recordCareerQuest(session, questItemId, now = new Date()) {
   const bundle = bundleId && athenaChallengeBundles()?.[bundleId];
   const index = bundle?.storeCompletionTimes ? careerIndex(bundleId, idOf(questItem.templateId)) : -1;
   if (index < 0) return false;
+  settleCareerToken(tracker, bundleId);
   const count = bundle.careerQuests.length;
   let token = careerToken(tracker.profile, bundleId);
   if (!token) {
@@ -516,6 +549,7 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
   const schedules = athenaChallengeSchedules();
   const tracker = session.profile("athena");
   mergeDuplicateQuests(session);
+  settleCareerTokens(session);
   linkStagedQuests(session, athena);
   const plan = weekPlan(now);
   const weekOpen = new Map(plan.weeks.flatMap((week) => week.bundles.map((bundle) => [bundle, week.unlocked])));
