@@ -12,7 +12,7 @@ import { islandFileOf, islandFolder, lockIdleMs, maxIslandBytes, readIslandInfo,
 import { newsImageValue } from "../services/content/images.js";
 import { exportIsland, importIsland, IslandTransferError, maxIslandFileBytes } from "../services/dss/transfer.js";
 import { notifyProfiles } from "../services/mcp/profile.js";
-import { linkJson, maxFeatured, maxTagline, maxTitle, normalizeMnemonic } from "../services/links/islands.js";
+import { featuredHubCode, linkJson, maxFeatured, maxTagline, maxTitle, normalizeMnemonic } from "../services/links/islands.js";
 import { publisherOf } from "../services/links/links.js";
 import { enabledCreators } from "../store/creators.js";
 import { createAdminGate } from "./local.js";
@@ -64,6 +64,12 @@ export function creativeAdminRoutes(context) {
       const link = islandLinks.get(code);
       return { mnemonic: code, title: link?.title ?? null, active: Boolean(link && link.active !== false) };
     }),
+    // The hub's featured island (settings creativeFeaturedHub; the 10.40+ hotfix's PlaylistCuratedHub), null for the build's own hub.
+    hub: (() => {
+      const code = featuredHubCode(settings.get());
+      const link = code ? islandLinks.get(code) : null;
+      return code ? { mnemonic: code, title: link?.title ?? null, active: Boolean(link && link.active !== false) } : null;
+    })(),
     links: islandLinks.list().map(linkView),
     suggestion: suggestionView(),
     // 7.00's early access switch (Core-Backend #410) and where Season 7's replay stands.
@@ -91,6 +97,21 @@ export function creativeAdminRoutes(context) {
       if (!islandLinks.get(mnemonic)) return invalid(res, `No island is published as ${mnemonic}`);
     }
     islandLinks.setFeatured(codes);
+    res.json(overview());
+  });
+
+  // {code}: the published island the Creative hub loads (10.40 and later, PongooDev/CoreV2#853); an empty code (or null)
+  // leaves the build's own hub.
+  router.post("/admin/api/creative/hub", (req, res) => {
+    const raw = String(req.body?.code ?? "").trim();
+    let code = null;
+    if (raw) {
+      code = normalizeMnemonic(raw);
+      if (!code) return invalid(res, `${raw} isn't an island code (1234-5678-9012)`);
+      if (!islandLinks.get(code)) return invalid(res, `No island is published as ${code}`);
+    }
+    settings.update({ creativeFeaturedHub: code });
+    log("Creative", `Featured hub: ${code ?? "none (the build's own)"}`);
     res.json(overview());
   });
 

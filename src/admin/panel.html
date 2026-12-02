@@ -10222,6 +10222,18 @@ Each starts active; quests the account already has are left as they are.`, {
             rerender(api("/admin/api/creative/featured", { codes }), codes.length ? `Featured: ${codes.join(", ")}` : "The rifts load the week's suggested islands");
           }, "primary")));
 
+      // The hub itself (PongooDev/CoreV2#853): from 10.40 the Creative hub can load a featured hub island by its code.
+      const hubSelect = el("select", { class: "field", "aria-label": "Featured hub", style: "min-width:240px;" },
+        el("option", { value: "", text: "None (the build's own hub)" }),
+        view.links.map((link) => el("option", { value: link.mnemonic, selected: link.mnemonic === view.hub?.mnemonic, text: `${link.mnemonic} · ${link.title}${link.active ? "" : " (off)"}` })));
+      const hubSection = el("section", { class: "panel", style: "margin-top:16px;" },
+        el("div", { class: "panel-head" }, el("h2", { text: "Featured hub" }),
+          view.hub ? chip(`${view.hub.mnemonic}${view.hub.active ? "" : " (off: the build's hub loads)"}`, view.hub.active ? "sky" : "yellow") : chip("The build's own hub")),
+        el("p", { class: "note", style: "margin:0;", text: "From 10.40 Epic's Creative hub could load a featured community hub instead of the one in the build (the hotfix's PlaylistCuratedHub, by playlist). Pick a published island to load as the hub, or None for the build's own hub (11.00's S11_Hub_01). An island that is switched off or unpublished isn't sent, so the build's hub loads. A gameserver reads it as it starts, so the change reaches servers started after you save." }),
+        el("div", { class: "actions", style: "margin-top:12px; gap:8px;" }, hubSelect,
+          btn("Save featured hub", () => rerender(api("/admin/api/creative/hub", { code: hubSelect.value || null }),
+            hubSelect.value ? `Featured hub: ${hubSelect.value}` : "The hub loads the build's own"), "primary")));
+
       // 10.40's Creative island LTMs (Core-Backend #466): the published islands each play-only playlist loads.
       const ltmIslandRows = (view.ltmIslands ?? []).map((ltm) => {
         const codes = el("input", { class: "field mono", value: ltm.codes.map((code) => code.mnemonic).join(", "), placeholder: "1234-5678-9012",
@@ -10404,7 +10416,7 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", {}, el("h1", { text: "Creative" }),
             el("div", { class: "muted", text: "Published islands, their codes and the hub's featured rifts (7.10 and later). A player's own islands, saves and backups are on their page, Creative tab." })),
           el("div", { class: "actions" }, btn("Refresh", showCreative, "ghost"))),
-        earlyAccessSection, featuredSection, creationsSection, suggestionSection, publishSection, linksSection, ltmIslandsSection);
+        earlyAccessSection, featuredSection, hubSection, creationsSection, suggestionSection, publishSection, linksSection, ltmIslandsSection);
     }
 
     // A player's Creative islands (the Players page's Creative tab): saves, the in-game backup, the admin's backups.

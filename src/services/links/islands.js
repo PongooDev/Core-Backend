@@ -331,11 +331,31 @@ export function playlistCuratedContent(build, islandLinks, settingsValue) {
     .map(([name, codes]) => `(${quoted(name)},(CuratedLinkCodes=(${codes.map(quoted).join(",")})))`);
   return [`PlaylistCuratedContent=(${entries.join(",")})`];
 }
+// - PlaylistCuratedHub (10.40 CL-9380822 +0x9D8, 11.00 CL-9603448 +0xA80; the member is new in 10.40, 10.31's SDK
+//   has none): the island a playlist's Creative hub loads, by PlaylistName (PongooDev/CoreV2#853). Epic's 10.40 and
+//   Chapter 2 hubs loaded featured community hubs this way; the same map is the "featured-islands" calendar channel's
+//   PlayistCuratedHub (FFortFeaturedIslandsState, 11.00 CL-9562734 0xffff8008D9E6C310 registers the channel), whose
+//   server-side reader wasn't traced, so the hotfix carries it, as PlaylistCuratedContent above. The hub's
+//   UFortLevelSaveComponent has bCuratedHub (+0x1F1); with no code for its playlist it keeps the build's own hub
+//   (bAutoLoadFromRestrictedPlotDefinition: 11.00's S11_Hub_01). 🟡 So the line is written only while the admin panel's
+//   featured hub (settings creativeFeaturedHub) is an active published island; empty, the build's hub loads as before.
+export const playlistCuratedHubBuild = 9380822;
+export const creativeHubPlaylists = ["Playlist_PlaygroundV2"];
+export function featuredHubCode(settingsValue) {
+  return normalizeMnemonic(settingsValue?.creativeFeaturedHub) ?? null;
+}
+export function playlistCuratedHub(build, islandLinks, settingsValue) {
+  if (Number(build) < playlistCuratedHubBuild) return [];
+  const code = featuredHubCode(settingsValue);
+  const link = code ? islandLinks?.get?.(code) : null;
+  if (!link || link.active === false || !fs.existsSync(islandLinks.fileOf(link))) return [];
+  return [`PlaylistCuratedHub=(${creativeHubPlaylists.map((name) => `(${quoted(name)},${quoted(link.mnemonic)})`).join(",")})`];
+}
 export function creativeRuntimeOptions(build, islandLinks, settingsValue = undefined) {
   if (Number(build) < creativeLinksBuild) return [];
   const featured = islandLinks?.activeFeatured?.() ?? [];
   const conditional = Number(build) >= playlistConditionalFlagsBuild ? ["!PlaylistConditionalFlags=ClearArray", "+PlaylistConditionalFlags=BR_Portals_Enabled"] : [];
   return ["PublishingEnabledForWhitelistedAccounts=true", "bEnableIslandCheckpoints=true", "bEnableIslandCodeEntryOnCuratedPortal=true",
     "!CuratedLinkCodes=ClearArray", ...featured.map((code) => `+CuratedLinkCodes=${code}`), ...conditional,
-    ...playlistCuratedContent(build, islandLinks, settingsValue)];
+    ...playlistCuratedContent(build, islandLinks, settingsValue), ...playlistCuratedHub(build, islandLinks, settingsValue)];
 }

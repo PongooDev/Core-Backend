@@ -733,6 +733,11 @@ function creativeLtmIslandMap(value) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
+// The Creative hub's featured island (PongooDev/CoreV2#853, services/links/islands.js playlistCuratedHub): a code, or none.
+function creativeHubCode(value) {
+  return typeof value === "string" && /^\d{4}-\d{4}-\d{4}$/.test(value) ? value : undefined;
+}
+
 function structureLimitValue(value) {
   if (value === null || (typeof value === "string" && !value.trim())) return null;
   const limit = typeof value === "string" ? Number(value) : value;
@@ -990,6 +995,8 @@ export function createSettingsStore(dataDir) {
       if (loadedCreativeFeatures) settings.creativeFeatures = loadedCreativeFeatures;
       const loadedCreativeLtmIslands = creativeLtmIslandMap(loaded.creativeLtmIslands);
       if (loadedCreativeLtmIslands) settings.creativeLtmIslands = loadedCreativeLtmIslands;
+      const loadedCreativeHub = creativeHubCode(loaded.creativeFeaturedHub);
+      if (loadedCreativeHub) settings.creativeFeaturedHub = loadedCreativeHub;
       if (loaded.lobbyNotice && typeof loaded.lobbyNotice === "object") {
         settings.lobbyNotice = {
           enabled: loaded.lobbyNotice.enabled === true,
@@ -1068,6 +1075,7 @@ export function createSettingsStore(dataDir) {
         playlistImages: settings.playlistImages ? { ...settings.playlistImages } : undefined,
         creativeFeatures: settings.creativeFeatures ? settings.creativeFeatures.map((entry) => ({ ...entry })) : undefined,
         creativeLtmIslands: settings.creativeLtmIslands ? JSON.parse(JSON.stringify(settings.creativeLtmIslands)) : undefined,
+        creativeFeaturedHub: settings.creativeFeaturedHub ?? undefined,
         subgameSelect: settings.subgameSelect ? JSON.parse(JSON.stringify(settings.subgameSelect)) : undefined,
         itemShop: settings.itemShop ? JSON.parse(JSON.stringify(settings.itemShop)) : { mode: "fnbr", rotationHour: 0, weeklyDurationDays: 7 },
         events: JSON.parse(JSON.stringify(settings.events ?? defaults.events)),
@@ -1210,6 +1218,11 @@ export function createSettingsStore(dataDir) {
         const islands = creativeLtmIslandMap(partial.creativeLtmIslands);
         if (islands) settings.creativeLtmIslands = islands;
         else delete settings.creativeLtmIslands;
+      }
+      if (partial.creativeFeaturedHub !== undefined) {
+        const hub = creativeHubCode(partial.creativeFeaturedHub);
+        if (hub) settings.creativeFeaturedHub = hub;
+        else delete settings.creativeFeaturedHub;
       }
       if (partial.lobbyNotice && typeof partial.lobbyNotice === "object") {
         settings.lobbyNotice = {
