@@ -96,3 +96,29 @@ test("CreateNewIslandFromLinkCode makes an island of the code's type with a copy
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
+
+test("from 7.30 ModifyCreativePlotPermissions sets the island's own permissions (its item's permissions attribute), not the profile's", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Perms1020");
+    const [plotItemId] = Object.keys((await queryCreative(backend.port, player)).items);
+    const server = await serverOf(backend.port, player);
+    const friend = "0123456789abcdef0123456789abcdef";
+
+    const everyone = await mcp(backend.port, server, "ModifyCreativePlotPermissions", { plotItemId, permission: "Public", accountIds: [] }, "dedicated_server");
+    assert.equal(everyone.status, 200, JSON.stringify(everyone.body));
+    let profile = await queryCreative(backend.port, player);
+    assert.deepEqual(profile.items[plotItemId].attributes.permissions, { permission: "Public", whiteList: [] });
+    assert.equal(profile.stats.attributes.creative_plot_permissions, undefined, "not the 7.00 stat");
+
+    const back = await mcp(backend.port, server, "ModifyCreativePlotPermissions", { plotItemId, permission: 0, accountIds: [friend, "not-an-id"] }, "dedicated_server");
+    assert.equal(back.status, 200, JSON.stringify(back.body));
+    profile = await queryCreative(backend.port, player);
+    assert.deepEqual(profile.items[plotItemId].attributes.permissions, { permission: "Private", whiteList: [friend] });
+
+    const missing = await mcp(backend.port, server, "ModifyCreativePlotPermissions", { plotItemId: "nope", permission: "Public" }, "dedicated_server");
+    assert.deepEqual([missing.status, missing.body.errorCode], [400, "errors.com.epicgames.fortnite.item_not_found"]);
+  } finally {
+    await backend.close();
+  }
+});

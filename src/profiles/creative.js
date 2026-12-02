@@ -349,6 +349,12 @@ export function permissionOf(value) {
   const name = String(value ?? "").replace(/^EFortCreativePlotPermission::/, "");
   return permissionNames.find((known) => known.toLowerCase() === name.toLowerCase()) ?? null;
 }
+// 7.30 (CL-4834550) keeps the permissions per island: the command gains the island ({plotItemId, permission,
+// accountIds}; UFortMcpProfileCreative::ModifyCreativePlotPermissions, 7.30 to 11.00's SDKs) and the plot item gains
+// PermissionData, which the item loader reads from its "permissions" attribute as the same struct (10.40 0x16DF540: a
+// JSON object to FFortCreativePlotPermissionData). Kept in the stat, the island's choice never reached its item, so the
+// island settings showed the old one again and the island reloaded with it (PongooDev/CoreV2#874).
+export const plotPermissionsBuild = 4834550;
 export function modifyPlotPermissions({ req, tracker }) {
   const permission = permissionOf(req.body?.permission);
   if (!permission) {
@@ -356,7 +362,13 @@ export function modifyPlotPermissions({ req, tracker }) {
   }
   const given = Array.isArray(req.body?.accountIds) ? req.body.accountIds : [];
   const whiteList = [...new Set(given.map(String).filter((id) => accountIdPattern.test(id)))].slice(0, maxWhiteList);
-  tracker.setStat("creative_plot_permissions", { permission, whiteList });
+  if (Number(currentBuild()) < plotPermissionsBuild) {
+    tracker.setStat("creative_plot_permissions", { permission, whiteList });
+    return;
+  }
+  const plotItemId = String(req.body?.plotItemId ?? "");
+  if (!plotItem(tracker.profile, plotItemId)) throw plotNotFound(plotItemId);
+  tracker.setItemAttribute(plotItemId, "permissions", { permission, whiteList });
 }
 // SetCreativePlotMetadata {plotItemId, locale, title, tagline, youtubeVideoId, introduction} (dedicated server; 7.40,
 // CL-5046157: the island menu's Description tab, through AFortPlayerControllerAthena::UpdateCreativePlotData, whose body
