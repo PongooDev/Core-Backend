@@ -375,6 +375,10 @@ test("an 11.00 result's accolade XP is its match XP, its medals' punches on top;
     assert.deepEqual(result.rewards.map(({ rewardSource, seasonXp }) => [rewardSource, seasonXp]), [[11, 1200], [7, 2000]], "MatchXP and Medals");
     const query = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});
     const { profile } = query.body.profileChanges[0];
+    // The athena revision the report left (MCP's EndBattleRoyaleGame profileRevision), which the server gives the XP
+    // component's OnMatchResultsReported for the end-of-match screen's Ready Up.
+    assert.equal(result.profileRevision, query.body.profileRevision);
+    assert.ok(result.profileRevision > 0);
     const card = Object.values(profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
     assert.deepEqual(card.attributes.medal_punch_list, ["Accolades:AccoladeId_014_Elimination_Bronze", ...empty10.slice(1)]);
     assert.equal(profile.stats.attributes.rested_xp, 2777);
@@ -385,6 +389,7 @@ test("an 11.00 result's accolade XP is its match XP, its medals' punches on top;
       results: [{ accountId: player.accountId, place: 30, kills: 0, botKills: 0, secondsAlive: 300, accoladeXp: 1200,
         accolades: [{ templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 1, medal: true }] }] }, dedicated);
     const [boosted] = second.body.results;
+    assert.ok(boosted.profileRevision > result.profileRevision, "the second report's XP is a later revision");
     assert.equal(boosted.totalSeasonXpGained, 1200 + 2777 + 2000);
     assert.deepEqual(boosted.rewards.map(({ rewardSource, seasonXp }) => [rewardSource, seasonXp]), [[11, 3977], [7, 2000]]);
     const after = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});

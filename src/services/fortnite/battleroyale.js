@@ -48,8 +48,11 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   win (place 1) in solo, duo or squad the victory umbrellas it lacks in the locker (Core-Backend #77, #84, #157): The
 //   Umbrella in any season, the match's season's own umbrella (Season 2's Snowflake), and a founder's Founder's Umbrella.
 //   1.8's umbrella is a glider item. It is answered {results: [{accountId, levelsGained, bookLevelsGained,
-//   totalSeasonXpGained, totalBookXpGained, prePenaltySeasonXpGained, xpMultipliers, rewards}]}, what each player with an athena profile was given
-//   (rewardResult), which CoreV2 shows on their end-of-match screen (CoreV2 #192).
+//   totalSeasonXpGained, totalBookXpGained, prePenaltySeasonXpGained, xpMultipliers, rewards, profileRevision}]}, what each player with an athena profile was given
+//   (rewardResult), which CoreV2 shows on their end-of-match screen (CoreV2 #192). profileRevision is the athena profile's
+//   revision once the report is saved, what MCP's EndBattleRoyaleGame answered with: 11.00's server gives it to the XP
+//   component's OnMatchResultsReported (HasBRMatchReportCompletedProfileVer), without which the end-of-match screen's
+//   Ready Up button stays hidden (UAthenaMatchXPScreenWidget::IsMatchMakingButtonEnabled).
 //   With battleRoyaleVbucks on (Core-Backend #100, #124, the admin panel's Settings), each result in solo, duos,
 //   squads or 1.10's 50v50 also pays V-Bucks, from that mode's battleRoyaleRewards: perKill a kill, perWin for a place 1
 //   (a team's every player, as CoreV2 places them all), and the best of its placement tiers the place is within (top
@@ -308,14 +311,16 @@ export function battleRoyaleRoutes(context) {
       // gave none; its stats above still count. The player's end-of-match screen is answered with nothing gained.
       if (rewardlessMatch(sessions, rewards, result.accountId)) {
         log("Battle Royale", `${result.accountId}'s match was a custom match (key ${customKeyOf(sessions, result.accountId)}): no V-Bucks, XP or challenge progress`);
-        if (session.hasProfile("athena")) answered.push(nothingGained(result.accountId));
+        const answer = session.hasProfile("athena") ? nothingGained(result.accountId) : null;
         // Its stats still count, as they did before the rewards.
         stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
         session.commit();
+        if (answer) answered.push({ ...answer, profileRevision: session.revision("athena") });
         continue;
       }
       const vbucks = payMatchVbucks(session, rewards, matchId, playlistId, { place, kills });
       if (vbucks) log("Battle Royale", `${result.accountId} earned ${vbucks} V-Bucks in match ${matchId}`);
+      let answer = null;
       const progress = () => {
         // The match's XP and challenges count in its build's season, whichever lobby opened the profile last.
         takeUpSeason(session);
@@ -343,7 +348,7 @@ export function battleRoyaleRoutes(context) {
         const sources = rewardSources();
         const awards = accoladeXp === null ? matchXpAwards(playlistId, { place, kills, secondsAlive })
           : [{ rewardSource: sources.MatchXP ?? sources.Medals, xp: seasonXp - medalXp }, { rewardSource: sources.Medals, xp: medalXp }].filter(({ xp }) => xp > 0);
-        answered.push(rewardResult(session, result.accountId, before, awards, seasonXp, victory));
+        answer = rewardResult(session, result.accountId, before, awards, seasonXp, victory);
       };
       if (session.hasProfile("athena")) {
         if (build) inBuild(build, progress);
@@ -355,6 +360,7 @@ export function battleRoyaleRoutes(context) {
       // can answer them as the end-of-match screen's FirstWin items (#373).
       stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
       session.commit();
+      if (answer) answered.push({ ...answer, profileRevision: session.revision("athena") });
       notifyProfiles(context, session);
     }
     res.json({ results: answered });
