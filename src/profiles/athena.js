@@ -42,6 +42,7 @@ import { brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLin
   challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
   seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, switchSeason } from "./seasons.js";
+import { settleMapDiscovery } from "./mapdiscovery.js";
 
 // Battle Royale's profile from 1.8, athena (UFortMcpProfileAthena, a quest profile): its cosmetics, the loadout the
 // locker equips, the banner, the season level and the daily challenges.
@@ -1800,6 +1801,13 @@ function settleFinishedChallenges(session) {
   }
 }
 
+// Chapter 2's hidden map discovery quests (profiles/mapdiscovery.js).
+function settleMapDiscoveryQuests(session) {
+  for (const { questId, carried } of settleMapDiscovery(session, grantAthenaQuest)) {
+    log("Battle Royale", `${session.accountId}: ${questId} granted (map discovery), ${carried} places carried over from the discovery challenges`);
+  }
+}
+
 export function athenaQuestLogin(session) {
   refreshAthenaDailies(session);
   settleBattlePassDaily(session);
@@ -1808,6 +1816,7 @@ export function athenaQuestLogin(session) {
   settleEventSchedules(session);
   settleStyleSchedules(session, seasonFunctions);
   settleChallengeSchedules(session, seasonFunctions);
+  settleMapDiscoveryQuests(session);
   settleFinishedChallenges(session);
   settleBrokenChallenges(session);
   settleLevelObjectives(session);
