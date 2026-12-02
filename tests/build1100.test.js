@@ -14,7 +14,7 @@ import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, 
 import { dataBuild } from "../src/gamedata/read.js";
 import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions,
   superchargeXp } from "../src/profiles/athena.js";
-import { featRuntimeOptions } from "../src/profiles/challenges.js";
+import { challengeSeasonBegin, featRuntimeOptions } from "../src/profiles/challenges.js";
 import { buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -240,40 +240,56 @@ test("11.00's Feats: the gameserver's UpdateQuests completes a feat into the bun
 });
 
 // 11.00's medals (CoreV2's recordresults accoladeXp and accolades, Epic's EndBattleRoyaleGame TotalXPAccum and Medals):
-// the medals punch the daily punch card, each punch's XP and rested XP from DailyPunchCard, ten a day.
+// the medals punch the daily punch card, each punch's XP and rested XP from DailyPunchCard, ten a day. The card's slots
+// are its ten punches ("" until punched), its day counted from the calendar's seasonBegin.
+const empty10 = Array(10).fill("");
 test("11.00's medals punch the daily punch card, ten a day, its XP and rested XP", () => {
   withSession(v1100, (session) => {
     session.profile("athena");
-    const releasedDay = Date.UTC(2019, 9, 15);
+    const seasonDay = Date.parse(challengeSeasonBegin(new Date())) + 3 * 86400000;
     const bronze = { templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 1, medal: true };
     const popup = { templateId: "Accolades:AccoladeId_012_Elimination", count: 3, medal: false };
-    const first = punchMedals(session, [bronze, popup], releasedDay + 3600000);
+    const first = punchMedals(session, [bronze, popup], seasonDay + 3600000);
     assert.deepEqual(first, { xp: 2000, restedXp: 2777, punched: [bronze.templateId] });
     const card = () => Object.values(session.profile("athena").profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
-    assert.deepEqual(card().attributes, { medal_punch_list: [bronze.templateId], days_since_season_start_grant: 0 });
-    const rest = punchMedals(session, [{ ...bronze, count: 20 }], releasedDay + 7200000);
+    assert.deepEqual(card().attributes, { medal_punch_list: [bronze.templateId, ...empty10.slice(1)], days_since_season_start_grant: 3 });
+    const rest = punchMedals(session, [{ ...bronze, count: 20 }], seasonDay + 7200000);
     assert.equal(rest.punched.length, 9, "the card has ten punches");
-    assert.equal(card().attributes.medal_punch_list.length, 10);
+    assert.deepEqual(card().attributes.medal_punch_list, Array(10).fill(bronze.templateId));
     assert.equal(session.profile("athena").profile.stats.attributes.rested_xp, 27770, "ten punches of rested XP, under RestedXpMaxAccrue");
-    assert.deepEqual(punchMedals(session, [bronze], releasedDay + 7200000).punched, [], "a full card takes no more today");
-    assert.deepEqual(punchMedals(session, [bronze], releasedDay + 86400000 + 1).punched, [bronze.templateId], "a new day, a new card");
-    assert.deepEqual(card().attributes, { medal_punch_list: [bronze.templateId], days_since_season_start_grant: 1 });
-    assert.deepEqual(punchMedals(session, [], releasedDay), { xp: 0, restedXp: 0, punched: [] });
+    assert.deepEqual(punchMedals(session, [bronze], seasonDay + 7200000).punched, [], "a full card takes no more today");
+    assert.deepEqual(punchMedals(session, [bronze], seasonDay + 86400000 + 1).punched, [bronze.templateId], "a new day, a new card");
+    assert.deepEqual(card().attributes, { medal_punch_list: [bronze.templateId, ...empty10.slice(1)], days_since_season_start_grant: 4 });
+    assert.deepEqual(punchMedals(session, [], seasonDay), { xp: 0, restedXp: 0, punched: [] });
   });
   assert.deepEqual(withSession(v1040, (session) => punchMedals(session, [{ templateId: "Accolades:x", count: 1, medal: true }])).punched, [], "10.40 has no punch card");
 });
 
 // The match HUD's punch card places medals only on the profile's MedalsPunchCard:dailypunchcard (CoreV2 #837), so the
-// quest login holds today's card before the first match.
-test("11.00's quest login holds today's daily punch card; 10.40 gets none", () => {
+// quest login holds today's card before the first match: ten "" slots (an empty list reads complete), and the lobby's
+// countdown, seasonBegin plus days_since_season_start_grant + 1 days, runs to the next day's start. A card from the
+// release-day count (2,605 days) starts over.
+test("11.00's quest login holds today's daily punch card, its day from the calendar's seasonBegin; 10.40 gets none", () => {
   const cardOf = (session) => Object.values(session.profile("athena").profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
   withSession(v1100, (session) => {
     athenaQuestLogin(session);
     const card = cardOf(session);
     assert.ok(card, "the login grants the card");
-    assert.deepEqual(card.attributes.medal_punch_list, []);
+    assert.deepEqual(card.attributes.medal_punch_list, empty10);
+    const now = Date.now();
+    const begin = Date.parse(challengeSeasonBegin(new Date(now)));
+    const reset = begin + (card.attributes.days_since_season_start_grant + 1) * 86400000;
+    assert.ok(reset > now && reset - now <= 86400000, "the countdown is under a day");
     athenaQuestLogin(session);
     assert.equal(Object.values(session.profile("athena").profile.items).filter(({ templateId }) => templateId === punchCardTemplateId).length, 1, "one card");
+
+    const tracker = session.profile("athena");
+    const [itemId] = Object.entries(tracker.profile.items).find(([, item]) => item.templateId === punchCardTemplateId);
+    tracker.setItemAttribute(itemId, "medal_punch_list", ["Accolades:AccoladeId_014_Elimination_Bronze"]);
+    tracker.setItemAttribute(itemId, "days_since_season_start_grant", 2605);
+    delete tracker.profile.corePunchCardDay;
+    athenaQuestLogin(session);
+    assert.deepEqual(cardOf(session).attributes, { medal_punch_list: empty10, days_since_season_start_grant: card.attributes.days_since_season_start_grant });
   });
   withSession(v1040, (session) => {
     athenaQuestLogin(session);
@@ -300,7 +316,7 @@ test("an 11.00 result's accolade XP is its match XP, its medals' punches on top;
     const query = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});
     const { profile } = query.body.profileChanges[0];
     const card = Object.values(profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
-    assert.deepEqual(card.attributes.medal_punch_list, ["Accolades:AccoladeId_014_Elimination_Bronze"]);
+    assert.deepEqual(card.attributes.medal_punch_list, ["Accolades:AccoladeId_014_Elimination_Bronze", ...empty10.slice(1)]);
     assert.equal(profile.stats.attributes.rested_xp, 2777);
 
     // The next match begins with 2,777 Supercharged XP: its 1,200 XP takes all of it (x 3.75 would be 3,300 more), the
@@ -337,14 +353,14 @@ test("11.00's Supercharged XP multiplies the XP earned until it runs out; the ad
       configureSuperchargedXp({ enabled: true, multiplier: 2, maxAccrue: 3000, medalXp: 500 });
       assert.deepEqual(superchargeXp(session, [400]), [400]);
       tracker.setStat("rested_xp", 2800);
-      const releasedDay = Date.UTC(2019, 9, 15);
+      const seasonDay = Date.parse(challengeSeasonBegin(new Date()));
       const bronze = { templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 2, medal: true };
-      assert.equal(punchMedals(session, [bronze], releasedDay).restedXp, 1000, "the admin's 500 a medal");
+      assert.equal(punchMedals(session, [bronze], seasonDay).restedXp, 1000, "the admin's 500 a medal");
       assert.equal(rested(), 3000, "held up to the admin's most");
 
       configureSuperchargedXp({ enabled: false });
       assert.deepEqual(superchargeXp(session, [1000]), [0]);
-      assert.equal(punchMedals(session, [bronze], releasedDay + 86400000).restedXp, 0, "Off: medals give none");
+      assert.equal(punchMedals(session, [bronze], seasonDay + 86400000).restedXp, 0, "Off: medals give none");
       athenaQuestLogin(session);
       assert.equal(rested(), 0, "Off: cleared at the login");
     });
