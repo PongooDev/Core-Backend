@@ -1623,7 +1623,13 @@ function newDaily(tracker, held = heldDailies(tracker), ids = athenaDailyIds()) 
   return chosen ? grantAthenaQuest(tracker, chosen) : null;
 }
 
+// Chapter 2 replaced the daily challenges with the medals' daily punch card: 11.00 (CL-9603448) has no
+// Athena/UI/DailyQuests/DailyQuestsPanel, only its textures and DailyQuestRewardInfo, though the daily quest assets still
+// ship. A season with a punch card (AthenaSeason's DailyPunchCard, gamedata season.punchCard) gets no dailies.
+const seasonHasDailies = () => !athenaSeason()?.punchCard;
+
 export function refreshAthenaDailies(session, now = new Date()) {
+  if (!seasonHasDailies()) return;
   const tracker = session.profile("athena");
   const manager = tracker.profile.stats.attributes.quest_manager ?? {};
   const last = Date.parse(manager.dailyLoginInterval ?? "");

@@ -12,10 +12,11 @@ import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { hasLtm, isHeldLtm, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions, takeOutTodaysOnceADayAccolades,
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, recordMatchProgress, seasonRewardFunctions,
+  takeOutTodaysOnceADayAccolades,
   superchargeXp } from "../src/profiles/athena.js";
 import { challengeSeasonBegin, featRuntimeOptions } from "../src/profiles/challenges.js";
-import { buyTiers } from "../src/profiles/seasons.js";
+import { buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
@@ -478,4 +479,45 @@ test("11.00's lobby lists Season X's and earlier modes its paks hold, on by the 
   } finally {
     configureEvents(null);
   }
+});
+
+// Chapter 2 replaced the daily challenges with the medals' punch card: 11.00 ships no DailyQuestsPanel, so its quest login
+// gives no AthenaDaily quest; 10.40's still gets its daily.
+test("11.00's quest login gives no daily challenge; 10.40's gives one", () => {
+  const dailies = (session) => Object.values(session.profile("athena").profile.items)
+    .filter(({ templateId }) => /^quest:athenadaily/i.test(templateId));
+  withSession(v1100, (session) => {
+    athenaQuestLogin(session);
+    assert.deepEqual(dailies(session), []);
+  });
+  withSession(v1040, (session) => {
+    athenaQuestLogin(session);
+    assert.equal(dailies(session).length, 1);
+  });
+});
+
+// MissionBundle_S11_Week_* give Token:Feat_S11_MissionCompleteToken when done (hidden), which Feat_Season11_CompleteMission
+// (1) and _CompleteAllMissions (10) count as held (HasItem).
+test("11.00's finished weekly missions hold the mission complete token, so the On A Mission! feat is done", () => {
+  withSession(v1100, (session) => {
+    athenaQuestLogin(session);
+    const items = () => Object.values(session.profile("athena").profile.items);
+    for (let round = 0; round < 12; round++) {
+      const updates = items().filter(({ templateId, attributes }) => /^quest:quest_s11_w01a_/i.test(templateId) && attributes.quest_state === "Active")
+        .flatMap(({ templateId }) => getAthenaQuest(templateId.split(":")[1]).objectives.map(({ name, count }) => ({ statName: name, count })));
+      if (!updates.length) break;
+      advanceAthenaObjectives(session, updates);
+      // "Eliminations in different matches" is counted from the match results.
+      for (let match = 0; match < 5; match++) recordMatchProgress(session, 2, { place: 50, kills: 3 });
+      athenaQuestLogin(session);
+    }
+    const token = items().find(({ templateId }) => templateId.toLowerCase() === "token:feat_s11_missioncompletetoken");
+    assert.equal(token?.quantity, 1, "week 1A's token");
+    assert.equal(items().some(({ templateId }) => templateId.toLowerCase() === "quest:feat_season11_completemission"), false, "the feat is done and gone");
+    const all = items().find(({ templateId }) => templateId.toLowerCase() === "quest:feat_season11_completeallmissions");
+    assert.equal(all.attributes.completion_feat_season11_completeallmissions, 1);
+    const tracker = items().find(({ templateId }) => templateId.toLowerCase() === "challengebundlecompletiontoken:challengebundleprogresstracker");
+    const index = inBuild(v1100, () => athenaChallengeBundles().season11_feat_bundle.careerQuests.indexOf("feat_season11_completemission"));
+    assert.ok(tracker.attributes.completion_bits[index >> 5] & (1 << (index & 31)), "the Career screen's slot");
+  });
 });

@@ -1,6 +1,6 @@
 import { currentBuild, inBuild, isOnTheServer } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaSeasonOf, getAthenaQuest, seasonLevels } from "../gamedata/athena.js";
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaSeasonOf, getAthenaQuest, isHeldCountedItem, seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds } from "../gamedata/read.js";
@@ -426,7 +426,12 @@ function giveReward(session, { templateId, quantity }, athena) {
   }
   // The weekly challenge tokens a challenge bundle gives (5.0's completion steps, profiles/challenges.js): held in athena
   // and counted by the challenges that wait for them (athena.js acquireAthenaToken), as 4.0's quest-given one.
-  if (/^token:athenabattlepass_.*weekly.*_token$/.test(id) && athena.acquireAthenaToken) return athena.acquireAthenaToken(session, templateId, quantity), [];
+  // So is any token an objective counts as held: 11.00's weekly mission bundles give Token:Feat_S11_MissionCompleteToken
+  // when done (MissionBundle_S11_Week_* BundleCompletionRewards, hidden), which Feat_Season11_CompleteMission (1) and
+  // _CompleteAllMissions (10) count (ItemEvent HasItem). Given through grant() it never reached athena and neither feat moved.
+  if ((/^token:athenabattlepass_.*weekly.*_token$/.test(id) || (id.startsWith("token:") && isHeldCountedItem(id))) && athena.acquireAthenaToken) {
+    return athena.acquireAthenaToken(session, templateId, quantity), [];
+  }
   const banner = bannerTemplateId(templateId);
   if (banner) return findItem(session.profile("profile0").profile, banner) ? [] : grant(session, banner, 1);
   if (id.startsWith("quest:")) {
