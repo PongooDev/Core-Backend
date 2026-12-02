@@ -9,9 +9,11 @@ import { grantCosmetic, ownsCosmetic } from "../src/profiles/athena.js";
 import { grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { viewProfile } from "../src/profiles/common.js";
 import { giftCatalogEntry } from "../src/services/mcp/commands/GiftCatalogEntry.js";
+import { purchaseCatalogEntry } from "../src/services/mcp/commands/PurchaseCatalogEntry.js";
 import { createSettingsStore } from "../src/settings/store.js";
-import { battlePassGiftingOn, configureGifting, giftInfoOf, giftingRuntimeOptions, giftsInLastDay, itemGiftingOn, notEligibleError, receiverErrors } from "../src/store/gifting.js";
+import { battlePassGiftOffers, battlePassGiftingOn, configureGifting, giftInfoOf, giftingRuntimeOptions, giftsInLastDay, itemGiftingOn, notEligibleError, receiverErrors } from "../src/store/gifting.js";
 import { battlePassOffers } from "../src/battlepass/season2.js";
 import { storefronts } from "../src/store/catalog.js";
 import { configureItemShop, itemShopOffers } from "../src/store/itemshop.js";
@@ -355,6 +357,9 @@ test("#476: a Battle Pass gift on Season X and 11.00 unlocks the gifter's season
     assert.equal(unlocks().length, 0);
     gift({ offerId: offer.offerId, receiverAccountIds: ["alice"] });
     assert.equal(unlocks().length, 1, `${build} gives the gifter ${unlock}`);
+    assert.equal(unlocks()[0].attributes.unlocked_gift_box, `GiftBox:GB_S${season}_Gifter`, "it names its wrap");
+    const view = viewProfile(sessionFor("sender").profile("profile0").profile, "common_core");
+    assert.ok(Object.values(view.items).some(({ templateId }) => templateId === unlock), "common_core holds it");
     gift({ offerId: offer.offerId, receiverAccountIds: ["bob"], giftWrapTemplateId: `GiftBox:GB_S${season}_Gifter` });
     assert.equal(unlocks().length, 1, "once");
     const box = Object.values(sessionFor("bob").profile("profile0").profile.items).find(({ attributes }) => attributes?.fromAccountId === "sender");
@@ -388,3 +393,92 @@ test("#475: the catalog keeps the pass offer for an owner only while it can be g
     }
   });
 });
+
+test("#476: an unlock 24d8ade gave without unlocked_gift_box names its wrap in common_core, and a gift gives it one", () => world(({ sessionFor, befriend, gift, setSettings }) => {
+  const profile0 = sessionFor("sender").profile("profile0");
+  profile0.addItem("old-unlock", { templateId: "GiftBoxUnlock:s10battlepassgb", attributes: {}, quantity: 1 });
+  const viewed = viewProfile(profile0.profile, "common_core").items["old-unlock"];
+  assert.equal(viewed.attributes.unlocked_gift_box, "GiftBox:GB_S10_Gifter");
+  assert.equal(viewProfile(profile0.profile, "campaign").items["old-unlock"], undefined, "not campaign's");
+  grant(sessionFor("sender"), "Currency:MtxPurchased", 5000);
+  befriend("sender", "alice");
+  sessionFor("alice").profile("athena");
+  setSettings({ giftingBattlePass: true });
+  gift({ offerId: battlePassOffers().find(({ battlePass }) => battlePass === "pass").offerId, receiverAccountIds: ["alice"] });
+  assert.equal(profile0.profile.items["old-unlock"].attributes.unlocked_gift_box, "GiftBox:GB_S10_Gifter");
+  assert.equal(Object.values(profile0.profile.items).filter(({ templateId }) => templateId.startsWith("GiftBoxUnlock:")).length, 1);
+}, "9380822"));
+
+test("#475: the season tab's gift offer and the BPGifting token offer, while Battle Pass gifting is on", () => {
+  const entries = (build, settingsValue, athena) => inBuild(build, () => {
+    configureGifting(settingsValue);
+    try {
+      return storefronts({ items: {} }, new Date(), { athena });
+    } finally {
+      configureGifting(undefined);
+    }
+  });
+  const owner = { stats: { attributes: { book_purchased: true } } };
+  for (const [build, season] of [["9380822", 10], ["9603448", 11]]) {
+    assert.equal(entries(build, {}, owner).some(({ name }) => name === "BPGifting"), false, `${build}: off, no token offer`);
+    const fronts = entries(build, { giftingBattlePass: true }, owner);
+    const seasonFront = fronts.find(({ catalogEntries }) => catalogEntries.some(({ devName }) => devName === `BR.Season${season}.BattlePass.01`));
+    const giftOffer = seasonFront.catalogEntries.find(({ metaInfo }) => metaInfo.some(({ key, value }) => key === "SeasonGift" && value === "true"));
+    assert.ok(giftOffer, `${build}: the season storefront has the gift offer`);
+    assert.equal(giftOffer.giftInfo.bIsEnabled, true);
+    assert.equal(giftOffer.displayAssetPath, "", "no tile on the purchase screen");
+    assert.deepEqual([giftOffer.prices[0].currencyType, giftOffer.prices[0].currencySubType, giftOffer.prices[0].finalPrice], ["GameItem", "Token:battlepassgift", 1]);
+    const tokenFront = fronts.find(({ name }) => name === "BPGifting");
+    assert.equal(tokenFront.catalogEntries.length, 1);
+    const tokenOffer = tokenFront.catalogEntries[0];
+    assert.deepEqual(tokenOffer.itemGrants.map(({ templateId }) => templateId), ["Token:battlepassgift", `GiftBoxUnlock:s${season}battlepassgb`]);
+    assert.equal(tokenOffer.prices[0].currencyType, "MtxCurrency");
+    assert.equal(tokenOffer.giftInfo.bIsEnabled, false);
+  }
+  assert.deepEqual(inBuild(v631, () => battlePassGiftOffers(v631, { giftingBattlePass: true })), [], "6.31's data has no gift token");
+});
+
+test("#475: the season tab's gift buys the token, then gifts the pass for it; the gift offer itself isn't sold", () => world(({ sessionFor, befriend, gift, vbucks, setSettings }) => {
+  setSettings({ giftingBattlePass: true });
+  configureGifting({ giftingBattlePass: true });
+  const [giftOffer, tokenOffer] = battlePassGiftOffers();
+  const sender = sessionFor("sender");
+  grant(sender, "Currency:MtxPurchased", 5000);
+  befriend("sender", "alice");
+  befriend("sender", "owner");
+  sessionFor("alice").profile("athena");
+  sessionFor("owner").profile("athena").profile.stats.attributes.book_purchased = true;
+  const buy = (offerId) => {
+    const notifications = [];
+    purchaseCatalogEntry({ req: { body: { offerId, purchaseQuantity: 1, currency: "MtxCurrency" } }, session: sender, notifications, sessionFor });
+    return notifications;
+  };
+  assert.throws(() => buy(giftOffer.offerId), /can only be gifted/);
+  const tokens = () => Object.values(sender.profile("athena").profile.items).filter(({ templateId }) => templateId === "Token:battlepassgift")
+    .reduce((sum, { quantity }) => sum + quantity, 0);
+
+  const [notification] = buy(tokenOffer.offerId);
+  assert.equal(vbucks("sender"), 5000 - tokenOffer.price);
+  assert.equal(tokens(), 1);
+  assert.deepEqual(notification.lootResult.items.map(({ itemType }) => itemType), ["Token:battlepassgift", "GiftBoxUnlock:s10battlepassgb"]);
+  const unlock = Object.values(sender.profile("profile0").profile.items).find(({ templateId }) => templateId === "GiftBoxUnlock:s10battlepassgb");
+  assert.equal(unlock.attributes.unlocked_gift_box, "GiftBox:GB_S10_Gifter");
+
+  // A receiver who owns the pass is turned down and the token stays, as its text says.
+  const refused = refusal(() => gift({ offerId: giftOffer.offerId, currency: "GameItem", currencySubType: "Token:battlepassgift", expectedTotalPrice: 1,
+    receiverAccountIds: ["owner"] }));
+  assert.deepEqual(refused.messageVars, ["[owner]", `[${receiverErrors.owned}]`]);
+  assert.equal(tokens(), 1);
+
+  gift({ offerId: giftOffer.offerId, currency: "GameItem", currencySubType: "Token:battlepassgift", expectedTotalPrice: 1,
+    receiverAccountIds: ["alice"], giftWrapTemplateId: "GiftBox:GB_S10_Gifter" });
+  assert.equal(tokens(), 0);
+  assert.equal(vbucks("sender"), 5000 - tokenOffer.price, "the gift itself took the token, not V-Bucks");
+  assert.equal(sessionFor("alice").profile("athena").profile.stats.attributes.book_purchased, true);
+  const box = Object.values(sessionFor("alice").profile("profile0").profile.items).find(({ attributes }) => attributes?.fromAccountId === "sender");
+  assert.equal(box.templateId, "GiftBox:GB_S10_Gifter");
+  befriend("sender", "bob");
+  sessionFor("bob").profile("athena");
+  assert.match(refusal(() => gift({ offerId: giftOffer.offerId, currency: "GameItem", receiverAccountIds: ["bob"] })).message, /Token:battlepassgift/,
+    "no token left, no gift");
+}, "9380822"));

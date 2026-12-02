@@ -1,5 +1,6 @@
 import { currentBuild } from "../builds/context.js";
 import { introGamePlayedStat, keepsIntroGamePlayed } from "../events/apollointro.js";
+import { giftBoxUnlockAttribute, unlockedGiftBoxOf } from "./giftboxes.js";
 import { isMtxCurrency } from "./items.js";
 
 // 3.5 (3.5.1, CL-4000805, the first build after 3.3 that Core knows: there is no 3.4) splits profile0 three ways.
@@ -58,7 +59,8 @@ export const mtxProfileId = (accountId) => (usesCommonProfiles(accountId) ? "com
 // Token and GiftBox, and the offer's "N left" (4.1 sub_DFC7D0, bound by that profile, sub_E31590; 4.0's is bound the
 // same way) looks the PurchaseLimitingEventId's tracker up among that profile's type-69 items. In campaign the client
 // found none, so every limited offer read as sold out (Core-Backend #274).
-const coreTypes = new Set(["homebasebannericon", "homebasebannercolor", "giftbox", "codetoken", "eventpurchasetracker"]);
+// Gift box unlocks (profiles/giftboxes.js) are too: 10.40's gifting screen looks for them in common_core (Core-Backend #476).
+const coreTypes = new Set(["homebasebannericon", "homebasebannercolor", "giftbox", "giftboxunlock", "codetoken", "eventpurchasetracker"]);
 const coreTokens = new Set(["token:campaignaccess", "token:founderspack_1", "token:founderspack_2", "token:founderspack_3",
   "token:founderspack_4", "token:founderspack_5", "token:founderchatunlock", "token:athenaaccess_token",
   "token:athenacancreatecustomgames_token"]);
@@ -100,6 +102,9 @@ const publicStats = (homebase = {}) => ({
 // other build, once each.
 const mtxWallet = "Shared";
 const walletItem = (item) => (isMtxCurrency(item.templateId) ? { ...item, attributes: { ...item.attributes, platform: mtxWallet } } : item);
+// A gift box unlock 24d8ade gave without its unlocked_gift_box names its wrap in the view (Core-Backend #476).
+const unlockItem = (item) => (unlockedGiftBoxOf(item.templateId) && !item.attributes?.[giftBoxUnlockAttribute]
+  ? { ...item, attributes: { ...item.attributes, [giftBoxUnlockAttribute]: unlockedGiftBoxOf(item.templateId) } } : item);
 
 // One view's part of profile0 as fullProfile gives it: {version, wipeNumber, stats, items}.
 export function viewProfile({ version, wipeNumber, stats, items }, viewId) {
@@ -113,7 +118,7 @@ export function viewProfile({ version, wipeNumber, stats, items }, viewId) {
     attributes.mtx_purchase_history = { purchases: [], refundCredits: 3, refundsUsed: 0 };
   }
   const viewItems = Object.fromEntries(Object.entries(items).filter(([, item]) => itemView(item.templateId) === viewId)
-    .map(([itemId, item]) => [itemId, walletItem(item)]));
+    .map(([itemId, item]) => [itemId, unlockItem(walletItem(item))]));
   return { version, wipeNumber, stats: { attributes }, items: viewItems };
 }
 

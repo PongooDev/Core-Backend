@@ -7,6 +7,7 @@ import { lootEntry, spendMtx } from "../../../profiles/items.js";
 import { noteShopPurchase } from "../../../profiles/origins.js";
 import { grant, itemEvent } from "../../../profiles/progress.js";
 import { findOffer } from "../../../store/catalog.js";
+import { buyBattlePassGiftToken } from "../../../store/gifting.js";
 import { payCreator } from "../../../store/creatorpayouts.js";
 import { hasRefunds, recordPurchase } from "../../../store/refunds.js";
 import { dailyLimitOf, dailyPurchases, recordDailyPurchase } from "../../../store/dailylimit.js";
@@ -41,6 +42,8 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
   const { offerId, purchaseQuantity = 1, currency, currencySubType, expectedPrice } = req.body ?? {};
   const offer = findOffer(offerId);
   if (!offer) throw new McpError("errors.com.epicgames.modules.gamesubcatalog.catalog_out_of_date", `Offer ${offerId} isn't in the store`);
+  // The season tab's Battle Pass gift offer (store/gifting.js battlePassGiftOffers) is only gifted (GiftCatalogEntry).
+  if (offer.seasonGift) throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", `${offerId} can only be gifted`);
   if (!Number.isInteger(purchaseQuantity) || purchaseQuantity < 1 || purchaseQuantity > 100) {
     throw new McpError("errors.com.epicgames.common.invalid_parameter", `Can't buy ${purchaseQuantity} of that`);
   }
@@ -55,6 +58,12 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
   }
 
   const tracker = session.profile("profile0");
+  // The season tab's Battle Pass gift token offer: the token and the season's gift box unlock (store/gifting.js).
+  if (offer.battlePassGiftToken) {
+    notifications.push({ type: "CatalogPurchase", primary: true,
+      lootResult: { items: buyBattlePassGiftToken(session, offer, purchaseQuantity).map(lootEntry) } });
+    return;
+  }
   // A Battle Pass offer (battlepass/season2.js): the pass, the pass with 25 tiers, or tiers, one a purchase quantity
   // (1.11's tier modal buys 1 to 10), or 2.2's tier sale, its ten tiers at once. Paid in profile0's V-Bucks; the pass's stats and the rewards of the tiers reached go
   // to the athena profile (profiles/seasons.js), the cosmetics among them to the locker.

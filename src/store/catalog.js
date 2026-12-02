@@ -19,7 +19,7 @@ import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront } from "./currency.js";
 import { eventStoreOffers } from "./eventstore.js";
-import { giftInfoOf, offerGiftingOn } from "./gifting.js";
+import { battlePassGiftOffers, giftInfoOf, offerGiftingOn } from "./gifting.js";
 import { itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
 import { seasonShopOffers, seasonStorefront } from "./seasonshop.js";
@@ -336,16 +336,19 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   const seasonShop = { name: seasonStorefront, catalogEntries: seasonShopOffers().map((offer, index) => offerJson(offer, -index)) };
   const eventStore = Object.entries(eventStoreOffers(now))
     .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => offerJson(offer, -index)) }));
-  // An owner keeps the pass offer while it can be gifted (Core-Backend #475): Epic's catalog was the same for every account,
-  // and the client's Battle Pass gifting reads the season storefront's gift offer with no ownership check (11.00
-  // CL-9562734's CanGiftBattlePass, 0x131F480 from its dump's image base: an offer of the storefront whose giftInfo is
-  // enabled and whose metaInfo SeasonGift is "true", plus a "BPGifting" storefront offer granting Token:battlepassgift;
-  // 🟡 Core serves neither of those two yet, so 10.00 to 11.00's season-tab gift button stays hidden and the pass offer's
-  // own giftInfo is what offers the gift). A second purchase of it is still refused (PurchaseCatalogEntry).
+  // An owner keeps the pass offer while it can be gifted (Core-Backend #475): Epic's catalog was the same for every account.
+  // A second purchase of it is still refused (PurchaseCatalogEntry). While Battle Pass gifting is on, the season storefront
+  // also holds the season tab's gift offer and the "BPGifting" storefront its token offer (store/gifting.js
+  // battlePassGiftOffers), which give 10.00 to 11.00's tab its Gift button, the way an owner gifts.
   const ownsPass = athena?.stats.attributes.book_purchased === true;
-  const passOffers = battlePassOffers()
-    .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer)));
-  const battlePass = passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => offerJson(offer, -index)) }] : [];
+  const giftOffers = battlePassGiftOffers();
+  const passOffers = [...battlePassOffers()
+    .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer))),
+  ...giftOffers.filter(({ seasonGift }) => seasonGift)];
+  const battlePass = [
+    ...(passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => offerJson(offer, -index)) }] : []),
+    ...giftOffers.filter(({ seasonGift }) => !seasonGift).map((offer) => ({ name: offer.storefront, catalogEntries: [offerJson(offer, 0)] }))
+  ];
   // The Store tab's V-Bucks packs, while the admin panel has them on (store/currency.js).
   const currency = { name: currencyStorefront, catalogEntries: (vbuckPacks ? currencyOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
   // 5.0's Founder's Packs sale (store/currency.js), bought through the same purchase flow.
@@ -364,4 +367,4 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
 // An offer on sale now: the llama store's, one of the item shop's of the day, the Season Shop's, the Event Store's or the
 // Battle Pass's.
 export const findOffer = (offerId, now = new Date()) => [...allOffers(), ...prerollOffers(), ...Object.values(itemShopOffers(now)).flat(), ...seasonShopOffers(),
-  ...Object.values(eventStoreOffers(now)).flat()].find((offer) => offer.offerId === offerId) ?? anyBattlePassOffer(offerId);
+  ...Object.values(eventStoreOffers(now)).flat(), ...battlePassGiftOffers()].find((offer) => offer.offerId === offerId) ?? anyBattlePassOffer(offerId);
