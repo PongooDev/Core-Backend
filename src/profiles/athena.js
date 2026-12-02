@@ -1024,6 +1024,23 @@ function settleDailyPunchCard(session, now = Date.now()) {
   if (punches) dailyPunchCard(session, now, punches);
 }
 
+// An accolade the account earns once a day (CoreV2 reports oncePerDay and its xp: UFortAccoladeItemDefinition::
+// bOnlyAllowOncePerDay, 11.00's AccoladeId_FirstMatchOfDay) is left out of a match's accolades once today's punch card
+// already holds it: no punch, and its XP comes off the match's accolade XP (returned as xp).
+export function takeOutTodaysOnceADayAccolades(session, accolades, now = Date.now()) {
+  const list = Array.isArray(accolades) ? accolades : [];
+  const punches = athenaSeason()?.punchCard?.xp?.length ?? 0;
+  if (!punches || !list.some((accolade) => accolade?.oncePerDay === true)) return { accolades: list, xp: 0 };
+  const held = new Set(dailyPunchCard(session, now, punches).list.filter((entry) => entry.length > 0).map((entry) => entry.toLowerCase()));
+  let xp = 0;
+  const kept = list.filter((accolade) => {
+    const today = accolade?.oncePerDay === true && typeof accolade.templateId === "string" && held.has(accolade.templateId.toLowerCase());
+    if (today) xp += Math.max(Number(accolade.xp) || 0, 0) * Math.max(Number(accolade.count) || 0, 0);
+    return !today;
+  });
+  return { accolades: kept, xp };
+}
+
 export function punchMedals(session, accolades, now = Date.now()) {
   const card = athenaSeason()?.punchCard;
   const punches = card?.xp?.length ?? 0;

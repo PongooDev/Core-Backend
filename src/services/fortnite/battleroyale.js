@@ -10,7 +10,7 @@ import { log } from "../../log.js";
 import { takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
-import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, recordMatchProgress, rewardSources, superchargedXpOf, superchargeXp,
+import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, superchargeXp,
   umbrellaTypeOf } from "../../profiles/athena.js";
 import { lootEntry } from "../../profiles/items.js";
 import { boostedMatchXp, inProfileSeason, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
@@ -64,7 +64,8 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 
 // From 11.00 (Chapter 2) a result also has the match's XP events, as Epic's server sent them in EndBattleRoyaleGame
 // (TotalXPAccum and Medals): accoladeXp, the XP its accolades gave in the match (the XP component's TotalXpEarned), and
-// accolades, [{templateId, count, medal}] (PlayerAccolades; medal for EFortAccoladeType::Medal). That XP is the match's
+// accolades, [{templateId, count, medal, oncePerDay?, xp?}] (PlayerAccolades; medal for EFortAccoladeType::Medal; oncePerDay
+// and the accolade's xp for bOnlyAllowOncePerDay, which a second match the same day doesn't give). That XP is the match's
 // season XP in place of Core's placement, kills and time formula (Chapter 2 has no other match XP), and its medals punch
 // the daily punch card (profiles/athena.js punchMedals), whose XP is added on top. The end-of-match screen lists them as
 // MatchXP and Medals. Older builds send neither and keep the formula.
@@ -259,8 +260,8 @@ export function battleRoyaleRoutes(context) {
       const bpMultiplier = currentBattlePassConfig()?.xpMultiplier ?? 1.0;
       const accoladeXp = count(result.accoladeXp, 10000000);
       const accolades = accoladeXp === null || !Array.isArray(result.accolades) ? [] : result.accolades.slice(0, 500);
-      const earnedXp = Math.floor((accoladeXp ?? matchXp(playlistId, { place, kills, secondsAlive })) * bpMultiplier);
-      const score = count(result.score, 1000000) ?? earnedXp;
+      const matchEarnedXp = Math.floor((accoladeXp ?? matchXp(playlistId, { place, kills, secondsAlive })) * bpMultiplier);
+      const score = count(result.score, 1000000) ?? matchEarnedXp;
       const session = openSession(profiles, result.accountId);
       const build = matchBuild(result.accountId);
       const season = matchSeason(session, build);
@@ -321,8 +322,12 @@ export function battleRoyaleRoutes(context) {
         recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends: squadFriendsOf(playlistId, results, result.accountId, place),
           side: sideOf(result) });
         const supercharged = superchargedXpOf(session);
+        // A once-a-day medal the account already has today (the First Match medal) gives nothing again.
+        const onceADay = takeOutTodaysOnceADayAccolades(session, accolades);
+        if (onceADay.xp) log("Battle Royale", `${result.accountId} already has today's once-a-day accolades: ${onceADay.xp} XP left out`);
+        const earnedXp = Math.max(matchEarnedXp - Math.floor(onceADay.xp * bpMultiplier), 0);
         // 1.11's Battle Pass adds its match XP boost (profiles/seasons.js).
-        const punchCard = punchMedals(session, accolades);
+        const punchCard = punchMedals(session, onceADay.accolades);
         if (punchCard.punched.length) log("Battle Royale", `${result.accountId} punched ${punchCard.punched.join(", ")} on the daily punch card: ${punchCard.xp} XP, ${punchCard.restedXp} rested XP`);
         // 11.00's Supercharged XP (profiles/athena.js superchargeXp) boosts the match's XP, then the medals', from what the
         // match began with.

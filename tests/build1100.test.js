@@ -12,7 +12,7 @@ import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { hasLtm, isHeldLtm, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions,
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions, takeOutTodaysOnceADayAccolades,
   superchargeXp } from "../src/profiles/athena.js";
 import { challengeSeasonBegin, featRuntimeOptions } from "../src/profiles/challenges.js";
 import { buyTiers } from "../src/profiles/seasons.js";
@@ -303,6 +303,25 @@ test("11.00's medals punch the daily punch card, ten a day, its XP and rested XP
     assert.deepEqual(punchMedals(session, [], seasonDay), { xp: 0, restedXp: 0, punched: [] });
   });
   assert.deepEqual(withSession(v1040, (session) => punchMedals(session, [{ templateId: "Accolades:x", count: 1, medal: true }])).punched, [], "10.40 has no punch card");
+});
+
+// The First Match medal (AccoladeId_FirstMatchOfDay, bOnlyAllowOncePerDay): once today's card holds it, a later match's
+// report of it punches nothing and its XP comes off the match's accolade XP; the next day it counts again.
+test("11.00's once-a-day medal counts once a day", () => {
+  withSession(v1100, (session) => {
+    session.profile("athena");
+    const seasonDay = Date.parse(challengeSeasonBegin(new Date())) + 5 * 86400000;
+    const firstMatch = { templateId: "Accolades:AccoladeId_FirstMatchOfDay", count: 1, medal: true, oncePerDay: true, xp: 300 };
+    const popup = { templateId: "Accolades:AccoladeId_012_Elimination", count: 2, medal: false };
+    const first = takeOutTodaysOnceADayAccolades(session, [firstMatch, popup], seasonDay + 1000);
+    assert.deepEqual(first, { accolades: [firstMatch, popup], xp: 0 }, "not on today's card yet");
+    assert.deepEqual(punchMedals(session, first.accolades, seasonDay + 1000).punched, [firstMatch.templateId]);
+    const second = takeOutTodaysOnceADayAccolades(session, [{ ...firstMatch, templateId: firstMatch.templateId.toLowerCase() }, popup], seasonDay + 2000);
+    assert.deepEqual(second, { accolades: [popup], xp: 300 }, "already punched today");
+    assert.deepEqual(takeOutTodaysOnceADayAccolades(session, [firstMatch], seasonDay + 86400000 + 1), { accolades: [firstMatch], xp: 0 }, "a new day");
+    assert.deepEqual(takeOutTodaysOnceADayAccolades(session, [popup], seasonDay), { accolades: [popup], xp: 0 }, "nothing once a day");
+  });
+  assert.deepEqual(withSession(v1040, (session) => takeOutTodaysOnceADayAccolades(session, [{ templateId: "Accolades:x", count: 1, oncePerDay: true, xp: 5 }])).xp, 0, "10.40 has no punch card");
 });
 
 // The match HUD's punch card places medals only on the profile's MedalsPunchCard:dailypunchcard (CoreV2 #837), so the
