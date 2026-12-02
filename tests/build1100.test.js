@@ -8,7 +8,8 @@ import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { activeEventFlags, configureEvents, lobbySeason10, lobbySeason11 } from "../src/events/events.js";
-import { ltms } from "../src/events/ltms.js";
+import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { hasLtm, isHeldLtm, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, seasonRewardFunctions,
@@ -372,4 +373,27 @@ test("the admin panel saves Supercharged XP under Settings", async () => {
   } finally {
     backend.close();
   }
+});
+
+test("11.00's lobby lists Season X's and earlier modes its paks hold, on by the admin's switch (Core-Backend #474)", () => {
+  assert.equal(Object.keys(buildPlaylists[v1100]).length, 87);
+  assert.deepEqual(buildPlaylists[v1100Early], buildPlaylists[v1100]);
+  for (const name of ["Playlist_Ashton_Lg", "Playlist_Green_Squad", "Playlist_Wax_Solo", "Playlist_Music_High", "Playlist_Respawn_24"]) {
+    assert.equal(Object.hasOwn(buildPlaylists[v1100], name), false, name);
+  }
+  assert.deepEqual(buildPlaylists[v1100].Playlist_Gungame_Reverse, [999, 20, 1, 1]);
+  for (const id of ["arsenalSeasonX", "fiftyFiftySeason9", "theCombine"]) {
+    assert.equal(isHeldLtm(id, v1100), true, id);
+    assert.equal(hasLtm(id, v1100), true, id);
+  }
+  assert.equal(hasLtm("theEnd", v1100), false);
+  const settings = { matchmakingModes: { arsenalSeasonX: true } };
+  assert.equal(ltmOn("arsenalSeasonX", v1100, settings), true);
+  assert.equal(ltmOn("arsenalSeasonX", v1100, {}), false, "held: off unless switched on");
+  const listed = ltmFrontEndPlaylists(v1100, settings);
+  assert.equal(listed.find(({ name }) => name === "Playlist_Gungame_Reverse")?.enabled, true);
+  assert.equal(listed.some(({ name }) => name === "Playlist_Sword_Squads"), false, "a held mode is listed only while it is on");
+  const sword = ltmFrontEndPlaylists(v1100, { matchmakingModes: { swordFightSeasonXSquads: true } });
+  assert.equal(sword.find(({ name }) => name === "Playlist_Sword_Squads")?.enabled, true, "any of the playlist's LTMs' switches turns it on");
+  assert.equal(ltmFrontEndPlaylists(v1040, settings).find(({ name }) => name === "Playlist_Gungame_Reverse")?.enabled, true);
 });

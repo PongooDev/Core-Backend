@@ -244,6 +244,20 @@ const held1031 = held1030;
 // have 10.31's properties and the other seven differ only in their RespawnType or texts (Soaring 50s, Team Rumble's Lava,
 // Siphon and Squads, Wick's Bounty's three), and all 848 /Game/ paths they name are in 10.40's paks (its file list).
 const held1040 = held1031;
+// 11.00 (CL-9603448; CL-9562734 on its data, Core-Backend #474): 10.40's 92 less the seven its paks dropped (Ashton's three,
+// Playlist_Green_Squad, Wax's three), and Season X's Arsenal (Playlist_Gungame_Reverse) and The Combine
+// (Playlist_Crucible_Solo), Season X being 11.00's earlier season. Against 11.00's playlist dump (259 assets, all 27 of its
+// paks) each has 10.40's id and sizes; Chapter 2 adds GameType and InMatchXPRewardScalar to every one and changes most
+// GameplayTagContainers and a few loot tables, and all 803 /Game/ paths the 87 name are in 11.00's paks (its file list).
+// Team Rumble (Playlist_Respawn_24) and Playground are 11.00's own (events/ltms.js); The End's Playlist_Music_High is a live
+// event's, so it isn't listed.
+const { Playlist_Ashton_Lg: _ashtonLg, Playlist_Ashton_Md: _ashtonMd, Playlist_Ashton_Sm: _ashtonSm, Playlist_Green_Squad: _greenSquad,
+  Playlist_Wax_Duos: _waxDuos, Playlist_Wax_Solo: _waxSolo, Playlist_Wax_Squads: _waxSquads, ...held1040Kept } = held1040;
+const held1100 = {
+  ...held1040Kept,
+  Playlist_Crucible_Solo: [997, 1, 1, 1],
+  Playlist_Gungame_Reverse: [999, 20, 1, 1]
+};
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -260,5 +274,7 @@ export const buildPlaylists = {
   8456527: held1020,
   8569414: held1030,
   8723043: held1031,
-  9380822: held1040
+  9380822: held1040,
+  9562734: held1100,
+  9603448: held1100
 };
