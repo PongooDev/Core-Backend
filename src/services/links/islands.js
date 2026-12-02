@@ -316,13 +316,7 @@ export function sanitizeFeatured(list) {
 //   answered here as any island code's. Only the codes the admin set that are still active links go in; the whole map is
 //   written each time (a TMap's config value is imported whole), so a removed code leaves it. Only builds that have such
 //   an LTM get the line.
-// - bAutoloadRestrictedPlots (11.00 +0x8A, PongooDev/CoreV2#853): 11.00's hub is an island space whose LevelSave
-//   (CP_Island_GroupMaster's FortHubVolume: bCuratedHub, RestrictedPlotDefinition S11_Hub_01) loads the playlist's curated
-//   hub, a creator's island Epic's hotfix named in PlaylistCuratedHub, and without one the build's own hub only with this
-//   switch (11.00 0x1737220). No curated hub is served, so the switch is on and the hub is the build's own. The gameserver
-//   sets it as it starts too, before the hub begins play.
 export const creativeLinksBuild = 4667333;
-export const restrictedHubBuild = 9562734;
 export const playlistConditionalFlagsBuild = 6165369;
 const quoted = (text) => `"${text}"`;
 export function playlistCuratedContent(build, islandLinks, settingsValue) {
@@ -343,6 +337,5 @@ export function creativeRuntimeOptions(build, islandLinks, settingsValue = undef
   const conditional = Number(build) >= playlistConditionalFlagsBuild ? ["!PlaylistConditionalFlags=ClearArray", "+PlaylistConditionalFlags=BR_Portals_Enabled"] : [];
   return ["PublishingEnabledForWhitelistedAccounts=true", "bEnableIslandCheckpoints=true", "bEnableIslandCodeEntryOnCuratedPortal=true",
     "!CuratedLinkCodes=ClearArray", ...featured.map((code) => `+CuratedLinkCodes=${code}`), ...conditional,
-    ...(Number(build) >= restrictedHubBuild ? ["bAutoloadRestrictedPlots=true"] : []),
     ...playlistCuratedContent(build, islandLinks, settingsValue)];
 }
