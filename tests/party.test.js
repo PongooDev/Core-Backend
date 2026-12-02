@@ -149,3 +149,21 @@ test("9.10's pings: a ping reaches the one pinged and the summary, who joins the
     backend.close();
   }
 });
+
+test("the undelivered count is the user's waiting pings and invites, and drops as they are dismissed", async () => {
+  const backend = await startBackend();
+  try {
+    const one = await player(backend.port, "CountCaptain");
+    const two = await player(backend.port, "CountGuest");
+    const count = async () => (await get(backend.port, `${base}/user/${two.accountId}/notifications/undelivered/count`, two.token)).body;
+    assert.deepEqual(await count(), { invites: 0, pings: 0 });
+    const party = (await post(backend.port, `${base}/parties`, one.token, createBody(one.jid, "CountCaptain"))).body;
+    assert.equal((await post(backend.port, `${base}/user/${two.accountId}/pings/${one.accountId}`, one.token, {})).status, 200);
+    assert.equal((await post(backend.port, `${base}/parties/${party.id}/invites/${two.accountId}`, one.token, {})).status, 204);
+    assert.deepEqual(await count(), { invites: 1, pings: 1 });
+    assert.equal((await request(backend.port, "DELETE", `${base}/user/${two.accountId}/pings/${one.accountId}`, two.token)).status, 204);
+    assert.deepEqual(await count(), { invites: 1, pings: 0 });
+  } finally {
+    await backend.close();
+  }
+});
