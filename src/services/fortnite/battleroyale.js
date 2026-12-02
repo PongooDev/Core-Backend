@@ -9,6 +9,7 @@ import { buildVersions } from "../../builds/detect.js";
 import { log } from "../../log.js";
 import { takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
+import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
 import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, superchargeXp,
   umbrellaTypeOf } from "../../profiles/athena.js";
@@ -320,7 +321,7 @@ export function battleRoyaleRoutes(context) {
         takeUpSeason(session);
         const before = progressOf(session);
         recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends: squadFriendsOf(playlistId, results, result.accountId, place),
-          side: sideOf(result) });
+          side: sideOf(result), maxTeamSize: teamsOfPlaylist(playlistId, currentBuild())?.maxTeamSize ?? null });
         const supercharged = superchargedXpOf(session);
         // A once-a-day medal the account already has today (the First Match medal) gives nothing again.
         const onceADay = takeOutTodaysOnceADayAccolades(session, accolades);

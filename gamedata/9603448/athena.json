@@ -42454,6 +42454,7 @@
           "stat": "land_location_saltysprings"
         }
       ],
+      "oncePerMatch": true,
       "type": "Task"
     },
     "feat_season11_lifeguard": {
@@ -76550,6 +76551,7 @@
           "stat": "killcontribution_athena_player_teammate"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 7500,
@@ -76572,6 +76574,7 @@
           "stat": "killingblow_athena_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 7500,
@@ -77143,6 +77146,7 @@
           "stat": "interact_vehicle_motorboat"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 14000,
@@ -77191,6 +77195,7 @@
           "stat": "killingblow_athena_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 14000,
@@ -77311,6 +77316,7 @@
           "stat": "hide_in_prop"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 14000,
@@ -77656,6 +77662,7 @@
           "stat": "interact_athena_supply_drop"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 14000,

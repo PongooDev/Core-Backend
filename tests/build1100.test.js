@@ -507,8 +507,8 @@ test("11.00's finished weekly missions hold the mission complete token, so the O
         .flatMap(({ templateId }) => getAthenaQuest(templateId.split(":")[1]).objectives.map(({ name, count }) => ({ statName: name, count })));
       if (!updates.length) break;
       advanceAthenaObjectives(session, updates);
-      // "Eliminations in different matches" is counted from the match results.
-      for (let match = 0; match < 5; match++) recordMatchProgress(session, 2, { place: 50, kills: 3 });
+      // "Eliminations in different matches" is counted from the match results, once a match.
+      for (let match = 0; match < 5; match++) recordMatchProgress(session, 2, { place: 50, kills: 3, maxTeamSize: 1 });
       athenaQuestLogin(session);
     }
     const token = items().find(({ templateId }) => templateId.toLowerCase() === "token:feat_s11_missioncompletetoken");
@@ -519,5 +519,28 @@ test("11.00's finished weekly missions hold the mission complete token, so the O
     const tracker = items().find(({ templateId }) => templateId.toLowerCase() === "challengebundlecompletiontoken:challengebundleprogresstracker");
     const index = inBuild(v1100, () => athenaChallengeBundles().season11_feat_bundle.careerQuests.indexOf("feat_season11_completemission"));
     assert.ok(tracker.attributes.completion_bits[index >> 5] & (1 << (index & 31)), "the Career screen's slot");
+  });
+});
+
+// 11.00's AthenaRank rows join clauses with &&: every one has to hold, Athena.MaxTeamSize from the match's playlist.
+test("11.00's match results: a duo or squad top 5 and a ten-elimination solo win need every clause; a once-a-match challenge moves one", () => {
+  withSession(v1100, (session) => {
+    athenaQuestLogin(session);
+    buyBattlePass(session, seasonRewardFunctions());
+    // The Unfused challenges come with tier 100.
+    buyTiers(session, 99, seasonRewardFunctions());
+    athenaQuestLogin(session);
+    const progress = (questId, name) => Object.values(session.profile("athena").profile.items)
+      .find(({ templateId }) => templateId.toLowerCase() === `quest:${questId}`)?.attributes[`completion_${name}`];
+    recordMatchProgress(session, 2, { place: 1, kills: 4, maxTeamSize: 1 });
+    assert.equal(progress("quest_s11_unfused_03", "questobj_s11_unfused_q03_obj01"), 0, "a solo isn't a duo or squad");
+    assert.equal(progress("feat_season11_winsolomanyelims", "feat_season11_winsolomanyelims"), 0, "a win with 4 eliminations");
+    assert.equal(progress("quest_s11_unfused_06", "questobj_s11_unfused_q06_obj01"), 1, "one a match");
+    recordMatchProgress(session, 10, { place: 3, kills: 0, maxTeamSize: 2 });
+    assert.equal(progress("quest_s11_unfused_03", "questobj_s11_unfused_q03_obj01"), 1, "a duo's 3rd place");
+    recordMatchProgress(session, 280, { place: 1, kills: 0, maxTeamSize: 20 });
+    assert.equal(progress("quest_s11_unfused_03", "questobj_s11_unfused_q03_obj01"), 1, "Team Rumble's teams are bigger than a squad");
+    recordMatchProgress(session, 2, { place: 1, kills: 10, maxTeamSize: 1 });
+    assert.equal(progress("feat_season11_winsolomanyelims", "feat_season11_winsolomanyelims"), undefined, "done, kept in the progress token");
   });
 });

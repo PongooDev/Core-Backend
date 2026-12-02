@@ -1382,6 +1382,9 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         // progress of theirs from a match that didn't complete them (UFortQuestManager::UpdateStatsForSingleMatchQuests).
         if (properties["bAthenaMustCompleteInSingleMatch"]?.GetValue<bool>() == true)
             quest["singleMatch"] = true;
+        // 5.40's "in different matches" challenges (bAthenaUpdateObjectiveOncePerMatch): a match moves each objective once.
+        if (properties["bAthenaUpdateObjectiveOncePerMatch"]?.GetValue<bool>() == true)
+            quest["oncePerMatch"] = true;
         AddTableRewards(quest, provider, properties, export.Name, rewardTables);
         athenaQuests[export.Name.ToLowerInvariant()] = quest;
         continue;

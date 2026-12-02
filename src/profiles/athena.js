@@ -1541,14 +1541,22 @@ function countedFromResults(stat) {
 // squad (squadFriends, battleroyale/recordresults), or from 3.0's "Play matches with at least 1 elimination"
 // (complete_athena_with_a_killingblow, Athena.Kills >= 1) the player's eliminations. 3.0's server builds the same
 // variables for a condition (0xE6EE10: Athena.Rank, Athena.Kills and SquadFriend.Count from the player state's Place,
-// KillScore and friends in the squad).
-const conditionValues = { "athena.rank": "place", "athena.kills": "kills", "squadfriend.count": "squadFriends" };
-function conditionMet(condition, values) {
-  const match = /(Athena\.Rank|Athena\.Kills|SquadFriend\.Count)\s*(<=|==|>=|<|>)\s*(\d+)/i.exec(condition ?? "");
-  if (!match) return true;
-  const value = values[conditionValues[match[1].toLowerCase()]] ?? 0;
-  const target = Number(match[3]);
-  return { "<=": value <= target, "==": value === target, ">=": value >= target, "<": value < target, ">": value > target }[match[2]];
+// KillScore and friends in the squad). 11.00's rows join several with && (Feat_Season11_WinSoloManyElims's
+// win_solo_10_kills "Athena.Rank == 1 && Athena.Kills >= 10"; Unfused_03's complete_athena_duo_or_squad_top_5
+// "Athena.Rank <= 5 && Athena.MaxTeamSize >1 && Athena.MaxTeamSize <5", context Athena.Playlist, so the playlist's
+// MaxTeamSize tells a duo or squad from a solo), each of which has to hold; a variable Core has no value for holds.
+const conditionValues = { "athena.rank": "place", "athena.kills": "kills", "squadfriend.count": "squadFriends", "athena.maxteamsize": "maxTeamSize" };
+const comparisons = { "<=": (a, b) => a <= b, "==": (a, b) => a === b, ">=": (a, b) => a >= b, "<": (a, b) => a < b, ">": (a, b) => a > b };
+function clauseMet(clause, values) {
+  const match = /([A-Za-z.]+)\s*(<=|==|>=|<|>)\s*(\d+)/.exec(clause);
+  const key = match && conditionValues[match[1].toLowerCase()];
+  if (!key || values[key] === undefined || values[key] === null) return true;
+  return comparisons[match[2]](values[key], Number(match[3]));
+}
+export function conditionMet(condition, values) {
+  const text = String(condition ?? "").trim();
+  if (!text) return true;
+  return text.split("||").some((either) => either.split("&&").every((clause) => clauseMet(clause, values)));
 }
 
 // 8.50's Endgame wins of each side (win_athena_ashton_side_a, source Athena.LTM.Ashton.Hero; _side_b,
@@ -1566,14 +1574,18 @@ function sideMatches(sourceTags, side) {
 // (UFortQuestManager::UpdateStatsForSingleMatchQuests, 3.0 0xED1EC0, before its progress is saved). The gameserver holds
 // theirs back the same way (CoreV2), and those counted from the match results here count only a match that reaches the
 // objective's count.
-export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null }) {
+export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null, maxTeamSize = null }) {
   const tag = playlistTagOf(playlistId);
   for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
     for (const objective of quest.objectives) {
       const row = countedFromResults(objective.stat) && athenaObjectiveStat(objective.stat);
       if (!row || !tagMatches(row.contextTags, tag) || !sideMatches(row.sourceTags, side)) continue;
-      let count = row.type === "AthenaRank" ? (conditionMet(row.condition, { place, kills, squadFriends }) ? 1 : 0) : kills;
+      let count = row.type === "AthenaRank" ? (conditionMet(row.condition, { place, kills, squadFriends, maxTeamSize }) ? 1 : 0) : kills;
       if (quest.singleMatch && count < objective.count) count = 0;
+      // A once-a-match challenge (oncePerMatch, bAthenaUpdateObjectiveOncePerMatch: 11.00's Quest_S11_W01a_07 "Eliminations
+      // in different matches", Unfused_06) moves one a match, however many eliminations the match had, as the server's
+      // quest manager moves it once (CoreV2's SendStatEvent). Data extracted before the extractor kept the flag lacks it.
+      if (quest.oncePerMatch) count = Math.min(count, 1);
       if (count > 0 && session.profile("athena").profile.items[itemId]?.attributes.quest_state === "Active") addProgress(session, itemId, objective, count);
     }
   }
