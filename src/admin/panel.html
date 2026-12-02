@@ -3931,7 +3931,25 @@
       };
       return el("div", { class: "actions", style: "margin-bottom:10px" },
         chip(`Season level ${fmt(br.level)} / ${fmt(br.maxLevel)}`, "sky"), input, btn("Set level", set, "primary small"),
-        battlePassReset(a), chapterTwoIntroReset(a));
+        battlePassReset(a), chapterTwoIntroReset(a), mapDiscoveryReset(a));
+    }
+
+    // Chapter 2's map discovery (11.00): the season's discovered named locations and landmarks fogged again.
+    function mapDiscoveryReset(a) {
+      const discovery = a.battleRoyale?.mapDiscovery;
+      if (!discovery) return null;
+      const reset = async () => {
+        if (!(await confirmModal(`Reset ${a.displayName}'s Season ${discovery.season} map discovery? The ${fmt(discovery.discovered)} named locations and landmarks they discovered are fogged on the map again, and the Discover challenges start over.`, {
+          title: "Reset map discovery",
+          confirmText: "Reset",
+          confirmKind: "danger"
+        }))) return;
+        act(api(`/admin/api/accounts/${a.id}/map-discovery/reset`, { season: discovery.season })).then((account) => {
+          const done = account?.mapDiscoveryReset;
+          setAccount(account, done && `Season ${done.season} map discovery reset: ${fmt(done.objectives)} places fogged again`);
+        });
+      };
+      return btn(`Reset map discovery (${fmt(discovery.discovered)})`, reset, "ghost small", { title: "Chapter 2's fogged map: the Discover Named Locations and Discover Landmarks challenges" });
     }
 
     // 11.00's Chapter 2 intro (Settings, Gameplay): seen once per account; this plays it again at the next launch.

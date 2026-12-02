@@ -32,6 +32,7 @@ import { isOriginalOwner, markOriginalOwner, markedOriginalOwner, shopBuildOf, s
 import { createOutpost, storedCloudSaveProfile } from "../profiles/outposts.js";
 import { questIdOf, tutorialCompleted } from "../profiles/quests.js";
 import { introGamePlayedStat } from "../events/apollointro.js";
+import { mapDiscoverySeasons, mapDiscoveryState, resetMapDiscovery } from "../profiles/mapdiscovery.js";
 import { openSession } from "../profiles/session.js";
 import { dataStyleChannels, editItemStyles, heldItemId, maxStyleChannels, maxStyleOptions, styledCosmeticIds, styleTag } from "../profiles/variants.js";
 import { backpackState, inOverflow, vaultState, worldStackCap } from "../profiles/vault.js";
@@ -396,7 +397,9 @@ export function adminRoutes(context) {
         const record = season === profileSeason(athena) ? attributes : athena.coreSeasons?.[season] ?? {};
         const paid = Object.values(athena.coreBattlePassSpend?.[String(season)] ?? {}).reduce((sum, amount) => sum + amount, 0);
         return { season, tier: record.book_level ?? 1, purchased: record.book_purchased === true, paid };
-      })
+      }),
+      // Chapter 2's map discovery (profiles/mapdiscovery.js), in a season that has it.
+      mapDiscovery: mapDiscoveryState(athena)
     };
   }
 
@@ -1148,6 +1151,18 @@ export function adminRoutes(context) {
   router.post("/admin/api/accounts/:accountId/chapter-two-intro/reset", change(({ session }) => {
     const tracker = session.profile("profile0");
     if (tracker.profile.stats.attributes[introGamePlayedStat] === true) tracker.setStat(introGamePlayedStat, false);
+  }));
+
+  // {season}: Chapter 2's map discovery fogged again (profiles/mapdiscovery.js), the profile's own season when none is
+  // named. Answers with how many discovered places were cleared.
+  router.post("/admin/api/accounts/:accountId/map-discovery/reset", change(({ req, res, session, account }) => {
+    const athena = loadIfExists(account.id, "athena");
+    if (!athena) return invalid(res, "The account has no Battle Royale profile yet: it's made when they first play Battle Royale");
+    const season = req.body?.season === undefined || req.body?.season === "" ? profileSeason(athena) : Number(req.body.season);
+    if (!mapDiscoverySeasons().includes(season)) {
+      return invalid(res, `Season ${req.body?.season ?? season} has no map discovery: pick one of ${mapDiscoverySeasons().join(", ")}`);
+    }
+    return { mapDiscoveryReset: resetMapDiscovery(session, season) };
   }));
 
   // Today's mission alert quota back to full.
