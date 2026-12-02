@@ -144,7 +144,7 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // 8.50's Endgame (Playlist_Ashton_*) the page's Playlist_Ashton_Sm tile, and 9.21's Horde Rush (Playlist_Mash_Squads) its
   // 09BR_LTM_HordeRush_Mode_Tile (#446), 9.01's Wick's Bounty (Playlist_Wax_*) its WicksBounty_Announce_PlaylistTile and 9.10's
   // Unvaulted (Playlist_Unvaulted_Squads) BR_LTM_Unvaulted, and 9.30's 14 Days of Summer modes their 09BR_14DoS_LTM_* tiles (#453).
-  // 9.00's Trios (Playlist_Trios) has none recorded (🟡 the default tile until one of Epic's is found), nor 10.00's Arsenal
+  // 9.00's Trios (Playlist_Trios) has Season 9's 09BR_Launch_ModeTiles_Trios (#478). 10.00's Arsenal has none
   // (Playlist_Gungame_Reverse: the CDN's only gun game tile is 9.30's 14 Days of Summer 09BR_14DoS_LTM_GunGame_ModeTile),
   // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
   // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
@@ -156,7 +156,7 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
-    "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Trios"]);
+    "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads"]);
   const score = "https://cdn2.unrealengine.com/Fortnite/fortnite-game/playlisttiles/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
   for (const name of ["Playlist_Score_Solo", "Playlist_Score_Duos", "Playlist_Score_Squads"]) assert.equal(epicPlaylistImages[name], score, name);
   // Season 5's others, as Epic's page of 28 August 2018 named them.
@@ -339,6 +339,8 @@ const tileFiles = [
   // 9.01's Wick's Bounty.
   [["Playlist_Wax_Solo", "Playlist_Wax_Duos", "Playlist_Wax_Squads"],
     "playlistinformation/09BR_Social_LTM_WicksBounty_Announce_PlaylistTile-1024x512-df3870c355530a7591c7a3fa453c15686c862989.jpg"],
+  // 9.00's Trios: Season 9's launch tile (#478).
+  [["Playlist_Trios"], "playlistinformation/09BR_Launch_ModeTiles_Trios-1024x512-1d977d43edfe2a68cb8e5856fbabb4e3487e4724.jpg"],
   // 9.21's Horde Rush (#446).
   [["Playlist_Mash_Squads"], "playlistinformation/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg"],
   // 9.30's 14 Days of Summer (#453); Rumble's Playlist_Respawn_Squads the page's BR06_ModeTile_TDM.
@@ -371,8 +373,11 @@ const tileFrom710Of = {
 const tileFrom1000Of = { Playlist_DefaultSolo: "10BR_Launch_ModeTiles_Solo", Playlist_DefaultDuo: "10BR_Launch_ModeTiles_Duos", Playlist_DefaultSquad: "10BR_Launch_ModeTiles_Squad" };
 // Chapter 2 Season 1's from 11.00 (CL-9562734, both CLs): the page of 7 December 2019 (the only capture after the season began).
 const tileFrom1100Of = { Playlist_DefaultSolo: "11BR_Launch_ModeTiles_Solo", Playlist_DefaultDuo: "11BR_Launch_ModeTiles_Duos", Playlist_DefaultSquad: "11BR_Launch_ModeTiles_Squad" };
+// Season 9's launch Solo tile from 9.00 (CL-6337466) to 9.41 (#478).
+const season9SoloTile = epicTile("playlistinformation/09BR_Launch_ModeTiles_Solo-1024x512-c1a38086e8c8f154d656da1f2c779f68c6191c5e.jpg");
 const expectedTile = (name, build) => (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
+  ?? (Number(build) >= 6337466 && name === "Playlist_DefaultSolo" ? season9SoloTile : undefined)
   ?? (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name];
 // No tile of Epic's: Sky Supply and Impact never ran, 6.10's glider redeploy defaults no page names, the tournaments' playlists
 // take their tile from tournamentinformation, and 7.30's Party at Pleasant Park's only tile on Epic's pages is a later event's.
@@ -385,8 +390,21 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Squads",
   // Season X's tournaments' Trios (#465): its tiles are tournamentinformation's too.
   "Playlist_ShowdownTournament_Trios",
-  // 9.00's Trios and 10.00's Arena Trios: no tile of Epic's recorded.
-  "Playlist_Trios", "Playlist_ShowdownAlt_Trios"];
+  // 10.00's Arena Trios: no tile of Epic's recorded.
+  "Playlist_ShowdownAlt_Trios"];
+test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and Squads keep BR_LobbyTileArt; 8.51 and 10.00 as before (#478)", () => {
+  for (const build of ["6337466", "6922310", "7609292"]) {
+    assert.equal(epicPlaylistImageOf("Playlist_DefaultSolo", build), season9SoloTile, build);
+    assert.match(epicPlaylistImageOf("Playlist_Trios", build), /\/09BR_Launch_ModeTiles_Trios-1024x512-1d977d43edfe2a68cb8e5856fbabb4e3487e4724\.jpg$/, build);
+    assert.match(epicPlaylistImageOf("Playlist_DefaultDuo", build), /BR_LobbyTileArt_Duo/, build);
+    assert.match(epicPlaylistImageOf("Playlist_DefaultSquad", build), /BR_LobbyTileArt_Squad/, build);
+    const byName = new Map(playlistInformationFor(build).playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
+    assert.equal(byName.get("Playlist_DefaultSolo"), season9SoloTile, `${build} page`);
+  }
+  assert.match(epicPlaylistImageOf("Playlist_DefaultSolo", "6165369"), /BR_LobbyTileArt_Solo/, "8.51 keeps BR_LobbyTileArt");
+  assert.match(epicPlaylistImageOf("Playlist_DefaultSolo", "7658179"), /10BR_Launch_ModeTiles_Solo/, "10.00 has Season X's");
+});
+
 test("11.00's default modes (both CLs) show Chapter 2's tiles, Season X's stay on 10.x", () => {
   const sha = { Playlist_DefaultSolo: "867508f824d65b998c1e11180306eeb720b1aa11", Playlist_DefaultDuo: "b73da22f5ef25695bd78814e0c708253a2cfd66b",
     Playlist_DefaultSquad: "4bca2b25311bd5b8c6bd4a4aa32b2bfa2fadbf78" };

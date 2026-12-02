@@ -101,8 +101,9 @@ export const playlistImagesBuild = 4039451;
 // _FoodFight16; each checked on the CDN 2026-11-16: 200, image/jpeg, the hash in its name the file's SHA-1); they come in
 // with 7.10's LTMs (below), as every picture here is a playlist some build's LTM names, and so do the 14 Days' Holiday
 // Disco (BR_LTM_HolidayDisco) and Wild West (BR_LTM_WildWest), checked the same way, on 7.10's page only.
-// Seasons 8 and 9 the same (#453, searched 2026-11-30): the Wayback Machine's captures of the CDN's playlistinformation
-// (its 08BR_, 09BR_ and v94/ files), playlisttiles, playlistimages and tournamentinformation folders hold LTM tiles only;
+// Seasons 8 and 9 the same (#453, searched 2026-11-30; Season 9's launch Solo and Trios tiles were found later, #478,
+// below): the Wayback Machine's captures of the CDN's playlistinformation (its 08BR_, 09BR_ and v94/ files), playlisttiles,
+// playlistimages and tournamentinformation folders hold LTM tiles only;
 // the first default-mode tiles there are Season X's v94/10BR_Launch_ModeTiles_Solo, _Duos, _Squad and _Trios_v3, then
 // Season 11's 11BR_Launch_ModeTiles_*. LawinServer's copy (playlistinformation lastModified 2019-10-29) and its forks
 // (Revival-Backend's per-season copies are the same page) still name BR_LobbyTileArt for the three. No copy or capture
@@ -207,6 +208,12 @@ const endgameTile = `${cdn}/playlistinformation/08BR_LTM_Endgame_InGame_Mode-Til
 // 9.21's (CL-6922310) Horde Rush (Core-Backend #446): Epic's later page (LawinServer's contentpages.json copy, its
 // playlistinformation lastModified 2019-10-29) names 09BR_LTM_HordeRush_Mode_Tile for Playlist_Mash_Squads, no border. On
 // Epic's CDN, checked 2026-11-27: 200, image/jpeg, 104,418 bytes, the hash in its name the file's SHA-1.
+// Season 9's launch tiles (Core-Backend #478, rotty0's list of Epic's CDN files): 09BR_Launch_ModeTiles_Solo and _Trios
+// (each on Epic's CDN, checked 2026-12-02: 200, image/jpeg, 37,816 and 64,515 bytes, the hash in each name the file's
+// SHA-1). Trios' is 9.00's Playlist_Trios's (Update v9.00's rotation); Solo's is Season 9's default Solo (below). No
+// Season 9 Duos or Squads launch tile was found, so those keep BR_LobbyTileArt.
+const season9SoloTile = `${cdn}/playlistinformation/09BR_Launch_ModeTiles_Solo-1024x512-c1a38086e8c8f154d656da1f2c779f68c6191c5e.jpg`;
+const season9TriosTile = `${cdn}/playlistinformation/09BR_Launch_ModeTiles_Trios-1024x512-1d977d43edfe2a68cb8e5856fbabb4e3487e4724.jpg`;
 const hordeRushTile = `${cdn}/playlistinformation/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg`;
 // 9.01's (CL-6428087) Wick's Bounty: the same page names 09BR_Social_LTM_WicksBounty_Announce_PlaylistTile for
 // Playlist_Wax_Solo, _Duos and _Squads, no border (on Epic's CDN, checked 2026-11-27: 200, image/jpeg, 126,054 bytes, the hash
@@ -375,6 +382,7 @@ export const epicPlaylistImages = {
   Playlist_Respawn_Squads: teamRumbleTile,
   Playlist_Race: surfinTile,
   Playlist_Tank_Squads: tankBattleTile,
+  Playlist_Trios: season9TriosTile,
   Playlist_Music_High: theEndTile,
   Playlist_Crucible_Solo: combineTile
 };
@@ -386,6 +394,12 @@ const epicPlaylistImagesFrom710 = {
   Playlist_WW_Squads: wildWest14DaysTile
 };
 const playlistImages710Build = 4667333;
+// Season 9's default Solo (9.00, CL-6337466, to 9.41): its 09BR_Launch_ModeTiles_Solo (above, #478). Season X's own
+// replace it from 10.00.
+const epicPlaylistImagesSeason9 = {
+  Playlist_DefaultSolo: season9SoloTile
+};
+const playlistImages900Build = 6337466;
 // Season X's own tiles for the default modes (10.00, CL-7658179 and CL-7704164, and later): the CDN's
 // playlistinformation/v94/10BR_Launch_ModeTiles_Solo, _Duos and _Squad (the Wayback Machine's CDX of that folder, read
 // 2026-11-30; each fetched from the CDN: 200, image/jpeg, the hash in its name the file's SHA-1), the first default-mode
@@ -418,6 +432,7 @@ const playlistImages1100Build = 9562734;
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages900Build ? epicPlaylistImagesSeason9[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName] ?? null;
 
 // The border Epic's page gave a playlist's tile (playlistinformation special_border, 5.40 on): The Getaway's High Stakes one.

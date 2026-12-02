@@ -181,12 +181,12 @@ test("10.00's modes: Team Rumble in 50v50's place, Arsenal on the Content Update
   assert.deepEqual(buildPlaylists[v1000].Playlist_50v50, [50, 2, 50, 4]);
 });
 
-test("Season X's own default-mode tiles on 10.00; 9.41 keeps BR_LobbyTileArt", () => {
+test("Season X's own default-mode tiles on 10.00; 9.41 keeps Season 9's (#478: its launch Solo, BR_LobbyTileArt for Duos and Squads)", () => {
   for (const [playlist, tile] of [["Playlist_DefaultSolo", "10BR_Launch_ModeTiles_Solo"], ["Playlist_DefaultDuo", "10BR_Launch_ModeTiles_Duos"],
     ["Playlist_DefaultSquad", "10BR_Launch_ModeTiles_Squad"]]) {
     assert.ok(epicPlaylistImageOf(playlist, v1000).includes(`/playlistinformation/v94/${tile}-1024x512-`), playlist);
     assert.ok(epicPlaylistImageOf(playlist, v10000).includes(tile), playlist);
-    assert.ok(epicPlaylistImageOf(playlist, v941).includes("BR_LobbyTileArt"), playlist);
+    assert.ok(epicPlaylistImageOf(playlist, v941).includes(playlist === "Playlist_DefaultSolo" ? "09BR_Launch_ModeTiles_Solo" : "BR_LobbyTileArt"), playlist);
   }
 });
 
