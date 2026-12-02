@@ -228,7 +228,7 @@ test("Phase 3: Unified Season Workspace and Challenges view integration", async 
     assert.ok(!challengesScript.includes("⭐"));
     const mmScript = body.slice(body.indexOf("async function showMatchmaking"), body.indexOf("async function showFriends"));
     assert.ok(!mmScript.includes("Every mode, by season"));
-    assert.match(mmScript, /grid-template-columns:repeat\(auto-fill,\s*minmax\(260px,\s*1fr\)\)/);
+    assert.match(mmScript, /grid-template-columns:repeat\(auto-fill,\s*minmax\(min\(260px,\s*100%\),\s*1fr\)\)/);
     assert.match(mmScript, /\$\{availableCount\}\/\$\{totalSelected\}/);
     assert.match(mmScript, /Queue:\s*\$\{queueStatus\}/);
   } finally {
