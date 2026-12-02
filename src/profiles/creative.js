@@ -221,7 +221,13 @@ export const playerPlotTypes = [
   // Update v10.20's "Arid Island - A desert themed canyon with high peaks and jagged rocks": Pandora_Large ("Arid Island
   // {islandIndex}", PID_Playset_105x105_Composed_Pandora, 105 x 105, bIsAvailableToUsers), new in 10.20's (CL-8456527) paks;
   // made with the Island Select's Create as 10.10's.
-  { templateId: "CreativePlot:pandora_large", count: 0, firstBuild: 8456527, name: "Arid Island" }
+  { templateId: "CreativePlot:pandora_large", count: 0, firstBuild: 8456527, name: "Arid Island" },
+  // 11.00's Island Select (Creative_CreateIsland_UI's IslandTemplateDefinitions, CL-9603448's paks) adds TheHub_01 ("Grassy
+  // Hill Hub {islandIndex}", PID_Playset_60x60_Composed_Hub, 65 x 65) and FlatGrass_LargeV2 ("Shoreline Island
+  // {islandIndex}", PID_Playset_105x105_Composed_FlatGrassV2, 105 x 105), both bIsAvailableToUsers. Lagoon_Large, S11_Hub_01
+  // and Loki_Large_02-04 are in the paks but not in its list.
+  { templateId: "CreativePlot:thehub_01", count: 0, firstBuild: 9562734, name: "Grassy Hill Hub" },
+  { templateId: "CreativePlot:flatgrass_largev2", count: 0, firstBuild: 9562734, name: "Shoreline Island" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;

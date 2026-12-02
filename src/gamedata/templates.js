@@ -7,8 +7,8 @@ import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 // and 8.11's BlackGlass_Medium, from 8.30 (CL-5793395) Tropical_Medium and Military_Medium (Rivers Edge), and from 9.00
 // (CL-6337466) FlatGrass_Large (Meadow), from 9.20 (CL-6822798) Desert_Large (Canyon), and from 10.10 (CL-7955722) the
 // Island Select's IceLake_Large, Desert_Large_02 (Wasteland), Volcano_Large_02 (Caldera), Kevin_Large and FlatGrid_Large, and
-// from 10.20 (CL-8456527) Pandora_Large (Arid Island), so an earlier client isn't sent the islands an account was given on a
-// later build.
+// from 10.20 (CL-8456527) Pandora_Large (Arid Island), and from 11.00 (CL-9562734) TheHub_01 (The Hub) and FlatGrass_LargeV2
+// (Shoreline Island), so an earlier client isn't sent the islands an account was given on a later build.
 const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["CreativePlot:temperate_medium"] : []),
   ...(Number(build) >= 4667333 ? ["CreativePlot:arctic_medium", "CreativePlot:theblock_season7"] : []),
   ...(Number(build) >= 4727874 ? ["CreativePlot:arctic_competitive_medium1"] : []),
@@ -17,7 +17,8 @@ const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["Creat
   ...(Number(build) >= 6337466 ? ["CreativePlot:flatgrass_large"] : []),
   ...(Number(build) >= 6822798 ? ["CreativePlot:desert_large"] : []),
   ...(Number(build) >= 7955722 ? ["CreativePlot:icelake_large", "CreativePlot:desert_large_02", "CreativePlot:volcano_large_02", "CreativePlot:kevin_large", "CreativePlot:flatgrid_large"] : []),
-  ...(Number(build) >= 8456527 ? ["CreativePlot:pandora_large"] : [])];
+  ...(Number(build) >= 8456527 ? ["CreativePlot:pandora_large"] : []),
+  ...(Number(build) >= 9562734 ? ["CreativePlot:thehub_01", "CreativePlot:flatgrass_largev2"] : [])];
 
 // Template ids a build's client still loads under an id of its own: its DefaultGame.ini's PrimaryAssetIdRedirects (the
 // asset manager's Old to New, at load). 7.30 (CL-4834550) renames Jumpshot and Triple Threat (the basketball outfits of
