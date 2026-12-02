@@ -399,7 +399,7 @@ export function adminRoutes(context) {
         return { season, tier: record.book_level ?? 1, purchased: record.book_purchased === true, paid };
       }),
       // Chapter 2's map discovery (profiles/mapdiscovery.js), in a season that has it.
-      mapDiscovery: mapDiscoveryState(athena)
+      ...(mapDiscoveryState(athena) ? { mapDiscovery: mapDiscoveryState(athena) } : {})
     };
   }
 
