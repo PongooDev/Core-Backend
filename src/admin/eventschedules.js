@@ -156,8 +156,12 @@ export const eventCards = [
     about: "Share the Love's Overtime Challenges: four free ones at the start and more on the 3rd, 6th and 9th day; 13 of them give the Season 8 Battle Pass token and the Overtime banner, some the Valentine wrap, the True Form and Season 7 loading screens and the Vines contrail; Battle Pass owners also get Powder's, Trog's and Onesie's styles (Battle Pass tiers 47, 71 and 87, then 5, 10 and 15 free challenges). From Update v7.40's day, 14 February 2019, to the season's end (the Fortnite Wiki's 14 to 28 February). 🟡 00:00 UTC. On a Season 8 build (8.00 to 8.51) the token becomes Season 8's, and the Battle Pass tab's Claim button gives the Season 8 Battle Pass for it.",
     flags: ["EventFlag.LTE_S7_OverTime", "CalendarEvent_Season7_OverTime"] },
   { id: "earthquakes", kind: "dated", dated: "earthquakes", seasons: [7], name: "The earthquakes (Season 8's lead-up)", builds: "7.30 – 7.40", ranges: [[4834550, 5046157]],
-    key: "cracks", startLabel: "The cracking starts",
-    about: "The Prisoner's earthquakes. Tremors shake the island from Content Update v7.30's day (5 February 2019; 7.30 and 7.40). On 7.40 the ground then cracks open crack by crack at Epic's hours from the cracking's start: the first two on 14 February (southwest of Tomato Temple and of the Block, Lazy Bridge partly falling in), then one or two a day, the 26th through Tilted Towers on 27 February, bringing down its News HQ; after that every crack stays open. A match keeps the cracks it started with and opens the next at its hour. Custom picks the cracking's start (the cracks keep Epic's spacing). 🟡 The cracking's start, 12 February 09:00 UTC, is the one that puts the cracks on the wiki's days at the hours Epic's 2026 replay showed; the tremors' days have no hours (00:00 UTC).",
+    // The first crack and a tremor at the time (datedflags.js, the cracks' lead). 7.40 reads the cracks as a match starts, so
+    // watching the first one open takes a match that starts before it: Start in 10 minutes.
+    key: "cracks", nowLeadSeconds: 30, soonLeadSeconds: 600, soonLabel: "Start in 10 minutes", startLabel: "The first crack opens (7.30: a tremor)",
+    nowConfirm: "Start the earthquakes in 30 seconds? The matches running now feel a tremor then. On 7.40 they keep the ground they started with: the first crack is there from the next match. To watch it open, use Start in 10 minutes and then start a new match.",
+    soonConfirm: "Start the earthquakes in 10 minutes? A 7.40 match that starts before then feels the tremor and sees the first crack open, southwest of Tomato Temple; a 7.30 match feels the tremor.",
+    about: "The Prisoner's earthquakes. Tremors shake the island from Content Update v7.30's day (5 February 2019; 7.30 and 7.40). On 7.40 the ground then cracks open crack by crack at Epic's hours: the first two on 14 February (southwest of Tomato Temple and of the Block, Lazy Bridge partly falling in), then one or two a day, the 26th through Tilted Towers on 27 February, bringing down its News HQ; after that every crack stays open. A match keeps the cracks it started with and opens the next at its hour. Custom picks when the first crack opens, with a tremor; the other 25 follow at Epic's spacing over 13 days, so a time 14 days ago has every crack open from the next match. The 50 tremors are hours apart, as in the build, so most matches have none. 🟡 The cracking's start, 12 February 09:00 UTC, is the one that puts the cracks on the wiki's days at the hours Epic's 2026 replay showed; the tremors' days have no hours (00:00 UTC).",
     flags: ["EQ", "EQ2", "EQH"] },
   { id: "s8Heat", kind: "dated", dated: "s8Heat", seasons: [7], name: "The Wailing Woods drying up", builds: "7.40", ranges: [[5046157, 5046157]],
     key: "heat", endStep: "burnt", startLabel: "The woods start drying", endLabel: "The woods are burnt brown",
@@ -503,6 +507,9 @@ function stepsState(steps, now) {
   return { tone: "over", text: steps.length ? "Over: ended {at}" : "Nothing scheduled", at: ends.at(-1) ?? null };
 }
 
+// When a step shows: its flag's start and its lead (events/datedflags.js step).
+const shownAt = (step, startAt) => (startAt && step?.lead ? new Date(Date.parse(startAt) + step.lead).toISOString() : startAt);
+
 const datesPrefix = (state) => ({ ...state, tone: state.tone === "on" ? "on" : "dates", text: `Follows Epic's dates. ${state.text}` });
 
 // Each event's state now, from the stores' own status views (the overview's): rocket (events/rocketlaunch.js
@@ -604,7 +611,8 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
       }
       return { tone: "on", nowLabel: "before the event", text: "On now: the map before the event (Fortnitemares' Cube Monsters' days, POI0), and the Fortnitemares modes back with it; the Butterfly doesn't play" };
     }
-    const state = stepsState(event.steps.map((step) => ({ label: step.label, ...(step.current ?? { startAt: null, endAt: null }) })).filter((step) => step.startAt), nowMs);
+    const state = stepsState(event.steps.map((step) => ({ label: step.label, ...(step.current ?? { startAt: null, endAt: null }) }))
+      .map((step, index) => ({ ...step, startAt: shownAt(datedEvent(card.dated).steps[index], step.startAt) })).filter((step) => step.startAt), nowMs);
     // The End's black hole (events/theend.js): its window holds once the event is over.
     const blackHole = card.blackHole ? theEndBlackHoleWindow(now, theEndBuild, config) : null;
     if (blackHole && state.tone !== "on") {
@@ -643,7 +651,7 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
     const key = event?.steps.find((step) => step.step === card.key);
     const endRef = card.endOfKey ? key : card.endStep ? event?.steps.find((step) => step.step === card.endStep) : null;
     const shown = (step) => step?.current ?? step?.custom ?? step?.dates ?? null;
-    return { mode: event?.mode ?? "off", modes: event?.modes ?? ["off", "dates", "custom"], now: true, startAt: shown(key)?.startAt ?? null,
+    return { mode: event?.mode ?? "off", modes: event?.modes ?? ["off", "dates", "custom"], now: true, startAt: shownAt(own?.steps.find(({ id }) => id === card.key), shown(key)?.startAt ?? null),
       endAt: card.endOfKey ? shown(key)?.endAt ?? null : card.endStep ? shown(endRef)?.startAt ?? null : null, steps: own?.steps.length ?? 0 };
   };
 

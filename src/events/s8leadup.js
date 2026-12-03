@@ -1,6 +1,6 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, s8TremorsSpanMs } from "./datedflags.js";
 import { currentEventsConfig, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, seasonalEventsOn } from "./events.js";
 
 // The lead-up to Season 8: the earthquakes and the Wailing Woods drying up, as 7.30 (CL-4834550) and 7.40 (CL-5046157)
@@ -24,6 +24,9 @@ import { currentEventsConfig, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, s
 // - 7.40's BP_SnowSetup (Athena_Terrain) no longer holds the snow (7.30's SP and SP1, events/icestorm.js): once the
 //   authority's match is ready it reads HP1 (active: Zone 1) and else HP (active: Zone is HP's TimeSpanRatio; neither: 0),
 //   and MPC_Landscape's ColorTestAmount follows HeatCurve (0 to 5) of Zone: the woods' grass browning. A match keeps it.
+// EQ is watched, so a running match takes a change of it (OnEventActive, OnEventUpdated) and sets the next tremor's timer;
+// EQ2 is read once, as the match starts, so a match running when the admin changes it keeps its cracks. The authority's match is
+// ready once it is InProgress (7.30 0xCAAC10; AFortGameModeZone::HandleMatchHasStarted, 0x1002100, broadcasts it).
 // So this serves each build what it reads (7.30: EQ alone) by Epic's dates on Season 7's replay (events/datedflags.js
 // earthquakes and s8Heat), the admin's times, or off. Not with the seasonal events off or in another event mode.
 export const earthquakesEvent = datedEvent("earthquakes");
@@ -37,7 +40,8 @@ function states(event, reads, now, config) {
   if (!reads.length || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
   const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime())
-    .filter(({ eventType }) => reads.includes(eventType));
+    .filter(({ eventType }) => reads.includes(eventType))
+    .map((window) => (window.eventType === s8Tremors && window.until === Infinity ? { ...window, until: window.since + s8TremorsSpanMs } : window));
   return datedParts(windows, nowMs, event.parts);
 }
 

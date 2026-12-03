@@ -134,7 +134,8 @@ const runeStops = [["08-28", "08-29", "Fatal Fields"], ["09-02", "09-03", "Greas
   ["09-07", "09-08", "Retail Row"], ["09-10", "09-11", "Wailing Woods"], ["09-13", "09-14", "Lazy Links"], ["09-16", "09-17", "Pleasant Park"]];
 const closure = at("08-24");
 const lakeAt = at("09-19");
-const step = (id, label, flags, start, end) => ({ id, label, flags, start, end });
+// lead: how long after its flag starts the game shows the step (ms). The admin's times are when it shows (shiftedDatedSchedule).
+const step = (id, label, flags, start, end, lead = 0) => ({ id, label, flags, start, end, lead });
 
 // The Cube's locations, in order (its hill, the seven runes, Loot Lake), and the leg that rolls it to each: the admin
 // panel rolls it to the next one (Core-Backend #322, datedRollSchedule) or straight to any of them (Core-Backend #295,
@@ -527,6 +528,13 @@ const s8TremorsAt = Date.parse("2019-02-05T00:00:00.000Z");
 export const s8CracksAt = Date.parse("2019-02-12T09:00:00.000Z");
 export const s8FissureHours = [0, 56.5, 63.25, 70.45, 81.4, 93.55, 106, 124.25, 136.1, 156.9, 178, 212.05, 231.95, 239.1, 244.25,
   255.75, 270.1, 277.05, 288.5, 300.55, 318.4, 333, 344.3, 351.05, 355.4, 364.5, 371.3];
+// EQ2 shows nothing for its first 56.5 hours (FissureHour[1]): a time the admin picks, or Start now, is the first crack's.
+const s8FirstCrackMs = s8FissureHours[1] * 3600000;
+// EQ needs an end: its tremors are fractions of its span (BP_S8LeadupEvents' Quakes, the same 50 on 7.30 and 7.40). Without
+// one (the admin's times: calendar year 9999) the next tremor is centuries away (PongooDev/CoreV2 #894), so it runs the span
+// that puts tremor 21 at the first crack: 22.9 days, Epic's to within two hours. On 7.30 that tremor is what Start now plays.
+const s8QuakeAtFirstCrack = 0.4245668;
+export const s8TremorsSpanMs = Math.round((s8CracksAt + s8FirstCrackMs - s8TremorsAt) / s8QuakeAtFirstCrack);
 const s8CrackedAt = s8CracksAt + s8FissureHours.at(-1) * 3600000;
 const s8HeatAt = Date.parse("2019-02-24T00:00:00.000Z");
 const s8BurntAt = Date.parse("2019-02-27T00:00:00.000Z");
@@ -933,7 +941,7 @@ export const datedEvents = [
   // The lead-up to Season 8 (events/s8leadup.js): the earthquakes (7.30's tremors, 7.40's cracks), and 7.40's heat.
   { id: "earthquakes", name: "the earthquakes before Season 8 (7.30, 7.40)", season: 7, flag: s8Cracks, anchor: "cracks", parts: 3, steps: [
     step("tremors", "Tremors shake the island", [s8Tremors], s8TremorsAt, null),
-    step("cracks", "The ground cracks open, crack by crack (7.40)", [s8Cracks], s8CracksAt, null),
+    step("cracks", "The ground cracks open, crack by crack (7.40)", [s8Cracks], s8CracksAt, null, s8FirstCrackMs),
     step("cracked", "Every crack open, Tilted Towers' News HQ down (7.40)", [s8Cracked], s8CrackedAt, null)
   ] },
   { id: "s8Heat", name: "the Wailing Woods drying up (7.40)", season: 7, flag: s8Heat, anchor: "heat", parts: 2, steps: [
@@ -967,14 +975,15 @@ export function validDatedSchedule(event, list) {
 }
 
 // Every step at Epic's spacing from one step's start: {startAt, step (default the event's anchor), scale (1: Epic's
-// spacing, 0.5: twice as fast)}. A step that ran on to the season's end stays on.
+// spacing, 0.5: twice as fast)}. startAt is when the step shows: its flag starts its lead before. A step that ran on to the
+// season's end stays on.
 export function shiftedDatedSchedule(event, { startAt, step: anchorId = event.anchor, scale = 1 } = {}) {
   const anchor = event.steps.find(({ id }) => id === anchorId);
   const factor = Number(scale);
   if (!anchor || !validTime(startAt) || !Number.isFinite(factor) || factor < minScale || factor > maxScale) return null;
   const start = Date.parse(startAt);
-  const shift = (ms) => iso(start + Math.round((ms - anchor.start) * factor));
-  return event.steps.map(({ id, start: own, end }) => ({ step: id, startAt: shift(own), endAt: end === null ? null : shift(end) }));
+  const shift = (ms, lead = 0) => iso(start + Math.round((ms + lead - anchor.start - anchor.lead) * factor) - lead);
+  return event.steps.map(({ id, start: own, end, lead }) => ({ step: id, startAt: shift(own, lead), endAt: end === null ? null : shift(end) }));
 }
 
 // The schedule input for an event: {startAt, step, scale} replaces every step's times; a list [{step, startAt, endAt}] sets

@@ -6,8 +6,9 @@ import path from "node:path";
 import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { eventSchedules, scheduleEventPatch } from "../src/admin/eventschedules.js";
 import { blockStates } from "../src/events/block.js";
-import { s8CracksAt, s8FissureHours } from "../src/events/datedflags.js";
+import { datedFlagsStatus, s8CracksAt, s8FissureHours, sanitizeDatedFlags, shiftedDatedSchedule, datedEvent } from "../src/events/datedflags.js";
 import { activeEventFlags, configureEvents, frostnite, lobbySeason7, lteFestivus, lteS7Overtime, ltm14DaysOfFortnite, ltmWinterDeimos,
   s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors } from "../src/events/events.js";
 import { festivusStates, showtimeStates } from "../src/events/festivus.js";
@@ -176,6 +177,41 @@ test("the earthquakes: 7.30's tremors, 7.40's cracks crack by crack from 12 Febr
   withConfig({ ...season7, datedFlags: { earthquakes: { mode: "off" } } }, () => {
     assert.deepEqual(inBuild(v740, () => earthquakesStates(at("2019-02-20T12:00:00Z"))), [{ validFrom: -Infinity, events: [] }]);
   });
+});
+
+test("the earthquakes' Start now: a tremor and the first crack then, not 56.5 hours on and not in calendar year 9999 (PongooDev/CoreV2 #894)", () => {
+  const now = at("2026-12-03T15:56:31Z");
+  // BP_S8LeadupEvents' Quakes, the ones around the first crack: the next tremor is due at its fraction of EQ's span.
+  const quakes = [0.4161860, 0.4245668, 0.4434443];
+  const play = (mode, build, body = {}) => {
+    const { patch } = scheduleEventPatch({ event: "earthquakes", mode, ...body }, {}, now);
+    const config = { ...season7, datedFlags: sanitizeDatedFlags(patch.datedFlags) };
+    return withConfig(config, () => inBuild(build, () => {
+      const events = Object.fromEntries(earthquakesStates(now)[0].events.map((event) => [event.eventType, event]));
+      const since = Date.parse(events.EQ?.activeSince);
+      const span = Date.parse(events.EQ?.activeUntil) - since;
+      return { events, card: eventSchedules({ now, config, dated: datedFlagsStatus(now.getTime(), now.getTime(), config) }).find(({ id }) => id === "earthquakes"),
+        tremorIn: Math.min(...quakes.map((quake) => (since + quake * span - now.getTime()) / 1000).filter((seconds) => seconds > 0)),
+        crackIn: events.EQ2 ? (Date.parse(events.EQ2.activeSince) - now.getTime()) / 1000 + s8FissureHours[1] * 3600 : null };
+    }));
+  };
+  for (const [mode, seconds] of [["now", 30], ["soon", 600]]) {
+    const on740 = play(mode, v740);
+    assert.ok(Math.abs(on740.tremorIn - seconds) < 1, `${mode}: a tremor in ${on740.tremorIn} s`);
+    assert.equal(on740.crackIn, seconds);
+    assert.equal(on740.card.startAt, new Date(now.getTime() + seconds * 1000).toISOString());
+    assert.match(on740.card.state.text, /^On now: Tremors shake the island. Next: The ground cracks open/);
+    const on730 = play(mode, v730);
+    assert.ok(Math.abs(on730.tremorIn - seconds) < 1);
+    assert.deepEqual(Object.keys(on730.events), [s8Tremors]);
+  }
+  // A first crack 14 days ago: every crack is open (EQ2 has run past the last one's hour, and EQH is on), and EQ's span is over.
+  const all = play("custom", v740, { startAt: "2026-11-19T15:56:31Z" });
+  assert.ok((now.getTime() - Date.parse(all.events.EQ2.activeSince)) / 3600000 > s8FissureHours.at(-1));
+  assert.deepEqual(Object.keys(all.events).sort(), [s8Cracks, s8Cracked].sort());
+  // An event without a lead shifts as before.
+  const heat = shiftedDatedSchedule(datedEvent("s8Heat"), { startAt: now.toISOString(), scale: 0.5 });
+  assert.deepEqual(heat.map(({ startAt }) => startAt), ["2026-12-03T15:56:31.000Z", "2026-12-05T03:56:31.000Z"]);
 });
 
 test("the Wailing Woods' heat on 7.40: drying from 24 February, burnt from the 27th; nothing on 7.30", () => {
