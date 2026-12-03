@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
-import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, hitTheRoadFlag, isEventActive, mutantStorms2018, roadTrip2018,
+import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, hitTheRoadFlag, isEventActive, lobbySeason11, mutantStorms2018, roadTrip2018,
   spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
 import { frostnite2018StoreEnd, frostniteEventItems } from "../events/frostnite2018.js";
@@ -348,7 +348,19 @@ const deciblasterWeeks1031 = [
   { from: "2019-09-19T00:00:00.000Z", items: [{ templateId: "Schematic:sid_explosive_boombox_sr_ore_t01", price: 2800, limit: 1 }] },
   ...weeks1020
 ];
+// 11.00 (CL-9562734, CL-9603448): Update v11.00 names no Weekly Store item, so Chapter 2 Season 1's weeks begin with none (Season
+// X's, above, aren't its).
+// 11.01 (CL-9728272): Update v11.01's "Grave Digger Returns! Send the Husks to their graves!" Epic's Beats of the Week of 22
+// October 2019 (as mp1st's v11.01 notes give it): "in the weekly store from October 23 at 8 PM ET until October 30 at 8 PM ET", so
+// from 24 to 31 October 00:00 UTC on Season 11's replay, at the Fortnite Wiki's 1,680 Gold
+// (Schematic:SID_Assault_Auto_Halloween_SR_Ore_T01); 🟡 one.
 const weeklyFeaturedByBuild = [
+  { firstBuild: 9728272, season: 11, weeks: [
+    { from: "2019-10-31T00:00:00.000Z", items: [] },
+    { from: "2019-10-24T00:00:00.000Z", items: [{ templateId: "Schematic:sid_assault_auto_halloween_sr_ore_t01", price: 1680, limit: 1 }] },
+    { from: null, items: [] }
+  ] },
+  { firstBuild: 9562734, season: 11, weeks: [{ from: null, items: [] }] },
   { firstBuild: 9380822, season: 10, weeks: [
     { from: "2019-10-03T00:00:00.000Z", items: [] },
     { from: "2019-09-26T00:00:00.000Z", items: [{ templateId: "Schematic:sid_shotgun_boombox_drum_sr_ore_t01", price: 1680, limit: 1 }] },
@@ -495,6 +507,7 @@ function storeEventNow() {
   if (isEventActive(spring2019Phase2)) return spring2019;
   if (Number(currentBuild()) >= season9StoreBuild && isEventActive(talesOfBeyond)) return talesOfBeyond;
   if (isEventActive(hitTheRoadFlag)) return hitTheRoad;
+  if (isEventActive(lobbySeason11)) return lobbySeason11;
   return null;
 }
 const storms2018 = () => storeEventNow() === mutantStorms2018;
@@ -699,25 +712,36 @@ const season10Items = (now) => season10EventItems.filter(({ templateId, fromBuil
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, ...item }) => item);
 export const season10StoreEnd = "2019-10-13T00:00:00.000Z";
 const season10Now = () => storeEventNow() === hitTheRoad;
+// 11.00's Chapter 2 Season 1 store, all season long (its lobby's event, as 11.00 runs none of Save the World's). Update v11.00's
+// "New Costumed Soldier: QUIET PLEASE!!" is JONESEE-BOT (Hero:HID_Commando_032_HalloweenSoldier_SR_T01; the Fortnite Wiki: "can now
+// be purchased from the Event Store for 2,800 Gold" from 16 October 2019), and its "Plague Doctor Igor Returns!"
+// Hero:HID_Ninja_018_SR_T01 (2,800 Gold in the Event Store, the same wiki). 11.01 keeps both on sale: no source takes them
+// off, and its new hero, Willow, is a quest's reward (events/doortodarkness.js). 🟡 One of each, from 11.00's first day. Its
+// trackers are Season11.* (Core's name); its items count down to the season's end, 20 February 2020, on Season 11's replay.
+export const season11EventItems = [{ templateId: "Hero:hid_commando_032_halloweensoldier_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_ninja_018_sr_t01", price: 2800, limit: 1 }];
+const season11Items = (now) => season11EventItems.filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
+export const season11StoreEnd = "2020-02-20T00:00:00.000Z";
+const season11Now = () => storeEventNow() === lobbySeason11;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.
 const noEventNow = () => storeEventNow() === null;
 const persistentOnlyNow = () => noEventNow() && Number(currentBuild()) >= persistentWeeklyBuild;
 const eventItemsNow = (now = new Date()) => (storms2018() ? stormsEventItems : springNow() ? springItemsNow() : blockbusterNow() ? blockbusterItems(now)
   : roadTripNow() ? roadTripEventItems(now) : cramSessionNow() ? cramSessionItems(now) : fortnitemaresNow() ? fortnitemaresItems(now)
     : frostniteNow() ? frostniteItems(now) : yarrrNow() ? yarrrItems() : season9Now() ? season9Items(now) : season10Now() ? season10Items(now)
-      : persistentOnlyNow() ? [] : eventItems);
+      : season11Now() ? season11Items(now) : persistentOnlyNow() ? [] : eventItems);
 export const eventStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWSpecialEventStoreFront"
   : springNow() ? "Spring2018.STWSpecialEventStoreFront" : blockbusterNow() ? "Blockbuster2018.STWSpecialEventStoreFront"
     : roadTripNow() ? "RoadTrip2018.STWSpecialEventStoreFront" : cramSessionNow() ? "CramSession2018.STWSpecialEventStoreFront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWSpecialEventStoreFront" : frostniteNow() ? "Winter2018.STWSpecialEventStoreFront"
         : yarrrNow() ? "Spring2019.STWSpecialEventStoreFront" : season9Now() ? "Season9.STWSpecialEventStoreFront"
-          : season10Now() ? "Season10.STWSpecialEventStoreFront" : eventStoreInstance);
+          : season10Now() ? "Season10.STWSpecialEventStoreFront" : season11Now() ? "Season11.STWSpecialEventStoreFront" : eventStoreInstance);
 export const weeklyStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWRotationalEventStorefront"
   : springNow() ? "Spring2018.STWRotationalEventStorefront" : blockbusterNow() ? "Blockbuster2018.STWRotationalEventStorefront"
     : roadTripNow() ? "RoadTrip2018.STWRotationalEventStorefront" : cramSessionNow() ? "CramSession2018.STWRotationalEventStorefront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWRotationalEventStorefront" : frostniteNow() ? "Winter2018.STWRotationalEventStorefront"
         : yarrrNow() ? "Spring2019.STWRotationalEventStorefront" : season9Now() ? "Season9.STWRotationalEventStorefront"
-          : season10Now() ? "Season10.STWRotationalEventStorefront" : weeklyStoreInstance);
+          : season10Now() ? "Season10.STWRotationalEventStorefront" : season11Now() ? "Season11.STWRotationalEventStorefront" : weeklyStoreInstance);
 
 // The store is open while the requesting build runs Survive the Holidays (or 2.3's to 2.4.2's storms, 2.5's Spring It
 // On!, 3.5.1's Into the Storm, 4.0's to 4.2's Blockbuster, 5.0's Road Trip or 6.00's Cram Session) and its data has
@@ -739,7 +763,7 @@ export function eventStoreEnds(now = new Date()) {
   const end = storms2018() ? mutantStorms2018End : springNow() ? spring2018End : blockbusterNow() ? blockbuster2018End
     : roadTripNow() ? roadTrip2018End : cramSessionNow() ? cramSession2018End : fortnitemaresNow() ? fortnitemares2018StoreEnd
       : frostniteNow() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd
-        : season10Now() ? season10StoreEnd : persistentOnlyNow() ? null : winter2017End;
+        : season10Now() ? season10StoreEnd : season11Now() ? season11StoreEnd : persistentOnlyNow() ? null : winter2017End;
   if (!end) return { stwEventStoreEnd: weeklyStoreEnd(now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
   return { stwEventStoreEnd: nextReplayOf(end, now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
 }

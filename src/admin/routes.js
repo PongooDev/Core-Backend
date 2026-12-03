@@ -228,7 +228,8 @@ const eventBuilds = [
   { version: "10.31", cl: 8723043, event: "Season X lobby, the Urgent Missions, A Meteoric Rise, Welcome to Gotham City, The Long Road Home" },
   { version: "10.40", cl: 9380822, event: "The End, Season X lobby, the Urgent Missions, Out of Time, Zone Wars, A Meteoric Rise, The Long Road Home, Timeless" },
   { version: "11.00", cl: 9562734, event: "Chapter 2 Season 1 lobby, the Career feats, Team Rumble" },
-  { version: "11.00", cl: 9603448, event: "Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
+  { version: "11.00", cl: 9603448, event: "Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
+  { version: "11.01", cl: 9728272, event: "Chapter 2 Season 1 lobby, The Door to Darkness, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

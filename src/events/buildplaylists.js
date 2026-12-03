@@ -258,6 +258,9 @@ const held1100 = {
   Playlist_Crucible_Solo: [997, 1, 1, 1],
   Playlist_Gungame_Reverse: [999, 20, 1, 1]
 };
+// 11.01 (CL-9728272): 11.00's. Its 259 playlists are 11.00's; the 87 held have 11.00's properties, and the 223 /Game/ paths they
+// name are in 11.01's paks (its file list).
+const held1101 = held1100;
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -276,5 +279,6 @@ export const buildPlaylists = {
   8723043: held1031,
   9380822: held1040,
   9562734: held1100,
-  9603448: held1100
+  9603448: held1100,
+  9728272: held1101
 };

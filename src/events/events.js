@@ -751,6 +751,11 @@ export const season10Phase2 = "EventFlag.Season10.Phase2";
 // page (EventCalloutQuestFlag EventFlag.Season10.Phase3).
 export const timeless = "Timeless";
 export const season10Phase3 = "EventFlag.Season10.Phase3";
+// Save the World's The Door to Darkness (11.01, events/doortodarkness.js): QuestMap2's Season11EQuestData callout
+// (EventCalloutQuestFlag) and Season11EQuestMap's three pages (QuestEventFlag). It is the only event flag 11.01's paks add;
+// Battle Royale's Fortnitemares (the Storm King, its challenges) is 11.10's, and 11.01's paks have none of it.
+export const doorToDarkness = "DoorToDarkness";
+export const season11Fortnitemares1 = "EventFlag.Season11.Fortnitemares.Quests.Phase1";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -953,7 +958,7 @@ const build1010 = 7955722;
 const build1020 = 8456527;
 const build1040 = 9380822;
 const build11000 = 9562734;
-const build1100 = 9603448;
+const build1101 = 9728272;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1024,8 +1029,11 @@ const events = [
   // 10.00's (above): Season X's lobby background (LobbyBG_Season10), on both of its builds (CL-7658179 on CL-7704164's data),
   // and on 10.10 to 10.40.
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
-  // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data).
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1100 },
+  // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data),
+  // and on 11.01.
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1101 },
+  // 11.01's The Door to Darkness (above).
+  { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1101 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },

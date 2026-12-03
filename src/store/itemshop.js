@@ -232,7 +232,10 @@ import { isNonShopCosmetic } from "../profiles/athena.js";
 // last price), replayed in a 128-day cycle from the day 11.00 is first served. Its items are those 11.00's data has (1,483
 // of the 2,092 the pages list; Zero, Black Hole and Zero Point, the Shadow Ark, Molten Omen, Dark Power Chord and
 // Wavebreaker sets, placeholders in its data, matched by their assets); the later updates' (Fortnitemares 2019, the Star
-// Wars Shop, Winterfest...) wait for their builds' data.
+// Wars Shop, Winterfest...) wait for their builds' data. 11.01 (CL-9728272) adds 102 of the pages' items its data has (Teef and
+// Jawbreaker, Delirium, Chaos Agent, Big Mouth, Dark Rex and Dark Tricera Ops, the eight Dead Ball outfits, Zombified, Goo
+// Glider...), 1,585 of the 2,092; 11.00 is served only those its own data has, as before. The Cryptic Curse Bundle (Wrath,
+// with its challenges) is a bundle, and the Final Reckoning Pack's outfits are real money's: neither is in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
@@ -744,7 +747,23 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_341_athena_commando_f_skullbrite": "AthenaBackpack:bid_211_skullbrite",
   "AthenaCharacter:cid_344_athena_commando_m_icecream": "AthenaBackpack:bid_213_icecream",
   "AthenaCharacter:cid_339_athena_commando_m_robottrouble": "AthenaBackpack:bid_209_robottroublemale",
-  "AthenaCharacter:cid_340_athena_commando_f_robottrouble": "AthenaBackpack:bid_210_robottroublefemale"
+  "AthenaCharacter:cid_340_athena_commando_f_robottrouble": "AthenaBackpack:bid_210_robottroublefemale",
+  // 11.01's (CL-9728272) new outfits, as its back bling names pair them; the Dead Ball tiles are the pages' "2 ITEM BUNDLE".
+  "AthenaCharacter:cid_581_athena_commando_m_darkdino": "AthenaBackpack:bid_382_darkdinomale",
+  "AthenaCharacter:cid_582_athena_commando_f_darkdino": "AthenaBackpack:bid_383_darkdinofemale",
+  "AthenaCharacter:cid_583_athena_commando_f_noshhunter": "AthenaBackpack:bid_384_noshhunter",
+  "AthenaCharacter:cid_584_athena_commando_m_nosh": "AthenaBackpack:bid_385_nosh",
+  "AthenaCharacter:cid_588_athena_commando_m_goatrobe": "AthenaBackpack:bid_389_goatrobe",
+  "AthenaCharacter:cid_589_athena_commando_m_soccerzombiea": "AthenaBackpack:bid_390_soccerzombiemale",
+  "AthenaCharacter:cid_590_athena_commando_m_soccerzombieb": "AthenaBackpack:bid_390_soccerzombiemale",
+  "AthenaCharacter:cid_591_athena_commando_m_soccerzombiec": "AthenaBackpack:bid_390_soccerzombiemale",
+  "AthenaCharacter:cid_592_athena_commando_m_soccerzombied": "AthenaBackpack:bid_390_soccerzombiemale",
+  "AthenaCharacter:cid_593_athena_commando_f_soccerzombiea": "AthenaBackpack:bid_391_soccerzombiefemale",
+  "AthenaCharacter:cid_594_athena_commando_f_soccerzombieb": "AthenaBackpack:bid_391_soccerzombiefemale",
+  "AthenaCharacter:cid_595_athena_commando_f_soccerzombiec": "AthenaBackpack:bid_391_soccerzombiefemale",
+  "AthenaCharacter:cid_596_athena_commando_f_soccerzombied": "AthenaBackpack:bid_391_soccerzombiefemale",
+  "AthenaCharacter:cid_597_athena_commando_m_freak": "AthenaBackpack:bid_392_freak",
+  "AthenaCharacter:cid_598_athena_commando_m_mastermind": "AthenaBackpack:bid_394_mastermind"
 };
 
 // The day's offers by storefront, those the requesting build has the cosmetic for. Never a cosmetic the shop doesn't sell

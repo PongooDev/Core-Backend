@@ -1,5 +1,5 @@
 {
- "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> <year> pages (fortnite.weirdgloop.org, ?action=raw; October 15th 2019 - February 19th 2020, Chapter 2 Season 1 whole run, 128 days; a day split in two pages (October 22, October 29, November 15, February 5) from its Part 1, the shop at UTC midnight), read 2026-12-01 (cached), the items and prices as charged that day (featured = the wiki featured tiles, with the Star Wars Shop's and the unnamed section after it, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back; Limited Time Offers and Community Choice sell nothing for V-Bucks). From January 28th 2020 the pages are lists with no tiles or prices (==Featured==, ==Daily==, ==Special Offers== as featured): each item takes its last price this season, else its last in the Season 2 to Season X histories, else the backend's rarity price (store/itemshop.js defaultPriceFor), and a back bling listed beside its outfit came with it and is left out unless the season sold it on its own. Each item is matched to 11.00's (CL-9603448) data by its display name and type (an Emote never to an emoticon, spray or toy of the same name; a name's <small> markup and a trailing \"(Outfit)\" dropped; earlier builds' names (10.00 to 10.40) only recognise an item 11.00's data also has), the cosmetics whose names in its data are placeholders (Set_0n_*) by their assets: 10.31's Fortnite X Batman and 10.40's as in itemshop-season10.json, and 11.00's Zero CID_573_Athena_Commando_M_Haunt, Black Hole BID_373_HauntLensFlare, Zero Point Wrap_154_Haunt, Dark Angular Shift Wrap_127_FragmentedGlow, the Shadow Ark and Molten Omen sets (CID_510 AngelEclipse, CID_517 DarkEagleFire, their back blings, pickaxes and Angular Shift wraps), Dark Power Chord CID_574_Athena_Commando_F_CubeRockerPunk with Dark Six String and Dark Strikers, Wavebreaker CID_575_Athena_Commando_F_BulletBlue with Dry Bag and Swell Striker; items 11.00's data hasn't (the later updates' cosmetics, bundles) are left out, 1,483 of the 2,092 the pages list.",
+ "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> <year> pages (fortnite.weirdgloop.org, ?action=raw; October 15th 2019 - February 19th 2020, Chapter 2 Season 1 whole run, 128 days; a day split in two pages (October 22, October 29, November 15, February 5) from its Part 1, the shop at UTC midnight), read 2026-12-01 (cached), the items and prices as charged that day (featured = the wiki featured tiles, with the Star Wars Shop's and the unnamed section after it, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back; Limited Time Offers and Community Choice sell nothing for V-Bucks). From January 28th 2020 the pages are lists with no tiles or prices (==Featured==, ==Daily==, ==Special Offers== as featured): each item takes its last price this season, else its last in the Season 2 to Season X histories, else the backend's rarity price (store/itemshop.js defaultPriceFor), and a back bling listed beside its outfit came with it and is left out unless the season sold it on its own. Each item is matched to 11.01's (CL-9728272) data by its display name and type (an Emote never to an emoticon, spray or toy of the same name; a name's <small> markup and a trailing \"(Outfit)\" dropped; earlier builds' names (10.00 to 10.40) only recognise an item 11.01's data also has), the cosmetics whose names in its data are placeholders (Set_0n_*) by their assets: 10.31's Fortnite X Batman and 10.40's as in itemshop-season10.json, and 11.00's Zero CID_573_Athena_Commando_M_Haunt, Black Hole BID_373_HauntLensFlare, Zero Point Wrap_154_Haunt, Dark Angular Shift Wrap_127_FragmentedGlow, the Shadow Ark and Molten Omen sets (CID_510 AngelEclipse, CID_517 DarkEagleFire, their back blings, pickaxes and Angular Shift wraps), Dark Power Chord CID_574_Athena_Commando_F_CubeRockerPunk with Dark Six String and Dark Strikers, Wavebreaker CID_575_Athena_Commando_F_BulletBlue with Dry Bag and Swell Striker, and 11.01's Dead Ball outfits (tiles of type \"2 ITEM BUNDLE\", the outfit with its back bling) by their wiki pages' IDs, CID_589_Athena_Commando_M_SoccerZombieA to CID_596_Athena_Commando_F_SoccerZombieD (Sinister Striker, whose page is the 2018 glider's, is the one left, CID_589); items 11.01's data hasn't (the later updates' cosmetics, the other bundles) are left out, 1,585 of the 2,092 the pages list (1,483 of them in 11.00's data).",
  "days": [
   {
    "date": "2019-10-15",
@@ -834,6 +834,13 @@
      }
     ],
     [
+     "AthenaBackpack:bid_400_halloweenalt",
+     400,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_109_skulltrooper",
      1200,
      {
@@ -916,6 +923,41 @@
    "date": "2019-10-24",
    "featured": [
     [
+     "AthenaCharacter:cid_583_athena_commando_f_noshhunter",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_304_noshhunter1h",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_584_athena_commando_m_nosh",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_303_nosh",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_185_nosh",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaCharacter:cid_481_athena_commando_f_geode",
      1200,
      {
@@ -956,6 +998,10 @@
      200
     ],
     [
+     "AthenaItemWrap:wrap_161_nosh",
+     300
+    ],
+    [
      "AthenaDance:eid_tacotimedance",
      500
     ],
@@ -985,6 +1031,14 @@
      {
       "tile": 1
      }
+    ],
+    [
+     "AthenaCharacter:cid_598_athena_commando_m_mastermind",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_300_mastermind",
+     800
     ]
    ],
    "daily": [
@@ -995,6 +1049,10 @@
     [
      "AthenaPickaxe:pickaxe_id_055_stop",
      800
+    ],
+    [
+     "AthenaItemWrap:wrap_167_mastermind",
+     500
     ],
     [
      "AthenaDance:eid_breakboy",
@@ -1013,6 +1071,20 @@
   {
    "date": "2019-10-26",
    "featured": [
+    [
+     "AthenaCharacter:cid_588_athena_commando_m_goatrobe",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_299_goatrobe",
+     800,
+     {
+      "tile": 1
+     }
+    ],
     [
      "AthenaCharacter:cid_472_athena_commando_f_cyberkarate",
      1200,
@@ -1056,11 +1128,37 @@
      {
       "tile": 3
      }
+    ],
+    [
+     "AthenaCharacter:cid_598_athena_commando_m_mastermind",
+     1500,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_300_mastermind",
+     800,
+     {
+      "tile": 4,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_167_mastermind",
+     500,
+     {
+      "tile": 4
+     }
     ]
    ],
    "daily": [
     [
      "AthenaDance:eid_popdance01",
+     800
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_297_flowerskeletonfemale1h",
      800
     ],
     [
@@ -1072,6 +1170,10 @@
      1200
     ],
     [
+     "AthenaItemWrap:wrap_166_spookyface",
+     500
+    ],
+    [
      "AthenaDance:eid_smokebombfail",
      200
     ]
@@ -1079,7 +1181,79 @@
   },
   {
    "date": "2019-10-27",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_593_athena_commando_f_soccerzombiea",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_595_athena_commando_f_soccerzombiec",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_594_athena_commando_f_soccerzombieb",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_596_athena_commando_f_soccerzombied",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_590_athena_commando_m_soccerzombieb",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_591_athena_commando_m_soccerzombiec",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_589_athena_commando_m_soccerzombiea",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_592_athena_commando_m_soccerzombied",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_588_athena_commando_m_goatrobe",
+     1500,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_299_goatrobe",
+     800,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ]
+   ],
    "daily": [
     [
      "AthenaCharacter:cid_178_athena_commando_f_streetracercobra",
@@ -1090,8 +1264,16 @@
      800
     ],
     [
+     "AthenaItemWrap:wrap_162_pumpkinpattern",
+     300
+    ],
+    [
      "AthenaCharacter:cid_021_athena_commando_f",
      1200
+    ],
+    [
+     "AthenaDance:eid_zombiewalk",
+     500
     ],
     [
      "AthenaDance:eid_redcard",
@@ -1102,6 +1284,27 @@
   {
    "date": "2019-10-28",
    "featured": [
+    [
+     "AthenaCharacter:cid_597_athena_commando_m_freak",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_298_freak1h",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_159_freak",
+     500,
+     {
+      "tile": 1
+     }
+    ],
     [
      "AthenaCharacter:cid_249_athena_commando_f_blackwidow",
      2000,
@@ -1124,6 +1327,62 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_593_athena_commando_f_soccerzombiea",
+     1200,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_595_athena_commando_f_soccerzombiec",
+     1200,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_594_athena_commando_f_soccerzombieb",
+     1200,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_596_athena_commando_f_soccerzombied",
+     1200,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_590_athena_commando_m_soccerzombieb",
+     1200,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaCharacter:cid_591_athena_commando_m_soccerzombiec",
+     1200,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaCharacter:cid_589_athena_commando_m_soccerzombiea",
+     1200,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaCharacter:cid_592_athena_commando_m_soccerzombied",
+     1200,
+     {
+      "tile": 4
+     }
     ]
    ],
    "daily": [
@@ -1142,6 +1401,10 @@
     [
      "AthenaDance:eid_zombie",
      800
+    ],
+    [
+     "AthenaItemWrap:wrap_056_blackwidow",
+     500
     ],
     [
      "AthenaDance:eid_airhorn",
@@ -1183,8 +1446,68 @@
      }
     ],
     [
+     "AthenaCharacter:cid_593_athena_commando_f_soccerzombiea",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_595_athena_commando_f_soccerzombiec",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_594_athena_commando_f_soccerzombieb",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_596_athena_commando_f_soccerzombied",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_590_athena_commando_m_soccerzombieb",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_591_athena_commando_m_soccerzombiec",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_589_athena_commando_m_soccerzombiea",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_592_athena_commando_m_soccerzombied",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaCharacter:cid_031_athena_commando_m_retro",
      2000
+    ],
+    [
+     "AthenaBackpack:bid_396_raptorglow",
+     600
     ]
    ],
    "daily": [
@@ -1216,7 +1539,64 @@
   },
   {
    "date": "2019-10-30",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_593_athena_commando_f_soccerzombiea",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_595_athena_commando_f_soccerzombiec",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_594_athena_commando_f_soccerzombieb",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_596_athena_commando_f_soccerzombied",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_590_athena_commando_m_soccerzombieb",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_591_athena_commando_m_soccerzombiec",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_589_athena_commando_m_soccerzombiea",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_592_athena_commando_m_soccerzombied",
+     1200,
+     {
+      "tile": 1
+     }
+    ]
+   ],
    "daily": [
     [
      "AthenaCharacter:cid_235_athena_commando_m_scarecrow",
@@ -1239,7 +1619,21 @@
      }
     ],
     [
+     "AthenaPickaxe:pickaxe_id_308_spookyneonmale",
+     500,
+     {
+      "tile": 1
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_108_pumpkinslice",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_297_flowerskeletonfemale1h",
      800,
      {
       "tile": 1
@@ -1282,6 +1676,14 @@
      1500
     ],
     [
+     "AthenaItemWrap:wrap_166_spookyface",
+     500
+    ],
+    [
+     "AthenaItemWrap:wrap_162_pumpkinpattern",
+     300
+    ],
+    [
      "AthenaDance:eid_goatdance",
      500
     ],
@@ -1311,9 +1713,73 @@
      {
       "tile": 1
      }
+    ],
+    [
+     "AthenaCharacter:cid_583_athena_commando_f_noshhunter",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_584_athena_commando_m_nosh",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_304_noshhunter1h",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_303_nosh",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_185_nosh",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_598_athena_commando_m_mastermind",
+     1500,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_300_mastermind",
+     800,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_167_mastermind",
+     500,
+     {
+      "tile": 3
+     }
     ]
    ],
    "daily": [
+    [
+     "AthenaBackpack:bid_396_raptorglow",
+     600
+    ],
     [
      "AthenaDance:eid_halloweencandy",
      500
@@ -1325,6 +1791,10 @@
     [
      "AthenaPickaxe:halloweenscythe",
      800
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_308_spookyneonmale",
+     500
     ]
    ]
   },
@@ -1363,6 +1833,14 @@
      }
     ],
     [
+     "AthenaBackpack:bid_400_halloweenalt",
+     400,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
      "AthenaCharacter:cid_029_athena_commando_f_halloween",
      1500,
      {
@@ -1389,12 +1867,31 @@
     [
      "AthenaCharacter:cid_251_athena_commando_f_muertos",
      1500
+    ],
+    [
+     "AthenaDance:eid_zombiewalk",
+     500
     ]
    ]
   },
   {
    "date": "2019-11-03",
    "featured": [
+    [
+     "AthenaCharacter:cid_588_athena_commando_m_goatrobe",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_299_goatrobe",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaCharacter:cid_579_athena_commando_f_redridingremix",
      1500
@@ -1443,6 +1940,43 @@
      {
       "tile": 2,
       "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_588_athena_commando_m_goatrobe",
+     1500,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_299_goatrobe",
+     800,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_597_athena_commando_m_freak",
+     1500,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_298_freak1h",
+     800,
+     {
+      "tile": 4,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_159_freak",
+     500,
+     {
+      "tile": 4
      }
     ]
    ],
@@ -1742,6 +2276,20 @@
    "date": "2019-11-08",
    "featured": [
     [
+     "AthenaCharacter:cid_581_athena_commando_m_darkdino",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_295_darkdino1h",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
      "AthenaCharacter:cid_102_athena_commando_m_raven",
      2000,
      {
@@ -1770,6 +2318,10 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_582_athena_commando_f_darkdino",
+     1200
     ]
    ],
    "daily": [
@@ -1837,6 +2389,28 @@
      300,
      {
       "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_582_athena_commando_f_darkdino",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_581_athena_commando_m_darkdino",
+     1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_295_darkdino1h",
+     800,
+     {
+      "tile": 2,
       "banner": "CollectTheSet"
      }
     ]
@@ -4246,6 +4820,28 @@
    "date": "2019-12-10",
    "featured": [
     [
+     "AthenaCharacter:cid_598_athena_commando_m_mastermind",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_300_mastermind",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_167_mastermind",
+     500,
+     {
+      "tile": 1
+     }
+    ],
+    [
      "AthenaCharacter:cid_300_athena_commando_f_angel",
      2000,
      {
@@ -4563,7 +5159,30 @@
   },
   {
    "date": "2019-12-15",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_582_athena_commando_f_darkdino",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_581_athena_commando_m_darkdino",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_295_darkdino1h",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ]
+   ],
    "daily": [
     [
      "AthenaCharacter:cid_504_athena_commando_m_lopex",
@@ -6329,6 +6948,28 @@
      }
     ],
     [
+     "AthenaCharacter:cid_598_athena_commando_m_mastermind",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_300_mastermind",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_167_mastermind",
+     500,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaCharacter:cid_531_athena_commando_m_sleepytime",
      1500,
      {
@@ -6829,6 +7470,28 @@
   {
    "date": "2020-01-20",
    "featured": [
+    [
+     "AthenaCharacter:cid_582_athena_commando_f_darkdino",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_581_athena_commando_m_darkdino",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_295_darkdino1h",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaCharacter:cid_143_athena_commando_f_darkninja",
      2000,
@@ -8761,6 +9424,18 @@
     ],
     [
      "AthenaItemWrap:wrap_124_syko",
+     500
+    ],
+    [
+     "AthenaCharacter:cid_598_athena_commando_m_mastermind",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_300_mastermind",
+     800
+    ],
+    [
+     "AthenaItemWrap:wrap_167_mastermind",
      500
     ],
     [

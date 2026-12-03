@@ -1,0 +1,24 @@
+import { getQuest } from "../gamedata/quests.js";
+import { doorToDarkness, isEventActive, season11Fortnitemares1 } from "./events.js";
+
+export { doorToDarkness, season11Fortnitemares1 };
+
+// Save the World's The Door to Darkness (11.01, CL-9728272). Update v11.01's "Haunted Hotel Questline: Suite Dreams,
+// Commanders!" and "New Spooky Outlander: The first rule of fright club is..." are one: 11.01's QuestMap2 has
+// Season11EQuestData's "THE DOOR TO DARKNESS" callout ("Brave a seven-night stay at Oakdirge Hollows, Stoneplancantwine's
+// third most haunted hotel!") and Season11EQuestMap's three pages, all EventFlag.Season11.Fortnitemares.Quests.Phase1, and
+// eight quests (Quests/Events/Halloween2019/Season_11E, category LTE_Season11E) from S11_Landmark_Quest_E1 ("Night 1: Rumors
+// of Ghost Activity") to S11_Landmark_Quest_E8 ("The Door To Darkness"), each granting the next as its hidden reward. They pay
+// 1,500 Candy and 200 Gold, and the last the Legendary Outlander Willow (hid_outlander_031_halloweenoutlander_sr_t01, new in
+// 11.01's data), so no store sells her. Nothing in the data grants the first, so the quest login gives it while the flag is
+// served. The Fortnite Wiki (The Door To Darkness): available from 23 October 2019, going away in v11.30, so it is on for
+// all of 11.01. Its missions are world/hauntedhotel.js's.
+export const doorToDarknessQuests = ["s11_landmark_quest_e1"];
+
+export const doorToDarknessEventQuests = () => (isEventActive(season11Fortnitemares1) ? doorToDarknessQuests.filter((questId) => getQuest(questId)) : []);
+
+// Chapter 2 Season 1's Save the World tickets are Candy (EventCurrency_Candy: the only ticket its quests pay), and its llama
+// the Wild West Llama (CardPack_Event_2019_Season11_WW): Update v11.00's "Wild West Llama: Revamped and available for a limited
+// time! Cost 500 event tickets", until Update v11.10's Fortnitemares Llama replaces it.
+export const wildWestLlama = "CardPack:cardpack_event_2019_season11_ww";
+export const wildWestLlamaPrice = 500;

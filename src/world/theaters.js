@@ -12,6 +12,7 @@ import { perBuild } from "../gamedata/read.js";
 import { elementalZones, getDifficulty, megaAlertCategory, missionAlertSpread, missionAlertTier } from "../gamedata/world.js";
 import { hasEventStore, seasonalGold } from "../store/eventstore.js";
 import { candyReward, hexsylvania, isHexsylvania } from "./hexsylvania.js";
+import { hauntedHotelTheater } from "./hauntedhotel.js";
 import { hordeAlertRewards, hordeMissionRewards } from "../events/roadtrip2018.js";
 import { hordeTheater, hordeWeeklyTheater, isHorde, isHordeTierGroup } from "./horde.js";
 import { drawCannyValleyAct1, drawCannyValleyAct2 } from "./cannyvalley.js";
@@ -896,7 +897,7 @@ function rollWorldInfo(now) {
   const day = now.toISOString().slice(0, 10);
   const dayStart = new Date(`${day}T00:00:00.000Z`);
   const availableUntil = `${day}T23:59:59.999Z`;
-  const theaters = [...layout().theaters, ...[hexsylvania(), survivalTheater(), hordeTheater(now), hordeWeeklyTheater(now), frostniteTheater(now),
+  const theaters = [...layout().theaters, ...[hauntedHotelTheater() ?? hexsylvania(), survivalTheater(), hordeTheater(now), hordeWeeklyTheater(now), frostniteTheater(now),
     hitTheRoadTheater()].filter(Boolean)];
   const missions = theaters.map((theater) => rollMissions(theater, day, availableUntil));
   const alerts = theaters.map((theater, index) => rollAlerts(theater, missions[index], day, dayStart, now, availableUntil));

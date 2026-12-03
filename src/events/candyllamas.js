@@ -1,7 +1,7 @@
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { log } from "../log.js";
 import { grantItem } from "../profiles/items.js";
-import { currentEventsConfig, fortnitemares, hasEventEnded, isEventActive } from "./events.js";
+import { currentEventsConfig, fortnitemares, hasEventEnded, isEventActive, lobbySeason11 } from "./events.js";
 import { candy } from "./fortnitemares.js";
 
 // 1.9.1's notes: "The Fortnitemares event has ended and Mutant Storms have returned! For every 500 unspent Halloween
@@ -21,10 +21,12 @@ export const halloweenLlama = "CardPack:cardpack_event_2017_halloween";
 const stacksOf = (profile, currency) => Object.entries(profile.items)
   .filter(([, item]) => item.templateId.toLowerCase() === currency.toLowerCase() && item.quantity > 0);
 
-// Fortnitemares' end of event conversion (events/leftovers.js).
+// Fortnitemares' end of event conversion (events/leftovers.js). Not on Chapter 2 Season 1's builds, whose own tickets Candy is
+// (events/doortodarkness.js): a 11.01 player's Candy would go at the next login.
 export const candyConversion = {
   run: "Fortnitemares2017",
-  due: () => currentEventsConfig()?.autoConvertCandy !== false && hasEventEnded(fortnitemares) && !isEventActive(fortnitemares),
+  due: () => currentEventsConfig()?.autoConvertCandy !== false && hasEventEnded(fortnitemares) && !isEventActive(fortnitemares)
+    && !isEventActive(lobbySeason11),
   options: () => ({ currency: candy, perLlama: currentEventsConfig()?.candyPerLlama ?? candyPerLlama, llama: halloweenLlama,
     label: "Candy", llamaName: "Fortnitemares Llama" })
 };

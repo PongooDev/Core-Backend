@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, isEventActive, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason11, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { roadTrip2018, roadTripLlama, roadTripTickets } from "../events/roadtrip2018.js";
@@ -12,6 +12,7 @@ import { frostnite2018, winterLlama2018 } from "../events/frostnite2018.js";
 import { firecrackerTickets, springLlama } from "../events/spring2018.js";
 import { springTickets } from "../events/spring2019.js";
 import { intoTheStormLlama } from "../events/storm2018.js";
+import { wildWestLlama, wildWestLlamaPrice } from "../events/doortodarkness.js";
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
 import { hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
@@ -196,7 +197,10 @@ const eventOffers = [
     currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: trollStashEventLlamaPrice, always: true, event: hitTheRoadFlag },
   // 10.20's Rad Llama (events/hittheroad.js), beside it; 10.10's data has its pack only as a placeholder.
   { offerId: "core_event_season10_llama", templateId: radLlama, title: "Rad Llama",
-    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: radLlamaPrice, always: true, event: hitTheRoadFlag, fromBuild: radLlamaBuild }
+    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: radLlamaPrice, always: true, event: hitTheRoadFlag, fromBuild: radLlamaBuild },
+  // 11.00's Wild West Llama (events/doortodarkness.js), on 11.01 too.
+  { offerId: "core_event_wildwest2019_llama", templateId: wildWestLlama, title: "Wild West Llama",
+    currencyType: "GameItem", currencySubType: candy, price: wildWestLlamaPrice, always: true, event: lobbySeason11 }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,

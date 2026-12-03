@@ -742,6 +742,13 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   schedules SeasonGrantsToEveryone gives are written with the season's (Season11_Feat_BundleSchedule and Season11_Feat_Bundle). Against 10.40 every file
   but `accountlevels.json`, `dailyrewards.json`, `fabricator.json` and `research.json` changes: `athena.json` (AthenaSeason11,
   its XP table of 10,000 to 80,000 a level, 157 cosmetics, the Season 11 Missions, Alter Ego and Unfused challenges).
+  11.01's (CL-9728272, Update v11.01) is `4.24.0-9728272+++Fortnite+Release-11.01` (no `Build.version`) with 11.00's full data as
+  the fifth argument. Its keyed paks are pakchunk1000 to 1006, all on the keychain. No extractor change. Against 11.00
+  `athena.json` (57 cosmetics, Season11_Feat_Bundle without Feat_Season11_HideDumpster in the build's and Core's server assets
+  paks alike, so its `careerQuests` is the extractor's 42 and nothing is carried by hand, NumSeasonLevels 1,000),
+  `characters.json`, `items.json` (Willow, JONESEE-BOT's Epic tiers gone), `collectionbook.json` (the Fortnitemares weapon
+  pages' names), `quests.json` and `objectivestats.json` (the eight S11_*_E quests) and `world.json` (the Haunted Hotel's
+  missions and zone themes) change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):
