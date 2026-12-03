@@ -1019,7 +1019,9 @@ function dailyPunchCard(session, now, punches) {
   return { tracker, itemId, list };
 }
 
-function settleDailyPunchCard(session, now = Date.now()) {
+// Also when the gameserver reads a player's athena (dedicated_server QueryProfile): CoreV2 turns a once-a-day medal off
+// for the match while that profile's card holds it, so a card from an earlier day must start over first.
+export function settleDailyPunchCard(session, now = Date.now()) {
   const punches = athenaSeason()?.punchCard?.xp?.length ?? 0;
   if (punches) dailyPunchCard(session, now, punches);
 }

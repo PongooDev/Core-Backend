@@ -4,7 +4,7 @@ import { log } from "../../../log.js";
 import { getDifficulty } from "../../../gamedata/world.js";
 import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
-import { advanceAthenaObjectives } from "../../../profiles/athena.js";
+import { advanceAthenaObjectives, settleDailyPunchCard } from "../../../profiles/athena.js";
 import { clearEndedFrostniteRun, noteFrostniteRunEnded } from "../../../events/frostnite2018.js";
 import { createNewIsland, createNewIslandFromLinkCode, deleteIsland, duplicateIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata,
   updatePlotPublishInfo } from "../../../profiles/creative.js";
@@ -223,10 +223,17 @@ function saveWorld(session, accountId, entry) {
   }
 }
 
+// The gameserver's read of a player's profile. From 11.00 its athena copy holds today's daily punch card, which the
+// server's XP events read for a once-a-day medal (CoreV2 FortQuestManager.cpp IsOnceADayAccoladeEarnedToday, #890).
+function queryServerProfile(context) {
+  lockWorldProfiles(context);
+  if (context.profileId === "athena") settleDailyPunchCard(context.session);
+}
+
 export const serverCommands = {
   // The gameserver reads and locks a player's world profiles when it registers them (profiles/locks.js); a Frostnite run
   // that ended leaves its backpack (theater1) to be emptied at the first of the two (events/frostnite2018.js).
-  QueryProfile: lockWorldProfiles,
+  QueryProfile: queryServerProfile,
 
   // The server holds a player's world profiles while they are in its zone.
   LockProfiles: lockWorldProfiles,

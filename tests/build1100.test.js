@@ -22,6 +22,7 @@ import { createProfileStore } from "../src/profiles/store.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { superchargedXpValue } from "../src/settings/store.js";
 import { hasSeasonHistory } from "../src/store/itemshop.js";
+import { serverCommands } from "../src/services/mcp/commands/server.js";
 import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.00 (Update v11.00, 15 October 2019), Chapter 2 Season 1: CL-9603448 on its own data (gamedata/9603448) and
@@ -323,6 +324,29 @@ test("11.00's once-a-day medal counts once a day", () => {
     assert.deepEqual(takeOutTodaysOnceADayAccolades(session, [popup], seasonDay), { accolades: [popup], xp: 0 }, "nothing once a day");
   });
   assert.deepEqual(withSession(v1040, (session) => takeOutTodaysOnceADayAccolades(session, [{ templateId: "Accolades:x", count: 1, oncePerDay: true, xp: 5 }])).xp, 0, "10.40 has no punch card");
+});
+
+// The gameserver turns the First Match medal off for a match while the athena copy it read holds it on the daily punch
+// card (PongooDev/CoreV2#890), so its read of athena (dedicated_server QueryProfile) starts a card from an earlier day over;
+// today's card keeps its punches, and 10.40 gets no card.
+test("11.00's server read of athena holds today's punch card: yesterday's First Match medal is gone, today's stays", () => {
+  const firstMatch = { templateId: "Accolades:AccoladeId_FirstMatchOfDay", count: 1, medal: true, oncePerDay: true, xp: 300 };
+  const cardOf = (session) => Object.values(session.profile("athena").profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
+  const serverRead = (session) => serverCommands.QueryProfile({ req: { params: { command: "QueryProfile" } }, session, profileId: "athena" });
+  withSession(v1100, (session) => {
+    session.profile("athena");
+    assert.deepEqual(punchMedals(session, [firstMatch], Date.now() - 86400000).punched, [firstMatch.templateId]);
+    assert.equal(cardOf(session).attributes.medal_punch_list[0], firstMatch.templateId);
+    serverRead(session);
+    assert.deepEqual(cardOf(session).attributes.medal_punch_list, empty10, "yesterday's card starts over");
+    assert.deepEqual(punchMedals(session, [firstMatch]).punched, [firstMatch.templateId]);
+    serverRead(session);
+    assert.deepEqual(cardOf(session).attributes.medal_punch_list, [firstMatch.templateId, ...empty10.slice(1)], "today's punch stays");
+  });
+  withSession(v1040, (session) => {
+    serverRead(session);
+    assert.equal(cardOf(session), undefined, "10.40 has no punch card");
+  });
 });
 
 // The match HUD's punch card places medals only on the profile's MedalsPunchCard:dailypunchcard (CoreV2 #837), so the
