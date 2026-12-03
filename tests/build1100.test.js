@@ -501,10 +501,11 @@ test("11.00's lobby lists Season X's and earlier modes its paks hold, on by the 
   const sword = ltmFrontEndPlaylists(v1100, { matchmakingModes: { swordFightSeasonXSquads: true } });
   assert.equal(sword.find(({ name }) => name === "Playlist_Sword_Squads")?.enabled, true, "any of the playlist's LTMs' switches turns it on");
   // 10.40's lobby is The End's black hole while the season replay is in its window, which depends on the day and on the
-  // shop config an earlier test's backend leaves set; this checks the switch with the black hole off.
+  // shop config an earlier test's backend leaves set, and The End alone just before and during it (events/eventplaylists.js
+  // eventPlaylistLock); this checks the switch with both off.
   configureEvents({ mode: "auto", theEndBlackHole: "off" });
   try {
-    assert.equal(ltmFrontEndPlaylists(v1040, settings).find(({ name }) => name === "Playlist_Gungame_Reverse")?.enabled, true);
+    assert.equal(ltmFrontEndPlaylists(v1040, { ...settings, lockEventPlaylists: false }).find(({ name }) => name === "Playlist_Gungame_Reverse")?.enabled, true);
   } finally {
     configureEvents(null);
   }
