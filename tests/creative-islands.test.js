@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { creativeRuntimeOptions, isMnemonic, linkJson, normalizeMnemonic, publicIslandPath, sanitizeFeatured, sanitizeSchedule,
+import { creativeRuntimeOptions, isMnemonic, linkJson, maxFeatured, normalizeMnemonic, publicIslandPath, sanitizeFeatured, sanitizeSchedule,
   suggestionPeriodStart } from "../src/services/links/islands.js";
 import { parseIslandPath, parsePublicIslandPath } from "../src/services/dss/dss.js";
 import { approvedCreatorsPage } from "../src/store/creators.js";
@@ -47,8 +47,11 @@ test("codes, paths and the link's shape", () => {
   assert.equal(normalizeMnemonic(" 1234 5678-9012 "), "1234-5678-9012");
   assert.equal(normalizeMnemonic("1234-5678-901"), null);
   assert.ok(isMnemonic("1234-5678-9012"));
-  assert.deepEqual(sanitizeFeatured(["1234-5678-9012", "123456789012", "x", "2222-2222-2222", "3333-3333-3333", "4444-4444-4444", "5555-5555-5555"]),
-    ["1234-5678-9012", "2222-2222-2222", "3333-3333-3333", "4444-4444-4444"]);
+  // Six featured island spaces from 10.40's hub (LinkCodeNumberToAutoLoad 0-5): a seventh code is dropped.
+  assert.deepEqual(sanitizeFeatured(["1234-5678-9012", "123456789012", "x", "2222-2222-2222", "3333-3333-3333", "4444-4444-4444", "5555-5555-5555",
+    "6666-6666-6666", "7777-7777-7777"]),
+    ["1234-5678-9012", "2222-2222-2222", "3333-3333-3333", "4444-4444-4444", "5555-5555-5555", "6666-6666-6666"]);
+  assert.equal(maxFeatured, 6);
   const owner = "0123456789abcdef0123456789abcdef";
   assert.equal(publicIslandPath(owner, "1234-5678-9012", 3), `islands/public/${owner}/1234-5678-9012/3.island`);
   assert.deepEqual(parsePublicIslandPath(`islands/public/${owner}/1234-5678-9012/3.island`), { owner, mnemonic: "1234-5678-9012", version: 3 });
@@ -119,6 +122,7 @@ test("a creator's server publishes their island; its code, its file, its author'
 
     // The featured rifts: the hotfix's CuratedLinkCodes for 7.10, nothing for 7.00.
     assert.equal((await admin(backend, "/creative/featured", { codes: ["9999-9999-9999"] })).status, 400, "not published");
+    assert.equal((await admin(backend, "/creative/featured", { codes: Array.from({ length: 7 }, () => code) })).status, 400, "six featured rifts");
     const featured = await admin(backend, "/creative/featured", { codes: [code] });
     assert.deepEqual(featured.body.featured.map((entry) => entry.mnemonic), [code]);
     const hotfix = await as(backend.port, player.token, "GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini");

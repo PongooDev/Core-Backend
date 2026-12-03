@@ -90,7 +90,7 @@ export function creativeAdminRoutes(context) {
 
   router.get("/admin/api/creative", (req, res) => res.json(overview()));
 
-  // {codes: [up to four island codes]}: the featured rifts' islands, in order.
+  // {codes: [up to maxFeatured island codes]}: the featured rifts' islands, in order.
   router.post("/admin/api/creative/featured", (req, res) => {
     const codes = Array.isArray(req.body?.codes) ? req.body.codes.filter((code) => String(code ?? "").trim()) : null;
     if (!codes) return invalid(res, "codes must be a list of island codes");

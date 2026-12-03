@@ -25,7 +25,10 @@ import { log } from "../../log.js";
 // code.
 export const islandLinkType = "Creative:Island";
 export const linksNamespace = "fn";
-export const maxFeatured = 4;
+// The hub's featured island spaces: CP_Island_GroupMaster's (10.40 CL-9380822, 11.00 CL-9603448) FortVolumeActor17-22,
+// whose UFortLevelSaveComponent::LinkCodeNumberToAutoLoad is 0-5 (7.01's hub had four). A build with fewer leaves the
+// later codes unread.
+export const maxFeatured = 6;
 export const maxTitle = 40;
 export const maxTagline = 150;
 export const maxLocale = 10;
@@ -146,10 +149,10 @@ export function createIslandLinkStore(dataDir) {
     return link;
   }
 
-  // The week's suggested islands: up to four active links picked at random as each period of the schedule starts (the
+  // The week's suggested islands: up to maxFeatured active links picked at random as each period of the schedule starts (the
   // admin panel's refresh day and hour, UTC: Friday to Friday by default). The first is the suggested island, which the
   // island code screen lists first; with no featured codes of the admin's, the featured rifts load all of them. An island
-  // switched off or unpublished during the week is replaced, and one published while fewer than four are picked joins.
+  // switched off or unpublished during the week is replaced, and one published while fewer than maxFeatured are picked joins.
   const isActive = (code) => Boolean(load().links[code] && load().links[code].active !== false);
   function suggested(now = new Date()) {
     const suggestion = load().suggestion;
@@ -274,8 +277,8 @@ export function linkJson(link, version = link.version) {
   };
 }
 
-// The hub's featured islands: the admin panel's codes, at most four (Update v7.01: "Four featured island Rifts"), in rift
-// order (the first is the hotfix's CuratedLinkCodes[0]). A code that isn't an active link is left out of the hotfix.
+// The hub's featured islands: the admin panel's codes, at most maxFeatured (Update v7.01: "Four featured island Rifts";
+// six from 10.40's hub), in rift order (the first is the hotfix's CuratedLinkCodes[0]). A code that isn't an active link is left out of the hotfix.
 export function sanitizeFeatured(list) {
   if (!Array.isArray(list)) return undefined;
   const codes = [];
