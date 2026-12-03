@@ -76,14 +76,28 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // persistentScoreId, persistentScores and requireAllTokens. 🟡 The notes give no bus fare amounts: Core's are 10 more at
 // each division they name (0, 0, 10, 20, 30, 30, 40, 50, 60, 70). Ids as Season 9's with the season's number
 // (epicgames_Arena_S10_<mode>, ARENA_S10_Division<N>); the windows begin on Season X's first day (1 August 2019).
+//
+// Chapter 2 Season 1's Arena (Core-Backend #479): 11.00 (CL-9562734, CL-9603448). Epic's "What's New for Competitive in
+// Chapter 2": "with a new Season (and Chapter!) comes a full Hype reset in Arena Mode", Squads Arena at launch and Solo
+// Arena as well (events/ltms.js: 11.00's paks make Playlist_ShowdownAlt_Squads, 58076, an Arena playlist and Trios a
+// tournament one again). Epic's Season 11 division tokens were ARENA_S11_Division<N> (players' events service downloads
+// kept by the community: LawinServer's tournament.json, bren2409/FortniteTokens), Core's naming already. 11.00's paks keep
+// Season X's ten division badges (M_UI_LeagueDivision_Badge1 to 10, T_UI_LeagueDivision_FancyIcon1 to 10). 🟡 No record of
+// Season 11's thresholds or scoring was found: Season X's ten divisions, Hype ladder, Solo scoring and bus fares serve it;
+// Squads, Core's, scales Season X's Trios to 25 teams (top 6 60, top 3 30, top 2 30, Victory Royale 60) and its
+// elimination to four members (5 each, 20 a team elimination as Solo's 20 and Trios' 21). Ids as Season X's with the
+// season's number (epicgames_Arena_S11_<mode>); the windows begin on Chapter 2's first day (15 October 2019).
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;
-// The Arena season of a build's client: 8 for 8.20 to 8.51, 9 for 9.00 to 9.41, 10 from 10.00.
-export const arenaSeasonOf = (build) => (Number(build) >= seasonXBuild ? 10 : Number(build) >= season9Build ? 9 : 8);
-export const arenaSeasons = [8, 9, 10];
+const season11Build = 9562734;
+// The Arena season of a build's client: 8 for 8.20 to 8.51, 9 for 9.00 to 9.41, 10 for 10.00 to 10.40, 11 from 11.00.
+export const arenaSeasonOf = (build) => (Number(build) >= season11Build ? 11 : Number(build) >= seasonXBuild ? 10 : Number(build) >= season9Build ? 9 : 8);
+export const arenaSeasons = [8, 9, 10, 11];
+// Seasons whose divisions and scoring are fixed (Season X's and 11's), not the admin panel's Season 8 and 9 settings.
+export const hasFixedArena = (season) => season >= 10;
 export const hypeScoreId = "Hype";
-const modeSizes = { Solo: 1, Duos: 2, Trios: 3 };
+const modeSizes = { Solo: 1, Duos: 2, Trios: 3, Squads: 4 };
 // Hype to leave each division, cumulative; the Champion League's is the largest int32 (it has no next division; the client
 // reads the field as an int). The first six are the admin panel's Arena tab's setting (settings arenaDivisionHype, #423),
 // these the defaults.
@@ -93,8 +107,8 @@ export const divisionThresholds = [...defaultArenaDivisionHype, noNextDivision];
 export const divisionThresholdsOf = (settingsValue = currentSettings()) => [...arenaDivisionHypeValue(settingsValue?.arenaDivisionHype), noNextDivision];
 // Season X's Hype to leave Divisions 1 to 9 (Epic's v10.00 patch notes).
 export const seasonXDivisionHype = [500, 1000, 1500, 2000, 3000, 4500, 6500, 10000, 14000];
-// A season's thresholds: Season X's own, Seasons 8's and 9's the settings'.
-export const seasonThresholdsOf = (season, settingsValue = currentSettings()) => (season === 10 ? [...seasonXDivisionHype, noNextDivision] : divisionThresholdsOf(settingsValue));
+// A season's thresholds: Season X's own (Season 11's too), Seasons 8's and 9's the settings'.
+export const seasonThresholdsOf = (season, settingsValue = currentSettings()) => (hasFixedArena(season) ? [...seasonXDivisionHype, noNextDivision] : divisionThresholdsOf(settingsValue));
 // The scoring in force (the admin panel's Arena tab's setting arenaScoring, #423; the defaults for none or a bad one): the
 // bus fare of each division, the points of a team elimination, and for each mode the placement tiers [N, points] a place of
 // N or better earns, the first the win's.
@@ -112,8 +126,15 @@ export const seasonXScoring = {
   eliminationPoints: { Solo: 20, Trios: 7 },
   placementTiers: { Solo: [[1, 60], [5, 30], [15, 30], [25, 60]], Trios: [[1, 60], [2, 30], [4, 30], [8, 60]] }
 };
-// A season's scoring: Season X's own, Seasons 8's and 9's the settings'.
-export const seasonScoringOf = (season, settingsValue = currentSettings()) => (season === 10 ? seasonXScoring : arenaScoringOf(settingsValue));
+// Season 11's scoring (🟡 Season X's Solo and bus fares; Squads Core's, above).
+export const season11Scoring = {
+  busFares: seasonXScoring.busFares,
+  eliminationPoints: { Solo: seasonXScoring.eliminationPoints.Solo, Squads: 5 },
+  placementTiers: { Solo: seasonXScoring.placementTiers.Solo, Squads: [[1, 60], [2, 30], [3, 30], [6, 60]] }
+};
+const fixedScoring = { 10: seasonXScoring, 11: season11Scoring };
+// A season's scoring: Season X's and 11's own, Seasons 8's and 9's the settings'.
+export const seasonScoringOf = (season, settingsValue = currentSettings()) => fixedScoring[season] ?? arenaScoringOf(settingsValue);
 const eliminationPointsOf = (scoring, mode) => (typeof scoring.eliminationPoints === "number" ? scoring.eliminationPoints : scoring.eliminationPoints[mode] ?? 0);
 const defaultScoring = arenaScoringOf({ arenaScoring: defaultArenaScoring });
 export const divisionBusFares = defaultScoring.busFares;
@@ -121,9 +142,9 @@ export const placementTiers = defaultScoring.placementTiers;
 export const matchPlayedStat = "MATCH_PLAYED_STAT";
 // The client shows 99 one-point elimination tiers as "each elimination" (0x1579620).
 const eliminationTiers = 99;
-const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z", 10: "2019-08-01T00:00:00.000Z" };
+const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z", 10: "2019-08-01T00:00:00.000Z", 11: "2019-10-15T00:00:00.000Z" };
 const noEnd = "9999-12-31T23:59:59.000Z";
-// The Arena windows' length in whole hours, from the season's first build's release (8.20's, 9.00's, 10.00's) to FDateTime's last
+// The Arena windows' length in whole hours, from the season's first build's release (8.20's, 9.00's, 10.00's, 11.00's) to FDateTime's last
 // day: every event window Core serves to a build of the season is shorter, as each begins later
 // (tournaments/showdown.js showdownRuntimeOptions, #425).
 const windowHoursOf = (season) => Math.floor((Date.parse(noEnd) - Date.parse(arenaBeginsOf[season])) / 3600000);
@@ -338,10 +359,10 @@ export const arenaModeOf = (playlistId, build) => {
 // ArenaPlaylistImages repo, its "Season 8" folder, which holds all three: Solo4 and Duo4 there are byte-identical to the two
 // above, and Trios existed only in Season X, so the folder's label isn't evidence of a Season 8 or 9 tile). On Epic's CDN,
 // checked 2026-12-01: 200, image/png, 167,969 bytes, the hash in its name the file's SHA-1.
-// Later seasons' (for builds Core doesn't serve an Arena on; same folder, each checked 2026-12-01: 200, SHA-1 matches):
-// Season 11's 11BR_Arena_ModeTiles_Solo_ModeTile-1024x512-6cee09d7bcf82ce3f32ca7c77ca04948121ce617.jpg, _Duos-1024x512-
-// a431d8587eb87ad5630eada21b60bca9874d116a.jpg and _Squad_ModeTile-1024x512-c543a187ce733be5ee9f6d17bfb74fb1f2e15f4a.jpg, and
-// Season 12's 12BR_Arena_Solo_ModeTile-1024x512-f0ecee555f69c65e8a0eace05372371bebcb050f.jpg, _Duos_ModeTile-1024x512-
+// Season 11's (#479; same folder, each checked 2026-12-01: 200, SHA-1 matches): 11BR_Arena_ModeTiles_Solo_ModeTile and
+// _Squad_ModeTile serve 11.00's Solo and Squads (season11ArenaTileImages); its _Duos-1024x512-
+// a431d8587eb87ad5630eada21b60bca9874d116a.jpg has no 11.00 mode. Later seasons' (for builds Core doesn't serve an Arena
+// on): Season 12's 12BR_Arena_Solo_ModeTile-1024x512-f0ecee555f69c65e8a0eace05372371bebcb050f.jpg, _Duos_ModeTile-1024x512-
 // cbd3591ad3f947abc96302dfa987252838877dd5.jpg and _Trios_ModeTile-1024x512-0de17721b00d08e2922af6449e6cf001177a36e2.jpg, all
 // under the same Fortnite%2Ffortnite-game%2Ftournaments%2F path.
 export const arenaTileImages = {
@@ -350,7 +371,13 @@ export const arenaTileImages = {
   Trios: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2FArena_ModeSelect_Generic_Trio-1024x512-d8c7af4f62cb1206a2e0820e4ff90923eea0bd76.png"
 };
 
-const arenaTileOf = (mode, build) => (Number.parseInt(versionOf(build) ?? "", 10) >= 10 ? arenaTileImages[mode] : undefined);
+export const season11ArenaTileImages = {
+  Solo: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2F11BR_Arena_ModeTiles_Solo_ModeTile-1024x512-6cee09d7bcf82ce3f32ca7c77ca04948121ce617.jpg",
+  Squads: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Ftournaments%2F11BR_Arena_ModeTiles_Squad_ModeTile-1024x512-c543a187ce733be5ee9f6d17bfb74fb1f2e15f4a.jpg"
+};
+
+const arenaTileOf = (mode, build) => (arenaSeasonOf(build) >= 11 ? season11ArenaTileImages[mode]
+  : Number.parseInt(versionOf(build) ?? "", 10) >= 10 ? arenaTileImages[mode] : undefined);
 
 // The content page's tournamentinformation entries for the Arena events (services/content/pages.js), by their
 // displayDataId: the lobby's division panel and the details screen are UFortShowdownDetailView's, whose colours come from

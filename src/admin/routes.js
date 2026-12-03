@@ -87,7 +87,7 @@ import { showItemImages } from "../services/portal/images.js";
 import { defaultInGameRuleset, defaultRuleset, displayColorFields, displayTextFields, leaderboardOf, matchesInWindow, maxQualifierPlaces, maxWindows,
   rulesets, scoringOf, statusOf, tournamentPlaylists, windowsOf } from "../tournaments/store.js";
 import { currentShowdownEvent, customShowdownImages, showdownBuild, showdownColors, showdownImagePath, showdownImageSlots } from "../tournaments/showdown.js";
-import { arenaLtms, arenaSeason, arenaSeasons, seasonThresholdsOf, seasonXScoring } from "../tournaments/arena.js";
+import { arenaLtms, arenaSeason, arenaSeasons, hasFixedArena, seasonScoringOf, seasonThresholdsOf } from "../tournaments/arena.js";
 import { payEvent, payoutLines, settleEvent, unknownPayoutItems } from "../tournaments/payouts.js";
 import { createWinterRoyale, winterRoyaleFirstDay, winterRoyaleRegions } from "../tournaments/winterroyale.js";
 
@@ -2913,10 +2913,10 @@ export function adminRoutes(context) {
     return unknown.length ? `No build has ${[...new Set(unknown)].join(", ")}: a prize can't give it.` : null;
   };
   // The Arena tab (Core-Backend #423, tournaments/arena.js): a season's Arena players by Hype (Season 8's, or Season 9's or
-  // Season X's with ?season=9 or 10 or a body's season, #442, #462), their reset, and the Hype each division takes to leave
-  // (Seasons 8's and 9's setting; Season X's are Epic's v10.00 patch notes', fixed).
+  // Season X's or Season 11's with ?season=9, 10 or 11 or a body's season, #442, #462, #479), their reset, and the Hype each
+  // division takes to leave (Seasons 8's and 9's setting; Season X's are Epic's v10.00 patch notes', fixed, as Season 11's).
   const leagues = (open, contender, champion) => [...Array(open).fill("Open League"), ...Array(contender).fill("Contender League"), ...Array(champion).fill("Champion League")];
-  const arenaLeaguesOf = (season) => (season === 10 ? leagues(4, 3, 3) : leagues(3, 3, 1));
+  const arenaLeaguesOf = (season) => (hasFixedArena(season) ? leagues(4, 3, 3) : leagues(3, 3, 1));
   const arenaSeasonAsked = (req) => {
     const asked = Number(req.query?.season ?? req.body?.season ?? arenaSeason);
     return arenaSeasons.includes(asked) ? asked : null;
@@ -2936,9 +2936,9 @@ export function adminRoutes(context) {
       // The setting (Seasons 8's and 9's), whichever season is listed.
       hypeToLeave: arenaDivisionHypeValue(s.arenaDivisionHype),
       maxHypeToLeave: maxArenaDivisionHype,
-      // Season X's divisions and scoring are Epic's (tournaments/arena.js), not the settings below.
-      fixed: season === 10,
-      ...(season === 10 ? { seasonScoring: seasonXScoring } : {}),
+      // Season X's and 11's divisions and scoring are fixed (tournaments/arena.js), not the settings below.
+      fixed: hasFixedArena(season),
+      ...(hasFixedArena(season) ? { seasonScoring: seasonScoringOf(season) } : {}),
       // The scoring (settings arenaScoring): victory points and top-N placement tiers for each mode, the points of an
       // elimination, and each division's bus fare.
       scoring: arenaScoringValue(s.arenaScoring),

@@ -1,0 +1,90 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { hasLtm, ltmFrontEndPlaylists } from "../src/events/ltms.js";
+import { arenaEvents, arenaMatchPoints, arenaPlayerOf, arenaSeasonOf, arenaTicket, arenaTournamentInformation, createArenaStore, hasArena,
+  seasonXDivisionHype } from "../src/tournaments/arena.js";
+import { eventsDownload } from "../src/tournaments/eventsservice.js";
+
+// Chapter 2 Season 1's Arena (Core-Backend #479, tournaments/arena.js): 11.00 (both CLs) serves Solo and Squads with their
+// own Season 11 Hype (a full reset), Season X's ten divisions, apart from Season X's record.
+const v1040 = "9380822";
+const season11 = ["9562734", "9603448"];
+const modes = ["arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
+
+function withArena(run) {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-arena11-"));
+  try {
+    return run(createArenaStore(dataDir));
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+}
+
+test("11.00 has Chapter 2 Season 1's Arena: Solo and Squads, no Duos or Trios; 10.40 keeps Season X's Solo and Trios", () => {
+  for (const build of season11) {
+    assert.ok(hasArena(build), build);
+    assert.equal(arenaSeasonOf(build), 11, build);
+    assert.deepEqual(modes.map((id) => hasLtm(id, build)), [true, false, false, true], build);
+    assert.ok(!ltmFrontEndPlaylists(build, {}).some(({ name }) => /^Playlist_ShowdownAlt_/.test(name)), "the events service's tiles");
+  }
+  assert.equal(arenaSeasonOf(v1040), 10);
+  assert.deepEqual(modes.map((id) => hasLtm(id, v1040)), [true, false, true, false]);
+});
+
+test("Season 11's events: epicgames_Arena_S11_*, ten divisions from 15 October 2019, a full squad's scoring", () => {
+  for (const build of season11) {
+    const { events, templates } = arenaEvents(build, { gameId: "Fortnite" }, {});
+    assert.deepEqual(events.map((event) => event.eventId), ["epicgames_Arena_S11_Solo", "epicgames_Arena_S11_Squads"], build);
+    const [, squads] = events;
+    assert.equal(squads.beginTime, "2019-10-15T00:00:00.000Z");
+    assert.deepEqual(squads.eventWindows.map((window) => window.metadata.ThresholdToAdvanceDivision), [...seasonXDivisionHype, 2147483647]);
+    assert.deepEqual(squads.eventWindows.map((window) => window.eventWindowId).slice(0, 2), ["Arena_S11_Division1_Squads", "Arena_S11_Division2_Squads"]);
+    assert.deepEqual(squads.eventWindows[9].requireAllTokens, ["ARENA_S11_Division10"]);
+    assert.equal(templates.length, 20);
+    const squads1 = templates.find((template) => template.eventTemplateId === "eventTemplate_Arena_S11_Division1_Squads");
+    assert.equal(squads1.playlistId, "Playlist_ShowdownAlt_Squads");
+    assert.deepEqual(squads1.scoringRules[0].rewardTiers, [{ keyValue: 1, pointsEarned: 60 }, { keyValue: 2, pointsEarned: 30 }, { keyValue: 3, pointsEarned: 30 }, { keyValue: 6, pointsEarned: 60 }]);
+    assert.equal(squads1.scoringRules[1].rewardTiers[0].pointsEarned, 5);
+    const solo3 = templates.find((template) => template.eventTemplateId === "eventTemplate_Arena_S11_Division3_Solo");
+    assert.deepEqual(solo3.scoringRules[2].rewardTiers, [{ keyValue: 1, pointsEarned: -10 }]);
+  }
+  assert.deepEqual(arenaEvents(season11[1], { gameId: "Fortnite" }, { matchmakingModes: { arenaSquads: false } }).events.map((event) => event.eventId),
+    ["epicgames_Arena_S11_Solo"], "a hidden mode has no event");
+});
+
+test("Season 11's Hype is its own: a player's Season X Hype doesn't carry over, and their Season 11 matches count", () => withArena((store) => {
+  assert.equal(arenaMatchPoints("Squads", 0, { place: 2, teamKills: 4 }, {}, 11), 30 + 30 + 60 + 4 * 5);
+  assert.equal(arenaMatchPoints("Squads", 9, { place: 20, teamKills: 0 }, {}, 11), -70);
+
+  store.record("ann", { matchId: "x1", points: 9000 }, 10);
+  store.record("ann", { matchId: "c1", points: 2100 }, 11);
+  assert.deepEqual([store.get("ann", 11).hype, store.get("ann", 11).division], [2100, 4], "Contender I at 2000");
+  assert.equal(store.get("ann", 10).hype, 9000);
+  assert.deepEqual(arenaPlayerOf(store.get("ann", 11), 11).tokens, ["ARENA_S11_Division2", "ARENA_S11_Division3", "ARENA_S11_Division4", "ARENA_S11_Division5"]);
+
+  const download = eventsDownload("ann", season11[1], { region: "NAE", platform: "Windows" }, new Date(), undefined, "Fortnite", store);
+  assert.deepEqual(download.player.persistentScores, { Hype: 2100 });
+  assert.ok(download.player.tokens.includes("ARENA_S11_Division5"));
+  assert.ok(download.events.some((event) => event.eventId === "epicgames_Arena_S11_Squads"));
+}));
+
+test("a Season 11 ticket: Season 11's event, a held window, and a full squad for Squads", () => {
+  const build = season11[1];
+  const record = { hype: 600, division: 1 };
+  const code = (ticket) => arenaTicket({ build, settingsValue: {}, ...ticket }).error?.code?.split(".").pop() ?? null;
+  assert.equal(arenaTicket({ build, settingsValue: {}, playlistId: 58076, tournamentId: "epicgames_Arena_S11_Squads", windowId: "Arena_S11_Division2_Squads", partySize: 4, record }).rank, 1);
+  assert.equal(code({ playlistId: 58076, tournamentId: "epicgames_Arena_S11_Squads", partySize: 3, record }), "wrong_number_of_event_players");
+  assert.equal(code({ playlistId: 58078, tournamentId: "epicgames_Arena_S11_Trios", partySize: 3, record }), "invalid_tournament_id", "Trios is a tournament playlist again");
+  assert.equal(code({ playlistId: 58074, tournamentId: "epicgames_Arena_S10_Solo", partySize: 1, record }), "invalid_tournament_id");
+});
+
+test("the content page's Season 11 Arena entries: Epic's Season 11 Solo and Squad tiles", () => {
+  const entries = arenaTournamentInformation(season11[1], undefined, {});
+  assert.deepEqual(entries.map((entry) => entry.tournament_display_id), ["epicgames_Arena_S11_Solo", "epicgames_Arena_S11_Squads"]);
+  assert.match(entries[0].playlist_tile_image, /11BR_Arena_ModeTiles_Solo_ModeTile-1024x512-6cee09d7bcf82ce3f32ca7c77ca04948121ce617\.jpg$/);
+  assert.match(entries[1].playlist_tile_image, /11BR_Arena_ModeTiles_Squad_ModeTile-1024x512-c543a187ce733be5ee9f6d17bfb74fb1f2e15f4a\.jpg$/);
+  assert.equal(entries[1].title_line_2, "Squads");
+});

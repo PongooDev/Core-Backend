@@ -1893,12 +1893,20 @@ export const ltms = [
   // tagged Athena.Playlist.Arena.Trios), and Duos left the Arena (🟡 the patch notes of 10.00 to 10.40 name no Duos Arena,
   // though Epic's content page of 13 October 2019 still has an arena_duos tile). 10.00 to 10.40 serve Season X's events, ten
   // divisions and Hype (tournaments/arena.js).
-  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1040], seasons: [8, 9, 10], arena: true, defaultOn: true,
-    teams: "100 Teams × 1", description: "Seasons 8, 9 and X's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, Season X's ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
+  // Chapter 2 Season 1 (Core-Backend #479): Epic's "What's New for Competitive in Chapter 2" (October 2019): a full Hype
+  // reset, Squads Arena at launch and Solo Arena too. 11.00's paks (CL-9603448) agree: Playlist_ShowdownAlt_Solo (58074) and
+  // _Squads (58076, MaxTeamSize 4, bEnforceFullSquadInUI) are "Arena" with the DivisionLoading screen, while _Trios (58078)
+  // is back to "Tournament" with ShowdownLoading. Its _Duos (58075) still reads "Arena", as it did on 10.00 to 10.40 without
+  // a Duos Arena; 🟡 no source puts Duos in the Arena at Chapter 2's launch (Epic's Season 11 tile set has a Duos tile, from
+  // later in the season), so 11.00 serves Solo and Squads. 11.00 serves Season 11's events and Hype (tournaments/arena.js).
+  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1100], seasons: [8, 9, 10, 11], arena: true, defaultOn: true,
+    teams: "100 Teams × 1", description: "Seasons 8, 9, X and Chapter 2 Season 1's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, from Season X ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
   { id: "arenaDuos", name: "Arena (Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
   { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1040], seasons: [10], arena: true, defaultOn: true,
     teams: "33 Teams × 3", description: "Season X's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 7.40's)." },
+  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1100], seasons: [11], arena: true, defaultOn: true,
+    teams: "25 Teams × 4", description: "Chapter 2 Season 1's Arena in squads, for full squads (Playlist_ShowdownAlt_Squads, 11.00's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
   // ShowdownLoading and ShowdownScoringHUD, full parties; 8.30's to 8.51's are 8.20's; 8.51's add the tag Athena.Playlist.Tournament), the Season 8 cups' (Update v8.20's

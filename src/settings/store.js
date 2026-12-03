@@ -97,8 +97,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "floorIsLavaSquads", "floorIsLavaDuos", "floorIsLavaSolo", "sniperShootoutSeason8Duos", "sniperShootoutSeason8Squads", "goingGreenSquads",
   "airRoyaleDuos", "foodFightDeepFried", "endgame", "endgame48", "endgame64", "unvaulting",
   // Season 8's Arena (8.20 to 8.51, Core-Backend #423, tournaments/arena.js): its Solo and Duos tiles in the mode select;
-  // Season X's Trios (10.00 on, #462).
-  "arenaSolo", "arenaDuos", "arenaTrios",
+  // Season X's Trios (10.00 on, #462); Chapter 2 Season 1's Squads (11.00, #479).
+  "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads",
   // 9.00's (CL-6337466) 50v50 and Update v9.00's rotation: Trios, Solid Gold and One Shot; 9.01's Wick's Bounty; 9.10's
   // rotations (Sniper Shootout, Unvaulted, Close Encounters) and Team Rumble; 9.20's Sword Fight; 9.21's Horde Rush; 9.30's
   // 14 Days of Summer modes and Content Update v9.30 #3's rotation.
@@ -156,8 +156,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "teamRumbleSeasonX",
   // 11.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in its shipped lobby.
   "teamRumbleSeason11",
-  // The Arena's tiles (Core-Backend #423, #462): shown until an admin hides one.
-  "arenaSolo", "arenaDuos", "arenaTrios"];
+  // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
+  "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
 export const matchmakingModesRevision = 1;
 // The Hype each Arena division takes to leave, cumulative (Core-Backend #423, tournaments/arena.js): Divisions I to VI; the
 // Champion League (VII) has no next division. 🟡 Core's guesses from community records of Season 8 (#420).

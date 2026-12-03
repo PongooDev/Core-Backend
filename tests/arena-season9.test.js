@@ -182,7 +182,7 @@ test("9.01 over HTTP: the download, an Arena ticket and a match's Hype go to Sea
     // The admin Arena tab lists and resets a season's players.
     const tab9 = await get(backend.port, "/admin/api/arena?season=9");
     assert.equal(tab9.status, 200, JSON.stringify(tab9.body));
-    assert.deepEqual([tab9.body.season, tab9.body.seasons], [9, [8, 9, 10]]);
+    assert.deepEqual([tab9.body.season, tab9.body.seasons], [9, [8, 9, 10, 11]]);
     assert.deepEqual(tab9.body.players.map((row) => [row.displayName, row.hype]), [["ArenaNine", 27]]);
     assert.deepEqual((await get(backend.port, "/admin/api/arena")).body.players.map((row) => [row.displayName, row.hype]), [["ArenaNine", 130]], "Season 8 by default");
     assert.equal((await get(backend.port, "/admin/api/arena?season=7")).status, 400);

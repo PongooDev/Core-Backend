@@ -9972,21 +9972,23 @@ Each starts active; quests the account already has are left as they are.`, {
           }, "ghost")));
     }
 
-    // Season X's divisions and scoring (Epic's v10.00 patch notes, #462), shown, not edited.
+    // Season X's divisions and scoring (Epic's v10.00 patch notes, #462) and Chapter 2 Season 1's (#479), shown, not edited.
     function seasonXPanel(data) {
       const sc = data.seasonScoring;
       const line = (mode) => `${mode}: Victory Royale ${sc.placementTiers[mode][0][1]}, ` + sc.placementTiers[mode].slice(1).map(([upTo, points]) => `top ${upTo} ${points}`).join(", ")
         + `, ${sc.eliminationPoints[mode]} an elimination`;
       return el("section", { class: "panel", style: "margin-top:16px;" },
-        el("div", { class: "panel-head" }, el("h2", { text: "Season X divisions and scoring" })),
-        el("div", { class: "note", text: "Epic's own numbers from the v10.00 patch notes, so they aren't edited here (the settings below the season picker are Seasons 8's and 9's). The notes say only where the bus fare goes up (Divisions 3, 4, 5, 7, 8, 9 and 10): the amounts are Core's." }),
+        el("div", { class: "panel-head" }, el("h2", { text: `${seasonTitle(data.season)} divisions and scoring` })),
+        el("div", { class: "note", text: data.season === 11
+          ? "Chapter 2 Season 1 reset Hype; its own numbers aren't recorded, so it keeps Season X's ten divisions, Solo scoring and bus fares. The Squads scoring is Core's, scaled from Season X's Trios. Not edited here (the settings below the season picker are Seasons 8's and 9's)."
+          : "Epic's own numbers from the v10.00 patch notes, so they aren't edited here (the settings below the season picker are Seasons 8's and 9's). The notes say only where the bus fare goes up (Divisions 3, 4, 5, 7, 8, 9 and 10): the amounts are Core's." }),
         el("div", { style: "display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;" },
           ...data.divisions.map((division) => chip(`Division ${division.division} (${division.league}): ${division.hypeToLeave === null ? "top" : `leave at ${fmt(division.hypeToLeave)}`}, bus fare ${sc.busFares[division.division - 1]}`, ""))),
         ...Object.keys(sc.placementTiers).map((mode) => el("div", { class: "muted", style: "margin-top:8px;", text: line(mode) })));
     }
 
-    // The Arena (tournaments/arena.js): Season 8's (8.20 to 8.51), Season 9's (9.00 to 9.41, #442) or Season X's (10.00 on,
-    // #462) players by Hype, their reset, and the Hype each division takes to leave (Core's guesses from #420, Seasons 8's
+    // The Arena (tournaments/arena.js): Season 8's (8.20 to 8.51), Season 9's (9.00 to 9.41, #442), Season X's (10.00 to
+    // 10.40, #462) or Chapter 2 Season 1's (11.00, #479) players by Hype, their reset, and the Hype each division takes to leave (Core's guesses from #420, Seasons 8's
     // and 9's; Season X's Epic's). Its tiles are switched on the Matchmaking tab.
     async function showArena() {
       const season = state.arenaSeason ?? 8;
@@ -10018,7 +10020,7 @@ Each starts active; quests the account already has are left as they are.`, {
             }, "ghost"))),
         el("section", { class: "panel" },
           el("div", { class: "panel-head" }, el("h2", { text: "Modes" })),
-          el("div", { class: "note", text: "The Arena has a tile in the game's mode select for each mode below: Season 8's (Solo, Duos) on 8.20 to 8.51, Season 9's (Solo, Duos) on 9.00 to 9.41, Season X's (Solo, Trios) on 10.00 on. Each season keeps its own Hype and divisions; the season picked above is the one listed and reset here. Show or hide a mode on the Matchmaking tab: a hidden mode has no event in the events download, no tile and no ticket." }),
+          el("div", { class: "note", text: "The Arena has a tile in the game's mode select for each mode below: Season 8's (Solo, Duos) on 8.20 to 8.51, Season 9's (Solo, Duos) on 9.00 to 9.41, Season X's (Solo, Trios) on 10.00 to 10.40, Chapter 2 Season 1's (Solo, Squads) on 11.00. Each season keeps its own Hype and divisions; the season picked above is the one listed and reset here. Show or hide a mode on the Matchmaking tab: a hidden mode has no event in the events download, no tile and no ticket." }),
           el("div", { style: "display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;" },
             ...data.modes.map((mode) => chip(`${mode.name}: ${mode.shown ? "shown" : "hidden"}`, mode.shown ? "good" : "warn")))),
         ...(data.fixed ? [seasonXPanel(data)] : []),
