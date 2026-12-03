@@ -4,6 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import zlib from "node:zlib";
 import { certUserAgent, clientToken, dedicatedServerToken, del, get, openTunnel, post, request, send, startBackend, userLogin } from "./helpers.js";
 
 // Battle Royale's global chat (Core-Backend #238), in every build's DefaultGame.ini; 6.20 keeps it in UFortChatManager (#344).
@@ -229,6 +230,69 @@ test("an older build is never given a newer build's ClientSettings.Sav, and a bu
     // Deleting the file deletes it for every build.
     assert.equal((await raw(backend.port, "DELETE", `${base}/ClientSettings.Sav`, token, undefined, build50)).status, 204);
     for (const agent of [build32, build33, build41, build50]) await served(agent, null);
+  } finally {
+    backend.close();
+  }
+});
+
+// 10.31 and later upload the record compressed: "ECFD", 63001, 1, the record's size, then the record as a zlib stream.
+const compressed = (record) => {
+  const head = Buffer.alloc(16);
+  head.write("ECFD", 0, "latin1");
+  head.writeUInt32LE(63001, 4);
+  head.writeUInt32LE(1, 8);
+  head.writeUInt32LE(record.length, 12);
+  return Buffer.concat([head, zlib.deflateSync(record)]);
+};
+
+test("a compressed ClientSettings.Sav names its build too, so 11.00 and 10.40 each keep their own (Core-Backend #483)", async () => {
+  const backend = await startBackend();
+  try {
+    const { token, accountId } = await userLogin(backend.port, "ChapterTwoPlayer");
+    const base = `/fortnite/api/cloudstorage/user/${accountId}`;
+    const sha1 = (data) => crypto.createHash("sha1").update(data).digest("hex");
+    const build1031 = agentOf("10.31", 8723043);
+    const build1040 = agentOf("10.40", 9380822);
+    const build1100 = agentOf("11.00", 9562734);
+    const build1100b = agentOf("11.00", 9603448);
+    const read = (agent) => raw(backend.port, "GET", `${base}/ClientSettings.Sav`, token, undefined, agent);
+    async function served(agent, data) {
+      const listed = (await listAs(backend.port, base, token, agent)).filter((file) => file.filename === "ClientSettings.Sav");
+      if (!data) {
+        assert.deepEqual(listed, [], "nothing listed");
+        assert.equal((await read(agent)).status, 404);
+        return;
+      }
+      assert.equal(listed.length, 1);
+      assert.equal(listed[0].hash, sha1(data));
+      assert.equal(listed[0].length, data.length);
+      assert.ok((await read(agent)).body.equals(data), "read back as listed");
+    }
+
+    const of1040 = compressed(settingsOf(9380822, "++Fortnite+Release-10.40", "LocalizedCategory"));
+    assert.equal((await raw(backend.port, "PUT", `${base}/ClientSettings.Sav`, token, of1040, build1040)).status, 204);
+    // 11.00 has none of its own yet: it gets the older build's, as on Epic's. 10.31 gets none of 10.40's.
+    await served(build1100, of1040);
+    await served(build1031, null);
+
+    // 11.00 saves its own; 10.40 is never given it and keeps its file, and 11.00 keeps its own after 10.40 saves again.
+    const of1100 = compressed(settingsOf(9562734, "++Fortnite+Release-11.00", "PushToTalk"));
+    assert.equal((await raw(backend.port, "PUT", `${base}/ClientSettings.Sav`, token, of1100, build1100)).status, 204);
+    await served(build1100, of1100);
+    await served(build1040, of1040);
+    const of1040b = compressed(settingsOf(9380822, "++Fortnite+Release-10.40", "LockerEmote1"));
+    assert.equal((await raw(backend.port, "PUT", `${base}/ClientSettings.Sav`, token, of1040b, build1040)).status, 204);
+    await served(build1040, of1040b);
+    await served(build1100, of1100);
+    await served(build1031, null);
+    // The other 11.00 changelist, with none of its own, gets the last older build's.
+    await served(build1100b, of1040b);
+    assert.deepEqual(fs.readdirSync(path.join(backend.dataDir, "accounts", accountId, "clientsettings")).sort(), ["9380822.Sav", "9562734.Sav"]);
+
+    // A compressed file whose stream is broken names no build: every build gets it, as before.
+    const broken = Buffer.concat([of1100.subarray(0, 16), crypto.randomBytes(200)]);
+    assert.equal((await raw(backend.port, "PUT", `${base}/ClientSettings.Sav`, token, broken, build1031)).status, 204);
+    await served(build1031, broken);
   } finally {
     backend.close();
   }

@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import express from "express";
 import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
@@ -396,22 +397,33 @@ export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox,
 // their defaults again.
 const clientSettingsName = "clientsettings.sav";
 const isClientSettings = (filename) => filename.toLowerCase() === clientSettingsName;
+// From 10.31 at the latest (10.10's file is still plain; 10.31's, CL-8723043, isn't) the user cloud OSS compresses the
+// file before it uploads it ("MCP: File compression: 251.32kB => 9.17kB", 11.00 CL-9562734): the magic "ECFD", 63001,
+// 1, the record's size, then the record as one zlib stream. The record's header is read through it, or the file names no
+// build and every build is given it, as all of 10.31 to 11.00's were (Core-Backend #483: 11.00 was given the 10.x file
+// another build saved last, and its reader, which takes a TextProperty's FText with 4.24's extra culture-invariant flag,
+// read 10.x's next property name as a string length: "String is too large (Size: 1633906508, Max: 2048)", 1633906508
+// being "Loca" of LocalizedCategory, and its settings went to their defaults; then the older build was given 11.00's).
 const recordMagic = 0xF057217E;
 const headerLength = 18;
-export function clientSettingsBuilder(data) {
-  if (!Buffer.isBuffer(data) || data.length < headerLength || data.readUInt32LE(0) !== recordMagic) return null;
-  const changelist = data.readUInt32LE(14) & 0x7FFFFFFF;
-  return changelist > 0 ? changelist : null;
-}
-function fileBuilder(file) {
-  const handle = fs.openSync(file, "r");
+const compressedMagic = 0x44464345;
+const compressedHeaderLength = 16;
+function settingsRecord(data) {
+  if (data.length < compressedHeaderLength || data.readUInt32LE(0) !== compressedMagic) return data;
   try {
-    const data = Buffer.alloc(headerLength);
-    return clientSettingsBuilder(data.subarray(0, fs.readSync(handle, data, 0, headerLength, 0)));
-  } finally {
-    fs.closeSync(handle);
+    return zlib.inflateSync(data.subarray(compressedHeaderLength), { maxOutputLength: 64 * 1024 * 1024 });
+  } catch {
+    return Buffer.alloc(0);
   }
 }
+export function clientSettingsBuilder(data) {
+  if (!Buffer.isBuffer(data)) return null;
+  const record = settingsRecord(data);
+  if (record.length < headerLength || record.readUInt32LE(0) !== recordMagic) return null;
+  const changelist = record.readUInt32LE(14) & 0x7FFFFFFF;
+  return changelist > 0 ? changelist : null;
+}
+const fileBuilder = (file) => clientSettingsBuilder(fs.readFileSync(file));
 function writeFile(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(`${file}.tmp`, data);
