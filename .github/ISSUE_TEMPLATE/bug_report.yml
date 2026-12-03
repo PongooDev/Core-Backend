@@ -79,6 +79,7 @@ body:
         - "10.40"
         - "11.00"
         - "11.01"
+        - "11.10"
         - Not about a build (admin panel, launcher sign-in...)
         - Other (say which below)
     validations:
