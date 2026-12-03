@@ -293,7 +293,7 @@ test("the full locker's styles: every style of every build's cosmetics, taken ba
     assert.deepEqual(fullLockerState(profile, session.profile("profile0").profile).styles, { owned: tokens.size, total: tokens.size });
     assert.equal(grantLockerStyles(session), 0, "once");
     // The style worn doesn't change, and no token waits for a cosmetic.
-    assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat1"] }]);
+    assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat3", "Mat1"] }]);
     assert.equal(profile.coreVariantTokens, undefined);
     session.commit();
     for (const profileId of ["athena", "profile0"]) store.save(session.profile(profileId).profile);
@@ -301,7 +301,7 @@ test("the full locker's styles: every style of every build's cosmetics, taken ba
   // On 6.02 both wear what they like; a build without styles is sent its own cosmetics as before.
   for (const name of ["later", "original"]) {
     as(v602, store, name, (session) => {
-      assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat1"] }], name);
+      assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat3", "Mat1"] }], name);
       assert.deepEqual(variantsOf(session, ghostPortal), [{ channel: "Particle", active: "Particle0", owned: ["Particle0", "Particle2", "Particle1"] }]);
     });
     as(v18, store, name, (session) => {
@@ -320,7 +320,7 @@ test("the full locker's styles: every style of every build's cosmetics, taken ba
     assert.deepEqual(profile.coreGrantedStyles, [purpleGlow.toLowerCase()], name);
     assert.equal(removeLockerStyles(session), purple ? 0 : 1, name);
     assert.deepEqual(profile.coreGrantedStyles, []);
-    assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: purple ? ["Mat0", "Mat2", "Mat1"] : ["Mat0", "Mat2"] }], name);
+    assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: purple ? ["Mat0", "Mat2", "Mat3", "Mat1"] : ["Mat0", "Mat2", "Mat3"] }], name);
     assert.equal(heldOf(session, ghostPortal), undefined, "the panel's back bling goes");
     assert.equal(fullLockerState(profile, session.profile("profile0").profile).granted, 0);
     assert.equal(removeLockerStyles(session), 0);
@@ -390,7 +390,7 @@ test("the admin panel's Grant full locker unlocks every style, counts them, and 
       const channel = itemOf(full602, token.cosmetic).attributes.variants.find((entry) => entry.channel === token.channel);
       assert.ok(channel.owned.includes(token.variant), id);
     }
-    assert.deepEqual(itemOf(full602, skullTrooper).attributes.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat1"] }]);
+    assert.deepEqual(itemOf(full602, skullTrooper).attributes.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat3", "Mat1"] }]);
     assert.deepEqual(itemOf(full602, ghostPortal).attributes.variants, [{ channel: "Particle", active: "Particle0", owned: ["Particle0", "Particle2", "Particle1"] }]);
     // A 1.8 client (no styles in its files): the cosmetics of its build, each one's level, seen and favourite as before.
     const full18 = await athenaOf(backend.port, player, v18);
@@ -434,7 +434,7 @@ test("an account an admin marked is an original owner: the Purple Glow at the lo
   panel.commit();
   store.save(panel.profile("athena").profile);
   as(v602, store, "marked", (session) => {
-    assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2"] }]);
+    assert.deepEqual(variantsOf(session, skullTrooper), [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat3"] }]);
     assert.deepEqual(variantsOf(session, ghostPortal), [{ channel: "Particle", active: "Particle0", owned: ["Particle0", "Particle2"] }]);
     assert.deepEqual(session.profile("athena").profile.coreOriginalOwner, []);
   });
@@ -469,8 +469,8 @@ test("the admin panel's original owner mark: off by default, it gives the Purple
     assert.equal(marked.status, 200);
     assert.deepEqual([marked.body.originalOwnerChange.changed, marked.body.originalOwnerChange.given, marked.body.originalOwnerChange.taken], [true, [purpleGlow], []]);
     assert.deepEqual(marked.body.originalOwnerChange.originalOwner, { season: 1, original: true, marked: true, shopBuild: null, shopVersion: null, shopSeason: null });
-    assert.deepEqual(marked.body.originalOwnerChange.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat1"] }]);
-    assert.deepEqual(itemOf(await athenaOf(backend.port, player, v602), skullTrooper).attributes.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat1"] }]);
+    assert.deepEqual(marked.body.originalOwnerChange.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat3", "Mat1"] }]);
+    assert.deepEqual(itemOf(await athenaOf(backend.port, player, v602), skullTrooper).attributes.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat3", "Mat1"] }]);
     assert.deepEqual([(await mark(true)).body.originalOwnerChange.changed, (await mark(true)).body.originalOwnerChange.given], [false, []]);
     // An original owner's style isn't taken off by hand: it would come back at the next login.
     const off = await post(backend.port, `${base}/styles`, undefined, { build: v602, templateId: skullTrooper, styles: [{ channel: "ClothingColor", tags: ["Mat1"] }], remove: true });
@@ -479,7 +479,7 @@ test("the admin panel's original owner mark: off by default, it gives the Purple
     // Off again: the Purple Glow goes, and the next login doesn't bring it back.
     const unmarked = await mark(false);
     assert.deepEqual([unmarked.body.originalOwnerChange.changed, unmarked.body.originalOwnerChange.taken], [true, [purpleGlow]]);
-    assert.deepEqual(itemOf(await athenaOf(backend.port, player, v602), skullTrooper).attributes.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2"] }]);
+    assert.deepEqual(itemOf(await athenaOf(backend.port, player, v602), skullTrooper).attributes.variants, [{ channel: "ClothingColor", active: "Mat0", owned: ["Mat0", "Mat2", "Mat3"] }]);
   } finally {
     backend.close();
   }
