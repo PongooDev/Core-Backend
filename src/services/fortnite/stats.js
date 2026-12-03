@@ -5,7 +5,7 @@ import { isServerAccountName } from "../../accounts/password.js";
 import { sendError } from "../../errors.js";
 import { playlistNameOfId } from "../../events/ltms.js";
 import { seasonNumber } from "../../profiles/seasons.js";
-import { windowEnd, windows } from "../../stats/store.js";
+import { isTimeStat, windowEnd, windows } from "../../stats/store.js";
 import { allowsHosting, defaultHostingIps, requestAddress } from "../../network.js";
 
 // The playlists Battle Royale's stats screen shows (Balance/DataTables/LeaderboardStats: "<stat>_pc_m0_p<n>"): solo,
@@ -166,14 +166,17 @@ export function statsRoutes({ tokens, stats, accounts, settings }) {
   // 8.00's leaderboard Global Wins tab (Core-Backend #402) asks GET /fortnite/api/statsv2/leaderboards/<stat>
   // (br_placetop1_keyboardmouse_m0_playlist_defaultsolo/duo/squad). Epic's answer (FortniteEndpointsDocumentation
   // StatsProxyService/Stats/Leaderboard.md) is {entries: [{account, value}], maxSize: 1000}, the best first. Core's is
-  // the accounts with more than 0 of the stat in their career, the same values the query above answers.
+  // the accounts with more than 0 of the stat in their career, the same values the query above answers. A course time
+  // (The Combine's crucible_time*, 10.40+: its global leaderboard, crucible_timeoverall_<input>_m0_playlist_crucible_solo)
+  // ranks the fastest first.
   router.get("/fortnite/api/statsv2/leaderboards/:leaderboardName", requireAuth(tokens), (req, res) => {
     const { leaderboardName } = req.params;
     const maxSize = 1000;
+    const order = isTimeStat(leaderboardName) ? -1 : 1;
     const entries = accounts.list()
       .map(({ id }) => ({ account: id, value: statsV2(id, [leaderboardName])[leaderboardName] ?? 0 }))
       .filter(({ value }) => value > 0)
-      .sort((a, b) => b.value - a.value || a.account.localeCompare(b.account))
+      .sort((a, b) => order * (b.value - a.value) || a.account.localeCompare(b.account))
       .slice(0, maxSize);
     res.json({ entries, maxSize });
   });
@@ -186,7 +189,10 @@ export function statsRoutes({ tokens, stats, accounts, settings }) {
   // ReportCrucibleStatsRaw (0x11BE2E0) a Blueprint's TMap<FString, int64>. The body (0x5393F0) is
   // {timestamp, appId, stats: [{ownerId, stats: {<stat>: number}}]}, POSTed to /api/stats/<appId> ("fortnite"); the
   // answer's body is never read (0x53A750 logs only the result), so 🟡 Core answers 204. Stats v2 above then answers
-  // the uploaded stats by name.
+  // the uploaded stats by name. From 10.40 The Combine's server uploads each improved course time the same way
+  // (AFortAthenaMutator_Crucible::UploadStats, 11.00 CL-9562734 0x14324F0, after TriggerCourseFinish) for the account
+  // RegisterParticipant (0x1426E70) recorded, which also reads the times back through statsv2/query for the course's
+  // best times.
   // The upload goes out with the server's "Client" credential, not "DedicatedServer": 9.30 0x640240 looks up the
   // literal "Client" (initializer 0xE3170) in the service's permissions and 0x65A5C0 queues the request on that
   // client's token (CoreV2 #730's host log, Core-Backend #450: 403 missing_permission). Epic's servers had their own

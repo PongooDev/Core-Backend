@@ -26,7 +26,7 @@ test("a gameserver's stats ingestion upload answers 204 and the stats come back 
       { ownerId: friend.accountId, stats: { [bestScore]: 800 } },
       { ownerId: "0123456789abcdef0123456789abcdef", stats: { [bestScore]: 5 } }
     ])).status, 204);
-    // A worse score keeps the best; any other stat takes the latest.
+    // A worse score keeps the best, and a slower course time the faster one.
     assert.equal((await upload(dedicated, [{ ownerId: player.accountId, stats: { [bestScore]: 300, [courseTime]: 99000 } }])).status, 204);
 
     backend.close();
@@ -45,7 +45,7 @@ test("a gameserver's stats ingestion upload answers 204 and the stats come back 
 
     const account = await send({ host: "127.0.0.1", port: backend.port, path: `/fortnite/api/statsv2/account/${player.accountId}`,
       headers: { Authorization: `bearer ${again.token}` } });
-    assert.equal(account.body.stats[courseTime], 99000);
+    assert.equal(account.body.stats[courseTime], 95000);
     assert.ok(!("junk" in account.body.stats));
   } finally {
     backend.close();
@@ -72,6 +72,47 @@ test("a gameserver's Client credential and server account upload from a Trusted 
     const account = await send({ host: "127.0.0.1", port: backend.port, path: `/fortnite/api/statsv2/account/${player.accountId}`,
       headers: { Authorization: `bearer ${player.token}` } });
     assert.equal(account.body.stats[bestScore], 3100);
+  } finally {
+    backend.close();
+  }
+});
+
+// Core-Backend #481: 11.00's (CL-9603448) The Combine uploads each improved course time (UploadStats after
+// TriggerCourseFinish), reads the player's 18 times back through statsv2/query when it registers them, and the course's
+// global leaderboard asks GET /fortnite/api/statsv2/leaderboards/crucible_timeoverall_<input>_m0_playlist_crucible_solo.
+test("The Combine's course times keep each player's fastest and rank the fastest first", async () => {
+  const backend = await startBackend();
+  try {
+    const agent = "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.00-CL-9603448";
+    const runner = await userLogin(backend.port, "CombineRunner");
+    const rival = await userLogin(backend.port, "CombineRival");
+    const idle = await userLogin(backend.port, "CombineIdle");
+    const dedicated = await dedicatedServerToken(backend.port);
+    const overall = "crucible_timeoverall_keyboardmouse_m0_playlist_crucible_solo";
+    const zone1 = "crucible_timezone1_keyboardmouse_m0_playlist_crucible_solo";
+    const upload = (ownerId, stats) => post(backend.port, "/api/stats/fortnite", dedicated,
+      { timestamp: Math.floor(Date.now() / 1000), appId: "fortnite", stats: [{ ownerId, stats }] });
+
+    assert.equal((await upload(runner.accountId, { [overall]: 141250, [zone1]: 30100 })).status, 204);
+    assert.equal((await upload(rival.accountId, { [overall]: 98400 })).status, 204);
+    // A slower run, and a time of 0, leave the fastest.
+    assert.equal((await upload(runner.accountId, { [overall]: 150000, [zone1]: 0 })).status, 204);
+    assert.equal((await upload(runner.accountId, { [overall]: 120500 })).status, 204);
+
+    const headers = (token) => ({ "User-Agent": agent, Authorization: `bearer ${token}` });
+    const board = await send({ host: "127.0.0.1", port: backend.port, path: `/fortnite/api/statsv2/leaderboards/${overall}`, headers: headers(runner.token) });
+    assert.equal(board.status, 200);
+    assert.deepEqual(board.body, { entries: [{ account: rival.accountId, value: 98400 }, { account: runner.accountId, value: 120500 }], maxSize: 1000 });
+
+    const payload = JSON.stringify({ appId: "fortnite", startDate: 0, endDate: 9223372036854775807,
+      owners: [runner.accountId, idle.accountId], stats: [overall, zone1, "crucible_timezone2_keyboardmouse_m0_playlist_crucible_solo"] });
+    const query = await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/statsv2/query",
+      headers: { ...headers(dedicated), "Content-Type": "application/json", "Content-Length": Buffer.byteLength(payload) } }, payload);
+    assert.equal(query.status, 200);
+    assert.deepEqual(query.body.map(({ accountId, stats }) => ({ accountId, stats })), [
+      { accountId: runner.accountId, stats: { [overall]: 120500, [zone1]: 30100 } },
+      { accountId: idle.accountId, stats: {} }
+    ]);
   } finally {
     backend.close();
   }

@@ -20,6 +20,13 @@ import { readJson, writeJson } from "../json-file.js";
 // ingested holds the stats a 9.20+ gameserver uploads by their stats v2 names (services/fortnite/stats.js,
 // statsingestion): Horde Rush's best score and the Crucible's course times.
 
+// The Combine's course times (10.40+, Playlist_Crucible_Solo): crucible_timeoverall_<input>_m0_playlist_crucible_solo
+// and crucible_timezone1-5_*, in milliseconds, where the lower is the better. 11.00 (CL-9562734)
+// AFortAthenaMutator_Crucible::TriggerCourseFinish (0x1430CF0) takes a run as the best only below the best so far, its
+// UploadStats (0x14324F0) uploads RawBestTime only above CrucibleMinValidStatScoreMilliseconds (0 by default), and
+// InsertLocalScoreIntoLeaderboard (0x141F660) keeps the lower of a player's entry and their new time.
+export const isTimeStat = (name) => String(name).startsWith("crucible_time");
+
 // The places each playlist's stats count besides wins (Balance/DataTables/LeaderboardStats, the stats screen's tabs):
 // solo top 10 and 25, duo top 5 and 12, squad top 3 and 6. A place counts toward every one it is within, a win too.
 // 1.10's table has no 50v50 (playlist 11) rows: its matches count their wins, kills, time and score, shown nowhere.
@@ -179,11 +186,15 @@ export function createStatsStore(dataDir) {
 
     // A gameserver's upload for one account, {<stat>: number}. 🟡 Epic's service aggregated each stat as configured on
     // its side, which the exe doesn't name: a *_bestscore_* stat keeps the highest value uploaded (Horde Rush's
-    // GetPlayerBestScore reads it back), any other the latest.
+    // GetPlayerBestScore reads it back), a course time (isTimeStat) the lowest above 0, any other the latest.
     ingest(accountId, uploaded) {
       const stats = load(accountId);
       for (const [name, value] of Object.entries(uploaded)) {
         const previous = stats.ingested[name];
+        if (isTimeStat(name)) {
+          if (value > 0) stats.ingested[name] = previous > 0 ? Math.min(previous, value) : value;
+          continue;
+        }
         stats.ingested[name] = name.includes("_bestscore_") && previous !== undefined ? Math.max(previous, value) : value;
       }
       writeJson(file(accountId), stats);
