@@ -300,8 +300,10 @@ export function sanitizeFeatured(list) {
 //   had no Enter Code. With nothing published the array is emptied. A server reads the array as it starts, so a change
 //   reaches the servers started after it.
 // - PublishingEnabledForWhitelistedAccounts (+0x5B0): the island menu's Publish Island row shows when it and the player's
-//   AFortPlayerControllerAthena::bIsAllowedToPublish are set (UFortCreativePublishOptions, 0x308BA3B). The gameserver sets
-//   the second for an enabled Support-A-Creator creator (links.js /core/api/creative/publishing).
+//   AFortPlayerControllerAthena::bIsAllowedToPublish are set (UFortCreativePublishOptions, 0x308BA3B); from 10.40 the menu
+//   shows Epic's Creative FAQ button instead while either isn't (10.40 +0x908, 11.00 +0x9B0; links.js). The gameserver
+//   sets the second for an enabled Support-A-Creator creator or an account the admin lets publish (links.js
+//   /core/api/creative/publishing).
 // - bEnableIslandCheckpoints (+0x5F8): its Backup Island and Restore rows (0x308BA94).
 // - bEnableIslandCodeEntryOnCuratedPortal (+0xE6): the featured rifts' Enter Code (Update v7.01: "Featured Island Rifts ...
 //   also give access to 'Enter Code'"); a player's own rift keeps the build's setting.

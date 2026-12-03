@@ -10375,8 +10375,8 @@ Each starts active; quests the account already has are left as they are.`, {
           }, "primary"),
           el("datalist", { id: "creative-publish-accounts" }, accountsList.map((account) => el("option", { value: account.displayName })))),
         view.publishers.length
-          ? el("p", { class: "note", style: "margin:10px 0 0;", text: `Can publish in game: ${view.publishers.map((p) => `${p.displayName ?? p.accountId} (${p.code})`).join(", ")}.` })
-          : el("p", { class: "note", style: "margin:10px 0 0;", text: "Nobody can publish in game yet: give players a Support-A-Creator code (Shop page)." }));
+          ? el("p", { class: "note", style: "margin:10px 0 0;", text: `Can publish in game: ${view.publishers.map((p) => `${p.displayName ?? p.accountId} (${p.code ?? "allowed by the admin"})`).join(", ")}.` })
+          : el("p", { class: "note", style: "margin:10px 0 0;", text: "Nobody can publish in game yet: give players a Support-A-Creator code (Shop page), or allow a player on their Creative tab (Players page)." }));
 
       const linkRow = (link) => {
         const title = el("input", { class: "field", value: link.title, maxlength: 40, style: "width:180px;" });
@@ -10443,10 +10443,20 @@ Each starts active; quests the account already has are left as they are.`, {
       const importBar = el("div", { class: "actions", style: "gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px;" },
         btn("Import an island file", () => importFile.click(), "primary small"), importFile,
         el("span", { class: "muted", style: "font-size:12px;", text: "A .coreisland file exported from any Core backend (here, or by the player in Core Launcher's Islands page) becomes a new island in the player's first free slot of its type: one never saved, or reset. It must come from the newest build this backend knows or an older one." }));
+      // Whether the player may publish islands in game (Core-Backend #482): a Support-A-Creator code of theirs, or the admin's
+      // leave (settings creativePublishAccounts).
+      const publishingBar = (player) => el("div", { class: "actions", style: "gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;" },
+        player.canPublish ? chip("Can publish in game", "good") : chip("Can't publish in game"),
+        el("span", { class: "muted", style: "font-size:12px;", text: player.creatorCode
+          ? `Their Support-A-Creator code ${player.creatorCode} lets them publish.${player.publishingAllowed ? " You allow it too." : ""}`
+          : player.publishingAllowed ? "No Support-A-Creator code: you allow them to publish (their islands carry their display name)."
+          : "No Support-A-Creator code: allow them to publish, or give them a code (Shop page). You can always publish their islands from the Creative page." }),
+        btn(player.publishingAllowed ? "Stop allowing publishing" : "Allow publishing", () => act(api(`/admin/api/accounts/${a.id}/creative/publishing`, { allowed: !player.publishingAllowed }),
+          player.publishingAllowed ? "Publishing no longer allowed (a creator code still allows it)" : "Publishing allowed: from the player's next Creative match").then(render), "ghost small"));
       const render = (player) => {
         if (!player || state.account?.id !== a.id) return;
         if (!player.islands.length) {
-          holder.replaceChildren(el("div", { class: "empty", text: "No Creative islands: an account gets them on 7.00 and later once it may play Creative." }), importBar);
+          holder.replaceChildren(el("div", { class: "empty", text: "No Creative islands: an account gets them on 7.00 and later once it may play Creative." }), publishingBar(player), importBar);
           return;
         }
         const run = (path, body, message, method) => act(api(`/admin/api/accounts/${a.id}/creative/${path}`, body, method), message).then(render);
@@ -10504,7 +10514,8 @@ Each starts active; quests the account already has are left as they are.`, {
                   }, "ghost small")))))))) : null);
         };
         holder.replaceChildren(
-          el("p", { class: "note", style: "margin:0;", text: `${player.canPublish ? "This player has a Support-A-Creator code, so they can publish islands in game." : "No Support-A-Creator code: this player can't publish in game (you can from the Creative page)."} A restore is refused while a server has the island loaded; it takes effect the next time the island loads.` }),
+          publishingBar(player),
+          el("p", { class: "note", style: "margin:0;", text: `A restore is refused while a server has the island loaded; it takes effect the next time the island loads.` }),
           importBar,
           ...player.islands.map(islandCard));
       };

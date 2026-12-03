@@ -84,10 +84,10 @@ test("a creator's server publishes their island; its code, its file, its author'
     const refused = await create(server);
     assert.deepEqual([refused.status, refused.body.errorCode], [403, "errors.com.epicgames.links.creator_name_required"]);
     assert.deepEqual((await get(backend.port, `/core/api/creative/publishing/${player.accountId}`, server)).body,
-      { accountId: player.accountId, allowed: false, creatorName: null });
+      { accountId: player.accountId, allowed: false, creatorName: null, source: null });
     assert.equal((await admin(backend, "/creators", { account: "IslandCreator", code: "EditKing" })).status, 200);
     assert.deepEqual((await get(backend.port, `/core/api/creative/publishing/${player.accountId}`, server)).body,
-      { accountId: player.accountId, allowed: true, creatorName: "EditKing" });
+      { accountId: player.accountId, allowed: true, creatorName: "EditKing", source: "creator" });
 
     const other = await userLogin(backend.port, "SomeoneElse488");
     assert.equal((await create(other.token)).status, 403, "another account can't publish for them");
@@ -144,6 +144,47 @@ test("a creator's server publishes their island; its code, its file, its author'
     assert.equal((await as(backend.port, other.token, "GET", `/links/api/fn/mnemonic/${code}`)).status, 404);
     assert.deepEqual((await admin(backend, "/creative")).body.featured, []);
     assert.equal(fs.existsSync(path.join(backend.dataDir, "creative", "public", player.accountId, code)), false);
+  } finally {
+    await backend.close();
+  }
+});
+
+test("the admin lets a player without a creator code publish: the server's answer, 10.40's CreateLink and the admin views (#482)", async () => {
+  const backend = await startBackend();
+  try {
+    const { player, plotItemId, server } = await savedIsland(backend, "Publisher482", "the 10.40 island");
+    const publishing = async () => (await get(backend.port, `/core/api/creative/publishing/${player.accountId}`, server)).body;
+    // 10.40's (CL-9380822) server publishes with its own agent; the route is the same for every build from 7.10.
+    const create = () => as(backend.port, server, "POST", `/links/api/fn/author/${player.accountId}`, { agent: agentOf("9380822", "10.40"),
+      body: JSON.stringify({ linkType: "Creative:Island", metadata: { title: "Zone Wars 482", tagline: "", locale: "en", islandType: "CreativePlot:temperate_medium",
+        _sourcePath: `islands/personal/${player.accountId}/${plotItemId}.island` } }), headers: { "Content-Type": "application/json" } });
+    assert.deepEqual(await publishing(), { accountId: player.accountId, allowed: false, creatorName: null, source: null });
+    assert.equal((await create()).status, 403);
+    let view = (await admin(backend, `/accounts/${player.accountId}/creative`)).body;
+    assert.deepEqual([view.canPublish, view.creatorCode, view.publishingAllowed], [false, null, false]);
+
+    assert.equal((await admin(backend, `/accounts/${player.accountId}/creative/publishing`, { allowed: "yes" })).status, 400);
+    view = (await admin(backend, `/accounts/${player.accountId}/creative/publishing`, { allowed: true })).body;
+    assert.deepEqual([view.canPublish, view.creatorCode, view.publishingAllowed], [true, null, true]);
+    assert.deepEqual(await publishing(), { accountId: player.accountId, allowed: true, creatorName: "Publisher482", source: "admin" });
+    assert.deepEqual((await admin(backend, "/creative")).body.publishers, [{ accountId: player.accountId, code: null, displayName: "Publisher482" }]);
+    const made = await create();
+    assert.equal(made.status, 200, JSON.stringify(made.body));
+    assert.deepEqual([made.body.creatorName, made.body.metadata.title, made.body.linkType], ["Publisher482", "Zone Wars 482", "Creative:Island"]);
+    assert.ok(isMnemonic(made.body.mnemonic));
+
+    // A creator code wins the name; the admin's leave taken back leaves the code's.
+    assert.equal((await admin(backend, "/creators", { account: "Publisher482", code: "Pub482" })).status, 200);
+    assert.deepEqual(await publishing(), { accountId: player.accountId, allowed: true, creatorName: "Pub482", source: "creator" });
+    view = (await admin(backend, `/accounts/${player.accountId}/creative/publishing`, { allowed: false })).body;
+    assert.deepEqual([view.canPublish, view.creatorCode, view.publishingAllowed], [true, "Pub482", false]);
+    assert.deepEqual((await admin(backend, "/creative")).body.publishers, [{ accountId: player.accountId, code: "Pub482", displayName: "Publisher482" }]);
+    // Neither: refused again.
+    const creators = (await admin(backend, "/creators")).body.creators ?? [];
+    for (const creator of creators.filter((entry) => entry.code === "Pub482")) {
+      assert.equal((await admin(backend, `/creators/${creator.id}`, undefined, "DELETE")).status, 200);
+    }
+    assert.deepEqual(await publishing(), { accountId: player.accountId, allowed: false, creatorName: null, source: null });
   } finally {
     await backend.close();
   }

@@ -14,7 +14,7 @@ import { defaultRocketLaunch, sanitizeRocketLaunch } from "../events/rocketlaunc
 import { defaultSeason4Flags, sanitizeSeason4Flags } from "../events/season4flags.js";
 import { defaultDatedFlags, sanitizeDatedFlags } from "../events/datedflags.js";
 import { defaultStormDestruction, sanitizeStormDestruction } from "../events/stormdestruction.js";
-import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, withLegacyNames } from "../store/creators.js";
+import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, sanitizePublishAccounts, withLegacyNames } from "../store/creators.js";
 import { defaultGiftingFriendDays, giftingFriendDaysValue } from "../store/gifting.js";
 import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
 import { regionPingServers } from "../matchmaking/qos.js";
@@ -274,6 +274,9 @@ const defaults = {
   creators: [],
   creatorPayoutPercent: defaultPayoutPercent,
   creatorTwitchPrimePacks: true,
+  // Creative island publishing (PongooDev/Core-Backend#482, services/links/links.js publisherOf): the account ids the
+  // admin panel lets publish in game without a Support-A-Creator code (an enabled creator with an account may anyway).
+  creativePublishAccounts: [],
   // 6.10's Events tab (tournaments/showdown.js): hide it while no in-game tournament is listed. Off by default, which
   // leaves the tab as the game ships it.
   hideEmptyEventsTab: false,
@@ -904,7 +907,8 @@ export function createSettingsStore(dataDir) {
     arenaScoring: arenaScoringValue(defaultArenaScoring),
     serverLimits: JSON.parse(JSON.stringify(defaults.serverLimits)),
     bots: { ...defaults.bots, modes: defaultBotModes(), modeCounts: {}, fillLobby: {}, noCustomMatchBots: true },
-    creators: []
+    creators: [],
+    creativePublishAccounts: []
   };
 
   if (file && fs.existsSync(file)) {
@@ -949,6 +953,7 @@ export function createSettingsStore(dataDir) {
       settings.cheatAccounts = cheatAccounts(loaded.cheatAccounts) ?? [];
       settings.creators = sanitizeCreators(loaded.creators) ?? withLegacyNames([], sanitizeCreatorNames(loaded.creatorNames) ?? []);
       delete settings.creatorNames;
+      settings.creativePublishAccounts = sanitizePublishAccounts(loaded.creativePublishAccounts) ?? [];
       settings.creatorPayoutPercent = payoutPercentValue(loaded.creatorPayoutPercent) ?? defaultPayoutPercent;
       settings.creatorTwitchPrimePacks = loaded.creatorTwitchPrimePacks !== false;
       settings.hideEmptyEventsTab = loaded.hideEmptyEventsTab === true;
@@ -1068,6 +1073,7 @@ export function createSettingsStore(dataDir) {
         battleRoyaleRewards: JSON.parse(JSON.stringify(settings.battleRoyaleRewards)),
         cheatAccounts: [...settings.cheatAccounts],
         creators: (settings.creators ?? []).map((creator) => ({ ...creator })),
+        creativePublishAccounts: [...(settings.creativePublishAccounts ?? [])],
         battleRoyaleNewsEnabled: typeof settings.battleRoyaleNewsEnabled === "boolean" ? settings.battleRoyaleNewsEnabled : undefined,
         battleRoyaleNews: settings.battleRoyaleNews ? { ...settings.battleRoyaleNews } : undefined,
         loginMessage: settings.loginMessage ? { ...settings.loginMessage } : undefined,
@@ -1139,6 +1145,7 @@ export function createSettingsStore(dataDir) {
       settings.cheats = cheatMode(partial.cheats) ?? settings.cheats;
       settings.cheatAccounts = cheatAccounts(partial.cheatAccounts) ?? settings.cheatAccounts;
       if (partial.creators !== undefined) settings.creators = sanitizeCreators(partial.creators) ?? settings.creators ?? [];
+      settings.creativePublishAccounts = sanitizePublishAccounts(partial.creativePublishAccounts) ?? settings.creativePublishAccounts ?? [];
       // The old way (config.json's creatorNames, scripts): the creators without an account become these names.
       const legacyNames = sanitizeCreatorNames(partial.creatorNames);
       if (legacyNames) settings.creators = withLegacyNames(settings.creators, legacyNames);

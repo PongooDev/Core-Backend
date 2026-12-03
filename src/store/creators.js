@@ -134,6 +134,20 @@ export const creatorNames = (settingsValue = settingsProvider()) => enabledCreat
 export const creatorByCode = (code, settingsValue = settingsProvider()) =>
   enabledCreators(settingsValue).find((creator) => sameCode(creator.code, code)) ?? null;
 
+// The accounts the admin panel lets publish Creative islands in game without a creator code of their own (settings
+// creativePublishAccounts, PongooDev/Core-Backend#482; services/links/links.js publisherOf): account ids, without bad
+// ones or the same one twice; undefined when it isn't a list.
+export const maxPublishAccounts = 500;
+export function sanitizePublishAccounts(list) {
+  if (!Array.isArray(list)) return undefined;
+  const ids = [];
+  for (const entry of list) {
+    const id = typeof entry === "string" ? entry.trim().toLowerCase() : "";
+    if (accountIdPattern.test(id) && !ids.includes(id) && ids.length < maxPublishAccounts) ids.push(id);
+  }
+  return ids;
+}
+
 // The enabled code a name is, as the panel spells it, or null.
 export const creatorNamed = (name, settingsValue = settingsProvider()) => creatorByCode(name, settingsValue)?.code ?? null;
 

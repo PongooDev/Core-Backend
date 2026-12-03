@@ -80,8 +80,12 @@ export function creativeAdminRoutes(context) {
         return { mnemonic: code, title: link?.title ?? null, active: Boolean(link && link.active !== false) };
       }) })),
     creativeFeatures: Array.isArray(settings.get().creativeFeatures) ? settings.get().creativeFeatures : (context.config?.creativeFeatures ?? []),
-    publishers: enabledCreators(settings.get()).filter((creator) => creator.accountId)
-      .map((creator) => ({ accountId: creator.accountId, code: creator.code, displayName: nameOf(creator.accountId) }))
+    // Who may publish in game (services/links/links.js publisherOf): the enabled creators with an account, then the
+    // accounts the admin lets publish (settings creativePublishAccounts), each once.
+    publishers: [...enabledCreators(settings.get()).filter((creator) => creator.accountId).map((creator) => creator.accountId),
+      ...(settings.get().creativePublishAccounts ?? [])]
+      .filter((accountId, index, all) => all.indexOf(accountId) === index && nameOf(accountId))
+      .map((accountId) => ({ accountId, code: publisherOf(accountId, settings.get())?.code ?? null, displayName: nameOf(accountId) }))
   });
 
   router.get("/admin/api/creative", (req, res) => res.json(overview()));
@@ -281,12 +285,31 @@ export function creativeAdminRoutes(context) {
     }
     return { account, plotItemId };
   }
-  const playerView = (account) => ({ accountId: account.id, displayName: account.displayName,
-    canPublish: Boolean(publisherOf(account.id, settings.get())), islands: islandsOf(account.id) });
+  // canPublish: whether the player may publish in game; creatorCode: their enabled Support-A-Creator code (which lets
+  // them); publishingAllowed: the admin's own leave (settings creativePublishAccounts).
+  const playerView = (account) => {
+    const creator = enabledCreators(settings.get()).find((entry) => entry.accountId === account.id);
+    return { accountId: account.id, displayName: account.displayName, canPublish: Boolean(publisherOf(account.id, settings.get())),
+      creatorCode: creator?.code ?? null, publishingAllowed: (settings.get().creativePublishAccounts ?? []).includes(account.id.toLowerCase()),
+      islands: islandsOf(account.id) };
+  };
 
   router.get("/admin/api/accounts/:accountId/creative", (req, res) => {
     const found = target(req, res, false);
     if (found) res.json(playerView(found.account));
+  });
+
+  // {allowed}: the admin lets the player publish islands in game without a Support-A-Creator code, or takes that leave
+  // back (a creator code still lets them). A Creative server asks as the player joins, so it counts from their next match.
+  router.post("/admin/api/accounts/:accountId/creative/publishing", (req, res) => {
+    const found = target(req, res, false);
+    if (!found) return;
+    if (typeof req.body?.allowed !== "boolean") return invalid(res, "allowed is true or false");
+    const id = found.account.id.toLowerCase();
+    const others = (settings.get().creativePublishAccounts ?? []).filter((entry) => entry !== id);
+    settings.update({ creativePublishAccounts: req.body.allowed ? [...others, id] : others });
+    log("Creative", `the admin ${req.body.allowed ? "lets" : "no longer lets"} ${found.account.displayName} publish islands in game`);
+    res.json(playerView(found.account));
   });
 
   // `build`: the changelist of the game that wrote the copied save (dss.js storeIsland), null for an uploaded file.

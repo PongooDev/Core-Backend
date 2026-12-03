@@ -27,14 +27,24 @@ import { islandLinkType, linkJson, maxTagline, maxTitle, normalizeMnemonic } fro
 // _sourcePath, the player's island file on the DSS (islands/personal/<owner>/<plot>.island), whose last save becomes the
 // published copy here, as the game's own publish uploaded the island to its public path.
 
-// Who may publish: an enabled creator with an account, their creator code the link's creatorName.
-export const publisherOf = (accountId, settingsValue) => enabledCreators(settingsValue).find((creator) => creator.accountId === accountId) ?? null;
+// Who may publish (PongooDev/Core-Backend#482): an enabled creator with an account, their creator code the link's
+// creatorName; or an account the admin panel lets publish (settings creativePublishAccounts: 🟡 Core's whitelist, as the
+// client's UFortRuntimeOptions::PublishingEnabledForWhitelistedAccounts names Epic's), whose links name its display name.
+// {accountId, code (null for the whitelist), source "creator" or "admin"}, or null.
+export function publisherOf(accountId, settingsValue) {
+  const creator = enabledCreators(settingsValue).find((entry) => entry.accountId === accountId);
+  if (creator) return { accountId, code: creator.code, source: "creator" };
+  const id = String(accountId ?? "").toLowerCase();
+  return (settingsValue?.creativePublishAccounts ?? []).includes(id) ? { accountId, code: null, source: "admin" } : null;
+}
 
 const sourcePattern = /^islands\/personal\/([0-9a-f]{32})\/([A-Za-z0-9-]{1,64})\.island$/i;
 
-export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir }) {
+export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, accounts }) {
   const router = express.Router();
   const settingsValue = () => settings?.get?.();
+  // The name a publisher's links carry: their creator code, else their display name.
+  const creatorNameOf = (publisher) => publisher?.code ?? accounts?.get?.(publisher?.accountId)?.displayName ?? null;
   const noLink = (res, mnemonic) => sendError(res, 404, "errors.com.epicgames.links.no_active_version", `Sorry, the link ${mnemonic} could not be found`, [String(mnemonic)]);
   const activeLink = (mnemonic) => {
     const link = islandLinks?.get(mnemonic);
@@ -61,8 +71,8 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir }
     const { accountId } = req.params;
     if (!self(req, res, accountId)) return;
     const publisher = publisherOf(accountId, settingsValue());
-    if (!publisher) {
-      return sendError(res, 403, "errors.com.epicgames.links.creator_name_required", "Publishing an island needs a Support-A-Creator code");
+    if (!publisher || !creatorNameOf(publisher)) {
+      return sendError(res, 403, "errors.com.epicgames.links.creator_name_required", "Publishing an island needs a Support-A-Creator code or the admin's leave to publish");
     }
     const body = req.body && typeof req.body === "object" ? req.body : {};
     const metadata = body.metadata && typeof body.metadata === "object" ? body.metadata : {};
@@ -80,7 +90,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir }
       return sendError(res, 400, "errors.com.epicgames.validation.validation_failed", `An island's title is 3 to ${maxTitle} characters`);
     }
     const link = islandLinks.publish({
-      accountId, creatorName: publisher.code, plotItemId: source[2], islandType: String(metadata.islandType || plot.templateId),
+      accountId, creatorName: creatorNameOf(publisher), plotItemId: source[2], islandType: String(metadata.islandType || plot.templateId),
       title, tagline: String(metadata.tagline ?? "").slice(0, maxTagline), locale: String(metadata.locale ?? ""), contents
     });
     res.json(linkJson(link));
@@ -99,13 +109,19 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir }
     sendError(res, 405, "errors.com.epicgames.common.method_not_allowed", `${req.method} isn't a links service operation`);
   });
 
-  // 🟡 Core's own: whether the account may publish, which the gameserver asks as a player comes into a Creative match
-  // (AFortPlayerControllerAthena::bIsAllowedToPublish, which 7.10's island menu shows Publish Island for, with
-  // UFortRuntimeOptions' PublishingEnabledForWhitelistedAccounts, 0x308BA3B; the server code that set it is stripped).
+  // 🟡 Core's own: whether the account may publish, which the gameserver asks as the player's MCP profiles are set up
+  // (AFortPlayerControllerAthena::bIsAllowedToPublish; the server code that set it is stripped). The island menu shows
+  // Publish for it with UFortRuntimeOptions' PublishingEnabledForWhitelistedAccounts (the hotfix, islands.js): 7.10's
+  // row at 0x308BA3B; 10.40's (CL-9380822) and 11.00's (CL-9603448) UFortCreativePublishOptions::NativeConstruct
+  // (0xFFFF8008964562A0, 0x7FF6FC1F62E0) pick Switcher_IslandPublish's Publish box for both, otherwise, with the
+  // CreativePublishOptions.bShowCreativeFAQWhenPublishDisabled cvar's default 1, the HowToPublish box (its "Click For More
+  // Info" button opens Epic's Creative FAQ). allowed: an enabled creator with an account, or an account the admin panel
+  // lets publish (publisherOf); creatorName: the name their links carry.
   router.get("/core/api/creative/publishing/:accountId", requireAuth(tokens), (req, res) => {
     if (!self(req, res, req.params.accountId)) return;
     const publisher = publisherOf(req.params.accountId, settingsValue());
-    res.json({ accountId: req.params.accountId, allowed: Boolean(publisher), creatorName: publisher?.code ?? null });
+    const creatorName = publisher ? creatorNameOf(publisher) : null;
+    res.json({ accountId: req.params.accountId, allowed: Boolean(creatorName), creatorName, source: creatorName ? publisher.source : null });
   });
 
   // 🟡 Core's own: the featured codes in rift order (the hotfix's CuratedLinkCodes), which Core's gameserver asks for as
