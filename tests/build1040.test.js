@@ -207,14 +207,14 @@ test("The End on Epic's dates: the countdown from 5 October, the klaxons from 10
     assert.deepEqual(types(at("2019-10-06T12:00:00Z")), [theEndLeadUp]);
     assert.deepEqual(types(at("2019-10-11T12:00:00Z")), [theEndKlaxons, theEndLeadUp].sort());
     // The lap ends at 13 October 00:00: the event is 18 hours into the next lap's first day.
-    assert.deepEqual(types(nextLap("2019-10-13T17:45:00Z")), [theEndKlaxons, theEndLeadUp, theEndLevel].sort());
-    assert.deepEqual(types(nextLap("2019-10-13T18:03:00Z")), [theEndEvent, theEndLevel].sort());
-    // Over after its 315 s: then the black hole's lobby (LobbyBG_Season10_1, CoreV2 #820) to Chapter 2's day.
+    assert.deepEqual(types(nextLap("2019-10-13T17:45:00Z")), [theEndKlaxons, theEndLeadUp, theEndLevel, lobbySeason10Night].sort());
+    assert.deepEqual(types(nextLap("2019-10-13T18:03:00Z")), [theEndEvent, theEndLevel, lobbySeason10Night].sort());
+    // Over after its 315 s. Its lobby (LobbyBG_Season10_1, CoreV2 #820) from the level's start (#485) to Chapter 2's day.
     assert.deepEqual(types(nextLap("2019-10-13T18:06:00Z")), [lobbySeason10Night]);
     assert.deepEqual(types(nextLap("2019-10-14T23:59:00Z")), [lobbySeason10Night]);
     assert.deepEqual(types(nextLap("2019-10-15T00:00:01Z")), []);
-    const nightAt = inBuild(v1040, () => theEndStates(nextLap("2019-10-13T18:03:00Z"))).find(({ events }) => events.some(({ eventType }) => eventType === lobbySeason10Night));
-    assert.equal(nightAt?.validFrom, nextLap("2019-10-13T18:05:15Z").getTime(), "the lobby changes as the event ends");
+    const nightAt = inBuild(v1040, () => theEndStates(nextLap("2019-10-13T17:00:00Z"))).find(({ events }) => events.some(({ eventType }) => eventType === lobbySeason10Night));
+    assert.equal(nightAt?.validFrom, nextLap("2019-10-13T17:30:00Z").getTime(), "the lobby's level is there before the event");
     const leadUp = inBuild(v1040, () => theEndStates(at("2019-10-06T12:00:00Z")))[0].events.find(({ eventType }) => eventType === theEndLeadUp);
     assert.equal(Date.parse(leadUp.activeUntil) - Date.parse(leadUp.activeSince), (8 * 24) * 3600000, "the eight-day countdown");
     const fight = inBuild(v1040, () => theEndStates(nextLap("2019-10-13T18:01:00Z")))[0].events.find(({ eventType }) => eventType === theEndEvent);
@@ -226,7 +226,8 @@ test("The End on Epic's dates: the countdown from 5 October, the klaxons from 10
     assert.deepEqual(inBuild(v1040, () => theEndFlagsNow(nextLap("2019-10-14T12:00:00Z"))), []);
   });
   withConfig({ ...seasonX, theEndBlackHole: "off" }, () => {
-    assert.deepEqual(typesOf(inBuild(v1040, () => theEndStates(nextLap("2019-10-14T12:00:00Z")))), [], "the black hole off: Season X's lobby");
+    assert.deepEqual(typesOf(inBuild(v1040, () => theEndStates(nextLap("2019-10-13T18:03:00Z")))), [theEndEvent, theEndLevel, lobbySeason10Night].sort(),
+      "the black hole off: the lobby still plays its part");
   });
   const card = eventCard("theEnd");
   assert.deepEqual(card.ranges, [[9380822, 9380822]]);
@@ -238,8 +239,8 @@ test("The End on the admin's times: Start now plays it then, the steps before it
   const schedule = shiftedDatedSchedule(event, { startAt: "2026-11-29T23:00:00.000Z" });
   withConfig({ ...seasonX, datedFlags: { theEnd: { mode: "custom", schedule } } }, () => {
     const types = (iso) => typesOf(inBuild(v1040, () => theEndStates(at(iso))));
-    assert.deepEqual(types("2026-11-29T22:55:00Z"), [theEndKlaxons, theEndLeadUp, theEndLevel].sort());
-    assert.deepEqual(types("2026-11-29T23:01:00Z"), [theEndEvent, theEndLevel].sort());
+    assert.deepEqual(types("2026-11-29T22:55:00Z"), [theEndKlaxons, theEndLeadUp, theEndLevel, lobbySeason10Night].sort());
+    assert.deepEqual(types("2026-11-29T23:01:00Z"), [theEndEvent, theEndLevel, lobbySeason10Night].sort());
     assert.deepEqual(types("2026-11-30T00:00:00Z"), [lobbySeason10Night], "the black hole's lobby, on the admin's times until turned off");
     // Its playlist alone in the lobby from the level's start to the event's end, and the news leads with it.
     assert.deepEqual(inBuild(v1040, () => eventPlaylistLock(v1040, {}, at("2026-11-29T22:40:00Z")))?.ltm, "theEnd");
@@ -283,8 +284,9 @@ test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, n
   });
   // Off: the frontend's saved preference no longer matches, and the gameserver sends its players to the lobby.
   withConfig({ ...custom, theEndBlackHole: "off" }, () => {
-    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:30:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNoOff"]);
     assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:02:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNoOff"]);
+    // A lobby swallowed in the run saved the value above: another one from the run's end (#485).
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:30:00Z")), ["RockyRidgeMode=", `RockyRidgeFlags=NoBernieNoOff${Date.parse("2026-11-29T23:00:00Z") / 1000}`]);
     assert.equal(ltmEventLock(v1040, {}, at("2026-11-29T23:30:00Z")), null);
   });
   // On Epic's dates: to Chapter 2's day (15 October 2019) on the replay, then the season goes on.
@@ -298,6 +300,34 @@ test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, n
   assert.deepEqual(scheduleEventPatch({ event: "theEnd", blackHole: "off" }), { patch: { theEndBlackHole: "off" } });
   assert.ok(scheduleEventPatch({ event: "theEnd", blackHole: "maybe" }).error);
   assert.ok(scheduleEventPatch({ event: "riftZones1040", blackHole: "off" }).error, "only The End's card has it");
+});
+
+test("The End in the lobby (#485): a running lobby hears of a Start now within a minute, its level with it, and keeps it after the event", async () => {
+  const backend = await startBackend();
+  try {
+    const { token } = await userLogin(backend.port, "TheEndLobby");
+    const timeline = async (build, version) => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline",
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10`, Authorization: `bearer ${token}` } })).body;
+    const minutesGood = ({ channels, currentTime }) => (Date.parse(channels["client-events"].cacheExpire) - Date.parse(currentTime)) / 60000;
+    const own = await timeline(v1040, "10.40");
+    assert.ok(minutesGood(own) <= 1);
+    assert.equal(own.cacheIntervalMins, 5, "the client adds a random part of what is over 5 minutes");
+    assert.equal((await timeline(v1031, "10.31")).cacheIntervalMins, 60, "10.31's as it was");
+    assert.equal((await timeline("9603448", "11.00")).cacheIntervalMins, 60, "11.00's as it was");
+  } finally {
+    await backend.close();
+  }
+  // Start now: the lobby's level comes with NN0 and stays, the same event, through the event's end.
+  const start = at("2026-11-29T23:00:00Z");
+  withConfig({ ...seasonX, datedFlags: { theEnd: { mode: "custom", schedule: shiftedDatedSchedule(datedEvent("theEnd"), { startAt: start.toISOString() }) } } }, () => {
+    const lobbyOf = (part) => part.events.find(({ eventType }) => eventType === lobbySeason10Night);
+    const parts = inBuild(v1040, () => theEndStates(start));
+    assert.ok(parts[0].events.some(({ eventType, activeSince }) => eventType === theEndEvent && Date.parse(activeSince) === start.getTime()), "the match and the lobby time themselves from NN0's start");
+    assert.ok(lobbyOf(parts[0]));
+    assert.equal(parts[1].validFrom, start.getTime() + 315000);
+    assert.deepEqual(lobbyOf(parts[1]), lobbyOf(parts[0]));
+    assert.deepEqual(inBuild(v1031, () => theEndStates(start)), []);
+  });
 });
 
 test("10.40's The End playlist and The Combine have Epic's tiles; 10.40's Block is Deadly Arena", () => {

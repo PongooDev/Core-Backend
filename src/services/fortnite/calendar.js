@@ -38,7 +38,7 @@ import { birthday941States } from "../../events/birthday941.js";
 import { battleBusEvents } from "../../events/battlebus.js";
 import { blackMonday1031States, mystery1030States, overtime1040States, pandora1020States, riftZonesStates, urgentMissionsStates,
   zoneWars1040States } from "../../events/seasonx.js";
-import { theEndStates } from "../../events/theend.js";
+import { theEndBuild, theEndCalendarIntervalMins, theEndCalendarMinutes, theEndStates } from "../../events/theend.js";
 import { extraCreditStates } from "../../events/extracredit.js";
 import { unvaultingStates } from "../../events/unvaulting.js";
 import { earthquakesStates, s8HeatStates } from "../../events/s8leadup.js";
@@ -129,7 +129,10 @@ export function calendarRoutes({ tokens, settings }) {
     // From 3.0, the season's start, which the challenges tab counts the locked weeks from (profiles/challenges.js).
     const seasonBegin = challengeSeasonBegin(now);
     const challengeChange = seasonBegin ? weekPlan(now).changes : null;
-    const cacheMinutes = Math.max(5, Math.min(120, Number(currentEventsConfig()?.calendarCacheMinutes ?? calendarCacheMinutes)));
+    // 10.40's lobby has to hear of The End in time (events/theend.js theEndCalendarMinutes).
+    const theEndCalendar = Number(currentBuild()) === theEndBuild;
+    const cacheMinutes = theEndCalendar ? theEndCalendarMinutes
+      : Math.max(5, Math.min(120, Number(currentEventsConfig()?.calendarCacheMinutes ?? calendarCacheMinutes)));
     const ltmChange = nextLtmChange(currentBuild(), settings?.get?.(), now);
     // The rocket launch's parts, the rifts' (events/oddities.js), 5.21's Tomato Town rift (events/tomatorift.js), 5.30's
     // Cube (events/cube.js), 5.40's High Stakes (events/highstakes.js), 6.00's floating island (events/island.js), 6.21's
@@ -200,7 +203,7 @@ export function calendarRoutes({ tokens, settings }) {
         })())
       },
       eventsTimeOffsetHrs: 0,
-      cacheIntervalMins: cacheMinutes,
+      cacheIntervalMins: theEndCalendar ? theEndCalendarIntervalMins : cacheMinutes,
       currentTime: now.toISOString()
     });
   });
