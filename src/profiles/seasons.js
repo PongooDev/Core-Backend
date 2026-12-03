@@ -195,6 +195,8 @@ let knownLaterSeasons;
 const laterSeasons = () => (knownLaterSeasons ??= [...new Set(dataBuilds.map((build) => athenaSeasonOf(build)?.seasonNumber)
   .filter((season) => season > firstSeason))].sort((a, b) => a - b));
 
+const isEarlierSeasons = (season, scheduleId) => laterSeasons().some((earlier) => earlier < season && seasonChallenges(earlier).schedules.has(scheduleId.toLowerCase()));
+
 // A season's challenges by its data: {schedules, bundles, quests (those that come without a bundle)}, lower-cased ids.
 const seasonChallengeCache = new Map();
 function seasonChallenges(season) {
@@ -206,10 +208,12 @@ function seasonChallenges(season) {
       // From 5.0 (Season 5) also what the season gives everyone (SeasonGrantsToEveryone: Season5_Free_Schedule, the free
       // weekly challenges) and what it takes back at its end (TokensToRemoveAtSeasonEnd: its free and paid schedules).
       // From 5.10 its event schedules too (Schedule_Birthday2018_BR, given while its event flag runs: profiles/athena.js).
+      // Later seasons' files keep them (Season 11's still have Season9_Fortbyte_Schedule, which AthenaSeason9 takes back at
+      // its end): an event schedule is the first season's whose data has it.
       const schedules = athenaChallengeSchedules() ?? {};
       const rewards = [...(pass.seasonRewards ?? []), ...(pass.bookFreeRewards ?? []), ...(pass.bookPaidRewards ?? []), { rewards: pass.grantsToEveryone }]
         .flatMap((entry) => entry.rewards ?? []).map(({ templateId }) => templateId).concat(pass.removedAtSeasonEnd ?? [])
-        .concat(Object.keys(schedules).filter((id) => schedules[id].eventName).map((id) => `ChallengeBundleSchedule:${id}`));
+        .concat(Object.keys(schedules).filter((id) => schedules[id].eventName && !isEarlierSeasons(season, id)).map((id) => `ChallengeBundleSchedule:${id}`));
       const bundles = athenaChallengeBundles() ?? {};
       const follow = (templateIds) => {
         for (const id of templateIds.filter((templateId) => typeOfTemplate(templateId) === "quest").map(idOfTemplate)) {

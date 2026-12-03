@@ -9,7 +9,7 @@ import { configureEvents, lobbySeason9 } from "../src/events/events.js";
 import { fortbytesDay, sanitizeFortbytes } from "../src/events/fortbytes.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
-import { buyBattlePass } from "../src/profiles/seasons.js";
+import { buyBattlePass, itemSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { createSettingsStore } from "../src/settings/store.js";
@@ -88,4 +88,43 @@ test("with All unlocked a Battle Pass owner gets all 100 Fortbyte challenges at 
     athenaQuestLogin(session);
     assert.equal(fortbyteQuests(session).length, 0, "the Fortbytes stay the Battle Pass's");
   }));
+});
+
+// AthenaSeason9 takes Season9_Fortbyte_Schedule back at its end, and Season 10's and 11's files still have it.
+test("the Fortbytes are Season 9's: a later season's login puts them aside, and 9.41 has them back as they were", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-fortbytes-"));
+  const login = (build, run) => inBuild(build, () => {
+    const session = openSession(createProfileStore(dir), "bytesseasons");
+    athenaQuestLogin(session);
+    const result = run(session, session.profile("athena"));
+    session.commit();
+    return result;
+  });
+  const holdsFortbytes = ({ profile }) => Object.values(profile.items).some(({ templateId }) => /season9_fortbyte_schedule|s9_fortbyte/i.test(templateId));
+  try {
+    withConfig({ fortbytes: "all" }, () => {
+      const items = login(v941, (session, tracker) => {
+        buyBattlePass(session, seasonRewardFunctions());
+        athenaQuestLogin(session);
+        assert.equal(fortbyteQuests(session).length, 100);
+        return Object.fromEntries(Object.entries(tracker.profile.items).filter(([, { templateId }]) => /season9_fortbyte_schedule|s9_fortbyte/i.test(templateId)));
+      });
+      login("9380822", (session, tracker) => assert.equal(holdsFortbytes(tracker), false, "10.40"));
+      login("9728272", (session, tracker) => {
+        assert.equal(holdsFortbytes(tracker), false, "11.01");
+        // A profile that Season 11 took up while the Fortbytes still stayed.
+        for (const [id, item] of Object.entries(items)) tracker.addItem(id, item);
+      });
+      login("9728272", (session, tracker) => assert.equal(holdsFortbytes(tracker), false, "11.01, left from before"));
+      login(v941, (session, tracker) => {
+        assert.equal(fortbyteQuests(session).length, 100);
+        for (const id of Object.keys(items)) assert.ok(tracker.profile.items[id], items[id].templateId);
+      });
+    });
+    // Every event schedule is its first season's, though later files keep it.
+    const seasonOf = (id) => itemSeason({ items: {} }, { templateId: `ChallengeBundleSchedule:${id}`, attributes: {} });
+    assert.deepEqual(["schedule_winterdeimos", "schedule_ltm_wax", "schedule_br_s10_daily_week01", "season10_ot_schedule"].map(seasonOf), [7, 9, 10, 10]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });
