@@ -446,6 +446,11 @@ export const eventCards = [
   { id: "doorToDarkness", kind: "build", seasons: [11], name: "The Door to Darkness (Save the World)", builds: "11.01, 11.10", ranges: [[9728272, 9901083]],
     about: "Update v11.01's Haunted Hotel quest line on the quest map's The Door to Darkness pages: eight quests from Night 1 (S11_Landmark_Quest_E1) to The Door To Darkness (S11_Landmark_Quest_E8), each opening the next, paying Candy and Gold, with the Legendary Outlander Willow on the last. Its missions, Night 1, Survive the Night and The Door To Darkness, are in Hexsylvania at seven power levels, 15 to 100. Candy buys the Wild West Llama. Epic had it from 23 October 2019 to v11.30: on for all of 11.01 and 11.10. 🟡 The theater's layout is Core's.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase1"] },
+  // 11.10's Save the World Fortnitemares (events/hexsylvania2019.js).
+  { id: "hexsylvania2019", kind: "choice", choice: "hexsylvania2019", seasons: [11], name: "Fortnitemares 2019 (Save the World)", builds: "11.10", ranges: [[9901083, 9901083]],
+    about: "Save the World's Fortnitemares of 2019 on the quest map's event pages. Wolfy Business (Update v11.10, 29 October 2019): the Therewolf line, seven quests in Hexsylvania's forests and swamps, its last a choice of four Fortnitemares heroes. The Storm King in training: his own place on the world map, ten power levels from 19 to 116, with a daily quest for 250 Candy and 100 Gold. Bladey Acres (6 November): the Summer Camp line with Shady Acres and the Brood Slicer. Match Maker (13 November, Epic's on 11.11): Penny's line with Arleen. Candy buys the Fortnitemares Llama in place of the Wild West Llama. On Epic's dates the first two are on from 11.10's start and the others from their week of Season 11's replay; On runs all of them at once. 🟡 The theaters' layouts are Core's.",
+    flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase2", "EventFlag.StormKing.Landmark", "EventFlag.Season11.Fortnitemares.Quests.Phase3 (from 7 November, 00:00 UTC)",
+      "EventFlag.Season11.Fortnitemares.Quests.Phase4 (from 14 November, 00:00 UTC)"] },
   // 10.40's map (events/seasonx.js): the rocket and the floating island.
   { id: "riftZones1040", kind: "dated", dated: "riftZones1040", seasons: [10], name: "The rocket and the floating island", builds: "10.40", ranges: [[9380822, 9380822]], always: true,
     key: "rocket", endOfKey: true, startLabel: "The rocket is in the warehouse", endLabel: "The rocket is gone",
@@ -478,12 +483,14 @@ export const meteorStrikePhases = [["none", "Comet only"], ["broadcast", "TVs sh
 export const iceKingSnowPhases = [["event", "Follows the storm"], ["none", "Season 7's own snow"], ["full", "Island under snow"]];
 export const siphonPhases = [["build", "As Epic ran it"], ["on", "On"], ["off", "Off"]];
 export const spring2019Phases = [["dates", "Epic's dates"], ["on", "On"], ["off", "Off"]];
+export const hexsylvania2019Phases = [["dates", "Epic's dates"], ["on", "On"], ["off", "Off"]];
 export const fortbytesPhases = [["dates", "Epic's dates"], ["all", "All unlocked"]];
 export const unvaultedItemPhases = [["vote", "The servers' vote (the Drum Gun until one reports)"], ["GW.DrumGun", "Drum Gun"], ["GW.Tac", "Tactical SMG"],
   ["GW.Grappler", "Grappler"], ["GW.Bouncer", "Bouncer"], ["GW.Sword", "Infinity Blade"], ["Plane", "Planes"]];
 // The choice cards' settings: the events config's key, its phases and its default.
 const choices = { meteorStrike: { phases: meteorStrikePhases, fallback: "meteors" }, iceKingSnow: { phases: iceKingSnowPhases, fallback: "event" },
   siphon: { phases: siphonPhases, fallback: "build" }, spring2019: { phases: spring2019Phases, fallback: "dates" },
+  hexsylvania2019: { phases: hexsylvania2019Phases, fallback: "dates" },
   unvaultedItem: { phases: unvaultedItemPhases, fallback: "vote" }, fortbytes: { phases: fortbytesPhases, fallback: "dates" } };
 // The Battle Bus cards' phases are their group's buses (events/battlebus.js), kept per group in the events config's battleBus.
 const busGroupOf = (card) => battleBusGroups.find(({ id }) => id === card.group);
@@ -551,6 +558,11 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
         if (phase[0] === "off") return { tone: "off", text: "Off" };
         if (phase[0] === "on") return { tone: "on", nowLabel: "on", text: "On now: Love Storm on 8.00 and 8.20, Yarrr! on 8.20" };
         return { tone: "dates", nowLabel: "on", text: "Follows Epic's dates on Season 8's replay: Love Storm all season (8.00 and 8.20), Yarrr! from 27 March (8.20)" };
+      }
+      if (key === "hexsylvania2019") {
+        if (phase[0] === "off") return { tone: "off", text: "Off" };
+        if (phase[0] === "on") return { tone: "on", nowLabel: "on", text: "On now: Wolfy Business, the Storm King, Bladey Acres and Match Maker on 11.10" };
+        return { tone: "dates", nowLabel: "on", text: "Follows Epic's dates on Season 11's replay: Wolfy Business and the Storm King all along, Bladey Acres from 7 November, Match Maker from 14 November" };
       }
       if (key === "fortbytes") {
         return phase[0] === "all" ? { tone: "on", nowLabel: "all unlocked", text: "On now: every Fortbyte challenge at the next login" }

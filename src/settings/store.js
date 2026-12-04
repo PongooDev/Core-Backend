@@ -8,6 +8,7 @@ import { defaultMeteorStrikePhase, sanitizeMeteorStrike } from "../events/meteor
 import { defaultIceKingSnow, sanitizeIceKingSnow } from "../events/icestorm.js";
 import { defaultSiphon, sanitizeSiphon } from "../events/siphon.js";
 import { defaultSpring2019, sanitizeSpring2019 } from "../events/spring2019.js";
+import { defaultHexsylvania2019, sanitizeHexsylvania2019 } from "../events/hexsylvania2019.js";
 import { defaultFortbytes, sanitizeFortbytes } from "../events/fortbytes.js";
 import { defaultBattleBus, sanitizeBattleBus } from "../events/battlebus.js";
 import { defaultRocketLaunch, sanitizeRocketLaunch } from "../events/rocketlaunch.js";
@@ -384,6 +385,8 @@ const defaults = {
     // 8.00's and 8.20's Save the World Spring 2019, Love Storm and Yarrr! (events/spring2019.js, Core-Backend #408): "dates"
     // (each chapter from its update's day on Season 8's replay), "on" or "off".
     spring2019: defaultSpring2019,
+    // 11.10's Save the World Fortnitemares (events/hexsylvania2019.js): "dates" (Epic's days on Season 11's replay), "on" or "off".
+    hexsylvania2019: defaultHexsylvania2019,
     // 9.00's to 9.41's Fortbytes (events/fortbytes.js, Core-Backend #456): "dates" (each on its day of Season 9's replay) or
     // "all" (every one at the next quest login).
     fortbytes: defaultFortbytes,
@@ -625,6 +628,7 @@ function sanitizeEvents(input, current = defaults.events) {
     ? input.unvaultedItem : (result.unvaultedItem ?? "vote");
   if (input.siphon !== undefined) result.siphon = sanitizeSiphon(input.siphon, result.siphon ?? defaultSiphon);
   if (input.spring2019 !== undefined) result.spring2019 = sanitizeSpring2019(input.spring2019, result.spring2019 ?? defaultSpring2019);
+  if (input.hexsylvania2019 !== undefined) result.hexsylvania2019 = sanitizeHexsylvania2019(input.hexsylvania2019, result.hexsylvania2019 ?? defaultHexsylvania2019);
   if (input.fortbytes !== undefined) result.fortbytes = sanitizeFortbytes(input.fortbytes, result.fortbytes ?? defaultFortbytes);
   if (input.theEndBlackHole !== undefined) result.theEndBlackHole = ["on", "off"].includes(input.theEndBlackHole) ? input.theEndBlackHole : (result.theEndBlackHole ?? "on");
   if (input.battleBus !== undefined) result.battleBus = sanitizeBattleBus(input.battleBus, result.battleBus ?? defaultBattleBus);

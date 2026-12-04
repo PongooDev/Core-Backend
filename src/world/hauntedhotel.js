@@ -1,4 +1,5 @@
 import { season11Fortnitemares1 } from "../events/doortodarkness.js";
+import { season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4 } from "../events/hexsylvania2019.js";
 import { isEventActive } from "../events/events.js";
 import { perBuild } from "../gamedata/read.js";
 import { hexsylvaniaId, transylvania } from "./hexsylvania.js";
@@ -29,6 +30,57 @@ export const hauntedHotelMissions = [
 ];
 export const hauntedHotelRows = ["Start_Zone5", "Normal_Zone3", "Normal_Zone5", "Hard_Zone3", "Hard_Zone5", "Nightmare_Zone3", "Nightmare_Zone5"].map((zone) => `Theater_${zone}`);
 
+// 11.10's (CL-9901083) Fortnitemares lines (events/hexsylvania2019.js) are played in the rest of Hexsylvania. SharedMissionLists'
+// "Fortnitemares 2019" says where each quest's props spawn: Wolfy Business' and Match Maker's in a Stat.Theater.Transylvania
+// theater outside a Stat.ZoneTheme.HauntedHotel zone, Bladey Acres' axes and marshmallow sticks (C1, C3) only in a
+// Stat.ZoneTheme.SlasherCamp one and its others anywhere outside the hotel, none of them in a landmark mission. 11.10 ships the
+// zones: the Haunted Forest's maps, The Swamps (BP_ZT_TRV_SW: the quests' "Best found in swamps") and Shady Acres
+// (BP_ZT_TRV_SlasherCamp). So while one of the lines runs each power level gets a forest and a swamp tile, and while Bladey
+// Acres does a Shady Acres one (🟡 the layout and the day's missions are Core's: 1.8's Hexsylvania missions, Trap the Storm only
+// in the forest maps with both of its sites, world/hexsylvania.js).
+const trapTheStorm = generator("TRV/MissionGen_TrapTheStorm");
+const zoneGenerators = [generator("TRV/MissionGen_TRV_GateSingle"), generator("TRV/MissionGen_TRV_DestroyTheEncampments"),
+  generator("MissionGen_EvacuateTheSurvivors_TRV")];
+const anywhere = [...["fetch_quest_b1", "fetch_quest_b2", "gathercollect_quest_b3", "fetch_quest_b4", "fetch_quest_b5", "fetch_quest_b7"]
+  .map((name) => [season11Fortnitemares2, `s11_${name}`]),
+...["fetch_quest_c2", "fetch_quest_c4", "fetch_quest_c5", "fetch_quest_c6", "reactivekill_quest_c7"].map((name) => [season11Fortnitemares3, `s11_${name}`]),
+...["gathercollect_quest_d1", "fetch_quest_d2", "fetch_quest_d3", "killcollect_quest_d6"].map((name) => [season11Fortnitemares4, `s11_${name}`])];
+const inSwamps = [[season11Fortnitemares2, "s11_gathercollect_quest_b6"], ...["destroy_quest_d4", "gathercollect_quest_d5", "fetch_quest_d7"]
+  .map((name) => [season11Fortnitemares4, `s11_${name}`])];
+const inShadyAcres = [[season11Fortnitemares3, "s11_destroy_quest_c1"], [season11Fortnitemares3, "s11_gathercollect_quest_c3"]];
+const lineFlags = [season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4];
+export const hexsylvaniaZones = [
+  { name: "Haunted Forest", zoneThemes: [spooky("BP_ZT_TRV_HF_Castle"), spooky("BP_ZT_TRV_HF_CastleB")], generators: [trapTheStorm, ...zoneGenerators],
+    flags: lineFlags, quests: anywhere },
+  { name: "The Swamps", zoneThemes: [spooky("BP_ZT_TRV_SW")], generators: zoneGenerators, flags: lineFlags, quests: [...anywhere, ...inSwamps] },
+  { name: "Shady Acres", zoneThemes: [spooky("BP_ZT_TRV_SlasherCamp")], generators: zoneGenerators, flags: [season11Fortnitemares3], quests: [...anywhere, ...inShadyAcres] }
+];
+
+// Adds the zones' tiles to the layout's power levels, after the hotel's tiles (whose places keep their days' missions).
+function addHexsylvaniaZones({ data, rows }, { missionGenerators = {}, zoneThemes = {} }) {
+  const zones = hexsylvaniaZones.filter((zone) => zone.flags.some((flag) => isEventActive(flag)) && zone.zoneThemes.every((path) => zoneThemes[path])
+    && zone.generators.every((path) => missionGenerators[path]));
+  for (const [line, zone] of zones.entries()) {
+    const linkedQuests = zone.quests.flatMap(([flag, questId]) => (isEventActive(flag) && questPath(questId) ? [{ questDefinition: questPath(questId) }] : []));
+    data.regions.forEach((region, column) => {
+      region.tileIndices.push(data.tiles.push({
+        tileType: "AlwaysActive", zoneTheme: zone.zoneThemes[column % zone.zoneThemes.length], requirements: noRequirements(), linkedQuests: structuredClone(linkedQuests),
+        xCoordinate: 1 + column, yCoordinate: 1 + hauntedHotelMissions.length + line,
+        missionWeightOverrides: zone.generators.map((missionGenerator) => ({ missionGenerator, weight: 1 })),
+        difficultyWeightOverrides: [{ difficultyInfo: { dataTable: difficultyTable, rowName: rows[column] }, weight: 1 }], canBeMissionAlert: true,
+        tileTags: { gameplayTags: [] }
+      }) - 1);
+    });
+  }
+  // World info rolls the new tiles' missions a day (world/theaters.js rollMissions); the hotel's are fixed.
+  if (zones.length) {
+    for (const region of data.regions) {
+      region.displayName = region.displayName.replace("Haunted Hotel", "Hexsylvania");
+      region.missionData = { missionWeights: [], difficultyWeights: [], numMissionsAvailable: zones.length, numMissionsToChange: zones.length, missionChangeFrequency: 0.5 };
+    }
+  }
+}
+
 const pin = "/Game/Environments/WorldMap/Blueprints/WM_PinHalloween.WM_PinHalloween_C";
 const difficultyTable = "/Game/Balance/DataTables/GameDifficultyGrowthBounds.GameDifficultyGrowthBounds";
 const noRequirements = () => ({ commanderLevel: 0, personalPowerRating: 0, partyPowerRating: 0 });
@@ -38,11 +90,13 @@ const everyLanguage = (text) => Object.fromEntries(["de", "ru", "ko", "zh-hant",
 const zoneThemeOf = (mission, zoneThemes) => [mission.zoneTheme, mission.laterZoneTheme].find((path) => zoneThemes[path]);
 
 const layout = perBuild((read) => {
-  const { missionGenerators = {}, zoneThemes = {}, difficulties = {}, mapPins = [] } = read("world", {});
+  const world = read("world", {});
+  const { missionGenerators = {}, zoneThemes = {}, difficulties = {}, mapPins = [] } = world;
   if (!mapPins.includes(pin) || !hauntedHotelMissions.every((mission) => missionGenerators[mission.generator] && zoneThemeOf(mission, zoneThemes))) return null;
   const tiles = [];
   const fixedMissions = [];
-  const regions = hauntedHotelRows.filter((rowName) => difficulties[rowName]).map((rowName, column) => ({
+  const rows = hauntedHotelRows.filter((rowName) => difficulties[rowName]);
+  const regions = rows.map((rowName, column) => ({
     displayName: `Haunted Hotel (${difficulties[rowName].recommendedRating}+)`,
     regionTags: { gameplayTags: [] },
     tileIndices: hauntedHotelMissions.map((mission, line) => {
@@ -60,6 +114,8 @@ const layout = perBuild((read) => {
   }));
   if (!regions.length) return null;
   return {
+    world,
+    rows,
     data: {
       displayName: everyLanguage("Hexsylvania"),
       uniqueId: hexsylvaniaId,
@@ -86,10 +142,19 @@ const layout = perBuild((read) => {
   };
 });
 
-// The Haunted Hotel's Hexsylvania, when the requesting build runs The Door to Darkness and has its content (a fresh copy:
-// world info hands out the theater's objects).
+// Hexsylvania, when the requesting build runs The Door to Darkness or one of 11.10's lines and has their content (a fresh copy:
+// world info hands out the theater's objects). Without The Door to Darkness its missions aren't there.
 export function hauntedHotelTheater() {
-  if (!isEventActive(season11Fortnitemares1)) return null;
+  const hotel = isEventActive(season11Fortnitemares1);
+  if (!hotel && !lineFlags.some((flag) => isEventActive(flag))) return null;
   const made = layout();
-  return made && structuredClone(made);
+  if (!made) return null;
+  const { world, rows } = made;
+  const { data, fixedMissions } = structuredClone({ data: made.data, fixedMissions: made.fixedMissions });
+  if (!hotel) {
+    data.tiles = [];
+    for (const region of data.regions) region.tileIndices = [];
+  }
+  addHexsylvaniaZones({ data, rows }, world);
+  return { data, fixedMissions: hotel ? fixedMissions : [] };
 }

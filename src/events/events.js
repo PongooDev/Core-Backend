@@ -756,6 +756,13 @@ export const season10Phase3 = "EventFlag.Season10.Phase3";
 // Battle Royale's Fortnitemares (the Storm King, its challenges) is 11.10's, and 11.01's paks have none of it.
 export const doorToDarkness = "DoorToDarkness";
 export const season11Fortnitemares1 = "EventFlag.Season11.Fortnitemares.Quests.Phase1";
+// 11.10's Save the World Fortnitemares (events/hexsylvania2019.js): the quest map's Wolfy Business, Bladey Acres and Match Maker
+// callouts (Season11BQuestData to Season11DQuestData) and its Storm King one (Season11StormKingQuestData).
+export const hexsylvania2019 = "Hexsylvania2019";
+export const season11Fortnitemares2 = "EventFlag.Season11.Fortnitemares.Quests.Phase2";
+export const season11Fortnitemares3 = "EventFlag.Season11.Fortnitemares.Quests.Phase3";
+export const season11Fortnitemares4 = "EventFlag.Season11.Fortnitemares.Quests.Phase4";
+export const stormKingLandmark = "EventFlag.StormKing.Landmark";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -1035,6 +1042,9 @@ const events = [
   { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1110 },
   // 11.01's The Door to Darkness (above), on 11.10 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1110 },
+  // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js).
+  ...[season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]
+    .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1110 })),
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },

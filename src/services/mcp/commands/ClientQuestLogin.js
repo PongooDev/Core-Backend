@@ -4,6 +4,7 @@ import { settleFounderHeroes2018 } from "../../../events/fortnitemares2018.js";
 import { convertEventLeftovers } from "../../../events/leftovers.js";
 import { eventQuestsToRestore, removeEndedEventQuests, startEventRuns } from "../../../events/quests.js";
 import { refreshHitTheRoadDaily } from "../../../events/hittheroad.js";
+import { refreshStormKingDaily } from "../../../events/hexsylvania2019.js";
 import { refreshWargamesDailies } from "../../../events/wargames.js";
 import { startingQuests } from "../../../gamedata/quests.js";
 import { athenaQuestLogin } from "../../../profiles/athena.js";
@@ -53,6 +54,8 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     refreshWargamesDailies(session);
     // 10.00's Hit the Road daily quest (events/hittheroad.js).
     refreshHitTheRoadDaily(session);
+    // 11.10's Storm King daily quest (events/hexsylvania2019.js).
+    refreshStormKingDaily(session);
     // 10.20's Save the World pickaxes for Battle Royale (profiles/stwpickaxes.js).
     grantStwPickaxeQuests(session, grant);
     refreshHeldItems(session);

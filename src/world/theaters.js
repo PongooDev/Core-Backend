@@ -13,6 +13,7 @@ import { elementalZones, getDifficulty, megaAlertCategory, missionAlertSpread, m
 import { hasEventStore, seasonalGold } from "../store/eventstore.js";
 import { candyReward, hexsylvania, isHexsylvania } from "./hexsylvania.js";
 import { hauntedHotelTheater } from "./hauntedhotel.js";
+import { isStormKing, stormKingTheater } from "./stormking.js";
 import { hordeAlertRewards, hordeMissionRewards } from "../events/roadtrip2018.js";
 import { hordeTheater, hordeWeeklyTheater, isHorde, isHordeTierGroup } from "./horde.js";
 import { drawCannyValleyAct1, drawCannyValleyAct2 } from "./cannyvalley.js";
@@ -164,8 +165,11 @@ function shuffled(list, seed) {
 // the Storm mission's group (Mission_Select_Survival_T0<n>) is in no world info: it gives its Survival Rewards pack.
 // A group mission (groupMissions) draws from its solo tier's pool (soloTierGroup) twice over.
 function missionRewards(seed, tierGroupName, theaterId, rowName, soloTierGroup = null) {
-  const { count: soloCount = 0, pool: worldPool = [] } = layout().rewards[soloTierGroup ?? tierGroupName] ?? {};
-  const pool = perkRewardPool(soloTierGroup ?? tierGroupName, outpostVouchers(tierGroupName, worldPool));
+  // Epic's world info Core has ends at Twine Peaks' T20: a Storm King mission above it (world/stormking.js, T22) draws from T20's.
+  const { rewards } = layout();
+  const poolGroup = isStormKing(theaterId) && !rewards[tierGroupName] ? "Mission_Select_T20" : soloTierGroup ?? tierGroupName;
+  const { count: soloCount = 0, pool: worldPool = [] } = rewards[poolGroup] ?? {};
+  const pool = perkRewardPool(poolGroup, outpostVouchers(tierGroupName, worldPool));
   const count = soloTierGroup ? 2 * soloCount : soloCount;
   const drawn = pool.reduce((total, reward) => total + reward.weight, 0);
   const items = drawn <= count ? pool.flatMap(({ itemType, quantity, weight }) => Array(weight * (soloTierGroup ? 2 : 1)).fill({ itemType, quantity }))
@@ -783,7 +787,7 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
       : isHorde(data.uniqueId) ? ["HordeCategory"]
       // Frostnite's theater (7.10, world/frostnite.js) has no alert category of its own (7.10's MissionAlertCategories
       // name none) and no zone, so it carries no alerts.
-      : isFrostnite(data.uniqueId) || isHitTheRoad(data.uniqueId) ? []
+      : isFrostnite(data.uniqueId) || isHitTheRoad(data.uniqueId) || isStormKing(data.uniqueId) ? []
       : stormsMiniBosses ? ["StormLowCategory"] : passive ? [] : ["GeneralCategory", "StormLowCategory", "MiniBossCategory"];
   const taken = new Set();
   const storms = [];
@@ -804,7 +808,7 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
   // EventFlag.GroupMission): the category's Quota of 10 and MissionAlertRepeatable are profiles/alerts.js's. From 5.40
   // every group mission carries a Mega Alert there instead (MegaAlertCategory, Quota 3, not repeatable).
   const groupAlerts = isHexsylvania(data.uniqueId) || isSurvival(data.uniqueId) || isHorde(data.uniqueId) || isFrostnite(data.uniqueId)
-    || isHitTheRoad(data.uniqueId) ? [] : missions
+    || isHitTheRoad(data.uniqueId) || isStormKing(data.uniqueId) ? [] : missions
     .filter((mission) => isGroupMission(mission.missionGenerator))
     .flatMap((mission) => {
       const category = [megaAlertCategory, groupCategory].find((name) => alertFor(data, mission, name));
@@ -819,7 +823,7 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
   // A Mutant Storm starts in each of the theater's zones (one per StormCategory row its missions can carry, each row a
   // zone and a spread) and spreads from there; from 1.10 each theater has its fixed target of storms instead.
   if (!isHexsylvania(data.uniqueId) && !isSurvival(data.uniqueId) && !isHorde(data.uniqueId) && !isFrostnite(data.uniqueId)
-    && !isHitTheRoad(data.uniqueId)) {
+    && !isHitTheRoad(data.uniqueId) && !isStormKing(data.uniqueId)) {
     const zone = theaterZone(data);
     const anyRow = (category) => (mission) => Boolean(alertFor(data, mission, category));
     if (spreading) {
@@ -898,7 +902,7 @@ function rollWorldInfo(now) {
   const dayStart = new Date(`${day}T00:00:00.000Z`);
   const availableUntil = `${day}T23:59:59.999Z`;
   const theaters = [...layout().theaters, ...[hauntedHotelTheater() ?? hexsylvania(), survivalTheater(), hordeTheater(now), hordeWeeklyTheater(now), frostniteTheater(now),
-    hitTheRoadTheater()].filter(Boolean)];
+    hitTheRoadTheater(), stormKingTheater()].filter(Boolean)];
   const missions = theaters.map((theater) => rollMissions(theater, day, availableUntil));
   const alerts = theaters.map((theater, index) => rollAlerts(theater, missions[index], day, dayStart, now, availableUntil));
   return {

@@ -1,6 +1,6 @@
 import { pageId, specialBookPages } from "../collectionbook/pages.js";
 import { getQuest } from "../gamedata/quests.js";
-import { fortnitemares, isEventActive } from "./events.js";
+import { fortnitemares, hexsylvania2019, isEventActive } from "./events.js";
 import { mutantStorms2018EventQuests, mutantStormsEventQuests } from "./mutantstorms.js";
 import { springBookPages, springEventQuests } from "./spring2018.js";
 import { blockbusterEventQuests } from "./blockbuster2018.js";
@@ -9,6 +9,7 @@ import { birthdayEventQuests } from "./birthday2018.js";
 import { birthday2019EventQuests } from "./birthday2019.js";
 import { hitTheRoadEventQuests } from "./hittheroad.js";
 import { doorToDarknessEventQuests } from "./doortodarkness.js";
+import { hexsylvania2019EventQuests } from "./hexsylvania2019.js";
 import { longRoadHomeEventQuests, timelessEventQuests } from "./longroadhome.js";
 import { cramSessionEventQuests } from "./cramsession2018.js";
 import { frostniteEventQuests } from "./frostnite2018.js";
@@ -49,15 +50,16 @@ export const candy = "AccountResource:eventcurrency_candy";
 // Birthday's, events/birthday2018.js, Cram Session's, events/cramsession2018.js, Frostnite's, events/frostnite2018.js, and
 // 9.00's Wargames', events/wargames.js, Tales of Beyond's, events/talesofbeyond.js, 9.30's 14 Days of Summer's,
 // events/fourteendayssummer.js, 9.40's 2nd Birthday's, events/birthday2019.js, 10.00's Hit the Road's,
-// events/hittheroad.js, 10.20's The Long Road Home's and 10.40's Timeless', events/longroadhome.js, and 11.01's The
-// Door to Darkness', events/doortodarkness.js).
+// events/hittheroad.js, 10.20's The Long Road Home's and 10.40's Timeless', events/longroadhome.js, 11.01's The
+// Door to Darkness', events/doortodarkness.js, and 11.10's Wolfy Business', Bladey Acres' and Match Maker's,
+// events/hexsylvania2019.js).
 export function eventQuests() {
   return [...(isEventActive(fortnitemares) ? fortnitemaresQuests.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
     ...winterEventQuests(), ...mutantStorms2018EventQuests(), ...springEventQuests(), ...stormEventQuests(),
     ...blockbusterEventQuests(), ...roadTripEventQuests(), ...birthdayEventQuests(), ...cramSessionEventQuests(), ...frostniteEventQuests(),
     ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests(),
     ...birthday2019EventQuests(), ...hitTheRoadEventQuests(), ...longRoadHomeEventQuests(), ...timelessEventQuests(),
-    ...doorToDarknessEventQuests()];
+    ...doorToDarknessEventQuests(), ...hexsylvania2019EventQuests()];
 }
 
 // The event's collection book pages, the "Fortnitemares Items" category (CollectionCategoryTable Halloween2017): its
@@ -68,11 +70,15 @@ export function eventQuests() {
 // grants these: homebaseonboarding's hidden rewards unlock the 32 standard pages only, and no quest, card pack or
 // book reward names a PageSpecial_* page. 🟡 Epic's servers gave them while the event ran; Core gives them to every
 // book profile of a build that runs the event (profiles/setup.js), when the book first loads there.
+// 11.10's Fortnitemares (events/hexsylvania2019.js) gives them too: Update v11.10's "Jack-O-Launcher returns! Collect all the
+// Costume Party Survivors to unlock this returning launcher!" is the survivors page's last section,
+// section_Workers_Halloween2017_SuperRare (the Legendary Lobber, Smasher and Troll), whose reward is the launcher's pack
+// (CardPack_Ranged_Launcher_Halloween_SR, cardpacks/contents.js).
 export const fortnitemaresPages = ["PageSpecial_Halloween2017_Heroes", "PageSpecial_Halloween2017_Workers"];
 
 // The requesting build's special pages: Fortnitemares' when the event runs there, and Survive the Holidays'
 // (events/winter2017.js) and the rest nothing grants (collectionbook/pages.js) wherever the data has them, and Luck of the
 // Storm's (events/spring2018.js) while it runs.
 export function eventBookPages() {
-  return [...(isEventActive(fortnitemares) ? fortnitemaresPages.map(pageId).filter(Boolean) : []), ...winterBookPages(), ...springBookPages(), ...specialBookPages()];
+  return [...(isEventActive(fortnitemares) || isEventActive(hexsylvania2019) ? fortnitemaresPages.map(pageId).filter(Boolean) : []), ...winterBookPages(), ...springBookPages(), ...specialBookPages()];
 }
