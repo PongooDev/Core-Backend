@@ -20,7 +20,10 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // The fiends and brutes of the isle aren't an event's: Solo, Duos and Squads have Mutator_FrogStalker, on while AthenaGameData's
 // Default.FrogStalker.Enabled is 1, as 11.10's paks have it. The Pumpkin Launcher is in their loot tables in the Rocket Launcher's
 // place. Epic's hotfixes took both out with the event, so while it isn't on the hotfix does (fortnitemares2019Rows, as 11.20's,
-// CL-10328358's, loot tables have them).
+// CL-10328358's, loot tables have them). 11.11 (CL-10082788, 13 November) has the fiends out of its playlists, but its loot tables are
+// still 11.10's here, the Pumpkin Launcher in and the Harpoon Gun out, while the Rocket Launcher was back by then (the Fortnite
+// Wiki's season page: "Update v11.11 - November 13th 2019: Unvaulted Rocket Launcher, Vaulted ... Pumpkin Launcher") and the Harpoon
+// Gun in since 5 November: the hotfix sets both there, all along.
 //
 // The challenges: Season11_Schedule_Event_Fortnitemares (CalendarEventTag EventFlag.LTE_Fortnitemares2019, CalendarEventName
 // CalendarEvent_Season11_Fortnitemares2019), whose one bundle, QuestBundle_Event_S11_FNM, gives its six challenges with it: haunted
@@ -40,6 +43,7 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // dates of Chapter 2 Season 1's replay, on the admin's own times, or not at all (events/datedflags.js fortnitemares2019 and
 // creativeCurse2019); the flags' switches serve them always or never (events/season4flags.js).
 export const fortnitemares2019Build = 9901083;
+const afterFortnitemares2019Build = 10082788;
 export const fortnitemares2019Event = datedEvent("fortnitemares2019");
 export const creativeCurse2019Event = datedEvent("creativeCurse2019");
 export const harpoonGun1110Event = datedEvent("harpoonGun1110");
@@ -93,6 +97,7 @@ const launcherRows = [["AthenaLoot.Weapon.HighRocket.07", "AthenaLoot.Weapon.Hig
   ["AthenaLoot.Weapon.HighRocket.10", "AthenaLoot.Weapon.HighRocket.05", 0.004], ["ApolloLoot.Weapon.Rocket.04", "ApolloLoot.Weapon.Rocket.01", 0.7],
   ["ApolloLoot.Weapon.Rocket.05", "ApolloLoot.Weapon.Rocket.02", 0.3], ["AthenaSupplyDrop.Weapon.Rocket.10", "AthenaSupplyDrop.Weapon.Rocket.02", 0.75],
   ["AthenaSupplyDrop.Weapon.Rocket.11", "AthenaSupplyDrop.Weapon.Rocket.03", 0.25]];
+const rocketLauncherRows = () => launcherRows.flatMap(([pumpkin, rocket, value]) => [weight(pumpkin, 0), weight(rocket, value)]);
 // Content Update v11.10 (5 November 2019): "Harpoon Gun ... Available from Chests, and Supply Drops and Floor Loot" (WID_Athena_HappyGhost).
 // 11.10's tables have its rows at weight 0, outside fishing barrels; 11.20's have them at 0.3, which Epic's hotfix is taken to have set.
 const harpoonRows = ["AthenaHighConsumables.53", "AthenaSupplyDropConsumables.48", "AthenaConsumables.43"];
@@ -107,12 +112,13 @@ export function harpoonGunOn(now = new Date(), changelist = currentBuild(), conf
 // appear from random objects on the map".
 const zombiePropChance = 0.1;
 export function fortnitemares2019Rows(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
+  if (Number(changelist) === afterFortnitemares2019Build) return [...rocketLauncherRows(), ...harpoonRows.map((row) => weight(row, 0.3))];
   if (Number(changelist) !== fortnitemares2019Build) return [];
   const on = flagsNow(fortnitemares2019States(now, changelist, config)).includes(halloween2019);
   return [
     ...(on ? [{ table: gameData, row: "Default.ZigZag.PropSpawnWeight", column: "0", value: zombiePropChance }]
       : [{ table: gameData, row: "Default.FrogStalker.Enabled", column: "0", value: 0 },
-      ...launcherRows.flatMap(([pumpkin, rocket, value]) => [weight(pumpkin, 0), weight(rocket, value)]), weight("FrogStalker.Weapons.Rocket.01", 0)]),
+      ...rocketLauncherRows(), weight("FrogStalker.Weapons.Rocket.01", 0)]),
     ...(harpoonGunOn(now, changelist, config) ? harpoonRows.map((row) => weight(row, 0.3)) : [])
   ];
 }

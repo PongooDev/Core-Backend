@@ -6,7 +6,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
-  halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket } from "./events.js";
+  halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -360,6 +360,9 @@ const zoneWars1040End = Date.parse("2019-10-07T00:00:00.000Z");
 // 🟡 The hour, 14:00 UTC (9 AM ET), and that Content Update v11.10's Harpoon Gun came in the same one.
 export const fortnitemares2019At = Date.parse("2019-10-29T00:00:00.000Z");
 export const fortnitemares2019End = Date.parse("2019-11-05T14:00:00.000Z");
+// 11.11's Star Wars ship (events/starwars2019.js): the Fortnite Wiki's Update v11.11, "November 15th". 🟡 The hour, 14:00 UTC (9 AM ET),
+// and that it stays to the season's end.
+const starWarsShipAt = Date.parse("2019-11-15T14:00:00.000Z");
 // 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
 // Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
 const blockBuilds1040 = [["2019-08-01", "Deadly Arena, by Sunday"]];
@@ -814,6 +817,10 @@ export const datedEvents = [
   // Not a calendar event: 11.10's loot hotfix (events/fortnitemares2019.js harpoonGunOn) goes by its window.
   { id: "harpoonGun1110", name: "the Harpoon Gun (11.10)", season: 11, flag: "AthenaLootPackages_Client WID_Athena_HappyGhost (hotfix)", anchor: "harpoon", parts: 1, steps: [
       step("harpoon", "The Harpoon Gun is in chests, supply drops and floor loot", ["AthenaLootPackages_Client WID_Athena_HappyGhost (hotfix)"], fortnitemares2019End, null)
+    ] },
+  // 11.11's Star Wars ship (events/starwars2019.js): one step, the name its loader asks for.
+  { id: "starWarsShip1111", name: "the Star Wars ship (11.11)", season: 11, flag: starWarsShip, anchor: "ship", parts: 1, steps: [
+      step("ship", "An imperial ship hangs in the sky", [starWarsShip], starWarsShipAt, null)
     ] },
   // 10.40's The End (events/theend.js): the countdown, the klaxons, the event's level and the event. "Start now" (or any
   // time on the event's step) plays it then, the steps before it at Epic's spacing.

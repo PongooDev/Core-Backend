@@ -133,6 +133,7 @@ const b1030 = 8569414;
 const b1031 = 8723043;
 const b1040 = 9380822;
 const b1110 = 9901083;
+const b1111 = 10082788;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -454,6 +455,10 @@ export const season4FlagGroups = [
   ] },
   { id: "creativeCurse2019", name: "Battle Royale: the Creative Curse Challenges (11.10)", flags: [
     flag("LTM_Hyena", [b1110, b1110], "The Creative Curse Challenges (BundleSchedule_Event_Hyena: Gun Fright, Retribution, Mansion of Power and the Fortnitemares featured islands; XP, the Spreading Chaos spray, the Back Board's styles; from 29 October to 5 November 2019)")
+  ] },
+  // 11.11's Star Wars ship (events/starwars2019.js): served by its dates, or always or never by its switch.
+  { id: "starWarsShip1111", name: "Battle Royale map: the Star Wars ship (11.11)", flags: [
+    { flag: "COL_01", builds: [b1111, b1111], description: "The imperial ship in the sky (ColumbusLevel, which Columbus_BP_Loader streams in as a match starts); from 15 November 2019" }
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

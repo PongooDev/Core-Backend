@@ -447,8 +447,8 @@ export const eventCards = [
     about: "Update v11.01's Haunted Hotel quest line on the quest map's The Door to Darkness pages: eight quests from Night 1 (S11_Landmark_Quest_E1) to The Door To Darkness (S11_Landmark_Quest_E8), each opening the next, paying Candy and Gold, with the Legendary Outlander Willow on the last. Its missions, Night 1, Survive the Night and The Door To Darkness, are in Hexsylvania at seven power levels, 15 to 100. Candy buys the Wild West Llama. Epic had it from 23 October 2019 to v11.30: on for all of 11.01 to 11.11. 🟡 The theater's layout is Core's.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase1"] },
   // 11.10's Save the World Fortnitemares (events/hexsylvania2019.js).
-  { id: "hexsylvania2019", kind: "choice", choice: "hexsylvania2019", seasons: [11], name: "Fortnitemares 2019 (Save the World)", builds: "11.10", ranges: [[9901083, 9901083]],
-    about: "Save the World's Fortnitemares of 2019 on the quest map's event pages. Wolfy Business (Update v11.10, 29 October 2019): the Therewolf line, seven quests in Hexsylvania's forests and swamps, its last a choice of four Fortnitemares heroes. The Storm King in training: his own place on the world map, ten power levels from 19 to 116, with a daily quest for 250 Candy and 100 Gold. Bladey Acres (6 November): the Summer Camp line with Shady Acres and the Brood Slicer. Match Maker (13 November, Epic's on 11.11): Penny's line with Arleen. Candy buys the Fortnitemares Llama in place of the Wild West Llama. On Epic's dates the first two are on from 11.10's start and the others from their week of Season 11's replay; On runs all of them at once. 🟡 The theaters' layouts are Core's.",
+  { id: "hexsylvania2019", kind: "choice", choice: "hexsylvania2019", seasons: [11], name: "Fortnitemares 2019 (Save the World)", builds: "11.10, 11.11", ranges: [[9901083, 10082788]],
+    about: "Save the World's Fortnitemares of 2019 on the quest map's event pages. Wolfy Business (Update v11.10, 29 October 2019): the Therewolf line, seven quests in Hexsylvania's forests and swamps, its last a choice of four Fortnitemares heroes. The Storm King in training: his own place on the world map, ten power levels from 19 to 116, with a daily quest for 250 Candy and 100 Gold. Bladey Acres (6 November): the Summer Camp line with Shady Acres and the Brood Slicer. Match Maker (13 November, Epic's on 11.11): Penny's line with Arleen. Candy buys the Fortnitemares Llama in place of the Wild West Llama. On Epic's dates the first two are on from 11.10's start and the others from their week of Season 11's replay, all four on from 11.11's start, which came in that week; On runs all of them at once. 🟡 The theaters' layouts are Core's.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase2", "EventFlag.StormKing.Landmark", "EventFlag.Season11.Fortnitemares.Quests.Phase3 (from 7 November, 00:00 UTC)",
       "EventFlag.Season11.Fortnitemares.Quests.Phase4 (from 14 November, 00:00 UTC)"] },
   // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js).
@@ -461,6 +461,10 @@ export const eventCards = [
   { id: "harpoonGun1110", kind: "dated", dated: "harpoonGun1110", seasons: [11], name: "Harpoon Gun (Content Update v11.10)", builds: "11.10", ranges: [[9901083, 9901083]],
     key: "harpoon", startLabel: "The Harpoon Gun arrives",
     about: "The Harpoon Gun in chests, supply drops and floor loot, as Content Update v11.10 put it in on 5 November 2019 of Chapter 2 Season 1's replay. Before it, 11.10 has it in fishing barrels alone. Restart the game server after a change." },
+  // 11.11's Star Wars ship (events/starwars2019.js).
+  { id: "starWarsShip1111", kind: "dated", dated: "starWarsShip1111", seasons: [11], name: "The Star Wars ship", builds: "11.11", ranges: [[10082788, 10082788]],
+    key: "ship", startLabel: "The ship appears",
+    about: "Update v11.11's imperial ship, the first of Fortnite X Star Wars: from 15 November 2019 of Chapter 2 Season 1's replay it hangs far off in the sky, on its way to the island. The map asks for it as a match starts, so a running match keeps what it started with." },
   // 10.40's map (events/seasonx.js): the rocket and the floating island.
   { id: "riftZones1040", kind: "dated", dated: "riftZones1040", seasons: [10], name: "The rocket and the floating island", builds: "10.40", ranges: [[9380822, 9380822]], always: true,
     key: "rocket", endOfKey: true, startLabel: "The rocket is in the warehouse", endLabel: "The rocket is gone",
@@ -571,8 +575,8 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
       }
       if (key === "hexsylvania2019") {
         if (phase[0] === "off") return { tone: "off", text: "Off" };
-        if (phase[0] === "on") return { tone: "on", nowLabel: "on", text: "On now: Wolfy Business, the Storm King, Bladey Acres and Match Maker on 11.10" };
-        return { tone: "dates", nowLabel: "on", text: "Follows Epic's dates on Season 11's replay: Wolfy Business and the Storm King all along, Bladey Acres from 7 November, Match Maker from 14 November" };
+        if (phase[0] === "on") return { tone: "on", nowLabel: "on", text: "On now: Wolfy Business, the Storm King, Bladey Acres and Match Maker on 11.10 and 11.11" };
+        return { tone: "dates", nowLabel: "on", text: "Follows Epic's dates on Season 11's replay: Wolfy Business and the Storm King all along, Bladey Acres from 7 November, Match Maker from 14 November; all four on 11.11" };
       }
       if (key === "fortbytes") {
         return phase[0] === "all" ? { tone: "on", nowLabel: "all unlocked", text: "On now: every Fortbyte challenge at the next login" }

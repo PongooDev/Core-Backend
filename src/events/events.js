@@ -768,6 +768,8 @@ export const stormKingLandmark = "EventFlag.StormKing.Landmark";
 export const halloween2019 = "HW2019";
 export const lteFortnitemares2019 = "EventFlag.LTE_Fortnitemares2019";
 export const ltmHyena = "EventFlag.LTM_Hyena";
+// 11.11's Star Wars ship in the sky (events/starwars2019.js): Columbus_BP_Loader's CalendarEvent.
+export const starWarsShip = "COL_01";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -1048,9 +1050,9 @@ const events = [
   { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1111 },
   // 11.01's The Door to Darkness (above), on 11.10 and 11.11 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1111 },
-  // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js).
+  // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 too.
   ...[season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]
-    .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1110 })),
+    .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1111 })),
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },

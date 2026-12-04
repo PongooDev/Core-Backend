@@ -231,7 +231,7 @@ const eventBuilds = [
   { version: "11.00", cl: 9603448, event: "Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
   { version: "11.01", cl: 9728272, event: "Chapter 2 Season 1 lobby, The Door to Darkness, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
   { version: "11.10", cl: 9901083, event: "Fortnitemares 2019, the Storm King, The Combine, Creative Curse, Chapter 2 Season 1 lobby, The Door to Darkness, Fortnitemares 2019 in Save the World, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
-  { version: "11.11", cl: 10082788, event: "Chapter 2 Season 1 lobby, The Door to Darkness, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
+  { version: "11.11", cl: 10082788, event: "The Star Wars ship, Chapter 2 Season 1 lobby, The Door to Darkness, Fortnitemares 2019 in Save the World, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin
@@ -1603,6 +1603,8 @@ export function adminRoutes(context) {
     const offers = inBuild(build, () => itemShopOffers(now, config, s));
     const cosmetics = inBuild(build, () => customShopCosmetics());
     const currentDay = shopDay(now, config, s);
+    // Without the day's bundle (store/itemshop.js dayBundles): its entry is the outfit again, which a custom shop would sell twice.
+    const dayFeatured = currentDay.featured.filter(([, , tile]) => !tile?.bundle);
 
     const mapOffer = (o) => {
       const match = cosmetics.find((c) => c.templateId.toLowerCase() === o.templateId.toLowerCase());
@@ -1658,11 +1660,11 @@ export function adminRoutes(context) {
       },
       history: {
         date: currentDay.date,
-        featured: currentDay.featured,
+        featured: dayFeatured,
         daily: currentDay.daily
       },
       custom: config.custom ?? {
-        featured: currentDay.featured,
+        featured: dayFeatured,
         daily: currentDay.daily
       },
       random: config.random ?? null,
