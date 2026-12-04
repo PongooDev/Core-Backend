@@ -8,6 +8,7 @@ import { trackChanges } from "../profiles/changes.js";
 import { defaultBanner } from "../profiles/defaults.js";
 import { heldGiftBoxes, isBattlePassGiftBox } from "../profiles/giftboxes.js";
 import { findItem } from "../profiles/items.js";
+import { forgetEarned, shopBuildOf } from "../profiles/origins.js";
 import { grant } from "../profiles/progress.js";
 import { accountLevelOf, buildOfSeason, profileSeason, settleSeasonRewards } from "../profiles/seasons.js";
 import { takeBackVariantToken } from "../profiles/variants.js";
@@ -18,7 +19,8 @@ import { takeBackVariantToken } from "../profiles/variants.js";
 // taken back as the season's data names it (AthenaSeason<n>'s BookXpScheduleFree and BookXpSchedulePaid, as far as the
 // rewards bookkeeping, profile.coreSeasonRewards, says they were given):
 // - cosmetics leave the locker, the slots showing them back to their default, unless something else gives them (a starter,
-//   a season level reward, a victory umbrella: athena.js removeLockerCosmetic keeps those);
+//   a season level reward, a victory umbrella: athena.js removeLockerCosmetic keeps those) or the player bought it from the
+//   host's custom item shop (profiles/origins.js);
 // - styles (6.00's pet styles, CosmeticVariantToken: profiles/variants.js takeBackVariantToken), off a cosmetic that stays,
 //   or no longer waiting for their cosmetic to come;
 // - banners leave profile0, unless the full locker gave them (coreGrantedBanners), and a banner showing one goes back to
@@ -107,6 +109,11 @@ export function resetBattlePass(session, season) {
       } else if (typeOf(templateId).startsWith("athena")) {
         const cosmetic = lockerCosmeticId(templateId);
         if (!cosmetic) continue;
+        if (shopBuildOf(profile, cosmetic) && findItem(profile, cosmetic)) {
+          forgetEarned(profile, cosmetic);
+          result.keptCosmetics.push({ templateId: cosmetic, reason: "bought from the item shop" });
+          continue;
+        }
         const removal = removeLockerCosmetic(session, cosmetic);
         if (removal.removed) result.cosmetics.push(cosmetic);
         else if (removal.kept) result.keptCosmetics.push({ templateId: cosmetic, reason: removal.kept });

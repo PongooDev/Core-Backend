@@ -13,6 +13,8 @@ export function trackChanges(profile) {
   return {
     profile,
     changes,
+    // Set when only Core's own bookkeeping (a core... field) changed: the profile is saved without a new revision.
+    noted: false,
 
     addItem(itemId, item) {
       profile.items[itemId] = item;

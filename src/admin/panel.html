@@ -7454,6 +7454,8 @@ Each starts active; quests the account already has are left as they are.`, {
       function openCosmeticPicker(onSelect) {
         let filterCategory = "";
         let searchQuery = "";
+        // "" for both, "sold" for what Epic's shop sold, "never" for the rest (store/itemshop.js neverSold).
+        let filterSold = "";
         // Later seasons have over a thousand cosmetics: the cards are made a page at a time.
         const pageSize = 120;
         let shown = pageSize;
@@ -7476,6 +7478,7 @@ Each starts active; quests the account already has are left as they are.`, {
           const query = searchQuery.trim().toLowerCase();
           const items = (shop.availableCosmetics || []).filter((c) => {
             if (filterCategory && c.type !== filterCategory) return false;
+            if (filterSold && Boolean(c.neverSold) !== (filterSold === "never")) return false;
             if (query && !c.name.toLowerCase().includes(query) && !c.templateId.toLowerCase().includes(query)) return false;
             return true;
           });
@@ -7497,7 +7500,9 @@ Each starts active; quests the account already has are left as they are.`, {
                   el("div", { style: "min-width:0; flex:1;" },
                     el("div", { class: "k", text: c.type || "Cosmetic" }),
                     el("div", { class: "t", style: "font-weight:700; font-size:15px; line-height:1.3; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: c.name }),
-                    el("div", { class: "s mono muted", style: "font-size:11px; margin-top:4px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: c.templateId })
+                    el("div", { style: "display:flex; align-items:center; gap:6px; margin-top:4px;" },
+                      c.neverSold ? el("span", { class: "chip", style: "flex:none; font-size:10px; padding:1px 6px;", text: "Never sold" }) : null,
+                      el("div", { class: "s mono muted", style: "font-size:11px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: c.templateId }))
                   )
                 ),
                 el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-top:12px; border-top:1px solid var(--line); padding-top:8px;" },
@@ -7548,6 +7553,15 @@ Each starts active; quests the account already has are left as they are.`, {
           }))
         );
 
+        const soldSelect = el("select", { class: "field", style: "flex:none; width:auto;", "aria-label": "Sold by Epic's shop" },
+          [["", "Sold and never sold"], ["sold", "Sold by Epic's shop"], ["never", "Never sold"]].map(([value, text]) => el("option", { value, text })));
+        soldSelect.addEventListener("change", () => {
+          filterSold = soldSelect.value;
+          shown = pageSize;
+          renderList();
+          listContainer.scrollTop = 0;
+        });
+
         const onKeyDown = (e) => {
           if (e.key === "Escape") {
             e.preventDefault();
@@ -7564,8 +7578,8 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", { class: "panel-head", style: "margin-bottom:8px;" },
             el("h2", { text: "Choose a Cosmetic" }),
             el("button", { type: "button", class: "btn ghost", style: "min-height:28px; padding:0 8px; border:none;", text: "✕", onclick: close })),
-          el("p", { class: "note", text: "Select a cosmetic item to add to the shop." }),
-          searchInput,
+          el("p", { class: "note", text: "Select a cosmetic item to add to the shop. Never sold: Epic's item shop didn't sell it (Battle Pass rewards, umbrellas, event and founder items, and types it never had)." }),
+          el("div", { style: "display:flex; gap:10px;" }, searchInput, soldSelect),
           filterChips,
           listContainer
         );

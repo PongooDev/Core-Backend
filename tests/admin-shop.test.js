@@ -4,8 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
+import { athenaSeason } from "../src/gamedata/athena.js";
 import { customShopCosmetics, defaultPriceFor, eligibleCosmetics, generateRandomShop, itemShopOffers, nextRotation, weeklyStoreEnd } from "../src/store/itemshop.js";
-import { isNonShopCosmetic, nonShopCosmeticIds } from "../src/profiles/athena.js";
+import { isNonShopCosmetic, isStockCosmetic, nonShopCosmeticIds } from "../src/profiles/athena.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 const admin = (backend, path, body) => (body === undefined
@@ -14,6 +15,7 @@ const admin = (backend, path, body) => (body === undefined
 
 const agents = {
   "1.8": "game=Fortnite, engine=UE4, build=++Fortnite+Release-Live-CL-3724489",
+  "3.6": "game=Fortnite, engine=UE4, build=++Fortnite+Release-3.6-CL-4019403",
   "5.41": "game=Fortnite, engine=UE4, build=++Fortnite+Release-5.41-CL-4363240",
   "11.01": "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.01-CL-9728272"
 };
@@ -61,7 +63,11 @@ test("admin shop API queries, customizes, randomizes, and resets the item shop",
     assert.ok(nonShopIds.includes("athenaglider:umbrella_bronze"));
     assert.ok(nonShopIds.includes("athenacharacter:cid_001_athena_commando_f_default"));
     for (const item of initial.body.availableCosmetics) {
-      assert.notEqual(item.rarity, "Handmade", `Handmade cosmetic ${item.templateId} must not be eligible`);
+      // The host's own custom shop can list them, marked as never sold (CoreV2 #902); the random shop can't.
+      assert.equal(item.neverSold, nonShopIds.includes(item.templateId.toLowerCase()) || item.type === "Loading Screen", item.templateId);
+      assert.ok(!isStockCosmetic(item.templateId), `${item.templateId} is everyone's`);
+    }
+    for (const item of inBuild("3724489", () => eligibleCosmetics())) {
       assert.ok(!nonShopIds.includes(item.templateId.toLowerCase()), `Non-shop cosmetic ${item.templateId} must not be eligible`);
     }
 
@@ -190,9 +196,10 @@ test("admin shop API separates Season 1 and Season 2 catalog and historical rota
     assert.ok(s2Shop.body.currentShop.featured.length >= 2);
     assert.ok(s2Shop.body.currentShop.daily.length >= 4);
 
-    // Verify Season 2 cosmetics pool contains Season 2 items (96 vs 42; the random shop's outfits, tools and gliders: 76 vs 41)
-    assert.equal(s1Shop.body.availableCosmetics.length, 42);
-    assert.equal(s2Shop.body.availableCosmetics.length, 96);
+    // Verify Season 2 cosmetics pool contains Season 2 items (the random shop's outfits, tools and gliders: 76 vs 41)
+    const sold = (shop) => shop.body.availableCosmetics.filter(({ neverSold }) => !neverSold).length;
+    assert.deepEqual([sold(s1Shop), sold(s2Shop)], [41, 82]); // Season 2's six emotes too
+    assert.deepEqual([s1Shop.body.availableCosmetics.length, s2Shop.body.availableCosmetics.length], [52, 136]);
     assert.equal(inBuild("3724489", () => eligibleCosmetics()).length, 41);
     assert.equal(inBuild("3807424", () => eligibleCosmetics()).length, 76);
     assert.ok(s2Shop.body.availableCosmetics.some((c) => c.templateId.toLowerCase().includes("pickaxe_id_015_holidaycandycane")));
@@ -205,8 +212,9 @@ test("admin shop API separates Season 1 and Season 2 catalog and historical rota
   }
 });
 
-// Core-Backend #222: no shop sells a Battle Pass reward of any season, whichever list names it.
-test("the item shop never sells a Battle Pass reward, of any season", () => {
+// Core-Backend #222: neither the histories nor the random shop sell a Battle Pass reward of any season; the host's own
+// custom shop may (CoreV2 #902).
+test("only the custom shop sells a Battle Pass reward, of any season", () => {
   const blackKnight = "AthenaCharacter:cid_035_athena_commando_m_medieval"; // Season 2, tier 70
   const highOctane = "AthenaGlider:glider_id_017_assassin"; // Season 3, the Tier 100 challenges
   inBuild("3915963", () => {
@@ -220,31 +228,38 @@ test("the item shop never sells a Battle Pass reward, of any season", () => {
     }
     const custom = itemShopOffers(new Date(), { mode: "custom", custom: { featured: [[blackKnight, 2000], [highOctane, 1200]],
       daily: [["AthenaCharacter:cid_093_athena_commando_m_dinosaur", 1500]] } });
-    assert.deepEqual(custom.BRWeeklyStorefront, []);
+    assert.deepEqual(custom.BRWeeklyStorefront.map(({ templateId, price }) => [templateId, price]), [[blackKnight, 2000], [highOctane, 1200]]);
     assert.equal(custom.BRDailyStorefront.length, 1);
   });
 });
 
 // CoreV2 #902: the Custom Shop Builder lists every type of cosmetic the season's build has, not only outfits, tools and gliders.
+const starters = ["AthenaGlider:defaultglider", "AthenaPickaxe:defaultpickaxe", "AthenaLoadingScreen:lsid_defaultbg"];
 const typesOf = (build) => [...new Set(inBuild(build, () => customShopCosmetics()).map(({ type }) => type))];
 test("the custom shop can list every cosmetic type of the build, and the random shop keeps to its own", () => {
   assert.deepEqual(typesOf("3724489"), ["Outfit", "Harvesting Tool", "Glider", "Loading Screen"]);
-  assert.deepEqual(typesOf("4363240"), ["Outfit", "Back Bling", "Harvesting Tool", "Glider", "Contrail", "Emote", "Spray", "Emoticon", "Loading Screen"]);
+  assert.deepEqual(typesOf("4363240"), ["Outfit", "Back Bling", "Harvesting Tool", "Glider", "Contrail", "Emote", "Spray", "Emoticon", "Toy", "Loading Screen"]);
   assert.deepEqual([...typesOf("9728272")].sort(), ["Back Bling", "Contrail", "Emote", "Emoticon", "Glider", "Harvesting Tool", "Loading Screen",
     "Music", "Outfit", "Pet", "Spray", "Toy", "Wrap"]);
   inBuild("9728272", () => {
-    const nonShop = new Set(nonShopCosmeticIds().map((id) => id.toLowerCase()));
-    for (const { templateId, name, defaultPrice } of customShopCosmetics()) {
-      assert.ok(!nonShop.has(templateId.toLowerCase()), templateId);
-      assert.ok(!/_random$|placeholder|defaultcontrail|_sync/i.test(templateId), templateId);
+    const listed = new Map(customShopCosmetics().map((c) => [c.templateId, c]));
+    const neverSold = (id) => listed.get(id)?.neverSold;
+    // The Black Knight, Season 11's umbrella, John Wick's One Shot, the founders' and a spray; and Rex, sold.
+    for (const id of ["AthenaCharacter:cid_035_athena_commando_m_medieval", "AthenaGlider:umbrella_season_11", "AthenaGlider:umbrella_assassinsuit",
+      "AthenaGlider:founderglider", "AthenaGlider:preseasonglider", "AthenaDance:spid_043_flairspray"]) assert.equal(neverSold(id), true, id);
+    assert.equal(neverSold("AthenaCharacter:cid_093_athena_commando_m_dinosaur"), false);
+    for (const { templateId, name, defaultPrice } of listed.values()) {
+      assert.ok(!/_random$|placeholder|defaultcontrail|_sync|rebirthdefault|:default(glider|pickaxe)|eid_dancemoves|lsid_defaultbg/i.test(templateId), templateId);
       assert.ok(name && defaultPrice >= 200, templateId);
     }
     assert.deepEqual([...new Set(eligibleCosmetics().map(({ type }) => type))].sort(), ["Glider", "Harvesting Tool", "Outfit"]);
     const price = (kind, rarity) => defaultPriceFor({ class: `Athena${kind}`, rarity });
     assert.deepEqual([price("DanceItemDefinition", "Ordinary"), price("DanceItemDefinition", "Sturdy"), price("DanceItemDefinition", "Quality"),
       price("ItemWrapDefinition", "Sturdy"), price("MusicPackItemDefinition", "Sturdy"), price("CharacterItemDefinition", "Fine")], [200, 500, 800, 500, 200, 2000]);
-    // Never an item the game can't sell or hold, whatever the saved custom shop names.
-    const offers = itemShopOffers(new Date(), { mode: "custom", custom: { featured: [["AthenaCharacter:cid_random", 100], ["AthenaBattleBus:bbid_winterbus", 100]],
+    // Never an item the game can't sell or hold, or that every locker has, whatever the saved custom shop names.
+    const offers = itemShopOffers(new Date(), { mode: "custom", custom: { featured: [["AthenaCharacter:cid_random", 100], ["AthenaBattleBus:bbid_winterbus", 100],
+      ["AthenaGlider:defaultglider", 100], ["AthenaPickaxe:defaultpickaxe", 100], ["AthenaDance:eid_dancemoves", 100], ["AthenaLoadingScreen:lsid_defaultbg", 100],
+      ["AthenaCharacter:cid_556_athena_commando_f_rebirthdefaulta", 100]],
       daily: [["AthenaDance:emoji_placeholder", 100], ["AthenaSkyDiveContrail:defaultcontrail", 100], ["HomebaseBannerIcon:standardbanner1", 100]] } });
     assert.deepEqual(offers, { BRWeeklyStorefront: [], BRDailyStorefront: [] });
   });
@@ -273,6 +288,7 @@ test("a custom shop's item of each type is sold on the builds that have it, and 
       assert.deepEqual(entries.map((e) => e.itemGrants[0].templateId), picked.map((c) => c.templateId).filter((id) => sold.has(id)), build);
       assert.deepEqual([...new Set(entries.map((e) => sold.get(e.itemGrants[0].templateId).type))].sort(), [...typesOf(cl)].sort(), build);
       const before = await locker();
+      for (const id of starters) assert.ok(before.includes(id), `every locker has ${id}`);
       let spent = 0;
       for (const entry of entries) {
         const { templateId } = entry.itemGrants[0];
@@ -288,6 +304,93 @@ test("a custom shop's item of each type is sold on the builds that have it, and 
       for (const entry of entries) assert.ok(after.includes(entry.itemGrants[0].templateId), `${build} ${entry.itemGrants[0].templateId}`);
       assert.equal(vbucks(updateOf((await onBuild("QueryProfile", store)).body, store).profileChanges[0].profile), 100000 - spent);
     }
+  } finally {
+    backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+// CoreV2 #902: what Epic's shop never sold, bought from the custom shop, beside the ways of earning it.
+test("a Battle Pass outfit and an umbrella are bought from the custom shop, and the pass, its reset and a return leave them right", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-admin-shop-neversold-test-"));
+  const backend = await startBackend({ dataDir });
+  try {
+    const mission = "AthenaCharacter:cid_080_athena_commando_m_space"; // Season 3's tier 1
+    const umbrella = "AthenaGlider:umbrella_snowflake"; // Season 2's victory umbrella
+    const shop11 = inBuild("9728272", () => customShopCosmetics());
+    const pass11 = inBuild("9728272", () => athenaSeason()).bookPaidRewards.flatMap(({ rewards }) => rewards).map(({ templateId }) => templateId)
+      .find((id) => id.startsWith("AthenaCharacter:"));
+    const umbrella11 = "AthenaGlider:umbrella_season_11";
+    const priceOf = (id) => shop11.find(({ templateId }) => templateId === id).defaultPrice;
+    const saved = await admin(backend, "/shop", { mode: "custom", season: 11, custom: {
+      featured: [[mission, priceOf(mission)], [pass11, priceOf(pass11)]], daily: [[umbrella, 500], [umbrella11, 500]] } });
+    assert.equal(saved.status, 200);
+
+    const playerOn = async (build, name) => {
+      const player = await userLogin(backend.port, name);
+      const run = (command, profileId, body = {}) => as(build, backend.port, "POST",
+        `/fortnite/api/game/v2/profile/${player.accountId}/client/${command}?profileId=${profileId}&rvn=-1`, player.token, body);
+      const profile = async (profileId) => updateOf((await run("QueryProfile", profileId)).body, profileId).profileChanges[0].profile;
+      await profile("athena");
+      await setVbucks(backend.port, player.accountId, 20000);
+      const catalog = (await as(build, backend.port, "GET", "/fortnite/api/storefront/v2/catalog", player.token)).body.storefronts
+        .flatMap(({ catalogEntries }) => catalogEntries);
+      const buy = async (templateId) => {
+        const entry = catalog.find(({ itemGrants }) => itemGrants[0]?.templateId === templateId);
+        assert.ok(entry, `${build} sells ${templateId}`);
+        const bought = await run("PurchaseCatalogEntry", "common_core", { offerId: entry.offerId, purchaseQuantity: 1, currency: "MtxCurrency",
+          currencySubType: "", expectedPrice: entry.prices[0].finalPrice });
+        assert.equal(bought.status, 200, JSON.stringify(bought.body).slice(0, 300));
+      };
+      const count = async (templateId) => Object.values((await profile("athena")).items).filter((item) => item.templateId === templateId).length;
+      return { player, run, profile, buy, count, sells: (id) => catalog.some(({ itemGrants }) => itemGrants[0]?.templateId === id) };
+    };
+
+    const on11 = await playerOn("11.01", "NeverSold11");
+    for (const id of [pass11, umbrella11]) {
+      await on11.buy(id);
+      assert.equal(await on11.count(id), 1, id);
+    }
+
+    const on36 = await playerOn("3.6", "NeverSold36");
+    assert.ok(!on36.sells(pass11) && !on36.sells(umbrella11), "3.6 has neither of Season 11's");
+    for (const id of [mission, umbrella]) {
+      await on36.buy(id);
+      assert.equal(await on36.count(id), 1, id);
+    }
+    // The pass reaches the outfit's tier: it isn't given twice.
+    const buyPass = async () => {
+      const bought = await on36.run("PurchaseCatalogEntry", "common_core", { offerId: "core_br_season3_battlepass", purchaseQuantity: 1, currency: "MtxCurrency", expectedPrice: 950 });
+      assert.equal(bought.status, 200, JSON.stringify(bought.body).slice(0, 300));
+      return bought.body.notifications[0].lootResult.items.map(({ itemType }) => itemType);
+    };
+    const reset = async () => {
+      const answer = await post(backend.port, `/admin/api/accounts/${on36.player.accountId}/battle-pass/reset`, undefined, { season: 3 });
+      assert.equal(answer.status, 200, JSON.stringify(answer.body).slice(0, 300));
+    };
+    assert.ok(!(await buyPass()).includes(mission));
+    assert.equal(await on36.count(mission), 1);
+    // The pass's reset takes its rewards, not what the player paid for, and neither does Remove granted.
+    await reset();
+    assert.equal(await on36.count(mission), 1);
+    assert.equal((await post(backend.port, `/admin/api/accounts/${on36.player.accountId}/locker/remove-granted`, undefined, {})).status, 200);
+    assert.deepEqual([await on36.count(mission), await on36.count(umbrella)], [1, 1]);
+    // Returned while the pass gives it too: the V-Bucks come back and the outfit stays, the pass's own from then on.
+    const giveBack = async (templateId) => {
+      const before = await on36.profile("common_core");
+      const entry = before.stats.attributes.mtx_purchase_history.purchases.find(({ lootResult }) => lootResult.some(({ itemType }) => itemType === templateId));
+      const refunded = await on36.run("RefundMtxPurchase", "common_core", { purchaseId: entry.purchaseId });
+      assert.equal(refunded.status, 200, JSON.stringify(refunded.body).slice(0, 300));
+      assert.equal(vbucks(await on36.profile("common_core")) - vbucks(before), entry.totalMtxPaid);
+    };
+    await buyPass();
+    await giveBack(mission);
+    assert.equal(await on36.count(mission), 1);
+    await reset();
+    assert.equal(await on36.count(mission), 0);
+    // Returned without being earned, it leaves.
+    await giveBack(umbrella);
+    assert.equal(await on36.count(umbrella), 0);
   } finally {
     backend.close();
     fs.rmSync(dataDir, { recursive: true, force: true });

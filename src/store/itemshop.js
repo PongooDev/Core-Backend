@@ -3,10 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { starSaleOffer } from "../battlepass/season2.js";
-import { currentBuild } from "../builds/context.js";
+import { currentBuild, inBuild } from "../builds/context.js";
 import { currentEventsConfig } from "../events/events.js";
 import { athenaCosmetics, athenaDisplayAssets, athenaSeason } from "../gamedata/athena.js";
-import { isNonShopCosmetic, lockerCosmeticId, lockerCosmetics, nonShopCosmeticIds } from "../profiles/athena.js";
+import { dataBuilds } from "../gamedata/read.js";
+import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, nonShopCosmeticIds } from "../profiles/athena.js";
 
 // Battle Royale's item shop (Core-Backend #69). 1.8's lobby Store tab is AthenaDirectAcquisitionScreen
 // (UFortDirectAcquisitionWidgetBase), whose StorefrontNames are ["BRWeeklyStorefront", "BRDailyStorefront"]: the first
@@ -422,21 +423,42 @@ export function eligibleCosmetics() {
 
 // The types an item shop offer can sell (CoreV2 #902): every type with a place in the locker. Left out:
 // - Battle buses: the event picks a match's bus (events/battlebus.js), not the player.
-// - The victory pose: the only one, Ride the Pony, is the older form of Season 2's Battle Pass emote.
+// - The victory pose: the only one, Ride the Pony, is the older form of the emote (EID_RideThePony_Athena, 1.11 on).
 // - The consumable emote, never given to anyone (profiles/athena.js neverGiven).
 // - Banners (HomebaseBannerIcon) aren't cosmetics: Epic's shop sold none, they aren't athena profile items, and the store
 //   looks for an offer's grants in athena and profile0 only (IsOwned, above), so one could never show as owned.
 const shopClasses = [...randomShopClasses, ...Object.keys(typePrices)];
-// Handmade is the data's rarity of defaults, Random entries and limited-time rewards: no shop item.
-const sellable = (cosmetic) => shopClasses.includes(cosmetic?.class) && cosmetic.rarity !== "Handmade";
+// What the season histories and the random shop may sell. Handmade is the data's rarity of defaults, Random entries and
+// limited-time rewards.
+const sellable = (templateId, cosmetic) => shopClasses.includes(cosmetic?.class) && cosmetic.rarity !== "Handmade"
+  && Boolean(lockerCosmeticId(templateId)) && !isNonShopCosmetic(templateId);
 
-// What the admin's custom shop can list on the requesting build, in the locker's order of types, then by name.
+// What the admin's custom shop may sell: its list is the host's own, so any locker cosmetic of those types, also what
+// Epic's shop never sold (Battle Pass rewards, victory umbrellas, founder, preseason and event items).
+const customSellable = (templateId, cosmetic) => shopClasses.includes(cosmetic?.class) && Boolean(lockerCosmeticId(templateId))
+  && !isStockCosmetic(templateId);
+
+// The classes with a recorded sale in some season's history: no day of them sold a spray, emoticon, toy or loading screen.
+let soldClasses;
+const isSoldClass = (cosmeticClass) => {
+  if (!soldClasses) {
+    const sold = new Set(soldCosmeticIds({}).history.map((id) => id.toLowerCase()));
+    soldClasses = new Set(dataBuilds.flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())))
+      .filter(([id]) => sold.has(id.toLowerCase())).map(([, cosmetic]) => cosmetic.class));
+  }
+  return soldClasses.has(cosmeticClass);
+};
+
+// What the custom shop can list on the requesting build, in the locker's order of types, then by name. neverSold marks
+// what Epic's shop didn't sell, for a host who wants an accurate one: the items no shop sells (profiles/athena.js
+// nonShopCosmeticIds), the Handmade ones and the types with no recorded sale.
 export function customShopCosmetics() {
   const cosmetics = athenaCosmetics();
   const nonShop = new Set(nonShopCosmeticIds().map((id) => id.toLowerCase()));
   return lockerCosmetics()
-    .filter((id) => sellable(cosmetics[id]) && !nonShop.has(id.toLowerCase()))
-    .map((id) => shopEntry(id, cosmetics[id]))
+    .filter((id) => shopClasses.includes(cosmetics[id].class) && !isStockCosmetic(id))
+    .map((id) => ({ ...shopEntry(id, cosmetics[id]),
+      neverSold: nonShop.has(id.toLowerCase()) || cosmetics[id].rarity === "Handmade" || !isSoldClass(cosmetics[id].class) }))
     .sort((a, b) => cosmeticTypeOrder.indexOf(a.type) - cosmeticTypeOrder.indexOf(b.type) || a.name.localeCompare(b.name));
 }
 
@@ -801,16 +823,20 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_598_athena_commando_m_mastermind": "AthenaBackpack:bid_394_mastermind"
 };
 
-// The day's offers by storefront, those the requesting build has the cosmetic for. Never a cosmetic the shop doesn't sell
-// (profiles/athena.js isNonShopCosmetic): any season's Battle Pass rewards, chase rewards, umbrellas, starters
-// (Core-Backend #222), whichever list names it: the season's history, the random shop or the admin's custom shop.
+// The day's offers by storefront, those the requesting build has the cosmetic for. From the season's history and the random
+// shop never a cosmetic Epic's shop didn't sell (profiles/athena.js isNonShopCosmetic): any season's Battle Pass rewards,
+// chase rewards, umbrellas, starters (Core-Backend #222). The admin's custom shop sells those too, whatever its host lists
+// that can be sold at all (customSellable, CoreV2 #902).
 export function itemShopOffers(now = new Date(), overrideConfig = null) {
   if (!hasItemShop()) return { BRWeeklyStorefront: [], BRDailyStorefront: [] };
   const cosmetics = athenaCosmetics();
   const config = overrideConfig ?? currentShopConfig();
 
+  const custom = config.mode === "custom" && Boolean(config.custom);
+  const sells = custom ? customSellable : sellable;
+
   const toOffers = (entries, featured = false) => entries
-    .filter(([templateId]) => sellable(cosmetics[templateId]) && lockerCosmeticId(templateId) && !isNonShopCosmetic(templateId))
+    .filter(([templateId]) => sells(templateId, cosmetics[templateId]))
     .map(([templateId, price, tile]) => {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
@@ -829,7 +855,7 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
       };
     });
 
-  if (config.mode === "custom" && config.custom) {
+  if (custom) {
     const feat = Array.isArray(config.custom.featured) ? config.custom.featured : [];
     const daily = Array.isArray(config.custom.daily) ? config.custom.daily : [];
     return {

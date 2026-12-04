@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
-import { removeCosmeticItem } from "../profiles/athena.js";
+import { returnCosmeticItem } from "../profiles/athena.js";
 import { grant } from "../profiles/progress.js";
 
 // 3.6's (CL-4019403) Self-Service Cosmetic Returns (Core-Backend #252): "Will allow you to return up to 3 cosmetic
@@ -149,7 +149,7 @@ export function refundPurchase(session, purchaseId, now = new Date(), { quickRet
   const why = quickReturn ? undoRefusal(tracker.profile.stats.attributes, purchaseId, now) : refundRefusal(history, purchaseId, now);
   if (why) throw refusal(why);
   const entry = history.purchases.find((candidate) => candidate.purchaseId === purchaseId);
-  for (const loot of entry.lootResult ?? []) if (loot.itemProfile === "athena") removeCosmeticItem(session, loot.itemGuid ?? loot.itemType);
+  for (const loot of entry.lootResult ?? []) if (loot.itemProfile === "athena") returnCosmeticItem(session, loot.itemGuid ?? loot.itemType);
   const spent = entry.coreMtxSpent && Object.keys(entry.coreMtxSpent).length ? entry.coreMtxSpent : { "Currency:mtxpurchased": entry.totalMtxPaid };
   const returned = Object.entries(spent).filter(([, amount]) => amount > 0).flatMap(([templateId, amount]) => grant(session, templateId, amount));
   const purchases = history.purchases.map((candidate) => (candidate === entry

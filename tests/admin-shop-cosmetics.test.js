@@ -36,7 +36,8 @@ test("Give all item shop cosmetics gives what the shops sold, not earned items, 
       && !sold.has(id.toLowerCase()) && anyBuild.has(id.toLowerCase()));
     assert.ok(battlePass && custom);
     const saved = await post(backend.port, "/admin/api/shop", undefined,
-      { mode: "fnbr", custom: { featured: [[custom, 1500], [battlePass, 1500]], daily: [["AthenaGlider:solo_umbrella", 500], ["AthenaDance:eid_gunshow", 100]] } });
+      { mode: "fnbr", custom: { featured: [[custom, 1500], [battlePass, 1500]], daily: [["AthenaGlider:solo_umbrella", 500], ["AthenaDance:eid_gunshow", 100],
+        ["AthenaGlider:umbrella_assassinsuit", 500]] } });
     assert.equal(saved.status, 200);
 
     const given = await post(backend.port, `/admin/api/accounts/${player.accountId}/cosmetics/grant-shop`, undefined, {});
@@ -54,8 +55,9 @@ test("Give all item shop cosmetics gives what the shops sold, not earned items, 
       "AthenaGlider:glider_warthog", custom]) {
       if (anyBuild.has(id.toLowerCase())) assert.ok(holds(profile, id), id);
     }
-    // Not the Battle Pass's, a victory umbrella, the consumable emote (#161), or what the shop never sold.
-    for (const id of [battlePass, "AthenaGlider:solo_umbrella", "AthenaDance:eid_gunshow", "AthenaGlider:umbrella_gold"]) {
+    // Not the Battle Pass's, a victory umbrella, the consumable emote (#161), a limited-time reward (One Shot), or what the shop never sold.
+    for (const id of [battlePass, "AthenaGlider:solo_umbrella", "AthenaDance:eid_gunshow", "AthenaGlider:umbrella_gold",
+      "AthenaGlider:umbrella_assassinsuit"]) {
       assert.ok(!holds(profile, id), id);
     }
 

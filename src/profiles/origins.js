@@ -15,7 +15,10 @@ import { findItem } from "./items.js";
 //   added. The build's season is its game data's (Season 1 without one, as store/itemshop.js seasonOfBuild).
 // - coreOriginalOwner [<template id, lower case>]: the cosmetics an admin marked as bought at their first release (the
 //   admin panel's styles window), for an account that bought one before purchases were noted.
-// Both go when the item leaves the locker (a return, the panel's Remove): given again, it is a later copy.
+// - coreEarnedCosmetics [<template id, lower case>]: the bought cosmetics the player has earned since (CoreV2 #902: the
+//   host's custom shop can sell a Battle Pass outfit or a victory umbrella, whose tier or win then finds it owned and adds
+//   nothing). Returning the purchase leaves such an item in the locker; a Battle Pass reset takes the tier's claim on it back.
+// All go when the item leaves the locker (a return, the panel's Remove): given again, it is a later copy.
 // A cosmetic held without either was bought before this change, or given (the panel, the full locker, a friend code, a
 // season's rewards): nothing in the profile says which, so it counts as a later owner's.
 const idOf = (templateId) => String(templateId).toLowerCase();
@@ -35,6 +38,20 @@ export function forgetOrigin(profile, templateId) {
     profile.coreShopBuilds = rest;
   }
   if (profile.coreOriginalOwner?.includes(id)) profile.coreOriginalOwner = profile.coreOriginalOwner.filter((held) => held !== id);
+  forgetEarned(profile, id);
+}
+
+// A cosmetic given to a player who holds it already: noted if the shop sold it to them.
+export function noteEarned(tracker, templateId) {
+  const { profile } = tracker;
+  const id = idOf(templateId);
+  if (!shopBuildOf(profile, id) || earnedBesides(profile, id)) return;
+  profile.coreEarnedCosmetics = [...(profile.coreEarnedCosmetics ?? []), id];
+  tracker.noted = true;
+}
+export const earnedBesides = (profile, templateId) => (profile.coreEarnedCosmetics ?? []).includes(idOf(templateId));
+export function forgetEarned(profile, templateId) {
+  if (earnedBesides(profile, templateId)) profile.coreEarnedCosmetics = profile.coreEarnedCosmetics.filter((held) => held !== idOf(templateId));
 }
 
 // The build whose shop sold the cosmetic (a changelist), or null when none is noted.

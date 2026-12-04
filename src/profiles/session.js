@@ -104,7 +104,10 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
         profile.coreViews = views;
       }
       for (const { tracker } of opened.values()) {
-        if (!tracker.changes.length) continue;
+        if (!tracker.changes.length) {
+          if (tracker.noted) profiles.save(tracker.profile);
+          continue;
+        }
         if (newRevision) {
           tracker.profile.rvn += 1;
           tracker.profile.commandRevision += 1;

@@ -34,7 +34,7 @@ import { placements } from "../stats/store.js";
 import { defaultBanner } from "./defaults.js";
 import { battlePassGiftBox, giveGiftBox, giftBoxProfile, heldGiftBoxes, moveAthenaGiftBoxes, showsVictoryRoyaleGiftBox, victoryRoyaleGiftBox } from "./giftboxes.js";
 import { findItem } from "./items.js";
-import { forgetOrigin } from "./origins.js";
+import { earnedBesides, forgetOrigin, noteEarned } from "./origins.js";
 import { grant } from "./progress.js";
 import { applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken, grantVariantToken,
   itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken } from "./variants.js";
@@ -154,6 +154,11 @@ const notShopGliders = ["AthenaGlider:umbrella_bronze", "AthenaGlider:umbrella_s
   "AthenaGlider:umbrella_platinum", "AthenaGlider:preseasonglider", "AthenaGlider:preseasonglider_elite"];
 // The contrail an empty slot plays (3.0's data on): no name or icon, and Cosmetics.Source.DefaultItem in 11.01's asset.
 const defaultContrail = "AthenaSkyDiveContrail:defaultcontrail";
+// What no shop can sell, the host's own custom one included (store/itemshop.js, CoreV2 #902): the starters, which every
+// locker holds (setUpAthena), the default contrail, and 11.00's "Recruit" outfits (CID_556 to _563, RebirthDefaultA to D),
+// Chapter 2's stand-ins for an empty character slot as CID_001 to _008 were Chapter 1's.
+export const isStockCosmetic = (templateId) => [...starters, defaultContrail].some((id) => sameId(id, String(templateId)))
+  || /_rebirthdefault[a-z]$/i.test(String(templateId));
 // - The locker's Random entries (CID_Random, BID_Random, Glider_Random, Pickaxe_Random, LSID_Random, Trails_Random; 3.5.1's
 //   data on): the client makes its own local item for each (CoreV2 #306). A profile item of one crashed 4.1 on loading
 //   into a match: the client's sub_A515B0 walks UFortGameData::RandomItemPickers, sub_DFE810 returns null for a picker
@@ -339,7 +344,10 @@ export function grantCosmetic(session, templateId, { force = false } = {}) {
   const { profile } = tracker;
   if (blanket(profile).some((held) => sameId(held, id))) profile.coreBlanketCosmetics = blanket(profile).filter((held) => !sameId(held, id));
   if (adminGranted(profile).some((held) => sameId(held, id))) profile.coreGrantedCosmetics = adminGranted(profile).filter((held) => !sameId(held, id));
-  if (findItem(profile, id)) return null;
+  if (findItem(profile, id)) {
+    noteEarned(tracker, id);
+    return null;
+  }
   addCosmetic(tracker, id, false);
   log("Battle Royale", `${session.accountId} got ${id}`);
   // An outfit whose back bling 3.0 made an item of its own brings that back bling (Core-Backend #203).
@@ -383,11 +391,18 @@ function removeNonLockerItem(tracker, itemId) {
   else removeCosmetic(tracker, itemId);
 }
 
-// A cosmetic leaving the locker by its item id or template id (3.6's returns, store/refunds.js): whether it was there.
-export function removeCosmeticItem(session, idOrTemplate) {
+// A purchase's cosmetic leaving the locker by its item id or template id (3.6's returns, store/refunds.js): whether it
+// was there. One the player has earned since stays, as theirs without the purchase.
+export function returnCosmeticItem(session, idOrTemplate) {
   const tracker = session.profile("athena");
   const itemId = tracker.profile.items[idOrTemplate] ? idOrTemplate : findItem(tracker.profile, idOrTemplate);
   if (!itemId) return false;
+  const { templateId } = tracker.profile.items[itemId];
+  if (earnedBesides(tracker.profile, templateId)) {
+    forgetOrigin(tracker.profile, templateId);
+    tracker.noted = true;
+    return true;
+  }
   removeCosmetic(tracker, itemId);
   return true;
 }
@@ -610,7 +625,11 @@ export function shopLockerCosmetics({ history = [], custom = [] }) {
   const recorded = lower(history);
   const levelRewards = lower(dataBuilds.flatMap((build) => inBuild(build, chaseRewardIds)));
   const notSold = lower(dataBuilds.flatMap((build) => inBuild(build, nonShopCosmeticIds)));
-  const listed = lower(custom);
+  // Nor what the host's custom shop sells beyond them (CoreV2 #902): event and limited-time rewards, of the data's Handmade
+  // rarity in the newest build that has them.
+  const rarities = new Map(dataBuilds.flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())))
+    .map(([id, { rarity }]) => [id.toLowerCase(), rarity]));
+  const listed = new Set([...lower(custom)].filter((id) => rarities.get(id) !== "Handmade"));
   const sold = (id) => (recorded.has(id) || listed.has(id))
     && (!notSold.has(id) || (recorded.has(id) && levelRewards.has(id)));
   return inEveryBuild(lockerCosmetics).filter((id) => sold(id.toLowerCase()));

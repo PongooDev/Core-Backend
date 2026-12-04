@@ -8,6 +8,7 @@ import { lootEntry, spendMtx } from "../profiles/items.js";
 import { battlePassOffers } from "../battlepass/season2.js";
 import { athenaSeason } from "../gamedata/athena.js";
 import { getItem } from "../gamedata/items.js";
+import { noteShopPurchase } from "../profiles/origins.js";
 import { giftBoxProfile, giftBoxUnlockAttribute, giftBoxUnlockItem, unlockedGiftBoxOf } from "../profiles/giftboxes.js";
 import { buyBattlePass, profileSeason, seasonNumber } from "../profiles/seasons.js";
 import { hasSeasonHistory, seasonMoment, seasonOfBuild } from "./itemshop.js";
@@ -393,6 +394,7 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
   const message = String(personalMessage ?? "").slice(0, maxMessageLength);
   const date = now.toISOString();
   const season = seasonNumber();
+  const build = currentBuild();
   for (const { receiverId, receiver } of targets) onTheServer(() => {
     const before = new Set(Object.keys(receiver.profile("athena").profile.items));
     const passLoot = pass ? giveSeasonPass(receiver, season) : [];
@@ -404,6 +406,8 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
     const lootList = pass ? passLoot.map(lootEntry)
       : Object.entries(receiver.profile("athena").profile.items).filter(([itemId]) => !before.has(itemId))
         .map(([itemId, item]) => lootEntry({ profileId: "athena", itemId, templateId: item.templateId, quantity: item.quantity ?? 1 }));
+    // Paid for, as the receiver's own purchase is (profiles/origins.js).
+    if (!pass) noteShopPurchase(receiver.profile("athena").profile, lootList.map(({ itemType }) => itemType), build);
     const receiverTracker = receiver.profile(giftBoxProfile);
     receiverTracker.addItem(crypto.randomUUID(), {
       templateId: wrap,
