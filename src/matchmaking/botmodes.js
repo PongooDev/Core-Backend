@@ -13,8 +13,8 @@ const defaultModeOfPlaylist = { 2: "solo", 10: "duo", 9: "squad" };
 // The modes whose matches never take the panel's bots, and which its Player bots card doesn't list: 7.00's Creative
 // (PongooDev/CoreV2#471, Core-Backend #375), a party's own islands, a game mode always on with no switch of its own; and
 // 9.21's Horde Rush (events/ltms.js hordeRush), one squad against the mode's own Fiends (Athena_AI_Settings_Mash), which
-// Epic played without player bots.
-export const noBotModes = new Set(["creative", "hordeRush"]);
+// Epic played without player bots; and the guided tutorial, one player's lessons (PongooDev/CoreV2#912).
+export const noBotModes = new Set(["creative", "hordeRush", "tutorial"]);
 export const botModeIds = ["solo", "duo", "squad", ...ltmIds];
 const known = new Set(botModeIds);
 
@@ -78,7 +78,7 @@ export function botModeCandidates(playlist, build = currentBuild()) {
   if (Object.hasOwn(defaultModeOfPlaylist, playlistId)) return [defaultModeOfPlaylist[playlistId]];
   // Creative is only ever its PlaylistName's (above): by its id, 35, the match is Playground's, so 10.40's 43 Creative
   // play-only playlists (creativeIsland, all PlaylistId 35) are never candidates by id.
-  const of = ltms.filter((ltm) => ltm.playlistId === playlistId && known.has(ltm.id) && !noBotModes.has(ltm.id) && !ltm.creativeIsland);
+  const of = ltms.filter((ltm) => ltm.playlistId === playlistId && known.has(ltm.id) && !ltm.creativeIsland);
   const onBuild = of.filter((ltm) => hasLtm(ltm.id, build));
   return (onBuild.length ? onBuild.slice(0, 1) : of).map((ltm) => ltm.id);
 }

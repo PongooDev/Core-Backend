@@ -442,9 +442,10 @@ export const customScopeOf = (ticket) => (ticket?.customKey ? `${bucketKey(ticke
 // teams with bots" teammates (noFill), as anywhere else.
 export const playgroundPlaylists = new Set(ltms.filter((ltm) => /^Playlist_Playground/.test(ltm.playlistName ?? "")).map((ltm) => ltm.playlistId));
 // 10.40's Creative island LTMs (#466) share Playground's 35 but are public matches.
+// The tutorial (events/ltms.js partyOnly, PongooDev/CoreV2#912) is one player's, on a server of their own.
 export const isPartyOnlyBucket = (bucketId, build) => {
   const bucket = parseBucket(bucketId, build);
-  return playgroundPlaylists.has(bucket.playlistId) && !ownTeamsOf(bucket, build);
+  return ltmOfBucketPlaylist(bucket, build ?? undefined)?.partyOnly === true || playgroundPlaylists.has(bucket.playlistId) && !ownTeamsOf(bucket, build);
 };
 // 7.00's Creative (PongooDev/CoreV2#471, events/ltms.js `creative`, Playlist_PlaygroundV2, 35) is party-only too, as Playground
 // is: a party's own server, assigned at once, no other party matched in. But its friends join it in progress through the

@@ -362,6 +362,8 @@ const tileFiles = [
   // 10.40's The End (Playlist_Music_High, Epic's page on the event's day) and The Combine.
   [["Playlist_Music_High"], "playlistinformation/v94/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png"],
   [["Playlist_Crucible_Solo"], "playlistinformation/v94/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg"],
+  // 10.20's guided tutorial (Epic's pages of 13 October and 7 December 2019).
+  [["Playlist_Tutorial_1"], "playlistinformation/v94/FORT_Tile_Tutorial-1024x512-72a618fa185a0bbc26ab6a290bc0a45cf460c576.png"],
   // 11.10's Storm King and Gun Fright (Epic's page of 7 December 2019).
   [["Playlist_DADBRO_Squads"], "playlistinformation/v94/11BR_LTM_ModeTile-1024x512-aae4d5b5eb1ea4eeb31f852c8b98516681bfe769.jpg"],
   [["Playlist_Creative_Hyena_G"], "playlistinformation/v94/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg"]

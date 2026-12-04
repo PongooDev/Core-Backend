@@ -250,6 +250,9 @@ const tankBattleTile = `${summer}/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48
 // 114,360 bytes), the hash in each name the file's SHA-1. Its Zone Wars tiles are the creators' LTMs', which aren't served.
 const theEndTile = `${cdn}/playlistinformation/v94/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png`;
 const combineTile = `${cdn}/playlistinformation/v94/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg`;
+// The guided tutorial's (Playlist_Tutorial_1, 10.20 on, PongooDev/CoreV2#912): both pages, 13 October's and 7 December's, name
+// FORT_Tile_Tutorial. On Epic's CDN, checked 2026-12-04: 200, image/png, 161,749 bytes, the hash in its name the file's SHA-1.
+const tutorialTile = `${cdn}/playlistinformation/v94/FORT_Tile_Tutorial-1024x512-72a618fa185a0bbc26ab6a290bc0a45cf460c576.png`;
 // 11.10's (CL-9901083) Storm King and Gun Fright: the tiles Epic's page of 7 December 2019 (epicPlaylistImagesFrom1100's capture) still
 // names for Playlist_DADBRO_Squads and Playlist_Creative_Hyena_G, and 10.40's for the Halloween Combine's Playlist_Crucible_Solo. Each on
 // Epic's CDN, checked 2026-12-04: 200, image/jpeg, 95,108 and 136,718 bytes, the hash in each name the file's SHA-1.
@@ -390,6 +393,7 @@ export const epicPlaylistImages = {
   Playlist_Trios: season9TriosTile,
   Playlist_Music_High: theEndTile,
   Playlist_Crucible_Solo: combineTile,
+  Playlist_Tutorial_1: tutorialTile,
   Playlist_DADBRO_Squads: stormKingTile,
   Playlist_Creative_Hyena_G: gunFrightTile
 };

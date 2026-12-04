@@ -776,6 +776,7 @@ const build1010 = 7955722;
 // teams of 32) The End's picture and "LIVE EVENT!", so that is the one served: alone in the lobby from the event's level's
 // start to the event's end (events/eventplaylists.js), off by default otherwise. Season X's modes and the Arena run on to
 // 10.40 (the Arena's Batman Grapnel Gun and Explosive Batarang are the playlists' loot, not the backend's).
+const build1020 = 8456527;
 const build1040 = 9380822;
 const season10Window = [{ builds: [build10000, build1040], start: "2019-08-01", end: "2019-10-13" }];
 // Chapter 2 Season 1 (11.00, CL-9562734 on CL-9603448's data): its replay is 15 October 2019 to 20 February 2020
@@ -1991,7 +1992,20 @@ export const ltms = [
   // DefaultGame.ini, bDisplayAsNew).
   { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1111], seasons: [7, 8, 9, 10, 11], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
-    teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." }
+    teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." },
+  // The guided tutorial (PongooDev/CoreV2#912): Athena/Playlists/Tutorial/Playlist_Tutorial_1 (1061), one player, bSkipAircraft,
+  // bIgnoreDefaultQuests, bRewardsAllowXPProgression false, InfiniteRespawnExceptStorm; its levels hold eleven lessons, from looking
+  // around to the Scar. The playlist is in the paks from 9.20 (CL-6822798), but up to 10.10 it is "Tutorial 1", "Play Tutorial 1", with
+  // no respawn type, on Creative's playground levels, and lessons are missing to 9.30; from 10.20 (CL-8456527) it is "Tutorial",
+  // "Learn the game's basics!". 🟡 So it is offered from 10.20. No build's paks to 11.11 have a Playlist_Tutorial_DefensiveBuilding.
+  // Epic's fortnite-game pages of 13 October 2019 (10.40) and 7 December 2019 give it a tile (services/content/playlistimages.js),
+  // so it was offered to somebody by then. 🟡 To whom isn't recorded: the patch notes of v10.10, v11.01, v11.10 and v11.11 don't name
+  // it (v10.10's is the contextual tips), and the first-run prompt for it (10.40 on, events/tutorial.js) is off in the exe. Press
+  // reports of 31 October 2022, as PC got a tutorial mode, say the mobile versions had had it before. So it is off by default, with
+  // no Original dates.
+  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1111], seasons: [10, 11],
+    limitedTime: false, partyOnly: true, unrecorded: true, playlistTeams: { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "1 player", description: "The game's guided tutorial: looking, moving, harvesting, shooting, healing, building and looting, one lesson after the other, alone on a server (Playlist_Tutorial_1, 10.20's). While it is on, 10.40 and later also ask players with under two matches whether they want to play it. It gives no stats, XP or challenge progress." }
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

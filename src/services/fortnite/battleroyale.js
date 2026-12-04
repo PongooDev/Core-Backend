@@ -7,7 +7,7 @@ import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { currentBuild, inBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
 import { log } from "../../log.js";
-import { takesDefaultsPlace } from "../../events/ltms.js";
+import { ltmOfPlaylist, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
@@ -258,6 +258,14 @@ export function battleRoyaleRoutes(context) {
       const questKills = kills === null ? null : questKillsOf(rewards, kills, result?.botKills);
       if (!place || kills === null || secondsAlive === null || !recordable(req, result.accountId)) {
         log("Battle Royale", `Result skipped: ${JSON.stringify(result)}`);
+        continue;
+      }
+      // The guided tutorial (PongooDev/CoreV2#912, events/ltms.js unrecorded) counts for nothing: its playlist gives no XP and no
+      // quests, and has bSaveToRecentGameList false. The player is answered with nothing gained, as a custom match's is below.
+      if (ltmOfPlaylist(playlistId, matchBuild(result.accountId) ?? undefined)?.unrecorded) {
+        const session = openSession(profiles, result.accountId);
+        log("Battle Royale", `${result.accountId} played the tutorial: no stats, XP or challenge progress`);
+        if (session.hasProfile("athena")) answered.push({ ...nothingGained(result.accountId), profileRevision: session.revision("athena") });
         continue;
       }
       const win = countWins && place === 1;

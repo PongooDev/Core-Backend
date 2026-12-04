@@ -89,7 +89,8 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
     const forced = bots?.forcePlayerAIs === true && bots.count > 0;
     const teams = bots?.fillPlayerTeams === true;
     res.json({
-      warmupSeconds: current.warmupSeconds ?? null,
+      // The tutorial's lessons start in its warmup and go on past it: the panel's longer warmup isn't for it (PongooDev/CoreV2#912).
+      warmupSeconds: mode === "tutorial" ? null : current.warmupSeconds ?? null,
       // A Playground match (Core-Backend #299) is its party's alone: no late joining, so the gameserver's countdown
       // shortens once the party is in, as with late joining off.
       lateJoin: lateJoin && match?.partyOnly !== true,
