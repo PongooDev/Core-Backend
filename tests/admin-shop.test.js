@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
-import { eligibleCosmetics, generateRandomShop, itemShopOffers, nextRotation, weeklyStoreEnd } from "../src/store/itemshop.js";
+import { customShopCosmetics, defaultPriceFor, eligibleCosmetics, generateRandomShop, itemShopOffers, nextRotation, weeklyStoreEnd } from "../src/store/itemshop.js";
 import { isNonShopCosmetic, nonShopCosmeticIds } from "../src/profiles/athena.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -12,7 +12,11 @@ const admin = (backend, path, body) => (body === undefined
   ? get(backend.port, `/admin/api${path}`)
   : post(backend.port, `/admin/api${path}`, undefined, body));
 
-const agents = { "1.8": "game=Fortnite, engine=UE4, build=++Fortnite+Release-Live-CL-3724489" };
+const agents = {
+  "1.8": "game=Fortnite, engine=UE4, build=++Fortnite+Release-Live-CL-3724489",
+  "5.41": "game=Fortnite, engine=UE4, build=++Fortnite+Release-5.41-CL-4363240",
+  "11.01": "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.01-CL-9728272"
+};
 
 function as(build, port, method, urlPath, token, body) {
   const text = body === undefined ? undefined : JSON.stringify(body);
@@ -186,9 +190,11 @@ test("admin shop API separates Season 1 and Season 2 catalog and historical rota
     assert.ok(s2Shop.body.currentShop.featured.length >= 2);
     assert.ok(s2Shop.body.currentShop.daily.length >= 4);
 
-    // Verify Season 2 cosmetics pool contains Season 2 items (76 vs 41)
-    assert.equal(s1Shop.body.availableCosmetics.length, 41);
-    assert.equal(s2Shop.body.availableCosmetics.length, 76);
+    // Verify Season 2 cosmetics pool contains Season 2 items (96 vs 42; the random shop's outfits, tools and gliders: 76 vs 41)
+    assert.equal(s1Shop.body.availableCosmetics.length, 42);
+    assert.equal(s2Shop.body.availableCosmetics.length, 96);
+    assert.equal(inBuild("3724489", () => eligibleCosmetics()).length, 41);
+    assert.equal(inBuild("3807424", () => eligibleCosmetics()).length, 76);
     assert.ok(s2Shop.body.availableCosmetics.some((c) => c.templateId.toLowerCase().includes("pickaxe_id_015_holidaycandycane")));
 
     // Season 1 and Season 2 have different season countdown targets
@@ -217,4 +223,73 @@ test("the item shop never sells a Battle Pass reward, of any season", () => {
     assert.deepEqual(custom.BRWeeklyStorefront, []);
     assert.equal(custom.BRDailyStorefront.length, 1);
   });
+});
+
+// CoreV2 #902: the Custom Shop Builder lists every type of cosmetic the season's build has, not only outfits, tools and gliders.
+const typesOf = (build) => [...new Set(inBuild(build, () => customShopCosmetics()).map(({ type }) => type))];
+test("the custom shop can list every cosmetic type of the build, and the random shop keeps to its own", () => {
+  assert.deepEqual(typesOf("3724489"), ["Outfit", "Harvesting Tool", "Glider", "Loading Screen"]);
+  assert.deepEqual(typesOf("4363240"), ["Outfit", "Back Bling", "Harvesting Tool", "Glider", "Contrail", "Emote", "Spray", "Emoticon", "Loading Screen"]);
+  assert.deepEqual([...typesOf("9728272")].sort(), ["Back Bling", "Contrail", "Emote", "Emoticon", "Glider", "Harvesting Tool", "Loading Screen",
+    "Music", "Outfit", "Pet", "Spray", "Toy", "Wrap"]);
+  inBuild("9728272", () => {
+    const nonShop = new Set(nonShopCosmeticIds().map((id) => id.toLowerCase()));
+    for (const { templateId, name, defaultPrice } of customShopCosmetics()) {
+      assert.ok(!nonShop.has(templateId.toLowerCase()), templateId);
+      assert.ok(!/_random$|placeholder|defaultcontrail|_sync/i.test(templateId), templateId);
+      assert.ok(name && defaultPrice >= 200, templateId);
+    }
+    assert.deepEqual([...new Set(eligibleCosmetics().map(({ type }) => type))].sort(), ["Glider", "Harvesting Tool", "Outfit"]);
+    const price = (kind, rarity) => defaultPriceFor({ class: `Athena${kind}`, rarity });
+    assert.deepEqual([price("DanceItemDefinition", "Ordinary"), price("DanceItemDefinition", "Sturdy"), price("DanceItemDefinition", "Quality"),
+      price("ItemWrapDefinition", "Sturdy"), price("MusicPackItemDefinition", "Sturdy"), price("CharacterItemDefinition", "Fine")], [200, 500, 800, 500, 200, 2000]);
+    // Never an item the game can't sell or hold, whatever the saved custom shop names.
+    const offers = itemShopOffers(new Date(), { mode: "custom", custom: { featured: [["AthenaCharacter:cid_random", 100], ["AthenaBattleBus:bbid_winterbus", 100]],
+      daily: [["AthenaDance:emoji_placeholder", 100], ["AthenaSkyDiveContrail:defaultcontrail", 100], ["HomebaseBannerIcon:standardbanner1", 100]] } });
+    assert.deepEqual(offers, { BRWeeklyStorefront: [], BRDailyStorefront: [] });
+  });
+});
+
+test("a custom shop's item of each type is sold on the builds that have it, and goes to the locker", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-admin-shop-types-test-"));
+  const backend = await startBackend({ dataDir });
+  try {
+    // One item of each type the three builds have; 1.8 and 5.41 lack some.
+    const firsts = (build) => [...new Map(inBuild(build, () => customShopCosmetics()).map((c) => [c.type, c])).values()];
+    const picked = [...new Map([...firsts("3724489"), ...firsts("4363240"), ...firsts("9728272")].map((c) => [c.templateId, c])).values()];
+    const saved = await admin(backend, "/shop", { mode: "custom", season: 11, custom: {
+      featured: picked.map(({ templateId, defaultPrice }) => [templateId, defaultPrice]), daily: [] } });
+    assert.equal(saved.status, 200);
+    // The profile the store buys through: later builds' is common_core.
+    for (const [build, cl, store] of [["1.8", "3724489", "profile0"], ["5.41", "4363240", "common_core"], ["11.01", "9728272", "common_core"]]) {
+      const player = await userLogin(backend.port, `ShopTypes${cl}`);
+      await setVbucks(backend.port, player.accountId, 100000);
+      const onBuild = (name, profileId, body = {}) => as(build, backend.port, "POST",
+        `/fortnite/api/game/v2/profile/${player.accountId}/client/${name}?profileId=${profileId}&rvn=-1`, player.token, body);
+      const locker = async () => Object.values(updateOf((await onBuild("QueryProfile", "athena")).body, "athena").profileChanges[0].profile.items).map((i) => i.templateId);
+      const sold = new Map(inBuild(cl, () => customShopCosmetics()).map((c) => [c.templateId, c]));
+      const catalog = await as(build, backend.port, "GET", "/fortnite/api/storefront/v2/catalog", player.token);
+      const entries = catalog.body.storefronts.find(({ name }) => name === "BRWeeklyStorefront").catalogEntries;
+      assert.deepEqual(entries.map((e) => e.itemGrants[0].templateId), picked.map((c) => c.templateId).filter((id) => sold.has(id)), build);
+      assert.deepEqual([...new Set(entries.map((e) => sold.get(e.itemGrants[0].templateId).type))].sort(), [...typesOf(cl)].sort(), build);
+      const before = await locker();
+      let spent = 0;
+      for (const entry of entries) {
+        const { templateId } = entry.itemGrants[0];
+        assert.deepEqual(entry.requirements, []);
+        assert.equal(entry.title, "", "the tile's name and type are the item's own");
+        assert.ok(!before.includes(templateId), templateId);
+        const bought = await onBuild("PurchaseCatalogEntry", store, { offerId: entry.offerId, purchaseQuantity: 1, currency: "MtxCurrency",
+          currencySubType: "", expectedPrice: entry.prices[0].finalPrice });
+        assert.equal(bought.status, 200, `${build} ${templateId}: ${JSON.stringify(bought.body).slice(0, 300)}`);
+        spent += entry.prices[0].finalPrice;
+      }
+      const after = await locker();
+      for (const entry of entries) assert.ok(after.includes(entry.itemGrants[0].templateId), `${build} ${entry.itemGrants[0].templateId}`);
+      assert.equal(vbucks(updateOf((await onBuild("QueryProfile", store)).body, store).profileChanges[0].profile), 100000 - spent);
+    }
+  } finally {
+    backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
 });

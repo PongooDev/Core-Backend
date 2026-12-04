@@ -152,6 +152,8 @@ const neverGivenTemplate = (templateId) => {
 // Locker items the shop never sold (Core-Backend #95): the tiered umbrellas and the preseason gliders.
 const notShopGliders = ["AthenaGlider:umbrella_bronze", "AthenaGlider:umbrella_silver", "AthenaGlider:umbrella_gold",
   "AthenaGlider:umbrella_platinum", "AthenaGlider:preseasonglider", "AthenaGlider:preseasonglider_elite"];
+// The contrail an empty slot plays (3.0's data on): no name or icon, and Cosmetics.Source.DefaultItem in 11.01's asset.
+const defaultContrail = "AthenaSkyDiveContrail:defaultcontrail";
 // - The locker's Random entries (CID_Random, BID_Random, Glider_Random, Pickaxe_Random, LSID_Random, Trails_Random; 3.5.1's
 //   data on): the client makes its own local item for each (CoreV2 #306). A profile item of one crashed 4.1 on loading
 //   into a match: the client's sub_A515B0 walks UFortGameData::RandomItemPickers, sub_DFE810 returns null for a picker
@@ -253,6 +255,7 @@ export const nonShopCosmeticIds = () => [
   ...victoryUmbrellas(),
   ...unusedUmbrellas,
   ...notShopGliders,
+  defaultContrail,
   ...randomCharacters
 ];
 

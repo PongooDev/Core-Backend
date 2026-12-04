@@ -50,7 +50,7 @@ import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
 import { battleRoyaleBuilds, battleRoyaleSeasons, buildVersions, certBuild, seasonName, seasonVersions, versionOf } from "../builds/detect.js";
 import { contentUpdateStates, defaultContentUpdates } from "../events/contentupdates.js";
-import { cosmeticRarity, cosmeticType, eligibleCosmetics, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { cosmeticRarity, cosmeticType, customShopCosmetics, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
 import { activeEventFlags, fortnitemares, mutantStorms } from "../events/events.js";
 import { season4FlagsStatus } from "../events/oddities.js";
 import { tomatoRiftStates } from "../events/tomatorift.js";
@@ -1599,7 +1599,7 @@ export function adminRoutes(context) {
     // (profiles/seasons.js buildOfSeason), 8.40's for Season 8; without it the panel read Season 1's data and listed no offer.
     const build = { 1: "3724489", 2: "3807424", 3: "4019403", 4: "4166199", 5: "4363240", 6: "4573279", 7: "5046157" }[s] ?? buildOfSeason(s);
     const offers = inBuild(build, () => itemShopOffers(now, config, s));
-    const cosmetics = inBuild(build, () => eligibleCosmetics());
+    const cosmetics = inBuild(build, () => customShopCosmetics());
     const currentDay = shopDay(now, config, s);
 
     const mapOffer = (o) => {

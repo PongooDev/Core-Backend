@@ -7454,6 +7454,9 @@ Each starts active; quests the account already has are left as they are.`, {
       function openCosmeticPicker(onSelect) {
         let filterCategory = "";
         let searchQuery = "";
+        // Later seasons have over a thousand cosmetics: the cards are made a page at a time.
+        const pageSize = 120;
+        let shown = pageSize;
 
         const existing = document.getElementById("cosmetic-picker-modal");
         if (existing) existing.remove();
@@ -7478,7 +7481,7 @@ Each starts active; quests the account already has are left as they are.`, {
           });
 
           listContainer.replaceChildren(
-            ...items.map((c) => {
+            ...items.slice(0, shown).map((c) => {
               const code = c.rarityCode || toRarityCode(c.rarity, c.rarityCode);
               return el("button", {
                 type: "button",
@@ -7507,11 +7510,22 @@ Each starts active; quests the account already has are left as they are.`, {
           if (!items.length) {
             listContainer.replaceChildren(el("div", { class: "empty", text: "No cosmetics match." }));
           }
+          if (items.length > shown) {
+            listContainer.append(el("div", { class: "actions", style: "grid-column:1 / -1; justify-content:center;" },
+              btn(`Show more (${fmt(items.length - shown)} left)`, () => {
+                const top = listContainer.scrollTop;
+                shown += pageSize;
+                renderList();
+                listContainer.scrollTop = top;
+              }, "ghost small")));
+          }
         };
 
         searchInput.addEventListener("input", (e) => {
           searchQuery = e.target.value;
+          shown = pageSize;
           renderList();
+          listContainer.scrollTop = 0;
         });
 
         const categories = ["", ...Array.from(new Set((shop.availableCosmetics || []).map((c) => c.type).filter(Boolean)))];
@@ -7522,7 +7536,9 @@ Each starts active; quests the account already has are left as they are.`, {
             style: "cursor:pointer; border:none; outline:none; box-shadow:none;",
             onclick: () => {
               filterCategory = cat;
+              shown = pageSize;
               renderList();
+              listContainer.scrollTop = 0;
               for (const b of filterChips.children) {
                 b.className = `chip ${b.dataset.cat === filterCategory ? "good" : ""}`;
               }

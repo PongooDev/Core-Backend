@@ -6,7 +6,7 @@ import { starSaleOffer } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { currentEventsConfig } from "../events/events.js";
 import { athenaCosmetics, athenaDisplayAssets, athenaSeason } from "../gamedata/athena.js";
-import { isNonShopCosmetic } from "../profiles/athena.js";
+import { isNonShopCosmetic, lockerCosmeticId, lockerCosmetics, nonShopCosmeticIds } from "../profiles/athena.js";
 
 // Battle Royale's item shop (Core-Backend #69). 1.8's lobby Store tab is AthenaDirectAcquisitionScreen
 // (UFortDirectAcquisitionWidgetBase), whose StorefrontNames are ["BRWeeklyStorefront", "BRDailyStorefront"]: the first
@@ -363,8 +363,26 @@ export function cosmeticRarity(rarityProp) {
   return rarityMap[rarityProp] ?? { code: "uc", label: "Uncommon" };
 }
 
+// Epic's prices for the other types, by rarity: the ones the season histories (itemshop-season*.json) sold them for most,
+// emotes 200, 500 and 800, back blings 200, 400 and 600, wraps 300, 500 and 700, contrails 400, music 200, pets 1,000.
+// 🟡 Core's where they show none: the other rarities, and sprays, emoticons, toys and loading screens, never sold there.
+const typePrices = {
+  AthenaDanceItemDefinition: { uc: 200, r: 500, vr: 800, sr: 800 },
+  AthenaBackpackItemDefinition: { uc: 200, r: 400, vr: 600, sr: 800 },
+  AthenaPetCarrierItemDefinition: { uc: 1000, r: 1000, vr: 1000, sr: 1000 },
+  AthenaItemWrapDefinition: { uc: 300, r: 500, vr: 700, sr: 1000 },
+  AthenaSkyDiveContrailItemDefinition: { uc: 200, r: 400, vr: 600, sr: 800 },
+  AthenaMusicPackItemDefinition: { uc: 200, r: 200, vr: 200, sr: 200 },
+  AthenaSprayItemDefinition: { uc: 200, r: 200, vr: 200, sr: 200 },
+  AthenaEmojiItemDefinition: { uc: 200, r: 200, vr: 200, sr: 200 },
+  AthenaToyItemDefinition: { uc: 300, r: 300, vr: 300, sr: 300 },
+  AthenaLoadingScreenItemDefinition: { uc: 200, r: 200, vr: 200, sr: 200 }
+};
+
 export function defaultPriceFor(cosmetic) {
   if (!cosmetic) return 800;
+  const prices = typePrices[cosmetic.class];
+  if (prices) return prices[cosmeticRarity(cosmetic.rarity).code] ?? prices.uc;
   const isChar = cosmetic.class === "AthenaCharacterItemDefinition";
   const { code } = cosmeticRarity(cosmetic.rarity);
   if (isChar) {
@@ -379,30 +397,47 @@ export function defaultPriceFor(cosmetic) {
   return 500;
 }
 
-// Returns list of all eligible cosmetics in 1.8 that can appear in the item shop,
-// excluding starters, chase rewards, victory umbrellas and recruit outfits (Core-Backend #69).
+const shopEntry = (templateId, c) => {
+  const { code, label } = cosmeticRarity(c.rarity);
+  return {
+    templateId,
+    name: c.name.trim(),
+    class: c.class,
+    type: cosmeticType(c.class),
+    rarity: label,
+    rarityCode: code,
+    defaultPrice: defaultPriceFor(c)
+  };
+};
+
+// The random shop's pool: the build's outfits, harvesting tools and gliders, excluding starters, chase rewards, victory
+// umbrellas and recruit outfits (Core-Backend #69).
+const randomShopClasses = ["AthenaCharacterItemDefinition", "AthenaPickaxeItemDefinition", "AthenaGliderItemDefinition"];
 export function eligibleCosmetics() {
-  const cosmetics = athenaCosmetics();
-  const allowedClasses = [
-    "AthenaCharacterItemDefinition",
-    "AthenaPickaxeItemDefinition",
-    "AthenaGliderItemDefinition"
-  ];
-  return Object.entries(cosmetics)
-    .filter(([id, c]) => allowedClasses.includes(c.class) && c.rarity !== "Handmade" && !isNonShopCosmetic(id))
-    .map(([templateId, c]) => {
-      const { code, label } = cosmeticRarity(c.rarity);
-      return {
-        templateId,
-        name: c.name.trim(),
-        class: c.class,
-        type: cosmeticType(c.class),
-        rarity: label,
-        rarityCode: code,
-        defaultPrice: defaultPriceFor(c)
-      };
-    })
+  return Object.entries(athenaCosmetics())
+    .filter(([id, c]) => randomShopClasses.includes(c.class) && c.rarity !== "Handmade" && !isNonShopCosmetic(id))
+    .map(([templateId, c]) => shopEntry(templateId, c))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// The types an item shop offer can sell (CoreV2 #902): every type with a place in the locker. Left out:
+// - Battle buses: the event picks a match's bus (events/battlebus.js), not the player.
+// - The victory pose: the only one, Ride the Pony, is the older form of Season 2's Battle Pass emote.
+// - The consumable emote, never given to anyone (profiles/athena.js neverGiven).
+// - Banners (HomebaseBannerIcon) aren't cosmetics: Epic's shop sold none, they aren't athena profile items, and the store
+//   looks for an offer's grants in athena and profile0 only (IsOwned, above), so one could never show as owned.
+const shopClasses = [...randomShopClasses, ...Object.keys(typePrices)];
+// Handmade is the data's rarity of defaults, Random entries and limited-time rewards: no shop item.
+const sellable = (cosmetic) => shopClasses.includes(cosmetic?.class) && cosmetic.rarity !== "Handmade";
+
+// What the admin's custom shop can list on the requesting build, in the locker's order of types, then by name.
+export function customShopCosmetics() {
+  const cosmetics = athenaCosmetics();
+  const nonShop = new Set(nonShopCosmeticIds().map((id) => id.toLowerCase()));
+  return lockerCosmetics()
+    .filter((id) => sellable(cosmetics[id]) && !nonShop.has(id.toLowerCase()))
+    .map((id) => shopEntry(id, cosmetics[id]))
+    .sort((a, b) => cosmeticTypeOrder.indexOf(a.type) - cosmeticTypeOrder.indexOf(b.type) || a.name.localeCompare(b.name));
 }
 
 function createPrng(seedStr) {
@@ -775,7 +810,7 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   const config = overrideConfig ?? currentShopConfig();
 
   const toOffers = (entries, featured = false) => entries
-    .filter(([templateId]) => cosmetics[templateId] && !isNonShopCosmetic(templateId))
+    .filter(([templateId]) => sellable(cosmetics[templateId]) && lockerCosmeticId(templateId) && !isNonShopCosmetic(templateId))
     .map(([templateId, price, tile]) => {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
