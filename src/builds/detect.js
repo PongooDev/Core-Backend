@@ -25,6 +25,9 @@ export const buildReleases = {
   10082788: Date.UTC(2019, 10, 13)
 };
 export const releasedOn = (changelist) => buildReleases[changelist] ?? null;
+// Whether a moment had come on the build's release day (to the end of it in the United States, where Epic's evening changes of
+// 7 PM ET, 00:00 UTC, fall on the day before): what began then was never missing on the build.
+export const outWithBuild = (changelist, moment) => releasedOn(changelist) !== null && releasedOn(changelist) + 24 * 60 * 60 * 1000 >= Date.parse(moment);
 
 // The builds with Battle Royale's athena profile and locker: 1.8 (CL-3724489) and later, oldest first.
 export const battleRoyaleBuilds = Object.keys(buildVersions).filter((changelist) => Number(changelist) >= 3724489)

@@ -1,3 +1,5 @@
+import { currentBuild } from "../builds/context.js";
+import { outWithBuild } from "../builds/detect.js";
 import { getQuest } from "../gamedata/quests.js";
 import { grant } from "../profiles/progress.js";
 import { findQuestItem } from "../profiles/quests.js";
@@ -32,7 +34,8 @@ export { hexsylvania2019, season11Fortnitemares2, season11Fortnitemares3, season
 //
 // The days, on Season 11's replay (store/itemshop.js seasonMoment): the Wolfy line and the Storm King are 11.10's own, so on
 // from its start (null); Bladey Acres and Match Maker with the week's store, Epic's Beats of the Week of 5 and 12 November 2019:
-// 6 and 13 November, 7 PM ET. All four lines left in v11.30 (Homebase Status Report, 26 November 2019), after 11.10.
+// 6 and 13 November, 7 PM ET. 11.11 (CL-10082788, 13 November) came with Bladey Acres running and Match Maker that evening, so all
+// four are on there from its start (outWithBuild). They left in v11.30 (Homebase Status Report, 26 November 2019), after both.
 export const hexsylvania2019Phases = [
   { flag: season11Fortnitemares2, from: null },
   { flag: stormKingLandmark, from: null },
@@ -51,7 +54,7 @@ export function hexsylvania2019FlagServed(flag, now = new Date(), config = curre
   const phase = hexsylvania2019Phases.find((candidate) => candidate.flag === flag);
   const mode = sanitizeHexsylvania2019(config?.hexsylvania2019);
   if (!phase || mode === "off") return false;
-  return mode === "on" || phase.from === null
+  return mode === "on" || phase.from === null || outWithBuild(currentBuild(), phase.from)
     || withoutSeasonStartRecording(() => seasonMoment(now, null, 11)).getTime() >= Date.parse(phase.from);
 }
 scheduleEventFlags(hexsylvania2019, (flag) => hexsylvania2019FlagServed(flag));

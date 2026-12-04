@@ -399,7 +399,7 @@ function radLlama2019() {
 // "Guarantees at least one Epic or better limited time Fortnitemares Weapon or Hero plus at least one Fortnitemares Survivor!",
 // Update v11.10's "old fan favorites and a new weapon set". The weapons are the Black Metal set's of the collection book's page
 // (PageSpecial_BlackMetal_Weapons: Blackout, Black Drum, Midnight Stalker and Nightfall; the Brood Slicer is a quest's and the
-// Black Blade the Weekly Store's), the heroes the earlier Fortnitemares' (halloweenPool), the survivors the Costume Party ones of
+// Black Blade the Weekly Store's, left out on 11.11 too, whose page has it), the heroes the earlier Fortnitemares' (halloweenPool), the survivors the Costume Party ones of
 // PageSpecial_Halloween2017_Workers. An Upgrade Llama's items, one weapon or hero, half and half, Epic or (a quarter of the
 // time) Legendary, as the other event llamas', and one survivor, Uncommon to Legendary (🟡 the odds are Core's: no loot table
 // ships).
@@ -410,7 +410,7 @@ const bookPageItems = (page, rarity) => {
 };
 function fortnitemaresLlama2019() {
   const rarity = weighted([["vr", 75], ["sr", 25]]);
-  const weapons = bookPageItems("PageSpecial_BlackMetal_Weapons", rarity);
+  const weapons = bookPageItems("PageSpecial_BlackMetal_Weapons", rarity).filter((templateId) => !/sid_edged_sword_/i.test(templateId));
   return [...llama(llamas.cardpack_bronze), ...pickOne(weighted([["weapon", 50], ["hero", 50]]) === "weapon" && weapons.length ? weapons : halloweenPool("hero", rarity)),
     ...pickOne(bookPageItems("PageSpecial_Halloween2017_Workers", weighted([["uc", 30], ["r", 40], ["vr", 20], ["sr", 10]])))];
 }

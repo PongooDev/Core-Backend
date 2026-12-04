@@ -66,7 +66,7 @@ test("The lines' flags: Wolfy Business and the Storm King from 11.10's start, Bl
   assert.deepEqual(served("2019-11-14T00:00:00Z", { hexsylvania2019: "off" }), []);
 }));
 
-test("Only 11.10 runs them, and the admin panel switches them", () => {
+test("11.10 and 11.11 run them, and the admin panel switches them", () => {
   withEvents({ mode: "auto", hexsylvania2019: "on" }, () => {
     for (const flag of flags) assert.ok(activeEventFlags(v1110).includes(flag), flag);
     assert.ok(!activeEventFlags(v1101).some((flag) => flags.includes(flag)));
@@ -76,7 +76,7 @@ test("Only 11.10 runs them, and the admin panel switches them", () => {
   assert.equal(sanitizeHexsylvania2019("custom", "off"), "off");
   assert.deepEqual(scheduleEventPatch({ event: "hexsylvania2019", mode: "off" }, {}, new Date()), { patch: { hexsylvania2019: "off" } });
   const card = eventSchedules({ now: new Date(), config: { mode: "auto" }, seasonalEvents: true }).find(({ id }) => id === "hexsylvania2019");
-  assert.equal(card.builds, "11.10");
+  assert.equal(card.builds, "11.10, 11.11");
 });
 
 test("Each line starts with its first quest and leads through its seven, Therewolf's last a choice of four heroes", () => {
