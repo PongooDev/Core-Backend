@@ -416,10 +416,9 @@ function fortnitemaresLlama2019() {
 }
 
 // The Jack-O-Launcher's own pack (CardPack_Ranged_Launcher_Halloween_SR, "Jack-O-Launcher"), the Costume Party Survivors'
-// last collection book section's reward: SID_Launcher_Pumpkin_RPG_SR_Ore_T01. Every build from 1.8 has both, but before 11.10
-// Core's is a random Legendary schematic, as any pack its names say nothing about, and stays so.
-const jackOLauncherBuild = 9901083;
-const jackOLauncher = (group) => (group === "cardpack_ranged_launcher_halloween_sr" && Number(currentBuild()) >= jackOLauncherBuild
+// last collection book section's reward: SID_Launcher_Pumpkin_RPG_SR_Ore_T01. Every build from 1.8 has both; the pack's
+// names say nothing the schematic's id has, so it is named here.
+const jackOLauncher = (group) => (group === "cardpack_ranged_launcher_halloween_sr"
   ? pickOne(namedSchematics(["launcher", "pumpkin"], "sr")) : []);
 
 function sciFiLlama2019() {

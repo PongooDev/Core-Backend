@@ -189,6 +189,10 @@ test("The collection book has the Costume Party Survivors' and Black Metal pages
     }
   }));
   withEvents({ mode: "auto" }, () => inBuild(v1101, () => assert.ok(!eventBookPages().some((id) => /Halloween2017|BlackMetal/i.test(id)))));
+  // Every build with the pack has its weapon, 1.8 the first.
+  for (const build of ["3724489", v1101]) {
+    inBuild(build, () => assert.deepEqual(rollContents("CardPack:cardpack_ranged_launcher_halloween_sr"), [{ templateId: "Schematic:sid_launcher_pumpkin_rpg_sr_ore_t01", quantity: 1 }]));
+  }
 });
 
 test("The stores: Dire from 11.10's start, Dusk and Raven on their days, the Ghost Pistol's, Candy Corn LMG's and Black Blade's weeks", () => withShop((at) => withEvents({ mode: "auto" }, () => {
