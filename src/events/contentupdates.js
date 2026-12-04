@@ -223,7 +223,7 @@ export function lootHotfixSection(now = new Date(), config = null, more = [], cu
   const updates = Number(build) >= rowUpdateBuild
     ? contentUpdateRowLines(now, config)
     : Object.entries(updatedLootTables(now, config)).map(([table, rows]) => dataTableHotfixLine(table, rows));
-  const lines = [...updates, ...more.map(({ table, rows }) => dataTableHotfixLine(table, rows)), ...curveRows.map(curveRowHotfixLine)]
+  const lines = [...updates, ...more.map(({ table, rows, tableUpdate }) => (tableUpdate ? tableUpdateHotfixLine : dataTableHotfixLine)(table, rows)), ...curveRows.map(curveRowHotfixLine)]
     .filter(Boolean);
   return lines.length ? ["[AssetHotfix]", ...lines, ""].join("\r\n") : "";
 }
@@ -245,6 +245,14 @@ function contentUpdateRowLines(now, config) {
 // A curve table row's [AssetHotfix] RowUpdate line (UE 4.20), or a data table's (dataTable: 11.10's loot weights,
 // events/fortnitemares2019.js).
 export const curveRowHotfixLine = ({ table, row, column, value, dataTable }) => `+${dataTable ? "DataTable" : "CurveTable"}=${table};RowUpdate;${row};${column};${value}`;
+
+// A whole table's line in 4.20's form (11.11's Creative inventory, events/creativeinventory.js): "+DataTable=<asset>;TableUpdate;
+// "<json>"", split at every ";" before the JSON is read as a quoted string (UOnlineHotfixManager::PatchAssetsFromIniFiles, 11.11
+// 0x976970), so null for rows holding one, or what the config merge would cut.
+export function tableUpdateHotfixLine(table, rows) {
+  const unsafe = (value) => (typeof value === "string" ? /[{}|;"\\]|\/\//.test(value) : value !== null && typeof value === "object" && Object.values(value).some(unsafe));
+  return unsafe(rows) ? null : `+DataTable=${table};TableUpdate;"${JSON.stringify(rows).replace(/"/g, "\\\"")}"`;
+}
 
 // A table's [AssetHotfix] line, its rows [{Name, ...row}], or null for one whose values the config merge would cut.
 export function dataTableHotfixLine(table, rows) {

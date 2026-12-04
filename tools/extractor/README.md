@@ -756,7 +756,9 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   `fabricator.json`, `homebasenodes.json`, `inventory.json`, `research.json`, `squads.json` and `transmog.json` changes; its
   Season11_Feat_Bundle has 52 places in the build's and Core's server assets paks alike.
   11.11's (CL-10082788, Update v11.11) is `4.24.0-10082788+++Fortnite+Release-11.11` with 11.10's full extraction as the fifth
-  argument. Its keyed paks are pakchunk1000 to 1003, all on the keychain. No extractor change. Against 11.10 only `athena.json` (two
+  argument. Its keyed paks are pakchunk1000 to 1003, all on the keychain. `athena.json` gains `creativeInventory`, {table, rows}: the Creative inventory's
+  list (DefaultGameDataBR's CreativeInventoryTable, CreativeItemDefList) whole, in the import form, for the hotfix that adds the Legendary
+  Tactical Submachine Gun (src/events/creativeinventory.js); only 11.11's overlay carries it. Against 11.10 only `athena.json` (two
   cosmetics, the Season 11 sets' real names, the gas pumps' and Alter Ego's objectives), `items.json`, `characters.json` (Razor's
   hero gone), `collectionbook.json` (the Black Blade's slots) and `world.json` (Hit the Road's missions and zones gone) change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that

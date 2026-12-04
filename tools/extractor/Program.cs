@@ -1895,6 +1895,21 @@ if (provider.TryLoadPackage("FortniteGame/Content/Athena/PlayerPawn_Athena.uasse
         };
     }
 }
+// The Creative inventory's list (DefaultGameDataBR's CreativeInventoryTable: CreativeItemDefList, FFortCreativeItemListData rows), whole, by
+// object path and in the import form, for the item Update v11.11 names and its paks lack (src/events/creativeinventory.js).
+SortedDictionary<string, object>? creativeInventory = null;
+if (provider.TryLoadPackage("FortniteGame/Content/Balance/DefaultGameDataBR.uasset", out var gameDataBRPackage))
+{
+    var gameDataBR = JsonNode.Parse(JsonConvert.SerializeObject(gameDataBRPackage.GetExports().First()))!;
+    if (gameDataBR["Properties"]?["CreativeInventoryTable"] is JsonObject reference && AssetPath(reference) is { Length: > 0 } listPath && listPath != "None")
+    {
+        creativeInventory = new SortedDictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["table"] = ObjectPath(listPath),
+            ["rows"] = new JsonObject(LoadRows(provider, reference).Select(r => KeyValuePair.Create(r.Key, ImportReference(r.Value))))
+        };
+    }
+}
 var athenaFile = new SortedDictionary<string, object>(StringComparer.Ordinal)
 {
     ["cosmetics"] = athenaCosmetics, ["displayAssets"] = athenaDisplayAssets, ["quests"] = athenaQuests, ["levels"] = athenaLevels,
@@ -1960,6 +1975,7 @@ if (athenaSeason is not null && athenaSeason.ContainsKey("challengeSchedulesAlwa
 }
 if (athenaLoot.Count > 0) athenaFile["loot"] = athenaLoot;
 if (shootingModel is not null) athenaFile["shootingModel"] = shootingModel;
+if (creativeInventory is not null) athenaFile["creativeInventory"] = creativeInventory;
 File.WriteAllText(Path.Combine(output, "athena.json"), JsonSerializer.Serialize(athenaFile, options) + "\n");
 Console.WriteLine($"Battle Royale: {athenaCosmetics.Count} cosmetics, {athenaDisplayAssets.Count} display assets, {athenaQuests.Count} quests, {athenaLevels.Count} season levels");
 if (unmatchedDisplayAssets.Count > 0) Console.WriteLine($"Display assets matched to no one cosmetic: {string.Join(", ", unmatchedDisplayAssets)}");

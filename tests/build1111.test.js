@@ -8,7 +8,9 @@ import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { season11Fortnitemares1 } from "../src/events/doortodarkness.js";
 import { activeEventFlags, configureEvents, halloween2019, lobbySeason11, lteFortnitemares2019, ltmHyena, starWarsShip } from "../src/events/events.js";
 import { ltms } from "../src/events/ltms.js";
-import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { lootHotfixSection } from "../src/events/contentupdates.js";
+import { creativeInventoryTables } from "../src/events/creativeinventory.js";
+import { athenaChallengeBundles, athenaCosmetics, athenaCreativeInventory, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getItem } from "../src/gamedata/items.js";
 import { rollContents } from "../src/cardpacks/contents.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -93,6 +95,7 @@ test("11.11 answers its login: the timeline, the content page, the hotfix, the c
     const game = String((await go("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).body).split("\r\n");
     for (const line of ["+DataTable=/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client;RowUpdate;WorldList.ApolloLoot.Weapon.Rocket.01;Weight;0.7",
       "[/Script/FortniteGame.FortTextHotfixConfig]"]) assert.ok(game.includes(line), line);
+    assert.equal(game.filter((line) => line.startsWith("+DataTable=/Game/Playgrounds/VendingMachineData/CreativeItemDefList.CreativeItemDefList;TableUpdate;")).length, 1);
     const page = (await go("GET", "/content/api/pages/fortnite-game")).body;
     assert.deepEqual(page.dynamicbackgrounds.backgrounds.backgrounds.map(({ key, stage }) => [key, stage]), [["lobby", "season11"], ["vault", "season11"]]);
     const names = (await go("GET", "/fortnite/api/storefront/v2/catalog")).body.storefronts.map(({ name }) => name);
@@ -186,3 +189,25 @@ test("11.11's Fortnitemares Llama: the Black Metal set without the Weekly Store'
     assert.equal(items.some((id) => id.includes("sid_edged_sword_blackmetal")), false);
   }
 })));
+
+// The whole table as a TableUpdate, 11.11's own rows with one of the empty ones filled (events/creativeinventory.js).
+test("11.11's Creative inventory: the Legendary Tactical Submachine Gun in an empty row, every other row the paks' own", () => {
+  const shipped = inBuild(v1111, athenaCreativeInventory);
+  const [update] = creativeInventoryTables(v1111);
+  assert.deepEqual([shipped.table, Object.keys(shipped.rows).length, update.rows.length],
+    ["/Game/Playgrounds/VendingMachineData/CreativeItemDefList.CreativeItemDefList", 707, 707]);
+  const line = lootHotfixSection(new Date(), null, [update], [], v1111).split("\r\n").find((one) => one.startsWith("+DataTable="));
+  // UOnlineHotfixManager's reading: three tokens, the last a quoted string.
+  const tokens = line.slice("+DataTable=".length).split(";");
+  assert.deepEqual(tokens.slice(0, 2), [shipped.table, "TableUpdate"]);
+  assert.equal(tokens.length, 3);
+  const rows = JSON.parse(JSON.parse(tokens[2]));
+  const changed = rows.filter(({ Name, ...row }) => JSON.stringify(row) !== JSON.stringify(shipped.rows[Name]));
+  assert.deepEqual(changed, [{ Name: "694", Category: "ECreativeItemCategory::Weapons",
+    ItemPrimaryAssetId: { PrimaryAssetType: { Name: "Weapon" }, PrimaryAssetName: "WID_Pistol_Scavenger_Athena_SR_Ore_T03" }, Count: 1, SortPriority: 524.5, bIncluded: true }]);
+  assert.deepEqual(rows.map(({ Name }) => Name), Object.keys(shipped.rows), "in the table's order");
+  // The menu's order, by SortPriority: after the Legendary Submachine Gun, as the Epic one after the Epic.
+  const menu = rows.filter(({ bIncluded }) => bIncluded).sort((a, b) => a.SortPriority - b.SortPriority).map(({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName);
+  assert.equal(menu[menu.indexOf("WID_Pistol_Scavenger_Athena_SR_Ore_T03") - 1], "WID_Athena_SMG_SR");
+  for (const build of [v1110, "9728272", "8723043"]) assert.deepEqual(creativeInventoryTables(build), [], build);
+});

@@ -13,7 +13,7 @@ export const heldItemEvents = ["HasItem", "HasAccumulatedItem"];
 // overlays it as usual.
 const data = perBuild((read) => {
   const { cosmetics = {}, displayAssets = {}, quests = {}, levels = [], objectiveStats = {}, season, loot = {}, challengeSchedules = {},
-    challengeBundles = {}, variantTokens = {} } = read("athena", {});
+    challengeBundles = {}, variantTokens = {}, creativeInventory } = read("athena", {});
   return {
     cosmetics,
     season,
@@ -31,6 +31,7 @@ const data = perBuild((read) => {
     heldCountedItems: new Set(Object.values(quests).flatMap((quest) => quest.objectives ?? [])
       .filter((objective) => heldItemEvents.includes(objective.itemEvent) && objective.item).map((objective) => objective.item.toLowerCase())),
     loot,
+    creativeInventory,
     challengeSchedules,
     challengeBundles,
     variantTokens
@@ -148,6 +149,10 @@ export async function prepareAthenaData() {
 // {<row name>: {<property>: value}}, ...}, every property in the form UDataTable::CreateTableFromJSONString reads. Only
 // the builds whose data was extracted with them have them (1.11 and 2.1); the others get {}.
 export const athenaLootTables = () => data().loot;
+
+// The Creative inventory's list, {table, rows}, in the same form (tools/extractor; events/creativeinventory.js). 11.11's data has it,
+// undefined without.
+export const athenaCreativeInventory = () => data().creativeInventory;
 
 // Season 3's challenges (3.0, tools/extractor; profiles/challenges.js), by id: the schedules the season grants
 // ({category, bundles: [{bundle, unlockType, unlockValue}]}) and their bundles ({quests: [{quest, grantWithBundle}],
