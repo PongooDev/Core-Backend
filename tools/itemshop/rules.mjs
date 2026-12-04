@@ -1,0 +1,107 @@
+// What the wiki's pages and a build's data don't say by themselves, for itemshop.mjs. Names are the pages' own.
+
+// Each season's first and last shop day (UTC).
+// updates: a day the shop changed on, and the first build that gets its later shop (the wiki's Part 2) as {update}.
+// entries: offers put in front of a day's featured items that no single cosmetic's tile stands for.
+// skipped, kept: items on a day's page left out, and back blings of a list page sold on their own.
+export const seasons = {
+  2: { start: "2017-12-14", end: "2018-02-21" },
+  3: { start: "2018-02-22", end: "2018-04-30" },
+  4: { start: "2018-05-01", end: "2018-07-11" },
+  5: { start: "2018-07-12", end: "2018-09-26" },
+  6: { start: "2018-09-27", end: "2018-12-05" },
+  7: { start: "2018-12-06", end: "2019-02-27" },
+  8: { start: "2019-02-28", end: "2019-05-08" },
+  9: { start: "2019-05-09", end: "2019-07-31" },
+  10: { start: "2019-08-01", end: "2019-10-12" },
+  11: { start: "2019-10-15", end: "2020-02-19",
+    updates: {
+      "2019-10-29": 9901083, // Update v11.10's own shop
+      "2019-11-15": 10082788 // the Imperial Stormtrooper's
+    },
+    entries: {
+      // The Archetype Bundle (src/store/itemshop.js dayBundles).
+      "2019-11-14": [["AthenaCharacter:cid_182_athena_commando_m_modernmilitary", 2200, { bundle: "modernmilitary" }]]
+    },
+    // As Core has served them since 11.00, when a script that read Special Offers only on the list pages, and tripped over
+    // two typos of the pages, made the history. The pages do list Shifu, Wisdom's Edge and Brite Blimp those days, and Pack
+    // Leader came with Grim Fable: without these lines the season is the pages'.
+    skipped: { "2020-01-27": ["Shifu", "Wisdom's Edge"], "2020-02-12": ["Brite Blimp"] },
+    kept: { "2020-02-15": ["Pack Leader"] } },
+  12: { start: "2020-02-20", end: "2020-06-16" }
+};
+
+// Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page
+// names: "<template type>|<name on the page>".
+export const names = {
+  // 10.31's Fortnite X Batman.
+  "AthenaCharacter|Catwoman Comic Book Outfit": "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+  "AthenaPickaxe|Cat's Claws": "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
+  "AthenaGlider|Batglider": "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+  "AthenaDance|Bat Signal": "AthenaDance:eid_blackmondaymale_e0vsb",
+  "AthenaDance|Whipcrack": "AthenaDance:eid_blackmondayfemale_6ho4l",
+  "AthenaMusicPack|Caped Crusader": "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
+  // 10.40's.
+  "AthenaCharacter|The Paradigm": "AthenaCharacter:cid_547_athena_commando_f_meteorwoman",
+  "AthenaCharacter|Stoneheart": "AthenaCharacter:cid_523_athena_commando_f_cupid",
+  "AthenaPickaxe|Cupid's Dagger": "AthenaPickaxe:pickaxe_id_259_cupidfemale1h",
+  "AthenaDance|Go Home!": "AthenaDance:eid_antivisitorprotest",
+  "AthenaDance|Welcome!": "AthenaDance:eid_provisitorprotest",
+  // 11.00's.
+  "AthenaCharacter|Zero": "AthenaCharacter:cid_573_athena_commando_m_haunt",
+  "AthenaBackpack|Black Hole": "AthenaBackpack:bid_373_hauntlensflare",
+  "AthenaItemWrap|Zero Point": "AthenaItemWrap:wrap_154_haunt",
+  "AthenaItemWrap|Dark Angular Shift": "AthenaItemWrap:wrap_127_fragmentedglow",
+  "AthenaCharacter|Shadow Ark": "AthenaCharacter:cid_510_athena_commando_f_angeleclipse",
+  "AthenaBackpack|Shadow Ark Wings": "AthenaBackpack:bid_341_angeleclipse",
+  "AthenaPickaxe|Shadow Strikers": "AthenaPickaxe:pickaxe_id_260_angeleclipse1h",
+  "AthenaItemWrap|Shadow Angular Shift": "AthenaItemWrap:wrap_128_fragmentedgloweclipse",
+  "AthenaCharacter|Molten Omen": "AthenaCharacter:cid_517_athena_commando_m_darkeaglefire",
+  "AthenaBackpack|Molten Battle Shroud": "AthenaBackpack:bid_347_darkeaglefire",
+  "AthenaPickaxe|Molten Strikers": "AthenaPickaxe:pickaxe_id_261_darkeaglefire1h",
+  "AthenaItemWrap|Molten Angular Shift": "AthenaItemWrap:wrap_129_fragmentedglowfire",
+  "AthenaCharacter|Dark Power Chord": "AthenaCharacter:cid_574_athena_commando_f_cuberockerpunk",
+  "AthenaBackpack|Dark Six String": "AthenaBackpack:bid_374_cuberockerpunk_female",
+  "AthenaPickaxe|Dark Strikers": "AthenaPickaxe:pickaxe_id_258_rockerpunkcube1h",
+  "AthenaCharacter|Wavebreaker": "AthenaCharacter:cid_575_athena_commando_f_bulletblue",
+  "AthenaBackpack|Dry Bag": "AthenaBackpack:bid_375_bulletbluefemale",
+  "AthenaPickaxe|Swell Striker": "AthenaPickaxe:pickaxe_id_281_bulletbluefemale",
+  // 11.11's, Set_01_AA in its data.
+  "AthenaCharacter|Imperial Stormtrooper": "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe"
+};
+
+// Tiles that sell more than one cosmetic, listed under their outfit: "<type on the page>|<name>", or "*|<name>" whatever
+// the page calls its type. What comes with it is src/store/itemshop.js's (bundledBackBlings, shopBundles).
+export const bundles = {
+  // 11.01's Dead Ball outfits with their back blings.
+  "2 ITEM BUNDLE|Sinister Striker": "AthenaCharacter:cid_589_athena_commando_m_soccerzombiea",
+  "2 ITEM BUNDLE|Midfield Monstrosity": "AthenaCharacter:cid_590_athena_commando_m_soccerzombieb",
+  "2 ITEM BUNDLE|Burial Threat": "AthenaCharacter:cid_591_athena_commando_m_soccerzombiec",
+  "2 ITEM BUNDLE|Soulless Sweeper": "AthenaCharacter:cid_592_athena_commando_m_soccerzombied",
+  "2 ITEM BUNDLE|Decaying Dribbler": "AthenaCharacter:cid_593_athena_commando_f_soccerzombiea",
+  "2 ITEM BUNDLE|Putrid Playmaker": "AthenaCharacter:cid_594_athena_commando_f_soccerzombieb",
+  "2 ITEM BUNDLE|Fatal Finisher": "AthenaCharacter:cid_595_athena_commando_f_soccerzombiec",
+  "2 ITEM BUNDLE|Crypt Crosser": "AthenaCharacter:cid_596_athena_commando_f_soccerzombied",
+  // 11.10's, which its days list more than once; it is one offer.
+  "*|Cryptic Curse Bundle": "AthenaCharacter:cid_599_athena_commando_m_phantom"
+};
+
+// The pages' types (and their typos) as template types.
+export const types = {
+  Outfit: "AthenaCharacter", "Harvesting Tool": "AthenaPickaxe", Pickaxe: "AthenaPickaxe", "Haversting Tool": "AthenaPickaxe",
+  "Back Bling": "AthenaBackpack", "Back Blin": "AthenaBackpack", Backbling: "AthenaBackpack", Glider: "AthenaGlider",
+  Emote: "AthenaDance", Wrap: "AthenaItemWrap", Contrail: "AthenaSkyDiveContrail", Music: "AthenaMusicPack",
+  "Lobby Music": "AthenaMusicPack", Spray: "AthenaSpray", Emoticon: "AthenaEmoji", "Loading Screen": "AthenaLoadingScreen",
+  Pet: "AthenaPetCarrier", Toy: "AthenaToy", Banner: "AthenaBanner"
+};
+
+// Sections of a page that sell for V-Bucks. The unnamed one is the featured items under the Star Wars Shop's. A section in
+// none of these lists is reported by make: Season 11's Love & War (7 to 18 February 2020) is one Core hasn't sold from so far.
+export const featuredSections = ["Featured Items", "Featured", "Weekly Items", "Star Wars Shop", "Star Wars", "Special Offers", ""];
+export const dailySections = ["Daily Items", "Daily"];
+
+// Real money, a vote, and the Battle Pass's own offers (store/seasonshop.js).
+export const unsoldSections = ["Battle Pass", "Limited Time Offers", "Limited Time Offer", "Community Choice"];
+
+// Callouts the store's tiles have a banner for.
+export const banners = { "Pick your Style!": "PickYourStyle", "Collect the Set!": "CollectTheSet", "It's Back!": "Back" };

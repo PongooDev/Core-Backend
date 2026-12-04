@@ -48,9 +48,31 @@ node tools/overlay/overlay.mjs <cert output folder> <build output folder> <CL>
 2. `src/gamedata/read.js`: a `laterData` entry only for a build whose paks Core has no copy of.
 3. `tests/build<ver>.test.js`, following the previous build's file: `versionOf`, `dataBuild` (on its own data),
    allowed builds, the season, key cosmetics, quests and events of the update (patch notes), the item shop.
-4. Patch-note features that need the backend: events and their calendar flags (`src/events/`), LTMs
+4. **The season's item shop history** (required, below): `node tools/itemshop/itemshop.mjs make <season> <CL>`.
+5. Patch-note features that need the backend: events and their calendar flags (`src/events/`), LTMs
    (`src/events/ltms.js`), new MCP commands (`docs/agents/mcp-commands.md`), shop and Battle Pass.
-5. Run the new test file and the previous build's, then `npm.cmd test` once.
+6. Run the new test file and the previous build's, then `npm.cmd test` once.
+
+## The season's item shop history
+
+`src/store/itemshop-season<N>.json` is Epic's shop of each day of a season, which the backend replays. It is in the
+repo whole: nothing is asked of an outside site at runtime, nor for a new build of a season already read.
+`tools/itemshop/itemshop.mjs` makes it in two steps (its header has the details):
+
+1. **A new season, once:** `node tools/itemshop/itemshop.mjs read <season>` reads the Fortnite Wiki's Item Shop History
+   pages into `tools/itemshop/raw/season<N>.json`: everything the pages list, also what no build's data has yet. The
+   season's dates go in `tools/itemshop/rules.mjs` first. Skip it if the raw list is there. Then add the season
+   to `seasonHistories` and `anchoredSeasons` in `src/store/itemshop.js`.
+2. **Every new build:** `node tools/itemshop/itemshop.mjs make <season> <CL>`, after `gamedata/<CL>` is made. It works
+   offline, adds the items the build's data is the first to have, and lists those it added and those still waiting.
+   Commit the changed file, and extend the season's part of the comment in `src/store/itemshop.js`.
+
+In the list of those waiting, look for items the build does have under another name (a placeholder such as `Set_01_AA`,
+a bundle): they need a line in `rules.mjs` (`names`, `bundles`), and a day whose shop changed with the update needs one in
+the season's `updates`. The tool never takes away or reprices what is served: it stops and names the offers.
+From 28 January 2020 the wiki's pages give no prices: an item takes its last known one, else its rarity's.
+
+Seasons 1 to 10 are finished and were made by earlier scripts: don't run `make` on them. Their raw lists are a record.
 
 ## Rules
 

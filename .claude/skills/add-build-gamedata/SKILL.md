@@ -25,17 +25,23 @@ appearing in output, stop and write it in `D:\CoreWork\HANDOFF.md` for the owner
 5. Patch notes of the update: for each feature the backend serves (events and calendar flags, LTMs and their
    playlists, the shop, Battle Pass, quests), check the build's paks (fmodel MCP) and add it in `src/events/` or
    `src/store/`, served only to builds whose paks have it.
-6. New or changed MCP commands: diff the `UFortMcpProfile*` functions in the new SDK against the previous build's;
+6. **Item shop history (required, every build).** `docs/agents/gamedata.md`, "The season's item shop history":
+   - a build of a new season: first `node tools/itemshop/itemshop.mjs read <season>` if
+     `tools/itemshop/raw/season<N>.json` isn't there yet, and the season in `src/store/itemshop.js`;
+   - every build: `node tools/itemshop/itemshop.mjs make <season> <CL>`, and commit the items it adds. Say in the report
+     which were added and which still wait for a later build.
+7. New or changed MCP commands: diff the `UFortMcpProfile*` functions in the new SDK against the previous build's;
    add handlers for missing ones (`docs/agents/mcp-commands.md`).
-7. `tests/build<ver>.test.js`, modelled on the previous build's: version, `dataBuild`, allowed builds, season, key
+8. `tests/build<ver>.test.js`, modelled on the previous build's: version, `dataBuild`, allowed builds, season, key
    cosmetics, quests, events, LTMs, shop. Assert the previous build is unchanged where you touched shared code.
-8. `node --test tests/build<ver>.test.js tests/build<previous>.test.js`, then `npm.cmd test` once.
-9. README status table and `.github/ISSUE_TEMPLATE/bug_report.yml` build dropdown, if the bring-up's promotion step
+9. `node --test tests/build<ver>.test.js tests/build<previous>.test.js tests/itemshop-history.test.js`, then `npm.cmd test` once.
+10. README status table and `.github/ISSUE_TEMPLATE/bug_report.yml` build dropdown, if the bring-up's promotion step
    hasn't done them.
-10. Run `pre-commit-review`, commit only your paths (the pre-commit hook runs; never `--no-verify`; the per-build
+11. Run `pre-commit-review`, commit only your paths (the pre-commit hook runs; never `--no-verify`; the per-build
     `upgrades.json` is exempt from its 5 MB limit), rebase on `origin/main`, push.
-11. Restart the owner's 5595 backend on the new main: `restart_backend` (core MCP), else the `restart-live-backend`
+12. Restart the owner's 5595 backend on the new main: `restart_backend` (core MCP), else the `restart-live-backend`
     skill.
 
-Done when: the new build's test file passes, the touched tests pass (don't wait for the push's CI run; the coordinator checks it), 5595 runs the new main, and the report lists
+Done when: the new build's test file passes, the season's item shop history has the items this build adds (step 6;
+`tests/itemshop-history.test.js` fails without it), the touched tests pass (don't wait for the push's CI run; the coordinator checks it), 5595 runs the new main, and the report lists
 which patch-note features are served, which aren't, and what was only checked statically.

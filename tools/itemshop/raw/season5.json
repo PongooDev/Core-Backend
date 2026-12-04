@@ -1,0 +1,243 @@
+{
+ "season": 5,
+ "source": "Fortnite Wiki, Item Shop History (fortnite.weirdgloop.org), CC BY-SA: what each day's page lists",
+ "days": [
+  {"date": "2018-07-12", "shops": [{"sections": [
+   ["Featured Items",[["Triumph","Glider",500,{"tile":1,"callout":"Collect the Set!"}],["Venturion","Outfit",1500,{"tile":1,"callout":"New back bling!"}],["Ventura","Outfit",1500,{"tile":1,"callout":"New back bling!"}],["Airfoil","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Clinical Crosser","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Super Striker","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Midfield Maestro","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Aerial Threat","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Stalwart Sweeper","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Dynamic Dribbler","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Poised Playmaker","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Finesse Finisher","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Goalbound","Glider",500,{"tile":3,"callout":"Collect the Set!"}],["Elite Cleat","Harvesting Tool",500,{"tile":3,"callout":"Collect the Set!"}],["Vuvuzela","Harvesting Tool",800,{"tile":3,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Batsickle","Harvesting Tool",800],["Liteshow","Outfit",800],["Kick Ups","Emote",500],["Sparkler","Emote",200]]]]}]},
+  {"date": "2018-07-13", "shops": [{"sections": [
+   ["Featured Items",[["Fortune","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Moniker","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Rhinestone Rider","Glider",500,{"tile":2,"callout":"Collect the Set!"}],["Studded Axe","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Shadow Ops","Outfit",1500],["Spectral Axe","Harvesting Tool",800],["Tower Recon Specialist","Outfit",800],["Star Power","Emote",800],["Make It Rain","Emote",500,{"callout":"Updated!"}],["Glow Rider","Glider",500]]]]}]},
+  {"date": "2018-07-14", "shops": [{"sections": [
+   ["Featured Items",[["Fortune","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Moniker","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Rhinestone Rider","Glider",500,{"tile":2,"callout":"Collect the Set!"}],["Studded Axe","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Squat Kick","Emote",800],["Hyperion","Outfit",1200],["Lucky","Harvesting Tool",500],["Chromium","Outfit",1200],["Twist","Emote",500,{"callout":"New!"}],["Storm Sigil","Glider",500]]]]}]},
+  {"date": "2018-07-15", "shops": [{"sections": [
+   ["Featured Items",[["Magnus","Outfit",2000],["Forebearer","Harvesting Tool",800]]],
+   ["Daily Items",[["Pink Flamingo","Harvesting Tool",1500],["Arctic Assassin","Outfit",1200],["Stealth","Glider",500],["Absolute Zero","Outfit",1200],["Wiggle","Emote",500],["Click!","Emote",200]]]]}]},
+  {"date": "2018-07-16", "shops": [{"sections": [
+   ["Featured Items",[["Magnus","Outfit",2000],["Forebearer","Harvesting Tool",800]]],
+   ["Daily Items",[["Hula","Emote",800,{"callout":"New!"}],["Midnight Ops","Outfit",1200],["Ice Breaker","Harvesting Tool",500],["Reanimated","Emote",800],["Munitions Expert","Outfit",1200],["Wasp","Glider",500]]]]}]},
+  {"date": "2018-07-17", "shops": [{"sections": [
+   ["Featured Items",[["Venus Flyer","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Flytrap","Outfit",2000,{"tile":1}],["Tendril","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Disco Brawl","Harvesting Tool",1500,{"tile":2,"callout":"Collect the Set!"}],["Funk Ops","Outfit",1500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Disco Fever","Emote",800],["Radiant Striker","Outfit",1200],["Spectre","Harvesting Tool",800],["Brilliant Striker","Outfit",1200],["Prismatic","Glider",800],["Take 14","Emote",200]]]]}]},
+  {"date": "2018-07-18", "shops": [{"sections": [
+   ["Featured Items",[["Pick Squeak","Harvesting Tool",1500,{"tile":1}],["Raptor","Outfit",2000,{"tile":1}],["Renegade Roller","Harvesting Tool",1500,{"tile":2}],["Abstrakt","Outfit",1500,{"tile":2}]]],
+   ["Daily Items",[["Bottom Feeder","Harvesting Tool",1500],["Desperado","Outfit",1200],["Mainframe","Glider",500],["Electro Shuffle","Emote",800],["Survival Specialist","Outfit",1200],["Gun Show","Emote",200]]]]}]},
+  {"date": "2018-07-19", "shops": [{"sections": [
+   ["Featured Items",[["Omen","Outfit",2000],["Oracle Axe","Harvesting Tool",1500]]],
+   ["Daily Items",[["Death Valley","Harvesting Tool",1500],["Googly","Glider",800],["Trooper","Outfit",800],["Highland Warrior","Outfit",1500],["Infinite Dab","Emote",500],["Red Card","Emote",200]]]]}]},
+  {"date": "2018-07-20", "shops": [{"sections": [
+   ["Featured Items",[["Dynamo","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Masked Fury","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Piledriver","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Libre","Glider",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Steelsight","Outfit",1500],["Plunja","Harvesting Tool",800],["Raptor","Glider",500],["Recon Specialist","Outfit",1200],["Flippin' Sexy","Emote",500],["Jubilation","Emote",200]]]]}]},
+  {"date": "2018-07-21", "shops": [{"sections": [
+   ["Featured Items",[["Dynamo","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Masked Fury","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Piledriver","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Libre","Glider",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Burnout","Outfit",1500],["Persuader","Harvesting Tool",800],["Scarlet Defender","Outfit",800],["Rocket Rodeo","Emote",800],["Flippin' Incredible","Emote",500,{"callout":"New!"}],["Solid Strider","Glider",500]]]]}]},
+  {"date": "2018-07-22", "shops": [{"sections": [
+   ["Featured Items",[["Chomp Sr.","Outfit",1500],["Chomp Jr.","Harvesting Tool",1500]]],
+   ["Daily Items",[["Cloud Strike","Glider",1200],["Circuit Breaker","Outfit",1200],["Tactical Spade","Harvesting Tool",500],["True Heart","Emote",800],["Snorkel Ops","Outfit",1200],["Waterworks","Emote",200]]]]}]},
+  {"date": "2018-07-23", "shops": [{"sections": [
+   ["Featured Items",[["Chomp Sr.","Outfit",1500],["Chomp Jr.","Harvesting Tool",1500]]],
+   ["Daily Items",[["Pop Lock","Emote",800],["Gum Drop","Glider",800],["Liteshow","Outfit",800],["Dragon Axe","Harvesting Tool",800],["On The Hook","Emote",500,{"callout":"New!"}],["Nitelite","Outfit",800]]]]}]},
+  {"date": "2018-07-24", "shops": [{"sections": [
+   ["Featured Items",[["Bitemark","Harvesting Tool",1200,{"tile":1,"callout":"Collect the Set!"}],["Pterodactyl","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Tricera Ops","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Rex","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Deep Space Lander","Glider",1200,{"tile":2,"callout":"Pick your Style!"}],["Dark Vanguard","Outfit",2000,{"tile":2,"callout":"Collect the Set!"}],["Orbital Shuttle","Glider",1200,{"tile":2,"callout":"Pick your Style!"}]]],
+   ["Daily Items",[["Shadow Ops","Outfit",1500],["Kick Ups","Emote",500],["Jungle Scout","Outfit",800],["Batsickle","Harvesting Tool",800],["Tidy","Emote",500],["Fossil Flyer","Glider",500]]]]}]},
+  {"date": "2018-07-25", "shops": [{"sections": [
+   ["Featured Items",[["Tat Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Cuddle Team Leader","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Love Ranger","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Autocleave","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Toxic Trooper","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Hazard Agent","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Meltdown","Glider",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Chromium","Outfit",1200],["Flapper","Emote",500],["Lucky","Harvesting Tool",500],["Diecast","Outfit",1200],["Twist","Emote",500],["Warthog","Glider",500]]]]}]},
+  {"date": "2018-07-26", "shops": [{"sections": [
+   ["Featured Items",[["Propeller Axe","Harvesting Tool",800,{"tile":1}],["Sky Stalker","Outfit",2000,{"tile":1}],["Split Wing","Glider",1200,{"tile":2,"callout":"Collect the Set!"}],["Fate","Outfit",2000,{"tile":2}],["Fated Frame","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Brite Bomber","Outfit",1200],["Laugh It Up","Emote",500],["Commando","Outfit",800],["Spectral Axe","Harvesting Tool",800],["Zany","Emote",500],["Storm Sigil","Glider",500]]]]}]},
+  {"date": "2018-07-27", "shops": [{"sections": [
+   ["Featured Items",[["Reef Ranger","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Wreck Raider","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Harpoon Axe","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Laser Chomp","Glider",1500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Fresh","Emote",800],["Glow Stick","Harvesting Tool",800],["Crimson Scout","Outfit",800],["Infiltrator","Outfit",1200],["Rawr","Emote",500],["Jolly Roger","Glider",500]]]]}]},
+  {"date": "2018-07-28", "shops": [{"sections": [
+   ["Featured Items",[["Reef Ranger","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Wreck Raider","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Harpoon Axe","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Laser Chomp","Glider",1500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Bottom Feeder","Harvesting Tool",1500],["Arctic Assassin","Outfit",1200],["Roadtrip","Glider",500],["Breakin'","Emote",800],["Special Forces","Outfit",1200],["Finger Wag","Emote",200,{"callout":"New!"}]]]]}]},
+  {"date": "2018-07-29", "shops": [{"sections": [
+   ["Featured Items",[["Sun Tan Specialist","Outfit",1500],["Rescue Paddle","Harvesting Tool",800]]],
+   ["Daily Items",[["Rusty Rider","Glider",1200],["Cutting Edge","Harvesting Tool",800],["Rocket Spinner","Emote",500],["Sash Sergeant","Outfit",1200],["Rambunctious","Emote",500],["Whiplash","Outfit",800]]]]}]},
+  {"date": "2018-07-30", "shops": [{"sections": [
+   ["Featured Items",[["Sun Tan Specialist","Outfit",1500],["Rescue Paddle","Harvesting Tool",800]]],
+   ["Daily Items",[["Burnout","Outfit",1500],["Prismatic","Glider",800],["Devastator","Outfit",800],["Plunja","Harvesting Tool",800],["Hootenanny","Emote",500,{"callout":"Updated!"}],["Slow Clap","Emote",200]]]]}]},
+  {"date": "2018-07-31", "shops": [{"sections": [
+   ["Featured Items",[["Royale Dragon","Glider",2000,{"tile":1}],["Wukong","Outfit",2000,{"tile":1}],["Director's Cut","Harvesting Tool",800,{"tile":2}],["Moisty Merman","Outfit",2000,{"tile":2}]]],
+   ["Daily Items",[["Death Valley","Harvesting Tool",1500],["Recon Specialist","Outfit",1200],["Infinite Dab","Emote",500],["Munitions Expert","Outfit",1200],["Dab","Emote",500],["Glow Rider","Glider",500]]]]}]},
+  {"date": "2018-08-01", "shops": [{"sections": [
+   ["Featured Items",[["Vertex","Outfit",2000],["Forerunner","Glider",800,{"tile":1,"callout":"Collect the Set!"}],["Razor Edge","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Electro Shuffle","Emote",800],["Spectre","Harvesting Tool",800],["Scarlet Defender","Outfit",800],["Brawler","Outfit",1200],["Pure Salt","Emote",500,{"callout":"Updated!"}],["Raptor","Glider",500]]]]}]},
+  {"date": "2018-08-02", "shops": [{"sections": [
+   ["Featured Items",[["Silver Fang","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Battle Hound","Outfit",2000,{"tile":1}],["Stop Axe","Harvesting Tool",800,{"tile":2}],["Bandolier","Outfit",1500,{"tile":2}]]],
+   ["Daily Items",[["Steelsight","Outfit",1500],["Eagle","Emote",500],["Ice Breaker","Harvesting Tool",500],["First strike Specialist","Outfit",1200],["Wiggle","Emote",500],["Snow Squall","Glider",500]]]]}]},
+  {"date": "2018-08-03", "shops": [{"sections": [
+   ["Featured Items",[["Shade","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Maverick","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Clutch Axe","Harvesting Tool",800,{"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Star Power","Emote",800],["Empire Axe","Harvesting Tool",800],["Highrise Assault Trooper","Outfit",800],["Dazzle","Outfit",1200],["Gum Drop","Glider",800],["Face Palm","Emote",200,{"callout":"Updated!"}]]]]}]},
+  {"date": "2018-08-04", "shops": [{"sections": [
+   ["Featured Items",[["Shade","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Maverick","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Clutch Axe","Harvesting Tool",800,{"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Pop Lock","Emote",800],["Cliffhanger","Harvesting Tool",800],["Pathfinder","Outfit",800],["Brite Bomber","Outfit",1200],["Zephyr","Glider",800],["Bring It","Emote",200]]]]}]},
+  {"date": "2018-08-05", "shops": [{"sections": [
+   ["Featured Items",[["Archetype","Outfit",1500],["Servo","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Caliper","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Squat Kick","Emote",800],["Survival Specialist","Outfit",1200],["Hot Rod","Glider",500],["Snorkel Ops","Outfit",1200],["Tooth Pick","Harvesting Tool",800],["Jubilation","Emote",200]]]]}]},
+  {"date": "2018-08-06", "shops": [{"sections": [
+   ["Featured Items",[["Archetype","Outfit",1500],["Servo","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Caliper","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Highland Warrior","Outfit",1500],["Dragon Axe","Harvesting Tool",800],["Flippin' Sexy","Emote",500],["True Heart","Emote",800],["Half Shell","Glider",800],["Commando","Outfit",800]]]]}]},
+  {"date": "2018-08-07", "shops": [{"sections": [
+   ["Featured Items",[["Terminus","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Oblivion","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Criterion","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Checker","Glider",500,{"tile":2,"callout":"Collect the Set!"}],["Whiplash","Outfit",800,{"tile":2}],["Victory Lap","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Reanimated","Emote",800],["Glow Stick","Harvesting Tool",800],["Tactics Officer","Outfit",800],["Cipher","Outfit",1200],["Tidy","Emote",500],["Warthog","Glider",500]]]]}]},
+  {"date": "2018-08-08", "shops": [{"sections": [
+   ["Featured Items",[["Carrot Stick","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Rabbit Raider","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Bunny Brawler","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Viceroy Mark I","Glider",1200,{"tile":2,"callout":"Collect the Set!"}],["Sleuth","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Noir","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Gumshoe","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Magnifying Axe","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Disco Fever","Emote",800],["Cutting Edge","Harvesting Tool",800],["Jungle Scout","Outfit",800],["Special Forces","Outfit",1200],["Pumpernickel","Emote",500,{"callout":"New!"}],["Jolly Roger","Glider",500]]]]}]},
+  {"date": "2018-08-09", "shops": [{"sections": [
+   ["Featured Items",[["Red Knight","Outfit",2000,{"tile":1}],["Crimson Axe","Harvesting Tool",800,{"tile":1}],["Party Animal","Harvesting Tool",1500]]],
+   ["Daily Items",[["Cloud Strike","Glider",1200],["Plunja","Harvesting Tool",800],["Dominator","Outfit",800],["Diecast","Outfit",1200],["Zany","Emote",500],["Breaking Point","Emote",200]]]]}]},
+  {"date": "2018-08-10", "shops": [{"sections": [
+   ["Featured Items",[["Beef Boss","Outfit",1500],["Patty Whacker","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}],["Flying Saucer","Glider",1200,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Hula","Emote",800],["Circuit Breaker","Outfit",1200],["Mainframe","Glider",500],["Brilliant Striker","Outfit",1200],["Spectral Axe","Harvesting Tool",800],["Dip","Emote",200]]]]}]},
+  {"date": "2018-08-11", "shops": [{"sections": [
+   ["Featured Items",[["Beef Boss","Outfit",1500],["Patty Whacker","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}],["Flying Saucer","Glider",1200,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Pink Flamingo","Harvesting Tool",1500],["Googly","Glider",800],["Liteshow","Outfit",800],["Hyperion","Outfit",1200],["Living Large","Emote",500,{"callout":"New!"}],["Go! Go! Go!","Emote",200,{"callout":"New!"}]]]]}]},
+  {"date": "2018-08-12", "shops": [{"sections": [
+   ["Featured Items",[["Aerobic Assassin","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Mullet Marauder","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Windbreaker","Glider",500,{"tile":2,"callout":"Collect the Set!"}],["Axercise","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Toxic Trooper","Outfit",1500],["Studded Axe","Harvesting Tool",800],["Nitelite","Outfit",800],["Electro Shuffle","Emote",800],["Twist","Emote",500],["Stealth","Glider",500]]]]}]},
+  {"date": "2018-08-13", "shops": [{"sections": [
+   ["Featured Items",[["Windbreaker","Glider",500,{"tile":1,"callout":"Collect the Set!"}],["Mullet Marauder","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Aerobic Assassin","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Axercise","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}],["Royale Dragon","Glider",2000,{"tile":2}],["Jingu Bang","Harvesting Tool",1200,{"tile":2,"callout":"New!"}],["Wukong","Outfit",2000,{"tile":2}],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}]]],
+   ["Daily Items",[["Burnout","Outfit",1500],["Prismatic","Glider",800],["Munitions Expert","Outfit",1200],["Work It Out","Emote",500,{"callout":"New!"}]]]]}]},
+  {"date": "2018-08-14", "shops": [{"sections": [
+   ["Featured Items",[["Feathered Flyer","Glider",800,{"tile":1}],["Raven","Outfit",2000,{"tile":1}],["Starry Flight","Glider",800,{"tile":2,"callout":"Collect the Set!"}],["Scoundrel","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Rapscallion","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Nite Owl","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}]]],
+   ["Daily Items",[["Star Power","Emote",800],["Spectre","Harvesting Tool",800],["Recon Specialist","Outfit",1200],["Make It Rain","Emote",500]]]]}]},
+  {"date": "2018-08-15", "shops": [{"sections": [
+   ["Featured Items",[["Venus Flyer","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Flytrap","Outfit",2000,{"tile":1}],["Tendril","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Global Axe","Harvesting Tool",1500,{"tile":2}],["Leviathan","Outfit",2000,{"tile":2}],["Planetary Probe","Glider",1200,{"tile":2}],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}]]],
+   ["Daily Items",[["Squat Kick","Emote",800],["Wiggle","Emote",500],["Empire Axe","Harvesting Tool",800],["Scarlet Defender","Outfit",800]]]]}]},
+  {"date": "2018-08-16", "shops": [{"sections": [
+   ["Featured Items",[["Forebearer","Harvesting Tool",800,{"tile":1}],["Magnus","Outfit",2000,{"tile":1}],["Rainbow Smash","Harvesting Tool",1500,{"tile":2,"callout":"Collect the Set!"}],["Brite Gunner","Outfit",1500,{"tile":2,"callout":"Collect the Set!"}],["Brite Bomber","Outfit",1200,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Hazard Agent","Outfit",1500],["Persuader","Harvesting Tool",800],["Assault Trooper","Outfit",800],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Flippin' Incredible","Emote",500],["Rock Paper Scissors","Emote",200]]]]}]},
+  {"date": "2018-08-17", "shops": [{"sections": [
+   ["Featured Items",[["Overtaker","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Whiteout","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Cyclone","Glider",1200,{"tile":2,"callout":"Pick your Style!"}],["White Squall","Glider",1200,{"tile":2,"callout":"Pick your Style!"}]]],
+   ["Daily Items",[["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Arctic Assassin","Outfit",1200],["Batsickle","Harvesting Tool",800],["Breakin'","Emote",800],["Moniker","Outfit",1200],["Slow Clap","Emote",200]]]]}]},
+  {"date": "2018-08-18", "shops": [{"sections": [
+   ["Featured Items",[["Overtaker","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Whiteout","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Cyclone","Glider",1200,{"tile":2,"callout":"Pick your Style!"}],["White Squall","Glider",1200,{"tile":2,"callout":"Pick your Style!"}]]],
+   ["Daily Items",[["Highland Warrior","Outfit",1500],["Snorkel Ops","Outfit",1200],["Hand Signals","Emote",500,{"callout":"New!"}],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Plunja","Harvesting Tool",800],["Hot Stuff","Emote",200,{"callout":"New!"}]]]]}]},
+  {"date": "2018-08-19", "shops": [{"sections": [
+   ["Featured Items",[["P.A.N.D.A Team Leader","Outfit",2000],["Flying Fish","Glider",500,{"tile":1,"callout":"Collect the Set!"}],["Sushi Master","Outfit",1200,{"tile":1}],["Filet Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Midnight Ops","Outfit",1200],["Tower Recon Specialist","Outfit",800],["True Heart","Emote",800],["Dragon Axe","Harvesting Tool",800],["True Love","Emote",200]]]]}]},
+  {"date": "2018-08-20", "shops": [{"sections": [
+   ["Featured Items",[["P.A.N.D.A Team Leader","Outfit",2000],["Flying Fish","Glider",500,{"tile":1,"callout":"Collect the Set!"}],["Sushi Master","Outfit",1200,{"tile":1}],["Filet Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Battle Pass Tiers","Special Offer",900,{"callout":"Last chance!"}],["Fortune","Outfit",1200],["Victory Lap","Harvesting Tool",500],["Llama Bell","Emote",800,{"callout":"New!"}],["Survival Specialist","Outfit",1200],["Waterworks","Emote",200]]]]}]},
+  {"date": "2018-08-21", "shops": [{"sections": [
+   ["Featured Items",[["Oracle Axe","Harvesting Tool",1500,{"tile":1,"callout":"Collect the Set!"}],["Omen","Outfit",2000,{"tile":1}],["Disco Brawl","Harvesting Tool",1500,{"tile":2,"callout":"Collect the Set!"}],["Funk Ops","Outfit",1500,{"tile":2}]]],
+   ["Daily Items",[["Reanimated","Emote",800],["Libre","Glider",800],["Nitelite","Outfit",800],["Dynamo","Outfit",1200],["Rambunctious","Emote",500],["Ice Breaker","Harvesting Tool",500]]]]}]},
+  {"date": "2018-08-22", "shops": [{"sections": [
+   ["Featured Items",[["Triumph","Glider",500,{"tile":1,"callout":"Collect the Set!"}],["Venturion","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Ventura","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Airfoil","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Pick Squeak","Harvesting Tool",1500,{"tile":2}],["Raptor","Outfit",2000,{"tile":2}]]],
+   ["Daily Items",[["Cloud Strike","Glider",1200],["Masked Fury","Outfit",1200],["Eagle","Emote",500],["Disco Fever","Emote",800],["Piledriver","Harvesting Tool",800],["Whiplash","Outfit",800]]]]}]},
+  {"date": "2018-08-23", "shops": [{"part": 1, "sections": [
+   ["Featured Items",[["Bitemark","Harvesting Tool",1200,{"tile":1,"callout":"Collect the Set!"}],["Pterodactyl","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Tricera Ops","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Rex","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Renegade Roller","Harvesting Tool",1500,{"tile":2}],["Abstrakt","Outfit",1500,{"tile":2}]]],
+   ["Daily Items",[["Toxic Trooper","Outfit",1500],["Autocleave","Harvesting Tool",800],["Liteshow","Outfit",800],["Pop Lock","Emote",800],["Infinite Dab","Emote",500],["Glow Rider","Glider",500]]]]}, {"part": 2, "sections": [
+   ["Featured Items",[["Tomatohead","Outfit",1500,{"tile":1,"callout":"Unlockable Styles!"}],["Axeroni","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Bitemark","Harvesting Tool",1200,{"tile":2,"callout":"Collect the Set!"}],["Pterodactyl","Glider",1200,{"tile":2,"callout":"Collect the Set!"}],["Tricera Ops","Outfit",2000,{"tile":2,"callout":"Pick your Style!"}],["Rex","Outfit",2000,{"tile":2,"callout":"Pick your Style!"}],["Renegade Roller","Harvesting Tool",1500,{"tile":3}],["Abstrakt","Outfit",1500,{"tile":3}]]],
+   ["Daily Items",[["Toxic Trooper","Outfit",1500],["Infinite Dab","Emote",500],["Pop Lock","Emote",800],["Liteshow","Outfit",800]]]]}]},
+  {"date": "2018-08-24", "shops": [{"part": 1, "sections": [
+   ["Featured Items",[["Musha","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Hime","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Cat's Claw","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Purrfect","Glider",500,{"tile":2,"callout":"Collect the Set!"}],["Tomatohead","Outfit",1500,{"tile":3,"callout":"Unlockable Styles!"}],["Axeroni","Harvesting Tool",800,{"tile":3,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Autocleave","Harvesting Tool",800],["Praise the Tomato","Emote",500,{"callout":"New!"}],["Confused","Emote",500],["Commando","Outfit",800]]]]}, {"part": 2, "sections": [
+   ["Featured Items",[["Musha","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Hime","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Cat's Claw","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Purrfect","Glider",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Infiltrator","Outfit",1200],["Confused","Emote",500],["Commando","Outfit",800],["Autocleave","Harvesting Tool",800],["Praise the Tomato","Emote",500,{"callout":"New!"}],["Glow Rider","Glider",500]]]]}]},
+  {"date": "2018-08-25", "shops": [{"sections": [
+   ["Featured Items",[["Musha","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Hime","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Cat's Claw","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Purrfect","Glider",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Bottom Feeder","Harvesting Tool",1500],["Diecast","Outfit",1200],["Hot Rod","Glider",500],["Brite Bomber","Outfit",1200],["Capoeira","Emote",500,{"callout":"New!"}],["Thumbs Up","Emote",200,{"tile":3,"callout":"Collect the Set!"}],["Thumbs Down","Emote",200,{"tile":3,"callout":"Collect the Set!"}]]]]}]},
+  {"date": "2018-08-26", "shops": [{"sections": [
+   ["Featured Items",[["Ravage","Outfit",2000],["Iron Beak","Harvesting Tool",800]]],
+   ["Daily Items",[["Sash Sergeant","Outfit",1200],["Baller","Emote",500],["Devastator","Outfit",800],["Cliffhanger","Harvesting Tool",800],["Rocket Spinner","Emote",500],["Petunia","Glider",500]]]]}]},
+  {"date": "2018-08-27", "shops": [{"sections": [
+   ["Featured Items",[["Ravage","Outfit",2000],["Iron Beak","Harvesting Tool",800]]],
+   ["Daily Items",[["Intensity","Emote",800,{"callout":"New!"}],["Munitions Expert","Outfit",1200],["Tactical Spade","Harvesting Tool",500],["Brawler","Outfit",1200],["Half Shell","Glider",800],["Finger Wag","Emote",200]]]]}]},
+  {"date": "2018-08-28", "shops": [{"sections": [
+   ["Featured Items",[["Chomp Sr.","Outfit",1500,{"tile":1}],["Chomp Jr.","Harvesting Tool",1500,{"tile":1,"callout":"Collect the Set!"}],["Laser Chomp","Glider",1500,{"tile":1,"callout":"Collect the Set!"}],["Fate","Outfit",2000,{"tile":2}],["Fated Frame","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Split Wing","Glider",1200,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Fresh","Emote",800],["Zephyr","Glider",800],["Armadillo","Outfit",800,{"callout":"New!"}],["Spectral Axe","Harvesting Tool",800],["Twist","Emote",500],["Scorpion","Outfit",800,{"callout":"New!"}]]]]}]},
+  {"date": "2018-08-29", "shops": [{"sections": [
+   ["Featured Items",[["Cuddle Team Leader","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Love Ranger","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Tat Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Dark Vanguard","Outfit",2000,{"tile":2,"callout":"Collect the Set!"}],["Orbital Shuttle","Glider",1200,{"tile":2,"callout":"Pick your Style!"}],["Deep Space Lander","Glider",1200,{"tile":2,"callout":"Pick your Style!"}]]],
+   ["Daily Items",[["Electro Shuffle","Emote",800],["Spectre","Harvesting Tool",800],["Buckled","Back Bling",800,{"callout":"Collect the Set!"}],["Dazzle","Outfit",1200],["Flippin' Sexy","Emote",500],["Jungle Scout","Outfit",800]]]]}]},
+  {"date": "2018-08-30", "shops": [{"sections": [
+   ["Featured Items",[["Sky Stalker","Outfit",2000,{"tile":1}],["Propeller Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Wukong","Outfit",2000,{"tile":2,"callout":"Collect the Set!"}],["Jingu Bang","Harvesting Tool",1200,{"tile":2,"callout":"Collect the Set!"}],["Royale Dragon","Glider",2000,{"tile":2,"callout":"Collect the Set!"}],["Tomatohead","Outfit",1500,{"tile":3,"callout":"Unlockable Styles!"}],["Axeroni","Harvesting Tool",800,{"tile":3,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Dance Therapy","Emote",800,{"callout":"New!"}],["Glow Stick","Harvesting Tool",800],["Snorkel Ops","Outfit",1200],["Praise the Tomato","Emote",500]]]]}]},
+  {"date": "2018-08-31", "shops": [{"sections": [
+   ["Featured Items",[["Backbone","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Chopper","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Throttle","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Blaze","Glider",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["True Heart","Emote",800],["Gum Drop","Glider",800],["Whiplash","Outfit",800],["Recon Specialist","Outfit",1200],["Pure Salt","Emote",500],["Lucky","Harvesting Tool",500]]]]}]},
+  {"date": "2018-09-01", "shops": [{"sections": [
+   ["Featured Items",[["Backbone","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Chopper","Outfit",1200,{"tile":1,"callout":"Pick your Style!"}],["Throttle","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Blaze","Glider",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Shake It Up","Emote",800,{"callout":"New!"}],["Empire Axe","Harvesting Tool",800],["Crimson Scout","Outfit",800],["Arctic Assassin","Outfit",1200],["Zany","Emote",500],["Jolly Roger","Glider",500]]]]}]},
+  {"date": "2018-09-02", "shops": [{"sections": [
+   ["Featured Items",[["Far Out Man","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Dreamflower","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Drumbeat","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}],["Tie-dye Flyer","Glider",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Shadow Ops","Outfit",1500],["Dragon Axe","Harvesting Tool",800],["Scarlet Defender","Outfit",800],["Llama Bell","Emote",800],["Wiggle","Emote",500],["Fighter Kite","Glider",500]]]]}]},
+  {"date": "2018-09-03", "shops": [{"sections": [
+   ["Featured Items",[["Far Out Man","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Dreamflower","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Drumbeat","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}],["Tie-dye Flyer","Glider",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Death Valley","Harvesting Tool",1500],["Survival Specialist","Outfit",1200],["Solid Strider","Glider",500],["Chromium","Outfit",1200],["Fancy Feet","Emote",500,{"callout":"New!"}],["Job Well Done","Emote",200,{"callout":"New!"}]]]]}]},
+  {"date": "2018-09-04", "shops": [{"sections": [
+   ["Featured Items",[["Wreck Raider","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Reef Ranger","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Harpoon Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Moisty Merman","Outfit",2000,{"tile":2}],["Director's Cut","Harvesting Tool",null,{"tile":2}]]],
+   ["Daily Items",[["Pop Lock","Emote",800],["Batsickle","Harvesting Tool",800],["Renegade","Outfit",800],["Llama Bell","Emote",800],["Radiant Striker","Outfit",1200],["Storm Sigil","Glider",500]]]]}]},
+  {"date": "2018-09-05", "shops": [{"sections": [
+   ["Featured Items",[["Vertex","Outfit",2000,{"tile":1}],["Razor Edge","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Forerunner","Glider",800,{"tile":1,"callout":"Collect the Set!"}],["Sun Tan Specialist","Outfit",1500,{"tile":2}],["Rescue Paddle","Harvesting Tool",800,{"tile":2}]]],
+   ["Daily Items",[["Rusty Rider","Glider",1500],["Infinite Dab","Emote",500],["Pathfinder","Outfit",800],["Brite Bomber","Outfit",1200],["Laugh It Up","Emote",500],["Ice Breaker","Harvesting Tool",500]]]]}]},
+  {"date": "2018-09-06", "shops": [{"sections": [
+   ["Featured Items",[["Battle Hound","Outfit",2000,{"tile":1}],["Silver Fang","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Bandolier","Outfit",1500,{"tile":2}],["Stop Axe","Harvesting Tool",800,{"tile":2}]]],
+   ["Daily Items",[["Steelsight","Outfit",1500],["Eagle","Emote",500],["Commando","Outfit",800],["Studded Axe","Harvesting Tool",800],["Rawr","Emote",500],["Fossil Flyer","Glider",500]]]]}]},
+  {"date": "2018-09-07", "shops": [{"sections": [
+   ["Featured Items",[["Wild Card","Outfit",2000,{"callout":"Selectable Styles!"}],["Safecracker","Glider",800,{"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Burnout","Outfit",1500],["Prismatic","Glider",800],["Tactics Officer","Outfit",800],["Plunja","Harvesting Tool",800],["Work It Out","Emote",500],["Fist Pump","Emote",200,{"callout":"New!"}]]]]}]},
+  {"date": "2018-09-08", "shops": [{"sections": [
+   ["Featured Items",[["Field Surgeon","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Triage Trooper","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Flatliner","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Airlift","Glider",1500,{"tile":2,"callout":"Collect the Set!"}],["Wild Card","Outfit",2000,{"tile":3,"callout":"Selectable Styles!"}],["Safecracker","Glider",800,{"tile":3,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Hazard Agent","Outfit",1500],["On The Hook","Emote",500],["Star Power","Emote",800],["Warthog","Glider",500]]]]}]},
+  {"date": "2018-09-09", "shops": [{"sections": [
+   ["Featured Items",[["Cuddle Team Leader","Outfit",2000,{"tile":1,"callout":"Bear Necessities!"}],["P.A.N.D.A Team Leader","Outfit",2000,{"tile":1,"callout":"Bear Necessities!"}],["Fireworks Team Leader","Outfit",1500,{"tile":1,"callout":"Bear Necessities!"}],["Bear Force One","Glider",1500,{"tile":1,"callout":"Bear Necessities!"}],["Field Surgeon","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Triage Trooper","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Flatliner","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Airlift","Glider",1500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Breakin'","Emote",800],["Cutting Edge","Harvesting Tool",800],["Garrison","Outfit",800,{"callout":"New!"}],["Fortune","Outfit",1200],["Tidy","Emote",500],["Stealth","Glider",500]]]]}]},
+  {"date": "2018-09-10", "shops": [{"part": 1, "sections": [
+   ["Featured Items",[["Power Chord","Outfit",2000,{"callout":"It's Back!"}],["Anarchy Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Stage Dive","Glider",800,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Rock Out","Emote",800,{"callout":"It's Back!"}],["Googly","Glider",800],["Grill Sergeant","Outfit",800,{"callout":"New!"}],["Moniker","Outfit",1200],["Studded Axe","Harvesting Tool",800],["Waterworks","Emote",200]]]]}, {"part": 2, "sections": [
+   ["Featured Items",[["Power Chord","Outfit",2000,{"callout":"It's Back!"}],["Anarchy Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Stage Dive","Glider",800,{"tile":1,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Rock Out","Emote",800,{"callout":"It's Back!"}],["Recon Scout","Outfit",1200],["Studded Axe","Harvesting Tool",800],["Moniker","Outfit",1200],["Googly","Glider",800],["Waterworks","Emote",200]]]]}]},
+  {"date": "2018-09-11", "shops": [{"sections": [
+   ["Featured Items",[["Red Knight","Outfit",2000,{"tile":1}],["Crimson Axe","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Archetype","Outfit",1500,{"tile":2}],["Caliper","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}],["Servo","Glider",1200,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Hula","Emote",800],["Snorkel Ops","Outfit",1200],["Hand Signals","Emote",500],["Circuit Breaker","Outfit",1200],["Spectre","Harvesting Tool",800],["Mainframe","Glider",500]]]]}]},
+  {"date": "2018-09-12", "shops": [{"sections": [
+   ["Featured Items",[["Oblivion","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Criterion","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Terminus","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Sleuth","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Gumshoe","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Noir","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Magnifying Axe","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Viceroy Mark I","Glider",1200,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Intensity","Emote",800],["Munitions Expert","Outfit",1200],["Meltdown","Glider",500],["Diecast","Outfit",1200],["Persuader","Harvesting Tool",800],["Brush Your Shoulders","Emote",200]]]]}]},
+  {"date": "2018-09-13", "shops": [{"sections": [
+   ["Featured Items",[["Beef Boss","Outfit",1500,{"tile":1}],["Flying Saucer","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Patty Whacker","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}],["Maverick","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Shade","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Clutch Axe","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["True Heart","Emote",800],["Glow Stick","Harvesting Tool",800],["Liteshow","Outfit",800],["Recon Specialist","Outfit",1200],["Living Large","Emote",500],["Jolly Roger","Glider",500]]]]}]},
+  {"date": "2018-09-14", "shops": [{"sections": [
+   ["Featured Items",[["Hacivat","Outfit",1500,{"tile":1}],["Shadow Puppet","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Tree Splitter","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}],["Wild Card","Outfit",2000,{"tile":2}],["Safecracker","Glider",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Libre","Glider",800],["Kiss Kiss","Emote",500,{"callout":"Updated!"}],["Armadillo","Outfit",800],["Spectral Axe","Harvesting Tool",800],["Pumpernickel","Emote",500],["Scorpion","Outfit",800]]]]}]},
+  {"date": "2018-09-15", "shops": [{"sections": [
+   ["Featured Items",[["Hacivat","Outfit",1500,{"tile":1}],["Shadow Puppet","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Tree Splitter","Harvesting Tool",500,{"tile":1,"callout":"Collect the Set!"}],["Wild Card","Outfit",2000,{"tile":2}],["Safecracker","Glider",800,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Pink Flamingo","Harvesting Tool",1500],["Vivacious","Emote",800,{"callout":"New!"}],["Make It Rain","Emote",500],["Rogue Agent","Outfit",1500,{"callout":"It's Back!"}],["Arctic Assassin","Outfit",1200],["Snow Squall","Glider",500]]]]}]},
+  {"date": "2018-09-16", "shops": [{"sections": [
+   ["Featured Items",[["Stage Slayer","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Synth Star","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Hot Ride","Glider",1500,{"tile":2}],["Lead Swinger","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Cloud Strike","Glider",1200],["Survival Specialist","Outfit",1200],["Scarlet Defender","Outfit",800],["Electro Shuffle","Emote",800],["Close Shave","Harvesting Tool",800],["Hot Stuff","Emote",200]]]]}]},
+  {"date": "2018-09-17", "shops": [{"sections": [
+   ["Featured Items",[["Stage Slayer","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Synth Star","Outfit",1500,{"tile":1,"callout":"Pick your Style!"}],["Hot Ride","Glider",1500,{"tile":2}],["Lead Swinger","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Brilliant Striker","Outfit",1200],["Hitchhiker","Emote",500,{"callout":"New!"}],["Fossil Flyer","Glider",500],["Empire Axe","Harvesting Tool",800],["Nitelite","Outfit",800],["My Idol!","Emote",200,{"callout":"New!"}]]]]}]},
+  {"date": "2018-09-18", "shops": [{"sections": [
+   ["Featured Items",[["Leviathan","Outfit",2000,{"tile":1}],["Global Axe","Harvesting Tool",1500,{"tile":1}],["Planetary Probe","Glider",1200,{"tile":1,"callout":"Collect the Set!"}],["Whiteout","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Overtaker","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["White Squall","Glider",1200,{"tile":2,"callout":"Pick your Style!"}],["Cyclone","Glider",1200,{"tile":2,"callout":"Pick your Style!"}],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}]]],
+   ["Daily Items",[["Llama Bell","Emote",800],["Assault Trooper","Outfit",800],["Dragon Axe","Harvesting Tool",800],["Rock Paper Scissors","Emote",200]]]]}]},
+  {"date": "2018-09-19", "shops": [{"sections": [
+   ["Featured Items",[["Raven","Outfit",2000,{"tile":1}],["Feathered Flyer","Glider",800,{"tile":1,"callout":"Collect the Set!"}],["Whiplash","Outfit",800,{"tile":2}],["Victory Lap","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}],["Checker","Glider",500,{"tile":2,"callout":"Collect the Set!"}],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}]]],
+   ["Daily Items",[["Rocket Rodeo","Emote",800],["Zany","Emote",500],["Batsickle","Harvesting Tool",800],["Jungle Scout","Outfit",800]]]]}]},
+  {"date": "2018-09-20", "shops": [{"sections": [
+   ["Featured Items",[["Frostwing","Glider",1500],["Magnus","Outfit",2000,{"tile":1}],["Forebearer","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Super Striker","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Midfield Maestro","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Aerial Threat","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Stalwart Sweeper","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Dynamic Dribbler","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Poised Playmaker","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Finesse Finisher","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Clinical Crosser","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Elite Cleat","Harvesting Tool",500,{"tile":2,"callout":"Collect the Set!"}],["Vuvuzela","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Goalbound","Glider",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Plunja","Harvesting Tool",800],["Cipher","Outfit",1200],["Twist","Emote",500]]]]}]},
+  {"date": "2018-09-21", "shops": [{"sections": [
+   ["Featured Items",[["Valkyrie","Outfit",2000],["Frostwing","Glider",1500]]],
+   ["Daily Items",[["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Brawler","Outfit",1200],["Tower Recon Specialist","Outfit",800],["Shake It Up","Emote",800],["Capoeira","Emote",500],["Tactical Spade","Harvesting Tool",500]]]]}]},
+  {"date": "2018-09-22", "shops": [{"sections": [
+   ["Featured Items",[["Valkyrie","Outfit",2000],["Frostwing","Glider",1500]]],
+   ["Daily Items",[["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Sash Sergeant","Outfit",1200],["Grill Sergeant","Outfit",800],["Dance Therapy","Emote",800],["Cliffhanger","Harvesting Tool",800],["Battle Call","Emote",200,{"callout":"New!"}]]]]}]},
+  {"date": "2018-09-23", "shops": [{"sections": [
+   ["Featured Items",[["Nite Nite","Outfit",1500],["Peekaboo","Outfit",1500]]],
+   ["Daily Items",[["Death Valley","Harvesting Tool",1500],["Absolute Zero","Outfit",1200],["Step it Up","Emote",500],["Battle Pass Tiers","Special Offer",900,{"callout":"Limited Time!"}],["Fancy Feet","Emote",500],["Garrison","Outfit",800]]]]}]},
+  {"date": "2018-09-24", "shops": [{"sections": [
+   ["Featured Items",[["Nite Nite","Outfit",1500],["Peekaboo","Outfit",1500]]],
+   ["Daily Items",[["Cloaked Star","Outfit",1500,{"callout":"New!"}],["Intensity","Emote",800],["Infinite Dab","Emote",500],["Battle Pass Tiers","Special Offer",900,{"callout":"Last Chance!"}],["Tooth Pick","Harvesting Tool",800],["Liteshow","Outfit",800]]]]}]},
+  {"date": "2018-09-25", "shops": [{"sections": [
+   ["Featured Items",[["Omen","Outfit",2000,{"tile":1}],["Oracle Axe","Harvesting Tool",1500,{"tile":1,"callout":"Collect the Set!"}],["Brite Gunner","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Brite Bomber","Outfit",1200,{"tile":2,"callout":"Pick your Style!"}],["Rainbow Smash","Harvesting Tool",1500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Toxic Trooper","Outfit",1500],["Munitions Expert","Outfit",1200],["Petunia","Glider",500],["Rock Out","Emote",800],["Autocleave","Harvesting Tool",800],["Jubilation","Emote",200]]]]}]},
+  {"date": "2018-09-26", "shops": [{"sections": [
+   ["Featured Items",[["Musha","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Hime","Outfit",2000,{"tile":1,"callout":"Pick your Style!"}],["Cat's Claw","Harvesting Tool",800,{"tile":1,"callout":"Collect the Set!"}],["Purrfect","Glider",500,{"tile":1,"callout":"Collect the Set!"}],["Ventura","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Venturion","Outfit",1500,{"tile":2,"callout":"Pick your Style!"}],["Airfoil","Harvesting Tool",800,{"tile":2,"callout":"Collect the Set!"}],["Triumph","Glider",500,{"tile":2,"callout":"Collect the Set!"}]]],
+   ["Daily Items",[["Cloud Strike","Glider",1200],["Rocket Spinner","Emote",500],["Whiplash","Outfit",800],["Diecast","Outfit",1200],["Work It Out","Emote",500],["Ice Breaker","Harvesting Tool",500]]]]}]}
+ ]
+}

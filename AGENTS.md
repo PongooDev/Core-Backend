@@ -94,6 +94,7 @@ issues. Subagents report back instead of doing those. Backend issues get one sub
 | `gamedata/*.json` | Cert's (1.1, CL-3532353) extracted game data |
 | `gamedata/<CL>/` | a build's overlay: merge patches of the files that differ from Cert's |
 | `tools/extractor`, `tools/overlay`, `tools/questnames`, `tools/theaters`, `tools/skilltree` | maintainer tools that make `gamedata/` |
+| `tools/itemshop` | makes a season's item shop history (`src/store/itemshop-season<N>.json`); a required step of every new build (`docs/agents/gamedata.md`) |
 | `tests/*.test.js` | `node --test` tests (one `build<ver>.test.js` per build, plus per-area files); `tests/helpers.js` |
 | `tests/stress/` | stress tests (`npm run test:stress`) |
 
