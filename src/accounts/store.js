@@ -158,6 +158,13 @@ export function createAccountStore(dataDir) {
       save(account);
     },
 
+    // The end of the account's last game connection (the friends' last-online, services/friends/lists.js).
+    recordLastOnline(account) {
+      account.lastOnline = new Date().toISOString();
+      // The backend closing ends every connection too: not after its data folder is gone.
+      if (fs.existsSync(path.join(dir, account.id, "account.json"))) save(account);
+    },
+
     // The build of a client that refreshed its token: the account is still playing it.
     recordBuild(account, build) {
       if (!isChangelist(build) || account.lastBuild === String(build)) return;

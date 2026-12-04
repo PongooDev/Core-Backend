@@ -3,8 +3,9 @@ import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
 
 // Friends, block lists and the account's friend settings, one file per account (accounts/<id>/friends.json):
-//   {friends: {<accountId>: {status: "ACCEPTED" | "PENDING", direction: "INBOUND" | "OUTBOUND", created}}, blocked: [ids],
+//   {friends: {<accountId>: {status: "ACCEPTED" | "PENDING", direction: "INBOUND" | "OUTBOUND", created, alias?}}, blocked: [ids],
 //    settings: {acceptInvites}}
+// alias is the nickname the owner gave a friend (11.10), the owner's alone: the friend's own file has none of it.
 // A file written before the settings existed reads as Epic's default, acceptInvites "public".
 // A friendship is always written to both accounts, each from its own side.
 export function createFriendStore(dataDir) {
@@ -44,6 +45,16 @@ export function createFriendStore(dataDir) {
 
     // Accounts that see each other's presence.
     accepted: (owner) => Object.entries(load(owner).friends).filter(([, entry]) => entry.status === "ACCEPTED").map(([id]) => id),
+
+    // The nickname the owner gives a friend (11.10's Add Nickname), null to take it off. False without that friend.
+    setAlias(owner, other, alias) {
+      const entry = load(owner).friends[other];
+      if (entry?.status !== "ACCEPTED") return false;
+      if (alias === null) delete entry.alias;
+      else entry.alias = alias;
+      save(owner);
+      return true;
+    },
 
     isBlocked: (owner, other) => load(owner).blocked.includes(other),
 

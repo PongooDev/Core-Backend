@@ -53,14 +53,14 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     res.json(shown.map(friendJson));
   });
 
-  router.delete(`${base}/friends/:accountId`, requireAuth(tokens), requireOwnAccount, (req, res) => {
+  router.delete([`${base}/friends/:accountId`, `${v1}/:accountId/friends`], requireAuth(tokens), requireOwnAccount, (req, res) => {
     for (const { accountId } of friends.list(req.params.accountId)) {
       announce(req.params.accountId, accountId, friends.remove(req.params.accountId, accountId));
     }
     res.status(204).end();
   });
 
-  router.post(`${base}/friends/:accountId/:friendId`, requireAuth(tokens), requireOwnAccount, findOther("friendId"), (req, res) => {
+  router.post([`${base}/friends/:accountId/:friendId`, `${v1}/:accountId/friends/:friendId`], requireAuth(tokens), requireOwnAccount, findOther("friendId"), (req, res) => {
     const me = req.params.accountId;
     const other = req.other.id;
     if (friends.isBlocked(me, other) || friends.isBlocked(other, me)) {
@@ -71,7 +71,7 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     res.status(204).end();
   });
 
-  router.delete(`${base}/friends/:accountId/:friendId`, requireAuth(tokens), requireOwnAccount, findOther("friendId"), (req, res) => {
+  router.delete([`${base}/friends/:accountId/:friendId`, `${v1}/:accountId/friends/:friendId`], requireAuth(tokens), requireOwnAccount, findOther("friendId"), (req, res) => {
     const entry = friends.remove(req.params.accountId, req.other.id);
     if (!entry) return sendError(res, 404, "errors.com.epicgames.friends.friendship_not_found", "You aren't friends");
     announce(req.params.accountId, req.other.id, entry);
@@ -82,22 +82,97 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     res.json({ blockedUsers: friends.blocked(req.params.accountId) });
   });
 
-  router.post(`${base}/blocklist/:accountId/:blockId`, requireAuth(tokens), requireOwnAccount, findOther("blockId"), (req, res) => {
+  router.post([`${base}/blocklist/:accountId/:blockId`, `${v1}/:accountId/blocklist/:blockId`], requireAuth(tokens), requireOwnAccount, findOther("blockId"), (req, res) => {
     const entry = friends.block(req.params.accountId, req.other.id);
     xmpp.notify(req.params.accountId, `${apiObjects}.BlockListEntryAdded`, { accountId: req.other.id });
     if (entry) announce(req.params.accountId, req.other.id, entry);
     res.status(204).end();
   });
 
-  router.delete(`${base}/blocklist/:accountId/:blockId`, requireAuth(tokens), requireOwnAccount, findOther("blockId"), (req, res) => {
+  router.delete([`${base}/blocklist/:accountId/:blockId`, `${v1}/:accountId/blocklist/:blockId`], requireAuth(tokens), requireOwnAccount, findOther("blockId"), (req, res) => {
     if (friends.unblock(req.params.accountId, req.other.id)) {
       xmpp.notify(req.params.accountId, `${apiObjects}.BlockListEntryRemoved`, { accountId: req.other.id });
     }
     res.status(204).end();
   });
 
-  router.get(`${base}/list/:namespace/:accountId/recentPlayers`, requireAuth(tokens), requireOwnAccount, (req, res) => {
+  router.get([`${base}/list/:namespace/:accountId/recentPlayers`, `${v1}/:accountId/recent/:namespace`], requireAuth(tokens), requireOwnAccount, (req, res) => {
     res.json([]);
+  });
+
+  // 11.10 (CL-9901083) moves the friends service to its v1 API: its exe no longer has 11.01's /api/public/friends, blocklist and
+  // list routes but /api/v1/<id>/summary, /friends, /friends/<friend>, /friends/<friend>/alias, /blocklist, /blocklist/<block>
+  // and /recent/<namespace> (FOnlineFriendsMcp's URLs, 0x62C120). ReadFriendsList is the summary (0x68D9C0): the arrays friends,
+  // incoming, outgoing and suggested, of which each entry's accountId, created and alias are read (0x634260; connections, the
+  // console accounts Epic's summary had, are none here). Requests, answers, removals and blocks are the older API's with the
+  // account first, and the XMPP notices are unchanged (0x6710B0). The block list is an array here (0x67ABF0 wraps it in
+  // {"blockedUsers": ...} itself), as are the recent players.
+  const mutualFriends = (a, b) => {
+    const own = new Set(friends.accepted(a));
+    return friends.accepted(b).filter((id) => own.has(id)).length;
+  };
+  const friendSummary = (owner, { accountId, created, alias }) => ({ accountId, groups: [], mutual: mutualFriends(owner, accountId),
+    alias: alias ?? "", note: "", favorite: false, created });
+  const petitionSummary = (owner, { accountId, created }) => ({ accountId, mutual: mutualFriends(owner, accountId), favorite: false, created });
+  const friendsOf = (owner) => friends.list(owner).filter(({ status }) => status === "ACCEPTED").map((entry) => friendSummary(owner, entry));
+  const petitionsOf = (owner, wanted) => friends.list(owner).filter(({ status, direction }) => status === "PENDING" && direction === wanted)
+    .map((entry) => petitionSummary(owner, entry));
+  const blocklistOf = (owner) => friends.blocked(owner).map((accountId) => ({ accountId }));
+
+  router.get(`${v1}/:accountId/summary`, requireAuth(tokens), requireOwnAccount, (req, res) => {
+    const me = req.params.accountId;
+    res.json({ friends: friendsOf(me), incoming: petitionsOf(me, "INBOUND"), outgoing: petitionsOf(me, "OUTBOUND"), suggested: [],
+      blocklist: blocklistOf(me), settings: friends.settings(me), limitsReached: { incoming: false, outgoing: false, accepted: false } });
+  });
+
+  router.get(`${v1}/:accountId/friends`, requireAuth(tokens), requireOwnAccount, (req, res) => res.json(friendsOf(req.params.accountId)));
+  router.get(`${v1}/:accountId/friends/:friendId`, requireAuth(tokens), requireOwnAccount, findOther("friendId"), (req, res) => {
+    const entry = friends.get(req.params.accountId, req.other.id);
+    if (entry?.status !== "ACCEPTED") return sendError(res, 404, "errors.com.epicgames.friends.friendship_not_found", "You aren't friends");
+    res.json(friendSummary(req.params.accountId, { accountId: req.other.id, ...entry }));
+  });
+  router.get(`${v1}/:accountId/incoming`, requireAuth(tokens), requireOwnAccount, (req, res) => res.json(petitionsOf(req.params.accountId, "INBOUND")));
+  router.get(`${v1}/:accountId/outgoing`, requireAuth(tokens), requireOwnAccount, (req, res) => res.json(petitionsOf(req.params.accountId, "OUTBOUND")));
+  router.get(`${v1}/:accountId/blocklist`, requireAuth(tokens), requireOwnAccount, (req, res) => res.json(blocklistOf(req.params.accountId)));
+
+  // Friend nicknames (Update v11.10: "you can now assign them a Nickname of your choice! Nicknames you set are only visible to
+  // you"): PUT with the nickname as a text/plain body (SetFriendAlias, 0x69DDD0), DELETE to take it off (DeleteFriendAlias,
+  // 0x64B950); the next summary has it as the friend's alias. One Epic's service refused comes back as
+  // errors.com.epicgames.validation.validation_failed with validationFailures.alias {errorCode, errorMessage}, which the
+  // client shows (0x69EB40). 🟡 3 to 16 letters, digits, spaces, dashes, underscores and dots: Epic's service's own rule as
+  // its API is documented by others; the client's limits are its SocialSettings' (MinNicknameLength, MaxNicknameLength).
+  const aliasPattern = /^[\p{L}\p{M}\p{N} ._-]{3,16}$/u;
+  router.put(`${v1}/:accountId/friends/:friendId/alias`, requireAuth(tokens), requireOwnAccount, findOther("friendId"),
+    express.text({ type: () => true, limit: "4kb" }), (req, res) => {
+      const alias = String(typeof req.body === "string" ? req.body : "").trim();
+      if (!aliasPattern.test(alias)) {
+        const errorMessage = "Nicknames are 3 to 16 letters, numbers, spaces, dashes, underscores and dots.";
+        return res.status(400).json({ errorCode: "errors.com.epicgames.validation.validation_failed", errorMessage: "Validation Failed. Invalid fields were [alias]",
+          validationFailures: { alias: { fieldName: "alias", errorMessage, errorCode: "errors.com.epicgames.validation.invalid_alias", invalidValue: alias } } });
+      }
+      if (!friends.setAlias(req.params.accountId, req.other.id, alias)) {
+        return sendError(res, 404, "errors.com.epicgames.friends.friendship_not_found", "You aren't friends");
+      }
+      res.status(204).end();
+    });
+  router.delete(`${v1}/:accountId/friends/:friendId/alias`, requireAuth(tokens), requireOwnAccount, findOther("friendId"), (req, res) => {
+    if (!friends.setAlias(req.params.accountId, req.other.id, null)) {
+      return sendError(res, 404, "errors.com.epicgames.friends.friendship_not_found", "You aren't friends");
+    }
+    res.status(204).end();
+  });
+
+  // When each of the account's friends was last online: 11.10's presence service (FOnlinePresenceMcp's LastOnlineUrl,
+  // /presence/api/v1/<namespace>/<id>/last-online, QueryLastOnline 0x6E0500), an object of arrays by friend, of which the client
+  // reads last_online, ISO 8601 (0x6E0BD0). It is the end of the friend's last game connection (accounts' lastOnline), the
+  // last login for an account from before that was kept; now for one that is online.
+  xmpp?.watchOnline?.((accountId) => {
+    const account = xmpp.isOnline(accountId) ? null : accounts.get(accountId);
+    if (account) accounts.recordLastOnline(account);
+  });
+  router.get("/presence/api/v1/:namespace/:accountId/last-online", requireAuth(tokens), requireOwnAccount, (req, res) => {
+    const lastOnline = (id) => (xmpp.isOnline(id) ? new Date().toISOString() : accounts.get(id)?.lastOnline ?? accounts.get(id)?.lastLogin);
+    res.json(Object.fromEntries(friends.accepted(req.params.accountId).filter(lastOnline).map((id) => [id, [{ last_online: lastOnline(id) }]])));
   });
 
   // The friends settings the client's Social Privacy screen reads and writes (OnlineSubsystemMcp's FOnlineFriendsMcp

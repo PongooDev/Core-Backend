@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { del, get, post, put, startBackend, userLogin } from "./helpers.js";
+import { del, get, post, put, send, startBackend, userLogin } from "./helpers.js";
 import { login } from "./xmpp-client.js";
 
 const friendsUrl = (id, other = "") => `/friends/api/public/friends/${id}${other ? `/${other}` : ""}`;
@@ -160,6 +160,58 @@ test("the friends settings Epic's client reads and writes are served and kept", 
     assert.deepEqual((await get(reloaded.port, url(again.accountId), again.token)).body, { acceptInvites: "friends" });
   } finally {
     reloaded?.close();
+    backend.close();
+  }
+});
+
+// 11.10 (CL-9901083) asks the friends service's v1 API: the summary in place of the friends list, nicknames, its own block list.
+test("11.10's friends v1 API: the summary, a request and its answer, a nickname only its giver sees, the block list", async () => {
+  const backend = await startBackend();
+  try {
+    const { port } = backend;
+    const [one, two] = await players(port);
+    const v1 = (id, rest) => `/friends/api/v1/${id}/${rest}`;
+    const summary = async (who) => (await get(port, v1(who.accountId, "summary"), who.token)).body;
+    const empty = { friends: [], incoming: [], outgoing: [], suggested: [], blocklist: [], settings: { acceptInvites: "public" },
+      limitsReached: { incoming: false, outgoing: false, accepted: false } };
+    assert.deepEqual(await summary(one), empty);
+
+    assert.equal((await post(port, v1(one.accountId, `friends/${two.accountId}`), one.token)).status, 204);
+    const [asked] = (await summary(two)).incoming;
+    assert.deepEqual(asked, { accountId: one.accountId, mutual: 0, favorite: false, created: asked.created });
+    assert.ok(Date.parse(asked.created));
+    assert.deepEqual((await summary(one)).outgoing, [{ ...asked, accountId: two.accountId }]);
+    assert.equal((await notification(two.client, "Friend")).direction, "INBOUND");
+
+    const alias = (value, who = one, other = two) => send({ host: "127.0.0.1", port, method: "PUT", path: v1(who.accountId, `friends/${other.accountId}/alias`),
+      headers: { Authorization: `bearer ${who.token}`, "Content-Type": "text/plain" } }, value);
+    assert.equal((await alias("Storm Friend")).status, 404, "not friends yet");
+    assert.equal((await post(port, v1(two.accountId, `friends/${one.accountId}`), two.token)).status, 204);
+    const friend = { accountId: two.accountId, groups: [], mutual: 0, alias: "", note: "", favorite: false, created: asked.created };
+    assert.deepEqual(await summary(one), { ...empty, friends: [friend] });
+    assert.deepEqual((await get(port, v1(one.accountId, "friends"), one.token)).body, [friend]);
+
+    assert.equal((await alias("Storm Friend")).status, 204);
+    assert.equal((await summary(one)).friends[0].alias, "Storm Friend");
+    assert.equal((await summary(two)).friends[0].alias, "", "only its giver sees it");
+    const refused = await alias("<b>");
+    assert.deepEqual([refused.status, refused.body.errorCode, typeof refused.body.validationFailures.alias.errorMessage],
+      [400, "errors.com.epicgames.validation.validation_failed", "string"]);
+    assert.equal((await del(port, v1(one.accountId, `friends/${two.accountId}/alias`), one.token)).status, 204);
+    assert.equal((await summary(one)).friends[0].alias, "");
+    assert.equal((await alias("Storm Friend", one, { accountId: "0123456789abcdef0123456789abcdef" })).status, 404);
+
+    const lastOnline = async () => (await get(port, `/presence/api/v1/Fortnite/${one.accountId}/last-online`, one.token)).body;
+    assert.ok(Date.parse((await lastOnline())[two.accountId][0].last_online));
+
+    assert.equal((await post(port, v1(one.accountId, `blocklist/${two.accountId}`), one.token)).status, 204);
+    assert.deepEqual(await summary(one), { ...empty, blocklist: [{ accountId: two.accountId }] });
+    assert.deepEqual((await get(port, v1(one.accountId, "blocklist"), one.token)).body, [{ accountId: two.accountId }]);
+    assert.deepEqual(await lastOnline(), {});
+    assert.equal((await del(port, v1(one.accountId, `blocklist/${two.accountId}`), one.token)).status, 204);
+    assert.deepEqual((await get(port, v1(one.accountId, "recent/Fortnite"), one.token)).body, []);
+    assert.equal((await get(port, v1(one.accountId, "summary"), two.token)).status, 403, "only one's own");
+  } finally {
     backend.close();
   }
 });
