@@ -349,38 +349,38 @@ const givesCareerQuest = (tracker, bundleId, entry) => careerIndex(bundleId, ent
 // it wrote has 42 entries, each feat from Feat_Season11_DestroyHollyHedges on one place early (Feat_Season11_EatFlopper
 // at 24, which the timeline showed as 24's Feat_Season11_EatFlooper, "Slurpfish contain..."). Such a token's entries move
 // up past the quest that data lacked.
-// 11.01 (CL-9728272) has the 42 without it everywhere, its own paks and Core's server assets pak alike, so an account's token
-// changes layout with the build it plays on: going to 11.01 its entries move down, and HideDumpster's time is kept beside the
-// profile (coreCareerFeats, Core's, never sent) for when it comes back to 11.00.
-const careerLayouts = { season11_feat_bundle: { count: 42, lacked: "feat_season11_hidedumpster", at: 12 } };
+// 11.01 (CL-9728272) has the 42 without it everywhere, its own paks and Core's server assets pak alike, and 11.10 (CL-9901083)
+// those 42 with ten more behind them, HideDumpster at 47 (its paks' bundle and the server assets pak's are the same). So an
+// account's token changes layout with the build it plays on: its entries move by their quests' names to the build's places,
+// and the time of a feat the build lacks is kept beside the profile (coreCareerFeats, Core's, never sent) for when it comes
+// back to one that has it. The layout a token is in is told by its length, which each of these builds has its own of.
+const careerLayoutBuilds = { season11_feat_bundle: ["9603448", "9728272", "9901083"] };
+const careerQuestsOn = (build, bundleId) => inBuild(build, () => athenaChallengeBundles()?.[bundleId]?.careerQuests ?? []);
 function settleCareerToken(tracker, bundleId) {
   const { profile } = tracker;
   const token = careerToken(profile, bundleId);
-  const layout = careerLayouts[bundleId];
   const careerQuests = athenaChallengeBundles()?.[bundleId]?.careerQuests ?? [];
-  if (!token || !layout || ![layout.count, layout.count + 1].includes(careerQuests.length)) return;
+  if (!token || !careerQuests.length) return;
   const [tokenId, { attributes }] = token;
   const held = attributes.completion_times ?? [];
-  if (held.length === careerQuests.length || ![layout.count, layout.count + 1].includes(held.length)) return;
-  const wasDone = (index) => ((attributes.completion_bits?.[index >> 5] ?? 0) & (1 << (index & 31))) !== 0;
-  const entries = held.map((time, index) => ({ time, done: wasDone(index) }));
-  if (careerQuests.length > held.length) {
-    const time = profile.coreCareerFeats?.[layout.lacked] ?? 0;
-    entries.splice(layout.at, 0, { time, done: time > 0 });
-  } else {
-    const [{ time }] = entries.splice(layout.at, 1);
-    if (time > 0) profile.coreCareerFeats = { ...profile.coreCareerFeats, [layout.lacked]: time };
-  }
+  if (held.length === careerQuests.length) return;
+  const heldQuests = careerLayoutBuilds[bundleId].map((build) => careerQuestsOn(build, bundleId)).find(({ length }) => length === held.length);
+  if (!heldQuests) return;
+  const kept = { ...profile.coreCareerFeats };
+  const entries = new Map(heldQuests.map((quest, index) => [quest, { time: held[index], done: ((attributes.completion_bits?.[index >> 5] ?? 0) & (1 << (index & 31))) !== 0 }]));
+  for (const [quest, { time }] of entries) if (time > 0 && !careerQuests.includes(quest)) kept[quest] = time;
+  if (Object.keys(kept).length) profile.coreCareerFeats = kept;
+  const moved = careerQuests.map((quest) => entries.get(quest) ?? { time: kept[quest] ?? 0, done: (kept[quest] ?? 0) > 0 });
   const bits = Array(Math.ceil(careerQuests.length / 32)).fill(0);
-  entries.forEach(({ done }, index) => {
+  moved.forEach(({ done }, index) => {
     if (done) bits[index >> 5] = (bits[index >> 5] | (1 << (index & 31))) | 0;
   });
   tracker.setItemAttribute(tokenId, "completion_bits", bits);
-  tracker.setItemAttribute(tokenId, "completion_times", entries.map(({ time }) => time));
+  tracker.setItemAttribute(tokenId, "completion_times", moved.map(({ time }) => time));
 }
 export function settleCareerTokens(session) {
   const tracker = session.profile("athena");
-  for (const bundleId of Object.keys(careerLayouts)) settleCareerToken(tracker, bundleId);
+  for (const bundleId of Object.keys(careerLayoutBuilds)) settleCareerToken(tracker, bundleId);
 }
 
 // The DefaultRuntimeOptions hotfix's line for the Career screen's feats ([/Script/FortniteGame.FortRuntimeOptions]), for a

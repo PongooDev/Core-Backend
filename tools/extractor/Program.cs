@@ -606,6 +606,19 @@ var banners = new SortedDictionary<string, object>(StringComparer.Ordinal)
     ["icons"] = BannerRows(LoadRows(provider, manager["HomebaseBannerIconData"] ?? gameData["Properties"]!["BannerIconData"])),
     ["colors"] = BannerRows(LoadRows(provider, manager["HomebaseBannerColorData"] ?? gameData["Properties"]!["BannerColorData"]))
 };
+// A banner icon as a reward is a token from 9.40 on (FortBannerTokenType, Athena/Items/BannerToken, its BannerIconTemplateName
+// "HomebaseBannerIcon:<row>"): challenges give it (BannerToken_005_BlackMonday), from 11.10 the Battle Pass too. Each token's row.
+var bannerTokens = new SortedDictionary<string, string>(StringComparer.Ordinal);
+foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Athena/Items/BannerToken/", StringComparison.OrdinalIgnoreCase)))
+{
+    if (!provider.TryLoadPackage(file.Path, out var package)) continue;
+    foreach (var export in package.GetExports().Where(e => e.ExportType == "FortBannerTokenType"))
+    {
+        var icon = JsonNode.Parse(JsonConvert.SerializeObject(export))!["Properties"]?["BannerIconTemplateName"]?.GetValue<string>();
+        if (icon is not null) bannerTokens[export.Name.ToLowerInvariant()] = icon[(icon.IndexOf(':') + 1)..];
+    }
+}
+if (bannerTokens.Count > 0) banners["tokens"] = bannerTokens;
 var nodes = new SortedDictionary<string, object>(StringComparer.Ordinal);
 // What a node unlocks are the gameplay tags its effect rows grant (HomebaseNodeGameplayEffectDataTable
 // GrantedTagsContainer): Unlocks.Class.*, Unlocks.Recycler.*, Evolution.*, Expedition.* and so on.
@@ -2083,7 +2096,9 @@ static JsonObject LoadRows(DefaultFileProvider provider, JsonNode? reference)
 
 // A quest's rows of its RewardsTable (5.0's Quests/QuestRewards: FortQuestRewardTableRow {QuestTemplateId, TemplateId,
 // Quantity, Hidden, Selectable}), in row order: a Hidden row is a hidden reward, a Selectable row one choice of its own
-// (the quest's SelectableRewards), any other a reward. Builds before 5.0 name no RewardsTable.
+// (the quest's SelectableRewards), any other a reward. Builds before 5.0 name no RewardsTable. From 11.10 (CL 9901083) a
+// Battle Royale mission names one of two one-row tables for every quest (QuestTemplateId "*"): Athena/Items/Quests/
+// AthenaChallengeRewardS11Std (52,000 season XP) and AthenaChallengeRewardS11Low (14,000).
 static void AddTableRewards(SortedDictionary<string, object> quest, DefaultFileProvider provider, JsonNode properties, string questName,
     Dictionary<string, JsonObject> tables)
 {
@@ -2096,7 +2111,8 @@ static void AddTableRewards(SortedDictionary<string, object> quest, DefaultFileP
     var selectable = new List<List<SortedDictionary<string, object>>>();
     foreach (var (_, row) in rows.OrderBy(r => r.Key, StringComparer.Ordinal))
     {
-        if (!string.Equals(row?["QuestTemplateId"]?.GetValue<string>(), templateId, StringComparison.OrdinalIgnoreCase)) continue;
+        var forQuest = row?["QuestTemplateId"]?.GetValue<string>();
+        if (forQuest != "*" && !string.Equals(forQuest, templateId, StringComparison.OrdinalIgnoreCase)) continue;
         var reward = new SortedDictionary<string, object>
         {
             ["templateId"] = row!["TemplateId"]!.GetValue<string>(),

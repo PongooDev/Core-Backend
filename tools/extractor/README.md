@@ -749,6 +749,12 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   `characters.json`, `items.json` (Willow, JONESEE-BOT's Epic tiers gone), `collectionbook.json` (the Fortnitemares weapon
   pages' names), `quests.json` and `objectivestats.json` (the eight S11_*_E quests) and `world.json` (the Haunted Hotel's
   missions and zone themes) change.
+  11.10's (CL-9901083, Update v11.10) is `4.24.0-9901083+++Fortnite+Release-11.10` with 11.01's full extraction as the fifth
+  argument. Its keyed paks are pakchunk1000 to 1005, all on the keychain. Two new shapes: a quest's `RewardsTable` may be a one-row
+  table for every quest (QuestTemplateId `*`: AthenaChallengeRewardS11Std and _Low), and `banners.json` has `tokens`, each
+  FortBannerTokenType's icon row. Against 11.01 everything but `accountlevels.json`, `dailyrewards.json`, `expeditions.json`,
+  `fabricator.json`, `homebasenodes.json`, `inventory.json`, `research.json`, `squads.json` and `transmog.json` changes; its
+  Season11_Feat_Bundle has 52 places in the build's and Core's server assets paks alike.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

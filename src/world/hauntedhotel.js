@@ -13,6 +13,7 @@ import { questPath } from "./quests.js";
 // - The Door To Darkness (MissionGen_Day18257, tag Stat.Mission.Landmark.Hexsylvania.day18257: S11_Landmark_Quest_E8) on
 //   BP_ZT_TRV_HauntedHotel_Aged (Zone_TRV_HForest_HauntedHotel_Aged);
 // - the pin WM_PinHalloween.
+// 11.10 (CL-9901083) has Survive the Night's zone theme as BP_ZT_TRV_HauntedHotel_Replay in its place (the same tags).
 // No theater layout ships with the client, so the layout is Core's (🟡), as Hit the Road's (world/hittheroad.js): a column for
 // each of its power levels that the main theaters have a solo row for (15 to 100), each with the three missions every day,
 // and no quest opening a zone. It has 1.8's Hexsylvania's id, tag, socket and backpack, as the same theater; that one's own
@@ -22,6 +23,7 @@ const generator = (path) => `/Game/World/MissionGens/${path}.${path.split("/").p
 export const hauntedHotelMissions = [
   { name: "Night 1", generator: generator("EventPrimaryMissions/MissionGen_Day1"), zoneTheme: spooky("BP_ZT_TRV_HauntedHotel"), quests: ["s11_landmark_quest_e1"] },
   { name: "Survive the Night", generator: generator("TRV/MissionGen_SurviveTheNight"), zoneTheme: spooky("BP_ZT_TRV_SurviveTheNight"),
+    laterZoneTheme: spooky("BP_ZT_TRV_HauntedHotel_Replay"),
     quests: ["s11_fetch_quest_e2", "s11_destroy_quest_e3", "s11_gathercollect_quest_e4", "s11_fetch_quest_e5", "s11_destroy_quest_e6", "s11_fetch_quest_e7"] },
   { name: "The Door To Darkness", generator: generator("EventPrimaryMissions/MissionGen_Day18257"), zoneTheme: spooky("BP_ZT_TRV_HauntedHotel_Aged"), quests: ["s11_landmark_quest_e8"] }
 ];
@@ -33,9 +35,11 @@ const noRequirements = () => ({ commanderLevel: 0, personalPowerRating: 0, party
 const everyLanguage = (text) => Object.fromEntries(["de", "ru", "ko", "zh-hant", "pt-br", "en", "it", "fr", "zh-cn", "es", "ar", "ja",
   "pl", "es-419", "tr"].map((language) => [language, text]));
 
+const zoneThemeOf = (mission, zoneThemes) => [mission.zoneTheme, mission.laterZoneTheme].find((path) => zoneThemes[path]);
+
 const layout = perBuild((read) => {
   const { missionGenerators = {}, zoneThemes = {}, difficulties = {}, mapPins = [] } = read("world", {});
-  if (!mapPins.includes(pin) || !hauntedHotelMissions.every((mission) => missionGenerators[mission.generator] && zoneThemes[mission.zoneTheme])) return null;
+  if (!mapPins.includes(pin) || !hauntedHotelMissions.every((mission) => missionGenerators[mission.generator] && zoneThemeOf(mission, zoneThemes))) return null;
   const tiles = [];
   const fixedMissions = [];
   const regions = hauntedHotelRows.filter((rowName) => difficulties[rowName]).map((rowName, column) => ({
@@ -43,7 +47,7 @@ const layout = perBuild((read) => {
     regionTags: { gameplayTags: [] },
     tileIndices: hauntedHotelMissions.map((mission, line) => {
       const tileIndex = tiles.push({
-        tileType: "AlwaysActive", zoneTheme: mission.zoneTheme, requirements: noRequirements(),
+        tileType: "AlwaysActive", zoneTheme: zoneThemeOf(mission, zoneThemes), requirements: noRequirements(),
         linkedQuests: mission.quests.flatMap((questId) => (questPath(questId) ? [{ questDefinition: questPath(questId) }] : [])),
         xCoordinate: 1 + column, yCoordinate: 1 + line, missionWeightOverrides: [], difficultyWeightOverrides: [], canBeMissionAlert: false,
         tileTags: { gameplayTags: [] }

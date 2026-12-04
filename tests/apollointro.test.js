@@ -23,6 +23,7 @@ const runtimeOptions = async (backend, agent) => {
 test("The intro's switches: 11.00 and 11.01 only, once per account by default, always or off by the admin's mode", () => {
   assert.equal(hasApolloIntro(v1100), true);
   assert.equal(hasApolloIntro(9728272), true);
+  assert.equal(hasApolloIntro(9901083), true);
   assert.equal(hasApolloIntro(9380822), false);
   assert.deepEqual(apolloIntroRuntimeOptions(9380822, {}), []);
   assert.deepEqual(apolloIntroRuntimeOptions(v1100, {}), ["bEnableApolloIntro=true"]);

@@ -1251,6 +1251,11 @@ export function claimAthenaQuest(session, itemId) {
   tracker.setItemAttribute(itemId, "quest_state", "Claimed");
   tracker.setItemAttribute(itemId, "last_state_change_time", new Date().toISOString());
   log("Battle Royale", `${session.accountId} collected ${questIdOf(item)}`);
+  // 11.10's Dark Reflections challenges give a style of a back bling they also give, hidden, to whoever lacks it
+  // (Quest_Hyena_Complete_3_Quests_G: VTID_398 and BID_278_VigilanteBoard): the cosmetic first, as a style needs its item.
+  if ((quest.rewards ?? []).some(({ templateId }) => typeOf(templateId) === "cosmeticvarianttoken")) {
+    for (const { templateId } of quest.hiddenRewards ?? []) if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
+  }
   for (const { templateId, quantity } of quest.rewards ?? []) {
     if (templateId.toLowerCase() === "accountresource:athenaseasonalxp") addSeasonXp(session, quantity);
     // Battle Stars (1.11's challenges give 5 or 10; AthenaBattleStar from 7.00, profiles/seasons.js isBattleStars).
@@ -1264,6 +1269,8 @@ export function claimAthenaQuest(session, itemId) {
     else if (typeOf(templateId) === "cosmeticvarianttoken") grantVariantToken(session, templateId);
     else if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
     else if (typeOf(templateId) === "token") acquireAthenaToken(session, templateId, quantity);
+    // 11.10's Storm King banner (Quest_FNM_S11_Revives_DadBro: BannerToken_006_StormKing).
+    else if (bannerTemplateId(templateId)) grantQuestBanner(session, templateId, questIdOf(item));
   }
   // 6.02's (CL-4461277) daily challenges each give, hidden, a daily challenge token (the quests' rewards table:
   // Token:Athena_DailyChallenge_Token, Hidden), which the Skull Trooper Challenges' "Complete daily challenges" counts
@@ -1277,7 +1284,7 @@ export function claimAthenaQuest(session, itemId) {
   for (const { templateId, quantity } of quest.hiddenRewards ?? []) {
     if (typeOf(templateId) === "token" && isHeldCountedItem(templateId)) acquireAthenaToken(session, templateId, quantity);
     else if (typeOf(templateId) === "token") itemObjectives(session, "Acquire", templateId, quantity);
-    else grantHiddenBanner(session, templateId, questIdOf(item));
+    else grantQuestBanner(session, templateId, questIdOf(item));
   }
   // The stage it leads to (Sentinel's tier 99 one after his 10 Fortbytes) counts the tier and what is held at once.
   settleHeldObjectives(session);
@@ -1291,11 +1298,11 @@ export function claimAthenaQuest(session, itemId) {
 // 6.02's files, as the data is given). The claim paid only a hidden reward that was a token (6.02's daily challenge
 // token), so these quests completed and gave nothing. A banner goes to profile0, where the banner editor finds it
 // (common_core from 3.5), once; other hidden rewards are left as they were.
-function grantHiddenBanner(session, templateId, questId) {
+function grantQuestBanner(session, templateId, questId) {
   const banner = bannerTemplateId(templateId);
   if (!banner || findItem(session.profile("profile0").profile, banner)) return;
   grant(session, banner, 1);
-  log("Battle Royale", `${session.accountId} got the banner ${banner}, ${questId}'s hidden reward`);
+  log("Battle Royale", `${session.accountId} got the banner ${banner}, ${questId}'s reward`);
 }
 
 // The held-counted tokens of challenges collected before their hidden ones were held (claimAthenaQuest): what the Claimed
@@ -1324,7 +1331,7 @@ function settleHiddenBanners(session) {
   for (const item of Object.values(session.profile("athena").profile.items)) {
     if (item.attributes?.quest_state !== "Claimed") continue;
     for (const { templateId } of athenaQuestOf(item)?.hiddenRewards ?? []) {
-      if (typeOf(templateId) !== "token") grantHiddenBanner(session, templateId, questIdOf(item));
+      if (typeOf(templateId) !== "token") grantQuestBanner(session, templateId, questIdOf(item));
     }
   }
 }

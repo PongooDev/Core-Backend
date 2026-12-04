@@ -20,7 +20,7 @@ import { currentBuild } from "../builds/context.js";
 //   SeasonCurrentTrailer, 76.16 s), Mutator_SpawnInAir and Mutator_IntroTimeOfDay.
 // - In the match, AFortAthenaMutator_WarmupMovie's client side sends UFortMcpProfileCommonCore::SetIntroGamePlayed (no
 //   parameters; 0x7ff6fa542cc0, from 0x7ff6f9972c92) as the movie starts, so the next launch goes to the lobby.
-// What the backend serves for it, on 11.00 (CL-9603448) and 11.01 (🟡 11.00's first CL-9562734 isn't checked: no IDB of it):
+// What the backend serves for it, on 11.00 (CL-9603448), 11.01 and 11.10 (🟡 11.00's first CL-9562734 isn't checked: no IDB of it):
 // - The DefaultRuntimeOptions hotfix's bEnableApolloIntro (apolloIntroRuntimeOptions): on unless the admin turns it off.
 // - SetIntroGamePlayed (services/mcp/commands/SetIntroGamePlayed.js) sets intro_game_played, common_core's stat
 //   (profiles/common.js). A new account has none, so it plays the intro once, as every account did on 11.00's day.
@@ -31,7 +31,8 @@ import { currentBuild } from "../builds/context.js";
 // mutators (CoreV2).
 // 11.01 (CL-9728272) keeps it: its exe has 11.00's ApolloIntro strings, its UFortRuntimeOptions the same switches, its paks the
 // three playlists unchanged. An account that saw it on 11.00 doesn't see it again (common_core's stat is the account's).
-export const apolloIntroBuilds = [9603448, 9728272];
+// 11.10 (CL-9901083) too: the same strings and switches, its playlists only renamed "Solos".
+export const apolloIntroBuilds = [9603448, 9728272, 9901083];
 export const apolloIntroModes = ["once", "always", "off"];
 export const defaultApolloIntro = "once";
 export const introGamePlayedStat = "intro_game_played";

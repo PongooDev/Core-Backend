@@ -261,6 +261,11 @@ const held1100 = {
 // 11.01 (CL-9728272): 11.00's. Its 259 playlists are 11.00's; the 87 held have 11.00's properties, and the 223 /Game/ paths they
 // name are in 11.01's paks (its file list).
 const held1101 = held1100;
+// 11.10 (CL-9901083): 11.01's less The Combine, which 11.10 runs itself (events/ltms.js). Against 11.10's playlist dump (277
+// assets, all 29 of its paks) each has 11.01's id and sizes; High Explosives' and Snipers' five and Solid Gold's Squads gain the
+// default modes' Fortnitemares fiends (ModifierList FrogStalkerModifier, AdditionalLevels FrogStalkerMap), and the 225 /Game/
+// paths they name are in 11.10's paks (its file list).
+const { Playlist_Crucible_Solo: _crucible, ...held1110 } = held1101;
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -280,5 +285,6 @@ export const buildPlaylists = {
   9380822: held1040,
   9562734: held1100,
   9603448: held1100,
-  9728272: held1101
+  9728272: held1101,
+  9901083: held1110
 };
