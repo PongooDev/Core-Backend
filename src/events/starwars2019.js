@@ -12,6 +12,7 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // it stays the build's. The calendar serves it on Epic's day of Chapter 2 Season 1's replay, the admin's times, or not at all
 // (events/datedflags.js starWarsShip1111); its switch always or never (events/season4flags.js). The Imperial Stormtrooper of that
 // day is the item shop's (store/itemshop.js).
+// 11.20's (CL-10297577) paks keep the loader but no ColumbusLevel (nor anything else of the ship), so it isn't served there.
 export const starWarsShipEvent = datedEvent("starWarsShip1111");
 
 export function starWarsShipStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {

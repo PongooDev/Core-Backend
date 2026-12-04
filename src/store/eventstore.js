@@ -361,8 +361,10 @@ const deciblasterWeeks1031 = [
 // the Grave Digger's last day. 1,680 Gold each, a legendary schematic's (the wiki's Ghost Pistol); 🟡 one. The Ghost Pistol's
 // "And buffed!" is in 11.10's own weapon data.
 const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 }] });
-// 11.11 (CL-10082788) came with the Black Blade's week: its weeks begin with it.
+// 11.11 (CL-10082788) came with the Black Blade's week: its weeks begin with it. 11.20 (CL-10297577) came with Update v11.20's Dirge Song
+// (Schematic:SID_Pistol_SingleBurst_BlackMetal_SR, new in it), "from November 20 at 7 PM ET until November 27 at 7 PM ET".
 const weeklyFeaturedByBuild = [
+  { firstBuild: 10297577, season: 11, weeks: [{ from: "2019-11-28T00:00:00.000Z", items: [] }, weaponWeek1110(null, "pistol_singleburst_blackmetal")] },
   { firstBuild: 10082788, season: 11, weeks: [{ from: "2019-11-21T00:00:00.000Z", items: [] }, weaponWeek1110(null, "edged_sword_blackmetal")] },
   { firstBuild: 9901083, season: 11, weeks: [
     { from: "2019-11-21T00:00:00.000Z", items: [] },

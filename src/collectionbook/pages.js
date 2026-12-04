@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { currentBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
 
 // The collection book's layout (CollectionBook/Data/CollectionBookData) and its pages as the client reads them.
@@ -151,4 +152,8 @@ export const specialPages = [
 ];
 
 // The requesting build's special pages, where its data has them.
-export const specialBookPages = () => specialPages.map(pageId).filter(Boolean);
+// 11.20 (CL-10297577) gives every special page of its data: the Storm King's weapons (PageSpecial_StormKing_Weapons, events/mythicstormking.js)
+// and the earlier sets' under their newer names, and Battle Breakers' heroes (PagePromo_Heroes_BBPromo).
+const everySpecialPageBuild = 10297577;
+export const specialBookPages = () => (Number(currentBuild()) >= everySpecialPageBuild
+  ? Object.keys(bookData().pages).filter((id) => /^page(special_|promo_heroes_bbpromo$)/i.test(id)) : specialPages.map(pageId).filter(Boolean));

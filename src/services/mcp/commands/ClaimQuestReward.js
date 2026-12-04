@@ -3,6 +3,7 @@ import { McpError } from "../../../errors.js";
 import { claimAthenaQuest } from "../../../profiles/athena.js";
 import { lootEntry } from "../../../profiles/items.js";
 import { chooseHeroBundle, noteHeroBundleChoice } from "../../../profiles/founders.js";
+import { settleBattleBreakers } from "../../../events/mythicstormking.js";
 import { giveLootLlamaVoucher } from "../../../profiles/lootllamas.js";
 import { claimQuest } from "../../../profiles/progress.js";
 import { questIdOf } from "../../../profiles/quests.js";
@@ -40,4 +41,5 @@ export function claimQuestReward({ req, session, notifications, profileId }) {
   // The first storm shield defense's claim starts Loot Llamas, whose locked Loot tab needs its voucher now
   // (profiles/lootllamas.js, Core-Launcher #16).
   giveLootLlamaVoucher(session);
+  settleBattleBreakers(session);
 }

@@ -18,6 +18,7 @@ import { createDeployableBase, saveDeployableBase, saveOutpost, updateOutpostCor
 import { earnScore, noXpEarned } from "../../../profiles/xp.js";
 import { atDifficulty, findMission, missionLootLevel, missionPackSource, missionRewardQuantity } from "../../../world/theaters.js";
 import { isFrostnite } from "../../../world/frostnite.js";
+import { isDungeons } from "../../../world/dungeons.js";
 import { isHitTheRoad } from "../../../world/hittheroad.js";
 import { clientQuestLogin } from "./ClientQuestLogin.js";
 import { customKeyOf, rewardlessMatch } from "../../../matchmaking/sessions.js";
@@ -169,9 +170,10 @@ function endPrimaryMission(command, session, accountId, body, context) {
   grantBadgeRewards(session, earnedBadgeData);
   grantItemCacheRewards(session, earnedItemCaches);
   // A Frostnite run's end, won or lost: the next run starts with an empty backpack (events/frostnite2018.js). Hit the
-  // Road's road trips (10.00, world/hittheroad.js) keep their gear in the same backpack, theater1.
+  // Road's road trips (10.00, world/hittheroad.js) keep their gear in the same backpack, theater1, and
+  // 11.20's Dungeons (world/dungeons.js) too.
   const playedTheater = playedMission(context.sessions, matchmakingSessionId)?.theaterId;
-  if (isFrostnite(playedTheater) || isHitTheRoad(playedTheater)) noteFrostniteRunEnded(session);
+  if (isFrostnite(playedTheater) || isHitTheRoad(playedTheater) || isDungeons(playedTheater)) noteFrostniteRunEnded(session);
   if (!/succeeded$/i.test(String(missionStatus ?? ""))) {
     revertHeldProgress(session, held);
     return;

@@ -48,6 +48,7 @@ import { setCompetitiveRegion } from "./SetCompetitiveRegion.js";
 import { setContextTutorialInformation } from "./SetContextTutorialInformation.js";
 import { setDefaultHeroSquad } from "./SetDefaultHeroSquad.js";
 import { setGameplayStats } from "./SetGameplayStats.js";
+import { setHeroCosmeticVariants } from "./SetHeroCosmeticVariants.js";
 import { setHomebaseBanner } from "./SetHomebaseBanner.js";
 import { setHomebaseMeta } from "./SetHomebaseMeta.js";
 import { setIntroGamePlayed } from "./SetIntroGamePlayed.js";
@@ -118,6 +119,9 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   10.30's banner screen sends SetBattleRoyaleBanner (0x1EEEAF0) as before.
 //   10.31 (CL-8723043) has 10.30's UFortMcpProfile* functions (its SDK's 130, the same names), so no new command.
 //   10.40 (CL-9380822) has them too (its SDK's 130, the same names): no new command.
+//   11.20 (CL-10297577) adds SetHeroCosmeticVariants, answered (SetHeroCosmeticVariants.js). Save the World's wraps need no command of
+//   their own: its heroes' cosmetics are Battle Royale's loadout while bEnableCosmeticLockerInSTW holds, which its constructor sets
+//   (0x1F1F6F0), so the locker equips them with EquipBattleRoyaleCustomization, and CampaignSlotMetadata maps the wrap slots.
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {
@@ -187,6 +191,7 @@ export const clientCommands = {
   SetDefaultHeroSquad: setDefaultHeroSquad,
   SetGameplayStats: setGameplayStats,
   SetHeroModeLoadout: setHeroModeLoadout,
+  SetHeroCosmeticVariants: setHeroCosmeticVariants,
   SetHomebaseBanner: setHomebaseBanner,
   SetHomebaseMeta: setHomebaseMeta,
   SetHomebaseName: setHomebaseName,

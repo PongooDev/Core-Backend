@@ -1694,7 +1694,7 @@ function newDaily(tracker, held = heldDailies(tracker), ids = dailyPool()?.ids ?
 // 11.20 (CL-10297577, Update v11.20: "Daily Challenges are back") is the first with its own: 52 AthenaDailyQuestDefinitions
 // Quest_S11_Daily_* (Athena/Items/Quests/DailyQuests/Quests, 12,500 XP each by AthenaChallengeRewardS11Daily), the seventeen before
 // them all at weight 0. Its Challenges screen lists them under Daily (UAthenaChallengeScreen, 0x3D29400) while UFortRuntimeOptions'
-// bShowAthenaDailyQuests holds, which the hotfix sets (dailyRuntimeOptions). The limits are still athenaDailyQuestInfo's (three, one
+// bShowAthenaDailyQuests holds, which its constructor (0x1F1F6F0) sets and the hotfix keeps (dailyRuntimeOptions). The limits are still athenaDailyQuestInfo's (three, one
 // reroll a day), the replacement still FortRerollDailyQuest with the item's id (UFortQuestManager::RerollDailyQuest, 0x1CDB590), and
 // the rerolls left quest_manager's dailyQuestRerolls.
 // A pool is a season's own or the one every earlier season shares. An account that plays builds of both keeps each pool's

@@ -13,6 +13,7 @@ import { luckOfTheStormQuests, springQuests } from "./spring2018.js";
 import { loveStormQuests, spring2019Phase1, spring2019Phase2, yarrrQuests } from "./spring2019.js";
 import { intoTheStormQuests } from "./storm2018.js";
 import { season9Phase1, season9Phase2, stellarHorizonQuests, talesOfBeyondQuests } from "./talesofbeyond.js";
+import { dungeonsDailies, dungeonsFlag, dungeonsQuests } from "./dungeons.js";
 import { doorToDarknessQuests, season11Fortnitemares1 } from "./doortodarkness.js";
 import { bladeyAcresQuests, matchMakerQuests, season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingDaily, stormKingLandmark,
   wolfyBusinessQuests } from "./hexsylvania2019.js";
@@ -45,7 +46,8 @@ import { winterQuests } from "./winter2017.js";
 // Mayday2019 quests, and each weekly escort quest its own week's (events/hittheroad.js: "Week N Only"); 10.20's The Long
 // Road Home its S10_*_A line, and 10.40's Timeless its LTE_BigBen line (events/longroadhome.js); 11.01's The
 // Door to Darkness its LTE_Season11E line (events/doortodarkness.js); 11.10's Wolfy Business, Bladey Acres and Match Maker
-// their LTE_Season11B to D lines and the Storm King his daily quest (events/hexsylvania2019.js).
+// their LTE_Season11B to D lines and the Storm King his daily quest (events/hexsylvania2019.js); 11.20's
+// Dungeons their LTE_Starlight line (events/dungeons.js).
 // A function: roadtrip2018.js reads Season 5's replay clock (store/itemshop.js), whose imports come back here.
 const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }, { flag: mutantStorms, starting: mutantStormsQuests },
   { flag: winter2017, starting: winterQuests }, { flag: mutantStorms2018, starting: mutantStorms2018Quests },
@@ -60,7 +62,7 @@ const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }
   { flag: season10Phase2, starting: longRoadHomeQuests }, { flag: season10Phase3, starting: timelessQuests },
   { flag: season11Fortnitemares1, starting: doorToDarknessQuests }, { flag: season11Fortnitemares2, starting: wolfyBusinessQuests },
   { flag: season11Fortnitemares3, starting: bladeyAcresQuests }, { flag: season11Fortnitemares4, starting: matchMakerQuests },
-  { flag: stormKingLandmark, starting: [stormKingDaily] }];
+  { flag: stormKingLandmark, starting: [stormKingDaily] }, { flag: dungeonsFlag, starting: [...dungeonsQuests, ...dungeonsDailies] }];
 
 const questRewards = (quest) => [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? []), ...(quest?.selectableRewards ?? []).flat()]
   .filter((reward) => reward.templateId.toLowerCase().startsWith("quest:"))

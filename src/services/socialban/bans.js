@@ -12,5 +12,10 @@ import { requireAuth } from "../../accounts/auth.js";
 export function socialBanRoutes({ tokens }) {
   const router = express.Router();
   router.get("/socialban/api/public/v1/:accountId/ban", requireAuth(tokens), (req, res) => res.status(204).end());
+  // 11.20 (CL-10297577) adds GetUserSummaryUrl "/`AccountId", AckBanUrl "/`AccountId/ban/ack" and AckWarningUrl "/`AccountId/warning/ack" to
+  // the section: an account without a ban or a warning has nothing to tell or to acknowledge. 🟡 204 as for the ban; the requests'
+  // methods aren't read from the client.
+  router.get("/socialban/api/public/v1/:accountId", requireAuth(tokens), (req, res) => res.status(204).end());
+  router.all(["/socialban/api/public/v1/:accountId/ban/ack", "/socialban/api/public/v1/:accountId/warning/ack"], requireAuth(tokens), (req, res) => res.status(204).end());
   return router;
 }

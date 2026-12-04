@@ -138,6 +138,17 @@ function zoneReward(group, templateId, info) {
   // power to 8 at 140). Its contents are Core's (🟡: Epic's servers rolled them), Frostnite's for Hit the Road Tickets: 50
   // tickets and 50 Gold a tier, hero, survivor and schematic XP as a zone reward pack of the tier's level (capped at 6),
   // and one schematic, Rare to tier 3, Epic to tier 5, Legendary above.
+  // 11.20's "Dungeon Rewards" (ZCP_Starlight_T01-T08 and ZCP_StarlightPL1_T01, a dungeon's: world/dungeons.js), "XP, Event Tickets, Gold,
+  // and an assortment of Rare items, based on how deep you go!": as Hit the Road's with Candy, how deep being the badges'
+  // (events/dungeons.js), the one below 15 power half the first tier's (🟡 Core's, the group isn't in the data).
+  if (group === "zcp_starlight" || group === "zcp_starlightpl1") {
+    const tier = group === "zcp_starlightpl1" ? 0.5 : Math.min(Math.max(Number(/_t(\d\d)$/.exec(templateId.toLowerCase())?.[1] ?? info.lootTier ?? 1) || 1, 1), 8);
+    return [...resource("AccountResource:eventcurrency_candy", 50 * tier), ...resource("AccountResource:eventcurrency_scaling", 50 * tier),
+      ...Object.values(xp).flatMap((id) => resource(id, xpByLevel[Math.max(Math.min(tier, 6) | 0, 1)])), ...one("schematic", null, tier <= 3 ? "r" : tier <= 5 ? "vr" : "sr")];
+  }
+  // The coins of a dungeon (ZCP_Starlight_Coins1_T01 to 25, "Gold"): the badges that give them are named "12 Gold" to "300 Gold".
+  match = group.match(/^zcp_starlight_coins(\d+)_t01$/);
+  if (match) return resource("AccountResource:eventcurrency_scaling", 12 * Number(match[1]));
   if (group === "zcp_mayday") {
     const tier = Math.min(Math.max(Number(/_t(\d\d)$/.exec(templateId.toLowerCase())?.[1] ?? info.lootTier ?? 1) || 1, 1), 8);
     return [...resource("AccountResource:eventcurrency_roadtrip", 50 * tier), ...resource("AccountResource:eventcurrency_scaling", 50 * tier),
@@ -184,8 +195,13 @@ export const cacheMaterialsCount = 2;
 export const perkCacheRePerk = { uc: 10, r: 15, vr: 20, sr: 30 };
 export const perkCachePerkUp = 10;
 
+const stormKingWeapons = ["assault", "pistol", "explosive", "edged_sword", "blunt_hammer"].map((name) => `Schematic:sid_${name}_stormking_sr_ore_t01`);
+
 function itemCache(group, templateId) {
   const resource = (id, quantity) => (hasItem(id) ? [{ templateId: id, quantity }] : []);
+  // 11.20's Mythic Cache (CacheRoll_Schematic_StormKing_UR, the Storm King Cache's: events/mythicstormking.js), "the ultimate power of
+  // the Storm King!": one of his five weapons (🟡 each as likely).
+  if (group === "cacheroll_schematic_stormking_ur") return pickOne(stormKingWeapons.filter(hasItem));
   const schematics = /^cacheroll_schematics_(r|vr|sr)$/.exec(group);
   if (schematics) return one("schematic", null, schematics[1]);
   const perks = group === "cacheroll_perkmaterials" && /_(uc|r|vr|sr)$/.exec(templateId.toLowerCase());
@@ -399,7 +415,8 @@ function radLlama2019() {
 // "Guarantees at least one Epic or better limited time Fortnitemares Weapon or Hero plus at least one Fortnitemares Survivor!",
 // Update v11.10's "old fan favorites and a new weapon set". The weapons are the Black Metal set's of the collection book's page
 // (PageSpecial_BlackMetal_Weapons: Blackout, Black Drum, Midnight Stalker and Nightfall; the Brood Slicer is a quest's and the
-// Black Blade the Weekly Store's, left out on 11.11 too, whose page has it), the heroes the earlier Fortnitemares' (halloweenPool), the survivors the Costume Party ones of
+// Black Blade the Weekly Store's, left out on 11.11 too, whose page has it; on 11.20, whose page has all three and the Husk
+// Grinder, that one, the Dungeons', and Dirge Song, the Weekly Store's, as well), the heroes the earlier Fortnitemares' (halloweenPool), the survivors the Costume Party ones of
 // PageSpecial_Halloween2017_Workers. An Upgrade Llama's items, one weapon or hero, half and half, Epic or (a quarter of the
 // time) Legendary, as the other event llamas', and one survivor, Uncommon to Legendary (🟡 the odds are Core's: no loot table
 // ships).
@@ -410,7 +427,7 @@ const bookPageItems = (page, rarity) => {
 };
 function fortnitemaresLlama2019() {
   const rarity = weighted([["vr", 75], ["sr", 25]]);
-  const weapons = bookPageItems("PageSpecial_BlackMetal_Weapons", rarity).filter((templateId) => !/sid_edged_sword_/i.test(templateId));
+  const weapons = bookPageItems("PageSpecial_BlackMetal_Weapons", rarity).filter((templateId) => !/sid_(edged_(sword|axe|scythe)|pistol_singleburst)_/i.test(templateId));
   return [...llama(llamas.cardpack_bronze), ...pickOne(weighted([["weapon", 50], ["hero", 50]]) === "weapon" && weapons.length ? weapons : halloweenPool("hero", rarity)),
     ...pickOne(bookPageItems("PageSpecial_Halloween2017_Workers", weighted([["uc", 30], ["r", 40], ["vr", 20], ["sr", 10]])))];
 }
@@ -486,6 +503,9 @@ export function rollContents(templateId) {
   }
   if (group.startsWith("zcp_")) return zoneReward(group, templateId, withRarity);
   if (group.startsWith("cacheroll_")) return itemCache(group, templateId);
+  // The Battle Breakers quests' heroes (events/mythicstormking.js): the token of the hero waiting in that game.
+  const breaker = /^cardpack_battlebreakers_([a-z]+hero)$/.exec(group);
+  if (breaker) return [`Token:battlebreakers_reward_${breaker[1]}`].filter(hasItem).map((id) => ({ templateId: id, quantity: 1 }));
   if (group.startsWith("cardpack_founders_")) return founders(group);
 
   let match = group.match(/^cardpack_generic_(defender)(assault|pistol|melee|sniper|shotgun)_(c|uc|r|vr|sr)$/);

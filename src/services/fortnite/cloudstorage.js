@@ -31,6 +31,7 @@ import { creativeRuntimeOptions } from "../links/islands.js";
 import { theEndRuntimeOptions } from "../../events/theend.js";
 import { apolloIntroRuntimeOptions } from "../../events/apollointro.js";
 import { tutorialRuntimeOptions } from "../../events/tutorial.js";
+import { update1120Rows } from "../../events/update1120.js";
 import { dailyRuntimeOptions } from "../../profiles/athena.js";
 import { featRuntimeOptions } from "../../profiles/challenges.js";
 import { createNetwork, httpsProxied, sentToHost } from "../../network.js";
@@ -339,7 +340,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
-      ...fortnitemares2019Rows(build)], build)
+      ...fortnitemares2019Rows(build), ...update1120Rows(build)], build)
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).
   // The regions' QoS ping servers, the admin panel's (matchmaking/qos.js, Core-Backend #123): what the client's Auto

@@ -786,7 +786,9 @@ const season10Window = [{ builds: [build10000, build1040], start: "2019-08-01", 
 // 11.11 (CL-10082788) has 11.10's 277 playlists: the default ones and the fiends' others lose FrogStalkerModifier and
 // FrogStalkerMap, and Gun Fright's loads a random one of its codes (PG_Island_GroupMaster_RandomDirectMatch). Update v11.11 names no
 // mode, and Fortnitemares' ended on 5 November: they are 11.10's, held on 11.11 (buildplaylists.js).
-// 11.20 (CL-10297577) has those 277 and five more; the ones it is served are 11.11's, but for Team Rumble's rating.
+// 11.20 (CL-10297577) has those 277 and five more; the ones it is served are 11.11's, but for Team Rumble's rating. The five are
+// Playlist_DefaultPIE (the editor's) and four Creative ones without a text, "Dropper: 1" and "2" and "SourDropper" and "2"
+// (Playlist_Creative_Dropper_1, _2, _SourDropper, _SourDropper_2), unfinished and not served. Update v11.20 names no mode but the tutorial.
 // 11.10's own: Update v11.10's Storm King (Playlist_DADBRO_Squads, 1069: one team of 16 in squads of 4 on Athena_DADBRO_Apollo_Island;
 // Playlist_DADBRO_Squads_12 and _8 have the same id, name and look for 12 and 8 players, and the notes name one mode, so the 16
 // player one is served) and The Combine's Halloween course (Playlist_Crucible_Solo, 997, tagged Athena.Crucible now), both on in its

@@ -763,6 +763,9 @@ export const season11Fortnitemares2 = "EventFlag.Season11.Fortnitemares.Quests.P
 export const season11Fortnitemares3 = "EventFlag.Season11.Fortnitemares.Quests.Phase3";
 export const season11Fortnitemares4 = "EventFlag.Season11.Fortnitemares.Quests.Phase4";
 export const stormKingLandmark = "EventFlag.StormKing.Landmark";
+// 11.20's Dungeons (events/dungeons.js): Season11StarlightQuestData's EventCalloutQuestFlag.
+export const dungeons2019 = "Dungeons2019";
+export const dungeonsFlag = "EventFlag.Starlight";
 // 11.10's Fortnitemares 2019 in Battle Royale (events/fortnitemares2019.js): HW2019, the calendar name its map's scripts, haunted
 // furniture, decorations and jump scares watch; Season11_Schedule_Event_Fortnitemares' and BundleSchedule_Event_Hyena's EventName.
 export const halloween2019 = "HW2019";
@@ -1054,6 +1057,8 @@ const events = [
   // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 and 11.20 too.
   ...[season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]
     .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1120 })),
+  // 11.20's Dungeons (above).
+  { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1120 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },

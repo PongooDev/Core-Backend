@@ -1,4 +1,5 @@
 import { bookLevel } from "../collectionbook/book.js";
+import { isDungeonsDaily } from "../events/dungeons.js";
 import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
@@ -67,6 +68,22 @@ export function completeQuest(session, itemId) {
   if (!hasVisibleRewards(quest)) claimQuest(session, itemId);
 
   itemEvent(session, ["HasCompletedQuest", "QuestComplete"], `Quest:${questId}`, 1);
+  questCompleteStat(session, questId);
+}
+
+// The objectives counted by a stat row of type QuestComplete, whose TemplateId is the quest (first in 11.20, "Complete 3 Daily
+// Dungeon quests": events/dungeons.js).
+function questCompleteStat(session, questId) {
+  const tracker = session.profile("profile0");
+  for (const { itemId, item, quest } of activeQuests(tracker)) {
+    for (const objective of quest.objectives) {
+      const stat = objective.stat && getObjectiveStat(objective.stat);
+      if (stat?.type !== "QuestComplete" || !stat.templateId) continue;
+      const wanted = stat.templateId.split(":")[1]?.toLowerCase();
+      if (wanted !== questId && !(isDungeonsDaily(wanted) && isDungeonsDaily(questId))) continue;
+      setObjective(session, itemId, objective, (item.attributes[`completion_${objective.name}`] ?? 0) + 1);
+    }
+  }
 }
 
 // Grants rewards, the chosen reward group and hidden rewards. Returns what the rewards screen shows.

@@ -10,6 +10,11 @@ import { apolloIntroRuntimeOptions } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { season11Fortnitemares1 } from "../src/events/doortodarkness.js";
 import { activeEventFlags, configureEvents, halloween2019, lobbySeason11, lteFortnitemares2019, ltmHyena } from "../src/events/events.js";
+import { lootHotfixSection } from "../src/events/contentupdates.js";
+import { creativeInventoryTables } from "../src/events/creativeinventory.js";
+import { fortnitemares2019Rows } from "../src/events/fortnitemares2019.js";
+import { starWarsShipStates } from "../src/events/starwars2019.js";
+import { update1120Rows } from "../src/events/update1120.js";
 import { ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaDailyIds, athenaSeason, dailyWeight, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -102,7 +107,7 @@ test("11.20 answers its login: the timeline, the content page, the hotfix, the c
     for (const flag of [halloween2019, lteFortnitemares2019, ltmHyena]) assert.equal(active.includes(flag), false, flag);
     const options = await go("GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini");
     for (const line of ["bEnableApolloIntro=true", "bShowFeatsOnClient=true", "bShowAthenaDailyQuests=true"]) assert.ok(String(options.body).split("\r\n").includes(line), line);
-    assert.equal((await go("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).status, 200);
+    assert.ok(String((await go("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).body).includes("Shotgun_SemiAuto_Athena_C_Ore_T03;DamageZone_Critical;2"));
     const page = (await go("GET", "/content/api/pages/fortnite-game")).body;
     assert.deepEqual(page.dynamicbackgrounds.backgrounds.backgrounds.map(({ key, stage }) => [key, stage]), [["lobby", "season11"], ["vault", "season11"]]);
     const names = (await go("GET", "/fortnite/api/storefront/v2/catalog")).body.storefronts.map(({ name }) => name);
@@ -120,10 +125,25 @@ test("11.20 answers its login: the timeline, the content page, the hotfix, the c
     for (const route of [`/friends/api/v1/${player.accountId}/summary`, `/friends/api/v1/${player.accountId}/blocklist`,
       `/friends/api/v1/${player.accountId}/recent/Fortnite`, `/friends/api/v1/${player.accountId}/settings`,
       `/presence/api/v1/Fortnite/${player.accountId}/last-online`]) assert.equal((await go("GET", route)).status, 200, route);
+    assert.equal((await go("GET", `/socialban/api/public/v1/${player.accountId}`)).status, 204);
+    assert.equal((await go("POST", `/socialban/api/public/v1/${player.accountId}/ban/ack`)).status, 204);
     assert.throws(() => backend.unknownLog(v1120), "no request went unanswered");
   } finally {
     backend.close();
   }
+});
+
+test("11.20's hotfix: the Tactical Shotgun's headshots as the Pump's; its loot, Creative's list and the sky are the paks' own", () => {
+  const rows = update1120Rows(v1120);
+  assert.deepEqual([rows.length, new Set(rows.map(({ value, column }) => `${column} ${value}`))], [5, new Set(["DamageZone_Critical 2"])]);
+  for (const build of [v1111, "9901083"]) assert.deepEqual(update1120Rows(build), []);
+  withConfig(season11(), () => {
+    assert.deepEqual(fortnitemares2019Rows(v1120, at("2019-11-21T00:00:00Z")), []);
+    assert.deepEqual(starWarsShipStates(at("2019-11-21T00:00:00Z"), v1120), [], "its paks have no ship");
+  });
+  assert.deepEqual(creativeInventoryTables(v1120), []);
+  const section = lootHotfixSection(new Date(), null, [], rows, v1120);
+  assert.ok(section.includes("+DataTable=/Game/Athena/Items/Weapons/AthenaRangedWeapons.AthenaRangedWeapons;RowUpdate;Shotgun_SemiAuto_Athena_SR_Ore_T03;DamageZone_Critical;2"));
 });
 
 const withSession = (build, run) => {

@@ -82,9 +82,13 @@ const schematicMigrations = [
   { name: "starterSchematics", schematics: ["Schematic:sid_assault_auto_c_ore_t00", "Schematic:sid_assault_semiauto_c_ore_t00",
     "Schematic:sid_pistol_semiauto_c_ore_t00", "Schematic:sid_edged_sword_medium_c_ore_t00"] },
   { name: "ammoSchematics", schematics: ["Schematic:ammo_bulletsmedium", "Schematic:ammo_bulletslight", "Schematic:ammo_shells",
-    "Schematic:ammo_bulletsheavy"] }
+    "Schematic:ammo_bulletsheavy"] },
+  // 11.20's (CL-10297577) explosive ammo, what its rocket launchers fire, in its DefaultInventoryList too (DefaultGameDataSTW).
+  { name: "explosiveAmmoSchematic", schematics: ["Schematic:ammo_explosive"] }
 ];
 const migrated = (profile, name) => (profile.coreMigrations ?? []).includes(name);
+// Those the profile hasn't had, of the ones the requesting build's data has.
+const schematicsDue = (profile) => schematicMigrations.filter(({ name, schematics }) => !migrated(profile, name) && schematics.some((templateId) => getItem(templateId)));
 const missingSchematics = (profile, schematics) => schematics
   .filter((templateId) => !Object.values(profile.items).some((item) => item.templateId.toLowerCase() === templateId.toLowerCase()));
 
@@ -108,7 +112,7 @@ export function needsSetUp(profile, settings = {}) {
   if (bookProfiles().includes(profile.profileId)) return !migrated(profile, "bookPages") || missingEventPages(profile).length > 0;
   if (profile.profileId !== "profile0") return false;
   return startingQuests().some((questId) => !findQuestItem(profile, questId)) || Boolean(defaultHero && !heroes(profile).length)
-    || Boolean(leadCandidate(profile)) || schematicMigrations.some(({ name }) => !migrated(profile, name)) || !migrated(profile, "levelXp")
+    || Boolean(leadCandidate(profile)) || schematicsDue(profile).length > 0 || !migrated(profile, "levelXp")
     || xpScaleNeedsSwitch(profile)
     || collectorsNeedSetUp(profile) || expeditionsNeedSetUp(profile) || foundersNeedSetUp(profile, settings)
     || friendCodesNeedSetUp(profile) || lootLlamaVoucherMissing(profile) || purchaseHistoryNeedsMigration(profile)
@@ -170,8 +174,7 @@ export function setUpProfile(session, profileId = "profile0") {
   setUpFoundersTokens(session);
 
   const { profile } = session.profile("profile0");
-  for (const { name, schematics } of schematicMigrations) {
-    if (migrated(profile, name)) continue;
+  for (const { name, schematics } of schematicsDue(profile)) {
     for (const templateId of missingSchematics(profile, schematics)) grant(session, templateId, 1);
     profile.coreMigrations = [...(profile.coreMigrations ?? []), name];
   }
