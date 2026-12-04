@@ -268,6 +268,7 @@ const held1101 = held1100;
 const { Playlist_Crucible_Solo: _crucible, ...held1110 } = held1101;
 // 11.11 (CL-10082788): 11.10's and Fortnitemares' two, the Storm King and The Combine's Halloween course, over by its day. Against
 // 11.11's playlist dump (277 assets, all its paks) each has 11.10's id and sizes; the ten with Fortnitemares' fiends lose them.
+// 11.20 (CL-10297577) holds the same: in its playlist dump (282 assets) each has 11.11's id and sizes.
 const held1111 = { ...held1110, Playlist_Crucible_Solo: [997, 1, 1, 1], Playlist_DADBRO_Squads: [1069, 1, 16, 4] };
 export const buildPlaylists = {
   6337466: held900,
@@ -290,5 +291,6 @@ export const buildPlaylists = {
   9603448: held1100,
   9728272: held1101,
   9901083: held1110,
-  10082788: held1111
+  10082788: held1111,
+  10297577: held1111
 };

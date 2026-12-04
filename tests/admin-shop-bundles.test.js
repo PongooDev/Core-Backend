@@ -39,7 +39,7 @@ test("Epic's bundles are offered on the builds that have all of them, with their
   assert.deepEqual(keys("3724489"), []);
   assert.deepEqual(keys("4667333"), [], "7.10: the Frozen Gear came with 7.30");
   assert.deepEqual(keys("4834550"), ["frozengear"]);
-  assert.deepEqual(keys("10082788"), Object.keys(epicBundles).sort(), "11.11 has every one");
+  assert.deepEqual(keys("10297577"), Object.keys(epicBundles).sort(), "11.20 has every one");
   for (const [key, bundle] of Object.entries(epicBundles)) {
     for (const cl of dataBuilds.filter((build) => Number(build) >= 3724489)) {
       const [offer] = offersOn(cl, customOf([[bundle.items[0], bundle.price, { bundle: key }]]));

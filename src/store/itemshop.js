@@ -240,6 +240,8 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // (Haze, Deadeye, Hemlock, The Brat, Peely Bone, Trench Raider, Surf Rider, Bushranger, Riley, the Storm King Fist and music...),
 // 1,659 of the 2,092, and the Cryptic Curse Bundle (shopBundles). 11.11 (CL-10082788) adds the Imperial Stormtrooper (from 15
 // November's second shop, that day's {update}) and Space Groove, 1,664, and 14 November's Archetype Bundle (dayBundles).
+// 11.20 (CL-10297577) adds 26 items of 21 November on (Glyphic, Big Chuggus, Triggerfish, Sklaxis, The Autumn Queen, Dominion, Globe
+// Shaker, Bundles, Hush, Depth Dealer, Stingray and their sets) and the Vertex and Harbinger Bundles (dayBundles).
 // Its special sections, Love & War (7 to 18 February 2020) among them, are in the featured items: the store has no other place. The Final Reckoning Pack's outfits are real money's
 // (store/currency.js), not in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
@@ -841,7 +843,21 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_608_athena_commando_f_modernwitch": "AthenaBackpack:bid_405_modernwitch",
   "AthenaCharacter:cid_609_athena_commando_m_submariner": "AthenaBackpack:bid_406_submariner",
   "AthenaCharacter:cid_611_athena_commando_m_weepingwoods": "AthenaBackpack:bid_408_weepingwoods",
-  "AthenaCharacter:cid_612_athena_commando_f_streetopspink": "AthenaBackpack:bid_409_streetopspink"
+  "AthenaCharacter:cid_612_athena_commando_f_streetopspink": "AthenaBackpack:bid_409_streetopspink",
+  // 11.20's (CL-10297577), as its back bling names pair them. Brilliant Bomber has none.
+  "AthenaCharacter:cid_544_athena_commando_m_kurohomura": "AthenaBackpack:bid_363_kurohomura",
+  "AthenaCharacter:cid_587_athena_commando_m_devilrock": "AthenaBackpack:bid_388_devilrockmale",
+  "AthenaCharacter:cid_604_athena_commando_f_razor": "AthenaBackpack:bid_401_razor",
+  "AthenaCharacter:cid_616_athena_commando_f_cavalrybandit": "AthenaBackpack:bid_412_cavalrybandit",
+  "AthenaCharacter:cid_617_athena_commando_f_forestqueen": "AthenaBackpack:bid_413_forestqueen",
+  "AthenaCharacter:cid_618_athena_commando_m_forestdweller": "AthenaBackpack:bid_414_forestdwellermale",
+  "AthenaCharacter:cid_620_athena_commando_l_bigchuggus": "AthenaBackpack:bid_416_bigchuggus",
+  "AthenaCharacter:cid_621_athena_commando_m_bonesnake": "AthenaBackpack:bid_417_bonesnake",
+  "AthenaCharacter:cid_622_athena_commando_m_bulletblue": "AthenaBackpack:bid_418_bulletbluemale",
+  "AthenaCharacter:cid_623_athena_commando_m_frogman": "AthenaBackpack:bid_419_frogman",
+  "AthenaCharacter:cid_624_athena_commando_m_teriyakiwarrior": "AthenaBackpack:bid_421_teriyakiwarrior",
+  "AthenaCharacter:cid_627_athena_commando_f_snufflesleader": "AthenaBackpack:bid_422_snufflesleader",
+  "AthenaCharacter:cid_629_athena_commando_m_snowglobe": "AthenaBackpack:bid_424_snowglobe"
 };
 
 // The shop's bundles for V-Bucks, by the outfit the history lists them under. 11.10's Cryptic Curse Bundle (Update v11.10: "Get
@@ -861,14 +877,22 @@ export const shopBundles = {
 const dayBundles = {
   modernmilitary: { firstBuild: 10082788, title: "Archetype Bundle",
     items: ["AthenaBackpack:bid_085_modernmilitary", "AthenaPickaxe:pickaxe_id_079_modernmilitary", "AthenaGlider:glider_id_057_modernmilitary"],
-    displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_ModernMilitaryBundle.DA_Featured_ModernMilitaryBundle" }
+    displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_ModernMilitaryBundle.DA_Featured_ModernMilitaryBundle" },
+  // 11.20's (CL-10297577) two, as their assets name them: on 30 November 2019 Vertex, Deflector, Razor Edge and Forerunner for 2,000
+  // V-Bucks ("1,600 V-Bucks Off"), on 2 December Valkyrie, her wings and Frostwing for 2,000 ("1,500 V-Bucks Off").
+  speedyred: { firstBuild: 10297577, title: "Vertex Bundle",
+    items: ["AthenaBackpack:bid_066_speedyred", "AthenaPickaxe:pickaxe_id_065_speedyred", "AthenaGlider:glider_id_047_speedyred"],
+    displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_SpeedyRedBundle.DA_Featured_SpeedyRedBundle" },
+  valkyrie: { firstBuild: 10297577, title: "Harbinger Bundle",
+    items: ["AthenaBackpack:bid_113_darkvikingfemale", "AthenaGlider:glider_id_070_darkviking"],
+    displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_ValkyrieBundle.DA_Featured_ValkyrieBundle" }
 };
 const entrySold = (templateId, tile) => (tile?.bundle ? Number(currentBuild()) >= (dayBundles[tile.bundle]?.firstBuild ?? Infinity) : bundleSold(templateId));
 const bundleSold = (templateId) => !shopBundles[templateId] || Number(currentBuild()) >= shopBundles[templateId].firstBuild;
 
 // The custom shop's bundles (CoreV2 #913): Epic's and the host's own, each one offer with its own title, all its items granted.
 //
-// Epic's V-Bucks bundles the season histories leave out, and the two above: the Fortnite Wiki's bundle pages (contents) and its
+// Epic's V-Bucks bundles the season histories leave out, and the four above: the Fortnite Wiki's bundle pages (contents) and its
 // Item Shop History pages (the price charged then, and the struck-through one where the tile had it: Major Lazer "25% Off",
 // Archetype "1,000 V-Bucks Off"). firstBuild is the first data build whose paks have the display asset, per the extractor's logs
 // of each build (its "matched to no one cosmetic" list). Hang Time had no asset of its own: its tile is its outfit's.
@@ -899,7 +923,9 @@ export const epicBundles = {
     items: ["AthenaItemWrap:wrap_163_scarecrow_female", "AthenaItemWrap:wrap_164_scarecrow_male"] },
   ...Object.fromEntries([
     ["crypticcurse", 1600, undefined, "AthenaCharacter:cid_599_athena_commando_m_phantom", shopBundles["AthenaCharacter:cid_599_athena_commando_m_phantom"]],
-    ["modernmilitary", 2200, 3200, "AthenaCharacter:cid_182_athena_commando_m_modernmilitary", dayBundles.modernmilitary]
+    ["modernmilitary", 2200, 3200, "AthenaCharacter:cid_182_athena_commando_m_modernmilitary", dayBundles.modernmilitary],
+    ["speedyred", 2000, 3600, "AthenaCharacter:cid_160_athena_commando_m_speedyred", dayBundles.speedyred],
+    ["valkyrie", 2000, 3500, "AthenaCharacter:cid_222_athena_commando_f_darkviking", dayBundles.valkyrie]
   ].map(([key, price, regularPrice, outfit, bundle]) => [key, { ...bundle, price, regularPrice, items: [outfit, ...bundle.items] }]))
 };
 const epicBundleOf = (key) => (typeof key === "string" && Object.hasOwn(epicBundles, key) ? epicBundles[key] : null);

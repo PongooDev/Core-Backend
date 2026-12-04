@@ -761,6 +761,12 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   Tactical Submachine Gun (src/events/creativeinventory.js); only 11.11's overlay carries it. Against 11.10 only `athena.json` (two
   cosmetics, the Season 11 sets' real names, the gas pumps' and Alter Ego's objectives), `items.json`, `characters.json` (Razor's
   hero gone), `collectionbook.json` (the Black Blade's slots) and `world.json` (Hit the Road's missions and zones gone) change.
+  11.20's (CL-10297577, Update v11.20) is `4.24.0-10297577+++Fortnite+Release-11.20` (no `Build.version`) with 11.11's full extraction
+  as the fifth argument. Its keyed paks are pakchunk1000 and 1001, both on the keychain. No extractor change; `creativeInventory` is taken
+  out of its overlay by hand, as its list needs no hotfix. Against 11.11 `athena.json` (54 cosmetics, 52 daily challenges, weeks 6 to 8 of
+  the Missions), `alterations.json`, `banners.json`, `cardpacks.json`, `characters.json`, `collectionbook.json` (the Storm King's and Black
+  Metal pages), `items.json`, `objectivestats.json`, `quests.json` (the four Dungeons', the Mythic Storm King's), `upgrades.json` and
+  `world.json` change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

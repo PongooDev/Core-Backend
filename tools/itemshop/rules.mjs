@@ -20,7 +20,10 @@ export const seasons = {
     },
     entries: {
       // The Archetype Bundle (src/store/itemshop.js dayBundles).
-      "2019-11-14": [["AthenaCharacter:cid_182_athena_commando_m_modernmilitary", 2200, { bundle: "modernmilitary" }]]
+      "2019-11-14": [["AthenaCharacter:cid_182_athena_commando_m_modernmilitary", 2200, { bundle: "modernmilitary" }]],
+      // The Vertex and the Harbinger Bundle, 11.20's.
+      "2019-11-30": [["AthenaCharacter:cid_160_athena_commando_m_speedyred", 2000, { bundle: "speedyred" }]],
+      "2019-12-02": [["AthenaCharacter:cid_222_athena_commando_f_darkviking", 2000, { bundle: "valkyrie" }]]
     } },
   12: { start: "2020-02-20", end: "2020-06-16" }
 };
