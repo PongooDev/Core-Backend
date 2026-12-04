@@ -5,6 +5,7 @@ import { nextReplayOf, seasonMoment } from "../store/itemshop.js";
 import { leakyLakeState } from "./butterfly.js";
 import { eventPlaylistLock, eventPlaylistsLockOn } from "./eventplaylists.js";
 import { buildPlaylists } from "./buildplaylists.js";
+import { fortnitemares2019At, fortnitemares2019End } from "./datedflags.js";
 import { iceKingOnEpicDates, iceKingState, iceKingStormSoon } from "./icestorm.js";
 
 // Battle Royale's limited-time modes of Seasons 1 and 2 (Core-Backend #190), and when they run.
@@ -781,6 +782,15 @@ const season10Window = [{ builds: [build10000, build1040], start: "2019-08-01", 
 // (store/itemshop-season11.json's 128 days). 11.01 (CL-9728272) has 11.00's 259 playlists, these and the Arena's unchanged
 // (its default Duos and Squads only change their GameData), and Update v11.01 names no mode.
 // 11.10 (CL-9901083) has 11.01's playlists and eighteen more (below); Team Rumble, Playground and the Arena are 11.01's.
+// 11.10's own: Update v11.10's Storm King (Playlist_DADBRO_Squads, 1069: one team of 16 in squads of 4 on Athena_DADBRO_Apollo_Island;
+// Playlist_DADBRO_Squads_12 and _8 have the same id, name and look for 12 and 8 players, and the notes name one mode, so the 16
+// player one is served) and The Combine's Halloween course (Playlist_Crucible_Solo, 997, tagged Athena.Crucible now), both on in its
+// lobby and by Original dates from 29 October to 5 November 2019 (datedflags.js fortnitemares2019End); and the community's Gun Fright
+// (Playlist_Creative_Hyena_G, BluDrive's), a creator's island as 10.40's (above), with the two other Creative Fortnitemares
+// playlists, Retribution (_Z, Snownymous') and Mansion of Power (_M, axel-capek's), which Epic had as featured islands. _T ("MAP NAME"),
+// _Drop_1 and _2 and the seven _Playtest_ ones are unfinished and not served.
+const build11100 = 9901083;
+const fortnitemares2019Window = [{ builds: [build11100, build11100], start: fortnitemares2019At, end: fortnitemares2019End }];
 const build11000 = 9562734;
 const build1110 = 9901083;
 const season11Window = [{ builds: [build11000, build1110], start: "2019-10-15", end: "2020-02-20" }];
@@ -812,12 +822,13 @@ const theEndWindow = [{ builds: [build1040, build1040], start: Date.parse("2019-
 // 10.00 to 10.31's copies of Junkyard Juke, Sky Station Showdown, World Run, Echo Point, Knock Town and Vertigo stay
 // unserved.
 const zoneWars1040Window = [{ builds: [build1040, build1040], start: "2019-09-27", end: "2019-10-07" }];
-const creativeIslandLtm = ([suffix, id, name, maxTeamCount, maxTeamSize, maxSquadSize, description, original]) => ({
-  id, name, playlistId: 35, playlistName: `Playlist_Creative_${suffix}`, eventFlag: null, builds: [build1040, build1040], seasons: [10],
+const creativeIslandLtmOn = (build, season, version) => ([suffix, id, name, maxTeamCount, maxTeamSize, maxSquadSize, description, original]) => ({
+  id, name, playlistId: 35, playlistName: `Playlist_Creative_${suffix}`, eventFlag: null, builds: [build, build], seasons: [season],
   creativeIsland: true, playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize }, ...(original ? { original } : {}),
   teams: `${maxTeamCount} Team${maxTeamCount === 1 ? "" : "s"} × ${maxTeamSize}`,
-  description: `${description} A creator's island: playable once an imported island's code is set for it (Creative page; Playlist_Creative_${suffix}, 10.40's).`
+  description: `${description} A creator's island: playable once an imported island's code is set for it (Creative page; Playlist_Creative_${suffix}, ${version}'s).`
 });
+const creativeIslandLtm = creativeIslandLtmOn(build1040, 10, "10.40");
 const zoneWars = "a moving end-game storm, randomized full kits, respawning until the storm (Season X's Zone Wars Challenges).";
 export const creativeIslandLtms1040 = [
   ["BeachAssault", "creativeBeachAssault", "Beach Assault (Creative)", 2, 8, 4, "Prudiz's island: storm the beach defenses."],
@@ -864,6 +875,13 @@ export const creativeIslandLtms1040 = [
   ["Map_60", "creativeMap60", "Creative Map 60", 60, 60, 4, "A community created map for 60 players."],
   ["Map_100", "creativeMap100", "Creative Map 100", 100, 100, 4, "A community created map for 100 players."]
 ].map(creativeIslandLtm);
+// 11.10's (above). Its UFortRuntimeOptions has PlaylistCuratedContent as 10.40's.
+export const creativeIslandLtms1110 = [
+  ["Hyena_G", "creativeGunFright", "Gun Fright (Creative)", 2, 2, 2, "BluDrive's 2v2 showdown over several rounds, everyone with the same weapons: Update v11.10's community mode.", fortnitemares2019Window],
+  ["Hyena_Z", "creativeRetribution", "Retribution (Creative)", 1, 4, 4, "Snownymous' four survivors against ten rounds of fiends."],
+  ["Hyena_M", "creativeMansionOfPower", "Mansion of Power (Creative)", 16, 1, 1, "axel-capek's free for all: first to five eliminations in a row."]
+].map(creativeIslandLtmOn(build11100, 11, "11.10"));
+export const creativeIslandLtms = [...creativeIslandLtms1040, ...creativeIslandLtms1110];
 // A Creative island LTM's codes as the admin set them (settings creativeLtmIslands: {<PlaylistName>: [codes]}), [] for none.
 export const creativeLtmCodes = (playlistName, settingsValue) => {
   const codes = settingsValue?.creativeLtmIslands?.[playlistName];
@@ -1766,8 +1784,15 @@ export const ltms = [
   { id: "theEnd", name: "The End", playlistId: 323, playlistName: "Playlist_Music_High", eventFlag: null, builds: [build1040, build1040], seasons: [10],
     advertise: "New", original: theEndWindow,
     teams: "2 Teams × 32", description: "This is The End. Season X's and Chapter 1's last live event: the rocket launches from Dusty Depot, the Seven arrive, the meteor hits the Zero Point; no eliminations (Playlist_Music_High, 10.40's)." },
-  // 10.40's Creative play-only playlists (above, Core-Backend #466).
-  ...creativeIslandLtms1040,
+  // 10.40's Creative play-only playlists (above, Core-Backend #466), and 11.10's.
+  ...creativeIslandLtms,
+  // 11.10's Storm King and Halloween Combine (above).
+  { id: "stormKing", name: "Storm King", playlistId: 1069, playlistName: "Playlist_DADBRO_Squads", playlistTag: "Athena.Playlist.DADBRO", eventFlag: null, builds: [build11100, build11100], seasons: [11], defaultOn: true,
+    original: fortnitemares2019Window,
+    teams: "1 Team × 16", description: "Up to sixteen players, in squads, against the Storm King on the Isle of the Storm: break his weak points and then his horns before the storm takes the island. Beating him is the Defeat the Storm King challenge, for the Storm Sail umbrella (Playlist_DADBRO_Squads, 11.10's)." },
+  { id: "theCombineHalloween", name: "The Combine (Halloween)", playlistId: 997, playlistName: "Playlist_Crucible_Solo", playlistTag: "Athena.Crucible", eventFlag: null, builds: [build11100, build11100], seasons: [11], defaultOn: true,
+    original: fortnitemares2019Window,
+    teams: "1 Team × 1", description: "The Combine's course with its Fortnitemares look: the fastest time with every target eliminated, for the leaderboards (Playlist_Crucible_Solo, 11.10's)." },
   // 11.00's lobby keeps Team Rumble (DefaultGame.ini FrontEndPlaylistData: Playlist_Respawn_24 bIsDefaultPlaylist,
   // DisplayPriority 3, beside Solo, Duos and Squads; its asset 280, Athena.Playlist.TeamRumble, 2 teams of 20).
   { id: "teamRumbleSeason11", name: "Team Rumble (Chapter 2 Season 1)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build11000, build1110], seasons: [11], defaultOn: true,
@@ -2087,7 +2112,7 @@ export function eventTagOfPlaylist(playlistId, build = currentBuild()) {
   return ltm && inRange(ltm.builds, build) ? ltm.tag351 ?? ltm.playlistId : undefined;
 }
 
-const seasonOf = (build) => (Number(build) >= build10000 ? 10 : Number(build) >= build900 ? 9 : Number(build) >= build800 ? 8 : Number(build) >= build700 ? 7 : Number(build) >= build6000 ? 6 : Number(build) >= build500 ? 5 : Number(build) >= build40 ? 4 : Number(build) >= build30 ? 3
+const seasonOf = (build) => (Number(build) >= build11000 ? 11 : Number(build) >= build10000 ? 10 : Number(build) >= build900 ? 9 : Number(build) >= build800 ? 8 : Number(build) >= build700 ? 7 : Number(build) >= build6000 ? 6 : Number(build) >= build500 ? 5 : Number(build) >= build40 ? 4 : Number(build) >= build30 ? 3
   : Number(build) >= build111 ? 2 : 1);
 const day = (date) => Date.parse(`${date}T00:00:00Z`);
 // An LTM's original windows ([] for none): {builds, start, end, season}, start and end in ms of Epic's calendar (UTC), end
@@ -2310,7 +2335,7 @@ function originalOf(ltm, settingsValue, moments) {
 }
 export function ltmSchedule(settingsValue, now = new Date()) {
   const modes = settingsValue?.matchmakingModes ?? {};
-  const moments = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8].map((season) => [season, seasonMoment(now, null, season).getTime()]));
+  const moments = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((season) => [season, seasonMoment(now, null, season).getTime()]));
   return {
     originalDates: settingsValue?.ltmOriginalDates === true,
     // Every game mode on, over the switches and Original dates.

@@ -25,7 +25,7 @@ import { serverModeRules } from "../matchmaking/server-modes.js";
 import { allowedBuildList } from "../builds/allowed.js";
 import { defaultBotModes, sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
 import { battleRoyaleSeasons } from "../builds/detect.js";
-import { creativeIslandLtms1040 } from "../events/ltms.js";
+import { creativeIslandLtms } from "../events/ltms.js";
 
 // The Battle Royale modes a region's server limits (serverLimits) count, each 0 (no limit) by default.
 const limitModes = ["solo", "duo", "squad", "fiftyFifty", "shootingTest", "highExplosives", "sneakySilencers", "sniperShootout",
@@ -118,8 +118,10 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "theCombine", "theEnd",
   // 11.00's (CL-9603448) Team Rumble.
   "teamRumbleSeason11",
-  // 10.40's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
-  ...creativeIslandLtms1040.map(({ id }) => id)];
+  // 11.10's (CL-9901083) Storm King and Halloween Combine.
+  "stormKing", "theCombineHalloween",
+  // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
+  ...creativeIslandLtms.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
 // which those builds' shipped lobbies offer. A settings file from before them (matchmakingModesRevision under 1) kept them
 // off only because that was the default, so they are turned on once.
@@ -157,6 +159,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "teamRumbleSeasonX",
   // 11.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in its shipped lobby.
   "teamRumbleSeason11",
+  // 11.10's Fortnitemares modes.
+  "stormKing", "theCombineHalloween",
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
   "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
 export const matchmakingModesRevision = 1;

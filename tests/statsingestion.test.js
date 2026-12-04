@@ -117,3 +117,24 @@ test("The Combine's course times keep each player's fastest and rank the fastest
     backend.close();
   }
 });
+
+// 11.10's (CL-9901083) Halloween Combine uploads and asks its own stats, crucible2_time*: a leaderboard apart from the older course's.
+test("11.10's Halloween Combine has its own leaderboard, the fastest first", async () => {
+  const backend = await startBackend();
+  try {
+    const agent = "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.10-CL-9901083";
+    const runner = await userLogin(backend.port, "SpookyRunner");
+    const rival = await userLogin(backend.port, "SpookyRival");
+    const dedicated = await dedicatedServerToken(backend.port);
+    const overall = "crucible2_timeoverall_keyboardmouse_m0_playlist_crucible_solo";
+    const upload = (ownerId, stats) => post(backend.port, "/api/stats/fortnite", dedicated,
+      { timestamp: Math.floor(Date.now() / 1000), appId: "fortnite", stats: [{ ownerId, stats }] });
+    for (const [owner, time] of [[runner, 141250], [rival, 98400], [runner, 150000], [runner, 120500]]) assert.equal((await upload(owner.accountId, { [overall]: time })).status, 204);
+    assert.equal((await upload(rival.accountId, { [overall.replace("crucible2", "crucible")]: 80000 })).status, 204);
+    const board = await send({ host: "127.0.0.1", port: backend.port, path: `/fortnite/api/statsv2/leaderboards/${overall}`,
+      headers: { "User-Agent": agent, Authorization: `bearer ${runner.token}` } });
+    assert.deepEqual(board.body, { entries: [{ account: rival.accountId, value: 98400 }, { account: runner.accountId, value: 120500 }], maxSize: 1000 });
+  } finally {
+    backend.close();
+  }
+});

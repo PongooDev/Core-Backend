@@ -3,7 +3,8 @@ import { arenaTournamentInformation, hasArena } from "../../tournaments/arena.js
 import express from "express";
 import { inBuild } from "../../builds/context.js";
 import { getBuild, versionOf } from "../../builds/detect.js";
-import { lteBlackMonday, theEndEvent, theEndLeadUp } from "../../events/events.js";
+import { halloween2019, lteBlackMonday, theEndEvent, theEndLeadUp } from "../../events/events.js";
+import { fortnitemares2019Build, fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
 import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
@@ -392,12 +393,16 @@ const dynamicBackgroundBuilds = [
 ];
 const blackMondayBackgrounds = { first: 8723043, stage: "blackmonday", activeDate: "2019-09-21T00:00:00.000Z",
   lastModified: "2026-12-01T00:00:00.000Z" };
+// 11.10 (CL-9901083): its Frontend_Lobby_Background and its shop's BP_Frontend_ShopBG add "fortnitemares"
+// (M_FrontendBackplate_Master_FNMares, _Blur and _Shop), while Fortnitemares 2019 is on. 🟡 As 11.00's: no capture of those days.
+const fortnitemares2019Backgrounds = { stage: "fortnitemares", activeDate: "2019-10-29T08:00:00.000Z", lastModified: "2026-12-04T00:00:00.000Z" };
 export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const cl = Number(changelist);
   const seasonEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
   if (!seasonEntry) return null;
   const entry = !seasonEntry.vault && cl >= blackMondayBackgrounds.first && blackMonday1031FlagsNow(now, String(cl)).includes(lteBlackMonday)
-    ? blackMondayBackgrounds : seasonEntry;
+    ? blackMondayBackgrounds : cl === fortnitemares2019Build && fortnitemares2019FlagsNow(now, String(cl)).includes(halloween2019)
+      ? fortnitemares2019Backgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
   const vault = entry.vault ? { backgroundimage: entry.vault.backgroundimage, stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
     : background("vault");

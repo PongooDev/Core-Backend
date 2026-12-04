@@ -250,6 +250,11 @@ const tankBattleTile = `${summer}/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48
 // 114,360 bytes), the hash in each name the file's SHA-1. Its Zone Wars tiles are the creators' LTMs', which aren't served.
 const theEndTile = `${cdn}/playlistinformation/v94/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png`;
 const combineTile = `${cdn}/playlistinformation/v94/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg`;
+// 11.10's (CL-9901083) Storm King and Gun Fright: the tiles Epic's page of 7 December 2019 (epicPlaylistImagesFrom1100's capture) still
+// names for Playlist_DADBRO_Squads and Playlist_Creative_Hyena_G, and 10.40's for the Halloween Combine's Playlist_Crucible_Solo. Each on
+// Epic's CDN, checked 2026-12-04: 200, image/jpeg, 95,108 and 136,718 bytes, the hash in each name the file's SHA-1.
+const stormKingTile = `${cdn}/playlistinformation/v94/11BR_LTM_ModeTile-1024x512-aae4d5b5eb1ea4eeb31f852c8b98516681bfe769.jpg`;
+const gunFrightTile = `${cdn}/playlistinformation/v94/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg`;
 
 // Epic's picture of each playlist, by PlaylistName.
 export const epicPlaylistImages = {
@@ -384,7 +389,9 @@ export const epicPlaylistImages = {
   Playlist_Tank_Squads: tankBattleTile,
   Playlist_Trios: season9TriosTile,
   Playlist_Music_High: theEndTile,
-  Playlist_Crucible_Solo: combineTile
+  Playlist_Crucible_Solo: combineTile,
+  Playlist_DADBRO_Squads: stormKingTile,
+  Playlist_Creative_Hyena_G: gunFrightTile
 };
 // The 14 Days of Fortnite's own tiles for playlists an earlier build's page already shows with another (7.10, CL-4667333,
 // and later): Disco Domination's holiday rerun (Playlist_Disco_32_Alt, BR_LTM_HolidayDisco) and Wild West's Squads
@@ -447,7 +454,9 @@ export const playlistBorders = {
 // and Playlist_Music_High again with Season 9's RobotFight tile and violator "LIVE EVENT!"; Core serves one entry with The End's picture and
 // that violator. Only 10.40 serves Playlist_Music_High, so no other build's page gets it.
 export const playlistViolators = {
-  Playlist_Music_High: "LIVE EVENT!"
+  Playlist_Music_High: "LIVE EVENT!",
+  // The 7 December 2019 page, in Spanish: "CREACIÓN DE LA COMUNIDAD". 🟡 The English words.
+  Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 
 const defaultModes = [

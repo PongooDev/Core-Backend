@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import { versionOf } from "../builds/detect.js";
-import { creativeIslandLtms1040, creativeLtmCodes } from "../events/ltms.js";
+import { creativeIslandLtms, creativeLtmCodes } from "../events/ltms.js";
 import { sendError } from "../errors.js";
 import { log } from "../log.js";
 import { creativeReplayDay, daysUntilIslandsForEveryone, plotItem, plotsOf, setPublishInfo } from "../profiles/creative.js";
@@ -74,7 +74,7 @@ export function creativeAdminRoutes(context) {
     suggestion: suggestionView(),
     // 7.00's early access switch (Core-Backend #410) and where Season 7's replay stands.
     earlyAccess: { on: settings.get().creativeEarlyAccess !== false, replayDay: creativeReplayDay(), daysLeft: daysUntilIslandsForEveryone() },
-    ltmIslands: creativeIslandLtms1040.map((ltm) => ({ id: ltm.id, name: ltm.name, playlistName: ltm.playlistName, teams: ltm.teams,
+    ltmIslands: creativeIslandLtms.map((ltm) => ({ id: ltm.id, name: ltm.name, playlistName: ltm.playlistName, teams: ltm.teams,
       enabled: settings.get().matchmakingModes?.[ltm.id] === true, codes: creativeLtmCodes(ltm.playlistName, settings.get()).map((code) => {
         const link = islandLinks.get(code);
         return { mnemonic: code, title: link?.title ?? null, active: Boolean(link && link.active !== false) };
@@ -122,7 +122,7 @@ export function creativeAdminRoutes(context) {
   // {playlistName, codes: [island codes]}: the published islands a 10.40 Creative island LTM loads (the first; Zone Wars'
   // random queues one of them at random). An empty list takes the playlist out of the lobby.
   router.post("/admin/api/creative/ltm-islands", (req, res) => {
-    const ltm = creativeIslandLtms1040.find((entry) => entry.playlistName === req.body?.playlistName);
+    const ltm = creativeIslandLtms.find((entry) => entry.playlistName === req.body?.playlistName);
     if (!ltm) return invalid(res, `${req.body?.playlistName} isn't a Creative island playlist`);
     const list = Array.isArray(req.body?.codes) ? req.body.codes.filter((code) => String(code ?? "").trim()) : null;
     if (!list) return invalid(res, "codes must be a list of island codes");

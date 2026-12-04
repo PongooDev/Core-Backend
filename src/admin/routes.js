@@ -230,7 +230,7 @@ const eventBuilds = [
   { version: "11.00", cl: 9562734, event: "Chapter 2 Season 1 lobby, the Career feats, Team Rumble" },
   { version: "11.00", cl: 9603448, event: "Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
   { version: "11.01", cl: 9728272, event: "Chapter 2 Season 1 lobby, The Door to Darkness, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
-  { version: "11.10", cl: 9901083, event: "Chapter 2 Season 1 lobby, The Door to Darkness, Fortnitemares 2019 in Save the World, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
+  { version: "11.10", cl: 9901083, event: "Fortnitemares 2019, the Storm King, The Combine, Creative Curse, Chapter 2 Season 1 lobby, The Door to Darkness, Fortnitemares 2019 in Save the World, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

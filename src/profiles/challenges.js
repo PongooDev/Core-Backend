@@ -677,8 +677,12 @@ export const styleSchedules = {
   bundleschedule_styles_neonlines: "AthenaCharacter:cid_429_athena_commando_f_neonlines",
   bundleschedule_styles_peelymech: "AthenaCharacter:cid_534_athena_commando_m_peelymech",
   bundleschedule_styles_frostmysterymale: "AthenaCharacter:cid_501_athena_commando_m_frostmystery",
-  bundleschedule_styles_frostmysteryfemale: "AthenaCharacter:cid_542_athena_commando_f_carbidefrostmystery"
+  bundleschedule_styles_frostmysteryfemale: "AthenaCharacter:cid_542_athena_commando_f_carbidefrostmystery",
+  // 11.10's Wrath Challenges, the Cryptic Curse Bundle's (store/itemshop.js shopBundles). The schedule names EventFlag.LTM_Hyena too, but
+  // only the outfit's owners get it (ownedStyleSchedule, athena.js settleEventSchedules).
+  bundleschedule_styles_phantom: "AthenaCharacter:cid_599_athena_commando_m_phantom"
 };
+export const ownedStyleSchedule = (scheduleId) => Object.hasOwn(styleSchedules, String(scheduleId).toLowerCase());
 export function settleStyleSchedules(session, athena, now = new Date()) {
   const schedules = athenaChallengeSchedules() ?? {};
   const tracker = session.profile("athena");

@@ -6,7 +6,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
-  ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket } from "./events.js";
+  halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -62,6 +62,9 @@ export const urgentMission9CalendarEvent = "CalendarEvent_Season10_UrgentMission
 export const urgentMission10CalendarEvent = "CalendarEvent_Season10_UrgentMission_10";
 export const overtime1040CalendarEvent = "CalendarEvent_Season10_Overtime";
 export const zoneWarsCalendarEvent = "CalendarEvent_Season10_ZebraWallet";
+// 11.10's: Season11_Schedule_Event_Fortnitemares' and BundleSchedule_Event_Hyena's CalendarEventName (events/fortnitemares2019.js).
+export const fortnitemares2019CalendarEvent = "CalendarEvent_Season11_Fortnitemares2019";
+export const creativeCurseCalendarEvent = "CalendarEvent_Season11_Hyena";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -118,8 +121,12 @@ export const season9EndDay = Date.parse("2019-08-01T00:00:00.000Z");
 // Season X's replay: its 73 days, 1 August to 12 October 2019 (store/itemshop-season10.json; The End on 13 October).
 export const season10FirstDay = Date.parse("2019-08-01T00:00:00.000Z");
 export const season10EndDay = Date.parse("2019-10-13T00:00:00.000Z");
+// Chapter 2 Season 1's replay: its 128 days, 15 October 2019 to 19 February 2020 (store/itemshop-season11.json).
+export const season11FirstDay = Date.parse("2019-10-15T00:00:00.000Z");
+export const season11EndDay = Date.parse("2020-02-20T00:00:00.000Z");
 const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, season6EndDay], 7: [season7FirstDay, season7EndDay],
-  8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay] };
+  8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay],
+  11: [season11FirstDay, season11EndDay] };
 export const datedSeasonOf = (event) => event.season ?? 5;
 const daysOf = (event) => seasonDays[datedSeasonOf(event)];
 // The replay's moment now for an event's season: momentNowMs is that moment (ms), or a function of the season that gives it.
@@ -348,6 +355,11 @@ const overtime1040At = Date.parse("2019-10-08T00:00:00.000Z");
 // 27 at 8:00am ET!" (12:00 UTC), to the Fortnite Wiki's last day, 6 October 2019 (🟡 to its end).
 const zoneWars1040At = Date.parse("2019-09-27T12:00:00.000Z");
 const zoneWars1040End = Date.parse("2019-10-07T00:00:00.000Z");
+// Fortnitemares 2019 (events/fortnitemares2019.js): the Fortnite Wiki's Fortnitemares 2019 and its two challenge pages, "from October
+// 29th 2019 to November 5th 2019", and Update v11.10's "November 5th: All Halloween decorations and floating furniture have been removed".
+// 🟡 The hour, 14:00 UTC (9 AM ET), and that Content Update v11.10's Harpoon Gun came in the same one.
+export const fortnitemares2019At = Date.parse("2019-10-29T00:00:00.000Z");
+export const fortnitemares2019End = Date.parse("2019-11-05T14:00:00.000Z");
 // 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
 // Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
 const blockBuilds1040 = [["2019-08-01", "Deadly Arena, by Sunday"]];
@@ -788,6 +800,20 @@ export const datedEvents = [
   { id: "zoneWars1040", name: "the Zone Wars Challenges (10.40)", season: 10, flag: ltmZebraWallet, anchor: "zoneWars", parts: 1,
     challenges: "BundleSchedule_Event_ZebraWallet", steps: [
       step("zoneWars", "Zone Wars: the community LTMs' challenges", [ltmZebraWallet, zoneWarsCalendarEvent], zoneWars1040At, zoneWars1040End)
+    ] },
+  // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js), on as the build ran it unless the admin picks otherwise.
+  { id: "fortnitemares2019", name: "Fortnitemares 2019 (11.10)", season: 11, flag: lteFortnitemares2019, anchor: "fortnitemares", parts: 1,
+    challenges: "Season11_Schedule_Event_Fortnitemares", modes: ["build", "dates", "custom", "off"], defaultMode: "build", steps: [
+      step("fortnitemares", "Fortnitemares: the haunted island and its challenges", [halloween2019, lteFortnitemares2019, fortnitemares2019CalendarEvent],
+        fortnitemares2019At, fortnitemares2019End)
+    ] },
+  { id: "creativeCurse2019", name: "the Creative Curse Challenges (11.10)", season: 11, flag: ltmHyena, anchor: "curse", parts: 1,
+    challenges: "BundleSchedule_Event_Hyena", modes: ["build", "dates", "custom", "off"], defaultMode: "build", steps: [
+      step("curse", "Creative Curse: the Creative Fortnitemares islands' challenges", [ltmHyena, creativeCurseCalendarEvent], fortnitemares2019At, fortnitemares2019End)
+    ] },
+  // Not a calendar event: 11.10's loot hotfix (events/fortnitemares2019.js harpoonGunOn) goes by its window.
+  { id: "harpoonGun1110", name: "the Harpoon Gun (11.10)", season: 11, flag: "AthenaLootPackages_Client WID_Athena_HappyGhost (hotfix)", anchor: "harpoon", parts: 1, steps: [
+      step("harpoon", "The Harpoon Gun is in chests, supply drops and floor loot", ["AthenaLootPackages_Client WID_Athena_HappyGhost (hotfix)"], fortnitemares2019End, null)
     ] },
   // 10.40's The End (events/theend.js): the countdown, the klaxons, the event's level and the event. "Start now" (or any
   // time on the event's step) plays it then, the steps before it at Epic's spacing.

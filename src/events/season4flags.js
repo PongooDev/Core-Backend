@@ -132,6 +132,7 @@ const b1020 = 8456527;
 const b1030 = 8569414;
 const b1031 = 8723043;
 const b1040 = 9380822;
+const b1110 = 9901083;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -444,6 +445,15 @@ export const season4FlagGroups = [
   ] },
   { id: "zoneWars1040", name: "Battle Royale: the Zone Wars Challenges (10.40)", flags: [
     flag("LTM_ZebraWallet", [b1040, b1040], "The Zone Wars Challenges (BundleSchedule_Event_ZebraWallet: Zone Wars matches, eliminations, assault rifle and shotgun damage, healing, building; all six for the Starcrest Shift back bling; from 27 September to 6 October 2019)")
+  ] },
+  // 11.10's Fortnitemares 2019 and Creative Curse (events/fortnitemares2019.js): served as their cards say, or always or never by
+  // their switches.
+  { id: "fortnitemares2019", name: "Battle Royale: Fortnitemares 2019 (11.10)", flags: [
+    flag("LTE_Fortnitemares2019", [b1110, b1110], "Fortnitemares 2019: the Welcome to Fortnitemares Challenges (Season11_Schedule_Event_Fortnitemares) and, with them, the haunted island (HW2019); from 29 October to 5 November 2019"),
+    { flag: "HW2019", builds: [b1110, b1110], description: "The island's part alone: the corrupted sky, haunted furniture, decorations and jump scares" }
+  ] },
+  { id: "creativeCurse2019", name: "Battle Royale: the Creative Curse Challenges (11.10)", flags: [
+    flag("LTM_Hyena", [b1110, b1110], "The Creative Curse Challenges (BundleSchedule_Event_Hyena: Gun Fright, Retribution, Mansion of Power and the Fortnitemares featured islands; XP, the Spreading Chaos spray, the Back Board's styles; from 29 October to 5 November 2019)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

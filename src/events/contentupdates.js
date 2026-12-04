@@ -242,8 +242,9 @@ function contentUpdateRowLines(now, config) {
   return [...values].map(([key, value]) => `+DataTable=${key};${value}`);
 }
 
-// A curve table row's [AssetHotfix] RowUpdate line (UE 4.20).
-export const curveRowHotfixLine = ({ table, row, column, value }) => `+CurveTable=${table};RowUpdate;${row};${column};${value}`;
+// A curve table row's [AssetHotfix] RowUpdate line (UE 4.20), or a data table's (dataTable: 11.10's loot weights,
+// events/fortnitemares2019.js).
+export const curveRowHotfixLine = ({ table, row, column, value, dataTable }) => `+${dataTable ? "DataTable" : "CurveTable"}=${table};RowUpdate;${row};${column};${value}`;
 
 // A table's [AssetHotfix] line, its rows [{Name, ...row}], or null for one whose values the config merge would cut.
 export function dataTableHotfixLine(table, rows) {

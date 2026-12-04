@@ -753,7 +753,7 @@ export const timeless = "Timeless";
 export const season10Phase3 = "EventFlag.Season10.Phase3";
 // Save the World's The Door to Darkness (11.01, events/doortodarkness.js): QuestMap2's Season11EQuestData callout
 // (EventCalloutQuestFlag) and Season11EQuestMap's three pages (QuestEventFlag). It is the only event flag 11.01's paks add;
-// Battle Royale's Fortnitemares (the Storm King, its challenges) is 11.10's, and 11.01's paks have none of it.
+// Battle Royale's Fortnitemares (the Storm King, its challenges) is 11.10's (below), and 11.01's paks have none of it.
 export const doorToDarkness = "DoorToDarkness";
 export const season11Fortnitemares1 = "EventFlag.Season11.Fortnitemares.Quests.Phase1";
 // 11.10's Save the World Fortnitemares (events/hexsylvania2019.js): the quest map's Wolfy Business, Bladey Acres and Match Maker
@@ -763,6 +763,11 @@ export const season11Fortnitemares2 = "EventFlag.Season11.Fortnitemares.Quests.P
 export const season11Fortnitemares3 = "EventFlag.Season11.Fortnitemares.Quests.Phase3";
 export const season11Fortnitemares4 = "EventFlag.Season11.Fortnitemares.Quests.Phase4";
 export const stormKingLandmark = "EventFlag.StormKing.Landmark";
+// 11.10's Fortnitemares 2019 in Battle Royale (events/fortnitemares2019.js): HW2019, the calendar name its map's scripts, haunted
+// furniture, decorations and jump scares watch; Season11_Schedule_Event_Fortnitemares' and BundleSchedule_Event_Hyena's EventName.
+export const halloween2019 = "HW2019";
+export const lteFortnitemares2019 = "EventFlag.LTE_Fortnitemares2019";
+export const ltmHyena = "EventFlag.LTM_Hyena";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";

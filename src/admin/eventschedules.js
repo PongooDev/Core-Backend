@@ -451,6 +451,16 @@ export const eventCards = [
     about: "Save the World's Fortnitemares of 2019 on the quest map's event pages. Wolfy Business (Update v11.10, 29 October 2019): the Therewolf line, seven quests in Hexsylvania's forests and swamps, its last a choice of four Fortnitemares heroes. The Storm King in training: his own place on the world map, ten power levels from 19 to 116, with a daily quest for 250 Candy and 100 Gold. Bladey Acres (6 November): the Summer Camp line with Shady Acres and the Brood Slicer. Match Maker (13 November, Epic's on 11.11): Penny's line with Arleen. Candy buys the Fortnitemares Llama in place of the Wild West Llama. On Epic's dates the first two are on from 11.10's start and the others from their week of Season 11's replay; On runs all of them at once. 🟡 The theaters' layouts are Core's.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase2", "EventFlag.StormKing.Landmark", "EventFlag.Season11.Fortnitemares.Quests.Phase3 (from 7 November, 00:00 UTC)",
       "EventFlag.Season11.Fortnitemares.Quests.Phase4 (from 14 November, 00:00 UTC)"] },
+  // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js).
+  { id: "fortnitemares2019", kind: "dated", dated: "fortnitemares2019", seasons: [11], name: "Fortnitemares 2019 (Battle Royale)", builds: "11.10", ranges: [[9901083, 9901083]],
+    key: "fortnitemares", endOfKey: true, startLabel: "Fortnitemares starts", endLabel: "Fortnitemares ends", buildText: "As the build ran it: on in 11.10 all along",
+    about: "Battle Royale's Fortnitemares of 29 October to 5 November 2019: the corrupted sky over the Isle of the Storm with its fiends and brutes, haunted furniture, decorations, zombies that jump out of cars, fridges and tents, the Pumpkin Launcher in the Rocket Launcher's place, the Fortnitemares lobby and shop backgrounds, and the Welcome to Fortnitemares Challenges (XP, the King's Wrath spray, the Storm King banner, the Storm Sail umbrella and The Final Reckoning loading screen). Without it the island keeps its Isle of the Storm, quiet. The Storm King and The Combine have their own switches under Game Modes. A running match keeps what it started with; restart the game server for the fiends and the loot." },
+  { id: "creativeCurse2019", kind: "dated", dated: "creativeCurse2019", seasons: [11], name: "Creative Curse Challenges", builds: "11.10", ranges: [[9901083, 9901083]],
+    key: "curse", endOfKey: true, startLabel: "The challenges start", endLabel: "The challenges end", buildText: "As the build ran it: on in 11.10 all along",
+    about: "Creative's Fortnitemares challenges (BundleSchedule_Event_Hyena), seventeen of them in Gun Fright, Retribution, Mansion of Power and the Fortnitemares featured islands, for XP, the Spreading Chaos spray and the Back Board's styles. Epic's dates: 29 October to 5 November 2019. They need those islands: creators' islands, offered once an imported island's code is set for them (Creative page)." },
+  { id: "harpoonGun1110", kind: "dated", dated: "harpoonGun1110", seasons: [11], name: "Harpoon Gun (Content Update v11.10)", builds: "11.10", ranges: [[9901083, 9901083]],
+    key: "harpoon", startLabel: "The Harpoon Gun arrives",
+    about: "The Harpoon Gun in chests, supply drops and floor loot, as Content Update v11.10 put it in on 5 November 2019 of Chapter 2 Season 1's replay. Before it, 11.10 has it in fishing barrels alone. Restart the game server after a change." },
   // 10.40's map (events/seasonx.js): the rocket and the floating island.
   { id: "riftZones1040", kind: "dated", dated: "riftZones1040", seasons: [10], name: "The rocket and the floating island", builds: "10.40", ranges: [[9380822, 9380822]], always: true,
     key: "rocket", endOfKey: true, startLabel: "The rocket is in the warehouse", endLabel: "The rocket is gone",
@@ -617,6 +627,9 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
     if (!event) return { tone: "off", text: "Off" };
     if (event.mode === "off") {
       return { tone: "off", text: card.id === "butterfly" ? "Off: 6.21 keeps Fortnitemares' Cube Monsters' days (POI0) on; the Butterfly plays only by the flag switches under Advanced" : "Off" };
+    }
+    if (event.mode === "build" && card.buildText) {
+      return mode === "auto" ? { tone: "on", nowLabel: "on", text: card.buildText } : { tone: "off", text: "Paused: runs in the Automatic event mode only" };
     }
     if (event.mode === "build") return { tone: "dates", nowLabel: "on", onRanges: [[4225813, 4240749]], text: "As the build ran it: on in 5.10 (counting down to 7 August on Season 5's replay), off in 5.21" };
     if (mode !== "auto" && !card.always) return { tone: "off", text: "Paused: runs in the Automatic event mode only" };

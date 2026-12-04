@@ -352,6 +352,10 @@ const playlistTeamsFrom930 = {
   1016: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 }
 };
 const playlistTeams930Build = 7095426;
+// 11.10 (CL-9901083): the Storm King's Playlist_DADBRO_Squads (1069), by its asset: one team of 16 in squads of 4 (MaxPlayers 16),
+// and The Combine's Playlist_Crucible_Solo (997), one player.
+const playlistTeamsFrom1110 = { 997: { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 }, 1069: { maxTeamCount: 1, maxTeamSize: 16, maxSquadSize: 4 } };
+const playlistTeams1110Build = 9901083;
 // From 3.1 AssignMatch's teams are the beacon's teams, their squads in match.option.squads (formTeams).
 export const teamSquadsOptionBuild = 3915963;
 // The first build whose client sends player.option.fillTeam only as "true" (Fill), leaving it out for No Fill: its
@@ -583,6 +587,7 @@ export const teamsOfPlaylist = (playlistId, build = null) => {
   // Playlist_Final_12 is 103, 8 teams of 12, where 5.30 gave 103 to Score Royale Squads).
   const held = build === null ? null : heldPlaylistTeams(playlistId, build);
   if (held) return held;
+  if (Number(build) >= playlistTeams1110Build && playlistTeamsFrom1110[playlistId]) return playlistTeamsFrom1110[playlistId];
   if (Number(build) >= playlistTeams930Build && playlistTeamsFrom930[playlistId]) return playlistTeamsFrom930[playlistId];
   if (Number(build) >= playlistTeams921Build && playlistTeamsFrom921[playlistId]) return playlistTeamsFrom921[playlistId];
   if (Number(build) >= playlistTeams910Build && playlistTeamsFrom910[playlistId]) return playlistTeamsFrom910[playlistId];

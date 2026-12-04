@@ -62,11 +62,13 @@ test("every event flag of Season 4's paks is in the catalog, in a group", () => 
     // and 10.31's one more and the Welcome to Gotham City Challenges,
     "Season10_UrgentMission_8", "LTE_BlackMonday",
     // and 10.40's two more, the Out of Time Challenges and the Zone Wars Challenges.
-    "Season10_UrgentMission_9", "Season10_UrgentMission_10", "LTE_S10_Overtime", "LTM_ZebraWallet"].map((name) => `EventFlag.${name}`)
+    "Season10_UrgentMission_9", "Season10_UrgentMission_10", "LTE_S10_Overtime", "LTM_ZebraWallet",
+    // and 11.10's Fortnitemares 2019 and Creative Curse.
+    "LTE_Fortnitemares2019", "LTM_Hyena"].map((name) => `EventFlag.${name}`)
     // and that scripting's POI0 and POI1, which aren't EventFlag.* (events/events.js islandPoi), 7.10's decor's TopSecret
     // (CL-4667333's server-assets pak, events/holidaydecor.js) and 6.21's island decor's HW_01 to HW_08 (its client map
     // levels' BP_CalendarProps, events/holidaydecor.js).
-    .concat(["POI0", "POI1", "TopSecret", ...Array.from({ length: 8 }, (_, i) => `HW_0${i + 1}`)]);
+    .concat(["POI0", "POI1", "TopSecret", "HW2019", ...Array.from({ length: 8 }, (_, i) => `HW_0${i + 1}`)]);
   for (const flag of scanned) assert.ok(season4Flag(flag), flag);
   const all = season4FlagGroups.flatMap((group) => group.flags.map(({ flag }) => flag));
   assert.equal(new Set(all).size, all.length, "each flag once");

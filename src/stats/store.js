@@ -25,7 +25,9 @@ import { readJson, writeJson } from "../json-file.js";
 // AFortAthenaMutator_Crucible::TriggerCourseFinish (0x1430CF0) takes a run as the best only below the best so far, its
 // UploadStats (0x14324F0) uploads RawBestTime only above CrucibleMinValidStatScoreMilliseconds (0 by default), and
 // InsertLocalScoreIntoLeaderboard (0x141F660) keeps the lower of a player's entry and their new time.
-export const isTimeStat = (name) => String(name).startsWith("crucible_time");
+// 11.10's (CL-9901083) Halloween course has its own, crucible2_timeoverall_<input>_* and crucible2_timezone1-5_* (its exe has no
+// crucible_time* left), so its leaderboard starts empty.
+export const isTimeStat = (name) => /^crucible\d*_time/.test(String(name));
 
 // The places each playlist's stats count besides wins (Balance/DataTables/LeaderboardStats, the stats screen's tabs):
 // solo top 10 and 25, duo top 5 and 12, squad top 3 and 6. A place counts toward every one it is within, a win too.

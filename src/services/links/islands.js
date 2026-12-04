@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../../json-file.js";
-import { creativeIslandLtms1040, creativeLtmCodes, hasLtm } from "../../events/ltms.js";
+import { creativeIslandLtms, creativeLtmCodes, hasLtm } from "../../events/ltms.js";
 import { log } from "../../log.js";
 
 // Published Creative islands (PongooDev/CoreV2#488): the links service's links of type Creative:Island, each a copy of a
@@ -325,7 +325,7 @@ export const creativeLinksBuild = 4667333;
 export const playlistConditionalFlagsBuild = 6165369;
 const quoted = (text) => `"${text}"`;
 export function playlistCuratedContent(build, islandLinks, settingsValue) {
-  const playlists = creativeIslandLtms1040.filter((ltm) => hasLtm(ltm.id, build));
+  const playlists = creativeIslandLtms.filter((ltm) => hasLtm(ltm.id, build));
   if (!playlists.length) return [];
   const isActive = (code) => {
     const link = islandLinks?.get?.(code);

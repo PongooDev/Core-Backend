@@ -23,6 +23,17 @@ import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { hauntedHotelMissions, hauntedHotelRows } from "../src/world/hauntedhotel.js";
 import { hexsylvaniaId } from "../src/world/hexsylvania.js";
 import { worldInfo } from "../src/world/theaters.js";
+import { eventCard, eventSchedules, scheduleEventPatch } from "../src/admin/eventschedules.js";
+import { creativeCurseCalendarEvent, datedFlagsStatus, fortnitemares2019CalendarEvent, sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { halloween2019, lteFortnitemares2019, ltmHyena } from "../src/events/events.js";
+import { creativeCurse2019States, creativeCurseDay, fortnitemares2019Rows, fortnitemares2019States } from "../src/events/fortnitemares2019.js";
+import { creativeIslandLtms1110, ltmFrontEndPlaylists, ltmOn } from "../src/events/ltms.js";
+import { playlistTeamsOf } from "../src/matchmaking/service.js";
+import { grantCosmetic, recordMatchProgress } from "../src/profiles/athena.js";
+import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
+import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { currencyOffers, findRealMoneyOffer, grantRealMoneyOffer } from "../src/store/currency.js";
+import { itemShopOffers } from "../src/store/itemshop.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.10 (CL-9901083, Update v11.10, 29 October 2019, and its content update of 5 November), Chapter 2 Season 1's third
@@ -164,6 +175,157 @@ test("Save the World on 11.10: The Door to Darkness goes on, Survive the Night o
   }));
 });
 
+// Battle Royale's Fortnitemares 2019 (events/fortnitemares2019.js).
+const season11 = (dated = {}, more = {}) => ({ mode: "auto", seasonStarts: { 11: "2019-10-15" }, datedFlags: sanitizeDatedFlags(dated), ...more });
+const names = (states) => (states[0]?.events ?? []).map(({ eventType }) => eventType);
+const island = [halloween2019, lteFortnitemares2019, fortnitemares2019CalendarEvent];
+const curse = [ltmHyena, creativeCurseCalendarEvent];
+
+test("Fortnitemares 2019 runs on 11.10 as the build ran it, by Epic's dates, the admin's times, or not at all", () => {
+  const on = (iso, config, build = v1110) => withConfig(config, () => [names(fortnitemares2019States(at(iso), build)), names(creativeCurse2019States(at(iso), build))]);
+  assert.deepEqual(on("2019-12-25T00:00:00Z", season11()), [island, curse], "all along by default, as 6.20's and 6.21's");
+  for (const build of [v1101, "10082788"]) assert.deepEqual(on("2019-10-30T00:00:00Z", season11(), build), [[], []], build);
+  const dates = season11({ fortnitemares2019: { mode: "dates" }, creativeCurse2019: { mode: "dates" } });
+  for (const [iso, expected] of [["2019-10-28T23:59:00Z", [[], []]], ["2019-10-29T00:00:00Z", [island, curse]], ["2019-11-05T13:59:00Z", [island, curse]],
+    ["2019-11-05T14:00:00Z", [[], []]]]) assert.deepEqual(on(iso, dates), expected, iso);
+  const custom = season11({ fortnitemares2019: { mode: "custom", schedule: [{ step: "fortnitemares", startAt: "2026-12-04T10:00:00.000Z", endAt: "2026-12-04T12:00:00.000Z" }] }, creativeCurse2019: { mode: "off" } });
+  assert.deepEqual(on("2026-12-04T11:00:00Z", custom), [island, []]);
+  assert.deepEqual(on("2026-12-04T12:00:00Z", custom), [[], []]);
+  // The flags' switches: the challenges' takes the rest with it, the island's is its own.
+  const off = (flag) => season11({}, { season4Flags: { overrides: { [flag]: "off" } } });
+  assert.deepEqual(on("2019-10-30T00:00:00Z", off(lteFortnitemares2019)), [[], curse]);
+  assert.deepEqual(on("2019-10-30T00:00:00Z", off(halloween2019)), [[lteFortnitemares2019, fortnitemares2019CalendarEvent], curse]);
+  assert.deepEqual(on("2019-10-30T00:00:00Z", { mode: "off" }), [[], []]);
+});
+
+test("11.10's admin card: on as the build ran it, Start now, Off; its lobby and shop background follow", () => {
+  assert.deepEqual(eventCard("fortnitemares2019").ranges, [[9901083, 9901083]]);
+  const now = at("2026-12-04T12:00:00Z");
+  const card = (config) => eventSchedules({ now, config, dated: datedFlagsStatus(now.getTime(), () => Date.parse("2019-10-20T00:00:00Z"), config) }).find(({ id }) => id === "fortnitemares2019");
+  assert.deepEqual([card(season11()).mode, card(season11()).state.tone], ["build", "on"]);
+  const started = scheduleEventPatch({ event: "fortnitemares2019", mode: "now" }, season11(), now);
+  assert.equal(card(season11(started.patch.datedFlags)).state.tone, "on");
+  assert.equal(card(season11({ fortnitemares2019: { mode: "off" } })).state.tone, "off");
+  const stage = (config, build = v1110) => withConfig(config, () => dynamicBackgroundsFor(build, now).backgrounds.backgrounds.map(({ stage: own }) => own));
+  assert.deepEqual(stage(season11()), ["fortnitemares", "fortnitemares"]);
+  assert.deepEqual(stage(season11({ fortnitemares2019: { mode: "off" } })), ["season11", "season11"]);
+  assert.deepEqual(stage(season11(), v1101), ["season11", "season11"]);
+});
+
+// 11.10's loot tables are Fortnitemares': the Pumpkin Launcher in the Rocket Launcher's place, and the island's fiends on.
+test("11.10's hotfix: nothing while Fortnitemares is on, the Rocket Launcher back and no fiends without it, the Harpoon Gun from 5 November", () => {
+  const rows = (iso, config, build = v1110) => withConfig(config, () => fortnitemares2019Rows(build, at(iso)));
+  assert.deepEqual(rows("2019-10-30T00:00:00Z", season11()), []);
+  const after = rows("2019-10-30T00:00:00Z", season11({ fortnitemares2019: { mode: "off" } }));
+  assert.deepEqual(after[0], { table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.FrogStalker.Enabled", column: "0", value: 0 });
+  const value = (list, row) => list.find((entry) => entry.row === `WorldList.${row}`)?.value;
+  assert.deepEqual([value(after, "ApolloLoot.Weapon.Rocket.04"), value(after, "ApolloLoot.Weapon.Rocket.01")], [0, 0.7]);
+  const harpoon = rows("2019-11-05T14:00:00Z", season11());
+  assert.deepEqual(harpoon.map(({ row, value: weight }) => [row, weight]), [["WorldList.AthenaHighConsumables.53", 0.3], ["WorldList.AthenaSupplyDropConsumables.48", 0.3],
+    ["WorldList.AthenaConsumables.43", 0.3]]);
+  assert.deepEqual(rows("2019-11-06T00:00:00Z", season11({ harpoonGun1110: { mode: "off" } })), []);
+  assert.deepEqual(rows("2019-11-06T00:00:00Z", season11({ fortnitemares2019: { mode: "off" } }), v1101), []);
+});
+
+test("The Storm King, The Combine and Gun Fright: their tiles, teams, switches and Original dates", () => {
+  const solo = (ids, settings, iso = "2019-10-30T12:00:00Z", build = v1110) => withConfig(season11(), () => inBuild(build, () => ids.map((id) => ltmOn(id, build, settings, at(iso)))));
+  const modes = ["stormKing", "theCombineHalloween"];
+  assert.deepEqual(solo(modes, {}), [true, true], "on by default");
+  assert.deepEqual(solo(modes, { matchmakingModes: { stormKing: false } }), [false, true]);
+  assert.deepEqual(solo(modes, {}, undefined, v1101), [false, false]);
+  for (const [iso, expected] of [["2019-10-28T12:00:00Z", false], ["2019-10-29T12:00:00Z", true], ["2019-11-05T12:00:00Z", true], ["2019-11-05T15:00:00Z", false]]) {
+    assert.deepEqual(solo(modes, { ltmOriginalDates: true }, iso), [expected, expected], iso);
+  }
+  assert.deepEqual(playlistTeamsOf("9901083:0:NAE:playlist_dadbro_squads", v1110), { maxTeamCount: 1, maxTeamSize: 16, maxSquadSize: 4 });
+  assert.deepEqual(playlistTeamsOf("9901083:0:NAE:playlist_crucible_solo", v1110), { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 });
+  const lobby = withConfig(season11(), () => inBuild(v1110, () => ltmFrontEndPlaylists(v1110, {}, at("2019-10-30T12:00:00Z")))).map(({ name, enabled }) => (enabled ? name : null));
+  for (const name of ["Playlist_DADBRO_Squads", "Playlist_Crucible_Solo", "Playlist_Respawn_24"]) assert.ok(lobby.includes(name), name);
+  // Gun Fright is BluDrive's island: offered once an admin sets an imported island's code for it.
+  const gunFright = creativeIslandLtms1110[0];
+  assert.deepEqual([gunFright.playlistName, gunFright.playlistTeams], ["Playlist_Creative_Hyena_G", { maxTeamCount: 2, maxTeamSize: 2, maxSquadSize: 2 }]);
+  assert.deepEqual(solo([gunFright.id], { matchmakingModes: { [gunFright.id]: true } }), [false]);
+  assert.deepEqual(solo([gunFright.id], { matchmakingModes: { [gunFright.id]: true }, creativeLtmIslands: { Playlist_Creative_Hyena_G: ["1234-5678-9012"] } }), [true]);
+  assert.match(epicPlaylistImageOf("Playlist_DADBRO_Squads", v1110), /11BR_LTM_ModeTile/);
+  assert.match(epicPlaylistImageOf("Playlist_Creative_Hyena_G", v1110), /GunFright/);
+});
+
+test("The Fortnitemares challenges: the Storm Sail for beating the Storm King, his banner and spray, the loading screen for all six", () => {
+  withConfig(season11(), () => withStore((on) => {
+    on(v1110, (session) => {
+      athenaQuestLogin(session);
+      const items = () => Object.values(session.profile("athena").profile.items).map(({ templateId }) => templateId.toLowerCase());
+      for (const bundle of ["challengebundle:questbundle_event_s11_fnm", "challengebundle:questbundle_event_hyena"]) assert.ok(items().includes(bundle), bundle);
+      assert.equal(items().includes("challengebundle:questbundle_style_phantom"), false, "the Wrath Challenges are the outfit's owners'");
+      recordMatchProgress(session, 1069, { place: 2, kills: 0, maxTeamSize: 16 });
+      assert.equal(items().includes("athenaglider:umbrella_storm"), false);
+      recordMatchProgress(session, 2, { place: 1, kills: 0, maxTeamSize: 1 });
+      assert.equal(items().includes("athenaglider:umbrella_storm"), false, "a solo win isn't the Storm King");
+      recordMatchProgress(session, 1069, { place: 1, kills: 0, maxTeamSize: 16 });
+      assert.ok(items().includes("athenaglider:umbrella_storm"));
+      for (const [statName, count] of [["fortnitemares_br_damage_dadbro_ws", 10000], ["fortnitemares_br_revive_players_during_dadbro", 3],
+        ["fortnitemares_br_destroy_haunted_items", 5], ["fortnitemares_br_unhide_near_enemy", 1], ["fortnitemares_br_search_chests_farm", 1],
+        ["fortnitemares_br_search_chests_forest", 1]]) advanceAthenaObjectives(session, [{ statName, count }]);
+      assert.ok(items().includes("athenadance:spid_176_storm"));
+      assert.equal(items().includes("athenaloadingscreen:lsid_207_fortnitemares"), false, "five of six");
+      advanceAthenaObjectives(session, [{ statName: "fortnitemares_br_search_chests_ghosttown", count: 1 }]);
+      assert.ok(items().includes("athenaloadingscreen:lsid_207_fortnitemares"));
+      assert.ok(Object.values(session.profile("profile0").profile.items).some(({ templateId }) => templateId === "HomebaseBannerIcon:Storm"));
+      // Creative Curse: a style of the Back Board, which it gives to whoever lacks it.
+      for (const [statName, count] of [["hyena_eliminate_g", 7], ["hyena_damage_ar_g", 500], ["hyena_pistol_sr_g", 300]]) advanceAthenaObjectives(session, [{ statName, count }]);
+      const board = Object.values(session.profile("athena").profile.items).find(({ templateId }) => templateId.toLowerCase() === "athenabackpack:bid_278_vigilanteboard");
+      assert.ok(board?.attributes.variants.some(({ owned }) => owned.length), "the Back Board with a style");
+      grantCosmetic(session, "AthenaCharacter:cid_599_athena_commando_m_phantom");
+      athenaQuestLogin(session);
+      assert.ok(items().includes("challengebundle:questbundle_style_phantom"));
+    });
+  }));
+});
+
+test("Creative Curse's later challenges come a day and two after its start by Epic's dates, all at once as the build ran it", () => {
+  const day = (iso, config) => withConfig(config, () => creativeCurseDay(at(iso), v1110));
+  assert.equal(day("2019-10-30T00:00:00Z", season11()), Infinity);
+  const dates = season11({ creativeCurse2019: { mode: "dates" } });
+  assert.deepEqual(["2019-10-28T00:00:00Z", "2019-10-29T12:00:00Z", "2019-10-30T12:00:00Z", "2019-10-31T12:00:00Z"].map((iso) => day(iso, dates)), [null, 0, 1, 2]);
+});
+
+test("11.10's item shop from 29 October to 4 November 2019: its own cosmetics, Update v11.10's shop of the day, the Cryptic Curse Bundle", () => {
+  const shop = { mode: "fnbr", seasonStarts: { 11: "2019-10-15" } };
+  const sold = (day, build = v1110) => inBuild(build, () => Object.values(itemShopOffers(at(`${day}T12:00:00Z`), shop)).flat());
+  const ids = (day, build) => sold(day, build).map(({ templateId }) => templateId);
+  const wrath = "AthenaCharacter:cid_599_athena_commando_m_phantom";
+  for (const day of ["2019-10-29", "2019-10-30", "2019-11-04"]) {
+    const bundle = sold(day).find(({ templateId }) => templateId === wrath);
+    assert.deepEqual([bundle.title, bundle.price, bundle.itemGrants.map(({ templateId }) => templateId)],
+      ["Cryptic Curse Bundle", 1600, [wrath, "AthenaBackpack:bid_395_phantom", "AthenaPickaxe:pickaxe_id_305_phantom1h"]], day);
+    assert.match(bundle.displayAssetPath, /DA_Featured_CrypticCurseBundle/);
+    assert.equal(ids(day, v1101).includes(wrath), false, "not on 11.01");
+  }
+  assert.ok(ids("2019-10-29").includes("AthenaPickaxe:pickaxe_id_309_storm"), "the Storm King Fist");
+  assert.equal(ids("2019-10-29", v1101).some((id) => /cid_56\d|pickaxe_id_309/.test(id)), false);
+  assert.ok(["2019-10-31", "2019-11-01", "2019-11-02", "2019-11-03"].every((day) => ids(day).length >= 13));
+});
+
+test("The Season 11 starter pack is The Wavebreaker Pack; The Final Reckoning Pack and the Darkfire Bundle on their days", () => {
+  const offered = (iso, build) => withConfig(season11(), () => inBuild(build, () => currencyOffers("a1110000000000000000000000000001", { stats: { attributes: {} } }, at(iso))))
+    .filter(({ offerId }) => /^core_(starter|bundle)/.test(offerId)).map(({ offerId }) => offerId);
+  assert.deepEqual(offered("2019-10-20T00:00:00Z", v1101), ["core_starter_br_s11"]);
+  assert.deepEqual(offered("2019-10-30T00:00:00Z", v1110), ["core_starter_br_s11", "core_bundle_br_finalreckoning"]);
+  assert.deepEqual(offered("2019-11-06T00:00:00Z", v1110), ["core_starter_br_s11", "core_bundle_br_finalreckoning", "core_bundle_br_darkfire"]);
+  assert.deepEqual(offered("2019-11-12T00:00:00Z", v1101), ["core_starter_br_s11"]);
+  assert.deepEqual(offered("2019-10-30T00:00:00Z", v1100), ["core_starter_br_s11"]);
+  const offer = withConfig(season11(), () => inBuild(v1110, () => currencyOffers("a1110000000000000000000000000001", { stats: { attributes: {} } }, at("2019-10-30T00:00:00Z"))))
+    .find(({ offerId }) => offerId === "core_starter_br_s11");
+  assert.deepEqual([offer.title, offer.metaInfo, offer.displayAssetPath], ["The Wavebreaker Pack", { MtxQuantity: "600", MtxBonus: "100" },
+    "/Game/Catalog/DisplayAssets/DA_Featured_BulletBlueF_Bundle.DA_Featured_BulletBlueF_Bundle"]);
+  // Buying each gives its cosmetics, and V-Bucks from the starter pack alone.
+  withConfig(season11(), () => withStore((on) => on(v1110, (session) => {
+    const bought = (offerId) => grantRealMoneyOffer(session, findRealMoneyOffer(offerId)).map(({ templateId }) => templateId.split(":")[0]);
+    assert.deepEqual(bought("core_starter_br_s11").sort(), ["AthenaBackpack", "AthenaCharacter", "AthenaPickaxe", "Currency", "Currency"]);
+    assert.deepEqual(bought("core_bundle_br_finalreckoning").sort(), [...Array(3).fill("AthenaBackpack"), ...Array(3).fill("AthenaCharacter")]);
+    assert.equal(bought("core_bundle_br_darkfire").length, 13);
+  })));
+});
+
 test("11.10 answers its login: the timeline, the content page, the hotfix, the catalog, the profiles, the world, the friends", async () => {
   const backend = await startBackend();
   try {
@@ -172,7 +334,7 @@ test("11.10 answers its login: the timeline, the content page, the hotfix, the c
     const go = (method, urlPath, body) => send({ host: "127.0.0.1", port: backend.port, method, path: urlPath, headers }, body ? JSON.stringify(body) : undefined);
     const { state, activeEvents } = (await go("GET", "/fortnite/api/calendar/v1/timeline")).body.channels["client-events"].states[0];
     assert.deepEqual([state.seasonNumber, state.seasonTemplateId], [11, "AthenaSeason:athenaseason11"]);
-    for (const flag of [lobbySeason11, season11Fortnitemares1]) assert.ok(activeEvents.some(({ eventType }) => eventType === flag), flag);
+    for (const flag of [lobbySeason11, season11Fortnitemares1, ...island, ...curse]) assert.ok(activeEvents.some(({ eventType }) => eventType === flag), flag);
     const options = await go("GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini");
     for (const line of ["bEnableApolloIntro=true", "bShowFeatsOnClient=true"]) assert.ok(String(options.body).split("\r\n").includes(line), line);
     assert.equal((await go("GET", "/content/api/pages/fortnite-game")).status, 200);
@@ -185,6 +347,15 @@ test("11.10 answers its login: the timeline, the content page, the hotfix, the c
     for (const route of [`/friends/api/v1/${player.accountId}/summary`, `/friends/api/v1/${player.accountId}/blocklist`,
       `/friends/api/v1/${player.accountId}/recent/Fortnite`, `/friends/api/v1/${player.accountId}/settings`,
       `/presence/api/v1/Fortnite/${player.accountId}/last-online`]) assert.equal((await go("GET", route)).status, 200, route);
+    // The loot and fiends follow the admin's switch in the hotfix, for the game and the gameserver alike.
+    const rocketLauncher = "+DataTable=/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client;RowUpdate;WorldList.ApolloLoot.Weapon.Rocket.01;Weight;0.7";
+    const game = async () => String((await go("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).body).split("\r\n");
+    assert.equal((await game()).includes(rocketLauncher), false);
+    assert.equal((await go("POST", "/admin/api/events/dated-flags", { event: "fortnitemares2019", mode: "off" })).status, 200);
+    assert.ok((await game()).includes(rocketLauncher));
+    assert.ok((await game()).includes("+CurveTable=/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData;RowUpdate;Default.FrogStalker.Enabled;0;0"));
+    const after = (await go("GET", "/fortnite/api/calendar/v1/timeline")).body.channels["client-events"].states[0].activeEvents.map(({ eventType }) => eventType);
+    assert.equal(after.includes(halloween2019), false);
     assert.throws(() => backend.unknownLog(v1110), "no request went unanswered");
   } finally {
     backend.close();
