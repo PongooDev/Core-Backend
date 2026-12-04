@@ -60,6 +60,7 @@ import { eulaRoutes } from "./services/eulatracking/agreements.js";
 import { contentControlsRoutes } from "./services/contentcontrols/users.js";
 import { socialBanRoutes } from "./services/socialban/bans.js";
 import { accessRoutes } from "./services/fortnite/access.js";
+import { distributionPointRoutes } from "./services/launcher/distributionpoints.js";
 import { chatRoutes, generalChatRooms } from "./services/fortnite/chat.js";
 import { linksRoutes } from "./services/links/links.js";
 import { createIslandLinkStore } from "./services/links/islands.js";
@@ -303,6 +304,7 @@ export function createApp(config, context = createContext(config)) {
   app.use(cloudStorageRoutes(context));
   app.use(eulaRoutes(context));
   app.use(accessRoutes(context));
+  app.use(distributionPointRoutes());
   app.use(profileRoutes(context));
   app.use(worldRoutes(context));
   app.use(structureLimitRoutes(context));
