@@ -201,6 +201,64 @@ const redStrikePack = {
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_384_Athena_Commando_M_StreetAssassin", "AthenaBackpack:BID_247_StreetAssassin"]
 };
+// The Wavebreaker Pack is Chapter 2 Season 1's: the Wavebreaker outfit (CID_575_Athena_Commando_F_BulletBlue), the Dry Bag back
+// bling (BID_375_BulletBlueFemale) and the Swell Striker pickaxe (Pickaxe_ID_281_BulletBlueFemale), all Rare, of the Open Water
+// set, with 600 V-Bucks for $4.99, one per account (the Fortnite Wiki's The Wavebreaker Pack, ID BulletBlueF_Bundle, and its Item
+// Shop History: in the store from 29 October 2019, Update v11.10's day and the day after The Red Strike Pack's last, to the
+// season's end and past it). 11.00's (CL-9603448), 11.01's and 11.10's data have the three cosmetics (named Set_05_* there: the
+// names the client shows until Epic's later text) and the pack's own display asset, DA_Featured_BulletBlueF_Bundle. So, as the
+// packs before it, it is offered on every Season 11 build, for the whole season.
+const wavebreakerPack = {
+  ...pack(600, 100, 499),
+  offerId: "core_starter_br_s11",
+  title: "The Wavebreaker Pack",
+  description: "Wavebreaker outfit, Dry Bag back bling, Swell Striker pickaxe and 600 V-Bucks",
+  displayAssetPath: displayAsset("DA_Featured_BulletBlueF_Bundle"),
+  season: 11,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_575_Athena_Commando_F_BulletBlue", "AthenaBackpack:BID_375_BulletBlueFemale",
+    "AthenaPickaxe:Pickaxe_ID_281_BulletBlueFemale"]
+};
+// The Final Reckoning Pack (Update v11.10's "Want more fright in your life?"): the Catrina, Willow and Blacklight outfits
+// (CID_585_Athena_Commando_F_FlowerSkeleton, CID_601_Athena_Commando_F_PaleSpooky, CID_603_Athena_Commando_M_SpookyNeon) with their
+// back blings Mourning Glory, Dolly and Indigo Wings (BID_386, BID_398, BID_399), no V-Bucks, for $17.99 (the Fortnite Wiki's Item
+// Shop History: each day from 24 October to 10 November 2019). 11.01's (CL-9728272) data is the first with them and
+// DA_Featured_FinalReckoningBundle. 🟡 Core sells it once per account, as its other packs.
+const finalReckoningPack = {
+  ...pack(0, 0, 1799),
+  offerId: "core_bundle_br_finalreckoning",
+  title: "The Final Reckoning Pack",
+  description: "Catrina, Willow and Blacklight outfits, and the Mourning Glory, Dolly and Indigo Wings back blings",
+  displayAssetPath: displayAsset("DA_Featured_FinalReckoningBundle"),
+  metaInfo: {},
+  season: 11,
+  sold: [{ season: 11, from: Date.UTC(2019, 9, 24), until: Date.UTC(2019, 10, 11) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_585_Athena_Commando_F_FlowerSkeleton", "AthenaCharacter:CID_601_Athena_Commando_F_PaleSpooky",
+    "AthenaCharacter:CID_603_Athena_Commando_M_SpookyNeon", "AthenaBackpack:BID_386_FlowerSkeletonFemale",
+    "AthenaBackpack:BID_398_PaleSpooky", "AthenaBackpack:BID_399_SpookyNeon"]
+};
+// The Darkfire Bundle: 11.10's (CL-9901083) paks are the first with DA_Featured_DarkFireBundle, and the store had it from 5
+// November 2019, the day of 11.10's content update, to 20 January 2020 for $29.99 (the Fortnite Wiki's Item Shop History and
+// Darkfire Bundle): the Dark Power Chord, Molten Omen and Shadow Ark outfits, each with its back bling, pickaxe and wrap, and the
+// Unification emote (EID_DarkFireLegends).
+const darkfireBundle = {
+  ...pack(0, 0, 2999),
+  offerId: "core_bundle_br_darkfire",
+  title: "Darkfire Bundle",
+  description: "Dark Power Chord, Molten Omen and Shadow Ark outfits with their back blings, pickaxes and wraps, and the Unification emote",
+  displayAssetPath: displayAsset("DA_Featured_DarkFireBundle"),
+  metaInfo: {},
+  season: 11,
+  firstBuild: 9901083,
+  sold: [{ season: 11, from: Date.UTC(2019, 10, 5), until: Date.UTC(2020, 0, 21) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_574_Athena_Commando_F_CubeRockerPunk", "AthenaCharacter:CID_517_Athena_Commando_M_DarkEagleFire",
+    "AthenaCharacter:CID_510_Athena_Commando_F_AngelEclipse", "AthenaBackpack:BID_374_CubeRockerPunk_Female", "AthenaBackpack:BID_347_DarkEagleFire",
+    "AthenaBackpack:BID_341_AngelEclipse", "AthenaPickaxe:Pickaxe_ID_258_RockerPunkCube1H", "AthenaPickaxe:Pickaxe_ID_261_DarkEagleFire1H",
+    "AthenaPickaxe:Pickaxe_ID_260_AngelEclipse1H", "AthenaItemWrap:Wrap_127_FragmentedGlow", "AthenaItemWrap:Wrap_129_FragmentedGlowFire",
+    "AthenaItemWrap:Wrap_128_FragmentedGlowEclipse", "AthenaDance:EID_DarkFireLegends"]
+};
 // The Deep Freeze Bundle (Core-Backend #356) is a Season 6 real-money pack: the Frostbite outfit
 // (CID_261_Athena_Commando_M_RaptorArcticCamo), the Freezing Point back bling (BID_142_RaptorArcticCamo), the Chill-Axe
 // pickaxe (Pickaxe_ID_097_RaptorArcticCamo) and the Cold Front glider (Glider_ID_074_RaptorArcticCamo) with 1,000 V-Bucks
@@ -256,7 +314,8 @@ const foundersPackOffer = (from, to) => {
 const foundersPackOffers = foundersOnSale.flatMap((to) => [0, 1, 2, 3].filter((from) => from < to).map((from) => foundersPackOffer(from, to)));
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
-  wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, redStrikePack, deepFreezeBundle, ...foundersPackOffers];
+  wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, redStrikePack, wavebreakerPack, deepFreezeBundle,
+  finalReckoningPack, darkfireBundle, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
@@ -291,6 +350,7 @@ export const purchaseCount = (profile0, offerId) => profile0?.stats?.attributes?
 const hasCosmetics = (offer) => (offer.cosmetics ?? []).every((templateId) => lockerCosmeticId(templateId));
 const onSale = (offer, now) => {
   if (!offer.season) return true;
+  if (offer.firstBuild && Number(currentBuild()) < offer.firstBuild) return false;
   if (!namesAthenaBuild()) return false;
   const season = seasonNumber();
   return (offer.sold ?? [{ season: offer.season }]).some((window) => {
@@ -320,9 +380,9 @@ export function offerBlocked(offer, profile0) {
 
 // The CurrencyStorefront's offers for the account (store/catalog.js offerJson); none before 1.8 or without an account.
 // profile0: the account's, for the offers it can buy once.
-export function currencyOffers(accountId, profile0) {
+export function currencyOffers(accountId, profile0, now = new Date()) {
   if (!hasCurrencyStore() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => !offer.foundersEdition && isOffered(offer, profile0)).map((offer) => catalogEntry(offer, accountId));
+  return realMoneyOffers.filter((offer) => !offer.foundersEdition && isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
 }
 
 // The FoundersPack storefront's offers for the account: the founder's packs on sale (5.0 and later), none without one.

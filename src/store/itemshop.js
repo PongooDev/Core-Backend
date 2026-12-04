@@ -235,8 +235,10 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // Wavebreaker sets, placeholders in its data, matched by their assets); the later updates' (Fortnitemares 2019, the Star
 // Wars Shop, Winterfest...) wait for their builds' data. 11.01 (CL-9728272) adds 102 of the pages' items its data has (Teef and
 // Jawbreaker, Delirium, Chaos Agent, Big Mouth, Dark Rex and Dark Tricera Ops, the eight Dead Ball outfits, Zombified, Goo
-// Glider...), 1,585 of the 2,092; 11.00 is served only those its own data has, as before. The Cryptic Curse Bundle (Wrath,
-// with its challenges) is a bundle, and the Final Reckoning Pack's outfits are real money's: neither is in the shop.
+// Glider...), 1,585 of the 2,092; 11.00 is served only those its own data has, as before. 11.10 (CL-9901083) adds 74 more
+// (Haze, Deadeye, Hemlock, The Brat, Peely Bone, Trench Raider, Surf Rider, Bushranger, Riley, the Storm King Fist and music...),
+// 1,659 of the 2,092, and the Cryptic Curse Bundle (shopBundles). The Final Reckoning Pack's outfits are real money's
+// (store/currency.js), not in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
@@ -537,7 +539,9 @@ export function shopDay(now = new Date(), overrideConfig = null, season = season
   const rotationHour = Math.max(0, Math.min(23, Number(config?.rotationHour ?? 0)));
   const adjustedTime = now.getTime() - rotationHour * 60 * 60 * 1000;
   const days = Math.floor((adjustedTime - firstDay) / dayMs);
-  return history[((days % history.length) + history.length) % history.length];
+  const day = history[((days % history.length) + history.length) % history.length];
+  // A day an update changed the shop on (29 October 2019, Update v11.10): the update's shop on its build and later.
+  return day.update && Number(currentBuild()) >= day.update.firstBuild ? { ...day, featured: day.update.featured, daily: day.update.daily } : day;
 }
 
 // When the shop next changes: the next rotation hour UTC.
@@ -820,8 +824,30 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_595_athena_commando_f_soccerzombiec": "AthenaBackpack:bid_391_soccerzombiefemale",
   "AthenaCharacter:cid_596_athena_commando_f_soccerzombied": "AthenaBackpack:bid_391_soccerzombiefemale",
   "AthenaCharacter:cid_597_athena_commando_m_freak": "AthenaBackpack:bid_392_freak",
-  "AthenaCharacter:cid_598_athena_commando_m_mastermind": "AthenaBackpack:bid_394_mastermind"
+  "AthenaCharacter:cid_598_athena_commando_m_mastermind": "AthenaBackpack:bid_394_mastermind",
+  // 11.10's (CL-9901083), as its back bling names pair them.
+  "AthenaCharacter:cid_586_athena_commando_f_punkdevil": "AthenaBackpack:bid_387_punkdevil",
+  "AthenaCharacter:cid_600_athena_commando_m_skeletonhunter": "AthenaBackpack:bid_397_skeletonhunter",
+  "AthenaCharacter:cid_606_athena_commando_f_jetski": "AthenaBackpack:bid_403_jetskifemale",
+  "AthenaCharacter:cid_607_athena_commando_m_jetski": "AthenaBackpack:bid_404_jetskimale",
+  "AthenaCharacter:cid_608_athena_commando_f_modernwitch": "AthenaBackpack:bid_405_modernwitch",
+  "AthenaCharacter:cid_609_athena_commando_m_submariner": "AthenaBackpack:bid_406_submariner",
+  "AthenaCharacter:cid_611_athena_commando_m_weepingwoods": "AthenaBackpack:bid_408_weepingwoods",
+  "AthenaCharacter:cid_612_athena_commando_f_streetopspink": "AthenaBackpack:bid_409_streetopspink"
 };
+
+// The shop's bundles for V-Bucks, by the outfit the history lists them under. 11.10's Cryptic Curse Bundle (Update v11.10: "Get
+// the Wrath Outfit and Time Keeper Back Bling instantly and complete Challenges to unlock style options!"): the Fortnite Wiki's
+// 1,600 V-Bucks with Cursed Claw, on 29 and 30 October and 4 November 2019 ("Pickaxe Included!" from the second day; 🟡 whoever
+// bought it on the first has it too, so it always comes with it). Its tile is 11.10's DA_Featured_CrypticCurseBundle. The Wrath
+// Challenges (BundleSchedule_Styles_Phantom) come with the outfit, as other shop outfits' (profiles/challenges.js styleSchedules).
+// 11.01's data has the outfit, but not its challenges: it isn't sold there.
+export const shopBundles = {
+  "AthenaCharacter:cid_599_athena_commando_m_phantom": { title: "Cryptic Curse Bundle", firstBuild: 9901083,
+    items: ["AthenaBackpack:bid_395_phantom", "AthenaPickaxe:pickaxe_id_305_phantom1h"],
+    displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_CrypticCurseBundle.DA_Featured_CrypticCurseBundle" }
+};
+const bundleSold = (templateId) => !shopBundles[templateId] || Number(currentBuild()) >= shopBundles[templateId].firstBuild;
 
 // The day's offers by storefront, those the requesting build has the cosmetic for. From the season's history and the random
 // shop never a cosmetic Epic's shop didn't sell (profiles/athena.js isNonShopCosmetic): any season's Battle Pass rewards,
@@ -836,20 +862,21 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   const sells = custom ? customSellable : sellable;
 
   const toOffers = (entries, featured = false) => entries
-    .filter(([templateId]) => sells(templateId, cosmetics[templateId]))
+    .filter(([templateId]) => sells(templateId, cosmetics[templateId]) && (custom || bundleSold(templateId)))
     .map(([templateId, price, tile]) => {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
-      const backBling = bundledBackBlings[templateId];
+      const bundle = bundleSold(templateId) ? shopBundles[templateId] : undefined;
+      const extras = (bundle?.items ?? [bundledBackBlings[templateId]]).filter((id) => id && cosmetics[id]);
       return {
-        ...(backBling && cosmetics[backBling] ? { itemGrants: [{ templateId, quantity: 1 }, { templateId: backBling, quantity: 1 }] } : {}),
+        ...(extras.length ? { itemGrants: [templateId, ...extras].map((id) => ({ templateId: id, quantity: 1 })) } : {}),
         offerId: offerIdOf(templateId),
         templateId,
-        title: cosmetic.name.trim(),
+        title: bundle?.title ?? cosmetic.name.trim(),
         currencyType: "MtxCurrency",
         currencySubType: "",
         price: validPrice,
-        displayAssetPath: featured ? featuredDisplayAsset(templateId) : "",
+        displayAssetPath: featured ? bundle?.displayAsset ?? featuredDisplayAsset(templateId) : "",
         athena: true,
         ...tileOf(tile)
       };
