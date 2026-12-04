@@ -9,6 +9,7 @@ import { grant, itemEvent } from "../../../profiles/progress.js";
 import { findOffer } from "../../../store/catalog.js";
 import { buyBattlePassGiftToken } from "../../../store/gifting.js";
 import { payCreator } from "../../../store/creatorpayouts.js";
+import { offerOwned, offerPriceFor } from "../../../store/itemshop.js";
 import { hasRefunds, recordPurchase } from "../../../store/refunds.js";
 import { dailyLimitOf, dailyPurchases, recordDailyPurchase } from "../../../store/dailylimit.js";
 import { eventPurchases, recordEventPurchase } from "../../../store/eventstore.js";
@@ -52,8 +53,15 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
     const priceName = offer.currencyType === "GameItem" ? offer.currencySubType : "V-Bucks";
     throw new McpError("errors.com.epicgames.common.invalid_parameter", `${offerId} is sold for ${priceName}`);
   }
-  const total = offer.price * purchaseQuantity;
-  if (Number.isInteger(expectedPrice) && expectedPrice !== total && expectedPrice !== offer.price) {
+  // A custom shop's bundle costs what the player's missing items do (store/itemshop.js offerPriceFor).
+  const owns = (templateId) => ownsCosmetic(session, templateId);
+  if (offer.athena && offerOwned(offer, owns)) {
+    throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", offer.bundleItems && !offer.dynamicBundle
+      ? `You already own something in ${offer.title}` : `You already own ${offer.title}`);
+  }
+  const price = offerPriceFor(offer, owns);
+  const total = price * purchaseQuantity;
+  if (Number.isInteger(expectedPrice) && expectedPrice !== total && expectedPrice !== price) {
     throw new McpError("errors.com.epicgames.modules.gamesubcatalog.price_mismatch", `The price is ${total}, not ${expectedPrice}`);
   }
 
@@ -105,9 +113,6 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
   // the balance 1.8's store shows, and goes to the athena profile's locker.
   if (offer.athena) {
     if (purchaseQuantity !== 1) throw new McpError("errors.com.epicgames.common.invalid_parameter", `Can't buy ${purchaseQuantity} of ${offer.title}`);
-    if (ownsCosmetic(session, offer.templateId)) {
-      throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", `You already own ${offer.title}`);
-    }
     // A Season Shop offer (store/seasonshop.js) unlocks at its season level, the athena profile's level, as the client
     // locks it.
     const level = session.profile("athena").profile.stats.attributes.level ?? 1;
@@ -117,7 +122,8 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
     }
     const spent = spendMtx(tracker, total);
     const before = new Set(Object.keys(session.profile("athena").profile.items));
-    const item = grantCosmetic(session, offer.templateId);
+    // A bundle's first item may be owned already (store/itemshop.js offerOwned).
+    const item = owns(offer.templateId) ? null : grantCosmetic(session, offer.templateId);
     // An outfit sold with its back bling (store/itemshop.js bundledBackBlings) gives that too, unless it is owned.
     const extras = (offer.itemGrants ?? []).slice(1).filter(({ templateId }) => !ownsCosmetic(session, templateId))
       .map(({ templateId }) => grantCosmetic(session, templateId)).filter(Boolean);

@@ -12,7 +12,7 @@ import { inProfileSeason, isBattleStars, lastTier, profileSeason } from "../../p
 import { openSession } from "../../profiles/session.js";
 import { maxLevel, xpForLevel } from "../../profiles/xp.js";
 import { cosmeticImageUrl, showItemImages } from "./images.js";
-import { hasItemShop, itemShopOffers, nextRotation } from "../../store/itemshop.js";
+import { hasItemShop, itemShopOffers, nextRotation, offerOwned, offerPriceFor } from "../../store/itemshop.js";
 
 // What the portal's My account page shows a signed-in player of their own account (Core-Backend #249), read-only and
 // from the profiles the game itself reads, as the build the account last played sees them (account.lastBuild, noted at
@@ -158,8 +158,9 @@ function shopOf(athena, now, images) {
   const offers = itemShopOffers(now);
   // Regional editions of an outfit ("Alpine Ace (USA)") sell in their own country only: the page lists the outfit once.
   const regional = (offer, entries) => /^(.+) \([A-Z]{3}\)$/.test(offer.title) && entries.some(({ title }) => title === offer.title.replace(/ \([A-Z]{3}\)$/, ""));
+  const owns = (templateId) => Boolean(athena && templateId && findItem(athena, templateId));
   const list = (entries) => entries.filter((offer) => !regional(offer, entries)).map((offer) => ({
-    title: offer.title, price: offer.price, owned: Boolean(athena && offer.templateId && findItem(athena, offer.templateId)),
+    title: offer.title, price: offerOwned(offer, owns) ? offer.price : offerPriceFor(offer, owns), owned: offerOwned(offer, owns),
     rarity: athenaCosmetics()[offer.templateId]?.rarity ?? null, image: cosmeticImageUrl(offer.templateId, { enabled: images })
   }));
   const featured = list(offers.BRWeeklyStorefront ?? []);

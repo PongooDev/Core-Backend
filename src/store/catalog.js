@@ -22,7 +22,7 @@ import { perBuild } from "../gamedata/read.js";
 import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront } from "./currency.js";
 import { eventStoreOffers } from "./eventstore.js";
 import { battlePassGiftOffers, giftInfoOf, offerGiftingOn } from "./gifting.js";
-import { itemShopOffers } from "./itemshop.js";
+import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
 import { seasonShopOffers, seasonStorefront } from "./seasonshop.js";
 
@@ -237,14 +237,17 @@ const allOffers = () => {
 // OfferSet puts in ShortDescriptionText under the name; all three come localized from the game's own text.
 function offerJson(offer, sortPriority) {
   const { offerId, templateId, currencyType, currencySubType, price } = offer;
-  const title = offer.athena || offer.stwEventStore ? "" : offer.title;
+  // A custom shop's bundle has its own title (store/itemshop.js bundleOffer).
+  const title = offer.shownTitle ?? (offer.athena || offer.stwEventStore ? "" : offer.title);
   return {
     offerId,
     // A Battle Pass offer's (battlepass/season2.js), as Epic's catalog named its offers.
     ...(offer.devName ? { devName: offer.devName } : {}),
-    offerType: "StaticPrice",
+    offerType: offer.dynamicBundle ? "DynamicBundle" : "StaticPrice",
+    ...(offer.dynamicBundle ? { dynamicBundleInfo: dynamicBundleInfo(offer) } : {}),
     // An offer with a regularPrice above its price shows it struck through (the Battle Pass's 1,800, Epic's PercentOff).
-    prices: [{ currencyType, currencySubType, regularPrice: offer.regularPrice ?? price, finalPrice: price,
+    // A DynamicBundle's price is its dynamicBundleInfo's: the client takes a listed price before it.
+    prices: offer.dynamicBundle ? [] : [{ currencyType, currencySubType, regularPrice: offer.regularPrice ?? price, finalPrice: price,
       saleType: (offer.regularPrice ?? price) > price ? "PercentOff" : "NotOnSale", saleExpiration: "9999-12-31T23:59:59.999Z" }],
     // A Season Shop offer's season level (store/seasonshop.js); an Event Store offer's purchase limit and the tracker
     // that counts it (store/eventstore.js).
@@ -289,6 +292,19 @@ function offerJson(offer, sortPriority) {
     ...(giftInfoOf(offer) ? { giftInfo: giftInfoOf(offer) } : {})
   };
 }
+
+// FCatalogDynamicBundle (store/itemshop.js dynamicBundleBuild): the client prices the bundle by what its player owns.
+const dynamicBundleInfo = ({ bundleItems, currencyType, currencySubType }) => ({
+  discountedBasePrice: 0,
+  regularBasePrice: 0,
+  floorPrice: 0,
+  currencyType,
+  currencySubType,
+  ...(Number(currentBuild()) >= bundleDisplayTypeBuild ? { displayType: "AmountOff" } : {}),
+  bundleItems: bundleItems.map(({ templateId, price, regularPrice }) => ({
+    bCanOwnMultiple: false, regularPrice, discountedPrice: price, alreadyOwnedPriceReduction: price, item: { templateId, quantity: 1 }
+  }))
+});
 
 // From 7.10 a llama tile's art is its offer's display asset: UFortLlamaStoreBase loads every offer's DisplayAssetPath and
 // keeps the object whose path name matches it, cast to UFortCardPackItemDefinition, as the offer info's

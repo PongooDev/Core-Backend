@@ -324,7 +324,8 @@ export function soldCosmeticIds(config = currentShopConfig()) {
     .map((id) => [id.trim().toLowerCase(), id.trim()])).values()];
   return {
     history: listed(...Object.values(seasonHistories).flatMap(({ days }) => days.flatMap((day) => [day.featured, day.daily]))),
-    custom: listed(config?.custom?.featured, config?.custom?.daily)
+    custom: listed(...[config?.custom?.featured, config?.custom?.daily].filter(Array.isArray)
+      .map((list) => list.flatMap((entry) => (Array.isArray(entry) ? [entry[0], ...bundledItemsOf(entry[2])] : [entry]))))
   };
 }
 
@@ -861,6 +862,138 @@ const dayBundles = {
 const entrySold = (templateId, tile) => (tile?.bundle ? Number(currentBuild()) >= (dayBundles[tile.bundle]?.firstBuild ?? Infinity) : bundleSold(templateId));
 const bundleSold = (templateId) => !shopBundles[templateId] || Number(currentBuild()) >= shopBundles[templateId].firstBuild;
 
+// The custom shop's bundles (CoreV2 #913): Epic's and the host's own, each one offer with its own title, all its items granted.
+//
+// Epic's V-Bucks bundles the season histories leave out, and the two above: the Fortnite Wiki's bundle pages (contents) and its
+// Item Shop History pages (the price charged then, and the struck-through one where the tile had it: Major Lazer "25% Off",
+// Archetype "1,000 V-Bucks Off"). firstBuild is the first data build whose paks have the display asset, per the extractor's logs
+// of each build (its "matched to no one cosmetic" list). Hang Time had no asset of its own: its tile is its outfit's.
+// Toy Soldier Wraps' is in 9.20's paks already, but Red Plastic is 10.10's data's first. Major Lazer's Lazer Flex is no item of the
+// list: it is the outfit's built-in emote (profiles/athena.js).
+const displayAssetOf = (name) => `/Game/Catalog/DisplayAssets/${name}.${name}`;
+export const epicBundles = {
+  frozengear: { title: "Frozen Gear Bundle", price: 1000, regularPrice: 2400, firstBuild: 4834550, displayAsset: displayAssetOf("DA_Featured_FrozenItemBundle"),
+    items: ["AthenaPickaxe:pickaxe_id_155_valentinesfrozen", "AthenaPickaxe:pickaxe_id_156_ravenquillfrozen", "AthenaGlider:glider_id_119_reaperfrozen"] },
+  wildcardwraps: { title: "Wild Card Wrap Bundle", price: 600, firstBuild: 5625478, displayAsset: displayAssetOf("DA_Featured_WildCardWrapBundle"),
+    items: ["AthenaItemWrap:wrap_030_heistdiamond", "AthenaItemWrap:wrap_029_heistclub", "AthenaItemWrap:wrap_031_heistheart", "AthenaItemWrap:wrap_032_heistspade"] },
+  beastmodewraps: { title: "Beastmode Wrap Bundle", price: 600, firstBuild: 6058028, displayAsset: displayAssetOf("DA_Featured_MechanimalWrapBundle"),
+    items: ["AthenaItemWrap:wrap_052_rhino", "AthenaItemWrap:wrap_053_jackel", "AthenaItemWrap:wrap_054_jaguar", "AthenaItemWrap:wrap_055_lion"] },
+  hangtime: { title: "Hang Time Bundle", price: 1800, firstBuild: 6639283,
+    items: ["AthenaCharacter:cid_424_athena_commando_m_vigilante", "AthenaCharacter:cid_423_athena_commando_f_painter"] },
+  toysoldierwraps: { title: "Toy Soldier Wraps", price: 400, firstBuild: 7955722, displayAsset: displayAssetOf("DA_Featured_PlasticArmyWrapBundle"),
+    items: ["AthenaItemWrap:wrap_082_plasticarmygreen", "AthenaItemWrap:wrap_083_plasticarmygrey", "AthenaItemWrap:wrap_115_plasticarmyred"] },
+  majorlazer: { title: "Major Lazer Bundle", price: 2475, regularPrice: 3300, firstBuild: 7955722, displayAsset: displayAssetOf("DA_Featured_LasagnaBundle"),
+    items: ["AthenaCharacter:cid_474_athena_commando_m_lasagna", "AthenaBackpack:bid_310_lasagna", "AthenaPickaxe:pickaxe_id_235_lasagna",
+      "AthenaDance:eid_lasagnadance", "AthenaMusicPack:musicpack_027_lasagnadope"] },
+  psycho: { title: "Psycho Bundle", price: 2000, firstBuild: 8456527, displayAsset: displayAssetOf("DA_Featured_BarbequeLarryBundle"),
+    items: ["AthenaCharacter:cid_515_athena_commando_m_barbequelarry", "AthenaBackpack:petcarrier_013_bbqlarry", "AthenaPickaxe:pickaxe_id_265_barbequelarry1h"] },
+  traveler: { title: "Traveler Bundle", price: 1200, firstBuild: 8569414, displayAsset: displayAssetOf("DA_Featured_TravelerBundle"),
+    items: ["AthenaCharacter:cid_535_athena_commando_m_traveler", "AthenaPickaxe:pickaxe_id_275_traveler"] },
+  zonewars: { title: "Zone Wars Bundle", price: 1600, firstBuild: 9380822, displayAsset: displayAssetOf("DA_Featured_FrostMysteryBundle"),
+    items: ["AthenaCharacter:cid_542_athena_commando_f_carbidefrostmystery", "AthenaCharacter:cid_501_athena_commando_m_frostmystery", "AthenaBackpack:bid_332_frostmystery"] },
+  strawstuffedwraps: { title: "Straw Stuffed Wraps", price: 300, firstBuild: 9728272, displayAsset: displayAssetOf("DA_Featured_ScarecrowWrapBundle"),
+    items: ["AthenaItemWrap:wrap_163_scarecrow_female", "AthenaItemWrap:wrap_164_scarecrow_male"] },
+  ...Object.fromEntries([
+    ["crypticcurse", 1600, undefined, "AthenaCharacter:cid_599_athena_commando_m_phantom", shopBundles["AthenaCharacter:cid_599_athena_commando_m_phantom"]],
+    ["modernmilitary", 2200, 3200, "AthenaCharacter:cid_182_athena_commando_m_modernmilitary", dayBundles.modernmilitary]
+  ].map(([key, price, regularPrice, outfit, bundle]) => [key, { ...bundle, price, regularPrice, items: [outfit, ...bundle.items] }]))
+};
+const epicBundleOf = (key) => (typeof key === "string" && Object.hasOwn(epicBundles, key) ? epicBundles[key] : null);
+
+// A host's bundle, a custom entry's third element {own: {id, name, items}}; its first item is the entry's template id.
+export const bundleLimits = { name: 50, minItems: 2, maxItems: 12, maxPrice: 100000 };
+const ownBundleOf = (tile) => {
+  const own = tile?.own;
+  return own && typeof own === "object" && typeof own.id === "string" && /^[a-z0-9]{1,32}$/.test(own.id) && typeof own.name === "string" && own.name.trim()
+    && Array.isArray(own.items) && own.items.length >= bundleLimits.minItems && own.items.every((id) => typeof id === "string") ? own : null;
+};
+const bundledItemsOf = (tile) => ownBundleOf(tile)?.items ?? epicBundleOf(tile?.bundle)?.items ?? [];
+
+// Whether some build's custom shop can sell the cosmetic; its id as the data spells it, else null.
+let customShopIds;
+export function customShopItemId(templateId) {
+  customShopIds ??= new Map(dataBuilds.flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())
+    .filter(([id, cosmetic]) => customSellable(id, cosmetic)).map(([id]) => [id.toLowerCase(), id]))));
+  return customShopIds.get(String(templateId).trim().toLowerCase()) ?? null;
+}
+
+// From 6.20 (CL-4497486) the store sells FCatalogOffer's DynamicBundle offers, which reckon with what the player owns:
+// - the offer info reads DynamicBundleInfo for an offer of type DynamicBundle: GetDynamicBundleItems {TemplateId, Quantity,
+//   bOwned} (first in 6.20's SDK; 6.20 0x2F01480, 11.11 0xFFFF8009C5DD75D0), GetNormalPrice, GetSalePrice and the price sent with
+//   the purchase (6.20 0x956710; 11.11 0xFFFF8009C2AE13F0). The purchase takes a DynamicBundle whatever its prices (6.20 0x10FCD10);
+// - it is owned when none of its items is missing (IsOwned: 6.20 0x111E790, 11.11 0xFFFF8009C3863AF0); a StaticPrice offer as
+//   soon as any one of its grants is held.
+// 6.20's price is the sum of the missing items' discountedPrice; 11.11's adds discountedBasePrice, takes an owned item's
+// alreadyOwnedPriceReduction off its discountedPrice and stops at floorPrice. With a base and floor of 0 and a reduction of the
+// whole discountedPrice both come to the same. 11.01 adds displayType, its tile's "800 V-Bucks Off".
+// Before 6.20 a bundle is a StaticPrice offer of several grants, which a player who has any of them sees as owned.
+// The name, from 1.8 on, is the offer's Title before the display asset's DisplayName and the first item's (11.11
+// 0xFFFF8009C5DDBC00), and with a Title the texts under it are the offer's too, so a bundle sends all three.
+export const dynamicBundleBuild = 4497486;
+export const bundleDisplayTypeBuild = 9728272;
+
+// total split over the weights in whole V-Bucks (50s when total is), the rest to the heaviest.
+function splitPrice(total, weights) {
+  const sum = weights.reduce((a, b) => a + b, 0);
+  const unit = total % 50 === 0 && total >= 100 * weights.length ? 50 : 1;
+  const shares = weights.map((weight) => Math.floor((total * weight) / sum / unit) * unit);
+  shares[weights.indexOf(Math.max(...weights))] += total - shares.reduce((a, b) => a + b, 0);
+  return shares;
+}
+
+// A custom shop's bundle as an offer of the requesting build, or null where it can't be sold: a build without every item, or an
+// Epic bundle before its display asset.
+function bundleOffer([, price, tile], featured) {
+  const own = ownBundleOf(tile);
+  const epic = own ? null : epicBundleOf(tile?.bundle);
+  const cosmetics = athenaCosmetics();
+  const items = own?.items ?? epic?.items;
+  if (!items || Number(currentBuild()) < (epic?.firstBuild ?? 0) || !items.every((id) => customSellable(id, cosmetics[id]))) return null;
+  const weights = items.map((id) => defaultPriceFor(cosmetics[id]));
+  const worth = weights.reduce((a, b) => a + b, 0);
+  const total = Number(price) > 0 ? Number(price) : epic?.price ?? worth;
+  const shares = splitPrice(total, weights);
+  const regular = own ? weights : splitPrice(Math.max(epic.regularPrice ?? total, total), weights);
+  // An outfit sold with its back bling (bundledBackBlings) comes with it here too, as a gift: it counts for no price or ownership.
+  const extras = [...new Set(items.map((id) => bundledBackBlings[id]))].filter((id) => id && cosmetics[id] && !items.includes(id));
+  const names = [...items, ...extras].map((id) => hotfixedName(id, currentBuild()) ?? cosmetics[id].name.trim());
+  const title = own ? own.name.trim() : epic.title;
+  return {
+    offerId: own ? `core_br_own_${own.id}` : `core_br_bundle_${tile.bundle}`,
+    templateId: items[0],
+    itemGrants: [...items, ...extras].map((id) => ({ templateId: id, quantity: 1 })),
+    title,
+    shownTitle: title,
+    shortDescription: "Bundle",
+    description: `Includes ${names.slice(0, -1).join(", ")} and ${names.at(-1)}.`,
+    currencyType: "MtxCurrency",
+    currencySubType: "",
+    price: total,
+    bundleItems: items.map((templateId, i) => ({ templateId, price: shares[i], regularPrice: Math.max(regular[i], shares[i]) })),
+    dynamicBundle: Number(currentBuild()) >= dynamicBundleBuild,
+    displayAssetPath: featured ? epic?.displayAsset ?? items.map(featuredDisplayAsset).find(Boolean) ?? "" : "",
+    athena: true,
+    ...tileOf(tile)
+  };
+}
+
+// Whether a player has an item shop offer, as their client decides it, and what it costs them. owns: (templateId) => boolean.
+export function offerOwned(offer, owns) {
+  if (!offer.bundleItems) return owns(offer.templateId);
+  return offer.dynamicBundle ? offer.bundleItems.every(({ templateId }) => owns(templateId)) : offer.itemGrants.some(({ templateId }) => owns(templateId));
+}
+export const offerPriceFor = (offer, owns) => (offer.dynamicBundle
+  ? offer.bundleItems.filter(({ templateId }) => !owns(templateId)).reduce((sum, { price }) => sum + price, 0) : offer.price);
+
+// Epic's bundles the requesting build can sell, for the panel's picker.
+export function customShopBundles() {
+  const cosmetics = athenaCosmetics();
+  return Object.entries(epicBundles)
+    .filter(([key]) => bundleOffer(["", 0, { bundle: key }], true))
+    .map(([key, { title, price, regularPrice, items, firstBuild }]) => ({ key, name: title, price, regularPrice: regularPrice ?? null, firstBuild,
+      items: items.map((id) => ({ templateId: id, name: hotfixedName(id, currentBuild()) ?? cosmetics[id].name.trim() })) }));
+}
+
 // The day's offers by storefront, those the requesting build has the cosmetic for. From the season's history and the random
 // shop never a cosmetic Epic's shop didn't sell (profiles/athena.js isNonShopCosmetic): any season's Battle Pass rewards,
 // chase rewards, umbrellas, starters (Core-Backend #222). The admin's custom shop sells those too, whatever its host lists
@@ -873,8 +1006,10 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   const custom = config.mode === "custom" && Boolean(config.custom);
   const sells = custom ? customSellable : sellable;
 
-  const toOffers = (entries, featured = false) => entries
-    .filter(([templateId, , tile]) => sells(templateId, cosmetics[templateId]) && (tile?.bundle || !custom ? entrySold(templateId, tile) : true))
+  const isBundle = ([, , tile]) => custom && Boolean(tile?.own || tile?.bundle);
+  const toOffers = (entries, featured = false) => entries.flatMap((entry) => (isBundle(entry) ? bundleOffer(entry, featured) ?? [] : itemOffers([entry], featured)));
+  const itemOffers = (entries, featured) => entries
+    .filter(([templateId, , tile]) => sells(templateId, cosmetics[templateId]) && (custom || entrySold(templateId, tile)))
     .map(([templateId, price, tile]) => {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);

@@ -50,7 +50,7 @@ import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
 import { battleRoyaleBuilds, battleRoyaleSeasons, buildVersions, certBuild, seasonName, seasonVersions, versionOf } from "../builds/detect.js";
 import { contentUpdateStates, defaultContentUpdates } from "../events/contentupdates.js";
-import { cosmeticRarity, cosmeticType, customShopCosmetics, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { bundleLimits, cosmeticRarity, cosmeticType, customShopBundles, customShopCosmetics, customShopItemId, dynamicBundleBuild, epicBundles, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
 import { activeEventFlags, fortnitemares, mutantStorms } from "../events/events.js";
 import { season4FlagsStatus } from "../events/oddities.js";
 import { tomatoRiftStates } from "../events/tomatorift.js";
@@ -1602,8 +1602,14 @@ export function adminRoutes(context) {
     const build = { 1: "3724489", 2: "3807424", 3: "4019403", 4: "4166199", 5: "4363240", 6: "4573279", 7: "5046157" }[s] ?? buildOfSeason(s);
     const offers = inBuild(build, () => itemShopOffers(now, config, s));
     const cosmetics = inBuild(build, () => customShopCosmetics());
+    const bundles = inBuild(build, () => customShopBundles()).map((bundle) => ({ ...bundle, from: versionOf(String(bundle.firstBuild)) }));
+    // What the season's clients make of a bundle (store/itemshop.js dynamicBundleBuild): "static" before 6.20, "dynamic" from it,
+    // "mixed" for Season 6, which has both.
+    const firstSeasonBuild = battleRoyaleBuilds.find((cl) => versionOf(cl) === battleRoyaleSeasons.find((entry) => entry.season === s)?.firstVersion);
+    const bundleSupport = Number(build) < dynamicBundleBuild ? "static" : Number(firstSeasonBuild) < dynamicBundleBuild ? "mixed" : "dynamic";
     const currentDay = shopDay(now, config, s);
-    // Without the day's bundle (store/itemshop.js dayBundles): its entry is the outfit again, which a custom shop would sell twice.
+    // Without the day's bundle (store/itemshop.js dayBundles), whose entry is the outfit again. A custom shop started from the
+    // day keeps it, as a bundle of its own.
     const dayFeatured = currentDay.featured.filter(([, , tile]) => !tile?.bundle);
 
     const mapOffer = (o) => {
@@ -1629,7 +1635,8 @@ export function adminRoutes(context) {
         templateId: o.templateId,
         name: name || o.templateId,
         price: o.price,
-        type: type ?? "Cosmetic",
+        ...(o.bundleItems ? { bundleItems: o.itemGrants.map(({ templateId }) => templateId) } : {}),
+        type: o.bundleItems ? "Bundle" : type ?? "Cosmetic",
         rarity: rarity ?? "Uncommon",
         rarityCode: rarityCode ?? "uc"
       };
@@ -1664,7 +1671,7 @@ export function adminRoutes(context) {
         daily: currentDay.daily
       },
       custom: config.custom ?? {
-        featured: dayFeatured,
+        featured: currentDay.featured,
         daily: currentDay.daily
       },
       random: config.random ?? null,
@@ -1672,6 +1679,11 @@ export function adminRoutes(context) {
       weeklyStoreEnd: weeklyStoreEnd(now, config, s).toISOString(),
       seasonEnd: seasonEnd(now, config, s).toISOString(),
       availableCosmetics: cosmetics,
+      availableBundles: bundles,
+      // Every season's, for a listed one this season's builds don't have.
+      bundleNames: Object.fromEntries(Object.entries(epicBundles).map(([key, { title }]) => [key, title])),
+      bundleSupport,
+      bundleLimits,
       showItemImages: showItemImages(settings)
     };
   }
@@ -2767,6 +2779,36 @@ export function adminRoutes(context) {
     }
 
     if (req.body?.custom && typeof req.body.custom === "object") {
+      // A bundle (store/itemshop.js bundleOffer), Epic's by its key or the host's own, is refused when it is wrong: without its
+      // bundle the entry would sell the first item at the bundle's price.
+      const problems = [];
+      const bundleIds = new Set();
+      const bundleMeta = ({ bundle, own }, price) => {
+        const epic = own ? null : Object.hasOwn(epicBundles, String(bundle)) && epicBundles[bundle];
+        const name = own ? String(own.name ?? "").replace(/[\p{Cc}\p{Cf}\s]+/gu, " ").trim() : epic?.title ?? "";
+        const called = name || "A bundle";
+        if (!own && !epic) return problems.push(`Core knows no Epic bundle named ${String(bundle).slice(0, 50)}`);
+        if (!Number.isInteger(price) || price < 1 || price > bundleLimits.maxPrice) {
+          return problems.push(`${called} needs a price from 1 to ${bundleLimits.maxPrice} V-Bucks`);
+        }
+        if (epic) {
+          if (bundleIds.has(bundle)) return problems.push(`${name} is listed twice`);
+          bundleIds.add(bundle);
+          return { templateId: epic.items[0], meta: { bundle } };
+        }
+        if (!name || name.length > bundleLimits.name) return problems.push(`A bundle needs a name of up to ${bundleLimits.name} characters`);
+        const asked = Array.isArray(own.items) ? own.items : [];
+        if (asked.length > bundleLimits.maxItems) return problems.push(`${name} has more than ${bundleLimits.maxItems} items`);
+        const items = asked.map((id) => (typeof id === "string" ? customShopItemId(id) : null));
+        const unknown = items.findIndex((id) => !id);
+        if (unknown >= 0) return problems.push(`${name} has an item the shop can't sell: ${String(asked[unknown]).slice(0, 80)}`);
+        const unique = [...new Set(items)];
+        if (unique.length < bundleLimits.minItems) return problems.push(`${name} needs ${bundleLimits.minItems} different items or more`);
+        // The offer's id is the bundle's own, kept when the shop is saved again.
+        const id = typeof own.id === "string" && /^[a-z0-9]{1,32}$/.test(own.id) && !bundleIds.has(`own:${own.id}`) ? own.id : crypto.randomBytes(6).toString("hex");
+        bundleIds.add(`own:${id}`);
+        return { templateId: unique[0], meta: { own: { id, name, items: unique } } };
+      };
       const sanitizeList = (list) => {
         if (!Array.isArray(list)) return [];
         return list
@@ -2777,6 +2819,10 @@ export function adminRoutes(context) {
               ...(Math.floor(Number(tile.tile)) > 0 ? { tile: Math.floor(Number(tile.tile)) } : {}),
               ...(typeof tile.banner === "string" && /^[A-Za-z]+$/.test(tile.banner) ? { banner: tile.banner } : {})
             } : {};
+            if (tile && typeof tile === "object" && (tile.bundle || tile.own)) {
+              const bundle = bundleMeta(tile, Number(price));
+              return typeof bundle === "object" ? [bundle.templateId, Number(price), { ...kept, ...bundle.meta }] : null;
+            }
             const entry = [templateId.trim(), Math.max(0, Math.floor(Number(price) || 800))];
             return Object.keys(kept).length ? [...entry, kept] : entry;
           });
@@ -2785,6 +2831,7 @@ export function adminRoutes(context) {
         featured: sanitizeList(req.body.custom.featured),
         daily: sanitizeList(req.body.custom.daily)
       };
+      if (problems.length) return invalid(res, problems[0]);
     }
 
     settings.update({ itemShop: update });

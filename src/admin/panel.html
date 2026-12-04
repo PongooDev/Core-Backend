@@ -7454,7 +7454,10 @@ Each starts active; quests the account already has are left as they are.`, {
       );
 
       // Modal cosmetic picker with colored cards
-      function openCosmeticPicker(onSelect) {
+      // multi: {name, items, price} of a bundle being made or changed (CoreV2 #913); the cards then toggle, and onSelect gets the bundle.
+      function openCosmeticPicker(onSelect, multi = null) {
+        const picked = multi ? [...multi.items] : [];
+        const cosmeticOf = (templateId) => (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
         let filterCategory = "";
         let searchQuery = "";
         // "" for both, "sold" for what Epic's shop sold, "never" for the rest (store/itemshop.js neverSold).
@@ -7492,8 +7495,13 @@ Each starts active; quests the account already has are left as they are.`, {
               return el("button", {
                 type: "button",
                 class: `card ${code}`,
-                style: "cursor:pointer; padding:16px 18px; min-height:115px; display:flex; flex-direction:column; justify-content:space-between; text-align:left; background:var(--surface-2);",
+                "aria-pressed": multi ? String(picked.includes(c.templateId)) : null,
+                style: `cursor:pointer; padding:16px 18px; min-height:115px; display:flex; flex-direction:column; justify-content:space-between; text-align:left; background:var(--surface-2);${picked.includes(c.templateId) ? " outline:2px solid var(--amber); outline-offset:-2px;" : ""}`,
                 onclick: () => {
+                  if (multi) {
+                    togglePicked(c.templateId);
+                    return;
+                  }
                   close();
                   onSelect(c, c.defaultPrice);
                 }
@@ -7565,6 +7573,49 @@ Each starts active; quests the account already has are left as they are.`, {
           listContainer.scrollTop = 0;
         });
 
+        // The bundle's own part: its name, what is in it (the first item gives the tile its picture) and its price, suggested at a
+        // quarter off the items' prices, as Epic's Major Lazer Bundle was, until the host sets one.
+        const limits = shop.bundleLimits || { name: 50, minItems: 2, maxItems: 12, maxPrice: 100000 };
+        const bundleName = el("input", { class: "field", placeholder: "Bundle name", maxlength: String(limits.name), value: multi?.name ?? "", "aria-label": "Bundle name", style: "flex:1 1 220px;" });
+        const bundlePrice = el("input", { class: "field num", type: "number", min: "1", max: String(limits.maxPrice), value: multi?.price ? String(multi.price) : "", "aria-label": "Bundle price in V-Bucks", style: "width:120px;" });
+        let priceSet = Boolean(multi?.price);
+        bundlePrice.addEventListener("input", () => { priceSet = bundlePrice.value !== ""; });
+        const bundleWorth = el("span", { class: "muted", style: "font-size:12px;" });
+        const bundleChips = el("div", { class: "actions", style: "gap:6px; flex-wrap:wrap; margin-top:8px;" });
+        const renderPicked = () => {
+          const worth = picked.reduce((sum, id) => sum + (cosmeticOf(id)?.defaultPrice ?? 0), 0);
+          const suggested = Math.max(100, Math.round(worth * 0.75 / 100) * 100);
+          if (!priceSet) bundlePrice.value = picked.length ? String(suggested) : "";
+          bundleWorth.textContent = picked.length ? `${fmt(worth)} V-Bucks apart, ${fmt(suggested)} suggested` : "";
+          bundleChips.replaceChildren(...(picked.length
+            ? picked.map((id, i) => el("button", { type: "button", class: "chip", style: "cursor:pointer; border:none;", title: i ? "Remove from the bundle" : "Remove from the bundle. The first item gives the tile its picture",
+                onclick: () => togglePicked(id), text: `${cosmeticOf(id)?.name ?? id.split(":")[1]} ✕` }))
+            : [el("span", { class: "muted", style: "font-size:12px;", text: `Pick ${limits.minItems} to ${limits.maxItems} cosmetics below. The first one gives the tile its picture.` })]));
+        };
+        const togglePicked = (templateId) => {
+          const at = picked.indexOf(templateId);
+          if (at >= 0) picked.splice(at, 1);
+          else if (picked.length >= limits.maxItems) return toast(`A bundle holds up to ${limits.maxItems} items`, true);
+          else picked.push(templateId);
+          renderPicked();
+          const top = listContainer.scrollTop;
+          renderList();
+          listContainer.scrollTop = top;
+        };
+        const saveBundle = btn(multi?.items.length ? "Keep bundle" : "Add bundle", () => {
+          const name = bundleName.value.trim();
+          const price = Number(bundlePrice.value);
+          if (!name) return toast("Give the bundle a name", true);
+          if (picked.length < limits.minItems) return toast(`A bundle needs ${limits.minItems} items or more`, true);
+          if (!Number.isInteger(price) || price < 1 || price > limits.maxPrice) return toast(`The price is a whole number from 1 to ${fmt(limits.maxPrice)}`, true);
+          close();
+          onSelect({ name, items: picked, price });
+        }, "primary");
+        const bundleBar = multi ? el("div", { style: "margin-bottom:10px;" },
+          el("div", { class: "actions", style: "gap:10px; align-items:center; flex-wrap:wrap;" }, bundleName, bundlePrice, el("span", { class: "muted", style: "font-size:12px;", text: "V-Bucks" }), saveBundle),
+          bundleChips, bundleWorth) : null;
+        if (multi) renderPicked();
+
         const onKeyDown = (e) => {
           if (e.key === "Escape") {
             e.preventDefault();
@@ -7579,8 +7630,9 @@ Each starts active; quests the account already has are left as they are.`, {
 
         const dialog = el("div", { class: "modal-dialog", style: "max-width:960px; width:92vw; max-height:90vh; display:flex; flex-direction:column;", onclick: (e) => e.stopPropagation() },
           el("div", { class: "panel-head", style: "margin-bottom:8px;" },
-            el("h2", { text: "Choose a Cosmetic" }),
+            el("h2", { text: multi ? "Make a Bundle" : "Choose a Cosmetic" }),
             el("button", { type: "button", class: "btn ghost", style: "min-height:28px; padding:0 8px; border:none;", text: "✕", onclick: close })),
+          bundleBar,
           el("p", { class: "note", text: "Select a cosmetic item to add to the shop. Never sold: Epic's item shop didn't sell it (Battle Pass rewards, umbrellas, event and founder items, and types it never had)." }),
           el("div", { style: "display:flex; gap:10px;" }, searchInput, soldSelect),
           filterChips,
@@ -7597,9 +7649,49 @@ Each starts active; quests the account already has are left as they are.`, {
         window.addEventListener("keydown", onKeyDown);
         requestAnimationFrame(() => {
           backdrop.classList.add("show");
-          searchInput.focus();
+          (multi ? bundleName : searchInput).focus();
           renderList();
         });
+      }
+
+      // Epic's V-Bucks bundles the season's builds have (store/itemshop.js epicBundles).
+      function openBundlePicker(listed, onSelect) {
+        const bundles = shop.availableBundles || [];
+        const onKeyDown = (e) => {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            close();
+          }
+        };
+        const close = () => {
+          window.removeEventListener("keydown", onKeyDown);
+          backdrop.remove();
+        };
+        const cards = bundles.map((bundle) => el("button", {
+          type: "button", class: "card", disabled: listed.includes(bundle.key),
+          style: `padding:14px 16px; text-align:left; background:var(--surface-2); ${listed.includes(bundle.key) ? "opacity:.5;" : "cursor:pointer;"}`,
+          onclick: () => {
+            close();
+            onSelect(bundle);
+          }
+        },
+          el("div", { class: "actions", style: "gap:8px;" }, bundle.items.map((item) => itemIcon(item.templateId, shop.showItemImages, 40))),
+          el("div", { class: "t", style: "font-weight:700; font-size:15px; color:#fff; margin-top:8px;", text: bundle.name }),
+          el("div", { class: "muted", style: "font-size:12px; margin-top:4px;", text: bundle.items.map((item) => item.name).join(", ") }),
+          el("div", { style: "display:flex; justify-content:space-between; margin-top:10px; border-top:1px solid var(--line); padding-top:8px;" },
+            el("span", { class: "muted", style: "font-size:12px;", text: listed.includes(bundle.key) ? "In the shop" : `${bundle.from} and later` }),
+            el("span", { class: "mono", style: "color:var(--amber); font-weight:700; font-size:13px;", text: `${fmt(bundle.price)} V-Bucks` }))));
+        const dialog = el("div", { class: "modal-dialog", style: "max-width:960px; width:92vw; max-height:90vh; overflow-y:auto;", onclick: (e) => e.stopPropagation() },
+          el("div", { class: "panel-head", style: "margin-bottom:8px;" },
+            el("h2", { text: "Choose an Epic Bundle" }),
+            el("button", { type: "button", class: "btn ghost", style: "min-height:28px; padding:0 8px; border:none;", text: "✕", "aria-label": "Close", onclick: close })),
+          el("p", { class: "note", text: "Bundles Epic's item shop sold for V-Bucks, with their name, picture and price of the time. The price can be changed in the list." }),
+          el("div", { class: "grid", style: "grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;" },
+            cards.length ? cards : el("div", { class: "empty", text: "This season's builds have none. The first one Core knows is 7.30's (Season 7)." })));
+        const backdrop = el("div", { id: "bundle-picker-modal", class: "modal-backdrop", onclick: (e) => { if (e.target === backdrop) close(); } }, dialog);
+        document.body.append(backdrop);
+        window.addEventListener("keydown", onKeyDown);
+        requestAnimationFrame(() => backdrop.classList.add("show"));
       }
 
       // Mode configuration
@@ -7634,10 +7726,21 @@ Each starts active; quests the account already has are left as they are.`, {
         // Custom Shop Builder Mode
         const custom = state.customShop || { featured: [], daily: [] };
 
+        const availableOf = (templateId) => (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
         const renderItemRow = (entry, isFeatured, index) => {
-          const [templateId, price] = entry;
-          const found = (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
-          const cosmetic = found || {
+          const [templateId, price, meta] = entry;
+          // A bundle: the host's own ({own: {id, name, items}}) or Epic's ({bundle}), which a season without it lists by its key.
+          const own = meta?.own;
+          const epic = !own && meta?.bundle ? (shop.availableBundles || []).find((b) => b.key === meta.bundle) : null;
+          const isBundle = Boolean(own || meta?.bundle);
+          const bundleIds = own ? own.items : (epic?.items ?? []).map((item) => item.templateId);
+          const missing = bundleIds.filter((id) => !availableOf(id));
+          const unsold = own ? missing.length > 0 : isBundle && !epic;
+          const found = availableOf(templateId);
+          const cosmetic = isBundle ? {
+            templateId, name: own ? own.name : epic?.name ?? shop.bundleNames?.[meta.bundle] ?? meta.bundle,
+            rarity: "Bundle", rarityCode: found?.rarityCode ?? "c", type: "Bundle"
+          } : found || {
             templateId,
             name: templateId.split(":")[1] || templateId,
             rarity: "Common",
@@ -7687,8 +7790,19 @@ Each starts active; quests the account already has are left as they are.`, {
               itemIcon(cosmetic.templateId, shop.showItemImages),
               el("div", { style: "min-width:0;" },
                 el("strong", { style: "display:block; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: cosmetic.name }),
-                el("div", { class: "s mono", style: "font-size:11px; margin-top:2px;", text: cosmetic.templateId }))),
+                isBundle
+                  ? el("div", { class: "s", style: "font-size:11px; margin-top:2px;", text: bundleIds.map((id) => availableOf(id)?.name ?? id.split(":")[1]).join(", ") })
+                  : el("div", { class: "s mono", style: "font-size:11px; margin-top:2px;", text: cosmetic.templateId }),
+                unsold ? el("div", { class: "s", style: "font-size:11px; margin-top:2px; color:var(--amber);", text: own
+                  ? `Not sold in ${seasonTitle(currentShopSeason)}: its builds lack ${missing.map((id) => id.split(":")[1]).join(", ")}`
+                  : `Not sold in ${seasonTitle(currentShopSeason)}: its builds don't have this bundle` }) : null)),
             el("div", { class: "actions", style: "flex:none;" },
+              own ? btn("Edit", () => openCosmeticPicker(({ name, items, price }) => {
+                entry[0] = items[0];
+                entry[1] = price;
+                entry[2] = { ...entry[2], own: { ...own, name, items } };
+                showShop();
+              }, { name: own.name, items: own.items, price: entry[1] }), "ghost small") : null,
               el("span", { class: "muted", style: "font-size:12px;", text: "Tile:" }),
               tileInput,
               el("span", { class: "muted", style: "font-size:12px;", text: "Price:" }),
@@ -7706,19 +7820,35 @@ Each starts active; quests the account already has are left as they are.`, {
           openCosmeticPicker((c, price) => {
             custom.featured.push([c.templateId, price ?? c.defaultPrice]);
             showShop();
-          }, true);
+          });
         }, "ghost small");
 
         const addDailyBtn = btn("+ Add Daily Item", () => {
           openCosmeticPicker((c, price) => {
             custom.daily.push([c.templateId, price ?? c.defaultPrice]);
             showShop();
-          }, false);
+          });
         }, "ghost small");
+
+        const addBundleBtn = (list) => btn("+ Make a Bundle", () => openCosmeticPicker(({ name, items, price }) => {
+          list.push([items[0], price, { own: { name, items } }]);
+          showShop();
+        }, { name: "", items: [], price: 0 }), "ghost small");
+        const addEpicBundleBtn = (list) => btn("+ Add Epic Bundle", () => openBundlePicker([...custom.featured, ...custom.daily].map((entry) => entry[2]?.bundle).filter(Boolean), (bundle) => {
+          list.push([bundle.items[0].templateId, bundle.price, { bundle: bundle.key }]);
+          showShop();
+        }), "ghost small");
+        const bundleStatic = "one tile with the bundle's name and price and its first item's picture. The game shows it as owned to a player who has any of its items, and they can't buy it. To sell the items apart in one cycling tile instead, give them the same tile number (2.4.2 and later).";
+        const bundleDynamic = "one tile with the bundle's name, and the game takes off the price what the player already has; it is owned once they have all of it. Bundles can't be gifted.";
+        const bundleNote = { static: `Bundles in this season: ${bundleStatic}`, dynamic: `Bundles in this season: ${bundleDynamic}`,
+          mixed: `Bundles in this season, before 6.20: ${bundleStatic} From 6.20: ${bundleDynamic}` }[shop.bundleSupport];
 
         const saveCustomBtn = btn("Apply Custom Shop Changes", async () => {
           const res = await act(api("/admin/api/shop", { season: currentShopSeason, mode: "custom", custom }), "Custom shop updated and applied to game!");
-          if (res) showShop();
+          if (!res) return;
+          // As saved: a new bundle has its id.
+          state.customShop = JSON.parse(JSON.stringify(res.custom));
+          showShop();
         }, "primary");
 
         configSection = el("section", { class: "panel" },
@@ -7726,11 +7856,12 @@ Each starts active; quests the account already has are left as they are.`, {
             el("h2", { text: "Custom Shop Builder" }),
             chip("Active Mode", "good")),
           el("p", { class: "note", text: "Hand-pick which items appear in the Battle Royale Item Shop. Changes apply live to all connected players." }),
+          bundleNote ? el("p", { class: "note", text: `${bundleNote} A bundle is sold on the builds that have everything in it.` }) : null,
 
           el("div", { style: "margin-top:16px;" },
             el("div", { class: "panel-head", style: "margin-bottom:8px;" },
               el("h3", { text: `Featured Items (${custom.featured.length})`, style: "font-size:15px; margin:0;" }),
-              addFeaturedBtn),
+              el("div", { class: "actions", style: "gap:8px;" }, addFeaturedBtn, addBundleBtn(custom.featured), addEpicBundleBtn(custom.featured))),
             el("div", { style: "display:flex; flex-direction:column; gap:8px;" },
               ...custom.featured.map((item, i) => renderItemRow(item, true, i)),
               custom.featured.length === 0 ? el("div", { class: "note", text: "No featured items selected yet." }) : null
@@ -7739,7 +7870,7 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", { style: "margin-top:20px;" },
             el("div", { class: "panel-head", style: "margin-bottom:8px;" },
               el("h3", { text: `Daily Items (${custom.daily.length})`, style: "font-size:15px; margin:0;" }),
-              addDailyBtn),
+              el("div", { class: "actions", style: "gap:8px;" }, addDailyBtn, addBundleBtn(custom.daily), addEpicBundleBtn(custom.daily))),
             el("div", { style: "display:flex; flex-direction:column; gap:8px;" },
               ...custom.daily.map((item, i) => renderItemRow(item, false, i)),
               custom.daily.length === 0 ? el("div", { class: "note", text: "No daily items selected yet." }) : null
