@@ -14,7 +14,8 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // - BP_HauntedObject_Rework (HalloweenEvent): the floating haunted furniture;
 // - BP_CalendarProps in about 80 building and POI levels, the decorations (Hey Boo!, gargoyles, pumpkins);
 // - Apollo_StandardCar_01, _Cab_01, _Crossroad_01 and _Police, the dresser, refrigerator, porta potty, tent and the hiding props
-//   (GetCalendarEventInformation): the Dead Ball zombies that jump out at players.
+//   (GetCalendarEventInformation): the Dead Ball zombies that jump out at players. A prop hides one with the chance
+//   Default.ZigZag.PropSpawnWeight, which the paks have at 0, so the hotfix sets it (zombiePropChance).
 // The calendar is asked on the gameserver as the match starts, so a change shows from the next match.
 // The fiends and brutes of the isle aren't an event's: Solo, Duos and Squads have Mutator_FrogStalker, on while AthenaGameData's
 // Default.FrogStalker.Enabled is 1, as 11.10's paks have it. The Pumpkin Launcher is in their loot tables in the Rocket Launcher's
@@ -101,11 +102,16 @@ export function harpoonGunOn(now = new Date(), changelist = currentBuild(), conf
   return datedWindows(harpoonGun1110Event, datedSettings(config).harpoonGun1110, nowMs, seasonMoment(now, null, harpoonGun1110Event.season).getTime())
     .some(({ since, until }) => nowMs >= since && nowMs < until);
 }
+// The share of those props, on the default playlists, that hide a zombie (RandomBoolWithWeight; BP_Deimos_PropSpawner leaves at 0).
+// 🟡 Core's value: Epic's hotfix isn't kept anywhere, Update v11.10 only says "Soccer Zombies of the Dead Ball Set occasionally
+// appear from random objects on the map".
+const zombiePropChance = 0.1;
 export function fortnitemares2019Rows(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
   if (Number(changelist) !== fortnitemares2019Build) return [];
   const on = flagsNow(fortnitemares2019States(now, changelist, config)).includes(halloween2019);
   return [
-    ...(on ? [] : [{ table: gameData, row: "Default.FrogStalker.Enabled", column: "0", value: 0 },
+    ...(on ? [{ table: gameData, row: "Default.ZigZag.PropSpawnWeight", column: "0", value: zombiePropChance }]
+      : [{ table: gameData, row: "Default.FrogStalker.Enabled", column: "0", value: 0 },
       ...launcherRows.flatMap(([pumpkin, rocket, value]) => [weight(pumpkin, 0), weight(rocket, value)]), weight("FrogStalker.Weapons.Rocket.01", 0)]),
     ...(harpoonGunOn(now, changelist, config) ? harpoonRows.map((row) => weight(row, 0.3)) : [])
   ];

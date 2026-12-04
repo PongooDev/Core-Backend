@@ -213,17 +213,18 @@ test("11.10's admin card: on as the build ran it, Start now, Off; its lobby and 
 });
 
 // 11.10's loot tables are Fortnitemares': the Pumpkin Launcher in the Rocket Launcher's place, and the island's fiends on.
-test("11.10's hotfix: nothing while Fortnitemares is on, the Rocket Launcher back and no fiends without it, the Harpoon Gun from 5 November", () => {
+test("11.10's hotfix: the props' zombies while Fortnitemares is on, the Rocket Launcher back and no fiends without it, the Harpoon Gun from 5 November", () => {
   const rows = (iso, config, build = v1110) => withConfig(config, () => fortnitemares2019Rows(build, at(iso)));
-  assert.deepEqual(rows("2019-10-30T00:00:00Z", season11()), []);
+  const zombies = { table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.ZigZag.PropSpawnWeight", column: "0", value: 0.1 };
+  assert.deepEqual(rows("2019-10-30T00:00:00Z", season11()), [zombies], "the paks have it at 0: no prop would hide one");
   const after = rows("2019-10-30T00:00:00Z", season11({ fortnitemares2019: { mode: "off" } }));
   assert.deepEqual(after[0], { table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.FrogStalker.Enabled", column: "0", value: 0 });
   const value = (list, row) => list.find((entry) => entry.row === `WorldList.${row}`)?.value;
   assert.deepEqual([value(after, "ApolloLoot.Weapon.Rocket.04"), value(after, "ApolloLoot.Weapon.Rocket.01")], [0, 0.7]);
   const harpoon = rows("2019-11-05T14:00:00Z", season11());
-  assert.deepEqual(harpoon.map(({ row, value: weight }) => [row, weight]), [["WorldList.AthenaHighConsumables.53", 0.3], ["WorldList.AthenaSupplyDropConsumables.48", 0.3],
+  assert.deepEqual(harpoon.map(({ row, value: weight }) => [row, weight]), [[zombies.row, 0.1], ["WorldList.AthenaHighConsumables.53", 0.3], ["WorldList.AthenaSupplyDropConsumables.48", 0.3],
     ["WorldList.AthenaConsumables.43", 0.3]]);
-  assert.deepEqual(rows("2019-11-06T00:00:00Z", season11({ harpoonGun1110: { mode: "off" } })), []);
+  assert.deepEqual(rows("2019-11-06T00:00:00Z", season11({ harpoonGun1110: { mode: "off" } })), [zombies]);
   assert.deepEqual(rows("2019-11-06T00:00:00Z", season11({ fortnitemares2019: { mode: "off" } }), v1101), []);
 });
 
