@@ -7,6 +7,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { currentEventsConfig } from "../events/events.js";
 import { athenaCosmetics, athenaDisplayAssets, athenaSeason } from "../gamedata/athena.js";
 import { dataBuilds } from "../gamedata/read.js";
+import { hotfixedName } from "../services/fortnite/texthotfix.js";
 import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, nonShopCosmeticIds } from "../profiles/athena.js";
 
 // Battle Royale's item shop (Core-Backend #69). 1.8's lobby Store tab is AthenaDirectAcquisitionScreen
@@ -237,7 +238,8 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // Jawbreaker, Delirium, Chaos Agent, Big Mouth, Dark Rex and Dark Tricera Ops, the eight Dead Ball outfits, Zombified, Goo
 // Glider...), 1,585 of the 2,092; 11.00 is served only those its own data has, as before. 11.10 (CL-9901083) adds 74 more
 // (Haze, Deadeye, Hemlock, The Brat, Peely Bone, Trench Raider, Surf Rider, Bushranger, Riley, the Storm King Fist and music...),
-// 1,659 of the 2,092, and the Cryptic Curse Bundle (shopBundles). The Final Reckoning Pack's outfits are real money's
+// 1,659 of the 2,092, and the Cryptic Curse Bundle (shopBundles). 11.11 (CL-10082788) adds the Imperial Stormtrooper (from 15
+// November's second shop, that day's {update}) and Space Groove, 1,664, and 14 November's Archetype Bundle (dayBundles). The Final Reckoning Pack's outfits are real money's
 // (store/currency.js), not in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
@@ -404,7 +406,7 @@ const shopEntry = (templateId, c) => {
   const { code, label } = cosmeticRarity(c.rarity);
   return {
     templateId,
-    name: c.name.trim(),
+    name: hotfixedName(templateId, currentBuild()) ?? c.name.trim(),
     class: c.class,
     type: cosmeticType(c.class),
     rarity: label,
@@ -540,7 +542,8 @@ export function shopDay(now = new Date(), overrideConfig = null, season = season
   const adjustedTime = now.getTime() - rotationHour * 60 * 60 * 1000;
   const days = Math.floor((adjustedTime - firstDay) / dayMs);
   const day = history[((days % history.length) + history.length) % history.length];
-  // A day an update changed the shop on (29 October 2019, Update v11.10): the update's shop on its build and later.
+  // A day the shop changed on (29 October 2019 with Update v11.10, 15 November with the Imperial Stormtrooper): the later shop on the
+  // build that has it and after.
   return day.update && Number(currentBuild()) >= day.update.firstBuild ? { ...day, featured: day.update.featured, daily: day.update.daily } : day;
 }
 
@@ -847,6 +850,15 @@ export const shopBundles = {
     items: ["AthenaBackpack:bid_395_phantom", "AthenaPickaxe:pickaxe_id_305_phantom1h"],
     displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_CrypticCurseBundle.DA_Featured_CrypticCurseBundle" }
 };
+// A bundle a day sold beside its items, its history entry the outfit with {bundle}: 11.11's DA_Featured_ModernMilitaryBundle
+// ("ARCHETYPE BUNDLE"), on 14 November 2019 Archetype, Paradigm, Caliper and Servo for 2,200 V-Bucks (the Fortnite Wiki: "1,000 V-Bucks
+// Off"), Update v11.11's. 🟡 One whose outfit the player owns isn't sold to them, as any offer.
+const dayBundles = {
+  modernmilitary: { firstBuild: 10082788, title: "Archetype Bundle",
+    items: ["AthenaBackpack:bid_085_modernmilitary", "AthenaPickaxe:pickaxe_id_079_modernmilitary", "AthenaGlider:glider_id_057_modernmilitary"],
+    displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_ModernMilitaryBundle.DA_Featured_ModernMilitaryBundle" }
+};
+const entrySold = (templateId, tile) => (tile?.bundle ? Number(currentBuild()) >= (dayBundles[tile.bundle]?.firstBuild ?? Infinity) : bundleSold(templateId));
 const bundleSold = (templateId) => !shopBundles[templateId] || Number(currentBuild()) >= shopBundles[templateId].firstBuild;
 
 // The day's offers by storefront, those the requesting build has the cosmetic for. From the season's history and the random
@@ -862,17 +874,17 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   const sells = custom ? customSellable : sellable;
 
   const toOffers = (entries, featured = false) => entries
-    .filter(([templateId]) => sells(templateId, cosmetics[templateId]) && (custom || bundleSold(templateId)))
+    .filter(([templateId, , tile]) => sells(templateId, cosmetics[templateId]) && (tile?.bundle || !custom ? entrySold(templateId, tile) : true))
     .map(([templateId, price, tile]) => {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
-      const bundle = bundleSold(templateId) ? shopBundles[templateId] : undefined;
+      const bundle = dayBundles[tile?.bundle] ?? (bundleSold(templateId) ? shopBundles[templateId] : undefined);
       const extras = (bundle?.items ?? [bundledBackBlings[templateId]]).filter((id) => id && cosmetics[id]);
       return {
         ...(extras.length ? { itemGrants: [templateId, ...extras].map((id) => ({ templateId: id, quantity: 1 })) } : {}),
-        offerId: offerIdOf(templateId),
+        offerId: tile?.bundle ? `core_br_bundle_${tile.bundle}` : offerIdOf(templateId),
         templateId,
-        title: bundle?.title ?? cosmetic.name.trim(),
+        title: bundle?.title ?? hotfixedName(templateId, currentBuild()) ?? cosmetic.name.trim(),
         currencyType: "MtxCurrency",
         currencySubType: "",
         price: validPrice,

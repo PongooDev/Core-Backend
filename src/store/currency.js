@@ -357,9 +357,10 @@ const onSale = (offer, now) => {
     if (window.season !== season || (window.unlessOffered && hasCosmetics(findRealMoneyOffer(window.unlessOffered)))) return false;
     if (window.from === undefined && window.until === undefined) return true;
     const moment = seasonMoment(now, null, season).getTime();
-    // A build released on or after the window's start was never played before it: it sells at once, up to the window's end.
+    // A build released on or after the window's start was never played before it: it sells at once, up to the window's end; not
+    // one released after that end (11.11 and The Final Reckoning Pack).
     const released = releasedOn(currentBuild());
-    const started = window.from === undefined || moment >= window.from || (released !== null && released >= window.from);
+    const started = window.from === undefined || moment >= window.from || (released !== null && released >= window.from && !(released >= window.until));
     return started && (window.until === undefined || moment < window.until);
   });
 };
