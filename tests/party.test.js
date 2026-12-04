@@ -163,6 +163,9 @@ test("the undelivered count is the user's waiting pings and invites, and drops a
     assert.deepEqual(await count(), { invites: 1, pings: 1 });
     assert.equal((await request(backend.port, "DELETE", `${base}/user/${two.accountId}/pings/${one.accountId}`, two.token)).status, 204);
     assert.deepEqual(await count(), { invites: 1, pings: 0 });
+    // 11.11's combined invite and ping (bSendCombinedInvitesAndPings): one request for both.
+    assert.equal((await post(backend.port, `${base}/parties/${party.id}/invites/${two.accountId}?sendPing=true`, one.token, {})).status, 204);
+    assert.deepEqual(await count(), { invites: 1, pings: 1 });
   } finally {
     await backend.close();
   }

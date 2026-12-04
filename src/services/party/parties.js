@@ -384,22 +384,26 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     return null;
   };
 
+  function sendPing(namespace, from, to, body) {
+    const at = new Date();
+    const ping = {
+      sent_by: from,
+      sent_to: to,
+      sent_at: at.toISOString(),
+      expires_at: new Date(at.getTime() + pingTtlSeconds * 1000).toISOString(),
+      meta: cleanMeta(body?.meta ?? body)
+    };
+    parties.addPing(ping);
+    xmpp?.notifyRaw?.(ping.sent_to, { type: notificationType("PING"), sent: ping.sent_at, ns: namespace,
+      pinger_id: ping.sent_by, pinger_dn: displayName(ping.sent_by), expires: ping.expires_at, meta: ping.meta });
+    return ping;
+  }
+
   // A ping: the token's account asks the other to join its party (PING to the one pinged).
   router.post(`${base}/user/:accountId/pings/:fromAccountId`, auth, (req, res) => {
     const pair = pingPair(req);
     if (!pair || pair.self === pair.other) return partyError(res, 403, "not_authorized", "This token cannot act for that account");
-    const at = new Date();
-    const ping = {
-      sent_by: pair.self,
-      sent_to: pair.other,
-      sent_at: at.toISOString(),
-      expires_at: new Date(at.getTime() + pingTtlSeconds * 1000).toISOString(),
-      meta: cleanMeta(req.body?.meta ?? req.body)
-    };
-    parties.addPing(ping);
-    xmpp?.notifyRaw?.(ping.sent_to, { type: notificationType("PING"), sent: ping.sent_at, ns: req.params.namespace,
-      pinger_id: ping.sent_by, pinger_dn: displayName(ping.sent_by), expires: ping.expires_at, meta: ping.meta });
-    res.json(ping);
+    res.json(sendPing(req.params.namespace, pair.self, pair.other, req.body));
   });
 
   // A ping taken back by its pinger, or dismissed by the one pinged.
@@ -480,6 +484,9 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       friends_ids: [],
       members_count: party.members.length
     }, [invite.sent_to]);
+    // 11.11 (CL-10082788) sends its invite and ping as one request, this one with ?sendPing=true (bSendCombinedInvitesAndPings, true
+    // in its DefaultEngine.ini; the exe's "sendPing", new beside 11.10's).
+    if (String(req.query.sendPing).toLowerCase() === "true") sendPing(req.params.namespace, invite.sent_by, invite.sent_to, req.body);
     res.status(204).end();
   });
 
