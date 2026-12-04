@@ -5,7 +5,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, parseBucket, playlistTeamsOf, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
+import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
 import { regionGroup, regionList, regionMembers, regionOf, regionsOverlap, servedRegions } from "../src/matchmaking/regions.js";
 import { certUserAgent, dedicatedServerToken, del, get, openTunnel, post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -656,13 +656,13 @@ test("regions compare in any spelling: a server's -McpRegion against the client'
 });
 
 // A Battle Royale gameserver of build 858118782 in a region: its session, then its matchmaking connection, Registered.
-async function regionServer(backend, name, region) {
+async function regionServer(backend, name, region, buckets = `858118782:0:${region}:*,858118782:0:${region}:*:*:*`) {
   const server = await userLogin(backend.port, name);
   const session = (await post(backend.port, "/fortnite/api/matchmaking/session", server.token, {
     ownerId: server.accountId, ownerName: name, serverName: name, serverAddress: "127.0.0.1", serverPort: 7777,
     maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: "858118782", attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: region }
   })).body;
-  const patterns = encodeURIComponent(`858118782:0:${region}:*,858118782:0:${region}:*:*:*`);
+  const patterns = encodeURIComponent(buckets);
   const ticket = await get(backend.port, `/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}?bucketIds=${patterns}&minPlayers=1&maxPlayers=100`, server.token);
   const connection = await matchmakingClient(backend.port, authorizationOf(ticket.body));
   assert.equal(JSON.parse(await connection.next()).name, "Registered");
@@ -1689,6 +1689,47 @@ test("a region's hosting IPs: a server from another IP is refused for it, throug
     await mmConfig(backend, { regionHostingIps: {} });
     assert.equal((await proxied(backend, "POST", "/fortnite/api/matchmaking/session", outsider.token, "198.51.100.9", sessionBody(outsider, "CoreServer3", "EU"))).status, 200);
   } finally {
+    backend.close();
+  }
+});
+
+// CoreV2 #907: The Combine's free server was passed over for servers taking any playlist, registered before it.
+test("a free server registered for the playlist itself comes before those taking any playlist", async () => {
+  assert.ok(namesPlaylist("9199180:0:NA:Playlist_Crucible_Solo:**", "9199180:0:NAE:playlist_crucible_solo"));
+  for (const pattern of ["9199180:0:NA:**", "9199180:0:NA:*", "9199180:0:NA:*:*:*", "9199180:0:NA:playlist_defaultsolo:**"]) {
+    assert.ok(!namesPlaylist(pattern, "9199180:0:NAE:playlist_crucible_solo"), pattern);
+  }
+  const backend = await startBackend({ matchmakingGatherMs: 100 });
+  const connections = [];
+  const server = async (name, buckets) => {
+    const registered = await regionServer(backend, name, "NA", buckets);
+    connections.push(registered.connection);
+    return registered;
+  };
+  const queue = async (name, playlist) => {
+    const player = await userLogin(backend.port, name);
+    const ticket = await get(backend.port, `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}` +
+      `&bucketId=858118782:0:NAE:${playlist}&player.platform=Windows`, player.token);
+    assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
+    connections.push(await matchmakingClient(backend.port, authorizationOf(ticket.body)));
+    return player.accountId;
+  };
+  const assigned = async ({ connection }) => (await nextOf(connection, "AssignMatch")).payload;
+  try {
+    const first = await server("CoreServer1", "858118782:0:NA:**");
+    const second = await server("CoreServer2", "858118782:0:NA:**");
+    const duos = await server("CoreServer3", "858118782:0:NA:playlist_defaultduo:**");
+
+    const duo = await queue("DuoPlayer", "playlist_defaultduo");
+    assert.deepEqual((await assigned(duos)).teams.flat(2), [duo]);
+    // Any other playlist goes to the servers in the order they registered, and the playlist's next player, its server
+    // playing, to one taking any.
+    const solo = await queue("SoloPlayer", "playlist_defaultsolo");
+    assert.deepEqual((await assigned(first)).teams.flat(2), [solo]);
+    const next = await queue("NextDuoPlayer", "playlist_defaultduo");
+    assert.deepEqual((await assigned(second)).teams.flat(2), [next]);
+  } finally {
+    for (const connection of connections) connection?.close();
     backend.close();
   }
 });

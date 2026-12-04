@@ -728,6 +728,13 @@ export function bucketMatches(pattern, bucketId, { anyRegion = false } = {}) {
   return (rest ? restMatches : want.length === have.length) && fields.every(same);
 }
 
+// Whether a server's pattern names the bucket's playlist itself, not any playlist: the server is started for it (CoreV2
+// #809's PlaylistsToServe).
+export function namesPlaylist(pattern, bucketId) {
+  const named = String(pattern).split(":")[3];
+  return Boolean(named) && !named.startsWith("*") && named.toLowerCase() === String(bucketId).split(":")[3]?.toLowerCase();
+}
+
 // Queued's estimatedWaitSec, from the time left until a forming match is assigned. The client shows "N/A" for an ETA
 // whose seconds part is 0 (0x2E40A10 checks ticks / 10^7 % 60 > 0), so 0 stays "N/A" (no free server: nothing to
 // estimate) and a whole minute is sent a second over (#56).
@@ -1067,8 +1074,11 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
         return true;
       }
     }
-    // A custom match takes a server kept for custom matches first (#227).
-    const free = party.customKey ? [...servers].sort((a, b) => reserved(b) - reserved(a)) : servers;
+    // A custom match takes a server kept for custom matches first (#227). Then one registered for the party's playlist
+    // itself comes before those taking any (CoreV2 #907: The Combine's server was free, and its ticket went to one on
+    // Battle Royale's map). Otherwise they keep the order they registered in.
+    const serves = (server) => server.patterns.some((pattern) => namesPlaylist(pattern, bucketId));
+    const free = [...servers].sort((a, b) => (party.customKey ? reserved(b) - reserved(a) : 0) || serves(b) - serves(a));
     for (const server of free) {
       if (server.forming || party.size > server.maxPlayers) continue;
       if (!canHost(server, party, bucketId, { anyRegion })) continue;
