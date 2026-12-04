@@ -26,7 +26,7 @@ import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
-  getAthenaQuest, heldItemEvents, isHeldCountedItem, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
+  getAthenaQuest, heldItemEvents, isHeldCountedItem, isSeasonDaily, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { dataBuilds } from "../gamedata/read.js";
 import { isRedirectTarget } from "../gamedata/templates.js";
@@ -1223,6 +1223,12 @@ function completeQuest(session, itemId) {
     return;
   }
   itemObjectives(session, "HasCompletedQuest", `Quest:${questIdOf(item)}`, 1);
+  // 11.20's dailies: Chapter 2's Challenges screen has no Collect Rewards, so 🟡 their XP comes as they are done, as its Missions'.
+  if (quest.type === "AthenaDailyQuest" && isSeasonDaily(questIdOf(item))) {
+    log("Battle Royale", `${session.accountId} completed the daily challenge ${questIdOf(item)}`);
+    claimAthenaQuest(session, itemId);
+    return;
+  }
   log("Battle Royale", `${session.accountId} completed ${questIdOf(item)}, waiting for Collect Rewards`);
   collectEarlierRewards(session, itemId, quest);
 }
@@ -1672,7 +1678,7 @@ const utcDay = (time) => Math.floor(time / 86_400_000);
 const heldDailies = (tracker) => Object.entries(tracker.profile.items)
   .filter(([, item]) => athenaQuestOf(item)?.type === "AthenaDailyQuest");
 
-function newDaily(tracker, held = heldDailies(tracker), ids = athenaDailyIds()) {
+function newDaily(tracker, held = heldDailies(tracker), ids = dailyPool()?.ids ?? []) {
   const heldIds = new Set(held.map(([, item]) => questIdOf(item)));
   const choices = ids.filter((id) => !heldIds.has(id) && dailyWeight(id) > 0);
   const total = choices.reduce((sum, id) => sum + dailyWeight(id), 0);
@@ -1683,12 +1689,45 @@ function newDaily(tracker, held = heldDailies(tracker), ids = athenaDailyIds()) 
 
 // Chapter 2 replaced the daily challenges with the medals' daily punch card: 11.00 (CL-9603448) has no
 // Athena/UI/DailyQuests/DailyQuestsPanel, only its textures and DailyQuestRewardInfo, though the daily quest assets still
-// ship. A season with a punch card (AthenaSeason's DailyPunchCard, gamedata season.punchCard) gets no dailies.
-const seasonHasDailies = () => !athenaSeason()?.punchCard;
+// ship. A season with a punch card (AthenaSeason's DailyPunchCard, gamedata season.punchCard) gets no dailies but its own.
+//
+// 11.20 (CL-10297577, Update v11.20: "Daily Challenges are back") is the first with its own: 52 AthenaDailyQuestDefinitions
+// Quest_S11_Daily_* (Athena/Items/Quests/DailyQuests/Quests, 12,500 XP each by AthenaChallengeRewardS11Daily), the seventeen before
+// them all at weight 0. Its Challenges screen lists them under Daily (UAthenaChallengeScreen, 0x3D29400) while UFortRuntimeOptions'
+// bShowAthenaDailyQuests holds, which the hotfix sets (dailyRuntimeOptions). The limits are still athenaDailyQuestInfo's (three, one
+// reroll a day), the replacement still FortRerollDailyQuest with the item's id (UFortQuestManager::RerollDailyQuest, 0x1CDB590), and
+// the rerolls left quest_manager's dailyQuestRerolls.
+// A pool is a season's own or the one every earlier season shares. An account that plays builds of both keeps each pool's
+// dailies, day and reroll apart: the other's wait in profile.coreDailyPools (Core's, never sent; a season's own quests are put
+// aside with its challenges, profiles/seasons.js).
+function dailyPool() {
+  const season = athenaSeason();
+  if (!season?.punchCard) return { name: "classic", ids: athenaDailyIds() };
+  const ids = athenaDailyIds().filter((id) => isSeasonDaily(id, season.seasonNumber));
+  return ids.length ? { name: `season${season.seasonNumber}`, ids } : null;
+}
+export const dailyRuntimeOptions = (build) => inBuild(String(build), () => (athenaSeason()?.punchCard && dailyPool() ? ["bShowAthenaDailyQuests=true"] : []));
+
+function settleDailyPool(tracker, pool) {
+  const { profile } = tracker;
+  const owner = profile.coreDailyPool ?? "classic";
+  if (owner === pool.name) return;
+  const others = heldDailies(tracker).filter(([, item]) => !pool.ids.includes(questIdOf(item)));
+  const pools = profile.coreDailyPools ??= {};
+  pools[owner] = { manager: profile.stats.attributes.quest_manager, items: Object.fromEntries(others) };
+  for (const [itemId] of others) tracker.removeItem(itemId);
+  const { manager, items = {} } = pools[pool.name] ?? {};
+  for (const [itemId, item] of Object.entries(items)) tracker.addItem(itemId, item);
+  delete pools[pool.name];
+  profile.coreDailyPool = pool.name;
+  tracker.setStat("quest_manager", manager ?? {});
+}
 
 export function refreshAthenaDailies(session, now = new Date()) {
-  if (!seasonHasDailies()) return;
+  const pool = dailyPool();
+  if (!pool) return;
   const tracker = session.profile("athena");
+  settleDailyPool(tracker, pool);
   const manager = tracker.profile.stats.attributes.quest_manager ?? {};
   const last = Date.parse(manager.dailyLoginInterval ?? "");
   const days = Number.isNaN(last) ? 1 : utcDay(now.getTime()) - utcDay(last);

@@ -84,6 +84,8 @@ export const athenaDisplayAssets = () => data().displayAssets;
 export const getAthenaQuest = (questId) => data().quests[String(questId).toLowerCase()];
 
 export const athenaDailyIds = () => data().dailies;
+// 11.20's (Quest_S11_Daily_*): a daily of one season's own, that season's or any.
+export const isSeasonDaily = (questId, season = "[0-9]+") => new RegExp(`^quest_s${season}_daily_`, "i").test(String(questId));
 
 export const athenaBattlePassDailyIds = () => data().battlePassDailies;
 

@@ -1,6 +1,7 @@
 import { currentBuild, inBuild, isOnTheServer } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaSeasonOf, getAthenaQuest, isHeldCountedItem, seasonLevels } from "../gamedata/athena.js";
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaDailyIds, athenaSeason, athenaSeasonOf, getAthenaQuest, isHeldCountedItem, isSeasonDaily,
+  seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds } from "../gamedata/read.js";
@@ -225,6 +226,8 @@ function seasonChallenges(season) {
       follow(rewards);
       // The Battle Pass dailies Season 2's trigger brings (athenaBattlePassQuestInfo's pack).
       if (found.quests.size) for (const id of athenaBattlePassDailyIds()) found.quests.add(id.toLowerCase());
+      // 11.20's daily challenges are Season 11's own (profiles/athena.js dailyPool).
+      for (const id of athenaDailyIds()) if (isSeasonDaily(id, season)) found.quests.add(id.toLowerCase());
       for (const id of rewards.filter((templateId) => typeOfTemplate(templateId) === "challengebundleschedule").map(idOfTemplate)) {
         if (!schedules[id]) continue;
         found.schedules.add(id);

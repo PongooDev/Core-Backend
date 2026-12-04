@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { allowedBuildList } from "../src/builds/allowed.js";
@@ -8,10 +11,13 @@ import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { season11Fortnitemares1 } from "../src/events/doortodarkness.js";
 import { activeEventFlags, configureEvents, halloween2019, lobbySeason11, lteFortnitemares2019, ltmHyena } from "../src/events/events.js";
 import { ltms } from "../src/events/ltms.js";
-import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { athenaChallengeBundles, athenaCosmetics, athenaDailyIds, athenaSeason, dailyWeight, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, grantAthenaQuest, recordMatchProgress, refreshAthenaDailies, rerollAthenaDaily } from "../src/profiles/athena.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.20 (CL-10297577, Update v11.20, 20 November 2019), Chapter 2 Season 1's fifth build, on its own data
@@ -95,7 +101,7 @@ test("11.20 answers its login: the timeline, the content page, the hotfix, the c
     for (const flag of [lobbySeason11, season11Fortnitemares1]) assert.ok(active.includes(flag), flag);
     for (const flag of [halloween2019, lteFortnitemares2019, ltmHyena]) assert.equal(active.includes(flag), false, flag);
     const options = await go("GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini");
-    for (const line of ["bEnableApolloIntro=true", "bShowFeatsOnClient=true"]) assert.ok(String(options.body).split("\r\n").includes(line), line);
+    for (const line of ["bEnableApolloIntro=true", "bShowFeatsOnClient=true", "bShowAthenaDailyQuests=true"]) assert.ok(String(options.body).split("\r\n").includes(line), line);
     assert.equal((await go("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).status, 200);
     const page = (await go("GET", "/content/api/pages/fortnite-game")).body;
     assert.deepEqual(page.dynamicbackgrounds.backgrounds.backgrounds.map(({ key, stage }) => [key, stage]), [["lobby", "season11"], ["vault", "season11"]]);
@@ -103,6 +109,12 @@ test("11.20 answers its login: the timeline, the content page, the hotfix, the c
     for (const name of ["BRSeason11", "BRDailyStorefront", "BRWeeklyStorefront", "STWSpecialEventStoreFront", "CurrencyStorefront"]) assert.ok(names.includes(name), name);
     const athena = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/ClientQuestLogin?profileId=athena&rvn=-1`, {});
     assert.equal(athena.body.profileChanges[0].profile.stats.attributes.season_num, 11);
+    const [dailyId] = Object.entries(athena.body.profileChanges[0].profile.items).find(([, { templateId }]) => /^quest:quest_s11_daily_/i.test(templateId));
+    const reroll = () => go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/FortRerollDailyQuest?profileId=athena&rvn=-1`, { questId: dailyId });
+    const rerolled = await reroll();
+    assert.equal(rerolled.status, 200);
+    assert.ok(/^quest:quest_s11_daily_/i.test(rerolled.body.profileChanges[0].profile.items[rerolled.body.notifications[0].newQuestId].templateId));
+    assert.notEqual((await reroll()).status, 200, "once a day");
     assert.equal((await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/ClientQuestLogin?profileId=campaign&rvn=-1`, {})).status, 200);
     assert.equal((await go("GET", "/fortnite/api/game/v2/world/info")).status, 200);
     for (const route of [`/friends/api/v1/${player.accountId}/summary`, `/friends/api/v1/${player.accountId}/blocklist`,
@@ -113,3 +125,142 @@ test("11.20 answers its login: the timeline, the content page, the hotfix, the c
     backend.close();
   }
 });
+
+const withSession = (build, run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1120-"));
+  try {
+    const store = createProfileStore(dir);
+    return inBuild(build, () => run(openSession(store, "a1120000000000000000000000000001"), store));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+const athenaOf = (session) => session.profile("athena");
+const dailiesOf = (session) => Object.entries(athenaOf(session).profile.items).filter(([, item]) => /^quest:(quest_s11_daily_|athenadaily)/i.test(item.templateId));
+const dailyNames = (session) => dailiesOf(session).map(([, item]) => item.templateId.split(":")[1]);
+const statsOf = (session) => athenaOf(session).profile.stats.attributes;
+const day = (n, time = "12:00:00") => at(`2026-12-${String(n).padStart(2, "0")}T${time}Z`);
+const giveDaily = (session, questId) => {
+  refreshAthenaDailies(session, day(1));
+  for (const [itemId] of dailiesOf(session)) athenaOf(session).removeItem(itemId);
+  return grantAthenaQuest(athenaOf(session), questId);
+};
+
+test("11.20's daily challenges: 52 of its own at 12,500 XP, the older ones never, and the Challenges screen's Daily tab on", () => {
+  inBuild(v1120, () => {
+    const pool = athenaDailyIds().filter((id) => dailyWeight(id) > 0);
+    assert.equal(pool.length, 52);
+    for (const id of pool) {
+      assert.match(id, /^quest_s11_daily_/);
+      assert.deepEqual(getAthenaQuest(id).rewards, [{ quantity: 12500, templateId: "AccountResource:athenaseasonalxp" }], id);
+    }
+  });
+  assert.deepEqual(dailyRuntimeOptions(v1120), ["bShowAthenaDailyQuests=true"]);
+  for (const build of [v1111, "9603448", "9380822", "3724489"]) assert.deepEqual(dailyRuntimeOptions(build), [], build);
+});
+
+test("11.20 gives one daily challenge a day, up to three, whatever the hour or the days missed; 11.11 gives none", () => withSession(v1120, (session) => {
+  const held = (now) => {
+    refreshAthenaDailies(session, now);
+    const names = dailyNames(session);
+    assert.equal(new Set(names).size, names.length, "no repeat of one that is held");
+    assert.ok(names.every((name) => name.startsWith("quest_s11_daily_")));
+    return names;
+  };
+  const first = held(day(1, "23:59:00"));
+  assert.equal(first.length, 1);
+  assert.deepEqual(held(day(1, "23:59:59")), first, "once a day");
+  const second = held(day(2, "00:00:01"));
+  assert.deepEqual([second.length, second[0]], [2, first[0]], "another at midnight UTC, the first kept");
+  assert.deepEqual(held(day(2, "18:00:00")), second);
+  assert.equal(held(day(3)).length, 3);
+  assert.equal(held(day(4)).length, 3, "never a fourth");
+  assert.equal(held(day(9)).length, 3);
+  assert.equal(athenaOf(session).profile.stats.attributes.quest_manager.dailyQuestRerolls, 1);
+}));
+
+test("Days missed on 11.20 leave a daily challenge each, up to three", () => withSession(v1120, (session) => {
+  refreshAthenaDailies(session, day(1));
+  refreshAthenaDailies(session, day(6));
+  assert.equal(dailiesOf(session).length, 3);
+}));
+
+test("11.11's quest login gives no daily challenge", () => withSession(v1111, (session) => {
+  athenaQuestLogin(session);
+  assert.deepEqual(dailiesOf(session), []);
+}));
+
+test("11.20's daily challenge can be replaced once a day: FortRerollDailyQuest with its item id, the new one's id back", () => withSession(v1120, (session) => {
+  refreshAthenaDailies(session, day(1));
+  refreshAthenaDailies(session, day(2));
+  const [[oldId, old], [otherId]] = dailiesOf(session);
+  const notifications = [];
+  rerollAthenaDaily(session, oldId, notifications);
+  assert.equal(dailiesOf(session).length, 2);
+  assert.equal(athenaOf(session).profile.items[oldId], undefined);
+  const [{ type, primary, newQuestId }] = notifications;
+  assert.deepEqual([type, primary], ["dailyQuestReroll", true]);
+  const replacement = athenaOf(session).profile.items[newQuestId];
+  assert.ok(replacement && replacement.templateId !== old.templateId && replacement.attributes.quest_state === "Active");
+  assert.equal(statsOf(session).quest_manager.dailyQuestRerolls, 0);
+  assert.throws(() => rerollAthenaDaily(session, otherId, []), /rerolls left today/);
+  assert.throws(() => rerollAthenaDaily(session, newQuestId, []), /rerolls left today/);
+  refreshAthenaDailies(session, day(3));
+  assert.equal(statsOf(session).quest_manager.dailyQuestRerolls, 1);
+  rerollAthenaDaily(session, otherId, []);
+  assert.equal(dailiesOf(session).length, 3);
+}));
+
+test("11.20's daily challenge moves with the match, pays its XP when done and leaves its place the next day", () => withSession(v1120, (session) => {
+  const itemId = giveDaily(session, "quest_s11_daily_catchfish");
+  const item = () => athenaOf(session).profile.items[itemId];
+  const before = statsOf(session).xp ?? 0;
+  const level = statsOf(session).level ?? 1;
+  advanceAthenaObjectives(session, [{ statName: "Quest_S11_Daily_CatchFish", count: 3 }]);
+  assert.deepEqual([item().attributes.completion_quest_s11_daily_catchfish, item().attributes.quest_state], [3, "Active"]);
+  assert.equal(statsOf(session).xp ?? 0, before);
+  advanceAthenaObjectives(session, [{ statName: "Quest_S11_Daily_CatchFish", count: 9 }]);
+  assert.deepEqual([item().attributes.completion_quest_s11_daily_catchfish, item().attributes.quest_state], [7, "Claimed"]);
+  const total = () => inBuild(v1120, () => (seasonLevels().find((row) => row.level === statsOf(session).level)?.xpTotal ?? 0) + statsOf(session).xp);
+  assert.equal(total() - before, 12500, `12,500 XP from level ${level}`);
+  advanceAthenaObjectives(session, [{ statName: "Quest_S11_Daily_CatchFish", count: 7 }]);
+  assert.equal(total() - before, 12500, "once");
+  assert.throws(() => rerollAthenaDaily(session, itemId, []), /No open daily challenge/);
+  refreshAthenaDailies(session, day(1, "20:00:00"));
+  assert.ok(item(), "shown as done for the rest of the day");
+  refreshAthenaDailies(session, day(2));
+  assert.equal(item(), undefined);
+  assert.equal(dailiesOf(session).length, 1);
+}));
+
+test("11.20's daily challenges the match's result counts: matches played, placements, eliminations", () => withSession(v1120, (session) => {
+  const run = (questId, results) => {
+    const itemId = giveDaily(session, questId);
+    for (const result of results) recordMatchProgress(session, 2, { place: 50, kills: 0, maxTeamSize: 1, ...result });
+    return athenaOf(session).profile.items[itemId].attributes;
+  };
+  assert.equal(run("quest_s11_daily_playmatches", [{}, {}]).completion_quest_s11_daily_playmatches, 2);
+  assert.equal(run("quest_s11_daily_playmatches", [{}, {}, {}]).quest_state, "Claimed");
+  assert.equal(run("quest_s11_daily_placement_soloduo", [{ place: 11 }, { place: 3, maxTeamSize: 4 }]).quest_state, "Active");
+  assert.equal(run("quest_s11_daily_placement_soloduo", [{ place: 10 }]).quest_state, "Claimed");
+  assert.equal(run("quest_s11_daily_elim", [{ kills: 2 }, { kills: 2 }]).completion_quest_s11_daily_elim, 4);
+  // The row has no place in its condition in this build's data (AthenaObjectiveStatTable).
+  assert.equal(run("quest_s11_daily_placement_solosquad", [{ place: 40 }]).quest_state, "Claimed");
+}));
+
+test("An account that plays 10.40 and 11.20 has each season's daily challenges, day and reroll apart", () => withSession("9380822", (session, store) => {
+  refreshAthenaDailies(session, day(1));
+  const old = dailyNames(session);
+  assert.ok(old.length === 1 && old[0].startsWith("athenadaily"));
+  rerollAthenaDaily(session, dailiesOf(session)[0][0], []);
+  const kept = dailyNames(session);
+  inBuild(v1120, () => {
+    refreshAthenaDailies(session, day(1));
+    const own = dailyNames(session);
+    assert.ok(own.length === 1 && own[0].startsWith("quest_s11_daily_"), "its own the same day, the other's aside");
+    assert.equal(statsOf(session).quest_manager.dailyQuestRerolls, 1);
+  });
+  refreshAthenaDailies(session, day(1, "20:00:00"));
+  assert.ok(dailyNames(session).includes(kept[0]));
+  assert.equal(statsOf(session).quest_manager.dailyQuestRerolls, 0);
+}));
