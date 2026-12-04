@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
+import { bookData } from "../collectionbook/pages.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getCardPack } from "../gamedata/items.js";
 import { halloweenPool, hasItem, isKnownKind, namedSchematics, pool, rarities, stormZonePool, vindertechSchematics } from "./pools.js";
@@ -394,6 +395,33 @@ function radLlama2019() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(radLlama2019Items(weighted([["vr", 75], ["sr", 25]])))];
 }
 
+// 11.10's Fortnitemares Llama (CardPack_Event_2019_Season11), sold for Candy (store/catalog.js, events/hexsylvania2019.js):
+// "Guarantees at least one Epic or better limited time Fortnitemares Weapon or Hero plus at least one Fortnitemares Survivor!",
+// Update v11.10's "old fan favorites and a new weapon set". The weapons are the Black Metal set's of the collection book's page
+// (PageSpecial_BlackMetal_Weapons: Blackout, Black Drum, Midnight Stalker and Nightfall; the Brood Slicer is a quest's and the
+// Black Blade the Weekly Store's), the heroes the earlier Fortnitemares' (halloweenPool), the survivors the Costume Party ones of
+// PageSpecial_Halloween2017_Workers. An Upgrade Llama's items, one weapon or hero, half and half, Epic or (a quarter of the
+// time) Legendary, as the other event llamas', and one survivor, Uncommon to Legendary (🟡 the odds are Core's: no loot table
+// ships).
+const bookPageItems = (page, rarity) => {
+  const { pages, sections, slots } = bookData();
+  return (pages[page]?.sections ?? []).flatMap((section) => sections[section]?.slots ?? []).map((slot) => slots[slot]?.items?.[0])
+    .filter((templateId) => templateId?.toLowerCase().split("_").includes(rarity));
+};
+function fortnitemaresLlama2019() {
+  const rarity = weighted([["vr", 75], ["sr", 25]]);
+  const weapons = bookPageItems("PageSpecial_BlackMetal_Weapons", rarity);
+  return [...llama(llamas.cardpack_bronze), ...pickOne(weighted([["weapon", 50], ["hero", 50]]) === "weapon" && weapons.length ? weapons : halloweenPool("hero", rarity)),
+    ...pickOne(bookPageItems("PageSpecial_Halloween2017_Workers", weighted([["uc", 30], ["r", 40], ["vr", 20], ["sr", 10]])))];
+}
+
+// The Jack-O-Launcher's own pack (CardPack_Ranged_Launcher_Halloween_SR, "Jack-O-Launcher"), the Costume Party Survivors'
+// last collection book section's reward: SID_Launcher_Pumpkin_RPG_SR_Ore_T01. Every build from 1.8 has both, but before 11.10
+// Core's is a random Legendary schematic, as any pack its names say nothing about, and stays so.
+const jackOLauncherBuild = 9901083;
+const jackOLauncher = (group) => (group === "cardpack_ranged_launcher_halloween_sr" && Number(currentBuild()) >= jackOLauncherBuild
+  ? pickOne(namedSchematics(["launcher", "pumpkin"], "sr")) : []);
+
 function sciFiLlama2019() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(sciFiLlama2019Items(weighted([["vr", 75], ["sr", 25]])))];
 }
@@ -435,6 +463,9 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_season9_inner") return pickOne(sciFiLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season10" && radLlama2019Items("vr").length) return radLlama2019();
   if (group === "cardpack_event_2019_season10_inner") return pickOne(radLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
+  if (group === "cardpack_event_2019_season11") return fortnitemaresLlama2019();
+  const launcher = jackOLauncher(group);
+  if (launcher.length) return launcher;
   const vindertechWeapon = vindertechPack(group);
   if (vindertechWeapon?.length) return vindertechWeapon;
   const cosplayer = /^cardpack_cb_halloween_2017_worker_([a-z]+)$/.exec(group);

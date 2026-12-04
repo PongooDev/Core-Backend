@@ -135,7 +135,8 @@ export const isUnlocked = (session, id) => Boolean(findPageItem(session.profile(
 // - Blockbuster's (4.0, CL-4039451): the Military weapons, ore and crystal, and the Shadow Ops heroes ("Added the Military
 //   weapons set, available via Blockbuster Llamas", "[New] 8 "Shadow Ops" Heroes");
 // - the Fortnitemares weapons, ore and crystal, the Grave Digger's (11.01, CL-9728272, which names them so: earlier data has
-//   them as PageSepcial_Weapons_FortNitemares).
+//   them as PageSepcial_Weapons_FortNitemares);
+// - the Black Metal weapons, ore and crystal, the Fortnitemares Llama's of 2019 (11.10, CL-9901083: "a new weapon set").
 export const specialPages = [
   "PageSpecial_Hydraulic", "PageSpecial_Hydraulic_Crystal", "PageSpecial_StormZone_Heroes",
   "PageSpecial_Scavenger", "PageSpecial_Scavenger_Crystal", "PageSpecial_Scavenger_Heroes",
@@ -145,7 +146,8 @@ export const specialPages = [
   "PageSpecial_StormZoneCyber_Ranged", "PageSpecial_StormZoneCyber_Ranged_Crystal", "PageSpecial_StormZoneCyber_Melee",
   "PageSpecial_StormZoneCyber_Melee_Crystal", "PageSpecial_StormZoneCyber_Heroes",
   "PageSpecial_Blockbuster2018_Ranged", "PageSpecial_Blockbuster2018_Ranged_Crystal", "PageSpecial_Blockbuster2018_Heroes",
-  "PageSpecial_Weapons_FortNitemares", "PageSpecial_Weapons_FortNitemares_Crystal"
+  "PageSpecial_Weapons_FortNitemares", "PageSpecial_Weapons_FortNitemares_Crystal",
+  "PageSpecial_BlackMetal_Weapons", "PageSpecial_BlackMetal_Weapons_Crystal"
 ];
 
 // The requesting build's special pages, where its data has them.

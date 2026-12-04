@@ -13,6 +13,7 @@ import { firecrackerTickets, springLlama } from "../events/spring2018.js";
 import { springTickets } from "../events/spring2019.js";
 import { intoTheStormLlama } from "../events/storm2018.js";
 import { wildWestLlama, wildWestLlamaPrice } from "../events/doortodarkness.js";
+import { fortnitemaresLlama2019, fortnitemaresLlama2019Price, hexsylvania2019 } from "../events/hexsylvania2019.js";
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
 import { hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
@@ -200,7 +201,10 @@ const eventOffers = [
     currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: radLlamaPrice, always: true, event: hitTheRoadFlag, fromBuild: radLlamaBuild },
   // 11.00's Wild West Llama (events/doortodarkness.js), on 11.01 too.
   { offerId: "core_event_wildwest2019_llama", templateId: wildWestLlama, title: "Wild West Llama",
-    currencyType: "GameItem", currencySubType: candy, price: wildWestLlamaPrice, always: true, event: lobbySeason11 }
+    currencyType: "GameItem", currencySubType: candy, price: wildWestLlamaPrice, always: true, event: lobbySeason11 },
+  // 11.10's Fortnitemares Llama (events/hexsylvania2019.js), in its place.
+  { offerId: "core_event_fortnitemares2019_llama", templateId: fortnitemaresLlama2019, title: "Fortnitemares Llama", currencyType: "GameItem",
+    currencySubType: candy, price: fortnitemaresLlama2019Price, always: true, event: hexsylvania2019, replaces: "core_event_wildwest2019_llama" }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,
