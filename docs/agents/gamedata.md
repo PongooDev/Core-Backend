@@ -69,7 +69,7 @@ repo whole: nothing is asked of an outside site at runtime, nor for a new build 
 
 In the list of those waiting, look for items the build does have under another name (a placeholder such as `Set_01_AA`,
 a bundle): they need a line in `rules.mjs` (`names`, `bundles`), and a day whose shop changed with the update needs one in
-the season's `updates`. The tool never takes away or reprices what is served: it stops and names the offers.
+the season's `updates`. The tool never takes away or reprices what is served: it stops and names the offers (one that is really wrong is taken out of the file by hand first).
 From 28 January 2020 the wiki's pages give no prices: an item takes its last known one, else its rarity's.
 
 Seasons 1 to 10 are finished and were made by earlier scripts: don't run `make` on them. Their raw lists are a record.

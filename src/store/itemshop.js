@@ -239,7 +239,8 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // Glider...), 1,585 of the 2,092; 11.00 is served only those its own data has, as before. 11.10 (CL-9901083) adds 74 more
 // (Haze, Deadeye, Hemlock, The Brat, Peely Bone, Trench Raider, Surf Rider, Bushranger, Riley, the Storm King Fist and music...),
 // 1,659 of the 2,092, and the Cryptic Curse Bundle (shopBundles). 11.11 (CL-10082788) adds the Imperial Stormtrooper (from 15
-// November's second shop, that day's {update}) and Space Groove, 1,664, and 14 November's Archetype Bundle (dayBundles). The Final Reckoning Pack's outfits are real money's
+// November's second shop, that day's {update}) and Space Groove, 1,664, and 14 November's Archetype Bundle (dayBundles).
+// Its special sections, Love & War (7 to 18 February 2020) among them, are in the featured items: the store has no other place. The Final Reckoning Pack's outfits are real money's
 // (store/currency.js), not in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
@@ -813,6 +814,9 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_344_athena_commando_m_icecream": "AthenaBackpack:bid_213_icecream",
   "AthenaCharacter:cid_339_athena_commando_m_robottrouble": "AthenaBackpack:bid_209_robottroublemale",
   "AthenaCharacter:cid_340_athena_commando_f_robottrouble": "AthenaBackpack:bid_210_robottroublefemale",
+  // 11.00's (CL-9603448) the same way: Shifu's Kunai Shield and Grim Fable's Pack Leader.
+  "AthenaCharacter:cid_509_athena_commando_m_wisemaster": "AthenaBackpack:bid_340_wisemaster",
+  "AthenaCharacter:cid_579_athena_commando_f_redridingremix": "AthenaBackpack:bid_379_redridingremix",
   // 11.01's (CL-9728272) new outfits, as its back bling names pair them; the Dead Ball tiles are the pages' "2 ITEM BUNDLE".
   "AthenaCharacter:cid_581_athena_commando_m_darkdino": "AthenaBackpack:bid_382_darkdinomale",
   "AthenaCharacter:cid_582_athena_commando_f_darkdino": "AthenaBackpack:bid_383_darkdinofemale",

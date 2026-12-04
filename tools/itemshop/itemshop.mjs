@@ -219,7 +219,7 @@ const rarityPrice = (templateId, { rarity } = {}) => {
 };
 
 export function makeSeason(raw, build) {
-  const { updates = {}, entries = {}, skipped = {}, kept = {} } = seasons[raw.season];
+  const { updates = {}, entries = {} } = seasons[raw.season];
   // Newest first: the build's own names, then the earlier ones' back through the season before. Only the season's builds'
   // cosmetics can be sold.
   const own = {};
@@ -254,7 +254,7 @@ export function makeSeason(raw, build) {
   let listed = 0;
 
   const unread = new Set();
-  const offers = (date, shop, sections, isFeatured) => {
+  const offers = (shop, sections, isFeatured) => {
     const out = [];
     const bundlesIn = new Set();
     for (const [section, all] of shop.sections) {
@@ -268,10 +268,9 @@ export function makeSeason(raw, build) {
       for (const item of items) {
         const [name, type, cost, { tile, callout } = {}] = item;
         if (!shop.list && !(cost > 0)) continue;
-        if (skipped[date]?.includes(name)) continue;
         const id = match(item);
         // A back bling the list pages name beside its outfit came with it; only one the season sold on its own is an offer.
-        if (shop.list && types[type] === "AthenaBackpack" && !seasonPrice[id] && !kept[date]?.includes(name)) continue;
+        if (shop.list && types[type] === "AthenaBackpack" && !seasonPrice[id]) continue;
         listed += 1;
         if (!id) {
           const label = `${name} (${type || "no type"})`;
@@ -290,12 +289,12 @@ export function makeSeason(raw, build) {
     }
     return out;
   };
-  const sides = (date, shop) => ({ featured: offers(date, shop, featuredSections, true), daily: offers(date, shop, dailySections, false) });
+  const sides = (shop) => ({ featured: offers(shop, featuredSections, true), daily: offers(shop, dailySections, false) });
   const days = raw.days.map(({ date, shops }) => {
     // A day with several shops shows its first, the one at UTC midnight.
-    const day = { date, ...(shops.length ? sides(date, shops[0]) : { featured: [], daily: [] }) };
+    const day = { date, ...(shops.length ? sides(shops[0]) : { featured: [], daily: [] }) };
     day.featured.unshift(...(entries[date] ?? []).filter(([id]) => own[id]));
-    if (updates[date] && updates[date] <= Number(build)) day.update = { firstBuild: updates[date], ...sides(date, shops[1]) };
+    if (updates[date] && updates[date] <= Number(build)) day.update = { firstBuild: updates[date], ...sides(shops[1]) };
     return day;
   });
   return { days, waiting, listed, unread: [...unread], nameOf: (id) => own[id]?.name?.trim() ?? id };

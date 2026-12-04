@@ -40,6 +40,19 @@ test("a build's new items are additions, and a served one that would go or chang
   assert.deepEqual(compare(day([["a", 800], ["b", 500]]), day([["a", 1200]])).changed, ["2020-01-01 featured a: 800 -> 1200", "2020-01-01 featured b: 500 -> gone"]);
 });
 
+test("Season 11 sells the Love & War section and 27 January's Special Offers, and Pack Leader only with Grim Fable", () => {
+  const days = Object.fromEntries(historyOf(11).map((day) => [day.date, new Map(day.featured.map(([id, price]) => [id, price]))]));
+  assert.equal(days["2020-01-27"].get("AthenaCharacter:cid_509_athena_commando_m_wisemaster"), 1200);
+  assert.equal(days["2020-02-12"].get("AthenaGlider:glider_id_121_britebomberdeluxe"), 1200);
+  assert.equal(days["2020-02-14"].get("AthenaCharacter:cid_070_athena_commando_m_cupid"), 2000);
+  assert.equal(days["2020-02-18"].get("AthenaPickaxe:pickaxe_id_063_vuvuzela"), 800);
+  const config = { mode: "fnbr", seasonStarts: { 11: "2019-10-15" } };
+  const offers = inBuild("10082788", () => itemShopOffers(new Date("2020-02-15T12:00:00Z"), config)).BRWeeklyStorefront;
+  assert.equal(offers.some(({ templateId }) => templateId === "AthenaBackpack:bid_379_redridingremix"), false);
+  assert.deepEqual(offers.find(({ templateId }) => templateId === "AthenaCharacter:cid_579_athena_commando_f_redridingremix").itemGrants.map(({ templateId }) => templateId),
+    ["AthenaCharacter:cid_579_athena_commando_f_redridingremix", "AthenaBackpack:bid_379_redridingremix"]);
+});
+
 test("the raw lists have every day of their season", () => {
   for (const season of Object.keys(seasons).filter((number) => fs.existsSync(rawFile(number)))) {
     const raw = rawOf(season);

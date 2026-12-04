@@ -3,7 +3,6 @@
 // Each season's first and last shop day (UTC).
 // updates: a day the shop changed on, and the first build that gets its later shop (the wiki's Part 2) as {update}.
 // entries: offers put in front of a day's featured items that no single cosmetic's tile stands for.
-// skipped, kept: items on a day's page left out, and back blings of a list page sold on their own.
 export const seasons = {
   2: { start: "2017-12-14", end: "2018-02-21" },
   3: { start: "2018-02-22", end: "2018-04-30" },
@@ -22,12 +21,7 @@ export const seasons = {
     entries: {
       // The Archetype Bundle (src/store/itemshop.js dayBundles).
       "2019-11-14": [["AthenaCharacter:cid_182_athena_commando_m_modernmilitary", 2200, { bundle: "modernmilitary" }]]
-    },
-    // As Core has served them since 11.00, when a script that read Special Offers only on the list pages, and tripped over
-    // two typos of the pages, made the history. The pages do list Shifu, Wisdom's Edge and Brite Blimp those days, and Pack
-    // Leader came with Grim Fable: without these lines the season is the pages'.
-    skipped: { "2020-01-27": ["Shifu", "Wisdom's Edge"], "2020-02-12": ["Brite Blimp"] },
-    kept: { "2020-02-15": ["Pack Leader"] } },
+    } },
   12: { start: "2020-02-20", end: "2020-06-16" }
 };
 
@@ -95,9 +89,9 @@ export const types = {
   Pet: "AthenaPetCarrier", Toy: "AthenaToy", Banner: "AthenaBanner"
 };
 
-// Sections of a page that sell for V-Bucks. The unnamed one is the featured items under the Star Wars Shop's. A section in
-// none of these lists is reported by make: Season 11's Love & War (7 to 18 February 2020) is one Core hasn't sold from so far.
-export const featuredSections = ["Featured Items", "Featured", "Weekly Items", "Star Wars Shop", "Star Wars", "Special Offers", ""];
+// Sections of a page that sell for V-Bucks. The unnamed one is the featured items under the Star Wars Shop's. Special
+// sections' items go after the featured ones: the store has two storefronts. make reports a section in none of these lists.
+export const featuredSections = ["Featured Items", "Featured", "Weekly Items", "Star Wars Shop", "Star Wars", "Special Offers", "Love & War", ""];
 export const dailySections = ["Daily Items", "Daily"];
 
 // Real money, a vote, and the Battle Pass's own offers (store/seasonshop.js).
