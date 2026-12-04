@@ -354,7 +354,20 @@ const deciblasterWeeks1031 = [
 // October 2019 (as mp1st's v11.01 notes give it): "in the weekly store from October 23 at 8 PM ET until October 30 at 8 PM ET", so
 // from 24 to 31 October 00:00 UTC on Season 11's replay, at the Fortnite Wiki's 1,680 Gold
 // (Schematic:SID_Assault_Auto_Halloween_SR_Ore_T01); 🟡 one.
+// 11.10 (CL-9901083): Update v11.10's "Ghost Pistol Returns", Content Update v11.10's "Candy Corn LMG Returns" and the week after's
+// Black Blade, a week each from Epic's Beats of the Week of 29 October, 5 and 12 November 2019: the Ghost Pistol "from October 30 at
+// 8 PM ET until November 6 at 7 PM ET", the Candy Corn LMG to 13 November and the Black Blade to 20 November, 7 PM ET; before them
+// the Grave Digger's last day. 1,680 Gold each, a legendary schematic's (the wiki's Ghost Pistol); 🟡 one. The Ghost Pistol's
+// "And buffed!" is in 11.10's own weapon data.
+const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 }] });
 const weeklyFeaturedByBuild = [
+  { firstBuild: 9901083, season: 11, weeks: [
+    { from: "2019-11-21T00:00:00.000Z", items: [] },
+    weaponWeek1110("2019-11-14T00:00:00.000Z", "edged_sword_blackmetal"),
+    weaponWeek1110("2019-11-07T00:00:00.000Z", "assault_lmg_halloween"),
+    weaponWeek1110("2019-10-31T00:00:00.000Z", "pistol_halloween_handcannon"),
+    weaponWeek1110(null, "assault_auto_halloween")
+  ] },
   { firstBuild: 9728272, season: 11, weeks: [
     { from: "2019-10-31T00:00:00.000Z", items: [] },
     { from: "2019-10-24T00:00:00.000Z", items: [{ templateId: "Schematic:sid_assault_auto_halloween_sr_ore_t01", price: 1680, limit: 1 }] },
@@ -718,9 +731,18 @@ const season10Now = () => storeEventNow() === hitTheRoad;
 // Hero:HID_Ninja_018_SR_T01 (2,800 Gold in the Event Store, the same wiki). 11.01 keeps both on sale: no source takes them
 // off, and its new hero, Willow, is a quest's reward (events/doortodarkness.js). 🟡 One of each, from 11.00's first day. Its
 // trackers are Season11.* (Core's name); its items count down to the season's end, 20 February 2020, on Season 11's replay.
+// 11.10 (CL-9901083) adds the returning heroes: Update v11.10's "Dire Returns: The leader of the pack is back!" (the wiki's 3,200
+// Gold of 2018; events/hexsylvania2019.js says why he isn't the Therewolf line's reward), Content Update v11.10's "Dusk Returns"
+// (Sanguine Dusk, the wiki's 2,800 Gold) from 7 November 00:00 UTC, and Raven, whose return to the Event Store Epic's Beats of the
+// Week of 12 November 2019 gives, from 14 November (the wiki's 2,800 Gold). 🟡 One of each, to the season's end.
 export const season11EventItems = [{ templateId: "Hero:hid_commando_032_halloweensoldier_sr_t01", price: 2800, limit: 1 },
-  { templateId: "Hero:hid_ninja_018_sr_t01", price: 2800, limit: 1 }];
-const season11Items = (now) => season11EventItems.filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
+  { templateId: "Hero:hid_ninja_018_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_ninja_019_sr_t01", price: 3200, limit: 1, fromBuild: 9901083 },
+  { templateId: "Hero:hid_outlander_018_sr_t01", price: 2800, limit: 1, fromBuild: 9901083, from: "2019-11-07T00:00:00.000Z" },
+  { templateId: "Hero:hid_commando_myth02_sr_t01", price: 2800, limit: 1, fromBuild: 9901083, from: "2019-11-14T00:00:00.000Z" }];
+const season11Items = (now) => season11EventItems.filter(({ templateId, fromBuild, from }) => !(Number(currentBuild()) < (fromBuild ?? 0))
+  && !(from && seasonMoment(now, null, 11).getTime() < Date.parse(from))
+  && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, from, ...item }) => item);
 export const season11StoreEnd = "2020-02-20T00:00:00.000Z";
 const season11Now = () => storeEventNow() === lobbySeason11;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.
