@@ -185,7 +185,8 @@ test("Save the World on 11.11: Bladey Acres and Match Maker run from its start, 
 
 test("11.11's Fortnitemares Llama: the Black Metal set without the Weekly Store's Black Blade", () => withConfig(season11(), () => inBuild(v1111, () => {
   for (let roll = 0; roll < 60; roll++) {
-    const items = rollContents("CardPack:cardpack_event_2019_season11").map(({ templateId }) => templateId.toLowerCase());
+    // Its two guaranteed items, the last: the ordinary llama's before them can be any weapon of the build.
+    const items = rollContents("CardPack:cardpack_event_2019_season11").slice(-2).map(({ templateId }) => templateId.toLowerCase());
     assert.equal(items.some((id) => id.includes("sid_edged_sword_blackmetal")), false);
   }
 })));
