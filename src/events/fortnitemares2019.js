@@ -1,5 +1,5 @@
 import { currentBuild } from "../builds/context.js";
-import { seasonMoment } from "../store/itemshop.js";
+import { nextReplayOf, seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
 import { currentEventsConfig, eventsActiveUntil, halloween2019, lteFortnitemares2019, ltmHyena, seasonalEventsOn } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
@@ -48,7 +48,10 @@ export const fortnitemares2019Event = datedEvent("fortnitemares2019");
 export const creativeCurse2019Event = datedEvent("creativeCurse2019");
 export const harpoonGun1110Event = datedEvent("harpoonGun1110");
 
-// An event's calendar parts, its flag's switch taking its other names with it.
+// An event's calendar parts, its flag's switch taking its other names with it. While the build runs it all along, the challenges' two
+// names (the schedule's CalendarEventTag and CalendarEventName, which the CHALLENGES header counts down to: 11.10 read
+// "2,912,105D 7H 22M") end as Epic's did, the next time Season 11's replay stands there, as fortnitemares2018.js's. What the island
+// watches (HW2019) keeps the never-ending end.
 function statesOf(event, flag, now, changelist, config) {
   const entry = season4Flag(flag);
   if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
@@ -57,8 +60,9 @@ function statesOf(event, flag, now, changelist, config) {
   if (off.includes(flag)) return [];
   const setting = datedSettings(config)[event.id];
   if (setting.mode === "build" || on.includes(flag)) {
-    const events = step.flags.filter((name) => !off.includes(name))
-      .map((eventType) => ({ eventType, activeSince: new Date(step.start).toISOString(), activeUntil: eventsActiveUntil }));
+    const challengesUntil = nextReplayOf(step.end, now, null, event.season).toISOString();
+    const events = step.flags.filter((name) => !off.includes(name)).map((eventType) =>
+      ({ eventType, activeSince: new Date(step.start).toISOString(), activeUntil: eventType === halloween2019 ? eventsActiveUntil : challengesUntil }));
     return [{ validFrom: -Infinity, events }];
   }
   const nowMs = now.getTime();

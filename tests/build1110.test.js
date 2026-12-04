@@ -185,6 +185,14 @@ test("Fortnitemares 2019 runs on 11.10 as the build ran it, by Epic's dates, the
   const on = (iso, config, build = v1110) => withConfig(config, () => [names(fortnitemares2019States(at(iso), build)), names(creativeCurse2019States(at(iso), build))]);
   assert.deepEqual(on("2019-12-25T00:00:00Z", season11()), [island, curse], "all along by default, as 6.20's and 6.21's");
   for (const build of [v1101, "10082788"]) assert.deepEqual(on("2019-10-30T00:00:00Z", season11(), build), [[], []], build);
+  // The challenges' countdowns then end at Epic's end on the replay, not in the year 9999.
+  const untils = (iso) => withConfig(season11(), () => [...fortnitemares2019States(at(iso), v1110), ...creativeCurse2019States(at(iso), v1110)]
+    .flatMap(({ events }) => events).filter(({ eventType }) => eventType !== halloween2019).map(({ activeUntil }) => activeUntil));
+  assert.deepEqual(untils("2019-10-30T00:00:00Z"), Array(4).fill("2019-11-05T14:00:00.000Z"));
+  for (const until of untils("2019-12-25T00:00:00Z")) {
+    const days = (Date.parse(until) - Date.parse("2019-12-25T00:00:00Z")) / 86400000;
+    assert.ok(days > 0 && days < 200, `the next replay's, in ${days} days`);
+  }
   const dates = season11({ fortnitemares2019: { mode: "dates" }, creativeCurse2019: { mode: "dates" } });
   for (const [iso, expected] of [["2019-10-28T23:59:00Z", [[], []]], ["2019-10-29T00:00:00Z", [island, curse]], ["2019-11-05T13:59:00Z", [island, curse]],
     ["2019-11-05T14:00:00Z", [[], []]]]) assert.deepEqual(on(iso, dates), expected, iso);
