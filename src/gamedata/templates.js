@@ -49,16 +49,17 @@ function keysOf(cert, build, name, field) {
 }
 
 // The template ids a build's data has: items, quests, skill tree nodes, banners and Battle Royale's cosmetics, lower-cased;
-// and the old ids its client redirects. cert(name) is Cert's file, read once for every build.
+// and the old ids its client redirects; not the cosmetics its data never persists (11.11's built-in emotes, profiles/athena.js). cert(name) is Cert's file, read once for every build.
 function templateIds(build, cert) {
   const keys = (name, field) => [...keysOf(cert, build, name, field)];
+  const cosmetics = overlay(build, "athena")?.cosmetics ?? {};
   return new Set([
     ...keys("items"),
     ...keys("quests").map((id) => `Quest:${id}`),
     ...keys("homebasenodes", "nodes").map((id) => `HomebaseNode:${id}`),
     ...keys("banners", "icons").map((row) => `HomebaseBannerIcon:${row}`),
     ...keys("banners", "colors").map((row) => `HomebaseBannerColor:${row}`),
-    ...keys("athena", "cosmetics"),
+    ...keys("athena", "cosmetics").filter((id) => !cosmetics[id]?.neverPersisted),
     ...creativePlotTemplates(build),
     ...redirectsOf(build).map(({ from }) => from)
   ].map((id) => id.toLowerCase()));

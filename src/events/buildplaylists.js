@@ -266,6 +266,9 @@ const held1101 = held1100;
 // default modes' Fortnitemares fiends (ModifierList FrogStalkerModifier, AdditionalLevels FrogStalkerMap), and the 225 /Game/
 // paths they name are in 11.10's paks (its file list).
 const { Playlist_Crucible_Solo: _crucible, ...held1110 } = held1101;
+// 11.11 (CL-10082788): 11.10's and Fortnitemares' two, the Storm King and The Combine's Halloween course, over by its day. Against
+// 11.11's playlist dump (277 assets, all its paks) each has 11.10's id and sizes; the ten with Fortnitemares' fiends lose them.
+const held1111 = { ...held1110, Playlist_Crucible_Solo: [997, 1, 1, 1], Playlist_DADBRO_Squads: [1069, 1, 16, 4] };
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -286,5 +289,6 @@ export const buildPlaylists = {
   9562734: held1100,
   9603448: held1100,
   9728272: held1101,
-  9901083: held1110
+  9901083: held1110,
+  10082788: held1111
 };

@@ -48,7 +48,7 @@ test("11.00 is CL-9603448 on its own data, CL-9562734 on it, Chapter 2 Season 1'
   assert.equal(dataBuild(v1100Early), v1100, "CL-9562734 plays on CL-9603448's data, not 10.40's");
   assert.equal(dataBuild(v1040), v1040, "10.40 keeps its own data");
   assert.equal(releasedOn(v1100), Date.UTC(2019, 9, 15));
-  assert.equal(seasonName(11), "Chapter 2 Season 1 (11.00 – 11.10)");
+  assert.equal(seasonName(11), "Chapter 2 Season 1 (11.00 – 11.11)");
   assert.equal(seasonName(10), "Season X (10.00 – 10.40)");
   const season = inBuild(v1100, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels, season.numSeasonLevels], [11, "BRSeason11", 100, 100]);

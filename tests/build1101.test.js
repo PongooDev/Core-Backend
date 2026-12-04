@@ -71,7 +71,7 @@ test("11.01 is CL-9728272 on its own data, Chapter 2 Season 1's Battle Pass as 1
   assert.equal(dataBuild(v1101), v1101);
   assert.equal(dataBuild(v1100), v1100, "11.00 keeps its own data");
   assert.equal(releasedOn(v1101), Date.UTC(2019, 9, 22));
-  assert.equal(seasonName(11), "Chapter 2 Season 1 (11.00 – 11.10)");
+  assert.equal(seasonName(11), "Chapter 2 Season 1 (11.00 – 11.11)");
   const season = inBuild(v1101, athenaSeason);
   const { numSeasonLevels, ...rest } = season;
   const { numSeasonLevels: levels1100, ...rest1100 } = inBuild(v1100, athenaSeason);
@@ -148,7 +148,7 @@ test("Save the World on 11.01: The Door to Darkness, eight quests to Willow, its
       assert.equal(worldInfo(at("2026-12-03T12:00:00Z")).theaters.some(({ uniqueId }) => uniqueId === hexsylvaniaId), false);
     });
   });
-  assert.deepEqual(eventCard("doorToDarkness").ranges, [[9728272, 9901083]]);
+  assert.deepEqual(eventCard("doorToDarkness").ranges, [[9728272, 10082788]]);
 });
 
 test("Save the World's stores on 11.00 and 11.01: JONESEE-BOT, Igor, the Wild West Llama; the Grave Digger's week on 11.01", () => {

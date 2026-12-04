@@ -972,6 +972,7 @@ const build1040 = 9380822;
 const build11000 = 9562734;
 const build1101 = 9728272;
 const build1110 = 9901083;
+const build1111 = 10082788;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1043,10 +1044,10 @@ const events = [
   // and on 10.10 to 10.40.
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
   // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data),
-  // and on 11.01 and 11.10.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1110 },
-  // 11.01's The Door to Darkness (above), on 11.10 too (it left in v11.30).
-  { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1110 },
+  // and on 11.01 to 11.11.
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1111 },
+  // 11.01's The Door to Darkness (above), on 11.10 and 11.11 too (it left in v11.30).
+  { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1111 },
   // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js).
   ...[season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]
     .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1110 })),

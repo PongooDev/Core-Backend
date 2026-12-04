@@ -12,8 +12,10 @@ const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", 
 // that build's (src/gamedata/patch.js, made by tools/overlay). A build without a folder gets the data of the closest
 // build before it that has one (a later build gets the newest earlier one's: game data only moves forward);
 // a request without a changelist, or one older than Cert, gets Cert's.
+// dataBuilds is oldest first by number: a folder listing's own order puts 11.11's eight digits (10082788) before 3541083.
 export const dataBuilds = [certBuild, ...(fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : [])
-  .filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name) && entry.name !== certBuild).map((entry) => entry.name)];
+  .filter((entry) => entry.isDirectory() && /^\d+$/.test(entry.name) && entry.name !== certBuild).map((entry) => entry.name)
+  .sort((a, b) => Number(a) - Number(b))];
 
 // Builds that play on a later build's data: 4.4.0 (CL-4117433) and 4.4.1 (CL-4127312), whose paks Core has no copy of,
 // on 4.4.2's (CL-4132537, gamedata/4132537), the same season and the same week's hotfix line. Without this they would get

@@ -140,14 +140,27 @@ const notLockerItems = [...randomCharacters, ...unusedUmbrellas, defaultMusicPac
 // - one the game never saves to a profile (bNeverPersisted, the data's neverPersisted): 11.00's synced emotes' halves,
 //   EID_HiFive_Sync and _SyncOwned, EID_GoatDance_Sync and _Sync_Owned, which the owned emote's GAB_GroupEmoteRequest
 //   plays on both players once a partner joins (CoreV2's AFortPlayerPawn::PlayGroupEmote); the locker holds only
-//   EID_HiFive and EID_GoatDance.
+//   EID_HiFive and EID_GoatDance. 11.11 (CL-10082788) has five outfits' built-in emotes so too (EID_LasagnaFlex, _MechPeely,
+//   _PeelyBones, _SuckerPunch, _SwitchTheWitch), which the earlier builds' data keeps in the locker: they stay locker items, and
+//   11.11 alone is neither given nor sent them (lockerCosmetics, gamedata/templates.js).
 const neverGiven = (cosmetic) => cosmetic?.class === "AthenaConsumableEmoteItemDefinition"
-  || String(cosmetic?.name ?? "").trim().toLowerCase() === "placeholder" || cosmetic?.neverPersisted === true;
-// Their template ids in any build's data, lower-cased: a profile is shared by every build. Made on first use.
+  || String(cosmetic?.name ?? "").trim().toLowerCase() === "placeholder";
+// Their template ids in any build's data, lower-cased: a profile is shared by every build. Never persisted only from 11.11 on
+// (builtInEmotesBuild) is a built-in emote the builds before it keep in the locker. Made on first use.
+const builtInEmotesBuild = 10082788;
 let neverGivenIds;
 const neverGivenTemplate = (templateId) => {
-  neverGivenIds ??= new Set(dataBuilds.flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())))
-    .filter(([, cosmetic]) => neverGiven(cosmetic)).map(([id]) => id.toLowerCase()));
+  if (!neverGivenIds) {
+    const persisted = new Set();
+    neverGivenIds = new Set();
+    for (const build of dataBuilds) {
+      for (const [templateId, cosmetic] of inBuild(build, () => Object.entries(athenaCosmetics()))) {
+        const id = templateId.toLowerCase();
+        if (neverGiven(cosmetic) || (cosmetic?.neverPersisted && !(Number(build) >= builtInEmotesBuild && persisted.has(id)))) neverGivenIds.add(id);
+        else persisted.add(id);
+      }
+    }
+  }
   return neverGivenIds.has(String(templateId).toLowerCase());
 };
 // Locker items the shop never sold (Core-Backend #95): the tiered umbrellas and the preseason gliders.
@@ -173,7 +186,8 @@ const heldNonLockerItems = (profile) => Object.entries(profile.items)
 // The build's locker cosmetics, as its game data spells them.
 // A redirect's new id (gamedata/templates.js assetIdRedirects: 7.30's Jumpshot and Triple Threat) isn't one of them: the
 // old id, which the earlier builds' data has, is the same outfit there.
-export const lockerCosmetics = () => Object.keys(athenaCosmetics()).filter((id) => isLockerItem(id) && !isRedirectTarget(id));
+export const lockerCosmetics = () => Object.keys(athenaCosmetics())
+  .filter((id) => isLockerItem(id) && !athenaCosmetics()[id]?.neverPersisted && !isRedirectTarget(id));
 
 // The build's template id for one of its cosmetics, as its game data spells it; undefined if it has none.
 function cosmeticId(templateId) {
@@ -184,7 +198,7 @@ function cosmeticId(templateId) {
 // The build's template id for one of its locker cosmetics; undefined if its data has none or it is never a locker item.
 export function lockerCosmeticId(templateId) {
   const id = cosmeticId(templateId);
-  return id && isLockerItem(id) ? id : undefined;
+  return id && isLockerItem(id) && !athenaCosmetics()[id]?.neverPersisted ? id : undefined;
 }
 
 // The account's starters; without an account, everyone's and the founders' alike.
