@@ -1,9 +1,9 @@
 import { regionMembers, serverRegionCodes } from "../matchmaking/regions.js";
-import { arenaEvents, arenaPlayerOf, arenaSeasonOf, hasArena } from "./arena.js";
+import { arenaEventId, arenaEvents, arenaModeOf, arenaPlayerOf, arenaSeasonOf, divisionTemplateId, divisionWindowId, hasArena } from "./arena.js";
 import { eliminationsStat, eventWindowsOf, eventsServiceBuild, hasShowdown, historiesOf, placementStat, showdownEvents, showdownPlaylistOf, showdownTiers,
   teamOf, tournamentIdOf } from "./showdown.js";
 import { eventsServicePayoutTable } from "./payouts.js";
-import { matchWindowOf, rankRows, scoringOf } from "./store.js";
+import { matchWindowOf, rankRows, runningWindowOf, scoringOf } from "./store.js";
 
 // 7.40's and 7.30's Events tab (CL-5046157 and CL-4834550, below; their exes in IDA, Epic's names from the 21.40 PDB). 7.40's
 // DefaultGame.ini has none of FortMcpUtils' event URLs (tournaments/showdown.js has 6.10's), and its exe has no
@@ -256,6 +256,25 @@ export function eventsDownload(accountId, build, query = {}, now = new Date(), s
     templates: [...events.map((event) => templateOf(event, gameId, build)), ...arenas.templates],
     scores: events.flatMap((event) => scoresOf(event, accountId, gameId))
   };
+}
+
+// The event window a player's match of a playlist counts for (PongooDev/CoreV2#919, services/fortnite/battleroyale.js
+// matchentered): {eventId, eventWindowId, placementTiers: [{keyValue, pointsEarned}]}, the lowest place first, or null. The
+// Arena's is the player's division (the one their results are scored in), a tournament's the running window of the event
+// of the playlist, both as the player's own download names them. Epic's matchmaking gave the gameserver these ids
+// (AssignMatch's match.option.player.divisions, or match.option.events.tournamentid and .windowid).
+export function enteredWindowOf(accountId, playlistId, build, now = new Date(), store = undefined, gameId = eventsGameId, arena = arenaProvider()) {
+  const entered = (eventId, eventWindowId, template) => ({ eventId, eventWindowId,
+    placementTiers: [...(template.scoringRules.find((rule) => rule.trackedStat === placementStat)?.rewardTiers ?? [])].sort((a, b) => b.keyValue - a.keyValue) });
+  const mode = arenaModeOf(playlistId, build);
+  if (mode) {
+    const season = arenaSeasonOf(build);
+    const rank = arena?.get?.(accountId, season)?.division ?? 0;
+    const template = arenaEvents(build, { gameId }).templates.find((own) => own.eventTemplateId === divisionTemplateId(mode, rank, season));
+    return template ? entered(arenaEventId(mode, season), divisionWindowId(mode, rank, season), template) : null;
+  }
+  const event = showdownEvents(build, now, store, accountId).find((own) => own.playlistId === Number(playlistId) && runningWindowOf(own, now));
+  return event ? entered(tournamentIdOf(event), runningWindowOf(event, now).id, templateOf(event, gameId, build)) : null;
 }
 
 // The listed event a window is of, for a player, or null.

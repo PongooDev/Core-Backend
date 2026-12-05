@@ -1,11 +1,13 @@
 import { payPlayerOnSession } from "../../tournaments/payouts.js";
 import { arenaMatchPoints, arenaModeOf, arenaSeasonOf } from "../../tournaments/arena.js";
+import { enteredWindowOf } from "../../tournaments/eventsservice.js";
 import { isShowdownPlaylist, tournamentsCompleteMessage } from "../../tournaments/showdown.js";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { currentBuild, inBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
+import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 import { ltmOfPlaylist, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
@@ -36,6 +38,10 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   profiles/athena.js umbrellaTypeOf); anyone else without a win isn't listed.
 // - recordwin: POST {playlistId, accountIds}, the winners at the end of the match (OnRecordWinnerComplete, 0x3F4950,
 //   request 0x72E130): a win (br_placetop1) each.
+// - matchentered: Core's (PongooDev/CoreV2#919), POST {playlistId, accountId, build} as a player logs in to a tournament's
+//   match, answered {eventId, eventWindowId, placementTiers: [{keyValue, pointsEarned}]} (tournaments/eventsservice.js
+//   enteredWindowOf), both ids null when the playlist has no event for them. The gameserver hands them to the player's
+//   client (ClientNotifyMatchEntered), whose 9.40 and later scoring HUD shows only with them.
 // - recordresults: Core's (CoreV2's server; the 1.7.2 server reports nothing else), POST {playlistId, results:
 //   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, accolades?}], countWins, matchId}, when a team is out of the match or has won: its
 //   players' match, place, kills and time alive. 1.8 has neither winners nor recordwin (Core-Backend #81: no
@@ -215,6 +221,16 @@ export function battleRoyaleRoutes(context) {
     log("Battle Royale", `Win recorded in playlist ${playlistId} for ${winners.join(", ") || "nobody"}`
       + (winners.length < accountIds.length ? ` (${accountIds.length - winners.length} not on a session of this server)` : ""));
     res.status(204).end();
+  });
+
+  router.post("/fortnite/api/game/v2/battleroyale/matchentered", auth, (req, res) => {
+    const accountId = req.body?.accountId;
+    const playlistId = playlistOf(req.body);
+    if (!recordable(req, accountId)) return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "Only a player's gameserver asks for their event window");
+    const build = Object.hasOwn(buildVersions, String(req.body.build)) ? String(req.body.build) : currentBuild();
+    const entered = enteredWindowOf(accountId, playlistId, build, new Date(), context.tournaments);
+    log("Battle Royale", `${accountId} entered a match of playlist ${playlistId} (${build}): ${entered ? `${entered.eventWindowId} of ${entered.eventId}` : "no event window"}`);
+    res.json(entered ?? { eventId: null, eventWindowId: null, placementTiers: [] });
   });
 
   const count = (value, max) => (Number.isInteger(value) && value >= 0 ? Math.min(value, max) : null);

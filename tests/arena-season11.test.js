@@ -6,7 +6,9 @@ import path from "node:path";
 import { hasLtm, ltmFrontEndPlaylists } from "../src/events/ltms.js";
 import { arenaEvents, arenaMatchPoints, arenaPlayerOf, arenaSeasonOf, arenaTicket, arenaTournamentInformation, createArenaStore, hasArena,
   seasonXDivisionHype } from "../src/tournaments/arena.js";
-import { eventsDownload } from "../src/tournaments/eventsservice.js";
+import { enteredWindowOf, eventsDownload } from "../src/tournaments/eventsservice.js";
+import { createTournamentStore } from "../src/tournaments/store.js";
+import { dedicatedServerToken, post, startBackend, userLogin } from "./helpers.js";
 
 // Chapter 2 Season 1's Arena (Core-Backend #479, tournaments/arena.js): 11.00 (both CLs) serves Solo and Squads with their
 // own Season 11 Hype (a full reset), Season X's ten divisions, apart from Season X's record.
@@ -87,4 +89,51 @@ test("the content page's Season 11 Arena entries: Epic's Season 11 Solo and Squa
   assert.match(entries[0].playlist_tile_image, /11BR_Arena_ModeTiles_Solo_ModeTile-1024x512-6cee09d7bcf82ce3f32ca7c77ca04948121ce617\.jpg$/);
   assert.match(entries[1].playlist_tile_image, /11BR_Arena_ModeTiles_Squad_ModeTile-1024x512-c543a187ce733be5ee9f6d17bfb74fb1f2e15f4a\.jpg$/);
   assert.equal(entries[1].title_line_2, "Squads");
+});
+
+// PongooDev/CoreV2#919: the event window a player's match counts for, which the gameserver hands their client.
+test("a player's match window: their division's in the player's download, its placement tiers from the lowest place", () => withArena((store) => {
+  const windowOf = (playlistId, build, tournaments = undefined) => enteredWindowOf("ann", playlistId, build, new Date(), tournaments, "Fortnite", store);
+  for (const build of [...season11, "10082788", "10297577"]) {
+    assert.deepEqual(windowOf(58074, build), { eventId: "epicgames_Arena_S11_Solo", eventWindowId: "Arena_S11_Division1_Solo",
+      placementTiers: [{ keyValue: 25, pointsEarned: 60 }, { keyValue: 15, pointsEarned: 30 }, { keyValue: 5, pointsEarned: 30 }, { keyValue: 1, pointsEarned: 60 }] }, build);
+    const { events } = eventsDownload("ann", build, {}, new Date(), undefined, "Fortnite", store);
+    assert.ok(events.find((event) => event.eventId === "epicgames_Arena_S11_Solo").eventWindows.some((window) => window.eventWindowId === "Arena_S11_Division1_Solo"));
+  }
+  store.record("ann", { matchId: "c1", points: 2100 }, 11);
+  assert.equal(windowOf(58076, season11[0]).eventWindowId, "Arena_S11_Division5_Squads");
+  assert.equal(windowOf(58078, v1040).eventWindowId, "Arena_S10_Division1_Trios");
+  assert.equal(windowOf(2, season11[0]), null, "Solo has no event");
+}));
+
+test("a tournament's match window is the running window of the playlist's event", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-entered-"));
+  try {
+    const tournaments = createTournamentStore(dataDir);
+    const event = tournaments.create({ name: "Solo Cup", playlist: "tournamentS10Solo" });
+    const entered = enteredWindowOf("ann", 58082, v1040, new Date(), tournaments);
+    assert.equal(entered.eventId, event.id);
+    assert.equal(entered.eventWindowId, event.id);
+    assert.ok(entered.placementTiers.length > 0);
+    assert.equal(enteredWindowOf("ann", 58083, v1040, new Date(), tournaments), null);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test("matchentered: a gameserver is answered the player's window, a client is refused", async () => {
+  const backend = await startBackend();
+  try {
+    const ann = await userLogin(backend.port, "ArenaEleven");
+    const route = "/fortnite/api/game/v2/battleroyale/matchentered";
+    const server = await dedicatedServerToken(backend.port);
+    const answer = await post(backend.port, route, server, { playlistId: 58074, accountId: ann.accountId, build: 9562734 });
+    assert.equal(answer.status, 200, JSON.stringify(answer.body));
+    assert.deepEqual([answer.body.eventId, answer.body.eventWindowId, answer.body.placementTiers.length], ["epicgames_Arena_S11_Solo", "Arena_S11_Division1_Solo", 4]);
+    assert.deepEqual((await post(backend.port, route, server, { playlistId: 2, accountId: ann.accountId, build: 9562734 })).body,
+      { eventId: null, eventWindowId: null, placementTiers: [] });
+    assert.equal((await post(backend.port, route, ann.token, { playlistId: 58074, accountId: ann.accountId, build: 9562734 })).status, 403);
+  } finally {
+    backend.close();
+  }
 });
