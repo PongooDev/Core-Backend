@@ -28,7 +28,7 @@ export const tournamentPlaylists = ["soloShowdown", "showdownSolo", "showdownDuo
   "tournamentS9Solo", "tournamentS9Duos", "tournamentS9Squads", "tournamentS10Solo", "tournamentS10Duos", "tournamentS10Squads", "tournamentS10Trios",
   "tournamentS11Solo", "tournamentS11Duos", "tournamentS11Squads", "tournamentS11Trios"].map((id) => {
   const ltm = ltms.find((entry) => entry.id === id);
-  return { id, name: ltm.name, playlistId: ltm.playlistId, builds: ltm.builds, inGame: ltm.tournament === true };
+  return { id, name: ltm.name, playlistId: ltm.playlistId, builds: ltm.builds, seasons: ltm.seasons, teams: ltm.teams, inGame: ltm.tournament === true };
 });
 
 // Epic's Solo Showdown contest rules. Each match scores by its placement (the same table both times); only a player's

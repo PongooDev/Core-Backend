@@ -1,16 +1,13 @@
 import express from "express";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { isContactEmailLogin } from "../../accounts/email.js";
 import { regionGroup } from "../../matchmaking/regions.js";
+import { coreCommit, coreVersion } from "../../version.js";
 import { createRateLimiter } from "../portal/ratelimit.js";
 
-const packageFile = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "package.json");
-const version = JSON.parse(fs.readFileSync(packageFile, "utf8")).version;
-
-// Core's: whether this is a Core-Backend and which version, without logging in. The launcher checks a friend's backend
-// with it before starting the game ("Join a friend"). It is the one /core/api route other machines get (when remote
+// Core's: whether this is a Core-Backend, which version and which commit of it, without logging in. The launcher checks a
+// friend's backend with it before starting the game ("Join a friend"), and shows both on its Home page (the version from #8,
+// the commit so two backends of one version can be told apart: Core-Backend #488's level-0 screenshot came from one that
+// was already 28 minutes behind). It is the one /core/api route other machines get (when remote
 // access is on): the rest is for the launcher on this PC. It also names the admin panel's Server Regions (#142, nothing
 // else of the settings): a launcher hosting servers for this backend, on this PC or a friend's, gives them the first as
 // their -McpRegion (Core-Launcher #8). The launcher knows NA, EU, OCE, BR and ASIA and skips any other region, so NA-East
@@ -57,7 +54,7 @@ export function coreStatusRoutes(context = {}) {
     }
     next();
   }, (req, res) => {
-    const base = { name: "Core-Backend", version, serverRegions: launcherRegions(context.settings?.get?.().serverRegions ?? []) };
+    const base = { name: "Core-Backend", version: coreVersion, commit: coreCommit, serverRegions: launcherRegions(context.settings?.get?.().serverRegions ?? []) };
     if (req.query.username !== undefined || req.query.auth !== undefined) {
       return res.json({
         ...base,

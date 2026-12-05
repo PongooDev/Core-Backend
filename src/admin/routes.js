@@ -15,6 +15,7 @@ import { log, recentLogs } from "../log.js";
 import { sessionSummary } from "../matchmaking/sessions.js";
 import { defaultHostingIps, hostingIp, httpsProxied, invalidIpRanges, maxHostingIps, maxIpRanges } from "../network.js";
 import { sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
+import { coreCommit, coreVersion } from "../version.js";
 import { customServerProblem, maxCustomServers } from "../matchmaking/custom-servers.js";
 import { maxServerModeRules, serverModeLabel, serverModeOptions, serverModeRuleProblem, serverModesOf } from "../matchmaking/server-modes.js";
 import { invalidPingServers, maxPingServers } from "../matchmaking/qos.js";
@@ -97,23 +98,10 @@ const root = path.join(here, "..", "..");
 const startedAt = new Date().toISOString();
 const profileIds = ["profile0", "metadata", "theater0", "outpost0", "collection_book_people0", "collection_book_schematics0"];
 
+// The running code's identity (../version.js reads both once at startup): a launcher install that lost its package.json
+// or a release without .git answers null, and the panel shows what it has.
 function backendVersion() {
-  // A launcher install that lost its package.json still runs (CoreV2 #344's backend log): show no version, don't fail.
-  let version = null;
-  try {
-    version = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version ?? null;
-  } catch {
-    // No or unreadable package.json.
-  }
-  let commit = null;
-  try {
-    const head = fs.readFileSync(path.join(root, ".git", "HEAD"), "utf8").trim();
-    const ref = head.startsWith("ref: ") ? head.slice(5) : null;
-    commit = (ref ? fs.readFileSync(path.join(root, ".git", ref), "utf8") : head).trim().slice(0, 7);
-  } catch {
-    // Not a git checkout (a release): the version is enough.
-  }
-  return { version, commit };
+  return { version: coreVersion, commit: coreCommit };
 }
 
 // The most single items (heroes, survivors, schematics, defenders, llamas...; describe.js isSingleItem) one grant may
@@ -2933,7 +2921,7 @@ export function adminRoutes(context) {
     leaderboard: leaderboardOf(event, (accountId) => accounts.get(accountId)?.displayName ?? accountId) });
   const tournamentsPayload = () => ({
     // inGame: 6.10's Showdown playlists, whose events the client's Events tab lists (tournaments/showdown.js).
-    playlists: tournamentPlaylists.map(({ id, name, playlistId, builds, inGame }) => ({ id, name, playlistId, inGame,
+    playlists: tournamentPlaylists.map(({ id, name, playlistId, builds, seasons, teams, inGame }) => ({ id, name, playlistId, inGame, seasons, teams,
       versions: [...new Set(builds.map((build) => versionOf(build)))] })),
     // The Events tab hidden while it has no tournament (settings hideEmptyEventsTab, set with /admin/api/settings).
     hideEmptyEventsTab: context.settings?.get?.()?.hideEmptyEventsTab === true,

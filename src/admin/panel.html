@@ -3208,7 +3208,8 @@
       const unknown = await act(api("/admin/api/unknown")) ?? [];
       if (!overview || state.view !== "dashboard") return;
       $("view").replaceChildren(
-        el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Dashboard" }), el("div", { class: "muted", text: "Save the World backend for Cert CL-3532353" })),
+        el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Dashboard" }),
+          el("div", { class: "muted", text: `Core-Backend ${[overview.version, overview.commit && `(${overview.commit})`].filter(Boolean).join(" ")} · Battle Royale and Save the World, every build Core supports` })),
           el("div", { class: "actions" }, btn("Refresh", showDashboard, "ghost"))),
         el("div", { class: "tiles" },
           tile("Accounts", fmt(overview.accounts), "accent"),
@@ -9416,8 +9417,19 @@ Each starts active; quests the account already has are left as they are.`, {
       if (!data || state.view !== "tournaments") return;
       const rerender = () => showTournaments();
       const nameInput = el("input", { class: "field", placeholder: "Event name (optional)", maxlength: "64", style: "min-width:200px;" });
-      const playlistSelect = el("select", { class: "field", "aria-label": "Tournament playlist" },
-        data.playlists.map((p) => el("option", { value: p.id, text: `${p.name} (playlist ${p.playlistId}, ${p.versions.join(", ")}${p.inGame ? "; in the game's Events tab" : ""})` })));
+      // Grouped by season (Core-Backend #487 adds Chapter 2 Season 1's): a flat list of every playlist Core has ever served
+      // is hard to read, and the team size and build range are what pick between them. Seasons keep their service's order.
+      const playlistOptions = () => {
+        const groups = new Map();
+        for (const playlist of data.playlists) {
+          const label = playlist.seasons?.length ? `Season ${playlist.seasons.join(", ")}` : "Earlier";
+          if (!groups.has(label)) groups.set(label, []);
+          groups.get(label).push(el("option", { value: playlist.id,
+            text: `${playlist.name} — playlist ${playlist.playlistId}, ${playlist.versions.join(", ")}${playlist.teams ? `, ${playlist.teams}` : ""}${playlist.inGame ? "; in the game's Events tab" : ""}` }));
+        }
+        return [...groups].map(([label, options]) => el("optgroup", { label }, options));
+      };
+      const playlistSelect = el("select", { class: "field", "aria-label": "Tournament playlist" }, playlistOptions());
       // 6.10's in-game tournaments (tournaments/showdown.js): an event on a Tournament playlist is listed in the game's
       // Events tab; its pin score is the points that earn the tournament's pin there.
       const inGameOf = (id) => data.playlists.find((p) => p.id === id)?.inGame === true;
