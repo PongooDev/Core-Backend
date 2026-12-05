@@ -434,6 +434,16 @@ test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass t
       { owners: [friend.accountId], stats: ["s11_social_bp_level"] });
     assert.deepEqual(again.body[0].stats, { s11_social_bp_level: 42 });
     assert.ok(fs.readFileSync(friendFile).equals(stored), "answering the tier wrote the friend's profile");
+
+    // A profile that holds 0 for the tier (the Battle Pass starts at 1) still answers a tier, 1: the screen draws 0 as
+    // no level at all.
+    editProfile(past, (profile) => {
+      profile.stats.attributes.season_num = 11;
+      profile.stats.attributes.book_level = 0;
+    });
+    const zero = await call("POST", "/fortnite/api/statsv2/query", player.token,
+      { owners: [past.accountId], stats: ["s11_social_bp_level"] });
+    assert.deepEqual(zero.body[0].stats, { s11_social_bp_level: 1 });
   } finally {
     backend.close();
   }

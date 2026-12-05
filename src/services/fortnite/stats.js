@@ -148,7 +148,12 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
       for (const statName of socialNames) {
         const season = Number(socialBookLevel.exec(statName)[1]);
         const record = profileSeason(athena) === season ? athena.stats.attributes : athena.coreSeasons?.[season];
-        if (record) answer[statName] = record.book_level ?? 1;
+        if (record) {
+          // A whole number from 1 (profiles/seasons.js): a stored 0 or a string from an old profile still answers a
+          // tier, never 0, which the screen draws as no level.
+          const tier = Math.trunc(Number(record.book_level));
+          answer[statName] = Number.isFinite(tier) ? Math.max(tier, 1) : 1;
+        }
       }
     }
     return answer;
