@@ -357,3 +357,61 @@ test("9.30's LTM career stats add the reported players outlived per playlist", a
     backend.close();
   }
 });
+
+// Core-Backend #488: 11.20's Battle Pass screen's friend leaderboard (FQueryBookLeaderboardTask) asks stats v2 for
+// s11_social_bp_level of each friend ("Querying StatsV2 CohortLeaderboards ... on leaderboard s11_social_bp_level") and
+// showed only the player while every answer's stats were empty. The tier is the athena profile's Battle Pass, book_level.
+test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass tier", async () => {
+  const backend = await startBackend();
+  try {
+    const agent = "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.20-CL-10297577";
+    const player = await userLogin(backend.port, "BookBoardPlayer");
+    const friend = await userLogin(backend.port, "BookBoardFriend");
+    const past = await userLogin(backend.port, "BookBoardPast");
+    const quiet = await userLogin(backend.port, "BookBoardQuiet");
+    // A request as 11.20's client sends it: the build opens the season its profile is in.
+    const call = (method, path, token, body) => {
+      const text = body === undefined ? undefined : JSON.stringify(body);
+      const headers = { "User-Agent": agent, Authorization: `bearer ${token}` };
+      if (text !== undefined) Object.assign(headers, { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) });
+      return send({ host: "127.0.0.1", port: backend.port, method, path, headers }, text);
+    };
+    // Each account's athena profile as the game saves it, then the tier put where its Battle Pass level is.
+    const setLevel = (account, bookLevel, season) => {
+      const file = path.join(backend.dataDir, "accounts", account.accountId, "profiles", "athena.json");
+      const profile = JSON.parse(fs.readFileSync(file, "utf8"));
+      profile.stats.attributes.season_num = season;
+      profile.stats.attributes.book_level = bookLevel;
+      fs.writeFileSync(file, JSON.stringify(profile));
+      // The store reads a profile again when its file changed; the write's own time can be the read's.
+      const later = new Date(Date.now() + 2000);
+      fs.utimesSync(file, later, later);
+    };
+    for (const [account, bookLevel, season] of [[player, 74, 11], [friend, 42, 11], [past, 33, 10]]) {
+      assert.equal((await call("POST", `/fortnite/api/game/v2/profile/${account.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, account.token, {})).status, 200);
+      setLevel(account, bookLevel, season);
+    }
+
+    // The leaderboard's query. A profile in another season has no tier for Season 11, and one without a profile none
+    // either: both are left out, as Epic's stat was absent for them (the client shows no row).
+    const query = await call("POST", "/fortnite/api/statsv2/query", player.token,
+      { owners: [player.accountId, friend.accountId, past.accountId, quiet.accountId], stats: ["s11_social_bp_level"] });
+    assert.equal(query.status, 200);
+    assert.deepEqual(query.body.map(({ accountId, stats }) => [accountId, stats]), [
+      [player.accountId, { s11_social_bp_level: 74 }],
+      [friend.accountId, { s11_social_bp_level: 42 }],
+      [past.accountId, {}],
+      [quiet.accountId, {}]
+    ]);
+
+    // Only the names asked for are answered: a query for other stats has no Battle Pass level, and the account
+    // route (which asks for everything) keeps the stats it always had.
+    const other = await call("POST", "/fortnite/api/statsv2/query", player.token,
+      { owners: [player.accountId], stats: ["br_score_keyboardmouse_m0_playlist_defaultsolo"] });
+    assert.deepEqual(other.body[0].stats, {});
+    const own = (await get(backend.port, `/fortnite/api/statsv2/account/${player.accountId}`, player.token)).body.stats;
+    assert.ok(!Object.hasOwn(own, "s11_social_bp_level"));
+  } finally {
+    backend.close();
+  }
+});

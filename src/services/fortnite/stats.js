@@ -4,7 +4,7 @@ import { requireAuth } from "../../accounts/auth.js";
 import { isServerAccountName } from "../../accounts/password.js";
 import { sendError } from "../../errors.js";
 import { playlistNameOfId } from "../../events/ltms.js";
-import { seasonNumber } from "../../profiles/seasons.js";
+import { profileSeason, seasonNumber } from "../../profiles/seasons.js";
 import { isTimeStat, windowEnd, windows } from "../../stats/store.js";
 import { allowsHosting, defaultHostingIps, requestAddress } from "../../network.js";
 
@@ -20,7 +20,7 @@ const playlists = [2, 10, 9];
 // "_pc_m0_p<playlist>", from what Core recorded
 // (src/stats/store.js; a stat it hasn't is absent, 0). The screen's "Last Updated" is GameplayStat.BR.LastModified
 // (br_lastmodified_*, Unix seconds; "Never" when missing): when the playlist was last recorded, else now.
-export function statsRoutes({ tokens, stats, accounts, settings }) {
+export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
   const router = express.Router();
 
   router.get("/fortnite/api/stats/accountId/:accountId/bulk/window/:window", requireAuth(tokens), (req, res) => {
@@ -113,6 +113,14 @@ export function statsRoutes({ tokens, stats, accounts, settings }) {
   // reach that tab only under their own playlist's name.
   const allTimeEnd = 9223372036854775807;
 
+  // 11.20's Battle Pass screen's friend leaderboard (Core-Backend #488): its FQueryBookLeaderboardTask asks stats v2
+  // for s<season>_social_bp_level of each friend ("Querying StatsV2 CohortLeaderboards ... on leaderboard
+  // s11_social_bp_level"), Epic's stat of the account's Battle Pass tier in that season, and shows only the player
+  // while every answer's stats are empty. The tier is the athena profile's book_level, the stat the client's own
+  // Battle Pass shows (profiles/seasons.js); a profile in another season keeps the season's record in coreSeasons,
+  // and an account with no profile has no tier there, as Epic's stat was absent for it (the client then shows no row).
+  const socialBookLevel = /^s(\d+)_social_bp_level$/;
+
   // The recorded career stats in v2 names, and the ones the gameservers uploaded, limited to the names asked for when
   // requested is given.
   function statsV2(accountId, requested = null) {
@@ -128,6 +136,15 @@ export function statsRoutes({ tokens, stats, accounts, settings }) {
         const statName = `br_${name === "secondsplayed" ? "minutesplayed" : name}_keyboardmouse_m0_${playlistName}`;
         if (requested && !requested.includes(statName)) continue;
         answer[statName] = name === "secondsplayed" ? Math.floor(value / 60) : value;
+      }
+    }
+    const socialNames = requested?.filter((name) => socialBookLevel.test(name)) ?? [];
+    if (socialNames.length && profiles.exists(accountId, "athena")) {
+      const athena = profiles.load(accountId, "athena");
+      for (const statName of socialNames) {
+        const season = Number(socialBookLevel.exec(statName)[1]);
+        const record = profileSeason(athena) === season ? athena.stats.attributes : athena.coreSeasons?.[season];
+        if (record) answer[statName] = record.book_level ?? 1;
       }
     }
     return answer;
