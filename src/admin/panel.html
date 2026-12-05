@@ -1535,7 +1535,8 @@
       position: fixed;
       right: 24px;
       bottom: 24px;
-      z-index: 50;
+      /* Above the dialogs (1000) and the login screen (9999), whose messages it shows too. */
+      z-index: 10000;
       display: flex;
       align-items: center;
       gap: 10px;
