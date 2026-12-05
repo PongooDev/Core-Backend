@@ -3209,7 +3209,7 @@
       if (!overview || state.view !== "dashboard") return;
       $("view").replaceChildren(
         el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Dashboard" }),
-          el("div", { class: "muted", text: "Battle Royale and Save the World, every build Core supports (the running version is in Backend below)" })),
+          el("div", { class: "muted", text: "Battle Royale and Save the World, every build Core supports" })),
           el("div", { class: "actions" }, btn("Refresh", showDashboard, "ghost"))),
         el("div", { class: "tiles" },
           tile("Accounts", fmt(overview.accounts), "accent"),
@@ -9418,7 +9418,8 @@ Each starts active; quests the account already has are left as they are.`, {
       const rerender = () => showTournaments();
       const nameInput = el("input", { class: "field", placeholder: "Event name (optional)", maxlength: "64", style: "min-width:200px;" });
       // Grouped by season (Core-Backend #487 adds Chapter 2 Season 1's): a flat list of every playlist Core has ever served
-      // is hard to read, and the team size and build range are what pick between them. Seasons keep their service's order.
+      // is hard to read, and the team size and build range are what pick between them. Groups follow the first season a
+      // playlist lists, ascending (a playlist spanning two, the Pop-Up Cups' 6 and 7, sits where its first one does).
       const playlistOptions = () => {
         const groups = new Map();
         // By the season the playlist is for (the first it lists), its last beside it when it spans two (the Pop-Up Cups' 6
@@ -9438,6 +9439,15 @@ Each starts active; quests the account already has are left as they are.`, {
       // 6.10's in-game tournaments (tournaments/showdown.js): an event on a Tournament playlist is listed in the game's
       // Events tab; its pin score is the points that earn the tournament's pin there.
       const inGameOf = (id) => data.playlists.find((p) => p.id === id)?.inGame === true;
+      // An event's playlist as its entry names it: its card and its page said only "Playlist 58085" (Core-Backend #487).
+      const playlistNameOf = (id) => {
+        const playlist = data.playlists.find((p) => p.id === id);
+        return playlist ? `${playlist.name}${playlist.teams ? ` · ${playlist.teams}` : ""}` : `Playlist ${id}`;
+      };
+      const playlistDetailOf = (id) => {
+        const playlist = data.playlists.find((p) => p.id === id);
+        return playlist ? `${playlistNameOf(id)} · ${playlist.versions.join(", ")}` : `Playlist ${id}`;
+      };
       const pinInput = el("input", { class: "field", type: "number", min: "1", max: "1000000", placeholder: "Pin score (optional)", "aria-label": "Pin score", style: "width:160px;" });
       const syncPin = () => { pinInput.style.display = inGameOf(playlistSelect.value) ? "" : "none"; };
       playlistSelect.addEventListener("change", syncPin);
@@ -9974,7 +9984,7 @@ Each starts active; quests the account already has are left as they are.`, {
               el("h1", { text: event.name })),
             el("div", { class: "actions" },
               chip(event.status, statusKind[event.status] ?? ""),
-              chip(`Playlist ${event.playlistId}`, "sky"),
+              chip(playlistDetailOf(event.playlist), "sky"),
               btn("Reset points", async () => {
                 if (await confirmModal(`Clear every player's points in ${event.name}? It keeps its dates.`, { title: "Reset Event", confirmText: "Reset points", confirmKind: "danger" })) {
                   if (await act(api(`/admin/api/tournaments/${event.id}/reset`, {}), "Event points reset")) rerender();
@@ -10034,7 +10044,7 @@ Each starts active; quests the account already has are left as they are.`, {
             chip(event.status, statusKind[event.status] ?? "")),
           el("div", { class: "muted", style: "font-size:12px; line-height:1.4; margin-bottom:10px;", text: `${data.rulesets.find((r) => r.id === event.ruleset)?.name ?? event.ruleset}${event.scoring ? " (custom points)" : ""}` }),
           el("div", { style: "display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;" },
-            chip(`Playlist ${event.playlistId}`, "sky"),
+            chip(playlistNameOf(event.playlist), "sky"),
             ...(inGameOf(event.playlist) ? [chip("In the Events tab", "good")] : []),
             ...(data.currentInGameEvent === event.id ? [chip("Playable in the lobby now", "good")] : []),
             ...(event.qualifier ? [chip(`Invite only, ${event.qualifier.invited} invited`, "sky")] : []),
