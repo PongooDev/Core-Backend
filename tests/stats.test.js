@@ -369,6 +369,7 @@ test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass t
     const friend = await userLogin(backend.port, "BookBoardFriend");
     const past = await userLogin(backend.port, "BookBoardPast");
     const quiet = await userLogin(backend.port, "BookBoardQuiet");
+    const recall = await userLogin(backend.port, "BookBoardRecall");
     // A request as 11.20's client sends it: the build opens the season its profile is in.
     const call = (method, path, token, body) => {
       const text = body === undefined ? undefined : JSON.stringify(body);
@@ -377,30 +378,42 @@ test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass t
       return send({ host: "127.0.0.1", port: backend.port, method, path, headers }, text);
     };
     // Each account's athena profile as the game saves it, then the tier put where its Battle Pass level is.
-    const setLevel = (account, bookLevel, season) => {
+    const editProfile = (account, edit) => {
       const file = path.join(backend.dataDir, "accounts", account.accountId, "profiles", "athena.json");
       const profile = JSON.parse(fs.readFileSync(file, "utf8"));
-      profile.stats.attributes.season_num = season;
-      profile.stats.attributes.book_level = bookLevel;
+      edit(profile);
       fs.writeFileSync(file, JSON.stringify(profile));
       // The store reads a profile again when its file changed; the write's own time can be the read's.
       const later = new Date(Date.now() + 2000);
       fs.utimesSync(file, later, later);
     };
-    for (const [account, bookLevel, season] of [[player, 74, 11], [friend, 42, 11], [past, 33, 10]]) {
+    const setLevel = (account, bookLevel, season) => editProfile(account, (profile) => {
+      profile.stats.attributes.season_num = season;
+      profile.stats.attributes.book_level = bookLevel;
+    });
+    for (const [account, bookLevel, season] of [[player, 74, 11], [friend, 42, 11], [past, 33, 10], [recall, 33, 10]]) {
       assert.equal((await call("POST", `/fortnite/api/game/v2/profile/${account.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, account.token, {})).status, 200);
       setLevel(account, bookLevel, season);
     }
+    // A Season 10 profile that has played Season 11: the season keeps its own tier in coreSeasons (book_level beside
+    // the season's level and xp, profiles/seasons.js).
+    editProfile(recall, (profile) => {
+      profile.coreSeasons ??= {};
+      profile.coreSeasons[11] = { level: 30, xp: 0, seasonXp: 0, numWins: 0, book_level: 51, book_xp: 0,
+        book_purchased: false, season_match_boost: 0, season_friend_match_boost: 0 };
+    });
 
     // The leaderboard's query. A profile in another season has no tier for Season 11, and one without a profile none
     // either: both are left out, as Epic's stat was absent for them (the client shows no row).
     const query = await call("POST", "/fortnite/api/statsv2/query", player.token,
-      { owners: [player.accountId, friend.accountId, past.accountId, quiet.accountId], stats: ["s11_social_bp_level"] });
+      { owners: [player.accountId, friend.accountId, past.accountId, recall.accountId, quiet.accountId],
+        stats: ["s11_social_bp_level"] });
     assert.equal(query.status, 200);
     assert.deepEqual(query.body.map(({ accountId, stats }) => [accountId, stats]), [
       [player.accountId, { s11_social_bp_level: 74 }],
       [friend.accountId, { s11_social_bp_level: 42 }],
       [past.accountId, {}],
+      [recall.accountId, { s11_social_bp_level: 51 }],
       [quiet.accountId, {}]
     ]);
 

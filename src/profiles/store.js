@@ -27,6 +27,24 @@ export function createProfileStore(dataDir, settings = {}) {
       return fs.existsSync(file(accountId, profileId));
     },
 
+    // The stored profile as it is, without the starting stats and items and the upgrades load() adds (and writes when
+    // it adds them): for reading another account's profile, which must not change it.
+    read(accountId, profileId) {
+      const target = file(accountId, profileId);
+      const key = cacheKey(accountId, profileId);
+      const stat = fs.statSync(target, { throwIfNoEntry: false });
+      if (!stat) return null;
+      const cached = cache.get(key);
+      if (cached && cached.mtimeMs === stat.mtimeMs) {
+        cache.delete(key);
+        cache.set(key, cached);
+        return structuredClone(cached.profile);
+      }
+      const profile = readJson(target);
+      remember(key, target, profile, stat);
+      return profile;
+    },
+
     load(accountId, profileId) {
       const target = file(accountId, profileId);
       const key = cacheKey(accountId, profileId);

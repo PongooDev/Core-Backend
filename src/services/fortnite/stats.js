@@ -115,10 +115,13 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
 
   // 11.20's Battle Pass screen's friend leaderboard (Core-Backend #488): its FQueryBookLeaderboardTask asks stats v2
   // for s<season>_social_bp_level of each friend ("Querying StatsV2 CohortLeaderboards ... on leaderboard
-  // s11_social_bp_level"), Epic's stat of the account's Battle Pass tier in that season, and shows only the player
-  // while every answer's stats are empty. The tier is the athena profile's book_level, the stat the client's own
-  // Battle Pass shows (profiles/seasons.js); a profile in another season keeps the season's record in coreSeasons,
-  // and an account with no profile has no tier there, as Epic's stat was absent for it (the client then shows no row).
+  // s11_social_bp_level"), Epic's stat of the account's Battle Pass tier in that season. FOnlineStatsMcp's query
+  // serializer (11.20 CL-10297577 0x641790) puts owners and stats in the body, and QueryStats (0x62ABE0) refuses an
+  // empty stats list ("No stats specified"), so the names asked for are the stat names. The answer's stats were empty
+  // for every friend, and the screen showed only the player. The tier is the athena profile's book_level, the stat the
+  // client's own Battle Pass shows (profiles/seasons.js); a profile in another season keeps the season's record in
+  // coreSeasons (book_level beside the season's level and xp), and an account with no profile has no tier there, as
+  // Epic's stat was absent for it (the client then shows no row).
   const socialBookLevel = /^s(\d+)_social_bp_level$/;
 
   // The recorded career stats in v2 names, and the ones the gameservers uploaded, limited to the names asked for when
@@ -139,8 +142,9 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
       }
     }
     const socialNames = requested?.filter((name) => socialBookLevel.test(name)) ?? [];
-    if (socialNames.length && profiles.exists(accountId, "athena")) {
-      const athena = profiles.load(accountId, "athena");
+    // read, not load: answering another player's tier must not add this build's starting items to the profile.
+    const athena = socialNames.length ? profiles.read(accountId, "athena") : null;
+    if (athena) {
       for (const statName of socialNames) {
         const season = Number(socialBookLevel.exec(statName)[1]);
         const record = profileSeason(athena) === season ? athena.stats.attributes : athena.coreSeasons?.[season];
