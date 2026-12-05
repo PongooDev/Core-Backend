@@ -424,6 +424,16 @@ test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass t
     assert.deepEqual(other.body[0].stats, {});
     const own = (await get(backend.port, `/fortnite/api/statsv2/account/${player.accountId}`, player.token)).body.stats;
     assert.ok(!Object.hasOwn(own, "s11_social_bp_level"));
+
+    // Answering a friend's tier must not change that friend's profile: deleting one of the athena profile's starting
+    // attributes makes load() add it back and write the file (rvn + 1), while read() answers the stored profile.
+    const friendFile = path.join(backend.dataDir, "accounts", friend.accountId, "profiles", "athena.json");
+    editProfile(friend, (profile) => { delete profile.stats.attributes.accountLevel; });
+    const stored = fs.readFileSync(friendFile);
+    const again = await call("POST", "/fortnite/api/statsv2/query", player.token,
+      { owners: [friend.accountId], stats: ["s11_social_bp_level"] });
+    assert.deepEqual(again.body[0].stats, { s11_social_bp_level: 42 });
+    assert.ok(fs.readFileSync(friendFile).equals(stored), "answering the tier wrote the friend's profile");
   } finally {
     backend.close();
   }
