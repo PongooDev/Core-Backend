@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 // Dashboard and /core/api/status carry both, so a running backend says which code it is; a launcher install that lost its
 // package.json, or a release zip without .git, answers what it has (null) instead of failing (CoreV2 #344's backend log,
 // and #488's report, whose screenshot came from a backend 28 minutes older than the fix it was already asking about).
-export const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 function packageVersion() {
   try {

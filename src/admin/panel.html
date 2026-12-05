@@ -3209,7 +3209,7 @@
       if (!overview || state.view !== "dashboard") return;
       $("view").replaceChildren(
         el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Dashboard" }),
-          el("div", { class: "muted", text: `Core-Backend ${[overview.version, overview.commit && `(${overview.commit})`].filter(Boolean).join(" ")} · Battle Royale and Save the World, every build Core supports` })),
+          el("div", { class: "muted", text: "Battle Royale and Save the World, every build Core supports (the running version is in Backend below)" })),
           el("div", { class: "actions" }, btn("Refresh", showDashboard, "ghost"))),
         el("div", { class: "tiles" },
           tile("Accounts", fmt(overview.accounts), "accent"),
@@ -9421,8 +9421,13 @@ Each starts active; quests the account already has are left as they are.`, {
       // is hard to read, and the team size and build range are what pick between them. Seasons keep their service's order.
       const playlistOptions = () => {
         const groups = new Map();
-        for (const playlist of data.playlists) {
-          const label = playlist.seasons?.length ? `Season ${playlist.seasons.join(", ")}` : "Earlier";
+        // By the season the playlist is for (the first it lists), its last beside it when it spans two (the Pop-Up Cups' 6
+        // and 7), so the groups come out in order and none repeats.
+        const ordered = [...data.playlists].sort((a, b) => (a.seasons?.[0] ?? 0) - (b.seasons?.[0] ?? 0) || a.name.localeCompare(b.name));
+        for (const playlist of ordered) {
+          const first = playlist.seasons?.[0];
+          const last = playlist.seasons?.at(-1);
+          const label = first ? `Season ${first}${last > first ? `–${last}` : ""}` : "Earlier";
           if (!groups.has(label)) groups.set(label, []);
           groups.get(label).push(el("option", { value: playlist.id,
             text: `${playlist.name} — playlist ${playlist.playlistId}, ${playlist.versions.join(", ")}${playlist.teams ? `, ${playlist.teams}` : ""}${playlist.inGame ? "; in the game's Events tab" : ""}` }));
@@ -10050,7 +10055,7 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", { class: "actions" }, btn("Refresh", rerender, "ghost"))),
         el("section", { class: "panel" },
           el("div", { class: "panel-head" }, el("h2", { text: "New event" })),
-          el("div", { class: "note", text: "A match in the event's playlist scores for its players while the event runs. Leave the dates empty to start now and run until you end it, or give it several times (sessions, as Epic's tournaments ran) under More times, or later on its page.From 6.10 the game has its own Events tab: an event on one of the Tournament playlists (Solo, Duos, Squads) is listed there with its name, times and points, players queue for it from the tab with a full party, and their points show in the match and on the tab (give it an end, which the tab counts down to). It appears at a player's next return to the lobby, and the backend tells the lobbies already open to ask again when an event is made, starts or ends. The game plays one event at a time: of the events not ended, the one that starts first. Set an event's pictures on its page (Core's own are used otherwise). Nothing is listed until you make one." }),
+          el("div", { class: "note", text: "A match in the event's playlist scores for its players while the event runs. Leave the dates empty to start now and run until you end it, or give it several times (sessions, as Epic's tournaments ran) under More times, or later on its page.From 6.10 the game has its own Events tab: an event on one of the Tournament playlists (Solo, Duos, Squads, Trios) is listed there with its name, times and points, players queue for it from the tab with a full party, and their points show in the match and on the tab (give it an end, which the tab counts down to). It appears at a player's next return to the lobby, and the backend tells the lobbies already open to ask again when an event is made, starts or ends. The game plays one event at a time: of the events not ended, the one that starts first. Set an event's pictures on its page (Core's own are used otherwise). Nothing is listed until you make one." }),
           el("div", { class: "actions", style: "flex-wrap:wrap; gap:8px; margin-top:12px; align-items:center;" },
             nameInput, playlistSelect, rulesSelect,
             el("label", { class: "muted", text: "Starts" }), startInput,

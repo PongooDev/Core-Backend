@@ -98,12 +98,6 @@ const root = path.join(here, "..", "..");
 const startedAt = new Date().toISOString();
 const profileIds = ["profile0", "metadata", "theater0", "outpost0", "collection_book_people0", "collection_book_schematics0"];
 
-// The running code's identity (../version.js reads both once at startup): a launcher install that lost its package.json
-// or a release without .git answers null, and the panel shows what it has.
-function backendVersion() {
-  return { version: coreVersion, commit: coreCommit };
-}
-
 // The most single items (heroes, survivors, schematics, defenders, llamas...; describe.js isSingleItem) one grant may
 // make: each unit is a profile item of its own, which the game's vault counts one by one (its limit starts at 200,
 // profiles/vault.js) and every login downloads in full (#34). The panel asks before granting more than
@@ -570,7 +564,9 @@ export function adminRoutes(context) {
   router.get("/admin/api/overview", (req, res) => {
     const list = accounts.list().filter(isPlayer);
     res.json({
-      ...backendVersion(),
+      // The running code's identity (../version.js reads both once at startup): a launcher install that lost its
+      // package.json or a release without .git answers null, and the panel shows what it has.
+      version: coreVersion, commit: coreCommit,
       startedAt,
       uptimeSeconds: Math.round(process.uptime()),
       node: process.version,
