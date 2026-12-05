@@ -7477,7 +7477,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
         const listContainer = el("div", {
           class: "grid",
-          style: "grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; max-height:60vh; min-height:360px; overflow-y:auto; margin-top:14px; padding-right:4px;"
+          style: "grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; grid-auto-rows:max-content; align-content:start; max-height:60vh; min-height:min(360px, 32vh); overflow-y:auto; margin-top:14px; padding-right:4px;"
         });
 
         const renderList = () => {
@@ -7628,7 +7628,7 @@ Each starts active; quests the account already has are left as they are.`, {
           setTimeout(() => backdrop.remove(), 150);
         };
 
-        const dialog = el("div", { class: "modal-dialog", style: "max-width:960px; width:92vw; max-height:90vh; display:flex; flex-direction:column;", onclick: (e) => e.stopPropagation() },
+        const dialog = el("div", { class: "modal-dialog", style: "max-width:960px; width:92vw; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column;", onclick: (e) => e.stopPropagation() },
           el("div", { class: "panel-head", style: "margin-bottom:8px;" },
             el("h2", { text: multi ? "Make a Bundle" : "Choose a Cosmetic" }),
             el("button", { type: "button", class: "btn ghost", style: "min-height:28px; padding:0 8px; border:none;", text: "✕", onclick: close })),
