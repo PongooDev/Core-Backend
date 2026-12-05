@@ -1978,6 +1978,21 @@ export const ltms = [
     teams: "100 Teams × 4", description: "Season X's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 10.00's)." },
   { id: "tournamentS10Trios", name: "Tournament (Season X, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1010, build1040], seasons: [10], tournament: true,
     teams: "33 Teams × 3", description: "Season X's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 10.10's)." },
+  // Chapter 2 Season 1's in-game tournaments (Core-Backend #487): 11.00's to 11.20's paks still hold Athena/Playlists/
+  // Showdown/Tournament's four assets, and 11.00's and 11.20's gameservers load each of them (FortPlaylistManager's
+  // "Adding Playlist: Playlist_ShowdownTournament_..."). 11.20's own dump (CL-10297577, its 282 playlist assets) has
+  // Playlist_ShowdownTournament_Solo 58082 (100 teams of 1, MinPlayers and MaxPlayers 100), _Duos 58083 (100 teams of 2),
+  // _Squads 58084 (100 teams of 4) and _Trios 58085 (99 players, MinPlayers 90: 33 teams of 3), each bIsTournament,
+  // bEnforceFullSquadInUI and EnforceSquadFill, the season's cups'. An admin panel event of one is listed in the Compete
+  // tab of 11.00 to 11.20, beside Season 11's Arena, as Season X's were on 10.00 to 10.40.
+  { id: "tournamentS11Solo", name: "Tournament (Chapter 2 Season 1, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build11000, build1120], seasons: [11], tournament: true,
+    teams: "100 Teams × 1", description: "Chapter 2 Season 1's in-game tournaments' Solo playlist (Playlist_ShowdownTournament_Solo, 11.20's)." },
+  { id: "tournamentS11Duos", name: "Tournament (Chapter 2 Season 1, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build11000, build1120], seasons: [11], tournament: true,
+    teams: "100 Teams × 2", description: "Chapter 2 Season 1's in-game tournaments' Duos playlist, for full duos (Playlist_ShowdownTournament_Duos, 11.20's)." },
+  { id: "tournamentS11Squads", name: "Tournament (Chapter 2 Season 1, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build11000, build1120], seasons: [11], tournament: true,
+    teams: "100 Teams × 4", description: "Chapter 2 Season 1's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 11.20's)." },
+  { id: "tournamentS11Trios", name: "Tournament (Chapter 2 Season 1, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build11000, build1120], seasons: [11], tournament: true,
+    teams: "33 Teams × 3", description: "Chapter 2 Season 1's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 11.20's)." },
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
   // Your rules.": MinPlayers 1, MaxPlayers 16, MaxSocialPartySize 4, bAllowJoinInProgress, bEnableCreativeMode,

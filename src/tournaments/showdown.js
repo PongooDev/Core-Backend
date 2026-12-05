@@ -523,7 +523,8 @@ export function showdownTicket({ playlistId, tournamentId = "", windowId = "", p
   const teamSize = { showdownSolo: 1, showdownDuos: 2, showdownSquads: 4, fortnitemaresShowSolo: 1, fortnitemaresShowDuos: 2, fortnitemaresShowSquads: 4,
     scavengerSolo: 1, scavengerDuos: 2, scavengerSquads: 4, iceStormShowSolo: 1, iceStormShowDuos: 2, iceStormShowSquads: 4,
     tournamentS8Solo: 1, tournamentS8Duos: 2, tournamentS8Squads: 4, tournamentS9Solo: 1, tournamentS9Duos: 2, tournamentS9Squads: 4,
-    tournamentS10Solo: 1, tournamentS10Duos: 2, tournamentS10Squads: 4, tournamentS10Trios: 3 }[ltm.id];
+    tournamentS10Solo: 1, tournamentS10Duos: 2, tournamentS10Squads: 4, tournamentS10Trios: 3,
+    tournamentS11Solo: 1, tournamentS11Duos: 2, tournamentS11Squads: 4, tournamentS11Trios: 3 }[ltm.id];
   if (partySize !== teamSize) return refuse("wrong_number_of_event_players", "You need to be in a full party for this tournament.");
   return { event };
 }

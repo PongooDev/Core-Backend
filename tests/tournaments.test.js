@@ -20,7 +20,8 @@ test("Solo Showdown's placement table, and July 2018's 6 points an elimination (
     ["iceStormShowSolo", 58288], ["iceStormShowDuos", 58289], ["iceStormShowSquads", 58290],
     ["tournamentS8Solo", 58082], ["tournamentS8Duos", 58083], ["tournamentS8Squads", 58084],
     ["tournamentS9Solo", 58082], ["tournamentS9Duos", 58083], ["tournamentS9Squads", 58084],
-    ["tournamentS10Solo", 58082], ["tournamentS10Duos", 58083], ["tournamentS10Squads", 58084], ["tournamentS10Trios", 58085]]);
+    ["tournamentS10Solo", 58082], ["tournamentS10Duos", 58083], ["tournamentS10Squads", 58084], ["tournamentS10Trios", 58085],
+    ["tournamentS11Solo", 58082], ["tournamentS11Duos", 58083], ["tournamentS11Squads", 58084], ["tournamentS11Trios", 58085]]);
   for (const [place, points] of [[1, 100], [2, 94], [3, 91], [4, 88], [5, 85], [6, 80], [7, 75], [8, 70], [9, 65], [10, 60],
     [11, 55], [15, 55], [16, 50], [20, 50], [21, 45], [30, 45], [31, 40], [40, 40], [41, 35], [50, 35], [51, 30], [75, 30], [76, 25], [100, 25]]) {
     assert.equal(placementPoints(may, place), points, `place ${place}`);
