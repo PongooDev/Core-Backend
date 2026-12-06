@@ -34,6 +34,15 @@ function hardwareIdRequired(res, req, who) {
     "This server requires Core's launcher: log in through an up-to-date Core launcher.");
 }
 
+// A refused sign-in's reason in the log (Core-Backend #491: the request log has only the 400, and a mobile client's
+// refusals couldn't be told apart). The grant, client id and the shape of the login are logged, never the password.
+function logRefusal(req, clientId, why) {
+  const body = req.body ?? {};
+  const login = String(body.username ?? "");
+  log("Core", `Refused a sign-in from ${requestAddress(req)}: ${why} (grant_type ${body.grant_type ?? "none"}, client ${clientId}, ${
+    body.grant_type === "password" ? `username ${login.includes("@") ? "with an @" : "without an @"}` : "no username"})`);
+}
+
 function invalidGrant(res, message) {
   sendError(res, 400, "errors.com.epicgames.account.oauth.invalid_grant", message);
 }
@@ -141,6 +150,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
         // Either failure answers the same, so a guess learns nothing about the account.
         if (byEmail && !(account.password && await verifyPassword(String(body.password ?? ""), account.password))) {
           failureTracker.recordFailure(req);
+          logRefusal(req, clientId, "an email sign-in's password is wrong or the account has none");
           return sendError(res, 400, "errors.com.epicgames.account.invalid_account_credentials",
             "Your e-mail and/or password are incorrect. Please check them and try again.");
         }
@@ -164,11 +174,13 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           }
         }
         if (!account) {
+          logRefusal(req, clientId, "no such account (auto-registration off or refused)");
           return sendError(res, 400, "errors.com.epicgames.account.invalid_account_credentials",
             "Your e-mail and/or password are incorrect, or the account does not exist. Please register on the web portal first.");
         }
 
         if (account.needsPasswordReset) {
+          logRefusal(req, clientId, "the account needs a password reset");
           return sendError(res, 400, "errors.com.epicgames.account.invalid_account_credentials",
             "This account requires a password reset. Please request a Password Reset Link from your host.");
         }
@@ -179,11 +191,13 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           const matched = await verifyPassword(plainPassword, account.password);
           if (!matched) {
             failureTracker.recordFailure(req);
+            logRefusal(req, clientId, "wrong password");
             return sendError(res, 400, "errors.com.epicgames.account.invalid_account_credentials",
               "Your e-mail and/or password are incorrect. Please check them and try again.");
           }
         } else if (!account.password && requirePassword) {
           // Passwordless accounts are only disallowed when requirePassword is on
+          logRefusal(req, clientId, "the account has no password and passwords are required");
           return sendError(res, 400, "errors.com.epicgames.account.invalid_account_credentials",
             "This account does not have a password configured and is admin-managed. Please request a Password Reset Link from your host.");
         }
@@ -237,6 +251,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
       }
 
       default:
+        logRefusal(req, clientId, "unsupported grant type");
         return sendError(res, 400, "errors.com.epicgames.account.oauth.unsupported_grant_type",
           `Unsupported grant type: ${body.grant_type}`);
     }
