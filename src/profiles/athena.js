@@ -1447,6 +1447,9 @@ function acquireAthenaToken(session, templateId, quantity) {
   else tracker.addItem(crypto.randomUUID(), { templateId, attributes: { item_seen: false }, quantity });
   log("Battle Royale", `${session.accountId} got ${quantity} ${templateId}`);
   itemObjectives(session, "Acquire", templateId, quantity);
+  // HasAccumulatedItem counts what comes in while the challenge is open too, so one a season keeps past its end (6.00's
+  // Calamity and Dire on 7.00, profiles/seasons.js keptPast) counts on after the season-end tokens went aside (CoreV2 #954).
+  itemObjectives(session, "HasAccumulatedItem", templateId, quantity);
   settleHeldItemObjectives(session);
 }
 

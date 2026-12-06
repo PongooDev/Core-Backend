@@ -564,3 +564,82 @@ test("a Season 6 pass owner's unfinished Calamity and Dire challenges are still 
     assert.ok(s6XpQuests(profile, "a")[open][1] > before.a[open][1]);
   });
 }));
+
+// CoreV2 #954: the weekly challenge tokens go at a season's end (AthenaSeason5's to 11's TokensToRemoveAtSeasonEnd), so
+// each season's style challenges ("Complete N weekly challenges", HasAccumulatedItem) start at none. 8.51 then 9.41.
+const v851 = "6165369";
+const v941 = "7609292";
+const weeklyToken = "Token:athenabattlepass_weeklychallenge_token";
+const tokenCount = (items) => Object.values(items ?? {}).filter((item) => item.templateId.toLowerCase() === weeklyToken.toLowerCase())
+  .reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+// The open challenges that count the token, as {quest id: progress}.
+function weeklyCounters(profile) {
+  return Object.fromEntries(Object.values(profile.items).filter((item) => typeOf(item) === "quest" && item.attributes.quest_state === "Active")
+    .flatMap((item) => (getAthenaQuest(idOf(item))?.objectives ?? [])
+      .filter((objective) => objective.item?.toLowerCase() === weeklyToken.toLowerCase())
+      .map((objective) => [idOf(item), item.attributes[`completion_${objective.name}`] ?? 0])));
+}
+function playSeasonNine(session) {
+  buyBattlePass(session, seasonRewardFunctions());
+  buyTiers(session, 99, seasonRewardFunctions());
+  athenaQuestLogin(session);
+}
+
+test("Season 8's weekly challenge tokens go aside at 9.41's first login, Season 9's style challenges count from none, and 8.51 has them back (#954)", () => withAccount((login) => {
+  login(v851, (session, profile) => {
+    buyBattlePass(session, seasonRewardFunctions());
+    athenaQuestLogin(session);
+    seasonRewardFunctions().acquireAthenaToken(session, weeklyToken, 30);
+    assert.equal(tokenCount(profile.items), 30);
+  });
+  login(v941, (session, profile) => {
+    assert.equal(profile.stats.attributes.season_num, 9);
+    assert.equal(tokenCount(profile.items), 0, "Season 9 starts with no weekly challenge token");
+    assert.equal(tokenCount(profile.coreSeasonItems[8]), 30, "Season 8's wait with its challenges");
+    playSeasonNine(session);
+    const counters = weeklyCounters(profile);
+    assert.ok(Object.keys(counters).some((id) => id.startsWith("quest_br_s9_")), "a Season 9 style challenge counts weekly challenges");
+    assert.ok(Object.values(counters).every((count) => count === 0), JSON.stringify(counters));
+    seasonRewardFunctions().acquireAthenaToken(session, weeklyToken, 2);
+    assert.ok(Object.entries(weeklyCounters(profile)).every(([id, count]) => !id.startsWith("quest_br_s9_") || count === 2));
+  });
+  login(v851, (session, profile) => {
+    assert.equal(profile.stats.attributes.season_num, 8);
+    assert.equal(tokenCount(profile.items), 30, "Season 8's tokens are back as they were");
+    assert.equal(tokenCount(profile.coreSeasonItems[9]), 2);
+  });
+  login(v941, (session, profile) => assert.equal(tokenCount(profile.items), 2));
+}));
+
+test("a Season 9 profile still holding Season 8's weekly challenge tokens from before #954 has them put aside, and its open style challenges count Season 9's", () => withAccount((login) => {
+  login(v851, (session, profile) => {
+    buyBattlePass(session, seasonRewardFunctions());
+    athenaQuestLogin(session);
+    // Four Season 8 weeks done: each week's seven completion steps give a token (28).
+    const weeks = held(profile, "ChallengeBundle").filter(([, item]) => /^questbundle_s8_week_00[1-4]$/.test(idOf(item)));
+    assert.equal(weeks.length, 4);
+    for (const [itemId] of weeks) session.profile("athena").setItemAttribute(itemId, "num_quests_completed", 7);
+  });
+  login(v941, (session, profile) => {
+    playSeasonNine(session);
+    // What a switch made before the fix left: Season 8's 28 tokens with Season 9's 3, and the counters at 31.
+    const aside = profile.coreSeasonItems[8];
+    for (const [id, item] of Object.entries(aside)) if (item.templateId.toLowerCase() === weeklyToken.toLowerCase()) delete aside[id];
+    session.profile("athena").addItem("carried-weekly-token", { templateId: weeklyToken, attributes: { item_seen: true }, quantity: 31 });
+    for (const [itemId, item] of Object.entries(profile.items)) {
+      for (const objective of getAthenaQuest(idOf(item))?.objectives ?? []) {
+        if (item.attributes.quest_state === "Active" && objective.item?.toLowerCase() === weeklyToken.toLowerCase() && objective.count > 31) {
+          session.profile("athena").setItemAttribute(itemId, `completion_${objective.name}`, 31);
+        }
+      }
+    }
+  });
+  assert.equal(login.noBuild((session, profile) => tokenCount(profile.items)), 3, "the next request settles it");
+  login(v941, (session, profile) => {
+    assert.equal(tokenCount(profile.items), 3);
+    assert.equal(tokenCount(profile.coreSeasonItems[8]), 28);
+    const counters = Object.entries(weeklyCounters(profile)).filter(([id]) => id.startsWith("quest_br_s9_"));
+    assert.ok(counters.length && counters.every(([, count]) => count === 3), JSON.stringify(counters));
+  });
+  login(v851, (session, profile) => assert.equal(tokenCount(profile.items), 28));
+}));

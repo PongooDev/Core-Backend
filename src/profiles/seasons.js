@@ -1,7 +1,8 @@
+import crypto from "node:crypto";
 import { currentBuild, inBuild, isOnTheServer } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaDailyIds, athenaSeason, athenaSeasonOf, getAthenaQuest, isHeldCountedItem, isSeasonDaily,
-  seasonLevels } from "../gamedata/athena.js";
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaDailyIds, athenaSeason, athenaSeasonOf, getAthenaQuest, heldItemEvents, isHeldCountedItem,
+  isSeasonDaily, seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds } from "../gamedata/read.js";
@@ -126,11 +127,13 @@ export function switchSeason(session) {
   const { attributes } = profile.stats;
   const from = profileSeason(profile);
   const to = namesAthenaBuild() ? seasonNumber() : from;
+  settleCarriedTokens(session);
   if (from === to) {
     settleStrayStats(session);
     settleSeasonItems(session);
     return;
   }
+  retireSeasonTokens(session, from);
   const kept = profile.coreSeasons ?? {};
   const previous = kept[from] ?? {};
   const aside = Object.fromEntries(seasonStats(from).map((name) => [name, attributes[name] ?? freshStats(from)[name]]));
@@ -330,7 +333,124 @@ function keptWaitingItems(profile) {
 }
 const waitingItems = (profile) => profile.coreSeasonItems?.[profileSeason(profile)] ?? {};
 const seasonItemsOutOfPlace = (profile) => Object.keys(waitingItems(profile)).length > 0 || otherSeasonItems(profile).length > 0
-  || keptWaitingItems(profile).length > 0;
+  || keptWaitingItems(profile).length > 0 || carriedTokens(profile).length > 0;
+
+// A season's end takes back the tokens its definition names (UAthenaSeasonItemDefinition's TokensToRemoveAtSeasonEnd,
+// athena.json season.removedAtSeasonEnd), not only its schedules. From Season 5's last builds (5.40, CL-4352937) every
+// season's names Token:AthenaBattlePass_WeeklyChallenge_Token and _WeeklyBundle_Token, which each season's weekly bundles
+// give again (their completion steps) and its style and cumulative challenges count (HasAccumulatedItem: Season 7's Lynx
+// and Zenith, 8's Blackheart and Hybrid, 9's Rox and Sentinel), so each season's count starts at none (CoreV2 #954). As
+// the challenges, they wait in profile.coreSeasonItems[<season>] and come back with their season. Only the athena
+// profile's: Token:AthenaNextSeasonTierBoost is profile0's and is the next season's promise (settleSeasonPromise).
+const seasonEndTokenCache = new Map();
+function seasonEndTokens(season) {
+  if (!seasonEndTokenCache.has(season)) {
+    seasonEndTokenCache.set(season, season > firstSeason ? inBuild(buildOfSeason(season), () => {
+      const pass = athenaSeason();
+      return pass?.seasonNumber === season ? (pass.removedAtSeasonEnd ?? []).filter((id) => typeOfTemplate(id) === "token").map((id) => id.toLowerCase()) : [];
+    }) : []);
+  }
+  return seasonEndTokenCache.get(season);
+}
+const heldTokens = (profile, templateId) => Object.entries(profile.items).filter(([, item]) => String(item.templateId).toLowerCase() === templateId);
+const heldTokenCount = (profile, templateId) => heldTokens(profile, templateId).reduce((sum, [, item]) => sum + (item.quantity ?? 1), 0);
+
+function setTokenAside(profile, season, templateId, quantity) {
+  const aside = ((profile.coreSeasonItems ??= {})[season] ??= {});
+  const kept = Object.values(aside).find((item) => String(item.templateId).toLowerCase() === templateId.toLowerCase());
+  if (kept) kept.quantity = (kept.quantity ?? 1) + quantity;
+  else aside[crypto.randomUUID()] = { templateId, attributes: { item_seen: true }, quantity };
+}
+
+// The season left: its season-end tokens go aside with its challenges.
+function retireSeasonTokens(session, season) {
+  const tracker = session.profile("athena");
+  for (const templateId of seasonEndTokens(season)) {
+    const held = heldTokens(tracker.profile, templateId);
+    if (!held.length) continue;
+    const quantity = held.reduce((sum, [, item]) => sum + (item.quantity ?? 1), 0);
+    const original = held[0][1].templateId;
+    for (const [itemId] of held) tracker.removeItem(itemId);
+    setTokenAside(tracker.profile, season, original, quantity);
+    log("Battle Royale", `${session.accountId}: Season ${season}'s ${quantity} ${templateId} go aside with its end`);
+  }
+}
+
+// What a season's bundles held aside gave of a token: their completion steps reached (a count of -1 when all are done) or,
+// before 5.0, their CompletionRewards once the threshold is reached. A Mission's levels (10.00) aren't counted.
+const seasonBundleCache = new Map();
+function tokensGivenBy(season, aside, templateId) {
+  if (!seasonBundleCache.has(season)) seasonBundleCache.set(season, inBuild(buildOfSeason(season), () => athenaChallengeBundles() ?? {}));
+  const bundles = seasonBundleCache.get(season);
+  const quantityIn = (rewards) => (rewards ?? []).filter((reward) => String(reward.templateId).toLowerCase() === templateId)
+    .reduce((sum, { quantity }) => sum + (quantity ?? 1), 0);
+  return Object.values(aside).filter((item) => typeOfTemplate(item.templateId) === "challengebundle").reduce((sum, item) => {
+    const bundle = bundles[idOfTemplate(item.templateId)];
+    const done = item.attributes?.num_quests_completed ?? 0;
+    if (!bundle) return sum;
+    if (bundle.completionSteps) {
+      const total = bundle.quests.length;
+      return sum + bundle.completionSteps.filter(({ count }) => (count < 0 ? done >= total : done >= count)).reduce((steps, { rewards }) => steps + quantityIn(rewards), 0);
+    }
+    return sum + (done >= bundle.completionThreshold ? quantityIn(bundle.completionRewards) : 0);
+  }, 0);
+}
+
+// The season-end tokens a switch made before #954 left in the profile, as [{season, templateId, quantity}]: for each other
+// season whose challenges wait aside without its tokens, what its bundles gave, as far as the profile holds it.
+function carriedTokens(profile) {
+  const current = profileSeason(profile);
+  const carried = [];
+  const others = Object.keys(profile.coreSeasonItems ?? {}).map(Number).filter((season) => season !== current).sort((a, b) => b - a);
+  for (const season of others) {
+    const aside = profile.coreSeasonItems[season];
+    for (const templateId of seasonEndTokens(season)) {
+      if (Object.values(aside).some((item) => String(item.templateId).toLowerCase() === templateId)) continue;
+      const left = heldTokenCount(profile, templateId) - carried.filter((entry) => entry.templateId === templateId).reduce((sum, { quantity }) => sum + quantity, 0);
+      const quantity = Math.min(left, tokensGivenBy(season, aside, templateId));
+      if (quantity > 0) carried.push({ season, templateId, quantity });
+    }
+  }
+  return carried;
+}
+
+// The carried tokens go aside with their seasons, and the profile's season's open challenges that count them count what is
+// left (HasItem, HasAccumulatedItem): Season 9's Rox no longer starts at Seasons 7's and 8's weekly challenges. What those
+// counts already completed stays.
+function settleCarriedTokens(session) {
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  const carried = carriedTokens(profile);
+  if (!carried.length) return;
+  for (const { season, templateId, quantity } of carried) {
+    let left = quantity;
+    const held = heldTokens(profile, templateId);
+    const original = held[0][1].templateId;
+    for (const [itemId, item] of held) {
+      if (!left) break;
+      const taken = Math.min(left, item.quantity ?? 1);
+      if (taken === (item.quantity ?? 1)) tracker.removeItem(itemId);
+      else tracker.setQuantity(itemId, item.quantity - taken);
+      left -= taken;
+    }
+    setTokenAside(profile, season, original, quantity);
+    log("Battle Royale", `${session.accountId}: Season ${season}'s ${quantity} ${templateId} that Season ${profileSeason(profile)} held go aside`);
+  }
+  const season = profileSeason(profile);
+  for (const [itemId, item] of Object.entries(profile.items)) {
+    // Not one an earlier season keeps past its end (keptPast: 6.00's Calamity on 7.00), which counts on from where it stood.
+    // One whose season the data doesn't tell (itemSeason null: 9.41's Season9_BattleSuit_Schedule, Season9_Fortbyte_Schedule) is this season's.
+    const of = itemSeason(profile, item);
+    if (typeOfTemplate(item.templateId) !== "quest" || item.attributes?.quest_state !== "Active" || (of !== null && of !== season)) continue;
+    // A request that names no build (CoreV2's match report) reads the quests in the profile's season's data.
+    for (const objective of inProfileSeason(profile, () => getAthenaQuest(idOfTemplate(item.templateId)))?.objectives ?? []) {
+      if (!heldItemEvents.includes(objective.itemEvent) || !objective.item || !carried.some(({ templateId }) => templateId === objective.item.toLowerCase())) continue;
+      const key = `completion_${objective.name}`;
+      const count = Math.min(heldTokenCount(profile, objective.item.toLowerCase()), objective.count);
+      if ((item.attributes[key] ?? 0) > count) tracker.setItemAttribute(itemId, key, count);
+    }
+  }
+}
 
 // The other seasons' challenges go aside, and the profile's season's that were aside come back.
 function settleSeasonItems(session) {
