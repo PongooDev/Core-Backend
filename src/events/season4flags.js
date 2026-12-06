@@ -135,6 +135,7 @@ const b1040 = 9380822;
 const b1110 = 9901083;
 const b1111 = 10082788;
 const b1121 = 10481509;
+const b1130 = 10708866;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -467,6 +468,17 @@ export const season4FlagGroups = [
     { flag: "GalRisky_002", builds: [b1121, b1121], description: "The trucks are in, the crane and backhoes moving the cars (Apollo_POI_Risky_Gal_002); from 6 December 2019" },
     { flag: "GalRisky_003", builds: [b1121, b1121], description: "The cars gone, cones, an excavator and containers (Apollo_POI_Risky_Gal_003); from 8 December 2019" },
     { flag: "GALP", builds: [b1121, b1121], description: "The Star Wars event's posters at Risky Reels (Apollo_Galileo_Wall_Poster); from 7 December 2019" }
+  ] },
+  // 11.30's Star Wars event at Risky Reels and its challenges (events/galileo2019.js): served by their dates, or always or never by
+  // their switches. Without a key the drive-in is the build's own, finished with the event's countdown (LF_Athena_POI_25x25_Risky_Gal_Fnl2).
+  { id: "galileo1130", name: "Battle Royale map: the Star Wars event's Risky Reels (11.30)", flags: [
+    { flag: "Gal_004", builds: [b1130, b1130], description: "Risky Reels finished for the event, its pads built and lit (Apollo_POI_Risky_Gal_004, which BP_CalendarDynamicPOISelect turns on as a match starts); on 14 December 2019" },
+    { flag: "Gal_Crashes", builds: [b1130, b1130], description: "The five TIE fighter crash sites (Apollo_5x5_Galileo_Ferry_01 to _06); from the event's end, 14 December 2019" },
+    { flag: "Risky_001", builds: [b1130, b1130], description: "Risky Reels back as it was before the works (Apollo_POI_RiskyReels_001); from 15 December 2019" }
+  ] },
+  { id: "galileoChallenges1130", name: "Battle Royale: the Star Wars Challenges (11.30)", flags: [
+    flag("LTE_Galileo", [b1130, b1130], "The Star Wars Challenges (Season11_Schedule_Event_Galileo: lightsabers, the TIE fighter crash sites, First Order Stormtroopers; the Jedi Order banner, the First Order back bling, the Jedi Training emote; from 14 to 23 December 2019)"),
+    flag("LTE_Galileo_Feats", [b1130, b1130], "The Star Wars feats (Season11_Schedule_Event_Galileo_Feats, Season11_Galileo_Feat_Bundle)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

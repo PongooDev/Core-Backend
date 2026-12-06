@@ -6,7 +6,8 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
-  halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters } from "./events.js";
+  halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
+  galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -65,6 +66,9 @@ export const zoneWarsCalendarEvent = "CalendarEvent_Season10_ZebraWallet";
 // 11.10's: Season11_Schedule_Event_Fortnitemares' and BundleSchedule_Event_Hyena's CalendarEventName (events/fortnitemares2019.js).
 export const fortnitemares2019CalendarEvent = "CalendarEvent_Season11_Fortnitemares2019";
 export const creativeCurseCalendarEvent = "CalendarEvent_Season11_Hyena";
+// 11.30's: Season11_Schedule_Event_Galileo's and _Galileo_Feats' CalendarEventName (events/galileo2019.js).
+export const galileoCalendarEvent = "CalendarEvent_Season11_Galileo";
+export const galileoFeatsCalendarEvent = "CalendarEvent_Season11_Galileo_Feats";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -368,6 +372,14 @@ const starWarsShipAt = Date.parse("2019-11-15T14:00:00.000Z");
 // "December 8th: ... The cars have been fully removed". 🟡 The hours, 14:00 UTC (9 AM ET), and that the last stage and the posters
 // stay to the season's end (11.30 followed on 10 December).
 const galileoAt = (day) => Date.parse(`2019-12-${day}T14:00:00.000Z`);
+// 11.30's Star Wars event (events/galileo2019.js): the Fortnite Wiki's Update v11.30, "December 14th: Risky Reels has been fully
+// finished" and the event at 2 PM ET (19:00 UTC, "delayed by 10 minutes"), after which "Five TIE Fighter Crash Sites have become
+// named landmarks"; "December 15th: Risky Reels was returned to it's original Chapter 2 Season 1 look". The Star Wars Challenges:
+// "available from December 14th 2019 to December 23rd 2019" (the wiki's Star Wars Challenges). 🟡 The hours: the stages at 14:00
+// UTC (9 AM ET), the crash sites and the challenges from 19:40 UTC (the event's end; the wiki gives no length), the challenges'
+// end at 14:00 UTC; and that the feats ran with the challenges. The crash sites stay to the season's end.
+const galileoEventEnd = Date.parse("2019-12-14T19:40:00.000Z");
+const galileoChallengesEnd = Date.parse("2019-12-23T14:00:00.000Z");
 // 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
 // Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
 const blockBuilds1040 = [["2019-08-01", "Deadly Arena, by Sunday"]];
@@ -832,6 +844,16 @@ export const datedEvents = [
       step("works", "The trucks are in: the crane and backhoes move the cars", [galileoRisky[1]], galileoAt("06"), galileoAt("08")),
       step("dig", "The cars gone: cones, an excavator and containers", [galileoRisky[2]], galileoAt("08"), null),
       step("posters", "The Star Wars event's posters", [galileoPosters], galileoAt("07"), null)
+    ] },
+  { id: "galileo1130", name: "the Star Wars event's Risky Reels (11.30)", season: 11, flag: galileoEventStage, anchor: "finished", parts: 3, steps: [
+      step("finished", "Risky Reels finished for the event", [galileoEventStage], galileoAt("14"), galileoAt("15")),
+      step("crashes", "The TIE fighter crash sites", [galileoCrashes], galileoEventEnd, null),
+      step("returned", "Risky Reels back as it was", [galileoRiskyReels], galileoAt("15"), null)
+    ] },
+  { id: "galileoChallenges1130", name: "the Star Wars Challenges (11.30)", season: 11, flag: lteGalileo, anchor: "challenges", parts: 1,
+    challenges: "Season11_Schedule_Event_Galileo", steps: [
+      step("challenges", "The Star Wars Challenges and their feats", [lteGalileo, galileoCalendarEvent, lteGalileoFeats, galileoFeatsCalendarEvent],
+        galileoEventEnd, galileoChallengesEnd)
     ] },
   // 10.40's The End (events/theend.js): the countdown, the klaxons, the event's level and the event. "Start now" (or any
   // time on the event's step) plays it then, the steps before it at Epic's spacing.

@@ -1,5 +1,5 @@
 {
- "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> <year> pages (fortnite.weirdgloop.org, ?action=raw; October 15th 2019 - February 19th 2020, Chapter 2 Season 1 whole run, 128 days; a day split in two pages (October 22, October 29, November 15, February 5) from its Part 1, the shop at UTC midnight), read 2026-12-01 (cached), the items and prices as charged that day (featured = the wiki featured tiles, with the Star Wars Shop's and the unnamed section after it, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back; Limited Time Offers and Community Choice sell nothing for V-Bucks). From January 28th 2020 the pages are lists with no tiles or prices (==Featured==, ==Daily==, ==Special Offers== as featured): each item takes its last price this season, else its last in the Season 2 to Season X histories, else the backend's rarity price (store/itemshop.js defaultPriceFor), and a back bling listed beside its outfit came with it and is left out unless the season sold it on its own. October 29th's Part 2, Update v11.10's own shop, is that day's {update}, for 11.10 (CL-9901083) on, and November 15th's Part 2, the Imperial Stormtrooper's, for 11.11 (CL-10082788) on. Each item is matched to 11.11's (CL-10082788) data by its display name and type (an Emote never to an emoticon, spray or toy of the same name; a name's <small> markup and a trailing \"(Outfit)\" dropped; earlier builds' names (10.00 to 10.40) only recognise an item 11.11's data also has), the cosmetics whose names in its data are placeholders (Set_0n_*) by their assets: 10.31's Fortnite X Batman and 10.40's as in itemshop-season10.json, and 11.00's Zero CID_573_Athena_Commando_M_Haunt, Black Hole BID_373_HauntLensFlare, Zero Point Wrap_154_Haunt, Dark Angular Shift Wrap_127_FragmentedGlow, the Shadow Ark and Molten Omen sets (CID_510 AngelEclipse, CID_517 DarkEagleFire, their back blings, pickaxes and Angular Shift wraps), Dark Power Chord CID_574_Athena_Commando_F_CubeRockerPunk with Dark Six String and Dark Strikers, Wavebreaker CID_575_Athena_Commando_F_BulletBlue with Dry Bag and Swell Striker, and 11.01's Dead Ball outfits (tiles of type \"2 ITEM BUNDLE\", the outfit with its back bling) by their wiki pages' IDs, CID_589_Athena_Commando_M_SoccerZombieA to CID_596_Athena_Commando_F_SoccerZombieD (Sinister Striker, whose page is the 2018 glider's, is the one left, CID_589); the Cryptic Curse Bundle (Wrath with Time Keeper and Cursed Claw, 1,600 V-Bucks) by its outfit, CID_599_Athena_Commando_M_Phantom; the Imperial Stormtrooper by its wiki page's ID, CID_613_Athena_Commando_M_Columbus_7Y4QE (named Set_01_AA); November 14th's Archetype Bundle ({bundle}, store/itemshop.js dayBundles); items 11.11's data hasn't (the later updates' cosmetics, the other bundles) are left out, 1,664 of the 2,092 the pages list (1,483 of them in 11.00's data, 1,585 in 11.01's, 1,659 in 11.10's). Corrected on 2026-12-04 from tools/itemshop/raw/season11.json, 33 offers more: the Love & War section (February 7th to 18th 2020) is sold too, its items after the day's featured ones, where the other special sections' are, as the store has no place of its own for it; Shifu and Wisdom's Edge (January 27th's Special Offers) and Brite Blimp (February 12th) are in; Pack Leader (February 15th) is no longer an offer of its own: it comes with Grim Fable (store/itemshop.js bundledBackBlings). 1,729 of the 2,295 offers those sections list are matched now. 11.20 (CL-10297577) added 76 offers (tools/itemshop). 11.20 (CL-10297577) added 2 offers (tools/itemshop).",
+ "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> <year> pages (fortnite.weirdgloop.org, ?action=raw; October 15th 2019 - February 19th 2020, Chapter 2 Season 1 whole run, 128 days; a day split in two pages (October 22, October 29, November 15, February 5) from its Part 1, the shop at UTC midnight), read 2026-12-01 (cached), the items and prices as charged that day (featured = the wiki featured tiles, with the Star Wars Shop's and the unnamed section after it, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back; Limited Time Offers and Community Choice sell nothing for V-Bucks). From January 28th 2020 the pages are lists with no tiles or prices (==Featured==, ==Daily==, ==Special Offers== as featured): each item takes its last price this season, else its last in the Season 2 to Season X histories, else the backend's rarity price (store/itemshop.js defaultPriceFor), and a back bling listed beside its outfit came with it and is left out unless the season sold it on its own. October 29th's Part 2, Update v11.10's own shop, is that day's {update}, for 11.10 (CL-9901083) on, and November 15th's Part 2, the Imperial Stormtrooper's, for 11.11 (CL-10082788) on. Each item is matched to 11.11's (CL-10082788) data by its display name and type (an Emote never to an emoticon, spray or toy of the same name; a name's <small> markup and a trailing \"(Outfit)\" dropped; earlier builds' names (10.00 to 10.40) only recognise an item 11.11's data also has), the cosmetics whose names in its data are placeholders (Set_0n_*) by their assets: 10.31's Fortnite X Batman and 10.40's as in itemshop-season10.json, and 11.00's Zero CID_573_Athena_Commando_M_Haunt, Black Hole BID_373_HauntLensFlare, Zero Point Wrap_154_Haunt, Dark Angular Shift Wrap_127_FragmentedGlow, the Shadow Ark and Molten Omen sets (CID_510 AngelEclipse, CID_517 DarkEagleFire, their back blings, pickaxes and Angular Shift wraps), Dark Power Chord CID_574_Athena_Commando_F_CubeRockerPunk with Dark Six String and Dark Strikers, Wavebreaker CID_575_Athena_Commando_F_BulletBlue with Dry Bag and Swell Striker, and 11.01's Dead Ball outfits (tiles of type \"2 ITEM BUNDLE\", the outfit with its back bling) by their wiki pages' IDs, CID_589_Athena_Commando_M_SoccerZombieA to CID_596_Athena_Commando_F_SoccerZombieD (Sinister Striker, whose page is the 2018 glider's, is the one left, CID_589); the Cryptic Curse Bundle (Wrath with Time Keeper and Cursed Claw, 1,600 V-Bucks) by its outfit, CID_599_Athena_Commando_M_Phantom; the Imperial Stormtrooper by its wiki page's ID, CID_613_Athena_Commando_M_Columbus_7Y4QE (named Set_01_AA); November 14th's Archetype Bundle ({bundle}, store/itemshop.js dayBundles); items 11.11's data hasn't (the later updates' cosmetics, the other bundles) are left out, 1,664 of the 2,092 the pages list (1,483 of them in 11.00's data, 1,585 in 11.01's, 1,659 in 11.10's). Corrected on 2026-12-04 from tools/itemshop/raw/season11.json, 33 offers more: the Love & War section (February 7th to 18th 2020) is sold too, its items after the day's featured ones, where the other special sections' are, as the store has no place of its own for it; Shifu and Wisdom's Edge (January 27th's Special Offers) and Brite Blimp (February 12th) are in; Pack Leader (February 15th) is no longer an offer of its own: it comes with Grim Fable (store/itemshop.js bundledBackBlings). 1,729 of the 2,295 offers those sections list are matched now. 11.20 (CL-10297577) added 76 offers (tools/itemshop). 11.20 (CL-10297577) added 2 offers (tools/itemshop). 11.30 (CL-10708866) added 93 offers (tools/itemshop).",
  "days": [
   {
    "date": "2019-10-15",
@@ -5880,12 +5880,24 @@
       "tile": 1,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_628_athena_commando_m_holidaytime",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_330_holidaytimemale",
+     1200
     ]
    ],
    "daily": [
     [
      "AthenaCharacter:cid_504_athena_commando_m_lopex",
      1200
+    ],
+    [
+     "AthenaItemWrap:wrap_180_holidaytime",
+     300
     ],
     [
      "AthenaDance:eid_balletspin",
@@ -5908,6 +5920,29 @@
   {
    "date": "2019-12-16",
    "featured": [
+    [
+     "AthenaCharacter:cid_628_athena_commando_m_holidaytime",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_330_holidaytimemale",
+     1200,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_180_holidaytime",
+     300,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaCharacter:cid_573_athena_commando_m_haunt",
      2000,
@@ -5971,6 +6006,20 @@
     [
      "AthenaCharacter:cid_419_athena_commando_m_pug",
      1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_325_festivepugmale",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaBackpack:bid_444_festivepug",
+     200,
      {
       "tile": 1
      }
@@ -6243,8 +6292,16 @@
    ],
    "daily": [
     [
+     "AthenaDance:eid_bannerflagmarch",
+     500
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_226_cyberfublade",
      800
+    ],
+    [
+     "AthenaMusicPack:musicpack_039_envy",
+     200
     ],
     [
      "AthenaCharacter:cid_273_athena_commando_f_hornedmask",
@@ -6385,6 +6442,10 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_654_athena_commando_f_giftwrap",
+     1200
     ]
    ],
    "daily": [
@@ -6401,6 +6462,10 @@
      500
     ],
     [
+     "AthenaDance:eid_bellringer",
+     500
+    ],
+    [
      "AthenaCharacter:cid_331_athena_commando_m_taxi",
      800
     ],
@@ -6413,6 +6478,20 @@
   {
    "date": "2019-12-23",
    "featured": [
+    [
+     "AthenaCharacter:cid_630_athena_commando_m_kane",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_331_kanemale1h",
+     500,
+     {
+      "tile": 1
+     }
+    ],
     [
      "AthenaCharacter:cid_298_athena_commando_f_icemaiden",
      2000,
@@ -6436,6 +6515,10 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_654_athena_commando_f_giftwrap",
+     1200
     ]
    ],
    "daily": [
@@ -6450,6 +6533,10 @@
     [
      "AthenaCharacter:cid_316_athena_commando_f_winterholiday",
      800
+    ],
+    [
+     "AthenaItemWrap:wrap_186_snowglobe",
+     500
     ],
     [
      "AthenaDance:eid_hopper",
@@ -6501,9 +6588,33 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_641_athena_commando_m_sweaterweather",
+     1200
     ]
    ],
    "daily": [
+    [
+     "AthenaCharacter:cid_630_athena_commando_m_kane",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_331_kanemale1h",
+     500
+    ],
+    [
+     "AthenaItemWrap:wrap_189_holidaywrapping",
+     300
+    ],
+    [
+     "AthenaDance:eid_sleighit",
+     800
+    ],
+    [
+     "AthenaGlider:glider_id_192_present",
+     500
+    ],
     [
      "AthenaDance:eid_presentopening",
      200
@@ -6512,7 +6623,63 @@
   },
   {
    "date": "2019-12-25",
-   "featured": [],
+   "featured": [
+    [
+     "AthenaCharacter:cid_628_athena_commando_m_holidaytime",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_330_holidaytimemale",
+     1200,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_180_holidaytime",
+     300,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_649_athena_commando_f_holidaypj",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_652_athena_commando_f_holidaypj_d",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_651_athena_commando_f_holidaypj_c",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_650_athena_commando_f_holidaypj_b",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_646_athena_commando_f_elfattack",
+     1200
+    ]
+   ],
    "daily": [
     [
      "AthenaCharacter:cid_629_athena_commando_m_snowglobe",
@@ -6523,14 +6690,40 @@
      1200
     ],
     [
+     "AthenaCharacter:cid_641_athena_commando_m_sweaterweather",
+     1200
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_022_holidaygiftwrap",
      500
+    ],
+    [
+     "AthenaBackpack:bid_441_holidaypj",
+     200
+    ],
+    [
+     "AthenaItemWrap:wrap_179_holidaypjs",
+     300
     ]
    ]
   },
   {
    "date": "2019-12-26",
    "featured": [
+    [
+     "AthenaCharacter:cid_647_athena_commando_f_wingedfury",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_337_wingedfuryfemale",
+     800,
+     {
+      "tile": 1
+     }
+    ],
     [
      "AthenaCharacter:cid_049_athena_commando_m_holidaygingerbread",
      1500,
@@ -6560,12 +6753,60 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_649_athena_commando_f_holidaypj",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_652_athena_commando_f_holidaypj_d",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_651_athena_commando_f_holidaypj_c",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_650_athena_commando_f_holidaypj_b",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaBackpack:bid_441_holidaypj",
+     200,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_179_holidaypjs",
+     300,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
     ]
    ],
    "daily": [
     [
      "AthenaCharacter:cid_303_athena_commando_f_snowfairy",
      1500
+    ],
+    [
+     "AthenaCharacter:cid_654_athena_commando_f_giftwrap",
+     1200
     ],
     [
      "AthenaCharacter:cid_047_athena_commando_f_holidayreindeer",
@@ -6637,6 +6878,21 @@
      }
     ],
     [
+     "AthenaCharacter:cid_647_athena_commando_f_wingedfury",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_337_wingedfuryfemale",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
      "AthenaCharacter:cid_049_athena_commando_m_holidaygingerbread",
      1500,
      {
@@ -6663,6 +6919,50 @@
      500,
      {
       "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_649_athena_commando_f_holidaypj",
+     800,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaCharacter:cid_652_athena_commando_f_holidaypj_d",
+     800,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaCharacter:cid_651_athena_commando_f_holidaypj_c",
+     800,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaCharacter:cid_650_athena_commando_f_holidaypj_b",
+     800,
+     {
+      "tile": 4
+     }
+    ],
+    [
+     "AthenaBackpack:bid_441_holidaypj",
+     200,
+     {
+      "tile": 4,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_179_holidaypjs",
+     300,
+     {
+      "tile": 4,
       "banner": "CollectTheSet"
      }
     ]
@@ -6801,6 +7101,10 @@
     [
      "AthenaDance:eid_dj01",
      800
+    ],
+    [
+     "AthenaDance:eid_crackshotclock",
+     500
     ]
    ]
   },
@@ -6863,6 +7167,10 @@
     [
      "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe",
      1500
+    ],
+    [
+     "AthenaCharacter:cid_655_athena_commando_f_barefoot",
+     1200
     ]
    ],
    "daily": [
@@ -6906,6 +7214,10 @@
     [
      "AthenaPickaxe:pickaxe_id_157_dumpling",
      500
+    ],
+    [
+     "AthenaCharacter:cid_655_athena_commando_f_barefoot",
+     1200
     ]
    ],
    "daily": [
@@ -6959,6 +7271,14 @@
      {
       "tile": 1
      }
+    ],
+    [
+     "AthenaCharacter:cid_640_athena_commando_m_tacticalbear",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_335_tacticalbearmale1h",
+     800
     ]
    ],
    "daily": [
@@ -6969,6 +7289,10 @@
     [
      "AthenaCharacter:cid_552_athena_commando_f_taxiupgrade",
      800
+    ],
+    [
+     "AthenaItemWrap:wrap_184_newyearstar",
+     500
     ],
     [
      "AthenaItemWrap:wrap_018_magma",
@@ -6988,6 +7312,21 @@
    "date": "2020-01-01",
    "featured": [
     [
+     "AthenaCharacter:cid_640_athena_commando_m_tacticalbear",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_335_tacticalbearmale1h",
+     800,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
      "AthenaCharacter:cid_612_athena_commando_f_streetopspink",
      1200,
      {
@@ -7001,6 +7340,10 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_642_athena_commando_f_constellationstar",
+     1500
     ]
    ],
    "daily": [
@@ -7011,6 +7354,10 @@
     [
      "AthenaCharacter:cid_126_athena_commando_m_auroraglow",
      800
+    ],
+    [
+     "AthenaItemWrap:wrap_178_constellation",
+     500
     ],
     [
      "AthenaItemWrap:wrap_139_prismatic",
@@ -7029,6 +7376,44 @@
   {
    "date": "2020-01-02",
    "featured": [
+    [
+     "AthenaCharacter:cid_642_athena_commando_f_constellationstar",
+     1500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_178_constellation",
+     500,
+     {
+      "tile": 1,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_628_athena_commando_m_holidaytime",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_330_holidaytimemale",
+     1200,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_180_holidaytime",
+     300,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaCharacter:cid_308_athena_commando_f_fortnitedj",
      2000
@@ -7064,6 +7449,42 @@
   {
    "date": "2020-01-03",
    "featured": [
+    [
+     "AthenaCharacter:cid_648_athena_commando_f_msalpine",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_659_athena_commando_m_mriceguy",
+     1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_333_msalpinefemale1h",
+     500,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_647_athena_commando_f_wingedfury",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_337_wingedfuryfemale",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
     [
      "AthenaCharacter:cid_314_athena_commando_m_krampus",
      2000,
@@ -7170,12 +7591,36 @@
       "tile": 2,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_641_athena_commando_m_sweaterweather",
+     1200
     ]
    ],
    "daily": [
     [
+     "AthenaCharacter:cid_630_athena_commando_m_kane",
+     1500
+    ],
+    [
+     "AthenaCharacter:cid_646_athena_commando_f_elfattack",
+     1200
+    ],
+    [
      "AthenaGlider:glider_id_005_holidaysweater",
      800
+    ],
+    [
+     "AthenaDance:eid_sleighit",
+     800
+    ],
+    [
+     "AthenaDance:eid_bellringer",
+     500
+    ],
+    [
+     "AthenaDance:eid_buildasnowman",
+     500
     ]
    ]
   },
@@ -7426,6 +7871,10 @@
     [
      "AthenaDance:eid_breakdance",
      800
+    ],
+    [
+     "AthenaItemWrap:wrap_187_snowstreak",
+     300
     ],
     [
      "AthenaDance:eid_drummajor",
@@ -7749,6 +8198,10 @@
       "tile": 1,
       "banner": "CollectTheSet"
      }
+    ],
+    [
+     "AthenaCharacter:cid_658_athena_commando_f_toymonkey",
+     1200
     ],
     [
      "AthenaCharacter:cid_614_athena_commando_m_missinglink",
@@ -9183,6 +9636,10 @@
      1500
     ],
     [
+     "AthenaDance:eid_crackshotclock",
+     500
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_148_barbarian",
      800
     ],
@@ -9210,6 +9667,14 @@
     [
      "AthenaPickaxe:pickaxe_id_070_viking",
      800
+    ],
+    [
+     "AthenaCharacter:cid_642_athena_commando_f_constellationstar",
+     1500
+    ],
+    [
+     "AthenaItemWrap:wrap_178_constellation",
+     500
     ],
     [
      "AthenaCharacter:cid_210_athena_commando_f_footballgirla",
@@ -9401,6 +9866,10 @@
      1200
     ],
     [
+     "AthenaDance:eid_buildasnowman",
+     500
+    ],
+    [
      "AthenaCharacter:cid_468_athena_commando_f_tenniswhite",
      800
     ],
@@ -9548,6 +10017,10 @@
      800
     ],
     [
+     "AthenaDance:eid_sillyjumps",
+     800
+    ],
+    [
      "AthenaDance:eid_onearmfloss",
      500
     ],
@@ -9560,6 +10033,10 @@
   {
    "date": "2020-02-03",
    "featured": [
+    [
+     "AthenaCharacter:cid_655_athena_commando_f_barefoot",
+     1200
+    ],
     [
      "AthenaCharacter:cid_507_athena_commando_m_starwalker",
      1500
@@ -9774,6 +10251,26 @@
   {
    "date": "2020-02-05",
    "featured": [
+    [
+     "AthenaCharacter:cid_648_athena_commando_f_msalpine",
+     1200
+    ],
+    [
+     "AthenaCharacter:cid_659_athena_commando_m_mriceguy",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_333_msalpinefemale1h",
+     500
+    ],
+    [
+     "AthenaCharacter:cid_640_athena_commando_m_tacticalbear",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_335_tacticalbearmale1h",
+     800
+    ],
     [
      "AthenaCharacter:cid_097_athena_commando_f_rockerpunk",
      2000
@@ -10049,6 +10546,10 @@
     ],
     [
      "AthenaGlider:glider_id_086_blackwidow",
+     1200
+    ],
+    [
+     "AthenaCharacter:cid_658_athena_commando_f_toymonkey",
      1200
     ],
     [
@@ -10353,6 +10854,14 @@
     [
      "AthenaSkyDiveContrail:trails_id_027_sands",
      400
+    ],
+    [
+     "AthenaCharacter:cid_647_athena_commando_f_wingedfury",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_337_wingedfuryfemale",
+     800
     ],
     [
      "AthenaCharacter:cid_310_athena_commando_f_streetgoth",
@@ -10688,6 +11197,10 @@
     [
      "AthenaCharacter:cid_087_athena_commando_f_redsilk",
      800
+    ],
+    [
+     "AthenaDance:eid_crackshotclock",
+     500
     ],
     [
      "AthenaDance:eid_celebration",

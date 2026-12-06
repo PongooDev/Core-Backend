@@ -767,6 +767,12 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   the Missions), `alterations.json`, `banners.json`, `cardpacks.json`, `characters.json`, `collectionbook.json` (the Storm King's and Black
   Metal pages), `items.json`, `objectivestats.json`, `quests.json` (the four Dungeons', the Mythic Storm King's), `upgrades.json` and
   `world.json` change.
+  11.30's (CL-10708866, Update v11.30) is `4.24.0-10708866+++Fortnite+Release-11.30` (no `Build.version`) with 11.21's full extraction
+  as the fifth argument. Its keyed paks are pakchunk1000 to 1020: 1009, 1011, 1013, 1014, 1017 and 1019 aren't on the keychain and aren't
+  read. No extractor change; `creativeInventory` is taken out of its overlay by hand, as 11.20's. Against 11.21 `athena.json` (117
+  cosmetics, the Star Wars, Winterfest and XP coin challenges and the Galileo feats, 16 variant tokens), the Save the World files
+  (Frostnite's S11_HoldfastQuest_* and Holly Jolly Ransom's S11_*_Quest_F*/G* quests, CardPack_Event_2019_Winter, the new heroes and
+  schematics, the timed Dungeons' packs) change.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

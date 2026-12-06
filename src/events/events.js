@@ -777,6 +777,15 @@ export const starWarsShip = "COL_01";
 // CalendarEventName (Apollo_Galileo_Wall_Poster).
 export const galileoRisky = ["GalRisky_001", "GalRisky_002", "GalRisky_003"];
 export const galileoPosters = "GALP";
+// 11.30's Star Wars event at Risky Reels (events/galileo2019.js): BP_CalendarDynamicPOI_Gal_001's keys in the order it tries
+// them (Risky_001, Risky Reels as it was; Gal_004, the finished stage of the event's day), the TIE fighter crash sites'
+// (BP_CalendarPOI_Galileo_Ferry_1 to _5: Gal_Crashes, then Gal_Crashes_NoFX), and the Star Wars Challenges' and their feats'
+// flags (Season11_Schedule_Event_Galileo, _Galileo_Feats).
+export const galileoRiskyReels = "Risky_001";
+export const galileoEventStage = "Gal_004";
+export const galileoCrashes = "Gal_Crashes";
+export const lteGalileo = "EventFlag.LTE_Galileo";
+export const lteGalileoFeats = "EventFlag.LTE_Galileo_Feats";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -984,6 +993,7 @@ const build1110 = 9901083;
 const build1111 = 10082788;
 const build1120 = 10297577;
 const build1121 = 10481509;
+const build1130 = 10708866;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1055,15 +1065,16 @@ const events = [
   // and on 10.10 to 10.40.
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
   // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data),
-  // and on 11.01 to 11.20.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1121 },
+  // and on 11.01 to 11.30 (11.30's LobbyBG_Winterpass, EventPriority 16, takes the same flag and the same lobby map).
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1130 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
-  // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 and 11.20 too.
+  // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 to 11.30 too (11.30's
+  // quest map keeps their pages).
   ...[season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]
-    .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1121 })),
-  // 11.20's Dungeons (above).
-  { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1121 },
+    .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1130 })),
+  // 11.20's Dungeons (above), on 11.21 and 11.30 too (11.30 adds the timed runs' quests, StarlightQuest_Complete_Timed_D1 to D4).
+  { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1130 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },

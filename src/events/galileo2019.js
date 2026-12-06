@@ -15,12 +15,38 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // them on those days of Chapter 2 Season 1's replay, the admin's times, or not at all (events/datedflags.js galileo1121); the
 // switches always or never (events/season4flags.js). 11.20's paks have none of it.
 export const galileoEvent = datedEvent("galileo1121");
+// 11.30's (CL-10708866) Star Wars event (Galileo, Update v11.30: "Made preparations for the Star Wars: The Rise of Skywalker live
+// event at Risky Reels on December 14"). Apollo_POI_Foundations' BP_CalendarDynamicPOI_Gal_001 now defaults to
+// LF_Athena_POI_25x25_Risky_Gal_Fnl2 (Apollo_POI_RiskyGalileo_Final: the drive-in finished, the hologram counting down) and tries
+// Risky_001 (LF_Athena_POI_25x25_Risky, Risky Reels as it was) before Gal_004 (Apollo_POI_Risky_Gal_004, the event's day); the
+// five BP_CalendarPOI_Galileo_Ferry select Gal_Crashes (the TIE fighter crash sites with their fire) before Gal_Crashes_NoFX, which
+// isn't served (🟡 no source says when the fires went out). All are asked as the playlist is ready, so a match keeps what it
+// started with. The calendar serves them on Epic's days of Chapter 2 Season 1's replay (events/datedflags.js galileo1130), the
+// admin's times or not at all; the switches always or never (events/season4flags.js). The Star Wars Challenges
+// (Season11_Schedule_Event_Galileo, EventFlag.LTE_Galileo) and their feats (EventFlag.LTE_Galileo_Feats) are served on their
+// dates the same way (galileoChallenges1130), and granted while on (profiles/athena.js settleEventSchedules).
+// Not served: the live event itself. BP_GalileoLoader streams Galileo_scripting only on a playlist tagged Athena.Playlist.Galileo
+// (Playlist_Music_High, _Higher, _Lower, _Lowest), and BP_Galileo_Loader's stages watch its CalendarEvent "GAL"; like 10.40's The
+// End it needs its playlist lock and the gameserver to run its script.
+export const galileo1130Event = datedEvent("galileo1130");
+export const galileoChallenges1130Event = datedEvent("galileoChallenges1130");
 
-export function galileoStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  const entry = season4Flag(galileoEvent.flag);
+function statesOf(event, now, changelist, config) {
+  const entry = season4Flag(event.flag);
   if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const { off, on } = season4Overrides(changelist, config);
   const nowMs = now.getTime();
-  const windows = datedWindows(galileoEvent, datedSettings(config).galileo1121, nowMs, seasonMoment(now, null, galileoEvent.season).getTime());
-  return datedParts(windows, nowMs, galileoEvent.parts, new Set([...off, ...on]));
+  const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime());
+  return datedParts(windows, nowMs, event.parts, new Set([...off, ...on]));
 }
+
+export const galileoStates = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  statesOf(galileoEvent, now, changelist, config);
+export const galileo1130States = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  statesOf(galileo1130Event, now, changelist, config);
+export const galileoChallenges1130States = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  statesOf(galileoChallenges1130Event, now, changelist, config);
+
+// The Star Wars Challenges' flags on now, for the athena profile's event schedules.
+export const galileoChallengesFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  (galileoChallenges1130States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);

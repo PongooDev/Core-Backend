@@ -242,6 +242,10 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // November's second shop, that day's {update}) and Space Groove, 1,664, and 14 November's Archetype Bundle (dayBundles).
 // 11.20 (CL-10297577) adds 26 items of 21 November on (Glyphic, Big Chuggus, Triggerfish, Sklaxis, The Autumn Queen, Dominion, Globe
 // Shaker, Bundles, Hush, Depth Dealer, Stingray and their sets) and the Vertex and Harbinger Bundles (dayBundles).
+// 11.30 (CL-10708866) adds 93 offers of the December shops (Yule Trooper, Kane, Polar Patroller, Dolph, Astra, Cutiepie, Shiver,
+// Arctica, the four PJ Patrollers, Frosted Flurry, Flatfoot, Monks, Snow Patroller and their sets, the Banner Wave, Ring it on, Snow
+// Day, Around the Clock, Leapin' and Ride Along emotes, Winter Wrapper, Unreal Chill and the holiday wraps); the Star Wars Shop's
+// (Rey, Finn, Kylo Ren, Sith Trooper, Zorii Bliss...) and the later ones wait for later builds' data.
 // Its special sections, Love & War (7 to 18 February 2020) among them, are in the featured items: the store has no other place. The Final Reckoning Pack's outfits are real money's
 // (store/currency.js), not in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena

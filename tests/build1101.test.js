@@ -71,7 +71,7 @@ test("11.01 is CL-9728272 on its own data, Chapter 2 Season 1's Battle Pass as 1
   assert.equal(dataBuild(v1101), v1101);
   assert.equal(dataBuild(v1100), v1100, "11.00 keeps its own data");
   assert.equal(releasedOn(v1101), Date.UTC(2019, 9, 22));
-  assert.equal(seasonName(11), "Chapter 2 Season 1 (11.00 – 11.21)");
+  assert.equal(seasonName(11), "Chapter 2 Season 1 (11.00 – 11.30)");
   const season = inBuild(v1101, athenaSeason);
   const { numSeasonLevels, ...rest } = season;
   const { numSeasonLevels: levels1100, ...rest1100 } = inBuild(v1100, athenaSeason);

@@ -294,5 +294,8 @@ export const buildPlaylists = {
   10082788: held1111,
   10297577: held1111,
   // 11.21 (CL-10481509) too: its 282 playlist assets keep 11.11's ids and sizes (only the LTMs' rating fields changed).
-  10481509: held1111
+  10481509: held1111,
+  // 11.30 (CL-10708866) too: 11.21's playlist assets keep their ids and sizes; its new ones (Creative's matchmade play-only
+  // playlists, the Galileo event's, unreleased Pow, Race and Wax) aren't served.
+  10708866: held1111
 };
