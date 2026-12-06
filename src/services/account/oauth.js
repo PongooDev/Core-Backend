@@ -103,7 +103,10 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
       case "password": {
         const login = String(body.username ?? "").trim();
         const displayName = login.split("@")[0].trim();
-        if (!displayName) return invalidGrant(res, "A username is required");
+        if (!displayName) {
+          logRefusal(req, clientId, "no username");
+          return invalidGrant(res, "A username is required");
+        }
 
         const config = settings?.get?.() ?? {};
         const requirePassword = config.requirePassword ?? true;
@@ -213,7 +216,10 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
       case "refresh_token": {
         const entry = tokens.useRefreshToken(String(body.refresh_token ?? ""));
         const account = entry && accounts.get(entry.accountId);
-        if (!account) return invalidGrant(res, "Invalid or expired refresh token");
+        if (!account) {
+          logRefusal(req, clientId, "the refresh token is unknown or expired");
+          return invalidGrant(res, "Invalid or expired refresh token");
+        }
         if (!isServerAccountName(account.displayName) && refusesBuild(res, settings, account.displayName)) return;
         if (isServerAccountName(account.displayName)) {
           const serverBan = playerBan({ accounts, account });
@@ -233,6 +239,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
         const entry = exchangeCodes?.redeem(String(body.exchange_code ?? ""));
         const account = entry && accounts.get(entry.accountId);
         if (!account) {
+          logRefusal(req, clientId, "the exchange code is unknown or expired");
           return sendError(res, 400, "errors.com.epicgames.account.oauth.exchange_code_not_found",
             "Sorry the exchange code you supplied was not found. It is possible that it was no longer valid");
         }
