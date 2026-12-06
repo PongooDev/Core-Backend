@@ -297,5 +297,9 @@ export const buildPlaylists = {
   10481509: held1111,
   // 11.30 (CL-10708866) too: 11.21's playlist assets keep their ids and sizes; its new ones (Creative's matchmade play-only
   // playlists, the Galileo event's, unreleased Pow, Race and Wax) aren't served.
-  10708866: held1111
+  10708866: held1111,
+  // 11.31 (CL-10800459): its playlist dump (344 assets, all its paks but the keyed 1008, 1010, 1012, 1013 and 1017) has 11.30's
+  // and Battle Lab's (Playlist_BattleLab, events/ltms.js); Arsenal (Playlist_Gungame_Reverse, Winterfest's) is 16 teams now, and
+  // the Zone Wars Creative ones' team counts changed (theirs are events/ltms.js's).
+  10800459: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

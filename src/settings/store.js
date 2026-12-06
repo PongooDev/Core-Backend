@@ -124,6 +124,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).
   "tutorial",
+  // 11.31's (CL-10800459) Battle Lab, off by default until a Core gameserver runs it (events/ltms.js).
+  "battleLab",
   // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,

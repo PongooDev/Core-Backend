@@ -245,7 +245,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 11.30 (CL-10708866) adds 93 offers of the December shops (Yule Trooper, Kane, Polar Patroller, Dolph, Astra, Cutiepie, Shiver,
 // Arctica, the four PJ Patrollers, Frosted Flurry, Flatfoot, Monks, Snow Patroller and their sets, the Banner Wave, Ring it on, Snow
 // Day, Around the Clock, Leapin' and Ride Along emotes, Winter Wrapper, Unreal Chill and the holiday wraps); the Star Wars Shop's
-// (Rey, Finn, Kylo Ren, Sith Trooper, Zorii Bliss...) and the later ones wait for later builds' data.
+// (Rey, Finn, Kylo Ren, Sith Trooper, Zorii Bliss...) and the later ones wait for later builds' data. 11.31 (CL-10800459) adds none:
+// its two new cosmetics are the Banner Wave renamed (EID_BannerFlagWave; the history keeps 11.30's EID_BannerFlagMarch, so 11.31
+// skips it on 19 December) and Glider_ID_189_GalileoZeppelinFemale, a Star Wars glider named only Set_01_XA in its data.
 // Its special sections, Love & War (7 to 18 February 2020) among them, are in the featured items: the store has no other place. The Final Reckoning Pack's outfits are real money's
 // (store/currency.js), not in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena

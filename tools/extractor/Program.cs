@@ -1342,6 +1342,7 @@ var athenaLevels = new List<object>();
 SortedDictionary<string, object>? athenaSeason = null;
 var challengeSchedules = new SortedDictionary<string, object>(StringComparer.Ordinal);
 var challengeBundles = new SortedDictionary<string, object>(StringComparer.Ordinal);
+var rewardGraphs = new SortedDictionary<string, object>(StringComparer.Ordinal);
 // A bundle's own event flag (CalendarEventTag), for a schedule that names only its calendar event (below).
 var bundleEventTags = new Dictionary<string, string>(StringComparer.Ordinal);
 // The earlier seasons' challenge schedules that their season's end doesn't take, by id, with that season's number.
@@ -1400,6 +1401,51 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
             quest["oncePerMatch"] = true;
         AddTableRewards(quest, provider, properties, export.Name, rewardTables);
         athenaQuests[export.Name.ToLowerInvariant()] = quest;
+        continue;
+    }
+    // 11.30 (CL 10708866) adds the reward graphs (UAthenaRewardEventGraph, Athena/Items/RewardGraph): 11.31's Winterfest is the
+    // Winterfest Lodge's presents, opened with UFortMcpProfileAthena::UnlockRewardNode. Written as rewardGraphs by the
+    // asset's name (its template id AthenaRewardGraph:<name>): its calendar event, the reward key and its counts, and each
+    // node (FRewardNode) with its keys, parents and rewards, each reward's gift box with its format data as params.
+    if (export.ExportType == "AthenaRewardEventGraph")
+    {
+        var graph = new SortedDictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["calendarEventName"] = properties["CalendarEventName"]?.GetValue<string>() ?? "",
+            ["eventFlag"] = properties["CalendarEventType"]?.GetValue<string>() ?? "",
+            ["rewardKey"] = properties["RewardKey"] is { } key && AssetPath(key) is { Length: > 0 } keyPath and not "None" ? assetTypes.TemplateId(ObjectPath(keyPath)) : "",
+            ["rewardKeysInternally"] = properties["bRewardKeysInternally"]?.GetValue<bool>() ?? false,
+            ["rewardKeyMaxCount"] = properties["RewardKeyMaxCount"]?.GetValue<int>() ?? 0,
+            ["rewardKeyInitialCount"] = properties["RewardKeyInitialCount"]?.GetValue<int>() ?? 0,
+            ["nodes"] = (properties["Rewards"]?.AsArray() ?? []).Select(node => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["node"] = node!["NodeTag"]?["TagName"]?.GetValue<string>() ?? "",
+                ["keyCount"] = node["KeyCount"]?.GetValue<int>() ?? 0,
+                ["minKeyCountToUnlock"] = node["MinKeyCountToUnlock"]?.GetValue<int>() ?? 0,
+                ["daysFromEventStartToUnlock"] = node["DaysFromEventStartToUnlock"]?.GetValue<int>() ?? 0,
+                ["parentNodes"] = (node["ParentNodes"]?.AsArray() ?? []).Select(parent => parent!.GetValue<string>()).ToList(),
+                ["childNodes"] = (node["ChildNodes"]?.AsArray() ?? []).Select(child => child!.GetValue<string>()).ToList(),
+                ["grantedAtGraphDestruction"] = node["bGrantedAtGraphDestruction"]?.GetValue<bool>() ?? false,
+                ["rewards"] = (node["Rewards"]?.AsArray() ?? []).Select(reward =>
+                {
+                    var entry = new SortedDictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["templateId"] = reward!["TemplateId"]?.GetValue<string>() is { Length: > 0 } templateId ? templateId : assetTypes.TemplateId(ObjectPath(AssetPath(reward["ItemDefinition"]))),
+                        ["quantity"] = reward["Quantity"]?.GetValue<int>() ?? 1
+                    };
+                    if (reward["RewardGiftBox"]?["GiftBoxToUse"] is { } box && AssetName(AssetPath(box)) is { Length: > 0 } giftBox and not "None")
+                    {
+                        entry["giftBox"] = $"GiftBox:{giftBox.ToLowerInvariant()}";
+                        var giftParams = new SortedDictionary<string, object>(StringComparer.Ordinal);
+                        foreach (var data in reward["RewardGiftBox"]!["GiftBoxFormatData"]?.AsArray() ?? [])
+                            if (data?["StringAssetType"]?.GetValue<string>() is { Length: > 0 } name) giftParams[name] = data["StringData"]?.GetValue<string>() ?? "";
+                        if (giftParams.Count > 0) entry["giftBoxParams"] = giftParams;
+                    }
+                    return (object)entry;
+                }).ToList()
+            }).ToList()
+        };
+        rewardGraphs[export.Name.ToLowerInvariant()] = graph;
         continue;
     }
     // 3.0's (CL 3901517, Season 3) challenges: UFortChallengeBundleScheduleDefinition (Athena/Items/ChallengeBundleSchedules)
@@ -1973,6 +2019,7 @@ if (athenaSeason is not null && athenaSeason.ContainsKey("challengeSchedulesAlwa
     athenaFile["challengeSchedules"] = grantedSchedules;
     athenaFile["challengeBundles"] = bundles;
 }
+if (rewardGraphs.Count > 0) athenaFile["rewardGraphs"] = rewardGraphs;
 if (athenaLoot.Count > 0) athenaFile["loot"] = athenaLoot;
 if (shootingModel is not null) athenaFile["shootingModel"] = shootingModel;
 if (creativeInventory is not null) athenaFile["creativeInventory"] = creativeInventory;

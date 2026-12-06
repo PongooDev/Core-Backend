@@ -148,8 +148,9 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // (Playlist_Gungame_Reverse: the CDN's only gun game tile is 9.30's 14 Days of Summer 09BR_14DoS_LTM_GunGame_ModeTile),
   // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
   // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
-  // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one).
-  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), [
+  // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one), nor
+  // 11.31's Battle Lab (Playlist_BattleLab).
+  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_BattleLab",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
     "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Music_Highest",
@@ -390,7 +391,7 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   "Playlist_Impact_Squads", "Playlist_GRD_Solo", "Playlist_GRD_Duos", "Playlist_GRD_Squads", "Playlist_Showdown_Solo", "Playlist_Showdown_Duos",
   "Playlist_Showdown_Squads", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Squads", "Playlist_Deimos_SoloShow",
   "Playlist_Deimos_DuoShow", "Playlist_Deimos_SquadShow", "Playlist_Deimos_Solo_WinterShow", "Playlist_Deimos_Duo_WinterShow",
-  "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest", "Playlist_Gungame_Reverse",
+  "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest", "Playlist_Gungame_Reverse", "Playlist_BattleLab",
   // Season 8's tournaments' (#421): their tiles are tournamentinformation's.
   "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Squads",
   // Season X's tournaments' Trios (#465): its tiles are tournamentinformation's too.
@@ -431,8 +432,8 @@ const pageTiles = (build) => {
   return { page, entries, byName: new Map(entries.map((entry) => [entry.name, entry])) };
 };
 
-test("every build from 4.0 to 11.11 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "10708866"]);
+test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "10800459"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);

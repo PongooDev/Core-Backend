@@ -136,6 +136,7 @@ const b1110 = 9901083;
 const b1111 = 10082788;
 const b1121 = 10481509;
 const b1130 = 10708866;
+const b1131 = 10800459;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -470,15 +471,22 @@ export const season4FlagGroups = [
     { flag: "GALP", builds: [b1121, b1121], description: "The Star Wars event's posters at Risky Reels (Apollo_Galileo_Wall_Poster); from 7 December 2019" }
   ] },
   // 11.30's Star Wars event at Risky Reels and its challenges (events/galileo2019.js): served by their dates, or always or never by
-  // their switches. Without a key the drive-in is the build's own, finished with the event's countdown (LF_Athena_POI_25x25_Risky_Gal_Fnl2).
+  // their switches. 11.31's paks keep the selects, their keys and the schedules (its flag scan has every one of 11.30's). Without a key the drive-in is the build's own, finished with the event's countdown (LF_Athena_POI_25x25_Risky_Gal_Fnl2).
   { id: "galileo1130", name: "Battle Royale map: the Star Wars event's Risky Reels (11.30)", flags: [
-    { flag: "Gal_004", builds: [b1130, b1130], description: "Risky Reels finished for the event, its pads built and lit (Apollo_POI_Risky_Gal_004, which BP_CalendarDynamicPOISelect turns on as a match starts); on 14 December 2019" },
-    { flag: "Gal_Crashes", builds: [b1130, b1130], description: "The five TIE fighter crash sites (Apollo_5x5_Galileo_Ferry_01 to _06); from the event's end, 14 December 2019" },
-    { flag: "Risky_001", builds: [b1130, b1130], description: "Risky Reels back as it was before the works (Apollo_POI_RiskyReels_001); from 15 December 2019" }
+    { flag: "Gal_004", builds: [b1130, b1131], description: "Risky Reels finished for the event, its pads built and lit (Apollo_POI_Risky_Gal_004, which BP_CalendarDynamicPOISelect turns on as a match starts); on 14 December 2019" },
+    { flag: "Gal_Crashes", builds: [b1130, b1131], description: "The five TIE fighter crash sites (Apollo_5x5_Galileo_Ferry_01 to _06); from the event's end, 14 December 2019" },
+    { flag: "Risky_001", builds: [b1130, b1131], description: "Risky Reels back as it was before the works (Apollo_POI_RiskyReels_001); from 15 December 2019" }
   ] },
   { id: "galileoChallenges1130", name: "Battle Royale: the Star Wars Challenges (11.30)", flags: [
-    flag("LTE_Galileo", [b1130, b1130], "The Star Wars Challenges (Season11_Schedule_Event_Galileo: lightsabers, the TIE fighter crash sites, First Order Stormtroopers; the Jedi Order banner, the First Order back bling, the Jedi Training emote; from 14 to 23 December 2019)"),
-    flag("LTE_Galileo_Feats", [b1130, b1130], "The Star Wars feats (Season11_Schedule_Event_Galileo_Feats, Season11_Galileo_Feat_Bundle)")
+    flag("LTE_Galileo", [b1130, b1131], "The Star Wars Challenges (Season11_Schedule_Event_Galileo: lightsabers, the TIE fighter crash sites, First Order Stormtroopers; the Jedi Order banner, the First Order back bling, the Jedi Training emote; from 14 to 23 December 2019)"),
+    flag("LTE_Galileo_Feats", [b1130, b1131], "The Star Wars feats (Season11_Schedule_Event_Galileo_Feats, Season11_Galileo_Feat_Bundle)")
+  ] },
+  // 11.31's Winterfest 2019 (events/winterfest2019.js): served by its dates, or always or never by its switches.
+  { id: "winterfest1131", name: "Battle Royale: Winterfest 2019 (11.31)", flags: [
+    flag("LTE_WinterFest", [b1131, b1131], "The Winterfest Lodge (Frontend_CozyLodge, GSC_DynamicLevelStreaming) and its presents (AthenaRewardGraph:winterfest, one key a day); from 18 December 2019 to 7 January 2020"),
+    flag("Winterfest.Tree", [b1131, b1131], "The Lodge's Christmas tree (Frontend_CozyLodge)"),
+    flag("LTE_Winterfest2019", [b1131, b1131], "The Winterfest Challenges (Season11_Schedule_Event_Winterfest: Crackshot's stocking, a challenge a day)"),
+    flag("LTE_CoinCollectXP", [b1131, b1131], "Winterfest's XP coins (Season11_Schedule_Event_CoinCollect, BP_ItemCollect_XPCoin)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

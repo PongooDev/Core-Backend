@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { inBuild } from "../builds/context.js";
 import { McpError } from "../errors.js";
-import { activeEventFlags } from "../events/events.js";
+import { activeEventFlags, lteWinterfest } from "../events/events.js";
 import { highStakesFlagsNow } from "../events/highstakes.js";
 import { fourteenDaysFlagsNow } from "../events/fourteendays.js";
 import { iceStormFlagsNow } from "../events/icestorm.js";
@@ -20,6 +20,8 @@ import { overtime941FlagsNow } from "../events/overtime941.js";
 import { birthday941FlagsNow } from "../events/birthday941.js";
 import { fortnitemares2019FlagsNow } from "../events/fortnitemares2019.js";
 import { galileoChallengesFlagsNow } from "../events/galileo2019.js";
+import { winterfestFlagsNow } from "../events/winterfest2019.js";
+import { settleRewardGraphs } from "./rewardgraphs.js";
 import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime1040FlagsNow, pandora1020FlagsNow, urgentMissionsFlagsNow,
   zoneWars1040FlagsNow } from "../events/seasonx.js";
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
@@ -1138,6 +1140,27 @@ function superchargedXpRules() {
   };
 }
 
+// UFortMcpProfileAthena::RequestRestedStateIncrease {timeToCompensateFor, restedXpGenAccumulated} (new in 11.30's SDK): 11.31's
+// Winterfest Lodge fireplace (UFortGameStateComponent_EventLevel::NotifyRestedXpGenAmount) asks for the Supercharged XP it
+// built up while the player stayed in the Lodge, the wiki's "10, 20, 100, 1000, 5000 Supercharged XP every 15 seconds" as the fire
+// grows, and timeToCompensateFor the seconds it covers. It goes to rested_xp up to RestedXpMaxAccrue, as the medals' does.
+// 🟡 Epic's checks weren't traced: Core grants it only while the Lodge's flag is served (events/winterfest2019.js) and at most
+// the fire's top rate (5,000 every 15 s, one step at least) over the seconds asked for.
+const fireplaceXpPerStep = 5000;
+const fireplaceStepSeconds = 15;
+export function requestRestedStateIncrease(session, timeToCompensateFor, restedXpGenAccumulated) {
+  const rules = superchargedXpRules();
+  const asked = Math.floor(Number(restedXpGenAccumulated));
+  if (!rules || !(asked > 0) || !winterfestFlagsNow()[lteWinterfest.toLowerCase()]) return 0;
+  const seconds = Math.max(0, Math.floor(Number(timeToCompensateFor)) || 0);
+  const granted = Math.min(asked, fireplaceXpPerStep * Math.max(1, Math.ceil(seconds / fireplaceStepSeconds)));
+  const tracker = session.profile("athena");
+  const current = tracker.profile.stats.attributes.rested_xp ?? 0;
+  const rested = Math.max(current, Math.min(current + granted, rules.maxAccrue > 0 ? rules.maxAccrue : Number.MAX_SAFE_INTEGER));
+  if (rested !== current) tracker.setStat("rested_xp", rested);
+  return rested - current;
+}
+
 // The Supercharged XP the XP earned takes (and the profile loses), each part in turn: [bonus of parts[0], ...]. available
 // is what the match began with (InitRestedXp's), so the rested XP its own medals give waits for the next match.
 export const superchargedXpOf = (session) => superchargedXpRules() ? Math.max(0, session.profile("athena").profile.stats.attributes.rested_xp ?? 0) : 0;
@@ -1878,7 +1901,8 @@ function settleSeasonGrants(session) {
 // Season10_Schedule_Event_BlackMonday (EventFlag.LTE_BlackMonday, the Welcome to Gotham City Challenges) while its dates do,
 // and 10.40's Season10_OT_Schedule (EventFlag.LTE_S10_Overtime, Out of Time) and BundleSchedule_Event_ZebraWallet
 // (EventFlag.LTM_ZebraWallet, the Zone Wars Challenges) while theirs do, and 11.10's Season11_Schedule_Event_Fortnitemares and
-// BundleSchedule_Event_Hyena (events/fortnitemares2019.js). An outfit's own challenges that name an event's flag (the Wrath
+// BundleSchedule_Event_Hyena (events/fortnitemares2019.js), and 11.31's Season11_Schedule_Event_Winterfest and _CoinCollect
+// (events/winterfest2019.js). An outfit's own challenges that name an event's flag (the Wrath
 // Challenges) are its owners' alone. A schedule the season's Battle Pass gives isn't one: 9.00's Season9_Fortbyte_Schedule names
 // EventFlag.LobbySeason9 only for its quests' DaysFromEventStart (events/fortbytes.js), and AthenaSeason9's tier 1 paid
 // rewards give it, so only Battle Pass owners have the Fortbytes (Update v9.00: "available to Battle Pass owners").
@@ -1890,7 +1914,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()) && !ownedStyleSchedule(id));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow())].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.
@@ -1940,6 +1964,7 @@ export function athenaQuestLogin(session) {
   settleSeasonGrants(session);
   settleCompletedSchedules(session);
   settleEventSchedules(session);
+  settleRewardGraphs(session, winterfestFlagsNow());
   settleStyleSchedules(session, seasonFunctions);
   settleChallengeSchedules(session, seasonFunctions);
   settleMapDiscoveryQuests(session);

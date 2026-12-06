@@ -35,6 +35,7 @@ import { finalShowdownStates } from "../../events/finalshowdown.js";
 import { jetpack940States } from "../../events/jetpack940.js";
 import { starWarsShipStates } from "../../events/starwars2019.js";
 import { galileo1130States, galileoChallenges1130States, galileoLive1130States, galileoStates } from "../../events/galileo2019.js";
+import { winterfestStates } from "../../events/winterfest2019.js";
 import { overtime941States } from "../../events/overtime941.js";
 import { birthday941States } from "../../events/birthday941.js";
 import { battleBusEvents } from "../../events/battlebus.js";
@@ -151,12 +152,13 @@ export function calendarRoutes({ tokens, settings }) {
     // 9.40's and 9.41's Final Showdown (events/finalshowdown.js), 10.00's Urgent Missions and map (events/seasonx.js) and
     // 10.40's The End (events/theend.js), 11.10's Fortnitemares 2019 and Creative Curse (events/fortnitemares2019.js) and 11.11's
     // Star Wars ship (events/starwars2019.js), 11.21's Risky Reels works and 11.30's Star Wars event and challenges (events/galileo2019.js)
-    // as one schedule.
+    // and 11.31's Winterfest (events/winterfest2019.js) as one schedule.
     const rocket = mergeTimedStates(rocketLaunchStates(now), odditiesStates(now), tomatoRiftStates(now), cubeStates(now), highStakesStates(now),
       islandStates(now), butterflyStates(now), fortnitemaresDecorStates(now), distantFogStates(now), birthdayChallengeStates(now), blockStates(now), fourteenDaysStates(now), holidayDecorStates(now),
       iceStormStates(now), iceKingStates(now), iceStormMeltStates(now), festivusStates(now), showtimeStates(now), overtimeStates(now), highStakes2019States(now), buccaneersBountyStates(now), airRoyaleStates(now), endgameStates(now),
       extraCreditStates(now), unvaultingStates(now), wicksBountyStates(now), downtownDropStates(now), hordeRushStates(now), fourteenDaysSummerStates(now), jetpack940States(now), overtime941States(now), birthday941States(now), urgentMissionsStates(now), riftZonesStates(now), pandora1020States(now), mystery1030States(now), blackMonday1031States(now), overtime1040States(now), zoneWars1040States(now), finalShowdownStates(now), theEndStates(now),
       fortnitemares2019States(now), creativeCurse2019States(now), starWarsShipStates(now), galileoStates(now), galileo1130States(now), galileoChallenges1130States(now), galileoLive1130States(now),
+      winterfestStates(now),
       earthquakesStates(now), s8HeatStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,

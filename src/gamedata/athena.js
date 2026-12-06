@@ -13,7 +13,7 @@ export const heldItemEvents = ["HasItem", "HasAccumulatedItem"];
 // overlays it as usual.
 const data = perBuild((read) => {
   const { cosmetics = {}, displayAssets = {}, quests = {}, levels = [], objectiveStats = {}, season, loot = {}, challengeSchedules = {},
-    challengeBundles = {}, variantTokens = {}, creativeInventory } = read("athena", {});
+    challengeBundles = {}, variantTokens = {}, creativeInventory, rewardGraphs = {} } = read("athena", {});
   return {
     cosmetics,
     season,
@@ -34,7 +34,8 @@ const data = perBuild((read) => {
     creativeInventory,
     challengeSchedules,
     challengeBundles,
-    variantTokens
+    variantTokens,
+    rewardGraphs
   };
 });
 
@@ -161,6 +162,12 @@ export const athenaCreativeInventory = () => data().creativeInventory;
 // completionThreshold, completionRewards, visualStyle}). Empty for earlier builds.
 export const athenaChallengeSchedules = () => data().challengeSchedules;
 export const athenaChallengeBundles = () => data().challengeBundles;
+
+// 11.31's (CL-10800459) reward graphs (tools/extractor; profiles/rewardgraphs.js), by asset name (winterfest: the Winterfest
+// Lodge): {calendarEventName, eventFlag, rewardKey, rewardKeysInternally, rewardKeyMaxCount, rewardKeyInitialCount, nodes:
+// [{node, keyCount, minKeyCountToUnlock, daysFromEventStartToUnlock, parentNodes, childNodes, rewards: [{templateId, quantity,
+// giftBox, giftBoxParams}]}]}. Empty for builds whose data has none.
+export const athenaRewardGraphs = () => data().rewardGraphs;
 
 // 4.0's (CL-4039451) cosmetic variant tokens (tools/extractor; profiles/variants.js), by template id
 // (CosmeticVariantToken:vtid_002_carbideblue_stage1): {cosmetic, channel, variant, giftBox}. Empty for earlier builds.

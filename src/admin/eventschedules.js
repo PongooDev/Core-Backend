@@ -439,7 +439,7 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 11.30", ranges: [[9562734, 10708866]],
+  { id: "season11Lobby", kind: "build", seasons: [11], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 11.31", ranges: [[9562734, 10800459]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
@@ -452,14 +452,14 @@ export const eventCards = [
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase2", "EventFlag.StormKing.Landmark", "EventFlag.Season11.Fortnitemares.Quests.Phase3 (from 7 November, 00:00 UTC)",
       "EventFlag.Season11.Fortnitemares.Quests.Phase4 (from 14 November, 00:00 UTC)"] },
   // 11.20's Dungeons (events/dungeons.js).
-  { id: "dungeons2019", kind: "build", seasons: [11], name: "Dungeons (Save the World)", builds: "11.20 – 11.30", ranges: [[10297577, 10708866]],
+  { id: "dungeons2019", kind: "build", seasons: [11], name: "Dungeons (Save the World)", builds: "11.20 – 11.31", ranges: [[10297577, 10800459]],
     about: "Update v11.20's Dungeons: a pin of their own on the world map with The Crypts, Inferno, The Grotto and The Labyrinth at ten power levels from 1 to 140. Each opens with the one before it. Runs start with limited gear and pay a Dungeon Rewards pack, Gold for the coins and Candy. Quests for each dungeon (Swamp Knight, a Black Metal weapon, Mermonster Ken, the Husk Grinder), for the traps, rifts and mimics, and a daily one. On for all of 11.20. The Mythic Storm King's weekly quests and Twine Peaks' 140 zones are 11.20's own, not an event's. 🟡 The theater's layout is Core's.",
     flags: ["EventFlag.Starlight"] },
-  // 11.30's Holly Jolly Ransom and Frostnite (events/hollyjollyransom.js, events/frostnite2019.js).
-  { id: "hollyJollyRansom", kind: "build", seasons: [11], name: "Holly Jolly Ransom (Save the World)", builds: "11.30", ranges: [[10708866, 10708866]],
+  // 11.30's and 11.31's Holly Jolly Ransom and Frostnite (events/hollyjollyransom.js, events/frostnite2019.js).
+  { id: "hollyJollyRansom", kind: "build", seasons: [11], name: "Holly Jolly Ransom (Save the World)", builds: "11.30 – 11.31", ranges: [[10708866, 10800459]],
     about: "Update v11.30's Holly Jolly Ransom: rescue Crackshot, from the Kidnapped landmark to the Protect the Presents missions, in Crackshot's Neighborhood, a place of its own on the world map with nine power levels. The quests pay Snowflake Tickets and Gold; the tickets buy the Winter Llama (a Toy weapon or Holiday Hero). The Snowball Launcher is the weekly store's item from 12 to 18 December. On from 12 December on Season 11's replay. 🟡 The theater's layout and the llama's price are Core's.",
     flags: ["EventFlag.Season11.WinterFest.Quests.Phase1 (from 12 December, 00:00 UTC)"] },
-  { id: "frostnite2019", kind: "build", seasons: [11], name: "Frostnite 2019 (Save the World)", builds: "11.30", ranges: [[10708866, 10708866]],
+  { id: "frostnite2019", kind: "build", seasons: [11], name: "Frostnite 2019 (Save the World)", builds: "11.30 – 11.31", ranges: [[10708866, 10800459]],
     about: "Frostnite returns: survive the endless winter with the starting gear, 20 waves, in Frostnite's place on the world map. Its season, elite, repeatable and daily quests pay Snowflake Tickets and Gold. The weekly challenges Frosty Turf (19 December), Merry Melee, New Wave Holiday and Superheated follow a week apart; 11.30's data has no quests for the later ones. On from 12 December on Season 11's replay.",
     flags: ["EventFlag.Season11.Frostnite (from 12 December, 00:00 UTC)"] },
   // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js).
@@ -480,17 +480,21 @@ export const eventCards = [
   { id: "galileo1121", kind: "dated", dated: "galileo1121", seasons: [11], name: "The Risky Reels works", builds: "11.21", ranges: [[10481509, 10481509]],
     key: "trucks", startLabel: "The trucks arrive",
     about: "Update v11.21's works at Risky Reels before the Star Wars event: from 4 December 2019 of Chapter 2 Season 1's replay trucks and cars block the drive-in, on the 6th the trucks are in and move the cars, on the 8th the cars are gone and an excavator digs inside rings of cones; the event's posters from the 7th. The map picks the stage as a match starts, so a running match keeps what it started with." },
-  // 11.30's Star Wars event at Risky Reels and the Star Wars Challenges (events/galileo2019.js).
-  { id: "galileo1130", kind: "dated", dated: "galileo1130", seasons: [11], name: "The Star Wars event's Risky Reels", builds: "11.30", ranges: [[10708866, 10708866]],
+  // 11.30's Star Wars event at Risky Reels and the Star Wars Challenges (events/galileo2019.js), kept by 11.31.
+  { id: "galileo1130", kind: "dated", dated: "galileo1130", seasons: [11], name: "The Star Wars event's Risky Reels", builds: "11.30 – 11.31", ranges: [[10708866, 10800459]],
     key: "finished", startLabel: "Risky Reels is finished",
     about: "Update v11.30's Risky Reels around the Star Wars: The Rise of Skywalker event of 14 December 2019 of Chapter 2 Season 1's replay: until then the drive-in is finished with the event's countdown, on the 14th its pads are built and lit, after the event the five TIE fighter crash sites burn across the island, and from the 15th Risky Reels is back as it was. The map picks them as a match starts, so a running match keeps what it started with. The live event itself is its own card (Live at Risky Reels): when that one runs on your times (Start now or Custom), this card on Epic's dates follows the show at Epic's spacing." },
   { id: "galileoLive1130", kind: "dated", dated: "galileoLive1130", seasons: [11], name: "Live at Risky Reels (live event)", builds: "11.30", ranges: [[10708866, 10708866]],
     key: "event", startLabel: "The show starts",
     about: "The Star Wars: The Rise of Skywalker live event at Risky Reels, on 14 December 2019 at 19:00 UTC (2 PM ET) of Chapter 2 Season 1's replay: the lead-up from the morning (night falls over the drive-in, in its last two minutes the event mutator), then the show (the intro, the polls on the stage's screens, the clip's slot, the TIE fighters' attack and the ship's takeoff, then lightsabers for everyone). The lobby offers the event's playlist alone from 30 minutes before the show to its end. Set the show's start a few minutes ahead (or Start now) to play it: matches on the event's playlist take the change within seconds. The show only plays in a match of the event's playlist (Live at Risky Reels, the only mode in the lobby from 30 minutes before): set the start about 5 minutes ahead, wait for the lobby to show it, queue it and land; a Solo, Duos or Squads match plays no show. From the show's end, as on Epic's day, the TIE fighter crash sites with their First Order stormtroopers, the Star Wars Challenges and their feats follow it (the Star Wars event's Risky Reels and Star Wars Challenges cards, while on Epic's dates), in matches that start afterwards, on every mode. Not played: the hosts (Epic's were players on its mesh's root) and the film clip, which each client streamed from Epic.",
     flags: ["GALCD", "GAL"] },
-  { id: "galileoChallenges1130", kind: "dated", dated: "galileoChallenges1130", seasons: [11], name: "Star Wars Challenges", builds: "11.30", ranges: [[10708866, 10708866]],
+  { id: "galileoChallenges1130", kind: "dated", dated: "galileoChallenges1130", seasons: [11], name: "Star Wars Challenges", builds: "11.30 – 11.31", ranges: [[10708866, 10800459]],
     key: "challenges", endOfKey: true, startLabel: "The challenges start", endLabel: "The challenges end",
     about: "The Star Wars Challenges of 14 to 23 December 2019: lightsaber damage and blocks, the TIE fighter crash sites, First Order Stormtroopers and blasters, for the Jedi Order banner, the First Order back bling and the Jedi Training emote, and the Star Wars feats." },
+  // 11.31's Winterfest 2019 (events/winterfest2019.js).
+  { id: "winterfest1131", kind: "dated", dated: "winterfest1131", seasons: [11], name: "Winterfest 2019", builds: "11.31", ranges: [[10800459, 10800459]],
+    key: "lodge", endOfKey: true, startLabel: "Winterfest starts", endLabel: "Winterfest ends",
+    about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day) and the XP coins. 🟡 The hours are Core's (14:00 UTC)." },
   // 10.40's map (events/seasonx.js): the rocket and the floating island.
   { id: "riftZones1040", kind: "dated", dated: "riftZones1040", seasons: [10], name: "The rocket and the floating island", builds: "10.40", ranges: [[9380822, 9380822]], always: true,
     key: "rocket", endOfKey: true, startLabel: "The rocket is in the warehouse", endLabel: "The rocket is gone",

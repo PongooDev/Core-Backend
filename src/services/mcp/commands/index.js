@@ -62,6 +62,8 @@ import { skipTutorial } from "./SkipTutorial.js";
 import { storageTransfer } from "./StorageTransfer.js";
 import { transmogItem } from "./TransmogItem.js";
 import { unassignAllSquads } from "./UnassignAllSquads.js";
+import { unlockRewardNode } from "./UnlockRewardNode.js";
+import { requestRestedStateIncrease } from "./RequestRestedStateIncrease.js";
 import { updateQuestClientObjectives } from "./UpdateQuestClientObjectives.js";
 import { verifyRealMoneyPurchase } from "./VerifyRealMoneyPurchase.js";
 import { convertItemCommand, recycleItemBatchCommand, recycleItemCommand, upgradeItemCommand, upgradeItemRarityCommand } from "./Upgrades.js";
@@ -182,6 +184,7 @@ export const clientCommands = {
   RespecUpgrades: respecUpgrades,
   RemoveGiftBox: removeGiftBox,
   RequestEventFlags: requestEventFlags,
+  RequestRestedStateIncrease: requestRestedStateIncrease,
   SetActiveHeroLoadout: setActiveHeroLoadoutCommand,
   SetAffiliateName: setAffiliateName,
   SetBansViewed: setBansViewed,
@@ -213,6 +216,7 @@ export const clientCommands = {
   TransmogItem: transmogItem,
   UnassignAllSquads: unassignAllSquads,
   UnslotItemFromCollectionBook: unslotItemFromCollectionBook,
+  UnlockRewardNode: unlockRewardNode,
   UpdateQuestClientObjectives: updateQuestClientObjectives,
   UpgradeAlteration: upgradeAlteration,
   UpgradeItem: upgradeItemCommand,

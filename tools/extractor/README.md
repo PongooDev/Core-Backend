@@ -773,6 +773,14 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   cosmetics, the Star Wars, Winterfest and XP coin challenges and the Galileo feats, 16 variant tokens), the Save the World files
   (Frostnite's S11_HoldfastQuest_* and Holly Jolly Ransom's S11_*_Quest_F*/G* quests, CardPack_Event_2019_Winter, the new heroes and
   schematics, the timed Dungeons' packs) change.
+  11.31's (CL-10800459, Update v11.31) is `4.24.0-10800459+++Fortnite+Release-11.31` (no `Build.version`) with 11.30's full extraction
+  as the fifth argument. Its keyed paks are pakchunk1000 to 1018: 1008, 1010, 1012, 1013 and 1017 aren't on the keychain and aren't
+  read. `athena.json` gains `rewardGraphs`, {asset (lower case): {calendarEventName, eventFlag, rewardKey, rewardKeysInternally,
+  rewardKeyMaxCount, rewardKeyInitialCount, nodes: [{node, keyCount, minKeyCountToUnlock, daysFromEventStartToUnlock, parentNodes,
+  childNodes, grantedAtGraphDestruction, rewards: [{templateId, quantity, giftBox, giftBoxParams}]}]}}: the AthenaRewardEventGraph
+  assets of Athena/Items (11.31's Winterfest Lodge, src/profiles/rewardgraphs.js); no earlier build's data has one.
+  `creativeInventory` is taken out of its overlay by hand, as 11.20's. Against 11.30 `athena.json` (two cosmetics, a display asset,
+  the reward graph) changes.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):

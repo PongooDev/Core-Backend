@@ -44,6 +44,9 @@ export const names = {
   "AthenaPickaxe|Cupid's Dagger": "AthenaPickaxe:pickaxe_id_259_cupidfemale1h",
   "AthenaDance|Go Home!": "AthenaDance:eid_antivisitorprotest",
   "AthenaDance|Welcome!": "AthenaDance:eid_provisitorprotest",
+  // 11.30's Banner Wave (EID_BannerFlagMarch), renamed EID_BannerFlagWave by 11.31: the history keeps 11.30's, already served
+  // (19 December), so 11.31's shop skips it that day.
+  "AthenaDance|Banner Wave": "AthenaDance:eid_bannerflagmarch",
   // 11.00's.
   "AthenaCharacter|Zero": "AthenaCharacter:cid_573_athena_commando_m_haunt",
   "AthenaBackpack|Black Hole": "AthenaBackpack:bid_373_hauntlensflare",

@@ -1,0 +1,177 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { eventCard, eventSchedules } from "../src/admin/eventschedules.js";
+import { allowedBuildList } from "../src/builds/allowed.js";
+import { inBuild } from "../src/builds/context.js";
+import { releasedOn, versionOf } from "../src/builds/detect.js";
+import { apolloIntroRuntimeOptions } from "../src/events/apollointro.js";
+import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { datedEvent, sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { activeEventFlags, configureEvents, dungeonsFlag, holidayDeco, lobbySeason11, lteCoinCollectXP, lteGalileo, lteWinterfest, lteWinterfest2019,
+  winterfestTree } from "../src/events/events.js";
+import { frostnite2019WeekNow, season11Frostnite } from "../src/events/frostnite2019.js";
+import { galileo1130States, galileoChallengesFlagsNow } from "../src/events/galileo2019.js";
+import { season11WinterFest1 } from "../src/events/hollyjollyransom.js";
+import { ltms } from "../src/events/ltms.js";
+import { season4Flag } from "../src/events/season4flags.js";
+import { winterfestFlagsNow, winterfestStates } from "../src/events/winterfest2019.js";
+import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { rewardKeysLeft } from "../src/profiles/rewardgraphs.js";
+import { configureItemShop } from "../src/store/itemshop.js";
+import { post, send, startBackend, userLogin } from "./helpers.js";
+
+// Fortnite 11.31 (CL-10800459, Update v11.31, 18 December 2019), Chapter 2 Season 1's eighth build, on its own data
+// (gamedata/10800459).
+const v1131 = "10800459";
+const v1130 = "10708866";
+const userAgent1131 = "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.31-CL-10800459";
+const withConfig = (config, run) => {
+  configureEvents(config);
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+  }
+};
+const at = (iso) => new Date(iso);
+const season11 = (dated = {}) => ({ mode: "auto", seasonStarts: { 11: "2019-10-15" }, datedFlags: sanitizeDatedFlags(dated) });
+
+test("11.31 is CL-10800459 on its own data, Chapter 2 Season 1's Battle Pass as 11.30's", () => {
+  assert.equal(versionOf(v1131), "11.31");
+  assert.deepEqual(allowedBuildList(["11.31"]), [v1131]);
+  assert.equal(dataBuild(v1131), v1131);
+  assert.equal(dataBuild(v1130), v1130, "11.30 keeps its own data");
+  assert.equal(releasedOn(v1131), Date.UTC(2019, 11, 18));
+  const pass = (build) => inBuild(build, () => [athenaSeason().bookFreeRewards, athenaSeason().bookPaidRewards, athenaSeason().punchCard]);
+  assert.deepEqual(pass(v1131), pass(v1130));
+  const added = Object.keys(inBuild(v1131, athenaCosmetics)).filter((id) => !inBuild(v1130, athenaCosmetics)[id]);
+  assert.deepEqual(added.sort(), ["AthenaDance:eid_bannerflagwave", "AthenaGlider:glider_id_189_galileozeppelinfemale_353ic"]);
+  const schedules = inBuild(v1131, athenaChallengeSchedules);
+  assert.equal(schedules.season11_schedule_event_winterfest.eventName, lteWinterfest2019);
+  assert.equal(schedules.season11_schedule_event_coincollect.eventName, lteCoinCollectXP);
+});
+
+test("11.31's Winterfest Lodge graph: 14 presents behind ERG.Node.A.1, a key a day to 14, each in GB_WinterfestReward", () => {
+  const graph = inBuild(v1131, athenaRewardGraphs).winterfest;
+  assert.deepEqual(inBuild(v1130, athenaRewardGraphs), {}, "11.30's data has none");
+  assert.deepEqual([graph.eventFlag, graph.rewardKeysInternally, graph.rewardKeyInitialCount, graph.rewardKeyMaxCount], [lteWinterfest, true, 1, 14]);
+  assert.equal(graph.nodes.length, 14);
+  const node = (id) => graph.nodes.find(({ node: name }) => name === id);
+  assert.deepEqual(node("ERG.Node.A.2").parentNodes, ["ERG.Node.A.1"]);
+  assert.deepEqual(node("ERG.Node.B.1").parentNodes, []);
+  assert.deepEqual(node("ERG.Node.A.1").rewards.map(({ templateId, giftBox }) => [templateId.toLowerCase(), giftBox]),
+    [["athenacharacter:cid_645_athena_commando_f_wolly", "GiftBox:gb_winterfestreward"]]);
+  const epoch = "2019-12-18T14:00:00.000Z";
+  const keys = (iso, used = 0) => rewardKeysLeft(graph, { unlock_epoch: epoch, unlock_keys_used: used }, Date.parse(iso));
+  assert.deepEqual([keys("2019-12-18T13:00:00Z"), keys("2019-12-18T15:00:00Z"), keys("2019-12-20T15:00:00Z"), keys("2019-12-20T15:00:00Z", 2), keys("2020-02-01T00:00:00Z")],
+    [0, 1, 3, 1, 14]);
+});
+
+test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges and the XP coins from 18 December 2019 to 7 January 2020", () => {
+  const on = (iso, config = season11(), build = v1131) => withConfig(config, () => (winterfestStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+  const all = [lteWinterfest, "CalendarEvent_Season11_WinterFest", winterfestTree, holidayDeco, lteWinterfest2019, "CalendarEvent_Season11_Winterfest2019",
+    lteCoinCollectXP, "CalendarEvent_Season11_CoinCollectXP"].sort();
+  assert.deepEqual(on("2019-12-18T13:00:00Z"), []);
+  assert.deepEqual(on("2019-12-18T14:00:00Z"), all);
+  assert.deepEqual(on("2020-01-07T13:00:00Z"), all);
+  assert.deepEqual(on("2020-01-07T14:00:00Z"), []);
+  assert.deepEqual(on("2019-12-20T00:00:00Z", season11(), v1130), [], "11.30's paks have no Lodge");
+  assert.deepEqual(on("2019-12-20T00:00:00Z", season11({ winterfest1131: { mode: "off" } })), []);
+  const flags = withConfig(season11(), () => winterfestFlagsNow(at("2019-12-20T00:00:00Z"), v1131));
+  assert.equal(flags[lteWinterfest.toLowerCase()], "2019-12-18T14:00:00.000Z");
+  assert.equal(datedEvent("winterfest1131").challenges, "Season11_Schedule_Event_Winterfest");
+  assert.deepEqual(eventCard("winterfest1131").ranges, [[10800459, 10800459]]);
+  assert.ok(season4Flag(winterfestTree));
+});
+
+test("11.31 keeps 11.30's lobby, intro, Dungeons, Holly Jolly Ransom, Frostnite, the Star Wars map and challenges; Battle Lab off until switched on", () => {
+  withConfig({ mode: "auto" }, () => {
+    const flags = activeEventFlags(v1131);
+    for (const flag of [lobbySeason11, dungeonsFlag]) assert.ok(flags.includes(flag), flag);
+  });
+  assert.deepEqual(apolloIntroRuntimeOptions(v1131, {}), ["bEnableApolloIntro=true"]);
+  for (const id of ["teamRumbleSeason11", "creative", "tutorial", "arenaSolo", "arenaSquads", "battleLab"]) {
+    const [first, last] = ltms.find((ltm) => ltm.id === id).builds;
+    assert.ok(first <= Number(v1131) && Number(v1131) <= last, id);
+  }
+  const playground = ltms.find((ltm) => ltm.id === "playgroundV2").builds;
+  assert.ok(playground[1] < Number(v1131), "Update v11.31 moved Playground into Creative");
+  const battleLab = ltms.find((ltm) => ltm.id === "battleLab");
+  assert.deepEqual([battleLab.playlistId, battleLab.playlistName, battleLab.defaultOn, battleLab.newIn], [6635, "Playlist_BattleLab", undefined, undefined]);
+  assert.deepEqual(buildPlaylists[v1131].Playlist_Gungame_Reverse, [999, 16, 1, 1]);
+  const gal = withConfig(season11(), () => (galileo1130States(at("2019-12-20T12:00:00Z"), v1131)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+  assert.deepEqual(gal, ["Gal_Crashes", "Risky_001"]);
+  assert.ok(withConfig(season11(), () => galileoChallengesFlagsNow(at("2019-12-20T12:00:00Z"), v1131)).includes(lteGalileo));
+  for (const id of ["hollyJollyRansom", "frostnite2019", "galileo1130", "galileoChallenges1130", "season11Lobby", "dungeons2019"]) {
+    assert.ok(eventSchedules({}).find((card) => card.id === id).ranges.some(([from, to]) => from <= Number(v1131) && Number(v1131) <= to), id);
+  }
+});
+
+// Season 11's replay set so that the real clock stands at a day of Epic's season.
+const onReplay = (iso, run) => {
+  const start = Date.now() - (Date.parse(iso) - Date.parse("2019-10-15T00:00:00.000Z"));
+  configureItemShop({ mode: "fnbr", seasonStarts: { 11: new Date(start).toISOString() } });
+  configureEvents({ mode: "auto" });
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+    configureItemShop(null);
+  }
+};
+
+test("Save the World's holidays carry to 11.31: Holly Jolly Ransom and Frostnite with Frosty Turf", () => {
+  onReplay("2019-12-20T12:00:00Z", () => inBuild(v1131, () => {
+    const flags = activeEventFlags(v1131);
+    for (const flag of [season11WinterFest1, season11Frostnite]) assert.ok(flags.includes(flag), flag);
+    assert.equal(frostnite2019WeekNow().name, "Frosty Turf");
+  }));
+});
+
+test("11.31's Lodge: the graph at quest login, a present a day with UnlockRewardNode, the fireplace's Supercharged XP", async () => {
+  const backend = await startBackend();
+  try {
+    {
+      // Start now on the Winterfest card: the Lodge's first day, one key.
+      assert.equal((await post(backend.port, "/admin/api/events/schedule", null, { event: "winterfest1131", mode: "now" })).status, 200);
+      const player = await userLogin(backend.port, "Crackshot1131");
+      const headers = { "User-Agent": userAgent1131, Authorization: `bearer ${player.token}`, "Content-Type": "application/json" };
+      const mcp = (command, profileId, body = {}) => send({ host: "127.0.0.1", port: backend.port, method: "POST",
+        path: `/fortnite/api/game/v2/profile/${player.accountId}/client/${command}?profileId=${profileId}&rvn=-1`, headers }, JSON.stringify(body));
+      const { state, activeEvents } = (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline", headers })).body
+        .channels["client-events"].states[0];
+      assert.equal(state.seasonNumber, 11);
+      for (const flag of [lteWinterfest, winterfestTree, lteWinterfest2019]) assert.ok(activeEvents.some(({ eventType }) => eventType === flag), flag);
+      const login = await mcp("ClientQuestLogin", "athena");
+      const items = () => login.body.profileChanges[0].profile.items;
+      const graph = Object.entries(items()).find(([, item]) => item.templateId === "AthenaRewardGraph:winterfest");
+      assert.ok(graph, "the Lodge's graph");
+      assert.deepEqual([graph[1].attributes.reward_nodes_claimed, graph[1].attributes.unlock_keys_used], [[], 0]);
+      assert.ok(Object.values(items()).some(({ templateId }) => templateId.toLowerCase() === "challengebundleschedule:season11_schedule_event_winterfest"));
+      assert.equal((await mcp("UnlockRewardNode", "athena", { rewardGraphId: graph[0], nodeId: "ERG.Node.A.2" })).status, 400, "A.2 needs A.1");
+      const first = await mcp("UnlockRewardNode", "athena", { rewardGraphId: graph[0], nodeId: "ERG.Node.A.1" });
+      assert.equal(first.status, 200);
+      assert.equal((await mcp("UnlockRewardNode", "athena", { rewardGraphId: graph[0], nodeId: "ERG.Node.A.1" })).status, 400, "already open");
+      assert.equal((await mcp("UnlockRewardNode", "athena", { rewardGraphId: graph[0], nodeId: "ERG.Node.B.1" })).status, 400, "tomorrow's key");
+      const athena = (await mcp("QueryProfile", "athena")).body.profileChanges[0].profile;
+      assert.deepEqual([athena.items[graph[0]].attributes.reward_nodes_claimed, athena.items[graph[0]].attributes.unlock_keys_used], [["ERG.Node.A.1"], 1]);
+      const owned = Object.values(athena.items).map(({ templateId }) => templateId.toLowerCase());
+      assert.ok(owned.includes("athenacharacter:cid_645_athena_commando_f_wolly"));
+      const core = (await mcp("QueryProfile", "common_core")).body.profileChanges[0].profile;
+      const boxes = Object.values(core.items).filter(({ templateId }) => templateId.toLowerCase() === "giftbox:gb_winterfestreward");
+      assert.equal(boxes.length, 1);
+      assert.equal(boxes[0].attributes.params.winterfestGift, "true");
+      // The fireplace: what it asks for, at most 5,000 a 15 s step.
+      const rested = async () => (await mcp("QueryProfile", "athena")).body.profileChanges[0].profile.stats.attributes.rested_xp ?? 0;
+      const before = await rested();
+      await mcp("RequestRestedStateIncrease", "athena", { timeToCompensateFor: 15, restedXpGenAccumulated: 1000 });
+      assert.equal(await rested(), before + 1000);
+      await mcp("RequestRestedStateIncrease", "athena", { timeToCompensateFor: 15, restedXpGenAccumulated: 999999 });
+      assert.equal(await rested(), Math.min(before + 6000, 55540));
+    }
+    assert.throws(() => backend.unknownLog(v1131), "no request went unanswered");
+  } finally {
+    backend.close();
+  }
+});
