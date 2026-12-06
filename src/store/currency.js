@@ -43,6 +43,20 @@ import { seasonMoment } from "./itemshop.js";
 // Its art is the Rogue Agent's featured display asset (no starter pack display asset is in the paks). Its cosmetics go to
 // the athena profile, its V-Bucks to profile0 (common_core on 3.5.1) like the packs'.
 export const currencyStorefront = "CurrencyStorefront";
+// 11.20 (CL-10297577) adds the item shop's Standalone section (UAthenaItemShopSection_Standalone; its SDK dumps show
+// UFortItemShopScreenBase::StandaloneStorefrontName and UFortRuntimeOptions::EnableStandaloneStorefront from 11.20, in no
+// build before): the offers of BRStandaloneStorefront, under the shop's limited time offers, where Epic sold its real-money
+// bundles and starter packs from then on. The Store tab's offer type (UFortStoreFrontOfferInfo::GetFortStoreOfferType, 11.30
+// 0xffff800894d42a00) is currency only for CurrencyStorefront and the BRSeason storefronts, so a pack with cosmetics left in
+// CurrencyStorefront showed as a V-Bucks tile with "0 V-BUCKS" (Core-Backend #497). The section shows with
+// FortRuntimeOptions bEnableStandaloneStorefront (sub_FFFF800894A4C4A0, 11.30).
+// 🟡 Which of Epic's offers sat there on which day isn't recorded: every offer with cosmetics (the starter packs and bundles)
+// moves, and the V-Bucks packs stay in the Store tab.
+export const standaloneStorefront = "BRStandaloneStorefront";
+export const standaloneBuild = 10297577;
+export const hasStandaloneStorefront = (changelist = currentBuild()) => Number(changelist) >= standaloneBuild;
+export const standaloneRuntimeOptions = (changelist) => (hasStandaloneStorefront(changelist) ? ["bEnableStandaloneStorefront=true"] : []);
+const isStandaloneOffer = (offer) => Boolean(offer.cosmetics);
 const firstBuild = 3724489;
 const displayAsset = (name) => `/Game/Catalog/DisplayAssets/${name}.${name}`;
 const pack = (total, bonus, price) => ({
@@ -383,7 +397,14 @@ export function offerBlocked(offer, profile0) {
 // profile0: the account's, for the offers it can buy once.
 export function currencyOffers(accountId, profile0, now = new Date()) {
   if (!hasCurrencyStore() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => !offer.foundersEdition && isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
+  return realMoneyOffers.filter((offer) => !offer.foundersEdition && !(hasStandaloneStorefront() && isStandaloneOffer(offer)) && isOffered(offer, profile0, now))
+    .map((offer) => catalogEntry(offer, accountId));
+}
+
+// The BRStandaloneStorefront's offers for the account, on a build with the item shop's Standalone section.
+export function standaloneOffers(accountId, profile0, now = new Date()) {
+  if (!hasStandaloneStorefront() || !accountId) return [];
+  return realMoneyOffers.filter((offer) => isStandaloneOffer(offer) && isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
 }
 
 // The FoundersPack storefront's offers for the account: the founder's packs on sale (5.0 and later), none without one.

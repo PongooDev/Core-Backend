@@ -21,7 +21,7 @@ import { hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPri
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
-import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront } from "./currency.js";
+import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront, standaloneOffers, standaloneStorefront } from "./currency.js";
 import { eventStoreOffers } from "./eventstore.js";
 import { battlePassGiftOffers, giftInfoOf, offerGiftingOn } from "./gifting.js";
 import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
@@ -380,6 +380,8 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   ];
   // The Store tab's V-Bucks packs, while the admin panel has them on (store/currency.js).
   const currency = { name: currencyStorefront, catalogEntries: (vbuckPacks ? currencyOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
+  // 11.20's item shop Standalone section: the real-money packs and bundles with cosmetics (store/currency.js).
+  const standalone = { name: standaloneStorefront, catalogEntries: (vbuckPacks ? standaloneOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
   // 5.0's Founder's Packs sale (store/currency.js), bought through the same purchase flow.
   const founders = { name: foundersStorefront, catalogEntries: (vbuckPacks ? foundersOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
   const cardPacks = shown.map((offer, index) => offerJson(offer, -index));
@@ -389,7 +391,7 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
     ...(Number(currentBuild()) >= llamaStoreBuild ? [{ name: llamaStorefront,
       catalogEntries: hasXray() ? shown.filter((offer) => !soldAsXray.has(offer.offerId)).map((offer, index) => offerJson(offer, -index)) : cardPacks }] : []),
     ...(hasXray() ? [{ name: prerollStorefront, catalogEntries: prerollOffers().map((offer, index) => offerJson(offer, -index)) }] : []),
-    ...[...itemShop, seasonShop, ...eventStore, ...battlePass, founders, currency].filter(({ catalogEntries }) => catalogEntries.length)
+    ...[...itemShop, seasonShop, ...eventStore, ...battlePass, standalone, founders, currency].filter(({ catalogEntries }) => catalogEntries.length)
   ];
 }
 

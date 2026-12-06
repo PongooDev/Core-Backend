@@ -345,6 +345,15 @@ export const seasonFreeToken = () => {
 // The season's tier offer id: AthenaSeason3's (and AthenaSeason4's, 5's, 6's and 7's) BattlePassLevelOfferID from Season 3, else the modal's.
 const seasonTierOfferId = (season) => season.battlePassLevelOfferId || tierOfferId;
 
+// The season's Battle Pass fulfillment: its pass offer's id, counted in profile0's in_app_purchases.fulfillmentCounts when the
+// pass is bought or given (profiles/seasons.js buyBattlePass). The bundle denies on it (DenyOnFulfillment, which the client
+// checks itself each time it lists the offers, as for the one-per-account packs, store/currency.js offerRequirements), so a
+// holder's Battle Pass screen drops "Battle Bundle" at once, from the catalog it fetched before the purchase (Core-Backend #497).
+export const passFulfillmentId = () => {
+  const season = athenaSeason();
+  return season ? season.battlePassOfferId || (seasonTexts[season.seasonNumber] ?? seasonTexts[2]).passOfferId : null;
+};
+
 const seasonOffers = () => {
   const season = athenaSeason();
   if (!season) return [];
@@ -358,20 +367,24 @@ const seasonOffers = () => {
   const bundle = { battlePass: "bundle", title: "Battle Bundle", shortDescription: `Battle pass + ${bundleTiers} tiers!`, description: texts.bundle,
     displayAssetPath: asset(texts.bundleAsset) };
   const requiring = (requirementType) => ({ requirements: [{ requirementType, requiredId: freeToken, minQuantity: 1 }] });
+  // The bundle is the pass with tiers: a holder of the pass is denied it.
+  const heldPass = { requiredId: passFulfillmentId(), requirementType: "DenyOnFulfillment", minQuantity: 1 };
   // With the season's free token: the pass and bundle less the pass's price for a holder, the full-price ones for the rest.
   const discounted = freeToken ? [
     offer({ ...pass, offerId: `core_br_season${season.seasonNumber}_battlepass_token`, devName: `BR.Season${season.seasonNumber}.BattlePass.Token.01`,
       freeToken: true, price: 0, regularPrice: battlePassPrice, ...requiring("RequireItemOwnership") }),
     offer({ ...bundle, offerId: `core_br_season${season.seasonNumber}_battlebundle_token`, devName: `BR.Season${season.seasonNumber}.BattleBundle.Token.01`,
-      freeToken: true, price: Math.max(0, bundlePrice - battlePassPrice), regularPrice: bundlePrice, ...requiring("RequireItemOwnership") })
+      freeToken: true, price: Math.max(0, bundlePrice - battlePassPrice), regularPrice: bundlePrice,
+      requirements: [...requiring("RequireItemOwnership").requirements, heldPass] })
   ] : [];
   const denied = freeToken ? requiring("DenyOnItemOwnership") : {};
+  const bundleDenied = { requirements: [...(denied.requirements ?? []), heldPass] };
   return [
     ...discounted,
     offer({ ...pass, offerId: season.battlePassOfferId || texts.passOfferId, devName: `BR.Season${season.seasonNumber}.BattlePass.01`,
       price: battlePassPrice, regularPrice: Math.max(battlePassPrice, passRegularPrice), ...denied }),
     offer({ ...bundle, offerId: `core_br_season${season.seasonNumber}_battlebundle`, devName: `BR.Season${season.seasonNumber}.BattleBundle.01`,
-      price: bundlePrice, ...denied }),
+      price: bundlePrice, ...bundleDenied }),
     offer({ offerId: seasonTierOfferId(season), devName: `BR.Season${season.seasonNumber}.SingleTier.01`, battlePass: "tier",
       title: "Battle Pass Level", shortDescription: "Get great rewards now!", description: "Get great rewards now!", price: tierPrice, displayAssetPath: "" })
   ];

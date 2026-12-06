@@ -11,7 +11,7 @@ import { findItem } from "./items.js";
 import { battlePassGiftBox, giveGiftBox } from "./giftboxes.js";
 import { grant } from "./progress.js";
 import { grantVariantToken } from "./variants.js";
-import { seasonFreeToken } from "../battlepass/season2.js";
+import { passFulfillmentId, seasonFreeToken } from "../battlepass/season2.js";
 
 // Battle Royale's seasons (Core-Backend #145). 1.8 to 1.10 are Season 1; 1.11 (CL-3807424) is Season 2, which starts every
 // player again at level 1 with a Battle Pass, as Epic's did when Season 1 ended on 13 December 2017. 2.1 (CL-3825894, 10
@@ -719,10 +719,23 @@ export function settleFreeBattlePassToken(session, athena) {
 export const lastTier = () => athenaSeason()?.numBookLevels ?? 0;
 export const tiersLeft = (profile) => Math.max(0, lastTier() - (profile.stats.attributes.book_level ?? 1));
 
+// The pass counted in profile0's in_app_purchases.fulfillmentCounts, which the bundle offer's DenyOnFulfillment reads
+// (battlepass/season2.js passFulfillmentId).
+function countPassFulfillment(session) {
+  const offerId = passFulfillmentId();
+  if (!offerId) return;
+  const tracker = session.profile("profile0");
+  const current = tracker.profile.stats.attributes.in_app_purchases ?? {};
+  const fulfillmentCounts = { ...(current.fulfillmentCounts ?? {}) };
+  fulfillmentCounts[offerId] = (fulfillmentCounts[offerId] ?? 0) + 1;
+  tracker.setStat("in_app_purchases", { receipts: [], ignoredReceipts: [], ...current, fulfillmentCounts });
+}
+
 // The Battle Pass bought (store/battlepass.js): book_purchased, and the Battle Pass rewards of every tier reached.
 export function buyBattlePass(session, athena) {
   const tracker = session.profile("athena");
   tracker.setStat("book_purchased", true);
+  countPassFulfillment(session);
   log("Battle Royale", `${session.accountId} bought the Season ${seasonNumber()} Battle Pass`);
   return settleSeasonRewards(session, athena, { giftBox: false });
 }

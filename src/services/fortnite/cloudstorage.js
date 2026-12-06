@@ -24,6 +24,7 @@ import { sessionMembers } from "../../matchmaking/sessions.js";
 import { creativeAccessGlobals } from "../../profiles/creative.js";
 import { wargamesGlobals } from "../../events/wargames.js";
 import { affiliateRuntimeOptions } from "../../store/creators.js";
+import { standaloneRuntimeOptions } from "../../store/currency.js";
 import { giftingRuntimeOptions } from "../../store/gifting.js";
 import { hasUndo } from "../../store/refunds.js";
 import { showdownRuntimeOptions } from "../../tournaments/showdown.js";
@@ -265,6 +266,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     "bEnableReplayRecording=true", "bEnableLargeTeamReplayRecording=true", ...affiliateRuntimeOptions(changelist, settingsValue, { creatorsUrl: url }),
     ...showdownRuntimeOptions(changelist, settingsValue), ...giftingRuntimeOptions(changelist, settingsValue),
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
+    ...standaloneRuntimeOptions(changelist),
     ...theEndRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
     ...tutorialRuntimeOptions(changelist, settingsValue), ""].join("\r\n"), "utf8")
 } : {});

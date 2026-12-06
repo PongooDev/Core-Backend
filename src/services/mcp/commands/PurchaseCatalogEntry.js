@@ -92,13 +92,14 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
     // The pass or bundle at the season's free token's discount (battlepass/season2.js seasonFreeToken, #757) takes the token
     // athena holds, as its requirement asks.
     const athenaTracker = session.profile("athena");
-    for (const { requiredId, minQuantity } of offer.freeToken ? offer.requirements : []) {
+    const tokenRequirements = offer.freeToken ? offer.requirements.filter(({ requirementType }) => requirementType === "RequireItemOwnership") : [];
+    for (const { requiredId, minQuantity } of tokenRequirements) {
       if (!holdsItem(athenaTracker, requiredId, minQuantity)) {
         throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", `${offer.title} at this price needs ${requiredId}`);
       }
     }
     recordBattlePassSpend(session, spendMtx(tracker, total));
-    for (const { requiredId, minQuantity } of offer.freeToken ? offer.requirements : []) spendItem(athenaTracker, requiredId, minQuantity);
+    for (const { requiredId, minQuantity } of tokenRequirements) spendItem(athenaTracker, requiredId, minQuantity);
     const items = [];
     if (offer.battlePass !== "tier") items.push(...buyBattlePass(session, seasonRewardFunctions()));
     if (tiers) items.push(...buyTiers(session, tiers, seasonRewardFunctions()));

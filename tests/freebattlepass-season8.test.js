@@ -47,6 +47,8 @@ function overtimePlayer(store, name) {
 }
 
 const require = (requirementType) => [{ requirementType, requiredId: s08Token, minQuantity: 1 }];
+// The bundle is denied to a holder of the pass (Core-Backend #497): DenyOnFulfillment of the pass offer's id.
+const heldPass = { requirementType: "DenyOnFulfillment", requiredId: "core_br_season8_battlepass", minQuantity: 1 };
 const allOffers = ["core_br_season8_battlepass_token", "core_br_season8_battlebundle_token", "core_br_season8_battlepass",
   "core_br_season8_battlebundle", "E07E41D52D4A425F8DC6592496B75301"];
 
@@ -59,16 +61,19 @@ test("Season 8's free token: AthenaSeason8's FreeTokenItemPrimaryAssetId in 8.00
   const offers = inBuild(v800, () => battlePassOffers());
   assert.deepEqual(offers.map(({ offerId, price, regularPrice, requirements }) => [offerId, price, regularPrice ?? price, requirements]), [
     ["core_br_season8_battlepass_token", 0, 950, require("RequireItemOwnership")],
-    ["core_br_season8_battlebundle_token", 1850, 2800, require("RequireItemOwnership")],
+    ["core_br_season8_battlebundle_token", 1850, 2800, [...require("RequireItemOwnership"), heldPass]],
     ["core_br_season8_battlepass", 950, 1800, require("DenyOnItemOwnership")],
-    ["core_br_season8_battlebundle", 2800, 2800, require("DenyOnItemOwnership")],
+    ["core_br_season8_battlebundle", 2800, 2800, [...require("DenyOnItemOwnership"), heldPass]],
     ["E07E41D52D4A425F8DC6592496B75301", 150, 150, undefined]]);
   assert.ok(offers.every(({ currencyType }) => currencyType === "MtxCurrency"));
   // Seasons without a free token keep their offers as before.
   for (const build of [v740, v900]) {
     const other = inBuild(build, () => battlePassOffers());
     assert.equal(other.length, 3, build);
-    assert.ok(other.every(({ requirements }) => requirements === undefined), build);
+    assert.ok(other.filter(({ battlePass }) => battlePass !== "bundle").every(({ requirements }) => requirements === undefined), build);
+    const [bundle] = other.filter(({ battlePass }) => battlePass === "bundle");
+    assert.deepEqual(bundle.requirements.map(({ requirementType, minQuantity }) => [requirementType, minQuantity]), [["DenyOnFulfillment", 1]], build);
+    assert.equal(bundle.requirements[0].requiredId, other.find(({ battlePass }) => battlePass === "pass").offerId, build);
   }
 });
 
@@ -158,5 +163,21 @@ test("Without the token the discounted offers aren't sold, and 7.40's token stay
     athenaQuestLogin(session);
     assert.equal(held(session, overtimeToken), 1);
     assert.equal(held(session, s08Token), 0);
+  });
+}));
+
+test("Buying the Battle Pass counts it in profile0's fulfillmentCounts, which the bundle offer denies on (Core-Backend #497)", () => withStore((store) => {
+  inBuild(v900, () => {
+    const session = openSession(store, "bundle497");
+    setUpAthena(session);
+    athenaQuestLogin(session);
+    grant(session, "Currency:mtxpurchased", 3000);
+    const counts = () => session.profile("profile0").profile.stats.attributes.in_app_purchases.fulfillmentCounts;
+    const [pass, bundle] = ["pass", "bundle"].map((kind) => battlePassOffers().find(({ battlePass }) => battlePass === kind));
+    assert.equal(counts()[pass.offerId], undefined);
+    buy(session, { offerId: pass.offerId, currency: "MtxCurrency" });
+    assert.equal(counts()[pass.offerId], 1);
+    assert.deepEqual(bundle.requirements, [{ requirementType: "DenyOnFulfillment", requiredId: pass.offerId, minQuantity: 1 }]);
+    session.commit();
   });
 }));
