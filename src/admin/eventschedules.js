@@ -455,6 +455,13 @@ export const eventCards = [
   { id: "dungeons2019", kind: "build", seasons: [11], name: "Dungeons (Save the World)", builds: "11.20 – 11.30", ranges: [[10297577, 10708866]],
     about: "Update v11.20's Dungeons: a pin of their own on the world map with The Crypts, Inferno, The Grotto and The Labyrinth at ten power levels from 1 to 140. Each opens with the one before it. Runs start with limited gear and pay a Dungeon Rewards pack, Gold for the coins and Candy. Quests for each dungeon (Swamp Knight, a Black Metal weapon, Mermonster Ken, the Husk Grinder), for the traps, rifts and mimics, and a daily one. On for all of 11.20. The Mythic Storm King's weekly quests and Twine Peaks' 140 zones are 11.20's own, not an event's. 🟡 The theater's layout is Core's.",
     flags: ["EventFlag.Starlight"] },
+  // 11.30's Holly Jolly Ransom and Frostnite (events/hollyjollyransom.js, events/frostnite2019.js).
+  { id: "hollyJollyRansom", kind: "build", seasons: [11], name: "Holly Jolly Ransom (Save the World)", builds: "11.30", ranges: [[10708866, 10708866]],
+    about: "Update v11.30's Holly Jolly Ransom: rescue Crackshot, from the Kidnapped landmark to the Protect the Presents missions, in Crackshot's Neighborhood, a place of its own on the world map with nine power levels. The quests pay Snowflake Tickets and Gold; the tickets buy the Winter Llama (a Toy weapon or Holiday Hero). The Snowball Launcher is the weekly store's item from 12 to 18 December. On from 12 December on Season 11's replay. 🟡 The theater's layout and the llama's price are Core's.",
+    flags: ["EventFlag.Season11.WinterFest.Quests.Phase1 (from 12 December, 00:00 UTC)"] },
+  { id: "frostnite2019", kind: "build", seasons: [11], name: "Frostnite 2019 (Save the World)", builds: "11.30", ranges: [[10708866, 10708866]],
+    about: "Frostnite returns: survive the endless winter with the starting gear, 20 waves, in Frostnite's place on the world map. Its season, elite, repeatable and daily quests pay Snowflake Tickets and Gold. The weekly challenges Frosty Turf (19 December), Merry Melee, New Wave Holiday and Superheated follow a week apart; 11.30's data has no quests for the later ones. On from 12 December on Season 11's replay.",
+    flags: ["EventFlag.Season11.Frostnite (from 12 December, 00:00 UTC)"] },
   // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js).
   { id: "fortnitemares2019", kind: "dated", dated: "fortnitemares2019", seasons: [11], name: "Fortnitemares 2019 (Battle Royale)", builds: "11.10", ranges: [[9901083, 9901083]],
     key: "fortnitemares", endOfKey: true, startLabel: "Fortnitemares starts", endLabel: "Fortnitemares ends", buildText: "As the build ran it: on in 11.10 all along",

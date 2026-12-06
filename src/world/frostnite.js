@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { frostnite2018, frostniteTheaterSlot, frostniteWeekNow, frostniteWeeks } from "../events/frostnite2018.js";
 import { isEventActive } from "../events/events.js";
+import { frostnite2019, frostnite2019WeekNow, frostnite2019Weeks } from "../events/frostnite2019.js";
 import { perBuild } from "../gamedata/read.js";
 import { questPath } from "./quests.js";
 
@@ -31,6 +32,9 @@ import { questPath } from "./quests.js";
 // socket is Survive the Storm's (Survival_Mode, which 7.10 doesn't run), the pin the holiday one, the button
 // T-EventButton-Frostnite (in 7.20's paks; 🟡 7.10's not opened). The theater is only in world info while the requesting
 // build runs Frostnite.
+// 11.30's (CL-10708866) Frostnite of 2019 (events/frostnite2019.js) is the same mission, zone and difficulties (Endgame_Zone5 at
+// 128), so the same theater, with its own weekly challenges (frostnite2019Weeks). Its quests' stat rows name no context, so its
+// weeks' regions carry no tag of their own.
 export const frostniteTag = "Stat.Theater.Endless";
 export const frostniteId = crypto.createHash("sha1").update("Core:Frostnite").digest("hex").slice(0, 32).toUpperCase();
 
@@ -89,10 +93,10 @@ const layout = perBuild((read) => {
   });
   // Each week's challenge the build's data has, under its bands' top zones (the Zone5 rows).
   const tops = zones.map((zone, index) => ({ zone, x: 1 + index })).filter(({ zone }) => /_Zone5$/.test(zone.rowName));
-  const weeks = Object.fromEntries(frostniteWeeks.filter(({ generator: name }) => missionGenerators[generator(name)]).map(({ week, name, generator: missionName }) => {
-    const tag = objectiveStats[`winterquest_2018_frostnite_challenge_0${week}_minor`]?.contextTags || `${frostniteTag}.Week0${week}`;
-    return [week, { tag, zones: tops.map(({ zone, x }) => ({ zone, x, name, missionGenerator: generator(missionName) })) }];
-  }));
+  const weeksOf = (list, tagOf) => Object.fromEntries(list.filter(({ generator: name }) => missionGenerators[generator(name)])
+    .map(({ week, name, generator: missionName }) => [week, { tag: tagOf(week), zones: tops.map(({ zone, x }) => ({ zone, x, name, missionGenerator: generator(missionName) })) }]));
+  const weeks = weeksOf(frostniteWeeks, (week) => objectiveStats[`winterquest_2018_frostnite_challenge_0${week}_minor`]?.contextTags || `${frostniteTag}.Week0${week}`);
+  const weeks2019 = weeksOf(frostnite2019Weeks, () => null);
 
   return {
     data: {
@@ -118,7 +122,8 @@ const layout = perBuild((read) => {
       regions
     },
     fixedMissions,
-    weeks
+    weeks,
+    weeks2019
   };
 });
 
@@ -137,12 +142,14 @@ function withWeek(theater, { tag, zones }) {
 // The Frostnite theater, when the requesting build runs Frostnite and has its content (a fresh copy: world info hands out
 // the theater's objects), with the week's challenge once one runs (events/frostnite2018.js).
 export function frostniteTheater(now = new Date()) {
-  if (!isEventActive(frostnite2018)) return null;
+  const in2019 = isEventActive(frostnite2019);
+  if (!in2019 && !isEventActive(frostnite2018)) return null;
   const made = layout();
   if (!made) return null;
   const theater = structuredClone({ data: made.data, fixedMissions: made.fixedMissions });
-  const week = frostniteWeekNow(now, (name) => Boolean(made.weeks[frostniteWeeks.find((candidate) => candidate.generator === name)?.week]));
-  return week ? withWeek(theater, structuredClone(made.weeks[week.week])) : theater;
+  const [weeks, list, weekNow] = in2019 ? [made.weeks2019, frostnite2019Weeks, frostnite2019WeekNow] : [made.weeks, frostniteWeeks, frostniteWeekNow];
+  const week = weekNow(now, (name) => Boolean(weeks[list.find((candidate) => candidate.generator === name)?.week]));
+  return week ? withWeek(theater, structuredClone(weeks[week.week])) : theater;
 }
 
 export const isFrostnite = (theaterId) => theaterId === frostniteId;

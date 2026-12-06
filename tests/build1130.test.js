@@ -16,6 +16,19 @@ import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/
 import { dataBuild } from "../src/gamedata/read.js";
 import { dailyRuntimeOptions } from "../src/profiles/athena.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { eventSchedules } from "../src/admin/eventschedules.js";
+import { rollContents } from "../src/cardpacks/contents.js";
+import { eventQuests } from "../src/events/fortnitemares.js";
+import { frostnite2019LineQuests, frostnite2019WeekNow, season11Frostnite } from "../src/events/frostnite2019.js";
+import { season11WinterFest1, season11WinterFest2, winterLlama2019 } from "../src/events/hollyjollyransom.js";
+import { eventQuestLine, isEndedEventQuest } from "../src/events/quests.js";
+import { getQuest } from "../src/gamedata/quests.js";
+import { findOffer } from "../src/store/catalog.js";
+import { eventStoreOffers } from "../src/store/eventstore.js";
+import { configureItemShop } from "../src/store/itemshop.js";
+import { crackshotId, kidnappedGenerator, protectThePresentsGenerator } from "../src/world/crackshot.js";
+import { frostniteId } from "../src/world/frostnite.js";
+import { worldInfo } from "../src/world/theaters.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.30 (CL-10708866, Update v11.30, 10 December 2019), Chapter 2 Season 1's seventh build, on its own data
@@ -123,4 +136,93 @@ test("11.30 answers its login: the timeline, the content page, the catalog, the 
   } finally {
     backend.close();
   }
+});
+
+// Save the World's holidays on 11.30 (events/hollyjollyransom.js, events/frostnite2019.js, world/crackshot.js): Season 11's replay
+// set so that the real clock stands at a day of Epic's season, `at` giving another moment of that replay.
+const onReplay = (iso, run) => {
+  const start = Date.now() - (Date.parse(iso) - Date.parse("2019-10-15T00:00:00.000Z"));
+  configureItemShop({ mode: "fnbr", seasonStarts: { 11: new Date(start).toISOString() } });
+  configureEvents({ mode: "auto" });
+  try {
+    return run((moment) => new Date(start + Date.parse(moment) - Date.parse("2019-10-15T00:00:00.000Z")));
+  } finally {
+    configureEvents(null);
+    configureItemShop(null);
+  }
+};
+const theaterOf = (world, id) => {
+  const index = world.theaters.findIndex(({ uniqueId }) => uniqueId === id);
+  return index < 0 ? null : { ...world.theaters[index], missions: world.missions[index].availableMissions, alerts: world.missionAlerts[index].availableMissionAlerts };
+};
+
+test("Holly Jolly Ransom and Frostnite 2019 are served on 11.30 from 12 December 2019 on Season 11's replay, not on 11.21", () => {
+  onReplay("2019-12-11T12:00:00Z", () => inBuild(v1130, () => {
+    for (const flag of [season11WinterFest1, season11Frostnite]) assert.equal(activeEventFlags(v1130).includes(flag), false, flag);
+    assert.ok(!eventQuests().includes("s11_landmark_quest_f1"));
+    assert.equal(theaterOf(worldInfo(), crackshotId), null);
+  }));
+  onReplay("2019-12-13T12:00:00Z", () => {
+    const flags = activeEventFlags(v1130);
+    for (const flag of [season11WinterFest1, season11Frostnite]) assert.ok(flags.includes(flag), flag);
+    assert.equal(flags.includes(season11WinterFest2), false, "Season's Hauntings isn't served");
+    for (const flag of [season11WinterFest1, season11Frostnite]) assert.equal(activeEventFlags(v1121).includes(flag), false, flag);
+    inBuild(v1121, () => assert.ok(!eventQuests().some((questId) => questId.startsWith("s11_holdfast") || questId === "s11_landmark_quest_f1")));
+  });
+  assert.equal(eventSchedules({}).filter(({ id }) => ["hollyJollyRansom", "frostnite2019"].includes(id)).length, 2);
+});
+
+test("Holly Jolly Ransom: F1 at quest login, Crackshot's Neighborhood with the Kidnapped landmark and Protect the Presents at nine levels", () => {
+  onReplay("2019-12-13T12:00:00Z", () => inBuild(v1130, () => {
+    for (const questId of ["s11_landmark_quest_f1", "s11_fetch_quest_f7"]) assert.ok(getQuest(questId), questId);
+    assert.ok(eventQuests().includes("s11_landmark_quest_f1"));
+    assert.ok(eventQuestLine(season11WinterFest1).has("s11_landmark_quest_f1"));
+    const theater = theaterOf(worldInfo(), crackshotId);
+    assert.deepEqual([theater.regions.length, theater.tiles.length, theater.missions.length, theater.theaterSlot], [9, 18, 18, 0]);
+    assert.equal(theater.missions.filter(({ missionGenerator }) => missionGenerator === kidnappedGenerator).length, 9);
+    assert.equal(theater.missions.filter(({ missionGenerator }) => missionGenerator === protectThePresentsGenerator).length, 9);
+    assert.ok(theater.tiles.some(({ linkedQuests }) => linkedQuests.some(({ questDefinition }) => /S11_Landmark_Quest_F1/i.test(questDefinition))));
+    assert.deepEqual(theater.alerts, []);
+  }));
+});
+
+test("Frostnite 2019: its quests at quest login, its theater with Frosty Turf from 19 December, its dailies only while it runs", () => {
+  onReplay("2019-12-20T12:00:00Z", (at) => inBuild(v1130, () => {
+    for (const questId of frostnite2019LineQuests) assert.ok(getQuest(questId), questId);
+    const quests = eventQuests();
+    for (const questId of ["s11_holdfastquest_season_burner", "s11_holdfastquest_frosty_30"]) assert.ok(quests.includes(questId), questId);
+    assert.ok(!quests.includes("s11_holdfastquest_merry_30"));
+    assert.equal(frostnite2019WeekNow(at("2019-12-18T12:00:00Z")), null);
+    assert.equal(frostnite2019WeekNow(at("2020-02-01T12:00:00Z")).name, "Superheated", "11.30's data has quests for four weeks");
+    const challenges = (moment) => theaterOf(worldInfo(at(moment)), frostniteId).regions.filter(({ displayName }) => displayName.startsWith("Weekly"));
+    assert.equal(challenges("2019-12-18T12:00:00Z").length, 0);
+    assert.ok(challenges("2019-12-20T12:00:00Z").length > 0);
+    assert.ok(challenges("2019-12-20T12:00:00Z").every(({ displayName }) => displayName.includes("Frosty Turf")));
+    assert.ok(!isEndedEventQuest("s11_holdfastquest_d1_burner"));
+  }));
+  onReplay("2019-12-11T12:00:00Z", () => inBuild(v1130, () => {
+    assert.ok(isEndedEventQuest("s11_holdfastquest_d1_burner"), "the dailies wait for the event");
+    assert.equal(theaterOf(worldInfo(), frostniteId), null);
+  }));
+});
+
+test("The Winter Llama for Snowflake Tickets with a Toy weapon or Holiday Hero; the Snowball Launcher's week in the store", () => {
+  onReplay("2019-12-13T12:00:00Z", (at) => inBuild(v1130, () => {
+    const offer = findOffer("core_event_winter2019_llama");
+    assert.deepEqual([offer.templateId, offer.price, offer.currencySubType], [winterLlama2019, 500, "AccountResource:eventcurrency_snowballs"]);
+    const seen = new Set();
+    for (let roll = 0; roll < 200; roll++) {
+      const limited = rollContents(winterLlama2019).at(-1).templateId;
+      assert.match(limited, /^(Schematic:sid_\w+_(vr|sr)_ore_t01|Hero:hid_\w+_(vr|sr)_t01)$/);
+      seen.add(limited.split(":")[0]);
+    }
+    assert.deepEqual([...seen].sort(), ["Hero", "Schematic"]);
+    const sold = (moment) => Object.values(eventStoreOffers(at(moment))).flat()
+      .map(({ templateId, itemGrants }) => (templateId ?? itemGrants[0].templateId).toLowerCase());
+    const launcher = "schematic:sid_launcher_grenade_winter_sr_ore_t01";
+    assert.ok(sold("2019-12-13T12:00:00Z").includes(launcher));
+    assert.ok(!sold("2019-12-20T12:00:00Z").includes(launcher));
+  }));
+  onReplay("2019-12-11T12:00:00Z", () => inBuild(v1130, () => assert.equal(findOffer("core_event_winter2019_llama"), undefined)));
+  onReplay("2019-12-13T12:00:00Z", () => inBuild(v1121, () => assert.equal(findOffer("core_event_winter2019_llama"), undefined)));
 });

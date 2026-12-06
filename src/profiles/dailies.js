@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { McpError } from "../errors.js";
+import { isEndedEventQuest } from "../events/quests.js";
 import { questIds, getQuest } from "../gamedata/quests.js";
 import { perBuild } from "../gamedata/read.js";
 import { grant } from "./progress.js";
@@ -28,6 +29,9 @@ function heldDailies(tracker) {
 export function canHaveDaily(profile, questId) {
   const quest = getQuest(questId);
   if (!quest) return false;
+  // An event's own dailies (11.30's Frostnite, events/frostnite2019.js) only while it runs: once it ends the quest login takes
+  // them back (events/quests.js removeEndedEventQuests).
+  if (isEndedEventQuest(questId)) return false;
   if (quest.prerequisiteQuest) {
     const itemId = findQuestItem(profile, quest.prerequisiteQuest);
     if (!itemId || !isDone(profile.items[itemId])) return false;

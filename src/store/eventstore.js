@@ -363,7 +363,14 @@ const deciblasterWeeks1031 = [
 const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 }] });
 // 11.11 (CL-10082788) came with the Black Blade's week: its weeks begin with it. 11.20 (CL-10297577) came with Update v11.20's Dirge Song
 // (Schematic:SID_Pistol_SingleBurst_BlackMetal_SR, new in it), "from November 20 at 7 PM ET until November 27 at 7 PM ET".
+// 11.30 (CL-10708866, 10 December 2019): Update v11.30's "Snowball Launcher ... Available from the weekly store starting December 12th
+// until December 18th at 7 PM Eastern Time" (Schematic:SID_Launcher_Grenade_Winter_SR_Ore_T01, Survive the Holidays 2017's
+// Legendary "Snowball Launcher"): from 12 December 00:00 UTC (🟡 the weekly store's turn; the notes give the day only) to 19 December
+// 00:00 UTC on Season 11's replay; 🟡 one, at a legendary schematic's 1,680 Gold. Its weeks begin with none: Dirge Song's ended before
+// it came out.
 const weeklyFeaturedByBuild = [
+  { firstBuild: 10708866, season: 11, weeks: [{ from: "2019-12-19T00:00:00.000Z", items: [] }, weaponWeek1110("2019-12-12T00:00:00.000Z", "launcher_grenade_winter"),
+    { from: null, items: [] }] },
   { firstBuild: 10297577, season: 11, weeks: [{ from: "2019-11-28T00:00:00.000Z", items: [] }, weaponWeek1110(null, "pistol_singleburst_blackmetal")] },
   { firstBuild: 10082788, season: 11, weeks: [{ from: "2019-11-21T00:00:00.000Z", items: [] }, weaponWeek1110(null, "edged_sword_blackmetal")] },
   { firstBuild: 9901083, season: 11, weeks: [

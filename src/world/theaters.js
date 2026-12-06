@@ -15,6 +15,7 @@ import { candyReward, hexsylvania, isHexsylvania } from "./hexsylvania.js";
 import { hauntedHotelTheater } from "./hauntedhotel.js";
 import { isStormKing, stormKingTheater } from "./stormking.js";
 import { dungeonsReward, dungeonsTheater, isDungeons } from "./dungeons.js";
+import { crackshotTheater, isCrackshot } from "./crackshot.js";
 import { addMythicStormKing, fightQuestOf } from "./twinepeaks.js";
 import { hordeAlertRewards, hordeMissionRewards } from "../events/roadtrip2018.js";
 import { hordeTheater, hordeWeeklyTheater, isHorde, isHordeTierGroup } from "./horde.js";
@@ -797,7 +798,8 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
       : isHorde(data.uniqueId) ? ["HordeCategory"]
       // Frostnite's theater (7.10, world/frostnite.js) has no alert category of its own (7.10's MissionAlertCategories
       // name none) and no zone, so it carries no alerts.
-      : isFrostnite(data.uniqueId) || isHitTheRoad(data.uniqueId) || isStormKing(data.uniqueId) || isDungeons(data.uniqueId) ? []
+      // 11.30's Crackshot's Neighborhood (world/crackshot.js) neither: 11.30's MissionAlertCategories name no winter category.
+      : isFrostnite(data.uniqueId) || isHitTheRoad(data.uniqueId) || isStormKing(data.uniqueId) || isDungeons(data.uniqueId) || isCrackshot(data.uniqueId) ? []
       : stormsMiniBosses ? ["StormLowCategory"] : passive ? [] : ["GeneralCategory", "StormLowCategory", "MiniBossCategory"];
   const taken = new Set();
   const storms = [];
@@ -818,7 +820,7 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
   // EventFlag.GroupMission): the category's Quota of 10 and MissionAlertRepeatable are profiles/alerts.js's. From 5.40
   // every group mission carries a Mega Alert there instead (MegaAlertCategory, Quota 3, not repeatable).
   const groupAlerts = isHexsylvania(data.uniqueId) || isSurvival(data.uniqueId) || isHorde(data.uniqueId) || isFrostnite(data.uniqueId)
-    || isHitTheRoad(data.uniqueId) || isStormKing(data.uniqueId) || isDungeons(data.uniqueId) ? [] : missions
+    || isHitTheRoad(data.uniqueId) || isStormKing(data.uniqueId) || isDungeons(data.uniqueId) || isCrackshot(data.uniqueId) ? [] : missions
     .filter((mission) => isGroupMission(mission.missionGenerator))
     .flatMap((mission) => {
       const category = [megaAlertCategory, groupCategory].find((name) => alertFor(data, mission, name));
@@ -833,7 +835,7 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
   // A Mutant Storm starts in each of the theater's zones (one per StormCategory row its missions can carry, each row a
   // zone and a spread) and spreads from there; from 1.10 each theater has its fixed target of storms instead.
   if (!isHexsylvania(data.uniqueId) && !isSurvival(data.uniqueId) && !isHorde(data.uniqueId) && !isFrostnite(data.uniqueId)
-    && !isHitTheRoad(data.uniqueId) && !isStormKing(data.uniqueId) && !isDungeons(data.uniqueId)) {
+    && !isHitTheRoad(data.uniqueId) && !isStormKing(data.uniqueId) && !isDungeons(data.uniqueId) && !isCrackshot(data.uniqueId)) {
     const zone = theaterZone(data);
     const anyRow = (category) => (mission) => Boolean(alertFor(data, mission, category));
     if (spreading) {
@@ -912,7 +914,7 @@ function rollWorldInfo(now) {
   const dayStart = new Date(`${day}T00:00:00.000Z`);
   const availableUntil = `${day}T23:59:59.999Z`;
   const theaters = [...layout().theaters, ...[hauntedHotelTheater() ?? hexsylvania(), survivalTheater(), hordeTheater(now), hordeWeeklyTheater(now), frostniteTheater(now),
-    hitTheRoadTheater(), stormKingTheater(), dungeonsTheater()].filter(Boolean)];
+    hitTheRoadTheater(), stormKingTheater(), dungeonsTheater(), crackshotTheater()].filter(Boolean)];
   const missions = theaters.map((theater) => rollMissions(theater, day, availableUntil));
   const alerts = theaters.map((theater, index) => rollAlerts(theater, missions[index], day, dayStart, now, availableUntil));
   return {

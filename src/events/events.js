@@ -766,6 +766,14 @@ export const stormKingLandmark = "EventFlag.StormKing.Landmark";
 // 11.20's Dungeons (events/dungeons.js): Season11StarlightQuestData's EventCalloutQuestFlag.
 export const dungeons2019 = "Dungeons2019";
 export const dungeonsFlag = "EventFlag.Starlight";
+// 11.30's Save the World winter (events/hollyjollyransom.js, events/frostnite2019.js): QuestMap2's Season11FQuestData callout and
+// Season11FQuestMap's two pages (Holly Jolly Ransom), Season11GQuestData's (Season's Hauntings, which isn't served), and
+// Season11FrostniteQuestData's Frostnite callout.
+export const hollyJollyRansom = "HollyJollyRansom";
+export const season11WinterFest1 = "EventFlag.Season11.WinterFest.Quests.Phase1";
+export const season11WinterFest2 = "EventFlag.Season11.WinterFest.Quests.Phase2";
+export const frostnite2019 = "Frostnite2019";
+export const season11Frostnite = "EventFlag.Season11.Frostnite";
 // 11.10's Fortnitemares 2019 in Battle Royale (events/fortnitemares2019.js): HW2019, the calendar name its map's scripts, haunted
 // furniture, decorations and jump scares watch; Season11_Schedule_Event_Fortnitemares' and BundleSchedule_Event_Hyena's EventName.
 export const halloween2019 = "HW2019";
@@ -1075,6 +1083,9 @@ const events = [
     .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1130 })),
   // 11.20's Dungeons (above), on 11.21 and 11.30 too (11.30 adds the timed runs' quests, StarlightQuest_Complete_Timed_D1 to D4).
   { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1130 },
+  // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js).
+  { name: hollyJollyRansom, flag: season11WinterFest1, firstBuild: build1130, lastBuild: build1130 },
+  { name: frostnite2019, flag: season11Frostnite, firstBuild: build1130, lastBuild: build1130 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },

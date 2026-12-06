@@ -432,6 +432,28 @@ function fortnitemaresLlama2019() {
     ...pickOne(bookPageItems("PageSpecial_Halloween2017_Workers", weighted([["uc", 30], ["r", 40], ["vr", 20], ["sr", 10]])))];
 }
 
+// 11.30's Winter Llama (CardPack_Event_2019_Winter, "Guarantees at least one Epic or better limited time Toy weapon or Holiday
+// Hero!"), sold for Snowflake Tickets (store/catalog.js, events/hollyjollyransom.js). The Toy weapons are the collection book's
+// Winter2019 weapon sections (PageSpecial_Winter2017_Weapons' section_Weapons_Winter2019_1 to _4: the Snowball assault rifle, the
+// airplane axe and the boxing glove club; the Paper Shredder pistol is Holly Jolly Ransom's reward and left out), the Holiday Heroes
+// PageSpecial_Winter2017_Heroes' (every winter's, 11.30's Toy Tinkerer among them). An Upgrade Llama's items and one of them, weapon or
+// hero half and half, Epic or (a quarter of the time) Legendary, as the other event llamas' (🟡 the odds are Core's: no loot table
+// ships). Its two inner packs (CardPack_Event_2019_Season11_Winter_VR and _SR, CardPack_Event_2019_Winter_Inner) give one of them.
+const bookSectionItems = (names, rarity) => {
+  const { sections, slots } = bookData();
+  return names.flatMap((name) => sections[name]?.slots ?? []).map((slot) => slots[slot]?.items?.[0])
+    .filter((templateId) => templateId?.toLowerCase().split("_").includes(rarity));
+};
+const winterLlama2019Weapons = (rarity) => bookSectionItems([1, 2, 3, 4].map((n) => `section_Weapons_Winter2019_${n}`), rarity)
+  .filter((templateId) => !/sid_pistol_paper_airplane_/i.test(templateId));
+const winterLlama2019Items = (rarity) => [...winterLlama2019Weapons(rarity), ...bookPageItems("PageSpecial_Winter2017_Heroes", rarity)];
+function winterLlama2019() {
+  const rarity = weighted([["vr", 75], ["sr", 25]]);
+  const weapons = winterLlama2019Weapons(rarity);
+  const heroes = bookPageItems("PageSpecial_Winter2017_Heroes", rarity);
+  return [...llama(llamas.cardpack_bronze), ...pickOne(weighted([["weapon", 50], ["hero", 50]]) === "weapon" && weapons.length ? weapons : heroes.length ? heroes : weapons)];
+}
+
 // The Jack-O-Launcher's own pack (CardPack_Ranged_Launcher_Halloween_SR, "Jack-O-Launcher"), the Costume Party Survivors'
 // last collection book section's reward: SID_Launcher_Pumpkin_RPG_SR_Ore_T01. Every build from 1.8 has both; the pack's
 // names say nothing the schematic's id has, so it is named here.
@@ -480,6 +502,8 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_season10" && radLlama2019Items("vr").length) return radLlama2019();
   if (group === "cardpack_event_2019_season10_inner") return pickOne(radLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season11") return fortnitemaresLlama2019();
+  if (group === "cardpack_event_2019_winter") return winterLlama2019();
+  if (group === "cardpack_event_2019_winter_inner") return pickOne(winterLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   const launcher = jackOLauncher(group);
   if (launcher.length) return launcher;
   const vindertechWeapon = vindertechPack(group);

@@ -15,6 +15,8 @@ import { intoTheStormQuests } from "./storm2018.js";
 import { season9Phase1, season9Phase2, stellarHorizonQuests, talesOfBeyondQuests } from "./talesofbeyond.js";
 import { dungeonsDailies, dungeonsFlag, dungeonsQuests } from "./dungeons.js";
 import { doorToDarknessQuests, season11Fortnitemares1 } from "./doortodarkness.js";
+import { frostnite2019, frostnite2019LineQuests } from "./frostnite2019.js";
+import { hollyJollyRansomQuests, season11WinterFest1 } from "./hollyjollyransom.js";
 import { bladeyAcresQuests, matchMakerQuests, season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingDaily, stormKingLandmark,
   wolfyBusinessQuests } from "./hexsylvania2019.js";
 import { longRoadHomeQuests, season10Phase2, season10Phase3, timelessQuests } from "./longroadhome.js";
@@ -62,7 +64,8 @@ const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }
   { flag: season10Phase2, starting: longRoadHomeQuests }, { flag: season10Phase3, starting: timelessQuests },
   { flag: season11Fortnitemares1, starting: doorToDarknessQuests }, { flag: season11Fortnitemares2, starting: wolfyBusinessQuests },
   { flag: season11Fortnitemares3, starting: bladeyAcresQuests }, { flag: season11Fortnitemares4, starting: matchMakerQuests },
-  { flag: stormKingLandmark, starting: [stormKingDaily] }, { flag: dungeonsFlag, starting: [...dungeonsQuests, ...dungeonsDailies] }];
+  { flag: stormKingLandmark, starting: [stormKingDaily] }, { flag: dungeonsFlag, starting: [...dungeonsQuests, ...dungeonsDailies] },
+  { flag: season11WinterFest1, starting: hollyJollyRansomQuests }, { flag: frostnite2019, starting: frostnite2019LineQuests }];
 
 const questRewards = (quest) => [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? []), ...(quest?.selectableRewards ?? []).flat()]
   .filter((reward) => reward.templateId.toLowerCase().startsWith("quest:"))
