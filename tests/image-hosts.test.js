@@ -5,8 +5,8 @@ import http from "node:http";
 import net from "node:net";
 import tls from "node:tls";
 import express from "express";
-import { enableProxy, forwardImageRequests } from "../src/proxy.js";
-import { imageHostOf, imageHosts, isImageHost } from "../src/services/content/imagehosts.js";
+import { enableProxy, forwardImageRequests, forwardVideoRequests } from "../src/proxy.js";
+import { epicVideoHosts, imageHostOf, imageHosts, isImageHost } from "../src/services/content/imagehosts.js";
 import { epicPlaylistImages } from "../src/services/content/playlistimages.js";
 import { get, openTunnel, post, send, startBackend } from "./helpers.js";
 
@@ -45,6 +45,10 @@ test("only Epic's image CDN and the admin's picture hosts are tunnelled, each on
   assert.equal(isImageHost("account-public-service-prod03.ol.epicgames.com:443"), false);
   assert.equal(isImageHost("cdn2.unrealengine.com"), false, "no port");
   assert.equal(isImageHost("cdn2.unrealengine.com:443/x"), false);
+  // Epic's video CDN, where the lobby's cinematics stream from by vuid (11.21's Battle Pass and season trailers, #494).
+  assert.ok(isImageHost("fortnite-vod.akamaized.net:443"));
+  assert.equal(isImageHost("fortnite-vod.akamaized.net:80"), false);
+  assert.equal(isImageHost("other.akamaized.net:443"), false);
 
   const settings = {
     playlistImages: { Playlist_DefaultSolo: "https://pics.example.com/solo.png", Playlist_DefaultDuo: "http://old.example.org:8080/duo.png",
@@ -57,7 +61,7 @@ test("only Epic's image CDN and the admin's picture hosts are tunnelled, each on
   assert.equal(isImageHost("pics.example.com:80", settings), false);
   assert.equal(isImageHost("other.example.com:443", settings), false);
   assert.ok(isImageHost("pics.example.com:443", {}, { playlistImages: settings.playlistImages }), "config.json's too");
-  assert.equal(imageHosts(settings).size, 4);
+  assert.equal(imageHosts(settings).size, 5);
 
   // Never Epic's API hosts (the backend's own), this PC or its network.
   for (const url of ["https://fortnite-public-service-prod11.ol.epicgames.com/a.png", "http://127.0.0.1:5595/a.png", "http://localhost/a.png",
@@ -143,6 +147,52 @@ test("a plain http:// picture on a picture host is fetched from it; other absolu
     server.close();
     site.closeAllConnections();
     site.close();
+  }
+});
+
+test("a video request that reaches the backend straight with Host: fortnite-vod.akamaized.net goes to Epic's CDN (#494)", async () => {
+  // Stand-in for Epic's CDN: a cinematic Epic took down answers 404, one it still hosts its blurl.
+  const cdn = http.createServer((req, res) => {
+    if (req.url.startsWith("/gone/")) {
+      res.statusCode = 404;
+      res.setHeader("Content-Type", "application/xml");
+      res.end("<Error><Code>NoSuchKey</Code></Error>");
+      return;
+    }
+    res.setHeader("Content-Type", "application/octet-stream");
+    res.setHeader("X-Secret", "not passed on");
+    res.end(`blurl ${req.method} ${req.url} ${req.headers.host}`);
+  });
+  const cdnPort = await listen(cdn);
+  const fetched = [];
+  const app = express();
+  app.use(forwardVideoRequests(epicVideoHosts, (hostname) => {
+    fetched.push(hostname);
+    return { request: http.request, host: "127.0.0.1", port: cdnPort };
+  }));
+  app.use((req, res) => res.status(404).send("backend"));
+  const server = http.createServer(app);
+  const port = await listen(server);
+  const request = (path, host, method = "GET") => send({ host: "127.0.0.1", port, method, path, headers: { Host: host, "User-Agent": "Fortnite/++Fortnite+Release-11.21-CL-10481509 Windows/10.0.19045.1.768.64bit" } });
+  try {
+    const blurl = await request("/tfjtCWpXGwcKGxGV/master.blurl", "fortnite-vod.akamaized.net:5595");
+    assert.equal(blurl.status, 200);
+    assert.equal(blurl.headers["content-type"], "application/octet-stream");
+    assert.equal(blurl.headers["x-secret"], undefined);
+    assert.equal(blurl.body, "blurl GET /tfjtCWpXGwcKGxGV/master.blurl fortnite-vod.akamaized.net", "Epic's host, without the backend's port");
+
+    const gone = await request("/gone/master.json", "FORTNITE-VOD.akamaized.net");
+    assert.equal(gone.status, 404, "Epic's own 404 for a video it no longer hosts");
+    assert.equal(gone.headers["content-type"], "application/xml");
+    assert.deepEqual(fetched, ["fortnite-vod.akamaized.net", "fortnite-vod.akamaized.net"]);
+
+    // Anything else stays the backend's: other hosts, and requests that aren't GET or HEAD.
+    assert.equal((await request("/x/master.blurl", "127.0.0.1:5595")).body, "backend");
+    assert.equal((await request("/x/master.blurl", "fortnite-vod.akamaized.net", "POST")).body, "backend");
+    assert.equal(fetched.length, 2);
+  } finally {
+    server.close();
+    cdn.close();
   }
 });
 

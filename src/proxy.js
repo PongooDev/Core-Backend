@@ -1,4 +1,5 @@
 import http from "node:http";
+import https from "node:https";
 import net from "node:net";
 import tls from "node:tls";
 import selfsigned from "selfsigned";
@@ -75,18 +76,38 @@ export function forwardImageRequests(isImageHost = () => false) {
     }
     const port = url.port || "80";
     if (!isImageHost(`${url.hostname}:${port}`)) return next();
-    const headers = Object.fromEntries(forwardedHeaders.filter((name) => req.headers[name] !== undefined).map((name) => [name, req.headers[name]]));
-    const upstream = http.request({ host: url.hostname.replace(/^\[(.*)\]$/, "$1"), port: Number(port), method: req.method, path: url.pathname + url.search,
-      headers: { ...headers, host: url.host }, timeout: 30_000 }, (response) => {
-      res.status(response.statusCode ?? 502);
-      for (const name of returnedHeaders) if (response.headers[name] !== undefined) res.setHeader(name, response.headers[name]);
-      response.pipe(res);
-    });
-    upstream.on("timeout", () => upstream.destroy(new Error("timeout")));
-    upstream.on("error", () => (res.headersSent ? res.destroy() : res.status(502).end()));
-    res.on("close", () => upstream.destroy());
-    upstream.end();
+    relay(http.request, { host: url.hostname.replace(/^\[(.*)\]$/, "$1"), port: Number(port), path: url.pathname + url.search, hostHeader: url.host },
+      req, res);
   };
+}
+
+// A GET or HEAD that reached the backend straight, with Host naming Epic's video CDN (services/content/imagehosts.js
+// epicVideoHosts, Core-Backend #494): a client whose CDN requests come to the backend without the -httpproxy's CONNECT
+// (11.21's master.blurl arrived as Host: fortnite-vod.akamaized.net:5595). Fetched from Epic's CDN over https and passed
+// back, as the tunnel would have. upstream(hostname): where to fetch it (tests point it at a local site).
+export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 })) {
+  const hosts = new Set(videoHosts.map((host) => host.toLowerCase()));
+  return (req, res, next) => {
+    if (!req.url.startsWith("/") || (req.method !== "GET" && req.method !== "HEAD")) return next();
+    const hostname = String(req.headers.host ?? "").toLowerCase().replace(/:\d{1,5}$/, "").replace(/\.$/, "");
+    if (!hosts.has(hostname)) return next();
+    const target = upstream(hostname);
+    relay(target.request, { host: target.host, port: target.port, path: req.url, hostHeader: hostname }, req, res);
+  };
+}
+
+// The request's GET or HEAD sent on to the real site, and its answer (status, the cache and content headers, body) back.
+function relay(request, { host, port, path, hostHeader }, req, res) {
+  const headers = Object.fromEntries(forwardedHeaders.filter((name) => req.headers[name] !== undefined).map((name) => [name, req.headers[name]]));
+  const upstream = request({ host, port, method: req.method, path, headers: { ...headers, host: hostHeader }, timeout: 30_000 }, (response) => {
+    res.status(response.statusCode ?? 502);
+    for (const name of returnedHeaders) if (response.headers[name] !== undefined) res.setHeader(name, response.headers[name]);
+    response.pipe(res);
+  });
+  upstream.on("timeout", () => upstream.destroy(new Error("timeout")));
+  upstream.on("error", () => (res.headersSent ? res.destroy() : res.status(502).end()));
+  res.on("close", () => upstream.destroy());
+  upstream.end();
 }
 
 export function originForm(req, res, next) {

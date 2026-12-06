@@ -44,8 +44,8 @@ import { createMatchmaker, parseBucket } from "./matchmaking/service.js";
 import { createSessionStore } from "./matchmaking/sessions.js";
 import { createStatsStore, isMainPlaylist } from "./stats/store.js";
 import { createNetwork } from "./network.js";
-import { forwardImageRequests, originForm } from "./proxy.js";
-import { isImageHost } from "./services/content/imagehosts.js";
+import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.js";
+import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
 import { oauthRoutes } from "./services/account/oauth.js";
 import { publicAccountRoutes } from "./services/account/public.js";
 import { portalRoutes } from "./services/portal/routes.js";
@@ -253,6 +253,8 @@ export function createApp(config, context = createContext(config)) {
   // A plain http:// picture the -httpproxy carried for an admin-set picture host goes to that site (Core-Backend #260;
   // the tournaments' pictures too, #336).
   app.use(forwardImageRequests((target) => isImageHost(target, context.settings?.get?.() ?? {}, config, customShowdownImages(context.tournaments))));
+  // A video from Epic's video CDN that came here straight, not through the -httpproxy's tunnel, goes to Epic's CDN too (#494).
+  app.use(forwardVideoRequests(epicVideoHosts));
   // The lobbies of 6.10+ follow the in-game events' starts and ends (tournaments/showdown.js, Core-Backend #336).
   if (context.tournaments && context.xmpp && !context.showdownRefresh) {
     context.showdownRefresh = createShowdownRefresh({ store: context.tournaments, xmpp: context.xmpp, accounts: context.accounts });

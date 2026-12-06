@@ -13,6 +13,15 @@ import { storedImageName } from "./images.js";
 // API hosts (epicgames.com, epicgames.net) stay the backend's, and nothing on this PC or its network is reached this way.
 export const epicImageHosts = ["cdn2.unrealengine.com"];
 
+// Epic's video CDN (Core-Backend #494). The lobby's videos (the Battle Pass and season cinematics on 11.21; any build
+// whose video player streams by vuid) are fetched as https://fortnite-vod.akamaized.net/<vuid>/master.blurl, then master.json, and
+// the playlists and segments those name on the same host; the vuid is the game's own (its video assets), not the
+// backend's. Like the pictures, they go to Epic's site through the -httpproxy, so a video Epic still hosts plays and
+// one it has taken down gets Epic's own 404, as a client on Epic's servers would (the video URL request's failure path,
+// OnVideoUrlFailed). The backend has no copy of Epic's videos to serve; in 12/2026 the CDN answers 404 for 11.21's
+// cinematics (vuids tfjtCWpXGwcKGxGV, uAHkKuxDAwCoInJd).
+export const epicVideoHosts = ["fortnite-vod.akamaized.net"];
+
 const epicApiHost = /(^|\.)epicgames\.(com|net)$/;
 
 // "host:port" of an http(s) picture URL the proxy may tunnel to, or null (an upload, an Epic API host, a local address).
@@ -35,7 +44,8 @@ export function imageHostOf(value) {
   return `${net.isIPv6(hostname) ? `[${hostname}]` : hostname}:${port}`;
 }
 
-// Every "host:port" the proxy tunnels for the current settings: Epic's image CDN on 443 and the admin's picture hosts.
+// Every "host:port" the proxy tunnels for the current settings: Epic's image and video CDNs on 443 and the admin's picture
+// hosts.
 // extra: other pictures the admin set outside the settings (the tournaments' pictures, Core-Backend #336).
 export function imageHosts(settings = {}, config = {}, extra = []) {
   const custom = [
@@ -43,7 +53,7 @@ export function imageHosts(settings = {}, config = {}, extra = []) {
     (settings.battleRoyaleNews ?? config.battleRoyaleNews)?.image,
     ...extra
   ];
-  return new Set([...epicImageHosts.map((host) => `${host}:443`), ...custom.map(imageHostOf).filter(Boolean)]);
+  return new Set([...[...epicImageHosts, ...epicVideoHosts].map((host) => `${host}:443`), ...custom.map(imageHostOf).filter(Boolean)]);
 }
 
 // Whether a CONNECT target ("host:port") or an absolute-form request's host and port is a picture host to tunnel to.
