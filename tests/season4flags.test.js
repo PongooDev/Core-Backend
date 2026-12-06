@@ -67,8 +67,9 @@ test("every event flag of Season 4's paks is in the catalog, in a group", () => 
     "LTE_Fortnitemares2019", "LTM_Hyena"].map((name) => `EventFlag.${name}`)
     // and that scripting's POI0 and POI1, which aren't EventFlag.* (events/events.js islandPoi), 7.10's decor's TopSecret
     // (CL-4667333's server-assets pak, events/holidaydecor.js) and 6.21's island decor's HW_01 to HW_08 (its client map
-    // levels' BP_CalendarProps, events/holidaydecor.js).
-    .concat(["POI0", "POI1", "TopSecret", "HW2019", "COL_01", ...Array.from({ length: 8 }, (_, i) => `HW_0${i + 1}`)]);
+    // levels' BP_CalendarProps, events/holidaydecor.js), and 11.21's Risky Reels works' BP_CalendarDynamicPOISelect keys and
+    // posters (events/galileo2019.js).
+    .concat(["POI0", "POI1", "TopSecret", "HW2019", "COL_01", "GalRisky_001", "GalRisky_002", "GalRisky_003", "GALP", ...Array.from({ length: 8 }, (_, i) => `HW_0${i + 1}`)]);
   for (const flag of scanned) assert.ok(season4Flag(flag), flag);
   const all = season4FlagGroups.flatMap((group) => group.flags.map(({ flag }) => flag));
   assert.equal(new Set(all).size, all.length, "each flag once");

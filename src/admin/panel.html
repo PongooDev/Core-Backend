@@ -2199,7 +2199,7 @@
       { id: "8", label: "Season 8 (8.00 – 8.51)", from: "8.00+", days: 70 },
       { id: "9", label: "Season 9 (9.00 – 9.41)", from: "9.00+", days: 84 },
       { id: "10", label: "Season X (10.00 – 10.40)", from: "10.00+", days: 73 },
-      { id: "11", label: "Chapter 2 Season 1 (11.00 – 11.20)", from: "11.00+", days: 128 }
+      { id: "11", label: "Chapter 2 Season 1 (11.00 – 11.21)", from: "11.00+", days: 128 }
     ];
     // The season as players name it: Season X for 10, Chapter 2 Season 1 for 11 (builds/detect.js seasonName).
     const seasonTitle = (id) => (String(id) === "10" ? "Season X" : String(id) === "11" ? "Chapter 2 Season 1" : `Season ${id}`);
@@ -11079,7 +11079,7 @@ Each starts active; quests the account already has are left as they are.`, {
             const mode = settings.chapterTwoIntro ?? "once";
             return el("div", { class: "panel-head", style: "margin-bottom:8px" },
               el("div", { class: "actions" },
-                el("h2", { text: "Chapter 2 Intro (11.00 – 11.20)" }),
+                el("h2", { text: "Chapter 2 Intro (11.00 – 11.21)" }),
                 mode === "off" ? chip("Off") : chip(modes.find(([value]) => value === mode)?.[1] ?? mode, "good")),
               el("select", { class: "field", "aria-label": "When the Chapter 2 intro plays", style: "min-width:200px;",
                 onchange: (e) => save({ chapterTwoIntro: e.target.value }, `Chapter 2 intro: ${modes.find(([value]) => value === e.target.value)?.[1] ?? e.target.value}`) },

@@ -134,6 +134,7 @@ const b1031 = 8723043;
 const b1040 = 9380822;
 const b1110 = 9901083;
 const b1111 = 10082788;
+const b1121 = 10481509;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -459,6 +460,13 @@ export const season4FlagGroups = [
   // 11.11's Star Wars ship (events/starwars2019.js): served by its dates, or always or never by its switch.
   { id: "starWarsShip1111", name: "Battle Royale map: the Star Wars ship (11.11)", flags: [
     { flag: "COL_01", builds: [b1111, b1111], description: "The imperial ship in the sky (ColumbusLevel, which Columbus_BP_Loader streams in as a match starts); from 15 November 2019" }
+  ] },
+  // 11.21's Risky Reels works (events/galileo2019.js): served by their dates, or always or never by their switches.
+  { id: "galileo1121", name: "Battle Royale map: the Risky Reels works (11.21)", flags: [
+    { flag: "GalRisky_001", builds: [b1121, b1121], description: "Trucks and cars block Risky Reels (Apollo_POI_Risky_Gal_001, which BP_CalendarDynamicPOISelect turns on as a match starts); from 4 December 2019" },
+    { flag: "GalRisky_002", builds: [b1121, b1121], description: "The trucks are in, the crane and backhoes moving the cars (Apollo_POI_Risky_Gal_002); from 6 December 2019" },
+    { flag: "GalRisky_003", builds: [b1121, b1121], description: "The cars gone, cones, an excavator and containers (Apollo_POI_Risky_Gal_003); from 8 December 2019" },
+    { flag: "GALP", builds: [b1121, b1121], description: "The Star Wars event's posters at Risky Reels (Apollo_Galileo_Wall_Poster); from 7 December 2019" }
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

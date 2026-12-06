@@ -439,20 +439,20 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 11.20", ranges: [[9562734, 10297577]],
+  { id: "season11Lobby", kind: "build", seasons: [11], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 11.21", ranges: [[9562734, 10481509]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
-  { id: "doorToDarkness", kind: "build", seasons: [11], name: "The Door to Darkness (Save the World)", builds: "11.01 – 11.20", ranges: [[9728272, 10297577]],
+  { id: "doorToDarkness", kind: "build", seasons: [11], name: "The Door to Darkness (Save the World)", builds: "11.01 – 11.21", ranges: [[9728272, 10481509]],
     about: "Update v11.01's Haunted Hotel quest line on the quest map's The Door to Darkness pages: eight quests from Night 1 (S11_Landmark_Quest_E1) to The Door To Darkness (S11_Landmark_Quest_E8), each opening the next, paying Candy and Gold, with the Legendary Outlander Willow on the last. Its missions, Night 1, Survive the Night and The Door To Darkness, are in Hexsylvania at seven power levels, 15 to 100. Candy buys the Wild West Llama. Epic had it from 23 October 2019 to v11.30: on for all of 11.01 to 11.20. 🟡 The theater's layout is Core's.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase1"] },
   // 11.10's Save the World Fortnitemares (events/hexsylvania2019.js).
-  { id: "hexsylvania2019", kind: "choice", choice: "hexsylvania2019", seasons: [11], name: "Fortnitemares 2019 (Save the World)", builds: "11.10 – 11.20", ranges: [[9901083, 10297577]],
+  { id: "hexsylvania2019", kind: "choice", choice: "hexsylvania2019", seasons: [11], name: "Fortnitemares 2019 (Save the World)", builds: "11.10 – 11.21", ranges: [[9901083, 10481509]],
     about: "Save the World's Fortnitemares of 2019 on the quest map's event pages. Wolfy Business (Update v11.10, 29 October 2019): the Therewolf line, seven quests in Hexsylvania's forests and swamps, its last a choice of four Fortnitemares heroes. The Storm King in training: his own place on the world map, ten power levels from 19 to 116, with a daily quest for 250 Candy and 100 Gold. Bladey Acres (6 November): the Summer Camp line with Shady Acres and the Brood Slicer. Match Maker (13 November, Epic's on 11.11): Penny's line with Arleen. Candy buys the Fortnitemares Llama in place of the Wild West Llama. On Epic's dates the first two are on from 11.10's start and the others from their week of Season 11's replay, all four on from 11.11's start, which came in that week; On runs all of them at once. 🟡 The theaters' layouts are Core's.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase2", "EventFlag.StormKing.Landmark", "EventFlag.Season11.Fortnitemares.Quests.Phase3 (from 7 November, 00:00 UTC)",
       "EventFlag.Season11.Fortnitemares.Quests.Phase4 (from 14 November, 00:00 UTC)"] },
   // 11.20's Dungeons (events/dungeons.js).
-  { id: "dungeons2019", kind: "build", seasons: [11], name: "Dungeons (Save the World)", builds: "11.20", ranges: [[10297577, 10297577]],
+  { id: "dungeons2019", kind: "build", seasons: [11], name: "Dungeons (Save the World)", builds: "11.20, 11.21", ranges: [[10297577, 10481509]],
     about: "Update v11.20's Dungeons: a pin of their own on the world map with The Crypts, Inferno, The Grotto and The Labyrinth at ten power levels from 1 to 140. Each opens with the one before it. Runs start with limited gear and pay a Dungeon Rewards pack, Gold for the coins and Candy. Quests for each dungeon (Swamp Knight, a Black Metal weapon, Mermonster Ken, the Husk Grinder), for the traps, rifts and mimics, and a daily one. On for all of 11.20. The Mythic Storm King's weekly quests and Twine Peaks' 140 zones are 11.20's own, not an event's. 🟡 The theater's layout is Core's.",
     flags: ["EventFlag.Starlight"] },
   // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js).
@@ -469,6 +469,10 @@ export const eventCards = [
   { id: "starWarsShip1111", kind: "dated", dated: "starWarsShip1111", seasons: [11], name: "The Star Wars ship", builds: "11.11", ranges: [[10082788, 10082788]],
     key: "ship", startLabel: "The ship appears",
     about: "Update v11.11's imperial ship, the first of Fortnite X Star Wars: from 15 November 2019 of Chapter 2 Season 1's replay it hangs far off in the sky, on its way to the island. The map asks for it as a match starts, so a running match keeps what it started with." },
+  // 11.21's Risky Reels works (events/galileo2019.js).
+  { id: "galileo1121", kind: "dated", dated: "galileo1121", seasons: [11], name: "The Risky Reels works", builds: "11.21", ranges: [[10481509, 10481509]],
+    key: "trucks", startLabel: "The trucks arrive",
+    about: "Update v11.21's works at Risky Reels before the Star Wars event: from 4 December 2019 of Chapter 2 Season 1's replay trucks and cars block the drive-in, on the 6th the trucks are in and move the cars, on the 8th the cars are gone and an excavator digs inside rings of cones; the event's posters from the 7th. The map picks the stage as a match starts, so a running match keeps what it started with." },
   // 10.40's map (events/seasonx.js): the rocket and the floating island.
   { id: "riftZones1040", kind: "dated", dated: "riftZones1040", seasons: [10], name: "The rocket and the floating island", builds: "10.40", ranges: [[9380822, 9380822]], always: true,
     key: "rocket", endOfKey: true, startLabel: "The rocket is in the warehouse", endLabel: "The rocket is gone",

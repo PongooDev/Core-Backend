@@ -6,7 +6,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
-  halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip } from "./events.js";
+  halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -363,6 +363,11 @@ export const fortnitemares2019End = Date.parse("2019-11-05T14:00:00.000Z");
 // 11.11's Star Wars ship (events/starwars2019.js): the Fortnite Wiki's Update v11.11, "November 15th". 🟡 The hour, 14:00 UTC (9 AM ET),
 // and that it stays to the season's end.
 const starWarsShipAt = Date.parse("2019-11-15T14:00:00.000Z");
+// 11.21's Risky Reels works (events/galileo2019.js): the Fortnite Wiki's Update v11.21, the trucks and cars from the update's day
+// (4 December 2019), "December 6th: Most of the trucks have fully entered Risky Reels", "December 7th: ... Posters have appeared",
+// "December 8th: ... The cars have been fully removed". 🟡 The hours, 14:00 UTC (9 AM ET), and that the last stage and the posters
+// stay to the season's end (11.30 followed on 10 December).
+const galileoAt = (day) => Date.parse(`2019-12-${day}T14:00:00.000Z`);
 // 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
 // Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
 const blockBuilds1040 = [["2019-08-01", "Deadly Arena, by Sunday"]];
@@ -821,6 +826,12 @@ export const datedEvents = [
   // 11.11's Star Wars ship (events/starwars2019.js): one step, the name its loader asks for.
   { id: "starWarsShip1111", name: "the Star Wars ship (11.11)", season: 11, flag: starWarsShip, anchor: "ship", parts: 1, steps: [
       step("ship", "An imperial ship hangs in the sky", [starWarsShip], starWarsShipAt, null)
+    ] },
+  { id: "galileo1121", name: "the Risky Reels works (11.21)", season: 11, flag: galileoRisky[0], anchor: "trucks", parts: 4, steps: [
+      step("trucks", "Trucks and cars block Risky Reels", [galileoRisky[0]], galileoAt("04"), galileoAt("06")),
+      step("works", "The trucks are in: the crane and backhoes move the cars", [galileoRisky[1]], galileoAt("06"), galileoAt("08")),
+      step("dig", "The cars gone: cones, an excavator and containers", [galileoRisky[2]], galileoAt("08"), null),
+      step("posters", "The Star Wars event's posters", [galileoPosters], galileoAt("07"), null)
     ] },
   // 10.40's The End (events/theend.js): the countdown, the klaxons, the event's level and the event. "Start now" (or any
   // time on the event's step) plays it then, the steps before it at Epic's spacing.

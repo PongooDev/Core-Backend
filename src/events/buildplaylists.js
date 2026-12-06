@@ -292,5 +292,7 @@ export const buildPlaylists = {
   9728272: held1101,
   9901083: held1110,
   10082788: held1111,
-  10297577: held1111
+  10297577: held1111,
+  // 11.21 (CL-10481509) too: its 282 playlist assets keep 11.11's ids and sizes (only the LTMs' rating fields changed).
+  10481509: held1111
 };

@@ -9,8 +9,10 @@ import { currentBuild } from "../builds/context.js";
 // (Default.SilkyTanker.HealAmount and ShieldAmount, 25 before), and Creative's list with the Harpoon Gun and the Legendary Tactical
 // Submachine Gun, which 11.11 gets by a hotfix (creativeinventory.js).
 export const update1120Build = 10297577;
+// 11.21 (CL-10481509) has the same Tactical rows in its paks (2.25), so the hotfix's value stays on it too.
+export const update1120Builds = [update1120Build, 10481509];
 const rangedWeapons = "/Game/Athena/Items/Weapons/AthenaRangedWeapons.AthenaRangedWeapons";
 const pumpHeadshots = 2;
-export const update1120Rows = (changelist = currentBuild()) => (Number(changelist) !== update1120Build ? []
+export const update1120Rows = (changelist = currentBuild()) => (!update1120Builds.includes(Number(changelist)) ? []
   : ["C", "UC", "R", "VR", "SR"].map((rarity) => ({ table: rangedWeapons, row: `Shotgun_SemiAuto_Athena_${rarity}_Ore_T03`,
     column: "DamageZone_Critical", value: pumpHeadshots, dataTable: true })));

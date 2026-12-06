@@ -76,7 +76,7 @@ test("11.10 and 11.11 run them, and the admin panel switches them", () => {
   assert.equal(sanitizeHexsylvania2019("custom", "off"), "off");
   assert.deepEqual(scheduleEventPatch({ event: "hexsylvania2019", mode: "off" }, {}, new Date()), { patch: { hexsylvania2019: "off" } });
   const card = eventSchedules({ now: new Date(), config: { mode: "auto" }, seasonalEvents: true }).find(({ id }) => id === "hexsylvania2019");
-  assert.equal(card.builds, "11.10 – 11.20");
+  assert.equal(card.builds, "11.10 – 11.21");
 });
 
 test("Each line starts with its first quest and leads through its seven, Therewolf's last a choice of four heroes", () => {
