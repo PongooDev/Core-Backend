@@ -1077,10 +1077,10 @@ const events = [
   { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1130 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
-  // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 to 11.30 too (11.30's
-  // quest map keeps their pages).
+  // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 to 11.21 too (they left in v11.30,
+  // Homebase Status Report, 26 November 2019, with The Door to Darkness).
   ...[season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]
-    .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1130 })),
+    .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1121 })),
   // 11.20's Dungeons (above), on 11.21 and 11.30 too (11.30 adds the timed runs' quests, StarlightQuest_Complete_Timed_D1 to D4).
   { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1130 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js).

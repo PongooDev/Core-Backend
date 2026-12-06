@@ -16,6 +16,7 @@ import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/
 import { dataBuild } from "../src/gamedata/read.js";
 import { dailyRuntimeOptions } from "../src/profiles/athena.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark } from "../src/events/hexsylvania2019.js";
 import { eventSchedules } from "../src/admin/eventschedules.js";
 import { rollContents } from "../src/cardpacks/contents.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
@@ -69,6 +70,13 @@ test("11.30's data: the holiday and Star Wars cosmetics, the Star Wars Challenge
 });
 
 test("11.30 keeps 11.21's lobby, intro, Dungeons, Team Rumble, Playground, Creative, tutorial and Arena; The Door to Darkness left", () => {
+  for (const mode of ["dates", "on"]) withConfig({ mode: "auto", hexsylvania2019: mode }, () => {
+    const flags = activeEventFlags(v1130);
+    for (const flag of [season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]) {
+      assert.equal(flags.includes(flag), false, `Update v11.30 ended Fortnitemares 2019 in Save the World (${flag}, ${mode})`);
+      assert.ok(activeEventFlags(v1121).includes(flag) || mode === "dates", flag);
+    }
+  });
   withConfig({ mode: "auto" }, () => {
     const flags = activeEventFlags(v1130);
     for (const flag of [lobbySeason11, dungeonsFlag]) assert.ok(flags.includes(flag), flag);
