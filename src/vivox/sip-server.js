@@ -9,7 +9,8 @@ import { describeToken, tokenPattern, userOf } from "./tokens.js";
 // (the SDK's default is UDP; VIVOX_FORCE_TCP switches it). It takes what a Vivox client sends:
 //   REGISTER   the account's login (200, no digest challenge: the signin already checked the token)
 //   INVITE     joining a channel (the request URI, sip:<channel>@<domain>): 100, then 200 with an SDP answer on a port of
-//              the call's own (media.js), retransmitted until the ACK, as RFC 3261's timer G says for UDP
+//              the call's own (media.js), retransmitted until the ACK, as RFC 3261's timer G says for UDP. The roster
+//              (who is in the channel) goes in-band in the RTP of VANI v2 calls (vani.js), not in SIP
 //   ACK, BYE, CANCEL, OPTIONS; SUBSCRIBE, NOTIFY, PUBLISH, MESSAGE, INFO, UPDATE and PRACK get a 200 and are only logged
 // Every message is logged as it came and as answered. Tokens found in a request (the SDK's access token header,
 // VivoxClient::Header::AddAccessToken, whose name isn't known yet) are checked and logged; phase 1 refuses nothing over
@@ -168,7 +169,8 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     try {
       joined = await media.join({ callId, channel, label: uriOf(header(request, "from")) || source.address, codec,
         remote: { address: offerAddress(source.address), port: codec.audio.port },
-        sendsFirst: codec.audio.attributes.some((attribute) => /^setup:passive$/i.test(attribute.trim())) });
+        sendsFirst: codec.audio.attributes.some((attribute) => /^setup:passive$/i.test(attribute.trim())),
+        uri: uriOf(header(request, "from")) || null, channelUri: request.uri.split(";")[0] });
     } catch (error) {
       calls.delete(callId);
       say(`${label}: no RTP port for ${channel} (${error.message})`);

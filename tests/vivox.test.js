@@ -11,6 +11,7 @@ import { createServer } from "../src/server.js";
 import { buildRtp, createMedia, parseRtp, ulawDecode, ulawEncode } from "../src/vivox/media.js";
 import { buildResponse, chooseCodec, header, headers, param, parseSdp, parseSip, splitStream, uriOf } from "../src/vivox/sip.js";
 import { accountUri, channelUri, createVivoxKeys, decodeToken, signToken, userOf, verifyToken } from "../src/vivox/tokens.js";
+import { buildVani, hashlittle, parseVani, readRoster, rosterFlags, rosterItems, uriHash } from "../src/vivox/vani.js";
 import { dedicatedServerToken, send, userLogin } from "./helpers.js";
 
 const agentOf = (version, changelist) => `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${changelist}`;
@@ -482,6 +483,16 @@ test("SIP server: Vivox SDK calls get VIVOXVANI, forwarded between them at their
     assert.equal(heard.payloadType, 127);
     assert.deepEqual(heard.payload, payload);
     assert.ok(answerB.port !== answerA.port);
+
+    // Both are in the roster each gets in-band, under the channel's hash (the INVITE's URI) and their From URIs (#489).
+    const rosterOf = (packet) => {
+      const rtp = parseRtp(packet);
+      const item = rtp && parseVani(rtp.payload)?.items.find((entry) => entry.flags === 64);
+      return item ? readRoster(item.raw) : null;
+    };
+    const roster = rosterOf(await rtpA.next((packet) => rosterOf(packet)?.length === 2));
+    assert.deepEqual(roster.map((record) => record.uri).sort(), ["sip:.acc1.@core.vivox.invalid", "sip:.acc2.@core.vivox.invalid"]);
+    assert.ok(roster.every((record) => record.flags === rosterFlags.inAudio && record.sessionHash === hashlittle("sip:confctl-g-Party-p1@core.vivox.invalid")));
   } finally {
     backend.close();
     for (const socket of [clientA, clientB, rtpA, rtpB]) socket.close();
@@ -550,6 +561,95 @@ test("SIP server: REGISTER, INVITE answered with PCMU on a port of the call's ow
   } finally {
     client.close();
     backend.close();
+  }
+});
+
+test("VANI v2: lookup3 hashes as the SDK keys members and channels; rosters and members' payloads read back", () => {
+  // Bob Jenkins' published lookup3 vectors (hashlittle, initval 0); vivoxsdk 4.10's 0x180268B90 is that function.
+  assert.equal(hashlittle(""), 0xdeadbeef);
+  assert.equal(hashlittle("Four score and seven years ago"), 0x17770551);
+  assert.equal(uriHash("\".core.a.\" <sip:.core.a.@core.vivox.invalid>;tag=1"), hashlittle("sip:.core.a.@core.vivox.invalid"));
+
+  const many = Array.from({ length: 16 }, (_, i) => ({ uri: `sip:.core.${String(i).padStart(32, "0")}.@core.vivox.invalid`, flags: rosterFlags.inAudio }));
+  const items = rosterItems(0x1234, many);
+  assert.ok(items.length > 1, "a full party's roster doesn't fit one item");
+  for (const item of items) {
+    assert.ok(item.length <= 1023);
+    // The item's own header: its length (header included) and an audio type, then flags 64.
+    assert.equal((item[0] << 2) | (item[1] >> 6), item.length);
+    assert.equal(item[1] & 0x3f, 1);
+    assert.equal(item.readUInt32BE(14), 64);
+    // As the SDK reads it, in a payload of its own (a roster item ends its payload).
+    assert.equal(parseVani(buildVani([item])).items[0].flags, 64);
+  }
+  const records = items.flatMap(readRoster);
+  assert.deepEqual(records.map((record) => record.uri), many.map((member) => member.uri));
+  assert.ok(records.every((record) => record.sessionHash === 0x1234 && record.userHash === hashlittle(record.uri)));
+
+  // A member's payload: header 0x60 0x01, one audio item (16-byte header, then the frame).
+  const frame = Buffer.alloc(40, 7);
+  const head = Buffer.alloc(16);
+  head.writeUInt32BE(0xaaaa, 0);
+  head.writeUInt32BE(0xbbbb, 4);
+  head.writeUInt32BE(900, 8);
+  head.writeUInt32BE(1, 12);
+  const length = 2 + 16 + frame.length;
+  const parsed = parseVani(Buffer.concat([Buffer.from([0x60, 0x01, length >> 2, ((length & 3) << 6) | 1]), head, frame]));
+  assert.deepEqual(parsed.items.map(({ type, userHash, sessionHash, energy, flags }) => ({ type, userHash, sessionHash, energy, flags })),
+    [{ type: 1, userHash: 0xaaaa, sessionHash: 0xbbbb, energy: 900, flags: 1 }]);
+  assert.equal(parseVani(Buffer.from("vivox-frame")), null);
+});
+
+test("media: VANI v2 members get the roster (themselves included) and each other's frames under the speaker's hash, in streams of their own", async () => {
+  const media = createMedia({ range: { min: 5600, max: 5699 }, host: "127.0.0.1" });
+  const a = await udpClient();
+  const b = await udpClient();
+  try {
+    const codec = { pt: 127, name: "VIVOXVANI", rate: 32000, rtpmap: "VIVOXVANI/32000", mixable: false, attributes: ["vx_payload_hdr_ver:2"] };
+    const uriA = "sip:.core.aaaa.@core.vivox.invalid";
+    const uriB = "sip:.core.bbbb.@core.vivox.invalid";
+    const channel = "sip:confctl-g-core.p-party1@core.vivox.invalid";
+    const joinedA = await media.join({ callId: "a", channel: "confctl-g-core.p-party1", label: "A", codec, remote: { address: "127.0.0.1", port: a.port }, sendsFirst: true, uri: uriA, channelUri: channel });
+    const vani = (packet) => {
+      const rtp = parseRtp(packet);
+      return rtp ? { rtp, payload: parseVani(rtp.payload) } : null;
+    };
+    const rosterIn = (packet) => vani(packet)?.payload?.items.filter((item) => item.flags === 64).flatMap((item) => readRoster(item.raw)) ?? [];
+    // Alone, A already has a roster naming itself: what completes its channel join.
+    assert.deepEqual(rosterIn(await a.next((packet) => rosterIn(packet).length > 0)).map(({ uri, flags, sessionHash, userHash }) => ({ uri, flags, sessionHash, userHash })),
+      [{ uri: uriA, flags: rosterFlags.inAudio, sessionHash: hashlittle(channel), userHash: hashlittle(uriA) }]);
+
+    const joinedB = await media.join({ callId: "b", channel: "confctl-g-core.p-party1", label: "B", codec, remote: { address: "127.0.0.1", port: b.port }, sendsFirst: true, uri: uriB, channelUri: channel });
+    assert.deepEqual(rosterIn(await b.next((packet) => rosterIn(packet).length === 2)).map((record) => record.uri).sort(), [uriA, uriB]);
+    assert.deepEqual(rosterIn(await a.next((packet) => rosterIn(packet).length === 2)).map((record) => record.uri).sort(), [uriA, uriB]);
+
+    // A talks: its own hashes in its items (whatever they are) become A's and the channel's on the way to B.
+    const frame = Buffer.alloc(80, 0x5a);
+    const head = Buffer.alloc(16);
+    head.writeUInt32BE(1, 0);
+    head.writeUInt32BE(2, 4);
+    head.writeUInt32BE(5000, 8);
+    head.writeUInt32BE(1, 12);
+    const length = 2 + 16 + frame.length;
+    const payload = Buffer.concat([Buffer.from([0x60, 0x01, length >> 2, ((length & 3) << 6) | 1]), head, frame]);
+    for (let seq = 0; seq < 6; seq++) a.socket.send(buildRtp({ payloadType: 127, sequence: seq, timestamp: seq * 640, ssrc: 77, payload }), joinedA.port, "127.0.0.1");
+    const heard = vani(await b.next((packet) => vani(packet)?.payload?.items.some((item) => item.flags === 1)));
+    assert.notEqual(heard.rtp.ssrc, 77, "B's own stream, not A's packets");
+    const item = heard.payload.items.find((entry) => entry.flags === 1);
+    assert.equal(item.userHash, hashlittle(uriA));
+    assert.equal(item.sessionHash, hashlittle(channel));
+    assert.equal(item.energy, 5000);
+    assert.deepEqual(item.raw.subarray(18), frame);
+    assert.ok(joinedB.port !== joinedA.port);
+
+    // A leaves: B's roster says so.
+    media.leave("a");
+    const left = rosterIn(await b.next((packet) => rosterIn(packet).some((record) => record.uri === uriA)));
+    assert.equal(left.find((record) => record.uri === uriA).flags, rosterFlags.notInAudio | rosterFlags.notInText);
+  } finally {
+    media.close();
+    a.close();
+    b.close();
   }
 });
 
