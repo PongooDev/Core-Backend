@@ -220,3 +220,21 @@ test("9.41's timeline answers over HTTP with Season 9's lobby", async () => {
     backend.close();
   }
 });
+
+test("9.41's event challenge tiles count down to the season's end, not year 9999, for events served for good (#493)", async () => {
+  const backend = await startBackend();
+  try {
+    const { token } = await userLogin(backend.port, "Dates941");
+    const events = async () => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline",
+      headers: { "User-Agent": userAgent941, Authorization: `bearer ${token}` } })).body.channels["client-events"].states[0];
+    assert.equal((await post(backend.port, "/admin/api/events/flags", null, { flag: "EventFlag.LTM_Wax", state: "on" })).status, 200);
+    const state = await events();
+    const until = (name) => state.activeEvents.find(({ eventType }) => eventType === name)?.activeUntil;
+    assert.ok(state.state.seasonEnd && !state.state.seasonEnd.startsWith("9999"), state.state.seasonEnd);
+    assert.equal(until("EventFlag.LTM_Wax"), state.state.seasonEnd, "Wick's Bounty's schedule tag, switched on");
+    assert.equal(until(lobbySeason9), state.state.seasonEnd, "the Fortbytes' schedule tag, the build's own");
+    assert.equal(until(worldCupBattleBus) ?? until(birthdayBattleBus2nd), "9999-12-31T23:59:59.999Z", "no schedule names the bus");
+  } finally {
+    await backend.close();
+  }
+});

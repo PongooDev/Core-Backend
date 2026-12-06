@@ -9,7 +9,7 @@ import { regionCodes } from "../../matchmaking/regions.js";
 import { eventStoreEnds } from "../../store/eventstore.js";
 import { hasItemShop, seasonEnd, weeklyStoreEnd } from "../../store/itemshop.js";
 import { hasSeasonShop } from "../../store/seasonshop.js";
-import { athenaSeason } from "../../gamedata/athena.js";
+import { athenaChallengeSchedules, athenaSeason } from "../../gamedata/athena.js";
 import { challengeSeasonBegin, weekPlan } from "../../profiles/challenges.js";
 import { seasonTemplateId } from "../../profiles/seasons.js";
 import { rocketLaunchStates } from "../../events/rocketlaunch.js";
@@ -167,8 +167,18 @@ export function calendarRoutes({ tokens, settings }) {
     const untilOf = (flag) => (flag === ltmFortnitemares ? fortnitemaresActiveUntil(flag, now)
       : flag === ltmLilKevin ? lilKevinActiveUntil(flag, now) : birthdayActiveUntil(flag, now));
     const own = flags.map((flag) => ({ eventType: flag, activeUntil: untilOf(flag) }));
+    // A challenge schedule's tile on the challenges tab counts down to the activeUntil of its CalendarEventTag (9.41
+    // UAthenaChallengeCountdownDisplay +0x379F410 -> +0x13A52F0: the first bundle's tag, else the schedule's, through the
+    // seasonal event manager's time-until-end; no countdown when the event isn't served). Epic's ended with the season at
+    // the latest, so a schedule's event Core serves for good (switched on, the admin's times without an end, or the build's
+    // own, like Season 9's Fortbytes on LobbySeason9) counts down to the season's end, not to year 9999 (Core-Backend #493).
+    // The calendar is good no later than then, so the next season's end follows.
+    const scheduleEvents = new Set(season && seasonEnds ? Object.values(athenaChallengeSchedules() ?? {})
+      .map(({ eventName }) => eventName?.toLowerCase()).filter(Boolean) : []);
+    const untilSeasonEnd = (event) => (event.activeUntil === eventsActiveUntil && scheduleEvents.has(event.eventType.toLowerCase())
+      ? { ...event, activeUntil: seasonEnds.toISOString() } : event);
     // The build's Battle Bus over each state's events (events/battlebus.js, the admin panel's Battle Bus card).
-    const served = (events) => battleBusEvents(events);
+    const served = (events) => battleBusEvents(events).map(untilSeasonEnd);
     const named = (events) => events.map(({ eventType, ...times }) => ({ [seasonal ? "eventType" : "eventName"]: eventType, ...times }));
     const ownServed = served(own);
     const state = {
