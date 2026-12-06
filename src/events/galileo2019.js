@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, seasonalEventsOn } from "./events.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, galileoShowAt, shiftedDatedSchedule } from "./datedflags.js";
+import { currentEventsConfig, galileoShow, seasonalEventsOn } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 // 11.21's (CL-10481509) works at Risky Reels before the Star Wars event (Galileo). Apollo_POI_Foundations' one
@@ -28,21 +28,42 @@ export const galileoEvent = datedEvent("galileo1121");
 export const galileo1130Event = datedEvent("galileo1130");
 export const galileoChallenges1130Event = datedEvent("galileoChallenges1130");
 
-function statesOf(event, now, changelist, config) {
+function statesOf(event, now, changelist, config, followsShow = false) {
   const entry = season4Flag(event.flag);
   if (!entry || !onBuild(entry, changelist) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const { off, on } = season4Overrides(changelist, config);
   const nowMs = now.getTime();
-  const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime());
+  const momentNowMs = seasonMoment(now, null, event.season).getTime();
+  const setting = (followsShow && showMovedBy(config, nowMs)?.(event)) || datedSettings(config)[event.id];
+  const windows = datedWindows(event, setting, nowMs, momentNowMs);
   return datedParts(windows, nowMs, event.parts, new Set([...off, ...on]));
+}
+
+// Epic's 14 December 2019 came as one day: the drive-in finished that morning, the show at 19:00 UTC, then the TIE fighter
+// crash sites (Apollo_Galileo_Spawners, an additional level of the default Solo, Duos and Squads: its BP_Galileo_Spawner
+// sends out the First Order stormtroopers when Gal_Crashes or Gal_Crashes_NoFX is on as it begins play), the Star Wars
+// Challenges and their feats, and Risky Reels back the next day (Core-Backend #495). So when the admin moves the show
+// (galileoLive1130 on Custom: Start now or a time), galileo1130 and galileoChallenges1130 on Epic's dates follow it at Epic's
+// spacing from the show's start; on their own Custom or Off they keep the admin's choice. Returns, for an event, the custom
+// setting that moves it so, or null.
+function showMovedBy(config, nowMs) {
+  const live = datedSettings(config).galileoLive1130;
+  if (live.mode !== "custom") return null;
+  const show = datedWindows(galileoLive1130Event, live, nowMs, nowMs).find(({ eventType, since }) => eventType === galileoShow && Number.isFinite(since));
+  return show ? (event) => {
+    if (datedSettings(config)[event.id].mode !== "dates") return null;
+    const anchor = event.steps.find(({ id }) => id === event.anchor);
+    const schedule = shiftedDatedSchedule(event, { startAt: new Date(anchor.start + anchor.lead + show.since - galileoShowAt).toISOString() });
+    return schedule && { mode: "custom", schedule };
+  } : null;
 }
 
 export const galileoStates = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   statesOf(galileoEvent, now, changelist, config);
 export const galileo1130States = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
-  statesOf(galileo1130Event, now, changelist, config);
+  statesOf(galileo1130Event, now, changelist, config, true);
 export const galileoChallenges1130States = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
-  statesOf(galileoChallenges1130Event, now, changelist, config);
+  statesOf(galileoChallenges1130Event, now, changelist, config, true);
 
 // The live event, Live at Risky Reels (14 December 2019, 2 PM ET): Geoff Keighley and J.J. Abrams on the drive-in's stage, two
 // polls, an exclusive clip of The Rise of Skywalker, the TIE fighters' attack and the lightsabers. How 11.30 plays it:

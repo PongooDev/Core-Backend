@@ -4,13 +4,25 @@
 // text. 11.11 (CL-10082788): the Imperial Stormtrooper (CID_613_Athena_Commando_M_Columbus_7Y4QE, "Set_01_AA") and its series
 // (ColumbusSeries, "Columbus"), named as on the Fortnite Wiki's Imperial Stormtrooper. 🟡 Epic's lines aren't kept, so every
 // language gets the English text; not seen in a running client.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 const languages = ["ar", "de", "en", "es", "es-419", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant"];
 const texts = {
   10082788: [
     { key: "8AA886B74513D82F0F22D195673F7BE5", native: "Set_01_AA", text: "Imperial Stormtrooper", item: "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe" },
     { key: "3BFFFC064967F22A4A2D0C8B939A2815", native: "Set_01_AB", text: "Wear the armor of an Imperial Stormtrooper." },
     { key: "D7ACC92E413C92A3E010A6B65369D003", native: "Columbus", text: "Star Wars Series" }
-  ]
+  ],
+  // 11.30 (CL-10708866): the Star Wars challenges (QuestBundle_Event_Galileo and its quests, "Set_02_*"), the Star Wars
+  // feats (Feat_Galileo_*, "Set_01_*_A/B"), the lightsabers' and the First Order Blaster Rifle's names and the lightsaber's
+  // key hints ("Set_03_*"), and the Winterfest snowman quest's lightsaber line ("Set_02_H_1"), filled in by Epic's hotfix
+  // when the event went live on 14 December 2019. Each key and placeholder is 11.30's own; the text is 11.31's (CL-10800459)
+  // asset of the same name and property, which ships the real text (by the same key for the feats and items, under new
+  // keys for the challenge quests). Not here: BP_Galileo_TextPH's poll questions and answers ("Set_04_*", gone from
+  // 11.31) and the Galileo cosmetics ("Set_01_<letter>A/B", still placeholders in 11.31). 11.31's "…" is written "...".
+  10708866: JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "texthotfix10708866.json"), "utf8"))
 };
 const textsOf = (build) => texts[Number(build)] ?? [];
 

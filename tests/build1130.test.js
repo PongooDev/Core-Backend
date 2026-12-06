@@ -12,6 +12,7 @@ import { datedEvent, shiftedDatedSchedule } from "../src/events/datedflags.js";
 import { eventPlaylistLock } from "../src/events/eventplaylists.js";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { ltmModes } from "../src/events/ltms.js";
+import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { activeEventFlags, configureEvents, dungeonsFlag, galileoCrashes, galileoEventStage, galileoRiskyReels, lobbySeason11, lteGalileo,
   lteGalileoFeats } from "../src/events/events.js";
 import { update1120Rows } from "../src/events/update1120.js";
@@ -145,6 +146,33 @@ test("Live at Risky Reels on the admin's times: Start now plays the show then, P
     const modes = ltmModes(v1130, { matchmakingModes: { solo: true } }, at("2026-12-06T20:01:00Z"));
     assert.deepEqual([modes.galileoLive, modes.solo], [true, false]);
   });
+});
+
+test("Start now on Live at Risky Reels brings Epic's day with it: the event's stage, then the crash sites and the Star Wars Challenges after the show (#495)", () => {
+  const schedule = shiftedDatedSchedule(datedEvent("galileoLive1130"), { startAt: "2026-12-06T20:00:00.000Z" });
+  const live = { galileoLive1130: { mode: "custom", schedule } };
+  const stage = (iso, dated = live) => withConfig(season11(dated), () => (galileo1130States(at(iso), v1130)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+  const flags = (iso, dated = live) => withConfig(season11(dated), () => galileoChallengesFlagsNow(at(iso), v1130).sort());
+  assert.deepEqual(stage("2026-12-06T19:55:00Z"), ["Gal_004"], "the finished drive-in from Epic's morning before the show");
+  assert.deepEqual(flags("2026-12-06T20:05:00Z"), []);
+  assert.deepEqual(stage("2026-12-06T20:41:00Z"), ["Gal_004", "Gal_Crashes"], "the crash sites from the show's end");
+  assert.deepEqual(flags("2026-12-06T20:41:00Z"), ["CalendarEvent_Season11_Galileo", "CalendarEvent_Season11_Galileo_Feats", lteGalileo, lteGalileoFeats].sort());
+  assert.deepEqual(stage("2026-12-08T12:00:00Z"), ["Gal_Crashes", "Risky_001"]);
+  assert.deepEqual(flags("2026-12-15T21:00:00Z"), [], "the challenges' Epic length");
+  assert.deepEqual(stage("2026-12-06T20:41:00Z", { ...live, galileo1130: { mode: "off" } }), [], "the card's own Off holds");
+  assert.deepEqual(flags("2026-12-06T20:41:00Z", { ...live, galileoChallenges1130: { mode: "off" } }), []);
+  assert.deepEqual(stage("2026-12-06T20:41:00Z", {}), [], "on Epic's dates nothing moves");
+});
+
+test("11.30's Star Wars texts: Epic's hotfix fills the challenges', feats' and lightsabers' placeholders (#495)", () => {
+  const section = textHotfixSection(v1130);
+  assert.ok(section.startsWith("[/Script/FortniteGame.FortTextHotfixConfig]"));
+  assert.ok(section.includes('Key="25A46AC84857E0AEB55E5F977ABAB6A4",NativeString="Set_02_G_1",LocalizedStrings=(("ar","Star Wars")'), "the challenge bundle's name");
+  assert.ok(section.includes('NativeString="Set_02_F_1",LocalizedStrings=(("ar","Complete Stage 1 Challenges")'));
+  assert.ok(section.includes('Key="FB820E164F221775E26BF29EE8F5969D",NativeString="Set_01_Z_A",LocalizedStrings=(("ar","I Have a Bad Feeling About This")'), "a feat");
+  assert.ok(section.includes(`NativeString="Set_03_B_1",LocalizedStrings=(("ar","Rey's Lightsaber")`));
+  assert.ok(!/Set_0\d_[^"]*",LocalizedStrings=\(\("ar","Set_/.test(section), "no placeholder for a placeholder");
+  assert.equal(textHotfixSection(v1121), "");
 });
 
 test("The Star Wars Challenges on 11.30: 14 to 23 December 2019, with their feats", () => {
