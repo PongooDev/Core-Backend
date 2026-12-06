@@ -7,7 +7,11 @@ import { apolloIntroRuntimeOptions } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { season11Fortnitemares1 } from "../src/events/doortodarkness.js";
-import { galileo1130States, galileoChallenges1130States, galileoChallengesFlagsNow, galileoStates } from "../src/events/galileo2019.js";
+import { galileo1130States, galileoChallenges1130States, galileoChallengesFlagsNow, galileoLive1130States, galileoStates } from "../src/events/galileo2019.js";
+import { datedEvent, shiftedDatedSchedule } from "../src/events/datedflags.js";
+import { eventPlaylistLock } from "../src/events/eventplaylists.js";
+import { eventCard } from "../src/admin/eventschedules.js";
+import { ltmModes } from "../src/events/ltms.js";
 import { activeEventFlags, configureEvents, dungeonsFlag, galileoCrashes, galileoEventStage, galileoRiskyReels, lobbySeason11, lteGalileo,
   lteGalileoFeats } from "../src/events/events.js";
 import { update1120Rows } from "../src/events/update1120.js";
@@ -109,6 +113,38 @@ test("The Star Wars event's Risky Reels on 11.30: the finished drive-in on the 1
   assert.deepEqual(on("2019-12-16T12:00:00Z", season11(), v1121), [], "11.21's paks have none of it");
   assert.deepEqual(on("2019-12-16T12:00:00Z", season11({ galileo1130: { mode: "off" } })), []);
   assert.deepEqual(withConfig(season11(), () => galileoStates(at("2019-12-16T12:00:00Z"), v1130)), [], "11.21's works aren't 11.30's");
+});
+
+test("Live at Risky Reels on 11.30: GALCD's lead-up to 19:00 UTC on 14 December 2019, GAL's show to 19:40, its playlist alone around it", () => {
+  const types = (iso, config = season11(), build = v1130) => withConfig(config, () => (galileoLive1130States(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+  assert.deepEqual(datedEvent("galileoLive1130").steps.map(({ id }) => id), ["countdown", "event"]);
+  assert.deepEqual(types("2019-12-14T13:00:00Z"), []);
+  assert.deepEqual(types("2019-12-14T18:30:00Z"), ["GALCD"]);
+  assert.deepEqual(types("2019-12-14T19:05:00Z"), ["GAL"]);
+  assert.deepEqual(types("2019-12-14T19:40:00Z"), []);
+  assert.deepEqual(types("2019-12-14T19:05:00Z", season11(), v1121), [], "11.21 hasn't it");
+  assert.deepEqual(types("2019-12-14T19:05:00Z", season11({ galileoLive1130: { mode: "off" } })), []);
+  const show = withConfig(season11(), () => galileoLive1130States(at("2019-12-14T19:05:00Z"), v1130))[0].events.find(({ eventType }) => eventType === "GAL");
+  assert.equal(show.activeSince, "2019-12-14T19:00:00.000Z", "the gameserver times the show from GAL's start");
+  const card = eventCard("galileoLive1130");
+  assert.deepEqual([card.ranges, card.flags], [[[10708866, 10708866]], ["GALCD", "GAL"]]);
+});
+
+test("Live at Risky Reels on the admin's times: Start now plays the show then, Playlist_Music_High alone from 30 minutes before", () => {
+  const schedule = shiftedDatedSchedule(datedEvent("galileoLive1130"), { startAt: "2026-12-06T20:00:00.000Z" });
+  withConfig(season11({ galileoLive1130: { mode: "custom", schedule } }), () => {
+    const types = (iso) => inBuild(v1130, () => (galileoLive1130States(at(iso))[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+    assert.deepEqual(types("2026-12-06T19:58:00Z"), ["GALCD"]);
+    assert.deepEqual(types("2026-12-06T20:01:00Z"), ["GAL"]);
+    assert.equal(eventPlaylistLock(v1130, {}, at("2026-12-06T19:20:00Z")), null);
+    assert.equal(eventPlaylistLock(v1130, {}, at("2026-12-06T19:31:00Z"))?.ltm, "galileoLive");
+    assert.equal(eventPlaylistLock(v1130, {}, at("2026-12-06T20:39:00Z"))?.ltm, "galileoLive");
+    assert.equal(eventPlaylistLock(v1130, {}, at("2026-12-06T20:41:00Z")), null);
+    assert.equal(eventPlaylistLock(v1130, { lockEventPlaylists: false }, at("2026-12-06T20:01:00Z")), null);
+    assert.equal(eventPlaylistLock(v1121, {}, at("2026-12-06T20:01:00Z")), null);
+    const modes = ltmModes(v1130, { matchmakingModes: { solo: true } }, at("2026-12-06T20:01:00Z"));
+    assert.deepEqual([modes.galileoLive, modes.solo], [true, false]);
+  });
 });
 
 test("The Star Wars Challenges on 11.30: 14 to 23 December 2019, with their feats", () => {

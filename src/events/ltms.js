@@ -812,6 +812,9 @@ const combine1040Window = [{ builds: [build1040, build1040], start: "2019-09-25"
 // level, events/eventplaylists.js). The replay's lap ends at 13 October 00:00 UTC, so Original dates alone never reaches it:
 // the event's lock serves it.
 const theEndWindow = [{ builds: [build1040, build1040], start: Date.parse("2019-10-13T17:00:00Z"), end: Date.parse("2019-10-13T18:06:00Z") }];
+// Live at Risky Reels' playlist on Epic's day (events/galileo2019.js): the hour before the show to its end; the event's lock
+// (events/eventplaylists.js) serves it alone from 30 minutes before.
+const galileoLiveWindow = [{ builds: [build1130, build1130], start: Date.parse("2019-12-14T18:00:00Z"), end: Date.parse("2019-12-14T19:40:00Z") }];
 // 10.40's Creative play-only playlists (Athena/Playlists/Creative/Creative_PlayOnlyPlaylists, Core-Backend #466): each loads
 // Athena_Playground and PG_Island_GroupMaster_DirectMatch (Zone Wars' _Random and _Random2:
 // PG_Island_GroupMaster_RandomDirectMatch; Creative Team Battle v2: LTM_Base and DirectMatch), whose one island volume's
@@ -1795,6 +1798,9 @@ export const ltms = [
   { id: "theEnd", name: "The End", playlistId: 323, playlistName: "Playlist_Music_High", eventFlag: null, builds: [build1040, build1040], seasons: [10],
     advertise: "New", original: theEndWindow,
     teams: "2 Teams × 32", description: "This is The End. Season X's and Chapter 1's last live event: the rocket launches from Dusty Depot, the Seven arrive, the meteor hits the Zero Point; no eliminations (Playlist_Music_High, 10.40's)." },
+  { id: "galileoLive", name: "Live at Risky Reels", playlistId: 323, playlistName: "Playlist_Music_High", eventFlag: null,
+    builds: [build1130, build1130], seasons: [11], advertise: "New", original: galileoLiveWindow,
+    teams: "2 Teams × 32", description: "The Star Wars: The Rise of Skywalker live event at Risky Reels: the show on the drive-in's stage, the polls, an exclusive clip of the film, the TIE fighters' attack, then lightsabers for everyone (Playlist_Music_High, 11.30's)." },
   // 10.40's Creative play-only playlists (above, Core-Backend #466), and 11.10's.
   ...creativeIslandLtms,
   // 11.10's Storm King and Halloween Combine (above).

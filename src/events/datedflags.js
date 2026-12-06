@@ -7,7 +7,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
-  galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats } from "./events.js";
+  galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -379,6 +379,10 @@ const galileoAt = (day) => Date.parse(`2019-12-${day}T14:00:00.000Z`);
 // UTC (9 AM ET), the crash sites and the challenges from 19:40 UTC (the event's end; the wiki gives no length), the challenges'
 // end at 14:00 UTC; and that the feats ran with the challenges. The crash sites stay to the season's end.
 const galileoEventEnd = Date.parse("2019-12-14T19:40:00.000Z");
+// Live at Risky Reels (events/galileo2019.js): the show at 2 PM ET (19:00 UTC; it started ten minutes late, the operator's
+// delay, not the calendar's). 🟡 GALCD from the stage's 14:00 UTC (BP_Galileo_Script turns the time of day towards 18:30 at
+// its end and starts the event mutator in its last 120 s), GAL to galileoEventEnd.
+export const galileoShowAt = Date.parse("2019-12-14T19:00:00.000Z");
 const galileoChallengesEnd = Date.parse("2019-12-23T14:00:00.000Z");
 // 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
 // Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
@@ -849,6 +853,11 @@ export const datedEvents = [
       step("finished", "Risky Reels finished for the event", [galileoEventStage], galileoAt("14"), galileoAt("15")),
       step("crashes", "The TIE fighter crash sites", [galileoCrashes], galileoEventEnd, null),
       step("returned", "Risky Reels back as it was", [galileoRiskyReels], galileoAt("15"), null)
+    ] },
+  // 11.30's live event (events/galileo2019.js): the lead-up and the show. "Start now" (or any time the admin sets) moves both.
+  { id: "galileoLive1130", name: "Live at Risky Reels (11.30)", season: 11, flag: galileoShow, anchor: "event", parts: 2, steps: [
+      step("countdown", "The lead-up: night falls over Risky Reels", [galileoLeadUp], galileoAt("14"), galileoShowAt),
+      step("event", "Live at Risky Reels: the show, the polls, the trailer, the TIE fighters and the lightsabers", [galileoShow], galileoShowAt, galileoEventEnd)
     ] },
   { id: "galileoChallenges1130", name: "the Star Wars Challenges (11.30)", season: 11, flag: lteGalileo, anchor: "challenges", parts: 1,
     challenges: "Season11_Schedule_Event_Galileo", steps: [

@@ -25,9 +25,6 @@ export const galileoEvent = datedEvent("galileo1121");
 // admin's times or not at all; the switches always or never (events/season4flags.js). The Star Wars Challenges
 // (Season11_Schedule_Event_Galileo, EventFlag.LTE_Galileo) and their feats (EventFlag.LTE_Galileo_Feats) are served on their
 // dates the same way (galileoChallenges1130), and granted while on (profiles/athena.js settleEventSchedules).
-// Not served: the live event itself. BP_GalileoLoader streams Galileo_scripting only on a playlist tagged Athena.Playlist.Galileo
-// (Playlist_Music_High, _Higher, _Lower, _Lowest), and BP_Galileo_Loader's stages watch its CalendarEvent "GAL"; like 10.40's The
-// End it needs its playlist lock and the gameserver to run its script.
 export const galileo1130Event = datedEvent("galileo1130");
 export const galileoChallenges1130Event = datedEvent("galileoChallenges1130");
 
@@ -46,6 +43,28 @@ export const galileo1130States = (now = new Date(), changelist = currentBuild(),
   statesOf(galileo1130Event, now, changelist, config);
 export const galileoChallenges1130States = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   statesOf(galileoChallenges1130Event, now, changelist, config);
+
+// The live event, Live at Risky Reels (14 December 2019, 2 PM ET): Geoff Keighley and J.J. Abrams on the drive-in's stage, two
+// polls, an exclusive clip of The Rise of Skywalker, the TIE fighters' attack and the lightsabers. How 11.30 plays it:
+// BP_GalileoLoader streams Galileo_scripting on a mesh Edge server whose playlist has Athena.Playlist.Galileo
+// (Playlist_Music_High, _Higher, _Lower, _Lowest), and its BP_Galileo_Script times the lead-up from GALCD (the time of day, the
+// event mutator 120 s before its end) and plays each phase the mesh's Root sets, which Epic's operator moved on by hand.
+// CoreV2's FCoreGalileoMeshRoot is that Root on each match: it watches GAL and steps the script through the show from GAL's
+// start. So the backend's half is the calendar: GALCD and GAL with their activeSince and activeUntil (events/datedflags.js
+// galileoLive1130), on Epic's day of Chapter 2 Season 1's replay, the admin's times or off, with the event's playlist alone in
+// the lobby from 30 minutes before the show to its end (events/eventplaylists.js, events/ltms.js galileoLive). A running
+// match fetches the calendar within 5 seconds of a change (CoreV2's AFortGameModeAthena::AskEventCalendarRevision), so a
+// "Start now" plays the show in the matches already running on the event's playlist.
+export const galileoLive1130Event = datedEvent("galileoLive1130");
+export const galileoLiveBuild = 10708866;
+
+export function galileoLive1130States(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  if (Number(changelist) !== galileoLiveBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const nowMs = now.getTime();
+  const windows = datedWindows(galileoLive1130Event, datedSettings(config).galileoLive1130, nowMs,
+    seasonMoment(now, null, galileoLive1130Event.season).getTime());
+  return datedParts(windows, nowMs, galileoLive1130Event.parts);
+}
 
 // The Star Wars Challenges' flags on now, for the athena profile's event schedules.
 export const galileoChallengesFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>

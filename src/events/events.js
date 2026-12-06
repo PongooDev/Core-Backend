@@ -794,6 +794,10 @@ export const galileoEventStage = "Gal_004";
 export const galileoCrashes = "Gal_Crashes";
 export const lteGalileo = "EventFlag.LTE_Galileo";
 export const lteGalileoFeats = "EventFlag.LTE_Galileo_Feats";
+// 11.30's live event, Live at Risky Reels (events/galileo2019.js): BP_Galileo_Script's lead-up (ServerShowPrep reads GALCD)
+// and the show CoreV2's FCoreGalileoMeshRoot runs from (GAL, BP_Galileo_Loader's CalendarEvent).
+export const galileoLeadUp = "GALCD";
+export const galileoShow = "GAL";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
