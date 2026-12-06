@@ -361,6 +361,8 @@ test("9.30's LTM career stats add the reported players outlived per playlist", a
 // Core-Backend #488: 11.20's Battle Pass screen's friend leaderboard (FQueryBookLeaderboardTask) asks stats v2 for
 // s11_social_bp_level of each friend ("Querying StatsV2 CohortLeaderboards ... on leaderboard s11_social_bp_level") and
 // showed only the player while every answer's stats were empty. The tier is the athena profile's Battle Pass, book_level.
+// The row draws (int)(value * 0.01) as the level and the rest as the progress bar (11.20 sub_FFFF80094CB03310), so the
+// stat is the tier times 100 plus the percent of book_xp into the tier's BookXpCurve row (Season 11: 80,000 a tier).
 test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass tier", async () => {
   const backend = await startBackend();
   try {
@@ -387,19 +389,20 @@ test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass t
       const later = new Date(Date.now() + 2000);
       fs.utimesSync(file, later, later);
     };
-    const setLevel = (account, bookLevel, season) => editProfile(account, (profile) => {
+    const setLevel = (account, bookLevel, bookXp, season) => editProfile(account, (profile) => {
       profile.stats.attributes.season_num = season;
       profile.stats.attributes.book_level = bookLevel;
+      profile.stats.attributes.book_xp = bookXp;
     });
-    for (const [account, bookLevel, season] of [[player, 74, 11], [friend, 42, 11], [past, 33, 10], [recall, 33, 10]]) {
+    for (const [account, bookLevel, bookXp, season] of [[player, 74, 0, 11], [friend, 42, 20000, 11], [past, 33, 0, 10], [recall, 33, 0, 10]]) {
       assert.equal((await call("POST", `/fortnite/api/game/v2/profile/${account.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, account.token, {})).status, 200);
-      setLevel(account, bookLevel, season);
+      setLevel(account, bookLevel, bookXp, season);
     }
     // A Season 10 profile that has played Season 11: the season keeps its own tier in coreSeasons (book_level beside
     // the season's level and xp, profiles/seasons.js).
     editProfile(recall, (profile) => {
       profile.coreSeasons ??= {};
-      profile.coreSeasons[11] = { level: 30, xp: 0, seasonXp: 0, numWins: 0, book_level: 51, book_xp: 0,
+      profile.coreSeasons[11] = { level: 30, xp: 0, seasonXp: 0, numWins: 0, book_level: 51, book_xp: 79999,
         book_purchased: false, season_match_boost: 0, season_friend_match_boost: 0 };
     });
 
@@ -410,10 +413,10 @@ test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass t
         stats: ["s11_social_bp_level"] });
     assert.equal(query.status, 200);
     assert.deepEqual(query.body.map(({ accountId, stats }) => [accountId, stats]), [
-      [player.accountId, { s11_social_bp_level: 74 }],
-      [friend.accountId, { s11_social_bp_level: 42 }],
+      [player.accountId, { s11_social_bp_level: 7400 }],
+      [friend.accountId, { s11_social_bp_level: 4225 }],
       [past.accountId, {}],
-      [recall.accountId, { s11_social_bp_level: 51 }],
+      [recall.accountId, { s11_social_bp_level: 5199 }],
       [quiet.accountId, {}]
     ]);
 
@@ -432,18 +435,18 @@ test("11.20's Battle Pass friend leaderboard answers each friend's Battle Pass t
     const stored = fs.readFileSync(friendFile);
     const again = await call("POST", "/fortnite/api/statsv2/query", player.token,
       { owners: [friend.accountId], stats: ["s11_social_bp_level"] });
-    assert.deepEqual(again.body[0].stats, { s11_social_bp_level: 42 });
+    assert.deepEqual(again.body[0].stats, { s11_social_bp_level: 4225 });
     assert.ok(fs.readFileSync(friendFile).equals(stored), "answering the tier wrote the friend's profile");
 
-    // A profile that holds 0 for the tier (the Battle Pass starts at 1) still answers a tier, 1: the screen draws 0 as
-    // no level at all.
+    // A profile that holds 0 for the tier (the Battle Pass starts at 1) still answers tier 1: the screen draws 0 as no
+    // level at all.
     editProfile(past, (profile) => {
       profile.stats.attributes.season_num = 11;
       profile.stats.attributes.book_level = 0;
     });
     const zero = await call("POST", "/fortnite/api/statsv2/query", player.token,
       { owners: [past.accountId], stats: ["s11_social_bp_level"] });
-    assert.deepEqual(zero.body[0].stats, { s11_social_bp_level: 1 });
+    assert.deepEqual(zero.body[0].stats, { s11_social_bp_level: 100 });
   } finally {
     backend.close();
   }

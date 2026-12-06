@@ -4,6 +4,7 @@ import { requireAuth } from "../../accounts/auth.js";
 import { isServerAccountName } from "../../accounts/password.js";
 import { sendError } from "../../errors.js";
 import { playlistNameOfId } from "../../events/ltms.js";
+import { athenaSeason } from "../../gamedata/athena.js";
 import { profileSeason, seasonNumber } from "../../profiles/seasons.js";
 import { isTimeStat, windowEnd, windows } from "../../stats/store.js";
 import { allowsHosting, defaultHostingIps, requestAddress } from "../../network.js";
@@ -122,7 +123,22 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
   // client's own Battle Pass shows (profiles/seasons.js); a profile in another season keeps the season's record in
   // coreSeasons (book_level beside the season's level and xp), and an account with no profile has no tier there, as
   // Epic's stat was absent for it (the client then shows no row).
+  // The stat is the tier times 100 plus the percent into the next tier, not the tier: the screen's row
+  // (UFortBattlePassScreen's leaderboard, 11.20 sub_FFFF80094CB03310) draws (int)(value * 0.01) as the level and the
+  // rest as the progress bar, as the player's own row draws book_level and book_xp / GetXpToNextLevel(book) (the
+  // BookXpCurve row; 0.5 when the row has none). A bare tier, 27, drew level 0 (Core-Backend #488).
   const socialBookLevel = /^s(\d+)_social_bp_level$/;
+  function socialBookLevelValue(record, season) {
+    // A whole tier from 1 (profiles/seasons.js): a stored 0 or a string from an old profile still answers a tier.
+    const stored = Math.trunc(Number(record.book_level));
+    const tier = Number.isFinite(stored) ? Math.max(stored, 1) : 1;
+    // The curve is the requesting build's season's; another season's tier is answered without its progress.
+    const curve = athenaSeason();
+    const row = curve?.seasonNumber === season ? curve.bookLevels?.find((entry) => entry.level === tier) : undefined;
+    const xp = Number(record.book_xp);
+    const percent = row?.xpToNextLevel > 0 && xp > 0 ? Math.min(99, Math.floor((100 * xp) / row.xpToNextLevel)) : 0;
+    return tier * 100 + percent;
+  }
 
   // The recorded career stats in v2 names, and the ones the gameservers uploaded, limited to the names asked for when
   // requested is given.
@@ -148,12 +164,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
       for (const statName of socialNames) {
         const season = Number(socialBookLevel.exec(statName)[1]);
         const record = profileSeason(athena) === season ? athena.stats.attributes : athena.coreSeasons?.[season];
-        if (record) {
-          // A whole number from 1 (profiles/seasons.js): a stored 0 or a string from an old profile still answers a
-          // tier, never 0, which the screen draws as no level.
-          const tier = Math.trunc(Number(record.book_level));
-          answer[statName] = Number.isFinite(tier) ? Math.max(tier, 1) : 1;
-        }
+        if (record) answer[statName] = socialBookLevelValue(record, season);
       }
     }
     return answer;
