@@ -55,6 +55,15 @@ test("a refresh token can be used once", async () => {
 
     const reused = await requestToken(backend.port, { grant_type: "refresh_token", refresh_token: login.body.refresh_token });
     assert.equal(reused.status, 400);
+    // Epic's answer for a refresh token it doesn't know: the mobile client drops its saved login on this errorCode.
+    assert.equal(reused.body.errorCode, "errors.com.epicgames.account.auth_token.invalid_refresh_token");
+    assert.equal(reused.body.errorMessage, `Sorry the refresh token '${login.body.refresh_token}' is invalid`);
+    assert.deepEqual(reused.body.messageVars, [login.body.refresh_token]);
+    assert.equal(reused.body.numericErrorCode, 18036);
+    assert.equal(reused.body.originatingService, "com.epicgames.account.public");
+    assert.equal(reused.body.intent, "prod");
+    assert.equal(reused.body.error, "invalid_grant");
+    assert.equal(reused.body.error_description, reused.body.errorMessage);
   } finally {
     backend.close();
   }

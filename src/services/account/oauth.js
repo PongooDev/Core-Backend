@@ -47,6 +47,20 @@ function invalidGrant(res, message) {
   sendError(res, 400, "errors.com.epicgames.account.oauth.invalid_grant", message);
 }
 
+// Epic's account service answer for a refresh token it doesn't know (expired, used or never issued). The client's own strings
+// hold this errorCode (8.51 exe: errors.com.epicgames.account.auth_token.invalid_refresh_token); a mobile client that sees it
+// drops its saved credentials and shows its login (Core-Backend #491) instead of "can't connect to Epic Games services".
+function invalidRefreshToken(res, token) {
+  const message = `Sorry the refresh token '${token}' is invalid`;
+  sendError(res, 400, "errors.com.epicgames.account.auth_token.invalid_refresh_token", message, [token], {
+    numericErrorCode: 18036,
+    originatingService: "com.epicgames.account.public",
+    intent: "prod",
+    error_description: message,
+    error: "invalid_grant",
+  });
+}
+
 // A server account (CoreServer{n}, Server{n}, CoreServer-<PC>-{n}) or the DedicatedServer client logs in without a password, and the
 // DedicatedServer client's token acts for any player: only for this PC and the Trusted Hosting IPs (Core-Backend #125,
 // network.js allowsHosting), by the request's address (requestAddress). The client's id and secret are no proof: they are in
@@ -214,11 +228,12 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
       }
 
       case "refresh_token": {
-        const entry = tokens.useRefreshToken(String(body.refresh_token ?? ""));
+        const refreshToken = String(body.refresh_token ?? "");
+        const entry = tokens.useRefreshToken(refreshToken);
         const account = entry && accounts.get(entry.accountId);
         if (!account) {
           logRefusal(req, clientId, "the refresh token is unknown or expired");
-          return invalidGrant(res, "Invalid or expired refresh token");
+          return invalidRefreshToken(res, refreshToken);
         }
         if (!isServerAccountName(account.displayName) && refusesBuild(res, settings, account.displayName)) return;
         if (isServerAccountName(account.displayName)) {

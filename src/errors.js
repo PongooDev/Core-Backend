@@ -1,7 +1,9 @@
 // messageVars: the error's arguments, as Epic's services sent them (the gifting screen reads a gift's refused receivers
 // from them: store/gifting.js).
-export function sendError(res, status, errorCode, errorMessage, messageVars) {
-  res.status(status).json({ errorCode, errorMessage, ...(Array.isArray(messageVars) ? { messageVars } : {}) });
+// extraFields: the rest of the body, for services that sent more than the common four (numericErrorCode, originatingService,
+// intent, and the OAuth error/error_description pair: account's oauth/token).
+export function sendError(res, status, errorCode, errorMessage, messageVars, extraFields) {
+  res.status(status).json({ errorCode, errorMessage, ...(Array.isArray(messageVars) ? { messageVars } : {}), ...extraFields });
 }
 
 export function notFound(res, url) {
