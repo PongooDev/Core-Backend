@@ -463,7 +463,9 @@ test("the tournament playlists: 4.2's Solo Showdown and 6.10's three, the in-gam
       // Season 9's (#442, tests/arena-season9.test.js), the same three playlists.
       ["tournamentS9Solo", 58082, true], ["tournamentS9Duos", 58083, true], ["tournamentS9Squads", 58084, true],
       // Season X's (#465, tests/tournaments-seasonx.test.js), the same three and 10.10's Trios.
-      ["tournamentS10Solo", 58082, true], ["tournamentS10Duos", 58083, true], ["tournamentS10Squads", 58084, true], ["tournamentS10Trios", 58085, true]]);
+      ["tournamentS10Solo", 58082, true], ["tournamentS10Duos", 58083, true], ["tournamentS10Squads", 58084, true], ["tournamentS10Trios", 58085, true],
+      // Chapter 2 Season 1's (#487, tests/tournaments-season11.test.js), the same four.
+      ["tournamentS11Solo", 58082, true], ["tournamentS11Duos", 58083, true], ["tournamentS11Squads", 58084, true], ["tournamentS11Trios", 58085, true]]);
   const dir = tempDir();
   try {
     const store = createTournamentStore(dir);
@@ -843,7 +845,8 @@ test("a 6.10 client's Events tab end to end: the empty list, an admin's event li
           ["iceStormShowSolo", true], ["iceStormShowDuos", true], ["iceStormShowSquads", true],
           ["tournamentS8Solo", true], ["tournamentS8Duos", true], ["tournamentS8Squads", true],
           ["tournamentS9Solo", true], ["tournamentS9Duos", true], ["tournamentS9Squads", true],
-          ["tournamentS10Solo", true], ["tournamentS10Duos", true], ["tournamentS10Squads", true], ["tournamentS10Trios", true]]);
+          ["tournamentS10Solo", true], ["tournamentS10Duos", true], ["tournamentS10Squads", true], ["tournamentS10Trios", true],
+          ["tournamentS11Solo", true], ["tournamentS11Duos", true], ["tournamentS11Squads", true], ["tournamentS11Trios", true]]);
       const listed = (await list()).body;
       assert.deepEqual(listed.eventTournaments.map(({ tournamentId, displayDataId }) => [tournamentId, displayDataId]), [[eventId, eventId]]);
       assert.equal(listed.eventTournaments[0].eventWindows[0].eventData.playlistId, "Playlist_Showdown_Solo");

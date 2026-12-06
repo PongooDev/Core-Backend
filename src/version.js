@@ -24,6 +24,16 @@ function gitDirectory() {
   return pointer.startsWith("gitdir:") ? path.resolve(root, pointer.slice("gitdir:".length).trim()) : null;
 }
 
+// A worktree's own git directory holds only its HEAD; the branches and packed-refs are in the main one, which its
+// commondir file names (relative to the worktree's directory).
+function commonDirectory(git) {
+  try {
+    return path.resolve(git, fs.readFileSync(path.join(git, "commondir"), "utf8").trim());
+  } catch {
+    return git;
+  }
+}
+
 function headCommit() {
   try {
     const git = gitDirectory();
@@ -32,11 +42,12 @@ function headCommit() {
     const ref = head.startsWith("ref: ") ? head.slice(5) : null;
     let hash = head;
     if (ref) {
+      const common = commonDirectory(git);
       try {
-        hash = fs.readFileSync(path.join(git, ref), "utf8");
+        hash = fs.readFileSync(path.join(common, ref), "utf8");
       } catch {
         // A packed ref (git gc): "<hash> <ref>" among packed-refs' lines.
-        hash = fs.readFileSync(path.join(git, "packed-refs"), "utf8").split("\n")
+        hash = fs.readFileSync(path.join(common, "packed-refs"), "utf8").split("\n")
           .find((line) => line.endsWith(` ${ref}`))?.split(" ")[0] ?? "";
       }
     }

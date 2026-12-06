@@ -9,6 +9,7 @@ import { listen } from "../src/listen.js";
 import { createSessionStore, sessionJson } from "../src/matchmaking/sessions.js";
 import { createNetwork, httpsProxied, isPrivate, lanAddresses, requestHost, sentToHost, validPublicAddress, viaHttpProxy } from "../src/network.js";
 import { createServer } from "../src/server.js";
+import { coreCommit } from "../src/version.js";
 import { get, post, startBackend } from "./helpers.js";
 
 const tempDir = () => fs.mkdtempSync(path.join(os.tmpdir(), "core-network-"));
@@ -207,7 +208,7 @@ test("other machines are let in only while remote access is on, and dropped when
     const port = await listen(server, server.network, 0);
     const status = await fetch(`http://${lan}:${port}/core/api/status`);
     // With the Server Regions, which a launcher hosting for this backend from another PC gives its servers (Core-Launcher #8).
-    assert.deepEqual(await status.json(), { name: "Core-Backend", version: JSON.parse(fs.readFileSync("package.json", "utf8")).version, serverRegions: [] });
+    assert.deepEqual(await status.json(), { name: "Core-Backend", version: JSON.parse(fs.readFileSync("package.json", "utf8")).version, commit: coreCommit, serverRegions: [] });
     // The admin panel and the launcher's API stay on this PC.
     assert.equal((await fetch(`http://${lan}:${port}/admin/api/network`)).status, 403);
     assert.equal((await fetch(`http://${lan}:${port}/core/api/sessions`)).status, 403);
