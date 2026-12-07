@@ -63,9 +63,9 @@ test("every event flag of Season 4's paks is in the catalog, in a group", () => 
     "Season10_UrgentMission_8", "LTE_BlackMonday",
     // and 10.40's two more, the Out of Time Challenges and the Zone Wars Challenges.
     "Season10_UrgentMission_9", "Season10_UrgentMission_10", "LTE_S10_Overtime", "LTM_ZebraWallet",
-    // and 11.10's Fortnitemares 2019 and Creative Curse, and 11.30's Star Wars Challenges and their feats, and 11.31's Winterfest.
+    // and 11.10's Fortnitemares 2019 and Creative Curse, and 11.30's Star Wars Challenges and their feats, and 11.31's Winterfest, and 11.50's Love and War.
     "LTE_Fortnitemares2019", "LTM_Hyena", "LTE_Galileo", "LTE_Galileo_Feats", "LTE_WinterFest", "Winterfest.Tree", "LTE_Winterfest2019",
-    "LTE_CoinCollectXP"].map((name) => `EventFlag.${name}`)
+    "LTE_CoinCollectXP", "LTM_Sourdropper"].map((name) => `EventFlag.${name}`)
     // and that scripting's POI0 and POI1, which aren't EventFlag.* (events/events.js islandPoi), 7.10's decor's TopSecret
     // (CL-4667333's server-assets pak, events/holidaydecor.js) and 6.21's island decor's HW_01 to HW_08 (its client map
     // levels' BP_CalendarProps, events/holidaydecor.js), and 11.21's Risky Reels works' BP_CalendarDynamicPOISelect keys and
