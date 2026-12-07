@@ -49,6 +49,11 @@ test("only Epic's image CDN and the admin's picture hosts are tunnelled, each on
   assert.ok(isImageHost("fortnite-vod.akamaized.net:443"));
   assert.equal(isImageHost("fortnite-vod.akamaized.net:80"), false);
   assert.equal(isImageHost("other.akamaized.net:443"), false);
+  // Epic's static asset bucket under its S3 name: 11.30/11.31's Creative hub rift pictures (CoreV2 #977). Only that bucket.
+  assert.ok(isImageHost("static-assets-prod.s3.amazonaws.com:443"));
+  assert.equal(isImageHost("static-assets-prod.s3.amazonaws.com:80"), false);
+  assert.equal(isImageHost("other-bucket.s3.amazonaws.com:443"), false);
+  assert.equal(isImageHost("s3.amazonaws.com:443"), false);
 
   const settings = {
     playlistImages: { Playlist_DefaultSolo: "https://pics.example.com/solo.png", Playlist_DefaultDuo: "http://old.example.org:8080/duo.png",
@@ -61,7 +66,7 @@ test("only Epic's image CDN and the admin's picture hosts are tunnelled, each on
   assert.equal(isImageHost("pics.example.com:80", settings), false);
   assert.equal(isImageHost("other.example.com:443", settings), false);
   assert.ok(isImageHost("pics.example.com:443", {}, { playlistImages: settings.playlistImages }), "config.json's too");
-  assert.equal(imageHosts(settings).size, 5);
+  assert.equal(imageHosts(settings).size, 6);
 
   // Never Epic's API hosts (the backend's own), this PC or its network.
   for (const url of ["https://fortnite-public-service-prod11.ol.epicgames.com/a.png", "http://127.0.0.1:5595/a.png", "http://localhost/a.png",

@@ -11,7 +11,15 @@ import { storedImageName } from "./images.js";
 // the backend is no open proxy. They are Epic's image CDN, which serves Epic's own tile and news pictures, and the hosts
 // of the pictures the admin panel set (the mode select tiles' and the lobby news'), each on its URL's own port. Epic's
 // API hosts (epicgames.com, epicgames.net) stay the backend's, and nothing on this PC or its network is reached this way.
-export const epicImageHosts = ["cdn2.unrealengine.com"];
+// static-assets-prod.s3.amazonaws.com is Epic's static asset bucket under its S3 name (CoreV2 #977): the same files as
+// static-assets-prod.epicgames.com (staticassets.js; checked 2026-12-07, byte-identical answers on both names). 11.30's and
+// 11.31's Creative hub (CP_Island_GroupMaster_BR_Portals, BGA_IslandPortal_26/27/28/30 OverrideImageURL) name four of its
+// five Battle Royale rift pictures there (dirtyDocksSnowy, frenzyFarmSnowy, hollyHedgesSnowy, craggyCliffsSnowy; the fifth,
+// mistyMeadowsSnowy, is on the epicgames.com name). It is no Epic API host, so proxy.js answered its CONNECT with the
+// backend's own certificate, the client's libcurl refused it (error 60, "unable to get local issuer certificate") and
+// the rifts logged "Failed to download thumbnail image. Connection failed." Tunnelled, the game gets Amazon's own
+// certificate and Epic's picture, as on Epic's servers.
+export const epicImageHosts = ["cdn2.unrealengine.com", "static-assets-prod.s3.amazonaws.com"];
 
 // Epic's video CDN (Core-Backend #494). The lobby's videos (the Battle Pass and season cinematics on 11.21; any build
 // whose video player streams by vuid) are fetched as https://fortnite-vod.akamaized.net/<vuid>/master.blurl, then master.json, and
