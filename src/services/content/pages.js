@@ -1,5 +1,6 @@
 import { serveShowdownImage, showdownImagePath, showdownImagesFor, tournamentInformationFor } from "../../tournaments/showdown.js";
 import { arenaTournamentInformation, hasArena } from "../../tournaments/arena.js";
+import crypto from "node:crypto";
 import express from "express";
 import { inBuild } from "../../builds/context.js";
 import { getBuild, versionOf } from "../../builds/detect.js";
@@ -174,6 +175,30 @@ export const newsMessagesBuild = 3757339;
 
 const readsNewsMessages = (changelist) => /^\d+$/.test(changelist ?? "") && Number(changelist) >= newsMessagesBuild;
 
+// 11.30 (CL-10708866) replaces the lobby's news tab with the message of the day screen, UFortAthenaMOTDWidget (FAthenaNewsEntry
+// and the AthenaMOTD widgets are first in 11.30's SDK; 11.21's has neither, and 11.21's exe has no "motds"). It reads the same
+// battleroyalenews section, from news.motds[] instead of messages[] (11.31 CL-10800459: UCMSContext::GetLatestNews(bMotd)
+// 0x7FF6BCBB85C0 takes motds, region_motds and platform_motds when the widget asks with bMotd, else messages, region_messages
+// and platform_messages; the section name is the static "battleroyalenews", 0x7FF6B8F58B50). Each entry goes through
+// 0x7FF6BCBB5690: id, title, body, image, tileImage, adSpace, spotlight, playlistId, hidden, subgame, darkColorHex,
+// lightColorHex, sortingPriority (100 when absent, 0x7FF6BCB8EC30), the offer, website and video fields, and entryType, a name
+// of EAthenaNewsEntryType (Text, Item, RMTItem, Website, NavigateToTab; 11.31 adds SmallNews and STWUpsell). The screen is on
+// by default: UFortRuntimeOptions' constructor (0x7FF6BABFC000) sets bShowMOTDNews, bShowMOTDInLobby and
+// bMOTDSameNewsForCreative, so Creative's lobby reads this section too. The old news panel (0x7FF6BCC4C290) still reads
+// messages[], so both are served. The page key "battleroyalenewsv2" is in no exe through 11.40 (11.21, 11.31, 11.40 checked).
+// Text entries only: the panel's message is the one tile, its picture both the screen's image and the tile's tileImage. 🟡 Its
+// id is Core's (Epic's were their CMS ids): it follows the message's text and picture, so an edited message is a new one.
+// _type is the one Epic's later pages give these entries; the client doesn't read it.
+export const motdNewsBuild = 10708866;
+
+const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(changelist) >= motdNewsBuild;
+
+function motdOf({ title, body, image }) {
+  const id = `CoreNews-${crypto.createHash("sha1").update(JSON.stringify([title, body, image])).digest("hex").slice(0, 16)}`;
+  return { entryType: "Text", id, title, body, image, tileImage: image, hidden: false, spotlight: false, sortingPriority: 100,
+    _type: "CommonUI Simple Message MOTD" };
+}
+
 // The End's news (10.40): Epic's page on the event's day (the Wayback Machine's capture of fortnite-game, 13 October 2019
 // 19:11 UTC; battleroyalenews lastModified 2019-10-13T14:16:25.106Z) leads with "The End Is Near" ("Today.", the
 // battleroyalenews/v10411 Tease3 picture; on Epic's CDN, checked 2026-12-01: 200, image/jpeg, 121,426 bytes, its SHA-1 the
@@ -198,6 +223,21 @@ export function battleRoyaleNewsFor(news, changelist, imageOrigin = undefined, n
 }
 
 function battleRoyaleNewsOf(news, changelist, imageOrigin) {
+  const own = battleRoyaleMessagesOf(news, changelist, imageOrigin);
+  if (!readsMotds(changelist)) return own;
+  return {
+    news: { ...own.news, motds: own.news.messages.map(motdOf), region_motds: [], platform_motds: [] },
+    // 🟡 The section's own CMS fields as Epic's pages carry them (the client reads none of them here); the dates are 11.30's
+    // release, as no copy of Epic's December 2019 page was found.
+    _title: "battleroyalenews",
+    _noIndex: false,
+    _activeDate: "2019-12-10T08:00:00.000Z",
+    lastModified: "2019-12-10T08:00:00.000Z",
+    _locale: "en-US"
+  };
+}
+
+function battleRoyaleMessagesOf(news, changelist, imageOrigin) {
   if (!news) {
     if (readsNewsMessages(changelist)) {
       return { news: { messages: [], region_messages: [], platform_messages: [] } };

@@ -519,3 +519,61 @@ test("the admin news API states the news picture's size in each build range, rea
     backend.close();
   }
 });
+
+test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news.motds[] beside messages[], from the panel's news", async () => {
+  const backend = await startBackend();
+  try {
+    // 11.21 (CL-10481509) has no MOTD screen: messages[] alone, as before.
+    const news1121 = (await pageFor(backend.port, "10481509")).body.battleRoyaleNews;
+    assert.deepEqual(news1121, { news: { messages: [{ title: "Battle Royale - 11.21", body: "Welcome to Battle Royale on Core!", image: "" }],
+      region_messages: [], platform_messages: [] } });
+
+    // 11.30 (CL-10708866), 11.31 (CL-10800459) and 11.40 (CL-11039906) read news.motds[] (UFortAthenaMOTDWidget) and still messages[].
+    const ids = new Set();
+    for (const [cl, version] of [["10708866", "11.30"], ["10800459", "11.31"], ["11039906", "11.40"]]) {
+      const section = (await pageFor(backend.port, cl)).body.battleRoyaleNews;
+      assert.equal(section._title, "battleroyalenews", cl);
+      assert.equal(section._locale, "en-US", cl);
+      assert.ok(!Number.isNaN(Date.parse(section.lastModified)), cl);
+      assert.ok(!Number.isNaN(Date.parse(section._activeDate)), cl);
+      assert.deepEqual(section.news.messages, [{ title: `Battle Royale - ${version}`, body: "Welcome to Battle Royale on Core!", image: "" }], cl);
+      assert.deepEqual(section.news.region_motds, [], cl);
+      assert.deepEqual(section.news.platform_motds, [], cl);
+      assert.equal(section.news.motds.length, 1, cl);
+      const [motd] = section.news.motds;
+      assert.match(motd.id, /^CoreNews-[0-9a-f]{16}$/, cl);
+      ids.add(motd.id);
+      assert.deepEqual({ ...motd, id: undefined }, { entryType: "Text", id: undefined, title: `Battle Royale - ${version}`,
+        body: "Welcome to Battle Royale on Core!", image: "", tileImage: "", hidden: false, spotlight: false, sortingPriority: 100,
+        _type: "CommonUI Simple Message MOTD" }, cl);
+    }
+    assert.equal(ids.size, 3);
+
+    // The panel's text and picture reach the tile, the picture in _images_; an edited message gets a new id.
+    const before = (await pageFor(backend.port, "10800459")).body.battleRoyaleNews.news.motds[0].id;
+    const uploaded = await upload(backend, png(1024, 512));
+    assert.equal(uploaded.status, 200);
+    await admin(backend, "/news", { battleRoyaleNews: { title: "Winterfest {version}", body: "Presents!", image: uploaded.body.image } });
+    const url = `http://127.0.0.1:${backend.port}${uploaded.body.image}`;
+    const page = (await pageFor(backend.port, "10800459")).body;
+    const [motd] = page.battleRoyaleNews.news.motds;
+    assert.equal(motd.title, "Winterfest 11.31");
+    assert.equal(motd.body, "Presents!");
+    assert.equal(motd.image, url);
+    assert.equal(motd.tileImage, url);
+    assert.notEqual(motd.id, before);
+    assert.equal((await pageFor(backend.port, "10800459")).body.battleRoyaleNews.news.motds[0].id, motd.id);
+    assert.ok(page._images_.includes(url));
+    assert.deepEqual(page.battleRoyaleNews.news.messages, [{ title: "Winterfest 11.31", body: "Presents!", image: url }]);
+
+    // The panel's switch turns both off.
+    await admin(backend, "/news", { battleRoyaleNewsEnabled: false });
+    const off = (await pageFor(backend.port, "10800459")).body.battleRoyaleNews.news;
+    assert.deepEqual(off.motds, []);
+    assert.deepEqual(off.messages, []);
+    // Older builds' shapes are unchanged by it.
+    assert.equal((await pageFor(backend.port, "9380822")).body.battleRoyaleNews.news.motds, undefined);
+  } finally {
+    backend.close();
+  }
+});
