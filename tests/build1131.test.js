@@ -80,6 +80,12 @@ test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges a
   assert.deepEqual(on("2019-12-20T00:00:00Z", season11({ winterfest1131: { mode: "off" } })), []);
   const flags = withConfig(season11(), () => winterfestFlagsNow(at("2019-12-20T00:00:00Z"), v1131));
   assert.equal(flags[lteWinterfest.toLowerCase()], "2019-12-18T14:00:00.000Z");
+  // A switch turned on serves its flag outside the dates, and another 11.31 switch (the crash sites) leaves Winterfest's
+  // alone: the athena login and the fireplace read these.
+  const switched = (overrides) => withConfig({ ...season11(), season4Flags: { overrides } }, () => winterfestFlagsNow(at("2020-02-01T00:00:00Z"), v1131));
+  assert.deepEqual(switched({ [lteCoinCollectXP]: "on", [lteWinterfest]: "on" }),
+    { [lteCoinCollectXP.toLowerCase()]: "2019-12-18T14:00:00.000Z", [lteWinterfest.toLowerCase()]: "2019-12-18T14:00:00.000Z" });
+  assert.deepEqual(switched({ "EventFlag.Gal_Crashes": "on" }), {});
   assert.equal(datedEvent("winterfest1131").challenges, "Season11_Schedule_Event_Winterfest");
   assert.deepEqual(eventCard("winterfest1131").ranges, [[10800459, 10800459]]);
   assert.ok(season4Flag(winterfestTree));

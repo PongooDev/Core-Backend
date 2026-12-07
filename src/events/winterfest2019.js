@@ -37,7 +37,7 @@ export function winterfestFlagsNow(now = new Date(), changelist = currentBuild()
   const entry = season4Flag(lteWinterfest);
   if (entry && onBuild(entry, changelist) && seasonalEventsOn()) {
     const { on } = season4Overrides(changelist, config);
-    for (const flag of on.filter((name) => entry.flags.some((held) => held.flag === name))) flags[flag.toLowerCase()] ??= winterfestOnSince;
+    for (const flag of on.filter((name) => entry.group.flags.some((held) => held.flag === name))) flags[flag.toLowerCase()] ??= winterfestOnSince;
   }
   return flags;
 }
