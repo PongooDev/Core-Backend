@@ -396,6 +396,21 @@ const galileoChallengesEnd = Date.parse("2019-12-23T14:00:00.000Z");
 // the frontend's holiday decor, the challenges and the XP coins all ran the whole event.
 const winterfestStart = Date.parse("2019-12-18T14:00:00.000Z");
 const winterfestEnd = Date.parse("2020-01-07T14:00:00.000Z");
+// 11.31's snow on the island (Athena/Apollo/Environments/Blueprints/BP_ApolloSnowSetup, its authority branch at BeginPlay): the
+// ground's snow by WSL0 (a light cover, 0.4), WSL1 (0.4 rising to 1 over its window), WSL2 (deep, 1) and WSL3 (melting, 1 to 0
+// over its window); the falling snow by WP1 (rising from 0, held at 0.4), WSFX2 (0.4 to 1 along FallingSnow_Curve) and WSFX3F
+// (1); none on a Galileo playlist. 🟡 The windows are the BP's own SnowTestDate proxy dates (what its editor preview steps
+// through), no served calendar of Epic's being recorded; they agree with the wiki's snow-covered island from Christmas Day.
+const winterfestSnowFalling = Date.parse("2019-12-10T04:00:00.000Z");
+const winterfestSnowCover = Date.parse("2019-12-12T04:00:00.000Z");
+const winterfestSnowHeavy = Date.parse("2019-12-21T04:00:00.000Z");
+const winterfestSnowDeepening = Date.parse("2019-12-24T16:00:00.000Z");
+const winterfestSnowDeep = Date.parse("2019-12-25T04:00:00.000Z");
+const winterfestSnowHeavyEnd = Date.parse("2019-12-25T03:59:00.000Z");
+const winterfestBlizzard = Date.parse("2019-12-26T03:04:00.000Z");
+const winterfestBlizzardEnd = Date.parse("2020-01-07T03:59:00.000Z");
+const winterfestSnowMelt = Date.parse("2020-01-07T04:00:00.000Z");
+const winterfestSnowMelted = Date.parse("2020-01-14T04:00:00.000Z");
 // 11.50's Love and War (events/loveandwar.js): the Fortnite Wiki's Love and War, "February 5th 2020" to "February 17th 2020", Update
 // v11.50's day. 🟡 The hours, 14:00 UTC (9 AM ET), as Winterfest's.
 export const loveAndWarStart = Date.parse("2020-02-05T14:00:00.000Z");
@@ -880,11 +895,18 @@ export const datedEvents = [
       step("challenges", "The Star Wars Challenges and their feats", [lteGalileo, galileoCalendarEvent, lteGalileoFeats, galileoFeatsCalendarEvent],
         galileoEventEnd, galileoChallengesEnd)
     ] },
-  { id: "winterfest1131", name: "Winterfest 2019 (11.31)", season: 11, flag: lteWinterfest, anchor: "lodge", parts: 1,
+  { id: "winterfest1131", name: "Winterfest 2019 (11.31)", season: 11, flag: lteWinterfest, anchor: "lodge", parts: 4,
     challenges: "Season11_Schedule_Event_Winterfest", steps: [
       step("lodge", "Winterfest: the Lodge and its presents, the challenges and the XP coins",
         [lteWinterfest, winterfestCalendarEvent, winterfestTree, holidayDeco, lteWinterfest2019, winterfest2019CalendarEvent, lteCoinCollectXP,
-          coinCollectXPCalendarEvent], winterfestStart, winterfestEnd)
+          coinCollectXPCalendarEvent], winterfestStart, winterfestEnd),
+      step("snowFalling", "Snow starts falling on the island", ["WP1"], winterfestSnowFalling, winterfestSnowHeavy),
+      step("snowCover", "A light snow cover on the island", ["WSL0"], winterfestSnowCover, winterfestSnowDeepening),
+      step("snowHeavy", "Heavier snowfall", ["WSFX2"], winterfestSnowHeavy, winterfestSnowHeavyEnd),
+      step("snowDeepening", "The snow deepens for Christmas", ["WSL1"], winterfestSnowDeepening, winterfestSnowDeep),
+      step("snowDeep", "The island under deep snow", ["WSL2"], winterfestSnowDeep, winterfestSnowMelt),
+      step("blizzard", "Snow falling at its heaviest", ["WSFX3F"], winterfestBlizzard, winterfestBlizzardEnd),
+      step("snowMelt", "The snow melts", ["WSL3"], winterfestSnowMelt, winterfestSnowMelted)
     ] },
   // 11.50's Love and War (events/loveandwar.js): the Search and Destroy challenges, and with them the Search and Destroy playlists'
   // Original dates (events/ltms.js).

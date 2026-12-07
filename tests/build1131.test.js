@@ -72,10 +72,22 @@ test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges a
   const on = (iso, config = season11(), build = v1131) => withConfig(config, () => (winterfestStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
   const all = [lteWinterfest, "CalendarEvent_Season11_WinterFest", winterfestTree, holidayDeco, lteWinterfest2019, "CalendarEvent_Season11_Winterfest2019",
     lteCoinCollectXP, "CalendarEvent_Season11_CoinCollectXP"].sort();
-  assert.deepEqual(on("2019-12-18T13:00:00Z"), []);
-  assert.deepEqual(on("2019-12-18T14:00:00Z"), all);
-  assert.deepEqual(on("2020-01-07T13:00:00Z"), all);
-  assert.deepEqual(on("2020-01-07T14:00:00Z"), []);
+  // The island's snow (BP_ApolloSnowSetup's calendar events) around it: falling from 10 December, deep from Christmas Day,
+  // melted by 14 January.
+  const snow = (...flags) => [...all, ...flags].sort();
+  assert.deepEqual(on("2019-12-09T12:00:00Z"), []);
+  assert.deepEqual(on("2019-12-11T12:00:00Z"), ["WP1"]);
+  assert.deepEqual(on("2019-12-18T13:00:00Z"), ["WP1", "WSL0"]);
+  assert.deepEqual(on("2019-12-18T14:00:00Z"), snow("WP1", "WSL0"));
+  assert.deepEqual(on("2019-12-22T12:00:00Z"), snow("WSFX2", "WSL0"));
+  assert.deepEqual(on("2019-12-24T20:00:00Z"), snow("WSFX2", "WSL1"));
+  assert.deepEqual(on("2019-12-25T12:00:00Z"), snow("WSL2"));
+  assert.deepEqual(on("2019-12-30T12:00:00Z"), snow("WSFX3F", "WSL2"));
+  assert.deepEqual(on("2020-01-07T13:00:00Z"), snow("WSL3"));
+  assert.deepEqual(on("2020-01-07T14:00:00Z"), ["WSL3"]);
+  assert.deepEqual(on("2020-01-14T04:00:00Z"), []);
+  const deepening = withConfig(season11(), () => winterfestStates(at("2019-12-24T20:00:00Z"), v1131)[0].events.find(({ eventType }) => eventType === "WSL1"));
+  assert.deepEqual([deepening.activeSince, deepening.activeUntil], ["2019-12-24T16:00:00.000Z", "2019-12-25T04:00:00.000Z"], "WSL1's ramp runs over its window");
   assert.deepEqual(on("2019-12-20T00:00:00Z", season11(), v1130), [], "11.30's paks have no Lodge");
   assert.deepEqual(on("2019-12-20T00:00:00Z", season11({ winterfest1131: { mode: "off" } })), []);
   const flags = withConfig(season11(), () => winterfestFlagsNow(at("2019-12-20T00:00:00Z"), v1131));
