@@ -143,9 +143,8 @@ function blackHoleWindows(windows, setting) {
 
 // Every black hole window around now, whether the admin's switch has it on or off.
 function blackHoleWindowsAround(now, changelist, config) {
-  if (Number(changelist) !== theEndBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
-  const setting = datedSettings(config).theEnd;
-  return blackHoleWindows(datedWindows(theEndEvent, setting, now.getTime(), seasonMoment(now, null, theEndEvent.season).getTime()), setting);
+  if (Number(changelist) !== theEndBuild) return [];
+  return blackHoleWindows(theEndWindowsAround(now, config), datedSettings(config).theEnd);
 }
 
 // The black hole's window holding now: {since, until (ms, Infinity: until turned off)}, or null.
@@ -167,4 +166,38 @@ export function theEndRuntimeOptions(changelist, now = new Date(), config = curr
   }
   const over = blackHoleWindowsAround(now, changelist, config).filter(({ since }) => since <= now.getTime()).map(({ event }) => event);
   return ["RockyRidgeMode=", `RockyRidgeFlags=${nightNightFrontendOff}${over.length ? Math.max(...over) / 1000 : ""}`];
+}
+
+// Save the World's end at The End (PongooDev/CoreV2#985). 10.40's AFortGameModePvE (0x...94498A80, at each zone's match
+// start) sets an FTimerManager timer for its BigBenPvE (+0x9F0, an FDateTime, Config) less the server's UTC now, give or
+// take a random BigBenPvEAdjust (+0x9F8), and logs "BigBenCheck: Now - %s, TargetTime - %s, Delta (with variance) - %s".
+// The timer (0x...94499780) sends every primary mission the "MissionForceSuccess" mission event
+// (AFortMission::HandleMissionEvent 0x...941244F0 sets it Succeeded), so the zone ends. 10.40's shipped DefaultGame.ini has
+// 2019.10.06-17.15.00: years past, the timer fires at once and every mission, the tutorial's too, was won ~0.6 s after
+// its world started, before the player was in (#985: "BigBenCheck: Now - 2026.12.07-18.46.23, TargetTime -
+// 2019.10.06-17.15.00", then "Leaving game because the game is over"). Only 10.40 has the member (Dumper-7 SDKs 3.0 to
+// 11.50). On Epic's service the time was still ahead; the hotfix sets it to The End on this backend's schedule: 🟡 the
+// event's start (NN0), the countdown's end, as no source records Epic's hotfixed value. The NN0 that holds now or comes
+// next, so the missions after an event (the black hole off, or the replay's next lap) play on; with none, FDateTime's last
+// second. The gameserver reads it from its own DefaultGame.ini hotfix, fetched at its start: a zone that starts later
+// times itself from the file it has.
+export const bigBenPvEClass = "/Script/FortniteGame.FortGameModePvE";
+export const bigBenNever = "9999.12.31-23.59.59";
+
+// FDateTime's ini form (FDateTime::ImportTextItem reads FDateTime::ToString's yyyy.mm.dd-hh.mm.ss), in UTC as the check's now.
+const iniDateTime = (ms) => new Date(ms).toISOString().slice(0, 19).replace(/-/g, ".").replace("T", "-").replace(/:/g, ".");
+
+// The DefaultGame.ini hotfix's [/Script/FortniteGame.FortGameModePvE] section on 10.40, "" elsewhere.
+export function theEndPvESection(changelist, now = new Date(), config = currentEventsConfig()) {
+  if (Number(changelist) !== theEndBuild) return "";
+  const nowMs = now.getTime();
+  const starts = theEndWindowsAround(now, config).filter(({ eventType, until }) => eventType === theEndShowFlag && until > nowMs).map(({ since }) => since);
+  const target = starts.length ? iniDateTime(Math.min(...starts)) : bigBenNever;
+  return [`[${bigBenPvEClass}]`, `BigBenPvE=${target}`, ""].join("\r\n");
+}
+
+// The End's windows around now, in the Automatic mode with the seasonal events on (as theEndStates).
+function theEndWindowsAround(now, config) {
+  if (!seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  return datedWindows(theEndEvent, datedSettings(config).theEnd, now.getTime(), seasonMoment(now, null, theEndEvent.season).getTime());
 }

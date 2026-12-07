@@ -30,7 +30,7 @@ import { giftingRuntimeOptions } from "../../store/gifting.js";
 import { hasUndo } from "../../store/refunds.js";
 import { showdownRuntimeOptions } from "../../tournaments/showdown.js";
 import { creativeRuntimeOptions } from "../links/islands.js";
-import { theEndRuntimeOptions } from "../../events/theend.js";
+import { theEndPvESection, theEndRuntimeOptions } from "../../events/theend.js";
 import { apolloIntroRuntimeOptions } from "../../events/apollointro.js";
 import { tutorialRuntimeOptions } from "../../events/tutorial.js";
 import { update1120Rows } from "../../events/update1120.js";
@@ -340,6 +340,8 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     ...wargamesGlobals(build)])
     + customKeySection(build)
     + forcedQueueSection(build) + chatSection(build) + textHotfixSection(build)
+    // 10.40's Save the World missions end at The End, not at the shipped 2019 date (events/theend.js theEndPvESection).
+    + theEndPvESection(build)
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),

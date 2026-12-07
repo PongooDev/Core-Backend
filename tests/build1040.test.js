@@ -22,7 +22,7 @@ import { hasLtm, isHeldLtm, ltmEventLock, ltmModes, ltmOn } from "../src/events/
 import { season4Flag } from "../src/events/season4flags.js";
 import { blackMonday1031States, mystery1030States, overtime1040States, pandora1020States, riftZonesStates, urgentMissionsStates,
   zoneWars1040States } from "../src/events/seasonx.js";
-import { lobbySeason10Night, theEndBlackHoleWindow, theEndFlagsNow, theEndRuntimeOptions, theEndStates } from "../src/events/theend.js";
+import { bigBenNever, lobbySeason10Night, theEndBlackHoleWindow, theEndFlagsNow, theEndPvESection, theEndRuntimeOptions, theEndStates } from "../src/events/theend.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -300,6 +300,45 @@ test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, n
   assert.deepEqual(scheduleEventPatch({ event: "theEnd", blackHole: "off" }), { patch: { theEndBlackHole: "off" } });
   assert.ok(scheduleEventPatch({ event: "theEnd", blackHole: "maybe" }).error);
   assert.ok(scheduleEventPatch({ event: "riftZones1040", blackHole: "off" }).error, "only The End's card has it");
+});
+
+test("Save the World's missions end at The End (CoreV2 #985): BigBenPvE is the backend's next event start, not 2019's", async () => {
+  const bigBen = (section) => section.split("\r\n").find((line) => line.startsWith("BigBenPvE="));
+  const iniDate = (date) => date.toISOString().slice(0, 19).replace(/-/g, ".").replace("T", "-").replace(/:/g, ".");
+  const event = datedEvent("theEnd");
+  const schedule = shiftedDatedSchedule(event, { startAt: "2026-11-29T23:00:00.000Z" });
+  withConfig({ ...seasonX, datedFlags: { theEnd: { mode: "custom", schedule } } }, () => {
+    const section = theEndPvESection(v1040, at("2026-11-29T12:00:00Z"));
+    assert.ok(section.startsWith("[/Script/FortniteGame.FortGameModePvE]\r\n"));
+    // Before and during the event: its start; after it, nothing more to end at.
+    assert.equal(bigBen(section), "BigBenPvE=2026.11.29-23.00.00");
+    assert.equal(bigBen(theEndPvESection(v1040, at("2026-11-29T23:02:00Z"))), "BigBenPvE=2026.11.29-23.00.00");
+    assert.equal(bigBen(theEndPvESection(v1040, at("2026-11-29T23:06:00Z"))), `BigBenPvE=${bigBenNever}`);
+  });
+  // On Epic's dates: the replay lap's 13 October, 18:00 UTC, then the next lap's once it has passed.
+  withConfig(seasonX, () => {
+    const lap = iniDate(nextLap("2019-10-13T18:00:00Z"));
+    assert.equal(bigBen(theEndPvESection(v1040, nextLap("2019-10-01T00:00:00Z"))), `BigBenPvE=${lap}`);
+    const after = bigBen(theEndPvESection(v1040, nextLap("2019-10-14T00:00:00Z")));
+    assert.ok(after > `BigBenPvE=${lap}` && after !== `BigBenPvE=${bigBenNever}`, after);
+  });
+  // The seasonal events off: never.
+  withConfig({ mode: "off" }, () => assert.equal(bigBen(theEndPvESection(v1040, at("2026-11-29T12:00:00Z"))), `BigBenPvE=${bigBenNever}`));
+  assert.equal(theEndPvESection(v1031, at("2026-11-29T12:00:00Z")), "", "only 10.40 has BigBenPvE");
+  // Served in 10.40's DefaultGame.ini hotfix, which the gameserver reads too.
+  const backend = await startBackend();
+  try {
+    const { token } = await userLogin(backend.port, "BigBen1040");
+    const game = async (build, version) => String((await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini",
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10`, Authorization: `bearer ${token}` } })).body).split("\r\n");
+    const lines = await game(v1040, "10.40");
+    const section = lines.indexOf("[/Script/FortniteGame.FortGameModePvE]");
+    assert.ok(section >= 0);
+    assert.match(lines[section + 1], /^BigBenPvE=\d{4}\.\d{2}\.\d{2}-\d{2}\.\d{2}\.\d{2}$/);
+    assert.equal((await game(v1031, "10.31")).includes("[/Script/FortniteGame.FortGameModePvE]"), false);
+  } finally {
+    await backend.close();
+  }
 });
 
 test("The End in the lobby (#485): a running lobby hears of a Start now within a minute, its level with it, and keeps it after the event", async () => {
