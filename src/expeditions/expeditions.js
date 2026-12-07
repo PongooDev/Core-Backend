@@ -31,8 +31,14 @@ import { hasUnlocked, unlockedTags } from "../profiles/unlocks.js";
 // rounded down, as every expedition Epic's servers handed out had it (so the chance shown is about rating / target;
 // issue #30: Core used to put the minimum TierFactor percent below the target, so the chance jumped from 0 to 100%);
 // the criteria (CriteriaRequirementsLootTier Expeditions_Criteria_T0N) are drawn from the
-// class rows of the tier's rarities; no Cert asset raises the ExpeditionSquad<N>_Power attribute, so it counts as 0;
-// rewards are the recipe's packs, opened on collection.
+// class rows of the tier's rarities; rewards are the recipe's packs, opened on collection.
+// What the builds' data settles (accuracy pass, Area AQ, read from the 1.7.2, 11.40 and 11.50 paks): the squad power
+// attribute counts as 0 because Epic's ExpeditionMagnitudes curve table (Balance/DataTables, rows
+// ExpeditionSquad<One..Six>_Power_Small, levels 0-500) is 0 at every level in all three, and no node or effect raises it
+// otherwise. The criteria table (ExpeditionCriteriaRequirements: class 1.5, Rare 1.625, Epic 1.75, Legendary 2.0) is the
+// same in all three and in Cert. What no build ships: the Expeditions_Criteria_T01-T05 loot tier rows (how many criteria
+// a tier gives and from which rows), which Epic's servers held, so criteriaTiers below stays the labelled fallback.
+// The client's bonus-criteria widgets only show whatever expedition_criteria holds (no count limit that says more).
 const data = perBuild((read) => ({ expeditions: {}, recipes: {}, slots: {}, criteria: {}, ...read("expeditions", {}) }));
 
 const rarities = ["Handmade", "Ordinary", "Sturdy", "Quality", "Fine", "Elegant", "Masterwork", "Epic", "Badass", "Legendary"];
@@ -71,7 +77,7 @@ export function powerRange(definition) {
   return { min: minTargetPower(target), max: target };
 }
 
-// Core's criteria tiers (inferred): which rarities' class rows each Expeditions_Criteria_T0N draws from, and at most
+// Core's criteria tiers (inferred; Epic's server loot tier rows are in no readable build, see above): which rarities' class rows each Expeditions_Criteria_T0N draws from, and at most
 // how many criteria it gives.
 const criteriaTiers = {
   1: { rarities: [""], most: 1 },
