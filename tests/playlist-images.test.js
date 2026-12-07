@@ -149,11 +149,11 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
   // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
   // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one), nor
-  // 11.31's Battle Lab (Playlist_BattleLab).
+  // 11.31's Battle Lab (Playlist_BattleLab), nor 11.31's Winterfest One Shot Duos (Playlist_Low_Duos).
   assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_BattleLab",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
-    "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Music_Highest",
+    "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Low_Duos", "Playlist_Music_Highest",
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
@@ -397,7 +397,9 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   // Season X's tournaments' Trios (#465): its tiles are tournamentinformation's too.
   "Playlist_ShowdownTournament_Trios",
   // 10.00's Arena Trios: no tile of Epic's recorded.
-  "Playlist_ShowdownAlt_Trios"];
+  "Playlist_ShowdownAlt_Trios",
+  // 11.31's Winterfest One Shot Duos: no Duos tile of Epic's recorded (only Playlist_Low_Squads' BR_LTM_OneShot).
+  "Playlist_Low_Duos"];
 test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and Squads keep BR_LobbyTileArt; 8.51 and 10.00 as before (#478)", () => {
   for (const build of ["6337466", "6922310", "7609292"]) {
     assert.equal(epicPlaylistImageOf("Playlist_DefaultSolo", build), season9SoloTile, build);

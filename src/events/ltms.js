@@ -821,6 +821,13 @@ const build1140 = 11039906;
 // 11.20's, are unfinished copies); 🟡 which of the two is Cove isn't recorded, and the party-of-3 and Showdown copies aren't served.
 const build1150 = 11265652;
 const season11Window = [{ builds: [build11000, build1150], start: "2019-10-15", end: "2020-02-20" }];
+// Winterfest 2019's LTMs on 11.31 (below): the Fortnite Wiki's Winterfest 2019, a mode a day from 18 December 2019 ("each day
+// from December 18 to January 2, you'll be greeted with some of your favorite LTMs, including Wick's Bounty, Arsenal, and more",
+// Epic's post; the wiki's table runs to day 19, 5 January). Day n from 14:00 UTC of 17 December + n (events/datedflags.js
+// winterfest1131's start), for `days` days.
+const winterfest1131Start = Date.parse("2019-12-18T14:00:00Z");
+const winterfest1131Day = (day, days = 1) => [{ builds: [build1131, build1131], start: winterfest1131Start + (day - 1) * 86400000,
+  end: winterfest1131Start + (day - 1 + days) * 86400000 }];
 // Love and War's days (events/datedflags.js loveAndWar1150: 5 to 17 February 2020).
 const loveAndWar1150Window = [{ builds: [build1150, build1150], start: "2020-02-05", end: "2020-02-18" }];
 const arsenal1000Window = [{ builds: [build1000, build1040], start: "2019-08-06", end: "2019-08-14" }];
@@ -2066,7 +2073,38 @@ export const ltms = [
   // Core gameserver has run it yet.
   { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1150], seasons: [11],
     limitedTime: false, partyOnly: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
-    teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." }
+    teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." },
+  // 11.31's Winterfest 2019 modes (winterfest1131Day): each playlist is in 11.31's playlist dump with these ids and teams
+  // (events/buildplaylists.js), and every asset it names is in 11.31's Athena/Playlists or 11.40's paks. Off by default as 11.31's
+  // other LTMs; with Original dates on, each on its days of Chapter 2 Season 1's replay.
+  { id: "arsenalWinterfest1131", name: "Arsenal (Winterfest)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: [...winterfest1131Day(1), ...winterfest1131Day(7)], playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "16 Teams × 1", description: "Each elimination swaps your weapon for the next, weaker one; the first through every weapon wins: Winterfest's days 1 and 7 (Playlist_Gungame_Reverse, 11.31's, 16 players)." },
+  { id: "groundGameWinterfest1131", name: "Ground Game (Winterfest, Squads)", playlistId: 112, playlistName: "Playlist_Ground_Squads", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: [...winterfest1131Day(2), ...winterfest1131Day(9)],
+    teams: "100 Teams × 4", description: "Fewer building materials and less ammo can be carried: Winterfest's days 2 and 9 (Playlist_Ground_Squads, 11.31's)." },
+  { id: "oneShotWinterfest1131", name: "One Shot (Winterfest, Duos)", playlistId: 251, playlistName: "Playlist_Low_Duos", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: [...winterfest1131Day(3), ...winterfest1131Day(12)], playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "Low gravity, 50 health, sniper rifles only and Bandages the only healing: Winterfest's days 3 and 12 (Playlist_Low_Duos, 11.31's)." },
+  { id: "highExplosivesWinterfest1131", name: "High Explosives (Winterfest, Squads)", playlistId: 24, playlistName: "Playlist_HighExplosives_Squads", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: [...winterfest1131Day(4), ...winterfest1131Day(16)],
+    teams: "100 Teams × 4", description: "Explosive weapons only: Winterfest's days 4 and 16 (Playlist_HighExplosives_Squads, 11.31's)." },
+  { id: "solidGoldWinterfest1131", name: "Solid Gold (Winterfest, Squads)", playlistId: 27, playlistName: "Playlist_SolidGold_Squads", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: [...winterfest1131Day(5), ...winterfest1131Day(13)],
+    teams: "100 Teams × 4", description: "Every weapon Legendary: Winterfest's days 5 and 13 (Playlist_SolidGold_Squads, 11.31's)." },
+  { id: "sniperShootoutWinterfest1131", name: "Sniper Shootout (Winterfest, Duos)", playlistId: 40, playlistName: "Playlist_Snipers_Duos", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: [...winterfest1131Day(6), ...winterfest1131Day(14)],
+    teams: "100 Teams × 2", description: "Sniper rifles only: Winterfest's days 6 and 14 (Playlist_Snipers_Duos, 11.31's)." },
+  { id: "siphonWinterfest1131", name: "Siphon (Winterfest, Squads)", playlistId: 267, playlistName: "Playlist_Vamp_Squad", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: [...winterfest1131Day(8), ...winterfest1131Day(15)],
+    teams: "100 Teams × 4", description: "Eliminations restore health and shield: Winterfest's days 8 and 15 (Playlist_Vamp_Squad, 11.31's)." },
+  // Back in 11.30's paks (gone from 11.00's to 11.21's), with WaxModifierDefinition and the rest of Athena/Playlists/Wax.
+  { id: "wicksBountyWinterfest1131", name: "Wick's Bounty (Winterfest, Squads)", playlistId: 1004, playlistName: "Playlist_Wax_Squads", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: winterfest1131Day(10, 2), playlistTeams: { maxTeamCount: 72, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "72 Teams × 4", description: "Eliminations drop coins; the top teams by coins are hunted, respawning on: Winterfest's days 10 and 11 (Playlist_Wax_Squads, 11.31's)." },
+  { id: "solidGoldDuosWinterfest1131", name: "Solid Gold (Winterfest, Duos)", playlistId: 34, playlistName: "Playlist_SolidGold_Duos", eventFlag: null, builds: [build1131, build1131], seasons: [11],
+    original: winterfest1131Day(17, 3), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "Every weapon Legendary: Winterfest's days 17 to 19 (Playlist_SolidGold_Duos, 11.31's)." }
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));
@@ -2124,6 +2162,10 @@ export const isHeldLtm = (id, build) => {
 };
 // The build's own teams of such a playlist, by the build's PlaylistId, or null (matchmaking/service.js teamsOfPlaylist).
 export const heldPlaylistTeams = (playlistId, build) => heldOfId(playlistId, build)?.teams ?? null;
+// The build's own LTM's teams by its playlist id, where the entry gives its asset's (playlistTeams: 11.31's Winterfest Arsenal is 16
+// players, not Season X's 20), or null. Not a creator's island (they share id 35) nor a party-only mode.
+export const ownPlaylistTeams = (playlistId, build) => ltms.find((ltm) => ltm.playlistId === Number(playlistId) && ltm.playlistTeams
+  && !ltm.creativeIsland && !ltm.partyOnly && inRange(ltm.builds, build))?.playlistTeams ?? null;
 // Whether the build has the LTM: it is the build's own, or held from an earlier season (isHeldLtm).
 const onBuild = (ltm, build) => inRange(ltm.builds, build) || isHeldLtm(ltm.id, build);
 

@@ -12,13 +12,14 @@ import { activeEventFlags, configureEvents, dungeonsFlag, holidayDeco, lobbySeas
 import { frostnite2019WeekNow, season11Frostnite } from "../src/events/frostnite2019.js";
 import { galileo1130States, galileoChallengesFlagsNow, galileoLootRows } from "../src/events/galileo2019.js";
 import { season11WinterFest1 } from "../src/events/hollyjollyransom.js";
-import { ltms } from "../src/events/ltms.js";
+import { hasLtm, ltmOn, ltms } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { winterfestFlagsNow, winterfestStates } from "../src/events/winterfest2019.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { rewardKeysLeft } from "../src/profiles/rewardgraphs.js";
 import { configureItemShop } from "../src/store/itemshop.js";
+import { playlistTeamsOf, teamsOfPlaylist } from "../src/matchmaking/service.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.31 (CL-10800459, Update v11.31, 18 December 2019), Chapter 2 Season 1's eighth build, on its own data
@@ -75,14 +76,15 @@ test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges a
   // The island's snow (BP_ApolloSnowSetup's calendar events) around it: falling from 10 December, deep from Christmas Day,
   // melted by 14 January.
   const snow = (...flags) => [...all, ...flags].sort();
+  const unvault = (day) => `EventFlag.Unvaulting.Day${day}`;
   assert.deepEqual(on("2019-12-09T12:00:00Z"), []);
   assert.deepEqual(on("2019-12-11T12:00:00Z"), ["WP1"]);
   assert.deepEqual(on("2019-12-18T13:00:00Z"), ["WP1", "WSL0"]);
-  assert.deepEqual(on("2019-12-18T14:00:00Z"), snow("WP1", "WSL0"));
-  assert.deepEqual(on("2019-12-22T12:00:00Z"), snow("WSFX2", "WSL0"));
-  assert.deepEqual(on("2019-12-24T20:00:00Z"), snow("WSFX2", "WSL1"));
-  assert.deepEqual(on("2019-12-25T12:00:00Z"), snow("WSL2"));
-  assert.deepEqual(on("2019-12-30T12:00:00Z"), snow("WSFX3F", "WSL2"));
+  assert.deepEqual(on("2019-12-18T14:00:00Z"), snow("WP1", "WSL0", unvault(2)));
+  assert.deepEqual(on("2019-12-22T12:00:00Z"), snow("WSFX2", "WSL0", unvault(5)));
+  assert.deepEqual(on("2019-12-24T20:00:00Z"), snow("WSFX2", "WSL1", unvault(8)));
+  assert.deepEqual(on("2019-12-25T12:00:00Z"), snow("WSL2", unvault(8)));
+  assert.deepEqual(on("2019-12-30T12:00:00Z"), snow("WSFX3F", "WSL2", unvault(13)));
   assert.deepEqual(on("2020-01-07T13:00:00Z"), snow("WSL3"));
   assert.deepEqual(on("2020-01-07T14:00:00Z"), ["WSL3"]);
   assert.deepEqual(on("2020-01-14T04:00:00Z"), []);
@@ -101,6 +103,41 @@ test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges a
   assert.equal(datedEvent("winterfest1131").challenges, "Season11_Schedule_Event_Winterfest");
   assert.deepEqual(eventCard("winterfest1131").ranges, [[10800459, 10800459]]);
   assert.ok(season4Flag(winterfestTree));
+});
+
+test("Winterfest's unvaulted weapon of the day: EventFlag.Unvaulting.Day2 to Day20, 18 December 2019 to 6 January 2020", () => {
+  const unvaults = (iso, config = season11(), build = v1131) => withConfig(config, () => (winterfestStates(at(iso), build)[0]?.events ?? [])
+    .filter(({ eventType }) => eventType.startsWith("EventFlag.Unvaulting.")));
+  assert.deepEqual(unvaults("2019-12-17T20:00:00Z"), [], "Day1 (17 December) came before the event");
+  for (let day = 2; day <= 20; day += 1) {
+    const since = new Date(Date.parse("2019-12-18T14:00:00Z") + (day - 2) * 86400000);
+    const served = unvaults(new Date(since.getTime() + 3600000).toISOString());
+    assert.deepEqual(served.map(({ eventType, activeSince, activeUntil }) => [eventType, activeSince, activeUntil]),
+      [[`EventFlag.Unvaulting.Day${day}`, since.toISOString(), new Date(since.getTime() + 86400000).toISOString()]], `Day${day}`);
+  }
+  assert.deepEqual(unvaults("2020-01-06T15:00:00Z"), [], "Day21 (6 January) isn't served");
+  assert.deepEqual(unvaults("2019-12-20T00:00:00Z", season11(), v1130), [], "11.30 has no Winterfest");
+  assert.deepEqual(unvaults("2019-12-20T00:00:00Z", season11({ winterfest1131: { mode: "off" } })), []);
+});
+
+test("Winterfest's LTMs on 11.31, a mode a day by Original dates, off otherwise; their teams the 11.31 assets'", () => {
+  const days = [["arsenalWinterfest1131", [1, 7]], ["groundGameWinterfest1131", [2, 9]], ["oneShotWinterfest1131", [3, 12]],
+    ["highExplosivesWinterfest1131", [4, 16]], ["solidGoldWinterfest1131", [5, 13]], ["sniperShootoutWinterfest1131", [6, 14]],
+    ["siphonWinterfest1131", [8, 15]], ["wicksBountyWinterfest1131", [10, 11]], ["solidGoldDuosWinterfest1131", [17, 18, 19]]];
+  const on = (id, day, settings = { ltmOriginalDates: true }, build = v1131) => withConfig(season11(), () => inBuild(build, () =>
+    ltmOn(id, build, settings, new Date(Date.parse("2019-12-18T15:00:00Z") + (day - 1) * 86400000))));
+  for (const [id, own] of days) {
+    assert.equal(hasLtm(id, v1130), false, id);
+    for (let day = 0; day <= 20; day += 1) assert.equal(on(id, day), own.includes(day), `${id} day ${day}`);
+    assert.equal(on(id, own[0], {}), false, `${id}: off without Original dates`);
+    assert.equal(on(id, 30, { matchmakingModes: { [id]: true } }), true, `${id}: the admin's switch`);
+  }
+  // Each day has its one mode.
+  for (let day = 1; day <= 19; day += 1) assert.equal(days.filter(([id]) => on(id, day)).length, 1, `day ${day}`);
+  assert.deepEqual(teamsOfPlaylist(999, v1131), { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 }, "Arsenal: 16 players on 11.31");
+  assert.deepEqual(playlistTeamsOf("10800459:0:NAE:playlist_wax_squads", v1131), { maxTeamCount: 72, maxTeamSize: 4, maxSquadSize: 4 });
+  assert.deepEqual(teamsOfPlaylist(251, v1131), { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 });
+  assert.equal(teamsOfPlaylist(6635, v1131), null, "Battle Lab is party only");
 });
 
 test("11.31 keeps 11.30's lobby, intro, Dungeons, Holly Jolly Ransom, Frostnite, the Star Wars map and challenges; Battle Lab off until switched on", () => {

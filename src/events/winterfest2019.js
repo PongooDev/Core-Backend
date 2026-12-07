@@ -13,6 +13,9 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 //   quests unlock a day apart from the flag's activeSince (DaysFromEventStart 1 to 13);
 // - the XP coins (Season11_Schedule_Event_CoinCollect, EventFlag.LTE_CoinCollectXP; the coins on the island are the
 //   gameserver's).
+// - the unvaulted weapon of the day (Balance/ItemsForEventMapping's EventFlag.Unvaulting.Day2 to Day20, 18 December to 5 January,
+//   events/datedflags.js winterfestUnvaultDays): each flag is the named weight the loot gives its weapon while it is active (the
+//   gameserver's loot roll). The day's LTM is events/ltms.js's (winterfest1131Day).
 // The calendar serves them on Epic's days of Chapter 2 Season 1's replay (events/datedflags.js winterfest1131), the admin's
 // times or not at all; the switches always or never (events/season4flags.js). The schedules are granted while their flags are
 // on (profiles/athena.js settleEventSchedules), and the presents' graph too (settleRewardGraphs).

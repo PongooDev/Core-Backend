@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { heldPlaylistTeams, iceStormMatchBucket, ltmOfBucketPlaylist, ltms, playlistIdOfName } from "../events/ltms.js";
+import { heldPlaylistTeams, iceStormMatchBucket, ownPlaylistTeams, ltmOfBucketPlaylist, ltms, playlistIdOfName } from "../events/ltms.js";
 import { shootingTestPlaylist, shootingTestTeams } from "../events/shootingtest.js";
 import { log } from "../log.js";
 import { inIpRanges } from "../network.js";
@@ -588,6 +588,8 @@ export const teamsOfPlaylist = (playlistId, build = null) => {
   // Playlist_Final_12 is 103, 8 teams of 12, where 5.30 gave 103 to Score Royale Squads).
   const held = build === null ? null : heldPlaylistTeams(playlistId, build);
   if (held) return held;
+  const own = build === null ? null : ownPlaylistTeams(playlistId, build);
+  if (own) return own;
   if (Number(build) >= playlistTeams1110Build && playlistTeamsFrom1110[playlistId]) return playlistTeamsFrom1110[playlistId];
   if (Number(build) >= playlistTeams930Build && playlistTeamsFrom930[playlistId]) return playlistTeamsFrom930[playlistId];
   if (Number(build) >= playlistTeams921Build && playlistTeamsFrom921[playlistId]) return playlistTeamsFrom921[playlistId];

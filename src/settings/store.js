@@ -126,6 +126,9 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "tutorial",
   // 11.31's (CL-10800459) Battle Lab, off by default until a Core gameserver runs it (events/ltms.js).
   "battleLab",
+  // 11.31's Winterfest 2019 modes, off by default; by their days with Original dates on (events/ltms.js).
+  "arsenalWinterfest1131", "groundGameWinterfest1131", "oneShotWinterfest1131", "highExplosivesWinterfest1131", "solidGoldWinterfest1131",
+  "sniperShootoutWinterfest1131", "siphonWinterfest1131", "wicksBountyWinterfest1131", "solidGoldDuosWinterfest1131",
   // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,

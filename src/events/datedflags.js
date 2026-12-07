@@ -396,6 +396,16 @@ const galileoChallengesEnd = Date.parse("2019-12-23T14:00:00.000Z");
 // the frontend's holiday decor, the challenges and the XP coins all ran the whole event.
 const winterfestStart = Date.parse("2019-12-18T14:00:00.000Z");
 const winterfestEnd = Date.parse("2020-01-07T14:00:00.000Z");
+// Winterfest's daily unvaulted weapon: 11.31's Balance/ItemsForEventMapping names EventFlag.Unvaulting.Day1 to Day21, each the
+// named weight (FItemsForEventData's EventItemNamedWeight) of the weapon its loot takes while the flag is active (11.40's mapping is
+// empty). The Fortnite Wiki's Winterfest 2019 unvaults one a day for 19 days from 18 December (Day 1 the Double Barrel Shotgun ...
+// Day 19 the Tactical SMG). HYPEX's datamine of the mapping (Dexerto, 16 December 2019) lists 21 days from 17 December, the
+// Heavy Sniper first, the wiki's 19 from 18 December after it and the Boom Bow on 6 January, and the event started a day late
+// (Dexerto: "Dec 17: Heavy Sniper Rifle (skipped due to the launch delay)"), so Day<n> is 16 + n December: Day2 to Day20 are
+// served, 18 December to 5 January. 🟡 Day1 (17 December, before the event) and Day21 (6 January, past the wiki's last unvault)
+// aren't: the wiki records neither; the mapping itself (11.31's encrypted main pak) wasn't readable to confirm the order.
+const winterfestDayMs = 24 * 60 * 60 * 1000;
+const winterfestUnvaultDays = [2, 20];
 // 11.31's snow on the island (Athena/Apollo/Environments/Blueprints/BP_ApolloSnowSetup, its authority branch at BeginPlay): the
 // ground's snow by WSL0 (a light cover, 0.4), WSL1 (0.4 rising to 1 over its window), WSL2 (deep, 1) and WSL3 (melting, 1 to 0
 // over its window); the falling snow by WP1 (rising from 0, held at 0.4), WSFX2 (0.4 to 1 along FallingSnow_Curve) and WSFX3F
@@ -906,7 +916,10 @@ export const datedEvents = [
       step("snowDeepening", "The snow deepens for Christmas", ["WSL1"], winterfestSnowDeepening, winterfestSnowDeep),
       step("snowDeep", "The island under deep snow", ["WSL2"], winterfestSnowDeep, winterfestSnowMelt),
       step("blizzard", "Snow falling at its heaviest", ["WSFX3F"], winterfestBlizzard, winterfestBlizzardEnd),
-      step("snowMelt", "The snow melts", ["WSL3"], winterfestSnowMelt, winterfestSnowMelted)
+      step("snowMelt", "The snow melts", ["WSL3"], winterfestSnowMelt, winterfestSnowMelted),
+      ...Array.from({ length: winterfestUnvaultDays[1] - winterfestUnvaultDays[0] + 1 }, (_, index) => winterfestUnvaultDays[0] + index)
+        .map((day) => step(`unvault${day}`, `Day ${day - 1}'s unvaulted weapon (EventFlag.Unvaulting.Day${day})`, [unvaultingDay(day)],
+          winterfestStart + (day - 2) * winterfestDayMs, winterfestStart + (day - 1) * winterfestDayMs))
     ] },
   // 11.50's Love and War (events/loveandwar.js): the Search and Destroy challenges, and with them the Search and Destroy playlists'
   // Original dates (events/ltms.js).
