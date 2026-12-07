@@ -266,6 +266,11 @@ function outpostVouchers(tierGroupName, pool) {
 }
 // How many of a won mission's reward the player gets at the reward chest's level: the reward's quantity times the level
 // (🟡 Core-Backend #53), but a defense's zone Mini Llama pack (4.2, above): the zone's base and the level up to 4.
+// The times-the-level is the fallback for every build: Epic's MCP rolled the mission's tier group (Mission_Select_T<nn>,
+// Outpost_Select_Theater<n>) per chest level from its own LootTierData, and no build Core can read ships those rows.
+// 1.7.2's LootTierData_Client and LootPackages_Client have no Mission_Select, Outpost_Select, ZCP_ or
+// Mission_Complete_Rewards group (a ZCP pack names only its group and tier: ZCP_HeroXP_T05 is ZCP_HeroXP tier 5), and
+// 11.40/11.50 ship no Save the World loot tables at all. Read them per build here if a build turns out to have them.
 export function missionRewardQuantity(itemType, quantity, lootLevel) {
   const theater = /^cardpack:zcp_voucher_basicpack_outpost_theater(\d)$/i.exec(itemType ?? "")?.[1];
   return theater ? quantity * (Number(theater) - 1 + Math.min(lootLevel, 4)) : quantity * lootLevel;

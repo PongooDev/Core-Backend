@@ -367,7 +367,7 @@ export const serverCommands = {
   // earnedBadgeData ([{templateId, count}], FFortQuestEarnedBadgeData) are the badges the player earned, whatever the
   // mission's status; their reward packs (survivor badges: "Rescued Survivor") join the mission's (profiles/badges.js).
   // The reward chest's level (missionLootLevel, from numMissionPoints) multiplies the mission's rewards 🟡: how Epic scaled
-  // them by chest level was its server's data, which didn't ship, so a level 4 chest gives four times a level 1's
+  // them by chest level was its MCP's loot tier data, which ships in no build (missionRewardQuantity), so a level 4 chest gives four times a level 1's
   // (Core-Backend #53); from 4.2 a storm shield defense's Mini Llamas go by its zone (missionRewardQuantity, #273).
   // difficultyIncreaseTier (3.0's EndPrimaryMission; the BluGlo Difficulty Pylon's AFortGameStateZone
   // DifficultyIncreaseRewardTier, 0 when it wasn't used) puts that tier's rewards in the player's pending difficulty
