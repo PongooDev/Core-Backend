@@ -62,6 +62,12 @@ function playedMission(sessions, sessionId) {
   return mission && atDifficulty(mission, sessions.get(sessionId)?.zoneDifficulty);
 }
 
+// The played mission's difficulty row Difficulty, which conns the players' Commander XP (profiles/xp.js xpConningRate).
+function playedDifficulty(sessions, sessionId) {
+  const rowName = playedMission(sessions, sessionId)?.missionDifficultyInfo?.rowName;
+  return rowName ? getDifficulty(rowName)?.difficulty : undefined;
+}
+
 // FMcpProfileChangeRequest {baseCommandRevision, addRequests, removeRequests, changeQuantityRequests,
 // changeAttributesRequests, changeStatRequests} applied to a world profile (theater0 for the player's backpack and
 // storage, outpost0 for the storm shield). The server writes item ids as FGuid text (%08X-%04X-..., upper case) while
@@ -198,9 +204,9 @@ function endPrimaryMission(command, session, accountId, body, context) {
 
 // A player's score as EarnScore gives it: the earnScore notification and a levelUp for each level gained. No score still
 // gets an earnScore with no XP, which finalizes the player's results screen.
-function scoreNotifications(session, totalScore, criticalMatch) {
+function scoreNotifications(session, totalScore, criticalMatch, difficulty) {
   if (!Number.isFinite(totalScore) || totalScore <= 0) return [{ type: "earnScore", primary: false, ...noXpEarned }];
-  const { baseXPEarned, bonusXPEarned, boostXPEarned, boostXPMissed, restXPEarned, groupBoostXPEarned, levels } = earnScore(session, totalScore, { criticalMatch });
+  const { baseXPEarned, bonusXPEarned, boostXPEarned, boostXPMissed, restXPEarned, groupBoostXPEarned, levels } = earnScore(session, totalScore, { criticalMatch, difficulty });
   return [{ type: "earnScore", primary: false, baseXPEarned, bonusXPEarned, boostXPEarned, boostXPMissed, restXPEarned, groupBoostXPEarned },
     ...levels.map((level) => ({ type: "levelUp", primary: false, level }))];
 }
@@ -384,6 +390,7 @@ export const serverCommands = {
   // gameserver response (profiles/scores.js); CoreV2 sends each player's entry through their own profile.
   EndMatch({ req, session, sessionFor, context, notifications }) {
     const { matchmakingSessionId, missionName, missionStatus, difficultyIncreaseTier } = req.body ?? {};
+    const difficulty = playedDifficulty(context.sessions, matchmakingSessionId);
     for (const entry of Array.isArray(req.body?.playersAndMatchEndData) ? req.body.playersAndMatchEndData : []) {
       const accountId = netIdString(entry?.accountId);
       const player = accountId && sessionFor(accountId);
@@ -391,7 +398,7 @@ export const serverCommands = {
         log("MCP", `EndMatch: unknown account ${accountId || "(none)"}, skipped`);
         continue;
       }
-      const earned = scoreNotifications(player, entry.totalScore, entry.bCriticalMatchBonus === true);
+      const earned = scoreNotifications(player, entry.totalScore, entry.bCriticalMatchBonus === true, difficulty);
       if (player === session) notifications.push(...earned);
       else context.heldScores?.hold(accountId, earned);
       log("MCP", `EndMatch for ${accountId}: ${missionName} ${missionStatus}, total score ${Number(entry.totalScore) || 0} (${earned[0].baseXPEarned} base XP)`
@@ -431,7 +438,8 @@ export const serverCommands = {
       return;
     }
     const results = playerScoreData && typeof playerScoreData === "object" ? playerScoreData : {};
-    const earned = scoreNotifications(session, results.totalScore, results.bCriticalMatchBonus === true);
+    const earned = scoreNotifications(session, results.totalScore, results.bCriticalMatchBonus === true,
+      playedDifficulty(context.sessions, matchmakingSessionId));
     notifications.push(...earned);
     log("MCP", `FailsafeSaveMissionResults for ${accountId}: ${missionName} ${missionStatus}, total score ${Number(results.totalScore) || 0} (${earned[0].baseXPEarned} base XP)`);
     endPrimaryMission("FailsafeSaveMissionResults", session, accountId, { earnedBadgeData: results.earnedBadgeData, earnedItemCaches: results.earnedItemCaches,
@@ -445,11 +453,12 @@ export const serverCommands = {
   // (0x3903DB0), so the caller's earnScore and levelUp notifications go in this response and every other player's wait
   // for that player's next dedicated_server response, their EndPrimaryMission (profiles/scores.js).
   EarnScore({ req, sessionFor, session, notifications, context }) {
+    const difficulty = playedDifficulty(context.sessions, req.body?.matchmakingSessionId);
     for (const { accountId, totalScore, bCriticalMatchBonus } of Array.isArray(req.body?.playersAndScores) ? req.body.playersAndScores : []) {
       const target = typeof accountId === "string" && sessionFor(accountId);
       if (!target || !Number.isFinite(totalScore) || totalScore <= 0) continue;
       const { baseXPEarned, bonusXPEarned, boostXPEarned, boostXPMissed, restXPEarned, groupBoostXPEarned, levels } =
-        earnScore(target, totalScore, { criticalMatch: bCriticalMatchBonus === true });
+        earnScore(target, totalScore, { criticalMatch: bCriticalMatchBonus === true, difficulty });
       const earned = [{ type: "earnScore", primary: false, baseXPEarned, bonusXPEarned, boostXPEarned, boostXPMissed,
         restXPEarned, groupBoostXPEarned }, ...levels.map((level) => ({ type: "levelUp", primary: false, level }))];
       if (target === session) notifications.push(...earned);

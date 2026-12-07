@@ -1276,6 +1276,33 @@ File.WriteAllText(Path.Combine(output, "xprates.json"), JsonSerializer.Serialize
     ["linearEnd"] = gameData["Properties"]?["LinearEnd"]?.GetValue<double>() ?? 0,
     ["scoreToXpLinearRate"] = gameData["Properties"]?["ScoreToXPLinearRate"]?.GetValue<double>() ?? 0
 }, options) + "\n");
+// XP conning (src/profiles/xp.js xpConningRate): UGameData XPConningTable's rows (1.x ConningTables by total skill points,
+// 11.40+ AccountLevelConning by account level) as [time, value] keys, a key dropped where its neighbours hold its value
+// (every curve is linear with constant extrapolation, so that loses nothing), the thresholds, and for a skill point table
+// ConningSPBuckets' YellowMedian and SkillPointItemDef's template id. {} for a build without the table.
+var xpConning = new SortedDictionary<string, object>(StringComparer.Ordinal);
+if (gameData["Properties"]?["XPConningTable"] is JsonNode conningReference && provider.TryLoadPackage(PackageFile(conningReference), out var conningPackage))
+{
+    static List<double[]> ConningKeys(JsonNode row)
+    {
+        var keys = row["Keys"]!.AsArray().Select(k => new[] { k!["Time"]!.GetValue<double>(), double.Parse(k["Value"]!.GetValue<double>().ToString("G6")) }).ToList();
+        return keys.Where((key, i) => i == 0 || i == keys.Count - 1 || !(keys[i - 1][1] == key[1] && keys[i + 1][1] == key[1])).ToList();
+    }
+    var conningTable = JsonNode.Parse(JsonConvert.SerializeObject(conningPackage.GetExports().First(e => e.ExportType == "CurveTable")))!;
+    var tableName = conningTable["Name"]!.GetValue<string>();
+    xpConning["table"] = tableName;
+    xpConning["rows"] = new SortedDictionary<string, object>(conningTable["Rows"]!.AsObject().ToDictionary(row => row.Key, row => (object)ConningKeys(row.Value!)), StringComparer.Ordinal);
+    foreach (var name in new[] { "LowXpConningValue", "VeryLowXpConningValue", "NoXpConningValue" })
+        xpConning[char.ToLowerInvariant(name[0]) + name[1..]] = gameData["Properties"]?[name]?.GetValue<double>() ?? 0;
+    if (tableName != "AccountLevelConning" && provider.TryLoadPackage("FortniteGame/Content/Balance/DataTables/ConningSPBuckets.uasset", out var bucketsPackage))
+    {
+        var buckets = JsonNode.Parse(JsonConvert.SerializeObject(bucketsPackage.GetExports().First(e => e.ExportType == "CurveTable")))!;
+        xpConning["parSkillPoints"] = ConningKeys(buckets["Rows"]!["YellowMedian"]!);
+        var skillPointFile = PackageFile(gameData["Properties"]!["SkillPointItemDef"])["FortniteGame/Content/".Length..^".uasset".Length];
+        xpConning["skillPointItem"] = assetTypes.TemplateId($"/Game/{skillPointFile}.{Path.GetFileName(skillPointFile)}");
+    }
+}
+File.WriteAllText(Path.Combine(output, "xpconning.json"), JsonSerializer.Serialize(xpConning, options) + "\n");
 File.WriteAllText(Path.Combine(output, "upgrades.json"), JsonSerializer.Serialize(upgrades, options) + "\n");
 File.WriteAllText(Path.Combine(output, "expeditions.json"), JsonSerializer.Serialize(new SortedDictionary<string, object>(StringComparer.Ordinal)
 {

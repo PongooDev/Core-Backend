@@ -57,6 +57,10 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   when a row has them).
 - `xprates.json`: what a match's score is worth in Commander XP, DefaultGameData's ScoreToXPLinearRate and LinearEnd
   (Cert 0.612901, 1.7.2 0.410644, 2.2 on 4.106437; from 10.10 in DefaultGameDataSTW).
+- `xpconning.json`: XP conning, DefaultGameData's XPConningTable rows (1.7.2 ConningTables by total skill points, 11.40
+  and 11.50 AccountLevelConning by account level), Low/VeryLow/NoXpConningValue, and for a skill point table
+  ConningSPBuckets' YellowMedian and SkillPointItemDef. The committed files were read from 1.7.2's, 11.40's and 11.50's
+  paks; every other build's is `{}` (unread: full XP).
 - `fabricator.json`: the storm shield fabricator's numbers (OutpostData's FabricatorBuildingData) and each world item's
   quantum goo values (the MCP template's static_disintegration_value and static_fabrication_value).
 - `world.json`: zone themes (tile class, valid difficulties), mission generators, their primary missions' MissionTags,

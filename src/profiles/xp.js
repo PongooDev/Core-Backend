@@ -2,6 +2,7 @@ import { currentBuild, isOnTheServer } from "../builds/context.js";
 import { itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { boostBalance, boostTemplate, levelRest, restBalance, restTemplate, spendBoost, spendRest, xpBonus } from "./boosts.js";
+import { totalSkillPointsEarned } from "./homebase.js";
 import { findItem } from "./items.js";
 import { grant } from "./progress.js";
 
@@ -101,16 +102,86 @@ const xpRates = perBuild((read) => read("xprates", {}));
 const certScoreToXpRate = 0.612901;
 export const scoreToXpRate = () => xpRates().scoreToXpLinearRate ?? certScoreToXpRate;
 
+// XP conning: Commander XP earned in a zone far below the player (UGameData XPConningTable, LowXpConningValue,
+// VeryLowXpConningValue, NoXpConningValue and their messages; gamedata xpconning.json, from the builds whose paks were
+// read: 1.7.2's ConningTables, 11.40's and 11.50's AccountLevelConning; every other build's is {} and earns full XP).
+// The client only shows it: UFortGlobalUIContext::GetConningXpModifierMessage (1.7.2 0x2D48400) takes
+// r = GetConningDifficultyXpModifier(SP, ContentDifficulty) / GetConningDifficultyXpModifier(SP, SP) and says "No
+// Commander XP will be earned" below NoXpConningValue (0.39), "slower" below VeryLow (0.99), "normal" below Low (1.3) and
+// "faster" above it. Nothing in the client scales XP by it, so Epic's servers did when they turned score into XP. 🟡 Core
+// pays the score's XP times r, and none below NoXpConningValue, as the message promises.
+// - ConningTables (1.x): rows named by the player's total skill points (UHomeBaseContext::GetTotalSkillPointsEarned),
+//   time ContentDifficulty - SP. The zone's ContentDifficulty in skill points is ConningSPBuckets' YellowMedian at the
+//   difficulty row's Difficulty (🟡 inferred: the mission tile's colour picks its bucket there from the same SP, and with
+//   it r falls below 0.39 where the tile turns grey, e.g. Theater_Start_Zone1 from 37 SP, Theater_Normal_Zone1 near 193).
+// - AccountLevelConning (11.40, 11.50): rows named by account level, time the difficulty row's Difficulty (what the
+//   mission details' colour, StyleLibrary "Get Conning Color From Difficulty Value", reads it at); its time 0 holds the
+//   level's value at its par difficulty (AccountLevelConningColor YellowMedian), so r is the value at the zone over the
+//   one at 0. The native function still subtracts the row from the time, which this table doesn't fit; no UI calls it.
+const conning = perBuild((read) => read("xpconning", {}));
+
+// FRichCurve/FSimpleCurve Eval of a linear curve with constant extrapolation (every conning curve's).
+function evalCurve(keys, time) {
+  if (time <= keys[0][0]) return keys[0][1];
+  for (let i = 1; i < keys.length; i++) {
+    const [endTime, endValue] = keys[i];
+    if (time > endTime) continue;
+    const [startTime, startValue] = keys[i - 1];
+    return startValue + (endValue - startValue) * (time - startTime) / (endTime - startTime);
+  }
+  return keys[keys.length - 1][1];
+}
+
+// GetConningDifficultyXpModifier's row lookup: the row named by the value, else the two rows around it, interpolated by
+// it; past the last row, the last row.
+function evalRows(rows, rowValue, time) {
+  if (rows[rowValue]) return evalCurve(rows[rowValue], time);
+  const names = Object.keys(rows).map(Number).sort((a, b) => a - b);
+  const below = names.filter((name) => name < rowValue);
+  const above = names.find((name) => name > rowValue);
+  const low = below.length ? below[below.length - 1] : names[0];
+  if (above === undefined) return evalCurve(rows[low], time);
+  const lowValue = evalCurve(rows[low], time);
+  return lowValue + (evalCurve(rows[above], time) - lowValue) * (rowValue - low) / (above - low);
+}
+
+// UFortGlobalUIContext::GetConningDifficultyXpModifier (1.7.2 0x2D47220, 11.31 0x7FF6BCBD91B0).
+function conningDifficultyXpModifier(rows, totalSkillPoints, contentDifficulty) {
+  const skillPoints = Math.min(Math.max(totalSkillPoints, 0), 1000000);
+  return evalRows(rows, skillPoints, Math.min(Math.max(contentDifficulty - skillPoints, -9999), 9999));
+}
+
+// The share of a zone's Commander XP the player earns at the difficulty row's Difficulty (1 with no conning data or
+// no difficulty).
+export function xpConningRate(session, difficulty) {
+  const data = conning();
+  if (!data.rows || !Number.isFinite(difficulty)) return 1;
+  const profile = session.profile("profile0").profile;
+  let rate;
+  if (data.table === "AccountLevelConning") {
+    const level = profile.stats.attributes.level ?? 1;
+    const par = evalRows(data.rows, level, 0);
+    rate = par > 0 ? evalRows(data.rows, level, difficulty) / par : 1;
+  } else {
+    const skillPoints = totalSkillPointsEarned(profile, data.skillPointItem);
+    const par = conningDifficultyXpModifier(data.rows, skillPoints, skillPoints);
+    const contentDifficulty = evalCurve(data.parSkillPoints, difficulty);
+    rate = par > 0 ? conningDifficultyXpModifier(data.rows, skillPoints, contentDifficulty) / par : 1;
+  }
+  return rate < data.noXpConningValue ? 0 : rate;
+}
+
 export const noXpEarned = { baseXPEarned: 0, bonusXPEarned: 0, boostXPEarned: 0, boostXPMissed: 0, restXPEarned: 0, groupBoostXPEarned: 0 };
 
-// Adds score as XP to the account (profile0 stats level and xp) and grants each new level's rewards. On top of the base XP (the parts FFortEarnScoreNotification reports, Core's rule with the client's rates):
+// Adds score as XP to the account (profile0 stats level and xp) and grants each new level's rewards; difficulty (the
+// played mission's difficulty row Difficulty) conns it (xpConningRate). On top of the base XP (the parts FFortEarnScoreNotification reports, Core's rule with the client's rates):
 // a critical match adds CriticalMatch_XpBonusPercent; rest XP adds up to Rest_XpBonusPercent of it from the RestXP
 // quota; boost XP adds up to PersonalBoost_XpBonusPercent of it from Token:xpboost, and boostXPMissed is the part
 // there was no boost for. Group boost isn't given. Returns those parts, xpEarned (their total) and levels gained.
-export function earnScore(session, score, { criticalMatch = false, now = new Date() } = {}) {
+export function earnScore(session, score, { criticalMatch = false, now = new Date(), difficulty } = {}) {
   const tracker = session.profile("profile0");
   const stats = tracker.profile.stats.attributes;
-  const base = Math.max(0, Math.round(score * scoreToXpRate()));
+  const base = Math.max(0, Math.round(score * scoreToXpRate() * xpConningRate(session, difficulty)));
   if (!base) return { ...noXpEarned, xpEarned: 0, levels: [] };
 
   const bonus = criticalMatch ? Math.round(base * xpBonus.criticalMatch) : 0;

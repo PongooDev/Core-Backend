@@ -1,4 +1,4 @@
-import { nodeTemplateId } from "../gamedata/homebase.js";
+import { getNodeByTemplateId, nodeTemplateId } from "../gamedata/homebase.js";
 
 export function heldQuantity(profile, templateId) {
   return Object.values(profile.items)
@@ -23,4 +23,18 @@ export function takeQuantity(tracker, templateId, quantity) {
 // The client's rule: a node is owned when profile0 holds HomebaseNode:<lowercase node id>.
 export function ownsNode(profile, nodeId) {
   return heldQuantity(profile, nodeTemplateId(nodeId)) > 0;
+}
+
+// UHomeBaseContext::GetTotalSkillPointsEarned (1.7.2 sub_6A7C10, Cert sub_61E040): the skill point tokens held
+// (DefaultGameData SkillPointItemDef, counted by template) plus that token's cost of every node the profile owns.
+export function totalSkillPointsEarned(profile, skillPointItem) {
+  const wanted = skillPointItem.toLowerCase();
+  let total = heldQuantity(profile, skillPointItem);
+  for (const item of Object.values(profile.items)) {
+    if (!item.templateId.toLowerCase().startsWith("homebasenode:")) continue;
+    for (const cost of getNodeByTemplateId(item.templateId)?.cost ?? []) {
+      if (cost.templateId.toLowerCase() === wanted) total += cost.quantity;
+    }
+  }
+  return total;
 }
