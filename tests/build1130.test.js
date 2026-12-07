@@ -234,7 +234,11 @@ test("11.30 answers its login: the timeline, the content page, the catalog, the 
 // Save the World's holidays on 11.30 (events/hollyjollyransom.js, events/frostnite2019.js, world/crackshot.js): Season 11's replay
 // set so that the real clock stands at a day of Epic's season, `at` giving another moment of that replay.
 const onReplay = (iso, run) => {
-  const start = Date.now() - (Date.parse(iso) - Date.parse("2019-10-15T00:00:00.000Z"));
+  // The admin's seasonStarts keeps only the day (seasonStart), so the start is a UTC midnight: the clock then stands on the day of `iso` at
+  // the time of day it really is, and `at` gives the exact moments (a start at the real time of day slipped up to a day past `iso`).
+  const dayMs = 24 * 60 * 60 * 1000;
+  const days = Math.floor((Date.parse(iso) - Date.parse("2019-10-15T00:00:00.000Z")) / dayMs);
+  const start = Math.floor(Date.now() / dayMs) * dayMs - days * dayMs;
   configureItemShop({ mode: "fnbr", seasonStarts: { 11: new Date(start).toISOString() } });
   configureEvents({ mode: "auto" });
   try {

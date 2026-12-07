@@ -110,7 +110,10 @@ test("11.31 keeps 11.30's lobby, intro, Dungeons, Holly Jolly Ransom, Frostnite,
 
 // Season 11's replay set so that the real clock stands at a day of Epic's season.
 const onReplay = (iso, run) => {
-  const start = Date.now() - (Date.parse(iso) - Date.parse("2019-10-15T00:00:00.000Z"));
+  // seasonStarts keeps only the day (seasonStart): a UTC-midnight start puts the clock on the day of `iso` at the real time of day.
+  const dayMs = 24 * 60 * 60 * 1000;
+  const days = Math.floor((Date.parse(iso) - Date.parse("2019-10-15T00:00:00.000Z")) / dayMs);
+  const start = Math.floor(Date.now() / dayMs) * dayMs - days * dayMs;
   configureItemShop({ mode: "fnbr", seasonStarts: { 11: new Date(start).toISOString() } });
   configureEvents({ mode: "auto" });
   try {
