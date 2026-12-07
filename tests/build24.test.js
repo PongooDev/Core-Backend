@@ -60,7 +60,7 @@ test("2.4 is known by its version and plays on its own game data", () => {
   assert.equal(inBuild(v24, () => getItem("ConversionControl:cck_ranged_assault_hydra_consumable_sr")).name, "Hydra Transform Key");
   // 2.2's Commander XP scale and mission alert record.
   assert.equal(inBuild(v24, () => xpForLevel(1)), 10_000_000);
-  assert.equal(inBuild(v24, () => withStore((store) => earnScore(openSession(store, "score24"), 1_000_000).baseXPEarned)), 6_129_010);
+  assert.equal(inBuild(v24, () => withStore((store) => earnScore(openSession(store, "score24"), 1_000_000).baseXPEarned)), 4_106_437);
   assert.ok(inBuild(v24, emptyAlertRecord).claimDataMap);
 });
 

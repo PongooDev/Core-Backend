@@ -207,13 +207,15 @@ test("2.2's Commander XP is ten times 2.1's, and an account's converts on the bu
   // Back on 2.1 the account is as it was.
   assert.deepEqual(stateOn(v21), before);
 
-  // A match's XP: 1,000,000 score is 612,901 XP on 2.1, ten times that on 2.2.
+  // A match's XP: 1,000,000 score is 410,644 XP on 2.1 (DefaultGameData ScoreToXPLinearRate 0.410644), 4,106,437 on 2.2
+  // (4.106437); Cert's 0.612901 is 612,901.
   const base = (build) => inBuild(build, () => {
     const session = openSession(store, `score-${build}`);
     return earnScore(session, 1_000_000).baseXPEarned;
   });
-  assert.equal(base(v21), 612_901);
-  assert.equal(base(v22), 6_129_010);
+  assert.equal(base(v21), 410_644);
+  assert.equal(base(v22), 4_106_437);
+  assert.equal(base("3532353"), 612_901);
 }));
 
 test("2.2's tier sale is featured on its days: ten tiers for six tiers' V-Bucks", () => withStore((store) => {

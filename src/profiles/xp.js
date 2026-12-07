@@ -90,10 +90,16 @@ export function settleLevel(session) {
 // granted as they are.
 const rewardTemplate = (asset) => itemIds().find((id) => id.split(":")[1] === asset.toLowerCase());
 
-// Match score to account XP: UFortGameData ScoreToXPLinearRate 0.612901 up to LinearEnd 18,300,000 score
-// (Balance/DefaultGameData). Nothing in the client converts score to XP, so Epic's servers did; past LinearEnd Core keeps
-// the linear rate (inferred). From 2.2 it is ten times that, as the XP curve is (commanderXpScale).
-export const scoreToXpRate = 0.612901;
+// Match score to account XP: the build's UFortGameData ScoreToXPLinearRate up to LinearEnd score (Balance/DefaultGameData,
+// from 10.10 DefaultGameDataSTW; gamedata xprates.json). Nothing in the client converts score to XP, so Epic's servers
+// did; past LinearEnd Core keeps the linear rate (inferred). Cert's rate is 0.612901, 1.7.2's (CL-3700114) 0.410644,
+// and from 2.2 (CL-3841827) 4.106437, ten times 2.1's as the XP curve is; 11.40's and 11.50's still are. The overlays
+// between those builds weren't each read from their paks (most need a key): 1.8 to 2.1 carry 1.7.2's, 2.2 to 11.50
+// 2.2's. 1.2 (CL-3541083) keeps Cert's, unread.
+const xpRates = perBuild((read) => read("xprates", {}));
+// Cert's, for a data folder without the file.
+const certScoreToXpRate = 0.612901;
+export const scoreToXpRate = () => xpRates().scoreToXpLinearRate ?? certScoreToXpRate;
 
 export const noXpEarned = { baseXPEarned: 0, bonusXPEarned: 0, boostXPEarned: 0, boostXPMissed: 0, restXPEarned: 0, groupBoostXPEarned: 0 };
 
@@ -104,7 +110,7 @@ export const noXpEarned = { baseXPEarned: 0, bonusXPEarned: 0, boostXPEarned: 0,
 export function earnScore(session, score, { criticalMatch = false, now = new Date() } = {}) {
   const tracker = session.profile("profile0");
   const stats = tracker.profile.stats.attributes;
-  const base = Math.max(0, Math.round(score * scoreToXpRate * commanderXpScale()));
+  const base = Math.max(0, Math.round(score * scoreToXpRate()));
   if (!base) return { ...noXpEarned, xpEarned: 0, levels: [] };
 
   const bonus = criticalMatch ? Math.round(base * xpBonus.criticalMatch) : 0;

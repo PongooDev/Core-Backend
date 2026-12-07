@@ -66,14 +66,14 @@ test("7.10 is known, on its own data, Season 7's newest build", () => {
   assert.deepEqual([season.seasonNumber, season.storefront, season.battlePassLevelOfferId], [7, "BRSeason7", "64A3020B098841A7805EE257D68C554F"]);
 });
 
-test("7.10's data: eight overlays the same as 7.00's, the curve tables whole", () => {
+test("7.10's data: nine overlays the same as 7.00's, the curve tables whole", () => {
   assert.ok(Object.keys(buildGameData(v710, "research", {}).stats ?? {}).length > 0);
   const dir = new URL("../gamedata/", import.meta.url);
   const read = (build, name) => fs.readFileSync(new URL(`${build}/${name}`, dir), "utf8").replace(/\r\n/g, "\n");
   const names = fs.readdirSync(new URL(v710, dir)).sort();
   assert.deepEqual(names, fs.readdirSync(new URL(v700, dir)).sort(), "the same files as 7.00's");
   assert.deepEqual(names.filter((name) => read(v710, name) === read(v700, name)), ["accountlevels.json", "dailyrewards.json", "expeditions.json",
-    "homebasenodes.json", "inventory.json", "research.json", "squads.json", "transmog.json"]);
+    "homebasenodes.json", "inventory.json", "research.json", "squads.json", "transmog.json", "xprates.json"]);
 });
 
 test("7.10's cosmetics: 74 new, none gone (Krampus, the Winter Bus, the 14 Days' rewards)", () => {

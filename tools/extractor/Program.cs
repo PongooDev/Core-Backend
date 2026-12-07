@@ -1270,6 +1270,12 @@ Directory.CreateDirectory(output);
 var options = new JsonSerializerOptions { WriteIndented = true };
 File.WriteAllText(Path.Combine(output, "alterations.json"), JsonSerializer.Serialize(alterationTables, options) + "\n");
 File.WriteAllText(Path.Combine(output, "accountlevels.json"), JsonSerializer.Serialize(accountLevels, options) + "\n");
+// What a match's score is worth in Commander XP (src/profiles/xp.js): Cert 0.612901, 1.7.2 0.410644, 2.2+ 4.106437.
+File.WriteAllText(Path.Combine(output, "xprates.json"), JsonSerializer.Serialize(new SortedDictionary<string, object>(StringComparer.Ordinal)
+{
+    ["linearEnd"] = gameData["Properties"]?["LinearEnd"]?.GetValue<double>() ?? 0,
+    ["scoreToXpLinearRate"] = gameData["Properties"]?["ScoreToXPLinearRate"]?.GetValue<double>() ?? 0
+}, options) + "\n");
 File.WriteAllText(Path.Combine(output, "upgrades.json"), JsonSerializer.Serialize(upgrades, options) + "\n");
 File.WriteAllText(Path.Combine(output, "expeditions.json"), JsonSerializer.Serialize(new SortedDictionary<string, object>(StringComparer.Ordinal)
 {

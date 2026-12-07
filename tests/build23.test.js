@@ -61,7 +61,7 @@ test("2.3 is known by its version and plays on its own game data, which is 2.2's
   assert.deepEqual(inBuild(v23, athenaLootTables), inBuild(v22, athenaLootTables));
   // 2.2's Commander XP scale and mission alert record.
   assert.equal(inBuild(v23, () => xpForLevel(1)), 10_000_000);
-  assert.equal(inBuild(v23, () => withStore((store) => earnScore(openSession(store, "score23"), 1_000_000).baseXPEarned)), 6_129_010);
+  assert.equal(inBuild(v23, () => withStore((store) => earnScore(openSession(store, "score23"), 1_000_000).baseXPEarned)), 4_106_437);
   assert.ok(inBuild(v23, emptyAlertRecord).claimDataMap);
 });
 
