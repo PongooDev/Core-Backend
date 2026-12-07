@@ -503,6 +503,10 @@ export const eventCards = [
   { id: "loveAndWar1150", kind: "dated", dated: "loveAndWar1150", seasons: [11], name: "Love and War", builds: "11.50", ranges: [[11265652, 11265652]],
     key: "loveAndWar", endOfKey: true, startLabel: "Love and War starts", endLabel: "Love and War ends",
     about: "Love and War, 5 to 17 February 2020 of Chapter 2 Season 1's replay: the Search and Destroy challenges (seven at the start, two more each day for four days) for the Love and War loading screens, banners and sprays, and with five Love or five War tokens the Back Board's Love or War style. Search and Destroy itself is two creators' islands (Creative page: set an imported island's code for each), on by Original dates in these days. 🟡 The hours are Core's (14:00 UTC)." },
+  // 11.50's lead-up to Season 2 (events/goldlodge1150.js): the map's, so `always`.
+  { id: "goldLodge1150", kind: "dated", dated: "goldLodge1150", seasons: [11], name: "The Lodge turns to gold", builds: "11.50", ranges: [[11265652, 11265652]], always: true,
+    key: "phase2", endStep: "phase5", startLabel: "The Lodge starts turning to gold", endLabel: "All of it is gold",
+    about: "The lead-up to Chapter 2 Season 2 on the middle island: Apollo_POI_Foundations swaps the Lodge's furniture by calendar name, a phase at a time (GP2 to GP5). Phase 2 leaves a file on the Lodge's table and turns the first pieces to gold; by phase 5 every piece is gold, to the season's end. A match takes the phase active as it starts, and a newer one as it becomes active. 🟡 Epic's days per phase aren't recorded: Core serves one a day from 16 February 2020 (the Season 2 teasers' start), 14:00 UTC." },
   // 10.40's map (events/seasonx.js): the rocket and the floating island.
   { id: "riftZones1040", kind: "dated", dated: "riftZones1040", seasons: [10], name: "The rocket and the floating island", builds: "10.40", ranges: [[9380822, 9380822]], always: true,
     key: "rocket", endOfKey: true, startLabel: "The rocket is in the warehouse", endLabel: "The rocket is gone",

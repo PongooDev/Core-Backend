@@ -15,6 +15,7 @@ import { eventDaysOf } from "../src/events/fourteendays.js";
 import { season11Frostnite } from "../src/events/frostnite2019.js";
 import { season11WinterFest1 } from "../src/events/hollyjollyransom.js";
 import { loveAndWarFlagsNow, loveAndWarStates, ltmSourdropper } from "../src/events/loveandwar.js";
+import { goldLodge1150States } from "../src/events/goldlodge1150.js";
 import { creativeIslandLtms1150, ltmOn, ltms } from "../src/events/ltms.js";
 import { season11WinterFest3 } from "../src/events/misfittoys.js";
 import { season4Flag } from "../src/events/season4flags.js";
@@ -175,4 +176,20 @@ test("Save the World's Event Store on 11.50: Love Ranger Jonesy and the Heartbre
     assert.ok(!offered(v1140, "2020-02-09T12:00:00Z").includes(id), `${id} isn't 11.40's`);
   }
   assert.ok(offered(v1150, "2020-02-09T12:00:00Z").includes("Hero:hid_ninja_018_sr_t01"), "the season's heroes stay");
+});
+
+test("11.50's lead-up to Season 2: the Lodge's gold phases GP2 to GP5, one at a time from 16 February 2020 (Core-Backend #498)", () => {
+  const on = (iso, config = season11(), build = v1150) => withConfig(config, () => (goldLodge1150States(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType));
+  assert.deepEqual(on("2020-02-16T13:00:00Z"), []);
+  assert.deepEqual(on("2020-02-16T14:00:00Z"), ["GP2"]);
+  assert.deepEqual(on("2020-02-17T14:00:00Z"), ["GP3"]);
+  assert.deepEqual(on("2020-02-18T20:00:00Z"), ["GP4"]);
+  assert.deepEqual(on("2020-02-19T14:00:00Z"), ["GP5"]);
+  assert.deepEqual(on("2020-02-19T23:00:00Z"), ["GP5"]);
+  assert.deepEqual(on("2020-02-17T14:00:00Z", season11(), v1140), [], "11.40's map has no gold phases");
+  assert.deepEqual(on("2020-02-17T14:00:00Z", season11({ goldLodge1150: { mode: "off" } })), []);
+  // The map's: on with the seasonal events in another mode too.
+  assert.deepEqual(on("2020-02-17T14:00:00Z", { ...season11(), mode: "off" }), ["GP3"]);
+  const card = eventCard("goldLodge1150");
+  assert.deepEqual([card.ranges, card.always], [[[11265652, 11265652]], true]);
 });

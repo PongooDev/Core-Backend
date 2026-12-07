@@ -425,6 +425,11 @@ const winterfestSnowMelted = Date.parse("2020-01-14T04:00:00.000Z");
 // v11.50's day. 🟡 The hours, 14:00 UTC (9 AM ET), as Winterfest's.
 export const loveAndWarStart = Date.parse("2020-02-05T14:00:00.000Z");
 export const loveAndWarEnd = Date.parse("2020-02-17T14:00:00.000Z");
+// 11.50's Lodge turning to gold (events/goldlodge1150.js): BP_CalendarDynamicPOISelect_P1's calendar names, GP2 to GP5.
+export const goldLodgePhase = (phase) => `GP${phase}`;
+// 🟡 A phase a day from 16 February 2020 (the Season 2 teasers' start), 14:00 UTC; Epic's own days aren't recorded.
+const goldLodgeStart = Date.parse("2020-02-16T14:00:00.000Z");
+const goldLodgeDayMs = 86400000;
 // 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
 // Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
 const blockBuilds1040 = [["2019-08-01", "Deadly Arena, by Sunday"]];
@@ -927,6 +932,12 @@ export const datedEvents = [
     challenges: "BundleSchedule_Event_Sourdropper", steps: [
       step("loveAndWar", "Love and War: the Search and Destroy challenges", [ltmSourdropper, sourdropperCalendarEvent], loveAndWarStart, loveAndWarEnd)
     ] },
+  // 11.50's lead-up to Season 2 (events/goldlodge1150.js): the Lodge on the middle island turning to gold, a phase at a time.
+  { id: "goldLodge1150", name: "The Lodge turns to gold (11.50)", season: 11, flag: goldLodgePhase(2), anchor: "phase2", parts: 4, steps: [
+    ...[2, 3, 4, 5].map((phase) => step(`phase${phase}`, phase === 2 ? "Phase 2: a file on the Lodge's table and its first gold furniture"
+      : phase === 5 ? "Phase 5: every piece of the Lodge's furniture in gold" : `Phase ${phase}: more of the Lodge's furniture in gold`,
+      [goldLodgePhase(phase)], goldLodgeStart + (phase - 2) * goldLodgeDayMs, phase === 5 ? null : goldLodgeStart + (phase - 1) * goldLodgeDayMs))
+  ] },
   // 10.40's The End (events/theend.js): the countdown, the klaxons, the event's level and the event. "Start now" (or any
   // time on the event's step) plays it then, the steps before it at Epic's spacing.
   { id: "theEnd", name: "The End (10.40)", season: 10, flag: theEndEvent, anchor: "event", parts: 5, steps: [
