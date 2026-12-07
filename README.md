@@ -17,8 +17,8 @@ This repository does NOT include Fortnite game files, a launcher, a redirect, or
 
 | Status | Fortnite versions |
 | --- | --- |
-| Full support ✅ | 1.1 – 11.40 |
-| In development 🚧 | 11.50 |
+| Full support ✅ | 1.1 – 11.50 |
+| In development 🚧 | 12.00 |
 
 Core-Backend follows Core V2: one build at a time, each build fully working before the next, skipping builds nobody has a copy of. Full support is always one range: every build from the first version to the last one listed. Fortnite 3.4 and 4.3 are not supported: nobody has a copy of them, so the range skips them.
 
@@ -118,7 +118,8 @@ Core-Backend follows Core V2: one build at a time, each build fully working befo
 | 11.30 | Release-11.30 CL-10708866 (UE 4.24) | Full support ✅ |
 | 11.31 | Release-11.31 CL-10800459 (UE 4.24) | Full support ✅ |
 | 11.40 | Release-11.40 CL-11039906 (UE 4.24) | Full support ✅ |
-| 11.50 | Release-11.50 CL-11265652 (UE 4.24) | In development 🚧 |
+| 11.50 | Release-11.50 CL-11265652 (UE 4.24) | Full support ✅ |
+| 12.00 | Release-12.00 CL-11556442 (UE 4.24) | In development 🚧 |
 
 </details>
 
