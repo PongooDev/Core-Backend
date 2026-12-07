@@ -803,12 +803,19 @@ export const galileoLeadUp = "GALCD";
 export const galileoShow = "GAL";
 // 11.31's Winterfest 2019 (events/winterfest2019.js): the Lodge and its presents (AthenaRewardGraph Winterfest's CalendarEventType,
 // GSC_DynamicLevelStreaming), its tree (Frontend_CozyLodge), the frontend's holiday decor (BP_FrontendEventVisiblity), the
-// Winterfest Challenges (Season11_Schedule_Event_Winterfest) and the XP coins (Season11_Schedule_Event_CoinCollect).
+// Winterfest Challenges (Season11_Schedule_Event_Winterfest).
 export const lteWinterfest = "EventFlag.LTE_WinterFest";
 export const winterfestTree = "EventFlag.Winterfest.Tree";
 export const holidayDeco = "EventFlag.HolidayDeco";
 export const lteWinterfest2019 = "EventFlag.LTE_Winterfest2019";
+// 11.30's XP coins (PongooDev/CoreV2#986): Season11_Schedule_Event_CoinCollect's CalendarEventTag and CalendarEventName
+// (QuestBundle_Event_S11_CoinCollectXP, Quest_BR_ItemCollect_Coin_SM_01 to _64, granted with the schedule). The coins
+// (BP_ItemCollection_Touch in Apollo_ItemCollect, an always-loaded level of Apollo_Terrain) read the flag as the match's
+// playlist is ready: 11.30's and 11.31's blueprint by GetCalendarEventInformation, destroying the coin when it is off;
+// 11.40's and 11.50's QuestInteractableComponent by its CalendarEnableEvent. 11.00 to 11.21's paks have none of them.
+export const coinCollectXP = "CoinCollectXP";
 export const lteCoinCollectXP = "EventFlag.LTE_CoinCollectXP";
+export const coinCollectXPCalendarEvent = "CalendarEvent_Season11_CoinCollectXP";
 // 11.50's Love and War (events/loveandwar.js): BundleSchedule_Event_Sourdropper's CalendarEventTag, the Search and Destroy
 // challenges (in 11.40's paks already, with the Pink Trooper's styles).
 export const ltmSourdropper = "EventFlag.LTM_Sourdropper";
@@ -1109,6 +1116,10 @@ const events = [
   // 11.50's quests and world data are 11.40's).
   { name: hollyJollyRansom, flag: season11WinterFest1, firstBuild: build1130, lastBuild: build1150 },
   { name: frostnite2019, flag: season11Frostnite, firstBuild: build1130, lastBuild: build1150 },
+  // 11.30's XP coins (above): on from v11.30 to the season's end, so on all of 11.30 to 11.50 (each build's paks keep the
+  // schedule, its 64 quests and the coins).
+  { name: coinCollectXP, flag: lteCoinCollectXP, firstBuild: build1130, lastBuild: build1150 },
+  { name: coinCollectXP, flag: coinCollectXPCalendarEvent, firstBuild: build1130, lastBuild: build1150 },
   // 11.40's Misfit Toys (above), from its day (events/misfittoys.js), on 11.50 too.
   { name: misfitToys, flag: season11WinterFest3, firstBuild: build1140, lastBuild: build1150 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each

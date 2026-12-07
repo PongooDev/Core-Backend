@@ -70,10 +70,9 @@ test("11.31's Winterfest Lodge graph: 14 presents behind ERG.Node.A.1, a key a d
     [0, 1, 3, 1, 14]);
 });
 
-test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges and the XP coins from 18 December 2019 to 7 January 2020", () => {
+test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor and the challenges from 18 December 2019 to 7 January 2020", () => {
   const on = (iso, config = season11(), build = v1131) => withConfig(config, () => (winterfestStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
-  const all = [lteWinterfest, "CalendarEvent_Season11_WinterFest", winterfestTree, holidayDeco, lteWinterfest2019, "CalendarEvent_Season11_Winterfest2019",
-    lteCoinCollectXP, "CalendarEvent_Season11_CoinCollectXP"].sort();
+  const all = [lteWinterfest, "CalendarEvent_Season11_WinterFest", winterfestTree, holidayDeco, lteWinterfest2019, "CalendarEvent_Season11_Winterfest2019"].sort();
   // The island's snow (BP_ApolloSnowSetup's calendar events) around it: falling from 10 December, deep from Christmas Day,
   // melted by 14 January.
   const snow = (...flags) => [...all, ...flags].sort();
@@ -98,8 +97,8 @@ test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges a
   // A switch turned on serves its flag outside the dates, and another 11.31 switch (the crash sites) leaves Winterfest's
   // alone: the athena login and the fireplace read these.
   const switched = (overrides) => withConfig({ ...season11(), season4Flags: { overrides } }, () => winterfestFlagsNow(at("2020-02-01T00:00:00Z"), v1131));
-  assert.deepEqual(switched({ [lteCoinCollectXP]: "on", [lteWinterfest]: "on" }),
-    { [lteCoinCollectXP.toLowerCase()]: "2019-12-18T14:00:00.000Z", [lteWinterfest.toLowerCase()]: "2019-12-18T14:00:00.000Z" });
+  assert.deepEqual(switched({ [lteWinterfest2019]: "on", [lteWinterfest]: "on" }),
+    { [lteWinterfest2019.toLowerCase()]: "2019-12-18T14:00:00.000Z", [lteWinterfest.toLowerCase()]: "2019-12-18T14:00:00.000Z" });
   assert.deepEqual(switched({ "EventFlag.Gal_Crashes": "on" }), {});
   assert.equal(datedEvent("winterfest1131").challenges, "Season11_Schedule_Event_Winterfest");
   assert.deepEqual(eventCard("winterfest1131").ranges, [[10800459, 10800459]]);

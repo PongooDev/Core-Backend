@@ -11,8 +11,7 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // - the frontend's holiday decor (BP_FrontendEventVisiblity, EventFlag.HolidayDeco);
 // - the Winterfest Challenges (Season11_Schedule_Event_Winterfest, EventFlag.LTE_Winterfest2019): Crackshot's stocking, whose
 //   quests unlock a day apart from the flag's activeSince (DaysFromEventStart 1 to 13);
-// - the XP coins (Season11_Schedule_Event_CoinCollect, EventFlag.LTE_CoinCollectXP; the coins on the island are the
-//   gameserver's).
+// (the XP coins, EventFlag.LTE_CoinCollectXP, aren't Winterfest's: 11.30 to 11.50 serve them all along, events/events.js)
 // - the unvaulted weapon of the day (Balance/ItemsForEventMapping's EventFlag.Unvaulting.Day2 to Day20, 18 December to 5 January,
 //   events/datedflags.js winterfestUnvaultDays): each flag is the named weight the loot gives its weapon while it is active (the
 //   gameserver's loot roll). The day's LTM is events/ltms.js's (winterfest1131Day).

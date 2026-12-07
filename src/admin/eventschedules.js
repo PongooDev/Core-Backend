@@ -462,6 +462,10 @@ export const eventCards = [
   { id: "frostnite2019", kind: "build", seasons: [11], name: "Frostnite 2019 (Save the World)", builds: "11.30 – 11.50", ranges: [[10708866, 11265652]],
     about: "Frostnite returns: survive the endless winter with the starting gear, 20 waves, in Frostnite's place on the world map. Its season, elite, repeatable and daily quests pay Snowflake Tickets and Gold. The weekly challenges Frosty Turf (19 December), Merry Melee, New Wave Holiday, Superheated, Special Delivery, Top It Off and Final Frost follow a week apart; 11.30's and 11.31's data have no quests for the last three, 11.40's and 11.50's have all seven. On from 12 December on Season 11's replay.",
     flags: ["EventFlag.Season11.Frostnite (from 12 December, 00:00 UTC)"] },
+  // 11.30's to 11.50's XP coins (events/events.js coinCollectXP).
+  { id: "xpCoins1130", kind: "build", seasons: [11], name: "XP coins (Battle Royale)", builds: "11.30 – 11.50", ranges: [[10708866, 11265652]],
+    about: "Update v11.30's XP coins: 64 coins on the island (Apollo_ItemCollect), each its own quest of Season11_Schedule_Event_CoinCollect, collected by touching it for its XP. Without the flag each coin removes itself as the match starts. On for all of 11.30 to 11.50, as Epic had them to the season's end.",
+    flags: ["EventFlag.LTE_CoinCollectXP", "CalendarEvent_Season11_CoinCollectXP"] },
   // 11.40's Misfit Toys (events/misfittoys.js), kept by 11.50.
   { id: "misfitToys", kind: "build", seasons: [11], name: "Misfit Toys (Save the World)", builds: "11.40 – 11.50", ranges: [[11039906, 11265652]],
     about: "Update v11.40's Misfit Toys: help Homebase quell the misfit toy uprising, seven quests on the quest map's two Misfit Toys pages from Day Of The Living Ted (S11_RescueHero_Quest_H1) to S11_ReactiveFetch_Quest_H7, each opening the next, played in any mission. They pay Snowflake Tickets and Gold, and the sixth the Legendary toy Outlander Jilly Teacup. On from 14 January 2020 on Season 11's replay, beside Holly Jolly Ransom.",
@@ -498,7 +502,7 @@ export const eventCards = [
   // 11.31's Winterfest 2019 (events/winterfest2019.js).
   { id: "winterfest1131", kind: "dated", dated: "winterfest1131", seasons: [11], name: "Winterfest 2019", builds: "11.31", ranges: [[10800459, 10800459]],
     key: "lodge", endOfKey: true, startLabel: "Winterfest starts", endLabel: "Winterfest ends",
-    about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day) and the XP coins; and the island's snow, falling from 10 December, deep from Christmas Day and melted by 14 January. 🟡 The Lodge's hours are Core's (14:00 UTC), the snow's its blueprint's own test dates." },
+    about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day); and the island's snow, falling from 10 December, deep from Christmas Day and melted by 14 January. 🟡 The Lodge's hours are Core's (14:00 UTC), the snow's its blueprint's own test dates." },
   // 11.50's Love and War (events/loveandwar.js).
   { id: "loveAndWar1150", kind: "dated", dated: "loveAndWar1150", seasons: [11], name: "Love and War", builds: "11.50", ranges: [[11265652, 11265652]],
     key: "loveAndWar", endOfKey: true, startLabel: "Love and War starts", endLabel: "Love and War ends",

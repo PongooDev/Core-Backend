@@ -486,8 +486,11 @@ export const season4FlagGroups = [
   { id: "winterfest1131", name: "Battle Royale: Winterfest 2019 (11.31)", flags: [
     flag("LTE_WinterFest", [b1131, b1131], "The Winterfest Lodge (Frontend_CozyLodge, GSC_DynamicLevelStreaming) and its presents (AthenaRewardGraph:winterfest, one key a day); from 18 December 2019 to 7 January 2020"),
     flag("Winterfest.Tree", [b1131, b1131], "The Lodge's Christmas tree (Frontend_CozyLodge)"),
-    flag("LTE_Winterfest2019", [b1131, b1131], "The Winterfest Challenges (Season11_Schedule_Event_Winterfest: Crackshot's stocking, a challenge a day)"),
-    flag("LTE_CoinCollectXP", [b1131, b1131], "Winterfest's XP coins (Season11_Schedule_Event_CoinCollect, BP_ItemCollect_XPCoin)")
+    flag("LTE_Winterfest2019", [b1131, b1131], "The Winterfest Challenges (Season11_Schedule_Event_Winterfest: Crackshot's stocking, a challenge a day)")
+  ] },
+  // 11.30's XP coins (events/events.js coinCollectXP): served by the build from 11.30 to 11.50, off by its switch.
+  { id: "xpCoins1130", name: "Battle Royale: XP coins (11.30 to 11.50)", flags: [
+    flag("LTE_CoinCollectXP", [b1130, b1150], "The XP coins on the island (Season11_Schedule_Event_CoinCollect; BP_ItemCollection_Touch in Apollo_ItemCollect, each coin its own quest); from v11.30 to the season's end")
   ] },
   // 11.50's Love and War (events/loveandwar.js): served by its dates, or always or never by its switch.
   { id: "loveAndWar1150", name: "Battle Royale: Love and War (11.50)", flags: [

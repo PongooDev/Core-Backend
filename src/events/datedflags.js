@@ -8,7 +8,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
-  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, lteCoinCollectXP, ltmSourdropper } from "./events.js";
+  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, ltmSourdropper } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -70,12 +70,11 @@ export const creativeCurseCalendarEvent = "CalendarEvent_Season11_Hyena";
 // 11.30's: Season11_Schedule_Event_Galileo's and _Galileo_Feats' CalendarEventName (events/galileo2019.js).
 export const galileoCalendarEvent = "CalendarEvent_Season11_Galileo";
 export const galileoFeatsCalendarEvent = "CalendarEvent_Season11_Galileo_Feats";
-// 11.31's: the Winterfest graph's, Season11_Schedule_Event_Winterfest's and _CoinCollect's CalendarEventName (events/winterfest2019.js).
+// 11.31's: the Winterfest graph's and Season11_Schedule_Event_Winterfest's CalendarEventName (events/winterfest2019.js).
 export const winterfestCalendarEvent = "CalendarEvent_Season11_WinterFest";
 export const winterfest2019CalendarEvent = "CalendarEvent_Season11_Winterfest2019";
 // 11.50's: BundleSchedule_Event_Sourdropper's CalendarEventName (events/loveandwar.js).
 export const sourdropperCalendarEvent = "CalendarEvent_Season11_Sourdropper";
-export const coinCollectXPCalendarEvent = "CalendarEvent_Season11_CoinCollectXP";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -912,9 +911,9 @@ export const datedEvents = [
     ] },
   { id: "winterfest1131", name: "Winterfest 2019 (11.31)", season: 11, flag: lteWinterfest, anchor: "lodge", parts: 4,
     challenges: "Season11_Schedule_Event_Winterfest", steps: [
-      step("lodge", "Winterfest: the Lodge and its presents, the challenges and the XP coins",
-        [lteWinterfest, winterfestCalendarEvent, winterfestTree, holidayDeco, lteWinterfest2019, winterfest2019CalendarEvent, lteCoinCollectXP,
-          coinCollectXPCalendarEvent], winterfestStart, winterfestEnd),
+      step("lodge", "Winterfest: the Lodge and its presents and the challenges",
+        [lteWinterfest, winterfestCalendarEvent, winterfestTree, holidayDeco, lteWinterfest2019, winterfest2019CalendarEvent], winterfestStart,
+        winterfestEnd),
       step("snowFalling", "Snow starts falling on the island", ["WP1"], winterfestSnowFalling, winterfestSnowHeavy),
       step("snowCover", "A light snow cover on the island", ["WSL0"], winterfestSnowCover, winterfestSnowDeepening),
       step("snowHeavy", "Heavier snowfall", ["WSFX2"], winterfestSnowHeavy, winterfestSnowHeavyEnd),

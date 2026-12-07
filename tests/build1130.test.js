@@ -13,8 +13,8 @@ import { eventPlaylistLock } from "../src/events/eventplaylists.js";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { ltmModes } from "../src/events/ltms.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
-import { activeEventFlags, configureEvents, dungeonsFlag, galileoCrashes, galileoEventStage, galileoRiskyReels, lobbySeason11, lteGalileo,
-  lteGalileoFeats } from "../src/events/events.js";
+import { activeEventFlags, coinCollectXPCalendarEvent, configureEvents, dungeonsFlag, galileoCrashes, galileoEventStage, galileoRiskyReels, lobbySeason11,
+  lteCoinCollectXP, lteGalileo, lteGalileoFeats } from "../src/events/events.js";
 import { update1120Rows } from "../src/events/update1120.js";
 import { lootHotfixSection } from "../src/events/contentupdates.js";
 import { ltms } from "../src/events/ltms.js";
@@ -221,8 +221,13 @@ test("11.30 answers its login: the timeline, the content page, the catalog, the 
     assert.deepEqual(page.dynamicbackgrounds.backgrounds.backgrounds.map(({ key, stage }) => [key, stage]), [["lobby", "season11"], ["vault", "season11"]]);
     const names = (await go("GET", "/fortnite/api/storefront/v2/catalog")).body.storefronts.map(({ name }) => name);
     for (const name of ["BRSeason11", "BRDailyStorefront", "BRWeeklyStorefront", "CurrencyStorefront"]) assert.ok(names.includes(name), name);
+    assert.ok(activeEvents.map(({ eventType }) => eventType).includes(lteCoinCollectXP));
     const athena = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/ClientQuestLogin?profileId=athena&rvn=-1`, {});
     assert.equal(athena.body.profileChanges[0].profile.stats.attributes.season_num, 11);
+    // The XP coins' schedule and its 64 quests, one per coin, from the login on.
+    const templates = Object.values(athena.body.profileChanges[0].profile.items).map(({ templateId }) => templateId.toLowerCase());
+    assert.ok(templates.includes("challengebundleschedule:season11_schedule_event_coincollect"));
+    assert.equal(templates.filter((id) => id.startsWith("quest:quest_br_itemcollect_coin_sm_")).length, 64);
     assert.equal((await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/ClientQuestLogin?profileId=campaign&rvn=-1`, {})).status, 200);
     assert.equal((await go("GET", "/fortnite/api/game/v2/world/info")).status, 200);
     assert.throws(() => backend.unknownLog(v1130), "no request went unanswered");
@@ -252,6 +257,20 @@ const theaterOf = (world, id) => {
   const index = world.theaters.findIndex(({ uniqueId }) => uniqueId === id);
   return index < 0 ? null : { ...world.theaters[index], missions: world.missions[index].availableMissions, alerts: world.missionAlerts[index].availableMissionAlerts };
 };
+
+test("The XP coins' flag on all of 11.30 to 11.50 (CoreV2#986), not before; Season11_Schedule_Event_CoinCollect's in each build's data", () => {
+  const coins = [lteCoinCollectXP, coinCollectXPCalendarEvent];
+  const served = (build, config = { mode: "auto" }) => withConfig(config, () => coins.filter((flag) => activeEventFlags(build).includes(flag)));
+  for (const build of [v1130, "10800459", "11039906", "11265652"]) {
+    assert.deepEqual(served(build), coins, build);
+    assert.equal(inBuild(build, athenaChallengeSchedules).season11_schedule_event_coincollect.eventName, lteCoinCollectXP, build);
+  }
+  assert.deepEqual(served(v1121), [], "11.21's paks have no coins");
+  assert.equal(inBuild(v1121, athenaChallengeSchedules).season11_schedule_event_coincollect, undefined);
+  assert.ok(!served(v1130, { mode: "auto", season4Flags: { overrides: { [lteCoinCollectXP]: "off" } } }).includes(lteCoinCollectXP),
+    "the admin panel's switch takes the flag off");
+  assert.deepEqual(eventCard("xpCoins1130").ranges, [[10708866, 11265652]]);
+});
 
 test("Holly Jolly Ransom and Frostnite 2019 are served on 11.30 from 12 December 2019 on Season 11's replay, not on 11.21", () => {
   onReplay("2019-12-11T12:00:00Z", () => inBuild(v1130, () => {
