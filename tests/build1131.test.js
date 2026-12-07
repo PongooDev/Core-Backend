@@ -10,7 +10,7 @@ import { datedEvent, sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { activeEventFlags, configureEvents, dungeonsFlag, holidayDeco, lobbySeason11, lteCoinCollectXP, lteGalileo, lteWinterfest, lteWinterfest2019,
   winterfestTree } from "../src/events/events.js";
 import { frostnite2019WeekNow, season11Frostnite } from "../src/events/frostnite2019.js";
-import { galileo1130States, galileoChallengesFlagsNow } from "../src/events/galileo2019.js";
+import { galileo1130States, galileoChallengesFlagsNow, galileoLootRows } from "../src/events/galileo2019.js";
 import { season11WinterFest1 } from "../src/events/hollyjollyransom.js";
 import { ltms } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
@@ -174,4 +174,11 @@ test("11.31's Lodge: the graph at quest login, a present a day with UnlockReward
   } finally {
     backend.close();
   }
+});
+
+test("11.31's loot tables still have the lightsabers at weight 0, so they get 11.30's rows with the crash sites", () => {
+  const rows = (iso, config) => withConfig(config, () => galileoLootRows(v1131, at(iso)).map(({ row, value }) => [row, value]));
+  assert.equal(rows("2019-12-20T12:00:00Z", season11()).length, 8);
+  assert.deepEqual(rows("2019-12-20T12:00:00Z", season11())[0], ["WorldList.AthenaLoot.Weapon.Shotgun.24", 0.016]);
+  assert.deepEqual(rows("2019-12-20T12:00:00Z", season11({ galileo1130: { mode: "off" } })), []);
 });

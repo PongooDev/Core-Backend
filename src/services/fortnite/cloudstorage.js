@@ -14,6 +14,7 @@ import { finalFightRows } from "../../events/finalfight.js";
 import { textHotfixSection } from "./texthotfix.js";
 import { creativeInventoryTables } from "../../events/creativeinventory.js";
 import { fortnitemares2019Rows } from "../../events/fortnitemares2019.js";
+import { galileoLootRows } from "../../events/galileo2019.js";
 import { meteorStrikeRows } from "../../events/meteorstrike.js";
 import { unvaultingRows } from "../../events/unvaulting.js";
 import { siphonRows } from "../../events/siphon.js";
@@ -342,7 +343,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
-      ...fortnitemares2019Rows(build), ...update1120Rows(build)], build)
+      ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build)], build)
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).
   // The regions' QoS ping servers, the admin panel's (matchmaking/qos.js, Core-Backend #123): what the client's Auto

@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows, galileoShowAt, shiftedDatedSchedule } from "./datedflags.js";
-import { currentEventsConfig, galileoShow, seasonalEventsOn } from "./events.js";
+import { currentEventsConfig, galileoCrashes, galileoShow, seasonalEventsOn } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 // 11.21's (CL-10481509) works at Risky Reels before the Star Wars event (Galileo). Apollo_POI_Foundations' one
@@ -90,3 +90,25 @@ export function galileoLive1130States(now = new Date(), changelist = currentBuil
 // The Star Wars Challenges' flags on now, for the athena profile's event schedules.
 export const galileoChallengesFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (galileoChallenges1130States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// The lightsabers in floor loot and chests from the show's end (14 December 2019: "they spawn randomly in chests and as floor
+// loot"). 11.30's and 11.31's AthenaLootPackages_Client both ship them in the shotgun lists at weight 0 (Shotgun.24 to .27 for
+// floor loot, HighShotgun.22 to .25 for chests: WID_Athena_Galileo_Lobster_Kayak, _Limo, _Moped, _Rocket, red, green, purple
+// and blue), so Epic's hotfix set them. 🟡 Its weights aren't kept anywhere; Core gives each colour 0.016, the lists' own
+// epic-rarity weight (HighShotgun's VR pump and tactical), so about 2% of floor shotguns and 6% of chest shotguns are a
+// lightsaber (owner's call: rare). They follow the TIE fighter crash sites (galileo1130's Gal_Crashes, on its dates, the
+// show's Start now or its switch). The First Order Blaster Rifle (WID_Galileo_Bun_Athena_UC, SMG.28, HighSMG.13 and the LTI
+// lists) stays at 0: it came only from the crash sites' stormtroopers.
+const galileoLootBuilds = [galileoLiveBuild, 10800459];
+const lootPackages = "/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client";
+const lightsaberRows = ["AthenaLoot.Weapon.Shotgun.24", "AthenaLoot.Weapon.Shotgun.25", "AthenaLoot.Weapon.Shotgun.26",
+  "AthenaLoot.Weapon.Shotgun.27", "AthenaLoot.Weapon.HighShotgun.22", "AthenaLoot.Weapon.HighShotgun.23",
+  "AthenaLoot.Weapon.HighShotgun.24", "AthenaLoot.Weapon.HighShotgun.25"];
+const lightsaberWeight = 0.016;
+export function galileoLootRows(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
+  if (!galileoLootBuilds.includes(Number(changelist))) return [];
+  const crashes = (galileo1130States(now, changelist, config)[0]?.events ?? []).some(({ eventType }) => eventType === galileoCrashes)
+    || season4Overrides(changelist, config).on.includes(galileoCrashes);
+  return crashes ? lightsaberRows.map((row) => ({ table: lootPackages, row: `WorldList.${row}`, column: "Weight", value: lightsaberWeight, dataTable: true }))
+    : [];
+}

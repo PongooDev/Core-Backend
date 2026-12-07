@@ -7,7 +7,7 @@ import { apolloIntroRuntimeOptions } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { season11Fortnitemares1 } from "../src/events/doortodarkness.js";
-import { galileo1130States, galileoChallenges1130States, galileoChallengesFlagsNow, galileoLive1130States, galileoStates } from "../src/events/galileo2019.js";
+import { galileo1130States, galileoChallenges1130States, galileoChallengesFlagsNow, galileoLive1130States, galileoLootRows, galileoStates } from "../src/events/galileo2019.js";
 import { datedEvent, shiftedDatedSchedule } from "../src/events/datedflags.js";
 import { eventPlaylistLock } from "../src/events/eventplaylists.js";
 import { eventCard } from "../src/admin/eventschedules.js";
@@ -16,6 +16,7 @@ import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { activeEventFlags, configureEvents, dungeonsFlag, galileoCrashes, galileoEventStage, galileoRiskyReels, lobbySeason11, lteGalileo,
   lteGalileoFeats } from "../src/events/events.js";
 import { update1120Rows } from "../src/events/update1120.js";
+import { lootHotfixSection } from "../src/events/contentupdates.js";
 import { ltms } from "../src/events/ltms.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -162,6 +163,26 @@ test("Start now on Live at Risky Reels brings Epic's day with it: the event's st
   assert.deepEqual(stage("2026-12-06T20:41:00Z", { ...live, galileo1130: { mode: "off" } }), [], "the card's own Off holds");
   assert.deepEqual(flags("2026-12-06T20:41:00Z", { ...live, galileoChallenges1130: { mode: "off" } }), []);
   assert.deepEqual(stage("2026-12-06T20:41:00Z", {}), [], "on Epic's dates nothing moves");
+});
+
+test("The lightsabers in floor loot and chests on 11.30 from the show's end, with the crash sites: Epic's dates, Start now, the switch", () => {
+  const rows = (iso, config, build = v1130) => withConfig(config, () => galileoLootRows(build, at(iso)));
+  const sabers = ["Shotgun.24", "Shotgun.25", "Shotgun.26", "Shotgun.27", "HighShotgun.22", "HighShotgun.23", "HighShotgun.24", "HighShotgun.25"]
+    .map((row) => ({ table: "/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client", row: `WorldList.AthenaLoot.Weapon.${row}`,
+      column: "Weight", value: 0.016, dataTable: true }));
+  assert.deepEqual(rows("2019-12-14T19:05:00Z", season11()), [], "not during the show");
+  assert.deepEqual(rows("2019-12-14T19:40:00Z", season11()), sabers);
+  assert.deepEqual(rows("2019-12-20T12:00:00Z", season11()), sabers);
+  assert.deepEqual(rows("2019-12-20T12:00:00Z", season11(), v1121), [], "11.21's paks have none");
+  assert.deepEqual(rows("2019-12-20T12:00:00Z", season11({ galileo1130: { mode: "off" } })), []);
+  assert.deepEqual(rows("2019-12-20T12:00:00Z", season11({}, { season4Flags: { overrides: { Gal_Crashes: "off" } } })), [], "the crash sites' switch off");
+  assert.deepEqual(rows("2019-12-10T12:00:00Z", season11({}, { season4Flags: { overrides: { Gal_Crashes: "on" } } })), sabers, "the crash sites' switch on");
+  const schedule = shiftedDatedSchedule(datedEvent("galileoLive1130"), { startAt: "2026-12-06T20:00:00.000Z" });
+  const live = season11({ galileoLive1130: { mode: "custom", schedule } });
+  assert.deepEqual(rows("2026-12-06T20:05:00Z", live), []);
+  assert.deepEqual(rows("2026-12-06T20:41:00Z", live), sabers, "Start now: from the show's end");
+  const ini = withConfig(season11(), () => inBuild(v1130, () => lootHotfixSection(at("2019-12-20T12:00:00Z"), null, [], galileoLootRows(v1130, at("2019-12-20T12:00:00Z")), v1130)));
+  assert.ok(ini.includes("+DataTable=/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client;RowUpdate;WorldList.AthenaLoot.Weapon.Shotgun.24;Weight;0.016"));
 });
 
 test("11.30's Star Wars texts: Epic's hotfix fills the challenges', feats' and lightsabers' placeholders (#495)", () => {
