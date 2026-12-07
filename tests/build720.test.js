@@ -67,14 +67,14 @@ test("7.20 is known, on its own data, Season 7's", () => {
   assert.deepEqual([season.seasonNumber, season.storefront, season.battlePassLevelOfferId], [7, "BRSeason7", "64A3020B098841A7805EE257D68C554F"]);
 });
 
-test("7.20's data: nine overlays the same as 7.10's, the curve tables whole", () => {
+test("7.20's data: ten overlays the same as 7.10's, the curve tables whole", () => {
   assert.ok(Object.keys(buildGameData(v720, "research", {}).stats ?? {}).length > 0);
   const dir = new URL("../gamedata/", import.meta.url);
   const read = (build, name) => fs.readFileSync(new URL(`${build}/${name}`, dir), "utf8").replace(/\r\n/g, "\n");
   const names = fs.readdirSync(new URL(v720, dir)).sort();
   assert.deepEqual(names, fs.readdirSync(new URL(v710, dir)).sort(), "the same files as 7.10's");
   assert.deepEqual(names.filter((name) => read(v720, name) === read(v710, name)), ["accountlevels.json", "collectionbook.json", "dailyrewards.json",
-    "expeditions.json", "inventory.json", "research.json", "squads.json", "transmog.json", "xprates.json"]);
+    "expeditions.json", "inventory.json", "research.json", "squads.json", "transmog.json", "xpconning.json", "xprates.json"]);
 });
 
 test("7.20's cosmetics: 39 new (Malcore, The Ice Queen, the Ice Storm's Winter's Thorn), the TBD Nautilus glider gone", () => {

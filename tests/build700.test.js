@@ -81,7 +81,7 @@ test("7.00 is known, on its own data, Season 7's first build", () => {
   assert.deepEqual(season.firstWinRewards, [{ quantity: 1, templateId: "AthenaGlider:umbrella_season_07" }]);
 });
 
-test("7.00's data: read as UE 4.22, its curve tables whole; ten overlays the same as 6.31's", () => {
+test("7.00's data: read as UE 4.22, its curve tables whole; eleven overlays the same as 6.31's", () => {
   // Read as 4.21 the curve tables came out empty (tools/extractor): the Research page's stats and the level costs.
   assert.ok(Object.keys(buildGameData(v700, "research", {}).stats ?? {}).length > 0);
   assert.ok(Object.keys(buildGameData(v700, "upgrades", {}).levelCosts ?? {}).length > 0);
@@ -91,7 +91,7 @@ test("7.00's data: read as UE 4.22, its curve tables whole; ten overlays the sam
   assert.deepEqual(names, fs.readdirSync(new URL(v631, dir)).sort(), "the same files as 6.31's");
   const same = names.filter((name) => read(v700, name) === read(v631, name));
   assert.deepEqual(same, ["accountlevels.json", "collectionbook.json", "dailyrewards.json", "expeditions.json", "homebasenodes.json", "inventory.json",
-    "research.json", "squads.json", "transmog.json", "xprates.json"]);
+    "research.json", "squads.json", "transmog.json", "xpconning.json", "xprates.json"]);
 });
 
 test("7.00's cosmetics: 113 new, none gone, the six Battle Pass wraps and the Random wrap", () => {
