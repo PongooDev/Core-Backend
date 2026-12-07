@@ -26,7 +26,7 @@ import { season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4,
 import { eventSchedules } from "../src/admin/eventschedules.js";
 import { rollContents } from "../src/cardpacks/contents.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
-import { frostnite2019LineQuests, frostnite2019WeekNow, season11Frostnite } from "../src/events/frostnite2019.js";
+import { frostnite2019LineQuests, frostnite2019WeekNow, frostnite2019Weeks, season11Frostnite } from "../src/events/frostnite2019.js";
 import { season11WinterFest1, season11WinterFest2, winterLlama2019 } from "../src/events/hollyjollyransom.js";
 import { eventQuestLine, isEndedEventQuest } from "../src/events/quests.js";
 import { getQuest } from "../src/gamedata/quests.js";
@@ -285,7 +285,9 @@ test("Holly Jolly Ransom: F1 at quest login, Crackshot's Neighborhood with the K
 
 test("Frostnite 2019: its quests at quest login, its theater with Frosty Turf from 19 December, its dailies only while it runs", () => {
   onReplay("2019-12-20T12:00:00Z", (at) => inBuild(v1130, () => {
-    for (const questId of frostnite2019LineQuests) assert.ok(getQuest(questId), questId);
+    const later = frostnite2019Weeks.filter(({ week }) => week > 4).flatMap(({ quests }) => quests);
+    for (const questId of frostnite2019LineQuests.filter((questId) => !later.includes(questId))) assert.ok(getQuest(questId), questId);
+    for (const questId of later) assert.ok(!getQuest(questId), `${questId} is 11.40's`);
     const quests = eventQuests();
     for (const questId of ["s11_holdfastquest_season_burner", "s11_holdfastquest_frosty_30"]) assert.ok(quests.includes(questId), questId);
     assert.ok(!quests.includes("s11_holdfastquest_merry_30"));

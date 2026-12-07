@@ -36,8 +36,10 @@ export const frostnite2019Dailies = [...["burner", "construct", "cramp", "ice"].
 // the Frosty Turf challenge ... Available on December 19th at 1AM ET" (06:00 UTC); Update v11.40 (14 January 2020) announces
 // Special Delivery. 🟡 The other weeks follow a week apart from Frosty Turf's day and hour (Special Delivery's lands on 16
 // January, after v11.40's notes). As 2018's (events/frostnite2018.js), a build runs a week once Season 11's replay is past its
-// day and its data has both the week's mission and its quests, the newest such week at a time: 11.30's data has the quests of the
-// first four, so it keeps Superheated on from 9 January.
+// day and its data has both the week's mission and its quests, the newest such week at a time: 11.30's and 11.31's data have the
+// quests of the first four, so they keep Superheated on from 9 January; 11.40's (CL-11039906) has all seven (Quests/Events/
+// Holdfast2019/SpecialDelivery, TopItOff, FinalFrost: Deliver_*, Soup_*, Legend_*). Final Frost's are Legend_15 (on its own),
+// Legend_30 (granting Legend_45) and Legend_Elite.
 export const frostnite2019Weeks = [
   { week: 1, from: "2019-12-19T06:00:00.000Z", name: "Frosty Turf", generator: "MissionGen_Endless_Challenge_FrostyTurf",
     quests: ["s11_holdfastquest_frosty_30", "s11_holdfastquest_frosty_traps", "s11_holdfastquest_frosty_elite"] },
@@ -47,9 +49,12 @@ export const frostnite2019Weeks = [
     quests: ["s11_holdfastquest_waves_30", "s11_holdfastquest_waves_target", "s11_holdfastquest_waves_elite"] },
   { week: 4, from: "2020-01-09T06:00:00.000Z", name: "Superheated", generator: "MissionGen_Endless_Challenge_Superheated",
     quests: ["s11_holdfastquest_superhot_30", "s11_holdfastquest_superhot_build", "s11_holdfastquest_superhot_elite"] },
-  { week: 5, from: "2020-01-16T06:00:00.000Z", name: "Special Delivery", generator: "MissionGen_Endless_Challenge_Runway", quests: [] },
-  { week: 6, from: "2020-01-23T06:00:00.000Z", name: "Top It Off", generator: "MissionGen_Endless_Challenge_TopItOff2", quests: [] },
-  { week: 7, from: "2020-01-30T06:00:00.000Z", name: "Final Frost", generator: "MissionGen_Endless_Challenge_FinalFrost", quests: [] }
+  { week: 5, from: "2020-01-16T06:00:00.000Z", name: "Special Delivery", generator: "MissionGen_Endless_Challenge_Runway",
+    quests: ["s11_holdfastquest_deliver_30", "s11_holdfastquest_deliver_bluglo", "s11_holdfastquest_deliver_elite"] },
+  { week: 6, from: "2020-01-23T06:00:00.000Z", name: "Top It Off", generator: "MissionGen_Endless_Challenge_TopItOff2",
+    quests: ["s11_holdfastquest_soup_30", "s11_holdfastquest_soup_deposit", "s11_holdfastquest_soup_elite"] },
+  { week: 7, from: "2020-01-30T06:00:00.000Z", name: "Final Frost", generator: "MissionGen_Endless_Challenge_FinalFrost",
+    quests: ["s11_holdfastquest_legend_15", "s11_holdfastquest_legend_30", "s11_holdfastquest_legend_elite"] }
 ];
 
 // The week the requesting build runs now (null before the first), of those its world data has the mission of

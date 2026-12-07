@@ -217,7 +217,8 @@ const eventBuilds = [
   { version: "11.20", cl: 10297577, event: "Dungeons, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, The Door to Darkness, Fortnitemares 2019 in Save the World, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
   { version: "11.21", cl: 10481509, event: "The Risky Reels works, Dungeons, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, The Door to Darkness, Fortnitemares 2019 in Save the World, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
   { version: "11.30", cl: 10708866, event: "The Star Wars event's Risky Reels, the Star Wars Challenges, Dungeons, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
-  { version: "11.31", cl: 10800459, event: "Winterfest 2019, the Star Wars event's Risky Reels, the Star Wars Challenges, Dungeons, Holly Jolly Ransom, Frostnite 2019, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
+  { version: "11.31", cl: 10800459, event: "Winterfest 2019, the Star Wars event's Risky Reels, the Star Wars Challenges, Dungeons, Holly Jolly Ransom, Frostnite 2019, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
+  { version: "11.40", cl: 11039906, event: "Misfit Toys, Holly Jolly Ransom, Frostnite 2019, Dungeons, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

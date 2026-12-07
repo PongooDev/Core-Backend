@@ -301,5 +301,8 @@ export const buildPlaylists = {
   // 11.31 (CL-10800459): its playlist dump (344 assets, all its paks but the keyed 1008, 1010, 1012, 1013 and 1017) has 11.30's
   // and Battle Lab's (Playlist_BattleLab, events/ltms.js); Arsenal (Playlist_Gungame_Reverse, Winterfest's) is 16 teams now, and
   // the Zone Wars Creative ones' team counts changed (theirs are events/ltms.js's).
-  10800459: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  10800459: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 11.40 (CL-11039906): its playlist dump (339 assets, all its paks) has 11.31's with the same ids and sizes, without the Galileo
+  // show's Playlist_Music_*, and Creative's Sourdropper _BF copies (not served, events/ltms.js).
+  11039906: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

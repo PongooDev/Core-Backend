@@ -248,6 +248,10 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // (Rey, Finn, Kylo Ren, Sith Trooper, Zorii Bliss...) and the later ones wait for later builds' data. 11.31 (CL-10800459) adds none:
 // its two new cosmetics are the Banner Wave renamed (EID_BannerFlagWave; the history keeps 11.30's EID_BannerFlagMarch, so 11.31
 // skips it on 19 December) and Glider_ID_189_GalileoZeppelinFemale, a Star Wars glider named only Set_01_XA in its data.
+// 11.40 (CL-11039906) adds 226 offers, 2,124 of the 2,295: the Star Wars Shop under its real names (Rey, Finn, Kylo Ren, Sith
+// Trooper, Zorii Bliss, the Y-Wing...), the Arctic Assassins, Bull Shark, Jellie, the Lunar New Year set (Gan, Tigeress, Swift, Jade
+// Racer, Smoke Dragon), Zadie, Clash, Caution and the Raise The Roof, Never Gonna and Focused emotes; Harley Quinn, Lovethorn and
+// the later bundles wait for later builds' data.
 // Its special sections, Love & War (7 to 18 February 2020) among them, are in the featured items: the store has no other place. The Final Reckoning Pack's outfits are real money's
 // (store/currency.js), not in the shop.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena

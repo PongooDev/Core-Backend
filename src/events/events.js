@@ -772,6 +772,9 @@ export const dungeonsFlag = "EventFlag.Starlight";
 export const hollyJollyRansom = "HollyJollyRansom";
 export const season11WinterFest1 = "EventFlag.Season11.WinterFest.Quests.Phase1";
 export const season11WinterFest2 = "EventFlag.Season11.WinterFest.Quests.Phase2";
+// 11.40's Misfit Toys (events/misfittoys.js): QuestMap2's Season11HQuestData callout and Season11HQuestMap's two pages.
+export const misfitToys = "MisfitToys";
+export const season11WinterFest3 = "EventFlag.Season11.WinterFest.Quests.Phase3";
 export const frostnite2019 = "Frostnite2019";
 export const season11Frostnite = "EventFlag.Season11.Frostnite";
 // 11.10's Fortnitemares 2019 in Battle Royale (events/fortnitemares2019.js): HW2019, the calendar name its map's scripts, haunted
@@ -1015,6 +1018,7 @@ const build1120 = 10297577;
 const build1121 = 10481509;
 const build1130 = 10708866;
 const build1131 = 10800459;
+const build1140 = 11039906;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1086,20 +1090,22 @@ const events = [
   // and on 10.10 to 10.40.
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
   // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data),
-  // and on 11.01 to 11.31 (11.30's LobbyBG_Winterpass, EventPriority 16, takes the same flag and the same lobby map).
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1131 },
+  // and on 11.01 to 11.40 (11.30's LobbyBG_Winterpass, EventPriority 16, takes the same flag and the same lobby map).
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1140 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
   // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 to 11.21 too (they left in v11.30,
   // Homebase Status Report, 26 November 2019, with The Door to Darkness).
   ...[season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingLandmark]
     .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1121 })),
-  // 11.20's Dungeons (above), on 11.21 to 11.31 too (11.30 adds the timed runs' quests, StarlightQuest_Complete_Timed_D1 to D4).
-  { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1131 },
+  // 11.20's Dungeons (above), on 11.21 to 11.40 too (11.30 adds the timed runs' quests, StarlightQuest_Complete_Timed_D1 to D4).
+  { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1140 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
-  // 11.31 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js).
-  { name: hollyJollyRansom, flag: season11WinterFest1, firstBuild: build1130, lastBuild: build1131 },
-  { name: frostnite2019, flag: season11Frostnite, firstBuild: build1130, lastBuild: build1131 },
+  // 11.31 and 11.40 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js).
+  { name: hollyJollyRansom, flag: season11WinterFest1, firstBuild: build1130, lastBuild: build1140 },
+  { name: frostnite2019, flag: season11Frostnite, firstBuild: build1130, lastBuild: build1140 },
+  // 11.40's Misfit Toys (above), from its day (events/misfittoys.js).
+  { name: misfitToys, flag: season11WinterFest3, firstBuild: build1140, lastBuild: build1140 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },

@@ -87,6 +87,7 @@ import { createUnvaultingStore } from "./events/unvaulting.js";
 import { waitingRoomRoutes } from "./services/fortnite/waitingroom.js";
 import { worldRoutes } from "./services/fortnite/world.js";
 import { friendsRoutes } from "./services/friends/lists.js";
+import { userSearchRoutes } from "./services/usersearch/search.js";
 import { partyRoutes } from "./services/party/parties.js";
 import { lightswitchRoutes } from "./services/lightswitch/status.js";
 import { channelsRoutes } from "./services/channels/settings.js";
@@ -337,6 +338,8 @@ export function createApp(config, context = createContext(config)) {
   // 10.30's social ban service (services/socialban/bans.js).
   app.use(socialBanRoutes(context));
   app.use(friendsRoutes(context));
+  // 11.40's user search service (services/usersearch/search.js).
+  app.use(userSearchRoutes(context));
   // 8.30's party service (services/party/parties.js): without it its login fails at "Failed To Create Party".
   app.use(partyRoutes(context));
   // 9.20's avatar settings (services/channels/settings.js).
