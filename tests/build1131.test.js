@@ -15,6 +15,7 @@ import { season11WinterFest1 } from "../src/events/hollyjollyransom.js";
 import { hasLtm, ltmOn, ltms } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { winterfestFlagsNow, winterfestStates } from "../src/events/winterfest2019.js";
+import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { rewardKeysLeft } from "../src/profiles/rewardgraphs.js";
@@ -103,6 +104,21 @@ test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor, the challenges a
   assert.equal(datedEvent("winterfest1131").challenges, "Season11_Schedule_Event_Winterfest");
   assert.deepEqual(eventCard("winterfest1131").ranges, [[10800459, 10800459]]);
   assert.ok(season4Flag(winterfestTree));
+});
+
+test("11.31's lobby and shop background: Winterfest's winter19 while the Lodge is served, Season 11's otherwise (#984)", () => {
+  const stage = (iso, config = season11(), build = v1131) => withConfig(config, () => {
+    const section = dynamicBackgroundsFor(build, at(iso));
+    return [...section.backgrounds.backgrounds.map(({ stage: own }) => own), section.lastModified];
+  });
+  const winter = ["winter19", "winter19", "2026-12-07T00:00:00.000Z"];
+  assert.deepEqual(stage("2019-12-18T13:00:00Z").slice(0, 2), ["season11", "season11"]);
+  assert.deepEqual(stage("2019-12-18T14:00:00Z"), winter);
+  assert.deepEqual(stage("2020-01-06T12:00:00Z"), winter);
+  assert.deepEqual(stage("2020-01-07T14:00:00Z").slice(0, 2), ["season11", "season11"]);
+  assert.deepEqual(stage("2019-12-20T00:00:00Z", season11({ winterfest1131: { mode: "off" } })).slice(0, 2), ["season11", "season11"]);
+  assert.deepEqual(stage("2020-02-01T00:00:00Z", { ...season11(), season4Flags: { overrides: { [lteWinterfest]: "on" } } }), winter);
+  assert.deepEqual(stage("2019-12-20T00:00:00Z", season11(), v1130).slice(0, 2), ["season11", "season11"], "11.30 has no Winterfest");
 });
 
 test("Winterfest's unvaulted weapon of the day: EventFlag.Unvaulting.Day2 to Day20, 18 December 2019 to 6 January 2020", () => {

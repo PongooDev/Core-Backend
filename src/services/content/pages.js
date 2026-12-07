@@ -4,9 +4,10 @@ import crypto from "node:crypto";
 import express from "express";
 import { inBuild } from "../../builds/context.js";
 import { getBuild, versionOf } from "../../builds/detect.js";
-import { halloween2019, lteBlackMonday, theEndEvent, theEndLeadUp } from "../../events/events.js";
+import { halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp } from "../../events/events.js";
 import { fortnitemares2019Build, fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
+import { winterfestFlagsNow } from "../../events/winterfest2019.js";
 import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
@@ -437,13 +438,19 @@ const blackMondayBackgrounds = { first: 8723043, stage: "blackmonday", activeDat
 // 11.10 (CL-9901083): its Frontend_Lobby_Background and its shop's BP_Frontend_ShopBG add "fortnitemares"
 // (M_FrontendBackplate_Master_FNMares, _Blur and _Shop), while Fortnitemares 2019 is on. 🟡 As 11.00's: no capture of those days.
 const fortnitemares2019Backgrounds = { stage: "fortnitemares", activeDate: "2019-10-29T08:00:00.000Z", lastModified: "2026-12-04T00:00:00.000Z" };
+// 11.31 (CL-10800459): Winterfest 2019's lobby, "winter19": Frontend_Lobby_Background's T_Background_Winter19 with
+// M_FrontendBackplate_Master1_Winter, the falling snow and the event's blue UI colours, and BP_Frontend_ShopBG's
+// M_FrontendBackplate_Master1_Winter_Shop (FModel's decompile of 11.50's level and shop actor, which still switch on it; 11.31's
+// main pak isn't readable here). Served while the Lodge is (EventFlag.LTE_WinterFest, events/winterfest2019.js: its dates, the
+// admin's times or its switch). 🟡 Epic's December 2019 section isn't in a capture read here: its activeDate is the event's start.
+const winterfest2019Backgrounds = { stage: "winter19", activeDate: "2019-12-18T14:00:00.000Z", lastModified: "2026-12-07T00:00:00.000Z" };
 export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const cl = Number(changelist);
   const seasonEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
   if (!seasonEntry) return null;
   const entry = !seasonEntry.vault && cl >= blackMondayBackgrounds.first && blackMonday1031FlagsNow(now, String(cl)).includes(lteBlackMonday)
     ? blackMondayBackgrounds : cl === fortnitemares2019Build && fortnitemares2019FlagsNow(now, String(cl)).includes(halloween2019)
-      ? fortnitemares2019Backgrounds : seasonEntry;
+      ? fortnitemares2019Backgrounds : winterfestFlagsNow(now, String(cl))[lteWinterfest.toLowerCase()] ? winterfest2019Backgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
   const vault = entry.vault ? { backgroundimage: entry.vault.backgroundimage, stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
     : background("vault");
