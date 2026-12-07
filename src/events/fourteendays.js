@@ -10,6 +10,7 @@ import { endgameDay } from "./endgame.js";
 import { extraCreditDay } from "./extracredit.js";
 import { overtime941Day } from "./overtime941.js";
 import { creativeCurseDay } from "./fortnitemares2019.js";
+import { loveAndWarDay, ltmSourdropper } from "./loveandwar.js";
 import { overtime1040Day, urgentMissionDay } from "./seasonx.js";
 import { fortbytesDay } from "./fortbytes.js";
 import { fourteenDaysSummerDay } from "./fourteendayssummer.js";
@@ -80,7 +81,8 @@ export function fourteenDaysDay(now = new Date(), changelist = currentBuild(), c
 // Challenges' (events/extracredit.js), 9.00's Fortbytes' (events/fortbytes.js, the Season 9 lobby's flag) and 9.30's 14 Days
 // of Summer's (events/fourteendayssummer.js), 9.41's Season 9 Overtime Challenges' (events/overtime941.js) and 10.00's
 // 10.10's to 10.40's Urgent Missions' (events/seasonx.js, each from its own start) and 10.40's Out of Time Challenges'
-// (events/seasonx.js overtime1040Day) and 11.10's Creative Curse (events/fortnitemares2019.js creativeCurseDay) count days; no
+// (events/seasonx.js overtime1040Day), 11.10's Creative Curse (events/fortnitemares2019.js creativeCurseDay) and 11.50's Love and
+// War (events/loveandwar.js loveAndWarDay) count days; no
 // other event's does.
 const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWinterDeimos.toLowerCase()]: iceStormDay,
   [lteFestivus.toLowerCase()]: showtimeDay, [lteS7Overtime.toLowerCase()]: overtimeDay,
@@ -98,7 +100,8 @@ const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWi
   [urgentMission8.toLowerCase()]: (now) => urgentMissionDay(urgentMission8, now),
   [urgentMission9.toLowerCase()]: (now) => urgentMissionDay(urgentMission9, now),
   [urgentMission10.toLowerCase()]: (now) => urgentMissionDay(urgentMission10, now),
-  [lteS10Overtime.toLowerCase()]: (now) => overtime1040Day(now), [ltmHyena.toLowerCase()]: (now) => creativeCurseDay(now) };
+  [lteS10Overtime.toLowerCase()]: (now) => overtime1040Day(now), [ltmHyena.toLowerCase()]: (now) => creativeCurseDay(now),
+  [ltmSourdropper.toLowerCase()]: (now) => loveAndWarDay(now) };
 export const eventDaysOf = (eventName, now = new Date()) => eventDays[String(eventName ?? "").toLowerCase()]?.(now) ?? null;
 
 export { fourteenDaysCalendarEvent };

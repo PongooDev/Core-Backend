@@ -528,9 +528,9 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
     assert.deepEqual(news1121, { news: { messages: [{ title: "Battle Royale - 11.21", body: "Welcome to Battle Royale on Core!", image: "" }],
       region_messages: [], platform_messages: [] } });
 
-    // 11.30 (CL-10708866), 11.31 (CL-10800459) and 11.40 (CL-11039906) read news.motds[] (UFortAthenaMOTDWidget) and still messages[].
+    // 11.30 (CL-10708866), 11.31 (CL-10800459), 11.40 (CL-11039906) and 11.50 (CL-11265652) read news.motds[] (UFortAthenaMOTDWidget) and still messages[].
     const ids = new Set();
-    for (const [cl, version] of [["10708866", "11.30"], ["10800459", "11.31"], ["11039906", "11.40"]]) {
+    for (const [cl, version] of [["10708866", "11.30"], ["10800459", "11.31"], ["11039906", "11.40"], ["11265652", "11.50"]]) {
       const section = (await pageFor(backend.port, cl)).body.battleRoyaleNews;
       assert.equal(section._title, "battleroyalenews", cl);
       assert.equal(section._locale, "en-US", cl);
@@ -547,7 +547,7 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
         body: "Welcome to Battle Royale on Core!", image: "", tileImage: "", hidden: false, spotlight: false, sortingPriority: 100,
         _type: "CommonUI Simple Message MOTD" }, cl);
     }
-    assert.equal(ids.size, 3);
+    assert.equal(ids.size, 4);
 
     // The panel's text and picture reach the tile, the picture in _images_; an edited message gets a new id.
     const before = (await pageFor(backend.port, "10800459")).body.battleRoyaleNews.news.motds[0].id;

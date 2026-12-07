@@ -8,7 +8,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
-  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, lteCoinCollectXP } from "./events.js";
+  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, lteCoinCollectXP, ltmSourdropper } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -73,6 +73,8 @@ export const galileoFeatsCalendarEvent = "CalendarEvent_Season11_Galileo_Feats";
 // 11.31's: the Winterfest graph's, Season11_Schedule_Event_Winterfest's and _CoinCollect's CalendarEventName (events/winterfest2019.js).
 export const winterfestCalendarEvent = "CalendarEvent_Season11_WinterFest";
 export const winterfest2019CalendarEvent = "CalendarEvent_Season11_Winterfest2019";
+// 11.50's: BundleSchedule_Event_Sourdropper's CalendarEventName (events/loveandwar.js).
+export const sourdropperCalendarEvent = "CalendarEvent_Season11_Sourdropper";
 export const coinCollectXPCalendarEvent = "CalendarEvent_Season11_CoinCollectXP";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
@@ -394,6 +396,10 @@ const galileoChallengesEnd = Date.parse("2019-12-23T14:00:00.000Z");
 // the frontend's holiday decor, the challenges and the XP coins all ran the whole event.
 const winterfestStart = Date.parse("2019-12-18T14:00:00.000Z");
 const winterfestEnd = Date.parse("2020-01-07T14:00:00.000Z");
+// 11.50's Love and War (events/loveandwar.js): the Fortnite Wiki's Love and War, "February 5th 2020" to "February 17th 2020", Update
+// v11.50's day. 🟡 The hours, 14:00 UTC (9 AM ET), as Winterfest's.
+export const loveAndWarStart = Date.parse("2020-02-05T14:00:00.000Z");
+export const loveAndWarEnd = Date.parse("2020-02-17T14:00:00.000Z");
 // 10.40's Block (events/block.js): SLAB_1 Block_25x25_Athena_DeadlyArena (Athena/Maps/Block/10_40), the Fortnite Wiki's "The
 // Block was changed to a Pandora Themed Block by Sunday" on Update v10.40's day; up from the lap's first day, as 10.30's.
 const blockBuilds1040 = [["2019-08-01", "Deadly Arena, by Sunday"]];
@@ -879,6 +885,12 @@ export const datedEvents = [
       step("lodge", "Winterfest: the Lodge and its presents, the challenges and the XP coins",
         [lteWinterfest, winterfestCalendarEvent, winterfestTree, holidayDeco, lteWinterfest2019, winterfest2019CalendarEvent, lteCoinCollectXP,
           coinCollectXPCalendarEvent], winterfestStart, winterfestEnd)
+    ] },
+  // 11.50's Love and War (events/loveandwar.js): the Search and Destroy challenges, and with them the Search and Destroy playlists'
+  // Original dates (events/ltms.js).
+  { id: "loveAndWar1150", name: "Love and War (11.50)", season: 11, flag: ltmSourdropper, anchor: "loveAndWar", parts: 1,
+    challenges: "BundleSchedule_Event_Sourdropper", steps: [
+      step("loveAndWar", "Love and War: the Search and Destroy challenges", [ltmSourdropper, sourdropperCalendarEvent], loveAndWarStart, loveAndWarEnd)
     ] },
   // 10.40's The End (events/theend.js): the countdown, the klaxons, the event's level and the event. "Start now" (or any
   // time on the event's step) plays it then, the steps before it at Epic's spacing.

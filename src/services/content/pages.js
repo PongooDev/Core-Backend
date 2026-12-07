@@ -185,7 +185,8 @@ const readsNewsMessages = (changelist) => /^\d+$/.test(changelist ?? "") && Numb
 // of EAthenaNewsEntryType (Text, Item, RMTItem, Website, NavigateToTab; 11.31 adds SmallNews and STWUpsell). The screen is on
 // by default: UFortRuntimeOptions' constructor (0x7FF6BABFC000) sets bShowMOTDNews, bShowMOTDInLobby and
 // bMOTDSameNewsForCreative, so Creative's lobby reads this section too. The old news panel (0x7FF6BCC4C290) still reads
-// messages[], so both are served. The page key "battleroyalenewsv2" is in no exe through 11.40 (11.21, 11.31, 11.40 checked).
+// messages[], so both are served. The page key "battleroyalenewsv2" is in no exe through 11.50 (11.21, 11.31, 11.40, 11.50
+// checked; 11.50 keeps "battleroyalenews", motds, region_motds, platform_motds and the entry fields).
 // Text entries only: the panel's message is the one tile, its picture both the screen's image and the tile's tileImage. 🟡 Its
 // id is Core's (Epic's were their CMS ids): it follows the message's text and picture, so an edited message is a new one.
 // _type is the one Epic's later pages give these entries; the client doesn't read it.

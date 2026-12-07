@@ -748,11 +748,19 @@ const season10Now = () => storeEventNow() === hitTheRoad;
 // (Sanguine Dusk, the wiki's 2,800 Gold) from 7 November 00:00 UTC, and Raven, whose return to the Event Store Epic's Beats of the
 // Week of 12 November 2019 gives, from 14 November (the wiki's 2,800 Gold). 🟡 One of each, to the season's end. 11.11 (CL-10082788) has them all from its first
 // day (outWithBuild).
+// 11.50 (CL-11265652, 5 February 2020): Update v11.50's "Love Ranger Jonesy aims for the heart! ... Available from the Event Store
+// starting February 7 at 7PM ET until February 20 at 4AM ET" (Hero:HID_Commando_GunTough_Valentine_SR_T01, "Love Ranger Jonesy") and
+// the "Heartbreaker Crossbow ... Available from the Event Store starting February 7 at 7PM ET until February 20 at 4AM ET"
+// (Schematic:SID_Sniper_Crossbow_SR_Ore_T01, 2.5's "Heartbreaker"): from 8 February 00:00 UTC on Season 11's replay to the store's
+// end, the season's (20 February 00:00 UTC, before Epic's 4 AM ET). 🟡 One each, at a legendary hero's 2,800 and a legendary
+// schematic's 1,680 Gold.
 export const season11EventItems = [{ templateId: "Hero:hid_commando_032_halloweensoldier_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_ninja_018_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_ninja_019_sr_t01", price: 3200, limit: 1, fromBuild: 9901083 },
   { templateId: "Hero:hid_outlander_018_sr_t01", price: 2800, limit: 1, fromBuild: 9901083, from: "2019-11-07T00:00:00.000Z" },
-  { templateId: "Hero:hid_commando_myth02_sr_t01", price: 2800, limit: 1, fromBuild: 9901083, from: "2019-11-14T00:00:00.000Z" }];
+  { templateId: "Hero:hid_commando_myth02_sr_t01", price: 2800, limit: 1, fromBuild: 9901083, from: "2019-11-14T00:00:00.000Z" },
+  { templateId: "Hero:hid_commando_guntough_valentine_sr_t01", price: 2800, limit: 1, fromBuild: 11265652, from: "2020-02-08T00:00:00.000Z" },
+  { templateId: "Schematic:sid_sniper_crossbow_sr_ore_t01", price: 1680, limit: 1, fromBuild: 11265652, from: "2020-02-08T00:00:00.000Z" }];
 const season11Items = (now) => season11EventItems.filter(({ templateId, fromBuild, from }) => !(Number(currentBuild()) < (fromBuild ?? 0))
   && !(from && !outWithBuild(currentBuild(), from) && seasonMoment(now, null, 11).getTime() < Date.parse(from))
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, from, ...item }) => item);

@@ -433,7 +433,7 @@ const pageTiles = (build) => {
 };
 
 test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "11039906"]);
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "11265652"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);

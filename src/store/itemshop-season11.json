@@ -1,5 +1,5 @@
 {
- "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> <year> pages (fortnite.weirdgloop.org, ?action=raw; October 15th 2019 - February 19th 2020, Chapter 2 Season 1 whole run, 128 days; a day split in two pages (October 22, October 29, November 15, February 5) from its Part 1, the shop at UTC midnight), read 2026-12-01 (cached), the items and prices as charged that day (featured = the wiki featured tiles, with the Star Wars Shop's and the unnamed section after it, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back; Limited Time Offers and Community Choice sell nothing for V-Bucks). From January 28th 2020 the pages are lists with no tiles or prices (==Featured==, ==Daily==, ==Special Offers== as featured): each item takes its last price this season, else its last in the Season 2 to Season X histories, else the backend's rarity price (store/itemshop.js defaultPriceFor), and a back bling listed beside its outfit came with it and is left out unless the season sold it on its own. October 29th's Part 2, Update v11.10's own shop, is that day's {update}, for 11.10 (CL-9901083) on, and November 15th's Part 2, the Imperial Stormtrooper's, for 11.11 (CL-10082788) on. Each item is matched to 11.11's (CL-10082788) data by its display name and type (an Emote never to an emoticon, spray or toy of the same name; a name's <small> markup and a trailing \"(Outfit)\" dropped; earlier builds' names (10.00 to 10.40) only recognise an item 11.11's data also has), the cosmetics whose names in its data are placeholders (Set_0n_*) by their assets: 10.31's Fortnite X Batman and 10.40's as in itemshop-season10.json, and 11.00's Zero CID_573_Athena_Commando_M_Haunt, Black Hole BID_373_HauntLensFlare, Zero Point Wrap_154_Haunt, Dark Angular Shift Wrap_127_FragmentedGlow, the Shadow Ark and Molten Omen sets (CID_510 AngelEclipse, CID_517 DarkEagleFire, their back blings, pickaxes and Angular Shift wraps), Dark Power Chord CID_574_Athena_Commando_F_CubeRockerPunk with Dark Six String and Dark Strikers, Wavebreaker CID_575_Athena_Commando_F_BulletBlue with Dry Bag and Swell Striker, and 11.01's Dead Ball outfits (tiles of type \"2 ITEM BUNDLE\", the outfit with its back bling) by their wiki pages' IDs, CID_589_Athena_Commando_M_SoccerZombieA to CID_596_Athena_Commando_F_SoccerZombieD (Sinister Striker, whose page is the 2018 glider's, is the one left, CID_589); the Cryptic Curse Bundle (Wrath with Time Keeper and Cursed Claw, 1,600 V-Bucks) by its outfit, CID_599_Athena_Commando_M_Phantom; the Imperial Stormtrooper by its wiki page's ID, CID_613_Athena_Commando_M_Columbus_7Y4QE (named Set_01_AA); November 14th's Archetype Bundle ({bundle}, store/itemshop.js dayBundles); items 11.11's data hasn't (the later updates' cosmetics, the other bundles) are left out, 1,664 of the 2,092 the pages list (1,483 of them in 11.00's data, 1,585 in 11.01's, 1,659 in 11.10's). Corrected on 2026-12-04 from tools/itemshop/raw/season11.json, 33 offers more: the Love & War section (February 7th to 18th 2020) is sold too, its items after the day's featured ones, where the other special sections' are, as the store has no place of its own for it; Shifu and Wisdom's Edge (January 27th's Special Offers) and Brite Blimp (February 12th) are in; Pack Leader (February 15th) is no longer an offer of its own: it comes with Grim Fable (store/itemshop.js bundledBackBlings). 1,729 of the 2,295 offers those sections list are matched now. 11.20 (CL-10297577) added 76 offers (tools/itemshop). 11.20 (CL-10297577) added 2 offers (tools/itemshop). 11.30 (CL-10708866) added 93 offers (tools/itemshop). the build (CL-11039906) added 226 offers (tools/itemshop).",
+ "source": "Fortnite Wiki Item Shop History/<Month> <day><ordinal> <year> pages (fortnite.weirdgloop.org, ?action=raw; October 15th 2019 - February 19th 2020, Chapter 2 Season 1 whole run, 128 days; a day split in two pages (October 22, October 29, November 15, February 5) from its Part 1, the shop at UTC midnight), read 2026-12-01 (cached), the items and prices as charged that day (featured = the wiki featured tiles, with the Star Wars Shop's and the unnamed section after it, daily = its daily tiles, each item of a cycling tile (the wiki ImageCycler) listed; the items of one tile carry {tile: n}, and its callout as {banner}: \"Pick your Style!\" PickYourStyle, \"Collect the Set!\" CollectTheSet, \"It's Back!\" Back; Limited Time Offers and Community Choice sell nothing for V-Bucks). From January 28th 2020 the pages are lists with no tiles or prices (==Featured==, ==Daily==, ==Special Offers== as featured): each item takes its last price this season, else its last in the Season 2 to Season X histories, else the backend's rarity price (store/itemshop.js defaultPriceFor), and a back bling listed beside its outfit came with it and is left out unless the season sold it on its own. October 29th's Part 2, Update v11.10's own shop, is that day's {update}, for 11.10 (CL-9901083) on, and November 15th's Part 2, the Imperial Stormtrooper's, for 11.11 (CL-10082788) on. Each item is matched to 11.11's (CL-10082788) data by its display name and type (an Emote never to an emoticon, spray or toy of the same name; a name's <small> markup and a trailing \"(Outfit)\" dropped; earlier builds' names (10.00 to 10.40) only recognise an item 11.11's data also has), the cosmetics whose names in its data are placeholders (Set_0n_*) by their assets: 10.31's Fortnite X Batman and 10.40's as in itemshop-season10.json, and 11.00's Zero CID_573_Athena_Commando_M_Haunt, Black Hole BID_373_HauntLensFlare, Zero Point Wrap_154_Haunt, Dark Angular Shift Wrap_127_FragmentedGlow, the Shadow Ark and Molten Omen sets (CID_510 AngelEclipse, CID_517 DarkEagleFire, their back blings, pickaxes and Angular Shift wraps), Dark Power Chord CID_574_Athena_Commando_F_CubeRockerPunk with Dark Six String and Dark Strikers, Wavebreaker CID_575_Athena_Commando_F_BulletBlue with Dry Bag and Swell Striker, and 11.01's Dead Ball outfits (tiles of type \"2 ITEM BUNDLE\", the outfit with its back bling) by their wiki pages' IDs, CID_589_Athena_Commando_M_SoccerZombieA to CID_596_Athena_Commando_F_SoccerZombieD (Sinister Striker, whose page is the 2018 glider's, is the one left, CID_589); the Cryptic Curse Bundle (Wrath with Time Keeper and Cursed Claw, 1,600 V-Bucks) by its outfit, CID_599_Athena_Commando_M_Phantom; the Imperial Stormtrooper by its wiki page's ID, CID_613_Athena_Commando_M_Columbus_7Y4QE (named Set_01_AA); November 14th's Archetype Bundle ({bundle}, store/itemshop.js dayBundles); items 11.11's data hasn't (the later updates' cosmetics, the other bundles) are left out, 1,664 of the 2,092 the pages list (1,483 of them in 11.00's data, 1,585 in 11.01's, 1,659 in 11.10's). Corrected on 2026-12-04 from tools/itemshop/raw/season11.json, 33 offers more: the Love & War section (February 7th to 18th 2020) is sold too, its items after the day's featured ones, where the other special sections' are, as the store has no place of its own for it; Shifu and Wisdom's Edge (January 27th's Special Offers) and Brite Blimp (February 12th) are in; Pack Leader (February 15th) is no longer an offer of its own: it comes with Grim Fable (store/itemshop.js bundledBackBlings). 1,729 of the 2,295 offers those sections list are matched now. 11.20 (CL-10297577) added 76 offers (tools/itemshop). 11.20 (CL-10297577) added 2 offers (tools/itemshop). 11.30 (CL-10708866) added 93 offers (tools/itemshop). the build (CL-11039906) added 226 offers (tools/itemshop). 11.50 (CL-11265652) added 66 offers (tools/itemshop).",
  "days": [
   {
    "date": "2019-10-15",
@@ -11011,6 +11011,10 @@
     [
      "AthenaDance:eid_cartwheel",
      500
+    ],
+    [
+     "AthenaDance:eid_montecarlo",
+     800
     ]
    ]
   },
@@ -11092,6 +11096,10 @@
     [
      "AthenaDance:eid_touchdown",
      500
+    ],
+    [
+     "AthenaDance:eid_montecarlo",
+     800
     ],
     [
      "AthenaGlider:glider_id_071_football",
@@ -11235,6 +11243,10 @@
     [
      "AthenaDance:eid_touchdown",
      500
+    ],
+    [
+     "AthenaDance:eid_montecarlo",
+     800
     ],
     [
      "AthenaGlider:glider_id_071_football",
@@ -11398,6 +11410,10 @@
     [
      "AthenaDance:eid_touchdown",
      500
+    ],
+    [
+     "AthenaDance:eid_montecarlo",
+     800
     ],
     [
      "AthenaGlider:glider_id_071_football",
@@ -11624,6 +11640,18 @@
    "date": "2020-02-07",
    "featured": [
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -11671,6 +11699,18 @@
    "date": "2020-02-08",
    "featured": [
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_070_athena_commando_m_cupid",
      2000
     ],
@@ -11713,6 +11753,10 @@
      500
     ],
     [
+     "AthenaItemWrap:wrap_196_tigerjaw",
+     500
+    ],
+    [
      "AthenaDance:eid_alien",
      500
     ]
@@ -11721,6 +11765,10 @@
   {
    "date": "2020-02-09",
    "featured": [
+    [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
+    ],
     [
      "AthenaCharacter:cid_611_athena_commando_m_weepingwoods",
      1200
@@ -11736,6 +11784,18 @@
     [
      "AthenaPickaxe:pickaxe_id_306_punkdevil",
      500
+    ],
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
     ],
     [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
@@ -11821,6 +11881,18 @@
      300
     ],
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -11831,6 +11903,10 @@
     [
      "AthenaPickaxe:pickaxe_id_323_pinktroopermale1h",
      800
+    ],
+    [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
     ],
     [
      "AthenaCharacter:cid_663_athena_commando_f_frogman",
@@ -11896,6 +11972,18 @@
      1200
     ],
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -11906,6 +11994,10 @@
     [
      "AthenaPickaxe:pickaxe_id_323_pinktroopermale1h",
      800
+    ],
+    [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
     ],
     [
      "AthenaCharacter:cid_242_athena_commando_f_bullseye",
@@ -11947,6 +12039,14 @@
    "date": "2020-02-12",
    "featured": [
     [
+     "AthenaCharacter:cid_699_athena_commando_f_brokenheart",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_702_athena_commando_m_assassinx",
+     800
+    ],
+    [
      "AthenaCharacter:cid_044_athena_commando_f_scipop",
      1200
     ],
@@ -11963,6 +12063,18 @@
      1200
     ],
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -11973,6 +12085,10 @@
     [
      "AthenaPickaxe:pickaxe_id_323_pinktroopermale1h",
      800
+    ],
+    [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
     ],
     [
      "AthenaCharacter:cid_242_athena_commando_f_bullseye",
@@ -12026,6 +12142,10 @@
    "date": "2020-02-13",
    "featured": [
     [
+     "AthenaCharacter:cid_698_athena_commando_m_cuteduo",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_624_athena_commando_m_teriyakiwarrior",
      1200
     ],
@@ -12054,6 +12174,18 @@
      800
     ],
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -12063,6 +12195,18 @@
     ],
     [
      "AthenaPickaxe:pickaxe_id_323_pinktroopermale1h",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
+    ],
+    [
+     "AthenaCharacter:cid_699_athena_commando_f_brokenheart",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_702_athena_commando_m_assassinx",
      800
     ],
     [
@@ -12084,11 +12228,19 @@
      1200
     ],
     [
+     "AthenaPickaxe:pickaxe_id_358_cuteduomale",
+     800
+    ],
+    [
      "AthenaCharacter:cid_106_athena_commando_f_taxi",
      800
     ],
     [
      "AthenaDance:eid_breakdance",
+     800
+    ],
+    [
+     "AthenaItemWrap:wrap_212_rosesarered",
      800
     ],
     [
@@ -12100,6 +12252,14 @@
   {
    "date": "2020-02-14",
    "featured": [
+    [
+     "AthenaCharacter:cid_700_athena_commando_m_candy",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_356_candymale",
+     800
+    ],
     [
      "AthenaCharacter:cid_069_athena_commando_f_pinkbear",
      2000
@@ -12121,6 +12281,18 @@
      1500
     ],
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -12133,8 +12305,28 @@
      800
     ],
     [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
+    ],
+    [
+     "AthenaCharacter:cid_699_athena_commando_f_brokenheart",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_702_athena_commando_m_assassinx",
+     800
+    ],
+    [
      "AthenaCharacter:cid_070_athena_commando_m_cupid",
      2000
+    ],
+    [
+     "AthenaCharacter:cid_698_athena_commando_m_cuteduo",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_358_cuteduomale",
+     800
     ]
    ],
    "daily": [
@@ -12144,6 +12336,10 @@
     ],
     [
      "AthenaDance:eid_kpopdance01",
+     800
+    ],
+    [
+     "AthenaItemWrap:wrap_213_skullbrite",
      800
     ],
     [
@@ -12200,6 +12396,18 @@
      1200
     ],
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -12209,6 +12417,26 @@
     ],
     [
      "AthenaPickaxe:pickaxe_id_323_pinktroopermale1h",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_700_athena_commando_m_candy",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_356_candymale",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
+    ],
+    [
+     "AthenaCharacter:cid_699_athena_commando_f_brokenheart",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_702_athena_commando_m_assassinx",
      800
     ],
     [
@@ -12295,6 +12523,18 @@
      500
     ],
     [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
+     1200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_625_athena_commando_f_pinktrooper",
      1200
     ],
@@ -12304,6 +12544,26 @@
     ],
     [
      "AthenaPickaxe:pickaxe_id_323_pinktroopermale1h",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_700_athena_commando_m_candy",
+     1500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_356_candymale",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_696_athena_commando_f_darkheart",
+     1500
+    ],
+    [
+     "AthenaCharacter:cid_699_athena_commando_f_brokenheart",
+     800
+    ],
+    [
+     "AthenaCharacter:cid_702_athena_commando_m_assassinx",
      800
     ],
     [
@@ -12401,6 +12661,10 @@
     ],
     [
      "AthenaDance:eid_handsignals",
+     500
+    ],
+    [
+     "AthenaDance:eid_stringdance",
      500
     ]
    ]

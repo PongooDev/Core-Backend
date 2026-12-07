@@ -21,6 +21,7 @@ import { birthday941FlagsNow } from "../events/birthday941.js";
 import { fortnitemares2019FlagsNow } from "../events/fortnitemares2019.js";
 import { galileoChallengesFlagsNow } from "../events/galileo2019.js";
 import { winterfestFlagsNow } from "../events/winterfest2019.js";
+import { loveAndWarFlagsNow } from "../events/loveandwar.js";
 import { settleRewardGraphs } from "./rewardgraphs.js";
 import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime1040FlagsNow, pandora1020FlagsNow, urgentMissionsFlagsNow,
   zoneWars1040FlagsNow } from "../events/seasonx.js";
@@ -1902,7 +1903,7 @@ function settleSeasonGrants(session) {
 // and 10.40's Season10_OT_Schedule (EventFlag.LTE_S10_Overtime, Out of Time) and BundleSchedule_Event_ZebraWallet
 // (EventFlag.LTM_ZebraWallet, the Zone Wars Challenges) while theirs do, and 11.10's Season11_Schedule_Event_Fortnitemares and
 // BundleSchedule_Event_Hyena (events/fortnitemares2019.js), and 11.31's Season11_Schedule_Event_Winterfest and _CoinCollect
-// (events/winterfest2019.js). An outfit's own challenges that name an event's flag (the Wrath
+// (events/winterfest2019.js), and 11.50's BundleSchedule_Event_Sourdropper (events/loveandwar.js). An outfit's own challenges that name an event's flag (the Wrath
 // Challenges) are its owners' alone. A schedule the season's Battle Pass gives isn't one: 9.00's Season9_Fortbyte_Schedule names
 // EventFlag.LobbySeason9 only for its quests' DaysFromEventStart (events/fortbytes.js), and AthenaSeason9's tier 1 paid
 // rewards give it, so only Battle Pass owners have the Fortbytes (Update v9.00: "available to Battle Pass owners").
@@ -1914,7 +1915,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()) && !ownedStyleSchedule(id));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow())].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.

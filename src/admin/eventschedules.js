@@ -439,7 +439,7 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 11.40", ranges: [[9562734, 11039906]],
+  { id: "season11Lobby", kind: "build", seasons: [11], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 11.50", ranges: [[9562734, 11265652]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
@@ -452,18 +452,18 @@ export const eventCards = [
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase2", "EventFlag.StormKing.Landmark", "EventFlag.Season11.Fortnitemares.Quests.Phase3 (from 7 November, 00:00 UTC)",
       "EventFlag.Season11.Fortnitemares.Quests.Phase4 (from 14 November, 00:00 UTC)"] },
   // 11.20's Dungeons (events/dungeons.js).
-  { id: "dungeons2019", kind: "build", seasons: [11], name: "Dungeons (Save the World)", builds: "11.20 – 11.40", ranges: [[10297577, 11039906]],
+  { id: "dungeons2019", kind: "build", seasons: [11], name: "Dungeons (Save the World)", builds: "11.20 – 11.50", ranges: [[10297577, 11265652]],
     about: "Update v11.20's Dungeons: a pin of their own on the world map with The Crypts, Inferno, The Grotto and The Labyrinth at ten power levels from 1 to 140. Each opens with the one before it. Runs start with limited gear and pay a Dungeon Rewards pack, Gold for the coins and Candy. Quests for each dungeon (Swamp Knight, a Black Metal weapon, Mermonster Ken, the Husk Grinder), for the traps, rifts and mimics, and a daily one. On for all of 11.20. The Mythic Storm King's weekly quests and Twine Peaks' 140 zones are 11.20's own, not an event's. 🟡 The theater's layout is Core's.",
     flags: ["EventFlag.Starlight"] },
-  // 11.30's to 11.40's Holly Jolly Ransom and Frostnite (events/hollyjollyransom.js, events/frostnite2019.js).
-  { id: "hollyJollyRansom", kind: "build", seasons: [11], name: "Holly Jolly Ransom (Save the World)", builds: "11.30 – 11.40", ranges: [[10708866, 11039906]],
+  // 11.30's to 11.50's Holly Jolly Ransom and Frostnite (events/hollyjollyransom.js, events/frostnite2019.js).
+  { id: "hollyJollyRansom", kind: "build", seasons: [11], name: "Holly Jolly Ransom (Save the World)", builds: "11.30 – 11.50", ranges: [[10708866, 11265652]],
     about: "Update v11.30's Holly Jolly Ransom: rescue Crackshot, from the Kidnapped landmark to the Protect the Presents missions, in Crackshot's Neighborhood, a place of its own on the world map with nine power levels. The quests pay Snowflake Tickets and Gold; the tickets buy the Winter Llama (a Toy weapon or Holiday Hero). The Snowball Launcher is the weekly store's item from 12 to 18 December. On from 12 December on Season 11's replay. 🟡 The theater's layout and the llama's price are Core's.",
     flags: ["EventFlag.Season11.WinterFest.Quests.Phase1 (from 12 December, 00:00 UTC)"] },
-  { id: "frostnite2019", kind: "build", seasons: [11], name: "Frostnite 2019 (Save the World)", builds: "11.30 – 11.40", ranges: [[10708866, 11039906]],
-    about: "Frostnite returns: survive the endless winter with the starting gear, 20 waves, in Frostnite's place on the world map. Its season, elite, repeatable and daily quests pay Snowflake Tickets and Gold. The weekly challenges Frosty Turf (19 December), Merry Melee, New Wave Holiday, Superheated, Special Delivery, Top It Off and Final Frost follow a week apart; 11.30's and 11.31's data have no quests for the last three, 11.40's has all seven. On from 12 December on Season 11's replay.",
+  { id: "frostnite2019", kind: "build", seasons: [11], name: "Frostnite 2019 (Save the World)", builds: "11.30 – 11.50", ranges: [[10708866, 11265652]],
+    about: "Frostnite returns: survive the endless winter with the starting gear, 20 waves, in Frostnite's place on the world map. Its season, elite, repeatable and daily quests pay Snowflake Tickets and Gold. The weekly challenges Frosty Turf (19 December), Merry Melee, New Wave Holiday, Superheated, Special Delivery, Top It Off and Final Frost follow a week apart; 11.30's and 11.31's data have no quests for the last three, 11.40's and 11.50's have all seven. On from 12 December on Season 11's replay.",
     flags: ["EventFlag.Season11.Frostnite (from 12 December, 00:00 UTC)"] },
-  // 11.40's Misfit Toys (events/misfittoys.js).
-  { id: "misfitToys", kind: "build", seasons: [11], name: "Misfit Toys (Save the World)", builds: "11.40", ranges: [[11039906, 11039906]],
+  // 11.40's Misfit Toys (events/misfittoys.js), kept by 11.50.
+  { id: "misfitToys", kind: "build", seasons: [11], name: "Misfit Toys (Save the World)", builds: "11.40 – 11.50", ranges: [[11039906, 11265652]],
     about: "Update v11.40's Misfit Toys: help Homebase quell the misfit toy uprising, seven quests on the quest map's two Misfit Toys pages from Day Of The Living Ted (S11_RescueHero_Quest_H1) to S11_ReactiveFetch_Quest_H7, each opening the next, played in any mission. They pay Snowflake Tickets and Gold, and the sixth the Legendary toy Outlander Jilly Teacup. On from 14 January 2020 on Season 11's replay, beside Holly Jolly Ransom.",
     flags: ["EventFlag.Season11.WinterFest.Quests.Phase3 (from 14 January 2020, 00:00 UTC)"] },
   // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js).
@@ -499,6 +499,10 @@ export const eventCards = [
   { id: "winterfest1131", kind: "dated", dated: "winterfest1131", seasons: [11], name: "Winterfest 2019", builds: "11.31", ranges: [[10800459, 10800459]],
     key: "lodge", endOfKey: true, startLabel: "Winterfest starts", endLabel: "Winterfest ends",
     about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day) and the XP coins. 🟡 The hours are Core's (14:00 UTC)." },
+  // 11.50's Love and War (events/loveandwar.js).
+  { id: "loveAndWar1150", kind: "dated", dated: "loveAndWar1150", seasons: [11], name: "Love and War", builds: "11.50", ranges: [[11265652, 11265652]],
+    key: "loveAndWar", endOfKey: true, startLabel: "Love and War starts", endLabel: "Love and War ends",
+    about: "Love and War, 5 to 17 February 2020 of Chapter 2 Season 1's replay: the Search and Destroy challenges (seven at the start, two more each day for four days) for the Love and War loading screens, banners and sprays, and with five Love or five War tokens the Back Board's Love or War style. Search and Destroy itself is two creators' islands (Creative page: set an imported island's code for each), on by Original dates in these days. 🟡 The hours are Core's (14:00 UTC)." },
   // 10.40's map (events/seasonx.js): the rocket and the floating island.
   { id: "riftZones1040", kind: "dated", dated: "riftZones1040", seasons: [10], name: "The rocket and the floating island", builds: "10.40", ranges: [[9380822, 9380822]], always: true,
     key: "rocket", endOfKey: true, startLabel: "The rocket is in the warehouse", endLabel: "The rocket is gone",

@@ -91,7 +91,7 @@ test("11.40 keeps the lobby, the intro, Dungeons, the LTMs and 11.31's playlists
   for (const id of ["galileo1130", "galileoChallenges1130", "winterfest1131"]) {
     assert.ok(!eventSchedules({}).find((card) => card.id === id).ranges.some(([from, to]) => from <= Number(v1140) && Number(v1140) <= to), id);
   }
-  assert.deepEqual(eventCard("misfitToys").ranges, [[11039906, 11039906]]);
+  assert.deepEqual(eventCard("misfitToys").ranges, [[11039906, 11265652]]);
 });
 
 test("Misfit Toys came out with 11.40: Phase3 and its first quest at quest login on 11.40 whatever the day; 11.31 has neither", () => {

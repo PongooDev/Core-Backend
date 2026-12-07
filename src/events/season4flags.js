@@ -137,6 +137,7 @@ const b1111 = 10082788;
 const b1121 = 10481509;
 const b1130 = 10708866;
 const b1131 = 10800459;
+const b1150 = 11265652;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -487,6 +488,10 @@ export const season4FlagGroups = [
     flag("Winterfest.Tree", [b1131, b1131], "The Lodge's Christmas tree (Frontend_CozyLodge)"),
     flag("LTE_Winterfest2019", [b1131, b1131], "The Winterfest Challenges (Season11_Schedule_Event_Winterfest: Crackshot's stocking, a challenge a day)"),
     flag("LTE_CoinCollectXP", [b1131, b1131], "Winterfest's XP coins (Season11_Schedule_Event_CoinCollect, BP_ItemCollect_XPCoin)")
+  ] },
+  // 11.50's Love and War (events/loveandwar.js): served by its dates, or always or never by its switch.
+  { id: "loveAndWar1150", name: "Battle Royale: Love and War (11.50)", flags: [
+    flag("LTM_Sourdropper", [b1150, b1150], "The Search and Destroy challenges (BundleSchedule_Event_Sourdropper: Love and War's Love and War tokens, seven at the start and two more a day for four days; the Back Board's Love style, the Love and War loading screens and banners; from 5 to 17 February 2020)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },
