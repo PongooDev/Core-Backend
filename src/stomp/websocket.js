@@ -23,10 +23,11 @@ function encodeFrame(opcode, payload) {
 }
 
 // Upgrades an HTTP request ('upgrade' event) to a WebSocket. Returns an emitter of "message" (Buffer) and "close",
-// with send(textOrBuffer) and close(), or null after refusing a bad handshake.
-export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage = 1024 * 1024 } = {}) {
+// with send(textOrBuffer) and close(), or null after refusing a bad handshake (refused(reason) is told why).
+export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage = 1024 * 1024, refused = () => {} } = {}) {
   const key = req.headers["sec-websocket-key"];
   if (!key || (req.headers.upgrade ?? "").toLowerCase() !== "websocket") {
+    refused(!key ? "no Sec-WebSocket-Key" : `Upgrade: ${req.headers.upgrade ?? "(none)"}`);
     socket.end("HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n");
     return null;
   }

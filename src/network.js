@@ -185,7 +185,7 @@ function hostHeaderAddress(req) {
 // A request the game's -httpproxy carried (Core-Backend #261): in absolute form ("GET http://host/path", proxy.js
 // originForm) or through one of its CONNECT tunnels (proxy.js). Its Host is the name the game asked for (an Epic host,
 // or another backend's such as api.echofn.org), not an address of this backend: what the game reaches without HTTP
-// (the matchmaking WebSocket, libwebsockets, which neither uses the proxy nor goes through CoreRedirect, and the
+// (the matchmaking WebSocket, libwebsockets, which goes through neither CoreRedirect nor, before 12.00, the proxy, and the
 // purchase flow's browser) looks that name up itself, and "getaddrinfo failed" when the PC can't. Those are handed
 // the address the connection came in on instead (network.directHost).
 export const viaHttpProxy = (req) => req?.viaHttpProxy === true || Boolean(req?.socket?.httpProxyTunnel);

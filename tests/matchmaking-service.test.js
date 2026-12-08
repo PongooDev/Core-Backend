@@ -1,8 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
+import { once } from "node:events";
 import fs from "node:fs";
 import http from "node:http";
+import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
@@ -400,6 +402,34 @@ test("12.00's matchmaking connection offers its URL's scheme as the WebSocket pr
     assert.equal(await handshake("wss"), "wss");
     // A client that offers none hears none.
     assert.equal(await handshake(null), undefined);
+  } finally {
+    backend.close();
+  }
+});
+
+test("12.00's matchmaking WebSocket comes through the -httpproxy's CONNECT tunnel as plain ws:// and is upgraded (Core-Backend #504)", async () => {
+  const backend = await startBackend();
+  try {
+    // libwebsockets' own CONNECT (12.00 0xffff8008956dc170), then the ws:// handshake in the clear through the tunnel.
+    const socket = net.connect(backend.port, "127.0.0.1");
+    await once(socket, "connect");
+    let received = "";
+    socket.on("data", (chunk) => (received += chunk.toString("latin1")));
+    const until = async (text) => {
+      for (let tries = 0; !received.includes(text) && tries < 100; tries++) await new Promise((resolve) => setTimeout(resolve, 20));
+      return received.includes(text);
+    };
+    socket.write(`CONNECT 127.0.0.1:${backend.port} HTTP/1.0\r\nUser-agent: libwebsockets\r\n\r\n`);
+    assert.ok(await until("\r\n\r\n"), "the proxy answers the CONNECT");
+    assert.match(received, /^HTTP\/1\.1 200/);
+    received = "";
+    socket.write(["GET / HTTP/1.1", `Host: 127.0.0.1:${backend.port}`, "Upgrade: websocket", "Connection: Upgrade",
+      `Sec-WebSocket-Key: ${crypto.randomBytes(16).toString("base64")}`, "Sec-WebSocket-Version: 13", "Sec-WebSocket-Protocol: ws",
+      "Authorization: Epic-Signed mms-player e30= unsigned", "", ""].join("\r\n"));
+    assert.ok(await until("\r\n\r\n"), "the tunnelled handshake is answered");
+    assert.match(received, /^HTTP\/1\.1 101 /);
+    assert.match(received, /Sec-WebSocket-Protocol: ws\r\n/);
+    socket.destroy();
   } finally {
     backend.close();
   }

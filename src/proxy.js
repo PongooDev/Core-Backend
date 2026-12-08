@@ -31,12 +31,25 @@ export async function enableProxy(server, isImageHost = () => false) {
 
     socket.write("HTTP/1.1 200 Connection Established\r\n\r\n");
     if (head.length) socket.unshift(head);
+    socket.once("data", (chunk) => {
+      socket.pause();
+      socket.unshift(chunk);
+      if (chunk[0] === 0x16) return acceptTls();
+      // Not a ClientHello: a plain ws:// connection. From UE 4.24 (12.00) FLwsWebSocketsManager::InitWebSockets
+      // (0xffff80089313dbd0) gives libwebsockets FHttpModule's proxy as http_proxy_address, and libwebsockets
+      // tunnels every connection through CONNECT, the matchmaking service's ws:// one too (Core-Backend #504).
+      socket.httpProxyTunnel = req.url;
+      server.emit("connection", socket);
+      process.nextTick(() => socket.resume());
+    });
 
-    const tlsSocket = new tls.TLSSocket(socket, { isServer: true, secureContext });
-    // What its requests came through (network.js viaHttpProxy): the host the game asked to reach, not this backend.
-    tlsSocket.httpProxyTunnel = req.url;
-    tlsSocket.on("error", () => socket.destroy());
-    server.emit("connection", tlsSocket);
+    function acceptTls() {
+      const tlsSocket = new tls.TLSSocket(socket, { isServer: true, secureContext });
+      // What its requests came through (network.js viaHttpProxy): the host the game asked to reach, not this backend.
+      tlsSocket.httpProxyTunnel = req.url;
+      tlsSocket.on("error", () => socket.destroy());
+      server.emit("connection", tlsSocket);
+    }
   });
 }
 

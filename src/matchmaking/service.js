@@ -1564,12 +1564,13 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // protocol, and its libwebsockets drops a handshake that doesn't answer with it.
   function handleUpgrade(req, socket, head) {
     const ticket = readTicket(req.headers.authorization);
-    const ws = acceptWebSocket(req, socket, head, { protocols: ["ws", "wss"] });
+    const ws = acceptWebSocket(req, socket, head, { protocols: ["ws", "wss"],
+      refused: (reason) => say(`Refused a matchmaking connection from ${req.socket?.remoteAddress ?? "?"}: bad WebSocket handshake (${reason})`) });
     if (!ws) return;
     sockets.add(ws);
     ws.on("close", () => sockets.delete(ws));
     if (!ticket) {
-      say("Refused a matchmaking connection with an unknown ticket");
+      say(`Refused a matchmaking connection with an unknown ticket (${String(req.headers.authorization).split(" ")[1] ?? "no ticket type"}: bad signature, expired or another backend's)`);
       ws.send(message("Error", { errorCode: "errors.com.epicgames.common.authentication.authentication_failed" }));
       return ws.close(1008);
     }
