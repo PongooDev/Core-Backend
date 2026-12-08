@@ -227,7 +227,18 @@ export const playerPlotTypes = [
   // {islandIndex}", PID_Playset_105x105_Composed_FlatGrassV2, 105 x 105), both bIsAvailableToUsers. Lagoon_Large, S11_Hub_01
   // and Loki_Large_02-04 are in the paks but not in its list.
   { templateId: "CreativePlot:thehub_01", count: 0, firstBuild: 9562734, name: "Grassy Hill Hub" },
-  { templateId: "CreativePlot:flatgrass_largev2", count: 0, firstBuild: 9562734, name: "Shoreline Island" }
+  { templateId: "CreativePlot:flatgrass_largev2", count: 0, firstBuild: 9562734, name: "Shoreline Island" },
+  // 12.00's Island Select (Creative_CreateIsland_UI's IslandTemplateDefinitions, CL-11556442's paks) adds five, all
+  // bIsAvailableToUsers: SandBar_LargeV2 ("Archipelago Island {islandIndex}", PID_Playset_105x105_Composed_SandBarV2),
+  // Escape_Large ("Horseshoe Island {islandIndex}", PID_Playset_105x105_Composed_Escape), Shark_Large ("The Shark",
+  // PID_Playset_105x105_Shark_Island, 105 x 215), TheHub_FlatGrid ("Flat Grid Hub {islandIndex}") and TheHub_FloatingIsland
+  // ("Floating Island Hub {islandIndex}"), both 65 x 65 hubs (PongooDev/CoreV2#1009). 🟡 From 12.00: the 11.10-11.50 lists
+  // weren't read (no FModel instance of them); the reporter names them as 12.00's.
+  { templateId: "CreativePlot:sandbar_largev2", count: 0, firstBuild: 11556442, name: "Archipelago Island" },
+  { templateId: "CreativePlot:escape_large", count: 0, firstBuild: 11556442, name: "Horseshoe Island" },
+  { templateId: "CreativePlot:shark_large", count: 0, firstBuild: 11556442, name: "The Shark" },
+  { templateId: "CreativePlot:thehub_flatgrid", count: 0, firstBuild: 11556442, name: "Flat Grid Hub" },
+  { templateId: "CreativePlot:thehub_floatingisland", count: 0, firstBuild: 11556442, name: "Floating Island Hub" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;
