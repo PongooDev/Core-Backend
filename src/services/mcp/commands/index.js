@@ -44,6 +44,7 @@ import { setAffiliateName } from "./SetAffiliateName.js";
 import { setBansViewed } from "./SetBansViewed.js";
 import { removeGiftBox } from "./RemoveGiftBox.js";
 import { setBattleRoyaleBanner } from "./SetBattleRoyaleBanner.js";
+import { setActiveLoadoutIndex, setCosmeticLockerBanner, setCosmeticLockerName, setCosmeticLockerSlot, setCosmeticLockerSlots } from "./CosmeticLocker.js";
 import { setCompetitiveRegion } from "./SetCompetitiveRegion.js";
 import { setContextTutorialInformation } from "./SetContextTutorialInformation.js";
 import { setDefaultHeroSquad } from "./SetDefaultHeroSquad.js";
@@ -127,6 +128,9 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   their own: its heroes' cosmetics are Battle Royale's loadout while bEnableCosmeticLockerInSTW holds, which its constructor sets
 //   (0x1F1F6F0), so the locker equips them with EquipBattleRoyaleCustomization, and CampaignSlotMetadata maps the wrap slots.
 //   12.00 (CL-11556442) adds SetRewardGraphConfig, answered (SetRewardGraphConfig.js: Maya's picks, Core-Backend #503).
+//   12.00 drops EquipBattleRoyaleCustomization and SetBattleRoyaleBanner: its locker sends SetCosmeticLockerSlot(s),
+//   SetCosmeticLockerBanner, SetCosmeticLockerName and SetActiveLoadoutIndex on the CosmeticLocker item the athena stat
+//   loadouts names, answered (CosmeticLocker.js, CoreV2 #1002).
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {
@@ -189,10 +193,15 @@ export const clientCommands = {
   RequestEventFlags: requestEventFlags,
   RequestRestedStateIncrease: requestRestedStateIncrease,
   SetActiveHeroLoadout: setActiveHeroLoadoutCommand,
+  SetActiveLoadoutIndex: setActiveLoadoutIndex,
   SetAffiliateName: setAffiliateName,
   SetBansViewed: setBansViewed,
   SetBattleRoyaleBanner: setBattleRoyaleBanner,
   SetCompetitiveRegion: setCompetitiveRegion,
+  SetCosmeticLockerBanner: setCosmeticLockerBanner,
+  SetCosmeticLockerName: setCosmeticLockerName,
+  SetCosmeticLockerSlot: setCosmeticLockerSlot,
+  SetCosmeticLockerSlots: setCosmeticLockerSlots,
   SetContextTutorialInformation: setContextTutorialInformation,
   SetDefaultHeroSquad: setDefaultHeroSquad,
   SetGameplayStats: setGameplayStats,

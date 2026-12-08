@@ -1,3 +1,4 @@
+import { currentBuild } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
 import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 
@@ -115,8 +116,15 @@ export async function prepareForeignTemplates() {
   foreignTemplates(certBuild);
 }
 
+// Templates no build's data has that only a later client knows: 12.00's (CL-11556442) locker item
+// (profiles/cosmeticlocker.js), which only 12.00's profile reads (the stat loadouts).
+const coreTemplates = [{ templateId: "cosmeticlocker:cosmeticlocker_athena", firstBuild: 11556442 }];
+
 // Whether the requesting build lacks a template another build has.
 export function isForeignTemplate(templateId) {
+  const id = String(templateId).toLowerCase();
+  const core = coreTemplates.find((entry) => entry.templateId === id);
+  if (core) return !(Number(currentBuild()) >= core.firstBuild);
   const hidden = foreignTemplates(activeBuild());
-  return Boolean(hidden?.size) && hidden.has(String(templateId).toLowerCase());
+  return Boolean(hidden?.size) && hidden.has(id);
 }

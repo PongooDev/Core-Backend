@@ -203,6 +203,10 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
 // read from the client's flow, not from Epic's service. A node's style must be owned (each node is bRequiredOwnership: the
 // tier's .0 node is the outfit's default style, the others come from UnlockRewardNode with the tier's key), else the
 // request is refused; the colour entries are kept in player_state only (Maya has no colour channel).
+// The screen opens without the outfit too (the graph is SeasonGrantsToEveryone's, Maya the Battle Pass's tier 1), and
+// 0x7FF6935C5B70 lists the picked nodes with no ownership test, so a player without the Battle Pass leaving it sends the
+// ten .0 nodes (CoreV2 #1002, "ERG.Node.Tier01.0's style Color.014 isn't owned"). A default style needs no unlock, so it
+// passes without the outfit; the picks are kept in player_state and set no styles (she comes with the defaults).
 const maxStateEntries = 64;
 export function setRewardGraphConfig(session, graphItemId, state) {
   if (!Array.isArray(state) || state.length > maxStateEntries || !state.every((entry) => typeof entry === "string" && entry.length <= 256)) {
@@ -223,11 +227,12 @@ export function setRewardGraphConfig(session, graphItemId, state) {
       const token = tokenOf(reward.templateId);
       if (!token) continue;
       const cosmeticId = heldItemId(tracker.profile, token.cosmetic);
-      const owned = cosmeticId && (ownsTokenStyle(tracker.profile, token)
-        || defaultVariants(token.cosmetic).some((channel) => channel.channel === token.channel && channel.owned.includes(token.variant)));
+      const owned = defaultVariants(token.cosmetic).some((channel) => channel.channel === token.channel && channel.owned.includes(token.variant))
+        || (cosmeticId && ownsTokenStyle(tracker.profile, token));
       if (!owned) {
         throw new McpError("errors.com.epicgames.fortnite.item_consumption_failed", `${node.node}'s style ${token.variant} isn't owned`, [node.node]);
       }
+      if (!cosmeticId) continue;
       if (!picks.has(cosmeticId)) picks.set(cosmeticId, []);
       picks.get(cosmeticId).push({ channel: token.channel, active: token.variant });
     }

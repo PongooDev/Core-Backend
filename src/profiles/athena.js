@@ -38,6 +38,7 @@ import { log } from "../log.js";
 import { placements } from "../stats/store.js";
 import { defaultBanner } from "./defaults.js";
 import { battlePassGiftBox, giveGiftBox, giftBoxProfile, heldGiftBoxes, moveAthenaGiftBoxes, showsVictoryRoyaleGiftBox, victoryRoyaleGiftBox } from "./giftboxes.js";
+import { cosmeticLockerNeedsSettling, settleCosmeticLocker } from "./cosmeticlocker.js";
 import { findItem } from "./items.js";
 import { earnedBesides, forgetOrigin, noteEarned } from "./origins.js";
 import { grant } from "./progress.js";
@@ -342,7 +343,7 @@ export function athenaNeedsSetUp(profile, settings = {}) {
     || emptyDefaultSlots(profile).length > 0 || heldNonLockerItems(profile).length > 0
     || seasonNeedsSwitch(profile) || danceSlotsNeedSettling(profile) || randomSlotsNeedSettling(profile) || heldGiftBoxes(profile).length > 0
     || itemsMissingVariants(profile).length > 0 || missingVariantTokens(profile, givenVariantTokens(profile)).length > 0
-    || missingVariantTokens(profile, originalOwnerTokens(profile)).length > 0;
+    || missingVariantTokens(profile, originalOwnerTokens(profile)).length > 0 || cosmeticLockerNeedsSettling(profile);
 }
 
 // A cosmetic with styles (4.0's Carbide and Omega, profiles/variants.js) comes with its variants at their defaults.
@@ -498,6 +499,8 @@ export function setUpAthena(session) {
   settleOriginalOwnerStyles(session);
   // Gift boxes are profile0's (profiles/giftboxes.js, Core-Backend #212).
   moveAthenaGiftBoxes(session);
+  // 12.00's locker item, equal to the slots settled above (profiles/cosmeticlocker.js).
+  settleCosmeticLocker(tracker);
 }
 
 // The full locker (Core-Backend #97), from the admin panel: every locker cosmetic and every banner the account lacks.

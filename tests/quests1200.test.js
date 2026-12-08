@@ -223,6 +223,22 @@ test("12.00's Maya: SetRewardGraphConfig keeps the picks in player_state and on 
   });
 });
 
+// CoreV2 #1002: the screen opens without the Battle Pass too, and leaving it sends the ten tiers' .0 nodes (her default
+// styles), which were refused as "ERG.Node.Tier01.0's style Color.014 isn't owned".
+test("12.00's Maya without the pass: her default picks are kept, an unopened style is still refused", () => {
+  withSession((session) => {
+    athenaQuestLogin(session);
+    const run = (command, body) => clientCommands[command]({ req: { body }, session, profileId: "athena" });
+    const [graphId] = held(session, "AthenaRewardGraph:s12_heroselections");
+    assert.equal(held(session, "AthenaCharacter:cid_695_athena_commando_f_desertopscamo"), undefined, "no Maya without the pass");
+    const defaults = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"].map((tier) => `ERG.Node.Tier${tier}.0`);
+    run("SetRewardGraphConfig", { state: defaults, rewardGraphId: graphId });
+    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, defaults);
+    assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier01.1"], rewardGraphId: graphId }), /isn't owned/);
+    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, defaults);
+  });
+});
+
 test("12.00's Golden Agents and dailies are given; without the pass no Deadpool or Maya", () => {
   withSession((session) => {
     athenaQuestLogin(session);
