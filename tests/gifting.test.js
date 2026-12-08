@@ -17,6 +17,7 @@ import { battlePassGiftOffers, battlePassGiftingOn, configureGifting, giftInfoOf
 import { battlePassOffers } from "../src/battlepass/season2.js";
 import { storefronts } from "../src/store/catalog.js";
 import { configureItemShop, itemShopOffers } from "../src/store/itemshop.js";
+import { findRealMoneyOffer, grantRealMoneyOffer } from "../src/store/currency.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
 
 // 6.31's item shop gifting (store/gifting.js): Epic opened it with 6.31 (CL-4573279); 6.30 and before stay as they were.
@@ -432,7 +433,9 @@ test("#475: the season tab's gift offer and the BPGifting token offer, while Bat
     assert.equal(tokenFront.catalogEntries.length, 1);
     const tokenOffer = tokenFront.catalogEntries[0];
     assert.deepEqual(tokenOffer.itemGrants.map(({ templateId }) => templateId), ["Token:battlepassgift", `GiftBoxUnlock:s${season}battlepassgb`]);
-    assert.equal(tokenOffer.prices[0].currencyType, "MtxCurrency");
+    // #1003: the gifting screen buys it with PurchaseRealMoneyCatalogEntry, which finds only a RealMoney price.
+    assert.equal(tokenOffer.prices[0].currencyType, "RealMoney");
+    assert.equal(tokenOffer.offerId, `core_br_season${season}_battlepass_gifttoken`);
     assert.equal(tokenOffer.giftInfo.bIsEnabled, false);
   }
   assert.deepEqual(inBuild(v631, () => battlePassGiftOffers(v631, { giftingBattlePass: true })), [], "6.31's data has no gift token");
@@ -457,10 +460,15 @@ test("#475: the season tab's gift buys the token, then gifts the pass for it; th
   const tokens = () => Object.values(sender.profile("athena").profile.items).filter(({ templateId }) => templateId === "Token:battlepassgift")
     .reduce((sum, { quantity }) => sum + quantity, 0);
 
-  const [notification] = buy(tokenOffer.offerId);
-  assert.equal(vbucks("sender"), 5000 - tokenOffer.price);
+  // #1003: the token is real money, bought through the purchase flow's page (store/currency.js), not for V-Bucks.
+  assert.throws(() => buy(tokenOffer.offerId), /real money/);
+  assert.equal(tokens(), 0);
+  const sale = findRealMoneyOffer(tokenOffer.offerId);
+  assert.deepEqual([sale.price, sale.currencyCode], [999, "USD"]);
+  const loot = grantRealMoneyOffer(sender, sale);
+  assert.equal(vbucks("sender"), 5000, "no V-Bucks");
   assert.equal(tokens(), 1);
-  assert.deepEqual(notification.lootResult.items.map(({ itemType }) => itemType), ["Token:battlepassgift", "GiftBoxUnlock:s10battlepassgb"]);
+  assert.deepEqual(loot.map(({ templateId }) => templateId), ["Token:battlepassgift", "GiftBoxUnlock:s10battlepassgb"]);
   const unlock = Object.values(sender.profile("profile0").profile.items).find(({ templateId }) => templateId === "GiftBoxUnlock:s10battlepassgb");
   assert.equal(unlock.attributes.unlocked_gift_box, "GiftBox:GB_S10_Gifter");
 
@@ -473,7 +481,7 @@ test("#475: the season tab's gift buys the token, then gifts the pass for it; th
   gift({ offerId: giftOffer.offerId, currency: "GameItem", currencySubType: "Token:battlepassgift", expectedTotalPrice: 1,
     receiverAccountIds: ["alice"], giftWrapTemplateId: "GiftBox:GB_S10_Gifter" });
   assert.equal(tokens(), 0);
-  assert.equal(vbucks("sender"), 5000 - tokenOffer.price, "the gift itself took the token, not V-Bucks");
+  assert.equal(vbucks("sender"), 5000, "the gift itself took the token, not V-Bucks");
   assert.equal(sessionFor("alice").profile("athena").profile.stats.attributes.book_purchased, true);
   const box = Object.values(sessionFor("alice").profile("profile0").profile.items).find(({ attributes }) => attributes?.fromAccountId === "sender");
   assert.equal(box.templateId, "GiftBox:GB_S10_Gifter");
@@ -482,3 +490,74 @@ test("#475: the season tab's gift buys the token, then gifts the pass for it; th
   assert.match(refusal(() => gift({ offerId: giftOffer.offerId, currency: "GameItem", receiverAccountIds: ["bob"] })).message, /Token:battlepassgift/,
     "no token left, no gift");
 }, "9380822"));
+
+// CoreV2 #1003: 10.00 to 12.00's gifting screen buys the BPGifting token with PurchaseRealMoneyCatalogEntry, which finds only
+// a RealMoney offer: the token offer is real money, priced by the catalog service and bought on the purchase flow's page
+// (by Battle Pass gifting's own switch, with the V-Bucks packs off too), and the token then pays for the gift.
+test("#1003: 12.00's Battle Pass gift buys the real-money token on the purchase page, then gifts the pass", async () => {
+  const backend = await startBackend();
+  try {
+    const v1200 = "11556442";
+    const sender = await userLogin(backend.port, "Giver1200");
+    const receiver = await userLogin(backend.port, "Getter1200");
+    const call = (player, method, route, body, extra = {}) => {
+      const text = body === undefined ? undefined : JSON.stringify(body);
+      return send({ host: "127.0.0.1", port: backend.port, method, path: route,
+        headers: { "User-Agent": agentOf(v1200, "12.00"), ...(player ? { Authorization: `bearer ${player.token}` } : {}), ...extra,
+          ...(text ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } : {}) } }, text);
+    };
+    const mcp = (player, command, profileId, body = {}) => call(player, "POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/${command}?profileId=${profileId}&rvn=-1`, body);
+    const profileOf = (body, profileId) => [body, ...(body.multiUpdate ?? [])].find((update) => update.profileId === profileId).profileChanges[0].profile;
+    const held = (profile, templateId) => Object.values(profile.items).filter((item) => item.templateId.toLowerCase() === templateId.toLowerCase())
+      .reduce((sum, item) => sum + (item.quantity ?? 1), 0);
+    await mcp(receiver, "QueryProfile", "athena");
+    await call(sender, "POST", `/friends/api/public/friends/${sender.accountId}/${receiver.accountId}`);
+    await call(receiver, "POST", `/friends/api/public/friends/${receiver.accountId}/${sender.accountId}`);
+    await post(backend.port, "/admin/api/settings", undefined, { giftingBattlePass: true, giftingFriendDays: 0, vbuckPacks: false });
+
+    const fronts = (await call(sender, "GET", "/fortnite/api/storefront/v2/catalog")).body.storefronts;
+    const token = fronts.find(({ name }) => name === "BPGifting").catalogEntries[0];
+    assert.equal(token.offerId, "core_br_season12_battlepass_gifttoken");
+    assert.equal(token.prices[0].currencyType, "RealMoney");
+    const appStoreId = token.appStoreId[1];
+    assert.ok(appStoreId.startsWith(`core_br_season12_battlepass_gifttoken.${sender.accountId}.`));
+    const gift = fronts.flatMap(({ catalogEntries }) => catalogEntries).find(({ offerId }) => offerId === "core_br_season12_battlepass_gift");
+    assert.deepEqual([gift.prices[0].currencyType, gift.prices[0].currencySubType], ["GameItem", "Token:battlepassgift"]);
+
+    // The catalog service prices it, so the catalog helper keeps its RealMoney price.
+    const priced = (await call(sender, "GET", `/catalog/api/shared/bulk/offers?id=${appStoreId}&returnItemDetails=false`)).body;
+    assert.deepEqual([priced[appStoreId].price, priced[appStoreId].currencyCode], [999, "USD"]);
+
+    // The purchase page sells it with the V-Bucks packs off, and gives the token and the season's gift box unlock.
+    const page = await call(undefined, "GET", `/purchase?showNavigation=true&namespace=fn&offers=${appStoreId}&analyticsSessionId=x`);
+    assert.equal(page.status, 200, page.body);
+    const purchaseId = /name="purchaseId" value="([^"]+)"/.exec(page.body)[1];
+    const form = `purchaseId=${encodeURIComponent(purchaseId)}`;
+    const done = await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/purchase/complete",
+      headers: { "Content-Type": "application/x-www-form-urlencoded", "Content-Length": Buffer.byteLength(form), Origin: `http://127.0.0.1:${backend.port}` } }, form);
+    assert.equal(done.status, 200, JSON.stringify(done.body));
+    assert.equal(done.body.receipt.Offers[0].OfferId, appStoreId);
+    assert.equal(held(profileOf((await mcp(sender, "QueryProfile", "athena")).body, "athena"), "Token:battlepassgift"), 1);
+    assert.equal(held(profileOf((await mcp(sender, "QueryProfile", "common_core")).body, "common_core"), "GiftBoxUnlock:s12battlepassgb"), 1);
+    const verified = await mcp(sender, "VerifyRealMoneyPurchase", "common_core", { appStore: "EpicPurchasingService", appStoreId,
+      receiptId: done.body.receipt.TransactionId, receiptInfo: done.body.receipt.TransactionId });
+    assert.equal(verified.status, 200);
+
+    // HandleRequiredMtxPurchaseComplete then gifts the pass for the token.
+    const eligible = await call(sender, "GET", `/fortnite/api/storefront/v2/gift/check_eligibility/recipient/${receiver.accountId}/offer/${gift.offerId}`);
+    assert.equal(eligible.status, 200);
+    const sent = await mcp(sender, "GiftCatalogEntry", "common_core", { offerId: gift.offerId, currency: "GameItem", currencySubType: "Token:battlepassgift",
+      expectedTotalPrice: 1, gameContext: "", receiverAccountIds: [receiver.accountId], giftWrapTemplateId: "", personalMessage: "" });
+    assert.equal(sent.status, 200, JSON.stringify(sent.body));
+    assert.equal(held(profileOf((await mcp(sender, "QueryProfile", "athena")).body, "athena"), "Token:battlepassgift"), 0);
+    assert.equal(profileOf((await mcp(receiver, "QueryProfile", "athena")).body, "athena").stats.attributes.book_purchased, true);
+
+    // PurchaseCatalogEntry doesn't sell it for V-Bucks, and with Battle Pass gifting off the page has no such offer.
+    const bought = await mcp(sender, "PurchaseCatalogEntry", "common_core", { offerId: token.offerId, purchaseQuantity: 1, currency: "MtxCurrency", currencySubType: "", expectedTotalPrice: 0 });
+    assert.equal(bought.status, 400);
+    await post(backend.port, "/admin/api/settings", undefined, { giftingBattlePass: false });
+    assert.equal((await call(undefined, "GET", `/purchase?showNavigation=true&namespace=fn&offers=${appStoreId}&analyticsSessionId=x`)).status, 403);
+  } finally {
+    backend.close();
+  }
+});

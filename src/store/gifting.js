@@ -5,6 +5,7 @@ import { McpError } from "../errors.js";
 import { log } from "../log.js";
 import { grantCosmetic, ownsCosmetic, seasonRewardFunctions } from "../profiles/athena.js";
 import { lootEntry, spendMtx } from "../profiles/items.js";
+import { addRealMoneyOfferSource, appStoreIdOf } from "./currency.js";
 import { battlePassOffers } from "../battlepass/season2.js";
 import { athenaSeason } from "../gamedata/athena.js";
 import { getItem } from "../gamedata/items.js";
@@ -128,20 +129,31 @@ function giveGifterUnlock(tracker, accountId, season = seasonNumber()) {
 //   off and bEnableBattlePassGiftingButtonTokenOnly (+0x2C6) on (the constructor, 0xffff800894652ae0, sets +0x2C4 to
 //   +0x2C7 to 0, 1, 1, 1).
 // The button (HandleBattlePassGiftingRequest, 0xffff80089660cd50) opens the gifting screen on the gift offer with the
-// token offer beside it. Sending (0xffff80089647c4b0): when athena holds less of the gift offer's GameItem price than it
-// asks, the screen buys the token offer first (PurchaseCatalogEntry, HandleRequiredMtxPurchaseComplete), then gifts the
-// gift offer (GiftCatalogEntry, the token its price); a GiftBoxUnlock among the token offer's grants that common_core
-// lacks shows the "new gift box" popup after the gift (bShowBPGiftBoxPopup +0x2C7, GiftBox:gb_newgiftbox). The token's
-// own text: "granted if you've attempted to gift the Battle Pass to a friend, but they purchased it while you were in the
-// middle of the gifting process. You may use this token to send the Battle Pass as a gift to another friend."
-// So the gift offer costs one token a receiver, and the token offer sells one for the pass's price with the season's gift
-// box unlock. The purchase screen (BattlePassDirectAcquisitionScreen's GenerateOfferWidget) shows only offers with a
-// display asset, so neither is a tile there.
-// 🟡 The offers' ids, texts and the token offer's price are Core's (Epic's BRSeason10 and BPGifting catalogs aren't at
-// hand). Both are offered while Battle Pass gifting is on, on a build whose data has the token (9.40 on).
+// token offer beside it. Sending (UFortGiftingScreen, 0xffff80089647c4b0): when athena holds less of the gift offer's
+// GameItem price than it asks, the screen buys the token offer first, then gifts the gift offer (GiftCatalogEntry, the
+// token its price); a GiftBoxUnlock among the token offer's grants that common_core lacks shows the "new gift box" popup
+// after the gift (bShowBPGiftBoxPopup +0x2C7, GiftBox:gb_newgiftbox). The token's own text: "granted if you've attempted
+// to gift the Battle Pass to a friend, but they purchased it while you were in the middle of the gifting process. You may
+// use this token to send the Battle Pass as a gift to another friend."
+// The token is bought with real money (CoreV2 #1003): the screen's purchase is UFortMcpContext::PurchaseRealMoneyCatalogEntry
+// (10.40 0xffff8008942324a0, 11.00 0x7FF6F9EE2640 from 0x7FF6FC21D660, 11.50 0xffff80089ad618f0 from 0xffff80089d5a3780,
+// 12.00 0xffff800890b28360 from 0xffff8008935253c0), then HandleRequiredMtxPurchaseComplete. It finds the offer only by a
+// RealMoney price (EStoreCurrencyType 0 among the catalog helper's offer prices, 12.00 0xffff80088fb4d920); an MtxCurrency
+// token offer failed every gift with "Unable to find real money offer core_br_season12_battlepass_gifttoken". So the token
+// offer is a real-money offer, priced by the catalog service and bought through the purchase flow's page like the V-Bucks
+// packs (store/currency.js, services/fortnite/purchase.js); the page gives the token and the season's gift box unlock.
+// So the gift offer costs one token a receiver. The purchase screen (BattlePassDirectAcquisitionScreen's
+// GenerateOfferWidget) shows only offers with a display asset, so neither is a tile there.
+// 🟡 The offers' ids and texts are Core's (Epic's BRSeason10 and BPGifting catalogs aren't at hand), and so is the token's
+// price: the V-Bucks pack that buys the pass, 1,000 V-Bucks for $9.99. Both are offered while Battle Pass gifting is on, on
+// a build whose data has the token (9.40 on).
 export const battlePassGiftToken = "Token:battlepassgift";
 export const battlePassGiftingStorefront = "BPGifting";
-export function battlePassGiftOffers(build = currentBuild(), settingsValue = settingsProvider(), now = new Date()) {
+const giftTokenOfferPattern = /^core_br_season(\d+)_battlepass_gifttoken$/;
+const giftTokenPrice = { price: 999, currencyCode: "USD" };
+// The season tab's gift offer and the BPGifting token offer. accountId: the viewer's, whose signed app store id the token
+// offer carries (store/currency.js appStoreIdOf); without one (an offer lookup) it has none.
+export function battlePassGiftOffers(build = currentBuild(), settingsValue = settingsProvider(), now = new Date(), accountId = undefined) {
   const season = athenaSeason();
   const pass = battlePassOffers().find((offer) => offer.battlePass === "pass" && !offer.freeToken);
   if (!season || !pass || !getItem(battlePassGiftToken) || !battlePassGiftingOn(build, settingsValue, now)) return [];
@@ -149,21 +161,30 @@ export function battlePassGiftOffers(build = currentBuild(), settingsValue = set
   const number = season.seasonNumber;
   const texts = { title: pass.title, shortDescription: pass.shortDescription, description: pass.description, displayAssetPath: "",
     templateId: battlePassGiftToken };
+  const tokenOfferId = `core_br_season${number}_battlepass_gifttoken`;
   return [
     { ...texts, offerId: `core_br_season${number}_battlepass_gift`, devName: `BR.Season${number}.BattlePass.Gift.01`,
       storefront: season.storefront, seasonGift: true, currencyType: "GameItem", currencySubType: battlePassGiftToken, price: 1,
       metaInfo: { SeasonGift: "true" }, itemGrants: [] },
-    { ...texts, offerId: `core_br_season${number}_battlepass_gifttoken`, devName: `BR.Season${number}.BattlePassGiftToken.01`,
-      storefront: battlePassGiftingStorefront, battlePassGiftToken: true, currencyType: "MtxCurrency", currencySubType: "",
-      price: pass.price, regularPrice: pass.regularPrice,
+    { ...texts, offerId: tokenOfferId, devName: `BR.Season${number}.BattlePassGiftToken.01`,
+      storefront: battlePassGiftingStorefront, battlePassGiftToken: true, currencyType: "RealMoney", currencySubType: "", price: 0,
+      realMoney: true, appStoreId: accountId ? ["", appStoreIdOf(tokenOfferId, accountId), "", "", "", "", "", ""] : "",
       itemGrants: [{ templateId: battlePassGiftToken, quantity: 1 }, ...(unlock ? [{ templateId: unlock, quantity: 1 }] : [])] }
   ];
 }
 
-// A purchase of the token offer (services/mcp/commands/PurchaseCatalogEntry.js): its V-Bucks from profile0, the token to
-// athena and the season's gift box unlock to profile0. Returns the loot.
-export function buyBattlePassGiftToken(session, offer, quantity = 1) {
-  spendMtx(session.profile(giftBoxProfile), offer.price * quantity);
+// The token offer as the purchase flow sells it (store/currency.js findRealMoneyOffer): while the admin panel has Battle Pass
+// gifting on, its season from its id (the page names no build). The catalog sent it only while gifting allowed it.
+function giftTokenSale(offerId) {
+  const season = Number(giftTokenOfferPattern.exec(String(offerId))?.[1]);
+  if (!season || settingsProvider()?.giftingBattlePass !== true) return undefined;
+  return { offerId, ...giftTokenPrice, title: "Battle Pass Gift", description: "Gift the Battle Pass to a friend", grants: [],
+    battlePassGiftToken: true, give: (session) => giveBattlePassGiftToken(session, 1, season) };
+}
+addRealMoneyOfferSource(giftTokenSale);
+
+// The token to athena and the season's gift box unlock to profile0. Returns the loot.
+function giveBattlePassGiftToken(session, quantity, season) {
   const athena = session.profile("athena");
   const held = Object.entries(athena.profile.items).find(([, item]) => item.templateId.toLowerCase() === battlePassGiftToken.toLowerCase());
   const itemId = held?.[0] ?? crypto.randomUUID();
@@ -171,7 +192,7 @@ export function buyBattlePassGiftToken(session, offer, quantity = 1) {
   else athena.addItem(itemId, { templateId: battlePassGiftToken, attributes: {}, quantity });
   log("Gifting", `${session.accountId} bought ${quantity} ${battlePassGiftToken}`);
   return [{ profileId: "athena", itemId, templateId: battlePassGiftToken, quantity },
-    ...giveGifterUnlock(session.profile(giftBoxProfile), session.accountId)];
+    ...giveGifterUnlock(session.profile(giftBoxProfile), session.accountId, season)];
 }
 const dayMs = 24 * 60 * 60 * 1000;
 const maxMessageLength = 100;

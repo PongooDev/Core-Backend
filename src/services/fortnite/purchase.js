@@ -159,6 +159,9 @@ export function purchaseRoutes(context) {
   const router = express.Router();
   const pending = new Map();
   const enabled = () => settings?.get?.()?.vbuckPacks !== false;
+  // The Battle Pass gift token (store/gifting.js) is sold by its own switch, Battle Pass gifting, which the offer's lookup
+  // checks (findRealMoneyOffer finds it only while that is on), whatever the V-Bucks packs' switch says.
+  const sells = (offer) => enabled() || offer?.battlePassGiftToken === true;
   // Whether the admin panel has purchases need a code (purchaseMode "code", store/purchasecodes.js) rather than the free button.
   const needsCode = () => settings?.get?.()?.purchaseMode === "code";
 
@@ -224,7 +227,7 @@ export function purchaseRoutes(context) {
   // The purchase flow's page: ?showNavigation=true&namespace=fn&offers=<app store id>&analyticsSessionId=...
   router.get("/purchase", (req, res) => {
     const parsed = parseAppStoreId(req.query.offers);
-    if (!enabled()) return page(res, 403, "Store closed", "<h1>V-Bucks packs are off</h1><p>This server's admin has turned the Store tab's V-Bucks packs off.</p>");
+    if (!sells(parsed?.offer)) return page(res, 403, "Store closed", "<h1>V-Bucks packs are off</h1><p>This server's admin has turned the Store tab's V-Bucks packs off.</p>");
     if (!parsed || !accounts.get(parsed.accountId)) return page(res, 400, "Unknown offer", "<h1>Unknown offer</h1><p class=\"error\">Close this window and open the Store again.</p>");
     const viewer = cookieAccount(req, tokens);
     if (viewer !== undefined && viewer !== parsed.accountId) return page(res, 403, "Wrong account", "<h1>Wrong account</h1><p class=\"error\">This offer is another account's.</p>");
@@ -325,7 +328,7 @@ ${purchase}
       return sendError(res, 400, "errors.com.epicgames.purchase.expired", "This purchase page has expired. Close it and buy again from the Store.");
     }
     const parsed = parseAppStoreId(entry.appStoreId);
-    if (!enabled() || !parsed || parsed.accountId !== entry.accountId || !accounts.get(entry.accountId)) {
+    if (!parsed || !sells(parsed.offer) || parsed.accountId !== entry.accountId || !accounts.get(entry.accountId)) {
       return sendError(res, 403, "errors.com.epicgames.purchase.not_available", "This offer isn't available");
     }
     const viewer = cookieAccount(req, tokens);

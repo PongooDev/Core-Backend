@@ -332,7 +332,12 @@ export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(
   finalReckoningPack, darkfireBundle, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
-export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
+// Real-money offers another module sells through the same purchase flow, each found by its offer id and given by its own
+// give(session) (store/gifting.js: the Battle Pass gift token). Registered by that module, which imports this one.
+const realMoneyOfferSources = [];
+export const addRealMoneyOfferSource = (find) => realMoneyOfferSources.push(find);
+export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId)
+  ?? realMoneyOfferSources.map((find) => find(offerId)).find(Boolean);
 
 const key = crypto.randomBytes(32);
 const signature = (offerId, accountId) => crypto.createHmac("sha256", key).update(`${offerId}\n${accountId}`).digest("base64url").slice(0, 32);
@@ -474,7 +479,7 @@ export function catalogServiceOffer(appStoreId, { offer }) {
 export const grantRealMoneyOffer = (session, offer) => onTheServer(() => giveRealMoneyOffer(session, offer));
 
 function giveRealMoneyOffer(session, offer) {
-  const granted = offer.grants.flatMap(({ templateId, quantity }) => grantItem(session, templateId, quantity));
+  const granted = offer.give ? offer.give(session) : offer.grants.flatMap(({ templateId, quantity }) => grantItem(session, templateId, quantity));
   // A founder's pack raises the account's edition, with 5.0's founders quests.
   if (offer.foundersEdition) {
     const result = inBuild(foundersDataBuild, () => setFoundersEdition(session, offer.foundersEdition));
