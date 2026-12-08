@@ -53,6 +53,7 @@ import { setHomebaseBanner } from "./SetHomebaseBanner.js";
 import { setHomebaseMeta } from "./SetHomebaseMeta.js";
 import { setIntroGamePlayed } from "./SetIntroGamePlayed.js";
 import { setHomebaseName } from "./SetHomebaseName.js";
+import { setHardcoreModifier } from "./SetHardcoreModifier.js";
 import { setItemFavoriteStatus, setItemFavoriteStatusBatch } from "./SetItemFavoriteStatus.js";
 import { setMtxPlatform } from "./SetMtxPlatform.js";
 import { setPartyAssistQuest } from "./SetPartyAssistQuest.js";
@@ -195,6 +196,7 @@ export const clientCommands = {
   SetContextTutorialInformation: setContextTutorialInformation,
   SetDefaultHeroSquad: setDefaultHeroSquad,
   SetGameplayStats: setGameplayStats,
+  SetHardcoreModifier: setHardcoreModifier,
   SetHeroModeLoadout: setHeroModeLoadout,
   SetHeroCosmeticVariants: setHeroCosmeticVariants,
   SetHomebaseBanner: setHomebaseBanner,
