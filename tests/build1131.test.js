@@ -18,7 +18,8 @@ import { winterfestFlagsNow, winterfestStates } from "../src/events/winterfest20
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { rewardKeysLeft } from "../src/profiles/rewardgraphs.js";
+import { trackChanges } from "../src/profiles/changes.js";
+import { rewardKeysLeft, settleRewardGraphs } from "../src/profiles/rewardgraphs.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { playlistTeamsOf, teamsOfPlaylist } from "../src/matchmaking/service.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
@@ -69,6 +70,21 @@ test("11.31's Winterfest Lodge graph: 14 presents behind ERG.Node.A.1, a key a d
   assert.deepEqual([keys("2019-12-18T13:00:00Z"), keys("2019-12-18T15:00:00Z"), keys("2019-12-20T15:00:00Z"), keys("2019-12-20T15:00:00Z", 2), keys("2020-02-01T00:00:00Z")],
     [0, 1, 3, 1, 14]);
 });
+
+test("11.31's Lodge keys: the graph's key token holds every key unlocked so far, topped up a day at a time (#501)", () => inBuild(v1131, () => {
+  const profile = { items: {}, stats: { attributes: {} } };
+  const session = { accountId: "lodge", profile: () => trackChanges(profile) };
+  const flags = { [lteWinterfest.toLowerCase()]: "2019-12-18T14:00:00.000Z" };
+  const token = () => Object.values(profile.items).find(({ templateId }) => templateId === "Token:athenawinterfest_key");
+  settleRewardGraphs(session, flags, Date.parse("2019-12-18T15:00:00Z"));
+  assert.ok(profile.items["AthenaRewardGraph:winterfest"]);
+  assert.equal(token().quantity, 1);
+  settleRewardGraphs(session, flags, Date.parse("2019-12-21T15:00:00Z"));
+  assert.equal(token().quantity, 4);
+  settleRewardGraphs(session, flags, Date.parse("2020-02-01T00:00:00Z"));
+  assert.equal(token().quantity, 14);
+  assert.equal(Object.values(profile.items).filter(({ templateId }) => templateId === "Token:athenawinterfest_key").length, 1);
+}));
 
 test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor and the challenges from 18 December 2019 to 7 January 2020", () => {
   const on = (iso, config = season11(), build = v1131) => withConfig(config, () => (winterfestStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
@@ -221,6 +237,9 @@ test("11.31's Lodge: the graph at quest login, a present a day with UnlockReward
       const graph = Object.entries(items()).find(([, item]) => item.templateId === "AthenaRewardGraph:winterfest");
       assert.ok(graph, "the Lodge's graph");
       assert.deepEqual([graph[1].attributes.reward_nodes_claimed, graph[1].attributes.unlock_keys_used], [[], 0]);
+      // The client opens a present only while Token:athenawinterfest_key's quantity less unlock_keys_used covers it (#501).
+      const keyTokens = (profileItems) => Object.values(profileItems).filter(({ templateId }) => templateId.toLowerCase() === "token:athenawinterfest_key");
+      assert.deepEqual(keyTokens(items()).map(({ quantity }) => quantity), [1], "the first day's key");
       assert.ok(Object.values(items()).some(({ templateId }) => templateId.toLowerCase() === "challengebundleschedule:season11_schedule_event_winterfest"));
       assert.equal((await mcp("UnlockRewardNode", "athena", { rewardGraphId: graph[0], nodeId: "ERG.Node.A.2" })).status, 400, "A.2 needs A.1");
       const first = await mcp("UnlockRewardNode", "athena", { rewardGraphId: graph[0], nodeId: "ERG.Node.A.1" });
@@ -229,6 +248,7 @@ test("11.31's Lodge: the graph at quest login, a present a day with UnlockReward
       assert.equal((await mcp("UnlockRewardNode", "athena", { rewardGraphId: graph[0], nodeId: "ERG.Node.B.1" })).status, 400, "tomorrow's key");
       const athena = (await mcp("QueryProfile", "athena")).body.profileChanges[0].profile;
       assert.deepEqual([athena.items[graph[0]].attributes.reward_nodes_claimed, athena.items[graph[0]].attributes.unlock_keys_used], [["ERG.Node.A.1"], 1]);
+      assert.deepEqual(keyTokens(athena.items).map(({ quantity }) => quantity), [1], "opening uses the key, the token keeps the count");
       const owned = Object.values(athena.items).map(({ templateId }) => templateId.toLowerCase());
       assert.ok(owned.includes("athenacharacter:cid_645_athena_commando_f_wolly"));
       const core = (await mcp("QueryProfile", "common_core")).body.profileChanges[0].profile;

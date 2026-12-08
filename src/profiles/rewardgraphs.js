@@ -10,10 +10,15 @@ import { giveGiftBox } from "./giftboxes.js";
 // attributes are UAthenaRewardEventGraphItem's (11.31 SDK): reward_nodes_claimed (the node tags opened), unlock_epoch (when
 // its keys start), unlock_keys_used, player_random_seed (the wrapping's random looks, CosmeticRandomnes),
 // reward_graph_purchased and reward_graph_purchased_timestamp (a PurchaseToken's graph; Winterfest names none).
-// Winterfest keeps its keys inside the graph (bRewardKeysInternally, its RewardKey AthenaWinterfest_Key held by no item):
+// The keys are the RewardKey token (Token:athenawinterfest_key) in the graph's own profile: 11.31's client opens a present
+// only while that token's quantity less unlock_keys_used covers the node's KeyCount (CanClaimNode, IDB 0x7FF6BA59A6C0, under
+// UFortGameStateComponent_EventLevel::TryToClaimRewardGraphNode 0x7FF6BA123D10), else it sends no UnlockRewardNode at all
+// (Core-Backend#501). So the token's quantity is every key unlocked so far and opening a present only adds to
+// unlock_keys_used. Winterfest's graph unlocks its keys itself (bRewardKeysInternally, no quest gives the token):
 // RewardKeyInitialCount (1) on the epoch's day and one more each day to RewardKeyMaxCount (14), the wiki's "Every day for 14
-// days, you may unwrap a new Present ... If you miss any days, simply come back before January 7". 🟡 That count, a key a
-// whole day after unlock_epoch, is Core's reading of those fields: the client's own count wasn't traced in the exe.
+// days, you may unwrap a new Present ... If you miss any days, simply come back before January 7". 🟡 The service topped the
+// token up as the days came; Core does it at the athena quest login and before a present opens, a key a whole day after
+// unlock_epoch, its reading of those fields.
 // The graph is given while its event flag (CalendarEventType, EventFlag.LTE_WinterFest) is served, at the athena quest login
 // (profiles/athena.js), with unlock_epoch the flag's activeSince. 🟡 Epic's service granted it then too (no client command asks
 // for it); it stays after the event, its presents no longer opened.
@@ -26,12 +31,17 @@ const isRewardGraph = (templateId) => String(templateId).split(":")[0].toLowerCa
 const graphsOn = (flags) => Object.entries(athenaRewardGraphs())
   .map(([name, graph]) => [name, graph, flags[String(graph.eventFlag).toLowerCase()]]).filter(([, , since]) => since);
 
-// Gives each graph whose flag is on and the account lacks. flags: {lower-case event flag: its activeSince (ISO)}.
-export function settleRewardGraphs(session, flags) {
+// Gives each graph whose flag is on and the account lacks, and tops up its keys. flags: {lower-case event flag: its
+// activeSince (ISO)}.
+export function settleRewardGraphs(session, flags, nowMs = Date.now()) {
   const tracker = session.profile("athena");
-  for (const [name, , since] of graphsOn(flags)) {
+  for (const [name, graph, since] of graphsOn(flags)) {
     const templateId = rewardGraphTemplateId(name);
-    if (Object.values(tracker.profile.items).some((item) => item.templateId.toLowerCase() === templateId.toLowerCase())) continue;
+    const held = Object.keys(tracker.profile.items).find((id) => tracker.profile.items[id].templateId.toLowerCase() === templateId.toLowerCase());
+    if (held) {
+      settleRewardKeys(session, graph, tracker.profile.items[held].attributes, nowMs);
+      continue;
+    }
     tracker.addItem(templateId, {
       templateId,
       attributes: { reward_nodes_claimed: [], unlock_epoch: since, unlock_keys_used: 0, player_random_seed: crypto.randomInt(0, 2 ** 31 - 1),
@@ -39,16 +49,37 @@ export function settleRewardGraphs(session, flags) {
       quantity: 1
     });
     log("Battle Royale", `${session.accountId} got the reward graph ${templateId} (keys from ${since})`);
+    settleRewardKeys(session, graph, tracker.profile.items[templateId].attributes, nowMs);
   }
 }
 
-// The keys a graph item has to open presents with at nowMs: the initial count on its epoch's day and one more each whole day
-// after, to the maximum, less those used.
-export function rewardKeysLeft(graph, attributes, nowMs = Date.now()) {
+// The keys an internally keyed graph (bRewardKeysInternally) has unlocked at nowMs: the initial count on its epoch's day and
+// one more each whole day after, to the maximum.
+export function rewardKeysUnlocked(graph, attributes, nowMs = Date.now()) {
   const epoch = Date.parse(attributes.unlock_epoch ?? "");
   if (!graph.rewardKeysInternally || !Number.isFinite(epoch) || nowMs < epoch) return 0;
-  const unlocked = Math.min(graph.rewardKeyMaxCount, graph.rewardKeyInitialCount + Math.floor((nowMs - epoch) / dayMs));
-  return Math.max(0, unlocked - (attributes.unlock_keys_used ?? 0));
+  return Math.min(graph.rewardKeyMaxCount, graph.rewardKeyInitialCount + Math.floor((nowMs - epoch) / dayMs));
+}
+
+const keyItemOf = (profile, graph) => graph.rewardKey && Object.keys(profile.items)
+  .find((id) => profile.items[id].templateId.toLowerCase() === graph.rewardKey.toLowerCase());
+
+// Raises the graph's RewardKey token to the keys unlocked by now (never lowers it).
+function settleRewardKeys(session, graph, attributes, nowMs) {
+  if (!graph.rewardKey) return;
+  const tracker = session.profile("athena");
+  const unlocked = rewardKeysUnlocked(graph, attributes, nowMs);
+  const itemId = keyItemOf(tracker.profile, graph);
+  const quantity = itemId ? tracker.profile.items[itemId].quantity ?? 0 : 0;
+  if (unlocked <= quantity) return;
+  if (itemId) tracker.setQuantity(itemId, unlocked);
+  else tracker.addItem(crypto.randomUUID(), { templateId: graph.rewardKey, attributes: {}, quantity: unlocked });
+  log("Battle Royale", `${session.accountId} has ${unlocked} ${graph.rewardKey} now`);
+}
+
+// The keys a graph item has to open presents with at nowMs, as the client counts them: those unlocked less those used.
+export function rewardKeysLeft(graph, attributes, nowMs = Date.now()) {
+  return Math.max(0, rewardKeysUnlocked(graph, attributes, nowMs) - (attributes.unlock_keys_used ?? 0));
 }
 
 const refuse = (message, vars = []) => { throw new McpError("errors.com.epicgames.fortnite.item_consumption_failed", message, vars); };
@@ -76,7 +107,9 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
   if (!node.parentNodes.every(has)) refuse(`${node.node} needs ${node.parentNodes.join(", ")} open first`, [node.node]);
   const epoch = Date.parse(item.attributes.unlock_epoch ?? "");
   if (nowMs < epoch + node.daysFromEventStartToUnlock * dayMs) refuse(`${node.node} isn't open yet`, [node.node]);
-  const keys = rewardKeysLeft(graph, item.attributes, nowMs);
+  settleRewardKeys(session, graph, item.attributes, nowMs);
+  const keyItem = keyItemOf(tracker.profile, graph);
+  const keys = Math.max(0, (keyItem ? tracker.profile.items[keyItem].quantity ?? 0 : 0) - (item.attributes.unlock_keys_used ?? 0));
   if (keys < Math.max(node.keyCount, node.minKeyCountToUnlock)) refuse(`No key left for ${node.node} (${keys})`, [node.node]);
 
   tracker.setItemAttribute(itemId, "unlock_keys_used", (item.attributes.unlock_keys_used ?? 0) + node.keyCount);
