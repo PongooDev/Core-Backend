@@ -11,8 +11,11 @@ import { profileSeason } from "./seasons.js";
 // The week 1 challenges Quest_S11_W01a_01 "Discover Named Locations" and Quest_S11_W01a_03 "Discover Landmarks" listen to
 // the same stat rows, so a visit counts in both; the map reads only the hidden pair. Before these were granted only the
 // challenges counted, so a profile that lacks the hidden pair gets it with the visits its challenges already hold.
+// 12.00's (CL-11556442) AthenaSeason12 grants the same two to everyone again (SeasonGrantsToEveryone), with no week 1 discovery
+// challenge beside them.
 export const mapDiscoveryQuests = {
-  11: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]
+  11: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"],
+  12: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]
 };
 
 const mapDiscoveryChallenges = {

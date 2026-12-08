@@ -257,6 +257,8 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // wraps; Harley Quinn, the Metal Masq and Rise of Skywalker bundles and the Ninja set wait for later builds' data.
 // Its special sections, Love & War (7 to 18 February 2020) among them, are in the featured items: the store has no other place. The Final Reckoning Pack's outfits are real money's
 // (store/currency.js), not in the shop.
+// Chapter 2 Season 2's (itemshop-season12.json, tools/itemshop raw/season12.json): 20 February to 16 June 2020, 118 days.
+// 12.00 (CL-11556442) serves 1,610 of the 2,089 offers its pages list; the later builds' outfits and bundles wait for their data.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
@@ -267,7 +269,7 @@ const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("items
   3: readHistory("itemshop-season3.json"), 4: readHistory("itemshop-season4.json"), 5: readHistory("itemshop-season5.json"),
   6: readHistory("itemshop-season6.json"), 7: readHistory("itemshop-season7.json"),
   8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json"), 10: readHistory("itemshop-season10.json"),
-  11: readHistory("itemshop-season11.json") };
+  11: readHistory("itemshop-season11.json"), 12: readHistory("itemshop-season12.json") };
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
@@ -289,8 +291,8 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // recorder (no settings store), Season 2 also keeps its history's first day. Season 3 starts the same way, on the day
 // 3.0 is first served, Season 4 on the day 4.0 is, Season 5 on the day 5.0 is, Season 6 on the day 6.00 is, Season 7
 // on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, Season X on the day 10.00 is, and
-// Chapter 2 Season 1 on the day 11.00 is.
-const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+// Chapter 2 Season 1 on the day 11.00 is, and Chapter 2 Season 2 on the day 12.00 is.
+const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 let seasonStartRecorder = null;
 let recordSeasonStarts = true;
 export function configureSeasonStarts(recorder) {

@@ -118,8 +118,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "theCombine", "theEnd",
   // 11.30's (CL-10708866) Live at Risky Reels, the live event's playlist (events/galileo2019.js).
   "galileoLive",
-  // 11.00's (CL-9603448) Team Rumble.
-  "teamRumbleSeason11",
+  // 11.00's (CL-9603448) and 12.00's (CL-11556442) Team Rumble.
+  "teamRumbleSeason11", "teamRumbleSeason12",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).
@@ -168,8 +168,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "stormChasers", "tankBattleSquads",
   // 10.00's Team Rumble, the large team mode its shipped lobby offers.
   "teamRumbleSeasonX",
-  // 11.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in its shipped lobby.
-  "teamRumbleSeason11",
+  // 11.00's and 12.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in their shipped lobbies.
+  "teamRumbleSeason11", "teamRumbleSeason12",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.

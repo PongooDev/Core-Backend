@@ -1558,10 +1558,14 @@ function settleBattlePassLevelObjectives(session) {
   }
 }
 
-// The objectives that count what the profile holds rather than an event (the Battle Pass tier, the items held), whenever
-// they can have moved: the tier (profiles/seasons.js settleSeasonRewards), a token, a quest collected or given (the stage
-// it leads to), and at quest login, so a quest that comes past its count completes.
+// The objectives that count what the profile holds rather than an event (the Battle Pass tier, the season level, the items
+// held), whenever they can have moved: the tier (profiles/seasons.js settleSeasonRewards), a token, a quest collected or
+// given (the stage it leads to), and at quest login, so a quest that comes past its count completes. The season level is
+// held too: 12.00's (CL-11556442) Golden Agent styles (MissionBundle_S12_Superlevel's quest_style_superlevel_* quests,
+// HasLeveledUpAthenaSeason to levels 100 and on, RequiresBattlePass) are given when the pass is bought, which may be long
+// past their level, and complete at once rather than at the next XP or quest login.
 function settleHeldObjectives(session) {
+  settleLevelObjectives(session);
   settleBattlePassLevelObjectives(session);
   settleHeldItemObjectives(session);
 }

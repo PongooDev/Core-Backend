@@ -87,14 +87,23 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // Squads, Core's, scales Season X's Trios to 25 teams (top 6 60, top 3 30, top 2 30, Victory Royale 60) and its
 // elimination to four members (5 each, 20 a team elimination as Solo's 20 and Trios' 21). Ids as Season X's with the
 // season's number (epicgames_Arena_S11_<mode>); the windows begin on Chapter 2's first day (15 October 2019).
+//
+// Chapter 2 Season 2's Arena: 12.00 (CL-11556442). Its ShowdownAlt and ShowdownTournament playlists are 11.50's assets (the same
+// ids, teams and "Arena"/"Tournament" names: Trios still a tournament one), so it serves 11.00's Solo and Squads. A new season
+// resets the Hype (Epic's Chapter 2 notes, above): ids with the season's number (epicgames_Arena_S12_<mode>, ARENA_S12_Division<N>),
+// the windows from the season's first day (20 February 2020). 🟡 Season 11's ladder and scoring serve it (no record of Season 12's
+// at 12.00), and its tiles are Season 11's (Season 12's 12BR_Arena_*_ModeTile set, below, has no Squads tile).
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;
 const season11Build = 9562734;
-// The Arena season of a build's client: 8 for 8.20 to 8.51, 9 for 9.00 to 9.41, 10 for 10.00 to 10.40, 11 from 11.00.
-export const arenaSeasonOf = (build) => (Number(build) >= season11Build ? 11 : Number(build) >= seasonXBuild ? 10 : Number(build) >= season9Build ? 9 : 8);
-export const arenaSeasons = [8, 9, 10, 11];
-// Seasons whose divisions and scoring are fixed (Season X's and 11's), not the admin panel's Season 8 and 9 settings.
+const season12Build = 11556442;
+// The Arena season of a build's client: 8 for 8.20 to 8.51, 9 for 9.00 to 9.41, 10 for 10.00 to 10.40, 11 for 11.00 to 11.50,
+// 12 from 12.00.
+export const arenaSeasonOf = (build) => (Number(build) >= season12Build ? 12 : Number(build) >= season11Build ? 11
+  : Number(build) >= seasonXBuild ? 10 : Number(build) >= season9Build ? 9 : 8);
+export const arenaSeasons = [8, 9, 10, 11, 12];
+// Seasons whose divisions and scoring are fixed (Season X's, 11's and 12's), not the admin panel's Season 8 and 9 settings.
 export const hasFixedArena = (season) => season >= 10;
 export const hypeScoreId = "Hype";
 const modeSizes = { Solo: 1, Duos: 2, Trios: 3, Squads: 4 };
@@ -132,8 +141,8 @@ export const season11Scoring = {
   eliminationPoints: { Solo: seasonXScoring.eliminationPoints.Solo, Squads: 5 },
   placementTiers: { Solo: seasonXScoring.placementTiers.Solo, Squads: [[1, 60], [2, 30], [3, 30], [6, 60]] }
 };
-const fixedScoring = { 10: seasonXScoring, 11: season11Scoring };
-// A season's scoring: Season X's and 11's own, Seasons 8's and 9's the settings'.
+const fixedScoring = { 10: seasonXScoring, 11: season11Scoring, 12: season11Scoring };
+// A season's scoring: Season X's, 11's and 12's own, Seasons 8's and 9's the settings'.
 export const seasonScoringOf = (season, settingsValue = currentSettings()) => fixedScoring[season] ?? arenaScoringOf(settingsValue);
 const eliminationPointsOf = (scoring, mode) => (typeof scoring.eliminationPoints === "number" ? scoring.eliminationPoints : scoring.eliminationPoints[mode] ?? 0);
 const defaultScoring = arenaScoringOf({ arenaScoring: defaultArenaScoring });
@@ -142,7 +151,8 @@ export const placementTiers = defaultScoring.placementTiers;
 export const matchPlayedStat = "MATCH_PLAYED_STAT";
 // The client shows 99 one-point elimination tiers as "each elimination" (0x1579620).
 const eliminationTiers = 99;
-const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z", 10: "2019-08-01T00:00:00.000Z", 11: "2019-10-15T00:00:00.000Z" };
+const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z", 10: "2019-08-01T00:00:00.000Z", 11: "2019-10-15T00:00:00.000Z",
+  12: "2020-02-20T00:00:00.000Z" };
 const noEnd = "9999-12-31T23:59:59.000Z";
 // The Arena windows' length in whole hours, from the season's first build's release (8.20's, 9.00's, 10.00's, 11.00's) to FDateTime's last
 // day: every event window Core serves to a build of the season is shorter, as each begins later

@@ -58,6 +58,9 @@ var game = engine switch
     "4.23" => EGame.GAME_UE4_23,
     // 11.00 (CL 9603448, Chapter 2 Season 1) is UE 4.24, as FModel reads its paks.
     "4.24" => EGame.GAME_UE4_24,
+    // 12.00 (CL 11556442, Chapter 2 Season 2) is UE 4.25, as FModel reads its paks: they are pak version 10 (path hash
+    // index), 11.50's version 8. It ships without Build.version: "4.25.0-11556442+++Fortnite+Release-12.00".
+    "4.25" => EGame.GAME_UE4_25,
     _ => throw new NotSupportedException($"Engine {engine} is not mapped yet")
 };
 
@@ -1446,7 +1449,7 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         {
             ["calendarEventName"] = properties["CalendarEventName"]?.GetValue<string>() ?? "",
             ["eventFlag"] = properties["CalendarEventType"]?.GetValue<string>() ?? "",
-            ["rewardKey"] = properties["RewardKey"] is { } key && AssetPath(key) is { Length: > 0 } keyPath and not "None" ? assetTypes.TemplateId(ObjectPath(keyPath)) : "",
+            ["rewardKey"] = properties["RewardKey"] is { } key and not JsonArray && AssetPath(key) is { Length: > 0 } keyPath and not "None" ? assetTypes.TemplateId(ObjectPath(keyPath)) : "",
             ["rewardKeysInternally"] = properties["bRewardKeysInternally"]?.GetValue<bool>() ?? false,
             ["rewardKeyMaxCount"] = properties["RewardKeyMaxCount"]?.GetValue<int>() ?? 0,
             ["rewardKeyInitialCount"] = properties["RewardKeyInitialCount"]?.GetValue<int>() ?? 0,
@@ -1478,6 +1481,25 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
                 }).ToList()
             }).ToList()
         };
+        // 12.00 (CL 11556442) makes RewardKey a list (FRewardKeyData {Key, NodeTagMatchReq, RewardKeyMaxCount,
+        // RewardKeyInitialCount}), one key per tier of nodes, each node naming its RequiredKey: S12_HeroSelections, Maya's
+        // (DesertOpsCamo) customization, AthenaToken_BRS12_HeroSelection_01 to _10 for ERG.Node.Tier01 to Tier10. Written as
+        // rewardKeys, with each node's requiredKey; a graph with the single key of 11.30 to 11.50 extracts as before.
+        if (properties["RewardKey"] is JsonArray keys)
+        {
+            string KeyId(JsonNode? reference) => reference is not null && AssetPath(reference) is { Length: > 0 } path and not "None" ? assetTypes.TemplateId(ObjectPath(path)) : "";
+            graph["rewardKeys"] = keys.OfType<JsonObject>().Select(entry => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["templateId"] = KeyId(entry["Key"]),
+                ["nodeTagMatch"] = entry["NodeTagMatchReq"]?["TagName"]?.GetValue<string>() ?? "",
+                ["maxCount"] = entry["RewardKeyMaxCount"]?.GetValue<int>() ?? 0,
+                ["initialCount"] = entry["RewardKeyInitialCount"]?.GetValue<int>() ?? 0
+            }).ToList();
+            var graphNodes = (List<object>)graph["nodes"];
+            var sourceNodes = properties["Rewards"]?.AsArray() ?? [];
+            for (var index = 0; index < graphNodes.Count && index < sourceNodes.Count; index++)
+                ((SortedDictionary<string, object>)graphNodes[index])["requiredKey"] = KeyId(sourceNodes[index]?["RequiredKey"]);
+        }
         rewardGraphs[export.Name.ToLowerInvariant()] = graph;
         continue;
     }

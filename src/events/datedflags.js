@@ -134,9 +134,13 @@ export const season10EndDay = Date.parse("2019-10-13T00:00:00.000Z");
 // Chapter 2 Season 1's replay: its 128 days, 15 October 2019 to 19 February 2020 (store/itemshop-season11.json).
 export const season11FirstDay = Date.parse("2019-10-15T00:00:00.000Z");
 export const season11EndDay = Date.parse("2020-02-20T00:00:00.000Z");
+// Chapter 2 Season 2's replay: its 118 days, 20 February to 16 June 2020 (store/itemshop-season12.json; Chapter 2 Season 3 began
+// 17 June).
+export const season12FirstDay = Date.parse("2020-02-20T00:00:00.000Z");
+export const season12EndDay = Date.parse("2020-06-17T00:00:00.000Z");
 const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, season6EndDay], 7: [season7FirstDay, season7EndDay],
   8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay],
-  11: [season11FirstDay, season11EndDay] };
+  11: [season11FirstDay, season11EndDay], 12: [season12FirstDay, season12EndDay] };
 export const datedSeasonOf = (event) => event.season ?? 5;
 const daysOf = (event) => seasonDays[datedSeasonOf(event)];
 // The replay's moment now for an event's season: momentNowMs is that moment (ms), or a function of the season that gives it.

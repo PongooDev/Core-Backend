@@ -3,7 +3,7 @@
 export const certBuild = "3532353";
 
 // The Fortnite version players call each build Core knows (as Core-Launcher's KnownBuilds), for what the client shows.
-export const buildVersions = { 3532353: "1.1", 3541083: "1.2", 3700114: "1.7.2", 3724489: "1.8", 3729133: "1.8.1", 3741772: "1.8.2", 3757339: "1.9", 3775276: "1.9.1", 3790078: "1.10", 3807424: "1.11", 3825894: "2.1", 3841827: "2.2", 3847564: "2.3", 3858292: "2.4", 3870737: "2.4.2", 3889387: "2.5", 3901517: "3.0", 3915963: "3.1", 3917250: "3.1.1", 3935073: "3.2", 3942182: "3.3", 4000805: "3.5.1", 4008490: "3.5.2", 4019403: "3.6", 4039451: "4.0", 4053532: "4.1", 4072250: "4.2", 4117433: "4.4.0", 4127312: "4.4.1", 4132537: "4.4.2", 4159770: "4.5.0", 4166199: "4.5", 4204761: "5.0.0", 4214610: "5.0", 4225813: "5.10.0", 4240749: "5.10", 4288479: "5.21", 4305896: "5.30", 4352937: "5.40", 4363240: "5.41", 4395664: "6.00.0", 4402180: "6.00", 4417689: "6.01.0", 4424678: "6.01", 4442095: "6.02.0", 4461277: "6.02", 4464155: "6.10.0", 4476098: "6.10.1", 4480234: "6.10", 4497486: "6.20", 4526925: "6.21", 4543176: "6.22", 4573096: "6.30", 4573279: "6.31", 4629139: "7.00", 4667333: "7.10", 4727874: "7.20", 4834550: "7.30", 5046157: "7.40", 5203069: "8.00", 5625478: "8.20", 5793395: "8.30", 6005771: "8.40", 6058028: "8.50", 6165369: "8.51", 6337466: "9.00", 6428087: "9.01", 6573057: "9.10", 6639283: "9.10", 6822798: "9.20", 6922310: "9.21", 7095426: "9.30", 7315705: "9.40", 7609292: "9.41", 7658179: "10.00", 7704164: "10.00", 7955722: "10.10", 8456527: "10.20", 8569414: "10.30", 8723043: "10.31", 9380822: "10.40", 9562734: "11.00", 9603448: "11.00", 9728272: "11.01", 9901083: "11.10", 10082788: "11.11", 10297577: "11.20", 10481509: "11.21", 10708866: "11.30", 10800459: "11.31", 11039906: "11.40", 11265652: "11.50" };
+export const buildVersions = { 3532353: "1.1", 3541083: "1.2", 3700114: "1.7.2", 3724489: "1.8", 3729133: "1.8.1", 3741772: "1.8.2", 3757339: "1.9", 3775276: "1.9.1", 3790078: "1.10", 3807424: "1.11", 3825894: "2.1", 3841827: "2.2", 3847564: "2.3", 3858292: "2.4", 3870737: "2.4.2", 3889387: "2.5", 3901517: "3.0", 3915963: "3.1", 3917250: "3.1.1", 3935073: "3.2", 3942182: "3.3", 4000805: "3.5.1", 4008490: "3.5.2", 4019403: "3.6", 4039451: "4.0", 4053532: "4.1", 4072250: "4.2", 4117433: "4.4.0", 4127312: "4.4.1", 4132537: "4.4.2", 4159770: "4.5.0", 4166199: "4.5", 4204761: "5.0.0", 4214610: "5.0", 4225813: "5.10.0", 4240749: "5.10", 4288479: "5.21", 4305896: "5.30", 4352937: "5.40", 4363240: "5.41", 4395664: "6.00.0", 4402180: "6.00", 4417689: "6.01.0", 4424678: "6.01", 4442095: "6.02.0", 4461277: "6.02", 4464155: "6.10.0", 4476098: "6.10.1", 4480234: "6.10", 4497486: "6.20", 4526925: "6.21", 4543176: "6.22", 4573096: "6.30", 4573279: "6.31", 4629139: "7.00", 4667333: "7.10", 4727874: "7.20", 4834550: "7.30", 5046157: "7.40", 5203069: "8.00", 5625478: "8.20", 5793395: "8.30", 6005771: "8.40", 6058028: "8.50", 6165369: "8.51", 6337466: "9.00", 6428087: "9.01", 6573057: "9.10", 6639283: "9.10", 6822798: "9.20", 6922310: "9.21", 7095426: "9.30", 7315705: "9.40", 7609292: "9.41", 7658179: "10.00", 7704164: "10.00", 7955722: "10.10", 8456527: "10.20", 8569414: "10.30", 8723043: "10.31", 9380822: "10.40", 9562734: "11.00", 9603448: "11.00", 9728272: "11.01", 9901083: "11.10", 10082788: "11.11", 10297577: "11.20", 10481509: "11.21", 10708866: "11.30", 10800459: "11.31", 11039906: "11.40", 11265652: "11.50", 11556442: "12.00" };
 
 export const versionOf = (changelist) => buildVersions[changelist] ?? null;
 
@@ -23,7 +23,7 @@ export const buildReleases = {
   7955722: Date.UTC(2019, 7, 20), 8456527: Date.UTC(2019, 8, 3), 8569414: Date.UTC(2019, 8, 11),
   8723043: Date.UTC(2019, 8, 18), 9380822: Date.UTC(2019, 8, 25), 9562734: Date.UTC(2019, 9, 15), 9603448: Date.UTC(2019, 9, 15), 9728272: Date.UTC(2019, 9, 22), 9901083: Date.UTC(2019, 9, 29),
   10082788: Date.UTC(2019, 10, 13), 10297577: Date.UTC(2019, 10, 20), 10481509: Date.UTC(2019, 11, 4), 10708866: Date.UTC(2019, 11, 10), 10800459: Date.UTC(2019, 11, 18),
-  11039906: Date.UTC(2020, 0, 14), 11265652: Date.UTC(2020, 1, 5)
+  11039906: Date.UTC(2020, 0, 14), 11265652: Date.UTC(2020, 1, 5), 11556442: Date.UTC(2020, 1, 20)
 };
 export const releasedOn = (changelist) => buildReleases[changelist] ?? null;
 // Whether a moment had come on the build's release day (to the end of it in the United States, where Epic's evening changes of
@@ -267,6 +267,11 @@ export const battleRoyaleBuilds = Object.keys(buildVersions).filter((changelist)
 // Jonesy and Heartbreaker Crossbow in the Event Store (store/eventstore.js). Its data is gamedata/11265652. Its install (no
 // Engine/Build/Build.version: the extractor takes "4.24.0-11265652+++Fortnite+Release-11.50") has the keyed pakchunk1000 alone, in
 // the keychain.
+// Chapter 2 Season 2 (Season 12, "Top Secret") began with 12.00 (++Fortnite+Release-12.00, CL-11556442, Update v12.00, 20 February
+// 2020: the agencies and henchmen, disguises, the Agent's Choice styles and the gold styles past level 100). Its AthenaSeason12 is
+// XP only, as 11.00's (100 tiers, levels on to 1,000 on Athena_Season12_ExtendedXP). Its data is gamedata/11556442. Its install
+// (no Engine/Build/Build.version: the extractor takes "4.25.0-11556442+++Fortnite+Release-12.00", UE 4.25, pak version 10) has
+// the keyed pakchunk1000 and 1001, both in the keychain.
 export const battleRoyaleSeasons = [
   { season: 1, firstVersion: "1.8", lastVersion: "1.10" },
   { season: 2, firstVersion: "1.11", lastVersion: "2.5" },
@@ -278,7 +283,8 @@ export const battleRoyaleSeasons = [
   { season: 8, firstVersion: "8.00", lastVersion: "8.51" },
   { season: 9, firstVersion: "9.00", lastVersion: "9.41" },
   { season: 10, firstVersion: "10.00", lastVersion: "10.40" },
-  { season: 11, firstVersion: "11.00", lastVersion: "11.50" }
+  { season: 11, firstVersion: "11.00", lastVersion: "11.50" },
+  { season: 12, firstVersion: "12.00", lastVersion: "12.00" }
 ];
 // "Season 2 (1.11 – 2.5)", "1.11 – 2.5"; a season of one version Core knows, "Season 4 (4.0)".
 export const seasonVersions = (season) => {
@@ -286,8 +292,9 @@ export const seasonVersions = (season) => {
   if (!known) return "";
   return known.firstVersion === known.lastVersion ? known.firstVersion : `${known.firstVersion} – ${known.lastVersion}`;
 };
-// Season 10 is Epic's "Season X" (Update v10.00: "Season X - Battle Pass"), Season 11 its "Chapter 2 - Season 1".
-const seasonTitles = { 10: "Season X", 11: "Chapter 2 Season 1" };
+// Season 10 is Epic's "Season X" (Update v10.00: "Season X - Battle Pass"), Season 11 its "Chapter 2 - Season 1", Season 12
+// its "Chapter 2 - Season 2".
+const seasonTitles = { 10: "Season X", 11: "Chapter 2 Season 1", 12: "Chapter 2 Season 2" };
 export const seasonName = (season) => `${seasonTitles[Number(season)] ?? `Season ${season}`} (${seasonVersions(season)})`;
 
 // The changelist a request's User-Agent names: "build=++Fortnite+Release-Cert-CL-3541083" (services, the gameserver

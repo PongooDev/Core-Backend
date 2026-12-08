@@ -307,5 +307,8 @@ export const buildPlaylists = {
   11039906: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   // 11.50 (CL-11265652): its playlist dump (344 assets, all its paks) has 11.40's with the same ids and sizes; the new ones are the
   // Sourdropper islands' _Partyof3 copies and Playlist_Showdown_SourDropper (events/ltms.js, Search and Destroy).
-  11265652: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  11265652: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 12.00 (CL-11556442): its playlist dump (351 assets, all its paks) has 11.50's with the same ids and sizes; the new ones are
+  // Creative play-only playlists and the unreleased Playlist_Mang ones (events/ltms.js), none an earlier season's.
+  11556442: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };
