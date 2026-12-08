@@ -11,7 +11,7 @@ import { winterfestFlagsNow } from "../../events/winterfest2019.js";
 import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
-import { playlistImagesFor, playlistInformationFor } from "./playlistimages.js";
+import { playlistImagePath, playlistImagesFor, playlistInformationFor, servePlaylistImage } from "./playlistimages.js";
 
 // The EpicContentService page ([EpicContentService] in DefaultGame.ini), fetched before login. The CMS cache
 // (CMSURLCache.cpp, sub_3620130) needs a JSON object, reads lastModified as an ISO 8601 date ("Invalid last modified
@@ -560,6 +560,8 @@ export function contentRoutes(context, config = {}) {
   router.get(`${newsImagePath}/:name`, serveNewsImage(context?.dataDir ?? config.dataDir));
   // The tournaments' own pictures (tournaments/showdown.js showdownImageSlots, Core-Backend #336).
   router.get(`${showdownImagePath}/:name`, serveShowdownImage);
+  // The mode select tiles (playlistimages.js, PongooDev/CoreV2#1017).
+  router.get(`${playlistImagePath}/:name`, servePlaylistImage);
 
   return router;
 }

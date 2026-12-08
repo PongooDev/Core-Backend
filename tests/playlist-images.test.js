@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -7,7 +8,7 @@ import { buildVersions } from "../src/builds/detect.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { imageHostOf, isImageHost } from "../src/services/content/imagehosts.js";
 import { contentPage } from "../src/services/content/pages.js";
-import { epicPlaylistImageOf, epicPlaylistImages, playlistImageModes, playlistImagesFor, playlistInformationFor } from "../src/services/content/playlistimages.js";
+import { epicPlaylistImageOf, epicPlaylistImages, playlistImageModes, playlistImagePath, playlistImagesFor, playlistInformationFor } from "../src/services/content/playlistimages.js";
 import { get, post, send, startBackend } from "./helpers.js";
 
 // Core-Backend #260: 4.0's mode select tiles read the content page's playlistimages.playlistimages.images[]
@@ -58,10 +59,10 @@ test("every playlist of 4.0 on has a tile entry: the default modes and the LTMs,
   for (const ltm of ltms.filter((entry) => entry.playlistName && (typeof entry.builds[1] !== "number" || entry.builds[1] >= Number(v40)))) {
     assert.ok(names.includes(ltm.playlistName), ltm.playlistName);
   }
-  // Every Epic picture is a playlist the list has, on Epic's CDN.
+  // Every Epic picture is a playlist the list has, on this backend (PongooDev/CoreV2#1017).
   for (const [name, url] of Object.entries(epicPlaylistImages)) {
     assert.ok(names.includes(name), name);
-    assert.match(url, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.()-]+\.(png|jpg)$/);
+    assert.match(url, /^\/content\/api\/playlist-images\/[\w.()-]+-[0-9a-f]{40}\.(png|jpg)$/);
   }
 });
 
@@ -89,7 +90,7 @@ test("a host's own picture replaces Epic's, an upload on the address the client 
   const byName = Object.fromEntries(section.playlistimages.images.map((entry) => [entry.playlistname, entry.image]));
   assert.equal(byName.Playlist_DefaultSolo, "https://example.com/solo.png");
   assert.equal(byName.Playlist_SkySupply_Duos, "http://127.0.0.1:3551/content/api/news-images/0123456789abcdef0123456789abcdef.png");
-  assert.equal(byName.Playlist_DefaultDuo, epicPlaylistImages.Playlist_DefaultDuo);
+  assert.equal(byName.Playlist_DefaultDuo, `http://127.0.0.1:3551${epicPlaylistImages.Playlist_DefaultDuo}`, "Epic's on that address too");
 });
 
 test("the admin panel sets, validates and resets a playlist's picture, and keeps its upload (#260)", async () => {
@@ -125,7 +126,7 @@ test("the admin panel sets, validates and resets a playlist's picture, and keeps
     const reset = await admin(backend, "/news", { playlistImages: { Playlist_DefaultSolo: null, Playlist_50v50: "" } });
     assert.ok(reset.body.playlistImages.every((mode) => mode.custom === ""));
     assert.equal(fs.existsSync(path.join(backend.dataDir, "news-images", name)), false);
-    assert.equal(imageOf((await pageFor(backend.port, v40)).body, "Playlist_DefaultSolo"), epicPlaylistImages.Playlist_DefaultSolo);
+    assert.equal(imageOf((await pageFor(backend.port, v40)).body, "Playlist_DefaultSolo"), `http://127.0.0.1:${backend.port}${epicPlaylistImages.Playlist_DefaultSolo}`);
   } finally {
     backend.close();
   }
@@ -158,7 +159,7 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
     "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
     "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads"]);
-  const score = "https://cdn2.unrealengine.com/Fortnite/fortnite-game/playlisttiles/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
+  const score = "/content/api/playlist-images/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
   for (const name of ["Playlist_Score_Solo", "Playlist_Score_Duos", "Playlist_Score_Squads"]) assert.equal(epicPlaylistImages[name], score, name);
   // Season 5's others, as Epic's page of 28 August 2018 named them.
   assert.match(epicPlaylistImages.Playlist_Steady_Duos, /BR05_LobbyTile_LTM-Steady-Storm-/);
@@ -225,10 +226,10 @@ test("the content page route serves 5.40 its playlistinformation (#321)", async 
     assert.equal(page.status, 200);
     assert.equal(page.body.playlistimages, undefined);
     const getaway = page.body.playlistinformation.playlist_info.playlists.find((entry) => entry.playlist_name === "Playlist_Bling_Squads");
-    assert.equal(getaway.image, epicPlaylistImages.Playlist_Bling_Squads);
+    assert.equal(getaway.image, `http://127.0.0.1:${backend.port}${epicPlaylistImages.Playlist_Bling_Squads}`);
     assert.equal(getaway.special_border, "HighStakes");
     const score = (await pageFor(backend.port, v530)).body.playlistimages.playlistimages.images.find((entry) => entry.playlistname === "Playlist_Score_Solo");
-    assert.equal(score.image, epicPlaylistImages.Playlist_Score_Solo);
+    assert.equal(score.image, `http://127.0.0.1:${backend.port}${epicPlaylistImages.Playlist_Score_Solo}`);
   } finally {
     backend.close();
   }
@@ -236,7 +237,7 @@ test("the content page route serves 5.40 its playlistinformation (#321)", async 
 
 // Core-Backend #348: 6.20's Fortnitemares Solo, Duos and Squads had no tile; Epic's later page names one for each, on its CDN.
 test("6.20's and 6.21's Fortnitemares modes have Epic's tiles in playlistinformation (#348)", () => {
-  const cdn = "https://cdn2.unrealengine.com/Fortnite/fortnite-game/playlistinformation/";
+  const cdn = "/content/api/playlist-images/";
   assert.equal(epicPlaylistImages.Playlist_Deimos_Solo, `${cdn}BR06_Fortnitemares_In-GamePlaylist_1024x512_-Solo-1024x512-7e7fe76e48beb3a06da0592cb26e412265986e4d.jpg`);
   assert.equal(epicPlaylistImages.Playlist_Deimos_Duo, `${cdn}BR06_Fortnitemares_In-GamePlaylist_1024x512_Duos-1024x512-1eadb7cfab62c9eb5c90c65577c676d5d0bb15c2.jpg`);
   assert.equal(epicPlaylistImages.Playlist_Deimos_Squad, `${cdn}BR06_Fortnitemares_In-GamePlaylist_1024x512_Squads-1024x512-783a0812f6acf1f5931c8015e6ad13c0b76c5a9c.jpg`);
@@ -250,7 +251,7 @@ test("6.20's and 6.21's Fortnitemares modes have Epic's tiles in playlistinforma
 });
 
 test("#354: Seasons 4 to 7 serve Epic's own default-mode tiles, BR_LobbyTileArt, the only ones Epic's pages named for them; 3.6 reads none", () => {
-  const tile = (mode) => new RegExp(`/playlisttiles/BR_LobbyTileArt_${mode}-512x512-[0-9a-f]{40}\.png$`);
+  const tile = (mode) => new RegExp(`/BR_LobbyTileArt_${mode}-512x512-[0-9a-f]{40}\.png$`);
   for (const build of [v40, v530]) {
     const byName = Object.fromEntries(playlistImagesFor(build).playlistimages.images.map((entry) => [entry.playlistname, entry.image]));
     assert.match(byName.Playlist_DefaultSolo, tile("Solo"), build);
@@ -270,8 +271,9 @@ test("#354: Seasons 4 to 7 serve Epic's own default-mode tiles, BR_LobbyTileArt,
 
 // Every build from 4.0 to 7.40 and every playlist it serves (the default modes and the LTMs events/ltms.js gives that build):
 // the tile Epic's pages gave it, by its file on Epic's CDN (playlistimages.js), and nothing else on the page. The playlists
-// Epic made no mode select tile for get no entry, so their tile keeps the blueprint's default picture.
-const epicTile = (file) => `https://cdn2.unrealengine.com/Fortnite/fortnite-game/${file}`;
+// Epic made no mode select tile for get no entry, so their tile keeps the blueprint's default picture. Each is served from the
+// backend's own copy, under the file's name (PongooDev/CoreV2#1017).
+const epicTile = (file) => `/content/api/playlist-images/${file.split("/").pop()}`;
 const tileFiles = [
   [["Playlist_DefaultSolo"], "playlisttiles/BR_LobbyTileArt_Solo-512x512-24446ea2a54612c5604ecf0e30475b4dec81c3bc.png"],
   [["Playlist_DefaultDuo"], "playlisttiles/BR_LobbyTileArt_Duo-512x512-5dea8dfae97bddcd4e204dd47bfb245d3f68fc7b.png"],
@@ -419,8 +421,8 @@ test("11.00's default modes (both CLs) show Chapter 2's tiles, Season X's stay o
   const sha = { Playlist_DefaultSolo: "867508f824d65b998c1e11180306eeb720b1aa11", Playlist_DefaultDuo: "b73da22f5ef25695bd78814e0c708253a2cfd66b",
     Playlist_DefaultSquad: "4bca2b25311bd5b8c6bd4a4aa32b2bfa2fadbf78" };
   for (const [name, hash] of Object.entries(sha)) {
-    for (const build of ["9562734", "9603448"]) assert.match(epicPlaylistImageOf(name, build), new RegExp(String.raw`/v94/11BR_Launch_ModeTiles_\w+-1024x512-${hash}\.jpg$`), `${build} ${name}`);
-    for (const build of ["7658179", "7955722", "9380822"]) assert.match(epicPlaylistImageOf(name, build), /\/v94\/10BR_Launch_ModeTiles_/, `${build} ${name}`);
+    for (const build of ["9562734", "9603448"]) assert.match(epicPlaylistImageOf(name, build), new RegExp(String.raw`/11BR_Launch_ModeTiles_\w+-1024x512-${hash}\.jpg$`), `${build} ${name}`);
+    for (const build of ["7658179", "7955722", "9380822"]) assert.match(epicPlaylistImageOf(name, build), /\/10BR_Launch_ModeTiles_/, `${build} ${name}`);
   }
   const byName = new Map(playlistInformationFor("9562734").playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
   assert.equal(byName.get("Playlist_Respawn_24"), epicPlaylistImageOf("Playlist_Respawn_24", "9380822"));
@@ -477,24 +479,58 @@ test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.3
   }
 });
 
-test("every tile is a picture on Epic's CDN, which the -httpproxy tunnels to the real site: Core ships none", () => {
+test("every tile is a picture the backend serves itself, Epic's file byte for byte, never Epic's CDN (PongooDev/CoreV2#1017)", () => {
+  const dir = path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..", "src", "services", "content", "playlist-images");
+  const files = new Set(fs.readdirSync(dir));
   for (const build of tileBuilds) {
     for (const { name, image } of pageTiles(build).entries) {
-      assert.match(image, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.()-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
-      assert.equal(imageHostOf(image), "cdn2.unrealengine.com:443");
-      assert.equal(isImageHost(imageHostOf(image)), true, `${build} ${name} tunnelled`);
+      assert.match(image, /^\/content\/api\/playlist-images\/[\w.()-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
+      assert.ok(files.has(image.split("/").pop()), `${build} ${name}: its file is in the repo`);
+      assert.equal(imageHostOf(image), null, `${build} ${name}: no outside host`);
     }
+  }
+  // Each file's SHA-1 is the hash in its name (Epic's, as on its CDN; 12BR's the file's own).
+  for (const file of files) {
+    const hash = /-([0-9a-f]{40})\.(png|jpg)$/.exec(file)?.[1];
+    assert.ok(hash, file);
+    assert.equal(crypto.createHash("sha1").update(fs.readFileSync(path.join(dir, file))).digest("hex"), hash, file);
   }
 });
 
-test("Battle Lab's tile is on 11.31's and 12.00's pages; 12.00 keeps Chapter 2 Season 1's default-mode tiles (#1017)", () => {
+test("the backend serves the tiles on the address the client asked on, and nothing but them (PongooDev/CoreV2#1017)", async () => {
+  const backend = await startBackend();
+  try {
+    for (const [build, agent] of [[v40, `Fortnite/++Fortnite+Release-4.0-CL-${v40} Windows/10.0.19045.1.768.64bit`],
+      ["11556442", "Fortnite/++Fortnite+Release-12.00-CL-11556442 Windows/10.0.19045.1.768.64bit"]]) {
+      const page = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/content/api/pages/fortnite-game", headers: { "User-Agent": agent } });
+      const entries = page.body.playlistimages?.playlistimages.images ?? page.body.playlistinformation.playlist_info.playlists;
+      const solo = entries.find((entry) => (entry.playlistname ?? entry.playlist_name) === "Playlist_DefaultSolo").image;
+      assert.equal(solo, `http://127.0.0.1:${backend.port}${epicPlaylistImageOf("Playlist_DefaultSolo", build)}`, build);
+      assert.ok(page.body._images_.includes(solo), `${build} precached`);
+      const tile = await fetch(solo);
+      assert.equal(tile.status, 200, build);
+      assert.equal(tile.headers.get("content-type"), solo.endsWith(".png") ? "image/png" : "image/jpeg", build);
+      assert.equal(crypto.createHash("sha1").update(Buffer.from(await tile.arrayBuffer())).digest("hex"), /-([0-9a-f]{40})\.\w+$/.exec(solo)[1], build);
+    }
+    const battleLab = await fetch(`http://127.0.0.1:${backend.port}${epicPlaylistImages.Playlist_BattleLab}`);
+    assert.equal(battleLab.status, 200, "a name with brackets");
+    for (const name of ["nope.jpg", "..%2Fplaylistimages.js", "%2E%2E%2F%2E%2E%2Fpages.js"]) {
+      assert.equal((await fetch(`http://127.0.0.1:${backend.port}${playlistImagePath}/${name}`)).status, 404, name);
+    }
+  } finally {
+    backend.close();
+  }
+});
+
+test("Battle Lab's tile is on 11.31's and 12.00's pages; 12.00's default modes have Season 2's tiles, 11.31 Season 1's (#1017)", () => {
   const battleLab = epicTile("playlistinformation/v94/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg");
   for (const build of ["10800459", "11556442"]) {
     const byName = new Map(playlistInformationFor(build).playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
     assert.equal(byName.get("Playlist_BattleLab"), battleLab, build);
-    assert.match(byName.get("Playlist_DefaultSolo"), /\/11BR_Launch_ModeTiles_Solo-/, build);
-    assert.match(byName.get("Playlist_DefaultDuo"), /\/11BR_Launch_ModeTiles_Duos-/, build);
-    assert.match(byName.get("Playlist_DefaultSquad"), /\/11BR_Launch_ModeTiles_Squad-/, build);
+    const season = build === "11556442" ? "12BR" : "11BR";
+    assert.match(byName.get("Playlist_DefaultSolo"), new RegExp(`/${season}_Launch_ModeTiles_Solo-1024x512-`), build);
+    assert.match(byName.get("Playlist_DefaultDuo"), new RegExp(`/${season}_Launch_ModeTiles_Duos-1024x512-`), build);
+    assert.match(byName.get("Playlist_DefaultSquad"), new RegExp(`/${season}_Launch_ModeTiles_Squad-1024x512-`), build);
   }
   // Builds before Battle Lab don't list it.
   const page1130 = playlistInformationFor("10708866").playlist_info.playlists.map((entry) => entry.playlist_name);

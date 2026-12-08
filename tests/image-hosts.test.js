@@ -30,8 +30,8 @@ test("4.1's content page names each playlist's picture under playlistimages.play
     const { images } = page.body.playlistimages.playlistimages;
     const byName = Object.fromEntries(images.map((entry) => [entry.playlistname, entry.image]));
     for (const name of ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad", "Playlist_Carmine"]) {
-      assert.equal(byName[name], epicPlaylistImages[name], name);
-      assert.ok(isImageHost(`${new URL(byName[name]).hostname}:443`), "its host is one the proxy tunnels");
+      // The backend's own copy, on the address the client asked on (PongooDev/CoreV2#1017): no tunnel needed.
+      assert.equal(byName[name], `http://127.0.0.1:${backend.port}${epicPlaylistImages[name]}`, name);
     }
   } finally {
     backend.close();

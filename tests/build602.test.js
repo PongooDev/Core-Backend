@@ -311,7 +311,7 @@ test("6.02's mode select: Disco Domination's tile for both its playlists, the re
     const playlists = playlistInformationFor(build).playlist_info.playlists;
     const tile = (name) => playlists.find(({ playlist_name: playlistName }) => playlistName === name)?.image ?? null;
     for (const name of ["Playlist_Disco", "Playlist_Disco_32"]) {
-      assert.match(tile(name), /playlistinformation\/BR06_LobbyTile_LTM_DiscoDomination-1024x512-c79f07de78d8283656fcf4d1ee757f880911d775\.jpg$/, name);
+      assert.match(tile(name), /playlist-images\/BR06_LobbyTile_LTM_DiscoDomination-1024x512-c79f07de78d8283656fcf4d1ee757f880911d775\.jpg$/, name);
     }
     assert.match(tile("Playlist_Steady_Solo"), /Steady-Storm/);
     assert.match(tile("Playlist_HighExplosives_Squads"), /HighExplosives/);

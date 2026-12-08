@@ -6456,7 +6456,7 @@ Each starts active; quests the account already has are left as they are.`, {
       });
 
       // The mode select tiles' pictures (4.0+, Core-Backend #260): each playlist's own, else Epic's (from Epic's CDN).
-      const safeImageSrc = (value) => (/^https?:\/\/\S+$/i.test(value) || /^\/content\/api\/news-images\/[0-9a-f]{32}\.(png|jpg)$/.test(value) ? value : "");
+      const safeImageSrc = (value) => (/^https?:\/\/\S+$/i.test(value) || /^\/content\/api\/(news-images\/[0-9a-f]{32}|playlist-images\/[\w.()-]+)\.(png|jpg)$/.test(value) ? value : "");
       const tilePreview = (value) => {
         const src = safeImageSrc(value);
         if (!src) return el("span", { class: "muted", text: "Default picture" });

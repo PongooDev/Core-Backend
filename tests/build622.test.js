@@ -200,7 +200,7 @@ test("Team Terror: 6.22's Playlist_Deimos_50 (450), two teams of 32 in squads, o
   assert.equal(defaults.bots.modes.teamTerror, true);
   assert.equal(botsForMode({ forcePlayerAIs: true, fillPlayerTeams: true, modes: { teamTerror: false } }, "teamTerror").fillPlayerTeams, false);
   // Epic's tile.
-  assert.match(epicPlaylistImages.Playlist_Deimos_50, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlistinformation\/BR06_In-GamePlaylist_TeamTerror-1024x512-310430bdaf1b1dd0ecb4d3b180bb6409b7ff6e27\.jpg$/);
+  assert.match(epicPlaylistImages.Playlist_Deimos_50, /^\/content\/api\/playlist-images\/BR06_In-GamePlaylist_TeamTerror-1024x512-310430bdaf1b1dd0ecb4d3b180bb6409b7ff6e27\.jpg$/);
   const tiles = contentPage(undefined, undefined, v622).playlistinformation.playlist_info.playlists;
   assert.deepEqual(tiles.find(({ playlist_name }) => playlist_name === "Playlist_Deimos_50"),
     { image: epicPlaylistImages.Playlist_Deimos_50, playlist_name: "Playlist_Deimos_50", special_border: "None", _type: "FortPlaylistInfo" });

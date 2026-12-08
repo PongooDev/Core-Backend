@@ -271,7 +271,7 @@ test("6.01's mode select: Disco Domination's tile from playlistinformation, and 
   for (const build of builds601) {
     const playlists = playlistInformationFor(build).playlist_info.playlists;
     const tile = (name) => playlists.find(({ playlist_name: playlistName }) => playlistName === name)?.image ?? null;
-    assert.match(tile("Playlist_Disco"), /playlistinformation\/BR06_LobbyTile_LTM_DiscoDomination-1024x512-c79f07de78d8283656fcf4d1ee757f880911d775\.jpg$/);
+    assert.match(tile("Playlist_Disco"), /playlist-images\/BR06_LobbyTile_LTM_DiscoDomination-1024x512-c79f07de78d8283656fcf4d1ee757f880911d775\.jpg$/);
     assert.match(tile("Playlist_Playground"), /BR_LTM-Tile_Playground/);
     assert.match(tile("Playlist_50v50"), /LTM_50v50/);
     assert.deepEqual(subgameSelectImagesFor(build), subgameSelectImages[6], build);

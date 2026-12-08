@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { ltms } from "../../events/ltms.js";
 import { newsImageUrl } from "./images.js";
 
@@ -110,71 +113,79 @@ export const playlistImagesBuild = 4039451;
 // names a tile for the Arena's Playlist_ShowdownAlt_Solo or _Duos either, so its tile keeps the default picture.
 export const playlistInformationBuild = 4352937;
 
-const cdn = "https://cdn2.unrealengine.com/Fortnite/fortnite-game";
-const soloTile = `${cdn}/playlisttiles/BR_LobbyTileArt_Solo-512x512-24446ea2a54612c5604ecf0e30475b4dec81c3bc.png`;
-const duoTile = `${cdn}/playlisttiles/BR_LobbyTileArt_Duo-512x512-5dea8dfae97bddcd4e204dd47bfb245d3f68fc7b.png`;
-const squadTile = `${cdn}/playlisttiles/BR_LobbyTileArt_Squad-512x512-5225ec6ca3265611957834c2c549754fe1778449.png`;
-const fiftyTile = `${cdn}/playlisttiles/LTM_50v50-1024x512-788bf1a67426f54307c4296123ac2d3ff8cc0d6c.png`;
-const teamsOf20Tile = `${cdn}/playlisttiles/BR04_LTM_5x20-1024x512-451b402db5751c25a1e7616930c5ae37d8b20710.png`;
-const blitzTile = `${cdn}/playlisttiles/BR04_LTM_Blitz-1024x512-98c63417095442c210177ee9b5f3463d0003cd5a.png`;
-const solidGoldTile = `${cdn}/playlisttiles/BR04_LTM_SolidGold-1024x512-36e202c36d3ef3bd151a97c060401d33ac6f549a.png`;
-const sniperTile = `${cdn}/playlisttiles/BR04_LTM_SniperShootout-1024x512-bcaf8004961e4e374d0603813f840f4b575d230b.jpg`;
-const gauntletTile = `${cdn}/playlisttiles/BR04_LTM_Gauntlet-1024x512-a0dca279534a121957275bcdb0b42042d8a010fd.png`;
-const playgroundTile = `${cdn}/playlisttiles/BR_LTM-Tile_Playground-1024x512-53db8a4b5fb41251af279eaf923bc00ecbc17792.jpg`;
-const highExplosivesTile = `${cdn}/playlistinformation/BR_LTM_HighExplosives-1024x512-4afc4219531db710e56f3b038e7cd84ca2be7675.jpg`;
-const closeEncountersTile = `${cdn}/playlisttiles/BR04_LTM_CloseEncounters-1024x512-e617b7603adb59353ba81ed392174859c0c6807b.jpg`;
-const soloShowdownTile = `${cdn}/playlisttiles/BR04_LTM_SoloShowdown-1024x512-0f522b0881adebfe241c6527f03c9140f70b88a7.png`;
-const finalFightTile = `${cdn}/playlisttiles/LTM_Tile_FinalFight-1024x576-5af82788940faeef422ad204aaa241e36e7c9c56.jpg`;
-const flyExplosivesTile = `${cdn}/playlisttiles/BR05_LTM_FlyExplosives-1024x512-6283e3392b3aa44794dac64423b22606f8773503.png`;
-const steadyStormTile = `${cdn}/playlisttiles/BR05_LobbyTile_LTM-Steady-Storm-1024x512-f38e603ed9c80b6210a25c4737d3d8b675b8d28e.jpg`;
-const soaringFiftiesTile = `${cdn}/playlisttiles/BR05_LTM_Soaring50s-1024x512-80762dcc260cc959c11dac2ca2f6ae176eb63ef3.jpg`;
-const scoreRoyaleTile = `${cdn}/playlisttiles/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg`;
-const highStakesTile = `${cdn}/playlistinformation/08BR_HighStakes_ModeTile-1024x512-741e576e8ae2e30c256ff3508011760ace890711.jpg`;
-const fortnitemaresSoloTile = `${cdn}/playlistinformation/BR06_Fortnitemares_In-GamePlaylist_1024x512_-Solo-1024x512-7e7fe76e48beb3a06da0592cb26e412265986e4d.jpg`;
-const fortnitemaresDuosTile = `${cdn}/playlistinformation/BR06_Fortnitemares_In-GamePlaylist_1024x512_Duos-1024x512-1eadb7cfab62c9eb5c90c65577c676d5d0bb15c2.jpg`;
-const fortnitemaresSquadsTile = `${cdn}/playlistinformation/BR06_Fortnitemares_In-GamePlaylist_1024x512_Squads-1024x512-783a0812f6acf1f5931c8015e6ad13c0b76c5a9c.jpg`;
-const teamTerrorTile = `${cdn}/playlistinformation/BR06_In-GamePlaylist_TeamTerror-1024x512-310430bdaf1b1dd0ecb4d3b180bb6409b7ff6e27.jpg`;
-const discoDominationTile = `${cdn}/playlistinformation/BR06_LobbyTile_LTM_DiscoDomination-1024x512-c79f07de78d8283656fcf4d1ee757f880911d775.jpg`;
-const foodFightTile = `${cdn}/playlistinformation/BR06_LobbyTile_FoodFight-1024x512-5e1540a0a2ba0a1f663d32c60cfec3a360278672.png`;
-const wildWestTile = `${cdn}/playlistinformation/BR06_ModeTile_LTM_WildWest-1024x512-f67d9d1dd2ca0b290c92b1380240429f0f257a10.jpg`;
-const teamRumbleTile = `${cdn}/playlistinformation/BR06_ModeTile_TDM-1024x512-878ba9f92deb153ec85f2bcbce925e185344290e.jpg`;
-const unvaultedTile = `${cdn}/playlistinformation/BR_LTM_Unvaulted-1024x512-d3cbe3c4a756190279af4ce98773d6599f7aab4f.jpg`;
-const siphonTile = `${cdn}/playlistinformation/BR_LTM_Siphon-1024x512-66cb27084be50387682989b50a01dbc9e42f5a5d.jpg`;
+// The tiles are the backend's own files (PongooDev/CoreV2#1017, owner's call 2026-12-08), not Epic's CDN: each is Epic's file
+// from cdn2.unrealengine.com/Fortnite/fortnite-game/<playlisttiles|playlistinformation[/v94|/14DaysofSummer]>/, byte for byte
+// (fetched 2026-12-08, every one's SHA-1 the hash in its name), kept under its own name in playlist-images/ and served at
+// playlistImagePath on the address the client reached the content page on (newsImageOrigin), like the tournaments' pictures
+// (tournaments/showdown.js). The CMS cache (CMSURLCache) downloads any http(s) URL and keeps a picture by its URL's last
+// path segment, so the names stay Epic's and a client that cached Epic's copy keeps using it.
+export const playlistImagePath = "/content/api/playlist-images";
+const playlistImageDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "playlist-images");
+const tiles = playlistImagePath;
+const soloTile = `${tiles}/BR_LobbyTileArt_Solo-512x512-24446ea2a54612c5604ecf0e30475b4dec81c3bc.png`;
+const duoTile = `${tiles}/BR_LobbyTileArt_Duo-512x512-5dea8dfae97bddcd4e204dd47bfb245d3f68fc7b.png`;
+const squadTile = `${tiles}/BR_LobbyTileArt_Squad-512x512-5225ec6ca3265611957834c2c549754fe1778449.png`;
+const fiftyTile = `${tiles}/LTM_50v50-1024x512-788bf1a67426f54307c4296123ac2d3ff8cc0d6c.png`;
+const teamsOf20Tile = `${tiles}/BR04_LTM_5x20-1024x512-451b402db5751c25a1e7616930c5ae37d8b20710.png`;
+const blitzTile = `${tiles}/BR04_LTM_Blitz-1024x512-98c63417095442c210177ee9b5f3463d0003cd5a.png`;
+const solidGoldTile = `${tiles}/BR04_LTM_SolidGold-1024x512-36e202c36d3ef3bd151a97c060401d33ac6f549a.png`;
+const sniperTile = `${tiles}/BR04_LTM_SniperShootout-1024x512-bcaf8004961e4e374d0603813f840f4b575d230b.jpg`;
+const gauntletTile = `${tiles}/BR04_LTM_Gauntlet-1024x512-a0dca279534a121957275bcdb0b42042d8a010fd.png`;
+const playgroundTile = `${tiles}/BR_LTM-Tile_Playground-1024x512-53db8a4b5fb41251af279eaf923bc00ecbc17792.jpg`;
+const highExplosivesTile = `${tiles}/BR_LTM_HighExplosives-1024x512-4afc4219531db710e56f3b038e7cd84ca2be7675.jpg`;
+const closeEncountersTile = `${tiles}/BR04_LTM_CloseEncounters-1024x512-e617b7603adb59353ba81ed392174859c0c6807b.jpg`;
+const soloShowdownTile = `${tiles}/BR04_LTM_SoloShowdown-1024x512-0f522b0881adebfe241c6527f03c9140f70b88a7.png`;
+const finalFightTile = `${tiles}/LTM_Tile_FinalFight-1024x576-5af82788940faeef422ad204aaa241e36e7c9c56.jpg`;
+const flyExplosivesTile = `${tiles}/BR05_LTM_FlyExplosives-1024x512-6283e3392b3aa44794dac64423b22606f8773503.png`;
+const steadyStormTile = `${tiles}/BR05_LobbyTile_LTM-Steady-Storm-1024x512-f38e603ed9c80b6210a25c4737d3d8b675b8d28e.jpg`;
+const soaringFiftiesTile = `${tiles}/BR05_LTM_Soaring50s-1024x512-80762dcc260cc959c11dac2ca2f6ae176eb63ef3.jpg`;
+const scoreRoyaleTile = `${tiles}/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg`;
+const highStakesTile = `${tiles}/08BR_HighStakes_ModeTile-1024x512-741e576e8ae2e30c256ff3508011760ace890711.jpg`;
+const fortnitemaresSoloTile = `${tiles}/BR06_Fortnitemares_In-GamePlaylist_1024x512_-Solo-1024x512-7e7fe76e48beb3a06da0592cb26e412265986e4d.jpg`;
+const fortnitemaresDuosTile = `${tiles}/BR06_Fortnitemares_In-GamePlaylist_1024x512_Duos-1024x512-1eadb7cfab62c9eb5c90c65577c676d5d0bb15c2.jpg`;
+const fortnitemaresSquadsTile = `${tiles}/BR06_Fortnitemares_In-GamePlaylist_1024x512_Squads-1024x512-783a0812f6acf1f5931c8015e6ad13c0b76c5a9c.jpg`;
+const teamTerrorTile = `${tiles}/BR06_In-GamePlaylist_TeamTerror-1024x512-310430bdaf1b1dd0ecb4d3b180bb6409b7ff6e27.jpg`;
+const discoDominationTile = `${tiles}/BR06_LobbyTile_LTM_DiscoDomination-1024x512-c79f07de78d8283656fcf4d1ee757f880911d775.jpg`;
+const foodFightTile = `${tiles}/BR06_LobbyTile_FoodFight-1024x512-5e1540a0a2ba0a1f663d32c60cfec3a360278672.png`;
+const wildWestTile = `${tiles}/BR06_ModeTile_LTM_WildWest-1024x512-f67d9d1dd2ca0b290c92b1380240429f0f257a10.jpg`;
+const teamRumbleTile = `${tiles}/BR06_ModeTile_TDM-1024x512-878ba9f92deb153ec85f2bcbce925e185344290e.jpg`;
+const unvaultedTile = `${tiles}/BR_LTM_Unvaulted-1024x512-d3cbe3c4a756190279af4ce98773d6599f7aab4f.jpg`;
+const siphonTile = `${tiles}/BR_LTM_Siphon-1024x512-66cb27084be50387682989b50a01dbc9e42f5a5d.jpg`;
 // 7.10's (CL-4667333) 14 Days of Fortnite tiles, from the same later page (each on Epic's CDN, checked 2026-11-16: 200,
 // image/jpeg, the hash in each name the file's SHA-1): Teams of 33's BR07_14-DoF_Social (560,784 bytes), and the BR_LTM_
 // set Unvaulted's and Siphon's belong to: Barebones (275,328), Slide (146,738), Ground Game (327,861), Sneaky Silencers
 // (395,165), One Shot (429,759), High Explosives 50's (192,574), Close Encounters 50's (246,657), Food Fight 16
 // (400,783), Holiday Disco (2,620,828) and Wild West (374,293).
-const teamsOf33Tile = `${cdn}/playlistinformation/BR07_14-DoF_Social-1024x512-5fa7dd4752d1f0cc1a101f09cb170d0f5b2a31cf.jpg`;
-const barebonesTile = `${cdn}/playlistinformation/BR_LTM_Barebones-1024x512-4a29337febb04e9043d57c9e61afe849f8a9e9c7.jpg`;
-const slideTile = `${cdn}/playlistinformation/BR_LTM_Slide-1024x512-189625349e80dc81e225691aa952ffd280996058.jpg`;
-const groundGameTile = `${cdn}/playlistinformation/BR_LTM_GroundGame-1024x512-37a4d1d335b4c9427bdc672db0f335f4df813874.jpg`;
-const sneakySilencersTile = `${cdn}/playlistinformation/BR_LTM_SneakySilencers-1024x512-1669e2eeddca63b61e9b94cc19c3ec502fd33f29.jpg`;
-const oneShotTile = `${cdn}/playlistinformation/BR_LTM_OneShot-1024x512-9914c2c88b21f72f9628681e0cbcd20bb7311a3f.jpg`;
+const teamsOf33Tile = `${tiles}/BR07_14-DoF_Social-1024x512-5fa7dd4752d1f0cc1a101f09cb170d0f5b2a31cf.jpg`;
+const barebonesTile = `${tiles}/BR_LTM_Barebones-1024x512-4a29337febb04e9043d57c9e61afe849f8a9e9c7.jpg`;
+const slideTile = `${tiles}/BR_LTM_Slide-1024x512-189625349e80dc81e225691aa952ffd280996058.jpg`;
+const groundGameTile = `${tiles}/BR_LTM_GroundGame-1024x512-37a4d1d335b4c9427bdc672db0f335f4df813874.jpg`;
+const sneakySilencersTile = `${tiles}/BR_LTM_SneakySilencers-1024x512-1669e2eeddca63b61e9b94cc19c3ec502fd33f29.jpg`;
+const oneShotTile = `${tiles}/BR_LTM_OneShot-1024x512-9914c2c88b21f72f9628681e0cbcd20bb7311a3f.jpg`;
 // 8.20's (CL-5625478) Floor is Lava and Going Green, the tiles Epic's later page (the same copy) names for them, each on
 // Epic's CDN (checked 2026-11-23: 200, image/jpeg, the hash in each name the file's SHA-1; 548,342 and 296,023 bytes).
 // That page names Slide's tile for Slide's duos too.
-const floorIsLavaTile = `${cdn}/playlistinformation/08BR_LTM_FloorIsLava_ModeTile-1024x512-f1af4cd98c7ff0ce4058f4e3b65a853641d0a35e.jpg`;
-const goingGreenTile = `${cdn}/playlistinformation/08BR_LTM_SolidGreen_ModeTile_Squads-1024x512-f0d931472907d54ffaa52ef81f78bf9d5fcfaa2d.jpg`;
-const highExplosives50sTile = `${cdn}/playlistinformation/BR_LTM_HighExplosives50s-1024x512-3a8d44af3c2718b5aaaaebbd4627258a657bf0bf.jpg`;
-const closeEncounters50sTile = `${cdn}/playlistinformation/BR_LTM_CloseEncounters50s-1024x512-03dcc058e1bec3e853b3ee20594128805223b5a3.jpg`;
-const foodFight16Tile = `${cdn}/playlistinformation/BR_LTM_FoodFight16-1024x512-309538a1b961b5ab0c22417ab34170cc302bbab8.jpg`;
-const holidayDiscoTile = `${cdn}/playlistinformation/BR_LTM_HolidayDisco-1024x512-684bd4b41613e59d895a477389515a8b4878da6a.jpg`;
-const wildWest14DaysTile = `${cdn}/playlistinformation/BR_LTM_WildWest-1024x512-42779242a5a73d654332d9d0afe0983f9d8401d0.jpg`;
+const floorIsLavaTile = `${tiles}/08BR_LTM_FloorIsLava_ModeTile-1024x512-f1af4cd98c7ff0ce4058f4e3b65a853641d0a35e.jpg`;
+const goingGreenTile = `${tiles}/08BR_LTM_SolidGreen_ModeTile_Squads-1024x512-f0d931472907d54ffaa52ef81f78bf9d5fcfaa2d.jpg`;
+const highExplosives50sTile = `${tiles}/BR_LTM_HighExplosives50s-1024x512-3a8d44af3c2718b5aaaaebbd4627258a657bf0bf.jpg`;
+const closeEncounters50sTile = `${tiles}/BR_LTM_CloseEncounters50s-1024x512-03dcc058e1bec3e853b3ee20594128805223b5a3.jpg`;
+const foodFight16Tile = `${tiles}/BR_LTM_FoodFight16-1024x512-309538a1b961b5ab0c22417ab34170cc302bbab8.jpg`;
+const holidayDiscoTile = `${tiles}/BR_LTM_HolidayDisco-1024x512-684bd4b41613e59d895a477389515a8b4878da6a.jpg`;
+const wildWest14DaysTile = `${tiles}/BR_LTM_WildWest-1024x512-42779242a5a73d654332d9d0afe0983f9d8401d0.jpg`;
 // 7.20's (CL-4727874) Ice Storm tiles, BR07_ModeTile_WinterDeimos_*, from the same later page (each on Epic's CDN, checked
 // 2026-11-17: 200, image/jpeg, the hash in each name the file's SHA-1): Solo (200,506 bytes), Duos (266,521) and Squads
 // (325,013). Its One Shot and Sniper Shootout have their tiles above.
-const iceStormSoloTile = `${cdn}/playlistinformation/BR07_ModeTile_WinterDeimos_Solo-1024x512-5c759fe60ec85988f35c729b5fb6a7993d8dbb58.jpg`;
-const iceStormDuosTile = `${cdn}/playlistinformation/BR07_ModeTile_WinterDeimos_Duos_-1024x512-84315aac8d1fcfb840deba46c4dafda8e9005b2a.jpg`;
-const iceStormSquadsTile = `${cdn}/playlistinformation/BR07_ModeTile_WinterDeimos_Squads-1024x512-cf4323aa9c2cfd027484cf4da14544128e3d4c7e.jpg`;
+const iceStormSoloTile = `${tiles}/BR07_ModeTile_WinterDeimos_Solo-1024x512-5c759fe60ec85988f35c729b5fb6a7993d8dbb58.jpg`;
+const iceStormDuosTile = `${tiles}/BR07_ModeTile_WinterDeimos_Duos_-1024x512-84315aac8d1fcfb840deba46c4dafda8e9005b2a.jpg`;
+const iceStormSquadsTile = `${tiles}/BR07_ModeTile_WinterDeimos_Squads-1024x512-cf4323aa9c2cfd027484cf4da14544128e3d4c7e.jpg`;
 // 7.40's (CL-5046157) modes, from the same later page, which names one tile for each mode's playlists (each on Epic's CDN,
 // checked 2026-11-19: 200, image/jpeg, the hash in each name the file's SHA-1): Love Shot's BR07_ModeTile_LTM_LoveShot_v2
 // (362,936 bytes), Sword Fight's BR07_ModeTile_LTM_InfinityBlade_v2 (129,987), Catch!'s BR07_ModeTile_LTM_CatchSquads
 // (248,858) and Driftin's BR07_ModeTile_LTM_Drifting50s_Powder (398,266).
-const loveShotTile = `${cdn}/playlistinformation/BR07_ModeTile_LTM_LoveShot_v2-1024x512-cd7b917157be2472bebc3db3b125e9b20174c748.jpg`;
-const swordFightTile = `${cdn}/playlistinformation/BR07_ModeTile_LTM_InfinityBlade_v2-1024x512-475608c25c288f7d5c884eeebc47fb565f6f5803.jpg`;
-const catchTile = `${cdn}/playlistinformation/BR07_ModeTile_LTM_CatchSquads-1024x512-7289222d56b08ef8de20c7187af2670496dca3df.jpg`;
-const driftinTile = `${cdn}/playlistinformation/BR07_ModeTile_LTM_Drifting50s_Powder-1024x512-5fb24cfd4d83e4cd3a3589b126313beba9cc69a7.jpg`;
+const loveShotTile = `${tiles}/BR07_ModeTile_LTM_LoveShot_v2-1024x512-cd7b917157be2472bebc3db3b125e9b20174c748.jpg`;
+const swordFightTile = `${tiles}/BR07_ModeTile_LTM_InfinityBlade_v2-1024x512-475608c25c288f7d5c884eeebc47fb565f6f5803.jpg`;
+const catchTile = `${tiles}/BR07_ModeTile_LTM_CatchSquads-1024x512-7289222d56b08ef8de20c7187af2670496dca3df.jpg`;
+const driftinTile = `${tiles}/BR07_ModeTile_LTM_Drifting50s_Powder-1024x512-5fb24cfd4d83e4cd3a3589b126313beba9cc69a7.jpg`;
 // 7.00's (CL-4629139) Creative, Playlist_PlaygroundV2 (events/ltms.js's `creative`, PongooDev/CoreV2#471), on 7.00 to 7.40:
 // the Battle Royale mode select's Creative tile is an AthenaMatchmakingTile like every other mode's, so it shows the
 // playlistinformation entry with its PlaylistName. Core's page had none for it, so the tile kept the blueprint's picture
@@ -191,20 +202,20 @@ const driftinTile = `${cdn}/playlistinformation/BR07_ModeTile_LTM_Drifting50s_Po
 // 09BR_RobotFight_ModeTile, the Monster against the Mech; _High Season X's 10BR_In-Game_Farewell_ModeTile), and no Showtime
 // tile of Epic's is in any copy of its pages found or in the Wayback Machine's captures of the CDN's fortnite-game folders
 // (searched 2026-11-19: playlistinformation's Season 7 files are the BR07_ ones here and CM_LobbyTileArt).
-const creativeTile = `${cdn}/playlistinformation/CM_LobbyTileArt-1024x512-fbcd48db36552ccb1ab4021b722ea29d515377cc.jpg`;
-const nflRumbleTile = `${cdn}/playlistinformation/BR07_ModeTile_NFL_TeamRumble-1024x512-6facfc07214965dc2211d703904607a30c68d08a.jpg`;
+const creativeTile = `${tiles}/CM_LobbyTileArt-1024x512-fbcd48db36552ccb1ab4021b722ea29d515377cc.jpg`;
+const nflRumbleTile = `${tiles}/BR07_ModeTile_NFL_TeamRumble-1024x512-6facfc07214965dc2211d703904607a30c68d08a.jpg`;
 // 8.40's (CL-6005771) Air Royale and Food Fight: Deep Fried (Core-Backend #422), the tiles Epic's later page (the Wayback
 // Machine's capture of fortnitecontent-website-prod07's fortnite-game of 2019-10-13, its playlistinformation) names for
 // them: 08BR_AirRoyale_Mode-Tile for Playlist_Goose_Solo, _Squads and _Duos_24 (the page has no entry for _Duos, the one 8.40
 // serves; it is the same mode, so it takes the mode's tile) and EN_08BR_DeepFried_Mode_Tile for Playlist_Barrier_16_B_Lava;
 // no border. Each on Epic's CDN, checked 2026-11-24: 200, image/jpeg, 393,691 and 378,140 bytes, the hash in each name the
 // file's SHA-1.
-const airRoyaleTile = `${cdn}/playlistinformation/08BR_AirRoyale_Mode-Tile-1024x512-e071f542b7e0ce2cfc34c208e14604815b76439c.jpg`;
-const deepFriedTile = `${cdn}/playlistinformation/EN_08BR_DeepFried_Mode_Tile-1024x512-227979fa27053f858066a1a47d68b55f792fded1.jpg`;
+const airRoyaleTile = `${tiles}/08BR_AirRoyale_Mode-Tile-1024x512-e071f542b7e0ce2cfc34c208e14604815b76439c.jpg`;
+const deepFriedTile = `${tiles}/EN_08BR_DeepFried_Mode_Tile-1024x512-227979fa27053f858066a1a47d68b55f792fded1.jpg`;
 // 8.50's (CL-6058028) Endgame: the same page names 08BR_LTM_Endgame_InGame_Mode-Tile for Playlist_Ashton_Sm, the one 8.50
 // serves; _Md and _Lg are the same mode, so they take it too. No border. On Epic's CDN, checked 2026-11-24: 200, image/jpeg,
 // 818,679 bytes, the hash in its name the file's SHA-1.
-const endgameTile = `${cdn}/playlistinformation/08BR_LTM_Endgame_InGame_Mode-Tile-1024x512-03bb0dc121ae8b2dcd27b8b386670737093d0c83.jpg`;
+const endgameTile = `${tiles}/08BR_LTM_Endgame_InGame_Mode-Tile-1024x512-03bb0dc121ae8b2dcd27b8b386670737093d0c83.jpg`;
 // 9.21's (CL-6922310) Horde Rush (Core-Backend #446): Epic's later page (LawinServer's contentpages.json copy, its
 // playlistinformation lastModified 2019-10-29) names 09BR_LTM_HordeRush_Mode_Tile for Playlist_Mash_Squads, no border. On
 // Epic's CDN, checked 2026-11-27: 200, image/jpeg, 104,418 bytes, the hash in its name the file's SHA-1.
@@ -212,56 +223,55 @@ const endgameTile = `${cdn}/playlistinformation/08BR_LTM_Endgame_InGame_Mode-Til
 // (each on Epic's CDN, checked 2026-12-02: 200, image/jpeg, 37,816 and 64,515 bytes, the hash in each name the file's
 // SHA-1). Trios' is 9.00's Playlist_Trios's (Update v9.00's rotation); Solo's is Season 9's default Solo (below). No
 // Season 9 Duos or Squads launch tile was found, so those keep BR_LobbyTileArt.
-const season9SoloTile = `${cdn}/playlistinformation/09BR_Launch_ModeTiles_Solo-1024x512-c1a38086e8c8f154d656da1f2c779f68c6191c5e.jpg`;
-const season9TriosTile = `${cdn}/playlistinformation/09BR_Launch_ModeTiles_Trios-1024x512-1d977d43edfe2a68cb8e5856fbabb4e3487e4724.jpg`;
-const hordeRushTile = `${cdn}/playlistinformation/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg`;
+const season9SoloTile = `${tiles}/09BR_Launch_ModeTiles_Solo-1024x512-c1a38086e8c8f154d656da1f2c779f68c6191c5e.jpg`;
+const season9TriosTile = `${tiles}/09BR_Launch_ModeTiles_Trios-1024x512-1d977d43edfe2a68cb8e5856fbabb4e3487e4724.jpg`;
+const hordeRushTile = `${tiles}/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg`;
 // 9.01's (CL-6428087) Wick's Bounty: the same page names 09BR_Social_LTM_WicksBounty_Announce_PlaylistTile for
 // Playlist_Wax_Solo, _Duos and _Squads, no border (on Epic's CDN, checked 2026-11-27: 200, image/jpeg, 126,054 bytes, the hash
 // in its name the file's SHA-1). 9.10's Unvaulted (Playlist_Unvaulted_Squads) has that page's BR_LTM_Unvaulted, 7.00's
 // unvaultedTile (checked again 2026-11-27: 200, 526,103 bytes, its SHA-1 the hash). Every other playlist 4.0 to 9.21 serve
 // that still has no tile is named on that page by no entry, or only by a later event's tile (Playlist_Music_Highest).
 // 9.30's 14 Days of Summer modes have their tiles there too (below).
-const wicksBountyTile = `${cdn}/playlistinformation/09BR_Social_LTM_WicksBounty_Announce_PlaylistTile-1024x512-df3870c355530a7591c7a3fa453c15686c862989.jpg`;
+const wicksBountyTile = `${tiles}/09BR_Social_LTM_WicksBounty_Announce_PlaylistTile-1024x512-df3870c355530a7591c7a3fa453c15686c862989.jpg`;
 // 9.30's (CL-7095426) 14 Days of Summer modes (Core-Backend #453): the same page (its playlistinformation, lastModified
 // 2019-10-29) names a 09BR_14DoS_LTM_*_ModeTile under playlistinformation/14DaysofSummer/ for each, no border; each on
 // Epic's CDN, checked 2026-11-29: 200, image/jpeg, the hash in each name the file's SHA-1. It names Tag!'s for
 // Playlist_Tag_Squads and Storm Chasers' for Playlist_Race_12 only: Playlist_Tag_Solo and Playlist_Race are the same modes,
 // so they take them. Rumble's Playlist_Respawn_Squads has that page's BR06_ModeTile_TDM, 6.31's teamRumbleTile.
-const summer = `${cdn}/playlistinformation/14DaysofSummer`;
-const waterBalloonsTile = `${summer}/09BR_14DoS_LTM_WaterBalloons_ModeTile-1024x512-ea418e1a4fb6ce21d5f01f2ac18ae60e41e9ef74.jpg`;
-const tagTile = `${summer}/09BR_14DoS_LTM_Tag_ModeTile-1024x512-d4471981ccdc8d9f444d1f416b3f4458612da006.jpg`;
-const builtToLastTile = `${summer}/09BR_14DoS_LTM_BuilttoLast_ModeTile-1024x512-cf95f4701f41c608ae8590fe588a5a0ea25ed68a.jpg`;
-const siphonRumbleTile = `${summer}/09BR_14DoS_LTM_SiphonRumble_ModeTile-1024x512-02ad3c97e4cdc7172f6ea59140b89b004f95886a.jpg`;
-const buildersParadiseTile = `${summer}/09BR_14DoS_LTM_BuildersParadise_ModeTile-1024x512-730a5ffe51c8f0420b91529d1fc05e081aa2071c.jpg`;
-const loadoutSwapTile = `${summer}/09BR_14DoS_LTM_LoadoutSwap_ModeTile-1024x512-f73c146f8ccc7998aab14f8c1957f0ad01faa933.jpg`;
-const headshotsTile = `${summer}/09BR_14DoS_LTM_DeaglesandHeadshots_ModeTile-1024x512-4d969f5a9126ba71b7ee77088fd22df5b4c7caba.jpg`;
-const heavyMetalTile = `${summer}/09BR_14DoS_LTM_HeavyMetal_ModeTile-1024x512-4db8223707fb313220eef577dafde5c14106e49d.jpg`;
-const powerUpTile = `${summer}/09BR_14DoS_LTM_PowerUp_ModeTile-1024x512-7e1824071133f9eac4ca44c701605923893c85bf.jpg`;
-const strategicStructuresTile = `${summer}/09BR_14DoS_LTM_StrategicStructures_ModeTile-1024x512-4f6f448375284fef60fe2a2c15f292115ebec558.jpg`;
-const lavaRumbleTile = `${summer}/09BR_14DoS_LTM_LavaRumble_ModeTile-1024x512-29cc6ad680519d8f792bf1fa4053cf9191f84b6e.jpg`;
-const leaveNoneBehindTile = `${summer}/09BR_14DoS_LTM_LeaveNoneBehind_ModeTile-1024x512-bfe65d02a5d42577d22c133d25ad9c9fb62a35a0.jpg`;
-const surfinTile = `${summer}/09BR_14DoS_LTM_Surfin_ModeTile-1024x512-ebff23e30b121cfe3eecf173949c055325522090.jpg`;
-const tankBattleTile = `${summer}/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg`;
+const waterBalloonsTile = `${tiles}/09BR_14DoS_LTM_WaterBalloons_ModeTile-1024x512-ea418e1a4fb6ce21d5f01f2ac18ae60e41e9ef74.jpg`;
+const tagTile = `${tiles}/09BR_14DoS_LTM_Tag_ModeTile-1024x512-d4471981ccdc8d9f444d1f416b3f4458612da006.jpg`;
+const builtToLastTile = `${tiles}/09BR_14DoS_LTM_BuilttoLast_ModeTile-1024x512-cf95f4701f41c608ae8590fe588a5a0ea25ed68a.jpg`;
+const siphonRumbleTile = `${tiles}/09BR_14DoS_LTM_SiphonRumble_ModeTile-1024x512-02ad3c97e4cdc7172f6ea59140b89b004f95886a.jpg`;
+const buildersParadiseTile = `${tiles}/09BR_14DoS_LTM_BuildersParadise_ModeTile-1024x512-730a5ffe51c8f0420b91529d1fc05e081aa2071c.jpg`;
+const loadoutSwapTile = `${tiles}/09BR_14DoS_LTM_LoadoutSwap_ModeTile-1024x512-f73c146f8ccc7998aab14f8c1957f0ad01faa933.jpg`;
+const headshotsTile = `${tiles}/09BR_14DoS_LTM_DeaglesandHeadshots_ModeTile-1024x512-4d969f5a9126ba71b7ee77088fd22df5b4c7caba.jpg`;
+const heavyMetalTile = `${tiles}/09BR_14DoS_LTM_HeavyMetal_ModeTile-1024x512-4db8223707fb313220eef577dafde5c14106e49d.jpg`;
+const powerUpTile = `${tiles}/09BR_14DoS_LTM_PowerUp_ModeTile-1024x512-7e1824071133f9eac4ca44c701605923893c85bf.jpg`;
+const strategicStructuresTile = `${tiles}/09BR_14DoS_LTM_StrategicStructures_ModeTile-1024x512-4f6f448375284fef60fe2a2c15f292115ebec558.jpg`;
+const lavaRumbleTile = `${tiles}/09BR_14DoS_LTM_LavaRumble_ModeTile-1024x512-29cc6ad680519d8f792bf1fa4053cf9191f84b6e.jpg`;
+const leaveNoneBehindTile = `${tiles}/09BR_14DoS_LTM_LeaveNoneBehind_ModeTile-1024x512-bfe65d02a5d42577d22c133d25ad9c9fb62a35a0.jpg`;
+const surfinTile = `${tiles}/09BR_14DoS_LTM_Surfin_ModeTile-1024x512-ebff23e30b121cfe3eecf173949c055325522090.jpg`;
+const tankBattleTile = `${tiles}/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg`;
 // 10.40's (CL-9380822) The End and The Combine: Epic's page on the event's day (the Wayback Machine's capture of
 // fortnite-game, 13 October 2019 19:11 UTC, playlistinformation lastModified 2019-10-13T10:36:46.023Z) names
 // MechVisitor_NOREFLECTION_Screenshot (the Visitor, 3840x2160; its later page, 10BR_In-Game_Farewell_ModeTile) for
 // Playlist_Music_High, The End's playlist (events/ltms.js theEnd, the only build that serves it), and 10BR_TheCombine_ModeTile
 // for Playlist_Crucible_Solo; no border. Each on Epic's CDN, checked 2026-12-01: 200 (image/png, 1,620,023 bytes; image/jpeg,
 // 114,360 bytes), the hash in each name the file's SHA-1. Its Zone Wars tiles are the creators' LTMs', which aren't served.
-const theEndTile = `${cdn}/playlistinformation/v94/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png`;
-const combineTile = `${cdn}/playlistinformation/v94/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg`;
+const theEndTile = `${tiles}/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png`;
+const combineTile = `${tiles}/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg`;
 // The guided tutorial's (Playlist_Tutorial_1, 10.20 on, PongooDev/CoreV2#912): both pages, 13 October's and 7 December's, name
 // FORT_Tile_Tutorial. On Epic's CDN, checked 2026-12-04: 200, image/png, 161,749 bytes, the hash in its name the file's SHA-1.
-const tutorialTile = `${cdn}/playlistinformation/v94/FORT_Tile_Tutorial-1024x512-72a618fa185a0bbc26ab6a290bc0a45cf460c576.png`;
+const tutorialTile = `${tiles}/FORT_Tile_Tutorial-1024x512-72a618fa185a0bbc26ab6a290bc0a45cf460c576.png`;
 // 11.10's (CL-9901083) Storm King and Gun Fright: the tiles Epic's page of 7 December 2019 (epicPlaylistImagesFrom1100's capture) still
 // names for Playlist_DADBRO_Squads and Playlist_Creative_Hyena_G, and 10.40's for the Halloween Combine's Playlist_Crucible_Solo. Each on
 // Epic's CDN, checked 2026-12-04: 200, image/jpeg, 95,108 and 136,718 bytes, the hash in each name the file's SHA-1.
-const stormKingTile = `${cdn}/playlistinformation/v94/11BR_LTM_ModeTile-1024x512-aae4d5b5eb1ea4eeb31f852c8b98516681bfe769.jpg`;
-const gunFrightTile = `${cdn}/playlistinformation/v94/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg`;
+const stormKingTile = `${tiles}/11BR_LTM_ModeTile-1024x512-aae4d5b5eb1ea4eeb31f852c8b98516681bfe769.jpg`;
+const gunFrightTile = `${tiles}/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg`;
 // Battle Lab's (Playlist_BattleLab, 11.31 on, PongooDev/CoreV2#1017): 11BR_BattleLabs_PlaylistTile-(2), which the Wayback Machine
 // holds from 10 January 2020 (Season 11, during 11.31's run) and Epic's page of 15 July 2020 (lastModified 2020-07-11) still names. On
 // Epic's CDN, checked 2026-12-08: 200, image/jpeg, 126,530 bytes, the hash in its name the file's SHA-1.
-const battleLabTile = `${cdn}/playlistinformation/v94/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg`;
+const battleLabTile = `${tiles}/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg`;
 
 // Epic's picture of each playlist, by PlaylistName.
 export const epicPlaylistImages = {
@@ -421,11 +431,10 @@ const playlistImages900Build = 6337466;
 // 2026-11-30; each fetched from the CDN: 200, image/jpeg, the hash in its name the file's SHA-1), the first default-mode
 // tiles Epic's page named (#453). The folder's _Trios_v3 is a later Trios tile; 10.00's lobby ships no Trios mode, so it
 // isn't served. 9.41's and earlier pages keep BR_LobbyTileArt.
-const v94 = `${cdn}/playlistinformation/v94`;
 const epicPlaylistImagesFrom1000 = {
-  Playlist_DefaultSolo: `${v94}/10BR_Launch_ModeTiles_Solo-1024x512-6daf5706c1dbd9ce8c3e957933054a821a266927.jpg`,
-  Playlist_DefaultDuo: `${v94}/10BR_Launch_ModeTiles_Duos-1024x512-216bf4710dda9fc9a7834c63e33bffa2bf103833.jpg`,
-  Playlist_DefaultSquad: `${v94}/10BR_Launch_ModeTiles_Squad-1024x512-4cc69a8feaab758fd9e254f3aca5479e0851d2f4.jpg`
+  Playlist_DefaultSolo: `${tiles}/10BR_Launch_ModeTiles_Solo-1024x512-6daf5706c1dbd9ce8c3e957933054a821a266927.jpg`,
+  Playlist_DefaultDuo: `${tiles}/10BR_Launch_ModeTiles_Duos-1024x512-216bf4710dda9fc9a7834c63e33bffa2bf103833.jpg`,
+  Playlist_DefaultSquad: `${tiles}/10BR_Launch_ModeTiles_Squad-1024x512-4cc69a8feaab758fd9e254f3aca5479e0851d2f4.jpg`
 };
 const playlistImages1000Build = 7658179;
 // Chapter 2 Season 1's own tiles for the default modes (11.00, CL-9562734 and CL-9603448): the 11BR_Launch_ModeTiles_Solo,
@@ -438,20 +447,28 @@ const playlistImages1000Build = 7658179;
 // them; its Playground is Playlist_Creative_PlayOnly (_40) with BR_LTM-Tile_Playground, the tile Playlist_Playground has
 // here. Each default-mode tile on Epic's CDN, checked 2026-12-01: 200, image/jpeg, 46,169, 51,013 and 80,009 bytes, the
 // hash in each name the file's SHA-1. One capture only, so both 11.00 CLs take it.
-// 12.00 (Chapter 2 Season 2, CL-11556442) keeps them (#1017, 🟡): no Season 12 default-mode tile is recorded. The Wayback Machine
-// holds no page from 7 December 2019 to 15 July 2020 (the CDX of fortnitecontent-website-prod07's pages/, searched 2026-12-08), and
-// its CDX of the CDN's playlistinformation/v12/ folder and of cdn2's 12br- prefix has Season 12's LTM tiles but no 12BR launch
-// tiles, while it has both 10BR's and 11BR's. The 15 July 2020 page (13.x) names no default-mode entry at all. Without an entry the
-// tile shows the blueprint's SetDefaultImage, Chapter 1 art, so 11BR's are the nearest tiles of Epic's.
 const epicPlaylistImagesFrom1100 = {
-  Playlist_DefaultSolo: `${v94}/11BR_Launch_ModeTiles_Solo-1024x512-867508f824d65b998c1e11180306eeb720b1aa11.jpg`,
-  Playlist_DefaultDuo: `${v94}/11BR_Launch_ModeTiles_Duos-1024x512-b73da22f5ef25695bd78814e0c708253a2cfd66b.jpg`,
-  Playlist_DefaultSquad: `${v94}/11BR_Launch_ModeTiles_Squad-1024x512-4bca2b25311bd5b8c6bd4a4aa32b2bfa2fadbf78.jpg`
+  Playlist_DefaultSolo: `${tiles}/11BR_Launch_ModeTiles_Solo-1024x512-867508f824d65b998c1e11180306eeb720b1aa11.jpg`,
+  Playlist_DefaultDuo: `${tiles}/11BR_Launch_ModeTiles_Duos-1024x512-b73da22f5ef25695bd78814e0c708253a2cfd66b.jpg`,
+  Playlist_DefaultSquad: `${tiles}/11BR_Launch_ModeTiles_Squad-1024x512-4bca2b25311bd5b8c6bd4a4aa32b2bfa2fadbf78.jpg`
 };
 const playlistImages1100Build = 9562734;
-// Epic's picture of a playlist on a build's page (any build's for none).
+// Chapter 2 Season 2's default modes (12.00, CL-11556442, and later; PongooDev/CoreV2#1017): Solo's Midas, Duos' Meowscles and
+// TNTina, Squads' four. No copy of these is archived: the Wayback Machine holds no page from 7 December
+// 2019 to 15 July 2020 (the CDX of fortnitecontent-website-prod07's pages/, searched 2026-12-08) and its CDX of the CDN's
+// playlistinformation/v12/ and cdn2's 12br- prefix has Season 12's LTM tiles but no launch tiles. These are the pictures the
+// reporter supplied (1000x500, and Duos 1440x1439 cut to its top 1440x720), made 1024x512 JPEGs like the 11BR tiles and named
+// after them; the hash in each name is the file's own SHA-1, not Epic's.
+const epicPlaylistImagesFrom1200 = {
+  Playlist_DefaultSolo: `${tiles}/12BR_Launch_ModeTiles_Solo-1024x512-2e872f6354bb311098cf5f6c98df15000854ff90.jpg`,
+  Playlist_DefaultDuo: `${tiles}/12BR_Launch_ModeTiles_Duos-1024x512-3ed700f0641a850d8297ffaa748eadb2fd3a4c43.jpg`,
+  Playlist_DefaultSquad: `${tiles}/12BR_Launch_ModeTiles_Squad-1024x512-4196c4982bb89cb9eaaf17c4bab953ee5716541b.jpg`
+};
+const playlistImages1200Build = 11556442;
+// Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages900Build ? epicPlaylistImagesSeason9[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName] ?? null;
@@ -503,11 +520,24 @@ export const readsPlaylistImages = (changelist) =>
   changelistOf(changelist) >= playlistImagesBuild && changelistOf(changelist) < playlistInformationBuild;
 export const readsPlaylistInformation = (changelist) => changelistOf(changelist) >= playlistInformationBuild;
 
-// The host's picture of a playlist when it has one, else Epic's: the URL the client is handed (an upload under origin).
+// The host's picture of a playlist when it has one, else Epic's: the URL the client is handed (an upload or Epic's tile under
+// origin).
 export function playlistImageOf(playlistName, custom = {}, origin = undefined, changelist = undefined) {
   const own = custom?.[playlistName];
   if (typeof own === "string" && own) return newsImageUrl(own, origin);
-  return epicPlaylistImageOf(playlistName, changelist) ?? "";
+  const epic = epicPlaylistImageOf(playlistName, changelist);
+  return epic ? `${origin ?? ""}${epic}` : "";
+}
+
+// Serves the tiles (pages.js). Only playlist-images/'s own files are served; each name carries its file's hash, so it never changes.
+const playlistImageFiles = new Set(fs.readdirSync(playlistImageDir).filter((name) => /\.(png|jpg)$/.test(name)));
+export function servePlaylistImage(req, res) {
+  const name = String(req.params.name ?? "");
+  if (!playlistImageFiles.has(name)) return res.status(404).end();
+  res.setHeader("Content-Type", name.endsWith(".png") ? "image/png" : "image/jpeg");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  res.send(fs.readFileSync(path.join(playlistImageDir, name)));
 }
 
 // The content page's playlistimages section for the requesting build (4.0 to 5.30), or undefined for one that doesn't

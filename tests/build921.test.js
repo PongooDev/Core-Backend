@@ -106,7 +106,7 @@ test("Horde Rush: 9.21's own, on by default and in the lobby, one squad of 4, no
   assert.equal(botsInMode({}, "hordeRush"), false);
   // #446: the mode select tile is Epic's own, not the default picture.
   assert.deepEqual(playlistInformationFor(v921).playlist_info.playlists.find((entry) => entry.playlist_name === "Playlist_Mash_Squads"), {
-    image: "https://cdn2.unrealengine.com/Fortnite/fortnite-game/playlistinformation/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg",
+    image: "/content/api/playlist-images/09BR_LTM_HordeRush_Mode_Tile-1024x512-a844840eb58db868b6abfbe18fc8a8f483e18c60.jpg",
     playlist_name: "Playlist_Mash_Squads", special_border: "None", _type: "FortPlaylistInfo" });
 });
 
