@@ -2,10 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
 import http from "node:http";
+import zlib from "node:zlib";
 import net from "node:net";
 import tls from "node:tls";
 import express from "express";
-import { enableProxy, forwardImageRequests, forwardVideoRequests } from "../src/proxy.js";
+import { blurlOverHttp, enableProxy, forwardImageRequests, forwardVideoRequests } from "../src/proxy.js";
 import { epicVideoHosts, imageHostOf, imageHosts, isImageHost } from "../src/services/content/imagehosts.js";
 import { epicPlaylistImages } from "../src/services/content/playlistimages.js";
 import { get, openTunnel, post, send, startBackend } from "./helpers.js";
@@ -202,6 +203,57 @@ test("a video request that reaches the backend straight with Host: fortnite-vod.
     assert.equal((await request("/x/master.blurl", "127.0.0.1:5595")).body, "backend");
     assert.equal((await request("/x/master.blurl", "fortnite-vod.akamaized.net", "POST")).body, "backend");
     assert.equal(fetched.length, 2);
+  } finally {
+    server.close();
+    cdn.close();
+  }
+});
+
+test("a master.blurl's https:// playlists on the CDN are passed back as http://, so 12.00's player fetches them through the backend", async () => {
+  const json = JSON.stringify({ playlists: [{ type: "master", language: "en", url: "https://fortnite-vod.akamaized.net/KqnBrvsHnfYFXrvo/master_en.m3u8",
+    data: "#EXTM3U\nFLqw/KqnBrvsHnfYFXrvo_en_0_0.m3u8" }], subtitles: [{ url: "https://other.example.com/en.vtt" }] });
+  const header = Buffer.alloc(8);
+  header.write("blul", 0, "latin1");
+  header.writeUInt32BE(Buffer.byteLength(json), 4);
+  const blurl = Buffer.concat([header, zlib.deflateSync(Buffer.from(json))]);
+  const cdn = http.createServer((req, res) => {
+    if (req.url.endsWith(".blurl")) {
+      res.setHeader("Content-Type", "application/octet-stream");
+      res.setHeader("ETag", "\"cdn\"");
+      return res.end(blurl);
+    }
+    res.setHeader("Content-Type", "application/vnd.apple.mpegurl");
+    res.end(`playlist ${req.url}`);
+  });
+  const cdnPort = await listen(cdn);
+  const app = express();
+  app.use(forwardVideoRequests(epicVideoHosts, () => ({ request: http.request, host: "127.0.0.1", port: cdnPort })));
+  const server = http.createServer(app);
+  const port = await listen(server);
+  const fetchRaw = (path) => new Promise((resolve, reject) => {
+    http.get({ host: "127.0.0.1", port, path, headers: { Host: "fortnite-vod.akamaized.net:5595" } }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) }));
+    }).on("error", reject);
+  });
+  try {
+    const answer = await fetchRaw("http://fortnite-vod.akamaized.net/KqnBrvsHnfYFXrvo/master.blurl");
+    assert.equal(answer.status, 200);
+    assert.equal(answer.body.toString("latin1", 0, 4), "blul");
+    const text = zlib.inflateSync(answer.body.subarray(8)).toString("utf8");
+    assert.equal(answer.body.readUInt32BE(4), Buffer.byteLength(text));
+    const parsed = JSON.parse(text);
+    assert.equal(parsed.playlists[0].url, "http://fortnite-vod.akamaized.net/KqnBrvsHnfYFXrvo/master_en.m3u8");
+    assert.equal(parsed.playlists[0].data, "#EXTM3U\nFLqw/KqnBrvsHnfYFXrvo_en_0_0.m3u8");
+    assert.equal(parsed.subtitles[0].url, "https://other.example.com/en.vtt", "only the CDN's own URLs");
+    assert.equal(Number(answer.headers["content-length"]), answer.body.length);
+    assert.equal(answer.headers.etag, undefined);
+    // The playlists then come as absolute-form http:// requests and are fetched from the CDN.
+    const playlist = await fetchRaw("http://fortnite-vod.akamaized.net/KqnBrvsHnfYFXrvo/master_en.m3u8");
+    assert.equal(playlist.body.toString(), "playlist /KqnBrvsHnfYFXrvo/master_en.m3u8");
+    // Not a blurl: passed back as is.
+    assert.equal(blurlOverHttp(Buffer.from("<Error/>"), "fortnite-vod.akamaized.net").toString(), "<Error/>");
   } finally {
     server.close();
     cdn.close();

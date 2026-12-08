@@ -2,6 +2,7 @@ import http from "node:http";
 import https from "node:https";
 import net from "node:net";
 import tls from "node:tls";
+import zlib from "node:zlib";
 import selfsigned from "selfsigned";
 
 // isImageHost(target): whether a CONNECT target or an absolute-form request's "host:port" is a picture host that is
@@ -109,8 +110,56 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     }
     if (!hosts.has(hostname)) return next();
     const target = upstream(hostname);
+    if (/\.blurl$/i.test(path.split("?")[0])) return relayBlurl(target.request, { host: target.host, port: target.port, path, hostHeader: hostname }, req, res);
     relay(target.request, { host: target.host, port: target.port, path, hostHeader: hostname }, req, res);
   };
+}
+
+// A master.blurl ("blul", the JSON's length as a big-endian uint32, then the JSON zlib-compressed) names its playlists as
+// https:// URLs on the CDN. The player fetches those itself, and on 12.00 (CL-11556442) every one failed: the CDN's chain
+// now ends at DigiCert Global Root G3, which the build's CA bundle lacks (libCurl error 60, "Peer certificate cannot be
+// authenticated with given CA certificates"), and the CDN refuses plain http (403). So the blurl passed back names them as
+// http:// on the same host: the player's requests then come to the backend through the -httpproxy, as the blurl's did, and
+// forwardVideoRequests fetches them from the CDN over https.
+export function blurlOverHttp(body, hostname) {
+  if (body.length < 8 || body.toString("latin1", 0, 4) !== "blul") return body;
+  let text;
+  try {
+    text = zlib.inflateSync(body.subarray(8)).toString("utf8");
+  } catch {
+    return body;
+  }
+  const json = Buffer.from(text.split(`https://${hostname}/`).join(`http://${hostname}/`), "utf8");
+  const header = Buffer.alloc(8);
+  header.write("blul", 0, "latin1");
+  header.writeUInt32BE(json.length, 4);
+  return Buffer.concat([header, zlib.deflateSync(json)]);
+}
+
+// The rewritten body is another length, uncompressed, and no longer the CDN's entity.
+const blurlDropped = new Set(["content-length", "content-encoding", "etag"]);
+
+function relayBlurl(request, { host, port, path, hostHeader }, req, res) {
+  const headers = Object.fromEntries(forwardedHeaders.filter((name) => name !== "accept-encoding" && name !== "range" && req.headers[name] !== undefined)
+    .map((name) => [name, req.headers[name]]));
+  const upstream = request({ host, port, method: req.method, path, headers: { ...headers, host: hostHeader }, timeout: 30_000 }, (response) => {
+    const chunks = [];
+    response.on("data", (chunk) => chunks.push(chunk));
+    response.on("end", () => {
+      let body = Buffer.concat(chunks);
+      if (response.statusCode === 200) body = blurlOverHttp(body, hostHeader);
+      res.status(response.statusCode ?? 502);
+      for (const name of returnedHeaders) if (response.headers[name] !== undefined && !blurlDropped.has(name)) res.setHeader(name, response.headers[name]);
+      if (req.method === "HEAD") return res.end();
+      res.setHeader("content-length", body.length);
+      res.end(body);
+    });
+    response.on("error", () => (res.headersSent ? res.destroy() : res.status(502).end()));
+  });
+  upstream.on("timeout", () => upstream.destroy(new Error("timeout")));
+  upstream.on("error", () => (res.headersSent ? res.destroy() : res.status(502).end()));
+  res.on("close", () => upstream.destroy());
+  upstream.end();
 }
 
 // The request's GET or HEAD sent on to the real site, and its answer (status, the cache and content headers, body) back.
