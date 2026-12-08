@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { currentBuild, inBuild, isOnTheServer } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaDailyIds, athenaSeason, athenaSeasonOf, getAthenaQuest, heldItemEvents, isHeldCountedItem,
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaDailyIds, athenaSeason, athenaSeasonOf, getAthenaQuest, heldItemEvents, isHeldCountedItem, isObjectiveItem, isRewardGraphKey,
   isSeasonDaily, seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
@@ -556,7 +556,12 @@ function giveReward(session, { templateId, quantity }, athena) {
   // So is any token an objective counts as held: 11.00's weekly mission bundles give Token:Feat_S11_MissionCompleteToken
   // when done (MissionBundle_S11_Week_* BundleCompletionRewards, hidden), which Feat_Season11_CompleteMission (1) and
   // _CompleteAllMissions (10) count (ItemEvent HasItem). Given through grant() it never reached athena and neither feat moved.
-  if ((/^token:athenabattlepass_.*weekly.*_token$/.test(id) || (id.startsWith("token:") && isHeldCountedItem(id))) && athena.acquireAthenaToken) {
+  // 12.00's (CL-11556442) the same for every Token:AthenaBattlePass_* (its Deadpool weeks' donut challenge token) and any
+  // token an objective counts (the weekly missions' character tokens, which the Ghost and Shadow grant quests count by
+  // Acquire) or a reward graph opens with (Maya's Token:AthenaToken_BRS12_HeroSelection_10, BundleSchedule_Styles_Paperdoll's
+  // completion reward): those went to grant(), which holds no token in athena.
+  if ((/^token:athenabattlepass_/.test(id) || (id.startsWith("token:") && (isHeldCountedItem(id) || isObjectiveItem(id) || isRewardGraphKey(id))))
+    && athena.acquireAthenaToken) {
     return athena.acquireAthenaToken(session, templateId, quantity), [];
   }
   const banner = bannerTemplateId(templateId);
@@ -571,6 +576,11 @@ function giveReward(session, { templateId, quantity }, athena) {
   }
   // Season 3's challenges (profiles/challenges.js): the schedule, which gives its bundles as they unlock.
   if (id.startsWith("challengebundleschedule:")) return athena.grantChallengeSchedule?.(session, templateId), [];
+  // 12.00's Manually bundles (profiles/challenges.js grantRewardBundle).
+  if (id.startsWith("challengebundle:")) return athena.grantRewardBundle?.(session, templateId), [];
+  // 12.00's RewardEventGraphPurchaseToken:S12_HeroSelections_PurchaseToken (tier 1 of the Battle Pass): Maya's reward graph
+  // bought (profiles/rewardgraphs.js).
+  if (id.startsWith("rewardeventgraphpurchasetoken:")) return athena.purchaseRewardGraph?.(session, templateId), [];
   // A style (Core-Backend #332): 6.00's tiers 59, 74, 90 and 98 give Bonesy's and Scales' (CosmeticVariantToken), owned on
   // the pet's item as a challenge's token is (profiles/variants.js); before, they went to grant, which has no item data
   // for them, and nothing was given. The tiers' screen lists the token, whose definition is the style's card ("Bonesy

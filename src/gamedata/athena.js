@@ -30,6 +30,14 @@ const data = perBuild((read) => {
     // The items an objective counts as held (ItemEvent HasItem, and from 7.00 HasAccumulatedItem), lowercase.
     heldCountedItems: new Set(Object.values(quests).flatMap((quest) => quest.objectives ?? [])
       .filter((objective) => heldItemEvents.includes(objective.itemEvent) && objective.item).map((objective) => objective.item.toLowerCase())),
+    // Every item an objective names, whatever its event (Acquire too): 12.00's Quest_AB_Skulldude_Grant counts 18 Acquire of
+    // Token:AthenaBattlePass_SkulldudeBundle_Token, which the weekly mission bundles' completion steps give.
+    objectiveItems: new Set(Object.values(quests).flatMap((quest) => quest.objectives ?? []).filter((objective) => objective.item)
+      .map((objective) => objective.item.toLowerCase())),
+    // The tokens a reward graph unlocks its nodes with: 11.31's RewardKey, 12.00's RewardKey list (S12_HeroSelections' ten
+    // Token:AthenaToken_BRS12_HeroSelection_01 to _10).
+    rewardGraphKeys: new Set(Object.values(rewardGraphs).flatMap((graph) => [graph.rewardKey, ...(graph.rewardKeys ?? []).map((key) => key.templateId)])
+      .filter(Boolean).map((templateId) => templateId.toLowerCase())),
     loot,
     creativeInventory,
     challengeSchedules,
@@ -91,6 +99,8 @@ export const isSeasonDaily = (questId, season = "[0-9]+") => new RegExp(`^quest_
 export const athenaBattlePassDailyIds = () => data().battlePassDailies;
 
 export const isHeldCountedItem = (templateId) => data().heldCountedItems.has(String(templateId).toLowerCase());
+export const isObjectiveItem = (templateId) => data().objectiveItems.has(String(templateId).toLowerCase());
+export const isRewardGraphKey = (templateId) => data().rewardGraphKeys.has(String(templateId).toLowerCase());
 
 // A daily's chance against the others (FortQuestItemDefinition Weight, 1 unless the asset says).
 export const dailyWeight = (questId) => getAthenaQuest(questId)?.weight ?? 1;

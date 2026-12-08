@@ -53,6 +53,50 @@ export function settleRewardGraphs(session, flags, nowMs = Date.now()) {
   }
 }
 
+// 12.00's (CL-11556442) S12_HeroSelections, Maya's customization (AthenaSeason12's SeasonGrantsToEveryone gives
+// AthenaRewardGraph:S12_HeroSelections, and its RemovedAtSeasonEnd takes it): 58 nodes in ten tiers (ERG.Node.Tier01.0 to
+// Tier10.1), each a CosmeticVariantToken of CID_695_Athena_Commando_F_DesertOpsCamo's channels. The graph's RewardKey is a
+// list (FRewardKeyData: Token:AthenaToken_BRS12_HeroSelection_01 to _10, each NodeTagMatchReq ERG.Node.Tier<n>, max 1) and
+// each node names its tier's key (extractor requiredKey); BundleSchedule_Styles_Paperdoll's quests give the keys (Quest_S12_
+// Styles1_Q01_Accolade_AR the first, the bundle's completion the tenth). 12.00's UAthenaRewardEventGraphItem has, besides
+// 11.31's attributes, reward_keys: [{static_key_template_id, unlock_keys_used}] (FRewardKeyState; the exe's property names
+// beside unlock_keys_used and player_state), so the keys are counted per key there. No flag gives it: it comes with the
+// season (grantRewardGraph), unlock_epoch the grant's time, and the tier 1 Battle Pass reward
+// RewardEventGraphPurchaseToken:S12_HeroSelections_PurchaseToken marks it bought (purchaseRewardGraph).
+// 🟡 Not read from the client: what player_state holds (left out), and whether a tier's key opens one of its nodes or every
+// one. Each node's KeyCount and MinKeyCountToUnlock are 1 and each key's max 1, so a key is used by the node it opens, as
+// 11.31's are.
+const keyList = (graph) => graph.rewardKeys ?? [];
+const keyStates = (graph) => keyList(graph).map(({ templateId }) => ({ static_key_template_id: templateId, unlock_keys_used: 0 }));
+const newGraphAttributes = (graph, since) => ({ reward_nodes_claimed: [], unlock_epoch: since, unlock_keys_used: 0,
+  ...(keyList(graph).length ? { reward_keys: keyStates(graph) } : {}), player_random_seed: crypto.randomInt(0, 2 ** 31 - 1),
+  reward_graph_purchased: false, reward_graph_purchased_timestamp: 0, item_seen: false });
+const heldGraph = (profile, templateId) => Object.keys(profile.items).find((id) => profile.items[id].templateId.toLowerCase() === templateId.toLowerCase());
+
+export function grantRewardGraph(session, templateId, now = new Date()) {
+  const tracker = session.profile("athena");
+  const name = graphNameOf(templateId);
+  const graph = athenaRewardGraphs()[name];
+  if (!graph || heldGraph(tracker.profile, rewardGraphTemplateId(name))) return null;
+  const itemTemplateId = rewardGraphTemplateId(name);
+  tracker.addItem(itemTemplateId, { templateId: itemTemplateId, attributes: newGraphAttributes(graph, now.toISOString()), quantity: 1 });
+  log("Battle Royale", `${session.accountId} got the reward graph ${itemTemplateId}`);
+  return itemTemplateId;
+}
+
+// RewardEventGraphPurchaseToken:<graph>_PurchaseToken: the graph of that name bought (🟡 the token names its graph only by its
+// own name; the graph's item, given now if missing, is what the client reads).
+export function purchaseRewardGraph(session, templateId, nowMs = Date.now()) {
+  const name = graphNameOf(templateId)?.replace(/_purchasetoken$/, "");
+  if (!name || !athenaRewardGraphs()[name]) return;
+  const tracker = session.profile("athena");
+  const itemId = heldGraph(tracker.profile, rewardGraphTemplateId(name)) ?? grantRewardGraph(session, rewardGraphTemplateId(name), new Date(nowMs));
+  if (!itemId || tracker.profile.items[itemId].attributes.reward_graph_purchased === true) return;
+  tracker.setItemAttribute(itemId, "reward_graph_purchased", true);
+  tracker.setItemAttribute(itemId, "reward_graph_purchased_timestamp", nowMs);
+  log("Battle Royale", `${session.accountId} bought the reward graph ${rewardGraphTemplateId(name)}`);
+}
+
 // The keys an internally keyed graph (bRewardKeysInternally) has unlocked at nowMs: the initial count on its epoch's day and
 // one more each whole day after, to the maximum.
 export function rewardKeysUnlocked(graph, attributes, nowMs = Date.now()) {
@@ -107,12 +151,23 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
   if (!node.parentNodes.every(has)) refuse(`${node.node} needs ${node.parentNodes.join(", ")} open first`, [node.node]);
   const epoch = Date.parse(item.attributes.unlock_epoch ?? "");
   if (nowMs < epoch + node.daysFromEventStartToUnlock * dayMs) refuse(`${node.node} isn't open yet`, [node.node]);
-  settleRewardKeys(session, graph, item.attributes, nowMs);
-  const keyItem = keyItemOf(tracker.profile, graph);
-  const keys = Math.max(0, (keyItem ? tracker.profile.items[keyItem].quantity ?? 0 : 0) - (item.attributes.unlock_keys_used ?? 0));
-  if (keys < Math.max(node.keyCount, node.minKeyCountToUnlock)) refuse(`No key left for ${node.node} (${keys})`, [node.node]);
-
-  tracker.setItemAttribute(itemId, "unlock_keys_used", (item.attributes.unlock_keys_used ?? 0) + node.keyCount);
+  if (node.requiredKey) {
+    // A list-keyed graph (12.00's): the node's own key, counted in its reward_keys entry.
+    const states = item.attributes.reward_keys?.length ? item.attributes.reward_keys : keyStates(graph);
+    const state = states.find((entry) => entry.static_key_template_id.toLowerCase() === node.requiredKey.toLowerCase())
+      ?? { static_key_template_id: node.requiredKey, unlock_keys_used: 0 };
+    const keyItem = Object.keys(tracker.profile.items).find((id) => tracker.profile.items[id].templateId.toLowerCase() === node.requiredKey.toLowerCase());
+    const keys = Math.max(0, (keyItem ? tracker.profile.items[keyItem].quantity ?? 0 : 0) - (state.unlock_keys_used ?? 0));
+    if (keys < Math.max(node.keyCount, node.minKeyCountToUnlock)) refuse(`No ${node.requiredKey} left for ${node.node} (${keys})`, [node.node]);
+    const used = { ...state, unlock_keys_used: (state.unlock_keys_used ?? 0) + node.keyCount };
+    tracker.setItemAttribute(itemId, "reward_keys", [...states.filter((entry) => entry !== state), used]);
+  } else {
+    settleRewardKeys(session, graph, item.attributes, nowMs);
+    const keyItem = keyItemOf(tracker.profile, graph);
+    const keys = Math.max(0, (keyItem ? tracker.profile.items[keyItem].quantity ?? 0 : 0) - (item.attributes.unlock_keys_used ?? 0));
+    if (keys < Math.max(node.keyCount, node.minKeyCountToUnlock)) refuse(`No key left for ${node.node} (${keys})`, [node.node]);
+    tracker.setItemAttribute(itemId, "unlock_keys_used", (item.attributes.unlock_keys_used ?? 0) + node.keyCount);
+  }
   tracker.setItemAttribute(itemId, "reward_nodes_claimed", [...claimed, node.node]);
   const boxes = new Map();
   for (const reward of node.rewards) {

@@ -144,6 +144,12 @@ export const completeBrokenChallenges = (settingsValue = settingsProvider()) => 
 export const brokenChallengeOf = (questId, build) => brokenChallenges.find((entry) => entry.quest === String(questId).toLowerCase() && entry.builds.includes(String(build)));
 
 const bySeasonDays = (entry) => entry.unlockType === "DaysSinceEventStart";
+// 12.00's (CL-11556442) EChallengeBundleScheduleUnlockType::Manually: a bundle its schedule lists but doesn't give. A quest's
+// reward gives it (ChallengeBundle:<id>, grantRewardBundle): Season12_Donut_Schedule's Weeks 2 to 6, 8 and 9 come from the
+// week before's last quest (Quest_S12_Donut_W1_B gives QuestBundle_S12_Donut_W2), Season12_ABChallenges_Schedule's Ghost and
+// Shadow bundles from the character's grant quest (Quest_AB_Skulldude_Grant: 18 of Brutus's tokens, MissionBundle_S12_AB_
+// Skulldude). No earlier build's data has the type.
+const manually = (entry) => entry.unlockType === "Manually";
 // The season's weekly schedule unlocks by days and names no event. 6.20's (CL-4497486) Schedule_Fortnitemares unlocks its
 // Parts 2 to 4 by days too (DaysSinceEventStart 32, 34 and 36) but is an event's (EventName EventFlag.LTM_Fortnitemares),
 // and sorts before the season's: it isn't the weeks the admin panel's challenge settings move (eventPlan).
@@ -174,7 +180,7 @@ export const eventChallengeModes = ["original", "manual"];
 export const eventDaySchedules = () => Object.entries(athenaChallengeSchedules() ?? {}).filter(([, schedule]) => isEventByDays(schedule)).map(([id]) => id);
 // A schedule's parts in order: the ones given with it first, then the rest by their days.
 function eventParts(schedule) {
-  const given = schedule.bundles.filter((entry) => !bySeasonDays(entry));
+  const given = schedule.bundles.filter((entry) => !bySeasonDays(entry) && !manually(entry));
   const byDays = schedule.bundles.filter(bySeasonDays).sort((a, b) => a.unlockValue - b.unlockValue);
   return [...given, ...byDays];
 }
@@ -212,14 +218,24 @@ export function eventPlan(scheduleId, now = new Date(), settingsValue = settings
 // and QuestBundle_S4_ProgressiveA before QuestBundle_S4_Week_001, so counting entries made 12 weeks of its 10 and put
 // Week 1 third (Core-Backend #266). A week is {bundle: its own bundle (the last of Week 1's), bundles, unlockType,
 // unlockValue}.
-function weeklyEntries() {
-  const schedule = Object.values(athenaChallengeSchedules()).find(isWeekly);
+// 12.00 (CL-11556442) has two: Season12_Mission_Schedule and the XP coins' Season12_Schedule_Event_CoinCollect, both Week 1
+// with the schedule and Week 2 to 10 at 10 to 73 days. The weeks are the season's (AthenaSeason12's
+// ChallengeSchedulesAlwaysShown names the missions'); any other weekly schedule follows them week for week (weekOfEntry).
+const mainWeeklySchedule = () => {
+  const schedules = athenaChallengeSchedules() ?? {};
+  const shown = (athenaSeason()?.challengeSchedulesAlwaysShown ?? []).map((id) => String(id).toLowerCase());
+  return shown.map((id) => schedules[id]).find((schedule) => schedule && isWeekly(schedule)) ?? Object.values(schedules).find(isWeekly);
+};
+function weeklyEntriesOf(schedule) {
   if (!schedule) return [];
-  const given = schedule.bundles.filter((entry) => !bySeasonDays(entry));
+  const given = schedule.bundles.filter((entry) => !bySeasonDays(entry) && !manually(entry));
   const byDays = schedule.bundles.filter(bySeasonDays).sort((a, b) => a.unlockValue - b.unlockValue);
   const first = given.length ? [{ ...given[given.length - 1], unlockValue: 0, bundles: given.map((entry) => entry.bundle) }] : [];
   return [...first, ...byDays.map((entry) => ({ ...entry, bundles: [entry.bundle] }))];
 }
+const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule());
+// The week (0 for Week 1) a weekly schedule's bundle is, -1 for none.
+const weekOfEntry = (schedule, bundle) => weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
 export const challengeWeekCount = () => weeklyEntries().length;
 
 const dateOnly = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) ? value : null);
@@ -364,7 +380,7 @@ function settleCareerToken(tracker, bundleId) {
   const [tokenId, { attributes }] = token;
   const held = attributes.completion_times ?? [];
   if (held.length === careerQuests.length) return;
-  const heldQuests = careerLayoutBuilds[bundleId].map((build) => careerQuestsOn(build, bundleId)).find(({ length }) => length === held.length);
+  const heldQuests = (careerLayoutBuilds[bundleId] ?? []).map((build) => careerQuestsOn(build, bundleId)).find(({ length }) => length === held.length);
   if (!heldQuests) return;
   const kept = { ...profile.coreCareerFeats };
   const entries = new Map(heldQuests.map((quest, index) => [quest, { time: held[index], done: ((attributes.completion_bits?.[index >> 5] ?? 0) & (1 << (index & 31))) !== 0 }]));
@@ -551,6 +567,34 @@ export function mergeDuplicateQuests(session) {
   }
 }
 
+// A Manually bundle held without the quest that gives it collected: the schedule gave it before Core knew the type (12.00's
+// bring-up, 5d324a8, gave every Deadpool week and every Ghost and Shadow bundle at once). It goes, with its quests no other
+// held bundle lists and that aren't done; the quest's reward gives it again (grantRewardBundle).
+function settleUnearnedBundles(session) {
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  const schedules = athenaChallengeSchedules() ?? {};
+  const isManually = (bundleId) => Object.values(schedules).some((schedule) => schedule.bundles.some((entry) => entry.bundle === bundleId && manually(entry)));
+  const earned = (bundleId) => heldOf(profile, "quest").some(([, item]) => item.attributes.quest_state === "Claimed"
+    && (getAthenaQuest(idOf(item.templateId))?.rewards ?? []).some(({ templateId }) => String(templateId).toLowerCase() === `challengebundle:${bundleId}`));
+  for (const [bundleItemId, bundleItem] of heldOf(profile, "challengebundle")) {
+    const bundleId = idOf(bundleItem.templateId);
+    if (!isManually(bundleId) || earned(bundleId)) continue;
+    const listedElsewhere = new Set(heldOf(profile, "challengebundle").filter(([id]) => id !== bundleItemId)
+      .flatMap(([, other]) => other.attributes.grantedquestinstanceids ?? []));
+    for (const questItemId of bundleItem.attributes.grantedquestinstanceids ?? []) {
+      const quest = profile.items[questItemId];
+      if (quest && !listedElsewhere.has(questItemId) && !["Completed", "Claimed"].includes(quest.attributes.quest_state)) tracker.removeItem(questItemId);
+    }
+    tracker.removeItem(bundleItemId);
+    for (const [scheduleItemId, scheduleItem] of heldOf(profile, "challengebundleschedule")) {
+      const granted = scheduleItem.attributes.granted_bundles ?? [];
+      if (granted.includes(bundleItemId)) tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted.filter((id) => id !== bundleItemId));
+    }
+    log("Battle Royale", `${session.accountId} held ${bundleId} without the quest that gives it: taken back`);
+  }
+}
+
 // Gives the schedules' bundles that have unlocked (the weekly schedule's by the admin's settings, weekPlan; an event's that
 // unlock by days by its own, eventPlan), and keeps
 // their unlock_epoch on the calendar's seasonBegin. Quests held twice are merged first (mergeDuplicateQuests).
@@ -559,9 +603,9 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
   const tracker = session.profile("athena");
   mergeDuplicateQuests(session);
   settleCareerTokens(session);
+  settleUnearnedBundles(session);
   linkStagedQuests(session, athena);
   const plan = weekPlan(now);
-  const weekOpen = new Map(plan.weeks.flatMap((week) => week.bundles.map((bundle) => [bundle, week.unlocked])));
   const eventOpen = (scheduleId, bundle) => eventPlan(scheduleId, now).parts.find((part) => part.bundle === bundle)?.unlocked === true;
   for (const [scheduleItemId, item] of heldOf(tracker.profile, "challengebundleschedule")) {
     const schedule = schedules[idOf(item.templateId)];
@@ -569,7 +613,7 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
     if (item.attributes.unlock_epoch !== plan.begin) tracker.setItemAttribute(scheduleItemId, "unlock_epoch", plan.begin);
     const granted = [...(item.attributes.granted_bundles ?? [])];
     for (const entry of schedule.bundles) {
-      const open = isWeekly(schedule) ? weekOpen.get(entry.bundle) === true
+      const open = manually(entry) ? false : isWeekly(schedule) ? plan.weeks[weekOfEntry(schedule, entry.bundle)]?.unlocked === true
         : isEventByDays(schedule) ? eventOpen(idOf(item.templateId), entry.bundle) : !bySeasonDays(entry);
       const held = heldBundle(tracker.profile, entry.bundle);
       if (held) topUpBundle(session, held[0], entry.bundle, athena);
@@ -579,6 +623,27 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
     }
     if (granted.length !== (item.attributes.granted_bundles ?? []).length) tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted);
   }
+}
+
+// A quest's ChallengeBundle:<id> reward (athena.js claimAthenaQuest, a Manually bundle above): the bundle, once, in the held
+// schedule that lists it, which then lists it among its granted_bundles. 🟡 One whose schedule the player doesn't hold (a
+// Deadpool week of a pass bought later) waits: the schedule's grant gives it no Manually bundle, so the reward is lost as it
+// would be with no schedule item to file it under; the quest that gives it is the schedule's own anyway.
+export function grantRewardBundle(session, templateId, athena) {
+  const bundleId = idOf(templateId);
+  const tracker = session.profile("athena");
+  if (!athenaChallengeBundles()[bundleId] || heldBundle(tracker.profile, bundleId)) return null;
+  const schedules = athenaChallengeSchedules() ?? {};
+  const held = heldOf(tracker.profile, "challengebundleschedule")
+    .find(([, item]) => schedules[idOf(item.templateId)]?.bundles.some((entry) => entry.bundle === bundleId));
+  if (!held) {
+    log("Battle Royale", `${session.accountId} earned ${bundleId}, whose schedule they don't hold`);
+    return null;
+  }
+  const [scheduleItemId, scheduleItem] = held;
+  const bundleItemId = grantBundle(session, scheduleItemId, bundleId, athena);
+  if (bundleItemId) tracker.setItemAttribute(scheduleItemId, "granted_bundles", [...(scheduleItem.attributes.granted_bundles ?? []), bundleItemId]);
+  return bundleItemId;
 }
 
 // A season reward ChallengeBundleSchedule:<id> (profiles/seasons.js): the schedule, once, and the bundles it unlocks now.

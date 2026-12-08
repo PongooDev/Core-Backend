@@ -1,0 +1,168 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { inBuild } from "../src/builds/context.js";
+import { season12 } from "../src/events/events.js";
+import { eventDaysOf } from "../src/events/fourteendays.js";
+import { athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { configureChallenges } from "../src/profiles/challenges.js";
+import { unlockRewardNode } from "../src/profiles/rewardgraphs.js";
+import { buyBattlePass, giveSeasonReward } from "../src/profiles/seasons.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
+import { ownsTokenStyle } from "../src/profiles/variants.js";
+
+// Fortnite 12.00 (CL-11556442, Chapter 2 Season 2): every quest family its data has.
+const v1200 = "11556442";
+const withSession = (run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-q1200-"));
+  try {
+    return inBuild(v1200, () => run(openSession(createProfileStore(dir), "a1200000000000000000000000000002")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+const items = (session, profileId = "athena") => Object.entries(session.profile(profileId).profile.items);
+const held = (session, templateId, profileId = "athena") => items(session, profileId).find(([, item]) => item.templateId.toLowerCase() === templateId.toLowerCase());
+const questState = (session, questId, profileId = "athena") => held(session, `Quest:${questId}`, profileId)?.[1].attributes.quest_state;
+const scheduleBundles = (session, scheduleId) => {
+  const schedule = held(session, `ChallengeBundleSchedule:${scheduleId}`)?.[1];
+  return (schedule?.attributes.granted_bundles ?? []).map((id) => session.profile("athena").profile.items[id]?.templateId.split(":")[1]);
+};
+// Each objective of a quest reported by the gameserver (UpdateQuests) to its count.
+const finish = (session, questId) => advanceAthenaObjectives(session, getAthenaQuest(questId).objectives.map(({ name, count }) => ({ statName: name, count })));
+const ownsToken = (session, tokenId) => {
+  const token = Object.entries(inBuild(v1200, athenaVariantTokens)).find(([id]) => id.toLowerCase() === tokenId.toLowerCase())[1];
+  return ownsTokenStyle(session.profile("athena").profile, token);
+};
+const withPass = (run) => withSession((session) => {
+  athenaQuestLogin(session);
+  buyBattlePass(session, seasonRewardFunctions());
+  athenaQuestLogin(session);
+  return run(session);
+});
+
+test("12.00's weekly missions and XP coins unlock week for week, the coins' schedule following the missions'", () => {
+  configureChallenges({ challengeUnlock: { season12: { mode: "manual", manualWeeks: 3 } } });
+  try {
+    withSession((session) => {
+      athenaQuestLogin(session);
+      assert.deepEqual(scheduleBundles(session, "season12_mission_schedule"), ["missionbundle_s12_week_01", "missionbundle_s12_week_02", "missionbundle_s12_week_03"]);
+      assert.deepEqual(scheduleBundles(session, "season12_schedule_event_coincollect"),
+        ["questbundle_event_s12_coincollectxp_week_01", "questbundle_event_s12_coincollectxp_week_02", "questbundle_event_s12_coincollectxp_week_03"]);
+      // A coin is the gameserver's to report; its quest (no reward in 12.00's data: the coin's XP is the match's) completes.
+      finish(session, "quest_s12_xpcoins_gold_w1");
+      assert.equal(questState(session, "quest_s12_xpcoins_gold_w1"), "Claimed");
+    });
+  } finally {
+    configureChallenges(undefined);
+  }
+});
+
+test("12.00's missions: a challenge's XP, the weekly and Brutus's tokens; 18 of his tokens give his Ghost and Shadow bundle", () => {
+  withSession((session) => {
+    athenaQuestLogin(session);
+    for (const questId of ["quest_ab_skulldude_grant", "quest_ab_midas_grant", "quest_secret_catchflopper"]) assert.equal(questState(session, questId), "Active", questId);
+    // Season12_ABChallenges_Schedule's Ghost and Shadow bundles are Manually: the schedule gives only the Golden Agents'.
+    assert.deepEqual(scheduleBundles(session, "season12_abchallenges_schedule"), ["missionbundle_s12_superlevel"]);
+    const xp = session.profile("athena").profile.stats.attributes.xp;
+    finish(session, "quest_s12_w1_q01");
+    assert.equal(questState(session, "quest_s12_w1_q01"), "Claimed");
+    const stats = session.profile("athena").profile.stats.attributes;
+    assert.ok(stats.level > 1 || stats.xp >= xp + 40000, "40,000 season XP");
+    assert.equal(held(session, "Token:athenabattlepass_weeklychallenge_token")?.[1].quantity, 1);
+    assert.equal(held(session, "Token:athenabattlepass_skulldudebundle_token")?.[1].quantity, 1);
+    const grant = held(session, "Quest:quest_ab_skulldude_grant")[1];
+    assert.equal(grant.attributes.completion_season12_cumulative_skulldude_token, 1);
+    giveSeasonReward(session, { templateId: "Token:athenabattlepass_skulldudebundle_token", quantity: 17 }, seasonRewardFunctions());
+    assert.equal(questState(session, "quest_ab_skulldude_grant"), "Claimed");
+    assert.deepEqual(scheduleBundles(session, "season12_abchallenges_schedule"), ["missionbundle_s12_superlevel", "missionbundle_s12_ab_skulldude"]);
+    assert.equal(questState(session, "quest_ab_skulldude_ego"), "Active");
+    assert.equal(questState(session, "quest_ab_skulldude_alter"), "Active");
+    // Brutus (a Battle Pass tier) owned, his Ghost style goes on his item.
+    seasonRewardFunctions().grantCosmetic(session, "AthenaCharacter:cid_692_athena_commando_m_henchmantough");
+    finish(session, "quest_ab_skulldude_ego");
+    assert.ok(ownsToken(session, "CosmeticVariantToken:vtid_506_henchmantough_styleb"), "Brutus's Ghost style");
+    // Midas's grant quest names no reward in 12.00's paks, and his bundle stays ungiven.
+    assert.equal(held(session, "ChallengeBundle:missionbundle_s12_ab_midas"), undefined);
+    athenaQuestLogin(session);
+    assert.ok(held(session, "ChallengeBundle:missionbundle_s12_ab_skulldude"), "an earned bundle stays");
+  });
+});
+
+test("12.00: a Manually bundle the bring-up's schedule gave without its quest is taken back at the quest login", () => {
+  withSession((session) => {
+    athenaQuestLogin(session);
+    const tracker = session.profile("athena");
+    const [scheduleItemId, schedule] = held(session, "ChallengeBundleSchedule:season12_abchallenges_schedule");
+    tracker.addItem("unearned-quest", { templateId: "Quest:quest_ab_skulldude_alter", attributes: { quest_state: "Active" }, quantity: 1 });
+    tracker.addItem("unearned-bundle", { templateId: "ChallengeBundle:missionbundle_s12_ab_midas",
+      attributes: { grantedquestinstanceids: ["unearned-quest"], challenge_bundle_schedule_id: scheduleItemId }, quantity: 1 });
+    tracker.setItemAttribute(scheduleItemId, "granted_bundles", [...schedule.attributes.granted_bundles, "unearned-bundle"]);
+    athenaQuestLogin(session);
+    assert.equal(tracker.profile.items["unearned-bundle"], undefined);
+    assert.equal(tracker.profile.items["unearned-quest"], undefined);
+    assert.deepEqual(scheduleBundles(session, "season12_abchallenges_schedule"), ["missionbundle_s12_superlevel"]);
+  });
+});
+
+test("12.00's Deadpool challenges: Week 1 with the pass, each week's last quest gives the next week, its quest on its day", () => {
+  withPass((session) => {
+    assert.deepEqual(scheduleBundles(session, "season12_donut_schedule"), ["questbundle_s12_donut_w1"], "Weeks 2 to 9 are Manually (Week 7 at day 46)");
+    finish(session, "quest_s12_donut_w1_a");
+    assert.equal(questState(session, "quest_s12_donut_w1_b"), "Active", "the staged second quest");
+    finish(session, "quest_s12_donut_w1_b");
+    assert.deepEqual(scheduleBundles(session, "season12_donut_schedule"), ["questbundle_s12_donut_w1", "questbundle_s12_donut_w2"]);
+    assert.ok(held(session, "AthenaDance:spid_201_donuta") === undefined, "Week 2's spray is Week 2's reward");
+    assert.equal(held(session, "Token:athenabattlepass_donut_challenge_token")?.[1].quantity, 1);
+    // Quest_S12_Donut_W2_A comes DaysFromEventStart 11 of EventFlag.Season12, on Season 12's replay.
+    const day = eventDaysOf(season12);
+    assert.ok(day === null || day >= 0);
+    athenaQuestLogin(session);
+    assert.equal(questState(session, "quest_s12_donut_w2_a"), day >= 11 ? "Active" : undefined);
+  });
+});
+
+test("12.00's Season 12 days count from the replay's day 1 while the build serves EventFlag.Season12", () => {
+  const day = inBuild(v1200, () => eventDaysOf(season12));
+  assert.ok(Number.isInteger(day) && day >= 0 && day < 118, String(day));
+  assert.equal(inBuild("11265652", () => eventDaysOf(season12)), null, "11.50 has no Season 12");
+});
+
+test("12.00's Maya: her styles' quests by the day, accolade-counted; their keys open one node of their tier", () => {
+  withPass((session) => {
+    const graph = held(session, "AthenaRewardGraph:s12_heroselections");
+    assert.ok(graph, "the season gives her reward graph");
+    assert.equal(graph[1].attributes.reward_graph_purchased, true, "tier 1's purchase token");
+    assert.equal(graph[1].attributes.reward_keys.length, 10);
+    assert.equal(questState(session, "quest_s12_styles1_q01_accolade_ar"), "Active", "Paperdoll's first quest comes with it");
+    const day = eventDaysOf(season12);
+    assert.equal(questState(session, "quest_s12_styles1_q10_athenaoutlive"), day >= 54 ? "Active" : undefined);
+    // "Earn Assault Rifle Specialist accolades" (accolade_assault_specialist, an Accolade row): the gameserver reports it.
+    advanceAthenaObjectives(session, [{ statName: "quest_s12_styles1_q01_accolade_ar_obj", count: 5 }]);
+    assert.equal(questState(session, "quest_s12_styles1_q01_accolade_ar"), "Claimed");
+    assert.equal(held(session, "Token:athenatoken_brs12_heroselection_01")?.[1].quantity, 1);
+    const give = (rewardSession, reward) => giveSeasonReward(rewardSession, reward, seasonRewardFunctions());
+    unlockRewardNode(session, graph[0], "ERG.Node.Tier01.1", give);
+    assert.ok(ownsToken(session, "CosmeticVariantToken:vtid_448_desertopscamo_hair_styleb"));
+    const after = held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes;
+    assert.deepEqual(after.reward_nodes_claimed, ["ERG.Node.Tier01.1"]);
+    assert.equal(after.reward_keys.find((key) => key.static_key_template_id.toLowerCase().endsWith("_01")).unlock_keys_used, 1);
+    assert.throws(() => unlockRewardNode(session, graph[0], "ERG.Node.Tier01.2", give), /left/);
+    assert.throws(() => unlockRewardNode(session, graph[0], "ERG.Node.Tier02.1", give), /left/, "Tier 2 needs its own key");
+  });
+});
+
+test("12.00's Golden Agents and dailies are given; without the pass no Deadpool or Maya", () => {
+  withSession((session) => {
+    athenaQuestLogin(session);
+    assert.equal(held(session, "ChallengeBundleSchedule:season12_donut_schedule"), undefined);
+    assert.equal(held(session, "ChallengeBundleSchedule:bundleschedule_styles_paperdoll"), undefined);
+    assert.ok(held(session, "ChallengeBundle:missionbundle_s12_superlevel"));
+    assert.ok(items(session).some(([, item]) => /^quest:quest_s12_daily_/i.test(item.templateId)), "a Season 12 daily");
+    addSeasonXp(session, 1000);
+  });
+});

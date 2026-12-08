@@ -22,7 +22,7 @@ import { fortnitemares2019FlagsNow } from "../events/fortnitemares2019.js";
 import { galileoChallengesFlagsNow } from "../events/galileo2019.js";
 import { winterfestFlagsNow } from "../events/winterfest2019.js";
 import { loveAndWarFlagsNow } from "../events/loveandwar.js";
-import { settleRewardGraphs } from "./rewardgraphs.js";
+import { grantRewardGraph, purchaseRewardGraph, settleRewardGraphs } from "./rewardgraphs.js";
 import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime1040FlagsNow, pandora1020FlagsNow, urgentMissionsFlagsNow,
   zoneWars1040FlagsNow } from "../events/seasonx.js";
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
@@ -44,10 +44,10 @@ import { grant } from "./progress.js";
 import { applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken, grantVariantToken,
   itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken } from "./variants.js";
 import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, originalOwnerStyles, originalOwnerTokens,
-  challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules } from "./challenges.js";
+  challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
   seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, switchSeason } from "./seasons.js";
-import { settleMapDiscovery } from "./mapdiscovery.js";
+import { mapDiscoveryQuests, settleMapDiscovery } from "./mapdiscovery.js";
 
 // Battle Royale's profile from 1.8, athena (UFortMcpProfileAthena, a quest profile): its cosmetics, the loadout the
 // locker equips, the banner, the season level and the daily challenges.
@@ -953,6 +953,7 @@ export function setSeasonLevel(session, level) {
 
 // What profiles/seasons.js gives season rewards with.
 const seasonFunctions = { addSeasonXp, settleXpOnlyBook, grantCosmetic, grantAthenaQuest, settleBattlePassDaily, acquireAthenaToken, settleHeldObjectives,
+  grantRewardBundle: (session, templateId) => grantRewardBundle(session, templateId, seasonFunctions), purchaseRewardGraph,
   // A schedule a tier gives (6.00's progressive ones at the pass's tier 1) counts the tokens already held at once.
   grantChallengeSchedule: (session, templateId) => {
     grantSchedule(session, templateId, seasonFunctions);
@@ -1237,7 +1238,9 @@ function completeQuest(session, itemId) {
   // cumulative challenges' hidden Quest_BR_S4_Cumulative_Quest<n>) are never shown, so they settle the same way.
   // 11.00's Feats (FortFeatItemDefinition, extractor feat) have no Collect Rewards either: the Career screen shows them from
   // their bundle's progress token, which takes them once done (profiles/challenges.js recordCareerQuest).
-  if (quest.type === "AthenaChallengeBundleQuest" || quest.hidden || quest.feat) {
+  // 12.00's season grants (AthenaSeason12 SeasonGrantsToEveryone: Quest_AB_*_Grant, type Athena, shown nowhere) the same:
+  // Brutus's gives his Ghost and Shadow bundle once his 18 tokens are in, which no button collects.
+  if (quest.type === "AthenaChallengeBundleQuest" || quest.hidden || quest.feat || isSeasonGrant(questIdOf(item))) {
     log("Battle Royale", `${session.accountId} completed the challenge ${questIdOf(item)}`);
     claimAthenaQuest(session, itemId);
     giveQuestGiftBox(session, itemId);
@@ -1334,6 +1337,9 @@ export function claimAthenaQuest(session, itemId) {
     else if (typeOf(templateId) === "cosmeticvarianttoken") grantVariantToken(session, templateId);
     else if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
     else if (typeOf(templateId) === "token") acquireAthenaToken(session, templateId, quantity);
+    // 12.00's Manually bundles (profiles/challenges.js grantRewardBundle): Quest_S12_Donut_W1_B gives the next Deadpool week,
+    // Quest_AB_Skulldude_Grant Brutus's Ghost and Shadow choice.
+    else if (typeOf(templateId) === "challengebundle") grantRewardBundle(session, templateId, seasonFunctions);
     // 11.10's Storm King banner (Quest_FNM_S11_Revives_DadBro: BannerToken_006_StormKing).
     else if (bannerTemplateId(templateId)) grantQuestBanner(session, templateId, questIdOf(item));
   }
@@ -1867,13 +1873,29 @@ function settleBrokenChallenges(session) {
   }
 }
 
+const isSeasonGrant = (questId) => (athenaSeason()?.grantsToEveryone ?? []).some(({ templateId }) => templateId.toLowerCase() === `quest:${questId}`);
+
 // What the season gives every player (5.0's AthenaSeason5 SeasonGrantsToEveryone: Season5_Free_Schedule, the free
 // weekly challenges, which no tier gives), once, in the profile's own season.
+// 12.00's (CL-11556442) also names quests and a reward graph: Quest_AB_Skulldude_Grant, _TNTina_, _AdventureGirl_,
+// _Meowscles_ and _Midas_Grant (18 of the character's tokens from the weekly missions; Brutus's gives his Ghost and Shadow
+// bundle, the others' name no reward in 12.00's paks), the hidden Quest_Secret_CatchFlopper, _CatchFlopperEffective and
+// _CatchFlopperSmall, and AthenaRewardGraph:S12_HeroSelections (Maya's, profiles/rewardgraphs.js). A quest is given once: one
+// held in any state isn't given again. The map discovery quests are profiles/mapdiscovery.js's, which carries progress over.
 function settleSeasonGrants(session) {
   const season = athenaSeason();
-  if (!season?.grantsToEveryone || profileSeason(session.profile("athena").profile) !== season.seasonNumber) return;
+  const tracker = session.profile("athena");
+  if (!season?.grantsToEveryone || profileSeason(tracker.profile) !== season.seasonNumber) return;
+  const discovery = new Set(mapDiscoveryQuests[season.seasonNumber] ?? []);
   for (const { templateId } of season.grantsToEveryone) {
-    if (typeOf(templateId) === "challengebundleschedule") grantSchedule(session, templateId, seasonFunctions);
+    const type = typeOf(templateId);
+    if (type === "challengebundleschedule") grantSchedule(session, templateId, seasonFunctions);
+    else if (type === "athenarewardgraph") grantRewardGraph(session, templateId);
+    else if (type === "quest") {
+      const questId = templateId.split(":")[1].toLowerCase();
+      if (discovery.has(questId) || Object.values(tracker.profile.items).some((item) => questIdOf(item) === questId)) continue;
+      if (grantAthenaQuest(tracker, questId)) log("Battle Royale", `${session.accountId} got the season's quest ${questId}`);
+    }
   }
 }
 
