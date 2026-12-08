@@ -1703,6 +1703,23 @@ export function advanceAthenaObjectives(session, updates) {
   }
 }
 
+// UFortMcpProfileSubgame::UpdateQuestClientObjectives {advance: [{statName, count, timestampOffset}]} on athena: the
+// client's own quest manager credits a Client-type objective (its stat row's EFortQuestObjectiveStatEvent::Client) and
+// sends the objective's BackendName. 12.00's Deadpool letter (BP_Donut_Discoverable in the lobby's Deadpool room) calls
+// UFortQuestManager::SendClientStatEvent with QuestStatRow donut_w1_startquest; the manager (12.00 RVA 0x21D57D0, "Quest
+// listening to client stat") sends quest_s12_donut_w1_a to its profile with McpClientCommandUrl. Only Client rows are
+// taken: every other row is the gameserver's (UpdateQuests), which a client can't claim for itself.
+export function advanceAthenaClientObjectives(session, updates) {
+  for (const { statName, count } of Array.isArray(updates) ? updates : []) {
+    if (typeof statName !== "string" || !Number.isInteger(count) || count <= 0) continue;
+    for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
+      const objective = quest.objectives.find((candidate) => candidate.name === statName.toLowerCase());
+      if (!objective || athenaObjectiveStat(objective.stat ?? "")?.type !== "Client") continue;
+      if (session.profile("athena").profile.items[itemId]?.attributes.quest_state === "Active") addProgress(session, itemId, objective, count);
+    }
+  }
+}
+
 // Daily challenges, as Core gives STW's (profiles/dailies.js): 1.8's Athena_DailyQuestTrigger and its quest pack name
 // none, Epic chose them on its servers. The pack's limits are the game's: UFortGameData::QuestPackInfos
 // (Balance/DefaultGameData) has athenaDailyQuestInfo {DefaultQuestPack Athena_DailyQuestPack, MaxActiveDailyQuests 3,

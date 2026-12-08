@@ -157,6 +157,21 @@ test("12.00's Deadpool challenges: Week 1 with the pass, each week's last quest 
   });
 });
 
+// MrPodge6's report: "Find Deadpool's letter to Epic Games" stayed undone. The lobby's letter (BP_Donut_Discoverable,
+// QuestStatRow donut_w1_startquest, a Client row) is credited by the client's quest manager with
+// UpdateQuestClientObjectives on athena; a row the gameserver counts can't be claimed that way.
+test("12.00's Deadpool letter: UpdateQuestClientObjectives on athena advances Client objectives only", () => {
+  withPass((session) => {
+    const run = (advance) => clientCommands.UpdateQuestClientObjectives({ req: { body: { advance } }, session, profileId: "athena" });
+    assert.equal(athenaObjectiveStat("donut_w1_startquest")?.type, "Client");
+    run([{ statName: "quest_s12_donut_w1_a", count: 1, timestampOffset: 0 }]);
+    assert.notEqual(questState(session, "quest_s12_donut_w1_a"), "Active", "the letter completes Week 1's first quest");
+    assert.equal(questState(session, "quest_s12_donut_w1_b"), "Active", "Don't thank the bus driver comes next");
+    run([{ statName: "quest_s12_donut_w1_b", count: 1 }]);
+    assert.equal(questState(session, "quest_s12_donut_w1_b"), "Active", "dont_thank_bus_driver is the gameserver's");
+  });
+});
+
 test("12.00's Season 12 days count from the replay's day 1 while the build serves EventFlag.Season12", () => {
   const day = inBuild(v1200, () => eventDaysOf(season12));
   assert.ok(Number.isInteger(day) && day >= 0 && day < 118, String(day));
