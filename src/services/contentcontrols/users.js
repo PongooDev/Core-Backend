@@ -71,7 +71,8 @@ export function contentControlsRoutes({ tokens, accounts }) {
   // client reads as "controls on": UFortContentControlsManager::OnDownloadUserComplete copies the user, then sets its
   // enabled flag (+0xA4 on 10.40 CL-9380822, 0x8941A80DA; 9.41 sub_9867AD8D0 +0x74) to 1 whatever contentControlsEnabled
   // said, so Settings shows "LOCKED BY PARENTAL CONTROLS" (PongooDev/CoreV2#819). A user with no controls therefore gets
-  // the error path, which leaves the flag off: user_not_found, as for UpdateRules below.
+  // the error path, which leaves the flag off: user_not_found, as for UpdateRules below. 12.00 (CL-11556442, RVA 0x1F08570)
+  // still sets the flag (+0xAC) on any success, so its lobby's 404 here is this answer.
   router.get("/content-controls/:accountId", auth, (req, res) => {
     const account = accounts.get(req.params.accountId);
     if (!account?.contentControls?.enabled) {

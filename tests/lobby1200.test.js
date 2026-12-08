@@ -37,3 +37,25 @@ test("12.00's SetHardcoreModifier: the lobby's empty update answers the profile;
       (error) => error.errorCode === "errors.com.epicgames.fortnite.item_not_found");
   }
 });
+
+test("12.00's datarouter batch that isn't JSON is taken as the others (204), not refused by the body parser", async () => {
+  await withClient(async ({ go }) => {
+    const path = "/datarouter/api/v1/public/data?SessionID=%7B0D4F6ECE%7D&AppID=Fortnite.Fortnite&AppEnvironment=datacollector-binary";
+    const bad = await go("POST", path, '{"Events":[{"EventName":"RecommendedChat.LoginJoinAttempt","To":}]}');
+    assert.equal(bad.status, 204);
+    assert.equal((await go("POST", path, { Events: [] })).status, 204);
+  });
+});
+
+test("12.00's content-controls download: an account without parental controls gets user_not_found; one with them, its user", async () => {
+  await withClient(async ({ go, player }) => {
+    const none = await go("GET", `/content-controls/${player.accountId}`);
+    assert.equal(none.status, 404);
+    assert.equal(none.body.errorCode, "errors.com.epicgames.oss.onlinecontentcontrolsservicemcp.user_not_found");
+    const created = await go("POST", "/content-controls", { principalId: player.accountId, pin: "1234", pinConfirm: "1234" });
+    assert.ok(created.status < 300, JSON.stringify(created.body));
+    const set = await go("GET", `/content-controls/${player.accountId}`);
+    assert.equal(set.status, 200);
+    assert.ok(set.body.data, JSON.stringify(set.body));
+  });
+});

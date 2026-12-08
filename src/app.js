@@ -285,6 +285,9 @@ export function createApp(config, context = createContext(config)) {
   app.use(dssRoutes(context));
   // The Vivox SDK's account web API (vivox/web.js), logged with its raw bodies, so also before the body parsers.
   if (context.vivox) app.use(vivoxWebRoutes(context));
+  // The datarouter's telemetry batches, before the body parsers: it reads no body, and 12.00 (CL-11556442) sends some
+  // that aren't JSON ({"To":} in a RecommendedChat.LoginJoinAttempt batch), which the parser refused with a 400.
+  app.use(datarouterRoutes(context));
   // The admin panel's news image upload (#215) reads its larger body itself, after the admin gate (admin/routes.js).
   const json = express.json();
   // So does the Creative island upload (admin/creative.js, PongooDev/CoreV2#488), and an island file's import, the
@@ -344,7 +347,6 @@ export function createApp(config, context = createContext(config)) {
   app.use(partyRoutes(context));
   // 9.20's avatar settings (services/channels/settings.js).
   app.use(channelsRoutes(context));
-  app.use(datarouterRoutes(context));
   app.use(coreStatusRoutes(context));
   app.use(corePresenceRoutes(context));
   app.use(coreIslandRoutes(context));
