@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 import { McpError } from "../errors.js";
-import { athenaRewardGraphs } from "../gamedata/athena.js";
+import { athenaRewardGraphs, athenaVariantTokens } from "../gamedata/athena.js";
 import { log } from "../log.js";
 import { giveGiftBox } from "./giftboxes.js";
+import { applyVariantUpdates, defaultVariants, heldItemId, ownsTokenStyle } from "./variants.js";
 
 // The reward graphs (UAthenaRewardEventGraph, Athena/Items/RewardGraph; gamedata/athena.js athenaRewardGraphs), 11.31's
 // (CL-10800459) Winterfest Lodge: 14 presents under the tree (ERG.Node.A.1 to A.11, B.1, C.1, D.1), each opened with a key.
@@ -63,9 +64,9 @@ export function settleRewardGraphs(session, flags, nowMs = Date.now()) {
 // beside unlock_keys_used and player_state), so the keys are counted per key there. No flag gives it: it comes with the
 // season (grantRewardGraph), unlock_epoch the grant's time, and the tier 1 Battle Pass reward
 // RewardEventGraphPurchaseToken:S12_HeroSelections_PurchaseToken marks it bought (purchaseRewardGraph).
-// 🟡 Not read from the client: what player_state holds (left out), and whether a tier's key opens one of its nodes or every
-// one. Each node's KeyCount and MinKeyCountToUnlock are 1 and each key's max 1, so a key is used by the node it opens, as
-// 11.31's are.
+// player_state holds the screen's picks (setRewardGraphConfig below). 🟡 Each node's KeyCount and MinKeyCountToUnlock are 1
+// and each key's max 1, so a key is used by the node it opens, as 11.31's are: a tier's opened option and its default (the
+// .0 node, owned from the start) are what the player switches between.
 const keyList = (graph) => graph.rewardKeys ?? [];
 const keyStates = (graph) => keyList(graph).map(({ templateId }) => ({ static_key_template_id: templateId, unlock_keys_used: 0 }));
 const newGraphAttributes = (graph, since) => ({ reward_nodes_claimed: [], unlock_epoch: since, unlock_keys_used: 0,
@@ -136,13 +137,23 @@ const refuse = (message, vars = []) => { throw new McpError("errors.com.epicgame
 // reward function (profiles/seasons.js giveSeasonReward), which puts cosmetics in the locker and banners in profile0.
 // 🟡 The refusals' error code is Core's choice: item_not_found for a graph or node the profile or data lacks, as
 // ClaimQuestReward's; item_consumption_failed for one not openable yet.
-export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Date.now()) {
-  const tracker = session.profile("athena");
+// The graph item rewardGraphId names (its item id, or its template id as athena items go) and the build's graph data.
+function graphItemOf(tracker, graphItemId) {
   const itemId = Object.hasOwn(tracker.profile.items, graphItemId) ? graphItemId
     : Object.keys(tracker.profile.items).find((id) => tracker.profile.items[id].templateId.toLowerCase() === String(graphItemId).toLowerCase());
   const item = itemId && tracker.profile.items[itemId];
   const graph = item && isRewardGraph(item.templateId) ? athenaRewardGraphs()[graphNameOf(item.templateId)] : undefined;
   if (!graph) throw new McpError("errors.com.epicgames.fortnite.item_not_found", `No reward graph ${graphItemId}`, [String(graphItemId)]);
+  return { itemId, item, graph };
+}
+
+// 12.00 adds rewardCfg (UnlockRewardNode's third FString): the hex colour (%02X%02X%02X%02X of an FColor, R G B A) of a node
+// whose screen entry is a colour picker (12.00 0x7FF6935A2DD0 sends it only when that entry's flag is set, else ""). No node
+// of S12_HeroSelections has one (Maya's channels are all fixed styles), so it is accepted and not kept; 🟡 where Epic kept it
+// isn't in the client.
+export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Date.now()) {
+  const tracker = session.profile("athena");
+  const { itemId, item, graph } = graphItemOf(tracker, graphItemId);
   const node = graph.nodes.find((entry) => entry.node.toLowerCase() === String(nodeId).toLowerCase());
   if (!node) throw new McpError("errors.com.epicgames.fortnite.item_not_found", `No node ${nodeId} in ${item.templateId}`, [String(nodeId)]);
   const claimed = item.attributes.reward_nodes_claimed ?? [];
@@ -178,4 +189,50 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
   }
   for (const [giftBox, { params, loot }] of boxes) if (giftBox) giveGiftBox(session, giftBox, loot, params);
   log("Battle Royale", `${session.accountId} opened ${node.node} of ${item.templateId}`);
+}
+
+// UFortMcpProfileAthena::SetRewardGraphConfig {state, rewardGraphId} (12.00, CL-11556442; Core-Backend #503): Maya's screen
+// saving the player's picks. On leaving it (12.00 0x7FF6935C5B70) the client lists, for every node whose
+// CosmeticVariantToken's channel and style are the ones picked now, that node's NodeTag ("ERG.Node.Tier01.2"), and for a
+// colour-picker entry "<channel tag>:<RRGGBBAA>"; it sends them only when they differ from the graph item's player_state
+// (TArray<FString>, 0x7FF690968090 compares and copies them). Opening the screen again (0x7FF6935C6680) reads player_state
+// back the same way: a node tag sets its token's style on its channel, "<channel>:<hex>" that channel's CustomData.
+// Right after sending, the screen reloads the picks from the outfit item's variants (0x7FF6935CC1E0 -> 0x7FF690703040,
+// the item's active styles) and previews them, and the locker and the match loadout read those same variants; nothing else
+// in the client sends them for Maya, so the service set the item's active styles from the state. 🟡 That last step is
+// read from the client's flow, not from Epic's service. A node's style must be owned (each node is bRequiredOwnership: the
+// tier's .0 node is the outfit's default style, the others come from UnlockRewardNode with the tier's key), else the
+// request is refused; the colour entries are kept in player_state only (Maya has no colour channel).
+const maxStateEntries = 64;
+export function setRewardGraphConfig(session, graphItemId, state) {
+  if (!Array.isArray(state) || state.length > maxStateEntries || !state.every((entry) => typeof entry === "string" && entry.length <= 256)) {
+    throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", "state isn't a list of node tags", ["state"]);
+  }
+  const tracker = session.profile("athena");
+  const { itemId, item, graph } = graphItemOf(tracker, graphItemId);
+  const tokens = athenaVariantTokens() ?? {};
+  const tokenOf = (templateId) => tokens[Object.keys(tokens).find((id) => id.toLowerCase() === String(templateId).toLowerCase())];
+  const picks = new Map();
+  for (const entry of state) {
+    const node = graph.nodes.find((candidate) => candidate.node.toLowerCase() === entry.toLowerCase());
+    if (!node) {
+      if (/^[^:]+:[0-9A-Fa-f]{8}$/.test(entry)) continue;
+      throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `${entry} isn't a node of ${item.templateId}`, [entry]);
+    }
+    for (const reward of node.rewards) {
+      const token = tokenOf(reward.templateId);
+      if (!token) continue;
+      const cosmeticId = heldItemId(tracker.profile, token.cosmetic);
+      const owned = cosmeticId && (ownsTokenStyle(tracker.profile, token)
+        || defaultVariants(token.cosmetic).some((channel) => channel.channel === token.channel && channel.owned.includes(token.variant)));
+      if (!owned) {
+        throw new McpError("errors.com.epicgames.fortnite.item_consumption_failed", `${node.node}'s style ${token.variant} isn't owned`, [node.node]);
+      }
+      if (!picks.has(cosmeticId)) picks.set(cosmeticId, []);
+      picks.get(cosmeticId).push({ channel: token.channel, active: token.variant });
+    }
+  }
+  tracker.setItemAttribute(itemId, "player_state", [...state]);
+  for (const [cosmeticId, updates] of picks) applyVariantUpdates(session, cosmeticId, updates);
+  log("Battle Royale", `${session.accountId} set ${item.templateId}'s picks: ${state.join(", ") || "none"}`);
 }

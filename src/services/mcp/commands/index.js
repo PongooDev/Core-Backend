@@ -58,6 +58,7 @@ import { setMtxPlatform } from "./SetMtxPlatform.js";
 import { setPartyAssistQuest } from "./SetPartyAssistQuest.js";
 import { setPinnedQuests } from "./SetPinnedQuests.js";
 import { setReceiveGiftsEnabled } from "./SetReceiveGiftsEnabled.js";
+import { setRewardGraphConfig } from "./SetRewardGraphConfig.js";
 import { skipTutorial } from "./SkipTutorial.js";
 import { storageTransfer } from "./StorageTransfer.js";
 import { transmogItem } from "./TransmogItem.js";
@@ -124,6 +125,7 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   11.20 (CL-10297577) adds SetHeroCosmeticVariants, answered (SetHeroCosmeticVariants.js). Save the World's wraps need no command of
 //   their own: its heroes' cosmetics are Battle Royale's loadout while bEnableCosmeticLockerInSTW holds, which its constructor sets
 //   (0x1F1F6F0), so the locker equips them with EquipBattleRoyaleCustomization, and CampaignSlotMetadata maps the wrap slots.
+//   12.00 (CL-11556442) adds SetRewardGraphConfig, answered (SetRewardGraphConfig.js: Maya's picks, Core-Backend #503).
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {
@@ -207,6 +209,7 @@ export const clientCommands = {
   SetPartyAssistQuest: setPartyAssistQuest,
   SetPinnedQuests: setPinnedQuests,
   SetReceiveGiftsEnabled: setReceiveGiftsEnabled,
+  SetRewardGraphConfig: setRewardGraphConfig,
   SkipTutorial: skipTutorial,
   // Twitch broadcaster links aren't kept.
   TwitchUpdateBroadcasterRegistration: () => {},

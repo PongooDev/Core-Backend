@@ -17,6 +17,7 @@ import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { ownsTokenStyle } from "../src/profiles/variants.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { clientCommands } from "../src/services/mcp/commands/index.js";
 import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 12.00 (CL-11556442, Chapter 2 Season 2): every quest family its data has, its Save the World achievements, and
@@ -183,6 +184,42 @@ test("12.00's Maya: her styles' quests by the day, accolade-counted; their keys 
     assert.equal(after.reward_keys.find((key) => key.static_key_template_id.toLowerCase().endsWith("_01")).unlock_keys_used, 1);
     assert.throws(() => unlockRewardNode(session, graph[0], "ERG.Node.Tier01.2", give), /left/);
     assert.throws(() => unlockRewardNode(session, graph[0], "ERG.Node.Tier02.1", give), /left/, "Tier 2 needs its own key");
+  });
+});
+
+// Core-Backend #503: Maya's screen as 12.00's client drives it. Picking an option opens its node (UnlockRewardNode {nodeId,
+// rewardGraphId, rewardCfg}); leaving the screen saves the picks (SetRewardGraphConfig {state, rewardGraphId}: the node tag
+// of every channel's picked style), which become the graph's player_state and the outfit's active styles the locker, the
+// screen's reload and the match loadout read.
+test("12.00's Maya: SetRewardGraphConfig keeps the picks in player_state and on the outfit's styles; owned ones only", () => {
+  withPass((session) => {
+    const run = (command, body) => clientCommands[command]({ req: { body }, session, profileId: "athena" });
+    const [graphId] = held(session, "AthenaRewardGraph:s12_heroselections");
+    const maya = () => held(session, "AthenaCharacter:cid_695_athena_commando_f_desertopscamo")?.[1];
+    const active = (channel) => maya().attributes.variants.find((entry) => entry.channel === channel)?.active;
+    assert.ok(maya(), "tier 1 gives her");
+    assert.equal(active("Hair"), "Color.014");
+    advanceAthenaObjectives(session, [{ statName: "quest_s12_styles1_q01_accolade_ar_obj", count: 5 }]);
+    run("UnlockRewardNode", { nodeId: "ERG.Node.Tier01.2", rewardGraphId: graphId, rewardCfg: "" });
+    assert.equal(active("Hair"), "Color.014", "opening a node only owns its style");
+    const picks = ["ERG.Node.Tier01.2", "ERG.Node.Tier02.0", "ERG.Node.Tier03.0", "ERG.Node.Tier04.0", "ERG.Node.Tier05.0",
+      "ERG.Node.Tier06.0", "ERG.Node.Tier07.0", "ERG.Node.Tier08.0", "ERG.Node.Tier09.0", "ERG.Node.Tier10.0"];
+    run("SetRewardGraphConfig", { state: picks, rewardGraphId: graphId });
+    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, picks);
+    assert.equal(active("Hair"), "Color.016", "the picked hair is her active style");
+    assert.equal(active("Emissive"), "Emissive1");
+    // Back to the tier's default (owned from the start), then to the opened one again: both owned, so both stick.
+    run("SetRewardGraphConfig", { state: ["ERG.Node.Tier01.0", ...picks.slice(1)], rewardGraphId: graphId });
+    assert.equal(active("Hair"), "Color.014");
+    run("SetRewardGraphConfig", { state: picks, rewardGraphId: graphId });
+    assert.equal(active("Hair"), "Color.016");
+    // A style whose node wasn't opened (the tier's key is spent) is refused and changes nothing.
+    assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier01.1", ...picks.slice(1)], rewardGraphId: graphId }), /isn't owned/);
+    assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier02.3"], rewardGraphId: graphId }), /isn't owned/);
+    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, picks);
+    assert.equal(active("Hair"), "Color.016");
+    assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier99.0"], rewardGraphId: graphId }), /isn't a node/);
+    assert.throws(() => run("SetRewardGraphConfig", { state: [], rewardGraphId: "nope" }), /No reward graph/);
   });
 });
 
