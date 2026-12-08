@@ -309,6 +309,22 @@ const pinnedServicesBuild = 4667333;
 const stompSection = (build, address, port, proxied) => (Number(build) >= pinnedServicesBuild
   ? []
   : ["[OnlineSubsystemMcp.StompServiceMcp]", `Protocol=${proxied ? "wss" : "ws"}`, `Domain=${proxied ? proxied.host : `${address}:${port}`}`, ""]);
+// 12.00 (CL-11556442) ships its XMPP server per backend environment, in [OnlineSubsystemMcp.Xmpp Prod]: ServerAddr=
+// "wss://xmpp-service-prod.ol.epicgames.com". Its XMPP server config reader (12.00 image +0x925600) reads
+// "OnlineSubsystemMcp.XMPP", then that section with " <BackendEnvironment>", " <override>" (-epicapp) and " <AppName>"
+// appended, each later one overriding, so the base section's ServerPort (not in the Prod section) stayed this backend's
+// and ServerAddr became Epic's wss:// URL ("XMPP connection configured to Server=[wss://xmpp-service-prod.ol.epicgames.com]
+// Port=[5595]"). FXmppConnectionStrophe::Login (+0x45B2C60) connects over a WebSocket when ServerAddr starts with wss://
+// or ws:// and over libstrophe's plain TCP otherwise; the WebSocket went through the
+// -httpproxy to this backend's TLS, whose root isn't in libwebsockets' CA bundle ("unable to get local issuer
+// certificate"), so XMPP never logged in, the party never came up and the lobby pedestal stayed empty. The Prod section
+// gets the same address, so 12.00 and later connect over TCP as 8.30 to 11.50 did. Earlier builds have no such section
+// in their shipped config (their logs show this backend's address) and don't get one.
+const xmppEnvironmentBuild = 11556442;
+const xmppSections = (build, address, port) => {
+  const settings = [`ServerAddr=${address}`, `ServerPort=${port}`, "bUseSSL=false", ""];
+  return ["[OnlineSubsystemMcp.XMPP]", ...settings, ...(Number(build) >= xmppEnvironmentBuild ? ["[OnlineSubsystemMcp.XMPP Prod]", ...settings] : [])];
+};
 const defaultNetwork = createNetwork();
 // A gameserver's keys for the encrypted cosmetic paks, 5.21 (CL-4288479) on (PongooDev/CoreV2#547). A player gets them from
 // the keychain at login (storefront.js); a dedicated server doesn't log in that way and reads them from its hotfix:
@@ -330,7 +346,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   const proxied = httpsProxied(req);
   const build = getBuild(req);
   const engineNetwork = [
-    "[OnlineSubsystemMcp.XMPP]", `ServerAddr=${address}`, `ServerPort=${port}`, "bUseSSL=false", "",
+    ...xmppSections(build, address, port),
     ...stompSection(build, address, port, proxied),
     ...sidecarSection(build)
   ].join("\r\n");

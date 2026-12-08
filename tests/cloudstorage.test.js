@@ -599,6 +599,30 @@ test("the system hotfix points the client's XMPP at the address and port it reac
   }
 });
 
+// 12.00 (CL-11556442) ships [OnlineSubsystemMcp.Xmpp Prod] ServerAddr="wss://xmpp-service-prod.ol.epicgames.com", read after
+// the base section: the Prod section gets the backend's address too, so XMPP stays plain TCP here. 11.50 gets none.
+test("the system hotfix points 12.00's Prod XMPP section at the backend too, and earlier builds get only the base section", async () => {
+  const backend = await startBackend();
+  try {
+    const token = await clientToken(backend.port);
+    const engine = async (userAgent) => {
+      const [file] = await listAs(backend.port, "/fortnite/api/cloudstorage/system", token, userAgent);
+      const download = await send({ host: "127.0.0.1", port: backend.port, path: `/fortnite/api/cloudstorage/system/${file.uniqueFilename}`,
+        headers: { "User-Agent": userAgent, Authorization: `bearer ${token}` } });
+      assert.equal(download.status, 200);
+      return download.body.toString("utf8");
+    };
+    const settings = `ServerAddr=127.0.0.1\r\nServerPort=${backend.port}\r\nbUseSSL=false\r\n`;
+    const ini1200 = await engine(agentOf("12.00", 11556442));
+    assert.ok(ini1200.startsWith(`[OnlineSubsystemMcp.XMPP]\r\n${settings}\r\n[OnlineSubsystemMcp.XMPP Prod]\r\n${settings}`), ini1200);
+    const ini1150 = await engine(agentOf("11.50", 11265652));
+    assert.ok(ini1150.startsWith(`[OnlineSubsystemMcp.XMPP]\r\n${settings}\r\n[OnlineSubsystemMcp.`), ini1150);
+    assert.equal(ini1150.includes("XMPP Prod"), false, ini1150);
+  } finally {
+    backend.close();
+  }
+});
+
 // Core-Backend #238: entering Battle Royale, the client asks for global chat rooms only with UFortOnlineAccount's
 // bIsAthenaGlobalChatEnabled (3.2 0xD4C450), false in the shipped DefaultGame.ini of 2.5 to 3.2. Builds without it ignore it.
 // PongooDev/CoreV2#483: 7.10 (CL-4667333) quits (FPlatformMisc::RequestExit) when an MCP service's Domain isn't pinned or
