@@ -3,7 +3,7 @@ import { arenaTournamentInformation, hasArena } from "../../tournaments/arena.js
 import crypto from "node:crypto";
 import express from "express";
 import { inBuild } from "../../builds/context.js";
-import { getBuild, versionOf } from "../../builds/detect.js";
+import { battleRoyaleSeasons, buildVersions, getBuild, releasedOn, versionOf } from "../../builds/detect.js";
 import { halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp } from "../../events/events.js";
 import { fortnitemares2019Build, fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
@@ -428,11 +428,25 @@ const dynamicBackgroundBuilds = [
   { first: 8569414, stage: "seasonx", activeDate: "2019-08-01T13:00:00.000Z", lastModified: "2026-11-30T00:00:00.000Z" },
   { first: 9380822, stage: "seasonx", activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2019-09-25T20:03:58.956Z",
     vault: { stage: "default", backgroundimage: "https://cdn2.unrealengine.com/Fortnite%2Ffortnite-game%2Flobby%2FT_Background_Summer-2048x1024-37957ac10d82d67eab41c7c87615102307fd9afa.png" } },
-  // 11.00 (CL-9562734 and CL-9603448): its Frontend_Lobby_Background adds "season11" to the switch, the Chapter 2 lobby
-  // (T_Background_LobbyDefault with M_FrontendBackplate_Master1_Season11; FModel's decompile of 11.00's level). 🟡 Epic's
-  // 11.00 section isn't in a capture: its activeDate is Update v11.00's day, and the vault gets the same stage.
-  { first: 9562734, stage: "season11", activeDate: "2019-10-15T08:00:00.000Z", lastModified: "2026-12-01T00:00:00.000Z" }
+  // Chapter 2 (11.00, CL-9562734, on): the stage is "season<N>", N the build's Battle Royale season (its athena data's
+  // seasonNumber). 11.00's Frontend_Lobby_Background adds "season11" to the switch (T_Background_LobbyDefault with
+  // M_FrontendBackplate_Master1_Season11; FModel's decompile of 11.00's level) and 12.00's (CL-11556442) "season12"
+  // (T_BP12_Lobby, the Agency lobby; bpdump of 12.00's level); 12.00's BP_Frontend_ShopBG has no season case, so the vault
+  // shows its default backdrop. 🟡 Epic's sections aren't in a capture: activeDate is the season's first update's day,
+  // and the vault gets the same stage.
+  { first: 9562734, chapter2: true }
 ];
+// Season 11's section as first served (Core's dates); a later season's activeDate and lastModified are its first update's day.
+const chapter2Served = { 11: { activeDate: "2019-10-15T08:00:00.000Z", lastModified: "2026-12-01T00:00:00.000Z" } };
+const chapter2Backgrounds = (changelist) => {
+  const season = seasonOfBuild(changelist);
+  if (chapter2Served[season]) return { stage: `season${season}`, ...chapter2Served[season] };
+  const firstVersion = battleRoyaleSeasons.find((entry) => entry.season === season)?.firstVersion;
+  const firstRelease = Object.keys(buildVersions).filter((cl) => buildVersions[cl] === firstVersion).map(releasedOn)
+    .filter((day) => day !== null).sort((a, b) => a - b)[0] ?? releasedOn(changelist) ?? Date.UTC(2019, 9, 15);
+  const activeDate = new Date(firstRelease).toISOString();
+  return { stage: `season${season}`, activeDate, lastModified: activeDate };
+};
 const blackMondayBackgrounds = { first: 8723043, stage: "blackmonday", activeDate: "2019-09-21T00:00:00.000Z",
   lastModified: "2026-12-01T00:00:00.000Z" };
 // 11.10 (CL-9901083): its Frontend_Lobby_Background and its shop's BP_Frontend_ShopBG add "fortnitemares"
@@ -446,8 +460,9 @@ const fortnitemares2019Backgrounds = { stage: "fortnitemares", activeDate: "2019
 const winterfest2019Backgrounds = { stage: "winter19", activeDate: "2019-12-18T14:00:00.000Z", lastModified: "2026-12-07T00:00:00.000Z" };
 export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const cl = Number(changelist);
-  const seasonEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
-  if (!seasonEntry) return null;
+  const buildEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
+  if (!buildEntry) return null;
+  const seasonEntry = buildEntry.chapter2 ? chapter2Backgrounds(cl) : buildEntry;
   const entry = !seasonEntry.vault && cl >= blackMondayBackgrounds.first && blackMonday1031FlagsNow(now, String(cl)).includes(lteBlackMonday)
     ? blackMondayBackgrounds : cl === fortnitemares2019Build && fortnitemares2019FlagsNow(now, String(cl)).includes(halloween2019)
       ? fortnitemares2019Backgrounds : winterfestFlagsNow(now, String(cl))[lteWinterfest.toLowerCase()] ? winterfest2019Backgrounds : seasonEntry;

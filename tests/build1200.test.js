@@ -18,6 +18,7 @@ import { buyBattlePass } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { ownsTokenStyle } from "../src/profiles/variants.js";
+import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { hasSeasonHistory } from "../src/store/itemshop.js";
 import { arenaEventId, arenaSeasonOf } from "../src/tournaments/arena.js";
 
@@ -175,4 +176,12 @@ test("12.00's playlists: 11.50's, Team Rumble, the Arena's Season 12 Hype, Creat
   assert.equal(arenaSeasonOf(v1200), 12);
   assert.equal(arenaSeasonOf(v1150), 11);
   assert.equal(arenaEventId("Solo", 12), "epicgames_Arena_S12_Solo");
+});
+
+test("12.00's lobby background: Season 12's stage (T_BP12_Lobby) for the lobby and vault; 11.x keep season11", () => {
+  const stages = (build) => dynamicBackgroundsFor(build, new Date("2026-12-08T00:00:00Z")).backgrounds.backgrounds.map(({ key, stage }) => [key, stage]);
+  assert.deepEqual(stages(v1200), [["lobby", "season12"], ["vault", "season12"]]);
+  assert.equal(dynamicBackgroundsFor(v1200)._activeDate, new Date(releasedOn(v1200)).toISOString());
+  assert.deepEqual(stages(v1150), [["lobby", "season11"], ["vault", "season11"]]);
+  assert.equal(dynamicBackgroundsFor("9603448").lastModified, "2026-12-01T00:00:00.000Z", "11.00's section is as it was");
 });
