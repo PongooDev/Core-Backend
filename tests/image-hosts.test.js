@@ -191,6 +191,13 @@ test("a video request that reaches the backend straight with Host: fortnite-vod.
     assert.equal(gone.headers["content-type"], "application/xml");
     assert.deepEqual(fetched, ["fortnite-vod.akamaized.net", "fortnite-vod.akamaized.net"]);
 
+    // 12.00's season trailer: the absolute-form http:// request the -httpproxy carries as is.
+    const trailer = await request("http://fortnite-vod.akamaized.net:5595/KqnBrvsHnfYFXrvo/master.blurl", "fortnite-vod.akamaized.net:5595");
+    assert.equal(trailer.status, 200);
+    assert.equal(trailer.body, "blurl GET /KqnBrvsHnfYFXrvo/master.blurl fortnite-vod.akamaized.net");
+    assert.equal((await request("http://example.com/x/master.blurl", "example.com")).body, "backend");
+    fetched.pop();
+
     // Anything else stays the backend's: other hosts, and requests that aren't GET or HEAD.
     assert.equal((await request("/x/master.blurl", "127.0.0.1:5595")).body, "backend");
     assert.equal((await request("/x/master.blurl", "fortnite-vod.akamaized.net", "POST")).body, "backend");

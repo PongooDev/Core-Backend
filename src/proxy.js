@@ -85,14 +85,31 @@ export function forwardImageRequests(isImageHost = () => false) {
 // epicVideoHosts, Core-Backend #494): a client whose CDN requests come to the backend without the -httpproxy's CONNECT
 // (11.21's master.blurl arrived as Host: fortnite-vod.akamaized.net:5595). Fetched from Epic's CDN over https and passed
 // back, as the tunnel would have. upstream(hostname): where to fetch it (tests point it at a local site).
+// The same for the absolute-form http:// request the -httpproxy carries as is: 12.00's (CL-11556442) season trailer asks
+// for http://fortnite-vod.akamaized.net/<vuid>/master.blurl that way (its "Requesting BLURL video playlists from :
+// http://..."), and its playlists' https:// segments then come through the tunnel.
 export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 })) {
   const hosts = new Set(videoHosts.map((host) => host.toLowerCase()));
   return (req, res, next) => {
-    if (!req.url.startsWith("/") || (req.method !== "GET" && req.method !== "HEAD")) return next();
-    const hostname = String(req.headers.host ?? "").toLowerCase().replace(/:\d{1,5}$/, "").replace(/\.$/, "");
+    if (req.method !== "GET" && req.method !== "HEAD") return next();
+    let hostname;
+    let path = req.url;
+    if (req.url.startsWith("/")) {
+      hostname = String(req.headers.host ?? "").toLowerCase().replace(/:\d{1,5}$/, "").replace(/\.$/, "");
+    } else {
+      let url;
+      try {
+        url = new URL(req.url);
+      } catch {
+        return next();
+      }
+      if (url.protocol !== "http:") return next();
+      hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+      path = url.pathname + url.search;
+    }
     if (!hosts.has(hostname)) return next();
     const target = upstream(hostname);
-    relay(target.request, { host: target.host, port: target.port, path: req.url, hostHeader: hostname }, req, res);
+    relay(target.request, { host: target.host, port: target.port, path, hostHeader: hostname }, req, res);
   };
 }
 
