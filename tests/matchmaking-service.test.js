@@ -382,6 +382,29 @@ test("behind an https reverse proxy a ticket's serviceUrl is wss:// on the proxy
   }
 });
 
+test("12.00's matchmaking connection offers its URL's scheme as the WebSocket protocol and hears it back", async () => {
+  const backend = await startBackend();
+  try {
+    const handshake = (protocol) => new Promise((resolve, reject) => {
+      const request = http.request({ host: "127.0.0.1", port: backend.port, path: "/", headers: { Connection: "Upgrade", Upgrade: "websocket",
+        "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": crypto.randomBytes(16).toString("base64"),
+        Authorization: "Epic-Signed mms-player e30= unsigned", ...(protocol ? { "Sec-WebSocket-Protocol": protocol } : {}) } });
+      request.on("error", reject);
+      request.on("upgrade", (response, upgraded) => {
+        upgraded.destroy();
+        resolve(response.headers["sec-websocket-protocol"]);
+      });
+      request.end();
+    });
+    assert.equal(await handshake("ws"), "ws");
+    assert.equal(await handshake("wss"), "wss");
+    // A client that offers none hears none.
+    assert.equal(await handshake(null), undefined);
+  } finally {
+    backend.close();
+  }
+});
+
 test("a ticket the -httpproxy carried names the address the connection came in on, not the host the game asked for (Core-Backend #261)", async () => {
   const backend = await startBackend();
   try {

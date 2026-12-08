@@ -1560,9 +1560,11 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     placeWaiting();
   }
 
+  // UE 4.25's ConnectToMatchmakingService (12.00) offers the service URL's scheme, "ws" or "wss", as the WebSocket
+  // protocol, and its libwebsockets drops a handshake that doesn't answer with it.
   function handleUpgrade(req, socket, head) {
     const ticket = readTicket(req.headers.authorization);
-    const ws = acceptWebSocket(req, socket, head);
+    const ws = acceptWebSocket(req, socket, head, { protocols: ["ws", "wss"] });
     if (!ws) return;
     sockets.add(ws);
     ws.on("close", () => sockets.delete(ws));
