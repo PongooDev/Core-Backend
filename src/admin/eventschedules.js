@@ -502,7 +502,7 @@ export const eventCards = [
   // 11.31's Winterfest 2019 (events/winterfest2019.js).
   { id: "winterfest1131", kind: "dated", dated: "winterfest1131", seasons: [11], name: "Winterfest 2019", builds: "11.31", ranges: [[10800459, 10800459]],
     key: "lodge", endOfKey: true, startLabel: "Winterfest starts", endLabel: "Winterfest ends",
-    about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day); and the island's snow, falling from 10 December, deep from Christmas Day and melted by 14 January. 🟡 The Lodge's hours are Core's (14:00 UTC), the snow's its blueprint's own test dates." },
+    about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day), the Winter Bus and the holiday supply drops; and the island's snow, falling from 10 December, deep from Christmas Day and melted by 14 January. 🟡 The Lodge's hours are Core's (14:00 UTC), the snow's its blueprint's own test dates." },
   // 11.50's Love and War (events/loveandwar.js).
   { id: "loveAndWar1150", kind: "dated", dated: "loveAndWar1150", seasons: [11], name: "Love and War", builds: "11.50", ranges: [[11265652, 11265652]],
     key: "loveAndWar", endOfKey: true, startLabel: "Love and War starts", endLabel: "Love and War ends",

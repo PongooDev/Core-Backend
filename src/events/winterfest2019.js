@@ -9,6 +9,8 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 //   EventFlag.LTE_WinterFest) and its 14 presents, the reward graph Athena/Items/RewardGraph/Winterfest (CalendarEventType
 //   EventFlag.LTE_WinterFest), which the athena profile holds and opens with UnlockRewardNode (profiles/rewardgraphs.js);
 // - the frontend's holiday decor (BP_FrontendEventVisiblity, EventFlag.HolidayDeco);
+// - the Winter Bus and the holiday supply drops (BR_Decor_WinterBus, BR_Decor_SupplyDropHoliday: TopSecret, as 7.10's,
+//   events/events.js winterfestHolidayDecor1131), which the gameserver's seasonal event manager reads from the calendar;
 // - the Winterfest Challenges (Season11_Schedule_Event_Winterfest, EventFlag.LTE_Winterfest2019): Crackshot's stocking, whose
 //   quests unlock a day apart from the flag's activeSince (DaysFromEventStart 1 to 13);
 // (the XP coins, EventFlag.LTE_CoinCollectXP, aren't Winterfest's: 11.30 to 11.50 serve them all along, events/events.js)

@@ -8,7 +8,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
-  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, ltmSourdropper } from "./events.js";
+  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -914,6 +914,9 @@ export const datedEvents = [
       step("lodge", "Winterfest: the Lodge and its presents and the challenges",
         [lteWinterfest, winterfestCalendarEvent, winterfestTree, holidayDeco, lteWinterfest2019, winterfest2019CalendarEvent], winterfestStart,
         winterfestEnd),
+      // 🟡 The bus and drops' hours are the Lodge's: v11.31 brought them, Epic's switch-on time isn't recorded.
+      step("holidayBus", "The Winter Bus and the holiday supply drops (BR_Decor_WinterBus, BR_Decor_SupplyDropHoliday)",
+        [winterfestHolidayDecor1131], winterfestStart, winterfestEnd),
       step("snowFalling", "Snow starts falling on the island", ["WP1"], winterfestSnowFalling, winterfestSnowHeavy),
       step("snowCover", "A light snow cover on the island", ["WSL0"], winterfestSnowCover, winterfestSnowDeepening),
       step("snowHeavy", "Heavier snowfall", ["WSFX2"], winterfestSnowHeavy, winterfestSnowHeavyEnd),

@@ -808,6 +808,10 @@ export const lteWinterfest = "EventFlag.LTE_WinterFest";
 export const winterfestTree = "EventFlag.Winterfest.Tree";
 export const holidayDeco = "EventFlag.HolidayDeco";
 export const lteWinterfest2019 = "EventFlag.LTE_Winterfest2019";
+// 11.31's Winter Bus and holiday supply drops (PongooDev/CoreV2#992): 11.31's Items/Events/Athena keeps 7.10's BR_Decor_WinterBus
+// (BBID_WinterBus, B_BattleBus_Winter2018) and BR_Decor_SupplyDropHoliday (AthenaSupplyDrop_Holiday) with the same plain
+// RequiredEventTag; v11.31 flew the Christmas bus through Winterfest 2019, so Epic's calendar served it then.
+export const winterfestHolidayDecor1131 = holidayDecor710;
 // 11.30's XP coins (PongooDev/CoreV2#986): Season11_Schedule_Event_CoinCollect's CalendarEventTag and CalendarEventName
 // (QuestBundle_Event_S11_CoinCollectXP, Quest_BR_ItemCollect_Coin_SM_01 to _64, granted with the schedule). The coins
 // (BP_ItemCollection_Touch in Apollo_ItemCollect, an always-loaded level of Apollo_Terrain) read the flag as the match's

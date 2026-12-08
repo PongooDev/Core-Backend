@@ -88,7 +88,8 @@ test("11.31's Lodge keys: the graph's key token holds every key unlocked so far,
 
 test("Winterfest 2019 on 11.31: the Lodge, its tree, the decor and the challenges from 18 December 2019 to 7 January 2020", () => {
   const on = (iso, config = season11(), build = v1131) => withConfig(config, () => (winterfestStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
-  const all = [lteWinterfest, "CalendarEvent_Season11_WinterFest", winterfestTree, holidayDeco, lteWinterfest2019, "CalendarEvent_Season11_Winterfest2019"].sort();
+  const all = [lteWinterfest, "CalendarEvent_Season11_WinterFest", winterfestTree, holidayDeco, lteWinterfest2019, "CalendarEvent_Season11_Winterfest2019",
+    "TopSecret"].sort();
   // The island's snow (BP_ApolloSnowSetup's calendar events) around it: falling from 10 December, deep from Christmas Day,
   // melted by 14 January.
   const snow = (...flags) => [...all, ...flags].sort();
