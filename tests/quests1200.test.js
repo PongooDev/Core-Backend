@@ -7,15 +7,20 @@ import { inBuild } from "../src/builds/context.js";
 import { season12 } from "../src/events/events.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { getQuest } from "../src/gamedata/quests.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, punchCardTemplateId, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { configureChallenges } from "../src/profiles/challenges.js";
+import { advanceObjective, claimQuest, skipTutorial } from "../src/profiles/progress.js";
 import { unlockRewardNode } from "../src/profiles/rewardgraphs.js";
 import { buyBattlePass, giveSeasonReward } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { ownsTokenStyle } from "../src/profiles/variants.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
-// Fortnite 12.00 (CL-11556442, Chapter 2 Season 2): every quest family its data has.
+// Fortnite 12.00 (CL-11556442, Chapter 2 Season 2): every quest family its data has, its Save the World achievements, and
+// the quests its accolades count.
 const v1200 = "11556442";
 const withSession = (run) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-q1200-"));
@@ -165,4 +170,50 @@ test("12.00's Golden Agents and dailies are given; without the pass no Deadpool 
     assert.ok(items(session).some(([, item]) => /^quest:quest_s12_daily_/i.test(item.templateId)), "a Season 12 daily");
     addSeasonXp(session, 1000);
   });
+});
+
+// Save the World's achievements (Quest:Achievement_*, Optional): homebaseonboarding's claim gives them, and each gives its
+// banner card pack when done.
+test("12.00's Save the World achievements: given with the onboarding, counted, their banner packs on the claim", () => {
+  withSession((session) => {
+    skipTutorial(session);
+    clientQuestLogin({ session, notifications: [], profileId: "campaign" });
+    const achievements = ["achievement_buildstructures", "achievement_destroygnomes", "achievement_explorezones", "achievement_killmistmonsters",
+      "achievement_loottreasurechests", "achievement_playwithothers", "achievement_savesurvivors"];
+    for (const questId of achievements) assert.equal(questState(session, questId, "profile0"), "Active", questId);
+    advanceObjective(session, "destroy_gnome", 100);
+    assert.equal(questState(session, "achievement_destroygnomes", "profile0"), "Completed");
+    claimQuest(session, held(session, "Quest:achievement_destroygnomes", "profile0")[0]);
+    assert.equal(questState(session, "achievement_destroygnomes", "profile0"), "Claimed");
+    assert.deepEqual(getQuest("achievement_destroygnomes").rewards.map(({ templateId }) => templateId.toLowerCase()), ["cardpack:cardpack_achievement_banner_gognome"]);
+    assert.ok(held(session, "CardPack:cardpack_achievement_banner_gognome", "profile0"), "the GoGnome banner's pack");
+  });
+});
+
+// The accolades a 12.00 match reports (CoreV2's recordresults accoladeXp and accolades): their XP is the match's season XP,
+// each medal punches today's card, whose punches pay AthenaSeason12's own MedalsPunchCard XP (5,000 for the first), and the
+// XP moves the season level and its quests.
+test("12.00's accolades: their XP and medals at the match's end, on Season 12's punch card", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Accolades1200");
+    const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-12.00-CL-11556442", "Content-Type": "application/json" };
+    const go = (method, urlPath, body, token = player.token) => send({ host: "127.0.0.1", port: backend.port, method, path: urlPath,
+      headers: { ...headers, Authorization: `bearer ${token}` } }, body ? JSON.stringify(body) : undefined);
+    assert.equal((await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/ClientQuestLogin?profileId=athena&rvn=-1`, {})).status, 200);
+    const dedicated = await dedicatedServerToken(backend.port);
+    const report = await go("POST", "/fortnite/api/game/v2/battleroyale/recordresults", { playlistId: 2, matchId: "accolades1200", countWins: true,
+      results: [{ accountId: player.accountId, place: 40, kills: 1, botKills: 0, secondsAlive: 300, accoladeXp: 1200,
+        accolades: [{ templateId: "Accolades:AccoladeId_014_Elimination_Bronze", count: 1, medal: true }, { templateId: "Accolades:AccoladeId_012_Elimination", count: 1, medal: false }] }] }, dedicated);
+    assert.equal(report.status, 200);
+    const [result] = report.body.results;
+    assert.equal(result.totalSeasonXpGained, 1200 + 5000);
+    const query = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});
+    const { profile } = query.body.profileChanges[0];
+    const card = Object.values(profile.items).find(({ templateId }) => templateId === punchCardTemplateId);
+    assert.equal(card.attributes.medal_punch_list[0], "Accolades:AccoladeId_014_Elimination_Bronze");
+    assert.ok(profile.stats.attributes.level > 1 || profile.stats.attributes.xp >= 6200, "the season XP");
+  } finally {
+    backend.close();
+  }
 });
