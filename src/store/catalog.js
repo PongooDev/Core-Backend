@@ -368,10 +368,9 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   // An owner keeps the pass offer while it can be gifted (Core-Backend #475): Epic's catalog was the same for every account.
   // A second purchase of it is still refused (PurchaseCatalogEntry). While Battle Pass gifting is on, the season storefront
   // also holds the season tab's gift offer and the "BPGifting" storefront its token offer (store/gifting.js
-  // battlePassGiftOffers), which give 10.00 to 11.00's tab its Gift button, the way an owner gifts. The token offer is real
-  // money, its app store id the viewer's.
+  // battlePassGiftOffers), which give 10.00 to 11.00's tab its Gift button, the way an owner gifts.
   const ownsPass = athena?.stats.attributes.book_purchased === true;
-  const giftOffers = battlePassGiftOffers(undefined, undefined, now, accountId);
+  const giftOffers = battlePassGiftOffers();
   const passOffers = [...battlePassOffers()
     .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer))),
   ...giftOffers.filter(({ seasonGift }) => seasonGift)];
