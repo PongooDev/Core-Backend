@@ -61,7 +61,7 @@ test("every playlist of 4.0 on has a tile entry: the default modes and the LTMs,
   // Every Epic picture is a playlist the list has, on Epic's CDN.
   for (const [name, url] of Object.entries(epicPlaylistImages)) {
     assert.ok(names.includes(name), name);
-    assert.match(url, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.-]+\.(png|jpg)$/);
+    assert.match(url, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.()-]+\.(png|jpg)$/);
   }
 });
 
@@ -149,8 +149,8 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
   // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
   // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one), nor
-  // 11.31's Battle Lab (Playlist_BattleLab), nor 11.31's Winterfest One Shot Duos (Playlist_Low_Duos).
-  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_BattleLab",
+  // 11.31's Winterfest One Shot Duos (Playlist_Low_Duos). 11.31's Battle Lab has its 11BR_BattleLabs_PlaylistTile (#1017).
+  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), [
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
     "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Low_Duos", "Playlist_Music_Highest",
@@ -367,7 +367,9 @@ const tileFiles = [
   [["Playlist_Tutorial_1"], "playlistinformation/v94/FORT_Tile_Tutorial-1024x512-72a618fa185a0bbc26ab6a290bc0a45cf460c576.png"],
   // 11.10's Storm King and Gun Fright (Epic's page of 7 December 2019).
   [["Playlist_DADBRO_Squads"], "playlistinformation/v94/11BR_LTM_ModeTile-1024x512-aae4d5b5eb1ea4eeb31f852c8b98516681bfe769.jpg"],
-  [["Playlist_Creative_Hyena_G"], "playlistinformation/v94/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg"]
+  [["Playlist_Creative_Hyena_G"], "playlistinformation/v94/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg"],
+  // 11.31's Battle Lab (#1017).
+  [["Playlist_BattleLab"], "playlistinformation/v94/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg"]
 ];
 const tileOf = Object.fromEntries(tileFiles.flatMap(([names, file]) => names.map((name) => [name, epicTile(file)])));
 // 7.10 on: the 14 Days of Fortnite's own tiles for two playlists the earlier pages show with another.
@@ -391,7 +393,7 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   "Playlist_Impact_Squads", "Playlist_GRD_Solo", "Playlist_GRD_Duos", "Playlist_GRD_Squads", "Playlist_Showdown_Solo", "Playlist_Showdown_Duos",
   "Playlist_Showdown_Squads", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Squads", "Playlist_Deimos_SoloShow",
   "Playlist_Deimos_DuoShow", "Playlist_Deimos_SquadShow", "Playlist_Deimos_Solo_WinterShow", "Playlist_Deimos_Duo_WinterShow",
-  "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest", "Playlist_Gungame_Reverse", "Playlist_BattleLab",
+  "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest", "Playlist_Gungame_Reverse",
   // Season 8's tournaments' (#421): their tiles are tournamentinformation's.
   "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Squads",
   // Season X's tournaments' Trios (#465): its tiles are tournamentinformation's too.
@@ -478,9 +480,23 @@ test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.3
 test("every tile is a picture on Epic's CDN, which the -httpproxy tunnels to the real site: Core ships none", () => {
   for (const build of tileBuilds) {
     for (const { name, image } of pageTiles(build).entries) {
-      assert.match(image, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
+      assert.match(image, /^https:\/\/cdn2\.unrealengine\.com\/Fortnite\/fortnite-game\/playlist(tiles|information)\/(14DaysofSummer\/|v94\/)?[\w.()-]+-[0-9a-f]{40}\.(png|jpg)$/, `${build} ${name}`);
       assert.equal(imageHostOf(image), "cdn2.unrealengine.com:443");
       assert.equal(isImageHost(imageHostOf(image)), true, `${build} ${name} tunnelled`);
     }
   }
+});
+
+test("Battle Lab's tile is on 11.31's and 12.00's pages; 12.00 keeps Chapter 2 Season 1's default-mode tiles (#1017)", () => {
+  const battleLab = epicTile("playlistinformation/v94/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg");
+  for (const build of ["10800459", "11556442"]) {
+    const byName = new Map(playlistInformationFor(build).playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
+    assert.equal(byName.get("Playlist_BattleLab"), battleLab, build);
+    assert.match(byName.get("Playlist_DefaultSolo"), /\/11BR_Launch_ModeTiles_Solo-/, build);
+    assert.match(byName.get("Playlist_DefaultDuo"), /\/11BR_Launch_ModeTiles_Duos-/, build);
+    assert.match(byName.get("Playlist_DefaultSquad"), /\/11BR_Launch_ModeTiles_Squad-/, build);
+  }
+  // Builds before Battle Lab don't list it.
+  const page1130 = playlistInformationFor("10708866").playlist_info.playlists.map((entry) => entry.playlist_name);
+  assert.equal(page1130.includes("Playlist_BattleLab"), false);
 });

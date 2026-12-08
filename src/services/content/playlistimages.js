@@ -258,6 +258,10 @@ const tutorialTile = `${cdn}/playlistinformation/v94/FORT_Tile_Tutorial-1024x512
 // Epic's CDN, checked 2026-12-04: 200, image/jpeg, 95,108 and 136,718 bytes, the hash in each name the file's SHA-1.
 const stormKingTile = `${cdn}/playlistinformation/v94/11BR_LTM_ModeTile-1024x512-aae4d5b5eb1ea4eeb31f852c8b98516681bfe769.jpg`;
 const gunFrightTile = `${cdn}/playlistinformation/v94/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg`;
+// Battle Lab's (Playlist_BattleLab, 11.31 on, PongooDev/CoreV2#1017): 11BR_BattleLabs_PlaylistTile-(2), which the Wayback Machine
+// holds from 10 January 2020 (Season 11, during 11.31's run) and Epic's page of 15 July 2020 (lastModified 2020-07-11) still names. On
+// Epic's CDN, checked 2026-12-08: 200, image/jpeg, 126,530 bytes, the hash in its name the file's SHA-1.
+const battleLabTile = `${cdn}/playlistinformation/v94/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg`;
 
 // Epic's picture of each playlist, by PlaylistName.
 export const epicPlaylistImages = {
@@ -395,7 +399,8 @@ export const epicPlaylistImages = {
   Playlist_Crucible_Solo: combineTile,
   Playlist_Tutorial_1: tutorialTile,
   Playlist_DADBRO_Squads: stormKingTile,
-  Playlist_Creative_Hyena_G: gunFrightTile
+  Playlist_Creative_Hyena_G: gunFrightTile,
+  Playlist_BattleLab: battleLabTile
 };
 // The 14 Days of Fortnite's own tiles for playlists an earlier build's page already shows with another (7.10, CL-4667333,
 // and later): Disco Domination's holiday rerun (Playlist_Disco_32_Alt, BR_LTM_HolidayDisco) and Wild West's Squads
@@ -433,6 +438,11 @@ const playlistImages1000Build = 7658179;
 // them; its Playground is Playlist_Creative_PlayOnly (_40) with BR_LTM-Tile_Playground, the tile Playlist_Playground has
 // here. Each default-mode tile on Epic's CDN, checked 2026-12-01: 200, image/jpeg, 46,169, 51,013 and 80,009 bytes, the
 // hash in each name the file's SHA-1. One capture only, so both 11.00 CLs take it.
+// 12.00 (Chapter 2 Season 2, CL-11556442) keeps them (#1017, 🟡): no Season 12 default-mode tile is recorded. The Wayback Machine
+// holds no page from 7 December 2019 to 15 July 2020 (the CDX of fortnitecontent-website-prod07's pages/, searched 2026-12-08), and
+// its CDX of the CDN's playlistinformation/v12/ folder and of cdn2's 12br- prefix has Season 12's LTM tiles but no 12BR launch
+// tiles, while it has both 10BR's and 11BR's. The 15 July 2020 page (13.x) names no default-mode entry at all. Without an entry the
+// tile shows the blueprint's SetDefaultImage, Chapter 1 art, so 11BR's are the nearest tiles of Epic's.
 const epicPlaylistImagesFrom1100 = {
   Playlist_DefaultSolo: `${v94}/11BR_Launch_ModeTiles_Solo-1024x512-867508f824d65b998c1e11180306eeb720b1aa11.jpg`,
   Playlist_DefaultDuo: `${v94}/11BR_Launch_ModeTiles_Duos-1024x512-b73da22f5ef25695bd78814e0c708253a2cfd66b.jpg`,
