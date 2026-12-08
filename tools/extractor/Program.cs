@@ -829,31 +829,50 @@ foreach (var (id, row) in LoadRows(provider, manager["HomebaseSquadDataTable"]))
     };
 }
 
-// Objective stat rows ({type, targetTags, condition, templateId, sourceTags, contextTags}) by row name.
-SortedDictionary<string, object> ObjectiveStatRows(string table)
+// Objective stat rows ({type, targetTags, condition, templateId, sourceTags, contextTags}) by row name. 11.30 (CL 10708866)
+// replaces FortQuestObjectiveStatTableRow's TargetTags, SourceTags and ContextTags strings with the tag containers
+// TargetTagContainer, SourceTagContainer and ContextTagContainer; their tags are written as the strings were, comma-joined.
+// A CompositeDataTable (12.00's Athena/Items/Quests/AthenaCompositeObjectiveStatTable_Master) has the rows of its
+// ParentTables, a later parent's row over an earlier one's, as UCompositeDataTable::UpdateCachedRowMap builds them.
+static string RowTags(JsonNode row, string name) =>
+    row[name] is JsonArray container
+        ? string.Join(",", container.Select(tag => tag is JsonObject o ? o["TagName"]?.GetValue<string>() : tag?.GetValue<string>()).Where(tag => !string.IsNullOrEmpty(tag)))
+        : row[name.Replace("TagContainer", "Tags")]?.GetValue<string>().Trim() ?? "";
+JsonObject StatTableRows(JsonNode reference)
+{
+    var file = PackageFile(reference);
+    if (!provider.TryLoadPackage(file, out var package)) throw new InvalidOperationException($"{file} not found");
+    var table = JsonNode.Parse(JsonConvert.SerializeObject(package.GetExports().First(e => e.ExportType.EndsWith("DataTable"))))!;
+    var rows = new JsonObject();
+    foreach (var parent in table["Properties"]?["ParentTables"]?.AsArray() ?? [])
+        foreach (var (id, row) in StatTableRows(parent!)) rows[id] = row?.DeepClone();
+    foreach (var (id, row) in table["Rows"]?.AsObject() ?? []) rows[id] = row?.DeepClone();
+    return rows;
+}
+SortedDictionary<string, object> ObjectiveStatRows(JsonNode table)
 {
     var stats = new SortedDictionary<string, object>(StringComparer.Ordinal);
-    foreach (var (id, row) in LoadRows(provider, JsonValue.Create(table)))
+    foreach (var (id, row) in StatTableRows(table))
     {
         var stat = new SortedDictionary<string, object>(StringComparer.Ordinal)
         {
             ["type"] = Enum(row!["Type"]) ?? "",
-            ["targetTags"] = row["TargetTags"]?.GetValue<string>() ?? "",
+            ["targetTags"] = RowTags(row, "TargetTagContainer"),
             ["condition"] = row["Condition"]?.GetValue<string>() ?? "",
             ["templateId"] = row["TemplateId"]?.GetValue<string>() ?? ""
         };
         // Who did it (Class.IsCommando, Stat.Source.OnCriticalMission) and where (Stat.Theater.PvE02), when the row says.
-        if (row["SourceTags"]?.GetValue<string>().Trim() is { Length: > 0 } sourceTags) stat["sourceTags"] = sourceTags;
-        if (row["ContextTags"]?.GetValue<string>().Trim() is { Length: > 0 } contextTags) stat["contextTags"] = contextTags;
+        if (RowTags(row, "SourceTagContainer") is { Length: > 0 } sourceTags) stat["sourceTags"] = sourceTags;
+        if (RowTags(row, "ContextTagContainer") is { Length: > 0 } contextTags) stat["contextTags"] = contextTags;
         stats[id.ToLowerInvariant()] = stat;
     }
     return stats;
 }
-var objectiveStats = ObjectiveStatRows("/Game/Quests/ObjectiveStatTable.ObjectiveStatTable");
+var objectiveStats = ObjectiveStatRows(JsonValue.Create("/Game/Quests/ObjectiveStatTable.ObjectiveStatTable"));
 // 3.0 (CL 3901517) adds Battle Royale's own table, Athena/Items/Quests/AthenaObjectiveStatTable, which its challenge
 // bundles' quests count most of their objectives by (land_location_*, damage_athena_player_*, visit_location_*).
 var athenaObjectiveStats = provider.Files.ContainsKey("FortniteGame/Content/Athena/Items/Quests/AthenaObjectiveStatTable.uasset")
-    ? ObjectiveStatRows("/Game/Athena/Items/Quests/AthenaObjectiveStatTable.AthenaObjectiveStatTable") : [];
+    ? ObjectiveStatRows(JsonValue.Create("/Game/Athena/Items/Quests/AthenaObjectiveStatTable.AthenaObjectiveStatTable")) : [];
 
 // Pieces a theater is built from: zone themes (map tiles), mission generators and mission difficulty rows.
 var zoneThemes = new SortedDictionary<string, object>(StringComparer.Ordinal);
@@ -1940,12 +1959,28 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
 }
 // The objective stat rows those quests count (the gameserver's quest manager evaluates them; Core matches a reported
 // match result against AthenaRank's Athena.Rank condition and the playlist context tags).
+// A row is read from the table the objective's ObjectiveStatHandle names, as the game resolves it
+// (FDataTableRowHandle::GetRow): 12.00 (CL 11556442) moves most of Season 12's rows (xpcoin_*, accolade_*, the spy bases'
+// visits) into AthenaCompositeObjectiveStatTable_Master, whose parents are AthenaCompositeObjectiveStatTable_A and _B.
+var statTables = new Dictionary<string, SortedDictionary<string, object>>(StringComparer.OrdinalIgnoreCase)
+{
+    [PackageFile(JsonValue.Create("/Game/Quests/ObjectiveStatTable"))] = objectiveStats
+};
+if (athenaObjectiveStats.Count > 0) statTables[PackageFile(JsonValue.Create("/Game/Athena/Items/Quests/AthenaObjectiveStatTable"))] = athenaObjectiveStats;
 var athenaStats = new SortedDictionary<string, object>(StringComparer.Ordinal);
 foreach (var quest in athenaQuests.Values.Cast<SortedDictionary<string, object>>())
 {
     foreach (var objective in (List<SortedDictionary<string, object>>)quest["objectives"])
     {
-        if (objective.TryGetValue("stat", out var stat) && (objectiveStats.TryGetValue((string)stat, out var row) || athenaObjectiveStats.TryGetValue((string)stat, out row)))
+        if (!objective.TryGetValue("stat", out var stat)) continue;
+        object? row = null;
+        if (ObjectiveStatHandles.TableOf.TryGetValue(objective, out var table) && provider.Files.ContainsKey(PackageFile(table)))
+        {
+            var file = PackageFile(table);
+            if (!statTables.TryGetValue(file, out var rows)) statTables[file] = rows = ObjectiveStatRows(table);
+            rows.TryGetValue((string)stat, out row);
+        }
+        if (row is not null || objectiveStats.TryGetValue((string)stat, out row) || athenaObjectiveStats.TryGetValue((string)stat, out row))
             athenaStats[(string)stat] = row;
     }
 }
@@ -2133,7 +2168,11 @@ static SortedDictionary<string, object> Objective(JsonNode o, AssetTypes assetTy
         else if (reference is not ("" or "None")) objective["item"] = assetTypes.TemplateId(reference);
     }
     var stat = o["ObjectiveStatHandle"]?["RowName"]?.GetValue<string>();
-    if (stat is not (null or "None")) objective["stat"] = stat.ToLowerInvariant();
+    if (stat is not (null or "None"))
+    {
+        objective["stat"] = stat.ToLowerInvariant();
+        if (o["ObjectiveStatHandle"]!["DataTable"] is JsonObject { } table && table["ObjectPath"] is not null) ObjectiveStatHandles.TableOf[objective] = table.DeepClone();
+    }
     if (o["bRequirePrimaryMissionCompletion"]?.GetValue<bool>() == true) objective["requirePrimaryMissionCompletion"] = true;
     return objective;
 }
@@ -2301,6 +2340,12 @@ static string AssetPath(JsonNode? value) =>
     value is JsonObject path ? path["AssetPathName"]!.GetValue<string>() : value!.GetValue<string>();
 
 // Parents from the SDK dump; constructor MaxStackSize defaults read from each class's native constructor.
+// The table each objective's ObjectiveStatHandle names, by the objective written (reference keys), for the athena stat rows.
+static class ObjectiveStatHandles
+{
+    public static readonly Dictionary<SortedDictionary<string, object>, JsonNode> TableOf = new(ReferenceEqualityComparer.Instance);
+}
+
 static class ItemClasses
 {
     // Battle Royale's cosmetics (1.8's EAthenaCustomizationCategory slots, besides medals): only athena.json has them.

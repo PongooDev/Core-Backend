@@ -6,9 +6,9 @@ import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { season12 } from "../src/events/events.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
-import { athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
+import { athenaObjectiveStat, athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, punchCardTemplateId, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, grantAthenaQuest, punchCardTemplateId, recordMatchProgress, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { configureChallenges } from "../src/profiles/challenges.js";
 import { advanceObjective, claimQuest, skipTutorial } from "../src/profiles/progress.js";
 import { unlockRewardNode } from "../src/profiles/rewardgraphs.js";
@@ -65,6 +65,31 @@ test("12.00's weekly missions and XP coins unlock week for week, the coins' sche
   } finally {
     configureChallenges(undefined);
   }
+});
+
+// 12.00's quests name their rows in AthenaCompositeObjectiveStatTable_Master (parents _A and _B): the XP coins' ComplexCustom
+// rows and the accolades' Accolade rows, which the gameserver reports. From 11.30 the rows' tags are tag containers.
+test("12.00's composite stat rows: an XP coin and an accolade advance from the gameserver's report; the rows keep their tags", () => {
+  assert.equal(inBuild(v1200, () => athenaObjectiveStat("xpcoin_blue_w01_01"))?.type, "ComplexCustom");
+  assert.equal(inBuild(v1200, () => athenaObjectiveStat("accolade_assault_expert"))?.type, "Accolade");
+  withSession((session) => {
+    const athena = session.profile("athena");
+    const coins = grantAthenaQuest(athena, "quest_s12_xpcoins_blue_w1");
+    const expert = grantAthenaQuest(athena, "quest_s12_feat_accolade_weaponexpert_ar");
+    advanceAthenaObjectives(session, [{ statName: "quest_s12_xpcoins_blue_w1_obj01", count: 1 }, { statName: "quest_s12_feat_accolade_weaponexpert_ar_obj", count: 1 }]);
+    assert.equal(athena.profile.items[coins].attributes.completion_quest_s12_xpcoins_blue_w1_obj01, 1);
+    assert.equal(athena.profile.items[expert].attributes.completion_quest_s12_feat_accolade_weaponexpert_ar_obj, 1);
+
+    // "Eliminate opponents" (killingblow_athena_player, Homebase.Class both sides) is counted from the match's results, as
+    // the gameserver holds it back; "top 25 in solo" (context Athena.Playlist.Solo) only in a solo.
+    const eliminate = grantAthenaQuest(athena, "quest_s11_daily_elim");
+    const solo = grantAthenaQuest(athena, "athenadaily_solo_top25");
+    recordMatchProgress(session, 9, { place: 3, kills: 2, maxTeamSize: 4 });
+    assert.equal(athena.profile.items[eliminate].attributes.completion_quest_s11_daily_elim, 2);
+    assert.equal(athena.profile.items[solo].attributes.completion_daily_athena_solo_top25_v2, 0);
+    recordMatchProgress(session, 2, { place: 3, kills: 0, maxTeamSize: 1 });
+    assert.equal(athena.profile.items[solo].attributes.completion_daily_athena_solo_top25_v2, 1);
+  });
 });
 
 test("12.00's missions: a challenge's XP, the weekly and Brutus's tokens; 18 of his tokens give his Ghost and Shadow bundle", () => {
