@@ -20,23 +20,26 @@ const playlists = [2, 10, 9];
 // ("Time Played") and br_score (the lobby leaderboards' Score tab, LeaderboardAndStatUIData GameplayStat.BR.Score), each
 // "_pc_m0_p<playlist>", from what Core recorded
 // (src/stats/store.js; a stat it hasn't is absent, 0). The screen's "Last Updated" is GameplayStat.BR.LastModified
-// (br_lastmodified_*, Unix seconds; "Never" when missing): when the playlist was last recorded, else now.
+// (br_lastmodified_*, Unix seconds; "Never" when missing): when the playlist was last recorded. A playlist never played
+// has none, so the screen says "Never", as Epic's stats service had nothing to send for it (#52's "now" dates from before
+// Core recorded any stats). A window other than alltime keeps no time of its own: its playlists take the career's.
 export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
   const router = express.Router();
 
   router.get("/fortnite/api/stats/accountId/:accountId/bulk/window/:window", requireAuth(tokens), (req, res) => {
     const { window } = req.params;
     const recorded = windows.includes(window) ? stats.windowed(req.params.accountId, window) : {};
-    const now = Math.floor(Date.now() / 1000);
+    const career = window === "alltime" ? recorded : stats.windowed(req.params.accountId, "alltime");
     const entry = (playlist, name, value) => ({ name: `br_${name}_pc_m0_p${playlist}`, value, window, ownerType: 1 });
 
     const ids = [...new Set([...playlists, ...Object.keys(recorded).map(Number)])];
     res.json(ids.flatMap((playlist) => {
       const { secondsplayed, lastmodified, ...counts } = recorded[playlist] ?? {};
+      const last = recorded[playlist] ? lastmodified ?? career[playlist]?.lastmodified : undefined;
       return [
         ...Object.entries(counts).map(([name, value]) => entry(playlist, name, value)),
         ...(secondsplayed === undefined ? [] : [entry(playlist, "minutesplayed", Math.floor(secondsplayed / 60))]),
-        entry(playlist, "lastmodified", lastmodified ?? now)
+        ...(last === undefined ? [] : [entry(playlist, "lastmodified", last)])
       ];
     }));
   });

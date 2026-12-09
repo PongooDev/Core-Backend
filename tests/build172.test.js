@@ -183,8 +183,8 @@ test("1.7.2 asks for general chat per sub game and reads globalChatRooms, with t
     assert.deepEqual([athena.body.founderChatRooms.map((room) => room.roomName), athena.body.bIsFounderChatDisabled], [["Founders"], false]);
     const stats = await ask(`/fortnite/api/stats/accountId/${player.accountId}/bulk/window/alltime`, "GET");
     assert.equal(stats.status, 200);
-    assert.deepEqual(stats.body.map((stat) => stat.name), ["br_lastmodified_pc_m0_p2", "br_lastmodified_pc_m0_p10", "br_lastmodified_pc_m0_p9"]);
-    assert.ok(stats.body.every((stat) => stat.window === "alltime" && Math.abs(stat.value - Date.now() / 1000) < 60));
+    // Nothing played yet: no Last Updated, which the screen shows as "Never".
+    assert.deepEqual(stats.body, []);
   } finally {
     backend.close();
   }

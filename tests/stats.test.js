@@ -36,10 +36,9 @@ test("a duo's win, places, kills and time alive show on the Battle Royale stats 
     const server = await hostedMatch(backend, leader, follower);
     const dedicated = await dedicatedServerToken(backend.port);
 
-    // Nothing played: no counts, and the stats are as of now.
+    // Nothing played: no counts and no Last Updated (the screen says "Never").
     const before = await stats(backend, leader);
-    assert.deepEqual(counts(before), {});
-    assert.ok(Math.abs(before.br_lastmodified_pc_m0_p10 - Date.now() / 1000) < 60);
+    assert.deepEqual(before, {});
 
     // First match: the duo is out in 4th. Second: it wins, recorded by the 1.7.2 server itself and placed by CoreV2.
     const record = (body) => post(backend.port, "/fortnite/api/game/v2/battleroyale/recordresults", dedicated, body);
@@ -64,7 +63,8 @@ test("a duo's win, places, kills and time alive show on the Battle Royale stats 
     });
     const after = await stats(backend, leader);
     assert.ok(Math.abs(after.br_lastmodified_pc_m0_p2 - Date.now() / 1000) < 60);
-    assert.ok("br_lastmodified_pc_m0_p9" in after);
+    assert.ok(Math.abs(after.br_lastmodified_pc_m0_p10 - Date.now() / 1000) < 60);
+    assert.ok(!("br_lastmodified_pc_m0_p9" in after), "squads was never played");
 
     // The other windows have what was recorded in them (1.8's leaderboards): all of it was today. One that isn't a
     // window has no counts.
@@ -72,7 +72,9 @@ test("a duo's win, places, kills and time alive show on the Battle Royale stats 
     const weekly = await window("weekly");
     assert.ok(weekly.every((stat) => stat.window === "weekly"));
     assert.deepEqual(counts(Object.fromEntries(weekly.map((stat) => [stat.name, stat.value]))), leaderStats);
-    assert.deepEqual((await window("yearly")).map((stat) => stat.name), ["br_lastmodified_pc_m0_p2", "br_lastmodified_pc_m0_p10", "br_lastmodified_pc_m0_p9"]);
+    // The week's playlists carry the career's Last Updated.
+    assert.ok(Math.abs(weekly.find((stat) => stat.name === "br_lastmodified_pc_m0_p2").value - after.br_lastmodified_pc_m0_p2) < 1);
+    assert.deepEqual(await window("yearly"), []);
 
     backend.close();
     backend = await startBackend({ dataDir });
