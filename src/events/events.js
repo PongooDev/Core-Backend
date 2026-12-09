@@ -1115,8 +1115,14 @@ const events = [
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
   // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data),
   // and on 11.01 to 12.10 (11.30's LobbyBG_Winterpass, EventPriority 16, takes the same flag and the same lobby map). 12.10's paks
-  // keep LobbyBG_Season11, LobbyBG_Season12_STW and Season 12's tag (its flag scan); its new Save the World lobbies (LobbyStW.*) and
-  // Mayday's quest data are later events', not served.
+  // keep LobbyBG_Season11, LobbyBG_Season12_STW and Season 12's tag (its flag scan). Not served on 12.10, from its data: its new
+  // Items/Events/StW lobbies (LobbyBG_Adventure_StW, _RoadTrip_StW, _Fortnitemares_StW, _Winterfest_StW, _NewBeginnings_StW, each a
+  // LobbyBackgroundTakeoverEvent on EventFlag.LobbyStW.<name>) put back past seasons' lobbies (Frontend_Lobby_StW_Season8, _Season10,
+  // _Season11, Frontend_Lobby_Winter2018, Frontend_Lobby_Winter_2020_C) for events Epic ran later (Fortnitemares, Winterfest);
+  // March 2020 runs none of them, and at EventPriority 3 to 16 none outranks LobbySeason12's 16 anyway. MaydayQuestData
+  // (QuestMap2, EventCalloutQuestFlag EventFlag.Mayday, "Hit the Road") is summer 2019's (served 10.00 to 10.40 below), not
+  // March 2020's. Infiltration's two quests (quest_s12_feat_athenarank_infiltration, _disguise_infiltration) are hidden feats the
+  // gameserver grants in that LTM's matches, and 12.10's paks have no Infiltration playlist, so nothing grants them, as on Epic's.
   { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1210 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,

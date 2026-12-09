@@ -116,10 +116,19 @@ export function setActiveLoadoutIndex(tracker, index) {
 // list Character, Hat, Backpack, Pickaxe (the one that can't be blank), Dance (6), ItemWrap (8), MusicPack, LoadingScreen
 // and the categories no item fills (BattleBus to PetSkin), with no Glider or SkyDiveContrail. So campaign (profile0 here)
 // names its own lockers in the same stats, loadouts and active_loadout_index, each a CosmeticLocker:cosmeticlocker_stw,
-// whose slots hold athena's items (the player's Battle Royale cosmetics). 🟡 The exe wasn't read (the 12.10 IDB served
-// another agent): which profile a command names is taken from the request's profileId, and Epic's first STW locker's
-// contents aren't recorded: Core starts it from the Battle Royale loadout, which Save the World's heroes wore before 12.10
-// (bEnableCosmeticLockerInSTW).
+// whose slots hold athena's items (the player's Battle Royale cosmetics). 12.10's exe (imagebase 0xffff80090d810000):
+// - the locker screen's profile is UFortMcpContext::GetLoadoutProfile's (exec 0x...0FFCA2E0), AFortPlayerController's getter
+//   0x...0F9E6670: MainMcpProfile (campaign) while the current subgame is Campaign, else AthenaProfile; the slot command
+//   (0x...0F880490, sent by 0x...0FFE0EA0) names LoadoutLockerItems[active_loadout_index] on it;
+// - UFortMcpProfileSubgame reads the stats loadouts and active_loadout_index (0x...0F877750; "Cosmetic locker item not
+//   found for id %s" for an id that isn't a FortCosmeticLockerItem), and campaign's vfunc +744 (0x...0FBA5BD0) resolves the
+//   slots' item ids in the account's athena profile (which must be loaded) and copies the locker's banner_icon_template and
+//   banner_color_template;
+// - UFortRuntimeOptions' constructor (0x...0FD409B0) turns on Save the World's outfits, back blings, harvesting tools,
+//   dances, wraps, banner, music and loading screens, and leaves gliders, contrails, vehicle and melee wraps and charms off:
+//   the categories below.
+// 🟡 Epic's first STW locker's contents aren't recorded: Core starts it from the Battle Royale loadout, which Save the
+// World's heroes wore before 12.10 (bEnableCosmeticLockerInSTW).
 const firstStwLoadoutsBuild = 11883027;
 export const hasStwCosmeticLockers = () => Number(currentBuild()) >= firstStwLoadoutsBuild;
 export const stwCosmeticLockerTemplateId = "CosmeticLocker:cosmeticlocker_stw";

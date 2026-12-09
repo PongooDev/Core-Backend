@@ -150,5 +150,46 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
     res.status(204).end();
   });
 
+  // A client log the game uploads by itself: UFortMcpUtils::SubmitLogs (12.10's exe 0x...0F881380, 0x...0F881AD0 builds the
+  // request; 12.00 sends it too) PUTs the gzipped log, "<name>.log.gz" (MMSError-<time>-PrimaryPlayer-FailedToConnectToMMS on
+  // a failed matchmaking), to /api/feedback/log-snapshot/%s?platform=%s&machineId=%s&osId=%s&deviceId=%s as
+  // application/x-gzip. Kept as a report (kind log-snapshot) with the log as its attachment; 🟡 Epic's answer isn't
+  // recorded, 204 as the feedback form's.
+  router.put("/fortnite/api/feedback/log-snapshot/:file", requireAuth(tokens), async (req, res) => {
+    const accountId = req.session?.accountId;
+    if (isRateLimited(accountId)) {
+      req.resume();
+      return res.status(429).json({ error: "Too many feedback reports. Please wait before submitting another report." });
+    }
+    const contentLength = Number(req.headers["content-length"]);
+    if (Number.isFinite(contentLength) && contentLength > MAX_REPORT_BYTES) {
+      req.resume();
+      res.setHeader("Connection", "close");
+      return res.status(413).json({ error: "Payload Too Large" });
+    }
+    const chunks = [];
+    try {
+      for await (const chunk of req.pipe(createByteLimitStream(MAX_REPORT_BYTES))) chunks.push(chunk);
+    } catch {
+      req.resume();
+      res.setHeader("Connection", "close");
+      return res.status(413).json({ error: "Payload Too Large" });
+    }
+    const buffer = Buffer.concat(chunks);
+    const file = String(req.params.file ?? "");
+    if (buffer.length && reports?.add) {
+      const account = accountId && accounts?.get ? accounts.get(accountId) : null;
+      reports.add({
+        kind: "log-snapshot",
+        subject: file,
+        accountId,
+        displayName: account?.displayName || req.session?.displayName || accountId,
+        platform: typeof req.query.platform === "string" ? req.query.platform : undefined
+      }, [{ name: file || "log.gz", type: req.headers["content-type"] || "application/x-gzip", buffer }]);
+      log("Feedback", `${accountId ?? "someone"} sent the log ${file} (${buffer.length} bytes)`);
+    }
+    res.status(204).end();
+  });
+
   return router;
 }

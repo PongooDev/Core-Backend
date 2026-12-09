@@ -71,3 +71,21 @@ test("SetBansViewed with no ban notice changes nothing, on a split profile or on
     backend.close();
   }
 });
+
+// From 8.20 the same acknowledgement is SetMatchmakingBansViewed (12.10's UFortMcpContext::SetBansViewed sends it).
+test("SetMatchmakingBansViewed (8.20 to 12.10's name) acknowledges the ban notice the same way", async () => {
+  const backend = await startBackend();
+  try {
+    const agent1210 = "Fortnite/++Fortnite+Release-12.10-CL-11883027 Windows/10.0.19045.1.256.64bit";
+    const player = await userLogin(backend.port, "Banned1210");
+    const mcp = client(backend, player, agent1210);
+    await mcp("QueryProfile", "common_core");
+    giveBanStatus(backend, player.accountId, warning);
+    const before = await mcp("QueryProfile", "common_core");
+    const seen = await mcp("SetMatchmakingBansViewed", "common_core", before.body.profileRevision);
+    assert.equal(seen.status, 200, JSON.stringify(seen.body));
+    assert.deepEqual(seen.body.profileChanges, [{ changeType: "statModified", name: "ban_status", value: { ...warning, bRequiresUserAck: false } }]);
+  } finally {
+    backend.close();
+  }
+});

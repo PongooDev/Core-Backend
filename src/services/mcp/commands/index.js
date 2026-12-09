@@ -133,6 +133,17 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   12.00 drops EquipBattleRoyaleCustomization and SetBattleRoyaleBanner: its locker sends SetCosmeticLockerSlot(s),
 //   SetCosmeticLockerBanner, SetCosmeticLockerName and SetActiveLoadoutIndex on the CosmeticLocker item the athena stat
 //   loadouts names, answered (CosmeticLocker.js, CoreV2 #1002).
+//   12.10 (CL-11883027) moves those five to UFortMcpProfileSubgame, so campaign sends them too (profiles/cosmeticlocker.js) and
+//   adds no other command. Its client commands that no Core player can send (12.10's exe, imagebase 0xffff80090d810000):
+//   - ApplyVote {offerId} (UFortMcpProfileAthena): sent by a vote request (0x...121C0150) for a catalog offer to vote on;
+//     Core's catalog has no vote offers.
+//   - ExchangeGiftToken (UFortMcpProfileAthena): sent from a confirm modal (0x...12575EF0) on AthenaProfile for a gift token
+//     athena holds; Core gives none.
+//   - CompletePlayerSurvey {surveyId} (UFortMcpProfileCommonCore): sent by the CMS tracker ("CMSTracker: Marking survey
+//     completed", 0x...12558720) for a survey from the CMS content; Core's content has no surveys.
+//   - DeleteBattleLabIsland (UFortMcpProfileCreative): the Battle Lab server browser's reset ("Resetting Battle Lab island",
+//     0x...120D5D40) of the creative profile's Battle Lab file, which only CreateNewBattleLabFile (dedicated server) makes;
+//     Core's backend makes none (events/ltms.js).
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {
@@ -198,6 +209,7 @@ export const clientCommands = {
   SetActiveLoadoutIndex: setActiveLoadoutIndex,
   SetAffiliateName: setAffiliateName,
   SetBansViewed: setBansViewed,
+  SetMatchmakingBansViewed: setBansViewed,
   SetBattleRoyaleBanner: setBattleRoyaleBanner,
   SetCompetitiveRegion: setCompetitiveRegion,
   SetCosmeticLockerBanner: setCosmeticLockerBanner,

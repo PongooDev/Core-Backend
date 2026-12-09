@@ -5,6 +5,7 @@ import { getDifficulty } from "../../../gamedata/world.js";
 import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
 import { advanceAthenaObjectives, settleDailyPunchCard } from "../../../profiles/athena.js";
+import { settleStwCosmeticLocker } from "../../../profiles/cosmeticlocker.js";
 import { clearEndedFrostniteRun, noteFrostniteRunEnded } from "../../../events/frostnite2018.js";
 import { createNewIsland, createNewIslandFromLinkCode, deleteIsland, duplicateIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata,
   updatePlotPublishInfo } from "../../../profiles/creative.js";
@@ -233,9 +234,13 @@ function saveWorld(session, accountId, entry) {
 
 // The gameserver's read of a player's profile. From 11.00 its athena copy holds today's daily punch card, which the
 // server's XP events read for a once-a-day medal (CoreV2 FortQuestManager.cpp IsOnceADayAccoladeEarnedToday, #890).
+// From 12.10 its campaign copy holds the Save the World locker (profiles/cosmeticlocker.js) even for a player whose client
+// never queried campaign since: the server's AFortPlayerController::GetAthenaLoadoutWithOverridesInternal (0x...0F9E1450 in
+// 12.10's exe) dresses a Save the World hero from MainMcpProfile's cached loadout, the locker campaign's stat loadouts name.
 function queryServerProfile(context) {
   lockWorldProfiles(context);
   if (context.profileId === "athena") settleDailyPunchCard(context.session);
+  if (context.profileId === "profile0") settleStwCosmeticLocker(context.session);
 }
 
 export const serverCommands = {

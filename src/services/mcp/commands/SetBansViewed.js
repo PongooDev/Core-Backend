@@ -16,6 +16,10 @@
 // ban_status, so no Core player is shown the modal and the command comes only for a profile that was given one; before
 // this the client was told "Unknown command SetBansViewed" (errors.com.epicgames.fortnite.operation_not_found). With
 // nothing to acknowledge it changes nothing, on any build.
+// From 8.20 (CL-5625478) the command is SetMatchmakingBansViewed: the SDKs list SetBansViewed on UFortMcpProfileCommonCore from
+// 4.4.0 to 8.00 and SetMatchmakingBansViewed from 8.20 to 12.10, and 12.10's UFortMcpContext::SetBansViewed (0x...0F8801E0)
+// sends it; ban_status is still an FMcpBanInfo (from 8.30 with ExploitProgramName, AdditionalInfo and CompetitiveBanReason),
+// so it is answered the same.
 export function setBansViewed({ session }) {
   const tracker = session.profile("profile0");
   const status = tracker.profile.stats.attributes.ban_status;

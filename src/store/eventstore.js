@@ -368,7 +368,14 @@ const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic
 // Legendary "Snowball Launcher"): from 12 December 00:00 UTC (🟡 the weekly store's turn; the notes give the day only) to 19 December
 // 00:00 UTC on Season 11's replay; 🟡 one, at a legendary schematic's 1,680 Gold. Its weeks begin with none: Dirge Song's ended before
 // it came out.
+// 12.10 (CL-11883027, 3 March 2020): Update v12.10's Cloudbreaker bow (Schematic:SID_Sniper_Steampunk_Bow_SR_Ore_T01, the Steampunk
+// set's Legendary bow, new in 12.10's data), "vom 5. März, 1:00 Uhr bis zum 12. März, 0:00 Uhr, im wöchentlichen Shop" by mein-mmo.de's
+// copy of the notes (its heading says Event Store, its text the Weekly Store; a Thursday-to-Thursday week, the weekly store's turn, as
+// every weapon before it): from 5 to 12 March 00:00 UTC on Season 12's replay; 🟡 one, at a legendary schematic's 1,680 Gold (the
+// notes give no price, and 12.10's paks carry no catalog). Its weeks begin with none.
 const weeklyFeaturedByBuild = [
+  { firstBuild: 11883027, season: 12, weeks: [{ from: "2020-03-12T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"),
+    { from: null, items: [] }] },
   { firstBuild: 10708866, season: 11, weeks: [{ from: "2019-12-19T00:00:00.000Z", items: [] }, weaponWeek1110("2019-12-12T00:00:00.000Z", "launcher_grenade_winter"),
     { from: null, items: [] }] },
   { firstBuild: 10297577, season: 11, weeks: [{ from: "2019-11-28T00:00:00.000Z", items: [] }, weaponWeek1110(null, "pistol_singleburst_blackmetal")] },
@@ -768,16 +775,15 @@ const season11Items = (now) => season11EventItems.filter(({ templateId, fromBuil
 export const season11StoreEnd = "2020-02-20T00:00:00.000Z";
 const season11Now = () => storeEventNow() === lobbySeason11;
 // 12.10's (CL-11883027) Chapter 2 Season 2 store, all season long (its lobby's event, LobbySeason12), each item in its own window on
-// Season 12's replay. Update v12.10's Save the World notes (Epic's weren't readable here; mein-mmo.de's English copy of them): the
-// Cloudbreaker bow, "available from March 5 (1:00) to March 12 (0:00)" CET (Schematic:SID_Sniper_Steampunk_Bow_SR_Ore_T01, new in
-// 12.10's data, the Steampunk set's bow), and the returning Battle Hound Jonesy "from March 7 (1:00) to April 4 (1:00)"
-// (Hero:HID_Commando_013_StPatricks_M_SR_T01): from 5 March and 7 March 00:00 UTC to 12 March and 4 April 00:00 UTC (Epic's
-// 7 PM ET). 🟡 The notes give no prices: a legendary schematic's 1,680 and a legendary hero's 2,800 Gold, one each. 12.00's store
+// Season 12's replay. Update v12.10's Save the World notes (Epic's weren't readable here; mein-mmo.de's copy of them): the returning
+// Battle Hound Jonesy "vom 7. März, 1:00 Uhr bis zum 4. April, 1:00 Uhr im Event-Shop" CET (Hero:HID_Commando_013_StPatricks_M_SR_T01,
+// in 12.10's data): from 7 March to 4 April 00:00 UTC (Epic's 7 PM ET). Its Cloudbreaker bow is the Weekly Store's
+// (weeklyFeaturedByBuild). 🟡 The notes give no price and 12.10's paks carry no catalog (no FortCatalog or price data, only the store's
+// widgets): a legendary hero's 2,800 Gold, one. 12.00's store
 // stays as it was (Season 11's, LobbySeason11): its notes aren't checked here. Its trackers are Season12.* (Core's name); its
 // items count down to the season's end, 17 June 2020 (its replay's 118 days), on Season 12's replay.
 const season12StoreBuild = 11883027;
 export const season12EventItems = [
-  { templateId: "Schematic:sid_sniper_steampunk_bow_sr_ore_t01", price: 1680, limit: 1, from: "2020-03-05T00:00:00.000Z", until: "2020-03-12T00:00:00.000Z" },
   { templateId: "Hero:hid_commando_013_stpatricks_m_sr_t01", price: 2800, limit: 1, from: "2020-03-07T00:00:00.000Z", until: "2020-04-04T00:00:00.000Z" }];
 const season12Items = (now) => {
   const moment = seasonMoment(now, null, 12).getTime();

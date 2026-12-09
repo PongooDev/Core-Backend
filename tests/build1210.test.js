@@ -16,10 +16,10 @@ import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin } from "../src/profiles/athena.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
-import { eventStoreOffers } from "../src/store/eventstore.js";
+import { eventStoreOffers, eventStorefront, weeklyStorefront } from "../src/store/eventstore.js";
 import { hasSeasonHistory } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
-import { startBackend, send, userLogin } from "./helpers.js";
+import { dedicatedServerToken, startBackend, send, userLogin } from "./helpers.js";
 
 // Fortnite 12.10 (CL-11883027, Update v12.10, 3 March 2020), Chapter 2 Season 2's second build, on its own data
 // (gamedata/11883027).
@@ -92,12 +92,12 @@ test("12.10's Contract Giller Challenges: given to Contract Giller's owners only
   });
 });
 
-test("Save the World's Event Store on 12.10: the Cloudbreaker from 5 to 12 March, Battle Hound Jonesy from 7 March to 4 April", () => {
-  const offered = (build, iso) => {
+test("Save the World's stores on 12.10: the Cloudbreaker in the Weekly Store from 5 to 12 March, Battle Hound Jonesy in the Event Store from 7 March to 4 April", () => {
+  const offered = (build, iso, storefronts = [eventStorefront, weeklyStorefront]) => {
     configureEvents({ mode: "auto", seasonStarts: { 12: "2020-02-20" } });
     try {
-      return inBuild(build, () => Object.values(eventStoreOffers(new Date(iso))).flat()
-        .map(({ templateId, itemGrants }) => lower(templateId ?? itemGrants[0].templateId)));
+      const offers = inBuild(build, () => eventStoreOffers(new Date(iso)));
+      return storefronts.flatMap((name) => offers[name]).map(({ templateId, itemGrants }) => lower(templateId ?? itemGrants[0].templateId));
     } finally {
       configureEvents(null);
     }
@@ -112,6 +112,9 @@ test("Save the World's Event Store on 12.10: the Cloudbreaker from 5 to 12 March
   assert.ok(offered(v1210, "2020-04-03T12:00:00Z").includes(jonesy));
   assert.ok(!offered(v1210, "2020-04-04T12:00:00Z").includes(jonesy));
   assert.ok(!offered(v1200, "2020-03-08T12:00:00Z").includes(jonesy), "12.00's store is as it was");
+  assert.ok(offered(v1210, "2020-03-06T12:00:00Z", [weeklyStorefront]).includes(bow), "the bow is the Weekly Store's");
+  assert.ok(!offered(v1210, "2020-03-06T12:00:00Z", [eventStorefront]).includes(bow));
+  assert.ok(offered(v1210, "2020-03-08T12:00:00Z", [eventStorefront]).includes(jonesy), "the hero is the Event Store's");
 });
 
 // 12.10's locker commands are UFortMcpProfileSubgame's: on campaign they change Save the World's own locker
@@ -163,6 +166,15 @@ test("12.10's Save the World locker: campaign's CosmeticLocker_StW, from the Bat
     assert.equal((await campaign("SetCosmeticLockerSlot", { lockerItem: brLocker.id, category: "Dance", itemToSlot: dance })).body.errorCode, "errors.com.epicgames.fortnite.item_not_found");
     assert.equal((await campaign("SetCosmeticLockerName", { lockerItem: locker.id, name: "Homebase" })).status, 200);
     assert.equal(lockerOf((await campaign("QueryProfile")).profile).attributes.locker_name, "Homebase");
+
+    // The gameserver's read of campaign has the locker too, for a player whose client never queried campaign.
+    const fresh = await userLogin(backend.port, "Locker1210Server");
+    const dedicated = await dedicatedServerToken(backend.port);
+    const served = await send({ host: "127.0.0.1", port: backend.port, method: "POST",
+      path: `/fortnite/api/game/v2/profile/${fresh.accountId}/dedicated_server/QueryProfile?profileId=campaign&rvn=-1`,
+      headers: { "User-Agent": agentOf("12.10", v1210), "Content-Type": "application/json", Authorization: `bearer ${dedicated}` } }, "{}");
+    assert.equal(served.status, 200, JSON.stringify(served.body));
+    assert.equal(lockerOf(served.body.profileChanges[0].profile)?.templateId, "CosmeticLocker:cosmeticlocker_stw");
 
     // 12.00's campaign has no locker of its own.
     const other = await userLogin(backend.port, "Locker1200Stw");

@@ -510,3 +510,33 @@ test("attachment serving sends security headers, unique filenames, and reserves 
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });
+
+test("the game's own log upload (UFortMcpUtils::SubmitLogs, PUT log-snapshot) is kept as a report with the gzipped log", async () => {
+  clearFeedbackRateLimits();
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-log-snapshot-test-"));
+  const backend = await startBackend({ dataDir });
+  try {
+    const player = await userLogin(backend.port, "LogSnapshotPlayer");
+    const gz = Buffer.from([0x1f, 0x8b, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+    const file = "MMSError-2026.12.08-15.55.27-PrimaryPlayer-FailedToConnectToMMS.log.gz";
+    const upload = (headers) => send({ host: "127.0.0.1", port: backend.port, method: "PUT",
+      path: `/fortnite/api/feedback/log-snapshot/${file}?platform=pc&machineId=m&osId=o&deviceId=d`,
+      headers: { "Content-Type": "application/x-gzip", "Content-Length": gz.length, ...headers } }, gz);
+    assert.equal((await upload({})).status, 401, "needs the player's token");
+    assert.equal((await upload({ Authorization: `bearer ${player.token}` })).status, 204);
+
+    const list = await admin(backend, "/reports");
+    assert.equal(list.body.length, 1);
+    const [summary] = list.body;
+    assert.equal(summary.subject, file);
+    assert.equal(summary.platform, "pc");
+    assert.equal(summary.displayName, "LogSnapshotPlayer");
+    const detail = await admin(backend, `/reports/${summary.id}`);
+    assert.equal(detail.body.kind, "log-snapshot");
+    assert.equal(detail.body.attachments[0].name, file);
+    assert.equal(detail.body.attachments[0].size, gz.length);
+  } finally {
+    backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
