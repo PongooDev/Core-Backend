@@ -299,6 +299,13 @@ export function battleRoyaleRoutes(context) {
       const season = matchSeason(session, build);
       log("Battle Royale", `${result.accountId} placed ${place} in playlist ${playlistId} with ${kills} kills, ${secondsAlive} s alive,`
         + ` score ${score}` + (win ? " (a win)" : "") + ` in Season ${season}`);
+      // The Recent Players list (friends/store.js): the squad the player played this match with, a team's players sharing
+      // its place as squadFriendsOf reads it. 🟡 Epic's list was the players of your matches it heard of; a report names
+      // only the team that is out, so its other teams aren't known here.
+      if (playlistId !== soloPlaylist) {
+        context.friends?.recordRecentPlayers(result.accountId, results.filter((other) => other?.place === result.place
+          && typeof other?.accountId === "string" && other.accountId !== result.accountId && accounts.get(other.accountId)).map((other) => other.accountId));
+      }
       // A tournament event's points (Core-Backend #263, tournaments/store.js): Solo Showdown's placement (and, by the
       // event's rules, elimination) points. 6.10's in-game tournaments (tournaments/showdown.js) score a team: the report
       // names no teams, but a team's players share its place (as squadFriendsOf above reads it), so on a Showdown playlist

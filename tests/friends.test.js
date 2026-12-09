@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { del, get, post, put, send, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, del, get, post, put, send, startBackend, userLogin } from "./helpers.js";
 import { login } from "./xmpp-client.js";
 
 const friendsUrl = (id, other = "") => `/friends/api/public/friends/${id}${other ? `/${other}` : ""}`;
@@ -211,6 +211,41 @@ test("11.10's friends v1 API: the summary, a request and its answer, a nickname 
     assert.equal((await del(port, v1(one.accountId, `blocklist/${two.accountId}`), one.token)).status, 204);
     assert.deepEqual((await get(port, v1(one.accountId, "recent/Fortnite"), one.token)).body, []);
     assert.equal((await get(port, v1(one.accountId, "summary"), two.token)).status, 403, "only one's own");
+  } finally {
+    backend.close();
+  }
+});
+
+// Recent Players (FOnlineFriendsMcp's QueryRecentPlayers, {accountId, lastPlayed}): the squad mates of the matches
+// recorded, newest first, on both routes; a solo match and a blocked player add nothing.
+test("Recent Players lists the squad mates of the player's recorded matches", async () => {
+  const backend = await startBackend();
+  const { port } = backend;
+  try {
+    const [one, two, three, four] = await Promise.all(["RecentA", "RecentB", "RecentC", "RecentD"].map((name) => userLogin(port, name)));
+    const dedicated = await dedicatedServerToken(port);
+    const record = (playlistId, matchId, results) => post(port, "/fortnite/api/game/v2/battleroyale/recordresults", dedicated, { playlistId, matchId, results });
+    const recent = async (path) => (await get(port, path, one.token)).body;
+    const v1 = `/friends/api/v1/${one.accountId}/recent/fortnite`;
+    const old = `/friends/api/public/list/fortnite/${one.accountId}/recentPlayers`;
+    assert.deepEqual(await recent(v1), []);
+
+    assert.equal((await record(2, "recent-solo", [{ accountId: one.accountId, place: 3, kills: 0, secondsAlive: 60 },
+      { accountId: two.accountId, place: 4, kills: 0, secondsAlive: 60 }])).status, 200);
+    assert.deepEqual(await recent(v1), []);
+
+    await record(10, "recent-duo", [{ accountId: one.accountId, place: 2, kills: 0, secondsAlive: 600 },
+      { accountId: two.accountId, place: 2, kills: 0, secondsAlive: 600 }, { accountId: four.accountId, place: 5, kills: 0, secondsAlive: 300 }]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await record(9, "recent-squad", [{ accountId: one.accountId, place: 1, kills: 0, secondsAlive: 900 },
+      { accountId: three.accountId, place: 1, kills: 0, secondsAlive: 900 }]);
+    const listed = await recent(v1);
+    assert.deepEqual(listed.map(({ accountId }) => accountId), [three.accountId, two.accountId]);
+    assert.ok(listed.every(({ lastPlayed }) => Date.parse(lastPlayed) > 0));
+    assert.deepEqual(await recent(old), listed);
+
+    assert.equal((await post(port, `/friends/api/v1/${one.accountId}/blocklist/${three.accountId}`, one.token)).status, 204);
+    assert.deepEqual((await recent(v1)).map(({ accountId }) => accountId), [two.accountId]);
   } finally {
     backend.close();
   }

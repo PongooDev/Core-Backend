@@ -96,8 +96,11 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     res.status(204).end();
   });
 
+  // The accounts the player recently played a match with (friends/store.js recentPlayers), blocked ones left out. Both
+  // routes answer the array (12.00's QueryRecentPlayers wraps it as {"recentplayers": ...} itself).
   router.get([`${base}/list/:namespace/:accountId/recentPlayers`, `${v1}/:accountId/recent/:namespace`], requireAuth(tokens), requireOwnAccount, (req, res) => {
-    res.json([]);
+    const owner = req.params.accountId;
+    res.json(friends.recentPlayers(owner).filter(({ accountId }) => !friends.isBlocked(owner, accountId)));
   });
 
   // 11.10 (CL-9901083) moves the friends service to its v1 API: its exe no longer has 11.01's /api/public/friends, blocklist and

@@ -4,10 +4,13 @@ import { readJson, writeJson } from "../json-file.js";
 
 // Friends, block lists and the account's friend settings, one file per account (accounts/<id>/friends.json):
 //   {friends: {<accountId>: {status: "ACCEPTED" | "PENDING", direction: "INBOUND" | "OUTBOUND", created, alias?}}, blocked: [ids],
-//    settings: {acceptInvites}}
+//    settings: {acceptInvites}, recent: {<accountId>: lastPlayed}}
 // alias is the nickname the owner gave a friend (11.10), the owner's alone: the friend's own file has none of it.
 // A file written before the settings existed reads as Epic's default, acceptInvites "public".
 // A friendship is always written to both accounts, each from its own side.
+// recent is the account's recent players, the accounts it played a match with and when (recordRecentPlayers).
+const maxRecentPlayers = 50;
+
 export function createFriendStore(dataDir) {
   const cache = new Map();
   const file = (id) => path.join(dataDir, "accounts", id, "friends.json");
@@ -15,7 +18,8 @@ export function createFriendStore(dataDir) {
   function load(id) {
     if (!cache.has(id)) {
       const saved = fs.existsSync(file(id)) ? readJson(file(id)) : {};
-      cache.set(id, { friends: saved.friends ?? {}, blocked: saved.blocked ?? [], settings: { acceptInvites: saved.settings?.acceptInvites ?? "public" } });
+      cache.set(id, { friends: saved.friends ?? {}, blocked: saved.blocked ?? [], settings: { acceptInvites: saved.settings?.acceptInvites ?? "public" },
+        recent: saved.recent ?? {} });
     }
     return cache.get(id);
   }
@@ -103,6 +107,24 @@ export function createFriendStore(dataDir) {
       load(owner).settings.acceptInvites = acceptInvites;
       save(owner);
       return { acceptInvites };
+    },
+
+    // The Recent Players list (FOnlineRecentPlayerMcp {accountId, lastPlayed}, 12.00 0x...8F4A1580), newest first. The
+    // clients only read it (the owner's logs show GETs of /api/v1/<id>/recent/fortnite and no AddRecentPlayers POST), so
+    // Epic's service filled it from the matches it heard of; here, from the matches recorded (services/fortnite/
+    // battleroyale.js). 🟡 How many Epic's kept isn't in the client: the most recent maxRecentPlayers.
+    recentPlayers(owner) {
+      return Object.entries(load(owner).recent).map(([accountId, lastPlayed]) => ({ accountId, lastPlayed }))
+        .sort((a, b) => Date.parse(b.lastPlayed) - Date.parse(a.lastPlayed));
+    },
+
+    recordRecentPlayers(owner, others, at = new Date()) {
+      const recent = load(owner).recent;
+      const lastPlayed = at.toISOString();
+      for (const other of others) if (other !== owner) recent[other] = lastPlayed;
+      const kept = Object.entries(recent).sort(([, a], [, b]) => Date.parse(b) - Date.parse(a)).slice(0, maxRecentPlayers);
+      load(owner).recent = Object.fromEntries(kept);
+      save(owner);
     },
 
     unblock(owner, other) {
