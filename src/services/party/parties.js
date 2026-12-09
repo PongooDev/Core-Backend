@@ -49,9 +49,17 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // from party"; also the OnlineParty.DisconnectFromParty command), whose request (0x8DF9AC60, PartyMembers/Disconnect) is
 // POST .../parties/{partyId}/members/{accountId}/disconnect with the connection's meta patch {delete, id, override, update}
 // (0x8DFD3EF0). The member stays in the party with the connection marked disconnected_at, and the others hear
-// MEMBER_DISCONNECTED, which 9.30's and 9.40's notification table already reads. 🟡 Epic's service then expired the member
-// after the party's offline time (MEMBER_EXPIRED); Core keeps them until they leave, make a new party at their next login, or
-// join it again (MEMBER_CONNECTED).
+// MEMBER_DISCONNECTED, which 9.30's and 9.40's notification table already reads.
+//
+// Offline expiry: a connection's join info carries its own offline_ttl, the seconds the service keeps a member whose connection
+// has gone (12.00 CL-11556442, image base 0xffff80088eba0000: FConnectionInfo's reader 0xFFFF80088F222BD0 and writer
+// 0xFFFF80088F258890 have id, meta, connected_at, disconnected_at, offline_ttl and yield_leadership; the value is the build's
+// [OnlineSubsystemMcp.OnlinePartySystemMcpV2] OfflineTtlSeconds, read at 0xFFFF80088F3AF320). The connection id is the member's
+// XMPP address, and Epic's service followed it: a member whose XMPP connection closed (the game quit or crashed) was marked
+// disconnected (MEMBER_DISCONNECTED) and, still disconnected offline_ttl seconds later, taken out with MEMBER_EXPIRED (in 12.00's
+// notification table). A connection back in time (its XMPP login, or a join on its new connection) is connected again
+// (MEMBER_CONNECTED). Only a connection whose join info gave an offline_ttl expires: a build that sends none keeps its members
+// until they leave or make a new party at their next login, as before.
 //
 // Parties live in memory, as they did for Epic only while their members were online: a restarted backend has none,
 // and the client makes a new one at its next login.
@@ -130,6 +138,13 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   const now = () => new Date().toISOString();
   const displayName = (accountId) => accounts?.get?.(accountId)?.displayName ?? accountId;
   const captainOf = (party) => party.members.find((member) => member.role === "CAPTAIN");
+  // Offline expiry (above): "<party id> <account id>" -> its timer.
+  const expiries = new Map();
+  const expiryKey = (party, accountId) => `${party.id} ${accountId}`;
+  const cancelExpiry = (party, accountId) => {
+    clearTimeout(expiries.get(expiryKey(party, accountId)));
+    expiries.delete(expiryKey(party, accountId));
+  };
   const memberOf = (party, accountId) => party.members.find((member) => member.account_id === accountId);
 
   function notify(party, type, payload, recipients = party.members.map((member) => member.account_id)) {
@@ -145,8 +160,10 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   // Takes a member out: the others (and the member) hear why; the first one left becomes captain if the captain went,
   // and a party nobody is in is gone.
   function removeMember(party, member, type) {
+    cancelExpiry(party, member.account_id);
     const recipients = party.members.map((entry) => entry.account_id);
     party.members = party.members.filter((entry) => entry !== member);
+    party.formerMembers.add(member.account_id);
     changed(party);
     notify(party, type, { account_id: member.account_id, revision: party.revision, member_state_updated: {} }, recipients);
     if (!party.members.length) {
@@ -172,7 +189,8 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
         connected_at: at,
         updated_at: at,
         yield_leadership: connection.yield_leadership === true,
-        meta: cleanMeta(connection.meta)
+        meta: cleanMeta(connection.meta),
+        ...(Number.isInteger(connection.offline_ttl) && connection.offline_ttl >= 0 ? { offline_ttl: connection.offline_ttl } : {})
       }],
       revision: 0,
       updated_at: at,
@@ -243,6 +261,8 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       intentions: []
     };
     Object.defineProperty(party, "ns", { value: req.params.namespace, enumerable: false });
+    // Who has left, been kicked or expired: INVITE_AND_FORMER's former members (joinParty).
+    Object.defineProperty(party, "formerMembers", { value: new Set(), enumerable: false });
     parties.parties.set(party.id, party);
     res.json(party);
   });
@@ -293,15 +313,12 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     res.status(204).end();
   });
 
-  // A member's connection lost (Disconnect, above): MEMBER_DISCONNECTED to everyone in the party.
-  router.post(`${base}/parties/:partyId/members/:accountId/disconnect`, auth, own, findParty, inParty, (req, res) => {
-    const party = req.party;
-    const member = memberOf(party, req.params.accountId);
-    const body = isObject(req.body) ? req.body : {};
-    const connection = member.connections.find((entry) => typeof body.id === "string" && entry.id === body.id) ?? member.connections[0];
+  // A member's connection gone: MEMBER_DISCONNECTED to everyone in the party, and the member's expiry when the connection
+  // gave an offline_ttl (above).
+  function disconnectMember(party, member, connection, patch) {
     const at = now();
     if (connection) {
-      applyMeta(connection.meta, body);
+      if (patch) applyMeta(connection.meta, patch);
       connection.disconnected_at = at;
       connection.updated_at = at;
     }
@@ -317,7 +334,52 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       updated_at: member.updated_at,
       revision: party.revision
     });
+    const ttl = connection?.offline_ttl;
+    if (!Number.isInteger(ttl)) return;
+    cancelExpiry(party, member.account_id);
+    const timer = setTimeout(() => {
+      expiries.delete(expiryKey(party, member.account_id));
+      const current = parties.get(party.id);
+      const still = current && memberOf(current, member.account_id);
+      if (still && still.connections.every((entry) => entry.disconnected_at)) removeMember(current, still, "MEMBER_EXPIRED");
+    }, ttl * 1000);
+    timer.unref?.();
+    expiries.set(expiryKey(party, member.account_id), timer);
+  }
+
+  // A member's connection back: MEMBER_CONNECTED to everyone in the party, its expiry off.
+  function reconnectMember(party, member, connections) {
+    cancelExpiry(party, member.account_id);
+    member.connections = connections;
+    member.revision += 1;
+    member.updated_at = now();
+    changed(party);
+    notify(party, "MEMBER_CONNECTED", joinedNotice(party, member));
+  }
+
+  // The client's own report of a lost connection (Disconnect, above).
+  router.post(`${base}/parties/:partyId/members/:accountId/disconnect`, auth, own, findParty, inParty, (req, res) => {
+    const party = req.party;
+    const member = memberOf(party, req.params.accountId);
+    const body = isObject(req.body) ? req.body : {};
+    const connection = member.connections.find((entry) => typeof body.id === "string" && entry.id === body.id) ?? member.connections[0];
+    disconnectMember(party, member, connection, body);
     res.status(204).end();
+  });
+
+  // The member's XMPP connection, which its party connection is (offline expiry, above): the account's last XMPP connection
+  // closing disconnects its connection that gave an offline_ttl, and its XMPP login before the expiry connects it again.
+  xmpp?.watchOnline?.((accountId) => {
+    const party = parties.of(accountId);
+    const member = party && memberOf(party, accountId);
+    const expiring = member?.connections.find((entry) => Number.isInteger(entry.offline_ttl));
+    if (!expiring) return;
+    if (!xmpp.isOnline(accountId)) {
+      if (!expiring.disconnected_at) disconnectMember(party, member, expiring);
+    } else if (expiring.disconnected_at && expiries.has(expiryKey(party, accountId))) {
+      const { disconnected_at: _, ...connected } = expiring;
+      reconnectMember(party, member, member.connections.map((entry) => (entry === expiring ? { ...connected, updated_at: now() } : entry)));
+    }
   });
 
   // Leaving (one's own account) or a kick (the captain, another member's).
@@ -338,7 +400,10 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   function joinParty(res, party, accountId, joinInfo, pinged = false) {
     if (!memberOf(party, accountId)) {
       const invited = pinged || party.invites.some((invite) => invite.sent_to === accountId);
-      if (party.config.joinability === "INVITE_ONLY" && !invited) {
+      // The config's joinability (12.00 reads and writes OPEN, INVITE_ONLY and INVITE_AND_FORMER, 0xFFFF80088F227990 and
+      // 0xFFFF80088F1F2F80): INVITE_AND_FORMER also lets in anyone who was in the party before.
+      const former = party.config.joinability === "INVITE_AND_FORMER" && party.formerMembers.has(accountId);
+      if ((party.config.joinability === "INVITE_ONLY" || party.config.joinability === "INVITE_AND_FORMER") && !invited && !former) {
         return partyError(res, 403, "party_join_forbidden", `${accountId} isn't invited to party ${party.id}`, [accountId, party.id]);
       }
       if (party.members.length >= party.config.max_size) {
@@ -355,11 +420,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       // A member back after a disconnect (above) joins again on its new connection: MEMBER_CONNECTED.
       const member = memberOf(party, accountId);
       if (member.connections.some((connection) => connection.disconnected_at)) {
-        member.connections = newMember(accountId, joinInfo).connections;
-        member.revision += 1;
-        member.updated_at = now();
-        changed(party);
-        notify(party, "MEMBER_CONNECTED", joinedNotice(party, member));
+        reconnectMember(party, member, newMember(accountId, joinInfo).connections);
       }
     }
     return res.json({ status: "JOINED", party_id: party.id });

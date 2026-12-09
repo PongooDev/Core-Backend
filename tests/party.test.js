@@ -170,3 +170,89 @@ test("the undelivered count is the user's waiting pings and invites, and drops a
     await backend.close();
   }
 });
+
+// A party of two where the guest joined with the given connection fields (12.00's FConnectionInfo has offline_ttl).
+async function partyOfTwo(port, names, connection = {}) {
+  const one = await player(port, names[0]);
+  const two = await player(port, names[1]);
+  const party = (await post(port, `${base}/parties`, one.token, createBody(one.jid, names[0]))).body;
+  await post(port, `${base}/parties`, two.token, createBody(two.jid, names[1]));
+  await post(port, `${base}/parties/${party.id}/invites/${two.accountId}`, one.token, {});
+  const joined = await post(port, `${base}/parties/${party.id}/members/${one.accountId}/join`, two.token,
+    { connection: { id: two.jid, meta: {}, ...connection }, meta: { "urn:epic:member:dn_s": names[1] } });
+  assert.deepEqual(joined.body, { status: "JOINED", party_id: party.id });
+  await notification(one.client, "MEMBER_JOINED");
+  return { one, two, party };
+}
+
+test("a member whose XMPP connection closes is disconnected, and expired after its connection's offline_ttl", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["ExpiryCaptain", "ExpiryGuest"], { offline_ttl: 1 });
+    assert.equal((await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members[1].connections[0].offline_ttl, 1);
+    two.client.close();
+    const disconnected = await notification(one.client, "MEMBER_DISCONNECTED");
+    assert.equal(disconnected.account_id, two.accountId);
+    assert.ok(disconnected.connection.disconnected_at);
+    assert.equal((await notification(one.client, "MEMBER_EXPIRED")).account_id, two.accountId);
+    assert.deepEqual((await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members.map((member) => member.account_id), [one.accountId]);
+    one.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+test("a member back on XMPP before its offline_ttl is connected again and stays", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["ReturnCaptain", "ReturnGuest"], { offline_ttl: 1 });
+    two.client.close();
+    await notification(one.client, "MEMBER_DISCONNECTED");
+    const again = await login(backend.port, two.accountId, two.token);
+    const connected = await notification(one.client, "MEMBER_CONNECTED");
+    assert.equal(connected.account_id, two.accountId);
+    assert.equal(connected.connection.disconnected_at, undefined);
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    assert.equal((await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members.length, 2);
+    one.client.close();
+    again.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+test("a connection without an offline_ttl (builds that send none) keeps its member when its XMPP connection closes", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["KeepCaptain", "KeepGuest"]);
+    two.client.close();
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const members = (await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members;
+    assert.equal(members.length, 2);
+    assert.equal(members[1].connections[0].disconnected_at, undefined);
+    one.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+test("INVITE_AND_FORMER lets in the invited and former members only", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["FormerCaptain", "FormerGuest"]);
+    const three = await player(backend.port, "FormerStranger");
+    assert.equal((await request(backend.port, "PATCH", `${base}/parties/${party.id}`, one.token,
+      { config: { joinability: "INVITE_AND_FORMER" }, meta: { delete: [], update: {} }, revision: 2 })).status, 204);
+    const refused = await post(backend.port, `${base}/parties/${party.id}/members/${three.accountId}/join`, three.token,
+      { connection: { id: three.jid, meta: {} }, meta: {} });
+    assert.equal(refused.status, 403);
+    assert.equal(refused.body.errorCode, "errors.com.epicgames.social.party.party_join_forbidden");
+    assert.equal((await request(backend.port, "DELETE", `${base}/parties/${party.id}/members/${two.accountId}`, two.token)).status, 204);
+    const back = await post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/join`, two.token,
+      { connection: { id: two.jid, meta: {} }, meta: {} });
+    assert.deepEqual(back.body, { status: "JOINED", party_id: party.id });
+    for (const client of [one.client, two.client, three.client]) client.close();
+  } finally {
+    backend.close();
+  }
+});
