@@ -291,3 +291,23 @@ test("2.2's \"Play matches with a friend\" counts a match whose squad had a frie
     await backend.close();
   }
 });
+
+// 2.2-2.4's servers ask each joining player's voice ban (UFortMcpUtils VoiceBanCheckUrl, 2.4 0x7B3410): banned only when
+// the answer is 2xx and its body is true. Core keeps no voice bans.
+test("2.2-2.4 voice ban check: a known account isn't voice banned, an unknown one isn't found", async () => {
+  const backend = await startBackend();
+  try {
+    const { accountId } = await userLogin(backend.port, "VoiceBanCheck");
+    const server = await dedicatedServerToken(backend.port);
+    const ask = (id) => send({ host: "127.0.0.1", port: backend.port, path: `/fortnite/api/game/v2/voice/${id}/bancheck`,
+      headers: { Authorization: `bearer ${server}`, "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-Cert-CL-3841827, netver=3841827" } });
+    const known = await ask(accountId);
+    assert.equal(known.status, 200);
+    assert.equal(known.body, false);
+    const unknown = await ask("0123456789abcdef0123456789abcdef");
+    assert.equal(unknown.status, 404);
+    assert.equal(unknown.body.errorCode, "errors.com.epicgames.account.account_not_found");
+  } finally {
+    backend.close();
+  }
+});

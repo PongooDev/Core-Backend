@@ -22,9 +22,22 @@ const partyIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
 const channelNamePattern = /^[A-Za-z0-9_.-]{1,128}$/;
 const channelTypes = new Set(["echo", "direct", "party", "group"]);
 
-export function voiceRoutes({ tokens, vivox }) {
+export function voiceRoutes({ tokens, vivox, accounts }) {
   const router = express.Router();
   const served = (req, res, next) => (vivox?.servesBuild(getBuild(req)) ? next() : next("route"));
+
+  // The voice ban check of 2.2-2.4's servers (2.2 CL-3841827, 2.3 CL-3847564 and 2.4 CL-3858292 sent it; 2.4 IDB):
+  // UFortMcpUtils' VoiceBanCheckUrl (+0xF0, set in its constructor 0x76BDC0) "/api/game/v2/voice/`accountId/bancheck",
+  // a GET (0x7B3410) whose answer (0x772190) is banned when the code is 2xx and the body is true to FString::ToBool.
+  // AFortGameModeAthena::QueryVoiceChatBan (0x425530) asks it for each player joining; its result (0x4257E0) sets the
+  // player state's bVoiceChatBanned (+0x2A24) and puts a player who isn't banned in the team's voice channels. Core keeps
+  // no voice bans (an account ban keeps the player out of the game altogether), so a known account isn't banned.
+  router.get("/fortnite/api/game/v2/voice/:accountId/bancheck", requireAuth(tokens), (req, res) => {
+    if (!accounts?.get?.(req.params.accountId)) {
+      return sendError(res, 404, "errors.com.epicgames.account.account_not_found", `Sorry, we couldn't find an account for ${req.params.accountId}`, [req.params.accountId]);
+    }
+    res.json(false);
+  });
 
   router.get("/fortnite/api/game/v2/voice/:accountId/login", served, requireAuth(tokens), requireOwnAccount, (req, res) => {
     const token = vivox.keys.mint({ action: "login", player: req.params.accountId });
