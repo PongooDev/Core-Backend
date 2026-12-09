@@ -46,8 +46,10 @@ test("a friend request, its acceptance and a removal reach both players, with pr
     assert.deepEqual(await notification(one.client, "Friend"), { accountId: two.accountId, status: "PENDING", direction: "OUTBOUND", created, favorite: false });
     await two.client.nothing((stanza) => stanza.name === "presence");
 
-    // A second request changes nothing; the other side asking back accepts.
-    assert.equal((await post(backend.port, friendsUrl(one.accountId, two.accountId), one.token)).status, 204);
+    // A second request is refused as Epic's service did (friend_request_already_sent); the other side asking back accepts.
+    const repeated = await post(backend.port, friendsUrl(one.accountId, two.accountId), one.token);
+    assert.equal(repeated.status, 409);
+    assert.equal(repeated.body.errorCode, "errors.com.epicgames.friends.friend_request_already_sent");
     assert.equal((await post(backend.port, friendsUrl(two.accountId, one.accountId), two.token)).status, 204);
     assert.deepEqual(await notification(one.client, "Friend"), { accountId: two.accountId, status: "ACCEPTED", direction: "OUTBOUND", created, favorite: false });
     assert.deepEqual(await notification(two.client, "Friend"), { accountId: one.accountId, status: "ACCEPTED", direction: "INBOUND", created, favorite: false });
@@ -91,6 +93,7 @@ test("a rejected request is REJECTED, a blocked player can't send one, and unblo
     assert.deepEqual((await get(backend.port, `/friends/api/public/blocklist/${two.accountId}`, two.token)).body, { blockedUsers: [one.accountId] });
     const refused = await post(backend.port, friendsUrl(one.accountId, two.accountId), one.token);
     assert.equal(refused.status, 403);
+    assert.equal(refused.body.errorCode, "errors.com.epicgames.friends.cannot_friend_blocked_account");
 
     assert.equal((await del(backend.port, blockUrl, two.token)).status, 204);
     assert.deepEqual(await notification(two.client, "BlockListEntryRemoved"), { accountId: one.accountId });
@@ -246,6 +249,35 @@ test("Recent Players lists the squad mates of the player's recorded matches", as
 
     assert.equal((await post(port, `/friends/api/v1/${one.accountId}/blocklist/${three.accountId}`, one.token)).status, 204);
     assert.deepEqual((await recent(v1)).map(({ accountId }) => accountId), [two.accountId]);
+  } finally {
+    backend.close();
+  }
+});
+
+test("12.00's friend request refusals: declined by the other's settings, already sent, already friends", async () => {
+  const backend = await startBackend();
+  try {
+    const one = await userLogin(backend.port, "DeclineOne");
+    const two = await userLogin(backend.port, "DeclineTwo");
+    const v1 = (id, other) => `/friends/api/v1/${id}/friends/${other}`;
+    // 12.00's toggle sends PRIVATE to decline requests: a new request is refused with the code the client calls AutoDeclined.
+    assert.equal((await put(backend.port, `/friends/api/v1/${two.accountId}/settings`, two.token, { acceptInvites: "PRIVATE" })).status, 200);
+    const declined = await post(backend.port, v1(one.accountId, two.accountId), one.token);
+    assert.equal(declined.status, 403);
+    assert.equal(declined.body.errorCode, "errors.com.epicgames.friends.cannot_friend_due_to_target_settings");
+    // The one who declines may still send one, and the other's answer to it makes the friendship.
+    assert.equal((await post(backend.port, v1(two.accountId, one.accountId), two.token)).status, 204);
+    const again = await post(backend.port, v1(two.accountId, one.accountId), two.token);
+    assert.equal(again.status, 409);
+    assert.equal(again.body.errorCode, "errors.com.epicgames.friends.friend_request_already_sent");
+    assert.equal((await post(backend.port, v1(one.accountId, two.accountId), one.token)).status, 204);
+    const duplicate = await post(backend.port, v1(one.accountId, two.accountId), one.token);
+    assert.equal(duplicate.status, 409);
+    assert.equal(duplicate.body.errorCode, "errors.com.epicgames.friends.duplicate_friendship");
+    // PUBLIC takes requests again.
+    const three = await userLogin(backend.port, "DeclineThree");
+    assert.equal((await put(backend.port, `/friends/api/v1/${two.accountId}/settings`, two.token, { acceptInvites: "PUBLIC" })).status, 200);
+    assert.equal((await post(backend.port, v1(three.accountId, two.accountId), three.token)).status, 204);
   } finally {
     backend.close();
   }

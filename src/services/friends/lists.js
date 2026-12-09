@@ -60,13 +60,32 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     res.status(204).end();
   });
 
+  // A request or the answer to one. Epic's refusals, as 12.00's UFortSocialToolkit::OnFriendInviteComplete (CL-11556442
+  // 0xFFFF800890BD5B40) sorts them into ESendFriendInviteFailureReason (0xFFFF800890BC4440): cannot_friend_blocked_account
+  // (BlockedByTarget), cannot_friend_due_to_target_settings (AutoDeclined: the other declines requests, below); the friends
+  // service's friend_request_already_sent and duplicate_friendship (OnlineSubsystemMcp's error table, 0xFFFF80088F25A670) for a
+  // request already sent and a friend already made. 🟡 Their HTTP statuses are Core's (403 and 409); the client reads the code.
   router.post([`${base}/friends/:accountId/:friendId`, `${v1}/:accountId/friends/:friendId`], requireAuth(tokens), requireOwnAccount, findOther("friendId"), (req, res) => {
     const me = req.params.accountId;
     const other = req.other.id;
     if (friends.isBlocked(me, other) || friends.isBlocked(other, me)) {
-      return sendError(res, 403, "errors.com.epicgames.friends.blocked", "One of you has blocked the other");
+      return sendError(res, 403, "errors.com.epicgames.friends.cannot_friend_blocked_account",
+        `Cannot send a friend request to ${other}: one of you has blocked the other`, [other]);
     }
     const before = friends.get(me, other);
+    if (before?.status === "ACCEPTED") {
+      return sendError(res, 409, "errors.com.epicgames.friends.duplicate_friendship", `Friendship between ${me} and ${other} already exists.`, [me, other]);
+    }
+    if (before?.direction === "OUTBOUND") {
+      return sendError(res, 409, "errors.com.epicgames.friends.friend_request_already_sent", `Friendship request has already been sent to ${other}`, [other]);
+    }
+    // The other's friend settings (12.00's social settings toggle, 0xFFFF800890BDE1A0, sends acceptInvites "PRIVATE" to
+    // decline friend requests and "PUBLIC" to take them): a new request to an account that declines them is refused. An
+    // answer to the other's own request still makes the friendship.
+    if (before?.direction !== "INBOUND" && String(friends.settings(other).acceptInvites).toUpperCase() === "PRIVATE") {
+      return sendError(res, 403, "errors.com.epicgames.friends.cannot_friend_due_to_target_settings",
+        `Cannot send a friend request to ${other} due to their settings`, [other]);
+    }
     if (friends.request(me, other)) announce(me, other, before);
     res.status(204).end();
   });
@@ -183,7 +202,7 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
   // settings with a FriendsSettings object, and the one field its reply deserializes is acceptInvites (6.22's
   // FriendSettingsMcp reads it, 0x4F82B0; the requests are built from /api/v1/`id/settings, 0x3836270). Its value is kept
   // as the client sends it: the options are the client's Social Privacy screen's, and a build must not be refused a value
-  // Epic's own service accepted. This doesn't gate friend requests yet; the endpoint is what the client was missing.
+  // Epic's own service accepted. "PRIVATE" refuses new friend requests (the request route above).
   router.get(`${v1}/:accountId/settings`, requireAuth(tokens), requireOwnAccount, (req, res) => {
     res.json(friends.settings(req.params.accountId));
   });
