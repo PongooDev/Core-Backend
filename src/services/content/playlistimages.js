@@ -453,16 +453,77 @@ const epicPlaylistImagesFrom1100 = {
   Playlist_DefaultSquad: `${tiles}/11BR_Launch_ModeTiles_Squad-1024x512-4bca2b25311bd5b8c6bd4a4aa32b2bfa2fadbf78.jpg`
 };
 const playlistImages1100Build = 9562734;
-// Chapter 2 Season 2's default modes (12.00, CL-11556442, and later; PongooDev/CoreV2#1017): Solo's Midas, Duos' Meowscles and
-// TNTina, Squads' four. No copy of these is archived: the Wayback Machine holds no page from 7 December
-// 2019 to 15 July 2020 (the CDX of fortnitecontent-website-prod07's pages/, searched 2026-12-08) and its CDX of the CDN's
-// playlistinformation/v12/ and cdn2's 12br- prefix has Season 12's LTM tiles but no launch tiles. These are the pictures the
-// reporter supplied (1000x500, and Duos 1440x1439 cut to its top 1440x720), made 1024x512 JPEGs like the 11BR tiles and named
-// after them; the hash in each name is the file's own SHA-1, not Epic's.
+// Chapter 2 Season 2's page (12.00, CL-11556442, and later; PongooDev/CoreV2#1017): a copy of Epic's Season 12 playlistinformation
+// (176 FortPlaylistInfo entries, from Playlist_Fritter_40's "The Device" to the default modes; MarvelcoCode's dump,
+// textsaver.flap.tv/lists/3fxp). Every picture it names was on Epic's CDN (fetched 2026-12-09: 200, each hash in its name the
+// file's SHA-1, Fritter's name has none). Only the playlists 12.00's paks have are here (its 351 Athena/Playlists assets, by
+// PlaylistName); those that differ from the tables above: the default modes' and Trios' 12BR_Launch tiles, the Season 11
+// reruns' 11BR tiles (Blitz, Close Encounters, Solid Gold, Siphon, Catch's Solo, Winterfest Slide's Duos, One Shot's Duos,
+// NFL Rumble), Wild West's Solo, Arsenal's 14 Days of Summer tile and the featured Creative islands'. Other playlists the page
+// names that 12.00 has but Core doesn't serve (Bounty, Blue/Purple/Full Auto, Creative play-only, ...) aren't on Core's page.
+// The page's Season 12 LTMs and events (Papaya, Infiltration, Uranium, Cobalt, Music_*, Fritter, NowPlaying, rumble_op) are
+// later 12.x builds' and aren't in 12.00's paks.
+const zoneWarsTile = (colour) => `${tiles}/10BR_ZoneWars_In-Game_ModeTile${colour}`;
+const blitzSeason11Tile = `${tiles}/11BR_In-Game_LTM_Blitz_Masked_ModeTile-1024x512-ca1788d0b956e789da358481747272e1bb64c710.jpg`;
+const closeEncountersSeason11Tile = `${tiles}/11BR_Close_EncountersMOTD_1024x512-1024x512-b8ae46224a1de0d4db833c23755f4afabffb34b9.jpg`;
+const solidGoldSeason11Tile = `${tiles}/11BR_Solid_Gold_Playlist_Tile_1025x512-1024x512-ea1253854e55ed01f3d6e012ecfa373cc1b38d37.jpg`;
+const siphonSeason11Tile = `${tiles}/11BR_LTM_Siphon_PlaylistTile-1024x512-712b3caea93ea8df09d1592c88d55913ad296526.jpg`;
 const epicPlaylistImagesFrom1200 = {
-  Playlist_DefaultSolo: `${tiles}/12BR_Launch_ModeTiles_Solo-1024x512-2e872f6354bb311098cf5f6c98df15000854ff90.jpg`,
-  Playlist_DefaultDuo: `${tiles}/12BR_Launch_ModeTiles_Duos-1024x512-3ed700f0641a850d8297ffaa748eadb2fd3a4c43.jpg`,
-  Playlist_DefaultSquad: `${tiles}/12BR_Launch_ModeTiles_Squad-1024x512-4196c4982bb89cb9eaaf17c4bab953ee5716541b.jpg`
+  Playlist_DefaultSolo: `${tiles}/12BR_Launch_ModeTiles_Solo-1024x512-460d72f663f55867b48e312ff081f7ade9566985.jpg`,
+  Playlist_DefaultDuo: `${tiles}/12BR_Launch_ModeTiles_Duos-1024x512-fc85e8eb28e7653de52038bca3f24072ffeaea53.jpg`,
+  Playlist_DefaultSquad: `${tiles}/12BR_Launch_ModeTiles_Squad-1024x512-8e48583fb4a2eed566bdccd506bcb1fc3cc2fb84.jpg`,
+  Playlist_Trios: `${tiles}/12BR_Launch_ModeTiles_Trios-1024x512-4f75aad3276f783b296fa73f20275e2deda85259.jpg`,
+  Playlist_Blitz_Solo: blitzSeason11Tile,
+  Playlist_Blitz_Duos: blitzSeason11Tile,
+  Playlist_Blitz_Squad: blitzSeason11Tile,
+  Playlist_Close_Solo: closeEncountersSeason11Tile,
+  Playlist_Close_Duos: closeEncountersSeason11Tile,
+  Playlist_Close_Squad: closeEncountersSeason11Tile,
+  Playlist_SolidGold_Solo: solidGoldSeason11Tile,
+  Playlist_SolidGold_Duos: solidGoldSeason11Tile,
+  Playlist_SolidGold_Squads: solidGoldSeason11Tile,
+  Playlist_50v50SAU: solidGoldSeason11Tile,
+  // The page names Siphon's Duo and Squad only; Playlist_Vamp_Solo keeps BR_LTM_Siphon.
+  Playlist_Vamp_Duo: siphonSeason11Tile,
+  Playlist_Vamp_Squad: siphonSeason11Tile,
+  Playlist_Toss_Solo: `${tiles}/11BR_Catch_LTM_ModeTile_1024x512-1024x512-c082fbf692a53d713da02592e9de69faeefd587c.jpg`,
+  Playlist_Slide_Duos: `${tiles}/11BR_WinterFest_Social_Slide_LTM_MOTD_1024x512-1024x512-e568425bdc8ac88c7cea6a277d0cf3f081563541.jpg`,
+  Playlist_Low_Duos: `${tiles}/11BR_In-Game_LTM_OneShot_Masked_ModeTile-1024x512-4476d00c5477ef51ab440952819296f727cc4126.jpg`,
+  Playlist_Omaha: `${tiles}/11BR_NFL_Playlist_Tile-1024x512-767f5e54a71ef1c9fbd4bfdb8c8ec3b15aac8a5e.jpg`,
+  Playlist_WW_Solo: wildWest14DaysTile,
+  Playlist_Gungame_Reverse: `${tiles}/09BR_14DoS_LTM_GunGame_ModeTile-1024x512-409bcc8860d5bd4342f61b9ce0e9f39da7e05ddf.jpg`,
+  Playlist_Creative_BeachAssault: `${tiles}/EN_CM09_BeachAssaultCreativeLTM_ContestWinner_ModeTile-1024x512-9cdeb2e0ea37179a37d3384cf73c9949d2d19546.jpg`,
+  Playlist_Creative_KaleTofu: `${tiles}/10CM_LTM_KnockTown_Playlist-1024x512-72e32b88b332b4d3ee3ee5255eff9522b660485c.jpg`,
+  Playlist_Creative_PuppyHugs: `${tiles}/09CM_In-Game_PropHunt_ModeTile-1024x512-1510311027a93a720b42ed22e711c7e478931adb.jpg`,
+  Playlist_Creative_Vigilante: `${tiles}/09BR_LTM_DowntownDrop_Screenshot_ModeTile-1024x512-d8ce0a16ae59e2a2f501813ddf540a00e60098b5.jpg`,
+  Playlist_Creative_Squad_Battle_16_A: `${tiles}/09CM_WorldCup_FeatIsland_JunkyardJuke_ModeTile-1024x512-7a2585ce248f1efa438674c368b37116dc5514de.jpg`,
+  Playlist_Creative_Squad_Battle_16_B: `${tiles}/09CM_WorldCup_FeatIsland_WorldRun_ModeTile-1024x512-34d66c90603f4e64ebd56054b889c4ec163abea5.jpg`,
+  Playlist_Creative_Squad_Battle_32_A: `${tiles}/09CM_WorldCup_FeatIsland_SkyStation_ModeTile-1024x512-a5424f9ac27626a73646c9fd158901c4c363ec0c.jpg`,
+  Playlist_Creative_ZebraWallet_A: zoneWarsTile("-1024x512-a2741f113a7178ca15d71d281dcc2b614ff90754.jpg"),
+  Playlist_Creative_ZebraWallet_D: zoneWarsTile("_Blue-1024x512-0f76af6296545de1b2d9da766e76475418bc5940.jpg"),
+  Playlist_Creative_ZebraWallet_DH: zoneWarsTile("_Blue-1024x512-0f76af6296545de1b2d9da766e76475418bc5940.jpg"),
+  Playlist_Creative_ZebraWallet_V: zoneWarsTile("_Black-1024x512-23ba95e82931361ce535a643fdac54e120254374.jpg"),
+  Playlist_Creative_ZebraWallet_Random: zoneWarsTile("_Blue-1024x512-0f76af6296545de1b2d9da766e76475418bc5940.jpg"),
+  Playlist_Creative_ZebraWallet_Random2: zoneWarsTile("_Red-1024x512-2e1c5e38b652093029befb6a86a44db844474af8.jpg")
+};
+// The same page's violators for 12.00's playlists Core serves.
+const playlistViolatorsFrom1200 = {
+  Playlist_Hover_64: "Large Team Mode",
+  Playlist_Hover_48: "Large Team Mode",
+  Playlist_Creative_Hyena_G: "COMMUNITY CREATION",
+  Playlist_Creative_KaleTofu: "COMMUNITY CREATION",
+  Playlist_Creative_Squad_Battle_16_A: "COMMUNITY CREATION",
+  Playlist_Creative_Squad_Battle_16_B: "COMMUNITY CREATION",
+  Playlist_Creative_Squad_Battle_32_A: "COMMUNITY CREATION",
+  Playlist_Creative_ZebraWallet_D: "COMMUNITY CREATION",
+  Playlist_Creative_ZebraWallet_Random: "COMMUNITY CREATION",
+  Playlist_Creative_ZebraWallet_Random2: "COMMUNITY CREATION",
+  Playlist_Creative_ZebraWallet_A: "PARTY FFA",
+  Playlist_Creative_ZebraWallet_DH: "PARTY FFA",
+  Playlist_Creative_ZebraWallet_V: "PARTY FFA",
+  Playlist_Creative_BeachAssault: "PLAYER MADE",
+  Playlist_Creative_PuppyHugs: "PLAYER MADE!",
+  Playlist_Creative_Vigilante: "PLAYER MADE!"
 };
 const playlistImages1200Build = 11556442;
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
@@ -489,6 +550,8 @@ export const playlistViolators = {
   // The 7 December 2019 page, in Spanish: "CREACIÓN DE LA COMUNIDAD". 🟡 The English words.
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
+const violatorOf = (playlistName, changelist) =>
+  (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined) ?? playlistViolators[playlistName];
 
 const defaultModes = [
   { playlistName: "Playlist_DefaultSolo", name: "Solo" },
@@ -562,7 +625,7 @@ export function playlistInformationFor(changelist, custom = {}, origin = undefin
   if (!readsPlaylistInformation(changelist)) return undefined;
   const playlists = playlistImageModes(changelist)
     .map(({ playlistName }) => ({ image: playlistImageOf(playlistName, custom, origin, changelist), playlist_name: playlistName,
-      ...(playlistViolators[playlistName] ? { violator: playlistViolators[playlistName] } : {}),
+      ...(violatorOf(playlistName, changelist) ? { violator: violatorOf(playlistName, changelist) } : {}),
       special_border: playlistBorders[playlistName] ?? "None", _type: "FortPlaylistInfo" }))
     .filter((entry) => entry.image);
   return {

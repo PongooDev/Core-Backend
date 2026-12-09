@@ -385,7 +385,16 @@ const tileFrom1000Of = { Playlist_DefaultSolo: "10BR_Launch_ModeTiles_Solo", Pla
 const tileFrom1100Of = { Playlist_DefaultSolo: "11BR_Launch_ModeTiles_Solo", Playlist_DefaultDuo: "11BR_Launch_ModeTiles_Duos", Playlist_DefaultSquad: "11BR_Launch_ModeTiles_Squad" };
 // Season 9's launch Solo tile from 9.00 (CL-6337466) to 9.41 (#478).
 const season9SoloTile = epicTile("playlistinformation/09BR_Launch_ModeTiles_Solo-1024x512-c1a38086e8c8f154d656da1f2c779f68c6191c5e.jpg");
-const expectedTile = (name, build) => (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
+// Chapter 2 Season 2's page from 12.00 (CL-11556442) on: its default modes, Trios, Season 11's reruns and the featured Creative islands.
+const tileFrom1200Of = new Set(["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad", "Playlist_Trios", "Playlist_Blitz_Solo",
+  "Playlist_Blitz_Duos", "Playlist_Blitz_Squad", "Playlist_Close_Solo", "Playlist_Close_Duos", "Playlist_Close_Squad", "Playlist_SolidGold_Solo",
+  "Playlist_SolidGold_Duos", "Playlist_SolidGold_Squads", "Playlist_50v50SAU", "Playlist_Vamp_Duo", "Playlist_Vamp_Squad", "Playlist_Toss_Solo",
+  "Playlist_Slide_Duos", "Playlist_Low_Duos", "Playlist_Omaha", "Playlist_WW_Solo", "Playlist_Gungame_Reverse", "Playlist_Creative_BeachAssault",
+  "Playlist_Creative_KaleTofu", "Playlist_Creative_PuppyHugs", "Playlist_Creative_Vigilante", "Playlist_Creative_Squad_Battle_16_A",
+  "Playlist_Creative_Squad_Battle_16_B", "Playlist_Creative_Squad_Battle_32_A", "Playlist_Creative_ZebraWallet_A", "Playlist_Creative_ZebraWallet_D",
+  "Playlist_Creative_ZebraWallet_DH", "Playlist_Creative_ZebraWallet_V", "Playlist_Creative_ZebraWallet_Random", "Playlist_Creative_ZebraWallet_Random2"]);
+const expectedTile = (name, build) => (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
+  ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 6337466 && name === "Playlist_DefaultSolo" ? season9SoloTile : undefined)
   ?? (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name];
@@ -447,7 +456,7 @@ test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, 
     const served = ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad",
       ...ltms.filter((ltm) => ltm.playlistName && hasLtm(ltm.id, build)).map((ltm) => ltm.playlistName)];
     for (const name of served) {
-      if (noEpicTile.includes(name)) {
+      if (noEpicTile.includes(name) && !(Number(build) >= 11556442 && tileFrom1200Of.has(name))) {
         assert.equal(byName.get(name), undefined, `${build} ${name}: the default picture`);
         continue;
       }
@@ -489,7 +498,7 @@ test("every tile is a picture the backend serves itself, Epic's file byte for by
       assert.equal(imageHostOf(image), null, `${build} ${name}: no outside host`);
     }
   }
-  // Each file's SHA-1 is the hash in its name (Epic's, as on its CDN; 12BR's the file's own).
+  // Each file's SHA-1 is the hash in its name (Epic's, as on its CDN).
   for (const file of files) {
     const hash = /-([0-9a-f]{40})\.(png|jpg)$/.exec(file)?.[1];
     assert.ok(hash, file);
@@ -535,4 +544,32 @@ test("Battle Lab's tile is on 11.31's and 12.00's pages; 12.00's default modes h
   // Builds before Battle Lab don't list it.
   const page1130 = playlistInformationFor("10708866").playlist_info.playlists.map((entry) => entry.playlist_name);
   assert.equal(page1130.includes("Playlist_BattleLab"), false);
+});
+
+test("12.00's page uses Epic's Season 12 playlistinformation tiles and violators; 11.50 keeps its own (#1017)", () => {
+  const page = (build) => new Map(playlistInformationFor(build).playlist_info.playlists.map((entry) => [entry.playlist_name, entry]));
+  const s12 = page("11556442");
+  const expected = {
+    Playlist_DefaultSolo: "12BR_Launch_ModeTiles_Solo-1024x512-460d72f663f55867b48e312ff081f7ade9566985.jpg",
+    Playlist_DefaultDuo: "12BR_Launch_ModeTiles_Duos-1024x512-fc85e8eb28e7653de52038bca3f24072ffeaea53.jpg",
+    Playlist_DefaultSquad: "12BR_Launch_ModeTiles_Squad-1024x512-8e48583fb4a2eed566bdccd506bcb1fc3cc2fb84.jpg",
+    Playlist_Trios: "12BR_Launch_ModeTiles_Trios-1024x512-4f75aad3276f783b296fa73f20275e2deda85259.jpg",
+    Playlist_Blitz_Squad: "11BR_In-Game_LTM_Blitz_Masked_ModeTile-1024x512-ca1788d0b956e789da358481747272e1bb64c710.jpg",
+    Playlist_Omaha: "11BR_NFL_Playlist_Tile-1024x512-767f5e54a71ef1c9fbd4bfdb8c8ec3b15aac8a5e.jpg",
+    Playlist_Vamp_Solo: "BR_LTM_Siphon-1024x512-66cb27084be50387682989b50a01dbc9e42f5a5d.jpg",
+    Playlist_Gungame_Reverse: "09BR_14DoS_LTM_GunGame_ModeTile-1024x512-409bcc8860d5bd4342f61b9ce0e9f39da7e05ddf.jpg",
+    Playlist_Creative_ZebraWallet_V: "10BR_ZoneWars_In-Game_ModeTile_Black-1024x512-23ba95e82931361ce535a643fdac54e120254374.jpg",
+    Playlist_BattleLab: "11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg"
+  };
+  for (const [name, file] of Object.entries(expected)) assert.equal(s12.get(name)?.image, `${playlistImagePath}/${file}`, name);
+  assert.equal(s12.get("Playlist_Creative_ZebraWallet_V").violator, "PARTY FFA");
+  assert.equal(s12.get("Playlist_Hover_64").violator, "Large Team Mode");
+  assert.equal(s12.get("Playlist_Creative_Hyena_G").violator, "COMMUNITY CREATION");
+  assert.equal(s12.get("Playlist_DefaultSolo").violator, undefined);
+  const s11 = page("11265652");
+  assert.match(s11.get("Playlist_DefaultSolo").image, /\/11BR_Launch_ModeTiles_Solo-/);
+  assert.match(s11.get("Playlist_Blitz_Squad").image, /\/BR04_LTM_Blitz-/);
+  assert.equal(s11.has("Playlist_Gungame_Reverse"), false);
+  assert.equal(s11.get("Playlist_Hover_64").violator, undefined);
+  assert.equal(s11.get("Playlist_Creative_Hyena_G").violator, "COMMUNITY CREATED");
 });
