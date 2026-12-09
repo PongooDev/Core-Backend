@@ -24,6 +24,20 @@ export async function startBackend(config = {}) {
       const file = path.join(dataDir, "logs", "unknown", `${build}.jsonl`);
       return fs.readFileSync(file, "utf8").trim().split("\n").map((line) => JSON.parse(line));
     },
+    // A backend restart: this one stops (its stores' pending writes land first, as a live backend's do before the next
+    // start) and a new one starts on the same data folder. Close the returned one instead of this.
+    async restart(more = {}) {
+      server.closeAllConnections();
+      server.close();
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      const kept = config.dataDir ?? dataDir;
+      const next = await startBackend({ ...config, ...more, dataDir: kept });
+      const closeNext = next.close;
+      return { ...next, dataDir: kept, close() {
+        closeNext();
+        if (!config.dataDir) fs.rmSync(kept, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      } };
+    },
     close() {
       server.closeAllConnections();
       server.close();

@@ -88,7 +88,7 @@ import { waitingRoomRoutes } from "./services/fortnite/waitingroom.js";
 import { worldRoutes } from "./services/fortnite/world.js";
 import { friendsRoutes } from "./services/friends/lists.js";
 import { userSearchRoutes } from "./services/usersearch/search.js";
-import { partyRoutes } from "./services/party/parties.js";
+import { createPartyStore, partyRoutes } from "./services/party/parties.js";
 import { lightswitchRoutes } from "./services/lightswitch/status.js";
 import { channelsRoutes } from "./services/channels/settings.js";
 import { sessionRoutes } from "./services/matchmaking/sessions.js";
@@ -146,7 +146,7 @@ export function createContext(config) {
   const customServers = () => settings.get().customMatchServers ?? [];
   // The server game modes (#227, matchmaking/server-modes.js): the modes each gameserver hosts, by its IP and game port.
   const serverModes = () => settings.get().serverGameModes ?? [];
-  const sessions = createSessionStore({ regionFallback, serverRegions, regionHostingIps, customServers, serverModes });
+  const sessions = createSessionStore({ regionFallback, serverRegions, regionHostingIps, customServers, serverModes, dataDir: config.dataDir });
   // The admin panel's tournament events (#263), whose dedicated servers and bots (#282) the matchmaking service follows.
   const tournaments = createTournamentStore(config.dataDir);
   configureShowdown(() => tournaments);
@@ -201,6 +201,8 @@ export function createContext(config) {
     primaryMissions: createPrimaryMissions(),
     heldScores: createHeldScores({ waitMs: config.earnScoreWaitMs }),
     sessions,
+    // The party service's parties, kept through a restart (services/party/parties.js).
+    parties: createPartyStore(config.dataDir),
     // config.matchmakingGatherMs (the tests') wins over the admin panel's gather time.
     matchmaker: createMatchmaker({ sessions, gatherMs: config.matchmakingGatherMs ?? (() => settings.get().matchmakingGatherSeconds * 1000),
       lateJoin: () => settings.get().lateJoin === true, regionFallback,

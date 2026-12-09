@@ -1,8 +1,10 @@
 import crypto from "node:crypto";
+import path from "node:path";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { getBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
+import { createSnapshotWriter, readJson } from "../../json-file.js";
 import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 
 // Epic's party service (/party/api/v1/{namespace}), which OnlineSubsystemMcp's FOnlinePartySystemMcpV2 uses when
@@ -61,8 +63,13 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // (MEMBER_CONNECTED). Only a connection whose join info gave an offline_ttl expires: a build that sends none keeps its members
 // until they leave or make a new party at their next login, as before.
 //
-// Parties live in memory, as they did for Epic only while their members were online: a restarted backend has none,
-// and the client makes a new one at its next login.
+// Parties are kept in the data folder (<data>/party/parties.json), as Epic's service kept them through its own restarts.
+// A backend restart closes every XMPP connection, and the client, its XMPP back, rejoins the party it was in (12.00:
+// POST .../parties/{id}/members/{own id}/join on the new connection, then MUC Party-{id}); with the party gone it got
+// party_not_found and made a new one, so a restart split every party (the live backend's log, 2026-11-24 to 12-09: all 28
+// party 404s followed a restart). A restored member whose connection gave an offline_ttl is disconnected at the start
+// (its XMPP connection went with the old backend) and expires as it would have; others stay until they leave or make a
+// new party at their next login, as before.
 
 const notificationType = (type) => `com.epicgames.social.party.notification.v0.${type}`;
 // A ping's life (Epic's service let one stand an hour).
@@ -106,9 +113,37 @@ function partyError(res, status, code, message, vars = []) {
   return sendError(res, status, `errors.com.epicgames.social.party.${code}`, message, vars);
 }
 
-export function createPartyStore() {
+// A party as kept: its namespace and former members too (not part of its JSON).
+const savedParty = (party) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers] });
+function restoredParty(saved) {
+  if (!isObject(saved) || typeof saved.id !== "string" || !Array.isArray(saved.members)) return null;
+  const { ns, formerMembers, ...party } = saved;
+  Object.defineProperty(party, "ns", { value: typeof ns === "string" ? ns : "Fortnite", enumerable: false });
+  Object.defineProperty(party, "formerMembers", { value: new Set(Array.isArray(formerMembers) ? formerMembers : []), enumerable: false });
+  return party;
+}
+
+// dataDir: where the parties are kept (above); without it (the unit tests') they live in memory only.
+export function createPartyStore(dataDir = null) {
   const parties = new Map(); // id -> party
   const pings = new Map(); // pinged account id -> [ping]
+  const file = dataDir ? path.join(dataDir, "party", "parties.json") : null;
+  if (file) {
+    let saved = null;
+    try {
+      saved = readJson(file);
+    } catch {
+      saved = null;
+    }
+    for (const entry of Array.isArray(saved?.parties) ? saved.parties : []) {
+      const party = restoredParty(entry);
+      if (party) parties.set(party.id, party);
+    }
+    for (const ping of Array.isArray(saved?.pings) ? saved.pings : []) {
+      if (isObject(ping) && typeof ping.sent_to === "string") pings.set(ping.sent_to, [...(pings.get(ping.sent_to) ?? []), ping]);
+    }
+  }
+  const writer = file ? createSnapshotWriter(file, () => ({ parties: [...parties.values()].map(savedParty), pings: [...pings.values()].flat() })) : null;
   const livePings = (accountId) => {
     const live = (pings.get(accountId) ?? []).filter((ping) => Date.parse(ping.expires_at) > Date.now());
     if (live.length) pings.set(accountId, live);
@@ -118,6 +153,9 @@ export function createPartyStore() {
   return {
     parties,
     pings,
+    // After a change: saved a moment later (dataDir).
+    changed: () => writer?.schedule(),
+    flush: () => writer?.flush(),
     pingsTo: livePings,
     pingFrom: (accountId, pingerId) => livePings(accountId).find((ping) => ping.sent_by === pingerId) ?? null,
     addPing: (ping) => pings.set(ping.sent_to, [...livePings(ping.sent_to).filter((entry) => entry.sent_by !== ping.sent_by), ping]),
@@ -225,6 +263,12 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   const captain = (req, res, next) => (captainOf(req.party)?.account_id === req.session.accountId ? next()
     : partyError(res, 403, "not_leader", `${req.session.accountId} is not the captain of party ${req.party.id}`, [req.session.accountId]));
   const auth = requireAuth(tokens);
+
+  // Every request but a GET may change a party or ping: kept once it is answered.
+  router.use(base, (req, res, next) => {
+    if (req.method !== "GET") res.on("finish", () => parties.changed?.());
+    next();
+  });
 
   router.get(`${base}/user/:accountId`, auth, own, (req, res) => {
     const party = parties.of(req.params.accountId);
@@ -335,16 +379,23 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       revision: party.revision
     });
     const ttl = connection?.offline_ttl;
-    if (!Number.isInteger(ttl)) return;
-    cancelExpiry(party, member.account_id);
+    if (Number.isInteger(ttl)) scheduleExpiry(party, member.account_id, ttl * 1000);
+  }
+
+  // The member taken out with MEMBER_EXPIRED in delayMs if all its connections are still disconnected then.
+  function scheduleExpiry(party, accountId, delayMs) {
+    cancelExpiry(party, accountId);
     const timer = setTimeout(() => {
-      expiries.delete(expiryKey(party, member.account_id));
+      expiries.delete(expiryKey(party, accountId));
       const current = parties.get(party.id);
-      const still = current && memberOf(current, member.account_id);
-      if (still && still.connections.every((entry) => entry.disconnected_at)) removeMember(current, still, "MEMBER_EXPIRED");
-    }, ttl * 1000);
+      const still = current && memberOf(current, accountId);
+      if (still && still.connections.every((entry) => entry.disconnected_at)) {
+        removeMember(current, still, "MEMBER_EXPIRED");
+        parties.changed?.();
+      }
+    }, Math.max(0, delayMs));
     timer.unref?.();
-    expiries.set(expiryKey(party, member.account_id), timer);
+    expiries.set(expiryKey(party, accountId), timer);
   }
 
   // A member's connection back: MEMBER_CONNECTED to everyone in the party, its expiry off.
@@ -380,7 +431,23 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       const { disconnected_at: _, ...connected } = expiring;
       reconnectMember(party, member, member.connections.map((entry) => (entry === expiring ? { ...connected, updated_at: now() } : entry)));
     }
+    parties.changed?.();
   });
+
+  // Parties kept from before a restart (above): a member whose connection gave an offline_ttl lost that connection with
+  // the old backend, so it is disconnected now (or keeps the rest of an expiry that was running) until its XMPP is back.
+  for (const party of [...parties.parties.values()]) {
+    for (const member of [...party.members]) {
+      const expiring = member.connections?.find((entry) => Number.isInteger(entry.offline_ttl));
+      if (!expiring || xmpp?.isOnline?.(member.account_id)) continue;
+      if (!expiring.disconnected_at) disconnectMember(party, member, expiring);
+      else {
+        const gone = Date.now() - Date.parse(expiring.disconnected_at);
+        scheduleExpiry(party, member.account_id, expiring.offline_ttl * 1000 - (Number.isFinite(gone) ? gone : 0));
+      }
+    }
+  }
+  parties.changed?.();
 
   // Leaving (one's own account) or a kick (the captain, another member's).
   router.delete(`${base}/parties/:partyId/members/:accountId`, auth, findParty, inParty, (req, res) => {

@@ -4,6 +4,9 @@ import { createSessionStore, normalizeAddress, rejoinSilenceMs, sessionJson } fr
 import { createDemand, mergeDemand } from "../src/matchmaking/demand.js";
 import { defaultEmptyServerWaitMs } from "../src/services/matchmaking/sessions.js";
 import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { certUserAgent, clientToken, del, get, openTunnel, post, request, send, startBackend, userLogin } from "./helpers.js";
 
 const base = "/fortnite/api/matchmaking/session";
@@ -803,4 +806,54 @@ test("a session whose server stopped heartbeating isn't offered for rejoin, thou
   // A heartbeat brings it back: the server was only busy.
   sessions.heartbeat(session.id);
   assert.deepEqual(sessions.rejoinable("player1").map((found) => found.id), [session.id]);
+});
+
+// A backend restart keeps the gameservers' sessions: a running server keeps its session id and goes on updating it (the
+// live backend's 404s were all sessions made before a restart).
+test("a session survives a backend restart: the server's update, heartbeat, players, stop and end still find it", async () => {
+  let backend = await startBackend();
+  try {
+    const server = await clientToken(backend.port);
+    const { token, accountId } = await userLogin(backend.port, "RestartPlayer");
+    const created = (await post(backend.port, base, server, emptyServer)).body;
+    await post(backend.port, `${base}/${created.id}/players`, server, { publicPlayers: [accountId], privatePlayers: [] });
+    const key = (await get(backend.port, `/fortnite/api/game/v2/matchmaking/account/${accountId}/session/${created.id}`, token)).body.key;
+    await post(backend.port, `${base}/${created.id}/start`, server);
+
+    backend = await backend.restart();
+
+    const update = await post(backend.port, `${base}/${created.id}`, server, { ...emptyServer, attributes: { ...emptyServer.attributes, GAMEMODE_s: "FORTPVE" } });
+    assert.equal(update.status, 200);
+    assert.equal(update.body.attributes.GAMEMODE_s, "FORTPVE");
+    assert.deepEqual(update.body.publicPlayers, [accountId]);
+    assert.equal((await post(backend.port, `${base}/${created.id}/heartbeat`, server)).status, 204);
+    assert.equal((await get(backend.port, `/fortnite/api/game/v2/matchmaking/account/${accountId}/session/${created.id}`, token)).body.key, key);
+    assert.deepEqual((await get(backend.port, `${base}/findPlayer/${accountId}`, token)).body.map((session) => session.id), [created.id]);
+    assert.equal((await post(backend.port, `${base}/${created.id}/stop`, server)).status, 204);
+    assert.equal((await del(backend.port, `${base}/${created.id}`, server)).status, 204);
+
+    backend = await backend.restart();
+    assert.equal((await post(backend.port, `${base}/${created.id}/heartbeat`, server)).status, 404);
+  } finally {
+    backend.close();
+  }
+});
+
+test("a session restored from before a restart is dropped once its server has been silent too long", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-sessions-"));
+  try {
+    const first = createSessionStore({ dataDir });
+    const kept = first.create(emptyServer, "127.0.0.1");
+    const silent = first.create({ ...emptyServer, serverPort: 7778 }, "127.0.0.1");
+    silent.lastUpdated = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    first.flush();
+    first.heartbeat(kept.id);
+    first.flush();
+    const second = createSessionStore({ dataDir });
+    assert.ok(second.get(kept.id));
+    assert.equal(second.get(silent.id), undefined);
+    assert.deepEqual(createSessionStore().list(), []);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
 });

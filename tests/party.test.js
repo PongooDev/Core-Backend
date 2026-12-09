@@ -256,3 +256,34 @@ test("INVITE_AND_FORMER lets in the invited and former members only", async () =
     backend.close();
   }
 });
+
+// A backend restart keeps the parties: the client rejoins its own party on its new XMPP connection (12.00), which used to
+// answer party_not_found and split the party.
+test("a party survives a backend restart: its members rejoin it, and a member gone for good still expires", async () => {
+  let backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["RestartCaptain", "RestartGuest"], { offline_ttl: 2 });
+    const kept = await player(backend.port, "RestartKeeper");
+    const keptParty = (await post(backend.port, `${base}/parties`, kept.token, createBody(kept.jid, "RestartKeeper"))).body;
+
+    backend = await backend.restart();
+
+    const again = await login(backend.port, one.accountId, one.token);
+    const rejoined = await post(backend.port, `${base}/parties/${party.id}/members/${one.accountId}/join`, one.token,
+      { connection: { id: again.jid, meta: {}, offline_ttl: 2 }, meta: { "urn:epic:member:dn_s": "RestartCaptain" } });
+    assert.deepEqual(rejoined.body, { status: "JOINED", party_id: party.id });
+    const restored = (await get(backend.port, `${base}/parties/${party.id}`, one.token)).body;
+    assert.equal(restored.members.find((member) => member.role === "CAPTAIN").account_id, one.accountId);
+    assert.equal(restored.meta["urn:epic:cfg:build-id_s"], "1:1:5793395");
+    // The guest never came back: out after its offline_ttl, as if its XMPP had closed on a running backend.
+    assert.equal((await notification(again.client, "MEMBER_EXPIRED")).account_id, two.accountId);
+    assert.deepEqual((await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members.map((member) => member.account_id), [one.accountId]);
+
+    // A member without an offline_ttl (builds that send none) is kept, and leaving works.
+    assert.equal((await get(backend.port, `${base}/parties/${keptParty.id}`, kept.token)).body.members.length, 1);
+    assert.equal((await request(backend.port, "DELETE", `${base}/parties/${keptParty.id}/members/${kept.accountId}`, kept.token)).status, 204);
+    again.client.close();
+  } finally {
+    backend.close();
+  }
+});

@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import path from "node:path";
+import { createSnapshotWriter, readJson } from "../json-file.js";
 import { log } from "../log.js";
 import { allowsHosting, createNetwork, isLoopback, normalizeAddress, requestAddress } from "../network.js";
 import { reservationsOf } from "./custom-servers.js";
@@ -146,9 +148,15 @@ function countOpenSlots(session) {
   session.openPrivatePlayers = Math.max(0, session.maxPrivatePlayers - session.privatePlayers.length);
 }
 
-// Game sessions the gameservers register (OnlineSubsystemMcp's /api/matchmaking/session API), kept in memory:
-// a server re-registers after a backend restart. regionFallback: whether a search for a region with no server searches
-// every region (the admin panel's setting, asked each search; Core-Backend #123). serverRegions: the admin panel's
+// Game sessions the gameservers register (OnlineSubsystemMcp's /api/matchmaking/session API). dataDir: where they are
+// kept (<data>/matchmaking/sessions.json) so a backend restart keeps them, as Epic's service kept its sessions through its
+// own restarts. A running server never registers again: it keeps its session id for the rest of its match and sends its
+// updates, heartbeats, player changes, stop and end to it (the live backend's log, 2026-11-23 to 12-09: all 243 session
+// 404s were sessions created before a restart, each server retrying its full update for the rest of the match). Without
+// dataDir (the unit tests') they live in memory only. A session restored from before a restart is still dropped once its
+// server hasn't heartbeated for staleAfterMs, so one whose server stopped while the backend was down goes.
+// regionFallback: whether a search for a region with no server searches every region (the admin panel's setting, asked
+// each search; Core-Backend #123). serverRegions: the admin panel's
 // server regions, asked each search (#142).
 // regionHostingIps and customServers (Core-Backend #227): the admin panel's, asked each search. A search finds neither a
 // session whose server's IP isn't one of its region's hosting IPs (listed after it registered) nor one on a custom
@@ -159,8 +167,23 @@ function countOpenSlots(session) {
 // matchmaking service's to place, and stays as it was.
 const battleRoyaleGameMode = "FORTATHENA";
 export function createSessionStore({ regionFallback: fallsBack = () => true, serverRegions = () => [], regionHostingIps = () => ({}), customServers = () => [],
-  serverModes = () => [] } = {}) {
+  serverModes = () => [], dataDir = null } = {}) {
   const sessions = new Map();
+  const file = dataDir ? path.join(dataDir, "matchmaking", "sessions.json") : null;
+  if (file) {
+    let saved = null;
+    try {
+      saved = readJson(file);
+    } catch {
+      saved = null;
+    }
+    for (const session of Array.isArray(saved?.sessions) ? saved.sessions : []) {
+      if (typeof session?.id !== "string" || !Array.isArray(session.publicPlayers) || !Array.isArray(session.privatePlayers)) continue;
+      sessions.set(session.id, { ...session, keys: session.keys && typeof session.keys === "object" ? session.keys : {} });
+    }
+  }
+  const writer = file ? createSnapshotWriter(file, () => ({ sessions: [...sessions.values()] })) : null;
+  const persist = () => writer?.schedule();
   const served = (region) => servedRegions(region, serverRegions());
   const hostsSaveTheWorld = (session) => session.attributes?.GAMEMODE_s === battleRoyaleGameMode
     || serverHosts(session.sourceAddress, session.serverPort, saveTheWorldPlaylist, serverModes());
@@ -169,13 +192,14 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
   // Called after every change a search can see (a session made, updated, filled, emptied, started or ended).
   const watchers = new Set();
   const changed = () => {
+    persist();
     for (const watcher of [...watchers]) watcher();
   };
 
   function live() {
     const now = Date.now();
     for (const [id, session] of sessions) {
-      if (now - Date.parse(session.lastUpdated) > staleAfterMs) sessions.delete(id);
+      if (now - Date.parse(session.lastUpdated) > staleAfterMs && sessions.delete(id)) persist();
     }
     return [...sessions.values()];
   }
@@ -279,14 +303,20 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
 
     heartbeat(id) {
       const session = this.get(id);
-      if (session) touch(session);
+      if (session) {
+        touch(session);
+        persist();
+      }
       return session;
     },
 
     // Core's: the difficulty row the session's zone is played at, world/validate's reply and then each ModifyMission.
     setZoneDifficulty(id, rowName) {
       const session = this.get(id);
-      if (session) session.zoneDifficulty = rowName;
+      if (session) {
+        session.zoneDifficulty = rowName;
+        persist();
+      }
       return session;
     },
 
@@ -294,7 +324,10 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
     // for a public match. Each match the session is given sets it again.
     setCustomKey(id, customKey) {
       const session = this.get(id);
-      if (session) session.customKey = customKey || null;
+      if (session) {
+        session.customKey = customKey || null;
+        persist();
+      }
       return session;
     },
 
@@ -363,6 +396,11 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       return results.slice(0, Number.isFinite(request?.maxResults) ? request.maxResults : results.length);
     },
 
+    // Writes a change still waiting to be saved (dataDir) now.
+    flush() {
+      writer?.flush();
+    },
+
     // listener runs after each change a search can see; the returned function stops it.
     watch(listener) {
       watchers.add(listener);
@@ -395,7 +433,10 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
     key(id, accountId) {
       const session = this.get(id);
       if (!session) return undefined;
-      session.keys[accountId] ??= crypto.randomBytes(32).toString("base64");
+      if (!session.keys[accountId]) {
+        session.keys[accountId] = crypto.randomBytes(32).toString("base64");
+        persist();
+      }
       return session.keys[accountId];
     }
   };
