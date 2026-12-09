@@ -1399,6 +1399,51 @@ function settleHiddenTokens(session) {
   }
 }
 
+// A quest the season grants everyone that counts a token's Acquire (12.00's Quest_AB_Skulldude_Grant: 18
+// Token:AthenaBattlePass_SkullDudeBundle_Token, one each step of a MissionBundle_S12_Week_* bundle, "Complete at least 18 of
+// Brutus' Briefing Challenges") was held from the season's start on Epic's servers, so it counted every one of the season's
+// tokens. A profile that did briefings before Core gave the quest or held the token (12.00's first overlays) catches up at
+// the quest login: the held bundles' completion steps reached top the token up (counted as acquired), and the quest counts
+// what is held.
+function settleSeasonGrantTokens(session) {
+  const tracker = session.profile("athena");
+  const counted = new Map();
+  for (const { itemId, item, quest } of activeQuests(tracker)) {
+    if (!isSeasonGrant(questIdOf(item))) continue;
+    for (const objective of quest.objectives) {
+      if (objective.itemEvent !== "Acquire" || typeOf(objective.item ?? "") !== "token") continue;
+      counted.set(objective.item.toLowerCase(), [...(counted.get(objective.item.toLowerCase()) ?? []), { itemId, objective }]);
+    }
+  }
+  if (!counted.size) return;
+  const heldCount = (id) => Object.values(tracker.profile.items).filter((item) => item.templateId.toLowerCase() === id)
+    .reduce((sum, item) => sum + (item.quantity ?? 0), 0);
+  const stepped = new Map();
+  for (const item of Object.values(tracker.profile.items)) {
+    const bundle = typeOf(item.templateId) === "challengebundle" && athenaChallengeBundles()?.[item.templateId.split(":")[1]?.toLowerCase()];
+    if (!bundle?.completionSteps) continue;
+    const done = item.attributes?.num_quests_completed ?? 0;
+    for (const { count, rewards } of bundle.completionSteps) {
+      if (count < 0 ? done < bundle.quests.length : done < count) continue;
+      for (const { templateId, quantity } of rewards ?? []) {
+        const id = templateId.toLowerCase();
+        if (counted.has(id)) stepped.set(id, { templateId, quantity: (stepped.get(id)?.quantity ?? 0) + (quantity ?? 1) });
+      }
+    }
+  }
+  for (const [id, { templateId, quantity }] of stepped) {
+    const held = heldCount(id);
+    if (held < quantity) acquireAthenaToken(session, templateId, quantity - held);
+  }
+  for (const [id, entries] of counted) {
+    const held = heldCount(id);
+    for (const { itemId, objective } of entries) {
+      const count = Math.min(held, objective.count) - (tracker.profile.items[itemId]?.attributes[`completion_${objective.name}`] ?? 0);
+      if (count > 0 && tracker.profile.items[itemId]?.attributes.quest_state === "Active") addProgress(session, itemId, objective, count);
+    }
+  }
+}
+
 // The hidden banners of challenges collected before they were given (above): a Claimed challenge the profile holds gives
 // the banner it names to an account that lacks it, at the quest login.
 function settleHiddenBanners(session) {
@@ -2019,6 +2064,7 @@ export function athenaQuestLogin(session) {
   settleBrokenChallenges(session);
   settleLevelObjectives(session);
   settleHiddenTokens(session);
+  settleSeasonGrantTokens(session);
   settleHeldObjectives(session);
   settleAthenaEventQuests(session);
   settleChaseRewards(session);

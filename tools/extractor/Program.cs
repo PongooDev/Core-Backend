@@ -1574,6 +1574,9 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
                     ["grantWithBundle"] = info["bGrantWithBundle"]?.GetValue<bool>() ?? unlock is "GrantWithBundle" or "RequiresBattlePass"
                 };
                 if (unlock == "RequiresBattlePass") quest["requiresBattlePass"] = true;
+                // bStartActive false: the quest is given Inactive (EFortQuestState 0) until the player picks it
+                // (ToggleQuestActiveState). 12.00 (CL 11556442): MissionBundle_S12_AB_Skulldude's Ghost and Shadow quests.
+                if (info["bStartActive"]?.GetValue<bool>() == false) quest["startActive"] = false;
                 // 7.10 (CL 4667333) adds DaysFromEventStart: a quest of an event's bundle that comes UnlockValue days after the
                 // event began (QuestBundle_14DaysOfFortnite: the first with the bundle, one more each day to the fourteenth),
                 // written as unlockType and unlockValue.

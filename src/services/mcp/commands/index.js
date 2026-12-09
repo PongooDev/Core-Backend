@@ -61,6 +61,7 @@ import { setPartyAssistQuest } from "./SetPartyAssistQuest.js";
 import { setPinnedQuests } from "./SetPinnedQuests.js";
 import { setReceiveGiftsEnabled } from "./SetReceiveGiftsEnabled.js";
 import { setRewardGraphConfig } from "./SetRewardGraphConfig.js";
+import { toggleQuestActiveState } from "./ToggleQuestActiveState.js";
 import { skipTutorial } from "./SkipTutorial.js";
 import { storageTransfer } from "./StorageTransfer.js";
 import { transmogItem } from "./TransmogItem.js";
@@ -127,7 +128,8 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   11.20 (CL-10297577) adds SetHeroCosmeticVariants, answered (SetHeroCosmeticVariants.js). Save the World's wraps need no command of
 //   their own: its heroes' cosmetics are Battle Royale's loadout while bEnableCosmeticLockerInSTW holds, which its constructor sets
 //   (0x1F1F6F0), so the locker equips them with EquipBattleRoyaleCustomization, and CampaignSlotMetadata maps the wrap slots.
-//   12.00 (CL-11556442) adds SetRewardGraphConfig, answered (SetRewardGraphConfig.js: Maya's picks, Core-Backend #503).
+//   12.00 (CL-11556442) adds SetRewardGraphConfig, answered (SetRewardGraphConfig.js: Maya's picks, Core-Backend #503), and
+//   ToggleQuestActiveState, answered (ToggleQuestActiveState.js: Brutus's Final GHOST or SHADOW Mission picked).
 //   12.00 drops EquipBattleRoyaleCustomization and SetBattleRoyaleBanner: its locker sends SetCosmeticLockerSlot(s),
 //   SetCosmeticLockerBanner, SetCosmeticLockerName and SetActiveLoadoutIndex on the CosmeticLocker item the athena stat
 //   loadouts names, answered (CosmeticLocker.js, CoreV2 #1002).
@@ -227,6 +229,7 @@ export const clientCommands = {
   SlotItemInCollectionBook: slotItemInCollectionBook,
   StartExpedition: startExpeditionCommand,
   StorageTransfer: storageTransfer,
+  ToggleQuestActiveState: toggleQuestActiveState,
   TransmogItem: transmogItem,
   UnassignAllSquads: unassignAllSquads,
   UnslotItemFromCollectionBook: unslotItemFromCollectionBook,

@@ -9,7 +9,7 @@ import { eventDaysOf } from "../src/events/fourteendays.js";
 import { athenaObjectiveStat, athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, grantAthenaQuest, punchCardTemplateId, recordMatchProgress, seasonRewardFunctions } from "../src/profiles/athena.js";
-import { configureChallenges } from "../src/profiles/challenges.js";
+import { configureChallenges, toggleQuestActiveState } from "../src/profiles/challenges.js";
 import { advanceObjective, claimQuest, skipTutorial } from "../src/profiles/progress.js";
 import { unlockRewardNode } from "../src/profiles/rewardgraphs.js";
 import { buyBattlePass, giveSeasonReward } from "../src/profiles/seasons.js";
@@ -111,8 +111,11 @@ test("12.00's missions: a challenge's XP, the weekly and Brutus's tokens; 18 of 
     giveSeasonReward(session, { templateId: "Token:athenabattlepass_skulldudebundle_token", quantity: 17 }, seasonRewardFunctions());
     assert.equal(questState(session, "quest_ab_skulldude_grant"), "Claimed");
     assert.deepEqual(scheduleBundles(session, "season12_abchallenges_schedule"), ["missionbundle_s12_superlevel", "missionbundle_s12_ab_skulldude"]);
+    // His Final GHOST and SHADOW Missions (bStartActive false) wait Inactive for the player's pick.
+    assert.equal(questState(session, "quest_ab_skulldude_ego"), "Inactive");
+    assert.equal(questState(session, "quest_ab_skulldude_alter"), "Inactive");
+    toggleQuestActiveState(session, [held(session, "Quest:quest_ab_skulldude_ego")[0]]);
     assert.equal(questState(session, "quest_ab_skulldude_ego"), "Active");
-    assert.equal(questState(session, "quest_ab_skulldude_alter"), "Active");
     // Brutus (a Battle Pass tier) owned, his Ghost style goes on his item.
     seasonRewardFunctions().grantCosmetic(session, "AthenaCharacter:cid_692_athena_commando_m_henchmantough");
     finish(session, "quest_ab_skulldude_ego");
@@ -121,6 +124,82 @@ test("12.00's missions: a challenge's XP, the weekly and Brutus's tokens; 18 of 
     assert.equal(held(session, "ChallengeBundle:missionbundle_s12_ab_midas"), undefined);
     athenaQuestLogin(session);
     assert.ok(held(session, "ChallengeBundle:missionbundle_s12_ab_skulldude"), "an earned bundle stays");
+  });
+});
+
+// Brutus's bundle earned: his 18 tokens given as the weekly missions' steps would.
+const earnBrutusBundle = (session) => {
+  athenaQuestLogin(session);
+  giveSeasonReward(session, { templateId: "Token:athenabattlepass_skulldudebundle_token", quantity: 18 }, seasonRewardFunctions());
+  return { ego: held(session, "Quest:quest_ab_skulldude_ego")[0], alter: held(session, "Quest:quest_ab_skulldude_alter")[0] };
+};
+
+test("12.00's Final GHOST or SHADOW Mission: ToggleQuestActiveState picks one, changes it, and a done one ends the choice", () => {
+  withSession((session) => {
+    const { ego, alter } = earnBrutusBundle(session);
+    assert.deepEqual([questState(session, "quest_ab_skulldude_ego"), questState(session, "quest_ab_skulldude_alter")], ["Inactive", "Inactive"]);
+    // An Inactive mission doesn't advance from the match's report.
+    finish(session, "quest_ab_skulldude_alter");
+    assert.equal(questState(session, "quest_ab_skulldude_alter"), "Inactive");
+    assert.deepEqual(toggleQuestActiveState(session, ["Quest:quest_ab_skulldude_alter"]), []);
+    assert.deepEqual([questState(session, "quest_ab_skulldude_ego"), questState(session, "quest_ab_skulldude_alter")], ["Inactive", "Active"]);
+    // Changing the final mission: the other one picked makes this one Inactive, whether the request names one or both.
+    toggleQuestActiveState(session, [ego]);
+    assert.deepEqual([questState(session, "quest_ab_skulldude_ego"), questState(session, "quest_ab_skulldude_alter")], ["Active", "Inactive"]);
+    toggleQuestActiveState(session, [ego, alter]);
+    assert.deepEqual([questState(session, "quest_ab_skulldude_ego"), questState(session, "quest_ab_skulldude_alter")], ["Inactive", "Active"]);
+    assert.deepEqual(toggleQuestActiveState(session, ["not-a-quest"]), ["not-a-quest"]);
+    seasonRewardFunctions().grantCosmetic(session, "AthenaCharacter:cid_692_athena_commando_m_henchmantough");
+    finish(session, "quest_ab_skulldude_alter");
+    assert.ok(ownsToken(session, "CosmeticVariantToken:vtid_507_henchmantough_stylec"), "Brutus's Shadow style");
+    toggleQuestActiveState(session, [ego]);
+    assert.equal(questState(session, "quest_ab_skulldude_ego"), "Inactive", "the other mission stays closed once one is done");
+    assert.equal(ownsToken(session, "CosmeticVariantToken:vtid_506_henchmantough_styleb"), false);
+  });
+});
+
+test("12.00's ToggleQuestActiveState command: item ids or templates, item_not_found for an id that names no quest", () => {
+  withSession((session) => {
+    const { ego } = earnBrutusBundle(session);
+    const run = (questIds) => clientCommands.ToggleQuestActiveState({ req: { body: { questIds } }, session, profileId: "athena" });
+    run([ego]);
+    assert.equal(questState(session, "quest_ab_skulldude_ego"), "Active");
+    run(["Quest:quest_ab_skulldude_alter"]);
+    assert.deepEqual([questState(session, "quest_ab_skulldude_ego"), questState(session, "quest_ab_skulldude_alter")], ["Inactive", "Active"]);
+    assert.throws(() => run(["missing-quest"]), (error) => error.errorCode === "errors.com.epicgames.fortnite.item_not_found");
+    assert.equal(questState(session, "quest_ab_skulldude_alter"), "Active");
+  });
+});
+
+test("12.00: Brutus's missions given Active before startActive go Inactive at the quest login; a picked one stays", () => {
+  withSession((session) => {
+    const { ego, alter } = earnBrutusBundle(session);
+    const tracker = session.profile("athena");
+    for (const id of [ego, alter]) tracker.setItemAttribute(id, "quest_state", "Active");
+    athenaQuestLogin(session);
+    assert.deepEqual([questState(session, "quest_ab_skulldude_ego"), questState(session, "quest_ab_skulldude_alter")], ["Inactive", "Inactive"]);
+    toggleQuestActiveState(session, [ego]);
+    athenaQuestLogin(session);
+    assert.deepEqual([questState(session, "quest_ab_skulldude_ego"), questState(session, "quest_ab_skulldude_alter")], ["Active", "Inactive"]);
+  });
+});
+
+test("12.00: briefings done before the grant quest or its token was held count at the quest login", () => {
+  withSession((session) => {
+    athenaQuestLogin(session);
+    const tracker = session.profile("athena");
+    // 18 of Brutus's tokens held before the quest counted them, and a week's ten briefings done with no token given.
+    const [grantId] = held(session, "Quest:quest_ab_skulldude_grant");
+    tracker.removeItem(grantId);
+    giveSeasonReward(session, { templateId: "Token:athenabattlepass_skulldudebundle_token", quantity: 8 }, seasonRewardFunctions());
+    const [weekId] = held(session, "ChallengeBundle:missionbundle_s12_week_01");
+    tracker.setItemAttribute(weekId, "num_quests_completed", 10);
+    athenaQuestLogin(session);
+    assert.equal(held(session, "Token:athenabattlepass_skulldudebundle_token")[1].quantity, 10, "the week's ten steps' tokens");
+    assert.equal(held(session, "Quest:quest_ab_skulldude_grant")[1].attributes.completion_season12_cumulative_skulldude_token, 10);
+    giveSeasonReward(session, { templateId: "Token:athenabattlepass_skulldudebundle_token", quantity: 8 }, seasonRewardFunctions());
+    assert.equal(questState(session, "quest_ab_skulldude_grant"), "Claimed");
+    assert.ok(held(session, "ChallengeBundle:missionbundle_s12_ab_skulldude"), "his Final Mission bundle");
   });
 });
 

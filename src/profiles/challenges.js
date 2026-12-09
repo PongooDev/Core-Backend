@@ -480,6 +480,7 @@ function grantBundle(session, scheduleItemId, bundleId, athena) {
     }
     const questItemId = athena.grantAthenaQuest(tracker, quest);
     if (!questItemId) continue;
+    if (entry.startActive === false) tracker.setItemAttribute(questItemId, "quest_state", "Inactive");
     tracker.setItemAttribute(questItemId, "challenge_bundle_id", bundleItemId);
     tracker.setItemAttribute(questItemId, "challenge_linked_quest_given", "");
     tracker.setItemAttribute(questItemId, "challenge_linked_quest_parent", "");
@@ -522,6 +523,7 @@ function topUpBundle(session, bundleItemId, bundleId, athena) {
     }
     const questItemId = athena.grantAthenaQuest(tracker, quest);
     if (!questItemId) continue;
+    if (entry.startActive === false) tracker.setItemAttribute(questItemId, "quest_state", "Inactive");
     tracker.setItemAttribute(questItemId, "challenge_bundle_id", bundleItemId);
     tracker.setItemAttribute(questItemId, "challenge_linked_quest_given", "");
     tracker.setItemAttribute(questItemId, "challenge_linked_quest_parent", "");
@@ -604,6 +606,7 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
   mergeDuplicateQuests(session);
   settleCareerTokens(session);
   settleUnearnedBundles(session);
+  settleChoiceQuests(session);
   linkStagedQuests(session, athena);
   const plan = weekPlan(now);
   const eventOpen = (scheduleId, bundle) => eventPlan(scheduleId, now).parts.find((part) => part.bundle === bundle)?.unlocked === true;
@@ -623,6 +626,72 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
     }
     if (granted.length !== (item.attributes.granted_bundles ?? []).length) tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted);
   }
+}
+
+// A bundle's quests marked bStartActive false (athena.json startActive: false) are a choice: given Inactive (EFortQuestState
+// 0), and the player makes one Active. 12.00 (CL-11556442): MissionBundle_S12_AB_Skulldude, Brutus's Final GHOST Mission
+// (quest_AB_skulldude_ego, his Stage2 style) and Final SHADOW Mission (quest_AB_skulldude_alter, Stage3); the client's
+// faction screen (USpatialMissionActivation, Button_ActivateMission) asks for one with ToggleQuestActiveState, and
+// "Change the final mission" for the other. CID_692 is VariantUnlockType ExclusiveChoice: one of the two styles.
+const choiceQuestsOf = (profile, bundleItemId) => {
+  const bundleItem = profile.items[bundleItemId];
+  const bundle = bundleItem && athenaChallengeBundles()[idOf(bundleItem.templateId)];
+  const choices = new Set((bundle?.quests ?? []).filter((entry) => entry.startActive === false).map(({ quest }) => quest));
+  return (bundleItem?.attributes.grantedquestinstanceids ?? []).filter((id) => choices.has(idOf(profile.items[id]?.templateId)));
+};
+const doneStates = ["Completed", "Claimed"];
+
+// The choice's quests a bundle gave Active before Core knew startActive (all of them Active, none done) go back to Inactive.
+function settleChoiceQuests(session) {
+  const tracker = session.profile("athena");
+  for (const [bundleItemId, item] of heldOf(tracker.profile, "challengebundle")) {
+    const choices = choiceQuestsOf(tracker.profile, bundleItemId);
+    if (choices.length < 2 || !choices.every((id) => tracker.profile.items[id].attributes.quest_state === "Active")) continue;
+    for (const id of choices) tracker.setItemAttribute(id, "quest_state", "Inactive");
+    log("Battle Royale", `${session.accountId}: ${idOf(item.templateId)}'s ${choices.length} choice quests are Inactive until one is picked`);
+  }
+}
+
+// 12.00's UFortMcpProfileAthena::ToggleQuestActiveState {questIds} (the 12.00 SDK's FortMcpProfileAthena_ToggleQuestActiveState):
+// each quest named, an athena quest item id (or its Quest:<id> template), goes Active if Inactive and Inactive if Active; a
+// done one stays. The state is read before any change, so a request naming both quests of a choice swaps them. 🟡 Core's,
+// the client's call site wasn't traced: a quest of a choice made Active makes the choice's other Active quests Inactive,
+// and none is made Active once another of its choice is done (ExclusiveChoice). Returns the unknown ids.
+export function toggleQuestActiveState(session, questIds) {
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  const resolve = (id) => {
+    if (Object.hasOwn(profile.items, id) && typeOf(profile.items[id].templateId) === "quest") return id;
+    const questId = String(id).includes(":") ? (typeOf(id) === "quest" ? idOf(id) : null) : String(id).toLowerCase();
+    return questId ? heldQuest(profile, questId)?.[0] ?? null : null;
+  };
+  const resolved = questIds.map((id) => [id, resolve(id)]);
+  const missing = resolved.filter(([, itemId]) => !itemId).map(([id]) => id);
+  if (missing.length) return missing;
+  const targets = new Map();
+  for (const [, itemId] of resolved) {
+    const state = profile.items[itemId].attributes.quest_state;
+    if (state === "Active") targets.set(itemId, "Inactive");
+    else if (state === "Inactive") targets.set(itemId, "Active");
+  }
+  for (const [itemId, state] of targets) {
+    if (state !== "Active") continue;
+    const bundleItemId = profile.items[itemId].attributes.challenge_bundle_id;
+    const siblings = choiceQuestsOf(profile, bundleItemId).filter((id) => id !== itemId);
+    if (siblings.some((id) => doneStates.includes(profile.items[id].attributes.quest_state))) {
+      targets.delete(itemId);
+      continue;
+    }
+    for (const id of siblings) if (profile.items[id].attributes.quest_state === "Active") targets.set(id, "Inactive");
+  }
+  const now = new Date().toISOString();
+  for (const [itemId, state] of targets) {
+    if (profile.items[itemId].attributes.quest_state === state) continue;
+    tracker.setItemAttribute(itemId, "quest_state", state);
+    tracker.setItemAttribute(itemId, "last_state_change_time", now);
+    log("Battle Royale", `${session.accountId}: ${idOf(profile.items[itemId].templateId)} is ${state}`);
+  }
+  return [];
 }
 
 // A quest's ChallengeBundle:<id> reward (athena.js claimAthenaQuest, a Manually bundle above): the bundle, once, in the held

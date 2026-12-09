@@ -166,11 +166,13 @@
       "quests": [
         {
           "grantWithBundle": true,
-          "quest": "quest_ab_skulldude_alter"
+          "quest": "quest_ab_skulldude_alter",
+          "startActive": false
         },
         {
           "grantWithBundle": true,
-          "quest": "quest_ab_skulldude_ego"
+          "quest": "quest_ab_skulldude_ego",
+          "startActive": false
         }
       ],
       "visualStyle": ""
