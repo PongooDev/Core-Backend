@@ -83,6 +83,12 @@ export function setUpFounders(session) {
 // Umbrella instead of the Glider and The Umbrella (Core-Backend #84, profiles/athena.js).
 export const ownsSaveTheWorld = (profile) => foundersEditionOf(profile) >= 1 || Boolean(findItem(profile, campaignAccessToken));
 
+// Founders chat's gate: the Founder's pack's own Token:founderchatunlock (a hidden reward of foundersquest_getrewards_2_3),
+// which 6.20's and 12.00's UFortChatManager look for in common_core before asking for rooms, or Save the World owned
+// (a founder's pack or campaign access: Core's accounts can be given those without the founders quests).
+export const founderChatUnlockToken = "Token:founderchatunlock";
+export const hasFounderChat = (profile) => ownsSaveTheWorld(profile) || Boolean(findItem(profile, founderChatUnlockToken));
+
 // The highest edition whose token the account holds (0 for none).
 export function foundersEditionOf(profile) {
   return Math.max(0, ...foundersEditions.filter(({ token }) => findItem(profile, token)).map(({ edition }) => edition));

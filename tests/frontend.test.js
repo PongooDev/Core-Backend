@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { openSession } from "../src/profiles/session.js";
+import { grant } from "../src/profiles/progress.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 test("frontend requests answer in the shapes the Cert client parses", async () => {
@@ -61,6 +64,30 @@ test("GetMcpTimeForLogin returns the server time as the primary notification", a
     const quests = await post(backend.port, path("ClientQuestLogin"), token, {});
     assert.equal(quests.status, 200);
     assert.equal(quests.body.notifications, undefined);
+  } finally {
+    backend.close();
+  }
+});
+
+// Founders chat is a founder's: with the admin panel's founders access off, an account without Save the World gets no
+// Founders room (bHasFounderChat false; 7.00+'s answer bNeedsPaidAccessForFounderChat, which 12.00's chat manager shows
+// as "requires founder tier upgrade"), and one holding the founder's Token:founderchatunlock does.
+test("only a founder is given the Founders chat room", async () => {
+  const backend = await startBackend({ defaultFoundersAccess: false });
+  try {
+    const { token, accountId } = await userLogin(backend.port, "NotAFounder");
+    const old = await post(backend.port, `/fortnite/api/game/v2/chat/${accountId}/recommendGeneralChatRooms/pc`, token, {});
+    assert.deepEqual([old.body.founderChatRooms, old.body.bHasFounderChat], [[], false]);
+    const reserved = await post(backend.port, `/fortnite/api/game/v2/chat/${accountId}/reserveGeneralChatRooms/Athena/pc`, token, {});
+    assert.deepEqual([reserved.body.founderChatRooms, reserved.body.bNeedsPaidAccessForFounderChat, reserved.body.bIsFounderChatDisabled],
+      [[], true, false]);
+    assert.equal(reserved.body.globalChatRooms[0].roomName, "GlobalBattleRoyale");
+
+    const session = openSession(createProfileStore(backend.dataDir), accountId);
+    grant(session, "Token:founderchatunlock", 1);
+    session.commit();
+    const founder = await post(backend.port, `/fortnite/api/game/v2/chat/${accountId}/reserveGeneralChatRooms/Campaign/pc`, token, {});
+    assert.deepEqual([founder.body.founderChatRooms.map(({ roomName }) => roomName), founder.body.bNeedsPaidAccessForFounderChat], [["Founders"], false]);
   } finally {
     backend.close();
   }

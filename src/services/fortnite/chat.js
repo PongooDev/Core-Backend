@@ -1,5 +1,6 @@
 import express from "express";
 import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
+import { hasFounderChat } from "../../profiles/founders.js";
 
 // General chat (UFortOnlineAccount, sub_692330): with bShouldJoinGlobalChat (DefaultGame.ini) the client joins one of
 // elderChatRooms as its "Global" tab, and with bShouldJoinFounderChat plus bHasFounderChat one of founderChatRooms
@@ -29,18 +30,24 @@ async function afterGlobalRoomLeft(xmpp, accountId) {
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 }
 
-export function chatRoutes({ tokens, xmpp }) {
+export function chatRoutes({ tokens, xmpp, profiles }) {
   const router = express.Router();
   const room = (roomName) => ({ roomName, currentMembersCount: xmpp.roomOccupants(roomName), maxMembersCount });
+  // Founders chat is a founder's (Save the World's pack holders'): with the admin panel's founders access on (its
+  // default) every account is one (profiles/founders.js); otherwise the account's own profile says.
+  const isFounder = (accountId) => profiles?.settings?.ownsSaveTheWorld?.(accountId) === true
+    || (Boolean(profiles?.exists(accountId, "profile0")) && hasFounderChat(profiles.load(accountId, "profile0")));
 
-  // Everyone who played this build was a founder (it was paid early access), so everyone gets the founders room too.
+  // Everyone who played the 1.x builds before Battle Royale bought a founder's pack (paid early access); a Core account
+  // without one gets no founders room (bHasFounderChat false), as Epic's answer to a Battle Royale-only account.
   router.post("/fortnite/api/game/v2/chat/:accountId/recommendGeneralChatRooms/:platform", requireAuth(tokens), requireOwnAccount, async (req, res) => {
     await afterGlobalRoomLeft(xmpp, req.params.accountId);
+    const founder = isFounder(req.params.accountId);
     res.json({
       elderChatRooms: [room(generalChatRooms.global)],
-      founderChatRooms: [room(generalChatRooms.founders)],
+      founderChatRooms: founder ? [room(generalChatRooms.founders)] : [],
       bIsElder: false,
-      bHasFounderChat: true
+      bHasFounderChat: founder
     });
   });
 
@@ -61,15 +68,20 @@ export function chatRoutes({ tokens, xmpp }) {
   // from its exe (its strings against 6.31's). Its answer, FGeneralChatReturn (7.00's SDK: GlobalChatRooms and
   // FounderChatRooms of FGeneralChatRoom {RoomName, CurrentMembersCount, MaxMembersCount, PublicFacingShardName} and the
   // five flags), is the one below, so both names get it. Without it 7.00's Global and Founders tabs were never given a room.
+  // A non-founder is answered no Founders room and bNeedsPaidAccessForFounderChat: 12.00's HandleReserveChatRoomsComplete
+  // (0x...90AA1A40) then disables the tab with reason 3, "NOT joinining Founder chat, requires founder tier upgrade"
+  // ("Purchase required to access founder chat."), where an empty list with bIsFounderChatDisabled would read as the
+  // backend having founder chat switched off.
   const generalChatRoomsOfSubGame = async (req, res) => {
     await afterGlobalRoomLeft(xmpp, req.params.accountId);
     const athena = req.params.subGame.toLowerCase() === "athena";
     const shard = (roomName) => ({ ...room(roomName), publicFacingShardName: "" });
+    const founder = isFounder(req.params.accountId);
     res.json({
       globalChatRooms: [shard(athena ? generalChatRooms.athena : generalChatRooms.global)],
-      founderChatRooms: [shard(generalChatRooms.founders)],
+      founderChatRooms: founder ? [shard(generalChatRooms.founders)] : [],
       bNeedsPaidAccessForGlobalChat: false,
-      bNeedsPaidAccessForFounderChat: false,
+      bNeedsPaidAccessForFounderChat: !founder,
       bIsGlobalChatDisabled: false,
       bIsFounderChatDisabled: false,
       bIsSubGameGlobalChatDisabled: false
