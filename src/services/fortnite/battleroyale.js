@@ -16,7 +16,7 @@ import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
 import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, superchargeXp,
   umbrellaTypeOf } from "../../profiles/athena.js";
 import { lootEntry } from "../../profiles/items.js";
-import { boostedMatchXp, inProfileSeason, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
+import { boostedMatchXp, inProfileSeason, matchXpBoosts, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
 import { grant } from "../../profiles/progress.js";
 import { openSession } from "../../profiles/session.js";
 import { rewardModes } from "../../settings/store.js";
@@ -167,10 +167,12 @@ function progressOf(session) {
 // whose Quantity is that source's XP line; a group without one is passed over. So a build before 1.11 is answered no
 // groups, as before Core-Backend #373: neither the XP groups nor the umbrellas' FirstWin group are anything it shows.
 const firstAwardGroupsBuild = 3807424;
+// EAthenaMatchXpMultiplierSource (3.0 to 12.10 SDKs): BattlePassSelf 1, BattlePassFriends 2.
 const selfMultiplierSource = 1;
-function rewardResult(session, accountId, before, awards, seasonXp, items = []) {
+const friendsMultiplierSource = 2;
+function rewardResult(session, accountId, before, awards, seasonXp, items = [], withFriends = false) {
   const after = progressOf(session);
-  const boost = athenaSeason() ? session.profile("athena").profile.stats.attributes.season_match_boost ?? 0 : 0;
+  const boosts = matchXpBoosts(session, withFriends);
   const groups = Number(currentBuild()) >= firstAwardGroupsBuild;
   const rewards = groups ? awards.map(({ rewardSource, xp }) => ({ rewardSource, score: xp, seasonXp: xp, bookXp: 0 })) : [];
   // FirstWin is the build's own number for it: 6 before 5.0, 8 from 5.0 (profiles/athena.js rewardSources).
@@ -182,7 +184,8 @@ function rewardResult(session, accountId, before, awards, seasonXp, items = []) 
     totalSeasonXpGained: seasonXp,
     totalBookXpGained: Math.max(0, after.stars - before.stars),
     prePenaltySeasonXpGained: seasonXp,
-    xpMultipliers: boost > 0 ? [{ source: selfMultiplierSource, amount: boost }] : [],
+    xpMultipliers: [{ source: selfMultiplierSource, amount: boosts.self }, { source: friendsMultiplierSource, amount: boosts.friends }]
+      .filter(({ amount }) => amount > 0),
     rewards
   };
 }
@@ -250,7 +253,8 @@ export function battleRoyaleRoutes(context) {
     if (namesAthenaBuild() || !session.hasProfile("athena")) return seasonNumber();
     return profileSeason(session.profile("athena").profile);
   };
-  // The player's friends in their squad, for 2.2's "Play matches with a friend" (profiles/athena.js): the report names no
+  // The player's friends in their squad, for 2.2's "Play matches with a friend" (profiles/athena.js) and the Battle Pass's
+  // friend XP boost (profiles/seasons.js matchXpBoosts; 🟡 Epic's "playing with friends" read as a friend on the squad): the report names no
   // teams, but a team's players share its place (CoreV2 gives those who left before it was out the team's), so in a
   // playlist of teams, the others of the report with the player's place are their squad (🟡).
   const soloPlaylist = 2;
@@ -349,14 +353,15 @@ export function battleRoyaleRoutes(context) {
         // The match's XP and challenges count in its build's season, whichever lobby opened the profile last.
         takeUpSeason(session);
         const before = progressOf(session);
-        recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends: squadFriendsOf(playlistId, results, result.accountId, place),
+        const squadFriends = squadFriendsOf(playlistId, results, result.accountId, place);
+        recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends,
           side: sideOf(result), maxTeamSize: teamsOfPlaylist(playlistId, currentBuild())?.maxTeamSize ?? null });
         const supercharged = superchargedXpOf(session);
         // A once-a-day medal the account already has today (the First Match medal) gives nothing again.
         const onceADay = takeOutTodaysOnceADayAccolades(session, accolades);
         if (onceADay.xp) log("Battle Royale", `${result.accountId} already has today's once-a-day accolades: ${onceADay.xp} XP left out`);
         const earnedXp = Math.max(matchEarnedXp - Math.floor(onceADay.xp * bpMultiplier), 0);
-        // 1.11's Battle Pass adds its match XP boost (profiles/seasons.js).
+        // 1.11's Battle Pass adds its match XP boost, and its friend boost when the squad held a friend (profiles/seasons.js).
         const punchCard = punchMedals(session, onceADay.accolades);
         if (punchCard.punched.length) log("Battle Royale", `${result.accountId} punched ${punchCard.punched.join(", ")} on the daily punch card: ${punchCard.xp} XP, ${punchCard.restedXp} rested XP`);
         // 11.00's Supercharged XP (profiles/athena.js superchargeXp) boosts the match's XP, then the medals', from what the
@@ -364,7 +369,7 @@ export function battleRoyaleRoutes(context) {
         const [matchBonus, medalBonus] = superchargeXp(session, [earnedXp, punchCard.xp], supercharged);
         if (matchBonus + medalBonus) log("Battle Royale", `${result.accountId} used ${matchBonus + medalBonus} Supercharged XP`);
         const medalXp = punchCard.xp + medalBonus;
-        const seasonXp = boostedMatchXp(session, earnedXp) + matchBonus + medalXp;
+        const seasonXp = boostedMatchXp(session, earnedXp, squadFriends > 0) + matchBonus + medalXp;
         addSeasonXp(session, seasonXp);
         // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373); a playlist
         // in a default's place (Fortnitemares, the Ice Storm: events/ltms.js takesDefaultsPlace, #464) gives them too.
@@ -372,7 +377,7 @@ export function battleRoyaleRoutes(context) {
         const sources = rewardSources();
         const awards = accoladeXp === null ? matchXpAwards(playlistId, { place, kills, secondsAlive })
           : [{ rewardSource: sources.MatchXP ?? sources.Medals, xp: seasonXp - medalXp }, { rewardSource: sources.Medals, xp: medalXp }].filter(({ xp }) => xp > 0);
-        answer = rewardResult(session, result.accountId, before, awards, seasonXp, victory);
+        answer = rewardResult(session, result.accountId, before, awards, seasonXp, victory, squadFriends > 0);
       };
       if (session.hasProfile("athena")) {
         if (build) inBuild(build, progress);

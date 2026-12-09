@@ -258,13 +258,24 @@ test("2.2's \"Play matches with a friend\" counts a match whose squad had a frie
       await profileOf(backend.port, player, "athena", v22);
       const session = openSession(createProfileStore(dataDir), player.accountId);
       inBuild(v22, () => grantAthenaQuest(session.profile("athena"), "athenadaily_friend"));
+      // The Battle Pass's boosts: 50% match XP, 10% more when playing with friends.
+      Object.assign(session.profile("athena").profile.stats.attributes, { season_match_boost: 50, season_friend_match_boost: 10 });
       session.commit();
     }
     const dedicated = await dedicatedServerToken(backend.port);
     // A duo: one and two together (second), three with someone not their friend (fifth).
-    assert.equal((await as(v22, backend.port, "POST", "/fortnite/api/game/v2/battleroyale/recordresults", dedicated, { playlistId: 10, matchId: "build22-friends",
+    const recorded = await as(v22, backend.port, "POST", "/fortnite/api/game/v2/battleroyale/recordresults", dedicated, { playlistId: 10, matchId: "build22-friends",
       results: [{ accountId: one.accountId, place: 2, kills: 0, secondsAlive: 900 }, { accountId: two.accountId, place: 2, kills: 0, secondsAlive: 900 },
-        { accountId: three.accountId, place: 5, kills: 0, secondsAlive: 600 }] })).status, 200);
+        { accountId: three.accountId, place: 5, kills: 0, secondsAlive: 600 }] });
+    assert.equal(recorded.status, 200);
+    // The friend boost counts only with a friend on the squad, as its own "Friend Bonus" line (BattlePassFriends, 2); the
+    // two boosts add up.
+    const resultOf = (player) => recorded.body.results.find((result) => result.accountId === player.accountId);
+    const baseXp = (result) => result.rewards.reduce((sum, { score }) => sum + score, 0);
+    assert.deepEqual(resultOf(one).xpMultipliers, [{ source: 1, amount: 50 }, { source: 2, amount: 10 }]);
+    assert.equal(resultOf(one).totalSeasonXpGained, Math.floor(baseXp(resultOf(one)) * 1.6));
+    assert.deepEqual(resultOf(three).xpMultipliers, [{ source: 1, amount: 50 }]);
+    assert.equal(resultOf(three).totalSeasonXpGained, Math.floor(baseXp(resultOf(three)) * 1.5));
     const friendQuest = async (player) => Object.values((await profileOf(backend.port, player, "athena", v22)).items)
       .find((item) => item.templateId === "Quest:athenadaily_friend");
     assert.equal((await friendQuest(one)).attributes.quest_state, "Completed");

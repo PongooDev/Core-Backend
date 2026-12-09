@@ -777,9 +777,21 @@ export function buyTiers(session, count, athena) {
   return settleSeasonRewards(session, athena, { giftBox: false });
 }
 
-// A match's season XP with the Battle Pass's match XP boost (season_match_boost percent) in a season that has one.
-export function boostedMatchXp(session, xp) {
-  if (!athenaSeason()) return xp;
-  const boost = session.profile("athena").profile.stats.attributes.season_match_boost ?? 0;
-  return Math.floor(xp * (1 + Math.max(0, boost) / 100));
+// The Battle Pass's match XP boosts (percent) a match gets, in a season that has them: season_match_boost always, and
+// season_friend_match_boost when the player played with a friend. The friend boost is the player's own: 12.10's
+// AthenaSeasonFriendXpBoost token "Grants a boost to the amount of match XP you receive when playing with friends this
+// season", AthenaSeasonMergedXpBoosts "50% boost to your match XP / 60% boost to match XP when playing with friends".
+// 🟡 The two add up: the end-of-match screen gives each its own line (EAthenaMatchXpMultiplierSource BattlePassSelf 1,
+// BattlePassFriends 2: "Battle Pass Bonus ({percent}%)", "Friend Bonus ({percent}%)", 12.00 0x...9054A360), each its
+// percent's share of the boosted XP (GetXpRewards, 4.1 0xA95DB0), so neither is applied on top of the other.
+export function matchXpBoosts(session, withFriends = false) {
+  if (!athenaSeason()) return { self: 0, friends: 0 };
+  const { season_match_boost: self = 0, season_friend_match_boost: friends = 0 } = session.profile("athena").profile.stats.attributes;
+  return { self: Math.max(0, self), friends: withFriends ? Math.max(0, friends) : 0 };
+}
+
+// A match's season XP with those boosts.
+export function boostedMatchXp(session, xp, withFriends = false) {
+  const { self, friends } = matchXpBoosts(session, withFriends);
+  return Math.floor(xp * (1 + (self + friends) / 100));
 }
