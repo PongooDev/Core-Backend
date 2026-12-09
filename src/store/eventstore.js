@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
 import { outWithBuild } from "../builds/detect.js";
-import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, hitTheRoadFlag, isEventActive, lobbySeason11, mutantStorms2018, roadTrip2018,
+import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, hitTheRoadFlag, isEventActive, lobbySeason11, lobbySeason12, mutantStorms2018, roadTrip2018,
   spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
 import { frostnite2018StoreEnd, frostniteEventItems } from "../events/frostnite2018.js";
@@ -532,6 +532,7 @@ function storeEventNow() {
   if (isEventActive(spring2019Phase2)) return spring2019;
   if (Number(currentBuild()) >= season9StoreBuild && isEventActive(talesOfBeyond)) return talesOfBeyond;
   if (isEventActive(hitTheRoadFlag)) return hitTheRoad;
+  if (Number(currentBuild()) >= season12StoreBuild && isEventActive(lobbySeason12)) return lobbySeason12;
   if (isEventActive(lobbySeason11)) return lobbySeason11;
   return null;
 }
@@ -766,25 +767,46 @@ const season11Items = (now) => season11EventItems.filter(({ templateId, fromBuil
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, from, ...item }) => item);
 export const season11StoreEnd = "2020-02-20T00:00:00.000Z";
 const season11Now = () => storeEventNow() === lobbySeason11;
+// 12.10's (CL-11883027) Chapter 2 Season 2 store, all season long (its lobby's event, LobbySeason12), each item in its own window on
+// Season 12's replay. Update v12.10's Save the World notes (Epic's weren't readable here; mein-mmo.de's English copy of them): the
+// Cloudbreaker bow, "available from March 5 (1:00) to March 12 (0:00)" CET (Schematic:SID_Sniper_Steampunk_Bow_SR_Ore_T01, new in
+// 12.10's data, the Steampunk set's bow), and the returning Battle Hound Jonesy "from March 7 (1:00) to April 4 (1:00)"
+// (Hero:HID_Commando_013_StPatricks_M_SR_T01): from 5 March and 7 March 00:00 UTC to 12 March and 4 April 00:00 UTC (Epic's
+// 7 PM ET). 🟡 The notes give no prices: a legendary schematic's 1,680 and a legendary hero's 2,800 Gold, one each. 12.00's store
+// stays as it was (Season 11's, LobbySeason11): its notes aren't checked here. Its trackers are Season12.* (Core's name); its
+// items count down to the season's end, 17 June 2020 (its replay's 118 days), on Season 12's replay.
+const season12StoreBuild = 11883027;
+export const season12EventItems = [
+  { templateId: "Schematic:sid_sniper_steampunk_bow_sr_ore_t01", price: 1680, limit: 1, from: "2020-03-05T00:00:00.000Z", until: "2020-03-12T00:00:00.000Z" },
+  { templateId: "Hero:hid_commando_013_stpatricks_m_sr_t01", price: 2800, limit: 1, from: "2020-03-07T00:00:00.000Z", until: "2020-04-04T00:00:00.000Z" }];
+const season12Items = (now) => {
+  const moment = seasonMoment(now, null, 12).getTime();
+  return season12EventItems.filter(({ templateId, from, until }) => moment >= Date.parse(from) && moment < Date.parse(until)
+    && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, until, ...item }) => item);
+};
+export const season12StoreEnd = "2020-06-17T00:00:00.000Z";
+const season12Now = () => storeEventNow() === lobbySeason12;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.
 const noEventNow = () => storeEventNow() === null;
 const persistentOnlyNow = () => noEventNow() && Number(currentBuild()) >= persistentWeeklyBuild;
 const eventItemsNow = (now = new Date()) => (storms2018() ? stormsEventItems : springNow() ? springItemsNow() : blockbusterNow() ? blockbusterItems(now)
   : roadTripNow() ? roadTripEventItems(now) : cramSessionNow() ? cramSessionItems(now) : fortnitemaresNow() ? fortnitemaresItems(now)
     : frostniteNow() ? frostniteItems(now) : yarrrNow() ? yarrrItems() : season9Now() ? season9Items(now) : season10Now() ? season10Items(now)
-      : season11Now() ? season11Items(now) : persistentOnlyNow() ? [] : eventItems);
+      : season11Now() ? season11Items(now) : season12Now() ? season12Items(now) : persistentOnlyNow() ? [] : eventItems);
 export const eventStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWSpecialEventStoreFront"
   : springNow() ? "Spring2018.STWSpecialEventStoreFront" : blockbusterNow() ? "Blockbuster2018.STWSpecialEventStoreFront"
     : roadTripNow() ? "RoadTrip2018.STWSpecialEventStoreFront" : cramSessionNow() ? "CramSession2018.STWSpecialEventStoreFront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWSpecialEventStoreFront" : frostniteNow() ? "Winter2018.STWSpecialEventStoreFront"
         : yarrrNow() ? "Spring2019.STWSpecialEventStoreFront" : season9Now() ? "Season9.STWSpecialEventStoreFront"
-          : season10Now() ? "Season10.STWSpecialEventStoreFront" : season11Now() ? "Season11.STWSpecialEventStoreFront" : eventStoreInstance);
+          : season10Now() ? "Season10.STWSpecialEventStoreFront" : season11Now() ? "Season11.STWSpecialEventStoreFront"
+            : season12Now() ? "Season12.STWSpecialEventStoreFront" : eventStoreInstance);
 export const weeklyStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWRotationalEventStorefront"
   : springNow() ? "Spring2018.STWRotationalEventStorefront" : blockbusterNow() ? "Blockbuster2018.STWRotationalEventStorefront"
     : roadTripNow() ? "RoadTrip2018.STWRotationalEventStorefront" : cramSessionNow() ? "CramSession2018.STWRotationalEventStorefront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWRotationalEventStorefront" : frostniteNow() ? "Winter2018.STWRotationalEventStorefront"
         : yarrrNow() ? "Spring2019.STWRotationalEventStorefront" : season9Now() ? "Season9.STWRotationalEventStorefront"
-          : season10Now() ? "Season10.STWRotationalEventStorefront" : season11Now() ? "Season11.STWRotationalEventStorefront" : weeklyStoreInstance);
+          : season10Now() ? "Season10.STWRotationalEventStorefront" : season11Now() ? "Season11.STWRotationalEventStorefront"
+            : season12Now() ? "Season12.STWRotationalEventStorefront" : weeklyStoreInstance);
 
 // The store is open while the requesting build runs Survive the Holidays (or 2.3's to 2.4.2's storms, 2.5's Spring It
 // On!, 3.5.1's Into the Storm, 4.0's to 4.2's Blockbuster, 5.0's Road Trip or 6.00's Cram Session) and its data has
@@ -806,7 +828,7 @@ export function eventStoreEnds(now = new Date()) {
   const end = storms2018() ? mutantStorms2018End : springNow() ? spring2018End : blockbusterNow() ? blockbuster2018End
     : roadTripNow() ? roadTrip2018End : cramSessionNow() ? cramSession2018End : fortnitemaresNow() ? fortnitemares2018StoreEnd
       : frostniteNow() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd
-        : season10Now() ? season10StoreEnd : season11Now() ? season11StoreEnd : persistentOnlyNow() ? null : winter2017End;
+        : season10Now() ? season10StoreEnd : season11Now() ? season11StoreEnd : season12Now() ? season12StoreEnd : persistentOnlyNow() ? null : winter2017End;
   if (!end) return { stwEventStoreEnd: weeklyStoreEnd(now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
   return { stwEventStoreEnd: nextReplayOf(end, now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
 }

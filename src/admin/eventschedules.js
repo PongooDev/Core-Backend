@@ -439,11 +439,11 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.00", ranges: [[9562734, 11556442]],
-    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 keeps it for Battle Royale (its lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
+  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.10", ranges: [[9562734, 11883027]],
+    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 and 12.10 keep it for Battle Royale (their lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
-  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00", ranges: [[11556442, 11556442]],
+  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.10", ranges: [[11556442, 11883027]],
     about: "Chapter 2 Season 2's own flags: EventFlag.LobbySeason12 turns on Save the World's Season 2 lobby (Items/Events/StW/LobbyBG_Season12_STW), and EventFlag.Season12 is the season's tag on the Deadpool challenges (Season12_Donut_Schedule) and Maya's styles (BundleSchedule_Styles_Paperdoll).",
     flags: ["EventFlag.LobbySeason12", "EventFlag.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).

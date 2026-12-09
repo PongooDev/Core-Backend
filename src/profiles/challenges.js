@@ -797,6 +797,9 @@ export function grantChallengeSchedule(session, templateId, athena, now = new Da
 // Creative games, build and shotgun damage in Creative; all three for VTID_356), and _FrostMysteryFemale, Danger Zone's
 // (CID_542_Athena_Commando_F_CarbideFrostMystery: play Creative games, assault rifle damage and healing in Creative; all three
 // for VTID_355), the Zone Wars outfits' challenges, both ChallengeCategory.Style, CleanUpOnBundleCompletion.
+// 12.10 (CL-11883027) adds BundleSchedule_Styles_AgentFishstick, "Contract Giller Challenges", "Additional challenges for Contract
+// Giller." (CID_722_Athena_Commando_M_TeriyakiFishAssassin, new in 12.10's data; Athena/Items/Quests/RMT: four "complete daily
+// challenges" quests, 1, 3, 5 and 7 for 100 to 400 V-Bucks), ChallengeCategory.Style, CleanUpOnBundleCompletion.
 export const isStylesCategory = (category) => category === "Styles" || category === "ChallengeCategory.Style" || String(category ?? "").startsWith("Styles_");
 export const styleSchedules = {
   bundleschedule_styles_tomatohead: "AthenaCharacter:cid_109_athena_commando_m_pizza",
@@ -814,7 +817,8 @@ export const styleSchedules = {
   bundleschedule_styles_frostmysteryfemale: "AthenaCharacter:cid_542_athena_commando_f_carbidefrostmystery",
   // 11.10's Wrath Challenges, the Cryptic Curse Bundle's (store/itemshop.js shopBundles). The schedule names EventFlag.LTM_Hyena too, but
   // only the outfit's owners get it (ownedStyleSchedule, athena.js settleEventSchedules).
-  bundleschedule_styles_phantom: "AthenaCharacter:cid_599_athena_commando_m_phantom"
+  bundleschedule_styles_phantom: "AthenaCharacter:cid_599_athena_commando_m_phantom",
+  bundleschedule_styles_agentfishstick: "AthenaCharacter:cid_722_athena_commando_m_teriyakifishassassin"
 };
 export const ownedStyleSchedule = (scheduleId) => Object.hasOwn(styleSchedules, String(scheduleId).toLowerCase());
 export function settleStyleSchedules(session, athena, now = new Date()) {

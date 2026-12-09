@@ -1,7 +1,9 @@
 import { McpError } from "../../../errors.js";
-import { equipCustomization } from "../../../profiles/athena.js";
+import { equipCustomization, lockerSlotItem } from "../../../profiles/athena.js";
 import { setBanner } from "../../../profiles/banner.js";
-import { lockerCategoryOf, lockerItemOf, setActiveLoadoutIndex as pickLoadout, setCosmeticLockerName as nameLocker, settleCosmeticLocker }
+import { applyVariantUpdates } from "../../../profiles/variants.js";
+import { hasStwCosmeticLockers, lockerCategoryOf, lockerItemOf, setActiveLoadoutIndex as pickLoadout, setCosmeticLockerName as nameLocker,
+  setStwLockerBanner, setStwLockerSlot, settleCosmeticLocker, settleStwCosmeticLocker, stwLockerCategoryOf, stwLockerItemOf }
   from "../../../profiles/cosmeticlocker.js";
 
 // 12.00's (CL-11556442) locker commands on the account's CosmeticLocker item (profiles/cosmeticlocker.js, CoreV2 #1002).
@@ -14,8 +16,33 @@ const equipSlot = (session, category, itemToSlot, slotIndex, variantUpdates) => 
   equipCustomization(session, slot, itemToSlot, slotIndex, variantUpdates);
 };
 
+// From 12.10 (CL-11883027) the commands are UFortMcpProfileSubgame's: on campaign (profile0 here, profileId) they change Save the
+// World's locker (profiles/cosmeticlocker.js), whose slots take athena's items as the Battle Royale locker's do, "" a blank slot
+// (CosmeticLocker_StW's bCanBeBlank; the pickaxe's default instead).
+const onStwLocker = (profileId) => profileId === "profile0" && hasStwCosmeticLockers();
+const stwCategory = (category) => {
+  const slot = stwLockerCategoryOf(category);
+  if (!slot) throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `No locker slot ${category}`, [String(category)]);
+  return slot;
+};
+const stwSlotItem = (session, slot, itemToSlot) => lockerSlotItem(session, slot, itemToSlot, { blank: slot !== "Pickaxe" }).itemId;
+function stwLocker(session) {
+  settleStwCosmeticLocker(session);
+  return session.profile("profile0");
+}
+
 // UFortMcpProfileAthena::SetCosmeticLockerSlot {lockerItem, category, itemToSlot, slotIndex, variantUpdates}.
-export function setCosmeticLockerSlot({ req, session }) {
+export function setCosmeticLockerSlot({ req, session, profileId }) {
+  if (onStwLocker(profileId)) {
+    const tracker = stwLocker(session);
+    stwLockerItemOf(tracker, req.body?.lockerItem);
+    const { category, itemToSlot, slotIndex, variantUpdates } = req.body ?? {};
+    const slot = stwCategory(category);
+    const itemId = stwSlotItem(session, slot, itemToSlot);
+    setStwLockerSlot(tracker, req.body.lockerItem, slot, itemId, Number.isInteger(slotIndex) ? slotIndex : 0);
+    if (itemId) applyVariantUpdates(session, itemId, Array.isArray(variantUpdates) ? variantUpdates : []);
+    return;
+  }
   const tracker = session.profile("athena");
   lockerItemOf(tracker, req.body?.lockerItem);
   const { category, itemToSlot, slotIndex, variantUpdates } = req.body ?? {};
@@ -25,7 +52,18 @@ export function setCosmeticLockerSlot({ req, session }) {
 
 // UFortMcpProfileAthena::SetCosmeticLockerSlots {lockerItem, loadoutData: [{slotName, itemToSlot, indexWithinSlot}]}:
 // several slots at once, all or none.
-export function setCosmeticLockerSlots({ req, session }) {
+export function setCosmeticLockerSlots({ req, session, profileId }) {
+  if (onStwLocker(profileId)) {
+    const tracker = stwLocker(session);
+    stwLockerItemOf(tracker, req.body?.lockerItem);
+    const entries = (Array.isArray(req.body?.loadoutData) ? req.body.loadoutData : [])
+      .map(({ slotName, itemToSlot, indexWithinSlot } = {}) => ({ slot: stwCategory(slotName), itemToSlot, indexWithinSlot }))
+      .map(({ slot, itemToSlot, indexWithinSlot }) => ({ slot, itemId: stwSlotItem(session, slot, itemToSlot), indexWithinSlot }));
+    for (const { slot, itemId, indexWithinSlot } of entries) {
+      setStwLockerSlot(tracker, req.body.lockerItem, slot, itemId, Number.isInteger(indexWithinSlot) ? indexWithinSlot : 0);
+    }
+    return;
+  }
   const tracker = session.profile("athena");
   lockerItemOf(tracker, req.body?.lockerItem);
   const loadoutData = Array.isArray(req.body?.loadoutData) ? req.body.loadoutData : [];
@@ -42,7 +80,15 @@ export function setCosmeticLockerSlots({ req, session }) {
 
 // UFortMcpProfileAthena::SetCosmeticLockerBanner {lockerItem, bannerIconTemplateName, bannerColorTemplateName}: 12.00's
 // banner editor, in SetBattleRoyaleBanner's place (profiles/banner.js: one banner for profile0 and athena).
-export function setCosmeticLockerBanner({ req, session }) {
+export function setCosmeticLockerBanner({ req, session, profileId }) {
+  if (onStwLocker(profileId)) {
+    const tracker = stwLocker(session);
+    stwLockerItemOf(tracker, req.body?.lockerItem);
+    // The same banner checks as athena's (the player's own icon and colour), kept on the locker; 🟡 the account's banner follows.
+    setBanner(session, req.body?.bannerIconTemplateName, req.body?.bannerColorTemplateName);
+    setStwLockerBanner(tracker, req.body.lockerItem, req.body?.bannerIconTemplateName, req.body?.bannerColorTemplateName);
+    return;
+  }
   const tracker = session.profile("athena");
   lockerItemOf(tracker, req.body?.lockerItem);
   setBanner(session, req.body?.bannerIconTemplateName, req.body?.bannerColorTemplateName);
@@ -50,11 +96,12 @@ export function setCosmeticLockerBanner({ req, session }) {
 }
 
 // UFortMcpProfileAthena::SetCosmeticLockerName {lockerItem, name}.
-export function setCosmeticLockerName({ req, session }) {
-  nameLocker(session.profile("athena"), req.body?.lockerItem, req.body?.name);
+export function setCosmeticLockerName({ req, session, profileId }) {
+  nameLocker(onStwLocker(profileId) ? stwLocker(session) : session.profile("athena"), req.body?.lockerItem, req.body?.name,
+    onStwLocker(profileId) ? stwLockerItemOf : lockerItemOf);
 }
 
 // UFortMcpProfileAthena::SetActiveLoadoutIndex {index}.
-export function setActiveLoadoutIndex({ req, session }) {
-  pickLoadout(session.profile("athena"), req.body?.index);
+export function setActiveLoadoutIndex({ req, session, profileId }) {
+  pickLoadout(onStwLocker(profileId) ? stwLocker(session) : session.profile("athena"), req.body?.index);
 }

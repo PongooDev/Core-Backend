@@ -259,6 +259,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // (store/currency.js), not in the shop.
 // Chapter 2 Season 2's (itemshop-season12.json, tools/itemshop raw/season12.json): 20 February to 16 June 2020, 118 days.
 // 12.00 (CL-11556442) serves 1,610 of the 2,089 offers its pages list; the later builds' outfits and bundles wait for their data.
+// 12.10 (CL-11883027) adds 53 offers, 1,663 of the 2,089: Twin Dark's Nitebeam set (CID_715, glider, pickaxe, wrap), Lucky Hero (CID_718),
+// Emerald (CID_720), Pineapple Bandit (CID_721), Anarchy Acres Farmer (CID_714) and the Blue Flames pair (CID_716, CID_717) with their
+// pickaxes and wraps, the Breakfast Coffee, Temper Tantrum and Bigfoot Walk emotes; Contract Giller (CID_722) is a pack's, not the shop's.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

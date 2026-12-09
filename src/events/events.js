@@ -1042,6 +1042,7 @@ const build1131 = 10800459;
 const build1140 = 11039906;
 const build1150 = 11265652;
 const build1200 = 11556442;
+const build1210 = 11883027;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1113,15 +1114,17 @@ const events = [
   // and on 10.10 to 10.40.
   { name: lobbySeason10, flag: lobbySeason10, firstBuild: build10000, lastBuild: build1040 },
   // 11.00's (above): Chapter 2 Season 1's lobby (LobbyBG_Season11), on both of its builds (CL-9562734 on CL-9603448's data),
-  // and on 11.01 to 12.00 (11.30's LobbyBG_Winterpass, EventPriority 16, takes the same flag and the same lobby map).
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1200 },
+  // and on 11.01 to 12.10 (11.30's LobbyBG_Winterpass, EventPriority 16, takes the same flag and the same lobby map). 12.10's paks
+  // keep LobbyBG_Season11, LobbyBG_Season12_STW and Season 12's tag (its flag scan); its new Save the World lobbies (LobbyStW.*) and
+  // Mayday's quest data are later events', not served.
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1210 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
   // Ransom, Misfit Toys and XP coins (the coins' Season11_Schedule_Event_CoinCollect; 12.00's are Season12_Schedule_Event_
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
-  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1200 },
-  { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1200 },
+  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1210 },
+  { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
   // 11.10's Save the World Fortnitemares (above), each flag on its days (events/hexsylvania2019.js); on 11.11 to 11.21 too (they left in v11.30,

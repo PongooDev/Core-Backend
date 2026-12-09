@@ -847,15 +847,16 @@ function settleRandomSlots(tracker) {
   profile.coreRandomSlots = waiting;
 }
 
-// EquipBattleRoyaleCustomization {slotName, itemToSlot, indexWithinSlot}: an item of the slot's type, or "" for its
-// default; in 1.11's emote slots, at indexWithinSlot (0 to 5; another index is the first slot). From 4.0 (CL-4039451) it
-// also carries variantUpdates [{channel, active, owned}], the style the locker picked (profiles/variants.js).
-export function equipCustomization(session, slotName, itemToSlot, indexWithinSlot = 0, variantUpdates = []) {
+// The athena item a locker slot takes, as the profile spells its id: one of the player's of the slot's type, a random
+// selector, or for "" the slot's default ("" itself with blank, a slot Save the World's locker may leave empty: 12.10's
+// CosmeticLocker_StW bCanBeBlank, profiles/cosmeticlocker.js).
+export function lockerSlotItem(session, slotName, itemToSlot, { blank = false } = {}) {
   const tracker = session.profile("athena");
   const slot = slotOf(slotName);
   if (!slot) throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `No locker slot ${slotName}`);
   const [type, stat] = slots[slot];
   let itemId = typeof itemToSlot === "string" ? itemToSlot : "";
+  if (!itemId && blank) return { slot, stat, itemId };
   itemId ||= defaultItemId(tracker.profile, slot);
   const random = itemId && !findItem(tracker.profile, itemId) ? randomSelectorId(itemId, type) : undefined;
   if (random) itemId = random;
@@ -867,6 +868,15 @@ export function equipCustomization(session, slotName, itemToSlot, indexWithinSlo
       throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `${item.templateId} doesn't go in the ${slot} slot`);
     }
   }
+  return { slot, stat, itemId };
+}
+
+// EquipBattleRoyaleCustomization {slotName, itemToSlot, indexWithinSlot}: an item of the slot's type, or "" for its
+// default; in 1.11's emote slots, at indexWithinSlot (0 to 5; another index is the first slot). From 4.0 (CL-4039451) it
+// also carries variantUpdates [{channel, active, owned}], the style the locker picked (profiles/variants.js).
+export function equipCustomization(session, slotName, itemToSlot, indexWithinSlot = 0, variantUpdates = []) {
+  const tracker = session.profile("athena");
+  const { slot, stat, itemId } = lockerSlotItem(session, slotName, itemToSlot);
   if (slot === "ItemWrap" && wrapSlotsNeedSettling(tracker.profile)) settleWrapSlots(tracker);
   const held = tracker.profile.stats.attributes[stat];
   if (Array.isArray(held)) {

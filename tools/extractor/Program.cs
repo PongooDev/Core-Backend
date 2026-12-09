@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -195,7 +195,7 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
     {
         ["class"] = export.ExportType,
         ["profile"] = profile,
-        ["maxStackSize"] = properties?["MaxStackSize"]?.GetValue<int>() ?? ItemClasses.DefaultMaxStackSize(export.ExportType),
+        ["maxStackSize"] = MaxStackSize(properties?["MaxStackSize"], templateId) ?? ItemClasses.DefaultMaxStackSize(export.ExportType),
         // UFortItemDefinition's constructor leaves Rarity at Ordinary and Tier at No_Tier.
         ["rarity"] = Enum(properties?["Rarity"]) ?? "Ordinary",
         ["tier"] = Enum(properties?["Tier"]) ?? "No_Tier"
@@ -1042,6 +1042,16 @@ else if (gameData["Properties"]?["MissionAlertSpreadDatas"] is { } spreadTable)
 
 // Item upgrades: XP per level by curve row (index = level), XP back for recycling at a level, and the MetaRecipes
 // (Evolve.* and Recycle.*: costs, results and the gameplay tags that unlock them).
+// UFortItemDefinition::MaxStackSize: an int32 to 12.00, an FScalableFloat {Value, Curve} from 12.10 (CL-11883027; the 12.10 SDK,
+// +0x168 size 0x20). An item whose Curve names a row is listed: its stack would follow the row, and the backend keeps Value.
+static int? MaxStackSize(JsonNode? node, string templateId)
+{
+    if (node is JsonValue value) return value.GetValue<int>();
+    if (node is not JsonObject scalable) return null;
+    if (scalable["Curve"]?["RowName"]?.GetValue<string>() is { } row and not "None") StackSizes.Curved.Add($"{templateId} ({row})");
+    return scalable["Value"] is JsonValue scalar ? (int)Math.Round(scalar.GetValue<double>()) : null;
+}
+
 static SortedDictionary<string, List<double>> Curves(DefaultFileProvider provider, string path)
 {
     var curves = new SortedDictionary<string, List<double>>(StringComparer.Ordinal);
@@ -2125,6 +2135,7 @@ if (missionAlertsFromEarlier) Console.WriteLine($"{missionAlerts.Count} mission 
 Console.WriteLine($"{characters.Count} characters, {cardPacks.Count} card packs, {nodes.Count} skill tree nodes, {squads.Count} squads, {objectiveStats.Count} objective stats");
 Console.WriteLine($"{quests.Count} quests, {items.Count} items and {dailyRewards.Count} daily reward schedules from {version["BranchName"]}-CL-{version["Changelist"]} into {output}");
 if (unmapped.Count > 0) Console.WriteLine($"Skipped item classes with no known profile: {string.Join(", ", unmapped)}");
+if (StackSizes.Curved.Count > 0) Console.WriteLine($"Stack sizes on a curve (Value kept): {string.Join(", ", StackSizes.Curved)}");
 return 0;
 
 static object Quest(JsonNode p, AssetTypes assetTypes)
@@ -2344,6 +2355,11 @@ static string AssetPath(JsonNode? value) =>
 
 // Parents from the SDK dump; constructor MaxStackSize defaults read from each class's native constructor.
 // The table each objective's ObjectiveStatHandle names, by the objective written (reference keys), for the athena stat rows.
+static class StackSizes
+{
+    public static readonly List<string> Curved = [];
+}
+
 static class ObjectiveStatHandles
 {
     public static readonly Dictionary<SortedDictionary<string, object>, JsonNode> TableOf = new(ReferenceEqualityComparer.Instance);

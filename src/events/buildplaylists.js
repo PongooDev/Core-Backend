@@ -310,5 +310,8 @@ export const buildPlaylists = {
   11265652: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   // 12.00 (CL-11556442): its playlist dump (351 assets, all its paks) has 11.50's with the same ids and sizes; the new ones are
   // Creative play-only playlists and the unreleased Playlist_Mang ones (events/ltms.js), none an earlier season's.
-  11556442: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  11556442: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 12.10 (CL-11883027): its playlist dump (358 assets, all its paks) has 12.00's with the same ids and sizes; the new ones are a
+  // live event's Playlist_Music_* and Creative's play-only Playlist_Creative_MMS_50PlayerStandard, neither served.
+  11883027: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

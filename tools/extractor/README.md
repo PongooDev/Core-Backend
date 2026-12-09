@@ -787,6 +787,12 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   assets of Athena/Items (11.31's Winterfest Lodge, src/profiles/rewardgraphs.js); no earlier build's data has one.
   `creativeInventory` is taken out of its overlay by hand, as 11.20's. Against 11.30 `athena.json` (two cosmetics, a display asset,
   the reward graph) changes.
+  12.10's (CL-11883027, Update v12.10) is `4.25.0-11883027+++Fortnite+Release-12.10` (no `Build.version`) with 12.00's full extraction
+  as the fifth argument. Its keyed paks are pakchunk1000 to 1003, all on the keychain. One new shape: UFortItemDefinition's MaxStackSize
+  is an FScalableFloat ({Value, Curve}) from 12.10, an int32 before; `maxStackSize` is its Value, and the items whose Curve names a row
+  (Battle Royale's consumables, Default.Consumables.MaxStackAmount.*) are listed in the run's output. Against 12.00 every file changes
+  (34 cosmetics, the Contract Giller challenges, XP coins weeks 3 to 6, Save the World's Fleming spy heroes and weapons and the
+  Steampunk bow).
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):
