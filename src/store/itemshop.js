@@ -1062,7 +1062,8 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
       const bundle = dayBundles[tile?.bundle] ?? (bundleSold(templateId) ? shopBundles[templateId] : undefined);
-      const extras = (bundle?.items ?? [bundledBackBlings[templateId]]).filter((id) => id && cosmetics[id]);
+      // The back bling a list page (28 January 2020 on) names right after its outfit came with it ({backBling}, tools/itemshop).
+      const extras = (bundle?.items ?? [bundledBackBlings[templateId] ?? tile?.backBling]).filter((id) => id && cosmetics[id]);
       return {
         ...(extras.length ? { itemGrants: [templateId, ...extras].map((id) => ({ templateId: id, quantity: 1 })) } : {}),
         offerId: tile?.bundle ? `core_br_bundle_${tile.bundle}` : offerIdOf(templateId),

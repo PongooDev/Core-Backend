@@ -249,6 +249,12 @@ export function makeSeason(raw, build) {
   for (let season = 2; season < raw.season; season++) {
     for (const day of readJson(storeFile(season)).days) for (const [id, price] of [...day.featured, ...day.daily]) if (price > 0) earlierPrice[id] = price;
   }
+  // A cosmetic's set (the Cosmetics.Set.* tag the extractor writes as set), from the newest data that has one: a later
+  // build's tag names the same set (12.10's FalseEvolution is Tek's, Terra's and their gear's).
+  const setOf = {};
+  for (const changelist of [...dataBuilds].reverse()) {
+    for (const [id, cosmetic] of Object.entries(athenaOf(changelist).cosmetics ?? {})) if (cosmetic?.set) setOf[id] ??= cosmetic.set;
+  }
   const seasonPrice = {};
   const waiting = new Map();
   let listed = 0;
@@ -257,6 +263,7 @@ export function makeSeason(raw, build) {
   const offers = (shop, sections, isFeatured) => {
     const out = [];
     const bundlesIn = new Set();
+    let previous, pushed;
     for (const [section, all] of shop.sections) {
       if (![...featuredSections, ...dailySections, ...unsoldSections].includes(section)) unread.add(section);
       if (!sections.includes(section)) continue;
@@ -270,7 +277,14 @@ export function makeSeason(raw, build) {
         if (!shop.list && !(cost > 0)) continue;
         const id = match(item);
         // A back bling the list pages name beside its outfit came with it; only one the season sold on its own is an offer.
-        if (shop.list && types[type] === "AthenaBackpack" && !seasonPrice[id]) continue;
+        // The one right after an outfit is that outfit's (Tek, then its Teknical Glow): the offer grants it too.
+        if (shop.list && types[type] === "AthenaBackpack" && !seasonPrice[id]) {
+          const outfit = out.at(-1);
+          if (id && outfit?.[0].startsWith("AthenaCharacter:") && pushed === previous && previous[1] === "Outfit" && !outfit[2]?.backBling) outfit[2] = { ...outfit[2], backBling: id };
+          previous = item;
+          continue;
+        }
+        previous = item;
         listed += 1;
         if (!id) {
           const label = `${name} (${type || "no type"})`;
@@ -285,6 +299,22 @@ export function makeSeason(raw, build) {
         seasonPrice[id] = price;
         const extra = isFeatured ? { ...(tile ? { tile } : {}), ...(banners[callout] ? { banner: banners[callout] } : {}) } : {};
         out.push(Object.keys(extra).length ? [id, price, extra] : [id, price]);
+        pushed = item;
+      }
+    }
+    // The list pages (28 January 2020 on) show no tiles. Epic's catalog put every featured entry in a panel (categories
+    // ["Panel NN"], fortnitepy's store.py reads its number), and the client shows the entries of one category as one cycling
+    // tile (12.00's UAthenaItemShopSection_Storefront 0xFFFF80089332E7D0 adds an offer whose categories[0] matches a tile's
+    // to that tile): the cosmetics of one set were one tile, as the season's tiled pages show. Those share a tile here.
+    if (shop.list && isFeatured && !out.some(([, , extra]) => extra?.tile)) {
+      const sets = new Map();
+      for (const [id] of out) if (setOf[id]) sets.set(setOf[id], (sets.get(setOf[id]) ?? 0) + 1);
+      const tiles = new Map();
+      for (const entry of out) {
+        const set = setOf[entry[0]];
+        if (!(sets.get(set) > 1)) continue;
+        if (!tiles.has(set)) tiles.set(set, tiles.size + 1);
+        entry[2] = { tile: tiles.get(set), ...entry[2] };
       }
     }
     return out;

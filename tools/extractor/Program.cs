@@ -1676,6 +1676,10 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
     // bNeverPersisted (UFortItemDefinition, off by default for cosmetics): 11.00's synced emotes' halves (EID_HiFive_Sync,
     // EID_GoatDance_Sync and their owned versions), which the game plays and never saves to a profile.
     if (properties["bNeverPersisted"]?.GetValue<bool>() == true) ((SortedDictionary<string, object>)athenaCosmetics[cosmeticId])["neverPersisted"] = true;
+    // Its set (the Cosmetics.Set.* gameplay tag's last part: 12.00's Tek, Terra and their gear are FalseEvolution), which the
+    // item shop groups a day's featured offers by where the season's history records no tiles (store/itemshop.js).
+    if (Strings(properties["GameplayTags"]).FirstOrDefault(tag => tag.StartsWith("Cosmetics.Set.", StringComparison.Ordinal)) is { } setTag)
+        ((SortedDictionary<string, object>)athenaCosmetics[cosmeticId])["set"] = setTag["Cosmetics.Set.".Length..];
     // 4.0's styles (ItemVariants: FortCosmeticCharacterPartVariant and the like, the package's own exports): each channel
     // (VariantChannelTag) with its options' variant tags, the default (bIsDefault) and those unlocked from the start
     // (bStartUnlocked), as the athena profile's variants attribute names them (the tags' last part: "Progressive",

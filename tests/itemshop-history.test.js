@@ -53,6 +53,16 @@ test("Season 11 sells the Love & War section and 27 January's Special Offers, an
     ["AthenaCharacter:cid_579_athena_commando_f_redridingremix", "AthenaBackpack:bid_379_redridingremix"]);
 });
 
+test("Season 12's list pages put a set's featured offers in one tile, and the back bling listed after an outfit comes with it", () => {
+  const config = { mode: "fnbr", seasonStarts: { 12: "2020-02-20" } };
+  const offers = inBuild("11883027", () => itemShopOffers(new Date("2020-02-20T12:00:00Z"), config)).BRWeeklyStorefront;
+  const offerOf = (templateId) => offers.find((offer) => offer.templateId === templateId);
+  const jackets = ["AthenaCharacter:cid_265_athena_commando_f_animaljackets", "AthenaPickaxe:pickaxe_id_119_animaljackets", "AthenaGlider:glider_id_093_animaljackets"].map(offerOf);
+  assert.ok(jackets.every((offer) => offer?.category && offer.category === jackets[0].category));
+  assert.notEqual(offerOf("AthenaCharacter:cid_554_athena_commando_f_militiamascotcuddle").category, jackets[0].category);
+  assert.deepEqual(jackets[0].itemGrants.map(({ templateId }) => templateId), ["AthenaCharacter:cid_265_athena_commando_f_animaljackets", "AthenaBackpack:bid_146_animaljacketsfemale"]);
+});
+
 test("the raw lists have every day of their season", () => {
   for (const season of Object.keys(seasons).filter((number) => fs.existsSync(rawFile(number)))) {
     const raw = rawOf(season);
