@@ -462,7 +462,7 @@ const playlistImages1100Build = 9562734;
 // NFL Rumble), Wild West's Solo, Arsenal's 14 Days of Summer tile and the featured Creative islands'. Other playlists the page
 // names that 12.00 has but Core doesn't serve (Bounty, Blue/Purple/Full Auto, Creative play-only, ...) aren't on Core's page.
 // The page's Season 12 LTMs and events (Papaya, Infiltration, Uranium, Cobalt, Music_*, Fritter, NowPlaying, rumble_op) are
-// later 12.x builds' and aren't in 12.00's paks.
+// later 12.x builds' and aren't in 12.00's paks; the Operations' two (12.21) end the table.
 const zoneWarsTile = (colour) => `${tiles}/10BR_ZoneWars_In-Game_ModeTile${colour}`;
 const blitzSeason11Tile = `${tiles}/11BR_In-Game_LTM_Blitz_Masked_ModeTile-1024x512-ca1788d0b956e789da358481747272e1bb64c710.jpg`;
 const closeEncountersSeason11Tile = `${tiles}/11BR_Close_EncountersMOTD_1024x512-1024x512-b8ae46224a1de0d4db833c23755f4afabffb34b9.jpg`;
@@ -504,7 +504,11 @@ const epicPlaylistImagesFrom1200 = {
   Playlist_Creative_ZebraWallet_DH: zoneWarsTile("_Blue-1024x512-0f76af6296545de1b2d9da766e76475418bc5940.jpg"),
   Playlist_Creative_ZebraWallet_V: zoneWarsTile("_Black-1024x512-23ba95e82931361ce535a643fdac54e120254374.jpg"),
   Playlist_Creative_ZebraWallet_Random: zoneWarsTile("_Blue-1024x512-0f76af6296545de1b2d9da766e76475418bc5940.jpg"),
-  Playlist_Creative_ZebraWallet_Random2: zoneWarsTile("_Red-1024x512-2e1c5e38b652093029befb6a86a44db844474af8.jpg")
+  Playlist_Creative_ZebraWallet_Random2: zoneWarsTile("_Red-1024x512-2e1c5e38b652093029befb6a86a44db844474af8.jpg"),
+  // 12.21's Spy Games Operations (Core-Backend #518): the same page's playlist_rumble_op and playlist_cobalt_squads_p_respawn
+  // (fetched 2026-12-10: 200, image/jpeg, 134,735 and 51,249 bytes, each hash in its name the file's SHA-1). Only 12.21 serves them.
+  Playlist_Rumble_Op: `${tiles}/DropZone-1024x512-22ae7474a6c8bdf181e6cee1c546b341b4438fd9.jpg`,
+  Playlist_Cobalt_Squads_P_Respawn: `${tiles}/12BR_Knockout_PlaylistTile-1024x512-455f3aa88d1c74b606b17f84852a4c1bbd82eedb.jpg`
 };
 // The same page's violators for 12.00's playlists Core serves.
 const playlistViolatorsFrom1200 = {

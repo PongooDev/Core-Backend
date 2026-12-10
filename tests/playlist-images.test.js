@@ -394,7 +394,8 @@ const tileFrom1200Of = new Set(["Playlist_DefaultSolo", "Playlist_DefaultDuo", "
   "Playlist_Slide_Duos", "Playlist_Low_Duos", "Playlist_Omaha", "Playlist_WW_Solo", "Playlist_Gungame_Reverse", "Playlist_Creative_BeachAssault",
   "Playlist_Creative_KaleTofu", "Playlist_Creative_PuppyHugs", "Playlist_Creative_Vigilante", "Playlist_Creative_Squad_Battle_16_A",
   "Playlist_Creative_Squad_Battle_16_B", "Playlist_Creative_Squad_Battle_32_A", "Playlist_Creative_ZebraWallet_A", "Playlist_Creative_ZebraWallet_D",
-  "Playlist_Creative_ZebraWallet_DH", "Playlist_Creative_ZebraWallet_V", "Playlist_Creative_ZebraWallet_Random", "Playlist_Creative_ZebraWallet_Random2"]);
+  "Playlist_Creative_ZebraWallet_DH", "Playlist_Creative_ZebraWallet_V", "Playlist_Creative_ZebraWallet_Random", "Playlist_Creative_ZebraWallet_Random2",
+  "Playlist_Rumble_Op", "Playlist_Cobalt_Squads_P_Respawn"]);
 const expectedTile = (name, build) => (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
@@ -574,4 +575,16 @@ test("12.00's page uses Epic's Season 12 playlistinformation tiles and violators
   assert.equal(s11.has("Playlist_Gungame_Reverse"), false);
   assert.equal(s11.get("Playlist_Hover_64").violator, undefined);
   assert.equal(s11.get("Playlist_Creative_Hyena_G").violator, "COMMUNITY CREATED");
+});
+
+test("12.21's Spy Games Operations have the Season 12 page's tiles, files whose SHA-1 is the hash in their names (Core-Backend #518)", () => {
+  const byName = new Map(playlistInformationFor("12353830").playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
+  for (const [name, file] of [["Playlist_Rumble_Op", "DropZone-1024x512-22ae7474a6c8bdf181e6cee1c546b341b4438fd9.jpg"],
+    ["Playlist_Cobalt_Squads_P_Respawn", "12BR_Knockout_PlaylistTile-1024x512-455f3aa88d1c74b606b17f84852a4c1bbd82eedb.jpg"]]) {
+    assert.ok(byName.get(name)?.endsWith(`/${file}`), name);
+    const bytes = fs.readFileSync(new URL(`../src/services/content/playlist-images/${file}`, import.meta.url));
+    assert.equal(crypto.createHash("sha1").update(bytes).digest("hex"), file.match(/-([0-9a-f]{40})\.jpg$/)[1], file);
+  }
+  const before = new Map(playlistInformationFor("11883027").playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
+  assert.equal(before.has("Playlist_Rumble_Op"), false);
 });
