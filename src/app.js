@@ -154,6 +154,8 @@ export function createContext(config) {
   const arena = createArenaStore(config.dataDir);
   configureArena(() => arena);
   const stats = createStatsStore(config.dataDir);
+  // The party service's parties, kept through a restart (services/party/parties.js).
+  const parties = createPartyStore(config.dataDir);
   const reports = createReportStore(config.dataDir);
   const profiles = createProfileStore(config.dataDir, {
     giveAllCosmetics: config.giveAllCosmetics === true,
@@ -201,8 +203,7 @@ export function createContext(config) {
     primaryMissions: createPrimaryMissions(),
     heldScores: createHeldScores({ waitMs: config.earnScoreWaitMs }),
     sessions,
-    // The party service's parties, kept through a restart (services/party/parties.js).
-    parties: createPartyStore(config.dataDir),
+    parties,
     // config.matchmakingGatherMs (the tests') wins over the admin panel's gather time.
     matchmaker: createMatchmaker({ sessions, gatherMs: config.matchmakingGatherMs ?? (() => settings.get().matchmakingGatherSeconds * 1000),
       lateJoin: () => settings.get().lateJoin === true, regionFallback,
@@ -218,7 +219,11 @@ export function createContext(config) {
       },
       serverRegions, serverLimits: () => settings.get().serverLimits, matchmakingModes: () => settings.get().matchmakingModes,
       regionHostingIps, customServers, customFallback: () => settings.get().customMatchFallback === true,
-      tournamentServers: () => tournaments.runningServers(), serverModes, quiet: config.requestLog === false }),
+      tournamentServers: () => tournaments.runningServers(), serverModes,
+      // The match's MMR is its party leader's (stats/mmr.js): the party service's captain where the build has one.
+      mmrOf: (accountId) => stats.mmr(accountId),
+      captainOf: (accountId) => parties.of(accountId)?.members.find((member) => member.role === "CAPTAIN")?.account_id ?? null,
+      quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 and later, while the admin panel's switch is on.
     vivox: createVivoxService({ dataDir: config.dataDir, network, settings, config, accounts, quiet: config.requestLog === false }),

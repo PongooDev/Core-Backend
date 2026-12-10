@@ -542,6 +542,17 @@ export function assignmentBucket(bucketId, build) {
   return Number(build) >= sixFieldAssignBuild ? `${assignGameId}:${assignAppId}:${bucketId}` : bucketId;
 }
 
+// The match's MMR (stats/mmr.js), as a match option of AssignMatch: 🟡 the name is Core's. Epic's server took the match's
+// average MMR from its assignment for the bots mutator's InitializeMMRInfos (12.00 CL-11556442 0x18FDCF0), but that read
+// is compiled out of every client build (no MMR key is left in 12.10's exe; 21.40 keeps the game state's GetAvgPlayerMMR),
+// so CoreV2 reads this option itself (AFortGameModeAthena::OnGivenMatchAssignment). Only builds whose bots pick their
+// skill bracket from it are sent it, Chapter 2's (11.00 CL-9562734 on); older servers' AssignMatch stays as it was.
+// The value is the match's party leader's rating (owner's rule, 2026-12-10): of the party that opened the match, its
+// leader's (leaderOf), when other parties fill it too. A string, as every match option is (1.x to 8.20 read matchOptions
+// as strings).
+export const averageMmrOption = "match.option.averageMMR";
+export const averageMmrBuild = 9562734;
+
 // The bucket with another region in its region field.
 export function withRegion(bucketId, region) {
   const { parts } = parseBucket(bucketId);
@@ -768,7 +779,8 @@ const newId = () => crypto.randomUUID().replaceAll("-", "");
 // (server-modes.js), asked each time: a server one of them names hosts only their modes, by its session's IP and game port.
 export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoin = () => false, regionFallback = () => true, serverRegions = () => [], serverLimits = () => ({}), matchmakingModes = () => ({}),
   matchStartCountdown = () => false, warmupSeconds = () => null, matchStartBuffer = () => defaultMatchStartBufferSec, playerBots = () => false,
-  regionHostingIps = () => ({}), customServers = () => [], customFallback = () => false, tournamentServers = () => [], serverModes = () => [], quiet = false }) {
+  regionHostingIps = () => ({}), customServers = () => [], customFallback = () => false, tournamentServers = () => [], serverModes = () => [],
+  mmrOf = null, captainOf = () => null, quiet = false }) {
   const say = quiet ? () => {} : (text) => log("Matchmaking", text);
   const gatherOf = () => {
     const value = typeof gatherMs === "function" ? gatherMs() : gatherMs;
@@ -930,6 +942,18 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   }
 
   const sizeOf = (ticket) => Math.max(1, ticket.partyPlayerIds.length);
+  // A party's leader: the party service's captain (8.30 on, services/party/parties.js) when they are one of the ticket's
+  // players, else the player of the party's first ticket (a party's leader asks first, the others follow:
+  // profiles/creative.js).
+  const leaderOf = (party) => {
+    const captain = captainOf(party.ticket.accountId);
+    return captain && party.ticket.partyPlayerIds.includes(captain) ? captain : party.ticket.accountId;
+  };
+  // The MMR each player's latest match was assigned with, for their rating's change once it is reported
+  // (services/fortnite/battleroyale.js): accountId -> {mmr, at}. Kept a day; lost on a restart (the change then goes
+  // by the player's own rating).
+  const matchMmrs = new Map();
+  const matchMmrMs = 24 * 60 * 60 * 1000;
   // Whether a party fills its team with others. Only the party leader's ticket says (the others' have no
   // player.option.fillTeam). Up to 4.2 the leader's client sends "false" for No Fill and "true" otherwise, so a party
   // without it fills; from 4.4 it sends only "true", for Fill, and leaves the option out for No Fill (CoreV2 #377).
@@ -1295,12 +1319,22 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     forming.customOptions = custom ?? null;
     if (custom) say(`Match ${forming.matchId} takes its party's custom options: ${customMatchOptionsText(custom)}`);
     // In the format of the server's build, the one its session ticket was asked from (a netcl isn't always a changelist).
-    const options = { ...matchOptions, ...(forming.customKey ? { "match.option.customKey": forming.customKey } : {}),
-      ...(teams.squads ? { "match.option.squads": teams.squads } : {}),
-      ...(custom ? { [customMatchOptionsKey]: customMatchOptionsText(custom) } : {}) };
     // 7.20's default modes in the half hour before the Ice Storm are its Ice Storm playlists' matches (CoreV2 #490,
     // events/ltms.js iceStormMatchBucket): the server plays the one AssignMatch names.
     const build = forming.parties.find((party) => party.ticket.build)?.ticket.build ?? server.build;
+    // The match's MMR (averageMmrOption): the leader of the party that opened it.
+    const leader = mmrOf && Number(server.build ?? build) >= averageMmrBuild ? leaderOf(forming.parties[0]) : null;
+    const matchMmr = leader ? mmrOf(leader) : null;
+    if (Number.isFinite(matchMmr)) {
+      const now = Date.now();
+      for (const [accountId, entry] of matchMmrs) if (now - entry.at > matchMmrMs) matchMmrs.delete(accountId);
+      for (const party of forming.parties) for (const accountId of party.ticket.partyPlayerIds) matchMmrs.set(accountId, { mmr: matchMmr, at: now });
+      say(`Match ${forming.matchId} has MMR ${matchMmr}, its party leader ${leader}'s`);
+    }
+    const options = { ...matchOptions, ...(forming.customKey ? { "match.option.customKey": forming.customKey } : {}),
+      ...(teams.squads ? { "match.option.squads": teams.squads } : {}),
+      ...(custom ? { [customMatchOptionsKey]: customMatchOptionsText(custom) } : {}),
+      ...(Number.isFinite(matchMmr) ? { [averageMmrOption]: String(matchMmr) } : {}) };
     const matchBucket = iceStormMatchBucket(forming.bucketId, build);
     if (matchBucket !== forming.bucketId) say(`Match ${forming.matchId} plays bucket ${matchBucket}, the Ice Storm's, for ${forming.bucketId}: the Ice Storm comes within the half hour`);
     // matchOptionsV2 (CoreV2 #674): the AssignMatch parser of 8.30 (CL-5793395, the field's name is in its exe) to 9.00
@@ -1583,6 +1617,11 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
 
   return {
     playerTicket: (fields) => issueTicket("player", fields),
+    // The MMR a player's latest match was assigned with (a day at most), or null.
+    matchMmrOf(accountId) {
+      const entry = matchMmrs.get(accountId);
+      return entry && Date.now() - entry.at <= matchMmrMs ? entry.mmr : null;
+    },
     sessionTicket: (fields) => issueTicket("session", fields),
     readTicket,
     isMatchmakingUpgrade: (req) => String(req.headers.authorization ?? "").startsWith("Epic-Signed "),

@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
+import { clampMmr, startingMmr } from "./mmr.js";
 
 // Battle Royale's career stats (Core-Backend #59), one file per account (accounts/<id>/stats.json):
 //   {playlists: {<playlistId>: {placetop1, placetop<n>..., kills, matchesplayed, secondsplayed, score, lastmodified}},
 //    days: {<YYYY-MM-DD>: {<playlistId>: {<stat>: count}}},
 //    seasons: {<season>: {playlists, days}},
-//    ingested: {<stat>: value}}
+//    ingested: {<stat>: value},
+//    mmr: {rating, matches, lastmodified}} (stats/mmr.js; absent until the account's first match)
 // days holds what each UTC day added, for 1.8's leaderboards, which rank by day, week and month as well as all time;
 // days older than the longest of those go. playlists and days are the career's, every season's matches; seasons holds
 // the matches of each season after the first (1.11's Season 2 on, Core-Backend #151) again, so a season's leaderboards
@@ -92,7 +94,8 @@ export function createStatsStore(dataDir) {
   function load(id) {
     if (!cache.has(id)) {
       const saved = fs.existsSync(file(id)) ? readJson(file(id)) : {};
-      const stats = { playlists: saved.playlists ?? {}, days: saved.days ?? {}, seasons: saved.seasons ?? {}, ingested: saved.ingested ?? {} };
+      const stats = { playlists: saved.playlists ?? {}, days: saved.days ?? {}, seasons: saved.seasons ?? {}, ingested: saved.ingested ?? {},
+        ...(saved.mmr ? { mmr: saved.mmr } : {}) };
       withScores(stats.playlists);
       for (const byPlaylist of Object.values(stats.days)) withScores(byPlaylist);
       cache.set(id, stats);
@@ -200,6 +203,19 @@ export function createStatsStore(dataDir) {
         stats.ingested[name] = name.includes("_bestscore_") && previous !== undefined ? Math.max(previous, value) : value;
       }
       writeJson(file(accountId), stats);
+    },
+
+    // The account's matchmaking rating (stats/mmr.js): startingMmr until its first rated match.
+    mmr: (accountId) => load(accountId).mmr?.rating ?? startingMmr,
+
+    // A match's change to it, and the rating it leaves; null for a change that isn't a number.
+    changeMmr(accountId, change, now = new Date()) {
+      if (!Number.isFinite(change)) return null;
+      const stats = load(accountId);
+      const rating = clampMmr((stats.mmr?.rating ?? startingMmr) + Math.round(change));
+      stats.mmr = { rating, matches: (stats.mmr?.matches ?? 0) + 1, lastmodified: Math.floor(now.getTime() / 1000) };
+      writeJson(file(accountId), stats);
+      return rating;
     },
 
     // A stat of a playlist in a window (and a season, when one is given), 0 when none was recorded.

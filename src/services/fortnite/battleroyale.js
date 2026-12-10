@@ -21,6 +21,7 @@ import { grant } from "../../profiles/progress.js";
 import { openSession } from "../../profiles/session.js";
 import { rewardModes } from "../../settings/store.js";
 import { isMainPlaylist } from "../../stats/store.js";
+import { defaultMatchPlayers, fieldTeams, mmrChange } from "../../stats/mmr.js";
 import { notifyProfiles } from "../mcp/profile.js";
 import { currentBattlePassConfig } from "../../battlepass/season1.js";
 
@@ -258,6 +259,13 @@ export function battleRoyaleRoutes(context) {
   // teams, but a team's players share its place (CoreV2 gives those who left before it was out the team's), so in a
   // playlist of teams, the others of the report with the player's place are their squad (🟡).
   const soloPlaylist = 2;
+  // The players the player's match held: their latest session's room (MaxPlayers), else a Battle Royale lobby's.
+  const matchPlayersOf = (accountId) => {
+    const session = sessions.list().filter((entry) => sessionMembers(entry).includes(accountId))
+      .sort((a, b) => Date.parse(b.lastUpdated) - Date.parse(a.lastUpdated))[0];
+    const room = (session?.maxPublicPlayers ?? 0) + (session?.maxPrivatePlayers ?? 0);
+    return room > 0 ? room : defaultMatchPlayers;
+  };
   const squadFriendsOf = (playlistId, results, accountId, place) => {
     if (playlistId === soloPlaylist || !context.friends) return 0;
     const friends = new Set(context.friends.accepted(accountId));
@@ -299,6 +307,14 @@ export function battleRoyaleRoutes(context) {
       const season = matchSeason(session, build);
       log("Battle Royale", `${result.accountId} placed ${place} in playlist ${playlistId} with ${kills} kills, ${secondsAlive} s alive,`
         + ` score ${score}` + (win ? " (a win)" : "") + ` in Season ${season}`);
+      // The player's MMR (stats/mmr.js) moves with their own result, in every match the server reports (members of a party
+      // too, against the match's MMR, their leader's), the tutorial's excepted (above).
+      const rating = stats.mmr(result.accountId);
+      const matchMmr = context.matchmaker?.matchMmrOf?.(result.accountId) ?? null;
+      const teams = fieldTeams(place, teamsOfPlaylist(playlistId, build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId));
+      const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
+      log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`
+        + ` the match's MMR ${matchMmr ?? "unknown"})`);
       // The Recent Players list (friends/store.js): the squad the player played this match with, a team's players sharing
       // its place as squadFriendsOf reads it. 🟡 Epic's list was the players of your matches it heard of; a report names
       // only the team that is out, so its other teams aren't known here.
