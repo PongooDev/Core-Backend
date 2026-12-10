@@ -236,6 +236,25 @@ test("12.00's Deadpool challenges: Week 1 with the pass, each week's last quest 
   });
 });
 
+// Core-Backend #511: Week 1 done gave nothing to see. QuestBundle_S12_Donut_W1's BundleCompletionRewards (CompletionCount 1)
+// are the Deadpool token (hidden) and BannerToken_043_S12_Donut, the banner in its RewardGiftBox's GB_Generic: the banner goes
+// to the banner editor's profile and the box shows it.
+test("12.00's Deadpool Week 1: its banner comes in GB_Generic, the token without a box", () => {
+  withPass((session) => {
+    assert.equal(inBuild(v1200, () => getAthenaQuest("quest_s12_donut_w1_b"))?.rewards?.[0].templateId, "ChallengeBundle:questbundle_s12_donut_w2");
+    finish(session, "quest_s12_donut_w1_a");
+    finish(session, "quest_s12_donut_w1_b");
+    const banner = held(session, "HomebaseBannerIcon:BRS12_Donut", "profile0");
+    assert.ok(banner, "BannerToken_043_S12_Donut's icon row");
+    const boxes = items(session, "profile0").filter(([, item]) => item.templateId.toLowerCase() === "giftbox:gb_generic");
+    assert.equal(boxes.length, 1);
+    const [, box] = boxes[0];
+    assert.deepEqual(box.attributes.lootList.map(({ itemType, itemGuid }) => [itemType, itemGuid]), [["HomebaseBannerIcon:BRS12_Donut", banner[0]]]);
+    assert.equal(box.attributes.params.HeaderTemplateId, "ChallengeBundle:questbundle_s12_donut_w1");
+    assert.equal(held(session, "Token:athenabattlepass_donut_challenge_token")?.[1].quantity, 1);
+  });
+});
+
 // MrPodge6's report: "Find Deadpool's letter to Epic Games" stayed undone. The lobby's letter (BP_Donut_Discoverable,
 // QuestStatRow donut_w1_startquest, a Client row) is credited by the client's quest manager with
 // UpdateQuestClientObjectives on athena; a row the gameserver counts can't be claimed that way.

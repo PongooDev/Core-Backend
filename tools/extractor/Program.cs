@@ -1601,7 +1601,7 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
                 }
                 // And a quest's own gift box (its GiftBoxToUse: GB_14DaysofFortnite, the box each day's reward is shown in),
                 // written as giftBox, the box's template id; earlier bundles name none.
-                if (info["GiftBoxToUse"] is { } questBox && AssetName(AssetPath(questBox)) is { Length: > 0 } questBoxName and not "None")
+                if (GiftBoxToUse(info) is { } questBox && AssetName(AssetPath(questBox)) is { Length: > 0 } questBoxName and not "None")
                     quest["giftBox"] = $"GiftBox:{questBoxName.ToLowerInvariant()}";
                 return (object)quest;
             }).ToList(),
@@ -2312,6 +2312,12 @@ static void AddItems(IDictionary<string, object> target, string key, JsonNode? i
 // else the item definition's.
 // giftBoxes: a reward naming a gift box (FAthenaRewardItemReference's GiftBoxToUse, a challenge bundle's completion
 // rewards) also carries its template id, GiftBox:<the definition's name>, as giftBox.
+// A reward's or a bundle quest's gift box: GiftBoxToUse on the reward itself through 7.40 (CL 5046157), inside its
+// RewardGiftBox (FAthenaRewardItemGiftBox {GiftBoxToUse, GiftBoxFormatData}) from 8.00 (CL 5203069). Read only from the
+// first, 8.00 to 12.10's bundles lost their boxes (12.00's QuestBundle_S12_Donut_W1 gives its Deadpool banner in GB_Generic,
+// Core-Backend #511).
+static JsonNode? GiftBoxToUse(JsonNode? reward) => reward?["GiftBoxToUse"] ?? reward?["RewardGiftBox"]?["GiftBoxToUse"];
+
 static List<object> RewardList(JsonNode? rewards, AssetTypes assetTypes, bool giftBoxes = false) => (rewards?.AsArray() ?? [])
     .Select(reward =>
     {
@@ -2320,7 +2326,7 @@ static List<object> RewardList(JsonNode? rewards, AssetTypes assetTypes, bool gi
             ["templateId"] = reward!["TemplateId"]?.GetValue<string>() is { Length: > 0 } templateId ? templateId : assetTypes.TemplateId(ObjectPath(AssetPath(reward["ItemDefinition"]))),
             ["quantity"] = reward["Quantity"]?.GetValue<int>() ?? 1
         };
-        if (giftBoxes && reward["GiftBoxToUse"] is { } box && AssetName(AssetPath(box)) is { Length: > 0 } giftBox and not "None") entry["giftBox"] = $"GiftBox:{giftBox.ToLowerInvariant()}";
+        if (giftBoxes && GiftBoxToUse(reward) is { } box && AssetName(AssetPath(box)) is { Length: > 0 } giftBox and not "None") entry["giftBox"] = $"GiftBox:{giftBox.ToLowerInvariant()}";
         return entry;
     }).Where(reward => (string)reward["templateId"] is not ("" or "None")).Cast<object>().ToList();
 

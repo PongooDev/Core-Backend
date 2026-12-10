@@ -794,6 +794,9 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   (Battle Royale's consumables, Default.Consumables.MaxStackAmount.*) are listed in the run's output. Against 12.00 every file changes
   (34 cosmetics, the Contract Giller challenges, XP coins weeks 3 to 6, Save the World's Fleming spy heroes and weapons and the
   Steampunk bow).
+  From 8.00 (CL 5203069) a reward's gift box (and a bundle quest's) is `RewardGiftBox.GiftBoxToUse`, which the extractor
+  reads only from Core-Backend #511 on: 12.00's and 12.10's `athena.json` got their bundles' `giftBox` then (326 and 332, 12.00's
+  Deadpool Week 1 banner in GB_Generic among them); 8.00 to 11.50's committed overlays still lack them.
   Unlike the other files, the committed `gamedata/athena.json` is 1.8's, not Cert's (empty): requests that
   name no build (CoreV2's match reports) need it (`src/gamedata/athena.js`).
 - `alterations.json`: from 4.2 (CL 4072250), the Perk Recombobulator's tables DefaultGameData names (empty before):
