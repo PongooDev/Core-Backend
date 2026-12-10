@@ -122,6 +122,20 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     res.json(friends.recentPlayers(owner).filter(({ accountId }) => !friends.isBlocked(owner, accountId)));
   });
 
+  // The player's last interaction with each other account, 12.x's interactions service (FOnlineInteractionsMcp
+  // QueryLastInteractions, LastInteractionsUrl /api/v1/`namespace/get, 12.21 0x...5E328C10; the account is the token's).
+  // The reply is {interactions: [{fromAccountId, toAccountId, interactionType, happenedAt}]}, each with the player on one
+  // side (HandleJSONResponse 0x...5E308CF0 drops one that isn't). The interactions Core records are the matches played
+  // together (friends/store.js recentPlayers). 🟡 Epic's interactionType names aren't in the client (it keeps the string):
+  // "GamePlayed".
+  router.get("/api/v1/:namespace/get", requireAuth(tokens), (req, res) => {
+    const owner = req.session.accountId;
+    const played = owner ? friends.recentPlayers(owner).filter(({ accountId }) => !friends.isBlocked(owner, accountId)) : [];
+    res.json({ interactions: played.map(({ accountId, lastPlayed }) => ({
+      fromAccountId: owner, toAccountId: accountId, interactionType: "GamePlayed", happenedAt: lastPlayed
+    })) });
+  });
+
   // 11.10 (CL-9901083) moves the friends service to its v1 API: its exe no longer has 11.01's /api/public/friends, blocklist and
   // list routes but /api/v1/<id>/summary, /friends, /friends/<friend>, /friends/<friend>/alias, /blocklist, /blocklist/<block>
   // and /recent/<namespace> (FOnlineFriendsMcp's URLs, 0x62C120). ReadFriendsList is the summary (0x68D9C0): the arrays friends,
@@ -196,6 +210,45 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     const lastOnline = (id) => (xmpp.isOnline(id) ? new Date().toISOString() : accounts.get(id)?.lastOnline ?? accounts.get(id)?.lastLogin);
     res.json(Object.fromEntries(friends.accepted(req.params.accountId).filter(lastOnline).map((id) => [id, [{ last_online: lastOnline(id) }]])));
   });
+
+  // Presence subscriptions, 12.x's presence service (FOnlinePresenceMcp, 12.21 strings 0x...62FE6960-6B60): Subscribe and
+  // Unsubscribe are POST and DELETE /presence/api/v1/_/<id>/subscriptions/<otherId> (the reply isn't read, 0x...5E34C110);
+  // QuerySubscriptions is GET /presence/api/v1/_/<id>/subscriptions, an array the client wraps as {"subscriptions": ...}
+  // and reads account_id from each entry (0x...5E3334C0); QueryNudgedSubscription is GET /presence/api/v1/<namespace>/<id>/
+  // subscriptions/nudged, an array it wraps as {"nudges": ...} and reads account_Id from (0x...5E32E570; FJsonObject's
+  // field names aren't case-sensitive), and SendSubscriptionNudge POSTs .../subscriptions/nudged/<otherId>. 12.x's lobby
+  // queries both at login (the live log, 2026-12-10: their 404s right after last-online).
+  // 🟡 Whose nudges the nudged list holds isn't in the client: the accounts the owner nudged, so the lobby knows which it
+  // already nudged. The XMPP SUBSCRIBE/UNSUBSCRIBE notifications (com.epicgames.social.presence.notification.v1.*) aren't sent:
+  // their payload beyond sub_id and pub_id isn't known.
+  const presence = "/presence/api/v1/:namespace/:accountId";
+  const subscriptionTarget = (req, res, next) => {
+    req.other = accounts.get(req.params.otherId);
+    if (!req.other) {
+      return sendError(res, 404, "errors.com.epicgames.account.account_not_found", `Sorry, we couldn't find an account for ${req.params.otherId}`);
+    }
+    next();
+  };
+  router.get(`${presence}/subscriptions`, requireAuth(tokens), requireOwnAccount, (req, res) => {
+    res.json(friends.subscriptions(req.params.accountId).map((id) => ({ account_id: id })));
+  });
+  router.route(`${presence}/subscriptions/nudged`)
+    .get(requireAuth(tokens), requireOwnAccount, (req, res) => {
+      res.json(friends.nudged(req.params.accountId).map((id) => ({ account_id: id })));
+    });
+  router.post(`${presence}/subscriptions/nudged/:otherId`, requireAuth(tokens), requireOwnAccount, subscriptionTarget, (req, res) => {
+    friends.nudge(req.params.accountId, req.other.id);
+    res.status(204).end();
+  });
+  router.route(`${presence}/subscriptions/:otherId`)
+    .post(requireAuth(tokens), requireOwnAccount, subscriptionTarget, (req, res) => {
+      friends.subscribe(req.params.accountId, req.other.id);
+      res.status(204).end();
+    })
+    .delete(requireAuth(tokens), requireOwnAccount, subscriptionTarget, (req, res) => {
+      friends.unsubscribe(req.params.accountId, req.other.id);
+      res.status(204).end();
+    });
 
   // The friends settings the client's Social Privacy screen reads and writes (OnlineSubsystemMcp's FOnlineFriendsMcp
   // QueryFriendSettings / UpdateFriendSettings): Epic's friends service answers GET and PUT /friends/api/v1/<accountId>/

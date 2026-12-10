@@ -9,6 +9,8 @@ import { readJson, writeJson } from "../json-file.js";
 // A file written before the settings existed reads as Epic's default, acceptInvites "public".
 // A friendship is always written to both accounts, each from its own side.
 // recent is the account's recent players, the accounts it played a match with and when (recordRecentPlayers).
+// subscriptions are the accounts whose coming online the owner asked to hear of (the presence service's subscriptions,
+// 12.x), nudged the accounts the owner nudged to subscribe to it, with when.
 const maxRecentPlayers = 50;
 
 export function createFriendStore(dataDir) {
@@ -19,7 +21,7 @@ export function createFriendStore(dataDir) {
     if (!cache.has(id)) {
       const saved = fs.existsSync(file(id)) ? readJson(file(id)) : {};
       cache.set(id, { friends: saved.friends ?? {}, blocked: saved.blocked ?? [], settings: { acceptInvites: saved.settings?.acceptInvites ?? "public" },
-        recent: saved.recent ?? {} });
+        recent: saved.recent ?? {}, subscriptions: saved.subscriptions ?? [], nudged: saved.nudged ?? {} });
     }
     return cache.get(id);
   }
@@ -124,6 +126,33 @@ export function createFriendStore(dataDir) {
       for (const other of others) if (other !== owner) recent[other] = lastPlayed;
       const kept = Object.entries(recent).sort(([, a], [, b]) => Date.parse(b) - Date.parse(a)).slice(0, maxRecentPlayers);
       load(owner).recent = Object.fromEntries(kept);
+      save(owner);
+    },
+
+    // Presence subscriptions (FOnlinePresenceMcp Subscribe/Unsubscribe/QuerySubscriptions, 12.21). False when nothing changed.
+    subscriptions: (owner) => [...load(owner).subscriptions],
+
+    subscribe(owner, other) {
+      const list = load(owner).subscriptions;
+      if (list.includes(other)) return false;
+      list.push(other);
+      save(owner);
+      return true;
+    },
+
+    unsubscribe(owner, other) {
+      const list = load(owner).subscriptions;
+      if (!list.includes(other)) return false;
+      list.splice(list.indexOf(other), 1);
+      save(owner);
+      return true;
+    },
+
+    // The accounts the owner nudged (SendSubscriptionNudge), oldest first.
+    nudged: (owner) => Object.entries(load(owner).nudged).sort(([, a], [, b]) => Date.parse(a) - Date.parse(b)).map(([id]) => id),
+
+    nudge(owner, other, at = new Date()) {
+      load(owner).nudged[other] = at.toISOString();
       save(owner);
     },
 

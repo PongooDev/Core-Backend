@@ -282,3 +282,58 @@ test("12.00's friend request refusals: declined by the other's settings, already
     backend.close();
   }
 });
+
+// 12.x's presence subscriptions (FOnlinePresenceMcp): the lobby queries both lists at login; Subscribe/Unsubscribe and
+// SendSubscriptionNudge change them, kept through a restart.
+test("12.x presence subscriptions and nudges answer the account's own lists", async () => {
+  const backend = await startBackend();
+  let restarted = null;
+  try {
+    const { port } = backend;
+    const [one, two, three] = await Promise.all(["SubOne", "SubTwo", "SubThree"].map((name) => userLogin(port, name)));
+    const subs = `/presence/api/v1/_/${one.accountId}/subscriptions`;
+    const nudged = `/presence/api/v1/Fortnite/${one.accountId}/subscriptions/nudged`;
+    assert.deepEqual((await get(port, subs, one.token)).body, []);
+    assert.deepEqual((await get(port, nudged, one.token)).body, []);
+    assert.equal((await get(port, subs, two.token)).status, 403);
+
+    assert.equal((await post(port, `${subs}/${two.accountId}`, one.token)).status, 204);
+    assert.equal((await post(port, `${subs}/${three.accountId}`, one.token)).status, 204);
+    assert.equal((await post(port, `${subs}/${two.accountId}`, one.token)).status, 204);
+    assert.equal((await post(port, `${subs}/0123456789abcdef0123456789abcdef`, one.token)).status, 404);
+    assert.equal((await del(port, `${subs}/${three.accountId}`, one.token)).status, 204);
+    assert.equal((await post(port, `${nudged}/${three.accountId}`, one.token)).status, 204);
+
+    restarted = await backend.restart();
+    const again = await userLogin(restarted.port, "SubOne");
+    assert.deepEqual((await get(restarted.port, subs, again.token)).body, [{ account_id: two.accountId }]);
+    assert.deepEqual((await get(restarted.port, nudged, again.token)).body, [{ account_id: three.accountId }]);
+  } finally {
+    (restarted ?? backend).close();
+  }
+});
+
+// 12.x's interactions service (FOnlineInteractionsMcp QueryLastInteractions, GET /api/v1/<namespace>/get): the player's
+// matches played together, each from the player's side.
+test("12.x last interactions are the token's account's matches played together", async () => {
+  const backend = await startBackend();
+  const { port } = backend;
+  try {
+    const [one, two] = await Promise.all(["InteractOne", "InteractTwo"].map((name) => userLogin(port, name)));
+    assert.deepEqual((await get(port, "/api/v1/Fortnite/get", one.token)).body, { interactions: [] });
+    assert.equal((await get(port, "/api/v1/Fortnite/get")).status, 401);
+
+    const dedicated = await dedicatedServerToken(port);
+    await post(port, "/fortnite/api/game/v2/battleroyale/recordresults", dedicated, { playlistId: 10, matchId: "interact-duo", results: [
+      { accountId: one.accountId, place: 1, kills: 0, secondsAlive: 600 }, { accountId: two.accountId, place: 1, kills: 0, secondsAlive: 600 }] });
+    const { interactions } = (await get(port, "/api/v1/Fortnite/get", one.token)).body;
+    assert.equal(interactions.length, 1);
+    const [entry] = interactions;
+    assert.equal(entry.fromAccountId, one.accountId);
+    assert.equal(entry.toAccountId, two.accountId);
+    assert.equal(entry.interactionType, "GamePlayed");
+    assert.ok(Date.parse(entry.happenedAt) > 0);
+  } finally {
+    backend.close();
+  }
+});
