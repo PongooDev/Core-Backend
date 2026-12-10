@@ -41,6 +41,7 @@ import { placements } from "../stats/store.js";
 import { defaultBanner } from "./defaults.js";
 import { battlePassGiftBox, giveGiftBox, giftBoxProfile, heldGiftBoxes, moveAthenaGiftBoxes, showsVictoryRoyaleGiftBox, victoryRoyaleGiftBox } from "./giftboxes.js";
 import { cosmeticLockerNeedsSettling, settleCosmeticLocker } from "./cosmeticlocker.js";
+import { playerPerksNeedSettling, settlePlayerPerks } from "./playerperks.js";
 import { findItem } from "./items.js";
 import { earnedBesides, forgetOrigin, noteEarned } from "./origins.js";
 import { grant } from "./progress.js";
@@ -347,7 +348,7 @@ export function athenaNeedsSetUp(profile, settings = {}) {
     || seasonNeedsSwitch(profile) || danceSlotsNeedSettling(profile) || randomSlotsNeedSettling(profile) || heldGiftBoxes(profile).length > 0
     || itemsMissingVariants(profile).length > 0 || missingVariantTokens(profile, givenVariantTokens(profile)).length > 0
     || missingVariantTokens(profile, originalOwnerTokens(profile)).length > 0 || cosmeticLockerNeedsSettling(profile)
-    || unheldVariantTokens(profile, earnedVariantTokens(profile)).length > 0;
+    || unheldVariantTokens(profile, earnedVariantTokens(profile)).length > 0 || playerPerksNeedSettling(profile);
 }
 
 // The style tokens the challenges collected (Claimed) and the season's tiers reached have given, for their items
@@ -514,6 +515,8 @@ export function setUpAthena(session) {
   moveAthenaGiftBoxes(session);
   // 12.00's locker item, equal to the slots settled above (profiles/cosmeticlocker.js).
   settleCosmeticLocker(tracker);
+  // 12.20's Spy Games factions, whose starter tech the lobby shows (profiles/playerperks.js, Core-Backend #518).
+  settlePlayerPerks(tracker);
 }
 
 // The full locker (Core-Backend #97), from the admin panel: every locker cosmetic and every banner the account lacks.

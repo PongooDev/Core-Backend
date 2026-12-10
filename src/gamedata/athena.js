@@ -13,7 +13,7 @@ export const heldItemEvents = ["HasItem", "HasAccumulatedItem"];
 // overlays it as usual.
 const data = perBuild((read) => {
   const { cosmetics = {}, displayAssets = {}, quests = {}, levels = [], objectiveStats = {}, season, loot = {}, challengeSchedules = {},
-    challengeBundles = {}, variantTokens = {}, creativeInventory, rewardGraphs = {} } = read("athena", {});
+    challengeBundles = {}, variantTokens = {}, creativeInventory, rewardGraphs = {}, playerPerks = {} } = read("athena", {});
   return {
     cosmetics,
     season,
@@ -43,7 +43,8 @@ const data = perBuild((read) => {
     challengeSchedules,
     challengeBundles,
     variantTokens,
-    rewardGraphs
+    rewardGraphs,
+    playerPerks
   };
 });
 
@@ -182,3 +183,7 @@ export const athenaRewardGraphs = () => data().rewardGraphs;
 // 4.0's (CL-4039451) cosmetic variant tokens (tools/extractor; profiles/variants.js), by template id
 // (CosmeticVariantToken:vtid_002_carbideblue_stage1): {cosmetic, channel, variant, giftBox}. Empty for earlier builds.
 export const athenaVariantTokens = () => data().variantTokens;
+
+// 12.20's Spy Games factions (tools/extractor; profiles/playerperks.js), by template id (PlayerTech:ptid_spyteam_01):
+// {name, maxLevel}. Empty for earlier builds.
+export const athenaPlayerPerks = () => data().playerPerks;

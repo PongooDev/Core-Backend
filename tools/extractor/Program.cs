@@ -171,6 +171,7 @@ var expeditions = new SortedDictionary<string, object>(StringComparer.Ordinal);
 var characters = new SortedDictionary<string, object>(StringComparer.Ordinal);
 var cardPacks = new SortedDictionary<string, object>(StringComparer.Ordinal);
 var unmapped = new SortedSet<string>(StringComparer.Ordinal);
+var playerPerks = new SortedDictionary<string, object>(StringComparer.Ordinal);
 var accountBuffEffects = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
 var disintegrationItems = new SortedDictionary<string, (bool FromRecipe, int FabricationOverride)>(StringComparer.Ordinal);
 var schematicRecipes = new Dictionary<string, (int Produced, List<(string TemplateId, int Count)> Costs)>(StringComparer.Ordinal);
@@ -182,6 +183,21 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
     if (!provider.TryLoadPackage(file, out var package)) continue;
     var export = package.GetExports().FirstOrDefault(e => e.Name.Equals(assetName, StringComparison.OrdinalIgnoreCase));
     if (export is null || export.ExportType is "FortQuestItemDefinition" or "AthenaDailyQuestDefinition") continue;
+    // 12.20's Spy Games factions (UFortPlayerPerksItemDefinition, Athena/Items/PlayerPerks: PTID_SpyTeam_01 GHOST and _02
+    // SHADOW), athena items (PlayerTech:, EFortItemType::PlayerTech): athena.json playerPerks. The lobby's tech screen and
+    // the match's perk system read the two (12.21 AFortAthenaMutator_Infiltration::GetAvailablePerksForPlayer, RVA 0x4AEB8F0,
+    // wants both).
+    if (export.ExportType == "FortPlayerPerksItemDefinition"
+        && assetTypes.TemplateId($"{gamePath}.{export.Name}", export.ExportType, false) is { } perksTemplateId)
+    {
+        var perksProperties = JsonNode.Parse(JsonConvert.SerializeObject(export))!["Properties"];
+        var perks = new SortedDictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["maxLevel"] = perksProperties?["MaxLevel"]?.GetValue<int>() ?? 0
+        };
+        if (perksProperties?["DisplayName"]?["SourceString"]?.GetValue<string>() is { Length: > 0 } perksName) perks["name"] = perksName;
+        playerPerks[perksTemplateId] = perks;
+    }
     var profile = ItemClasses.ProfileType(export.ExportType, changelist);
     if (profile is null)
     {
@@ -2130,6 +2146,7 @@ if (rewardGraphs.Count > 0) athenaFile["rewardGraphs"] = rewardGraphs;
 if (athenaLoot.Count > 0) athenaFile["loot"] = athenaLoot;
 if (shootingModel is not null) athenaFile["shootingModel"] = shootingModel;
 if (creativeInventory is not null) athenaFile["creativeInventory"] = creativeInventory;
+if (playerPerks.Count > 0) athenaFile["playerPerks"] = playerPerks;
 File.WriteAllText(Path.Combine(output, "athena.json"), JsonSerializer.Serialize(athenaFile, options) + "\n");
 Console.WriteLine($"Battle Royale: {athenaCosmetics.Count} cosmetics, {athenaDisplayAssets.Count} display assets, {athenaQuests.Count} quests, {athenaLevels.Count} season levels");
 if (unmatchedDisplayAssets.Count > 0) Console.WriteLine($"Display assets matched to no one cosmetic: {string.Join(", ", unmatchedDisplayAssets)}");

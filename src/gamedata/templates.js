@@ -66,6 +66,8 @@ function templateIds(build, cert) {
     ...keys("athena", "cosmetics").filter((id) => !cosmetics[id]?.neverPersisted),
     // The style tokens athena holds once earned (profiles/variants.js holdVariantToken, Core-Backend #516).
     ...keys("athena", "variantTokens"),
+    // 12.20's Spy Games faction items (profiles/playerperks.js, Core-Backend #518).
+    ...keys("athena", "playerPerks"),
     ...creativePlotTemplates(build),
     ...redirectsOf(build).map(({ from }) => from)
   ].map((id) => id.toLowerCase()));

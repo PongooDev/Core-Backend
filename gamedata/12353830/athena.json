@@ -65598,6 +65598,16 @@
       "type": "ComplexCustom"
     }
   },
+  "playerPerks": {
+    "PlayerTech:ptid_spyteam_01": {
+      "maxLevel": 46,
+      "name": "GHOST"
+    },
+    "PlayerTech:ptid_spyteam_02": {
+      "maxLevel": 46,
+      "name": "SHADOW"
+    }
+  },
   "quests": {
     "athenadaily_duo_top12": null,
     "athenadaily_outlive": null,
