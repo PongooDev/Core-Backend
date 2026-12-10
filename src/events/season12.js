@@ -1,4 +1,5 @@
 import { currentBuild } from "../builds/context.js";
+import { releasedOn } from "../builds/detect.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { season12FirstDay } from "./datedflags.js";
 import { activeEventFlags, season12 } from "./events.js";
@@ -10,10 +11,17 @@ import { activeEventFlags, season12 } from "./events.js";
 // at 5 days to Q10_AthenaOutlive at 54). The event is the season's, which Epic's calendar ran from the season's first day, so
 // the days are those of Season 12's replay (events/datedflags.js season12FirstDay) while the build serves the flag. Each
 // quest is given at the first quest login on or after its day (profiles/challenges.js, events/fourteendays.js eventDaysOf).
+// A build was never played before its release, so the day is at least the build's own (Core-Backend #515): 12.10 came out
+// on 3 March 2020, the event's day 12, when Epic's calendar had run Week 2's 11 days (Quest_S12_Donut_W1_B's reward,
+// QuestBundle_S12_Donut_W2, came with Quest_S12_Donut_W2_A at once), where the replay, anchored on the day the backend first
+// served the season, gave the week empty. 12.00's day is 0, so its replay is unchanged.
 const dayMs = 24 * 60 * 60 * 1000;
 
 export function season12Day(now = new Date(), changelist = currentBuild()) {
   if (!activeEventFlags(changelist).includes(season12)) return null;
-  const days = Math.floor((seasonMoment(now, null, 12).getTime() - season12FirstDay) / dayMs);
-  return Number.isFinite(days) && days >= 0 ? days : null;
+  const replayDays = Math.floor((seasonMoment(now, null, 12).getTime() - season12FirstDay) / dayMs);
+  const released = releasedOn(String(changelist));
+  const releaseDays = released === null ? -1 : Math.floor((released - season12FirstDay) / dayMs);
+  const days = Math.max(Number.isFinite(replayDays) ? replayDays : -1, releaseDays);
+  return days >= 0 ? days : null;
 }

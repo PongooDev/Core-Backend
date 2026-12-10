@@ -236,6 +236,40 @@ test("12.00's Deadpool challenges: Week 1 with the pass, each week's last quest 
   });
 });
 
+// Core-Backend #515: on 12.10 Week 1 done gave Week 2 empty. 12.10 came out on the event's day 12 (3 March 2020), so Week 2's
+// Quest_S12_Donut_W2_A (DaysFromEventStart 11) comes with its bundle whatever day Season 12's replay stands on; Week 3's
+// (day 18) waits for the replay. 12.00's days are the replay's own.
+test("12.10's Deadpool Week 2 comes with its quest: the event's days start at the build's release", () => {
+  const v1210 = "11883027";
+  const replayDays = inBuild(v1200, () => eventDaysOf(season12));
+  assert.ok(replayDays === null || replayDays >= 0);
+  const days = inBuild(v1210, () => eventDaysOf(season12));
+  assert.equal(days, Math.max(replayDays ?? -1, 12));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-q1210-"));
+  try {
+    inBuild(v1210, () => {
+      const session = openSession(createProfileStore(dir), "a1210000000000000000000000000515");
+      athenaQuestLogin(session);
+      buyBattlePass(session, seasonRewardFunctions());
+      athenaQuestLogin(session);
+      assert.deepEqual(scheduleBundles(session, "season12_donut_schedule"), ["questbundle_s12_donut_w1"]);
+      finish(session, "quest_s12_donut_w1_a");
+      finish(session, "quest_s12_donut_w1_b");
+      assert.deepEqual(scheduleBundles(session, "season12_donut_schedule"), ["questbundle_s12_donut_w1", "questbundle_s12_donut_w2"]);
+      assert.equal(questState(session, "quest_s12_donut_w2_a"), "Active", "Week 2's first quest comes with the week");
+      const week2 = held(session, "ChallengeBundle:questbundle_s12_donut_w2")[1];
+      assert.equal(week2.attributes.grantedquestinstanceids.length, 1);
+      finish(session, "quest_s12_donut_w2_a");
+      finish(session, "quest_s12_donut_w2_b");
+      assert.ok(held(session, "ChallengeBundle:questbundle_s12_donut_w3"), "Week 2's last quest gives Week 3");
+      athenaQuestLogin(session);
+      assert.equal(questState(session, "quest_s12_donut_w3_a"), days >= 18 ? "Active" : undefined, "Week 3's quest on its day 18");
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
 // Core-Backend #511: Week 1 done gave nothing to see. QuestBundle_S12_Donut_W1's BundleCompletionRewards (CompletionCount 1)
 // are the Deadpool token (hidden) and BannerToken_043_S12_Donut, the banner in its RewardGiftBox's GB_Generic: the banner goes
 // to the banner editor's profile and the box shows it.
