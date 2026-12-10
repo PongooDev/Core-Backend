@@ -44,7 +44,8 @@ import { setAffiliateName } from "./SetAffiliateName.js";
 import { setBansViewed } from "./SetBansViewed.js";
 import { removeGiftBox } from "./RemoveGiftBox.js";
 import { setBattleRoyaleBanner } from "./SetBattleRoyaleBanner.js";
-import { setActiveLoadoutIndex, setCosmeticLockerBanner, setCosmeticLockerName, setCosmeticLockerSlot, setCosmeticLockerSlots } from "./CosmeticLocker.js";
+import { copyCosmeticLoadout, deleteCosmeticLoadout, setActiveLoadoutIndex, setCosmeticLockerBanner, setCosmeticLockerName, setCosmeticLockerSlot, setCosmeticLockerSlots,
+  setRandomCosmeticLoadout } from "./CosmeticLocker.js";
 import { setCompetitiveRegion } from "./SetCompetitiveRegion.js";
 import { setContextTutorialInformation } from "./SetContextTutorialInformation.js";
 import { setDefaultHeroSquad } from "./SetDefaultHeroSquad.js";
@@ -70,7 +71,7 @@ import { unlockRewardNode } from "./UnlockRewardNode.js";
 import { requestRestedStateIncrease } from "./RequestRestedStateIncrease.js";
 import { updateQuestClientObjectives } from "./UpdateQuestClientObjectives.js";
 import { verifyRealMoneyPurchase } from "./VerifyRealMoneyPurchase.js";
-import { convertItemCommand, recycleItemBatchCommand, recycleItemCommand, upgradeItemCommand, upgradeItemRarityCommand } from "./Upgrades.js";
+import { convertItemCommand, recycleItemBatchCommand, recycleItemCommand, upgradeItemBulkCommand, upgradeItemCommand, upgradeItemRarityCommand } from "./Upgrades.js";
 import { populatePrerolledOffers } from "../../../store/preroll.js";
 
 // Client commands the builds register (their SDKs list the UFunction) that Core doesn't answer, because no player can
@@ -144,6 +145,11 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   - DeleteBattleLabIsland (UFortMcpProfileCreative): the Battle Lab server browser's reset ("Resetting Battle Lab island",
 //     0x...120D5D40) of the creative profile's Battle Lab file, which only CreateNewBattleLabFile (dedicated server) makes;
 //     Core's backend makes none (events/ltms.js).
+//   12.21 (CL-12353830; Core has no 12.20) adds Update v12.20's saved locker loadouts, UFortMcpProfileSubgame's
+//   CopyCosmeticLoadout, DeleteCosmeticLoadout and SetRandomCosmeticLoadout (CosmeticLocker.js, profiles/cosmeticlocker.js), and
+//   UFortMcpProfileCampaign::UpgradeItemBulk (Upgrades.js), all answered. Its other new ones aren't a client's:
+//   OverrideMissionRewardLootLevel and OverrideMissionRewardLootTierGroup (FDedicatedServerUrlContext, Save the World's
+//   servers) and McpProfileSys' DeleteProfile and DeleteAllProfiles (developer commands).
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {
@@ -171,8 +177,10 @@ export const clientCommands = {
   ConvertItem: convertItemCommand,
   ConvertLegacyAlterations: convertLegacyAlterations,
   ConvertSlottedItem: convertSlottedItem,
+  CopyCosmeticLoadout: copyCosmeticLoadout,
   CraftWorldItem: craftWorldItem,
   CreateOrUpgradeOutpostItem: createOrUpgradeOutpostItem,
+  DeleteCosmeticLoadout: deleteCosmeticLoadout,
   DestroyWorldItems: destroyWorldItems,
   DisassembleWorldItems: disassembleWorldItems,
   EquipBattleRoyaleCustomization: equipBattleRoyaleCustomization,
@@ -233,6 +241,7 @@ export const clientCommands = {
   SetMtxPlatform: setMtxPlatform,
   SetPartyAssistQuest: setPartyAssistQuest,
   SetPinnedQuests: setPinnedQuests,
+  SetRandomCosmeticLoadout: setRandomCosmeticLoadout,
   SetReceiveGiftsEnabled: setReceiveGiftsEnabled,
   SetRewardGraphConfig: setRewardGraphConfig,
   SkipTutorial: skipTutorial,
@@ -249,6 +258,7 @@ export const clientCommands = {
   UpdateQuestClientObjectives: updateQuestClientObjectives,
   UpgradeAlteration: upgradeAlteration,
   UpgradeItem: upgradeItemCommand,
+  UpgradeItemBulk: upgradeItemBulkCommand,
   UpgradeItemRarity: upgradeItemRarityCommand,
   UpgradeSlottedItem: upgradeSlottedItem,
   VerifyRealMoneyPurchase: verifyRealMoneyPurchase

@@ -1,8 +1,15 @@
 import { lootEntry } from "../../../profiles/items.js";
-import { convertItem, recycleItem, upgradeItem, upgradeItemRarity } from "../../../profiles/upgrades.js";
+import { convertItem, recycleItem, upgradeItem, upgradeItemBulk, upgradeItemRarity } from "../../../profiles/upgrades.js";
 
 export function upgradeItemCommand({ req, session }) {
   upgradeItem(session, req.body?.targetItemId);
+}
+
+// UpgradeItemBulk (12.21): an evolution on the way is told as ConvertItem's (conversionResult below).
+export function upgradeItemBulkCommand({ req, session, notifications }) {
+  const { targetItemId, desiredLevel, desiredTier, conversionRecipeIndexChoice } = req.body ?? {};
+  const evolved = upgradeItemBulk(session, targetItemId, desiredLevel, desiredTier, conversionRecipeIndexChoice);
+  if (evolved) notifications.push(conversionResult(evolved));
 }
 
 // The client's evolve callback (sub_64CB50 in Cert) reads the primary notification as

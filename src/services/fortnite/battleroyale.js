@@ -19,6 +19,7 @@ import { lootEntry } from "../../profiles/items.js";
 import { boostedMatchXp, inProfileSeason, matchXpBoosts, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
 import { grant } from "../../profiles/progress.js";
 import { openSession } from "../../profiles/session.js";
+import { advanceRandomAthenaLoadout } from "../../profiles/cosmeticlocker.js";
 import { rewardModes } from "../../settings/store.js";
 import { isMainPlaylist } from "../../stats/store.js";
 import { defaultMatchPlayers, fieldTeams, mmrChange } from "../../stats/mmr.js";
@@ -394,6 +395,8 @@ export function battleRoyaleRoutes(context) {
         const medalXp = punchCard.xp + medalBonus;
         const seasonXp = boostedMatchXp(session, earnedXp, squadFriends > 0) + matchBonus + medalXp;
         addSeasonXp(session, seasonXp);
+        // 12.21's "random" saved loadout (profiles/cosmeticlocker.js): the one worn counts the match, the next is worn.
+        advanceRandomAthenaLoadout(session);
         // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373); a playlist
         // in a default's place (Fortnitemares, the Ice Storm: events/ltms.js takesDefaultsPlace, #464) gives them too.
         const victory = place === 1 && (isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)) ? awardVictory(session) : [];

@@ -313,5 +313,9 @@ export const buildPlaylists = {
   11556442: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   // 12.10 (CL-11883027): its playlist dump (358 assets, all its paks) has 12.00's with the same ids and sizes; the new ones are a
   // live event's Playlist_Music_* and Creative's play-only Playlist_Creative_MMS_50PlayerStandard, neither served.
-  11883027: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  11883027: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 12.21 (CL-12353830): its playlist dump (397 assets, all its paks) has 12.10's with the same ids and sizes; the new ones are the
+  // Spy Games Operations (events/ltms.js), Cobalt's unfinished copies, Playlist_Tutorial_DefensiveBuilding and Creative play-only
+  // and Showdown playlists, none an earlier season's.
+  12353830: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

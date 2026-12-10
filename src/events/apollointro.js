@@ -33,8 +33,9 @@ import { currentBuild } from "../builds/context.js";
 // three playlists unchanged. An account that saw it on 11.00 doesn't see it again (common_core's stat is the account's).
 // 11.10 (CL-9901083) too: the same strings and switches, its playlists only renamed "Solos". 11.11 (CL-10082788), 11.20 (CL-10297577), 11.21 (CL-10481509), 11.30 (CL-10708866), 11.31 (CL-10800459), 11.40 (CL-11039906) and 11.50 (CL-11265652) have 11.10's of all three.
 // 12.00 (CL-11556442) too: its playlist dump has the same seven Playlist_Intro_Apollo_* assets as 11.50's. 12.10 (CL-11883027) has
-// 12.00's (its dump: the same ids and sizes).
-export const apolloIntroBuilds = [9603448, 9728272, 9901083, 10082788, 10297577, 10481509, 10708866, 10800459, 11039906, 11265652, 11556442, 11883027];
+// 12.00's (its dump: the same ids and sizes), and 12.21 (CL-12353830) the same seven.
+export const apolloIntroBuilds = [9603448, 9728272, 9901083, 10082788, 10297577, 10481509, 10708866, 10800459, 11039906, 11265652, 11556442, 11883027,
+  12353830];
 export const apolloIntroModes = ["once", "always", "off"];
 export const defaultApolloIntro = "once";
 export const introGamePlayedStat = "intro_game_played";

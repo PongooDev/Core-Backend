@@ -439,12 +439,12 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.10", ranges: [[9562734, 11883027]],
-    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 and 12.10 keep it for Battle Royale (their lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
+  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.21", ranges: [[9562734, 12353830]],
+    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 12.21 keep it for Battle Royale (their lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
-  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.10", ranges: [[11556442, 11883027]],
-    about: "Chapter 2 Season 2's own flags: EventFlag.LobbySeason12 turns on Save the World's Season 2 lobby (Items/Events/StW/LobbyBG_Season12_STW), and EventFlag.Season12 is the season's tag on the Deadpool challenges (Season12_Donut_Schedule) and Maya's styles (BundleSchedule_Styles_Paperdoll).",
+  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.21", ranges: [[11556442, 12353830]],
+    about: "Chapter 2 Season 2's own flags: EventFlag.LobbySeason12 turns on Save the World's Season 2 lobby (Items/Events/StW/LobbyBG_Season12_STW), and EventFlag.Season12 is the season's tag on the Deadpool challenges (Season12_Donut_Schedule) and Maya's styles (BundleSchedule_Styles_Paperdoll). 12.21 has no EventFlag.Season12: both schedules name EventFlag.LobbySeason12 there.",
     flags: ["EventFlag.LobbySeason12", "EventFlag.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
   { id: "doorToDarkness", kind: "build", seasons: [11], name: "The Door to Darkness (Save the World)", builds: "11.01 – 11.21", ranges: [[9728272, 10481509]],
@@ -507,6 +507,13 @@ export const eventCards = [
   { id: "winterfest1131", kind: "dated", dated: "winterfest1131", seasons: [11], name: "Winterfest 2019", builds: "11.31", ranges: [[10800459, 10800459]],
     key: "lodge", endOfKey: true, startLabel: "Winterfest starts", endLabel: "Winterfest ends",
     about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day), the Winter Bus and the holiday supply drops; and the island's snow, falling from 10 December, deep from Christmas Day and melted by 14 January. 🟡 The Lodge's hours are Core's (14:00 UTC), the snow's its blueprint's own test dates." },
+  // 12.21's Spy Games and Awaken Oro (events/spygames.js, events/oro.js).
+  { id: "spyGames1221", kind: "dated", dated: "spyGames1221", seasons: [12], name: "Spy Games", builds: "12.21", ranges: [[12353830, 12353830]],
+    key: "spyGames", endOfKey: true, startLabel: "Spy Games starts", endLabel: "Spy Games ends",
+    about: "Spy Games, 17 March 2020 to the end of Chapter 2 Season 2's replay: the Spy Games challenges (win an Operation, deal damage and eliminate players in Operations). The Operations themselves are LTMs (Operation: Dropzone, then Operation: Knockout), on by Original dates in these days. 🟡 The start's hour is Core's (14:00 UTC)." },
+  { id: "oro1221", kind: "dated", dated: "oro1221", seasons: [12], name: "Awaken Oro", builds: "12.21", ranges: [[12353830, 12353830]],
+    key: "oro", endOfKey: true, startLabel: "The Oro challenges start", endLabel: "The Oro challenges end",
+    about: "Awaken Oro, 25 to 31 March 2020 of Chapter 2 Season 2's replay: free challenges for Oro's Gilded Crowbar wrap (two challenges) and pickaxe (all of them). 🟡 The start's hour is Core's (13:00 UTC, the end's)." },
   // 11.50's Love and War (events/loveandwar.js).
   { id: "loveAndWar1150", kind: "dated", dated: "loveAndWar1150", seasons: [11], name: "Love and War", builds: "11.50", ranges: [[11265652, 11265652]],
     key: "loveAndWar", endOfKey: true, startLabel: "Love and War starts", endLabel: "Love and War ends",

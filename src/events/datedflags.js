@@ -8,7 +8,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
-  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper } from "./events.js";
+  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper, lteOro, lteSpyGames } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -75,6 +75,9 @@ export const winterfestCalendarEvent = "CalendarEvent_Season11_WinterFest";
 export const winterfest2019CalendarEvent = "CalendarEvent_Season11_Winterfest2019";
 // 11.50's: BundleSchedule_Event_Sourdropper's CalendarEventName (events/loveandwar.js).
 export const sourdropperCalendarEvent = "CalendarEvent_Season11_Sourdropper";
+// 12.21's: Schedule_LTM_S12_SpyGames' and Season12_Schedule_Event_Oro's CalendarEventName (events/spygames.js, events/oro.js).
+export const spyGamesCalendarEvent = "CalendarEvent_Season12_SpyGames";
+export const oroCalendarEvent = "CalendarEvent_Season12_Oro";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -428,6 +431,15 @@ const winterfestSnowMelted = Date.parse("2020-01-14T04:00:00.000Z");
 // v11.50's day. 🟡 The hours, 14:00 UTC (9 AM ET), as Winterfest's.
 export const loveAndWarStart = Date.parse("2020-02-05T14:00:00.000Z");
 export const loveAndWarEnd = Date.parse("2020-02-17T14:00:00.000Z");
+// 12.21's Spy Games (events/spygames.js): Update v12.20's day, 17 March 2020 ("Spy Games ... Operation: Dropzone", the Fortnite
+// Wiki), to the season's end; Epic ran the Operations to Chapter 2 Season 2's last day (Operation: Payload, 29 April, and later).
+// 🟡 The hour, 14:00 UTC, as Love and War's.
+export const spyGamesStart = Date.parse("2020-03-17T14:00:00.000Z");
+export const spyGamesEnd = season12EndDay;
+// 12.21's Awaken Oro (events/oro.js): the Fortnite Wiki's Oro challenges, 25 March 2020 to 31 March 2020 9 AM ET (13:00 UTC);
+// 🟡 the start's hour, 13:00 UTC, as the end's.
+export const oroStart = Date.parse("2020-03-25T13:00:00.000Z");
+export const oroEnd = Date.parse("2020-03-31T13:00:00.000Z");
 // 11.50's Lodge turning to gold (events/goldlodge1150.js): BP_CalendarDynamicPOISelect_P1's calendar names, GP2 to GP5.
 export const goldLodgePhase = (phase) => `GP${phase}`;
 // 🟡 A phase a day from 16 February 2020 (the Season 2 teasers' start), 14:00 UTC; Epic's own days aren't recorded.
@@ -937,6 +949,16 @@ export const datedEvents = [
   { id: "loveAndWar1150", name: "Love and War (11.50)", season: 11, flag: ltmSourdropper, anchor: "loveAndWar", parts: 1,
     challenges: "BundleSchedule_Event_Sourdropper", steps: [
       step("loveAndWar", "Love and War: the Search and Destroy challenges", [ltmSourdropper, sourdropperCalendarEvent], loveAndWarStart, loveAndWarEnd)
+    ] },
+  // 12.21's Spy Games (events/spygames.js): the Spy Games challenges, and with them the Operations' Original dates (events/ltms.js).
+  { id: "spyGames1221", name: "Spy Games (12.21)", season: 12, flag: lteSpyGames, anchor: "spyGames", parts: 1,
+    challenges: "Schedule_LTM_S12_SpyGames", steps: [
+      step("spyGames", "Spy Games: the Operation challenges", [lteSpyGames, spyGamesCalendarEvent], spyGamesStart, spyGamesEnd)
+    ] },
+  // 12.21's Awaken Oro (events/oro.js): the Oro challenges, free for everyone.
+  { id: "oro1221", name: "Awaken Oro (12.21)", season: 12, flag: lteOro, anchor: "oro", parts: 1,
+    challenges: "Season12_Schedule_Event_Oro", steps: [
+      step("oro", "Awaken Oro: the Oro challenges", [lteOro, oroCalendarEvent], oroStart, oroEnd)
     ] },
   // 11.50's lead-up to Season 2 (events/goldlodge1150.js): the Lodge on the middle island turning to gold, a phase at a time.
   { id: "goldLodge1150", name: "The Lodge turns to gold (11.50)", season: 11, flag: goldLodgePhase(2), anchor: "phase2", parts: 4, steps: [

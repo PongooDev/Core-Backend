@@ -41,7 +41,7 @@ test("12.10 is CL-11883027 on its own data, still Chapter 2 Season 2", () => {
   assert.equal(dataBuild(v1210), v1210);
   assert.equal(dataBuild(v1200), v1200, "12.00 keeps its own data");
   assert.equal(releasedOn(v1210), Date.UTC(2020, 2, 3));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.10)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.21)");
   const season = inBuild(v1210, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels, season.numSeasonLevels], [12, "BRSeason12", 100, 1000]);
   assert.equal(season.battlePassOfferId, inBuild(v1200, athenaSeason).battlePassOfferId);

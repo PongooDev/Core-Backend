@@ -11199,22 +11199,29 @@
      "AthenaCharacter:cid_600_athena_commando_m_skeletonhunter",
      2000,
      {
+      "tile": 1,
       "backBling": "AthenaBackpack:bid_397_skeletonhunter"
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_307_skeletonhunter",
-     800
+     800,
+     {
+      "tile": 1
+     }
     ],
     [
      "AthenaItemWrap:wrap_165_skeletonhunter",
-     500
+     500,
+     {
+      "tile": 1
+     }
     ],
     [
      "AthenaCharacter:cid_623_athena_commando_m_frogman",
      1200,
      {
-      "tile": 1,
+      "tile": 2,
       "backBling": "AthenaBackpack:bid_419_frogman"
      }
     ],
@@ -11222,63 +11229,63 @@
      "AthenaPickaxe:pickaxe_id_322_frogmanmale",
      500,
      {
-      "tile": 1
+      "tile": 2
      }
     ],
     [
      "AthenaCharacter:cid_210_athena_commando_f_footballgirla",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaCharacter:cid_238_athena_commando_f_footballgirld",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaCharacter:cid_211_athena_commando_f_footballgirlb",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaCharacter:cid_212_athena_commando_f_footballgirlc",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaCharacter:cid_207_athena_commando_m_footballdudea",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaCharacter:cid_209_athena_commando_m_footballdudec",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaCharacter:cid_239_athena_commando_m_footballduded",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaCharacter:cid_208_athena_commando_m_footballdudeb",
      1500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
@@ -11293,14 +11300,14 @@
      "AthenaPickaxe:pickaxe_id_094_football",
      800,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_096_footballreferee",
      500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
@@ -11315,7 +11322,7 @@
      "AthenaGlider:glider_id_071_football",
      500,
      {
-      "tile": 2
+      "tile": 3
      }
     ],
     [
@@ -11330,7 +11337,7 @@
      "AthenaPickaxe:pickaxe_id_095_footballtrophy",
      500,
      {
-      "tile": 2
+      "tile": 3
      }
     ]
    ],

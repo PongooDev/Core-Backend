@@ -221,7 +221,8 @@ const eventBuilds = [
   { version: "11.40", cl: 11039906, event: "Misfit Toys, Holly Jolly Ransom, Frostnite 2019, Dungeons, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
   { version: "11.50", cl: 11265652, event: "Love and War, Search and Destroy, Misfit Toys, Holly Jolly Ransom, Frostnite 2019, Dungeons, Daily Challenges, the Mythic Storm King, Chapter 2 Season 1 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
   { version: "12.00", cl: 11556442, event: "Chapter 2 Season 2 (the Golden Agent styles, the Deadpool challenges), Chapter 2 Season 1 lobby, Save the World's Season 2 lobby, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
-  { version: "12.10", cl: 11883027, event: "Chapter 2 Season 2 (the Golden Agent styles, the Deadpool challenges), Chapter 2 Season 1 lobby, Save the World's Season 2 lobby and Battle Royale locker, the Chapter 2 intro (Settings), the Career feats, Team Rumble" }
+  { version: "12.10", cl: 11883027, event: "Chapter 2 Season 2 (the Golden Agent styles, the Deadpool challenges), Chapter 2 Season 1 lobby, Save the World's Season 2 lobby and Battle Royale locker, the Chapter 2 intro (Settings), the Career feats, Team Rumble" },
+  { version: "12.21", cl: 12353830, event: "Spy Games (Operation: Dropzone, Operation: Knockout and their challenges), Awaken Oro, Chapter 2 Season 2 (the Deadpool challenges), Chapter 2 Season 1 lobby, Save the World's Season 2 lobby, saved locker loadouts, the Chapter 2 intro (Settings), Team Rumble" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin

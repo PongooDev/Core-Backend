@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
 import { McpError } from "../errors.js";
 import { log } from "../log.js";
+import { setBanner } from "./banner.js";
 
 // 12.00's (CL-11556442) locker (CoreV2 #1002). Its exe has no EquipBattleRoyaleCustomization (nor SetBattleRoyaleBanner):
 // the locker equips with UFortMcpProfileAthena::SetCosmeticLockerSlot {lockerItem, category, itemToSlot, slotIndex,
@@ -22,6 +23,22 @@ const firstLoadoutsBuild = 11556442;
 export const hasCosmeticLockers = () => Number(currentBuild()) >= firstLoadoutsBuild;
 export const cosmeticLockerTemplateId = "CosmeticLocker:cosmeticlocker_athena";
 export const isCosmeticLockerTemplate = (templateId) => String(templateId).toLowerCase() === cosmeticLockerTemplateId.toLowerCase();
+
+const lockerItemIds = (profile, isTemplate) => Object.keys(profile.items).filter((id) => isTemplate(profile.items[id].templateId));
+function workingLockerId(profile, isTemplate) {
+  const first = profile.stats.attributes.loadouts?.[0];
+  if (typeof first === "string" && isTemplate(profile.items[first]?.templateId)) return first;
+  return lockerItemIds(profile, isTemplate)[0];
+}
+// The stat loadouts a profile should have: its locker first, then the saved loadouts it still holds, in their order.
+const loadoutsOf = (profile, itemId, isTemplate) => [itemId, ...(Array.isArray(profile.stats.attributes.loadouts) ? profile.stats.attributes.loadouts : [])
+  .filter((id, at, all) => id !== itemId && typeof id === "string" && isTemplate(profile.items[id]?.templateId) && all.indexOf(id) === at)];
+function settleLoadouts(tracker, itemId, isTemplate) {
+  const { attributes } = tracker.profile.stats;
+  const wanted = loadoutsOf(tracker.profile, itemId, isTemplate);
+  if (JSON.stringify(attributes.loadouts) !== JSON.stringify(wanted)) tracker.setStat("loadouts", wanted);
+  if (attributes.active_loadout_index !== 0) tracker.setStat("active_loadout_index", 0);
+}
 
 // The categories 12.00's locker screen shows, and the favorite_* stat each mirrors.
 const lockerSlots = {
@@ -51,14 +68,15 @@ const lockerAttributesOf = (attributes) => ({
   banner_color_template: typeof attributes.banner_color === "string" ? attributes.banner_color : ""
 });
 
-const heldLockerId = (profile) => Object.keys(profile.items).find((id) => isCosmeticLockerTemplate(profile.items[id].templateId));
+// The account's locker: the stat loadouts' first (from 12.21 the others are its saved loadouts, below), else the first held.
+const heldLockerId = (profile) => workingLockerId(profile, isCosmeticLockerTemplate);
 
 export function cosmeticLockerNeedsSettling(profile) {
   if (!hasCosmeticLockers()) return false;
   const itemId = heldLockerId(profile);
   const { attributes } = profile.stats;
-  if (!itemId || !Array.isArray(attributes.loadouts) || !attributes.loadouts.includes(itemId)
-    || attributes.loadouts[attributes.active_loadout_index] !== itemId) return true;
+  if (!itemId || !Array.isArray(attributes.loadouts) || attributes.loadouts[0] !== itemId || attributes.active_loadout_index !== 0
+    || attributes.loadouts.length !== loadoutsOf(profile, itemId, isCosmeticLockerTemplate).length) return true;
   const held = profile.items[itemId].attributes;
   return Object.entries(lockerAttributesOf(attributes)).some(([name, value]) => JSON.stringify(held[name]) !== JSON.stringify(value));
 }
@@ -81,8 +99,7 @@ export function settleCosmeticLocker(tracker) {
       if (JSON.stringify(held[name]) !== JSON.stringify(value)) tracker.setItemAttribute(itemId, name, value);
     }
   }
-  if (!Array.isArray(attributes.loadouts) || attributes.loadouts.length !== 1 || attributes.loadouts[0] !== itemId) tracker.setStat("loadouts", [itemId]);
-  if (attributes.active_loadout_index !== 0) tracker.setStat("active_loadout_index", 0);
+  settleLoadouts(tracker, itemId, isCosmeticLockerTemplate);
 }
 
 // The locker a command names (its item id): the account's one.
@@ -100,11 +117,16 @@ export function setCosmeticLockerName(tracker, lockerItem, name, lockerOf = lock
   if (tracker.profile.items[itemId].attributes.locker_name !== lockerName) tracker.setItemAttribute(itemId, "locker_name", lockerName);
 }
 
-// SetActiveLoadoutIndex: one of the stat loadouts' lockers; Core keeps one, so only 0 is one.
-export function setActiveLoadoutIndex(tracker, index) {
+// SetActiveLoadoutIndex: one of the stat loadouts' lockers. Before 12.21 Core keeps one, so only 0 is one; from 12.21 an
+// index past 0 is a saved loadout, worn as CopyCosmeticLoadout(index, 0) wears it (below), the locker staying the active one.
+export function setActiveLoadoutIndex(tracker, index, apply = null) {
   const loadouts = tracker.profile.stats.attributes.loadouts;
   if (!Number.isInteger(index) || !Array.isArray(loadouts) || index < 0 || index >= loadouts.length) {
     throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `No loadout ${index}`, [String(index)]);
+  }
+  if (index > 0 && apply && hasSavedLoadouts()) {
+    apply(index);
+    return;
   }
   if (tracker.profile.stats.attributes.active_loadout_index !== index) tracker.setStat("active_loadout_index", index);
 }
@@ -140,7 +162,7 @@ export const stwLockerCategoryOf = (value) => {
   return Object.keys(stwLockerSlots).find((category) => category.toLowerCase() === name);
 };
 
-const heldStwLockerId = (profile) => Object.keys(profile.items).find((id) => isStwLockerTemplate(profile.items[id].templateId));
+const heldStwLockerId = (profile) => workingLockerId(profile, isStwLockerTemplate);
 const fitted = (items, count) => Array.from({ length: count }, (_, at) => (typeof items[at] === "string" ? items[at] : ""));
 
 // Gives campaign its Save the World locker if it lacks one (from athena's loadout and banner) and keeps the stat loadouts
@@ -161,8 +183,7 @@ export function settleStwCosmeticLocker(session) {
       favorite: false }, quantity: 1 });
     log("Save the World", `${tracker.profile.accountId ?? "an account"} got its Save the World cosmetic locker ${itemId}`);
   }
-  if (!Array.isArray(attributes.loadouts) || attributes.loadouts.length !== 1 || attributes.loadouts[0] !== itemId) tracker.setStat("loadouts", [itemId]);
-  if (attributes.active_loadout_index !== 0) tracker.setStat("active_loadout_index", 0);
+  settleLoadouts(tracker, itemId, isStwLockerTemplate);
 }
 
 // The Save the World locker a command names (its item id): the account's one.
@@ -194,3 +215,138 @@ export function setStwLockerBanner(tracker, lockerItem, icon, color) {
   if (typeof icon === "string" && held.banner_icon_template !== icon) tracker.setItemAttribute(lockerId, "banner_icon_template", icon);
   if (typeof color === "string" && held.banner_color_template !== color) tracker.setItemAttribute(lockerId, "banner_color_template", color);
 }
+
+// Update v12.20's locker loadouts (saved loadouts): its SDK (12.21's, CL-12353830; Core has no 12.20 copy) adds
+// UFortMcpProfileSubgame::CopyCosmeticLoadout {sourceIndex, targetIndex, optNewNameForTarget}, DeleteCosmeticLoadout
+// {index, fallbackLoadoutIndex} and SetRandomCosmeticLoadout {}, and the stat last_applied_loadout. 12.21's exe (imagebase
+// 0xffff80095d730000) reads the profile in 0x...5F7DB660: loadouts into LoadoutLockerItems and active_loadout_index as
+// 12.10 did (0x...5F7F25E0), then last_applied_loadout, the LastAppliedLoadout locker item; when it is "random" and there are
+// two loadouts or more, the loadout worn is one of loadouts[1..] with the lowest use_count (UFortCosmeticLockerItem +240),
+// picked at random among those. So loadouts[0] is the locker the player edits and the others are the saved ones.
+// 🟡 Epic's service isn't in the client: saving is a copy from 0 to a saved index (a new one at the end), wearing one a copy
+// to 0 that names it in last_applied_loadout; Core keeps active_loadout_index 0, the locker's slots mirroring the athena
+// favorite_* stats every gameserver reads.
+const firstSavedLoadoutsBuild = 12353830;
+export const hasSavedLoadouts = () => Number(currentBuild()) >= firstSavedLoadoutsBuild;
+export const randomLoadout = "random";
+const maxSavedLoadouts = 100;
+
+const invalid = (message, vars = []) => {
+  throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", message, vars.map(String));
+};
+const copiedAttributes = (attributes) => ({
+  locker_slots_data: structuredClone(attributes.locker_slots_data ?? { slots: {} }),
+  banner_icon_template: typeof attributes.banner_icon_template === "string" ? attributes.banner_icon_template : "",
+  banner_color_template: typeof attributes.banner_color_template === "string" ? attributes.banner_color_template : ""
+});
+
+// CopyCosmeticLoadout: the source's slots and banner onto the target (targetIndex = the count makes a new saved loadout),
+// optNewNameForTarget its name when given. A copy onto the locker (0) wears the source: onWorn(tracker) brings the
+// account's loadout to the locker, and last_applied_loadout names the source.
+export function copyCosmeticLoadout(tracker, isTemplate, sourceIndex, targetIndex, newName, onWorn = () => {}) {
+  const loadouts = tracker.profile.stats.attributes.loadouts ?? [];
+  if (!Number.isInteger(sourceIndex) || sourceIndex < 0 || sourceIndex >= loadouts.length) invalid(`No loadout ${sourceIndex}`, [sourceIndex]);
+  if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > loadouts.length || targetIndex >= maxSavedLoadouts) {
+    invalid(`No loadout ${targetIndex}`, [targetIndex]);
+  }
+  if (sourceIndex === targetIndex) return;
+  const source = tracker.profile.items[loadouts[sourceIndex]];
+  const copied = copiedAttributes(source.attributes);
+  const name = typeof newName === "string" && newName ? newName.slice(0, 64) : null;
+  if (targetIndex === loadouts.length) {
+    const itemId = crypto.randomUUID();
+    tracker.addItem(itemId, { templateId: source.templateId, attributes: { locker_name: name ?? "", ...copied, use_count: 0, item_seen: true,
+      favorite: false }, quantity: 1 });
+    tracker.setStat("loadouts", [...loadouts, itemId]);
+    return;
+  }
+  const targetId = loadouts[targetIndex];
+  const held = tracker.profile.items[targetId].attributes;
+  for (const [attribute, value] of Object.entries(copied)) {
+    if (JSON.stringify(held[attribute]) !== JSON.stringify(value)) tracker.setItemAttribute(targetId, attribute, value);
+  }
+  if (name !== null && held.locker_name !== name) tracker.setItemAttribute(targetId, "locker_name", name);
+  if (targetIndex === 0) {
+    if (tracker.profile.stats.attributes.last_applied_loadout !== loadouts[sourceIndex]) tracker.setStat("last_applied_loadout", loadouts[sourceIndex]);
+    onWorn(tracker);
+  }
+}
+
+// DeleteCosmeticLoadout: a saved loadout (never the locker, 0) goes; fallbackLoadoutIndex is the active one after it, for
+// a client whose active one it was (Core's stays 0).
+export function deleteCosmeticLoadout(tracker, index) {
+  const loadouts = tracker.profile.stats.attributes.loadouts ?? [];
+  if (!Number.isInteger(index) || index < 1 || index >= loadouts.length) invalid(`No saved loadout ${index}`, [index]);
+  const itemId = loadouts[index];
+  tracker.removeItem(itemId);
+  tracker.setStat("loadouts", loadouts.filter((_, at) => at !== index));
+  if (tracker.profile.stats.attributes.last_applied_loadout === itemId) tracker.setStat("last_applied_loadout", "");
+}
+
+// The saved loadout a "random" profile wears next, as 12.21's client picks it: the lowest use_count (🟡 Core takes the first
+// of a tie, the client a random one).
+const nextRandomIndex = (tracker) => {
+  const loadouts = tracker.profile.stats.attributes.loadouts ?? [];
+  let best = -1;
+  for (let at = 1; at < loadouts.length; at++) {
+    const uses = tracker.profile.items[loadouts[at]]?.attributes?.use_count ?? 0;
+    if (best < 0 || uses < (tracker.profile.items[loadouts[best]]?.attributes?.use_count ?? 0)) best = at;
+  }
+  return best;
+};
+const wearRandom = (tracker, onWorn) => {
+  const index = nextRandomIndex(tracker);
+  if (index < 1) return;
+  const loadouts = tracker.profile.stats.attributes.loadouts;
+  const copied = copiedAttributes(tracker.profile.items[loadouts[index]].attributes);
+  const held = tracker.profile.items[loadouts[0]].attributes;
+  for (const [attribute, value] of Object.entries(copied)) {
+    if (JSON.stringify(held[attribute]) !== JSON.stringify(value)) tracker.setItemAttribute(loadouts[0], attribute, value);
+  }
+  onWorn(tracker);
+};
+
+// SetRandomCosmeticLoadout: last_applied_loadout "random", and the locker wears the saved loadout the client shows.
+export function setRandomCosmeticLoadout(tracker, onWorn = () => {}) {
+  if ((tracker.profile.stats.attributes.loadouts ?? []).length < 2) invalid("No saved loadout to pick from");
+  if (tracker.profile.stats.attributes.last_applied_loadout !== randomLoadout) tracker.setStat("last_applied_loadout", randomLoadout);
+  wearRandom(tracker, onWorn);
+}
+
+// After a Battle Royale match (EndBattleRoyaleGame): a "random" profile's worn saved loadout counts the match, and the
+// locker wears the next one.
+export function advanceRandomLoadout(tracker, onWorn = () => {}) {
+  if (!hasSavedLoadouts() || tracker.profile.stats.attributes.last_applied_loadout !== randomLoadout) return;
+  const index = nextRandomIndex(tracker);
+  if (index < 1) return;
+  const itemId = tracker.profile.stats.attributes.loadouts[index];
+  tracker.setItemAttribute(itemId, "use_count", (tracker.profile.items[itemId].attributes.use_count ?? 0) + 1);
+  wearRandom(tracker, onWorn);
+}
+
+// The athena locker worn from a saved loadout: its slots become the account's favorite_* stats (each slot's ids as the stat
+// holds them), the stats every build and gameserver read; its banner the account's first (profiles/banner.js setBanner).
+export function wearAthenaLocker(tracker) {
+  const { attributes } = tracker.profile.stats;
+  const held = tracker.profile.items[attributes.loadouts[0]].attributes;
+  for (const [category, stat] of Object.entries(lockerSlots)) {
+    const items = held.locker_slots_data?.slots?.[category]?.items;
+    if (!Array.isArray(items)) continue;
+    const value = Array.isArray(attributes[stat])
+      ? attributes[stat].map((id, at) => (typeof items[at] === "string" ? items[at] : id))
+      : (typeof items[0] === "string" ? items[0] : attributes[stat]);
+    if (JSON.stringify(attributes[stat]) !== JSON.stringify(value)) tracker.setStat(stat, value);
+  }
+  settleCosmeticLocker(tracker);
+}
+export function wearAthenaLoadout(session) {
+  const tracker = session.profile("athena");
+  const held = tracker.profile.items[tracker.profile.stats.attributes.loadouts[0]].attributes;
+  setBanner(session, held.banner_icon_template, held.banner_color_template);
+  wearAthenaLocker(tracker);
+}
+// A Battle Royale match's end (services/fortnite/battleroyale.js, in the match's build) for a "random" athena profile.
+export const advanceRandomAthenaLoadout = (session) => {
+  if (hasSavedLoadouts() && session.hasProfile("athena")) advanceRandomLoadout(session.profile("athena"), () => wearAthenaLoadout(session));
+};
+export const isStwCosmeticLockerTemplate = (templateId) => isStwLockerTemplate(templateId);

@@ -43,7 +43,7 @@ test("12.00 is CL-11556442 on its own data, Chapter 2 Season 2's XP-only Battle 
   assert.equal(dataBuild(v1200), v1200);
   assert.equal(dataBuild(v1150), v1150, "11.50 keeps its own data");
   assert.equal(releasedOn(v1200), Date.UTC(2020, 1, 20));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.10)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.21)");
   assert.equal(seasonName(11), "Chapter 2 Season 1 (11.00 – 11.50)");
   const season = inBuild(v1200, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels, season.numSeasonLevels], [12, "BRSeason12", 100, 1000]);

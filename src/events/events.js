@@ -830,6 +830,12 @@ export const coinCollectXPCalendarEvent = "CalendarEvent_Season11_CoinCollectXP"
 // 11.50's Love and War (events/loveandwar.js): BundleSchedule_Event_Sourdropper's CalendarEventTag, the Search and Destroy
 // challenges (in 11.40's paks already, with the Pink Trooper's styles).
 export const ltmSourdropper = "EventFlag.LTM_Sourdropper";
+// 12.21's (CL-12353830) Spy Games (events/spygames.js): Schedule_LTM_S12_SpyGames' CalendarEventTag, the Spy Games
+// challenges (QuestBundle_S12_SpyGames: win, damage and eliminate in an Operation), new in 12.21's paks.
+export const lteSpyGames = "EventFlag.LTE_SpyGames";
+// 12.21's Awaken Oro (events/oro.js): Season12_Schedule_Event_Oro's CalendarEventTag (QuestBundle_S12_Oro, Oro's Gilded
+// Crowbar pickaxe and wrap), new in 12.21's paks.
+export const lteOro = "EventFlag.LTE_Oro";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -1043,6 +1049,7 @@ const build1140 = 11039906;
 const build1150 = 11265652;
 const build1200 = 11556442;
 const build1210 = 11883027;
+const build1221 = 12353830;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1123,13 +1130,19 @@ const events = [
   // (QuestMap2, EventCalloutQuestFlag EventFlag.Mayday, "Hit the Road") is summer 2019's (served 10.00 to 10.40 below), not
   // March 2020's. Infiltration's two quests (quest_s12_feat_athenarank_infiltration, _disguise_infiltration) are hidden feats the
   // gameserver grants in that LTM's matches, and 12.10's paks have no Infiltration playlist, so nothing grants them, as on Epic's.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1210 },
+  // 12.21 (CL-12353830) too: its paks keep LobbyBG_Season11 and LobbyBG_Season12_STW (its flag scan). Not served on 12.21, from its
+  // data: EventFlag.Season12.Spies.Quests (QuestMap2's Season12BQuestData, Save the World's School of Hard Knox chain to Gold Knox),
+  // as No Dancing (below): Core has no module giving their quests; EventFlag.LTE_BvgQuests and LTE_TechRelease_12.20_HF name no
+  // schedule or quest in its extraction.
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1221 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
   // Ransom, Misfit Toys and XP coins (the coins' Season11_Schedule_Event_CoinCollect; 12.00's are Season12_Schedule_Event_
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
-  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1210 },
+  // 12.21's paks drop EventFlag.Season12 (its flag scan): Season12_Donut_Schedule and BundleSchedule_Styles_Paperdoll name
+  // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
+  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1221 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },

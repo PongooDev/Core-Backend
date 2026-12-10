@@ -262,6 +262,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 12.10 (CL-11883027) adds 53 offers, 1,663 of the 2,089: Twin Dark's Nitebeam set (CID_715, glider, pickaxe, wrap), Lucky Hero (CID_718),
 // Emerald (CID_720), Pineapple Bandit (CID_721), Anarchy Acres Farmer (CID_714) and the Blue Flames pair (CID_716, CID_717) with their
 // pickaxes and wraps, the Breakfast Coffee, Temper Tantrum and Bigfoot Walk emotes; Contract Giller (CID_722) is a pack's, not the shop's.
+// 12.21 (CL-12353830) adds 47 offers, 1,710 of the 2,089: Envoy (CID_725), the Blockade Runner pair (CID_723, CID_724), Tailor (CID_727),
+// Master Minotaur (CID_728), the Crimson Elite pair (CID_733, CID_734), Bonehead (CID_662) with their pickaxes, the Paws music, the Party
+// Jazz, Flying Kite and Gwara emotes and four wraps; Deadpool's, X-Force's, Travis Scott's and later outfits wait for later builds.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

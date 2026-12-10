@@ -2,9 +2,10 @@ import { McpError } from "../../../errors.js";
 import { equipCustomization, lockerSlotItem } from "../../../profiles/athena.js";
 import { setBanner } from "../../../profiles/banner.js";
 import { applyVariantUpdates } from "../../../profiles/variants.js";
-import { hasStwCosmeticLockers, lockerCategoryOf, lockerItemOf, setActiveLoadoutIndex as pickLoadout, setCosmeticLockerName as nameLocker,
-  setStwLockerBanner, setStwLockerSlot, settleCosmeticLocker, settleStwCosmeticLocker, stwLockerCategoryOf, stwLockerItemOf }
-  from "../../../profiles/cosmeticlocker.js";
+import { copyCosmeticLoadout as copyLoadout, deleteCosmeticLoadout as deleteLoadout, hasSavedLoadouts, hasStwCosmeticLockers,
+  isCosmeticLockerTemplate, isStwCosmeticLockerTemplate, lockerCategoryOf, lockerItemOf, setActiveLoadoutIndex as pickLoadout,
+  setCosmeticLockerName as nameLocker, setRandomCosmeticLoadout as pickRandom, setStwLockerBanner, setStwLockerSlot, settleCosmeticLocker,
+  settleStwCosmeticLocker, stwLockerCategoryOf, stwLockerItemOf, wearAthenaLoadout } from "../../../profiles/cosmeticlocker.js";
 
 // 12.00's (CL-11556442) locker commands on the account's CosmeticLocker item (profiles/cosmeticlocker.js, CoreV2 #1002).
 // A slot is equipped as EquipBattleRoyaleCustomization did (profiles/athena.js equipCustomization: the item must be the
@@ -101,7 +102,40 @@ export function setCosmeticLockerName({ req, session, profileId }) {
     onStwLocker(profileId) ? stwLockerItemOf : lockerItemOf);
 }
 
-// UFortMcpProfileAthena::SetActiveLoadoutIndex {index}.
+// UFortMcpProfileAthena::SetActiveLoadoutIndex {index}; from 12.21 an index past 0 wears that saved loadout.
 export function setActiveLoadoutIndex({ req, session, profileId }) {
-  pickLoadout(onStwLocker(profileId) ? stwLocker(session) : session.profile("athena"), req.body?.index);
+  const { tracker, isTemplate, onWorn } = loadoutsOn(session, profileId);
+  pickLoadout(tracker, req.body?.index, (index) => copyLoadout(tracker, isTemplate, index, 0, null, onWorn));
+}
+
+// 12.21's (CL-12353830) saved loadouts, UFortMcpProfileSubgame's (profiles/cosmeticlocker.js): on athena, or on campaign
+// (profile0) Save the World's locker. Athena's worn loadout becomes the account's banner and favorite_* stats.
+function loadoutsOn(session, profileId) {
+  if (onStwLocker(profileId)) return { tracker: stwLocker(session), isTemplate: isStwCosmeticLockerTemplate, onWorn: () => {} };
+  const tracker = session.profile("athena");
+  settleCosmeticLocker(tracker);
+  return { tracker, isTemplate: isCosmeticLockerTemplate, onWorn: () => wearAthenaLoadout(session) };
+}
+const savedLoadoutsOnly = (command) => {
+  if (!hasSavedLoadouts()) throw new McpError("errors.com.epicgames.fortnite.operation_not_found", `${command} isn't this build's`, [command]);
+};
+
+// UFortMcpProfileSubgame::CopyCosmeticLoadout {sourceIndex, targetIndex, optNewNameForTarget}.
+export function copyCosmeticLoadout({ req, session, profileId }) {
+  savedLoadoutsOnly("CopyCosmeticLoadout");
+  const { tracker, isTemplate, onWorn } = loadoutsOn(session, profileId);
+  copyLoadout(tracker, isTemplate, req.body?.sourceIndex, req.body?.targetIndex, req.body?.optNewNameForTarget, onWorn);
+}
+
+// UFortMcpProfileSubgame::DeleteCosmeticLoadout {index, fallbackLoadoutIndex}.
+export function deleteCosmeticLoadout({ req, session, profileId }) {
+  savedLoadoutsOnly("DeleteCosmeticLoadout");
+  deleteLoadout(loadoutsOn(session, profileId).tracker, req.body?.index);
+}
+
+// UFortMcpProfileSubgame::SetRandomCosmeticLoadout {}.
+export function setRandomCosmeticLoadout({ session, profileId }) {
+  savedLoadoutsOnly("SetRandomCosmeticLoadout");
+  const { tracker, onWorn } = loadoutsOn(session, profileId);
+  pickRandom(tracker, onWorn);
 }

@@ -138,6 +138,7 @@ const b1121 = 10481509;
 const b1130 = 10708866;
 const b1131 = 10800459;
 const b1150 = 11265652;
+const b1221 = 12353830;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -495,6 +496,13 @@ export const season4FlagGroups = [
   // 11.50's Love and War (events/loveandwar.js): served by its dates, or always or never by its switch.
   { id: "loveAndWar1150", name: "Battle Royale: Love and War (11.50)", flags: [
     flag("LTM_Sourdropper", [b1150, b1150], "The Search and Destroy challenges (BundleSchedule_Event_Sourdropper: Love and War's Love and War tokens, seven at the start and two more a day for four days; the Back Board's Love style, the Love and War loading screens and banners; from 5 to 17 February 2020)")
+  ] },
+  // 12.21's Spy Games and Awaken Oro (events/spygames.js, events/oro.js): each served by its dates, or always or never by its switch.
+  { id: "spyGames1221", name: "Battle Royale: Spy Games (12.21)", flags: [
+    flag("LTE_SpyGames", [b1221, b1221], "The Spy Games challenges (Schedule_LTM_S12_SpyGames: win, deal damage and eliminate players in an Operation; from 17 March 2020 to the season's end)")
+  ] },
+  { id: "oro1221", name: "Battle Royale: Awaken Oro (12.21)", flags: [
+    flag("LTE_Oro", [b1221, b1221], "The Oro challenges (Season12_Schedule_Event_Oro: the Gilded Crowbar wrap at two, Oro's Gilded Crowbar pickaxe at all of them; from 25 to 31 March 2020)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

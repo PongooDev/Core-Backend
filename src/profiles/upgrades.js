@@ -95,6 +95,43 @@ export function convertItem(session, itemId, conversionIndex, profileId = "profi
   return { templateId: result.templateId, itemId, profileId, quantity: 1 };
 }
 
+// UpgradeItemBulk {targetItemId, desiredLevel, desiredTier, conversionRecipeIndexChoice}, new in 12.21's SDK (CL-12353830;
+// UFortMcpProfileCampaign, absent from 12.10's exe strings): several levels, and the evolutions between them, at once. Each
+// step is UpgradeItem's or ConvertItem's (conversionRecipeIndexChoice the evolution's recipe, as ConvertItem's
+// conversionIndex), all or none (a failing step fails the command, which changes nothing). desiredTier is read as the
+// tier's number ("t04", "T04", "4" or EFortItemTier's "IV"). 🟡 Epic's service isn't in the client: an item levels to its
+// tier's top before it evolves. Returns the evolved item as a grant entry, or null with no evolution.
+const tierNumber = (value) => {
+  const text = String(value ?? "").split("::").pop().trim().toUpperCase();
+  const roman = { I: 1, II: 2, III: 3, IV: 4, V: 5 }[text];
+  if (roman) return roman;
+  const digits = /^T?0*(\d+)$/.exec(text);
+  return digits ? Number(digits[1]) : null;
+};
+const itemTier = (templateId) => Number(/_t(\d\d)$/.exec(String(templateId).toLowerCase())?.[1] ?? 0);
+export function upgradeItemBulk(session, itemId, desiredLevel, desiredTier, conversionIndex = 0, profileId = "profile0") {
+  const tracker = session.profile(profileId);
+  accountItem(tracker, itemId);
+  if (!Number.isInteger(desiredLevel) || desiredLevel < 1) fail(`No level ${desiredLevel}`);
+  const startTier = itemTier(tracker.profile.items[itemId].templateId);
+  const wantedTier = desiredTier === undefined || desiredTier === null || desiredTier === "" ? startTier : tierNumber(desiredTier);
+  if (wantedTier === null || wantedTier < startTier) fail(`No tier ${desiredTier}`);
+  let evolved = null;
+  for (let steps = 0; steps < 1000; steps++) {
+    const { item, info } = accountItem(tracker, itemId);
+    const level = item.attributes.level ?? 1;
+    const tier = itemTier(item.templateId);
+    if (tier < wantedTier) {
+      if (level < info.maxLevel) upgradeItem(session, itemId, profileId);
+      else evolved = convertItem(session, itemId, Number.isInteger(conversionIndex) ? conversionIndex : 0, profileId);
+    } else if (level < desiredLevel) {
+      if (level >= info.maxLevel) fail(`${item.templateId} can't reach level ${desiredLevel}`);
+      upgradeItem(session, itemId, profileId);
+    } else return evolved;
+  }
+  return fail(`${itemId} didn't reach level ${desiredLevel}`);
+}
+
 // UFortAccountItem::GetLevelRelativeCostForRarityUpgrade (2.5 vslot 0x270, sub_C25720): the XP the item's levels cost
 // at the new rarity less what they cost at its own, each the sum of the definition's XPAccountItemLevels row from
 // level 1 to the one below the item's (sub_C1B640, a float total truncated at every step). Undefined (the client's -1)

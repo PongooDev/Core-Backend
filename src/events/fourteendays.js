@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows, fourteenDaysCalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, lobbySeason9, ltmHyena, ltm14DaysOfSummer, lteBootyBay, lteFestivus, lteS7Overtime, lteS8ExtraCredit, lteS9Overtime, ltm14DaysOfFortnite, ltmAshton, ltmGoose, ltmWinterDeimos, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, lteS10Overtime, season12 } from "./events.js";
+import { currentEventsConfig, lobbySeason9, ltmHyena, ltm14DaysOfSummer, lteBootyBay, lteFestivus, lteS7Overtime, lteS8ExtraCredit, lteS9Overtime, ltm14DaysOfFortnite, ltmAshton, ltmGoose, ltmWinterDeimos, seasonalEventsOn, urgentMission1, urgentMission2, urgentMission3, urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, lteS10Overtime, lobbySeason12, season12 } from "./events.js";
 import { showtimeDay } from "./festivus.js";
 import { overtimeDay } from "./overtime.js";
 import { buccaneersBountyDay } from "./buccaneersbounty.js";
@@ -83,7 +83,8 @@ export function fourteenDaysDay(now = new Date(), changelist = currentBuild(), c
 // of Summer's (events/fourteendayssummer.js), 9.41's Season 9 Overtime Challenges' (events/overtime941.js) and 10.00's
 // 10.10's to 10.40's Urgent Missions' (events/seasonx.js, each from its own start) and 10.40's Out of Time Challenges'
 // (events/seasonx.js overtime1040Day), 11.10's Creative Curse (events/fortnitemares2019.js creativeCurseDay) and 11.50's Love and
-// War (events/loveandwar.js loveAndWarDay) and 12.00's Deadpool and Maya challenges (events/season12.js season12Day) count days; no
+// War (events/loveandwar.js loveAndWarDay) and 12.00's Deadpool and Maya challenges (events/season12.js season12Day; 12.21's by
+// LobbySeason12) count days; no
 // other event's does.
 const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWinterDeimos.toLowerCase()]: iceStormDay,
   [lteFestivus.toLowerCase()]: showtimeDay, [lteS7Overtime.toLowerCase()]: overtimeDay,
@@ -102,7 +103,8 @@ const eventDays = { [ltm14DaysOfFortnite.toLowerCase()]: fourteenDaysDay, [ltmWi
   [urgentMission9.toLowerCase()]: (now) => urgentMissionDay(urgentMission9, now),
   [urgentMission10.toLowerCase()]: (now) => urgentMissionDay(urgentMission10, now),
   [lteS10Overtime.toLowerCase()]: (now) => overtime1040Day(now), [ltmHyena.toLowerCase()]: (now) => creativeCurseDay(now),
-  [ltmSourdropper.toLowerCase()]: (now) => loveAndWarDay(now), [season12.toLowerCase()]: (now) => season12Day(now) };
+  [ltmSourdropper.toLowerCase()]: (now) => loveAndWarDay(now), [season12.toLowerCase()]: (now) => season12Day(now),
+  [lobbySeason12.toLowerCase()]: (now) => season12Day(now, undefined, lobbySeason12) };
 export const eventDaysOf = (eventName, now = new Date()) => eventDays[String(eventName ?? "").toLowerCase()]?.(now) ?? null;
 
 export { fourteenDaysCalendarEvent };

@@ -373,7 +373,12 @@ const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic
 // copy of the notes (its heading says Event Store, its text the Weekly Store; a Thursday-to-Thursday week, the weekly store's turn, as
 // every weapon before it): from 5 to 12 March 00:00 UTC on Season 12's replay; 🟡 one, at a legendary schematic's 1,680 Gold (the
 // notes give no price, and 12.10's paks carry no catalog). Its weeks begin with none.
+// 12.21 (CL-12353830; Update v12.20's notes, mein-mmo.de's copy): the new sniper "Ausfeger" (Schematic:SID_Sniper_Fleming_SR_Ore_T01,
+// new in 12.21's data beside Gold Knox's mission chain) "vom 19. März, 1:00 Uhr bis zum 26. März, 1:00 Uhr" in the Weekly Store: 19 to
+// 26 March 00:00 UTC on Season 12's replay; 🟡 one, at a legendary schematic's 1,680 Gold. Its weeks keep 12.10's bow before it.
 const weeklyFeaturedByBuild = [
+  { firstBuild: 12353830, season: 12, weeks: [{ from: "2020-03-26T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-19T00:00:00.000Z", "sniper_fleming"),
+    { from: "2020-03-12T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"), { from: null, items: [] }] },
   { firstBuild: 11883027, season: 12, weeks: [{ from: "2020-03-12T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"),
     { from: null, items: [] }] },
   { firstBuild: 10708866, season: 11, weeks: [{ from: "2019-12-19T00:00:00.000Z", items: [] }, weaponWeek1110("2019-12-12T00:00:00.000Z", "launcher_grenade_winter"),
@@ -784,11 +789,17 @@ const season11Now = () => storeEventNow() === lobbySeason11;
 // items count down to the season's end, 17 June 2020 (its replay's 118 days), on Season 12's replay.
 const season12StoreBuild = 11883027;
 export const season12EventItems = [
-  { templateId: "Hero:hid_commando_013_stpatricks_m_sr_t01", price: 2800, limit: 1, from: "2020-03-07T00:00:00.000Z", until: "2020-04-04T00:00:00.000Z" }];
+  { templateId: "Hero:hid_commando_013_stpatricks_m_sr_t01", price: 2800, limit: 1, from: "2020-03-07T00:00:00.000Z", until: "2020-04-04T00:00:00.000Z" },
+  // 12.21 (CL-12353830; Update v12.20's notes, mein-mmo.de's copy): the returning "Glücksklee-Wildcat" (Four Leaf Wildcat,
+  // Hero:HID_Commando_013_StPatricks_F_V1_SR_T01) "vom 21. März, 1:00 Uhr bis zum 4. April, 2:00 Uhr" in the Event Store: 21 March
+  // 00:00 UTC to 4 April 00:00 UTC; 🟡 a legendary hero's 2,800 Gold, one.
+  { templateId: "Hero:hid_commando_013_stpatricks_f_v1_sr_t01", price: 2800, limit: 1, from: "2020-03-21T00:00:00.000Z", until: "2020-04-04T00:00:00.000Z",
+    fromBuild: 12353830 }];
 const season12Items = (now) => {
   const moment = seasonMoment(now, null, 12).getTime();
-  return season12EventItems.filter(({ templateId, from, until }) => moment >= Date.parse(from) && moment < Date.parse(until)
-    && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, until, ...item }) => item);
+  return season12EventItems.filter(({ templateId, from, until, fromBuild }) => moment >= Date.parse(from) && moment < Date.parse(until)
+    && (!fromBuild || Number(currentBuild()) >= fromBuild)
+    && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, until, fromBuild, ...item }) => item);
 };
 export const season12StoreEnd = "2020-06-17T00:00:00.000Z";
 const season12Now = () => storeEventNow() === lobbySeason12;
