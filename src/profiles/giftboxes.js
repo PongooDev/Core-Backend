@@ -69,11 +69,14 @@ export const isBattlePassGiftBox = (templateId) => [battlePassGiftBox, battlePas
 // params: the box's own (FortGiftBoxItem's params, strings by name), which a header reads with
 // UFortGiftBoxItem::RetrieveItemDefintionFromParam (6.02 0xF95F50: the named param as a template id, to its item
 // definition): GB_ChallengeComplete's HeaderTemplateId, the challenge bundle its reward is for (profiles/challenges.js).
+// The boxes whose definition reuses one not yet opened (bReuseExistingBoxIfPossible): GB_BattlePass's batch above and
+// GB_VariantTokenApplied (12.10, Core-Backend #516: the styles of one mission, or of two done in one match, in one screen).
+const reusedGiftBoxes = [battlePassGiftBox.toLowerCase(), "giftbox:gb_varianttokenapplied"];
 export function giveGiftBox(session, templateId, grants, params = {}) {
   if (!showsGiftBoxes() || !grants.length) return null;
   const tracker = session.profile(giftBoxProfile);
-  const pending = templateId.toLowerCase() === battlePassGiftBox.toLowerCase()
-    ? heldGiftBoxes(tracker.profile).find(([, item]) => item.templateId.toLowerCase() === battlePassGiftBox.toLowerCase()) : undefined;
+  const pending = reusedGiftBoxes.includes(templateId.toLowerCase())
+    ? heldGiftBoxes(tracker.profile).find(([, item]) => item.templateId.toLowerCase() === templateId.toLowerCase()) : undefined;
   if (pending) {
     const [pendingId, box] = pending;
     const lootList = (box.attributes.lootList ?? []).map((loot) => ({ ...loot }));

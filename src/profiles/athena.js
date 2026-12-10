@@ -44,8 +44,9 @@ import { cosmeticLockerNeedsSettling, settleCosmeticLocker } from "./cosmeticloc
 import { findItem } from "./items.js";
 import { earnedBesides, forgetOrigin, noteEarned } from "./origins.js";
 import { grant } from "./progress.js";
-import { applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken, grantVariantToken,
-  itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken } from "./variants.js";
+import { announcesVariantToken, applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken,
+  grantVariantToken, heldVariantTokenItem, holdEarnedVariantTokens, itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken,
+  unheldVariantTokens, variantTokenGiftBox } from "./variants.js";
 import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, originalOwnerStyles, originalOwnerTokens,
   challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
@@ -345,8 +346,16 @@ export function athenaNeedsSetUp(profile, settings = {}) {
     || emptyDefaultSlots(profile).length > 0 || heldNonLockerItems(profile).length > 0
     || seasonNeedsSwitch(profile) || danceSlotsNeedSettling(profile) || randomSlotsNeedSettling(profile) || heldGiftBoxes(profile).length > 0
     || itemsMissingVariants(profile).length > 0 || missingVariantTokens(profile, givenVariantTokens(profile)).length > 0
-    || missingVariantTokens(profile, originalOwnerTokens(profile)).length > 0 || cosmeticLockerNeedsSettling(profile);
+    || missingVariantTokens(profile, originalOwnerTokens(profile)).length > 0 || cosmeticLockerNeedsSettling(profile)
+    || unheldVariantTokens(profile, earnedVariantTokens(profile)).length > 0;
 }
+
+// The style tokens the challenges collected (Claimed) and the season's tiers reached have given, for their items
+// (profiles/variants.js holdVariantToken, Core-Backend #516).
+const earnedVariantTokens = (profile) => [...givenVariantTokens(profile), ...Object.values(profile.items)
+  .filter((item) => item.attributes?.quest_state === "Claimed")
+  .flatMap((item) => (athenaQuestOf(item)?.rewards ?? []).map(({ templateId }) => templateId))
+  .filter((templateId) => typeOf(templateId) === "cosmeticvarianttoken")];
 
 // A cosmetic with styles (4.0's Carbide and Omega, profiles/variants.js) comes with its variants at their defaults.
 function addCosmetic(tracker, templateId, seen) {
@@ -497,6 +506,8 @@ export function setUpAthena(session) {
   grantDefaultVariants(session);
   // The styles of the season's tiers already reached (6.00's pets, Core-Backend #332), which went nowhere before.
   grantMissingVariantTokens(session, givenVariantTokens(profile));
+  // The items of the style tokens earned before athena held them (Core-Backend #516).
+  holdEarnedVariantTokens(session, earnedVariantTokens(profile));
   // The styles of an outfit's original owners (the Skull Trooper's Purple Glow, Core-Backend #335; profiles/challenges.js).
   settleOriginalOwnerStyles(session);
   // Gift boxes are profile0's (profiles/giftboxes.js, Core-Backend #212).
@@ -1339,6 +1350,7 @@ export function claimAthenaQuest(session, itemId) {
   if ((quest.rewards ?? []).some(({ templateId }) => typeOf(templateId) === "cosmeticvarianttoken")) {
     for (const { templateId } of quest.hiddenRewards ?? []) if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
   }
+  const announced = [];
   for (const { templateId, quantity } of quest.rewards ?? []) {
     if (templateId.toLowerCase() === "accountresource:athenaseasonalxp") addSeasonXp(session, quantity);
     // Battle Stars (1.11's challenges give 5 or 10; AthenaBattleStar from 7.00, profiles/seasons.js isBattleStars).
@@ -1349,8 +1361,9 @@ export function claimAthenaQuest(session, itemId) {
     // (Token:AthenaBattlePass_S4_WeeklyChallenge_Token, "S4 Weekly Challege Token", a week's CompleteAll reward), which the
     // athena profile holds and the cumulative challenges count (ItemEvent Acquire: Quest_BR_S4_Cumulative_CollectTokens_01
     // to _07, one to seven tokens).
-    else if (typeOf(templateId) === "cosmeticvarianttoken") grantVariantToken(session, templateId);
-    else if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
+    else if (typeOf(templateId) === "cosmeticvarianttoken") {
+      if (grantVariantToken(session, templateId) && announcesVariantToken(templateId)) announced.push(templateId);
+    } else if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
     else if (typeOf(templateId) === "token") acquireAthenaToken(session, templateId, quantity);
     // 12.00's Manually bundles (profiles/challenges.js grantRewardBundle): Quest_S12_Donut_W1_B gives the next Deadpool week,
     // Quest_AB_Skulldude_Grant Brutus's Ghost and Shadow choice.
@@ -1371,6 +1384,14 @@ export function claimAthenaQuest(session, itemId) {
     if (typeOf(templateId) === "token" && isHeldCountedItem(templateId)) acquireAthenaToken(session, templateId, quantity);
     else if (typeOf(templateId) === "token") itemObjectives(session, "Acquire", templateId, quantity);
     else grantQuestBanner(session, templateId, questIdOf(item));
+  }
+  // Brutus's Final GHOST or SHADOW Mission (12.10): its styles' "Brutus (Shadow)" screen in the lobby (profiles/variants.js
+  // variantTokenGiftBox), the outfit's token first, as the quest lists it.
+  if (announced.length) {
+    giveGiftBox(session, variantTokenGiftBox, announced.map((templateId) => {
+      const tokenItemId = heldVariantTokenItem(tracker.profile, templateId);
+      return { profileId: "athena", itemId: tokenItemId, templateId: tracker.profile.items[tokenItemId].templateId, quantity: 1 };
+    }));
   }
   // The stage it leads to (Sentinel's tier 99 one after his 10 Fortbytes) counts the tier and what is held at once.
   settleHeldObjectives(session);

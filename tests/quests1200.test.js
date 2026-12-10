@@ -8,12 +8,13 @@ import { season12 } from "../src/events/events.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { athenaObjectiveStat, athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, grantAthenaQuest, punchCardTemplateId, recordMatchProgress, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaNeedsSetUp, athenaQuestLogin, grantAthenaQuest, punchCardTemplateId, recordMatchProgress, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { configureChallenges, toggleQuestActiveState } from "../src/profiles/challenges.js";
 import { advanceObjective, claimQuest, skipTutorial } from "../src/profiles/progress.js";
 import { unlockRewardNode } from "../src/profiles/rewardgraphs.js";
 import { buyBattlePass, giveSeasonReward } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
+import { setUpProfile } from "../src/profiles/setup.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { ownsTokenStyle } from "../src/profiles/variants.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
@@ -156,6 +157,53 @@ test("12.00's Final GHOST or SHADOW Mission: ToggleQuestActiveState picks one, c
     assert.equal(questState(session, "quest_ab_skulldude_ego"), "Inactive", "the other mission stays closed once one is done");
     assert.equal(ownsToken(session, "CosmeticVariantToken:vtid_506_henchmantough_styleb"), false);
   });
+});
+
+// Core-Backend #516: the lobby's henchmen room closes the other mission and shows the picked style only when athena holds the
+// done mission's CosmeticVariantToken as an item; 12.10 announces the style in GB_VariantTokenApplied.
+const tokenItem = (session, tokenId) => held(session, `CosmeticVariantToken:${tokenId}`);
+test("12.00's Final SHADOW Mission done: its tokens are athena items, the GHOST one's aren't; 12.00 gives no box", () => {
+  withSession((session) => {
+    const { alter } = earnBrutusBundle(session);
+    seasonRewardFunctions().grantCosmetic(session, "AthenaCharacter:cid_692_athena_commando_m_henchmantough");
+    toggleQuestActiveState(session, [alter]);
+    finish(session, "quest_ab_skulldude_alter");
+    // 12.00's mission gives the outfit's and back bling's styles (12.10 adds the glider's).
+    const rewards = getAthenaQuest("quest_ab_skulldude_alter").rewards.map(({ templateId }) => templateId.split(":")[1]);
+    assert.deepEqual(rewards, ["vtid_507_henchmantough_stylec", "vtid_509_henchmantough_backbling_stylec"]);
+    for (const tokenId of rewards) assert.equal(tokenItem(session, tokenId)?.[1].quantity, 1, tokenId);
+    assert.equal(tokenItem(session, "vtid_506_henchmantough_styleb"), undefined);
+    assert.ok(ownsToken(session, "CosmeticVariantToken:vtid_507_henchmantough_stylec"));
+    assert.equal(items(session, "profile0").filter(([, item]) => item.templateId.toLowerCase() === "giftbox:gb_varianttokenapplied").length, 0);
+  });
+});
+
+test("12.10's Final GHOST Mission done: GB_VariantTokenApplied lists its three styles; one done before #516 gets its items at login", () => {
+  const v1210 = "11883027";
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-q1210-"));
+  try {
+    inBuild(v1210, () => {
+      const session = openSession(createProfileStore(dir), "a1210000000000000000000000000516");
+      const { ego } = earnBrutusBundle(session);
+      seasonRewardFunctions().grantCosmetic(session, "AthenaCharacter:cid_692_athena_commando_m_henchmantough");
+      toggleQuestActiveState(session, [ego]);
+      finish(session, "quest_ab_skulldude_ego");
+      const boxes = items(session, "profile0").filter(([, item]) => item.templateId.toLowerCase() === "giftbox:gb_varianttokenapplied");
+      assert.equal(boxes.length, 1);
+      const ids = ["vtid_506_henchmantough_styleb", "vtid_508_henchmantough_backbling_styleb", "vtid_546_henchmanmaleglider_styleb"];
+      assert.deepEqual(boxes[0][1].attributes.lootList.map(({ itemType, itemGuid, itemProfile }) => [itemType.toLowerCase(), itemGuid, itemProfile]),
+        ids.map((tokenId) => [`cosmeticvarianttoken:${tokenId}`, tokenItem(session, tokenId)[0], "athena"]));
+      // A profile whose mission was done before: the style without the item, which the next login adds (no box).
+      const tracker = session.profile("athena");
+      for (const tokenId of ids) tracker.removeItem(tokenItem(session, tokenId)[0]);
+      assert.ok(athenaNeedsSetUp(tracker.profile));
+      setUpProfile(session, "athena");
+      for (const tokenId of ids) assert.equal(tokenItem(session, tokenId)?.[1].quantity, 1, tokenId);
+      assert.equal(items(session, "profile0").filter(([, item]) => item.templateId.toLowerCase() === "giftbox:gb_varianttokenapplied").length, 1);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });
 
 test("12.00's ToggleQuestActiveState command: item ids or templates, item_not_found for an id that names no quest", () => {

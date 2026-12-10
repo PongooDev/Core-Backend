@@ -64,6 +64,8 @@ function templateIds(build, cert) {
     ...keys("banners", "icons").map((row) => `HomebaseBannerIcon:${row}`),
     ...keys("banners", "colors").map((row) => `HomebaseBannerColor:${row}`),
     ...keys("athena", "cosmetics").filter((id) => !cosmetics[id]?.neverPersisted),
+    // The style tokens athena holds once earned (profiles/variants.js holdVariantToken, Core-Backend #516).
+    ...keys("athena", "variantTokens"),
     ...creativePlotTemplates(build),
     ...redirectsOf(build).map(({ from }) => from)
   ].map((id) => id.toLowerCase()));

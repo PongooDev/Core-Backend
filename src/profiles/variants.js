@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import { currentBuild } from "../builds/context.js";
 import { athenaCosmetics, athenaVariantTokens } from "../gamedata/athena.js";
 import { log } from "../log.js";
 
@@ -87,8 +89,47 @@ export function grantVariantToken(session, tokenId) {
   const { profile } = session.profile("athena");
   const id = String(tokenId).toLowerCase();
   if (panelStyles(profile).includes(id)) profile.coreGrantedStyles = panelStyles(profile).filter((held) => held !== id);
+  holdVariantToken(session, tokenId);
   return ownVariantToken(session, tokenId, token);
 }
+
+// An earned token is also an athena item of its own (Core-Backend #516), as Epic's profiles held it: the client asks for
+// the item, not the style. 12.21's (CL-12353830; 12.10's UI is the same) henchmen room state, 0xffff800962431120 (bound to
+// the profile's update delegates), sets UAthenaSpatialHenchmenInspectionRoom's bHasAlterVariant and bHasEgoVariant from
+// an item lookup by template (0xffff80095e73eb30) of the Final SHADOW and GHOST Missions' tokens (VTID_507 and _506); only
+// with one held does it close the other mission and dress the room's Brutus in that style (0xffff8009623f5860), and
+// Brutus's outfit is EVariantUnlockType::ExclusiveChoice. Held once, quantity 1; the admin panel's styles are no such item.
+export const heldVariantTokenItem = (profile, tokenId) => findHeld(profile, `CosmeticVariantToken:${String(tokenId).split(":").pop()}`);
+
+function holdVariantToken(session, tokenId) {
+  const tracker = session.profile("athena");
+  const templateId = `CosmeticVariantToken:${String(tokenId).split(":").pop().toLowerCase()}`;
+  const held = heldVariantTokenItem(tracker.profile, templateId);
+  if (held) return held;
+  const itemId = crypto.randomUUID();
+  tracker.addItem(itemId, { templateId, attributes: { item_seen: false }, quantity: 1 });
+  return itemId;
+}
+
+// Of tokenIds, those of the build's data whose item athena lacks (held before #516 gave the item: their style alone).
+export const unheldVariantTokens = (profile, tokenIds) => [...new Set(tokenIds.map((tokenId) => String(tokenId).toLowerCase()))]
+  .filter((tokenId) => variantToken(tokenId) && !heldVariantTokenItem(profile, tokenId));
+
+// Their items, for tokens earned before.
+export function holdEarnedVariantTokens(session, tokenIds) {
+  for (const tokenId of unheldVariantTokens(session.profile("athena").profile, tokenIds)) {
+    holdVariantToken(session, tokenId);
+    log("Battle Royale", `${session.accountId}: ${tokenId}, earned before, is held`);
+  }
+}
+
+// The box an earned token's style is announced in, the lobby's "{LootItemName}" screen (Core-Backend #516): a token with
+// bCreateGiftbox (athena.json variantTokens giftBox: Brutus's VTID_506 and _507) comes in GiftBox:GB_VariantTokenApplied
+// (Items/GiftBoxes; RestrictToSubgame Athena, header ItemReceivedVariationReceived, bReuseExistingBoxIfPossible). 🟡 12.10
+// (CL-11883027) is the earliest build checked to have the box (its paks, FModel); no data names it, so the service chose it.
+const firstVariantTokenGiftBoxBuild = 11883027;
+export const variantTokenGiftBox = "GiftBox:gb_varianttokenapplied";
+export const announcesVariantToken = (tokenId) => Number(currentBuild()) >= firstVariantTokenGiftBoxBuild && variantToken(tokenId)?.giftBox === true;
 
 function ownVariantToken(session, tokenId, token) {
   const tracker = session.profile("athena");
@@ -159,12 +200,15 @@ export function takeBackVariantToken(session, tokenId) {
   const kept = profile.coreVariantTokens ?? [];
   const wasKept = kept.includes(id);
   if (wasKept) profile.coreVariantTokens = kept.filter((held) => held !== id);
+  const tokenItem = heldVariantTokenItem(profile, tokenId);
+  if (tokenItem) tracker.removeItem(tokenItem);
+  const took = wasKept || Boolean(tokenItem);
   const itemId = findHeld(profile, token.cosmetic);
   const start = itemId && defaultVariants(profile.items[itemId].templateId).find((entry) => entry.channel === token.channel);
-  if (!itemId || start?.owned.includes(token.variant)) return wasKept;
+  if (!itemId || start?.owned.includes(token.variant)) return took;
   const variants = variantsOf(profile.items[itemId]);
   const owning = variants.find((entry) => entry.channel === token.channel && entry.owned.includes(token.variant));
-  if (!owning) return wasKept;
+  if (!owning) return took;
   const updated = variants.map((entry) => {
     if (entry !== owning) return entry;
     const owned = entry.owned.filter((tag) => tag !== token.variant);
