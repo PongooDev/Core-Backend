@@ -129,6 +129,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   // 11.31's Winterfest 2019 modes, off by default; by their days with Original dates on (events/ltms.js).
   "arsenalWinterfest1131", "groundGameWinterfest1131", "oneShotWinterfest1131", "highExplosivesWinterfest1131", "solidGoldWinterfest1131",
   "sniperShootoutWinterfest1131", "siphonWinterfest1131", "wicksBountyWinterfest1131", "solidGoldDuosWinterfest1131",
+  // 12.21's (CL-12353830) Spy Games Operations, Dropzone and Knockout.
+  "operationDropzone", "operationKnockout",
   // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
@@ -172,6 +174,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "teamRumbleSeason11", "teamRumbleSeason12",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
+  // 12.21's Spy Games Operations, the update's event playlists.
+  "operationDropzone", "operationKnockout",
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
   "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
 export const matchmakingModesRevision = 1;
