@@ -27,6 +27,7 @@ import { wargamesGlobals } from "../../events/wargames.js";
 import { affiliateRuntimeOptions } from "../../store/creators.js";
 import { standaloneRuntimeOptions } from "../../store/currency.js";
 import { giftingRuntimeOptions } from "../../store/gifting.js";
+import { itemShopButtonRuntimeOptions } from "../../store/itemshop.js";
 import { hasUndo } from "../../store/refunds.js";
 import { showdownRuntimeOptions } from "../../tournaments/showdown.js";
 import { creativeRuntimeOptions } from "../links/islands.js";
@@ -254,6 +255,7 @@ const chatSection = (build) => ["[/Script/FortniteGame.FortOnlineAccount]", "bIs
 // 11.00's (CL-9603448) Chapter 2 intro: bEnableApolloIntro (events/apollointro.js apolloIntroRuntimeOptions), and the Career
 // screen's feats: bShowFeatsOnClient (profiles/challenges.js featRuntimeOptions). 10.40's (CL-9380822) and later first-run prompt
 // for the tutorial: bEnableGuidedTutorial (events/tutorial.js). 11.20's (CL-10297577) daily challenges: bShowAthenaDailyQuests (profiles/athena.js).
+// Chapter 2's end-of-match Item Shop button: experiment 500's ExperimentalCohortPercent (store/itemshop.js, PongooDev/CoreV2#1015).
 const replaysBuild = 4000805;
 const creatorsUrl = (req, network) => {
   const proxied = httpsProxied(req);
@@ -269,7 +271,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
     ...standaloneRuntimeOptions(changelist),
     ...theEndRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
-    ...tutorialRuntimeOptions(changelist, settingsValue), ""].join("\r\n"), "utf8")
+    ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist), ""].join("\r\n"), "utf8")
 } : {});
 // 7.00's (CL-4629139) and later Creative servers keep their islands in the DSS through the sidecar service
 // (services/dss/dss.js, PongooDev/CoreV2#471): USidecarSys's base URL is the "MCP" online subsystem's

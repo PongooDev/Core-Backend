@@ -1102,3 +1102,16 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
     BRDailyStorefront: toOffers(day.daily)
   };
 }
+
+// The end-of-match screen's Item Shop button (PongooDev/CoreV2#1015). Chapter 2's UAthenaMatchXPScreenWidget shows it while
+// ShouldShowItemShopButton holds (12.10 0x...1273AEA0), which asks the player's UFortExperimentContext for experiment 500
+// (0x...0F4A5490): UFortRuntimeOptions' ExperimentalCohortPercent {ExperimentNum, CohortPercent} (0x...0F4A5300) shows it at
+// 100 percent, hides it at 0, and between them by the player's cohort; with no entry for 500 it logs "[FortExperimentContext]:
+// Attempted to observe invalid Experiment Num." and hides it, as 11.31's client did on Core. The list is Epic's hotfix's (the
+// constructor and the shipped ini leave it empty), so the DefaultRuntimeOptions hotfix carries the entry.
+// 🟡 Epic's percentage isn't known (an A/B experiment): 100, so every player sees the button. ShouldShowItemShopButton is in
+// 11.21 (CL-10481509), 11.31 (CL-10800459), 12.00 (CL-11556442) and 12.10 (CL-11883027), not 10.40; 11.00 to 11.20 aren't
+// checked (no exe on hand), and an entry no screen asks for changes nothing, so it goes to every Chapter 2 build.
+export const itemShopButtonBuild = 9562734;
+export const itemShopButtonRuntimeOptions = (changelist) =>
+  (Number(changelist) >= itemShopButtonBuild ? ["+ExperimentalCohortPercent=(ExperimentNum=500,CohortPercent=100)"] : []);

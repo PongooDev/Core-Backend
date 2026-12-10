@@ -530,6 +530,27 @@ test("the system hotfix turns on 3.5's replay browser and recording, and no earl
   }
 });
 
+// PongooDev/CoreV2#1015: Chapter 2's end-of-match Item Shop button is experiment 500, which UFortRuntimeOptions'
+// ExperimentalCohortPercent holds only through the hotfix; Chapter 1's file has no entry.
+test("the system hotfix shows Chapter 2's end-of-match Item Shop button (experiment 500), and no Chapter 1 build's (CoreV2#1015)", async () => {
+  const backend = await startBackend();
+  try {
+    const token = await clientToken(backend.port);
+    const agent = (build) => `game=Fortnite, engine=UE4, build=${build}`;
+    const options = async (build) => (await raw(backend.port, "GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini", token, undefined, agent(build)))
+      .body.toString("utf8").split("\r\n");
+    const line = "+ExperimentalCohortPercent=(ExperimentNum=500,CohortPercent=100)";
+    for (const build of ["++Fortnite+Release-11.31-CL-10800459", "++Fortnite+Release-12.00-CL-11556442"]) {
+      assert.equal((await options(build)).filter((entry) => entry === line).length, 1, build);
+    }
+    for (const build of ["++Fortnite+Release-10.40-CL-9380822", "++Fortnite+Release-3.5-CL-4008490"]) {
+      assert.ok(!(await options(build)).some((entry) => entry.startsWith("+ExperimentalCohortPercent")), build);
+    }
+  } finally {
+    backend.close();
+  }
+});
+
 // Core-Backend #237: 3.2's lobby opens on UFortGameUserSettings' LastSelectedPlaylist (0x279E970), so its new mode, Teams of
 // 20 (AthenaEvent22, 14), is set there by DefaultGameUserSettings.ini; no other build gets the file.
 test("the system hotfix opens 3.2's lobby on Teams of 20, its new mode, and no other build's (#237)", async () => {
