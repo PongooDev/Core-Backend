@@ -280,6 +280,8 @@ export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
 const cycleOf = (season) => historyOf(season).days.length * dayMs;
+// A season's replay length in days (tournaments/epicseason.js).
+export const seasonReplayDays = (season) => historyOf(season).days.length;
 // Whether Core has the season's shop history, so its replay (seasonMoment) stands on its own days (store/gifting.js).
 export const hasSeasonHistory = (season) => Object.hasOwn(seasonHistories, season);
 // The first day of a season's history (ms, UTC): Season 3's is 22 February 2018, Epic's first day of the season.

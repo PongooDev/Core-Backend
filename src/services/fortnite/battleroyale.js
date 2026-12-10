@@ -1,7 +1,8 @@
 import { payPlayerOnSession } from "../../tournaments/payouts.js";
 import { arenaMatchPoints, arenaModeOf, arenaSeasonOf } from "../../tournaments/arena.js";
-import { enteredWindowOf } from "../../tournaments/eventsservice.js";
+import { enteredWindowOf, eventsPlayerOf } from "../../tournaments/eventsservice.js";
 import { isShowdownPlaylist, tournamentsCompleteMessage } from "../../tournaments/showdown.js";
+import { epicSeasonEligible, epicSeasonEvents } from "../../tournaments/epicseason.js";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
@@ -335,9 +336,14 @@ export function battleRoyaleRoutes(context) {
       const teamKills = showdown ? team.reduce((total, other) => total + (count(other.kills, 1000) ?? 0), 0) : kills;
       // A team lasted until its last player was out.
       const teamSeconds = showdown ? Math.max(secondsAlive, ...team.map((other) => count(other.secondsAlive, 24 * 60 * 60) ?? 0)) : secondsAlive;
+      // Epic's events of the build's season (Core-Backend #517, tournaments/epicseason.js) score the same way, those the
+      // player's Arena league lets them play.
+      const scoredBuild = build ?? (Object.hasOwn(buildVersions, currentBuild()) ? currentBuild() : null);
+      const tokens = showdown && scoredBuild ? eventsPlayerOf(result.accountId, undefined, scoredBuild).tokens : [];
+      const builtIn = showdown && scoredBuild ? epicSeasonEvents(scoredBuild, new Date(), context.tournaments).filter((event) => epicSeasonEligible(event, tokens)) : [];
       for (const { eventId, points } of context.tournaments?.recordResult(result.accountId, playlistId,
         { place, kills: teamKills, secondsAlive: teamSeconds, matchId, team: team.map((other) => other.accountId),
-          build: build ?? (Object.hasOwn(buildVersions, currentBuild()) ? currentBuild() : null) }) ?? []) {
+          build: scoredBuild, builtIn }) ?? []) {
         log("Battle Royale", `${result.accountId} scored ${points} points in tournament event ${eventId}`);
         if (showdown) context.xmpp?.notify(result.accountId, tournamentsCompleteMessage, {});
         // The event's points prizes the player now reaches (#361, tournaments/payouts.js), once each, saved with the match.

@@ -2065,6 +2065,18 @@ export const ltms = [
     teams: "100 Teams × 4", description: "Chapter 2 Season 1's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 11.20's)." },
   { id: "tournamentS11Trios", name: "Tournament (Chapter 2 Season 1, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build11000, build1150], seasons: [11], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 1's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 11.20's)." },
+  // Chapter 2 Season 2's in-game tournaments (Core-Backend #517): 12.00's to 12.21's paks keep the four assets (12.10's, FModel:
+  // Playlist_ShowdownTournament_Duos 58083, 100 teams of 2; _Trios 58085, 99 players in threes; each bIsTournament and
+  // bEnforceFullSquadInUI), and 12.10's client loads all four ("Adding Playlist: Playlist_ShowdownTournament_..."). Without
+  // them 12.x had no tournament playlist, so no event could be a Compete tile (tournaments/epicseason.js).
+  { id: "tournamentS12Solo", name: "Tournament (Chapter 2 Season 2, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1200, build1221], seasons: [12], tournament: true,
+    teams: "100 Teams × 1", description: "Chapter 2 Season 2's in-game tournaments' Solo playlist (Playlist_ShowdownTournament_Solo, 12.10's)." },
+  { id: "tournamentS12Duos", name: "Tournament (Chapter 2 Season 2, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1200, build1221], seasons: [12], tournament: true,
+    teams: "100 Teams × 2", description: "Chapter 2 Season 2's in-game tournaments' Duos playlist, for full duos (Playlist_ShowdownTournament_Duos, 12.10's)." },
+  { id: "tournamentS12Squads", name: "Tournament (Chapter 2 Season 2, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1200, build1221], seasons: [12], tournament: true,
+    teams: "100 Teams × 4", description: "Chapter 2 Season 2's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 12.10's)." },
+  { id: "tournamentS12Trios", name: "Tournament (Chapter 2 Season 2, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1200, build1221], seasons: [12], tournament: true,
+    teams: "33 Teams × 3", description: "Chapter 2 Season 2's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 12.10's)." },
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
   // Your rules.": MinPlayers 1, MaxPlayers 16, MaxSocialPartySize 4, bAllowJoinInProgress, bEnableCreativeMode,

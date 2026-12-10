@@ -1,0 +1,449 @@
+{
+ "s12_fncs_warmup": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFF7AC",
+   "background_right_color": "000000",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "",
+   "schedule_info": "March 13th - 15th",
+   "primary_color": "DCBD4B",
+   "flavor_description": "Grab your duo and warm up for the upcoming Fortnite Champion Series.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "FNCS WARMUP",
+   "title_line_1": "DUOS",
+   "shadow_color": "1F1E1C",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 1000 duos per region) and Round Three (Top 50 duos per region). This event is a practice tournament and has no cash prizes.",
+   "background_left_color": "171615",
+   "long_format_title": "Fortnite Champion Series Warmup",
+   "poster_fade_color": "000000",
+   "secondary_color": "000000",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_FNCS_Warm-Up_Poster_Front-750x1080-96fed706c3e677431acb15a6c9b5431fc8276437.jpg",
+   "posterBack": "12BR_Competitive_In-Game_FNCS_Poster_Back_ALL-750x1080-1ed3adf9261d51f716889ccbadd77463015dc009.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_FNCS_Warm-Up_ModeTile-1024x512-7049b6cf5408dc6cf7ecfce7c4eca0bf9e2cb23b.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_FNCS_Warm-Up_ModeTile-1024x512-7049b6cf5408dc6cf7ecfce7c4eca0bf9e2cb23b.jpg"
+  }
+ },
+ "s12_fncs_week1_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFF7AC",
+   "background_right_color": "000000",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "",
+   "schedule_info": "March 21st - 22nd",
+   "primary_color": "DCBD4B",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 2 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "WEEK 1",
+   "title_line_1": "FNCS",
+   "shadow_color": "1F1E1C",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds - Round One (Opens), Round Two (Top 1000 Duos per region) and Round Three (Top 50 Duos per region). The top 20 Duos from Round Three in each region will advance to the Season Finals. Teams will also accumulate Series Points based on each week's results, and top performers will be invited to the Season Finals. Full rules at fortnite.com/competitive",
+   "background_left_color": "171615",
+   "long_format_title": "DUOS TOURNAMENT",
+   "poster_fade_color": "000000",
+   "secondary_color": "000000",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_FNCS_Week1_Poster_Front-750x1080-bf3ee3263e822694923ccfab603dac29c30e666c.jpg",
+   "posterBack": "12BR_Competitive_In-Game_FNCS_Poster_Back_ALL-750x1080-1ed3adf9261d51f716889ccbadd77463015dc009.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_FNCS_Week1_ModeTile-1024x512-f5bb9d0abe01fddd10c6b6f0d98597eb468dcfde.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_FNCS_Week1_ModeTile-1024x512-f5bb9d0abe01fddd10c6b6f0d98597eb468dcfde.jpg"
+  }
+ },
+ "s12_fncs_week2_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFF7AC",
+   "background_right_color": "000000",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "",
+   "schedule_info": "March 28th - 29th",
+   "primary_color": "DCBD4B",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 2 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "WEEK 2",
+   "title_line_1": "FNCS",
+   "shadow_color": "1F1E1C",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds - Round One (Opens), Round Two (Top 1000 Duos per region) and Round Three (Top 50 Duos per region). The top 20 Duos from Round Three in each region will advance to the Season Finals. Teams will also accumulate Series Points based on each week's results, and top performers will be invited to the Season Finals. Full rules at fortnite.com/competitive",
+   "background_left_color": "171615",
+   "long_format_title": "DUOS TOURNAMENT",
+   "poster_fade_color": "000000",
+   "secondary_color": "000000",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_FNCS_Week2_Poster_Front-750x1080-17ad747749cd05b55d73dc6526624f1e31996f6d.jpg",
+   "posterBack": "12BR_Competitive_In-Game_FNCS_Poster_Back_ALL-750x1080-1ed3adf9261d51f716889ccbadd77463015dc009.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_FNCS_Week2_ModeTile-1024x512-a5b8d32819f738be14e0c628052a3c41b602f87e.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_FNCS_Week2_ModeTile-1024x512-a5b8d32819f738be14e0c628052a3c41b602f87e.jpg"
+  }
+ },
+ "s12_fncs_week3_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFF7AC",
+   "background_right_color": "000000",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "",
+   "schedule_info": "April 4th - 5th",
+   "primary_color": "DCBD4B",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 2 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "WEEK 3",
+   "title_line_1": "FNCS",
+   "shadow_color": "1F1E1C",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds - Round One (Opens), Round Two (Top 1000 Duos per region) and Round Three (Top 50 Duos per region). The top 20 Duos from Round Three in each region will advance to the Season Finals. Teams will also accumulate Series Points based on each week's results, and top performers will be invited to the Season Finals. Full rules at fortnite.com/competitive",
+   "background_left_color": "171615",
+   "long_format_title": "DUOS TOURNAMENT",
+   "poster_fade_color": "000000",
+   "secondary_color": "000000",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_FNCS_Week3_Poster_Front-750x1080-c9b96ba74b60b1b0d0746653a4ee495c0b5f47f6.jpg",
+   "posterBack": "12BR_Competitive_In-Game_FNCS_Poster_Back_ALL-750x1080-1ed3adf9261d51f716889ccbadd77463015dc009.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_FNCS_Week3_ModeTile-1024x512-63743f1a420e7e6747cac8ee1593233f1faef330.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_FNCS_Week3_ModeTile-1024x512-63743f1a420e7e6747cac8ee1593233f1faef330.jpg"
+  }
+ },
+ "s12_fncs_week4_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFF7AC",
+   "background_right_color": "000000",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "",
+   "schedule_info": "April 10th - 11th",
+   "primary_color": "DCBD4B",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 2 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "WEEK 4",
+   "title_line_1": "FNCS",
+   "shadow_color": "1F1E1C",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds - Round One (Opens), Round Two (Top 1000 Duos per region) and Round Three (Top 50 Duos per region). The top 20 Duos from Round Three in each region will advance to the Season Finals. Teams will also accumulate Series Points based on each week's results, and top performers will be invited to the Season Finals. Full rules at fortnite.com/competitive",
+   "background_left_color": "171615",
+   "long_format_title": "DUOS TOURNAMENT",
+   "poster_fade_color": "000000",
+   "secondary_color": "000000",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_FNCS_Week4_Poster_Front-750x1080-c5ae877fbb33dfe3365ac45cf3d6837a25330689.jpg",
+   "posterBack": "12BR_Competitive_In-Game_FNCS_Poster_Back_ALL-750x1080-1ed3adf9261d51f716889ccbadd77463015dc009.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_FNCS_Week4_ModeTile-1024x512-0c21712371e0fec2d744ce6147a949d063b12734.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_FNCS_Week4_ModeTile-1024x512-0c21712371e0fec2d744ce6147a949d063b12734.jpg"
+  }
+ },
+ "s12_cc_contenders_round1": {
+  "display": {
+   "title_color": "010D2F",
+   "background_text_color": "010D2F",
+   "background_right_color": "FD2ED8",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Thursday",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Prove yourself each week! ",
+   "short_format_title": "DUOS CASH CUP",
+   "title_line_2": "ROUND 1",
+   "title_line_1": "CONTENDER CASH CUP",
+   "shadow_color": "1BD3FE",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. This tournament occurs across two rounds, with the top 200 duos moving on to Round 2. Full details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "17D6FF",
+   "long_format_title": "Contender's Cash Cup",
+   "poster_fade_color": "F75EDC",
+   "secondary_color": "031E6B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_CashCup_Contender_Poster_Front-750x1080-7d0059f9c21fba09be77e0694739e3abc9dd7418.jpg",
+   "posterBack": "12BR_Competitive_In-Game_CashCup_Contender_Poster_Back-750x1080-4bcfabf9323206a77157e389f359cdce9e83f4e7.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_CashCup_Contender_ModeTile-1024x512-a7c4c437196d653a87969bd0869952e8814e6e25.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_CashCup_Contender_ModeTile-1024x512-a7c4c437196d653a87969bd0869952e8814e6e25.jpg"
+  }
+ },
+ "s12_dailycup_duos": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "340353",
+   "background_right_color": "EC0A52",
+   "pin_earned_text": "Winner!",
+   "schedule_info": "Every Day!",
+   "primary_color": "FFFFFF",
+   "flavor_description": "New winners every day!",
+   "short_format_title": "Daily",
+   "title_line_2": "Duos Cup",
+   "title_line_1": "Daily",
+   "shadow_color": "340353",
+   "details_description": "We’re giving away a cash prize to the winning Duo every single day in this new tournament series. Only the top team wins anything, so play for first place! More details in the rules library on Fortnite.com/competitive",
+   "background_left_color": "780162",
+   "long_format_title": "Daily Duos Cup",
+   "poster_fade_color": "E10954",
+   "secondary_color": "340353",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_DailyDuoCup_Poster_Front-750x1080-58e67a3e10e8ac35bef383e582165107e89a5677.jpg",
+   "posterBack": "12BR_Competitive_In-Game_DailyDuoCup_Poster_Back-750x1080-1230bba76089505f6396962b7b4f04fce83371a9.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_DailyDuoCup_ModeTile-1024x512-afc1d69b15e605e276c80a4e433e53ed6eede944.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_DailyDuoCup_ModeTile-1024x512-afc1d69b15e605e276c80a4e433e53ed6eede944.jpg"
+  }
+ },
+ "s11_fncs_warmup": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "070707",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "October 25th - 27th",
+   "primary_color": "FDDB30",
+   "flavor_description": "Grab your Squad and warm up for the upcoming Fortnite Champion Series.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "FNCS WARMUP",
+   "title_line_1": "SQUADS",
+   "shadow_color": "232222",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 200 per region) and Round Three (Top 25 per region). This event is a practice tournament and has no cash prizes.",
+   "background_left_color": "201E1D",
+   "long_format_title": "Fortnite Champion Series Warmup",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_FNCS_In-Game_Posters_ColorScheme_Front_Week1-750x1080-2513cf4828bb13cbdc036bc8082fdadaeffebb0c.jpg",
+   "posterBack": "11BR_FNCS_In-Game_Posters_ColorScheme_Back-750x1080-8eea64bb9f2be72bbb3625923d6c1e224e25862d.jpg",
+   "playlistTile": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week1-1024x512-3a92152aa1631e9a41845526f252d3d7205a86af.jpg",
+   "loadingScreen": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week1-1024x512-3a92152aa1631e9a41845526f252d3d7205a86af.jpg"
+  }
+ },
+ "s11_fncs_week1_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "070707",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "November 2nd - 3rd",
+   "primary_color": "FDDB30",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 1 for a share of the $4,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "FNCS WEEK 1",
+   "title_line_1": "SQUADS",
+   "shadow_color": "232222",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 500 per region) and Round Three (Top 25 per region). The top 10 teams from Round Three in each region will advance to the Season Finals at the end of Chapter 2 - Season 1. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-ch2s1",
+   "background_left_color": "201E1D",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_FNCS_In-Game_Posters_ColorScheme_Front_Week2-750x1080-f00db5d974c4d6aa581dbd71ae58d502323aeff4.jpg",
+   "posterBack": "11BR_FNCS_In-Game_Posters_ColorScheme_Back-750x1080-8eea64bb9f2be72bbb3625923d6c1e224e25862d.jpg",
+   "playlistTile": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week2-1024x512-4041c44fecbc61ee42f4c7a19f91f8d9726fa8ee.jpg",
+   "loadingScreen": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week2-1024x512-4041c44fecbc61ee42f4c7a19f91f8d9726fa8ee.jpg"
+  }
+ },
+ "s11_fncs_week2_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "070707",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "November 9th - 10th",
+   "primary_color": "FDDB30",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 1 for a share of the $4,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "FNCS WEEK 2",
+   "title_line_1": "SQUADS",
+   "shadow_color": "232222",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 500 per region) and Round Three (Top 25 per region). The top 10 teams from Round Three in each region will advance to the Season Finals at the end of Chapter 2 - Season 1. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-ch2s1",
+   "background_left_color": "201E1D",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_FNCS_In-Game_Posters_ColorScheme_Front_Week3-750x1080-002ba11af483489dc8c92fe26f9b6392fb950309.jpg",
+   "posterBack": "11BR_FNCS_In-Game_Posters_ColorScheme_Back-750x1080-8eea64bb9f2be72bbb3625923d6c1e224e25862d.jpg",
+   "playlistTile": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week3-1024x512-fc183ba2db1f6e8f2c46047d81268beb47137eea.jpg",
+   "loadingScreen": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week3-1024x512-fc183ba2db1f6e8f2c46047d81268beb47137eea.jpg"
+  }
+ },
+ "s11_fncs_week3_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "070707",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "November 16th - 17th",
+   "primary_color": "FDDB30",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 1 for a share of the $4,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "FNCS WEEK 3",
+   "title_line_1": "SQUADS",
+   "shadow_color": "232222",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 500 per region) and Round Three (Top 25 per region). The top 10 teams from Round Three in each region will advance to the Season Finals at the end of Chapter 2 - Season 1. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-ch2s1",
+   "background_left_color": "201E1D",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_FNCS_In-Game_Posters_ColorScheme_Front_Week4-750x1080-0f16950ad03d8709cc3c365bafbc58b03b29f406.jpg",
+   "posterBack": "11BR_FNCS_In-Game_Posters_ColorScheme_Back-750x1080-8eea64bb9f2be72bbb3625923d6c1e224e25862d.jpg",
+   "playlistTile": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week4-1-1024x512-265fac62729025409b3956655cb12d7966435f10.jpg",
+   "loadingScreen": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week4-1-1024x512-265fac62729025409b3956655cb12d7966435f10.jpg"
+  }
+ },
+ "s11_fncs_week4_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "070707",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "November 23rd - 24th",
+   "primary_color": "FDDB30",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 1 for a share of the $4,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "FNCS WEEK 4",
+   "title_line_1": "SQUADS",
+   "shadow_color": "232222",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 500 per region) and Round Three (Top 25 per region). The top 10 teams from Round Three in each region will advance to the Season Finals at the end of Chapter 2 - Season 1. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-ch2s1",
+   "background_left_color": "201E1D",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_FNCS_In-Game_Posters_ColorScheme_Front_Week5-750x1080-611dee9ffdfee47e893350679f6fc31d290929b5.jpg",
+   "posterBack": "11BR_FNCS_In-Game_Posters_ColorScheme_Back-750x1080-8eea64bb9f2be72bbb3625923d6c1e224e25862d.jpg",
+   "playlistTile": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week5-1024x512-8ed18d6454cf80925e1cb9e1eb0e7101e31b0e23.jpg",
+   "loadingScreen": "11BR_FNCS_In-Game_ModeTiles_ModeTile_Week5-1024x512-8ed18d6454cf80925e1cb9e1eb0e7101e31b0e23.jpg"
+  }
+ },
+ "s11_cc_contenders_solo": {
+  "display": {
+   "title_color": "010D2F",
+   "background_text_color": "010D2F",
+   "background_right_color": "17D6FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Thursday",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Prove yourself each week! Cash prizes will be awarded to the top ranked players.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "CASH CUP",
+   "title_line_1": "SOLO",
+   "shadow_color": "1BD3FE",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. This tournament occurs across one round, so make it count! Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "FD2ED8",
+   "long_format_title": "Contender's Cash Cup",
+   "poster_fade_color": "F75EDC",
+   "secondary_color": "031E6B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_InGame_Poster_CashCup_Contender_Front-750x1080-519856bf24fb61e1ccd682746c84e0803713b06b.jpg",
+   "posterBack": "11BR_InGame_Poster_CashCup_Contender_Back-750x1080-4864f963030b78f890cdb6284ec105a6e1c3d55a.jpg",
+   "playlistTile": "11BR_InGame_Poster_CashCup_Contender_ModeTile-1024x512-60413b0ad0d59b17c23fff49c32cc06edd48b1eb.jpg",
+   "loadingScreen": "11BR_InGame_Poster_CashCup_Contender_ModeTile-1024x512-60413b0ad0d59b17c23fff49c32cc06edd48b1eb.jpg"
+  }
+ },
+ "s11_fnf": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "124AEC",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "Every Friday",
+   "primary_color": "02DEFF",
+   "flavor_description": "Grab your squad and hop into this tournament open to everyone! ",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "FRIDAY NITE FORTNITE",
+   "title_line_1": "SQUADS",
+   "shadow_color": "124AEC",
+   "details_description": "Reach Open League in Arena mode to unlock this event. This tournament occurs across one round, so make it count! A banner icon will be awarded each week to teams who earn at least 20 points. Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "124AEC",
+   "long_format_title": "Friday Nite Fortnite",
+   "poster_fade_color": "00F0FF",
+   "secondary_color": "124AEC",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_InGame_FNF_Spots_Poster_Front-750x1080-a65ae6f97d56fba46b5a9205bcf52740d0841610.jpg",
+   "posterBack": "11BR_InGame_Poster_FNF_Stripes_Back-750x1080-f5d844c38442ce1d650eeb17d999b63f345c50bb.jpg",
+   "playlistTile": "11BR_InGame_FNF_Spots_ModeTile-1024x512-d06e42e1c3faf207c210220fd1a7eee372dfd5ba.jpg",
+   "loadingScreen": "11BR_InGame_FNF_Spots_ModeTile-1024x512-d06e42e1c3faf207c210220fd1a7eee372dfd5ba.jpg"
+  }
+ },
+ "s11_hypenight_squads": {
+  "display": {
+   "title_color": "0EFFA7",
+   "background_text_color": "3A1598",
+   "background_right_color": "9933FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Saturday",
+   "primary_color": "0EFFA7",
+   "flavor_description": "Grab your squad and hop into this tournament for a chance to boost your Hype to unlock FNCS.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "HYPE NITE",
+   "title_line_1": "SQUADS",
+   "shadow_color": "38037F",
+   "details_description": "Reach Open League in Arena mode to unlock this event. This tournament occurs across one round, so make it count! Hype will be awarded to the top ranked players. Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "3A1598",
+   "long_format_title": "Hype Nite",
+   "poster_fade_color": "9933FF",
+   "secondary_color": "37178D",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_HypeNight_InGame_Poster_Front-750x1080-116b2f7d42fb2a6ecca2c84987e0049bf99eb315.jpg",
+   "posterBack": "11BR_HypeNight_InGame_Poster_Back-750x1080-45cd03b15021c254ba8fb838816572f985a1a85a.jpg",
+   "playlistTile": "11BR_HypeNight_InGame_ModeTile-1024x512-8302221eab71b2c51cad606c5bff4549081b5b48.jpg",
+   "loadingScreen": "11BR_HypeNight_InGame_ModeTile-1024x512-8302221eab71b2c51cad606c5bff4549081b5b48.jpg"
+  }
+ },
+ "s11_hypenight_solos_level1": {
+  "display": {
+   "title_color": "0EFFA7",
+   "background_text_color": "3A1598",
+   "background_right_color": "9933FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Fridays and Saturdays",
+   "primary_color": "0EFFA7",
+   "flavor_description": "Hop into this tournament for a chance to boost your Hype!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "HYPE NITE",
+   "title_line_1": "SOLO",
+   "shadow_color": "38037F",
+   "details_description": "This tournament is open to everyone and requires no Hype to enter! This tournament occurs across one round, so make it count. Hype will be awarded to the top ranked players. Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "3A1598",
+   "long_format_title": "Hype Nite",
+   "poster_fade_color": "9933FF",
+   "secondary_color": "37178D",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "11BR_HypeNight_InGame_Poster_Front-750x1080-116b2f7d42fb2a6ecca2c84987e0049bf99eb315.jpg",
+   "posterBack": "11BR_HypeNight_InGame_Poster_Back-750x1080-45cd03b15021c254ba8fb838816572f985a1a85a.jpg",
+   "playlistTile": "11BR_HypeNight_InGame_ModeTile-1024x512-8302221eab71b2c51cad606c5bff4549081b5b48.jpg",
+   "loadingScreen": "11BR_HypeNight_InGame_ModeTile-1024x512-8302221eab71b2c51cad606c5bff4549081b5b48.jpg"
+  }
+ }
+}

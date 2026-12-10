@@ -156,7 +156,8 @@ function eventOf(event, gameId, { region, platform } = {}) {
       leaderboardId: window.id,
       isTBD: false,
       visibility: "public",
-      requireAllTokens: [],
+      // Epic's events of the season ask for an Arena league (tournaments/epicseason.js); the admin's for nothing.
+      requireAllTokens: event.epic?.requireAllTokens ?? [],
       requireAnyTokens: []
     }))
   };

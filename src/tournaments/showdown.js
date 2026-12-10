@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasLtm, ltms } from "../events/ltms.js";
 import { arenaWindowHoursOf, showsArena } from "./arena.js";
+import { epicSeasonEvents, epicSeasonImageFiles, epicSeasonImagePath } from "./epicseason.js";
 import { newsImageUrl } from "../services/content/images.js";
 import { payoutLines, rewardTableOf } from "./payouts.js";
 import { matchPoints, matchWindowOf, runningWindowOf, scoringOf, statusOf, windowsOf } from "./store.js";
@@ -232,19 +233,23 @@ export const showdownColors = {
   poster_fade_color: "1B0A3C"
 };
 
-// Serves Core's own pictures (pages.js). Only the slots' files are served.
+// Serves Core's own pictures (pages.js). Only the slots' files are served, and Epic's of tournaments/epicseason.js.
 export function serveShowdownImage(req, res) {
-  const slot = showdownImageSlots.find((entry) => entry.file && entry.file === String(req.params.name ?? ""));
-  if (!slot) return res.status(404).end();
+  const name = String(req.params.name ?? "");
+  const slot = showdownImageSlots.find((entry) => entry.file && entry.file === name);
+  const epic = epicSeasonImageFiles.has(name);
+  if (!slot && !epic) return res.status(404).end();
   res.setHeader("Content-Type", "image/jpeg");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
-  res.send(fs.readFileSync(path.join(imageDir, slot.file)));
+  res.send(fs.readFileSync(epic ? epicSeasonImagePath(name) : path.join(imageDir, slot.file)));
 }
 
 // A slot's picture for an event: the admin's (an upload, served on origin, or another site's URL as it is), else Core's
 // own on origin, else "" (no picture).
 export function showdownImageUrl(event, slot, origin) {
+  const epic = event?.epic?.images?.[slot.key];
+  if (epic) return `${origin ?? ""}${showdownImagePath}/${epic}`;
   const value = event?.images?.[slot.key];
   if (value) return newsImageUrl(value, origin);
   return slot.file ? `${origin ?? ""}${showdownImagePath}/${slot.file}` : "";
@@ -268,15 +273,16 @@ export const hasShowdown = (build) => Number(build) >= showdownBuild && showdown
 const endOf = (event) => event.endedAt ?? event.endsAt ?? null;
 // The events a build's Events tab lists now: those of a Showdown playlist the build has, until two weeks after their end,
 // oldest first. With an account (a player's own list, #383): only the invite-only events they're invited to
-// (tournaments/store.js validateQualifier), as Epic's service answered each account its own tournaments.
+// (tournaments/store.js validateQualifier), as Epic's service answered each account its own tournaments. Epic's own events
+// of the build's season come with them (tournaments/epicseason.js, Core-Backend #517).
 export function showdownEvents(build, now = new Date(), store = storeProvider(), accountId = null) {
-  if (!store || !hasShowdown(build)) return [];
-  return store.list().filter((event) => {
+  if (!hasShowdown(build)) return [];
+  return [...(store?.list() ?? []).filter((event) => {
     const ltm = showdownPlaylistOf(event);
     const end = endOf(event);
     return ltm && hasLtm(ltm.id, build) && (!end || Date.parse(end) + listedAfterEndMs > now.getTime())
       && (accountId === null || (store.isInvited?.(event, accountId, now) ?? true));
-  }).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+  }), ...epicSeasonEvents(build, now, store)].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
 // An event's ids as the client is given them: the tournament's is the event's, and so is its own window's (each window the

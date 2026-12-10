@@ -37,10 +37,12 @@ test("Chapter 2 Season 1's tournament playlists are the admin panel's for 11.00 
 test("11.20's download lists a Chapter 2 tournament before the Arena, with no divisionRank, and its content page entry", () => withStore((store) => {
   const cup = store.create({ name: "Chapter 2 Solo Cup", playlist: "tournamentS11Solo" }, created);
   const download = eventsDownload("ann", v1120, { region: "NAE", platform: "Windows" }, during, store);
-  assert.deepEqual(download.events.map((event) => event.eventId), [cup.id, "epicgames_Arena_S11_Solo", "epicgames_Arena_S11_Squads"]);
-  assert.equal(download.templates[0].playlistId, "Playlist_ShowdownTournament_Solo");
-  assert.equal(download.events[0].eventWindows[0].metadata?.divisionRank, undefined, "a Compete tile");
-  assert.ok(download.events.slice(1).every((event) => event.eventWindows.every((window) => Number.isInteger(window.metadata.divisionRank))),
+  // Epic's own events of the season (tournaments/epicseason.js, #517) are listed beside the admin's.
+  const own = download.events.filter((event) => !event.eventId.startsWith("epicgames_s11_"));
+  assert.deepEqual(own.map((event) => event.eventId), [cup.id, "epicgames_Arena_S11_Solo", "epicgames_Arena_S11_Squads"]);
+  assert.equal(download.templates.find((template) => template.eventTemplateId === cup.id).playlistId, "Playlist_ShowdownTournament_Solo");
+  assert.equal(own[0].eventWindows[0].metadata?.divisionRank, undefined, "a Compete tile");
+  assert.ok(own.slice(1).every((event) => event.eventWindows.every((window) => Number.isInteger(window.metadata.divisionRank))),
     "the Arena isn't");
   const entries = tournamentInformationFor(v1120, during, store).tournament_info.tournaments;
   assert.equal(entries.find((entry) => entry.tournament_display_id === cup.id)?.title_line_1, "Chapter 2 Solo Cup");
