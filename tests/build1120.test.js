@@ -179,7 +179,7 @@ test("11.20's daily challenges: 52 of its own at 12,500 XP, the older ones never
   for (const build of [v1111, "9603448", "9380822", "3724489"]) assert.deepEqual(dailyRuntimeOptions(build), [], build);
 });
 
-test("11.20 gives one daily challenge a day, up to three, whatever the hour or the days missed; 11.11 gives none", () => withSession(v1120, (session) => {
+test("11.20 deals three daily challenges a day, new ones at midnight UTC, the first login too; 11.11 gives none", () => withSession(v1120, (session) => {
   const held = (now) => {
     refreshAthenaDailies(session, now);
     const names = dailyNames(session);
@@ -188,21 +188,32 @@ test("11.20 gives one daily challenge a day, up to three, whatever the hour or t
     return names;
   };
   const first = held(day(1, "23:59:00"));
-  assert.equal(first.length, 1);
+  assert.equal(first.length, 3);
   assert.deepEqual(held(day(1, "23:59:59")), first, "once a day");
-  const second = held(day(2, "00:00:01"));
-  assert.deepEqual([second.length, second[0]], [2, first[0]], "another at midnight UTC, the first kept");
-  assert.deepEqual(held(day(2, "18:00:00")), second);
-  assert.equal(held(day(3)).length, 3);
+  const firstIds = dailiesOf(session).map(([itemId]) => itemId);
+  assert.equal(held(day(2, "00:00:01")).length, 3);
+  assert.ok(firstIds.every((itemId) => !athenaOf(session).profile.items[itemId]), "yesterday's open ones replaced");
   assert.equal(held(day(4)).length, 3, "never a fourth");
-  assert.equal(held(day(9)).length, 3);
   assert.equal(athenaOf(session).profile.stats.attributes.quest_manager.dailyQuestRerolls, 1);
 }));
 
-test("Days missed on 11.20 leave a daily challenge each, up to three", () => withSession(v1120, (session) => {
+test("An 11.20 board dealt one a day is topped up to three the same day; a collected one still holds its slot", () => withSession(v1120, (session) => {
   refreshAthenaDailies(session, day(1));
-  refreshAthenaDailies(session, day(6));
+  const [[firstId], [secondId]] = dailiesOf(session);
+  athenaOf(session).removeItem(firstId);
+  athenaOf(session).profile.items[secondId].attributes.quest_state = "Claimed";
+  refreshAthenaDailies(session, day(1, "18:00:00"));
   assert.equal(dailiesOf(session).length, 3);
+  assert.equal(athenaOf(session).profile.items[secondId].attributes.quest_state, "Claimed");
+}));
+
+test("A done 11.20 daily challenge not yet collected keeps its slot the next day", () => withSession(v1120, (session) => {
+  refreshAthenaDailies(session, day(1));
+  const [[doneId, done]] = dailiesOf(session);
+  done.attributes.quest_state = "Completed";
+  refreshAthenaDailies(session, day(2));
+  assert.equal(dailiesOf(session).length, 3);
+  assert.ok(athenaOf(session).profile.items[doneId]);
 }));
 
 test("11.11's quest login gives no daily challenge", () => withSession(v1111, (session) => {
@@ -212,11 +223,10 @@ test("11.11's quest login gives no daily challenge", () => withSession(v1111, (s
 
 test("11.20's daily challenge can be replaced once a day: FortRerollDailyQuest with its item id, the new one's id back", () => withSession(v1120, (session) => {
   refreshAthenaDailies(session, day(1));
-  refreshAthenaDailies(session, day(2));
   const [[oldId, old], [otherId]] = dailiesOf(session);
   const notifications = [];
   rerollAthenaDaily(session, oldId, notifications);
-  assert.equal(dailiesOf(session).length, 2);
+  assert.equal(dailiesOf(session).length, 3);
   assert.equal(athenaOf(session).profile.items[oldId], undefined);
   const [{ type, primary, newQuestId }] = notifications;
   assert.deepEqual([type, primary], ["dailyQuestReroll", true]);
@@ -227,7 +237,7 @@ test("11.20's daily challenge can be replaced once a day: FortRerollDailyQuest w
   assert.throws(() => rerollAthenaDaily(session, newQuestId, []), /rerolls left today/);
   refreshAthenaDailies(session, day(3));
   assert.equal(statsOf(session).quest_manager.dailyQuestRerolls, 1);
-  rerollAthenaDaily(session, otherId, []);
+  rerollAthenaDaily(session, dailiesOf(session)[0][0], []);
   assert.equal(dailiesOf(session).length, 3);
 }));
 
@@ -250,7 +260,7 @@ test("11.20's daily challenge moves with the match, pays its XP when done and le
   assert.ok(item(), "shown as done for the rest of the day");
   refreshAthenaDailies(session, day(2));
   assert.equal(item(), undefined);
-  assert.equal(dailiesOf(session).length, 1);
+  assert.equal(dailiesOf(session).length, 3);
 }));
 
 test("11.20's daily challenges the match's result counts: matches played, placements, eliminations", () => withSession(v1120, (session) => {
@@ -277,7 +287,7 @@ test("An account that plays 10.40 and 11.20 has each season's daily challenges, 
   inBuild(v1120, () => {
     refreshAthenaDailies(session, day(1));
     const own = dailyNames(session);
-    assert.ok(own.length === 1 && own[0].startsWith("quest_s11_daily_"), "its own the same day, the other's aside");
+    assert.ok(own.length === 3 && own.every((name) => name.startsWith("quest_s11_daily_")), "its own the same day, the other's aside");
     assert.equal(statsOf(session).quest_manager.dailyQuestRerolls, 1);
   });
   refreshAthenaDailies(session, day(1, "20:00:00"));

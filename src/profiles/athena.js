@@ -1874,6 +1874,11 @@ function newDaily(tracker, held = heldDailies(tracker), ids = dailyPool()?.ids ?
 // bShowAthenaDailyQuests holds, which its constructor (0x1F1F6F0) sets and the hotfix keeps (dailyRuntimeOptions). The limits are still athenaDailyQuestInfo's (three, one
 // reroll a day), the replacement still FortRerollDailyQuest with the item's id (UFortQuestManager::RerollDailyQuest, 0x1CDB590), and
 // the rerolls left quest_manager's dailyQuestRerolls.
+// Chapter 2's own dailies are dealt as a full board (Core-Backend #546: 12.00 showed two of three): Update v11.20 brought back
+// "three challenges per day", randomized each day, so each UTC day's first quest login drops the open and collected ones and
+// deals new ones up to athenaDailyQuestInfo's MaxActiveDailyQuests 3, the first login too. A done one the player hasn't
+// collected keeps its slot (MaxUnclaimedQuests 1). Epic chose them on its servers; the build's data has only the limits, so
+// the day's refresh rule is the patch notes' (best guess), Chapter 1's "one a day, kept up to three" stays for its pool.
 // A pool is a season's own or the one every earlier season shares. An account that plays builds of both keeps each pool's
 // dailies, day and reroll apart: the other's wait in profile.coreDailyPools (Core's, never sent; a season's own quests are put
 // aside with its challenges, profiles/seasons.js).
@@ -1908,11 +1913,17 @@ export function refreshAthenaDailies(session, now = new Date()) {
   const manager = tracker.profile.stats.attributes.quest_manager ?? {};
   const last = Date.parse(manager.dailyLoginInterval ?? "");
   const days = Number.isNaN(last) ? 1 : utcDay(now.getTime()) - utcDay(last);
+  const dealsFullBoard = pool.name !== "classic";
+  // A board dealt one a day before #546 is topped up the same day; a collected daily still holds its slot until tomorrow.
+  if (days <= 0 && dealsFullBoard) {
+    while (heldDailies(tracker).length < maxOpen && newDaily(tracker));
+  }
   if (days <= 0) return;
   for (const [itemId, item] of heldDailies(tracker)) {
-    if (item.attributes.quest_state === "Claimed") tracker.removeItem(itemId);
+    const state = item.attributes.quest_state;
+    if (state === "Claimed" || (dealsFullBoard && state === "Active")) tracker.removeItem(itemId);
   }
-  for (let day = 0; day < days && heldDailies(tracker).length < maxOpen; day++) {
+  for (let day = 0; (dealsFullBoard || day < days) && heldDailies(tracker).length < maxOpen; day++) {
     if (!newDaily(tracker)) break;
   }
   tracker.setStat("quest_manager", { ...manager, dailyLoginInterval: now.toISOString(), dailyQuestRerolls: rerollsPerDay });
