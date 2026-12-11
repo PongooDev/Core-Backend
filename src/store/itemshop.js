@@ -883,6 +883,22 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_629_athena_commando_m_snowglobe": "AthenaBackpack:bid_424_snowglobe"
 };
 
+// The back bling the list pages (28 January 2020 on) name right after an outfit ({backBling} in itemshop-season11/12.json,
+// tools/itemshop) came with that outfit whenever Epic's shop sold it, the seasons before too (Core-Backend #533: 8.51's Chomp
+// Sr. without its Shark Fin, which came with it from its first day, 22 July 2018; the Fortnite Wiki's "bundled_with"). The
+// pairing was the catalog's, not the paks', so it is taken from those pages. One any season sold on its own isn't an outfit's
+// (Verge's neighbour Sun Sprout, Signature Sniper's Banner Shield). A build whose data lacks the back bling sells the outfit alone
+// (Shadow Ops' Prospect is 9.40's).
+export const listedBackBlings = (() => {
+  const entries = Object.values(seasonHistories).flatMap(({ days }) => days.flatMap((day) =>
+    [day.featured, day.daily, day.update?.featured, day.update?.daily].filter(Array.isArray).flat()));
+  const soldAlone = new Set(entries.map(([templateId]) => templateId).filter((id) => id.startsWith("AthenaBackpack:")));
+  return Object.fromEntries(entries.filter(([, , tile]) => tile?.backBling && !soldAlone.has(tile.backBling))
+    .map(([templateId, , tile]) => [templateId, tile.backBling]));
+})();
+// The back bling an outfit's offer grants with it.
+const backBlingOf = (templateId, tile) => bundledBackBlings[templateId] ?? tile?.backBling ?? listedBackBlings[templateId];
+
 // The shop's bundles for V-Bucks, by the outfit the history lists them under. 11.10's Cryptic Curse Bundle (Update v11.10: "Get
 // the Wrath Outfit and Time Keeper Back Bling instantly and complete Challenges to unlock style options!"): the Fortnite Wiki's
 // 1,600 V-Bucks with Cursed Claw, on 29 and 30 October and 4 November 2019 ("Pickaxe Included!" from the second day; 🟡 whoever
@@ -1007,8 +1023,8 @@ function bundleOffer([, price, tile], featured) {
   const total = Number(price) > 0 ? Number(price) : epic?.price ?? worth;
   const shares = splitPrice(total, weights);
   const regular = own ? weights : splitPrice(Math.max(epic.regularPrice ?? total, total), weights);
-  // An outfit sold with its back bling (bundledBackBlings) comes with it here too, as a gift: it counts for no price or ownership.
-  const extras = [...new Set(items.map((id) => bundledBackBlings[id]))].filter((id) => id && cosmetics[id] && !items.includes(id));
+  // An outfit sold with its back bling (backBlingOf) comes with it here too, as a gift: it counts for no price or ownership.
+  const extras = [...new Set(items.map((id) => backBlingOf(id)))].filter((id) => id && cosmetics[id] && !items.includes(id));
   const names = [...items, ...extras].map((id) => hotfixedName(id, currentBuild()) ?? cosmetics[id].name.trim());
   const title = own ? own.name.trim() : epic.title;
   return {
@@ -1067,8 +1083,9 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
       const bundle = dayBundles[tile?.bundle] ?? (bundleSold(templateId) ? shopBundles[templateId] : undefined);
-      // The back bling a list page (28 January 2020 on) names right after its outfit came with it ({backBling}, tools/itemshop).
-      const extras = (bundle?.items ?? [bundledBackBlings[templateId] ?? tile?.backBling]).filter((id) => id && cosmetics[id]);
+      // The back bling a list page (28 January 2020 on) names right after its outfit came with it ({backBling}, tools/itemshop),
+      // on every season's day (listedBackBlings).
+      const extras = (bundle?.items ?? [backBlingOf(templateId, tile)]).filter((id) => id && cosmetics[id]);
       return {
         ...(extras.length ? { itemGrants: [templateId, ...extras].map((id) => ({ templateId: id, quantity: 1 })) } : {}),
         offerId: tile?.bundle ? `core_br_bundle_${tile.bundle}` : offerIdOf(templateId),

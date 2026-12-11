@@ -2250,8 +2250,7 @@
      "AthenaCharacter:cid_447_athena_commando_m_bannerb",
      800,
      {
-      "tile": 1,
-      "backBling": "AthenaBackpack:bid_334_bannermale"
+      "tile": 1
      }
     ],
     [
@@ -7000,8 +6999,7 @@
      "AthenaCharacter:cid_447_athena_commando_m_bannerb",
      800,
      {
-      "tile": 3,
-      "backBling": "AthenaBackpack:bid_334_bannermale"
+      "tile": 3
      }
     ],
     [
@@ -9829,10 +9827,7 @@
     ],
     [
      "AthenaCharacter:cid_321_athena_commando_m_militaryfashion1",
-     800,
-     {
-      "backBling": "AthenaBackpack:bid_220_farmerfemale"
-     }
+     800
     ],
     [
      "AthenaDance:eid_goatdance",
@@ -11255,8 +11250,7 @@
      "AthenaCharacter:cid_447_athena_commando_m_bannerb",
      800,
      {
-      "tile": 2,
-      "backBling": "AthenaBackpack:bid_334_bannermale"
+      "tile": 2
      }
     ],
     [

@@ -23,6 +23,7 @@ import { advanceAthenaObjectives, athenaQuestLogin, grantAthenaQuest, seasonRewa
 import { buildOfSeason, buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { configureItemShop, itemShopOffers, listedBackBlings } from "../src/store/itemshop.js";
 
 // Fortnite 8.51 (Update v8.51, 1 May 2019; Season 8): CL-6165369, on its own data (gamedata/6165369). 8.50's events and modes
 // on the same days, and its own: the Unvaulting, the Season 8 Overtime Challenges and the Unvaulting playlist.
@@ -223,4 +224,28 @@ test("8.51 keeps 8.50's: the Endgame Challenges and Endgame to 5 May, the Block,
   });
   assert.equal(blockEventOf(v851)?.id, "block850");
   assert.ok(activeEventFlags(v851).includes("EventFlag.LobbySeason8"));
+});
+
+test("8.51's shop: Chomp Sr. at Season 8's 1,500 V-Bucks comes with his Shark Fin (Core-Backend #532, #533)", () => {
+  const shopConfig = { mode: "fnbr", rotationHour: 0, seasonStarts: { 8: "2019-02-28" } };
+  configureItemShop(() => shopConfig);
+  try {
+    const offerOf = (build, iso, templateId) => inBuild(build, () => {
+      const offers = itemShopOffers(at(iso), shopConfig);
+      return [...offers.BRWeeklyStorefront, ...offers.BRDailyStorefront].find((offer) => offer.templateId === templateId);
+    });
+    const chomp = offerOf(v851, "2019-04-13T12:00:00Z", "AthenaCharacter:cid_168_athena_commando_m_shark");
+    assert.equal(chomp.price, 1500);
+    assert.deepEqual(chomp.itemGrants, [{ templateId: "AthenaCharacter:cid_168_athena_commando_m_shark", quantity: 1 },
+      { templateId: "AthenaBackpack:bid_076_shark", quantity: 1 }]);
+    // A back bling a season sold on its own is no outfit's: Verge's neighbour Sun Sprout, Signature Sniper's Banner Shield.
+    assert.equal(Object.values(listedBackBlings).includes("AthenaBackpack:bid_220_farmerfemale"), false);
+    assert.equal(Object.values(listedBackBlings).includes("AthenaBackpack:bid_334_bannermale"), false);
+    // One the build's data lacks isn't granted: Shadow Ops' Prospect is 9.40's.
+    const shadowOps = Object.keys(listedBackBlings).find((id) => listedBackBlings[id] === "AthenaBackpack:bid_312_stealth");
+    assert.ok(shadowOps);
+    assert.equal(inBuild(v851, athenaCosmetics)["AthenaBackpack:bid_312_stealth"], undefined);
+  } finally {
+    configureItemShop(null);
+  }
 });

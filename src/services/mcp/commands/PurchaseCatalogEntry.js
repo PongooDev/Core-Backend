@@ -125,7 +125,7 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
     const before = new Set(Object.keys(session.profile("athena").profile.items));
     // A bundle's first item may be owned already (store/itemshop.js offerOwned).
     const item = owns(offer.templateId) ? null : grantCosmetic(session, offer.templateId);
-    // An outfit sold with its back bling (store/itemshop.js bundledBackBlings) gives that too, unless it is owned.
+    // An outfit sold with its back bling (store/itemshop.js backBlingOf) gives that too, unless it is owned.
     const extras = (offer.itemGrants ?? []).slice(1).filter(({ templateId }) => !ownsCosmetic(session, templateId))
       .map(({ templateId }) => grantCosmetic(session, templateId)).filter(Boolean);
     const loot = [item, ...extras].filter(Boolean).map(lootEntry);

@@ -277,10 +277,12 @@ export function makeSeason(raw, build) {
         if (!shop.list && !(cost > 0)) continue;
         const id = match(item);
         // A back bling the list pages name beside its outfit came with it; only one the season sold on its own is an offer.
-        // The one right after an outfit is that outfit's (Tek, then its Teknical Glow): the offer grants it too.
+        // The one right after an outfit is that outfit's (Tek, then its Teknical Glow): the offer grants it too, unless an
+        // earlier season sold it on its own (Verge's neighbour Sun Sprout, Signature Sniper's Banner Shield): then it isn't
+        // the outfit's, and src/store/itemshop.js would give it with the outfit on every season (listedBackBlings).
         if (shop.list && types[type] === "AthenaBackpack" && !seasonPrice[id]) {
           const outfit = out.at(-1);
-          if (id && outfit?.[0].startsWith("AthenaCharacter:") && pushed === previous && previous[1] === "Outfit" && !outfit[2]?.backBling) outfit[2] = { ...outfit[2], backBling: id };
+          if (id && !earlierPrice[id] && outfit?.[0].startsWith("AthenaCharacter:") && pushed === previous && previous[1] === "Outfit" && !outfit[2]?.backBling) outfit[2] = { ...outfit[2], backBling: id };
           previous = item;
           continue;
         }
