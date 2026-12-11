@@ -12,7 +12,7 @@ import { activeEventFlags, activeMiniBosses, configureEvents, cramSession2018, i
   passiveStorms } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { islandStates } from "../src/events/island.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaLootTables, athenaSeason, athenaVariantTokens,
   getAthenaQuest } from "../src/gamedata/athena.js";
@@ -243,13 +243,13 @@ test("6.01's modes: 6.00's lobby (50v50 and Playground on, Soaring 50's by its s
     assert.equal(ltmOn("soaring50s", build, defaults), false);
     assert.equal(ltmOn("discoDomination", build, defaults), false);
     for (const id of ["getaway", "soaringSolos", "closeEncountersSeason5", "fiftyFiftySolidGold", "fiftyFiftySeason5"]) assert.equal(hasLtm(id, build), false, id);
-    assert.deepEqual(ltmPlaylistOverrides(build, defaults), ["Playlist_Playground", "Playlist_50v50"]);
-    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).map(({ name, enabled }) => [name, enabled]),
+    assert.deepEqual(ltmPlaylistOverrides(build, defaults).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, build))), ["Playlist_Playground", "Playlist_50v50"]);
+    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).filter(({ ltm }) => hasLtm(ltm.id, build)).map(({ name, enabled }) => [name, enabled]),
       [["Playlist_Playground", true], ["Playlist_Soaring_50s", false], ["Playlist_50v50", true], ["Playlist_Disco", false]]);
     // Switched on, the lobby offers it and its ticket's playlist is 202, two teams of fifty in squads of four.
     const withDisco = { ...defaults, matchmakingModes: { ...defaults.matchmakingModes, discoDomination: true } };
     assert.equal(ltmOn("discoDomination", build, withDisco), true);
-    assert.deepEqual(ltmPlaylistOverrides(build, withDisco), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco"]);
+    assert.deepEqual(ltmPlaylistOverrides(build, withDisco).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, build))), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco"]);
     for (const [name, id] of [["playlist_50v50", 50], ["playlist_playground", 35], ["playlist_defaultsolo", 2], ["playlist_disco", 202]]) {
       assert.equal(playlistIdOfName(name, build), id);
       assert.equal(parseBucket(`${build}:0:NAE:${name}`, build).playlistId, id);
@@ -259,7 +259,7 @@ test("6.01's modes: 6.00's lobby (50v50 and Playground on, Soaring 50's by its s
   }
   // 6.00's paks have no Playlist_Disco: its lobby is as it was.
   assert.equal(hasLtm("discoDomination", v600), false);
-  assert.deepEqual(ltmFrontEndPlaylists(v600, defaults).map(({ name }) => name), ["Playlist_Playground", "Playlist_Soaring_50s", "Playlist_50v50"]);
+  assert.deepEqual(ltmFrontEndPlaylists(v600, defaults).filter(({ ltm }) => hasLtm(ltm.id, v600)).map(({ name }) => name), ["Playlist_Playground", "Playlist_Soaring_50s", "Playlist_50v50"]);
   withConfig(replay, () => {
     const dated = { ltmOriginalDates: true, matchmakingModes: defaults.matchmakingModes };
     assert.equal(inOriginalWindow("playgroundV2", v601, at("2018-10-04T12:00:00Z"), dated), true, "Playground through Season 6");

@@ -12,7 +12,7 @@ import { activeEventFlags, activeMiniBosses, configureEvents, cramSession2018, c
   passiveStorms } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { highStakesStates } from "../src/events/highstakes.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { getItem } from "../src/gamedata/items.js";
@@ -124,8 +124,8 @@ test("6.00's modes: its own 50v50 (glider redeploy) and Playground on by default
     for (const id of ["getaway", "getawayDuos", "soaringSolos", "closeEncountersSeason5", "fiftyFiftySolidGold", "fiftyFiftySeason5"]) {
       assert.equal(hasLtm(id, build), false, id);
     }
-    assert.deepEqual(ltmPlaylistOverrides(build, defaults), ["Playlist_Playground", "Playlist_50v50"]);
-    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).map(({ name, enabled }) => [name, enabled]),
+    assert.deepEqual(ltmPlaylistOverrides(build, defaults).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, build))), ["Playlist_Playground", "Playlist_50v50"]);
+    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).filter(({ ltm }) => hasLtm(ltm.id, build)).map(({ name, enabled }) => [name, enabled]),
       [["Playlist_Playground", true], ["Playlist_Soaring_50s", false], ["Playlist_50v50", true]]);
     for (const [name, id] of [["playlist_50v50", 50], ["playlist_playground", 35], ["playlist_defaultsolo", 2]]) {
       assert.equal(playlistIdOfName(name, build), id);

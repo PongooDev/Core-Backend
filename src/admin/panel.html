@@ -4781,7 +4781,7 @@ Each starts active; quests the account already has are left as they are.`, {
         bots: { ...data.bots },
         rewards: JSON.parse(JSON.stringify(data.rewards || { enabled: false, modes: {} })),
         ltmOriginalDates: data.ltms?.originalDates === true,
-        // Every game mode on for every build that has it, over the switches and Original dates (events/ltms.js allGameModesOn).
+        // Every game mode on for every build, over the switches and Original dates (events/ltms.js allGameModesOn).
         allGameModes: data.ltms?.allGameModes === true,
         // Close Encounters' original date (#258): its whole day or one hour of it.
         ltmCloseEncounters: { ...(data.ltms?.closeEncounters || { wholeDay: true, hour: 0 }) },
@@ -4831,7 +4831,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const coreModes = [...modeKeys];
       // An LTM's code is its event queue and, from 3.5.1, its playlist asset's name (#257); its name there too.
       modeKeys.push(...ltmList.map((l) => ({ id: l.id, name: l.name351 ? `${l.name} / ${l.name351}` : l.name, playlistId: l.playlistId, teams: l.teams,
-        code: `${[l.queue && `AthenaEvent${l.queue}`, l.playlistName].filter(Boolean).join(" / ")} · ${l.builds}` })));
+        code: [l.queue && `AthenaEvent${l.queue}`, l.playlistName].filter(Boolean).join(" / ") })));
 
       const rewardModesList = [
         { rewardKey: "solo", modeKey: "solo", name: "Solo" },
@@ -5129,7 +5129,7 @@ Each starts active; quests the account already has are left as they are.`, {
               return toggleSwitch(byHand, (checked) => {
                 form.modes[m.id] = checked;
                 onModeToggled();
-              }, allModesOverride(m.id) || datesFollowed(m.id), allModesOverride(m.id) ? "All game modes is on: this mode is on wherever the build has it. Its switch comes back when All game modes is off."
+              }, allModesOverride(m.id) || datesFollowed(m.id), allModesOverride(m.id) ? "All game modes is on: this mode is on on every build. Its switch comes back when All game modes is off."
                 : ltmOf(m.id)?.original ? "Original dates is on: this LTM follows its dates."
                 : "Original dates is on: this LTM has no original dates, so it stays off.");
             }],
@@ -5232,7 +5232,7 @@ Each starts active; quests the account already has are left as they are.`, {
                   onModeToggled();
                   renderModalList();
                 }, isEnabled ? "ghost small" : "primary small", allModesOverride(m.id)
-                  ? { disabled: true, title: "All game modes is on: this mode is on wherever the build has it." }
+                  ? { disabled: true, title: "All game modes is on: this mode is on on every build." }
                   : dated
                   ? { disabled: true, title: l.original ? "Original dates is on: this LTM follows its dates." : "Original dates is on: this LTM has no original dates, so it stays off." }
                   : {})
@@ -5254,7 +5254,6 @@ Each starts active; quests the account already has are left as they are.`, {
                 el("div", { class: "mono muted", style: "font-size:11px; margin-bottom:4px;", text: m.code }),
                 el("div", { class: "sub", style: "font-size:12px; font-weight:600; color:var(--text); margin-bottom:6px;", text: m.teams }),
                 el("div", { class: "sub muted", style: "font-size:12px; line-height:1.4;", text: desc }),
-                ...(l?.builds ? [el("div", { class: "mono muted", style: "font-size:11px; margin-top:6px;", text: `Builds: ${l.builds}` })] : []),
                 ...(l?.newIn ? [el("div", { class: "sub", style: "font-size:12px; margin-top:6px;",
                   text: `${l.newIn}'s new mode: always on there, the mode its lobby opens on, under "New Mode Available!". This switch is for its other builds.` })] : []),
                 ...(datesText ? [el("div", { class: "muted", style: "font-size:12px; margin-top:6px;", text: datesText })] : []),
@@ -5637,7 +5636,7 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; margin-top:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);" },
           el("div", {},
             el("div", { class: "font-semibold", text: "All game modes on" }),
-            el("div", { class: "muted", text: "Turns on every game mode, limited-time modes included, for every build that has it, builds added later too. A build only offers the modes its own game data has; tournament playlists (Tournaments tab) and the Arena keep their own settings. The switches below are kept and come back when this is off." }),
+            el("div", { class: "muted", text: "Turns on every game mode, limited-time modes included, on every build, builds added later too. A build's lobby shows only the modes its own game data has; tournament playlists (Tournaments tab) and the Arena keep their own settings. The switches below are kept and come back when this is off." }),
             allGameModesOverriddenText),
           allGameModesToggle),
         el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; margin-top:8px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);" },

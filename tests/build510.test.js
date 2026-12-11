@@ -117,7 +117,7 @@ test("5.10's modes: Playground v2 from 25 July with four teams, Fly Explosives n
     assert.equal(ltmOfPlaylist(35, build).id, "playgroundV2");
     assert.equal(ltmOn("playgroundV2", build, none), true, "on by default, as its shipped lobby offers it (Core-Backend #314)");
     assert.equal(ltmOn("playgroundV2", build, { matchmakingModes: { playgroundV2: false } }), false);
-    assert.equal(ltmOn("playground", build, { matchmakingModes: { playground: true } }), false, "4.5's Playground ends with 5.0");
+    assert.equal(hasLtm("playground", build), false, "4.5's Playground ends with 5.0");
     assert.deepEqual(playlistTeamsOf(`${build}:0:NA:35`, build), { maxTeamCount: 4, maxTeamSize: 4, maxSquadSize: 4 });
     assert.equal(ltmOfPlaylist(50, build).id, "fiftyFiftySeason5");
   }

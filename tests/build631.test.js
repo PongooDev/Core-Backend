@@ -199,7 +199,8 @@ test("6.31's other modes: 6.30's but Food Fight, Wild West and Team Terror; the 
   const lobby = ltmFrontEndPlaylists(v631, defaults);
   const entry = lobby.find((own) => own.name === "Playlist_Respawn_24");
   assert.deepEqual([entry?.enabled, entry?.ltm.advertise], [true, "New"]);
-  for (const name of ["Playlist_Barrier", "Playlist_WW_Solo", "Playlist_Deimos_50"]) assert.equal(lobby.some((own) => own.name === name), false, name);
+  // 6.30's are listed after 6.31's own, by their switches (no build range gates a playlist (owner, 2026-12-11)).
+  for (const name of ["Playlist_Barrier", "Playlist_WW_Solo", "Playlist_Deimos_50"]) assert.equal(lobby.some((own) => own.name === name && hasLtm(own.ltm.id, v631)), false, name);
 });
 
 test("a 6.31 client's hotfix lists Team Rumble enabled and the defaults as shipped", async () => {
@@ -210,7 +211,8 @@ test("a 6.31 client's hotfix lists Team Rumble enabled and the defaults as shipp
       headers: { "User-Agent": agentOf(v631), Authorization: `bearer ${token}` } })).body.toString().split("\r\n").filter((line) => line.includes("FrontEndPlaylistData"));
     const line = lines.find((own) => own.includes("PlaylistName=Playlist_Respawn_24,"));
     assert.ok(line && line.includes("bEnabled=true") && line.includes("AdvertiseType=New"), line);
-    assert.equal(lines.some((own) => own.includes("PlaylistName=Playlist_Barrier,")), false, "no Food Fight");
+    const barrier = lines.findIndex((own) => own.includes("PlaylistName=Playlist_Barrier,"));
+    assert.ok(barrier > lines.findIndex((own) => own.includes("PlaylistName=Playlist_Respawn_24,")), "6.30's Food Fight after 6.31's own (no build range gates a playlist (owner, 2026-12-11))");
     assert.ok(lines.some((own) => own.includes("PlaylistName=Playlist_DefaultSolo,") && own.includes("bEnabled=true")), "Solo isn't replaced");
   } finally {
     await backend.close();

@@ -14,7 +14,7 @@ import { activeEventFlags, activeMiniBosses, configureEvents, cramSession2018, i
   passiveStorms } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { islandStates } from "../src/events/island.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaLootTables, athenaSeason, athenaVariantTokens,
   getAthenaQuest } from "../src/gamedata/athena.js";
@@ -263,8 +263,8 @@ test("6.02's modes: Disco Domination on by default, its new mode; the 32 a side 
     for (const id of ["soaring50s", ...byTheirSwitch]) assert.equal(ltmOn(id, build, defaults), false, id);
     assert.equal(hasLtm("discoDomination", build), false, "6.01's entry isn't 6.02's");
     for (const id of ["getaway", "soaringSolos", "steadyStormSolo", "highExplosivesSolo", "flyExplosives"]) assert.equal(hasLtm(id, build), false, id);
-    assert.deepEqual(ltmPlaylistOverrides(build, defaults), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco"]);
-    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).map(({ name, enabled }) => [name, enabled]),
+    assert.deepEqual(ltmPlaylistOverrides(build, defaults).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, build))), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco"]);
+    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).filter(({ ltm }) => hasLtm(ltm.id, build)).map(({ name, enabled }) => [name, enabled]),
       [["Playlist_Playground", true], ["Playlist_Soaring_50s", false], ["Playlist_50v50", true], ["Playlist_Disco", true], ["Playlist_Disco_32", false],
         ["Playlist_HighExplosives_Solo", false], ["Playlist_HighExplosives_Squads", false], ["Playlist_Steady_Solo", false], ["Playlist_Steady_Duos", false],
         ["Playlist_Steady_Squads", false]]);
@@ -272,7 +272,7 @@ test("6.02's modes: Disco Domination on by default, its new mode; the 32 a side 
     // Switched off, the lobby hides it; the others switched on, it lists them.
     const without = { ...defaults, matchmakingModes: { ...defaults.matchmakingModes, discoDomination602: false, discoDomination32: true, steadyStormSeason6Duos: true } };
     assert.equal(ltmOn("discoDomination602", build, without), false);
-    assert.deepEqual(ltmPlaylistOverrides(build, without), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco_32", "Playlist_Steady_Duos"]);
+    assert.deepEqual(ltmPlaylistOverrides(build, without).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, build))), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco_32", "Playlist_Steady_Duos"]);
     for (const [name, id] of [["playlist_50v50", 50], ["playlist_playground", 35], ["playlist_defaultsolo", 2], ["playlist_disco", 202], ["playlist_disco_32", 217],
       ["playlist_highexplosives_solo", 23], ["playlist_highexplosives_squads", 24], ["playlist_steady_solo", 160], ["playlist_steady_duos", 161], ["playlist_steady_squads", 162]]) {
       assert.equal(playlistIdOfName(name, build), id);
@@ -289,7 +289,7 @@ test("6.02's modes: Disco Domination on by default, its new mode; the 32 a side 
     assert.equal(ltmOfPlaylist(202, build).id, "discoDomination");
     assert.equal(ltmOn("discoDomination", build, defaults), false);
     for (const id of ["discoDomination602", ...byTheirSwitch]) assert.equal(hasLtm(id, build), false, id);
-    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).map(({ name, enabled }) => [name, enabled]),
+    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).filter(({ ltm }) => hasLtm(ltm.id, build)).map(({ name, enabled }) => [name, enabled]),
       [["Playlist_Playground", true], ["Playlist_Soaring_50s", false], ["Playlist_50v50", true], ["Playlist_Disco", false]]);
   }
   withConfig(replay, () => {

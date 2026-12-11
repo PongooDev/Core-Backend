@@ -234,7 +234,7 @@ test("#348: while on, Fortnitemares Solo, Duos and Squads replace the default mo
   withConfig(replay, () => assert.equal(Object.keys(defaultReplacements(v620, { ltmOriginalDates: true }, at("2018-10-30T12:00:00Z"))).length, 3));
   // No other build replaces anything.
   for (const build of [v610, v541, "4039451", "3724489"]) assert.deepEqual(defaultReplacements(build, {}, now), {}, build);
-  assert.equal(ltmFrontEndPlaylists(v610).some(({ name }) => name.includes("Deimos")), false);
+  assert.equal(ltmFrontEndPlaylists(v610).some(({ name }) => /^Playlist_Deimos_(Solo|Duo|Squad)$/.test(name)), false, "the Leaky Lake's modes stay their builds'");
 });
 
 test("#348: with the replacement off, 6.20's hotfix keeps the defaults and lists Fortnitemares as a New limited time mode", async () => {

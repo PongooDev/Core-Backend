@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../../json-file.js";
-import { creativeIslandLtms, creativeLtmCodes, hasLtm } from "../../events/ltms.js";
+import { creativeIslandLtms, creativeLtmCodes, hasLtm, ltmOn } from "../../events/ltms.js";
 import { log } from "../../log.js";
 
 // Published Creative islands (PongooDev/CoreV2#488): the links service's links of type Creative:Island, each a copy of a
@@ -320,12 +320,15 @@ export function sanitizeFeatured(list) {
 //   playlist's first code (Zone Wars' random queues a random one) as it begins play (10.40 0xffff800893DE5670), the link
 //   answered here as any island code's. Only the codes the admin set that are still active links go in; the whole map is
 //   written each time (a TMap's config value is imported whole), so a removed code leaves it. Only builds that have such
-//   an LTM get the line.
+//   an LTM get the line, or, from 9.10 (the member's first build), one the admin turned on there: no build range gates a
+//   playlist (owner, 2026-12-11).
 export const creativeLinksBuild = 4667333;
+const playlistCuratedContentBuild = 6573057;
 export const playlistConditionalFlagsBuild = 6165369;
 const quoted = (text) => `"${text}"`;
 export function playlistCuratedContent(build, islandLinks, settingsValue) {
-  const playlists = creativeIslandLtms.filter((ltm) => hasLtm(ltm.id, build));
+  const playlists = creativeIslandLtms.filter((ltm) => hasLtm(ltm.id, build)
+    || (Number(build) >= playlistCuratedContentBuild && ltmOn(ltm.id, build, settingsValue)));
   if (!playlists.length) return [];
   const isActive = (code) => {
     const link = islandLinks?.get?.(code);

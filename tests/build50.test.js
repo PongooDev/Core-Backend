@@ -10,7 +10,7 @@ import { seasonName, versionOf } from "../src/builds/detect.js";
 import { contentUpdateStates } from "../src/events/contentupdates.js";
 import { activeEventFlags, blockbuster2018Phase4, configureEvents, groupMission, lobbySeason4, lobbySeason5, passiveStorms } from "../src/events/events.js";
 import { finalFightRows } from "../src/events/finalfight.js";
-import { hasLtm, inOriginalWindow, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms } from "../src/events/ltms.js";
 import { meteorStrikeRows } from "../src/events/meteorstrike.js";
 import { rocketLaunchStates } from "../src/events/rocketlaunch.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
@@ -111,7 +111,7 @@ test("5.0's modes: no new mode; Playground and Season 5's 50v50 by their switche
     assert.equal(ltmOn("playground", build, { matchmakingModes: { playground: true } }), true);
     assert.equal(ltmOfPlaylist(50, build).id, "fiftyFiftySeason5");
     assert.deepEqual(playlistTeamsOf(`${build}:0:NA:50`, build), { maxTeamCount: 2, maxTeamSize: 50, maxSquadSize: 4 });
-    assert.deepEqual(ltmPlaylistOverrides(build, { matchmakingModes: { fiftyFiftySeason5: true, playground: true, finalFightTeams12: true } }),
+    assert.deepEqual(ltmPlaylistOverrides(build, { matchmakingModes: { fiftyFiftySeason5: true, playground: true, finalFightTeams12: true } }).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, build))),
       ["Playlist_Playground", "Playlist_50v50"]);
     for (const id of ["finalFightTeams12", "finalFight", "fiftyFiftyV3", "sniperShootoutV3"]) assert.equal(hasLtm(id, build), false, `${id} ${build}`);
   }

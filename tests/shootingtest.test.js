@@ -100,9 +100,9 @@ test("the admin panel's toggle offers it through the calendar (Event1 forced on)
       for (const region of ["NA", "EU", "OCE", "BR", "ASIA"]) assert.deepEqual(regions[region].EventFlagsForcedOn, ["Event1"], `${changelist} ${region}`);
     }
     assert.equal((await ticket(v242, backend.port, player, 15)).status, 200);
-    // 2.3 has no such queue.
-    assert.equal((await regionState(v23, backend.port, player.token))?.NA?.EventFlagsForcedOn, undefined);
-    assert.equal((await ticket(v23, backend.port, player, 15)).status, 400);
+    // 2.3 gets it too: no build range gates a playlist (owner, 2026-12-11).
+    assert.deepEqual((await regionState(v23, backend.port, player.token))?.NA?.EventFlagsForcedOn, ["Event1"]);
+    assert.equal((await ticket(v23, backend.port, player, 15)).status, 200);
     // The other modes stay as they were.
     assert.equal((await ticket(v242, backend.port, player, 2)).status, 200);
   } finally {

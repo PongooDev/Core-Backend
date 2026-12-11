@@ -166,7 +166,7 @@ test("3.1's LTMs: 3.0's run on, Blitz Solo and Duo are queues 36 and 37 counting
   assert.equal(eventQueueOfPlaylist[37], 8);
   const settings = { matchmakingModes: { blitzSolo: true, highJump: true } };
   assert.deepEqual(ltmForcedQueues(v31, settings), [23, 36]);
-  assert.deepEqual(ltmForcedQueues(v30, settings), [23]);
+  assert.deepEqual(ltmForcedQueues(v30, settings), [23, 36], "3.1's Blitz Solo by its switch too: no build range gates a playlist");
   assert.deepEqual(playlistTeamsOf(`${v31}:0:NA:36`, v31), { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 });
   assert.deepEqual(playlistTeamsOf(`${v31}:0:NA:37`, v31), { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 });
   assert.equal(inBuild(v31, () => getAthenaQuest("athenaevent23_playmatches")).objectives[0].stat, "complete_athena_event_23");

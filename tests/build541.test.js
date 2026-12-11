@@ -8,7 +8,7 @@ import { cubeStates } from "../src/events/cube.js";
 import { activeEventFlags, configureEvents, cubeDestination, cubeMoveTo, cubeStartMove, cubeTurnOn, hordeFlag, lobbySeason5, ltmHeist,
   passiveStorms, roadTrip2018Flag } from "../src/events/events.js";
 import { highStakesFlagsNow, highStakesStates } from "../src/events/highstakes.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms, playlistIdOfName } from "../src/events/ltms.js";
 import { weeklyHordeWeek } from "../src/events/roadtrip2018.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
@@ -105,7 +105,7 @@ test("5.41's modes: Soaring Solos (Playlist_Soaring_Solo 185) new and on by defa
   assert.equal(ltmOn("getawaySolo", v541, defaults), false);
   const off = { ...defaults, matchmakingModes: { ...defaults.matchmakingModes, soaringSolos: false } };
   assert.equal(ltmOn("soaringSolos", v541, off), false);
-  assert.deepEqual(ltmPlaylistOverrides(v541, defaults),
+  assert.deepEqual(ltmPlaylistOverrides(v541, defaults).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, v541))),
     ["Playlist_50v50", "Playlist_Playground", "Playlist_Bling_Squads", "Playlist_Bling_Duos", "Playlist_Soaring_Solo"]);
   assert.deepEqual([185, 186, 187, 142, 141, 140, 44, 45, 46, 1993, 35, 50, 53].map((id) => ltmOfPlaylist(id, v541)?.id),
     ["soaringSolos", "soaringDuos", "soaringSquads", "getaway", "getawayDuos", "getawaySolo", "closeEncountersSeason5Solo",
@@ -122,7 +122,7 @@ test("5.41's modes: Soaring Solos (Playlist_Soaring_Solo 185) new and on by defa
   assert.equal(soaring.enabled, true);
   assert.equal(soaring.ltm.advertise, "New");
   assert.equal(listed.find(({ name }) => name === "Playlist_Soaring_Duos").enabled, false);
-  assert.ok(!ltmFrontEndPlaylists(v540, defaults).some(({ name }) => name.startsWith("Playlist_Soaring_S") || name === "Playlist_Soaring_Duos"));
+  assert.ok(!ltmFrontEndPlaylists(v540, defaults).filter(({ ltm }) => hasLtm(ltm.id, v540)).some(({ name }) => name.startsWith("Playlist_Soaring_S") || name === "Playlist_Soaring_Duos"));
   withConfig(replay, () => {
     const dated = { ltmOriginalDates: true, matchmakingModes: defaults.matchmakingModes };
     assert.equal(inOriginalWindow("soaringSolos", v541, at("2018-09-20T12:00:00Z"), dated), true, "Update v5.41's mode");

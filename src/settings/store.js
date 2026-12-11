@@ -466,7 +466,7 @@ const defaults = {
   // The LTMs' original dates (Core-Backend #190, events/ltms.js): on, each runs only in its original window on the
   // season's replay and on the builds Epic ran it on, whatever matchmakingModes says of it.
   ltmOriginalDates: false,
-  // "All game modes" (events/ltms.js allGameModesOn): on, every default mode and LTM is on for every build that has it,
+  // "All game modes" (events/ltms.js allGameModesOn): on, every default mode and LTM is on for every build,
   // over matchmakingModes and ltmOriginalDates, which stay as saved.
   allGameModes: false,
   // Close Encounters with Original dates on (Core-Backend #258): its whole day, or the hour of it chosen.

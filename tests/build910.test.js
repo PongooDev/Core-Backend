@@ -246,9 +246,11 @@ test("9.10 (both builds) offers an earlier season's mode its paks hold once the 
       assert.deepEqual([isHeldLtm("closeEncountersSeason8Squads", build), isHeldLtm("closeEncountersSeason9Squads", build)], [false, false]);
       assert.deepEqual([playlistIdOfName("playlist_score_squads", build), playlistIdOfName("playlist_close_squad", build)], [100, 46]);
       assert.deepEqual(playlistTeamsOf(`${build}:0:NAE:playlist_final_12`, build), { maxTeamCount: 8, maxTeamSize: 12, maxSquadSize: 4 });
-      for (const id of ["airRoyaleDuos", "unvaulting", "partyAtPleasantPark", "arenaSolo", "tournamentS8Solo", "iceStormSolo"]) {
+      for (const id of ["unvaulting", "partyAtPleasantPark", "arenaSolo", "tournamentS8Solo", "iceStormSolo"]) {
         assert.equal(ltmOn(id, build, { allGameModes: true, matchmakingModes: { [id]: true } }, now), false, `${id} ${build}`);
       }
+      // Any other LTM is on by its switch (no build range gates a playlist (owner, 2026-12-11)).
+      assert.equal(ltmOn("airRoyaleDuos", build, { matchmakingModes: { airRoyaleDuos: true } }, now), true, build);
       const listed = (settings) => ltmFrontEndPlaylists(build, settings, now).map(({ name, enabled }) => [name, enabled]);
       assert.equal(listed({}).some(([name]) => name === "Playlist_Ashton_Sm"), false);
       assert.deepEqual(listed(on({ endgame: true })).find(([name]) => name === "Playlist_Ashton_Sm"), ["Playlist_Ashton_Sm", true]);

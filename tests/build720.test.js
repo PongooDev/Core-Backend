@@ -208,7 +208,7 @@ test("7.20's modes: One Shot and Sniper Shootout on by default, the Ice Storm's 
     assert.equal(lobby.find((own) => own.name === name)?.enabled, true, name);
   }
   assert.equal(lobby.find((own) => own.name === "Playlist_Deimos_Solo_Winter")?.enabled, false, "the Ice Storm's waits for the storm");
-  assert.equal(lobby.some((own) => own.name === "Playlist_33"), false, "the 14 Days' modes are 7.10's");
+  assert.equal(lobby.some((own) => own.name === "Playlist_33" && hasLtm(own.ltm.id, v720)), false, "the 14 Days' modes are 7.10's (listed after 7.20's own, by their switches: no build range gates a playlist (owner, 2026-12-11))");
   assert.deepEqual(tournamentPlaylists.filter(({ id }) => id.startsWith("iceStormShow")).map(({ id, playlistId, inGame }) => [id, playlistId, inGame]),
     [["iceStormShowSolo", 58288, true], ["iceStormShowDuos", 58289, true], ["iceStormShowSquads", 58290, true]]);
 });
@@ -221,7 +221,7 @@ test("7.20's tiles: the Ice Storm's on its page only; 7.10's page is as it was",
   assert.match(p720.Playlist_Deimos_Duo_Winter, /BR07_ModeTile_WinterDeimos_Duos_-1024x512-84315aac8d1fcfb840deba46c4dafda8e9005b2a\.jpg$/);
   assert.match(p720.Playlist_Deimos_Squad_Winter, /BR07_ModeTile_WinterDeimos_Squads-1024x512-cf4323aa9c2cfd027484cf4da14544128e3d4c7e\.jpg$/);
   assert.match(p720.Playlist_Low_Squads, /BR_LTM_OneShot-/);
-  for (const name of ["Playlist_Deimos_Solo_Winter", "Playlist_Deimos_Duo_Winter", "Playlist_Deimos_Squad_Winter"]) assert.equal(p710[name], undefined, `${name} isn't on 7.10's page`);
+  for (const name of ["Playlist_Deimos_Solo_Winter", "Playlist_Deimos_Duo_Winter", "Playlist_Deimos_Squad_Winter"]) assert.ok(p710[name], `${name}: every build's page lists every LTM's playlist (no build range, owner 2026-12-11)`);
 });
 
 test("7.20's Block: Looming Llama from the replay's first day, Omega Pyramid from 22 January; 7.10's four on 7.10 only", () => {

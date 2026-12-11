@@ -2469,7 +2469,7 @@ export function adminRoutes(context) {
           squadSize: teams.maxSquadSize,
           maxPlayers: 100,
           enabled: modes[ltm.id] === true,
-          description: `Limited-time mode of ${ltm.builds}: ${ltm.description} Off by default.`
+          description: `Limited-time mode: ${ltm.description} Off by default.`
         };
       })
     ];
@@ -2596,7 +2596,7 @@ export function adminRoutes(context) {
     }
     if (typeof req.body.customMatchNoRewards === "boolean") update.customMatchNoRewards = req.body.customMatchNoRewards;
     if (typeof req.body.ltmOriginalDates === "boolean") update.ltmOriginalDates = req.body.ltmOriginalDates;
-    // Every game mode on for every build that has it (events/ltms.js allGameModesOn), over the switches and Original dates.
+    // Every game mode on for every build (events/ltms.js allGameModesOn), over the switches and Original dates.
     if (typeof req.body.allGameModes === "boolean") update.allGameModes = req.body.allGameModes;
     // 6.20's and 6.21's Fortnitemares modes in the default modes' place while on (#348, events/ltms.js defaultReplacements).
     if (typeof req.body.fortnitemaresReplacesDefaults === "boolean") update.fortnitemaresReplacesDefaults = req.body.fortnitemaresReplacesDefaults;

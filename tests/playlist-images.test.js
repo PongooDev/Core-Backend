@@ -497,7 +497,7 @@ test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, 
   }
 });
 
-test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.30's NFL Rumble its BR07 tile; earlier pages are as they were", () => {
+test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.30's NFL Rumble its BR07 tile; earlier pages list them too", () => {
   const creative = epicTile("playlistinformation/CM_LobbyTileArt-1024x512-fbcd48db36552ccb1ab4021b722ea29d515377cc.jpg");
   const nfl = epicTile("playlistinformation/BR07_ModeTile_NFL_TeamRumble-1024x512-6facfc07214965dc2211d703904607a30c68d08a.jpg");
   for (const build of ["4629139", "4667333", "4727874", "4834550", "5046157"]) {
@@ -505,13 +505,14 @@ test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.3
     assert.deepEqual(entries.find((entry) => entry.playlist_name === "Playlist_PlaygroundV2"),
       { image: creative, playlist_name: "Playlist_PlaygroundV2", special_border: "None", _type: "FortPlaylistInfo" }, build);
     assert.ok(contentPage(undefined, undefined, build)._images_.includes(creative), `${build} precaches it`);
-    assert.equal(entries.find((entry) => entry.playlist_name === "Playlist_Omaha")?.image, Number(build) >= 4834550 ? nfl : undefined, `${build} NFL Rumble`);
+    if (Number(build) >= 4834550) assert.equal(entries.find((entry) => entry.playlist_name === "Playlist_Omaha")?.image, nfl, `${build} NFL Rumble`);
     assert.equal(entries.some((entry) => entry.playlist_name === "Playlist_Music_Highest"), false, `${build}: Party at Pleasant Park keeps the default`);
   }
   for (const build of tileBuilds.filter((build) => Number(build) < 4629139)) {
     const { byName, page } = pageTiles(build);
-    for (const name of ["Playlist_PlaygroundV2", "Playlist_Omaha"]) assert.equal(byName.get(name), undefined, `${build} has no ${name}`);
-    assert.equal(page._images_.includes(creative) || page._images_.includes(nfl), false, build);
+    // Every build's page lists every LTM's playlist (no build range, owner 2026-12-11): the client takes only its own.
+    for (const name of ["Playlist_PlaygroundV2", "Playlist_Omaha"]) assert.ok(byName.get(name), `${build} lists ${name}`);
+    assert.ok(page._images_.length, build);
   }
 });
 
@@ -568,9 +569,9 @@ test("Battle Lab's tile is on 11.31's and 12.00's pages; 12.00's default modes h
     assert.match(byName.get("Playlist_DefaultDuo"), new RegExp(`/${season}_Launch_ModeTiles_Duos-1024x512-`), build);
     assert.match(byName.get("Playlist_DefaultSquad"), new RegExp(`/${season}_Launch_ModeTiles_Squad-1024x512-`), build);
   }
-  // Builds before Battle Lab don't list it.
+  // Builds before Battle Lab list it too (no build range, owner 2026-12-11).
   const page1130 = playlistInformationFor("10708866").playlist_info.playlists.map((entry) => entry.playlist_name);
-  assert.equal(page1130.includes("Playlist_BattleLab"), false);
+  assert.equal(page1130.includes("Playlist_BattleLab"), true);
 });
 
 test("12.00's page uses Epic's Season 12 playlistinformation tiles and violators; 11.50 keeps its own (#1017)", () => {
@@ -610,5 +611,5 @@ test("12.21's Spy Games Operations have the Season 12 page's tiles, files whose 
     assert.equal(crypto.createHash("sha1").update(bytes).digest("hex"), file.match(/-([0-9a-f]{40})\.jpg$/)[1], file);
   }
   const before = new Map(playlistInformationFor("11883027").playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
-  assert.equal(before.has("Playlist_Rumble_Op"), false);
+  assert.equal(before.has("Playlist_Rumble_Op"), true, "every build's page lists it (no build range, owner 2026-12-11)");
 });

@@ -3,7 +3,7 @@ import { currentBuild } from "../builds/context.js";
 import { buildVersions, versionOf } from "../builds/detect.js";
 import { nextReplayOf, seasonMoment } from "../store/itemshop.js";
 import { leakyLakeState } from "./butterfly.js";
-import { eventPlaylistLock, eventPlaylistsLockOn } from "./eventplaylists.js";
+import { eventPlaylistEvents, eventPlaylistLock, eventPlaylistsLockOn } from "./eventplaylists.js";
 import { buildPlaylists } from "./buildplaylists.js";
 import { fortnitemares2019At, fortnitemares2019End } from "./datedflags.js";
 import { iceKingOnEpicDates, iceKingState, iceKingStormSoon } from "./icestorm.js";
@@ -2305,7 +2305,7 @@ export function inOriginalWindow(id, build, now = new Date(), settingsValue = se
 }
 
 // "All game modes" (settings allGameModes): every default mode and LTM on, whatever its switch and Original dates say.
-// The switches stay as saved, so turning it off brings them back. What the build lacks, the tournament and Arena playlists
+// The switches stay as saved, so turning it off brings them back. The tournament and Arena playlists, the live events'
 // and the island's story (the Leaky Lake, the Ice Storm) still decide as without it (ltmOn).
 export const allGameModesOn = (settingsValue) => settingsValue?.allGameModes === true;
 const defaultModeIds = ["solo", "duo", "squad"];
@@ -2335,27 +2335,45 @@ export function configureLtms(provider) {
 }
 export const currentSettings = () => settingsProvider();
 
-// A held playlist's mode (Core-Backend #440): on by All game modes, else by the admin's switch for it or for an earlier
-// LTM of the same playlist (the panel lists 5.40's Getaway and Season 8's apart), never while Original dates is on (Epic's
-// calendar has no window for it on the build) and never by a default.
+// The mode of an LTM Epic didn't run on the build: a playlist the build's paks hold from an earlier season (Core-Backend
+// #440), or any other LTM (owner, 2026-12-11: no build ranges gate a playlist; the client lists only the playlists its own
+// data has, so one the build lacks just isn't shown). On by All game modes, else by the admin's switch for it or for
+// another LTM of the same playlist (the panel lists 5.40's Getaway and Season 8's apart), never while Original dates is on
+// (Epic's calendar has no window for it on the build) and never by defaultOn alone. The settings store saves each default
+// as a switch (settings/store.js defaultOnPlaylistLtms), so a mode on by default there is on on every build until it is
+// switched off.
+// Kept to their own builds: the tournament and Arena playlists (their events decide, with each season's own scoring), the
+// island's story modes (the Leaky Lake's, the Ice Storm's) and a live event's playlist (Party at Pleasant Park, the
+// Unvaulting, The End, Risky Reels: its event's own times, events/eventplaylists.js), as the held playlists are.
+// Read when asked: events/eventplaylists.js can load this file before its own list exists (a cycle through events/events.js).
+const ownBuildsOnly = (ltm) => ltm.tournament || ltm.arena || ltm.untilButterfly || ltm.fromIceStorm
+  || eventPlaylistEvents.some((event) => event.ltm === ltm.id);
 function heldLtmOn(ltm, settingsValue) {
+  if (ownBuildsOnly(ltm)) return false;
   if (allGameModesOn(settingsValue)) return true;
   if (settingsValue?.ltmOriginalDates === true) return false;
-  const name = ltm.playlistName.toLowerCase();
-  return ltms.some((entry) => entry.playlistName?.toLowerCase() === name && settingsValue?.matchmakingModes?.[entry.id] === true);
+  if (settingsValue?.matchmakingModes?.[ltm.id] === true) return true;
+  const name = ltm.playlistName?.toLowerCase();
+  return Boolean(name) && ltms.some((entry) => entry.playlistName?.toLowerCase() === name && settingsValue?.matchmakingModes?.[entry.id] === true);
 }
 
 // Whether the build's lobby offers the LTM now: always on the build it is new in. A tournament playlist is never a lobby
 // mode: its event decides (services/matchmaking/ticket.js).
 export function ltmOn(id, build, settingsValue = settingsProvider(), now = new Date()) {
   const ltm = byId.get(id);
-  if (!ltm || !hasLtm(id, build) || ltm.tournament || ltm.arena) return false;
+  if (!ltm || ltm.tournament || ltm.arena) return false;
   const lock = ltmEventLock(build, settingsValue, now);
   if (lock) return id === lock.ltm;
-  if (isHeldLtm(id, build)) return heldLtmOn(ltm, settingsValue);
   // A creator's island LTM (10.40's Creative play-only playlists, #466) needs the admin's island code: without one the
   // server would load the hub's featured island or nothing.
   if (ltm.creativeIsland && !creativeLtmCodes(ltm.playlistName, settingsValue).length) return false;
+  if (!inRange(ltm.builds, build)) {
+    // Where the build has an LTM of the same playlist (its own or a held one), that one's switch decides, not another
+    // season's entry (5.40's Close Encounters is its own, off by default, whatever Season 7's says).
+    const name = ltm.playlistName?.toLowerCase();
+    if (name && !isHeldLtm(id, build) && ltms.some((other) => other !== ltm && other.playlistName?.toLowerCase() === name && onBuild(other, build))) return false;
+    return heldLtmOn(ltm, settingsValue);
+  }
   // A game mode always on where the build has it (7.00's Creative, #375), whatever the settings say.
   if (ltm.alwaysOn || isNewIn(ltm, build)) return true;
   // 6.21's Fortnitemares modes (Core-Backend #354): the Leaky Lake's state, not the dates; off once the Butterfly has
@@ -2372,19 +2390,24 @@ export function ltmOn(id, build, settingsValue = settingsProvider(), now = new D
   return ltm.defaultOn ? modes?.[id] !== false : modes?.[id] === true;
 }
 
+// Each list below has the build's own LTMs first, as before, then any other LTM's turned on (no build range gates a playlist,
+// owner 2026-12-11), each value once.
+const ownFirst = (build, entries, valueOf) => [...new Set([...entries.filter((ltm) => hasLtm(ltm.id, build)),
+  ...entries.filter((ltm) => !hasLtm(ltm.id, build))].map(valueOf))];
+
 // The event queues the build's lobby offers now (the region state's EventFlagsForcedOn).
 export const ltmEventFlags = (build, settingsValue, now = new Date()) => (playlistAssets(build) ? []
-  : ltms.filter((ltm) => ltm.eventFlag && ltmOn(ltm.id, build, settingsValue, now)).map((ltm) => ltm.eventFlag));
+  : ownFirst(build, ltms.filter((ltm) => ltm.eventFlag && ltmOn(ltm.id, build, settingsValue, now)), (ltm) => ltm.eventFlag));
 
 // The event queues past AthenaEvent8 the build's lobby offers now (3.0's), which have no event flag: the DefaultGame.ini
-// hotfix sets their UFortGlobals bEvent<N>ForceEnabled.
-export const ltmForcedQueues = (build, settingsValue = settingsProvider(), now = new Date()) => (playlistAssets(build) ? []
-  : ltms.filter((ltm) => ltm.queue && !ltm.eventFlag && ltmOn(ltm.id, build, settingsValue, now)).map((ltm) => ltm.queue));
+// hotfix sets their UFortGlobals bEvent<N>ForceEnabled, which 3.0 (CL-3901517) is the first to have.
+export const ltmForcedQueues = (build, settingsValue = settingsProvider(), now = new Date()) => (playlistAssets(build) || Number(build) < build30 ? []
+  : ownFirst(build, ltms.filter((ltm) => ltm.queue && !ltm.eventFlag && ltmOn(ltm.id, build, settingsValue, now)), (ltm) => ltm.queue));
 
 // 3.5.1's: the playlists the build's lobby offers now, by name (UFortGameInstance's PlaylistOverrides, set by the
 // DefaultGame.ini hotfix), none before it.
 export const ltmPlaylistOverrides = (build, settingsValue = settingsProvider(), now = new Date()) => (!playlistAssets(build) ? []
-  : ltms.filter((ltm) => ltm.playlistName && ltmOn(ltm.id, build, settingsValue, now)).map((ltm) => ltm.playlistName));
+  : ownFirst(build, ltms.filter((ltm) => ltm.playlistName && ltmOn(ltm.id, build, settingsValue, now)), (ltm) => ltm.playlistName));
 
 // Season 5's lobby (Core-Backend #314): from 5.0 (CL-4204761) the mode select lists UFortGameInstance's FrontEndPlaylistData
 // (Config, {PlaylistName, PlaylistAccess: {bForcePlaylistOff, bEnabled, bVisibleWhenDisabled, bIsDefaultPlaylist,
@@ -2402,11 +2425,14 @@ export function ltmFrontEndPlaylists(build, settingsValue = settingsProvider(), 
   const seen = new Set();
   // Season 8's Arena (#420) is no FrontEndPlaylistData entry: its tile is the events service's (tournaments/arena.js). A held
   // playlist (#440) or a creator's island LTM (#466) is listed only while it is on, so the build's list is otherwise as before.
-  return ltms.filter((ltm) => ltm.playlistName && !ltm.arena && hasLtm(ltm.id, build)
+  // Then any other LTM's playlist while it is on (heldLtmOn): no build range gates a playlist (owner, 2026-12-11).
+  const listed = ltms.filter((ltm) => ltm.playlistName && !ltm.arena && hasLtm(ltm.id, build)
     && ((!isHeldLtm(ltm.id, build) && !ltm.creativeIsland) || ltmOn(ltm.id, build, settingsValue, now))
-    && !seen.has(ltm.playlistName) && seen.add(ltm.playlistName))
-    .map((ltm, index) => ({ name: ltm.playlistName, enabled: ltmOn(ltm.id, build, settingsValue, now),
-      priority: shippedPriority[ltm.playlistName] ?? 20 + index, ltm }));
+    && !seen.has(ltm.playlistName) && seen.add(ltm.playlistName));
+  const others = ltms.filter((ltm) => ltm.playlistName && !ltm.arena && !hasLtm(ltm.id, build) && !seen.has(ltm.playlistName)
+    && ltmOn(ltm.id, build, settingsValue, now) && seen.add(ltm.playlistName));
+  return [...listed, ...others].map((ltm, index) => ({ name: ltm.playlistName, enabled: ltmOn(ltm.id, build, settingsValue, now),
+    priority: shippedPriority[ltm.playlistName] ?? 20 + index, ltm }));
 }
 
 // A playlist Epic's lobby put in a default mode's place (`replaces`: 6.20's and 6.21's Fortnitemares, 47 to 49; 7.20's Ice
@@ -2421,7 +2447,8 @@ export const takesDefaultsPlace = (playlistId) => ltms.some((ltm) => ltm.replace
 export const replacesDefaultsOn = (settingsValue) => settingsValue?.fortnitemaresReplacesDefaults !== false;
 export function defaultReplacements(build, settingsValue = settingsProvider(), now = new Date()) {
   if (Number(build) < frontEndPlaylistBuild || !replacesDefaultsOn(settingsValue)) return {};
-  return Object.fromEntries(ltms.filter((ltm) => ltm.replaces && ltmOn(ltm.id, build, settingsValue, now)).map((ltm) => [ltm.replaces, ltm]));
+  // Only the build's own: replacing a default is that build's lobby, not a playlist offered elsewhere.
+  return Object.fromEntries(ltms.filter((ltm) => ltm.replaces && inRange(ltm.builds, build) && ltmOn(ltm.id, build, settingsValue, now)).map((ltm) => [ltm.replaces, ltm]));
 }
 
 // The bucket a 7.20 match is assigned with (CoreV2 #490): in the half hour before the Ice Storm (events/icestorm.js
@@ -2458,7 +2485,8 @@ export function ltmQuests({ running }, build = currentBuild(), now = new Date())
   const settings = settingsProvider();
   // 3.5.1's Blitz Solo and Duos count no quest (quest351: their own tags).
   const questOf = (ltm) => (playlistAssets(build) && "quest351" in ltm ? ltm.quest351 : ltm.quest);
-  const on = new Set(ltms.filter((ltm) => questOf(ltm) && ltmOn(ltm.id, build, settings, now)).map(questOf));
+  // Only the LTMs the build's data has (hasLtm): an LTM offered beyond them has no quest in that build's data.
+  const on = new Set(ltms.filter((ltm) => questOf(ltm) && hasLtm(ltm.id, build) && ltmOn(ltm.id, build, settings, now)).map(questOf));
   if (running) return [...on];
   return [...new Set(ltms.filter((ltm) => ltm.quest && !on.has(ltm.quest)).map((ltm) => ltm.quest))];
 }
@@ -2525,7 +2553,6 @@ export function ltmSchedule(settingsValue, now = new Date()) {
       // The lobby's name for it from 3.5.1 on, where its playlist asset names it otherwise (null where it doesn't).
       name351: ltm.name351 ?? null,
       seasons: ltm.seasons,
-      builds: buildRange(ltm.builds),
       // The last build that has it (its teams there: matchmaking/service.js playlistTeamsOf).
       lastBuild: lastBuildOf(ltm.builds),
       teams: ltm.teams,

@@ -163,7 +163,8 @@ test("Search and Destroy: Creative's two Sourdropper islands on 11.50 once their
   assert.equal(state({ ...codes, matchmakingModes: { [first.id]: true } }, "2020-02-06T12:00:00Z"), true);
   assert.equal(state({ ...codes, ltmOriginalDates: true }, "2020-02-06T12:00:00Z"), true);
   assert.equal(state({ ...codes, ltmOriginalDates: true }, "2020-02-19T12:00:00Z"), false);
-  assert.equal(state({ ...codes, matchmakingModes: { [first.id]: true } }, "2020-02-06T12:00:00Z", v1140), false, "11.50's");
+  assert.equal(state({ ...codes, matchmakingModes: { [first.id]: true } }, "2020-02-06T12:00:00Z", v1140), true, "by its switch on 11.40 too: no build range gates a playlist");
+  assert.equal(state({ ...codes, ltmOriginalDates: true }, "2020-02-06T12:00:00Z", v1140), false, "never by Original dates off its own builds");
 });
 
 test("Save the World's Event Store on 11.50: Love Ranger Jonesy and the Heartbreaker Crossbow from 8 February", () => {

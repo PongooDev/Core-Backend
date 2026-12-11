@@ -105,7 +105,7 @@ test("4.4's event flags: Blockbuster Parts 1 to 3, group missions, active Mini-B
   assert.ok(!activeEventFlags(v42).includes(blockbuster2018Phase2));
 });
 
-test("4.4's paks drop 4.2's LTMs but Playground: none of them is offered there", () => {
+test("4.4's paks drop 4.2's LTMs but Playground: offered there only by their switches (no build range gates a playlist)", () => {
   const all = { matchmakingModes: Object.fromEntries(ltms.map(({ id }) => [id, true])) };
   const kept = ["playground"];
   for (const ltm of ltms.filter((candidate) => hasLtm(candidate.id, v42))) {
@@ -113,10 +113,11 @@ test("4.4's paks drop 4.2's LTMs but Playground: none of them is offered there",
   }
   for (const build of v44) {
     const offered = ltmPlaylistOverrides(build, all);
-    for (const name of ["Playlist_Blitz_Squad", "Playlist_5x20", "Playlist_SolidGold_Squads", "Playlist_Carmine", "Playlist_Close_Squad", "Playlist_Comp_Solo"]) {
-      assert.ok(!offered.includes(name), `${name} on ${build}`);
+    for (const name of ["Playlist_Blitz_Squad", "Playlist_5x20", "Playlist_SolidGold_Squads", "Playlist_Carmine", "Playlist_Close_Squad", "Playlist_Comp_Solo", "Playlist_Playground"]) {
+      assert.ok(offered.includes(name), `${name} on ${build}`);
     }
-    assert.ok(offered.includes("Playlist_Playground"));
+    assert.equal(new Set(offered).size, offered.length, "each playlist once");
+    assert.ok(!ltmPlaylistOverrides(build, { matchmakingModes: {} }).includes("Playlist_Carmine"), "off without its switch");
   }
   assert.equal(ltmOn("playground", v442, { matchmakingModes: {} }), false, "by its switch");
 });
@@ -206,7 +207,8 @@ test("Final Fight: Teams of 20 is 4.4.2's Playlist_Final_20: its new mode, 5 tea
   assert.equal(ltmNewMode(v442, none).id, "finalFight");
   assert.equal(ltmOn("finalFight", v442, none), true);
   assert.ok(ltmPlaylistOverrides(v442, none).includes("Playlist_Final_20"));
-  assert.ok(!ltmPlaylistOverrides(v441, { matchmakingModes: { finalFight: true } }).includes("Playlist_Final_20"));
+  assert.ok(!ltmPlaylistOverrides(v441, none).includes("Playlist_Final_20"));
+  assert.ok(ltmPlaylistOverrides(v441, { matchmakingModes: { finalFight: true } }).includes("Playlist_Final_20"), "by its switch on any build");
   // Its circles: the first waits 180 s (240), closes in 90 s (60) to 100,000 (120,000), the second 65,000 (80,000).
   const table = "/Game/Athena/Playlists/Final/AthenaGameData.AthenaGameData";
   const section = inBuild(v442, () => lootHotfixSection(now, null, [], finalFightRows(v442), v442)).split(/\r?\n/);
@@ -226,12 +228,11 @@ test("Final Fight: Teams of 20 is 4.4.2's Playlist_Final_20: its new mode, 5 tea
 });
 
 // PongooDev/CoreV2#326: Update v4.30's Blitz! v2 was 4.3's; 4.4's paks have no Blitz playlist.
-test("Blitz v2 is 4.3's: no 4.4 build offers it, by hand or on its dates, as 4.4's paks have no Blitz playlist (#326)", () => {
+test("Blitz v2 is 4.3's: no 4.4 build has it or offers it on its dates, as 4.4's paks have no Blitz playlist (#326)", () => {
   configureEvents({ mode: "auto", seasonStarts: { 4: "2018-05-01" } });
   try {
     for (const build of [...v44, v42]) {
       assert.equal(hasLtm("blitzV2", build), false, build);
-      assert.equal(ltmOn("blitzV2", build, { matchmakingModes: { blitzV2: true } }), false, build);
       assert.equal(ltmOn("blitzV2", build, { ltmOriginalDates: true, matchmakingModes: {} }, new Date("2018-06-02T12:00:00Z")), false, build);
     }
     for (const id of ["blitz", "blitzSolo", "blitzDuo"]) for (const build of v44) assert.equal(hasLtm(id, build), false, `${id} ${build}`);

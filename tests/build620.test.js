@@ -13,7 +13,7 @@ import { activeEventFlags, configureEvents, cramSession2018, fortnitemares, fort
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { founderHeroes2018, owedFounderHeroes, settleFounderHeroes2018 } from "../src/events/fortnitemares2018.js";
 import { islandStates } from "../src/events/island.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmSchedule, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltms, ltmSchedule, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaLootTables, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getItem } from "../src/gamedata/items.js";
@@ -323,7 +323,7 @@ test("6.20's modes: Fortnitemares on by default by its dates, two more Disco Dom
   for (const id of ["discoDomination40Alt", "fortnitemaresShowSolo", "showdownSolo"]) assert.equal(ltmOn(id, v620, defaults), false, id);
   for (const id of ["gliderRedeploySolo", "gliderRedeployDuos", "gliderRedeploySquads"]) assert.equal(hasLtm(id, v620), false, id);
   for (const id of ["fortnitemares2018Solo", "discoDomination40Alt", "fortnitemaresShowSolo"]) assert.equal(hasLtm(id, v610), false, `${id} isn't 6.10's`);
-  assert.deepEqual(ltmFrontEndPlaylists(v620, defaults).map(({ name, enabled }) => [name, enabled]),
+  assert.deepEqual(ltmFrontEndPlaylists(v620, defaults).filter(({ ltm }) => hasLtm(ltm.id, v620)).map(({ name, enabled }) => [name, enabled]),
     [["Playlist_Playground", true], ["Playlist_Soaring_50s", false], ["Playlist_50v50", true], ["Playlist_Disco", true], ["Playlist_Disco_32", false],
       ["Playlist_HighExplosives_Solo", false], ["Playlist_HighExplosives_Squads", false], ["Playlist_Disco_40", false], ["Playlist_Disco_Alt", false],
       ["Playlist_Blitz_Solo", false], ["Playlist_Blitz_Duos", false], ["Playlist_Blitz_Squad", false], ["Playlist_Showdown_Solo", false], ["Playlist_Showdown_Duos", false],
@@ -386,7 +386,7 @@ test("a 6.20 client's hotfix lists Fortnitemares in the default modes' place and
     assert.match(of("Playlist_Deimos_SoloShow"), /bEnabled=false, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false/);
     assert.equal(lines.some((line) => line.includes("CreativeTestIsland")), false, "its playlist asset isn't in the paks");
     const lines610 = (await gameIni(v610, "6.10")).split("\r\n").filter((line) => line.includes("FrontEndPlaylistData"));
-    assert.equal(lines610.some((line) => line.includes("Deimos")), false, "6.10's as it was");
+    assert.equal(lines610.some((line) => /PlaylistName=Playlist_Deimos_(Solo|Duo|Squad),/.test(line)), false, "6.10's as it was: Fortnitemares stays 6.20's and 6.21's");
     assert.ok(lines610.find((line) => line.includes("PlaylistName=Playlist_DefaultSolo,")).includes("bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true"), "6.10's Solo as it was");
   } finally {
     await backend.close();

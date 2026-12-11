@@ -8,7 +8,7 @@ import { cubeStates } from "../src/events/cube.js";
 import { activeEventFlags, configureEvents, cubeDestination, cubeLake, cubeMoveTo, cubeMoveToLake, cubeRune, cubeStartMove, cubeTurnOn,
   groupMission, hordeFlag, lobbySeason5, ltmHeist, passiveStorms, roadTrip2018Flag } from "../src/events/events.js";
 import { highStakesFlagsNow, highStakesStates } from "../src/events/highstakes.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms, playlistIdOfName } from "../src/events/ltms.js";
 import { eventQuestLine } from "../src/events/quests.js";
 import { roadTrip2018, roadTripEventQuests, weeklyHordeQuests, weeklyHordeWeek } from "../src/events/roadtrip2018.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
@@ -121,11 +121,11 @@ test("5.40's modes: The Getaway (Playlist_Bling_Squads 142, _Duos 141, _Solo 140
   assert.equal(ltmOn("getaway", v540, defaults), true);
   assert.equal(ltmOn("getawayDuos", v540, defaults), true);
   assert.equal(ltmOn("getawaySolo", v540, defaults), false, "Solo by its switch");
-  assert.equal(ltmOn("getaway", v530, defaults), false, "5.30 has no Getaway");
+  assert.equal(hasLtm("getaway", v530), false, "5.30 has no Getaway");
   assert.equal(ltmNewMode(v540, defaults), null, "on by default, not forced: its switch turns it off");
   const off = { ...defaults, matchmakingModes: { ...defaults.matchmakingModes, getaway: false } };
   assert.equal(ltmOn("getaway", v540, off), false);
-  assert.deepEqual(ltmPlaylistOverrides(v540, defaults), ["Playlist_50v50", "Playlist_Playground", "Playlist_Bling_Squads", "Playlist_Bling_Duos"]);
+  assert.deepEqual(ltmPlaylistOverrides(v540, defaults).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, v540))), ["Playlist_50v50", "Playlist_Playground", "Playlist_Bling_Squads", "Playlist_Bling_Duos"]);
   assert.deepEqual([142, 141, 140, 44, 45, 46, 1993, 35, 50, 53].map((id) => ltmOfPlaylist(id, v540)?.id),
     ["getaway", "getawayDuos", "getawaySolo", "closeEncountersSeason5Solo", "closeEncountersSeason5Duos", "closeEncountersSeason5",
       "fiftyFiftySolidGold", "playgroundV2", "fiftyFiftySeason5", "soaring50s"]);

@@ -9,7 +9,7 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { activeEventFlags, configureEvents, eventsActiveUntil, frostnite, holidayDecor710, holidayDecorProps710, lobbySeason7, ltm14DaysOfFortnite } from "../src/events/events.js";
 import { holidayDecorStates } from "../src/events/holidaydecor.js";
 import { fourteenDaysCalendarEvent, fourteenDaysDay, fourteenDaysFlagsNow, fourteenDaysStates } from "../src/events/fourteendays.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltms, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { buildGameData, dataBuild } from "../src/gamedata/read.js";
@@ -274,7 +274,7 @@ test("7.10's modes: the 14 Days of Fortnite's on by default, each on its day fro
   for (const name of ["Playlist_33", "Playlist_Close_50", "Playlist_50v50HE", "Playlist_Barrier_16", "Playlist_Low_Squads", "Playlist_PlaygroundV2"]) {
     assert.equal(lobby.find((own) => own.name === name)?.enabled, true, name);
   }
-  assert.equal(ltmFrontEndPlaylists(v700, defaults).some((own) => own.name === "Playlist_33"), false);
+  assert.equal(ltmFrontEndPlaylists(v700, defaults).filter(({ ltm }) => hasLtm(ltm.id, v700)).some((own) => own.name === "Playlist_33"), false);
 });
 
 test("7.10's tiles: the 14 Days' on its page only; 7.00's page is as it was", () => {
@@ -287,7 +287,7 @@ test("7.10's tiles: the 14 Days' on its page only; 7.00's page is as it was", ()
   assert.match(p710.Playlist_Disco_32_Alt, /BR_LTM_HolidayDisco-1024x512-684bd4b41613e59d895a477389515a8b4878da6a\.jpg$/);
   assert.match(p710.Playlist_WW_Squads, /BR_LTM_WildWest-1024x512-42779242a5a73d654332d9d0afe0983f9d8401d0\.jpg$/);
   assert.match(p700.Playlist_Disco_32_Alt, /BR06_LobbyTile_LTM_DiscoDomination-/, "7.00 keeps 6.30's tile");
-  for (const name of ["Playlist_33", "Playlist_Hard_Squads", "Playlist_Close_50", "Playlist_50v50HE"]) assert.equal(p700[name], undefined, `${name} isn't on 7.00's page`);
+  for (const name of ["Playlist_33", "Playlist_Hard_Squads", "Playlist_Close_50", "Playlist_50v50HE"]) assert.ok(p700[name], `${name}: every build's page lists every LTM's playlist (no build range, owner 2026-12-11)`);
 });
 
 test("7.10's shop: Krampus and the holiday cosmetics on their days, with their back blings; 7.00 sells none of them", (t) => {

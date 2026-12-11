@@ -341,7 +341,8 @@ test("every LTM the matchmaking tab lists has a name and readable windows, and i
       assert.ok(Object.hasOwn(ov.modes, ltm.id), `${where} has a stored switch`);
       // The panel prints each window's builds as "on <builds>"; a build Core has no version name for read "undefined".
       for (const window of ltm.windows) assert.doesNotMatch(window.builds, /undefined/, `${where}'s window builds`);
-      assert.doesNotMatch(ltm.builds, /undefined/, `${where}'s builds`);
+      // No build range is listed (owner, 2026-12-11): every LTM can be turned on on every build.
+      assert.equal(ltm.builds, undefined, `${where} lists no builds`);
     }
     const airRoyale = ov.ltms.list.find((ltm) => ltm.id === "airRoyaleDuos");
     assert.equal(airRoyale.windows[0].builds, "8.40 to 8.51");

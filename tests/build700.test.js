@@ -180,7 +180,7 @@ test("7.00's modes: 50v50, Playground, Team Rumble and Close Encounters on by de
     assert.equal(ltmOn(id, v700, defaults), false, id);
   }
   for (const id of ["fiftyFiftySeason7", "unvaultedSquads", "siphonSolo", "closeEncountersSeason7Squads"]) assert.equal(hasLtm(id, v631), false, `${id} is 7.00's`);
-  assert.equal(ltmOn("fiftyFiftySeason6", v700, defaults), false, "Season 6's 50v50 entry ends with 6.31");
+  assert.equal(hasLtm("fiftyFiftySeason6", v700), false, "Season 6's 50v50 entry ends with 6.31");
   assert.equal(ltmOfPlaylist(216, v700).id, "unvaultedSquads");
   assert.equal(playlistIdOfName("playlist_vamp_solo", v700), 265);
   assert.deepEqual(playlistTeamsOf(`${v700}:0:NAE:playlist_classic_squads`, v700), { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 });
@@ -211,7 +211,7 @@ test("7.00's tiles: Unvaulted's and Siphon's on its page only; 6.31's page is as
   const names = (build) => contentPage(undefined, undefined, build).playlistinformation.playlist_info.playlists.map(({ playlist_name }) => playlist_name);
   for (const name of ["Playlist_Classic_Squads", "Playlist_Vamp_Solo", "Playlist_Close_Squad", "Playlist_Respawn_24"]) assert.ok(names(v700).includes(name), name);
   for (const name of ["Playlist_Classic_Squads", "Playlist_Classic_Solo", "Playlist_Vamp_Solo", "Playlist_Vamp_Squad"]) {
-    assert.equal(names(v631).includes(name), false, `${name} isn't on 6.31's page`);
+    assert.equal(names(v631).includes(name), true, `${name}: every build's page lists every LTM's playlist (no build range, owner 2026-12-11)`);
   }
 });
 

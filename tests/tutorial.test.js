@@ -23,7 +23,9 @@ test("10.20 to 11.11 have the tutorial, off by default and never by Original dat
     assert.deepEqual([entry({}).enabled, entry(on).enabled, entry(on).ltm.limitedTime], [false, true, false]);
   }
   assert.match(epicPlaylistImageOf("Playlist_Tutorial_1", v1040), /FORT_Tile_Tutorial-1024x512-72a618fa/);
-  assert.equal(ltmOn("tutorial", v1010, on), false);
+  // No build range gates the mode (owner, 2026-12-11), but the first-run prompt stays on the builds that have it.
+  assert.equal(ltmOn("tutorial", v1010, on), true);
+  assert.deepEqual(tutorialRuntimeOptions(v1010, on), []);
   assert.equal(ltms.filter(({ playlistId }) => playlistId === 1061).length, 1);
 });
 

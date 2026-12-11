@@ -200,10 +200,12 @@ test("9.00 offers an earlier season's mode its paks hold once the admin turns it
     assert.equal(playlistNameOfId(103, v900), "playlist_final_12");
     assert.deepEqual(playlistTeamsOf(`${v900}:0:NAE:playlist_final_12`, v900), { maxTeamCount: 8, maxTeamSize: 12, maxSquadSize: 4 });
     assert.deepEqual(playlistTeamsOf(`${v900}:0:NAE:playlist_ashton_sm`, v900), { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 });
-    // What 9.00's paks don't hold, or holds for a live event, a tournament or a later build, stays off.
-    for (const id of ["airRoyaleDuos", "unvaulting", "partyAtPleasantPark", "arenaSolo", "tournamentS8Solo", "iceStormSolo", "unvaultedSeason9Squads"]) {
+    // A live event's, a tournament's, the Arena's and the Ice Storm's stay off; any other LTM is on by its switch, held or
+    // not (no build range gates a playlist (owner, 2026-12-11): 9.00's lobby shows only the playlists its data has).
+    for (const id of ["unvaulting", "partyAtPleasantPark", "arenaSolo", "tournamentS8Solo", "iceStormSolo"]) {
       assert.equal(ltmOn(id, v900, { allGameModes: true, matchmakingModes: { [id]: true } }, now), false, id);
     }
+    for (const id of ["airRoyaleDuos", "unvaultedSeason9Squads"]) assert.equal(ltmOn(id, v900, { matchmakingModes: { [id]: true } }, now), true, id);
     // The lobby's list has a held playlist only while it is on; a 9.00 tile exists for it.
     const listed = (settings) => ltmFrontEndPlaylists(v900, settings, now).map(({ name, enabled }) => [name, enabled]);
     assert.equal(listed({}).some(([name]) => name === "Playlist_Ashton_Sm"), false);

@@ -577,20 +577,13 @@ const defaultModes = [
   { playlistName: "Playlist_DefaultSquad", name: "Squads" }
 ];
 
-// A build range's last bound reaches 4.0: a changelist from 4.0 on, or a version (every one events/ltms.js names past its
-// changelists is 4.2 or later).
-const reachesPlaylistImages = (bound) => typeof bound !== "number" || bound >= playlistImagesBuild;
-
-// Every playlist a build that reads playlistimages or playlistinformation has: the default modes and the LTMs of 4.0 on
-// (events/ltms.js), each once, as {playlistName, name, epic} (epic: Epic's picture, or null). The LTMs first in 7.00
-// (CL-4629139) or later are on the pages of those builds only, so an earlier build's page stays as it was (it never had
-// their playlists); the admin panel (no changelist) lists them all.
-const pagesOwnLtmsBuild = 4629139;
-const onPageOf = (ltm, changelist) => typeof ltm.builds[0] !== "number" || ltm.builds[0] < pagesOwnLtmsBuild
-  || changelist === undefined || !(changelistOf(changelist) < ltm.builds[0]);
+// Every playlist a build that reads playlistimages or playlistinformation may list: the default modes and every LTM with a
+// PlaylistName (events/ltms.js), each once, as {playlistName, name, epic} (epic: Epic's picture, or null). No build range
+// leaves one out (owner, 2026-12-11): any LTM can be turned on on any build, and the client takes only the entries whose
+// playlistname its own playlists have.
 export const playlistImageModes = (changelist = undefined) => {
   const seen = new Set();
-  return [...defaultModes, ...ltms.filter((ltm) => ltm.playlistName && reachesPlaylistImages(ltm.builds[1]) && onPageOf(ltm, changelist))
+  return [...defaultModes, ...ltms.filter((ltm) => ltm.playlistName)
     .map((ltm) => ({ playlistName: ltm.playlistName, name: ltm.name }))]
     .filter(({ playlistName }) => !seen.has(playlistName) && seen.add(playlistName))
     .map((mode) => ({ ...mode, epic: epicPlaylistImageOf(mode.playlistName, changelist) }));

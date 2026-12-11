@@ -374,7 +374,7 @@ test("10.40's The End playlist and The Combine have Epic's tiles; 10.40's Block 
   assert.match(epicPlaylistImageOf("Playlist_Crucible_Solo", v1040), /10BR_TheCombine_ModeTile/);
   const tiles = (build) => contentPage(undefined, undefined, build).playlistinformation.playlist_info.playlists.map(({ playlist_name: name }) => name);
   assert.ok(tiles(v1040).includes("Playlist_Music_High"));
-  assert.equal(tiles("4834550").includes("Playlist_Music_High"), false, "no earlier build serves Playlist_Music_High");
+  assert.equal(tiles("4834550").includes("Playlist_Music_High"), true, "every build's page lists every LTM's playlist (no build range, owner 2026-12-11)");
   const theEnd = contentPage(undefined, undefined, v1040).playlistinformation.playlist_info.playlists.find(({ playlist_name: name }) => name === "Playlist_Music_High");
   assert.equal(theEnd.violator, "LIVE EVENT!", "Epic's page gives The End's tile its LIVE EVENT! violator");
   assert.equal(theEnd.special_border, "None");

@@ -110,11 +110,12 @@ test("4.1's new mode is the Infinity Gauntlet (Playlist_Carmine, solo); 4.0's pl
   assert.equal(ltmOfPlaylist(33, v41).id, "infinityGauntlet");
   assert.deepEqual(playlistTeamsOf(`${v41}:0:NA:33`, v41), { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 });
   assert.ok(ltmPlaylistOverrides(v41, none).includes("Playlist_Carmine"));
-  assert.ok(!ltmPlaylistOverrides(v40, { matchmakingModes: { infinityGauntlet: true } }).includes("Playlist_Carmine"));
+  assert.ok(!ltmPlaylistOverrides(v40, { matchmakingModes: {} }).includes("Playlist_Carmine"));
+  assert.ok(ltmPlaylistOverrides(v40, { matchmakingModes: { infinityGauntlet: true } }).includes("Playlist_Carmine"), "by its switch on any build");
   assert.deepEqual(ltmPlaylistOverrides(v41, { matchmakingModes: { blitz: true } }), ["Playlist_Blitz_Squad", "Playlist_Carmine"]);
   assert.equal(defaultMatchmakingModes.infinityGauntlet, false);
   const entry = ltmSchedule({ matchmakingModes: {} }, now).list.find(({ id }) => id === "infinityGauntlet");
-  assert.deepEqual([entry.builds, entry.newIn, entry.original.start, entry.original.end], ["4.1 to 4.2", "4.1", "2018-05-08", "2018-05-17"]);
+  assert.deepEqual([entry.newIn, entry.original.start, entry.original.end], ["4.1", "2018-05-08", "2018-05-17"]);
   assert.equal(inOriginalWindow("infinityGauntlet", v40, now), false);
 });
 

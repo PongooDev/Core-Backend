@@ -12,7 +12,7 @@ import { activeEventFlags, activeMiniBosses, configureEvents, cramSession2018, i
   passiveStorms } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { islandStates } from "../src/events/island.js";
-import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltmSchedule, playlistIdOfName } from "../src/events/ltms.js";
+import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms, ltmSchedule, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaLootTables, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getItem } from "../src/gamedata/items.js";
@@ -275,8 +275,8 @@ test("6.10's modes: 6.02's lobby with 50v50 a default playlist, two more Disco D
     for (const id of ["fiftyFiftySeason6", "playgroundV2", "discoDomination602"]) assert.equal(ltmOn(id, build, defaults), true, id);
     for (const id of ["soaring50s", ...byTheirSwitch, "showdownSolo", "showdownDuos", "showdownSquads"]) assert.equal(ltmOn(id, build, defaults), false, id);
     for (const id of ["steadyStormSeason6Solo", "steadyStormSeason6Duos", "steadyStormSeason6Squads", "discoDomination", "soaringSolos"]) assert.equal(hasLtm(id, build), false, id);
-    assert.deepEqual(ltmPlaylistOverrides(build, defaults), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco"]);
-    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).map(({ name, enabled }) => [name, enabled]),
+    assert.deepEqual(ltmPlaylistOverrides(build, defaults).filter((name) => ltms.some((ltm) => ltm.playlistName === name && hasLtm(ltm.id, build))), ["Playlist_Playground", "Playlist_50v50", "Playlist_Disco"]);
+    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).filter(({ ltm }) => hasLtm(ltm.id, build)).map(({ name, enabled }) => [name, enabled]),
       [["Playlist_Playground", true], ["Playlist_Soaring_50s", false], ["Playlist_50v50", true], ["Playlist_Disco", true], ["Playlist_Disco_32", false],
         ["Playlist_HighExplosives_Solo", false], ["Playlist_HighExplosives_Squads", false], ["Playlist_Disco_40", false], ["Playlist_Disco_Alt", false],
         ["Playlist_Blitz_Solo", false], ["Playlist_Blitz_Duos", false], ["Playlist_Blitz_Squad", false], ["Playlist_GRD_Solo", false], ["Playlist_GRD_Duos", false],
@@ -296,7 +296,7 @@ test("6.10's modes: 6.02's lobby with 50v50 a default playlist, two more Disco D
   // 6.02's lobby is as it was: Steady Storm by its switches, none of 6.10's playlists.
   for (const build of [v6020, v602]) {
     for (const id of ["discoDomination40", "blitzSeason6Solo", "gliderRedeploySolo", "showdownSolo"]) assert.equal(hasLtm(id, build), false, id);
-    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).map(({ name }) => name),
+    assert.deepEqual(ltmFrontEndPlaylists(build, defaults).filter(({ ltm }) => hasLtm(ltm.id, build)).map(({ name }) => name),
       ["Playlist_Playground", "Playlist_Soaring_50s", "Playlist_50v50", "Playlist_Disco", "Playlist_Disco_32", "Playlist_HighExplosives_Solo",
         "Playlist_HighExplosives_Squads", "Playlist_Steady_Solo", "Playlist_Steady_Duos", "Playlist_Steady_Squads"]);
   }

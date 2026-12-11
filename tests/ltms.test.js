@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { athenaPlaylistOfQueue, eventQueueOfPlaylist, hasLtm, inOriginalWindow, ltmEventFlags, ltmForcedQueues, ltmModes, ltmNewMode, ltmOn, ltmQuests, ltms,
-  ltmSchedule } from "../src/events/ltms.js";
+import { athenaPlaylistOfQueue, eventQueueOfPlaylist, hasLtm, inOriginalWindow, ltmEventFlags, ltmForcedQueues, ltmFrontEndPlaylists, ltmModes, ltmNewMode, ltmOn,
+  configureLtms, ltmPlaylistOverrides, ltmQuests, ltms, ltmSchedule } from "../src/events/ltms.js";
 import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { configureEvents } from "../src/events/events.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
@@ -47,7 +47,8 @@ test("the event queues' LTMs are 1.11's to 3.3's, squads, and off by hand until 
   }
   assert.equal(ltmOn("sniperShootout", v23, { matchmakingModes: {} }), false);
   assert.equal(ltmOn("sniperShootout", v23, { matchmakingModes: { sniperShootout: true } }), true);
-  assert.equal(ltmOn("sniperShootout", v110, { matchmakingModes: { sniperShootout: true } }), false);
+  // No build range gates it (owner, 2026-12-11): on 1.10 too once switched on; 1.10's lobby just has no such tile.
+  assert.equal(ltmOn("sniperShootout", v110, { matchmakingModes: { sniperShootout: true } }), true);
   // 50v50 stays on unless turned off.
   assert.equal(ltmOn("fiftyFifty", v110, { matchmakingModes: {} }), true);
   assert.equal(ltmOn("fiftyFifty", v110, { matchmakingModes: { fiftyFifty: false } }), false);
@@ -135,7 +136,6 @@ test("Speedy Storm, Take To The Skies, Lotsa Loot and Blitz: their builds, squad
     assert.equal(listed.enabled, true, id);
   }
   assert.equal(hasLtm("blitz", v24), false);
-  assert.equal(ltmSchedule({}).list.find((ltm) => ltm.id === "speedyStorm").builds, "2.1 to 3.3");
 });
 
 // 3.0 (CL-3901517): every mode is a playlist class in Athena_GameMode's PlaylistDataTables. 50v50 (11) and Shooting Test
@@ -167,7 +167,7 @@ test("3.0's LTMs are its playlist classes: no 50v50 or Shooting Test, duo Skies,
     // Teams of 20 and Solid Gold have Season 3's dates (#258), the others none.
     const firstWindow = { fiveByTwenty: { builds: "3.2 to 3.3", start: "2018-03-08", end: "2018-03-20", last: "2018-03-19" },
       solidGold: { builds: "3.1 to 3.1.1", start: "2018-02-27", end: "2018-03-06", last: "2018-03-05" } }[id] ?? null;
-    assert.deepEqual([listed.seasons, listed.builds, listed.original], [onTo40 ? [3, 4] : [3], onTo40 ? "3.0 to 4.2" : "3.0 to 3.3", firstWindow], id);
+    assert.deepEqual([listed.seasons, listed.original], [onTo40 ? [3, 4] : [3], firstWindow], id);
   }
 });
 
@@ -381,7 +381,9 @@ test("Season 4's LTMs run on their original dates, only on builds with their pla
       for (const build of [v40, v41]) {
         assert.equal(hasLtm(id, build), false, `${id} ${build}`);
         assert.equal(ltmOn(id, build, dated, at(date)), false, `${id} ${build}`);
-        assert.equal(ltmOn(id, build, { matchmakingModes: { [id]: true } }), false, `${id} ${build}`);
+        // By its switch, no build range (owner, 2026-12-11), but where the build has its own LTM of the playlist (3.5.1's
+        // Sniper Shootout v2 is 4.0's Playlist_Snipers), that one's switch decides.
+        assert.equal(ltmOn(id, build, { matchmakingModes: { [id]: true } }), id !== "sniperShootoutV3", `${id} ${build}`);
       }
     }
     // Solid Gold v2's 4.2 to 4.4 window and High Explosives v2's 4.4.x one aren't on 4.0 and 4.1.
@@ -457,10 +459,11 @@ test("All game modes turns every mode the build has on, over the switches and Or
   assert.equal(ltmOn("blitz", v242, { allGameModes: true }), true);
   const modes = ltmModes(v23, all, at("2018-03-20"));
   assert.deepEqual([modes.solo, modes.duo, modes.squad, modes.sniperShootout], [true, true, true, true]);
-  assert.deepEqual(ltmEventFlags(v24, all, at("2018-03-20")).sort(), ltms.filter((ltm) => ltm.eventFlag && hasLtm(ltm.id, v24)).map((ltm) => ltm.eventFlag).sort());
-  // What the build lacks, the tournament playlists and the Arena stay off.
-  assert.equal(ltmOn("sniperShootout", v110, all), false, "1.10 has no Sniper Shootout");
-  assert.equal(ltmOn("blitz", v23, all), false, "2.3 has no Blitz");
+  assert.deepEqual(ltmEventFlags(v24, all, at("2018-03-20")).sort(), [...new Set(ltms.filter((ltm) => ltm.eventFlag).map((ltm) => ltm.eventFlag))].sort());
+  // No build range gates a playlist (owner, 2026-12-11): what the build lacks is on too, its lobby just has no tile for
+  // it. The tournament playlists and the Arena stay off.
+  assert.equal(ltmOn("sniperShootout", v110, all), true, "1.10 has no Sniper Shootout");
+  assert.equal(ltmOn("blitz", v23, all), true, "2.3 has no Blitz");
   assert.equal(ltmOn("showdownSolo", v720, all), false);
   assert.equal(ltmOn("arenaSolo", v840, all), false);
   // Off again, the switches and dates stand.
@@ -491,5 +494,41 @@ test("All game modes turns every mode the build has on, over the switches and Or
     assert.equal((await post(backend.port, "/admin/api/matchmaking/actions/reset-defaults", undefined, {})).body.ltms.allGameModes, false);
   } finally {
     backend.close();
+  }
+});
+
+// Owner, 2026-12-11: no build range gates a playlist. The client lists only the playlists its own data has, so one the build
+// lacks just isn't shown; Epic's defaults and Original dates stay their own builds'.
+test("an LTM is offered on every build once switched on, after the build's own; defaults, dates, events and the Arena stay their builds'", () => {
+  const v1221 = "12353830";
+  const v840 = "6005771";
+  // On by its switch on a build Epic never ran it on, never by its default or Original dates there.
+  assert.equal(hasLtm("infinityGauntlet", v1221), false);
+  assert.equal(ltmOn("infinityGauntlet", v1221, { matchmakingModes: {} }), false);
+  assert.equal(ltmOn("infinityGauntlet", v1221, { matchmakingModes: { infinityGauntlet: true } }), true);
+  assert.equal(ltmOn("infinityGauntlet", v1221, { ltmOriginalDates: true, matchmakingModes: { infinityGauntlet: true } }), false);
+  assert.equal(ltmOn("infinityGauntlet", v1221, { allGameModes: true }), true);
+  assert.equal(ltmOn("fiftyFifty", v1221, { matchmakingModes: {} }), false, "defaultOn alone counts on its own builds only");
+  assert.equal(ltmOn("fiftyFifty", v1221, { matchmakingModes: { fiftyFifty: true } }), true, "its saved switch on any build");
+  // A live event's playlist, the Arena's and the tournaments' stay their own builds'.
+  for (const id of ["unvaulting", "partyAtPleasantPark", "theEnd", "arenaDuos", "showdownSolo"]) {
+    assert.equal(ltmOn(id, v1221, { allGameModes: true, matchmakingModes: { [id]: true } }), false, id);
+  }
+  // The lobby's lists: the build's own as before, then the others turned on, each playlist once.
+  const own = ltmFrontEndPlaylists(v840, { matchmakingModes: {} });
+  const withCarmine = ltmFrontEndPlaylists(v840, { matchmakingModes: { infinityGauntlet: true } });
+  assert.deepEqual(withCarmine.slice(0, own.length).map(({ name }) => name), own.map(({ name }) => name));
+  assert.deepEqual(withCarmine.slice(own.length).map(({ name, enabled }) => [name, enabled]), [["Playlist_Carmine", true]]);
+  assert.deepEqual(ltmPlaylistOverrides(v41, { matchmakingModes: { finalFight: true } }).at(-1), "Playlist_Final_20");
+  assert.deepEqual(ltmEventFlags(v110, { matchmakingModes: { sniperShootout: true } }), ["Event7"]);
+  // The admin panel lists no build range.
+  assert.ok(ltmSchedule({}).list.every((ltm) => !("builds" in ltm)));
+  // An event quest stays its own builds': the build's data has no quest of another build's LTM.
+  configureLtms(() => ({ matchmakingModes: { sniperShootout: true } }));
+  try {
+    assert.equal(ltmQuests({ running: true }, v1221).includes("athenaevent7_playmatches"), false);
+    assert.equal(ltmQuests({ running: true }, v23).includes("athenaevent7_playmatches"), true);
+  } finally {
+    configureLtms(undefined);
   }
 });

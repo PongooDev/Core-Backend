@@ -186,7 +186,7 @@ test("the 14 Days of Summer's sixteen modes have Epic's tiles on 9.30's page, no
   }
   assert.match(page930.Playlist_Respawn_Squads.image, /playlist-images\/BR06_ModeTile_TDM-1024x512-/);
   const page921 = tiles(v921);
-  for (const name of ["Playlist_Bison_Respawn", "Playlist_Tag_Squads", "Playlist_Race", "Playlist_Respawn_Squads"]) assert.equal(page921[name], undefined, name);
+  for (const name of ["Playlist_Bison_Respawn", "Playlist_Tag_Squads", "Playlist_Race", "Playlist_Respawn_Squads"]) assert.ok(page921[name], `${name}: every build's page lists every LTM's playlist (no build range, owner 2026-12-11)`);
 });
 
 test("Season 9's events run on to 9.30 with its four returning Block levels", () => {

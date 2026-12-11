@@ -217,9 +217,11 @@ test("9.01 offers an earlier season's mode its paks hold once the admin turns it
     assert.deepEqual([playlistIdOfName("playlist_score_squads", v901), playlistIdOfName("playlist_close_squad", v901)], [100, 46]);
     assert.deepEqual(playlistTeamsOf(`${v901}:0:NAE:playlist_final_12`, v901), { maxTeamCount: 8, maxTeamSize: 12, maxSquadSize: 4 });
     // Not held: a live event's, a tournament's, the Arena's and the Ice Storm's, and 9.10's Unvaulted, a later build's.
-    for (const id of ["airRoyaleDuos", "unvaulting", "partyAtPleasantPark", "arenaSolo", "tournamentS8Solo", "iceStormSolo", "unvaultedSeason9Squads"]) {
+    for (const id of ["unvaulting", "partyAtPleasantPark", "arenaSolo", "tournamentS8Solo", "iceStormSolo"]) {
       assert.equal(ltmOn(id, v901, { allGameModes: true, matchmakingModes: { [id]: true } }, now), false, id);
     }
+    // Any other LTM is on by its switch (no build range gates a playlist (owner, 2026-12-11)).
+    for (const id of ["airRoyaleDuos", "unvaultedSeason9Squads"]) assert.equal(ltmOn(id, v901, { matchmakingModes: { [id]: true } }, now), true, id);
     // 9.01's own Wick's Bounty is its own, not held.
     assert.deepEqual([hasLtm("wicksBountySolo", v901), isHeldLtm("wicksBountySolo", v901)], [true, false]);
     const listed = (settings) => ltmFrontEndPlaylists(v901, settings, now).map(({ name, enabled }) => [name, enabled]);
