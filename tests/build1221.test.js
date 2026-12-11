@@ -192,6 +192,8 @@ test("12.21's saved loadouts: CopyCosmeticLoadout saves and wears, SetActiveLoad
     const lockerId = profile.stats.attributes.loadouts[0];
     assert.equal(profile.items[lockerId].templateId, "CosmeticLocker:cosmeticlocker_athena");
     assert.equal(profile.stats.attributes.active_loadout_index, 0);
+    // The new-preset button reads the locker last_applied_loadout names (Core-Backend #539).
+    assert.equal(profile.stats.attributes.last_applied_loadout, lockerId);
     const dances = Object.keys(profile.items).filter((id) => id.toLowerCase().startsWith("athenadance:"));
     const firstDance = profile.items[lockerId].attributes.locker_slots_data.slots.Dance.items[0];
 
@@ -225,12 +227,17 @@ test("12.21's saved loadouts: CopyCosmeticLoadout saves and wears, SetActiveLoad
     assert.equal(profile.stats.attributes.loadouts.length, 2);
     assert.ok(!profile.items[savedId]);
     assert.notEqual((await athena("DeleteCosmeticLoadout", { index: 0, fallbackLoadoutIndex: 0 })).status, 200);
+    // With one loadout left "random" has nothing to pick from: the locker is the last applied one again.
+    assert.equal((await athena("DeleteCosmeticLoadout", { index: 1, fallbackLoadoutIndex: 0 })).status, 200);
+    profile = (await athena("QueryProfile")).profile;
+    assert.deepEqual(profile.stats.attributes.loadouts, [lockerId]);
+    assert.equal(profile.stats.attributes.last_applied_loadout, lockerId);
     assert.notEqual((await athena("CopyCosmeticLoadout", { sourceIndex: 5, targetIndex: 1 })).status, 200);
 
     // 12.10's client has none of these commands.
     const older = await userLogin(backend.port, "Loadouts1210");
     const old = client(backend.port, older, agentOf("12.10", v1210), "athena");
-    await old("QueryProfile");
+    assert.equal((await old("QueryProfile")).profile.stats.attributes.last_applied_loadout, undefined, "12.10 has no last_applied_loadout");
     const refused = await old("CopyCosmeticLoadout", { sourceIndex: 0, targetIndex: 1 });
     assert.equal(refused.body.errorCode, "errors.com.epicgames.fortnite.operation_not_found");
   } finally {

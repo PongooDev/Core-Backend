@@ -33,11 +33,22 @@ function workingLockerId(profile, isTemplate) {
 // The stat loadouts a profile should have: its locker first, then the saved loadouts it still holds, in their order.
 const loadoutsOf = (profile, itemId, isTemplate) => [itemId, ...(Array.isArray(profile.stats.attributes.loadouts) ? profile.stats.attributes.loadouts : [])
   .filter((id, at, all) => id !== itemId && typeof id === "string" && isTemplate(profile.items[id]?.templateId) && all.indexOf(id) === at)];
+// From 12.21 the stat last_applied_loadout names one of them (or "random"): its client reads it into
+// UFortMcpProfileSubgame::LastAppliedLoadout (+0x2D0, null for an id that isn't a held locker, 0x...5F7DB660), and the
+// locker's new-preset button (0x...62089C10) reads LastAppliedLoadout's locker_name (+192) with no null check before it
+// sends CopyCosmeticLoadout(0, count, "PRESET {n}"), so a profile without one closes the game there (Core-Backend #539).
+// Epic's profiles name the worn locker (Horizon-Backend's 26.20 athena: last_applied_loadout = loadouts[0]).
+// "random" picks only among two loadouts or more; with fewer the client looks it up as an item id.
+const lastAppliedLoadoutOf = (attributes, wanted) => ((attributes.last_applied_loadout === randomLoadout && wanted.length >= 2)
+  || wanted.includes(attributes.last_applied_loadout) ? attributes.last_applied_loadout : wanted[0]);
 function settleLoadouts(tracker, itemId, isTemplate) {
   const { attributes } = tracker.profile.stats;
   const wanted = loadoutsOf(tracker.profile, itemId, isTemplate);
   if (JSON.stringify(attributes.loadouts) !== JSON.stringify(wanted)) tracker.setStat("loadouts", wanted);
   if (attributes.active_loadout_index !== 0) tracker.setStat("active_loadout_index", 0);
+  if (hasSavedLoadouts() && attributes.last_applied_loadout !== lastAppliedLoadoutOf(attributes, wanted)) {
+    tracker.setStat("last_applied_loadout", lastAppliedLoadoutOf(attributes, wanted));
+  }
 }
 
 // The categories 12.00's locker screen shows, and the favorite_* stat each mirrors.
@@ -76,7 +87,8 @@ export function cosmeticLockerNeedsSettling(profile) {
   const itemId = heldLockerId(profile);
   const { attributes } = profile.stats;
   if (!itemId || !Array.isArray(attributes.loadouts) || attributes.loadouts[0] !== itemId || attributes.active_loadout_index !== 0
-    || attributes.loadouts.length !== loadoutsOf(profile, itemId, isCosmeticLockerTemplate).length) return true;
+    || attributes.loadouts.length !== loadoutsOf(profile, itemId, isCosmeticLockerTemplate).length
+    || (hasSavedLoadouts() && attributes.last_applied_loadout !== lastAppliedLoadoutOf(attributes, attributes.loadouts))) return true;
   const held = profile.items[itemId].attributes;
   return Object.entries(lockerAttributesOf(attributes)).some(([name, value]) => JSON.stringify(held[name]) !== JSON.stringify(value));
 }
@@ -273,14 +285,14 @@ export function copyCosmeticLoadout(tracker, isTemplate, sourceIndex, targetInde
 }
 
 // DeleteCosmeticLoadout: a saved loadout (never the locker, 0) goes; fallbackLoadoutIndex is the active one after it, for
-// a client whose active one it was (Core's stays 0).
+// a client whose active one it was (Core's stays 0, which last_applied_loadout then names, as settleLoadouts keeps it).
 export function deleteCosmeticLoadout(tracker, index) {
   const loadouts = tracker.profile.stats.attributes.loadouts ?? [];
   if (!Number.isInteger(index) || index < 1 || index >= loadouts.length) invalid(`No saved loadout ${index}`, [index]);
   const itemId = loadouts[index];
   tracker.removeItem(itemId);
   tracker.setStat("loadouts", loadouts.filter((_, at) => at !== index));
-  if (tracker.profile.stats.attributes.last_applied_loadout === itemId) tracker.setStat("last_applied_loadout", "");
+  if (tracker.profile.stats.attributes.last_applied_loadout === itemId) tracker.setStat("last_applied_loadout", loadouts[0]);
 }
 
 // The saved loadout a "random" profile wears next, as 12.21's client picks it: the lowest use_count (🟡 Core takes the first
