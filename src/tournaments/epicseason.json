@@ -445,5 +445,509 @@
    "playlistTile": "11BR_HypeNight_InGame_ModeTile-1024x512-8302221eab71b2c51cad606c5bff4549081b5b48.jpg",
    "loadingScreen": "11BR_HypeNight_InGame_ModeTile-1024x512-8302221eab71b2c51cad606c5bff4549081b5b48.jpg"
   }
+ },
+ "online_open_week1": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "April 13th & 14th",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 1",
+   "title_line_1": "SOLO",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 3000 players in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details,, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Solo-750x1080-f4f20e1d4a11d38197772e9d5baa44ca168ad7f4.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Solo-750x1080-75a0a9cfe41c5b4f27f6ce1306e2ddee3209174d.png",
+   "playlistTile": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg"
+  }
+ },
+ "online_open_week2": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "April 20th & 21st",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 2",
+   "title_line_1": "DUOS",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Duos-750x1080-69d147e362eb6ea7568d7f8344054e98c875760d.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Duos-750x1080-cae6ba4f8ae06bf6b6e768d482b5805e21e7ce01.png",
+   "playlistTile": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg"
+  }
+ },
+ "online_open_week3": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "April 27th & 28th",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 3",
+   "title_line_1": "SOLO",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 3000 players in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details,, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Solo-750x1080-f4f20e1d4a11d38197772e9d5baa44ca168ad7f4.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Solo-750x1080-75a0a9cfe41c5b4f27f6ce1306e2ddee3209174d.png",
+   "playlistTile": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg"
+  }
+ },
+ "online_open_week4": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "May 4th & 5th",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 4",
+   "title_line_1": "DUOS",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Duos-750x1080-69d147e362eb6ea7568d7f8344054e98c875760d.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Duos-750x1080-cae6ba4f8ae06bf6b6e768d482b5805e21e7ce01.png",
+   "playlistTile": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg"
+  }
+ },
+ "online_open_week5": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "May 11th & 12th",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 5",
+   "title_line_1": "SOLO",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 3000 players in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details,, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Solo-750x1080-f4f20e1d4a11d38197772e9d5baa44ca168ad7f4.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Solo-750x1080-75a0a9cfe41c5b4f27f6ce1306e2ddee3209174d.png",
+   "playlistTile": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg"
+  }
+ },
+ "online_open_week6": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "May 18th & 19th",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 6",
+   "title_line_1": "DUOS",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Duos-750x1080-69d147e362eb6ea7568d7f8344054e98c875760d.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Duos-750x1080-cae6ba4f8ae06bf6b6e768d482b5805e21e7ce01.png",
+   "playlistTile": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg"
+  }
+ },
+ "online_open_week7": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "May 25th & 26th",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 7",
+   "title_line_1": "SOLO",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 3000 players in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details,, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Solo-750x1080-f4f20e1d4a11d38197772e9d5baa44ca168ad7f4.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Solo-750x1080-75a0a9cfe41c5b4f27f6ce1306e2ddee3209174d.png",
+   "playlistTile": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg"
+  }
+ },
+ "online_open_week8": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "June 1st & 2nd",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 8",
+   "title_line_1": "DUOS",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Duos-750x1080-69d147e362eb6ea7568d7f8344054e98c875760d.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Duos-750x1080-cae6ba4f8ae06bf6b6e768d482b5805e21e7ce01.png",
+   "playlistTile": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg"
+  }
+ },
+ "online_open_week9": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "June 8th & 9th",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 9",
+   "title_line_1": "SOLO",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 3000 players in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details,, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Solo-750x1080-f4f20e1d4a11d38197772e9d5baa44ca168ad7f4.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Solo-750x1080-75a0a9cfe41c5b4f27f6ce1306e2ddee3209174d.png",
+   "playlistTile": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Solo-1024x512-86ce0b2a503266a652b65c33b7ca0d0b076e22a8.jpg"
+  }
+ },
+ "online_open_week10": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "5D00E9",
+   "background_right_color": "F33C17",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "June 20th & 21st",
+   "primary_color": "15E1FF",
+   "flavor_description": "Qualify for the Fortnite World Cup and compete for a $1,000,000 prize pool!",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 10",
+   "title_line_1": "DUOS",
+   "shadow_color": "4700B2",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, qualification spots per region, and prize distribution is available at www.fortnite.com/worldcup.",
+   "background_left_color": "7E00FF",
+   "long_format_title": "Fortnite World Cup Qualifier",
+   "poster_fade_color": "3982FF",
+   "secondary_color": "6000C3",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_OnlineOpen_Duos-750x1080-69d147e362eb6ea7568d7f8344054e98c875760d.jpg",
+   "posterBack": "BackPoster_OnlineOpen_Duos-750x1080-cae6ba4f8ae06bf6b6e768d482b5805e21e7ce01.png",
+   "playlistTile": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg",
+   "loadingScreen": "ModeTile_OnlineOpens_Duos-1024x512-ad3e45f020a139b42af564efae0c1729d8d784d5.jpg"
+  }
+ },
+ "s10_fncs_week1_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "151414",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "August 17th & 18th ",
+   "primary_color": "e708ed",
+   "flavor_description": "Compete in the Fortnite Champion Series: Season X for a share of the $10,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 1",
+   "title_line_1": "TRIOS",
+   "shadow_color": "1B1B1B",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 1,000 per region) and Round Three (Top 150 per region). The top 8 teams from Round Three in each region will advance to the Season Finals at the end of Season X. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-x",
+   "background_left_color": "000000",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_Competitive_InGame_ChampionSeries_Posters_Front_1_Logo-750x1080-60c75c4ee4328f7a16c4af0c9a28002d20ccf951.jpg",
+   "posterBack": "10BR_Competitive_InGame_ChampionSeries_Posters_Back-750x1080-096917f191c32d1e0e1e49ba11e2e122bee2adbe.jpg",
+   "playlistTile": "10BR_Competitive_InGame_ChampionSeries_ModeTile_1_Logo-1024x512-5f48582135bff99d05a5bdc26711b7ad6d1c4c34.jpg",
+   "loadingScreen": "10BR_Competitive_InGame_ChampionSeries_ModeTile_1_Logo-1024x512-5f48582135bff99d05a5bdc26711b7ad6d1c4c34.jpg"
+  }
+ },
+ "s10_fncs_week2_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "151414",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "August 24th & 25th",
+   "primary_color": "e708ed",
+   "flavor_description": "Compete in the Fortnite Champion Series: Season X for a share of the $10,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 2",
+   "title_line_1": "TRIOS",
+   "shadow_color": "1B1B1B",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 1,000 per region) and Round Three (Top 150 per region). The top 8 teams from Round Three in each region will advance to the Season Finals at the end of Season X. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-x",
+   "background_left_color": "000000",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_Competitive_InGame_ChampionSeries_Posters_Front_2_Logo-750x1080-fde2db8e51489319217dfa6bd4b9237e9fe1dc40.jpg",
+   "posterBack": "10BR_Competitive_InGame_ChampionSeries_Posters_Back-750x1080-096917f191c32d1e0e1e49ba11e2e122bee2adbe.jpg",
+   "playlistTile": "10BR_Competitive_InGame_ChampionSeries_ModeTile_2_Logo-1024x512-a53d1dfe519be495146deae6a000e61465a9a0ec.jpg",
+   "loadingScreen": "10BR_Competitive_InGame_ChampionSeries_ModeTile_2_Logo-1024x512-a53d1dfe519be495146deae6a000e61465a9a0ec.jpg"
+  }
+ },
+ "s10_fncs_week3_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "151414",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "August 31st & September 1st",
+   "primary_color": "e708ed",
+   "flavor_description": "Compete in the Fortnite Champion Series: Season X for a share of the $10,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 3",
+   "title_line_1": "TRIOS",
+   "shadow_color": "1B1B1B",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 1,000 per region) and Round Three (Top 150 per region). The top 8 teams from Round Three in each region will advance to the Season Finals at the end of Season X. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-x",
+   "background_left_color": "000000",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_Competitive_InGame_ChampionSeries_Posters_Front_3_Logo-750x1080-0a136e3c9a6e0a47c32abff714bfa40f6e9e9783.jpg",
+   "posterBack": "10BR_Competitive_InGame_ChampionSeries_Posters_Back-750x1080-096917f191c32d1e0e1e49ba11e2e122bee2adbe.jpg",
+   "playlistTile": "10BR_Competitive_InGame_ChampionSeries_ModeTile_3_Logo-1024x512-8567f17cedc5aef4bcf11b1b857be73c99efacd5.jpg",
+   "loadingScreen": "10BR_Competitive_InGame_ChampionSeries_ModeTile_3_Logo-1024x512-8567f17cedc5aef4bcf11b1b857be73c99efacd5.jpg"
+  }
+ },
+ "s10_fncs_week4_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "151414",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "September 7th & 8th",
+   "primary_color": "e708ed",
+   "flavor_description": "Compete in the Fortnite Champion Series: Season X for a share of the $10,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 4",
+   "title_line_1": "TRIOS",
+   "shadow_color": "1B1B1B",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 1,000 per region) and Round Three (Top 150 per region). The top 8 teams from Round Three in each region will advance to the Season Finals at the end of Season X. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-x",
+   "background_left_color": "000000",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_Competitive_InGame_ChampionSeries_Posters_Front_4_Logo-750x1080-935dad18b7320c101499068d60121a49256dd8c1.jpg",
+   "posterBack": "10BR_Competitive_InGame_ChampionSeries_Posters_Back-750x1080-096917f191c32d1e0e1e49ba11e2e122bee2adbe.jpg",
+   "playlistTile": "10BR_Competitive_InGame_ChampionSeries_ModeTile_4_Logo-1024x512-745437bdc5c5080e3112b1ded3db24c29213c3cf.jpg",
+   "loadingScreen": "10BR_Competitive_InGame_ChampionSeries_ModeTile_4_Logo-1024x512-745437bdc5c5080e3112b1ded3db24c29213c3cf.jpg"
+  }
+ },
+ "s10_fncs_week5_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "FFFFFF",
+   "background_right_color": "151414",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "September 14th & 15th",
+   "primary_color": "e708ed",
+   "flavor_description": "Compete in the Fortnite Champion Series: Season X for a share of the $10,000,000 prize pool.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WEEK 5",
+   "title_line_1": "TRIOS",
+   "shadow_color": "1B1B1B",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across three rounds - Round One (Opens), Round Two (Top 1,000 per region) and Round Three (Top 150 per region). The top 8 teams from Round Three in each region will advance to the Season Finals at the end of Season X. Teams will also accumulate Series Points based on each week's final placements tracked on the Series Leaderboard. Every week counts, as top performers on the Series Leaderboard will be invited to fill out the remaining slots for the Season Finals. Full rules, eligibility details, qualification spots per region, Series Leaderboard, and prize distribution are available at www.fortnite.com/championseries-x",
+   "background_left_color": "000000",
+   "long_format_title": "Fortnite Champion Series Weekly",
+   "poster_fade_color": "0F0E0F",
+   "secondary_color": "1B1B1B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_Competitive_InGame_ChampionSeries_Posters_Front_5_Logo-750x1080-6fa0122b6c4f2cce7823dd982f29f5ab1b4e25fd.jpg",
+   "posterBack": "10BR_Competitive_InGame_ChampionSeries_Posters_Back-750x1080-096917f191c32d1e0e1e49ba11e2e122bee2adbe.jpg",
+   "playlistTile": "10BR_Competitive_InGame_ChampionSeries_ModeTile_5_Logo-1024x512-92c564decd82b131eb2f3d454b406b01e3a3086e.jpg",
+   "loadingScreen": "10BR_Competitive_InGame_ChampionSeries_ModeTile_5_Logo-1024x512-92c564decd82b131eb2f3d454b406b01e3a3086e.jpg"
+  }
+ },
+ "s10_cc_contenders_solo": {
+  "display": {
+   "title_color": "010D2F",
+   "background_text_color": "010D2F",
+   "background_right_color": "17D6FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Wednesday",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Prove yourself each week! Cash prizes will be awarded to the top ranked players.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "CASH CUP",
+   "title_line_1": "SOLOS",
+   "shadow_color": "1BD3FE",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. This tournament occurs across one round, so make it count! Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "FD2ED8",
+   "long_format_title": "Contender's Cash Cup",
+   "poster_fade_color": "F75EDC",
+   "secondary_color": "031E6B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_InGame_CashCup_Posters_Front_Solo_Contender-750x1080-4c996b1f10cfb69e49a62e940e748d9c2125c51f.jpg",
+   "posterBack": "10BR_InGame_CashCup_Posters_Back_Contender-750x1080-14db9f5b78376055e6659bf5ec2673b9ea0df3de.jpg",
+   "playlistTile": "10BR_InGame_CashCup_ModeTile_Contender_Solo-1024x512-76579321607d00782a039ee157518175c5dcaaf4.jpg",
+   "loadingScreen": "10BR_InGame_CashCup_ModeTile_Contender_Solo-1024x512-76579321607d00782a039ee157518175c5dcaaf4.jpg"
+  }
+ },
+ "s10_cc_champions_solo": {
+  "display": {
+   "title_color": "6B0356",
+   "background_text_color": "6BO356",
+   "background_right_color": "FE20CC",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Thursday",
+   "primary_color": "FFF608",
+   "flavor_description": "Just you against Fortnite's best each week. Cash prizes will be awarded to the top ranked players.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "CASH CUP",
+   "title_line_1": "SOLOS",
+   "shadow_color": "A00180",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across one round, so make it count! Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "EAF943",
+   "long_format_title": "Champion's Cash Cup",
+   "poster_fade_color": "E82FC3",
+   "secondary_color": "6B0356",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_InGame_CashCup_Posters_Front_Solo_Champion-750x1080-8ecfb67301c2e23387ed57409ec4ca9db56523e3.jpg",
+   "posterBack": "10BR_InGame_CashCup_Posters_Back_Champion-750x1080-ef05ed3359997bbd172120b2d9b0ee827e804c3b.jpg",
+   "playlistTile": "10BR_InGame_CashCup_ModeTile_Champ_Solo-1024x512-372986f04820fbc8104dae0782c8e9e06a15a4fe.jpg",
+   "loadingScreen": "10BR_InGame_CashCup_ModeTile_Champ_Solo-1024x512-372986f04820fbc8104dae0782c8e9e06a15a4fe.jpg"
+  }
+ },
+ "s10_cc_trios": {
+  "display": {
+   "title_color": "6B0356",
+   "background_text_color": "6B0356",
+   "background_right_color": "FE20CC",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Friday",
+   "primary_color": "FFF608",
+   "flavor_description": "Gather your friends and compete for the cash prizes each week.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "CASH CUP",
+   "title_line_1": "TRIOS",
+   "shadow_color": "A00180",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across one round, so make it count! The top ranked teams will win cash prizes. Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "EAF943",
+   "long_format_title": "Champion's Cash Cup",
+   "poster_fade_color": "E82FC3",
+   "secondary_color": "6B0356",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "10BR_InGame_CashCup_Posters_Front_Trios_Champion-750x1080-56a68ac6a113d9d629d52de36f74c0343d8ab6f6.jpg",
+   "posterBack": "10BR_InGame_CashCup_Posters_Back_Champion-750x1080-ef05ed3359997bbd172120b2d9b0ee827e804c3b.jpg",
+   "playlistTile": "10BR_InGame_CashCup_ModeTile_Champ_Trios-1024x512-c554b964050e5b380a53bab6980bdee9938b9838.jpg",
+   "loadingScreen": "10BR_InGame_CashCup_ModeTile_Champ_Trios-1024x512-c554b964050e5b380a53bab6980bdee9938b9838.jpg"
+  }
  }
 }

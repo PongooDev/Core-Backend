@@ -239,7 +239,8 @@ export function serveShowdownImage(req, res) {
   const slot = showdownImageSlots.find((entry) => entry.file && entry.file === name);
   const epic = epicSeasonImageFiles.has(name);
   if (!slot && !epic) return res.status(404).end();
-  res.setHeader("Content-Type", "image/jpeg");
+  // Epic's Online Open back posters (Seasons 8 and 9, #535) are PNGs.
+  res.setHeader("Content-Type", name.endsWith(".png") ? "image/png" : "image/jpeg");
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
   res.send(fs.readFileSync(epic ? epicSeasonImagePath(name) : path.join(imageDir, slot.file)));

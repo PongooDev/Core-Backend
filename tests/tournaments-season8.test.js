@@ -19,6 +19,8 @@ const v830 = "5793395";
 const v840 = "6005771";
 const created = new Date("2026-11-24T07:00:00.000Z");
 const during = new Date("2026-11-24T08:00:00.000Z");
+// Epic's own events of the season (tournaments/epicseason.js, #535) are listed as well; these checks are about the others.
+const withoutEpicSeason = (list) => list.filter((own) => !/^epicgames_(?!Arena_)/.test(own.eventId ?? own.eventTemplateId ?? own.tournament_display_id));
 
 function withStore(run) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-s8tournaments-"));
@@ -41,11 +43,11 @@ test("8.20's download lists a running Season 8 tournament with the Arena, and it
   store.create({ name: "Pop-Up Cup", playlist: "scavengerSolo" }, created);
   for (const build of [v820, v830, v840]) {
     const download = eventsDownload("ann", build, { region: "NAE", platform: "Windows" }, during, store);
-    assert.deepEqual(download.events.map((event) => event.eventId), [cup.id, "epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"], build);
-    assert.equal(download.templates[0].playlistId, "Playlist_ShowdownTournament_Duos");
-    assert.equal(download.events[0].eventWindows[0].metadata, undefined, "no divisionRank: a tile of the Events tab");
+    assert.deepEqual(withoutEpicSeason(download.events).map((event) => event.eventId), [cup.id, "epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"], build);
+    assert.equal(withoutEpicSeason(download.templates)[0].playlistId, "Playlist_ShowdownTournament_Duos");
+    assert.equal(withoutEpicSeason(download.events)[0].eventWindows[0].metadata, undefined, "no divisionRank: a tile of the Events tab");
   }
-  const entries = tournamentInformationFor(v820, during, store).tournament_info.tournaments;
+  const entries = withoutEpicSeason(tournamentInformationFor(v820, during, store).tournament_info.tournaments);
   assert.deepEqual(entries.map((entry) => [entry.tournament_display_id, entry.title_line_1, entry.title_line_2]), [[cup.id, "Luxe Cup", "Duos"]]);
   assert.ok(entries[0].poster_front_image && entries[0].title_color);
   assert.deepEqual(eventsDownload("ann", v800, {}, during, store).events, [], "8.00 has neither");

@@ -3,10 +3,11 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { hasLtm, ltms } from "../events/ltms.js";
 import { seasonHistoryStart, seasonMoment, seasonReplayDays } from "../store/itemshop.js";
-import { arenaSeasonOf, divisionToken } from "./arena.js";
+import { arenaSeasonOf, divisionToken, hasFixedArena } from "./arena.js";
 import { defaultInGameRuleset } from "./store.js";
 
-// Epic's own Compete tab tournaments of Chapter 2 Seasons 1 and 2 (Core-Backend #517, and #502 on 11.31).
+// Epic's own Compete tab tournaments of Chapter 2 Seasons 1 and 2 (Core-Backend #517, and #502 on 11.31), and of Seasons 8,
+// 9 and X (#535).
 //
 // Why they are needed. 12.10's Compete tab (UFortShowdownScreen; read in 12.21's exe, CL-12353830, image base
 // 0xffff80095d730000) makes a tile for each downloaded event (its tile list 0xffff80096259E020, from the tournament manager's
@@ -33,6 +34,18 @@ import { defaultInGameRuleset } from "./store.js";
 // entry's mode names (Playlist_ShowdownTournament_*); scoring is the in-game tournaments' (tournaments/store.js
 // defaultInGameRuleset: Epic's Chapter 2 points tables aren't recorded); the event ids are epicgames_<the entry's id>, as
 // Epic's ids began; announced on the replay's first day.
+// Seasons 8, 9 and X (#535). The only capture of the content page from 2019 is the Wayback Machine's of 2019-10-13 (Season
+// X's last day; none of the events service's from 2019 exists): its tournamentinformation still holds every entry since
+// Season 7, so the same entries (epicseason.json, pictures in images/epic) serve them. Season 8: the Fortnite World Cup
+// Online Opens' weeks 1 to 4 (13 April to 5 May 2019); Season 9: weeks 5 to 10 (11 May to 21 June, week 10's days as its
+// entry gives them); each Champion League, Season 8's and 9's the seventh division (tournaments/arena.js: 6 and on). Season
+// X: the Champion Series' weeks 1 to 5 (Trios, Champion League, Division VIII) and the weekly Cash Cups (Contender's Solo on
+// Wednesdays, Champion's Solo on Thursdays, Champion's Trios on Fridays). Not served: the Luxe, Blackheart, Scallywag and
+// World Cup Warmup cups and the Solid Gold Squads Cash Cup (their entries carry prize texts, not dates; Blackheart's and
+// Scallywag's asked for Season 7's Gauntlet results), Season 9's Trios Cash Cups (9.x has no Trios tournament playlist),
+// the Xbox-only cup, the World Cup and Pro-Am finals, the Season X Finals (by invitation), the Japanese STAGE:0 qualifier
+// and the test events. 🟡 The Season X Cash Cups are on every week of the replay, as Season 11's weekly ones (the capture
+// says "Every Wednesday" but not since when).
 // Each event is listed, played and scored as an admin panel event is (tournaments/showdown.js, eventsservice.js): its players'
 // matches are kept by the tournament store (builtInPlayers, recordResult's builtIn).
 
@@ -43,11 +56,39 @@ export const epicSeasonImageFiles = new Set(Object.values(entries).flatMap((entr
 export const epicSeasonImagePath = (name) => path.join(imageDir, name);
 
 const dayMs = 24 * 60 * 60 * 1000;
-const contender = 4;
-const champion = 7;
+// The first division (rank) of an Arena league: Seasons 8 and 9 had seven divisions (Contender IV to VI, Champion VII),
+// Season X on ten (Contender V to VII, Champion VIII to X).
+const leagueRanks = { contender: [3, 4], champion: [6, 7] };
+const leagueRankOf = (league, season) => leagueRanks[league][hasFixedArena(season) ? 1 : 0];
+const contender = "contender";
+const champion = "champion";
 // [entry id, the mode's tournament playlist (events/ltms.js tournamentS<season><mode>), the Arena league it requires
-// (a division's rank) or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily"].
+// or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily"].
 const schedules = {
+  8: [
+    ["online_open_week1", "Solo", champion, ["2019-04-13", "2019-04-14"]],
+    ["online_open_week2", "Duos", champion, ["2019-04-20", "2019-04-21"]],
+    ["online_open_week3", "Solo", champion, ["2019-04-27", "2019-04-28"]],
+    ["online_open_week4", "Duos", champion, ["2019-05-04", "2019-05-05"]]
+  ],
+  9: [
+    ["online_open_week5", "Solo", champion, ["2019-05-11", "2019-05-12"]],
+    ["online_open_week6", "Duos", champion, ["2019-05-18", "2019-05-19"]],
+    ["online_open_week7", "Solo", champion, ["2019-05-25", "2019-05-26"]],
+    ["online_open_week8", "Duos", champion, ["2019-06-01", "2019-06-02"]],
+    ["online_open_week9", "Solo", champion, ["2019-06-08", "2019-06-09"]],
+    ["online_open_week10", "Duos", champion, ["2019-06-20", "2019-06-21"]]
+  ],
+  10: [
+    ["s10_fncs_week1_large", "Trios", champion, ["2019-08-17", "2019-08-18"]],
+    ["s10_fncs_week2_large", "Trios", champion, ["2019-08-24", "2019-08-25"]],
+    ["s10_fncs_week3_large", "Trios", champion, ["2019-08-31", "2019-09-01"]],
+    ["s10_fncs_week4_large", "Trios", champion, ["2019-09-07", "2019-09-08"]],
+    ["s10_fncs_week5_large", "Trios", champion, ["2019-09-14", "2019-09-15"]],
+    ["s10_cc_contenders_solo", "Solo", contender, { weekdays: [3] }],
+    ["s10_cc_champions_solo", "Solo", champion, { weekdays: [4] }],
+    ["s10_cc_trios", "Trios", champion, { weekdays: [5] }]
+  ],
   11: [
     ["s11_fncs_warmup", "Squads", contender, ["2019-10-25", "2019-10-26", "2019-10-27"]],
     ["s11_fncs_week1_large", "Squads", contender, ["2019-11-02", "2019-11-03"]],
@@ -118,7 +159,7 @@ export function epicSeasonEvents(build, now = new Date(), store = null) {
       name: display.long_format_title,
       playlist: ltmId,
       playlistId: ltms.find((ltm) => ltm.id === ltmId).playlistId,
-      epic: { entryId, images: entries[entryId].images, requireAllTokens: league === null ? [] : [divisionToken(league, season)] },
+      epic: { entryId, images: entries[entryId].images, requireAllTokens: league === null ? [] : [divisionToken(leagueRankOf(league, season), season)] },
       ruleset: defaultInGameRuleset,
       scoring: null,
       payoutTable: null,

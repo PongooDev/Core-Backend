@@ -14,7 +14,9 @@ const v830 = "5793395";
 const v740 = "5046157";
 const agent830 = "Fortnite/++Fortnite+Release-8.30-CL-5793395 Windows/10.0.26200.1.256.64bit";
 const admin = (backend, urlPath, body) => (body === undefined ? get(backend.port, `/admin/api${urlPath}`) : post(backend.port, `/admin/api${urlPath}`, undefined, body));
-const idsOf = (events) => events.map((event) => event.eventId);
+const idsOf = (events) => withoutEpicSeason(events).map((event) => event.eventId);
+// Epic's own events of the season (tournaments/epicseason.js, #535) are listed as well; these checks are about the others.
+const withoutEpicSeason = (list) => list.filter((own) => !/^epicgames_(?!Arena_)/.test(own.eventId ?? own.eventTemplateId ?? own.tournament_display_id));
 
 test("the Arena thresholds setting: defaults, validation and a round-trip through the settings file", () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-arena-settings-"));
@@ -129,7 +131,7 @@ test("the admin Arena tab over HTTP: the leaderboard, the thresholds, the resets
     const download = (player) => send({ host: "127.0.0.1", port: backend.port, headers: { "User-Agent": agent830, Authorization: `bearer ${player.token}` },
       path: `/api/v1/events/Fortnite/download/${player.accountId}?region=NAE&platform=Windows&teamAccountIds=${player.accountId}` });
     const withOwn = await download(ann);
-    assert.deepEqual(withOwn.body.events[0].eventWindows.map((window) => window.metadata.ThresholdToAdvanceDivision).slice(0, 3), [10, 20, 30]);
+    assert.deepEqual(withoutEpicSeason(withOwn.body.events)[0].eventWindows.map((window) => window.metadata.ThresholdToAdvanceDivision).slice(0, 3), [10, 20, 30]);
     assert.deepEqual((await admin(backend, "/arena/thresholds", { hypeToLeave: null })).body.hypeToLeave, defaultArenaDivisionHype);
 
     // Hiding Solo on the Matchmaking tab takes its event out of the download, its entry out of the content page, and its tickets.
@@ -140,9 +142,9 @@ test("the admin Arena tab over HTTP: the leaderboard, the thresholds, the resets
     assert.deepEqual((await admin(backend, "/arena")).body.modes.map((mode) => mode.shown), [false, true]);
     const hiddenDownload = await download(ann);
     assert.deepEqual(idsOf(hiddenDownload.body.events), ["epicgames_Arena_S8_Duos"]);
-    assert.equal(hiddenDownload.body.templates.length, 7);
+    assert.equal(withoutEpicSeason(hiddenDownload.body.templates).length, 7);
     const page = await send({ host: "127.0.0.1", port: backend.port, path: "/content/api/pages/fortnite-game", headers: { "User-Agent": agent830 } });
-    assert.deepEqual(page.body.tournamentinformation.tournament_info.tournaments.map((entry) => entry.tournament_display_id), ["epicgames_Arena_S8_Duos"]);
+    assert.deepEqual(withoutEpicSeason(page.body.tournamentinformation.tournament_info.tournaments).map((entry) => entry.tournament_display_id), ["epicgames_Arena_S8_Duos"]);
     const ticket = await send({ host: "127.0.0.1", port: backend.port, headers: { "User-Agent": agent830, Authorization: `bearer ${ann.token}` },
       path: `/fortnite/api/game/v2/matchmakingservice/ticket/player/${ann.accountId}?partyPlayerIds=${ann.accountId}&bucketId=${v830}:0:NAE:playlist_showdownalt_solo`
         + `&player.platform=Windows&player.option.tournamentId=epicgames_Arena_S8_Solo&player.option.windowId=Arena_S8_Division1_Solo` });
@@ -226,7 +228,7 @@ test("the admin Arena scoring route: refused when unsound, saved, and back to th
     const ann = await userLogin(backend.port, "ArenaScorer");
     const download = await send({ host: "127.0.0.1", port: backend.port, headers: { "User-Agent": agent830, Authorization: `bearer ${ann.token}` },
       path: `/api/v1/events/Fortnite/download/${ann.accountId}?region=NAE&platform=Windows&teamAccountIds=${ann.accountId}` });
-    assert.equal(download.body.templates[0].scoringRules[0].rewardTiers[0].pointsEarned, 10);
+    assert.equal(withoutEpicSeason(download.body.templates)[0].scoringRules[0].rewardTiers[0].pointsEarned, 10);
     assert.deepEqual((await admin(backend, "/arena/scoring", { scoring: null })).body.scoring, defaultArenaScoring);
   } finally {
     backend.close();

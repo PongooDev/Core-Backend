@@ -10,6 +10,9 @@ import { eventsDownload, eventsPlayerOf } from "../src/tournaments/eventsservice
 import { contentPage } from "../src/services/content/pages.js";
 import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
+// Epic's own events of the season (tournaments/epicseason.js, #535) are listed as well; these checks are about the others.
+const withoutEpicSeason = (list) => list.filter((own) => !/^epicgames_(?!Arena_)/.test(own.eventId ?? own.eventTemplateId ?? own.tournament_display_id));
+
 // Season 8's Arena (Core-Backend #420, tournaments/arena.js): 8.20's to 8.40's events service events, one a mode with a
 // window for each of the seven divisions, the player's Hype and division tokens, and Arena tickets.
 const v740 = "5046157";
@@ -101,9 +104,9 @@ test("the download and the player: 8.20 on get the Arena, 7.40 and 8.00 as befor
   store.record("ann", { matchId: "m1", points: 30 });
   for (const build of [v820, v830, v840]) {
     const download = eventsDownload("ann", build, { region: "NAE", platform: "Windows" }, new Date(), undefined, "Fortnite", store);
-    assert.deepEqual(download.events.map((event) => event.eventId), ["epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"], build);
+    assert.deepEqual(withoutEpicSeason(download.events).map((event) => event.eventId), ["epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"], build);
     assert.deepEqual(download.player, { gameId: "Fortnite", accountId: "ann", tokens: ["ARENA_S8_Division2"], persistentScores: { Hype: 30 }, pendingPayouts: [], teams: {} });
-    assert.ok(download.events[0].regions.includes("NAE"));
+    assert.ok(withoutEpicSeason(download.events)[0].regions.includes("NAE"));
   }
   for (const build of [v740, v800]) {
     const download = eventsDownload("ann", build, {}, new Date(), undefined, "Fortnite", store);
@@ -116,7 +119,7 @@ test("the download and the player: 8.20 on get the Arena, 7.40 and 8.00 as befor
 test("the content page has an Arena entry for each mode on 8.20 on, with colours, and none before", () => {
   assert.deepEqual(arenaTournamentInformation(v830).map((entry) => entry.tournament_display_id), ["epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"]);
   const page = contentPage(undefined, undefined, v830);
-  const entries = page.tournamentinformation.tournament_info.tournaments;
+  const entries = withoutEpicSeason(page.tournamentinformation.tournament_info.tournaments);
   assert.deepEqual(entries.map((entry) => entry.tournament_display_id), ["epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"]);
   assert.match(entries[0].title_color, /^[0-9A-F]{6}$/);
   // Core-Backend #422: Epic's Arena tiles are Season X art, so 8.20 to 8.40 keep Core's default tile picture, not Epic's.
@@ -139,11 +142,11 @@ test("8.30 over HTTP: the download, data and players routes, an Arena ticket, an
     const ann = await userLogin(backend.port, "ArenaAnn");
     const download = await ask(backend.port, "GET", `/api/v1/events/Fortnite/download/${ann.accountId}?region=NAE&platform=Windows&teamAccountIds=${ann.accountId}`, ann.token, agent830);
     assert.equal(download.status, 200, JSON.stringify(download.body));
-    assert.deepEqual(download.body.events.map((event) => event.eventId), ["epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"]);
+    assert.deepEqual(withoutEpicSeason(download.body.events).map((event) => event.eventId), ["epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"]);
     assert.deepEqual(download.body.player.persistentScores, { Hype: 0 });
     const data = await ask(backend.port, "GET", `/api/v1/events/Fortnite/data/${ann.accountId}`, ann.token, agent830);
     assert.equal(data.status, 200);
-    assert.equal(data.body.templates.length, 14);
+    assert.equal(withoutEpicSeason(data.body.templates).length, 14);
 
     const ticketPath = (windowId) => `/fortnite/api/game/v2/matchmakingservice/ticket/player/${ann.accountId}?partyPlayerIds=${ann.accountId}`
       + `&bucketId=5793395:0:NAE:playlist_showdownalt_solo&player.platform=Windows&player.option.tournamentId=epicgames_Arena_S8_Solo&player.option.windowId=${windowId}`;

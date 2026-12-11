@@ -24,6 +24,8 @@ const v910 = "6639283";
 const season9 = [v900, v901, v910a, v910];
 const created = new Date("2026-11-24T07:00:00.000Z");
 const during = new Date("2026-11-24T08:00:00.000Z");
+// Epic's own events of the season (tournaments/epicseason.js, #535) are listed as well; these checks are about the others.
+const withoutEpicSeason = (list) => list.filter((own) => !/^epicgames_(?!Arena_)/.test(own.eventId ?? own.eventTemplateId ?? own.tournament_display_id));
 
 function inDataDir(run, make) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-arena9-"));
@@ -89,7 +91,7 @@ test("each season's Hype is its own: Season 9 starts from 0 and Season 8's stays
 
   for (const build of season9) {
     const download = eventsDownload("ann", build, { region: "NAE", platform: "Windows" }, new Date(), undefined, "Fortnite", store);
-    assert.deepEqual(download.events.map((event) => event.eventId), ["epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"], build);
+    assert.deepEqual(withoutEpicSeason(download.events).map((event) => event.eventId), ["epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"], build);
     assert.deepEqual(download.player, { gameId: "Fortnite", accountId: "ann", tokens: ["ARENA_S9_Division2"], persistentScores: { Hype: 30 }, pendingPayouts: [], teams: {} });
   }
   assert.deepEqual(eventsPlayerOf("ann", "Fortnite", v851, store).persistentScores, { Hype: 130 }, "8.51 still shows Season 8's");
@@ -116,7 +118,7 @@ test("a Season 9 ticket names Season 9's event and a window held in Season 9", (
 test("the content page has Season 9's Arena entries; 9.x keeps the default tile picture", () => {
   for (const build of season9) {
     assert.deepEqual(arenaTournamentInformation(build).map((entry) => entry.tournament_display_id), ["epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"]);
-    const entries = contentPage(undefined, undefined, build).tournamentinformation.tournament_info.tournaments;
+    const entries = withoutEpicSeason(contentPage(undefined, undefined, build).tournamentinformation.tournament_info.tournaments);
     assert.deepEqual(entries.map((entry) => entry.tournament_display_id), ["epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"], build);
     for (const entry of entries) assert.ok(!String(entry.playlist_tile_image).includes("Arena_ModeSelect"), "Season X art is 10.00's");
   }
@@ -130,11 +132,11 @@ test("Season 9's tournaments: the admin panel's for 9.00 to 9.10, listed with th
   store.create({ name: "Luxe Cup", playlist: "tournamentS8Duos" }, created);
   for (const build of season9) {
     const download = eventsDownload("ann", build, { region: "NAE", platform: "Windows" }, during, store);
-    assert.deepEqual(download.events.map((event) => event.eventId), [cup.id, "epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"], build);
+    assert.deepEqual(withoutEpicSeason(download.events).map((event) => event.eventId), [cup.id, "epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"], build);
     assert.equal(showdownTicket({ playlistId: 58083, tournamentId: cup.id, windowId: cup.id, partySize: 2, build }, during, store).error, undefined);
     const limit = Number(showdownRuntimeOptions(build, {}, during, store).find((line) => line.startsWith("MaximumEventLengthHoursForCallout="))?.split("=")[1]);
     assert.equal(limit, arenaWindowHoursOf(build) - 1);
-    const arenaWindow = download.events[1].eventWindows[0];
+    const arenaWindow = withoutEpicSeason(download.events)[1].eventWindows[0];
     assert.ok((Date.parse(arenaWindow.endTime) - Date.parse(arenaWindow.beginTime)) / 3600000 >= limit, "the Arena gets no lobby box");
   }
   assert.equal(arenaWindowHoursOf(v830), arenaWindowHours, "8.20 to 8.51 keep Season 8's limit");
