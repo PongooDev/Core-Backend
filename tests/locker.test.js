@@ -450,7 +450,7 @@ test("the admin panel sets an account's Battle Royale season level, with its cha
     const beforeRvn = await revision();
     const set = await setLevel(30);
     assert.equal(set.status, 200);
-    assert.deepEqual(set.body.battleRoyale, { level: 30, xp: 0, maxLevel: set.body.battleRoyale.maxLevel, season: 1,
+    assert.deepEqual(set.body.battleRoyale, { level: 30, xp: 0, maxLevel: set.body.battleRoyale.maxLevel, season: 1, accountLevel: 30,
       battlePasses: [{ season: 2, tier: 1, purchased: false, paid: 0 }, { season: 3, tier: 1, purchased: false, paid: 0 },
         { season: 4, tier: 1, purchased: false, paid: 0 }, { season: 5, tier: 1, purchased: false, paid: 0 },
         { season: 6, tier: 1, purchased: false, paid: 0 }, { season: 7, tier: 1, purchased: false, paid: 0 },

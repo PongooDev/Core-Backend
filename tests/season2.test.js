@@ -280,6 +280,8 @@ test("Season 2 starts at level 1 and keeps Season 1's level in past_seasons; 1.1
   assert.equal(set.status, 200);
   assert.equal(set.body.battleRoyale.season, 2);
   assert.equal(set.body.battleRoyale.maxLevel, 100);
+  // The panel shows athena's accountLevel, the one the game's Arena check reads (#545): every season's levels.
+  assert.equal(set.body.battleRoyale.accountLevel, 35);
   const levelled = (await profileOf(backend.port, player, "athena")).stats.attributes;
   assert.equal(levelled.level, 12);
   // Levels 2 to 12: a Battle Star each, but 5 at level 5 and 10 at level 10 (SeasonXpScheduleFree), 24 in all: tier 3 and 4 stars.

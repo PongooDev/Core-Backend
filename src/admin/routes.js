@@ -384,6 +384,10 @@ export function adminRoutes(context) {
     if (!attributes) return null;
     return {
       level: attributes.level ?? 1, xp: attributes.xp ?? 0, maxLevel: inProfileSeason(athena, maxSeasonLevel), season: profileSeason(athena),
+      // athena's accountLevel, what the game calls the account level (Arena's minimumAccountLevel check, Core-Backend
+      // #545): the season levels of every season played, so setting the season level moves it. Save the World's
+      // Commander level (profile0's level, the overview's) is another stat that Battle Royale never reads (#544).
+      accountLevel: attributes.accountLevel ?? attributes.level ?? 1,
       ...(profileSeason(athena) > 1 ? { bookLevel: attributes.book_level ?? 1, bookXp: attributes.book_xp ?? 0, bookPurchased: attributes.book_purchased === true } : {}),
       // Each season's Battle Pass, for its reset (Core-Backend #201): the profile's season's from its stats, the others'
       // from their records, and the V-Bucks paid Core for it that a reset refunds.

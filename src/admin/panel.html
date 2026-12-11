@@ -3342,7 +3342,7 @@
           tile("Homebase", a.homebaseName || "Unnamed", "text")),
         el("div", { class: "grid cols-2", style: "margin-top:16px" },
           el("div", {},
-            el("h3", { text: "Level and XP" }),
+            el("h3", { text: "Commander level and XP (Save the World)" }),
             el("div", { class: "bar", style: "margin:10px 0 6px" }, el("div", { style: `width:${(progress * 100).toFixed(1)}%` })),
             el("div", { class: "note", text: a.xpForLevel ? `${fmt(a.xp)} of ${fmt(a.xpForLevel)} XP to level ${(a.level ?? 1) + 1}` : "Max level" }),
             el("div", { class: "actions", style: "margin-top:10px" }, levelInput, btn("Set level", () => post("level", { level: Number(levelInput.value) }, `Level set to ${levelInput.value}`), "primary"))),
@@ -3935,7 +3935,8 @@
         act(api(`/admin/api/accounts/${a.id}/battle-royale-level`, { level })).then((account) => setAccount(account, account && `${a.displayName} is now season level ${level}`));
       };
       return el("div", { class: "actions", style: "margin-bottom:10px" },
-        chip(`Season level ${fmt(br.level)} / ${fmt(br.maxLevel)}`, "sky"), input, btn("Set level", set, "primary small"),
+        chip(`Season level ${fmt(br.level)} / ${fmt(br.maxLevel)}`, "sky"),
+        chip(`Account level ${fmt(br.accountLevel)}`, "sky"), input, btn("Set level", set, "primary small"),
         battlePassReset(a), chapterTwoIntroReset(a), mapDiscoveryReset(a));
     }
 
