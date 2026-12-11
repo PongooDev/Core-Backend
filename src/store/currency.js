@@ -45,18 +45,26 @@ import { seasonMoment } from "./itemshop.js";
 export const currencyStorefront = "CurrencyStorefront";
 // 11.20 (CL-10297577) adds the item shop's Standalone section (UAthenaItemShopSection_Standalone; its SDK dumps show
 // UFortItemShopScreenBase::StandaloneStorefrontName and UFortRuntimeOptions::EnableStandaloneStorefront from 11.20, in no
-// build before): the offers of BRStandaloneStorefront, under the shop's limited time offers, where Epic sold its real-money
-// bundles and starter packs from then on. The Store tab's offer type (UFortStoreFrontOfferInfo::GetFortStoreOfferType, 11.30
-// 0xffff800894d42a00) is currency only for CurrencyStorefront and the BRSeason storefronts, so a pack with cosmetics left in
-// CurrencyStorefront showed as a V-Bucks tile with "0 V-BUCKS" (Core-Backend #497). The section shows with
-// FortRuntimeOptions bEnableStandaloneStorefront (sub_FFFF800894A4C4A0, 11.30).
-// 🟡 Which of Epic's offers sat there on which day isn't recorded: every offer with cosmetics (the starter packs and bundles)
-// moves, and the V-Bucks packs stay in the Store tab.
-export const standaloneStorefront = "BRStandaloneStorefront";
+// build before). The Store tab's offer type (UFortStoreFrontOfferInfo::GetFortStoreOfferType, 11.30 0xffff800894d42a00) is
+// currency only for CurrencyStorefront and the BRSeason storefronts, so a pack with cosmetics left in CurrencyStorefront
+// showed as a V-Bucks tile with "0 V-BUCKS" (Core-Backend #497). The section shows with FortRuntimeOptions
+// bEnableStandaloneStorefront (sub_FFFF800894A4C4A0, 11.30).
+// The item shop's real-money offers aren't the Standalone section's, though (Core-Backend #537): 12.21's ItemShopConfiguration
+// (AthenaItemShopConfiguration) lists BRStandaloneStorefront as "Special Offer" (StandaloneSection_C), and the "Limited Time
+// Offers" section (ItemShop.Section.RMTOffers, RealMoneyStorefront_C, first in DefaultItemShopOrdering) as ["BRStarterKits",
+// "GiftableItems"]. Its tile, ItemShopOfferRMT_C (UFortRealMoneyOffer), opens StoreMain_RMT_OfferDetails for a real-money offer
+// (the display asset's DetailsImage and DetailsAttributes) and AthenaDirectAcquisitionOfferDetailsWidget for a V-Bucks one;
+// in the Standalone section the Iris Pack's tile read "(x0) The Iris Pack" and opened the item details on no item grants, an
+// empty screen. 11.20's (EFortItemShopSection::RMTItemOffer, and L"BRStarterKits" in sub_FFFF80094C87E460), 12.10's and
+// 12.21's exes all have the section and the storefront. So from 11.20 the starter packs, bundles and limited time bundles priced
+// in V-Bucks are BRStarterKits', and the V-Bucks packs stay in the Store tab.
+// 🟡 11.20 to 12.10's ItemShopConfiguration wasn't read (one FModel instance, 12.21's): their section is taken to list the same
+// storefront as 12.21's.
+export const starterKitsStorefront = "BRStarterKits";
 export const standaloneBuild = 10297577;
 export const hasStandaloneStorefront = (changelist = currentBuild()) => Number(changelist) >= standaloneBuild;
 export const standaloneRuntimeOptions = (changelist) => (hasStandaloneStorefront(changelist) ? ["bEnableStandaloneStorefront=true"] : []);
-const isStandaloneOffer = (offer) => Boolean(offer.cosmetics);
+const isStarterKitsOffer = (offer) => Boolean(offer.cosmetics);
 const firstBuild = 3724489;
 const displayAsset = (name) => `/Game/Catalog/DisplayAssets/${name}.${name}`;
 const pack = (total, bonus, price) => ({
@@ -439,17 +447,17 @@ export function offerBlocked(offer, profile0) {
 // profile0: the account's, for the offers it can buy once.
 export function currencyOffers(accountId, profile0, now = new Date()) {
   if (!hasCurrencyStore() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => !offer.foundersEdition && !(hasStandaloneStorefront() && isStandaloneOffer(offer)) && isOffered(offer, profile0, now))
+  return realMoneyOffers.filter((offer) => !offer.foundersEdition && !(hasStandaloneStorefront() && isStarterKitsOffer(offer)) && isOffered(offer, profile0, now))
     .map((offer) => catalogEntry(offer, accountId));
 }
 
-// The BRStandaloneStorefront's offers for the account, on a build with the item shop's Standalone section.
-export function standaloneOffers(accountId, profile0, now = new Date()) {
+// The BRStarterKits storefront's real-money offers for the account, on a build with the item shop's Limited Time Offers section.
+export function starterKitsOffers(accountId, profile0, now = new Date()) {
   if (!hasStandaloneStorefront() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => isStandaloneOffer(offer) && isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
+  return realMoneyOffers.filter((offer) => isStarterKitsOffer(offer) && isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
 }
 
-// The Standalone section's offers priced in V-Bucks, bought as the item shop's (PurchaseCatalogEntry, an athena offer). The Slurp
+// The Limited Time Offers section's offers priced in V-Bucks (BRStarterKits), bought as the item shop's (PurchaseCatalogEntry, an athena offer). The Slurp
 // Legends Pack (Core-Backend #534), the first limited time bundle Epic priced in V-Bucks: the Slurp Jonesy, Slurp Bandolette and
 // Slurp Leviathan outfits (CID_708_Athena_Commando_M_SoldierSlurp, CID_709_Athena_Commando_F_BandolierSlurp,
 // CID_710_Athena_Commando_M_FishheadSlurp, Uncommon, of the Drink Champs set) for 2,000 V-Bucks (the Fortnite Wiki; its Item Shop
@@ -468,12 +476,12 @@ const slurpLegendsPack = {
   cosmetics: ["AthenaCharacter:CID_708_Athena_Commando_M_SoldierSlurp", "AthenaCharacter:CID_709_Athena_Commando_F_BandolierSlurp",
     "AthenaCharacter:CID_710_Athena_Commando_M_FishheadSlurp"]
 };
-const standaloneMtxBundles = [slurpLegendsPack];
+const starterKitsMtxBundles = [slurpLegendsPack];
 
-// The Standalone section's V-Bucks offers on sale on the requesting build, as item shop offers (store/catalog.js offerJson).
-export function standaloneMtxOffers(now = new Date()) {
+// The Limited Time Offers section's V-Bucks offers on sale on the requesting build, as item shop offers (store/catalog.js offerJson).
+export function starterKitsMtxOffers(now = new Date()) {
   if (!hasStandaloneStorefront()) return [];
-  return standaloneMtxBundles.filter((offer) => onSale(offer, now) && hasCosmetics(offer)).map((offer) => {
+  return starterKitsMtxBundles.filter((offer) => onSale(offer, now) && hasCosmetics(offer)).map((offer) => {
     const items = offer.cosmetics.map(lockerCosmeticId);
     return {
       offerId: offer.offerId,

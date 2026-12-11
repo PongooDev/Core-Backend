@@ -890,9 +890,9 @@ test("#459: Season X offers The Red Strike Pack on 10.00 to 10.31 in The Wilde P
   }
 });
 
-test("#534: 12.21 sells The Iris Pack and the Slurp Legends Pack in the Standalone section, each granted once", async () => {
+test("#534, #537: 12.21 sells The Iris Pack and the Slurp Legends Pack in the Limited Time Offers section (BRStarterKits), each granted once", async () => {
   const agent = "Fortnite/++Fortnite+Release-12.21-CL-12353830 Windows/10.0.19045.1.256.64bit";
-  const standaloneOf = (body) => body.storefronts.find((storefront) => storefront.name === "BRStandaloneStorefront");
+  const starterKitsOf = (body) => body.storefronts.find((storefront) => storefront.name === "BRStarterKits");
   const day = 24 * 60 * 60 * 1000;
   const backend = await startBackend();
   try {
@@ -900,7 +900,7 @@ test("#534: 12.21 sells The Iris Pack and the Slurp Legends Pack in the Standalo
     // A start 34 days back puts today's replay at 25 March 2020, inside the Slurp Legends Pack's days.
     const start = new Date(Date.now() - 34 * day).toISOString().slice(0, 10);
     assert.equal((await post(backend.port, "/admin/api/events/config", undefined, { seasonStarts: { 12: start } })).status, 200);
-    const entries = standaloneOf(await catalog(backend.port, player.token, agent)).catalogEntries;
+    const entries = starterKitsOf(await catalog(backend.port, player.token, agent)).catalogEntries;
     const iris = entries.find((entry) => entry.offerId === "core_starter_br_s12");
     assert.deepEqual([iris.title, iris.prices[0].currencyType, iris.displayAssetPath], ["The Iris Pack", "RealMoney",
       "/Game/Catalog/DisplayAssets/DA_Featured_HoodieBandit_Bundle.DA_Featured_HoodieBandit_Bundle"]);
