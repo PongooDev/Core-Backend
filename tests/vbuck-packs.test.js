@@ -889,3 +889,49 @@ test("#459: Season X offers The Red Strike Pack on 10.00 to 10.31 in The Wilde P
     backend.close();
   }
 });
+
+test("#534: 12.21 sells The Iris Pack and the Slurp Legends Pack in the Standalone section, each granted once", async () => {
+  const agent = "Fortnite/++Fortnite+Release-12.21-CL-12353830 Windows/10.0.19045.1.256.64bit";
+  const standaloneOf = (body) => body.storefronts.find((storefront) => storefront.name === "BRStandaloneStorefront");
+  const day = 24 * 60 * 60 * 1000;
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "IrisShopper");
+    // A start 34 days back puts today's replay at 25 March 2020, inside the Slurp Legends Pack's days.
+    const start = new Date(Date.now() - 34 * day).toISOString().slice(0, 10);
+    assert.equal((await post(backend.port, "/admin/api/events/config", undefined, { seasonStarts: { 12: start } })).status, 200);
+    const entries = standaloneOf(await catalog(backend.port, player.token, agent)).catalogEntries;
+    const iris = entries.find((entry) => entry.offerId === "core_starter_br_s12");
+    assert.deepEqual([iris.title, iris.prices[0].currencyType, iris.displayAssetPath], ["The Iris Pack", "RealMoney",
+      "/Game/Catalog/DisplayAssets/DA_Featured_HoodieBandit_Bundle.DA_Featured_HoodieBandit_Bundle"]);
+    const slurp = entries.find((entry) => entry.offerId === "core_bundle_br_slurplegends");
+    assert.deepEqual([slurp.title, slurp.offerType, slurp.prices[0].currencyType, slurp.prices[0].finalPrice, slurp.itemGrants.length],
+      ["Slurp Legends Pack", "StaticPrice", "MtxCurrency", 2000, 3]);
+
+    const page = await open(backend.port, iris.appStoreId[1], agent);
+    assert.equal(page.status, 200);
+    assert.equal((await complete(backend.port, purchaseIdOf(page.body))).status, 200);
+    let athena = await query(backend.port, player.accountId, player.token, "athena", agent);
+    for (const templateId of ["AthenaCharacter:CID_674_Athena_Commando_F_HoodieBandit", "AthenaBackpack:BID_457_HoodieBandit",
+      "AthenaPickaxe:Pickaxe_ID_343_HoodieBanditFemale"]) assert.equal(owned(athena, templateId).length, 1, templateId);
+    const core = await query(backend.port, player.accountId, player.token, "common_core", agent);
+    assert.equal(vbucks(core, "Currency:MtxPurchased"), 500);
+    assert.equal(vbucks(core, "Currency:MtxPurchaseBonus"), 100);
+    assert.equal((await open(backend.port, iris.appStoreId[1], agent)).status, 409);
+
+    assert.equal((await post(backend.port, `/admin/api/accounts/${player.accountId}/currency`, undefined, { key: "vbucks", quantity: 2000 })).status, 200);
+    const buy = () => {
+      const body = JSON.stringify({ offerId: slurp.offerId, purchaseQuantity: 1, currency: "MtxCurrency", currencySubType: "", expectedPrice: 2000 });
+      return send({ host: "127.0.0.1", port: backend.port, method: "POST",
+        path: `/fortnite/api/game/v2/profile/${player.accountId}/client/PurchaseCatalogEntry?profileId=common_core&rvn=-1`,
+        headers: { "User-Agent": agent, Authorization: `bearer ${player.token}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } }, body);
+    };
+    assert.equal((await buy()).status, 200);
+    athena = await query(backend.port, player.accountId, player.token, "athena", agent);
+    for (const templateId of ["AthenaCharacter:CID_708_Athena_Commando_M_SoldierSlurp", "AthenaCharacter:CID_709_Athena_Commando_F_BandolierSlurp",
+      "AthenaCharacter:CID_710_Athena_Commando_M_FishheadSlurp"]) assert.equal(owned(athena, templateId).length, 1, templateId);
+    assert.notEqual((await buy()).status, 200);
+  } finally {
+    backend.close();
+  }
+});

@@ -21,7 +21,7 @@ import { hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPri
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
-import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront, standaloneOffers, standaloneStorefront } from "./currency.js";
+import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront, standaloneMtxOffers, standaloneOffers, standaloneStorefront } from "./currency.js";
 import { eventStoreOffers } from "./eventstore.js";
 import { battlePassGiftOffers, giftInfoOf, offerGiftingOn } from "./gifting.js";
 import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
@@ -380,8 +380,10 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   ];
   // The Store tab's V-Bucks packs, while the admin panel has them on (store/currency.js).
   const currency = { name: currencyStorefront, catalogEntries: (vbuckPacks ? currencyOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
-  // 11.20's item shop Standalone section: the real-money packs and bundles with cosmetics (store/currency.js).
-  const standalone = { name: standaloneStorefront, catalogEntries: (vbuckPacks ? standaloneOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
+  // 11.20's item shop Standalone section: the real-money packs and bundles with cosmetics, and the limited time bundles priced in
+  // V-Bucks, sold whether the real-money packs are on or not (store/currency.js).
+  const standalone = { name: standaloneStorefront, catalogEntries: [...(vbuckPacks ? standaloneOffers(accountId, profile) : []), ...standaloneMtxOffers(now)]
+    .map((offer, index) => offerJson(offer, -index)) };
   // 5.0's Founder's Packs sale (store/currency.js), bought through the same purchase flow.
   const founders = { name: foundersStorefront, catalogEntries: (vbuckPacks ? foundersOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
   const cardPacks = shown.map((offer, index) => offerJson(offer, -index));
@@ -398,4 +400,4 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
 // An offer on sale now: the llama store's, one of the item shop's of the day, the Season Shop's, the Event Store's or the
 // Battle Pass's.
 export const findOffer = (offerId, now = new Date()) => [...allOffers(), ...prerollOffers(), ...Object.values(itemShopOffers(now)).flat(), ...seasonShopOffers(),
-  ...Object.values(eventStoreOffers(now)).flat(), ...battlePassGiftOffers()].find((offer) => offer.offerId === offerId) ?? anyBattlePassOffer(offerId);
+  ...Object.values(eventStoreOffers(now)).flat(), ...battlePassGiftOffers(), ...standaloneMtxOffers(now)].find((offer) => offer.offerId === offerId) ?? anyBattlePassOffer(offerId);

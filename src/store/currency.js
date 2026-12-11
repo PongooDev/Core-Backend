@@ -273,6 +273,48 @@ const darkfireBundle = {
     "AthenaPickaxe:Pickaxe_ID_260_AngelEclipse1H", "AthenaItemWrap:Wrap_127_FragmentedGlow", "AthenaItemWrap:Wrap_129_FragmentedGlowFire",
     "AthenaItemWrap:Wrap_128_FragmentedGlowEclipse", "AthenaDance:EID_DarkFireLegends"]
 };
+// The Iris Pack (Core-Backend #534) is Chapter 2 Season 2's starter pack: the Iris outfit (CID_674_Athena_Commando_F_HoodieBandit),
+// the Roundabout back bling (BID_457_HoodieBandit) and the Pop Axe pickaxe (Pickaxe_ID_343_HoodieBanditFemale), all Rare, of the
+// Clear Sight set, with 600 V-Bucks for $4.99, one per account (the Fortnite Wiki's The Iris Pack: added in Update v12.00, released 25
+// February 2020; its Item Shop History lists it under Limited Time Offers from that day, the day after The Wavebreaker Pack's last, to
+// 16 June, the season's end). 12.00's (CL-11556442) data has the three cosmetics, and 12.21's (CL-12353830) paks the pack's own display
+// asset, DA_Featured_HoodieBandit_Bundle (a FortMtxOfferData: "Keep the competition in your sights with the Iris Pack.", 600 V-Bucks,
+// Iris with its additional style). So, as the packs before it, it is offered on every Season 12 build, for the whole season.
+const irisPack = {
+  ...pack(600, 100, 499),
+  offerId: "core_starter_br_s12",
+  title: "The Iris Pack",
+  description: "Iris outfit, Roundabout back bling, Pop Axe pickaxe and 600 V-Bucks",
+  displayAssetPath: displayAsset("DA_Featured_HoodieBandit_Bundle"),
+  season: 12,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_674_Athena_Commando_F_HoodieBandit", "AthenaBackpack:BID_457_HoodieBandit",
+    "AthenaPickaxe:Pickaxe_ID_343_HoodieBanditFemale"]
+};
+// The Bassassin Challenge Pack (Core-Backend #534): the Contract Giller outfit (CID_722_Athena_Commando_M_TeriyakiFishAssassin) and the
+// Dorsal Destroyer back bling (BID_496_TeriyakiFishAssassin), both Rare, of the Fish Clipper set, for $9.99, with challenges that earn
+// up to 1,000 V-Bucks (the Fortnite Wiki: released 26 March 2020; its Item Shop History lists the "Bassassin Quest Pack" under Limited
+// Time Offers from that day to 7 April). 12.10's (CL-11883027) data is the first with both cosmetics, but Epic sold it from 26 March, so
+// only 12.21 (CL-12353830, released 24 March) offers it, while the season's replay stands in those days.
+// - 12.21's data and paks have no challenge bundle for it (its schedules and ChallengeBundles hold no Bassassin or TeriyakiFishAssassin
+//   quest), so the pack gives the two cosmetics only, not the challenges or their V-Bucks.
+// - 12.21's paks have no display asset for it either (no DA_Featured_ of the pack or of CID_722; only its featured textures
+//   T-AthenaSoldiers-CID-722-...-Bling and -Details). 🟡 The offer lists its cosmetics as its grants instead, so the tile can take the
+//   outfit's own art.
+const bassassinPack = {
+  ...pack(0, 0, 999),
+  offerId: "core_bundle_br_bassassin",
+  title: "Bassassin Challenge Pack",
+  description: "Contract Giller outfit and Dorsal Destroyer back bling",
+  displayAssetPath: "",
+  metaInfo: {},
+  season: 12,
+  firstBuild: 12353830,
+  sold: [{ season: 12, from: Date.UTC(2020, 2, 26), until: Date.UTC(2020, 3, 8) }],
+  oncePerAccount: true,
+  showsGrants: true,
+  cosmetics: ["AthenaCharacter:CID_722_Athena_Commando_M_TeriyakiFishAssassin", "AthenaBackpack:BID_496_TeriyakiFishAssassin"]
+};
 // The Deep Freeze Bundle (Core-Backend #356) is a Season 6 real-money pack: the Frostbite outfit
 // (CID_261_Athena_Commando_M_RaptorArcticCamo), the Freezing Point back bling (BID_142_RaptorArcticCamo), the Chill-Axe
 // pickaxe (Pickaxe_ID_097_RaptorArcticCamo) and the Cold Front glider (Glider_ID_074_RaptorArcticCamo) with 1,000 V-Bucks
@@ -329,7 +371,7 @@ const foundersPackOffers = foundersOnSale.flatMap((to) => [0, 1, 2, 3].filter((f
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, redStrikePack, wavebreakerPack, deepFreezeBundle,
-  finalReckoningPack, darkfireBundle, ...foundersPackOffers];
+  finalReckoningPack, darkfireBundle, irisPack, bassassinPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
@@ -407,6 +449,51 @@ export function standaloneOffers(accountId, profile0, now = new Date()) {
   return realMoneyOffers.filter((offer) => isStandaloneOffer(offer) && isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
 }
 
+// The Standalone section's offers priced in V-Bucks, bought as the item shop's (PurchaseCatalogEntry, an athena offer). The Slurp
+// Legends Pack (Core-Backend #534), the first limited time bundle Epic priced in V-Bucks: the Slurp Jonesy, Slurp Bandolette and
+// Slurp Leviathan outfits (CID_708_Athena_Commando_M_SoldierSlurp, CID_709_Athena_Commando_F_BandolierSlurp,
+// CID_710_Athena_Commando_M_FishheadSlurp, Uncommon, of the Drink Champs set) for 2,000 V-Bucks (the Fortnite Wiki; its Item Shop
+// History lists it under Limited Time Offers from 20 to 29 March 2020, Update v12.20's week). 12.21's (CL-12353830) data is Core's
+// first with the three outfits (12.20 isn't kept; 12.10's has none) and its paks have the pack's own display asset,
+// DA_Featured_SlurpLegendsBundle ("SLURP LEGENDS PACK", the three outfits). 12.21 was released inside the window, so it sells it up
+// to the window's end on the season's replay (onSale). 🟡 A StaticPrice offer: a player who owns any of the three sees it owned.
+const slurpLegendsPack = {
+  offerId: "core_bundle_br_slurplegends",
+  title: "Slurp Legends Pack",
+  price: 2000,
+  displayAssetPath: displayAsset("DA_Featured_SlurpLegendsBundle"),
+  season: 12,
+  firstBuild: 12353830,
+  sold: [{ season: 12, from: Date.UTC(2020, 2, 20), until: Date.UTC(2020, 2, 30) }],
+  cosmetics: ["AthenaCharacter:CID_708_Athena_Commando_M_SoldierSlurp", "AthenaCharacter:CID_709_Athena_Commando_F_BandolierSlurp",
+    "AthenaCharacter:CID_710_Athena_Commando_M_FishheadSlurp"]
+};
+const standaloneMtxBundles = [slurpLegendsPack];
+
+// The Standalone section's V-Bucks offers on sale on the requesting build, as item shop offers (store/catalog.js offerJson).
+export function standaloneMtxOffers(now = new Date()) {
+  if (!hasStandaloneStorefront()) return [];
+  return standaloneMtxBundles.filter((offer) => onSale(offer, now) && hasCosmetics(offer)).map((offer) => {
+    const items = offer.cosmetics.map(lockerCosmeticId);
+    return {
+      offerId: offer.offerId,
+      templateId: items[0],
+      itemGrants: items.map((templateId) => ({ templateId, quantity: 1 })),
+      title: offer.title,
+      shownTitle: offer.title,
+      shortDescription: "Bundle",
+      description: offer.description ?? "",
+      currencyType: "MtxCurrency",
+      currencySubType: "",
+      price: offer.price,
+      bundleItems: items.map((templateId) => ({ templateId, price: 0 })),
+      dynamicBundle: false,
+      displayAssetPath: offer.displayAssetPath,
+      athena: true
+    };
+  });
+}
+
 // The FoundersPack storefront's offers for the account: the founder's packs on sale (5.0 and later), none without one.
 export function foundersOffers(accountId, profile0) {
   if (!accountId || Number(currentBuild()) < foundersSaleBuild) return [];
@@ -442,7 +529,7 @@ function catalogEntry(offer, accountId) {
     appStoreId: ["", appStoreIdOf(offer.offerId, accountId), "", "", "", "", "", ""],
     metaInfo: offer.metaInfo,
     displayAssetPath: offer.displayAssetPath,
-    itemGrants: [],
+    itemGrants: offer.showsGrants ? offer.cosmetics.map((templateId) => ({ templateId: lockerCosmeticId(templateId), quantity: 1 })) : [],
     requirements: offerRequirements(offer)
   };
 }
