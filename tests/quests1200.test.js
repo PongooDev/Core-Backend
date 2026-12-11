@@ -9,7 +9,7 @@ import { eventDaysOf } from "../src/events/fourteendays.js";
 import { athenaObjectiveStat, athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { addSeasonXp, advanceAthenaObjectives, athenaNeedsSetUp, athenaQuestLogin, grantAthenaQuest, punchCardTemplateId, recordMatchProgress, seasonRewardFunctions } from "../src/profiles/athena.js";
-import { configureChallenges, toggleQuestActiveState } from "../src/profiles/challenges.js";
+import { challengeSeasonBegin, configureChallenges, toggleQuestActiveState, weekPlan } from "../src/profiles/challenges.js";
 import { advanceObjective, claimQuest, skipTutorial } from "../src/profiles/progress.js";
 import { unlockRewardNode } from "../src/profiles/rewardgraphs.js";
 import { buyBattlePass, giveSeasonReward } from "../src/profiles/seasons.js";
@@ -316,6 +316,25 @@ test("12.10's Deadpool Week 2 comes with its quest: the event's days start at th
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+});
+
+// CoreV2 #1050: 12.10's lobby kept the Deadpool "!". Its computer lists, and marks seen, the Donut weeks up to the days since
+// the calendar's seasonBegin over 7, and the bang stays while a held week isn't seen; on the replay's first week Week 2,
+// given with its quest by day 12, wasn't listed. Season 12's clock stands at least on the build's release day too.
+test("12.10's Season 12 clock: the calendar's seasonBegin and the weeks stand at least on the build's release day", () => {
+  const now = new Date();
+  const replayDays = inBuild(v1200, () => eventDaysOf(season12)) ?? 0;
+  const days = (begin) => Math.floor((now.getTime() - Date.parse(begin)) / 86400000);
+  assert.equal(inBuild(v1200, () => days(challengeSeasonBegin(now))), replayDays, "12.00's is the replay's own");
+  inBuild("11883027", () => {
+    const seasonDays = days(challengeSeasonBegin(now));
+    assert.equal(seasonDays, Math.max(replayDays, 12));
+    assert.equal(seasonDays, eventDaysOf(season12), "the client's season days are the ones the Deadpool quests come by");
+    assert.ok(Math.floor(seasonDays / 7) >= 1, "the computer lists Week 2");
+    const plan = weekPlan(now);
+    assert.equal(plan.begin, challengeSeasonBegin(now));
+    assert.ok(plan.weeks[1].unlocked, "Week 2's missions (day 10) are out with 12.10");
+  });
 });
 
 // Core-Backend #511: Week 1 done gave nothing to see. QuestBundle_S12_Donut_W1's BundleCompletionRewards (CompletionCount 1)

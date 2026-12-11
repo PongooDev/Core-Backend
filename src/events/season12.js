@@ -19,11 +19,28 @@ import { activeEventFlags, lobbySeason12, season12 } from "./events.js";
 // instead (its extraction), so there the days are counted by the lobby's flag, from the same first day.
 const dayMs = 24 * 60 * 60 * 1000;
 
+const releaseDaysOf = (changelist) => {
+  const released = releasedOn(String(changelist));
+  return released === null ? -1 : Math.floor((released - season12FirstDay) / dayMs);
+};
+
 export function season12Day(now = new Date(), changelist = currentBuild(), flag = season12) {
   if (!activeEventFlags(changelist).includes(flag)) return null;
   const replayDays = Math.floor((seasonMoment(now, null, 12).getTime() - season12FirstDay) / dayMs);
-  const released = releasedOn(String(changelist));
-  const releaseDays = released === null ? -1 : Math.floor((released - season12FirstDay) / dayMs);
-  const days = Math.max(Number.isFinite(replayDays) ? replayDays : -1, releaseDays);
+  const days = Math.max(Number.isFinite(replayDays) ? replayDays : -1, releaseDaysOf(changelist));
+  return days >= 0 ? days : null;
+}
+
+// The day of Season 12 a build came out on (12.10's 12, 12.21's 33), for a build that counts Season 12's event days
+// (EventFlag.Season12 or EventFlag.LobbySeason12, season12Day), else null. The season's own clock, the calendar's
+// seasonBegin, stands at least there too (profiles/challenges.js replayDays), or the client and the backend count different
+// days: 12.10's Deadpool computer (UDonutChallengeScreen, 12.10 0x4C29B30) lists and marks seen only the Donut weeks up to
+// FloorToInt(days since seasonBegin / 7) (0x1871190: the server's now less FFortClientEventsState::SeasonBegin), while its
+// lobby bang (UFortBangCheckComponent_Donut, 0x19EAF10) stays up while any held week isn't seen (CoreV2 #1050's
+// "!": Week 2, given with its quest by day 12, unlisted on the replay's first week).
+export function season12ReleaseDays(changelist = currentBuild()) {
+  const flags = activeEventFlags(changelist);
+  if (!flags.includes(season12) && !flags.includes(lobbySeason12)) return null;
+  const days = releaseDaysOf(changelist);
   return days >= 0 ? days : null;
 }

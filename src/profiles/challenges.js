@@ -4,6 +4,7 @@ import { athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, getAthe
 import { log } from "../log.js";
 import { seasonHistoryStart, seasonMoment } from "../store/itemshop.js";
 import { eventDaysOf } from "../events/fourteendays.js";
+import { season12ReleaseDays } from "../events/season12.js";
 import { giveGiftBox } from "./giftboxes.js";
 import { findItem } from "./items.js";
 import { isOriginalOwner } from "./origins.js";
@@ -39,9 +40,14 @@ const heldSchedule = (profile, scheduleId) => heldOf(profile, "challengebundlesc
 const heldBundle = (profile, bundleId) => heldOf(profile, "challengebundle").find(([, item]) => idOf(item.templateId) === bundleId);
 
 // How many days into the season its replay is now, and the replay's day 1 (the client's unlock_epoch).
+// Season 12 stands at least on the build's own release day (events/season12.js season12ReleaseDays: 12.10's day 12), as
+// its Deadpool and Maya quests' days do, so the calendar's seasonBegin, which the client counts its weeks from, and the
+// weeks given agree with those quests (CoreV2 #1050). The replay's day 1 moves back whole days until the replay passes it.
 function replayDays(now) {
   const season = athenaSeason()?.seasonNumber ?? 1;
-  const into = seasonMoment(now, null, season).getTime() - seasonHistoryStart(season);
+  let into = seasonMoment(now, null, season).getTime() - seasonHistoryStart(season);
+  const released = season === 12 ? season12ReleaseDays() : null;
+  if (released !== null && Math.floor(into / dayMs) < released) into += (released - Math.floor(into / dayMs)) * dayMs;
   return { days: Math.max(0, Math.floor(into / dayMs)), epoch: new Date(now.getTime() - into).toISOString() };
 }
 
