@@ -1722,6 +1722,15 @@ const playlistTagOf = (playlistId) => playlistTags[playlistId] ?? ltmPlaylistTag
   ?? (eventTagOfPlaylist(playlistId) ? `athena.playlist.event.${eventTagOfPlaylist(playlistId)}` : "athena.playlist");
 const tagMatches = (tags, tag) => !tags || tags.toLowerCase().split(",").map((one) => one.trim())
   .every((wanted) => tag === wanted || tag.startsWith(`${wanted}.`));
+// CoreV2's report also names the match's own quest context (contextTags: the game mode's GameContextTags, which every
+// stat event of the match carries, CoreV2 #1079), and then a row counts when each of its context tags is one of them or a
+// parent of one, as the server's matcher has it (FGameplayTagContainer::HasAll). Two playlists can share an id: 12.21's
+// Operation: Dropzone (Playlist_Rumble_Op, Athena.Playlist.Spygames) and Team Rumble (Playlist_Respawn_24) are both 280, so
+// the id named Team Rumble's tag and Spy Games' win_match_operation and eliminate_players_operation never moved.
+const contextTagsOf = (contextTags) => (Array.isArray(contextTags)
+  ? contextTags.filter((one) => typeof one === "string" && one.trim()).slice(0, 200).map((one) => one.trim().toLowerCase()) : []);
+const contextMatches = (tags, context) => !tags || tags.toLowerCase().split(",").map((one) => one.trim()).filter(Boolean)
+  .every((wanted) => context.some((tag) => tag === wanted || tag.startsWith(`${wanted}.`)));
 
 const onlyPlayers = (tags) => (tags ?? "").split(",").map((one) => one.trim().toLowerCase()).filter(Boolean).join(",") === "homebase.class";
 // A Creative match (7.00+, Playlist_PlaygroundV2, whose context tag is Athena.Creative) has no place, so it reports no
@@ -1775,12 +1784,14 @@ function sideMatches(sourceTags, side) {
 // (UFortQuestManager::UpdateStatsForSingleMatchQuests, 3.0 0xED1EC0, before its progress is saved). The gameserver holds
 // theirs back the same way (CoreV2), and those counted from the match results here count only a match that reaches the
 // objective's count.
-export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null, maxTeamSize = null }) {
-  const tag = playlistTagOf(playlistId);
+export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null, maxTeamSize = null, contextTags = null }) {
+  const context = contextTagsOf(contextTags);
+  const tag = context.length ? null : playlistTagOf(playlistId);
+  const inContext = (row) => (context.length ? contextMatches(row.contextTags, context) : tagMatches(row.contextTags, tag));
   for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
     for (const objective of quest.objectives) {
       const row = countedFromResults(objective.stat) && athenaObjectiveStat(objective.stat);
-      if (!row || !tagMatches(row.contextTags, tag) || !sideMatches(row.sourceTags, side)) continue;
+      if (!row || !inContext(row) || !sideMatches(row.sourceTags, side)) continue;
       let count = row.type === "AthenaRank" ? (conditionMet(row.condition, { place, kills, squadFriends, maxTeamSize }) ? 1 : 0) : kills;
       if (quest.singleMatch && count < objective.count) count = 0;
       // A once-a-match challenge (oncePerMatch, bAthenaUpdateObjectiveOncePerMatch: 11.00's Quest_S11_W01a_07 "Eliminations

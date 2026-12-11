@@ -18,7 +18,7 @@ import { season4Flag } from "../src/events/season4flags.js";
 import { lteSpyGames, spyGamesStates } from "../src/events/spygames.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaSeason, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { addSeasonXp, athenaNeedsSetUp, athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
+import { addSeasonXp, athenaNeedsSetUp, athenaQuestLogin, recordMatchProgress, setUpAthena } from "../src/profiles/athena.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { eventStoreOffers, eventStorefront, weeklyStorefront } from "../src/store/eventstore.js";
@@ -155,6 +155,30 @@ test("12.21's quest login gives the Spy Games and Oro challenges in their days",
     const items = held(session);
     assert.ok(items.includes("challengebundleschedule:schedule_ltm_s12_spygames"));
     assert.ok(!items.includes("challengebundleschedule:season12_schedule_event_oro"), "Oro waits for 25 March");
+  }));
+});
+
+// CoreV2 #1079: Spy Games' "Win a match in Operation matches" (win_match_operation, AthenaRank "Athena.Rank == 1") and
+// "Eliminate Players in Operation matches" (eliminate_players_operation, Kill) ask for Athena.Playlist.Spygames, counted from
+// the match results. Operation: Dropzone's id is Team Rumble's (280), so they count by the context tags CoreV2 reports.
+test("12.21's Operation challenges count a Dropzone match by the report's context tags, not Team Rumble's shared id", () => {
+  const progress = (session) => {
+    const items = Object.values(session.profile("athena").profile.items);
+    const of = (templateId, name) => items.find((item) => lower(item.templateId) === templateId)?.attributes[`completion_${name}`] ?? 0;
+    return [of("quest:quest_operation_winmatch", "quest_operation_winmatch_obj"), of("quest:quest_operation_eliminateplayers", "quest_operation_eliminateplayers_obj")];
+  };
+  onReplay("2020-03-28T12:00:00Z", () => withSession(v1221, (session) => {
+    athenaQuestLogin(session);
+    recordMatchProgress(session, 280, { place: 1, kills: 3, maxTeamSize: 16 });
+    assert.deepEqual(progress(session), [0, 0], "the id alone is Team Rumble's");
+    recordMatchProgress(session, 280, { place: 1, kills: 2, maxTeamSize: 16, contextTags: ["Athena.Playlist.TeamRumble", "Athena.Playlist"] });
+    assert.deepEqual(progress(session), [0, 0], "a Team Rumble match");
+    recordMatchProgress(session, 280, { place: 2, kills: 4, maxTeamSize: 16, contextTags: ["Athena.Playlist.Spygames", "Athena.Playlist"] });
+    assert.deepEqual(progress(session), [0, 4], "a lost Dropzone match counts its eliminations");
+    recordMatchProgress(session, 280, { place: 1, kills: 1, maxTeamSize: 16, contextTags: ["Athena.Playlist.Spygames", "Athena.Playlist"] });
+    assert.deepEqual(progress(session), [1, 5], "and a won one the win");
+    recordMatchProgress(session, 24524, { place: 3, kills: 2, maxTeamSize: 4 });
+    assert.deepEqual(progress(session), [1, 7], "Knockout's own id is Spy Games'");
   }));
 });
 

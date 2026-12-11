@@ -47,7 +47,7 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   enteredWindowOf), both ids null when the playlist has no event for them. The gameserver hands them to the player's
 //   client (ClientNotifyMatchEntered), whose 9.40 and later scoring HUD shows only with them.
 // - recordresults: Core's (CoreV2's server; the 1.7.2 server reports nothing else), POST {playlistId, results:
-//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, accolades?}], countWins, matchId}, when a team is out of the match or has won: its
+//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, accolades?}], countWins, matchId, contextTags?}, when a team is out of the match or has won: its
 //   players' match, place, kills and time alive. 1.8 has neither winners nor recordwin (Core-Backend #81: no
 //   "battleroyale/recordwin" in its exe), so CoreV2 sends countWins: true from a build without it and a place 1 there
 //   is the win too; without countWins (1.7.2, or a CoreV2 from before) recordwin counts it, so a win isn't counted
@@ -386,7 +386,7 @@ export function battleRoyaleRoutes(context) {
         const before = progressOf(session);
         const squadFriends = squadFriendsOf(playlistId, results, result.accountId, place);
         recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends,
-          side: sideOf(result), maxTeamSize: teamsOfPlaylist(playlistId, currentBuild())?.maxTeamSize ?? null });
+          side: sideOf(result), maxTeamSize: teamsOfPlaylist(playlistId, currentBuild())?.maxTeamSize ?? null, contextTags: req.body?.contextTags });
         const supercharged = superchargedXpOf(session);
         // A once-a-day medal the account already has today (the First Match medal) gives nothing again.
         const onceADay = takeOutTodaysOnceADayAccolades(session, accolades);
