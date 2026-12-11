@@ -189,6 +189,17 @@ test("the weekly countdown runs to when the featured items next change, from the
 
     const cert = (await as("cert", backend.port, "GET", "/fortnite/api/calendar/v1/timeline", token)).body;
     assert.deepEqual(cert.channels["client-events"].states[0].state, {});
+
+    // 1.8's day ends with its catalog's expiration; 9.00 and later read the calendar's dailyStoreEnd (12.21
+    // GetDailyStoreEndDate), the shop's next rotation, and ask again by then.
+    assert.equal(events.states[0].state.dailyStoreEnd, undefined);
+    for (const [version, cl] of [["9.00", "6337466"], ["12.21", "12353830"]]) {
+      const later = (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline",
+        headers: { "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${cl} Windows/10`, Authorization: `bearer ${token}` } })).body;
+      const laterEvents = later.channels["client-events"];
+      assert.equal(laterEvents.states[0].state.dailyStoreEnd, nextRotation(new Date(later.currentTime)).toISOString(), version);
+      assert.ok(Date.parse(laterEvents.cacheExpire) <= Date.parse(laterEvents.states[0].state.dailyStoreEnd), version);
+    }
   } finally {
     backend.close();
   }

@@ -7,7 +7,7 @@ import { fiftyFifty, fiftyFiftyRegions } from "../../events/fiftyfifty.js";
 import { ltmEventFlags, ltmModes, nextLtmChange } from "../../events/ltms.js";
 import { regionCodes } from "../../matchmaking/regions.js";
 import { eventStoreEnds } from "../../store/eventstore.js";
-import { hasItemShop, seasonEnd, weeklyStoreEnd } from "../../store/itemshop.js";
+import { hasItemShop, nextRotation, seasonEnd, weeklyStoreEnd } from "../../store/itemshop.js";
 import { hasSeasonShop } from "../../store/seasonshop.js";
 import { athenaChallengeSchedules, athenaSeason } from "../../gamedata/athena.js";
 import { challengeSeasonBegin, weekPlan } from "../../profiles/challenges.js";
@@ -103,6 +103,12 @@ import { fortnitemaresActiveUntil, lilKevinActiveUntil } from "../../events/fort
 // WDK, warning, Countdown, R0, LoadSequence, WD0 to WD2 and SP: events/icestorm.js).
 export const calendarCacheMinutes = 60;
 const seasonalEventManagerBuild = 3790078;
+// From 9.00 (CL-6337466; 7.10's exe has no such member, 7.20-8.51 weren't checked) the client-events state also holds
+// DailyStoreEnd, Epic's end of the item shop's day: 12.21's UFortDirectAcquisitionWidgetBase::GetDailyStoreEndDate (exec
+// 0xFFFF8009627639A0 -> 0xFFFF800962289DC0 -> 0xFFFF80095F8570D0, image base 0xFFFF80095D730000) reads it (+0x180) and,
+// without one, counts to the next UTC midnight (0xFFFF80095E743820). The shop changes at the admin's rotation hour
+// (store/itemshop.js nextRotation), so it is sent, and the calendar is good no later than then for the next day's.
+const dailyStoreEndBuild = 6337466;
 
 // Core's: the calendar's revision, which changes whenever the admin panel changes what the timeline serves (the events
 // config, the rocket launch among it, the Seasonal Events switch and the LTM queues and their original dates). A
@@ -131,6 +137,7 @@ export function calendarRoutes({ tokens, settings }) {
   router.get("/fortnite/api/calendar/v1/timeline", requireAuth(tokens), (req, res) => {
     const now = new Date();
     const weeklyEnd = hasItemShop() ? weeklyStoreEnd(now) : undefined;
+    const dailyEnd = hasItemShop() && Number(currentBuild()) >= dailyStoreEndBuild ? nextRotation(now) : undefined;
     const season = athenaSeason();
     const seasonEnds = hasSeasonShop() || season ? seasonEnd(now) : undefined;
     const stwEnds = eventStoreEnds(now);
@@ -166,7 +173,7 @@ export function calendarRoutes({ tokens, settings }) {
       winterfestStates(now), loveAndWarStates(now), goldLodge1150States(now), spyGamesStates(now), oroStates(now),
       earthquakesStates(now), s8HeatStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
-    const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,
+    const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, dailyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,
       seasonEnds?.getTime() ?? Infinity, ltmChange?.getTime() ?? Infinity, challengeChange?.getTime() ?? Infinity, ...Object.values(stwEnds).map((end) => end.getTime()))).toISOString();
     const seasonal = Number(currentBuild()) >= seasonalEventManagerBuild;
     const flags = activeEventFlags();
@@ -195,6 +202,7 @@ export function calendarRoutes({ tokens, settings }) {
       ...(seasonBegin ? { seasonBegin } : {}),
       ...(seasonEnds ? { seasonEnd: seasonEnds.toISOString() } : {}),
       ...(weeklyEnd ? { weeklyStoreEnd: weeklyEnd.toISOString() } : {}),
+      ...(dailyEnd ? { dailyStoreEnd: dailyEnd.toISOString() } : {}),
       ...Object.fromEntries(Object.entries(stwEnds).map(([name, end]) => [name, end.toISOString()]))
     };
     const validFrom = "2017-01-01T00:00:00.000Z";
