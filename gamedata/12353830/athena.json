@@ -65600,12 +65600,128 @@
   },
   "playerPerks": {
     "PlayerTech:ptid_spyteam_01": {
+      "levelCaps": [
+        {
+          "eventFlag": "",
+          "levelCap": 10
+        },
+        {
+          "eventFlag": "EventFlag.LTE_TechRelease_12.20_HF",
+          "levelCap": 18
+        }
+      ],
       "maxLevel": 46,
-      "name": "GHOST"
+      "name": "GHOST",
+      "secondaryXpSource": "Accolade.Metadata.SecondaryXp.Faction",
+      "xpToNextLevel": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
     },
     "PlayerTech:ptid_spyteam_02": {
+      "levelCaps": [
+        {
+          "eventFlag": "",
+          "levelCap": 10
+        },
+        {
+          "eventFlag": "EventFlag.LTE_TechRelease_12.20_HF",
+          "levelCap": 18
+        }
+      ],
       "maxLevel": 46,
-      "name": "SHADOW"
+      "name": "SHADOW",
+      "secondaryXpSource": "Accolade.Metadata.SecondaryXp.Faction",
+      "xpToNextLevel": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ]
     }
   },
   "quests": {

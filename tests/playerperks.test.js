@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { athenaPlayerPerks } from "../src/gamedata/athena.js";
+import { addFactionXp, playerPerksNeedSettling, settlePlayerPerks } from "../src/profiles/playerperks.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // 12.20's Spy Games factions (Core-Backend #518): the athena profile holds the build's two PlayerTech items, whose level 1
@@ -58,5 +64,34 @@ test("12.21's athena gets both faction items at level 1, unseen, no faction; cho
     assert.equal(factionItems((await athena("QueryProfile")).profile).length, 2, "the profile keeps them");
   } finally {
     backend.close();
+  }
+});
+
+// A match's faction XP (CoreV2's recordresults accolades' secondaryXp): the chosen faction's item levels on
+// Athena_Season12_Intel (5 XP a level) up to LevelCaps' 10 (the 18 cap's EventFlag.LTE_TechRelease_12.20_HF isn't served).
+test("12.21's faction XP levels the chosen faction, five XP a level, up to level 10", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-perks-"));
+  try {
+    inBuild(v1221, () => {
+      const session = openSession(createProfileStore(dir), "a1221000000000000000000000000001");
+      const tracker = session.profile("athena");
+      if (playerPerksNeedSettling(tracker.profile)) settlePlayerPerks(tracker);
+      const faction = (suffix) => Object.entries(tracker.profile.items).find(([, item]) => item.templateId.toLowerCase().endsWith(suffix));
+      const win = (count) => ({ templateId: "Accolades:AccoladeID_CobaltRoundWin", count, medal: false,
+        secondaryXp: [{ type: "Accolade.Metadata.SecondaryXp.Faction", xp: 1 }] });
+      assert.equal(addFactionXp(session, [win(3)]), 0, "no faction chosen: nothing");
+      const [shadowId] = faction("_02");
+      tracker.setItemAttribute(shadowId, "favorite", 1);
+      assert.equal(addFactionXp(session, [win(3), { templateId: "Accolades:x", count: 9, medal: false }]), 3);
+      assert.deepEqual([faction("_02")[1].attributes.level, faction("_02")[1].attributes.xp, faction("_02")[1].attributes.earned_xp], [1, 3, 3]);
+      assert.equal(addFactionXp(session, [win(4)]), 4);
+      assert.deepEqual([faction("_02")[1].attributes.level, faction("_02")[1].attributes.xp, faction("_02")[1].attributes.previous_level], [2, 2, 1]);
+      addFactionXp(session, [win(500)]);
+      assert.equal(faction("_02")[1].attributes.level, 10, "LevelCaps' 10");
+      assert.equal(faction("_01")[1].attributes.level, 1, "the other faction keeps its level");
+      assert.equal(addFactionXp(session, [{ ...win(2), secondaryXp: [{ type: "Accolade.Metadata.SecondaryXp.Other", xp: 1 }] }]), 0);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

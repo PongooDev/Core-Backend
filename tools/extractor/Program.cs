@@ -196,6 +196,25 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
             ["maxLevel"] = perksProperties?["MaxLevel"]?.GetValue<int>() ?? 0
         };
         if (perksProperties?["DisplayName"]?["SourceString"]?.GetValue<string>() is { Length: > 0 } perksName) perks["name"] = perksName;
+        // The faction's levelling: the accolades' secondary XP of SecondaryXpSource's type (Accolade.Metadata.SecondaryXp.
+        // Faction), the XpCurve table's XpToNextLevel by level (Athena_Season12_Intel), and LevelCaps (a cap with no
+        // EventFlag always holds, one with a flag while the flag is on).
+        if (perksProperties?["SecondaryXpSource"]?["TagName"]?.GetValue<string>() is { Length: > 0 } secondaryXpSource) perks["secondaryXpSource"] = secondaryXpSource;
+        if (perksProperties?["XpCurve"] is JsonObject xpCurveReference && provider.TryLoadPackage(PackageFile(xpCurveReference), out var xpCurvePackage)
+            && xpCurvePackage.GetExports().FirstOrDefault(e => e.ExportType == "DataTable") is { } xpCurveTable)
+        {
+            perks["xpToNextLevel"] = (JsonNode.Parse(JsonConvert.SerializeObject(xpCurveTable))!["Rows"]?.AsObject() ?? new JsonObject())
+                .Select(row => (Level: row.Value?["Level"]?.GetValue<int>() ?? 0, Xp: row.Value?["XpToNextLevel"]?.GetValue<int>() ?? 0))
+                .Where(row => row.Level > 0).OrderBy(row => row.Level).Select(row => row.Xp).ToList();
+        }
+        if (perksProperties?["LevelCaps"] is JsonArray levelCaps)
+        {
+            perks["levelCaps"] = levelCaps.Select(cap => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["eventFlag"] = cap?["EventFlag"]?.GetValue<string>() ?? "",
+                ["levelCap"] = cap?["LevelCap"]?.GetValue<int>() ?? 0
+            }).ToList();
+        }
         playerPerks[perksTemplateId] = perks;
     }
     var profile = ItemClasses.ProfileType(export.ExportType, changelist);

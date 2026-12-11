@@ -1,3 +1,4 @@
+import { activeEventFlags } from "../events/events.js";
 import { athenaPlayerPerks } from "../gamedata/athena.js";
 
 // 12.20's Spy Games factions (Core-Backend #518): the athena profile's two faction items of the build's data
@@ -10,8 +11,9 @@ import { athenaPlayerPerks } from "../gamedata/athena.js";
 //   is unseen; the faction is the favorite one, which the faction choice and Swap set with SetItemFavoriteStatus;
 // - in a match, AFortAthenaMutator_Infiltration::GetAvailablePerksForPlayer wants both items and the favorite's faction.
 // Epic's profiles held both from Update v12.20 on; the grant itself is a best guess (none of the client's requests asks for
-// them), so Core gives the missing ones at athena setup, unseen and with no faction chosen. Faction XP (earned_xp, the
-// accolades' Accolade.Metadata.SecondaryXp.Faction) isn't counted, so levels past 1 aren't reached.
+// them), so Core gives the missing ones at athena setup, unseen and with no faction chosen. A match's faction XP levels the
+// chosen faction's item (addFactionXp below), and the gameserver hands its round the tech up to that level (12.21
+// UFortControllerComponent_PerkSystem::CacheRoundStartInfo reads the favorite item's level).
 const missingPlayerPerks = (profile) => {
   const held = new Set(Object.values(profile.items).map((item) => String(item.templateId).toLowerCase()));
   return Object.keys(athenaPlayerPerks()).filter((templateId) => !held.has(templateId.toLowerCase()));
@@ -24,4 +26,42 @@ export function settlePlayerPerks(tracker) {
     tracker.addItem(templateId, { templateId, attributes: { level: 1, xp: 0, earned_xp: 0, previous_level: 1, item_seen: 0, favorite: 0 },
       quantity: 1 });
   }
+}
+
+// A match's faction XP (Spy Games): its accolades' secondaryXp of the faction's SecondaryXpSource type (Accolade.Metadata.
+// SecondaryXp.Faction, 1 per accolade: the round wins, eliminations and intel the match gave), each times its count, go to
+// the chosen faction's item, as the match's end did on Epic's MCP. It levels on its XpCurve (Athena_Season12_Intel, 5 XP a
+// level) up to the highest LevelCap that holds: one with no EventFlag always, one with a flag while the build serves it
+// (EventFlag.LTE_TechRelease_12.20_HF, 18, isn't served, so 10). earned_xp is the faction's XP over all its levels, xp the
+// XP into its level (UFortAccountItem's XP) and previous_level the level before the match (the tech screen's new-tech
+// reveal); best guesses from the item's attributes, no client request names them. Returns the XP given.
+export function addFactionXp(session, accolades) {
+  const factions = athenaPlayerPerks();
+  if (!Object.keys(factions).length || !Array.isArray(accolades)) return 0;
+  const tracker = session.profile("athena");
+  const [itemId, item] = Object.entries(tracker.profile.items).find(([, entry]) => entry.attributes?.favorite
+    && factions[Object.keys(factions).find((templateId) => templateId.toLowerCase() === String(entry.templateId).toLowerCase())]) ?? [];
+  if (!itemId) return 0;
+  const faction = factions[Object.keys(factions).find((templateId) => templateId.toLowerCase() === item.templateId.toLowerCase())];
+  const gained = accolades.reduce((sum, accolade) => sum + (Array.isArray(accolade?.secondaryXp) ? accolade.secondaryXp : [])
+    .filter((entry) => entry?.type === faction.secondaryXpSource && Number.isInteger(entry.xp) && entry.xp > 0)
+    .reduce((xp, entry) => xp + entry.xp * Math.max(Number(accolade.count) || 0, 0), 0), 0);
+  if (!(gained > 0) || !faction.secondaryXpSource) return 0;
+  const flags = new Set(activeEventFlags().map((flag) => flag.toLowerCase()));
+  const caps = (faction.levelCaps ?? []).filter(({ eventFlag }) => !eventFlag || flags.has(eventFlag.toLowerCase())).map(({ levelCap }) => levelCap);
+  const top = Math.min(caps.length ? Math.max(...caps) : faction.maxLevel, faction.maxLevel || Number.MAX_SAFE_INTEGER);
+  const curve = faction.xpToNextLevel ?? [];
+  const { attributes } = item;
+  const before = Math.max(Number(attributes.level) || 1, 1);
+  let level = before;
+  let xp = (Number(attributes.xp) || 0) + gained;
+  while (level < top && curve[level - 1] > 0 && xp >= curve[level - 1]) {
+    xp -= curve[level - 1];
+    level += 1;
+  }
+  tracker.setItemAttribute(itemId, "earned_xp", (Number(attributes.earned_xp) || 0) + gained);
+  tracker.setItemAttribute(itemId, "xp", xp);
+  tracker.setItemAttribute(itemId, "previous_level", before);
+  if (level !== before) tracker.setItemAttribute(itemId, "level", level);
+  return gained;
 }

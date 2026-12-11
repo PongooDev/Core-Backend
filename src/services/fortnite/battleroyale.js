@@ -16,6 +16,7 @@ import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
 import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, superchargeXp,
   umbrellaTypeOf } from "../../profiles/athena.js";
+import { addFactionXp } from "../../profiles/playerperks.js";
 import { lootEntry } from "../../profiles/items.js";
 import { boostedMatchXp, inProfileSeason, matchXpBoosts, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
 import { grant } from "../../profiles/progress.js";
@@ -77,7 +78,7 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 
 // From 11.00 (Chapter 2) a result also has the match's XP events, as Epic's server sent them in EndBattleRoyaleGame
 // (TotalXPAccum and Medals): accoladeXp, the XP its accolades gave in the match (the XP component's TotalXpEarned), and
-// accolades, [{templateId, count, medal, oncePerDay?, xp?}] (PlayerAccolades; medal for EFortAccoladeType::Medal; oncePerDay
+// accolades, [{templateId, count, medal, oncePerDay?, xp?, secondaryXp?: [{type, xp}]}] (PlayerAccolades; medal for EFortAccoladeType::Medal; oncePerDay
 // and the accolade's xp for bOnlyAllowOncePerDay, which a second match the same day doesn't give). That XP is the match's
 // season XP in place of Core's placement, kills and time formula (Chapter 2 has no other match XP), and its medals punch
 // the daily punch card (profiles/athena.js punchMedals), whose XP is added on top. The end-of-match screen lists them as
@@ -394,6 +395,9 @@ export function battleRoyaleRoutes(context) {
         // 1.11's Battle Pass adds its match XP boost, and its friend boost when the squad held a friend (profiles/seasons.js).
         const punchCard = punchMedals(session, onceADay.accolades);
         if (punchCard.punched.length) log("Battle Royale", `${result.accountId} punched ${punchCard.punched.join(", ")} on the daily punch card: ${punchCard.xp} XP, ${punchCard.restedXp} rested XP`);
+        // 12.20+'s Spy Games: the accolades' faction XP levels the chosen faction (profiles/playerperks.js).
+        const factionXp = addFactionXp(session, onceADay.accolades);
+        if (factionXp) log("Battle Royale", `${result.accountId} earned ${factionXp} faction XP`);
         // 11.00's Supercharged XP (profiles/athena.js superchargeXp) boosts the match's XP, then the medals', from what the
         // match began with.
         const [matchBonus, medalBonus] = superchargeXp(session, [earnedXp, punchCard.xp], supercharged);
