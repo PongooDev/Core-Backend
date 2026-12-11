@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eventCard, eventSchedules } from "../src/admin/eventschedules.js";
 import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
@@ -16,7 +19,10 @@ import { hasLtm, ltmOn, ltms } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { winterfestFlagsNow, winterfestStates } from "../src/events/winterfest2019.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
-import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
+import { athenaChallengeSchedules, athenaCosmetics, athenaObjectiveStat, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
+import { grantAthenaQuest, recordMatchProgress } from "../src/profiles/athena.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { trackChanges } from "../src/profiles/changes.js";
 import { rewardKeysLeft, settleRewardGraphs } from "../src/profiles/rewardgraphs.js";
@@ -275,4 +281,36 @@ test("11.31's loot tables still have the lightsabers at weight 0, so they get 11
   assert.equal(rows("2019-12-20T12:00:00Z", season11()).length, 8);
   assert.deepEqual(rows("2019-12-20T12:00:00Z", season11())[0], ["WorldList.AthenaLoot.Weapon.Shotgun.24", 0.016]);
   assert.deepEqual(rows("2019-12-20T12:00:00Z", season11({ galileo1130: { mode: "off" } })), []);
+});
+
+// 11.30 to 11.50's data was extracted before the extractor read the tag containers that replaced the rows' tag strings in
+// 11.30, so every objective stat row had lost its tags: "Eliminate opponents" (killingblow_athena_player, which the
+// gameserver holds back for the match's results) was counted by nobody, and a duo win completed the solo, squad and Team
+// Rumble wins too (Core-Backend #520, #529). The rows' tags are the neighbouring extractions' (11.21's, else 12.00's).
+test("11.30 to 11.50's objective stat rows keep their tags: Eliminate opponents counts from the results, a duo win only the duo's", () => {
+  for (const build of [v1130, v1131, "11039906", "11265652"]) {
+    const row = inBuild(build, () => athenaObjectiveStat("killingblow_athena_player"));
+    assert.deepEqual([row?.type, row?.sourceTags, row?.targetTags, row?.contextTags], ["Kill", "Homebase.Class", "Homebase.Class", "Athena.Playlist"], build);
+    assert.equal(inBuild(build, () => athenaObjectiveStat("win_athena_solo"))?.contextTags, "Athena.Playlist.Solo", build);
+  }
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-q1131-"));
+  try {
+    inBuild(v1131, () => {
+      const session = openSession(createProfileStore(dir), "a1131000000000000000000000000520");
+      const athena = session.profile("athena");
+      const stretch = grantAthenaQuest(athena, "quest_s11_stretchgoals_elim_03");
+      const daily = grantAthenaQuest(athena, "quest_s11_daily_elim");
+      const soloWin = grantAthenaQuest(athena, "feat_season11_winsolos");
+      const duoWin = grantAthenaQuest(athena, "feat_season11_winduos");
+      recordMatchProgress(session, 10, { place: 1, kills: 4, maxTeamSize: 2 });
+      recordMatchProgress(session, 10, { place: 7, kills: 3, maxTeamSize: 2 });
+      const attributes = (id) => athena.profile.items[id].attributes;
+      assert.equal(attributes(stretch).completion_quest_s11_stretchgoals_elim_03, 7);
+      assert.equal(attributes(daily).completion_quest_s11_daily_elim, 5);
+      assert.equal(attributes(duoWin).completion_feat_s11_winduos, 1);
+      assert.equal(attributes(soloWin).completion_feat_s11_winsolos ?? 0, 0);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });
