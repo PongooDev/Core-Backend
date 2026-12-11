@@ -111,6 +111,7 @@ export const playlistImagesBuild = 4039451;
 // Season 11's 11BR_Launch_ModeTiles_*. LawinServer's copy (playlistinformation lastModified 2019-10-29) and its forks
 // (Revival-Backend's per-season copies are the same page) still name BR_LobbyTileArt for the three. No copy or capture
 // names a tile for the Arena's Playlist_ShowdownAlt_Solo or _Duos either, so its tile keeps the default picture.
+// Season 8's default-mode tiles were found later (Core-Backend #531, below): MarvelcoCode/Playlist-fn-images, Season8.
 export const playlistInformationBuild = 4352937;
 
 // The tiles are the backend's own files (PongooDev/CoreV2#1017, owner's call 2026-12-08), not Epic's CDN: each is Epic's file
@@ -420,6 +421,17 @@ const epicPlaylistImagesFrom710 = {
   Playlist_WW_Squads: wildWest14DaysTile
 };
 const playlistImages710Build = 4667333;
+// Season 8's default modes (8.00, CL-5203069, to 8.51, CL-6165369; Core-Backend #531): the Season 8 Solo, Duos and Squads tiles
+// (512x512 PNG: Master Key; Peely and Blackheart; Fishstick, Luxe, Hybrid and Sentinel) from MarvelcoCode/Playlist-fn-images,
+// folder Season8 (owner's OK 2026-12-11; fetched 2026-12-11). The repo names them solo, duos and squads.png, not Epic's names
+// (none of Epic's page copies or the Wayback captures name them, #453), so they are kept as Season8_<mode>-512x512-<SHA-1>.png.
+// The folder has no Arena tile, so Playlist_ShowdownAlt_* keep the default picture. Season 9's own Solo replaces Solo from 9.00.
+const epicPlaylistImagesSeason8 = {
+  Playlist_DefaultSolo: `${tiles}/Season8_Solo-512x512-c7c9951dbfdbc8989e72909b9c99275629189752.png`,
+  Playlist_DefaultDuo: `${tiles}/Season8_Duos-512x512-17c41e014e886327640544e36882342fc1d5bec4.png`,
+  Playlist_DefaultSquad: `${tiles}/Season8_Squads-512x512-4d7584836e4acbb1c47501e7ae3480947a565b45.png`
+};
+const playlistImages800Build = 5203069;
 // Season 9's default Solo (9.00, CL-6337466, to 9.41): its 09BR_Launch_ModeTiles_Solo (above, #478). Season X's own
 // replace it from 10.00.
 const epicPlaylistImagesSeason9 = {
@@ -536,6 +548,8 @@ export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   ?? (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages900Build ? epicPlaylistImagesSeason9[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages800Build && changelistOf(changelist) < playlistImages900Build
+    ? epicPlaylistImagesSeason8[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName] ?? null;
 
 // The border Epic's page gave a playlist's tile (playlistinformation special_border, 5.40 on): The Getaway's High Stakes one.

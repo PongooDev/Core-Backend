@@ -386,6 +386,10 @@ const tileFrom1000Of = { Playlist_DefaultSolo: "10BR_Launch_ModeTiles_Solo", Pla
 // Chapter 2 Season 1's from 11.00 (CL-9562734, both CLs): the page of 7 December 2019 (the only capture after the season began).
 const tileFrom1100Of = { Playlist_DefaultSolo: "11BR_Launch_ModeTiles_Solo", Playlist_DefaultDuo: "11BR_Launch_ModeTiles_Duos", Playlist_DefaultSquad: "11BR_Launch_ModeTiles_Squad" };
 // Season 9's launch Solo tile from 9.00 (CL-6337466) to 9.41 (#478).
+// Season 8's default-mode tiles from 8.00 (CL-5203069) to 8.51 (#531, MarvelcoCode/Playlist-fn-images Season8).
+const tileSeason8Of = { Playlist_DefaultSolo: "Season8_Solo-512x512-c7c9951dbfdbc8989e72909b9c99275629189752.png",
+  Playlist_DefaultDuo: "Season8_Duos-512x512-17c41e014e886327640544e36882342fc1d5bec4.png",
+  Playlist_DefaultSquad: "Season8_Squads-512x512-4d7584836e4acbb1c47501e7ae3480947a565b45.png" };
 const season9SoloTile = epicTile("playlistinformation/09BR_Launch_ModeTiles_Solo-1024x512-c1a38086e8c8f154d656da1f2c779f68c6191c5e.jpg");
 // Chapter 2 Season 2's page from 12.00 (CL-11556442) on: its default modes, Trios, Season 11's reruns and the featured Creative islands.
 const tileFrom1200Of = new Set(["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad", "Playlist_Trios", "Playlist_Blitz_Solo",
@@ -400,6 +404,7 @@ const expectedTile = (name, build) => (Number(build) >= 11556442 && tileFrom1200
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 6337466 && name === "Playlist_DefaultSolo" ? season9SoloTile : undefined)
+  ?? (Number(build) >= 5203069 && Number(build) < 6337466 && tileSeason8Of[name] ? `/content/api/playlist-images/${tileSeason8Of[name]}` : undefined)
   ?? (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name];
 // No tile of Epic's: Sky Supply and Impact never ran, 6.10's glider redeploy defaults no page names, the tournaments' playlists
 // take their tile from tournamentinformation, and 7.30's Party at Pleasant Park's only tile on Epic's pages is a later event's.
@@ -425,8 +430,27 @@ test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and
     const byName = new Map(playlistInformationFor(build).playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
     assert.equal(byName.get("Playlist_DefaultSolo"), season9SoloTile, `${build} page`);
   }
-  assert.match(epicPlaylistImageOf("Playlist_DefaultSolo", "6165369"), /BR_LobbyTileArt_Solo/, "8.51 keeps BR_LobbyTileArt");
+  assert.match(epicPlaylistImageOf("Playlist_DefaultSolo", "6165369"), /Season8_Solo/, "8.51 keeps Season 8's");
   assert.match(epicPlaylistImageOf("Playlist_DefaultSolo", "7658179"), /10BR_Launch_ModeTiles_Solo/, "10.00 has Season X's");
+});
+
+test("Season 8 (8.00 to 8.51) shows its own Solo, Duos and Squads tiles; Arena keeps the default; 7.40 and 9.x unchanged (Core-Backend #531)", () => {
+  for (const build of ["5203069", "5625478", "5793395", "6005771", "6058028", "6165369"]) {
+    const byName = new Map(playlistInformationFor(build).playlist_info.playlists.map((entry) => [entry.playlist_name, entry.image]));
+    for (const [name, file] of Object.entries(tileSeason8Of)) {
+      assert.equal(epicPlaylistImageOf(name, build), `/content/api/playlist-images/${file}`, `${build} ${name}`);
+      assert.equal(byName.get(name), `/content/api/playlist-images/${file}`, `${build} ${name} page`);
+    }
+    assert.equal(epicPlaylistImageOf("Playlist_ShowdownAlt_Solo", build), null, `${build} Arena Solo`);
+    assert.equal(epicPlaylistImageOf("Playlist_ShowdownAlt_Duos", build), null, `${build} Arena Duos`);
+  }
+  for (const name of ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad"]) {
+    assert.match(epicPlaylistImageOf(name, "5046157"), /BR_LobbyTileArt_/, `7.40 ${name}`);
+    assert.match(epicPlaylistImageOf(name), /BR_LobbyTileArt_/, `admin panel ${name}`);
+  }
+  assert.equal(epicPlaylistImageOf("Playlist_DefaultSolo", "6337466"), season9SoloTile, "9.00 Solo is Season 9's");
+  assert.match(epicPlaylistImageOf("Playlist_DefaultDuo", "6337466"), /BR_LobbyTileArt_Duo/, "9.00 Duos as before");
+  assert.match(epicPlaylistImageOf("Playlist_DefaultSquad", "7609292"), /BR_LobbyTileArt_Squad/, "9.41 Squads as before");
 });
 
 test("11.00's default modes (both CLs) show Chapter 2's tiles, Season X's stay on 10.x", () => {
