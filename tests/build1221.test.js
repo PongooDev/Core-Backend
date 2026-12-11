@@ -16,9 +16,9 @@ import { ltms } from "../src/events/ltms.js";
 import { lteOro, oroFlagsNow, oroStates } from "../src/events/oro.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { lteSpyGames, spyGamesStates } from "../src/events/spygames.js";
-import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
+import { athenaChallengeSchedules, athenaCosmetics, athenaSeason, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { athenaQuestLogin } from "../src/profiles/athena.js";
+import { addSeasonXp, athenaNeedsSetUp, athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { eventStoreOffers, eventStorefront, weeklyStorefront } from "../src/store/eventstore.js";
@@ -260,5 +260,42 @@ test("UpgradeItemBulk levels an item to the level asked for at once, or changes 
     assert.equal((await find("AccountResource:heroxp"))[1].quantity, 500);
   } finally {
     backend.close();
+  }
+});
+
+// Core-Backend #530: Season 12's level is the season's, but 12.00's curve (level 4: 80,000 XP) isn't 12.10's and 12.21's
+// (level 4: 40,000), so 12.00's level 4 with 50,475 XP read "-10,475 xp to level 5" on 12.21. 12.21 moves it on, by its curve.
+test("12.21 levels on the XP a 12.00 season level holds past 12.21's bar; 12.00 reads it as it was", () => {
+  const v1200 = "11556442";
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1221-"));
+  const accountId = "a1221000000000000000000000000530";
+  const stats = (session) => session.profile("athena").profile.stats.attributes;
+  try {
+    const store = createProfileStore(dir);
+    const xpTo = (build, level) => inBuild(build, () => seasonLevels().find((entry) => entry.level === level).xpTotal);
+    assert.equal(xpTo(v1200, 5) - xpTo(v1200, 4), 80000);
+    assert.equal(xpTo(v1221, 5) - xpTo(v1221, 4), 40000);
+    inBuild(v1200, () => {
+      const session = openSession(store, accountId);
+      setUpAthena(session);
+      addSeasonXp(session, xpTo(v1200, 4) + 50475);
+      assert.deepEqual([stats(session).level, stats(session).xp], [4, 50475]);
+      assert.equal(athenaNeedsSetUp(session.profile("athena").profile), false, "12.00's own bar holds it");
+      session.commit();
+    });
+    inBuild(v1221, () => {
+      const session = openSession(store, accountId);
+      // The profile is set up as it opens (profiles/setup.js), so the level has moved on already.
+      assert.deepEqual([stats(session).level, stats(session).xp, stats(session).book_level, stats(session).book_xp], [5, 10475, 5, 10475]);
+      assert.equal(athenaNeedsSetUp(session.profile("athena").profile), false);
+      session.commit();
+    });
+    inBuild(v1200, () => {
+      const session = openSession(store, accountId);
+      setUpAthena(session);
+      assert.deepEqual([stats(session).level, stats(session).xp], [5, 10475], "12.00 keeps the level 12.21 reached");
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

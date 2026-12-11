@@ -348,7 +348,8 @@ export function athenaNeedsSetUp(profile, settings = {}) {
     || seasonNeedsSwitch(profile) || danceSlotsNeedSettling(profile) || randomSlotsNeedSettling(profile) || heldGiftBoxes(profile).length > 0
     || itemsMissingVariants(profile).length > 0 || missingVariantTokens(profile, givenVariantTokens(profile)).length > 0
     || missingVariantTokens(profile, originalOwnerTokens(profile)).length > 0 || cosmeticLockerNeedsSettling(profile)
-    || unheldVariantTokens(profile, earnedVariantTokens(profile)).length > 0 || playerPerksNeedSettling(profile);
+    || unheldVariantTokens(profile, earnedVariantTokens(profile)).length > 0 || playerPerksNeedSettling(profile)
+    || seasonLevelNeedsSettling(profile);
 }
 
 // The style tokens the challenges collected (Claimed) and the season's tiers reached have given, for their items
@@ -500,6 +501,7 @@ export function setUpAthena(session) {
     tracker.setStat(slots[slot][1], defaultItemId(profile, slot));
   }
   if (seasonNeedsSwitch(profile)) switchSeason(session);
+  if (seasonLevelNeedsSettling(profile)) settleSeasonLevel(session);
   if (danceSlotsNeedSettling(profile)) settleDanceSlots(tracker);
   if (wrapSlotsNeedSettling(profile)) settleWrapSlots(tracker);
   if (randomSlotsNeedSettling(profile)) settleRandomSlots(tracker);
@@ -911,14 +913,18 @@ export function equipCustomization(session, slotName, itemToSlot, indexWithinSlo
 // XP past the last level's bar is dropped. In Season 2 each level reached gives its Battle Stars, and they the Battle
 // Pass's tiers (settleSeasonRewards).
 export function addSeasonXp(session, amount) {
+  if (!seasonLevels().length || !(amount > 0)) return;
+  const gained = Math.floor(amount);
+  applySeasonLevel(session, seasonLevelOf(session.profile("athena").profile.stats.attributes, gained), gained);
+}
+
+// The level and the XP into it that the profile's level and xp, plus amount, come to on the build's SeasonXpCurve.
+function seasonLevelOf(attributes, amount = 0) {
   const levels = seasonLevels();
-  if (!levels.length || !(amount > 0)) return;
-  const tracker = session.profile("athena");
-  const { attributes } = tracker.profile.stats;
   const last = levels[levels.length - 1];
   const top = maxSeasonLevel();
   let level = Math.min(Math.max(1, attributes.level ?? 1), top);
-  let xp = (attributes.xp ?? 0) + Math.floor(amount);
+  let xp = (attributes.xp ?? 0) + amount;
   for (let row = levels.find((entry) => entry.level === level); row && level < top && xp >= row.xpToNextLevel;
     row = levels.find((entry) => entry.level === level)) {
     xp -= row.xpToNextLevel;
@@ -928,6 +934,27 @@ export function addSeasonXp(session, amount) {
   if (athenaSeason()) {
     if (level >= top) xp = 0;
   } else if (level === last.level) xp = Math.min(xp, last.xpToNextLevel);
+  return { level, xp };
+}
+
+// Builds of one season can level it on different curves, and the profile is the season's, whichever build last added
+// to it: 12.00's (CL-11556442) Athena_Season12 curve takes 80,000 XP at level 4, 12.10's and 12.21's 40,000, so a level
+// 4 with 50,475 XP from 12.00 read on 12.21 as "-10,475 XP to level 5" until XP was added again (Core-Backend #530).
+// The build's own curve moves the level on with the XP it holds, as the next XP Epic's service added would have.
+export function seasonLevelNeedsSettling(profile) {
+  if (!namesAthenaBuild() || profileSeason(profile) !== seasonNumber() || !seasonLevels().length) return false;
+  const { attributes } = profile.stats;
+  return seasonLevelOf(attributes).level > (attributes.level ?? 1);
+}
+function settleSeasonLevel(session) {
+  const { attributes } = session.profile("athena").profile.stats;
+  log("Battle Royale", `${session.accountId}: season level ${attributes.level ?? 1} holds ${attributes.xp ?? 0} XP, past this build's bar for it`);
+  applySeasonLevel(session, seasonLevelOf(attributes));
+}
+
+function applySeasonLevel(session, { level, xp }, gained = 0) {
+  const tracker = session.profile("athena");
+  const { attributes } = tracker.profile.stats;
   if (attributes.xp !== xp) tracker.setStat("xp", xp);
   if (attributes.level !== level) {
     log("Battle Royale", `${session.accountId} reached season level ${level}`);
@@ -936,7 +963,7 @@ export function addSeasonXp(session, amount) {
   const accountLevel = accountLevelOf(tracker.profile, level);
   if (attributes.accountLevel !== accountLevel) tracker.setStat("accountLevel", accountLevel);
   settleXpOnlyBook(tracker);
-  gainedXpObjectives(session, Math.floor(amount));
+  if (gained > 0) gainedXpObjectives(session, gained);
   settleChaseRewards(session);
   settleSeasonRewards(session, seasonFunctions);
   settleLevelObjectives(session);
