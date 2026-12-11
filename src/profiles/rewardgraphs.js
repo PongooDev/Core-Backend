@@ -201,8 +201,13 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
 // the item's active styles) and previews them, and the locker and the match loadout read those same variants; nothing else
 // in the client sends them for Maya, so the service set the item's active styles from the state. 🟡 That last step is
 // read from the client's flow, not from Epic's service. A node's style must be owned (each node is bRequiredOwnership: the
-// tier's .0 node is the outfit's default style, the others come from UnlockRewardNode with the tier's key), else the
-// request is refused; the colour entries are kept in player_state only (Maya has no colour channel).
+// tier's .0 node is the outfit's default style, the others come from UnlockRewardNode with the tier's key) to be set or
+// kept; the colour entries are kept in player_state only (Maya has no colour channel).
+// The screen lets the player try on a style not opened yet, and the leave (12.21 CL-12353830, IDB
+// 0xFFFF8009623D6D40, called by 0xFFFF8009623DF300 with no ownership test either) lists that tried-on node with the rest,
+// then reloads the picks from the outfit's styles, dropping the try-on. 🟡 So Epic's service can't have refused the whole
+// save for it (every try-on would end in an error, Core-Backend #536 "ERG.Node.Tier02.2's style Emissive3 isn't owned");
+// Core skips a node whose style isn't owned: its channel keeps its style and the node stays out of player_state.
 // The screen opens without the outfit too (the graph is SeasonGrantsToEveryone's, Maya the Battle Pass's tier 1), and
 // 0x7FF6935C5B70 lists the picked nodes with no ownership test, so a player without the Battle Pass leaving it sends the
 // ten .0 nodes (CoreV2 #1002, "ERG.Node.Tier01.0's style Color.014 isn't owned"). A default style needs no unlock, so it
@@ -217,27 +222,39 @@ export function setRewardGraphConfig(session, graphItemId, state) {
   const tokens = athenaVariantTokens() ?? {};
   const tokenOf = (templateId) => tokens[Object.keys(tokens).find((id) => id.toLowerCase() === String(templateId).toLowerCase())];
   const picks = new Map();
+  const kept = [];
+  const skipped = [];
   for (const entry of state) {
     const node = graph.nodes.find((candidate) => candidate.node.toLowerCase() === entry.toLowerCase());
     if (!node) {
-      if (/^[^:]+:[0-9A-Fa-f]{8}$/.test(entry)) continue;
-      throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `${entry} isn't a node of ${item.templateId}`, [entry]);
+      if (!/^[^:]+:[0-9A-Fa-f]{8}$/.test(entry)) {
+        throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `${entry} isn't a node of ${item.templateId}`, [entry]);
+      }
+      kept.push(entry);
+      continue;
     }
+    const styles = [];
+    let owned = true;
     for (const reward of node.rewards) {
       const token = tokenOf(reward.templateId);
       if (!token) continue;
       const cosmeticId = heldItemId(tracker.profile, token.cosmetic);
-      const owned = defaultVariants(token.cosmetic).some((channel) => channel.channel === token.channel && channel.owned.includes(token.variant))
-        || (cosmeticId && ownsTokenStyle(tracker.profile, token));
-      if (!owned) {
-        throw new McpError("errors.com.epicgames.fortnite.item_consumption_failed", `${node.node}'s style ${token.variant} isn't owned`, [node.node]);
-      }
-      if (!cosmeticId) continue;
+      owned &&= defaultVariants(token.cosmetic).some((channel) => channel.channel === token.channel && channel.owned.includes(token.variant))
+        || Boolean(cosmeticId && ownsTokenStyle(tracker.profile, token));
+      if (cosmeticId) styles.push([cosmeticId, { channel: token.channel, active: token.variant }]);
+    }
+    if (!owned) {
+      skipped.push(node.node);
+      continue;
+    }
+    kept.push(entry);
+    for (const [cosmeticId, update] of styles) {
       if (!picks.has(cosmeticId)) picks.set(cosmeticId, []);
-      picks.get(cosmeticId).push({ channel: token.channel, active: token.variant });
+      picks.get(cosmeticId).push(update);
     }
   }
-  tracker.setItemAttribute(itemId, "player_state", [...state]);
+  tracker.setItemAttribute(itemId, "player_state", kept);
   for (const [cosmeticId, updates] of picks) applyVariantUpdates(session, cosmeticId, updates);
-  log("Battle Royale", `${session.accountId} set ${item.templateId}'s picks: ${state.join(", ") || "none"}`);
+  log("Battle Royale", `${session.accountId} set ${item.templateId}'s picks: ${kept.join(", ") || "none"}`
+    + (skipped.length ? ` (not owned, left out: ${skipped.join(", ")})` : ""));
 }

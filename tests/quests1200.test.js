@@ -427,11 +427,17 @@ test("12.00's Maya: SetRewardGraphConfig keeps the picks in player_state and on 
     assert.equal(active("Hair"), "Color.014");
     run("SetRewardGraphConfig", { state: picks, rewardGraphId: graphId });
     assert.equal(active("Hair"), "Color.016");
-    // A style whose node wasn't opened (the tier's key is spent) is refused and changes nothing.
-    assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier01.1", ...picks.slice(1)], rewardGraphId: graphId }), /isn't owned/);
-    assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier02.3"], rewardGraphId: graphId }), /isn't owned/);
-    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, picks);
+    // Core-Backend #536: a style tried on but not opened (the tier's key is spent) is left out, its channel keeps its style,
+    // and the rest of the save goes through.
+    run("SetRewardGraphConfig", { state: ["ERG.Node.Tier01.1", ...picks.slice(1)], rewardGraphId: graphId });
+    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, picks.slice(1));
     assert.equal(active("Hair"), "Color.016");
+    run("SetRewardGraphConfig", { state: picks, rewardGraphId: graphId });
+    const tried = ["ERG.Node.Tier01.2", "ERG.Node.Tier02.2", "ERG.Node.Tier02.3", ...picks.slice(2)];
+    run("SetRewardGraphConfig", { state: tried, rewardGraphId: graphId });
+    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, ["ERG.Node.Tier01.2", ...picks.slice(2)]);
+    assert.equal(active("Hair"), "Color.016");
+    assert.equal(active("Emissive"), "Emissive1", "an unopened Emissive style isn't set");
     assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier99.0"], rewardGraphId: graphId }), /isn't a node/);
     assert.throws(() => run("SetRewardGraphConfig", { state: [], rewardGraphId: "nope" }), /No reward graph/);
   });
@@ -439,7 +445,7 @@ test("12.00's Maya: SetRewardGraphConfig keeps the picks in player_state and on 
 
 // CoreV2 #1002: the screen opens without the Battle Pass too, and leaving it sends the ten tiers' .0 nodes (her default
 // styles), which were refused as "ERG.Node.Tier01.0's style Color.014 isn't owned".
-test("12.00's Maya without the pass: her default picks are kept, an unopened style is still refused", () => {
+test("12.00's Maya without the pass: her default picks are kept, an unopened style is left out", () => {
   withSession((session) => {
     athenaQuestLogin(session);
     const run = (command, body) => clientCommands[command]({ req: { body }, session, profileId: "athena" });
@@ -448,8 +454,8 @@ test("12.00's Maya without the pass: her default picks are kept, an unopened sty
     const defaults = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"].map((tier) => `ERG.Node.Tier${tier}.0`);
     run("SetRewardGraphConfig", { state: defaults, rewardGraphId: graphId });
     assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, defaults);
-    assert.throws(() => run("SetRewardGraphConfig", { state: ["ERG.Node.Tier01.1"], rewardGraphId: graphId }), /isn't owned/);
-    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, defaults);
+    run("SetRewardGraphConfig", { state: ["ERG.Node.Tier01.1", ...defaults.slice(1)], rewardGraphId: graphId });
+    assert.deepEqual(held(session, "AthenaRewardGraph:s12_heroselections")[1].attributes.player_state, defaults.slice(1));
   });
 });
 
