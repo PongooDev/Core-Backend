@@ -501,6 +501,10 @@ export const season4FlagGroups = [
   { id: "spyGames1221", name: "Battle Royale: Spy Games (12.21)", flags: [
     flag("LTE_SpyGames", [b1221, b1221], "The Spy Games challenges (Schedule_LTM_S12_SpyGames: win, deal damage and eliminate players in an Operation; from 17 March 2020 to the season's end)")
   ] },
+  // 12.21's faction level cap (events/events.js techRelease1220): served by the build, off by its switch (the cap stays 10).
+  { id: "techRelease1221", name: "Battle Royale: Spy Games faction levels 11 to 18 (12.21)", flags: [
+    flag("LTE_TechRelease_12.20_HF", [b1221, b1221], "Spy Games faction levels 11 to 18 (PTID_SpyTeam_01 and _02's LevelCaps: 10, or 18 under CalendarEvent_FactionLTM_MaxLevel); Update v12.20's hotfix")
+  ] },
   { id: "oro1221", name: "Battle Royale: Awaken Oro (12.21)", flags: [
     flag("LTE_Oro", [b1221, b1221], "The Oro challenges (Season12_Schedule_Event_Oro: the Gilded Crowbar wrap at two, Oro's Gilded Crowbar pickaxe at all of them; from 25 to 31 March 2020)")
   ] },

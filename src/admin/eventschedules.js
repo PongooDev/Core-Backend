@@ -470,6 +470,10 @@ export const eventCards = [
   { id: "xpCoins1130", kind: "build", seasons: [11], name: "XP coins (Battle Royale)", builds: "11.30 – 11.50", ranges: [[10708866, 11265652]],
     about: "Update v11.30's XP coins: 64 coins on the island (Apollo_ItemCollect), each its own quest of Season11_Schedule_Event_CoinCollect, collected by touching it for its XP. Without the flag each coin removes itself as the match starts. On for all of 11.30 to 11.50, as Epic had them to the season's end.",
     flags: ["EventFlag.LTE_CoinCollectXP", "CalendarEvent_Season11_CoinCollectXP"] },
+  // 12.21's faction level cap (events/events.js techRelease1220).
+  { id: "techRelease1221", kind: "build", seasons: [12], name: "Spy Games faction levels 11 to 18 (Battle Royale)", builds: "12.21", ranges: [[12353830, 12353830]],
+    about: "Update v12.20's hotfix that raised the Spy Games factions' level cap (GHOST and SHADOW, PTID_SpyTeam_01 and _02's LevelCaps) from 10 to 18, as Epic had it on all of 12.21; the data holds tech for levels 1 to 18. Off, the factions stop at level 10.",
+    flags: ["EventFlag.LTE_TechRelease_12.20_HF", "CalendarEvent_FactionLTM_MaxLevel"] },
   // 11.40's Misfit Toys (events/misfittoys.js), kept by 11.50.
   { id: "misfitToys", kind: "build", seasons: [11], name: "Misfit Toys (Save the World)", builds: "11.40 – 11.50", ranges: [[11039906, 11265652]],
     about: "Update v11.40's Misfit Toys: help Homebase quell the misfit toy uprising, seven quests on the quest map's two Misfit Toys pages from Day Of The Living Ted (S11_RescueHero_Quest_H1) to S11_ReactiveFetch_Quest_H7, each opening the next, played in any mission. They pay Snowflake Tickets and Gold, and the sixth the Legendary toy Outlander Jilly Teacup. On from 14 January 2020 on Season 11's replay, beside Holly Jolly Ransom.",

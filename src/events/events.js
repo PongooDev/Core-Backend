@@ -836,6 +836,12 @@ export const lteSpyGames = "EventFlag.LTE_SpyGames";
 // 12.21's Awaken Oro (events/oro.js): Season12_Schedule_Event_Oro's CalendarEventTag (QuestBundle_S12_Oro, Oro's Gilded
 // Crowbar pickaxe and wrap), new in 12.21's paks.
 export const lteOro = "EventFlag.LTE_Oro";
+// 12.21's faction level cap (CL-12353830): PTID_SpyTeam_01 and _02's LevelCaps are 10, or 18 (CalendarEvent_FactionLTM_MaxLevel,
+// EventFlag.LTE_TechRelease_12.20_HF) while that event runs; their PlayerPerkLevels hold perks for levels 1 to 18 only. The "_HF" is
+// Update v12.20's (17 March 2020) hotfix that opened levels 11 to 18, so it is on all of 12.21 (12.20's build isn't supported).
+export const techRelease1220 = "TechRelease1220";
+export const lteTechRelease1220HF = "EventFlag.LTE_TechRelease_12.20_HF";
+export const factionLtmMaxLevelCalendarEvent = "CalendarEvent_FactionLTM_MaxLevel";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -1143,6 +1149,9 @@ const events = [
   // 12.21's paks drop EventFlag.Season12 (its flag scan): Season12_Donut_Schedule and BundleSchedule_Styles_Paperdoll name
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
   { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1221 },
+  // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
+  { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
+  { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },

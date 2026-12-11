@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
+import { activeEventFlags, configureEvents, factionLtmMaxLevelCalendarEvent, lteTechRelease1220HF } from "../src/events/events.js";
 import { athenaPlayerPerks } from "../src/gamedata/athena.js";
 import { addFactionXp, playerPerksNeedSettling, settlePlayerPerks } from "../src/profiles/playerperks.js";
 import { openSession } from "../src/profiles/session.js";
@@ -68,8 +69,8 @@ test("12.21's athena gets both faction items at level 1, unseen, no faction; cho
 });
 
 // A match's faction XP (CoreV2's recordresults accolades' secondaryXp): the chosen faction's item levels on
-// Athena_Season12_Intel (5 XP a level) up to LevelCaps' 10 (the 18 cap's EventFlag.LTE_TechRelease_12.20_HF isn't served).
-test("12.21's faction XP levels the chosen faction, five XP a level, up to level 10", () => {
+// Athena_Season12_Intel (5 XP a level) up to LevelCaps' 10, or 18 while EventFlag.LTE_TechRelease_12.20_HF is served (12.21 serves it).
+test("12.21's faction XP levels the chosen faction, five XP a level, up to level 18", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-perks-"));
   try {
     inBuild(v1221, () => {
@@ -87,11 +88,35 @@ test("12.21's faction XP levels the chosen faction, five XP a level, up to level
       assert.equal(addFactionXp(session, [win(4)]), 4);
       assert.deepEqual([faction("_02")[1].attributes.level, faction("_02")[1].attributes.xp, faction("_02")[1].attributes.previous_level], [2, 2, 1]);
       addFactionXp(session, [win(500)]);
-      assert.equal(faction("_02")[1].attributes.level, 10, "LevelCaps' 10");
+      assert.equal(faction("_02")[1].attributes.level, 18, "LevelCaps' 18 under EventFlag.LTE_TechRelease_12.20_HF");
       assert.equal(faction("_01")[1].attributes.level, 1, "the other faction keeps its level");
       assert.equal(addFactionXp(session, [{ ...win(2), secondaryXp: [{ type: "Accolade.Metadata.SecondaryXp.Other", xp: 1 }] }]), 0);
     });
   } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+// 12.21 serves the cap's flag and calendar event (Update v12.20's hotfix); the admin switch takes it off, so the cap is 10.
+test("12.21 serves EventFlag.LTE_TechRelease_12.20_HF; 12.10 doesn't; off, the faction stops at level 10", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-perks-"));
+  try {
+    assert.deepEqual([lteTechRelease1220HF, factionLtmMaxLevelCalendarEvent].filter((flag) => activeEventFlags(v1221).includes(flag)),
+      [lteTechRelease1220HF, factionLtmMaxLevelCalendarEvent]);
+    assert.ok(!activeEventFlags(v1210).includes(lteTechRelease1220HF));
+    configureEvents({ mode: "auto", season4Flags: { overrides: { [lteTechRelease1220HF]: "off" } } });
+    inBuild(v1221, () => {
+      const session = openSession(createProfileStore(dir), "a1221000000000000000000000000002");
+      const tracker = session.profile("athena");
+      if (playerPerksNeedSettling(tracker.profile)) settlePlayerPerks(tracker);
+      const [id, item] = Object.entries(tracker.profile.items).find(([, entry]) => entry.templateId.toLowerCase().endsWith("_01"));
+      tracker.setItemAttribute(id, "favorite", 1);
+      addFactionXp(session, [{ templateId: "Accolades:AccoladeID_CobaltRoundWin", count: 500, medal: false,
+        secondaryXp: [{ type: "Accolade.Metadata.SecondaryXp.Faction", xp: 1 }] }]);
+      assert.equal(item.attributes.level, 10);
+    });
+  } finally {
+    configureEvents(undefined);
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

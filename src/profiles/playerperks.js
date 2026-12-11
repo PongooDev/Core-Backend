@@ -32,7 +32,7 @@ export function settlePlayerPerks(tracker) {
 // SecondaryXp.Faction, 1 per accolade: the round wins, eliminations and intel the match gave), each times its count, go to
 // the chosen faction's item, as the match's end did on Epic's MCP. It levels on its XpCurve (Athena_Season12_Intel, 5 XP a
 // level) up to the highest LevelCap that holds: one with no EventFlag always, one with a flag while the build serves it
-// (EventFlag.LTE_TechRelease_12.20_HF, 18, isn't served, so 10). earned_xp is the faction's XP over all its levels, xp the
+// (EventFlag.LTE_TechRelease_12.20_HF, 18, is served on all of 12.21, events/events.js). earned_xp is the faction's XP over all its levels, xp the
 // XP into its level (UFortAccountItem's XP) and previous_level the level before the match (the tech screen's new-tech
 // reveal); best guesses from the item's attributes, no client request names them. Returns the XP given.
 export function addFactionXp(session, accolades) {
