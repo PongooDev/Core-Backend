@@ -19,22 +19,35 @@ const missingPlayerPerks = (profile) => {
   return Object.keys(athenaPlayerPerks()).filter((templateId) => !held.has(templateId.toLowerCase()));
 };
 
-export const playerPerksNeedSettling = (profile) => missingPlayerPerks(profile).length > 0;
+// Held faction items whose earned_xp isn't the XP into their level (998b41c8 to this change stored the faction's XP over
+// all its levels there): by item id, the value it should hold.
+const misreadEarnedXp = (profile) => {
+  const factions = new Set(Object.keys(athenaPlayerPerks()).map((templateId) => templateId.toLowerCase()));
+  return Object.entries(profile.items).filter(([, item]) => factions.has(String(item.templateId).toLowerCase())
+    && (Number(item.attributes?.earned_xp) || 0) !== (Number(item.attributes?.xp) || 0))
+    .map(([itemId, item]) => [itemId, Number(item.attributes?.xp) || 0]);
+};
+
+export const playerPerksNeedSettling = (profile) => missingPlayerPerks(profile).length > 0 || misreadEarnedXp(profile).length > 0;
 
 export function settlePlayerPerks(tracker) {
   for (const templateId of missingPlayerPerks(tracker.profile)) {
     tracker.addItem(templateId, { templateId, attributes: { level: 1, xp: 0, earned_xp: 0, previous_level: 1, item_seen: 0, favorite: 0 },
       quantity: 1 });
   }
+  for (const [itemId, xp] of misreadEarnedXp(tracker.profile)) tracker.setItemAttribute(itemId, "earned_xp", xp);
 }
 
 // A match's faction XP (Spy Games): its accolades' secondaryXp of the faction's SecondaryXpSource type (Accolade.Metadata.
 // SecondaryXp.Faction, 1 per accolade: the round wins, eliminations and intel the match gave), each times its count, go to
 // the chosen faction's item, as the match's end did on Epic's MCP. It levels on its XpCurve (Athena_Season12_Intel, 5 XP a
 // level) up to the highest LevelCap that holds: one with no EventFlag always, one with a flag while the build serves it
-// (EventFlag.LTE_TechRelease_12.20_HF, 18, is served on all of 12.21, events/events.js). earned_xp is the faction's XP over all its levels, xp the
-// XP into its level (UFortAccountItem's XP) and previous_level the level before the match (the tech screen's new-tech
-// reveal); best guesses from the item's attributes, no client request names them. Returns the XP given.
+// (EventFlag.LTE_TechRelease_12.20_HF, 18, is served on all of 12.21, events/events.js). earned_xp (UFortPlayerPerksItem
+// +0xE8) is the XP into the item's level, what is left after the levels it paid for (CoreV2 #1100): 12.21's client reads it
+// so, the tech screen's next tier filling earned_xp / XpToNextLevel(level) (0xffff8009623c7eb0) and
+// UFortControllerComponent_PerkSystem::CacheRoundStartInfo costing each next level as the curve's sum less earned_xp
+// (0xffff80095f15a750). xp (UFortAccountItem's XP) holds the same; previous_level is the level before the match (the tech
+// screen's new-tech reveal), a best guess, no client request names it. Returns the XP given.
 export function addFactionXp(session, accolades) {
   const factions = athenaPlayerPerks();
   if (!Object.keys(factions).length || !Array.isArray(accolades)) return 0;
@@ -59,7 +72,7 @@ export function addFactionXp(session, accolades) {
     xp -= curve[level - 1];
     level += 1;
   }
-  tracker.setItemAttribute(itemId, "earned_xp", (Number(attributes.earned_xp) || 0) + gained);
+  tracker.setItemAttribute(itemId, "earned_xp", xp);
   tracker.setItemAttribute(itemId, "xp", xp);
   tracker.setItemAttribute(itemId, "previous_level", before);
   if (level !== before) tracker.setItemAttribute(itemId, "level", level);

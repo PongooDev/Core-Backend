@@ -87,10 +87,44 @@ test("12.21's faction XP levels the chosen faction, five XP a level, up to level
       assert.deepEqual([faction("_02")[1].attributes.level, faction("_02")[1].attributes.xp, faction("_02")[1].attributes.earned_xp], [1, 3, 3]);
       assert.equal(addFactionXp(session, [win(4)]), 4);
       assert.deepEqual([faction("_02")[1].attributes.level, faction("_02")[1].attributes.xp, faction("_02")[1].attributes.previous_level], [2, 2, 1]);
+      assert.equal(faction("_02")[1].attributes.earned_xp, 2, "earned_xp is what is left into level 2, not the 7 earned (CoreV2 #1100)");
+      // CoreV2 #1100's match: 3 XP into level 1, 3 more: level 2 with 1 towards level 3.
+      const [ghostId] = faction("_01");
+      tracker.setItemAttribute(shadowId, "favorite", 0);
+      tracker.setItemAttribute(ghostId, "favorite", 1);
+      addFactionXp(session, [win(3)]);
+      addFactionXp(session, [win(1), { ...win(1), templateId: "Accolades:AccoladeId_SearchSupplyDrop_Infiltration" }, { ...win(1), templateId: "Accolades:AccoladeID_InfiltrationWin" }]);
+      assert.deepEqual(["level", "xp", "earned_xp", "previous_level"].map((key) => faction("_01")[1].attributes[key]), [2, 1, 1, 1]);
+      tracker.setItemAttribute(ghostId, "favorite", 0);
+      tracker.setItemAttribute(shadowId, "favorite", 1);
       addFactionXp(session, [win(500)]);
       assert.equal(faction("_02")[1].attributes.level, 18, "LevelCaps' 18 under EventFlag.LTE_TechRelease_12.20_HF");
-      assert.equal(faction("_01")[1].attributes.level, 1, "the other faction keeps its level");
+      assert.equal(faction("_01")[1].attributes.level, 2, "the other faction keeps its level");
       assert.equal(addFactionXp(session, [{ ...win(2), secondaryXp: [{ type: "Accolade.Metadata.SecondaryXp.Other", xp: 1 }] }]), 0);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+// A faction item saved with earned_xp over all its levels (998b41c8's) is settled to the XP into its level, which the
+// tech screen and CacheRoundStartInfo read (CoreV2 #1100).
+test("12.21's athena settles a faction item's earned_xp to the XP into its level", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-perks-"));
+  try {
+    inBuild(v1221, () => {
+      const session = openSession(createProfileStore(dir), "a1221000000000000000000000000003");
+      const tracker = session.profile("athena");
+      settlePlayerPerks(tracker);
+      assert.equal(playerPerksNeedSettling(tracker.profile), false);
+      const [id, item] = Object.entries(tracker.profile.items).find(([, entry]) => entry.templateId.toLowerCase().endsWith("_01"));
+      tracker.setItemAttribute(id, "level", 2);
+      tracker.setItemAttribute(id, "xp", 1);
+      tracker.setItemAttribute(id, "earned_xp", 6);
+      assert.equal(playerPerksNeedSettling(tracker.profile), true);
+      settlePlayerPerks(tracker);
+      assert.deepEqual([item.attributes.level, item.attributes.xp, item.attributes.earned_xp], [2, 1, 1]);
+      assert.equal(playerPerksNeedSettling(tracker.profile), false);
     });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
