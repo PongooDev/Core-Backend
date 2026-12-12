@@ -7,7 +7,8 @@ import { hasLtm, ltmFrontEndPlaylists } from "../src/events/ltms.js";
 import { arenaEvents, arenaMatchPoints, arenaPlayerOf, arenaSeasonOf, arenaTicket, arenaTournamentInformation, createArenaStore, hasArena,
   seasonXDivisionHype } from "../src/tournaments/arena.js";
 import { enteredWindowOf, eventsDownload } from "../src/tournaments/eventsservice.js";
-import { createTournamentStore } from "../src/tournaments/store.js";
+import { epicSeasonEvents } from "../src/tournaments/epicseason.js";
+import { createTournamentStore, runningWindowOf } from "../src/tournaments/store.js";
 import { dedicatedServerToken, post, startBackend, userLogin } from "./helpers.js";
 
 // Chapter 2 Season 1's Arena (Core-Backend #479, tournaments/arena.js): 11.00 (both CLs) serves Solo and Squads with their
@@ -111,11 +112,16 @@ test("a tournament's match window is the running window of the playlist's event"
   try {
     const tournaments = createTournamentStore(dataDir);
     const event = tournaments.create({ name: "Solo Cup", playlist: "tournamentS10Solo" });
-    const entered = enteredWindowOf("ann", 58082, v1040, new Date(), tournaments);
+    // Season X's own weekly events (epicseason.js) run on these playlists at set hours and are listed before the admin's;
+    // test at an hour none of them runs.
+    let now = new Date(Date.now() + 60000);
+    const epicRunning = (playlistId, at) => epicSeasonEvents(v1040, at, tournaments).some((own) => own.playlistId === playlistId && runningWindowOf(own, at));
+    while (epicRunning(58082, now) || epicRunning(58083, now)) now = new Date(now.getTime() + 3600000);
+    const entered = enteredWindowOf("ann", 58082, v1040, now, tournaments);
     assert.equal(entered.eventId, event.id);
     assert.equal(entered.eventWindowId, event.id);
     assert.ok(entered.placementTiers.length > 0);
-    assert.equal(enteredWindowOf("ann", 58083, v1040, new Date(), tournaments), null);
+    assert.equal(enteredWindowOf("ann", 58083, v1040, now, tournaments), null);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
