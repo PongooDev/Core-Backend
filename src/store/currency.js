@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { releasedOn } from "../builds/detect.js";
 import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
+import { athenaDisplayAssets } from "../gamedata/athena.js";
+import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
 import { foundersEditionOf, foundersEditions, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
@@ -443,7 +445,7 @@ const onSale = (offer, now) => {
     return started && (window.until === undefined || moment < window.until);
   });
 };
-export const isOffered = (offer, profile0, now = new Date()) => onSale(offer, now)
+export const isOffered = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
   && hasCosmetics(offer)
   && (!offer.foundersEdition || Number(currentBuild()) >= foundersSaleBuild)
   && !offerBlocked(offer, profile0);
@@ -463,13 +465,14 @@ export function offerBlocked(offer, profile0) {
 export function currencyOffers(accountId, profile0, now = new Date()) {
   if (!hasCurrencyStore() || !accountId) return [];
   return realMoneyOffers.filter((offer) => !offer.foundersEdition && !(hasStandaloneStorefront() && isStarterKitsOffer(offer)) && isOffered(offer, profile0, now))
-    .map((offer) => catalogEntry(offer, accountId));
+    .map((offer) => catalogEntry(shownOffer(offer, now), accountId));
 }
 
 // The BRStarterKits storefront's real-money offers for the account, on a build with the item shop's Limited Time Offers section.
 export function starterKitsOffers(accountId, profile0, now = new Date()) {
   if (!hasStandaloneStorefront() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => isStarterKitsOffer(offer) && isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
+  return realMoneyOffers.filter((offer) => isStarterKitsOffer(offer) && isOffered(offer, profile0, now))
+    .map((offer) => catalogEntry(shownOffer(offer, now), accountId));
 }
 
 // The Limited Time Offers section's offers priced in V-Bucks (BRStarterKits), bought as the item shop's (PurchaseCatalogEntry, an athena offer). The Slurp
@@ -496,7 +499,8 @@ const starterKitsMtxBundles = [slurpLegendsPack];
 // The Limited Time Offers section's V-Bucks offers on sale on the requesting build, as item shop offers (store/catalog.js offerJson).
 export function starterKitsMtxOffers(now = new Date()) {
   if (!hasStandaloneStorefront()) return [];
-  return starterKitsMtxBundles.filter((offer) => onSale(offer, now) && hasCosmetics(offer)).map((offer) => {
+  return starterKitsMtxBundles.filter((offer) => (onSale(offer, now) || extraPackOffered(offer)) && hasCosmetics(offer)).map((shown) => {
+    const offer = shownOffer(shown, now);
     const items = offer.cosmetics.map(lockerCosmeticId);
     return {
       offerId: offer.offerId,
@@ -516,6 +520,56 @@ export function starterKitsMtxOffers(now = new Date()) {
     };
   });
 }
+
+// Extra packs (Core-Backend #563): the host can offer a season's packs and bundles on later builds than Epic sold them on
+// (DionVF's ask: Season 8's Laguna Pack on 12.21), each switched on in the admin panel (settings.extraPacks, { offerId: true }),
+// all off by default. 🟡 Core's own feature: Epic only ever sold a pack in its own windows. A pack switched on is offered past
+// its windows only where the build can show and give it:
+// - on a build of its own season or later (and from its firstBuild), never on an older one;
+// - when every cosmetic it grants is in that build's game data (lockerCosmeticId, the build's athena cosmetics);
+// - when its display asset is in that build's data (athenaDisplayAssets, the extractor's FortMtxOfferData index). A bundle's
+//   own asset (DA_Featured_<name>_Bundle) is matched to no cosmetic, so no build's data indexes it: such a pack takes its lead
+//   cosmetic's featured display asset from the build's data instead, the art Core's Season 3 to 8 packs use. Without one, or
+//   with no display asset at all (the Bassassin Challenge Pack), it lists its cosmetics as the Bassassin's does in its own
+//   season, which only the 11.20+ Limited Time Offers tile can show: the Store tab before 11.20 leaves such a pack out.
+// It goes to the same storefront and is bought and given as in its own season (catalogEntry, grantRealMoneyOffer, or the item
+// shop's PurchaseCatalogEntry for a V-Bucks bundle).
+let extraPacksSetting = () => ({});
+export const configureExtraPacks = (get) => {
+  extraPacksSetting = get;
+};
+// Every pack the panel can switch on: the seasons' real-money packs and bundles with cosmetics, and the V-Bucks bundles.
+export const extraPacks = () => [...realMoneyOffers.filter((offer) => offer.season && offer.cosmetics), ...starterKitsMtxBundles];
+const extraPackOn = (offer) => extraPacksSetting()?.[offer.offerId] === true;
+const displayAssetPaths = perBuild(() => new Set(Object.values(athenaDisplayAssets()).filter(Boolean).map((assetPath) => assetPath.toLowerCase())));
+const hasDisplayAsset = (assetPath) => displayAssetPaths().has(assetPath.toLowerCase());
+const cosmeticDisplayAsset = (templateId) => {
+  const id = lockerCosmeticId(templateId)?.toLowerCase();
+  const found = id && Object.entries(athenaDisplayAssets()).find(([key, assetPath]) => assetPath && key.toLowerCase() === id);
+  return found ? found[1] : undefined;
+};
+// The art the requesting build shows the pack with ({displayAssetPath, showsGrants}), or null when its data lacks the pack's own
+// asset that the pack's own season's data has.
+function extraPackArt(offer) {
+  if (!offer.displayAssetPath) return { displayAssetPath: "", showsGrants: true };
+  // Its own season's builds show it as they do in its windows.
+  if (seasonNumber() === offer.season || hasDisplayAsset(offer.displayAssetPath)) return { displayAssetPath: offer.displayAssetPath };
+  if (inBuild(buildOfSeason(offer.season), () => hasDisplayAsset(offer.displayAssetPath))) return null;
+  const lead = cosmeticDisplayAsset(offer.cosmetics[0]);
+  if (lead) return { displayAssetPath: lead };
+  // The Store tab's packs (FMtxPackage, before 11.20) always have a display asset; only the item shop's Limited Time Offers
+  // tile (ItemShopOfferRMT_C) can show one without, from its grants.
+  return hasStandaloneStorefront() ? { displayAssetPath: "", showsGrants: true } : null;
+}
+// Whether the requesting build can offer the pack as an extra one, whatever the panel's switch.
+// Read from the build's data alone (hasCurrencyStore rather than namesAthenaBuild), so the admin panel's list can ask it too.
+const extraPackFits = (offer) => Boolean(offer.season && offer.cosmetics) && hasCurrencyStore() && seasonNumber() >= offer.season
+  && !(offer.firstBuild && Number(currentBuild()) < offer.firstBuild) && hasCosmetics(offer) && extraPackArt(offer) !== null;
+const extraPackOffered = (offer) => extraPackOn(offer) && extraPackFits(offer);
+// The offer as the requesting build lists it: an extra pack with the art its data has.
+const shownOffer = (offer, now) => (onSale(offer, now) || !extraPackOffered(offer) ? offer : { ...offer, ...extraPackArt(offer) });
+// The changelists of the given ones where the pack can be offered as an extra pack (the admin panel's list).
+export const extraPackBuilds = (offer, changelists) => changelists.filter((changelist) => inBuild(String(changelist), () => extraPackFits(offer)));
 
 // The FoundersPack storefront's offers for the account: the founder's packs on sale (5.0 and later), none without one.
 export function foundersOffers(accountId, profile0) {

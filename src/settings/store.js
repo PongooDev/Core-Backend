@@ -335,6 +335,9 @@ const defaults = {
   // Season 3's Twitch Prime pack (Core-Backend #229, profiles/athena.js twitchPrimeCosmetics): the Sub Commander outfit and
   // the Slipstream glider, given to a player whose athena profile loads on a 3.x build. Off by default.
   twitchPrimePack: false,
+  // Extra packs (Core-Backend #563, store/currency.js): a season's packs and bundles offered on later builds, { offerId: true }
+  // for each one the admin panel switched on. None by default.
+  extraPacks: {},
   // 11.00's Chapter 2 intro (events/apollointro.js): "once" per account (Epic's), "always" or "off".
   chapterTwoIntro: defaultApolloIntro,
   // Chapter 2's Supercharged XP (11.00+, profiles/athena.js superchargedXp): on, as Epic had it. multiplier, maxAccrue
@@ -796,6 +799,19 @@ function creativeHubCode(value) {
   return typeof value === "string" && /^\d{4}-\d{4}-\d{4}$/.test(value) ? value : undefined;
 }
 
+// { offerId: true } of the extra packs switched on; a given { offerId: boolean } changes those it names, null clears them all.
+function extraPacksValue(value, current) {
+  if (value === null) return {};
+  if (typeof value !== "object" || Array.isArray(value)) return current;
+  const next = { ...current };
+  for (const [offerId, on] of Object.entries(value)) {
+    if (!/^core_[a-z0-9_]+$/.test(offerId) || typeof on !== "boolean") continue;
+    if (on) next[offerId] = true;
+    else delete next[offerId];
+  }
+  return next;
+}
+
 function structureLimitValue(value) {
   if (value === null || (typeof value === "string" && !value.trim())) return null;
   const limit = typeof value === "string" ? Number(value) : value;
@@ -1051,6 +1067,7 @@ export function createSettingsStore(dataDir) {
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
       settings.purchaseMode = loaded.purchaseMode === "code" ? "code" : "free";
       settings.twitchPrimePack = loaded.twitchPrimePack === true;
+      settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
       settings.superchargedXp = superchargedXpValue(loaded.superchargedXp);
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
@@ -1252,6 +1269,7 @@ export function createSettingsStore(dataDir) {
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);
       if (partial.purchaseMode === "free" || partial.purchaseMode === "code") settings.purchaseMode = partial.purchaseMode;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
+      if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;
       if (partial.superchargedXp !== undefined) settings.superchargedXp = superchargedXpValue(partial.superchargedXp, settings.superchargedXp);
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;

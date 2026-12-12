@@ -1,0 +1,156 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { post, send, startBackend, userLogin } from "./helpers.js";
+import { inBuild } from "../src/builds/context.js";
+import { buildVersions } from "../src/builds/detect.js";
+import { configureExtraPacks, extraPackBuilds, extraPacks, findRealMoneyOffer, isOffered } from "../src/store/currency.js";
+import { storefronts } from "../src/store/catalog.js";
+
+// Extra packs (Core-Backend #563, store/currency.js): a season's packs offered on later builds while the admin panel has them on.
+const v800 = "5203069";
+const v820 = "5625478";
+const v720 = "4727874";
+const v1040 = "9380822";
+const v1110 = "9901083";
+const v1221 = "12353830";
+const agent1221 = "Fortnite/++Fortnite+Release-12.21-CL-12353830 Windows/10.0.19045.1.256.64bit";
+const laguna = findRealMoneyOffer("core_starter_br_s8");
+const lagunaCosmetics = laguna.cosmetics;
+const noProfile = { stats: { attributes: {} }, items: {} };
+const changelists = Object.keys(buildVersions);
+
+const offeredIds = (build, name) => inBuild(build, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
+  .find((storefront) => storefront.name === name)?.catalogEntries.map((entry) => entry.offerId) ?? [];
+const withPacks = (on, fn) => {
+  configureExtraPacks(() => on);
+  try {
+    return fn();
+  } finally {
+    configureExtraPacks(() => ({}));
+  }
+};
+
+test("#563: an extra pack is offered on later builds only while switched on, in the storefront that build sells packs in", () => {
+  // Off (the default): the Laguna Pack is Season 8's only.
+  assert.ok(!offeredIds(v1221, "BRStarterKits").includes(laguna.offerId));
+  assert.ok(!offeredIds(v1040, "CurrencyStorefront").includes(laguna.offerId));
+  withPacks({ [laguna.offerId]: true }, () => {
+    // 12.21's Limited Time Offers section (BRStarterKits), with its own Season 8 art, which 12.21's data has.
+    assert.ok(offeredIds(v1221, "BRStarterKits").includes(laguna.offerId));
+    const entry = inBuild(v1221, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
+      .find(({ name }) => name === "BRStarterKits").catalogEntries.find(({ offerId }) => offerId === laguna.offerId);
+    assert.equal(entry.displayAssetPath, laguna.displayAssetPath);
+    assert.equal(entry.prices[0].currencyType, "RealMoney");
+    // Before 11.20 the Store tab's CurrencyStorefront, as in its own season.
+    assert.ok(offeredIds(v1040, "CurrencyStorefront").includes(laguna.offerId));
+    // The V-Bucks packs switch still governs real-money packs.
+    assert.ok(!inBuild(v1221, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: false }))
+      .find(({ name }) => name === "BRStarterKits")?.catalogEntries.some(({ offerId }) => offerId === laguna.offerId));
+    // Another pack stays off.
+    assert.ok(!offeredIds(v1221, "BRStarterKits").includes("core_starter_br_s7"));
+  });
+});
+
+test("#563: an extra pack is never offered on a build older than its season, nor where the build's data lacks one of its items", () => {
+  withPacks(Object.fromEntries(extraPacks().map(({ offerId }) => [offerId, true])), () => {
+    // Season 7's 7.20 never gets Season 8's pack; Season 11's packs never reach 10.40.
+    assert.ok(!offeredIds(v720, "CurrencyStorefront").includes(laguna.offerId));
+    assert.ok(!offeredIds(v1040, "CurrencyStorefront").some((id) => ["core_starter_br_s11", "core_bundle_br_darkfire", "core_starter_br_s12"].includes(id)));
+    // 8.00 is Season 8's but its data has none of Laguna's cosmetics.
+    assert.ok(!offeredIds(v800, "CurrencyStorefront").includes(laguna.offerId));
+    assert.equal(inBuild(v800, () => isOffered(laguna, noProfile)), false);
+    assert.equal(inBuild(v820, () => isOffered(laguna, noProfile)), true);
+  });
+  for (const offer of extraPacks()) {
+    const builds = extraPackBuilds(offer, changelists);
+    for (const changelist of builds) {
+      assert.ok(inBuild(changelist, () => Number(changelist) >= (offer.firstBuild ?? 0)), `${offer.offerId} on ${changelist}`);
+    }
+  }
+  const lagunaBuilds = extraPackBuilds(laguna, changelists);
+  assert.equal(lagunaBuilds[0], v820);
+  assert.ok(lagunaBuilds.includes(v1221) && lagunaBuilds.includes(v1110));
+  assert.ok(lagunaBuilds.every((changelist) => Number(changelist) >= Number(v820)));
+  // A pack with an item no build has is offered nowhere.
+  assert.deepEqual(extraPackBuilds({ ...laguna, cosmetics: [...lagunaCosmetics, "AthenaCharacter:CID_999_Athena_Commando_F_NotAnItem"] }, changelists), []);
+  // Season 12's packs only on Season 12's builds; the Bassassin pack from its own first build.
+  const bassassinBuilds = extraPackBuilds(findRealMoneyOffer("core_bundle_br_bassassin"), changelists);
+  assert.equal(bassassinBuilds[0], v1221);
+  assert.ok(bassassinBuilds.every((changelist) => Number(changelist) >= Number(v1221)));
+});
+
+test("#563: a bundle whose own art no build's data confirms is left out of the Store tab before 11.20 and lists its items from 11.20", () => {
+  withPacks({ core_bundle_br_deepfreeze: true }, () => {
+    // 6.30, its own season: as in its windows, with its own display asset.
+    assert.ok(extraPackBuilds(findRealMoneyOffer("core_bundle_br_deepfreeze"), ["4573096"]).length === 1);
+    // 8.20: DA_Featured_CID_TBD_..._Bundle is in no build's data, nor a featured asset of Frostbite, and the Store tab needs one.
+    assert.ok(!offeredIds(v820, "CurrencyStorefront").includes("core_bundle_br_deepfreeze"));
+    // 12.21's Limited Time Offers tile shows it from its grants.
+    const entry = inBuild(v1221, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
+      .find(({ name }) => name === "BRStarterKits").catalogEntries.find(({ offerId }) => offerId === "core_bundle_br_deepfreeze");
+    assert.equal(entry.displayAssetPath, "");
+    assert.equal(entry.itemGrants.length, 4);
+  });
+});
+
+const as = (port, path, token, userAgent = agent1221) =>
+  send({ host: "127.0.0.1", port, path, headers: { "User-Agent": userAgent, ...(token ? { Authorization: `bearer ${token}` } : {}) } });
+const open = (port, id) => as(port, `/purchase?showNavigation=true&namespace=fn&offers=${id}&analyticsSessionId=x`);
+function complete(port, purchaseId) {
+  const body = `purchaseId=${encodeURIComponent(purchaseId)}`;
+  return send({ host: "127.0.0.1", port, method: "POST", path: "/purchase/complete",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", "Content-Length": Buffer.byteLength(body), Origin: `http://127.0.0.1:${port}` } }, body);
+}
+const purchaseIdOf = (html) => /name="purchaseId" value="([^"]+)"/.exec(html)?.[1];
+const query = (port, accountId, token, profileId) => send({ host: "127.0.0.1", port, method: "POST",
+  path: `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=${profileId}&rvn=-1`,
+  headers: { "User-Agent": agent1221, Authorization: `bearer ${token}`, "Content-Type": "application/json", "Content-Length": 2 } }, "{}")
+  .then((res) => res.body.profileChanges[0].profile);
+const owns = (profile, templateId) => Object.values(profile.items).some((item) => item.templateId.toLowerCase() === templateId.toLowerCase());
+
+test("#563: the admin panel lists every pack, switches one on, and 12.21 sells and gives Season 8's Laguna Pack once", async () => {
+  const backend = await startBackend();
+  try {
+    const shop = (await as(backend.port, "/admin/api/shop")).body;
+    const listed = shop.extraPacks.find(({ offerId }) => offerId === laguna.offerId);
+    assert.deepEqual([listed.title, listed.season, listed.realMoney, listed.enabled], ["The Laguna Pack", 8, true, false]);
+    assert.equal(listed.builds[0].changelist, v820);
+    assert.ok(listed.builds.some(({ changelist, version }) => changelist === v1221 && version));
+    assert.ok(shop.extraPacks.some(({ offerId, realMoney }) => offerId === "core_bundle_br_slurplegends" && !realMoney));
+
+    const player = await userLogin(backend.port, "ExtraPackBuyer");
+    const lagunaOf = async () => (await as(backend.port, "/fortnite/api/storefront/v2/catalog", player.token)).body.storefronts
+      .find(({ name }) => name === "BRStarterKits")?.catalogEntries.find(({ offerId }) => offerId === laguna.offerId);
+    assert.equal(await lagunaOf(), undefined);
+
+    // Unknown packs are refused; a known one switches on.
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { extraPacks: { core_not_a_pack: true } })).status, 400);
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { extraPacks: { [laguna.offerId]: "yes" } })).status, 400);
+    const saved = await post(backend.port, "/admin/api/settings", undefined, { extraPacks: { [laguna.offerId]: true } });
+    assert.equal(saved.status, 200);
+    assert.deepEqual(saved.body.extraPacks, { [laguna.offerId]: true });
+    assert.equal((await as(backend.port, "/admin/api/shop")).body.extraPacks.find(({ offerId }) => offerId === laguna.offerId).enabled, true);
+
+    const offer = await lagunaOf();
+    assert.ok(offer);
+    assert.equal(offer.displayAssetPath, laguna.displayAssetPath);
+    const page = await open(backend.port, offer.appStoreId[1]);
+    assert.equal(page.status, 200);
+    assert.equal((await complete(backend.port, purchaseIdOf(page.body))).status, 200);
+    const athena = await query(backend.port, player.accountId, player.token, "athena");
+    for (const templateId of lagunaCosmetics) assert.ok(owns(athena, templateId), templateId);
+    const core = await query(backend.port, player.accountId, player.token, "common_core");
+    assert.equal(Object.values(core.items).filter((item) => item.templateId === "Currency:MtxPurchased").reduce((sum, item) => sum + item.quantity, 0), 500);
+    // Once per account, as in its own season.
+    assert.equal(await lagunaOf(), undefined);
+    assert.equal((await open(backend.port, offer.appStoreId[1])).status, 409);
+
+    // Switched off again, it leaves 12.21's catalog.
+    const other = await userLogin(backend.port, "ExtraPackLate");
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { extraPacks: { [laguna.offerId]: false } })).body.extraPacks[laguna.offerId], undefined);
+    assert.ok(!(await as(backend.port, "/fortnite/api/storefront/v2/catalog", other.token)).body.storefronts
+      .find(({ name }) => name === "BRStarterKits")?.catalogEntries.some(({ offerId }) => offerId === laguna.offerId));
+  } finally {
+    backend.close();
+  }
+});

@@ -83,6 +83,7 @@ import { banTypes, banUntil, checkBanAddress, isActiveBan, maxBanHours, untilTex
 import { EmailError } from "../accounts/store.js";
 import { rewardItem } from "../friendcodes/rewards.js";
 import { creatorCodePattern, creatorList, creatorNames, maxCreators, payoutPercent, payoutPercentValue } from "../store/creators.js";
+import { extraPackBuilds, extraPacks } from "../store/currency.js";
 import { giftingFriendDays, giftingStateOf } from "../store/gifting.js";
 import { showItemImages } from "../services/portal/images.js";
 import { defaultInGameRuleset, defaultRuleset, displayColorFields, displayTextFields, leaderboardOf, matchesInWindow, maxQualifierPlaces, maxWindows,
@@ -1415,6 +1416,22 @@ export function adminRoutes(context) {
   router.delete("/admin/api/sessions/hosting-ips/:ip", removeHostingIp);
   router.delete("/admin/api/settings/hosting-ips/:ip", removeHostingIp);
 
+  // Every pack the Extra packs card lists (#563): its season, the known builds that can offer it (store/currency.js
+  // extraPackBuilds, from each build's game data, which doesn't change while the backend runs) and whether it is on.
+  const extraPackBuildsOf = new Map();
+  const extraPackList = (on) => extraPacks().map((offer) => {
+    if (!extraPackBuildsOf.has(offer.offerId)) extraPackBuildsOf.set(offer.offerId, extraPackBuilds(offer, Object.keys(buildVersions)));
+    return {
+      offerId: offer.offerId,
+      title: offer.title,
+      season: offer.season,
+      seasonName: seasonName(offer.season),
+      realMoney: offer.currencyCode === "USD",
+      builds: extraPackBuildsOf.get(offer.offerId).map((changelist) => ({ changelist, version: buildVersions[changelist] })),
+      enabled: on[offer.offerId] === true
+    };
+  });
+
   // The builds the Allowed Builds card offers (Core-Backend #164): Core's known ones, oldest first, then other builds.
   const knownBuilds = () => [...Object.entries(buildVersions).map(([changelist, version]) => ({ changelist, version })),
     { changelist: otherBuilds, version: null }];
@@ -1461,6 +1478,14 @@ export function adminRoutes(context) {
     }
     // The creators themselves change through /admin/api/creators.
     if (req.body?.creators !== undefined) return invalid(res, "Change the creators with /admin/api/creators");
+    // Extra packs (#563): { offerId: true or false } of known packs, or null for none.
+    const extra = req.body?.extraPacks;
+    if (extra !== undefined && extra !== null) {
+      const known = new Set(extraPacks().map(({ offerId }) => offerId));
+      if (typeof extra !== "object" || Array.isArray(extra) || !Object.entries(extra).every(([offerId, on]) => known.has(offerId) && typeof on === "boolean")) {
+        return invalid(res, "extraPacks must be null or { offerId: true or false } of the packs /admin/api/shop lists");
+      }
+    }
     const updated = settings.update({
       requirePassword: req.body?.requirePassword,
       allowRegistration: req.body?.allowRegistration,
@@ -1493,6 +1518,7 @@ export function adminRoutes(context) {
       giftingOriginalDates: req.body?.giftingOriginalDates,
       purchaseMode: req.body?.purchaseMode,
       twitchPrimePack: req.body?.twitchPrimePack,
+      extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
       superchargedXp: req.body?.superchargedXp,
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
@@ -1659,6 +1685,8 @@ export function adminRoutes(context) {
       weeklyDurationDays: config.weeklyDurationDays ?? 7,
       // The Store tab's V-Bucks packs (store/currency.js), switched with /admin/api/settings.
       vbuckPacks: settings?.get?.()?.vbuckPacks !== false,
+      // Extra packs (#563, store/currency.js), switched with /admin/api/settings { extraPacks: { offerId: true or false } }.
+      extraPacks: extraPackList(settings?.get?.()?.extraPacks ?? {}),
       // 6.31's item shop gifting (store/gifting.js), switched with /admin/api/settings.
       gifting: settings?.get?.()?.gifting !== false,
       giftingFriendDays: giftingFriendDays(settings?.get?.() ?? {}),
