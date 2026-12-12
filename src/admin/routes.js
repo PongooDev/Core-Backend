@@ -91,7 +91,7 @@ import { currentShowdownEvent, customShowdownImages, showdownBuild, showdownColo
 import { arenaLtms, arenaSeason, arenaSeasons, hasFixedArena, seasonScoringOf, seasonThresholdsOf } from "../tournaments/arena.js";
 import { payEvent, payoutLines, settleEvent, unknownPayoutItems } from "../tournaments/payouts.js";
 import { createWinterRoyale, winterRoyaleFirstDay, winterRoyaleRegions } from "../tournaments/winterroyale.js";
-import { epicSeasonEventsBySeason } from "../tournaments/epicseason.js";
+import { epicEventCatalog, epicSeasonEventsBySeason, isEpicEventEntry, maxEpicOffsetHours, validateEpicEventOverride } from "../tournaments/epicseason.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const panel = path.join(here, "panel.html");
@@ -2964,8 +2964,10 @@ export function adminRoutes(context) {
     // season's builds beside the admin's: those the replay's cycle lists now (a dated one until two weeks after its last
     // day, a weekly or daily one around the replay's day), with the builds its playlist is on (first and last), its times
     // and leaderboard. Core's, not the store's: the page shows them without edit controls.
-    epicEvents: withoutSeasonStartRecording(() => epicSeasonEventsBySeason(new Date(), context.tournaments)).map((event) => ({
-      id: event.id, name: event.name, season: event.season, playlist: event.playlist, playlistId: event.playlistId,
+    epicEvents: withoutSeasonStartRecording(() => epicSeasonEventsBySeason(new Date(), context.tournaments, settings.get?.())).map((event) => ({
+      id: event.id, entryId: event.epic.entryId, name: event.name, season: event.season, playlist: event.playlist, playlistId: event.playlistId,
+      // The admin's change (#557), null for Epic's own; enabled false: off on every build.
+      override: event.epic.override ?? null, enabled: event.epic.override?.enabled !== false,
       title: [event.display.title_line_1, event.display.title_line_2].filter(Boolean).join(" "),
       versions: [...new Set(event.builds.map((build) => versionOf(build)))],
       requireAllTokens: event.epic.requireAllTokens, status: statusOf(event), createdAt: event.createdAt,
@@ -2974,7 +2976,10 @@ export function adminRoutes(context) {
       effectiveScoring: (({ placementPoints, pointsPerElimination, eliminationPoints = [] }) => ({ placementPoints, pointsPerElimination,
         ...(eliminationPoints.length ? { eliminationPoints } : {}) }))(scoringOf(event)),
       playerCount: Object.keys(event.players ?? {}).length,
-      leaderboard: leaderboardOf(event, (accountId) => accounts.get(accountId)?.displayName ?? accountId) }))
+      leaderboard: leaderboardOf(event, (accountId) => accounts.get(accountId)?.displayName ?? accountId) })),
+    // Every Epic event Core has, listed now or not, with Epic's days and the admin's change (#557): the editor's list.
+    epicEventCatalog: epicEventCatalog(settings.get?.()),
+    maxEpicOffsetHours
   });
   // The game's lobbies ask again for their events (#336, tournaments/showdown.js createShowdownRefresh).
   // The prizes' timer follows the events' ends too (#361, tournaments/payouts.js createPayoutSettler).
@@ -3062,6 +3067,35 @@ export function adminRoutes(context) {
     res.json({ success: true, reset, ...arenaPayload(season) });
   });
   router.get("/admin/api/tournaments", (req, res) => res.json(tournamentsPayload()));
+  // Changes one of Epic's season events (#557, tournaments/epicseason.js validateEpicEventOverride): body {enabled,
+  // offsetHours, windows}, which replaces the event's change; DELETE puts Epic's own back. The lobbies ask again.
+  router.post("/admin/api/epic-events/:entryId/override", (req, res) => {
+    const { entryId } = req.params;
+    if (!isEpicEventEntry(entryId)) return notFound(res, `No Epic event ${entryId}`);
+    let override;
+    try {
+      override = validateEpicEventOverride(req.body ?? {});
+    } catch (err) {
+      return invalid(res, err.message);
+    }
+    const overrides = { ...(settings.get?.()?.epicEventOverrides ?? {}) };
+    if (Object.keys(override).length) overrides[entryId] = override;
+    else delete overrides[entryId];
+    settings.update({ epicEventOverrides: overrides });
+    log("Admin", `Epic event ${entryId}: ${Object.keys(override).length ? JSON.stringify(override) : "Epic's own"}`);
+    tournamentsChanged();
+    res.json(tournamentsPayload());
+  });
+  router.delete("/admin/api/epic-events/:entryId/override", (req, res) => {
+    const { entryId } = req.params;
+    if (!isEpicEventEntry(entryId)) return notFound(res, `No Epic event ${entryId}`);
+    const overrides = { ...(settings.get?.()?.epicEventOverrides ?? {}) };
+    delete overrides[entryId];
+    settings.update({ epicEventOverrides: overrides });
+    log("Admin", `Epic event ${entryId}: Epic's own`);
+    tournamentsChanged();
+    res.json(tournamentsPayload());
+  });
   router.post("/admin/api/tournaments", (req, res) => {
     try {
       const refused = unknownItemsError(req.body?.payoutTable);

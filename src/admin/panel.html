@@ -10113,6 +10113,63 @@ Each starts active; quests the account already has are left as they are.`, {
         return `${from === upTo ? `#${upTo}` : `#${from}–${upTo}`}: ${points}`;
       }), ...(scoring.pointsPerElimination ? [`elimination: ${scoring.pointsPerElimination}`] : []),
         ...(scoring.eliminationPoints ?? []).map(([atLeast, points]) => `${atLeast}+ eliminations: +${points}`)].join(", ");
+      // The admin's changes to them (#557, settings epicEventOverrides): off, every session moved by some hours, or times of
+      // its own in place of Epic's days; Epic's data for everything not changed.
+      const weekdayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const epicDaysText = (days) => (days === null ? "Epic's days aren't recorded: it is listed only with times of its own"
+        : days === "daily" ? "Epic's days: every day of the replay"
+          : Array.isArray(days) ? `Epic's days: ${days.join(", ")} (on the season's replay)`
+            : `Epic's days: every ${days.weekdays.map((day) => weekdayNames[day]).join(" and ")} of the replay`);
+      const epicChangeText = (override) => (!override ? "Epic's own" : [override.enabled === false ? "off" : null,
+        override.offsetHours ? `every session moved ${override.offsetHours > 0 ? "+" : ""}${override.offsetHours} h` : null,
+        override.windows?.length ? `${override.windows.length} time${override.windows.length === 1 ? "" : "s"} of its own` : null].filter(Boolean).join(", "));
+      const epicEditor = () => {
+        const catalog = data.epicEventCatalog ?? [];
+        const maxHours = data.maxEpicOffsetHours ?? 720;
+        const select = el("select", { class: "field", "aria-label": "Epic event" },
+          ...catalog.map((entry) => el("option", { value: entry.entryId,
+            text: `${seasonLabel(entry.season)} · ${entry.title || entry.name} (${entry.mode})${entry.override ? " · changed" : ""}` })));
+        const box = el("div", {});
+        const show = () => {
+          const entry = catalog.find((own) => own.entryId === select.value);
+          if (!entry) return box.replaceChildren();
+          const override = entry.override ?? {};
+          const enabled = el("input", { type: "checkbox", "aria-label": "Listed" });
+          enabled.checked = override.enabled !== false;
+          const offset = el("input", { class: "field num", type: "number", step: "1", min: String(-maxHours), max: String(maxHours),
+            value: String(override.offsetHours ?? 0), style: "width:90px;", "aria-label": "Move by hours" });
+          const times = windowsEditor(override.windows ?? []);
+          box.replaceChildren(
+            el("div", { class: "note", style: "margin-top:8px;", text: `${epicDaysText(entry.days)}. Now: ${epicChangeText(entry.override)}.` }),
+            el("div", { class: "actions", style: "gap:12px; margin-top:8px; justify-content:flex-start; flex-wrap:wrap; align-items:center;" },
+              el("label", { style: "display:flex; gap:6px; align-items:center;" }, enabled, el("span", { text: "Listed on its season's builds" })),
+              el("label", { class: "muted", text: "Move every session by (hours, negative starts it earlier)" }), offset),
+            el("details", { style: "margin-top:8px;", ...(override.windows?.length ? { open: "" } : {}) },
+              el("summary", { class: "muted", style: "cursor:pointer;", text: "Times of its own, in place of Epic's days" }),
+              el("div", { class: "note", style: "margin-top:8px;", text: `${windowsNote} With times of its own the move above isn't used.` }),
+              times.node,
+              el("div", { class: "actions", style: "gap:8px; margin-top:8px; justify-content:flex-start;" },
+                btn("Add time", () => {
+                  if (times.rows() >= (data.maxWindows ?? 16)) return toast(`An event has at most ${data.maxWindows ?? 16} times`, true);
+                  times.addAfter();
+                }, "ghost"))),
+            el("div", { class: "actions", style: "gap:8px; margin-top:10px; justify-content:flex-start;" },
+              btn("Save change", async () => {
+                const windows = times.value().filter((window) => window.startsAt || window.endsAt);
+                const body = { enabled: enabled.checked, offsetHours: windows.length ? 0 : Number(offset.value) || 0, windows };
+                if (await act(api(`/admin/api/epic-events/${entry.entryId}/override`, body), "Saved: the lobbies ask again")) rerender();
+              }, "primary"),
+              btn("Back to Epic's own", async () => {
+                if (await act(api(`/admin/api/epic-events/${entry.entryId}/override`, undefined, "DELETE"), "Epic's own again")) rerender();
+              }, "ghost", entry.override ? {} : { disabled: true })));
+        };
+        select.addEventListener("change", show);
+        show();
+        return el("div", { style: "margin-top:14px; padding-top:12px; border-top:1px solid var(--line);" },
+          el("h3", { style: "font-size:15px; font-weight:700; color:#fff; margin:0 0 8px;", text: "Change an event" }),
+          el("div", { class: "note", text: "Start one of Epic's events earlier or later, run it at other times, or take it off. Its texts, pictures, league and points stay Epic's; matches already played keep their points." }),
+          select, box);
+      };
       const epicEventCard = (event) => el("div", {
         class: "card",
         style: "display:flex; flex-direction:column; gap:8px; padding:16px 18px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius-sm);"
@@ -10125,7 +10182,8 @@ Each starts active; quests the account already has are left as they are.`, {
           chip(playlistNameOf(event.playlist), "sky"),
           chip(event.versions.join("–"), ""),
           chip(event.requireAllTokens.length ? event.requireAllTokens.join(", ") : "Open to everyone", ""),
-          chip(`${event.playerCount} players`, "accent")),
+          chip(`${event.playerCount} players`, "accent"),
+          ...(event.override ? [chip(`Changed: ${epicChangeText(event.override)}`, event.enabled ? "sky" : "")] : [])),
         el("div", { class: "muted", style: "font-size:12px; line-height:1.4;", text: `Points: ${placesText(event.effectiveScoring)}` }),
         el("div", { style: "font-size:12px; line-height:1.5;" },
           ...event.windows.map((window) => el("div", {}, el("span", { text: `${when(window.startsAt)} – ${when(window.endsAt)} ` }), chip(window.status, statusKind[window.status] ?? "")))),
@@ -10227,11 +10285,12 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", { class: "panel-head" },
             el("h2", { text: "Epic's season events" }),
             chip(`${(data.epicEvents ?? []).length} Total`, "accent")),
-          el("div", { class: "note", text: "Epic's own tournaments of Seasons 8 to 12, served by Core on their season's builds in the game's Compete tab beside the events above, on the season's replay days. Their times, texts and points are Epic's; matches played in them are scored here." }),
+          el("div", { class: "note", text: "Epic's own tournaments of Seasons 8 to 12, served by Core on their season's builds in the game's Compete tab beside the events above, on the season's replay days. Their times, texts and points are Epic's unless changed below; matches played in them are scored here." }),
           (data.epicEvents ?? []).length
             ? el("div", { class: "grid", style: "grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px; margin-top:14px;" },
                 ...data.epicEvents.map(epicEventCard))
-            : el("div", { class: "empty", style: "margin-top:14px;", text: "None of Epic's season events is listed on the replays' days now." }))
+            : el("div", { class: "empty", style: "margin-top:14px;", text: "None of Epic's season events is listed on the replays' days now." }),
+          epicEditor())
       );
     }
 

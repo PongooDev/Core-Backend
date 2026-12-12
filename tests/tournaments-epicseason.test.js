@@ -4,10 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { eventsDownload } from "../src/tournaments/eventsservice.js";
-import { epicSeasonEligible, epicSeasonEvents, epicSeasonEventsBySeason, epicSeasonImageFiles, epicSeasonImagePath } from "../src/tournaments/epicseason.js";
+import { epicEventCatalog, epicSeasonEligible, epicSeasonEvents, epicSeasonEventsBySeason, epicSeasonImageFiles, epicSeasonImagePath,
+  validateEpicEventOverride } from "../src/tournaments/epicseason.js";
 import { hasShowdown, serveShowdownImage, showdownTicket, tournamentInformationFor } from "../src/tournaments/showdown.js";
 import { createTournamentStore, leaderboardOf, matchPoints, scoringOf, tournamentPlaylists } from "../src/tournaments/store.js";
 import { seasonMoment } from "../src/store/itemshop.js";
+import { del, get, post, startBackend } from "./helpers.js";
 
 // Core-Backend #517 (12.10) and #502 (11.31): the Compete tab skips every event with a divisionRank window (the Arena), so
 // with only the Arena it showed "We're having trouble retrieving data from the Events Neural Network". Epic's own events of
@@ -234,5 +236,68 @@ test("the Solid Gold Squads Cash Cup has Epic's entry and pictures but no days, 
   for (const day of ["2019-03-16", "2019-04-13", "2019-05-04"]) {
     const at = atReplay(8, `${day}T12:00:00.000Z`);
     assert.ok(!epicSeasonEvents(v851, at).some((event) => event.id === "epicgames_cashcup_solidgoldsquads1"), day);
+  }
+});
+
+// Core-Backend #557: the host's changes to Epic's events, from settings epicEventOverrides; Epic's data otherwise.
+test("an Epic event's change: off, every session moved earlier, or times of its own (Solid Gold listed with them)", () => {
+  const at = atReplay(8, "2019-03-16T12:00:00.000Z");
+  const scallywagOf = (settingsValue) => epicSeasonEvents(v851, at, null, settingsValue).find((event) => event.id === "epicgames_scallywag_cup_duos");
+  const epic = scallywagOf({});
+  assert.equal(epic.epic.override, undefined, "Epic's own without a change");
+  assert.equal(scallywagOf({ epicEventOverrides: { scallywag_cup_duos: { enabled: false } } }), undefined, "off on every build");
+  const disabled = epicSeasonEventsBySeason(at, null, { epicEventOverrides: { scallywag_cup_duos: { enabled: false } } })
+    .find((event) => event.id === "epicgames_scallywag_cup_duos");
+  assert.deepEqual(disabled.epic.override, { enabled: false }, "the panel still lists it, marked");
+  const moved = scallywagOf({ epicEventOverrides: { scallywag_cup_duos: { offsetHours: -3 } } });
+  assert.deepEqual(moved.windows.map((window) => Date.parse(window.startsAt)), epic.windows.map((window) => Date.parse(window.startsAt) - 3 * 60 * 60 * 1000));
+  assert.deepEqual(moved.windows.map((window) => Date.parse(window.endsAt) - Date.parse(window.startsAt)), epic.windows.map(() => dayMs), "sessions as long");
+  const startsAt = new Date(at.getTime() + 60 * 60 * 1000).toISOString();
+  const endsAt = new Date(at.getTime() + 4 * 60 * 60 * 1000).toISOString();
+  const own = epicSeasonEvents(v851, at, null, { epicEventOverrides: { cashcup_solidgoldsquads1: { windows: [{ startsAt, endsAt }] } } })
+    .find((event) => event.id === "epicgames_cashcup_solidgoldsquads1");
+  assert.deepEqual(own.windows.map(({ startsAt: from, endsAt: to }) => [from, to]), [[startsAt, endsAt]]);
+  assert.equal(own.playlist, "tournamentS8Squads");
+  assert.deepEqual(own.epic.requireAllTokens, ["ARENA_S8_Division7"], "Champion League");
+  assert.ok(Date.parse(own.createdAt) <= Date.parse(startsAt), "announced by its first time");
+  // Listed in the Compete tab and its content entry.
+  const tiles = compete(eventsDownload("ann", v851, {}, at, null)).map((event) => event.eventId);
+  assert.ok(!tiles.includes("epicgames_cashcup_solidgoldsquads1"), "the live settings (none here) have no change");
+});
+
+test("an Epic event's change is checked: whole hours within 30 days, times as an event's, not both", () => {
+  assert.deepEqual(validateEpicEventOverride({ enabled: true, offsetHours: 0, windows: [] }), {}, "nothing changed");
+  assert.deepEqual(validateEpicEventOverride({ enabled: false, offsetHours: "-2" }), { enabled: false, offsetHours: -2 });
+  assert.throws(() => validateEpicEventOverride({ offsetHours: 1.5 }), /whole number/);
+  assert.throws(() => validateEpicEventOverride({ offsetHours: 24 * 31 }), /whole number/);
+  assert.throws(() => validateEpicEventOverride({ enabled: "no" }), /true or false/);
+  const windows = [{ startsAt: "2026-12-20T18:00:00.000Z", endsAt: "2026-12-20T21:00:00.000Z" }, { startsAt: "2026-12-19T18:00:00.000Z", endsAt: "2026-12-19T21:00:00.000Z" }];
+  assert.deepEqual(validateEpicEventOverride({ windows }).windows, [windows[1], windows[0]], "in order");
+  assert.throws(() => validateEpicEventOverride({ windows: [{ startsAt: "2026-12-20T18:00:00.000Z" }] }), /start and an end/);
+  assert.throws(() => validateEpicEventOverride({ windows: [windows[0], { ...windows[0] }] }), /overlap/);
+  assert.throws(() => validateEpicEventOverride({ offsetHours: 2, windows }), /not both/);
+  assert.equal(epicEventCatalog({}).find((entry) => entry.entryId === "cashcup_solidgoldsquads1").days, null, "Solid Gold has no days of Epic's");
+});
+
+test("the admin panel changes an Epic event and puts Epic's own back; the change is saved in the settings", async () => {
+  const backend = await startBackend();
+  try {
+    const overview = await get(backend.port, "/admin/api/tournaments");
+    assert.equal(overview.status, 200);
+    assert.ok(overview.body.epicEventCatalog.some((entry) => entry.entryId === "s12_dailycup_duos" && entry.override === null));
+    assert.equal((await post(backend.port, "/admin/api/epic-events/nope/override", undefined, { enabled: false })).status, 404);
+    assert.equal((await post(backend.port, "/admin/api/epic-events/s12_dailycup_duos/override", undefined, { offsetHours: 0.5 })).status, 400);
+    const changed = await post(backend.port, "/admin/api/epic-events/s12_dailycup_duos/override", undefined, { offsetHours: -2 });
+    assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    assert.deepEqual(changed.body.epicEventCatalog.find((entry) => entry.entryId === "s12_dailycup_duos").override, { offsetHours: -2 });
+    assert.deepEqual(changed.body.epicEvents.find((event) => event.id === "epicgames_s12_dailycup_duos").override, { offsetHours: -2 });
+    const off = await post(backend.port, "/admin/api/epic-events/s12_dailycup_duos/override", undefined, { enabled: false });
+    const listed = off.body.epicEvents.find((event) => event.id === "epicgames_s12_dailycup_duos");
+    assert.equal(listed.enabled, false, "replaced, not merged: off, Epic's times");
+    const reset = await del(backend.port, "/admin/api/epic-events/s12_dailycup_duos/override");
+    assert.equal(reset.status, 200);
+    assert.equal(reset.body.epicEventCatalog.find((entry) => entry.entryId === "s12_dailycup_duos").override, null);
+  } finally {
+    await backend.close();
   }
 });

@@ -300,6 +300,9 @@ const defaults = {
   // 6.10's Events tab (tournaments/showdown.js): hide it while no in-game tournament is listed. Off by default, which
   // leaves the tab as the game ships it.
   hideEmptyEventsTab: false,
+  // The admin panel's changes to Epic's season events (Core-Backend #557, tournaments/epicseason.js): {<entry id>: {enabled,
+  // offsetHours, windows}}, Epic's own days for every event without one.
+  epicEventOverrides: {},
   // Battle Royale's matchmaking waits (Core-Backend #122, matchmaking/service.js and services/matchmaking/warmup.js):
   // how long a match forming on a free gameserver takes in more parties before it is assigned (the ETA the queue counts
   // down), how long the warmup island lasts before the bus leaves on a CoreV2 gameserver (null: the game's own), and
@@ -942,6 +945,28 @@ function legacyRewards(source, current) {
     : current;
 }
 
+
+// An admin's changes to Epic's season events, as saved (Core-Backend #557): the admin route checks each one fully
+// (tournaments/epicseason.js validateEpicEventOverride); this keeps only that shape, dropping empty ones.
+const epicEventOverrideHours = 24 * 30;
+const isoTime = (value) => typeof value === "string" && !Number.isNaN(Date.parse(value));
+export function sanitizeEpicEventOverrides(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return {};
+  const result = {};
+  for (const [entryId, override] of Object.entries(input)) {
+    if (!/^[a-z0-9_]{1,64}$/.test(entryId) || !override || typeof override !== "object" || Array.isArray(override)) continue;
+    const kept = {};
+    if (typeof override.enabled === "boolean") kept.enabled = override.enabled;
+    if (Number.isInteger(override.offsetHours) && override.offsetHours !== 0 && Math.abs(override.offsetHours) <= epicEventOverrideHours) kept.offsetHours = override.offsetHours;
+    if (Array.isArray(override.windows) && override.windows.length && override.windows.length <= 16
+      && override.windows.every((window) => isoTime(window?.startsAt) && isoTime(window?.endsAt))) {
+      kept.windows = override.windows.map(({ startsAt, endsAt }) => ({ startsAt, endsAt }));
+    }
+    if (Object.keys(kept).length) result[entryId] = kept;
+  }
+  return result;
+}
+
 export function createSettingsStore(dataDir) {
   const file = dataDir && path.join(dataDir, "settings.json");
   const settings = {
@@ -1006,6 +1031,7 @@ export function createSettingsStore(dataDir) {
       settings.creatorPayoutPercent = payoutPercentValue(loaded.creatorPayoutPercent) ?? defaultPayoutPercent;
       settings.creatorTwitchPrimePacks = loaded.creatorTwitchPrimePacks !== false;
       settings.hideEmptyEventsTab = loaded.hideEmptyEventsTab === true;
+      settings.epicEventOverrides = sanitizeEpicEventOverrides(loaded.epicEventOverrides);
       settings.matchmakingGatherSeconds = gatherSeconds(loaded.matchmakingGatherSeconds) ?? defaults.matchmakingGatherSeconds;
       // A blank (null) length saved stays the game's; one missing or out of range is the default.
       const warmup = warmupSecondsValue(loaded.warmupSeconds);
@@ -1114,6 +1140,7 @@ export function createSettingsStore(dataDir) {
         cheatAccounts: [...settings.cheatAccounts],
         creators: (settings.creators ?? []).map((creator) => ({ ...creator })),
         creativePublishAccounts: [...(settings.creativePublishAccounts ?? [])],
+        epicEventOverrides: JSON.parse(JSON.stringify(settings.epicEventOverrides ?? {})),
         battleRoyaleNewsEnabled: typeof settings.battleRoyaleNewsEnabled === "boolean" ? settings.battleRoyaleNewsEnabled : undefined,
         battleRoyaleNews: settings.battleRoyaleNews ? JSON.parse(JSON.stringify(settings.battleRoyaleNews)) : undefined,
         creativeNews: settings.creativeNews ? settings.creativeNews.map((entry) => ({ ...entry })) : undefined,
@@ -1194,6 +1221,7 @@ export function createSettingsStore(dataDir) {
       if (payout !== undefined) settings.creatorPayoutPercent = payout;
       if (typeof partial.creatorTwitchPrimePacks === "boolean") settings.creatorTwitchPrimePacks = partial.creatorTwitchPrimePacks;
       if (typeof partial.hideEmptyEventsTab === "boolean") settings.hideEmptyEventsTab = partial.hideEmptyEventsTab;
+      if (partial.epicEventOverrides !== undefined) settings.epicEventOverrides = sanitizeEpicEventOverrides(partial.epicEventOverrides);
       settings.matchmakingGatherSeconds = gatherSeconds(partial.matchmakingGatherSeconds) ?? settings.matchmakingGatherSeconds;
       const warmup = warmupSecondsValue(partial.warmupSeconds);
       if (partial.warmupSeconds !== undefined && warmup !== undefined) settings.warmupSeconds = warmup;

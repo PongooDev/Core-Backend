@@ -1,10 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { hasLtm, ltms } from "../events/ltms.js";
+import { currentSettings, hasLtm, ltms } from "../events/ltms.js";
 import { seasonHistoryStart, seasonMoment, seasonReplayDays } from "../store/itemshop.js";
 import { arenaSeasonOf, divisionToken, hasFixedArena } from "./arena.js";
-import { defaultInGameRuleset } from "./store.js";
+import { defaultInGameRuleset, validateWindows } from "./store.js";
 
 // Epic's own Compete tab tournaments of Chapter 2 Seasons 1 and 2 (Core-Backend #517, and #502 on 11.31), and of Seasons 8,
 // 9 and X (#535).
@@ -62,6 +62,10 @@ import { defaultInGameRuleset } from "./store.js";
 // Solid Gold Squads was also an LTM of 9.30, so the cup may be Season 9's.
 // 🟡 The Season X Cash Cups are on every week of the replay, as Season 11's weekly ones (the capture
 // says "Every Wednesday" but not since when).
+// The host's changes (#557): the admin panel can turn an event off, move all its sessions by some hours (start it earlier),
+// or give it times of its own in place of Epic's days, saved per event as settings epicEventOverrides
+// (validateEpicEventOverride) and applied here when the events are made, Epic's data the default for everything not
+// changed. That is Core's (Epic's service had no such thing); the panel shows what is changed (epicEventCatalog).
 // Each event is listed, played and scored as an admin panel event is (tournaments/showdown.js, eventsservice.js): its players'
 // matches are kept by the tournament store (builtInPlayers, recordResult's builtIn).
 
@@ -157,11 +161,41 @@ function epicDaysOf(days, from, to) {
 }
 
 const stamp = (ms) => new Date(ms).toISOString().slice(0, 13).replace(/[-T]/g, "");
+// An admin's time: to the minute, as two of them may start in one hour.
+const minuteStamp = (ms) => new Date(ms).toISOString().slice(0, 16).replace(/[-T:]/g, "");
+const hourMs = 60 * 60 * 1000;
+
+// The admin panel's change to one of Epic's events (#557), checked: {enabled, offsetHours, windows}, each optional.
+// enabled false takes the event off every build; offsetHours (a whole number, up to 30 days either way) moves each of
+// Epic's sessions by that many hours, negative to start earlier; windows ([{startsAt, endsAt}], as an admin event's times,
+// tournaments/store.js validateWindows) replaces Epic's days with those times. Throws an Error with the reason.
+export const maxEpicOffsetHours = 24 * 30;
+export function validateEpicEventOverride(input) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("A change is {enabled, offsetHours, windows}.");
+  const result = {};
+  if (input.enabled !== undefined && input.enabled !== null) {
+    if (typeof input.enabled !== "boolean") throw new Error("enabled is true or false.");
+    if (!input.enabled) result.enabled = false;
+  }
+  if (input.offsetHours !== undefined && input.offsetHours !== null && input.offsetHours !== "") {
+    const hours = Number(input.offsetHours);
+    if (!Number.isInteger(hours) || Math.abs(hours) > maxEpicOffsetHours) throw new Error(`The move is a whole number of hours, at most ${maxEpicOffsetHours} either way.`);
+    if (hours) result.offsetHours = hours;
+  }
+  if (Array.isArray(input.windows) && input.windows.length) {
+    if (result.offsetHours) throw new Error("Give either a move or times of its own, not both.");
+    const list = validateWindows(input.windows.map((window) => ({ startsAt: window?.startsAt, endsAt: window?.endsAt })));
+    if (list.some((window) => !window.startsAt || !window.endsAt)) throw new Error("Each time needs a start and an end.");
+    result.windows = list.map(({ startsAt, endsAt }) => ({ startsAt, endsAt }));
+  }
+  return result;
+}
 
 // A season's Epic events now, in the tournament store's event shape (tournaments/store.js create), each window a day of
 // the replay: the replay's moment m stands for now, so Epic's day d is now + (d - m). served(ltmId): whether the event's
-// tournament playlist is served. players: the store's.
-function seasonEvents(season, now, store, served) {
+// tournament playlist is served. players: the store's. overrides: settings epicEventOverrides (#557); withDisabled: also
+// the events the admin turned off (the panel's list).
+function seasonEvents(season, now, store, served, overrides = {}, withDisabled = false) {
   const schedule = schedules[season];
   if (!schedule) return [];
   const moment = seasonMoment(now, null, season).getTime();
@@ -172,28 +206,38 @@ function seasonEvents(season, now, store, served) {
   return schedule.flatMap(([entryId, mode, league, days, scoring = null]) => {
     const ltmId = `tournamentS${season}${mode}`;
     if (!served(ltmId) || !entries[entryId]) return [];
-    const span = (days === "daily" ? dailySpanDays : recurringSpanDays) * dayMs;
-    const from = Array.isArray(days) ? begins : Math.max(begins, moment - span);
-    const to = Array.isArray(days) ? ends : Math.min(ends, moment + span);
-    const epicDays = epicDaysOf(days, from, to);
-    // Listed until two weeks after its last session, as an admin panel event (tournaments/showdown.js listedAfterEndMs).
-    if (!epicDays.length || epicDays.at(-1) + dayMs + listedAfterEndMs <= moment) return [];
+    const override = overrides?.[entryId] ?? null;
+    if (override?.enabled === false && !withDisabled) return [];
     const id = epicSeasonEventId(entryId);
-    const windows = epicDays.map((day) => ({ id: `${id}_${stamp(real(day))}`, startsAt: new Date(real(day)).toISOString(), endsAt: new Date(real(day + dayMs)).toISOString() }));
+    let windows;
+    if (override?.windows?.length) {
+      windows = override.windows.map(({ startsAt, endsAt }) => ({ id: `${id}_${minuteStamp(Date.parse(startsAt))}`, startsAt, endsAt }));
+    } else {
+      const span = (days === "daily" ? dailySpanDays : recurringSpanDays) * dayMs;
+      const from = Array.isArray(days) ? begins : Math.max(begins, moment - span);
+      const to = Array.isArray(days) ? ends : Math.min(ends, moment + span);
+      const shift = (override?.offsetHours ?? 0) * hourMs;
+      windows = epicDaysOf(days, from, to).map((day) => ({ id: `${id}_${stamp(real(day) + shift)}`, startsAt: new Date(real(day) + shift).toISOString(),
+        endsAt: new Date(real(day + dayMs) + shift).toISOString() }));
+    }
+    // Listed until two weeks after its last session, as an admin panel event (tournaments/showdown.js listedAfterEndMs).
+    if (!windows.length || Date.parse(windows.at(-1).endsAt) + listedAfterEndMs <= now.getTime()) return [];
     const { display } = entries[entryId];
     return [{
       id,
       name: display.long_format_title,
       playlist: ltmId,
       playlistId: ltms.find((ltm) => ltm.id === ltmId).playlistId,
-      epic: { entryId, images: entries[entryId].images, requireAllTokens: league === null ? [] : [divisionToken(leagueRankOf(league, season), season)] },
+      epic: { entryId, images: entries[entryId].images, requireAllTokens: league === null ? [] : [divisionToken(leagueRankOf(league, season), season)],
+        ...(override ? { override } : {}) },
       ruleset: defaultInGameRuleset,
       scoring,
       payoutTable: null,
       startsAt: null,
       endsAt: null,
       windows,
-      createdAt: new Date(real(begins)).toISOString(),
+      // Announced on the replay's first day, or at the first session when the admin's times or move put it earlier.
+      createdAt: new Date(Math.min(real(begins), Date.parse(windows[0].startsAt))).toISOString(),
       endedAt: null,
       display,
       players: store?.builtInPlayers?.(id) ?? {}
@@ -201,10 +245,31 @@ function seasonEvents(season, now, store, served) {
   });
 }
 
-// The build's season's Epic events now, those whose tournament playlist the build has.
-export const epicSeasonEvents = (build, now = new Date(), store = null) => seasonEvents(arenaSeasonOf(build), now, store, (ltmId) => hasLtm(ltmId, build));
+const overridesOf = (settingsValue) => settingsValue?.epicEventOverrides ?? {};
+
+// The build's season's Epic events now, those whose tournament playlist the build has, with the admin's changes (#557).
+export const epicSeasonEvents = (build, now = new Date(), store = null, settingsValue = currentSettings()) =>
+  seasonEvents(arenaSeasonOf(build), now, store, (ltmId) => hasLtm(ltmId, build), overridesOf(settingsValue));
 
 // Every season's Epic events now, each with its season and the builds its tournament playlist is on (the admin panel's
-// Tournaments page, #554: they aren't the store's, so its list of the admin's events never had them).
-export const epicSeasonEventsBySeason = (now = new Date(), store = null) => Object.keys(schedules).map(Number).flatMap((season) =>
-  seasonEvents(season, now, store, () => true).map((event) => ({ ...event, season, builds: ltms.find((ltm) => ltm.id === event.playlist).builds })));
+// Tournaments page, #554: they aren't the store's, so its list of the admin's events never had them), those turned off
+// too (#557).
+export const epicSeasonEventsBySeason = (now = new Date(), store = null, settingsValue = currentSettings()) => Object.keys(schedules).map(Number)
+  .flatMap((season) => seasonEvents(season, now, store, () => true, overridesOf(settingsValue), true)
+    .map((event) => ({ ...event, season, builds: ltms.find((ltm) => ltm.id === event.playlist).builds })));
+
+// Every Epic event Core has (#557, the admin panel's editor), listed now or not: its season, mode and league, Epic's days
+// (dates of Epic's calendar, {weekdays}, "daily", or null for none recorded) and the admin's change, if any.
+export const epicEventCatalog = (settingsValue = currentSettings()) => Object.entries(schedules).flatMap(([season, schedule]) =>
+  schedule.filter(([entryId]) => entries[entryId]).map(([entryId, mode, league, days]) => ({
+    entryId,
+    id: epicSeasonEventId(entryId),
+    season: Number(season),
+    mode,
+    league,
+    name: entries[entryId].display.long_format_title,
+    title: [entries[entryId].display.title_line_1, entries[entryId].display.title_line_2].filter(Boolean).join(" "),
+    days,
+    override: overridesOf(settingsValue)[entryId] ?? null
+  })));
+export const isEpicEventEntry = (entryId) => Boolean(entries[entryId]) && Object.values(schedules).some((schedule) => schedule.some(([own]) => own === entryId));
