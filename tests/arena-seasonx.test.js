@@ -103,3 +103,19 @@ test("the content page's Season X Arena entries: Season X's Solo and Trios tiles
   assert.match(entries[0].playlist_tile_image, /Arena_ModeSelect_Generic_Solo4/);
   assert.match(entries[1].playlist_tile_image, /Arena_ModeSelect_Generic_Trio-1024x512-d8c7af4f62cb1206a2e0820e4ff90923eea0bd76\.png$/);
 });
+
+// Core-Backend #556: the Arena tiles are this backend's files, each also the entry's loading screen, as Epic's entries had.
+test("the Season X Arena tiles are served by the backend, as the entries' tile and loading screen", async () => {
+  const { serveShowdownImage } = await import("../src/tournaments/showdown.js");
+  const entries = arenaTournamentInformation(seasonX[3], "http://127.0.0.1:5711", {});
+  assert.equal(entries[0].playlist_tile_image, "http://127.0.0.1:5711/content/api/tournament-images/Arena_ModeSelect_Generic_Solo4-1024x512-8a00c8b712843e0af102a7a43629f50c8987d927.png");
+  assert.equal(entries[0].loading_screen_image, entries[0].playlist_tile_image);
+  for (const entry of entries) {
+    const headers = {};
+    let sent = null;
+    const res = { setHeader(key, value) { headers[key] = value; }, status() { return this; }, end() {}, send(body) { sent = body; } };
+    serveShowdownImage({ params: { name: entry.playlist_tile_image.split("/").at(-1) } }, res);
+    assert.equal(headers["Content-Type"], "image/png");
+    assert.deepEqual([...sent.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  }
+});

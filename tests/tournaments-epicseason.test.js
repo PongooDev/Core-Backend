@@ -223,3 +223,16 @@ test("every season's Epic events are listed with their season and builds, a matc
   const listed = epicSeasonEventsBySeason(at, store).find((event) => event.id === "epicgames_scallywag_cup_duos");
   assert.equal(leaderboardOf(listed)[0].points, 13);
 }));
+
+// Core-Backend #556: the Solid Gold Squads Cash Cup's entry is ready, but with no days of Epic's it isn't listed by itself.
+test("the Solid Gold Squads Cash Cup has Epic's entry and pictures but no days, so no build lists it by itself", () => {
+  for (const name of ["ModeTile_SolidGold-1024x512-932883d2261438aaab0aa1c269a2672c36bafe7a.png",
+    "SolidGold_Front-750x1080-a0d97cf85e3dadadb052faf1c88c1568de77b504.png", "SolidGold_Back-750x1080-6dfd94241d49bc242ab609c9c2aebad0701a9833.png"]) {
+    assert.ok(epicSeasonImageFiles.has(name), name);
+    assert.ok(fs.existsSync(epicSeasonImagePath(name)), name);
+  }
+  for (const day of ["2019-03-16", "2019-04-13", "2019-05-04"]) {
+    const at = atReplay(8, `${day}T12:00:00.000Z`);
+    assert.ok(!epicSeasonEvents(v851, at).some((event) => event.id === "epicgames_cashcup_solidgoldsquads1"), day);
+  }
+});

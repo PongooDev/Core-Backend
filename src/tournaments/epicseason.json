@@ -1061,5 +1061,33 @@
    "playlistTile": "ModeTile_WorldCupWarmup_Duos-1024x512-10f826a38b3b2a585899a55024c1c26de6d4cfad.jpg",
    "loadingScreen": "ModeTile_WorldCupWarmup_Duos-1024x512-10f826a38b3b2a585899a55024c1c26de6d4cfad.jpg"
   }
+ },
+ "cashcup_solidgoldsquads1": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "9E119C",
+   "background_right_color": "3C096B",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "",
+   "primary_color": "FFF64E",
+   "flavor_description": "Gather your friends and compete for a piece of a $1,000,000 global prize pool!",
+   "short_format_title": "Solid Gold",
+   "title_line_2": "SQUADS CASH CUP",
+   "title_line_1": "SOLID GOLD",
+   "shadow_color": "FF36A4",
+   "details_description": "Reach Champion League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 750 teams in each region during the Semi-Finals will advance to the Finals. Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "8B008D",
+   "long_format_title": "Weekend Cash Cup",
+   "poster_fade_color": "EBBF26",
+   "secondary_color": "FF3299",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "SolidGold_Front-750x1080-a0d97cf85e3dadadb052faf1c88c1568de77b504.png",
+   "posterBack": "SolidGold_Back-750x1080-6dfd94241d49bc242ab609c9c2aebad0701a9833.png",
+   "playlistTile": "ModeTile_SolidGold-1024x512-932883d2261438aaab0aa1c269a2672c36bafe7a.png",
+   "loadingScreen": "ModeTile_SolidGold-1024x512-932883d2261438aaab0aa1c269a2672c36bafe7a.png"
+  }
  }
 }

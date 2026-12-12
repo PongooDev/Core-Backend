@@ -54,8 +54,13 @@ import { defaultInGameRuleset } from "./store.js";
 // doesn't serve, so 🟡 they are open to everyone; Luxe's Contender League; the Warmup's "Division 6" (rank 5). They are served from
 // 8.20, the first build with the tournament playlists (events/ltms.js tournamentS8*): the Scallywag and Blackheart Cups
 // were played on 8.10 and 8.11, which have none, so a replay that is on their days lists them on 8.20 to 8.51 only.
-// Still not served: the Solid Gold Squads Cash Cup (no date in its entry, and no rules page or other record of its days
-// found). 🟡 The Season X Cash Cups are on every week of the replay, as Season 11's weekly ones (the capture
+// The Solid Gold Squads Cash Cup (#556): its entry (cashcup_solidgoldsquads1, which the 2019-10-13 capture holds; the
+// reporter's copy, pictures from Epic's CDN, the SHA-1 in each name the file's own) needs Champion League and is Squads, but
+// it has no days: its schedule_info is empty, and no rules page, Wayback capture (its tile's first is 2019-10-04) or press
+// record of them was found (searched again for #556). So it has no days here (null) and is listed only when the admin
+// panel gives it times (#557, epicEventOverrides); its scoring is then the in-game preset. 🟡 Season 8 is the reporter's:
+// Solid Gold Squads was also an LTM of 9.30, so the cup may be Season 9's.
+// 🟡 The Season X Cash Cups are on every week of the replay, as Season 11's weekly ones (the capture
 // says "Every Wednesday" but not since when).
 // Each event is listed, played and scored as an admin panel event is (tournaments/showdown.js, eventsservice.js): its players'
 // matches are kept by the tournament store (builtInPlayers, recordResult's builtIn).
@@ -78,7 +83,7 @@ const division6 = "division6";
 // (tournaments/store.js validateScoring's shape).
 const cashCupMarch2019 = { placementPoints: [[1, 10], [3, 7], [7, 5], [12, 3]], pointsPerElimination: 1 };
 // [entry id, the mode's tournament playlist (events/ltms.js tournamentS<season><mode>), the Arena league it requires
-// or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily", and Epic's points
+// or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily", or null (none recorded), and Epic's points
 // where they are recorded (else the in-game tournaments' preset)].
 const schedules = {
   8: [
@@ -89,7 +94,8 @@ const schedules = {
     ["online_open_week1", "Solo", champion, ["2019-04-13", "2019-04-14"]],
     ["online_open_week2", "Duos", champion, ["2019-04-20", "2019-04-21"]],
     ["online_open_week3", "Solo", champion, ["2019-04-27", "2019-04-28"]],
-    ["online_open_week4", "Duos", champion, ["2019-05-04", "2019-05-05"]]
+    ["online_open_week4", "Duos", champion, ["2019-05-04", "2019-05-05"]],
+    ["cashcup_solidgoldsquads1", "Squads", champion, null]
   ],
   9: [
     ["online_open_week5", "Solo", champion, ["2019-05-11", "2019-05-12"]],
@@ -141,6 +147,7 @@ export const epicSeasonEligible = (event, tokens) => (event.epic?.requireAllToke
 
 // The Epic days (ms, UTC midnight) a schedule has within [from, to).
 function epicDaysOf(days, from, to) {
+  if (days === null) return [];
   if (Array.isArray(days)) return days.map((day) => Date.parse(`${day}T00:00:00.000Z`)).filter((day) => day >= from && day < to);
   const list = [];
   for (let day = Math.ceil(from / dayMs) * dayMs; day < to; day += dayMs) {

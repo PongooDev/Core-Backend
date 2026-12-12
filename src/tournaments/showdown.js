@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { hasLtm, ltms } from "../events/ltms.js";
 import { arenaWindowHoursOf, showsArena } from "./arena.js";
 import { epicSeasonEvents, epicSeasonImageFiles, epicSeasonImagePath } from "./epicseason.js";
+import { arenaTileFiles } from "./arena.js";
 import { newsImageUrl } from "../services/content/images.js";
 import { payoutLines, rewardTableOf } from "./payouts.js";
 import { matchPoints, matchWindowOf, runningWindowOf, scoringOf, statusOf, windowsOf } from "./store.js";
@@ -233,11 +234,12 @@ export const showdownColors = {
   poster_fade_color: "1B0A3C"
 };
 
-// Serves Core's own pictures (pages.js). Only the slots' files are served, and Epic's of tournaments/epicseason.js.
+// Serves Core's own pictures (pages.js). Only the slots' files are served, and Epic's of tournaments/epicseason.js and of
+// the Arena's tiles (tournaments/arena.js arenaTileFiles, #556), both in images/epic.
 export function serveShowdownImage(req, res) {
   const name = String(req.params.name ?? "");
   const slot = showdownImageSlots.find((entry) => entry.file && entry.file === name);
-  const epic = epicSeasonImageFiles.has(name);
+  const epic = epicSeasonImageFiles.has(name) || arenaTileFiles.has(name);
   if (!slot && !epic) return res.status(404).end();
   // Epic's Online Open back posters (Seasons 8 and 9, #535) are PNGs.
   res.setHeader("Content-Type", name.endsWith(".png") ? "image/png" : "image/jpeg");
