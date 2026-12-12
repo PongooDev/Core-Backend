@@ -902,8 +902,12 @@ test("#534, #537: 12.21 sells The Iris Pack and the Slurp Legends Pack in the Li
     assert.equal((await post(backend.port, "/admin/api/events/config", undefined, { seasonStarts: { 12: start } })).status, 200);
     const entries = starterKitsOf(await catalog(backend.port, player.token, agent)).catalogEntries;
     const iris = entries.find((entry) => entry.offerId === "core_starter_br_s12");
-    assert.deepEqual([iris.title, iris.prices[0].currencyType, iris.displayAssetPath], ["The Iris Pack", "RealMoney",
+    assert.deepEqual([iris.title, iris.prices[0].currencyType, iris.displayAssetPath], ["Iris Pack", "RealMoney",
       "/Game/Catalog/DisplayAssets/DA_Featured_HoodieBandit_Bundle.DA_Featured_HoodieBandit_Bundle"]);
+    // #548: the details screen's heading is the display asset's ShortDescription, which a titled offer takes from its entry;
+    // the 500 + 100 BONUS row is MtxQuantity/MtxBonus.
+    assert.equal(iris.shortDescription, '<text color="FFFFFFFF" fontface="black" size="20" Case="AllCaps">Keep the competition in your sights with the Iris Pack.</>\r\nIncludes the following:');
+    assert.deepEqual(iris.metaInfo, [{ key: "MtxQuantity", value: "600" }, { key: "MtxBonus", value: "100" }]);
     const slurp = entries.find((entry) => entry.offerId === "core_bundle_br_slurplegends");
     assert.deepEqual([slurp.title, slurp.offerType, slurp.prices[0].currencyType, slurp.prices[0].finalPrice, slurp.itemGrants.length],
       ["Slurp Legends Pack", "StaticPrice", "MtxCurrency", 2000, 3]);

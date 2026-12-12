@@ -54,7 +54,7 @@ const replay = (build, fn) => inBuild(build, () => {
 
 test("#534: the Iris Pack is in the Limited Time Offers section on 12.00 to 12.21, all season, and not on 11.50", () => {
   const iris = findRealMoneyOffer("core_starter_br_s12");
-  assert.deepEqual([iris.title, iris.price, iris.currencyCode, iris.oncePerAccount, iris.season], ["The Iris Pack", 499, "USD", true, 12]);
+  assert.deepEqual([iris.title, iris.price, iris.currencyCode, iris.oncePerAccount, iris.season], ["Iris Pack", 499, "USD", true, 12]);
   assert.deepEqual(iris.grants, [{ templateId: "Currency:MtxPurchased", quantity: 500 }, { templateId: "Currency:MtxPurchaseBonus", quantity: 100 }]);
   assert.equal(iris.displayAssetPath, "/Game/Catalog/DisplayAssets/DA_Featured_HoodieBandit_Bundle.DA_Featured_HoodieBandit_Bundle");
   for (const build of [v1200, v1210, v1221]) {

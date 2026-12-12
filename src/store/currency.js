@@ -67,6 +67,14 @@ export const standaloneRuntimeOptions = (changelist) => (hasStandaloneStorefront
 const isStarterKitsOffer = (offer) => Boolean(offer.cosmetics);
 const firstBuild = 3724489;
 const displayAsset = (name) => `/Game/Catalog/DisplayAssets/${name}.${name}`;
+// A Limited Time Offers pack's shortDescription (Core-Backend #548): its display asset's own ShortDescription (FortMtxOfferData
+// +0x60), the rich-text heading and "Includes the following" line that StoreMain_RMT_OfferDetails shows over the display asset's
+// DetailsAttributes list and DisclaimerText. An offer with a title reads its catalog entry's ShortDescription, the display asset's
+// only when the title is empty (12.21 UFortStoreFrontOfferInfo GetShortDescription, vtable 0xffff800964280c70 slot 79 =
+// 0xffff8009625f3900; GetName, slot 78, likewise takes the title, then the asset's DisplayName, then the first grant's name), so
+// Epic's catalog carried the asset's text, which Core's left empty. The texts are 12.21's paks' (FModel), English source strings.
+const offerHeading = (heading, includes) =>
+  `<text color="FFFFFFFF" fontface="black" size="20" Case="AllCaps">${heading}</>\r\n${includes}`;
 const pack = (total, bonus, price) => ({
   offerId: `core_mtx_${total}`,
   title: bonus ? `Fortnite - ${(total - bonus).toLocaleString("en-US")} (+${bonus.toLocaleString("en-US")} Bonus) V-Bucks`
@@ -235,6 +243,8 @@ const wavebreakerPack = {
   offerId: "core_starter_br_s11",
   title: "The Wavebreaker Pack",
   description: "Wavebreaker outfit, Dry Bag back bling, Swell Striker pickaxe and 600 V-Bucks",
+  shortDescription: offerHeading("Crash through waves of enemies with the Wavebreaker Pack.",
+    "Includes the following cosmetics (in Battle Royale & Creative only):"),
   displayAssetPath: displayAsset("DA_Featured_BulletBlueF_Bundle"),
   season: 11,
   oncePerAccount: true,
@@ -269,6 +279,8 @@ const darkfireBundle = {
   offerId: "core_bundle_br_darkfire",
   title: "Darkfire Bundle",
   description: "Dark Power Chord, Molten Omen and Shadow Ark outfits with their back blings, pickaxes and wraps, and the Unification emote",
+  shortDescription: offerHeading("Embrace your dark side, heat up the battle and slip into the shadows with the Darkfire Bundle.",
+    "Includes legendary outfits/back blings, epic wraps, rare dual pickaxes and an emote (in Battle Royale & Creative only):"),
   displayAssetPath: displayAsset("DA_Featured_DarkFireBundle"),
   metaInfo: {},
   season: 11,
@@ -288,11 +300,14 @@ const darkfireBundle = {
 // 16 June, the season's end). 12.00's (CL-11556442) data has the three cosmetics, and 12.21's (CL-12353830) paks the pack's own display
 // asset, DA_Featured_HoodieBandit_Bundle (a FortMtxOfferData: "Keep the competition in your sights with the Iris Pack.", 600 V-Bucks,
 // Iris with its additional style). So, as the packs before it, it is offered on every Season 12 build, for the whole season.
+// Its title is "Iris Pack", as Epic's details screen read it (MrPodge6's 12.10/12.21 screenshot on #548: "IRIS PACK") and its
+// display asset names it.
 const irisPack = {
   ...pack(600, 100, 499),
   offerId: "core_starter_br_s12",
-  title: "The Iris Pack",
+  title: "Iris Pack",
   description: "Iris outfit, Roundabout back bling, Pop Axe pickaxe and 600 V-Bucks",
+  shortDescription: offerHeading("Keep the competition in your sights with the Iris Pack.", "Includes the following:"),
   displayAssetPath: displayAsset("DA_Featured_HoodieBandit_Bundle"),
   season: 12,
   oncePerAccount: true,
@@ -529,6 +544,7 @@ function catalogEntry(offer, accountId) {
     devName: offer.title,
     templateId: "",
     title: offer.title,
+    shortDescription: offer.shortDescription ?? "",
     description: offer.description,
     currencyType: "RealMoney",
     currencySubType: "",
