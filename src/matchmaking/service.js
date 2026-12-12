@@ -758,6 +758,26 @@ export function estimatedWaitSec(remainingMs) {
   return seconds % 60 === 0 ? seconds + 1 : seconds;
 }
 
+// Queued's queuedPlayers (Core-Backend #551). Up to 4.4 (4.4.0 CL-4117433) the matchmaking panel's queue text is
+// "Finding match...\nPlayers in Queue: {0}\nElapsed: {1}, ETA: {2}" (1.7.2 to 2.x without Elapsed), so every queue's
+// count shows. 4.5 (CL-4159770) dropped the count from it ("Finding match...\nElapsed: {0}, ETA: {1}"), and from 7.x
+// (7.10 has it, 6.21 not) Message.PlayersInQueue "Queued players: {0}\nElapsed: {1}" replaces the ETA text whenever
+// queuedPlayers > 0 (12.21 FortAthenaMatchmakingWidget queue handler 0x...22C7F00: NumQueuedPlayers <= 0 shows Elapsed
+// and the ETA). Epic's service counted the players for a custom key's queue only: a public queue's count was 0.
+export const lastPublicQueueCountBuild = 4117433;
+export const showsPublicQueueCount = (build) => !(Number(build) > lastPublicQueueCountBuild);
+export const queuedPlayersFor = (ticket, count) => (ticket?.customKey || showsPublicQueueCount(ticket?.build) ? count : 0);
+
+// Queued's estimatedWaitSec while no match is forming for a queue (#551): the queue's recent waits, from queueing to
+// Play, as Epic's service estimated a bucket's wait from its recent matchmaking times. Waits older than
+// recentWaitWindowMs or beyond the last recentWaitCount don't count; with none the ETA is unknown (0, "N/A").
+const recentWaitCount = 10;
+const recentWaitWindowMs = 30 * 60_000;
+export function recentWaitMs(waits, now = Date.now()) {
+  const recent = (waits ?? []).filter((wait) => now - wait.at <= recentWaitWindowMs).slice(-recentWaitCount);
+  return recent.length ? recent.reduce((sum, wait) => sum + wait.ms, 0) / recent.length : 0;
+}
+
 const message = (name, payload) => JSON.stringify({ name, payload });
 const status = (state, fields = {}) => message("StatusUpdate", { ...fields, state });
 const newId = () => crypto.randomUUID().replaceAll("-", "");
@@ -1013,7 +1033,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const shown = start ? matchStartStatus(member, start.players, start.delaySec) : {};
       if (!member.queued || Object.keys(shown).length) {
         member.queued = true;
-        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: party.size, estimatedWaitSec: estimatedWaitSec(playDelayMs), status: shown }));
+        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, party.size), estimatedWaitSec: estimatedWaitSec(playDelayMs), status: shown }));
       }
       member.ws.send(status("SessionAssignment", { matchId }));
       setTimeout(() => {
@@ -1195,6 +1215,18 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     return queueOf(party.ticket.bucketId, party.customKey);
   }
 
+  // Each queue's recent waits (#551, recentWaitMs): {at, ms} from a party queueing to its Play, kept under the queue it
+  // waited in (its own bucket and custom key).
+  const queueWaits = new Map();
+  function recordWait(party) {
+    if (!party.queuedAt) return;
+    const now = Date.now();
+    const key = queueOf(party.ticket.bucketId, party.customKey);
+    const waits = (queueWaits.get(key) ?? []).filter((wait) => now - wait.at <= recentWaitWindowMs).slice(-(recentWaitCount - 1));
+    waits.push({ at: now, ms: now + playDelayMs - party.queuedAt });
+    queueWaits.set(key, waits);
+  }
+
   // The parties still in a queue: waiting for a server, or in a match that hasn't been assigned yet.
   function queuedParties(key) {
     const forming = [...servers].flatMap((server) => (server.forming && !server.forming.sent ? server.forming.parties : []));
@@ -1203,16 +1235,17 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
 
   // The match a party is in while it forms, or null.
   const formingOf = (party) => [...servers].map((server) => server.forming).find((forming) => forming && !forming.sent && forming.parties.includes(party)) ?? null;
-  // How long until a party is sent to its match: the rest of its forming match's gather time, or 0 while it waits for a
-  // free server.
+  // How long until a party is sent to its match: the rest of its forming match's gather time, or while it waits for a
+  // free server its queue's recent waits (#551; 0, "N/A", with none).
   function remainingMs(party) {
     const forming = formingOf(party);
+    if (!forming) return recentWaitMs(queueWaits.get(queueOf(party.ticket.bucketId, party.customKey)));
     // A match waiting for its host's Start Match has no ETA ("N/A").
-    return forming && !forming.held ? forming.started + forming.gatherMs + playDelayMs - Date.now() : 0;
+    return !forming.held ? forming.started + forming.gatherMs + playDelayMs - Date.now() : 0;
   }
 
-  // Queued {queuedPlayers, estimatedWaitSec}: everyone in the queue (queueKey), sent again to each of them whenever it
-  // changes, and every second while a match forms so the ETA counts down. A party playing in another region hears the
+  // Queued {queuedPlayers, estimatedWaitSec}: everyone in the queue (queueKey; from 4.5 a custom key's queue only,
+  // queuedPlayersFor), sent again to each of them whenever it changes, and every second while a match forms so the ETA counts down. A party playing in another region hears the
   // queue of the match it joined. A party in a forming match also hears its countdown (#160): the match's players, and
   // how long until its bus leaves, the time until they are sent, their trip to the island (#167) and the warmup after it.
   function announceQueue(key) {
@@ -1231,7 +1264,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
         // The host's Start Match button while its custom match forms (#186), the match's one host party only; without the
         // key the client collapses it.
         if (forming && canStartMatch(member.ticket) && hostOf(forming) === party) shown["ticket.status.canStartMatch"] = "true";
-        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers, estimatedWaitSec: wait, status: shown }));
+        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, queuedPlayers), estimatedWaitSec: wait, status: shown }));
       }
     }
   }
@@ -1371,7 +1404,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // The session keeps its match's custom key, which its players' results and quest progress are counted by (#186,
     // matchmaking/sessions.js rewardlessMatch).
     sessions.setCustomKey?.(server.sessionId, forming.customKey ?? null);
-    for (const party of forming.parties) play(party, server.sessionId, forming.matchId);
+    for (const party of forming.parties) {
+      recordWait(party);
+      play(party, server.sessionId, forming.matchId);
+    }
     placeWaiting();
   }
 
@@ -1416,6 +1452,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // Its countdown is the warmup's time left, as the server reported it: what the island's timer shows as it loads in
     // (#160). Its players connected are the match's and those on their way, this party among them.
     const now = Date.now();
+    recordWait(party);
     play(party, sessionId, open.matchId, { players: open.players.size + pendingOf(open, now), delaySec: (open.until - now) / 1000 });
   }
 
@@ -1498,7 +1535,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // A party's members may have picked different regions: the party is the same in any of them.
     const party = { ticket, ws, size: sizeOf(ticket), members: [],
       key: `${bucketKey(ticket.bucketId, { anyRegion: true })}|${[...ticket.partyPlayerIds].sort().join(",")}|${ticket.customKey ?? ""}`,
-      customKey: ticket.customKey || null };
+      customKey: ticket.customKey || null, queuedAt: Date.now() };
     // The client's commands (#186): Start Match's {"name": "Exec", "payload": {"command": "p.StartMatch"}}.
     ws.on("message", (data) => {
       let parsed;
@@ -1555,7 +1592,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // until the server answers AssignMatch (Core-Backend #325).
     if (!party.done && !party.queued && !ws.closed) {
       party.queued = true;
-      ws.send(status("Queued", { ticketId: ticket.ticketId, queuedPlayers: party.size, estimatedWaitSec: 0, status: {} }));
+      ws.send(status("Queued", { ticketId: ticket.ticketId, queuedPlayers: queuedPlayersFor(ticket, party.size), estimatedWaitSec: 0, status: {} }));
     }
   }
 

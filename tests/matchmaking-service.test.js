@@ -7,7 +7,7 @@ import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
+import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, queuedPlayersFor, recentWaitMs, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
 import { regionGroup, regionList, regionMembers, regionOf, regionsOverlap, servedRegions } from "../src/matchmaking/regions.js";
 import { certUserAgent, dedicatedServerToken, del, get, openTunnel, post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -268,6 +268,25 @@ test("the ETA is whole seconds, never a whole minute (the client shows N/A for t
   assert.deepEqual([0, -5, NaN, 1, 9200, 60000, 59001, 120000].map(estimatedWaitSec), [0, 0, 0, 1, 10, 61, 60 + 1, 121]);
 });
 
+test("from 4.5 only a custom key's queue counts its players: the panel shows the count instead of the ETA (#551)", () => {
+  // 4.4.0 (CL-4117433) still shows "Players in Queue: {0}" for every queue; 4.5 (CL-4159770) and 12.10 show the ETA
+  // unless queuedPlayers > 0 ("Queued players: {0}" from 7.x).
+  assert.deepEqual([3700114, 4117433].map((build) => queuedPlayersFor({ build }, 3)), [3, 3]);
+  assert.deepEqual([4159770, 11883027].map((build) => queuedPlayersFor({ build }, 3)), [0, 0]);
+  assert.deepEqual([4117433, 11883027].map((build) => queuedPlayersFor({ build, customKey: "CoreKey1" }, 3)), [3, 3]);
+});
+
+test("a queue's ETA while no match forms is its recent waits, the last ten in the last half hour (#551)", () => {
+  const now = 10_000_000;
+  assert.equal(recentWaitMs(undefined, now), 0);
+  assert.equal(recentWaitMs([], now), 0);
+  assert.equal(recentWaitMs([{ at: now - 1000, ms: 20_000 }, { at: now - 500, ms: 40_000 }], now), 30_000);
+  // Older than half an hour: forgotten.
+  assert.equal(recentWaitMs([{ at: now - 31 * 60_000, ms: 900_000 }, { at: now, ms: 12_000 }], now), 12_000);
+  const many = Array.from({ length: 12 }, (_, index) => ({ at: now, ms: index < 2 ? 1_000_000 : 10_000 }));
+  assert.equal(recentWaitMs(many, now), 10_000);
+});
+
 test("a party's tickets wait for a registered server, which gets the match and sends them all to its session", async () => {
   const backend = await startBackend({ matchmakingGatherMs: 200 });
   try {
@@ -332,7 +351,11 @@ test("a party's tickets wait for a registered server, which gets the match and s
 
     // The assigned match holds only its players: a party that queues later waits for the next free server.
     const late = await matchmakingClient(backend.port, authorizationOf((await ticketOf(latecomer, latecomer.accountId)).body));
-    for (let index = 0; index < 3; index++) await late.next();
+    for (let index = 0; index < 2; index++) await late.next();
+    // With no server free its ETA is the queue's recent wait, the party's before it (#551), not "N/A".
+    const lateQueued = JSON.parse(await late.next());
+    assert.equal(lateQueued.payload.state, "Queued");
+    assert.ok(lateQueued.payload.estimatedWaitSec > 0, `ETA ${lateQueued.payload.estimatedWaitSec}`);
     const nextSession = (await post(backend.port, "/fortnite/api/matchmaking/session", server.token, {
       ownerId: server.accountId, ownerName: "CoreServer1", serverName: "Core-1", serverAddress: "127.0.0.1", serverPort: 7778,
       maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: "858118782", attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: "NA" }
@@ -770,7 +793,9 @@ test("players are matched in their own region, and in another when theirs has no
     const waiter = await regionPlayer(backend, "RegionEUWaits", "EU");
     connections.push(waiter.connection);
     const queued = JSON.parse(await waiter.connection.next());
-    assert.deepEqual([queued.payload.state, queued.payload.queuedPlayers, queued.payload.estimatedWaitSec], ["Queued", 1, 0]);
+    assert.deepEqual([queued.payload.state, queued.payload.queuedPlayers], ["Queued", 1]);
+    // Its ETA is EU's recent wait (#551): the first European's, about the gather time and the second to Play.
+    assert.ok(queued.payload.estimatedWaitSec > 0 && queued.payload.estimatedWaitSec <= 5, `ETA ${queued.payload.estimatedWaitSec}`);
     await new Promise((resolve) => setTimeout(resolve, 600));
     // Once EU has no server at all (its match's session ended), the European plays on NA's server, in an NA match.
     assert.equal((await del(backend.port, `/fortnite/api/matchmaking/session/${eu.session.id}`, eu.token)).status, 204);
