@@ -36,6 +36,13 @@ export const downtownDropCalendarEvent = "CalendarEvent_Season9_Vigilante";
 export const hordeRushCalendarEvent = "CalendarEvent_Season9_Mash";
 // 9.30's Schedule_14DaysOfSummer (the 14 Days of Summer Challenges) the same way.
 export const fourteenDaysSummerCalendarEvent = "CalendarEvent_Season9_14DaysOfSummer";
+// 9.30's huge rubber ducky (Quest_BR_FDS_Visit_DuckyBeachballUmbrella_SingleMatch's touch_fds_giant_rubber_ducky): the river's
+// terrain levels (Sublevel_X0Y2 to X3Y2) place fifteen BP_CalendarProps, each spawning one Prop_FDS_BigDucky at its own
+// spot once the playlist is ready if UFortKismetLibrary::GetCalendarEventInformation finds its EventName active: fourteen
+// name EventFlag.Unvaulting.Day1 to Day14, the fifteenth (Sublevel_X3Y2's BP_CalendarProps20) this event, which nothing
+// else in the build names. 🟡 Epic's calendar must have served it once the fourteen days were over, so the duck stayed for
+// the challenge until the event's end (PongooDev/CoreV2#976).
+export const fourteenDaysSummerFinalDuck = "14DoSFinalDuckSpot";
 // 9.41's Season9_OT_Schedule (the Season 9 Overtime Challenges) the same way, its bundle's flag beside it.
 export const overtime941CalendarEvent = "CalendarEvent_Season9_Overtime";
 // 9.41's Schedule_Birthday2019_BR (the 2nd Birthday Challenges) the same way.
@@ -1073,13 +1080,15 @@ export const datedEvents = [
       step("challenges", "The Horde Rush Challenges", [ltmMash, hordeRushCalendarEvent], hordeRushAt, hordeRushEnd)
     ] },
   // 9.30's 14 Days of Summer (events/fourteendayssummer.js): the challenges' flag and calendar event for the whole event,
-  // and each day's unvaulted weapon for its day.
+  // each day's unvaulted weapon for its day, and from the fifteenth day the huge rubber ducky's last spot.
   { id: "fourteenDaysSummer", name: "the 14 Days of Summer (9.30, 9.40)", season: 9, flag: ltm14DaysOfSummer, anchor: "challenges", parts: 2,
     challenges: "Schedule_14DaysOfSummer", steps: [
       step("challenges", "The 14 Days of Summer: a challenge a day", [ltm14DaysOfSummer, fourteenDaysSummerCalendarEvent],
         fourteenDaysSummerAt, fourteenDaysSummerEnd),
       ...Array.from({ length: 14 }, (_, index) => step(`unvault${index + 1}`, `Day ${index + 1}'s unvaulted weapon`,
-        [unvaultingDay(index + 1)], fourteenDaysSummerAt + index * summerDayMs, fourteenDaysSummerAt + (index + 1) * summerDayMs))
+        [unvaultingDay(index + 1)], fourteenDaysSummerAt + index * summerDayMs, fourteenDaysSummerAt + (index + 1) * summerDayMs)),
+      step("finalDuck", "The huge rubber ducky's last spot", [fourteenDaysSummerFinalDuck], fourteenDaysSummerAt + 14 * summerDayMs,
+        fourteenDaysSummerEnd)
     ] },
   // 9.40's Jetpack (events/jetpack940.js): one step, the flag.
   { id: "jetpack940", name: "the Jetpack's return (9.40)", season: 9, flag: jetpackFlag, anchor: "jetpack", parts: 1, steps: [

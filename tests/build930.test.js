@@ -12,7 +12,7 @@ import { blockEventOf, blockStates } from "../src/events/block.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { activeEventFlags, blockSlab, configureEvents, lobbySeason9, ltm14DaysOfSummer, ltmMash, ltmVigilante, ltmWax, unvaultingDay } from "../src/events/events.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
-import { fourteenDaysSummerCalendarEvent, fourteenDaysSummerFlagsNow, fourteenDaysSummerQuests, fourteenDaysSummerStates } from "../src/events/fourteendayssummer.js";
+import { fourteenDaysSummerCalendarEvent, fourteenDaysSummerFinalDuck, fourteenDaysSummerFlagsNow, fourteenDaysSummerQuests, fourteenDaysSummerStates } from "../src/events/fourteendayssummer.js";
 import { hordeRushFlagsNow } from "../src/events/horderush.js";
 import { hasLtm, isHeldLtm, ltmOn, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
@@ -107,9 +107,9 @@ test("the 14 Days of Summer Challenges: one with the bundle, one more each day f
     assert.deepEqual(typesOf(inBuild(v930, () => fourteenDaysSummerStates(at("2019-06-25T13:00:00Z")))),
       [ltm14DaysOfSummer, fourteenDaysSummerCalendarEvent, unvaultingDay(1)]);
     assert.deepEqual(typesOf(inBuild(v930, () => fourteenDaysSummerStates(at("2019-07-08T14:00:00Z")))),
-      [ltm14DaysOfSummer, fourteenDaysSummerCalendarEvent, unvaultingDay(14)]);
+      [ltm14DaysOfSummer, fourteenDaysSummerCalendarEvent, unvaultingDay(14)], "the duck at day 14's spot, not its last");
     assert.deepEqual(typesOf(inBuild(v930, () => fourteenDaysSummerStates(at("2019-07-12T12:00:00Z")))),
-      [ltm14DaysOfSummer, fourteenDaysSummerCalendarEvent], "no weapon unvaulted after the fourteenth day");
+      [ltm14DaysOfSummer, fourteenDaysSummerCalendarEvent, fourteenDaysSummerFinalDuck], "no weapon unvaulted after the fourteenth day, the duck's last spot");
     assert.deepEqual(inBuild(v930, () => fourteenDaysSummerFlagsNow(at("2019-07-16T12:00:00Z"))), []);
     assert.deepEqual(inBuild(v921, () => fourteenDaysSummerFlagsNow(at("2019-06-27T12:00:00Z"))), [], "9.21 has none of it");
     assert.equal(inBuild(v930, () => eventDaysOf(ltm14DaysOfSummer, at("2019-06-27T14:00:00Z"))), 2);

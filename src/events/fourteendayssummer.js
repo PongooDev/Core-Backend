@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { getQuest } from "../gamedata/quests.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows, fourteenDaysSummerCalendarEvent } from "./datedflags.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, fourteenDaysSummerCalendarEvent, fourteenDaysSummerFinalDuck } from "./datedflags.js";
 import { currentEventsConfig, ltm14DaysOfSummer, seasonalEventsOn } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
@@ -19,7 +19,9 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // - Each day's unvaulted weapon (the Fortnite Wiki: "A weapon was unvaulted for 24 hours only"): Balance/
 //   ItemsForEventMapping names, for EventFlag.Unvaulting.Day1 to Day14, the weapons the loot takes while the flag is active
 //   (Day 1 the Light Machine Gun, 2 the Quad Launcher, 3 the Burst Assault Rifle ... 14 the Suppressed Assault Rifle, the
-//   wiki's order), so the calendar serves each flag on its day.
+//   wiki's order), so the calendar serves each flag on its day. The same flags place the day's huge rubber ducky on the
+//   river (BP_CalendarProps), and 14DoSFinalDuckSpot its last spot from the fifteenth day (events/datedflags.js
+//   fourteenDaysSummerFinalDuck).
 // - Its modes, a large and a small team mode a day: events/ltms.js (summerDay).
 // - Save the World's: the Quests/Events/Summer quests SummerQuest_2019_*: fourteen dailies paying Summer Tickets (Fetch
 //   Water, Search Ice, Kill Melee, ... Light Fireworks, the notes' "Light'em Up" for Stars and Stripes Jonesy), and
@@ -80,4 +82,4 @@ export function fourteenDaysSummerQuests(now = new Date(), changelist = currentB
   return [summerCompleteAllQuest, ...dailies.slice(0, Math.min(dailies.length, day + 1))];
 }
 
-export { fourteenDaysSummerCalendarEvent };
+export { fourteenDaysSummerCalendarEvent, fourteenDaysSummerFinalDuck };
