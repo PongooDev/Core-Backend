@@ -4,6 +4,28 @@ import { extractAdminToken, clearSessionCookie, isValidIp } from "./auth.js";
 export const loopbackAddresses = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 export const localHostnames = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
 
+// Host names another device may open the panel by, besides an IP address (Core-Backend #500): a NAS name, a Tailscale
+// .ts.net name, a reverse proxy's domain. config adminHosts (an array or a comma list) or CORE_ADMIN_HOSTS; empty by
+// default. Exact names only, no wildcards: every name listed is one the owner controls, so DNS rebinding through it
+// isn't possible. They count only for connections from another address (createAdminGate): a loopback connection still
+// needs a local name, so a reverse proxy on this machine can't make what it forwards count as this PC.
+export function parseAdminHosts(value) {
+  if (value === undefined || value === null) return [];
+  const list = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : null;
+  if (!list) throw new Error("adminHosts must be a list of host names");
+  const hosts = [];
+  for (const entry of list) {
+    if (typeof entry !== "string") throw new Error("adminHosts must be a list of host names");
+    const host = entry.trim().toLowerCase().replace(/\.$/, "");
+    if (!host) continue;
+    if (host.length > 253 || !/^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/.test(host)) {
+      throw new Error(`adminHosts: '${entry.trim()}' isn't a host name`);
+    }
+    if (!hosts.includes(host)) hosts.push(host);
+  }
+  return hosts;
+}
+
 export function requireLoopback(req, res, next) {
   if (!loopbackAddresses.has(req.socket.remoteAddress)) {
     return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "Admin is only available on this machine");
@@ -52,8 +74,10 @@ function requestKey(req) {
 // The admin's one gate (Core-Backend #134), in front of every /admin route. This PC is always the admin, as before
 // the PR: no sign-in, Host must be a local name. Another device gets in only when the owner has switched remote admin
 // on (settings remoteAdmin, off by default) with at least one admin credential, from an address a credential allows,
-// and then only with a signed-in session for everything but the sign-in itself.
-export function createAdminGate({ adminAuth, settings }) {
+// by an IP address or one of the adminHosts names, and then only with a signed-in session for everything but the
+// sign-in itself.
+export function createAdminGate({ adminAuth, settings, adminHosts }) {
+  const allowedHosts = new Set(parseAdminHosts(adminHosts));
   return function requireAdmin(req, res, next) {
     const remoteIp = req.socket.remoteAddress;
     const local = loopbackAddresses.has(remoteIp);
@@ -66,7 +90,8 @@ export function createAdminGate({ adminAuth, settings }) {
     } else {
       const remoteOn = settings?.get?.().remoteAdmin === true && Boolean(adminAuth?.hasUsers());
       const ipHost = isValidIp(host.replace(/^\[|\]$/g, ""));
-      if (!remoteOn || !adminAuth.isIpPermitted(remoteIp) || (!localHostnames.has(host) && !ipHost)) {
+      const knownHost = localHostnames.has(host) || ipHost || allowedHosts.has(host.replace(/\.$/, ""));
+      if (!remoteOn || !adminAuth.isIpPermitted(remoteIp) || !knownHost) {
         return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "Admin is only available on this machine");
       }
     }

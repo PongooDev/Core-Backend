@@ -231,9 +231,9 @@ const eventBuilds = [
 const datedStatus = (now, config) => withoutSeasonStartRecording(() => datedFlagsStatus(now.getTime(), (season) => seasonMoment(now, null, season).getTime(), config));
 
 export function adminRoutes(context) {
-  const { accounts, bans, profiles, tokens, sessions, matchmaker, xmpp, stomp, settings, network, dataDir, resetTokens, reports, adminAuth } = context;
+  const { accounts, bans, profiles, tokens, sessions, matchmaker, xmpp, stomp, settings, network, dataDir, resetTokens, reports, adminAuth, adminHosts } = context;
   const router = express.Router();
-  router.use("/admin", createAdminGate({ adminAuth, settings }));
+  router.use("/admin", createAdminGate({ adminAuth, settings, adminHosts }));
   // The panel's gives, resets and conversions read the build whose data has what they touch; none is the player's own
   // client, so the profiles they open keep their season (builds/context.js onTheServer).
   router.use("/admin", (req, res, next) => onTheServer(next));

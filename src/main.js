@@ -16,7 +16,7 @@ try {
   process.exit(2);
 }
 
-const server = await createServer(config);
+const server = await createServer({ ...config, env: process.env });
 const { network } = server;
 
 let port;

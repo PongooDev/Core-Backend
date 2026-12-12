@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { parseArgs } from "node:util";
+import { parseAdminHosts } from "./admin/local.js";
 import { validateNetwork } from "./network.js";
 
 const defaults = {
@@ -12,7 +13,7 @@ const defaults = {
 // Precedence: command line, then the config file, then the defaults. A launcher can pass everything on the command line.
 // The network settings (remoteAccess, listenAddress, publicAddress) can also be changed in the admin panel, which saves
 // them in the data folder: network.js. fromCommandLine lists the ones given here, which the panel can't change.
-export function loadConfig(argv = process.argv.slice(2)) {
+export function loadConfig(argv = process.argv.slice(2), env = process.env) {
   const { values } = parseArgs({
     args: argv,
     options: {
@@ -44,6 +45,11 @@ export function loadConfig(argv = process.argv.slice(2)) {
   if (config.vivoxSipPort !== undefined && (!Number.isInteger(config.vivoxSipPort) || config.vivoxSipPort < 0 || config.vivoxSipPort > 65535)) {
     throw new Error(`Invalid vivoxSipPort ${config.vivoxSipPort}`);
   }
+
+  // The admin panel's extra host names (admin/local.js parseAdminHosts, Core-Backend #500): CORE_ADMIN_HOSTS (a comma
+  // list, for Docker) over the config file's adminHosts.
+  if (env.CORE_ADMIN_HOSTS !== undefined) config.adminHosts = env.CORE_ADMIN_HOSTS;
+  if (config.adminHosts !== undefined) config.adminHosts = parseAdminHosts(config.adminHosts);
 
   const fromCommandLine = [];
   if (values["remote-access"] && values["local-only"]) throw new Error("--remote-access and --local-only can't both be given");

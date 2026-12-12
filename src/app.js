@@ -100,6 +100,7 @@ import { createStompService } from "./stomp/service.js";
 import { createXmppService } from "./xmpp/service.js";
 import { createLocalTls } from "./tls/service.js";
 import { createAdminAuthStore } from "./admin/auth.js";
+import { parseAdminHosts } from "./admin/local.js";
 import { coreVivoxRoutes } from "./services/core/vivox.js";
 import { voiceRoutes } from "./services/fortnite/voice.js";
 import { createVivoxService } from "./vivox/service.js";
@@ -180,6 +181,8 @@ export function createContext(config) {
     tokens,
     settings,
     adminAuth,
+    // Host names another device may open the admin panel by (admin/local.js parseAdminHosts, Core-Backend #500).
+    adminHosts: parseAdminHosts(config.adminHosts),
     reports,
     resetTokens: createResetTokenStore(),
     exchangeCodes: createExchangeCodeStore(),

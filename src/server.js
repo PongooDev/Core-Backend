@@ -1,5 +1,6 @@
 import http from "node:http";
 import tls from "node:tls";
+import { bootstrapAdmin } from "./admin/bootstrap.js";
 import { applyPendingRestore } from "./backup/service.js";
 import { createApp, createContext } from "./app.js";
 import { isLoopback } from "./network.js";
@@ -14,6 +15,9 @@ export async function createServer(config) {
   // A restore the admin panel staged (backup/service.js) goes in before any store reads the data folder.
   if (config.dataDir) await applyPendingRestore(config.dataDir);
   const context = createContext(config);
+  // The first admin credential from CORE_ADMIN_USERNAME and its password (admin/bootstrap.js, Core-Backend #500), before
+  // anyone can reach the panel. main.js passes the process environment; tests pass their own.
+  if (config.env) await bootstrapAdmin({ adminAuth: context.adminAuth, settings: context.settings, env: config.env });
   context.backups?.start();
   const server = http.createServer(createApp(config, context));
   // Idle keep-alive connections stay open until the client closes them (Core-Backend #467). The game's libcurl (7.55)

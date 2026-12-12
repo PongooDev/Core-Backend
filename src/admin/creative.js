@@ -43,9 +43,9 @@ const maxCreativeFeatures = 20;
 const featureFields = { header: 128, sub_header: 128, description: 512, creator_name: 64, island_code: 32 };
 
 export function creativeAdminRoutes(context) {
-  const { accounts, profiles, settings, islandLinks, adminAuth, dataDir } = context;
+  const { accounts, profiles, settings, islandLinks, adminAuth, adminHosts, dataDir } = context;
   const router = express.Router();
-  router.use(["/admin/api/creative", "/admin/api/accounts/:accountId/creative"], createAdminGate({ adminAuth, settings }));
+  router.use(["/admin/api/creative", "/admin/api/accounts/:accountId/creative"], createAdminGate({ adminAuth, settings, adminHosts }));
   const nameOf = (accountId) => accounts.get(accountId)?.displayName ?? null;
 
   const linkView = (link) => ({

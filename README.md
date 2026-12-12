@@ -172,8 +172,9 @@ XMPP (presence, chat and parties) is served on the same port. The Cert client co
 not through the redirect; the backend's start-up hotfix (cloud storage `DefaultEngine.ini`) points it at the backend,
 so nothing has to be set up for it.
 
-The admin panel is at `http://127.0.0.1:5595/admin`, only from the same PC (no login; it refuses other machines and
-other sites). It has:
+The admin panel is at `http://127.0.0.1:5595/admin`, from the same PC (no login; it refuses other machines and
+other sites). Other PCs get a sign-in page only once remote admin is on with an admin credential
+([Remote admin with Docker](#remote-admin-with-docker)). It has:
 
 - **Dashboard:** accounts, who is online, game sessions, uptime and version, recent logins, unanswered requests.
 - **Players:** search accounts, then per player:
@@ -218,7 +219,7 @@ docker run -d --name core-backend   -p 5595:5595 -p 22222:22222/udp -p 5060:5060
 
 Accounts, profiles, logs and settings are kept in the `core-backend-data` volume (`/data` in the container). The image
 starts with remote access on, so the published ports answer from other PCs; set the address friends use on the admin
-panel's Friends page (`http://<host>:5595/admin`) or add `--public-address <ip or host>` after the image name. In the
+panel's Friends page (`http://<host>:5595/admin`, after [Remote admin with Docker](#remote-admin-with-docker)) or add `--public-address <ip or host>` after the image name. In the
 launcher, point the backend at `http://<host>:5595`. Other options (`config.json` values as command-line options) go
 after the image name too.
 
@@ -237,6 +238,58 @@ docker compose pull && docker compose up -d
 ```
 
 `docker compose up -d --build` builds the image from this checkout instead of pulling it.
+
+#### Remote admin with Docker
+
+The admin panel answers other PCs only once remote admin is on and an admin credential exists; both are normally set
+on the backend's own PC, which in a container means `docker exec`. Instead, give the first credential in the
+environment and the backend creates it at start-up:
+
+| Variable | What it does |
+| --- | --- |
+| `CORE_ADMIN_USERNAME` | The first admin credential's name. |
+| `CORE_ADMIN_PASSWORD` or `CORE_ADMIN_PASSWORD_FILE` | Its password (8 characters or more), or a file holding it, such as a Docker secret (`/run/secrets/<name>`). Set one, not both. |
+| `CORE_REMOTE_ADMIN` | `true`: switch remote admin on together with that first credential. |
+| `CORE_ADMIN_HOSTS` | Host names the panel may be opened by from another PC, comma-separated (`nas.local,core.tail1234.ts.net`). |
+
+The credential is created only while the data folder has no admin credential at all: an existing one is never
+overwritten, and changing the variables later does nothing (change credentials in the panel). `CORE_REMOTE_ADMIN` is
+applied only together with that first credential, so switching remote admin off later in the panel sticks. The log
+says whether the credential was created or why not; the password is never logged.
+
+```
+docker run -d --name core-backend   -p 5595:5595 -p 22222:22222/udp -p 5060:5060/udp -p 5060:5060/tcp -p 5062-5199:5062-5199/udp   -v core-backend-data:/data   -e CORE_ADMIN_USERNAME=admin -e CORE_ADMIN_PASSWORD_FILE=/run/secrets/core_admin_password -e CORE_REMOTE_ADMIN=true   -v "$PWD/core_admin_password.txt":/run/secrets/core_admin_password:ro   ghcr.io/pongoodev/core-backend:latest
+```
+
+or in `compose.yaml`:
+
+```yaml
+services:
+  core-backend:
+    # image, ports and volumes as in the repository's compose.yaml
+    environment:
+      CORE_ADMIN_USERNAME: admin
+      CORE_ADMIN_PASSWORD_FILE: /run/secrets/core_admin_password
+      CORE_REMOTE_ADMIN: "true"
+      # CORE_ADMIN_HOSTS: "nas.local,core.tail1234.ts.net"
+    secrets:
+      - core_admin_password
+
+secrets:
+  core_admin_password:
+    file: ./core_admin_password.txt
+```
+
+Then sign in at `http://<host>:5595/admin` from another PC. `<host>` must be an IP address unless its name is in
+`CORE_ADMIN_HOSTS` (or `adminHosts` in `config.json`); any other name is refused, against DNS rebinding. Those names
+count only for connections from another address: a reverse proxy on the backend's own loopback is still treated as the
+backend's PC only with a local Host name, and must not rewrite Host to `localhost` (that would make every request it
+forwards count as this PC, with no sign-in). A credential's allowed IP is checked against the address the backend sees,
+which behind a reverse proxy is the proxy's.
+
+**Don't expose the panel to the internet unrestricted.** It shares port 5595 with the game, so forwarding the game's
+port forwards the login page too, and it is plain http: the password and session cookie cross the network unencrypted.
+Reach it over your LAN, a VPN such as Tailscale, or an https reverse proxy that limits who gets through.
 
 ### Local https (buying V-Bucks on 7.00 and later)
 
@@ -398,6 +451,7 @@ Core-Backend reads an optional `config.json` from the folder it is started in. C
 | `matchStartBufferSeconds` | | `25` | Seconds the match start countdown adds between a forming match's players being sent (Play) and the warmup's timer starting on the island, while they travel and load the map (Core-Backend #167: a steady 25 seconds as measured). 0 to 120. A party sent to a warmup already running sees its real time left, without it. Also on the admin panel's Matchmaking tab. |
 | `serverRegions` | | `[]` | Regions the gameservers host for together (`NA`, `NAE`, `NAW`, `EU`, `OCE`, `BR`, `ASIA`; `NA` is all of North America, NA-East and NA-West included: [Regions](#regions)): a gameserver whose region (its `-McpRegion`: Core Launcher gives the servers it hosts, on this PC or another, the first region listed, or `NA` when none is, unless the build's own server arguments name another) is one of them takes the players queuing in any of them, each match still in its own region; one in no listed region takes only its own region's. With none or one listed, each gameserver takes only its own region's players. A single region's code (`"EU"`) is taken as that one region. Also on the admin panel's Matchmaking page (Server Regions). |
 | `regionPingServers` | | `{}` | Each region's ping servers, which the game pings for its Auto region instead of Epic's: `{"EU": ["203.0.113.5", "ping.example.org:22222"]}` ([Regions](#regions)). Also on the admin panel's Matchmaking page (Auto Region). |
+| `adminHosts` | | `[]` | Host names (exact, no wildcards) another PC may open the admin panel by, besides an IP address: `["nas.local", "core.tail1234.ts.net"]` or a comma list. Only for other PCs' connections, once remote admin is on; this PC still needs `localhost` or `127.0.0.1`. The `CORE_ADMIN_HOSTS` environment variable wins over it ([Remote admin with Docker](#remote-admin-with-docker)). |
 | `allowedHostingIps` | | `["127.0.0.1", "::1"]` | Trusted Hosting IPs: other PCs whose gameservers may host for this backend ([Gameservers on other PCs](#gameservers-on-other-pcs)). Your PC always may. Also on the admin panel's Settings page. |
 | `allowedBuilds` | | `null` (every build) | The Fortnite builds players may use on this backend: a list of the builds Core knows, each by version or changelist (`["1.8", "1.11", "3825894"]`), and `"other"` for builds Core doesn't know; `null` or `"all"` for every build. A build that isn't listed is told an update is required by the game's start-up version check ("Update Required: You have required updates pending."), and its logins ("Unable to login to Fortnite servers. Please try again later.") and matchmaking tickets are refused. Gameservers (the server accounts and the DedicatedServer client) host on any build. Also on the admin panel's Settings page (Allowed Builds), which saves it in `<dataDir>/settings.json`; a value in `config.json` is set again at every start. |
 | `giveAllCosmetics` | | `false` | Battle Royale (1.8+): give every player every cosmetic of their build. Off, a new locker holds the starter cosmetics and the rest are bought in the item shop with V-Bucks or earned (season level rewards, victory umbrellas); turning it off again takes back what it gave that wasn't bought or earned since. |

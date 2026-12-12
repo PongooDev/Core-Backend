@@ -16,9 +16,9 @@ const invalid = (res, message) => sendError(res, 400, "errors.com.epicgames.comm
 const tooLarge = (res) => sendError(res, 413, "errors.com.epicgames.common.payload_too_large", "The file is too large");
 
 export function backupAdminRoutes(context) {
-  const { adminAuth, settings, dataDir, backups } = context;
+  const { adminAuth, settings, adminHosts, dataDir, backups } = context;
   const router = express.Router();
-  router.use("/admin/api/backup", createAdminGate({ adminAuth, settings }));
+  router.use("/admin/api/backup", createAdminGate({ adminAuth, settings, adminHosts }));
   const record = (req, message) => log("Core", `${message} (admin panel, ${req.adminUser?.username ?? "admin"})`);
   const withTls = (req) => req.query.tls === "1" || req.body?.tls === true;
 

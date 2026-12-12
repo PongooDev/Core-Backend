@@ -5,9 +5,9 @@ import { lanAddresses } from "../network.js";
 import { createAdminGate } from "./local.js";
 
 // The admin panel's "Play with friends" page: remote access, the public address, and what friends need.
-export function networkAdminRoutes({ network, sessions, adminAuth, settings }) {
+export function networkAdminRoutes({ network, sessions, adminAuth, settings, adminHosts }) {
   const router = express.Router();
-  router.use("/admin/api/network", createAdminGate({ adminAuth, settings }));
+  router.use("/admin/api/network", createAdminGate({ adminAuth, settings, adminHosts }));
 
   const describe = (req) => {
     const resolution = network.resolution();
