@@ -478,6 +478,10 @@ export const eventCards = [
   { id: "techRelease1230", kind: "build", seasons: [12], name: "Spy Games faction levels 27 to 33 (Battle Royale)", builds: "12.30", ranges: [[12624643, 12624643]],
     about: "Update v12.30's hotfix flag that raises the Spy Games factions' level cap (GHOST and SHADOW, PTID_SpyTeam_01 and _02's LevelCaps) from 26 to 33. 🟡 The hotfix's day isn't recorded: on for all of 12.30, as 12.21's. Off, the factions stop at level 26.",
     flags: ["EventFlag.LTE_TechRelease_12.30_HF", "CalendarEvent_FactionLTM_MaxLevel"] },
+  // 12.30's Deadpool on The Yacht (events/events.js deadpoolYacht1230).
+  { id: "deadpoolYacht1230", kind: "build", seasons: [12], name: "Deadpool on The Yacht, Meowscles at the Box Factory (Battle Royale)", builds: "12.30", ranges: [[12624643, 12624643]],
+    about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it on all of 12.30. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
+    flags: ["DPY01"] },
   // 12.30's Dungeons (events/dungeons.js).
   { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30)", builds: "12.30", ranges: [[12624643, 12624643]],
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater.",

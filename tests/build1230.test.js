@@ -13,7 +13,7 @@ import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags, spyGamesCalendarEvent } from "../src/events/datedflags.js";
 import { dungeons2020From } from "../src/events/dungeons.js";
 import { activeEventFlags, configureEvents, factionLtmMaxLevelCalendarEvent, isEventActive, lobbySeason11, lobbySeason12, lobbyStwSeason12,
-  lteTechRelease1220HF, lteTechRelease1230HF, dungeons2020 } from "../src/events/events.js";
+  lteTechRelease1220HF, lteTechRelease1230HF, dungeons2020, deadpoolYachtCalendarEvent } from "../src/events/events.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { ltms } from "../src/events/ltms.js";
 import { lteSpyGames, spyGamesStates } from "../src/events/spygames.js";
@@ -97,6 +97,14 @@ test("12.30's Spy Games factions reach 26, or 33 under its own hotfix flag; 12.2
     assert.ok(!flags.includes(lteTechRelease1220HF), "12.30's paks have no 12.20 hotfix flag");
   });
   assert.deepEqual(eventCard("techRelease1230").ranges, [[12624643, 12624643]]);
+});
+
+test("12.30's calendar has DPY01 (Deadpool on The Yacht, Meowscles at the Box Factory); 12.21's doesn't", () => {
+  withConfig({ mode: "auto" }, () => {
+    assert.ok(activeEventFlags(v1230).includes(deadpoolYachtCalendarEvent));
+    assert.ok(!activeEventFlags(v1221).includes(deadpoolYachtCalendarEvent));
+  });
+  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12624643, 12624643]]);
 });
 
 test("12.30's playlists: 12.21's, the Chapter 2 intro, Knockout's Original days to 12.40's; Infiltration's copies not served", () => {

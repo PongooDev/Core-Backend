@@ -855,6 +855,14 @@ export const factionLtmMaxLevelCalendarEvent = "CalendarEvent_FactionLTM_MaxLeve
 // calendar event's name is the same). 🟡 Its hotfix's day isn't recorded: as 12.21's, it is taken to be on for all of 12.30.
 export const techRelease1230 = "TechRelease1230";
 export const lteTechRelease1230HF = "EventFlag.LTE_TechRelease_12.30_HF";
+// 12.30's Deadpool on The Yacht (CL-12624643, the server-assets pak): the playlists' AdditionalLevelsServerOnly bring
+// Apollo_POI_MANG_HDP (Deadpool, BP_MangPlayerPawn_Boss_HDP, and his henchmen on the yacht) and Apollo_POI_MANG_HMW (the
+// Box Factory) beside 12.21's Apollo_POI_Yacht_001_MANG (Meowscles). Their BP_MANG_Spawners ask
+// UFortKismetLibrary::GetCalendarEventInformation for DPY01 (CheckCalendarEvent): HDP's and HMW's spawn only while it is
+// active, Yacht_001's only while it isn't (CalendarEventMustHaveThisAcivitySettingToSpawnHenchmen off). A plain name, no
+// "EventFlag." prefix. Deadpool took the yacht with Update v12.30, so it is on for all of 12.30.
+export const deadpoolYacht1230 = "DeadpoolYacht1230";
+export const deadpoolYachtCalendarEvent = "DPY01";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -1172,6 +1180,8 @@ const events = [
   // 12.30's (above): levels 27 to 33.
   { name: techRelease1230, flag: lteTechRelease1230HF, firstBuild: build1230, lastBuild: build1230 },
   { name: techRelease1230, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1230, lastBuild: build1230 },
+  // 12.30's Deadpool on The Yacht and Meowscles at the Box Factory (above).
+  { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230, lastBuild: build1230 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
