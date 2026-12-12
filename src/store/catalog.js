@@ -19,6 +19,7 @@ import { hollyJollyRansom, winterLlama2019, winterLlama2019Price } from "../even
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
 import { hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
+import { adventureTickets, dungeons2020, persistentPirateLlama, persistentPirateLlamaBuild, persistentPirateLlamaPrice } from "../events/dungeons.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront, starterKitsMtxOffers, starterKitsOffers, starterKitsStorefront } from "./currency.js";
@@ -209,7 +210,10 @@ const eventOffers = [
     currencySubType: candy, price: fortnitemaresLlama2019Price, always: true, event: hexsylvania2019, replaces: "core_event_wildwest2019_llama" },
   // 11.30's Winter Llama (events/hollyjollyransom.js), for Snowflake Tickets while Holly Jolly Ransom or Frostnite runs.
   { offerId: "core_event_winter2019_llama", templateId: winterLlama2019, title: "Winter Llama", currencyType: "GameItem",
-    currencySubType: snowflakeTickets, price: winterLlama2019Price, always: true, event: [hollyJollyRansom, frostnite2019] }
+    currencySubType: snowflakeTickets, price: winterLlama2019Price, always: true, event: [hollyJollyRansom, frostnite2019] },
+  // 12.30's Pirate Llama (events/dungeons.js), for Adventure Tickets while the Dungeons run.
+  { offerId: "core_event_pirate2020_llama", templateId: persistentPirateLlama, title: "Pirate Llama", currencyType: "GameItem",
+    currencySubType: adventureTickets, price: persistentPirateLlamaPrice, always: true, event: dungeons2020, fromBuild: persistentPirateLlamaBuild }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,

@@ -717,6 +717,13 @@ export const lobbySeason11 = "EventFlag.LobbySeason11";
 // and QuestBundle_S12_Donut_W4 to W6's.
 export const lobbySeason12 = "EventFlag.LobbySeason12";
 export const season12 = "EventFlag.Season12";
+// 12.30 (CL-12624643) moves LobbyBG_Season12_STW to a tag of its own, EventFlag.LobbyStW.Season12 (its flag scan), and keeps
+// EventFlag.LobbySeason12 on the Deadpool weeks (QuestBundle_S12_Donut_W5 to W9) and its two new schedules,
+// Season12_Schedule_Event_PeelySpy ("Agent Peely's spy license", DaysFromEventStart 43) and Season12_DonutYachtChallenge_Schedule
+// (Quest_S12_Donut_YachtChallenge, 46), both in AthenaSeason12's SeasonGrantsToEveryone. Its new EventFlag.Donut and
+// EventFlag.DonutBattleBus (BR_Decor_SupplyDropDonut, BR_Decor_DonutBus: Deadpool's supply drops and bus) aren't served: 🟡 no
+// source found gives the days Epic's calendar had them.
+export const lobbyStwSeason12 = "EventFlag.LobbyStW.Season12";
 // 10.00's Urgent Missions (events/seasonx.js): Athena/Items/ChallengeBundleSchedules/Season10/UrgentMissions'
 // Schedule_BR_S10_Daily_Week01 and _Week02, each its bundle's CalendarEventTag with its CalendarEventName.
 export const urgentMission1 = "EventFlag.Season10_UrgentMission_1";
@@ -773,6 +780,8 @@ export const stormKingLandmark = "EventFlag.StormKing.Landmark";
 // 11.20's Dungeons (events/dungeons.js): Season11StarlightQuestData's EventCalloutQuestFlag.
 export const dungeons2019 = "Dungeons2019";
 export const dungeonsFlag = "EventFlag.Starlight";
+// 12.30's Dungeons (events/dungeons.js): QuestMap2's StarlightQuestData callout, EventFlag.Starlight again, from 3 April 2020.
+export const dungeons2020 = "Dungeons2020";
 // 11.30's Save the World winter (events/hollyjollyransom.js, events/frostnite2019.js): QuestMap2's Season11FQuestData callout and
 // Season11FQuestMap's two pages (Holly Jolly Ransom), Season11GQuestData's (Season's Hauntings, which isn't served), and
 // Season11FrostniteQuestData's Frostnite callout.
@@ -842,6 +851,10 @@ export const lteOro = "EventFlag.LTE_Oro";
 export const techRelease1220 = "TechRelease1220";
 export const lteTechRelease1220HF = "EventFlag.LTE_TechRelease_12.20_HF";
 export const factionLtmMaxLevelCalendarEvent = "CalendarEvent_FactionLTM_MaxLevel";
+// 12.30's (CL-12624643): the caps are 26, or 33 with EventFlag.LTE_TechRelease_12.30_HF (12.20_HF is gone from its paks; the
+// calendar event's name is the same). 🟡 Its hotfix's day isn't recorded: as 12.21's, it is taken to be on for all of 12.30.
+export const techRelease1230 = "TechRelease1230";
+export const lteTechRelease1230HF = "EventFlag.LTE_TechRelease_12.30_HF";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -1056,6 +1069,7 @@ const build1150 = 11265652;
 const build1200 = 11556442;
 const build1210 = 11883027;
 const build1221 = 12353830;
+const build1230 = 12624643;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1140,7 +1154,8 @@ const events = [
   // data: EventFlag.Season12.Spies.Quests (QuestMap2's Season12BQuestData, Save the World's School of Hard Knox chain to Gold Knox),
   // as No Dancing (below): Core has no module giving their quests; EventFlag.LTE_BvgQuests and LTE_TechRelease_12.20_HF name no
   // schedule or quest in its extraction.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1221 },
+  // 12.30 (CL-12624643) too: its paks keep LobbyBG_Season11.
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1230 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
@@ -1148,10 +1163,15 @@ const events = [
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
   // 12.21's paks drop EventFlag.Season12 (its flag scan): Season12_Donut_Schedule and BundleSchedule_Styles_Paperdoll name
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
-  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1221 },
+  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1230 },
+  // 12.30's Save the World lobby (above).
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230, lastBuild: build1230 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
+  // 12.30's (above): levels 27 to 33.
+  { name: techRelease1230, flag: lteTechRelease1230HF, firstBuild: build1230, lastBuild: build1230 },
+  { name: techRelease1230, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1230, lastBuild: build1230 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
@@ -1161,6 +1181,8 @@ const events = [
     .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1121 })),
   // 11.20's Dungeons (above), on 11.21 to 11.50 too (11.30 adds the timed runs' quests, StarlightQuest_Complete_Timed_D1 to D4).
   { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1150 },
+  // 12.30's Dungeons (above), from their day (events/dungeons.js dungeons2020From).
+  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230, lastBuild: build1230 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
   // 11.31 to 11.50 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js;
   // 11.50's quests and world data are 11.40's).

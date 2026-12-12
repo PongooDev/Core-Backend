@@ -317,5 +317,9 @@ export const buildPlaylists = {
   // 12.21 (CL-12353830): its playlist dump (397 assets, all its paks) has 12.10's with the same ids and sizes; the new ones are the
   // Spy Games Operations (events/ltms.js), Cobalt's unfinished copies, Playlist_Tutorial_DefensiveBuilding and Creative play-only
   // and Showdown playlists, none an earlier season's.
-  12353830: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  12353830: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 12.30 (CL-12624643): its playlist dump (413 assets, all its paks) has 12.21's with the same ids and sizes (Playlist_Tutorial_1's
+  // MaxTeamCount is 2 now); the new ones are Operation: Infiltration's map copies, Playlist_Bismuth_Solo and the Operations'
+  // tournament copies (events/ltms.js), none served.
+  12624643: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

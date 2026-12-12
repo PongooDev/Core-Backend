@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { dungeonsFlag, isEventActive } from "../events/events.js";
 import { frostniteTheaterSlot } from "../events/frostnite2018.js";
+import { getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { questPath } from "./quests.js";
 
@@ -94,9 +95,11 @@ export function dungeonsTheater() {
 export const isDungeons = (theaterId) => theaterId === dungeonsId;
 
 // A dungeon's reward: its difficulty's Dungeon Rewards pack (Mission_Select_Starlight_T0<n> -> ZCP_Starlight_T0<n>; the two below 15
-// power, _StarlightPL1_T01 and _StarlightPL5_T01, the one such pack there is, ZCP_StarlightPL1_T01).
+// power, _StarlightPL1_T01 and _StarlightPL5_T01, the one such pack there is, ZCP_StarlightPL1_T01; 12.30's data adds
+// ZCP_StarlightPL5_T01, the 5-power one's own).
 export function dungeonsReward(tierGroupName) {
   const tier = /^Mission_Select_Starlight(PL\d)?_T(\d\d)$/.exec(tierGroupName ?? "");
   if (!tier) return undefined;
-  return { itemType: tier[1] ? "CardPack:zcp_starlightpl1_t01" : `CardPack:zcp_starlight_t${tier[2]}`, quantity: 1 };
+  const own = tier[1] && `CardPack:zcp_starlight${tier[1].toLowerCase()}_t01`;
+  return { itemType: tier[1] ? (getItem(own) ? own : "CardPack:zcp_starlightpl1_t01") : `CardPack:zcp_starlight_t${tier[2]}`, quantity: 1 };
 }

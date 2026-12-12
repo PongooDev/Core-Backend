@@ -139,6 +139,7 @@ const b1130 = 10708866;
 const b1131 = 10800459;
 const b1150 = 11265652;
 const b1221 = 12353830;
+const b1230 = 12624643;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -498,15 +499,19 @@ export const season4FlagGroups = [
     flag("LTM_Sourdropper", [b1150, b1150], "The Search and Destroy challenges (BundleSchedule_Event_Sourdropper: Love and War's Love and War tokens, seven at the start and two more a day for four days; the Back Board's Love style, the Love and War loading screens and banners; from 5 to 17 February 2020)")
   ] },
   // 12.21's Spy Games and Awaken Oro (events/spygames.js, events/oro.js): each served by its dates, or always or never by its switch.
-  { id: "spyGames1221", name: "Battle Royale: Spy Games (12.21)", flags: [
-    flag("LTE_SpyGames", [b1221, b1221], "The Spy Games challenges (Schedule_LTM_S12_SpyGames: win, deal damage and eliminate players in an Operation; from 17 March 2020 to the season's end)")
+  { id: "spyGames1221", name: "Battle Royale: Spy Games (12.21 – 12.30)", flags: [
+    flag("LTE_SpyGames", [b1221, b1230], "The Spy Games challenges (Schedule_LTM_S12_SpyGames: win, deal damage and eliminate players in an Operation; from 17 March 2020 to the season's end)")
   ] },
   // 12.21's faction level cap (events/events.js techRelease1220): served by the build, off by its switch (the cap stays 10).
   { id: "techRelease1221", name: "Battle Royale: Spy Games faction levels 11 to 18 (12.21)", flags: [
     flag("LTE_TechRelease_12.20_HF", [b1221, b1221], "Spy Games faction levels 11 to 18 (PTID_SpyTeam_01 and _02's LevelCaps: 10, or 18 under CalendarEvent_FactionLTM_MaxLevel); Update v12.20's hotfix")
   ] },
-  { id: "oro1221", name: "Battle Royale: Awaken Oro (12.21)", flags: [
-    flag("LTE_Oro", [b1221, b1221], "The Oro challenges (Season12_Schedule_Event_Oro: the Gilded Crowbar wrap at two, Oro's Gilded Crowbar pickaxe at all of them; from 25 to 31 March 2020)")
+  // 12.30's (events/events.js techRelease1230): served by the build, off by its switch (the cap stays 26).
+  { id: "techRelease1230", name: "Battle Royale: Spy Games faction levels 27 to 33 (12.30)", flags: [
+    flag("LTE_TechRelease_12.30_HF", [b1230, b1230], "Spy Games faction levels 27 to 33 (PTID_SpyTeam_01 and _02's LevelCaps: 26, or 33 under CalendarEvent_FactionLTM_MaxLevel); Update v12.30's hotfix")
+  ] },
+  { id: "oro1221", name: "Battle Royale: Awaken Oro (12.21 – 12.30)", flags: [
+    flag("LTE_Oro", [b1221, b1230], "The Oro challenges (Season12_Schedule_Event_Oro: the Gilded Crowbar wrap at two, Oro's Gilded Crowbar pickaxe at all of them; from 25 to 31 March 2020)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

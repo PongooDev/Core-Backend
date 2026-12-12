@@ -1,3 +1,4 @@
+import { currentBuild } from "../builds/context.js";
 import { bookLevel } from "../collectionbook/book.js";
 import { isDungeonsDaily } from "../events/dungeons.js";
 import { slottedItems } from "../collectionbook/pages.js";
@@ -103,9 +104,19 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
 
 // Every grant goes through here so quests that wait on acquiring an item, or a newly granted quest that is
 // already satisfied, move on in the same command.
+// From 12.00 (CL-11556442) Save the World's event quests pay AccountResource:Campaign_Event_Currency, which no item definition
+// is: Epic's service paid the season's event tickets for it. 12.30's (CL-12624643) Dungeons pay it, and the Pirate Llama
+// they lead to costs 500 Adventure Tickets (the Fortnite Wiki's v12.30), so on 12.30 it is Adventure Tickets
+// (AccountResource:EventCurrency_Adventure). 🟡 12.00 to 12.21 likely the same, not confirmed: unchanged there.
+const campaignEventCurrency = "accountresource:campaign_event_currency";
+const adventureTickets = "AccountResource:eventcurrency_adventure";
+const adventureTicketsBuild = 12624643;
+const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency
+  && Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets : null);
+
 export function grant(session, templateId, quantity, options = {}) {
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).
-  templateId = consumedInto(templateId) ?? templateId;
+  templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? templateId;
   // From 10.20 a Battle Royale cosmetic reward goes to the athena profile (profiles/stwpickaxes.js).
   const cosmetic = stwCosmeticReward(session, templateId);
   if (cosmetic) return cosmetic;

@@ -265,6 +265,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 12.21 (CL-12353830) adds 47 offers, 1,710 of the 2,089: Envoy (CID_725), the Blockade Runner pair (CID_723, CID_724), Tailor (CID_727),
 // Master Minotaur (CID_728), the Crimson Elite pair (CID_733, CID_734), Bonehead (CID_662) with their pickaxes, the Paws music, the Party
 // Jazz, Flying Kite and Gwara emotes and four wraps; Deadpool's, X-Force's, Travis Scott's and later outfits wait for later builds.
+// 12.30 (CL-12624643) adds 54 offers, 1,764 of the 2,089: the Cardboard Crew pair (CID_739, CID_740) with glider, pickaxe and wrap, Stella
+// (CID_741), Bun Bun (CID_742) with the Bunny Flop emote, Redux (CID_743), Quackling (CID_744), Ravenpool (CID_745), Cuddlepool (CID_746),
+// Hit Man (CID_726) and Swift (CID_680) with their pickaxes and wraps, and the Spy Remix music.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

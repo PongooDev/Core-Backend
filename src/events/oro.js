@@ -6,7 +6,7 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 export { lteOro };
 
-// 12.21's (CL-12353830) Awaken Oro, from 25 to 31 March 2020 (the Fortnite Wiki's Oro challenges, free for everyone):
+// 12.21's (CL-12353830; 12.30, CL-12624643, released on its last day, keeps its data) Awaken Oro, from 25 to 31 March 2020 (the Fortnite Wiki's Oro challenges, free for everyone):
 // Season12_Schedule_Event_Oro (CalendarEventTag EventFlag.LTE_Oro, CalendarEventName CalendarEvent_Season12_Oro), whose
 // QuestBundle_S12_Oro pays Oro's Gilded Crowbar wrap (Wrap_191_GoldenSkeleton) at two challenges and the pickaxe
 // (Pickaxe_ID_350_TheGoldenSkeleton) at all of them, each in a GiftBox:GB_Generic.

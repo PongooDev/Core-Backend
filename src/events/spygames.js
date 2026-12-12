@@ -6,7 +6,7 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 
 export { lteSpyGames };
 
-// 12.21's (CL-12353830) Spy Games, from Update v12.20's 17 March 2020 to the season's end ("Spy Games ... rotating LTM missions",
+// 12.21's (CL-12353830; 12.30, CL-12624643, keeps its data) Spy Games, from Update v12.20's 17 March 2020 to the season's end ("Spy Games ... rotating LTM missions",
 // Operation: Dropzone, then 12.21's Operation: Knockout):
 // - the challenges: Schedule_LTM_S12_SpyGames (CalendarEventTag EventFlag.LTE_SpyGames, CalendarEventName
 //   CalendarEvent_Season12_SpyGames, cleanUpOnBundleCompletion), whose QuestBundle_S12_SpyGames gives Quest_Operation_WinMatch,

@@ -1910,6 +1910,11 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
         // own schedule when set (ChallengeSchedulePaid, unset in 3.0), what a first win in the season gives
         // (SeasonFirstWinRewards: the Paper Parasol) and the tier offer (BattlePassLevelOfferID). Only such a season takes
         // them (2.5's AthenaSeason2 has no ChallengeSchedulesAlwaysShown), so earlier seasons extract as before.
+        // 12.30 (CL 12624643) turns the season's single ids into arrays, BattlePassOfferIds {89DED540..., E7200295...} and
+        // BattlePassLevelOfferIDs {35005057..., 689DD769...} (UAthenaSeasonItemDefinition +0x408 / +0x418); the first of each is
+        // 12.21's BattlePassOfferId / BattlePassLevelOfferID, the pass and tier offers Core sells. What the second ones were
+        // (another storefront's copies?) isn't known, so Core keeps selling the first.
+        static string FirstOfferId(JsonNode? ids) => ids?.AsArray().FirstOrDefault()?.GetValue<string>() ?? "";
         static string ObjectName(JsonNode reference) => reference["ObjectPath"]!.GetValue<string>().Split('/').Last().Split('.')[0].ToLowerInvariant();
         var shownSchedules = (newestSeason["ChallengeSchedulesAlwaysShown"]?.AsArray() ?? []).OfType<JsonObject>().Select(ObjectName).ToList();
         if (shownSchedules.Count > 0)
@@ -1917,7 +1922,7 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
             athenaSeason["challengeSchedulesAlwaysShown"] = shownSchedules;
             if (newestSeason["ChallengeSchedulePaid"] is JsonObject paidSchedule) athenaSeason["challengeSchedulePaid"] = ObjectName(paidSchedule);
             athenaSeason["firstWinRewards"] = RewardList(newestSeason["SeasonFirstWinRewards"]?["Rewards"], assetTypes);
-            athenaSeason["battlePassLevelOfferId"] = newestSeason["BattlePassLevelOfferID"]?.GetValue<string>() ?? "";
+            athenaSeason["battlePassLevelOfferId"] = newestSeason["BattlePassLevelOfferID"]?.GetValue<string>() ?? FirstOfferId(newestSeason["BattlePassLevelOfferIDs"]);
         }
         // From 5.0 (CL 4214610, Season 5): what the season gives every player (SeasonGrantsToEveryone: Season5_Free_Schedule,
         // the free weekly challenges no tier gives) and what it takes back when it ends (TokensToRemoveAtSeasonEnd: its
@@ -1948,7 +1953,7 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
                 ["maxAccrue"] = newestSeason["RestedXpMaxAccrue"]?.GetValue<int>() ?? 0,
                 ["multiplier"] = newestSeason["RestedXpMultiplier"]?.GetValue<double>() ?? 0
             };
-            athenaSeason["battlePassOfferId"] = newestSeason["BattlePassOfferId"]?.GetValue<string>() ?? "";
+            athenaSeason["battlePassOfferId"] = newestSeason["BattlePassOfferId"]?.GetValue<string>() ?? FirstOfferId(newestSeason["BattlePassOfferIds"]);
             if (provider.TryLoadPackage("FortniteGame/Content/Athena/Items/ChallengeBundles/DailyPunchCard.uasset", out var punchCardPackage))
             {
                 var punchCard = JsonNode.Parse(JsonConvert.SerializeObject(punchCardPackage.GetExports().First(e => e.ExportType == "FortMedalsPunchCardItemDefinition")))!["Properties"]!;

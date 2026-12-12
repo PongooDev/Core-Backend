@@ -439,13 +439,13 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.21", ranges: [[9562734, 12353830]],
-    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 12.21 keep it for Battle Royale (their lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
+  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.30", ranges: [[9562734, 12624643]],
+    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 12.30 keep it for Battle Royale (their lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
-  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.21", ranges: [[11556442, 12353830]],
-    about: "Chapter 2 Season 2's own flags: EventFlag.LobbySeason12 turns on Save the World's Season 2 lobby (Items/Events/StW/LobbyBG_Season12_STW), and EventFlag.Season12 is the season's tag on the Deadpool challenges (Season12_Donut_Schedule) and Maya's styles (BundleSchedule_Styles_Paperdoll). 12.21 has no EventFlag.Season12: both schedules name EventFlag.LobbySeason12 there.",
-    flags: ["EventFlag.LobbySeason12", "EventFlag.Season12"] },
+  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.30", ranges: [[11556442, 12624643]],
+    about: "Chapter 2 Season 2's own flags: EventFlag.LobbySeason12 turns on Save the World's Season 2 lobby (Items/Events/StW/LobbyBG_Season12_STW), and EventFlag.Season12 is the season's tag on the Deadpool challenges (Season12_Donut_Schedule) and Maya's styles (BundleSchedule_Styles_Paperdoll). 12.21 has no EventFlag.Season12: both schedules name EventFlag.LobbySeason12 there. 12.30 moves Save the World's lobby to EventFlag.LobbyStW.Season12 and adds Agent Peely's spy license and Deadpool's yacht challenge under EventFlag.LobbySeason12 (days 43 and 46 of the season).",
+    flags: ["EventFlag.LobbySeason12", "EventFlag.Season12", "EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
   { id: "doorToDarkness", kind: "build", seasons: [11], name: "The Door to Darkness (Save the World)", builds: "11.01 – 11.21", ranges: [[9728272, 10481509]],
     about: "Update v11.01's Haunted Hotel quest line on the quest map's The Door to Darkness pages: eight quests from Night 1 (S11_Landmark_Quest_E1) to The Door To Darkness (S11_Landmark_Quest_E8), each opening the next, paying Candy and Gold, with the Legendary Outlander Willow on the last. Its missions, Night 1, Survive the Night and The Door To Darkness, are in Hexsylvania at seven power levels, 15 to 100. Candy buys the Wild West Llama. Epic had it from 23 October 2019 to v11.30: on for all of 11.01 to 11.20. 🟡 The theater's layout is Core's.",
@@ -474,6 +474,14 @@ export const eventCards = [
   { id: "techRelease1221", kind: "build", seasons: [12], name: "Spy Games faction levels 11 to 18 (Battle Royale)", builds: "12.21", ranges: [[12353830, 12353830]],
     about: "Update v12.20's hotfix that raised the Spy Games factions' level cap (GHOST and SHADOW, PTID_SpyTeam_01 and _02's LevelCaps) from 10 to 18, as Epic had it on all of 12.21; the data holds tech for levels 1 to 18. Off, the factions stop at level 10.",
     flags: ["EventFlag.LTE_TechRelease_12.20_HF", "CalendarEvent_FactionLTM_MaxLevel"] },
+  // 12.30's faction level cap (events/events.js techRelease1230).
+  { id: "techRelease1230", kind: "build", seasons: [12], name: "Spy Games faction levels 27 to 33 (Battle Royale)", builds: "12.30", ranges: [[12624643, 12624643]],
+    about: "Update v12.30's hotfix flag that raises the Spy Games factions' level cap (GHOST and SHADOW, PTID_SpyTeam_01 and _02's LevelCaps) from 26 to 33. 🟡 The hotfix's day isn't recorded: on for all of 12.30, as 12.21's. Off, the factions stop at level 26.",
+    flags: ["EventFlag.LTE_TechRelease_12.30_HF", "CalendarEvent_FactionLTM_MaxLevel"] },
+  // 12.30's Dungeons (events/dungeons.js).
+  { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30)", builds: "12.30", ranges: [[12624643, 12624643]],
+    about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater.",
+    flags: ["EventFlag.Starlight (from 3 April 2020, 00:00 UTC)"] },
   // 11.40's Misfit Toys (events/misfittoys.js), kept by 11.50.
   { id: "misfitToys", kind: "build", seasons: [11], name: "Misfit Toys (Save the World)", builds: "11.40 – 11.50", ranges: [[11039906, 11265652]],
     about: "Update v11.40's Misfit Toys: help Homebase quell the misfit toy uprising, seven quests on the quest map's two Misfit Toys pages from Day Of The Living Ted (S11_RescueHero_Quest_H1) to S11_ReactiveFetch_Quest_H7, each opening the next, played in any mission. They pay Snowflake Tickets and Gold, and the sixth the Legendary toy Outlander Jilly Teacup. On from 14 January 2020 on Season 11's replay, beside Holly Jolly Ransom.",
@@ -512,10 +520,10 @@ export const eventCards = [
     key: "lodge", endOfKey: true, startLabel: "Winterfest starts", endLabel: "Winterfest ends",
     about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day), the Winter Bus and the holiday supply drops; and the island's snow, falling from 10 December, deep from Christmas Day and melted by 14 January. 🟡 The Lodge's hours are Core's (14:00 UTC), the snow's its blueprint's own test dates." },
   // 12.21's Spy Games and Awaken Oro (events/spygames.js, events/oro.js).
-  { id: "spyGames1221", kind: "dated", dated: "spyGames1221", seasons: [12], name: "Spy Games", builds: "12.21", ranges: [[12353830, 12353830]],
+  { id: "spyGames1221", kind: "dated", dated: "spyGames1221", seasons: [12], name: "Spy Games", builds: "12.21 – 12.30", ranges: [[12353830, 12624643]],
     key: "spyGames", endOfKey: true, startLabel: "Spy Games starts", endLabel: "Spy Games ends",
     about: "Spy Games, 17 March 2020 to the end of Chapter 2 Season 2's replay: the Spy Games challenges (win an Operation, deal damage and eliminate players in Operations). The Operations themselves are LTMs (Operation: Dropzone, then Operation: Knockout), on by Original dates in these days. 🟡 The start's hour is Core's (14:00 UTC)." },
-  { id: "oro1221", kind: "dated", dated: "oro1221", seasons: [12], name: "Awaken Oro", builds: "12.21", ranges: [[12353830, 12353830]],
+  { id: "oro1221", kind: "dated", dated: "oro1221", seasons: [12], name: "Awaken Oro", builds: "12.21 – 12.30", ranges: [[12353830, 12624643]],
     key: "oro", endOfKey: true, startLabel: "The Oro challenges start", endLabel: "The Oro challenges end",
     about: "Awaken Oro, 25 to 31 March 2020 of Chapter 2 Season 2's replay: free challenges for Oro's Gilded Crowbar wrap (two challenges) and pickaxe (all of them). 🟡 The start's hour is Core's (13:00 UTC, the end's)." },
   // 11.50's Love and War (events/loveandwar.js).

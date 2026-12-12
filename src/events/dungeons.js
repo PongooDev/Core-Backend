@@ -3,10 +3,13 @@ import { getQuest } from "../gamedata/quests.js";
 import { grant } from "../profiles/progress.js";
 import { findQuestItem, isDone } from "../profiles/quests.js";
 import { candy } from "./fortnitemares.js";
-import { dungeonsFlag, isEventActive } from "./events.js";
+import { currentBuild } from "../builds/context.js";
+import { outWithBuild } from "../builds/detect.js";
+import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { dungeons2020, dungeonsFlag, isEventActive, scheduleEventFlags } from "./events.js";
 import { removeQuests } from "./quests.js";
 
-export { dungeonsFlag };
+export { dungeons2020, dungeonsFlag };
 
 // Save the World's Dungeons (11.20, CL-10297577, Update v11.20, 20 November 2019), code name Starlight. 11.20 ships:
 // - the four dungeons, MissionGen_Starlight_D1 ("The Crypts"), _D2 ("Inferno"), _D3 ("The Grotto") and _D4 ("The Labyrinth"), in a
@@ -27,6 +30,22 @@ export const dungeonsQuests = [
   "starlightquest_complete_dailies_1", "starlightquest_complete_dailies_2", "starlightquest_complete_dailies_3",
   ...[1, 2, 3, 4].map((n) => `starlightquest_complete_d${n}_hard_hidden`)
 ];
+// 12.30 (CL-12624643, Update v12.30, 31 March 2020): the Dungeons return on 3 April 2020 (the Fortnite Wiki's v12.30), with QuestMap2's
+// StarlightQuestData callout (EventFlag.Starlight), 11.20's four dungeons and quests, and new to 12.30 a melee-only Crypts
+// (MissionGen_Starlight_D1_Melee and _Melee_Timed, StarlightQuest_Complete_Melee_D1) and ZCP_StarlightPL5_T01, the 5-power
+// Dungeon Rewards pack (world/dungeons.js). The quests pay AccountResource:Campaign_Event_Currency, the Adventure Tickets
+// (profiles/progress.js), which buy the Pirate Llama (store/catalog.js). On from 3 April 2020 on Season 12's replay (🟡 the hour
+// isn't recorded: 00:00 UTC) to the rest of 12.30. 🟡 The melee and timed runs aren't in Core's theater, as 11.30's timed ones.
+export const dungeons2020From = "2020-04-03T00:00:00.000Z";
+// 12.30's Pirate Llama (store/catalog.js, cardpacks/contents.js): CardPack_Event_Persistent_Pirate ("Guarantees at least one Epic or
+// better limited time Flintlock weapon or Pirate hero!"), 500 Adventure Tickets (the Fortnite Wiki's v12.30), while the Dungeons run.
+export const persistentPirateLlama = "CardPack:cardpack_event_persistent_pirate";
+export const persistentPirateLlamaPrice = 500;
+export const adventureTickets = "AccountResource:eventcurrency_adventure";
+export const persistentPirateLlamaBuild = 12624643;
+scheduleEventFlags(dungeons2020, () => outWithBuild(currentBuild(), dungeons2020From)
+  || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 12)).getTime() >= Date.parse(dungeons2020From));
+
 export const dungeonsEventQuests = () => (isEventActive(dungeonsFlag) ? dungeonsQuests.filter((questId) => getQuest(questId)) : []);
 
 // The daily quest ("Note: This is a daily quest.", 200 Candy and 150 Gold), one a UTC day as the Storm King's: a dungeon a day in turn

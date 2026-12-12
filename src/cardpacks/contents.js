@@ -355,6 +355,19 @@ function pirateLlama2019() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(pirateLlama2019Items(weighted([["vr", 75], ["sr", 25]])))];
 }
 
+// 12.30's Pirate Llama (CardPack_Event_Persistent_Pirate, events/dungeons.js), sold for Adventure Tickets while the Dungeons run:
+// "Guarantees at least one Epic or better limited time Flintlock weapon or Pirate hero!". Its inner packs (CardPack_Event_Persistent_
+// Pirate_VR and _SR, group CardPack_Event_Persistent_Pirate_Inner, "Choose one random item.") give one of the four Pirate Heroes or
+// the Flintlock weapons (SID_*_Flintlock_*, the data's own set), or the Legendary-only Plunder (SID_Edged_Sword_Pirate) and pirate
+// pistol (SID_Pistol_Pirate). An Upgrade Llama's items and one of them, as 2019's Pirate Llama (🟡 the odds are Core's).
+const persistentPirateLlamaItems = (rarity) => [`Hero:hid_outlander_025_pirateoutlander_${rarity}_t01`, `Hero:hid_commando_027_piratesoldier_${rarity}_t01`,
+  `Hero:hid_ninja_025_pirateninja_${rarity}_t01`, `Hero:hid_constructor_024_pirateconstructor_${rarity}_t01`,
+  `Schematic:sid_edged_sword_pirate_${rarity}_ore_t01`, `Schematic:sid_pistol_pirate_${rarity}_ore_t01`].filter(hasItem)
+  .concat(namedSchematics(["flintlock"], rarity).filter((templateId) => templateId.toLowerCase().includes(`_${rarity}_`)));
+function persistentPirateLlama() {
+  return [...llama(llamas.cardpack_bronze), ...pickOne(persistentPirateLlamaItems(weighted([["vr", 75], ["sr", 25]])))];
+}
+
 // The Military Llama (CardPack_Event_2019_Military, 9.00), sold for Summer Tickets (store/catalog.js): "Guarantees at
 // least one Epic or better limited time Military weapon or Hero!" 9.00's paks give it two inner packs,
 // CardPack_Event_2019_Military_VR and _SR (group CardPack_Event_2019_Military_Inner, "Choose one random item.", Epic and
@@ -494,6 +507,8 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2017_firststorm") return stormLlama();
   if (group === "cardpack_event_2018_winter") return winterLlama2018();
   if (group === "cardpack_event_2019_pirate") return pirateLlama2019();
+  if (group === "cardpack_event_persistent_pirate") return persistentPirateLlama();
+  if (group === "cardpack_event_persistent_pirate_inner") return pickOne(persistentPirateLlamaItems(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_military") return militaryLlama2019();
   if (group === "cardpack_event_2019_military_inner") return pickOne(militaryLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season9") return sciFiLlama2019();
