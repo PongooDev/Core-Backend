@@ -215,6 +215,27 @@ const wildePack = {
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_420_Athena_Commando_F_WhiteTiger", "AthenaBackpack:BID_277_WhiteTiger"]
 };
+// The Breakpoint Challenge Pack (Core-Backend #563/#564): the Breakpoint outfit (CID_429_Athena_Commando_F_NeonLines) and the Signal
+// Jammer back bling (BID_284_NeonLines), with six daily challenges that earn up to 1,000 V-Bucks, for $9.99 (Epic's store page,
+// "Breakpoint's Quest Pack"; out worldwide on 18 July 2019, after New Zealand). 9.21's (CL-6922310) data is the first with both
+// cosmetics, but Epic sold it from 18 July, so only 9.40 (CL-7315705, released 17 July) and 9.41 offer it, from that day to the
+// season's end on the replay. 🟡 When Epic took it out isn't known: the season's end. No Season 9.40/9.41 build is installed, so
+// its own display asset wasn't looked for; 12.21's and 12.30's paks have no bundle asset for it, only Breakpoint's featured one
+// (DA_Featured_CID_429_Athena_Commando_F_NeonLines, in 9.21's data on), its art here as the starter packs'. As the Bassassin
+// Challenge Pack, it gives the two cosmetics only: Core has no data for its challenges.
+const breakpointPack = {
+  ...pack(0, 0, 999),
+  offerId: "core_bundle_br_breakpoint",
+  title: "Breakpoint Challenge Pack",
+  description: "Breakpoint outfit and Signal Jammer back bling",
+  displayAssetPath: displayAsset("DA_Featured_CID_429_Athena_Commando_F_NeonLines"),
+  metaInfo: {},
+  season: 9,
+  firstBuild: 7315705,
+  sold: [{ season: 9, from: Date.UTC(2019, 6, 18) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_429_Athena_Commando_F_NeonLines", "AthenaBackpack:BID_284_NeonLines"]
+};
 // The Red Strike Pack (Core-Backend #459) is Season X's: the Red Strike outfit (CID_384_Athena_Commando_M_StreetAssassin)
 // and the Bladed Bag back bling (BID_247_StreetAssassin), Epic rarity of the Gold Mask set, with 600 V-Bucks for $4.99, one
 // per account ("Silence your foes with the Red Strike Pack."; the Fortnite Wiki's The Red Strike Pack: added in Update
@@ -248,6 +269,7 @@ const wavebreakerPack = {
   shortDescription: offerHeading("Crash through waves of enemies with the Wavebreaker Pack.",
     "Includes the following cosmetics (in Battle Royale & Creative only):"),
   displayAssetPath: displayAsset("DA_Featured_BulletBlueF_Bundle"),
+  displayAssetFrom: 9603448,
   season: 11,
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_575_Athena_Commando_F_BulletBlue", "AthenaBackpack:BID_375_BulletBlueFemale",
@@ -264,6 +286,7 @@ const finalReckoningPack = {
   title: "The Final Reckoning Pack",
   description: "Catrina, Willow and Blacklight outfits, and the Mourning Glory, Dolly and Indigo Wings back blings",
   displayAssetPath: displayAsset("DA_Featured_FinalReckoningBundle"),
+  displayAssetFrom: 9728272,
   metaInfo: {},
   season: 11,
   sold: [{ season: 11, from: Date.UTC(2019, 9, 24), until: Date.UTC(2019, 10, 11) }],
@@ -284,6 +307,7 @@ const darkfireBundle = {
   shortDescription: offerHeading("Embrace your dark side, heat up the battle and slip into the shadows with the Darkfire Bundle.",
     "Includes legendary outfits/back blings, epic wraps, rare dual pickaxes and an emote (in Battle Royale & Creative only):"),
   displayAssetPath: displayAsset("DA_Featured_DarkFireBundle"),
+  displayAssetFrom: 9901083,
   metaInfo: {},
   season: 11,
   firstBuild: 9901083,
@@ -311,6 +335,7 @@ const irisPack = {
   description: "Iris outfit, Roundabout back bling, Pop Axe pickaxe and 600 V-Bucks",
   shortDescription: offerHeading("Keep the competition in your sights with the Iris Pack.", "Includes the following:"),
   displayAssetPath: displayAsset("DA_Featured_HoodieBandit_Bundle"),
+  displayAssetFrom: 12353830,
   season: 12,
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_674_Athena_Commando_F_HoodieBandit", "AthenaBackpack:BID_457_HoodieBandit",
@@ -323,21 +348,24 @@ const irisPack = {
 // only 12.21 (CL-12353830, released 24 March) offers it, while the season's replay stands in those days.
 // - 12.21's data and paks have no challenge bundle for it (its schedules and ChallengeBundles hold no Bassassin or TeriyakiFishAssassin
 //   quest), so the pack gives the two cosmetics only, not the challenges or their V-Bucks.
-// - 12.21's paks have no display asset for it either (no DA_Featured_ of the pack or of CID_722; only its featured textures
-//   T-AthenaSoldiers-CID-722-...-Bling and -Details). 🟡 The offer lists its cosmetics as its grants instead, so the tile can take the
-//   outfit's own art.
+// - Its display asset is DA_Featured_S12ChallengePack (Core-Backend #564), a FortMtxOfferData in 12.21's (pakchunk0's asset registry)
+//   and 12.30's paks: "BASSASSIN CHALLENGE PACK", the CID-722 -Bling tile and -Details images, and the outfit, back bling and
+//   challenges as its DetailsAttributes. StoreMain_RMT_OfferDetails draws only the display asset, so without it (Core's offer had
+//   none and listed its cosmetics as grants instead) the details screen was empty: a blue background and a white square.
 const bassassinPack = {
   ...pack(0, 0, 999),
   offerId: "core_bundle_br_bassassin",
   title: "Bassassin Challenge Pack",
   description: "Contract Giller outfit and Dorsal Destroyer back bling",
-  displayAssetPath: "",
+  shortDescription: offerHeading("As a Bassassin, it pays to be cold-blooded. Get the Contract Giller Outfit, Dorsal Destroyer Back Bling, "
+    + "and complete Daily Assignments to earn up to 1,000 V-Bucks!", "This pack contains:"),
+  displayAssetPath: displayAsset("DA_Featured_S12ChallengePack"),
+  displayAssetFrom: 12353830,
   metaInfo: {},
   season: 12,
   firstBuild: 12353830,
   sold: [{ season: 12, from: Date.UTC(2020, 2, 26), until: Date.UTC(2020, 3, 8) }],
   oncePerAccount: true,
-  showsGrants: true,
   cosmetics: ["AthenaCharacter:CID_722_Athena_Commando_M_TeriyakiFishAssassin", "AthenaBackpack:BID_496_TeriyakiFishAssassin"]
 };
 // The Deep Freeze Bundle (Core-Backend #356) is a Season 6 real-money pack: the Frostbite outfit
@@ -356,6 +384,7 @@ const deepFreezeBundle = {
   title: "Deep Freeze Bundle",
   description: "Frostbite outfit, Freezing Point back bling, Chill-Axe pickaxe, Cold Front glider and 1,000 V-Bucks",
   displayAssetPath: displayAsset("DA_Featured_CID_TBD_Athena_Commando_M_RaptorArcticCamo_Bundle"),
+  displayAssetFrom: 4497486,
   season: 6,
   sold: [{ season: 6, from: Date.UTC(2018, 10, 14), until: Date.UTC(2019, 0, 24) }],
   oncePerAccount: true,
@@ -395,7 +424,7 @@ const foundersPackOffer = (from, to) => {
 const foundersPackOffers = foundersOnSale.flatMap((to) => [0, 1, 2, 3].filter((from) => from < to).map((from) => foundersPackOffer(from, to)));
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
-  wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, redStrikePack, wavebreakerPack, deepFreezeBundle,
+  wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, bassassinPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
@@ -488,6 +517,7 @@ const slurpLegendsPack = {
   title: "Slurp Legends Pack",
   price: 2000,
   displayAssetPath: displayAsset("DA_Featured_SlurpLegendsBundle"),
+  displayAssetFrom: 12353830,
   season: 12,
   firstBuild: 12353830,
   sold: [{ season: 12, from: Date.UTC(2020, 2, 20), until: Date.UTC(2020, 2, 30) }],
@@ -527,11 +557,15 @@ export function starterKitsMtxOffers(now = new Date()) {
 // its windows only where the build can show and give it:
 // - on a build of its own season or later (and from its firstBuild), never on an older one;
 // - when every cosmetic it grants is in that build's game data (lockerCosmeticId, the build's athena cosmetics);
-// - when its display asset is in that build's data (athenaDisplayAssets, the extractor's FortMtxOfferData index). A bundle's
-//   own asset (DA_Featured_<name>_Bundle) is matched to no cosmetic, so no build's data indexes it: such a pack takes its lead
-//   cosmetic's featured display asset from the build's data instead, the art Core's Season 3 to 8 packs use. Without one, or
-//   with no display asset at all (the Bassassin Challenge Pack), it lists its cosmetics as the Bassassin's does in its own
-//   season, which only the 11.20+ Limited Time Offers tile can show: the Store tab before 11.20 leaves such a pack out.
+// - when its display asset is in that build's paks. A cosmetic's featured asset is in the build's data (athenaDisplayAssets,
+//   the extractor's FortMtxOfferData index); a bundle's own asset (DA_Featured_<name>_Bundle, ..._S12ChallengePack) is matched to
+//   no cosmetic, so no build's data indexes it, and the pack names the first build whose paks have it (displayAssetFrom): Epic
+//   kept those assets in later builds (7.10's paks still have Deep Freeze's; 12.21's asset registry and 12.30's paks have every
+//   bundle's here). Core-Backend #563/#564: without that the Wavebreaker, Deep Freeze, Final Reckoning and Darkfire packs went
+//   to 12.21 and 12.30 with no display asset, and StoreMain_RMT_OfferDetails, which draws only the display asset, showed a black
+//   panel and a white square. A pack whose own asset the build lacks takes its lead cosmetic's featured display asset from the
+//   build's data instead, the art Core's Season 3 to 8 packs use. Without one, or with no display asset at all, it lists its
+//   cosmetics, which only the 11.20+ Limited Time Offers tile can show: the Store tab before 11.20 leaves such a pack out.
 // It goes to the same storefront and is bought and given as in its own season (catalogEntry, grantRealMoneyOffer, or the item
 // shop's PurchaseCatalogEntry for a V-Bucks bundle).
 let extraPacksSetting = () => ({});
@@ -543,6 +577,8 @@ export const extraPacks = () => [...realMoneyOffers.filter((offer) => offer.seas
 const extraPackOn = (offer) => extraPacksSetting()?.[offer.offerId] === true;
 const displayAssetPaths = perBuild(() => new Set(Object.values(athenaDisplayAssets()).filter(Boolean).map((assetPath) => assetPath.toLowerCase())));
 const hasDisplayAsset = (assetPath) => displayAssetPaths().has(assetPath.toLowerCase());
+const hasOwnDisplayAsset = (offer) => (offer.displayAssetFrom !== undefined && Number(currentBuild()) >= offer.displayAssetFrom)
+  || hasDisplayAsset(offer.displayAssetPath);
 const cosmeticDisplayAsset = (templateId) => {
   const id = lockerCosmeticId(templateId)?.toLowerCase();
   const found = id && Object.entries(athenaDisplayAssets()).find(([key, assetPath]) => assetPath && key.toLowerCase() === id);
@@ -553,8 +589,8 @@ const cosmeticDisplayAsset = (templateId) => {
 function extraPackArt(offer) {
   if (!offer.displayAssetPath) return { displayAssetPath: "", showsGrants: true };
   // Its own season's builds show it as they do in its windows.
-  if (seasonNumber() === offer.season || hasDisplayAsset(offer.displayAssetPath)) return { displayAssetPath: offer.displayAssetPath };
-  if (inBuild(buildOfSeason(offer.season), () => hasDisplayAsset(offer.displayAssetPath))) return null;
+  if (seasonNumber() === offer.season || hasOwnDisplayAsset(offer)) return { displayAssetPath: offer.displayAssetPath };
+  if (inBuild(buildOfSeason(offer.season), () => hasOwnDisplayAsset(offer))) return null;
   const lead = cosmeticDisplayAsset(offer.cosmetics[0]);
   if (lead) return { displayAssetPath: lead };
   // The Store tab's packs (FMtxPackage, before 11.20) always have a display asset; only the item shop's Limited Time Offers

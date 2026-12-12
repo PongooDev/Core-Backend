@@ -633,5 +633,12 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     res.status(204).end();
   });
 
+  // 12.30's DeclineSingleInvite (Core-Backend #564): /api/v1/{namespace}/parties/{partyId}/invites/{accountId}/{fromAccountId}/decline
+  // (12.30's exe, beside SendInvite's URL) declines only the invite fromAccountId sent; DeclineInvite above declines them all.
+  router.post(`${base}/parties/:partyId/invites/:accountId/:fromAccountId/decline`, auth, own, findParty, (req, res) => {
+    req.party.invites = req.party.invites.filter((invite) => invite.sent_to !== req.params.accountId || invite.sent_by !== req.params.fromAccountId);
+    res.status(204).end();
+  });
+
   return router;
 }

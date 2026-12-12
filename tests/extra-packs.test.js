@@ -10,6 +10,8 @@ import { storefronts } from "../src/store/catalog.js";
 const v800 = "5203069";
 const v820 = "5625478";
 const v720 = "4727874";
+const v930 = "7095426";
+const v940 = "7315705";
 const v1040 = "9380822";
 const v1110 = "9901083";
 const v1221 = "12353830";
@@ -79,18 +81,48 @@ test("#563: an extra pack is never offered on a build older than its season, nor
   assert.ok(bassassinBuilds.every((changelist) => Number(changelist) >= Number(v1221)));
 });
 
-test("#563: a bundle whose own art no build's data confirms is left out of the Store tab before 11.20 and lists its items from 11.20", () => {
+test("#563/#564: a bundle shows its own display asset from the first build whose paks have it, else its grants from 11.20", () => {
   withPacks({ core_bundle_br_deepfreeze: true }, () => {
+    const deepFreeze = findRealMoneyOffer("core_bundle_br_deepfreeze");
+    const ownArt = "/Game/Catalog/DisplayAssets/DA_Featured_CID_TBD_Athena_Commando_M_RaptorArcticCamo_Bundle.DA_Featured_CID_TBD_Athena_Commando_M_RaptorArcticCamo_Bundle";
     // 6.30, its own season: as in its windows, with its own display asset.
-    assert.ok(extraPackBuilds(findRealMoneyOffer("core_bundle_br_deepfreeze"), ["4573096"]).length === 1);
-    // 8.20: DA_Featured_CID_TBD_..._Bundle is in no build's data, nor a featured asset of Frostbite, and the Store tab needs one.
-    assert.ok(!offeredIds(v820, "CurrencyStorefront").includes("core_bundle_br_deepfreeze"));
-    // 12.21's Limited Time Offers tile shows it from its grants.
+    assert.ok(extraPackBuilds(deepFreeze, ["4573096"]).length === 1);
+    // 8.20: the bundle's asset is in every later build's paks (7.10's, 9.00's, 9.30's, 12.21's, 12.30's), so the Store tab has it.
+    assert.ok(offeredIds(v820, "CurrencyStorefront").includes("core_bundle_br_deepfreeze"));
+    // 12.21's Limited Time Offers tile and details screen draw it (StoreMain_RMT_OfferDetails reads only the display asset).
     const entry = inBuild(v1221, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
       .find(({ name }) => name === "BRStarterKits").catalogEntries.find(({ offerId }) => offerId === "core_bundle_br_deepfreeze");
-    assert.equal(entry.displayAssetPath, "");
-    assert.equal(entry.itemGrants.length, 4);
+    assert.equal(entry.displayAssetPath, ownArt);
+    assert.deepEqual(entry.itemGrants, []);
+    // A bundle whose own asset no build is known to have: left out of the Store tab before 11.20, its grants listed from 11.20.
+    const artless = { ...deepFreeze, displayAssetFrom: undefined };
+    assert.deepEqual(extraPackBuilds(artless, [v820]), []);
+    assert.deepEqual(extraPackBuilds(artless, [v1221]), [v1221]);
   });
+  // Every pack with its own bundle asset shows it on 12.21, with no grants (the Wavebreaker, Final Reckoning and Darkfire packs too).
+  withPacks(Object.fromEntries(extraPacks().map(({ offerId }) => [offerId, true])), () => {
+    const kits = inBuild(v1221, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
+      .find(({ name }) => name === "BRStarterKits").catalogEntries;
+    for (const offerId of ["core_starter_br_s11", "core_bundle_br_finalreckoning", "core_bundle_br_darkfire", "core_bundle_br_bassassin"]) {
+      const offered = kits.find((offer) => offer.offerId === offerId);
+      assert.equal(offered.displayAssetPath, findRealMoneyOffer(offerId).displayAssetPath, offerId);
+      assert.deepEqual(offered.itemGrants, [], offerId);
+    }
+  });
+});
+
+test("#563: the Breakpoint Challenge Pack is Season 9's, from 9.40, with Breakpoint's featured display asset", () => {
+  const breakpoint = findRealMoneyOffer("core_bundle_br_breakpoint");
+  assert.deepEqual([breakpoint.title, breakpoint.price, breakpoint.currencyCode, breakpoint.oncePerAccount, breakpoint.season, breakpoint.grants],
+    ["Breakpoint Challenge Pack", 999, "USD", true, 9, []]);
+  assert.equal(inBuild(v940, () => isOffered(breakpoint, noProfile, new Date(Date.UTC(2019, 6, 20)))), true);
+  // 9.30's data has the cosmetics, but Epic sold the pack from 18 July, after 9.40's release.
+  assert.equal(inBuild(v930, () => isOffered(breakpoint, noProfile)), false);
+  assert.equal(inBuild(v820, () => isOffered(breakpoint, noProfile)), false);
+  // As an extra pack: 9.40 on.
+  const builds = extraPackBuilds(breakpoint, changelists);
+  assert.equal(builds[0], v940);
+  assert.ok(builds.includes(v1221));
 });
 
 const as = (port, path, token, userAgent = agent1221) =>

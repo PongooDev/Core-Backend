@@ -171,6 +171,30 @@ test("the undelivered count is the user's waiting pings and invites, and drops a
   }
 });
 
+// 12.30's DeclineSingleInvite (Core-Backend #564): .../invites/<accountId>/<fromAccountId>/decline drops only that sender's invite.
+test("12.30's single invite decline drops the invite from that sender only", async () => {
+  const backend = await startBackend();
+  try {
+    const one = await player(backend.port, "DeclineCaptainA");
+    const three = await player(backend.port, "DeclineCaptainB");
+    const two = await player(backend.port, "DeclineGuest");
+    const first = (await post(backend.port, `${base}/parties`, one.token, createBody(one.jid, "DeclineCaptainA"))).body;
+    const second = (await post(backend.port, `${base}/parties`, three.token, createBody(three.jid, "DeclineCaptainB"))).body;
+    assert.equal((await post(backend.port, `${base}/parties/${first.id}/invites/${two.accountId}`, one.token, {})).status, 204);
+    assert.equal((await post(backend.port, `${base}/parties/${second.id}/invites/${two.accountId}`, three.token, {})).status, 204);
+    const invites = async () => (await get(backend.port, `${base}/user/${two.accountId}`, two.token)).body.invites.map(({ sent_by }) => sent_by);
+    assert.deepEqual(await invites(), [one.accountId, three.accountId]);
+    // Another sender's id declines nothing; only the invitee may decline.
+    assert.equal((await post(backend.port, `${base}/parties/${first.id}/invites/${two.accountId}/${three.accountId}/decline`, two.token, {})).status, 204);
+    assert.deepEqual(await invites(), [one.accountId, three.accountId]);
+    assert.equal((await post(backend.port, `${base}/parties/${first.id}/invites/${two.accountId}/${one.accountId}/decline`, one.token, {})).status, 403);
+    assert.equal((await post(backend.port, `${base}/parties/${first.id}/invites/${two.accountId}/${one.accountId}/decline`, two.token, {})).status, 204);
+    assert.deepEqual(await invites(), [three.accountId]);
+  } finally {
+    await backend.close();
+  }
+});
+
 // A party of two where the guest joined with the given connection fields (12.00's FConnectionInfo has offline_ttl).
 async function partyOfTwo(port, names, connection = {}) {
   const one = await player(port, names[0]);

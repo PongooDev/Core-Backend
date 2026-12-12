@@ -66,15 +66,17 @@ test("#534: the Iris Pack is in the Limited Time Offers section on 12.00 to 12.2
   inBuild(v1221, () => assert.ok(!ids(starterKitsOffers("acc", bought)).includes("core_starter_br_s12")));
 });
 
-test("#534: the Bassassin Challenge Pack is 12.21's, from 26 March to 7 April on the replay, its cosmetics as its grants", () => {
+test("#534/#564: the Bassassin Challenge Pack is 12.21's, from 26 March to 7 April on the replay, with its own display asset", () => {
   const pack = findRealMoneyOffer("core_bundle_br_bassassin");
   assert.deepEqual([pack.title, pack.price, pack.currencyCode, pack.oncePerAccount, pack.grants], ["Bassassin Challenge Pack", 999, "USD", true, []]);
   const seen = replay(v1221, (now) => starterKitsOffers("acc", profile0, now).find(({ offerId }) => offerId === pack.offerId));
   assert.ok(seen.some(([moment]) => moment === "2020-03-26"));
   for (const [moment, offer] of seen) assert.equal(Boolean(offer), moment >= "2020-03-26" && moment <= "2020-04-07", moment);
   const offer = seen.find(([, sold]) => sold)[1];
-  assert.deepEqual(offer.itemGrants, [{ templateId: "AthenaCharacter:cid_722_athena_commando_m_teriyakifishassassin", quantity: 1 },
-    { templateId: "AthenaBackpack:bid_496_teriyakifishassassin", quantity: 1 }]);
+  // StoreMain_RMT_OfferDetails draws the display asset (DA_Featured_S12ChallengePack, 12.21's and 12.30's paks); none left it empty.
+  assert.equal(offer.displayAssetPath, "/Game/Catalog/DisplayAssets/DA_Featured_S12ChallengePack.DA_Featured_S12ChallengePack");
+  assert.match(offer.shortDescription, /As a Bassassin, it pays to be cold-blooded\..*This pack contains:/s);
+  assert.deepEqual(offer.itemGrants, []);
   // 12.10's data has the cosmetics, but Epic sold the pack only after 12.21's release.
   assert.ok(replay(v1210, (now) => ids(starterKitsOffers("acc", profile0, now)).includes(pack.offerId)).every(([, sold]) => !sold));
   // The other packs keep no grants of their own in the catalog.

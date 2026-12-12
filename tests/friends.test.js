@@ -313,6 +313,32 @@ test("12.x presence subscriptions and nudges answer the account's own lists", as
   }
 });
 
+// 12.30's presence subscription settings (Core-Backend #564): FFriendSubscriptionSettings {broadcast: {enabled}}, the account's own,
+// kept through a restart.
+test("12.30 presence subscription settings answer and keep the account's own broadcast setting", async () => {
+  const backend = await startBackend();
+  let restarted = null;
+  try {
+    const { port } = backend;
+    const [one, two] = await Promise.all(["SubSetOne", "SubSetTwo"].map((name) => userLogin(port, name)));
+    const url = `/presence/api/v1/_/${one.accountId}/settings/subscriptions`;
+    assert.deepEqual((await get(port, url, one.token)).body, { broadcast: { enabled: true } });
+    assert.equal((await get(port, url, two.token)).status, 403);
+    assert.equal((await get(port, url)).status, 401);
+    assert.deepEqual((await put(port, url, one.token, { broadcast: { enabled: false } })).body, { broadcast: { enabled: false } });
+    assert.equal((await put(port, url, one.token, { broadcast: { enabled: "no" } })).status, 400);
+    assert.equal((await put(port, url, two.token, { broadcast: { enabled: true } })).status, 403);
+    assert.deepEqual((await get(port, `/presence/api/v1/_/${two.accountId}/settings/subscriptions`, two.token)).body, { broadcast: { enabled: true } });
+
+    restarted = await backend.restart();
+    const again = await userLogin(restarted.port, "SubSetOne");
+    assert.deepEqual((await get(restarted.port, url, again.token)).body, { broadcast: { enabled: false } });
+    assert.deepEqual((await post(restarted.port, url, again.token, { broadcast: { enabled: true } })).body, { broadcast: { enabled: true } });
+  } finally {
+    (restarted ?? backend).close();
+  }
+});
+
 // 12.x's interactions service (FOnlineInteractionsMcp QueryLastInteractions, GET /api/v1/<namespace>/get): the player's
 // matches played together, each from the player's side.
 test("12.x last interactions are the token's account's matches played together", async () => {

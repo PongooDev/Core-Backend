@@ -232,6 +232,23 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
   router.get(`${presence}/subscriptions`, requireAuth(tokens), requireOwnAccount, (req, res) => {
     res.json(friends.subscriptions(req.params.accountId).map((id) => ({ account_id: id })));
   });
+  // QuerySubscriptionSettings and UpdateSubscriptionSettings (12.30, Core-Backend #564): GetSubscriptionSettingsUrl and
+  // SetSubscriptionSettingsUrl are both /presence/api/v1/_/`id/settings/subscriptions, an FFriendSubscriptionSettings
+  // {"broadcast": {"enabled": bool}} (21.40 PDB: EnableBroadcast, an FFriendsSubscriptonSettingsBroadcast; the JSON keys are
+  // 12.30's strings beside the presence service's). The lobby queries it at login. 🟡 The update's verb wasn't read from the
+  // exe: PUT, POST and PATCH all set it. The XMPP SETTINGS_UPDATE notification isn't sent: its payload isn't known.
+  const updateSubscriptionSettings = (req, res) => {
+    const enabled = req.body?.broadcast?.enabled;
+    if (typeof enabled !== "boolean") {
+      return sendError(res, 400, "errors.com.epicgames.validation.validation_failed", "broadcast.enabled must be a boolean");
+    }
+    res.json(friends.setSubscriptionSettings(req.params.accountId, enabled));
+  };
+  router.route(`${presence}/settings/subscriptions`)
+    .get(requireAuth(tokens), requireOwnAccount, (req, res) => res.json(friends.subscriptionSettings(req.params.accountId)))
+    .put(requireAuth(tokens), requireOwnAccount, updateSubscriptionSettings)
+    .post(requireAuth(tokens), requireOwnAccount, updateSubscriptionSettings)
+    .patch(requireAuth(tokens), requireOwnAccount, updateSubscriptionSettings);
   router.route(`${presence}/subscriptions/nudged`)
     .get(requireAuth(tokens), requireOwnAccount, (req, res) => {
       res.json(friends.nudged(req.params.accountId).map((id) => ({ account_id: id })));

@@ -10,7 +10,8 @@ import { readJson, writeJson } from "../json-file.js";
 // A friendship is always written to both accounts, each from its own side.
 // recent is the account's recent players, the accounts it played a match with and when (recordRecentPlayers).
 // subscriptions are the accounts whose coming online the owner asked to hear of (the presence service's subscriptions,
-// 12.x), nudged the accounts the owner nudged to subscribe to it, with when.
+// 12.x), nudged the accounts the owner nudged to subscribe to it, with when; subscriptionSettings whether the owner broadcasts
+// its coming online to its subscribers ({broadcast: {enabled}}, 12.30's FFriendSubscriptionSettings).
 const maxRecentPlayers = 50;
 
 export function createFriendStore(dataDir) {
@@ -21,7 +22,8 @@ export function createFriendStore(dataDir) {
     if (!cache.has(id)) {
       const saved = fs.existsSync(file(id)) ? readJson(file(id)) : {};
       cache.set(id, { friends: saved.friends ?? {}, blocked: saved.blocked ?? [], settings: { acceptInvites: saved.settings?.acceptInvites ?? "public" },
-        recent: saved.recent ?? {}, subscriptions: saved.subscriptions ?? [], nudged: saved.nudged ?? {} });
+        recent: saved.recent ?? {}, subscriptions: saved.subscriptions ?? [], nudged: saved.nudged ?? {},
+        subscriptionSettings: { broadcast: { enabled: saved.subscriptionSettings?.broadcast?.enabled ?? true } } });
     }
     return cache.get(id);
   }
@@ -146,6 +148,16 @@ export function createFriendStore(dataDir) {
       list.splice(list.indexOf(other), 1);
       save(owner);
       return true;
+    },
+
+    // The presence subscription settings (FOnlinePresenceMcp QuerySubscriptionSettings / UpdateSubscriptionSettings, 12.30).
+    // 🟡 Epic's default isn't in the client: broadcasting on, so subscribing to a friend works until the friend turns it off.
+    subscriptionSettings: (owner) => ({ broadcast: { ...load(owner).subscriptionSettings.broadcast } }),
+
+    setSubscriptionSettings(owner, enabled) {
+      load(owner).subscriptionSettings = { broadcast: { enabled } };
+      save(owner);
+      return { broadcast: { enabled } };
     },
 
     // The accounts the owner nudged (SendSubscriptionNudge), oldest first.
