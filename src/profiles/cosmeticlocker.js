@@ -123,8 +123,14 @@ export function lockerItemOf(tracker, lockerItem) {
   return itemId;
 }
 
+// SetCosmeticLockerName names the locker item its lockerItem is. Before 12.21 that is the account's one locker; from 12.21
+// the locker screen's preset grid renames a saved loadout by its own item id (LoadoutLockerItems[n], not the worn
+// loadouts[0]), so any of the profile's stat loadouts is one: Core answered the grid's rename item_not_found (Core-Backend #560).
 export function setCosmeticLockerName(tracker, lockerItem, name, lockerOf = lockerItemOf) {
-  const itemId = lockerOf(tracker, lockerItem);
+  const loadouts = hasSavedLoadouts() && Array.isArray(tracker.profile.stats.attributes.loadouts) ? tracker.profile.stats.attributes.loadouts : [];
+  const saved = loadouts.slice(1).find((id) => typeof id === "string" && id.toLowerCase() === String(lockerItem ?? "").toLowerCase()
+    && tracker.profile.items[id]);
+  const itemId = saved ?? lockerOf(tracker, lockerItem);
   const lockerName = typeof name === "string" ? name.slice(0, 64) : "";
   if (tracker.profile.items[itemId].attributes.locker_name !== lockerName) tracker.setItemAttribute(itemId, "locker_name", lockerName);
 }

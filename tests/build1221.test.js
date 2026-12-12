@@ -222,12 +222,23 @@ test("12.21's saved loadouts: CopyCosmeticLoadout saves and wears, SetActiveLoad
     const firstDance = profile.items[lockerId].attributes.locker_slots_data.slots.Dance.items[0];
 
     // Save the locker as loadout 1, named.
-    assert.equal((await athena("CopyCosmeticLoadout", { sourceIndex: 0, targetIndex: 1, optNewNameForTarget: "Saved" })).status, 200);
+    const saved = await athena("CopyCosmeticLoadout", { sourceIndex: 0, targetIndex: 1, optNewNameForTarget: "Saved" });
+    assert.equal(saved.status, 200);
     profile = (await athena("QueryProfile")).profile;
     assert.equal(profile.stats.attributes.loadouts.length, 2);
     const savedId = profile.stats.attributes.loadouts[1];
     assert.equal(profile.items[savedId].attributes.locker_name, "Saved");
     assert.equal(profile.items[savedId].attributes.locker_slots_data.slots.Dance.items[0], firstDance);
+    // The preset grid renames a saved loadout by its own id (Core-Backend #560); the worn locker keeps its name.
+    const renamed = await athena("SetCosmeticLockerName", { lockerItem: savedId, name: "Renamed" });
+    assert.equal(renamed.status, 200);
+    assert.equal(renamed.body.profileRevision, (await athena("QueryProfile")).body.profileRevision, "the rename is the profile's revision");
+    assert.ok(renamed.body.profileRevision > saved.body.profileRevision, "the rename is a new revision");
+    profile = (await athena("QueryProfile")).profile;
+    assert.equal(profile.items[savedId].attributes.locker_name, "Renamed");
+    assert.equal(profile.items[lockerId].attributes.locker_name, "");
+    assert.equal((await athena("SetCosmeticLockerName", { lockerItem: "a015e52b-3e99-4b57-8a12-d2e585f63810", name: "X" })).body.errorCode,
+      "errors.com.epicgames.fortnite.item_not_found");
 
     // Change the worn locker, then wear loadout 1 again: the locker and the favorite stats are the saved ones.
     const other = dances.find((id) => id !== firstDance) ?? "";
