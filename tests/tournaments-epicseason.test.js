@@ -4,9 +4,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { eventsDownload } from "../src/tournaments/eventsservice.js";
-import { epicSeasonEligible, epicSeasonEvents, epicSeasonImageFiles, epicSeasonImagePath } from "../src/tournaments/epicseason.js";
+import { epicSeasonEligible, epicSeasonEvents, epicSeasonEventsBySeason, epicSeasonImageFiles, epicSeasonImagePath } from "../src/tournaments/epicseason.js";
 import { hasShowdown, serveShowdownImage, showdownTicket, tournamentInformationFor } from "../src/tournaments/showdown.js";
-import { createTournamentStore, tournamentPlaylists } from "../src/tournaments/store.js";
+import { createTournamentStore, leaderboardOf, matchPoints, scoringOf, tournamentPlaylists } from "../src/tournaments/store.js";
 import { seasonMoment } from "../src/store/itemshop.js";
 
 // Core-Backend #517 (12.10) and #502 (11.31): the Compete tab skips every event with a divisionRank window (the Arena), so
@@ -122,7 +122,8 @@ test("8.51 lists the World Cup Online Opens on Season 8's days, each asking for 
   assert.deepEqual(week1.epic.requireAllTokens, ["ARENA_S8_Division7"]);
   assert.equal(week1.display.title_line_2, "WEEK 1");
   assert.equal(events.find((event) => event.id === "epicgames_online_open_week2").playlist, "tournamentS8Duos");
-  assert.ok(events.every((event) => /^epicgames_online_open_week[1-4]$/.test(event.id)), "only Season 8's weeks");
+  assert.ok(events.every((event) => /^epicgames_(online_open_week[1-4]|luxe_cup_duos|worldcup_warmup_duos)$/.test(event.id)),
+    "only Season 8's weeks and its cups still listed (two weeks after their last day)");
   assert.ok(compete(eventsDownload("ann", v851, {}, at, null)).some((event) => event.eventId === "epicgames_online_open_week1"), "an Events tab tile");
 });
 
@@ -165,3 +166,60 @@ test("an Online Open's content page entry has Epic's texts and its PNG back post
   assert.equal(headers["Content-Type"], "image/png");
   assert.deepEqual([...sent.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
 });
+
+// Core-Backend #554: Season 8's Weekend Cash Cups, on the days of Epic's official rules, with their points.
+test("8.51 lists Season 8's Weekend Cash Cups on Epic's days, with their leagues and Epic's points", () => {
+  const at = atReplay(8, "2019-03-16T12:00:00.000Z");
+  const events = epicSeasonEvents(v851, at);
+  const scallywag = events.find((event) => event.id === "epicgames_scallywag_cup_duos");
+  assert.equal(scallywag.playlist, "tournamentS8Duos");
+  assert.deepEqual(epicDays(scallywag, at, 8), ["2019-03-16", "2019-03-17"]);
+  assert.deepEqual(scallywag.epic.requireAllTokens, [], "the Gauntlet Test Event isn't served: open to everyone");
+  const blackheart = events.find((event) => event.id === "epicgames_blackheart_cup_solo");
+  assert.equal(blackheart.playlist, "tournamentS8Solo");
+  assert.deepEqual(epicDays(blackheart, at, 8), ["2019-03-23", "2019-03-24"]);
+  const luxe = events.find((event) => event.id === "epicgames_luxe_cup_duos");
+  assert.deepEqual(epicDays(luxe, at, 8), ["2019-03-30", "2019-03-31"]);
+  assert.deepEqual(luxe.epic.requireAllTokens, ["ARENA_S8_Division4"], "Contender League");
+  const warmup = events.find((event) => event.id === "epicgames_worldcup_warmup_duos");
+  assert.deepEqual(epicDays(warmup, at, 8), ["2019-04-06", "2019-04-07"]);
+  assert.deepEqual(warmup.epic.requireAllTokens, ["ARENA_S8_Division6"], "Division 6");
+  assert.equal(luxe.display.title_line_1, "LUXE");
+  // "Victory Royale: 10 Points, 2nd - 3rd: 7 Points, 4th - 7th: 5 Points, 8th - 12th: 3 Points, Each Elimination: 1 Point"
+  const points = (place, kills) => matchPoints(scoringOf(luxe), { place, kills });
+  assert.deepEqual([points(1, 0), points(3, 2), points(7, 0), points(12, 1), points(13, 4)], [10, 9, 5, 4, 4]);
+  // The online opens' week 1 keeps the in-game preset.
+  assert.equal(events.find((event) => event.id === "epicgames_online_open_week1").scoring, null);
+  const tiles = compete(eventsDownload("ann", v851, {}, at, null)).map((event) => event.eventId);
+  assert.ok(tiles.includes("epicgames_scallywag_cup_duos") && tiles.includes("epicgames_blackheart_cup_solo"), "Compete tiles");
+});
+
+test("a Season 8 cup's content page entry has Epic's texts and pictures, its PNG poster served as a PNG", () => {
+  const at = atReplay(8, "2019-03-16T12:00:00.000Z");
+  const entry = tournamentInformationFor(v851, at, null, "http://127.0.0.1:5711").tournament_info.tournaments
+    .find((own) => own.tournament_display_id === "epicgames_scallywag_cup_duos");
+  assert.equal(entry.title_line_1, "SCALLYWAG");
+  for (const image of [entry.poster_front_image, entry.poster_back_image, entry.playlist_tile_image]) {
+    assert.ok(epicSeasonImageFiles.has(image.split("/").at(-1)), image);
+    assert.ok(fs.existsSync(epicSeasonImagePath(image.split("/").at(-1))), image);
+  }
+  const headers = {};
+  let sent = null;
+  const res = { setHeader(key, value) { headers[key] = value; }, status() { return this; }, end() {}, send(body) { sent = body; } };
+  serveShowdownImage({ params: { name: entry.poster_front_image.split("/").at(-1) } }, res);
+  assert.equal(headers["Content-Type"], "image/png");
+  assert.deepEqual([...sent.subarray(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+});
+
+test("every season's Epic events are listed with their season and builds, a match scoring in them (the admin panel's list)", () => withStore((store) => {
+  const at = atReplay(8, "2019-03-16T12:00:00.000Z");
+  const events = epicSeasonEventsBySeason(at, store);
+  const scallywag = events.find((event) => event.id === "epicgames_scallywag_cup_duos");
+  assert.equal(scallywag.season, 8);
+  assert.deepEqual(scallywag.builds, [5625478, 6165369], "8.20 to 8.51");
+  assert.ok(events.some((event) => event.season === 12), "the other seasons' too");
+  const running = epicSeasonEvents(v851, at, store).find((event) => event.id === "epicgames_scallywag_cup_duos");
+  store.recordResult("ann", running.playlistId, { place: 1, kills: 3, build: v851, builtIn: [running] }, at);
+  const listed = epicSeasonEventsBySeason(at, store).find((event) => event.id === "epicgames_scallywag_cup_duos");
+  assert.equal(leaderboardOf(listed)[0].points, 13);
+}));

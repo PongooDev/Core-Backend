@@ -949,5 +949,117 @@
    "playlistTile": "10BR_InGame_CashCup_ModeTile_Champ_Trios-1024x512-c554b964050e5b380a53bab6980bdee9938b9838.jpg",
    "loadingScreen": "10BR_InGame_CashCup_ModeTile_Champ_Trios-1024x512-c554b964050e5b380a53bab6980bdee9938b9838.jpg"
   }
+ },
+ "scallywag_cup_duos": {
+  "display": {
+   "title_color": "ffea00",
+   "background_text_color": "002d45",
+   "background_right_color": "006d6e",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "25fff4",
+   "schedule_info": "$100,000 in Prizes",
+   "primary_color": "00ff8b",
+   "flavor_description": "Grab your first mate and take all the treasure! Cash prizes will go to the victors in the Finals.",
+   "short_format_title": "Semi-Finals & Finals",
+   "title_line_2": "CUP",
+   "title_line_1": "SCALLYWAG",
+   "shadow_color": "00736D",
+   "details_description": "Place Top 3% in either Gauntlet Test Event by 3/16/19 to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, and prize distribution will be coming soon to www.fortnite.com/competitive/news.",
+   "background_left_color": "00b7a4",
+   "long_format_title": "Weekend Cash Cup",
+   "poster_fade_color": "00a3a9",
+   "secondary_color": "006167",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Scallywag_Duo_Front-750x1080-5bd5de16aaee4fe3904a94a7a976ebc4ce96b03f.png",
+   "posterBack": "BackPoster_Gauntlet2-750x1080-a124a946a438943fbf9cfd94b2c1c1fcaf73730a.jpg",
+   "playlistTile": "ModeTile_Duo_Scallywag-1024x512-d38fc42161ac70e1289bcf76c399bb587aaee631.png",
+   "loadingScreen": "ModeTile_Duo_Scallywag-1024x512-d38fc42161ac70e1289bcf76c399bb587aaee631.png"
+  }
+ },
+ "blackheart_cup_solo": {
+  "display": {
+   "title_color": "ffea00",
+   "background_text_color": "002d45",
+   "background_right_color": "006d6e",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "25fff4",
+   "schedule_info": "$100,000 in Prizes",
+   "primary_color": "00ff8b",
+   "flavor_description": "Claim a piece of the dreaded captains treasure - cash prizes will be awarded to the victors in the Finals.",
+   "short_format_title": "Semi-Finals & Finals",
+   "title_line_2": "CUP",
+   "title_line_1": "BLACKHEART",
+   "shadow_color": "00736D",
+   "details_description": "Place Top 3% during any Gauntlet Test Event session to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 3000 players in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, and prize distribution will be coming soon to www.fortnite.com/competitive/news.",
+   "background_left_color": "00b7a4",
+   "long_format_title": "Weekend Cash Cup",
+   "poster_fade_color": "00a3a9",
+   "secondary_color": "006167",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Front_Solo_Blackheart-750x1080-af7c5be1ad0a6fe741cee9dda27125fe1dcadab5.jpg",
+   "posterBack": "BackPoster_Gauntlet2-750x1080-a124a946a438943fbf9cfd94b2c1c1fcaf73730a.jpg",
+   "playlistTile": "ModeTile_Solo_Blackheart-1024x512-956ddbc5fe281c3b212f41866912eb4640f540b8.jpg",
+   "loadingScreen": "ModeTile_Solo_Blackheart-1024x512-956ddbc5fe281c3b212f41866912eb4640f540b8.jpg"
+  }
+ },
+ "luxe_cup_duos": {
+  "display": {
+   "title_color": "ffea00",
+   "background_text_color": "002d45",
+   "background_right_color": "006d6e",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "25fff4",
+   "schedule_info": "$100,000 in Prizes",
+   "primary_color": "00ff8b",
+   "flavor_description": "Earn your share of the pirate's prize - cash will be awarded to the best players in the Finals.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "CUP",
+   "title_line_1": "LUXE",
+   "shadow_color": "00736D",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, and prize distribution will be coming soon to www.fortnite.com/competitive/news.",
+   "background_left_color": "00b7a4",
+   "long_format_title": "Weekend Cash Cup",
+   "poster_fade_color": "00a3a9",
+   "secondary_color": "006167",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "Luxe_Cup_Poster-750x1080-6c61ca314f66a0c8dde3f0888dde81068a1d8e46.png",
+   "posterBack": "BackPoster_Gauntlet2-750x1080-a124a946a438943fbf9cfd94b2c1c1fcaf73730a.jpg",
+   "playlistTile": "ModeTile_Duo_LuxeCup-1024x512-992a17deabc466829e6308d093827b38722c6878.jpg",
+   "loadingScreen": "ModeTile_Duo_LuxeCup-1024x512-992a17deabc466829e6308d093827b38722c6878.jpg"
+  }
+ },
+ "worldcup_warmup_duos": {
+  "display": {
+   "title_color": "7E058F",
+   "background_text_color": "9E119C",
+   "background_right_color": "3C096B",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "$500,000 in Prizes",
+   "primary_color": "FFF64E",
+   "flavor_description": "Prepare for the Fortnite World Cup while competing for $500,000 in cash prizes.",
+   "short_format_title": "Event Sessions",
+   "title_line_2": "WARMUP",
+   "title_line_1": "FORTNITE WORLD CUP",
+   "shadow_color": "FF36A4",
+   "details_description": "Reach Division 6 in Arena mode to unlock this event. This tournament occurs across two rounds - Round One (Semi-Finals) and Round Two (Finals). The Top 1500 teams in each region during the Semi-Finals will advance to the Finals. Full rules, eligibility details, and prize distribution will be coming soon to www.fortnite.com/competitive/news.",
+   "background_left_color": "8B008D",
+   "long_format_title": "Weekend Cash Cup",
+   "poster_fade_color": "EBBF26",
+   "secondary_color": "FF3299",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "WorldCupWarmup_Duos_Front-750x1080-1dbb61ceb8165f938912c2ece72083ecfa924d73.jpg",
+   "posterBack": "ExplorerPopUp_Duos_Back-750x1080-8eb32078701074610439978d06253076d7c15cd9.jpg",
+   "playlistTile": "ModeTile_WorldCupWarmup_Duos-1024x512-10f826a38b3b2a585899a55024c1c26de6d4cfad.jpg",
+   "loadingScreen": "ModeTile_WorldCupWarmup_Duos-1024x512-10f826a38b3b2a585899a55024c1c26de6d4cfad.jpg"
+  }
  }
 }

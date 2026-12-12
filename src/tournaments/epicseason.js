@@ -40,11 +40,22 @@ import { defaultInGameRuleset } from "./store.js";
 // Online Opens' weeks 1 to 4 (13 April to 5 May 2019); Season 9: weeks 5 to 10 (11 May to 21 June, week 10's days as its
 // entry gives them); each Champion League, Season 8's and 9's the seventh division (tournaments/arena.js: 6 and on). Season
 // X: the Champion Series' weeks 1 to 5 (Trios, Champion League, Division VIII) and the weekly Cash Cups (Contender's Solo on
-// Wednesdays, Champion's Solo on Thursdays, Champion's Trios on Fridays). Not served: the Luxe, Blackheart, Scallywag and
-// World Cup Warmup cups and the Solid Gold Squads Cash Cup (their entries carry prize texts, not dates; Blackheart's and
-// Scallywag's asked for Season 7's Gauntlet results), Season 9's Trios Cash Cups (9.x has no Trios tournament playlist),
-// the Xbox-only cup, the World Cup and Pro-Am finals, the Season X Finals (by invitation), the Japanese STAGE:0 qualifier
-// and the test events. 🟡 The Season X Cash Cups are on every week of the replay, as Season 11's weekly ones (the capture
+// Wednesdays, Champion's Solo on Thursdays, Champion's Trios on Fridays). Not served: Season 9's Trios Cash Cups (9.x has
+// no Trios tournament playlist), the Xbox-only cup, the World Cup and Pro-Am finals, the Season X Finals (by invitation),
+// the Japanese STAGE:0 qualifier and the test events.
+// Season 8's Weekend Cash Cups (#554). Their entries carry prize texts, not dates; Epic's official rules give the days
+// (the Wayback Machine's capture of epicgames.com/fortnite/competitive's Scallywag Cup rules of 2019-03-30 also holds the
+// Blackheart and Luxe Cups' rules): the Scallywag Cup (Duos) on 16 and 17 March 2019, the Blackheart Cup (Solo) on 23 and
+// 24 March, the Luxe Cup (Duos) on 30 and 31 March, each a Semi-Finals and a Finals day, scored "Victory Royale: 10 Points,
+// 2nd - 3rd: 7 Points, 4th - 7th: 5 Points, 8th - 12th: 3 Points, Each Elimination: 1 Point" (cashCupMarch2019). The
+// Fortnite World Cup Warmup (Duos) on 6 and 7 April 2019: 🟡 its rules page (2019-03-29) isn't captured with its text, so
+// the days are the press's of the time; its scoring is the Luxe Cup's, the cup before it. Each needs what its entry says:
+// Scallywag's and Blackheart's a top 3% in the Gauntlet Test Event (6 to 23 March 2019, before the Arena), which Core
+// doesn't serve, so 🟡 they are open to everyone; Luxe's Contender League; the Warmup's "Division 6" (rank 5). They are served from
+// 8.20, the first build with the tournament playlists (events/ltms.js tournamentS8*): the Scallywag and Blackheart Cups
+// were played on 8.10 and 8.11, which have none, so a replay that is on their days lists them on 8.20 to 8.51 only.
+// Still not served: the Solid Gold Squads Cash Cup (no date in its entry, and no rules page or other record of its days
+// found). 🟡 The Season X Cash Cups are on every week of the replay, as Season 11's weekly ones (the capture
 // says "Every Wednesday" but not since when).
 // Each event is listed, played and scored as an admin panel event is (tournaments/showdown.js, eventsservice.js): its players'
 // matches are kept by the tournament store (builtInPlayers, recordResult's builtIn).
@@ -58,14 +69,23 @@ export const epicSeasonImagePath = (name) => path.join(imageDir, name);
 const dayMs = 24 * 60 * 60 * 1000;
 // The first division (rank) of an Arena league: Seasons 8 and 9 had seven divisions (Contender IV to VI, Champion VII),
 // Season X on ten (Contender V to VII, Champion VIII to X).
-const leagueRanks = { contender: [3, 4], champion: [6, 7] };
+const leagueRanks = { contender: [3, 4], champion: [6, 7], division6: [5, null] };
 const leagueRankOf = (league, season) => leagueRanks[league][hasFixedArena(season) ? 1 : 0];
 const contender = "contender";
 const champion = "champion";
+const division6 = "division6";
+// Epic's points of Season 8's Weekend Cash Cups (their official rules, above), as an event's own scoring
+// (tournaments/store.js validateScoring's shape).
+const cashCupMarch2019 = { placementPoints: [[1, 10], [3, 7], [7, 5], [12, 3]], pointsPerElimination: 1 };
 // [entry id, the mode's tournament playlist (events/ltms.js tournamentS<season><mode>), the Arena league it requires
-// or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily"].
+// or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily", and Epic's points
+// where they are recorded (else the in-game tournaments' preset)].
 const schedules = {
   8: [
+    ["scallywag_cup_duos", "Duos", null, ["2019-03-16", "2019-03-17"], cashCupMarch2019],
+    ["blackheart_cup_solo", "Solo", null, ["2019-03-23", "2019-03-24"], cashCupMarch2019],
+    ["luxe_cup_duos", "Duos", contender, ["2019-03-30", "2019-03-31"], cashCupMarch2019],
+    ["worldcup_warmup_duos", "Duos", division6, ["2019-04-06", "2019-04-07"], cashCupMarch2019],
     ["online_open_week1", "Solo", champion, ["2019-04-13", "2019-04-14"]],
     ["online_open_week2", "Duos", champion, ["2019-04-20", "2019-04-21"]],
     ["online_open_week3", "Solo", champion, ["2019-04-27", "2019-04-28"]],
@@ -131,10 +151,10 @@ function epicDaysOf(days, from, to) {
 
 const stamp = (ms) => new Date(ms).toISOString().slice(0, 13).replace(/[-T]/g, "");
 
-// The build's season's Epic events now, in the tournament store's event shape (tournaments/store.js create), each window
-// a day of the replay: the replay's moment m stands for now, so Epic's day d is now + (d - m). players: the store's.
-export function epicSeasonEvents(build, now = new Date(), store = null) {
-  const season = arenaSeasonOf(build);
+// A season's Epic events now, in the tournament store's event shape (tournaments/store.js create), each window a day of
+// the replay: the replay's moment m stands for now, so Epic's day d is now + (d - m). served(ltmId): whether the event's
+// tournament playlist is served. players: the store's.
+function seasonEvents(season, now, store, served) {
   const schedule = schedules[season];
   if (!schedule) return [];
   const moment = seasonMoment(now, null, season).getTime();
@@ -142,9 +162,9 @@ export function epicSeasonEvents(build, now = new Date(), store = null) {
   // This cycle of the replay, in Epic's time: its first day (the events' announcement) to its last.
   const begins = seasonHistoryStart(season);
   const ends = begins + seasonReplayDays(season) * dayMs;
-  return schedule.flatMap(([entryId, mode, league, days]) => {
+  return schedule.flatMap(([entryId, mode, league, days, scoring = null]) => {
     const ltmId = `tournamentS${season}${mode}`;
-    if (!hasLtm(ltmId, build) || !entries[entryId]) return [];
+    if (!served(ltmId) || !entries[entryId]) return [];
     const span = (days === "daily" ? dailySpanDays : recurringSpanDays) * dayMs;
     const from = Array.isArray(days) ? begins : Math.max(begins, moment - span);
     const to = Array.isArray(days) ? ends : Math.min(ends, moment + span);
@@ -161,7 +181,7 @@ export function epicSeasonEvents(build, now = new Date(), store = null) {
       playlistId: ltms.find((ltm) => ltm.id === ltmId).playlistId,
       epic: { entryId, images: entries[entryId].images, requireAllTokens: league === null ? [] : [divisionToken(leagueRankOf(league, season), season)] },
       ruleset: defaultInGameRuleset,
-      scoring: null,
+      scoring,
       payoutTable: null,
       startsAt: null,
       endsAt: null,
@@ -173,3 +193,11 @@ export function epicSeasonEvents(build, now = new Date(), store = null) {
     }];
   });
 }
+
+// The build's season's Epic events now, those whose tournament playlist the build has.
+export const epicSeasonEvents = (build, now = new Date(), store = null) => seasonEvents(arenaSeasonOf(build), now, store, (ltmId) => hasLtm(ltmId, build));
+
+// Every season's Epic events now, each with its season and the builds its tournament playlist is on (the admin panel's
+// Tournaments page, #554: they aren't the store's, so its list of the admin's events never had them).
+export const epicSeasonEventsBySeason = (now = new Date(), store = null) => Object.keys(schedules).map(Number).flatMap((season) =>
+  seasonEvents(season, now, store, () => true).map((event) => ({ ...event, season, builds: ltms.find((ltm) => ltm.id === event.playlist).builds })));

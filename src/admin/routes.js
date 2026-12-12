@@ -91,6 +91,7 @@ import { currentShowdownEvent, customShowdownImages, showdownBuild, showdownColo
 import { arenaLtms, arenaSeason, arenaSeasons, hasFixedArena, seasonScoringOf, seasonThresholdsOf } from "../tournaments/arena.js";
 import { payEvent, payoutLines, settleEvent, unknownPayoutItems } from "../tournaments/payouts.js";
 import { createWinterRoyale, winterRoyaleFirstDay, winterRoyaleRegions } from "../tournaments/winterroyale.js";
+import { epicSeasonEventsBySeason } from "../tournaments/epicseason.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const panel = path.join(here, "panel.html");
@@ -2958,7 +2959,22 @@ export function adminRoutes(context) {
     maxQualifierPlaces,
     // Epic's Winter Royale of 2018 (#383, tournaments/winterroyale.js): its regions and Epic's own first day.
     winterRoyale: { regions: Object.entries(winterRoyaleRegions).map(([id, { name }]) => ({ id, name })), firstDay: winterRoyaleFirstDay },
-    events: context.tournaments.list().map(tournamentView)
+    events: context.tournaments.list().map(tournamentView),
+    // Epic's own events of Seasons 8 to 12 (#554, tournaments/epicseason.js), which the game's Compete tab lists on its
+    // season's builds beside the admin's: those the replay's cycle lists now (a dated one until two weeks after its last
+    // day, a weekly or daily one around the replay's day), with the builds its playlist is on (first and last), its times
+    // and leaderboard. Core's, not the store's: the page shows them without edit controls.
+    epicEvents: withoutSeasonStartRecording(() => epicSeasonEventsBySeason(new Date(), context.tournaments)).map((event) => ({
+      id: event.id, name: event.name, season: event.season, playlist: event.playlist, playlistId: event.playlistId,
+      title: [event.display.title_line_1, event.display.title_line_2].filter(Boolean).join(" "),
+      versions: [...new Set(event.builds.map((build) => versionOf(build)))],
+      requireAllTokens: event.epic.requireAllTokens, status: statusOf(event), createdAt: event.createdAt,
+      windows: event.windows.map((window) => ({ ...window, status: Date.parse(window.endsAt) <= Date.now() ? "ended"
+        : Date.parse(window.startsAt) > Date.now() ? "scheduled" : "running" })),
+      effectiveScoring: (({ placementPoints, pointsPerElimination, eliminationPoints = [] }) => ({ placementPoints, pointsPerElimination,
+        ...(eliminationPoints.length ? { eliminationPoints } : {}) }))(scoringOf(event)),
+      playerCount: Object.keys(event.players ?? {}).length,
+      leaderboard: leaderboardOf(event, (accountId) => accounts.get(accountId)?.displayName ?? accountId) }))
   });
   // The game's lobbies ask again for their events (#336, tournaments/showdown.js createShowdownRefresh).
   // The prizes' timer follows the events' ends too (#361, tournaments/payouts.js createPayoutSettler).
