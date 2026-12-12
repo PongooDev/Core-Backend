@@ -2979,6 +2979,8 @@ export function adminRoutes(context) {
       leaderboard: leaderboardOf(event, (accountId) => accounts.get(accountId)?.displayName ?? accountId) })),
     // Every Epic event Core has, listed now or not, with Epic's days and the admin's change (#557): the editor's list.
     epicEventCatalog: epicEventCatalog(settings.get?.()),
+    // The switch for all of Epic's season events (#561, settings epicSeasonEventsEnabled).
+    epicSeasonEventsEnabled: settings.get?.()?.epicSeasonEventsEnabled !== false,
     maxEpicOffsetHours
   });
   // The game's lobbies ask again for their events (#336, tournaments/showdown.js createShowdownRefresh).
@@ -3069,6 +3071,14 @@ export function adminRoutes(context) {
   router.get("/admin/api/tournaments", (req, res) => res.json(tournamentsPayload()));
   // Changes one of Epic's season events (#557, tournaments/epicseason.js validateEpicEventOverride): body {enabled,
   // offsetHours, windows}, which replaces the event's change; DELETE puts Epic's own back. The lobbies ask again.
+  // Turns all of Epic's season events on or off at once (#561): body {enabled}. The lobbies ask again.
+  router.post("/admin/api/epic-events/enabled", (req, res) => {
+    if (typeof req.body?.enabled !== "boolean") return invalid(res, "enabled must be true or false");
+    settings.update({ epicSeasonEventsEnabled: req.body.enabled });
+    log("Admin", `Epic's season events ${req.body.enabled ? "on" : "off"}`);
+    tournamentsChanged();
+    res.json(tournamentsPayload());
+  });
   router.post("/admin/api/epic-events/:entryId/override", (req, res) => {
     const { entryId } = req.params;
     if (!isEpicEventEntry(entryId)) return notFound(res, `No Epic event ${entryId}`);

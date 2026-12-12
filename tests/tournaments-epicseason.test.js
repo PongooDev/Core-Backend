@@ -302,6 +302,30 @@ test("the admin panel changes an Epic event and puts Epic's own back; the change
   }
 });
 
+// Core-Backend #561: one switch turns all of Epic's season events off; the per-event changes stay, the admin's events and
+// the other seasons' data are not touched, and the panel's list still shows them.
+test("the switch for all of Epic's season events takes them all off the builds, keeping the per-event changes", async () => {
+  const at = atReplay(8, "2019-03-16T12:00:00.000Z");
+  assert.ok(epicSeasonEvents(v851, at, null, {}).length > 0, "on by default");
+  assert.ok(epicSeasonEvents(v851, at, null, { epicSeasonEventsEnabled: true }).length > 0);
+  assert.deepEqual(epicSeasonEvents(v851, at, null, { epicSeasonEventsEnabled: false, epicEventOverrides: { scallywag_cup_duos: { offsetHours: -3 } } }), []);
+  assert.ok(epicSeasonEventsBySeason(at, null, { epicSeasonEventsEnabled: false }).length > 0, "the panel's list is not emptied");
+  const backend = await startBackend();
+  try {
+    assert.equal((await get(backend.port, "/admin/api/tournaments")).body.epicSeasonEventsEnabled, true);
+    assert.equal((await post(backend.port, "/admin/api/epic-events/enabled", undefined, { enabled: "no" })).status, 400);
+    await post(backend.port, "/admin/api/epic-events/s12_dailycup_duos/override", undefined, { offsetHours: -2 });
+    const off = await post(backend.port, "/admin/api/epic-events/enabled", undefined, { enabled: false });
+    assert.equal(off.status, 200, JSON.stringify(off.body));
+    assert.equal(off.body.epicSeasonEventsEnabled, false);
+    assert.deepEqual(off.body.epicEventCatalog.find((entry) => entry.entryId === "s12_dailycup_duos").override, { offsetHours: -2 }, "kept");
+    const on = await post(backend.port, "/admin/api/epic-events/enabled", undefined, { enabled: true });
+    assert.equal(on.body.epicSeasonEventsEnabled, true);
+  } finally {
+    await backend.close();
+  }
+});
+
 // Core-Backend #558: an Epic event's playlist is in the mode select from two hours before its session (countdownBeginTime),
 // not from the replay's first day; its Compete tile is there from the announcement.
 test("an Epic event's windows count down from two hours before each session, not from the announcement", () => {

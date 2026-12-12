@@ -303,6 +303,9 @@ const defaults = {
   // The admin panel's changes to Epic's season events (Core-Backend #557, tournaments/epicseason.js): {<entry id>: {enabled,
   // offsetHours, windows}}, Epic's own days for every event without one.
   epicEventOverrides: {},
+  // The switch for all of Epic's season events at once (Core-Backend #561, tournaments/epicseason.js epicSeasonEvents): off lists
+  // none of them in the game, whatever the per-event changes above say.
+  epicSeasonEventsEnabled: true,
   // Battle Royale's matchmaking waits (Core-Backend #122, matchmaking/service.js and services/matchmaking/warmup.js):
   // how long a match forming on a free gameserver takes in more parties before it is assigned (the ETA the queue counts
   // down), how long the warmup island lasts before the bus leaves on a CoreV2 gameserver (null: the game's own), and
@@ -1032,6 +1035,7 @@ export function createSettingsStore(dataDir) {
       settings.creatorTwitchPrimePacks = loaded.creatorTwitchPrimePacks !== false;
       settings.hideEmptyEventsTab = loaded.hideEmptyEventsTab === true;
       settings.epicEventOverrides = sanitizeEpicEventOverrides(loaded.epicEventOverrides);
+      settings.epicSeasonEventsEnabled = loaded.epicSeasonEventsEnabled !== false;
       settings.matchmakingGatherSeconds = gatherSeconds(loaded.matchmakingGatherSeconds) ?? defaults.matchmakingGatherSeconds;
       // A blank (null) length saved stays the game's; one missing or out of range is the default.
       const warmup = warmupSecondsValue(loaded.warmupSeconds);
@@ -1141,6 +1145,7 @@ export function createSettingsStore(dataDir) {
         creators: (settings.creators ?? []).map((creator) => ({ ...creator })),
         creativePublishAccounts: [...(settings.creativePublishAccounts ?? [])],
         epicEventOverrides: JSON.parse(JSON.stringify(settings.epicEventOverrides ?? {})),
+        epicSeasonEventsEnabled: settings.epicSeasonEventsEnabled !== false,
         battleRoyaleNewsEnabled: typeof settings.battleRoyaleNewsEnabled === "boolean" ? settings.battleRoyaleNewsEnabled : undefined,
         battleRoyaleNews: settings.battleRoyaleNews ? JSON.parse(JSON.stringify(settings.battleRoyaleNews)) : undefined,
         creativeNews: settings.creativeNews ? settings.creativeNews.map((entry) => ({ ...entry })) : undefined,
@@ -1222,6 +1227,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.creatorTwitchPrimePacks === "boolean") settings.creatorTwitchPrimePacks = partial.creatorTwitchPrimePacks;
       if (typeof partial.hideEmptyEventsTab === "boolean") settings.hideEmptyEventsTab = partial.hideEmptyEventsTab;
       if (partial.epicEventOverrides !== undefined) settings.epicEventOverrides = sanitizeEpicEventOverrides(partial.epicEventOverrides);
+      if (typeof partial.epicSeasonEventsEnabled === "boolean") settings.epicSeasonEventsEnabled = partial.epicSeasonEventsEnabled;
       settings.matchmakingGatherSeconds = gatherSeconds(partial.matchmakingGatherSeconds) ?? settings.matchmakingGatherSeconds;
       const warmup = warmupSecondsValue(partial.warmupSeconds);
       if (partial.warmupSeconds !== undefined && warmup !== undefined) settings.warmupSeconds = warmup;

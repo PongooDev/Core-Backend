@@ -248,8 +248,10 @@ function seasonEvents(season, now, store, served, overrides = {}, withDisabled =
 const overridesOf = (settingsValue) => settingsValue?.epicEventOverrides ?? {};
 
 // The build's season's Epic events now, those whose tournament playlist the build has, with the admin's changes (#557).
+// None while the admin's switch for all of them is off (settings epicSeasonEventsEnabled, #561); the admin's own events and the
+// Arena / Hype leagues aren't Epic season events and aren't affected.
 export const epicSeasonEvents = (build, now = new Date(), store = null, settingsValue = currentSettings()) =>
-  seasonEvents(arenaSeasonOf(build), now, store, (ltmId) => hasLtm(ltmId, build), overridesOf(settingsValue));
+  settingsValue?.epicSeasonEventsEnabled === false ? [] : seasonEvents(arenaSeasonOf(build), now, store, (ltmId) => hasLtm(ltmId, build), overridesOf(settingsValue));
 
 // Every season's Epic events now, each with its season and the builds its tournament playlist is on (the admin panel's
 // Tournaments page, #554: they aren't the store's, so its list of the admin's events never had them), those turned off

@@ -10165,7 +10165,14 @@ Each starts active; quests the account already has are left as they are.`, {
         };
         select.addEventListener("change", show);
         show();
+        const allOn = data.epicSeasonEventsEnabled !== false;
         return el("div", { style: "margin-top:14px; padding-top:12px; border-top:1px solid var(--line);" },
+          el("h3", { style: "font-size:15px; font-weight:700; color:#fff; margin:0 0 8px;", text: "All of Epic's season events" }),
+          el("div", { class: "note", text: `${allOn ? "On" : "Off: none of them is listed in the game."} This switch covers Epic's season events above only; the events you made and the Arena are not affected, and the changes below are kept.` }),
+          el("div", { class: "actions", style: "margin:8px 0 14px; justify-content:flex-start;" },
+            btn(allOn ? "Turn off all of Epic's season events" : "Turn on all of Epic's season events", async () => {
+              if (await act(api("/admin/api/epic-events/enabled", { enabled: !allOn }), allOn ? "Epic's season events are off: the lobbies ask again" : "Epic's season events are on: the lobbies ask again")) rerender();
+            }, allOn ? "ghost" : "primary")),
           el("h3", { style: "font-size:15px; font-weight:700; color:#fff; margin:0 0 8px;", text: "Change an event" }),
           el("div", { class: "note", text: "Start one of Epic's events earlier or later, run it at other times, or take it off. Its texts, pictures, league and points stay Epic's; matches already played keep their points." }),
           select, box);
