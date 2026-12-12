@@ -131,8 +131,20 @@ export const eventsTeamTokens = (accountIds, gameId = eventsGameId, build = null
   accounts: accountIds.map((accountId) => ({ accountId, tokens: eventsPlayerOf(accountId, gameId, build, arena).tokens }))
 });
 
+// How long before a window's beginTime its countdownBeginTime is (Core-Backend #558). The mode select puts a tournament's
+// playlist up from its window's countdownBeginTime to its endTime (8.30 0x12CB880, tournaments/arena.js; 7.30's and 7.40's
+// lobbies the same, above), and 8.20's lobby box above PLAY is the callout window's from then too (tournaments/showdown.js
+// showdownRuntimeOptions); the Compete tab's tile is there from the event's announcementTime. Counting down from the
+// announcement, as 6.10's tournaments do, put an Epic event's playlist in the mode select from the replay's first day,
+// weeks before its session. 🟡 2 hours is Epic's own lead in the only answer of its events service on record (Season 25's
+// Duos Fill Quick Cup, 2023: countdownBeginTime 15:00, beginTime 17:00, announcementTime 6 days before; LeleDerGrasshalmi's
+// FortniteEndpointsDocumentation, EventsService/Events/Data/Download.md); no 2019 or 2020 answer is recorded.
+export const countdownLeadMs = 2 * 60 * 60 * 1000;
+export const countdownBeginOf = (event, window) => new Date(Math.min(Date.parse(window.beginTime),
+  Math.max(Date.parse(event.createdAt), Date.parse(window.beginTime) - countdownLeadMs))).toISOString();
+
 // An event as FEventsServiceEvent: from its announcement to its last window's end, a window for each of its times, each
-// counting down from the announcement as 6.10's (tournamentOf).
+// counting down from countdownLeadMs before it (not before the announcement).
 function eventOf(event, gameId, { region, platform } = {}) {
   const windows = eventWindowsOf(event);
   return {
@@ -149,7 +161,7 @@ function eventOf(event, gameId, { region, platform } = {}) {
     eventWindows: windows.map((window) => ({
       eventWindowId: window.id,
       eventTemplateId: tournamentIdOf(event),
-      countdownBeginTime: Date.parse(event.createdAt) < Date.parse(window.beginTime) ? event.createdAt : window.beginTime,
+      countdownBeginTime: countdownBeginOf(event, window),
       beginTime: window.beginTime,
       endTime: window.endTime,
       round: 0,
@@ -165,7 +177,13 @@ function eventOf(event, gameId, { region, platform } = {}) {
 
 // The first build whose template has a payoutTable, which its tournament screen's Prizes tab lists (Core-Backend #454;
 // tournaments/payouts.js eventsServicePayoutTable): 9.40 (CL-7315705; its paks' UI/Events/TournamentPayoutModal, the
-// reader read in 9.41's exe). 8.30's exe has neither the field nor the modal; 9.00 to 9.30 aren't checked.
+// reader read in 9.41's exe). 8.30's exe has neither the field nor the modal; 9.00 to 9.30 aren't checked. 12.21's modal
+// (#558; UFortTournamentPayoutModal's SetEventWindowId, 0xffff8009626acb50 from the image base 0xffff80095d730000) lists a
+// "pin:GenericPin" row at the content entry's pin_score_requirement when it is 0 or more (FShowdownTournamentEntry
+// +0xA0), titled with its long_format_title, then the template's payoutTable rows; with neither, NotifyNoPayouts. Epic's
+// own season events (tournaments/epicseason.js) have no prizes Core knows (Epic's cash tables aren't in the captured
+// entries), so their templates have no rows; 🟡 whether the screen's Prizes button hides then is its Blueprint's (12.21's
+// UI pak isn't readable here).
 export const payoutTableBuild = 7315705;
 
 // An event's rules as FEventsServiceEventTemplate: 6.10's reward tiers (showdownTiers) on its Showdown playlist, and from

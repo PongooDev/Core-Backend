@@ -301,3 +301,15 @@ test("the admin panel changes an Epic event and puts Epic's own back; the change
     await backend.close();
   }
 });
+
+// Core-Backend #558: an Epic event's playlist is in the mode select from two hours before its session (countdownBeginTime),
+// not from the replay's first day; its Compete tile is there from the announcement.
+test("an Epic event's windows count down from two hours before each session, not from the announcement", () => {
+  const at = atReplay(8, "2019-03-16T12:00:00.000Z");
+  const luxe = eventsDownload("ann", v851, {}, at, null).events.find((event) => event.eventId === "epicgames_luxe_cup_duos");
+  assert.ok(Date.parse(luxe.announcementTime) <= at.getTime(), "announced: a Compete tile");
+  for (const window of luxe.eventWindows) {
+    assert.equal(Date.parse(window.beginTime) - Date.parse(window.countdownBeginTime), 2 * 60 * 60 * 1000);
+    assert.ok(Date.parse(window.countdownBeginTime) > at.getTime(), "not in the mode select two weeks early");
+  }
+});

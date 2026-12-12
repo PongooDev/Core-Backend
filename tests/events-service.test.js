@@ -60,9 +60,10 @@ test("7.40's download: the player, each listed event with its windows, a templat
   assert.ok(served.regions.includes("NAE") && !served.regions.includes("NA"), "Core's regions, the one asked among them");
   assert.ok(served.platforms.includes("Windows"));
   assert.deepEqual([served.regionMappings, served.platformMappings], [{}, {}]);
-  // Its windows (FEventsServiceEventWindow, 0x54F200), one for each of its times (#364), counting down from the announcement.
+  // Its windows (FEventsServiceEventWindow, 0x54F200), one for each of its times (#364), each counting down from two hours
+  // before it (#558), as Epic's service's did, so the mode select doesn't offer the playlist from the announcement on.
   assert.deepEqual(served.eventWindows, [w1, w2].map((id, index) => ({
-    eventWindowId: id, eventTemplateId: event.id, countdownBeginTime: created.toISOString(), beginTime: [day1, day2][index].startsAt,
+    eventWindowId: id, eventTemplateId: event.id, countdownBeginTime: ["2026-11-20T16:00:00.000Z", "2026-11-21T16:00:00.000Z"][index], beginTime: [day1, day2][index].startsAt,
     endTime: [day1, day2][index].endsAt, round: 0, leaderboardId: id, isTBD: false, visibility: "public", requireAllTokens: [], requireAnyTokens: []
   })));
   for (const window of served.eventWindows) for (const time of ["countdownBeginTime", "beginTime", "endTime"]) assert.ok(!Number.isNaN(Date.parse(window[time])), "ISO 8601 times");
