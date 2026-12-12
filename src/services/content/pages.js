@@ -195,10 +195,22 @@ export const motdNewsBuild = 10708866;
 
 const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(changelist) >= motdNewsBuild;
 
-function motdOf({ title, body, image }) {
-  const id = `CoreNews-${crypto.createHash("sha1").update(JSON.stringify([title, body, image])).digest("hex").slice(0, 16)}`;
-  return { entryType: "Text", id, title, body, image, tileImage: image, hidden: false, spotlight: false, sortingPriority: 100,
-    _type: "CommonUI Simple Message MOTD" };
+function motdOf({ title, body, image, adspace }) {
+  const id = `CoreNews-${crypto.createHash("sha1").update(JSON.stringify([title, body, image, ...(adspace ? [adspace] : [])])).digest("hex").slice(0, 16)}`;
+  return { entryType: "Text", id, title, body, image, tileImage: image, ...(adspace ? { adspace } : {}), hidden: false, spotlight: false,
+    sortingPriority: 100, _type: "CommonUI Simple Message MOTD" };
+}
+
+// The panel's news entries (Core-Backend #542): Epic's battleroyalenews had several messages, each with its own picture and
+// an optional "adspace" tag ("NEW!", "EXCLUSIVE!": the tile's corner label; 6.10's reader sub_2E49170 and 11.31's
+// 0x7FF6BCBB5690 read adSpace, FJsonObject keys match case-insensitively). Settings keep either the old single
+// {title, body, image} or a list of {title, body, image, adspace}; both read as a list here.
+export const maxNewsEntries = 10;
+export function newsEntries(value) {
+  const list = Array.isArray(value) ? value : (value && typeof value === "object" ? [value] : []);
+  return list.filter((entry) => entry && typeof entry === "object").slice(0, maxNewsEntries).map((entry) => ({
+    title: String(entry.title ?? ""), body: String(entry.body ?? ""), image: String(entry.image ?? ""), adspace: String(entry.adspace ?? "")
+  })).filter(({ title, body, image }) => title || body || image);
 }
 
 // The End's news (10.40): Epic's page on the event's day (the Wayback Machine's capture of fortnite-game, 13 October 2019
@@ -248,12 +260,17 @@ function battleRoyaleMessagesOf(news, changelist, imageOrigin) {
   }
   // A field left blank keeps Core's text, as the panel says, so a picture uploaded on its own (the panel saves it at once)
   // doesn't empty the tile's title and body: 6.10's tile (sub_2EB8270) collapses an empty title or body (#343).
-  const message = messageOf({ title: news.title || undefined, body: news.body || undefined }, defaultBattleRoyaleNews, changelist);
+  const entries = newsEntries(news);
+  const messages = (entries.length ? entries : [{}]).map((entry) => ({
+    ...messageOf({ title: entry.title || undefined, body: entry.body || undefined }, defaultBattleRoyaleNews, changelist),
+    image: entry.image ?? "", adspace: entry.adspace ?? "" }));
   if (readsNewsMessages(changelist)) {
-    const image = newsImageUrl(news.image, imageOrigin);
-    return { news: { messages: [{ ...message, image }], region_messages: [], platform_messages: [] } };
+    return { news: { messages: messages.map(({ adspace, image, ...message }) => ({ ...message, image: newsImageUrl(image, imageOrigin),
+      ...(adspace ? { adspace } : {}) })), region_messages: [], platform_messages: [] } };
   }
-  return { news: { message, region_messages: [], platform_messages: [] } };
+  // Before 1.9 the box reads one message, so the first entry.
+  const { title, body } = messages[0];
+  return { news: { message: { title, body }, region_messages: [], platform_messages: [] } };
 }
 
 export function saveTheWorldNewsFor(configured, changelist) {
@@ -292,15 +309,63 @@ export function saveTheWorldNewsFor(configured, changelist) {
 // mode; sub_2E49170). It reads no "hidden", and UEmergencyNoticeBase (sub_2EB2260) shows any message with a title and hides
 // the box only when the title is empty. So a notice turned off is served as no message at all: kept with hidden: true, as
 // it was, 6.10 went on showing it.
+// Region-only notices (Core-Backend #541): Epic's section put them in news.region_messages, each {_type "CommonUI Simple
+// Message Region", region, message} (its 2019 page: region "NA", "Squads Playlist Disabled in NAE Region"). The client
+// picks them itself: 12.21's UCMSContext::GetLatestNews (0xFFFF800962232DE0 in the 13338 IDB) compares each entry's region
+// with the Qos module's UQosRegionManager::GetRegionId (the player's matchmaking region: NA up to 2.5, NAE, NAW, EU, OCE, BR,
+// ASIA, ME from 3.0; matchmaking/qos.js), case-insensitively, and takes the matches before platform_messages and messages;
+// 6.10's GetLatestEmergencyNotice shows the first match the same way. So every region's notice is served to everyone, and
+// a player in that region sees it instead of the notice for all.
 export function emergencyNoticeFor(notice, changelist) {
-  const message = notice?.enabled === true && (notice.title || notice.body)
-    ? { _type: "CommonUI Simple Message Base", ...messageOf(notice, { title: "", body: "" }, changelist), hidden: false, spotlight: false }
-    : undefined;
+  const enabled = notice?.enabled === true;
+  const messageFor = (text) => ({ _type: "CommonUI Simple Message Base", ...messageOf(text, { title: "", body: "" }, changelist), hidden: false,
+    spotlight: false });
+  const message = enabled && (notice.title || notice.body) ? messageFor(notice) : undefined;
+  const regionMessages = enabled ? lobbyNoticeRegions(notice.regionMessages).map(({ region, title, body }) => ({
+    _type: "CommonUI Simple Message Region", region, message: messageFor({ title, body }) })) : [];
   return {
     _title: "emergencynotice",
-    news: { _type: "Battle Royale News", messages: message ? [message] : [] },
+    news: { _type: "Battle Royale News", messages: message ? [message] : [],
+      ...(regionMessages.length ? { region_messages: regionMessages, platform_messages: [] } : {}) },
     _activeDate: "2017-08-25T20:35:56.304Z",
     lastModified: "2026-10-27T16:30:00.000Z",
+    _locale: "en-US"
+  };
+}
+
+// The notice's region entries as settings keep them: {region, title, body}, region a matchmaking region id.
+export const maxNoticeRegions = 16;
+export function lobbyNoticeRegions(value) {
+  return (Array.isArray(value) ? value : []).filter((entry) => entry && typeof entry === "object")
+    .map((entry) => ({ region: String(entry.region ?? "").trim().toUpperCase(), title: String(entry.title ?? ""), body: String(entry.body ?? "") }))
+    .filter(({ region, title, body }) => /^[A-Z]{2,8}$/.test(region) && (title || body)).slice(0, maxNoticeRegions);
+}
+
+// The Creative lobby's news (Core-Backend #543): the page's creativenews section, Epic's Battle Royale News shape
+// (news.messages[], each {image, hidden, _type, adspace, title, body, spotlight}; its 13 October 2019 page: _title
+// "Creativenews", header "", style "None", _activeDate 2018-08-17T16:00:00.000Z). 12.21's GetLatestNews takes its section
+// from a static list indexed by the subgame (0xFFFF80095DC7CA40: battleroyalenews, creativenews, savetheworldnews) and
+// also reads the section's header, style (EAthenaNewsStyle) and alwaysShow; 11.30+ read motds[] for the message of the
+// day, so those are served too. 7.10's and 9.00's exes have no "creativenews" (checked 2026-12-12), 12.21's has; 🟡 the
+// first build that reads it wasn't found (no exe between 9.00 and 12.21 here), so it is served from Creative's first build
+// (7.00) on, as Epic's one page was served to every client. On 11.30+ Creative's lobby shows battleroyalenews while
+// UFortRuntimeOptions' bMOTDSameNewsForCreative is on (its constructor's default, pages.js above).
+const creativeNewsBuild = 4629139;
+export function creativeNewsFor(changelist, configured = undefined, imageOrigin = undefined) {
+  if (!(Number(changelist) >= creativeNewsBuild)) return null;
+  const messages = newsEntries(configured).map(({ title, body, image, adspace }) => ({
+    image: newsImageUrl(image, imageOrigin), hidden: false, _type: "CommonUI Simple Message Base", ...(adspace ? { adspace } : {}),
+    ...messageOf({ title, body }, { title: "", body: "" }, changelist), spotlight: false
+  }));
+  return {
+    news: { _type: "Battle Royale News", messages, region_messages: [], platform_messages: [],
+      ...(readsMotds(changelist) ? { motds: messages.map(motdOf), region_motds: [], platform_motds: [] } : {}) },
+    _title: "Creativenews",
+    header: "",
+    style: "None",
+    _noIndex: false,
+    _activeDate: "2018-08-17T16:00:00.000Z",
+    lastModified: "2019-10-12T23:19:32.493Z",
     _locale: "en-US"
   };
 }
@@ -482,7 +547,8 @@ export function dynamicBackgroundsFor(changelist, now = new Date()) {
 // (the Events tab's tournaments: tournaments/showdown.js tournamentInformationFor)
 export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defaultLoginMessage, changelist = undefined, subgameSelect = undefined,
   imageOrigin = undefined, saveTheWorldNews = undefined, lobbyNotice = undefined, playlistImages = undefined, creativeAds = undefined,
-  creativeFeatures = undefined) {
+  creativeFeatures = undefined, creativeNews = undefined) {
+  const creativenews = creativeNewsFor(changelist, creativeNews, imageOrigin);
   const creativeads = creativeAdsFor(changelist, creativeAds);
   const creativeFeaturesSection = creativeFeaturesFor(changelist, creativeFeatures, imageOrigin);
   const lobby = lobbyFor(changelist);
@@ -506,6 +572,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     _title: "Fortnite Game",
     lastModified: "2026-10-27T16:30:00.000Z",
     _images_: [...new Set([...(battleRoyaleNews.news.messages ?? []).map((message) => message.image),
+      ...(creativenews?.news.messages ?? []).map((message) => message.image),
       ...(playlistimages?.playlistimages.images ?? []).map((entry) => entry.image),
       ...(playlistinformation?.playlist_info.playlists ?? []).map((entry) => entry.image),
       ...Object.values(subgameselectdata).map((entry) => entry.message.image),
@@ -521,6 +588,8 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     ...(playlistinformation ? { playlistinformation } : {}),
     // 6.10's Events tab: its tournaments' texts (tournaments/showdown.js).
     ...(tournamentinformation ? { tournamentinformation } : {}),
+    // The Creative lobby's news.
+    ...(creativenews ? { creativenews } : {}),
     // 7.00's Creative hub's ads.
     ...(creativeads ? { creativeads } : {}),
     // 7.40's Creative lobby's featured creations.
@@ -555,7 +624,7 @@ export function contentRoutes(context, config = {}) {
     const subgameSelect = settings.subgameSelect ?? config.subgameSelect;
     res.json(contentPage(news, loginMessage, getBuild(req), subgameSelect, newsImageOrigin(req), settings.saveTheWorldNews ?? config.saveTheWorldNews,
       settings.lobbyNotice ?? config.lobbyNotice, settings.playlistImages ?? config.playlistImages, config.creativeAds,
-      settings.creativeFeatures ?? config.creativeFeatures));
+      settings.creativeFeatures ?? config.creativeFeatures, settings.creativeNews ?? config.creativeNews));
   });
   router.get(`${newsImagePath}/:name`, serveNewsImage(context?.dataDir ?? config.dataDir));
   // The tournaments' own pictures (tournaments/showdown.js showdownImageSlots, Core-Backend #336).

@@ -577,3 +577,148 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
     backend.close();
   }
 });
+
+// Core-Backend #542: several lobby news entries, each with its own picture and an adspace tag ("NEW!"), as Epic's
+// battleroyalenews messages had; 11.30+ get them as motds too.
+test("the panel's lobby news is a list of entries with adspace tags, served as messages[] and motds[] (#542)", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-news-list-test-"));
+  const backend = await startBackend({ dataDir });
+  try {
+    const entries = [
+      { title: "Season {version}", body: "New map!", image: "https://example.com/a.jpg", adspace: "NEW!" },
+      { title: "Shop", body: "", image: "", adspace: "" },
+      { title: "", body: "", image: "", adspace: "EXCLUSIVE!" }
+    ];
+    const saved = await admin(backend, "/news", { battleRoyaleNews: entries });
+    assert.equal(saved.status, 200);
+    assert.deepEqual(saved.body.battleRoyaleNewsEntries, [entries[0], entries[1]]);
+    assert.equal(saved.body.maxNewsEntries, 10);
+
+    assert.deepEqual((await pageFor(backend.port, "3757339")).body.battleRoyaleNews.news.messages, [
+      { title: "Season 1.9", body: "New map!", image: "https://example.com/a.jpg", adspace: "NEW!" },
+      { title: "Shop", body: "Welcome to Battle Royale on Core!", image: "" }
+    ]);
+    // Builds before 1.9 read one message: the first entry.
+    assert.deepEqual((await pageFor(backend.port, "3724489")).body.battleRoyaleNews.news.message, { title: "Season 1.8", body: "New map!" });
+
+    const page1131 = (await pageFor(backend.port, "10800459")).body;
+    const motds = page1131.battleRoyaleNews.news.motds;
+    assert.equal(motds.length, 2);
+    assert.equal(motds[0].adspace, "NEW!");
+    assert.equal(motds[1].adspace, undefined);
+    assert.notEqual(motds[0].id, motds[1].id);
+    assert.ok(page1131._images_.includes("https://example.com/a.jpg"));
+
+    // A bad picture is refused, and nothing changes.
+    const bad = await admin(backend, "/news", { battleRoyaleNews: [{ title: "x", image: "file:///etc/passwd" }] });
+    assert.equal(bad.status, 400);
+    assert.equal((await admin(backend, "/news")).body.battleRoyaleNewsEntries.length, 2);
+
+    // The old single-entry shape still reads as one entry.
+    await admin(backend, "/news", { battleRoyaleNews: { title: "Old", body: "Shape" } });
+    assert.deepEqual((await admin(backend, "/news")).body.battleRoyaleNewsEntries, [{ title: "Old", body: "Shape", image: "", adspace: "" }]);
+
+    // An empty list resets to the default.
+    await admin(backend, "/news", { battleRoyaleNews: [] });
+    assert.equal((await admin(backend, "/news")).body.custom.battleRoyaleNews, null);
+    assert.equal((await pageFor(backend.port, "3757339")).body.battleRoyaleNews.news.messages[0].title, "Battle Royale - 1.9");
+  } finally {
+    backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+// Core-Backend #541: region-only notices in emergencynotice.news.region_messages, which the client matches against its
+// matchmaking region itself.
+test("the lobby notice's region entries are served in emergencynotice.news.region_messages, under the notice's switch (#541)", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-notice-region-test-"));
+  const backend = await startBackend({ dataDir });
+  try {
+    assert.ok((await admin(backend, "/news")).body.noticeRegions.includes("NAE"));
+    assert.equal((await pageFor(backend.port, "4526925")).body.emergencynotice.news.region_messages, undefined);
+
+    const saved = await admin(backend, "/news", { lobbyNotice: { enabled: true, title: "", body: "",
+      regionMessages: [{ region: "nae", title: "Squads Playlist Disabled in NAE Region", body: "Disabled in {version}." },
+        { region: "EU", title: "", body: "" }] } });
+    assert.equal(saved.status, 200);
+    assert.deepEqual(saved.body.lobbyNotice, { enabled: true, title: "", body: "",
+      regionMessages: [{ region: "NAE", title: "Squads Playlist Disabled in NAE Region", body: "Disabled in {version}." }] });
+
+    const news = (await pageFor(backend.port, "4526925")).body.emergencynotice.news;
+    assert.deepEqual(news.messages, []);
+    assert.deepEqual(news.platform_messages, []);
+    assert.deepEqual(news.region_messages, [{ _type: "CommonUI Simple Message Region", region: "NAE", message: {
+      _type: "CommonUI Simple Message Base", title: "Squads Playlist Disabled in NAE Region", body: "Disabled in 6.21.", hidden: false,
+      spotlight: false } }]);
+
+    // Saving the notice's text without regionMessages keeps them; the switch turns them off with the rest.
+    await admin(backend, "/news", { lobbyNotice: { enabled: false, title: "For all", body: "x" } });
+    assert.equal((await admin(backend, "/news")).body.lobbyNotice.regionMessages.length, 1);
+    const off = (await pageFor(backend.port, "4526925")).body.emergencynotice.news;
+    assert.deepEqual(off.messages, []);
+    assert.equal(off.region_messages, undefined);
+
+    await admin(backend, "/news", { lobbyNotice: { enabled: true, title: "For all", body: "x" } });
+    const both = (await pageFor(backend.port, "12353830")).body.emergencynotice.news;
+    assert.equal(both.messages[0].title, "For all");
+    assert.equal(both.region_messages[0].region, "NAE");
+
+    const badRegion = await admin(backend, "/news", { lobbyNotice: { enabled: true, title: "", body: "", regionMessages: [{ region: "N A", title: "x" }] } });
+    assert.equal(badRegion.status, 400);
+
+    await admin(backend, "/news", { lobbyNotice: { enabled: true, title: "For all", body: "x", regionMessages: [] } });
+    assert.equal((await admin(backend, "/news")).body.lobbyNotice.regionMessages, undefined);
+  } finally {
+    backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+// Core-Backend #543: the Creative lobby's news, the page's creativenews section, from the panel's entries.
+test("the panel's Creative news is served in creativenews from 7.00 on, in Epic's shape, with motds on 11.30+ (#543)", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-creative-news-test-"));
+  const backend = await startBackend({ dataDir });
+  try {
+    assert.equal((await pageFor(backend.port, "4526925")).body.creativenews, undefined);
+    const empty = (await pageFor(backend.port, "4629139")).body.creativenews;
+    assert.equal(empty._title, "Creativenews");
+    assert.deepEqual(empty.news.messages, []);
+    assert.deepEqual((await admin(backend, "/news")).body.creativeNews, []);
+
+    const uploaded = await upload(backend, png(1024, 512));
+    assert.equal(uploaded.status, 200);
+    const saved = await admin(backend, "/news", { creativeNews: [
+      { title: "Meteor Gallery", body: "Add this doomsday dilemma to your games!", image: uploaded.body.image, adspace: "NEW!" },
+      { title: "Share Your Frightening Creations", body: "#FortniteFright in {version}", image: "https://example.com/c.jpg" }
+    ] });
+    assert.equal(saved.status, 200);
+    assert.equal(saved.body.creativeNews.length, 2);
+    const url = `http://127.0.0.1:${backend.port}${uploaded.body.image}`;
+
+    const page = (await pageFor(backend.port, "9380822")).body;
+    assert.deepEqual(page.creativenews.news.messages, [
+      { image: url, hidden: false, _type: "CommonUI Simple Message Base", adspace: "NEW!", title: "Meteor Gallery",
+        body: "Add this doomsday dilemma to your games!", spotlight: false },
+      { image: "https://example.com/c.jpg", hidden: false, _type: "CommonUI Simple Message Base", title: "Share Your Frightening Creations",
+        body: "#FortniteFright in 10.40", spotlight: false }
+    ]);
+    assert.equal(page.creativenews.header, "");
+    assert.equal(page.creativenews.style, "None");
+    assert.equal(page.creativenews.news.motds, undefined);
+    assert.ok(page._images_.includes(url));
+
+    const motds = (await pageFor(backend.port, "12353830")).body.creativenews.news.motds;
+    assert.equal(motds.length, 2);
+    assert.equal(motds[0].adspace, "NEW!");
+    assert.equal(motds[0].tileImage, url);
+
+    // The upload is kept while Creative news uses it (a lobby news save prunes unused uploads).
+    await admin(backend, "/news", { battleRoyaleNews: [{ title: "x" }] });
+    assert.equal((await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: uploaded.body.image })).status, 200);
+    await admin(backend, "/news", { creativeNews: null });
+    assert.deepEqual((await pageFor(backend.port, "12353830")).body.creativenews.news.messages, []);
+  } finally {
+    backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});

@@ -58,7 +58,8 @@ export function imageHostOf(value) {
 export function imageHosts(settings = {}, config = {}, extra = []) {
   const custom = [
     ...Object.values(settings.playlistImages ?? config.playlistImages ?? {}),
-    (settings.battleRoyaleNews ?? config.battleRoyaleNews)?.image,
+    ...[settings.battleRoyaleNews ?? config.battleRoyaleNews, settings.creativeNews ?? config.creativeNews]
+      .flatMap((news) => (Array.isArray(news) ? news : [news])).map((entry) => entry?.image),
     ...extra
   ];
   return new Set([...[...epicImageHosts, ...epicVideoHosts].map((host) => `${host}:443`), ...custom.map(imageHostOf).filter(Boolean)]);

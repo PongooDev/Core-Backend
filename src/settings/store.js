@@ -740,6 +740,32 @@ function playlistImageMap(value) {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
+// The lobby news (the old single {title, body, image}, or Core-Backend #542's list of {title, body, image, adspace}) and
+// the Creative lobby's news (#543), as services/content/pages.js newsEntries reads them. undefined when there are none.
+const maxNewsEntries = 10;
+const newsEntryOf = (entry) => ({ title: String(entry.title ?? "").slice(0, 512), body: String(entry.body ?? "").slice(0, 4096),
+  image: String(entry.image ?? "").slice(0, 2048), adspace: String(entry.adspace ?? "").slice(0, 64) });
+function newsEntryList(value) {
+  if (!Array.isArray(value)) return undefined;
+  const list = value.filter((entry) => entry && typeof entry === "object").slice(0, maxNewsEntries).map(newsEntryOf)
+    .filter(({ title, body, image }) => title || body || image);
+  return list.length ? list : undefined;
+}
+function battleRoyaleNewsValue(value) {
+  if (Array.isArray(value)) return newsEntryList(value);
+  if (!value || typeof value !== "object") return undefined;
+  return { title: String(value.title ?? ""), body: String(value.body ?? ""), image: String(value.image ?? "") };
+}
+// The lobby notice (#256) and its region-only entries (#541: {region, title, body}, region a matchmaking region id).
+function lobbyNoticeValue(value) {
+  const regionMessages = (Array.isArray(value.regionMessages) ? value.regionMessages : []).filter((entry) => entry && typeof entry === "object")
+    .map((entry) => ({ region: String(entry.region ?? "").trim().toUpperCase(), title: String(entry.title ?? "").slice(0, 512),
+      body: String(entry.body ?? "").slice(0, 4096) }))
+    .filter(({ region, title, body }) => /^[A-Z]{2,8}$/.test(region) && (title || body)).slice(0, 16);
+  return { enabled: value.enabled === true, title: String(value.title ?? ""), body: String(value.body ?? ""),
+    ...(regionMessages.length ? { regionMessages } : {}) };
+}
+
 // The Creative lobby's featured creations (Core-Backend #453, admin/creative.js): the content page's creativeFeatures ads.
 const creativeFeatureKeys = ["header", "sub_header", "description", "creator_name", "island_code", "ad_type", "image"];
 function creativeFeatureList(value) {
@@ -1010,13 +1036,10 @@ export function createSettingsStore(dataDir) {
       settings.serverGameModes = serverModeRules(loaded.serverGameModes) ?? [];
       settings.customMatchNoRewards = loaded.customMatchNoRewards !== false;
       settings.allowedBuilds = allowedBuildList(loaded.allowedBuilds) ?? null;
-      if (loaded.battleRoyaleNews && typeof loaded.battleRoyaleNews === "object") {
-        settings.battleRoyaleNews = {
-          title: String(loaded.battleRoyaleNews.title ?? ""),
-          body: String(loaded.battleRoyaleNews.body ?? ""),
-          image: String(loaded.battleRoyaleNews.image ?? "")
-        };
-      }
+      const loadedNews = battleRoyaleNewsValue(loaded.battleRoyaleNews);
+      if (loadedNews) settings.battleRoyaleNews = loadedNews;
+      const loadedCreativeNews = newsEntryList(loaded.creativeNews);
+      if (loadedCreativeNews) settings.creativeNews = loadedCreativeNews;
       const loadedPlaylistImages = playlistImageMap(loaded.playlistImages);
       if (loadedPlaylistImages) settings.playlistImages = loadedPlaylistImages;
       const loadedCreativeFeatures = creativeFeatureList(loaded.creativeFeatures);
@@ -1025,13 +1048,7 @@ export function createSettingsStore(dataDir) {
       if (loadedCreativeLtmIslands) settings.creativeLtmIslands = loadedCreativeLtmIslands;
       const loadedCreativeHub = creativeHubCode(loaded.creativeFeaturedHub);
       if (loadedCreativeHub) settings.creativeFeaturedHub = loadedCreativeHub;
-      if (loaded.lobbyNotice && typeof loaded.lobbyNotice === "object") {
-        settings.lobbyNotice = {
-          enabled: loaded.lobbyNotice.enabled === true,
-          title: String(loaded.lobbyNotice.title ?? ""),
-          body: String(loaded.lobbyNotice.body ?? "")
-        };
-      }
+      if (loaded.lobbyNotice && typeof loaded.lobbyNotice === "object") settings.lobbyNotice = lobbyNoticeValue(loaded.lobbyNotice);
       if (loaded.loginMessage && typeof loaded.loginMessage === "object") {
         settings.loginMessage = {
           title: String(loaded.loginMessage.title ?? ""),
@@ -1098,9 +1115,10 @@ export function createSettingsStore(dataDir) {
         creators: (settings.creators ?? []).map((creator) => ({ ...creator })),
         creativePublishAccounts: [...(settings.creativePublishAccounts ?? [])],
         battleRoyaleNewsEnabled: typeof settings.battleRoyaleNewsEnabled === "boolean" ? settings.battleRoyaleNewsEnabled : undefined,
-        battleRoyaleNews: settings.battleRoyaleNews ? { ...settings.battleRoyaleNews } : undefined,
+        battleRoyaleNews: settings.battleRoyaleNews ? JSON.parse(JSON.stringify(settings.battleRoyaleNews)) : undefined,
+        creativeNews: settings.creativeNews ? settings.creativeNews.map((entry) => ({ ...entry })) : undefined,
         loginMessage: settings.loginMessage ? { ...settings.loginMessage } : undefined,
-        lobbyNotice: settings.lobbyNotice ? { ...settings.lobbyNotice } : undefined,
+        lobbyNotice: settings.lobbyNotice ? JSON.parse(JSON.stringify(settings.lobbyNotice)) : undefined,
         playlistImages: settings.playlistImages ? { ...settings.playlistImages } : undefined,
         creativeFeatures: settings.creativeFeatures ? settings.creativeFeatures.map((entry) => ({ ...entry })) : undefined,
         creativeLtmIslands: settings.creativeLtmIslands ? JSON.parse(JSON.stringify(settings.creativeLtmIslands)) : undefined,
@@ -1224,13 +1242,16 @@ export function createSettingsStore(dataDir) {
       const builds = allowedBuildList(partial.allowedBuilds);
       if (partial.allowedBuilds !== undefined && builds !== undefined) settings.allowedBuilds = builds;
       if (partial.battleRoyaleNews && typeof partial.battleRoyaleNews === "object") {
-        settings.battleRoyaleNews = {
-          title: String(partial.battleRoyaleNews.title ?? ""),
-          body: String(partial.battleRoyaleNews.body ?? ""),
-          image: String(partial.battleRoyaleNews.image ?? "")
-        };
+        const news = battleRoyaleNewsValue(partial.battleRoyaleNews);
+        if (news) settings.battleRoyaleNews = news;
+        else delete settings.battleRoyaleNews;
       } else if (partial.battleRoyaleNews === null) {
         delete settings.battleRoyaleNews;
+      }
+      if (partial.creativeNews !== undefined) {
+        const news = newsEntryList(partial.creativeNews);
+        if (news) settings.creativeNews = news;
+        else delete settings.creativeNews;
       }
       if (partial.playlistImages === null) {
         delete settings.playlistImages;
@@ -1255,11 +1276,7 @@ export function createSettingsStore(dataDir) {
         else delete settings.creativeFeaturedHub;
       }
       if (partial.lobbyNotice && typeof partial.lobbyNotice === "object") {
-        settings.lobbyNotice = {
-          enabled: partial.lobbyNotice.enabled === true,
-          title: String(partial.lobbyNotice.title ?? ""),
-          body: String(partial.lobbyNotice.body ?? "")
-        };
+        settings.lobbyNotice = lobbyNoticeValue(partial.lobbyNotice);
       } else if (partial.lobbyNotice === null) {
         delete settings.lobbyNotice;
       }

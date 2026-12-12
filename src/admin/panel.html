@@ -6200,6 +6200,106 @@ Each starts active; quests the account already has are left as they are.`, {
       tls.addEventListener("change", () => { $("backup-export").href = `/admin/api/backup/export${tls.checked ? "?tls=1" : ""}`; });
     }
     /* ---------- news ---------- */
+    // The tags Epic's news entries carried in "adspace" (the tile's corner label); any other text works too.
+    const newsAdspaceTags = ["NEW!", "EXCLUSIVE!", "LIMITED TIME!", "UPDATED!", "SALE!", "FREE!"];
+    const newsImageSrc = (value) => (/^https?:\/\/\S+$/i.test(value) || /^\/content\/api\/news-images\/[0-9a-f]{32}\.(png|jpg)$/.test(value) ? value : "");
+    // Reads a chosen PNG/JPEG and uploads it to the backend, which hosts it (/content/api/news-images/). Returns the upload or null.
+    async function uploadNewsImage(file) {
+      if (file.size > 4 * 1024 * 1024) {
+        toast("The image is over 4 MB", true);
+        return null;
+      }
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(file);
+      }).catch(() => null);
+      if (!data) {
+        toast("Couldn't read the image", true);
+        return null;
+      }
+      const uploaded = await act(api("/admin/api/news/image", { data }));
+      return uploaded?.image ? uploaded : null;
+    }
+    // A list of news entries (Core-Backend #542 lobby news, #543 Creative news): each a title, body, picture (a URL or an
+    // upload) and an optional adspace tag. onSave(entries, message) saves the whole list; an upload saves at once.
+    function newsEntriesEditor({ entries, max = 10, disabled = false, tileSize, defaults, saveLabel, onSave }) {
+      const listId = `adspace-tags-${Math.random().toString(36).slice(2)}`;
+      const datalist = el("datalist", { id: listId }, newsAdspaceTags.map((tag) => el("option", { value: tag })));
+      const rows = [];
+      const container = el("div", { style: "display:flex; flex-direction:column; gap:14px;" });
+      const collect = () => rows.map((row) => ({ title: row.title.value.trim(), body: row.body.value.trim(), image: row.image.value.trim(),
+        adspace: row.adspace.value.trim() })).filter((entry) => entry.title || entry.body || entry.image);
+      const save = (message) => onSave(collect(), message);
+      const addBtn = btn("Add Entry", () => {
+        addRow();
+        render();
+      }, "ghost", { disabled });
+      const render = () => {
+        container.replaceChildren(...rows.map((row, index) => row.card(index)));
+        addBtn.disabled = disabled || rows.length >= max;
+      };
+      const addRow = (entry = {}) => {
+        const title = el("input", { class: "field", value: entry.title ?? "", placeholder: defaults ? `Default: ${defaults.title}` : "Title", style: "width:100%", disabled });
+        const body = el("textarea", { class: "field", rows: "3", placeholder: defaults ? `Default: ${defaults.body}` : "Body",
+          style: "width:100%; resize:vertical; font-family:inherit; min-height:70px;", disabled });
+        body.value = entry.body ?? "";
+        const image = el("input", { class: "field", value: entry.image ?? "",
+          placeholder: tileSize ? `https://... or upload a PNG/JPEG (${tileSize.width}x${tileSize.height})` : "https://... or upload a PNG/JPEG", style: "width:100%", disabled });
+        const adspace = el("input", { class: "field", value: entry.adspace ?? "", placeholder: "Tag, e.g. NEW! (optional)", list: listId, maxlength: "64", style: "width:100%", disabled });
+        const preview = el("img", { alt: "", style: "display:none; max-width:256px; max-height:128px; border-radius:8px; border:1px solid var(--line, #333); object-fit:contain;" });
+        preview.referrerPolicy = "no-referrer";
+        const showPreview = () => {
+          const src = newsImageSrc(image.value.trim());
+          preview.style.display = src ? "block" : "none";
+          if (src) preview.src = src;
+          else preview.removeAttribute("src");
+        };
+        preview.addEventListener("error", () => (preview.style.display = "none"));
+        image.addEventListener("change", showPreview);
+        showPreview();
+        const file = el("input", { type: "file", accept: "image/png,image/jpeg", style: "display:none" });
+        file.addEventListener("change", async () => {
+          const chosen = file.files?.[0];
+          file.value = "";
+          if (!chosen) return;
+          const uploaded = await uploadNewsImage(chosen);
+          if (!uploaded) return;
+          image.value = uploaded.image;
+          showPreview();
+          save(`Picture uploaded: ${uploaded.width}x${uploaded.height}`);
+        });
+        const row = { title, body, image, adspace };
+        const field = (label, input) => el("label", { style: "display:flex; flex-direction:column; gap:6px; font-weight:500;" }, el("span", { text: label }), input);
+        row.card = (index) => el("div", { style: "border:1px solid var(--line); border-radius:var(--radius); padding:14px; display:flex; flex-direction:column; gap:10px; background:var(--surface-2);" },
+          el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:10px;" },
+            el("div", { style: "display:flex; align-items:center; gap:8px;" }, el("strong", { text: `Entry ${index + 1}` }), adspace.value.trim() ? chip(adspace.value.trim(), "sky") : null),
+            el("div", { class: "actions" },
+              btn("Move Up", () => {
+                rows.splice(index - 1, 0, rows.splice(index, 1)[0]);
+                render();
+              }, "ghost", { disabled: disabled || index === 0 }),
+              btn("Remove", () => {
+                rows.splice(index, 1);
+                render();
+              }, "ghost", { disabled }))),
+          el("div", { style: "display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; align-items:start;" },
+            el("div", { style: "display:flex; flex-direction:column; gap:10px;" }, field("Title", title), field("Body", body), field("Tag (adspace)", adspace)),
+            el("div", { style: "display:flex; flex-direction:column; gap:10px;" }, field("Picture", image),
+              el("div", { class: "actions" }, btn("Upload Image", () => file.click(), "ghost", { disabled }), btn("Remove Image", () => {
+                image.value = "";
+                showPreview();
+              }, "ghost", { disabled }), file),
+              preview)));
+        rows.push(row);
+      };
+      (entries.length ? entries : [{}]).forEach((entry) => addRow(entry));
+      render();
+      const saveBtn = btn(saveLabel, () => save(), "primary", { disabled });
+      return el("div", { style: "display:flex; flex-direction:column; gap:12px;" }, datalist, container,
+        el("div", { class: "actions" }, addBtn, saveBtn, el("span", { class: "muted", text: `Up to ${max} entries. Blank entries are dropped when saved.` })));
+    }
     async function showNews() {
       const data = await act(api("/admin/api/news"));
       if (!data || state.view !== "news") return;
@@ -6209,102 +6309,42 @@ Each starts active; quests the account already has are left as they are.`, {
       const battleRoyaleNewsEnabled = data.battleRoyaleNewsEnabled !== false;
       const loginMessageEnabled = data.loginMessageEnabled !== false;
 
-      // 1. Battle Royale Lobby News
-      const brCustom = custom.battleRoyaleNews;
+      // 1. Battle Royale Lobby News: several entries, each with a picture and an adspace tag (Core-Backend #542).
       const brDefault = defaults.battleRoyaleNews || { title: "Battle Royale - {version}", body: "Welcome to Battle Royale on Core!" };
-      const isBrCustom = Boolean(brCustom && (brCustom.title || brCustom.body || brCustom.image));
-
-      const brTitle = el("input", {
-        class: "field",
-        value: brCustom?.title ?? "",
-        placeholder: `Default: ${brDefault.title}`,
-        style: "width:100%",
-        disabled: !battleRoyaleNewsEnabled
-      });
-      const brBody = el("textarea", {
-        class: "field",
-        rows: "3",
-        placeholder: `Default: ${brDefault.body}`,
-        style: "width:100%; resize:vertical; font-family:inherit; min-height:80px;",
-        disabled: !battleRoyaleNewsEnabled
-      });
-      brBody.value = brCustom?.body ?? "";
-
-      // The news picture (1.9+, Core-Backend #215): a URL, or a PNG/JPEG uploaded to the backend, which serves it to the game.
-      // Next to it, how each build draws it (#343: the backend's newsImageSizes, read from the builds' own widgets).
+      const brEntries = data.battleRoyaleNewsEntries || [];
+      const isBrCustom = brEntries.length > 0;
+      // How each build draws the news picture (#343: the backend's newsImageSizes, read from the builds' own widgets).
       const newsSizes = data.newsImageSizes || [];
       const tileSize = newsSizes.find((row) => row.width && row.height);
-      const brImage = el("input", {
-        class: "field",
-        value: brCustom?.image ?? "",
-        placeholder: tileSize ? `https://... or upload a PNG/JPEG (${tileSize.width}x${tileSize.height})` : "https://... or upload a PNG/JPEG",
-        style: "width:100%",
-        disabled: !battleRoyaleNewsEnabled
+      const brEditor = newsEntriesEditor({
+        entries: brEntries,
+        max: data.maxNewsEntries || 10,
+        disabled: !battleRoyaleNewsEnabled,
+        tileSize,
+        defaults: brDefault,
+        saveLabel: "Save Battle Royale News",
+        onSave: async (entries, message) => {
+          await act(api("/admin/api/news", { battleRoyaleNews: entries.length ? entries : null }),
+            entries.length ? (message || "Battle Royale news updated") : "Battle Royale news reset to 1:1 default");
+          showNews();
+        }
       });
-      const brPreview = el("img", { alt: "", style: "display:none; max-width:320px; max-height:160px; border-radius:8px; border:1px solid var(--line, #333); object-fit:contain;" });
-      const showPreview = () => {
-        const value = brImage.value.trim();
-        brPreview.style.display = value ? "block" : "none";
-        if (value) brPreview.src = value;
-        else brPreview.removeAttribute("src");
-      };
-      brPreview.addEventListener("error", () => (brPreview.style.display = "none"));
-      brImage.addEventListener("change", showPreview);
-      showPreview();
-      const brFile = el("input", { type: "file", accept: "image/png,image/jpeg", style: "display:none" });
-      brFile.addEventListener("change", async () => {
-        const file = brFile.files?.[0];
-        brFile.value = "";
-        if (!file) return;
-        if (file.size > 4 * 1024 * 1024) return toast("The image is over 4 MB", true);
-        const data = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
-          reader.onerror = () => reject(reader.error);
-          reader.readAsDataURL(file);
-        }).catch(() => null);
-        if (!data) return toast("Couldn't read the image", true);
-        const uploaded = await act(api("/admin/api/news/image", { data }));
-        if (!uploaded?.image) return;
-        brImage.value = uploaded.image;
-        showPreview();
-        // The tile (5.30+) keeps the picture's shape, so say when it isn't the slot's.
-        const shape = tileSize && uploaded.width && uploaded.height
-          ? (uploaded.width * tileSize.height === uploaded.height * tileSize.width
-            ? `, the news tile's ${tileSize.width}x${tileSize.height} shape`
-            : `. The news tile (5.30+) is ${tileSize.width}x${tileSize.height} (2:1) and shows it in its own shape instead`)
-          : "";
-        saveBr(`Picture uploaded: ${uploaded.width}x${uploaded.height}${shape}`);
-      });
-      const uploadBrImageBtn = btn("Upload Image", () => brFile.click(), "ghost", { disabled: !battleRoyaleNewsEnabled });
-      const removeBrImageBtn = btn("Remove Image", () => {
-        brImage.value = "";
-        showPreview();
-        saveBr();
-      }, "ghost", { disabled: !battleRoyaleNewsEnabled || !brCustom?.image });
-
-      const saveBr = async (message) => {
-        const title = brTitle.value.trim();
-        const body = brBody.value.trim();
-        const image = brImage.value.trim();
-        const payload = (title || body || image) ? { battleRoyaleNews: { title, body, image } } : { battleRoyaleNews: null };
-        await act(api("/admin/api/news", payload), payload.battleRoyaleNews ? (message || "Battle Royale news updated") : "Battle Royale news reset to 1:1 default");
-        showNews();
-      };
-      const saveBrBtn = btn("Save Battle Royale News", () => saveBr(), "primary", { disabled: !battleRoyaleNewsEnabled });
-
       const resetBrBtn = btn("Reset to Default", async () => {
-        brTitle.value = "";
-        brBody.value = "";
-        brImage.value = "";
         await act(api("/admin/api/news", { battleRoyaleNews: null }), "Battle Royale news reset to 1:1 default");
         showNews();
       }, "ghost", { disabled: !battleRoyaleNewsEnabled });
 
-      brTitle.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          if (battleRoyaleNewsEnabled) saveBrBtn.click();
+      // The Creative lobby's news (Core-Backend #543): the page's creativenews section.
+      const creativeEntries = data.creativeNews || [];
+      const creativeEditor = newsEntriesEditor({
+        entries: creativeEntries,
+        max: data.maxNewsEntries || 10,
+        tileSize,
+        saveLabel: "Save Creative News",
+        onSave: async (entries, message) => {
+          await act(api("/admin/api/news", { creativeNews: entries.length ? entries : null }),
+            entries.length ? (message || "Creative news updated") : "Creative news cleared");
+          showNews();
         }
       });
 
@@ -6361,10 +6401,43 @@ Each starts active; quests the account already has are left as they are.`, {
         style: "width:100%; resize:vertical; font-family:inherit; min-height:80px;"
       });
       noticeBody.value = notice.body ?? "";
+      // Region-only notices (Core-Backend #541): shown only to players whose matchmaking region is the one named, in
+      // place of the notice for everyone.
+      const regionListId = `notice-regions-${Math.random().toString(36).slice(2)}`;
+      const regionDatalist = el("datalist", { id: regionListId }, (data.noticeRegions || []).map((region) => el("option", { value: region })));
+      const regionRows = [];
+      const regionContainer = el("div", { style: "display:flex; flex-direction:column; gap:10px;" });
+      const addRegionBtn = btn("Add Region Notice", () => {
+        addRegionRow();
+        renderRegions();
+      }, "ghost");
+      const renderRegions = () => {
+        regionContainer.replaceChildren(...regionRows.map((row) => row.node));
+        addRegionBtn.disabled = regionRows.length >= (data.maxNoticeRegions || 16);
+      };
+      const addRegionRow = (entry = {}) => {
+        const region = el("input", { class: "field", value: entry.region ?? "", placeholder: "Region, e.g. NAE", list: regionListId, maxlength: "8", style: "width:110px; text-transform:uppercase;" });
+        const title = el("input", { class: "field", value: entry.title ?? "", placeholder: "Title", style: "width:100%" });
+        const body = el("textarea", { class: "field", rows: "2", placeholder: "The text under the title", style: "width:100%; resize:vertical; font-family:inherit;" });
+        body.value = entry.body ?? "";
+        const row = { region, title, body };
+        row.node = el("div", { style: "display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:start; border:1px solid var(--line); border-radius:var(--radius); padding:10px; background:var(--surface-2);" },
+          region,
+          el("div", { style: "display:flex; flex-direction:column; gap:8px;" }, title, body),
+          btn("Remove", () => {
+            regionRows.splice(regionRows.indexOf(row), 1);
+            renderRegions();
+          }, "ghost"));
+        regionRows.push(row);
+      };
+      (notice.regionMessages || []).forEach((entry) => addRegionRow(entry));
+      renderRegions();
       const saveNotice = async (enabled, message) => {
         const title = noticeTitle.value.trim();
         const body = noticeBody.value.trim();
-        await act(api("/admin/api/news", { lobbyNotice: (title || body) ? { enabled, title, body } : null }), message);
+        const regionMessages = regionRows.map((row) => ({ region: row.region.value.trim().toUpperCase(), title: row.title.value.trim(), body: row.body.value.trim() }))
+          .filter((entry) => entry.title || entry.body);
+        await act(api("/admin/api/news", { lobbyNotice: (title || body || regionMessages.length) ? { enabled, title, body, regionMessages } : null }), message);
         showNews();
       };
       const saveNoticeBtn = btn("Save Lobby Notice", () => saveNotice(notice.enabled === true, "Lobby notice updated"), "primary");
@@ -6517,41 +6590,28 @@ Each starts active; quests the account already has are left as they are.`, {
             ? "Displayed in Battle Royale's lobby news (the news box from 1.7.2, the News screen from 1.9; on 5.30 and later the News screen's tile after login). Leave blank to use authentic 1:1 defaults. Use {version} to show the client's version automatically. The picture shows on 1.9 and later; the table under it says at what size."
             : "Battle Royale lobby news is disabled. The news widget in the lobby (or News tab in 1.9+) will be hidden on connected clients."
         }),
-        el("div", { style: "display:grid; grid-template-columns:repeat(auto-fit, minmax(320px, 1fr)); gap:20px; margin-top:14px; align-items:start;" },
-          el("div", { style: "display:flex; flex-direction:column; gap:12px;" },
-            el("label", { style: "display:flex; flex-direction:column; gap:6px; font-weight:500;" },
-              el("span", { text: "Title" }),
-              brTitle),
-            el("label", { style: "display:flex; flex-direction:column; gap:6px; font-weight:500;" },
-              el("span", { text: "Body" }),
-              brBody),
-            el("label", { style: "display:flex; flex-direction:column; gap:6px; font-weight:500;" },
-              el("span", { text: tileSize ? `Picture (upload ${tileSize.width}x${tileSize.height})` : "Picture" }),
-              brImage),
-            el("div", { style: "display:flex; align-items:center; gap:10px; flex-wrap:wrap;" },
-              uploadBrImageBtn,
-              removeBrImageBtn,
-              brFile,
-              el("span", { class: "muted", text: `PNG or JPEG, up to ${Math.round((data.newsImageLimits?.maxBytes ?? 4194304) / 1048576)} MB and ${((data.newsImageLimits?.maxPixels ?? 2500000) / 1e6).toLocaleString("en-US")} million pixels.` })),
-            // The picture's size in each build's own news widget (#343).
-            newsSizes.length ? el("div", { style: "display:flex; flex-direction:column; gap:6px;" },
-              el("div", { class: "muted font-semibold", style: "font-size:12px; text-transform:uppercase; letter-spacing:0.04em;", text: "Picture size in the game" }),
-              ...newsSizes.map((row) => el("div", { style: "display:grid; grid-template-columns:minmax(84px, auto) minmax(84px, auto) 1fr; gap:10px; align-items:baseline; padding:6px 0; border-top:1px solid var(--line);" },
-                el("span", { style: "font-weight:600; white-space:nowrap;", text: row.builds }),
-                el("span", { class: row.width ? "mono" : "muted", style: "white-space:nowrap;", text: row.size }),
-                el("span", { class: "muted", style: "font-size:12px; line-height:1.4;", text: row.shows })))) : null,
-            el("div", { class: "actions", style: "margin-top:8px;" },
-              saveBrBtn,
-              resetBrBtn)),
-          el("div", {
-            style: "background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); padding:16px; display:flex; flex-direction:column; gap:10px;"
-          },
-            el("div", { class: "muted font-semibold", style: "font-size:12px; text-transform:uppercase; letter-spacing:0.04em;", text: "In-Game MOTD Preview" }),
-            brPreview,
-            el("div", { style: "font-size:16px; font-weight:700; color:var(--text);", text: brCustom?.title || brDefault.title }),
-            el("div", { class: "muted", style: "font-size:13px; line-height:1.4; white-space:pre-wrap;", text: brCustom?.body || brDefault.body }))
-        )
+        el("div", { style: "display:flex; flex-direction:column; gap:12px; margin-top:14px;" },
+          brEditor,
+          el("div", { class: "actions" }, resetBrBtn),
+          el("div", { class: "muted", style: "font-size:13px;", text: "Builds before 1.9 show the first entry only. The tag (adspace) is the label in the corner of the news tile, e.g. NEW! or EXCLUSIVE!." }),
+          // The picture's size in each build's own news widget (#343).
+          newsSizes.length ? el("div", { style: "display:flex; flex-direction:column; gap:6px;" },
+            el("div", { class: "muted font-semibold", style: "font-size:12px; text-transform:uppercase; letter-spacing:0.04em;", text: "Picture size in the game" }),
+            el("span", { class: "muted", text: `PNG or JPEG, up to ${Math.round((data.newsImageLimits?.maxBytes ?? 4194304) / 1048576)} MB and ${((data.newsImageLimits?.maxPixels ?? 2500000) / 1e6).toLocaleString("en-US")} million pixels.` }),
+            ...newsSizes.map((row) => el("div", { style: "display:grid; grid-template-columns:minmax(84px, auto) minmax(84px, auto) 1fr; gap:10px; align-items:baseline; padding:6px 0; border-top:1px solid var(--line);" },
+              el("span", { style: "font-weight:600; white-space:nowrap;", text: row.builds }),
+              el("span", { class: row.width ? "mono" : "muted", style: "white-space:nowrap;", text: row.size }),
+              el("span", { class: "muted", style: "font-size:12px; line-height:1.4;", text: row.shows })))) : null)
       );
+
+      const creativeNewsPanel = el("section", { class: "panel" },
+        el("div", { class: "panel-head" },
+          el("div", { style: "display:flex; align-items:center; gap:10px;" },
+            el("h2", { text: "Creative News" }),
+            creativeEntries.length ? chip(`${creativeEntries.length} ${creativeEntries.length === 1 ? "entry" : "entries"}`, "sky") : chip("None")),
+          chip("creativenews", "sky")),
+        el("p", { class: "note", text: "The news in Creative's lobby, the page's creativenews section (served to 7.00 and later; the builds that read it show it, e.g. 12.21). Each entry has a title, a body, a picture (a URL or an upload the backend hosts) and an optional tag such as NEW!. On 11.30 and later Creative's lobby shows the Battle Royale news while the game's bMOTDSameNewsForCreative option is on, its default. Use {version} for the client version." }),
+        el("div", { style: "margin-top:14px;" }, creativeEditor));
 
       const modeSelectImagesPanel = el("section", { class: "panel", style: "margin-top:16px" },
         el("div", { class: "panel-head" },
@@ -6589,6 +6649,12 @@ Each starts active; quests the account already has are left as they are.`, {
           el("label", { style: "display:flex; flex-direction:column; gap:6px; font-weight:500;" },
             el("span", { text: "Body" }),
             noticeBody),
+          el("div", { style: "display:flex; flex-direction:column; gap:8px; margin-top:6px;" },
+            el("div", { style: "font-weight:600;", text: "Region-only notices" }),
+            el("div", { class: "muted", style: "font-size:13px; line-height:1.4;", text: "Shown only to players whose matchmaking region is the one named (NA on builds up to 2.5; NAE, NAW, EU, OCE, BR, ASIA from 3.0), instead of the notice above, e.g. \"Squads disabled in NAE\". The game picks them itself; all are sent. Leave the title and body above empty for no notice elsewhere. The switch turns them on and off with the rest." }),
+            regionDatalist,
+            regionContainer,
+            el("div", { class: "actions" }, addRegionBtn)),
           el("div", { class: "actions", style: "margin-top:4px;" },
             saveNoticeBtn,
             clearNoticeBtn)));
@@ -6662,7 +6728,8 @@ Each starts active; quests the account already has are left as they are.`, {
       const tabs = [
         ["motd", "Lobby News & MOTD"],
         ["modeselect", "Mode Select Screens"],
-        ["notices", "Lobby Notice & Login Message"]
+        ["notices", "Lobby Notice & Login Message"],
+        ["creative", "Creative News"]
       ];
       if (!tabs.some(([k]) => k === state.newsTab)) state.newsTab = "motd";
 
@@ -6670,7 +6737,9 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [motdPanel]
         : key === "modeselect"
           ? [brModePanel, stwModePanel, modeSelectImagesPanel]
-          : [noticePanel, loginPanel], (key) => { state.newsTab = key; });
+          : key === "creative"
+            ? [creativeNewsPanel]
+            : [noticePanel, loginPanel], (key) => { state.newsTab = key; });
 
       $("view").replaceChildren(
         el("div", { class: "view-head" },

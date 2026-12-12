@@ -44,7 +44,7 @@ import { catalogEntry, categories, currencies, describeCosmetics, describeItem, 
 import { createAdminGate } from "./local.js";
 import { clearSessionCookie, extractAdminToken } from "./auth.js";
 import { createRateLimiter, getClientIp } from "../services/portal/ratelimit.js";
-import { defaultBattleRoyaleNews, defaultLoginMessage, defaultSubgameSelect } from "../services/content/pages.js";
+import { defaultBattleRoyaleNews, defaultLoginMessage, defaultSubgameSelect, lobbyNoticeRegions, maxNewsEntries, maxNoticeRegions, newsEntries } from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
 import { inBuild, onTheServer } from "../builds/context.js";
@@ -1531,6 +1531,13 @@ export function adminRoutes(context) {
       battleRoyaleNewsEnabled,
       loginMessageEnabled,
       lobbyNotice: current.lobbyNotice ?? context.config?.lobbyNotice ?? { enabled: false, title: "", body: "" },
+      // The region ids a region-only notice can name (#541): the client's UQosRegionManager::GetRegionId values.
+      noticeRegions: serverRegionCodes,
+      maxNoticeRegions,
+      // The lobby news as entries (#542), whichever shape the settings keep, and the Creative lobby's news (#543).
+      battleRoyaleNewsEntries: newsEntries(current.battleRoyaleNews ?? configNews),
+      creativeNews: newsEntries(current.creativeNews ?? context.config?.creativeNews),
+      maxNewsEntries,
       custom: {
         battleRoyaleNews: current.battleRoyaleNews ?? configNews ?? null,
         loginMessage: current.loginMessage ?? configLogin ?? null,
@@ -1561,7 +1568,8 @@ export function adminRoutes(context) {
   // Every upload the settings still use (the news picture and the playlists'), which pruning keeps.
   // The uploads still in use: the news picture, the mode select tiles' and the in-game events' pictures (#336).
   // The Creative lobby's featured creations' pictures (#453, admin/creative.js) too.
-  const usedImages = (current) => [current?.battleRoyaleNews?.image, ...Object.values(current?.playlistImages ?? {}),
+  const usedImages = (current) => [...newsEntries(current?.battleRoyaleNews).map((entry) => entry.image),
+    ...newsEntries(current?.creativeNews).map((entry) => entry.image), ...Object.values(current?.playlistImages ?? {}),
     ...customShowdownImages(context.tournaments), ...(Array.isArray(current?.creativeFeatures) ? current.creativeFeatures : []).map((ad) => ad?.image)];
 
   // In-game news, login messages, and mode select screen text
@@ -3339,9 +3347,28 @@ export function adminRoutes(context) {
     } else if (req.body?.battleRoyaleNewsEnabled === null) {
       updates.battleRoyaleNewsEnabled = null;
     }
+    // A list of entries (#542: {title, body, image, adspace}, the panel's news), each image an http(s) URL or an upload.
+    const entryList = (value) => {
+      const list = [];
+      for (const entry of value.slice(0, maxNewsEntries)) {
+        if (!entry || typeof entry !== "object") continue;
+        const title = String(entry.title ?? "").trim();
+        const body = String(entry.body ?? "").trim();
+        const adspace = String(entry.adspace ?? "").trim().slice(0, 64);
+        const image = newsImageValue(entry.image, dataDir);
+        if (image === null) return null;
+        if (title || body || image) list.push({ title, body, image, adspace });
+      }
+      return list.length ? list : undefined;
+    };
+    const imageError = "The image must be an http:// or https:// URL, or an uploaded image";
     if (req.body?.battleRoyaleNews !== undefined) {
       if (req.body.battleRoyaleNews === null) {
         updates.battleRoyaleNews = null;
+      } else if (Array.isArray(req.body.battleRoyaleNews)) {
+        const list = entryList(req.body.battleRoyaleNews);
+        if (list === null) return invalid(res, imageError);
+        updates.battleRoyaleNews = list ?? null;
       } else if (typeof req.body.battleRoyaleNews === "object") {
         const title = String(req.body.battleRoyaleNews.title ?? "").trim();
         const body = String(req.body.battleRoyaleNews.body ?? "").trim();
@@ -3349,6 +3376,16 @@ export function adminRoutes(context) {
         const image = newsImageValue(req.body.battleRoyaleNews.image, dataDir);
         if (image === null) return invalid(res, "The image must be an http:// or https:// URL, or an uploaded image");
         updates.battleRoyaleNews = (title || body || image) ? { title, body, image } : null;
+      }
+    }
+    // The Creative lobby's news (#543): the same entries; null or [] clears it.
+    if (req.body?.creativeNews !== undefined) {
+      if (req.body.creativeNews === null) {
+        updates.creativeNews = null;
+      } else if (Array.isArray(req.body.creativeNews)) {
+        const list = entryList(req.body.creativeNews);
+        if (list === null) return invalid(res, imageError);
+        updates.creativeNews = list ?? null;
       }
     }
     // The mode select tiles' pictures (#260): { playlistName: image }, each an http(s) URL or an upload from
@@ -3369,14 +3406,23 @@ export function adminRoutes(context) {
         updates.playlistImages = Object.keys(next).length ? next : null;
       }
     }
-    // The lobby's notice box (#256): { enabled, title, body }; null clears it.
+    // The lobby's notice box (#256): { enabled, title, body, regionMessages: [{ region, title, body }] (#541) }; null clears it.
+    // regionMessages left out keeps the saved ones.
     if (req.body?.lobbyNotice !== undefined) {
       if (req.body.lobbyNotice === null) {
         updates.lobbyNotice = null;
       } else if (typeof req.body.lobbyNotice === "object") {
         const title = String(req.body.lobbyNotice.title ?? "").trim();
         const body = String(req.body.lobbyNotice.body ?? "").trim();
-        updates.lobbyNotice = (title || body) ? { enabled: req.body.lobbyNotice.enabled === true, title, body } : null;
+        const sent = req.body.lobbyNotice.regionMessages;
+        if (sent !== undefined && sent !== null && !Array.isArray(sent)) return invalid(res, "regionMessages must be a list");
+        const bad = (Array.isArray(sent) ? sent : []).find((entry) => !/^[A-Za-z]{2,8}$/.test(String(entry?.region ?? "").trim())
+          && (String(entry?.title ?? "").trim() || String(entry?.body ?? "").trim()));
+        if (bad) return invalid(res, "Each region notice needs a region id such as NAE or EU");
+        const regionMessages = lobbyNoticeRegions(sent === undefined ? settings.get?.()?.lobbyNotice?.regionMessages
+          : (sent ?? []).map((entry) => ({ region: entry?.region, title: String(entry?.title ?? "").trim(), body: String(entry?.body ?? "").trim() })));
+        updates.lobbyNotice = (title || body || regionMessages.length)
+          ? { enabled: req.body.lobbyNotice.enabled === true, title, body, ...(regionMessages.length ? { regionMessages } : {}) } : null;
       }
     }
     if (typeof req.body?.loginMessageEnabled === "boolean") {
@@ -3418,7 +3464,7 @@ export function adminRoutes(context) {
       }
     }
     settings.update(updates);
-    if (updates.battleRoyaleNews !== undefined || updates.playlistImages !== undefined) pruneNewsImages(dataDir, usedImages(settings.get?.()));
+    if (updates.battleRoyaleNews !== undefined || updates.creativeNews !== undefined || updates.playlistImages !== undefined) pruneNewsImages(dataDir, usedImages(settings.get?.()));
     res.json(getNewsPayload());
   });
 
