@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { creativeRuntimeOptions, isMnemonic, linkJson, maxFeatured, normalizeMnemonic, publicIslandPath, sanitizeFeatured, sanitizeSchedule,
-  suggestionPeriodStart } from "../src/services/links/islands.js";
+  suggestionPeriodStart, youtubeThumbnailUrl, youtubeVideoIdOf } from "../src/services/links/islands.js";
 import { parseIslandPath, parsePublicIslandPath } from "../src/services/dss/dss.js";
 import { approvedCreatorsPage } from "../src/store/creators.js";
 import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
@@ -366,4 +366,60 @@ test("the creators page has no islands section entries without published islands
   const withIslands = approvedCreatorsPage({ creators: [{ id: "a", accountId: "acc", code: "Ninja", enabled: true }] },
     () => [{ title: "<b>Box</b>", mnemonic: "1234-5678-9012" }]);
   assert.match(withIslands, /&lt;b&gt;Box&lt;\/b&gt;<\/span><span class="code">1234-5678-9012/);
+});
+
+test("an island's picture: its YouTube video's thumbnail, else none, and the admin's URL or upload over it (PongooDev/CoreV2#1087)", async () => {
+  assert.equal(youtubeVideoIdOf("dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(youtubeVideoIdOf("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=10"), "dQw4w9WgXcQ");
+  assert.equal(youtubeVideoIdOf("youtu.be/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(youtubeVideoIdOf("not a video"), "");
+  assert.equal(youtubeThumbnailUrl("dQw4w9WgXcQ"), "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+  const backend = await startBackend({ events: { seasonStarts: { 7: startForDay(20) } } });
+  try {
+    const { player, plotItemId, server } = await savedIsland(backend, "PictureCreator", "an island with a picture");
+    assert.equal((await admin(backend, "/creators", { account: "PictureCreator", code: "PictureKing" })).status, 200);
+    const create = (metadata) => json(backend.port, server, "POST", `/links/api/fn/author/${player.accountId}`,
+      { linkType: "Creative:Island", metadata: { title: "Sky Race", tagline: "", locale: "en", islandType: "CreativePlot:temperate_medium",
+        _sourcePath: `islands/personal/${player.accountId}/${plotItemId}.island`, ...metadata } });
+    // Without a video or the admin's picture the link has none, as before.
+    const plain = await create({});
+    assert.equal(plain.status, 200, JSON.stringify(plain.body));
+    assert.equal(plain.body.metadata.image_url, undefined);
+    assert.equal(plain.body.metadata.youtube_video_id, undefined);
+    const code = plain.body.mnemonic;
+    // The publish menu's video: the link names it and shows its thumbnail.
+    const withVideo = await create({ youtube_video_id: "dQw4w9WgXcQ" });
+    assert.deepEqual([withVideo.body.metadata.youtube_video_id, withVideo.body.metadata.image_url],
+      ["dQw4w9WgXcQ", "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg"]);
+    const other = await userLogin(backend.port, "PictureViewer");
+    const byCode = () => as(backend.port, other.token, "GET", `/links/api/fn/mnemonic/${code}`);
+    assert.equal((await byCode()).body.metadata.image_url, "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+
+    // The admin's picture: a URL, refused when it isn't http(s); then an upload this backend hosts.
+    assert.equal((await admin(backend, `/creative/links/${code}`, { imageUrl: "javascript:alert(1)" })).status, 400);
+    const byUrl = await admin(backend, `/creative/links/${code}`, { imageUrl: "https://example.com/sky.png" });
+    assert.equal(byUrl.status, 200);
+    assert.deepEqual(byUrl.body.links.map((link) => [link.mnemonic, link.imageUrl, link.youtubeVideoId]), [[code, "https://example.com/sky.png", "dQw4w9WgXcQ"]]);
+    assert.equal((await byCode()).body.metadata.image_url, "https://example.com/sky.png");
+    const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]), Buffer.from("IHDR", "latin1"),
+      Buffer.from([0, 0, 4, 0, 0, 0, 2, 0, 8, 2, 0, 0, 0]), Buffer.alloc(16)]);
+    const uploaded = await admin(backend, "/news/image", { data: png.toString("base64") });
+    assert.equal(uploaded.status, 200);
+    assert.equal((await admin(backend, `/creative/links/${code}`, { imageUrl: uploaded.body.image })).status, 200);
+    assert.equal((await byCode()).body.metadata.image_url, `http://127.0.0.1:${backend.port}${uploaded.body.image}`);
+    const hosted = await as(backend.port, undefined, "GET", uploaded.body.image);
+    assert.equal(hosted.status, 200);
+    // A republish keeps the admin's picture; the news page's pruning keeps the upload.
+    assert.equal((await create({ youtube_video_id: "dQw4w9WgXcQ" })).body.metadata.image_url, `http://127.0.0.1:${backend.port}${uploaded.body.image}`);
+    await admin(backend, "/news", { battleRoyaleNews: { title: "Hi", body: "There", image: "" } });
+    assert.ok(fs.existsSync(path.join(backend.dataDir, "news-images", uploaded.body.image.split("/").pop())));
+    // Cleared: back to the video's thumbnail.
+    assert.equal((await admin(backend, `/creative/links/${code}`, { imageUrl: "" })).status, 200);
+    assert.equal((await byCode()).body.metadata.image_url, "https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg");
+    // The author's UpdateLink can change the video.
+    const updated = await json(backend.port, server, "PUT", `/links/api/fn/author/${player.accountId}/mnemonic/${code}`, { metadata: { youtube_video_id: "aaaaaaaaaaa" } });
+    assert.equal(updated.body.metadata.image_url, "https://img.youtube.com/vi/aaaaaaaaaaa/hqdefault.jpg");
+  } finally {
+    backend.close();
+  }
 });

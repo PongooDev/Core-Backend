@@ -50,6 +50,7 @@ export function creativeAdminRoutes(context) {
 
   const linkView = (link) => ({
     ...linkJson(link), title: link.title, tagline: link.tagline, plotItemId: link.plotItemId, size: link.size ?? null,
+    imageUrl: link.imageUrl ?? "", youtubeVideoId: link.youtubeVideoId ?? "",
     activeVersion: link.activeVersion ?? null, versions: islandLinks.versionsOf(link),
     publishedBy: link.publishedBy ?? "player", authorName: nameOf(link.accountId), featuredSlot: islandLinks.featured().indexOf(link.mnemonic)
   });
@@ -179,12 +180,15 @@ export function creativeAdminRoutes(context) {
     res.json(overview());
   });
 
-  // {title?, tagline?, active?, activeVersion?}: a published island's title, tagline, on/off or the version its code serves
-  // (a version number, or null for the newest: Update v10.10's version lock, services/links/islands.js).
+  // {title?, tagline?, active?, activeVersion?, imageUrl?}: a published island's title, tagline, on/off, the version its code
+  // serves (a version number, or null for the newest: Update v10.10's version lock, services/links/islands.js) or its
+  // picture (PongooDev/CoreV2#1087: an http(s) URL or an upload from /admin/api/news/image, "" for its video's thumbnail).
   router.post("/admin/api/creative/links/:mnemonic", (req, res) => {
     const link = islandLinks.get(req.params.mnemonic);
     if (!link) return notFound(res, `Island ${req.params.mnemonic}`);
     const { title, tagline, active, activeVersion } = req.body ?? {};
+    const imageUrl = req.body?.imageUrl === undefined ? undefined : newsImageValue(req.body.imageUrl ?? "", dataDir);
+    if (imageUrl === null) return invalid(res, "The picture must be an http:// or https:// URL, or an uploaded image");
     if (title !== undefined && (typeof title !== "string" || title.trim().length < 3 || title.trim().length > maxTitle)) return invalid(res, `A title is 3 to ${maxTitle} characters`);
     if (tagline !== undefined && (typeof tagline !== "string" || tagline.length > maxTagline)) return invalid(res, `A description is at most ${maxTagline} characters`);
     if (active !== undefined && typeof active !== "boolean") return invalid(res, "active must be true or false");
@@ -192,7 +196,7 @@ export function creativeAdminRoutes(context) {
       return invalid(res, `${link.mnemonic} has no version ${activeVersion} on disk`);
     }
     if (activeVersion !== undefined) islandLinks.setActiveVersion(link.mnemonic, activeVersion);
-    islandLinks.update(link.mnemonic, { title, tagline, active });
+    islandLinks.update(link.mnemonic, { title, tagline, active, imageUrl });
     log("Creative", `Island ${link.mnemonic} changed by the admin${active === undefined ? "" : active ? " (on)" : " (off)"}`);
     res.json(overview());
   });

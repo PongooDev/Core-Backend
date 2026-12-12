@@ -45,6 +45,29 @@ export const isMnemonic = (value) => mnemonicPattern.test(String(value ?? ""));
 // The DSS path of a published island's version (the game's islands/public/%s/%s/%s.island).
 export const publicIslandPath = (accountId, mnemonic, version) => `islands/public/${accountId}/${mnemonic}/${version}.island`;
 
+// An island's picture (PongooDev/CoreV2#1087). The links service's metadata names it image_url (12.21 CL-12353830's link
+// parser 0xFFFF80095F3B3EC0 reads image_url, image_url_cn on a Chinese client, youtube_video_id and generated_image_urls'
+// url_m), and the rift (UFortPortalComponent, 0xFFFF80095F51A9E0) and the island code screen download it with a plain GET
+// (Athena.AllowCreativePortalThumbnailDownloads, default 1; PNG or JPEG). Epic's own pictures were made by its services:
+// the in-game screenshot (cvar Creative.EnablePreviewScreenshot, default 0) only sends the server the camera
+// (ServerUpdateUserCameraPreview), and Epic rendered generated_image_urls from it, which Core can't. So an island's
+// picture is the admin panel's (an http(s) URL or an upload this backend hosts, link.imageUrl), else the thumbnail of
+// the island's YouTube video (the publish menu's video, FCreativePublishOptions::UserYoutubeVideoId, 7.40+), as Epic's
+// tiles showed for an island with a video. 🟡 The thumbnail address is YouTube's own (img.youtube.com/vi/<id>/hqdefault.jpg,
+// a 480x360 JPEG); the backend never downloads it.
+const youtubeIdPattern = /^[A-Za-z0-9_-]{11}$/;
+// A YouTube video id from what the player typed: the id itself (the game's "Not a valid YouTube video slug." check), or a
+// watch, short or youtu.be link; "" for anything else.
+export function youtubeVideoIdOf(value) {
+  const text = String(value ?? "").trim();
+  if (youtubeIdPattern.test(text)) return text;
+  const match = /(?:[?&]v=|youtu\.be\/|\/shorts\/|\/embed\/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])/.exec(text);
+  return match ? match[1] : "";
+}
+export const youtubeThumbnailUrl = (videoId) => (youtubeIdPattern.test(String(videoId ?? "")) ? `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` : "");
+// The picture a link shows, as stored: the admin's, else its video's thumbnail, else "".
+export const linkImageOf = (link) => link?.imageUrl || youtubeThumbnailUrl(link?.youtubeVideoId);
+
 const clean = (value, max) => String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, max);
 
 export function createIslandLinkStore(dataDir) {
@@ -85,7 +108,7 @@ export function createIslandLinkStore(dataDir) {
 
   // Publishes an island: `contents` (the island's file as saved) becomes the new version of the island's link, made if the
   // island has none yet. {accountId, creatorName, plotItemId, islandType, title, tagline, locale, contents, by}.
-  function publish({ accountId, creatorName, plotItemId, islandType, title, tagline = "", locale = "", contents, by = "player" }) {
+  function publish({ accountId, creatorName, plotItemId, islandType, title, tagline = "", locale = "", youtubeVideoId = "", contents, by = "player" }) {
     if (!Buffer.isBuffer(contents) || !contents.length) throw new Error("The island has no save to publish yet");
     const now = new Date().toISOString();
     const existing = plotItemId ? ofIsland(accountId, plotItemId) : null;
@@ -95,6 +118,8 @@ export function createIslandLinkStore(dataDir) {
       creatorName: clean(creatorName, 64), islandType: clean(islandType, 128), title: clean(title, maxTitle) || "Untitled island",
       tagline: clean(tagline, maxTagline), locale: clean(locale, maxLocale), published: now, publishedBy: by, size: contents.length
     });
+    // A republish keeps the admin's picture; the video is the one published with.
+    link.youtubeVideoId = youtubeVideoIdOf(youtubeVideoId) || undefined;
     const target = fileOf(link);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(`${target}.tmp`, contents);
@@ -137,13 +162,16 @@ export function createIslandLinkStore(dataDir) {
     return link;
   }
 
-  // {title?, tagline?, active?}: an admin's change to a link.
+  // {title?, tagline?, active?, imageUrl?, youtubeVideoId?}: an admin's (or the author's UpdateLink) change to a link. imageUrl
+  // is checked by the caller ("" removes it).
   function update(mnemonic, changes) {
     const link = get(mnemonic);
     if (!link) return null;
     if (changes.title !== undefined) link.title = clean(changes.title, maxTitle) || link.title;
     if (changes.tagline !== undefined) link.tagline = clean(changes.tagline, maxTagline);
     if (changes.active !== undefined) link.active = changes.active === true;
+    if (changes.imageUrl !== undefined) link.imageUrl = String(changes.imageUrl ?? "") || undefined;
+    if (changes.youtubeVideoId !== undefined) link.youtubeVideoId = youtubeVideoIdOf(changes.youtubeVideoId) || undefined;
     link.updated = new Date().toISOString();
     save();
     return link;
@@ -253,7 +281,9 @@ function shuffled(items) {
 // A link as the links service answers it (the fields 7.10's serializer reads, with the rest of Epic's link answer), at
 // `version` (default its newest). 10.10's QueryLinkByMnemonic asks /api/`namespace/mnemonic/`mnemonic?v=%d for a version
 // ("Querying link Mnemonic=%s Version=%d", a code typed as "<code>?v=<n>", "%s?v=%d"), else the link's active one.
-export function linkJson(link, version = link.version) {
+// imageUrl turns a stored picture into the address the game downloads (links.js: an upload under this backend's address).
+export function linkJson(link, version = link.version, imageUrl = (value) => value) {
+  const image = imageUrl(linkImageOf(link));
   return {
     namespace: linksNamespace,
     accountId: link.accountId,
@@ -265,7 +295,9 @@ export function linkJson(link, version = link.version) {
       tagline: link.tagline ?? "",
       locale: link.locale || "en",
       islandType: link.islandType,
-      _filePath: publicIslandPath(link.accountId, link.mnemonic, version)
+      _filePath: publicIslandPath(link.accountId, link.mnemonic, version),
+      ...(image ? { image_url: image } : {}),
+      ...(link.youtubeVideoId ? { youtube_video_id: link.youtubeVideoId } : {})
     },
     version,
     active: link.active !== false,

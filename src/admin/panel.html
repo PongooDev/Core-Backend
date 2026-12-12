@@ -10527,6 +10527,20 @@ Each starts active; quests the account already has are left as they are.`, {
 
       // The Creative lobby's FEATURED CREATIONS panel (7.40+, Core-Backend #453): the content page's creativeFeatures.
       const featureImageSrc = (value) => (/^https?:\/\/\S+$/i.test(value) || /^\/content\/api\/news-images\/[0-9a-f]{32}\.(png|jpg)$/.test(value) ? value : "");
+      // A PNG/JPEG picked in a file input, uploaded to the backend's hosted pictures: its panel value, or null.
+      const uploadPicture = async (chosen, message) => {
+        if (!chosen) return null;
+        if (chosen.size > 4 * 1024 * 1024) return toast("The image is over 4 MB", true), null;
+        const encoded = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(chosen);
+        }).catch(() => null);
+        if (!encoded) return toast("Couldn't read the image", true), null;
+        const uploaded = await act(api("/admin/api/news/image", { data: encoded }), message);
+        return uploaded?.image ?? null;
+      };
       const featureRows = (view.creativeFeatures ?? []).map((feature) => ({ ...feature }));
       const featureList = el("div", { style: "display:flex; flex-direction:column; gap:10px; margin-top:12px;" });
       const renderFeatures = () => featureList.replaceChildren(...(featureRows.length ? featureRows.map((feature, index) => {
@@ -10551,19 +10565,10 @@ Each starts active; quests the account already has are left as they are.`, {
         file.addEventListener("change", async () => {
           const chosen = file.files?.[0];
           file.value = "";
-          if (!chosen) return;
-          if (chosen.size > 4 * 1024 * 1024) return toast("The image is over 4 MB", true);
-          const encoded = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result).replace(/^data:[^,]*,/, ""));
-            reader.onerror = () => reject(reader.error);
-            reader.readAsDataURL(chosen);
-          }).catch(() => null);
-          if (!encoded) return toast("Couldn't read the image", true);
-          const uploaded = await act(api("/admin/api/news/image", { data: encoded }), "Picture uploaded: save to use it");
-          if (uploaded?.image) {
-            feature.image = uploaded.image;
-            image.value = uploaded.image;
+          const uploaded = await uploadPicture(chosen, "Picture uploaded: save to use it");
+          if (uploaded) {
+            feature.image = uploaded;
+            image.value = uploaded;
             showPreview();
           }
         });
@@ -10645,9 +10650,33 @@ Each starts active; quests the account already has are left as they are.`, {
           ? el("p", { class: "note", style: "margin:10px 0 0;", text: `Can publish in game: ${view.publishers.map((p) => `${p.displayName ?? p.accountId} (${p.code ?? "allowed by the admin"})`).join(", ")}.` })
           : el("p", { class: "note", style: "margin:10px 0 0;", text: "Nobody can publish in game yet: give players a Support-A-Creator code (Shop page), or allow a player on their Creative tab (Players page)." }));
 
+      // An island's picture (PongooDev/CoreV2#1087): the admin's URL or upload, else its YouTube video's thumbnail.
+      const linkPicture = (link) => {
+        const shown = featureImageSrc(link.metadata?.image_url ?? "");
+        const url = el("input", { class: "field", value: link.imageUrl ?? "", placeholder: "https://... or upload", maxlength: 2048, style: "width:150px;" });
+        const save = (value, message) => rerender(api(`/admin/api/creative/links/${link.mnemonic}`, { imageUrl: value }), message);
+        const file = el("input", { type: "file", accept: "image/png,image/jpeg", style: "display:none" });
+        file.addEventListener("change", async () => {
+          const chosen = file.files?.[0];
+          file.value = "";
+          const uploaded = await uploadPicture(chosen, "Picture uploaded");
+          if (uploaded) save(uploaded, `${link.mnemonic}'s picture saved`);
+        });
+        const preview = shown ? el("img", { alt: "", style: "width:96px; height:54px; border-radius:6px; border:1px solid var(--line); object-fit:cover; background:var(--surface-2);" }) : null;
+        if (preview) { preview.referrerPolicy = "no-referrer"; preview.src = shown; }
+        return el("div", {},
+          el("div", { class: "actions", style: "gap:6px; flex-wrap:nowrap; align-items:center;" },
+            preview ?? el("span", { class: "muted", style: "font-size:11px;", text: "No picture" }), url, file,
+            btn("Save", () => save(url.value, `${link.mnemonic}'s picture saved`), "ghost small"),
+            btn("Upload", () => file.click(), "ghost small"),
+            link.imageUrl ? btn("Clear", () => save("", `${link.mnemonic}'s picture cleared`), "ghost small") : null),
+          el("div", { class: "muted", style: "font-size:11px;", text: link.imageUrl ? "The admin's picture"
+            : link.youtubeVideoId ? `Its YouTube video's thumbnail (${link.youtubeVideoId})` : "None: set one, or publish with a YouTube video" }));
+      };
       const linkRow = (link) => {
         const title = el("input", { class: "field", value: link.title, maxlength: 40, style: "width:180px;" });
         return {
+          picture: linkPicture(link),
           code: el("code", { class: "mono", style: "font-weight:700;", text: link.mnemonic }),
           title: el("div", { class: "actions", style: "gap:6px; flex-wrap:nowrap;" }, title,
             btn("Save", () => rerender(api(`/admin/api/creative/links/${link.mnemonic}`, { title: title.value }), "Title saved"), "ghost small")),
@@ -10676,8 +10705,8 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { class: "panel-head" }, el("h2", { text: `Published islands (${view.links.length})` })),
         rows.length
           ? el("div", { class: "table-wrap" }, el("table", {},
-              el("thead", {}, el("tr", {}, ["Code", "Title", "Author", "Version", "Status", ""].map((text) => el("th", { text })))),
-              el("tbody", {}, rows.map((row) => el("tr", {}, [row.code, row.title, row.author, row.version, row.state, row.actions].map((cell) => el("td", {}, cell)))))))
+              el("thead", {}, el("tr", {}, ["Code", "Title", "Picture", "Author", "Version", "Status", ""].map((text) => el("th", { text })))),
+              el("tbody", {}, rows.map((row) => el("tr", {}, [row.code, row.title, row.picture, row.author, row.version, row.state, row.actions].map((cell) => el("td", {}, cell)))))))
           : el("div", { class: "empty", text: "No published islands yet." }));
 
       $("view").replaceChildren(

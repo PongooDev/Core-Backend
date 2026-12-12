@@ -8,7 +8,9 @@ import { log } from "../../log.js";
 import { plotItem } from "../../profiles/creative.js";
 import { enabledCreators } from "../../store/creators.js";
 import { readIslandSave } from "../dss/dss.js";
-import { islandLinkType, linkJson, maxTagline, maxTitle, normalizeMnemonic } from "./islands.js";
+import { isLoopback } from "../../network.js";
+import { newsImageOrigin, newsImageUrl } from "../content/images.js";
+import { islandLinkType, linkJson, maxTagline, maxTitle, normalizeMnemonic, youtubeVideoIdOf } from "./islands.js";
 
 // The links service (OnlineSubsystemMcp.OnlineLinksServiceMcp: ServiceName "links", Namespace fn, Prod's
 // links-public-service-live.ol.epicgames.com; 7.00's DefaultEngine.ini), new in 7.00 (CL-4629139) for Creative: its exe
@@ -40,8 +42,24 @@ export function publisherOf(accountId, settingsValue) {
 
 const sourcePattern = /^islands\/personal\/([0-9a-f]{32})\/([A-Za-z0-9-]{1,64})\.island$/i;
 
-export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, accounts }) {
+export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, accounts, network }) {
   const router = express.Router();
+  // A link's picture as the requester downloads it (islands.js linkImageOf, PongooDev/CoreV2#1087): another site's as it
+  // is, an admin upload under the address the requester reached this backend on (as the news pictures are). A game server
+  // on this PC asks at a loopback address, and its link's ImageUrl goes on to its players (FCreativeLoadedLinkData,
+  // replicated to the rift): with remote access on they get the admin's publicAddress instead, as the portal's links do.
+  const imageOriginOf = (req) => {
+    const origin = newsImageOrigin(req);
+    const net = network?.settings?.() ?? {};
+    const host = String(req?.headers?.host ?? "").replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
+    if (!isDedicatedServerToken(req.session) || !net.remoteAccess || !net.publicAddress || !(isLoopback(host) || host === "localhost")) return origin;
+    const port = network?.listening?.port || req.socket?.localPort;
+    return `${req.protocol === "https" ? "https" : "http"}://${net.publicAddress}${port ? `:${port}` : ""}`;
+  };
+  const imageUrlFor = (req) => {
+    const origin = imageOriginOf(req);
+    return (value) => newsImageUrl(value, origin);
+  };
   const settingsValue = () => settings?.get?.();
   // The name a publisher's links carry: their creator code, else their display name.
   const creatorNameOf = (publisher) => publisher?.code ?? accounts?.get?.(publisher?.accountId)?.displayName ?? null;
@@ -59,11 +77,11 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
   router.get("/links/api/:namespace/mnemonic/:mnemonic", requireAuth(tokens), (req, res) => {
     const link = activeLink(req.params.mnemonic);
     if (!link) return noLink(res, req.params.mnemonic);
-    res.json(linkJson(link, islandLinks.servedVersion(link, req.query.v)));
+    res.json(linkJson(link, islandLinks.servedVersion(link, req.query.v), imageUrlFor(req)));
   });
 
   router.get("/links/api/:namespace/author/:accountId", requireAuth(tokens), (req, res) => {
-    res.json((islandLinks?.byAuthor(req.params.accountId) ?? []).filter((link) => activeLink(link.mnemonic)).map((link) => linkJson(link, islandLinks.servedVersion(link))));
+    res.json((islandLinks?.byAuthor(req.params.accountId) ?? []).filter((link) => activeLink(link.mnemonic)).map((link) => linkJson(link, islandLinks.servedVersion(link), imageUrlFor(req))));
   });
 
   // CreateLink: the server's publish of the player's island.
@@ -89,11 +107,14 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     if (title.length < 3 || title.length > maxTitle) {
       return sendError(res, 400, "errors.com.epicgames.validation.validation_failed", `An island's title is 3 to ${maxTitle} characters`);
     }
+    // The publish menu's video (FCreativePublishOptions::UserYoutubeVideoId, which Core's server sends as
+    // youtube_video_id), else the one the island's description holds (SetCreativePlotMetadata's youtube_video_id).
+    const youtubeVideoId = youtubeVideoIdOf(metadata.youtube_video_id) || youtubeVideoIdOf(plot.attributes?.youtube_video_id);
     const link = islandLinks.publish({
       accountId, creatorName: creatorNameOf(publisher), plotItemId: source[2], islandType: String(metadata.islandType || plot.templateId),
-      title, tagline: String(metadata.tagline ?? "").slice(0, maxTagline), locale: String(metadata.locale ?? ""), contents
+      title, tagline: String(metadata.tagline ?? "").slice(0, maxTagline), locale: String(metadata.locale ?? ""), youtubeVideoId, contents
     });
-    res.json(linkJson(link));
+    res.json(linkJson(link, link.version, imageUrlFor(req)));
   });
 
   // UpdateLink: the author's (or the server's) new title or tagline for a published island.
@@ -103,7 +124,8 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     const link = islandLinks?.get(req.params.mnemonic);
     if (!link || link.accountId !== accountId) return noLink(res, req.params.mnemonic);
     const metadata = req.body?.metadata && typeof req.body.metadata === "object" ? req.body.metadata : {};
-    res.json(linkJson(islandLinks.update(link.mnemonic, { title: metadata.title, tagline: metadata.tagline })));
+    const youtubeVideoId = typeof metadata.youtube_video_id === "string" ? metadata.youtube_video_id : undefined;
+    res.json(linkJson(islandLinks.update(link.mnemonic, { title: metadata.title, tagline: metadata.tagline, youtubeVideoId }), undefined, imageUrlFor(req)));
   });
   router.all("/links/api/:namespace/author/:accountId/mnemonic/:mnemonic", requireAuth(tokens), (req, res) => {
     sendError(res, 405, "errors.com.epicgames.common.method_not_allowed", `${req.method} isn't a links service operation`);
@@ -168,7 +190,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     const seen = new Set();
     const results = entries.filter((entry) => !seen.has(entry.mnemonic) && seen.add(entry.mnemonic))
       .map((entry) => ({ link: activeLink(entry.mnemonic), sortDate: entry.sortDate }))
-      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link)), sortDate: entry.sortDate }));
+      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link), imageUrlFor(req)), sortDate: entry.sortDate }));
     res.json({ results: results.slice(0, limit), hasMore: results.length > limit });
   });
   router.put(`${favorites}/:mnemonic`, requireAuth(tokens), (req, res) => {
@@ -217,7 +239,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 100));
     const results = readHistory(req.params.accountId)
       .map((entry) => ({ link: activeLink(entry.mnemonic), sortDate: entry.sortDate }))
-      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link)), sortDate: entry.sortDate }));
+      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link), imageUrlFor(req)), sortDate: entry.sortDate }));
     res.json({ results: results.slice(0, limit), hasMore: results.length > limit });
   });
   router.delete(`${history}/:mnemonic`, requireAuth(tokens), (req, res) => {

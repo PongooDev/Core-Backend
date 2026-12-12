@@ -1570,7 +1570,9 @@ export function adminRoutes(context) {
   // The Creative lobby's featured creations' pictures (#453, admin/creative.js) too.
   const usedImages = (current) => [...newsEntries(current?.battleRoyaleNews).map((entry) => entry.image),
     ...newsEntries(current?.creativeNews).map((entry) => entry.image), ...Object.values(current?.playlistImages ?? {}),
-    ...customShowdownImages(context.tournaments), ...(Array.isArray(current?.creativeFeatures) ? current.creativeFeatures : []).map((ad) => ad?.image)];
+    ...customShowdownImages(context.tournaments), ...(Array.isArray(current?.creativeFeatures) ? current.creativeFeatures : []).map((ad) => ad?.image),
+    // The published islands' pictures (PongooDev/CoreV2#1087, admin/creative.js).
+    ...(context.islandLinks?.list?.() ?? []).map((link) => link.imageUrl)];
 
   // In-game news, login messages, and mode select screen text
   router.get("/admin/api/news", (req, res) => {
