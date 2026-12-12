@@ -257,6 +257,15 @@ const chatSection = (build) => ["[/Script/FortniteGame.FortOnlineAccount]", "bIs
 // for the tutorial: bEnableGuidedTutorial (events/tutorial.js). 11.20's (CL-10297577) daily challenges: bShowAthenaDailyQuests (profiles/athena.js).
 // Chapter 2's end-of-match Item Shop button: experiment 500's ExperimentalCohortPercent (store/itemshop.js, PongooDev/CoreV2#1015).
 const replaysBuild = 4000805;
+// Save the World's zone hoverboards (Core-Backend #509): from 8.30 (CL-5793395) the zones place Jackal hoverboards
+// (Mission_VehiclePlacement's SpawnSets: JackalVehicle_Campaign_C, CoreV2's AFortMission_VehicleSpawn::BeginPlay), and the
+// keyboard binding list (12.21 0xFFFF80095F5A7290) gives their rows (JackalBoost, JackalUseOrExit, JackalJump) the
+// SubGameUsedIn Invalid, shown in both modes, only while UFortRuntimeOptions' bEnableJackalInStw (12.21 +0xA19) holds, and
+// Athena, hidden in Save the World's settings, otherwise; AFortPlayerPawn::OnRep_InVehicle (0xFFFF80095F9295D0) reads it too.
+// Off without the hotfix (12.21 lists none of those rows in Save the World), so Epic's hotfix had it on while its zones
+// placed them. 8.20 and earlier aren't checked for the zone hoverboards, so they don't get it.
+const campaignJackalBuild = 5793395;
+const campaignJackalRuntimeOptions = (changelist) => (Number(changelist) >= campaignJackalBuild ? ["bEnableJackalInStw=true"] : []);
 const creatorsUrl = (req, network) => {
   const proxied = httpsProxied(req);
   if (proxied) return `https://${proxied.host}/affiliate/creators`;
@@ -271,7 +280,8 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
     ...standaloneRuntimeOptions(changelist),
     ...theEndRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
-    ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist), ""].join("\r\n"), "utf8")
+    ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist),
+    ...campaignJackalRuntimeOptions(changelist), ""].join("\r\n"), "utf8")
 } : {});
 // 7.00's (CL-4629139) and later Creative servers keep their islands in the DSS through the sidecar service
 // (services/dss/dss.js, PongooDev/CoreV2#471): USidecarSys's base URL is the "MCP" online subsystem's

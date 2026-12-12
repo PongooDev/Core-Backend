@@ -551,6 +551,28 @@ test("the system hotfix shows Chapter 2's end-of-match Item Shop button (experim
   }
 });
 
+// Core-Backend #509: Save the World's zone hoverboards (Jackals, from 8.30) have their keyboard rows in Save the World's
+// settings only while UFortRuntimeOptions' bEnableJackalInStw holds; earlier builds' files don't name it.
+test("the system hotfix shows Save the World's hoverboard bindings from 8.30 (bEnableJackalInStw), and no earlier build's (#509)", async () => {
+  const backend = await startBackend();
+  try {
+    const token = await clientToken(backend.port);
+    const agent = (build) => `game=Fortnite, engine=UE4, build=${build}`;
+    const options = async (build) => (await raw(backend.port, "GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini", token, undefined, agent(build)))
+      .body.toString("utf8").split("\r\n");
+    for (const build of ["++Fortnite+Release-8.30-CL-5793395", "++Fortnite+Release-11.31-CL-10800459", "++Fortnite+Release-12.21-CL-12353830"]) {
+      const lines = await options(build);
+      assert.equal(lines.filter((entry) => entry === "bEnableJackalInStw=true").length, 1, build);
+      assert.equal(lines.at(-1), "", build);
+    }
+    for (const build of ["++Fortnite+Release-8.20-CL-5625478", "++Fortnite+Release-7.10-CL-4667333", "++Fortnite+Release-3.5-CL-4008490"]) {
+      assert.ok(!(await options(build)).some((entry) => entry.startsWith("bEnableJackalInStw")), build);
+    }
+  } finally {
+    backend.close();
+  }
+});
+
 // Core-Backend #237: 3.2's lobby opens on UFortGameUserSettings' LastSelectedPlaylist (0x279E970), so its new mode, Teams of
 // 20 (AthenaEvent22, 14), is set there by DefaultGameUserSettings.ini; no other build gets the file.
 test("the system hotfix opens 3.2's lobby on Teams of 20, its new mode, and no other build's (#237)", async () => {
