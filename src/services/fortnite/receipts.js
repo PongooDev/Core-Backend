@@ -15,7 +15,9 @@ export function receiptRoutes({ tokens, receipts }) {
   const router = express.Router();
 
   router.get("/fortnite/api/receipts/v1/account/:accountId/receipts", requireAuth(tokens), requireOwnAccount, (req, res) => {
-    res.json(Number(currentBuild()) >= receiptsBuild ? receipts?.list(req.params.accountId) ?? [] : []);
+    // The receipts service's own fields only: the record also keeps what a pack gave (services/fortnite/purchase.js).
+    const list = Number(currentBuild()) >= receiptsBuild ? receipts?.list(req.params.accountId) ?? [] : [];
+    res.json(list.map(({ appStore, appStoreId, receiptId, receiptInfo }) => ({ appStore, appStoreId, receiptId, receiptInfo })));
   });
 
   return router;

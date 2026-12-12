@@ -935,3 +935,58 @@ test("#534, #537: 12.21 sells The Iris Pack and the Slurp Legends Pack in the Li
     backend.close();
   }
 });
+
+// Core-Backend #549: a pack's fulfillment (VerifyRealMoneyPurchase after "Purchase Flow succeeded") gives its items in a
+// GiftBox:GB_RMTOffer in common_core, once per receipt, from 11.20; the receipts service lists only its own fields.
+test("#549: verifying a real-money pack's receipt gives one GB_RMTOffer of its grants from 11.20, none for V-Bucks packs or earlier builds", async () => {
+  const agent1221 = "Fortnite/++Fortnite+Release-12.21-CL-12353830 Windows/10.0.19045.1.256.64bit";
+  const agent1111 = "Fortnite/++Fortnite+Release-11.11-CL-10082788 Windows/10.0.19045.1.256.64bit";
+  const backend = await startBackend();
+  const buy = async (player, offerId, userAgent) => {
+    const body = await catalog(backend.port, player.token, userAgent);
+    const entry = body.storefronts.flatMap((front) => front.catalogEntries).find((offer) => offer.offerId === offerId);
+    const done = await complete(backend.port, purchaseIdOf((await open(backend.port, entry.appStoreId[1], userAgent)).body));
+    assert.equal(done.status, 200);
+    return { appStoreId: entry.appStoreId[1], receiptId: done.body.receipt.TransactionId };
+  };
+  const verify = (player, { appStoreId, receiptId }, userAgent) => {
+    const body = JSON.stringify({ appStore: "EpicPurchasingService", appStoreId, receiptId, receiptInfo: receiptId });
+    return send({ host: "127.0.0.1", port: backend.port, method: "POST",
+      path: `/fortnite/api/game/v2/profile/${player.accountId}/client/VerifyRealMoneyPurchase?profileId=common_core&rvn=-1`,
+      headers: { "User-Agent": userAgent, Authorization: `bearer ${player.token}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } }, body);
+  };
+  const boxes = (profile) => Object.values(profile.items).filter((item) => item.templateId === "GiftBox:GB_RMTOffer");
+  try {
+    const player = await userLogin(backend.port, "IrisBoxer");
+    const iris = await buy(player, "core_starter_br_s12", agent1221);
+    const receipts = await as(backend.port, `/fortnite/api/receipts/v1/account/${player.accountId}/receipts`, player.token, agent1221);
+    assert.deepEqual(receipts.body, [{ appStore: "EpicPurchasingService", appStoreId: iris.appStoreId, receiptId: iris.receiptId, receiptInfo: iris.receiptId }]);
+    assert.equal(boxes(await query(backend.port, player.accountId, player.token, "common_core", agent1221)).length, 0);
+
+    const verified = await verify(player, iris, agent1221);
+    assert.equal(verified.status, 200);
+    assert.ok(JSON.stringify(verified.body.profileChanges).includes("GiftBox:GB_RMTOffer"));
+    await verify(player, iris, agent1221);
+    const [box, ...more] = boxes(await query(backend.port, player.accountId, player.token, "common_core", agent1221));
+    assert.equal(more.length, 0);
+    assert.deepEqual(box.attributes.params, { userMessage: "" });
+    const types = box.attributes.lootList.map(({ itemType }) => itemType.toLowerCase());
+    for (const templateId of ["AthenaCharacter:CID_674_Athena_Commando_F_HoodieBandit", "AthenaBackpack:BID_457_HoodieBandit",
+      "AthenaPickaxe:Pickaxe_ID_343_HoodieBanditFemale", "Currency:MtxPurchased"]) assert.ok(types.includes(templateId.toLowerCase()), templateId);
+    const cid = box.attributes.lootList.find(({ itemType }) => itemType.toLowerCase().startsWith("athenacharacter:"));
+    assert.equal(cid.itemProfile, "athena");
+
+    // A V-Bucks pack gives no box.
+    const pack = await buy(player, "core_mtx_1000", agent1221);
+    assert.equal((await verify(player, pack, agent1221)).status, 200);
+    assert.equal(boxes(await query(backend.port, player.accountId, player.token, "common_core", agent1221)).length, 1);
+
+    // 11.11 sells The Wavebreaker Pack in the Store tab and gets no box.
+    const early = await userLogin(backend.port, "WaveNoBox");
+    const wave = await buy(early, "core_starter_br_s11", agent1111);
+    assert.equal((await verify(early, wave, agent1111)).status, 200);
+    assert.equal(boxes(await query(backend.port, early.accountId, early.token, "common_core", agent1111)).length, 0);
+  } finally {
+    backend.close();
+  }
+});

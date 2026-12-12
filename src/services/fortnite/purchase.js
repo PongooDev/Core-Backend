@@ -370,8 +370,9 @@ ${purchase}
       if (claimed) context.purchaseCodes.release(claimed, entry.accountId);
       throw error;
     }
+    // What a pack gave stays with its receipt, for the gift box its fulfillment gives (VerifyRealMoneyPurchase, #549).
     context.receipts?.add(entry.accountId, { appStore: "EpicPurchasingService", appStoreId: entry.appStoreId, receiptId: transactionId,
-      receiptInfo: transactionId });
+      receiptInfo: transactionId, ...(parsed.offer.cosmetics ? { granted } : {}) });
     notifyProfiles(context, session);
     log("Store", `${entry.accountId} bought ${parsed.offer.offerId}${claimed ? ` with a code (${claimed})` : ""} (${granted.map(({ templateId, quantity }) => `${quantity} ${templateId}`).join(", ")}), transaction ${transactionId}`);
     // The purchase flow's receipt (FPurchaseFlowReceiptParam): the client checks it out and sends it to MCP

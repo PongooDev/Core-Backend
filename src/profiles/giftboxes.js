@@ -53,6 +53,21 @@ const firstVictoryRoyaleGiftBoxBuild = 4288479;
 export const victoryRoyaleGiftBox = "GiftBox:gb_victoryroyale";
 export const showsVictoryRoyaleGiftBox = () => Number(currentBuild()) >= firstVictoryRoyaleGiftBoxBuild;
 
+// The box a real-money pack's items come in (Core-Backend #549): the Item Shop's starter packs and bundles (the Wavebreaker
+// Pack, the Darkfire Bundle, store/currency.js offers with cosmetics), whose purchase showed Epic's "ITEMS ACQUIRED" screen
+// over what the pack gave. GiftBox:GB_RMTOffer (Items/GiftBoxes; 12.21's, CL-12353830: RestrictToSubgame Athena,
+// DefaultHeaderText "ITEMS ACQUIRED", SubHeaderText "{userMessage}", DefaultBodyText "Thanks for playing Fortnite!",
+// header ItemReceivedEpicMakeGoodHeader) is the Athena one of Epic's RMT offer boxes (GB_StwRMTOffer is Save the World's,
+// GB_BR_BBRMTOffer the Battle Breakers tie-in's). Epic's service gave it when it fulfilled the purchase, the client's
+// VerifyRealMoneyPurchase right after "Purchase Flow succeeded" (services/mcp/commands/VerifyRealMoneyPurchase.js).
+// 🟡 Only 12.21's paks were read (its asset is in no earlier data Core has, and older paks' indexes are encrypted), so the
+// box is given from 11.20 (CL-10297577), the first build whose Item Shop sells these packs in its own real-money section
+// (EFortItemShopSection::RMTItemOffer, store/currency.js starterKitsStorefront); an earlier client could hold a box
+// without its definition (templates.js: the client keeps a null definition), so it keeps the purchase without one.
+const firstRmtOfferGiftBoxBuild = 10297577;
+export const rmtOfferGiftBox = "GiftBox:GB_RMTOffer";
+export const showsRmtOfferGiftBox = () => Number(currentBuild()) >= firstRmtOfferGiftBoxBuild;
+
 // The boxes of a season's Battle Pass, which its admin reset takes back unopened (battlepass/reset.js).
 export const isBattlePassGiftBox = (templateId) => [battlePassGiftBox, battlePassPurchasedGiftBox]
   .some((id) => id.toLowerCase() === String(templateId).toLowerCase());
