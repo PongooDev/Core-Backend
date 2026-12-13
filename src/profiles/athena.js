@@ -1398,6 +1398,12 @@ export function claimAthenaQuest(session, itemId) {
     // 12.00's Manually bundles (profiles/challenges.js grantRewardBundle): Quest_S12_Donut_W1_B gives the next Deadpool week,
     // Quest_AB_Skulldude_Grant Brutus's Ghost and Shadow choice.
     else if (typeOf(templateId) === "challengebundle") grantRewardBundle(session, templateId, seasonFunctions);
+    // A challenge's schedule (CoreV2 #1118): 9.30's to 9.41's (CL-7095426 to CL-7609292) Quest_BR_S9_Cumulative_Collect_Glyphs
+    // (90 Token:AthenaFortbyte, HasAccumulatedItem) gives Singularity (CID_469_Athena_Commando_F_BattleSuit) and
+    // ChallengeBundleSchedule:Season9_Architect_Schedule, her 95 and 100 Fortbyte challenges, which AthenaSeason9's
+    // ChallengeSchedulesAlwaysShown lists, locked until held; 8.40's (CL-6005771) Quest_BR_S8_Cumulative_Complete_
+    // WeeklyChallenges_01 gives Ruin and Season8_Ruin_Schedule the same way.
+    else if (typeOf(templateId) === "challengebundleschedule") grantSchedule(session, templateId, seasonFunctions);
     // 11.10's Storm King banner (Quest_FNM_S11_Revives_DadBro: BannerToken_006_StormKing).
     else if (bannerTemplateId(templateId)) grantQuestBanner(session, templateId, questIdOf(item));
   }
@@ -1540,6 +1546,23 @@ function settleSeasonGrantTokens(session) {
     for (const { itemId, objective } of entries) {
       const count = Math.min(held, objective.count) - (tracker.profile.items[itemId]?.attributes[`completion_${objective.name}`] ?? 0);
       if (count > 0 && tracker.profile.items[itemId]?.attributes.quest_state === "Active") addProgress(session, itemId, objective, count);
+    }
+  }
+}
+
+// The schedules of challenges collected before a challenge's schedule was given (claimAthenaQuest, CoreV2 #1118): a Claimed
+// challenge the profile holds gives the schedule it names, at the quest login, unless the profile holds it or it was done
+// and cleaned up (profiles/challenges.js). Only in the profile's own season: another season's challenges are kept aside.
+function settleQuestSchedules(session) {
+  const { profile } = session.profile("athena");
+  if (profileSeason(profile) !== athenaSeason()?.seasonNumber) return;
+  for (const item of Object.values(profile.items)) {
+    if (item.attributes?.quest_state !== "Claimed") continue;
+    for (const { templateId } of athenaQuestOf(item)?.rewards ?? []) {
+      if (typeOf(templateId) !== "challengebundleschedule" || scheduleCleanedUp(profile, templateId.split(":")[1])) continue;
+      if (findItem(profile, templateId)) continue;
+      log("Battle Royale", `${session.accountId}: ${templateId}, ${questIdOf(item)}'s reward, given (CoreV2 #1118)`);
+      seasonFunctions.grantChallengeSchedule(session, templateId);
     }
   }
 }
@@ -2236,6 +2259,7 @@ export function athenaQuestLogin(session) {
   settleAthenaEventQuests(session);
   settleChaseRewards(session);
   settleHiddenBanners(session);
+  settleQuestSchedules(session);
   settleUnpaidBattleStars(session);
   settleSeasonPromise(session, seasonFunctions);
   settleFreeBattlePassToken(session, seasonFunctions);

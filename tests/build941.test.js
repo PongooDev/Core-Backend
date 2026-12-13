@@ -342,6 +342,66 @@ test("9.41: Bunker Jonesy's and Sentinel's challenges cleaned up before #1115 co
   });
 });
 
+// CoreV2 #1118: 90 Fortbytes (Quest_BR_S9_Cumulative_Collect_Glyphs) give Singularity and her challenges'
+// schedule (Season9_Architect_Schedule: 95 and 100 Fortbytes), which the tab lists locked until held. The claim gave the
+// outfit and dropped the schedule; a profile that collected it before gets the schedule at the quest login.
+const architectSchedule = "ChallengeBundleSchedule:season9_architect_schedule";
+const architectQuests = ["quest_br_architect_fortbyte_a", "quest_br_architect_fortbyte_b"];
+test("9.41: 90 Fortbytes give Singularity's challenges, which count the Fortbytes held", () => {
+  assert.ok(inBuild(v941, athenaSeason).challengeSchedulesAlwaysShown.map((id) => id.toLowerCase()).includes("season9_architect_schedule"));
+  assert.ok(inBuild(v941, () => getAthenaQuest("quest_br_s9_cumulative_collect_glyphs")).rewards
+    .some(({ templateId }) => templateId.toLowerCase() === architectSchedule.toLowerCase()));
+  withSession941("architect941", (session) => {
+    fortbytePass(session, 89);
+    assert.equal(stateOf(session, "quest_br_s9_cumulative_collect_glyphs"), "Active", "89 Fortbytes");
+    assert.equal(itemsOf(session, architectSchedule).length, 0, "locked at 89");
+    session.profile("athena").setQuantity("fortbytes", 96);
+    athenaQuestLogin(session);
+    assert.equal(stateOf(session, "quest_br_s9_cumulative_collect_glyphs"), "Claimed");
+    assert.equal(itemsOf(session, "AthenaCharacter:cid_469_athena_commando_f_battlesuit").length, 1, "Singularity");
+    assert.equal(itemsOf(session, architectSchedule).length, 1, "her challenges' schedule");
+    const [[bundleItemId]] = itemsOf(session, "ChallengeBundle:questbundle_s9_architect");
+    assert.deepEqual(itemsOf(session, architectSchedule)[0][1].attributes.granted_bundles, [bundleItemId]);
+    assert.equal(stateOf(session, architectQuests[0]), "Claimed", "95 of the 96 Fortbytes held");
+    assert.equal(stateOf(session, architectQuests[1]), "Active", "100 waits");
+    session.profile("athena").setQuantity("fortbytes", 100);
+    athenaQuestLogin(session);
+    assert.equal(stateOf(session, architectQuests[1]), "Claimed", "the 100th Fortbyte");
+    assert.equal(itemsOf(session, architectSchedule).length, 1, "kept, as the tab always lists it");
+  });
+});
+
+test("9.41: Singularity's schedule, dropped when 90 Fortbytes were collected before #1118, is given at the quest login once", () => {
+  withSession941("architect941repair", (session) => {
+    fortbytePass(session, 90);
+    const tracker = session.profile("athena");
+    const { profile } = tracker;
+    // What the old claim left: the quest Claimed and Singularity held, no schedule, bundle or quests.
+    for (const [itemId, item] of Object.entries(profile.items)) {
+      if (/^(challengebundleschedule:season9_architect_schedule|challengebundle:questbundle_s9_architect|quest:quest_br_architect_)/i.test(item.templateId)) tracker.removeItem(itemId);
+    }
+    assert.equal(stateOf(session, "quest_br_s9_cumulative_collect_glyphs"), "Claimed");
+    athenaQuestLogin(session);
+    assert.equal(itemsOf(session, architectSchedule).length, 1);
+    for (const questId of architectQuests) assert.equal(stateOf(session, questId), "Active", questId);
+    athenaQuestLogin(session);
+    assert.equal(itemsOf(session, architectSchedule).length, 1, "once");
+    assert.equal(itemsOf(session, "ChallengeBundle:questbundle_s9_architect").length, 1, "once");
+    assert.equal(itemsOf(session, "AthenaCharacter:cid_469_athena_commando_f_battlesuit").length, 1, "Singularity once");
+  });
+  withSession941("architect941cleaned", (session) => {
+    fortbytePass(session, 90);
+    const tracker = session.profile("athena");
+    for (const [itemId, item] of Object.entries(tracker.profile.items)) {
+      if (/^(challengebundleschedule:season9_architect_schedule|challengebundle:questbundle_s9_architect|quest:quest_br_architect_)/i.test(item.templateId)) tracker.removeItem(itemId);
+    }
+    // Done and cleaned up: it comes back done (#1115), not as new challenges.
+    tracker.profile.coreCleanedUpSchedules = ["season9_architect_schedule"];
+    athenaQuestLogin(session);
+    for (const questId of architectQuests) assert.equal(stateOf(session, questId), "Claimed", questId);
+  });
+});
+
 // CoreV2 #1114: "Search a chest, use a vending machine, and a campfire in a single match" (week 7) held one objective done
 // from before, which the gameserver's quest manager then skipped in every match, so no match reached 3 of 3 and it stayed
 // at 1/3. A single-match challenge keeps progress only from the save that completes it, and one left with progress is
