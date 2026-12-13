@@ -23,7 +23,7 @@ import { currentEventsConfig } from "./events.js";
 // switch and the event mode say. A match keeps the levels its plots took. TOB01 is the one that turns a plot off (the
 // crater, StartEnabled_Stationary): after PostUpdate it streams out; before it (a map loaded again with the calendar
 // cached) CoreV2's SetDynamicFoundationEnabled keeps it out only where PostUpdate returns once bPostUpdateCalled is set
-// (9.41 on; 9.00's doesn't test it, 9.30's isn't checked yet).
+// (9.30 on: its PostUpdate 0x12B3920 tests +0xB31 & 4 first, CoreV2 f8bdc71b; 9.00's doesn't test it).
 export const map930Event = datedEvent("map930");
 export const map930Build = 7095426;
 
