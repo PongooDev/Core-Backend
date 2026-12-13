@@ -16,6 +16,7 @@ import { fourteenDaysSummerCalendarEvent, fourteenDaysSummerFinalDuck, fourteenD
 import { hordeRushFlagsNow } from "../src/events/horderush.js";
 import { hasLtm, isHeldLtm, ltmOn, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
+import { map930States } from "../src/events/season9map.js";
 import { season9Phase1, season9Phase2 } from "../src/events/talesofbeyond.js";
 import { wargamesDailyQuests, wargamesFlag, wargamesGlobals, wargamesQuests } from "../src/events/wargames.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
@@ -187,6 +188,32 @@ test("the 14 Days of Summer's sixteen modes have Epic's tiles on 9.30's page, no
   assert.match(page930.Playlist_Respawn_Squads.image, /playlist-images\/BR06_ModeTile_TDM-1024x512-/);
   const page921 = tiles(v921);
   for (const name of ["Playlist_Bison_Respawn", "Playlist_Tag_Squads", "Playlist_Race", "Playlist_Respawn_Squads"]) assert.ok(page921[name], `${name}: every build's page lists every LTM's playlist (no build range, owner 2026-12-11)`);
+});
+
+test("9.30's calendar serves its map: Pressure Plant's site and mech stages (TOB01, TOB0 to TOB8) and Mega Mall's portals (STP)", () => {
+  assert.deepEqual(eventCard("map930").ranges, [[7095426, 7095426]]);
+  withConfig(season9, () => {
+    const types = (iso, build = v930) => typesOf(inBuild(build, () => map930States(at(iso)))).sort();
+    // The crater until Content Update v9.30's day, then one stage at a time (BP_CalendarDynamicPOIProgressive takes the first
+    // active of TOB0..TOB8), the site on to the season's end.
+    assert.deepEqual(types("2019-06-20T12:00:00Z"), []);
+    assert.deepEqual(types("2019-06-25T12:00:00Z"), ["TOB0", "TOB01"]);
+    assert.deepEqual(types("2019-07-02T12:00:00Z"), ["TOB01", "TOB2"]);
+    assert.deepEqual(types("2019-07-03T12:00:00Z"), ["STP", "TOB01", "TOB2"]);
+    assert.deepEqual(types("2019-07-08T12:00:00Z"), ["STP", "TOB01", "TOB5"]);
+    assert.deepEqual(types("2019-07-16T12:00:00Z"), ["STP", "TOB01", "TOB8"]);
+    assert.deepEqual(types("2019-07-20T12:00:00Z"), ["TOB01", "TOB8"]);
+    for (const iso of ["2019-06-26T00:00:00Z", "2019-07-05T00:00:00Z", "2019-07-13T00:00:00Z"]) {
+      assert.equal(types(iso).filter((type) => /^TOB\d$/.test(type)).length, 1, iso);
+    }
+    // 9.30's only: 9.21 and 9.40 have none of these actors.
+    assert.deepEqual(types("2019-07-08T12:00:00Z", v921), []);
+    assert.deepEqual(types("2019-07-08T12:00:00Z", "7315705"), []);
+    // The next change is the next stage's day.
+    const states = inBuild(v930, () => map930States(at("2019-07-06T12:00:00Z")));
+    assert.equal(new Date(states[1].validFrom).toISOString(), "2019-07-08T00:00:00.000Z");
+    assert.equal(states[0].events.find(({ eventType }) => eventType === "TOB4").activeUntil, "2019-07-08T00:00:00.000Z");
+  });
 });
 
 test("Season 9's events run on to 9.30 with its four returning Block levels", () => {

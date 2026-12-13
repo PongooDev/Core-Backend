@@ -85,6 +85,14 @@ export const sourdropperCalendarEvent = "CalendarEvent_Season11_Sourdropper";
 // 12.21's: Schedule_LTM_S12_SpyGames' and Season12_Schedule_Event_Oro's CalendarEventName (events/spygames.js, events/oro.js).
 export const spyGamesCalendarEvent = "CalendarEvent_Season12_SpyGames";
 export const oroCalendarEvent = "CalendarEvent_Season12_Oro";
+// 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
+// (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
+// Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
+// DefaultFoundation); TOB0 to TOB8 (BP_CalendarDynamicPOIProgressive's Events) are the mech's stages there; STP
+// (BP_CalendarDynamicPOISelect3_2) Mega Mall's Upside Down portals (LF_Athena_POI_15x24_ST, Athena_POI_Mall_001_ST).
+export const pressurePlantSite = "TOB01";
+export const pressurePlantStage = (stage) => `TOB${stage}`;
+export const megaMallPortals = "STP";
 // 10.00's map (events/seasonx.js): the calendar names Athena_POI_Foundations' BP_CalendarDynamicPOISelect actors watch,
 // Dusty Depot's lab (BP_CalendarDynamicPOI_VLB_Int: VLB_1 to VLB_4; _VLB_Ext: VLB_2 and VLB_3) and Tilted Town
 // (BP_CalendarDynamicPOISelect_2 and BP_CalenderDynamicPOI_DisableActors_2: RBWW).
@@ -568,6 +576,24 @@ const hordeRushEnd = Date.parse("2019-06-20T00:00:00.000Z");
 export const fourteenDaysSummerAt = Date.parse("2019-06-25T13:00:00.000Z");
 const fourteenDaysSummerEnd = Date.parse("2019-07-16T00:00:00.000Z");
 const summerDayMs = 24 * 60 * 60 * 1000;
+// 9.30's map (events/season9map.js has how 9.30 plays it). The Fortnite Wiki's Pressure Plant: "June 25th 2019: Pressure
+// Plant was upgraded, and a giant elevator appeared in the middle" (Content Update v9.30's day: TOB01, the construction
+// site, and TOB0, stage 0, the elevator), "July 2nd 2019: A robot began construction, with the feet and one part of its
+// right leg built" (TOB2: Athena_VCO_Const_Stage_2 is the right foot and calf, Stage_1 the left foot alone; Dexerto's
+// report of 2 July, 07:27 UTC, already shows a foot and a leg, and no source has the left foot alone, so TOB1 gets no
+// day), 4 July "the second part of its right leg and the first part of its left leg" (TOB3: the left calf and right thigh;
+// Dexerto's "3e phase" of 4 July, 12:44 UTC), 6 July the left leg's second part (TOB4: the left thigh), 8 July the torso
+// (TOB5), 10 July the left bicep (TOB6), 12 July the right arm (TOB7) and 14 July the left arm (TOB8, 9.30's last stage:
+// Stage_8 is the left forearm). BP_CalendarDynamicPOIProgressive takes the first of TOB0 to TOB8 that is active, so each
+// stage runs to the next; TOB8 and TOB01 run on to the season's end (9.40's Athena_POI_Foundations has the finished mech,
+// Athena_POI_Vol_Const_Cmplt, and the construction site as its own plots). Mega Mall's Upside Down portals (STP): Stranger
+// Things 3's premiere, "as of Wednesday morning" (3 July 2019, Engadget), to Update v9.40's day (17 July): 9.40's paks have
+// no Athena_POI_Mall_001_ST. 🟡 00:00 UTC each, no hours recorded.
+const pressurePlantStages930 = [[0, "2019-06-25", "The elevator"], [2, "2019-07-02", "The feet and the right calf"],
+  [3, "2019-07-04", "The left calf and the right thigh"], [4, "2019-07-06", "The left thigh"], [5, "2019-07-08", "The torso"],
+  [6, "2019-07-10", "The left bicep"], [7, "2019-07-12", "The right bicep"], [8, "2019-07-14", "The left forearm"]];
+const megaMallPortalsAt = Date.parse("2019-07-03T00:00:00.000Z");
+const megaMallPortalsEnd = Date.parse("2019-07-17T00:00:00.000Z");
 // 9.40's Jetpack (events/jetpack940.js): from The Final Showdown's end, 20 July 2019 18:05 UTC (2:05 PM ET), to Update
 // v9.41's day, 23 July (🟡 00:00 UTC).
 const jetpack940At = Date.parse("2019-07-20T18:05:00.000Z");
@@ -1090,6 +1116,15 @@ export const datedEvents = [
       step("finalDuck", "The huge rubber ducky's last spot", [fourteenDaysSummerFinalDuck], fourteenDaysSummerAt + 14 * summerDayMs,
         fourteenDaysSummerEnd)
     ] },
+  // 9.30's map (events/season9map.js): Pressure Plant's construction site, the mech's stages one at a time, and Mega Mall's
+  // portals.
+  { id: "map930", name: "Pressure Plant's mech and Mega Mall's portals (9.30)", season: 9, flag: pressurePlantSite, anchor: "site", parts: 4, steps: [
+    step("site", "Pressure Plant: the construction site over the crater", [pressurePlantSite], Date.parse(`${pressurePlantStages930[0][1]}T00:00:00.000Z`), null),
+    ...pressurePlantStages930.map(([stage, day, label], index) => step(`stage${stage}`, `The mech, stage ${stage}: ${label.toLowerCase()}`,
+      [pressurePlantStage(stage)], Date.parse(`${day}T00:00:00.000Z`),
+      index + 1 < pressurePlantStages930.length ? Date.parse(`${pressurePlantStages930[index + 1][1]}T00:00:00.000Z`) : null)),
+    step("portals", "Mega Mall: the Upside Down portals", [megaMallPortals], megaMallPortalsAt, megaMallPortalsEnd)
+  ] },
   // 9.40's Jetpack (events/jetpack940.js): one step, the flag.
   { id: "jetpack940", name: "the Jetpack's return (9.40)", season: 9, flag: jetpackFlag, anchor: "jetpack", parts: 1, steps: [
     step("jetpack", "The Jetpack is back in the loot", [jetpackFlag], jetpack940At, jetpack940End)

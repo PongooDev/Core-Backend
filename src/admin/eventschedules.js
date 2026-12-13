@@ -200,6 +200,11 @@ export const eventCards = [
   { id: "block930", kind: "dated", dated: "block930", seasons: [9], name: "The Block's community builds (9.30)", builds: "9.30", ranges: [[7095426, 7095426]], always: true,
     key: "slab1", endStep: "slab4", startLabel: "Looming Llama goes up", endLabel: "Omega Pyramid goes up",
     about: "Looming Llama returned on 18 June 2019 and appears from the start of the season replay. Harmony Hotel follows on 25 June, Tricky Tracks on 2 July and Omega Pyramid on 9 July. Each match keeps the level selected when it starts. 🟡 Changes use 00:00 UTC on the recorded dates." },
+  // 9.30's map (events/season9map.js): Pressure Plant's construction site and mech stages, and Mega Mall's portals.
+  { id: "map930", kind: "dated", dated: "map930", seasons: [9], name: "Pressure Plant's mech and Mega Mall's portals", builds: "9.30", ranges: [[7095426, 7095426]], always: true,
+    key: "site", endStep: "stage8", startLabel: "The construction site opens", endLabel: "The mech's last stage",
+    about: "9.30's map changes the calendar picks in Athena_POI_Foundations: Pressure Plant's construction site over the crater with its elevator (TOB01 and TOB0, Content Update v9.30's 25 June 2019), the mech built a stage at a time (TOB2 on 2 July, TOB3 on 4 July, then every two days to TOB8, its left forearm, on 14 July), and Mega Mall's Upside Down portals for Stranger Things 3 (STP, 3 to 17 July). A match keeps what it started with. 🟡 00:00 UTC on the recorded days.",
+    flags: ["TOB01", "TOB0", "TOB2 to TOB8", "STP"] },
   // 9.40's Block (events/block.js): Cordial Courtyard, then Llama Sphinx (both in 9.40's paks); 9.41's is 9.40's.
   { id: "block940", kind: "dated", dated: "block940", seasons: [9], name: "The Block's community builds (9.40, 9.41)", builds: "9.40 – 9.41", ranges: [[7315705, 7609292]], always: true,
     key: "slab1", endStep: "slab2", startLabel: "Cordial Courtyard goes up", endLabel: "Llama Sphinx goes up",
