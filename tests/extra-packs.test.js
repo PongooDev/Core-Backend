@@ -186,3 +186,77 @@ test("#563: the admin panel lists every pack, switches one on, and 12.21 sells a
     backend.close();
   }
 });
+
+test("#563: DionVF's missing packs are listed, each from the first build whose data has all its items", () => {
+  const firstBuild = (offerId) => extraPackBuilds(findRealMoneyOffer(offerId), changelists)[0];
+  assert.deepEqual(Object.fromEntries(["core_bundle_br_frozenlegends", "core_bundle_br_fallenloveranger", "core_bundle_br_lavalegends",
+    "core_bundle_br_inferno", "core_bundle_br_shadowsrising", "core_bundle_br_darkreflections", "core_bundle_br_batman", "core_bundle_br_p1000",
+    "core_bundle_br_polarlegends"].map((offerId) => [offerId, firstBuild(offerId)])), {
+    core_bundle_br_frozenlegends: "4629139",
+    core_bundle_br_fallenloveranger: "5046157",
+    core_bundle_br_lavalegends: v820,
+    core_bundle_br_inferno: "5793395",
+    core_bundle_br_shadowsrising: "6822798",
+    core_bundle_br_darkreflections: "8456527",
+    core_bundle_br_batman: "8723043",
+    core_bundle_br_p1000: "8569414",
+    core_bundle_br_polarlegends: "10708866"
+  });
+  for (const offer of extraPacks()) assert.ok(extraPackBuilds(offer, [v1221]).length === 1 || offer.season === 12, `${offer.offerId} on 12.21`);
+  // In their own season (8.30 was released after its day, so it sells at once), never where the data lacks its items.
+  const lava = findRealMoneyOffer("core_bundle_br_lavalegends");
+  assert.equal(inBuild("5793395", () => isOffered(lava, noProfile)), true);
+  assert.equal(inBuild(v800, () => isOffered(lava, noProfile)), false);
+});
+
+test("#563: a pack whose display asset has no text gets its list in the catalog's short description on 11.20+, from the build's names", () => {
+  withPacks(Object.fromEntries(extraPacks().map(({ offerId }) => [offerId, true])), () => {
+    const kits = inBuild(v1221, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
+      .find(({ name }) => name === "BRStarterKits").catalogEntries;
+    const text = (offerId) => kits.find((offer) => offer.offerId === offerId).shortDescription;
+    assert.match(text("core_starter_br_s7"), /THE COBALT PACK|The Cobalt Pack/);
+    assert.match(text("core_starter_br_s7"), /<text color="FFFFFFFF">600<\/> V-Bucks/);
+    assert.match(text("core_starter_br_s7"), /<text color="FFFFFFFF">Cobalt<\/> Outfit/);
+    assert.match(text("core_starter_br_s7"), /<text color="FFFFFFFF">Reinforced Backplate<\/> Back Bling/);
+    assert.match(text("core_bundle_br_breakpoint"), /<text color="FFFFFFFF">Breakpoint<\/> Challenges/);
+    assert.match(text("core_bundle_br_lavalegends"), /<text color="FFFFFFFF">Lavawing<\/> Glider/);
+    // Packs whose own asset carries the list keep only its heading.
+    assert.equal(text("core_starter_br_s11"), findRealMoneyOffer("core_starter_br_s11").shortDescription);
+    assert.equal(text("core_bundle_br_polarlegends"), findRealMoneyOffer("core_bundle_br_polarlegends").shortDescription);
+  });
+  // The Store tab before 11.20 (FMtxPackage) has no use for it.
+  withPacks({ core_starter_br_s7: true }, () => {
+    const entry = inBuild(v1040, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
+      .find(({ name }) => name === "CurrencyStorefront").catalogEntries.find(({ offerId }) => offerId === "core_starter_br_s7");
+    assert.equal(entry.shortDescription, "");
+  });
+});
+
+test("#564: the Bassassin pack's challenges come with its verified purchase, in the response's athena", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "BassassinBuyer");
+    await post(backend.port, "/admin/api/settings", undefined, { extraPacks: { core_bundle_br_bassassin: true } });
+    await query(backend.port, player.accountId, player.token, "athena");
+    await query(backend.port, player.accountId, player.token, "common_core");
+    const offer = (await as(backend.port, "/fortnite/api/storefront/v2/catalog", player.token)).body.storefronts
+      .find(({ name }) => name === "BRStarterKits").catalogEntries.find(({ offerId }) => offerId === "core_bundle_br_bassassin");
+    const done = await complete(backend.port, purchaseIdOf((await open(backend.port, offer.appStoreId[1])).body));
+    const verified = await send({ host: "127.0.0.1", port: backend.port, method: "POST",
+      path: `/fortnite/api/game/v2/profile/${player.accountId}/client/VerifyRealMoneyPurchase?profileId=common_core&rvn=-1`,
+      headers: { "User-Agent": agent1221, Authorization: `bearer ${player.token}`, "Content-Type": "application/json" } },
+    JSON.stringify({ appStore: "EpicPurchasingService", appStoreId: offer.appStoreId[1], receiptId: done.body.receipt.TransactionId, receiptInfo: "" }));
+    assert.equal(verified.status, 200);
+    const athena = verified.body.multiUpdate?.find((update) => update.profileId === "athena");
+    assert.ok(athena, "athena comes along");
+    // Whole, or as the changes since the revision the client holds.
+    const sent = athena.profileChanges.flatMap((change) => (change.changeType === "fullProfileUpdate" ? Object.values(change.profile.items)
+      : change.changeType === "itemAdded" ? [change.item] : [])).map((item) => item.templateId.toLowerCase());
+    assert.ok(sent.includes("athenacharacter:cid_722_athena_commando_m_teriyakifishassassin"), JSON.stringify(athena.profileChanges.map((c) => c.changeType)));
+    assert.ok(sent.includes("challengebundleschedule:bundleschedule_styles_agentfishstick"));
+    assert.ok(sent.some((templateId) => templateId.startsWith("challengebundle:") && templateId.includes("agentfishstick")), "its bundle");
+    assert.ok(sent.some((templateId) => templateId.startsWith("quest:")), "its quests");
+  } finally {
+    backend.close();
+  }
+});

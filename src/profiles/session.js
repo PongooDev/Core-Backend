@@ -132,16 +132,22 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
 
     // whole: other profiles of the account's that go along in full (multiUpdate), changed or not; one it doesn't have
     // is left out rather than made.
-    response(profileId, clientRevision, notifications = [], whole = []) {
+    // behind: those of whole the client was already behind on before this command; one the command also changed goes whole,
+    // as its changes alone would start from a revision the client never had (Core-Backend #564: a pack's cosmetics given on the
+    // purchase page, then its challenges at VerifyRealMoneyPurchase).
+    response(profileId, clientRevision, notifications = [], whole = [], behind = []) {
       const result = { ...update(profileId, clientRevision), serverTime: new Date().toISOString() };
       const others = [...opened]
         .flatMap(([storedId, { tracker }]) => changedIds(storedId, tracker))
         .filter((id) => id !== profileId)
         .map((id) => update(id, isAccountView(id) ? opened.get("profile0").viewBases[id] : opened.get(id).baseRevision));
       for (const id of whole) {
-        if (id === profileId || others.some((other) => other.profileId === id) || !this.hasProfile(id)) continue;
+        if (id === profileId || !this.hasProfile(id)) continue;
+        const changed = others.findIndex((other) => other.profileId === id);
+        if (changed >= 0 && !behind.includes(id)) continue;
         this.profile(id);
-        others.push(update(id, null));
+        if (changed >= 0) others[changed] = update(id, null);
+        else others.push(update(id, null));
       }
       if (others.length) result.multiUpdate = others;
       if (notifications.length) result.notifications = notifications;

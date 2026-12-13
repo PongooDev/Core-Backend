@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { releasedOn } from "../builds/detect.js";
 import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
-import { athenaDisplayAssets } from "../gamedata/athena.js";
+import { athenaCosmetics, athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
 import { foundersEditionOf, foundersEditions, setFoundersEdition } from "../profiles/founders.js";
@@ -221,8 +221,8 @@ const wildePack = {
 // cosmetics, but Epic sold it from 18 July, so only 9.40 (CL-7315705, released 17 July) and 9.41 offer it, from that day to the
 // season's end on the replay. 🟡 When Epic took it out isn't known: the season's end. No Season 9.40/9.41 build is installed, so
 // its own display asset wasn't looked for; 12.21's and 12.30's paks have no bundle asset for it, only Breakpoint's featured one
-// (DA_Featured_CID_429_Athena_Commando_F_NeonLines, in 9.21's data on), its art here as the starter packs'. As the Bassassin
-// Challenge Pack, it gives the two cosmetics only: Core has no data for its challenges.
+// (DA_Featured_CID_429_Athena_Commando_F_NeonLines, in 9.21's data on), its art here as the starter packs'. Its challenges are
+// Breakpoint's BundleSchedule_Styles_NeonLines (9.20's data on), given with the outfit (profiles/challenges.js styleSchedules).
 const breakpointPack = {
   ...pack(0, 0, 999),
   offerId: "core_bundle_br_breakpoint",
@@ -231,6 +231,7 @@ const breakpointPack = {
   displayAssetPath: displayAsset("DA_Featured_CID_429_Athena_Commando_F_NeonLines"),
   metaInfo: {},
   season: 9,
+  challenges: "Breakpoint",
   firstBuild: 7315705,
   sold: [{ season: 9, from: Date.UTC(2019, 6, 18) }],
   oncePerAccount: true,
@@ -269,6 +270,7 @@ const wavebreakerPack = {
   shortDescription: offerHeading("Crash through waves of enemies with the Wavebreaker Pack.",
     "Includes the following cosmetics (in Battle Royale & Creative only):"),
   displayAssetPath: displayAsset("DA_Featured_BulletBlueF_Bundle"),
+  displayAssetDetails: true,
   displayAssetFrom: 9603448,
   season: 11,
   oncePerAccount: true,
@@ -307,6 +309,7 @@ const darkfireBundle = {
   shortDescription: offerHeading("Embrace your dark side, heat up the battle and slip into the shadows with the Darkfire Bundle.",
     "Includes legendary outfits/back blings, epic wraps, rare dual pickaxes and an emote (in Battle Royale & Creative only):"),
   displayAssetPath: displayAsset("DA_Featured_DarkFireBundle"),
+  displayAssetDetails: true,
   displayAssetFrom: 9901083,
   metaInfo: {},
   season: 11,
@@ -335,6 +338,7 @@ const irisPack = {
   description: "Iris outfit, Roundabout back bling, Pop Axe pickaxe and 600 V-Bucks",
   shortDescription: offerHeading("Keep the competition in your sights with the Iris Pack.", "Includes the following:"),
   displayAssetPath: displayAsset("DA_Featured_HoodieBandit_Bundle"),
+  displayAssetDetails: true,
   displayAssetFrom: 12353830,
   season: 12,
   oncePerAccount: true,
@@ -346,8 +350,8 @@ const irisPack = {
 // up to 1,000 V-Bucks (the Fortnite Wiki: released 26 March 2020; its Item Shop History lists the "Bassassin Quest Pack" under Limited
 // Time Offers from that day to 7 April). 12.10's (CL-11883027) data is the first with both cosmetics, but Epic sold it from 26 March, so
 // only 12.21 (CL-12353830, released 24 March) offers it, while the season's replay stands in those days.
-// - 12.21's data and paks have no challenge bundle for it (its schedules and ChallengeBundles hold no Bassassin or TeriyakiFishAssassin
-//   quest), so the pack gives the two cosmetics only, not the challenges or their V-Bucks.
+// - Its challenges are Contract Giller's BundleSchedule_Styles_AgentFishstick (12.10's data on; profiles/challenges.js styleSchedules),
+//   given with the outfit: at the purchase's verification (VerifyRealMoneyPurchase, Core-Backend #564), else at the next login.
 // - Its display asset is DA_Featured_S12ChallengePack (Core-Backend #564), a FortMtxOfferData in 12.21's (pakchunk0's asset registry)
 //   and 12.30's paks: "BASSASSIN CHALLENGE PACK", the CID-722 -Bling tile and -Details images, and the outfit, back bling and
 //   challenges as its DetailsAttributes. StoreMain_RMT_OfferDetails draws only the display asset, so without it (Core's offer had
@@ -360,6 +364,7 @@ const bassassinPack = {
   shortDescription: offerHeading("As a Bassassin, it pays to be cold-blooded. Get the Contract Giller Outfit, Dorsal Destroyer Back Bling, "
     + "and complete Daily Assignments to earn up to 1,000 V-Bucks!", "This pack contains:"),
   displayAssetPath: displayAsset("DA_Featured_S12ChallengePack"),
+  displayAssetDetails: true,
   displayAssetFrom: 12353830,
   metaInfo: {},
   season: 12,
@@ -423,9 +428,174 @@ const foundersPackOffer = (from, to) => {
 };
 const foundersPackOffers = foundersOnSale.flatMap((to) => [0, 1, 2, 3].filter((from) => from < to).map((from) => foundersPackOffer(from, to)));
 
+// Season 7 to 11's other real-money packs (Core-Backend #563, DionVF's list): Epic's Store tab and Limited Time Offers packs that
+// Core lacked. Each is sold on its own season's builds from its release day (store/itemshop.js seasonMoment, as the packs above),
+// and the admin panel can offer it as an extra pack on later builds. 🟡 When Epic took each out isn't recorded here: the season's end.
+// Prices are the launch prices the news of the day gave in US dollars (later re-releases were cheaper). The display assets are
+// 12.30's paks' (FModel, Catalog/DisplayAssets); a bundle's own DA_Featured_*Bundle is named from the first build whose data has all
+// of its cosmetics (🟡 that build's paks weren't opened for it: the assets were made for the pack's release, like the bundles above).
+// Their outfits' challenges (Fallen Love Ranger, Inferno, P-1000) are given with the outfit (profiles/challenges.js styleSchedules).
+//
+// The Frozen Legends Pack (Season 7, 24 December 2018, $24.99): Frozen Raven, Frozen Red Knight and Frozen Love Ranger with the
+// Frozen Iron Cage, Frozen Red Shield and Frozen Love Wings back blings. Its own DA_Featured_Athena_FrozenLegends has the text and
+// the list (ShortDescription, DetailsAttributes).
+const frozenLegendsPack = {
+  ...pack(0, 0, 2499),
+  offerId: "core_bundle_br_frozenlegends",
+  title: "Frozen Legends Pack",
+  description: "Frozen Raven, Frozen Red Knight and Frozen Love Ranger outfits with their back blings",
+  shortDescription: offerHeading("Stay frosty this season with the Frozen Legends pack!", "Includes:"),
+  displayAssetPath: displayAsset("DA_Featured_Athena_FrozenLegends"),
+  displayAssetDetails: true,
+  displayAssetFrom: 4629139,
+  metaInfo: {},
+  season: 7,
+  sold: [{ season: 7, from: Date.UTC(2018, 11, 24) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_293_Athena_Commando_M_RavenWinter", "AthenaCharacter:CID_294_Athena_Commando_F_RedKnightWinter",
+    "AthenaCharacter:CID_295_Athena_Commando_M_CupidWinter", "AthenaBackpack:BID_166_RavenWinterMale",
+    "AthenaBackpack:BID_167_RedKnightWinterFemale", "AthenaBackpack:BID_168_CupidWinterMale"]
+};
+// The Fallen Love Ranger Challenge Pack (Season 7, 15 February 2019, $19.99): the outfit, the Fallen Wings back bling and the
+// Fallen Love Ranger Challenges (BundleSchedule_Styles_CupidDark, 2,000 V-Bucks). Art: the outfit's featured display asset.
+const fallenLoveRangerPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_bundle_br_fallenloveranger",
+  title: "Fallen Love Ranger Challenge Pack",
+  description: "Fallen Love Ranger outfit, Fallen Wings back bling and the Fallen Love Ranger Challenges",
+  displayAssetPath: displayAsset("DA_Featured_CID_343_Athena_Commando_M_CupidDark"),
+  metaInfo: {},
+  season: 7,
+  challenges: "Fallen Love Ranger",
+  sold: [{ season: 7, from: Date.UTC(2019, 1, 15) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_343_Athena_Commando_M_CupidDark", "AthenaBackpack:BID_208_CupidDarkMale"]
+};
+// The Lava Legends Pack (Season 8, Update v8.20's Store tab pack, 29 March 2019, $19.99): Molten Battle Hound and Molten Valkyrie with
+// the Molten Crested Cape and Molten Valkyrie Wings back blings, and the Lavawing glider.
+const lavaLegendsPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_bundle_br_lavalegends",
+  title: "Lava Legends Pack",
+  description: "Molten Battle Hound and Molten Valkyrie outfits with their back blings, and the Lavawing glider",
+  displayAssetPath: displayAsset("DA_Featured_LavaLegendsBundle"),
+  displayAssetFrom: 5625478,
+  metaInfo: {},
+  season: 8,
+  sold: [{ season: 8, from: Date.UTC(2019, 2, 29) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_379_Athena_Commando_M_BattleHoundFire", "AthenaCharacter:CID_380_Athena_Commando_F_DarkViking_Fire",
+    "AthenaBackpack:BID_243_BattleHoundFire", "AthenaBackpack:BID_244_DarkVikingFire", "AthenaGlider:Glider_ID_134_DarkVikingFire"]
+};
+// Inferno's Challenge Pack (Season 8, 30 April 2019, $19.99, "the same as the Fallen Love Ranger's"): the Inferno outfit and the
+// Inferno Challenges (BundleSchedule_Styles_RedSuitGuy: V-Bucks, the Crimson Scythe pickaxe and the Burnmark wrap).
+const infernoPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_bundle_br_inferno",
+  title: "Inferno's Challenge Pack",
+  description: "Inferno outfit and the Inferno Challenges",
+  displayAssetPath: displayAsset("DA_Featured_CID_370_Athena_Commando_M_EvilSuit"),
+  metaInfo: {},
+  season: 8,
+  challenges: "Inferno",
+  sold: [{ season: 8, from: Date.UTC(2019, 3, 30) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_370_Athena_Commando_M_EvilSuit"]
+};
+// The Shadows Rising Pack (Season 9, 27 June 2019 worldwide, $19.99): Shadow Skully, Shadowbird and Perfect Shadow with the Stark
+// Satchel, Shadowbird Wings and Perfect Wings back blings, and the Array wrap (DA_Featured_EclipseBundle).
+const shadowsRisingPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_bundle_br_shadowsrising",
+  title: "Shadows Rising Pack",
+  description: "Shadow Skully, Shadowbird and Perfect Shadow outfits with their back blings, and the Array wrap",
+  displayAssetPath: displayAsset("DA_Featured_EclipseBundle"),
+  displayAssetFrom: 6822798,
+  metaInfo: {},
+  season: 9,
+  sold: [{ season: 9, from: Date.UTC(2019, 5, 27) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_439_Athena_Commando_F_SkullBriteEclipse", "AthenaCharacter:CID_437_Athena_Commando_F_AztecEclipse",
+    "AthenaCharacter:CID_438_Athena_Commando_M_WinterGhoulEclipse", "AthenaBackpack:BID_285_SkullBriteEclipse",
+    "AthenaBackpack:BID_287_AztecFemaleEclipse", "AthenaBackpack:BID_286_WinterGhoulMaleEclipse", "AthenaItemWrap:Wrap_081_Blackout2"]
+};
+// The Dark Reflections Pack (Season X, 11 September 2019, the Xbox store's date): Dark Wild Card, Dark Red Knight and Dark Jonesy, the
+// Wild Cube and Dark Shield back blings and the Dark Axe pickaxe (DA_Featured_CubePaintBundle). 🟡 $19.99, as the packs of its kind
+// then; later listings give $15.99.
+const darkReflectionsPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_bundle_br_darkreflections",
+  title: "Dark Reflections Pack",
+  description: "Dark Wild Card, Dark Red Knight and Dark Jonesy outfits, Wild Cube and Dark Shield back blings and the Dark Axe pickaxe",
+  displayAssetPath: displayAsset("DA_Featured_CubePaintBundle"),
+  displayAssetFrom: 8456527,
+  metaInfo: {},
+  season: 10,
+  sold: [{ season: 10, from: Date.UTC(2019, 8, 11) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_511_Athena_Commando_M_CubePaintWildCard", "AthenaCharacter:CID_512_Athena_Commando_F_CubePaintRedKnight",
+    "AthenaCharacter:CID_513_Athena_Commando_M_CubePaintJonesy", "AthenaBackpack:BID_344_CubeWildCard", "AthenaBackpack:BID_343_CubeRedKnight",
+    "AthenaPickaxe:Pickaxe_ID_263_JonesyCube"]
+};
+// The Batman Caped Crusader Pack (Season X, 21 September 2019, $19.99): the Batman Comic Book and The Dark Knight Movie outfits with
+// their cape and cloak, the Batman Pickaxe and the Batwing glider. 🟡 Its art: DA_Featured_BlackMondayBundle_6W4X3, the Batman
+// collaboration's (codename BlackMonday) one large bundle asset, the pack's by its BlackMonday tile and details images.
+const batmanPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_bundle_br_batman",
+  title: "Batman Caped Crusader Pack",
+  description: "Batman Comic Book and The Dark Knight Movie outfits with their cape and cloak, the Batman Pickaxe and the Batwing glider",
+  displayAssetPath: displayAsset("DA_Featured_BlackMondayBundle_6W4X3"),
+  displayAssetFrom: 8723043,
+  metaInfo: {},
+  season: 10,
+  sold: [{ season: 10, from: Date.UTC(2019, 8, 21) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_528_Athena_Commando_M_BlackMondayHouston_7DGBT", "AthenaCharacter:CID_529_Athena_Commando_M_BlackMondayKansas_HWD90",
+    "AthenaBackpack:BID_362_BlackMondayHouston_2I53G", "AthenaBackpack:BID_360_BlackMondayKansas_VCZ9M",
+    "AthenaPickaxe:Pickaxe_ID_277_BlackMondayMale_5TLSD", "AthenaGlider:Glider_ID_178_BlackMondayMale_03M3E"]
+};
+// P-1000's Challenge Pack (Season X, 27 September 2019 worldwide, $14.99): the P-1000 outfit (Peely Pulse, its built-in emote, comes
+// with it) and the P-1000 Challenges (BundleSchedule_Styles_PeelyMech, V-Bucks), DA_Featured_PeelyMechBundle.
+const p1000Pack = {
+  ...pack(0, 0, 1499),
+  offerId: "core_bundle_br_p1000",
+  title: "P-1000's Challenge Pack",
+  description: "P-1000 outfit and the P-1000 Challenges",
+  displayAssetPath: displayAsset("DA_Featured_PeelyMechBundle"),
+  displayAssetFrom: 8569414,
+  metaInfo: {},
+  season: 10,
+  challenges: "P-1000",
+  sold: [{ season: 10, from: Date.UTC(2019, 8, 27) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_534_Athena_Commando_M_PeelyMech"]
+};
+// The Polar Legends Pack (Chapter 2 Season 1, 24 December 2019, Epic's news of that day; $24.99): Frozen Nog Ops, Frozen Fishstick,
+// Codename E.L.F. with the E.L.F. Shield, The Devourer with Castle Peaks. Its own DA_Featured_PolarLegendsBundle has the text and the
+// list. 🟡 The "+ style" of its list (the E.L.F.'s and The Devourer's) come with the items' own variants, not as separate tokens.
+const polarLegendsPack = {
+  ...pack(0, 0, 2499),
+  offerId: "core_bundle_br_polarlegends",
+  title: "Polar Legends Pack",
+  description: "Frozen Nog Ops, Frozen Fishstick, Codename E.L.F. and The Devourer outfits, the E.L.F. Shield and Castle Peaks back blings",
+  shortDescription: offerHeading("Put the competition on ice with the Polar legends pack.", "Includes the following cosmetics:"),
+  displayAssetPath: displayAsset("DA_Featured_PolarLegendsBundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 10708866,
+  metaInfo: {},
+  season: 11,
+  sold: [{ season: 11, from: Date.UTC(2019, 11, 24) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_653_Athena_Commando_F_UglySweaterFrozen", "AthenaCharacter:CID_656_Athena_Commando_M_TeriyakiFishFreezerBurn",
+    "AthenaCharacter:CID_051_Athena_Commando_M_HolidayElf", "AthenaBackpack:BID_445_Elf", "AthenaCharacter:CID_644_Athena_Commando_M_Cattus",
+    "AthenaBackpack:BID_442_Cattus"]
+};
+
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
-  finalReckoningPack, darkfireBundle, irisPack, bassassinPack, ...foundersPackOffers];
+  finalReckoningPack, darkfireBundle, irisPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
+  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
@@ -602,8 +772,13 @@ function extraPackArt(offer) {
 const extraPackFits = (offer) => Boolean(offer.season && offer.cosmetics) && hasCurrencyStore() && seasonNumber() >= offer.season
   && !(offer.firstBuild && Number(currentBuild()) < offer.firstBuild) && hasCosmetics(offer) && extraPackArt(offer) !== null;
 const extraPackOffered = (offer) => extraPackOn(offer) && extraPackFits(offer);
-// The offer as the requesting build lists it: an extra pack with the art its data has.
-const shownOffer = (offer, now) => (onSale(offer, now) || !extraPackOffered(offer) ? offer : { ...offer, ...extraPackArt(offer) });
+// The offer as the requesting build lists it: an extra pack with the art its data has. Another asset than its own has none of its
+// own asset's text, so the details screen's text is then the catalog's (packDescription).
+function shownOffer(offer, now) {
+  if (onSale(offer, now) || !extraPackOffered(offer)) return offer;
+  const art = extraPackArt(offer);
+  return { ...offer, ...art, ...(art.displayAssetPath !== offer.displayAssetPath ? { shortDescription: undefined, displayAssetDetails: false } : {}) };
+}
 // The changelists of the given ones where the pack can be offered as an extra pack (the admin panel's list).
 export const extraPackBuilds = (offer, changelists) => changelists.filter((changelist) => inBuild(String(changelist), () => extraPackFits(offer)));
 
@@ -628,13 +803,42 @@ export const offerRequirements = (offer) => (offer.oncePerAccount
   ? [{ requirementType: "DenyOnFulfillment", requiredId: offer.offerId, minQuantity: 1 }]
   : []);
 
+// The Limited Time Offers details screen's text for a pack whose display asset has none (Core-Backend #563: DionVF's 12.21 Cobalt,
+// Breakpoint and other packs showed a black panel with only the title, price and PURCHASE). StoreMain_RMT_OfferDetails
+// (UFortRealMoneyOfferDetails) fills CommonRichTextBlock_TaglineandInclusion with the offer's short description (the catalog
+// entry's ShortDescription when it has a title, store/currency.js offerHeading), its attribute rows with the display asset's
+// DetailsAttributes, its legal text with the asset's DisclaimerText, and its colours with the asset's Upsell colours. The starter
+// packs' and challenge packs' assets are their lead cosmetic's featured ones (DA_Featured_CID_327_..., 12.30's paks), made for the
+// item shop: tile and details images and a background, no text, no list, no Upsell colours; some bundles' own assets are the same
+// (DA_Featured_LavaLegendsBundle, _FinalReckoningBundle, _PeelyMechBundle, _CubePaintBundle, _EclipseBundle). So the catalog carries
+// the pack's text and its list, in the rows' own form ("<text color="FFFFFFFF">Wavebreaker</> Outfit"), with each item's name from
+// the requesting build's data. 🟡 Core's text (the pack's title as the heading): Epic's taglines for these packs aren't in the paks.
+// The panel's colour stays the asset's (black without Upsell colours); only a display asset changes it. Packs whose own asset has
+// the text (displayAssetDetails) keep it, as do the Store tab's packs before 11.20 (FMtxPackage: Title and Description only).
+const cosmeticKinds = { athenacharacter: "Outfit", athenabackpack: "Back Bling", athenapickaxe: "Pickaxe", athenaglider: "Glider",
+  athenaitemwrap: "Wrap", athenadance: "Emote", athenaskydivecontrail: "Contrail", athenaloadingscreen: "Loading Screen", athenamusicpack: "Music" };
+const detailLine = (name, kind) => `- <text color="FFFFFFFF">${name}</> ${kind}`;
+function packDescription(offer) {
+  const vbucks = offer.grants.filter(({ templateId }) => templateId.startsWith("Currency:")).reduce((sum, { quantity }) => sum + quantity, 0);
+  const items = offer.cosmetics.map((templateId) => {
+    const id = lockerCosmeticId(templateId);
+    const name = id && athenaCosmetics()[id]?.name;
+    return name ? detailLine(name, cosmeticKinds[id.split(":")[0].toLowerCase()] ?? "") : null;
+  }).filter(Boolean);
+  const lines = [...(vbucks ? [detailLine(vbucks.toLocaleString("en-US"), "V-Bucks")] : []), ...items,
+    ...(offer.challenges ? [detailLine(offer.challenges, "Challenges")] : [])];
+  return offerHeading(offer.title, ["Includes the following:", ...lines].join("\r\n"));
+}
+const shortDescriptionOf = (offer) => offer.shortDescription
+  ?? (offer.cosmetics && !offer.displayAssetDetails && hasStandaloneStorefront() ? packDescription(offer) : "");
+
 function catalogEntry(offer, accountId) {
   return {
     offerId: offer.offerId,
     devName: offer.title,
     templateId: "",
     title: offer.title,
-    shortDescription: offer.shortDescription ?? "",
+    shortDescription: shortDescriptionOf(offer),
     description: offer.description,
     currencyType: "RealMoney",
     currencySubType: "",

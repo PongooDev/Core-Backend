@@ -158,6 +158,7 @@ function runCommand(commands, context, {
       return others.get(accountId);
     };
 
+    const behind = catchUp ? mtxCatchUp(catchUp, session, profileId, context.stomp) : [];
     try {
       command({ req, profile: tracker.profile, tracker, session, notifications, profileId: commandProfileId, sessionFor, context });
     } catch (error) {
@@ -176,7 +177,7 @@ function runCommand(commands, context, {
 
     const whole = companions(profileId);
     const caughtUp = catchUp ? mtxCatchUp(catchUp, session, profileId, context.stomp) : [];
-    const result = session.response(profileId, Number(req.query.rvn ?? -1), notifications, [...whole, ...caughtUp]);
+    const result = session.response(profileId, Number(req.query.rvn ?? -1), notifications, [...whole, ...caughtUp], behind);
     if (catchUp) noteMtxSent(catchUp, req.params.accountId, result);
     const companionUpdates = (result.multiUpdate ?? []).filter((update) => whole.includes(update.profileId));
     for (const update of companionUpdates) withoutQuests(update);

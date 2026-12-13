@@ -161,7 +161,9 @@ test("a Season Shop item can't be bought below its season level; at it, it takes
     const bought = await buy();
     assert.equal(bought.status, 200);
     assert.equal(vbucks(updateOf(bought.body, "profile0").profileChanges[0].profile), 800);
-    assert.ok(updateOf(bought.body, "athena").profileChanges.some((change) => change.changeType === "itemAdded" && change.item.templateId === offer.templateId));
+    // The admin's level change left the client behind on athena, so it comes whole (profiles/session.js response, Core-Backend #564).
+    assert.ok(updateOf(bought.body, "athena").profileChanges.some((change) => (change.changeType === "itemAdded" && change.item.templateId === offer.templateId)
+      || (change.changeType === "fullProfileUpdate" && Object.values(change.profile.items).some((item) => item.templateId === offer.templateId))));
     assert.ok((await athena(backend.port, player)).items[offer.templateId]);
 
     // Owned: never sold again.
