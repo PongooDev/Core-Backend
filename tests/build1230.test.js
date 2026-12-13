@@ -17,10 +17,12 @@ import { activeEventFlags, configureEvents, factionLtmMaxLevelCalendarEvent, isE
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { ltms } from "../src/events/ltms.js";
 import { lteSpyGames, spyGamesStates } from "../src/events/spygames.js";
-import { athenaChallengeSchedules, athenaPlayerPerks, athenaSeason } from "../src/gamedata/athena.js";
+import { athenaChallengeBundles, athenaChallengeSchedules, athenaPlayerPerks, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { athenaQuestLogin } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { challengeSeasonBegin, configureChallenges, eventPlan } from "../src/profiles/challenges.js";
 import { grant } from "../src/profiles/progress.js";
+import { buyBattlePass } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { findOffer } from "../src/store/catalog.js";
@@ -194,4 +196,86 @@ test("12.30's Campaign_Event_Currency quest rewards are Adventure Tickets; 12.21
     grant(session, "AccountResource:Campaign_Event_Currency", 40);
     assert.equal(held(session, "AccountResource:eventcurrency_adventure"), 0);
   });
+});
+
+// Core-Backend #566: Deadpool's Week 7 after Week 6. 12.30 gives QuestBundle_S12_Donut_W7 by date (DaysSinceEventStart 42,
+// 12.21's 46), its quest at DaysFromEventStart 46; Week 6's last quest gives only the hidden W7_Dummy. The days are the
+// season's clock, the calendar's seasonBegin the Deadpool screen counts its weeks from, which the admin's weekly settings move.
+const athenaHeld = (session, templateId) => Object.values(session.profile("athena").profile.items).find((item) => lower(item.templateId) === lower(templateId));
+const athenaQuestState = (session, questId) => athenaHeld(session, `Quest:${questId}`)?.attributes.quest_state;
+const finishQuest = (session, questId) => advanceAthenaObjectives(session, getAthenaQuest(questId).objectives.map(({ name, count }) => ({ statName: name, count })));
+const finishDeadpoolWeek = (session, week) => {
+  finishQuest(session, `quest_s12_donut_w${week}_a`);
+  finishQuest(session, `quest_s12_donut_w${week}_b`);
+};
+const withChallengeSettings = (settings, run) => {
+  configureChallenges(settings);
+  try {
+    return run();
+  } finally {
+    configureChallenges(undefined);
+  }
+};
+const withDeadpool = (run) => withSession(v1230, (session) => {
+  athenaQuestLogin(session);
+  buyBattlePass(session, seasonRewardFunctions());
+  athenaQuestLogin(session);
+  return run(session);
+});
+
+test("12.30's Deadpool Week 7 comes by date (day 42), its quest on day 46; Week 6's last quest gives only the hidden dummy", () => {
+  inBuild(v1230, () => {
+    const entries = Object.fromEntries(athenaChallengeSchedules().season12_donut_schedule.bundles.map((entry) => [entry.bundle, entry]));
+    assert.deepEqual([entries.questbundle_s12_donut_w7.unlockType, entries.questbundle_s12_donut_w7.unlockValue], ["DaysSinceEventStart", 42]);
+    assert.equal(entries.questbundle_s12_donut_w7_dummy.unlockType, "Manually");
+    assert.deepEqual(getAthenaQuest("quest_s12_donut_w6_b").rewards.map(({ templateId }) => lower(templateId)), ["challengebundle:questbundle_s12_donut_w7_dummy"]);
+    assert.deepEqual(athenaChallengeBundles().questbundle_s12_donut_w7.quests.map(({ unlockType, unlockValue }) => [unlockType, unlockValue]), [["DaysFromEventStart", 46]]);
+  });
+  inBuild(v1221, () => {
+    const week7 = athenaChallengeSchedules().season12_donut_schedule.bundles.find((entry) => entry.bundle === "questbundle_s12_donut_w7");
+    assert.equal(week7.unlockValue, 46, "12.21's Week 7 is day 46");
+  });
+});
+
+test("12.30's Deadpool on the original dates: Week 7 waits for day 42 and its quest for day 46, then comes at the quest login", () => {
+  withDeadpool((session) => {
+    onReplay("2020-03-31T12:00:00Z", () => {
+      for (let week = 1; week <= 6; week++) {
+        athenaQuestLogin(session);
+        finishDeadpoolWeek(session, week);
+      }
+      athenaQuestLogin(session);
+      assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7_dummy"), "Week 6's last quest gives the dummy");
+      assert.equal(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7"), undefined, "day 40, 12.30's release");
+    });
+    onReplay("2020-04-02T12:00:00Z", () => {
+      athenaQuestLogin(session);
+      assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7"), "day 42");
+      assert.equal(athenaQuestState(session, "quest_s12_donut_w7_a"), undefined, "its quest is day 46's");
+    });
+    onReplay("2020-04-06T12:00:00Z", () => {
+      athenaQuestLogin(session);
+      assert.equal(athenaQuestState(session, "quest_s12_donut_w7_a"), "Active");
+    });
+  });
+});
+
+test("12.30's Deadpool with the weeks unlocked: Week 7 and its quest come on the season's clock, then Week 7 gives Week 8", () => {
+  const settings = { challengeUnlock: { season12: { mode: "manual", manualWeeks: 10, weeksAvailable: 10 } } };
+  withChallengeSettings(settings, () => withDeadpool((session) => {
+    const now = new Date();
+    const seasonDays = Math.floor((now.getTime() - Date.parse(challengeSeasonBegin(now))) / 86400000);
+    assert.ok(seasonDays >= 46, `the client's season clock stands on day ${seasonDays}`);
+    assert.ok(eventPlan("season12_donut_schedule", now, settings).parts.every((part) => part.unlocked));
+    for (let week = 1; week <= 6; week++) {
+      athenaQuestLogin(session);
+      finishDeadpoolWeek(session, week);
+    }
+    athenaQuestLogin(session);
+    assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7"), "the Deadpool screen's Week 7 is held");
+    assert.equal(athenaQuestState(session, "quest_s12_donut_w7_a"), "Active");
+    finishDeadpoolWeek(session, 7);
+    assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w8"), "Week 7's last quest gives Week 8");
+    assert.ok(athenaHeld(session, "AthenaCharacter:cid_705_athena_commando_m_donut"), "Week 7's reward, the Deadpool outfit");
+  }));
 });

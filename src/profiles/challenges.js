@@ -4,6 +4,7 @@ import { athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, getAthe
 import { log } from "../log.js";
 import { seasonHistoryStart, seasonMoment } from "../store/itemshop.js";
 import { eventDaysOf } from "../events/fourteendays.js";
+import { lobbySeason12, season12 } from "../events/events.js";
 import { season12ReleaseDays } from "../events/season12.js";
 import { giveGiftBox } from "./giftboxes.js";
 import { findItem } from "./items.js";
@@ -209,7 +210,7 @@ export function eventPlan(scheduleId, now = new Date(), settingsValue = settings
   const schedule = (athenaChallengeSchedules() ?? {})[id];
   const settings = eventChallengeUnlock(id, settingsValue);
   if (!schedule) return { schedule: id, eventName: null, ...settings, parts: [] };
-  const { days, epoch } = replayDays(now);
+  const { days, epoch } = seasonClocked(schedule.eventName) ? seasonClockDays(now, settingsValue) : replayDays(now);
   const parts = eventParts(schedule).map((entry, index) => {
     const dated = bySeasonDays(entry);
     const unlocked = !dated || (settings.mode === "manual" ? index < settings.manualParts : days >= entry.unlockValue);
@@ -218,6 +219,27 @@ export function eventPlan(scheduleId, now = new Date(), settingsValue = settings
   });
   return { schedule: id, eventName: schedule.eventName, category: schedule.category ?? null, ...settings, parts };
 }
+// Season 12's own event (events/season12.js: EventFlag.Season12, 12.21's EventFlag.LobbySeason12), the CalendarEventTag of
+// Season12_Donut_Schedule (Deadpool) and BundleSchedule_Styles_Paperdoll (Maya), runs on the season's clock: the client counts
+// the Deadpool weeks from the calendar's seasonBegin (12.10's UDonutChallengeScreen 0x4C29B30 lists DonutBundles up to
+// FloorToInt(days since SeasonBegin / 7), 0x1871190), and Epic's calendar ran the event from the season's first day. So its
+// DaysSinceEventStart bundles (eventPlan) and DaysFromEventStart quests (dayUnlocked) count the days since the seasonBegin
+// Core sends (weekPlan's begin), which the admin's weekly settings move. On the original dates that is the replay's day
+// (replayDays, at least the build's release day), as before. Core-Backend #566: 12.30 (CL-12624643) gives
+// QuestBundle_S12_Donut_W7 by date (DaysSinceEventStart 42; 12.00 to 12.21: 46), its Quest_S12_Donut_W7_A at
+// DaysFromEventStart 46, and Quest_S12_Donut_W6_B only the hidden QuestBundle_S12_Donut_W7_Dummy; with the weeks unlocked
+// (manual) the Deadpool screen read "Week 7" while Week 7 waited for the replay's day 42, 2 days past 12.30's release day 40.
+const seasonClocked = (eventName) => [season12, lobbySeason12].some((flag) => flag.toLowerCase() === String(eventName ?? "").toLowerCase());
+function seasonClockDays(now, settingsValue = settingsProvider()) {
+  const epoch = weekPlan(now, settingsValue).begin;
+  return { days: Math.max(0, Math.floor((now.getTime() - Date.parse(epoch)) / dayMs)), epoch };
+}
+// The days an event schedule's event has had (events/fourteendays.js eventDaysOf; null while the build doesn't serve it).
+const eventDaysOn = (eventName, now) => {
+  const days = eventDaysOf(eventName, now);
+  return days !== null && seasonClocked(eventName) ? seasonClockDays(now).days : days;
+};
+
 // The season's weekly schedule's weeks (Season3_Challenge_Schedule: the one unlocking by days), Week 1 first: each
 // DaysSinceEventStart entry is a week, and the entries given with the schedule (OnScheduleGranted) are Week 1 together.
 // Season 3's has one such entry, S3_Week1_QuestBundle. Season 4's (4.0, CL-4039451) has three: QuestBundle_S4_Cumulative
@@ -319,7 +341,7 @@ export function previewPlan(draft, now = new Date(), settingsValue = settingsPro
 // (events/fourteendays.js eventDaysOf), at the first quest login after, and stay given; 7.20's QuestBundle_WinterDeimos (the
 // Ice Storm Challenges: two more each day for five days) the same. No other build's data has one.
 const dayUnlocked = ({ unlockType, unlockValue }, eventName, now) => unlockType === "DaysFromEventStart"
-  && (eventDaysOf(eventName, now) ?? -1) >= unlockValue;
+  && (eventDaysOn(eventName, now) ?? -1) >= unlockValue;
 // 10.00's (CL-7704164) Missions (Season10_Mission_Schedule's MissionBundle_S10_*): a quest of the bundle comes once
 // UnlockValue of its quests are done (ChallengesCompletedToUnlock: MissionBundle_S10_01A's fourth at one, its fifth at two),
 // or once the bundle has levelled up UnlockValue times (BundleLevelup: the prestige quests). bundleItem is the held
