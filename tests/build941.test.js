@@ -23,7 +23,7 @@ import { dataBuild } from "../src/gamedata/read.js";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, grantAthenaQuest, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
 import { addBookXp, buildOfSeason, buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -339,5 +339,31 @@ test("9.41: Bunker Jonesy's and Sentinel's challenges cleaned up before #1115 co
     assert.ok(rooster.attributes.grantedquestinstanceids.includes(stageId));
     assert.equal(itemsOf(session, "AthenaBackpack:bid_261_rooster").length, 1);
     assert.deepEqual(profile.coreCleanedUpSchedules, []);
+  });
+});
+
+// CoreV2 #1114: "Search a chest, use a vending machine, and a campfire in a single match" (week 7) held one objective done
+// from before, which the gameserver's quest manager then skipped in every match, so no match reached 3 of 3 and it stayed
+// at 1/3. A single-match challenge keeps progress only from the save that completes it, and one left with progress is
+// cleared at the quest login.
+test("9.41: a single-match challenge counts only an update that completes it, and kept progress is cleared at the quest login", () => {
+  withSession941("singlematch941", (session) => {
+    const questId = "quest_br_interact_chest_vendingmachine_campfire_singlematch";
+    assert.equal(getAthenaQuest(questId).singleMatch, true);
+    const tracker = session.profile("athena");
+    const itemId = grantAthenaQuest(tracker, questId);
+    const item = () => tracker.profile.items[itemId];
+    const chest = "battlepass_interact_athena_chest_vend_camp_single_match_chest";
+    // A match's partial progress is left out.
+    advanceAthenaObjectives(session, [{ statName: chest, count: 1 }, { statName: "s9_ot_damage_athena_player_smg", count: 57 }]);
+    assert.equal(item().attributes[`completion_${chest}`], 0);
+    // What the reporter's profile held: the chest done, the quest Active. The quest login clears it.
+    tracker.setItemAttribute(itemId, `completion_${chest}`, 1);
+    athenaQuestLogin(session);
+    assert.equal(item().attributes.quest_state, "Active");
+    assert.equal(item().attributes[`completion_${chest}`], 0);
+    // The match that does all three completes it.
+    advanceAthenaObjectives(session, [{ statName: chest, count: 2 }, { statName: "interact_athena_vendingmachine", count: 1 }, { statName: "HEAL_PLAYER_HEALTH_ANYCAMPFIRE", count: 1 }]);
+    assert.notEqual(item()?.attributes.quest_state ?? "Claimed", "Active");
   });
 });

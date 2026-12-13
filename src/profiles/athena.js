@@ -1816,17 +1816,42 @@ export function recordMatchProgress(session, playlistId, { place, kills, squadFr
   }
 }
 
+// A single-match challenge (singleMatch) keeps a match's progress only when the match completes it: the server's quest
+// manager clears the rest before its progress is saved (UFortQuestManager::UpdateStatsForSingleMatchQuests, 3.0 0xED1EC0,
+// which counts only the match's own pending counts), so its objectives are all 0 until it completes. Progress kept
+// short of that fills an objective that the next match's quest manager then skips as done, and the match can't reach
+// the count the quest needs: CoreV2 #1114's 9.41 "Search a chest, use a vending machine, and a campfire in a single
+// match" stayed at 1/3, held back at 2 of 3 in every match. 🟡 Core keeps that state from arising: an UpdateQuests that
+// leaves one incomplete is left out (CoreV2's gameserver sends a single-match challenge's progress only in the save that
+// completes it), and one found with progress is cleared at the quest login (settleSingleMatchChallenges).
+function incompleteSingleMatch(quest, updates) {
+  if (!quest.singleMatch) return false;
+  const counts = new Map();
+  for (const { statName, count } of updates) {
+    if (typeof statName === "string" && Number.isInteger(count) && count > 0) counts.set(statName.toLowerCase(), (counts.get(statName.toLowerCase()) ?? 0) + count);
+  }
+  const done = quest.objectives.filter((objective) => (counts.get(objective.name) ?? 0) >= objective.count).length;
+  return done < (quest.objectiveCompletionCount ?? quest.objectives.length);
+}
+
 // UpdateQuests (and EndBattleRoyaleGame's Advance) from the gameserver: [{statName, count}], statName an objective's
 // BackendName.
 export function advanceAthenaObjectives(session, updates) {
-  for (const { statName, count } of Array.isArray(updates) ? updates : []) {
+  const list = Array.isArray(updates) ? updates : [];
+  const leftOut = new Set();
+  for (const { statName, count } of list) {
     if (typeof statName !== "string" || !Number.isInteger(count) || count <= 0) continue;
     let held = false;
-    for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
+    for (const { itemId, item, quest } of activeQuests(session.profile("athena"))) {
       const objective = quest.objectives.find((candidate) => candidate.name === statName.toLowerCase());
       if (!objective) continue;
       held = true;
       if (countedFromResults(objective.stat)) continue;
+      if (incompleteSingleMatch(quest, list)) {
+        if (!leftOut.has(itemId)) log("Battle Royale", `${session.accountId}: ${questIdOf(item)} is a single-match challenge this update doesn't complete, its progress is left out`);
+        leftOut.add(itemId);
+        continue;
+      }
       if (session.profile("athena").profile.items[itemId]?.attributes.quest_state === "Active") addProgress(session, itemId, objective, count);
     }
     // The server's quest manager only sends objectives of quests its copy of the profile has open, so one no open
@@ -2142,6 +2167,19 @@ function settleFinishedChallenges(session) {
   }
 }
 
+// An open single-match challenge holds no progress (incompleteSingleMatch): what one holds was kept short of completing
+// it, and its objectives are cleared at the quest login so the next match can count them all (CoreV2 #1114).
+function settleSingleMatchChallenges(session) {
+  const tracker = session.profile("athena");
+  for (const { itemId, item, quest } of activeQuests(tracker)) {
+    if (!quest.singleMatch) continue;
+    const kept = quest.objectives.filter((objective) => (item.attributes[`completion_${objective.name}`] ?? 0) > 0);
+    if (!kept.length) continue;
+    for (const objective of kept) tracker.setItemAttribute(itemId, `completion_${objective.name}`, 0);
+    log("Battle Royale", `${session.accountId}: ${questIdOf(item)} is a single-match challenge that kept progress short of completing, cleared`);
+  }
+}
+
 // Chapter 2's hidden map discovery quests (profiles/mapdiscovery.js).
 function settleMapDiscoveryQuests(session) {
   for (const { questId, carried } of settleMapDiscovery(session, grantAthenaQuest)) {
@@ -2160,6 +2198,7 @@ export function athenaQuestLogin(session) {
   settleChallengeSchedules(session, seasonFunctions);
   settleMapDiscoveryQuests(session);
   settleFinishedChallenges(session);
+  settleSingleMatchChallenges(session);
   settleBrokenChallenges(session);
   settleLevelObjectives(session);
   settleHiddenTokens(session);
