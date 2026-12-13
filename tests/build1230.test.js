@@ -19,11 +19,13 @@ import { ltms } from "../src/events/ltms.js";
 import { lteSpyGames, spyGamesStates } from "../src/events/spygames.js";
 import { athenaChallengeSchedules, athenaPlayerPerks, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
+import { athenaQuestLogin } from "../src/profiles/athena.js";
 import { grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { findOffer } from "../src/store/catalog.js";
 import { configureItemShop } from "../src/store/itemshop.js";
+import { clientCommands } from "../src/services/mcp/commands/index.js";
 import { dungeonsReward } from "../src/world/dungeons.js";
 
 // Fortnite 12.30 (CL-12624643, Update v12.30, 31 March 2020), Chapter 2 Season 2's last Spy Games build before 12.40, on its own
@@ -135,6 +137,26 @@ const withSession = (build, run) => {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 };
+
+// Core-Backend #565: leaving Maya's screen, 12.30's client sends her colour pick as the FLinearColor's raw bits
+// ("%08X%08X%08X%08X", 0xFFFF800923337EC0), 32 digits where 12.00 to 12.21 send an FColor's 8; both are kept.
+test("12.30's Maya: SetRewardGraphConfig keeps the 32-digit RichColor entry; 12.21's 8-digit one still passes", () => {
+  const defaults = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"].map((tier) => `ERG.Node.Tier${tier}.0`);
+  const pickState = (build, colour) => withSession(build, (session) => {
+    athenaQuestLogin(session);
+    const run = (command, body) => clientCommands[command]({ req: { body }, session, profileId: "athena" });
+    const graph = () => Object.entries(session.profile("athena").profile.items)
+      .find(([, item]) => item.templateId.toLowerCase() === "athenarewardgraph:s12_heroselections");
+    const state = [...defaults, `Cosmetics.Variant.Channel.RichColor:${colour}`];
+    run("SetRewardGraphConfig", { state, rewardGraphId: graph()[0] });
+    assert.deepEqual(graph()[1].attributes.player_state, state);
+    assert.throws(() => run("SetRewardGraphConfig", { state: [...defaults, `Cosmetics.Variant.Channel.RichColor:${colour}0`], rewardGraphId: graph()[0] }),
+      /isn't a node/);
+  });
+  pickState(v1230, "3F8000003E4CCCCD000000003F800000");
+  pickState(v1230, "00000000000000000000000000000000");
+  pickState(v1221, "FF8000FF");
+});
 
 test("12.30's Dungeons from 3 April 2020: EventFlag.Starlight, the Pirate Llama for 500 Adventure Tickets, the 5-power rewards pack", () => {
   assert.equal(dungeons2020From, "2020-04-03T00:00:00.000Z");

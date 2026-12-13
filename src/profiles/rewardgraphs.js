@@ -202,7 +202,8 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
 // in the client sends them for Maya, so the service set the item's active styles from the state. 🟡 That last step is
 // read from the client's flow, not from Epic's service. A node's style must be owned (each node is bRequiredOwnership: the
 // tier's .0 node is the outfit's default style, the others come from UnlockRewardNode with the tier's key) to be set or
-// kept; the colour entries are kept in player_state only (Maya has no colour channel).
+// kept; the colour entries are kept in player_state only (🟡 her RichColor channel isn't in Core's variant data, so it isn't
+// set on the outfit).
 // The screen lets the player try on a style not opened yet, and the leave (12.21 CL-12353830, IDB
 // 0xFFFF8009623D6D40, called by 0xFFFF8009623DF300 with no ownership test either) lists that tried-on node with the rest,
 // then reloads the picks from the outfit's styles, dropping the try-on. 🟡 So Epic's service can't have refused the whole
@@ -212,6 +213,11 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
 // 0x7FF6935C5B70 lists the picked nodes with no ownership test, so a player without the Battle Pass leaving it sends the
 // ten .0 nodes (CoreV2 #1002, "ERG.Node.Tier01.0's style Color.014 isn't owned"). A default style needs no unlock, so it
 // passes without the outfit; the picks are kept in player_state and set no styles (she comes with the defaults).
+// The colour entry is "Cosmetics.Variant.Channel.RichColor:<hex>" (CID_695's FortCosmeticRichColorVariant, the
+// Cosmetics.Variant.Property.RichColor tag). Up to 12.21 the hex is an FColor's 8 digits; 12.30 (CL-12624643) sends the
+// FLinearColor's four floats as raw bits, "%08X%08X%08X%08X" (R G B A, 32 digits): the leave at 0xFFFF800923337EC0 and
+// UFortCosmeticRichColorVariant's own "RichColor.%s" at 0xFFFF800920BDC180 (Core-Backend #565, refused as "isn't a node").
+const colourEntry = /^[^:]+:(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{32})$/;
 const maxStateEntries = 64;
 export function setRewardGraphConfig(session, graphItemId, state) {
   if (!Array.isArray(state) || state.length > maxStateEntries || !state.every((entry) => typeof entry === "string" && entry.length <= 256)) {
@@ -227,7 +233,7 @@ export function setRewardGraphConfig(session, graphItemId, state) {
   for (const entry of state) {
     const node = graph.nodes.find((candidate) => candidate.node.toLowerCase() === entry.toLowerCase());
     if (!node) {
-      if (!/^[^:]+:[0-9A-Fa-f]{8}$/.test(entry)) {
+      if (!colourEntry.test(entry)) {
         throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `${entry} isn't a node of ${item.templateId}`, [entry]);
       }
       kept.push(entry);
