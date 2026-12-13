@@ -64,6 +64,37 @@ test("the Store tab sells four V-Bucks packs from 1.8, each priced by the catalo
   }
 });
 
+// Core-Backend #548: MrPodge6's 12.10 screenshot of the 1,000 pack's details panel (title as heading, description below).
+test("from Season 12 the V-Bucks packs carry Epic's title and description; earlier builds keep theirs", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "PackText");
+    const client = await clientToken(backend.port);
+    const epic = (total) => [`${total} V-Bucks`, `Buy ${total} Fortnite V-Bucks that can be spent in Battle Royale, Creative, and Save the World modes. `
+      + "All V-Bucks purchased on the Epic Games Store are not redeemable or usable on PlayStation®, or Nintendo Switch™."];
+    for (const build of ["Release-12.10-CL-11883027", "Release-12.21-CL-12353830"]) {
+      const userAgent = `game=Fortnite, engine=UE4, build=++Fortnite+${build}`;
+      const packs = currencyOf(await catalog(backend.port, player.token, userAgent)).catalogEntries
+        .filter((offer) => offer.offerId.startsWith("core_mtx_"));
+      assert.deepEqual(packs.map((offer) => [offer.title, offer.description]),
+        [epic("1,000"), epic("2,800"), epic("7,500"), epic("13,500")], build);
+      assert.ok(packs.every((offer) => offer.shortDescription === ""), build);
+      // The catalog service names them the same.
+      const ids = packs.map((offer) => offer.appStoreId[1]);
+      const priced = (await as(backend.port, `/catalog/api/shared/bulk/offers?${ids.map((id) => `id=${id}`).join("&")}`, client, userAgent)).body;
+      assert.deepEqual(Object.values(priced).map((offer) => [offer.title, offer.longDescription]), [epic("1,000"), epic("2,800"), epic("7,500"), epic("13,500")], build);
+    }
+    // Before Season 12 (and for the starter packs) nothing changes.
+    const older = currencyOf(await catalog(backend.port, player.token, "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.20-CL-10297577")).catalogEntries;
+    assert.deepEqual(older.filter((offer) => offer.offerId.startsWith("core_mtx_")).map((offer) => [offer.title, offer.description]).slice(0, 2),
+      [["Fortnite - 1,000 V-Bucks", "1,000 V-Bucks"], ["Fortnite - 2,500 (+300 Bonus) V-Bucks", "2,800 V-Bucks"]]);
+    const s3 = currencyOf(await catalog(backend.port, player.token)).catalogEntries;
+    assert.equal(s3.find((offer) => offer.offerId === "core_starter_br_s3").title, "Battle Royale Starter Pack");
+  } finally {
+    backend.close();
+  }
+});
+
 // Core-Backend #239: the client's catalog service asks with the game's client_credentials token, which names no account
 // (FOnlineCatalogServiceMcp queues its requests per client). Answered with {}, the packs had no price and the Store tab
 // listed none, on every build from 1.8.

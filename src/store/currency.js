@@ -89,6 +89,24 @@ const pack = (total, bonus, price) => ({
   grants: [{ templateId: "Currency:MtxPurchased", quantity: total - bonus }, { templateId: "Currency:MtxPurchaseBonus", quantity: bonus }]
     .filter(({ quantity }) => quantity > 0)
 });
+// A V-Bucks pack's own text (Core-Backend #548). The Store tab's details panel (StoreMain_OfferDetails, UFortRealMoneyOfferDetails)
+// shows the offer's name (GetName: the catalog entry's title) as its heading and its description below; the pack's display asset
+// (DA_MtxPack<total>, FortMtxOfferData) has only art and colours (12.30's paks), so Epic's text was the catalog's. MrPodge6's 12.10
+// screenshot of the 1,000 pack reads "1,000 V-BUCKS" (the panel's all-caps) over the description below, word for word.
+// 🟡 The other packs' text is the 1,000 pack's with their total (Epic's store pages name the packs "2,800 V-Bucks", "13,500 V-Bucks"
+// by their total, bonus included); no screenshot of theirs. 🟡 Only from Season 12, the screenshot's: the text names Creative
+// (Season 7 on) and the Epic Games Store, and Epic's wording for earlier seasons isn't recorded, so they keep Core's own text.
+const vbucksPackTextSeason = 12;
+const isVbucksPack = (offer) => offer.offerId === `core_mtx_${offer.metaInfo?.MtxQuantity}`;
+function packText(offer) {
+  if (!isVbucksPack(offer) || seasonNumber() < vbucksPackTextSeason) return { title: offer.title, description: offer.description };
+  const total = Number(offer.metaInfo.MtxQuantity).toLocaleString("en-US");
+  return {
+    title: `${total} V-Bucks`,
+    description: `Buy ${total} Fortnite V-Bucks that can be spent in Battle Royale, Creative, and Save the World modes. All V-Bucks `
+      + "purchased on the Epic Games Store are not redeemable or usable on PlayStation®, or Nintendo Switch™."
+  };
+}
 const starterPack = {
   ...pack(600, 100, 499),
   offerId: "core_starter_br_s3",
@@ -833,13 +851,14 @@ const shortDescriptionOf = (offer) => offer.shortDescription
   ?? (offer.cosmetics && !offer.displayAssetDetails && hasStandaloneStorefront() ? packDescription(offer) : "");
 
 function catalogEntry(offer, accountId) {
+  const { title, description } = packText(offer);
   return {
     offerId: offer.offerId,
     devName: offer.title,
     templateId: "",
-    title: offer.title,
+    title,
     shortDescription: shortDescriptionOf(offer),
-    description: offer.description,
+    description,
     currencyType: "RealMoney",
     currencySubType: "",
     price: 0,
@@ -854,12 +873,13 @@ function catalogEntry(offer, accountId) {
 
 // The catalog service's offer for an app store id (QueryOffersById's answer).
 export function catalogServiceOffer(appStoreId, { offer }) {
+  const { title, description } = packText(offer);
   return {
     id: appStoreId,
     namespace: "fn",
-    title: offer.title,
-    description: offer.description,
-    longDescription: offer.description,
+    title,
+    description,
+    longDescription: description,
     technicalDetails: "",
     currencyCode: offer.currencyCode,
     price: offer.price,
