@@ -339,6 +339,28 @@ test("12.30 presence subscription settings answer and keep the account's own bro
   }
 });
 
+// 12.30's BroadcastSubscription: POST .../subscriptions/broadcast is the account's own request, not a subscription to an
+// account called "broadcast" (it answered account_not_found), and leaves the account's subscriptions as they were.
+test("12.30 broadcast subscription is accepted for the account's own id and subscribes to nobody", async () => {
+  const backend = await startBackend();
+  try {
+    const { port } = backend;
+    const [one, two] = await Promise.all(["BroadOne", "BroadTwo"].map((name) => userLogin(port, name)));
+    const subs = `/presence/api/v1/_/${one.accountId}/subscriptions`;
+    const broadcast = `/presence/api/v1/Fortnite/${one.accountId}/subscriptions/broadcast`;
+    assert.equal((await post(port, `${subs}/${two.accountId}`, one.token)).status, 204);
+    assert.equal((await post(port, broadcast, one.token)).status, 204);
+    assert.equal((await post(port, broadcast, two.token)).status, 403);
+    assert.equal((await post(port, broadcast)).status, 401);
+    assert.deepEqual((await get(port, subs, one.token)).body, [{ account_id: two.accountId }]);
+    // Turned off in the settings, the request still succeeds.
+    await put(port, `/presence/api/v1/_/${one.accountId}/settings/subscriptions`, one.token, { broadcast: { enabled: false } });
+    assert.equal((await post(port, broadcast, one.token)).status, 204);
+  } finally {
+    backend.close();
+  }
+});
+
 // 12.x's interactions service (FOnlineInteractionsMcp QueryLastInteractions, GET /api/v1/<namespace>/get): the player's
 // matches played together, each from the player's side.
 test("12.x last interactions are the token's account's matches played together", async () => {

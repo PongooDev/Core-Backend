@@ -257,6 +257,17 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     friends.nudge(req.params.accountId, req.other.id);
     res.status(204).end();
   });
+  // BroadcastSubscription (12.30): POST /presence/api/v1/<namespace>/<id>/subscriptions/broadcast (BroadcastSubscriptionUrl;
+  // 12.30 FOnlinePresenceMcp 0x...91F1C5ED0, no body), sent by UAthenaUIStateWidget_Frontend::FlowStep_NotifyInterestedUsers
+  // (0x...923104880) when the player's NotifyUsersWhenPlaying is on: it asks the service to tell the player's subscribers
+  // that they are playing. The completion (0x...91F1C67B0) reads only success; the subscriptions/:otherId route below
+  // took "broadcast" for an account and answered account_not_found ("MCP: Broadcast Subscription request failed", 12.30
+  // client logs of CoreV2 #1116/#1120). Turned off in the subscription settings, nothing is broadcast; the reply is the
+  // same. 🟡 The subscribers aren't notified: the client has no notification type for it (only SUBSCRIBE, UNSUBSCRIBE and
+  // SETTINGS_UPDATE), so its payload isn't known.
+  router.post(`${presence}/subscriptions/broadcast`, requireAuth(tokens), requireOwnAccount, (req, res) => {
+    res.status(204).end();
+  });
   router.route(`${presence}/subscriptions/:otherId`)
     .post(requireAuth(tokens), requireOwnAccount, subscriptionTarget, (req, res) => {
       friends.subscribe(req.params.accountId, req.other.id);
