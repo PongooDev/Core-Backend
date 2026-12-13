@@ -25,6 +25,7 @@ import { grant } from "../src/profiles/progress.js";
 import { buyBattlePass } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { applyVariantUpdates } from "../src/profiles/variants.js";
 import { findOffer } from "../src/store/catalog.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { clientCommands } from "../src/services/mcp/commands/index.js";
@@ -158,6 +159,44 @@ test("12.30's Maya: SetRewardGraphConfig keeps the 32-digit RichColor entry; 12.
   pickState(v1230, "3F8000003E4CCCCD000000003F800000");
   pickState(v1230, "00000000000000000000000000000000");
   pickState(v1221, "FF8000FF");
+});
+
+// Area DN (accuracy, for #565): the colour is also Maya's RichColor style on her item, "RichColor.<hex>", which 12.30's item
+// reader (0xFFFF80092027A3E0) turns into the channel's CustomData for the locker, the screen's reload and the match; the
+// locker's save sends it back with owned [] (0xFFFF8009231429F0), which is taken.
+test("Maya's colour pick is her outfit's RichColor style on 12.30 (32 digits) and 12.21 (8), and the locker keeps it", () => {
+  const mayaId = "athenacharacter:cid_695_athena_commando_f_desertopscamo";
+  const defaults = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"].map((tier) => `ERG.Node.Tier${tier}.0`);
+  const pick = (build, colour, next, pass = true) => withSession(build, (session) => {
+    athenaQuestLogin(session);
+    if (pass) {
+      buyBattlePass(session, seasonRewardFunctions());
+      athenaQuestLogin(session);
+    }
+    const run = (command, body) => clientCommands[command]({ req: { body }, session, profileId: "athena" });
+    const items = () => Object.entries(session.profile("athena").profile.items);
+    const graphId = items().find(([, item]) => item.templateId.toLowerCase() === "athenarewardgraph:s12_heroselections")[0];
+    const maya = () => items().find(([, item]) => item.templateId.toLowerCase() === mayaId);
+    const richColor = () => maya()?.[1].attributes.variants?.find((entry) => entry.channel === "RichColor");
+    run("SetRewardGraphConfig", { state: [...defaults, `Cosmetics.Variant.Channel.RichColor:${colour}`], rewardGraphId: graphId });
+    if (!pass) {
+      assert.equal(maya(), undefined, "no Maya without the pass: the colour stays in player_state");
+      return;
+    }
+    assert.deepEqual(richColor(), { channel: "RichColor", active: `RichColor.${colour}`, owned: [`RichColor.${colour}`] });
+    assert.ok(maya()[1].attributes.variants.some((entry) => entry.channel === "Hair"), "her other styles stay");
+    run("SetRewardGraphConfig", { state: [...defaults, `Cosmetics.Variant.Channel.RichColor:${next}`], rewardGraphId: graphId });
+    assert.equal(richColor().active, `RichColor.${next}`, "a new pick replaces the colour");
+    run("SetRewardGraphConfig", { state: defaults, rewardGraphId: graphId });
+    assert.equal(richColor().active, `RichColor.${next}`, "a save without a colour keeps it");
+    applyVariantUpdates(session, maya()[0], [{ channel: "RichColor", active: `RichColor.${colour}`, owned: [] }]);
+    assert.equal(richColor().active, `RichColor.${colour}`, "the locker's variantUpdates set it");
+    applyVariantUpdates(session, maya()[0], [{ channel: "RichColor", active: "RichColor.nope", owned: [] }]);
+    assert.equal(richColor().active, `RichColor.${colour}`, "not a colour: kept");
+  });
+  pick(v1230, "3F8000003E4CCCCD000000003F800000", "000000003F8000003F8000003F800000");
+  pick(v1221, "FF8000FF", "00FF00FF");
+  pick(v1230, "3F8000003E4CCCCD000000003F800000", "", false);
 });
 
 test("12.30's Dungeons from 3 April 2020: EventFlag.Starlight, the Pirate Llama for 500 Adventure Tickets, the 5-power rewards pack", () => {

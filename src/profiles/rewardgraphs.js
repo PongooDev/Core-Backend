@@ -3,7 +3,7 @@ import { McpError } from "../errors.js";
 import { athenaRewardGraphs, athenaVariantTokens } from "../gamedata/athena.js";
 import { log } from "../log.js";
 import { giveGiftBox } from "./giftboxes.js";
-import { applyVariantUpdates, defaultVariants, heldItemId, ownsTokenStyle } from "./variants.js";
+import { applyVariantUpdates, defaultVariants, heldItemId, ownsTokenStyle, richColorChannel, setRichColor, styleTag } from "./variants.js";
 
 // The reward graphs (UAthenaRewardEventGraph, Athena/Items/RewardGraph; gamedata/athena.js athenaRewardGraphs), 11.31's
 // (CL-10800459) Winterfest Lodge: 14 presents under the tree (ERG.Node.A.1 to A.11, B.1, C.1, D.1), each opened with a key.
@@ -191,6 +191,18 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
   log("Battle Royale", `${session.accountId} opened ${node.node} of ${item.templateId}`);
 }
 
+// The held cosmetic the graph's nodes style (S12_HeroSelections: Maya, CID_695), by its rewards' variant tokens.
+const graphCosmeticId = (profile, graph, tokenOf) => {
+  for (const node of graph.nodes) {
+    for (const reward of node.rewards) {
+      const token = tokenOf(reward.templateId);
+      const itemId = token && heldItemId(profile, token.cosmetic);
+      if (itemId) return itemId;
+    }
+  }
+  return undefined;
+};
+
 // UFortMcpProfileAthena::SetRewardGraphConfig {state, rewardGraphId} (12.00, CL-11556442; Core-Backend #503): Maya's screen
 // saving the player's picks. On leaving it (12.00 0x7FF6935C5B70) the client lists, for every node whose
 // CosmeticVariantToken's channel and style are the ones picked now, that node's NodeTag ("ERG.Node.Tier01.2"), and for a
@@ -202,8 +214,10 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
 // in the client sends them for Maya, so the service set the item's active styles from the state. 🟡 That last step is
 // read from the client's flow, not from Epic's service. A node's style must be owned (each node is bRequiredOwnership: the
 // tier's .0 node is the outfit's default style, the others come from UnlockRewardNode with the tier's key) to be set or
-// kept; the colour entries are kept in player_state only (🟡 her RichColor channel isn't in Core's variant data, so it isn't
-// set on the outfit).
+// kept. A colour entry on the RichColor channel is also set on the outfit as its RichColor style, "RichColor.<hex>"
+// (profiles/variants.js richColorChannel): the reload, the locker and the match loadout read Maya's colour from the item's
+// variants as they read her other styles (12.30 0xFFFF80092027A3E0: CustomData from the "RichColor." entry), so the
+// service carried it there as it did the node styles. The outfit is the one the graph's tokens style.
 // The screen lets the player try on a style not opened yet, and the leave (12.21 CL-12353830, IDB
 // 0xFFFF8009623D6D40, called by 0xFFFF8009623DF300 with no ownership test either) lists that tried-on node with the rest,
 // then reloads the picks from the outfit's styles, dropping the try-on. 🟡 So Epic's service can't have refused the whole
@@ -230,6 +244,7 @@ export function setRewardGraphConfig(session, graphItemId, state) {
   const picks = new Map();
   const kept = [];
   const skipped = [];
+  const colours = [];
   for (const entry of state) {
     const node = graph.nodes.find((candidate) => candidate.node.toLowerCase() === entry.toLowerCase());
     if (!node) {
@@ -237,6 +252,8 @@ export function setRewardGraphConfig(session, graphItemId, state) {
         throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `${entry} isn't a node of ${item.templateId}`, [entry]);
       }
       kept.push(entry);
+      const [channel, hex] = entry.split(":");
+      if (styleTag(channel) === richColorChannel) colours.push(`${richColorChannel}.${hex}`);
       continue;
     }
     const styles = [];
@@ -261,6 +278,8 @@ export function setRewardGraphConfig(session, graphItemId, state) {
   }
   tracker.setItemAttribute(itemId, "player_state", kept);
   for (const [cosmeticId, updates] of picks) applyVariantUpdates(session, cosmeticId, updates);
+  const outfit = colours.length ? graphCosmeticId(tracker.profile, graph, tokenOf) : undefined;
+  if (outfit) setRichColor(session, outfit, colours.at(-1));
   log("Battle Royale", `${session.accountId} set ${item.templateId}'s picks: ${kept.join(", ") || "none"}`
     + (skipped.length ? ` (not owned, left out: ${skipped.join(", ")})` : ""));
 }

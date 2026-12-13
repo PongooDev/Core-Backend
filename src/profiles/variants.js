@@ -244,7 +244,36 @@ export function grantPanelVariantToken(session, tokenId) {
   return true;
 }
 
+// A RichColor channel's style (12.00 to 12.30, Maya's FortCosmeticRichColorVariant, CID_695: Cosmetics.Variant.Channel.RichColor,
+// its one option Cosmetics.Variant.Property.RichColor, bStartUnlocked false, no token). The profile names it "RichColor.<hex>",
+// the colour after the dot: 12.30's (CL-12624643) athena item reader, 0xFFFF80092027A3E0, takes an active or owned entry
+// starting "RichColor." apart at the dot into the Property.RichColor tag and the FMcpVariantChannelInfo's CustomData (the
+// hex), and UFortCosmeticRichColorVariant::GetJsonWriterData (vtable slot 76, 0xFFFF800920BDC180) and the locker's
+// variantUpdates writer (0xFFFF8009231429F0, called by UAthenaItemSelectorScreenBase::SaveAndExit's save 0xFFFF800922FFA360)
+// write "RichColor.%s" back, the locker's with owned []. 12.21 (CL-12353830) has the same "RichColor." and "RichColor.%s"
+// strings. The hex is kept as the build's client sends it: 8 digits (an FColor) up to 12.21, 32 (FLinearColor's raw bits,
+// "%08X%08X%08X%08X") on 12.30.
+export const richColorChannel = "RichColor";
+const richColorStyle = /^RichColor\.(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{32})$/;
+export const isRichColorStyle = (style) => typeof style === "string" && richColorStyle.test(style);
+
+// The item's RichColor channel set to style ("RichColor.<hex>"), owning it: the colour the player picked on Maya's screen
+// (profiles/rewardgraphs.js setRewardGraphConfig). 🟡 Owned holds the picked colour only: no client data says what Epic's
+// owned list held for a free colour; the reader takes either "RichColor" or "RichColor.<hex>" as Property.RichColor.
+export function setRichColor(session, itemId, style) {
+  const tracker = session.profile("athena");
+  const item = tracker.profile.items[itemId];
+  if (!item || !isRichColorStyle(style)) return;
+  const variants = variantsOf(item);
+  const picked = { channel: richColorChannel, active: style, owned: [style] };
+  const updated = variants.some((entry) => entry.channel === richColorChannel)
+    ? variants.map((entry) => (entry.channel === richColorChannel ? picked : entry)) : [...variants, picked];
+  if (JSON.stringify(updated) !== JSON.stringify(item.attributes.variants)) tracker.setItemAttribute(itemId, "variants", updated);
+}
+
 // EquipBattleRoyaleCustomization's variantUpdates on the slotted item: each channel's active style, when the item owns it.
+// A RichColor channel the item has (a colour picked on Maya's screen) takes any colour, as the locker sends the one it read
+// back with owned [] (see richColorChannel).
 export function applyVariantUpdates(session, itemId, updates) {
   if (!itemId || !Array.isArray(updates) || !updates.length) return;
   const tracker = session.profile("athena");
@@ -254,6 +283,9 @@ export function applyVariantUpdates(session, itemId, updates) {
   if (!variants.length) return;
   const updated = variants.map((entry) => {
     const update = updates.find((candidate) => candidate?.channel === entry.channel);
+    if (update && entry.channel === richColorChannel && isRichColorStyle(update.active)) {
+      return { ...entry, active: update.active, owned: [update.active] };
+    }
     return update && typeof update.active === "string" && entry.owned.includes(update.active) ? { ...entry, active: update.active } : entry;
   });
   if (JSON.stringify(updated) !== JSON.stringify(item.attributes.variants)) tracker.setItemAttribute(itemId, "variants", updated);
