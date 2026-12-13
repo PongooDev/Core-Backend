@@ -20,7 +20,13 @@ import { season9Phase1, season9Phase2 } from "../src/events/talesofbeyond.js";
 import { wargamesFlag } from "../src/events/wargames.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { buildOfSeason } from "../src/profiles/seasons.js";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
+import { addBookXp, buildOfSeason, buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { storefronts } from "../src/store/catalog.js";
 import { weeklyStorefront } from "../src/store/eventstore.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
@@ -237,4 +243,101 @@ test("9.41's event challenge tiles count down to the season's end, not year 9999
   } finally {
     await backend.close();
   }
+});
+
+// CoreV2 #1115: Bunker Jonesy's challenges (Season9_BunkerMan_Schedule, AthenaSeason9's tier 23 reward: 30 and 40
+// Fortbytes) stay once done, as AthenaSeason9's ChallengeSchedulesAlwaysShown lists them; cleaned up, the tab read
+// "Unlocks at Battle Pass Tier 23" past tier 23. One cleaned up before comes back done, paying nothing again.
+const withSession941 = (name, run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-941-"));
+  try {
+    return withConfig({ mode: "auto", seasonStarts: { 9: new Date().toISOString().slice(0, 10) } },
+      () => inBuild(v941, () => run(openSession(createProfileStore(dir), name))));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+const itemsOf = (session, templateId) => Object.entries(session.profile("athena").profile.items)
+  .filter(([, item]) => item.templateId.toLowerCase() === templateId.toLowerCase());
+const stateOf = (session, questId) => itemsOf(session, `Quest:${questId}`)[0]?.[1].attributes.quest_state;
+const bunkerSchedule = "ChallengeBundleSchedule:season9_bunkerman_schedule";
+const bunkerQuests = ["quest_br_s9_bunkerjonesy_collectglyphs_01", "quest_br_s9_bunkerjonesy_collectglyphs_02"];
+const fortbytePass = (session, fortbytes) => {
+  setUpAthena(session);
+  buyBattlePass(session, seasonRewardFunctions());
+  athenaQuestLogin(session);
+  session.profile("athena").addItem("fortbytes", { templateId: "Token:athenafortbyte", attributes: { item_seen: false }, quantity: fortbytes });
+  athenaQuestLogin(session);
+};
+const assertBunkerDone = (session, message) => {
+  assert.equal(itemsOf(session, bunkerSchedule).length, 1, `${message}: the schedule is held`);
+  const [[bundleItemId, bundle]] = itemsOf(session, "ChallengeBundle:questbundle_s9_bunkerman");
+  assert.equal(bundle.attributes.num_quests_completed, 2, message);
+  assert.deepEqual(itemsOf(session, bunkerSchedule)[0][1].attributes.granted_bundles, [bundleItemId], message);
+  for (const questId of bunkerQuests) assert.equal(stateOf(session, questId), "Claimed", `${message}: ${questId}`);
+  for (const id of ["AthenaBackpack:bid_266_bunkerman", "CosmeticVariantToken:vtid_216_bunkerman_1h_pickaxeb"]) assert.equal(itemsOf(session, id).length, 1, `${message}: ${id}`);
+  assert.equal((session.profile("athena").profile.coreCleanedUpSchedules ?? []).includes("season9_bunkerman_schedule"), false, message);
+};
+
+test("9.41: 40 Fortbytes held before tier 23 (bought tiers or Battle Stars) finish Bunker Jonesy's challenges, which stay listed", () => {
+  assert.ok(inBuild(v941, athenaSeason).challengeSchedulesAlwaysShown.map((id) => id.toLowerCase()).includes("season9_bunkerman_schedule"));
+  assert.equal(inBuild(v941, athenaChallengeSchedules).season9_bunkerman_schedule.cleanUpOnBundleCompletion, true);
+  withSession941("bunker941tiers", (session) => {
+    fortbytePass(session, 45);
+    assert.equal(itemsOf(session, bunkerSchedule).length, 0, "before tier 23");
+    buyTiers(session, 25, seasonRewardFunctions());
+    assertBunkerDone(session, "tier 26 bought");
+    athenaQuestLogin(session);
+    assertBunkerDone(session, "the next quest login keeps it");
+  });
+  withSession941("bunker941stars", (session) => {
+    fortbytePass(session, 30);
+    addBookXp(session, 22 * 10, seasonRewardFunctions());
+    assert.equal(session.profile("athena").profile.stats.attributes.book_level, 23);
+    assert.equal(stateOf(session, bunkerQuests[0]), "Claimed", "30 Fortbytes");
+    assert.equal(stateOf(session, bunkerQuests[1]), "Active", "40 waits");
+    session.profile("athena").setQuantity("fortbytes", 40);
+    athenaQuestLogin(session);
+    assertBunkerDone(session, "the 40th Fortbyte");
+  });
+});
+
+test("9.41: Bunker Jonesy's and Sentinel's challenges cleaned up before #1115 come back done at the quest login, nothing paid twice", () => {
+  withSession941("bunker941repair", (session) => {
+    fortbytePass(session, 45);
+    buyTiers(session, 98, seasonRewardFunctions());
+    athenaQuestLogin(session);
+    assert.equal(stateOf(session, "quest_br_s9_rooster_collectglyphs_01_b"), "Claimed", "Sentinel's tier 99 stage");
+    // What the old cleanup left: the schedules, their bundles and quests gone, the cleanup noted.
+    const tracker = session.profile("athena");
+    const { profile } = tracker;
+    const gone = ["season9_bunkerman_schedule"];
+    for (const [itemId, item] of Object.entries(profile.items)) {
+      if (/^(challengebundleschedule:season9_bunkerman_schedule|challengebundle:questbundle_s9_bunkerman|quest:quest_br_s9_bunkerjonesy_)/i.test(item.templateId)) tracker.removeItem(itemId);
+    }
+    profile.coreCleanedUpSchedules = gone;
+    const held = Object.keys(profile.items).length;
+    const boxes = Object.values(session.profile("common_core").profile.items).filter(({ templateId }) => /^giftbox:/i.test(templateId)).length;
+    athenaQuestLogin(session);
+    assertBunkerDone(session, "restored");
+    assert.equal(Object.keys(profile.items).length, held + 4, "the schedule, its bundle and two quests");
+    assert.equal(Object.values(session.profile("common_core").profile.items).filter(({ templateId }) => /^giftbox:/i.test(templateId)).length, boxes, "no gift box");
+    const restored = itemsOf(session, `Quest:${bunkerQuests[1]}`)[0][1].attributes;
+    assert.equal(restored.completion_athena_battlepass_bunkerjonesy_collectglyphs_02, 40);
+    // Sentinel's bundle (Season9_Paid_Schedule) comes back with its tier 99 stage linked to the 10 Fortbytes one.
+    for (const [itemId, item] of Object.entries(profile.items)) {
+      if (/^(challengebundleschedule:season9_paid_schedule|challengebundle:questbundle_s9_(rooster|strawberrypilot)$|quest:quest_br_s9_(rooster|strawberrypilot)_)/i.test(item.templateId)) tracker.removeItem(itemId);
+    }
+    profile.coreCleanedUpSchedules = ["season9_paid_schedule"];
+    athenaQuestLogin(session);
+    const [[firstId, first]] = itemsOf(session, "Quest:quest_br_s9_rooster_collectglyphs_01_a");
+    const [[stageId, stage]] = itemsOf(session, "Quest:quest_br_s9_rooster_collectglyphs_01_b");
+    assert.deepEqual([first.attributes.quest_state, stage.attributes.quest_state], ["Claimed", "Claimed"]);
+    assert.deepEqual([first.attributes.challenge_linked_quest_given, stage.attributes.challenge_linked_quest_parent], [stageId, firstId]);
+    const [[, rooster]] = itemsOf(session, "ChallengeBundle:questbundle_s9_rooster");
+    assert.deepEqual(rooster.attributes.grantedquestinstanceids.length, 3);
+    assert.ok(rooster.attributes.grantedquestinstanceids.includes(stageId));
+    assert.equal(itemsOf(session, "AthenaBackpack:bid_261_rooster").length, 1);
+    assert.deepEqual(profile.coreCleanedUpSchedules, []);
+  });
 });

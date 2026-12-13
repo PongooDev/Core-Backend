@@ -2153,7 +2153,7 @@ export function athenaQuestLogin(session) {
   refreshAthenaDailies(session);
   settleBattlePassDaily(session);
   settleSeasonGrants(session);
-  settleCompletedSchedules(session);
+  settleCompletedSchedules(session, seasonFunctions);
   settleEventSchedules(session);
   settleRewardGraphs(session, winterfestFlagsNow());
   settleStyleSchedules(session, seasonFunctions);

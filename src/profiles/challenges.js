@@ -933,14 +933,81 @@ function bundleDone(tracker, bundleItem) {
     && held.length > 0 && held.every((quest) => ["Completed", "Claimed"].includes(quest.attributes.quest_state));
 }
 
-export function settleCompletedSchedules(session) {
+// CoreV2 #1115: a schedule the season's ChallengeSchedulesAlwaysShown lists stays once done. The challenges tab lists those
+// whether or not the profile holds them, and one the profile doesn't hold reads as not yet given: 9.41's (CL-7609292)
+// Season9_BunkerMan_Schedule, AthenaSeason9's tier 23 reward, showed "Unlocks at Battle Pass Tier 23" and 0% at tier 58
+// once its two Fortbyte challenges (30 and 40 Token:AthenaFortbyte, HasAccumulatedItem) were done and it was cleaned up,
+// which a player already holding 40 Fortbytes at tier 23 hit at the next quest login. Every always-shown schedule with
+// CleanUpOnBundleCompletion is such an outfit's: 7.00's and 7.10's Season7_ProgressiveA_Schedule, 8.20's to 8.51's
+// Season8_Shiny_Schedule and (8.40 on) Season8_Ruin_Schedule, 9.00's to 9.41's Season9_Paid_Schedule (Rox and Sentinel),
+// BunkerMan, BountyHunter, BattleSuit, StormTracker, Masako and (9.30 on) Architect, and 10.00's to 10.40's seven
+// Season10_*_Schedule. 🟡 The service's own cleanup isn't in the client; Core keeps these, as the tab can show them done.
+const alwaysShown = (scheduleId) => (athenaSeason()?.challengeSchedulesAlwaysShown ?? []).some((id) => String(id).toLowerCase() === scheduleId);
+
+// An always-shown schedule cleaned up before #1115 comes back done at the quest login: the schedule, its bundles and their
+// quests (and the stages they led to, Sentinel's tier 99 one) Claimed at their counts, nothing paid again (what they gave
+// is held), and the note of its cleanup goes.
+function restoreShownSchedules(session, athena, now) {
   const schedules = athenaChallengeSchedules() ?? {};
   const tracker = session.profile("athena");
   const { profile } = tracker;
+  for (const scheduleId of profile.coreCleanedUpSchedules ?? []) {
+    const schedule = schedules[scheduleId];
+    if (!schedule?.bundles.length || !alwaysShown(scheduleId) || heldSchedule(profile, scheduleId)) continue;
+    const scheduleItemId = crypto.randomUUID();
+    const granted = [];
+    tracker.addItem(scheduleItemId, {
+      templateId: `ChallengeBundleSchedule:${scheduleId}`,
+      attributes: { unlock_epoch: now.toISOString(), max_level_bonus: 0, level: 1, item_seen: true, xp: 0, favorite: false, granted_bundles: [] },
+      quantity: 1
+    });
+    for (const { bundle: bundleId } of schedule.bundles) {
+      const bundle = athenaChallengeBundles()[bundleId];
+      if (!bundle || heldBundle(profile, bundleId)) continue;
+      const bundleItemId = crypto.randomUUID();
+      const questIds = [];
+      const restore = (questId, parentItemId) => {
+        const quest = getAthenaQuest(questId);
+        if (!quest || heldQuest(profile, questId)) return;
+        const questItemId = athena.grantAthenaQuest(tracker, questId);
+        if (!questItemId) return;
+        for (const objective of quest.objectives) tracker.setItemAttribute(questItemId, `completion_${objective.name}`, objective.count);
+        tracker.setItemAttribute(questItemId, "quest_state", "Claimed");
+        tracker.setItemAttribute(questItemId, "item_seen", true);
+        tracker.setItemAttribute(questItemId, "challenge_bundle_id", bundleItemId);
+        tracker.setItemAttribute(questItemId, "challenge_linked_quest_given", "");
+        tracker.setItemAttribute(questItemId, "challenge_linked_quest_parent", parentItemId ?? "");
+        if (parentItemId) tracker.setItemAttribute(parentItemId, "challenge_linked_quest_given", questItemId);
+        questIds.push(questItemId);
+        for (const { templateId } of quest.rewards ?? []) if (typeOf(templateId) === "quest") restore(idOf(templateId), questItemId);
+      };
+      for (const { quest } of bundle.quests) restore(quest, null);
+      tracker.addItem(bundleItemId, {
+        templateId: `ChallengeBundle:${bundleId}`,
+        attributes: {
+          has_unlock_by_completion: false, num_quests_completed: questIds.length, level: 0, grantedquestinstanceids: questIds, item_seen: true,
+          max_allowed_bundle_level: 0, num_granted_bundle_quests: questIds.length, max_level_bonus: 0,
+          challenge_bundle_schedule_id: scheduleItemId, num_progress_quests_completed: questIds.length, xp: 0, favorite: false
+        },
+        quantity: 1
+      });
+      granted.push(bundleItemId);
+    }
+    tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted);
+    profile.coreCleanedUpSchedules = profile.coreCleanedUpSchedules.filter((id) => id !== scheduleId);
+    log("Battle Royale", `${session.accountId}: ${scheduleId}, cleaned up done, is back done (the challenges tab always shows it, CoreV2 #1115)`);
+  }
+}
+
+export function settleCompletedSchedules(session, athena, now = new Date()) {
+  const schedules = athenaChallengeSchedules() ?? {};
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  restoreShownSchedules(session, athena, now);
   for (const [scheduleItemId, item] of heldOf(profile, "challengebundleschedule")) {
     const scheduleId = idOf(item.templateId);
     const schedule = schedules[scheduleId];
-    if (!schedule?.cleanUpOnBundleCompletion) continue;
+    if (!schedule?.cleanUpOnBundleCompletion || alwaysShown(scheduleId)) continue;
     const bundles = schedule.bundles.map((entry) => heldBundle(profile, entry.bundle));
     if (!bundles.length || !bundles.every((held) => held && bundleDone(tracker, held[1]))) continue;
     let quests = 0;
