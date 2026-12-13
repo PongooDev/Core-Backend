@@ -8,7 +8,8 @@ import { inBuild } from "../src/builds/context.js";
 import { configureEvents, lobbySeason9 } from "../src/events/events.js";
 import { fortbytesDay, sanitizeFortbytes } from "../src/events/fortbytes.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
-import { athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
+import { getAthenaQuest } from "../src/gamedata/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
 import { buyBattlePass, itemSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -127,4 +128,68 @@ test("the Fortbytes are Season 9's: a later season's login puts them aside, and 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+});
+
+// CoreV2 #1119: Quest_BR_S9_Fortbyte_11 ("Completing 6 challenges from Week 1") counts the Acquire of
+// Token:Fortbyte_WeeklyChallengesComplete_Week1, which QuestBundle_S9_Week_001 gives at 6 challenges done.
+test("a Week's Fortbyte counts the week's 6-challenge token even when the week was done before the Fortbyte was held", () => {
+  const weekQuest = /^quest:quest_br_s9_fortbyte_11$/i;
+  const doWeek1 = (session) => {
+    const { items } = session.profile("athena").profile;
+    const [, bundle] = Object.entries(items).find(([, { templateId }]) => /questbundle_s9_week_001$/i.test(templateId));
+    for (const firstItemId of bundle.attributes.grantedquestinstanceids.slice(0, 6)) {
+      for (let questItemId = firstItemId; items[questItemId]; questItemId = items[questItemId].attributes.challenge_linked_quest_given) {
+        const questId = items[questItemId].templateId.split(":")[1];
+        advanceAthenaObjectives(session, getAthenaQuest(questId).objectives.map(({ name }) => ({ statName: name, count: 1_000_000 })));
+      }
+    }
+    return bundle;
+  };
+  const weekFortbyte = (session) => Object.values(session.profile("athena").profile.items).find(({ templateId }) => weekQuest.test(templateId));
+  const weekToken = (session) => Object.values(session.profile("athena").profile.items)
+    .filter(({ templateId }) => templateId.toLowerCase() === "token:fortbyte_weeklychallengescomplete_week1").reduce((sum, item) => sum + item.quantity, 0);
+
+  // Held from the start (Epic's way): the sixth challenge completes it at once.
+  withConfig({}, () => withSession(v941, "byteweek", (session) => {
+    setUpAthena(session);
+    buyBattlePass(session, seasonRewardFunctions());
+    athenaQuestLogin(session);
+    assert.equal(weekFortbyte(session).attributes.quest_state, "Active");
+    assert.equal(doWeek1(session).attributes.num_quests_completed, 6);
+    assert.equal(weekToken(session), 1);
+    assert.equal(weekFortbyte(session).attributes.quest_state, "Claimed");
+  }));
+
+  // Week 1 done while the Fortbytes weren't given (no LobbySeason9 event): the Fortbyte given later counts the token held.
+  withConfig({ mode: "off" }, () => withSession(v941, "byteweeklate", (session) => {
+    setUpAthena(session);
+    buyBattlePass(session, seasonRewardFunctions());
+    athenaQuestLogin(session);
+    assert.equal(weekFortbyte(session), undefined);
+    doWeek1(session);
+    assert.equal(weekToken(session), 1);
+    configureEvents({ mode: "auto", seasonStarts: { 9: replayDaysAgo(0) } });
+    athenaQuestLogin(session);
+    assert.equal(weekFortbyte(session).attributes.completion_glyph_11, 1);
+    assert.equal(weekFortbyte(session).attributes.quest_state, "Claimed");
+    assert.equal(weekToken(session), 1, "the token isn't given twice");
+  }));
+
+  // A profile whose week reached 6 without the step's token (paid before Core gave it): the quest login gives it from the
+  // step reached, and the Fortbyte counts it. Week 1 at 5 of 7 tops up nothing.
+  withConfig({}, () => withSession(v941, "byteweekstep", (session) => {
+    setUpAthena(session);
+    buyBattlePass(session, seasonRewardFunctions());
+    athenaQuestLogin(session);
+    const tracker = session.profile("athena");
+    const [bundleId] = Object.entries(tracker.profile.items).find(([, { templateId }]) => /questbundle_s9_week_001$/i.test(templateId));
+    tracker.setItemAttribute(bundleId, "num_quests_completed", 5);
+    athenaQuestLogin(session);
+    assert.equal(weekToken(session), 0);
+    assert.equal(weekFortbyte(session).attributes.quest_state, "Active");
+    tracker.setItemAttribute(bundleId, "num_quests_completed", 6);
+    athenaQuestLogin(session);
+    assert.equal(weekToken(session), 1);
+    assert.equal(weekFortbyte(session).attributes.quest_state, "Claimed");
+  }));
 });

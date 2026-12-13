@@ -1476,13 +1476,42 @@ function settleHiddenTokens(session) {
 // tokens. A profile that did briefings before Core gave the quest or held the token (12.00's first overlays) catches up at
 // the quest login: the held bundles' completion steps reached top the token up (counted as acquired), and the quest counts
 // what is held.
+// So does a quest that counts the Acquire of a token only one bundle's completion step gives (CoreV2 #1119): 9.00's
+// (CL-6337466) Quest_BR_S9_Fortbyte_11 to _20, "Completing 6 challenges from Week 1" to "Week 10", count 1
+// Token:Fortbyte_WeeklyChallengesComplete_Week1 to _Week10, which QuestBundle_S9_Week_001 to _010 give at 6 challenges
+// done (their second count-6 BundleCompletionRewards step). On Epic's servers each Fortbyte was held before its week
+// opened (9.41's Season9_Free_Schedule opens Week 2 on day 9 and Week 3 on day 16; Season9_Fortbyte_Schedule gives
+// Fortbyte 12 on day 0 and 13 on day 16), so the token always counted. On Core a week done before its Fortbyte was held
+// (the Fortbytes come with the Battle Pass and need the LobbySeason9 event, events/fortbytes.js) or before the step was
+// paid never counted, and the Fortbyte stayed at 0/1. Tokens many bundles give (the weekly challenge and bundle tokens,
+// the daily challenge token) are counted as they come, as before.
+const singleStepTokensCache = new WeakMap();
+function singleBundleStepTokens() {
+  const bundles = athenaChallengeBundles() ?? {};
+  if (singleStepTokensCache.has(bundles)) return singleStepTokensCache.get(bundles);
+  const givers = new Map();
+  for (const [bundleId, bundle] of Object.entries(bundles)) {
+    for (const { rewards } of bundle.completionSteps ?? []) {
+      for (const { templateId } of rewards ?? []) {
+        const id = templateId.toLowerCase();
+        if (typeOf(id) === "token") givers.set(id, (givers.get(id) ?? new Set()).add(bundleId));
+      }
+    }
+  }
+  const tokens = new Set([...givers].filter(([, ids]) => ids.size === 1).map(([id]) => id));
+  singleStepTokensCache.set(bundles, tokens);
+  return tokens;
+}
+
 function settleSeasonGrantTokens(session) {
   const tracker = session.profile("athena");
   const counted = new Map();
+  const stepTokens = singleBundleStepTokens();
   for (const { itemId, item, quest } of activeQuests(tracker)) {
-    if (!isSeasonGrant(questIdOf(item))) continue;
+    const seasonGrant = isSeasonGrant(questIdOf(item));
     for (const objective of quest.objectives) {
       if (objective.itemEvent !== "Acquire" || typeOf(objective.item ?? "") !== "token") continue;
+      if (!seasonGrant && !stepTokens.has(objective.item.toLowerCase())) continue;
       counted.set(objective.item.toLowerCase(), [...(counted.get(objective.item.toLowerCase()) ?? []), { itemId, objective }]);
     }
   }
