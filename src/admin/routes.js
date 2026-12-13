@@ -74,7 +74,7 @@ import { calendarCacheMinutes } from "../services/fortnite/calendar.js";
 import { defaultBattlePass, enrichedMilestones } from "../battlepass/season1.js";
 import { bundleTiers, seasonPassConfig, seasonTiers, tierPrice } from "../battlepass/season2.js";
 import { battlePassSeasons, resetBattlePass } from "../battlepass/reset.js";
-import { buildOfSeason, givenVariantTokens, inProfileSeason, profileSeason } from "../profiles/seasons.js";
+import { addSeasonBoost, buildOfSeason, givenVariantTokens, inProfileSeason, profileSeason, seasonBoostStat, seasonBoostTemplateIds } from "../profiles/seasons.js";
 import { brokenChallenges, challengeModes, challengesAllUnlocked, challengeWeekCount, completeBrokenChallenges, eventChallengeModes, eventDaySchedules, eventPlan,
   previewPlan, timeOnly, weekPlan } from "../profiles/challenges.js";
 
@@ -391,7 +391,9 @@ export function adminRoutes(context) {
       // #545): the season levels of every season played, so setting the season level moves it. Save the World's
       // Commander level (profile0's level, the overview's) is another stat that Battle Royale never reads (#544).
       accountLevel: attributes.accountLevel ?? attributes.level ?? 1,
-      ...(profileSeason(athena) > 1 ? { bookLevel: attributes.book_level ?? 1, bookXp: attributes.book_xp ?? 0, bookPurchased: attributes.book_purchased === true } : {}),
+      ...(profileSeason(athena) > 1 ? { bookLevel: attributes.book_level ?? 1, bookXp: attributes.book_xp ?? 0, bookPurchased: attributes.book_purchased === true,
+        // The Battle Pass's XP boosts, in percent (Core-Backend #567, profiles/seasons.js seasonBoostStat).
+        matchBoost: attributes.season_match_boost ?? 0, friendMatchBoost: attributes.season_friend_match_boost ?? 0 } : {}),
       // Each season's Battle Pass, for its reset (Core-Backend #201): the profile's season's from its stats, the others'
       // from their records, and the V-Bucks paid Core for it that a reset refunds.
       battlePasses: battlePassSeasons().map((season) => {
@@ -693,6 +695,14 @@ export function adminRoutes(context) {
       const given = inBuild(cosmetic?.build ?? battleRoyaleBuilds.at(-1), () => grantCosmetic(session, cosmetic?.templateId ?? templateId, { force: !cosmetic }));
       return { granted: given ? 1 : 0 };
     }
+    // The Battle Pass's XP boost tokens add to the athena stats the game reads, as a Battle Pass tier gives them (#567).
+    if (seasonBoostStat(templateId)) {
+      const athena = loadIfExists(session.accountId, "athena");
+      if (!athena) return invalid(res, "The account has no Battle Royale profile yet: it's made when they first play Battle Royale");
+      if (profileSeason(athena) < 2) return invalid(res, "Season 1 has no Battle Pass XP boosts: the profile is in Season 1");
+      addSeasonBoost(session, templateId, quantity);
+      return { granted: 1 };
+    }
     if (type.toLowerCase() === "collectionbookpage") {
       const build = pageBuild(name);
       if (!build) return invalid(res, `Unknown collection book page ${name}`);
@@ -902,6 +912,8 @@ export function adminRoutes(context) {
     for (const profileId of ["athena", "profile0"]) profiles.save(session.profile(profileId).profile);
     return result;
   });
+  // 🟡 Core's cap on a set XP boost; Epic's passes went to a few hundred percent at most.
+  const maxSeasonBoost = 100_000;
   // {level}: Battle Royale's season level (Core-Backend #106), at its start, with its chase rewards.
   // The level is the season's the profile is in (profiles/seasons.js), its rewards that season's.
   router.post("/admin/api/accounts/:accountId/battle-royale-level", change(({ req, res, session, account }) => {
@@ -911,6 +923,23 @@ export function adminRoutes(context) {
     const top = inProfileSeason(athena, maxSeasonLevel);
     if (!Number.isInteger(level) || level < 1 || level > top) return invalid(res, `The season level must be 1 to ${top}`);
     inProfileSeason(athena, () => setSeasonLevel(session, level));
+  }));
+  // {matchBoost, friendMatchBoost}: the Battle Pass's XP boosts (percent) in the profile's season, set exactly (Core-Backend
+  // #567); either may be left out. Boost tokens an older panel gave as profile0 items, which the game never read, go.
+  router.post("/admin/api/accounts/:accountId/battle-royale-boosts", change(({ req, res, session, account }) => {
+    const athena = loadIfExists(account.id, "athena");
+    if (!athena) return invalid(res, "The account has no Battle Royale profile yet: it's made when they first play Battle Royale");
+    if (profileSeason(athena) < 2) return invalid(res, "Season 1 has no Battle Pass XP boosts: the profile is in Season 1");
+    const boosts = [["matchBoost", "season_match_boost"], ["friendMatchBoost", "season_friend_match_boost"]]
+      .filter(([key]) => req.body?.[key] !== undefined && req.body?.[key] !== "").map(([key, stat]) => [stat, Number(req.body[key])]);
+    if (!boosts.length) return invalid(res, "Give matchBoost or friendMatchBoost");
+    if (boosts.some(([, value]) => !Number.isInteger(value) || value < 0 || value > maxSeasonBoost)) return invalid(res, `An XP boost must be 0 to ${maxSeasonBoost}%`);
+    const tracker = session.profile("athena");
+    for (const [stat, value] of boosts) tracker.setStat(stat, value);
+    const stray = session.profile("profile0");
+    for (const [itemId, item] of Object.entries(stray.profile.items)) {
+      if (seasonBoostTemplateIds.includes(item.templateId.toLowerCase())) stray.removeItem(itemId);
+    }
   }));
   // {season}: the season's Battle Pass back to before the player bought it (Core-Backend #201, battlepass/reset.js), the
   // profile's own season when none is named. Answers with what was taken back and refunded.

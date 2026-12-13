@@ -3934,10 +3934,27 @@
         const level = Number(input.value);
         act(api(`/admin/api/accounts/${a.id}/battle-royale-level`, { level })).then((account) => setAccount(account, account && `${a.displayName} is now season level ${level}`));
       };
-      return el("div", { class: "actions", style: "margin-bottom:10px" },
+      return [el("div", { class: "actions", style: "margin-bottom:10px" },
         chip(`Season level ${fmt(br.level)} / ${fmt(br.maxLevel)}`, "sky"),
         chip(`Account level ${fmt(br.accountLevel)}`, "sky"), input, btn("Set level", set, "primary small"),
-        battlePassReset(a), chapterTwoIntroReset(a), mapDiscoveryReset(a));
+        battlePassReset(a), chapterTwoIntroReset(a), mapDiscoveryReset(a)), seasonBoosts(a)];
+    }
+
+    // The Battle Pass's XP boosts (Core-Backend #567): the percents the lobby shows, the athena stats season_match_boost and
+    // season_friend_match_boost, set exactly.
+    function seasonBoosts(a) {
+      const br = a.battleRoyale;
+      if (br?.matchBoost === undefined) return null;
+      const self = el("input", { class: "field num", type: "number", min: 0, value: br.matchBoost, "aria-label": "Personal XP boost (%)" });
+      const friends = el("input", { class: "field num", type: "number", min: 0, value: br.friendMatchBoost, "aria-label": "Friend XP boost (%)" });
+      const set = () => {
+        const body = { matchBoost: Number(self.value), friendMatchBoost: Number(friends.value) };
+        act(api(`/admin/api/accounts/${a.id}/battle-royale-boosts`, body)).then((account) =>
+          setAccount(account, account && `${a.displayName}'s XP boosts: +${fmt(body.matchBoost)}% personal, +${fmt(body.friendMatchBoost)}% friend`));
+      };
+      return el("div", { class: "actions", style: "margin-bottom:10px" },
+        chip(`Season ${br.season} XP boost +${fmt(br.matchBoost)}%`, "sky"), self,
+        chip(`Friend XP boost +${fmt(br.friendMatchBoost)}%`, "sky"), friends, btn("Set boosts", set, "primary small"));
     }
 
     // Chapter 2's map discovery (11.00): the season's discovered named locations and landmarks fogged again.

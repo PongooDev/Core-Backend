@@ -29,7 +29,7 @@ import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { storefronts } from "../src/store/catalog.js";
 import { weeklyStorefront } from "../src/store/eventstore.js";
-import { post, send, startBackend, userLogin } from "./helpers.js";
+import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 9.41 (CL-7609292, Update v9.41, 23 July 2019), Season 9's last build, on its own data (gamedata/7609292): the
 // Season 9 Overtime Challenges, the 2nd Birthday and the World Cup and birthday Battle Buses (events/battlebus.js), 9.40's Block, Save the World's
@@ -426,4 +426,59 @@ test("9.41: a single-match challenge counts only an update that completes it, an
     advanceAthenaObjectives(session, [{ statName: chest, count: 2 }, { statName: "interact_athena_vendingmachine", count: 1 }, { statName: "HEAL_PLAYER_HEALTH_ANYCAMPFIRE", count: 1 }]);
     assert.notEqual(item()?.attributes.quest_state ?? "Claimed", "Active");
   });
+});
+
+// Core-Backend #567: the lobby's "+120% XP BOOST" is athena's season_match_boost. The admin panel's Token:athenaseasonxpboost
+// and Token:athenaseasonfriendxpboost go to those stats, as a Battle Pass tier gives them, and the Battle Royale section sets
+// them exactly; a boost token an older panel left as a profile0 item (which the game never read) goes when they are set.
+test("9.41: the admin panel's XP boosts are the athena stats the lobby shows (#567)", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-941-boost-"));
+  const admin = (port, urlPath, body) => (body === undefined ? get(port, `/admin/api${urlPath}`) : post(port, `/admin/api${urlPath}`, undefined, body));
+  const athenaOf = async (port, { accountId, token }) => {
+    const answer = await send({ host: "127.0.0.1", port, method: "POST", path: `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=athena&rvn=-1`,
+      headers: { "User-Agent": userAgent941, Authorization: `bearer ${token}`, "Content-Type": "application/json", "Content-Length": 2 } }, "{}");
+    return answer.body.profileChanges[0].profile;
+  };
+  const boostItems = (session) => Object.values(session.profile("profile0").profile.items).filter((item) => /^token:athenaseason(friend)?xpboost$/i.test(item.templateId));
+  let backend = await startBackend({ dataDir });
+  try {
+    const player = await userLogin(backend.port, "Boost941");
+    assert.equal((await athenaOf(backend.port, player)).stats.attributes.season_num, 9);
+
+    assert.equal((await admin(backend.port, `/accounts/${player.accountId}/grant`, { templateId: "Token:athenaseasonxpboost", quantity: 40 })).status, 200);
+    assert.equal((await admin(backend.port, `/accounts/${player.accountId}/grant`, { templateId: "Token:AthenaSeasonFriendXpBoost", quantity: 15 })).status, 200);
+    let athena = await athenaOf(backend.port, player);
+    assert.deepEqual([athena.stats.attributes.season_match_boost, athena.stats.attributes.season_friend_match_boost], [40, 15]);
+    const details = await admin(backend.port, `/accounts/${player.accountId}`);
+    assert.deepEqual([details.body.battleRoyale.matchBoost, details.body.battleRoyale.friendMatchBoost], [40, 15]);
+    backend.close();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    inBuild(v941, () => {
+      const session = openSession(createProfileStore(dataDir), player.accountId);
+      assert.equal(boostItems(session).length, 0, "no boost token is held as an item");
+      session.profile("profile0").addItem("stray-boost", { templateId: "Token:athenaseasonxpboost", attributes: {}, quantity: 800 });
+      session.commit();
+    });
+    backend = await startBackend({ dataDir });
+
+    const set = await admin(backend.port, `/accounts/${player.accountId}/battle-royale-boosts`, { matchBoost: 800, friendMatchBoost: 60 });
+    assert.equal(set.status, 200, JSON.stringify(set.body));
+    assert.deepEqual([set.body.battleRoyale.matchBoost, set.body.battleRoyale.friendMatchBoost], [800, 60]);
+    athena = await athenaOf(backend.port, player);
+    assert.deepEqual([athena.stats.attributes.season_match_boost, athena.stats.attributes.season_friend_match_boost], [800, 60]);
+    // One of the two alone leaves the other.
+    assert.equal((await admin(backend.port, `/accounts/${player.accountId}/battle-royale-boosts`, { matchBoost: 0 })).status, 200);
+    athena = await athenaOf(backend.port, player);
+    assert.deepEqual([athena.stats.attributes.season_match_boost, athena.stats.attributes.season_friend_match_boost], [0, 60]);
+    for (const body of [{}, { matchBoost: -1 }, { friendMatchBoost: 1.5 }]) {
+      assert.equal((await admin(backend.port, `/accounts/${player.accountId}/battle-royale-boosts`, body)).status, 400, JSON.stringify(body));
+    }
+    backend.close();
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    inBuild(v941, () => assert.equal(boostItems(openSession(createProfileStore(dataDir), player.accountId)).length, 0, "the stray token is gone"));
+    backend = null;
+  } finally {
+    backend?.close();
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });

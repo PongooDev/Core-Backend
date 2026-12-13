@@ -538,19 +538,29 @@ export const isBattleStars = (templateId) => battleStarIds.includes(String(templ
 // The Battle Stars of the request's build: the one its item data defines.
 export const battleStarTemplateId = () => (getItem("AccountResource:athenabattlestar") ? "AccountResource:athenabattlestar" : "AccountResource:athenaseasonalbp");
 
+// The Battle Pass's XP boost tokens (FortTokenType AthenaSeasonXpBoost "Personal XP Boost" and AthenaSeasonFriendXpBoost
+// "Friend XP Boost", 9.41 CL-7609292 items) are never held as items: what they give is the athena stats the client reads,
+// season_match_boost and season_friend_match_boost, the percent the lobby shows ("+120% XP BOOST" on 9.41 at Season 9's
+// last personal boost tier: AthenaSeason9's paid tiers give 50 + 7 x 10). Core-Backend #567: the admin panel gave the
+// token as a plain profile0 item, which the game never reads.
+const seasonBoostStats = { "token:athenaseasonxpboost": "season_match_boost", "token:athenaseasonfriendxpboost": "season_friend_match_boost" };
+export const seasonBoostStat = (templateId) => seasonBoostStats[String(templateId).toLowerCase()] ?? null;
+export const seasonBoostTemplateIds = Object.keys(seasonBoostStats);
+export function addSeasonBoost(session, templateId, quantity) {
+  const stat = seasonBoostStat(templateId);
+  const tracker = session.profile("athena");
+  tracker.setStat(stat, (tracker.profile.stats.attributes[stat] ?? 0) + quantity);
+}
+
 // A season reward: Battle Stars to the Battle Pass, season XP to the level, the boosts to their stats, banners to profile0
 // (where the banner editor finds them), V-Bucks to profile0, the Battle Pass challenges' trigger quest to athena and
 // cosmetics to the locker. Returns what went to the locker or profile0, as loot.
 function giveReward(session, { templateId, quantity }, athena) {
   const id = templateId.toLowerCase();
   const tracker = session.profile("athena");
-  const { attributes } = tracker.profile.stats;
   if (isBattleStars(id)) return addBookXp(session, quantity, athena), [];
   if (id === "accountresource:athenaseasonalxp") return athena.addSeasonXp(session, quantity), [];
-  if (id === "token:athenaseasonxpboost") return tracker.setStat("season_match_boost", (attributes.season_match_boost ?? 0) + quantity), [];
-  if (id === "token:athenaseasonfriendxpboost") {
-    return tracker.setStat("season_friend_match_boost", (attributes.season_friend_match_boost ?? 0) + quantity), [];
-  }
+  if (seasonBoostStat(id)) return addSeasonBoost(session, id, quantity), [];
   // The weekly challenge tokens a challenge bundle gives (5.0's completion steps, profiles/challenges.js): held in athena
   // and counted by the challenges that wait for them (athena.js acquireAthenaToken), as 4.0's quest-given one.
   // So is any token an objective counts as held: 11.00's weekly mission bundles give Token:Feat_S11_MissionCompleteToken
