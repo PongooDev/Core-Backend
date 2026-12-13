@@ -25,8 +25,11 @@ import { readJson, writeJson } from "../json-file.js";
 //   long, its three foundation swaps at 14.93, 32.15 and 53.94 s), the reversed storm and the ash.
 // - GWLevel streams in Next2, the sky above the Vault the players are taken to (never streamed out).
 // - PGW is the island after it: BP_SnowScripting's UseNewTOD (TODM_BR_S8Hot2, the ash sky) and the three
-//   BP_CalendarDynamicPOISelect (map key PGW, root and inner nodes) swap Retail Row's (LF_Athena_StreamingTest20_GE),
+//   BP_CalendarDynamicPOISelect (map key PGW) swap Retail Row's (LF_Athena_StreamingTest20_GE),
 //   Polar Peak's (IcebergFoundation_GE) and Tilted Towers' (LF_Athena_POI_50x51_GE) foundations for their hit ones.
+//   A select reads PGW once the match's playlist is ready, on every node type (an Edge game server too); only its
+//   calendar watch for a change mid-match is the root's and inner nodes'. So PGW must be in the server's calendar by
+//   then: the game server asks for it before its session registers, and the match's playlist comes with its assignment.
 // - GW5 is the fifth rune over the volcano (BP_SnowAlwaysRelevant streams Athena/Maps/Test/S8/HappyMap while it is active,
 //   on game servers and clients) and GWW5 its hologram (the root's warm-up). 8.51's class defaults have the first four
 //   runes done (ChallengeStates Complete, Complete, Complete, Complete, Uninitialized), as 8.51 shipped after them.
