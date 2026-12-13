@@ -90,3 +90,52 @@ test("a hidden challenge collected before its banner was given gives it at the n
     assert.equal(bannersOf(session, /brseason06werewolf/).length, 1, "once");
   });
 });
+
+// CoreV2 #1112: Season 8's and 9's cumulative challenges give the week's loading screen hidden (the quests' rewards table:
+// AthenaLoadingScreen:LSID_131_S9Cumulative01 to LSID_140, Hidden), and shown only Token:Athena_Fake_Cumulative_LS_<n>,
+// which the client's "unlocked" screen shows. The loading screen goes to the locker as a shown cosmetic does.
+const v851 = "6165369";
+const v941 = "7609292";
+const ownsItem = (session, templateId) => Object.values(session.profile("athena").profile.items)
+  .some((item) => item.templateId.toLowerCase() === templateId.toLowerCase());
+
+test("the data's Season 8 and 9 cumulative loading screens are hidden rewards, beside a shown fake token", () => {
+  inBuild(v941, () => {
+    const quest = getAthenaQuest("quest_br_s9_cumulative_collecttokens_003");
+    assert.deepEqual(quest.hiddenRewards, [{ quantity: 1, templateId: "AthenaLoadingScreen:lsid_133_s9cumulative03" }]);
+    assert.ok(quest.rewards.some(({ templateId }) => templateId.toLowerCase() === "token:athena_fake_cumulative_ls_03"));
+    assert.equal(quest.objectives[0].item, "Token:athenabattlepass_weeklybundle_token");
+  });
+  inBuild(v851, () => assert.deepEqual(getAthenaQuest("quest_br_s8_cumulative_collecttokens_001").hiddenRewards,
+    [{ quantity: 1, templateId: "AthenaLoadingScreen:lsid_107_s8cumulative01" }]));
+});
+
+test("9.41: three weeks' bundle tokens complete the third cumulative challenge, and its loading screen is in the locker", () => {
+  withSession(v941, "utopia941", (session) => {
+    const tracker = session.profile("athena");
+    const screen = "AthenaLoadingScreen:lsid_133_s9cumulative03";
+    assert.equal(ownsItem(session, screen), false);
+    const itemId = grantAthenaQuest(tracker, "quest_br_s9_cumulative_collecttokens_003");
+    tracker.addItem("Token:athenabattlepass_weeklybundle_token", { templateId: "Token:athenabattlepass_weeklybundle_token", attributes: {}, quantity: 3 });
+    athenaQuestLogin(session);
+    assert.equal(tracker.profile.items[itemId].attributes.quest_state, "Claimed");
+    assert.equal(ownsItem(session, screen), true);
+    assert.equal(ownsItem(session, "Token:athena_fake_cumulative_ls_03"), true);
+  });
+});
+
+test("8.51: a cumulative challenge collected before its loading screen was given gives it at the next quest login, once", () => {
+  withSession(v851, "discovery851", (session) => {
+    const tracker = session.profile("athena");
+    const screen = "AthenaLoadingScreen:lsid_107_s8cumulative01";
+    const itemId = grantAthenaQuest(tracker, "quest_br_s8_cumulative_collecttokens_001");
+    tracker.setItemAttribute(itemId, "quest_state", "Claimed");
+    const open = grantAthenaQuest(tracker, "quest_br_s8_cumulative_collecttokens_002");
+    athenaQuestLogin(session);
+    assert.equal(ownsItem(session, screen), true);
+    assert.equal(ownsItem(session, "AthenaLoadingScreen:lsid_108_s8cumulative02"), false, "the open one's waits");
+    assert.equal(tracker.profile.items[open].attributes.quest_state, "Active");
+    athenaQuestLogin(session);
+    assert.equal(Object.values(tracker.profile.items).filter((item) => item.templateId.toLowerCase() === screen.toLowerCase()).length, 1);
+  });
+});

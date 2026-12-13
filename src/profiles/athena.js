@@ -1410,9 +1410,17 @@ export function claimAthenaQuest(session, itemId) {
   // Credit challenge tokens (Token:athena_s7overtime_challenge_token, Token:athena_s8extracredit_challenge_token, FortTokenType
   // items in their paks), which the tier quests' second stages count (Quest_BR_S7_Overtime_CompleteQuests_ChainTest_02, 5;
   // Quest_BR_S8_ExtraCredit_CompleteQuests_ChainTest_01b, 2; HasItem).
+  // A hidden cosmetic goes to the locker as a shown one does (CoreV2 #1112): 8.00's (CL-5203069) to 9.x's cumulative
+  // challenges Quest_BR_S8_Cumulative_CollectTokens_001 to _010 and Quest_BR_S9_Cumulative_CollectTokens_001 to _010 (one
+  // to ten weekly bundle tokens, HasAccumulatedItem) give the week's loading screen hidden (LSID_107_S8Cumulative01 to
+  // LSID_116, LSID_131_S9Cumulative01 to LSID_140) and Token:Athena_Fake_Cumulative_LS_<n> shown, the token the client's
+  // "unlocked" screen shows; 11.11's (CL-10082788) Quest_BR_Damage_Weapons_Different_AllTypes gives EID_TakeTheElf
+  // hidden. Season 4's to 7's cumulative loading screens were shown rewards. The claim gave only a hidden banner, so these
+  // completed and the locker never had them.
   for (const { templateId, quantity } of quest.hiddenRewards ?? []) {
     if (typeOf(templateId) === "token" && isHeldCountedItem(templateId)) acquireAthenaToken(session, templateId, quantity);
     else if (typeOf(templateId) === "token") itemObjectives(session, "Acquire", templateId, quantity);
+    else if (isHiddenCosmetic(templateId)) { if (!ownsCosmetic(session, templateId)) grantCosmetic(session, templateId); }
     else grantQuestBanner(session, templateId, questIdOf(item));
   }
   // Brutus's Final GHOST or SHADOW Mission (12.10): its styles' "Brutus (Shadow)" screen in the lobby (profiles/variants.js
@@ -1507,13 +1515,18 @@ function settleSeasonGrantTokens(session) {
   }
 }
 
-// The hidden banners of challenges collected before they were given (above): a Claimed challenge the profile holds gives
-// the banner it names to an account that lacks it, at the quest login.
+// A hidden reward that is a locker cosmetic (AthenaLoadingScreen, AthenaDance, AthenaBackpack...); a CosmeticVariantToken
+// is not one.
+const isHiddenCosmetic = (templateId) => typeOf(templateId).startsWith("athena");
+
+// The hidden banners and cosmetics of challenges collected before they were given (above): a Claimed challenge the profile
+// holds gives the banner or cosmetic it names to an account that lacks it, at the quest login.
 function settleHiddenBanners(session) {
   for (const item of Object.values(session.profile("athena").profile.items)) {
     if (item.attributes?.quest_state !== "Claimed") continue;
     for (const { templateId } of athenaQuestOf(item)?.hiddenRewards ?? []) {
-      if (typeOf(templateId) !== "token") grantQuestBanner(session, templateId, questIdOf(item));
+      if (isHiddenCosmetic(templateId)) { if (!ownsCosmetic(session, templateId)) grantCosmetic(session, templateId); }
+      else if (typeOf(templateId) !== "token") grantQuestBanner(session, templateId, questIdOf(item));
     }
   }
 }
