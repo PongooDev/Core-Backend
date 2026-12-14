@@ -542,9 +542,31 @@ const playlistViolatorsFrom1200 = {
   Playlist_Creative_Vigilante: "PLAYER MADE!"
 };
 const playlistImages1200Build = 11556442;
+// 12.41's (CL-12905909) Travis Scott's Astronomical (Core-Backend #569): the same Season 12 page (MarvelcoCode's dump above) names
+// all six Music playlists (Playlist_Music_Highest to _Lowest) with one entry each: image 12BR_Cyclone_Astronomical_PlaylistTile_Main
+// (playlistinformation/v12/; on Epic's CDN, fetched 2026-12-15: 200, image/jpeg, 1024x512, 144,965 bytes, the hash in its name
+// the file's SHA-1; 12.41's paks have no playlist tile of their own, only the challenges' 512x512 T_UI_CycloneJerky), violator
+// "LIVE EVENT", display_name "Travis Scott’s Astronomical" and description "Drop into Sweaty Sands for the ride of your life.
+// (Photosensitivity Warning)", no border. 12.41's own name for the playlist (Playlist_Music_High UIDisplayName) is the code name
+// "Jerky"; its playlistinformation entry reader (0x7FF7C2148590) reads display_name and description into the tile's
+// FAthenaPlaylistEntry (CMSPlaylistEntry +0xBA8: DisplayName +0x10, Description +0x30), so the lobby showed Epic's words.
+const playlistImages1241Build = 12905909;
+const astronomicalTile = `${tiles}/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg`;
+const musicPlaylists = ["Playlist_Music_Highest", "Playlist_Music_Higher", "Playlist_Music_High", "Playlist_Music_Med",
+  "Playlist_Music_Low", "Playlist_Music_Lowest"];
+const epicPlaylistImagesFrom1241 = Object.fromEntries(musicPlaylists.map((name) => [name, astronomicalTile]));
+const playlistViolatorsFrom1241 = Object.fromEntries(musicPlaylists.map((name) => [name, "LIVE EVENT"]));
+const playlistTextsFrom1241 = Object.fromEntries(musicPlaylists.map((name) => [name, {
+  display_name: "Travis Scott’s Astronomical",
+  description: "Drop into Sweaty Sands for the ride of your life. (Photosensitivity Warning)"
+}]));
+// The display_name and description Epic's page gave a playlist on a build's page ({} for none).
+const playlistTextsOf = (playlistName, changelist) =>
+  (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages900Build ? epicPlaylistImagesSeason9[playlistName] : undefined)
@@ -562,14 +584,15 @@ export const playlistBorders = {
 // The violator (the tile's corner banner, playlistinformation violator) Epic's page gave a playlist. Epic's page of 13 October
 // 2019 (the capture in theEndTile's comment) lists three entries: Playlist_Music_High with The End's picture alone, Playlist_Crucible_Solo's tile
 // and Playlist_Music_High again with Season 9's RobotFight tile and violator "LIVE EVENT!"; Core serves one entry with The End's picture and
-// that violator. Only 10.40 serves Playlist_Music_High, so no other build's page gets it.
+// that violator. 12.41's page gives it Astronomical's "LIVE EVENT" instead (playlistViolatorsFrom1241).
 export const playlistViolators = {
   Playlist_Music_High: "LIVE EVENT!",
   // The 7 December 2019 page, in Spanish: "CREACIÓN DE LA COMUNIDAD". 🟡 The English words.
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined) ?? playlistViolators[playlistName];
+  (changelistOf(changelist) >= playlistImages1241Build ? playlistViolatorsFrom1241[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined) ?? playlistViolators[playlistName];
 
 const defaultModes = [
   { playlistName: "Playlist_DefaultSolo", name: "Solo" },
@@ -631,11 +654,13 @@ export function playlistImagesFor(changelist, custom = {}, origin = undefined) {
 }
 
 // The content page's playlistinformation section for the requesting build (5.40 on), or undefined for one that doesn't
-// read it: Epic's shape, each playlist with a picture as {image, playlist_name, special_border, _type}.
+// read it: Epic's shape, each playlist with a picture as {image, playlist_name, special_border, _type} (and Epic's violator,
+// display_name and description where its page gave them).
 export function playlistInformationFor(changelist, custom = {}, origin = undefined) {
   if (!readsPlaylistInformation(changelist)) return undefined;
   const playlists = playlistImageModes(changelist)
     .map(({ playlistName }) => ({ image: playlistImageOf(playlistName, custom, origin, changelist), playlist_name: playlistName,
+      ...playlistTextsOf(playlistName, changelist),
       ...(violatorOf(playlistName, changelist) ? { violator: violatorOf(playlistName, changelist) } : {}),
       special_border: playlistBorders[playlistName] ?? "None", _type: "FortPlaylistInfo" }))
     .filter((entry) => entry.image);

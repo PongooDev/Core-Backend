@@ -13,6 +13,8 @@ import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYacht
 import { ltmModes, ltms } from "../src/events/ltms.js";
 import { athenaChallengeSchedules, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
+import { contentPage } from "../src/services/content/pages.js";
+import { servePlaylistImage } from "../src/services/content/playlistimages.js";
 
 // Fortnite 12.41 (CL-12905909, Update v12.41, 21 April 2020), Travis Scott's Astronomical, on its own data (gamedata/12905909).
 const v1241 = "12905909";
@@ -115,4 +117,26 @@ test("The Astronomical challenges on 12.41 from 21 April 2020 to the season's en
   assert.deepEqual(withConfig(season12({}, { season4Flags: { overrides: { "EventFlag.LTE_JerkyChallenges": "off" } } }),
     () => (astronomicalChallengesStates(at("2020-04-22T12:00:00Z"), v1241)[0]?.events ?? []).map(({ eventType }) => eventType)), ["CalendarEvent_Season12_JerkyChallenges"],
     "the switch off takes the schedule's own flag away");
+});
+
+test("12.41's lobby card for Astronomical is Epic's page's: its tile, LIVE EVENT, Travis Scott's Astronomical and its description (Core-Backend #569)", () => {
+  const entry = (build, name = "Playlist_Music_High") => contentPage(undefined, undefined, build).playlistinformation.playlist_info.playlists
+    .find(({ playlist_name: playlistName }) => playlistName === name);
+  const astronomical = entry(v1241);
+  assert.match(astronomical.image, /\/content\/api\/playlist-images\/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0\.jpg$/);
+  assert.equal(astronomical.violator, "LIVE EVENT");
+  assert.equal(astronomical.display_name, "Travis Scott’s Astronomical", "12.41's own UIDisplayName is the code name Jerky");
+  assert.equal(astronomical.description, "Drop into Sweaty Sands for the ride of your life. (Photosensitivity Warning)");
+  assert.equal(astronomical.special_border, "None");
+  const earlier = entry(v1240);
+  assert.match(earlier.image, /MechVisitor_NOREFLECTION_Screenshot/, "12.40 keeps the page it had");
+  assert.equal(earlier.violator, "LIVE EVENT!");
+  assert.equal(earlier.display_name, undefined);
+  assert.equal(entry("9380822").display_name, undefined, "10.40's The End keeps its card");
+  let status = 200;
+  let body;
+  servePlaylistImage({ params: { name: "12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" } },
+    { setHeader() {}, status(code) { status = code; return this; }, end() {}, send(data) { body = data; } });
+  assert.equal(status, 200);
+  assert.equal(body.length, 144965, "the tile is served from the backend");
 });

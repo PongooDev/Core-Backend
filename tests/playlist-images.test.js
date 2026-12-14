@@ -400,7 +400,11 @@ const tileFrom1200Of = new Set(["Playlist_DefaultSolo", "Playlist_DefaultDuo", "
   "Playlist_Creative_Squad_Battle_16_B", "Playlist_Creative_Squad_Battle_32_A", "Playlist_Creative_ZebraWallet_A", "Playlist_Creative_ZebraWallet_D",
   "Playlist_Creative_ZebraWallet_DH", "Playlist_Creative_ZebraWallet_V", "Playlist_Creative_ZebraWallet_Random", "Playlist_Creative_ZebraWallet_Random2",
   "Playlist_Rumble_Op", "Playlist_Cobalt_Squads_P_Respawn"]);
-const expectedTile = (name, build) => (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
+// 12.41's page names Astronomical's tile for every Music playlist (Core-Backend #569).
+const tileFrom1241Of = (name, build) => Number(build) >= 12905909 && /^Playlist_Music_(Highest|Higher|High|Med|Low|Lowest)$/.test(name);
+const expectedTile = (name, build) => (tileFrom1241Of(name, build)
+  ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
+  ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 7658179 && tileFrom1000Of[name] ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 6337466 && name === "Playlist_DefaultSolo" ? season9SoloTile : undefined)
@@ -483,7 +487,7 @@ test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, 
     const served = ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad",
       ...ltms.filter((ltm) => ltm.playlistName && hasLtm(ltm.id, build)).map((ltm) => ltm.playlistName)];
     for (const name of served) {
-      if (noEpicTile.includes(name) && !(Number(build) >= 11556442 && tileFrom1200Of.has(name))) {
+      if (noEpicTile.includes(name) && !(Number(build) >= 11556442 && tileFrom1200Of.has(name)) && !tileFrom1241Of(name, build)) {
         assert.equal(byName.get(name), undefined, `${build} ${name}: the default picture`);
         continue;
       }
