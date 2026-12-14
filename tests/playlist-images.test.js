@@ -151,9 +151,9 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
   // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one), nor
   // 11.31's Winterfest One Shot Duos (Playlist_Low_Duos). 11.31's Battle Lab has its 11BR_BattleLabs_PlaylistTile (#1017).
-  // 12.21's Spy Games Operations (Playlist_Rumble_Op, Playlist_Cobalt_Squads_P_Respawn) have none on Core's page yet (🟡 the
+  // 12.21's Spy Games Operations (Playlist_Rumble_Op, Playlist_Cobalt_Squads_P_Respawn, and 12.40's Playlist_Cobalt_Duos_P_Respawn) have none on Core's page yet (🟡 the
   // default tile).
-  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Cobalt_Squads_P_Respawn",
+  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_Squads_P_Respawn",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
     "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Low_Duos", "Playlist_Music_Highest", "Playlist_Rumble_Op",
@@ -475,7 +475,7 @@ const pageTiles = (build) => {
 };
 
 test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "12624643"]);
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "12837456"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);
