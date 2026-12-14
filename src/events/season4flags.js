@@ -139,6 +139,7 @@ const b1130 = 10708866;
 const b1131 = 10800459;
 const b1150 = 11265652;
 const b1221 = 12353830;
+const b1230Earlier = 12493283; // 12.30's earlier CL (Core-Launcher #32), on CL-12624643's data
 const b1230 = 12624643;
 const b1240 = 12837456;
 
@@ -509,7 +510,7 @@ export const season4FlagGroups = [
   ] },
   // 12.30's (events/events.js techRelease1230): served by the build, off by its switch (the cap stays 26).
   { id: "techRelease1230", name: "Battle Royale: Spy Games faction levels 27 to 33 (12.30)", flags: [
-    flag("LTE_TechRelease_12.30_HF", [b1230, b1230], "Spy Games faction levels 27 to 33 (PTID_SpyTeam_01 and _02's LevelCaps: 26, or 33 under CalendarEvent_FactionLTM_MaxLevel); Update v12.30's hotfix")
+    flag("LTE_TechRelease_12.30_HF", [b1230Earlier, b1230], "Spy Games faction levels 27 to 33 (PTID_SpyTeam_01 and _02's LevelCaps: 26, or 33 under CalendarEvent_FactionLTM_MaxLevel); Update v12.30's hotfix")
   ] },
   { id: "oro1221", name: "Battle Royale: Awaken Oro (12.21 – 12.30)", flags: [
     flag("LTE_Oro", [b1221, b1230], "The Oro challenges (Season12_Schedule_Event_Oro: the Gilded Crowbar wrap at two, Oro's Gilded Crowbar pickaxe at all of them; from 25 to 31 March 2020)")

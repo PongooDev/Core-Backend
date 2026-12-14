@@ -32,8 +32,9 @@ import { clientCommands } from "../src/services/mcp/commands/index.js";
 import { dungeonsReward } from "../src/world/dungeons.js";
 
 // Fortnite 12.30 (CL-12624643, Update v12.30, 31 March 2020), Chapter 2 Season 2's last Spy Games build before 12.40, on its own
-// data (gamedata/12624643).
+// data (gamedata/12624643), and the earlier CL-12493283 (Core-Launcher #32), whose paks Core has no copy of, on it.
 const v1230 = "12624643";
+const v1230Early = "12493283";
 const v1221 = "12353830";
 const lower = (id) => id.toLowerCase();
 const at = (iso) => new Date(iso);
@@ -63,8 +64,11 @@ const onReplay = (iso, run) => {
 
 test("12.30 is CL-12624643 on its own data, still Chapter 2 Season 2, selling 12.21's Battle Pass offers", () => {
   assert.equal(versionOf(v1230), "12.30");
-  assert.deepEqual(allowedBuildList(["12.30"]), [v1230]);
+  assert.equal(versionOf(v1230Early), "12.30");
+  assert.deepEqual(allowedBuildList(["12.30"]).sort(), [v1230Early, v1230]);
   assert.equal(dataBuild(v1230), v1230);
+  assert.equal(dataBuild(v1230Early), v1230, "CL-12493283 plays on CL-12624643's data, not 12.21's");
+  assert.equal(releasedOn(v1230Early), Date.UTC(2020, 2, 31));
   assert.equal(dataBuild(v1221), v1221, "12.21 keeps its own data");
   assert.equal(releasedOn(v1230), Date.UTC(2020, 2, 31));
   assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.40)");
@@ -101,7 +105,7 @@ test("12.30's Spy Games factions reach 26, or 33 under its own hotfix flag; 12.2
     for (const flag of [lteTechRelease1230HF, factionLtmMaxLevelCalendarEvent]) assert.ok(flags.includes(flag), flag);
     assert.ok(!flags.includes(lteTechRelease1220HF), "12.30's paks have no 12.20 hotfix flag");
   });
-  assert.deepEqual(eventCard("techRelease1230").ranges, [[12624643, 12624643]]);
+  assert.deepEqual(eventCard("techRelease1230").ranges, [[12493283, 12624643]]);
 });
 
 test("12.30's calendar has DPY01 (Deadpool on The Yacht, Meowscles at the Box Factory); 12.21's doesn't", () => {
@@ -109,7 +113,7 @@ test("12.30's calendar has DPY01 (Deadpool on The Yacht, Meowscles at the Box Fa
     assert.ok(activeEventFlags(v1230).includes(deadpoolYachtCalendarEvent));
     assert.ok(!activeEventFlags(v1221).includes(deadpoolYachtCalendarEvent));
   });
-  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12624643, 12837456]]);
+  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12493283, 12837456]]);
 });
 
 test("12.30's playlists: 12.21's, the Chapter 2 intro, Knockout's Original days to 12.40's; Infiltration's copies not served", () => {
@@ -122,7 +126,7 @@ test("12.30's playlists: 12.21's, the Chapter 2 intro, Knockout's Original days 
   };
   for (const id of ["teamRumbleSeason12", "arenaSolo", "arenaSquads", "creative", "tutorial", "battleLab", "operationDropzone", "operationKnockout",
     "tournamentS12Solo"]) assert.ok(on(id, v1230), id);
-  assert.ok(ltm("operationKnockout").original.some(({ builds, start, end }) => builds[0] === Number(v1230) && start === "2020-03-31" && end === "2020-04-14"));
+  assert.ok(ltm("operationKnockout").original.some(({ builds, start, end }) => builds[0] === Number(v1230Early) && builds[1] === Number(v1230) && start === "2020-03-31" && end === "2020-04-14"));
   assert.ok(!ltms.some((entry) => /infiltration/i.test(entry.playlistName ?? "")));
 });
 
@@ -317,4 +321,27 @@ test("12.30's Deadpool with the weeks unlocked: Week 7 and its quest come on the
     assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w8"), "Week 7's last quest gives Week 8");
     assert.ok(athenaHeld(session, "AthenaCharacter:cid_705_athena_commando_m_donut"), "Week 7's reward, the Deadpool outfit");
   }));
+});
+
+test("12.30's earlier CL-12493283 serves CL-12624643's 12.30: flags, playlists, the Pirate Llama and Adventure Tickets", () => {
+  withConfig({ mode: "auto" }, () => {
+    const flags = activeEventFlags(v1230Early);
+    for (const flag of [lobbySeason11, lobbySeason12, lobbyStwSeason12, lteTechRelease1230HF, factionLtmMaxLevelCalendarEvent,
+      deadpoolYachtCalendarEvent]) assert.ok(flags.includes(flag), flag);
+    assert.ok(!flags.includes(lteTechRelease1220HF));
+  });
+  assert.ok(apolloIntroBuilds.includes(Number(v1230Early)));
+  assert.deepEqual(buildPlaylists[v1230Early], buildPlaylists[v1230]);
+  assert.ok(ltms.find((entry) => entry.id === "operationKnockout").original
+    .some(({ builds, start }) => builds[0] <= Number(v1230Early) && Number(v1230Early) <= builds[1] && start === "2020-03-31"));
+  onReplay("2020-04-05T12:00:00Z", () => inBuild(v1230Early, () => {
+    assert.ok(isEventActive(dungeons2020));
+    assert.equal(findOffer("core_event_pirate2020_llama")?.price, 500);
+  }));
+  withSession(v1230Early, (session) => {
+    grant(session, "AccountResource:Campaign_Event_Currency", 40);
+    const items = Object.values(session.profile("profile0").profile.items);
+    assert.equal(items.filter((item) => lower(item.templateId) === "accountresource:eventcurrency_adventure")
+      .reduce((sum, item) => sum + (item.quantity ?? 0), 0), 40);
+  });
 });

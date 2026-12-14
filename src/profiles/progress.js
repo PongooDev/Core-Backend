@@ -110,7 +110,7 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
 // (AccountResource:EventCurrency_Adventure). 🟡 12.00 to 12.21 likely the same, not confirmed: unchanged there.
 const campaignEventCurrency = "accountresource:campaign_event_currency";
 const adventureTickets = "AccountResource:eventcurrency_adventure";
-const adventureTicketsBuild = 12624643;
+const adventureTicketsBuild = 12493283; // 12.30's earlier CL (Core-Launcher #32), on CL-12624643's data
 const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency
   && Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets : null);
 

@@ -70,7 +70,7 @@ test("12.40's lobby flags: the season lobbies and DPY01 carry on; Save the World
     const old = activeEventFlags(v1230);
     for (const flag of [blockbuster2018Phase1, blockbuster2018Callout, lobbyStwBlockbuster]) assert.ok(!old.includes(flag), `12.30 has no ${flag}`);
   });
-  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12624643, 12837456]]);
+  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12493283, 12837456]]);
   assert.deepEqual(eventCard("blockbuster2020").ranges, [[12837456, 12837456]]);
 });
 

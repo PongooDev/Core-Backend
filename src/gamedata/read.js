@@ -40,10 +40,11 @@ export const dataBuilds = [certBuild, ...(fs.existsSync(dir) ? fs.readdirSync(di
 // Fossil Southie) are gated by changelist where they are served (events/wargames.js, store/eventstore.js). 10.00's CL-7658179
 // (Update v10.00's), whose paks Core has no copy of, plays on CL-7704164's (gamedata/7704164, Content Update v10.00's, five
 // days later); it would otherwise get 9.41's, without Season X. Content Update v10.00's own additions (Tilted Town, the
-// Automatic Sniper Rifle) are the map's and the game server's loot, not this data's.
+// Automatic Sniper Rifle) are the map's and the game server's loot, not this data's. 12.30's earlier CL-12493283 (Core-Launcher
+// #32), whose paks Core has no copy of, plays on CL-12624643's (gamedata/12624643); it would otherwise get 12.21's.
 export const laterData = { 4117433: "4132537", 4127312: "4132537", 4159770: "4166199", 4204761: "4214610", 4225813: "4240749",
   4395664: "4402180", 4417689: "4424678", 4442095: "4461277", 4464155: "4480234", 4476098: "4480234", 6573057: "6639283", 7658179: "7704164",
-  9562734: "9603448" };
+  9562734: "9603448", 12493283: "12624643" };
 
 // Asked on every game data lookup, so each changelist's answer is kept.
 const dataBuildOf = new Map();

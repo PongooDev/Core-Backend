@@ -480,15 +480,15 @@ export const eventCards = [
     about: "Update v12.20's hotfix that raised the Spy Games factions' level cap (GHOST and SHADOW, PTID_SpyTeam_01 and _02's LevelCaps) from 10 to 18, as Epic had it on all of 12.21; the data holds tech for levels 1 to 18. Off, the factions stop at level 10.",
     flags: ["EventFlag.LTE_TechRelease_12.20_HF", "CalendarEvent_FactionLTM_MaxLevel"] },
   // 12.30's faction level cap (events/events.js techRelease1230).
-  { id: "techRelease1230", kind: "build", seasons: [12], name: "Spy Games faction levels 27 to 33 (Battle Royale)", builds: "12.30", ranges: [[12624643, 12624643]],
+  { id: "techRelease1230", kind: "build", seasons: [12], name: "Spy Games faction levels 27 to 33 (Battle Royale)", builds: "12.30", ranges: [[12493283, 12624643]],
     about: "Update v12.30's hotfix flag that raises the Spy Games factions' level cap (GHOST and SHADOW, PTID_SpyTeam_01 and _02's LevelCaps) from 26 to 33. 🟡 The hotfix's day isn't recorded: on for all of 12.30, as 12.21's. Off, the factions stop at level 26.",
     flags: ["EventFlag.LTE_TechRelease_12.30_HF", "CalendarEvent_FactionLTM_MaxLevel"] },
   // 12.30's Deadpool on The Yacht (events/events.js deadpoolYacht1230).
-  { id: "deadpoolYacht1230", kind: "build", seasons: [12], name: "Deadpool on The Yacht, Meowscles at the Box Factory (Battle Royale)", builds: "12.30 – 12.40", ranges: [[12624643, 12837456]],
+  { id: "deadpoolYacht1230", kind: "build", seasons: [12], name: "Deadpool on The Yacht, Meowscles at the Box Factory (Battle Royale)", builds: "12.30 – 12.40", ranges: [[12493283, 12837456]],
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.30's Dungeons (events/dungeons.js).
-  { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30 – 12.40)", builds: "12.30 – 12.40", ranges: [[12624643, 12837456]],
+  { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30 – 12.40)", builds: "12.30 – 12.40", ranges: [[12493283, 12837456]],
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater. 🟡 On all of 12.40 too: no source found says they left when Blockbuster came back.",
     flags: ["EventFlag.Starlight (from 3 April 2020, 00:00 UTC)"] },
   // 12.40's Blockbuster (events/events.js blockbuster2020).

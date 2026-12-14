@@ -43,7 +43,8 @@ export const dungeons2020From = "2020-04-03T00:00:00.000Z";
 export const persistentPirateLlama = "CardPack:cardpack_event_persistent_pirate";
 export const persistentPirateLlamaPrice = 500;
 export const adventureTickets = "AccountResource:eventcurrency_adventure";
-export const persistentPirateLlamaBuild = 12624643;
+// From 12.30's earlier CL-12493283 (Core-Launcher #32), which plays on CL-12624643's data.
+export const persistentPirateLlamaBuild = 12493283;
 scheduleEventFlags(dungeons2020, () => outWithBuild(currentBuild(), dungeons2020From)
   || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 12)).getTime() >= Date.parse(dungeons2020From));
 

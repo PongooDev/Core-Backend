@@ -36,7 +36,7 @@ import { currentBuild } from "../builds/context.js";
 // 12.00's (its dump: the same ids and sizes), and 12.21 (CL-12353830), 12.30 (CL-12624643) and 12.40 (CL-12837456) the same seven
 // (12.40's UFortRuntimeOptions differ from 12.30's only by bEnableAthenaMeleeWrapsInSTW, gone).
 export const apolloIntroBuilds = [9603448, 9728272, 9901083, 10082788, 10297577, 10481509, 10708866, 10800459, 11039906, 11265652, 11556442, 11883027,
-  12353830, 12624643, 12837456];
+  12353830, 12493283, 12624643, 12837456];
 export const apolloIntroModes = ["once", "always", "off"];
 export const defaultApolloIntro = "once";
 export const introGamePlayedStat = "intro_game_played";

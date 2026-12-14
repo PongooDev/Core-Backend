@@ -122,6 +122,7 @@ Core-Backend follows Core V2: one build at a time, each build fully working befo
 | 12.00 | Release-12.00 CL-11556442 (UE 4.24) | Full support ✅ |
 | 12.10 | Release-12.10 CL-11883027 (UE 4.24) | Full support ✅ |
 | 12.21 | Release-12.21 CL-12353830 (UE 4.25) | Full support ✅ |
+| 12.30 | Release-12.30 CL-12493283 (UE 4.25) | Full support ✅ |
 | 12.30 | Release-12.30 CL-12624643 (UE 4.25) | Full support ✅ |
 | 12.40 | Release-12.40 CL-12837456 (UE 4.25) | In development 🚧 |
 

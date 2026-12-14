@@ -321,6 +321,8 @@ export const buildPlaylists = {
   // 12.30 (CL-12624643): its playlist dump (413 assets, all its paks) has 12.21's with the same ids and sizes (Playlist_Tutorial_1's
   // MaxTeamCount is 2 now); the new ones are Operation: Infiltration's map copies, Playlist_Bismuth_Solo and the Operations'
   // tournament copies (events/ltms.js), none served.
+  // 12.30's earlier CL-12493283 (Core-Launcher #32) plays on CL-12624643's data, so it serves CL-12624643's.
+  12493283: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   12624643: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   // 12.40 (CL-12837456): its playlist dump (419 assets, all its paks) has 12.30's with the same ids and sizes (the Playtest copies'
   // MaxPlayers 60, the Music ones renamed "Jerky"); the new ones are Operation: Knockout's Duos (Playlist_Cobalt_Duos_P_Respawn,

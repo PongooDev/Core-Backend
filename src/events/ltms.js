@@ -844,9 +844,11 @@ const knockout1221Window = [{ builds: [build1221, build1221], start: "2020-03-24
 // names only a Playlist_Infiltration that 12.30's paks don't have (a later build's); Playlist_Bismuth_Solo (10020, an AI test);
 // the Operations' tournament copies (Playlist_Showdown_Respawn_Op, _Showdown_Cobalt_Squads_P_Respawn, bIsTournament).
 const build1230 = 12624643;
+// 12.30's earlier CL-12493283 (Core-Launcher #32) plays on CL-12624643's data.
+const build1230Earlier = 12493283;
 // 🟡 12.30's Operation is taken to be Knockout still, from 12.30's day to 12.40's (14 April 2020): no source recorded Epic's
 // rotation days, and Infiltration's live playlist isn't 12.30's.
-const knockout1230Window = [{ builds: [build1230, build1230], start: "2020-03-31", end: "2020-04-14" }];
+const knockout1230Window = [{ builds: [build1230Earlier, build1230], start: "2020-03-31", end: "2020-04-14" }];
 // 12.40 (CL-12837456, Update v12.40, 15 April 2020) keeps 12.30's with the same ids and sizes (its playlist dump, 419 assets). Epic's
 // post of that day ("Fortnite Spy Games limited time modes") puts Operation: Dropzone and Operation: Knockout on together, Knockout
 // in groups of 2 or 4: its new Playlist_Cobalt_Duos_P_Respawn (24524, 16 teams of 2) beside 12.21's squads. Not served: the test

@@ -1087,6 +1087,8 @@ const build1150 = 11265652;
 const build1200 = 11556442;
 const build1210 = 11883027;
 const build1221 = 12353830;
+// 12.30's earlier CL-12493283 (Core-Launcher #32) plays on CL-12624643's data, so 12.30's ranges start at it.
+const build1230Earlier = 12493283;
 const build1230 = 12624643;
 const build1240 = 12837456;
 
@@ -1193,16 +1195,16 @@ const events = [
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
   { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1240 },
   // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there).
-  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230, lastBuild: build1240 },
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1240 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
   // 12.30's (above): levels 27 to 33.
-  { name: techRelease1230, flag: lteTechRelease1230HF, firstBuild: build1230, lastBuild: build1230 },
-  { name: techRelease1230, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1230, lastBuild: build1230 },
+  { name: techRelease1230, flag: lteTechRelease1230HF, firstBuild: build1230Earlier, lastBuild: build1230 },
+  { name: techRelease1230, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1230 },
   // 12.30's Deadpool on The Yacht and Meowscles at the Box Factory (above). On 12.40 too: its flag scan keeps DPY01 (🟡 the
   // season's last build, Deadpool still on The Yacht); the calendar event matters only where the build's server assets have the MANG spawners (a plain name, harmless elsewhere).
-  { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230, lastBuild: build1240 },
+  { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1240 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
@@ -1215,7 +1217,7 @@ const events = [
   // 12.30's Dungeons (above), from their day (events/dungeons.js dungeons2020From). 🟡 On 12.40 too: its paks keep StarlightQuestData,
   // the Starlight quests and the Pirate Llama, and no source found says the Dungeons left with Blockbuster's return; so 12.40's
   // Adventure Tickets keep buying the Pirate Llama (store/catalog.js).
-  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230, lastBuild: build1240 },
+  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230Earlier, lastBuild: build1240 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
   // 11.31 to 11.50 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js;
   // 11.50's quests and world data are 11.40's).
