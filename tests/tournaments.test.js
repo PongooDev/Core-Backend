@@ -98,7 +98,7 @@ test("the admin panel's Tournaments tab: create an event, matches reported in So
     // around every day of its replay.
     const daily = overview.body.epicEvents.find((event) => event.id === "epicgames_s12_dailycup_duos");
     assert.equal(daily.season, 12);
-    assert.deepEqual(daily.versions, ["12.00", "12.40"]);
+    assert.deepEqual(daily.versions, ["12.00", "12.41"]);
     assert.ok(daily.windows.length > 0 && Array.isArray(daily.leaderboard) && daily.effectiveScoring.placementPoints.length > 0);
     assert.equal(overview.body.playlists[0].playlistId, 51);
     assert.deepEqual(overview.body.playlists[0].versions, ["4.2"]);

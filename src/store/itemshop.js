@@ -272,6 +272,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // their pickaxes, gliders and the Donut1/Donut2 emotes), Hitman (CID_748), Splinter (CID_755), Informer (CID_735), Comet (CID_752)
 // with their pickaxes and gliders, the King Eagle, Kitchen Navigator and Doggy Strut emotes and two wraps, and the older outfits that
 // shared their tiles.
+// 12.41 (CL-12905909) adds 33 offers, 1,943 of the 2,089: Travis Scott's sets (Travis Scott CID_703 with the Cactus Jack back bling,
+// Astro Jack CID_761 with Astroworld, the Diamond Jack pickaxe, the Goosebumps wrap, the Head Banger emote), Rue (CID_753) with her
+// pickaxe, and the older offers that shared their tiles.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

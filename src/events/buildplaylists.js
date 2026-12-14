@@ -328,5 +328,8 @@ export const buildPlaylists = {
   // MaxPlayers 60, the Music ones renamed "Jerky"); the new ones are Operation: Knockout's Duos (Playlist_Cobalt_Duos_P_Respawn,
   // events/ltms.js) and test copies (_Respawn_2/_4/_8), Playlist_Arsenic_* (a placeholder, "[PH] Arsenic"), Playlist_NowPlaying
   // (Risky Reels' screenings, a later build's) and Playlist_Showdown_Blitz_Squads, none an earlier season's.
-  12837456: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  12837456: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 12.41 (CL-12905909): its playlist dump (419 assets) has 12.40's with the same ids and sizes; the Music ones load Astronomical's
+  // emotes (events/ltms.js astronomical) and Playlist_NowPlaying gains Athena.Playlist.50Soaring.
+  12905909: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

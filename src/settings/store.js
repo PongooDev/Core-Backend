@@ -119,6 +119,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "theCombine", "theEnd",
   // 11.30's (CL-10708866) Live at Risky Reels, the live event's playlist (events/galileo2019.js).
   "galileoLive",
+  // 12.41's (CL-12905909) Travis Scott's Astronomical, the live event's playlist (events/astronomical.js).
+  "astronomical",
   // 11.00's (CL-9603448) and 12.00's (CL-11556442) Team Rumble.
   "teamRumbleSeason11", "teamRumbleSeason12",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -163,8 +165,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "fiftyFiftySeason8", "unvaulting",
   // 10.40's The End, the live event's playlist, as 8.51's Unvaulting.
   "theEnd",
-  // 11.30's Live at Risky Reels, the same.
-  "galileoLive",
+  // 11.30's Live at Risky Reels and 12.41's Astronomical, the same.
+  "galileoLive", "astronomical",
   // 9.00's 50v50, the mode its shipped lobby offers, 9.21's Horde Rush, the update's event playlist, and 9.30's 14 Days of
   // Summer modes, as 7.10's 14 Days of Fortnite's.
   "fiftyFiftySeason9", "hordeRush",

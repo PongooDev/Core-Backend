@@ -8,7 +8,8 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
-  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper, lteOro, lteSpyGames } from "./events.js";
+  lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper, lteOro, lteSpyGames,
+  jerkyLevel, jerkyCountdown, jerkyShow, lteJerkyChallenges } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -85,6 +86,8 @@ export const sourdropperCalendarEvent = "CalendarEvent_Season11_Sourdropper";
 // 12.21's: Schedule_LTM_S12_SpyGames' and Season12_Schedule_Event_Oro's CalendarEventName (events/spygames.js, events/oro.js).
 export const spyGamesCalendarEvent = "CalendarEvent_Season12_SpyGames";
 export const oroCalendarEvent = "CalendarEvent_Season12_Oro";
+// 12.41's: Season12_Jerky_Schedule's CalendarEventName (events/astronomical.js).
+export const jerkyChallengesCalendarEvent = "CalendarEvent_Season12_JerkyChallenges";
 // 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
 // (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
 // Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
@@ -455,6 +458,30 @@ export const spyGamesEnd = season12EndDay;
 // 🟡 the start's hour, 13:00 UTC, as the end's.
 export const oroStart = Date.parse("2020-03-25T13:00:00.000Z");
 export const oroEnd = Date.parse("2020-03-31T13:00:00.000Z");
+// 12.41's Travis Scott's Astronomical (events/astronomical.js): Epic's five shows (its announcement of 20 April 2020: 23 April
+// 7 PM ET, 24 April 10 AM ET, 25 April 12 AM, 11 AM and 6 PM ET), each one start, the event's playlist from 30 minutes before.
+// 🟡 A show's end is Core's: 10 minutes from its start (Jerky_Master, the show's sequence, runs 588.6 s: 14,126,000 ticks at
+// 24,000 a second). The challenges and the stage's hologram from Update v12.41's day (21 April 2020; 🟡 14:00 UTC, as Spy Games')
+// to the season's end (🟡 no source gives the challenges' end).
+export const jerkyShowAts = ["2020-04-23T23:00", "2020-04-24T14:00", "2020-04-25T04:00", "2020-04-25T15:00", "2020-04-25T22:00"]
+  .map((time) => Date.parse(`${time}:00.000Z`));
+export const jerkyShowMs = 10 * 60000;
+export const jerkyDoorsMs = 30 * 60000;
+export const jerkyStart = Date.parse("2020-04-21T14:00:00.000Z");
+// Each show N: the hologram's countdown to it (JCD0N) from the last show's end (the first from the update's day), with JCD01,
+// the one countdown BP_Jerky_Scripting watches (the same time left, so the hologram reads the same); JLL, the show's level,
+// from the playlist's 30 minutes before to the show's end; the show (JCH01, which the scripting watches, and the hologram's
+// JCH0N). 🟡 Epic's calendar for shows 2 to 5 isn't recorded: the scripting watches only the "01" names, so each show serves
+// them again. JCDCN01 isn't served (🟡 bound beside JCD01 to the same handlers, likely another region's countdown).
+const jerkyShowSteps = jerkyShowAts.flatMap((showAt, index) => {
+  const show = index + 1;
+  const countdownFrom = index ? jerkyShowAts[index - 1] + jerkyShowMs : jerkyStart;
+  return [
+    step(`countdown${show}`, `The countdown to show ${show}`, show === 1 ? [jerkyCountdown(1)] : [jerkyCountdown(show), jerkyCountdown(1)], countdownFrom, showAt),
+    step(`level${show}`, `Show ${show}'s level, from the playlist's 30 minutes before`, [jerkyLevel], showAt - jerkyDoorsMs, showAt + jerkyShowMs),
+    step(`show${show}`, `Show ${show}: Astronomical`, show === 1 ? [jerkyShow(1)] : [jerkyShow(1), jerkyShow(show)], showAt, showAt + jerkyShowMs)
+  ];
+});
 // 11.50's Lodge turning to gold (events/goldlodge1150.js): BP_CalendarDynamicPOISelect_P1's calendar names, GP2 to GP5.
 export const goldLodgePhase = (phase) => `GP${phase}`;
 // 🟡 A phase a day from 16 February 2020 (the Season 2 teasers' start), 14:00 UTC; Epic's own days aren't recorded.
@@ -992,6 +1019,14 @@ export const datedEvents = [
   { id: "oro1221", name: "Awaken Oro (12.21)", season: 12, flag: lteOro, anchor: "oro", parts: 1,
     challenges: "Season12_Schedule_Event_Oro", steps: [
       step("oro", "Awaken Oro: the Oro challenges", [lteOro, oroCalendarEvent], oroStart, oroEnd)
+    ] },
+  // 12.41's Travis Scott's Astronomical (events/astronomical.js): the five shows, and the Astronomical challenges. "Start now" (or any
+  // time the admin sets) moves the first show and the others at Epic's spacing after it.
+  { id: "astronomical1241", name: "Travis Scott's Astronomical (12.41)", season: 12, flag: jerkyShow(1), anchor: "show1", parts: 6,
+    steps: jerkyShowSteps },
+  { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
+    challenges: "Season12_Jerky_Schedule", steps: [
+      step("challenges", "The Astronomical challenges", [lteJerkyChallenges, jerkyChallengesCalendarEvent], jerkyStart, season12EndDay)
     ] },
   // 11.50's lead-up to Season 2 (events/goldlodge1150.js): the Lodge on the middle island turning to gold, a phase at a time.
   { id: "goldLodge1150", name: "The Lodge turns to gold (11.50)", season: 11, flag: goldLodgePhase(2), anchor: "phase2", parts: 4, steps: [

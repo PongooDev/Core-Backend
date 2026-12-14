@@ -855,6 +855,15 @@ export const lteSpyGames = "EventFlag.LTE_SpyGames";
 // 12.21's Awaken Oro (events/oro.js): Season12_Schedule_Event_Oro's CalendarEventTag (QuestBundle_S12_Oro, Oro's Gilded
 // Crowbar pickaxe and wrap), new in 12.21's paks.
 export const lteOro = "EventFlag.LTE_Oro";
+// 12.41's (CL-12905909) Travis Scott's Astronomical (events/astronomical.js), code name Jerky (the CycloneJerky GameFeature
+// plugin). BP_Jerky_Loader streams JerkySequenceMap while JLL is on; BP_Jerky_Scripting watches JCD01 (and JCDCN01, bound to the
+// same handlers) for the lead-up and, once that ends, JCH01 for the show; the stage's hologram (BP_Countdown_Child_Jerky) counts
+// down on JCD01 to JCD05 and holds ("Beginning Soon") on JCH01 to JCH05, one pair a show. Season12_Jerky_Schedule's
+// CalendarEventTag, EventFlag.LTE_JerkyChallenges, gives the Astronomical challenges (MissionBundle_S12_Jerky).
+export const jerkyLevel = "JLL";
+export const jerkyCountdown = (show) => `JCD0${show}`;
+export const jerkyShow = (show) => `JCH0${show}`;
+export const lteJerkyChallenges = "EventFlag.LTE_JerkyChallenges";
 // 12.21's faction level cap (CL-12353830): PTID_SpyTeam_01 and _02's LevelCaps are 10, or 18 (CalendarEvent_FactionLTM_MaxLevel,
 // EventFlag.LTE_TechRelease_12.20_HF) while that event runs; their PlayerPerkLevels hold perks for levels 1 to 18 only. The "_HF" is
 // Update v12.20's (17 March 2020) hotfix that opened levels 11 to 18, so it is on all of 12.21 (12.20's build isn't supported).
@@ -1091,6 +1100,9 @@ const build1221 = 12353830;
 const build1230Earlier = 12493283;
 const build1230 = 12624643;
 const build1240 = 12837456;
+// 12.41 (CL-12905909, Update v12.41, 21 April 2020) keeps 12.40's Save the World and lobbies (its data changes only by
+// Astronomical's challenges and the Travis Scott and Rue sets), so 12.40's entries run on to it.
+const build1241 = 12905909;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1145,7 +1157,7 @@ const events = [
   // (ActiveMiniBosses) were 2018's alone. Blockbuster's second run, so its quest line starts over once (events/quests.js
   // startEventRuns, as Fortnitemares' 2018 run).
   ...[blockbuster2018Phase1, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4, blockbuster2018Callout, lobbyStwBlockbuster]
-    .map((flag) => ({ name: blockbuster2020, flag, firstBuild: build1240, lastBuild: build1240 })),
+    .map((flag) => ({ name: blockbuster2020, flag, firstBuild: build1240, lastBuild: build1241 })),
   { name: passiveStorms, flag: passiveStorms, firstBuild: build40, lastBuild: build631 },
   { name: lobbySeason4, flag: lobbySeason4, firstBuild: build40, lastBuild: build45 },
   { name: lobbySeason5, flag: lobbySeason5, firstBuild: build500, lastBuild: build541 },
@@ -1185,7 +1197,7 @@ const events = [
   // as No Dancing (below): Core has no module giving their quests; EventFlag.LTE_BvgQuests and LTE_TechRelease_12.20_HF name no
   // schedule or quest in its extraction.
   // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1240 },
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1241 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
@@ -1193,9 +1205,9 @@ const events = [
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
   // 12.21's paks drop EventFlag.Season12 (its flag scan): Season12_Donut_Schedule and BundleSchedule_Styles_Paperdoll name
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
-  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1240 },
+  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1241 },
   // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there).
-  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1240 },
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1241 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
@@ -1204,7 +1216,7 @@ const events = [
   { name: techRelease1230, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1230 },
   // 12.30's Deadpool on The Yacht and Meowscles at the Box Factory (above). On 12.40 too: its flag scan keeps DPY01 (🟡 the
   // season's last build, Deadpool still on The Yacht); the calendar event matters only where the build's server assets have the MANG spawners (a plain name, harmless elsewhere).
-  { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1240 },
+  { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1241 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
@@ -1217,7 +1229,7 @@ const events = [
   // 12.30's Dungeons (above), from their day (events/dungeons.js dungeons2020From). 🟡 On 12.40 too: its paks keep StarlightQuestData,
   // the Starlight quests and the Pirate Llama, and no source found says the Dungeons left with Blockbuster's return; so 12.40's
   // Adventure Tickets keep buying the Pirate Llama (store/catalog.js).
-  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230Earlier, lastBuild: build1240 },
+  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230Earlier, lastBuild: build1241 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
   // 11.31 to 11.50 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js;
   // 11.50's quests and world data are 11.40's).

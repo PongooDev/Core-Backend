@@ -1,6 +1,6 @@
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, festivusShow, galileoShow, seasonalEventsOn, theEndEvent, theEndLevel, unvaultingEvent, unvaultingLevel } from "./events.js";
+import { currentEventsConfig, festivusShow, galileoShow, jerkyShow, seasonalEventsOn, theEndEvent, theEndLevel, unvaultingEvent, unvaultingLevel } from "./events.js";
 import { theEndBlackHoleWindow } from "./theend.js";
 
 // Live events with their own playlist (Core-Backend #436): before the event Epic took every other playlist out of the
@@ -27,6 +27,10 @@ import { theEndBlackHoleWindow } from "./theend.js";
 //   Athena.Playlist.Galileo. The lock is the show's ("event": GAL), from eventLeadMs before it to its end. 🟡 Which of the
 //   four Epic's lobby offered, and from what minute: Playlist_Music_High is The End's, the live event playlist of the season
 //   before (2 teams of 32).
+// - Travis Scott's Astronomical (12.41, Playlist_Music_High, events/astronomical.js): Epic's announcement (20 April 2020) opened
+//   the event's playlist 30 minutes before each of the five shows. The lock is each show's ("show1" to "show5": JCH01), from
+//   eventLeadMs before it to its end; between shows the lobby is as before. 🟡 Which of the seven Playlist_Music_* (all named
+//   "Jerky", 2 teams of 32 to 50) Epic's lobby offered: Playlist_Music_High, the live event playlist of the two seasons before.
 export const eventLeadMs = 30 * 60000;
 // events/unvaulting.js unvaultingBuild and events/festivus.js festivusBuild, not imported: both load events/ltms.js, which
 // loads this file.
@@ -36,11 +40,14 @@ const festivusBuild = 4834550;
 const theEndBuild = 9380822;
 // events/galileo2019.js galileoLiveBuild, not imported for the same reason.
 const galileoLiveBuild = 10708866;
+// events/astronomical.js astronomicalBuild, not imported for the same reason.
+const astronomicalBuild = 12905909;
 export const eventPlaylistEvents = [
   { event: "unvaulting", build: unvaultingBuild, ltm: "unvaulting", flag: unvaultingEvent, leadFlag: unvaultingLevel },
   { event: "festivus", build: festivusBuild, ltm: "partyAtPleasantPark", flag: festivusShow, leadFlag: null },
   { event: "theEnd", build: theEndBuild, ltm: "theEnd", flag: theEndEvent, leadFlag: theEndLevel },
-  { event: "galileoLive1130", build: galileoLiveBuild, ltm: "galileoLive", flag: galileoShow, leadFlag: null }
+  { event: "galileoLive1130", build: galileoLiveBuild, ltm: "galileoLive", flag: galileoShow, leadFlag: null },
+  { event: "astronomical1241", build: astronomicalBuild, ltm: "astronomical", flag: jerkyShow(1), leadFlag: null }
 ];
 
 // The admin panel's switch (settings lockEventPlaylists), on unless false, as Epic's lobby was.

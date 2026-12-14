@@ -46,7 +46,7 @@ test("12.40 is CL-12837456 on its own data, the last of Chapter 2 Season 2, sell
   assert.equal(dataBuild(v1240), v1240);
   assert.equal(dataBuild(v1230), v1230, "12.30 keeps its own data");
   assert.equal(releasedOn(v1240), Date.UTC(2020, 3, 15));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.40)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.41)");
   const season = inBuild(v1240, athenaSeason);
   assert.equal(season.seasonNumber, 12);
   assert.deepEqual([season.battlePassOfferId, season.battlePassLevelOfferId],
@@ -59,7 +59,7 @@ test("12.40's Spy Games factions reach 40 with no flag; 12.30's hotfix flag is g
   assert.deepEqual(caps(v1240), [[40, null]]);
   assert.deepEqual(inBuild(v1240, () => athenaPlayerPerks()["PlayerTech:ptid_spyteam_02"].levelCaps.map(({ levelCap }) => levelCap)), [40]);
   withConfig({ mode: "auto" }, () => assert.ok(!activeEventFlags(v1240).includes(lteTechRelease1230HF)));
-  assert.deepEqual(eventCard("spyGames1221").ranges, [[12353830, 12837456]]);
+  assert.deepEqual(eventCard("spyGames1221").ranges, [[12353830, 12905909]]);
 });
 
 test("12.40's lobby flags: the season lobbies and DPY01 carry on; Save the World's Blockbuster returns", () => {
@@ -70,8 +70,8 @@ test("12.40's lobby flags: the season lobbies and DPY01 carry on; Save the World
     const old = activeEventFlags(v1230);
     for (const flag of [blockbuster2018Phase1, blockbuster2018Callout, lobbyStwBlockbuster]) assert.ok(!old.includes(flag), `12.30 has no ${flag}`);
   });
-  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12493283, 12837456]]);
-  assert.deepEqual(eventCard("blockbuster2020").ranges, [[12837456, 12837456]]);
+  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12493283, 12905909]]);
+  assert.deepEqual(eventCard("blockbuster2020").ranges, [[12837456, 12905909]]);
 });
 
 test("12.40's Blockbuster grants 4.0's starting quests, but not 2018's tickets, llama or Event Store", () => {
@@ -124,7 +124,7 @@ test("12.40's playlists: 12.11's held set and Gungame Reverse, Knockout Duos new
   for (const id of ["teamRumbleSeason12", "arenaSolo", "arenaSquads", "creative", "tutorial", "battleLab", "operationDropzone", "operationKnockout",
     "tournamentS12Solo"]) assert.ok(inRange(ltm(id).builds, v1240), id);
   const duos = ltm("operationKnockoutDuos");
-  assert.deepEqual([duos.playlistName, duos.builds], ["Playlist_Cobalt_Duos_P_Respawn", [Number(v1240), Number(v1240)]]);
+  assert.deepEqual([duos.playlistName, duos.builds], ["Playlist_Cobalt_Duos_P_Respawn", [Number(v1240), 12905909]]);
   assert.deepEqual(duos.playlistTeams, { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 });
   for (const id of ["operationDropzone", "operationKnockout"]) {
     assert.ok(ltm(id).original.some(({ builds, start, end }) => builds[0] === Number(v1240) && start === "2020-04-15" && end === "2020-04-29"), id);
@@ -153,5 +153,5 @@ test("12.40 keeps 12.30's Dungeons and the Pirate Llama for Adventure Tickets", 
     const llama = findOffer("core_event_pirate2020_llama");
     assert.deepEqual([llama?.price, llama?.currencySubType], [500, "AccountResource:eventcurrency_adventure"]);
   }));
-  assert.deepEqual(eventCard("dungeons2020").ranges.at(-1)[1], 12837456);
+  assert.deepEqual(eventCard("dungeons2020").ranges.at(-1)[1], 12905909);
 });

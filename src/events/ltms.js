@@ -5,7 +5,7 @@ import { nextReplayOf, seasonMoment } from "../store/itemshop.js";
 import { leakyLakeState } from "./butterfly.js";
 import { eventPlaylistEvents, eventPlaylistLock, eventPlaylistsLockOn } from "./eventplaylists.js";
 import { buildPlaylists } from "./buildplaylists.js";
-import { fortnitemares2019At, fortnitemares2019End } from "./datedflags.js";
+import { fortnitemares2019At, fortnitemares2019End, jerkyDoorsMs, jerkyShowAts, jerkyShowMs } from "./datedflags.js";
 import { iceKingOnEpicDates, iceKingState, iceKingStormSoon } from "./icestorm.js";
 
 // Battle Royale's limited-time modes of Seasons 1 and 2 (Core-Backend #190), and when they run.
@@ -855,9 +855,16 @@ const knockout1230Window = [{ builds: [build1230Earlier, build1230], start: "202
 // copies Playlist_Cobalt_Squads_P_Respawn_2/_4/_8, Playlist_Arsenic_* ("[PH] Arsenic", a placeholder), Playlist_NowPlaying (Risky
 // Reels' hourly screenings, which Epic ran from a later build) and Playlist_Showdown_Blitz_Squads (no record of 12.40 running it).
 const build1240 = 12837456;
+// 12.41 (CL-12905909, Update v12.41, 21 April 2020): 12.40's playlists with the same ids and sizes (its playlist dump, 419 assets);
+// only the live event's Playlist_Music_* change (Astronomical, events/astronomical.js) and Playlist_NowPlaying gains a tag. Its
+// Playlist_Arsenic_* are still 12.40's placeholders (not served).
+const build1241 = 12905909;
 // 🟡 Until Operation: Payload's 29 April 2020 (Epic's post, a later build's): no source recorded the rotation's days in between.
-const operations1240Window = [{ builds: [build1240, build1240], start: "2020-04-15", end: "2020-04-29" }];
-const season12Window = [{ builds: [build1200, build1240], start: "2020-02-20", end: "2020-06-17" }];
+const operations1240Window = [{ builds: [build1240, build1241], start: "2020-04-15", end: "2020-04-29" }];
+const season12Window = [{ builds: [build1200, build1241], start: "2020-02-20", end: "2020-06-17" }];
+// Travis Scott's Astronomical's playlist on Epic's days (events/astronomical.js): from 30 minutes before each of the five shows to
+// its end, as the event's lock (events/eventplaylists.js) serves it alone.
+const astronomicalWindow = jerkyShowAts.map((showAt) => ({ builds: [build1241, build1241], start: showAt - jerkyDoorsMs, end: showAt + jerkyShowMs }));
 // Winterfest 2019's LTMs on 11.31 (below): the Fortnite Wiki's Winterfest 2019, a mode a day from 18 December 2019 ("each day
 // from December 18 to January 2, you'll be greeted with some of your favorite LTMs, including Wick's Bounty, Arsenal, and more",
 // Epic's post; the wiki's table runs to day 19, 5 January). Day n from 14:00 UTC of 17 December + n (events/datedflags.js
@@ -1868,6 +1875,10 @@ export const ltms = [
   { id: "galileoLive", name: "Live at Risky Reels", playlistId: 323, playlistName: "Playlist_Music_High", eventFlag: null,
     builds: [build1130, build1130], seasons: [11], advertise: "New", original: galileoLiveWindow,
     teams: "2 Teams × 32", description: "The Star Wars: The Rise of Skywalker live event at Risky Reels: the show on the drive-in's stage, the polls, an exclusive clip of the film, the TIE fighters' attack, then lightsabers for everyone (Playlist_Music_High, 11.30's)." },
+  // 12.41's Travis Scott's Astronomical (above). Epic's page named it "Travis Scott's Astronomical" (Season 12 playlistinformation).
+  { id: "astronomical", name: "Travis Scott's Astronomical", playlistId: 323, playlistName: "Playlist_Music_High", eventFlag: null,
+    builds: [build1241, build1241], seasons: [12], advertise: "New", original: astronomicalWindow,
+    teams: "2 Teams × 32", description: "Drop into Sweaty Sands for the ride of your life (Epic's words; Playlist_Music_High, 12.41's). Photosensitivity warning." },
   // 10.40's Creative play-only playlists (above, Core-Backend #466), and 11.10's.
   ...creativeIslandLtms,
   // 11.10's Storm King and Halloween Combine (above).
@@ -1883,21 +1894,21 @@ export const ltms = [
     original: season11Window,
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 11.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 12.00's lobby keeps it too (its DefaultGame.ini's FrontEndPlaylistData is 11.50's; the asset's id and teams are 11.00's).
-  { id: "teamRumbleSeason12", name: "Team Rumble (Chapter 2 Season 2)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1200, build1240], seasons: [12], defaultOn: true,
+  { id: "teamRumbleSeason12", name: "Team Rumble (Chapter 2 Season 2)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1200, build1241], seasons: [12], defaultOn: true,
     original: season12Window,
     // Its asset's own teams (6.31's), given here so 12.21's Dropzone, which shares its id 280, doesn't answer for it by id.
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 12.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 12.21's Spy Games Operations (above; events/spygames.js gives their challenges). 🟡 Dropzone's live copy is taken to be the plain
   // Playlist_Rumble_Op (2 teams of 16), not the 12, 16 or 20 copies.
-  { id: "operationDropzone", name: "Operation: Dropzone (Spy Games)", playlistId: 280, playlistName: "Playlist_Rumble_Op", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1240], seasons: [12], defaultOn: true,
+  { id: "operationDropzone", name: "Operation: Dropzone (Spy Games)", playlistId: 280, playlistName: "Playlist_Rumble_Op", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1241], seasons: [12], defaultOn: true,
     original: [...dropzone1221Window, ...operations1240Window], playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "2 Teams × 16", description: "Two large teams fight to capture Intel from special supply drops, levelling up to unlock new Tech (weapons, items and abilities), respawning; Spy Games' first Operation (Playlist_Respawn_Op, 12.21's)." },
-  { id: "operationKnockout", name: "Operation: Knockout (Spy Games)", playlistId: 24524, playlistName: "Playlist_Cobalt_Squads_P_Respawn", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1240], seasons: [12], defaultOn: true,
+  { id: "operationKnockout", name: "Operation: Knockout (Spy Games)", playlistId: 24524, playlistName: "Playlist_Cobalt_Squads_P_Respawn", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1241], seasons: [12], defaultOn: true,
     original: [...knockout1221Window, ...knockout1230Window, ...operations1240Window], playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Sixty-four players in squads, respawning: Spy Games' Operation of Update v12.21 (Playlist_Cobalt_Squads_P_Respawn, 12.21's)." },
   // 12.40's Knockout Duos (above).
-  { id: "operationKnockoutDuos", name: "Operation: Knockout Duos (Spy Games)", playlistId: 24524, playlistName: "Playlist_Cobalt_Duos_P_Respawn", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1240, build1240], seasons: [12], defaultOn: true,
+  { id: "operationKnockoutDuos", name: "Operation: Knockout Duos (Spy Games)", playlistId: 24524, playlistName: "Playlist_Cobalt_Duos_P_Respawn", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1240, build1241], seasons: [12], defaultOn: true,
     original: operations1240Window, playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Thirty-two players in duos earn Intel in a four-round bracket battle, the team with the most eliminations moving on, respawning, Tech active: Spy Games' Knockout in pairs (Playlist_Cobalt_Duos_P_Respawn, 12.40's)." },
   // 9.20 (CL-6822798, Update v9.20, 6 June 2019). Its 177 playlist assets are 9.10's (every one the same asset but
@@ -2028,13 +2039,13 @@ export const ltms = [
   // is back to "Tournament" with ShowdownLoading. Its _Duos (58075) still reads "Arena", as it did on 10.00 to 10.40 without
   // a Duos Arena; 🟡 no source puts Duos in the Arena at Chapter 2's launch (Epic's Season 11 tile set has a Duos tile, from
   // later in the season), so 11.00 serves Solo and Squads. 11.00 serves Season 11's events and Hype (tournaments/arena.js).
-  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1240], seasons: [8, 9, 10, 11, 12], arena: true, defaultOn: true,
+  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1241], seasons: [8, 9, 10, 11, 12], arena: true, defaultOn: true,
     teams: "100 Teams × 1", description: "Seasons 8, 9, X and Chapter 2 Season 1's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, from Season X ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
   { id: "arenaDuos", name: "Arena (Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
   { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1040], seasons: [10], arena: true, defaultOn: true,
     teams: "33 Teams × 3", description: "Season X's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 7.40's)." },
-  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1240], seasons: [11, 12], arena: true, defaultOn: true,
+  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1241], seasons: [11, 12], arena: true, defaultOn: true,
     teams: "25 Teams × 4", description: "Chapter 2 Season 1's Arena in squads, for full squads (Playlist_ShowdownAlt_Squads, 11.00's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
@@ -2092,13 +2103,13 @@ export const ltms = [
   // Playlist_ShowdownTournament_Duos 58083, 100 teams of 2; _Trios 58085, 99 players in threes; each bIsTournament and
   // bEnforceFullSquadInUI), and 12.10's client loads all four ("Adding Playlist: Playlist_ShowdownTournament_..."). Without
   // them 12.x had no tournament playlist, so no event could be a Compete tile (tournaments/epicseason.js).
-  { id: "tournamentS12Solo", name: "Tournament (Chapter 2 Season 2, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1200, build1240], seasons: [12], tournament: true,
+  { id: "tournamentS12Solo", name: "Tournament (Chapter 2 Season 2, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1200, build1241], seasons: [12], tournament: true,
     teams: "100 Teams × 1", description: "Chapter 2 Season 2's in-game tournaments' Solo playlist (Playlist_ShowdownTournament_Solo, 12.10's)." },
-  { id: "tournamentS12Duos", name: "Tournament (Chapter 2 Season 2, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1200, build1240], seasons: [12], tournament: true,
+  { id: "tournamentS12Duos", name: "Tournament (Chapter 2 Season 2, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1200, build1241], seasons: [12], tournament: true,
     teams: "100 Teams × 2", description: "Chapter 2 Season 2's in-game tournaments' Duos playlist, for full duos (Playlist_ShowdownTournament_Duos, 12.10's)." },
-  { id: "tournamentS12Squads", name: "Tournament (Chapter 2 Season 2, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1200, build1240], seasons: [12], tournament: true,
+  { id: "tournamentS12Squads", name: "Tournament (Chapter 2 Season 2, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1200, build1241], seasons: [12], tournament: true,
     teams: "100 Teams × 4", description: "Chapter 2 Season 2's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 12.10's)." },
-  { id: "tournamentS12Trios", name: "Tournament (Chapter 2 Season 2, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1200, build1240], seasons: [12], tournament: true,
+  { id: "tournamentS12Trios", name: "Tournament (Chapter 2 Season 2, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1200, build1241], seasons: [12], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 2's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 12.10's)." },
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
@@ -2115,7 +2126,7 @@ export const ltms = [
   // (matchmaking/botmodes.js), and before 13 December 2018 only Battle Pass owners queue it (profiles/creative.js, Update
   // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini), and 11.00's (its
   // DefaultGame.ini, bDisplayAsNew).
-  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1240], seasons: [7, 8, 9, 10, 11, 12], defaultOn: true,
+  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1241], seasons: [7, 8, 9, 10, 11, 12], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
     teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." },
   // The guided tutorial (PongooDev/CoreV2#912): Athena/Playlists/Tutorial/Playlist_Tutorial_1 (1061), one player, bSkipAircraft,
@@ -2128,7 +2139,7 @@ export const ltms = [
   // it (v10.10's is the contextual tips), and the first-run prompt for it (10.40 on, events/tutorial.js) is off in the exe. Press
   // reports of 31 October 2022, as PC got a tutorial mode, say the mobile versions had had it before. So it is off by default, with
   // no Original dates.
-  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1240], seasons: [10, 11, 12],
+  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1241], seasons: [10, 11, 12],
     limitedTime: false, partyOnly: true, unrecorded: true, playlistTeams: { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "1 player", description: "The game's guided tutorial: looking, moving, harvesting, shooting, healing, building and looting, one lesson after the other, alone on a server (Playlist_Tutorial_1, 10.20's). While it is on, 10.40 and later also ask players with under two matches whether they want to play it. It gives no stats, XP or challenge progress." },
   // Battle Lab (Update v11.31: "Battle Lab is a new mode that provides a Battle Royale sandbox experience", with Playground moved
@@ -2138,7 +2149,7 @@ export const ltms = [
   // a CreativePlot file (UFortMcpProfileCreative::CreateNewBattleLabFile and SetLastUsedBattleLabFile, dedicated server;
   // DefaultEngine.ini's DefaultBattleLabPlot BRIsland_Mega), which Core's backend doesn't make yet. 🟡 Off until switched on: no
   // Core gameserver has run it yet.
-  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1240], seasons: [11, 12],
+  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1241], seasons: [11, 12],
     limitedTime: false, partyOnly: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." },
   // 11.31's Winterfest 2019 modes (winterfest1131Day): each playlist is in 11.31's playlist dump with these ids and teams
