@@ -856,13 +856,17 @@ export const lteSpyGames = "EventFlag.LTE_SpyGames";
 // Crowbar pickaxe and wrap), new in 12.21's paks.
 export const lteOro = "EventFlag.LTE_Oro";
 // 12.41's (CL-12905909) Travis Scott's Astronomical (events/astronomical.js), code name Jerky (the CycloneJerky GameFeature
-// plugin). BP_Jerky_Loader streams JerkySequenceMap while JLL is on; BP_Jerky_Scripting watches JCD01 (and JCDCN01, bound to the
-// same handlers) for the lead-up and, once that ends, JCH01 for the show; the stage's hologram (BP_Countdown_Child_Jerky) counts
-// down on JCD01 to JCD05 and holds ("Beginning Soon") on JCH01 to JCH05, one pair a show. Season12_Jerky_Schedule's
+// plugin). BP_Jerky_Loader loads JerkySequenceMap while JLL is on (inner servers load it anyway once the mesh network is ready).
+// BP_Jerky_Scripting: JCD01 is the lead-up (the event mutator from its last 120 s, so its end is the show's start); JCH01, once the
+// lead-up's timer is 0, runs only the pre-show triggers; JCDCN01's OnEventActive ("JERKY: Event started at: X seconds in.") calls
+// StartEvent, the one calendar path that plays Jerky_Master (588.6 s), a late joiner from JCDCN01's TimeSinceBegin up to
+// LastSecondToJoin (500 s). The stage's hologram (BP_Countdown_Child_Jerky) counts down on JCD01 to JCD05 and holds ("Beginning
+// Soon") on JCH01 to JCH05, one pair a show. Season12_Jerky_Schedule's
 // CalendarEventTag, EventFlag.LTE_JerkyChallenges, gives the Astronomical challenges (MissionBundle_S12_Jerky).
 export const jerkyLevel = "JLL";
 export const jerkyCountdown = (show) => `JCD0${show}`;
 export const jerkyShow = (show) => `JCH0${show}`;
+export const jerkyEvent = "JCDCN01";
 export const lteJerkyChallenges = "EventFlag.LTE_JerkyChallenges";
 // 12.21's faction level cap (CL-12353830): PTID_SpyTeam_01 and _02's LevelCaps are 10, or 18 (CalendarEvent_FactionLTM_MaxLevel,
 // EventFlag.LTE_TechRelease_12.20_HF) while that event runs; their PlayerPerkLevels hold perks for levels 1 to 18 only. The "_HF" is

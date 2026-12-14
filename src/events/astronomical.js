@@ -8,8 +8,9 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // plugin. How 12.41 plays it: on a match whose playlist is Playlist_Music_High (323, UIDisplayName "Jerky", 2 teams of 32,
 // Athena.Playlist.SpecialEvent; _Higher, _Highest, _Med, _Low, _Lower and _Lowest are its sizes), BP_Jerky_Loader streams
 // JerkySequenceMap while JLL is on, and BP_Jerky_Scripting, once the playlist and the mesh network are ready, watches JCD01 (the
-// lead-up: "JERKY: leadup event active. N minutes remaining", LeadUpTime 120 s, ImmunityLeadUpTime 120 s) and, when its timer
-// reaches 0, JCH01 (the show: late joins up to LastSecondToJoin, 500 s, from JCH01's TimeSinceBegin; Jerky_Master runs 588.6 s).
+// lead-up: "JERKY: leadup event active. N minutes remaining", LeadUpTime 120 s, ImmunityLeadUpTime 120 s), JCH01 (when the lead-up's
+// timer reaches 0: the pre-show triggers only) and JCDCN01 (the show: OnEventActive calls StartEvent, which plays Jerky_Master,
+// 588.6 s; late joins up to LastSecondToJoin, 500 s, from JCDCN01's TimeSinceBegin).
 // The stage north of Sweaty Sands (Apollo_POI_Foundations' LF_Athena_POI_19x19_2) has BP_Countdown_Child_Jerky, the hologram that
 // counts down on JCD01 to JCD05 and shows "Beginning Soon" on JCH01 to JCH05. The backend's half is the calendar
 // (events/datedflags.js astronomical1241): Epic's five shows on Chapter 2 Season 2's replay, the admin's times or off, with the

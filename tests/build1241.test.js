@@ -60,21 +60,24 @@ test("12.41 carries 12.40's lobbies, Blockbuster, playlists and the Chapter 2 in
   }
 });
 
-test("Astronomical on 12.41: Epic's five shows, the hologram's countdowns, JLL from 30 minutes before each, JCH01 for each show", () => {
+test("Astronomical on 12.41: Epic's five shows, the hologram's countdowns, JLL from 30 minutes before each, JCDCN01 plays each show", () => {
   assert.deepEqual(datedEvent("astronomical1241").steps.filter(({ id }) => id.startsWith("show")).map(({ id }) => id),
     ["show1", "show2", "show3", "show4", "show5"]);
   assert.deepEqual(types("2020-04-21T12:00:00Z"), []);
   assert.deepEqual(types("2020-04-22T12:00:00Z"), ["JCD01"]);
   assert.deepEqual(types("2020-04-23T22:40:00Z"), ["JCD01", "JLL"]);
-  assert.deepEqual(types("2020-04-23T23:05:00Z"), ["JCH01", "JLL"]);
+  assert.deepEqual(types("2020-04-23T23:05:00Z"), ["JCDCN01", "JCH01", "JLL"]);
   assert.deepEqual(types("2020-04-24T08:00:00Z"), ["JCD01", "JCD02"]);
-  assert.deepEqual(types("2020-04-24T14:05:00Z"), ["JCH01", "JCH02", "JLL"]);
-  assert.deepEqual(types("2020-04-25T22:05:00Z"), ["JCH01", "JCH05", "JLL"]);
+  assert.deepEqual(types("2020-04-24T14:05:00Z"), ["JCDCN01", "JCH01", "JCH02", "JLL"]);
+  assert.deepEqual(types("2020-04-25T22:05:00Z"), ["JCDCN01", "JCH01", "JCH05", "JLL"]);
   assert.deepEqual(types("2020-04-25T22:10:00Z"), []);
   assert.deepEqual(types("2020-04-23T23:05:00Z", season12(), v1240), [], "12.40 hasn't it");
   assert.deepEqual(types("2020-04-23T23:05:00Z", season12({ astronomical1241: { mode: "off" } })), []);
-  const show = withConfig(season12(), () => astronomicalStates(at("2020-04-23T23:05:00Z"), v1241))[0].events.find(({ eventType }) => eventType === "JCH01");
-  assert.equal(show.activeSince, "2020-04-23T23:00:00.000Z", "BP_Jerky_Scripting times a late join from JCH01's start");
+  const show = withConfig(season12(), () => astronomicalStates(at("2020-04-23T23:05:00Z"), v1241))[0].events.find(({ eventType }) => eventType === "JCDCN01");
+  assert.deepEqual([show.activeSince, show.activeUntil], ["2020-04-23T23:00:00.000Z", "2020-04-23T23:10:00.000Z"],
+    "BP_Jerky_Scripting's StartEvent times a late join from JCDCN01's start; LastSecondToJoin is 500 s");
+  const lead = withConfig(season12(), () => astronomicalStates(at("2020-04-23T22:55:00Z"), v1241))[0].events.find(({ eventType }) => eventType === "JCD01");
+  assert.equal(lead.activeUntil, "2020-04-23T23:00:00.000Z", "the lead-up ends at the show's start");
   const card = eventCard("astronomical1241");
   assert.deepEqual([card.ranges, card.key], [[[12905909, 12905909]], "show1"]);
 });
@@ -92,7 +95,8 @@ test("Astronomical's playlist alone in the lobby around each show; Start now mov
   const schedule = shiftedDatedSchedule(datedEvent("astronomical1241"), { startAt: "2026-12-14T20:00:00.000Z" });
   const live = season12({ astronomical1241: { mode: "custom", schedule } });
   assert.deepEqual(types("2026-12-14T19:58:00Z", live), ["JCD01", "JLL"]);
-  assert.deepEqual(types("2026-12-14T20:01:00Z", live), ["JCH01", "JLL"]);
+  assert.deepEqual(types("2026-12-14T20:01:00Z", live), ["JCDCN01", "JCH01", "JLL"]);
+  assert.deepEqual(types("2026-12-14T20:11:00Z", live), ["JCD01", "JCD02"], "after the show, the countdown to the next");
   withConfig(live, () => {
     assert.equal(eventPlaylistLock(v1241, {}, at("2026-12-14T19:31:00Z"))?.ltm, "astronomical");
     const modes = ltmModes(v1241, { matchmakingModes: { solo: true } }, at("2026-12-14T20:01:00Z"));

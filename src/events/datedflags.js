@@ -9,7 +9,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
   lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper, lteOro, lteSpyGames,
-  jerkyLevel, jerkyCountdown, jerkyShow, lteJerkyChallenges } from "./events.js";
+  jerkyLevel, jerkyCountdown, jerkyShow, jerkyEvent, lteJerkyChallenges } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -470,16 +470,17 @@ export const jerkyDoorsMs = 30 * 60000;
 export const jerkyStart = Date.parse("2020-04-21T14:00:00.000Z");
 // Each show N: the hologram's countdown to it (JCD0N) from the last show's end (the first from the update's day), with JCD01,
 // the one countdown BP_Jerky_Scripting watches (the same time left, so the hologram reads the same); JLL, the show's level,
-// from the playlist's 30 minutes before to the show's end; the show (JCH01, which the scripting watches, and the hologram's
-// JCH0N). 🟡 Epic's calendar for shows 2 to 5 isn't recorded: the scripting watches only the "01" names, so each show serves
-// them again. JCDCN01 isn't served (🟡 bound beside JCD01 to the same handlers, likely another region's countdown).
+// from the playlist's 30 minutes before to the show's end; from the show's start to its end JCDCN01 (BP_Jerky_Scripting's
+// StartEvent: the show plays, late joiners from its TimeSinceBegin), JCH01 (the pre-show triggers) and the hologram's JCH0N.
+// 🟡 Epic's calendar for shows 2 to 5 isn't recorded: the scripting watches only JCD01, JCH01 and JCDCN01, so each show serves
+// them again.
 const jerkyShowSteps = jerkyShowAts.flatMap((showAt, index) => {
   const show = index + 1;
   const countdownFrom = index ? jerkyShowAts[index - 1] + jerkyShowMs : jerkyStart;
   return [
     step(`countdown${show}`, `The countdown to show ${show}`, show === 1 ? [jerkyCountdown(1)] : [jerkyCountdown(show), jerkyCountdown(1)], countdownFrom, showAt),
     step(`level${show}`, `Show ${show}'s level, from the playlist's 30 minutes before`, [jerkyLevel], showAt - jerkyDoorsMs, showAt + jerkyShowMs),
-    step(`show${show}`, `Show ${show}: Astronomical`, show === 1 ? [jerkyShow(1)] : [jerkyShow(1), jerkyShow(show)], showAt, showAt + jerkyShowMs)
+    step(`show${show}`, `Show ${show}: Astronomical`, show === 1 ? [jerkyEvent, jerkyShow(1)] : [jerkyEvent, jerkyShow(1), jerkyShow(show)], showAt, showAt + jerkyShowMs)
   ];
 });
 // 11.50's Lodge turning to gold (events/goldlodge1150.js): BP_CalendarDynamicPOISelect_P1's calendar names, GP2 to GP5.
@@ -1022,7 +1023,7 @@ export const datedEvents = [
     ] },
   // 12.41's Travis Scott's Astronomical (events/astronomical.js): the five shows, and the Astronomical challenges. "Start now" (or any
   // time the admin sets) moves the first show and the others at Epic's spacing after it.
-  { id: "astronomical1241", name: "Travis Scott's Astronomical (12.41)", season: 12, flag: jerkyShow(1), anchor: "show1", parts: 6,
+  { id: "astronomical1241", name: "Travis Scott's Astronomical (12.41)", season: 12, flag: jerkyEvent, anchor: "show1", parts: 6,
     steps: jerkyShowSteps },
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
     challenges: "Season12_Jerky_Schedule", steps: [
