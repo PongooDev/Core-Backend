@@ -1,7 +1,7 @@
-import { inBuild } from "../builds/context.js";
+import { currentBuild, inBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
-import { birthday2018, blockbuster2018, cramSession2018, eventRunOf, eventRuns, fortnitemares, frostnite2018, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
+import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, eventRunOf, eventRuns, fortnitemares, frostnite2018, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
 import { blockbusterQuests } from "./blockbuster2018.js";
 import { cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
@@ -50,12 +50,14 @@ import { winterQuests } from "./winter2017.js";
 // Road Home its S10_*_A line, and 10.40's Timeless its LTE_BigBen line (events/longroadhome.js); 11.01's The
 // Door to Darkness its LTE_Season11E line (events/doortodarkness.js); 11.10's Wolfy Business, Bladey Acres and Match Maker
 // their LTE_Season11B to D lines and the Storm King his daily quest (events/hexsylvania2019.js); 11.20's
-// Dungeons their LTE_Starlight line (events/dungeons.js).
+// Dungeons their LTE_Starlight line (events/dungeons.js). 12.40's Blockbuster (blockbuster2020) is 4.0's line again, its runs
+// both events' (runs: startEventRuns).
 // A function: roadtrip2018.js reads Season 5's replay clock (store/itemshop.js), whose imports come back here.
 const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }, { flag: mutantStorms, starting: mutantStormsQuests },
   { flag: winter2017, starting: winterQuests }, { flag: mutantStorms2018, starting: mutantStorms2018Quests },
   { flag: spring2018, starting: [...springQuests, ...luckOfTheStormQuests] }, { flag: storm2018, starting: intoTheStormQuests },
-  { flag: blockbuster2018, starting: blockbusterQuests }, { flag: roadTrip2018, starting: roadTripLineQuests },
+  { flag: blockbuster2018, starting: blockbusterQuests },
+  { flag: blockbuster2020, starting: blockbusterQuests, runs: [blockbuster2018, blockbuster2020] }, { flag: roadTrip2018, starting: roadTripLineQuests },
   { flag: birthday2018, starting: birthdayQuests }, { flag: cramSession2018, starting: cramSessionQuests },
   { flag: frostnite2018, starting: frostniteLineQuests }, { flag: spring2019Phase1, starting: loveStormQuests },
   { flag: spring2019Phase2, starting: yarrrQuests }, { flag: wargames, starting: wargamesLineQuests() },
@@ -91,7 +93,7 @@ const data = perBuild((read) => {
     }
     return line;
   };
-  return { quests, lines: questLines().map(({ flag, starting }) => ({ flag, quests: lineOf(starting) })) };
+  return { quests, lines: questLines().map(({ flag, starting, runs }) => ({ flag, runs, quests: lineOf(starting) })) };
 });
 
 // The quests of an event's quest line in the requesting build's data.
@@ -152,13 +154,21 @@ export function removeEndedEventQuests(session) {
 // sent), so progress in the current run is kept from then on, on every build of the run (6.21 is 6.20's run). An
 // event's first run removes nothing, and an earlier run's build played after a later one leaves the quests as they are.
 // The note is saved with the removals (a profile with no quest of the line has nothing to lose, and is checked again).
+// A line whose event came back under a name of its own (12.40's Blockbuster) lists every name's runs (runs).
+function lineRuns(line) {
+  if (!line.runs) return { runs: eventRuns(line.flag), run: eventRunOf(line.flag) };
+  const runs = line.runs.flatMap((name) => eventRuns(name)).sort((a, b) => a.firstBuild - b.firstBuild);
+  const number = Number(currentBuild());
+  const begun = Number.isInteger(number) ? runs.filter((run) => run.firstBuild <= number) : [];
+  return { runs, run: begun.at(-1) ?? runs[0] };
+}
+
 export function startEventRuns(session) {
   const tracker = session.profile("profile0");
   const removed = [];
   for (const line of data().lines) {
-    const runs = eventRuns(line.flag);
+    const { runs, run } = lineRuns(line);
     if (runs.length < 2 || !line.quests.size || !isEventActive(line.flag)) continue;
-    const run = eventRunOf(line.flag);
     if (run.firstBuild === runs[0].firstBuild) continue;
     const note = `eventRun.${line.flag}.${run.firstBuild}`;
     if ((tracker.profile.coreMigrations ?? []).includes(note)) continue;

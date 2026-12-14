@@ -268,6 +268,10 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 12.30 (CL-12624643) adds 54 offers, 1,764 of the 2,089: the Cardboard Crew pair (CID_739, CID_740) with glider, pickaxe and wrap, Stella
 // (CID_741), Bun Bun (CID_742) with the Bunny Flop emote, Redux (CID_743), Quackling (CID_744), Ravenpool (CID_745), Cuddlepool (CID_746),
 // Hit Man (CID_726) and Swift (CID_680) with their pickaxes and wraps, and the Spy Remix music.
+// 12.40 (CL-12837456) adds 146 offers, 1,910 of the 2,089: Deadpool's Donut set (the Dish, Plate and Cup outfits CID_736 to CID_738,
+// their pickaxes, gliders and the Donut1/Donut2 emotes), Hitman (CID_748), Splinter (CID_755), Informer (CID_735), Comet (CID_752)
+// with their pickaxes and gliders, the King Eagle, Kitchen Navigator and Doggy Strut emotes and two wraps, and the older outfits that
+// shared their tiles.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

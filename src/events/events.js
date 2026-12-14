@@ -690,6 +690,16 @@ export const blockbuster2018Phase1 = "EventFlag.Blockbuster2018Phase1";
 export const blockbuster2018Phase2 = "EventFlag.Blockbuster2018Phase2";
 export const blockbuster2018Phase3 = "EventFlag.Blockbuster2018Phase3";
 export const blockbuster2018Phase4 = "EventFlag.Blockbuster2018Phase4";
+// 12.40 (CL-12837456, Update v12.40, 15 April 2020) brings Blockbuster back (events/blockbuster2018.js): QuestMap2's new
+// Blockbuster2018QuestData callout (EventCalloutQuestFlag EventFlag.Blockbuster2018, MI-Blockbuster-2020, shown once
+// OutpostQuest_T1_L3 is done) over Blockbuster2018QuestMap's eleven pages (Phase1 to Phase4), and Items/Events/StW's
+// LobbyBG_Blockbuster_StW (EventPriority 90, Frontend_Lobby_Season4) on EventFlag.LobbyStW.Blockbuster, which
+// LobbyBG_Adventure_StW names as its DisallowedEventTag. Its flag scan has no other new event flag.
+// The 2020 run is an event of its own name, so 2018's Blockbuster Tickets, llama, store and Mini-Boss alerts (keyed on
+// blockbuster2018) stay 2018's; events/quests.js still counts it as Blockbuster's second run.
+export const blockbuster2020 = "Blockbuster2020";
+export const blockbuster2018Callout = "EventFlag.Blockbuster2018";
+export const lobbyStwBlockbuster = "EventFlag.LobbyStW.Blockbuster";
 export const lobbySeason4 = "EventFlag.LobbySeason4";
 export const lobbySeason5 = "EventFlag.LobbySeason5";
 export const lobbySeason6 = "EventFlag.LobbySeason6";
@@ -1078,6 +1088,7 @@ const build1200 = 11556442;
 const build1210 = 11883027;
 const build1221 = 12353830;
 const build1230 = 12624643;
+const build1240 = 12837456;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1124,6 +1135,15 @@ const events = [
   { name: blockbuster2018, flag: blockbuster2018Phase3, firstBuild: build440, lastBuild: build45 },
   { name: blockbuster2018, flag: blockbuster2018Phase4, firstBuild: build450, lastBuild: build45 },
   { name: blockbuster2018, flag: activeMiniBosses, firstBuild: build40, lastBuild: build45 },
+  // 12.40's Blockbuster (above), its second run: the questline came back with v12.40, its rewards the Mythic Soldier Carbide and
+  // the Mythic Ninja The Cloaked Star (mein-mmo's v12.40 notes report). Its data's quests are 2018's, re-authored:
+  // the tickets rewards pay AccountResource:Campaign_Event_Currency (Adventure Tickets from 12.30, profiles/progress.js),
+  // Landmark_Suit gives Carbide (HID_Commando_Myth03) and Reactive_Rescue The Cloaked Star (HID_Ninja_Myth02). All four parts are
+  // open at once (the quest map's pages name every Phase; 🟡 no source gives later unlock days). The Mini-Boss alerts' tickets
+  // (ActiveMiniBosses) were 2018's alone. Blockbuster's second run, so its quest line starts over once (events/quests.js
+  // startEventRuns, as Fortnitemares' 2018 run).
+  ...[blockbuster2018Phase1, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4, blockbuster2018Callout, lobbyStwBlockbuster]
+    .map((flag) => ({ name: blockbuster2020, flag, firstBuild: build1240, lastBuild: build1240 })),
   { name: passiveStorms, flag: passiveStorms, firstBuild: build40, lastBuild: build631 },
   { name: lobbySeason4, flag: lobbySeason4, firstBuild: build40, lastBuild: build45 },
   { name: lobbySeason5, flag: lobbySeason5, firstBuild: build500, lastBuild: build541 },
@@ -1162,8 +1182,8 @@ const events = [
   // data: EventFlag.Season12.Spies.Quests (QuestMap2's Season12BQuestData, Save the World's School of Hard Knox chain to Gold Knox),
   // as No Dancing (below): Core has no module giving their quests; EventFlag.LTE_BvgQuests and LTE_TechRelease_12.20_HF name no
   // schedule or quest in its extraction.
-  // 12.30 (CL-12624643) too: its paks keep LobbyBG_Season11.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1230 },
+  // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11.
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1240 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
@@ -1171,17 +1191,18 @@ const events = [
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
   // 12.21's paks drop EventFlag.Season12 (its flag scan): Season12_Donut_Schedule and BundleSchedule_Styles_Paperdoll name
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
-  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1230 },
-  // 12.30's Save the World lobby (above).
-  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230, lastBuild: build1230 },
+  { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1240 },
+  // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there).
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230, lastBuild: build1240 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
   // 12.30's (above): levels 27 to 33.
   { name: techRelease1230, flag: lteTechRelease1230HF, firstBuild: build1230, lastBuild: build1230 },
   { name: techRelease1230, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1230, lastBuild: build1230 },
-  // 12.30's Deadpool on The Yacht and Meowscles at the Box Factory (above).
-  { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230, lastBuild: build1230 },
+  // 12.30's Deadpool on The Yacht and Meowscles at the Box Factory (above). On 12.40 too: its flag scan keeps DPY01 (🟡 the
+  // season's last build, Deadpool still on The Yacht); the calendar event matters only where the build's server assets have the MANG spawners (a plain name, harmless elsewhere).
+  { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230, lastBuild: build1240 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
@@ -1191,8 +1212,10 @@ const events = [
     .map((flag) => ({ name: hexsylvania2019, flag, firstBuild: build1110, lastBuild: build1121 })),
   // 11.20's Dungeons (above), on 11.21 to 11.50 too (11.30 adds the timed runs' quests, StarlightQuest_Complete_Timed_D1 to D4).
   { name: dungeons2019, flag: dungeonsFlag, firstBuild: build1120, lastBuild: build1150 },
-  // 12.30's Dungeons (above), from their day (events/dungeons.js dungeons2020From).
-  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230, lastBuild: build1230 },
+  // 12.30's Dungeons (above), from their day (events/dungeons.js dungeons2020From). 🟡 On 12.40 too: its paks keep StarlightQuestData,
+  // the Starlight quests and the Pirate Llama, and no source found says the Dungeons left with Blockbuster's return; so 12.40's
+  // Adventure Tickets keep buying the Pirate Llama (store/catalog.js).
+  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230, lastBuild: build1240 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
   // 11.31 to 11.50 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js;
   // 11.50's quests and world data are 11.40's).

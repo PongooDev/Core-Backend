@@ -1,6 +1,6 @@
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
-import { blockbuster2018, currentEventsConfig, hasEventEnded, isEventActive } from "./events.js";
+import { blockbuster2018, blockbuster2020, currentEventsConfig, hasEventEnded, isEventActive } from "./events.js";
 
 export { blockbuster2018 };
 
@@ -33,8 +33,10 @@ export const blockbusterQuests = [
   "blockbusterquest_2018_killminibosses_repeatable"
 ];
 
-// The requesting build's Blockbuster quests, when the event runs there.
-export const blockbusterEventQuests = () => (isEventActive(blockbuster2018) ? blockbusterQuests.filter((questId) => getQuest(questId)) : []);
+// The requesting build's Blockbuster quests, when the event runs there: 4.0 to 4.5's run, or 12.40's (events/events.js
+// blockbuster2020: the same starting quests in 12.40's data; Hidden_WatchVideo and KillMiniBosses_Repeatable are still there).
+export const blockbusterEventQuests = () => (isEventActive(blockbuster2018) || isEventActive(blockbuster2020)
+  ? blockbusterQuests.filter((questId) => getQuest(questId)) : []);
 
 // "Miniboss Mission Alerts are more common during this event and award between 50 and 120 Blockbuster Tickets, scaled
 // based on difficulty. These tickets are granted in addition to their normal rewards" (world/theaters.js): by the alert

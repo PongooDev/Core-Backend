@@ -35,7 +35,8 @@ export const dungeonsQuests = [
 // (MissionGen_Starlight_D1_Melee and _Melee_Timed, StarlightQuest_Complete_Melee_D1) and ZCP_StarlightPL5_T01, the 5-power
 // Dungeon Rewards pack (world/dungeons.js). The quests pay AccountResource:Campaign_Event_Currency, the Adventure Tickets
 // (profiles/progress.js), which buy the Pirate Llama (store/catalog.js). On from 3 April 2020 on Season 12's replay (🟡 the hour
-// isn't recorded: 00:00 UTC) to the rest of 12.30. 🟡 The melee and timed runs aren't in Core's theater, as 11.30's timed ones.
+// isn't recorded: 00:00 UTC) to the rest of 12.30, and on 12.40 (events/events.js). 🟡 The melee and timed runs aren't in Core's
+// theater, as 11.30's timed ones.
 export const dungeons2020From = "2020-04-03T00:00:00.000Z";
 // 12.30's Pirate Llama (store/catalog.js, cardpacks/contents.js): CardPack_Event_Persistent_Pirate ("Guarantees at least one Epic or
 // better limited time Flintlock weapon or Pirate hero!"), 500 Adventure Tickets (the Fortnite Wiki's v12.30), while the Dungeons run.
