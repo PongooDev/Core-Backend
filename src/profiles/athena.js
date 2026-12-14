@@ -1069,8 +1069,8 @@ export function matchXpAwards(playlistId, { place, kills, secondsAlive }) {
 
 // 11.00's daily punch card (Chapter 2's medals): the athena item MedalsPunchCard:dailypunchcard (UFortMedalsPunchCardItem,
 // the exe's attribute names medal_punch_list and days_since_season_start_grant) keeps the medals that punched it today,
-// one punch each, up to the card's punches (DailyPunchCard's PunchCardXpRewards rows, gamedata season.punchCard). The
-// n-th punch gives the n-th row's XP and rested XP (PunchCardRestXp), the rested XP up to the season's RestedXpMaxAccrue.
+// one punch each, up to the card's punches (punchCardPunches). The n-th punch gives the XP and rested XP its curves have
+// at n (PunchCardXpRewards, PunchCardRestXp: punchCurveValue), the rested XP up to the season's RestedXpMaxAccrue.
 // The medals are the match's accolades the gameserver reports with medal: true (EFortAccoladeType::Medal), each count
 // times. 🟡 A medal's higher tier (Silver after Bronze) is a punch of its own, as the report counts each tier the player
 // still holds.
@@ -1086,6 +1086,30 @@ export function matchXpAwards(playlistId, { place, kills, secondsAlive }) {
 // The admin's challenge unlock modes move seasonBegin by whole days (manual: every day), so the card's day is kept as the
 // moment it began (profile.corePunchCardDay, Core's, never sent to the client): a new day once that moment is a day past.
 export const punchCardTemplateId = "MedalsPunchCard:dailypunchcard";
+
+// The card's punches: UFortMedalsPunchCardItemDefinition::NumPunches (gamedata season.punchCard.punches). No build's
+// DailyPunchCard sets it, so it is the class default, 10 (12.41's constructor 0x7FF7BF186FE0 sets +0x310 to 10). Gamedata
+// extracted before the extractor wrote it: the curve's last key, the last punch. Its key count isn't the card's size:
+// 12.21's curve (AthenaXPPunchCard, RCIM_Linear) has keys at punches 1, 4, 5, 6, 9 and 10 only, and a six-slot list was
+// full, so the lobby read "Punchcard Complete!" after six medals while the match's card showed six of ten (CoreV2 #1139).
+export function punchCardPunches(card) {
+  if (Number.isInteger(card?.punches) && card.punches > 0) return card.punches;
+  const keys = Array.isArray(card?.xp) ? card.xp : [];
+  return keys.reduce((last, key) => Math.max(last, Number(key?.punch) || 0), 0);
+}
+
+// A punch's value on one of the card's curves (FScalableFloat on a SimpleCurves table: FRichCurve::Eval, linear between
+// keys, constant before the first and after the last).
+export function punchCurveValue(keys, punch) {
+  const sorted = (Array.isArray(keys) ? keys : []).filter((key) => Number.isFinite(key?.punch) && Number.isFinite(key?.value)).sort((a, b) => a.punch - b.punch);
+  if (!sorted.length) return 0;
+  if (punch <= sorted[0].punch) return sorted[0].value;
+  const last = sorted[sorted.length - 1];
+  if (punch >= last.punch) return last.value;
+  const next = sorted.findIndex((key) => key.punch >= punch);
+  const [from, to] = [sorted[next - 1], sorted[next]];
+  return Math.round(from.value + (to.value - from.value) * ((punch - from.punch) / (to.punch - from.punch)));
+}
 const dayMs = 24 * 60 * 60 * 1000;
 
 function punchCardDay(now) {
@@ -1121,7 +1145,7 @@ function dailyPunchCard(session, now, punches) {
 // Also when the gameserver reads a player's athena (dedicated_server QueryProfile): CoreV2 turns a once-a-day medal off
 // for the match while that profile's card holds it, so a card from an earlier day must start over first.
 export function settleDailyPunchCard(session, now = Date.now()) {
-  const punches = athenaSeason()?.punchCard?.xp?.length ?? 0;
+  const punches = punchCardPunches(athenaSeason()?.punchCard);
   if (punches) dailyPunchCard(session, now, punches);
 }
 
@@ -1130,7 +1154,7 @@ export function settleDailyPunchCard(session, now = Date.now()) {
 // already holds it: no punch, and its XP comes off the match's accolade XP (returned as xp).
 export function takeOutTodaysOnceADayAccolades(session, accolades, now = Date.now()) {
   const list = Array.isArray(accolades) ? accolades : [];
-  const punches = athenaSeason()?.punchCard?.xp?.length ?? 0;
+  const punches = punchCardPunches(athenaSeason()?.punchCard);
   if (!punches || !list.some((accolade) => accolade?.oncePerDay === true)) return { accolades: list, xp: 0 };
   const held = new Set(dailyPunchCard(session, now, punches).list.filter((entry) => entry.length > 0).map((entry) => entry.toLowerCase()));
   let xp = 0;
@@ -1144,19 +1168,18 @@ export function takeOutTodaysOnceADayAccolades(session, accolades, now = Date.no
 
 export function punchMedals(session, accolades, now = Date.now()) {
   const card = athenaSeason()?.punchCard;
-  const punches = card?.xp?.length ?? 0;
+  const punches = punchCardPunches(card);
   const result = { xp: 0, restedXp: 0, punched: [] };
   const medals = (Array.isArray(accolades) ? accolades : []).filter((accolade) => accolade?.medal === true && typeof accolade.templateId === "string");
   if (!punches || !medals.length) return result;
   const { tracker, itemId, list } = dailyPunchCard(session, now, punches);
-  const rowOf = (rows, punch) => rows?.find((row) => row.punch === punch)?.value ?? 0;
   for (const medal of medals) {
     for (let index = 0; index < Math.min(Number(medal.count) || 0, punches); index++) {
       const slot = list.indexOf("");
       if (slot < 0) break;
       list[slot] = medal.templateId;
-      result.xp += rowOf(card.xp, slot + 1);
-      result.restedXp += rowOf(card.restedXp, slot + 1);
+      result.xp += punchCurveValue(card.xp, slot + 1);
+      result.restedXp += punchCurveValue(card.restedXp, slot + 1);
       result.punched.push(medal.templateId);
     }
   }

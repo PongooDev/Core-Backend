@@ -19,7 +19,7 @@ import { ltms } from "../src/events/ltms.js";
 import { lteSpyGames, spyGamesStates } from "../src/events/spygames.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaPlayerPerks, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, punchCardPunches, punchCardTemplateId, punchCurveValue, punchMedals, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { challengeSeasonBegin, configureChallenges, eventPlan } from "../src/profiles/challenges.js";
 import { grant } from "../src/profiles/progress.js";
 import { buyBattlePass } from "../src/profiles/seasons.js";
@@ -344,4 +344,33 @@ test("12.30's earlier CL-12493283 serves CL-12624643's 12.30: flags, playlists, 
     assert.equal(items.filter((item) => lower(item.templateId) === "accountresource:eventcurrency_adventure")
       .reduce((sum, item) => sum + (item.quantity ?? 0), 0), 40);
   });
+});
+
+// The medals' punch card (CoreV2 #1139): 12.21's AthenaXPPunchCard has keys at punches 1, 4, 5, 6, 9 and 10 only, but
+// the card is NumPunches long (10), so six medals leave it four short of complete, as the match's card shows. Each punch's
+// XP is the curve's linear value at it: 5,000 between keys of 5,000, 10,000 at punches 5 and 10.
+test("12.30's punch card has ten punches, not its curve's six keys, each punch's XP read on the curve", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1230-"));
+  try {
+    inBuild(v1230, () => {
+      const card = athenaSeason().punchCard;
+      assert.equal(card.xp.length, 6, "the curve has six keys");
+      assert.equal(punchCardPunches(card), 10);
+      assert.deepEqual([1, 2, 3, 5, 7, 10].map((punch) => punchCurveValue(card.xp, punch)), [5000, 5000, 5000, 10000, 5000, 10000]);
+      assert.equal(punchCurveValue(card.restedXp, 5), 5100);
+      assert.equal(punchCardPunches({ ...card, punches: 12 }), 12, "the extractor's NumPunches when gamedata has it");
+      const session = openSession(createProfileStore(dir), "a1230000000000000000000000000001");
+      session.profile("athena");
+      const seasonDay = Date.parse(challengeSeasonBegin(new Date())) + 3 * 86400000 + 3600000;
+      const medals = [1, 2, 3, 4, 5, 6].map((n) => ({ templateId: `Accolades:AccoladeId_Test_${n}`, count: 1, medal: true }));
+      const first = punchMedals(session, medals, seasonDay);
+      assert.equal(first.punched.length, 6);
+      assert.equal(first.xp, 5000 * 5 + 10000, "punches 1 to 6, the fifth 10,000");
+      const list = Object.values(session.profile("athena").profile.items).find(({ templateId }) => templateId === punchCardTemplateId).attributes.medal_punch_list;
+      assert.equal(list.length, 10);
+      assert.equal(list.filter((slot) => slot === "").length, 4, "four punches still to go: the lobby doesn't read it complete");
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });

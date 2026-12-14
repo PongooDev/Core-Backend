@@ -1971,7 +1971,10 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
                 }
                 athenaSeason["punchCard"] = new SortedDictionary<string, object>(StringComparer.Ordinal)
                 {
-                    ["xp"] = PunchCurve(punchCard["PunchCardXpRewards"]), ["restedXp"] = PunchCurve(punchCard["PunchCardRestXp"])
+                    ["xp"] = PunchCurve(punchCard["PunchCardXpRewards"]), ["restedXp"] = PunchCurve(punchCard["PunchCardRestXp"]),
+                    // The card's size, NumPunches: not the curves' key count (12.21's have six keys for ten punches). An asset
+                    // that leaves it at the class default isn't serialised with it: 10 (12.41 constructor 0x7FF7BF186FE0).
+                    ["punches"] = punchCard["NumPunches"]?.GetValue<int>() ?? 10
                 };
             }
         }
