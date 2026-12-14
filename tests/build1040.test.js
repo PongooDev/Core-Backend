@@ -30,6 +30,7 @@ import { athenaQuestLogin } from "../src/profiles/athena.js";
 import { styleSchedules } from "../src/profiles/challenges.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { createSettingsStore } from "../src/settings/store.js";
 import { contentPage, dynamicBackgroundsFor, theEndNewsFor } from "../src/services/content/pages.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { hasArena } from "../src/tournaments/arena.js";
@@ -259,7 +260,8 @@ test("The End on the admin's times: Start now plays it then, the steps before it
 test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, no mode to play, until the admin turns it off", () => {
   const event = datedEvent("theEnd");
   const schedule = shiftedDatedSchedule(event, { startAt: "2026-11-29T23:00:00.000Z" });
-  const custom = { ...seasonX, datedFlags: { theEnd: { mode: "custom", schedule } } };
+  // On, as the admin turns it on (off by default, Core-Backend #568).
+  const custom = { ...seasonX, theEndBlackHole: "on", datedFlags: { theEnd: { mode: "custom", schedule } } };
   withConfig(custom, () => {
     // The defaults before the event's end (315 s after the launch), spelled out so an earlier file's values don't stay
     // (#820); RockyRidgeFlags is what ClientReportPhaseFound saves.
@@ -290,7 +292,7 @@ test("The End's black hole (CoreV2 #810): RockyRidgeMode from the event's end, n
     assert.equal(ltmEventLock(v1040, {}, at("2026-11-29T23:30:00Z")), null);
   });
   // On Epic's dates: to Chapter 2's day (15 October 2019) on the replay, then the season goes on.
-  withConfig(seasonX, () => {
+  withConfig({ ...seasonX, theEndBlackHole: "on" }, () => {
     assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-13T18:04:00Z")), ["RockyRidgeMode=", "RockyRidgeFlags=NoBernieNo"]);
     assert.deepEqual(theEndRuntimeOptions(v1040, nextLap("2019-10-14T12:00:00Z")), ["RockyRidgeMode=NoBernieNo", "RockyRidgeFlags=NoBernieNo"]);
     assert.equal(theEndBlackHoleWindow(nextLap("2019-10-14T12:00:00Z"), v1040).until, nextLap("2019-10-15T00:00:00Z").getTime());
@@ -451,5 +453,32 @@ test("10.40 answers the social ban service, a timeline with The End's names and 
     assert.equal(contentPage(undefined, undefined, v1040).lobby, undefined);
   } finally {
     await backend.close();
+  }
+});
+
+test("The End's black hole is off by default (Core-Backend #568), turned off once in older settings files, and stays on when turned on again", () => {
+  const event = datedEvent("theEnd");
+  const schedule = shiftedDatedSchedule(event, { startAt: "2026-11-29T23:00:00.000Z" });
+  const custom = { ...seasonX, datedFlags: { theEnd: { mode: "custom", schedule } } };
+  withConfig(custom, () => {
+    assert.equal(theEndBlackHoleWindow(at("2026-11-29T23:30:00Z"), v1040), null);
+    assert.deepEqual(theEndRuntimeOptions(v1040, at("2026-11-29T23:30:00Z")), ["RockyRidgeMode=", `RockyRidgeFlags=NoBernieNoOff${Date.parse("2026-11-29T23:00:00Z") / 1000}`],
+      "a player stuck in it gets the lobby: the saved preference no longer matches");
+    const card = eventSchedules({ now: at("2026-11-29T23:30:00Z"), config: custom, dated: { events: [{ id: "theEnd", mode: "custom", steps: [] }] } }).find(({ id }) => id === "theEnd");
+    assert.equal(card.blackHole, "off");
+  });
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-backend-568-"));
+  try {
+    assert.equal(createSettingsStore(dataDir).get().events.theEndBlackHole, "off", "a new install");
+    const file = path.join(dataDir, "settings.json");
+    fs.writeFileSync(file, JSON.stringify({ events: { mode: "auto", theEndBlackHole: "on" } }));
+    const migrated = createSettingsStore(dataDir);
+    assert.equal(migrated.get().events.theEndBlackHole, "off", "an older file's on, the old default, is turned off");
+    migrated.update({ events: { theEndBlackHole: "on" } });
+    assert.equal(createSettingsStore(dataDir).get().events.theEndBlackHole, "on", "the admin's on after that is kept");
+    fs.writeFileSync(file, JSON.stringify({ theEndBlackHoleRevision: 1, events: { mode: "auto", theEndBlackHole: "on" } }));
+    assert.equal(createSettingsStore(dataDir).get().events.theEndBlackHole, "on");
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });

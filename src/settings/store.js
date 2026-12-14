@@ -10,6 +10,7 @@ import { defaultSiphon, sanitizeSiphon } from "../events/siphon.js";
 import { defaultSpring2019, sanitizeSpring2019 } from "../events/spring2019.js";
 import { defaultHexsylvania2019, sanitizeHexsylvania2019 } from "../events/hexsylvania2019.js";
 import { defaultFortbytes, sanitizeFortbytes } from "../events/fortbytes.js";
+import { defaultTheEndBlackHole } from "../events/theend.js";
 import { defaultBattleBus, sanitizeBattleBus } from "../events/battlebus.js";
 import { defaultRocketLaunch, sanitizeRocketLaunch } from "../events/rocketlaunch.js";
 import { defaultSeason4Flags, sanitizeSeason4Flags } from "../events/season4flags.js";
@@ -181,6 +182,13 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
   "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
 export const matchmakingModesRevision = 1;
+// The End's black hole is off by default (Core-Backend #568: players stuck in its lobby didn't know where to turn it off).
+// A settings file from before that (theEndBlackHoleRevision under 1) had it on only because that was the default, so it is
+// turned off once; an admin who turns it on again afterwards keeps it. Off also gives the players already in it their
+// lobby back: the client keeps the black hole only through its own saved UserPreferredFrontend, which the hotfix's
+// RockyRidgeFlags no longer matches once it is off (events/theend.js theEndRuntimeOptions); the backend holds no
+// per-player state for it.
+export const theEndBlackHoleRevision = 1;
 // The Hype each Arena division takes to leave, cumulative (Core-Backend #423, tournaments/arena.js): Divisions I to VI; the
 // Champion League (VII) has no next division. 🟡 Core's guesses from community records of Season 8 (#420).
 export const defaultArenaDivisionHype = [25, 75, 125, 175, 225, 300];
@@ -420,8 +428,9 @@ const defaults = {
     // 9.00's to 9.41's Fortbytes (events/fortbytes.js, Core-Backend #456): "dates" (each on its day of Season 9's replay) or
     // "all" (every one at the next quest login).
     fortbytes: defaultFortbytes,
-    // 10.40's black hole after The End (events/theend.js theEndBlackHoleWindow, PongooDev/CoreV2#810): "on" or "off".
-    theEndBlackHole: "on",
+    // 10.40's black hole after The End (events/theend.js theEndBlackHoleWindow, PongooDev/CoreV2#810): "on" or "off"; off by
+    // default (Core-Backend #568), see theEndBlackHoleRevision.
+    theEndBlackHole: defaultTheEndBlackHole,
     // The Battle Bus per build (events/battlebus.js, Core-Backend #458): {card group: a bus}; a group not listed follows
     // Epic's dates.
     battleBus: defaultBattleBus,
@@ -660,7 +669,7 @@ function sanitizeEvents(input, current = defaults.events) {
   if (input.spring2019 !== undefined) result.spring2019 = sanitizeSpring2019(input.spring2019, result.spring2019 ?? defaultSpring2019);
   if (input.hexsylvania2019 !== undefined) result.hexsylvania2019 = sanitizeHexsylvania2019(input.hexsylvania2019, result.hexsylvania2019 ?? defaultHexsylvania2019);
   if (input.fortbytes !== undefined) result.fortbytes = sanitizeFortbytes(input.fortbytes, result.fortbytes ?? defaultFortbytes);
-  if (input.theEndBlackHole !== undefined) result.theEndBlackHole = ["on", "off"].includes(input.theEndBlackHole) ? input.theEndBlackHole : (result.theEndBlackHole ?? "on");
+  if (input.theEndBlackHole !== undefined) result.theEndBlackHole = ["on", "off"].includes(input.theEndBlackHole) ? input.theEndBlackHole : (result.theEndBlackHole ?? defaultTheEndBlackHole);
   if (input.battleBus !== undefined) result.battleBus = sanitizeBattleBus(input.battleBus, result.battleBus ?? defaultBattleBus);
   if (input.rocketLaunch !== undefined) result.rocketLaunch = sanitizeRocketLaunch(input.rocketLaunch, result.rocketLaunch ?? defaultRocketLaunch);
   if (input.season4Flags !== undefined) result.season4Flags = sanitizeSeason4Flags(input.season4Flags, result.season4Flags ?? defaultSeason4Flags);
@@ -998,6 +1007,7 @@ export function createSettingsStore(dataDir) {
     battlepass: JSON.parse(JSON.stringify(defaults.battlepass)),
     matchmakingModes: JSON.parse(JSON.stringify(defaults.matchmakingModes)),
     matchmakingModesRevision,
+    theEndBlackHoleRevision,
     arenaDivisionHype: [...defaultArenaDivisionHype],
     arenaScoring: arenaScoringValue(defaultArenaScoring),
     serverLimits: JSON.parse(JSON.stringify(defaults.serverLimits)),
@@ -1131,6 +1141,8 @@ export function createSettingsStore(dataDir) {
         };
       }
       settings.events = sanitizeEvents(loaded.events, defaults.events);
+      if (!(Number(loaded.theEndBlackHoleRevision) >= 1)) settings.events.theEndBlackHole = "off";
+      settings.theEndBlackHoleRevision = theEndBlackHoleRevision;
       settings.battlepass = sanitizeBattlePass(loaded.battlepass, defaults.battlepass);
       if (loaded.seasonalEvents === false && !loaded.events?.mode) {
         settings.events.mode = "off";

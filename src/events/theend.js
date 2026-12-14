@@ -86,7 +86,8 @@ export const theEndFlagsNow = (now = new Date(), changelist = currentBuild(), co
 // datedflags.js floatingIslandEnd's), so the season's replay goes on in its next lap; on the admin's times (Custom, Start
 // now) it stays until the admin turns the black hole off or schedules The End again.
 export const theEndBlackHoleModes = ["on", "off"];
-export const defaultTheEndBlackHole = "on";
+// Off by default (Core-Backend #568; settings/store.js theEndBlackHoleRevision turns older files' default "on" off once).
+export const defaultTheEndBlackHole = "off";
 export const theEndBlackHoleOn = (config = currentEventsConfig()) => (config?.theEndBlackHole ?? defaultTheEndBlackHole) !== "off";
 const theEndBlackHoleEpicMs = Date.parse("2019-10-15T00:00:00.000Z") - theEndEnd;
 export const nightNightFrontend = "NoBernieNo";

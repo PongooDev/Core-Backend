@@ -1,7 +1,7 @@
 import { datedEvent, datedModesOf, shiftedDatedSchedule, validDatedSchedule } from "../events/datedflags.js";
 import { spacedOdditySchedule } from "../events/season4flags.js";
 import { battleBusChoice, battleBusGroups } from "../events/battlebus.js";
-import { theEndBlackHoleWindow, theEndBuild } from "../events/theend.js";
+import { defaultTheEndBlackHole, theEndBlackHoleWindow, theEndBuild } from "../events/theend.js";
 
 // The admin panel's Events page, in plain words (Core-Backend #351): each event as players know it, the builds it is on, its
 // state now ("on now", "scheduled", "off", "follows Epic's dates") and one control (Off, Epic's dates, Custom start/end, Start
@@ -563,7 +563,7 @@ export const eventCards = [
   // 10.40's The End (events/theend.js).
   { id: "theEnd", kind: "dated", dated: "theEnd", seasons: [10], name: "The End (live event)", builds: "10.40", ranges: [[9380822, 9380822]],
     key: "event", startLabel: "The rocket launches",
-    about: "Season X's and Chapter 1's last live event. It ran on 10.40, on 13 October 2019 at 18:00 UTC (2 PM ET): the eight-day countdown over the rocket from 5 October, Dusty Depot's klaxons from 10 October, the lead-up (in its last 30 minutes the final circle over the Zero Point and the night sky, then everyone invincible, weapons and HUDs off), the event's level streamed in, and the event: the rocket launches, the Seven come out of the rifts, the meteor is driven into the Zero Point (5 minutes 15 seconds). The lobby offers The End's playlist alone from its last 30 minutes to its end, and the news leads with \"The End Is Near\" in its last day. Epic's dates fall 18 hours into the next lap of Season X's replay, the season being 73 days. Set the event's start a few minutes ahead (or Start now) to play it: running matches take the change within seconds, and a match that joins more than 255 s into the event goes back to the lobby. Then the black hole, as Epic's servers had it until Chapter 2: the event's players are sent into it as it ends, and the lobby shows only it, with no mode to play. On Epic's dates it lasts to 15 October 2019 on the replay; on your times (or Start now) until you turn it off. Players who were at the end keep it at their next launch until it is off.",
+    about: "Season X's and Chapter 1's last live event. It ran on 10.40, on 13 October 2019 at 18:00 UTC (2 PM ET): the eight-day countdown over the rocket from 5 October, Dusty Depot's klaxons from 10 October, the lead-up (in its last 30 minutes the final circle over the Zero Point and the night sky, then everyone invincible, weapons and HUDs off), the event's level streamed in, and the event: the rocket launches, the Seven come out of the rifts, the meteor is driven into the Zero Point (5 minutes 15 seconds). The lobby offers The End's playlist alone from its last 30 minutes to its end, and the news leads with \"The End Is Near\" in its last day. Epic's dates fall 18 hours into the next lap of Season X's replay, the season being 73 days. Set the event's start a few minutes ahead (or Start now) to play it: running matches take the change within seconds, and a match that joins more than 255 s into the event goes back to the lobby. Then the black hole, as Epic's servers had it until Chapter 2: the event's players are sent into it as it ends, and the lobby shows only it, with no mode to play. On Epic's dates it lasts to 15 October 2019 on the replay; on your times (or Start now) until you turn it off. Players who were at the end keep it at their next launch until it is off. The black hole is off by default: turn it on below to play it as Epic did.",
     blackHole: true,
     flags: ["NN1", "RKT_WRHS_Final", "NNL", "NN0"] },
   // 10.10's map (events/seasonx.js): Dusty Depot's lab and Retail Row's Rift Zone.
@@ -780,7 +780,7 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
       ...control, modeLabels: Object.fromEntries((control.modes ?? []).map((id) => [id, control.labels?.[id] ?? modeLabels[id] ?? id])),
       // Start now's confirmation when the card has its own, and a second button from soonLeadSeconds on (the Ice King's).
       nowConfirm: card.nowConfirm ?? null,
-      blackHole: card.blackHole ? (config.theEndBlackHole ?? "on") : null,
+      blackHole: card.blackHole ? (config.theEndBlackHole ?? defaultTheEndBlackHole) : null,
       soon: control.now && card.soonLeadSeconds ? { seconds: card.soonLeadSeconds, label: card.soonLabel, confirm: card.soonConfirm ?? null } : null,
       state, links: links[card.id] ?? []
     };
