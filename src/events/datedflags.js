@@ -474,7 +474,23 @@ export const jerkyStart = Date.parse("2020-04-21T14:00:00.000Z");
 // StartEvent: the show plays, late joiners from its TimeSinceBegin), JCH01 (the pre-show triggers) and the hologram's JCH0N.
 // 🟡 Epic's calendar for shows 2 to 5 isn't recorded: the scripting watches only JCD01, JCH01 and JCDCN01, so each show serves
 // them again.
-const jerkyShowSteps = jerkyShowAts.flatMap((showAt, index) => {
+// The stage and the Astro heads are Apollo_POI_Foundations plots the calendar switches (CoreV2 #1142, #1151):
+// BP_CalendarDynamicPOISelect_2 loads the foundation of the first of its calendar names on (JS01 LF_Apollo_9x12_Generic_2, JS02
+// LF_Athena_16x16_Foundation_2, JS03 LF_Athena_POI_19x19_2, the finished stage, Apollo_19x19_Island_c, BP_Jerky_Scripting's
+// StagePOI that the show's sequence turns off and on), BP_CalendarDynamicPOISelect2 its own JS01 plot, and
+// BP_CalendarDynamicPOIMultiple_2 the five BP_Jerky_Head foundations on JH01. All of them start disabled, so without these names
+// there is no stage and no heads. One stage name at a time: the first on wins. 🟡 Epic's days per phase aren't recorded (the
+// stage was built up from the update's day to the first show): Core serves JS01 from the update's day, JS02 a day later, JS03
+// from 9 hours before the first show to the season's end, and JH01 from the update's day (the challenges' Astro heads).
+const jerkyStageAts = [jerkyStart, jerkyStart + 86400000, jerkyShowAts[0] - 9 * 3600000];
+export const jerkyStage = (phase) => `JS0${phase}`;
+export const jerkyHeads = "JH01";
+const jerkyStageSteps = [
+  ...jerkyStageAts.map((at, index) => step(`stage${index + 1}`, index === 2 ? "The stage north of Sweaty Sands, finished"
+    : `The stage north of Sweaty Sands, built up (phase ${index + 1})`, [jerkyStage(index + 1)], at, jerkyStageAts[index + 1] ?? null)),
+  step("heads", "The five giant Astro heads", [jerkyHeads], jerkyStart, null)
+];
+const jerkyShowSteps = [...jerkyStageSteps, ...jerkyShowAts.flatMap((showAt, index) => {
   const show = index + 1;
   const countdownFrom = index ? jerkyShowAts[index - 1] + jerkyShowMs : jerkyStart;
   return [
@@ -482,7 +498,7 @@ const jerkyShowSteps = jerkyShowAts.flatMap((showAt, index) => {
     step(`level${show}`, `Show ${show}'s level, from the playlist's 30 minutes before`, [jerkyLevel], showAt - jerkyDoorsMs, showAt + jerkyShowMs),
     step(`show${show}`, `Show ${show}: Astronomical`, show === 1 ? [jerkyEvent, jerkyShow(1)] : [jerkyEvent, jerkyShow(1), jerkyShow(show)], showAt, showAt + jerkyShowMs)
   ];
-});
+})];
 // 11.50's Lodge turning to gold (events/goldlodge1150.js): BP_CalendarDynamicPOISelect_P1's calendar names, GP2 to GP5.
 export const goldLodgePhase = (phase) => `GP${phase}`;
 // 🟡 A phase a day from 16 February 2020 (the Season 2 teasers' start), 14:00 UTC; Epic's own days aren't recorded.

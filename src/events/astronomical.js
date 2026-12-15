@@ -12,7 +12,9 @@ import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
 // timer reaches 0: the pre-show triggers only) and JCDCN01 (the show: OnEventActive calls StartEvent, which plays Jerky_Master,
 // 588.6 s; late joins up to LastSecondToJoin, 500 s, from JCDCN01's TimeSinceBegin).
 // The stage north of Sweaty Sands (Apollo_POI_Foundations' LF_Athena_POI_19x19_2) has BP_Countdown_Child_Jerky, the hologram that
-// counts down on JCD01 to JCD05 and shows "Beginning Soon" on JCH01 to JCH05. The backend's half is the calendar
+// counts down on JCD01 to JCD05 and shows "Beginning Soon" on JCH01 to JCH05. The stage itself and the five Astro heads are
+// calendar-switched foundations that start disabled: JS01 to JS03 build the stage up, JH01 shows the heads (CoreV2 #1142, #1151;
+// events/datedflags.js jerkyStageSteps). The backend's half is the calendar
 // (events/datedflags.js astronomical1241): Epic's five shows on Chapter 2 Season 2's replay, the admin's times or off, with the
 // event's playlist alone in the lobby from 30 minutes before each show to its end (events/eventplaylists.js, events/ltms.js
 // astronomical). A running match fetches the calendar within 5 seconds of a change (CoreV2's
