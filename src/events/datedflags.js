@@ -1041,7 +1041,7 @@ export const datedEvents = [
   // time the admin sets) moves the first show and the others at Epic's spacing after it.
   { id: "astronomical1241", name: "Travis Scott's Astronomical (12.41)", season: 12, flag: jerkyEvent, anchor: "show1", parts: 6,
     steps: jerkyShowSteps },
-  { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
+  { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.50)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
     challenges: "Season12_Jerky_Schedule", steps: [
       step("challenges", "The Astronomical challenges", [lteJerkyChallenges, jerkyChallengesCalendarEvent], jerkyStart, season12EndDay)
     ] },

@@ -143,6 +143,7 @@ const b1230Earlier = 12493283; // 12.30's earlier CL (Core-Launcher #32), on CL-
 const b1230 = 12624643;
 const b1240 = 12837456;
 const b1241 = 12905909;
+const b1250 = 13137020;
 
 // 4.5's rocket launch, Blast Off (events/rocketlaunch.js, which serves them by the launch time): BP_GeodeScripting's three and
 // BP_Athena_Event_Components' crack.
@@ -502,8 +503,8 @@ export const season4FlagGroups = [
     flag("LTM_Sourdropper", [b1150, b1150], "The Search and Destroy challenges (BundleSchedule_Event_Sourdropper: Love and War's Love and War tokens, seven at the start and two more a day for four days; the Back Board's Love style, the Love and War loading screens and banners; from 5 to 17 February 2020)")
   ] },
   // 12.21's Spy Games and Awaken Oro (events/spygames.js, events/oro.js): each served by its dates, or always or never by its switch.
-  { id: "spyGames1221", name: "Battle Royale: Spy Games (12.21 – 12.41)", flags: [
-    flag("LTE_SpyGames", [b1221, b1241], "The Spy Games challenges (Schedule_LTM_S12_SpyGames: win, deal damage and eliminate players in an Operation; from 17 March 2020 to the season's end)")
+  { id: "spyGames1221", name: "Battle Royale: Spy Games (12.21 – 12.50)", flags: [
+    flag("LTE_SpyGames", [b1221, b1250], "The Spy Games challenges (Schedule_LTM_S12_SpyGames: win, deal damage and eliminate players in an Operation; from 17 March 2020 to the season's end)")
   ] },
   // 12.21's faction level cap (events/events.js techRelease1220): served by the build, off by its switch (the cap stays 10).
   { id: "techRelease1221", name: "Battle Royale: Spy Games faction levels 11 to 18 (12.21)", flags: [
@@ -517,8 +518,8 @@ export const season4FlagGroups = [
     flag("LTE_Oro", [b1221, b1230], "The Oro challenges (Season12_Schedule_Event_Oro: the Gilded Crowbar wrap at two, Oro's Gilded Crowbar pickaxe at all of them; from 25 to 31 March 2020)")
   ] },
   // 12.41's Astronomical challenges (events/astronomical.js): served by their dates, or always or never by the switch.
-  { id: "astronomicalChallenges1241", name: "Battle Royale: the Astronomical challenges (12.41)", flags: [
-    flag("LTE_JerkyChallenges", [b1241, b1241], "The Astronomical challenges (Season12_Jerky_Schedule: dance at The Yacht or Apres Ski, bounce off Astro heads, visit the stage; the Rage emote for all three; from 21 April 2020 to the season's end)")
+  { id: "astronomicalChallenges1241", name: "Battle Royale: the Astronomical challenges (12.41 – 12.50)", flags: [
+    flag("LTE_JerkyChallenges", [b1241, b1250], "The Astronomical challenges (Season12_Jerky_Schedule: dance at The Yacht or Apres Ski, bounce off Astro heads, visit the stage; the Rage emote for all three; from 21 April 2020 to the season's end)")
   ] },
   { id: "rocket", name: "Battle Royale map: Blast Off (the rocket launch)", managedBy: "rocketLaunch", flags: [
     { flag: geodeCountdown, builds: [b450, b45], description: "The hologram counts down to the launch" },

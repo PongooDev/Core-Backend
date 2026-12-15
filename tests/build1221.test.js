@@ -47,7 +47,7 @@ test("12.21 is CL-12353830 on its own data, still Chapter 2 Season 2, with its n
   assert.equal(dataBuild(v1221), v1221);
   assert.equal(dataBuild(v1210), v1210, "12.10 keeps its own data");
   assert.equal(releasedOn(v1221), Date.UTC(2020, 2, 24));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.41)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.50)");
   const season = inBuild(v1221, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [12, "BRSeason12", 100]);
   assert.deepEqual(inBuild(v1221, () => [athenaSeason().bookFreeRewards, athenaSeason().bookPaidRewards]),
@@ -104,7 +104,7 @@ test("Spy Games on 12.21: its challenges' flags from 17 March 2020 to the season
   assert.deepEqual(on("2020-03-20T00:00:00Z", season12Config({ spyGames1221: { mode: "off" } })), []);
   assert.equal(datedEvent("spyGames1221").challenges, "Schedule_LTM_S12_SpyGames");
   assert.ok(season4Flag(lteSpyGames));
-  assert.deepEqual(eventCard("spyGames1221").ranges, [[12353830, 12905909]], "12.30 to 12.41 keep Spy Games");
+  assert.deepEqual(eventCard("spyGames1221").ranges, [[12353830, 13137020]], "12.30 to 12.50 keep Spy Games");
 });
 
 test("Awaken Oro on 12.21: its challenges' flags from 25 to 31 March 2020", () => {

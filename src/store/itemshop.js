@@ -275,6 +275,10 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 12.41 (CL-12905909) adds 33 offers, 1,943 of the 2,089: Travis Scott's sets (Travis Scott CID_703 with the Cactus Jack back bling,
 // Astro Jack CID_761 with Astroworld, the Diamond Jack pickaxe, the Goosebumps wrap, the Head Banger emote), Rue (CID_753) with her
 // pickaxe, and the older offers that shared their tiles.
+// 12.50 (CL-13137020) adds 25 offers, 1,968 of the 2,089: Goldie (CID_759) and Sig (CID_758) with their pickaxes, Nightlife (CID_760),
+// Hugo (CID_712) with the Butterfly Knives pickaxe and emote, Vix (CID_751) with Spin Out, Wild Gunner (CID_762) and three wraps.
+// Airhead (CID_432) is Rare in 12.50's data (Sturdy; Epic, Quality, before), so its one Season 12 day with no price on the page (7 June 2020) is
+// 1,200 V-Bucks, its price in the shop, not the 1,500 that the earlier data gave.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

@@ -360,8 +360,13 @@ function pirateLlama2019() {
 // Pirate_VR and _SR, group CardPack_Event_Persistent_Pirate_Inner, "Choose one random item.") give one of the four Pirate Heroes or
 // the Flintlock weapons (SID_*_Flintlock_*, the data's own set), or the Legendary-only Plunder (SID_Edged_Sword_Pirate) and pirate
 // pistol (SID_Pistol_Pirate). An Upgrade Llama's items and one of them, as 2019's Pirate Llama (🟡 the odds are Core's).
+// Update v12.50 adds a pirate hero and two bows to the Llama shop ("He will bring The Powder Keg and Xenon Bow Schematics with him"):
+// 12.50's data adds only Hid_Commando_040_Pirate_BR (Buccaneer Ramirez, Epic and Legendary), SID_Sniper_Flintlock_Bow (a Flintlock
+// weapon, so namedSchematics below takes it) and SID_Sniper_Neon_Bow, so those join the Pirate Llama where the build has them.
+// 🟡 Which store Epic sold them in, and its hero's name (Blakebeard the Blackhearted in the notes), aren't in the data.
 const persistentPirateLlamaItems = (rarity) => [`Hero:hid_outlander_025_pirateoutlander_${rarity}_t01`, `Hero:hid_commando_027_piratesoldier_${rarity}_t01`,
   `Hero:hid_ninja_025_pirateninja_${rarity}_t01`, `Hero:hid_constructor_024_pirateconstructor_${rarity}_t01`,
+  `Hero:hid_commando_040_pirate_br_${rarity}_t01`, `Schematic:sid_sniper_neon_bow_${rarity}_ore_t01`,
   `Schematic:sid_edged_sword_pirate_${rarity}_ore_t01`, `Schematic:sid_pistol_pirate_${rarity}_ore_t01`].filter(hasItem)
   .concat(namedSchematics(["flintlock"], rarity).filter((templateId) => templateId.toLowerCase().includes(`_${rarity}_`)));
 function persistentPirateLlama() {

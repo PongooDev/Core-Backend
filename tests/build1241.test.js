@@ -33,13 +33,13 @@ const inRange = ([first, last], build) => Number(first) <= Number(build) && Numb
 const types = (iso, config = season12(), build = v1241) =>
   withConfig(config, () => (astronomicalStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
 
-test("12.41 is CL-12905909 on its own data, Chapter 2 Season 2's last build, with 12.40's Battle Pass", () => {
+test("12.41 is CL-12905909 on its own data, still Chapter 2 Season 2, with 12.40's Battle Pass", () => {
   assert.equal(versionOf(v1241), "12.41");
   assert.deepEqual(allowedBuildList(["12.41"]), [v1241]);
   assert.equal(dataBuild(v1241), v1241);
   assert.equal(dataBuild(v1240), v1240, "12.40 keeps its own data");
   assert.equal(releasedOn(v1241), Date.UTC(2020, 3, 21));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.41)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.50)");
   assert.deepEqual(inBuild(v1241, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]),
     inBuild(v1240, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]));
   assert.equal(inBuild(v1241, athenaChallengeSchedules).season12_jerky_schedule.eventName, "EventFlag.LTE_JerkyChallenges");
@@ -58,7 +58,7 @@ test("12.41 carries 12.40's lobbies, Blockbuster, playlists and the Chapter 2 in
     assert.ok(inRange(ltm(id).builds, v1241), id);
   }
   for (const card of ["season11Lobby", "season12", "deadpoolYacht1230", "dungeons2020", "blockbuster2020", "spyGames1221"]) {
-    assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1241), card);
+    assert.equal(eventCard(card).ranges.at(-1)[1], 13137020, card, "12.50 carries them on");
   }
 });
 

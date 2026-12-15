@@ -37,6 +37,8 @@ export function astronomicalStates(now = new Date(), changelist = currentBuild()
 // is given at the quest login while its flag is on (profiles/athena.js settleEventSchedules). Its feats (quest_s12_feat_land_jerky,
 // quest_s12_feat_emote_jerky) are Season12_Feat_Bundle's. 🟡 Not given: the attendees' Astroworld Cyclone glider and Astrowild
 // and Cosmic Revolution loading screens, which Epic granted afterwards from its own records.
+// 12.50 (CL-13137020) keeps the challenges (Season12_Jerky_Schedule, MissionBundle_S12_Jerky and its quests are in its paks), so they
+// run on there; the show's blueprints (BP_Jerky_Loader, BP_Jerky_Scripting) are gone from its paks, so the live event stays 12.41's.
 export const astronomicalChallenges1241Event = datedEvent("astronomicalChallenges1241");
 
 export function astronomicalChallengesStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {

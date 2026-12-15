@@ -331,5 +331,9 @@ export const buildPlaylists = {
   12837456: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   // 12.41 (CL-12905909): its playlist dump (419 assets) has 12.40's with the same ids and sizes; the Music ones load Astronomical's
   // emotes (events/ltms.js astronomical) and Playlist_NowPlaying gains Athena.Playlist.50Soaring.
-  12905909: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  12905909: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 12.50 (CL-13137020): its playlist dump (421 assets) has 12.41's with the same ids and sizes, less Playlist_Arsenic_*; the new ones
+  // are Party Royale's (Playlist_Papaya, _PapayaSmall, _PapayaBig), Operation: Payload's (Playlist_Uranium_P) and Update v12.60's
+  // Playlist_Infiltration (events/ltms.js), none an earlier season's.
+  13137020: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

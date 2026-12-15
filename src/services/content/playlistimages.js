@@ -560,9 +560,23 @@ const playlistTextsFrom1241 = Object.fromEntries(musicPlaylists.map((name) => [n
   display_name: "Travis Scott’s Astronomical",
   description: "Drop into Sweaty Sands for the ride of your life. (Photosensitivity Warning)"
 }]));
+// 12.50's (CL-13137020) Party Royale: the same Season 12 page gives Playlist_Papaya the tile
+// playlistinformation/v12/partyroyaleupdated/EN_12PR_In-Game_Launch_ModeTile (-13cf734f...), violator "" and the description below
+// (no display_name: the tile shows the asset's "Party Royale"), and Playlist_Uranium_P (Operation: Payload) the tile
+// 12BR_Payload_PlaylistTile (-93cd2249...), violator "", no texts. Neither tile is in playlist-images/ yet (fetching Epic's file
+// needs the owner's go-ahead), so until then their entries show only with an admin's own picture, Papaya's with Epic's words.
+const playlistImages1250Build = 13137020;
+const playlistTextsFrom1250 = {
+  Playlist_Papaya: {
+    description: "Welcome to Party Royale, a new experimental and evolving space. Leave your weapons and mats behind and hang out with friends, " +
+      "play games and enjoy live entertainment. Catch live shows. Race around obstacle courses by land or sea. Go fishing with friends, " +
+      "perfect your skydive, and get up close and connect with some of your favorite artists. Hop on the party bus and enjoy the ride."
+  }
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
+  (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)

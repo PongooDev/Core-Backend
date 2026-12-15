@@ -137,6 +137,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "operationDropzone", "operationKnockout",
   // 12.40's (CL-12837456) Knockout in duos.
   "operationKnockoutDuos",
+  // 12.50's (CL-13137020) Operation: Payload and Party Royale.
+  "operationPayload", "partyRoyale",
   // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
@@ -182,6 +184,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.
   "operationDropzone", "operationKnockout", "operationKnockoutDuos",
+  // 12.50's Operation: Payload, the same, and Party Royale, a default playlist of 12.50's shipped lobby.
+  "operationPayload", "partyRoyale",
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
   "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
 export const matchmakingModesRevision = 1;

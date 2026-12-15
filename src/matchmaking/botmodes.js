@@ -13,8 +13,9 @@ const defaultModeOfPlaylist = { 2: "solo", 10: "duo", 9: "squad" };
 // The modes whose matches never take the panel's bots, and which its Player bots card doesn't list: 7.00's Creative
 // (PongooDev/CoreV2#471, Core-Backend #375), a party's own islands, a game mode always on with no switch of its own; and
 // 9.21's Horde Rush (events/ltms.js hordeRush), one squad against the mode's own Fiends (Athena_AI_Settings_Mash), which
-// Epic played without player bots; and the guided tutorial, one player's lessons (PongooDev/CoreV2#912).
-export const noBotModes = new Set(["creative", "hordeRush", "tutorial"]);
+// Epic played without player bots; and the guided tutorial, one player's lessons (PongooDev/CoreV2#912); and 12.50's Party Royale
+// (events/ltms.js partyRoyale), a hub with no eliminations.
+export const noBotModes = new Set(["creative", "hordeRush", "tutorial", "partyRoyale"]);
 export const botModeIds = ["solo", "duo", "squad", ...ltmIds];
 const known = new Set(botModeIds);
 
