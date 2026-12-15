@@ -15,6 +15,7 @@ import { defaultHostingIps, httpsProxied, requestAddress, viaHttpProxy } from ".
 import { arenaSeasonOf, arenaTicket } from "../../tournaments/arena.js";
 import { showdownTicket, tournamentIdOf } from "../../tournaments/showdown.js";
 import { notRegionHost } from "./sessions.js";
+import { bucketForLinkCode } from "../links/playlistlinks.js";
 
 // Battle Royale's matchmaking tickets (src/matchmaking/service.js): a player's (MatchmakingServiceClient::ObtainTicket
 // 0x3AB6C40) and a gameserver's session's (MatchmakingServiceDedicatedServer ObtainTicket 0x3ABD0B0, sent through the
@@ -51,7 +52,10 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
       log("Matchmaking", `Refused ${accountId}'s ticket on Fortnite ${buildName(currentBuild())}: not an allowed build (admin panel, Settings)`);
       return buildNotAllowed(res, allowedBuilds, currentBuild());
     }
-    const bucketId = String(req.query.bucketId ?? "");
+    // A ticket by link code (12.50's StartMatchmakingByLinkCode: the Party Royale bus) names NoPlaylist and the code in
+    // player.option.creative.islandCode; the code's playlist is the match's (services/links/playlistlinks.js).
+    const islandCode = String(req.query["player.option.creative.islandCode"] ?? "");
+    const bucketId = islandCode ? bucketForLinkCode(String(req.query.bucketId ?? ""), islandCode) : String(req.query.bucketId ?? "");
     const bucket = parseBucket(bucketId);
     const { playlistId } = bucket;
     // By the playlist's name where the bucket names one: 7.00's Creative and Playground share PlaylistId 35.
@@ -166,7 +170,7 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     const { ticket, response } = matchmaker.playerTicket({
       accountId,
       partyPlayerIds: party,
-      bucketId: String(req.query.bucketId ?? ""),
+      bucketId,
       platform: String(req.query["player.platform"] ?? ""),
       fillTeam: fill === "true" ? true : fill === "false" ? false : null,
       customKey: customKey || null,

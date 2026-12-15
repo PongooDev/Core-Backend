@@ -11,6 +11,8 @@ import { readIslandSave } from "../dss/dss.js";
 import { isLoopback } from "../../network.js";
 import { newsImageOrigin, newsImageUrl } from "../content/images.js";
 import { islandLinkType, linkJson, maxTagline, maxTitle, normalizeMnemonic, youtubeVideoIdOf } from "./islands.js";
+import { playlistLinkJson, playlistLinkOf } from "./playlistlinks.js";
+import { currentBuild } from "../../builds/context.js";
 
 // The links service (OnlineSubsystemMcp.OnlineLinksServiceMcp: ServiceName "links", Namespace fn, Prod's
 // links-public-service-live.ol.epicgames.com; 7.00's DefaultEngine.ini), new in 7.00 (CL-4629139) for Creative: its exe
@@ -76,6 +78,9 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
 
   router.get("/links/api/:namespace/mnemonic/:mnemonic", requireAuth(tokens), (req, res) => {
     const link = activeLink(req.params.mnemonic);
+    // The game's own playlist codes (12.50's Party Royale bus, playlistlinks.js).
+    const playlistLink = link ? null : playlistLinkOf(req.params.mnemonic);
+    if (playlistLink) return res.json(playlistLinkJson(playlistLink, Number(currentBuild()) || null));
     if (!link) return noLink(res, req.params.mnemonic);
     res.json(linkJson(link, islandLinks.servedVersion(link, req.query.v), imageUrlFor(req)));
   });
