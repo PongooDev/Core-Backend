@@ -47,6 +47,7 @@ import { createStatsStore, isMainPlaylist } from "./stats/store.js";
 import { createNetwork } from "./network.js";
 import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.js";
 import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
+import { ipDataRoutes } from "./services/ipdata/region.js";
 import { oauthRoutes } from "./services/account/oauth.js";
 import { publicAccountRoutes } from "./services/account/public.js";
 import { portalRoutes } from "./services/portal/routes.js";
@@ -353,6 +354,8 @@ export function createApp(config, context = createContext(config)) {
   // 10.30's social ban service (services/socialban/bans.js).
   app.use(socialBanRoutes(context));
   app.use(friendsRoutes(context));
+  // The IP data service's region check for region-locked videos (services/ipdata/region.js, CoreV2 #1154).
+  app.use(ipDataRoutes());
   // 11.40's user search service (services/usersearch/search.js).
   app.use(userSearchRoutes(context));
   // 8.30's party service (services/party/parties.js): without it its login fails at "Failed To Create Party".

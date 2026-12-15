@@ -254,6 +254,16 @@ test("a master.blurl's https:// playlists on the CDN are passed back as http://,
     assert.equal(playlist.body.toString(), "playlist /KqnBrvsHnfYFXrvo/master_en.m3u8");
     // Not a blurl: passed back as is.
     assert.equal(blurlOverHttp(Buffer.from("<Error/>"), "fortnite-vod.akamaized.net").toString(), "<Error/>");
+    // 12.41's Creative TV default stream names Epic's Quicksilver CDN, an Epic host Core's redirect would send to the
+    // backend without its name (CoreV2 #1154): its playlists come through the blurl's own host as well.
+    const quicksilver = JSON.stringify({ partysync: false, playlists: [{ type: "master", language: "en",
+      url: "https://cdn-0001.qstv.on.epicgames.com/uMgMeHviftMSnWav/master_en.m3u8" }] });
+    const packed = Buffer.alloc(8);
+    packed.write("blul", 0, "latin1");
+    packed.writeUInt32BE(Buffer.byteLength(quicksilver), 4);
+    const rewritten = blurlOverHttp(Buffer.concat([packed, zlib.deflateSync(Buffer.from(quicksilver))]), "fortnite-vod.akamaized.net");
+    assert.equal(JSON.parse(zlib.inflateSync(rewritten.subarray(8)).toString("utf8")).playlists[0].url,
+      "http://fortnite-vod.akamaized.net/uMgMeHviftMSnWav/master_en.m3u8");
   } finally {
     server.close();
     cdn.close();

@@ -134,6 +134,14 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
 // authenticated with given CA certificates"), and the CDN refuses plain http (403). So the blurl passed back names them as
 // http:// on the same host: the player's requests then come to the backend through the -httpproxy, as the blurl's did, and
 // forwardVideoRequests fetches them from the CDN over https.
+// Some blurls name Epic's Quicksilver CDN instead (cdn-0001.qstv.on.epicgames.com, [OnlineSubsystemMcp.OnlineQuicksilverMcp]):
+// the Creative TV device's default stream uMgMeHviftMSnWav on 12.41 (CoreV2 #1154). That is an Epic host, so Core's HTTP
+// redirect sent its master playlist to the backend without its host name, the backend's routes answered 404, and the
+// player logged "HLS parser returned error 8". Those playlists are named on the blurl's own host too, where the CDN
+// serves the same files under the same paths (checked 2026-12-15: master_en.m3u8, a variant playlist, its init segment
+// and a media segment byte-identical on both names), so they go the same way as the CDN's own.
+const quicksilverCdn = /https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.qstv\.on\.epicgames\.com\//gi;
+
 export function blurlOverHttp(body, hostname) {
   if (body.length < 8 || body.toString("latin1", 0, 4) !== "blul") return body;
   let text;
@@ -142,7 +150,7 @@ export function blurlOverHttp(body, hostname) {
   } catch {
     return body;
   }
-  const json = Buffer.from(text.split(`https://${hostname}/`).join(`http://${hostname}/`), "utf8");
+  const json = Buffer.from(text.split(`https://${hostname}/`).join(`http://${hostname}/`).replace(quicksilverCdn, `http://${hostname}/`), "utf8");
   const header = Buffer.alloc(8);
   header.write("blul", 0, "latin1");
   header.writeUInt32BE(json.length, 4);
