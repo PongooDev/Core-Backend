@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { releasedOn } from "../builds/detect.js";
 import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
-import { athenaCosmetics, athenaDisplayAssets } from "../gamedata/athena.js";
+import { athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
 import { foundersEditionOf, foundersEditions, setFoundersEdition } from "../profiles/founders.js";
@@ -475,13 +475,16 @@ const frozenLegendsPack = {
     "AthenaBackpack:BID_167_RedKnightWinterFemale", "AthenaBackpack:BID_168_CupidWinterMale"]
 };
 // The Fallen Love Ranger Challenge Pack (Season 7, 15 February 2019, $19.99): the outfit, the Fallen Wings back bling and the
-// Fallen Love Ranger Challenges (BundleSchedule_Styles_CupidDark, 2,000 V-Bucks). Art: the outfit's featured display asset.
+// Fallen Love Ranger Challenges (BundleSchedule_Styles_CupidDark, 2,000 V-Bucks). Art: the outfit's featured display asset, which
+// has the pack's text, list and Upsell colours in 12.40's and 12.41's paks (Core-Backend #563c; 🟡 earlier builds' not opened).
 const fallenLoveRangerPack = {
   ...pack(0, 0, 1999),
   offerId: "core_bundle_br_fallenloveranger",
   title: "Fallen Love Ranger Challenge Pack",
   description: "Fallen Love Ranger outfit, Fallen Wings back bling and the Fallen Love Ranger Challenges",
+  shortDescription: offerHeading("Take on the challenges issued by the Fallen Love Ranger and earn up to 2,000 V-Bucks! ", "This pack contains:"),
   displayAssetPath: displayAsset("DA_Featured_CID_343_Athena_Commando_M_CupidDark"),
+  displayAssetDetails: true,
   metaInfo: {},
   season: 7,
   challenges: "Fallen Love Ranger",
@@ -490,13 +493,16 @@ const fallenLoveRangerPack = {
   cosmetics: ["AthenaCharacter:CID_343_Athena_Commando_M_CupidDark", "AthenaBackpack:BID_208_CupidDarkMale"]
 };
 // The Lava Legends Pack (Season 8, Update v8.20's Store tab pack, 29 March 2019, $19.99): Molten Battle Hound and Molten Valkyrie with
-// the Molten Crested Cape and Molten Valkyrie Wings back blings, and the Lavawing glider.
+// the Molten Crested Cape and Molten Valkyrie Wings back blings, and the Lavawing glider. Its DA_Featured_LavaLegendsBundle has the
+// text, list and Upsell colours from 12.41's paks (12.40's has only the art; Core-Backend #563c).
 const lavaLegendsPack = {
   ...pack(0, 0, 1999),
   offerId: "core_bundle_br_lavalegends",
   title: "Lava Legends Pack",
   description: "Molten Battle Hound and Molten Valkyrie outfits with their back blings, and the Lavawing glider",
+  shortDescription: offerHeading("Bring the heat this season with the Lava Legends pack!", "Includes the following cosmetics:"),
   displayAssetPath: displayAsset("DA_Featured_LavaLegendsBundle"),
+  displayAssetDetails: true,
   displayAssetFrom: 5625478,
   metaInfo: {},
   season: 8,
@@ -791,7 +797,7 @@ const extraPackFits = (offer) => Boolean(offer.season && offer.cosmetics) && has
   && !(offer.firstBuild && Number(currentBuild()) < offer.firstBuild) && hasCosmetics(offer) && extraPackArt(offer) !== null;
 const extraPackOffered = (offer) => extraPackOn(offer) && extraPackFits(offer);
 // The offer as the requesting build lists it: an extra pack with the art its data has. Another asset than its own has none of its
-// own asset's text, so the details screen's text is then the catalog's (packDescription).
+// own asset's text, so the catalog doesn't carry that text either.
 function shownOffer(offer, now) {
   if (onSale(offer, now) || !extraPackOffered(offer)) return offer;
   const art = extraPackArt(offer);
@@ -821,34 +827,18 @@ export const offerRequirements = (offer) => (offer.oncePerAccount
   ? [{ requirementType: "DenyOnFulfillment", requiredId: offer.offerId, minQuantity: 1 }]
   : []);
 
-// The Limited Time Offers details screen's text for a pack whose display asset has none (Core-Backend #563: DionVF's 12.21 Cobalt,
-// Breakpoint and other packs showed a black panel with only the title, price and PURCHASE). StoreMain_RMT_OfferDetails
-// (UFortRealMoneyOfferDetails) fills CommonRichTextBlock_TaglineandInclusion with the offer's short description (the catalog
-// entry's ShortDescription when it has a title, store/currency.js offerHeading), its attribute rows with the display asset's
-// DetailsAttributes, its legal text with the asset's DisclaimerText, and its colours with the asset's Upsell colours. The starter
-// packs' and challenge packs' assets are their lead cosmetic's featured ones (DA_Featured_CID_327_..., 12.30's paks), made for the
-// item shop: tile and details images and a background, no text, no list, no Upsell colours; some bundles' own assets are the same
-// (DA_Featured_LavaLegendsBundle, _FinalReckoningBundle, _PeelyMechBundle, _CubePaintBundle, _EclipseBundle). So the catalog carries
-// the pack's text and its list, in the rows' own form ("<text color="FFFFFFFF">Wavebreaker</> Outfit"), with each item's name from
-// the requesting build's data. 🟡 Core's text (the pack's title as the heading): Epic's taglines for these packs aren't in the paks.
-// The panel's colour stays the asset's (black without Upsell colours); only a display asset changes it. Packs whose own asset has
-// the text (displayAssetDetails) keep it, as do the Store tab's packs before 11.20 (FMtxPackage: Title and Description only).
-const cosmeticKinds = { athenacharacter: "Outfit", athenabackpack: "Back Bling", athenapickaxe: "Pickaxe", athenaglider: "Glider",
-  athenaitemwrap: "Wrap", athenadance: "Emote", athenaskydivecontrail: "Contrail", athenaloadingscreen: "Loading Screen", athenamusicpack: "Music" };
-const detailLine = (name, kind) => `- <text color="FFFFFFFF">${name}</> ${kind}`;
-function packDescription(offer) {
-  const vbucks = offer.grants.filter(({ templateId }) => templateId.startsWith("Currency:")).reduce((sum, { quantity }) => sum + quantity, 0);
-  const items = offer.cosmetics.map((templateId) => {
-    const id = lockerCosmeticId(templateId);
-    const name = id && athenaCosmetics()[id]?.name;
-    return name ? detailLine(name, cosmeticKinds[id.split(":")[0].toLowerCase()] ?? "") : null;
-  }).filter(Boolean);
-  const lines = [...(vbucks ? [detailLine(vbucks.toLocaleString("en-US"), "V-Bucks")] : []), ...items,
-    ...(offer.challenges ? [detailLine(offer.challenges, "Challenges")] : [])];
-  return offerHeading(offer.title, ["Includes the following:", ...lines].join("\r\n"));
-}
-const shortDescriptionOf = (offer) => offer.shortDescription
-  ?? (offer.cosmetics && !offer.displayAssetDetails && hasStandaloneStorefront() ? packDescription(offer) : "");
+// The Limited Time Offers details screen (11.20+, StoreMain_RMT_OfferDetails over UFortRealMoneyOfferDetails) takes all its text
+// and colours from the offer's display asset (Core-Backend #563c, 12.41 bytecode): its Init reads
+// GetOfferInfo()->GetOfferDisplayAsset() (UFortStoreFrontOfferInfo +0x40, exec 0x7ff7c2727050) and sets
+// CommonRichTextBlock_TaglineandInclusion to the asset's ShortDescription, one RMT_Offer_EntryRow per DetailsAttributes entry,
+// CommonRichTextBlock_Legal to DisclaimerText, and "Set colors from data Asset" the panel's colours from UpsellPrimaryColor,
+// UpsellSecondaryColor, UpsellTextColor, Background and Gradient. Neither it nor the item shop's ItemShopOfferRMT names
+// GetShortDescription, so the catalog's shortDescription can't fill the panel. A pack whose asset is an item-shop featured one
+// (the starter packs' DA_Featured_CID_..., CubePaint, Eclipse, PeelyMech, BlackMonday, FinalReckoning, RaptorArcticCamo; 12.40's
+// and 12.41's paks) has only images, so its panel is black with the title and price: the build has no text or colours for it,
+// Epic sold those packs in the Store tab (FMtxPackage, Title and Description) before 11.20. Packs whose own asset has the text
+// (displayAssetDetails) carry it in the catalog too, as Epic's catalog did (offerHeading); the others carry none.
+const shortDescriptionOf = (offer) => offer.shortDescription ?? "";
 
 function catalogEntry(offer, accountId) {
   const { title, description } = packText(offer);

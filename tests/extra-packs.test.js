@@ -209,26 +209,37 @@ test("#563: DionVF's missing packs are listed, each from the first build whose d
   assert.equal(inBuild(v800, () => isOffered(lava, noProfile)), false);
 });
 
-test("#563: a pack whose display asset has no text gets its list in the catalog's short description on 11.20+, from the build's names", () => {
+// The details panel (StoreMain_RMT_OfferDetails, 11.20+) reads its text, rows and colours from the pack's display asset only
+// (Core-Backend #563c). These are the packs whose own asset has them (ShortDescription, DetailsAttributes, DisclaimerText and the
+// Upsell colours) in 12.41's paks (CUE4Parse dump of each pack's FortMtxOfferData), with the asset's own heading text.
+const panelTexts = {
+  core_starter_br_s11: "Crash through waves of enemies with the Wavebreaker Pack.",
+  core_bundle_br_darkfire: "Embrace your dark side, heat up the battle and slip into the shadows with the Darkfire Bundle.",
+  core_starter_br_s12: "Keep the competition in your sights with the Iris Pack.",
+  core_bundle_br_bassassin: "As a Bassassin, it pays to be cold-blooded.",
+  core_bundle_br_frozenlegends: "Stay frosty this season with the Frozen Legends pack!",
+  core_bundle_br_fallenloveranger: "Take on the challenges issued by the Fallen Love Ranger and earn up to 2,000 V-Bucks! ",
+  core_bundle_br_lavalegends: "Bring the heat this season with the Lava Legends pack!",
+  core_bundle_br_polarlegends: "Put the competition on ice with the Polar legends pack."
+};
+test("#563c: every real-money pack whose own display asset has the details panel's text carries it, and no other pack invents one", () => {
+  const packs = extraPacks().filter((offer) => offer.displayAssetPath);
+  assert.ok(packs.length >= 24);
+  for (const offer of packs) {
+    const heading = panelTexts[offer.offerId];
+    assert.equal(Boolean(offer.displayAssetDetails), Boolean(heading), `${offer.offerId} displayAssetDetails`);
+    if (heading) assert.ok(offer.shortDescription?.includes(`Case="AllCaps">${heading}`), `${offer.offerId} heading`);
+    else assert.equal(offer.shortDescription, undefined, `${offer.offerId} has no asset text`);
+  }
   withPacks(Object.fromEntries(extraPacks().map(({ offerId }) => [offerId, true])), () => {
     const kits = inBuild(v1221, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
       .find(({ name }) => name === "BRStarterKits").catalogEntries;
-    const text = (offerId) => kits.find((offer) => offer.offerId === offerId).shortDescription;
-    assert.match(text("core_starter_br_s7"), /THE COBALT PACK|The Cobalt Pack/);
-    assert.match(text("core_starter_br_s7"), /<text color="FFFFFFFF">600<\/> V-Bucks/);
-    assert.match(text("core_starter_br_s7"), /<text color="FFFFFFFF">Cobalt<\/> Outfit/);
-    assert.match(text("core_starter_br_s7"), /<text color="FFFFFFFF">Reinforced Backplate<\/> Back Bling/);
-    assert.match(text("core_bundle_br_breakpoint"), /<text color="FFFFFFFF">Breakpoint<\/> Challenges/);
-    assert.match(text("core_bundle_br_lavalegends"), /<text color="FFFFFFFF">Lavawing<\/> Glider/);
-    // Packs whose own asset carries the list keep only its heading.
-    assert.equal(text("core_starter_br_s11"), findRealMoneyOffer("core_starter_br_s11").shortDescription);
+    const text = (offerId) => kits.find((offer) => offer.offerId === offerId)?.shortDescription;
+    // The asset's text where its asset has it; nothing Core made up for packs whose art has none (Dark Reflections, Cobalt).
     assert.equal(text("core_bundle_br_polarlegends"), findRealMoneyOffer("core_bundle_br_polarlegends").shortDescription);
-  });
-  // The Store tab before 11.20 (FMtxPackage) has no use for it.
-  withPacks({ core_starter_br_s7: true }, () => {
-    const entry = inBuild(v1040, () => storefronts(noProfile, new Date(), { athena: noProfile, accountId: "acc", vbuckPacks: true }))
-      .find(({ name }) => name === "CurrencyStorefront").catalogEntries.find(({ offerId }) => offerId === "core_starter_br_s7");
-    assert.equal(entry.shortDescription, "");
+    assert.equal(text("core_bundle_br_fallenloveranger"), findRealMoneyOffer("core_bundle_br_fallenloveranger").shortDescription);
+    assert.equal(text("core_bundle_br_darkreflections"), "");
+    assert.equal(text("core_starter_br_s7"), "");
   });
 });
 
