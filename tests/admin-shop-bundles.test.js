@@ -83,7 +83,7 @@ test("a host's bundle is a StaticPrice offer of several grants before 6.20 and a
     assert.deepEqual([offer.offerId, offer.title, offer.price, offer.category, offer.dynamicBundle], ["core_br_own_abc123", "Spooky Set", 2000, "Panel 03", dynamic], cl);
     assert.deepEqual(offer.itemGrants.slice(0, 3).map(({ templateId }) => templateId), trio);
     assert.equal(offer.bundleItems.reduce((sum, item) => sum + item.price, 0), 2000);
-    assert.equal(isGiftableOffer(offer), false);
+    assert.equal(isGiftableOffer(offer), true, "giftable (Core-Backend #571)");
     const owns = (...held) => (id) => held.includes(id);
     assert.equal(offerOwned(offer, owns()), false);
     assert.equal(offerOwned(offer, owns(reaper)), !dynamic, "the client shows a static bundle as owned with any of its items");
@@ -173,7 +173,7 @@ test("the panel saves bundles, refuses wrong ones, and players buy them as their
     // 11.11: a DynamicBundle; what is owned comes off the price, and a return takes back only what it gave.
     const now = client(backend, "11.11", "10082788", await player("BundleNew"));
     const entry = await now.entry(offerId);
-    assert.deepEqual([entry.offerType, entry.prices, entry.title, entry.giftInfo.bIsEnabled], ["DynamicBundle", [], "Spooky Set", false]);
+    assert.deepEqual([entry.offerType, entry.prices, entry.title, entry.giftInfo.bIsEnabled], ["DynamicBundle", [], "Spooky Set", true]);
     const info = entry.dynamicBundleInfo;
     assert.deepEqual([info.discountedBasePrice, info.regularBasePrice, info.floorPrice, info.currencyType, info.displayType], [0, 0, 0, "MtxCurrency", "AmountOff"]);
     assert.deepEqual(info.bundleItems.map(({ item }) => item.templateId), trio);

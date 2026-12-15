@@ -7951,9 +7951,10 @@ Each starts active; quests the account already has are left as they are.`, {
           showShop();
         }), "ghost small");
         const bundleStatic = "one tile with the bundle's name and price and its first item's picture. The game shows it as owned to a player who has any of its items, and they can't buy it. To sell the items apart in one cycling tile instead, give them the same tile number (2.4.2 and later).";
-        const bundleDynamic = "one tile with the bundle's name, and the game takes off the price what the player already has; it is owned once they have all of it. Bundles can't be gifted.";
+        const bundleDynamic = "one tile with the bundle's name, and the game takes off the price what the player already has; it is owned once they have all of it.";
         const bundleNote = { static: `Bundles in this season: ${bundleStatic}`, dynamic: `Bundles in this season: ${bundleDynamic}`,
-          mixed: `Bundles in this season, before 6.20: ${bundleStatic} From 6.20: ${bundleDynamic}` }[shop.bundleSupport];
+          mixed: `Bundles in this season, before 6.20: ${bundleStatic} From 6.20: ${bundleDynamic}` }[shop.bundleSupport]
+          + " With item gifting on (6.31 and later), a bundle can be gifted, for its full price, to a friend who has none of its items.";
 
         const saveCustomBtn = btn("Apply Custom Shop Changes", async () => {
           const res = await act(api("/admin/api/shop", { season: currentShopSeason, mode: "custom", custom }), "Custom shop updated and applied to game!");

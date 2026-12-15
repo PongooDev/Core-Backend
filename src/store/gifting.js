@@ -11,7 +11,7 @@ import { getItem } from "../gamedata/items.js";
 import { noteShopPurchase } from "../profiles/origins.js";
 import { giftBoxProfile, giftBoxUnlockAttribute, giftBoxUnlockItem, unlockedGiftBoxOf } from "../profiles/giftboxes.js";
 import { buyBattlePass, profileSeason, seasonNumber } from "../profiles/seasons.js";
-import { hasSeasonHistory, seasonMoment, seasonOfBuild } from "./itemshop.js";
+import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./itemshop.js";
 
 // Item shop gifting, Epic's of 6.31 (CL-4573279; 830f4e5's sweep of 6.31's requests found the client's GiftCatalogEntry
 // unanswered).
@@ -232,10 +232,20 @@ export const battlePassGiftingOn = (build = currentBuild(), settingsValue = sett
 export const giftingOn = (build = currentBuild(), settingsValue = settingsProvider(), now = new Date()) =>
   itemGiftingOn(build, settingsValue, now) || battlePassGiftingOn(build, settingsValue, now);
 
-// A catalog offer that can be gifted: the item shop's cosmetics, for V-Bucks; and the Battle Pass itself.
-// Not a custom shop's bundle (store/itemshop.js bundleOffer): the client quotes its gift at the sender's price, less what the
-// sender owns, not the receiver's.
-export const isGiftableOffer = (offer) => Boolean(offer?.athena) && !offer.seasonLevel && !offer.bundleItems && offer.currencyType === "MtxCurrency";
+// A catalog offer that can be gifted: the item shop's cosmetics, for V-Bucks, the custom shop's bundles among them (Epic's and
+// the host's own, store/itemshop.js bundleOffer; Core-Backend #571); and the Battle Pass itself.
+// A bundle's giftInfo denies it on any of its items (giftInfoOf) and a receiver who has one is turned down (receiverRefusal),
+// so the receiver's price is the whole bundle's: that is what a gift of it costs (giftPriceOf).
+export const isGiftableOffer = (offer) => Boolean(offer?.athena) && !offer.seasonLevel && offer.currencyType === "MtxCurrency";
+// What one gift of the offer costs: its price; for a DynamicBundle the sum of every item's, the receiver owning none.
+const giftPriceOf = (offer) => offer.price;
+// The total a sender's client may quote for a gift of the offer to `count` friends. 12.41's PurchaseOfferAsGift (CL-12905909,
+// 0x7FF7BF6D5660 from the image base 0x7FF7BD570000) sends ExpectedTotalPrice = count x the client's offer price (its catalog
+// offer's +0x28C, read by the V-Bucks check 0x7FF7BF6B7590 too). 🟡 For a DynamicBundle that price may be the one the client
+// shows the sender, less what the sender owns (store/itemshop.js offerPriceFor), so that quote is taken as well; the sender is
+// still charged the receiver's price.
+const giftQuotesOf = (offer, count, senderOwns) => new Set([giftPriceOf(offer) * count,
+  ...(offer.dynamicBundle ? [offerPriceFor(offer, senderOwns) * count] : [])]);
 // Not the pass at the season's free token's discount (battlepass/season2.js), which is the holder's own.
 // The season tab's gift offer (battlePassGiftOffers) is the pass too.
 export const isGiftableBattlePass = (offer) => (offer?.battlePass === "pass" && offer.currencyType === "MtxCurrency" && !offer.freeToken)
@@ -381,8 +391,8 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
     throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed",
       `You can send ${giftLimitAmount} gifts in 24 hours and have sent ${sent}`);
   }
-  const total = offer.price * receivers.length;
-  if (Number.isInteger(expectedTotalPrice) && expectedTotalPrice !== total) {
+  const total = giftPriceOf(offer) * receivers.length;
+  if (Number.isInteger(expectedTotalPrice) && !giftQuotesOf(offer, receivers.length, (templateId) => ownsCosmetic(session, templateId)).has(expectedTotalPrice)) {
     throw new McpError("errors.com.epicgames.modules.gamesubcatalog.price_mismatch", `The price is ${total}, not ${expectedTotalPrice}`);
   }
 
@@ -432,7 +442,7 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
     const theirs = historyOf(receiverTracker);
     receiverTracker.setStat("gift_history", { ...theirs, num_received: (theirs.num_received ?? 0) + 1,
       receivedFrom: { ...(theirs.receivedFrom ?? {}), [session.accountId]: date } });
-    log("Gifting", `${session.accountId} gave ${receiverId} ${offerId} (${offer.price} V-Bucks) in ${wrap}`);
+    log("Gifting", `${session.accountId} gave ${receiverId} ${offerId} (${giftPriceOf(offer)} V-Bucks) in ${wrap}`);
   });
   if (pass) giveGifterUnlock(tracker, session.accountId, season);
   const mine = historyOf(tracker);

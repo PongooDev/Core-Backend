@@ -537,3 +537,40 @@ test("#1003: 12.00's Battle Pass gift goes through GiftCatalogEntry for V-Bucks,
     backend.close();
   }
 });
+
+test("#571: a custom shop's bundle is gifted whole, for its full price, to friends who have none of its items", () => {
+  configureItemShop({ mode: "custom", custom: { featured: [["AthenaCharacter:cid_535_athena_commando_m_traveler", 1200, { bundle: "traveler" }]], daily: [] } });
+  try {
+    world(({ sessionFor, befriend, gift }) => {
+      const offer = itemShopOffers().BRWeeklyStorefront.find(({ offerId }) => offerId === "core_br_bundle_traveler");
+      assert.ok(offer?.dynamicBundle, "11.11 sells it as a DynamicBundle");
+      const items = offer.bundleItems.map(({ templateId }) => templateId);
+      const entry = storefronts().flatMap(({ catalogEntries }) => catalogEntries).find(({ offerId }) => offerId === offer.offerId);
+      assert.equal(entry.giftInfo.bIsEnabled, true);
+      assert.deepEqual(entry.giftInfo.purchaseRequirements.map(({ requiredId }) => requiredId).sort(), items.slice().sort(), "denied on any of its items");
+      const vbucks = (accountId) => Object.values(sessionFor(accountId).profile("common_core").profile.items)
+        .filter(({ templateId }) => templateId.toLowerCase().startsWith("currency:mtx")).reduce((sum, item) => sum + item.quantity, 0);
+      grant(sessionFor("sender"), "Currency:MtxPurchased", 5000);
+      const start = vbucks("sender");
+      for (const friend of ["alice", "bob", "owner"]) befriend("sender", friend);
+      grantCosmetic(sessionFor("owner"), items[1]);
+      assert.deepEqual(refusal(() => gift({ offerId: offer.offerId, receiverAccountIds: ["owner"] })).messageVars, ["[owner]", `[${receiverErrors.owned}]`]);
+      assert.equal(refusal(() => gift({ offerId: offer.offerId, expectedTotalPrice: 1, receiverAccountIds: ["alice"] })).errorCode,
+        "errors.com.epicgames.modules.gamesubcatalog.price_mismatch");
+
+      gift({ offerId: offer.offerId, expectedTotalPrice: offer.price, receiverAccountIds: ["alice"] });
+      assert.equal(vbucks("sender"), start - offer.price);
+      for (const id of items) assert.ok(ownsCosmetic(sessionFor("alice"), id), id);
+      assert.ok(!items.some((id) => ownsCosmetic(sessionFor("sender"), id)), "the sender gets nothing");
+
+      // 🟡 A sender who owns some of it may be quoted their own, lower price; the receiver's price is charged.
+      grantCosmetic(sessionFor("sender"), items[1]);
+      const senderQuote = offer.price - offer.bundleItems[1].price;
+      gift({ offerId: offer.offerId, expectedTotalPrice: senderQuote, receiverAccountIds: ["bob"] });
+      assert.equal(vbucks("sender"), start - offer.price * 2);
+      for (const id of items) assert.ok(ownsCosmetic(sessionFor("bob"), id), id);
+    }, "10082788");
+  } finally {
+    configureItemShop(null);
+  }
+});
