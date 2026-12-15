@@ -8,6 +8,7 @@ import { halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp
 import { fortnitemares2019Build, fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
 import { winterfestFlagsNow } from "../../events/winterfest2019.js";
+import { donutShopFirstBuild, donutShopOn, donutShopSeason, donutShopStage } from "../../events/donutshop.js";
 import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
@@ -523,6 +524,9 @@ const fortnitemares2019Backgrounds = { stage: "fortnitemares", activeDate: "2019
 // main pak isn't readable here). Served while the Lodge is (EventFlag.LTE_WinterFest, events/winterfest2019.js: its dates, the
 // admin's times or its switch). 🟡 Epic's December 2019 section isn't in a capture read here: its activeDate is the event's start.
 const winterfest2019Backgrounds = { stage: "winter19", activeDate: "2019-12-18T14:00:00.000Z", lastModified: "2026-12-07T00:00:00.000Z" };
+// 12.30 to 12.41 (Core-Backend #572): Deadpool's shop takeover while the admin's switch is on (events/donutshop.js), the vault's
+// stage alone; the lobby keeps the season's. Its own lastModified, so the director re-reads the section when it turns on or off.
+const donutShopLastModified = "2026-12-15T00:00:00.000Z";
 export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const cl = Number(changelist);
   const buildEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
@@ -532,14 +536,16 @@ export function dynamicBackgroundsFor(changelist, now = new Date()) {
     ? blackMondayBackgrounds : cl === fortnitemares2019Build && fortnitemares2019FlagsNow(now, String(cl)).includes(halloween2019)
       ? fortnitemares2019Backgrounds : winterfestFlagsNow(now, String(cl))[lteWinterfest.toLowerCase()] ? winterfest2019Backgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
-  const vault = entry.vault ? { backgroundimage: entry.vault.backgroundimage, stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
-    : background("vault");
+  const donutShop = cl >= donutShopFirstBuild && seasonOfBuild(cl) === donutShopSeason && donutShopOn();
+  const vault = donutShop ? { stage: donutShopStage, _type: "DynamicBackground", key: "vault" }
+    : entry.vault ? { backgroundimage: entry.vault.backgroundimage, stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
+      : background("vault");
   return {
     backgrounds: { backgrounds: [background("lobby"), vault], _type: "DynamicBackgroundList" },
     _title: "dynamicbackgrounds",
     _noIndex: false,
     _activeDate: entry.activeDate,
-    lastModified: entry.lastModified,
+    lastModified: donutShop ? donutShopLastModified : entry.lastModified,
     _locale: "en-US"
   };
 }

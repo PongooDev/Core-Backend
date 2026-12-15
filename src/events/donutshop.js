@@ -1,0 +1,24 @@
+import { currentEventsConfig } from "./events.js";
+
+// Deadpool's item shop takeover (codename Donut; Core-Backend #572), 12.30 (CL-12493283) to 12.41. The shop's backdrop actor,
+// Frontend_BG_Main's BP_Frontend_ShopBG (/Game/Athena/UI/Frontend/Art, its CMSDirector the ADynamicBackgroundDirector with the
+// Vault key), switches on the vault entry's stage of the content page's dynamicbackgrounds section (services/content/pages.js
+// dynamicBackgroundsFor). 12.41's has "FullDonut" and "DonutBG" (raw bytecode: its SwitchString's cases next to blackmonday,
+// fortnitemares, Galileo, GalileoLite, winter19 and Cyclone): both put M_DonutStore_Inst on the backdrop, and on entering the
+// shop, while ADynamicBackgroundDirector::GetHasDonutShopSequenceBeenSeen is false, they show Deadpool (CP_Athena_Body_M_Donut),
+// his rope and lights, call OnDonutSequenceInitiated and play Donut_itemshop_knock_CMM and Donut_itemshop_itemcards_CMM
+// (s12_Donut_ItemShop), which UAthenaItemShopScreen (12.41 0x7FF7C2066CB0 binds BPPlayDonutAnimation) answers with
+// ItemShopScreen's DonutDrop. "FullDonut" alone also calls TryForceSetupDonutStore when the shop opens before the backdrop
+// is set up, so it is the full takeover and the one served. The sequence plays once per player: MarkDonutSequenceSeen sets
+// UFortGameUserSettings::bHasSeenDonutShopSequence (+0x27C, 12.41 GetHasDonutShopSequenceBeenSeen 0x7FF7C2665BE0 reads it), a
+// local setting. The director's Donut functions and that setting are first in 12.30's SDK (not 12.21's).
+// 🟡 Epic's days and its stage aren't in a capture read here (the Wayback Machine was offline), so it is an admin choice,
+// off by default: "off" (the season's own backdrop) or "on" (the takeover on every 12.30 to 12.41 shop).
+export const donutShopFirstBuild = 12493283;
+export const donutShopSeason = 12;
+export const donutShopStage = "FullDonut";
+export const donutShopModes = ["off", "on"];
+export const defaultDonutShop = "off";
+export const sanitizeDonutShop = (value, current = defaultDonutShop) =>
+  (typeof value === "string" && donutShopModes.includes(value.trim().toLowerCase()) ? value.trim().toLowerCase() : current);
+export const donutShopOn = (config = currentEventsConfig()) => sanitizeDonutShop(config?.donutShop) === "on";

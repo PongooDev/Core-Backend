@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { eventCard } from "../src/admin/eventschedules.js";
+import { eventCard, eventSchedules, scheduleEventPatch } from "../src/admin/eventschedules.js";
 import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
@@ -11,6 +11,7 @@ import { rollContents } from "../src/cardpacks/contents.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags, spyGamesCalendarEvent } from "../src/events/datedflags.js";
+import { defaultDonutShop, sanitizeDonutShop } from "../src/events/donutshop.js";
 import { dungeons2020From } from "../src/events/dungeons.js";
 import { activeEventFlags, configureEvents, factionLtmMaxLevelCalendarEvent, isEventActive, lobbySeason11, lobbySeason12, lobbyStwSeason12,
   lteTechRelease1220HF, lteTechRelease1230HF, dungeons2020, deadpoolYachtCalendarEvent } from "../src/events/events.js";
@@ -29,6 +30,7 @@ import { applyVariantUpdates } from "../src/profiles/variants.js";
 import { findOffer } from "../src/store/catalog.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { clientCommands } from "../src/services/mcp/commands/index.js";
+import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { dungeonsReward } from "../src/world/dungeons.js";
 
 // Fortnite 12.30 (CL-12624643, Update v12.30, 31 March 2020), Chapter 2 Season 2's last Spy Games build before 12.40, on its own
@@ -373,4 +375,28 @@ test("12.30's punch card has ten punches, not its curve's six keys, each punch's
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+});
+
+test("Deadpool's shop takeover (Core-Backend #572): the admin's switch serves the vault stage FullDonut on 12.30 to 12.41 only", () => {
+  const stages = (build, config) => withConfig(config, () => dynamicBackgroundsFor(build).backgrounds.backgrounds.map(({ key, stage }) => [key, stage]));
+  const off = season12Config();
+  const on = { ...season12Config(), donutShop: "on" };
+  for (const build of [v1230, v1230Early, "12837456", "12905909"]) {
+    assert.deepEqual(stages(build, off), [["lobby", "season12"], ["vault", "season12"]], `${build} off`);
+    assert.deepEqual(stages(build, on), [["lobby", "season12"], ["vault", "FullDonut"]], `${build} on`);
+  }
+  assert.deepEqual(stages(v1221, on), [["lobby", "season12"], ["vault", "season12"]], "12.21's shop has no Donut stage");
+  assert.deepEqual(stages("11883027", on), [["lobby", "season12"], ["vault", "season12"]]);
+  assert.notEqual(withConfig(on, () => dynamicBackgroundsFor(v1230).lastModified), withConfig(off, () => dynamicBackgroundsFor(v1230).lastModified),
+    "the director re-reads the section when the switch changes");
+
+  assert.deepEqual(scheduleEventPatch({ event: "donutShop", mode: "on" }), { patch: { donutShop: "on" } });
+  assert.equal(defaultDonutShop, "off");
+  assert.equal(sanitizeDonutShop(" ON "), "on");
+  assert.equal(sanitizeDonutShop("dates", "on"), "on");
+  assert.ok(scheduleEventPatch({ event: "donutShop", mode: "dates" }).error);
+  const card = (config) => eventSchedules({ config, seasonalEvents: false }).find(({ id }) => id === "donutShop");
+  assert.equal(card({ mode: "auto" }).mode, "off");
+  assert.equal(card({ mode: "auto", donutShop: "on" }).state.tone, "on");
+  assert.equal(eventCard("donutShop").ranges[0][0], Number(v1230Early));
 });

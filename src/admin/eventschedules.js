@@ -487,6 +487,10 @@ export const eventCards = [
   { id: "deadpoolYacht1230", kind: "build", seasons: [12], name: "Deadpool on The Yacht, Meowscles at the Box Factory (Battle Royale)", builds: "12.30 – 12.41", ranges: [[12493283, 12905909]],
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
+  // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
+  { id: "donutShop", kind: "choice", choice: "donutShop", seasons: [12], name: "Deadpool's item shop takeover", builds: "12.30 – 12.41", ranges: [[12493283, 12905909]], always: true,
+    about: "Deadpool takes over the item shop: its backdrop becomes his, and the first time a player opens the shop he knocks on the screen and drops the item cards in on a rope. The game plays the animation once per player (a setting saved on the player's PC); after that the shop keeps his backdrop. The lobby keeps the season's. Turn it on or off and the game picks it up at its next content refresh. 🟡 Epic's days for it aren't recorded, so it is off unless turned on here.",
+    flags: ["dynamicbackgrounds: vault stage FullDonut"] },
   // 12.30's Dungeons (events/dungeons.js).
   { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30 – 12.41)", builds: "12.30 – 12.41", ranges: [[12493283, 12905909]],
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater. 🟡 On all of 12.40 too: no source found says they left when Blockbuster came back.",
@@ -588,13 +592,14 @@ export const iceKingSnowPhases = [["event", "Follows the storm"], ["none", "Seas
 export const siphonPhases = [["build", "As Epic ran it"], ["on", "On"], ["off", "Off"]];
 export const spring2019Phases = [["dates", "Epic's dates"], ["on", "On"], ["off", "Off"]];
 export const hexsylvania2019Phases = [["dates", "Epic's dates"], ["on", "On"], ["off", "Off"]];
+export const donutShopPhases = [["off", "Off"], ["on", "On"]];
 export const fortbytesPhases = [["dates", "Epic's dates"], ["all", "All unlocked"]];
 export const unvaultedItemPhases = [["vote", "The servers' vote (the Drum Gun until one reports)"], ["GW.DrumGun", "Drum Gun"], ["GW.Tac", "Tactical SMG"],
   ["GW.Grappler", "Grappler"], ["GW.Bouncer", "Bouncer"], ["GW.Sword", "Infinity Blade"], ["Plane", "Planes"]];
 // The choice cards' settings: the events config's key, its phases and its default.
 const choices = { meteorStrike: { phases: meteorStrikePhases, fallback: "meteors" }, iceKingSnow: { phases: iceKingSnowPhases, fallback: "event" },
   siphon: { phases: siphonPhases, fallback: "build" }, spring2019: { phases: spring2019Phases, fallback: "dates" },
-  hexsylvania2019: { phases: hexsylvania2019Phases, fallback: "dates" },
+  hexsylvania2019: { phases: hexsylvania2019Phases, fallback: "dates" }, donutShop: { phases: donutShopPhases, fallback: "off" },
   unvaultedItem: { phases: unvaultedItemPhases, fallback: "vote" }, fortbytes: { phases: fortbytesPhases, fallback: "dates" } };
 // The Battle Bus cards' phases are their group's buses (events/battlebus.js), kept per group in the events config's battleBus.
 const busGroupOf = (card) => battleBusGroups.find(({ id }) => id === card.group);
@@ -667,6 +672,9 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
         if (phase[0] === "off") return { tone: "off", text: "Off" };
         if (phase[0] === "on") return { tone: "on", nowLabel: "on", text: "On now: Wolfy Business, the Storm King, Bladey Acres and Match Maker on 11.10 and 11.11" };
         return { tone: "dates", nowLabel: "on", text: "Follows Epic's dates on Season 11's replay: Wolfy Business and the Storm King all along, Bladey Acres from 7 November, Match Maker from 14 November; all four on 11.11" };
+      }
+      if (key === "donutShop") {
+        return phase[0] === "on" ? { tone: "on", nowLabel: "on", text: "On now: the Deadpool shop on 12.30 to 12.41" } : { tone: "off", text: "Off: the season's own shop" };
       }
       if (key === "fortbytes") {
         return phase[0] === "all" ? { tone: "on", nowLabel: "all unlocked", text: "On now: every Fortbyte challenge at the next login" }
