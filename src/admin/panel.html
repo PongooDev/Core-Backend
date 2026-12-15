@@ -7799,7 +7799,7 @@ Each starts active; quests the account already has are left as they are.`, {
             el("button", { type: "button", class: "btn ghost", style: "min-height:28px; padding:0 8px; border:none;", text: "✕", "aria-label": "Close", onclick: close })),
           el("p", { class: "note", text: "Bundles Epic's item shop sold for V-Bucks, with their name, picture and price of the time. The price can be changed in the list." }),
           el("div", { class: "grid", style: "grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px;" },
-            cards.length ? cards : el("div", { class: "empty", text: "This season's builds have none. The first one Core knows is 7.30's (Season 7)." })));
+            cards.length ? cards : el("div", { class: "empty", text: "This season's builds have none. The first one Core knows is 6.30's (Season 6)." })));
         const backdrop = el("div", { id: "bundle-picker-modal", class: "modal-backdrop", onclick: (e) => { if (e.target === backdrop) close(); } }, dialog);
         document.body.append(backdrop);
         window.addEventListener("keydown", onKeyDown);

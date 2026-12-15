@@ -30,11 +30,18 @@ appearing in output, stop and write it in `D:\CoreWork\HANDOFF.md` for the owner
      `tools/itemshop/raw/season<N>.json` isn't there yet, and the season in `src/store/itemshop.js`;
    - every build: `node tools/itemshop/itemshop.mjs make <season> <CL>`, and commit the items it adds. Say in the report
      which were added and which still wait for a later build.
+   - **Epic bundles (the admin Custom Shop's "Add Epic Bundle", Core-Backend #570).** `make` prints "Bundles
+     src/store/epicbundles.json lacks": add each to that file (contents from the Fortnite Wiki's bundle page, item ids as the
+     build's data spells them; price from the history page, regularPrice the struck-through one), or put a name that is no
+     V-Bucks bundle in its notListed with the reason. firstBuild is the first build whose extractor log lists the bundle's
+     `DA_Featured_<name>Bundle` under "Display assets matched to no one cosmetic" (displayAsset is that name), else the
+     build live on the day it was first sold. Also check that log for a new `DA_Featured_*Bundle` the shop list doesn't name.
+     `tests/admin-shop-bundles.test.js` fails while a raw list names a bundle the file lacks.
 7. New or changed MCP commands: diff the `UFortMcpProfile*` functions in the new SDK against the previous build's;
    add handlers for missing ones (`docs/agents/mcp-commands.md`).
 8. `tests/build<ver>.test.js`, modelled on the previous build's: version, `dataBuild`, allowed builds, season, key
    cosmetics, quests, events, LTMs, shop. Assert the previous build is unchanged where you touched shared code.
-9. `node --test tests/build<ver>.test.js tests/build<previous>.test.js tests/itemshop-history.test.js`, then `npm.cmd test` once.
+9. `node --test tests/build<ver>.test.js tests/build<previous>.test.js tests/itemshop-history.test.js tests/admin-shop-bundles.test.js`, then `npm.cmd test` once.
 10. README status table and `.github/ISSUE_TEMPLATE/bug_report.yml` build dropdown, if the bring-up's promotion step
    hasn't done them.
 11. Run `pre-commit-review`, commit only your paths (the pre-commit hook runs; never `--no-verify`; the per-build

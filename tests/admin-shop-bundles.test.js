@@ -3,7 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inBuild } from "../src/builds/context.js";
 import { dataBuilds } from "../src/gamedata/read.js";
-import { customShopBundles, customShopCosmetics, epicBundles, itemShopOffers, offerOwned, offerPriceFor, soldCosmeticIds } from "../src/store/itemshop.js";
+import fs from "node:fs";
+import path from "node:path";
+import { customShopBundles, customShopCosmetics, customShopItemId, epicBundleData, epicBundles, itemShopOffers, offerOwned, offerPriceFor, soldCosmeticIds } from "../src/store/itemshop.js";
+import { unlistedBundles } from "../tools/itemshop/itemshop.mjs";
 import { storefronts } from "../src/store/catalog.js";
 import { isGiftableOffer } from "../src/store/gifting.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
@@ -37,9 +40,15 @@ function client(backend, version, cl, player) {
 test("Epic's bundles are offered on the builds that have all of them, with their own display asset", () => {
   const keys = (cl) => inBuild(cl, () => customShopBundles()).map(({ key }) => key).sort();
   assert.deepEqual(keys("3724489"), []);
-  assert.deepEqual(keys("4667333"), [], "7.10: the Frozen Gear came with 7.30");
-  assert.deepEqual(keys("4834550"), ["frozengear"]);
-  assert.deepEqual(keys("10297577"), Object.keys(epicBundles).sort(), "11.20 has every one");
+  assert.deepEqual(keys("4543176"), [], "6.22: the first are 6.30's");
+  assert.deepEqual(keys("4573096"), ["rex", "wukong"]);
+  assert.deepEqual(keys("4667333"), ["funkops", "leviathan", "rex", "wukong"], "7.10: the Frozen Gear came with 7.30");
+  assert.ok(keys("4834550").includes("frozengear"));
+  assert.ok(!keys("10297577").includes("riseofskywalker"), "11.20: the Star Wars bundles are 11.30's");
+  assert.deepEqual(keys("12837456").filter((key) => key.startsWith("astronomical")), [], "12.40: Astronomical is 12.41's");
+  assert.deepEqual(keys("12905909"), Object.keys(epicBundles).sort(), "12.41 has every one");
+  const picker = inBuild("12905909", () => customShopBundles());
+  assert.deepEqual(picker.map(({ firstBuild }) => firstBuild), picker.map(({ firstBuild }) => firstBuild).sort((a, b) => a - b), "oldest first");
   for (const [key, bundle] of Object.entries(epicBundles)) {
     for (const cl of dataBuilds.filter((build) => Number(build) >= 3724489)) {
       const [offer] = offersOn(cl, customOf([[bundle.items[0], bundle.price, { bundle: key }]]));
@@ -50,6 +59,16 @@ test("Epic's bundles are offered on the builds that have all of them, with their
       for (const id of bundle.items) assert.ok(offer.itemGrants.some(({ templateId }) => templateId === id));
       if (bundle.displayAsset) assert.equal(offer.displayAssetPath, bundle.displayAsset);
     }
+  }
+});
+
+test("every bundle a season's shop list names is an Epic bundle of the panel, or set aside on purpose (Core-Backend #570)", () => {
+  for (const file of fs.readdirSync(path.join(import.meta.dirname, "..", "tools", "itemshop", "raw"))) {
+    assert.deepEqual(unlistedBundles(JSON.parse(fs.readFileSync(path.join(import.meta.dirname, "..", "tools", "itemshop", "raw", file), "utf8"))), [], file);
+  }
+  for (const [key, { title, items }] of Object.entries(epicBundleData.bundles)) {
+    assert.ok(title && items.length >= 2 && new Set(items).size === items.length, key);
+    assert.ok(items.every((id) => customShopItemId(id) === id), `${key}: every item is some build's, as spelled`);
   }
 });
 

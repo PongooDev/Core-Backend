@@ -72,6 +72,10 @@ a bundle): they need a line in `rules.mjs` (`names`, `bundles`), and a day whose
 the season's `updates`. The tool never takes away or reprices what is served: it stops and names the offers (one that is really wrong is taken out of the file by hand first).
 From 28 January 2020 the wiki's pages give no prices: an item takes its last known one, else its rarity's.
 
+`make` also prints the bundles the raw list names that `src/store/epicbundles.json` (the admin Custom Shop's Epic bundles)
+lacks. Add each there, or to its `notListed` with the reason; the add-build-gamedata skill has the fields and where
+firstBuild comes from, and `tests/admin-shop-bundles.test.js` fails until it is done.
+
 Seasons 1 to 10 are finished and were made by earlier scripts: don't run `make` on them. Their raw lists are a record.
 
 ## Rules

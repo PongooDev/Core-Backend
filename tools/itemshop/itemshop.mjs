@@ -26,6 +26,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { versionOf } from "../../src/builds/detect.js";
 import { buildGameData, dataBuilds } from "../../src/gamedata/read.js";
+import { epicBundleData, epicBundles } from "../../src/store/itemshop.js";
 import { banners, bundles, dailySections, featuredSections, names, seasons, types, unsoldSections } from "./rules.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -335,6 +336,16 @@ export function makeSeason(raw, build) {
 const offersOf = (days) => new Map(days.flatMap((day) => [day, day.update ?? {}].flatMap((shop, i) => ["featured", "daily"].flatMap((part) =>
   (shop[part] ?? []).map(([id, price, extra]) => [`${day.date}${i ? " (update)" : ""} ${part} ${id}${extra?.bundle ? ` ${extra.bundle}` : ""}`, { id, price }])))));
 
+// The bundles a raw list names (a type or name with "bundle", not the Battle Pass's) that neither src/store/epicbundles.json
+// (the admin panel's Epic bundles, store/itemshop.js epicBundles) nor its notListed has, by title without " Bundle".
+const bundleKey = (name) => String(name).trim().toLowerCase().replace(/ bundle$/, "");
+export function unlistedBundles(raw) {
+  const known = new Set([...Object.values(epicBundles).map(({ title }) => bundleKey(title)), ...Object.keys(epicBundleData.notListed).map(bundleKey)]);
+  const named = raw.days.flatMap(({ shops }) => shops.flatMap(({ sections }) => sections.flatMap(([, items]) => items)))
+    .filter(([name, type]) => /bundle/i.test(`${name} ${type}`) && !/battle pass/i.test(type)).map(([name]) => name);
+  return [...new Set(named)].filter((name) => !known.has(bundleKey(name)));
+}
+
 // What a new history adds to the served one, and what it would take from it or change.
 export function compare(served, made) {
   const before = offersOf(served ?? []);
@@ -360,6 +371,8 @@ function make(season, build, check) {
   console.log(`Added (${offers} offers):${Object.entries(added).map(([id, n]) => `\n  ${nameOf(id)} x${n}  ${id}`).join("") || " none"}`);
   console.log(`Not in CL-${build}'s data (${waiting.size}; a later build's, or a bundle or the like):${[...waiting].sort((a, b) => b[1] - a[1]).map(([name, n]) => `\n  ${name} x${n}`).join("")}`);
   if (unread.length) console.log(`Sections rules.mjs doesn't sell from: ${unread.join(", ")}`);
+  const bundles = unlistedBundles(raw);
+  if (bundles.length) console.log(`Bundles src/store/epicbundles.json lacks (add each, or put it in notListed): ${bundles.join(", ")}`);
   const empty = days.filter(({ featured, daily }) => !featured.length && !daily.length).map(({ date }) => date);
   if (empty.length) console.log(`Days with nothing to sell yet: ${empty.join(", ")}`);
   const missing = raw.days.filter(({ shops }) => !shops.length).map(({ date }) => date);

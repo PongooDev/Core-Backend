@@ -941,35 +941,17 @@ const bundleSold = (templateId) => !shopBundles[templateId] || Number(currentBui
 
 // The custom shop's bundles (CoreV2 #913): Epic's and the host's own, each one offer with its own title, all its items granted.
 //
-// Epic's V-Bucks bundles the season histories leave out, and the four above: the Fortnite Wiki's bundle pages (contents) and its
-// Item Shop History pages (the price charged then, and the struck-through one where the tile had it: Major Lazer "25% Off",
-// Archetype "1,000 V-Bucks Off"). firstBuild is the first data build whose paks have the display asset, per the extractor's logs
-// of each build (its "matched to no one cosmetic" list). Hang Time had no asset of its own: its tile is its outfit's.
-// Toy Soldier Wraps' is in 9.20's paks already, but Red Plastic is 10.10's data's first. Major Lazer's Lazer Flex is no item of the
-// list: it is the outfit's built-in emote (profiles/athena.js).
+// Epic's V-Bucks bundles are src/store/epicbundles.json's (Core-Backend #570: every season Core supports, 1.1 to 12.41), and the
+// four above, which the season histories sell. Their contents are the Fortnite Wiki's bundle pages and nothing in a build's
+// data: a bundle's display asset (DA_Featured_<name>Bundle, a FortMtxOfferData) names no item, and Epic's catalog service held
+// what each offer granted. What a build can sell is resolved from its data: a bundle from the first build whose paks have its
+// display asset (the file's firstBuild), and only where the build's data has every item (bundleOffer). A new season's bundles
+// are added from its raw shop list (tools/itemshop make prints the ones the file lacks; the add-build-gamedata skill).
 const displayAssetOf = (name) => `/Game/Catalog/DisplayAssets/${name}.${name}`;
+export const epicBundleData = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "epicbundles.json"), "utf8"));
 export const epicBundles = {
-  frozengear: { title: "Frozen Gear Bundle", price: 1000, regularPrice: 2400, firstBuild: 4834550, displayAsset: displayAssetOf("DA_Featured_FrozenItemBundle"),
-    items: ["AthenaPickaxe:pickaxe_id_155_valentinesfrozen", "AthenaPickaxe:pickaxe_id_156_ravenquillfrozen", "AthenaGlider:glider_id_119_reaperfrozen"] },
-  wildcardwraps: { title: "Wild Card Wrap Bundle", price: 600, firstBuild: 5625478, displayAsset: displayAssetOf("DA_Featured_WildCardWrapBundle"),
-    items: ["AthenaItemWrap:wrap_030_heistdiamond", "AthenaItemWrap:wrap_029_heistclub", "AthenaItemWrap:wrap_031_heistheart", "AthenaItemWrap:wrap_032_heistspade"] },
-  beastmodewraps: { title: "Beastmode Wrap Bundle", price: 600, firstBuild: 6058028, displayAsset: displayAssetOf("DA_Featured_MechanimalWrapBundle"),
-    items: ["AthenaItemWrap:wrap_052_rhino", "AthenaItemWrap:wrap_053_jackel", "AthenaItemWrap:wrap_054_jaguar", "AthenaItemWrap:wrap_055_lion"] },
-  hangtime: { title: "Hang Time Bundle", price: 1800, firstBuild: 6639283,
-    items: ["AthenaCharacter:cid_424_athena_commando_m_vigilante", "AthenaCharacter:cid_423_athena_commando_f_painter"] },
-  toysoldierwraps: { title: "Toy Soldier Wraps", price: 400, firstBuild: 7955722, displayAsset: displayAssetOf("DA_Featured_PlasticArmyWrapBundle"),
-    items: ["AthenaItemWrap:wrap_082_plasticarmygreen", "AthenaItemWrap:wrap_083_plasticarmygrey", "AthenaItemWrap:wrap_115_plasticarmyred"] },
-  majorlazer: { title: "Major Lazer Bundle", price: 2475, regularPrice: 3300, firstBuild: 7955722, displayAsset: displayAssetOf("DA_Featured_LasagnaBundle"),
-    items: ["AthenaCharacter:cid_474_athena_commando_m_lasagna", "AthenaBackpack:bid_310_lasagna", "AthenaPickaxe:pickaxe_id_235_lasagna",
-      "AthenaDance:eid_lasagnadance", "AthenaMusicPack:musicpack_027_lasagnadope"] },
-  psycho: { title: "Psycho Bundle", price: 2000, firstBuild: 8456527, displayAsset: displayAssetOf("DA_Featured_BarbequeLarryBundle"),
-    items: ["AthenaCharacter:cid_515_athena_commando_m_barbequelarry", "AthenaBackpack:petcarrier_013_bbqlarry", "AthenaPickaxe:pickaxe_id_265_barbequelarry1h"] },
-  traveler: { title: "Traveler Bundle", price: 1200, firstBuild: 8569414, displayAsset: displayAssetOf("DA_Featured_TravelerBundle"),
-    items: ["AthenaCharacter:cid_535_athena_commando_m_traveler", "AthenaPickaxe:pickaxe_id_275_traveler"] },
-  zonewars: { title: "Zone Wars Bundle", price: 1600, firstBuild: 9380822, displayAsset: displayAssetOf("DA_Featured_FrostMysteryBundle"),
-    items: ["AthenaCharacter:cid_542_athena_commando_f_carbidefrostmystery", "AthenaCharacter:cid_501_athena_commando_m_frostmystery", "AthenaBackpack:bid_332_frostmystery"] },
-  strawstuffedwraps: { title: "Straw Stuffed Wraps", price: 300, firstBuild: 9728272, displayAsset: displayAssetOf("DA_Featured_ScarecrowWrapBundle"),
-    items: ["AthenaItemWrap:wrap_163_scarecrow_female", "AthenaItemWrap:wrap_164_scarecrow_male"] },
+  ...Object.fromEntries(Object.entries(epicBundleData.bundles).map(([key, { title, price, regularPrice, firstBuild, displayAsset, items }]) =>
+    [key, { title, price, ...(regularPrice ? { regularPrice } : {}), firstBuild, ...(displayAsset ? { displayAsset: displayAssetOf(displayAsset) } : {}), items }])),
   ...Object.fromEntries([
     ["crypticcurse", 1600, undefined, "AthenaCharacter:cid_599_athena_commando_m_phantom", shopBundles["AthenaCharacter:cid_599_athena_commando_m_phantom"]],
     ["modernmilitary", 2200, 3200, "AthenaCharacter:cid_182_athena_commando_m_modernmilitary", dayBundles.modernmilitary],
@@ -1064,11 +1046,12 @@ export function offerOwned(offer, owns) {
 export const offerPriceFor = (offer, owns) => (offer.dynamicBundle
   ? offer.bundleItems.filter(({ templateId }) => !owns(templateId)).reduce((sum, { price }) => sum + price, 0) : offer.price);
 
-// Epic's bundles the requesting build can sell, for the panel's picker.
+// Epic's bundles the requesting build can sell, for the panel's picker, oldest first.
 export function customShopBundles() {
   const cosmetics = athenaCosmetics();
   return Object.entries(epicBundles)
     .filter(([key]) => bundleOffer(["", 0, { bundle: key }], true))
+    .sort(([, a], [, b]) => a.firstBuild - b.firstBuild)
     .map(([key, { title, price, regularPrice, items, firstBuild }]) => ({ key, name: title, price, regularPrice: regularPrice ?? null, firstBuild,
       items: items.map((id) => ({ templateId: id, name: hotfixedName(id, currentBuild()) ?? cosmetics[id].name.trim() })) }));
 }
