@@ -563,9 +563,13 @@ const playlistTextsFrom1241 = Object.fromEntries(musicPlaylists.map((name) => [n
 // 12.50's (CL-13137020) Party Royale: the same Season 12 page gives Playlist_Papaya the tile
 // playlistinformation/v12/partyroyaleupdated/EN_12PR_In-Game_Launch_ModeTile (-13cf734f...), violator "" and the description below
 // (no display_name: the tile shows the asset's "Party Royale"), and Playlist_Uranium_P (Operation: Payload) the tile
-// 12BR_Payload_PlaylistTile (-93cd2249...), violator "", no texts. Neither tile is in playlist-images/ yet (fetching Epic's file
-// needs the owner's go-ahead), so until then their entries show only with an admin's own picture, Papaya's with Epic's words.
+// 12BR_Payload_PlaylistTile_1024x512 (-93cd2249...), violator "", no texts. Both fetched from Epic's CDN 2026-12-15 (owner's OK):
+// Party Royale's a 1024x512 JPEG of 80,474 bytes, Payload's a 1024x512 PNG of 118,896 bytes, each name's hash the file's SHA-1.
 const playlistImages1250Build = 13137020;
+const epicPlaylistImagesFrom1250 = {
+  Playlist_Papaya: `${tiles}/EN_12PR_In-Game_Launch_ModeTile-1024x512-13cf734f07363d61f6fec3a2f5486a3550035c32.jpg`,
+  Playlist_Uranium_P: `${tiles}/12BR_Payload_PlaylistTile_1024x512-1024x512-93cd224901b5d4d6585ed1170c700be4b4d2a5cf.png`
+};
 const playlistTextsFrom1250 = {
   Playlist_Papaya: {
     description: "Welcome to Party Royale, a new experimental and evolving space. Leave your weapons and mats behind and hang out with friends, " +
@@ -579,7 +583,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1250Build ? epicPlaylistImagesFrom1250[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)

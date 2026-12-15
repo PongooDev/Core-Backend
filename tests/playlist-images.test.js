@@ -152,8 +152,8 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one), nor
   // 11.31's Winterfest One Shot Duos (Playlist_Low_Duos). 11.31's Battle Lab has its 11BR_BattleLabs_PlaylistTile (#1017).
   // 12.21's Spy Games Operations (Playlist_Rumble_Op, Playlist_Cobalt_Squads_P_Respawn, and 12.40's Playlist_Cobalt_Duos_P_Respawn) have none on Core's page yet (🟡 the
-  // default tile). 12.50's Party Royale (Playlist_Papaya) and Operation: Payload (Playlist_Uranium_P) have Epic's tiles on its page, not yet
-  // on the backend (🟡 the default tile until they are fetched).
+  // default tile). 12.50's Party Royale (Playlist_Papaya) and Operation: Payload (Playlist_Uranium_P) have Epic's tiles from 12.50's page
+  // only (expectedTile below), none on earlier builds'.
   assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_Squads_P_Respawn",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
@@ -403,7 +403,12 @@ const tileFrom1200Of = new Set(["Playlist_DefaultSolo", "Playlist_DefaultDuo", "
   "Playlist_Rumble_Op", "Playlist_Cobalt_Squads_P_Respawn"]);
 // 12.41's page names Astronomical's tile for every Music playlist (Core-Backend #569).
 const tileFrom1241Of = (name, build) => Number(build) >= 12905909 && /^Playlist_Music_(Highest|Higher|High|Med|Low|Lowest)$/.test(name);
-const expectedTile = (name, build) => (tileFrom1241Of(name, build)
+// 12.50's page: Party Royale's and Operation: Payload's tiles.
+const tileFrom1250Of = (name, build) => (Number(build) >= 13137020 ? {
+  Playlist_Papaya: "/content/api/playlist-images/EN_12PR_In-Game_Launch_ModeTile-1024x512-13cf734f07363d61f6fec3a2f5486a3550035c32.jpg",
+  Playlist_Uranium_P: "/content/api/playlist-images/12BR_Payload_PlaylistTile_1024x512-1024x512-93cd224901b5d4d6585ed1170c700be4b4d2a5cf.png"
+}[name] : undefined);
+const expectedTile = (name, build) => tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
