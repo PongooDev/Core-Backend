@@ -19,7 +19,7 @@ test("the bus's codes are Battle Royale playlists with their teams", () => {
   assert.deepEqual([rumble.playerCount, rumble.playersPerTeam, rumble.numberOfTeams], [40, 20, 2]);
   assert.equal(bucketForLinkCode("13137020:0:EU:NoPlaylist", "9876-5432-1003"), "13137020:0:EU:Playlist_DefaultSquad");
   // A published Creative island's code (12.30's Matchmaking Portal) queues a Creative match.
-  assert.equal(bucketForLinkCode("11937518:0:NAE:noplaylist", "1292-0187-4951"), "11937518:0:NAE:Playlist_PlaygroundV2");
+  assert.equal(bucketForLinkCode("11937518:0:NAE:noplaylist", "1292-0187-4951"), "11937518:0:NAE:Playlist_Creative_Map_16");
   assert.equal(bucketForLinkCode("11937518:0:NAE:noplaylist", "not-a-code"), "11937518:0:NAE:noplaylist");
   // A bucket that already names a playlist is left as it was.
   assert.equal(bucketForLinkCode("11937518:0:NAE:Playlist_DefaultSolo", "1292-0187-4951"), "11937518:0:NAE:Playlist_DefaultSolo");

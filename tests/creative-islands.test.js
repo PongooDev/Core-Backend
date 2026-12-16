@@ -64,7 +64,7 @@ test("codes, paths and the link's shape", () => {
   assert.deepEqual(link.metadata, { title: "Box Fights", tagline: "1v1", locale: "en", islandType: "CreativePlot:temperate_medium",
     _filePath: `islands/public/${owner}/1234-5678-9012/2.island`,
     // The Matchmaking Portal's party-size check reads these (12.30, seen live 2026-12-16): Creative's usual limits.
-    matchmaking: { override_Playlist: "Playlist_PlaygroundV2", mmsType: "keep_full", mmsPrivacy: "Public",
+    matchmaking: { override_Playlist: "Playlist_Creative_Map_16", mmsType: "keep_full", mmsPrivacy: "Public",
       minimumNumberOfPlayers: 1, maximumNumberOfPlayers: 16, playerCount: 16, numberOfTeams: 1, playersPerTeam: 16,
       bAllowJoinInProgress: false, joinInProgressType: "Spectate", joinInProgressTeam: 255 } });
   // Only 7.10 and later get the Creative runtime options; with no featured codes the array is emptied.

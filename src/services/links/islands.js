@@ -302,7 +302,7 @@ export function linkJson(link, version = link.version, imageUrl = (value) => val
       // setting (14.40) carry no count, so Creative's usual limits stand in: 1 to 16 players, one team.
       // 🟡 The defaults are Core's choice where Epic's answer for such an island isn't recorded.
       matchmaking: {
-        override_Playlist: "Playlist_PlaygroundV2",
+        override_Playlist: "Playlist_Creative_Map_16",
         mmsType: "keep_full",
         mmsPrivacy: "Public",
         minimumNumberOfPlayers: 1,
@@ -378,7 +378,8 @@ export const playlistConditionalFlagsBuild = 6165369;
 const quoted = (text) => `"${text}"`;
 export function playlistCuratedContent(build, islandLinks, settingsValue) {
   const playlists = creativeIslandLtms.filter((ltm) => hasLtm(ltm.id, build)
-    || (Number(build) >= playlistCuratedContentBuild && ltmOn(ltm.id, build, settingsValue)));
+    || (Number(build) >= playlistCuratedContentBuild && (ltmOn(ltm.id, build, settingsValue)
+      || (ltm.playlistName === "Playlist_Creative_Map_16" && creativeLtmCodes(ltm.playlistName, settingsValue).length))));
   if (!playlists.length) return [];
   const isActive = (code) => {
     const link = islandLinks?.get?.(code);

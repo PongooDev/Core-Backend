@@ -1085,7 +1085,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const key = bucketKey(bucketId, { anyRegion });
 
     // A Playground party plays alone (#299): no other party's match, forming or in its warmup, takes it.
-    const partyOnly = isPartyOnlyBucket(bucketId, party.ticket.build);
+    // A portal direct-island match (Playlist_Creative_Map_16 by link code) is its party's alone, assigned at once,
+    // like Creative: otherwise it gathers as a public LTM and the island code is not carried to AssignMatch.
+    const partyOnly = isPartyOnlyBucket(bucketId, party.ticket.build)
+      || Boolean(party.ticket.islandCode && String(parseBucket(bucketId).playlistName ?? "").toLowerCase() === "playlist_creative_map_16");
     // A match still in its warmup takes the party, unless the party's other members are already in a forming match.
     const late = !partyOnly && ![...servers].some((server) => server.forming?.parties.some((entry) => entry.key === party.key)) && lateJoinFor(party, key, anyRegion);
     if (late) {
