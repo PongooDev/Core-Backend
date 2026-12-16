@@ -487,6 +487,10 @@ export const eventCards = [
   { id: "deadpoolYacht1230", kind: "build", seasons: [12], name: "Deadpool on The Yacht, Meowscles at the Box Factory (Battle Royale)", builds: "12.30 – 12.50", ranges: [[12493283, 13137020]],
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
+  // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12], name: "Party Royale main stage video", builds: "12.50", ranges: [[13137020, 13137020]],
+    about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 aren't recorded, so it is on for all of 12.50; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
+    flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
   { id: "donutShop", kind: "choice", choice: "donutShop", seasons: [12], name: "Deadpool's item shop takeover", builds: "12.30 – 12.50", ranges: [[12493283, 13137020]], always: true,
     about: "Deadpool takes over the item shop: its backdrop becomes his, and the first time a player opens the shop he knocks on the screen and drops the item cards in on a rope. The game plays the animation once per player (a setting saved on the player's PC); after that the shop keeps his backdrop. The lobby keeps the season's. Turn it on or off and the game picks it up at its next content refresh. 🟡 Epic's days for it aren't recorded, so it is off unless turned on here.",

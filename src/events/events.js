@@ -886,6 +886,13 @@ export const lteTechRelease1230HF = "EventFlag.LTE_TechRelease_12.30_HF";
 // "EventFlag." prefix. Deadpool took the yacht with Update v12.30, so it is on for all of 12.30.
 export const deadpoolYacht1230 = "DeadpoolYacht1230";
 export const deadpoolYachtCalendarEvent = "DPY01";
+// 12.50's Party Royale main stage (CL-13137020, PongooDev/CoreV2#1159): the stage screen (Apollo_Papaya's BP_VideoMeshTrigger
+// "Papaya2") asks UFortKismetLibrary::GetCalendarEventInformation for GalPromo (CheckCalendarForTime, while AthenaGameData's
+// Risky.ShouldPlayCalendarVideo is 1) and plays its stream only while that event is active; it checks once its match is
+// ready, then every 10 seconds. A plain name. 🟡 Epic's 12.50 GalPromo timeline isn't recorded: on for all of 12.50, so the
+// screen plays the build's own default stream; Epic's live shows from the mesh root (RootPlayVideo) aren't available.
+export const partyRoyaleStage1250 = "PartyRoyaleStage1250";
+export const partyRoyaleStageCalendarEvent = "GalPromo";
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
@@ -1224,6 +1231,8 @@ const events = [
   // 12.30's Deadpool on The Yacht and Meowscles at the Box Factory (above). On 12.40 too: its flag scan keeps DPY01 (🟡 the
   // season's last build, Deadpool still on The Yacht); the calendar event matters only where the build's server assets have the MANG spawners (a plain name, harmless elsewhere).
   { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1250 },
+  // 12.50's Party Royale main stage (above).
+  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1250 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },

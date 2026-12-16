@@ -8,7 +8,8 @@ import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { astronomicalChallengesFlagsNow, astronomicalStates } from "../src/events/astronomical.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
-import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, lobbySeason11, lobbySeason12 } from "../src/events/events.js";
+import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, lobbySeason11, lobbySeason12,
+  partyRoyaleStageCalendarEvent } from "../src/events/events.js";
 import { inOriginalWindow, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { athenaChallengeSchedules, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -72,6 +73,15 @@ test("12.50 carries 12.41's lobbies, Blockbuster, playlists, the Chapter 2 intro
   assert.deepEqual(withConfig(season12(), () => astronomicalStates(at("2020-04-23T23:05:00Z"), v1250)), []);
   assert.deepEqual(withConfig(season12(), () => astronomicalChallengesFlagsNow(at("2020-05-01T12:00:00Z"), v1250).sort()),
     ["CalendarEvent_Season12_JerkyChallenges", "EventFlag.LTE_JerkyChallenges"]);
+});
+
+test("12.50's calendar has GalPromo (Party Royale's main stage screen plays while it is on); 12.41's doesn't", () => {
+  withConfig({ mode: "auto" }, () => {
+    assert.equal(partyRoyaleStageCalendarEvent, "GalPromo");
+    assert.ok(activeEventFlags(v1250).includes(partyRoyaleStageCalendarEvent));
+    assert.ok(!activeEventFlags(v1241).includes(partyRoyaleStageCalendarEvent));
+  });
+  assert.deepEqual(eventCard("partyRoyaleStage1250").ranges, [[13137020, 13137020]]);
 });
 
 test("12.50's Party Royale and Operation: Payload: the assets' ids and teams, on by default, in the lobby list, from 29 April 2020", () => {
