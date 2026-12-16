@@ -67,4 +67,31 @@ test("a founder who earned Ride the Pony in Season 2 gets Pony Up on 10.00", () 
   assert.equal(holds(profile, ponyUp), 1);
 }));
 
+const giftBoxes = (build, dataDir, accountId) => inBuild(build, () => {
+  const session = openSession(store(dataDir), accountId);
+  session.profile("athena");
+  return Object.values(session.profile("profile0").profile.items).filter((item) => item.templateId.toLowerCase().startsWith("giftbox:"));
+});
+
+test("Pony Up comes in Epic's GB_MakeGood box, \"A new item for your collection. Enjoy!\", once", () => withStore((dataDir) => {
+  earnOn25(dataDir, "boxed");
+  const [box, ...others] = giftBoxes(v1000, dataDir, "boxed");
+  assert.equal(others.length, 0);
+  assert.equal(box.templateId, "GiftBox:GB_MakeGood");
+  assert.deepEqual(box.attributes.params, { assetString: "Reward.GenericGift3" });
+  assert.equal(box.attributes.lootList.length, 1);
+  assert.equal(box.attributes.lootList[0].itemType.toLowerCase(), ponyUp.toLowerCase());
+  assert.equal(box.attributes.lootList[0].itemProfile, "athena");
+  assert.equal(giftBoxes(v1040, dataDir, "boxed").length, 1, "a later build gives no second box");
+
+  earnOn25(dataDir, "unboxed941");
+  assert.equal(giftBoxes(v941, dataDir, "unboxed941").length, 0, "9.41 has no Pony Up, so no box");
+}));
+
+test("no box for players without Season 2's Ride the Pony, founders included", () => withStore((dataDir) => {
+  assert.equal(giftBoxes(v1000, dataDir, "nobody").length, 0);
+  inBuild(v1000, () => openSession(store(dataDir, true), "founderNoBox").profile("athena"));
+  assert.equal(giftBoxes(v1000, dataDir, "founderNoBox").length, 0);
+}));
+
 test("Pony Up is never sold", () => inBuild(v1000, () => assert.ok(isNonShopCosmetic(ponyUp))));

@@ -68,6 +68,15 @@ const firstRmtOfferGiftBoxBuild = 10297577;
 export const rmtOfferGiftBox = "GiftBox:GB_RMTOffer";
 export const showsRmtOfferGiftBox = () => Number(currentBuild()) >= firstRmtOfferGiftBoxBuild;
 
+// Epic's box for a one-time grant from Epic itself (Core-Backend #573, Season X's Pony Up for Ride the Pony's owners):
+// GiftBox:GB_MakeGood (Items/GiftBoxes; in 10.00's paks, CL-7704164's file list; 26.20's: RestrictToSubgame Athena,
+// DefaultHeaderText "Epic Games", ItemDisplayAsset T-EpicGames-Logo, header ItemReceivedEpicMakeGoodHeader). That header
+// shows the text its AssetStrings map holds under the box's assetString param; the Pony Up screen Epic showed at Season X's
+// launch (a recording's frame: the Epic Games logo and title, "A new item for your collection. Enjoy!", the emote's card,
+// COLLECT AND CLOSE) is Reward.GenericGift3's text. 🟡 The map was read from 26.20's header (10.00's paks aren't installed).
+export const makeGoodGiftBox = "GiftBox:GB_MakeGood";
+export const newCollectionItemText = "Reward.GenericGift3";
+
 // The boxes of a season's Battle Pass, which its admin reset takes back unopened (battlepass/reset.js).
 export const isBattlePassGiftBox = (templateId) => [battlePassGiftBox, battlePassPurchasedGiftBox]
   .some((id) => id.toLowerCase() === String(templateId).toLowerCase());

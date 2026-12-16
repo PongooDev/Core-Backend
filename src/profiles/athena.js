@@ -41,7 +41,8 @@ import { isRedirectTarget } from "../gamedata/templates.js";
 import { log } from "../log.js";
 import { placements } from "../stats/store.js";
 import { defaultBanner } from "./defaults.js";
-import { battlePassGiftBox, giveGiftBox, giftBoxProfile, heldGiftBoxes, moveAthenaGiftBoxes, showsVictoryRoyaleGiftBox, victoryRoyaleGiftBox } from "./giftboxes.js";
+import { battlePassGiftBox, giveGiftBox, giftBoxProfile, heldGiftBoxes, makeGoodGiftBox, moveAthenaGiftBoxes, newCollectionItemText, showsVictoryRoyaleGiftBox,
+  victoryRoyaleGiftBox } from "./giftboxes.js";
 import { cosmeticLockerNeedsSettling, settleCosmeticLocker } from "./cosmeticlocker.js";
 import { playerPerksNeedSettling, settlePlayerPerks } from "./playerperks.js";
 import { findItem } from "./items.js";
@@ -354,8 +355,9 @@ export const creatorPackCosmetics = (profile, settings = {}) => namesAthenaBuild
 // and not Pony Up. Checked once, the first time the athena profile is set up on a build whose data has Pony Up, before the
 // founder's Ride the Pony is given, and noted (coreMigrations ponyUp, Core's, never sent), so a Ride the Pony a founder
 // gets on 10.00 never brings Pony Up later. A Ride the Pony that only the full locker (giveAllCosmetics) put there doesn't
-// count. 🟡 Epic's grant was a one-time MCP grant at Season X's launch whose notification isn't at hand: Core puts the
-// emote in the locker as any earned cosmetic (grantCosmetic).
+// count. The emote comes in Epic's own gift box, GiftBox:GB_MakeGood with Reward.GenericGift3's "A new item for your
+// collection. Enjoy!" (profiles/giftboxes.js makeGoodGiftBox), in the data of every build that has Pony Up (10.00 on); a
+// build that shows no gift boxes (none has Pony Up) keeps the locker grant alone.
 const ponyUp = "AthenaDance:eid_ridetheponytwo";
 const ponyUpMigration = "ponyUp";
 const ponyUpNeedsSettling = (profile) => Boolean(cosmeticId(ponyUp)) && !migrated(profile, ponyUpMigration);
@@ -364,7 +366,8 @@ function settlePonyUp(session) {
   if (!ponyUpNeedsSettling(profile)) return;
   profile.coreMigrations = [...(profile.coreMigrations ?? []), ponyUpMigration];
   const earned = findItem(profile, rideThePony) && !blanket(profile).some((held) => sameId(held, rideThePony));
-  if (earned) grantCosmetic(session, ponyUp);
+  const granted = earned ? grantCosmetic(session, ponyUp) : null;
+  if (granted) giveGiftBox(session, makeGoodGiftBox, [granted], { assetString: newCollectionItemText });
 }
 
 export function athenaNeedsSetUp(profile, settings = {}) {
