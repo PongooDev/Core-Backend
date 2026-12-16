@@ -1,0 +1,27 @@
+Umowa licencyjna użytkownika końcowego Core
+
+Przeczytaj tę umowę. Grając na tym serwerze, akceptujesz ją.
+
+1. Czym jest Core
+Core to prywatny projekt serwera prowadzony przez społeczność. Nie jest obsługiwany, wspierany ani zatwierdzony przez Epic Games. Fortnite i jego zawartość należą do Epic Games. Ta umowa nie daje ci do nich żadnych praw.
+
+2. Z kim zawierasz umowę
+Serwer prowadzi jego gospodarz (host), który udostępnia go bezpłatnie i odpowiada na pytania i prośby.
+
+3. Brak prawdziwych pieniędzy
+V-dolce, przedmioty, karnet bojowy i zakupy na tym serwerze są symulowane. Nie mają wartości pieniężnej i nie można ich wymienić, sprzedać ani zwrócić za pieniądze. Nigdy nikomu za nie nie płać.
+
+4. Uczciwa gra
+Nie oszukuj, nie wykorzystuj błędów, nie atakuj serwera, nie podszywaj się pod innych, nie nękaj ani nie obrażaj graczy. Nie udostępniaj nielegalnych ani szkodliwych treści w nazwach, czacie, rozmowach głosowych i na wyspach kreatywnych.
+
+5. Twoje konto
+Chroń hasło i nie używaj hasła z innej usługi. Za łamanie zasad host może usuwać treści, resetować postępy, zawieszać lub blokować konta.
+
+6. Twoje dane
+Serwer przechowuje to, czego potrzebuje do działania: dane konta, profil gry, statystyki, ustawienia i logi techniczne, które mogą zawierać adres IP. Czat głosowy przechodzi przez serwer hosta. Zwróć się do hosta, aby zobaczyć lub usunąć swoje dane.
+
+7. Brak gwarancji
+Serwer jest udostępniany w stanie, w jakim jest. Może się zmienić, utracić dane lub zostać wyłączony w każdej chwili. W zakresie dozwolonym przez prawo host i twórcy Core nie odpowiadają za wynikłe szkody. Twoje prawa ustawowe pozostają bez zmian.
+
+8. Zmiany
+Umowa może być aktualizowana. Jeśli się nie zgadzasz, przestań korzystać z serwera.

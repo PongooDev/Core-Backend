@@ -1,0 +1,27 @@
+Core End User License Agreement
+
+Please read this agreement. By playing on this server you agree to it.
+
+1. What Core is
+Core is a private, community-run server project. It is not operated, endorsed or approved by Epic Games. Fortnite and its content belong to Epic Games. This agreement gives you no rights to them.
+
+2. Who you agree with
+This server is run by its host. The host provides it free of charge and is your contact for questions and requests.
+
+3. No real money
+V-Bucks, items, the Battle Pass and purchases on this server are simulated. They have no monetary value and cannot be exchanged, sold or refunded for money. Never pay anyone for them.
+
+4. Fair play
+Do not cheat, exploit bugs, attack the server, impersonate others, or harass or insult players. Do not share illegal or harmful content in names, chat, voice or creative islands.
+
+5. Your account
+Keep your password safe and do not reuse one from another service. The host may remove content, reset progress, or suspend or ban accounts that break these rules.
+
+6. Your data
+The server stores what it needs to work: your account details, game profile, statistics, settings and technical logs, which may include your IP address. Voice chat passes through the host's server. Ask the host to see or delete your data.
+
+7. No warranty
+The server is provided as it is. It may change, lose data or stop at any time. As far as the law allows, the host and the Core contributors are not liable for resulting damage. Your statutory rights are not affected.
+
+8. Changes
+This agreement may be updated. If you do not agree, stop using the server.

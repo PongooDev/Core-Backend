@@ -8,6 +8,7 @@ import { httpsProxied, sentToHost } from "../../network.js";
 import { openSession } from "../../profiles/session.js";
 import { catalogServiceOffer, grantRealMoneyOffer, hasCurrencyStore, offerBlocked, parseAppStoreId } from "../../store/currency.js";
 import { codeProblems } from "../../store/purchasecodes.js";
+import { priceIn, requestCurrency } from "../../store/regionprices.js";
 import { notifyProfiles } from "../mcp/profile.js";
 
 // The Store tab's simulated real-money purchases (Core-Backend #223, store/currency.js): the catalog service's prices
@@ -158,6 +159,7 @@ export function purchaseRoutes(context) {
   const { tokens, accounts, profiles, settings } = context;
   const router = express.Router();
   const pending = new Map();
+  const shownCurrency = new Map();
   const enabled = () => settings?.get?.()?.vbuckPacks !== false;
   // Whether the admin panel has purchases need a code (purchaseMode "code", store/purchasecodes.js) rather than the free button.
   const needsCode = () => settings?.get?.()?.purchaseMode === "code";
@@ -198,7 +200,11 @@ export function purchaseRoutes(context) {
     const offers = {};
     for (const id of ids) {
       const parsed = parseAppStoreId(id);
-      if (parsed) offers[id] = catalogServiceOffer(id, parsed);
+      if (!parsed) continue;
+      const currency = requestCurrency(req, settings?.get?.()?.storeCurrency);
+      // The purchase page is another browser with its own headers: it shows what the Store tab was told.
+      shownCurrency.set(parsed.accountId, currency);
+      offers[id] = catalogServiceOffer(id, parsed, currency);
     }
     res.json(offers);
   };
@@ -237,13 +243,15 @@ export function purchaseRoutes(context) {
     pending.set(purchaseId, { accountId: parsed.accountId, offerId: parsed.offer.offerId, appStoreId: req.query.offers, expires: now + pageMinutes * 60_000 });
     const nonce = crypto.randomBytes(16).toString("base64");
     const { offer } = parsed;
+    const currency = shownCurrency.get(parsed.accountId) ?? requestCurrency(req, settings?.get?.()?.storeCurrency);
+    const shownPrice = dollars(priceIn(offer.price, currency), currency);
     // With purchases needing a code the page asks for one, and has no free button.
     const byCode = needsCode();
     const purchase = byCode
-      ? `<div class="price">${escapeHtml(dollars(offer.price, offer.currencyCode))}</div>
+      ? `<div class="price">${escapeHtml(shownPrice)}</div>
 <form id="buy" method="post" action="/purchase/complete"><input type="hidden" name="purchaseId" value="${purchaseId}"><input id="code" name="code" type="text" maxlength="64" autocomplete="off" spellcheck="false" placeholder="Enter your code" required><button id="go" type="submit">Redeem code</button></form>
 <p class="note" id="status">Enter a promo code to get this offer.</p>`
-      : `<div class="price"><s>${escapeHtml(dollars(offer.price, offer.currencyCode))}</s> FREE</div>
+      : `<div class="price"><s>${escapeHtml(shownPrice)}</s> FREE</div>
 <form id="buy" method="post" action="/purchase/complete"><input type="hidden" name="purchaseId" value="${purchaseId}"><button id="go" type="submit">Complete purchase</button></form>
 <p class="note" id="status">A simulated purchase: no money changes hands.</p>`;
     page(res, 200, byCode ? "Redeem code" : "Complete purchase", `<h1>${escapeHtml(offer.title)}</h1>
