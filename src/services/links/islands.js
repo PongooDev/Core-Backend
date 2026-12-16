@@ -296,6 +296,24 @@ export function linkJson(link, version = link.version, imageUrl = (value) => val
       locale: link.locale || "en",
       islandType: link.islandType,
       _filePath: publicIslandPath(link.accountId, link.mnemonic, version),
+      // The island's matchmaking (FCreativeLoadedLinkData::MatchmakingSettings): a Matchmaking Portal checks the party
+      // against it before queueing by link code, and a link without it reads as room for nobody ("party too large for
+      // the island" for a solo party, seen live 2026-12-16 on 12.30). Islands published before the Max Players island
+      // setting (14.40) carry no count, so Creative's usual limits stand in: 1 to 16 players, one team.
+      // 🟡 The defaults are Core's choice where Epic's answer for such an island isn't recorded.
+      matchmaking: {
+        override_Playlist: "Playlist_PlaygroundV2",
+        mmsType: "keep_full",
+        mmsPrivacy: "Public",
+        minimumNumberOfPlayers: 1,
+        maximumNumberOfPlayers: 16,
+        playerCount: 16,
+        numberOfTeams: 1,
+        playersPerTeam: 16,
+        bAllowJoinInProgress: false,
+        joinInProgressType: "Spectate",
+        joinInProgressTeam: 255
+      },
       ...(image ? { image_url: image } : {}),
       ...(link.youtubeVideoId ? { youtube_video_id: link.youtubeVideoId } : {})
     },

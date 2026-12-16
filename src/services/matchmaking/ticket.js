@@ -52,8 +52,9 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
       log("Matchmaking", `Refused ${accountId}'s ticket on Fortnite ${buildName(currentBuild())}: not an allowed build (admin panel, Settings)`);
       return buildNotAllowed(res, allowedBuilds, currentBuild());
     }
-    // A ticket by link code (12.50's StartMatchmakingByLinkCode: the Party Royale bus) names NoPlaylist and the code in
-    // player.option.creative.islandCode; the code's playlist is the match's (services/links/playlistlinks.js).
+    // A ticket by link code (12.50's StartMatchmakingByLinkCode: the Party Royale bus; 12.30's Matchmaking Portal for a
+    // published island) names NoPlaylist and the code in player.option.creative.islandCode; the code's playlist is the
+    // match's (services/links/playlistlinks.js), and the code itself rides the ticket to AssignMatch.
     const islandCode = String(req.query["player.option.creative.islandCode"] ?? "");
     const bucketId = islandCode ? bucketForLinkCode(String(req.query.bucketId ?? ""), islandCode) : String(req.query.bucketId ?? "");
     const bucket = parseBucket(bucketId);
@@ -179,6 +180,8 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
       // player.option.custom_match_option.*: the party leader's Playground custom options (6.01, matchmaking/service.js),
       // which its match's server gets with AssignMatch.
       customMatchOptions: customMatchOptionsOf(req.query),
+      // The link code queued by, for AssignMatch (matchmaking/service.js); null for an ordinary ticket.
+      islandCode: islandCode || null,
       // The client's build (its User-Agent's changelist): 1.7.2 to 2.4.2's show the match start countdown (#160).
       build: Number(currentBuild()) || null,
       serviceUrl: serviceUrl(req)

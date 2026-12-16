@@ -70,11 +70,18 @@ export function playlistLinkJson(link, build) {
 }
 
 // A ticket's bucket with the link's playlist in place of the client's NoPlaylist (<netcl>:0:<region>:<playlist>), or the
-// bucket as it was for a code that isn't a playlist's.
+// bucket as it was for a code that isn't a playlist's. A published Creative island's code (12.30's Matchmaking Portal,
+// StartMatchmakingByLinkCode) queues the same way: NoPlaylist with player.option.creative.islandCode. Its match is a
+// Creative one, so the bucket names Playlist_PlaygroundV2, the playlist a Creative server registers for; without this
+// no server takes the ticket and the party queues forever ("No server is registered for ...:noplaylist", seen live
+// 2026-12-16). 🟡 Epic's own override for a published island isn't recorded; Playlist_PlaygroundV2 is Core's choice,
+// the Creative playlist of these builds (events/ltms.js).
 export function bucketForLinkCode(bucketId, mnemonic) {
   const link = playlistLinkOf(mnemonic);
   const parts = String(bucketId ?? "").split(":");
-  if (!link || parts.length < 4) return String(bucketId ?? "");
-  parts[3] = link.playlist;
+  if (parts.length < 4) return String(bucketId ?? "");
+  if (link) parts[3] = link.playlist;
+  else if (normalizeMnemonic(mnemonic) && /^noplaylist$/i.test(parts[3])) parts[3] = "Playlist_PlaygroundV2";
+  else return String(bucketId ?? "");
   return parts.join(":");
 }
