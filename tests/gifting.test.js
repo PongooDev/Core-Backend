@@ -285,7 +285,7 @@ test("#386: switches and Original dates decide item and Battle Pass gifting, by 
     assert.deepEqual(giftingRuntimeOptions(v630, { giftingBattlePass: true }), []);
 
     const store = createSettingsStore(null);
-    assert.deepEqual([store.get().giftingBattlePass, store.get().giftingOriginalDates], [false, false]);
+    assert.deepEqual([store.get().giftingBattlePass, store.get().giftingOriginalDates], [null, false]);
     store.update({ giftingBattlePass: true, giftingOriginalDates: true });
     assert.deepEqual([store.get().giftingBattlePass, store.get().giftingOriginalDates], [true, true]);
     store.update({ giftingBattlePass: "yes" });
@@ -420,7 +420,7 @@ test("#475: the season tab's gift offer and the BPGifting token offer, while Bat
   });
   const owner = { stats: { attributes: { book_purchased: true } } };
   for (const [build, season] of [["9380822", 10], ["9603448", 11], ["11556442", 12]]) {
-    assert.equal(entries(build, {}, owner).some(({ name }) => name === "BPGifting"), false, `${build}: off, no token offer`);
+    assert.equal(entries(build, { giftingBattlePass: false }, owner).some(({ name }) => name === "BPGifting"), false, `${build}: off, no token offer`);
     const fronts = entries(build, { giftingBattlePass: true }, owner);
     const seasonFront = fronts.find(({ catalogEntries }) => catalogEntries.some(({ devName }) => devName === `BR.Season${season}.BattlePass.01`));
     const giftOffer = seasonFront.catalogEntries.find(({ metaInfo }) => metaInfo.some(({ key, value }) => key === "SeasonGift" && value === "true"));

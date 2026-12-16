@@ -1,0 +1,27 @@
+Contrato de Licença de Usuário Final do Core
+
+Leia este contrato. Ao jogar neste servidor, você concorda com ele.
+
+1. O que é o Core
+O Core é um projeto de servidor privado mantido pela comunidade. Ele não é operado, apoiado nem aprovado pela Epic Games. Fortnite e seu conteúdo pertencem à Epic Games. Este contrato não lhe dá nenhum direito sobre eles.
+
+2. Com quem você concorda
+O anfitrião administra este servidor, oferece-o de graça e atende suas dúvidas e pedidos.
+
+3. Sem dinheiro real
+V-Bucks, itens, o Passe de Batalha e as compras neste servidor são simulados. Não têm valor monetário e não podem ser trocados, vendidos ou reembolsados por dinheiro. Nunca pague ninguém por eles.
+
+4. Jogo limpo
+Não trapaceie, não explore falhas, não ataque o servidor, não se passe por outros nem assedie ou ofenda jogadores. Não compartilhe conteúdo ilegal ou nocivo em nomes, chat, voz ou ilhas criativas.
+
+5. Sua conta
+Proteja sua senha e não reutilize a de outro serviço. O anfitrião pode remover conteúdo, redefinir o progresso, suspender ou banir contas que violem estas regras.
+
+6. Seus dados
+O servidor armazena o necessário para funcionar: dados da conta, perfil de jogo, estatísticas, configurações e registros técnicos, que podem incluir seu endereço IP. O chat de voz passa pelo servidor do anfitrião. Peça ao anfitrião para ver ou excluir seus dados.
+
+7. Sem garantia
+O servidor é fornecido como está. Pode mudar, perder dados ou ser encerrado a qualquer momento. Na medida permitida por lei, o anfitrião e os colaboradores do Core não respondem pelos danos resultantes. Seus direitos legais não são afetados.
+
+8. Alterações
+Este contrato pode ser atualizado. Se não concordar, pare de usar o servidor.

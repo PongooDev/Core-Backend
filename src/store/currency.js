@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { priceIn } from "./regionprices.js";
 import { releasedOn } from "../builds/detect.js";
 import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
 import { athenaDisplayAssets } from "../gamedata/athena.js";
@@ -862,7 +863,7 @@ function catalogEntry(offer, accountId) {
 }
 
 // The catalog service's offer for an app store id (QueryOffersById's answer).
-export function catalogServiceOffer(appStoreId, { offer }) {
+export function catalogServiceOffer(appStoreId, { offer }, currency = offer.currencyCode) {
   const { title, description } = packText(offer);
   return {
     id: appStoreId,
@@ -871,9 +872,9 @@ export function catalogServiceOffer(appStoreId, { offer }) {
     description,
     longDescription: description,
     technicalDetails: "",
-    currencyCode: offer.currencyCode,
-    price: offer.price,
-    basePrice: offer.price,
+    currencyCode: currency,
+    price: priceIn(offer.price, currency),
+    basePrice: priceIn(offer.price, currency),
     recurringPrice: 0,
     freeDays: 0,
     maxBillingCycles: 0,
