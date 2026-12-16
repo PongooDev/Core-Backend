@@ -35,6 +35,7 @@ import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
   getAthenaQuest, heldItemEvents, isHeldCountedItem, isSeasonDaily, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
+import { getQuest } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
 import { isRedirectTarget } from "../gamedata/templates.js";
 import { log } from "../log.js";
@@ -123,7 +124,16 @@ const starters = ["AthenaGlider:defaultglider", "AthenaPickaxe:defaultpickaxe", 
 const founderCosmeticsBuild = 4225813;
 const founderStarters510 = ["AthenaCharacter:cid_095_athena_commando_m_founder", "AthenaCharacter:cid_096_athena_commando_f_founder",
   "AthenaBackpack:bid_032_foundermale", "AthenaBackpack:bid_033_founderfemale"];
-const founderStarterIds = () => ["AthenaGlider:founderglider", ...(Number(currentBuild()) >= founderCosmeticsBuild ? founderStarters510 : [])];
+// From 10.00 (CL-7658179, CL-7704164; Core-Backend #573) a founder's locker also holds Ride the Pony: 10.00's
+// FoundersQuest_GetRewards_0_1 adds AthenaDance:EID_RideThePony_Athena (and the Founder's Glider) to its rewards, which
+// 9.41's (CL-7609292) lacks, and Epic's Save the World locker blog of 31 July 2019 offered it to anyone without it who
+// became a founder. Read from the build's own founders quest, so every build from 10.00 has it and none before.
+const rideThePony = "AthenaDance:eid_ridethepony_athena";
+const standardFoundersQuest = "foundersquest_getrewards_0_1";
+const foundersQuestGivesRideThePony = () => (getQuest(standardFoundersQuest)?.rewards ?? [])
+  .some(({ templateId }) => sameId(templateId, rideThePony));
+const founderStarterIds = () => ["AthenaGlider:founderglider", ...(Number(currentBuild()) >= founderCosmeticsBuild ? founderStarters510 : []),
+  ...(foundersQuestGivesRideThePony() ? [rideThePony] : [])];
 const ownsSaveTheWorld = (accountId, settings = {}) => settings.ownsSaveTheWorld?.(accountId) === true;
 
 // Cosmetics in the game data that are never locker items:
@@ -280,7 +290,7 @@ export const battlePassCosmeticIds = () => {
 export const nonShopCosmeticIds = () => [
   ...starters,
   ...battlePassCosmeticIds(),
-  "AthenaGlider:founderglider", ...founderStarters510,
+  "AthenaGlider:founderglider", ...founderStarters510, ponyUp,
   ...chaseRewardIds(),
   ...victoryUmbrellas(),
   ...unusedUmbrellas,
@@ -338,8 +348,27 @@ const creatorTwitchPrimePacks = [
 export const creatorPackCosmetics = (profile, settings = {}) => namesAthenaBuild() && settings.creatorTwitchPrimePacks?.(profile.accountId) === true
   ? creatorTwitchPrimePacks.map(cosmeticId).filter(Boolean) : [];
 
+// Pony Up (Core-Backend #573): Season X's AthenaDance:EID_RideThePonyTwo ("Pony Up", in the data from 10.00, CL-7704164;
+// 9.41's has none) went to the players who had earned Ride the Pony (EID_RideThePony_Athena), Season 2's Battle Pass
+// emote, which until then nothing else gave; Epic's 10.00 founders got Ride the Pony instead (founderStarterIds above)
+// and not Pony Up. Checked once, the first time the athena profile is set up on a build whose data has Pony Up, before the
+// founder's Ride the Pony is given, and noted (coreMigrations ponyUp, Core's, never sent), so a Ride the Pony a founder
+// gets on 10.00 never brings Pony Up later. A Ride the Pony that only the full locker (giveAllCosmetics) put there doesn't
+// count. 🟡 Epic's grant was a one-time MCP grant at Season X's launch whose notification isn't at hand: Core puts the
+// emote in the locker as any earned cosmetic (grantCosmetic).
+const ponyUp = "AthenaDance:eid_ridetheponytwo";
+const ponyUpMigration = "ponyUp";
+const ponyUpNeedsSettling = (profile) => Boolean(cosmeticId(ponyUp)) && !migrated(profile, ponyUpMigration);
+function settlePonyUp(session) {
+  const { profile } = session.profile("athena");
+  if (!ponyUpNeedsSettling(profile)) return;
+  profile.coreMigrations = [...(profile.coreMigrations ?? []), ponyUpMigration];
+  const earned = findItem(profile, rideThePony) && !blanket(profile).some((held) => sameId(held, rideThePony));
+  if (earned) grantCosmetic(session, ponyUp);
+}
+
 export function athenaNeedsSetUp(profile, settings = {}) {
-  return !migrated(profile, "athenaLocker") || missing(profile, starterIds(profile, settings)).length > 0
+  return !migrated(profile, "athenaLocker") || ponyUpNeedsSettling(profile) || missing(profile, starterIds(profile, settings)).length > 0
     || missingSplitBackpacks(profile).length > 0
     || missing(profile, twitchPrimeCosmetics(settings)).length > 0
     || missing(profile, creatorPackCosmetics(profile, settings)).length > 0
@@ -480,6 +509,8 @@ export function setUpAthena(session) {
     profile.coreBlanketCosmetics = [...new Set([...blanket(profile), ...held])];
     profile.coreMigrations = [...(profile.coreMigrations ?? []), "athenaLocker"];
   }
+  // Before the starters, which give a founder Ride the Pony from 10.00.
+  settlePonyUp(session);
   for (const templateId of missing(profile, starterIds(profile, settings))) addCosmetic(tracker, templateId, true);
   for (const templateId of earnedCosmetics(profile, settings)) grantCosmetic(session, templateId);
   for (const itemId of heldNonLockerItems(profile)) removeNonLockerItem(tracker, itemId);
