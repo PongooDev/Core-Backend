@@ -1085,7 +1085,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const key = bucketKey(bucketId, { anyRegion });
 
     // A Playground party plays alone (#299): no other party's match, forming or in its warmup, takes it.
-    const partyOnly = isPartyOnlyBucket(bucketId, party.ticket.build);
+    // A portal direct-island match (Playlist_Creative_Map_16 by link code) is its party's alone, assigned at once,
+    // like Creative: otherwise it gathers as a public LTM and the island code is not carried to AssignMatch.
+    const partyOnly = isPartyOnlyBucket(bucketId, party.ticket.build)
+      || Boolean(party.ticket.islandCode && String(parseBucket(bucketId).playlistName ?? "").toLowerCase() === "playlist_creative_map_16");
     // A match still in its warmup takes the party, unless the party's other members are already in a forming match.
     const late = !partyOnly && ![...servers].some((server) => server.forming?.parties.some((entry) => entry.key === party.key)) && lateJoinFor(party, key, anyRegion);
     if (late) {
@@ -1351,6 +1354,13 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       .map((member) => member.ticket.customMatchOptions).find((given) => given && Object.keys(given).length) : null;
     forming.customOptions = custom ?? null;
     if (custom) say(`Match ${forming.matchId} takes its party's custom options: ${customMatchOptionsText(custom)}`);
+    // A match queued by link code (a Matchmaking Portal's published island, services/links/playlistlinks.js): the code
+    // rides AssignMatch so the server knows which island the match is for. 🟡 The option's name is Core's choice:
+    // Epic's is not recorded, and whether the native server reads it (or the client names the island again on travel)
+    // is unverified; without it the assigned server has no way to know the destination island at all.
+    const islandCode = forming.partyOnly ? forming.parties.flatMap((party) => [party, ...party.members])
+      .map((member) => member.ticket.islandCode).find(Boolean) : null;
+    if (islandCode) say(`Match ${forming.matchId} is for island ${islandCode}, queued by link code`);
     // In the format of the server's build, the one its session ticket was asked from (a netcl isn't always a changelist).
     // 7.20's default modes in the half hour before the Ice Storm are its Ice Storm playlists' matches (CoreV2 #490,
     // events/ltms.js iceStormMatchBucket): the server plays the one AssignMatch names.
@@ -1367,6 +1377,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const options = { ...matchOptions, ...(forming.customKey ? { "match.option.customKey": forming.customKey } : {}),
       ...(teams.squads ? { "match.option.squads": teams.squads } : {}),
       ...(custom ? { [customMatchOptionsKey]: customMatchOptionsText(custom) } : {}),
+      ...(islandCode ? { "match.option.creative.islandCode": islandCode } : {}),
       ...(Number.isFinite(matchMmr) ? { [averageMmrOption]: String(matchMmr) } : {}) };
     const matchBucket = iceStormMatchBucket(forming.bucketId, build);
     if (matchBucket !== forming.bucketId) say(`Match ${forming.matchId} plays bucket ${matchBucket}, the Ice Storm's, for ${forming.bucketId}: the Ice Storm comes within the half hour`);

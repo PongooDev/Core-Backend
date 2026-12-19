@@ -15,7 +15,8 @@ import { defaultHostingIps, httpsProxied, requestAddress, viaHttpProxy } from ".
 import { arenaSeasonOf, arenaTicket } from "../../tournaments/arena.js";
 import { showdownTicket, tournamentIdOf } from "../../tournaments/showdown.js";
 import { notRegionHost } from "./sessions.js";
-import { bucketForLinkCode } from "../links/playlistlinks.js";
+import { bucketForLinkCode, portalDirectPlaylist, playlistLinkOf } from "../links/playlistlinks.js";
+import { normalizeMnemonic, queuePortalIsland, queuedPortalIsland } from "../links/islands.js";
 
 // Battle Royale's matchmaking tickets (src/matchmaking/service.js): a player's (MatchmakingServiceClient::ObtainTicket
 // 0x3AB6C40) and a gameserver's session's (MatchmakingServiceDedicatedServer ObtainTicket 0x3ABD0B0, sent through the
@@ -52,10 +53,21 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
       log("Matchmaking", `Refused ${accountId}'s ticket on Fortnite ${buildName(currentBuild())}: not an allowed build (admin panel, Settings)`);
       return buildNotAllowed(res, allowedBuilds, currentBuild());
     }
-    // A ticket by link code (12.50's StartMatchmakingByLinkCode: the Party Royale bus) names NoPlaylist and the code in
-    // player.option.creative.islandCode; the code's playlist is the match's (services/links/playlistlinks.js).
+    // A ticket by link code (12.50's StartMatchmakingByLinkCode: the Party Royale bus; 12.30's Matchmaking Portal for a
+    // published island) names NoPlaylist and the code in player.option.creative.islandCode; the code's playlist is the
+    // match's (services/links/playlistlinks.js), and the code itself rides the ticket to AssignMatch.
     const islandCode = String(req.query["player.option.creative.islandCode"] ?? "");
     const bucketId = islandCode ? bucketForLinkCode(String(req.query.bucketId ?? ""), islandCode) : String(req.query.bucketId ?? "");
+    // A published island's portal ticket (not a playlist code): queue the destination for the direct playlist's
+    // PlaylistCuratedContent (islands.js queuePortalIsland), so a server started after this ticket loads that island
+    // directly (DirectMatch volume), not the hub. The admin's settings are left as they are. A server already running
+    // read its hotfix at start and keeps the code it had.
+    const portalCode = islandCode && !playlistLinkOf(islandCode) ? normalizeMnemonic(islandCode) : null;
+    const portalDirect = Boolean(portalCode && bucketId.toLowerCase().includes(portalDirectPlaylist.toLowerCase()));
+    if (portalDirect && queuedPortalIsland() !== portalCode) {
+      queuePortalIsland(portalCode);
+      log("Matchmaking", `Portal island ${portalCode} queued for ${portalDirectPlaylist} (PlaylistCuratedContent): a server started after this ticket reads it from its hotfix`);
+    }
     const bucket = parseBucket(bucketId);
     const { playlistId } = bucket;
     // By the playlist's name where the bucket names one: 7.00's Creative and Playground share PlaylistId 35.
@@ -114,7 +126,7 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // 7.00's Creative is always on (#375): a matchmaking setting saved for it before changes nothing. An earlier season's
     // playlist the build's paks hold (#440), or any LTM of other builds (no build range gates a playlist, owner 2026-12-11),
     // is on only by its switch (events/ltms.js heldLtmOn).
-    const off = tournamentEvent || arenaDivision !== null || ltm?.alwaysOn ? false
+    const off = portalDirect || tournamentEvent || arenaDivision !== null || ltm?.alwaysOn ? false
       : ltm && (!ltm.defaultOn || ltm.untilButterfly || ltm.fromIceStorm || isHeldLtm(ltm.id, currentBuild()) || !hasLtm(ltm.id, currentBuild()))
         ? !ltmOn(ltm.id, currentBuild(), settingsValue)
       : modes && modes[mode] === false;
@@ -179,6 +191,8 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
       // player.option.custom_match_option.*: the party leader's Playground custom options (6.01, matchmaking/service.js),
       // which its match's server gets with AssignMatch.
       customMatchOptions: customMatchOptionsOf(req.query),
+      // The link code queued by, for AssignMatch (matchmaking/service.js); null for an ordinary ticket.
+      islandCode: islandCode || null,
       // The client's build (its User-Agent's changelist): 1.7.2 to 2.4.2's show the match start countdown (#160).
       build: Number(currentBuild()) || null,
       serviceUrl: serviceUrl(req)
