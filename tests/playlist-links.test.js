@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { bucketForLinkCode, playlistLinkJson, playlistLinkOf } from "../src/services/links/playlistlinks.js";
-import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import { playlistCuratedContent, queuedPortalIsland } from "../src/services/links/islands.js";
+import { dedicatedServerToken, get, send, startBackend, userLogin } from "./helpers.js";
 
 // 12.50's (CL-13137020) Party Royale bus queues by link code (PongooDev/CoreV2#1161): the links service answers the game's
 // own playlist codes, and a ticket by link code plays the code's playlist.
@@ -42,6 +43,33 @@ test("the links service answers the bus's code, and its ticket queues the code's
     const issued = JSON.parse(Buffer.from(ticket.body.payload, "base64").toString("utf8"));
     assert.equal(issued.bucketId, "13137020:0:EU:Playlist_DefaultSquad");
     assert.equal(issued.fillTeam, true);
+  } finally {
+    backend.close();
+  }
+});
+
+test("a Matchmaking Portal's published island queues the direct playlist without touching the admin's settings", async () => {
+  // The island goes first in Playlist_Creative_Map_16's PlaylistCuratedContent, ahead of an admin's codes for it.
+  const links = { get: (code) => ({ mnemonic: code }), fileOf: () => process.execPath };
+  const admin = { creativeLtmIslands: { Playlist_Creative_Map_16: ["1111-2222-3333"] } };
+  assert.deepEqual(playlistCuratedContent(11937518, links, admin, "1292-0187-4951"),
+    ['PlaylistCuratedContent=(("Playlist_Creative_Map_16",(CuratedLinkCodes=("1292-0187-4951","1111-2222-3333"))))']);
+  assert.deepEqual(playlistCuratedContent(11937518, links, {}, null), [], "no portal island, no admin code: no line");
+
+  const backend = await startBackend();
+  try {
+    const map16Codes = async () => (await get(backend.port, "/admin/api/creative")).body.ltmIslands.find((ltm) => ltm.playlistName === "Playlist_Creative_Map_16").codes;
+    assert.deepEqual(await map16Codes(), []);
+    const player = await userLogin(backend.port, "portal-rider");
+    const agent1230 = "Fortnite/++Fortnite+Release-12.30-CL-11937518 Windows/10.0.19045.1.256.64bit";
+    const ticket = await send({ host: "127.0.0.1", port: backend.port, method: "GET", headers: { "User-Agent": agent1230, Authorization: `bearer ${player.token}` },
+      path: `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}` +
+        "&bucketId=11937518:0:NAE:noplaylist&player.option.creative.islandCode=1292-0187-4951" });
+    assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
+    const issued = JSON.parse(Buffer.from(ticket.body.payload, "base64").toString("utf8"));
+    assert.equal(issued.bucketId, "11937518:0:NAE:Playlist_Creative_Map_16");
+    assert.equal(queuedPortalIsland(), "1292-0187-4951");
+    assert.deepEqual(await map16Codes(), [], "the admin's Map_16 codes stay as they were");
   } finally {
     backend.close();
   }

@@ -16,7 +16,7 @@ import { arenaSeasonOf, arenaTicket } from "../../tournaments/arena.js";
 import { showdownTicket, tournamentIdOf } from "../../tournaments/showdown.js";
 import { notRegionHost } from "./sessions.js";
 import { bucketForLinkCode, portalDirectPlaylist, playlistLinkOf } from "../links/playlistlinks.js";
-import { normalizeMnemonic } from "../links/islands.js";
+import { normalizeMnemonic, queuePortalIsland, queuedPortalIsland } from "../links/islands.js";
 
 // Battle Royale's matchmaking tickets (src/matchmaking/service.js): a player's (MatchmakingServiceClient::ObtainTicket
 // 0x3AB6C40) and a gameserver's session's (MatchmakingServiceDedicatedServer ObtainTicket 0x3ABD0B0, sent through the
@@ -58,18 +58,15 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // match's (services/links/playlistlinks.js), and the code itself rides the ticket to AssignMatch.
     const islandCode = String(req.query["player.option.creative.islandCode"] ?? "");
     const bucketId = islandCode ? bucketForLinkCode(String(req.query.bucketId ?? ""), islandCode) : String(req.query.bucketId ?? "");
-    // A published island's portal ticket (not a playlist code): write the destination into the direct playlist's
-    // creativeLtmIslands, as the admin panel does for Beach Assault (Creative), so the hotfix's
-    // PlaylistCuratedContent carries it and a server started after this ticket loads that island directly
-    // (DirectMatch volume), not the hub. A server already running read its hotfix at start and keeps the old code.
+    // A published island's portal ticket (not a playlist code): queue the destination for the direct playlist's
+    // PlaylistCuratedContent (islands.js queuePortalIsland), so a server started after this ticket loads that island
+    // directly (DirectMatch volume), not the hub. The admin's settings are left as they are. A server already running
+    // read its hotfix at start and keeps the code it had.
     const portalCode = islandCode && !playlistLinkOf(islandCode) ? normalizeMnemonic(islandCode) : null;
     const portalDirect = Boolean(portalCode && bucketId.toLowerCase().includes(portalDirectPlaylist.toLowerCase()));
-    if (portalDirect && settings?.update) {
-      const current = settings.get?.() ?? {};
-      if (current.creativeLtmIslands?.[portalDirectPlaylist]?.[0] !== portalCode) {
-        settings.update({ creativeLtmIslands: { ...(current.creativeLtmIslands ?? {}), [portalDirectPlaylist]: [portalCode] } });
-        log("Matchmaking", `Portal island ${portalCode} set for ${portalDirectPlaylist} (PlaylistCuratedContent): start the free server after queueing so it reads the code from its hotfix`);
-      }
+    if (portalDirect && queuedPortalIsland() !== portalCode) {
+      queuePortalIsland(portalCode);
+      log("Matchmaking", `Portal island ${portalCode} queued for ${portalDirectPlaylist} (PlaylistCuratedContent): a server started after this ticket reads it from its hotfix`);
     }
     const bucket = parseBucket(bucketId);
     const { playlistId } = bucket;

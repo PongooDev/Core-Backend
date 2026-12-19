@@ -376,16 +376,33 @@ export const creativeLinksBuild = 4667333;
 const playlistCuratedContentBuild = 6573057;
 export const playlistConditionalFlagsBuild = 6165369;
 const quoted = (text) => `"${text}"`;
-export function playlistCuratedContent(build, islandLinks, settingsValue) {
+// The play-only Creative playlist a Matchmaking Portal's published island is queued as (playlistlinks.js
+// bucketForLinkCode), and the island the latest such ticket queued for (services/matchmaking/ticket.js). The island is
+// kept here, not in the admin's settings: a player's ticket doesn't rewrite the admin's creativeLtmIslands, and a
+// restart forgets it. It goes first in the playlist's PlaylistCuratedContent, the code its DirectMatch volume loads.
+// 🟡 Stand-in for the server reading the island from its own match assignment (match.option.creative.islandCode, which
+// AssignMatch carries; nothing in CoreV2 reads it yet): a server reads its hotfix as it starts, so only one started
+// after the ticket loads the island, and with two portals queued close together the later island is the one served.
+export const portalDirectPlaylist = "Playlist_Creative_Map_16";
+let portalIsland = null;
+export function queuePortalIsland(code) {
+  portalIsland = normalizeMnemonic(code) ?? null;
+}
+export const queuedPortalIsland = () => portalIsland;
+export function playlistCuratedContent(build, islandLinks, settingsValue, portalCode = portalIsland) {
+  const codesOf = (name) => {
+    const codes = creativeLtmCodes(name, settingsValue);
+    return name === portalDirectPlaylist && portalCode ? [portalCode, ...codes.filter((code) => code !== portalCode)] : codes;
+  };
   const playlists = creativeIslandLtms.filter((ltm) => hasLtm(ltm.id, build)
     || (Number(build) >= playlistCuratedContentBuild && (ltmOn(ltm.id, build, settingsValue)
-      || (ltm.playlistName === "Playlist_Creative_Map_16" && creativeLtmCodes(ltm.playlistName, settingsValue).length))));
+      || (ltm.playlistName === portalDirectPlaylist && Boolean(portalCode)))));
   if (!playlists.length) return [];
   const isActive = (code) => {
     const link = islandLinks?.get?.(code);
     return Boolean(link && link.active !== false && fs.existsSync(islandLinks.fileOf(link)));
   };
-  const entries = playlists.map((ltm) => [ltm.playlistName, creativeLtmCodes(ltm.playlistName, settingsValue).filter(isActive)])
+  const entries = playlists.map((ltm) => [ltm.playlistName, codesOf(ltm.playlistName).filter(isActive)])
     .filter(([, codes]) => codes.length)
     .map(([name, codes]) => `(${quoted(name)},(CuratedLinkCodes=(${codes.map(quoted).join(",")})))`);
   return [`PlaylistCuratedContent=(${entries.join(",")})`];

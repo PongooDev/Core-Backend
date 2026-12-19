@@ -1,6 +1,8 @@
 import { playlistIdOfName } from "../../events/ltms.js";
 import { teamsOfPlaylist } from "../../matchmaking/service.js";
-import { linksNamespace, normalizeMnemonic } from "./islands.js";
+import { linksNamespace, normalizeMnemonic, portalDirectPlaylist } from "./islands.js";
+
+export { portalDirectPlaylist };
 
 // The links the game's own code names for Battle Royale playlists (PongooDev/CoreV2#1161): 12.50's (CL-13137020)
 // Party Royale bus (BP_Papaya_MatchmakingBus, an AFortMatchmakingActor) queues by link code, not by playlist. Its code
@@ -76,11 +78,10 @@ export function playlistLinkJson(link, build) {
 // instead of the destination island (seen live 2026-12-16). A play-only Creative playlist (10.40's
 // Playlist_Creative_Map_16, events/ltms.js) loads Athena_Playground + PG_Island_GroupMaster_DirectMatch, whose one
 // island volume loads PlaylistCuratedContent's first code for the playlist directly: the island itself is the
-// match, as Beach Assault (Creative) does with its admin-set code. The ticket route writes the destination code
-// into settings creativeLtmIslands for this playlist (services/matchmaking/ticket.js), so a server started after
+// match, as Beach Assault (Creative) does with its admin-set code. The ticket route queues the destination code
+// for this playlist's PlaylistCuratedContent (islands.js queuePortalIsland), so a server started after
 // the ticket reads it from its hotfix; the code also rides AssignMatch. 🟡 Epic's own override for a published
-// island isn't recorded; Map_16 (16 players) is Core's choice.
-export const portalDirectPlaylist = "Playlist_Creative_Map_16";
+// island isn't recorded; Map_16 (16 players) is Core's choice (islands.js portalDirectPlaylist).
 export function bucketForLinkCode(bucketId, mnemonic) {
   const link = playlistLinkOf(mnemonic);
   const parts = String(bucketId ?? "").split(":");
