@@ -60,7 +60,8 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // XMPP address, and Epic's service followed it: a member whose XMPP connection closed (the game quit or crashed) was marked
 // disconnected (MEMBER_DISCONNECTED) and, still disconnected offline_ttl seconds later, taken out with MEMBER_EXPIRED (in 12.00's
 // notification table). A connection back in time (its XMPP login, or a join on its new connection) is connected again
-// (MEMBER_CONNECTED). A connection whose join info gave no offline_ttl gets Core's (below).
+// (MEMBER_CONNECTED). Only a connection whose join info gave an offline_ttl expires: a build that sends none keeps its members
+// until they leave or make a new party at their next login, as before.
 //
 // Parties are kept in the data folder (<data>/party/parties.json), as Epic's service kept them through its own restarts.
 // A backend restart closes every XMPP connection, and the client, its XMPP back, rejoins the party it was in (12.00:
@@ -73,12 +74,6 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 const notificationType = (type) => `com.epicgames.social.party.notification.v0.${type}`;
 // A ping's life (Epic's service let one stand an hour).
 const pingTtlSeconds = 3600;
-// 🟡 Core's offline expiry for a connection that gave none, on every build: 12.10's sends no offline_ttl, so a member whose
-// game was closed stayed in the party (the reporter's). A build before 12.00 (CL-11556442), where MEMBER_EXPIRED is not
-// known to be read, hears MEMBER_LEFT for it.
-const defaultOfflineTtlSeconds = 30;
-const memberExpiredBuild = 11556442;
-const gaveTtl = (joinInfo) => Number.isInteger(joinInfo?.connection?.offline_ttl) && joinInfo.connection.offline_ttl >= 0;
 const defaultConfig = { type: "DEFAULT", joinability: "OPEN", discoverability: "ALL", sub_type: "default", max_size: 16,
   invite_ttl: 14400, join_confirmation: false, intention_ttl: 60 };
 const configKeys = Object.keys(defaultConfig);
@@ -119,13 +114,12 @@ function partyError(res, status, code, message, vars = []) {
 }
 
 // A party as kept: its namespace and former members too (not part of its JSON).
-const savedParty = (party) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers], leaveOnExpiry: [...party.leaveOnExpiry] });
+const savedParty = (party) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers] });
 function restoredParty(saved) {
   if (!isObject(saved) || typeof saved.id !== "string" || !Array.isArray(saved.members)) return null;
-  const { ns, formerMembers, leaveOnExpiry, ...party } = saved;
+  const { ns, formerMembers, ...party } = saved;
   Object.defineProperty(party, "ns", { value: typeof ns === "string" ? ns : "Fortnite", enumerable: false });
   Object.defineProperty(party, "formerMembers", { value: new Set(Array.isArray(formerMembers) ? formerMembers : []), enumerable: false });
-  Object.defineProperty(party, "leaveOnExpiry", { value: new Set(Array.isArray(leaveOnExpiry) ? leaveOnExpiry : []), enumerable: false });
   return party;
 }
 
@@ -225,7 +219,6 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   function newMember(accountId, joinInfo) {
     const at = now();
     const connection = isObject(joinInfo?.connection) ? joinInfo.connection : {};
-    const ttl = gaveTtl(joinInfo) ? connection.offline_ttl : defaultOfflineTtlSeconds;
     return {
       account_id: accountId,
       meta: cleanMeta(joinInfo?.meta),
@@ -235,18 +228,13 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
         updated_at: at,
         yield_leadership: connection.yield_leadership === true,
         meta: cleanMeta(connection.meta),
-        offline_ttl: ttl
+        ...(Number.isInteger(connection.offline_ttl) && connection.offline_ttl >= 0 ? { offline_ttl: connection.offline_ttl } : {})
       }],
       revision: 0,
       updated_at: at,
       joined_at: at,
       role: "MEMBER"
     };
-  }
-
-  function noteExpiry(party, accountId, joinInfo, req) {
-    if (!gaveTtl(joinInfo) && !(Number(getBuild(req)) >= memberExpiredBuild)) party.leaveOnExpiry.add(accountId);
-    else party.leaveOnExpiry.delete(accountId);
   }
 
   function joinedNotice(party, member) {
@@ -319,8 +307,6 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     Object.defineProperty(party, "ns", { value: req.params.namespace, enumerable: false });
     // Who has left, been kicked or expired: INVITE_AND_FORMER's former members (joinParty).
     Object.defineProperty(party, "formerMembers", { value: new Set(), enumerable: false });
-    Object.defineProperty(party, "leaveOnExpiry", { value: new Set(), enumerable: false });
-    noteExpiry(party, accountId, body.join_info, req);
     parties.parties.set(party.id, party);
     res.json(party);
   });
@@ -404,7 +390,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       const current = parties.get(party.id);
       const still = current && memberOf(current, accountId);
       if (still && still.connections.every((entry) => entry.disconnected_at)) {
-        removeMember(current, still, current.leaveOnExpiry.has(accountId) ? "MEMBER_LEFT" : "MEMBER_EXPIRED");
+        removeMember(current, still, "MEMBER_EXPIRED");
         parties.changed?.();
       }
     }, Math.max(0, delayMs));
@@ -494,19 +480,18 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       if (previous) removeMember(previous, memberOf(previous, accountId), "MEMBER_LEFT");
       const member = newMember(accountId, joinInfo);
       party.members.push(member);
-      noteExpiry(party, accountId, joinInfo, res.req);
       party.invites = party.invites.filter((invite) => invite.sent_to !== accountId);
       changed(party);
       notify(party, "MEMBER_JOINED", joinedNotice(party, member));
     } else {
-      // A member back after a disconnect (above) joins again on its new connection: MEMBER_CONNECTED.
+      // A member back after a disconnect (above) joins again on its new connection: MEMBER_CONNECTED. So does one whose new
+      // connection (a restarted game's new XMPP address) arrives while the old one still looks connected, as on a build that
+      // gives no offline_ttl: kept, the old connection stayed the member's and its game said voice chat was active on
+      // another device (Core-Backend #575).
       const member = memberOf(party, accountId);
-      // So does one whose new connection arrives before the old one is seen to be gone (a restarted game): kept, the old
-      // connection stays the party's voice device and the game says voice chat is in use on another device.
       const joining = joinInfo?.connection?.id;
       if (member.connections.some((connection) => connection.disconnected_at)
         || (typeof joining === "string" && joining && !member.connections.some((connection) => connection.id === joining))) {
-        noteExpiry(party, accountId, joinInfo, res.req);
         reconnectMember(party, member, newMember(accountId, joinInfo).connections);
       }
     }
