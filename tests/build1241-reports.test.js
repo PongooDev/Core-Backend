@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { battlePassOffers } from "../src/battlepass/season2.js";
 import { inBuild } from "../src/builds/context.js";
-import { agreement } from "../src/services/eulatracking/eula.js";
+import { agreement, eulaLanguage } from "../src/services/eulatracking/eula.js";
 import { priceIn, requestCurrency } from "../src/store/regionprices.js";
 import { get, startBackend, userLogin } from "./helpers.js";
 
@@ -26,33 +26,30 @@ test("Real-money prices follow the player's region, or the host's currency", () 
   assert.deepEqual([priceIn(999, "EUR"), priceIn(999, "GBP")], [999, 799]);
 });
 
-test("Core's agreement is there in every language of the game", () => {
-  const english = agreement("fn", "en").body;
-  for (const locale of ["ar", "de-DE", "es-ES", "es-MX", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-CN", "zh-TW"]) {
-    const { body } = agreement("fn", locale);
-    assert.notEqual(body, english, locale);
-    assert.equal((body.match(/^\d\. /gm) ?? []).length, 8, locale);
-  }
-  assert.deepEqual(["es-ES", "es-MX", "zh-TW", "xx"].map((locale) => agreement("fn", locale).locale), ["es", "es-419", "zh-Hant", "xx"]);
-  assert.equal(agreement("fn", "xx").body, english);
-});
-
-test("The EULA screen is answered, in the game's language or with the host's own text", async () => {
+test("The EULA routes serve the host's own agreement, in the game's language, and 204 without one", async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-eula-"));
   try {
-    assert.match(agreement("fn", "de-DE", dir).title, /Lizenzvertrag/);
+    assert.equal(agreement("fn", "de-DE", dir), null);
+    assert.equal(agreement("fn", "de-DE", null), null);
     fs.mkdirSync(path.join(dir, "eula"));
-    fs.writeFileSync(path.join(dir, "eula", "de.txt"), "Eigener Text");
-    assert.equal(agreement("fn", "de", dir).body, "Eigener Text");
+    fs.writeFileSync(path.join(dir, "eula", "en.txt"), "Host terms\n\nBe nice.");
+    fs.writeFileSync(path.join(dir, "eula", "de.txt"), "Eigene Bedingungen\n\nSei nett.");
+    assert.deepEqual([agreement("fn", "de-DE", dir).title, agreement("fn", "de-DE", dir).locale], ["Eigene Bedingungen", "de"]);
+    assert.equal(agreement("fn", "fr", dir).title, "Host terms");
+    assert.deepEqual(["es-ES", "es-MX", "zh-TW", "../x", "xx"].map(eulaLanguage), ["es", "es-419", "zh-Hant", "en", "xx"]);
+    assert.equal(agreement("fn", "../de", dir).locale, "en");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
   const backend = await startBackend();
   try {
     const { token } = await userLogin(backend.port, "CoreTest");
+    assert.equal((await get(backend.port, "/eulatracking/api/public/agreements/fn?locale=de", token)).status, 204);
+    assert.equal((await get(backend.port, "/eulatracking/api/shared/agreements/fn?locale=de", token)).status, 204);
+    fs.mkdirSync(path.join(backend.dataDir, "eula"));
+    fs.writeFileSync(path.join(backend.dataDir, "eula", "en.txt"), "Host terms\n\nBe nice.");
     const open = await get(backend.port, "/eulatracking/api/public/agreements/fn?locale=de", token);
-    assert.equal(open.status, 200);
-    assert.ok(open.body.body);
+    assert.deepEqual([open.status, open.body.title, open.body.locale], [200, "Host terms", "en"]);
   } finally {
     await backend.close();
   }
