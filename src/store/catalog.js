@@ -375,12 +375,9 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   // battlePassGiftOffers), which give 10.00 to 11.00's tab its Gift button, the way an owner gifts.
   const ownsPass = athena?.stats.attributes.book_purchased === true;
   const giftOffers = battlePassGiftOffers();
-  const passOffers = battlePassOffers()
-    .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer)));
-  // The gift offer goes right after the pass: last in the list, it took the place of the Battle Bundle on the screen's
-  // second button (12.10, the reporter's screenshot: "Buy Battle Pass, Season 12" there).
-  const afterPass = passOffers.findIndex((offer) => offer.battlePass !== "pass");
-  passOffers.splice(afterPass < 0 ? passOffers.length : afterPass, 0, ...giftOffers.filter(({ seasonGift }) => seasonGift));
+  const passOffers = [...battlePassOffers()
+    .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer))),
+  ...giftOffers.filter(({ seasonGift }) => seasonGift)];
   const battlePass = [
     ...(passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => offerJson(offer, -index)) }] : []),
     ...giftOffers.filter(({ seasonGift }) => !seasonGift).map((offer) => ({ name: offer.storefront, catalogEntries: [offerJson(offer, 0)] }))

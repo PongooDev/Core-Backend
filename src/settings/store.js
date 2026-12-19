@@ -285,10 +285,9 @@ const defaults = {
   // have been the sender's friend, Epic's 2 by default.
   gifting: true,
   giftingFriendDays: defaultGiftingFriendDays,
-  // Battle Pass gifting (Core-Backend #386): null until the host sets it, on from 12.00 then. Original dates: each kind only
+  // Battle Pass gifting (Core-Backend #386), off by default: Epic opened it with Season X. Original dates: each kind only
   // on Epic's dates (store/gifting.js), off by default.
-  giftingBattlePass: null,
-  giftingBattlePassChosen: false,
+  giftingBattlePass: false,
   // The currency of the Store tab's real-money prices (store/currency.js): "auto" follows the player's region.
   storeCurrency: "auto",
   giftingOriginalDates: false,
@@ -1088,9 +1087,7 @@ export function createSettingsStore(dataDir) {
       settings.vbuckPacks = loaded.vbuckPacks !== false;
       settings.vivoxVoice = loaded.vivoxVoice !== false;
       settings.gifting = loaded.gifting !== false;
-      // A saved false from before the switch had a "not set" state was the old default, not the host's choice.
-      settings.giftingBattlePassChosen = loaded.giftingBattlePassChosen === true || loaded.giftingBattlePass === true;
-      settings.giftingBattlePass = settings.giftingBattlePassChosen ? loaded.giftingBattlePass === true : null;
+      settings.giftingBattlePass = loaded.giftingBattlePass === true;
       settings.storeCurrency = storeCurrencyValue(loaded.storeCurrency) ?? "auto";
       settings.giftingOriginalDates = loaded.giftingOriginalDates === true;
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
@@ -1295,10 +1292,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.vbuckPacks === "boolean") settings.vbuckPacks = partial.vbuckPacks;
       if (typeof partial.vivoxVoice === "boolean") settings.vivoxVoice = partial.vivoxVoice;
       if (typeof partial.gifting === "boolean") settings.gifting = partial.gifting;
-      if (typeof partial.giftingBattlePass === "boolean") {
-        settings.giftingBattlePass = partial.giftingBattlePass;
-        settings.giftingBattlePassChosen = true;
-      }
+      if (typeof partial.giftingBattlePass === "boolean") settings.giftingBattlePass = partial.giftingBattlePass;
       if (storeCurrencyValue(partial.storeCurrency)) settings.storeCurrency = partial.storeCurrency;
       if (typeof partial.giftingOriginalDates === "boolean") settings.giftingOriginalDates = partial.giftingOriginalDates;
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);

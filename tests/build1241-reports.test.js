@@ -8,9 +8,7 @@ import { inBuild } from "../src/builds/context.js";
 import { athenaQuestLogin } from "../src/profiles/athena.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
-import { storefronts } from "../src/store/catalog.js";
 import { agreement } from "../src/services/eulatracking/eula.js";
-import { battlePassGiftingOn } from "../src/store/gifting.js";
 import { priceIn, requestCurrency } from "../src/store/regionprices.js";
 import { get, startBackend, userLogin } from "./helpers.js";
 
@@ -21,21 +19,6 @@ const request = (query = {}, headers = {}) => ({ query, get: (name) => headers[n
 test("12.41's Battle Bundle is 2,800 struck through from 4,700", () => {
   const bundle = inBuild(v1241, () => battlePassOffers().find((offer) => offer.battlePass === "bundle"));
   assert.deepEqual([bundle.price, bundle.regularPrice, bundle.shortDescription], [2800, 4700, "Battle pass + 25 levels!"]);
-});
-
-test("The gift offer doesn't take the bundle's place in the season's storefront", () => {
-  for (const build of [v1241, "11883027"]) {
-    const names = inBuild(build, () => storefronts({ items: {} }, new Date(), {}).find(({ name }) => name === "BRSeason12")
-      .catalogEntries.map(({ devName }) => devName.replace("BR.Season12.", "")));
-    assert.deepEqual(names, ["BattlePass.01", "BattlePass.Gift.01", "BattleBundle.01", "SingleTier.01"], build);
-  }
-});
-
-test("Battle Pass gifting is on from 12.00 until the host sets it", () => {
-  assert.equal(battlePassGiftingOn(v1241, {}), true);
-  assert.equal(battlePassGiftingOn(v1241, { giftingBattlePass: null }), true);
-  assert.equal(battlePassGiftingOn(v1241, { giftingBattlePass: false }), false);
-  assert.equal(battlePassGiftingOn(v1040, {}), false, "10.40 is as before");
 });
 
 test("Real-money prices follow the player's region, or the host's currency", () => {

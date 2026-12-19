@@ -57,7 +57,7 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 // (below). A refusal charges nothing and gives nothing.
 //
 // The admin panel's switches (Core-Backend #386, 90sNath's list): item gifting (settings gifting, on by default, as
-// before), Battle Pass gifting (giftingBattlePass, on from 12.00 until the host sets it) and Original dates (giftingOriginalDates,
+// before), Battle Pass gifting (giftingBattlePass, off by default, as before) and Original dates (giftingOriginalDates,
 // off by default). With Original dates on, each kind is allowed only on Epic's dates, on the season's replay clock
 // (store/itemshop.js seasonMoment, as the LTMs' Original dates: events/ltms.js), and a switch that is off keeps its kind
 // off whatever the dates say. Epic's dates (the issue's list, checked against the Fortnite Wiki's Gifting page, its
@@ -83,9 +83,6 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 // have it.
 export const giftingBuild = 4573279;
 export const giftLimitAmount = 3;
-// Battle Pass gifting's default: on from 12.00. Epic had it from Season X (10.00), but only Season 12's was reported as
-// unclickable, so earlier builds keep it off until the host sets it.
-export const battlePassGiftingBuild = 11556442;
 export const defaultGiftingFriendDays = 2;
 export const maxGiftingFriendDays = 30;
 export const defaultGiftBox = "GiftBox:GB_Default";
@@ -229,11 +226,8 @@ export const hasGifting = (build = currentBuild()) => Number(build) >= giftingBu
 export const itemGiftingOn = (build = currentBuild(), settingsValue = settingsProvider(), now = new Date()) =>
   hasGifting(build) && settingsValue?.gifting !== false
   && (!giftingOriginalDatesOn(settingsValue) || inDates(itemGiftingDates, giftingMoment(build, now)));
-// The panel's switch once the host has used it; until then on from 12.00.
-export const battlePassGiftingSwitch = (build, settingsValue) =>
-  settingsValue?.giftingBattlePass ?? Number(build) >= battlePassGiftingBuild;
 export const battlePassGiftingOn = (build = currentBuild(), settingsValue = settingsProvider(), now = new Date()) =>
-  hasGifting(build) && battlePassGiftingSwitch(build, settingsValue)
+  hasGifting(build) && settingsValue?.giftingBattlePass === true
   && (!giftingOriginalDatesOn(settingsValue) || inDates(battlePassGiftingDates, giftingMoment(build, now)));
 export const giftingOn = (build = currentBuild(), settingsValue = settingsProvider(), now = new Date()) =>
   itemGiftingOn(build, settingsValue, now) || battlePassGiftingOn(build, settingsValue, now);

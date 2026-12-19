@@ -1726,8 +1726,7 @@ export function adminRoutes(context) {
       giftingFriendDays: giftingFriendDays(settings?.get?.() ?? {}),
       // Battle Pass gifting and Original dates (Core-Backend #386), and whether each kind is allowed now on the shown
       // season's builds (store/gifting.js).
-      // Unset, it is on for the shown season's builds from Season 12 (store/gifting.js battlePassGiftingSwitch).
-      giftingBattlePass: settings?.get?.()?.giftingBattlePass ?? s >= 12,
+      giftingBattlePass: settings?.get?.()?.giftingBattlePass === true,
       storeCurrency: settings?.get?.()?.storeCurrency ?? "auto",
       giftingOriginalDates: settings?.get?.()?.giftingOriginalDates === true,
       giftingNow: withoutSeasonStartRecording(() => giftingStateOf(s, settings?.get?.() ?? {}, now)),
