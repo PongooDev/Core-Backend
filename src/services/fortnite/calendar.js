@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { currentBuild } from "../../builds/context.js";
-import { activeEventFlags, currentEventsConfig, eventsActiveUntil, isEventActive, ltmFortnitemares, ltmLilKevin } from "../../events/events.js";
+import { activeEventFlags, currentEventsConfig, eventsActiveUntil, isEventActive, ltmFortnitemares, ltmLilKevin, partyRoyaleStageCalendarEvent,
+  partyRoyaleStageSince } from "../../events/events.js";
 import { fiftyFifty, fiftyFiftyRegions } from "../../events/fiftyfifty.js";
 import { ltmEventFlags, ltmModes, nextLtmChange } from "../../events/ltms.js";
 import { regionCodes } from "../../matchmaking/regions.js";
@@ -183,7 +184,13 @@ export function calendarRoutes({ tokens, settings }) {
     // events/fortnitemares2018.js); every other flag never ends.
     const untilOf = (flag) => (flag === ltmFortnitemares ? fortnitemaresActiveUntil(flag, now)
       : flag === ltmLilKevin ? lilKevinActiveUntil(flag, now) : birthdayActiveUntil(flag, now));
-    const own = flags.map((flag) => ({ eventType: flag, activeUntil: untilOf(flag) }));
+    // 12.50's stage screen times its plays from GalPromo's activeSince (events/events.js partyRoyaleStageSince); the other
+    // always-on flags are served without one, as before.
+    const sinceOf = (flag) => (flag === partyRoyaleStageCalendarEvent ? partyRoyaleStageSince() : null);
+    const own = flags.map((flag) => {
+      const activeSince = sinceOf(flag);
+      return { eventType: flag, activeUntil: untilOf(flag), ...(activeSince ? { activeSince } : {}) };
+    });
     // A challenge schedule's tile on the challenges tab counts down to the activeUntil of its CalendarEventTag (9.41
     // UAthenaChallengeCountdownDisplay +0x379F410 -> +0x13A52F0: the first bundle's tag, else the schedule's, through the
     // seasonal event manager's time-until-end; no countdown when the event isn't served). Epic's ended with the season at

@@ -9,13 +9,14 @@ import { astronomicalChallengesFlagsNow, astronomicalStates } from "../src/event
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, lobbySeason11, lobbySeason12,
-  partyRoyaleStageCalendarEvent } from "../src/events/events.js";
+  partyRoyaleStageCalendarEvent, partyRoyaleStageSince } from "../src/events/events.js";
 import { inOriginalWindow, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { athenaChallengeSchedules, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { noBotModes } from "../src/matchmaking/botmodes.js";
 import { contentPage } from "../src/services/content/pages.js";
 import { playlistInformationFor } from "../src/services/content/playlistimages.js";
+import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 12.50 (CL-13137020, Update v12.50, 29 April 2020), Party Royale and Operation: Payload, on its own data (gamedata/13137020).
 const v1250 = "13137020";
@@ -82,6 +83,27 @@ test("12.50's calendar has GalPromo (Party Royale's main stage screen plays whil
     assert.ok(!activeEventFlags(v1241).includes(partyRoyaleStageCalendarEvent));
   });
   assert.deepEqual(eventCard("partyRoyaleStage1250").ranges, [[13137020, 13137020]]);
+});
+
+test("12.50's timeline serves GalPromo with an activeSince the stage screen can time its plays from", async () => {
+  assert.equal(partyRoyaleStageSince(v1250), "2020-04-29T00:00:00.000Z");
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "PartyRoyale1250");
+    const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-12.50-CL-13137020", Authorization: `bearer ${player.token}` };
+    const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline", headers });
+    assert.equal(timeline.status, 200);
+    for (const { activeEvents } of timeline.body.channels["client-events"].states) {
+      const stage = activeEvents.find(({ eventType }) => eventType === partyRoyaleStageCalendarEvent);
+      assert.equal(stage.activeSince, "2020-04-29T00:00:00.000Z");
+      // The screen's Fraction(minutes since / 0.33) casts the quotient to int32: it has to fit.
+      assert.ok((Date.now() - Date.parse(stage.activeSince)) / 60000 / 0.33 < 2 ** 31);
+      // The always-on flags keep their shape.
+      assert.ok(!("activeSince" in activeEvents.find(({ eventType }) => eventType === lobbySeason12)));
+    }
+  } finally {
+    backend.close();
+  }
 });
 
 test("12.50's Party Royale and Operation: Payload: the assets' ids and teams, on by default, in the lobby list, from 29 April 2020", () => {

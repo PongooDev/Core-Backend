@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { currentBuild } from "../builds/context.js";
-import { buildVersions } from "../builds/detect.js";
+import { buildVersions, releasedOn } from "../builds/detect.js";
 import { season4Overrides } from "./season4flags.js";
 
 // The seasonal events Core runs. A build runs the event its own update shipped, for as long as it is played: Epic
@@ -893,6 +893,15 @@ export const deadpoolYachtCalendarEvent = "DPY01";
 // screen plays the build's own default stream; Epic's live shows from the mesh root (RootPlayVideo) aren't available.
 export const partyRoyaleStage1250 = "PartyRoyaleStage1250";
 export const partyRoyaleStageCalendarEvent = "GalPromo";
+// GalPromo's activeSince. The screen times its plays from it: PlayVideoFromCalendar runs on a timer of
+// (1 - Fraction(TimeSinceBegin's minutes / Risky.MinBetweenPlays (0.33))) * MinBetweenPlays * 60 seconds, and
+// UKismetMathLibrary::Fraction (12.50 exec 0x46F5860) is A - (float)(int)A. Without an activeSince the event began in year
+// 1, the quotient is over 2^31, the cast gives INT_MIN and the time is negative, so K2_SetTimerDelegate sets no timer and
+// the screen never plays. On for all of 12.50 (above), so since the build's release.
+export function partyRoyaleStageSince(changelist = currentBuild()) {
+  const released = releasedOn(String(changelist));
+  return released === null ? null : new Date(released).toISOString();
+}
 // Save the World's Wargames (9.00, PongooDev/CoreV2#655, events/wargames.js): QuestMapData's "WARGAMES" event callout
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
