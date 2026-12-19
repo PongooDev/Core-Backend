@@ -10537,7 +10537,12 @@ Each starts active; quests the account already has are left as they are.`, {
                 el("div", {}, el("strong", { text: "Submitted: " }), el("span", { text: `${new Date(report.time).toLocaleString()} (${ago(report.time)})` })),
                 report.platform ? el("div", {}, el("strong", { text: "Platform: " }), el("span", { text: report.platform })) : null,
                 report.engineVersion ? el("div", {}, el("strong", { text: "Build: " }), el("span", { class: "mono", text: report.engineVersion })) : null,
-                report.subGameName ? el("div", {}, el("strong", { text: "Subgame: " }), el("span", { text: report.subGameName })) : null
+                report.subGameName ? el("div", {}, el("strong", { text: "Subgame: " }), el("span", { text: report.subGameName })) : null,
+                report.reason ? el("div", {}, el("strong", { text: "Reason: " }), el("span", { text: report.reason })) : null,
+                report.playlistName ? el("div", {}, el("strong", { text: "Playlist: " }), el("span", { text: `${report.playlistName}${report.competitiveEvent ? " (competitive event)" : ""}` })) : null,
+                report.gameSessionId ? el("div", {}, el("strong", { text: "Match session: " }), el("span", { class: "mono", text: report.gameSessionId })) : null,
+                report.creativeIslandSharingLink ? el("div", {}, el("strong", { text: "Creative island: " }), el("span", { class: "mono", text: report.creativeIslandSharingLink })) : null,
+                report.blockRequested ? el("div", {}, el("strong", { text: "Reporter blocked the player: " }), el("span", { text: "yes" })) : null
               )),
 
             el("section", { class: "panel" },
@@ -10581,14 +10586,14 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { class: "view-head" },
           el("div", {},
             el("h1", { text: `Player Reports (${list.length})` }),
-            el("div", { class: "muted", text: "In-game bug reports and feedback submitted through the Send Feedback menu." })),
+            el("div", { class: "muted", text: "In-game bug reports and feedback submitted through the Send Feedback menu, and players reported from a match." })),
           el("div", { class: "actions" }, btn("Refresh", showReports, "ghost"))),
 
         el("section", { class: "panel" },
           table([
             ["When", (r) => ago(r.time)],
             ["Reporter", (r) => r.displayName ? el("a", { href: `#/players/${r.accountId}`, text: r.displayName }) : (r.accountId || "Anonymous")],
-            ["Type", (r) => chip(r.feedbackType || r.kind || "Feedback", "sky")],
+            ["Type", (r) => chip(r.reason ? `${r.feedbackType || "Player"}: ${r.reason}` : (r.feedbackType || r.kind || "Feedback"), "sky")],
             ["Subject", (r) => el("a", { href: `#/reports/${r.id}`, style: "font-weight:600;", text: r.subject || "(No subject)" })],
             ["Platform", (r) => r.platform || "-"],
             ["Attachments", (r) => r.hasScreenshot ? chip("Screenshot", "good") : (r.attachmentsCount > 0 ? chip(`${r.attachmentsCount} files`) : "-")],

@@ -1,6 +1,9 @@
 import express from "express";
 import { Transform } from "node:stream";
-import { requireAuth } from "../../accounts/auth.js";
+import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
+import { currentBuild } from "../../builds/context.js";
+import { versionOf } from "../../builds/detect.js";
+import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 
 const MAX_REPORT_BYTES = 32 * 1024 * 1024; // 32 MB
@@ -26,6 +29,14 @@ function isRateLimited(accountId) {
   recent.push(now);
   recentReportsByAccount.set(accountId, recent);
   return false;
+}
+
+// A string field of the report as the admin panel will show it: control characters out (line breaks stay in the
+// player's own text), cut to a length.
+function reportText(value, max, multiline = false) {
+  if (typeof value !== "string") return undefined;
+  const text = value.replace(multiline ? /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g : /[\u0000-\u001f\u007f]/g, "").trim().slice(0, max);
+  return text || undefined;
 }
 
 function createByteLimitStream(maxBytes) {
@@ -188,6 +199,69 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
       }, [{ name: file || "log.gz", type: req.headers["content-type"] || "application/x-gzip", buffer }]);
       log("Feedback", `${accountId ?? "someone"} sent the log ${file} (${buffer.length} bytes)`);
     }
+    res.status(204).end();
+  });
+
+  // The match's and the lobby's Report Player (UFeedbackReportPlayerBase, 12.50 0x...27C87C40) goes through
+  // UFortMcpUtils::ReportPlayerToxicity (12.50 0x...2517BCE0): POST to ReportPlayerToxicityUrl, in 12.50's DefaultGame.ini
+  // "/api/game/v2/toxicity/account/`accountId/report/`offenderAccountId", as the reporting player (its own MCP token),
+  // Content-Type application/json, the body an FPlayerToxicityReportRequest (12.50 struct at 0x...2A9B4DB0, UStruct to
+  // JSON so each name starts lower case): reason (an EPlayerReportReasons name, "Harassment"), details (the player's
+  // text), gameSessionId, token (an MD5 the client makes, not kept), creativeIslandSharingLink, creativeIslandGuid,
+  // creativeIslandOwnerAccountId, subGameName, playlistName, reporterPlatform ("Windows"), offenderPlatform, and the
+  // booleans bIsCompetitiveEvent, bBlockUserRequested, bUserMarkedAsKnown. The client reads no body, only whether the
+  // status is a success (0x...2516A930); 🟡 Epic's status isn't recorded, 204 as the feedback form's. 🟡 So aren't its
+  // errors: an offender that is no account answers account_not_found, a report of oneself validation_failed.
+  // 6.00 (0x...1DF8D5C8) and 7.40 (0x...E469CCB8) have ReportPlayerToxicityUrl and `offenderAccountId too; their ini
+  // values and bodies weren't read, so the route is matched by its path for every build and takes whichever fields come.
+  router.post("/fortnite/api/game/v2/toxicity/account/:accountId/report/:offenderAccountId", requireAuth(tokens), requireOwnAccount, (req, res) => {
+    const { accountId, offenderAccountId } = req.params;
+    const reporter = accounts?.get?.(accountId);
+    const offender = /^[0-9a-zA-Z_-]{1,64}$/.test(offenderAccountId) ? accounts?.get?.(offenderAccountId) : null;
+    if (!reporter || !offender) {
+      return sendError(res, 404, "errors.com.epicgames.account.account_not_found",
+        `Sorry, we couldn't find an account for ${offenderAccountId.slice(0, 64)}`, [offenderAccountId.slice(0, 64)]);
+    }
+    if (offender.id === reporter.id) {
+      return sendError(res, 400, "errors.com.epicgames.validation.validation_failed", "A player can't report themselves");
+    }
+    if (isRateLimited(accountId)) {
+      return sendError(res, 429, "errors.com.epicgames.common.throttled", "Too many reports. Please wait before sending another.");
+    }
+
+    // Names read whatever their first letter's case (FJsonObjectConverter's StandardizeCase lowers it).
+    const sent = new Map();
+    if (req.body && typeof req.body === "object" && !Array.isArray(req.body)) {
+      for (const [name, value] of Object.entries(req.body)) sent.set(name.toLowerCase(), value);
+    }
+    const text = (name, max = 128, multiline = false) => reportText(sent.get(name.toLowerCase()), max, multiline);
+    const build = currentBuild();
+
+    reports?.add?.({
+      kind: "toxicity",
+      feedbackType: "Player",
+      subject: `Player: ${offender.displayName}`,
+      body: text("details", 4096, true),
+      accountId,
+      displayName: reporter.displayName,
+      platform: text("reporterPlatform", 32),
+      engineVersion: versionOf(build) ? `${versionOf(build)} (CL-${build})` : undefined,
+      subGameName: text("subGameName", 64),
+      reportedPlayer: offender.displayName,
+      reportedAccountId: offender.id,
+      reportedDisplayName: offender.displayName,
+      reason: text("reason", 64),
+      gameSessionId: text("gameSessionId"),
+      playlistName: text("playlistName"),
+      competitiveEvent: sent.get("biscompetitiveevent") === true || undefined,
+      creativeIslandSharingLink: text("creativeIslandSharingLink"),
+      creativeIslandGuid: text("creativeIslandGuid"),
+      creativeIslandOwnerAccountId: text("creativeIslandOwnerAccountId", 64),
+      reportedPlatform: text("offenderPlatform", 32),
+      blockRequested: sent.get("bblockuserrequested") === true || undefined,
+      markedAsKnown: sent.get("busermarkedasknown") === true || undefined
+    });
+    log("Feedback", `${accountId} reported the player ${offender.id}`);
     res.status(204).end();
   });
 

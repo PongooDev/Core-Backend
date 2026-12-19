@@ -61,6 +61,17 @@ export function createReportStore(dataDir) {
         reportedPlayer: fields.reportedPlayer ? String(fields.reportedPlayer) : undefined,
         reportedAccountId: fields.reportedAccountId ? String(fields.reportedAccountId) : undefined,
         reportedDisplayName: fields.reportedDisplayName ? String(fields.reportedDisplayName) : undefined,
+        // An in-game player report's own fields (services/fortnite/feedback.js, the toxicity route).
+        reason: fields.reason ? String(fields.reason) : undefined,
+        gameSessionId: fields.gameSessionId ? String(fields.gameSessionId) : undefined,
+        playlistName: fields.playlistName ? String(fields.playlistName) : undefined,
+        competitiveEvent: fields.competitiveEvent === true || undefined,
+        creativeIslandSharingLink: fields.creativeIslandSharingLink ? String(fields.creativeIslandSharingLink) : undefined,
+        creativeIslandGuid: fields.creativeIslandGuid ? String(fields.creativeIslandGuid) : undefined,
+        creativeIslandOwnerAccountId: fields.creativeIslandOwnerAccountId ? String(fields.creativeIslandOwnerAccountId) : undefined,
+        reportedPlatform: fields.reportedPlatform ? String(fields.reportedPlatform) : undefined,
+        blockRequested: fields.blockRequested === true || undefined,
+        markedAsKnown: fields.markedAsKnown === true || undefined,
         attachments: savedAttachments
       };
 
@@ -94,6 +105,7 @@ export function createReportStore(dataDir) {
             reportedPlayer: report.reportedPlayer,
             reportedAccountId: report.reportedAccountId,
             reportedDisplayName: report.reportedDisplayName,
+            reason: report.reason,
             attachmentsCount: report.attachments?.length ?? 0,
             hasScreenshot: Boolean(report.attachments?.some((a) => /\.(jpe?g|png|webp)$/i.test(a.name)))
           });
