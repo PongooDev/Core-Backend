@@ -260,6 +260,30 @@ test("a connection without an offline_ttl (builds that send none) keeps its memb
   }
 });
 
+// Core-Backend #575: a restarted game rejoins on a new XMPP address while its old connection (no offline_ttl) still looks
+// connected; the member takes the new connection, or the game says voice chat is active on another device.
+test("a member rejoining on a new connection takes it, and the party hears MEMBER_CONNECTED", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["NewConnCaptain", "NewConnGuest"]);
+    const same = await post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/join`, two.token,
+      { connection: { id: two.jid, meta: {} }, meta: {} });
+    assert.deepEqual(same.body, { status: "JOINED", party_id: party.id });
+    const newJid = `${two.jid}-restarted`;
+    const back = await post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/join`, two.token,
+      { connection: { id: newJid, meta: {} }, meta: {} });
+    assert.deepEqual(back.body, { status: "JOINED", party_id: party.id });
+    const connected = await notification(one.client, "MEMBER_CONNECTED");
+    assert.equal(connected.account_id, two.accountId);
+    const members = (await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members;
+    assert.equal(members.length, 2);
+    assert.deepEqual(members[1].connections.map((connection) => connection.id), [newJid]);
+    for (const client of [one.client, two.client]) client.close();
+  } finally {
+    backend.close();
+  }
+});
+
 test("INVITE_AND_FORMER lets in the invited and former members only", async () => {
   const backend = await startBackend();
   try {

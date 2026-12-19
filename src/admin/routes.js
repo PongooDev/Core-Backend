@@ -1548,6 +1548,7 @@ export function adminRoutes(context) {
       gifting: req.body?.gifting,
       giftingFriendDays: req.body?.giftingFriendDays,
       giftingBattlePass: req.body?.giftingBattlePass,
+      storeCurrency: req.body?.storeCurrency,
       giftingOriginalDates: req.body?.giftingOriginalDates,
       purchaseMode: req.body?.purchaseMode,
       twitchPrimePack: req.body?.twitchPrimePack,
@@ -1726,6 +1727,7 @@ export function adminRoutes(context) {
       // Battle Pass gifting and Original dates (Core-Backend #386), and whether each kind is allowed now on the shown
       // season's builds (store/gifting.js).
       giftingBattlePass: settings?.get?.()?.giftingBattlePass === true,
+      storeCurrency: settings?.get?.()?.storeCurrency ?? "auto",
       giftingOriginalDates: settings?.get?.()?.giftingOriginalDates === true,
       giftingNow: withoutSeasonStartRecording(() => giftingStateOf(s, settings?.get?.() ?? {}, now)),
       purchaseMode: settings?.get?.()?.purchaseMode === "code" ? "code" : "free",

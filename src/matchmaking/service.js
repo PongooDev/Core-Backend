@@ -1033,7 +1033,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const shown = start ? matchStartStatus(member, start.players, start.delaySec) : {};
       if (!member.queued || Object.keys(shown).length) {
         member.queued = true;
-        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, party.size), estimatedWaitSec: estimatedWaitSec(playDelayMs), status: shown }));
+        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, party.size), estimatedWaitSec: (member.etaSec ||= estimatedWaitSec(playDelayMs)), status: shown }));
       }
       member.ws.send(status("SessionAssignment", { matchId }));
       setTimeout(() => {
@@ -1248,7 +1248,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   }
 
   // Queued {queuedPlayers, estimatedWaitSec}: everyone in the queue (queueKey; from 4.5 a custom key's queue only,
-  // queuedPlayersFor), sent again to each of them whenever it changes, and every second while a match forms so the ETA counts down. A party playing in another region hears the
+  // queuedPlayersFor), sent again to each of them whenever it changes, and every second while a match forms (its match start countdown). A party playing in another region hears the
   // queue of the match it joined. A party in a forming match also hears its countdown (#160): the match's players, and
   // how long until its bus leaves, the time until they are sent, their trip to the island (#167) and the warmup after it.
   function announceQueue(key) {
@@ -1257,17 +1257,18 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const queuedPlayers = [...new Map(parties.map((party) => [party.key, party.size])).values()].reduce((sum, size) => sum + size, 0);
     for (const party of parties) {
       const remaining = remainingMs(party);
-      const wait = estimatedWaitSec(remaining);
       const forming = formingOf(party);
       const start = forming ? { players: forming.players, delaySec: Math.ceil(Math.max(0, remaining) / 1000) + bufferAfterSend() + (warmupAfterSend(forming.bucketId) ?? 0) } : null;
       for (const member of [party, ...party.members]) {
         if (member.done || member.ws.closed) continue;
         member.queued = true;
+        // The ETA is an estimate, not a countdown: a ticket's first known one stands for as long as it waits.
+        member.etaSec ||= estimatedWaitSec(remaining);
         const shown = start ? matchStartStatus(member, start.players, start.delaySec) : {};
         // The host's Start Match button while its custom match forms (#186), the match's one host party only; without the
         // key the client collapses it.
         if (forming && canStartMatch(member.ticket) && hostOf(forming) === party) shown["ticket.status.canStartMatch"] = "true";
-        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, queuedPlayers), estimatedWaitSec: wait, status: shown }));
+        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, queuedPlayers), estimatedWaitSec: member.etaSec, status: shown }));
       }
     }
   }

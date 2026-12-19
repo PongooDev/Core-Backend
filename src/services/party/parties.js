@@ -484,9 +484,14 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       changed(party);
       notify(party, "MEMBER_JOINED", joinedNotice(party, member));
     } else {
-      // A member back after a disconnect (above) joins again on its new connection: MEMBER_CONNECTED.
+      // A member back after a disconnect (above) joins again on its new connection: MEMBER_CONNECTED. So does one whose new
+      // connection (a restarted game's new XMPP address) arrives while the old one still looks connected, as on a build that
+      // gives no offline_ttl: kept, the old connection stayed the member's and its game said voice chat was active on
+      // another device (Core-Backend #575).
       const member = memberOf(party, accountId);
-      if (member.connections.some((connection) => connection.disconnected_at)) {
+      const joining = joinInfo?.connection?.id;
+      if (member.connections.some((connection) => connection.disconnected_at)
+        || (typeof joining === "string" && joining && !member.connections.some((connection) => connection.id === joining))) {
         reconnectMember(party, member, newMember(accountId, joinInfo).connections);
       }
     }

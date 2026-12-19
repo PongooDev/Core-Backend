@@ -373,6 +373,11 @@ export const passFulfillmentId = () => {
   return season ? season.battlePassOfferId || (seasonTexts[season.seasonNumber] ?? seasonTexts[2]).passOfferId : null;
 };
 
+// The bundle struck through at what its parts cost apart, the pass and its 25 tiers one by one (950 + 25 x 150 = 4,700, so
+// 2,800 reads "40% OFF", as the 12.41 reporter's Battle Pass screen of the time shows it). Season 12 on: earlier seasons'
+// struck-through price isn't recorded.
+const bundleValue = (seasonNumber, passPrice) => (seasonNumber >= 12 ? passPrice + bundleTiers * tierPrice : 0);
+
 const seasonOffers = () => {
   const season = athenaSeason();
   if (!season) return [];
@@ -403,7 +408,7 @@ const seasonOffers = () => {
     offer({ ...pass, offerId: season.battlePassOfferId || texts.passOfferId, devName: `BR.Season${season.seasonNumber}.BattlePass.01`,
       price: battlePassPrice, regularPrice: Math.max(battlePassPrice, passRegularPrice), ...denied }),
     offer({ ...bundle, offerId: `core_br_season${season.seasonNumber}_battlebundle`, devName: `BR.Season${season.seasonNumber}.BattleBundle.01`,
-      price: bundlePrice, ...bundleDenied }),
+      price: bundlePrice, regularPrice: Math.max(bundlePrice, bundleValue(season.seasonNumber, battlePassPrice)), ...bundleDenied }),
     offer({ offerId: seasonTierOfferId(season), devName: `BR.Season${season.seasonNumber}.SingleTier.01`, battlePass: "tier",
       title: "Battle Pass Level", shortDescription: "Get great rewards now!", description: "Get great rewards now!", price: tierPrice, displayAssetPath: "" })
   ];

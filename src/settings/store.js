@@ -18,6 +18,7 @@ import { defaultSeason4Flags, sanitizeSeason4Flags } from "../events/season4flag
 import { defaultDatedFlags, sanitizeDatedFlags } from "../events/datedflags.js";
 import { defaultStormDestruction, sanitizeStormDestruction } from "../events/stormdestruction.js";
 import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, sanitizePublishAccounts, withLegacyNames } from "../store/creators.js";
+import { storeCurrencyValue } from "../store/regionprices.js";
 import { defaultGiftingFriendDays, giftingFriendDaysValue } from "../store/gifting.js";
 import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
 import { regionPingServers } from "../matchmaking/qos.js";
@@ -287,6 +288,8 @@ const defaults = {
   // Battle Pass gifting (Core-Backend #386), off by default: Epic opened it with Season X. Original dates: each kind only
   // on Epic's dates (store/gifting.js), off by default.
   giftingBattlePass: false,
+  // The currency of the Store tab's real-money prices (store/currency.js): "auto" follows the player's region.
+  storeCurrency: "auto",
   giftingOriginalDates: false,
   // How those offers are paid (Core-Backend #248, services/fortnite/purchase.js): "free", the purchase page's Complete purchase
   // button, or "code", a purchase code (store/purchasecodes.js) the page asks for and the admin panel hands out.
@@ -1085,6 +1088,7 @@ export function createSettingsStore(dataDir) {
       settings.vivoxVoice = loaded.vivoxVoice !== false;
       settings.gifting = loaded.gifting !== false;
       settings.giftingBattlePass = loaded.giftingBattlePass === true;
+      settings.storeCurrency = storeCurrencyValue(loaded.storeCurrency) ?? "auto";
       settings.giftingOriginalDates = loaded.giftingOriginalDates === true;
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
       settings.purchaseMode = loaded.purchaseMode === "code" ? "code" : "free";
@@ -1289,6 +1293,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.vivoxVoice === "boolean") settings.vivoxVoice = partial.vivoxVoice;
       if (typeof partial.gifting === "boolean") settings.gifting = partial.gifting;
       if (typeof partial.giftingBattlePass === "boolean") settings.giftingBattlePass = partial.giftingBattlePass;
+      if (storeCurrencyValue(partial.storeCurrency)) settings.storeCurrency = partial.storeCurrency;
       if (typeof partial.giftingOriginalDates === "boolean") settings.giftingOriginalDates = partial.giftingOriginalDates;
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);
       if (partial.purchaseMode === "free" || partial.purchaseMode === "code") settings.purchaseMode = partial.purchaseMode;
