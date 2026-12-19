@@ -5,20 +5,16 @@ import os from "node:os";
 import path from "node:path";
 import { battlePassOffers } from "../src/battlepass/season2.js";
 import { inBuild } from "../src/builds/context.js";
-import { athenaQuestLogin } from "../src/profiles/athena.js";
-import { openSession } from "../src/profiles/session.js";
-import { createProfileStore } from "../src/profiles/store.js";
 import { agreement } from "../src/services/eulatracking/eula.js";
 import { priceIn, requestCurrency } from "../src/store/regionprices.js";
 import { get, startBackend, userLogin } from "./helpers.js";
 
 const v1241 = "12905909";
-const v1040 = "9380822";
 const request = (query = {}, headers = {}) => ({ query, get: (name) => headers[name.toLowerCase()] });
 
 test("12.41's Battle Bundle is 2,800 struck through from 4,700", () => {
   const bundle = inBuild(v1241, () => battlePassOffers().find((offer) => offer.battlePass === "bundle"));
-  assert.deepEqual([bundle.price, bundle.regularPrice, bundle.shortDescription], [2800, 4700, "Battle pass + 25 levels!"]);
+  assert.deepEqual([bundle.price, bundle.regularPrice, bundle.shortDescription], [2800, 4700, "Battle pass + 25 tiers!"]);
 });
 
 test("Real-money prices follow the player's region, or the host's currency", () => {
@@ -59,21 +55,5 @@ test("The EULA screen is answered, in the game's language or with the host's own
     assert.ok(open.body.body);
   } finally {
     await backend.close();
-  }
-});
-
-test("A Season 12 locker drops the default loading screen", () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-lsid-"));
-  try {
-    const store = createProfileStore(dir);
-    const screens = (build) => inBuild(build, () => {
-      const session = openSession(store, "a1200000000000000000000000000041");
-      athenaQuestLogin(session);
-      return Object.values(session.profile("athena").profile.items).filter((item) => /lsid_defaultbg/i.test(item.templateId)).length;
-    });
-    assert.equal(screens(v1040), 1, "10.40 keeps it");
-    assert.equal(screens(v1241), 0);
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

@@ -224,15 +224,7 @@ export function lockerCosmeticId(templateId) {
 
 // The account's starters; without an account, everyone's and the founders' alike.
 const starterIds = (profile, settings) => [...starters, ...(!profile || ownsSaveTheWorld(profile.accountId, settings) ? founderStarterIds() : [])]
-  .map(cosmeticId).filter(Boolean)
-  .filter((id) => !(dropsDefaultScreen() && sameId(id, defaultScreen)));
-// From 12.00 (CL-11556442) a locker holds no default loading screen: LSID_DefaultBG showed there as an Uncommon picture of
-// the Chapter 2 island that Epic's lockers didn't have (the 12.41 reporter's). Earlier builds keep theirs.
-const noDefaultScreenBuild = 11556442;
-const defaultScreen = "AthenaLoadingScreen:lsid_defaultbg";
-const dropsDefaultScreen = () => Number(currentBuild()) >= noDefaultScreenBuild;
-const heldDefaultScreen = (profile) => (dropsDefaultScreen()
-  ? Object.keys(profile.items).filter((itemId) => sameId(profile.items[itemId].templateId, defaultScreen)) : []);
+  .map(cosmeticId).filter(Boolean);
 const sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
 const migrated = (profile, name) => (profile.coreMigrations ?? []).includes(name);
 
@@ -379,12 +371,12 @@ function settlePonyUp(session) {
 }
 
 export function athenaNeedsSetUp(profile, settings = {}) {
-  return !migrated(profile, "athenaLocker") || heldDefaultScreen(profile).length > 0 || ponyUpNeedsSettling(profile) || missing(profile, starterIds(profile, settings)).length > 0
+  return !migrated(profile, "athenaLocker") || ponyUpNeedsSettling(profile) || missing(profile, starterIds(profile, settings)).length > 0
     || missingSplitBackpacks(profile).length > 0
     || missing(profile, twitchPrimeCosmetics(settings)).length > 0
     || missing(profile, creatorPackCosmetics(profile, settings)).length > 0
     || missing(profile, earnedCosmetics(profile, settings)).length > 0
-    || (settings.giveAllCosmetics ? missing(profile, lockerCosmetics()).some((id) => !(dropsDefaultScreen() && sameId(id, defaultScreen))) : blanket(profile).length > 0)
+    || (settings.giveAllCosmetics ? missing(profile, lockerCosmetics()).length > 0 : blanket(profile).length > 0)
     || emptyDefaultSlots(profile).length > 0 || heldNonLockerItems(profile).length > 0
     || seasonNeedsSwitch(profile) || danceSlotsNeedSettling(profile) || randomSlotsNeedSettling(profile) || heldGiftBoxes(profile).length > 0
     || itemsMissingVariants(profile).length > 0 || missingVariantTokens(profile, givenVariantTokens(profile)).length > 0
@@ -525,12 +517,11 @@ export function setUpAthena(session) {
   for (const templateId of missing(profile, starterIds(profile, settings))) addCosmetic(tracker, templateId, true);
   for (const templateId of earnedCosmetics(profile, settings)) grantCosmetic(session, templateId);
   for (const itemId of heldNonLockerItems(profile)) removeNonLockerItem(tracker, itemId);
-  for (const itemId of heldDefaultScreen(profile)) removeCosmetic(tracker, itemId);
   for (const templateId of missingSplitBackpacks(profile)) grantCosmetic(session, templateId);
   for (const templateId of twitchPrimeCosmetics(settings)) grantCosmetic(session, templateId);
   for (const templateId of creatorPackCosmetics(profile, settings)) grantCosmetic(session, templateId);
   if (settings.giveAllCosmetics) {
-    const given = missing(profile, lockerCosmetics()).filter((id) => !(dropsDefaultScreen() && sameId(id, defaultScreen)));
+    const given = missing(profile, lockerCosmetics());
     for (const templateId of given) addCosmetic(tracker, templateId, true);
     profile.coreBlanketCosmetics = [...blanket(profile), ...given];
   } else if (blanket(profile).length) {

@@ -388,7 +388,7 @@ const seasonOffers = () => {
   const offer = (fields) => ({ currencyType: "MtxCurrency", currencySubType: "", itemGrants: [], storefront: season.storefront, ...fields });
   const freeToken = seasonFreeToken();
   const pass = { battlePass: "pass", title: "Battle Pass", shortDescription: name, description: texts.pass, displayAssetPath: asset("BattlePass") };
-  const bundle = { battlePass: "bundle", title: "Battle Bundle", shortDescription: `Battle pass + ${bundleTiers} ${season.seasonNumber >= 12 ? "levels" : "tiers"}!`, description: texts.bundle,
+  const bundle = { battlePass: "bundle", title: "Battle Bundle", shortDescription: `Battle pass + ${bundleTiers} tiers!`, description: texts.bundle,
     displayAssetPath: asset(texts.bundleAsset) };
   const requiring = (requirementType) => ({ requirements: [{ requirementType, requiredId: freeToken, minQuantity: 1 }] });
   // The bundle is the pass with tiers: a holder of the pass is denied it.
