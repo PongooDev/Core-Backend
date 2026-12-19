@@ -45,6 +45,14 @@ const pin = "/Game/Environments/WorldMap/Blueprints/WM_PinHoliday.WM_PinHoliday_
 const image = "/Game/UI/Frontend/Campaign/Textures/T-EventButton-Frostnite.T-EventButton-Frostnite";
 const difficultyTable = "/Game/Balance/DataTables/GameDifficultyGrowthBounds.GameDifficultyGrowthBounds";
 
+// What opens the 2018 theater (Core-Backend #578): 7.40's (CL-5046157) own Quests page refuses its Frostnite button on a
+// new account with "Activity will unlock upon completion of the quest: Homebase Storm Shield Defense 3." (OutpostQuest_T1_L3;
+// the text and its quest are the client's assets', not its exe's), while the map's TheaterSelect only reads the theater's
+// RuntimeInfo.Requirements.QuestDefinition (world/theaters.js), which Core's layout left empty, so the theater was open
+// there. The theater asks for the same quest, as Challenge the Horde's (world/horde.js). 🟡 7.10 to 7.30 get it as the same
+// event's theater (their button isn't checked); 11.30's Frostnite of 2019 keeps none: its client's gate isn't recorded.
+const theaterGate = "outpostquest_t1_l3";
+
 // The band of a Theater_Endless_<band>_Zone<n> row, and the quest that opens it.
 const bandGates = { Start: null, Normal: "stonewoodquest_launchrocket_d5", Hard: "plankertonquest_launchrocket_d5",
   Nightmare: "cannyvalleyquest_launchrocket_d5", Endgame: "outpostquest_t4_l10" };
@@ -147,6 +155,7 @@ export function frostniteTheater(now = new Date()) {
   const made = layout();
   if (!made) return null;
   const theater = structuredClone({ data: made.data, fixedMissions: made.fixedMissions });
+  if (!in2019) theater.data.runtimeInfo.requirements = withQuest(theaterGate);
   const [weeks, list, weekNow] = in2019 ? [made.weeks2019, frostnite2019Weeks, frostnite2019WeekNow] : [made.weeks, frostniteWeeks, frostniteWeekNow];
   const week = weekNow(now, (name) => Boolean(weeks[list.find((candidate) => candidate.generator === name)?.week]));
   return week ? withWeek(theater, structuredClone(weeks[week.week])) : theater;

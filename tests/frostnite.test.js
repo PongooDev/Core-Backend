@@ -23,6 +23,7 @@ import { frostniteGenerator, frostniteId, frostniteTag, frostniteZoneTheme } fro
 const v710 = "4667333";
 const v700 = "4629139";
 const v720 = "4727874";
+const v740 = "5046157";
 // Season 7's replay from a fixed first day, so that a date is a day of the season (6 December 2018 is day 1).
 const withSeason7 = (start, run) => {
   configureEvents({ mode: "auto", seasonStarts: { 7: start } });
@@ -69,6 +70,11 @@ test("its theater: Stat.Theater.Endless, a zone a difficulty with its Frostnite 
   assert.match(gates[1], /StonewoodQuest_LaunchRocket_D5/);
   assert.match(gates[4], /PlankertonQuest_LaunchRocket_D5/);
   assert.match(gates[6], /CannyValleyQuest_LaunchRocket_D5/);
+  // The theater itself opens with Storm Shield Defense 3, what 7.40's Quests page says of its Frostnite button (#578).
+  assert.equal(theater.runtimeInfo.requirements.questDefinition, "/Game/Quests/Outpost/OutpostQuest_T1_L3.OutpostQuest_T1_L3");
+  assert.equal(theater.runtimeInfo.theaterVisibilityRequirements.questDefinition, undefined, "locked, not hidden");
+  inBuild(v740, () => assert.equal(frostniteOf(worldInfo(beforeWeeks)).theater.runtimeInfo.requirements.questDefinition,
+    "/Game/Quests/Outpost/OutpostQuest_T1_L3.OutpostQuest_T1_L3"));
   assert.equal(alerts.length, 0, "no mission alerts on Frostnite");
   // A mission is found again for its world/validate and its rewards.
   assert.equal(findMission(missions[2].missionGuid, beforeWeeks).theaterId, frostniteId);

@@ -316,6 +316,8 @@ test("Frostnite 2019: its quests at quest login, its theater with Frosty Turf fr
     assert.equal(challenges("2019-12-18T12:00:00Z").length, 0);
     assert.ok(challenges("2019-12-20T12:00:00Z").length > 0);
     assert.ok(challenges("2019-12-20T12:00:00Z").every(({ displayName }) => displayName.includes("Frosty Turf")));
+    // 2018's theater gate (Storm Shield Defense 3, Core-Backend #578) is 7.x's: 11.30's own isn't recorded.
+    assert.equal(theaterOf(worldInfo(at("2019-12-20T12:00:00Z")), frostniteId).runtimeInfo?.requirements?.questDefinition, undefined);
     assert.ok(!isEndedEventQuest("s11_holdfastquest_d1_burner"));
   }));
   onReplay("2019-12-11T12:00:00Z", () => inBuild(v1130, () => {
