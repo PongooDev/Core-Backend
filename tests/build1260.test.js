@@ -19,6 +19,7 @@ import { lteStormTheAgency, stormTheAgencyFlagsNow, stormTheAgencyStates } from 
 import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin } from "../src/profiles/athena.js";
+import { contentPage } from "../src/services/content/pages.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { configureItemShop } from "../src/store/itemshop.js";
@@ -158,6 +159,16 @@ test("12.60's Operation: Infiltration: the asset's id and teams, on by default, 
     assert.equal(ltmOn("operationPayload", v1260, dated, at("2020-05-21T12:00:00Z")), false, "Infiltration takes Payload's place on 12.60");
     assert.equal(ltmOn("operationPayload", v1250, dated, at("2020-05-21T12:00:00Z")), true, "12.50 keeps Payload");
   });
+});
+
+test("12.60's Operation: Infiltration card has Epic's tile; 12.50's Playlist_Infiltration (Grotto) has none", () => {
+  const imageOn = (build, name) => contentPage(undefined, undefined, build).playlistinformation.playlist_info.playlists
+    .find(({ playlist_name: playlistName }) => playlistName === name)?.image;
+  assert.match(imageOn(v1260, "Playlist_Infiltration"), /\/12BR_Infiltration_PlaylistTile-1024x512-795e414e6a7e6b050d19c3ef3f226ae0ece00875\.jpg$/);
+  assert.equal(imageOn(v1250, "Playlist_Infiltration"), undefined, "12.50's page had no Infiltration");
+  // 12.50's tiles carry on.
+  assert.match(imageOn(v1260, "Playlist_Papaya"), /\/EN_12PR_In-Game_Launch_ModeTile-1024x512-/);
+  assert.match(imageOn(v1260, "Playlist_Uranium_P"), /\/12BR_Payload_PlaylistTile_1024x512-1024x512-/);
 });
 
 test("a 12.60 client's timeline serves GalPromo since 12.60's day", async () => {

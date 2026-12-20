@@ -577,13 +577,23 @@ const playlistTextsFrom1250 = {
       "perfect your skydive, and get up close and connect with some of your favorite artists. Hop on the party bus and enjoy the ride."
   }
 };
+// 12.60's (CL-13315662) Operation: Infiltration: the same Season 12 page gives Playlist_Infiltration the tile
+// playlistinformation/v12/12BR_Infiltration_PlaylistTile (-795e414e...), violator "", no texts (the tile shows the asset's own
+// name and description). Fetched from Epic's CDN 2026-12-20 (owner's OK): 200, image/jpeg, 1024x512, 112,707 bytes, the hash in
+// its name the file's SHA-1. 12.60's page only: 12.50's own Playlist_Infiltration is the unfinished Operation: Grotto (events/ltms.js),
+// which Epic's page of that build's days didn't name.
+const playlistImages1260Build = 13315662;
+const epicPlaylistImagesFrom1260 = {
+  Playlist_Infiltration: `${tiles}/12BR_Infiltration_PlaylistTile-1024x512-795e414e6a7e6b050d19c3ef3f226ae0ece00875.jpg`
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1250Build ? epicPlaylistImagesFrom1250[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1260Build ? epicPlaylistImagesFrom1260[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1250Build ? epicPlaylistImagesFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
