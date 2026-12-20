@@ -16,7 +16,15 @@ try {
   process.exit(2);
 }
 
-const server = await createServer({ ...config, env: process.env });
+let server;
+try {
+  server = await createServer({ ...config, env: process.env });
+} catch (error) {
+  // Node's own exit for a throw here is 1 too; this says what it was on one line a launcher can show (Core-Launcher #34).
+  log("Core", `Couldn't start: ${error.message}`);
+  console.error(error.stack?.split("\n").slice(1).join("\n") ?? "");
+  process.exit(1);
+}
 const { network } = server;
 
 let port;

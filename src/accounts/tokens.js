@@ -1,7 +1,8 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { readJson, writeJson } from "../json-file.js";
+import { DamagedJsonError, readJson, writeJson } from "../json-file.js";
+import { log } from "../log.js";
 
 const accessLifetime = 8 * 60 * 60;
 const refreshLifetime = 24 * 60 * 60;
@@ -18,7 +19,14 @@ export function createTokenStore(dataDir) {
   const refresh = new Map();
 
   if (file && fs.existsSync(file)) {
-    const saved = readJson(file);
+    // Only keeps games logged in across a restart, so a damaged file (Core-Launcher #34) costs a login, not the start.
+    let saved = {};
+    try {
+      saved = readJson(file);
+    } catch (error) {
+      if (!(error instanceof DamagedJsonError)) throw error;
+      log("Core", `Ignoring ${file}: ${error.reason}; games logged in before this start log in again`);
+    }
     const now = Date.now();
     for (const session of saved.access ?? []) if (session.expiresAt > now) access.set(session.token, session);
     for (const entry of saved.refresh ?? []) if (entry.expiresAt > now) refresh.set(entry.token, entry);

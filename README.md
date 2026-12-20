@@ -478,7 +478,8 @@ Example:
 ```
 
 From a launcher: `node src/main.js --port 5595 --data <folder>`. It never prompts, prints `Listening on port <n>` when
-ready, exits with code 1 if the port is taken and 2 for bad options, and shuts down cleanly on Ctrl+C or SIGTERM.
+ready, exits with code 1 if it can't start (the port is taken, or a data file can't be read: its last `[Core]` line
+says which) and 2 for bad options, and shuts down cleanly on Ctrl+C or SIGTERM.
 
 Requests the backend doesn't handle yet are saved to `data/logs/unknown/<CL>.jsonl`, one file per Fortnite build.
 

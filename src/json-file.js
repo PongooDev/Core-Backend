@@ -3,8 +3,24 @@ import path from "node:path";
 
 const isPretty = process.env.NODE_ENV === "development" || process.env.CORE_PRETTY_JSON === "true";
 
+// A file that doesn't parse says which one it is (Core-Launcher #34): writeJson's rename survives a crash or power cut, but
+// the data written just before it may not, which leaves an empty or zeroed file that stops the backend at start.
+export class DamagedJsonError extends Error {
+  constructor(file, reason, cause) {
+    super(`${file} is damaged and can't be read (${reason}). This can happen after a crash or power cut: put it back from a backup (the data folder's backups folder) or delete it`, { cause });
+    this.file = file;
+    this.reason = reason;
+  }
+}
+
 export function readJson(file) {
-  return JSON.parse(fs.readFileSync(file, "utf8"));
+  const text = fs.readFileSync(file, "utf8");
+  try {
+    return JSON.parse(text);
+  } catch (error) {
+    // A zeroed file's parse error quotes the zero bytes, which a launcher's window can't show.
+    throw new DamagedJsonError(file, /^[\s\0]*$/.test(text) ? "it is empty" : error.message.replace(/[\u0000-\u001f]/g, "?"), error);
+  }
 }
 
 export function writeJson(file, value) {
