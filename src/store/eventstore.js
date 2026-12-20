@@ -376,11 +376,30 @@ const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic
 // 12.21 (CL-12353830; Update v12.20's notes, mein-mmo.de's copy): the new sniper "Ausfeger" (Schematic:SID_Sniper_Fleming_SR_Ore_T01,
 // new in 12.21's data beside Gold Knox's mission chain) "vom 19. März, 1:00 Uhr bis zum 26. März, 1:00 Uhr" in the Weekly Store: 19 to
 // 26 March 00:00 UTC on Season 12's replay; 🟡 one, at a legendary schematic's 1,680 Gold. Its weeks keep 12.10's bow before it.
+// Epic's own Homebase Status Reports (fortnite.com/news/save-the-worlds-newest-update-<date>) give the season's weeks in full; their
+// "7PM ET" (winter) and "8PM ET" (from 8 March) are both the stores' 00:00 UTC turn:
+// - 12.00 (CL-11556442): the 2.20 and 2.26 reports name no Weekly Store item, so its weeks are empty.
+// - 12.10: the 3.3 report's "Cloudburst Bow ... Available from the Weekly Store Store starting March 4 at 7PM ET until March 11 at
+//   7PM ET" (the bow above), then the 3.11 report's "The Instigator ... Available from the Weekly Store starting March 11 at 8PM ET
+//   until March 18 at 8PM ET" (Schematic:SID_Sniper_Fleming_Bow_SR_Ore_T01, "The Instigator" in its WID, new in 12.10's data):
+//   12 to 19 March.
+// - 12.21: the 3.17 report's "The Cleaner ... Available from the Weekly Store starting March 18 at 8PM ET until March 25 at 8PM ET"
+//   (the Ausfeger above), then its v12.20 Content Update's "Potshot ... Available from the Weekly Store starting March 25 at 8PM ET
+//   until April 1 at 8PM ET" (Schematic:SID_Explosive_Fleming_SR_Ore_T01, "The Potshot", new in 12.21's data): 26 March to 2 April.
+// - 12.30 (both CLs): the 3.31 report's "Knightfire ... Available from the Weekly Store starting April 1 at 8PM ET until April 8 at
+//   8PM ET" (Schematic:SID_Sniper_Medieval_Bow_SR_Ore_T01, new in 12.30's data): 2 to 9 April. The reports from 4.15 to 6.5 name no
+//   Weekly Store item, so 12.30's to 12.60's weeks are empty after it.
+// 🟡 one each, at a legendary schematic's 1,680 Gold (no report gives a price).
+const weeks1210 = [{ from: "2020-03-19T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-12T00:00:00.000Z", "sniper_fleming_bow"),
+  weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"), { from: null, items: [] }];
+const weeks1221 = [{ from: "2020-04-02T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-26T00:00:00.000Z", "explosive_fleming"),
+  weaponWeek1110("2020-03-19T00:00:00.000Z", "sniper_fleming"), ...weeks1210.slice(1)];
 const weeklyFeaturedByBuild = [
-  { firstBuild: 12353830, season: 12, weeks: [{ from: "2020-03-26T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-19T00:00:00.000Z", "sniper_fleming"),
-    { from: "2020-03-12T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"), { from: null, items: [] }] },
-  { firstBuild: 11883027, season: 12, weeks: [{ from: "2020-03-12T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"),
-    { from: null, items: [] }] },
+  { firstBuild: 12493283, season: 12, weeks: [{ from: "2020-04-09T00:00:00.000Z", items: [] },
+    weaponWeek1110("2020-04-02T00:00:00.000Z", "sniper_medieval_bow"), ...weeks1221.slice(1)] },
+  { firstBuild: 12353830, season: 12, weeks: weeks1221 },
+  { firstBuild: 11883027, season: 12, weeks: weeks1210 },
+  { firstBuild: 11556442, season: 12, weeks: [{ from: null, items: [] }] },
   { firstBuild: 10708866, season: 11, weeks: [{ from: "2019-12-19T00:00:00.000Z", items: [] }, weaponWeek1110("2019-12-12T00:00:00.000Z", "launcher_grenade_winter"),
     { from: null, items: [] }] },
   { firstBuild: 10297577, season: 11, weeks: [{ from: "2019-11-28T00:00:00.000Z", items: [] }, weaponWeek1110(null, "pistol_singleburst_blackmetal")] },
@@ -779,26 +798,82 @@ const season11Items = (now) => season11EventItems.filter(({ templateId, fromBuil
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, from, ...item }) => item);
 export const season11StoreEnd = "2020-02-20T00:00:00.000Z";
 const season11Now = () => storeEventNow() === lobbySeason11;
-// 12.10's (CL-11883027) Chapter 2 Season 2 store, all season long (its lobby's event, LobbySeason12), each item in its own window on
-// Season 12's replay. Update v12.10's Save the World notes (Epic's weren't readable here; mein-mmo.de's copy of them): the returning
-// Battle Hound Jonesy "vom 7. März, 1:00 Uhr bis zum 4. April, 1:00 Uhr im Event-Shop" CET (Hero:HID_Commando_013_StPatricks_M_SR_T01,
-// in 12.10's data): from 7 March to 4 April 00:00 UTC (Epic's 7 PM ET). Its Cloudbreaker bow is the Weekly Store's
-// (weeklyFeaturedByBuild). 🟡 The notes give no price and 12.10's paks carry no catalog (no FortCatalog or price data, only the store's
-// widgets): a legendary hero's 2,800 Gold, one. 12.00's store
-// stays as it was (Season 11's, LobbySeason11): its notes aren't checked here. Its trackers are Season12.* (Core's name); its
-// items count down to the season's end, 17 June 2020 (its replay's 118 days), on Season 12's replay.
-const season12StoreBuild = 11883027;
+// 12.00's (CL-11556442) Chapter 2 Season 2 store, all season long (its lobby's event, LobbySeason12), each item in its own window on
+// Season 12's replay, from Epic's own Homebase Status Reports (https://www.fortnite.com/news/save-the-worlds-newest-update-<date>).
+// Their "7PM ET" (before 8 March) and "8PM ET" (after) are both the stores' 00:00 UTC turn. Each item comes with the first build
+// whose report names it (an item of a later build's report isn't on an earlier build); every template is in that build's data.
+// - 20 to 22 February: nothing. The 2.20 report (12.00's) puts its first items on sale on 21 February at 7 PM ET; Season 11's
+//   items end with Season 11's store (season11StoreEnd, 20 February: Update v11.50's Love Ranger Jonesy and Heartbreaker "until
+//   February 20 at 4AM ET"), and no report keeps Season 11's other heroes on sale, so 12.00 no longer sells Season 11's list.
+// - 12.00, 2.20 report: "Dashing Hawk ... Available from the Event Store starting February 21 at 7PM ET until April 3 at 7PM ET"
+//   (Hero:HID_Commando_035_Caped_Valentine_SR_T01) and "Love Song Bow ... Available from the Event Store starting February 21 at 7PM
+//   ET until April 3 at 7PM ET" (Schematic:SID_Sniper_Valentine_Bow_SR_Ore_T01, "Love Song"): 22 February to 4 April.
+// - 12.00, 2.26 report: "Lynx Kassandra ... Available from the Event Store starting February 28 at 7PM ET until April 3 at 7PM ET"
+//   (Hero:HID_Ninja_023_SR_T01, Mythic) and Fallen Love Ranger, the same days (Hero:HID_Commando_026_SR_T01): 29 February to 4 April.
+// - 12.10, 3.3 report: "Battle Hound Jonesy ... Available from the Event Store starting March 6 at 7PM ET until April 3 at 7PM ET"
+//   (Hero:HID_Commando_013_StPatricks_M_SR_T01; mein-mmo.de's copy of Update v12.10 gives the same): 7 March to 4 April.
+// - 12.10, 3.11 report: "Staredown Southie ... Available from the Event Store starting March 13 at 8PM ET until April 3 at 8PM ET"
+//   (Hero:HID_Outlander_013_StPatricks_SR_T01): 14 March to 4 April.
+// - 12.21, 3.17 report (Update v12.20's): "Four Leaf Wildcat ... Available from the Event Store starting March 20 at 8PM ET until
+//   April 3 at 8PM ET" (Hero:HID_Commando_013_StPatricks_F_V1_SR_T01): 21 March to 4 April; its v12.20 Content Update's "Highland
+//   Warrior Wildcat ... Available from the Event Store starting March 27 at 8PM ET until April 3 at 8PM ET"
+//   (Hero:HID_Commando_013_StPatricks_F_V2_SR_T01): 28 March to 4 April.
+// - 12.30 (both CLs), 3.31 report: "Miss Bunny Penny ... Available from the Event Store starting April 3 at 8PM ET until June 19"
+//   (Hero:HID_Constructor_PlasmaDamage_Easter_SR_T01): from 4 April; its 12.30 Content Update's Rabbit Raider Jonesy
+//   (Hero:HID_Commando_011_M_Easter_SR_T01) and Cottontail Eagle Eye (Hero:HID_Outlander_026_BunnyOutlander_SR_T01), each "Available
+//   from the Event Store starting April 10 at 8PM ET until June 19": from 11 April.
+// - 12.40, 4.15 report: "Dashing Hare Ken returns! ... Available from the event store starting April 17 at 8pm ET"
+//   (Hero:HID_Ninja_027_BunnyNinja_SR_T01) and the "Easter Egg Launcher ... Available from the event store starting April 17 at 8pm
+//   ET" (Schematic:SID_Launcher_Grenade_Easter_SR_Ore_T01): from 18 April. 12.41, the same report's 12.41 Content Update: "Bunny
+//   Brawler Luna ... Available from the event store starting April 24 at 8pm ET" (Hero:HID_Commando_028_BunnyBrawler_SR_T01): from 25
+//   April.
+// - 12.50, 4.29 report: "Blakebeard the Blackhearted: the Pirate Constructor! ... Available from the event store starting May 1 at
+//   8pm ET" (Hero:HID_Constructor_025_ProgressivePirateConstructor_SR_T01, Mythic; the wiki's Llama Shop is wrong) and "The Powder
+//   Keg ... Available from the event store starting May 1 at 8pm ET" (Schematic:SID_Sniper_Flintlock_Bow_SR_Ore_T01, new in 12.50's
+//   data): from 2 May; its 12.50 Content Update's "Buccaneer Ramirez ... Available from the event store starting May 8 at 8pm ET"
+//   (Hero:HID_Commando_040_Pirate_BR_SR_T01, new in 12.50's data): from 9 May. 5.12 report, 12.50 Content Update 2: "Hybrid, Dragon
+//   Slashes into the Event Store! ... Available from the event store starting May 15 at 8pm ET until June 19 at 8pm ET"
+//   (Hero:HID_Ninja_026_RedDragonNinja_SR_T01): 16 May on.
+// - 12.60, 5.12 report: "Sea Wolf Jonesy ... Available from the event store starting May 22 at 8pm ET until June 19 at 8pm ET"
+//   (Hero:HID_Commando_041_Pirate_02_BR_SR_T01, new in 12.60's data) and "The Bundlebuss Returns! ... Available from the event store
+//   starting May 22 at 8pm ET until June 19 at 8pm ET" (Schematic:SID_Assault_Flintlock_SR_Ore_T01): 23 May on; its v12.60 Content
+//   Update's "Freebooter Ken ... Available from the Event Store starting May 29 at 8PM ET until June 19 at 8PM ET"
+//   (Hero:HID_Ninja_038_Male_Ninja_Pirate_SR_T01, new in 12.60's data): 30 May on.
+// - Not served: the 6.5 report's Diecast Jonesy, Chromium Ramirez (from 5 June) and the Bowler (from 12 June) are Update v12.61's,
+//   a build Core doesn't run, so 12.60 doesn't sell them.
+// Everything sold "until June 19" runs to the store's end, the season's (17 June, before it). 🟡 The reports give no end for the
+// 4.15 and 4.29 reports' items (Dashing Hare Ken, the Easter Egg Launcher, Bunny Brawler Luna, Blakebeard, the Powder Keg, Buccaneer
+// Ramirez): Core keeps them to the store's end, as every other item of the season from April on. 🟡 No report gives a price, and the
+// paks carry no catalog: a legendary hero's 2,800 Gold, a Mythic one's 3,200, a legendary schematic's 1,680; one each. Its trackers
+// are Season12.* (Core's name); its items count down to the season's end, 17 June 2020 (its replay's 118 days), on Season 12's replay.
+const season12StoreBuild = 11556442;
+const s12Item = (templateId, price, from, until, fromBuild) => ({ templateId, price, limit: 1, from, until, fromBuild });
 export const season12EventItems = [
-  { templateId: "Hero:hid_commando_013_stpatricks_m_sr_t01", price: 2800, limit: 1, from: "2020-03-07T00:00:00.000Z", until: "2020-04-04T00:00:00.000Z" },
-  // 12.21 (CL-12353830; Update v12.20's notes, mein-mmo.de's copy): the returning "Glücksklee-Wildcat" (Four Leaf Wildcat,
-  // Hero:HID_Commando_013_StPatricks_F_V1_SR_T01) "vom 21. März, 1:00 Uhr bis zum 4. April, 2:00 Uhr" in the Event Store: 21 March
-  // 00:00 UTC to 4 April 00:00 UTC; 🟡 a legendary hero's 2,800 Gold, one.
-  { templateId: "Hero:hid_commando_013_stpatricks_f_v1_sr_t01", price: 2800, limit: 1, from: "2020-03-21T00:00:00.000Z", until: "2020-04-04T00:00:00.000Z",
-    fromBuild: 12353830 }];
+  s12Item("Hero:hid_commando_035_caped_valentine_sr_t01", 2800, "2020-02-22T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 11556442),
+  s12Item("Schematic:sid_sniper_valentine_bow_sr_ore_t01", 1680, "2020-02-22T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 11556442),
+  s12Item("Hero:hid_ninja_023_sr_t01", 3200, "2020-02-29T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 11556442),
+  s12Item("Hero:hid_commando_026_sr_t01", 2800, "2020-02-29T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 11556442),
+  s12Item("Hero:hid_commando_013_stpatricks_m_sr_t01", 2800, "2020-03-07T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 11883027),
+  s12Item("Hero:hid_outlander_013_stpatricks_sr_t01", 2800, "2020-03-14T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 11883027),
+  s12Item("Hero:hid_commando_013_stpatricks_f_v1_sr_t01", 2800, "2020-03-21T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 12353830),
+  s12Item("Hero:hid_commando_013_stpatricks_f_v2_sr_t01", 2800, "2020-03-28T00:00:00.000Z", "2020-04-04T00:00:00.000Z", 12353830),
+  s12Item("Hero:hid_constructor_plasmadamage_easter_sr_t01", 2800, "2020-04-04T00:00:00.000Z", null, 12493283),
+  s12Item("Hero:hid_commando_011_m_easter_sr_t01", 2800, "2020-04-11T00:00:00.000Z", null, 12493283),
+  s12Item("Hero:hid_outlander_026_bunnyoutlander_sr_t01", 2800, "2020-04-11T00:00:00.000Z", null, 12493283),
+  s12Item("Hero:hid_ninja_027_bunnyninja_sr_t01", 2800, "2020-04-18T00:00:00.000Z", null, 12837456),
+  s12Item("Schematic:sid_launcher_grenade_easter_sr_ore_t01", 1680, "2020-04-18T00:00:00.000Z", null, 12837456),
+  s12Item("Hero:hid_commando_028_bunnybrawler_sr_t01", 2800, "2020-04-25T00:00:00.000Z", null, 12905909),
+  s12Item("Hero:hid_constructor_025_progressivepirateconstructor_sr_t01", 3200, "2020-05-02T00:00:00.000Z", null, 13137020),
+  s12Item("Schematic:sid_sniper_flintlock_bow_sr_ore_t01", 1680, "2020-05-02T00:00:00.000Z", null, 13137020),
+  s12Item("Hero:hid_commando_040_pirate_br_sr_t01", 2800, "2020-05-09T00:00:00.000Z", null, 13137020),
+  s12Item("Hero:hid_ninja_026_reddragonninja_sr_t01", 2800, "2020-05-16T00:00:00.000Z", null, 13137020),
+  s12Item("Hero:hid_commando_041_pirate_02_br_sr_t01", 2800, "2020-05-23T00:00:00.000Z", null, 13315662),
+  s12Item("Schematic:sid_assault_flintlock_sr_ore_t01", 1680, "2020-05-23T00:00:00.000Z", null, 13315662),
+  s12Item("Hero:hid_ninja_038_male_ninja_pirate_sr_t01", 2800, "2020-05-30T00:00:00.000Z", null, 13315662)];
 const season12Items = (now) => {
   const moment = seasonMoment(now, null, 12).getTime();
-  return season12EventItems.filter(({ templateId, from, until, fromBuild }) => moment >= Date.parse(from) && moment < Date.parse(until)
-    && (!fromBuild || Number(currentBuild()) >= fromBuild)
+  return season12EventItems.filter(({ templateId, from, until, fromBuild }) => moment >= Date.parse(from) && !(until && moment >= Date.parse(until))
+    && Number(currentBuild()) >= fromBuild
     && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, until, fromBuild, ...item }) => item);
 };
 export const season12StoreEnd = "2020-06-17T00:00:00.000Z";

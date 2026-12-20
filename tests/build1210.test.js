@@ -92,7 +92,7 @@ test("12.10's Contract Giller Challenges: given to Contract Giller's owners only
   });
 });
 
-test("Save the World's stores on 12.10: the Cloudbreaker in the Weekly Store from 5 to 12 March, Battle Hound Jonesy in the Event Store from 7 March to 4 April", () => {
+test("Save the World's stores on 12.10: the Cloudbreaker (5 to 12 March) and the Instigator (12 to 19 March) in the Weekly Store, Battle Hound Jonesy and Staredown Southie in the Event Store to 4 April", () => {
   const offered = (build, iso, storefronts = [eventStorefront, weeklyStorefront]) => {
     configureEvents({ mode: "auto", seasonStarts: { 12: "2020-02-20" } });
     try {
@@ -111,10 +111,47 @@ test("Save the World's stores on 12.10: the Cloudbreaker in the Weekly Store fro
   assert.ok(!offered(v1210, "2020-03-12T12:00:00Z").includes(bow));
   assert.ok(offered(v1210, "2020-04-03T12:00:00Z").includes(jonesy));
   assert.ok(!offered(v1210, "2020-04-04T12:00:00Z").includes(jonesy));
-  assert.ok(!offered(v1200, "2020-03-08T12:00:00Z").includes(jonesy), "12.00's store is as it was");
+  assert.ok(!offered(v1200, "2020-03-08T12:00:00Z").includes(jonesy), "12.00's store doesn't get 12.10's hero");
   assert.ok(offered(v1210, "2020-03-06T12:00:00Z", [weeklyStorefront]).includes(bow), "the bow is the Weekly Store's");
   assert.ok(!offered(v1210, "2020-03-06T12:00:00Z", [eventStorefront]).includes(bow));
   assert.ok(offered(v1210, "2020-03-08T12:00:00Z", [eventStorefront]).includes(jonesy), "the hero is the Event Store's");
+  const southie = "hero:hid_outlander_013_stpatricks_sr_t01";
+  const instigator = "schematic:sid_sniper_fleming_bow_sr_ore_t01";
+  assert.ok(!offered(v1210, "2020-03-13T12:00:00Z").includes(southie));
+  assert.ok(offered(v1210, "2020-03-14T12:00:00Z", [eventStorefront]).includes(southie), "the 3.11 report's Staredown Southie");
+  assert.ok(offered(v1210, "2020-04-03T12:00:00Z").includes(southie));
+  assert.ok(!offered(v1210, "2020-04-04T12:00:00Z").includes(southie));
+  assert.ok(!offered(v1200, "2020-03-14T12:00:00Z").includes(southie));
+  assert.ok(!offered(v1210, "2020-03-11T12:00:00Z").includes(instigator));
+  assert.ok(offered(v1210, "2020-03-12T12:00:00Z", [weeklyStorefront]).includes(instigator), "the 3.11 report's Instigator");
+  assert.ok(!offered(v1210, "2020-03-12T12:00:00Z").includes(bow), "one week each");
+  assert.ok(!offered(v1210, "2020-03-19T12:00:00Z").includes(instigator));
+  assert.ok(!offered(v1200, "2020-03-12T12:00:00Z").includes(instigator));
+});
+
+test("Save the World's stores on 12.00: Season 12's own from the 2.20 and 2.26 reports, not Season 11's", () => {
+  const offered = (build, iso) => {
+    configureEvents({ mode: "auto", seasonStarts: { 12: "2020-02-20" } });
+    try {
+      const offers = inBuild(build, () => eventStoreOffers(new Date(iso)));
+      return { event: offers[eventStorefront].map(({ templateId, itemGrants }) => lower(templateId ?? itemGrants[0].templateId)),
+        prices: Object.fromEntries(offers[eventStorefront].map((offer) => [lower(offer.templateId), offer.price])) };
+    } finally {
+      configureEvents(null);
+    }
+  };
+  const hawk = "hero:hid_commando_035_caped_valentine_sr_t01";
+  const loveSong = "schematic:sid_sniper_valentine_bow_sr_ore_t01";
+  const lynx = "hero:hid_ninja_023_sr_t01";
+  const fallen = "hero:hid_commando_026_sr_t01";
+  assert.deepEqual(offered(v1200, "2020-02-21T12:00:00Z").event, [], "nothing between Season 11's end and the 2.20 report's 21 February");
+  assert.deepEqual(offered(v1200, "2020-02-22T12:00:00Z").event, [hawk, loveSong]);
+  const march = offered(v1200, "2020-03-01T12:00:00Z");
+  assert.deepEqual(march.event, [hawk, loveSong, lynx, fallen]);
+  assert.deepEqual(march.prices, { [hawk]: 2800, [loveSong]: 1680, [lynx]: 3200, [fallen]: 2800 });
+  assert.ok(!march.event.includes("hero:hid_commando_032_halloweensoldier_sr_t01"), "Season 11's list has ended");
+  assert.deepEqual(offered(v1210, "2020-03-01T12:00:00Z").event, [hawk, loveSong, lynx, fallen], "later builds keep 12.00's");
+  assert.deepEqual(offered(v1200, "2020-04-04T12:00:00Z").event, [], "all end on 4 April");
 });
 
 // 12.10's locker commands are UFortMcpProfileSubgame's: on campaign they change Save the World's own locker

@@ -22,6 +22,7 @@ import { athenaQuestLogin } from "../src/profiles/athena.js";
 import { contentPage } from "../src/services/content/pages.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { eventStoreOffers, eventStorefront, weeklyStorefront } from "../src/store/eventstore.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -208,4 +209,50 @@ test("12.60's DefaultGame.ini hotfix disables the Mantis plugin (the Kingsman va
   } finally {
     backend.close();
   }
+});
+
+// Epic's Homebase Status Reports of 31 March to 12 May 2020: each build's Event Store items from its own report on, to the store's end.
+test("Save the World's stores from 12.30 to 12.60: the Easter and pirate heroes of the 3.31, 4.15, 4.29 and 5.12 reports, each from its own build", () => {
+  const offered = (build, iso, storefront = eventStorefront) => withConfig(season12(),
+    () => inBuild(build, () => eventStoreOffers(at(iso)))[storefront].map(({ templateId }) => lower(templateId)));
+  const [v1230Early, v1230, v1240, v1241, v1221] = ["12493283", "12624643", "12837456", "12905909", "12353830"];
+  const penny = "hero:hid_constructor_plasmadamage_easter_sr_t01";
+  const raider = "hero:hid_commando_011_m_easter_sr_t01";
+  const eagleEye = "hero:hid_outlander_026_bunnyoutlander_sr_t01";
+  const hare = "hero:hid_ninja_027_bunnyninja_sr_t01";
+  const eggLauncher = "schematic:sid_launcher_grenade_easter_sr_ore_t01";
+  const luna = "hero:hid_commando_028_bunnybrawler_sr_t01";
+  const blakebeard = "hero:hid_constructor_025_progressivepirateconstructor_sr_t01";
+  const powderKeg = "schematic:sid_sniper_flintlock_bow_sr_ore_t01";
+  const buccaneer = "hero:hid_commando_040_pirate_br_sr_t01";
+  const hybrid = "hero:hid_ninja_026_reddragonninja_sr_t01";
+  const seaWolf = "hero:hid_commando_041_pirate_02_br_sr_t01";
+  const bundlebuss = "schematic:sid_assault_flintlock_sr_ore_t01";
+  const freebooter = "hero:hid_ninja_038_male_ninja_pirate_sr_t01";
+  const knightfire = "schematic:sid_sniper_medieval_bow_sr_ore_t01";
+
+  assert.deepEqual(offered(v1230, "2020-04-03T12:00:00Z").length, 8, "12.00's to 12.21's items until 4 April");
+  assert.deepEqual(offered(v1230, "2020-04-04T12:00:00Z"), [penny]);
+  assert.deepEqual(offered(v1230Early, "2020-04-04T12:00:00Z"), [penny], "12.30's earlier CL plays on its data");
+  assert.deepEqual(offered(v1221, "2020-04-04T12:00:00Z"), [], "12.21 has none of 12.30's");
+  assert.deepEqual(offered(v1230, "2020-04-11T12:00:00Z"), [penny, raider, eagleEye]);
+  assert.ok(offered(v1230, "2020-04-02T12:00:00Z", weeklyStorefront).includes(knightfire), "the 3.31 report's Knightfire week");
+  assert.ok(!offered(v1230, "2020-04-09T12:00:00Z", weeklyStorefront).includes(knightfire));
+  assert.ok(!offered(v1221, "2020-04-02T12:00:00Z", weeklyStorefront).includes(knightfire));
+  assert.deepEqual(offered(v1230, "2020-04-18T12:00:00Z"), [penny, raider, eagleEye], "12.30 doesn't get 12.40's");
+  assert.deepEqual(offered(v1240, "2020-04-18T12:00:00Z"), [penny, raider, eagleEye, hare, eggLauncher]);
+  assert.deepEqual(offered(v1240, "2020-04-25T12:00:00Z"), [penny, raider, eagleEye, hare, eggLauncher], "Luna is 12.41's");
+  assert.deepEqual(offered(v1241, "2020-04-25T12:00:00Z"), [penny, raider, eagleEye, hare, eggLauncher, luna]);
+  const easter = [penny, raider, eagleEye, hare, eggLauncher, luna];
+  assert.deepEqual(offered(v1241, "2020-05-16T12:00:00Z"), easter, "12.41 doesn't get 12.50's");
+  assert.deepEqual(offered(v1250, "2020-05-02T12:00:00Z"), [...easter, blakebeard, powderKeg]);
+  assert.deepEqual(offered(v1250, "2020-05-09T12:00:00Z"), [...easter, blakebeard, powderKeg, buccaneer]);
+  assert.deepEqual(offered(v1250, "2020-05-16T12:00:00Z"), [...easter, blakebeard, powderKeg, buccaneer, hybrid]);
+  assert.deepEqual(offered(v1250, "2020-05-30T12:00:00Z"), [...easter, blakebeard, powderKeg, buccaneer, hybrid], "12.50 doesn't get 12.60's");
+  assert.deepEqual(offered(v1260, "2020-05-23T12:00:00Z"), [...easter, blakebeard, powderKeg, buccaneer, hybrid, seaWolf, bundlebuss]);
+  assert.deepEqual(offered(v1260, "2020-06-16T12:00:00Z"), [...easter, blakebeard, powderKeg, buccaneer, hybrid, seaWolf, bundlebuss, freebooter],
+    "all to the store's end, 17 June");
+  const prices = withConfig(season12(), () => inBuild(v1260, () => eventStoreOffers(at("2020-06-16T12:00:00Z")))[eventStorefront]);
+  const priceOf = (id) => prices.find(({ templateId }) => lower(templateId) === id).price;
+  assert.deepEqual([priceOf(blakebeard), priceOf(seaWolf), priceOf(bundlebuss)], [3200, 2800, 1680], "a Mythic hero, a legendary hero, a legendary schematic");
 });

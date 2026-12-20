@@ -196,6 +196,17 @@ test("Save the World's stores on 12.21: the Ausfeger in the Weekly Store from 19
   assert.ok(offered(v1221, "2020-03-22T12:00:00Z", [eventStorefront]).includes(wildcat));
   assert.ok(!offered(v1221, "2020-04-05T12:00:00Z").includes(wildcat));
   assert.ok(!offered(v1210, "2020-03-22T12:00:00Z").includes(wildcat), "12.10's store is as it was");
+  const highland = "hero:hid_commando_013_stpatricks_f_v2_sr_t01";
+  const potshot = "schematic:sid_explosive_fleming_sr_ore_t01";
+  assert.ok(!offered(v1221, "2020-03-27T12:00:00Z").includes(highland));
+  assert.ok(offered(v1221, "2020-03-28T12:00:00Z", [eventStorefront]).includes(highland), "the v12.20 Content Update's Highland Warrior Wildcat");
+  assert.ok(!offered(v1221, "2020-04-04T12:00:00Z").includes(highland));
+  assert.ok(!offered(v1210, "2020-03-28T12:00:00Z").includes(highland));
+  assert.ok(!offered(v1221, "2020-03-25T12:00:00Z").includes(potshot));
+  assert.ok(offered(v1221, "2020-03-26T12:00:00Z", [weeklyStorefront]).includes(potshot), "the v12.20 Content Update's Potshot");
+  assert.ok(!offered(v1221, "2020-03-26T12:00:00Z").includes(sniper));
+  assert.ok(!offered(v1221, "2020-04-02T12:00:00Z").includes(potshot));
+  assert.ok(!offered(v1210, "2020-03-26T12:00:00Z").includes(potshot));
 });
 
 // 12.21's saved loadouts (UFortMcpProfileSubgame): loadouts[0] is the locker the player wears, saved ones follow it.
