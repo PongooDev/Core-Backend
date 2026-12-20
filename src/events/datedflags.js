@@ -10,7 +10,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
   lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper, lteOro, lteSpyGames,
   jerkyLevel, jerkyCountdown, jerkyShow, jerkyEvent, lteJerkyChallenges, lteStormTheAgency, fritterLevel, fritterCountdown, fritterHold,
-  fritterEvent, agencySwapAfterDevice } from "./events.js";
+  fritterEvent, agencySwapAfterDevice, lobbyCablePhase, lobbyDeviceStages, lobbyDeviceAftermath, lobbyCountdown, waterStormAfterDevice } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -508,22 +508,35 @@ const jerkyShowSteps = [...jerkyStageSteps, ...jerkyShowAts.flatMap((showAt, ind
 })];
 // 12.61's The Device (events/thedevice.js): Epic's one show, Monday 15 June 2020 at 2 PM ET (18:00 UTC; the countdown at The Agency
 // ran to 2:05 PM by the Fortnite Wiki, after delays from 4 and 6 June), the event's playlist from 30 minutes before (Epic asked
-// players to join early). 🟡 The show's end is Core's: 10 minutes from its start, as Astronomical's (BP_Fritter_Script's timeline
-// passes its last whitespace at 478 s). 🟡 The hologram's countdown runs from Update v12.61's day (26 May 2020, 13:00 UTC as
-// Storm the Agency's): Epic's own days for it aren't recorded.
+// players to join early). The show lasts 485.5 s from FSCN01's begin (BP_Fritter_Script's sequence); its match then flies the
+// event's bus (48 s) and sends the players back to the menu 45 to 60 s on (SetReturnToMainMenuDelay(45, 60)), so FLL01 (the level the
+// match still reads) stays 🟡 48 + 60 s past the show (Core's sum of the script's values), while the event's playlist, FSCN01, FCH01
+// and the lobby's lock end with the show: a player back from it finds the normal playlists and AgnSwp_PE. The countdowns (FCD01 at The Agency and on Midas' desk, FLCD01 in the Play tab) were up in
+// the lobby by Update v12.60 (Newsweek, 20 May 2020: "visible in the main lobby and on Midas' desk"): 🟡 from 20 May 2020, 08:00 UTC.
+// The lobby's cables (FEC01 to FEC03, events.js): the first red cables in the Battle Pass tab on Friday 8 May 2020 (Millenium,
+// 9 May: "this Friday"; 🟡 14:00 UTC), 🟡 phase 2 on 17 May (the Fortnite Wiki's "first change" date; not otherwise recorded),
+// phase 3 with cables in the Play tab on Tuesday 19 May 2020, 14:00 UTC (freegametips, 19 May: 16:00 Spanish time); they stay to the
+// season's end (🟡 nothing switches them off). 🟡 The device's stages (FLA01) from the first cables to the show (Epic's window isn't
+// recorded), its aftermath (FLA02) from the show's end, as AgnSwp_PE; and from then the storm's water wall (FSGA01, read by the
+// match's server, events.js) on every playlist but the event's, to Season 13 (the season's last build, so to the end).
 // The countdown (FCD01) to the show, its level (FLL01) from the playlist's 30 minutes before to the show's end, and from the show's
 // start to its end FSCN01 (BP_Fritter_Script's show, 485.5 s from its begin time, the sequence's time 0) and FCH01 (the hologram's
 // hold). From the show's end on, AgnSwp_PE: the destroyed Agency on every playlist (Epic's until Season 13, 17 June 2020; 12.61 is the
 // season's last build, so to the end).
 export const deviceShowAt = Date.parse("2020-06-15T18:00:00.000Z");
-export const deviceShowMs = 10 * 60000;
+export const deviceShowMs = 485500;
+export const deviceMatchEndMs = (48 + 60) * 1000;
 export const deviceDoorsMs = 30 * 60000;
-export const deviceStart = Date.parse("2020-05-26T13:00:00.000Z");
+export const deviceStart = Date.parse("2020-05-20T08:00:00.000Z");
+export const deviceCablesAt = [Date.parse("2020-05-08T14:00:00.000Z"), Date.parse("2020-05-17T14:00:00.000Z"), Date.parse("2020-05-19T14:00:00.000Z")];
 const deviceSteps = [
-  step("countdown", "The countdown at The Agency to The Device", [fritterCountdown], deviceStart, deviceShowAt),
-  step("level", "The Device's level, from the playlist's 30 minutes before", [fritterLevel], deviceShowAt - deviceDoorsMs, deviceShowAt + deviceShowMs),
+  ...deviceCablesAt.map((at, index) => step(`cables${index + 1}`, `The lobby's cables, phase ${index + 1}`, [lobbyCablePhase(index + 1)], at, null)),
+  step("stages", "The Doomsday device in Midas' room charging up", [lobbyDeviceStages], deviceCablesAt[0], deviceShowAt),
+  step("countdown", "The countdowns to The Device (The Agency, Midas' desk, the Play tab)", [fritterCountdown, lobbyCountdown], deviceStart, deviceShowAt),
+  step("level", "The Device's level, from the playlist's 30 minutes before", [fritterLevel], deviceShowAt - deviceDoorsMs, deviceShowAt + deviceShowMs + deviceMatchEndMs),
   step("show", "The Device", [fritterEvent, fritterHold], deviceShowAt, deviceShowAt + deviceShowMs),
-  step("after", "The Agency destroyed, after The Device", [agencySwapAfterDevice], deviceShowAt + deviceShowMs, null)
+  step("after", "The Agency destroyed, the device spent and the storm turned to water, after The Device",
+    [agencySwapAfterDevice, lobbyDeviceAftermath, waterStormAfterDevice], deviceShowAt + deviceShowMs, null)
 ];
 // 11.50's Lodge turning to gold (events/goldlodge1150.js): BP_CalendarDynamicPOISelect_P1's calendar names, GP2 to GP5.
 export const goldLodgePhase = (phase) => `GP${phase}`;

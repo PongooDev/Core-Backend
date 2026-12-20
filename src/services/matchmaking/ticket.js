@@ -127,7 +127,7 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // playlist the build's paks hold (#440), or any LTM of other builds (no build range gates a playlist, owner 2026-12-11),
     // is on only by its switch (events/ltms.js heldLtmOn).
     const off = portalDirect || tournamentEvent || arenaDivision !== null || ltm?.alwaysOn ? false
-      : ltm && (!ltm.defaultOn || ltm.untilButterfly || ltm.fromIceStorm || isHeldLtm(ltm.id, currentBuild()) || !hasLtm(ltm.id, currentBuild()))
+      : ltm && (!ltm.defaultOn || ltm.eventOnly || ltm.untilButterfly || ltm.fromIceStorm || isHeldLtm(ltm.id, currentBuild()) || !hasLtm(ltm.id, currentBuild()))
         ? !ltmOn(ltm.id, currentBuild(), settingsValue)
       : modes && modes[mode] === false;
     if (mode && off) {
@@ -136,7 +136,7 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
       // (Core-Backend #313).
       log("Matchmaking", `Refused ${accountId}'s ticket for bucket ${bucketId}: ${ltm?.name ?? mode} is off ` +
         "(admin panel, Matchmaking, Battle Royale game modes; or outside its original dates while Original dates is on; " +
-        "6.21's Fortnitemares modes: after the Butterfly; 7.20's Ice Storm modes: before the Ice Storm, Events page)");
+        "6.21's Fortnitemares modes: after the Butterfly; 7.20's Ice Storm modes: before the Ice Storm; 12.61's The Device: outside its show, Events page)");
       return sendError(res, 400, "errors.com.epicgames.fortnite.matchmaking_disabled", `Matchmaking for ${mode} is currently disabled`);
     }
     // 7.00's Creative (PongooDev/CoreV2#471, profiles/creative.js): Update v7.00's early access, Battle Pass owners only

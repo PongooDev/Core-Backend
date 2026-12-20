@@ -1912,7 +1912,7 @@ export const ltms = [
   // Playlist_Fritter_* (PlaylistId 323, UIDisplayName "The Device"; _32, _48, _56 and _64 the other sizes) Epic's Season 12 page names
   // (services/content/playlistimages.js); its UIDescription the asset's.
   { id: "theDevice", name: "The Device", playlistId: 323, playlistName: "Playlist_Fritter_40", eventFlag: null,
-    builds: [build1261, build1261], seasons: [12], advertise: "New", original: theDeviceWindow,
+    builds: [build1261, build1261], seasons: [12], advertise: "New", original: theDeviceWindow, eventOnly: true,
     teams: "2 Teams × 20", description: "Midas' Masterplan is ready to unfold (the asset's words): Chapter 2 Season 2's last live event at The Agency (Playlist_Fritter_40, 12.61's)." },
   // 10.40's Creative play-only playlists (above, Core-Backend #466), and 11.10's.
   ...creativeIslandLtms,
@@ -2451,6 +2451,9 @@ export function ltmOn(id, build, settingsValue = settingsProvider(), now = new D
   if (!ltm || ltm.tournament || ltm.arena) return false;
   const lock = ltmEventLock(build, settingsValue, now);
   if (lock) return id === lock.ltm;
+  // 12.61's The Device (eventOnly): on its build its playlist is offered only while its event runs (the lock's window, whatever the
+  // lock's switch), as Epic's lobby had it; after the show a ticket for it is refused like any mode that is off.
+  if (ltm.eventOnly && inRange(ltm.builds, build) && !allGameModesOn(settingsValue)) return eventOnlyOn(ltm, build, settingsValue, now);
   // A creator's island LTM (10.40's Creative play-only playlists, #466) needs the admin's island code: without one the
   // server would load the hub's featured island or nothing.
   if (ltm.creativeIsland && !creativeLtmCodes(ltm.playlistName, settingsValue).length) return false;
@@ -2478,6 +2481,11 @@ export function ltmOn(id, build, settingsValue = settingsProvider(), now = new D
   if (island === "after" && !iceKingOnEpicDates() && !allGameModesOn(settingsValue)) return ltm.defaultOn ? settingsValue?.matchmakingModes?.[id] !== false : settingsValue?.matchmakingModes?.[id] === true;
   const modes = lake === "before" && !allGameModesOn(settingsValue) ? settingsValue?.matchmakingModes : ltmModes(build, settingsValue, now);
   return ltm.defaultOn ? modes?.[id] !== false : modes?.[id] === true;
+}
+
+function eventOnlyOn(ltm, build, settingsValue, now) {
+  const window = eventPlaylistLock(build, { ...(settingsValue ?? {}), lockEventPlaylists: true }, now);
+  return Boolean(window && window.ltm === ltm.id) && settingsValue?.matchmakingModes?.[ltm.id] !== false;
 }
 
 // Each list below has the build's own LTMs first, as before, then any other LTM's turned on (no build range gates a playlist,

@@ -12,7 +12,7 @@ import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule } from "../src/eve
 import { eventPlaylistLock } from "../src/events/eventplaylists.js";
 import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, lobbySeason11, lobbySeason12,
   partyRoyaleStageCalendarEvent } from "../src/events/events.js";
-import { ltmModes, ltmOn, ltms } from "../src/events/ltms.js";
+import { ltmFrontEndPlaylists, ltmModes, ltmOn, ltms } from "../src/events/ltms.js";
 import { stormTheAgencyFlagsNow } from "../src/events/stormtheagency.js";
 import { theDeviceStates } from "../src/events/thedevice.js";
 import { update1260PluginSection } from "../src/events/update1260.js";
@@ -20,7 +20,7 @@ import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/
 import { dataBuild } from "../src/gamedata/read.js";
 import { contentPage } from "../src/services/content/pages.js";
 import { eventStoreOffers, eventStorefront } from "../src/store/eventstore.js";
-import { send, startBackend, userLogin } from "./helpers.js";
+import { post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 12.61 (CL-13498980, Update v12.61, 26 May 2020), Storm the Agency's day and The Device, on its own data
 // (gamedata/13498980).
@@ -86,39 +86,61 @@ test("12.61 carries 12.60's lobbies, Save the World events, playlists, LTMs, the
   assert.equal(update1260PluginSection("13137020"), "", "12.50 keeps the Kingsman");
 });
 
-test("The Device on 12.61: the countdown from Update v12.61's day, FLL01 from 30 minutes before, FSCN01 plays Epic's one show, AgnSwp_PE after", () => {
-  assert.deepEqual(datedEvent("theDevice1261").steps.map(({ id }) => id), ["countdown", "level", "show", "after"]);
-  assert.deepEqual(types("2020-05-26T12:00:00Z"), []);
-  assert.deepEqual(types("2020-06-01T12:00:00Z"), ["FCD01"]);
-  assert.deepEqual(types("2020-06-15T17:40:00Z"), ["FCD01", "FLL01"]);
-  assert.deepEqual(types("2020-06-15T18:05:00Z"), ["FCH01", "FLL01", "FSCN01"]);
-  assert.deepEqual(types("2020-06-15T18:10:00Z"), ["AgnSwp_PE"], "the destroyed Agency from the show's end");
-  assert.deepEqual(types("2020-06-16T12:00:00Z"), ["AgnSwp_PE"]);
-  assert.deepEqual(types("2020-06-15T18:05:00Z", season12(), v1260), [], "12.60 hasn't the Fritter plugin");
+test("The Device on 12.61: the lobby's cables, the device's stages and the countdowns before it, FSCN01 plays Epic's one show, AgnSwp_PE and FLA02 after", () => {
+  assert.deepEqual(datedEvent("theDevice1261").steps.map(({ id }) => id), ["cables1", "cables2", "cables3", "stages", "countdown", "level", "show", "after"]);
+  const cables = ["FEC01", "FEC02", "FEC03"];
+  assert.deepEqual(types("2020-05-08T13:59:00Z"), []);
+  assert.deepEqual(types("2020-05-10T12:00:00Z"), ["FEC01", "FLA01"], "the first cables in the Battle Pass tab, the device charging");
+  assert.deepEqual(types("2020-05-18T12:00:00Z"), ["FEC01", "FEC02", "FLA01"]);
+  assert.deepEqual(types("2020-05-19T15:00:00Z"), [...cables, "FLA01"], "phase 3: the Play tab and Midas' room");
+  assert.deepEqual(types("2020-06-01T12:00:00Z"), ["FCD01", ...cables, "FLA01", "FLCD01"]);
+  assert.deepEqual(types("2020-06-15T17:40:00Z"), ["FCD01", ...cables, "FLA01", "FLCD01", "FLL01"]);
+  assert.deepEqual(types("2020-06-15T18:05:00Z"), ["FCH01", ...cables, "FLL01", "FSCN01"]);
+  assert.deepEqual(types("2020-06-15T18:10:00Z"), ["AgnSwp_PE", ...cables, "FLA02", "FSGA01"], "the destroyed Agency and the spent device from the show's end");
+  assert.deepEqual(types("2020-06-16T12:00:00Z"), ["AgnSwp_PE", ...cables, "FLA02", "FSGA01"], "the water storm (FSGA01) with them");
+  // The device picks its stage from FLA01's window: from the first cables to the show.
+  const stages = withConfig(season12(), () => theDeviceStates(at("2020-06-01T12:00:00Z"), v1261))[0].events.find(({ eventType }) => eventType === "FLA01");
+  assert.deepEqual([stages.activeSince, stages.activeUntil], ["2020-05-08T14:00:00.000Z", "2020-06-15T18:00:00.000Z"]);
+  // 12.60's paks have the lobby's part, not the event's (no Fritter plugin, no BP_Calendar_Agency).
+  assert.deepEqual(types("2020-06-01T12:00:00Z", season12(), v1260), ["FCD01", ...cables, "FLA01", "FLCD01"]);
+  assert.deepEqual(types("2020-06-15T18:05:00Z", season12(), v1260), cables, "12.60 hasn't the Fritter plugin");
+  assert.deepEqual(types("2020-06-16T12:00:00Z", season12(), v1260), [...cables, "FLA02"]);
+  assert.deepEqual(types("2020-06-01T12:00:00Z", season12(), "13137020"), [], "12.50 isn't served it");
   assert.deepEqual(types("2020-06-15T18:05:00Z", season12({ theDevice1261: { mode: "off" } })), []);
   const show = withConfig(season12(), () => theDeviceStates(at("2020-06-15T18:05:00Z"), v1261))[0].events.find(({ eventType }) => eventType === "FSCN01");
-  assert.deepEqual([show.activeSince, show.activeUntil], ["2020-06-15T18:00:00.000Z", "2020-06-15T18:10:00.000Z"]);
+  assert.deepEqual([show.activeSince, show.activeUntil], ["2020-06-15T18:00:00.000Z", "2020-06-15T18:08:05.500Z"], "BP_Fritter_Script's 485.5 s");
+  const level = withConfig(season12(), () => theDeviceStates(at("2020-06-15T18:05:00Z"), v1261))[0].events.find(({ eventType }) => eventType === "FLL01");
+  assert.equal(level.activeUntil, "2020-06-15T18:09:53.500Z", "the bus's 48 s and the 60 s back to the menu on");
   const lead = withConfig(season12(), () => theDeviceStates(at("2020-06-15T17:55:00Z"), v1261))[0].events.find(({ eventType }) => eventType === "FCD01");
   assert.equal(lead.activeUntil, "2020-06-15T18:00:00.000Z", "the lead-up ends at the show's start");
   const card = eventCard("theDevice1261");
-  assert.deepEqual([card.ranges, card.key], [[[13498980, 13498980]], "show"]);
+  assert.deepEqual([card.ranges, card.key], [[[13315662, 13498980]], "show"]);
 });
 
 test("The Device's playlist alone in the lobby from 30 minutes before the show; Start now moves it", () => {
   withConfig(season12(), () => {
     assert.equal(eventPlaylistLock(v1261, {}, at("2020-06-15T17:20:00Z")), null);
     assert.equal(eventPlaylistLock(v1261, {}, at("2020-06-15T17:31:00Z"))?.ltm, "theDevice");
-    assert.equal(eventPlaylistLock(v1261, {}, at("2020-06-15T18:09:00Z"))?.ltm, "theDevice");
-    assert.equal(eventPlaylistLock(v1261, {}, at("2020-06-15T18:11:00Z")), null);
+    assert.equal(eventPlaylistLock(v1261, {}, at("2020-06-15T18:08:05Z"))?.ltm, "theDevice");
+    assert.equal(eventPlaylistLock(v1261, {}, at("2020-06-15T18:08:06Z")), null, "the lock ends with the show's 485.5 s");
+    // The event's playlist is offered only while its event runs: after the show the lobby lists the normal modes alone.
+    const settings = { matchmakingModes: {} };
+    assert.equal(ltmOn("theDevice", v1261, settings, at("2020-06-15T17:20:00Z")), false);
+    assert.equal(ltmOn("theDevice", v1261, settings, at("2020-06-15T18:00:00Z")), true);
+    assert.equal(ltmOn("theDevice", v1261, settings, at("2020-06-15T18:08:06Z")), false);
+    assert.equal(ltmOn("theDevice", v1261, { ...settings, lockEventPlaylists: false }, at("2020-06-15T18:00:00Z")), true, "beside the others without the lock");
+    assert.equal(ltmOn("theDevice", v1261, { ...settings, lockEventPlaylists: false }, at("2020-06-16T12:00:00Z")), false);
+    assert.ok(!ltmFrontEndPlaylists(v1261, settings, at("2020-06-15T18:08:06Z")).some(({ name, enabled }) => name === "Playlist_Fritter_40" && enabled));
     assert.equal(eventPlaylistLock(v1260, {}, at("2020-06-15T18:05:00Z")), null);
   });
   const device = ltm("theDevice");
   assert.deepEqual([device.playlistName, device.playlistId, device.builds], ["Playlist_Fritter_40", 323, [13498980, 13498980]]);
   const schedule = shiftedDatedSchedule(datedEvent("theDevice1261"), { startAt: "2026-12-14T20:00:00.000Z" });
   const live = season12({ theDevice1261: { mode: "custom", schedule } });
-  assert.deepEqual(types("2026-12-14T19:58:00Z", live), ["FCD01", "FLL01"]);
-  assert.deepEqual(types("2026-12-14T20:01:00Z", live), ["FCH01", "FLL01", "FSCN01"]);
-  assert.deepEqual(types("2026-12-14T20:11:00Z", live), ["AgnSwp_PE"]);
+  assert.deepEqual(types("2026-12-14T19:58:00Z", live), ["FCD01", "FEC01", "FEC02", "FEC03", "FLA01", "FLCD01", "FLL01"]);
+  assert.deepEqual(types("2026-12-14T20:01:00Z", live), ["FCH01", "FEC01", "FEC02", "FEC03", "FLL01", "FSCN01"]);
+  assert.deepEqual(types("2026-12-14T20:08:30Z", live), ["AgnSwp_PE", "FEC01", "FEC02", "FEC03", "FLA02", "FLL01", "FSGA01"], "the level stays for the show's match to end");
+  assert.deepEqual(types("2026-12-14T20:11:00Z", live), ["AgnSwp_PE", "FEC01", "FEC02", "FEC03", "FLA02", "FSGA01"]);
   withConfig(live, () => {
     assert.equal(eventPlaylistLock(v1261, {}, at("2026-12-14T19:31:00Z"))?.ltm, "theDevice");
     const modes = ltmModes(v1261, { matchmakingModes: { solo: true } }, at("2026-12-14T20:01:00Z"));
@@ -178,6 +200,36 @@ test("a 12.61 client's timeline, stats proxy route and DefaultGame.ini hotfix (t
     assert.equal(stats.status, 200);
     const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini", headers });
     assert.ok(String(ini.body).includes("[/Script/FortniteGame.FortGameFeaturePluginManager]\r\n+DisabledPlugins=Mantis\r\n"));
+  } finally {
+    backend.close();
+  }
+});
+
+test("a ticket for The Device's playlist is taken while its show is on and refused after it; Start now puts the show 5 minutes ahead", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Device1261b");
+    const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-12.61-CL-13498980", Authorization: `bearer ${player.token}` };
+    const ticket = (playlist) => send({ host: "127.0.0.1", port: backend.port, method: "GET", headers,
+      path: `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}&bucketId=13498980:0:NAE:${playlist}&player.platform=Windows` });
+    const disabled = "errors.com.epicgames.fortnite.matchmaking_disabled";
+    const before = Date.now();
+    assert.equal((await post(backend.port, "/admin/api/events/schedule", null, { event: "theDevice1261", mode: "now" })).status, 200);
+    const status = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/admin/api/events/overview" });
+    const show = status.body.datedFlags.events.find(({ id }) => id === "theDevice1261").schedule.find(({ step }) => step === "show");
+    const lead = Date.parse(show.startAt) - before;
+    assert.ok(lead >= 299000 && lead <= 310000, `the show ${lead} ms after Start now`);
+    assert.notEqual((await ticket("playlist_fritter_40")).body?.errorCode, disabled, "taken in the lock");
+    // The lobby asks again for the timeline by the show's next boundary, so it hears of the show's end in time.
+    const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", headers, path: "/fortnite/api/calendar/v1/timeline" });
+    assert.ok(Date.parse(timeline.body.channels["client-events"].cacheExpire) <= Date.parse(show.startAt) + 485500, timeline.body.channels["client-events"].cacheExpire);
+    assert.equal((await ticket("playlist_defaultsolo")).body?.errorCode, disabled, "the event's playlist alone");
+    // The show 20 minutes ago: over (485.5 s), the lobby back to the normal modes.
+    const past = new Date(Date.now() - 20 * 60000).toISOString();
+    assert.equal((await post(backend.port, "/admin/api/events/schedule", null, { event: "theDevice1261", mode: "custom", startAt: past })).status, 200);
+    const refused = await ticket("playlist_fritter_40");
+    assert.deepEqual([refused.status, refused.body.errorCode], [400, disabled]);
+    assert.notEqual((await ticket("playlist_defaultsolo")).body?.errorCode, disabled);
   } finally {
     backend.close();
   }

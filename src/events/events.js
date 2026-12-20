@@ -880,6 +880,30 @@ export const fritterEvent = "FSCN01";
 // After the show, BP_Calendar_Agency (12.61) streams the destroyed Agency (LF_Athena_POI_25x25_Agency_FT_b) on every playlist while
 // AgnSwp_PE (or Agn_FT_b) is active, and keeps the intact one while neither is; nothing but the calendar drives it.
 export const agencySwapAfterDevice = "AgnSwp_PE";
+// The lobby's lead-up to The Device, in 12.60's and 12.61's paks alike:
+// - FEC01, FEC02 and FEC03, the cables' three phases: FortNavigationVisibilityComponent CalendarEvents on the BP12 hoses
+//   (BP_SplineMesh_BP12, S_RiftBeacon_HoseSpline) and cable clamps (S_CableClamp_BP12) in the Battle Pass room
+//   (Frontend_BP12_Room_A_Scripting: FEC01 5 clamps and a hose, FEC02 3 clamps and a hose, FEC03 2 clamps and 3 hoses), FEC03 also in
+//   the Play tab (Frontend_Lobby_Background: a hose and 2 clamps) and Midas' room (Frontend_BP12_Room_Midas_*: 2 hoses and the
+//   device's 3 spotlights). An actor shows while each of its events is in the state it names. Phase 1's and phase 2's hoses are meant
+//   to go off at phase 3, and the steam, sparks and a last clamp to come on, but they name "FEC03 - Phase 3", which isn't FEC03:
+//   so the earlier phases stay on (each phase's flag stays on with the later ones) and the steam never shows, as Epic shipped it.
+// - FLA01 and FLA02, the Doomsday device in Midas' room (B_Fritter_FrontEnd_FX, mesh S_DoomsdayDevice_BP12): on FLA01 turning on it
+//   picks its stage by how far through FLA01's window the lobby is (TimeSpanRatio under 0.23 stage 1, 0.56 stage 2, 0.78 stage 3,
+//   else 4: more energy on its prongs and core); FLA02 is stage 5, the aftermath (cracked glass; 12.61 adds its aftermath particle).
+//   With neither, the device stands dark.
+// - FLCD01, the Play tab's countdown (BP_Generic_TimerManager_Lobby in Frontend_Lobby_Background, MPC_Countdown); Midas' desk
+//   counts FCD01 (BP_Generic_TimerManager in Frontend_BP12_Room_Midas_Art), as The Agency's hologram does.
+export const lobbyCablePhase = (phase) => `FEC0${phase}`;
+export const lobbyDeviceStages = "FLA01";
+export const lobbyDeviceAftermath = "FLA02";
+export const lobbyCountdown = "FLCD01";
+// 12.61's water storm after The Device: SafeZoneIndicator (FortniteGame/Content/Athena/SafeZone, 12.61 only; 12.60's has no
+// ocean) checks it on the dedicated server once the playlist is ready (PlaylistDataReadyAsync), when AthenaGameData's
+// Default.Fritter.SpecialKnock.Default.Active is 1 and the playlist is neither Athena.Playlist.SpecialEvent nor Creative:
+// GetCalendarEventInformation("FSGA01") active sets the replicated OceanActive, whose OnRep loads the S12 water wall materials
+// (M_SafeZoneSphere_W, M_SafeZoneSphere_W_Outer), the water plane and foam and AmbientAudioBank_Fritter on the clients.
+export const waterStormAfterDevice = "FSGA01";
 // 12.60's (CL-13315662) Storm the Agency (events/stormtheagency.js): Season12_Schedule_Event_StormTheAgency's CalendarEventTag
 // (QuestBundle_Event_S12_StormTheAgency, the Shadow Stalker glider at all five challenges), new in 12.60's paks.
 export const lteStormTheAgency = "EventFlag.LTE_StormTheAgency";
