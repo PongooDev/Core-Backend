@@ -8,13 +8,16 @@
 // named by [/Script/FortniteGame.FortGameFeaturePluginManager] DisabledPlugins ("not loading %s due to it being disabled by
 // config"), and the shipped DefaultGame.ini keeps that array only as +DisabledPlugins=DoNotRemoveNeededForHotfixing.
 // 🟡 Epic's own 12.60 hotfix isn't kept: disabling the plugin by the hotfix is the best guess at how Epic vaulted it, from 12.60's
-// release (the whole build). 12.50 keeps the Kingsman (live there).
+// release (the whole build). 12.50 keeps the Kingsman (live there). 12.61 (CL-13498980) still ships the plugin with the same
+// DefaultGame.ini (no DisabledPlugins but the placeholder) and Update v12.61 didn't bring the Kingsman back, so its hotfix disables
+// it too, to the season's last build.
 export const update1260Build = 13315662;
+const lastSeason12Build = 13498980;
 export const gameFeaturePluginManagerClass = "/Script/FortniteGame.FortGameFeaturePluginManager";
 export const kingsmanPlugin = "Mantis";
 
-// The DefaultGame.ini hotfix's [/Script/FortniteGame.FortGameFeaturePluginManager] section on 12.60, "" elsewhere.
+// The DefaultGame.ini hotfix's [/Script/FortniteGame.FortGameFeaturePluginManager] section on 12.60 and 12.61, "" elsewhere.
 export function update1260PluginSection(changelist) {
-  if (Number(changelist) !== update1260Build) return "";
+  if (!(Number(changelist) >= update1260Build && Number(changelist) <= lastSeason12Build)) return "";
   return [`[${gameFeaturePluginManagerClass}]`, `+DisabledPlugins=${kingsmanPlugin}`, ""].join("\r\n");
 }

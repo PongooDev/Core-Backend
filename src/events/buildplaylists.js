@@ -339,5 +339,7 @@ export const buildPlaylists = {
   // 12.60 (CL-13315662): its playlist dump (427 assets) has each of 12.50's 88 listed here with the same id and sizes (read one by one);
   // the new ones are Spy Games' (Operation: Infiltration, Payload's _P_B copy, the Operations' Showdown copies; events/ltms.js), none
   // an earlier season's.
-  13315662: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  13315662: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 12.61 (CL-13498980): its playlist dump has each of 12.60's 88 listed here with the same id and sizes.
+  13498980: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
 };

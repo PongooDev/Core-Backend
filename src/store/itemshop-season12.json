@@ -1,5 +1,5 @@
 {
- "source": "Made by tools/itemshop from tools/itemshop/raw/season12.json (the Fortnite Wiki's Item Shop History pages), matched to 12.00 (CL-11556442)'s data. 12.10 (CL-11883027) added 53 offers (tools/itemshop). 12.21 (CL-12353830) added 47 offers (tools/itemshop). 12.30 (CL-12624643) added 54 offers (tools/itemshop). 12.40 (CL-12837456) added 146 offers (tools/itemshop). 12.41 (CL-12905909) added 33 offers (tools/itemshop). 12.50 (CL-13137020) added 25 offers (tools/itemshop). 12.60 (CL-13315662) added 5 offers (tools/itemshop).",
+ "source": "Made by tools/itemshop from tools/itemshop/raw/season12.json (the Fortnite Wiki's Item Shop History pages), matched to 12.00 (CL-11556442)'s data. 12.10 (CL-11883027) added 53 offers (tools/itemshop). 12.21 (CL-12353830) added 47 offers (tools/itemshop). 12.30 (CL-12624643) added 54 offers (tools/itemshop). 12.40 (CL-12837456) added 146 offers (tools/itemshop). 12.41 (CL-12905909) added 33 offers (tools/itemshop). 12.50 (CL-13137020) added 25 offers (tools/itemshop). 12.60 (CL-13315662) added 5 offers (tools/itemshop). 12.61 (CL-13498980) added 5 offers (tools/itemshop).",
  "days": [
   {
    "date": "2020-02-20",
@@ -11048,6 +11048,10 @@
    "date": "2020-05-30",
    "featured": [
     [
+     "AthenaDance:eid_artgiant",
+     1200
+    ],
+    [
      "AthenaCharacter:cid_031_athena_commando_m_retro",
      2000,
      {
@@ -11213,6 +11217,10 @@
      800
     ],
     [
+     "AthenaDance:eid_artgiant",
+     1200
+    ],
+    [
      "AthenaDance:eid_goatdance",
      500
     ],
@@ -11279,6 +11287,10 @@
     [
      "AthenaItemWrap:wrap_239_glowcamo",
      800
+    ],
+    [
+     "AthenaDance:eid_artgiant",
+     1200
     ],
     [
      "AthenaDance:eid_electroswing",
@@ -12651,6 +12663,13 @@
    "date": "2020-06-14",
    "featured": [
     [
+     "AthenaCharacter:cid_750_athena_commando_m_hurricane",
+     2000,
+     {
+      "backBling": "AthenaBackpack:bid_512_hurricane"
+     }
+    ],
+    [
      "AthenaCharacter:cid_275_athena_commando_m_sniperhood",
      1200,
      {
@@ -12815,6 +12834,13 @@
   {
    "date": "2020-06-15",
    "featured": [
+    [
+     "AthenaCharacter:cid_750_athena_commando_m_hurricane",
+     2000,
+     {
+      "backBling": "AthenaBackpack:bid_512_hurricane"
+     }
+    ],
     [
      "AthenaCharacter:cid_532_athena_commando_f_punchy",
      1200,

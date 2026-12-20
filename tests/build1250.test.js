@@ -40,7 +40,7 @@ test("12.50 is CL-13137020 on its own data, with 12.41's Battle Pass", () => {
   assert.equal(dataBuild(v1250), v1250);
   assert.equal(dataBuild(v1241), v1241, "12.41 keeps its own data");
   assert.equal(releasedOn(v1250), Date.UTC(2020, 3, 29));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.60)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.61)");
   assert.deepEqual(inBuild(v1250, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]),
     inBuild(v1241, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]));
 });
@@ -82,7 +82,7 @@ test("12.50's calendar has GalPromo (Party Royale's main stage screen plays whil
     assert.ok(activeEventFlags(v1250).includes(partyRoyaleStageCalendarEvent));
     assert.ok(!activeEventFlags(v1241).includes(partyRoyaleStageCalendarEvent));
   });
-  assert.deepEqual(eventCard("partyRoyaleStage1250").ranges, [[13137020, 13315662]]);
+  assert.deepEqual(eventCard("partyRoyaleStage1250").ranges, [[13137020, 13498980]]);
 });
 
 test("12.50's timeline serves GalPromo with an activeSince the stage screen can time its plays from", async () => {
@@ -109,7 +109,7 @@ test("12.50's timeline serves GalPromo with an activeSince the stage screen can 
 test("12.50's Party Royale and Operation: Payload: the assets' ids and teams, on by default, in the lobby list, from 29 April 2020", () => {
   const party = ltm("partyRoyale");
   assert.deepEqual([party.playlistName, party.playlistId, party.builds, party.playlistTeams, party.limitedTime],
-    ["Playlist_Papaya", 288, [13137020, 13315662], { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 }, false]);
+    ["Playlist_Papaya", 288, [13137020, 13498980], { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 }, false]);
   const payload = ltm("operationPayload");
   assert.deepEqual([payload.playlistName, payload.playlistId, payload.playlistTag, payload.playlistTeams],
     ["Playlist_Uranium_P", 888, "Athena.Playlist.Spygames", { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 }]);

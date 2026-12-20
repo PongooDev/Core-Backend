@@ -1,6 +1,6 @@
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, festivusShow, galileoShow, jerkyEvent, seasonalEventsOn, theEndEvent, theEndLevel, unvaultingEvent, unvaultingLevel } from "./events.js";
+import { currentEventsConfig, festivusShow, fritterEvent, fritterLevel, galileoShow, jerkyEvent, seasonalEventsOn, theEndEvent, theEndLevel, unvaultingEvent, unvaultingLevel } from "./events.js";
 import { theEndBlackHoleWindow } from "./theend.js";
 
 // Live events with their own playlist (Core-Backend #436): before the event Epic took every other playlist out of the
@@ -31,6 +31,9 @@ import { theEndBlackHoleWindow } from "./theend.js";
 //   the event's playlist 30 minutes before each of the five shows. The lock is each show's ("show1" to "show5": JCDCN01, the show), from
 //   eventLeadMs before it to its end; between shows the lobby is as before. 🟡 Which of the seven Playlist_Music_* (all named
 //   "Jerky", 2 teams of 32 to 50) Epic's lobby offered: Playlist_Music_High, the live event playlist of the two seasons before.
+// - The Device (12.61, Playlist_Fritter_40, events/thedevice.js): Epic asked players to join 30 minutes before the one show; the
+//   lock opens with the "level" step (FLL01, the show's 30 minutes before) and ends with the show (FSCN01). Playlist_Fritter_40 is
+//   the one of the five (all "The Device", 2 teams of 16 to 32) Epic's Season 12 page names.
 export const eventLeadMs = 30 * 60000;
 // events/unvaulting.js unvaultingBuild and events/festivus.js festivusBuild, not imported: both load events/ltms.js, which
 // loads this file.
@@ -42,12 +45,15 @@ const theEndBuild = 9380822;
 const galileoLiveBuild = 10708866;
 // events/astronomical.js astronomicalBuild, not imported for the same reason.
 const astronomicalBuild = 12905909;
+// events/thedevice.js theDeviceBuild, not imported for the same reason.
+const theDeviceBuild = 13498980;
 export const eventPlaylistEvents = [
   { event: "unvaulting", build: unvaultingBuild, ltm: "unvaulting", flag: unvaultingEvent, leadFlag: unvaultingLevel },
   { event: "festivus", build: festivusBuild, ltm: "partyAtPleasantPark", flag: festivusShow, leadFlag: null },
   { event: "theEnd", build: theEndBuild, ltm: "theEnd", flag: theEndEvent, leadFlag: theEndLevel },
   { event: "galileoLive1130", build: galileoLiveBuild, ltm: "galileoLive", flag: galileoShow, leadFlag: null },
-  { event: "astronomical1241", build: astronomicalBuild, ltm: "astronomical", flag: jerkyEvent, leadFlag: null }
+  { event: "astronomical1241", build: astronomicalBuild, ltm: "astronomical", flag: jerkyEvent, leadFlag: null },
+  { event: "theDevice1261", build: theDeviceBuild, ltm: "theDevice", flag: fritterEvent, leadFlag: fritterLevel }
 ];
 
 // The admin panel's switch (settings lockEventPlaylists), on unless false, as Epic's lobby was.

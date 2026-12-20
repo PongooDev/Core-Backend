@@ -50,7 +50,7 @@ test("12.60 is CL-13315662 on its own data, Chapter 2 Season 2's last build, wit
   assert.equal(dataBuild(v1260), v1260);
   assert.equal(dataBuild(v1250), v1250, "12.50 keeps its own data");
   assert.equal(releasedOn(v1260), Date.UTC(2020, 4, 20));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.60)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.61)");
   assert.deepEqual(inBuild(v1260, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]),
     inBuild(v1250, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]));
   const cosmetics = inBuild(v1260, () => Object.keys(athenaCosmetics()).map(lower));
@@ -76,7 +76,7 @@ test("12.60 carries 12.50's lobbies, Save the World events, playlists, the Chapt
   }
   for (const card of ["season11Lobby", "season12", "deadpoolYacht1230", "partyRoyaleStage1250", "donutShop", "dungeons2020", "blockbuster2020",
     "spyGames1221", "astronomicalChallenges1241"]) {
-    assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1260), card);
+    assert.ok(inRange(eventCard(card).ranges.at(-1), v1260), card);
   }
   assert.deepEqual(withConfig(season12(), () => astronomicalChallengesFlagsNow(at("2020-05-21T12:00:00Z"), v1260).sort()),
     ["CalendarEvent_Season12_JerkyChallenges", "EventFlag.LTE_JerkyChallenges"]);
@@ -96,7 +96,7 @@ test("Storm the Agency on 12.60: its challenges' flags from 26 May 2020 to the s
   assert.deepEqual(withConfig(season12(), () => stormTheAgencyFlagsNow(at("2020-05-30T00:00:00Z"), v1260)).sort(), all);
   assert.equal(datedEvent("stormTheAgency1260").challenges, "Season12_Schedule_Event_StormTheAgency");
   assert.ok(season4Flag(lteStormTheAgency));
-  assert.deepEqual(eventCard("stormTheAgency1260").ranges, [[13315662, 13315662]]);
+  assert.deepEqual(eventCard("stormTheAgency1260").ranges, [[13315662, 13498980]]);
   const schedule = inBuild(v1260, athenaChallengeSchedules).season12_schedule_event_stormtheagency;
   assert.equal(schedule.eventName, lteStormTheAgency);
   assert.deepEqual(schedule.bundles.map(({ bundle }) => bundle), ["questbundle_event_s12_stormtheagency"]);
@@ -142,7 +142,7 @@ test("12.60's quest login gives the Storm the Agency challenges from 26 May", ()
 test("12.60's Operation: Infiltration: the asset's id and teams, on by default, from 20 May 2020; Payload's dates stay 12.50's", () => {
   const infiltration = ltm("operationInfiltration");
   assert.deepEqual([infiltration.playlistName, infiltration.playlistId, infiltration.playlistTag, infiltration.builds, infiltration.playlistTeams],
-    ["Playlist_Infiltration", 1089, "Athena.Playlist.Spygames", [13315662, 13315662], { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 }]);
+    ["Playlist_Infiltration", 1089, "Athena.Playlist.Spygames", [13315662, 13498980], { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 }]);
   const settings = { matchmakingModes: {} };
   for (const id of ["operationInfiltration", "partyRoyale"]) assert.equal(ltmOn(id, v1260, settings, at("2020-05-21T12:00:00Z")), true, id);
   for (const modes of [{}, { operationInfiltration: true }]) {

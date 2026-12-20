@@ -282,6 +282,8 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 12.60 (CL-13315662) adds 5 offers, 1,973 of the 2,089: Renegade Shadow (CID_747) with the Blast Radius back bling (the Special
 // Offers pack of 27 and 28 May 2020), the Purr Axe pickaxe and the Camo Pulse wrap. The pack's Storm The Agency loading screen is part of it,
 // not an offer of its own.
+// 12.61 (CL-13498980) adds 5 offers, 1,978 of the 2,089: the Toosie Slide emote (EID_ArtGiant, 30 May to 1 June 2020) and Cyclo
+// (CID_750) with the Windshear Cloak back bling (14 and 15 June).
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

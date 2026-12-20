@@ -42,6 +42,7 @@ import { loveAndWarStates } from "../../events/loveandwar.js";
 import { spyGamesStates } from "../../events/spygames.js";
 import { oroStates } from "../../events/oro.js";
 import { astronomicalChallengesStates, astronomicalStates } from "../../events/astronomical.js";
+import { theDeviceStates } from "../../events/thedevice.js";
 import { stormTheAgencyStates } from "../../events/stormtheagency.js";
 import { goldLodge1150States } from "../../events/goldlodge1150.js";
 import { overtime941States } from "../../events/overtime941.js";
@@ -168,14 +169,15 @@ export function calendarRoutes({ tokens, settings }) {
     // 10.40's The End (events/theend.js), 11.10's Fortnitemares 2019 and Creative Curse (events/fortnitemares2019.js) and 11.11's
     // Star Wars ship (events/starwars2019.js), 11.21's Risky Reels works and 11.30's Star Wars event and challenges (events/galileo2019.js)
     // and 11.31's Winterfest (events/winterfest2019.js) and 11.50's Love and War (events/loveandwar.js) and Lodge turning to gold (events/goldlodge1150.js) and 12.21's Spy Games and Awaken Oro (events/spygames.js,
-    // events/oro.js) and 12.41's Astronomical and its challenges (events/astronomical.js) and 12.60's Storm the Agency
+    // events/oro.js) and 12.41's Astronomical and its challenges (events/astronomical.js), 12.61's The Device (events/thedevice.js)
+    // and 12.60's Storm the Agency
     // (events/stormtheagency.js) as one schedule.
     const rocket = mergeTimedStates(rocketLaunchStates(now), odditiesStates(now), tomatoRiftStates(now), cubeStates(now), highStakesStates(now),
       islandStates(now), butterflyStates(now), fortnitemaresDecorStates(now), distantFogStates(now), birthdayChallengeStates(now), blockStates(now), fourteenDaysStates(now), holidayDecorStates(now),
       iceStormStates(now), iceKingStates(now), iceStormMeltStates(now), festivusStates(now), showtimeStates(now), overtimeStates(now), highStakes2019States(now), buccaneersBountyStates(now), airRoyaleStates(now), endgameStates(now),
       extraCreditStates(now), unvaultingStates(now), wicksBountyStates(now), downtownDropStates(now), hordeRushStates(now), fourteenDaysSummerStates(now), map930States(now), jetpack940States(now), overtime941States(now), birthday941States(now), urgentMissionsStates(now), riftZonesStates(now), pandora1020States(now), mystery1030States(now), blackMonday1031States(now), overtime1040States(now), zoneWars1040States(now), finalShowdownStates(now), theEndStates(now),
       fortnitemares2019States(now), creativeCurse2019States(now), starWarsShipStates(now), galileoStates(now), galileo1130States(now), galileoChallenges1130States(now), galileoLive1130States(now),
-      winterfestStates(now), loveAndWarStates(now), goldLodge1150States(now), spyGamesStates(now), oroStates(now), astronomicalStates(now), astronomicalChallengesStates(now), stormTheAgencyStates(now),
+      winterfestStates(now), loveAndWarStates(now), goldLodge1150States(now), spyGamesStates(now), oroStates(now), astronomicalStates(now), astronomicalChallengesStates(now), theDeviceStates(now), stormTheAgencyStates(now),
       earthquakesStates(now), s8HeatStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, dailyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,

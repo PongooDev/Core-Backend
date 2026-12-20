@@ -9,7 +9,8 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
   lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper, lteOro, lteSpyGames,
-  jerkyLevel, jerkyCountdown, jerkyShow, jerkyEvent, lteJerkyChallenges, lteStormTheAgency } from "./events.js";
+  jerkyLevel, jerkyCountdown, jerkyShow, jerkyEvent, lteJerkyChallenges, lteStormTheAgency, fritterLevel, fritterCountdown, fritterHold,
+  fritterEvent, agencySwapAfterDevice } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -505,6 +506,25 @@ const jerkyShowSteps = [...jerkyStageSteps, ...jerkyShowAts.flatMap((showAt, ind
     step(`show${show}`, `Show ${show}: Astronomical`, show === 1 ? [jerkyEvent, jerkyShow(1)] : [jerkyEvent, jerkyShow(1), jerkyShow(show)], showAt, showAt + jerkyShowMs)
   ];
 })];
+// 12.61's The Device (events/thedevice.js): Epic's one show, Monday 15 June 2020 at 2 PM ET (18:00 UTC; the countdown at The Agency
+// ran to 2:05 PM by the Fortnite Wiki, after delays from 4 and 6 June), the event's playlist from 30 minutes before (Epic asked
+// players to join early). 🟡 The show's end is Core's: 10 minutes from its start, as Astronomical's (BP_Fritter_Script's timeline
+// passes its last whitespace at 478 s). 🟡 The hologram's countdown runs from Update v12.61's day (26 May 2020, 13:00 UTC as
+// Storm the Agency's): Epic's own days for it aren't recorded.
+// The countdown (FCD01) to the show, its level (FLL01) from the playlist's 30 minutes before to the show's end, and from the show's
+// start to its end FSCN01 (BP_Fritter_Script's show, 485.5 s from its begin time, the sequence's time 0) and FCH01 (the hologram's
+// hold). From the show's end on, AgnSwp_PE: the destroyed Agency on every playlist (Epic's until Season 13, 17 June 2020; 12.61 is the
+// season's last build, so to the end).
+export const deviceShowAt = Date.parse("2020-06-15T18:00:00.000Z");
+export const deviceShowMs = 10 * 60000;
+export const deviceDoorsMs = 30 * 60000;
+export const deviceStart = Date.parse("2020-05-26T13:00:00.000Z");
+const deviceSteps = [
+  step("countdown", "The countdown at The Agency to The Device", [fritterCountdown], deviceStart, deviceShowAt),
+  step("level", "The Device's level, from the playlist's 30 minutes before", [fritterLevel], deviceShowAt - deviceDoorsMs, deviceShowAt + deviceShowMs),
+  step("show", "The Device", [fritterEvent, fritterHold], deviceShowAt, deviceShowAt + deviceShowMs),
+  step("after", "The Agency destroyed, after The Device", [agencySwapAfterDevice], deviceShowAt + deviceShowMs, null)
+];
 // 11.50's Lodge turning to gold (events/goldlodge1150.js): BP_CalendarDynamicPOISelect_P1's calendar names, GP2 to GP5.
 export const goldLodgePhase = (phase) => `GP${phase}`;
 // 🟡 A phase a day from 16 February 2020 (the Season 2 teasers' start), 14:00 UTC; Epic's own days aren't recorded.
@@ -1044,7 +1064,7 @@ export const datedEvents = [
       step("oro", "Awaken Oro: the Oro challenges", [lteOro, oroCalendarEvent], oroStart, oroEnd)
     ] },
   // 12.60's Storm the Agency (events/stormtheagency.js): the Storm the Agency challenges, free for everyone.
-  { id: "stormTheAgency1260", name: "Storm the Agency (12.60)", season: 12, flag: lteStormTheAgency, anchor: "stormTheAgency", parts: 1,
+  { id: "stormTheAgency1260", name: "Storm the Agency (12.60 – 12.61)", season: 12, flag: lteStormTheAgency, anchor: "stormTheAgency", parts: 1,
     challenges: "Season12_Schedule_Event_StormTheAgency", steps: [
       step("stormTheAgency", "Storm the Agency: the Storm the Agency challenges", [lteStormTheAgency, stormTheAgencyCalendarEvent],
         stormTheAgencyStart, season12EndDay)
@@ -1053,7 +1073,9 @@ export const datedEvents = [
   // time the admin sets) moves the first show and the others at Epic's spacing after it.
   { id: "astronomical1241", name: "Travis Scott's Astronomical (12.41)", season: 12, flag: jerkyEvent, anchor: "show1", parts: 6,
     steps: jerkyShowSteps },
-  { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.60)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
+  // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.
+  { id: "theDevice1261", name: "The Device (12.61)", season: 12, flag: fritterEvent, anchor: "show", parts: 4, steps: deviceSteps },
+  { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
     challenges: "Season12_Jerky_Schedule", steps: [
       step("challenges", "The Astronomical challenges", [lteJerkyChallenges, jerkyChallengesCalendarEvent], jerkyStart, season12EndDay)
     ] },

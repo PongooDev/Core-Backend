@@ -388,7 +388,7 @@ const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic
 //   until April 1 at 8PM ET" (Schematic:SID_Explosive_Fleming_SR_Ore_T01, "The Potshot", new in 12.21's data): 26 March to 2 April.
 // - 12.30 (both CLs): the 3.31 report's "Knightfire ... Available from the Weekly Store starting April 1 at 8PM ET until April 8 at
 //   8PM ET" (Schematic:SID_Sniper_Medieval_Bow_SR_Ore_T01, new in 12.30's data): 2 to 9 April. The reports from 4.15 to 6.5 name no
-//   Weekly Store item, so 12.30's to 12.60's weeks are empty after it.
+//   Weekly Store item, so 12.30's to 12.61's weeks are empty after it.
 // 🟡 one each, at a legendary schematic's 1,680 Gold (no report gives a price).
 const weeks1210 = [{ from: "2020-03-19T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-12T00:00:00.000Z", "sniper_fleming_bow"),
   weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"), { from: null, items: [] }];
@@ -839,8 +839,12 @@ const season11Now = () => storeEventNow() === lobbySeason11;
 //   starting May 22 at 8pm ET until June 19 at 8pm ET" (Schematic:SID_Assault_Flintlock_SR_Ore_T01): 23 May on; its v12.60 Content
 //   Update's "Freebooter Ken ... Available from the Event Store starting May 29 at 8PM ET until June 19 at 8PM ET"
 //   (Hero:HID_Ninja_038_Male_Ninja_Pirate_SR_T01, new in 12.60's data): 30 May on.
-// - Not served: the 6.5 report's Diecast Jonesy, Chromium Ramirez (from 5 June) and the Bowler (from 12 June) are Update v12.61's,
-//   a build Core doesn't run, so 12.60 doesn't sell them.
+// - 12.61, 6.5 report (Epic's text, via devtrackers.gg's copy; fortnite.com refuses scripted reads): "Diecast Jonesy ... Available
+//   from the event store starting June 5 at 8pm ET until June 19 at 8pm ET" (Hero:HID_Commando_015_M_V1_BlockBuster_SR_T01, its
+//   DisplayName in 12.61's paks), "Chromium Ramirez ... Available from the event store starting June 5 at 8pm ET until June 19 at 8pm
+//   ET" (Hero:HID_Commando_015_F_V1_BlockBuster_SR_T01): 6 June on; "The Bowler ... Available from the event store starting June 12
+//   at 8pm ET until June 19 at 8pm ET" (Schematic:SID_Launcher_Flintlock_SR_Ore_T01, WID_Launcher_Flintlock_SR_Ore_T01's "Bowler"):
+//   13 June on. The report came out on 12.61's days (26 May to the season's end), so 12.60 doesn't sell them.
 // Everything sold "until June 19" runs to the store's end, the season's (17 June, before it). 🟡 The reports give no end for the
 // 4.15 and 4.29 reports' items (Dashing Hare Ken, the Easter Egg Launcher, Bunny Brawler Luna, Blakebeard, the Powder Keg, Buccaneer
 // Ramirez): Core keeps them to the store's end, as every other item of the season from April on. 🟡 No report gives a price, and the
@@ -869,7 +873,10 @@ export const season12EventItems = [
   s12Item("Hero:hid_ninja_026_reddragonninja_sr_t01", 2800, "2020-05-16T00:00:00.000Z", null, 13137020),
   s12Item("Hero:hid_commando_041_pirate_02_br_sr_t01", 2800, "2020-05-23T00:00:00.000Z", null, 13315662),
   s12Item("Schematic:sid_assault_flintlock_sr_ore_t01", 1680, "2020-05-23T00:00:00.000Z", null, 13315662),
-  s12Item("Hero:hid_ninja_038_male_ninja_pirate_sr_t01", 2800, "2020-05-30T00:00:00.000Z", null, 13315662)];
+  s12Item("Hero:hid_ninja_038_male_ninja_pirate_sr_t01", 2800, "2020-05-30T00:00:00.000Z", null, 13315662),
+  s12Item("Hero:hid_commando_015_m_v1_blockbuster_sr_t01", 2800, "2020-06-06T00:00:00.000Z", null, 13498980),
+  s12Item("Hero:hid_commando_015_f_v1_blockbuster_sr_t01", 2800, "2020-06-06T00:00:00.000Z", null, 13498980),
+  s12Item("Schematic:sid_launcher_flintlock_sr_ore_t01", 1680, "2020-06-13T00:00:00.000Z", null, 13498980)];
 const season12Items = (now) => {
   const moment = seasonMoment(now, null, 12).getTime();
   return season12EventItems.filter(({ templateId, from, until, fromBuild }) => moment >= Date.parse(from) && !(until && moment >= Date.parse(until))

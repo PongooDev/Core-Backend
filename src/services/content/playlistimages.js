@@ -586,13 +586,27 @@ const playlistImages1260Build = 13315662;
 const epicPlaylistImagesFrom1260 = {
   Playlist_Infiltration: `${tiles}/12BR_Infiltration_PlaylistTile-1024x512-795e414e6a7e6b050d19c3ef3f226ae0ece00875.jpg`
 };
+// 12.61's (CL-13498980) The Device (events/thedevice.js): the same Season 12 page names Playlist_Fritter_40 (the PlaylistName of
+// 12.61's Playlist_Fritter_Lower, 2 teams of 20) with image cdn2.unrealengine.com/12br-in-game-fritter-playlisttile-modetile-2-1024x512-
+// 171460839.jpg, display_name "The Device", violator "Event Over" (the dump is of the page after the show), no description.
+// Fetched from Epic's CDN 2026-12-20 (owner's standing OK): 200, image/jpeg, 1024x512, 31,440 bytes; its name has no hash, so it is
+// kept as 12BR_In-Game_Fritter_PlaylistTile_ModeTile-2-1024x512-<its SHA-1>. 🟡 The violator during the show isn't recorded:
+// Core gives Astronomical's "LIVE EVENT".
+const playlistImages1261Build = 13498980;
+const epicPlaylistImagesFrom1261 = {
+  Playlist_Fritter_40: `${tiles}/12BR_In-Game_Fritter_PlaylistTile_ModeTile-2-1024x512-7018ebb7618041fdd21160e03e150f92cd8226dc.jpg`
+};
+const playlistViolatorsFrom1261 = { Playlist_Fritter_40: "LIVE EVENT" };
+const playlistTextsFrom1261 = { Playlist_Fritter_40: { display_name: "The Device" } };
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1260Build ? epicPlaylistImagesFrom1260[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1261Build ? epicPlaylistImagesFrom1261[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1260Build ? epicPlaylistImagesFrom1260[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1250Build ? epicPlaylistImagesFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
@@ -620,7 +634,8 @@ export const playlistViolators = {
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1241Build ? playlistViolatorsFrom1241[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1261Build ? playlistViolatorsFrom1261[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistViolatorsFrom1241[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined) ?? playlistViolators[playlistName];
 
 const defaultModes = [

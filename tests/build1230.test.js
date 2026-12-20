@@ -73,7 +73,7 @@ test("12.30 is CL-12624643 on its own data, still Chapter 2 Season 2, selling 12
   assert.equal(releasedOn(v1230Early), Date.UTC(2020, 2, 31));
   assert.equal(dataBuild(v1221), v1221, "12.21 keeps its own data");
   assert.equal(releasedOn(v1230), Date.UTC(2020, 2, 31));
-  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.60)");
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.61)");
   const season = inBuild(v1230, athenaSeason);
   assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels], [12, "BRSeason12", 100]);
   // 12.30's season holds BattlePassOfferIds arrays; the first of each is 12.21's single id.
@@ -115,7 +115,7 @@ test("12.30's calendar has DPY01 (Deadpool on The Yacht, Meowscles at the Box Fa
     assert.ok(activeEventFlags(v1230).includes(deadpoolYachtCalendarEvent));
     assert.ok(!activeEventFlags(v1221).includes(deadpoolYachtCalendarEvent));
   });
-  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12493283, 13315662]]);
+  assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12493283, 13498980]]);
 });
 
 test("12.30's playlists: 12.21's, the Chapter 2 intro, Knockout's Original days to 12.40's; Infiltration's copies not served", () => {
@@ -135,7 +135,7 @@ test("12.30's playlists: 12.21's, the Chapter 2 intro, Knockout's Original days 
 test("Spy Games carries on in 12.30; the admin card covers it", () => {
   const on = (iso, build) => withConfig(season12Config(), () => (spyGamesStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
   assert.deepEqual(on("2020-04-05T12:00:00Z", v1230), [lteSpyGames, spyGamesCalendarEvent].sort());
-  assert.deepEqual(eventCard("spyGames1221").ranges, [[12353830, 13315662]]);
+  assert.deepEqual(eventCard("spyGames1221").ranges, [[12353830, 13498980]]);
 });
 
 const withSession = (build, run) => {

@@ -142,6 +142,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "operationPayload", "partyRoyale",
   // 12.60's (CL-13315662) Operation: Infiltration.
   "operationInfiltration",
+  // 12.61's (CL-13498980) The Device, the live event's playlist (events/thedevice.js).
+  "theDevice",
   // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms.map(({ id }) => id)];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
@@ -171,8 +173,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "fiftyFiftySeason8", "unvaulting",
   // 10.40's The End, the live event's playlist, as 8.51's Unvaulting.
   "theEnd",
-  // 11.30's Live at Risky Reels and 12.41's Astronomical, the same.
-  "galileoLive", "astronomical",
+  // 11.30's Live at Risky Reels, 12.41's Astronomical and 12.61's The Device, the same.
+  "galileoLive", "astronomical", "theDevice",
   // 9.00's 50v50, the mode its shipped lobby offers, 9.21's Horde Rush, the update's event playlist, and 9.30's 14 Days of
   // Summer modes, as 7.10's 14 Days of Fortnite's.
   "fiftyFiftySeason9", "hordeRush",
