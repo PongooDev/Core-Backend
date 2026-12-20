@@ -9,7 +9,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
   galileoRiskyReels, galileoEventStage, galileoCrashes, lteGalileo, lteGalileoFeats, galileoLeadUp, galileoShow,
   lteWinterfest, winterfestTree, holidayDeco, lteWinterfest2019, winterfestHolidayDecor1131, ltmSourdropper, lteOro, lteSpyGames,
-  jerkyLevel, jerkyCountdown, jerkyShow, jerkyEvent, lteJerkyChallenges } from "./events.js";
+  jerkyLevel, jerkyCountdown, jerkyShow, jerkyEvent, lteJerkyChallenges, lteStormTheAgency } from "./events.js";
 
 // 7.10's 14 Days of Fortnite challenge bundle's CalendarEventName (QuestBundle_14DaysOfFortnite).
 export const fourteenDaysCalendarEvent = "CalendarEvent_Season7_14DaysOfFortnite";
@@ -88,6 +88,8 @@ export const spyGamesCalendarEvent = "CalendarEvent_Season12_SpyGames";
 export const oroCalendarEvent = "CalendarEvent_Season12_Oro";
 // 12.41's: Season12_Jerky_Schedule's CalendarEventName (events/astronomical.js).
 export const jerkyChallengesCalendarEvent = "CalendarEvent_Season12_JerkyChallenges";
+// 12.60's: Season12_Schedule_Event_StormTheAgency's CalendarEventName (events/stormtheagency.js).
+export const stormTheAgencyCalendarEvent = "CalendarEvent_Season12_StormTheAgency";
 // 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
 // (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
 // Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
@@ -458,6 +460,10 @@ export const spyGamesEnd = season12EndDay;
 // 🟡 the start's hour, 13:00 UTC, as the end's.
 export const oroStart = Date.parse("2020-03-25T13:00:00.000Z");
 export const oroEnd = Date.parse("2020-03-31T13:00:00.000Z");
+// 12.60's Storm the Agency (events/stormtheagency.js): Epic's post "New Storm the Agency Challenges and more" of 26 May 2020, the day
+// of Update v12.61 (12.60's paks already hold the schedule, its bundle and quests), to the season's end. 🟡 The hour, 13:00 UTC, as
+// Oro's; 🟡 no source gives the challenges' end, so the season's (as the Astronomical challenges').
+export const stormTheAgencyStart = Date.parse("2020-05-26T13:00:00.000Z");
 // 12.41's Travis Scott's Astronomical (events/astronomical.js): Epic's five shows (its announcement of 20 April 2020: 23 April
 // 7 PM ET, 24 April 10 AM ET, 25 April 12 AM, 11 AM and 6 PM ET), each one start, the event's playlist from 30 minutes before.
 // 🟡 A show's end is Core's: 10 minutes from its start (Jerky_Master, the show's sequence, runs 588.6 s: 14,126,000 ticks at
@@ -1037,11 +1043,17 @@ export const datedEvents = [
     challenges: "Season12_Schedule_Event_Oro", steps: [
       step("oro", "Awaken Oro: the Oro challenges", [lteOro, oroCalendarEvent], oroStart, oroEnd)
     ] },
+  // 12.60's Storm the Agency (events/stormtheagency.js): the Storm the Agency challenges, free for everyone.
+  { id: "stormTheAgency1260", name: "Storm the Agency (12.60)", season: 12, flag: lteStormTheAgency, anchor: "stormTheAgency", parts: 1,
+    challenges: "Season12_Schedule_Event_StormTheAgency", steps: [
+      step("stormTheAgency", "Storm the Agency: the Storm the Agency challenges", [lteStormTheAgency, stormTheAgencyCalendarEvent],
+        stormTheAgencyStart, season12EndDay)
+    ] },
   // 12.41's Travis Scott's Astronomical (events/astronomical.js): the five shows, and the Astronomical challenges. "Start now" (or any
   // time the admin sets) moves the first show and the others at Epic's spacing after it.
   { id: "astronomical1241", name: "Travis Scott's Astronomical (12.41)", season: 12, flag: jerkyEvent, anchor: "show1", parts: 6,
     steps: jerkyShowSteps },
-  { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.50)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
+  { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.60)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
     challenges: "Season12_Jerky_Schedule", steps: [
       step("challenges", "The Astronomical challenges", [lteJerkyChallenges, jerkyChallengesCalendarEvent], jerkyStart, season12EndDay)
     ] },

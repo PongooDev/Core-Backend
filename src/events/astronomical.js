@@ -39,6 +39,7 @@ export function astronomicalStates(now = new Date(), changelist = currentBuild()
 // and Cosmic Revolution loading screens, which Epic granted afterwards from its own records.
 // 12.50 (CL-13137020) keeps the challenges (Season12_Jerky_Schedule, MissionBundle_S12_Jerky and its quests are in its paks), so they
 // run on there; the show's blueprints (BP_Jerky_Loader, BP_Jerky_Scripting) are gone from its paks, so the live event stays 12.41's.
+// 12.60 (CL-13315662) keeps them too (its data's Season12_Jerky_Schedule, now with cleanUpOnBundleCompletion, and MissionBundle_S12_Jerky).
 export const astronomicalChallenges1241Event = datedEvent("astronomicalChallenges1241");
 
 export function astronomicalChallengesStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {

@@ -444,11 +444,11 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.50", ranges: [[9562734, 13137020]],
+  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.60", ranges: [[9562734, 13315662]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 12.40 keep it for Battle Royale (their lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
-  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.50", ranges: [[11556442, 13137020]],
+  { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.60", ranges: [[11556442, 13315662]],
     about: "Chapter 2 Season 2's own flags: EventFlag.LobbySeason12 turns on Save the World's Season 2 lobby (Items/Events/StW/LobbyBG_Season12_STW), and EventFlag.Season12 is the season's tag on the Deadpool challenges (Season12_Donut_Schedule) and Maya's styles (BundleSchedule_Styles_Paperdoll). 12.21 has no EventFlag.Season12: both schedules name EventFlag.LobbySeason12 there. 12.30 moves Save the World's lobby to EventFlag.LobbyStW.Season12 and adds Agent Peely's spy license and Deadpool's yacht challenge under EventFlag.LobbySeason12 (days 43 and 46 of the season). 12.40 keeps 12.30's.",
     flags: ["EventFlag.LobbySeason12", "EventFlag.Season12", "EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
@@ -484,23 +484,23 @@ export const eventCards = [
     about: "Update v12.30's hotfix flag that raises the Spy Games factions' level cap (GHOST and SHADOW, PTID_SpyTeam_01 and _02's LevelCaps) from 26 to 33. 🟡 The hotfix's day isn't recorded: on for all of 12.30, as 12.21's. Off, the factions stop at level 26.",
     flags: ["EventFlag.LTE_TechRelease_12.30_HF", "CalendarEvent_FactionLTM_MaxLevel"] },
   // 12.30's Deadpool on The Yacht (events/events.js deadpoolYacht1230).
-  { id: "deadpoolYacht1230", kind: "build", seasons: [12], name: "Deadpool on The Yacht, Meowscles at the Box Factory (Battle Royale)", builds: "12.30 – 12.50", ranges: [[12493283, 13137020]],
+  { id: "deadpoolYacht1230", kind: "build", seasons: [12], name: "Deadpool on The Yacht, Meowscles at the Box Factory (Battle Royale)", builds: "12.30 – 12.60", ranges: [[12493283, 13315662]],
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
-  { id: "partyRoyaleStage1250", kind: "build", seasons: [12], name: "Party Royale main stage video", builds: "12.50", ranges: [[13137020, 13137020]],
-    about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 aren't recorded, so it is on for all of 12.50; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12], name: "Party Royale main stage video", builds: "12.50 – 12.60", ranges: [[13137020, 13315662]],
+    about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
-  { id: "donutShop", kind: "choice", choice: "donutShop", seasons: [12], name: "Deadpool's item shop takeover", builds: "12.30 – 12.50", ranges: [[12493283, 13137020]], always: true,
+  { id: "donutShop", kind: "choice", choice: "donutShop", seasons: [12], name: "Deadpool's item shop takeover", builds: "12.30 – 12.60", ranges: [[12493283, 13315662]], always: true,
     about: "Deadpool takes over the item shop: its backdrop becomes his, and the first time a player opens the shop he knocks on the screen and drops the item cards in on a rope. The game plays the animation once per player (a setting saved on the player's PC); after that the shop keeps his backdrop. The lobby keeps the season's. Turn it on or off and the game picks it up at its next content refresh. 🟡 Epic's days for it aren't recorded, so it is off unless turned on here.",
     flags: ["dynamicbackgrounds: vault stage FullDonut"] },
   // 12.30's Dungeons (events/dungeons.js).
-  { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30 – 12.50)", builds: "12.30 – 12.50", ranges: [[12493283, 13137020]],
+  { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30 – 12.60)", builds: "12.30 – 12.60", ranges: [[12493283, 13315662]],
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater. 🟡 On all of 12.40 too: no source found says they left when Blockbuster came back.",
     flags: ["EventFlag.Starlight (from 3 April 2020, 00:00 UTC)"] },
   // 12.40's Blockbuster (events/events.js blockbuster2020).
-  { id: "blockbuster2020", kind: "build", seasons: [12], name: "Blockbuster returns (Save the World)", builds: "12.40 – 12.50", ranges: [[12837456, 13137020]],
+  { id: "blockbuster2020", kind: "build", seasons: [12], name: "Blockbuster returns (Save the World)", builds: "12.40 – 12.60", ranges: [[12837456, 13315662]],
     about: "Update v12.40 brings back the Blockbuster quest line: all four parts on the quest map at once, from the comet to Ray's rescue, paying Adventure Tickets and Gold, with the Mythic Soldier Carbide (The Suit landmark) and the Mythic Ninja The Cloaked Star (the rescue) as its heroes, and Blockbuster's Save the World lobby. The quest line starts over once for an account that played 2018's. 2018's Blockbuster Tickets, llama and Mini-Boss alerts don't come back. 🟡 Epic's unlock days for the later parts aren't recorded.",
     flags: ["EventFlag.Blockbuster2018", "EventFlag.Blockbuster2018Phase1", "EventFlag.Blockbuster2018Phase2", "EventFlag.Blockbuster2018Phase3", "EventFlag.Blockbuster2018Phase4", "EventFlag.LobbyStW.Blockbuster"] },
   // 11.40's Misfit Toys (events/misfittoys.js), kept by 11.50.
@@ -541,18 +541,22 @@ export const eventCards = [
     key: "lodge", endOfKey: true, startLabel: "Winterfest starts", endLabel: "Winterfest ends",
     about: "Winterfest 2019, 18 December 2019 to 7 January 2020 of Chapter 2 Season 1's replay: the Winterfest Lodge in the lobby with its tree and 14 presents (a new one to open each day; missed days wait until the end), the Winterfest Challenges from Crackshot's stocking (one more each day), the Winter Bus and the holiday supply drops; and the island's snow, falling from 10 December, deep from Christmas Day and melted by 14 January. 🟡 The Lodge's hours are Core's (14:00 UTC), the snow's its blueprint's own test dates." },
   // 12.21's Spy Games and Awaken Oro (events/spygames.js, events/oro.js).
-  { id: "spyGames1221", kind: "dated", dated: "spyGames1221", seasons: [12], name: "Spy Games", builds: "12.21 – 12.50", ranges: [[12353830, 13137020]],
+  { id: "spyGames1221", kind: "dated", dated: "spyGames1221", seasons: [12], name: "Spy Games", builds: "12.21 – 12.60", ranges: [[12353830, 13315662]],
     key: "spyGames", endOfKey: true, startLabel: "Spy Games starts", endLabel: "Spy Games ends",
-    about: "Spy Games, 17 March 2020 to the end of Chapter 2 Season 2's replay: the Spy Games challenges (win an Operation, deal damage and eliminate players in Operations). The Operations themselves are LTMs (Operation: Dropzone, then Operation: Knockout, then on 12.40 both, Knockout in duos too), on by Original dates in these days. 🟡 The start's hour is Core's (14:00 UTC)." },
+    about: "Spy Games, 17 March 2020 to the end of Chapter 2 Season 2's replay: the Spy Games challenges (win an Operation, deal damage and eliminate players in Operations). The Operations themselves are LTMs (Operation: Dropzone, then Operation: Knockout, then on 12.40 both, Knockout in duos too, Operation: Payload on 12.50, Operation: Infiltration on 12.60), on by Original dates in these days. 🟡 The start's hour is Core's (14:00 UTC)." },
   { id: "oro1221", kind: "dated", dated: "oro1221", seasons: [12], name: "Awaken Oro", builds: "12.21 – 12.30", ranges: [[12353830, 12624643]],
     key: "oro", endOfKey: true, startLabel: "The Oro challenges start", endLabel: "The Oro challenges end",
     about: "Awaken Oro, 25 to 31 March 2020 of Chapter 2 Season 2's replay: free challenges for Oro's Gilded Crowbar wrap (two challenges) and pickaxe (all of them). 🟡 The start's hour is Core's (13:00 UTC, the end's)." },
+  // 12.60's Storm the Agency (events/stormtheagency.js).
+  { id: "stormTheAgency1260", kind: "dated", dated: "stormTheAgency1260", seasons: [12], name: "Storm the Agency", builds: "12.60", ranges: [[13315662, 13315662]],
+    key: "stormTheAgency", endOfKey: true, startLabel: "The Storm the Agency challenges start", endLabel: "The Storm the Agency challenges end",
+    about: "Storm the Agency, from 26 May 2020 (Epic's post, the day of Update v12.61) to the end of Chapter 2 Season 2's replay: free challenges (land at The Agency, survive storm circles, open faction chests at three Spy Bases, swim over The Agency's hatches, eliminate henchmen at three Safe Houses) for the Shadow Stalker glider. 12.60's paks already hold them. 🟡 The start's hour is Core's (13:00 UTC, as Oro's); no source gives their end." },
   // 12.41's Travis Scott's Astronomical and its challenges (events/astronomical.js).
   { id: "astronomical1241", kind: "dated", dated: "astronomical1241", seasons: [12], name: "Travis Scott's Astronomical (live event)", builds: "12.41", ranges: [[12905909, 12905909]],
     key: "show1", startLabel: "The first show starts",
     about: "Travis Scott's Astronomical on the stage north of Sweaty Sands, Epic's five shows of 23 to 25 April 2020 of Chapter 2 Season 2's replay (23 April 23:00 UTC, 24 April 14:00, 25 April 04:00, 15:00 and 22:00): from 21 April the stage's hologram counts down to the next show; each show's lead-up (in its last two minutes the event mutator), then the show (JCDCN01 starts it; a late joiner sees it from where it is). The lobby offers the event's playlist alone from 30 minutes before each show to its end. Set the first show's start a few minutes ahead (or Start now) to play it: matches on the event's playlist take the change within seconds, and the other four follow at Epic's spacing (turn the card Off after the show to skip them). The show only plays in a match of the event's playlist (Travis Scott's Astronomical, the only mode in the lobby from 30 minutes before): set the start about 5 minutes ahead, wait for the lobby to show it, queue it and land; a Solo, Duos or Squads match plays no show. 🟡 A show's end is Core's (10 minutes, the show's sequence runs 9 minutes 49 seconds). Not given: the attendees' glider and loading screens, which Epic granted afterwards.",
     flags: ["JS01", "JS02", "JS03", "JH01", "JCD01", "JCD02", "JCD03", "JCD04", "JCD05", "JLL", "JCH01", "JCH02", "JCH03", "JCH04", "JCH05", "JCDCN01"] },
-  { id: "astronomicalChallenges1241", kind: "dated", dated: "astronomicalChallenges1241", seasons: [12], name: "Astronomical challenges", builds: "12.41 – 12.50", ranges: [[12905909, 13137020]],
+  { id: "astronomicalChallenges1241", kind: "dated", dated: "astronomicalChallenges1241", seasons: [12], name: "Astronomical challenges", builds: "12.41 – 12.60", ranges: [[12905909, 13315662]],
     key: "challenges", endOfKey: true, startLabel: "The challenges start", endLabel: "The challenges end",
     about: "The Astronomical challenges, from 21 April 2020 (Update v12.41) to the end of Chapter 2 Season 2's replay: dance at The Yacht or Apres Ski, bounce off five Astro heads (the Astro Antidote spray) and visit the stage north of Sweaty Sands, for the Rage emote. 🟡 The start's hour is Core's (14:00 UTC); no source gives their end." },
   // 11.50's Love and War (events/loveandwar.js).

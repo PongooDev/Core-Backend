@@ -1,5 +1,5 @@
 {
- "source": "Made by tools/itemshop from tools/itemshop/raw/season12.json (the Fortnite Wiki's Item Shop History pages), matched to 12.00 (CL-11556442)'s data. 12.10 (CL-11883027) added 53 offers (tools/itemshop). 12.21 (CL-12353830) added 47 offers (tools/itemshop). 12.30 (CL-12624643) added 54 offers (tools/itemshop). 12.40 (CL-12837456) added 146 offers (tools/itemshop). 12.41 (CL-12905909) added 33 offers (tools/itemshop). 12.50 (CL-13137020) added 25 offers (tools/itemshop).",
+ "source": "Made by tools/itemshop from tools/itemshop/raw/season12.json (the Fortnite Wiki's Item Shop History pages), matched to 12.00 (CL-11556442)'s data. 12.10 (CL-11883027) added 53 offers (tools/itemshop). 12.21 (CL-12353830) added 47 offers (tools/itemshop). 12.30 (CL-12624643) added 54 offers (tools/itemshop). 12.40 (CL-12837456) added 146 offers (tools/itemshop). 12.41 (CL-12905909) added 33 offers (tools/itemshop). 12.50 (CL-13137020) added 25 offers (tools/itemshop). 12.60 (CL-13315662) added 5 offers (tools/itemshop).",
  "days": [
   {
    "date": "2020-02-20",
@@ -9867,6 +9867,13 @@
      }
     ],
     [
+     "AthenaPickaxe:pickaxe_id_393_neoncatspyfemale",
+     800,
+     {
+      "tile": 1
+     }
+    ],
+    [
      "AthenaCharacter:cid_187_athena_commando_f_fuzzybearpanda",
      2000,
      {
@@ -9933,6 +9940,13 @@
     [
      "AthenaDance:eid_neoncatspy",
      1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_393_neoncatspyfemale",
+     800,
      {
       "tile": 1
      }
@@ -10458,7 +10472,10 @@
     ],
     [
      "AthenaPickaxe:pickaxe_id_373_teriyakifishassassin1h",
-     800
+     800,
+     {
+      "tile": 1
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_142_teriyakifish",
@@ -10782,6 +10799,13 @@
      {
       "tile": 3
      }
+    ],
+    [
+     "AthenaCharacter:cid_747_athena_commando_m_badegg",
+     1500,
+     {
+      "backBling": "AthenaBackpack:bid_511_badegg"
+     }
     ]
    ],
    "daily": [
@@ -10864,6 +10888,13 @@
     [
      "AthenaCharacter:cid_022_athena_commando_f",
      1200
+    ],
+    [
+     "AthenaCharacter:cid_747_athena_commando_m_badegg",
+     1500,
+     {
+      "backBling": "AthenaBackpack:bid_511_badegg"
+     }
     ]
    ],
    "daily": [
@@ -11243,6 +11274,10 @@
     ],
     [
      "AthenaCharacter:cid_242_athena_commando_f_bullseye",
+     800
+    ],
+    [
+     "AthenaItemWrap:wrap_239_glowcamo",
      800
     ],
     [
@@ -12356,14 +12391,16 @@
      "AthenaCharacter:cid_745_athena_commando_m_ravenquill",
      1500,
      {
-      "tile": 5
+      "tile": 5,
+      "backBling": "AthenaBackpack:bid_525_ravenquilldonut"
      }
     ],
     [
      "AthenaCharacter:cid_746_athena_commando_f_fuzzybear",
      1500,
      {
-      "tile": 5
+      "tile": 5,
+      "backBling": "AthenaBackpack:bid_526_fuzzybeardonut"
      }
     ],
     [
@@ -12539,14 +12576,16 @@
      "AthenaCharacter:cid_745_athena_commando_m_ravenquill",
      1500,
      {
-      "tile": 5
+      "tile": 5,
+      "backBling": "AthenaBackpack:bid_525_ravenquilldonut"
      }
     ],
     [
      "AthenaCharacter:cid_746_athena_commando_f_fuzzybear",
      1500,
      {
-      "tile": 5
+      "tile": 5,
+      "backBling": "AthenaBackpack:bid_526_fuzzybeardonut"
      }
     ],
     [
@@ -12698,14 +12737,16 @@
      "AthenaCharacter:cid_745_athena_commando_m_ravenquill",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "backBling": "AthenaBackpack:bid_525_ravenquilldonut"
      }
     ],
     [
      "AthenaCharacter:cid_746_athena_commando_f_fuzzybear",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "backBling": "AthenaBackpack:bid_526_fuzzybeardonut"
      }
     ],
     [
@@ -12860,14 +12901,16 @@
      "AthenaCharacter:cid_745_athena_commando_m_ravenquill",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "backBling": "AthenaBackpack:bid_525_ravenquilldonut"
      }
     ],
     [
      "AthenaCharacter:cid_746_athena_commando_f_fuzzybear",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "backBling": "AthenaBackpack:bid_526_fuzzybeardonut"
      }
     ],
     [

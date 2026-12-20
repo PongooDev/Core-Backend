@@ -279,6 +279,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // Hugo (CID_712) with the Butterfly Knives pickaxe and emote, Vix (CID_751) with Spin Out, Wild Gunner (CID_762) and three wraps.
 // Airhead (CID_432) is Rare in 12.50's data (Sturdy; Epic, Quality, before), so its one Season 12 day with no price on the page (7 June 2020) is
 // 1,200 V-Bucks, its price in the shop, not the 1,500 that the earlier data gave.
+// 12.60 (CL-13315662) adds 5 offers, 1,973 of the 2,089: Renegade Shadow (CID_747) with the Blast Radius back bling (the Special
+// Offers pack of 27 and 28 May 2020), the Purr Axe pickaxe and the Camo Pulse wrap. The pack's Storm The Agency loading screen is part of it,
+// not an offer of its own.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {

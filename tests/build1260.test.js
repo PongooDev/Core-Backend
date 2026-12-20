@@ -1,0 +1,185 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { eventCard } from "../src/admin/eventschedules.js";
+import { allowedBuildList } from "../src/builds/allowed.js";
+import { inBuild } from "../src/builds/context.js";
+import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { apolloIntroBuilds } from "../src/events/apollointro.js";
+import { astronomicalChallengesFlagsNow } from "../src/events/astronomical.js";
+import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { datedEvent, sanitizeDatedFlags, stormTheAgencyCalendarEvent } from "../src/events/datedflags.js";
+import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, lobbySeason11, lobbySeason12,
+  partyRoyaleStageCalendarEvent, partyRoyaleStageSince } from "../src/events/events.js";
+import { inOriginalWindow, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
+import { season4Flag } from "../src/events/season4flags.js";
+import { lteStormTheAgency, stormTheAgencyFlagsNow, stormTheAgencyStates } from "../src/events/stormtheagency.js";
+import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { athenaQuestLogin } from "../src/profiles/athena.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
+import { configureItemShop } from "../src/store/itemshop.js";
+import { send, startBackend, userLogin } from "./helpers.js";
+
+// Fortnite 12.60 (CL-13315662, Update v12.60, 20 May 2020), Operation: Infiltration and Storm the Agency, on its own data
+// (gamedata/13315662).
+const v1260 = "13315662";
+const v1250 = "13137020";
+const at = (iso) => new Date(iso);
+const lower = (id) => id.toLowerCase();
+const season12 = (dated = {}) => ({ mode: "auto", seasonStarts: { 12: "2020-02-20" }, datedFlags: sanitizeDatedFlags(dated) });
+const withConfig = (config, run) => {
+  configureEvents(config);
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+  }
+};
+const inRange = ([first, last], build) => Number(first) <= Number(build) && Number(build) <= Number(last);
+const ltm = (id) => ltms.find((entry) => entry.id === id);
+
+test("12.60 is CL-13315662 on its own data, Chapter 2 Season 2's last build, with 12.50's Battle Pass", () => {
+  assert.equal(versionOf(v1260), "12.60");
+  assert.deepEqual(allowedBuildList(["12.60"]), [v1260]);
+  assert.equal(dataBuild(v1260), v1260);
+  assert.equal(dataBuild(v1250), v1250, "12.50 keeps its own data");
+  assert.equal(releasedOn(v1260), Date.UTC(2020, 4, 20));
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.60)");
+  assert.deepEqual(inBuild(v1260, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]),
+    inBuild(v1250, () => [athenaSeason().seasonNumber, athenaSeason().battlePassOfferId]));
+  const cosmetics = inBuild(v1260, () => Object.keys(athenaCosmetics()).map(lower));
+  for (const id of ["athenacharacter:cid_747_athena_commando_m_badegg", "athenaglider:glider_id_208_badeggmale",
+    "athenacharacter:cid_764_athena_commando_f_loofah"]) assert.ok(cosmetics.includes(id), id);
+  assert.ok(!inBuild(v1250, () => Object.keys(athenaCosmetics()).map(lower)).includes("athenaglider:glider_id_208_badeggmale"));
+});
+
+test("12.60 carries 12.50's lobbies, Save the World events, playlists, the Chapter 2 intro and the Astronomical challenges", () => {
+  withConfig({ mode: "auto" }, () => {
+    const flags = activeEventFlags(v1260);
+    for (const flag of [lobbySeason11, lobbySeason12, deadpoolYachtCalendarEvent, blockbuster2018Phase1, partyRoyaleStageCalendarEvent]) {
+      assert.ok(flags.includes(flag), flag);
+    }
+  });
+  assert.equal(partyRoyaleStageSince(v1260), "2020-05-20T00:00:00.000Z");
+  assert.equal(partyRoyaleStageSince(v1250), "2020-04-29T00:00:00.000Z", "12.50's stays its own");
+  assert.ok(apolloIntroBuilds.includes(Number(v1260)));
+  assert.deepEqual(buildPlaylists[v1260], buildPlaylists[v1250]);
+  for (const id of ["teamRumbleSeason12", "arenaSolo", "arenaSquads", "creative", "tutorial", "battleLab", "operationDropzone", "operationKnockout",
+    "operationKnockoutDuos", "operationPayload", "partyRoyale", "tournamentS12Solo"]) {
+    assert.ok(inRange(ltm(id).builds, v1260), id);
+  }
+  for (const card of ["season11Lobby", "season12", "deadpoolYacht1230", "partyRoyaleStage1250", "donutShop", "dungeons2020", "blockbuster2020",
+    "spyGames1221", "astronomicalChallenges1241"]) {
+    assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1260), card);
+  }
+  assert.deepEqual(withConfig(season12(), () => astronomicalChallengesFlagsNow(at("2020-05-21T12:00:00Z"), v1260).sort()),
+    ["CalendarEvent_Season12_JerkyChallenges", "EventFlag.LTE_JerkyChallenges"]);
+});
+
+test("Storm the Agency on 12.60: its challenges' flags from 26 May 2020 to the season's end, not on 12.50", () => {
+  const on = (iso, config = season12(), build = v1260) =>
+    withConfig(config, () => (stormTheAgencyStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+  const all = [lteStormTheAgency, stormTheAgencyCalendarEvent].sort();
+  assert.equal(lteStormTheAgency, "EventFlag.LTE_StormTheAgency");
+  assert.equal(stormTheAgencyCalendarEvent, "CalendarEvent_Season12_StormTheAgency");
+  assert.deepEqual(on("2020-05-26T12:59:00Z"), []);
+  assert.deepEqual(on("2020-05-26T13:00:00Z"), all);
+  assert.deepEqual(on("2020-06-16T12:00:00Z"), all);
+  assert.deepEqual(on("2020-05-27T00:00:00Z", season12(), v1250), [], "12.50's paks have no Storm the Agency");
+  assert.deepEqual(on("2020-05-27T00:00:00Z", season12({ stormTheAgency1260: { mode: "off" } })), []);
+  assert.deepEqual(withConfig(season12(), () => stormTheAgencyFlagsNow(at("2020-05-30T00:00:00Z"), v1260)).sort(), all);
+  assert.equal(datedEvent("stormTheAgency1260").challenges, "Season12_Schedule_Event_StormTheAgency");
+  assert.ok(season4Flag(lteStormTheAgency));
+  assert.deepEqual(eventCard("stormTheAgency1260").ranges, [[13315662, 13315662]]);
+  const schedule = inBuild(v1260, athenaChallengeSchedules).season12_schedule_event_stormtheagency;
+  assert.equal(schedule.eventName, lteStormTheAgency);
+  assert.deepEqual(schedule.bundles.map(({ bundle }) => bundle), ["questbundle_event_s12_stormtheagency"]);
+});
+
+// Season 12's replay set so that the real clock stands at a day of Epic's season.
+const onReplay = (iso, run) => {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const days = Math.floor((Date.parse(iso) - Date.parse("2020-02-20T00:00:00.000Z")) / dayMs);
+  const start = Math.floor(Date.now() / dayMs) * dayMs - days * dayMs;
+  configureItemShop({ mode: "fnbr", seasonStarts: { 12: new Date(start).toISOString() } });
+  configureEvents({ mode: "auto" });
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+    configureItemShop(null);
+  }
+};
+const withSession = (build, run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1260-"));
+  try {
+    return inBuild(build, () => run(openSession(createProfileStore(dir), "a1260000000000000000000000000001")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+
+test("12.60's quest login gives the Storm the Agency challenges from 26 May", () => {
+  const held = (session) => Object.values(session.profile("athena").profile.items).map(({ templateId }) => lower(templateId));
+  const schedule = "challengebundleschedule:season12_schedule_event_stormtheagency";
+  onReplay("2020-05-28T12:00:00Z", () => withSession(v1260, (session) => {
+    athenaQuestLogin(session);
+    const items = held(session);
+    for (const id of [schedule, "quest:quest_s12_sta_landagency", "quest:quest_s12_sta_swimhatches"]) assert.ok(items.includes(id), id);
+  }));
+  onReplay("2020-05-22T12:00:00Z", () => withSession(v1260, (session) => {
+    athenaQuestLogin(session);
+    assert.ok(!held(session).includes(schedule), "Storm the Agency waits for 26 May");
+  }));
+});
+
+test("12.60's Operation: Infiltration: the asset's id and teams, on by default, from 20 May 2020; Payload's dates stay 12.50's", () => {
+  const infiltration = ltm("operationInfiltration");
+  assert.deepEqual([infiltration.playlistName, infiltration.playlistId, infiltration.playlistTag, infiltration.builds, infiltration.playlistTeams],
+    ["Playlist_Infiltration", 1089, "Athena.Playlist.Spygames", [13315662, 13315662], { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 }]);
+  const settings = { matchmakingModes: {} };
+  for (const id of ["operationInfiltration", "partyRoyale"]) assert.equal(ltmOn(id, v1260, settings, at("2020-05-21T12:00:00Z")), true, id);
+  for (const modes of [{}, { operationInfiltration: true }]) {
+    assert.equal(ltmOn("operationInfiltration", v1250, { matchmakingModes: modes }, at("2020-05-21T12:00:00Z")), false, "12.50's Playlist_Infiltration is Grotto");
+    assert.ok(!ltmFrontEndPlaylists(v1250, { matchmakingModes: modes }).some((entry) => entry.name === "Playlist_Infiltration"));
+  }
+  assert.equal(ltmOn("operationInfiltration", "12905909", { matchmakingModes: { operationInfiltration: true } }), true, "offered elsewhere when on");
+  const listed = ltmFrontEndPlaylists(v1260, settings, at("2020-05-21T12:00:00Z"));
+  for (const name of ["Playlist_Infiltration", "Playlist_Papaya"]) assert.equal(listed.find((entry) => entry.name === name)?.enabled, true, name);
+  withConfig(season12(), () => {
+    const dated = { ltmOriginalDates: true, matchmakingModes: {} };
+    assert.equal(inOriginalWindow("operationInfiltration", v1260, at("2020-05-19T12:00:00Z"), dated), false);
+    assert.equal(inOriginalWindow("operationInfiltration", v1260, at("2020-05-21T12:00:00Z"), dated), true);
+    assert.equal(inOriginalWindow("partyRoyale", v1260, at("2020-05-21T12:00:00Z"), dated), true);
+    assert.equal(ltmOn("operationPayload", v1260, dated, at("2020-05-21T12:00:00Z")), false, "Infiltration takes Payload's place on 12.60");
+    assert.equal(ltmOn("operationPayload", v1250, dated, at("2020-05-21T12:00:00Z")), true, "12.50 keeps Payload");
+  });
+});
+
+test("a 12.60 client's timeline serves GalPromo since 12.60's day", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Agency1260");
+    const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-12.60-CL-13315662", Authorization: `bearer ${player.token}` };
+    const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline", headers });
+    assert.equal(timeline.status, 200);
+    for (const { activeEvents } of timeline.body.channels["client-events"].states) {
+      assert.equal(activeEvents.find(({ eventType }) => eventType === partyRoyaleStageCalendarEvent)?.activeSince, "2020-05-20T00:00:00.000Z");
+    }
+  } finally {
+    backend.close();
+  }
+});
+
+test("12.60's item shop history has Renegade Shadow's pack on 27 and 28 May 2020", () => {
+  const history = JSON.parse(fs.readFileSync(new URL("../src/store/itemshop-season12.json", import.meta.url), "utf8"));
+  assert.match(history.source, /12\.60 \(CL-13315662\) added 5 offers/);
+  const days = history.days.filter((day) => Object.values(day).filter(Array.isArray).flat()
+    .some(([templateId]) => templateId === "AthenaCharacter:cid_747_athena_commando_m_badegg")).map(({ date }) => date);
+  assert.deepEqual(days, ["2020-05-27", "2020-05-28"]);
+});
+
