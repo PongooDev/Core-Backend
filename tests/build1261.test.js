@@ -10,11 +10,12 @@ import { astronomicalChallengesFlagsNow } from "../src/events/astronomical.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule } from "../src/events/datedflags.js";
 import { eventPlaylistLock } from "../src/events/eventplaylists.js";
+import { curveRowHotfixLine } from "../src/events/contentupdates.js";
 import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, lobbySeason11, lobbySeason12,
   partyRoyaleStageCalendarEvent } from "../src/events/events.js";
 import { ltmFrontEndPlaylists, ltmModes, ltmOn, ltms } from "../src/events/ltms.js";
 import { stormTheAgencyFlagsNow } from "../src/events/stormtheagency.js";
-import { theDeviceStates } from "../src/events/thedevice.js";
+import { theDeviceRows, theDeviceStates } from "../src/events/thedevice.js";
 import { update1260PluginSection } from "../src/events/update1260.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
@@ -230,7 +231,21 @@ test("a ticket for The Device's playlist is taken while its show is on and refus
     const refused = await ticket("playlist_fritter_40");
     assert.deepEqual([refused.status, refused.body.errorCode], [400, disabled]);
     assert.notEqual((await ticket("playlist_defaultsolo")).body?.errorCode, disabled);
+    const game = await send({ host: "127.0.0.1", port: backend.port, method: "GET", headers, path: "/fortnite/api/cloudstorage/system/DefaultGame.ini" });
+    assert.ok(String(game.body).includes("+CurveTable=/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData;RowUpdate;Default.FactionPOI.Agency;0;0\r\n"),
+      "the destroyed Agency's booths and chests Shadow's");
   } finally {
     backend.close();
   }
+});
+
+test("🟡 the destroyed Agency's booths and faction chests are Shadow's: Default.FactionPOI.Agency hotfixed to 0 while AgnSwp_PE is on, 12.61 only", () => {
+  withConfig(season12(), () => {
+    const row = [{ table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.FactionPOI.Agency", column: "0", value: 0 }];
+    assert.deepEqual(theDeviceRows(v1261, at("2020-06-15T18:05:00Z")), [], "Ghost's before the show's end");
+    assert.deepEqual(theDeviceRows(v1261, at("2020-06-15T18:08:06Z")), row);
+    assert.deepEqual(theDeviceRows(v1261, at("2020-06-16T12:00:00Z")), row);
+    assert.deepEqual(theDeviceRows(v1260, at("2020-06-16T12:00:00Z")), [], "12.60 has no destroyed Agency");
+    assert.equal(curveRowHotfixLine(row[0]), "+CurveTable=/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData;RowUpdate;Default.FactionPOI.Agency;0;0");
+  });
 });

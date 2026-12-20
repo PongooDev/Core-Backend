@@ -31,3 +31,16 @@ export function theDeviceStates(now = new Date(), changelist = currentBuild(), c
     seasonMoment(now, null, theDevice1261Event.season).getTime());
   return datedParts(windows, nowMs, theDevice1261Event.parts, build === theDeviceLobbyBuild ? notOnLobbyBuild : new Set());
 }
+
+// 🟡 Core's reconstruction (owner, 2026-12-20; no record of Epic's hotfix was found): the destroyed Agency's disguise booths, faction
+// chests and scanners are Shadow's. Each carries Athena_FactionSelection_AlterEgo_C, which on the server floors
+// UFortScalableFloatUtils::GetValueAtLevel(MAP_FactionPOI[POILocation], 0): 0 is Athena.Faction.Alter (Shadow), 1 Athena.Faction.Ego
+// (Ghost). The Agency's is AthenaGameData's Default.FactionPOI.Agency, keys 0 -> 1, 1 -> 0, 21 -> 0 in 12.61's paks, so Ghost; its
+// henchmen are already Shadow under AgnSwp_PE (their spawner's own tag). While the destroyed Agency is shown (AgnSwp_PE on, from the
+// show's end) the row's key at 0 reads 0, for the gameserver, which reads it at the component's begin play, and the client alike.
+const gameData = "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData";
+export function theDeviceRows(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
+  if (Number(changelist) !== theDeviceBuild) return [];
+  const agencyDestroyed = theDeviceStates(now, changelist, config)[0]?.events?.some(({ eventType }) => eventType === agencySwapAfterDevice);
+  return agencyDestroyed ? [{ table: gameData, row: "Default.FactionPOI.Agency", column: "0", value: 0 }] : [];
+}
