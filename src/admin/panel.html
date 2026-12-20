@@ -1641,6 +1641,286 @@
       gap: 8px;
     }
 
+    /* Find: the sidebar's search button and the search dialog (Ctrl+K or /) over every page's settings and actions */
+    .find-open {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 38px;
+      margin: 0 0 10px;
+      padding: 0 10px 0 12px;
+      background: var(--field);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      color: var(--muted);
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .find-open:hover {
+      border-color: rgba(255, 255, 255, .26);
+      color: #fff;
+    }
+
+    .find-open svg {
+      width: 16px;
+      height: 16px;
+      flex: none;
+    }
+
+    .find-open .find-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    kbd {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    @container (max-width: 125px) {
+      .find-open {
+        width: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+      .find-open .find-label,
+      .find-open kbd {
+        display: none;
+      }
+    }
+
+    html[data-sidebar-collapsed="true"] .find-open {
+      width: 44px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    html[data-sidebar-collapsed="true"] .find-open .find-label,
+    html[data-sidebar-collapsed="true"] .find-open kbd {
+      display: none;
+    }
+
+    .find-backdrop {
+      align-items: flex-start;
+      padding-top: 10vh;
+    }
+
+    .find-dialog {
+      width: 100%;
+      max-width: 620px;
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, .6);
+      overflow: hidden;
+    }
+
+    .find-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .find-input-row svg {
+      width: 18px;
+      height: 18px;
+      flex: none;
+      color: var(--muted);
+    }
+
+    .find-input-row input {
+      flex: 1;
+      min-width: 0;
+      min-height: 32px;
+      background: transparent;
+      border: 0;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .find-input-row input:focus,
+    .find-input-row input:focus-visible {
+      outline: none;
+    }
+
+    .find-input-row input::placeholder {
+      color: var(--faint);
+    }
+
+    .find-list {
+      list-style: none;
+      margin: 0;
+      padding: 6px;
+      max-height: min(60vh, 460px);
+      overflow-y: auto;
+    }
+
+    .find-list li[role="option"] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2px 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .find-list li[role="option"][aria-selected="true"] {
+      background: var(--blue-soft);
+      box-shadow: inset 0 0 0 1px rgba(0, 120, 242, .55);
+    }
+
+    .find-list .find-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .find-list .find-where {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .find-list .find-desc {
+      grid-column: 1 / -1;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .find-list .find-group {
+      padding: 8px 12px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--faint);
+    }
+
+    .find-empty {
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .find-foot {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 9px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @keyframes findHit {
+      0%, 60% {
+        box-shadow: 0 0 0 3px var(--blue), 0 0 0 8px var(--blue-soft);
+      }
+      100% {
+        box-shadow: 0 0 0 0 transparent;
+      }
+    }
+
+    .find-hit {
+      animation: findHit 2.6s ease-out;
+      border-radius: var(--radius);
+      scroll-margin: 90px 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .find-hit {
+        animation: none;
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+    }
+
+    /* The Dashboard's Essentials: the switches a host changes most, each the same setting and route as on its own page */
+    .essentials .ess-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+      gap: 12px;
+    }
+
+    .ess-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      min-width: 0;
+    }
+
+    .ess-card .ess-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .ess-card .ess-title {
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .ess-card .ess-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ess-card .ess-row label {
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .ess-card .ess-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .ess-card .ess-warn {
+      font-size: 12.5px;
+      color: var(--warn);
+    }
+
+    .ess-card .ess-link {
+      margin-top: auto;
+      align-self: flex-start;
+      padding: 0;
+      background: none;
+      border: 0;
+      color: #9fd0ff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .ess-card .ess-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
     @media (max-width: 1100px) {
       .players {
         grid-template-columns: minmax(0, 1fr);
@@ -1684,6 +1964,33 @@
 
       .brand .word span {
         display: none;
+      }
+
+      .find-open {
+        width: 40px;
+        min-height: 36px;
+        margin: 0;
+        padding: 0;
+        flex: none;
+        justify-content: center;
+      }
+
+      .find-open .find-label,
+      .find-open kbd {
+        display: none;
+      }
+
+      .find-backdrop {
+        padding-top: 16px;
+      }
+
+      .find-list li[role="option"] {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .find-list .find-where {
+        text-align: left;
+        white-space: normal;
       }
 
       nav.nav {
@@ -1944,6 +2251,12 @@
           </svg></span>
         <span class="word">Core<span>Admin</span></span>
       </a>
+      <button type="button" id="find-open" class="find-open" aria-haspopup="dialog" aria-keyshortcuts="Control+K /"
+        title="Search every setting and action (Ctrl+K or /)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="6.5" />
+          <path d="m16 16 4.5 4.5" />
+        </svg><span class="find-label">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button>
       <nav class="nav" aria-label="Sections">
         <div class="nav-group-title">Overview</div>
         <a href="#/dashboard" data-view="dashboard" title="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -1967,7 +2280,7 @@
             <circle cx="12" cy="12" r="2" />
             <path d="M6 12h.01M18 12h.01" />
           </svg><span>Codes</span></a>
-        <a href="#/friends" data-view="friends" title="Friends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        <a href="#/friends" data-view="friends" title="Play with friends: remote access, public address, ports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="8.5" />
             <path
@@ -2160,9 +2473,11 @@
       legendary: "sr",
       superrare: "sr"
     }[String(rarity || "").toLowerCase().replace(/[^a-z]/g, "")] || "c";
-    const toggleSwitch = (checked, onchange, disabled = false, disabledNotice = "") => {
+    const toggleSwitch = (checked, onchange, disabled = false, disabledNotice = "", ariaLabel = "") => {
       const input = el("input", {
         type: "checkbox",
+        role: "switch",
+        "aria-label": ariaLabel || null,
         checked: Boolean(checked),
         disabled: Boolean(disabled),
         onchange: (e) => onchange(e.target.checked, e)
@@ -3122,6 +3437,453 @@
       withId ? el("span", { class: "tid mono", text: item.templateId }) : null);
     const tile = (label, value, cls = "") => el("div", { class: `tile ${cls}` }, el("div", { class: "label", text: label }), el("div", { class: "value" }, value));
 
+    /* ---------- find: search every setting and action, and jump to it ---------- */
+    // One entry per setting, section or action a host looks for. hash: the page; sub: [the page's state key, its subtab]
+    // with tab, the subtab's label (clicked in place when the page is already open, so unsaved edits stay); find: a
+    // data-find anchor, text: an element's exact text (a heading or a card title), focus: a selector to focus; control: the
+    // control inside the found card to scroll to and focus (else its first one). keys: the
+    // words a host types. top: listed before anything is typed. A missing target (a page that changes by season) lands
+    // on the page.
+    const mmModes = { hash: "#/matchmaking", sub: ["matchmakingSub", "modes"], tab: "Game Modes & Queues", where: "Matchmaking › Game Modes & Queues" };
+    const mmRules = { hash: "#/matchmaking", sub: ["matchmakingSub", "rules"], tab: "Player Bots & Server Rules", where: "Matchmaking › Player Bots & Server Rules" };
+    const mmLive = { hash: "#/matchmaking", sub: ["matchmakingSub", "sessions"], tab: "Live Sessions & Servers", where: "Matchmaking › Live Sessions & Servers" };
+    const setGeneral = { hash: "#/settings", sub: ["settingsSub", "general"], tab: "General & Access", where: "Settings › General & Access" };
+    const setAuth = { hash: "#/settings", sub: ["settingsSub", "auth"], tab: "Authentication & Portal", where: "Settings › Authentication & Portal" };
+    const setPlay = { hash: "#/settings", sub: ["settingsSub", "gameplay"], tab: "Gameplay, STW & Cosmetics", where: "Settings › Gameplay, STW & Cosmetics" };
+    const friendsPage = { hash: "#/friends", where: "Friends (Play with friends)" };
+    const playersPage = { hash: "#/players", where: "Players" };
+    const newsTab = (key, tab) => ({ hash: "#/news", sub: ["newsTab", key], tab, where: `News › ${tab}` });
+    const page = (hash, where) => ({ hash, where });
+    const findIndex = [
+      { ...page("#/dashboard", "Dashboard"), title: "Essentials", find: "essentials", keys: "home quick main important start overview switches", desc: "Player bots, game modes, friends, passwords, cheats and servers in one place." },
+      { ...mmRules, title: "Player bots (Force player AIs)", find: "bots", top: true, keys: "bots bot ai ais npc computer players force enable disable phoebe fake", desc: "Turn Core's player bots on or off; from 11.00 puts Epic's bots in every mode." },
+      { ...mmRules, title: "Bot count", find: "bots", control: 'input[aria-label="Bot count"]', keys: "bots number how many amount ai players fill", desc: "How many bots join a match (0 to 100). Force player AIs needs a count above 0." },
+      { ...mmRules, title: "Fill players' teams with bots", find: "bots", control: 'input[aria-label="Fill players\' teams with bots"]', keys: "bots squad duo teammates fill team ai partner", desc: "Bots take the empty places on teams in duos and squads." },
+      { ...mmRules, title: "Game modes with bots, fill the lobby", find: "bots", control: "details summary", keys: "bots modes playlist ltm per mode lobby fill count", desc: "Which modes get bots, each mode's own count and Fill the lobby." },
+      { ...mmRules, title: "Bot level, health, shield and fight chance", find: "bots", keys: "bots difficulty skill aim reaction hard easy health shield fight", desc: "How well bots aim and how they start." },
+      { ...mmModes, title: "Game modes (playlists)", text: "Battle Royale Game Modes (Queue Availability)", top: true, keys: "playlist playlists mode modes ltm ltms solo duos squads queue enable disable limited time", desc: "Which modes players can queue for." },
+      { ...mmModes, title: "All game modes on", text: "All game modes on", keys: "playlist every mode ltm ltms all enable unlock", desc: "Every mode, limited-time modes included, on every build." },
+      { ...mmModes, title: "Original dates (limited-time modes)", text: "Original dates (limited-time modes)", keys: "ltm ltms dates calendar replay epic schedule", desc: "Each limited-time mode only on the days Epic ran it." },
+      { ...mmModes, title: "Add a game mode", text: "+ Add Game Mode", keys: "playlist ltm add new mode queue", desc: "Put another mode in the queue list." },
+      { ...mmModes, title: "Live events offer only their playlist", text: "Live events offer only their playlist (7.30 Showtime, 8.51 Unvaulting)", keys: "event playlist showtime unvaulting lock" },
+      { ...mmModes, title: "Fortnitemares modes (6.20 – 6.21)", text: "Fortnitemares replaces Solo, Duos and Squads (6.20 – 6.21)", keys: "fortnitemares halloween ltm outage" },
+      { ...mmRules, title: "Regional server limits", text: "Regional Server Allocation Limits", keys: "servers region quota limit max allocation" },
+      { ...mmRules, title: "Queue gather time", text: "Queue Gather Time (Seconds)", keys: "queue wait matchmaking time gather eta" },
+      { ...mmRules, title: "Warmup island duration", text: "Warmup Island Duration (Seconds)", keys: "warmup lobby island bus time countdown" },
+      { ...mmRules, title: "Late joining during warmup", text: "Late Joining During Warmup", keys: "late join backfill warmup" },
+      { ...mmRules, title: "Cross-region fallback", text: "Cross-Region Fallback", keys: "region fallback servers route" },
+      { ...mmRules, title: "Match start countdown (1.7.2 – 2.4.2)", text: "Match Start Countdown (1.7.2 – 2.4.2)", keys: "countdown match starting old builds" },
+      { ...mmRules, title: "Server regions", text: "Server Regions", keys: "region regions na eu oce servers mcpregion" },
+      { ...mmRules, title: "V-Bucks rewards for kills and wins", text: "Battle Royale V-Bucks Rewards", keys: "vbucks v-bucks money rewards kills wins placement currency" },
+      { ...mmLive, title: "Live servers and game sessions", text: "Live Game Sessions & Registered Servers", top: true, keys: "servers server gameserver sessions running end stop restart kill stuck match host", desc: "The gameservers that registered; end a stuck one. Core Launcher starts them." },
+      { ...mmLive, title: "Server game modes", text: "Server Game Modes", keys: "servers modes ip port host which" },
+      { ...mmLive, title: "Region hosting IPs", text: "Region Hosting IPs", keys: "ip hosting region servers cidr" },
+      { ...mmLive, title: "Auto region (ping servers)", text: "Auto Region (Ping Servers)", keys: "ping qos region auto" },
+      { ...mmLive, title: "Custom matchmaking servers", text: "Custom Matchmaking Servers", keys: "custom key private matchmaking servers" },
+      { ...mmLive, title: "Custom matchmaking keys", text: "Custom Matchmaking Keys", keys: "custom key private matchmaking permission" },
+      { hash: "#/matchmaking", where: "Matchmaking", title: "Save matchmaking config", text: "Save Matchmaking Config", keys: "save matchmaking apply" },
+      { hash: "#/matchmaking", where: "Matchmaking", title: "Reset matchmaking defaults", text: "Reset Defaults", keys: "reset defaults matchmaking" },
+      { ...friendsPage, title: "Remote access (play with friends)", text: "Remote access", top: true, keys: "friends remote online internet lan network join others connect host public", desc: "Let friends on other PCs log in and join your servers." },
+      { ...friendsPage, title: "What friends enter", text: "What friends enter", keys: "friends address ip connect join" },
+      { ...friendsPage, title: "Ports to forward", text: "Ports to forward", keys: "ports port forward router firewall udp tcp" },
+      { ...friendsPage, title: "Public address", text: "Public address", keys: "public ip address dns duckdns" },
+      { ...friendsPage, title: "Behind a reverse proxy", text: "Behind a reverse proxy", keys: "proxy nginx caddy cloudflare tunnel" },
+      { ...setAuth, title: "Password authentication", text: "Password Authentication", top: true, keys: "password passwords login logins security auth require", desc: "Make players log in with their own password." },
+      { ...setAuth, title: "Require hardware ID", text: "Require Hardware ID", keys: "hardware hwid launcher ban login" },
+      { ...setAuth, title: "Web portal registration", text: "Web Portal Registration", keys: "register registration signup accounts portal" },
+      { ...setAuth, title: "In-game auto-creation", text: "In-Game Auto-Creation", keys: "accounts create auto register login" },
+      { ...setAuth, title: "Player web portal link", text: "Player Web Portal", keys: "portal link register password url" },
+      { ...setGeneral, title: "Cheats", text: "Cheats", top: true, keys: "cheats cheat commands corecheats console admin spawn", desc: "Who may use cheat commands on Core's gameservers." },
+      { ...setGeneral, title: "Allowed builds", text: "Allowed Builds", top: true, keys: "builds build version versions update required allow refuse season", desc: "Which Fortnite builds may log in." },
+      { ...setGeneral, title: "Trusted hosting IPs", text: "Trusted Hosting IPs", keys: "servers other pc hosting ip host trusted" },
+      { ...setGeneral, title: "Admin from other devices", text: "Admin From Other Devices", keys: "admin login credential remote panel password users" },
+      { ...setPlay, title: "Default Founder & Campaign access", text: "Default Founder & Campaign Access", keys: "stw save the world founder campaign access" },
+      { ...setPlay, title: "Storm Shield structure limit", text: "Storm Shield Structure Limit", keys: "stw build limit structures storm shield" },
+      { ...setPlay, title: "Item images", text: "Item Images", keys: "images icons cosmetics pictures" },
+      { ...setPlay, title: "Twitch Prime pack (Season 3)", text: "Twitch Prime Pack for Season 3 Players", keys: "twitch prime skin" },
+      { ...setPlay, title: "Chapter 2 intro (11.00 – 11.50)", text: "Chapter 2 Intro (11.00 – 11.50)", keys: "chapter 2 intro trailer movie" },
+      { ...setPlay, title: "Supercharged XP (11.00+)", text: "Supercharged XP (11.00+)", keys: "xp supercharged level boost" },
+      { ...setPlay, title: "Voice chat (Vivox)", text: "Voice chat (Vivox)", keys: "voice chat vivox mic microphone" },
+      { ...playersPage, title: "Players: find a player", focus: 'input[aria-label="Search players"]', top: true, keys: "players player account accounts user search", desc: "Then their page: items, V-Bucks, level, ban." },
+      { ...playersPage, title: "Ban, kick, reset or delete a player", focus: 'input[aria-label="Search players"]', keys: "ban kick unban reset delete punish block", desc: "Pick the player, then their Manage tab." },
+      { ...playersPage, title: "Active bans (unban)", text: "Active bans", keys: "bans banned unban list" },
+      { ...playersPage, title: "Give items, V-Bucks or the full locker", focus: 'input[aria-label="Search players"]', keys: "give grant items vbucks v-bucks skins locker cosmetics level", desc: "Pick the player, then their Give or Account tab." },
+      { ...playersPage, title: "Player friend codes", text: "All Player Friend Codes", keys: "friend codes founder stw" },
+      { ...page("#/codes", "Codes"), title: "Codes", keys: "codes promo promotional redeem vbucks", desc: "Promotional codes players redeem." },
+      { ...page("#/reports", "Reports"), title: "Player reports", keys: "reports report player complaints" },
+      { ...page("#/tournaments", "Tournaments"), title: "Tournaments", keys: "tournament tournaments events cup arena bots", desc: "Tournament events, their own bots and Epic's season events." },
+      { ...page("#/arena", "Arena"), title: "Arena", keys: "arena hype divisions leaderboard" },
+      { ...page("#/creative", "Creative"), title: "Creative", keys: "creative islands hub rifts featured publish" },
+      { ...page("#/seasons", "Season › Overview"), title: "Season workspace", keys: "season seasons overview" },
+      { ...page("#/shop", "Season › Shop"), title: "Item shop", keys: "shop store items rotation vbucks gifting creator" },
+      { ...page("#/battlepass", "Season › Battle Pass"), title: "Battle pass", keys: "battle pass tiers rewards levels" },
+      { ...page("#/events", "Season › Events"), title: "Events and live events", keys: "events event live rocket cube calendar season start timeline flags" },
+      { ...page("#/challenges", "Season › Challenges"), title: "Challenges", keys: "challenges quests weekly missions" },
+      { ...newsTab("motd", "Lobby News & MOTD"), title: "Lobby news", keys: "news motd message lobby" },
+      { ...newsTab("modeselect", "Mode Select Screens"), title: "Mode select screens", keys: "news mode select images tiles" },
+      { ...newsTab("notices", "Lobby Notice & Login Message"), title: "Lobby notice and login message", keys: "news notice login message announcement" },
+      { ...newsTab("creative", "Creative News"), title: "Creative news", keys: "news creative" },
+      { ...page("#/backup", "Backup"), title: "Backup, export and import", keys: "backup restore export import save data" },
+      { ...page("#/logs", "Logs"), title: "Logs", keys: "logs log console errors debug" },
+      { ...page("#/dashboard", "Dashboard"), title: "Unanswered requests", text: "Unanswered requests", keys: "unknown requests routes errors missing" }
+    ];
+
+    const findWords = (text) => String(text).toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    function findMatches(query) {
+      const words = findWords(query);
+      if (!words.length) return findIndex.filter((entry) => entry.top);
+      const whole = query.trim().toLowerCase();
+      return findIndex.map((entry, index) => {
+        const title = findWords(entry.title);
+        // The page's name and the entry's words; not its subtab's label, which would match every card on that subtab.
+        const rest = findWords(`${entry.where.split(" › ")[0]} ${entry.keys ?? ""}`);
+        let score = 0;
+        for (const word of words) {
+          if (title.some((token) => token.startsWith(word))) score += 3;
+          else if (rest.some((token) => token.startsWith(word))) score += 1;
+          else return null;
+        }
+        if (entry.title.toLowerCase().startsWith(whole)) score += 4;
+        if (entry.top) score += 1;
+        return { entry, score, index };
+      }).filter(Boolean).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 30).map((hit) => hit.entry);
+    }
+
+    // The element an entry points at on the page now, or null.
+    function findLocate(entry) {
+      const view = $("view");
+      if (entry.find) return view.querySelector(`[data-find="${entry.find}"]`);
+      if (entry.focus) return view.querySelector(entry.focus);
+      if (!entry.text) return null;
+      const nodes = [...view.querySelectorAll("h1, h2, h3, div, span, label")].filter((node) => !node.childElementCount && node.textContent.trim() === entry.text);
+      return nodes.find((node) => /^H[123]$/.test(node.tagName)) ?? nodes[0] ?? null;
+    }
+    // Scroll the target's card into view, mark it for a moment and put keyboard focus on its first control.
+    function findReveal(node, controlSelector) {
+      const card = node.matches("[data-find], input, select, textarea") ? node
+        : node.closest("button") || (/^H[123]$/.test(node.tagName) ? node.closest("section.panel") : null)
+          || node.closest('div[style*="surface-2"]') || node.closest("section.panel") || node;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const chosen = controlSelector ? card.querySelector(controlSelector) : null;
+      card.classList.remove("find-hit");
+      void card.offsetWidth;
+      card.classList.add("find-hit");
+      setTimeout(() => card.classList.remove("find-hit"), 3000);
+      // A card taller than the window shows from its top (scroll-margin keeps it below the narrow layout's top bar).
+      (chosen ?? card).scrollIntoView({ block: !chosen && card.offsetHeight > innerHeight * 0.7 ? "start" : "center", behavior: reduce ? "auto" : "smooth" });
+      const control = chosen
+        ?? (card.matches("input, select, textarea, button") ? card
+          : card.querySelector("input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled), button:not(:disabled)"));
+      if (control) control.focus({ preventScroll: true });
+      else {
+        card.setAttribute("tabindex", "-1");
+        card.focus({ preventScroll: true });
+      }
+    }
+    // Resolves with what test() returns once it is truthy, as #view changes, or null after the timeout.
+    function findWait(test, timeout) {
+      return new Promise((resolve) => {
+        const first = test();
+        if (first) return resolve(first);
+        const observer = new MutationObserver(() => {
+          const hit = test();
+          if (!hit) return;
+          observer.disconnect();
+          clearTimeout(timer);
+          resolve(hit);
+        });
+        observer.observe($("view"), { childList: true, subtree: true });
+        const timer = setTimeout(() => {
+          observer.disconnect();
+          resolve(null);
+        }, timeout);
+      });
+    }
+    async function findJump(entry) {
+      if (!entry) return;
+      const view = entry.hash.replace(/^#\/?/, "").split("/")[0];
+      // Loaded once route()'s "Loading…" placeholder (a lone div.empty) has been replaced; Players has no view-head.
+      const loaded = () => state.view === view && $("view").firstElementChild && !$("view").firstElementChild.matches(".empty");
+      if (loaded()) {
+        // Same page: switch its subtab in place so what isn't saved yet stays.
+        if (entry.tab) {
+          const tab = [...$("view").querySelectorAll('.subtabs [role="tab"]')].find((button) => button.textContent.trim() === entry.tab);
+          if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
+        }
+      } else {
+        if (entry.sub) state[entry.sub[0]] = entry.sub[1];
+        if (location.hash === entry.hash) route();
+        else location.hash = entry.hash;
+      }
+      let target = await findWait(() => (loaded() ? findLocate(entry) || "page" : null), 10000);
+      if (target === "page") target = await findWait(() => findLocate(entry), 800);
+      if (target) return findReveal(target, entry.control);
+      const heading = $("view").querySelector("h1");
+      if (heading) {
+        heading.setAttribute("tabindex", "-1");
+        heading.focus();
+      }
+    }
+
+    let findOpener = null;
+    function closeFind(restoreFocus = true) {
+      const backdrop = document.querySelector(".find-backdrop");
+      if (!backdrop) return;
+      backdrop.remove();
+      if (restoreFocus && findOpener && document.contains(findOpener)) findOpener.focus();
+      findOpener = null;
+    }
+    function openFind(prefill = "") {
+      const open = document.querySelector(".find-backdrop");
+      if (open) return open.querySelector("input")?.focus();
+      const login = $("admin-login-screen");
+      if (login && login.style.display !== "none") return;
+      findOpener = document.activeElement;
+      let hits = [];
+      let active = 0;
+      const input = el("input", {
+        type: "text", role: "combobox", id: "find-input", autocomplete: "off", spellcheck: "false",
+        "aria-label": "Search settings and actions", "aria-expanded": "true", "aria-controls": "find-list", "aria-autocomplete": "list",
+        placeholder: "Search: bots, playlist, ban, password, friends…", value: prefill
+      });
+      const list = el("ul", { class: "find-list", id: "find-list", role: "listbox", "aria-label": "Matches" });
+      const status = el("div", { class: "find-foot", role: "status" });
+      const choose = (index) => {
+        const entry = hits[index];
+        if (!entry) return;
+        closeFind(false);
+        findJump(entry);
+      };
+      const mark = () => {
+        list.querySelectorAll('[role="option"]').forEach((option, index) => option.setAttribute("aria-selected", String(index === active)));
+        const current = list.querySelector(`#find-opt-${active}`);
+        if (current) {
+          input.setAttribute("aria-activedescendant", current.id);
+          current.scrollIntoView({ block: "nearest" });
+        } else input.removeAttribute("aria-activedescendant");
+      };
+      const render = () => {
+        const query = input.value;
+        hits = findMatches(query);
+        active = 0;
+        const options = hits.map((entry, index) => el("li", {
+          role: "option", id: `find-opt-${index}`, "aria-selected": "false",
+          onmousedown: (e) => e.preventDefault(),
+          onclick: () => choose(index),
+          onmousemove: () => { if (active !== index) { active = index; mark(); } }
+        },
+          el("span", { class: "find-title", text: entry.title }),
+          el("span", { class: "find-where", text: entry.where }),
+          entry.desc ? el("span", { class: "find-desc", text: entry.desc }) : null));
+        list.replaceChildren(...(query.trim() ? [] : [el("li", { class: "find-group", role: "presentation", text: "Most used" })]), ...options);
+        if (!hits.length) {
+          list.replaceChildren(el("li", { class: "find-empty", role: "presentation" },
+            el("div", { text: `Nothing matches “${query.trim()}”.` }),
+            el("div", { style: "margin-top:4px; font-size:12px;", text: "Try bots, playlist, servers, ban, password, friends or cheats, or open a page from the sidebar." })));
+        }
+        status.replaceChildren(el("span", { text: hits.length ? `${hits.length} match${hits.length === 1 ? "" : "es"}` : "No matches" }),
+          el("span", {}, el("kbd", { text: "↑" }), " ", el("kbd", { text: "↓" }), " choose"),
+          el("span", {}, el("kbd", { text: "Enter" }), " open"),
+          el("span", {}, el("kbd", { text: "Esc" }), " close"));
+        mark();
+      };
+      input.addEventListener("input", render);
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          if (!hits.length) return;
+          active = (active + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length;
+          mark();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          choose(active);
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          closeFind();
+        }
+      });
+      const searchIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "aria-hidden": "true" })) searchIcon.setAttribute(key, value);
+      searchIcon.innerHTML = '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>';
+      const closeButton = el("button", { type: "button", class: "btn ghost small", onclick: () => closeFind() }, el("span", { text: "Close" }));
+      // Tab stays in the dialog: the box and its Close button.
+      closeButton.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeFind();
+        if (e.key === "Tab") { e.preventDefault(); input.focus(); }
+      });
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Tab") { e.preventDefault(); closeButton.focus(); }
+      });
+      const dialog = el("div", { class: "find-dialog", role: "dialog", "aria-modal": "true", "aria-label": "Search the admin panel" },
+        el("div", { class: "find-input-row" }, searchIcon, input, closeButton),
+        list, status);
+      const backdrop = el("div", { class: "modal-backdrop find-backdrop show", onmousedown: (e) => { if (e.target === backdrop) closeFind(); } }, dialog);
+      document.body.append(backdrop);
+      render();
+      input.focus();
+      input.select();
+    }
+    $("find-open").addEventListener("click", () => openFind());
+    document.addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || e.isComposing) return;
+      const ctrlK = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
+      const typing = e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+      const slash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !typing;
+      if (!ctrlK && !slash) return;
+      if (document.querySelector(".modal-backdrop:not(.find-backdrop)")) return;
+      e.preventDefault();
+      openFind();
+    });
+    const findEntry = (title) => findIndex.find((entry) => entry.title === title);
+
+    /* ---------- dashboard essentials ---------- */
+    // The settings a host changes most, each the real control on the same setting and route as its own page (matchmaking
+    // config, settings, network), read back from the backend after every change; no copy of the state is kept here.
+    async function loadEssentials() {
+      const [mm, settings, network] = await Promise.all([
+        api("/admin/api/matchmaking/overview").catch(() => null),
+        api("/admin/api/settings").catch(() => null),
+        api("/admin/api/network").catch(() => null)
+      ]);
+      return { mm, settings, network };
+    }
+    function essentialsPanel(first, overview) {
+      const box = el("section", { class: "panel essentials", "data-find": "essentials", "aria-labelledby": "ess-heading" });
+      const draw = (data) => {
+        const focused = document.activeElement?.id?.startsWith("ess-") ? document.activeElement.id : null;
+        box.replaceChildren(...essentialsContent(data, overview, redraw));
+        if (focused) $(focused)?.focus({ preventScroll: true });
+      };
+      const redraw = async () => {
+        const data = await loadEssentials();
+        if (state.view === "dashboard" && document.contains(box)) draw(data);
+      };
+      draw(first);
+      return box;
+    }
+    function essentialsContent({ mm, settings, network }, overview, redraw) {
+      const jump = (title, label) => el("button", { type: "button", class: "ess-link", onclick: () => findJump(findEntry(title)) }, `${label} →`);
+      const card = (id, title, status, ...body) => el("div", { class: "ess-card", role: "group", "aria-labelledby": `${id}-title` },
+        el("div", { class: "ess-head" }, el("div", { class: "ess-title", id: `${id}-title`, text: title }), status), ...body);
+      const desc = (text) => el("div", { class: "ess-desc", text });
+      // Disabling the control while it saves drops its focus: it goes back to the same control once redrawn.
+      const save = async (control, path, body, success) => {
+        const keep = control.id;
+        control.disabled = true;
+        await act(api(path, body), success);
+        await redraw();
+        if (keep && (!document.activeElement || document.activeElement === document.body)) $(keep)?.focus({ preventScroll: true });
+      };
+      const switchRow = (id, label, checked, onchange, disabled = false, notice = "") => {
+        const sw = toggleSwitch(checked, (on, e) => onchange(on, e.target), disabled, notice);
+        sw.querySelector("input").id = id;
+        return el("div", { class: "ess-row" }, el("label", { for: id, text: label }), sw);
+      };
+      const cards = [];
+
+      if (mm) {
+        const bots = mm.bots ?? {};
+        const forced = bots.forcePlayerAIs === true;
+        const count = Number.isInteger(bots.count) ? bots.count : 0;
+        const countInput = el("input", {
+          class: "field num", type: "number", id: "ess-bot-count", min: 0, max: 100, step: 1, value: String(count), style: "width:90px;",
+          onchange: (e) => {
+            const value = Number(e.target.value);
+            if (!Number.isInteger(value) || value < 0 || value > 100) {
+              e.target.value = String(count);
+              return toast("Bot count must be a whole number from 0 to 100", true);
+            }
+            if (value !== count) save(e.target, "/admin/api/matchmaking/config", { bots: { count: value } }, `Bot count: ${value}`);
+          }
+        });
+        cards.push(card("ess-bots", "Player bots",
+          forced ? (count > 0 ? chip(`On · ${count} bots`, "good") : chip("On, but 0 bots", "warn")) : bots.fillPlayerTeams === true ? chip("Team filling only", "sky") : chip("Off"),
+          switchRow("ess-bots-force", "Force player AIs", forced, (on, input) =>
+            save(input, "/admin/api/matchmaking/config", { bots: { forcePlayerAIs: on } }, on ? "Player bots are on" : "Player bots are off")),
+          el("div", { class: "ess-row" }, el("label", { for: "ess-bot-count", text: "Bot count (0 – 100)" }), countInput),
+          forced && count === 0 ? el("div", { class: "ess-warn", role: "note", text: "The bot count is 0, so no bots join. Set it above 0." }) : null,
+          switchRow("ess-bots-teams", "Fill players' teams with bots", bots.fillPlayerTeams === true, (on, input) =>
+            save(input, "/admin/api/matchmaking/config", { bots: { fillPlayerTeams: on } }, on ? "Bots fill players' teams" : "Bots no longer fill players' teams")),
+          desc("Up to 10.40, Core's bots join only with Force player AIs on and a count above 0. From 11.00, Epic's own bots are already in Solo, Duos and Squads; Force player AIs adds them to every mode. Applies from the next match."),
+          jump("Player bots (Force player AIs)", "Level, health and modes")));
+
+        const allOn = mm.ltms?.allGameModes === true;
+        const dates = mm.ltms?.originalDates === true;
+        const onByHand = (mm.playlists ?? []).filter((playlist) => playlist.enabled).length;
+        const modeTotal = (mm.playlists ?? []).length;
+        cards.push(card("ess-modes", "Game modes",
+          allOn ? chip("Every mode on", "good") : dates ? chip("LTMs on Epic's dates", "sky") : chip(`${onByHand} of ${modeTotal} on`),
+          switchRow("ess-modes-all", "All game modes on", allOn, (on, input) =>
+            save(input, "/admin/api/matchmaking/config", { allGameModes: on }, on ? "Every game mode is on" : "Game modes follow their own switches")),
+          switchRow("ess-modes-dates", "Original dates for limited-time modes", dates, (on, input) =>
+            save(input, "/admin/api/matchmaking/config", { ltmOriginalDates: on }, on ? "Limited-time modes follow Epic's dates" : "Limited-time modes follow their switches")),
+          desc("All game modes on opens every mode, limited-time modes included, on each build that has it. Original dates runs each limited-time mode only on the days Epic ran it."),
+          jump("Game modes (playlists)", "Choose modes one by one")));
+      }
+
+      if (network) {
+        const fixed = (network.fixed ?? []).includes("remoteAccess");
+        const port = network.listening?.port;
+        const lan = (network.lanAddresses ?? [])[0];
+        cards.push(card("ess-friends", "Play with friends",
+          network.remoteAccess ? chip("Remote access on", "good") : chip("This PC only"),
+          switchRow("ess-friends-remote", "Remote access", network.remoteAccess === true, (on, input) =>
+            save(input, "/admin/api/network", { remoteAccess: on }, on ? "Remote access is on" : "Remote access is off"),
+            fixed, "Set on the backend's command line (--remote-access or --local-only)"),
+          desc(network.remoteAccess
+            ? `Friends connect to ${lan ? `${lan}:${port} on your network, or ` : ""}your public IP:${port} over the internet (forward the ports first).`
+            : "Off: only this PC can connect. Turn it on to let friends log in and join your servers."),
+          fixed ? el("div", { class: "ess-warn", text: "Set on the backend's command line, so it can't be changed here." }) : null,
+          jump("What friends enter", "Addresses and ports to forward")));
+      }
+
+      if (settings) {
+        cards.push(card("ess-logins", "Logins",
+          settings.requirePassword ? chip("Passwords required", "good") : chip("No passwords", "warn"),
+          switchRow("ess-logins-password", "Require passwords", settings.requirePassword === true, (on, input) =>
+            save(input, "/admin/api/settings", { requirePassword: on }, on ? "Password requirement enabled" : "Password requirement disabled")),
+          switchRow("ess-logins-register", "Web portal registration", settings.allowRegistration === true, (on, input) =>
+            save(input, "/admin/api/settings", { allowRegistration: on }, on ? "Registration opened" : "Registration closed")),
+          desc(settings.requirePassword
+            ? "Players register on the web portal and log in with their own password."
+            : "Anyone who reaches this backend can log in with any name and password."),
+          jump("Player web portal link", "Portal link and more")));
+
+        const cheatModes = [["everyone", "Every player"], ["admins", "Only listed accounts"], ["off", "Nobody"]];
+        const cheats = settings.cheats ?? "everyone";
+        const cheatSelect = el("select", {
+          class: "field", id: "ess-cheats", style: "min-width:170px;",
+          onchange: (e) => save(e.target, "/admin/api/settings", { cheats: e.target.value }, `Cheats: ${cheatModes.find(([value]) => value === e.target.value)?.[1] ?? e.target.value}`)
+        }, cheatModes.map(([value, label]) => el("option", { value, text: label, selected: value === cheats })));
+        cards.push(card("ess-cheats-card", "Cheats",
+          cheats === "everyone" ? chip("Every player", "warn") : cheats === "admins" ? chip(`${(settings.cheatAccounts ?? []).length} accounts`, "sky") : chip("Off"),
+          el("div", { class: "ess-row" }, el("label", { for: "ess-cheats", text: "Who may cheat" }), cheatSelect),
+          desc("Who may use cheat commands on Core's gameservers. A running server picks up a change within 30 seconds."),
+          jump("Cheats", "Choose the accounts")));
+      }
+
+      const sessions = overview.sessions ?? [];
+      const free = sessions.filter((s) => s.gameMode === "FORTEMPTY" && !s.currentPlayers).length;
+      const allowed = settings?.allowedBuilds ?? null;
+      cards.push(card("ess-servers", "Servers and builds",
+        chip(`${sessions.length} live`, sessions.length ? "good" : ""),
+        desc(sessions.length ? `${sessions.length} gameserver${sessions.length === 1 ? "" : "s"} registered, ${free} free.` : "No gameserver has registered yet."),
+        desc("Core Launcher starts and restarts the gameservers, for the build picked in it (its Settings: Servers, Host servers). Here you see the ones that registered and can end a stuck one."),
+        settings ? desc(allowed ? `${allowed.length} of ${(settings.knownBuilds ?? []).length} builds may log in.` : "Every build may log in.") : null,
+        el("div", { class: "actions", style: "gap:14px; margin-top:auto;" },
+          jump("Live servers and game sessions", "Live servers"),
+          settings ? jump("Allowed builds", "Allowed builds") : null)));
+
+      const findButton = el("button", { type: "button", class: "btn ghost small", onclick: () => openFind(), "aria-keyshortcuts": "Control+K /" },
+        el("span", { text: "Search all settings" }), el("kbd", { text: "Ctrl K" }));
+      return [
+        el("div", { class: "panel-head", style: "margin-bottom:6px" },
+          el("h2", { id: "ess-heading", text: "Essentials" }), findButton),
+        el("p", { class: "note", style: "margin:0 0 14px;", text: "The settings hosts change most. Each switch here is the same setting as on its own page and saves at once." }),
+        el("div", { class: "ess-grid" }, cards)
+      ];
+    }
+
     /* ---------- routing ---------- */
     function route() {
       const [view = "dashboard", accountId, tab] = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
@@ -3207,14 +3969,16 @@
 
     /* ---------- dashboard ---------- */
     async function showDashboard() {
-      const overview = await act(api("/admin/api/overview"));
-      const unknown = await act(api("/admin/api/unknown")) ?? [];
+      // Loaded together so the page appears once, the Essentials included, without moving.
+      const [overview, unknownList, essentials] = await Promise.all([act(api("/admin/api/overview")), act(api("/admin/api/unknown")), loadEssentials()]);
+      const unknown = unknownList ?? [];
       if (!overview || state.view !== "dashboard") return;
       $("view").replaceChildren(
         el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Dashboard" }),
           el("div", { class: "muted", text: "Battle Royale and Save the World, every build Core supports" })),
           el("div", { class: "actions" }, btn("Refresh", showDashboard, "ghost"))),
-        el("div", { class: "tiles" },
+        essentialsPanel(essentials, overview),
+        el("div", { class: "tiles", style: "margin-top:16px" },
           tile("Accounts", fmt(overview.accounts), "accent"),
           tile("Online now", fmt(overview.online.length)),
           tile("Game sessions", fmt(overview.sessions.length)),
@@ -5429,16 +6193,16 @@ Each starts active; quests the account already has are left as they are.`, {
       // Battle Royale player bots (CoreV2 #233).
       const botsToggle = toggleSwitch(form.bots.forcePlayerAIs === true, (checked) => {
         form.bots.forcePlayerAIs = checked;
-      });
+      }, false, "", "Force player AIs");
       const botsFillTeamsToggle = toggleSwitch(form.bots.fillPlayerTeams === true, (checked) => {
         form.bots.fillPlayerTeams = checked;
-      });
+      }, false, "", "Fill players' teams with bots");
       const botsNoCustomToggle = toggleSwitch(form.bots.noCustomMatchBots !== false, (checked) => {
         form.bots.noCustomMatchBots = checked;
-      });
+      }, false, "", "No bots in custom matchmaking matches");
       const botsQuestsToggle = toggleSwitch(form.bots.eliminationsCountForQuests !== false, (checked) => {
         form.bots.eliminationsCountForQuests = checked;
-      });
+      }, false, "", "Bot eliminations count for quests");
       const botNumber = (key, min, max, label) => el("input", {
         class: "field num",
         type: "number",
@@ -5691,8 +6455,8 @@ Each starts active; quests the account already has are left as they are.`, {
       // Section 3: Queue Timers & Assignment Rules
       const sectionTiming = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
-            el("h2", { text: "Queue Timers & Assignment Rules" })),
-          el("p", { class: "note", text: "Configure wait intervals and server selection behavior when players enter matchmaking queues." }),
+            el("h2", { text: "Queue Timers, Player Bots & Assignment Rules" })),
+          el("p", { class: "note", text: "Configure wait intervals, the player bots and server selection behavior when players enter matchmaking queues. Changes here are kept only after Save Matchmaking Config at the top of the page." }),
           el("div", { style: "display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px; margin-top:14px;" },
             el("div", { style: "padding:16px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);" },
               el("div", { style: "font-weight:700; margin-bottom:4px;", text: "Queue Gather Time (Seconds)" }),
@@ -5713,7 +6477,8 @@ Each starts active; quests the account already has are left as they are.`, {
               el("div", { style: "margin-top:16px; display:flex; justify-content:space-between; align-items:center; gap:12px; padding-top:12px; border-top:1px solid var(--line);" },
                 el("span", { class: "muted font-semibold", text: "Allow Late Joining" }),
                 lateJoinToggle)),
-            el("div", { style: "padding:16px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); display:flex; flex-direction:column; justify-content:space-between;" },
+            // data-find: the search's and the Dashboard Essentials' jump target for the bots (findIndex).
+            el("div", { "data-find": "bots", style: "padding:16px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius); display:flex; flex-direction:column; justify-content:space-between;" },
               el("div", {},
                 el("div", { style: "font-weight:700; margin-bottom:4px;", text: "Player bots" }),
                 el("div", { class: "sub", text: "Up to 10.40, Core's backport of Epic's player bots: bots fill the match up to its size, minus the real players, and join during the warmup. From 11.00 (Chapter 2), Epic's own bots (Phoebe), which are on by default on the playlists where Epic had them." })),
@@ -5794,7 +6559,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
       const mmTabs = [
         ["modes", "Game Modes & Queues"],
-        ["rules", "Server Rules & Allocation"],
+        ["rules", "Player Bots & Server Rules"],
         ["sessions", "Live Sessions & Servers"]
       ];
       if (!mmTabs.some(([k]) => k === state.matchmakingSub)) state.matchmakingSub = "modes";
@@ -5813,7 +6578,7 @@ Each starts active; quests the account already has are left as they are.`, {
               el("h1", { text: "Matchmaking & Game Modes" }),
               headerModesChip,
               headerServersChip),
-            el("div", { class: "muted", text: "Configure playlist availability, regional server quotas, queue rules, and live server sessions." })),
+            el("div", { class: "muted", text: "Configure playlist availability, player bots, regional server quotas, queue rules, and live server sessions." })),
           el("div", { class: "actions" },
             btn("Save Matchmaking Config", saveConfig, "primary"),
             btn("Reset Defaults", resetDefaults, "ghost"),

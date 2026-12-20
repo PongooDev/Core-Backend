@@ -253,6 +253,38 @@ test("the reorganised panel keeps each LTM's original dates, the sidebar's seaso
   }
 });
 
+// The Dashboard's Essentials and the search (owner, 2026-12-20): the most used settings on the first screen, each on its own
+// page's route, and a search that jumps to any setting.
+test("the Dashboard's Essentials use each setting's own route, and the search finds the player bots", async () => {
+  const backend = await startBackend();
+  try {
+    const body = (await get(backend.port, "/admin")).body;
+    assert.match(body, /id="find-open"[^>]*aria-keyshortcuts="Control\+K \/"/);
+    const dashboard = body.slice(body.indexOf("async function showDashboard"), body.indexOf("/* ---------- players ---------- */"));
+    assert.match(dashboard, /essentialsPanel\(essentials, overview\)/);
+    const essentials = body.slice(body.indexOf("async function loadEssentials"), body.indexOf("/* ---------- routing ---------- */"));
+    for (const route of ["/admin/api/matchmaking/overview", "/admin/api/settings", "/admin/api/network"]) assert.ok(essentials.includes(`api("${route}")`), route);
+    assert.match(essentials, /"\/admin\/api\/matchmaking\/config", \{ bots: \{ forcePlayerAIs: on \} \}/);
+    assert.match(essentials, /"\/admin\/api\/matchmaking\/config", \{ bots: \{ count: value \} \}/);
+    assert.match(essentials, /"\/admin\/api\/settings", \{ requirePassword: on \}/);
+    assert.match(essentials, /"\/admin\/api\/network", \{ remoteAccess: on \}/);
+    // The bots card the search and the Essentials jump to, on the subtab that now names it.
+    const mmScript = body.slice(body.indexOf("async function showMatchmaking"), body.indexOf("async function showFriends"));
+    assert.match(mmScript, /"data-find": "bots"/);
+    assert.match(mmScript, /\["rules", "Player Bots & Server Rules"\]/);
+    const find = body.slice(body.indexOf("const findIndex = ["), body.indexOf("function findMatches"));
+    assert.match(find, /title: "Player bots \(Force player AIs\)", find: "bots", top: true, keys: "bots bot ai ais/);
+
+    // A partial bots body from the Essentials changes only that field (settings/store.js botsValue).
+    await admin(backend, "/matchmaking/config", { bots: { count: 30, level: 7 } });
+    const res = await admin(backend, "/matchmaking/config", { bots: { forcePlayerAIs: true } });
+    assert.deepEqual([res.body.bots.forcePlayerAIs, res.body.bots.count, res.body.bots.level], [true, 30, 7]);
+    assert.equal((await admin(backend, "/matchmaking/overview")).body.bots.forcePlayerAIs, true);
+  } finally {
+    backend.close();
+  }
+});
+
 test("player Creative tab spreads island cards and does not stringify HTMLElement array", async () => {
   const backend = await startBackend();
   try {
