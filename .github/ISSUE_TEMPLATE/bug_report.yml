@@ -96,6 +96,7 @@ body:
         - "12.50"
         - "12.60"
         - "12.61"
+        - "13.00"
         - Not about a build (admin panel, launcher sign-in...)
         - Other (say which below)
     validations:
