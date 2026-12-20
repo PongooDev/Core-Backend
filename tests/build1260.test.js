@@ -183,3 +183,18 @@ test("12.60's item shop history has Renegade Shadow's pack on 27 and 28 May 2020
   assert.deepEqual(days, ["2020-05-27", "2020-05-28"]);
 });
 
+// Update v12.60's Kingsman vault (events/update1260.js): 12.60's DefaultGame.ini hotfix disables the Mantis game-feature plugin,
+// whose loot is the Kingsman's; 12.50, where the Kingsman was live, keeps it.
+test("12.60's DefaultGame.ini hotfix disables the Mantis plugin (the Kingsman vaulted); 12.50's doesn't", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Kingsman1260");
+    const ini = async (version, cl) => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini",
+      headers: { "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${cl}`, Authorization: `bearer ${player.token}` } })).body;
+    const section = "[/Script/FortniteGame.FortGameFeaturePluginManager]\r\n+DisabledPlugins=Mantis\r\n";
+    assert.ok(String(await ini("12.60", v1260)).includes(section));
+    assert.ok(!String(await ini("12.50", v1250)).includes("DisabledPlugins"));
+  } finally {
+    backend.close();
+  }
+});

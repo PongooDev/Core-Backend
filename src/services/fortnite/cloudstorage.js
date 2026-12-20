@@ -35,6 +35,7 @@ import { theEndPvESection, theEndRuntimeOptions } from "../../events/theend.js";
 import { apolloIntroRuntimeOptions } from "../../events/apollointro.js";
 import { tutorialRuntimeOptions } from "../../events/tutorial.js";
 import { update1120Rows } from "../../events/update1120.js";
+import { update1260PluginSection } from "../../events/update1260.js";
 import { dailyRuntimeOptions } from "../../profiles/athena.js";
 import { featRuntimeOptions } from "../../profiles/challenges.js";
 import { createNetwork, httpsProxied, sentToHost } from "../../network.js";
@@ -370,6 +371,8 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + forcedQueueSection(build) + chatSection(build) + textHotfixSection(build)
     // 10.40's Save the World missions end at The End, not at the shipped 2019 date (events/theend.js theEndPvESection).
     + theEndPvESection(build)
+    // 12.60's Kingsman vault: the Mantis game-feature plugin disabled (events/update1260.js).
+    + update1260PluginSection(build)
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
