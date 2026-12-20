@@ -116,6 +116,12 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
   // LTM tab every stat of the kind whose name has none of LTM_ExclusionPlaylistNames (0x31D53C0), so an LTM's matches
   // reach that tab only under their own playlist's name.
   const allTimeEnd = 9223372036854775807;
+  // 12.60 (CL-13315662) asks the same three routes of Epic's stats proxy service itself: its DefaultEngine.ini's
+  // [OnlineSubsystemMcp.OnlineStatsMcp] gains BasePath="statsproxy" (Prod Domain statsproxy-public-service-live.ol.
+  // epicgames.com; QuerySingleUserStatsUrl /api/statsv2/account/`AccountId, QueryMultipleUserStatsUrl /api/statsv2/query,
+  // QueryLeaderboardUrl /api/statsv2/leaderboards/`LeaderboardName), so its requests are /statsproxy/api/statsv2/...
+  // (the owner's 12.60 lobby: "Sorry the resource /statsproxy/api/statsv2/query could not be found"). Both are answered.
+  const statsV2Route = (route) => [`/fortnite/api/statsv2${route}`, `/statsproxy/api/statsv2${route}`];
 
   // 11.20's Battle Pass screen's friend leaderboard (Core-Backend #488): its FQueryBookLeaderboardTask asks stats v2
   // for s<season>_social_bp_level of each friend ("Querying StatsV2 CohortLeaderboards ... on leaderboard
@@ -178,7 +184,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
     return Number.isFinite(time) ? time : fallback;
   }
 
-  router.get("/fortnite/api/statsv2/account/:accountId", requireAuth(tokens), (req, res) => {
+  router.get(statsV2Route("/account/:accountId"), requireAuth(tokens), (req, res) => {
     if (!accounts.get(req.params.accountId)) {
       return sendError(res, 404, "errors.com.epicgames.account.account_not_found", `Sorry, we couldn't find an account for ${req.params.accountId}`);
     }
@@ -190,7 +196,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
     });
   });
 
-  router.post("/fortnite/api/statsv2/query", requireAuth(tokens), (req, res) => {
+  router.post(statsV2Route("/query"), requireAuth(tokens), (req, res) => {
     const owners = Array.isArray(req.body?.owners) ? req.body.owners.filter((id) => typeof id === "string") : [];
     const requested = Array.isArray(req.body?.stats) ? req.body.stats.filter((name) => typeof name === "string") : null;
     const startTime = timeOf(req.body?.startDate ?? req.body?.startTime, 0);
@@ -209,7 +215,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
   // the accounts with more than 0 of the stat in their career, the same values the query above answers. A course time
   // (The Combine's crucible_time*, 10.40+: its global leaderboard, crucible_timeoverall_<input>_m0_playlist_crucible_solo)
   // ranks the fastest first.
-  router.get("/fortnite/api/statsv2/leaderboards/:leaderboardName", requireAuth(tokens), (req, res) => {
+  router.get(statsV2Route("/leaderboards/:leaderboardName"), requireAuth(tokens), (req, res) => {
     const { leaderboardName } = req.params;
     const maxSize = 1000;
     const order = isTimeStat(leaderboardName) ? -1 : 1;

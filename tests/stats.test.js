@@ -322,6 +322,24 @@ test("7.40's stats v2 account and query answer the recorded career stats", async
       headers: { "User-Agent": agent, Authorization: `bearer ${player.token}` } });
     assert.equal(board.status, 200);
     assert.deepEqual(board.body, { entries: [{ account: player.accountId, value: 1 }], maxSize: 1000 });
+
+    // 12.60 (CL-13315662): [OnlineSubsystemMcp.OnlineStatsMcp] BasePath="statsproxy" puts the same three routes under
+    // /statsproxy (the owner's lobby: "Sorry the resource /statsproxy/api/statsv2/query could not be found").
+    const agent1260 = "Fortnite/++Fortnite+Release-12.60-CL-13315662 Windows/10.0.26100.1.256.64bit";
+    const proxied = (method, path, body) => send({ host: "127.0.0.1", port: backend.port, method, path: `/statsproxy/api/statsv2${path}`,
+      headers: { "User-Agent": agent1260, Authorization: `bearer ${player.token}`,
+        ...(body ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } : {}) } }, body);
+    const proxiedAccount = await proxied("GET", `/account/${player.accountId}`);
+    assert.equal(proxiedAccount.status, 200);
+    assert.deepEqual(proxiedAccount.body, (await getV2(player.accountId, player.token)).body);
+    const proxiedQuery = await proxied("POST", "/query", payload);
+    assert.equal(proxiedQuery.status, 200);
+    assert.equal(proxiedQuery.body[0].stats.br_score_keyboardmouse_m0_playlist_defaultsolo, 472);
+    assert.deepEqual(proxiedQuery.body[1], { startTime: 0, endTime: 9223372036854776000, accountId: friend.accountId, stats: {} });
+    const proxiedBoard = await proxied("GET", "/leaderboards/br_placetop1_keyboardmouse_m0_playlist_defaultsolo");
+    assert.equal(proxiedBoard.status, 200);
+    assert.deepEqual(proxiedBoard.body, board.body);
+    assert.equal((await proxied("GET", "/account/0123456789abcdef0123456789abcdef")).status, 404);
   } finally {
     backend.close();
   }
