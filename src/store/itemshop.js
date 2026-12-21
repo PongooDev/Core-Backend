@@ -284,6 +284,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // not an offer of its own.
 // 12.61 (CL-13498980) adds 5 offers, 1,978 of the 2,089: the Toosie Slide emote (EID_ArtGiant, 30 May to 1 June 2020) and Cyclo
 // (CID_750) with the Windshear Cloak back bling (14 and 15 June).
+// Chapter 2 Season 3's (itemshop-season13.json, tools/itemshop raw/season13.json): 17 June to 26 August 2020, 71 days.
+// 13.00 (CL-13649278), the season's one data build, serves 1,080 of the 1,371 offers its pages list; the later updates' outfits and
+// bundles (13.10 to 13.40: Black Manta, Captain America, the summer sets and packs) aren't in its data and stay out.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
@@ -294,7 +297,8 @@ const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("items
   3: readHistory("itemshop-season3.json"), 4: readHistory("itemshop-season4.json"), 5: readHistory("itemshop-season5.json"),
   6: readHistory("itemshop-season6.json"), 7: readHistory("itemshop-season7.json"),
   8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json"), 10: readHistory("itemshop-season10.json"),
-  11: readHistory("itemshop-season11.json"), 12: readHistory("itemshop-season12.json") };
+  11: readHistory("itemshop-season11.json"), 12: readHistory("itemshop-season12.json"),
+  13: readHistory("itemshop-season13.json") };
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
@@ -318,8 +322,8 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // recorder (no settings store), Season 2 also keeps its history's first day. Season 3 starts the same way, on the day
 // 3.0 is first served, Season 4 on the day 4.0 is, Season 5 on the day 5.0 is, Season 6 on the day 6.00 is, Season 7
 // on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, Season X on the day 10.00 is, and
-// Chapter 2 Season 1 on the day 11.00 is, and Chapter 2 Season 2 on the day 12.00 is.
-const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+// Chapter 2 Season 1 on the day 11.00 is, Chapter 2 Season 2 on the day 12.00 is, and Chapter 2 Season 3 on the day 13.00 is.
+const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 let seasonStartRecorder = null;
 let recordSeasonStarts = true;
 export function configureSeasonStarts(recorder) {

@@ -25,7 +25,8 @@ export const seasons = {
       "2019-11-30": [["AthenaCharacter:cid_160_athena_commando_m_speedyred", 2000, { bundle: "speedyred" }]],
       "2019-12-02": [["AthenaCharacter:cid_222_athena_commando_f_darkviking", 2000, { bundle: "valkyrie" }]]
     } },
-  12: { start: "2020-02-20", end: "2020-06-16" }
+  12: { start: "2020-02-20", end: "2020-06-16" },
+  13: { start: "2020-06-17", end: "2020-08-26" }
 };
 
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page

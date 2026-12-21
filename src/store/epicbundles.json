@@ -58,7 +58,16 @@
     "astronomical": { "title": "Astronomical Bundle", "price": 2500, "firstBuild": 12905909, "displayAsset": "DA_Featured_AstronomicalBundle",
       "items": ["AthenaCharacter:cid_703_athena_commando_m_cyclone", "AthenaCharacter:cid_761_athena_commando_m_cyclonespace", "AthenaBackpack:bid_468_cyclone", "AthenaBackpack:bid_520_cycloneuniverse"] },
     "astronomicalgear": { "title": "Astronomical Gear", "price": 1100, "firstBuild": 12905909, "displayAsset": "DA_Featured_AstronomicalGearBundle",
-      "items": ["AthenaDance:eid_cycloneheadbang", "AthenaItemWrap:wrap_210_thermal", "AthenaPickaxe:pickaxe_id_359_cyclonemale"] }
+      "items": ["AthenaDance:eid_cycloneheadbang", "AthenaItemWrap:wrap_210_thermal", "AthenaPickaxe:pickaxe_id_359_cyclonemale"] },
+    "loserfruit": { "title": "Loserfruit Bundle", "price": 1800, "firstBuild": 13649278, "displayAsset": "DA_Featured_LoserfruitBundle",
+      "note": "first sold on 22 June 2020 (13.00)",
+      "items": ["AthenaCharacter:cid_764_athena_commando_f_loofah", "AthenaBackpack:bid_527_loofah", "AthenaPickaxe:pickaxe_id_399_loofahfemale1h", "AthenaDance:eid_loofah"] },
+    "batmangear": { "title": "Batman Gear Bundle", "price": 1500, "firstBuild": 13649278,
+      "note": "first sold on 15 August 2020, in Chapter 2 Season 3, whose one data build is 13.00 (CL-13649278); no display asset of its own is named in 13.00's paks. The Batglider is the one tools/itemshop/rules.mjs names",
+      "items": ["AthenaGlider:glider_id_178_blackmondaymale_03m3e", "AthenaMusicPack:musicpack_030_blackmonday_x91zh", "AthenaDance:eid_blackmondaymale_e0vsb", "AthenaDance:eid_blackmondaymale2"] },
+    "catwoman": { "title": "Catwoman Bundle", "price": 1800, "firstBuild": 13649278,
+      "note": "first sold on 15 August 2020, in Chapter 2 Season 3, whose one data build is 13.00 (CL-13649278); no display asset of its own is named in 13.00's paks",
+      "items": ["AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j", "AthenaBackpack:bid_361_blackmondayfemale_r0p2n", "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he", "AthenaDance:eid_blackmondayfemale_6ho4l"] }
   },
   "notListed": {
     "Sinister Striker": "an outfit sold with its back bling, its offer the season history's (tools/itemshop/rules.mjs bundles)",
@@ -71,6 +80,9 @@
     "Crypt Crosser": "an outfit sold with its back bling, its offer the season history's",
     "Bundles": "Winterfest 2019's outfit of that name, not a bundle",
     "Battle Bundle": "the Battle Pass with 25 tiers, not an item shop bundle",
-    "Ninja Bundle": "Update v12.60's (22 May 2020): no build Core supports has its items"
+    "Ninja Bundle": "Update v12.60's (22 May 2020): no build Core supports has its items",
+    "Fortnite Classics": "22 July 2020 (Update v13.30's days): no build Core supports has its items (Rocky, Tube Top, Chair, Gnomax are in no data build up to 13.00)",
+    "Galaxy Pack": "1 August 2020 (Update v13.30's days): no build Core supports has its items (Galaxy Scout, Nucleus, Stardust Strikers, Celestia are in no data build up to 13.00)",
+    "Scoops & Slices": "18 August 2020 (Update v13.40's days): no build Core supports has its items (Two Scoops, Vanilla Whip, Capearoni are in no data build up to 13.00)"
   }
 }
