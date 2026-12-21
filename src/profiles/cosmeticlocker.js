@@ -31,24 +31,39 @@ function workingLockerId(profile, isTemplate) {
   return lockerItemIds(profile, isTemplate)[0];
 }
 // The stat loadouts a profile should have: its locker first, then the saved loadouts it still holds, in their order.
+// From 13.20 a slot whose loadout was deleted stays, as null (leaveNullSlot, below); an earlier build's list closes up.
 const loadoutsOf = (profile, itemId, isTemplate) => [itemId, ...(Array.isArray(profile.stats.attributes.loadouts) ? profile.stats.attributes.loadouts : [])
-  .filter((id, at, all) => id !== itemId && typeof id === "string" && isTemplate(profile.items[id]?.templateId) && all.indexOf(id) === at)];
+  .filter((id) => id !== itemId)
+  .map((id, at, all) => (typeof id === "string" && isTemplate(profile.items[id]?.templateId) && all.indexOf(id) === at ? id : null))
+  .filter((id) => id !== null || hasRandomLoadoutFlag())];
+const heldLoadouts = (loadouts) => (loadouts ?? []).filter((id) => typeof id === "string");
 // From 12.21 the stat last_applied_loadout names one of them (or "random"): its client reads it into
 // UFortMcpProfileSubgame::LastAppliedLoadout (+0x2D0, null for an id that isn't a held locker, 0x...5F7DB660), and the
 // locker's new-preset button (0x...62089C10) reads LastAppliedLoadout's locker_name (+192) with no null check before it
 // sends CopyCosmeticLoadout(0, count, "PRESET {n}"), so a profile without one closes the game there (Core-Backend #539).
 // Epic's profiles name the worn locker (Horizon-Backend's 26.20 athena: last_applied_loadout = loadouts[0]).
 // "random" picks only among two loadouts or more; with fewer the client looks it up as an item id.
-const lastAppliedLoadoutOf = (attributes, wanted) => ((attributes.last_applied_loadout === randomLoadout && wanted.length >= 2)
-  || wanted.includes(attributes.last_applied_loadout) ? attributes.last_applied_loadout : wanted[0]);
+// 13.20 has the stat use_random_loadout for it (below), and last_applied_loadout is always an item id there; an account that goes
+// between the builds keeps its choice in the stat the build reads.
+const lastAppliedLoadoutOf = (attributes, wanted) => {
+  if (!hasRandomLoadoutFlag() && wantsRandomLoadout(attributes) && wanted.length >= 2) return randomLoadout;
+  const last = attributes.last_applied_loadout;
+  return typeof last === "string" && wanted.includes(last) ? last : wanted[0];
+};
+const wantsRandomLoadout = (attributes) => attributes.last_applied_loadout === randomLoadout || attributes.use_random_loadout === true;
+// The use_random_loadout a profile should have: the choice from 13.20, false on an earlier build that finds it on (undefined: leave it).
+const randomFlagOf = (attributes) => (hasRandomLoadoutFlag() ? wantsRandomLoadout(attributes)
+  : attributes.use_random_loadout === true ? false : attributes.use_random_loadout);
 function settleLoadouts(tracker, itemId, isTemplate) {
   const { attributes } = tracker.profile.stats;
   const wanted = loadoutsOf(tracker.profile, itemId, isTemplate);
   if (JSON.stringify(attributes.loadouts) !== JSON.stringify(wanted)) tracker.setStat("loadouts", wanted);
   if (attributes.active_loadout_index !== 0) tracker.setStat("active_loadout_index", 0);
-  if (hasSavedLoadouts() && attributes.last_applied_loadout !== lastAppliedLoadoutOf(attributes, wanted)) {
-    tracker.setStat("last_applied_loadout", lastAppliedLoadoutOf(attributes, wanted));
-  }
+  if (!hasSavedLoadouts()) return;
+  const lastApplied = lastAppliedLoadoutOf(attributes, wanted);
+  const randomFlag = randomFlagOf(attributes);
+  if (attributes.last_applied_loadout !== lastApplied) tracker.setStat("last_applied_loadout", lastApplied);
+  if (attributes.use_random_loadout !== randomFlag) tracker.setStat("use_random_loadout", randomFlag);
 }
 
 // The categories 12.00's locker screen shows, and the favorite_* stat each mirrors.
@@ -88,7 +103,8 @@ export function cosmeticLockerNeedsSettling(profile) {
   const { attributes } = profile.stats;
   if (!itemId || !Array.isArray(attributes.loadouts) || attributes.loadouts[0] !== itemId || attributes.active_loadout_index !== 0
     || attributes.loadouts.length !== loadoutsOf(profile, itemId, isCosmeticLockerTemplate).length
-    || (hasSavedLoadouts() && attributes.last_applied_loadout !== lastAppliedLoadoutOf(attributes, attributes.loadouts))) return true;
+    || (hasSavedLoadouts() && (attributes.last_applied_loadout !== lastAppliedLoadoutOf(attributes, attributes.loadouts)
+      || attributes.use_random_loadout !== randomFlagOf(attributes)))) return true;
   const held = profile.items[itemId].attributes;
   return Object.entries(lockerAttributesOf(attributes)).some(([name, value]) => JSON.stringify(held[name]) !== JSON.stringify(value));
 }
@@ -248,6 +264,15 @@ const firstSavedLoadoutsBuild = 12353830;
 export const hasSavedLoadouts = () => Number(currentBuild()) >= firstSavedLoadoutsBuild;
 export const randomLoadout = "random";
 const maxSavedLoadouts = 100;
+// 13.20 (CL-13777676; 13.00 has 12.21's commands) drops SetActiveLoadoutIndex, and its exe (imagebase 0xffff80087c5e0000) reads the
+// profile in 0x...7ECB04D0: a loadouts entry that is null is an empty slot of the preset grid (0x...7ECC8070), last_applied_loadout is
+// only an item id, and the new stat use_random_loadout (a bool) turns the random pick on when more than two loadouts are held: the
+// lowest use_count, the locker (0) among them only while its slots differ from the last applied loadout's. Its commands:
+// SetRandomCosmeticLoadoutFlag {random} in SetRandomCosmeticLoadout's place, DeleteCosmeticLoadout {index, fallbackLoadoutIndex,
+// leaveNullSlot} (the grid sends true, 0x...8181ACB0) and SetCosmeticLockerSlot's optLockerUseCountOverride: the last applied
+// loadout's use_count, for the locker, -1 for none (0x...7ECCF950).
+const firstRandomFlagBuild = 13777676;
+const hasRandomLoadoutFlag = () => Number(currentBuild()) >= firstRandomFlagBuild;
 
 const invalid = (message, vars = []) => {
   throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", message, vars.map(String));
@@ -263,7 +288,7 @@ const copiedAttributes = (attributes) => ({
 // account's loadout to the locker, and last_applied_loadout names the source.
 export function copyCosmeticLoadout(tracker, isTemplate, sourceIndex, targetIndex, newName, onWorn = () => {}) {
   const loadouts = tracker.profile.stats.attributes.loadouts ?? [];
-  if (!Number.isInteger(sourceIndex) || sourceIndex < 0 || sourceIndex >= loadouts.length) invalid(`No loadout ${sourceIndex}`, [sourceIndex]);
+  if (!Number.isInteger(sourceIndex) || typeof loadouts[sourceIndex] !== "string") invalid(`No loadout ${sourceIndex}`, [sourceIndex]);
   if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > loadouts.length || targetIndex >= maxSavedLoadouts) {
     invalid(`No loadout ${targetIndex}`, [targetIndex]);
   }
@@ -271,11 +296,11 @@ export function copyCosmeticLoadout(tracker, isTemplate, sourceIndex, targetInde
   const source = tracker.profile.items[loadouts[sourceIndex]];
   const copied = copiedAttributes(source.attributes);
   const name = typeof newName === "string" && newName ? newName.slice(0, 64) : null;
-  if (targetIndex === loadouts.length) {
+  if (typeof loadouts[targetIndex] !== "string") {
     const itemId = crypto.randomUUID();
     tracker.addItem(itemId, { templateId: source.templateId, attributes: { locker_name: name ?? "", ...copied, use_count: 0, item_seen: true,
       favorite: false }, quantity: 1 });
-    tracker.setStat("loadouts", [...loadouts, itemId]);
+    tracker.setStat("loadouts", targetIndex === loadouts.length ? [...loadouts, itemId] : loadouts.map((id, at) => (at === targetIndex ? itemId : id)));
     return;
   }
   const targetId = loadouts[targetIndex];
@@ -285,6 +310,8 @@ export function copyCosmeticLoadout(tracker, isTemplate, sourceIndex, targetInde
   }
   if (name !== null && held.locker_name !== name) tracker.setItemAttribute(targetId, "locker_name", name);
   if (targetIndex === 0) {
+    // 🟡 Picking one ends the random pick, as naming it in last_applied_loadout does before 13.20.
+    if (tracker.profile.stats.attributes.use_random_loadout === true) tracker.setStat("use_random_loadout", false);
     if (tracker.profile.stats.attributes.last_applied_loadout !== loadouts[sourceIndex]) tracker.setStat("last_applied_loadout", loadouts[sourceIndex]);
     onWorn(tracker);
   }
@@ -292,12 +319,14 @@ export function copyCosmeticLoadout(tracker, isTemplate, sourceIndex, targetInde
 
 // DeleteCosmeticLoadout: a saved loadout (never the locker, 0) goes; fallbackLoadoutIndex is the active one after it, for
 // a client whose active one it was (Core's stays 0, which last_applied_loadout then names, as settleLoadouts keeps it).
-export function deleteCosmeticLoadout(tracker, index) {
+// leaveNullSlot (13.20's) keeps the others in their slots.
+export function deleteCosmeticLoadout(tracker, index, leaveNullSlot = false) {
   const loadouts = tracker.profile.stats.attributes.loadouts ?? [];
-  if (!Number.isInteger(index) || index < 1 || index >= loadouts.length) invalid(`No saved loadout ${index}`, [index]);
+  if (!Number.isInteger(index) || index < 1 || typeof loadouts[index] !== "string") invalid(`No saved loadout ${index}`, [index]);
   const itemId = loadouts[index];
   tracker.removeItem(itemId);
-  tracker.setStat("loadouts", loadouts.filter((_, at) => at !== index));
+  tracker.setStat("loadouts", leaveNullSlot && hasRandomLoadoutFlag() ? loadouts.map((id, at) => (at === index ? null : id))
+    : loadouts.filter((_, at) => at !== index));
   if (tracker.profile.stats.attributes.last_applied_loadout === itemId) tracker.setStat("last_applied_loadout", loadouts[0]);
 }
 
@@ -307,6 +336,7 @@ const nextRandomIndex = (tracker) => {
   const loadouts = tracker.profile.stats.attributes.loadouts ?? [];
   let best = -1;
   for (let at = 1; at < loadouts.length; at++) {
+    if (typeof loadouts[at] !== "string") continue;
     const uses = tracker.profile.items[loadouts[at]]?.attributes?.use_count ?? 0;
     if (best < 0 || uses < (tracker.profile.items[loadouts[best]]?.attributes?.use_count ?? 0)) best = at;
   }
@@ -321,23 +351,44 @@ const wearRandom = (tracker, onWorn) => {
   for (const [attribute, value] of Object.entries(copied)) {
     if (JSON.stringify(held[attribute]) !== JSON.stringify(value)) tracker.setItemAttribute(loadouts[0], attribute, value);
   }
+  if (hasRandomLoadoutFlag() && tracker.profile.stats.attributes.last_applied_loadout !== loadouts[index]) {
+    tracker.setStat("last_applied_loadout", loadouts[index]);
+  }
   onWorn(tracker);
 };
 
 // SetRandomCosmeticLoadout: last_applied_loadout "random", and the locker wears the saved loadout the client shows.
 export function setRandomCosmeticLoadout(tracker, onWorn = () => {}) {
-  if ((tracker.profile.stats.attributes.loadouts ?? []).length < 2) invalid("No saved loadout to pick from");
+  if (heldLoadouts(tracker.profile.stats.attributes.loadouts).length < 2) invalid("No saved loadout to pick from");
   if (tracker.profile.stats.attributes.last_applied_loadout !== randomLoadout) tracker.setStat("last_applied_loadout", randomLoadout);
   wearRandom(tracker, onWorn);
+}
+
+// SetRandomCosmeticLoadoutFlag: use_random_loadout; on, the locker wears the saved loadout the client shows (from two saved ones, as the
+// client's own pick), off, it keeps what it wears.
+export function setRandomCosmeticLoadoutFlag(tracker, random, onWorn = () => {}) {
+  if (typeof random !== "boolean") invalid(`random must be true or false, not ${random}`, [random]);
+  const { attributes } = tracker.profile.stats;
+  if (attributes.use_random_loadout !== random) tracker.setStat("use_random_loadout", random);
+  if (random && heldLoadouts(attributes.loadouts).length > 2) wearRandom(tracker, onWorn);
+}
+
+// SetCosmeticLockerSlot's optLockerUseCountOverride: the edited locker counts as the loadout it was, in the random pick.
+export function overrideLockerUseCount(tracker, itemId, useCount) {
+  if (!hasRandomLoadoutFlag() || !Number.isInteger(useCount) || useCount < 0) return;
+  if (tracker.profile.items[itemId].attributes.use_count !== useCount) tracker.setItemAttribute(itemId, "use_count", useCount);
 }
 
 // After a Battle Royale match (EndBattleRoyaleGame): a "random" profile's worn saved loadout counts the match, and the
 // locker wears the next one.
 export function advanceRandomLoadout(tracker, onWorn = () => {}) {
-  if (!hasSavedLoadouts() || tracker.profile.stats.attributes.last_applied_loadout !== randomLoadout) return;
-  const index = nextRandomIndex(tracker);
+  const { attributes } = tracker.profile.stats;
+  if (!hasSavedLoadouts() || !wantsRandomLoadout(attributes)) return;
+  if (hasRandomLoadoutFlag() && heldLoadouts(attributes.loadouts).length <= 2) return;
+  const worn = hasRandomLoadoutFlag() ? attributes.loadouts.indexOf(attributes.last_applied_loadout) : -1;
+  const index = worn > 0 ? worn : nextRandomIndex(tracker);
   if (index < 1) return;
-  const itemId = tracker.profile.stats.attributes.loadouts[index];
+  const itemId = attributes.loadouts[index];
   tracker.setItemAttribute(itemId, "use_count", (tracker.profile.items[itemId].attributes.use_count ?? 0) + 1);
   wearRandom(tracker, onWorn);
 }

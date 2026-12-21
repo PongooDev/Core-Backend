@@ -45,7 +45,7 @@ import { setBansViewed } from "./SetBansViewed.js";
 import { removeGiftBox } from "./RemoveGiftBox.js";
 import { setBattleRoyaleBanner } from "./SetBattleRoyaleBanner.js";
 import { copyCosmeticLoadout, deleteCosmeticLoadout, setActiveLoadoutIndex, setCosmeticLockerBanner, setCosmeticLockerName, setCosmeticLockerSlot, setCosmeticLockerSlots,
-  setRandomCosmeticLoadout } from "./CosmeticLocker.js";
+  setRandomCosmeticLoadout, setRandomCosmeticLoadoutFlag } from "./CosmeticLocker.js";
 import { setCompetitiveRegion } from "./SetCompetitiveRegion.js";
 import { setContextTutorialInformation } from "./SetContextTutorialInformation.js";
 import { setDefaultHeroSquad } from "./SetDefaultHeroSquad.js";
@@ -154,6 +154,10 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   {properties, contextTags, variant, category} and BulkUpdateCollections {items: [FFortMcpCollectionsBulkUpdateEntry
 //   {properties, contextTags, variant, category}]}: only their FNames' initialisers (0xFFFF8008C8CADD70, 0xFFFF8008C8CADD90)
 //   reference the FNames (0xFFFF8008D0F378B8, 0xFFFF8008D0F378C0); no wrapper in 13.00, so no code there sends them.
+//   13.20 (CL-13777676) drops SetActiveLoadoutIndex, has SetRandomCosmeticLoadoutFlag {random} in SetRandomCosmeticLoadout's place,
+//   DeleteCosmeticLoadout's leaveNullSlot and SetCosmeticLockerSlot's optLockerUseCountOverride, all answered (CosmeticLocker.js,
+//   profiles/cosmeticlocker.js). AddToCollection gains underlyingType and seenState there and still has no sender (only
+//   0x...7CC51F00 and 0x...7CC51F20 reference the two FNames).
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {
@@ -246,6 +250,7 @@ export const clientCommands = {
   SetPartyAssistQuest: setPartyAssistQuest,
   SetPinnedQuests: setPinnedQuests,
   SetRandomCosmeticLoadout: setRandomCosmeticLoadout,
+  SetRandomCosmeticLoadoutFlag: setRandomCosmeticLoadoutFlag,
   SetReceiveGiftsEnabled: setReceiveGiftsEnabled,
   SetRewardGraphConfig: setRewardGraphConfig,
   SkipTutorial: skipTutorial,

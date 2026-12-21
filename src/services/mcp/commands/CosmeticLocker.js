@@ -4,7 +4,8 @@ import { setBanner } from "../../../profiles/banner.js";
 import { applyVariantUpdates } from "../../../profiles/variants.js";
 import { copyCosmeticLoadout as copyLoadout, deleteCosmeticLoadout as deleteLoadout, hasSavedLoadouts, hasStwCosmeticLockers,
   isCosmeticLockerTemplate, isStwCosmeticLockerTemplate, lockerCategoryOf, lockerItemOf, setActiveLoadoutIndex as pickLoadout,
-  setCosmeticLockerName as nameLocker, setRandomCosmeticLoadout as pickRandom, setStwLockerBanner, setStwLockerSlot, settleCosmeticLocker,
+  overrideLockerUseCount, setCosmeticLockerName as nameLocker, setRandomCosmeticLoadout as pickRandom,
+  setRandomCosmeticLoadoutFlag as pickRandomFlag, setStwLockerBanner, setStwLockerSlot, settleCosmeticLocker,
   settleStwCosmeticLocker, stwLockerCategoryOf, stwLockerItemOf, wearAthenaLoadout } from "../../../profiles/cosmeticlocker.js";
 
 // 12.00's (CL-11556442) locker commands on the account's CosmeticLocker item (profiles/cosmeticlocker.js, CoreV2 #1002).
@@ -32,23 +33,26 @@ function stwLocker(session) {
   return session.profile("profile0");
 }
 
-// UFortMcpProfileAthena::SetCosmeticLockerSlot {lockerItem, category, itemToSlot, slotIndex, variantUpdates}.
+// UFortMcpProfileAthena::SetCosmeticLockerSlot {lockerItem, category, itemToSlot, slotIndex, variantUpdates}, 13.20's with
+// optLockerUseCountOverride.
 export function setCosmeticLockerSlot({ req, session, profileId }) {
   if (onStwLocker(profileId)) {
     const tracker = stwLocker(session);
-    stwLockerItemOf(tracker, req.body?.lockerItem);
+    const lockerId = stwLockerItemOf(tracker, req.body?.lockerItem);
     const { category, itemToSlot, slotIndex, variantUpdates } = req.body ?? {};
     const slot = stwCategory(category);
     const itemId = stwSlotItem(session, slot, itemToSlot);
     setStwLockerSlot(tracker, req.body.lockerItem, slot, itemId, Number.isInteger(slotIndex) ? slotIndex : 0);
     if (itemId) applyVariantUpdates(session, itemId, Array.isArray(variantUpdates) ? variantUpdates : []);
+    overrideLockerUseCount(tracker, lockerId, req.body.optLockerUseCountOverride);
     return;
   }
   const tracker = session.profile("athena");
-  lockerItemOf(tracker, req.body?.lockerItem);
+  const lockerId = lockerItemOf(tracker, req.body?.lockerItem);
   const { category, itemToSlot, slotIndex, variantUpdates } = req.body ?? {};
   equipSlot(session, category, itemToSlot, Number.isInteger(slotIndex) ? slotIndex : 0, Array.isArray(variantUpdates) ? variantUpdates : []);
   settleCosmeticLocker(tracker);
+  overrideLockerUseCount(tracker, lockerId, req.body.optLockerUseCountOverride);
 }
 
 // UFortMcpProfileAthena::SetCosmeticLockerSlots {lockerItem, loadoutData: [{slotName, itemToSlot, indexWithinSlot}]}:
@@ -127,15 +131,22 @@ export function copyCosmeticLoadout({ req, session, profileId }) {
   copyLoadout(tracker, isTemplate, req.body?.sourceIndex, req.body?.targetIndex, req.body?.optNewNameForTarget, onWorn);
 }
 
-// UFortMcpProfileSubgame::DeleteCosmeticLoadout {index, fallbackLoadoutIndex}.
+// UFortMcpProfileSubgame::DeleteCosmeticLoadout {index, fallbackLoadoutIndex}, 13.20's with leaveNullSlot.
 export function deleteCosmeticLoadout({ req, session, profileId }) {
   savedLoadoutsOnly("DeleteCosmeticLoadout");
-  deleteLoadout(loadoutsOn(session, profileId).tracker, req.body?.index);
+  deleteLoadout(loadoutsOn(session, profileId).tracker, req.body?.index, req.body?.leaveNullSlot === true);
 }
 
-// UFortMcpProfileSubgame::SetRandomCosmeticLoadout {}.
+// UFortMcpProfileSubgame::SetRandomCosmeticLoadout {}, to 13.00.
 export function setRandomCosmeticLoadout({ session, profileId }) {
   savedLoadoutsOnly("SetRandomCosmeticLoadout");
   const { tracker, onWorn } = loadoutsOn(session, profileId);
   pickRandom(tracker, onWorn);
+}
+
+// 13.20's (CL-13777676) UFortMcpProfileSubgame::SetRandomCosmeticLoadoutFlag {random}, in SetRandomCosmeticLoadout's place.
+export function setRandomCosmeticLoadoutFlag({ req, session, profileId }) {
+  savedLoadoutsOnly("SetRandomCosmeticLoadoutFlag");
+  const { tracker, onWorn } = loadoutsOn(session, profileId);
+  pickRandomFlag(tracker, req.body?.random, onWorn);
 }
