@@ -9,6 +9,7 @@ import { isServerAccountName } from "../../accounts/password.js";
 import { getBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { lootHotfixSection } from "../../events/contentupdates.js";
+import { livingWorldRows } from "../../events/livingworld.js";
 import { defaultReplacements, lastSelectedPlaylistOf, ltmEventLock, ltmForcedQueues, ltmFrontEndPlaylists, ltmNewMode, ltmPlaylistOverrides } from "../../events/ltms.js";
 import { finalFightRows } from "../../events/finalfight.js";
 import { textHotfixSection } from "./texthotfix.js";
@@ -377,7 +378,8 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
-      ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build)], build)
+      ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build),
+      ...livingWorldRows(build)], build)
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).
   // The regions' QoS ping servers, the admin panel's (matchmaking/qos.js, Core-Backend #123): what the client's Auto

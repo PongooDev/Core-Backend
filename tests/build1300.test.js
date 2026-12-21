@@ -9,6 +9,7 @@ import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
+import { livingWorldRows } from "../src/events/livingworld.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule } from "../src/events/datedflags.js";
 import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, dungeonsFlag, lobbySeason11, lobbySeason12,
@@ -194,12 +195,20 @@ test("a 13.00 client's timeline (LobbySeason13, the launch's flood), content pag
     assert.ok(now.includes("WHPL1"), "the launch's Giant Whirlpool");
     const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini", headers });
     assert.ok(String(ini.body).includes("[/Script/FortniteGame.FortGameFeaturePluginManager]\r\n+DisabledPlugins=Mantis\r\n"));
+    assert.ok(String(ini.body).includes("+CurveTable=/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData;RowUpdate;Default.Lager.Enable;0;1\r\n"), "the Loot Sharks on");
     const pages = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/content/api/pages/fortnite-game", headers });
     assert.equal(pages.status, 200);
     assert.ok(JSON.stringify(pages.body).includes("\"season13\""));
   } finally {
     backend.close();
   }
+});
+
+test("the Loot Sharks' living world is hotfixed on for 13.00 and 13.20 alone", () => {
+  const row = [{ table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.Lager.Enable", column: "0", value: 1 }];
+  assert.deepEqual(livingWorldRows(v1300), row);
+  assert.deepEqual(livingWorldRows(13777676), row);
+  assert.deepEqual(livingWorldRows(v1261), [], "12.61 has no Lager plugin");
 });
 
 // 13.00's Quick Challenges (AthenaSeason13's RepeatableDailiesCard).
