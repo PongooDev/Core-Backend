@@ -150,6 +150,10 @@ import { populatePrerolledOffers } from "../../../store/preroll.js";
 //   UFortMcpProfileCampaign::UpgradeItemBulk (Upgrades.js), all answered. Its other new ones aren't a client's:
 //   OverrideMissionRewardLootLevel and OverrideMissionRewardLootTierGroup (FDedicatedServerUrlContext, Save the World's
 //   servers) and McpProfileSys' DeleteProfile and DeleteAllProfiles (developer commands).
+//   13.00 (CL-13649278) adds the collections profile (profiles/ids.js) and its UFortMcpProfileCollections::AddToCollection
+//   {properties, contextTags, variant, category} and BulkUpdateCollections {items: [FFortMcpCollectionsBulkUpdateEntry
+//   {properties, contextTags, variant, category}]}: only their FNames' initialisers (0xFFFF8008C8CADD70, 0xFFFF8008C8CADD90)
+//   reference the FNames (0xFFFF8008D0F378B8, 0xFFFF8008D0F378C0); no wrapper in 13.00, so no code there sends them.
 // Each is told "Unknown command" (errors.com.epicgames.fortnite.operation_not_found, HTTP 400) and logged with the
 // build's unknown requests, as before.
 export const clientCommands = {

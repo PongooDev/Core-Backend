@@ -15,6 +15,17 @@ const knownProfiles = ["metadata", "athena", "collection_book_*0", "theater*", "
 // for it stays refused as before.
 export const creativeProfileBuild = 4629139;
 const hasCreativeProfile = () => Number(currentBuild()) >= creativeProfileBuild;
+// 13.00 (CL-13649278) has the collections profile (UFortMcpProfileCollections): its lobby load queries it
+// (QueryProfile?profileId=collections, L"collections" at 0xFFFF8008CED59E10, read by sub_FFFF8008CA8F84F0, which takes
+// the profile only as a FortMcpProfileCollections) and shows "Unknown profile collections" when it's refused. Its items
+// are Season 13's fish collection, UFortMcpCollectionBase (UFortMcpCollectableFish): templateId "CollectableFish:<key>"
+// (the client looks one up with L"%s:%s", sub_FFFF8008CABBA6E0, and shows a local "<key>_pending" until the profile has
+// it), attributes {collected: [FFortMcpCollectedItemProperties {variantTag, contextTags, properties}]}, the record's
+// length in properties.length (sub_FFFF8008CABBC290). A new account's is empty, as an account that has caught nothing.
+// Its commands AddToCollection and BulkUpdateCollections have no sender in 13.00 (commands/index.js), so nothing there
+// fills it. 12.61 (CL-13498980) and 12.00 have no L"collections" and never ask for it.
+export const collectionsProfileBuild = 13649278;
+const hasCollectionsProfile = () => Number(currentBuild()) >= collectionsProfileBuild;
 
 function matches(pattern, value) {
   const [prefix, suffix] = pattern.split("*");
@@ -26,5 +37,6 @@ function matches(pattern, value) {
 export function isKnownProfile(profileId) {
   const accountProfiles = usesCommonProfiles() ? accountViews : ["profile0"];
   return accountProfiles.includes(profileId) || knownProfiles.some((pattern) => matches(pattern, profileId))
-    || (profileId === "creative" && hasCreativeProfile());
+    || (profileId === "creative" && hasCreativeProfile())
+    || (profileId === "collections" && hasCollectionsProfile());
 }
