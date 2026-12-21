@@ -61,6 +61,9 @@ var game = engine switch
     // 12.00 (CL 11556442, Chapter 2 Season 2) is UE 4.25, as FModel reads its paks: they are pak version 10 (path hash
     // index), 11.50's version 8. It ships without Build.version: "4.25.0-11556442+++Fortnite+Release-12.00".
     "4.25" => EGame.GAME_UE4_25,
+    // 13.00 (CL 13649278, Chapter 2 Season 3) is UE 4.26, as FModel reads its paks (GAME_UE4_26; plain paks, no IoStore).
+    // It ships without Build.version: "4.26.0-13649278+++Fortnite+Release-13.00".
+    "4.26" => EGame.GAME_UE4_26,
     _ => throw new NotSupportedException($"Engine {engine} is not mapped yet")
 };
 
