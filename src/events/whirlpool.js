@@ -15,10 +15,12 @@ export { giantWhirlpoolEvent };
 // The calendar serves it on Epic's days of the season's replay (events/datedflags.js giantWhirlpool1300): from the launch to the
 // flood's WL0 day, the admin's times, or off.
 export const giantWhirlpool1300Event = datedEvent("giantWhirlpool1300");
+// 13.20 (CL-13777676) too: its Apollo_WaterSetup_Foundations still names WHPL1 (FModel).
 export const giantWhirlpoolBuild = 13649278;
+export const lastGiantWhirlpoolBuild = 13777676;
 
 export function giantWhirlpoolStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  if (Number(changelist) !== giantWhirlpoolBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  if (!(Number(changelist) >= giantWhirlpoolBuild && Number(changelist) <= lastGiantWhirlpoolBuild) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
   const windows = datedWindows(giantWhirlpool1300Event, datedSettings(config)[giantWhirlpool1300Event.id], nowMs,
     seasonMoment(now, null, giantWhirlpool1300Event.season).getTime());

@@ -616,6 +616,15 @@ const epicPlaylistImagesFrom1300 = {
   Playlist_Low_Duos: oneShotSeason13Tile,
   Playlist_Low_Squads: oneShotSeason13Tile
 };
+// 13.20 (CL-13777676): the same capture has the tile it always had on Unvaulted's Duos (Playlist_Unvaulted_Duos), and 13.20's renamed
+// Squads of Blitz and Close Encounters keep their modes' tiles, Season 11's (above), and Sniper Shootout's its own.
+const playlistImages1320Build = 13777676;
+const epicPlaylistImagesFrom1320 = {
+  Playlist_Unvaulted_Duos: unvaultedTile,
+  Playlist_Blitz_Squads: blitzSeason11Tile,
+  Playlist_Close_Squads: closeEncountersSeason11Tile,
+  Playlist_Snipers_Squads: sniperTile
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -623,7 +632,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1300Build ? epicPlaylistImagesFrom1300[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1320Build ? epicPlaylistImagesFrom1320[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1300Build ? epicPlaylistImagesFrom1300[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1261Build ? epicPlaylistImagesFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1260Build ? epicPlaylistImagesFrom1260[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1250Build ? epicPlaylistImagesFrom1250[playlistName] : undefined)

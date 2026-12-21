@@ -274,6 +274,10 @@ const held1111 = { ...held1110, Playlist_Crucible_Solo: [997, 1, 1, 1], Playlist
 const gone1300 = ["Playlist_Blitz_Duos", "Playlist_Blitz_Solo", "Playlist_Blitz_Squad", "Playlist_HighExplosives_Solo", "Playlist_HighExplosives_Squads",
   "Playlist_Sneaky_Solo", "Playlist_Snipers", "Playlist_Snipers_Solo", "Playlist_Snipers_Duos", "Playlist_Tank_Squads", "Playlist_Toss_Duos",
   "Playlist_Toss_Solo", "Playlist_Toss_Squads", "Playlist_Gungame_Reverse"];
+// What 13.20's paks don't have of it: Blitz's, Close Encounters' and Sniper Shootout's Squads are renamed (Playlist_Blitz_Squads,
+// Playlist_Close_Squads, Playlist_Snipers_Squads), and Siphon (Playlist_Vamp_*) is gone.
+const gone1320 = ["Playlist_Blitz_Squad", "Playlist_Close_Squad", "Playlist_Snipers", "Playlist_Tank_Squads", "Playlist_Toss_Duos", "Playlist_Toss_Solo",
+  "Playlist_Toss_Squads", "Playlist_Vamp_Duo", "Playlist_Vamp_Solo", "Playlist_Vamp_Squad", "Playlist_Gungame_Reverse"];
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -348,5 +352,8 @@ export const buildPlaylists = {
   13498980: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   // 13.00 (CL-13649278): its playlist dump (411 assets) has 74 of 12.61's 88 with the same id and sizes; the other 14 are gone from
   // its paks (gone1300). Its one new asset is Playlist_Gibson200_Squads_Temp (events/ltms.js), not an earlier season's.
-  13649278: Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1300.includes(name)))
+  13649278: Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1300.includes(name))),
+  // 13.20 (CL-13777676): its playlist dump (431 assets) has 77 of the 88 with the same id and sizes: 13.00's 74 less Siphon's three and
+  // Playlist_Close_Squad, and Blitz, High Explosives, Sneaky Silencers and Sniper Shootout back (its Summer Splash runs some, events/ltms.js).
+  13777676: Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1320.includes(name)))
 };

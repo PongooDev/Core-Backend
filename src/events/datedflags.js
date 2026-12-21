@@ -1104,11 +1104,11 @@ export const datedEvents = [
     steps: jerkyShowSteps },
   // 13.00's flood going down (events/floodwater.js): one water level at a time, each until the next ("Start now" or the admin's time
   // moves the first drop, the later ones at Epic's spacing after it).
-  { id: "floodWater1300", name: "The flood going down (13.00)", season: 13, flag: waterLevelEvent(6), anchor: "wl6", parts: 7,
+  { id: "floodWater1300", name: "The flood going down (13.00 – 13.20)", season: 13, flag: waterLevelEvent(6), anchor: "wl6", parts: 7,
     steps: waterLevelDays.map(({ level, at }, index) => step(`wl${level}`, level === 0 ? "Water level 0: the flood gone, the island's lowest water"
       : `Water level ${level}: the flood a step lower`, [waterLevelEvent(level)], at, waterLevelDays[index + 1]?.at ?? null)) },
   // 13.00's Giant Whirlpool (events/whirlpool.js): from the season's launch to Coral Castle's day, the flood's WL0 (1 August).
-  { id: "giantWhirlpool1300", name: "The Giant Whirlpool (13.00)", season: 13, flag: giantWhirlpoolEvent, anchor: "whirlpool", parts: 1,
+  { id: "giantWhirlpool1300", name: "The Giant Whirlpool (13.00 – 13.20)", season: 13, flag: giantWhirlpoolEvent, anchor: "whirlpool", parts: 1,
     steps: [step("whirlpool", "The Giant Whirlpool in the north-west, where Coral Castle came up", [giantWhirlpoolEvent], season13FirstDay,
       waterLevelDays.find(({ level }) => level === 0).at)] },
   // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.

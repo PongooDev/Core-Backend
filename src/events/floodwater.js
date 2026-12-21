@@ -14,10 +14,12 @@ import { currentEventsConfig, seasonalEventsOn } from "./events.js";
 // highest at launch (no event) to WL0 on 1 August, each level alone (the server takes the first it finds), the admin's times or
 // off (the island stays flooded at WL7). Whether the water moves is the gameserver's (CoreV2).
 export const floodWater1300Event = datedEvent("floodWater1300");
+// 13.20 (CL-13777676) too: its Apollo_WaterSetup asks for the same WL6 to WL0 (FModel).
 export const floodWaterBuild = 13649278;
+export const lastFloodWaterBuild = 13777676;
 
 export function floodWaterStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  if (Number(changelist) !== floodWaterBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  if (!(Number(changelist) >= floodWaterBuild && Number(changelist) <= lastFloodWaterBuild) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
   const windows = datedWindows(floodWater1300Event, datedSettings(config).floodWater1300, nowMs,
     seasonMoment(now, null, floodWater1300Event.season).getTime());

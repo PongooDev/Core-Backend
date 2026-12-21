@@ -1187,6 +1187,12 @@ const build1261 = 13498980;
 // Blockbuster, Save the World events of Chapter 2 Season 2 (Season 11's ended with 11.50 the same way), though 13.00's data keeps
 // their quests. Its new flag is EventFlag.LobbySeason13 (above); its flood's water levels are dated (events/floodwater.js).
 const build1300 = 13649278;
+// 13.20 (CL-13777676, Update v13.20, 30 June 2020) keeps 13.00's flags, LobbyBG_Season11, LobbyBG_Season12_STW, BP_VideoMeshTrigger and
+// Season13_BuildABrella_Schedule, so 13.00's entries run on to it. Its one new flag is EventFlag.YarrrTwo, Save the World's Yarrr's
+// Return (QuestMap2's Season13AQuestData: s13_landmark_quest_a1 to s13_rescuesurvivors_quest_a11, Director Riggs on the tenth).
+// 🟡 It isn't served, as No Dancing isn't (below): Core has no module giving its quests or placing its landmark
+// (MissionGen_AdventureRevenge), and no source found gives its last day.
+const build1320 = 13777676;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1282,7 +1288,7 @@ const events = [
   // schedule or quest in its extraction.
   // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11. 13.00 (CL-13649278) too: its paks keep
   // LobbyBG_Season11 (EventPriority 15, Frontend_Lobby_Background) and have no other Battle Royale lobby.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1300 },
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1320 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
@@ -1292,10 +1298,10 @@ const events = [
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
   { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1261 },
   // 13.00's (above): the season's Build-A-Brella tag.
-  { name: lobbySeason13, flag: lobbySeason13, firstBuild: build1300, lastBuild: build1300 },
+  { name: lobbySeason13, flag: lobbySeason13, firstBuild: build1300, lastBuild: build1320 },
   // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there). 🟡 On 13.00 too:
   // its paks have no Season 13 Save the World lobby, LobbyBG_Season12_STW is their newest.
-  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1300 },
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1320 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
@@ -1307,7 +1313,7 @@ const events = [
   { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1261 },
   // 12.50's Party Royale main stage (above), on 12.60 too (its screen asks for the same GalPromo), and on 13.00 (its paks keep
   // BP_VideoMeshTrigger and AthenaGameData's Risky.ShouldPlayCalendarVideo at 1; Party Royale stayed in Chapter 2 Season 3).
-  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1300 },
+  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1320 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },

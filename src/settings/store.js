@@ -125,6 +125,9 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "astronomical",
   // 11.00's (CL-9603448), 12.00's (CL-11556442) and 13.00's (CL-13649278) Team Rumble.
   "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13",
+  // 13.20's (CL-13777676) Summer Splash, off by default as every rotation (events/ltms.js).
+  "fogOfWarSummerSplash", "highExplosivesSummerSplash", "closeEncountersSummerSplashDuos", "closeEncountersSummerSplashSquads",
+  "sniperShootoutSummerSplashSolo", "sniperShootoutSummerSplashDuos", "unvaultedSummerSplashDuos", "unvaultedSummerSplashSquads", "blitzSummerSplash",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).

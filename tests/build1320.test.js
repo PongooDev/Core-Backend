@@ -1,10 +1,84 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { eventCard } from "../src/admin/eventschedules.js";
+import { inBuild } from "../src/builds/context.js";
+import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { apolloIntroBuilds } from "../src/events/apollointro.js";
+import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { activeEventFlags, configureEvents, lobbySeason11, lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent } from "../src/events/events.js";
+import { waterLevelNow } from "../src/events/floodwater.js";
+import { giantWhirlpoolStates } from "../src/events/whirlpool.js";
+import { ltmOn, ltms } from "../src/events/ltms.js";
+import { update1260PluginSection } from "../src/events/update1260.js";
+import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaSeason, dailyWeight, getAthenaQuest } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { athenaQuestLogin, dailyRuntimeOptions } from "../src/profiles/athena.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
+import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 13.20 (CL-13777676, Update v13.20, 30 June 2020), Chapter 2 Season 3.
 const v1320 = "13777676";
 const v1300 = "13649278";
+
+const at = (iso) => new Date(iso);
+const inRange = ([first, last], build) => Number(first) <= Number(build) && Number(build) <= Number(last);
+const withSeason13 = (run) => {
+  configureEvents({ mode: "auto", seasonStarts: { 13: "2020-06-17" }, datedFlags: sanitizeDatedFlags({}) });
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+  }
+};
+
+test("13.20 carries 13.00's season, flags, flood, whirlpool, intro, Kingsman's vault and Arena", () => {
+  assert.equal(versionOf(v1320), "13.20");
+  assert.equal(releasedOn(v1320), Date.UTC(2020, 5, 30));
+  assert.equal(seasonName(13), "Chapter 2 Season 3 (13.00 – 13.20)");
+  withSeason13(() => {
+    const flags = activeEventFlags(v1320);
+    for (const flag of [lobbySeason11, lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent]) assert.ok(flags.includes(flag), flag);
+    for (const iso of ["2020-06-30T12:00:00Z", "2020-07-05T12:00:00Z", "2020-07-19T12:00:00Z", "2020-07-31T12:00:00Z", "2020-08-20T12:00:00Z"]) {
+      assert.equal(waterLevelNow(at(iso), v1320), waterLevelNow(at(iso), v1300), iso);
+    }
+    assert.equal(waterLevelNow(at("2020-07-05T12:00:00Z"), v1320), 6);
+    const whirlpool = (iso) => (giantWhirlpoolStates(at(iso), v1320)[0]?.events ?? []).map(({ eventType }) => eventType);
+    assert.deepEqual([whirlpool("2020-07-31T12:00:00Z"), whirlpool("2020-08-01T15:00:00Z")], [["WHPL1"], []]);
+  });
+  assert.ok(apolloIntroBuilds.includes(Number(v1320)));
+  assert.match(update1260PluginSection(v1320), /\+DisabledPlugins=Mantis/);
+  assert.equal(arenaSeasonOf(v1320), 13);
+  assert.ok(inRange(eventCard("season13").ranges[0], v1320));
+  for (const id of ["teamRumbleSeason13", "arenaSolo", "arenaSquads", "creative", "tutorial", "battleLab", "partyRoyale", "tournamentS13Trios"]) {
+    assert.ok(inRange(ltms.find((entry) => entry.id === id).builds, v1320), id);
+  }
+});
+
+test("13.20's Summer Splash: nine modes, one at a time on their days, off by default, each with a tile", () => {
+  const modes = ltms.filter(({ id }) => /SummerSplash/.test(id));
+  assert.deepEqual(modes.map(({ playlistName, playlistId }) => [playlistName, playlistId]), [["Playlist_Sneaky_Solo", 260],
+    ["Playlist_HighExplosives_Squads", 24], ["Playlist_Close_Duos", 45], ["Playlist_Close_Squads", 46], ["Playlist_Snipers_Solo", 39],
+    ["Playlist_Snipers_Duos", 40], ["Playlist_Unvaulted_Duos", 331], ["Playlist_Unvaulted_Squads", 332], ["Playlist_Blitz_Solo", 36]]);
+  modes.forEach(({ id, builds, original, playlistName }, index) => {
+    assert.deepEqual(builds, [Number(v1320), Number(v1320)], id);
+    assert.equal(original[0].start, `2020-07-${String(6 + index * 2).padStart(2, "0")}T14:00:00Z`, id);
+    if (index) assert.equal(original[0].start, modes[index - 1].original[0].end, id);
+    assert.equal(ltmOn(id, v1320, { matchmakingModes: {} }, at("2020-07-07T12:00:00Z")), false, id);
+    assert.equal(ltmOn(id, v1320, { matchmakingModes: { [id]: true } }, at("2020-07-07T12:00:00Z")), true, id);
+    assert.ok(epicPlaylistImageOf(playlistName, v1320), playlistName);
+  });
+  const held = buildPlaylists[v1320];
+  assert.equal(Object.keys(held).length, 77);
+  for (const name of ["Playlist_Vamp_Squad", "Playlist_Close_Squad", "Playlist_Toss_Squads"]) assert.ok(!(name in held), name);
+  assert.equal(epicPlaylistImageOf("Playlist_Unvaulted_Duos", v1300), null, "13.00's page is as it was");
+});
 
 const agentOf = (version, cl) => `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${cl}`;
 const client = (port, player, agent, profileId) => async (command, body = {}) => {
@@ -13,6 +87,43 @@ const client = (port, player, agent, profileId) => async (command, body = {}) =>
     headers: { "User-Agent": agent, "Content-Type": "application/json", Authorization: `bearer ${player.token}` } }, JSON.stringify(body));
   return { status: response.status, body: response.body, profile: response.body?.profileChanges?.[0]?.profile };
 };
+
+test("13.20 is CL-13777676 on its own data: 13.00's season, its new cosmetics, weeks 3 to 5 and the blue coins' punch card", () => {
+  assert.equal(dataBuild(v1320), v1320);
+  assert.equal(dataBuild(v1300), v1300);
+  const [season, before] = [inBuild(v1320, athenaSeason), inBuild(v1300, athenaSeason)];
+  assert.deepEqual(season, before, "the season is 13.00's");
+  const cosmetics = inBuild(v1320, athenaCosmetics);
+  assert.equal(cosmetics["AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x"].name, "Captain America");
+  assert.equal(inBuild(v1300, athenaCosmetics)["AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x"], undefined);
+  const bundles = (build) => inBuild(build, athenaChallengeSchedules).season13_punchcard_schedule.bundles.map(({ bundle }) => bundle);
+  assert.deepEqual(bundles(v1320).filter((bundle) => !bundles(v1300).includes(bundle)).sort(), ["questbundle_s13_punchcard_coins_blue", "questbundle_s13_punchcard_elim_shark"]);
+  const count = (build, id) => inBuild(build, () => getAthenaQuest(id)).objectives[0].count;
+  assert.deepEqual([count(v1300, "quest_s13_w3_q01"), count(v1320, "quest_s13_w3_q01")], [1, 7], "week 3 is finished in 13.20's data");
+});
+
+test("13.20's Quick Challenges: 13.00's 40 with its own damage counts, five open at once; the fireworks ones wait at weight 0", () => {
+  inBuild(v1320, () => {
+    const pool = athenaDailyIds().filter((id) => dailyWeight(id) > 0);
+    assert.equal(pool.length, 40);
+    assert.ok(!pool.some((id) => id.includes("fireworks")));
+    assert.equal(getAthenaQuest("quest_s13_repeatable_damage").objectives[0].count, 500);
+    assert.deepEqual(athenaSeason().repeatableDailies, { fillCount: 5, reducedXpReward: 0.1, replacedRestedXp: 12600 });
+  });
+  assert.deepEqual(dailyRuntimeOptions(v1320), dailyRuntimeOptions(v1300));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1320-"));
+  try {
+    inBuild(v1320, () => {
+      const session = openSession(createProfileStore(dir), "a1320000000000000000000000000001");
+      athenaQuestLogin(session);
+      const open = Object.values(session.profile("athena").profile.items)
+        .filter(({ templateId, attributes }) => templateId.startsWith("Quest:quest_s13_repeatable_") && attributes.quest_state === "Active");
+      assert.equal(open.length, 5);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
 
 test("13.20's saved loadouts: a deleted one leaves an empty slot, SetRandomCosmeticLoadoutFlag, the locker's use count; 13.00 reads the same account", async () => {
   const backend = await startBackend();
