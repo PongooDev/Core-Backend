@@ -38,9 +38,10 @@ import { currentBuild } from "../builds/context.js";
 // and UFortRuntimeOptions (its dump). 12.50 (CL-13137020) has the same seven and intro switches (its UFortRuntimeOptions add only
 // bEnableSpatialSettingsForCreative, bShowAthenaDailyQuestsWithAllChallenges, bDonutIdleGameEnabled and bSavedLoadoutsAllowRandomToEdit). 12.60 (CL-13315662) has the same
 // seven Playlist_Intro_Apollo_* assets (its paks) and none of the intro's strings gone from its exe (its string diff against 12.50's). 12.61 (CL-13498980) has the same
-// seven Playlist_Intro_Apollo_* assets (its paks).
+// seven Playlist_Intro_Apollo_* assets (its paks). 13.00 (CL-13649278) too: its playlist dump has the seven (Intro_Apollo_* 2001 to
+// 2004, 1083 to 1085) with 12.61's ids and sizes.
 export const apolloIntroBuilds = [9603448, 9728272, 9901083, 10082788, 10297577, 10481509, 10708866, 10800459, 11039906, 11265652, 11556442, 11883027,
-  12353830, 12493283, 12624643, 12837456, 12905909, 13137020, 13315662, 13498980];
+  12353830, 12493283, 12624643, 12837456, 12905909, 13137020, 13315662, 13498980, 13649278];
 export const apolloIntroModes = ["once", "always", "off"];
 export const defaultApolloIntro = "once";
 export const introGamePlayedStat = "intro_game_played";

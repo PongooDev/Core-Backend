@@ -1,0 +1,180 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { eventCard } from "../src/admin/eventschedules.js";
+import { battlePassOffers } from "../src/battlepass/season2.js";
+import { allowedBuildList } from "../src/builds/allowed.js";
+import { inBuild } from "../src/builds/context.js";
+import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { apolloIntroBuilds } from "../src/events/apollointro.js";
+import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule } from "../src/events/datedflags.js";
+import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, dungeonsFlag, lobbySeason11, lobbySeason12,
+  lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent, season12 } from "../src/events/events.js";
+import { floodWaterStates, waterLevelNow } from "../src/events/floodwater.js";
+import { ltmOn, ltms } from "../src/events/ltms.js";
+import { update1260PluginSection } from "../src/events/update1260.js";
+import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { maxSeasonLevel } from "../src/profiles/athena.js";
+import { unlockedGiftBoxOf } from "../src/profiles/giftboxes.js";
+import { mapDiscoveryQuests } from "../src/profiles/mapdiscovery.js";
+import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
+import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { hasSeasonHistory } from "../src/store/itemshop.js";
+import { arenaEventId, arenaSeasonOf } from "../src/tournaments/arena.js";
+import { epicSeasonEvents } from "../src/tournaments/epicseason.js";
+import { send, startBackend, userLogin } from "./helpers.js";
+
+// Fortnite 13.00 (CL-13649278, Update v13.00, 17 June 2020), Chapter 2 Season 3's first build, on its own data
+// (gamedata/13649278).
+const v1300 = "13649278";
+const v1261 = "13498980";
+const at = (iso) => new Date(iso);
+const lower = (id) => id.toLowerCase();
+const season13 = (dated = {}) => ({ mode: "auto", seasonStarts: { 13: "2020-06-17" }, datedFlags: sanitizeDatedFlags(dated) });
+const withConfig = (config, run) => {
+  configureEvents(config);
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+  }
+};
+const inRange = ([first, last], build) => Number(first) <= Number(build) && Number(build) <= Number(last);
+const ltm = (id) => ltms.find((entry) => entry.id === id);
+const water = (iso, config = season13(), build = v1300) => withConfig(config, () => waterLevelNow(at(iso), build));
+const waterEvents = (iso, config = season13(), build = v1300) =>
+  withConfig(config, () => (floodWaterStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+
+test("13.00 is CL-13649278 on its own data, Chapter 2 Season 3's XP-only Battle Pass", () => {
+  assert.equal(versionOf(v1300), "13.00");
+  assert.deepEqual(allowedBuildList(["13.00"]), [v1300]);
+  assert.equal(dataBuild(v1300), v1300);
+  assert.equal(dataBuild(v1261), v1261, "12.61 keeps its own data");
+  assert.equal(releasedOn(v1300), Date.UTC(2020, 5, 17));
+  assert.match(seasonName(13), /^Chapter 2 Season 3/);
+  assert.equal(seasonName(12), "Chapter 2 Season 2 (12.00 – 12.61)");
+  const season = inBuild(v1300, athenaSeason);
+  assert.deepEqual([season.seasonNumber, season.storefront, season.numBookLevels, season.numSeasonLevels, season.xpOnlySeason], [13, "BRSeason13", 100, 1000, true]);
+  assert.equal(season.battlePassOfferId, "3C1777684B7D65BECE90F28BB05CB4AF");
+  assert.equal(season.battlePassLevelOfferId, "C677E22244C444256A79ACA0C59BAE7D");
+  assert.equal(inBuild(v1261, athenaSeason).seasonNumber, 12, "12.61's season is as it was");
+  assert.equal(inBuild(v1300, maxSeasonLevel), 1000);
+  assert.ok(hasSeasonHistory(13));
+  const offers = inBuild(v1300, () => battlePassOffers());
+  assert.deepEqual(offers.map(({ offerId, battlePass, storefront }) => [offerId, battlePass, storefront]), [
+    ["3C1777684B7D65BECE90F28BB05CB4AF", "pass", "BRSeason13"],
+    ["core_br_season13_battlebundle", "bundle", "BRSeason13"],
+    ["C677E22244C444256A79ACA0C59BAE7D", "tier", "BRSeason13"]
+  ]);
+});
+
+test("13.00's Battle Pass: Ocean, Fade and the Build-A-Brella at tier 1, Eternal Knight at 100; S13BattlePassGB's wrap; the map's discovery", () => {
+  const season = inBuild(v1300, athenaSeason);
+  const tier = (level) => season.bookPaidRewards.find((entry) => entry.level === level).rewards.map(({ templateId }) => lower(templateId));
+  for (const id of ["athenacharacter:cid_771_athena_commando_f_oceanrider", "athenacharacter:cid_777_athena_commando_m_racerzero",
+    "rewardeventgraphpurchasetoken:s13_umbrellaselections_purchasetoken", "challengebundleschedule:season13_buildabrella_schedule"]) {
+    assert.ok(tier(1).includes(id), id);
+  }
+  assert.ok(tier(100).includes("athenacharacter:cid_767_athena_commando_f_blackknight"));
+  assert.ok(inBuild(v1300, athenaRewardGraphs).s13_umbrellaselections, "the Build-A-Brella's graph");
+  assert.equal(inBuild(v1300, athenaChallengeSchedules).season13_buildabrella_schedule.eventName, lobbySeason13);
+  assert.ok(Object.keys(inBuild(v1300, athenaCosmetics)).map(lower).includes("athenacharacter:cid_764_athena_commando_f_loofah"));
+  assert.equal(unlockedGiftBoxOf("GiftBoxUnlock:S13BattlePassGB"), "GiftBox:GB_S13_Gifter");
+  assert.deepEqual(mapDiscoveryQuests[13], ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]);
+});
+
+test("13.00's flags, playlists, modes, intro and Arena: Season 12's own end with 12.61, the Kingsman stays vaulted", () => {
+  withConfig({ mode: "auto" }, () => {
+    const flags = activeEventFlags(v1300);
+    for (const flag of [lobbySeason11, lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent]) assert.ok(flags.includes(flag), flag);
+    for (const flag of [lobbySeason12, season12, deadpoolYachtCalendarEvent, blockbuster2018Phase1, dungeonsFlag]) assert.ok(!flags.includes(flag), flag);
+    assert.ok(!activeEventFlags(v1261).includes(lobbySeason13));
+  });
+  assert.ok(apolloIntroBuilds.includes(Number(v1300)));
+  const held = buildPlaylists[v1300];
+  assert.equal(Object.keys(held).length, 74);
+  for (const name of ["Playlist_Blitz_Solo", "Playlist_Toss_Squads", "Playlist_Snipers", "Playlist_Gungame_Reverse"]) assert.ok(!(name in held), name);
+  assert.deepEqual(held.Playlist_Papaya, buildPlaylists[v1261].Playlist_Papaya);
+  for (const id of ["teamRumbleSeason13", "arenaSolo", "arenaSquads", "creative", "tutorial", "battleLab", "partyRoyale", "tournamentS13Trios"]) {
+    assert.ok(inRange(ltm(id).builds, v1300), id);
+  }
+  for (const id of ["teamRumbleSeason12", "operationDropzone", "operationPayload", "operationInfiltration", "tournamentS12Solo", "theDevice"]) {
+    assert.ok(!inRange(ltm(id).builds, v1300), id);
+  }
+  const settings = { matchmakingModes: {} };
+  assert.equal(ltmOn("partyRoyale", v1300, settings, at("2020-07-01T12:00:00Z")), true);
+  assert.equal(ltmOn("teamRumbleSeason13", v1300, settings, at("2020-07-01T12:00:00Z")), true);
+  assert.match(update1260PluginSection(v1300), /\+DisabledPlugins=Mantis/);
+  assert.equal(arenaSeasonOf(v1300), 13);
+  assert.equal(arenaSeasonOf(v1261), 12);
+  assert.equal(arenaEventId("Squads", 13), "epicgames_Arena_S13_Squads");
+  for (const card of ["season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1300), card);
+  assert.deepEqual(eventCard("season13").flags, [lobbySeason13, lobbyStwSeason12]);
+});
+
+test("13.00's Compete tab: Epic's Season 13 open events (the Contender Cash Cup, the daily Trios and Hype cups, Hype Nite)", () => {
+  const events = epicSeasonEvents(v1300, at("2026-12-21T12:00:00Z"), null, { matchmakingModes: {} });
+  assert.deepEqual(events.map(({ id, playlist }) => [id, playlist]), [["epicgames_s13_cc_contender", "tournamentS13Trios"],
+    ["epicgames_s13_dailycc_trios", "tournamentS13Trios"], ["epicgames_s13_daily_hypecup", "tournamentS13Trios"], ["epicgames_s13_hypenite_solo1", "tournamentS13Solo"]]);
+  assert.deepEqual(events[0].epic.requireAllTokens, ["ARENA_S13_Division5"]);
+  assert.match(events[0].epic.images.posterFront, /^13BR_Competitive_In-Game_Cashcup_Contender_Poster_Front-750x1080-e99f61ff/);
+  assert.equal(events[3].display.long_format_title.length > 0, true);
+  assert.ok(!epicSeasonEvents(v1261, at("2026-12-21T12:00:00Z"), null, { matchmakingModes: {} }).some(({ id }) => id.startsWith("epicgames_s13_")));
+});
+
+test("13.00's flood: the highest water (WL7, no event) at launch, then WL6 to WL0 on Epic's days, one level at a time", () => {
+  assert.deepEqual(datedEvent("floodWater1300").steps.map(({ id }) => id), ["wl6", "wl5", "wl4", "wl3", "wl2", "wl1", "wl0"]);
+  assert.equal(water("2020-06-17T12:00:00Z"), 7, "launch: no level, the server defaults to WL7");
+  assert.deepEqual(waterEvents("2020-06-30T12:00:00Z"), []);
+  assert.equal(water("2020-07-01T15:00:00Z"), 6);
+  assert.equal(water("2020-07-12T12:00:00Z"), 5);
+  assert.equal(water("2020-07-19T12:00:00Z"), 4);
+  assert.equal(water("2020-07-25T12:00:00Z"), 3);
+  assert.equal(water("2020-07-28T12:00:00Z"), 2);
+  assert.equal(water("2020-07-31T12:00:00Z"), 1);
+  assert.equal(water("2020-08-20T12:00:00Z"), 0);
+  for (const iso of ["2020-07-01T15:00:00Z", "2020-07-24T15:00:00Z", "2020-08-01T15:00:00Z"]) assert.equal(waterEvents(iso).length, 1, iso);
+  const wl6 = withConfig(season13(), () => floodWaterStates(at("2020-07-05T12:00:00Z"), v1300))[0].events[0];
+  assert.deepEqual([wl6.eventType, wl6.activeSince, wl6.activeUntil], ["WL6", "2020-07-01T14:00:00.000Z", "2020-07-11T14:00:00.000Z"]);
+  assert.deepEqual(waterEvents("2020-07-12T12:00:00Z", season13(), v1261), [], "12.61 has no flood");
+  assert.equal(water("2020-08-20T12:00:00Z", season13({ floodWater1300: { mode: "off" } })), 7, "off: the island stays flooded");
+  const schedule = shiftedDatedSchedule(datedEvent("floodWater1300"), { startAt: "2026-12-21T10:00:00.000Z" });
+  const custom = season13({ floodWater1300: { mode: "custom", schedule } });
+  assert.equal(water("2026-12-21T09:59:00Z", custom), 7);
+  assert.equal(water("2026-12-21T10:01:00Z", custom), 6, "the first drop at the admin's time");
+  const card = eventCard("floodWater1300");
+  assert.deepEqual([card.ranges, card.key], [[[13649278, 13649278]], "wl6"]);
+});
+
+test("13.00's lobby background and mode tiles: Epic's Season 13 page (its dynamicbackgrounds, the launch and Summer Splash tiles)", () => {
+  const stages = dynamicBackgroundsFor(v1300, at("2026-12-21T00:00:00Z")).backgrounds.backgrounds.map(({ key, stage }) => [key, stage]);
+  assert.deepEqual(stages, [["lobby", "season13"], ["vault", "season13"]]);
+  assert.deepEqual([dynamicBackgroundsFor(v1300)._activeDate, dynamicBackgroundsFor(v1300).lastModified], ["2019-08-21T15:59:59.342Z", "2020-06-17T06:30:03.608Z"]);
+  assert.match(epicPlaylistImageOf("Playlist_DefaultSolo", v1300), /13BR_BPLaunch_In-Game_ModeTile_Solo-1024x512-595744b9/);
+  assert.match(epicPlaylistImageOf("Playlist_Low_Duos", v1300), /13BR_SummerSplash_LTM_OneShot_MOTD/);
+  assert.match(epicPlaylistImageOf("Playlist_DefaultSolo", v1261), /12BR_Launch_ModeTiles_Solo/, "12.61 keeps Season 12's");
+  assert.match(epicPlaylistImageOf("Playlist_Papaya", v1300), /EN_12PR_In-Game_Launch_ModeTile/);
+});
+
+test("a 13.00 client's timeline (LobbySeason13, the launch's flood), content pages and DefaultGame.ini hotfix answer", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Flood1300");
+    const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-13.00-CL-13649278", Authorization: `bearer ${player.token}` };
+    const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline", headers });
+    assert.equal(timeline.status, 200);
+    const states = timeline.body.channels["client-events"].states;
+    const now = states[0].activeEvents.map(({ eventType }) => eventType);
+    assert.ok(now.includes(lobbySeason13));
+    assert.ok(!now.some((name) => /^WL[0-6]$/.test(name)), "the season's first served day is its launch: the island flooded at WL7");
+    assert.ok(states.some(({ activeEvents }) => activeEvents.some(({ eventType }) => eventType === "WL6")), "WL6 comes next");
+    const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini", headers });
+    assert.ok(String(ini.body).includes("[/Script/FortniteGame.FortGameFeaturePluginManager]\r\n+DisabledPlugins=Mantis\r\n"));
+    const pages = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/content/api/pages/fortnite-game", headers });
+    assert.equal(pages.status, 200);
+    assert.ok(JSON.stringify(pages.body).includes("\"season13\""));
+  } finally {
+    backend.close();
+  }
+});

@@ -416,7 +416,10 @@ const tileFrom1260Of = (name, build) => (Number(build) >= 13315662 && name === "
 // 12.61's page: The Device's tile.
 const tileFrom1261Of = (name, build) => (Number(build) >= 13498980 && name === "Playlist_Fritter_40"
   ? "/content/api/playlist-images/12BR_In-Game_Fritter_PlaylistTile_ModeTile-2-1024x512-7018ebb7618041fdd21160e03e150f92cd8226dc.jpg" : undefined);
-const expectedTile = (name, build) => tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
+// 13.00's page: Season 13's launch tiles and the Summer Splash One Shot tile.
+const tileFrom1300Of = (name, build) => (Number(build) >= 13649278 && ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad", "Playlist_Trios",
+  "Playlist_Low_Solo", "Playlist_Low_Duos", "Playlist_Low_Squads"].includes(name) ? epicPlaylistImageOf(name, build) : undefined);
+const expectedTile = (name, build) => tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
@@ -493,7 +496,7 @@ const pageTiles = (build) => {
 };
 
 test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "13498980"]);
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "13649278"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);

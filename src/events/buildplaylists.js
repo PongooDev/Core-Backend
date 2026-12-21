@@ -270,6 +270,10 @@ const { Playlist_Crucible_Solo: _crucible, ...held1110 } = held1101;
 // 11.11's playlist dump (277 assets, all its paks) each has 11.10's id and sizes; the ten with Fortnitemares' fiends lose them.
 // 11.20 (CL-10297577) holds the same: in its playlist dump (282 assets) each has 11.11's id and sizes.
 const held1111 = { ...held1110, Playlist_Crucible_Solo: [997, 1, 1, 1], Playlist_DADBRO_Squads: [1069, 1, 16, 4] };
+// 12.61's playlists that 13.00's paks no longer have (its playlist dump against 12.61's).
+const gone1300 = ["Playlist_Blitz_Duos", "Playlist_Blitz_Solo", "Playlist_Blitz_Squad", "Playlist_HighExplosives_Solo", "Playlist_HighExplosives_Squads",
+  "Playlist_Sneaky_Solo", "Playlist_Snipers", "Playlist_Snipers_Solo", "Playlist_Snipers_Duos", "Playlist_Tank_Squads", "Playlist_Toss_Duos",
+  "Playlist_Toss_Solo", "Playlist_Toss_Squads", "Playlist_Gungame_Reverse"];
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -341,5 +345,8 @@ export const buildPlaylists = {
   // an earlier season's.
   13315662: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
   // 12.61 (CL-13498980): its playlist dump has each of 12.60's 88 listed here with the same id and sizes.
-  13498980: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] }
+  13498980: { ...held1111, Playlist_Gungame_Reverse: [999, 16, 1, 1] },
+  // 13.00 (CL-13649278): its playlist dump (411 assets) has 74 of 12.61's 88 with the same id and sizes; the other 14 are gone from
+  // its paks (gone1300). Its one new asset is Playlist_Gibson200_Squads_Temp (events/ltms.js), not an earlier season's.
+  13649278: Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1300.includes(name)))
 };

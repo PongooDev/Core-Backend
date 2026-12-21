@@ -598,6 +598,24 @@ const epicPlaylistImagesFrom1261 = {
 };
 const playlistViolatorsFrom1261 = { Playlist_Fritter_40: "LIVE EVENT" };
 const playlistTextsFrom1261 = { Playlist_Fritter_40: { display_name: "The Device" } };
+// Chapter 2 Season 3's page (13.00, CL-13649278): the Wayback Machine's capture of fortnitecontent-website-prod07's pages/fortnite-game
+// of 2020-07-15 (lastModified 2020-07-14, playlistinformation's 2020-07-11; 176 entries) gives the default modes and Trios Season 13's
+// launch tiles (cdn2.unrealengine.com/13br-bplaunch-in-game-modetile-solo, -duos, -squad and -trios) and both One Shot playlists the
+// Summer Splash tile (13br-summersplash-ltm-oneshot-motd); its other tiles for playlists 13.00 has are Season 12's (above). Fetched
+// from Epic's CDN 2026-12-21 (owner's standing OK): 200, image/jpeg, 1024x512, 43,665, 55,665, 77,619, 57,191 and 132,474 bytes;
+// their names have no hash, so each is kept as 13BR_<name>-1024x512-<its SHA-1>.
+const playlistImages1300Build = 13649278;
+const season13LaunchTile = (mode, hash) => `${tiles}/13BR_BPLaunch_In-Game_ModeTile_${mode}-1024x512-${hash}.jpg`;
+const oneShotSeason13Tile = `${tiles}/13BR_SummerSplash_LTM_OneShot_MOTD-1024x512-80b6eb29936d05441e80031659fb32b1865b6b6e.jpg`;
+const epicPlaylistImagesFrom1300 = {
+  Playlist_DefaultSolo: season13LaunchTile("Solo", "595744b94ff3c61525537e64a8b217cefef45033"),
+  Playlist_DefaultDuo: season13LaunchTile("Duos", "b118a3b004d52ee74ce83633cd7352d6d04ef933"),
+  Playlist_DefaultSquad: season13LaunchTile("Squad", "512b51f87ce4e7ef613adc15863cc535eef52a80"),
+  Playlist_Trios: season13LaunchTile("Trios", "4d2b2366d83939ef292848d9d984da648572052d"),
+  Playlist_Low_Solo: oneShotSeason13Tile,
+  Playlist_Low_Duos: oneShotSeason13Tile,
+  Playlist_Low_Squads: oneShotSeason13Tile
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -605,7 +623,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1261Build ? epicPlaylistImagesFrom1261[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1300Build ? epicPlaylistImagesFrom1300[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1261Build ? epicPlaylistImagesFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1260Build ? epicPlaylistImagesFrom1260[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1250Build ? epicPlaylistImagesFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)

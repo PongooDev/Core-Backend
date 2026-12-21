@@ -734,6 +734,12 @@ export const season12 = "EventFlag.Season12";
 // EventFlag.DonutBattleBus (BR_Decor_SupplyDropDonut, BR_Decor_DonutBus: Deadpool's supply drops and bus) aren't served: 🟡 no
 // source found gives the days Epic's calendar had them.
 export const lobbyStwSeason12 = "EventFlag.LobbyStW.Season12";
+// 13.00's (CL-13649278) Chapter 2 Season 3: EventFlag.LobbySeason13 is Season13_BuildABrella_Schedule's CalendarEventTag (the
+// Build-A-Brella challenges, QuestBundle_S13_BuildABrella), the one place 13.00's paks name it (its flag scan). It has no lobby
+// background of its own: Battle Royale's lobby is still LobbyBG_Season11's Frontend_Lobby_Background, whose Chapter 2 backplate
+// switch has a season13 stage (services/content/pages.js), and Save the World has no Season 13 lobby (LobbyBG_Season12_STW is its
+// newest).
+export const lobbySeason13 = "EventFlag.LobbySeason13";
 // 10.00's Urgent Missions (events/seasonx.js): Athena/Items/ChallengeBundleSchedules/Season10/UrgentMissions'
 // Schedule_BR_S10_Daily_Week01 and _Week02, each its bundle's CalendarEventTag with its CalendarEventName.
 export const urgentMission1 = "EventFlag.Season10_UrgentMission_1";
@@ -1174,6 +1180,13 @@ const build1260 = 13315662;
 // (gamedata/13498980), its paks keep LobbyBG_Season11, BP_VideoMeshTrigger, BP_MANG_Spawner and Storm the Agency's schedule, so
 // 12.60's entries run on to it.
 const build1261 = 13498980;
+// 13.00 (CL-13649278, Update v13.00, 17 June 2020, Chapter 2 Season 3): its Save the World quests are 12.61's (gamedata/13649278: the
+// same quests but two changed and six Phoenix and starter-bundle ones added) and its paks keep LobbyBG_Season11, LobbyBG_Season12_STW
+// and BP_VideoMeshTrigger, so those entries run on to it. Season 12's own (its tag and lobby flag, the Deadpool weeks, Spy Games, the
+// MANG spawners' Deadpool, Storm the Agency, The Device) end with 12.61, as the season did; 🟡 so do 12.30's Dungeons and 12.40's
+// Blockbuster, Save the World events of Chapter 2 Season 2 (Season 11's ended with 11.50 the same way), though 13.00's data keeps
+// their quests. Its new flag is EventFlag.LobbySeason13 (above); its flood's water levels are dated (events/floodwater.js).
+const build1300 = 13649278;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1267,8 +1280,9 @@ const events = [
   // data: EventFlag.Season12.Spies.Quests (QuestMap2's Season12BQuestData, Save the World's School of Hard Knox chain to Gold Knox),
   // as No Dancing (below): Core has no module giving their quests; EventFlag.LTE_BvgQuests and LTE_TechRelease_12.20_HF name no
   // schedule or quest in its extraction.
-  // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1261 },
+  // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11. 13.00 (CL-13649278) too: its paks keep
+  // LobbyBG_Season11 (EventPriority 15, Frontend_Lobby_Background) and have no other Battle Royale lobby.
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1300 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
   // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
@@ -1277,8 +1291,11 @@ const events = [
   // 12.21's paks drop EventFlag.Season12 (its flag scan): Season12_Donut_Schedule and BundleSchedule_Styles_Paperdoll name
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
   { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1261 },
-  // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there).
-  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1261 },
+  // 13.00's (above): the season's Build-A-Brella tag.
+  { name: lobbySeason13, flag: lobbySeason13, firstBuild: build1300, lastBuild: build1300 },
+  // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there). 🟡 On 13.00 too:
+  // its paks have no Season 13 Save the World lobby, LobbyBG_Season12_STW is their newest.
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1300 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
@@ -1288,8 +1305,9 @@ const events = [
   // 12.30's Deadpool on The Yacht and Meowscles at the Box Factory (above). On 12.40 too: its flag scan keeps DPY01 (🟡 the
   // season's last build, Deadpool still on The Yacht); the calendar event matters only where the build's server assets have the MANG spawners (a plain name, harmless elsewhere).
   { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1261 },
-  // 12.50's Party Royale main stage (above), on 12.60 too (its screen asks for the same GalPromo).
-  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1261 },
+  // 12.50's Party Royale main stage (above), on 12.60 too (its screen asks for the same GalPromo), and on 13.00 (its paks keep
+  // BP_VideoMeshTrigger and AthenaGameData's Risky.ShouldPlayCalendarVideo at 1; Party Royale stayed in Chapter 2 Season 3).
+  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1300 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },

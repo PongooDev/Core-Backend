@@ -103,7 +103,7 @@ import { currentBattlePassConfig } from "./season1.js";
 // Unfused challenges. The season is XP only (profiles/athena.js): tiers come with the season levels, no Battle Stars. The
 // offers' texts are Core's again, in Season X's form, from what AthenaSeason11's pass and its first 25 tiers give.
 // The admin panel's Battle Pass tab sets each season's pass and bundle prices (battlepass.season2, .season3, .season4,
-// .season5, .season6, .season7, .season8, .season9, .season10, .season11, .season12).
+// .season5, .season6, .season7, .season8, .season9, .season10, .season11, .season12, .season13).
 export const tierOfferId = "F86AC2ED4B3EA4B2D65EF1B2629572A0";
 export const tierPrice = 150;
 export const bundleTiers = 25;
@@ -113,7 +113,7 @@ export const defaultSeasonTwo = { battlePassPrice: 950, bundlePrice: 2800 };
 export const defaultSeasonPrices = { 2: defaultSeasonTwo, 3: { battlePassPrice: 950, bundlePrice: 2800 }, 4: { battlePassPrice: 950, bundlePrice: 2800 },
   5: { battlePassPrice: 950, bundlePrice: 2800 }, 6: { battlePassPrice: 950, bundlePrice: 2800 }, 7: { battlePassPrice: 950, bundlePrice: 2800 },
   8: { battlePassPrice: 950, bundlePrice: 2800 }, 9: { battlePassPrice: 950, bundlePrice: 2800 }, 10: { battlePassPrice: 950, bundlePrice: 2800 },
-  11: { battlePassPrice: 950, bundlePrice: 2800 }, 12: { battlePassPrice: 950, bundlePrice: 2800 } };
+  11: { battlePassPrice: 950, bundlePrice: 2800 }, 12: { battlePassPrice: 950, bundlePrice: 2800 }, 13: { battlePassPrice: 950, bundlePrice: 2800 } };
 
 export function sanitizeSeasonPrices(input, current, defaults = defaultSeasonTwo) {
   const result = { ...defaults, ...(current ?? {}) };
@@ -321,6 +321,25 @@ const season12BundleDescription = [
   "  • Maya Outfit", "  • Agent Peely Outfit", "  • 300 V-Bucks", "  • Deadpool Challenges", "  • and more!", "",
   "Play to level up your Battle Pass the rest of the way, up to Midas at level 100. Want it all faster? You can use V-Bucks to buy levels any time!"
 ].join("\r\n");
+// 13.00's (CL-13649278) AthenaSeason13: its tier 1 Battle Pass rewards give Ocean (CID_771 OceanRider) and Fade (CID_777 RacerZero),
+// the Build-A-Brella (S13_UmbrellaSelections' reward graph, bought by the tier's RewardEventGraphPurchaseToken, its challenges
+// Season13_BuildABrella_Schedule), the styles' and the Sandcastle's challenges (Season13_Styles_Schedule, Season13_Sandcastle_Schedule);
+// Scuba Jonesy, Jules, Kit and Siona at tiers 20 to 80 and Eternal Knight (CID_767 BlackKnight) at 100; 1,200 V-Bucks in the paid tiers
+// and 300 in the free ones. Core's texts, in Season 12's form.
+const season13PassDescription = [
+  "Chapter 2 - Season 3", "",
+  "Instantly get these items:",
+  "  • Ocean Outfit", "  • Fade Outfit", "  • Build-A-Brella", "",
+  "Play to level up your Battle Pass, unlocking up to 100 levels of rewards. Earn XP in every match. Want it all faster? You can use V-Bucks to buy levels any time!",
+  "  • Eternal Knight plus 4 other outfits", "  • 1500 V-Bucks",
+  "  • Sprays, Emotes and Emoticons", "  • and more!"
+].join("\r\n");
+const season13BundleDescription = [
+  "Chapter 2 - Season 3", "",
+  `Instantly get the Battle Pass and ${bundleTiers} levels.`,
+  "  • Ocean Outfit", "  • Fade Outfit", "  • Scuba Jonesy Outfit", "  • Build-A-Brella", "  • 300 V-Bucks", "  • and more!", "",
+  "Play to level up your Battle Pass the rest of the way, up to Eternal Knight at level 100. Want it all faster? You can use V-Bucks to buy levels any time!"
+].join("\r\n");
 const seasonTexts = {
   2: { passOfferId: battlePassOfferId, pass: passDescription, bundle: bundleDescription, bundleAsset: "BattlePass" },
   3: { passOfferId: "core_br_season3_battlepass", pass: season3PassDescription, bundle: season3BundleDescription, bundleAsset: "BattlePassWithLevels" },
@@ -332,7 +351,8 @@ const seasonTexts = {
   9: { passOfferId: "core_br_season9_battlepass", pass: season9PassDescription, bundle: season9BundleDescription, bundleAsset: "BattlePassWithLevels" },
   10: { passOfferId: "core_br_season10_battlepass", pass: season10PassDescription, bundle: season10BundleDescription, bundleAsset: "BattlePassWithLevels" },
   11: { passOfferId: "core_br_season11_battlepass", pass: season11PassDescription, bundle: season11BundleDescription, bundleAsset: "BattlePassWithLevels" },
-  12: { passOfferId: "core_br_season12_battlepass", pass: season12PassDescription, bundle: season12BundleDescription, bundleAsset: "BattlePassWithLevels" }
+  12: { passOfferId: "core_br_season12_battlepass", pass: season12PassDescription, bundle: season12BundleDescription, bundleAsset: "BattlePassWithLevels" },
+  13: { passOfferId: "core_br_season13_battlepass", pass: season13PassDescription, bundle: season13BundleDescription, bundleAsset: "BattlePassWithLevels" }
 };
 
 // The free Season 8 Battle Pass (CoreV2 #757). 7.40's (CL-5046157) Overtime Challenges give Token:Athena_FreeBattlePassToken

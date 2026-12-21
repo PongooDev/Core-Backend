@@ -125,7 +125,7 @@ export function giveGiftBox(session, templateId, grants, params = {}) {
 
 // Gift box unlocks (FortGiftBoxUnlockItemDefinition, EFortItemType::GiftBoxUnlock, Core-Backend #476): Season X's and
 // Chapter 2 Season 1's Battle Pass gift wraps, Items/GiftBoxes/Unlocks/S10BattlePassGB (10.00 to 11.00) and
-// S11BattlePassGB (11.00), whose UnlockedGiftBox is GB_S10_Gifter or GB_S11_Gifter; 12.00's S12BattlePassGB, GB_S12_Gifter. The item is common_core's (its
+// S11BattlePassGB (11.00), whose UnlockedGiftBox is GB_S10_Gifter or GB_S11_Gifter; 12.00's S12BattlePassGB, GB_S12_Gifter; 13.00's S13BattlePassGB, GB_S13_Gifter. The item is common_core's (its
 // definition's default attributes, 10.40 0xffff800894667990: static_profile_type "common_core") and names its wrap in the
 // attribute unlocked_gift_box (the same function, the wrap's template id). 10.40's gifting screen (0xffff8008964a8fd0)
 // lists the four wraps of its widget and, for each common_core item of type GiftBoxUnlock, the GiftBox its
@@ -134,7 +134,8 @@ export const giftBoxUnlockAttribute = "unlocked_gift_box";
 export const giftBoxUnlocks = {
   "giftboxunlock:s10battlepassgb": "GiftBox:GB_S10_Gifter",
   "giftboxunlock:s11battlepassgb": "GiftBox:GB_S11_Gifter",
-  "giftboxunlock:s12battlepassgb": "GiftBox:GB_S12_Gifter"
+  "giftboxunlock:s12battlepassgb": "GiftBox:GB_S12_Gifter",
+  "giftboxunlock:s13battlepassgb": "GiftBox:GB_S13_Gifter"
 };
 export const unlockedGiftBoxOf = (templateId) => giftBoxUnlocks[String(templateId).toLowerCase()];
 // An unlock as common_core holds it.

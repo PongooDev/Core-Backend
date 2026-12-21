@@ -1,4 +1,115 @@
 {
+ "s13_cc_contender": {
+  "display": {
+   "title_color": "010D2F",
+   "background_text_color": "010D2F",
+   "background_right_color": "FD2ED8",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Wednesday",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Prove yourself each week! ",
+   "short_format_title": "TRIOS CASH CUP",
+   "title_line_2": "CASH CUP",
+   "title_line_1": "CONTENDER",
+   "shadow_color": "1BD3FE",
+   "details_description": "This event is only available for Contender League players. This tournament occurs across one round, so make it count! Full details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "17D6FF",
+   "long_format_title": "Contender Cash Cup",
+   "poster_fade_color": "F75EDC",
+   "secondary_color": "031E6B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_Competitive_In-Game_Cashcup_Contender_Poster_Front-750x1080-e99f61ff405d2397ebcb6718191332cd7650de97.jpg",
+   "posterBack": "12BR_Competitive_In-Game_CashCup_Contender_Poster_Back-750x1080-4bcfabf9323206a77157e389f359cdce9e83f4e7.jpg",
+   "playlistTile": "13BR_Competitive_In-Game_Cashcup_Contender_Modetile-1024x512-dcc18193ae34dfd8a6b880e0284f1fed04dfc61e.jpg",
+   "loadingScreen": "13BR_Competitive_In-Game_Cashcup_Contender_Modetile-1024x512-dcc18193ae34dfd8a6b880e0284f1fed04dfc61e.jpg"
+  }
+ },
+ "s13_dailycc_trios": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "EE2071",
+   "background_right_color": "FFA349",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "Every Day!",
+   "primary_color": "FFFFFF",
+   "flavor_description": "New winners every day!",
+   "short_format_title": "Trios Tournament",
+   "title_line_2": "Trios Cup",
+   "title_line_1": "Daily",
+   "shadow_color": "EE2071",
+   "details_description": "Cash prize are awarded to winning Trios every day in this tournament series. More details in the rules library on Fortnite.com/competitive",
+   "background_left_color": "FF4286",
+   "long_format_title": "Daily Trios Cup",
+   "poster_fade_color": "FFA349",
+   "secondary_color": "EE2071",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_Competitive_In-Game_Evergreen_Orange_Poster_Front-750x1080-25c4b019ed64f2105e657263bd975f7c1962222a.jpg",
+   "posterBack": "13BR_Competitive_In-Game_Evergreen_Orange_Poster_Back-750x1080-4b534aedce875ee9ed9189fb2d7c6498377c0411.jpg",
+   "playlistTile": "13BR_Competitive_In-Game_Evergreen_Orange_Modetile-1024x512-b25197b55a47353cf53b97daeeaa82fa11065617.jpg",
+   "loadingScreen": "13BR_Competitive_In-Game_Evergreen_Orange_Modetile-1024x512-b25197b55a47353cf53b97daeeaa82fa11065617.jpg"
+  }
+ },
+ "s13_daily_hypecup": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "EE2071",
+   "background_right_color": "FFA349",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "Every Day!",
+   "primary_color": "FFFFFF",
+   "flavor_description": "New winners every day, in this tournament for Open League ranked players only!",
+   "short_format_title": "Trios Tournament",
+   "title_line_2": "Hype Cup",
+   "title_line_1": "Daily",
+   "shadow_color": "EE2071",
+   "details_description": "Hype prizes are awarded to winning Trios every day in this tournament series. More details in the rules library on Fortnite.com/competitive",
+   "background_left_color": "FF4286",
+   "long_format_title": "Daily Hype Cup",
+   "poster_fade_color": "FFA349",
+   "secondary_color": "EE2071",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_Competitive_In-Game_Evergreen_Orange_Poster_Front-750x1080-25c4b019ed64f2105e657263bd975f7c1962222a.jpg",
+   "posterBack": "13BR_Competitive_In-Game_Evergreen_Orange_Poster_Back-750x1080-4b534aedce875ee9ed9189fb2d7c6498377c0411.jpg",
+   "playlistTile": "13BR_Competitive_In-Game_Evergreen_Orange_Modetile-1024x512-b25197b55a47353cf53b97daeeaa82fa11065617.jpg",
+   "loadingScreen": "13BR_Competitive_In-Game_Evergreen_Orange_Modetile-1024x512-b25197b55a47353cf53b97daeeaa82fa11065617.jpg"
+  }
+ },
+ "s13_hypenite_solo1": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "3A1598",
+   "background_right_color": "9933FF",
+   "pin_earned_text": "Winner!",
+   "schedule_info": "Sundays",
+   "primary_color": "0EFFA7",
+   "flavor_description": "Hop into this tournament for a chance to boost your Hype!",
+   "short_format_title": "Solo Tournament",
+   "title_line_2": "",
+   "title_line_1": "HYPE NITE",
+   "shadow_color": "38037F",
+   "details_description": "This tournament is open to all agents and requires no Hype to enter! This tournament occurs across one round, so make it count. Hype will be awarded to the top ranked agents at the conclusion of the event. Full rules and eligibility details are available at www.epicgames.com/fortnite/competitive/news",
+   "background_left_color": "3A1598",
+   "long_format_title": "HYPE NITE",
+   "poster_fade_color": "9933FF",
+   "secondary_color": "37178D",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_Competitive_In-Game_Hypenite_Plus_Poster_Front-750x1080-87387cdabca6671530c7b0f4671580f44196e218.jpg",
+   "posterBack": "13BR_Competitive_In-Game_Hypenite_Poster_Back-750x1080-49f5fed7e0683caf47548659b76c5b8e42c8046f.jpg",
+   "playlistTile": "13BR_Competitive_In-Game_Hypenite_Plus_Modetile-1024x512-ed2fbf0e9d844e9fbb28196d95c1c7460a8d0c9c.jpg",
+   "loadingScreen": "13BR_Competitive_In-Game_Hypenite_Plus_Modetile-1024x512-ed2fbf0e9d844e9fbb28196d95c1c7460a8d0c9c.jpg"
+  }
+ },
  "s12_fncs_warmup": {
   "display": {
    "title_color": "FFFFFF",

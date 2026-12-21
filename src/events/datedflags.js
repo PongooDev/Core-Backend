@@ -91,6 +91,9 @@ export const oroCalendarEvent = "CalendarEvent_Season12_Oro";
 export const jerkyChallengesCalendarEvent = "CalendarEvent_Season12_JerkyChallenges";
 // 12.60's: Season12_Schedule_Event_StormTheAgency's CalendarEventName (events/stormtheagency.js).
 export const stormTheAgencyCalendarEvent = "CalendarEvent_Season12_StormTheAgency";
+// 13.00's flood (events/floodwater.js): the calendar names Apollo_WaterSetup's CheckCalendarWaterLevel asks for, WL6 to WL0, one a
+// water level (WL7, the highest, is no event at all).
+export const waterLevelEvent = (level) => `WL${level}`;
 // 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
 // (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
 // Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
@@ -162,9 +165,14 @@ export const season11EndDay = Date.parse("2020-02-20T00:00:00.000Z");
 // 17 June).
 export const season12FirstDay = Date.parse("2020-02-20T00:00:00.000Z");
 export const season12EndDay = Date.parse("2020-06-17T00:00:00.000Z");
+// Chapter 2 Season 3's replay: its 71 days, 17 June to 26 August 2020 (store/itemshop-season13.json; Chapter 2 Season 4 began
+// 27 August).
+export const season13FirstDay = Date.parse("2020-06-17T00:00:00.000Z");
+export const season13EndDay = Date.parse("2020-08-27T00:00:00.000Z");
 const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, season6EndDay], 7: [season7FirstDay, season7EndDay],
   8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay],
-  11: [season11FirstDay, season11EndDay], 12: [season12FirstDay, season12EndDay] };
+  11: [season11FirstDay, season11EndDay], 12: [season12FirstDay, season12EndDay],
+  13: [season13FirstDay, season13EndDay] };
 export const datedSeasonOf = (event) => event.season ?? 5;
 const daysOf = (event) => seasonDays[datedSeasonOf(event)];
 // The replay's moment now for an event's season: momentNowMs is that moment (ms), or a function of the season that gives it.
@@ -465,6 +473,11 @@ export const oroEnd = Date.parse("2020-03-31T13:00:00.000Z");
 // of Update v12.61 (12.60's paks already hold the schedule, its bundle and quests), to the season's end. 🟡 The hour, 13:00 UTC, as
 // Oro's; 🟡 no source gives the challenges' end, so the season's (as the Astronomical challenges').
 export const stormTheAgencyStart = Date.parse("2020-05-26T13:00:00.000Z");
+// 13.00's flood going down (events/floodwater.js), the Fortnite Wiki's Chapter 2: Season 3 water levels: launch at the highest
+// (WL7, 17 June 2020), then WL6 on 1 July (Update v13.20's day), WL5 on 11 July, WL4 on 18 July, WL3 on 24 July, WL2 on 27 July, WL1
+// on 30 July and WL0 on 1 August, to the season's end. 🟡 The hour, 14:00 UTC, is Core's: no source gives the drops' times.
+export const waterLevelDays = [[6, "2020-07-01"], [5, "2020-07-11"], [4, "2020-07-18"], [3, "2020-07-24"], [2, "2020-07-27"], [1, "2020-07-30"],
+  [0, "2020-08-01"]].map(([level, day]) => ({ level, at: Date.parse(`${day}T14:00:00.000Z`) }));
 // 12.41's Travis Scott's Astronomical (events/astronomical.js): Epic's five shows (its announcement of 20 April 2020: 23 April
 // 7 PM ET, 24 April 10 AM ET, 25 April 12 AM, 11 AM and 6 PM ET), each one start, the event's playlist from 30 minutes before.
 // 🟡 A show's end is Core's: 10 minutes from its start (Jerky_Master, the show's sequence, runs 588.6 s: 14,126,000 ticks at
@@ -1086,6 +1099,11 @@ export const datedEvents = [
   // time the admin sets) moves the first show and the others at Epic's spacing after it.
   { id: "astronomical1241", name: "Travis Scott's Astronomical (12.41)", season: 12, flag: jerkyEvent, anchor: "show1", parts: 6,
     steps: jerkyShowSteps },
+  // 13.00's flood going down (events/floodwater.js): one water level at a time, each until the next ("Start now" or the admin's time
+  // moves the first drop, the later ones at Epic's spacing after it).
+  { id: "floodWater1300", name: "The flood going down (13.00)", season: 13, flag: waterLevelEvent(6), anchor: "wl6", parts: 7,
+    steps: waterLevelDays.map(({ level, at }, index) => step(`wl${level}`, level === 0 ? "Water level 0: the flood gone, the island's lowest water"
+      : `Water level ${level}: the flood a step lower`, [waterLevelEvent(level)], at, waterLevelDays[index + 1]?.at ?? null)) },
   // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.
   { id: "theDevice1261", name: "The Device (12.61)", season: 12, flag: fritterEvent, anchor: "show", parts: 4, steps: deviceSteps },
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,

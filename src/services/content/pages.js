@@ -503,7 +503,11 @@ const dynamicBackgroundBuilds = [
   { first: 9562734, chapter2: true }
 ];
 // Season 11's section as first served (Core's dates); a later season's activeDate and lastModified are its first update's day.
-const chapter2Served = { 11: { activeDate: "2019-10-15T08:00:00.000Z", lastModified: "2026-12-01T00:00:00.000Z" } };
+// Season 13's is Epic's (13.00, CL-13649278: the Wayback Machine's capture of pages/fortnite-game of 2020-07-15 has dynamicbackgrounds
+// with "season13" for the lobby and the vault, _activeDate 2019-08-21T15:59:59.342Z, lastModified 2020-06-17T06:30:03.608Z, the
+// launch day's; 13.00's Frontend_Lobby_Background has the season13 case).
+const chapter2Served = { 11: { activeDate: "2019-10-15T08:00:00.000Z", lastModified: "2026-12-01T00:00:00.000Z" },
+  13: { activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2020-06-17T06:30:03.608Z" } };
 const chapter2Backgrounds = (changelist) => {
   const season = seasonOfBuild(changelist);
   if (chapter2Served[season]) return { stage: `season${season}`, ...chapter2Served[season] };

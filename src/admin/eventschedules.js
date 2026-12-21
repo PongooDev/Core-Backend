@@ -444,13 +444,17 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 12.61", ranges: [[9562734, 13498980]],
-    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 12.40 keep it for Battle Royale (their lobby has no Season 2 backplate). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
+  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 13.00", ranges: [[9562734, 13649278]],
+    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 13.00 keep it for Battle Royale (their lobby has no backplate of its own; 13.00's shows Chapter 2 Season 3's through the content pages' season13 stage). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
   { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.61", ranges: [[11556442, 13498980]],
     about: "Chapter 2 Season 2's own flags: EventFlag.LobbySeason12 turns on Save the World's Season 2 lobby (Items/Events/StW/LobbyBG_Season12_STW), and EventFlag.Season12 is the season's tag on the Deadpool challenges (Season12_Donut_Schedule) and Maya's styles (BundleSchedule_Styles_Paperdoll). 12.21 has no EventFlag.Season12: both schedules name EventFlag.LobbySeason12 there. 12.30 moves Save the World's lobby to EventFlag.LobbyStW.Season12 and adds Agent Peely's spy license and Deadpool's yacht challenge under EventFlag.LobbySeason12 (days 43 and 46 of the season). 12.40 keeps 12.30's.",
     flags: ["EventFlag.LobbySeason12", "EventFlag.Season12", "EventFlag.LobbyStW.Season12"] },
+  // 13.00's Chapter 2 Season 3 (events/events.js lobbySeason13, lobbyStwSeason12).
+  { id: "season13", kind: "build", seasons: [13], name: "Chapter 2 Season 3", builds: "13.00", ranges: [[13649278, 13649278]],
+    about: "Chapter 2 Season 3's own flag: EventFlag.LobbySeason13 is the season's tag on the Build-A-Brella challenges (Season13_BuildABrella_Schedule), the only place 13.00's paks name it. 13.00 has no Season 3 lobby of its own: Battle Royale keeps the Chapter 2 Season 1 lobby card's, and Save the World keeps Season 2's (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW, 🟡 the newest its paks have). Season 2's own events end with 12.61; 🟡 so do Save the World's Dungeons and Blockbuster, though 13.00's data keeps their quests.",
+    flags: ["EventFlag.LobbySeason13", "EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
   { id: "doorToDarkness", kind: "build", seasons: [11], name: "The Door to Darkness (Save the World)", builds: "11.01 – 11.21", ranges: [[9728272, 10481509]],
     about: "Update v11.01's Haunted Hotel quest line on the quest map's The Door to Darkness pages: eight quests from Night 1 (S11_Landmark_Quest_E1) to The Door To Darkness (S11_Landmark_Quest_E8), each opening the next, paying Candy and Gold, with the Legendary Outlander Willow on the last. Its missions, Night 1, Survive the Night and The Door To Darkness, are in Hexsylvania at seven power levels, 15 to 100. Candy buys the Wild West Llama. Epic had it from 23 October 2019 to v11.30: on for all of 11.01 to 11.20. 🟡 The theater's layout is Core's.",
@@ -488,7 +492,7 @@ export const eventCards = [
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
-  { id: "partyRoyaleStage1250", kind: "build", seasons: [12], name: "Party Royale main stage video", builds: "12.50 – 12.61", ranges: [[13137020, 13498980]],
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13], name: "Party Royale main stage video", builds: "12.50 – 13.00", ranges: [[13137020, 13649278]],
     about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
@@ -551,6 +555,11 @@ export const eventCards = [
   { id: "stormTheAgency1260", kind: "dated", dated: "stormTheAgency1260", seasons: [12], name: "Storm the Agency", builds: "12.60 – 12.61", ranges: [[13315662, 13498980]],
     key: "stormTheAgency", endOfKey: true, startLabel: "The Storm the Agency challenges start", endLabel: "The Storm the Agency challenges end",
     about: "Storm the Agency, from 26 May 2020 (Epic's post, the day of Update v12.61) to the end of Chapter 2 Season 2's replay: free challenges (land at The Agency, survive storm circles, open faction chests at three Spy Bases, swim over The Agency's hatches, eliminate henchmen at three Safe Houses) for the Shadow Stalker glider. 12.60's paks already hold them. 🟡 The start's hour is Core's (13:00 UTC, as Oro's); no source gives their end." },
+  // 13.00's flood going down (events/floodwater.js).
+  { id: "floodWater1300", kind: "dated", dated: "floodWater1300", seasons: [13], name: "The flood going down (Battle Royale)", builds: "13.00", ranges: [[13649278, 13649278]],
+    key: "wl6", startLabel: "The water starts going down",
+    about: "Chapter 2 Season 3's flood: a match's server sets the island's water from the calendar (Apollo_WaterSetup asks for WL6 to WL0 and takes the first one on; with none it floods the island at its highest, WL7). On Epic's days of the season's replay the water is at its highest from the launch (17 June 2020), then one level lower on 1 July (WL6, Update v13.20's day), 11 July (WL5), 18 July (WL4), 24 July (WL3), 27 July (WL2), 30 July (WL1) and 1 August (WL0, to the season's end; the Fortnite Wiki's water levels). 🟡 The drops' hour, 14:00 UTC, is Core's. Off, the island stays flooded at its highest. A new match takes the level the calendar has; a running one moves its water when the server's calendar changes.",
+    flags: ["WL6", "WL5", "WL4", "WL3", "WL2", "WL1", "WL0"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).
   { id: "theDevice1261", kind: "dated", dated: "theDevice1261", seasons: [12], name: "The Device (live event)", builds: "12.60 – 12.61", ranges: [[13315662, 13498980]],
     key: "show", nowLeadSeconds: 300, startLabel: "The show starts",

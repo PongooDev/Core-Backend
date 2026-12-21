@@ -138,6 +138,19 @@ const schedules = {
     ["s12_fncs_week4_large", "Duos", champion, ["2020-04-10", "2020-04-11"]],
     ["s12_cc_contenders_round1", "Duos", contender, { weekdays: [4] }],
     ["s12_dailycup_duos", "Duos", null, "daily"]
+  ],
+  // Chapter 2 Season 3's (13.00): the capture of 2020-07-15 above is of its days (tournamentinformation lastModified 2020-07-01);
+  // its open events are the Contender Cash Cup ("Every Wednesday", Contender League), the Daily Trios Cup and Daily Hype Cup
+  // ("Every Day!", winning Trios) and Hype Nite ("Sundays", no Hype to enter). Their pictures from Epic's CDN (fetched 2026-12-21,
+  // owner's standing OK), names without a hash kept as 13BR_Competitive_In-Game_<name>-<its SHA-1>. 🟡 The Cash Cup's mode isn't in
+  // its entry: Trios, the season's competitive mode (both daily cups'). Not served: the Champion and platform Cash Cups (Champion
+  // League, platform pools), Hype Nite+ (300 Hype bus fare), the creators', partners', invitational and test events; the season's
+  // Champion Series came after the capture.
+  13: [
+    ["s13_cc_contender", "Trios", contender, { weekdays: [3] }],
+    ["s13_dailycc_trios", "Trios", null, "daily"],
+    ["s13_daily_hypecup", "Trios", null, "daily"],
+    ["s13_hypenite_solo1", "Solo", null, { weekdays: [0] }]
   ]
 };
 const recurringSpanDays = 7;
