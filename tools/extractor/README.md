@@ -742,7 +742,8 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   paks are pakchunk1000 to 1004, all on the keychain. One extractor change: an XP-only season (AthenaSeason11's
   bXpOnlySeason) adds `xpOnlySeason`, `extendedLevels` (SeasonXpOnlyExtendedCurve, levels 100 to 999), `restedXp`
   (RestedXpDailyGrant, RestedXpMaxAccrue, RestedXpMultiplier), `battlePassOfferId` and `punchCard` (the medals'
-  DailyPunchCard: each punch's XP and rested XP) to the season; earlier seasons extract as before. A second one, for the
+  DailyPunchCard: each punch's XP and rested XP) to the season, and from 13.00
+  `repeatableDailies` (the Quick Challenges' RepeatableDailiesCard); earlier seasons extract as before. A second one, for the
   Career screen's Feats: UFortFeatItemDefinition quests (`Athena/Items/Quests/Feats`) are written as quests with `feat`, a
   bundle tagged ChallengeBundle.Token.Store.CompletionTimes gets `storeCompletionTimes` and its `CareerQuestBitShifts` as
   `careerQuests`, one tagged ChallengeBundle.Operation.DeleteQuestsOnCompletion `deleteQuestsOnCompletion`, and the

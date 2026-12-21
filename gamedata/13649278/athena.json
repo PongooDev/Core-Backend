@@ -140901,6 +140901,11 @@
       "Token:athena_dailychallenge_token",
       "ChallengeBundleSchedule:season13_buildabrella_schedule"
     ],
+    "repeatableDailies": {
+      "fillCount": 5,
+      "reducedXpReward": 0.1,
+      "replacedRestedXp": 12600
+    },
     "restedXp": {
       "dailyGrant": 0,
       "maxAccrue": 112500,

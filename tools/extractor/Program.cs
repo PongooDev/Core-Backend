@@ -1980,6 +1980,28 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
                     ["punches"] = punchCard["NumPunches"]?.GetValue<int>() ?? 10
                 };
             }
+            // 13.00's Quick Challenges (UFortRepeatableDailiesCardItemDefinition): how many are open at once, a refilled one's share
+            // of the XP and the rested XP of a fresh one left open.
+            if (newestSeason["RepeatableDailiesCard"]?["ObjectPath"]?.GetValue<string>() is { } dailiesCardPath
+                && provider.TryLoadPackage(dailiesCardPath.Split('.')[0] + ".uasset", out var dailiesCardPackage))
+            {
+                var dailiesCard = JsonNode.Parse(JsonConvert.SerializeObject(dailiesCardPackage.GetExports().First(e => e.ExportType == "FortRepeatableDailiesCardItemDefinition")))!["Properties"]!;
+                double CardValue(JsonNode? scalable)
+                {
+                    var value = scalable?["Value"]?.GetValue<double>() ?? 0;
+                    var curveTable = scalable?["Curve"]?["CurveTable"];
+                    var rowName = scalable?["Curve"]?["RowName"]?.GetValue<string>();
+                    if (curveTable is null || rowName is null || !provider.TryLoadPackage(curveTable["ObjectPath"]!.GetValue<string>().Split('.')[0] + ".uasset", out var tablePackage)) return value;
+                    var table = JsonNode.Parse(JsonConvert.SerializeObject(tablePackage.GetExports().First(e => e.ExportType == "CurveTable")))!;
+                    return value * Math.Round(table["Rows"]?[rowName]?["Keys"]?.AsArray().FirstOrDefault()?["Value"]?.GetValue<double>() ?? 1, 4);
+                }
+                athenaSeason["repeatableDailies"] = new SortedDictionary<string, object>(StringComparer.Ordinal)
+                {
+                    ["fillCount"] = dailiesCard["FillCount"]?.GetValue<int>() ?? 0,
+                    ["reducedXpReward"] = CardValue(dailiesCard["ReducedXPReward"]),
+                    ["replacedRestedXp"] = (int)CardValue(dailiesCard["ReplacedRestedXpValue"])
+                };
+            }
         }
         // The seasons before it, whose definitions the build still has (6.02, CL 4461277, has AthenaSeason3 to 5 beside its
         // own AthenaSeason6): a challenge schedule such a season's rewards give that its TokensToRemoveAtSeasonEnd doesn't

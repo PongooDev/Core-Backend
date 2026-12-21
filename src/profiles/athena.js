@@ -1257,6 +1257,16 @@ function superchargedXpRules() {
   };
 }
 
+// Adds Supercharged XP up to the most the season holds; returns what was added.
+function addRestedXp(tracker, xp) {
+  const supercharged = superchargedXpRules();
+  if (!supercharged || !(xp > 0)) return 0;
+  const held = tracker.profile.stats.attributes.rested_xp ?? 0;
+  const rested = Math.max(held, Math.min(held + xp, supercharged.maxAccrue > 0 ? supercharged.maxAccrue : Number.MAX_SAFE_INTEGER));
+  if (rested !== held) tracker.setStat("rested_xp", rested);
+  return rested - held;
+}
+
 // UFortMcpProfileAthena::RequestRestedStateIncrease {timeToCompensateFor, restedXpGenAccumulated} (new in 11.30's SDK): 11.31's
 // Winterfest Lodge fireplace (UFortGameStateComponent_EventLevel::NotifyRestedXpGenAmount) asks for the Supercharged XP it
 // built up while the player stayed in the Lodge, the wiki's "10, 20, 100, 1000, 5000 Supercharged XP every 15 seconds" as the fire
@@ -1370,6 +1380,7 @@ function completeQuest(session, itemId) {
   if (quest.type === "AthenaDailyQuest" && isSeasonDaily(questIdOf(item))) {
     log("Battle Royale", `${session.accountId} completed the daily challenge ${questIdOf(item)}`);
     claimAthenaQuest(session, itemId);
+    refillQuickChallenges(session);
     return;
   }
   log("Battle Royale", `${session.accountId} completed ${questIdOf(item)}, waiting for Collect Rewards`);
@@ -1441,7 +1452,8 @@ export function claimAthenaQuest(session, itemId) {
   }
   const announced = [];
   for (const { templateId, quantity } of quest.rewards ?? []) {
-    if (templateId.toLowerCase() === "accountresource:athenaseasonalxp") addSeasonXp(session, quantity);
+    // 13.00's quest items scale it by xp_reward_scalar, as its client shows it (0xFFFF8008CAEBFA00): a refilled Quick Challenge.
+    if (templateId.toLowerCase() === "accountresource:athenaseasonalxp") addSeasonXp(session, Math.round(quantity * (item.attributes.xp_reward_scalar ?? 1)));
     // Battle Stars (1.11's challenges give 5 or 10; AthenaBattleStar from 7.00, profiles/seasons.js isBattleStars).
     else if (isBattleStars(templateId)) giveChallengeStars(session, quantity);
     else if (typeOf(templateId) === "quest") grantLinkedQuest(tracker, itemId, templateId.split(":")[1], grantAthenaQuest);
@@ -2039,6 +2051,59 @@ function dailyPool() {
 }
 export const dailyRuntimeOptions = (build) => inBuild(String(build), () => (athenaSeason()?.punchCard && dailyPool() ? ["bShowAthenaDailyQuests=true"] : []));
 
+// 13.00's (CL-13649278) Quick Challenges are its dailies. AthenaSeason13 names a RepeatableDailiesCard, an athena item of its own
+// (EFortItemType::RepeatableDailiesCard), and what UFortRepeatableDailiesCardItemDefinition writes for Epic's backend
+// (0xFFFF8008CA708A60) are its rules, gamedata season.repeatableDailies: granter_quest_pack athena_dailyquestpack, fill_count 5,
+// reduced_xp_reward 0.1 (RepeatableDrip_XP_Divisor) and replaced_rested_xp_value 12,600 (RestXP_PerMissedFresh). So five are open
+// at once; a day's fresh ones pay their 14,000 XP (FreshRepeatable_XP), the ones that refill the card a tenth, and a fresh one
+// still open when the next day's replace it leaves its Supercharged XP. The client's list (UAthenaMiniChallenges, from
+// UFortMcpProfileAthena's at 0xFFFF8008CA41AFE0) is every open quest of type AthenaDailyQuest, with a fresh one's art at
+// xp_reward_scalar 1 or more, and its XP times that scalar.
+// 🟡 Best guesses, as the data has the values but not the moments: a done one is refilled at once ("Repeatable"); the card's day is
+// the punch card's (both have days_since_season_start_grant); days with no quest login add nothing more (the asset leaves
+// ReplacedRestedXpValueScalarForMissedDays unset).
+export const quickChallengesCardTemplateId = "RepeatableDailiesCard:repeatabledailiescard";
+const quickChallengesCard = () => athenaSeason()?.repeatableDailies;
+const freshXpScalar = 1;
+const openDailies = (tracker) => heldDailies(tracker).filter(([, item]) => item.attributes.quest_state === "Active");
+
+// Opens Quick Challenges up to the card's fill count. The held ones, done ones too, aren't dealt again until the next quest login.
+function fillQuickChallenges(tracker, xpScalar) {
+  while (openDailies(tracker).length < quickChallengesCard().fillCount) {
+    const itemId = newDaily(tracker);
+    if (!itemId) return;
+    tracker.setItemAttribute(itemId, "xp_reward_scalar", xpScalar);
+  }
+}
+
+function refillQuickChallenges(session) {
+  if (quickChallengesCard()) fillQuickChallenges(session.profile("athena"), quickChallengesCard().reducedXpReward);
+}
+
+function refreshQuickChallenges(session, now) {
+  const tracker = session.profile("athena");
+  const card = quickChallengesCard();
+  const manager = tracker.profile.stats.attributes.quest_manager ?? {};
+  const { days, start } = punchCardDay(now.getTime());
+  const last = Date.parse(manager.dailyLoginInterval ?? "");
+  const newDay = Number.isNaN(last) || last < start;
+  let missed = 0;
+  for (const [itemId, item] of heldDailies(tracker)) {
+    const state = item.attributes.quest_state;
+    if (newDay && state === "Active" && item.attributes.xp_reward_scalar >= freshXpScalar) missed++;
+    if (state === "Claimed" || (newDay && state === "Active")) tracker.removeItem(itemId);
+  }
+  fillQuickChallenges(tracker, newDay ? freshXpScalar : card.reducedXpReward);
+  const [cardId, held] = Object.entries(tracker.profile.items).find(([, item]) => item.templateId === quickChallengesCardTemplateId) ?? [];
+  const attributes = { days_since_season_start_grant: days, card_season_num: athenaSeason().seasonNumber };
+  if (!cardId) tracker.addItem(crypto.randomUUID(), { templateId: quickChallengesCardTemplateId, attributes, quantity: 1 });
+  else for (const [name, value] of Object.entries(attributes)) if (held.attributes[name] !== value) tracker.setItemAttribute(cardId, name, value);
+  if (!newDay) return;
+  const restedXp = addRestedXp(tracker, missed * card.replacedRestedXp);
+  if (restedXp) log("Battle Royale", `${session.accountId}: ${missed} Quick Challenges left open yesterday gave ${restedXp} Supercharged XP`);
+  tracker.setStat("quest_manager", { ...manager, dailyLoginInterval: now.toISOString(), dailyQuestRerolls: rerollsPerDay });
+}
+
 function settleDailyPool(tracker, pool) {
   const { profile } = tracker;
   const owner = profile.coreDailyPool ?? "classic";
@@ -2059,6 +2124,7 @@ export function refreshAthenaDailies(session, now = new Date()) {
   if (!pool) return;
   const tracker = session.profile("athena");
   settleDailyPool(tracker, pool);
+  if (quickChallengesCard()) return refreshQuickChallenges(session, now);
   const manager = tracker.profile.stats.attributes.quest_manager ?? {};
   const last = Date.parse(manager.dailyLoginInterval ?? "");
   const days = Number.isNaN(last) ? 1 : utcDay(now.getTime()) - utcDay(last);
@@ -2092,6 +2158,7 @@ export function rerollAthenaDaily(session, itemId, notifications) {
   if (!(manager.dailyQuestRerolls > 0)) throw new McpError("errors.com.epicgames.fortnite.no_rerolls_remaining", "No daily challenge rerolls left today");
   const newQuestId = newDaily(tracker);
   if (!newQuestId) throw new McpError("errors.com.epicgames.fortnite.item_not_found", "No other daily challenge to give");
+  if (item.attributes.xp_reward_scalar !== undefined) tracker.setItemAttribute(newQuestId, "xp_reward_scalar", item.attributes.xp_reward_scalar);
   tracker.removeItem(itemId);
   tracker.setStat("quest_manager", { ...manager, dailyQuestRerolls: manager.dailyQuestRerolls - 1 });
   notifications.push({ type: "dailyQuestReroll", primary: true, newQuestId });

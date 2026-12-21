@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { battlePassOffers } from "../src/battlepass/season2.js";
 import { allowedBuildList } from "../src/builds/allowed.js";
@@ -14,10 +17,13 @@ import { floodWaterStates, waterLevelNow } from "../src/events/floodwater.js";
 import { giantWhirlpoolEvent, giantWhirlpoolStates } from "../src/events/whirlpool.js";
 import { ltmOn, ltms } from "../src/events/ltms.js";
 import { update1260PluginSection } from "../src/events/update1260.js";
-import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
+import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaRewardGraphs, athenaSeason, dailyWeight, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { maxSeasonLevel } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, maxSeasonLevel, quickChallengesCardTemplateId, refreshAthenaDailies,
+  rerollAthenaDaily } from "../src/profiles/athena.js";
 import { unlockedGiftBoxOf } from "../src/profiles/giftboxes.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { mapDiscoveryQuests } from "../src/profiles/mapdiscovery.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
@@ -195,3 +201,110 @@ test("a 13.00 client's timeline (LobbySeason13, the launch's flood), content pag
     backend.close();
   }
 });
+
+// 13.00's Quick Challenges (AthenaSeason13's RepeatableDailiesCard).
+const withSession = (build, run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1300-"));
+  try {
+    const store = createProfileStore(dir);
+    return inBuild(build, () => run(openSession(store, "a1300000000000000000000000000001"), store));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+const itemsOf = (session) => session.profile("athena").profile.items;
+const statsOf = (session) => session.profile("athena").profile.stats.attributes;
+const quickOf = (session, state = "Active") => Object.entries(itemsOf(session))
+  .filter(([, item]) => item.templateId.startsWith("Quest:quest_s13_repeatable_") && item.attributes.quest_state === state);
+const scalarsOf = (session) => quickOf(session).map(([, item]) => item.attributes.xp_reward_scalar);
+const day = (n, time = "12:00:00") => at(`2026-12-${String(n).padStart(2, "0")}T${time}Z`);
+const seasonXpOf = (session) => (seasonLevels().find((row) => row.level === (statsOf(session).level ?? 1))?.xpTotal ?? 0) + (statsOf(session).xp ?? 0);
+const finish = (session, [, item]) => {
+  const { objectives } = getAthenaQuest(item.templateId.split(":")[1]);
+  advanceAthenaObjectives(session, objectives.map(({ name, count }) => ({ statName: name, count })));
+};
+
+test("13.00's Quick Challenges: 40 Quest_S13_Repeatable_* at 14,000 XP, five open at once, a tenth for a refilled one", () => {
+  inBuild(v1300, () => {
+    const pool = athenaDailyIds().filter((id) => dailyWeight(id) > 0);
+    assert.equal(pool.length, 40);
+    for (const id of pool) {
+      assert.match(id, /^quest_s13_repeatable_/);
+      assert.deepEqual(getAthenaQuest(id).rewards, [{ quantity: 14000, templateId: "AccountResource:athenaseasonalxp" }], id);
+    }
+    assert.deepEqual(athenaSeason().repeatableDailies, { fillCount: 5, reducedXpReward: 0.1, replacedRestedXp: 12600 });
+    assert.ok(athenaSeason().removedAtSeasonEnd.includes(quickChallengesCardTemplateId), "the card's id is the season's own");
+  });
+  assert.deepEqual(dailyRuntimeOptions(v1300), ["bShowAthenaDailyQuests=true"]);
+  assert.equal(inBuild(v1261, athenaSeason).repeatableDailies, undefined);
+});
+
+test("A 13.00 quest login opens five Quick Challenges and the card, once, on a profile that had none", () => withSession(v1300, (session) => {
+  athenaQuestLogin(session);
+  const first = quickOf(session).map(([itemId]) => itemId);
+  assert.equal(first.length, 5);
+  assert.equal(new Set(quickOf(session).map(([, item]) => item.templateId)).size, 5);
+  assert.deepEqual(scalarsOf(session), [1, 1, 1, 1, 1]);
+  const cards = () => Object.values(itemsOf(session)).filter(({ templateId }) => templateId === quickChallengesCardTemplateId);
+  assert.equal(cards().length, 1);
+  assert.equal(cards()[0].attributes.card_season_num, 13);
+  assert.equal(statsOf(session).rested_xp ?? 0, 0, "nothing was missed yet");
+  athenaQuestLogin(session);
+  assert.deepEqual(quickOf(session).map(([itemId]) => itemId), first);
+  assert.equal(cards().length, 1);
+}));
+
+test("A done Quick Challenge pays its XP once and is refilled at once by another at a tenth of the XP", () => withSession(v1300, (session) => {
+  refreshAthenaDailies(session, day(1));
+  const [done] = quickOf(session);
+  let before = seasonXpOf(session);
+  finish(session, done);
+  assert.equal(itemsOf(session)[done[0]].attributes.quest_state, "Claimed");
+  assert.equal(seasonXpOf(session) - before, 14000);
+  assert.equal(quickOf(session).length, 5);
+  assert.ok(quickOf(session).every(([, item]) => item.templateId !== done[1].templateId));
+  assert.deepEqual(scalarsOf(session).sort(), [0.1, 1, 1, 1, 1]);
+  finish(session, done);
+  assert.equal(seasonXpOf(session) - before, 14000, "once");
+  before = seasonXpOf(session);
+  finish(session, quickOf(session).find(([, item]) => item.attributes.xp_reward_scalar === 0.1));
+  assert.equal(seasonXpOf(session) - before, 1400);
+  assert.deepEqual(scalarsOf(session).sort(), [0.1, 1, 1, 1, 1]);
+  refreshAthenaDailies(session, day(1, "12:30:00"));
+  assert.equal(quickOf(session, "Claimed").length, 0, "the done ones go at the next quest login");
+  assert.equal(quickOf(session).length, 5);
+}));
+
+test("The next day five fresh Quick Challenges replace the open ones, each fresh one missed leaving 12,600 Supercharged XP", () => withSession(v1300, (session) => {
+  refreshAthenaDailies(session, day(1));
+  finish(session, quickOf(session)[0]);
+  const old = quickOf(session).map(([itemId]) => itemId);
+  refreshAthenaDailies(session, day(2));
+  assert.deepEqual(scalarsOf(session), [1, 1, 1, 1, 1]);
+  assert.ok(old.every((itemId) => !itemsOf(session)[itemId]));
+  assert.equal(statsOf(session).rested_xp, 4 * 12600, "the refilled one leaves none");
+  refreshAthenaDailies(session, day(3));
+  assert.equal(statsOf(session).rested_xp, 112500, "up to RestedXpMaxAccrue");
+}));
+
+test("A Quick Challenge is replaced once a day by FortRerollDailyQuest and keeps its share of the XP", () => withSession(v1300, (session) => {
+  refreshAthenaDailies(session, day(1));
+  finish(session, quickOf(session)[0]);
+  const [refilledId] = quickOf(session).find(([, item]) => item.attributes.xp_reward_scalar === 0.1);
+  const notifications = [];
+  rerollAthenaDaily(session, refilledId, notifications);
+  assert.equal(itemsOf(session)[notifications[0].newQuestId].attributes.xp_reward_scalar, 0.1);
+  assert.equal(quickOf(session).length, 5);
+  assert.throws(() => rerollAthenaDaily(session, quickOf(session)[0][0], []), /rerolls left today/);
+}));
+
+test("An account that played 12.61's daily challenges today gets 13.00's five at its next quest login, the others put aside", () =>
+  withSession(v1261, (session) => {
+    athenaQuestLogin(session);
+    const dailies = () => Object.values(itemsOf(session)).filter(({ templateId }) => /^quest:quest_s12_daily_/i.test(templateId)).length;
+    assert.equal(dailies(), 3);
+    inBuild(v1300, () => athenaQuestLogin(session));
+    assert.equal(quickOf(session).length, 5);
+    assert.equal(dailies(), 0);
+    assert.equal(statsOf(session).rested_xp ?? 0, 0);
+  }));
