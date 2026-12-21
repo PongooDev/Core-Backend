@@ -4,8 +4,9 @@ import crypto from "node:crypto";
 import express from "express";
 import { inBuild } from "../../builds/context.js";
 import { battleRoyaleSeasons, buildVersions, getBuild, releasedOn, versionOf } from "../../builds/detect.js";
-import { halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp } from "../../events/events.js";
-import { fortnitemares2019Build, fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
+import { activeEventFlags, halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp } from "../../events/events.js";
+import { fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
+import { onBuild, season4Flag } from "../../events/season4flags.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
 import { winterfestFlagsNow } from "../../events/winterfest2019.js";
 import { donutShopFirstBuild, donutShopOn, donutShopSeason, donutShopStage } from "../../events/donutshop.js";
@@ -517,7 +518,7 @@ const chapter2Backgrounds = (changelist) => {
   const activeDate = new Date(firstRelease).toISOString();
   return { stage: `season${season}`, activeDate, lastModified: activeDate };
 };
-const blackMondayBackgrounds = { first: 8723043, stage: "blackmonday", activeDate: "2019-09-21T00:00:00.000Z",
+const blackMondayBackgrounds = { stage: "blackmonday", activeDate: "2019-09-21T00:00:00.000Z",
   lastModified: "2026-12-01T00:00:00.000Z" };
 // 11.10 (CL-9901083): its Frontend_Lobby_Background and its shop's BP_Frontend_ShopBG add "fortnitemares"
 // (M_FrontendBackplate_Master_FNMares, _Blur and _Shop), while Fortnitemares 2019 is on. 🟡 As 11.00's: no capture of those days.
@@ -531,14 +532,20 @@ const winterfest2019Backgrounds = { stage: "winter19", activeDate: "2019-12-18T1
 // 12.30 to 12.41 (Core-Backend #572): Deadpool's shop takeover while the admin's switch is on (events/donutshop.js), the vault's
 // stage alone; the lobby keeps the season's. Its own lastModified, so the director re-reads the section when it turns on or off.
 const donutShopLastModified = "2026-12-15T00:00:00.000Z";
+// Whether a build is served an event's flag now, as its challenges ask (profiles/athena.js settleEventSchedules): by the event's
+// own schedule, or by the flag's switch or the Custom event mode's list (activeEventFlags), which the schedules leave out
+// (CoreV2 #1197: with EventFlag.LTE_BlackMonday switched On the challenges ran and the lobby stayed "seasonx").
+const flagServed = (flag, scheduled, changelist) => onBuild(season4Flag(flag), changelist)
+  && [...scheduled, ...activeEventFlags(changelist)].some((name) => name.toLowerCase() === flag.toLowerCase());
 export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const cl = Number(changelist);
   const buildEntry = [...dynamicBackgroundBuilds].reverse().find(({ first }) => cl >= first);
   if (!buildEntry) return null;
   const seasonEntry = buildEntry.chapter2 ? chapter2Backgrounds(cl) : buildEntry;
-  const entry = !seasonEntry.vault && cl >= blackMondayBackgrounds.first && blackMonday1031FlagsNow(now, String(cl)).includes(lteBlackMonday)
-    ? blackMondayBackgrounds : cl === fortnitemares2019Build && fortnitemares2019FlagsNow(now, String(cl)).includes(halloween2019)
-      ? fortnitemares2019Backgrounds : winterfestFlagsNow(now, String(cl))[lteWinterfest.toLowerCase()] ? winterfest2019Backgrounds : seasonEntry;
+  const entry = !seasonEntry.vault && flagServed(lteBlackMonday, blackMonday1031FlagsNow(now, String(cl)), String(cl))
+    ? blackMondayBackgrounds : flagServed(halloween2019, fortnitemares2019FlagsNow(now, String(cl)), String(cl))
+      ? fortnitemares2019Backgrounds : flagServed(lteWinterfest, Object.keys(winterfestFlagsNow(now, String(cl))), String(cl))
+        ? winterfest2019Backgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
   const donutShop = cl >= donutShopFirstBuild && seasonOfBuild(cl) === donutShopSeason && donutShopOn();
   const vault = donutShop ? { stage: donutShopStage, _type: "DynamicBackground", key: "vault" }

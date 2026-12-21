@@ -1,5 +1,5 @@
 import { datedEvent, datedModesOf, shiftedDatedSchedule, validDatedSchedule } from "../events/datedflags.js";
-import { spacedOdditySchedule } from "../events/season4flags.js";
+import { season4Flag, season4Settings, spacedOdditySchedule } from "../events/season4flags.js";
 import { battleBusChoice, battleBusGroups } from "../events/battlebus.js";
 import { defaultTheEndBlackHole, theEndBlackHoleWindow, theEndBuild } from "../events/theend.js";
 
@@ -754,6 +754,12 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
     // A dated event (events/datedflags.js).
     const event = datedById[card.dated];
     if (!event) return { tone: "off", text: "Off" };
+    // A challenge schedule's flag switched by hand is served always or never, whatever the card's times (events/season4flags.js,
+    // CoreV2 #1197).
+    const own = datedEvent(card.dated);
+    const switched = mode === "auto" && own.challenges && own.steps.length === 1 ? season4Settings(config).overrides[season4Flag(own.flag)?.flag] : undefined;
+    if (switched === "on") return { tone: "on", nowLabel: "on", text: `On now: ${own.flag} is switched On in the flag switches, whatever the times here` };
+    if (switched === "off") return { tone: "off", text: `Off: ${own.flag} is switched Off in the flag switches, whatever the times here (set it to Automatic to follow them)` };
     if (event.mode === "off") {
       return { tone: "off", text: card.id === "butterfly" ? "Off: 6.21 keeps Fortnitemares' Cube Monsters' days (POI0) on; the Butterfly plays only by the flag switches under Advanced" : "Off" };
     }

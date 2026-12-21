@@ -220,6 +220,18 @@ test("11.10's admin card: on as the build ran it, Start now, Off; its lobby and 
   assert.deepEqual(stage(season11(), v1101), ["season11", "season11"]);
 });
 
+test("11.10's and 11.31's backgrounds follow their flags' switches and the Custom event mode's list (CoreV2 #1197)", () => {
+  const now = at("2026-12-04T12:00:00Z");
+  const stage = (config, build) => withConfig(config, () => dynamicBackgroundsFor(build, now).backgrounds.backgrounds.map(({ stage: own }) => own));
+  const switchedOn = (event, flag) => season11({ [event]: { mode: "off" } }, { season4Flags: { overrides: { [flag]: "on" } } });
+  const custom = (flag) => ({ ...season11(), mode: "custom", customFlags: [flag] });
+  for (const [event, flag, build, own] of [["fortnitemares2019", halloween2019, v1110, "fortnitemares"], ["winterfest1131", "EventFlag.LTE_WinterFest", "10800459", "winter19"]]) {
+    assert.deepEqual(stage(switchedOn(event, flag), build), [own, own], `${flag} switched On`);
+    assert.deepEqual(stage(custom(flag), build), [own, own], `${flag} in the Custom mode`);
+    assert.deepEqual(stage(custom(flag), v1101), ["season11", "season11"], "another build hasn't the flag");
+  }
+});
+
 // 11.10's loot tables are Fortnitemares': the Pumpkin Launcher in the Rocket Launcher's place, and the island's fiends on.
 test("11.10's hotfix: the props' zombies while Fortnitemares is on, the Rocket Launcher back and no fiends without it, the Harpoon Gun from 5 November", () => {
   const rows = (iso, config, build = v1110) => withConfig(config, () => fortnitemares2019Rows(build, at(iso)));

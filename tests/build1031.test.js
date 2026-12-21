@@ -28,7 +28,7 @@ import { findRealMoneyOffer, isOffered } from "../src/store/currency.js";
 import { storefronts } from "../src/store/catalog.js";
 import { weeklyStorefront } from "../src/store/eventstore.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
-import { send, startBackend, userLogin } from "./helpers.js";
+import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 10.31 (CL-8723043, Update v10.31, 18 September 2019) on its own data (gamedata/8723043): Fortnite X Batman's
 // Welcome to Gotham City Challenges with the lobby's and shop's "blackmonday" backgrounds, the Gothic Urgent Missions, the
@@ -148,6 +148,47 @@ test("10.31's lobby and shop backgrounds: Season X's, and blackmonday while the 
     assert.notEqual(dynamicBackgroundsFor(v1031, at("2019-09-22T12:00:00Z")).lastModified,
       dynamicBackgroundsFor(v1031, at("2019-09-20T12:00:00Z")).lastModified, "the director re-reads the section when the stage changes");
   });
+});
+
+test("10.31's Gotham City by its flag's switch: the lobby, the shop, the challenges and the admin card agree (CoreV2 #1197)", async () => {
+  const backend = await startBackend();
+  try {
+    const admin = (urlPath, body) => (body ? post(backend.port, `/admin/api${urlPath}`, undefined, body) : get(backend.port, `/admin/api${urlPath}`));
+    const player = await userLogin(backend.port, "Gotham1031");
+    const ask = async (path, build = "10.31-CL-8723043") => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path,
+      headers: { "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-${build}`, Authorization: `bearer ${player.token}` } })).body;
+    const stages = async (build) => (await ask("/content/api/pages/fortnite-game", build)).dynamicbackgrounds.backgrounds.backgrounds.map(({ stage }) => stage);
+    const served = async () => (await ask("/fortnite/api/calendar/v1/timeline")).channels["client-events"].states[0].activeEvents
+      .some(({ eventType }) => eventType === lteBlackMonday);
+    const tone = async () => (await admin("/events/overview")).body.schedules.find(({ id }) => id === "blackMonday1031").state.tone;
+    const flag = (state) => admin("/events/flags", { flag: lteBlackMonday, state });
+    const day = 24 * 60 * 60 * 1000;
+    const iso = (days) => new Date(Date.now() + days * day).toISOString();
+    const expectOn = async (on, message) => {
+      assert.deepEqual(await stages(), on ? ["blackmonday", "blackmonday"] : ["seasonx", "seasonx"], `${message}: the backgrounds`);
+      assert.equal(await served(), on, `${message}: the calendar`);
+      assert.equal(await tone() === "on", on, `${message}: the card`);
+    };
+    // The reporter's card: Custom, begun yesterday, ending in nine days.
+    await admin("/events/schedule", { event: "blackMonday1031", mode: "custom", startAt: iso(-1), endAt: iso(9) });
+    await expectOn(true, "custom times");
+    await flag("on");
+    await expectOn(true, "custom times, switched On");
+    assert.deepEqual(await stages("10.30-CL-8569414"), ["seasonx", "seasonx"], "10.30 as it was");
+    assert.deepEqual(await stages("10.40-CL-9380822"), ["seasonx", "default"], "10.40 keeps Epic's section");
+    await admin("/events/schedule", { event: "blackMonday1031", mode: "off" });
+    await expectOn(true, "the card off, switched On");
+    await admin("/events/schedule", { event: "blackMonday1031", mode: "custom", startAt: iso(-1), endAt: iso(9) });
+    await flag("off");
+    await expectOn(false, "custom times, switched Off");
+    await flag("auto");
+    await expectOn(true, "custom times, the switch Automatic again");
+    await admin("/events/config", { mode: "custom", customFlags: [lteBlackMonday] });
+    assert.deepEqual(await stages(), ["blackmonday", "blackmonday"], "the Custom event mode's list");
+    assert.deepEqual(await stages("10.30-CL-8569414"), ["seasonx", "seasonx"], "10.30 hasn't the flag");
+  } finally {
+    await backend.close();
+  }
 });
 
 test("10.31's map: Gotham City over Tilted Town from 21 September to the season's end", () => {
