@@ -560,6 +560,11 @@ export const eventCards = [
     key: "wl6", startLabel: "The water starts going down",
     about: "Chapter 2 Season 3's flood: a match's server sets the island's water from the calendar (Apollo_WaterSetup asks for WL6 to WL0 and takes the first one on; with none it floods the island at its highest, WL7). On Epic's days of the season's replay the water is at its highest from the launch (17 June 2020), then one level lower on 1 July (WL6, Update v13.20's day), 11 July (WL5), 18 July (WL4), 24 July (WL3), 27 July (WL2), 30 July (WL1) and 1 August (WL0, to the season's end; the Fortnite Wiki's water levels). 🟡 The drops' hour, 14:00 UTC, is Core's. Off, the island stays flooded at its highest. A new match takes the level the calendar has; a running one moves its water when the server's calendar changes.",
     flags: ["WL6", "WL5", "WL4", "WL3", "WL2", "WL1", "WL0"] },
+  // 13.00's Giant Whirlpool (events/whirlpool.js).
+  { id: "giantWhirlpool1300", kind: "dated", dated: "giantWhirlpool1300", seasons: [13], name: "The Giant Whirlpool (Battle Royale)", builds: "13.00",
+    ranges: [[13649278, 13649278]], key: "whirlpool", endOfKey: true, startLabel: "The Giant Whirlpool comes", endLabel: "The Giant Whirlpool goes",
+    about: "Chapter 2 Season 3's Giant Whirlpool in the north-west of the island: a match's server streams it (Apollo_POI_Whirlpool, its big whirlpool that pulls swimmers in and launches them) only while the WHPL1 event is on. On Epic's days of the season's replay it is there from the launch to 1 August, when Coral Castle took its place.",
+    flags: ["WHPL1"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).
   { id: "theDevice1261", kind: "dated", dated: "theDevice1261", seasons: [12], name: "The Device (live event)", builds: "12.60 – 12.61", ranges: [[13315662, 13498980]],
     key: "show", nowLeadSeconds: 300, startLabel: "The show starts",

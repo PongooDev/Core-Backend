@@ -11,6 +11,7 @@ import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule } from "../src/eve
 import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, dungeonsFlag, lobbySeason11, lobbySeason12,
   lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent, season12 } from "../src/events/events.js";
 import { floodWaterStates, waterLevelNow } from "../src/events/floodwater.js";
+import { giantWhirlpoolEvent, giantWhirlpoolStates } from "../src/events/whirlpool.js";
 import { ltmOn, ltms } from "../src/events/ltms.js";
 import { update1260PluginSection } from "../src/events/update1260.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaRewardGraphs, athenaSeason } from "../src/gamedata/athena.js";
@@ -147,6 +148,21 @@ test("13.00's flood: the highest water (WL7, no event) at launch, then WL6 to WL
   assert.deepEqual([card.ranges, card.key], [[[13649278, 13649278]], "wl6"]);
 });
 
+test("13.00's Giant Whirlpool: WHPL1 from the launch to Coral Castle's day (WL0, 1 August), the admin's times, off", () => {
+  const on = (iso, config = season13(), build = v1300) =>
+    withConfig(config, () => (giantWhirlpoolStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType));
+  assert.equal(giantWhirlpoolEvent, "WHPL1");
+  assert.deepEqual(on("2020-06-17T12:00:00Z"), ["WHPL1"], "the launch");
+  assert.deepEqual(on("2020-07-31T12:00:00Z"), ["WHPL1"]);
+  assert.deepEqual(on("2020-08-01T15:00:00Z"), [], "Coral Castle's day");
+  assert.deepEqual(on("2020-06-20T12:00:00Z", season13(), v1261), [], "12.61 has no Giant Whirlpool");
+  assert.deepEqual(on("2020-06-20T12:00:00Z", season13({ giantWhirlpool1300: { mode: "off" } })), []);
+  const whpl = withConfig(season13(), () => giantWhirlpoolStates(at("2020-06-20T12:00:00Z"), v1300))[0].events[0];
+  assert.deepEqual([whpl.activeSince, whpl.activeUntil], ["2020-06-17T00:00:00.000Z", "2020-08-01T14:00:00.000Z"]);
+  const card = eventCard("giantWhirlpool1300");
+  assert.deepEqual([card.ranges, card.key, card.flags], [[[13649278, 13649278]], "whirlpool", ["WHPL1"]]);
+});
+
 test("13.00's lobby background and mode tiles: Epic's Season 13 page (its dynamicbackgrounds, the launch and Summer Splash tiles)", () => {
   const stages = dynamicBackgroundsFor(v1300, at("2026-12-21T00:00:00Z")).backgrounds.backgrounds.map(({ key, stage }) => [key, stage]);
   assert.deepEqual(stages, [["lobby", "season13"], ["vault", "season13"]]);
@@ -169,6 +185,7 @@ test("a 13.00 client's timeline (LobbySeason13, the launch's flood), content pag
     assert.ok(now.includes(lobbySeason13));
     assert.ok(!now.some((name) => /^WL[0-6]$/.test(name)), "the season's first served day is its launch: the island flooded at WL7");
     assert.ok(states.some(({ activeEvents }) => activeEvents.some(({ eventType }) => eventType === "WL6")), "WL6 comes next");
+    assert.ok(now.includes("WHPL1"), "the launch's Giant Whirlpool");
     const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini", headers });
     assert.ok(String(ini.body).includes("[/Script/FortniteGame.FortGameFeaturePluginManager]\r\n+DisabledPlugins=Mantis\r\n"));
     const pages = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/content/api/pages/fortnite-game", headers });

@@ -94,6 +94,9 @@ export const stormTheAgencyCalendarEvent = "CalendarEvent_Season12_StormTheAgenc
 // 13.00's flood (events/floodwater.js): the calendar names Apollo_WaterSetup's CheckCalendarWaterLevel asks for, WL6 to WL0, one a
 // water level (WL7, the highest, is no event at all).
 export const waterLevelEvent = (level) => `WL${level}`;
+// 13.00's Giant Whirlpool (events/whirlpool.js): the calendar name Apollo_POI_Foundations' Apollo_WaterSetup_Foundations asks for
+// (GetCalendarEventInformation) before it turns on LF_Whirlpool, the plot that streams Apollo_POI_Whirlpool.
+export const giantWhirlpoolEvent = "WHPL1";
 // 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
 // (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
 // Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
@@ -1104,6 +1107,10 @@ export const datedEvents = [
   { id: "floodWater1300", name: "The flood going down (13.00)", season: 13, flag: waterLevelEvent(6), anchor: "wl6", parts: 7,
     steps: waterLevelDays.map(({ level, at }, index) => step(`wl${level}`, level === 0 ? "Water level 0: the flood gone, the island's lowest water"
       : `Water level ${level}: the flood a step lower`, [waterLevelEvent(level)], at, waterLevelDays[index + 1]?.at ?? null)) },
+  // 13.00's Giant Whirlpool (events/whirlpool.js): from the season's launch to Coral Castle's day, the flood's WL0 (1 August).
+  { id: "giantWhirlpool1300", name: "The Giant Whirlpool (13.00)", season: 13, flag: giantWhirlpoolEvent, anchor: "whirlpool", parts: 1,
+    steps: [step("whirlpool", "The Giant Whirlpool in the north-west, where Coral Castle came up", [giantWhirlpoolEvent], season13FirstDay,
+      waterLevelDays.find(({ level }) => level === 0).at)] },
   // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.
   { id: "theDevice1261", name: "The Device (12.61)", season: 12, flag: fritterEvent, anchor: "show", parts: 4, steps: deviceSteps },
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
