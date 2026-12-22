@@ -364,6 +364,25 @@ const irisPack = {
   cosmetics: ["AthenaCharacter:CID_674_Athena_Commando_F_HoodieBandit", "AthenaBackpack:BID_457_HoodieBandit",
     "AthenaPickaxe:Pickaxe_ID_343_HoodieBanditFemale"]
 };
+// The Yellowjacket Pack is Chapter 2 Season 3's starter pack: the Yellowjacket outfit (CID_749_Athena_Commando_F_GraffitiAssassin), the
+// Backstabber back bling (BID_513_GraffitiAssassin) and the Venom Blade pickaxe (Pickaxe_ID_391_GraffitiAssassinFemale) with 600
+// V-Bucks. Its contents and text are its own display asset's in 13.00's (CL-13649278) paks, DA_Featured_GraffitiAssassin_Bundle (a
+// FortMtxOfferData). As the packs before it, it costs $4.99 (the starter packs' price then; the asset has none) and is offered on
+// every Season 13 build, for the whole season.
+const yellowjacketPack = {
+  ...pack(600, 100, 499),
+  offerId: "core_starter_br_s13",
+  title: "Yellowjacket Pack",
+  description: "Yellowjacket outfit, Backstabber back bling, Venom Blade pickaxe and 600 V-Bucks",
+  shortDescription: offerHeading("Like a stinger, her fashion sense is always on point.", "Includes the following:"),
+  displayAssetPath: displayAsset("DA_Featured_GraffitiAssassin_Bundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 13649278,
+  season: 13,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_749_Athena_Commando_F_GraffitiAssassin", "AthenaBackpack:BID_513_GraffitiAssassin",
+    "AthenaPickaxe:Pickaxe_ID_391_GraffitiAssassinFemale"]
+};
 // The Bassassin Challenge Pack (Core-Backend #534): the Contract Giller outfit (CID_722_Athena_Commando_M_TeriyakiFishAssassin) and the
 // Dorsal Destroyer back bling (BID_496_TeriyakiFishAssassin), both Rare, of the Fish Clipper set, for $9.99, with challenges that earn
 // up to 1,000 V-Bucks (the Fortnite Wiki: released 26 March 2020; its Item Shop History lists the "Bassassin Quest Pack" under Limited
@@ -634,7 +653,7 @@ const metalTeamLeaderPack = {
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
-  finalReckoningPack, darkfireBundle, irisPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
+  finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;

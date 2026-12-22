@@ -202,7 +202,7 @@ test("#563: DionVF's missing packs are listed, each from the first build whose d
     core_bundle_br_p1000: "8569414",
     core_bundle_br_polarlegends: "10708866"
   });
-  for (const offer of extraPacks()) assert.ok(extraPackBuilds(offer, [v1221]).length === 1 || offer.season === 12, `${offer.offerId} on 12.21`);
+  for (const offer of extraPacks()) assert.ok(extraPackBuilds(offer, [v1221]).length === 1 || offer.season >= 12, `${offer.offerId} on 12.21`);
   // In their own season (8.30 was released after its day, so it sells at once), never where the data lacks its items.
   const lava = findRealMoneyOffer("core_bundle_br_lavalegends");
   assert.equal(inBuild("5793395", () => isOffered(lava, noProfile)), true);
@@ -216,6 +216,7 @@ const panelTexts = {
   core_starter_br_s11: "Crash through waves of enemies with the Wavebreaker Pack.",
   core_bundle_br_darkfire: "Embrace your dark side, heat up the battle and slip into the shadows with the Darkfire Bundle.",
   core_starter_br_s12: "Keep the competition in your sights with the Iris Pack.",
+  core_starter_br_s13: "Like a stinger, her fashion sense is always on point.",
   core_bundle_br_bassassin: "As a Bassassin, it pays to be cold-blooded.",
   core_bundle_br_frozenlegends: "Stay frosty this season with the Frozen Legends pack!",
   core_bundle_br_fallenloveranger: "Take on the challenges issued by the Fallen Love Ranger and earn up to 2,000 V-Bucks! ",

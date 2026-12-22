@@ -66,6 +66,24 @@ test("#534: the Iris Pack is in the Limited Time Offers section on 12.00 to 12.2
   inBuild(v1221, () => assert.ok(!ids(starterKitsOffers("acc", bought)).includes("core_starter_br_s12")));
 });
 
+test("the Yellowjacket Pack is Season 13's starter pack, in the Limited Time Offers section on 13.00 and 13.20, and not on 12.21", () => {
+  const offerId = "core_starter_br_s13";
+  const yellowjacket = findRealMoneyOffer(offerId);
+  assert.deepEqual([yellowjacket.title, yellowjacket.price, yellowjacket.currencyCode, yellowjacket.oncePerAccount], ["Yellowjacket Pack", 499, "USD", true]);
+  assert.deepEqual(yellowjacket.grants, [{ templateId: "Currency:MtxPurchased", quantity: 500 }, { templateId: "Currency:MtxPurchaseBonus", quantity: 100 }]);
+  const bought = { stats: { attributes: { in_app_purchases: { fulfillmentCounts: { [offerId]: 1 } } } }, items: {} };
+  for (const build of ["13649278", "13777676"]) {
+    inBuild(build, () => {
+      const offer = starterKitsOffers("acc", profile0).find((entry) => entry.offerId === offerId);
+      assert.ok(offer, build);
+      assert.equal(offer.displayAssetPath, "/Game/Catalog/DisplayAssets/DA_Featured_GraffitiAssassin_Bundle.DA_Featured_GraffitiAssassin_Bundle");
+      assert.ok(!ids(starterKitsOffers("acc", profile0)).includes("core_starter_br_s12"), build);
+      assert.ok(!ids(starterKitsOffers("acc", bought)).includes(offerId), build);
+    });
+  }
+  inBuild(v1221, () => assert.ok(!ids(starterKitsOffers("acc", profile0)).includes(offerId)));
+});
+
 test("#534/#564: the Bassassin Challenge Pack is 12.21's, from 26 March to 7 April on the replay, with its own display asset", () => {
   const pack = findRealMoneyOffer("core_bundle_br_bassassin");
   assert.deepEqual([pack.title, pack.price, pack.currencyCode, pack.oncePerAccount, pack.grants], ["Bassassin Challenge Pack", 999, "USD", true, []]);
