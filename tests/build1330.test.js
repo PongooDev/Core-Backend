@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
+import { alterationSlots } from "../src/profiles/alterations.js";
 import { advanceAthenaObjectives, athenaQuestLogin } from "../src/profiles/athena.js";
 import { brokenChallengeOf } from "../src/profiles/challenges.js";
 import { openSession } from "../src/profiles/session.js";
@@ -150,4 +151,12 @@ test("Gas up a Vehicle and Week 7's blue coins can't be done on 13.30 alone", ()
     assert.ok(brokenChallengeOf(quest, v1330), quest);
     assert.equal(brokenChallengeOf(quest, v1320), undefined, quest);
   }
+});
+
+// 13.30's paks make the sixth perk (Slot.GameplayAlteration.*) one that can be changed, for one Core RE-PERK!; 13.20's can't be.
+test("13.30's sixth perk can be changed for a Core RE-PERK!", () => {
+  const sixth = (build) => inBuild(build, () => alterationSlots("Schematic:sid_assault_auto_vr_ore_t01").at(-1));
+  assert.equal(sixth(v1320).respeccable, false);
+  assert.equal(sixth(v1330).respeccable, true);
+  assert.deepEqual(sixth(v1330).respecCosts, [{ templateId: "AccountResource:reagent_alteration_gameplay_generic", quantity: 1 }]);
 });

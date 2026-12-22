@@ -243,8 +243,9 @@ test("the admin panel's perk list has every perk with a section, and POST any se
     assert.ok(perks.allChoices.length > 100);
     assert.ok(perks.allChoices.every((choice) => choice.section && choice.name));
     assert.ok(perks.slots.every((slot) => slot.choices.every((choice) => choice.section)));
-    const fixed = perks.slots.find((slot) => !slot.respeccable);
     const fire = perks.allChoices.find((choice) => /aid_ele_fire_t01/i.test(choice.alteration));
+    // A slot whose own perks don't have it: from 13.30 on no slot of this rifle is upgrade only.
+    const fixed = perks.slots.find((slot) => !slot.choices.some((choice) => choice.alteration === fire.alteration));
     const url = `/accounts/${player.accountId}/items/perks`;
     assert.equal((await admin(url, { itemId, slot: fixed.index, alteration: fire.alteration })).status, 400);
     assert.equal((await admin(url, { itemId, slot: fixed.index, alteration: fire.alteration, any: "yes" })).status, 400);
