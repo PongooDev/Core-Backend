@@ -91,8 +91,11 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // Chapter 2 Season 2's Arena: 12.00 (CL-11556442). Its ShowdownAlt and ShowdownTournament playlists are 11.50's assets (the same
 // ids, teams and "Arena"/"Tournament" names: Trios still a tournament one), so it serves 11.00's Solo and Squads. A new season
 // resets the Hype (Epic's Chapter 2 notes, above): ids with the season's number (epicgames_Arena_S12_<mode>, ARENA_S12_Division<N>),
-// the windows from the season's first day (20 February 2020). 🟡 Season 11's ladder and scoring serve it (no record of Season 12's
-// at 12.00), and its tiles are Season 11's (Season 12's 12BR_Arena_*_ModeTile set, below, has no Squads tile).
+// the windows from the season's first day (20 February 2020). Its ladder is Epic's own: the Chapter 2 Season 2 rules of Hype Nite
+// (read as search extracts only) list the ten divisions from 0, 250, 500, 1,000, 1,500, 2,500, 4,000, 6,000, 12,000 and 16,000 Hype.
+// A division once reached is kept (createArenaStore), so a player Core placed by Season X's ladder doesn't fall. 🟡 Season 11's scoring
+// and bus fares serve it (no source of the season was found for its own), and its tiles are Season 11's (Season 12's
+// 12BR_Arena_*_ModeTile set, below, has no Squads tile).
 //
 // Chapter 2 Season 3's Arena: 13.00 (CL-13649278). Its ShowdownAlt playlists are 12.61's (the same ids and teams; _Solo, _Duos and
 // _Squads "Arena" with DivisionLoading, _Trios "Tournament"), so it serves Solo and Squads as 12.x did, on a Hype of its own
@@ -102,8 +105,8 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // are a press guide's of 11 July 2020: none up to Open Division III, 10 at Division IV, 10 more a division, 70 at Champion III. These
 // pages were read as search extracts only, not whole (their sites refuse automated reading).
 // 🟡 No source of the season was found for its placement and elimination points, or for which modes it had: it keeps Season X's
-// Solo points (a guide of April 2021 still has them), Core's Squads ones, and both modes. Its tiles are Season 11's. 🟡 Epic's Season
-// 12 rules list the same ladder; Season 12 keeps Season 11's here for now. Epic's Season 11 rules list Season X's ladder, as Core has it. 13.20 (CL-13777676) and 13.30 (CL-13884634) have the same ShowdownAlt playlists.
+// Solo points (a guide of April 2021 still has them), Core's Squads ones, and both modes. Its tiles are Season 11's. Epic's Season
+// 11 rules list Season X's ladder, as Core has it. 13.20 (CL-13777676) and 13.30 (CL-13884634) have the same ShowdownAlt playlists.
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;
@@ -137,10 +140,10 @@ export const divisionThresholds = [...defaultArenaDivisionHype, noNextDivision];
 export const divisionThresholdsOf = (settingsValue = currentSettings()) => [...arenaDivisionHypeValue(settingsValue?.arenaDivisionHype), noNextDivision];
 // Season X's Hype to leave Divisions 1 to 9 (Epic's v10.00 patch notes).
 export const seasonXDivisionHype = [500, 1000, 1500, 2000, 3000, 4500, 6500, 10000, 14000];
-// Season 13's (Epic's Chapter 2 Season 3 rules, above).
-export const season13DivisionHype = [250, 500, 1000, 1500, 2500, 4000, 6000, 12000, 16000];
-const fixedDivisionHypeOf = (season) => (season >= 13 ? season13DivisionHype : seasonXDivisionHype);
-// A season's thresholds: Season X's own (Seasons 11's and 12's too), Season 13's, Seasons 8's and 9's the settings'.
+// Seasons 12's and 13's (Epic's rules of both seasons, above).
+export const season12DivisionHype = [250, 500, 1000, 1500, 2500, 4000, 6000, 12000, 16000];
+const fixedDivisionHypeOf = (season) => (season >= 12 ? season12DivisionHype : seasonXDivisionHype);
+// A season's thresholds: Season X's own (Season 11's too), Season 12's (Season 13's too), Seasons 8's and 9's the settings'.
 export const seasonThresholdsOf = (season, settingsValue = currentSettings()) => (hasFixedArena(season) ? [...fixedDivisionHypeOf(season), noNextDivision] : divisionThresholdsOf(settingsValue));
 // The scoring in force (the admin panel's Arena tab's setting arenaScoring, #423; the defaults for none or a bad one): the
 // bus fare of each division, the points of a team elimination, and for each mode the placement tiers [N, points] a place of
@@ -219,8 +222,10 @@ export function createArenaStore(dataDir, thresholds = (season) => seasonThresho
     return fs.existsSync(at) ? readJson(at) : { seasons: {} };
   };
   return {
+    // The division is the one the Hype reaches by the thresholds of now, where that is higher: they may have changed since the last match.
     get(accountId, seasonNumber = arenaSeason) {
-      return { ...empty(), ...(load(accountId).seasons?.[seasonNumber] ?? {}) };
+      const season = { ...empty(), ...(load(accountId).seasons?.[seasonNumber] ?? {}) };
+      return { ...season, division: Math.max(season.division, divisionOfHype(season.hype, thresholds(seasonNumber))) };
     },
     // A match's Hype: its points less the division's bus fare, once a match.
     record(accountId, { matchId = null, points }, seasonNumber = arenaSeason) {
