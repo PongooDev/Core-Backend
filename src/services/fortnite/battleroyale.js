@@ -1,8 +1,7 @@
 import { payPlayerOnSession } from "../../tournaments/payouts.js";
 import { arenaMatchPoints, arenaModeOf, arenaSeasonOf } from "../../tournaments/arena.js";
-import { enteredWindowOf, eventsPlayerOf } from "../../tournaments/eventsservice.js";
 import { isShowdownPlaylist, tournamentsCompleteMessage } from "../../tournaments/showdown.js";
-import { epicSeasonEligible, epicSeasonEvents } from "../../tournaments/epicseason.js";
+import { epicSeasonEvents } from "../../tournaments/epicseason.js";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
@@ -43,8 +42,8 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 // - recordwin: POST {playlistId, accountIds}, the winners at the end of the match (OnRecordWinnerComplete, 0x3F4950,
 //   request 0x72E130): a win (br_placetop1) each.
 // - matchentered: Core's (PongooDev/CoreV2#919), POST {playlistId, accountId, build} as a player logs in to a tournament's
-//   match, answered {eventId, eventWindowId, placementTiers: [{keyValue, pointsEarned}]} (tournaments/eventsservice.js
-//   enteredWindowOf), both ids null when the playlist has no event for them. The gameserver hands them to the player's
+//   match, answered {eventId, eventWindowId, placementTiers: [{keyValue, pointsEarned}]} (tournaments/entries.js
+//   enter), both ids null when the playlist has no event for them. The gameserver hands them to the player's
 //   client (ClientNotifyMatchEntered), whose 9.40 and later scoring HUD shows only with them.
 // - recordresults: Core's (CoreV2's server; the 1.7.2 server reports nothing else), POST {playlistId, results:
 //   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, restedXp?, accolades?}], countWins, matchId, contextTags?}, when a team is out of the match or has won: its
@@ -236,7 +235,7 @@ export function battleRoyaleRoutes(context) {
     const playlistId = playlistOf(req.body);
     if (!recordable(req, accountId)) return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "Only a player's gameserver asks for their event window");
     const build = Object.hasOwn(buildVersions, String(req.body.build)) ? String(req.body.build) : currentBuild();
-    const entered = enteredWindowOf(accountId, playlistId, build, new Date(), context.tournaments);
+    const entered = context.tournamentEntries.enter(accountId, playlistId, build);
     log("Battle Royale", `${accountId} entered a match of playlist ${playlistId} (${build}): ${entered ? `${entered.eventWindowId} of ${entered.eventId}` : "no event window"}`);
     res.json(entered ?? { eventId: null, eventWindowId: null, placementTiers: [] });
   });
@@ -338,14 +337,14 @@ export function battleRoyaleRoutes(context) {
       const teamKills = showdown ? team.reduce((total, other) => total + (count(other.kills, 1000) ?? 0), 0) : kills;
       // A team lasted until its last player was out.
       const teamSeconds = showdown ? Math.max(secondsAlive, ...team.map((other) => count(other.secondsAlive, 24 * 60 * 60) ?? 0)) : secondsAlive;
-      // Epic's events of the build's season (Core-Backend #517, tournaments/epicseason.js) score the same way, those the
-      // player's Arena league lets them play.
+      // Epic's events of the build's season (Core-Backend #517, tournaments/epicseason.js) score the same way. A match scores in
+      // the one event it was entered for (tournaments/entries.js).
       const scoredBuild = build ?? (Object.hasOwn(buildVersions, currentBuild()) ? currentBuild() : null);
-      const tokens = showdown && scoredBuild ? eventsPlayerOf(result.accountId, undefined, scoredBuild).tokens : [];
-      const builtIn = showdown && scoredBuild ? epicSeasonEvents(scoredBuild, new Date(), context.tournaments).filter((event) => epicSeasonEligible(event, tokens)) : [];
+      const only = showdown && scoredBuild ? context.tournamentEntries.eventOf(result.accountId, playlistId, scoredBuild, team.map((other) => other.accountId)) ?? "" : null;
+      const builtIn = showdown && scoredBuild ? epicSeasonEvents(scoredBuild, new Date(), context.tournaments) : [];
       for (const { eventId, points } of context.tournaments?.recordResult(result.accountId, playlistId,
         { place, kills: teamKills, secondsAlive: teamSeconds, matchId, team: team.map((other) => other.accountId),
-          build: scoredBuild, builtIn }) ?? []) {
+          build: scoredBuild, builtIn, only }) ?? []) {
         log("Battle Royale", `${result.accountId} scored ${points} points in tournament event ${eventId}`);
         if (showdown) context.xmpp?.notify(result.accountId, tournamentsCompleteMessage, {});
         // The event's points prizes the player now reaches (#361, tournaments/payouts.js), once each, saved with the match.

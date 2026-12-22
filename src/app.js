@@ -23,6 +23,7 @@ import { createFriendStore } from "./friends/store.js";
 import { createFriendCodeStore } from "./friendcodes/store.js";
 import { createPurchaseCodeStore } from "./store/purchasecodes.js";
 import { createReceiptStore } from "./store/receipts.js";
+import { createTournamentEntries } from "./tournaments/entries.js";
 import { botsOn, createTournamentStore } from "./tournaments/store.js";
 import { createArenaStore } from "./tournaments/arena.js";
 import { configureArena } from "./tournaments/eventsservice.js";
@@ -178,6 +179,7 @@ export function createContext(config) {
     ownsSaveTheWorld: (accountId) => settings.get().defaultFoundersAccess === true
       || (profiles.exists(accountId, "profile0") && ownsSaveTheWorld(profiles.load(accountId, "profile0")))
   });
+  const captainOf = (accountId) => parties.of(accountId)?.members.find((member) => member.role === "CAPTAIN")?.account_id ?? null;
   return {
     accounts,
     bans,
@@ -202,6 +204,7 @@ export function createContext(config) {
     // The admin panel's tournament events and their points (Core-Backend #263).
     tournaments,
     arena,
+    tournamentEntries: createTournamentEntries({ tournaments, captainOf }),
     stats,
     profiles,
     mailbox: createMailbox(),
@@ -228,7 +231,7 @@ export function createContext(config) {
       tournamentServers: () => tournaments.runningServers(), serverModes,
       // The match's MMR is its party leader's (stats/mmr.js): the party service's captain where the build has one.
       mmrOf: (accountId) => stats.mmr(accountId),
-      captainOf: (accountId) => parties.of(accountId)?.members.find((member) => member.role === "CAPTAIN")?.account_id ?? null,
+      captainOf,
       quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 and later, while the admin panel's switch is on.

@@ -28,7 +28,7 @@ import { normalizeMnemonic, queuePortalIsland, queuedPortalIsland } from "../lin
 // the address and port the connection came in on (network.js directHost).
 const customKeyLength = { min: 4, max: 16 };
 
-export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings, network, tournaments, arena, profiles, stomp }) {
+export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings, network, tournaments, tournamentEntries, arena, profiles, stomp }) {
   const router = express.Router();
   const base = "/fortnite/api/game/v2/matchmakingservice/ticket";
   const serviceUrl = (req) => {
@@ -104,6 +104,8 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
         return sendError(res, 400, error.code, error.message);
       }
       tournamentEvent = event;
+      tournamentEntries?.ticketed(accountId, partyPlayerIds, playlistId,
+        req.query["player.option.tournamentId"] ? tournamentIdOf(event) : null);
     }
     // Season 8's and 9's Arena (Core-Backend #420, #442, tournaments/arena.js): the client names the Arena event and the
     // division window its tournament manager picked; the window must be one the player holds in the build's season, the

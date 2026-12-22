@@ -297,7 +297,8 @@ export function eventsDownload(accountId, build, query = {}, now = new Date(), s
 // Arena's is the player's division (the one their results are scored in), a tournament's the running window of the event
 // of the playlist, both as the player's own download names them. Epic's matchmaking gave the gameserver these ids
 // (AssignMatch's match.option.player.divisions, or match.option.events.tournamentid and .windowid).
-export function enteredWindowOf(accountId, playlistId, build, now = new Date(), store = undefined, gameId = eventsGameId, arena = arenaProvider()) {
+export function enteredWindowOf(accountId, playlistId, build, now = new Date(), store = undefined, gameId = eventsGameId, arena = arenaProvider(),
+  { team = [accountId], eventId: picked = null } = {}) {
   const entered = (eventId, eventWindowId, template) => ({ eventId, eventWindowId,
     placementTiers: [...(template.scoringRules.find((rule) => rule.trackedStat === placementStat)?.rewardTiers ?? [])].sort((a, b) => b.keyValue - a.keyValue) });
   const mode = arenaModeOf(playlistId, build);
@@ -308,11 +309,13 @@ export function enteredWindowOf(accountId, playlistId, build, now = new Date(), 
     return template ? entered(arenaEventId(mode, season), divisionWindowId(mode, rank, season), template) : null;
   }
   // A season's events share a playlist at a time (tournaments/epicseason.js: Season 12's Champion Series and Daily Duos Cup, Season
-  // 13's cups): the first the player's league may play. A player none lets in is entered for the first running one in Seasons 8 to
-  // 12, for none from 13.00.
-  const { tokens } = eventsPlayerOf(accountId, gameId, build, arena);
+  // 13's cups): the one picked (tournaments/entries.js), else one of the admin panel's own, which Epic's of the day would hide, else the
+  // first the team may play. A mixed team counts by its highest league (🟡 no rules of the seasons were read for it); one that no
+  // event lets in is entered for none.
+  const tokens = team.flatMap((member) => eventsPlayerOf(member, gameId, build, arena).tokens);
   const running = showdownEvents(build, now, store, accountId).filter((own) => own.playlistId === Number(playlistId) && runningWindowOf(own, now));
-  const event = running.find((own) => epicSeasonEligible(own, tokens)) ?? (arenaSeasonOf(build) >= 13 ? undefined : running[0]);
+  const playable = running.filter((own) => epicSeasonEligible(own, tokens));
+  const event = playable.find((own) => tournamentIdOf(own) === picked) ?? playable.find((own) => !own.epic) ?? playable[0];
   return event ? entered(tournamentIdOf(event), runningWindowOf(event, now).id, templateOf(event, gameId, build)) : null;
 }
 

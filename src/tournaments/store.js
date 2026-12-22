@@ -694,7 +694,7 @@ export function createTournamentStore(dataDir) {
     // match's playlist (on a build that has it, when the match's build is known), up to the event's counted matches.
     // A report sent again for the same match (CoreV2's matchId) doesn't count twice. Returns the points it scored, by event.
     // team: the accounts the player played the match with, themselves among them (an in-game event's history names
-    // them; kills are then the team's). only: one event's id, for a report that names its event. An event of several
+    // them; kills are then the team's). only: one event's id, for a report that names its event or a match entered for one ("" for none). An event of several
     // times (#364) takes it only within one of them, and notes which (window); the counted matches are the event's. An
     // invite-only event (#383) takes only its invited players' matches. secondsAlive: how long the player (the team, in a
     // team's match) lasted, which 8.50's match history shows as the match's minutes (TIME_ALIVE_STAT, tournaments/eventsservice.js).

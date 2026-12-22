@@ -29,11 +29,11 @@ import { mapDiscoveryQuests } from "../src/profiles/mapdiscovery.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { hasSeasonHistory, seasonMoment } from "../src/store/itemshop.js";
-import { arenaEventId, arenaSeasonOf } from "../src/tournaments/arena.js";
+import { arenaEventId, arenaSeasonOf, createArenaStore } from "../src/tournaments/arena.js";
 import { epicSeasonEvents, epicSeasonImageFiles, epicSeasonImagePath } from "../src/tournaments/epicseason.js";
 import { enteredWindowOf } from "../src/tournaments/eventsservice.js";
 import { matchPoints, scoringOf } from "../src/tournaments/store.js";
-import { send, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 
 // Fortnite 13.00 (CL-13649278, Update v13.00, 17 June 2020), Chapter 2 Season 3's first build, on its own data
@@ -154,6 +154,78 @@ test("13.00's Compete tab: Epic's Season 13 open events on their days, with thei
   const entered = (division) => enteredWindowOf("player", 58085, v1300, wednesday, null, "Fortnite", { get: () => ({ hype: 0, division, matches: [] }) })?.eventId;
   assert.deepEqual([0, 4, 7].map(entered), ["epicgames_s13_daily_hypecup", "epicgames_s13_cc_contender", "epicgames_s13_cc_champion"]);
   assert.ok(!epicSeasonEvents(v1261, at("2026-12-21T12:00:00Z"), null, { matchmakingModes: {} }).some(({ id }) => id.startsWith("epicgames_s13_")));
+});
+
+test("13.00: a match scores in the one cup its team is entered for, by its highest league or the leader's pick; 12.21's too", async () => {
+  const backend = await startBackend();
+  try {
+    const [champion, second, third, open] = await Promise.all(["CupLeader", "CupMateA", "CupMateB", "CupOpen"].map((name) => userLogin(backend.port, name)));
+    const arena = createArenaStore(backend.dataDir);
+    for (const season of [12, 13]) arena.set(champion.accountId, 6000, season);
+    // A Wednesday's cups, all running now.
+    const windows = [{ startsAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(), endsAt: new Date(Date.now() + 60 * 60 * 1000).toISOString() }];
+    for (const id of ["s13_cc_champion", "s13_cc_contender", "s13_dailycc_trios", "s13_daily_hypecup", "s12_fncs_week1_large", "s12_dailycup_duos"]) {
+      const changed = await post(backend.port, `/admin/api/epic-events/${id}/override`, undefined, { windows });
+      assert.equal(changed.status, 200, JSON.stringify(changed.body));
+    }
+    const serverToken = await dedicatedServerToken(backend.port);
+    const ask = (version, build, method, urlPath, token, body) => {
+      const text = body === undefined ? undefined : JSON.stringify(body);
+      return send({ host: "127.0.0.1", port: backend.port, method, path: urlPath, headers: { Authorization: `bearer ${token}`,
+        "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10.0.19042.1.768.64bit`,
+        ...(text ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } : {}) } }, text);
+    };
+    const team = [champion, second, third];
+    const queue = async (player, named = "") => {
+      const ticket = await ask("13.00", v1300, "GET", `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}`
+        + `?partyPlayerIds=${team.map(({ accountId }) => accountId).join(",")}&bucketId=${v1300}:0:NAE:playlist_showdowntournament_trios&player.platform=Windows`
+        + (named ? `&player.option.tournamentId=${named}` : ""), player.token);
+      assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
+    };
+    const enter = async (player) => (await ask("13.00", v1300, "POST", "/fortnite/api/game/v2/battleroyale/matchentered", serverToken,
+      { playlistId: 58085, accountId: player.accountId, build: Number(v1300) })).body.eventId;
+    const report = async (version, build, playlistId, matchId, players) => {
+      const recorded = await ask(version, build, "POST", "/fortnite/api/game/v2/battleroyale/recordresults", serverToken,
+        { playlistId, matchId, results: players.map(({ accountId }) => ({ accountId, place: 1, kills: 1, secondsAlive: 900 })) });
+      assert.equal(recorded.status, 200, JSON.stringify(recorded.body));
+    };
+    const scoredIn = async (player, matchId) => {
+      const { events } = (await ask("13.00", v1300, "GET", `/api/v1/events/Fortnite/download/${player.accountId}?region=NAE&platform=Windows`, player.token)).body;
+      assert.ok(events.length);
+      const { builtInPlayers } = JSON.parse(fs.readFileSync(path.join(backend.dataDir, "tournaments.json"), "utf8"));
+      return Object.entries(builtInPlayers).filter(([, players]) => players[player.accountId]?.matches.some((match) => match.matchId === matchId)).map(([id]) => id).sort();
+    };
+    const matchId = (n) => String(n).padStart(32, "0");
+
+    // A trio of one Champion League player and two of the Open League: the Champion Cash Cup, for all three.
+    for (const player of team) await queue(player);
+    for (const player of team) assert.equal(await enter(player), "epicgames_s13_cc_champion");
+    await report("13.00", v1300, 58085, matchId(1), team);
+    for (const player of team) assert.deepEqual(await scoredIn(player, matchId(1)), ["epicgames_s13_cc_champion"]);
+
+    // The leader picks another cup of the day in the Compete tab.
+    await queue(champion, "epicgames_s13_dailycc_trios");
+    for (const player of [second, third]) await queue(player, "epicgames_s13_daily_hypecup");
+    for (const player of team) assert.equal(await enter(player), "epicgames_s13_dailycc_trios");
+    await report("13.00", v1300, 58085, matchId(2), team);
+    for (const player of team) assert.deepEqual(await scoredIn(player, matchId(2)), ["epicgames_s13_dailycc_trios"]);
+
+    // A player with neither a ticket nor an entry (the backend restarted): the first cup of their own league.
+    await report("13.00", v1300, 58085, matchId(3), [open]);
+    assert.deepEqual(await scoredIn(open, matchId(3)), ["epicgames_s13_daily_hypecup"]);
+
+    // An Open League player leads: the team's highest league counts still.
+    for (const player of [second, champion, third]) await queue(player);
+    for (const player of team) assert.equal(await enter(player), "epicgames_s13_cc_champion");
+
+    // Season 12's the same, here by the report's team alone.
+    await report("12.21", "12353830", 58083, matchId(4), [champion, second]);
+    for (const player of [champion, second]) assert.deepEqual(await scoredIn(player, matchId(4)), ["epicgames_s12_fncs_week1_large"]);
+    await report("12.21", "12353830", 58083, matchId(5), [second, third]);
+    for (const player of [second, third]) assert.deepEqual(await scoredIn(player, matchId(5)), ["epicgames_s12_dailycup_duos"]);
+  } finally {
+    await backend.close();
+  }
 });
 
 test("13.00's flood: the highest water (WL7) at launch, then WL6 to WL0 on Epic's days, one level at a time", () => {

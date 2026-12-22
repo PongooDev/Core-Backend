@@ -7,6 +7,7 @@ import { enteredWindowOf, eventsDownload } from "../src/tournaments/eventsservic
 import { epicEventCatalog, epicSeasonEligible, epicSeasonEvents, epicSeasonEventsBySeason, epicSeasonImageFiles, epicSeasonImagePath,
   validateEpicEventOverride } from "../src/tournaments/epicseason.js";
 import { hasShowdown, serveShowdownImage, showdownTicket, tournamentInformationFor } from "../src/tournaments/showdown.js";
+import { configureLtms } from "../src/events/ltms.js";
 import { createTournamentStore, leaderboardOf, matchPoints, runningWindowOf, scoringOf, tournamentPlaylists } from "../src/tournaments/store.js";
 import { seasonMoment } from "../src/store/itemshop.js";
 import { del, get, post, startBackend } from "./helpers.js";
@@ -347,7 +348,8 @@ test("an event with no recorded days is listed only with times of its own, on ev
   assert.deepEqual(listed({ epicEventOverrides: { cashcup_solidgoldsquads1: { windows } } }).windows.map(({ startsAt, endsAt }) => ({ startsAt, endsAt })), windows);
 });
 
-test("Seasons 8 to 12: a match is entered for the first running event the player's league may play, else for the first running one", () => {
+test("Seasons 8 to 12: a match is entered for the first running event the player's league may play, else for none", () => {
+  configureLtms(() => ({})); // not the backends' above: a cup the admin moved to before the season's first day is listed first
   const start = Date.parse("2026-12-22T12:00:00Z");
   const seen = new Set();
   const opened = new Set();
@@ -359,11 +361,11 @@ test("Seasons 8 to 12: a match is entered for the first running event the player
         const running = events.filter((event) => event.playlistId === playlistId && runningWindowOf(event, now));
         const entered = (record) => enteredWindowOf("player", playlistId, build, now, null, "Fortnite", { get: () => record })?.eventId ?? null;
         const at = `${build} ${now.toISOString()} ${playlistId}`;
-        const open = running.find(({ epic }) => !epic.requireAllTokens.length) ?? running[0];
+        const open = running.find(({ epic }) => !epic.requireAllTokens.length) ?? null;
         for (const record of [null, { hype: 0, division: 0, matches: [] }]) assert.equal(entered(record), open?.id ?? null, at);
         assert.equal(entered({ hype: 9000, division: 7, matches: [] }), running[0]?.id ?? null, `${at}, Champion League`);
         if (running[0]) seen.add(running[0].id);
-        if (open !== running[0]) opened.add(`${running[0].id} ${open.id}`);
+        if (open && open !== running[0]) opened.add(`${running[0].id} ${open.id}`);
       }
     }
   }
