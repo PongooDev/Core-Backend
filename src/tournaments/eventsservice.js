@@ -307,12 +307,12 @@ export function enteredWindowOf(accountId, playlistId, build, now = new Date(), 
     const template = arenaEvents(build, { gameId }).templates.find((own) => own.eventTemplateId === divisionTemplateId(mode, rank, season));
     return template ? entered(arenaEventId(mode, season), divisionWindowId(mode, rank, season), template) : null;
   }
-  // Season 13's cups share a playlist at a time (tournaments/epicseason.js): the first the player's league may play. Earlier seasons'
-  // matches are entered for the first running one, whatever the league.
+  // A season's events share a playlist at a time (tournaments/epicseason.js: Season 12's Champion Series and Daily Duos Cup, Season
+  // 13's cups): the first the player's league may play. A player none lets in is entered for the first running one in Seasons 8 to
+  // 12, for none from 13.00.
   const { tokens } = eventsPlayerOf(accountId, gameId, build, arena);
-  const byLeague = arenaSeasonOf(build) >= 13;
-  const event = showdownEvents(build, now, store, accountId).find((own) => own.playlistId === Number(playlistId) && runningWindowOf(own, now)
-    && (!byLeague || epicSeasonEligible(own, tokens)));
+  const running = showdownEvents(build, now, store, accountId).filter((own) => own.playlistId === Number(playlistId) && runningWindowOf(own, now));
+  const event = running.find((own) => epicSeasonEligible(own, tokens)) ?? (arenaSeasonOf(build) >= 13 ? undefined : running[0]);
   return event ? entered(tournamentIdOf(event), runningWindowOf(event, now).id, templateOf(event, gameId, build)) : null;
 }
 

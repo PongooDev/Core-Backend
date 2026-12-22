@@ -347,23 +347,29 @@ test("an event with no recorded days is listed only with times of its own, on ev
   assert.deepEqual(listed({ epicEventOverrides: { cashcup_solidgoldsquads1: { windows } } }).windows.map(({ startsAt, endsAt }) => ({ startsAt, endsAt })), windows);
 });
 
-test("Seasons 8 to 12: a match is entered for the first running event of its playlist, whatever the player's league", () => {
+test("Seasons 8 to 12: a match is entered for the first running event the player's league may play, else for the first running one", () => {
   const start = Date.parse("2026-12-22T12:00:00Z");
   const seen = new Set();
+  const opened = new Set();
   for (const build of ["6058028", "6922310", "8723043", "9901083", "12905909"]) {
     for (let day = 0; day < 75; day++) {
       const now = new Date(start + day * 24 * 60 * 60 * 1000);
       const events = epicSeasonEvents(build, now, null, {});
       for (const playlistId of [58082, 58083, 58084, 58085]) {
-        const first = events.find((event) => event.playlistId === playlistId && runningWindowOf(event, now));
-        for (const arena of [{ get: () => null }, { get: () => ({ hype: 0, division: 0, matches: [] }) }, { get: () => ({ hype: 9000, division: 7, matches: [] }) }]) {
-          assert.equal(enteredWindowOf("player", playlistId, build, now, null, "Fortnite", arena)?.eventId ?? null, first?.id ?? null, `${build} ${now.toISOString()} ${playlistId}`);
-        }
-        if (first) seen.add(first.id);
+        const running = events.filter((event) => event.playlistId === playlistId && runningWindowOf(event, now));
+        const entered = (record) => enteredWindowOf("player", playlistId, build, now, null, "Fortnite", { get: () => record })?.eventId ?? null;
+        const at = `${build} ${now.toISOString()} ${playlistId}`;
+        const open = running.find(({ epic }) => !epic.requireAllTokens.length) ?? running[0];
+        for (const record of [null, { hype: 0, division: 0, matches: [] }]) assert.equal(entered(record), open?.id ?? null, at);
+        assert.equal(entered({ hype: 9000, division: 7, matches: [] }), running[0]?.id ?? null, `${at}, Champion League`);
+        if (running[0]) seen.add(running[0].id);
+        if (open !== running[0]) opened.add(`${running[0].id} ${open.id}`);
       }
     }
   }
   for (const id of ["epicgames_luxe_cup_duos", "epicgames_online_open_week5", "epicgames_s10_fncs_week1_large", "epicgames_s11_fncs_week2_large", "epicgames_s12_fncs_week1_large"]) {
     assert.ok(seen.has(id), id);
   }
+  assert.ok(opened.has("epicgames_s12_fncs_week1_large epicgames_s12_dailycup_duos"), "the Daily Duos Cup on a Champion Series day");
+  assert.ok(opened.has("epicgames_s11_fncs_week2_large epicgames_s11_hypenight_squads"), "Hype Nite on a Champion Series day");
 });
