@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { inBuild } from "../builds/context.js";
+import { currentBuild, inBuild } from "../builds/context.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, getAthenaQuest } from "../gamedata/athena.js";
 import { log } from "../log.js";
 import { seasonHistoryStart, seasonMoment } from "../store/itemshop.js";
@@ -261,7 +261,12 @@ function weeklyEntriesOf(schedule) {
   const first = given.length ? [{ ...given[given.length - 1], unlockValue: 0, bundles: given.map((entry) => entry.bundle) }] : [];
   return [...first, ...byDays.map((entry) => ({ ...entry, bundles: [entry.bundle] }))];
 }
-const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule());
+// The last week a build has finished. The paks of a season's earlier updates hold the later weeks as stand-ins: every quest reads
+// "[PH] Placeholder" and counts Athena.Quests.Blank, which nothing sends (FModel), and Epic's next update came before their day.
+// They are neither given nor listed. athena.json keeps neither the text nor the tag. 13.30 (CL-13884634): MissionBundle_S13_Week_08 to
+// _10, and with them the coins' week 8, weeks 1's and 2's again.
+const lastFinishedWeek = { 13884634: 7 };
+const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule()).slice(0, lastFinishedWeek[Number(currentBuild())]);
 // The week (0 for Week 1) a weekly schedule's bundle is, -1 for none.
 const weekOfEntry = (schedule, bundle) => weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
 export const challengeWeekCount = () => weeklyEntries().length;

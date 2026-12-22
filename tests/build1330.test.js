@@ -6,6 +6,7 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { challengeWeekCount, weekPlan } from "../src/profiles/challenges.js";
 import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { waterLevelNow } from "../src/events/floodwater.js";
 import { hitTheRoadModifiers } from "../src/events/hittheroad.js";
@@ -89,4 +90,17 @@ test("13.30's Coral Castle: Epic's text hotfix fills the paks' <CARL> in all thr
   assert.deepEqual(filled.map((line) => /Key="([0-9A-F]{32})",NativeString="<CARL>"/.exec(line)?.[1]),
     ["39CE7A06494D9992D69EBB9721BF618B", "E5E050404A42DE6CA7A8BFA5EB489455", "17D885ED4F60C1F57EC3DFA03816F6E8"]);
   for (const line of filled) assert.equal(line.match(/"CORAL CASTLE"/g).length, 15);
+});
+
+test("13.30's weeks 8 to 10, Epic's placeholders, are never given or listed; weeks 1 to 7 are, in every unlock mode", () => {
+  const plan = (build, settings = {}) => inBuild(build, () => weekPlan(at("2020-08-26T12:00:00Z"), settings));
+  assert.equal(inBuild(v1330, challengeWeekCount), 7);
+  for (const settings of [{}, { challengesAllUnlocked: true }, { challengeUnlock: { season13: { mode: "manual", manualWeeks: 10 } } },
+    { challengeUnlock: { season13: { mode: "interval", startDate: "2020-06-17", intervalDays: 1 } } }]) {
+    const { weeks, totalWeeks } = plan(v1330, settings);
+    assert.equal(totalWeeks, 7);
+    assert.deepEqual(weeks.map(({ bundle }) => bundle), [1, 2, 3, 4, 5, 6, 7].map((week) => `missionbundle_s13_week_0${week}`));
+  }
+  assert.ok(plan(v1330, { challengesAllUnlocked: true }).weeks.every(({ unlocked }) => unlocked));
+  assert.equal(inBuild(v1320, challengeWeekCount), 10, "13.20 is as it was");
 });
