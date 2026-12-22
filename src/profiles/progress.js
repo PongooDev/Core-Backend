@@ -111,8 +111,13 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
 const campaignEventCurrency = "accountresource:campaign_event_currency";
 const adventureTickets = "AccountResource:eventcurrency_adventure";
 const adventureTicketsBuild = 12493283; // 12.30's earlier CL (Core-Launcher #32), on CL-12624643's data
-const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency
-  && Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets : null);
+// From 13.20 (CL-13777676) it is Hit the Road Tickets: Hit the Road's own quests pay it there, and the Rad Llama of Epic's report of
+// 30 June 2020 costs 500 of them (events/hittheroad.js). 🟡 Yarrr's Return pays the same before Hit the Road opens.
+const roadTicketsBuild = 13777676;
+const roadTickets = "AccountResource:eventcurrency_roadtrip";
+const seasonTickets = () => (Number(currentBuild()) >= roadTicketsBuild && getItem(roadTickets) ? roadTickets
+  : Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets : null);
+const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency ? seasonTickets() : null);
 
 export function grant(session, templateId, quantity, options = {}) {
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).

@@ -12,16 +12,26 @@ import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { activeEventFlags, configureEvents, lobbySeason11, lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent } from "../src/events/events.js";
 import { waterLevelNow } from "../src/events/floodwater.js";
 import { giantWhirlpoolStates } from "../src/events/whirlpool.js";
+import { eventQuests } from "../src/events/fortnitemares.js";
+import { hitTheRoadFlag, hitTheRoadFlagServed, hitTheRoadPhase, hitTheRoadTickets } from "../src/events/hittheroad.js";
 import { ltmOn, ltms } from "../src/events/ltms.js";
+import { eventQuestLine } from "../src/events/quests.js";
+import { yarrrsReturnFlag, yarrrsReturnLandmarks } from "../src/events/yarrrsreturn.js";
 import { update1260PluginSection } from "../src/events/update1260.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaSeason, dailyWeight, getAthenaQuest } from "../src/gamedata/athena.js";
+import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin, dailyRuntimeOptions } from "../src/profiles/athena.js";
+import { grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { storefronts } from "../src/store/catalog.js";
+import { eventStoreInstanceNow } from "../src/store/eventstore.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { hitTheRoadId } from "../src/world/hittheroad.js";
+import { worldInfo } from "../src/world/theaters.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 13.20 (CL-13777676, Update v13.20, 30 June 2020), Chapter 2 Season 3.
@@ -188,5 +198,72 @@ test("13.20's saved loadouts: a deleted one leaves an empty slot, SetRandomCosme
     assert.deepEqual((await stats(older)).loadouts, [lockerId, again, third]);
   } finally {
     backend.close();
+  }
+});
+
+// Save the World on 13.20: Update v13.20's Yarrr's Return and Hit the Road.
+const withStore = (run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1320-"));
+  try {
+    return run(createProfileStore(dir));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+const amountOf = (session, templateId, profileId = "profile0") => Object.values(session.profile(profileId).profile.items)
+  .filter((item) => item.templateId.toLowerCase() === templateId.toLowerCase()).reduce((sum, { quantity }) => sum + quantity, 0);
+
+test("Yarrr's Return: its flag on 13.20 alone, the first quest at login, its landmark on the tropical island, Director Riggs on the tenth", () => withSeason13(() => {
+  assert.ok(activeEventFlags(v1320).includes(yarrrsReturnFlag));
+  assert.ok(!activeEventFlags(v1300).includes(yarrrsReturnFlag));
+  assert.deepEqual(eventCard("yarrrsReturn").ranges, [[13777676, 13777676]]);
+  inBuild(v1320, () => {
+    assert.ok(eventQuests().includes("s13_landmark_quest_a1"));
+    assert.equal([...eventQuestLine(yarrrsReturnFlag)].length, 11);
+    assert.deepEqual(getQuest("s13_gathercollect_quest_a10").rewards.map(({ templateId }) => templateId), ["Hero:hid_constructor_037_director_sr_t01"]);
+    const [{ missionGenerator, zoneTheme }] = yarrrsReturnLandmarks;
+    const info = worldInfo(at("2020-07-01T12:00:00Z"));
+    const placed = info.theaters.flatMap((theater, index) => info.missions[index].availableMissions
+      .filter((mission) => mission.missionGenerator === missionGenerator).map((mission) => theater.tiles[mission.tileIndex]));
+    assert.equal(placed.length, 4, "one in each campaign theater");
+    for (const tile of placed) {
+      assert.equal(tile.zoneTheme, zoneTheme);
+      assert.match(tile.requirements.activeQuestDefinition, /S13_Landmark_Quest_A1/i);
+    }
+  });
+  inBuild(v1300, () => assert.ok(!eventQuests().includes("s13_landmark_quest_a1")));
+}));
+
+test("Hit the Road of 2020: from 3 July 8 PM ET, a driver a week with the week's modifiers' flag, its theater, quests and Rad Llama; 2019's store stays 2019's", () => withSeason13(() => {
+  const served = (iso) => [hitTheRoadFlag, ...Array.from({ length: 10 }, (_, index) => hitTheRoadPhase(index + 1))]
+    .filter((flag) => hitTheRoadFlagServed(flag, at(iso), v1320));
+  assert.deepEqual(served("2020-07-03T23:00:00Z"), []);
+  assert.deepEqual(served("2020-07-04T01:00:00Z"), [hitTheRoadFlag, hitTheRoadPhase(1)]);
+  assert.deepEqual(served("2020-07-25T01:00:00Z"), [hitTheRoadFlag, hitTheRoadPhase(4)]);
+  assert.deepEqual(served("2020-08-01T01:00:00Z"), [hitTheRoadFlag, hitTheRoadPhase(5)]);
+  assert.ok(!activeEventFlags(v1300).includes(hitTheRoadFlag));
+}));
+
+test("Hit the Road of 2020 while it runs: theater, quests, tickets, the Rad Llama alone, no Season X store", () => {
+  // The replay stands a month in: the season started 30 days ago.
+  configureEvents({ mode: "auto", seasonStarts: { 13: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10) }, datedFlags: sanitizeDatedFlags({}) });
+  try {
+    inBuild(v1320, () => {
+      assert.ok(activeEventFlags(v1320).includes(hitTheRoadFlag));
+      const { theaters } = worldInfo(new Date());
+      assert.equal(theaters.find(({ uniqueId }) => uniqueId === hitTheRoadId).regions.length, 8);
+      assert.ok(eventQuests().includes("maydayquest_2019_lootchests"));
+      const llamas = storefronts({ items: {} }, new Date(), {}).flatMap(({ catalogEntries }) => catalogEntries).map(({ offerId }) => offerId);
+      assert.ok(llamas.includes("core_event_season10_llama"));
+      assert.ok(!llamas.includes("core_event_mayday2019_llama"));
+      assert.notEqual(eventStoreInstanceNow(), "Season10.STWSpecialEventStoreFront");
+      withStore((store) => {
+        const session = openSession(store, "roadtrip1320");
+        grant(session, "AccountResource:campaign_event_currency", 250);
+        assert.equal(amountOf(session, hitTheRoadTickets), 250);
+      });
+    });
+  } finally {
+    configureEvents(null);
   }
 });

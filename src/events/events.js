@@ -772,6 +772,7 @@ export const s10Oak = "EventFlag.S10_Oak";
 // callout (EventCalloutQuestFlag EventFlag.Mayday) and Mission_Mayday's weekly escort (EventFlag.Mayday.Quests.Phase<n>).
 export const hitTheRoad = "HitTheRoad";
 export const hitTheRoadFlag = "EventFlag.Mayday";
+export const hitTheRoad2020 = "HitTheRoad2020";
 export const hitTheRoadPhase = (phase) => `EventFlag.Mayday.Quests.Phase${phase}`;
 // Save the World's The Long Road Home (10.20, events/longroadhome.js): QuestMap2's Season10BQuestData callout and
 // Season10BQuestMap's pages (EventCalloutQuestFlag EventFlag.Season10.Phase2).
@@ -780,6 +781,9 @@ export const season10Phase2 = "EventFlag.Season10.Phase2";
 // Save the World's Timeless (10.40, events/longroadhome.js): QuestMap2's Season10CQuestData callout and Season10CQuestMap's
 // page (EventCalloutQuestFlag EventFlag.Season10.Phase3).
 export const timeless = "Timeless";
+// 13.20's Yarrr's Return (events/yarrrsreturn.js): QuestMap2's Season13AQuestData callout and Season13AQuestMap's three pages.
+export const yarrrsReturn = "YarrrsReturn";
+export const yarrrsReturnFlag = "EventFlag.YarrrTwo";
 export const season10Phase3 = "EventFlag.Season10.Phase3";
 // Save the World's The Door to Darkness (11.01, events/doortodarkness.js): QuestMap2's Season11EQuestData callout
 // (EventCalloutQuestFlag) and Season11EQuestMap's three pages (QuestEventFlag). It is the only event flag 11.01's paks add;
@@ -1189,9 +1193,9 @@ const build1261 = 13498980;
 const build1300 = 13649278;
 // 13.20 (CL-13777676, Update v13.20, 30 June 2020) keeps 13.00's flags, LobbyBG_Season11, LobbyBG_Season12_STW, BP_VideoMeshTrigger and
 // Season13_BuildABrella_Schedule, so 13.00's entries run on to it. Its one new flag is EventFlag.YarrrTwo, Save the World's Yarrr's
-// Return (QuestMap2's Season13AQuestData: s13_landmark_quest_a1 to s13_rescuesurvivors_quest_a11, Director Riggs on the tenth).
-// 🟡 It isn't served, as No Dancing isn't (below): Core has no module giving its quests or placing its landmark
-// (MissionGen_AdventureRevenge), and no source found gives its last day.
+// Return (events/yarrrsreturn.js). Hit the Road is back too (events/hittheroad.js), under a name of its own as Blockbuster is, so
+// 2019's llama, Event Store and storm alerts stay 2019's. Ventures aren't in it: its paks have their difficulty rows
+// (Theater_Phoenix_*) and level screens, but no season, quests, theater or event flag for them (Epic opened them on 27 July 2020).
 const build1320 = 13777676;
 
 const events = [
@@ -1342,6 +1346,10 @@ const events = [
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1040 })),
+  // 13.20's Hit the Road of 2020 (events/hittheroad.js), each flag from its evening of Season 13's replay, and Yarrr's Return.
+  { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1320 },
+  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1320 })),
+  { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1320 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.
   { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1040 },
   // 10.40's Timeless (events/longroadhome.js), beside them.

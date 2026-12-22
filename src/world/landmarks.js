@@ -1,4 +1,5 @@
 import { spring2019Landmarks } from "../events/spring2019.js";
+import { yarrrsReturnLandmarks } from "../events/yarrrsreturn.js";
 import { difficultyOf, missionMeets, missionObjectives, questPath } from "./quests.js";
 
 // 5.10's (CL-4240749) Canny Valley Act 1 (Core-Backend #339). Its main quests start at the first Storm Shield Defense
@@ -132,7 +133,8 @@ const landmarksByTheater = { 1: stonewoodLandmarks, 2: plankertonLandmarks, 3: l
 // world info put them isn't kept). Only a holder of the quest sees the tile, and only while the event's quest is held.
 // They never take a tile with a fixed mission: Stonewood's first zones are its story's fixed tiles (the onboarding
 // missions), so there they go in zones 3 to 5.
-const eventLandmarks = spring2019Landmarks.map((landmark) => ({ ...landmark, randomTileOnly: true }));
+// 13.20's Yarrr's Return landmark (events/yarrrsreturn.js) goes as they do.
+const eventLandmarks = [...spring2019Landmarks, ...yarrrsReturnLandmarks].map((landmark) => ({ ...landmark, randomTileOnly: true }));
 // A main theater's number (Stat.Theater.PvE0<n>), 0 for the others.
 const theaterOf = (data) => (data.runtimeInfo.theaterType === "Standard" ? Number((data.runtimeInfo.theaterTags?.gameplayTags ?? [])
   .map(({ tagName }) => /^Stat\.Theater\.PvE0(\d)$/.exec(tagName)?.[1]).find(Boolean) ?? 0) : 0);

@@ -18,6 +18,7 @@ import { frostniteEventQuests } from "./frostnite2018.js";
 import { frostnite2019EventQuests } from "./frostnite2019.js";
 import { hollyJollyRansomEventQuests } from "./hollyjollyransom.js";
 import { misfitToysEventQuests } from "./misfittoys.js";
+import { yarrrsReturnEventQuests } from "./yarrrsreturn.js";
 import { spring2019EventQuests } from "./spring2019.js";
 import { stormEventQuests } from "./storm2018.js";
 import { talesOfBeyondEventQuests } from "./talesofbeyond.js";
@@ -58,7 +59,8 @@ export const candy = "AccountResource:eventcurrency_candy";
 // events/hittheroad.js, 10.20's The Long Road Home's and 10.40's Timeless', events/longroadhome.js, 11.01's The
 // Door to Darkness', events/doortodarkness.js, 11.10's Wolfy Business', Bladey Acres' and Match Maker's,
 // events/hexsylvania2019.js, 11.20's Dungeons', events/dungeons.js, Battle Breakers', events/mythicstormking.js, and 11.30's Holly
-// Jolly Ransom's and Frostnite's, events/hollyjollyransom.js and events/frostnite2019.js, and 11.40's Misfit Toys', events/misfittoys.js).
+// Jolly Ransom's and Frostnite's, events/hollyjollyransom.js and events/frostnite2019.js, 11.40's Misfit Toys', events/misfittoys.js,
+// and 13.20's Yarrr's Return's, events/yarrrsreturn.js).
 export function eventQuests() {
   return [...(isEventActive(fortnitemares) ? fortnitemaresQuests.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
     ...winterEventQuests(), ...mutantStorms2018EventQuests(), ...springEventQuests(), ...stormEventQuests(),
@@ -66,7 +68,7 @@ export function eventQuests() {
     ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests(),
     ...birthday2019EventQuests(), ...hitTheRoadEventQuests(), ...longRoadHomeEventQuests(), ...timelessEventQuests(),
     ...doorToDarknessEventQuests(), ...hexsylvania2019EventQuests(), ...dungeonsEventQuests(), ...battleBreakersEventQuests(),
-    ...hollyJollyRansomEventQuests(), ...frostnite2019EventQuests(), ...misfitToysEventQuests()];
+    ...hollyJollyRansomEventQuests(), ...frostnite2019EventQuests(), ...misfitToysEventQuests(), ...yarrrsReturnEventQuests()];
 }
 
 // The event's collection book pages, the "Fortnitemares Items" category (CollectionCategoryTable Halloween2017): its

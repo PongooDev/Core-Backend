@@ -1,10 +1,11 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
 import { outWithBuild } from "../builds/detect.js";
-import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, hitTheRoadFlag, isEventActive, lobbySeason11, lobbySeason12, mutantStorms2018, roadTrip2018,
+import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, isEventActive, lobbySeason11, lobbySeason12, mutantStorms2018, roadTrip2018,
   spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
 import { frostnite2018StoreEnd, frostniteEventItems } from "../events/frostnite2018.js";
+import { hitTheRoad2019Active } from "../events/hittheroad.js";
 import { getItem } from "../gamedata/items.js";
 import { nextReplayOf, seasonMoment, weeklyStoreEnd } from "./itemshop.js";
 
@@ -562,7 +563,7 @@ function storeEventNow() {
   if (isEventActive(frostnite2018)) return frostnite2018;
   if (isEventActive(spring2019Phase2)) return spring2019;
   if (Number(currentBuild()) >= season9StoreBuild && isEventActive(talesOfBeyond)) return talesOfBeyond;
-  if (isEventActive(hitTheRoadFlag)) return hitTheRoad;
+  if (hitTheRoad2019Active()) return hitTheRoad;
   if (Number(currentBuild()) >= season12StoreBuild && isEventActive(lobbySeason12)) return lobbySeason12;
   if (isEventActive(lobbySeason11)) return lobbySeason11;
   return null;

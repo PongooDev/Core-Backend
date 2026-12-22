@@ -1,12 +1,13 @@
+import { currentBuild } from "../builds/context.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { findQuestItem } from "../profiles/quests.js";
 import { grant } from "../profiles/progress.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
-import { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase, isEventActive, scheduleEventFlags } from "./events.js";
+import { hitTheRoad, hitTheRoad2020, hitTheRoadFlag, hitTheRoadPhase, isEventActive, scheduleEventFlags } from "./events.js";
 import { removeQuests } from "./quests.js";
 
-export { hitTheRoad, hitTheRoadFlag, hitTheRoadPhase };
+export { hitTheRoad, hitTheRoad2020, hitTheRoadFlag, hitTheRoadPhase };
 
 // Save the World's Hit the Road (10.00: Update v10.00, CL-7658179, 1 August 2019, and CL-7704164, which both play on;
 // 10.10, CL-7955722; 10.20, CL-8456527; 10.30, CL-8569414; 10.31, CL-8723043; 10.40, CL-9380822; PongooDev/CoreV2#773), Season X's event, code name Mayday. Update v10.00: "Grab three other players
@@ -50,17 +51,36 @@ export const radLlamaBuild = 8456527;
 export const hitTheRoadWeeks = Array.from({ length: 10 }, (_, index) => ({
   phase: index + 1, flag: hitTheRoadPhase(index + 1), from: Date.UTC(2019, 7, 1 + 7 * index) }));
 
-// The week Season X's replay stands in now. Reading the clock never starts the replay (as Spring 2019's chapters).
-export function hitTheRoadWeekNow(now = new Date()) {
-  const moment = withoutSeasonStartRecording(() => seasonMoment(now, null, 10)).getTime();
-  return [...hitTheRoadWeeks].reverse().find(({ from }) => moment >= from) ?? hitTheRoadWeeks[0];
+// Hit the Road of 2020 (13.20, CL-13777676). Epic's Homebase Status Report of 30 June 2020: it "returns with weekly modifiers", one
+// for each driver's first week and two stacked in the second rotation. The build keys them on the same week flags:
+// Mission_Mayday's MaydayCharacterModifierData has a row per EventFlag.Mayday.Quests.Phase<n> (Phase1 GM_Player_ShieldBuff ...
+// Phase10 five of them), read with IsEventFlagActive by the match server and the mission's details, so serving the flags is the
+// backend's whole part. The weeks are the reports' (30 June, 21 July): Quinn from 3 July, 8 PM ET, Crackshot from the 10th, Penny the
+// 17th, Cloaked Star the 24th, Quinn again the 31st, so a week each in 2019's order. 🟡 The ninth and tenth fall after Season 13's
+// replay (27 August). Not served before 3 July on the replay.
+export const hitTheRoad2020Build = 13777676;
+export const hitTheRoadWeeks2020 = Array.from({ length: 10 }, (_, index) => ({
+  phase: index + 1, flag: hitTheRoadPhase(index + 1), from: Date.UTC(2020, 6, 4 + 7 * index) }));
+const isRun2020 = (changelist) => Number(changelist) >= hitTheRoad2020Build;
+
+// Whether the requesting build runs 2019's Hit the Road (its llama, Event Store and storm alerts weren't 2020's).
+export const hitTheRoad2019Active = () => !isRun2020(currentBuild()) && isEventActive(hitTheRoadFlag);
+
+// The week the season's replay (Season X's, on 13.20 Season 13's) stands in now, the first before it starts. Reading the clock never
+// starts the replay (as Spring 2019's chapters).
+const replayMoment = (now, changelist) => withoutSeasonStartRecording(() => seasonMoment(now, null, isRun2020(changelist) ? 13 : 10)).getTime();
+export function hitTheRoadWeekNow(now = new Date(), changelist = currentBuild()) {
+  const weeks = isRun2020(changelist) ? hitTheRoadWeeks2020 : hitTheRoadWeeks;
+  const moment = replayMoment(now, changelist);
+  return [...weeks].reverse().find(({ from }) => moment >= from) ?? weeks[0];
 }
 
 // Whether one of the events.js rows of Hit the Road is served now: each phase in its week, the others (EventFlag.Mayday and
 // the alerts' flags) all along.
-export const hitTheRoadFlagServed = (flag, now = new Date()) => !hitTheRoadWeeks.some((week) => week.flag === flag)
-  || hitTheRoadWeekNow(now).flag === flag;
-scheduleEventFlags(hitTheRoad, (flag) => hitTheRoadFlagServed(flag));
+export const hitTheRoadFlagServed = (flag, now = new Date(), changelist = currentBuild()) =>
+  !(isRun2020(changelist) && replayMoment(now, changelist) < hitTheRoadWeeks2020[0].from)
+  && (!hitTheRoadWeeks.some((week) => week.flag === flag) || hitTheRoadWeekNow(now, changelist).flag === flag);
+for (const name of [hitTheRoad, hitTheRoad2020]) scheduleEventFlags(name, (flag, changelist) => hitTheRoadFlagServed(flag, new Date(), changelist));
 
 // The event's quests, given at quest login while it runs (the wiki's "General Quests ... available until the end of the
 // Season"): the daily "Hit the Road" (maydayquest_2019_daily_complete, refreshHitTheRoadDaily), "Ultimate Guide" (every

@@ -21,7 +21,8 @@ import { misfitToysQuests, season11WinterFest3 } from "./misfittoys.js";
 import { bladeyAcresQuests, matchMakerQuests, season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingDaily, stormKingLandmark,
   wolfyBusinessQuests } from "./hexsylvania2019.js";
 import { longRoadHomeQuests, season10Phase2, season10Phase3, timelessQuests } from "./longroadhome.js";
-import { hitTheRoadDaily, hitTheRoadFlag, hitTheRoadPhase, hitTheRoadQuests, hitTheRoadWeeklyQuests } from "./hittheroad.js";
+import { yarrrsReturnFlag, yarrrsReturnQuests } from "./yarrrsreturn.js";
+import { hitTheRoad, hitTheRoad2020, hitTheRoadDaily, hitTheRoadFlag, hitTheRoadPhase, hitTheRoadQuests, hitTheRoadWeeklyQuests } from "./hittheroad.js";
 import { wargames, wargamesLineQuests } from "./wargames.js";
 import { winterQuests } from "./winter2017.js";
 
@@ -62,14 +63,14 @@ const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }
   { flag: frostnite2018, starting: frostniteLineQuests }, { flag: spring2019Phase1, starting: loveStormQuests },
   { flag: spring2019Phase2, starting: yarrrQuests }, { flag: wargames, starting: wargamesLineQuests() },
   { flag: season9Phase1, starting: talesOfBeyondQuests }, { flag: season9Phase2, starting: stellarHorizonQuests },
-  { flag: hitTheRoadFlag, starting: [...hitTheRoadQuests, hitTheRoadDaily] },
-  ...hitTheRoadWeeklyQuests.map(({ phase, questId }) => ({ flag: hitTheRoadPhase(phase), starting: [questId] })),
+  { flag: hitTheRoadFlag, starting: [...hitTheRoadQuests, hitTheRoadDaily], runs: [hitTheRoad, hitTheRoad2020] },
+  ...hitTheRoadWeeklyQuests.map(({ phase, questId }) => ({ flag: hitTheRoadPhase(phase), starting: [questId], runs: [hitTheRoad, hitTheRoad2020] })),
   { flag: season10Phase2, starting: longRoadHomeQuests }, { flag: season10Phase3, starting: timelessQuests },
   { flag: season11Fortnitemares1, starting: doorToDarknessQuests }, { flag: season11Fortnitemares2, starting: wolfyBusinessQuests },
   { flag: season11Fortnitemares3, starting: bladeyAcresQuests }, { flag: season11Fortnitemares4, starting: matchMakerQuests },
   { flag: stormKingLandmark, starting: [stormKingDaily] }, { flag: dungeonsFlag, starting: [...dungeonsQuests, ...dungeonsDailies] },
   { flag: season11WinterFest1, starting: hollyJollyRansomQuests }, { flag: frostnite2019, starting: frostnite2019LineQuests },
-  { flag: season11WinterFest3, starting: misfitToysQuests }];
+  { flag: season11WinterFest3, starting: misfitToysQuests }, { flag: yarrrsReturnFlag, starting: yarrrsReturnQuests }];
 
 const questRewards = (quest) => [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? []), ...(quest?.selectableRewards ?? []).flat()]
   .filter((reward) => reward.templateId.toLowerCase().startsWith("quest:"))
@@ -154,7 +155,7 @@ export function removeEndedEventQuests(session) {
 // sent), so progress in the current run is kept from then on, on every build of the run (6.21 is 6.20's run). An
 // event's first run removes nothing, and an earlier run's build played after a later one leaves the quests as they are.
 // The note is saved with the removals (a profile with no quest of the line has nothing to lose, and is checked again).
-// A line whose event came back under a name of its own (12.40's Blockbuster) lists every name's runs (runs).
+// A line whose event came back under a name of its own (12.40's Blockbuster, 13.20's Hit the Road) lists every name's runs (runs).
 function lineRuns(line) {
   if (!line.runs) return { runs: eventRuns(line.flag), run: eventRunOf(line.flag) };
   const runs = line.runs.flatMap((name) => eventRuns(name)).sort((a, b) => a.firstBuild - b.firstBuild);

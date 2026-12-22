@@ -17,7 +17,7 @@ import { fortnitemaresLlama2019, fortnitemaresLlama2019Price, hexsylvania2019 } 
 import { frostnite2019 } from "../events/frostnite2019.js";
 import { hollyJollyRansom, winterLlama2019, winterLlama2019Price } from "../events/hollyjollyransom.js";
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
-import { hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
+import { hitTheRoad2020Build, hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
 import { adventureTickets, dungeons2020, persistentPirateLlama, persistentPirateLlamaBuild, persistentPirateLlamaPrice } from "../events/dungeons.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
@@ -198,8 +198,9 @@ const eventOffers = [
   // 10.00's Hit the Road (events/hittheroad.js): "Legendary Troll Stash Event Llama is available. Cost: 1000 Hit the Road
   // Tickets" (Update v10.00).
   { offerId: "core_event_mayday2019_llama", templateId: trollStashEventLlama, title: "Legendary Troll Stash Llama",
-    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: trollStashEventLlamaPrice, always: true, event: hitTheRoadFlag },
-  // 10.20's Rad Llama (events/hittheroad.js), beside it; 10.10's data has its pack only as a placeholder.
+    currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: trollStashEventLlamaPrice, always: true, event: hitTheRoadFlag, beforeBuild: hitTheRoad2020Build },
+  // 10.20's Rad Llama (events/hittheroad.js), beside it; 10.10's data has its pack only as a placeholder. 13.20's Hit the Road
+  // sells it alone: Epic's report of 30 June 2020 brings it back for 500 Hit the Road Tickets "next week" (🟡 from the event's first day).
   { offerId: "core_event_season10_llama", templateId: radLlama, title: "Rad Llama",
     currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: radLlamaPrice, always: true, event: hitTheRoadFlag, fromBuild: radLlamaBuild },
   // 11.00's Wild West Llama (events/doortodarkness.js), on 11.01 too.
@@ -218,7 +219,7 @@ const eventOffers = [
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,
 // but not one a later llama of the same event on sale replaces.
-const onSaleAlone = (offer) => !offer.event || (!(Number(currentBuild()) < (offer.fromBuild ?? 0))
+const onSaleAlone = (offer) => !offer.event || (!(Number(currentBuild()) < (offer.fromBuild ?? 0)) && !(Number(currentBuild()) >= offer.beforeBuild)
   && [offer.event].flat().some((event) => isEventActive(event)) && Boolean(getCardPack(offer.templateId)));
 const onSale = (offer) => onSaleAlone(offer) && !eventOffers.some((other) => other.replaces === offer.offerId && onSaleAlone(other));
 
