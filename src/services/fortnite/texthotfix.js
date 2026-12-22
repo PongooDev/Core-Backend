@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const languages = ["ar", "de", "en", "es", "es-419", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant"];
-// Coral Castle, which rises at the flood's last level (WL0, 1 August 2020; events/floodwater.js), is "<CARL>" in 13.00's and 13.20's
+// Coral Castle, which rises at the flood's last level (WL0, 1 August 2020; events/floodwater.js), is "<CARL>" in 13.00's to 13.30's
 // paks, the one such placeholder among the map's names (FModel). In capitals, as the others are ("THE FORTILLA"). The map volume's name
 // (Apollo_LocationVolumes: the map and the arrival), the foundations' MapLocationText (Apollo_POI_Foundations), and the challenge map's
 // entry (QuestIndicatorData, whose key is the build's own). 🟡 English in every language: no build at hand has Epic's translations.
@@ -30,7 +30,8 @@ const texts = {
   // 11.31) and the Galileo cosmetics ("Set_01_<letter>A/B", still placeholders in 11.31). 11.31's "…" is written "...".
   10708866: JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "texthotfix10708866.json"), "utf8")),
   13649278: coralCastle("7760D95D4C562484D4A473AF738A36FC"),
-  13777676: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8")
+  13777676: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8"),
+  13884634: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8")
 };
 const textsOf = (build) => texts[Number(build)] ?? [];
 

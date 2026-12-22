@@ -15,6 +15,7 @@ import { update1260PluginSection } from "../src/events/update1260.js";
 import { giantWhirlpoolStates } from "../src/events/whirlpool.js";
 import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 
 // Fortnite 13.30 (CL-13884634, Update v13.30, 21 July 2020), Chapter 2 Season 3.
@@ -79,4 +80,13 @@ test("13.30's second Summer Splash wave: Payback!, One Shot and Catch!, one at a
   assert.equal(Object.keys(held).length, 83);
   assert.deepEqual([held.Playlist_Respawn_Squads, buildPlaylists[v1320].Playlist_Respawn_Squads], [[283, 40, 4, 4], [283, 48, 4, 4]]);
   for (const name of ["Playlist_Vamp_Squad", "Playlist_Close_Squad", "Playlist_Tank_Squads"]) assert.ok(!(name in held), name);
+});
+
+test("13.30's Coral Castle: Epic's text hotfix fills the paks' <CARL> in all three places, in every language", () => {
+  const lines = textHotfixSection(v1330).split("\r\n");
+  assert.equal(lines[0], "[/Script/FortniteGame.FortTextHotfixConfig]");
+  const filled = lines.filter((line) => line.startsWith("+TextReplacements="));
+  assert.deepEqual(filled.map((line) => /Key="([0-9A-F]{32})",NativeString="<CARL>"/.exec(line)?.[1]),
+    ["39CE7A06494D9992D69EBB9721BF618B", "E5E050404A42DE6CA7A8BFA5EB489455", "17D885ED4F60C1F57EC3DFA03816F6E8"]);
+  for (const line of filled) assert.equal(line.match(/"CORAL CASTLE"/g).length, 15);
 });
