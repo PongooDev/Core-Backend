@@ -76,7 +76,9 @@ const templates = {
   // won't save the profile while bPlayerIsNew is set; InitializeTheater clears it on the player's first zone.
   theater0: () => ({
     player_loadout: { bPlayerIsNew: true, pinnedSchematicInstances: [], zonesCompleted: 0 }
-  })
+  }),
+  // The Ventures backpack (13.30, events/ventures.js).
+  theater2: () => templates.theater0()
 };
 
 export function defaultStats(profileId) {

@@ -22,6 +22,7 @@ import { bladeyAcresQuests, matchMakerQuests, season11Fortnitemares2, season11Fo
   wolfyBusinessQuests } from "./hexsylvania2019.js";
 import { longRoadHomeQuests, season10Phase2, season10Phase3, timelessQuests } from "./longroadhome.js";
 import { yarrrsReturnFlag, yarrrsReturnQuests } from "./yarrrsreturn.js";
+import { venturesFlag, venturesQuests } from "./ventures.js";
 import { hitTheRoad, hitTheRoad2020, hitTheRoadDaily, hitTheRoadFlag, hitTheRoadPhase, hitTheRoadQuests, hitTheRoadWeeklyQuests } from "./hittheroad.js";
 import { wargames, wargamesLineQuests } from "./wargames.js";
 import { winterQuests } from "./winter2017.js";
@@ -70,7 +71,8 @@ const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }
   { flag: season11Fortnitemares3, starting: bladeyAcresQuests }, { flag: season11Fortnitemares4, starting: matchMakerQuests },
   { flag: stormKingLandmark, starting: [stormKingDaily] }, { flag: dungeonsFlag, starting: [...dungeonsQuests, ...dungeonsDailies] },
   { flag: season11WinterFest1, starting: hollyJollyRansomQuests }, { flag: frostnite2019, starting: frostnite2019LineQuests },
-  { flag: season11WinterFest3, starting: misfitToysQuests }, { flag: yarrrsReturnFlag, starting: yarrrsReturnQuests }];
+  { flag: season11WinterFest3, starting: misfitToysQuests }, { flag: yarrrsReturnFlag, starting: yarrrsReturnQuests },
+  { flag: venturesFlag, starting: venturesQuests }];
 
 const questRewards = (quest) => [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? []), ...(quest?.selectableRewards ?? []).flat()]
   .filter((reward) => reward.templateId.toLowerCase().startsWith("quest:"))

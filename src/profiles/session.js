@@ -49,6 +49,9 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
   return {
     accountId,
 
+    // Notifications a grant has for the account's own client, sent with this command's response (13.30's venture levels).
+    notices: [],
+
     // The host's profile settings (profiles/store.js).
     settings: profiles.settings ?? {},
 

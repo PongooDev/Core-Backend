@@ -47,7 +47,8 @@ test("13.30 carries 13.20's season, flags, flood, whirlpool, intro, Loot Sharks,
   assert.equal(releasedOn(v1330), Date.UTC(2020, 6, 21));
   assert.equal(seasonName(13), "Chapter 2 Season 3 (13.00 – 13.30)");
   withSeason13(() => {
-    assert.deepEqual(activeEventFlags(v1330), activeEventFlags(v1320));
+    // Ventures' season is 13.30's own (events/ventures.js).
+    assert.deepEqual(activeEventFlags(v1330), [...activeEventFlags(v1320), "EventFlag.Phoenix.RoadTrip"]);
     for (const iso of ["2020-06-20T12:00:00Z", "2020-07-05T12:00:00Z", "2020-07-21T12:00:00Z", "2020-07-26T12:00:00Z", "2020-07-31T12:00:00Z", "2020-08-20T12:00:00Z"]) {
       assert.equal(waterLevelNow(at(iso), v1330), waterLevelNow(at(iso), v1320), iso);
       assert.deepEqual(giantWhirlpoolStates(at(iso), v1330), giantWhirlpoolStates(at(iso), v1320), iso);

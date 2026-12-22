@@ -782,6 +782,9 @@ export const season10Phase2 = "EventFlag.Season10.Phase2";
 // page (EventCalloutQuestFlag EventFlag.Season10.Phase3).
 export const timeless = "Timeless";
 // 13.20's Yarrr's Return (events/yarrrsreturn.js): QuestMap2's Season13AQuestData callout and Season13AQuestMap's three pages.
+// 13.30's Ventures and their first season, Blasted Badlands (events/ventures.js).
+export const ventures = "Ventures";
+export const venturesFlag = "EventFlag.Phoenix.RoadTrip";
 export const yarrrsReturn = "YarrrsReturn";
 export const yarrrsReturnFlag = "EventFlag.YarrrTwo";
 export const season10Phase3 = "EventFlag.Season10.Phase3";
@@ -1354,6 +1357,7 @@ const events = [
   { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1330 },
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1330 })),
   { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1330 },
+  { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1330 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.
   { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1040 },
   // 10.40's Timeless (events/longroadhome.js), beside them.

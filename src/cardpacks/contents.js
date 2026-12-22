@@ -3,6 +3,7 @@ import { currentBuild } from "../builds/context.js";
 import { bookData } from "../collectionbook/pages.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getCardPack } from "../gamedata/items.js";
+import { ventureXpOfPack } from "../profiles/ventures.js";
 import { halloweenPool, hasItem, isKnownKind, namedSchematics, pool, rarities, stormZonePool, vindertechSchematics } from "./pools.js";
 
 // What a card pack holds. Epic decided pack contents on its servers and no loot table for them ships with the client,
@@ -149,6 +150,8 @@ function zoneReward(group, templateId, info) {
   // The coins of a dungeon (ZCP_Starlight_Coins1_T01 to 25, "Gold"): the badges that give them are named "12 Gold" to "300 Gold".
   match = group.match(/^zcp_starlight_coins(\d+)_t01$/);
   if (match) return resource("AccountResource:eventcurrency_scaling", 12 * Number(match[1]));
+  // 13.30's "Seasonal XP" (ZCP_PhoenixXP_T01 to T25, a Venture mission's: world/ventures.js).
+  if (group === "zcp_phoenixxp") return resource("AccountResource:phoenixxp", ventureXpOfPack(Number(/_t(\d\d)$/.exec(templateId.toLowerCase())?.[1] ?? 1)));
   if (group === "zcp_mayday") {
     const tier = Math.min(Math.max(Number(/_t(\d\d)$/.exec(templateId.toLowerCase())?.[1] ?? info.lootTier ?? 1) || 1, 1), 8);
     return [...resource("AccountResource:eventcurrency_roadtrip", 50 * tier), ...resource("AccountResource:eventcurrency_scaling", 50 * tier),

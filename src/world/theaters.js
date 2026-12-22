@@ -23,6 +23,7 @@ import { drawCannyValleyAct1, drawCannyValleyAct2 } from "./cannyvalley.js";
 import { frostniteReward, frostniteTheater, isFrostnite } from "./frostnite.js";
 import { hitTheRoadReward, hitTheRoadTheater, isHitTheRoad } from "./hittheroad.js";
 import { hitTheRoad2019Active, hitTheRoadTickets } from "../events/hittheroad.js";
+import { isVentures, ventureAlertCategory, ventureAlertRewards, ventureMegaAlert, ventureRewards, venturesTheater } from "./ventures.js";
 import { placeLandmarks } from "./landmarks.js";
 import { linkedQuests, questPath } from "./quests.js";
 import { isSurvival, survivalAlertGenerators, survivalReward, survivalTheater } from "./survival.js";
@@ -206,6 +207,8 @@ function missionRewards(seed, tierGroupName, theaterId, rowName, soloTierGroup =
   // A Hit the Road mission's (10.00, world/hittheroad.js): its zone's Hit the Road Rewards pack.
   const hitTheRoadPack = isHitTheRoad(theaterId) && hitTheRoadReward(tierGroupName);
   if (hitTheRoadPack) items.push(hitTheRoadPack);
+  // A Venture mission's (13.30, world/ventures.js): its tier's Seasonal XP pack and one more.
+  if (isVentures(theaterId)) items.push(...ventureRewards(seed, rowName));
   // A dungeon's (11.20, world/dungeons.js): its power level's Dungeon Rewards pack.
   const dungeonPack = isDungeons(theaterId) && dungeonsReward(tierGroupName);
   if (dungeonPack) items.push(dungeonPack);
@@ -595,6 +598,8 @@ const alertRewards = {
     // 4.2's perk resources (#272, perkRewardPool).
     ...miniBossPerkPack(zoneOfRow(row), seed, missionTierOf(zoneOfRow(row), mission))
   ]),
+  // 13.30's Venture alerts (world/ventures.js).
+  MissionAlert_Phoenix: (row, mission) => ventureAlertRewards(mission.missionDifficultyInfo.rowName, row.category),
   // 5.40's Mega Alerts (#317, megaAlertItems).
   MissionAlert_MegaAlert: (row, mission, seed) => megaAlertItems(zoneOfRow(row), mission, seed)
 };
@@ -804,6 +809,24 @@ function spreadStorm(data, missions, storm, dayStart, now, taken, availableUntil
   return { spreads, refreshAt: undefined };
 }
 
+// 13.30's Ventures (world/ventures.js): an alert on one of each zone's solo missions and a Mega Alert on each group mission.
+function ventureAlerts(data, missions, day, availableUntil) {
+  const alert = (mission, category, seed) => {
+    const row = alertFor(data, mission, category);
+    return row ? [alertOn(mission, row, category, seed, availableUntil)] : [];
+  };
+  return data.regions.flatMap((region, index) => {
+    const seed = `${data.uniqueId}:${day}:alert:${index}`;
+    const here = missions.filter(({ tileIndex }) => region.tileIndices.includes(tileIndex));
+    const [solo] = shuffled(here.filter(({ missionGenerator }) => !isGroupMission(missionGenerator)).map(({ missionGuid: guid }) => guid), seed)
+      .map((guid) => here.find((mission) => mission.missionGuid === guid));
+    return [
+      ...(solo ? alert(solo, ventureAlertCategory(getDifficulty(solo.missionDifficultyInfo.rowName)?.difficulty ?? 1, seed), seed) : []),
+      ...here.filter(({ missionGenerator }) => isGroupMission(missionGenerator)).flatMap((mission) => alert(mission, ventureMegaAlert, `${seed}:group`))
+    ];
+  });
+}
+
 // Core's placement (the client's theater info would say how many, and none ships): each region gets one alert of each
 // category the theater has, on missions whose tile can carry one and whose difficulty has a row of that category, one
 // alert a mission. A main theater's are a general one (MissionAlert_1-4) and a storm one (StormLowCategory), and while
@@ -816,6 +839,7 @@ function spreadStorm(data, missions, storm, dayStart, now, taken, availableUntil
 // (P_StormAffected) and its timer (Core-Backend #91). Without a name every alert was General.
 // Returns the alerts and when the theater's alerts next change (a storm's next spread, else the day's end).
 function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
+  if (isVentures(data.uniqueId)) return { alerts: ventureAlerts(data, missions, day, availableUntil), nextRefresh: availableUntil };
   const stormsMiniBosses = miniBossesStay();
   const passive = isEventActive(passiveMiniBosses);
   const categories = isHexsylvania(data.uniqueId) ? ["HalloweenCategory"]
@@ -939,7 +963,7 @@ function rollWorldInfo(now) {
   const dayStart = new Date(`${day}T00:00:00.000Z`);
   const availableUntil = `${day}T23:59:59.999Z`;
   const theaters = [...layout().theaters, ...[hauntedHotelTheater() ?? hexsylvania(), survivalTheater(), hordeTheater(now), hordeWeeklyTheater(now), frostniteTheater(now),
-    hitTheRoadTheater(now), stormKingTheater(), dungeonsTheater(), crackshotTheater()].filter(Boolean)];
+    hitTheRoadTheater(now), stormKingTheater(), dungeonsTheater(), crackshotTheater(), venturesTheater(now)].filter(Boolean)];
   const missions = theaters.map((theater) => rollMissions(theater, day, availableUntil));
   const alerts = theaters.map((theater, index) => rollAlerts(theater, missions[index], day, dayStart, now, availableUntil));
   return {

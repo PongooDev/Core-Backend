@@ -1,0 +1,92 @@
+import { isEventActive } from "../events/events.js";
+import { venturesEventQuests, venturesTheaterProfile } from "../events/ventures.js";
+import { getItem } from "../gamedata/items.js";
+import { perBuild } from "../gamedata/read.js";
+import { log } from "../log.js";
+import { findItem, grantItem, lootEntry } from "./items.js";
+
+// A Venture season's level track (13.30, events/ventures.js). The level isn't kept anywhere: the client works it out of the
+// account's AccountResource:PhoenixXP (UGameDataSTW::ComputeCurrentPhoenixLevel, 0x2A25760) on PhoenixLevelRewardsTable, whose
+// TotalRequiredXP is the season's whole XP up to the level. What a level pays is the row's visible and hidden rewards: the hidden
+// ones hold the Stat:<fort>_phoenix and _team_phoenix items that are the player's power in a Venture zone. Past the last level every
+// PostMaxPhoenixLevelXpRequired XP pays the next of PostMaxPhoenixLevelRewardsTable's ten rows, over and over.
+// gamedata/ventures.json has those tables by season (13.30's paks).
+const xpItem = "AccountResource:phoenixxp";
+const rewardItem = "accountresource:phoenixxp_reward";
+const seasons = perBuild((read) => read("ventures", {}));
+const currentSeason = () => Object.entries(seasons()).map(([name, season]) => ({ name, ...season })).find(({ flag }) => isEventActive(flag));
+
+export const isVentureXp = (templateId) => [xpItem.toLowerCase(), rewardItem].includes(String(templateId).toLowerCase()) && Boolean(getItem(xpItem));
+
+const heldXp = (profile) => profile.items[findItem(profile, xpItem)]?.quantity ?? 0;
+
+export function ventureLevelOf(season, xp) {
+  const max = season.levels[season.levels.length - 1];
+  if (xp >= max.totalRequiredXp) return max.level + Math.floor((xp - max.totalRequiredXp) / season.postMaxXpRequired);
+  return season.levels.filter(({ totalRequiredXp }) => xp >= totalRequiredXp).length;
+}
+
+function rewardsAt(season, level) {
+  const row = season.levels[level - 1];
+  if (row) return { shown: row.rewards, hidden: row.hiddenRewards };
+  return { shown: season.postMax[(level - season.levels.length - 1) % season.postMax.length], hidden: [] };
+}
+
+// The XP one of a mission's Seasonal XP packs holds (ZCP_PhoenixXP_T<nn>; its loot table is Epic's server's, so 🟡 Core's): a 24th
+// of the XP between the two levels its difficulty is for, 2n - 1 and 2n. A won mission pays the pack once a level of its chest,
+// four as a rule, so a level takes about six missions without its alerts and quests.
+export function ventureXpOfPack(tier) {
+  const levels = (currentSeason() ?? Object.values(seasons())[0])?.levels;
+  if (!levels) return 0;
+  const from = levels[Math.min(2 * tier - 2, levels.length - 2)];
+  const to = levels[Math.min(2 * tier - 1, levels.length - 1)];
+  return Math.max(10, Math.round((to.totalRequiredXp - from.totalRequiredXp) / 24 / 5) * 5);
+}
+
+// Venture XP, whichever of its two items a reward names (PhoenixXP_Reward is what the quests pay), with the levels it reaches.
+// grant is progress.js's. Each level is told to the client as FFortPhoenixLevelUpNotification {level, loot} ("phoenixLevelUp",
+// AFortPlayerControllerFrontEnd 0x2B52CD0).
+export function grantVentureXp(session, quantity, options, grant) {
+  const season = currentSeason();
+  if (!season) {
+    log("Items", `${session.accountId} wasn't given ${quantity} Venture XP: no Venture season runs`);
+    return [];
+  }
+  const tracker = session.profile("profile0");
+  const before = ventureLevelOf(season, heldXp(tracker.profile));
+  const granted = grantItem(session, xpItem, quantity, options);
+  const after = ventureLevelOf(season, heldXp(tracker.profile));
+  for (let level = before + 1; level <= after; level++) {
+    const { shown, hidden } = rewardsAt(season, level);
+    const give = (rewards) => rewards.flatMap((reward) => grant(session, reward.templateId, reward.quantity, { packSource: "LevelUp" }));
+    const items = give(shown);
+    give(hidden);
+    session.notices.push({ type: "phoenixLevelUp", primary: false, level, loot: { tierGroupName: "", items: items.map(lootEntry) } });
+    log("Items", `${session.accountId} reached venture level ${level}`);
+  }
+  return granted;
+}
+
+// A season's start for the account, at its quest login: "Venture levels and backpack inventory reset at the start of each season".
+// The account notes the season it plays (coreVentureSeason, Core's, never sent); another one takes the last one's XP, power and
+// backpack (theater2). An earlier build, or one without a season, leaves them. Then the season's first quests.
+export function settleVentures(session, grant) {
+  const season = currentSeason();
+  if (!season) return;
+  const tracker = session.profile("profile0");
+  const { profile } = tracker;
+  if (profile.coreVentureSeason !== season.name) {
+    if (profile.coreVentureSeason) {
+      const ended = Object.entries(profile.items).filter(([, { templateId }]) => templateId.toLowerCase() === xpItem.toLowerCase() || /^stat:\w+_phoenix$/i.test(templateId));
+      for (const [itemId] of ended) tracker.removeItem(itemId);
+      if (session.hasProfile(venturesTheaterProfile)) {
+        const theater = session.profile(venturesTheaterProfile);
+        for (const itemId of Object.keys(theater.profile.items)) theater.removeItem(itemId);
+      }
+      log("Items", `${session.accountId}: venture season ${profile.coreVentureSeason} is over, ${season.name} starts at level 1`);
+    }
+    profile.coreVentureSeason = season.name;
+    tracker.noted = true;
+  }
+  for (const questId of venturesEventQuests(profile)) grant(session, `Quest:${questId}`, 1);
+}

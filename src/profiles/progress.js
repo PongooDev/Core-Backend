@@ -12,6 +12,7 @@ import { expandStormShield } from "./outposts.js";
 import { grantQuest, isDone, questIdOf } from "./quests.js";
 import { changesResearch, updatingCollectors } from "../research/collector.js";
 import { stwCosmeticReward } from "./stwpickaxes.js";
+import { grantVentureXp, isVentureXp } from "./ventures.js";
 
 const typeOf = (templateId) => templateId.split(":")[0].toLowerCase();
 const sameId = (a, b) => a.toLowerCase() === b.toLowerCase();
@@ -129,6 +130,8 @@ const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === ca
 export function grant(session, templateId, quantity, options = {}) {
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).
   templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? swapCurrencyOf(session, templateId, quantity) ?? templateId;
+  // 13.30's Venture XP pays the venture levels it reaches (profiles/ventures.js).
+  if (isVentureXp(templateId)) return grantVentureXp(session, quantity, options, grant);
   // From 10.20 a Battle Royale cosmetic reward goes to the athena profile (profiles/stwpickaxes.js).
   const cosmetic = stwCosmeticReward(session, templateId);
   if (cosmetic) return cosmetic;

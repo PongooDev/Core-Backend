@@ -15,6 +15,7 @@ import { grant, refreshHeldItems, revertHeldProgress } from "../../../profiles/p
 import { settleQuestLine } from "../../../profiles/questline.js";
 import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
 import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
+import { settleVentures } from "../../../profiles/ventures.js";
 import { eventFlagsNotification } from "./RequestEventFlags.js";
 
 // The client may send this several times a session and logs out after 5 failed retries, so it must always succeed.
@@ -50,6 +51,8 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     for (const questId of [...startingQuests(), ...eventQuests()]) grant(session, `Quest:${questId}`, 1);
     for (const questId of eventQuestsToRestore(session.profile("profile0").profile)) grant(session, `Quest:${questId}`, 1);
     settleQuestLine(session);
+    // 13.30's Ventures: a season's start and its first quests (profiles/ventures.js), once the settled quest line has its unlock.
+    settleVentures(session, grant);
     // 6.20's Fortnitemares: a founder's two heroes (events/fortnitemares2018.js).
     settleFounderHeroes2018(session, grant);
     refreshDailyQuests(session);

@@ -40,10 +40,23 @@ const megaAlertRows = (world) => {
     modifierTierGroup: `MegaAlert.ZoneMods_${zone}`, name: `MissionAlert_${megaAlertCategory}_0${index + 1}`, onlyUsedForSpreading: false,
     requiredEventFlag: "", spreadRowName: "", zoneThemes: [] }));
 };
+// 13.30's Venture alerts (world/ventures.js). The build has their categories (MissionAlertCategories Storm_Phoenix_* and
+// MegaAlertCategory_Phoenix, in 13.00's paks already) and no build ships MissionAlerts rows of them, so the rows are Core's (🟡): the
+// element's zone modifier, the Mini-Boss one or the zone's storm mutations, and for a Mega Alert all three.
+const ventureAlertRows = (world) => {
+  const has = (category) => world.missionAlertCategories?.[category] && !(world.missionAlerts ?? []).some((row) => row.category === category);
+  const row = (category, modifierTierGroup, minimumDifficulty = 1, maximumDifficulty = 50) => ({
+    category, lootTier: 0, lootTierGroup: "MissionAlert_Phoenix", maximumDifficulty, minimumDifficulty, missionGenerator: "", modifierTierGroup,
+    name: `MissionAlert_${category}_${minimumDifficulty}`, onlyUsedForSpreading: false, requiredEventFlag: "", spreadRowName: "", zoneThemes: [] });
+  const byZone = (category, group) => megaAlertZones.map(([zone, from, to]) => row(category, `${group}_${zone}`, from, to));
+  return [row("Storm_Phoenix_FireActive", "ElementalZone.Fire"), row("Storm_Phoenix_IceActive", "ElementalZone.Water"),
+    row("Storm_Phoenix_LightningActive", "ElementalZone.Nature"), row("Storm_Phoenix_MinibossActive", "MinibossTG.EnablePrimaryMission"),
+    ...byZone("Storm_Phoenix_NoviceActive", "STMZ.ZoneMods"), ...byZone("MegaAlertCategory_Phoenix", "MegaAlert.ZoneMods")].filter(({ category }) => has(category));
+};
 const data = perBuild((read) => {
   const world = { difficulties: {}, missionAlerts: [], dailyMissionAlertQuota: 0, missionAlertCategories: {},
     missionAlertSpreads: {}, zoneThemes: {}, ...read("world", {}) };
-  const added = [...elementalZoneRows(world), ...megaAlertRows(world)];
+  const added = [...elementalZoneRows(world), ...megaAlertRows(world), ...ventureAlertRows(world)];
   return added.length ? { ...world, missionAlerts: [...world.missionAlerts, ...added] } : world;
 });
 

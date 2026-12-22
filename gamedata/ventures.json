@@ -1,0 +1,2312 @@
+{
+ "RoadTrip": {
+  "flag": "EventFlag.Phoenix.RoadTrip",
+  "postMaxXpRequired": 200000,
+  "levels": [
+   {
+    "level": 1,
+    "totalRequiredXp": 0,
+    "rewards": [],
+    "hiddenRewards": []
+   },
+   {
+    "level": 2,
+    "totalRequiredXp": 4550,
+    "rewards": [
+     {
+      "templateId": "AccountResource:campaign_event_currency",
+      "quantity": 250
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 2
+     }
+    ]
+   },
+   {
+    "level": 3,
+    "totalRequiredXp": 10425,
+    "rewards": [
+     {
+      "templateId": "AccountResource:eventcurrency_scaling",
+      "quantity": 125
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_newfollower1_slot",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 1
+     }
+    ]
+   },
+   {
+    "level": 4,
+    "totalRequiredXp": 17675,
+    "rewards": [
+     {
+      "templateId": "AccountResource:campaign_event_currency",
+      "quantity": 250
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_buildingupgradelevel",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 1
+     }
+    ]
+   },
+   {
+    "level": 5,
+    "totalRequiredXp": 26750,
+    "rewards": [
+     {
+      "templateId": "AccountResource:voucher_cardpack_jackpot",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_newfollower2_slot",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 5
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 5
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 5
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 5
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 1
+     }
+    ]
+   },
+   {
+    "level": 6,
+    "totalRequiredXp": 37750,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_traps",
+      "quantity": 325
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_feature_defenderlevelup",
+      "quantity": 1
+     },
+     {
+      "templateId": "HomebaseNode:questreward_mission_defender",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 4
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 1
+     }
+    ]
+   },
+   {
+    "level": 7,
+    "totalRequiredXp": 50375,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_people",
+      "quantity": 325
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_newfollower3_slot",
+      "quantity": 1
+     },
+     {
+      "templateId": "HomebaseNode:questreward_teamperk_slot1",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 2
+     }
+    ]
+   },
+   {
+    "level": 8,
+    "totalRequiredXp": 64400,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_weapons",
+      "quantity": 325
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_recyclecollection",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 2
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 2
+     }
+    ]
+   },
+   {
+    "level": 9,
+    "totalRequiredXp": 79500,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t01",
+      "quantity": 20
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_buildingupgradelevel2",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 3
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 3
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 3
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 3
+     }
+    ]
+   },
+   {
+    "level": 10,
+    "totalRequiredXp": 95725,
+    "rewards": [
+     {
+      "templateId": "AccountResource:campaign_event_currency",
+      "quantity": 500
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_newfollower4_slot",
+      "quantity": 1
+     },
+     {
+      "templateId": "HomebaseNode:questreward_mission_defender2",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 31
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 31
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 31
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 31
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 8
+     }
+    ]
+   },
+   {
+    "level": 11,
+    "totalRequiredXp": 112775,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_generic",
+      "quantity": 110
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_buildingresourcecap",
+      "quantity": 1
+     },
+     {
+      "templateId": "HomebaseNode:questreward_mission_defender3",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 37
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 37
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 37
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 37
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 9
+     }
+    ]
+   },
+   {
+    "level": 12,
+    "totalRequiredXp": 130600,
+    "rewards": [
+     {
+      "templateId": "AccountResource:eventcurrency_scaling",
+      "quantity": 250
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_newfollower5_slot",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 41
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 41
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 41
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 41
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 11
+     }
+    ]
+   },
+   {
+    "level": 13,
+    "totalRequiredXp": 149225,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t01",
+      "quantity": 40
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_evolution",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 11
+     }
+    ]
+   },
+   {
+    "level": 14,
+    "totalRequiredXp": 169450,
+    "rewards": [
+     {
+      "templateId": "AccountResource:campaign_event_currency",
+      "quantity": 500
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 46
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 11
+     }
+    ]
+   },
+   {
+    "level": 15,
+    "totalRequiredXp": 190525,
+    "rewards": [
+     {
+      "templateId": "AccountResource:voucher_cardpack_jackpot",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 33
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 33
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 33
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 9
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 33
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 9
+     }
+    ]
+   },
+   {
+    "level": 16,
+    "totalRequiredXp": 212400,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_generic",
+      "quantity": 300
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 8
+     }
+    ]
+   },
+   {
+    "level": 17,
+    "totalRequiredXp": 235100,
+    "rewards": [
+     {
+      "templateId": "AccountResource:eventcurrency_scaling",
+      "quantity": 500
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 8
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 32
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 8
+     }
+    ]
+   },
+   {
+    "level": 18,
+    "totalRequiredXp": 259625,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t01",
+      "quantity": 60
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 29
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 29
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 29
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 7
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 29
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 7
+     }
+    ]
+   },
+   {
+    "level": 19,
+    "totalRequiredXp": 285150,
+    "rewards": [
+     {
+      "templateId": "AccountResource:campaign_event_currency",
+      "quantity": 500
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 22
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 6
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 22
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 6
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 22
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 6
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 22
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 6
+     }
+    ]
+   },
+   {
+    "level": 20,
+    "totalRequiredXp": 311650,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_gameplay_generic",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 14
+     }
+    ]
+   },
+   {
+    "level": 21,
+    "totalRequiredXp": 339150,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_evolverarity_vr",
+      "quantity": 100
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 58
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 58
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 58
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 58
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 14
+     }
+    ]
+   },
+   {
+    "level": 22,
+    "totalRequiredXp": 368875,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t02",
+      "quantity": 33
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_buildingresourcecap2",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 62
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 62
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 62
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 62
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 15
+     }
+    ]
+   },
+   {
+    "level": 23,
+    "totalRequiredXp": 399800,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_evolverarity_sr",
+      "quantity": 100
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_evolution2",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 18
+     }
+    ]
+   },
+   {
+    "level": 24,
+    "totalRequiredXp": 431950,
+    "rewards": [
+     {
+      "templateId": "AccountResource:eventcurrency_scaling",
+      "quantity": 500
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 76
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 19
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 76
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 19
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 76
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 19
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 76
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 19
+     }
+    ]
+   },
+   {
+    "level": 25,
+    "totalRequiredXp": 465300,
+    "rewards": [
+     {
+      "templateId": "AccountResource:voucher_item_buyback",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 47
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 47
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 47
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 47
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 12
+     }
+    ]
+   },
+   {
+    "level": 26,
+    "totalRequiredXp": 501325,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_generic",
+      "quantity": 600
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 53
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 53
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 53
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 53
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 13
+     }
+    ]
+   },
+   {
+    "level": 27,
+    "totalRequiredXp": 538800,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_upgrade_vr",
+      "quantity": 450
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 13
+     }
+    ]
+   },
+   {
+    "level": 28,
+    "totalRequiredXp": 577750,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t01",
+      "quantity": 80
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 51
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 13
+     }
+    ]
+   },
+   {
+    "level": 29,
+    "totalRequiredXp": 618150,
+    "rewards": [
+     {
+      "templateId": "AccountResource:eventcurrency_scaling",
+      "quantity": 500
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 12
+     }
+    ]
+   },
+   {
+    "level": 30,
+    "totalRequiredXp": 661800,
+    "rewards": [
+     {
+      "templateId": "AccountResource:voucher_herobuyback",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 105
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 26
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 105
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 26
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 105
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 26
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 105
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 26
+     }
+    ]
+   },
+   {
+    "level": 31,
+    "totalRequiredXp": 707225,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t02",
+      "quantity": 40
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 102
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 26
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 102
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 26
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 102
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 26
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 102
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 26
+     }
+    ]
+   },
+   {
+    "level": 32,
+    "totalRequiredXp": 754400,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_upgrade_vr",
+      "quantity": 450
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_buildingresourcecap3",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 99
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 25
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 99
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 25
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 99
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 25
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 99
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 25
+     }
+    ]
+   },
+   {
+    "level": 33,
+    "totalRequiredXp": 803375,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t03",
+      "quantity": 18
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_evolution3",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 95
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 23
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 95
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 23
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 95
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 23
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 95
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 23
+     }
+    ]
+   },
+   {
+    "level": 34,
+    "totalRequiredXp": 856250,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_survivors",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 27
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 27
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 27
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 27
+     }
+    ]
+   },
+   {
+    "level": 35,
+    "totalRequiredXp": 911300,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t04",
+      "quantity": 9
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 50
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 13
+     }
+    ]
+   },
+   {
+    "level": 36,
+    "totalRequiredXp": 968475,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_survivors",
+      "quantity": 2
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 11
+     }
+    ]
+   },
+   {
+    "level": 37,
+    "totalRequiredXp": 1027825,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_upgrade_vr",
+      "quantity": 690
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 56
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 14
+     }
+    ]
+   },
+   {
+    "level": 38,
+    "totalRequiredXp": 1091900,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_heroes",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 61
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 61
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 61
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 15
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 61
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 15
+     }
+    ]
+   },
+   {
+    "level": 39,
+    "totalRequiredXp": 1158625,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t01",
+      "quantity": 100
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 48
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 48
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 48
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 12
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 48
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 12
+     }
+    ]
+   },
+   {
+    "level": 40,
+    "totalRequiredXp": 1227950,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_survivors",
+      "quantity": 3
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 71
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 18
+     }
+    ]
+   },
+   {
+    "level": 41,
+    "totalRequiredXp": 1299875,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t02",
+      "quantity": 50
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 83
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 20
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 83
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 20
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 83
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 20
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 83
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 20
+     }
+    ]
+   },
+   {
+    "level": 42,
+    "totalRequiredXp": 1377550,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_traps",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 78
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 20
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 78
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 20
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 78
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 20
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 78
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 20
+     }
+    ]
+   },
+   {
+    "level": 43,
+    "totalRequiredXp": 1458350,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t03",
+      "quantity": 22
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "HomebaseNode:questreward_evolution4",
+      "quantity": 1
+     },
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 75
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 19
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 75
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 19
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 75
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 19
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 75
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 19
+     }
+    ]
+   },
+   {
+    "level": 44,
+    "totalRequiredXp": 1542275,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_survivors",
+      "quantity": 4
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 74
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 74
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 74
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 18
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 74
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 18
+     }
+    ]
+   },
+   {
+    "level": 45,
+    "totalRequiredXp": 1629325,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_c_t04",
+      "quantity": 11
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 55
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 55
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 55
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 14
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 55
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 14
+     }
+    ]
+   },
+   {
+    "level": 46,
+    "totalRequiredXp": 1723325,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_weapons",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 52
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 52
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 52
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 13
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 52
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 13
+     }
+    ]
+   },
+   {
+    "level": 47,
+    "totalRequiredXp": 1821150,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_generic",
+      "quantity": 1200
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 11
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 44
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 11
+     }
+    ]
+   },
+   {
+    "level": 48,
+    "totalRequiredXp": 1922800,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_survivors",
+      "quantity": 5
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 67
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 17
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 67
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 17
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 67
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 17
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 67
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 17
+     }
+    ]
+   },
+   {
+    "level": 49,
+    "totalRequiredXp": 2028275,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_alteration_upgrade_sr",
+      "quantity": 450
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 64
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 16
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 64
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 16
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 64
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 16
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 64
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 16
+     }
+    ]
+   },
+   {
+    "level": 50,
+    "totalRequiredXp": 2137575,
+    "rewards": [
+     {
+      "templateId": "AccountResource:reagent_promotion_heroes",
+      "quantity": 1
+     }
+    ],
+    "hiddenRewards": [
+     {
+      "templateId": "Stat:fortitude_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:fortitude_team_phoenix",
+      "quantity": 27
+     },
+     {
+      "templateId": "Stat:offense_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:offense_team_phoenix",
+      "quantity": 27
+     },
+     {
+      "templateId": "Stat:resistance_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:resistance_team_phoenix",
+      "quantity": 27
+     },
+     {
+      "templateId": "Stat:technology_phoenix",
+      "quantity": 107
+     },
+     {
+      "templateId": "Stat:technology_team_phoenix",
+      "quantity": 27
+     }
+    ]
+   }
+  ],
+  "postMax": [
+   [
+    {
+     "templateId": "AccountResource:reagent_alteration_generic",
+     "quantity": 600
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_c_t01",
+     "quantity": 120
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:eventcurrency_scaling",
+     "quantity": 500
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_c_t02",
+     "quantity": 60
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_alteration_upgrade_vr",
+     "quantity": 690
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_c_t03",
+     "quantity": 35
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_alteration_generic",
+     "quantity": 600
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_c_t04",
+     "quantity": 12
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:eventcurrency_scaling",
+     "quantity": 500
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_alteration_upgrade_sr",
+     "quantity": 450
+    }
+   ]
+  ]
+ }
+}

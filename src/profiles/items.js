@@ -27,7 +27,9 @@ function itemInfo(templateId) {
   if (templateId.toLowerCase().startsWith("homebasenode:")) return { profile: "profile", maxStackSize: 1 };
   // So are banners: every icon shares DefaultHomebaseBannerIconItemDefinition and keeps its row (BannerRowName).
   if (bannerTemplateId(templateId)) return { profile: "profile", maxStackSize: 1 };
-  return getItem(templateId);
+  // The Ventures stats (13.30, profiles/ventures.js) are named by the level track and read by the game
+  // ("Stat:fortitude_phoenix", 0x2A4DBB0), but have no asset: they are kept as the stat they stand in for.
+  return getItem(templateId.replace(/^(stat:\w+)_phoenix$/i, "$1"));
 }
 
 export function findItem(profile, templateId) {
