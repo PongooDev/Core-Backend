@@ -23,7 +23,7 @@ import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaSeason
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, grantAthenaQuest, refreshAthenaDailies } from "../src/profiles/athena.js";
-import { challengeWeekCount, configureChallenges, grantChallengeSchedule } from "../src/profiles/challenges.js";
+import { challengeWeekCount, configureChallenges, grantChallengeSchedule, weekPlan } from "../src/profiles/challenges.js";
 import { foundersEditionOf } from "../src/profiles/founders.js";
 import { completeQuest, grant } from "../src/profiles/progress.js";
 import { findQuestItem } from "../src/profiles/quests.js";
@@ -34,7 +34,7 @@ import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { storefronts } from "../src/store/catalog.js";
 import { findRealMoneyOffer, foundersOffers, grantRealMoneyOffer, offerBlocked } from "../src/store/currency.js";
 import { eventStoreInstanceNow } from "../src/store/eventstore.js";
-import { itemShopOffers, nextReplayOf } from "../src/store/itemshop.js";
+import { itemShopOffers, nextReplayOf, nextRotation, seasonEnd, seasonHistoryStart, seasonMoment } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { getItem } from "../src/gamedata/items.js";
 import { hitTheRoadId } from "../src/world/hittheroad.js";
@@ -431,3 +431,64 @@ test("13.00's weeks from the third and 13.20's from the sixth, Epic's placeholde
     configureChallenges(undefined);
   }
 }));
+
+test("Season 13's weeks come on Epic's Thursdays, Week 2 on 25 June 2020, and nothing else moves with them", async () => {
+  const day = 24 * 60 * 60 * 1000;
+  const thursdays = ["2020-06-17", "2020-06-25", "2020-07-02", "2020-07-09", "2020-07-16", "2020-07-23", "2020-07-30"];
+  const now = new Date();
+  // The next time the replay stands at a moment of 2020.
+  const replayAt = (iso) => nextReplayOf(Date.parse(iso), now, null, 13);
+  // Set starts: a backend an earlier test ran leaves its recorder, which starts a season without one on whichever day is asked for.
+  configureEvents({ mode: "auto", seasonStarts: { 12: "2020-02-20", 13: "2020-06-17" }, datedFlags: sanitizeDatedFlags({}) });
+  try {
+    for (const [build, weeks] of [[v1300, 2], [v1320, 5], ["13884634", 7]]) {
+      inBuild(build, () => {
+        const plan = weekPlan(now, {});
+        const onReplay = (iso) => new Date(Date.parse(iso) - now.getTime() + seasonMoment(now, null, 13).getTime()).toISOString().slice(0, 10);
+        assert.deepEqual(plan.weeks.map(({ unlocksAt }) => onReplay(unlocksAt)), thursdays.slice(0, weeks), build);
+        assert.equal(onReplay(plan.begin), "2020-06-14");
+        const open = (iso) => weekPlan(replayAt(iso), {}).weeks.filter(({ unlocked }) => unlocked).length;
+        assert.deepEqual([open("2020-06-17T01:00:00Z"), open("2020-06-24T23:00:00Z"), open("2020-06-25T01:00:00Z")], [1, 1, 2]);
+        if (weeks > 2) assert.deepEqual([open("2020-07-15T23:00:00Z"), open("2020-07-16T01:00:00Z")], [4, 5]);
+        // The admin's own start date still begins at the season's first day.
+        assert.equal(plan.startDate, plan.weeks[0].unlocksAt.slice(0, 10));
+      });
+    }
+    assert.equal(seasonHistoryStart(13), Date.UTC(2020, 5, 17));
+    // Season 12's weeks, on the same code, as they were.
+    inBuild("11556442", () => {
+      const { begin } = weekPlan(now, {});
+      assert.equal((now.getTime() - Date.parse(begin)) - (seasonMoment(now, null, 12).getTime() - seasonHistoryStart(12)), 0);
+    });
+    // The daily punch card's day starts at the same moment, whole days from the season's first.
+    withStore((store) => inBuild(v1320, () => {
+      const session = openSession(store, "thursday1320");
+      athenaQuestLogin(session);
+      const first = now.getTime() - (seasonMoment(now, null, 13).getTime() - seasonHistoryStart(13));
+      assert.equal(Math.abs((session.profile("athena").profile.corePunchCardDay - first) % day) < 60_000, true);
+    }));
+  } finally {
+    configureEvents(null);
+  }
+
+  // The flood's days are the season's: WL5 from 11 July.
+  withSeason13(() => assert.deepEqual([waterLevelNow(at("2020-07-10T12:00:00Z"), v1320), waterLevelNow(at("2020-07-12T12:00:00Z"), v1320)], [6, 5]));
+  // The calendar: only the date the weeks count from.
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1320-"));
+  const backend = await startBackend({ dataDir });
+  try {
+    const player = await userLogin(backend.port, "Thursday1320");
+    const { body } = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline",
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-13.20-CL-${v1320} Windows/10.0.19041.1.768.64bit`, Authorization: `bearer ${player.token}` } });
+    const { state } = body.channels["client-events"].states[0];
+    inBuild(v1320, () => {
+      assert.equal(state.seasonNumber, 13);
+      assert.equal(state.seasonEnd, seasonEnd(new Date()).toISOString());
+      assert.equal(state.dailyStoreEnd, nextRotation(new Date()).toISOString());
+      assert.ok(Math.abs(Date.parse(state.seasonBegin) - Date.parse(weekPlan(new Date(), {}).begin)) < 60_000);
+    });
+  } finally {
+    await backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});

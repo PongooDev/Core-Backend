@@ -308,16 +308,23 @@ export const challengesAllUnlocked = (settingsValue = settingsProvider()) => {
 // week to read right: by the original dates and every 7 days that is every week; any other interval gets the next week
 // right and the weeks after it read 7 days apart; manual has no dates, its next locked week reads a week from today.
 // changes: when seasonBegin next moves, for the calendar's cacheExpire.
+// Season 13's weeks count from 14 June 2020, three days before its first (17 June, the replay's day 1): Epic's weeks came on Thursdays,
+// Week 5 (32 days) on 16 July (Fortnite Insider), and Week 4 (25) was out on 9 July (Upcomer). On the original dates only the weeks and the seasonBegin the
+// client counts down to them from move; the season's own days (replayDays) stay. 🟡 Seasons 5 to 12 look alike and are left as they are.
+const weekClockLead = { 13: 3 };
 export function weekPlan(now = new Date(), settingsValue = settingsProvider()) {
   const settings = challengeUnlock(settingsValue, now);
   const entries = weeklyEntries();
-  const { days, epoch } = replayDays(now);
+  const season = replayDays(now);
+  const lead = weekClockLead[athenaSeason()?.seasonNumber] ?? 0;
+  const days = season.days + lead;
+  const epoch = new Date(Date.parse(season.epoch) - lead * dayMs).toISOString();
   const valueOf = (i) => (entries[i] && bySeasonDays(entries[i]) ? entries[i].unlockValue : 0);
   const start = Date.parse(`${settings.startDate}T${settings.startTime}:00Z`);
   const today = Math.floor(now.getTime() / dayMs) * dayMs;
   const weeks = entries.map((entry, i) => {
     const at = i >= settings.weeksAvailable ? null
-      : settings.mode === "original" ? Date.parse(epoch) + valueOf(i) * dayMs
+      : settings.mode === "original" ? (bySeasonDays(entry) ? Date.parse(epoch) + valueOf(i) * dayMs : Date.parse(season.epoch))
         : settings.mode === "interval" ? start + i * settings.intervalDays * dayMs : null;
     const open = i < settings.weeksAvailable && (settings.mode === "manual" ? i < settings.manualWeeks
       : settings.mode === "interval" ? now.getTime() >= at : !bySeasonDays(entry) || days >= entry.unlockValue);
