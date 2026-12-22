@@ -96,8 +96,14 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 //
 // Chapter 2 Season 3's Arena: 13.00 (CL-13649278). Its ShowdownAlt playlists are 12.61's (the same ids and teams; _Solo, _Duos and
 // _Squads "Arena" with DivisionLoading, _Trios "Tournament"), so it serves Solo and Squads as 12.x did, on a Hype of its own
-// (epicgames_Arena_S13_<mode>, ARENA_S13_Division<N>) from the season's first day (17 June 2020). 🟡 Season 11's ladder and scoring
-// again (no record of Season 13's at 13.00), and Season 11's tiles. 13.20 (CL-13777676) and 13.30 (CL-13884634) have the same ShowdownAlt playlists.
+// (epicgames_Arena_S13_<mode>, ARENA_S13_Division<N>) from the season's first day (17 June 2020). Its ladder is Epic's own: the
+// Chapter 2 Season 3 rules of Hype Nite, the daily cups and the Champion Series all list Open League Divisions I to IV from 0, 250,
+// 500 and 1,000 Hype, Contender I to III from 1,500, 2,500 and 4,000, Champion I to III from 6,000, 12,000 and 16,000. Its bus fares
+// are a press guide's of 11 July 2020: none up to Open Division III, 10 at Division IV, 10 more a division, 70 at Champion III. These
+// pages were read as search extracts only, not whole (their sites refuse automated reading).
+// 🟡 No source of the season was found for its placement and elimination points, or for which modes it had: it keeps Season X's
+// Solo points (a guide of April 2021 still has them), Core's Squads ones, and both modes. Its tiles are Season 11's. 🟡 Epic's Season
+// 12 rules list the same ladder; Season 12 keeps Season 11's here for now. Epic's Season 11 rules list Season X's ladder, as Core has it. 13.20 (CL-13777676) and 13.30 (CL-13884634) have the same ShowdownAlt playlists.
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;
@@ -131,8 +137,11 @@ export const divisionThresholds = [...defaultArenaDivisionHype, noNextDivision];
 export const divisionThresholdsOf = (settingsValue = currentSettings()) => [...arenaDivisionHypeValue(settingsValue?.arenaDivisionHype), noNextDivision];
 // Season X's Hype to leave Divisions 1 to 9 (Epic's v10.00 patch notes).
 export const seasonXDivisionHype = [500, 1000, 1500, 2000, 3000, 4500, 6500, 10000, 14000];
-// A season's thresholds: Season X's own (Season 11's too), Seasons 8's and 9's the settings'.
-export const seasonThresholdsOf = (season, settingsValue = currentSettings()) => (hasFixedArena(season) ? [...seasonXDivisionHype, noNextDivision] : divisionThresholdsOf(settingsValue));
+// Season 13's (Epic's Chapter 2 Season 3 rules, above).
+export const season13DivisionHype = [250, 500, 1000, 1500, 2500, 4000, 6000, 12000, 16000];
+const fixedDivisionHypeOf = (season) => (season >= 13 ? season13DivisionHype : seasonXDivisionHype);
+// A season's thresholds: Season X's own (Seasons 11's and 12's too), Season 13's, Seasons 8's and 9's the settings'.
+export const seasonThresholdsOf = (season, settingsValue = currentSettings()) => (hasFixedArena(season) ? [...fixedDivisionHypeOf(season), noNextDivision] : divisionThresholdsOf(settingsValue));
 // The scoring in force (the admin panel's Arena tab's setting arenaScoring, #423; the defaults for none or a bad one): the
 // bus fare of each division, the points of a team elimination, and for each mode the placement tiers [N, points] a place of
 // N or better earns, the first the win's.
@@ -156,7 +165,9 @@ export const season11Scoring = {
   eliminationPoints: { Solo: seasonXScoring.eliminationPoints.Solo, Squads: 5 },
   placementTiers: { Solo: seasonXScoring.placementTiers.Solo, Squads: [[1, 60], [2, 30], [3, 30], [6, 60]] }
 };
-const fixedScoring = { 10: seasonXScoring, 11: season11Scoring, 12: season11Scoring, 13: season11Scoring };
+// Season 13's: Season 11's points with its own bus fares (above).
+export const season13Scoring = { ...season11Scoring, busFares: [0, 0, 0, 10, 20, 30, 40, 50, 60, 70] };
+const fixedScoring = { 10: seasonXScoring, 11: season11Scoring, 12: season11Scoring, 13: season13Scoring };
 // A season's scoring: Season X's, 11's, 12's and 13's own, Seasons 8's and 9's the settings'.
 export const seasonScoringOf = (season, settingsValue = currentSettings()) => fixedScoring[season] ?? arenaScoringOf(settingsValue);
 const eliminationPointsOf = (scoring, mode) => (typeof scoring.eliminationPoints === "number" ? scoring.eliminationPoints : scoring.eliminationPoints[mode] ?? 0);
