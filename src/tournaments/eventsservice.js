@@ -1,5 +1,6 @@
 import { regionMembers, serverRegionCodes } from "../matchmaking/regions.js";
-import { arenaEventId, arenaEvents, arenaModeOf, arenaPlayerOf, arenaSeasonOf, divisionTemplateId, divisionWindowId, hasArena } from "./arena.js";
+import { arenaEventId, arenaEvents, arenaModeOf, arenaPlayerOf, arenaSeasonOf, divisionTemplateId, divisionWindowId, hasArena,
+  scoreLocationsSeason } from "./arena.js";
 import { eliminationsStat, eventWindowsOf, eventsServiceBuild, hasShowdown, historiesOf, placementStat, showdownEvents, showdownPlaylistOf, showdownTiers,
   teamOf, tournamentIdOf } from "./showdown.js";
 import { eventsServicePayoutTable } from "./payouts.js";
@@ -143,9 +144,19 @@ export const countdownLeadMs = 2 * 60 * 60 * 1000;
 export const countdownBeginOf = (event, window) => new Date(Math.min(Date.parse(window.beginTime),
   Math.max(Date.parse(event.createdAt), Date.parse(window.beginTime) - countdownLeadMs))).toISOString();
 
+// Where 12.40 (CL-12837456, its exe in IDA, image base 0xffff8009498d0000) reads what 12.00 and older take from the window's
+// leaderboardId and a score's own eventId and eventWindowId, none of which it has:
+// - The leaderboard is offered for a window with a scoreLocations entry of scoreMode "window" that has a leaderboardId
+//   (0xffff80094bafd900, asked by 0xffff80094e861e00). The request still names the event and the window (RequestLeaderboardUrl).
+// - A score belongs to the window its scoreKey ({gameId, eventId, eventWindowId, scoreId}, 0xffff80094a3a35f0, in the score's
+//   reader 0xffff80094a3a3c00) names by event and window (0xffff80094bacdfa0): the points, matches and rank of the details screen.
+// 12.61, 13.00 and 13.20 have the same readers; 12.10 to 12.30 weren't read. So Season 12 on is served both forms, as the Arena
+// is (tournaments/arena.js). No comparison of a scoreId was found for these, and Epic's aren't known, so none is served.
+const hasScoreLocations = (build) => arenaSeasonOf(build) >= scoreLocationsSeason;
+
 // An event as FEventsServiceEvent: from its announcement to its last window's end, a window for each of its times, each
 // counting down from countdownLeadMs before it (not before the announcement).
-function eventOf(event, gameId, { region, platform } = {}) {
+function eventOf(event, gameId, { region, platform } = {}, build = null) {
   const windows = eventWindowsOf(event);
   return {
     gameId,
@@ -170,7 +181,8 @@ function eventOf(event, gameId, { region, platform } = {}) {
       visibility: "public",
       // Epic's events of the season ask for an Arena league (tournaments/epicseason.js); the admin's for nothing.
       requireAllTokens: event.epic?.requireAllTokens ?? [],
-      requireAnyTokens: []
+      requireAnyTokens: [],
+      ...(hasScoreLocations(build) ? { scoreLocations: [{ scoreMode: "window", leaderboardId: window.id, useIndividualScores: false }] } : {})
     }))
   };
 }
@@ -219,8 +231,9 @@ function teamScoresOf(event, accountId, windowId) {
 }
 
 // A window's leaderboard: its teams (each once, however many of them played) by their points in it, ranked as the contest
-// rules break ties, each as FEventsServiceTeamScore with its rank and percentile (rank / teams).
-export function windowLeaderboardOf(event, windowId, gameId = eventsGameId) {
+// rules break ties, each as FEventsServiceTeamScore with its rank and percentile (rank / teams), and for a build that asks for
+// it (hasScoreLocations) its scoreKey.
+export function windowLeaderboardOf(event, windowId, gameId = eventsGameId, build = null) {
   const teams = new Map();
   for (const accountId of Object.keys(event.players ?? {})) {
     for (const { history, played } of teamScoresOf(event, accountId, windowId)) {
@@ -243,6 +256,7 @@ export function windowLeaderboardOf(event, windowId, gameId = eventsGameId) {
     gameId,
     eventId: tournamentIdOf(event),
     eventWindowId: windowId,
+    ...(hasScoreLocations(build) ? { scoreKey: { gameId, eventId: tournamentIdOf(event), eventWindowId: windowId } } : {}),
     teamId: "",
     teamAccountIds: history.teammateIds,
     pointsEarned: history.payload.pointsEarned,
@@ -259,8 +273,8 @@ export function windowLeaderboardOf(event, windowId, gameId = eventsGameId) {
 }
 
 // A player's scores in an event: one for each window and team they played it with, from that window's leaderboard.
-const scoresOf = (event, accountId, gameId) => eventWindowsOf(event)
-  .flatMap(({ id }) => windowLeaderboardOf(event, id, gameId).filter((score) => score.teamAccountIds.includes(accountId)));
+const scoresOf = (event, accountId, gameId, build) => eventWindowsOf(event)
+  .flatMap(({ id }) => windowLeaderboardOf(event, id, gameId, build).filter((score) => score.teamAccountIds.includes(accountId)));
 
 // DownloadUrl's answer (FEventsServiceDownload) for a player on a build: the events their build's Events tab lists for
 // them (showdownEvents), one template each, and their scores. query: the request's region and platform.
@@ -271,9 +285,9 @@ export function eventsDownload(accountId, build, query = {}, now = new Date(), s
     : { events: [], templates: [] };
   return {
     player: eventsPlayerOf(accountId, gameId, build, arena),
-    events: [...events.map((event) => eventOf(event, gameId, query)), ...arenas.events],
+    events: [...events.map((event) => eventOf(event, gameId, query, build)), ...arenas.events],
     templates: [...events.map((event) => templateOf(event, gameId, build)), ...arenas.templates],
-    scores: events.flatMap((event) => scoresOf(event, accountId, gameId))
+    scores: events.flatMap((event) => scoresOf(event, accountId, gameId, build))
   };
 }
 
@@ -308,7 +322,7 @@ function listedEventOf(accountId, eventId, windowId, build, now, store) {
 export function eventsLeaderboard(accountId, eventId, windowId, build, { page, rank } = {}, now = new Date(), store = undefined, gameId = eventsGameId) {
   const event = listedEventOf(accountId, eventId, windowId, build, now, store);
   if (!event) return null;
-  const entries = windowLeaderboardOf(event, windowId, gameId);
+  const entries = windowLeaderboardOf(event, windowId, gameId, build);
   const totalPages = Math.max(1, Math.ceil(entries.length / leaderboardPageSize));
   const asked = Number.parseInt(page, 10);
   const ranked = Number.parseInt(rank, 10);
@@ -327,7 +341,7 @@ export function eventsLeaderboard(accountId, eventId, windowId, build, { page, r
 // null for a window their list doesn't have.
 export function eventsWindowHistory(accountId, eventId, windowId, build, now = new Date(), store = undefined, gameId = eventsGameId) {
   const event = listedEventOf(accountId, eventId, windowId, build, now, store);
-  return event ? windowLeaderboardOf(event, windowId, gameId).filter((score) => score.teamAccountIds.includes(accountId)) : null;
+  return event ? windowLeaderboardOf(event, windowId, gameId, build).filter((score) => score.teamAccountIds.includes(accountId)) : null;
 }
 
 // 8.20's (CL-5625478) and later account history routes (Core-Backend #427): GET /api/v1/events/<gameId>/<eventId>/history/
@@ -345,5 +359,5 @@ export function eventsAccountHistory(accountId, eventId, windowId, build, now = 
   const event = hasShowdown(build) ? showdownEvents(build, now, store, accountId).find((own) => tournamentIdOf(own) === eventId) : null;
   if (!event) return null;
   if (windowId && !eventWindowsOf(event).some(({ id }) => id === windowId)) return null;
-  return scoresOf(event, accountId, gameId).filter((score) => !windowId || score.eventWindowId === windowId);
+  return scoresOf(event, accountId, gameId, build).filter((score) => !windowId || score.eventWindowId === windowId);
 }

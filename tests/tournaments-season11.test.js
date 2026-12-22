@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { eventsDownload } from "../src/tournaments/eventsservice.js";
+import { eventsAccountHistory, eventsDownload, eventsLeaderboard, eventsWindowHistory } from "../src/tournaments/eventsservice.js";
 import { hasShowdown, showdownRuntimeOptions, showdownTicket, tournamentInformationFor } from "../src/tournaments/showdown.js";
 import { createTournamentStore, tournamentPlaylists } from "../src/tournaments/store.js";
 
@@ -56,4 +56,33 @@ test("a Chapter 2 Trios ticket takes a full trio, and 11.20's hotfix asks for th
   assert.equal(code(3), null);
   assert.equal(code(2), "errors.com.epicgames.fortnite.wrong_number_of_event_players");
   assert.equal(showdownRuntimeOptions(v1120, {}, during, store)[0], "ShowdownTournamentCacheExpirationHours=0");
+}));
+
+// PongooDev/CoreV2#1206: 12.40's client and later ones offer a window's leaderboard by its scoreLocations and give a score to the
+// window its scoreKey names (tournaments/eventsservice.js). The two readers below are the exes'.
+test("a Chapter 2 cup's leaderboard and scores: as before to Season 11, by scoreLocations and scoreKey too from Season 12", () => withStore((store) => {
+  const hasLeaderboard = (window) => (window.scoreLocations ?? []).some(({ scoreMode, leaderboardId }) => scoreMode === "window" && leaderboardId);
+  const isOf = (score, event, window) => score.scoreKey?.eventId === event.eventId && score.scoreKey?.eventWindowId === window.eventWindowId;
+  for (const [build, playlist, keyed] of [[v1120, "tournamentS11Solo", false], ["11556442", "tournamentS12Solo", true], ["12905909", "tournamentS12Solo", true]]) {
+    const cup = store.create({ name: `Cup ${build}`, playlist }, created);
+    store.recordResult("ann", 58082, { place: 1, kills: 2, matchId: `m${build}`, build, team: ["ann"] }, during);
+    const download = eventsDownload("ann", build, {}, during, store);
+    const event = download.events.find(({ eventId }) => eventId === cup.id);
+    const [window] = event.eventWindows;
+    assert.equal(window.leaderboardId, window.eventWindowId, build);
+    assert.equal(hasLeaderboard(window), keyed, build);
+    const answers = [download.scores.filter(({ eventId }) => eventId === cup.id), eventsAccountHistory("ann", cup.id, null, build, during, store),
+      eventsWindowHistory("ann", cup.id, window.eventWindowId, build, during, store), eventsLeaderboard("ann", cup.id, window.eventWindowId, build, {}, during, store).entries];
+    for (const scores of answers) {
+      assert.equal(scores.length, 1, build);
+      assert.deepEqual([scores[0].eventId, scores[0].eventWindowId], [cup.id, window.eventWindowId], build);
+      assert.equal(isOf(scores[0], event, window), keyed, build);
+      assert.equal("scoreKey" in scores[0], keyed, build);
+    }
+  }
+  // 13.x's list is Epic's own events of the season (tournaments/epicseason.js).
+  const { events } = eventsDownload("ann", "13777676", {}, new Date("2026-12-21T12:00:00.000Z"), store);
+  const epics = events.filter(({ eventId }) => eventId.startsWith("epicgames_s13_"));
+  assert.ok(epics.length > 0);
+  assert.ok(epics.every(({ eventWindows }) => eventWindows.every(hasLeaderboard)), "13.20");
 }));

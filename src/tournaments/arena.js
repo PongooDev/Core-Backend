@@ -118,7 +118,7 @@ export const hypeScoreId = "Hype";
 // reader 0xffff80094a3a3690: scoreMode, leaderboardId, scoreId, useIndividualScores; the total 0xffff80094bae17f0; image base
 // 0xffff8009498d0000), and shows 0 without one (PongooDev/CoreV2#1206). 12.61, 13.00 and 13.20 read it too. 12.10 to 12.30 weren't
 // read, so Season 12 on serves both; a reader skips the field it doesn't know. The Hype has no leaderboard here, so no leaderboardId.
-const scoreLocationsSeason = 12;
+export const scoreLocationsSeason = 12;
 const scoreLocationsOf = (season) => (season >= scoreLocationsSeason
   ? { scoreLocations: [{ scoreMode: "persistent", scoreId: hypeScoreId, useIndividualScores: false }] } : {});
 const modeSizes = { Solo: 1, Duos: 2, Trios: 3, Squads: 4 };
