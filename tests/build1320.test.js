@@ -22,10 +22,12 @@ import { update1260PluginSection } from "../src/events/update1260.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaSeason, dailyWeight, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, refreshAthenaDailies } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, grantAthenaQuest, refreshAthenaDailies } from "../src/profiles/athena.js";
+import { challengeWeekCount, configureChallenges, grantChallengeSchedule } from "../src/profiles/challenges.js";
 import { foundersEditionOf } from "../src/profiles/founders.js";
 import { completeQuest, grant } from "../src/profiles/progress.js";
 import { findQuestItem } from "../src/profiles/quests.js";
+import { switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
@@ -384,3 +386,45 @@ test("13.00 has no secret quest to give", () => withStore((store) => inBuild(v13
   athenaQuestLogin(session);
   assert.ok(!Object.values(session.profile("athena").profile.items).some(({ templateId }) => /^quest:athenaquest_/i.test(templateId)));
 })));
+
+test("13.00's weeks from the third and 13.20's from the sixth, Epic's placeholders, are never given, and one held goes unless it has progress", () => withStore((store) => {
+  configureChallenges(() => ({ challengesAllUnlocked: true }));
+  try {
+    const session = openSession(store, "weeks1300");
+    const { profile } = session.profile("athena");
+    const login = (build) => inBuild(build, () => {
+      switchSeason(session);
+      athenaQuestLogin(session);
+    });
+    const held = (prefix) => Object.values(profile.items).map(({ templateId }) => templateId.toLowerCase())
+      .filter((templateId) => templateId.startsWith(`challengebundle:${prefix}`)).map((templateId) => Number(templateId.match(/\d+$/)[0])).sort((a, b) => a - b);
+    const questOf = (questId) => Object.values(profile.items).find(({ templateId }) => templateId.toLowerCase() === `quest:${questId}`);
+    assert.deepEqual([v1300, v1320].map((build) => inBuild(build, challengeWeekCount)), [2, 5]);
+
+    // Aquaman's challenges come with the Battle Pass and follow the same weeks.
+    inBuild(v1300, () => {
+      switchSeason(session);
+      grantChallengeSchedule(session, "ChallengeBundleSchedule:season13_sandcastle_schedule", { grantAthenaQuest });
+    });
+    login(v1300);
+    assert.deepEqual(held("missionbundle_s13_week_"), [1, 2]);
+    assert.deepEqual(held("questbundle_s13_sandcastle_"), [1, 2]);
+    login(v1320);
+    assert.deepEqual(held("missionbundle_s13_week_"), [1, 2, 3, 4, 5]);
+    assert.deepEqual(held("questbundle_s13_sandcastle_"), [1, 2, 3, 4, 5]);
+
+    // 13.20's Week 3 is real: with progress it stays on 13.00, and the weeks without any go and come back.
+    inBuild(v1320, () => advanceAthenaObjectives(session, [{ statName: "quest_s13_w4_q02_obj0", count: 3 }]));
+    const done = questOf("quest_s13_w4_q02").attributes.quest_state;
+    assert.notEqual(done, "Active");
+    login(v1300);
+    assert.deepEqual(held("missionbundle_s13_week_"), [1, 2, 4]);
+    assert.equal(questOf("quest_s13_w5_q01"), undefined);
+    login(v1320);
+    assert.deepEqual(held("missionbundle_s13_week_"), [1, 2, 3, 4, 5]);
+    assert.equal(questOf("quest_s13_w4_q02").attributes.quest_state, done);
+    assert.ok(questOf("quest_s13_w1_q01"), "the shared coins' and the first weeks' quests stay");
+  } finally {
+    configureChallenges(undefined);
+  }
+}));

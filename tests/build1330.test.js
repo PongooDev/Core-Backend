@@ -109,7 +109,7 @@ test("13.30's weeks 8 to 10, Epic's placeholders, are never given or listed; wee
     assert.deepEqual(weeks.map(({ bundle }) => bundle), [1, 2, 3, 4, 5, 6, 7].map((week) => `missionbundle_s13_week_0${week}`));
   }
   assert.ok(plan(v1330, { challengesAllUnlocked: true }).weeks.every(({ unlocked }) => unlocked));
-  assert.equal(inBuild(v1320, challengeWeekCount), 10, "13.20 is as it was");
+  assert.equal(inBuild(v1320, challengeWeekCount), 5, "13.20 ends at its own last finished week");
 });
 
 test("the Ancient Astronaut and the Coral Buddies' Stone Age are every player's, once, and count stage by stage", () => {

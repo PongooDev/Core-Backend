@@ -270,8 +270,9 @@ function weeklyEntriesOf(schedule) {
 // The last week a build has finished. The paks of a season's earlier updates hold the later weeks as stand-ins: every quest reads
 // "[PH] Placeholder" and counts Athena.Quests.Blank, which nothing sends (FModel), and Epic's next update came before their day.
 // They are neither given nor listed. athena.json keeps neither the text nor the tag. 13.30 (CL-13884634): MissionBundle_S13_Week_08 to
-// _10, and with them the coins' week 8, weeks 1's and 2's again.
-const lastFinishedWeek = { 13884634: 7 };
+// _10, and with them the coins' week 8, weeks 1's and 2's again. 13.00 (CL-13649278): from Week 3 on, with Aquaman's third to fifth (QuestBundle_S13_SandCastle_03 to _05);
+// 13.20 (CL-13777676): from Week 6 on.
+const lastFinishedWeek = { 13649278: 2, 13777676: 5, 13884634: 7 };
 const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule()).slice(0, lastFinishedWeek[Number(currentBuild())]);
 // The week (0 for Week 1) a weekly schedule's bundle is, -1 for none.
 const weekOfEntry = (schedule, bundle) => weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
@@ -621,18 +622,52 @@ function settleUnearnedBundles(session) {
   for (const [bundleItemId, bundleItem] of heldOf(profile, "challengebundle")) {
     const bundleId = idOf(bundleItem.templateId);
     if (!isManually(bundleId) || earned(bundleId)) continue;
-    const listedElsewhere = new Set(heldOf(profile, "challengebundle").filter(([id]) => id !== bundleItemId)
-      .flatMap(([, other]) => other.attributes.grantedquestinstanceids ?? []));
-    for (const questItemId of bundleItem.attributes.grantedquestinstanceids ?? []) {
-      const quest = profile.items[questItemId];
-      if (quest && !listedElsewhere.has(questItemId) && !["Completed", "Claimed"].includes(quest.attributes.quest_state)) tracker.removeItem(questItemId);
-    }
-    tracker.removeItem(bundleItemId);
-    for (const [scheduleItemId, scheduleItem] of heldOf(profile, "challengebundleschedule")) {
-      const granted = scheduleItem.attributes.granted_bundles ?? [];
-      if (granted.includes(bundleItemId)) tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted.filter((id) => id !== bundleItemId));
-    }
+    takeBackBundle(tracker, bundleItemId);
     log("Battle Royale", `${session.accountId} held ${bundleId} without the quest that gives it: taken back`);
+  }
+}
+
+// A held bundle's quests that no other held bundle lists.
+function ownQuests(profile, bundleItemId) {
+  const listedElsewhere = new Set(heldOf(profile, "challengebundle").filter(([id]) => id !== bundleItemId)
+    .flatMap(([, other]) => other.attributes.grantedquestinstanceids ?? []));
+  return (profile.items[bundleItemId].attributes.grantedquestinstanceids ?? []).filter((id) => profile.items[id] && !listedElsewhere.has(id));
+}
+
+// Takes a held bundle back, with its own quests that aren't done.
+function takeBackBundle(tracker, bundleItemId) {
+  const { profile } = tracker;
+  for (const questItemId of ownQuests(profile, bundleItemId)) {
+    if (!["Completed", "Claimed"].includes(profile.items[questItemId].attributes.quest_state)) tracker.removeItem(questItemId);
+  }
+  tracker.removeItem(bundleItemId);
+  for (const [scheduleItemId, scheduleItem] of heldOf(profile, "challengebundleschedule")) {
+    const granted = scheduleItem.attributes.granted_bundles ?? [];
+    if (granted.includes(bundleItemId)) tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted.filter((id) => id !== bundleItemId));
+  }
+}
+
+// The bundles of the weekly schedules' weeks past the build's last finished one, or up to it.
+function weekBundles(unfinished) {
+  const last = lastFinishedWeek[Number(currentBuild())] ?? Infinity;
+  return new Set(Object.values(athenaChallengeSchedules() ?? {}).filter(isWeekly)
+    .flatMap((schedule) => weeklyEntriesOf(schedule).filter((_, week) => (week >= last) === unfinished).flatMap((week) => week.bundles)));
+}
+
+// An unfinished week (lastFinishedWeek) the player already holds goes, unless one of its quests is done or has progress: the season's
+// later build has the week for real under the same ids (13.00's Week 3 is 13.20's), on the same profile, and gives it again there.
+function settleUnfinishedWeeks(session) {
+  const unfinished = weekBundles(true);
+  if (!unfinished.size) return;
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  const started = ({ attributes }) => attributes.quest_state !== "Active"
+    || Object.entries(attributes).some(([key, value]) => key.startsWith("completion_") && value > 0);
+  for (const [bundleItemId, bundleItem] of heldOf(profile, "challengebundle")) {
+    const bundleId = idOf(bundleItem.templateId);
+    if (!unfinished.has(bundleId) || ownQuests(profile, bundleItemId).some((id) => started(profile.items[id]))) continue;
+    takeBackBundle(tracker, bundleItemId);
+    log("Battle Royale", `${session.accountId} held ${bundleId}, a week this build hasn't finished: taken back`);
   }
 }
 
@@ -645,6 +680,7 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
   mergeDuplicateQuests(session);
   settleCareerTokens(session);
   settleUnearnedBundles(session);
+  settleUnfinishedWeeks(session);
   settleChoiceQuests(session);
   linkStagedQuests(session, athena);
   const plan = weekPlan(now);
