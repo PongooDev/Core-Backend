@@ -5,7 +5,7 @@ import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
 import { athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
-import { foundersEditionOf, foundersEditions, giveMetalTeamLeaderPack, packSeriesBuild, setFoundersEdition } from "../profiles/founders.js";
+import { foundersEditionOf, foundersEditions, giveMetalTeamLeaderPack, hasMetalTeamLeaderPack, packSeriesBuild, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
 import { buildOfSeason, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { seasonMoment } from "./itemshop.js";
@@ -710,9 +710,11 @@ export const isOffered = (offer, profile0, now = new Date()) => (onSale(offer, n
   && !offerBlocked(offer, profile0);
 
 // Why the account can't buy the offer now, whatever the build (the purchase page has none), else null: a one-per-account
-// offer it bought, a founder's pack whose edition it no longer starts from.
+// offer it bought, a Pack Series pack it was given, a founder's pack whose edition it no longer starts from.
 export function offerBlocked(offer, profile0) {
   if (offer.oncePerAccount && purchaseCount(profile0, offer.offerId) > 0) return "This offer can be bought once per account.";
+  // 13.20 gave it to Ultimate founders (profiles/founders.js setUpFounderUpgrade).
+  if (offer.packSeries && hasMetalTeamLeaderPack(profile0 ?? { items: {} })) return "Your account already has this pack.";
   if (offer.foundersEdition && foundersEditionOf(profile0 ?? { items: {} }) !== offer.foundersFrom) {
     return "This Founder's Pack is for another edition than your account's.";
   }

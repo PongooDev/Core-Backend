@@ -1,4 +1,4 @@
-import { currentBuild } from "../builds/context.js";
+import { currentBuild, isOnTheServer } from "../builds/context.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { log } from "../log.js";
@@ -73,6 +73,8 @@ export function setUpFounders(session) {
   const { profile } = session.profile("profile0");
   if (campaignAccessMissing(profile)) grant(session, campaignAccessToken, 1);
   if ((profile.coreMigrations ?? []).includes(foundersMigration)) return;
+  // Held before Core's default first came by: someone gave this account its Standard Edition (13.20's upgrade, below).
+  if (findItem(profile, foundersEdition.token)) profile.coreFounders = { ...profile.coreFounders, standardOwned: true };
   for (const templateId of [foundersEdition.token, foundersEdition.quest]) {
     if (!findItem(profile, templateId)) grant(session, templateId, 1);
   }
@@ -130,6 +132,7 @@ export function setUpReceiveMtx(session) {
 // Storm Shield Defense pays the hero, the Papa Bear, the Battle Royale outfit and back bling, and the four Metal Team Leader
 // Challenges (1, 3, 5 and 7 daily quests: 1,000 V-Bucks, 500 X-Ray Tickets, an Upgrade and a Troll Stash Llama ticket).
 const metalTeamLeaderQuest = "Quest:stwstarterbundle01_getrewards";
+export const hasMetalTeamLeaderPack = (profile) => Boolean(findItem(profile, metalTeamLeaderQuest));
 export function giveMetalTeamLeaderPack(session) {
   const { profile } = session.profile("profile0");
   const granted = [];
@@ -237,4 +240,67 @@ export function setUpFoundersTokens(session) {
   if (tokens > 0) grant(session, trollStashToken, tokens);
   profile.coreMigrations = [...(profile.coreMigrations ?? []), foundersTokensMigration];
   return tokens;
+}
+
+// 13.20's (CL-13777676) free upgrade for existing founders. Its patch notes: paid Founders have their Founder's Pack upgraded to the
+// next level with all of that pack's rewards, and Ultimate Edition owners get the Metal Team Leader Pack and 8,000 V-Bucks. The first
+// time an account is loaded for a client or match server of 13.20 or later (not for a purchase page, code or prize), the edition it
+// owns goes up by one, with the quests of that build's data (setFoundersEdition). An account that owns none then is settled as well,
+// so an edition it gets later isn't raised.
+// 🟡 Whose edition counts as owned: Core's default gives everyone the Standard Edition and nothing more, so a higher one was bought
+// or given to that account and counts, whether from the Store tab (Super Deluxe and Limited, the only ones it sells and records, in
+// in_app_purchases), a redeem code or the admin panel. A Standard Edition counts only if the account had it before the default came
+// by (standardOwned, or no foundersMigration); one that Core's default gave doesn't.
+export const founderUpgradeMigration = "founderUpgrade1320";
+export const founderUpgradeVBucks = 8000;
+function ownedEdition(profile) {
+  const edition = foundersEditionOf(profile);
+  const fromDefault = (profile.coreMigrations ?? []).includes(foundersMigration) && !profile.coreFounders?.standardOwned;
+  return edition === 1 && fromDefault ? 0 : edition;
+}
+
+// Limited's upgrade follows its hero bundle choice, so it waits until that is claimed (setFoundersEdition would take the unclaimed
+// choice away) and for as long as Core can't tell which class it was.
+function awaitsHeroBundle(profile) {
+  const chooseId = foundersEditionOf(profile) === limited ? findQuestItem(profile, chooseHeroBundle) : null;
+  return Boolean(chooseId) && (profile.items[chooseId].attributes.quest_state !== "Claimed" || !chosenHeroBundle(profile));
+}
+
+// Accounts whose upgrade setFoundersEdition refused since the backend started: tried again after a restart, not on every load.
+const refusedUpgrades = new Set();
+
+export const founderUpgradeNeedsSetUp = (profile) => Number(currentBuild()) >= packSeriesBuild && !isOnTheServer()
+  && !(profile.coreMigrations ?? []).includes(founderUpgradeMigration)
+  && !refusedUpgrades.has(profile.accountId)
+  && !(profile.coreFounders?.upgradeFrom === limited && awaitsHeroBundle(profile));
+
+// Once per account: the note is saved in the same write of profile0 as what it gives (json-file.js writeJson).
+export function setUpFounderUpgrade(session) {
+  const { profile } = session.profile("profile0");
+  if (!founderUpgradeNeedsSetUp(profile)) return;
+  // The edition it had when first seen, which an upgrade that waited still starts from.
+  const from = profile.coreFounders?.upgradeFrom ?? ownedEdition(profile);
+  if (from > 0) profile.coreFounders = { ...profile.coreFounders, upgradeFrom: from };
+  const name = foundersEditions[from - 1]?.name;
+  if (from === limited && awaitsHeroBundle(profile)) {
+    log("Profiles", `${session.accountId}: 13.20's founder upgrade from ${name} waits for its hero bundle choice`);
+    return;
+  }
+  let granted = [];
+  if (from === ultimate) {
+    granted = [...giveMetalTeamLeaderPack(session), ...grant(session, "Currency:mtxgiveaway", founderUpgradeVBucks)]
+      .map(({ templateId, quantity }) => `${quantity} ${templateId}`);
+  } else if (from > 0 && foundersEditionOf(profile) === from) {
+    const result = setFoundersEdition(session, from + 1);
+    // It refuses before it changes anything. This runs while the profile loads, so the load goes on without the upgrade, which
+    // stays due (no founderUpgradeMigration).
+    if (result.error) {
+      refusedUpgrades.add(session.accountId);
+      log("Profiles", `${session.accountId}: 13.20's founder upgrade from ${name} gave nothing: ${result.error}`);
+      return;
+    }
+    granted = result.granted;
+  }
+  profile.coreMigrations = [...(profile.coreMigrations ?? []), founderUpgradeMigration];
+  if (granted.length) log("Profiles", `${session.accountId}: 13.20's founder upgrade from ${name} gave ${granted.join(", ")}`);
 }

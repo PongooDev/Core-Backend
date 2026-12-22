@@ -10,7 +10,8 @@ import { collectorsNeedSetUp, setUpCollectors } from "../research/collector.js";
 import { migratePurchaseHistory, purchaseHistoryNeedsMigration } from "../store/refunds.js";
 import { startingQuests } from "../gamedata/quests.js";
 import { athenaNeedsSetUp, setUpAthena } from "./athena.js";
-import { foundersNeedSetUp, foundersTokensNeedSetUp, receiveMtxNeedsSetUp, setUpFounders, setUpFoundersTokens, setUpReceiveMtx } from "./founders.js";
+import { founderUpgradeNeedsSetUp, foundersNeedSetUp, foundersTokensNeedSetUp, receiveMtxNeedsSetUp, setUpFounders, setUpFoundersTokens, setUpFounderUpgrade,
+  setUpReceiveMtx } from "./founders.js";
 import { friendCodesNeedSetUp, setUpFriendCodes } from "./friendcodes.js";
 import { ownsNode } from "./homebase.js";
 import { heroLoadoutsNeedSetUp, setUpHeroLoadouts } from "./heroloadouts.js";
@@ -116,7 +117,7 @@ export function needsSetUp(profile, settings = {}) {
     || xpScaleNeedsSwitch(profile)
     || collectorsNeedSetUp(profile) || expeditionsNeedSetUp(profile) || foundersNeedSetUp(profile, settings)
     || friendCodesNeedSetUp(profile) || lootLlamaVoucherMissing(profile) || purchaseHistoryNeedsMigration(profile)
-    || goldKeptNeedsNote(profile) || foundersTokensNeedSetUp(profile) || receiveMtxNeedsSetUp(profile) || respecTokensNeedSetUp(profile)
+    || goldKeptNeedsNote(profile) || foundersTokensNeedSetUp(profile) || receiveMtxNeedsSetUp(profile) || founderUpgradeNeedsSetUp(profile) || respecTokensNeedSetUp(profile)
     || skillTreeUnlocksNeedSetUp(profile) || heroLoadoutsNeedSetUp(profile);
 }
 
@@ -174,6 +175,8 @@ export function setUpProfile(session, profileId = "profile0") {
   setUpFoundersTokens(session);
   // From 9.40, the token by which a founder sees and earns V-Bucks instead of X-Ray Tickets (profiles/founders.js).
   setUpReceiveMtx(session);
+  // 13.20's free edition upgrade for existing founders, once (profiles/founders.js).
+  setUpFounderUpgrade(session);
 
   const { profile } = session.profile("profile0");
   for (const { name, schematics } of schematicsDue(profile)) {
