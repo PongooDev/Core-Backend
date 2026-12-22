@@ -547,5 +547,4 @@ For more help, join the [Core Discord](https://discord.gg/auzEaKs7AS).
 
 Core-Backend is licensed under the [GNU General Public License v3.0](LICENSE).
 
----
-If you use Core-Backend in another project, please credit the Core project.
+Core is made by the Core team (discord.gg/coreuni). If you use or change this project, please keep the Core credits and links.

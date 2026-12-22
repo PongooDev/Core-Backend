@@ -241,3 +241,5 @@ Skills in `.claude/skills/`: `fix-backend-issue`, `review-and-merge-pr`, `add-bu
 Related repos: [CoreV2](https://github.com/PongooDev/CoreV2) (gameserver; its `AGENTS.md` has the RE workflow and
 the headless boot rules), [Core-Launcher](https://github.com/PongooDev/Core-Launcher),
 [Core-ServerAssets](https://github.com/PongooDev/Core-ServerAssets).
+
+Core is made by the Core team (discord.gg/coreuni). If you use or change this project, please keep the Core credits and links.
