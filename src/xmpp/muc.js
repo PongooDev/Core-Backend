@@ -15,8 +15,9 @@ const ns = {
 };
 
 // onLeave(connection, room) runs after an occupant has left a room (by presence, a new nick or disconnecting).
+// onJoin(connection, room) runs after a new occupant has been told it is in.
 // log(message) gets a line for each join and leave: room, nick, account and what came of it.
-export function createRooms({ reply, replyError, stanzaError, isPublic = () => false, onLeave = () => {}, log = () => {} }) {
+export function createRooms({ reply, replyError, stanzaError, isPublic = () => false, onJoin = () => {}, onLeave = () => {}, log = () => {} }) {
   const rooms = new Map();
   const key = (target) => `${target.local.toLowerCase()}@${target.domain.toLowerCase()}`;
 
@@ -109,6 +110,7 @@ export function createRooms({ reply, replyError, stanzaError, isPublic = () => f
     connection.rooms.add(room.key);
     connection.send(occupantPresence(room, occupant, connection.jid, created ? [110, 201] : [110]));
     note("join", room, occupant.nick, connection, `joined (${room.occupants.size} in)`);
+    onJoin(connection, room);
   }
 
   return {

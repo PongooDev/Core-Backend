@@ -6,13 +6,13 @@ import net from "node:net";
 import { createStreamParser } from "../src/xmpp/xml.js";
 import { createXmppService } from "../src/xmpp/service.js";
 import { certUserAgent, post, send, startBackend, userLogin } from "./helpers.js";
+import { chatService, chatWelcome } from "../src/services/fortnite/chat.js";
 import { domain, login } from "./xmpp-client.js";
 
 // The service on its own server, with made-up tokens and a friends list.
-async function startXmpp(contacts = {}) {
-  const sessions = Object.fromEntries(["alice", "bob", "carol"].map((id) => [`token-${id}`, { accountId: id }]));
+async function startXmpp(contacts = {}, { welcome, sessions = Object.fromEntries(["alice", "bob", "carol"].map((id) => [`token-${id}`, { accountId: id }])) } = {}) {
   const xmpp = createXmppService({ tokens: { find: (token) => sessions[token] ?? null }, contactsOf: (id) => contacts[id] ?? [],
-    publicRooms: ["Global", "GlobalBattleRoyale", "Founders"], quiet: true });
+    publicRooms: ["Global", "GlobalBattleRoyale", "Founders"], welcome, quiet: true });
   const server = net.createServer((socket) => xmpp.handle(socket));
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -572,6 +572,78 @@ test("6.20: both general chat tabs join their rooms in Battle Royale's lobby, an
       }
     }
     for (const player of players) player.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+test("the server's message comes once per login, to that player only, from a sender that joined the room first", async () => {
+  const sessions = { "token-alice": { accountId: "alice", grantType: "exchange_code" }, "token-bob": { accountId: "bob", grantType: "refresh_token" } };
+  const xmpp = await startXmpp({}, { sessions, welcome: { ...chatWelcome, delayMs: 20 } });
+  const enter = (player, name, nick) => player.client.send(`<presence to="${name}@muc.${domain}/${nick}"><x xmlns="http://jabber.org/protocol/muc"/></presence>`);
+  const fromServer = (stanza) => stanza.attrs?.from?.includes(chatService.id);
+  try {
+    const bob = await xmpp.login("bob");
+    enter(bob, "globalbattleroyale", "bob");
+    const alice = await xmpp.login("alice");
+    enter(alice, "founders", "alice");
+    await alice.client.nothing(fromServer);
+    enter(alice, "globalbattleroyale", "alice");
+    const sender = await alice.client.next(fromServer);
+    assert.equal(sender.name, "presence");
+    assert.match(sender.attrs.from, new RegExp(`^globalbattleroyale@muc\\.${domain}/Core:${chatService.id}:V2:Fortnite:WIN::`));
+    const message = await alice.client.next(fromServer);
+    assert.deepEqual([message.name, message.attrs.type, message.attrs.from, message.child("body").text()],
+      ["message", "groupchat", sender.attrs.from, "Made by Core @ discord.gg/coreuni"]);
+    assert.equal(xmpp.xmpp.roomOccupants("globalbattleroyale"), 2);
+
+    // The other sub game's room, the same room again and a reconnect with the same token: nothing more.
+    enter(alice, "global", "alice");
+    alice.client.send(`<presence to="globalbattleroyale@muc.${domain}/alice" type="unavailable"/>`);
+    enter(alice, "globalbattleroyale", "alice");
+    await alice.client.nothing(fromServer);
+    const again = await xmpp.login("alice");
+    enter(again, "globalbattleroyale", "alice");
+    await again.client.nothing(fromServer);
+
+    // Bob, there on a refreshed token, was sent none of it; players' own chat still reaches both.
+    await bob.client.nothing(fromServer);
+    again.client.send(`<message type="groupchat" to="globalbattleroyale@muc.${domain}"><body>hi</body></message>`);
+    for (const player of [again, bob]) assert.equal((await player.client.next((stanza) => stanza.name === "message")).child("body").text(), "hi");
+  } finally {
+    xmpp.close();
+  }
+});
+
+test("a player who leaves the room before the server's message gets it at the next join", async () => {
+  const sessions = { "token-alice": { accountId: "alice", grantType: "password" } };
+  const xmpp = await startXmpp({}, { sessions, welcome: { ...chatWelcome, delayMs: 60 } });
+  const isMessage = (stanza) => stanza.name === "message";
+  try {
+    const alice = await xmpp.login("alice");
+    alice.client.send(`<presence to="global@muc.${domain}/alice"><x xmlns="http://jabber.org/protocol/muc"/></presence>`);
+    alice.client.send(`<presence to="global@muc.${domain}/alice" type="unavailable"/>`);
+    await alice.client.nothing(isMessage);
+    alice.client.send(`<presence to="globalbattleroyale@muc.${domain}/alice"><x xmlns="http://jabber.org/protocol/muc"/></presence>`);
+    assert.equal((await alice.client.next(isMessage)).child("body").text(), chatWelcome.text);
+    await alice.client.nothing(isMessage);
+  } finally {
+    xmpp.close();
+  }
+});
+
+test("the account service names the message's sender, and nobody can add, block or find it", async () => {
+  const backend = await startBackend();
+  try {
+    const { token, accountId: me } = await userLogin(backend.port, "alice");
+    const get = async (path) => send({ host: "127.0.0.1", port: backend.port, path, headers: { "User-Agent": certUserAgent, Authorization: `bearer ${token}` } });
+    const [sender] = (await get(`/account/api/public/account?accountId=${chatService.id}`)).body;
+    assert.deepEqual([sender.id, sender.displayName], [chatService.id, "Core"]);
+    assert.equal((await get(`/account/api/public/account/${chatService.id}`)).body.displayName, "Core");
+    assert.equal((await get("/account/api/public/account/displayName/Core")).status, 404);
+    for (const list of ["friends", "blocklist"]) {
+      assert.equal((await post(backend.port, `/friends/api/public/${list}/${me}/${chatService.id}`, token)).status, 404);
+    }
   } finally {
     backend.close();
   }

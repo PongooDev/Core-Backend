@@ -63,7 +63,7 @@ import { contentControlsRoutes } from "./services/contentcontrols/users.js";
 import { socialBanRoutes } from "./services/socialban/bans.js";
 import { accessRoutes } from "./services/fortnite/access.js";
 import { distributionPointRoutes } from "./services/launcher/distributionpoints.js";
-import { chatRoutes, generalChatRooms } from "./services/fortnite/chat.js";
+import { chatRoutes, chatWelcome, generalChatRooms } from "./services/fortnite/chat.js";
 import { linksRoutes } from "./services/links/links.js";
 import { createIslandLinkStore } from "./services/links/islands.js";
 import { creativeAdminRoutes } from "./admin/creative.js";
@@ -240,6 +240,7 @@ export function createContext(config) {
       tokens,
       contactsOf: (accountId) => friends.accepted(accountId),
       publicRooms: Object.values(generalChatRooms),
+      welcome: chatWelcome,
       quiet: config.requestLog === false
     }),
     // The local https certificate (tls/service.js, Core-Backend #377), made when first needed.

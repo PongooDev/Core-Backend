@@ -59,7 +59,9 @@ function replyError(connection, iq, type = "cancel", condition = "service-unavai
 
 // contactsOf(accountId): the accounts that see this account's presence and whose presence it sees (its friends).
 // publicRooms: room names (the part before @muc.) that belong to the server, like the general chat rooms.
-export function createXmppService({ tokens, contactsOf = () => [], publicRooms = [], quiet = false }) {
+// welcome: { rooms, sender: { id, displayName }, text, delayMs }: a message each login gets once, from the server, in the
+// first of these rooms it joins. Only that player gets it.
+export function createXmppService({ tokens, contactsOf = () => [], publicRooms = [], welcome = null, quiet = false }) {
   const say = quiet ? () => {} : (message) => log("XMPP", message);
   const online = new Map(); // accountId -> Map(resource -> connection)
   const connections = new Set();
@@ -72,7 +74,34 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
   };
   const serverRoomLeaves = new Map(); // accountId -> Map(server room name -> when it last left it)
   const roomName = (room) => room.key.slice(0, room.key.indexOf("@"));
+
+  // The client drops a message from someone it doesn't know as a user (21.40 USocialChatChannel::NotifyMessageReceived,
+  // 0x143277170: FindUser), and makes users of a room's members as they join (USocialChatManager::HandleChatRoomMemberJoin,
+  // 0x143247fa0), asking the account service for their names. So the sender joins first, for this player alone and once the
+  // player has stayed a moment, and its message follows when the client has had time for that. The nick has the client's own
+  // form, name:account:resource. A refreshed token is the same login still going on, so a reconnect with one gets nothing.
+  const welcomeRooms = new Set((welcome?.rooms ?? []).map((name) => name.toLowerCase()));
+  const welcomeDelayMs = welcome?.delayMs ?? 1500;
+  function sendWelcome(connection, room) {
+    const { session } = connection;
+    if (!welcomeRooms.has(roomName(room)) || !session || session.welcomed || session.grantType === "refresh_token") return;
+    const resource = "V2:Fortnite:WIN::00000000000000000000000000000000";
+    const from = `${room.jid}/${welcome.sender.displayName}:${welcome.sender.id}:${resource}`;
+    const later = (step) => setTimeout(() => {
+      if (!connection.closed && !session.welcomed && connection.rooms.has(room.key)) step();
+    }, welcomeDelayMs).unref();
+    later(() => {
+      connection.send(xml("presence", { from, to: connection.jid }, xml("x", { xmlns: "http://jabber.org/protocol/muc#user" },
+        xml("item", { affiliation: "none", role: "participant", jid: `${welcome.sender.id}@${connection.domain}/${resource}` }))));
+      later(() => {
+        session.welcomed = true; // on the session, which tokens.json keeps over a backend restart
+        connection.send(xml("message", { type: "groupchat", id: crypto.randomUUID(), from, to: connection.jid }, xml("body", {}, welcome.text)));
+      });
+    });
+  }
+
   const rooms = createRooms({ reply, replyError, stanzaError, isPublic: (name) => serverRooms.has(name.toLowerCase()), log: say,
+    onJoin: sendWelcome,
     onLeave: (connection, room) => {
       if (serverRooms.has(roomName(room)) && connection.accountId) {
         let leaves = serverRoomLeaves.get(connection.accountId);
@@ -189,6 +218,7 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
       return connection.close();
     }
     connection.accountId = accountId;
+    connection.session = session;
     connection.send(xml("success", { xmlns: ns.sasl }));
   }
 
@@ -223,7 +253,7 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
 
   function handle(socket) {
     const connection = {
-      socket, accountId: null, resource: null, jid: null, bare: null, domain: defaultDomain, mucDomain: `muc.${defaultDomain}`,
+      socket, accountId: null, session: null, resource: null, jid: null, bare: null, domain: defaultDomain, mucDomain: `muc.${defaultDomain}`,
       available: false, presence: null, rooms: new Set(), closed: false, streamed: false, authFailed: false,
       send(stanza) {
         if (!this.closed && socket.writable) socket.write(String(stanza));

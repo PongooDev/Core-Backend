@@ -1,12 +1,15 @@
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { sendError } from "../../errors.js";
+import { chatService } from "../fortnite/chat.js";
 
 export function publicAccountRoutes({ accounts, tokens }) {
   const router = express.Router();
 
+  const find = (id) => accounts.get(id) ?? (id === chatService.id ? chatService : undefined);
+
   function findAccount(req, res, next) {
-    req.account = accounts.get(req.params.accountId);
+    req.account = find(req.params.accountId);
     if (!req.account) {
       return sendError(res, 404, "errors.com.epicgames.account.account_not_found",
         `Sorry, we couldn't find an account for ${req.params.accountId}`);
@@ -19,7 +22,7 @@ export function publicAccountRoutes({ accounts, tokens }) {
   // QueryUserInfo (sub_37F0AC0): ?accountId=a&accountId=b, an array of accounts; unknown ids are left out.
   router.get("/account/api/public/account", requireAuth(tokens), (req, res) => {
     const ids = [req.query.accountId ?? []].flat().map(String);
-    res.json(ids.map((id) => accounts.get(id)).filter(Boolean).map((account) => ({ ...accountJson(account), externalAuths: {} })));
+    res.json(ids.map(find).filter(Boolean).map((account) => ({ ...accountJson(account), externalAuths: {} })));
   });
 
   // QueryUserIdFromDisplayName (sub_378C700) reads id: how "add a friend by name" finds the account.

@@ -8,6 +8,15 @@ import { hasFounderChat } from "../../profiles/founders.js";
 export const generalChatRooms = { global: "Global", founders: "Founders", athena: "GlobalBattleRoyale" };
 const maxMembersCount = 1000;
 
+// The global rooms' message from the server at login (xmpp/service.js). Its sender is no account: the account service
+// only answers its name (services/account/public.js), so adding, blocking or searching for it finds nobody.
+export const chatService = { id: "c04e0000c04e0000c04e0000c04e0000", displayName: "Core" };
+export const chatWelcome = {
+  rooms: [generalChatRooms.global, generalChatRooms.athena],
+  sender: chatService,
+  text: "Made by Core @ discord.gg/coreuni"
+};
+
 // Core-Backend #198: asking for rooms, the client first leaves its Global tab's room, and asks in the same frame
 // (2.5's sub_D1B9D0: sub_D1DF80 sends the leave, then sub_D29410 the request). On the answer it joins the recommended
 // room only if that leave has completed: sub_D1D4C0 skips the Global tab while it's still in a room, and the tab's
