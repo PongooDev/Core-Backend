@@ -1,7 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
+import { advanceAthenaObjectives, athenaQuestLogin } from "../src/profiles/athena.js";
+import { brokenChallengeOf } from "../src/profiles/challenges.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
@@ -103,4 +110,44 @@ test("13.30's weeks 8 to 10, Epic's placeholders, are never given or listed; wee
   }
   assert.ok(plan(v1330, { challengesAllUnlocked: true }).weeks.every(({ unlocked }) => unlocked));
   assert.equal(inBuild(v1320, challengeWeekCount), 10, "13.20 is as it was");
+});
+
+test("the Ancient Astronaut and the Coral Buddies' Stone Age are every player's, once, and count stage by stage", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1330-"));
+  const store = createProfileStore(dataDir);
+  try {
+    inBuild(v1330, () => {
+      const session = openSession(store, "secret1330");
+      athenaQuestLogin(session);
+      athenaQuestLogin(session);
+      const states = () => Object.fromEntries(Object.values(session.profile("athena").profile.items)
+        .filter(({ templateId }) => /^quest:athenaquest_/i.test(templateId))
+        .map(({ templateId, attributes }) => [templateId.toLowerCase().slice("quest:athenaquest_".length), attributes.quest_state]));
+      const count = (...names) => advanceAthenaObjectives(session, names.map((statName) => ({ statName, count: 1 })));
+      assert.deepEqual(Object.keys(states()).sort(), ["aa1", "aa2", "aa3", "aa4", "cb_stone_1", "cb_stone_2", "cb_wood_1"]);
+      assert.ok(Object.values(states()).every((state) => state === "Active"));
+
+      count("quest_cb2_obj01");
+      assert.equal(states().cb_stone_1, "Claimed");
+      count("quest_cb_chisel_1_obj01", "quest_cb_chisel_2_obj02");
+      assert.equal(states().cb_stone_2, "Active", "two of the three sphinxes");
+      count("quest_cb_chisel_3_obj03");
+      assert.equal(states().cb_stone_2, "Claimed");
+
+      count("quest_aa_start_obj01");
+      count("quest_aa_find_p1_obj02", "quest_aa_find_p2_obj03", "quest_aa_find_p3_obj04");
+      count("quest_aa_install_p1_obj05", "quest_aa_install_p2_obj06", "quest_aa_install_p3_obj07");
+      count("quest_aa_activate_obj08", "quest_aa_defense_obj09");
+      for (const stage of ["aa1", "aa2", "aa3", "aa4"]) assert.equal(states()[stage], "Claimed", stage);
+    });
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+test("Gas up a Vehicle and Week 7's blue coins can't be done on 13.30 alone", () => {
+  for (const quest of ["quest_s13_w6_q04", "quest_s13_w7_xpcoins_blue"]) {
+    assert.ok(brokenChallengeOf(quest, v1330), quest);
+    assert.equal(brokenChallengeOf(quest, v1320), undefined, quest);
+  }
 });

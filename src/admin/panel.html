@@ -9039,7 +9039,7 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { style: "margin-top:12px" }, toggleSwitch(info.enabled, (checked) => save(checked))),
         el("div", { style: "margin-top:12px" },
           table([["Challenge", (c) => c.title], ["Builds", (c) => c.builds.join(", "), "mono"], ["Why", (c) => c.reason],
-            ["Issue", (c) => el("a", { href: c.url, target: "_blank", rel: "noopener", text: c.issue })], ], info.list)));
+            ["Issue", (c) => c.url ? el("a", { href: c.url, target: "_blank", rel: "noopener", text: c.issue }) : "None"], ], info.list)));
     }
 
     // Season 2 (1.11) and Season 3 (3.0): the Battle Pass and bundle prices, and the tiers' rewards from the season's data.

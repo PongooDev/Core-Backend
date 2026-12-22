@@ -144,7 +144,13 @@ export const brokenChallenges = [
   // (CoreV2 40dcb906 has the details), so only 6.20 is listed.
   { quest: "quest_fnm_damage_monsterspawners", title: "Deal damage to Cube Fragments", issue: "CoreV2 40dcb906",
     url: "https://github.com/PongooDev/CoreV2/commit/40dcb906", builds: ["4497486"],
-    reason: "Its stat damage_athena_deimos_monsterspawner needs a DamageDone.Deimos.Spawner damage record, which nothing in 6.20 creates; 6.21 fixed it." }
+    reason: "Its stat damage_athena_deimos_monsterspawner needs a DamageDone.Deimos.Spawner damage record, which nothing in 6.20 creates; 6.21 fixed it." },
+  // 13.30 (CL-13884634): no map, Athena Blueprint or code of the build names these two objectives' tags. 13.40's cars, whose Blueprints
+  // aren't in its paks, are what is gassed up; four of Week 7's five blue coins are placed. No one opened an issue.
+  { quest: "quest_s13_w6_q04", title: "Gas up a Vehicle at Catty Corner", builds: ["13884634"],
+    reason: "It counts Athena.Quests.Fuelup, which nothing in 13.30 sends: the cars it is for came with 13.40." },
+  { quest: "quest_s13_w7_xpcoins_blue", title: "Collect Blue XP Coins (Week 7)", builds: ["13884634"],
+    reason: "It needs five coins and 13.30's island has four: Athena.Quests.ItemCollect.XPCoin.Blue.w07.01 is placed nowhere." }
 ];
 export const completeBrokenChallenges = (settingsValue = settingsProvider()) => settingsValue?.completeBrokenChallenges === true;
 // The list entry for a challenge on a build, when it is one of the broken ones there.
