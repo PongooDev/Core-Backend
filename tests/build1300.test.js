@@ -36,6 +36,7 @@ import { send, startBackend, userLogin } from "./helpers.js";
 // Fortnite 13.00 (CL-13649278, Update v13.00, 17 June 2020), Chapter 2 Season 3's first build, on its own data
 // (gamedata/13649278).
 const v1300 = "13649278";
+const v1320 = "13777676";
 const v1261 = "13498980";
 const at = (iso) => new Date(iso);
 const lower = (id) => id.toLowerCase();
@@ -350,3 +351,22 @@ test("A punch card's tiers count a token once, also when it completes one of the
   agree("punchcardpunches", "token:athena_s13_punchcardpunch_token");
   agree("punchcardcompletions", "token:athena_s13_punchcardcompletion_token");
 }));
+
+// Epic's ObjectiveCompletionCount: Weapon Specialist lists all seven weapons and is done at 2 to 6 of them.
+test("The Weapon Specialist Legacies are done at their own number of weapons, in one match", () => {
+  for (const build of [v1300, v1320]) {
+    withSession(build, (session) => {
+      athenaQuestLogin(session);
+      const feat = (tier) => `quest_s13_feat_accolade_weaponspecialist__samematch_${tier}`;
+      for (let tier = 2; tier <= 6; tier++) assert.equal(getAthenaQuest(feat(tier)).objectiveCompletionCount, tier);
+      const names = getAthenaQuest(feat(2)).objectives.map(({ name }) => name);
+      assert.equal(names.length, 7);
+      // A finished Legacy leaves the profile's items.
+      const done = () => !Object.values(itemsOf(session)).some(({ templateId }) => lower(templateId) === `quest:${feat(2)}`);
+      advanceAthenaObjectives(session, [{ statName: names[0], count: 1 }]);
+      assert.ok(!done(), "one weapon");
+      advanceAthenaObjectives(session, names.slice(0, 2).map((statName) => ({ statName, count: 1 })));
+      assert.ok(done(), "two weapons");
+    });
+  }
+});

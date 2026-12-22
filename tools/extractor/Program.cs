@@ -1493,7 +1493,9 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         if (properties["Weight"]?.GetValue<float>() is float weight) quest["weight"] = weight;
         // 3.0's (CL 3901517) challenge bundles' quests (EFortQuestType::AthenaChallengeBundleQuest) can be done by some of
         // their objectives: "Land at different named locations" lists all 18 and is done at ObjectiveCompletionCount.
-        if ((string)quest["type"] == "AthenaChallengeBundleQuest" && properties["ObjectiveCompletionCount"]?.GetValue<int>() is int completionCount and > 0)
+        // So can the others: Season 13's Weapon Specialist Legacies (2 to 6 of 7 weapons) and Quick Challenges.
+        if (properties["ObjectiveCompletionCount"]?.GetValue<int>() is int completionCount and > 0
+            && ((string)quest["type"] == "AthenaChallengeBundleQuest" || completionCount < ((List<SortedDictionary<string, object>>)quest["objectives"]).Count))
             quest["objectiveCompletionCount"] = completionCount;
         // 3.0's "in a single match" challenges (bAthenaMustCompleteInSingleMatch): the server's quest manager keeps no
         // progress of theirs from a match that didn't complete them (UFortQuestManager::UpdateStatsForSingleMatchQuests).

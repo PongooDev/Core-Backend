@@ -123234,6 +123234,7 @@
           "templateId": "Token:athena_s13_featcompletion_token"
         }
       ],
+      "objectiveCompletionCount": 2,
       "objectives": [
         {
           "count": 1,
@@ -123276,6 +123277,7 @@
           "templateId": "Token:athena_s13_featcompletion_token"
         }
       ],
+      "objectiveCompletionCount": 3,
       "objectives": [
         {
           "count": 1,
@@ -123318,6 +123320,7 @@
           "templateId": "Token:athena_s13_featcompletion_token"
         }
       ],
+      "objectiveCompletionCount": 4,
       "objectives": [
         {
           "count": 1,
@@ -123360,6 +123363,7 @@
           "templateId": "Token:athena_s13_featcompletion_token"
         }
       ],
+      "objectiveCompletionCount": 5,
       "objectives": [
         {
           "count": 1,
@@ -123402,6 +123406,7 @@
           "templateId": "Token:athena_s13_featcompletion_token"
         }
       ],
+      "objectiveCompletionCount": 6,
       "objectives": [
         {
           "count": 1,
@@ -129860,6 +129865,7 @@
           "templateId": "Token:athena_dailychallenge_token"
         }
       ],
+      "objectiveCompletionCount": 5,
       "objectives": [
         {
           "count": 1,
