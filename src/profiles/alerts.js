@@ -1,6 +1,6 @@
 import { currentBuild } from "../builds/context.js";
 import { rollContents } from "../cardpacks/contents.js";
-import { dailyMissionAlertQuota, hasMissionAlertCategories, missionAlertCategories, missionAlertCategory } from "../gamedata/world.js";
+import { dailyMissionAlertQuota, hasMissionAlertCategories, missionAlertCategories, missionAlertCategory, missionAlertsOncePerAlert } from "../gamedata/world.js";
 import { lootEntry } from "./items.js";
 import { grant } from "./progress.js";
 
@@ -25,6 +25,11 @@ import { grant } from "./progress.js";
 // (TMap<FString, FFortMissionAlertClaimData {missionAlertGuids, lastClaimedTimes, nextClaimIndex}>) beside
 // pendingMissionAlertRewards: each category's claims under its row name (GeneralCategory, MiniBossCategory...; the
 // category gamedata/world.js gives, tools/extractor), the slot to overwrite next in its own entry.
+//
+// 9.00 (CL-6337466) ends the quotas: "Mission Alerts no longer have a rolling 24 hour quota", each alert can be done once
+// (Epic's v9.00 patch notes). Its MissionAlertCategories rows have no Quota any more and the record is FFortMissionAlertRecord
+// (read in 13.30): claimData, [FFortMissionAlertClaimData {missionAlertId, redemptionDateUtc, evictClaimDataAfterUtc}], an entry
+// for each alert done, kept until the alert itself is gone.
 //
 // pendingMissionAlertRewards is what ClaimMissionAlertRewards hands out (HasPendingMissionAlertRewards is its items
 // being non-empty), the same in all of them. A profile played on several kinds of build keeps each shape's fields; each
@@ -63,7 +68,7 @@ function categoryFields() {
 }
 
 export function emptyAlertRecord() {
-  const categories = !hasMissionAlertCategories() ? {} : keyedByRow() ? claimDataFields() : categoryFields();
+  const categories = !hasMissionAlertCategories() ? {} : missionAlertsOncePerAlert() ? { claimData: [] } : keyedByRow() ? claimDataFields() : categoryFields();
   return { ...legacyFields(), ...categories, pendingMissionAlertRewards: emptyLoot() };
 }
 
@@ -76,7 +81,9 @@ export function withQuotaSlots(record) {
   if (times.length < dailyMissionAlertQuota() || !Array.isArray(result.lastClaimedGuidPerTheater)) {
     result = { ...legacyFields(), ...result, lastClaimTimes: [...times, ...Array(Math.max(dailyMissionAlertQuota() - times.length, 0)).fill(never)] };
   }
-  if (hasMissionAlertCategories() && keyedByRow()) {
+  if (missionAlertsOncePerAlert()) {
+    if (!Array.isArray(result.claimData)) result = { ...result, claimData: [] };
+  } else if (hasMissionAlertCategories() && keyedByRow()) {
     const fresh = claimDataFields().claimDataMap;
     const map = result.claimDataMap ?? {};
     const short = Object.entries(fresh).some(([category, { lastClaimedTimes }]) =>
@@ -121,9 +128,10 @@ export function withQuotaSlots(record) {
 
 const overADayOld = (now) => (time) => Date.parse(time) <= now.getTime() - day;
 
-// Alerts left today: Cert's single quota, or (from 1.7.2) a category's, by its MissionAlertCategories row or enum name.
+// Alerts left today (null: no quota, from 9.00): Cert's single quota, or (from 1.7.2) a category's, by its MissionAlertCategories row or enum name.
 export function alertsRemaining(record, now = new Date(), categoryName = "GeneralCategory") {
   if (!hasMissionAlertCategories()) return (record.lastClaimTimes ?? []).filter(overADayOld(now)).length;
+  if (missionAlertsOncePerAlert()) return null;
   const row = missionAlertCategory(categoryName);
   const category = row?.category ?? categoryName;
   if (keyedByRow()) return quotaSlots(record.claimDataMap?.[category]?.lastClaimedTimes ?? [], row?.quota).filter(overADayOld(now)).length;
@@ -145,6 +153,7 @@ export function clearedAlertRecord(record) {
     oldestClaimIndex: 0,
     ...(record.lastClaimTimesMap && { lastClaimTimesMap: clearAll(record.lastClaimTimesMap, "missionAlertGUIDs"),
       oldestClaimIndexForCategory: (record.oldestClaimIndexForCategory ?? []).map(() => 0) }),
+    ...(record.claimData && { claimData: [] }),
     ...(record.claimDataMap && { claimDataMap: clearAll(record.claimDataMap, "missionAlertGuids", { nextClaimIndex: 0 }) })
   };
 }
@@ -189,6 +198,18 @@ export function completeMissionAlert(session, theaterId, alert, now = new Date()
   const categoryRow = missionAlertCategory(alert.categoryName ?? "GeneralCategory") ?? missionAlertCategory("GeneralCategory");
   if (!categoryRow) return false;
   const { category, repeatable } = categoryRow;
+  if (missionAlertsOncePerAlert()) {
+    const held = record.claimData.filter(({ evictClaimDataAfterUtc }) => Date.parse(evictClaimDataAfterUtc) > now.getTime());
+    const others = held.filter(({ missionAlertId }) => missionAlertId !== alert.missionAlertGuid);
+    if (!repeatable && others.length < held.length) return false;
+    const evictClaimDataAfterUtc = alert.availableUntil ?? new Date(now.getTime() + day).toISOString();
+    tracker.setStat("mission_alert_redemption_record", {
+      ...record,
+      claimData: [...others, { missionAlertId: alert.missionAlertGuid, redemptionDateUtc: now.toISOString(), evictClaimDataAfterUtc }],
+      pendingMissionAlertRewards: rewards
+    });
+    return true;
+  }
   if (keyedByRow()) {
     const claims = record.claimDataMap[category];
     if (!repeatable && claims.missionAlertGuids.includes(alert.missionAlertGuid)) return false;

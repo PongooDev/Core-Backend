@@ -4116,7 +4116,7 @@
             el("h3", { text: "Rest XP and mission alerts" }),
             a.restXp ? [el("div", { class: "bar rest", style: "margin:10px 0 6px" }, el("div", { style: `width:${(a.restXp.max ? a.restXp.value / a.restXp.max * 100 : 0).toFixed(1)}%` })),
             el("div", { class: "note", text: `${fmt(a.restXp.value)} of ${fmt(a.restXp.max)} rest XP` })] : el("div", { class: "note", text: "No rest XP yet (made at the next login)." }),
-            el("div", { class: "note", style: "margin-top:6px", text: a.missionAlerts ? `${a.missionAlerts.remaining} of 3 mission alerts left today · ${a.missionAlerts.pending} rewards pending` : "" }),
+            el("div", { class: "note", style: "margin-top:6px", text: a.missionAlerts ? `${a.missionAlerts.remaining === null ? "Every mission alert once" : `${a.missionAlerts.remaining} of 3 mission alerts left today`} · ${a.missionAlerts.pending} rewards pending` : "" }),
             el("div", { class: "actions", style: "margin-top:10px" },
               btn("Refill rest XP", () => post("rest-xp/refill", {}, "Rest XP refilled"), "ghost small"),
               btn("Reset alert quota", () => post("mission-alerts/reset", {}, "Mission alert quota reset"), "ghost small")))),

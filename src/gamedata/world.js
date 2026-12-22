@@ -85,6 +85,8 @@ export const dailyMissionAlertQuota = () => data().dailyMissionAlertQuota;
 // (profiles/alerts.js). Cert and 1.2 have no categories: one quota (DailyMissionAlertQuota) for every alert. 2.2 has no
 // enum: its category is the row's own name (CategoryRowName), which its record keys the claims by.
 export const hasMissionAlertCategories = () => Object.keys(data().missionAlertCategories).length > 0;
+// From 9.00 the build's rows have no Quota: each alert once (profiles/alerts.js). The admin panel's storm quota isn't asked.
+export const missionAlertsOncePerAlert = () => hasMissionAlertCategories() && !Object.values(data().missionAlertCategories).some(({ quota }) => quota > 0);
 
 // {category, quota, repeatable} of a MissionAlertCategories row.
 export function missionAlertCategory(rowName) {

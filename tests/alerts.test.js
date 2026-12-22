@@ -116,6 +116,25 @@ test("claiming opens the pending rewards and reports them", () => {
   assert.equal(notifications.length, 1, "nothing pending, nothing to report");
 });
 
+test("9.00 on: no quota, each alert once, kept until the alert is gone", () => {
+  for (const build of ["6337466", "13777676"]) inBuild(build, () => {
+    const session = memorySession();
+    const until = hours(12).toISOString();
+    for (const guid of ["a", "b", "c", "d", "e"]) {
+      assert.equal(completeMissionAlert(session, "theater", { ...alert(guid), categoryName: "GeneralCategory", availableUntil: until }, now), true, `${build} ${guid}`);
+    }
+    assert.equal(completeMissionAlert(session, "theater", { ...alert("a"), categoryName: "GeneralCategory", availableUntil: until }, now), false, "done already");
+    assert.equal(record(session).pendingMissionAlertRewards.items.length, 5);
+    assert.deepEqual(record(session).claimData[0], { missionAlertId: "a", redemptionDateUtc: now.toISOString(), evictClaimDataAfterUtc: until });
+    completeMissionAlert(session, "theater", { ...alert("f"), categoryName: "GeneralCategory", availableUntil: hours(36).toISOString() }, hours(13));
+    assert.deepEqual(record(session).claimData.map(({ missionAlertId }) => missionAlertId), ["f"]);
+  });
+  // A record made on an older build gets the list too.
+  const profile = { profileId: "profile0", stats: { attributes: { ...defaultStats("profile0"), mission_alert_redemption_record: { pendingMissionAlertRewards: { tierGroupName: "", items: [] } } } }, items: {} };
+  inBuild("13777676", () => addMissingStats(profile));
+  assert.deepEqual(profile.stats.attributes.mission_alert_redemption_record.claimData, []);
+});
+
 test("records without quota slots get them", () => {
   const profile = { profileId: "profile0", stats: { attributes: { ...defaultStats("profile0"), mission_alert_redemption_record: { ...emptyAlertRecord(), lastClaimTimes: [] } } }, items: {} };
   assert.equal(addMissingStats(profile), true);
