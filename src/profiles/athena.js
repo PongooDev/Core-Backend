@@ -53,7 +53,7 @@ import { grant } from "./progress.js";
 import { announcesVariantToken, applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken,
   grantVariantToken, heldVariantTokenItem, holdEarnedVariantTokens, itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken,
   unheldVariantTokens, variantTokenGiftBox } from "./variants.js";
-import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, originalOwnerStyles, originalOwnerTokens,
+import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, inUnfinishedWeek, originalOwnerStyles, originalOwnerTokens,
   challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
   seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, switchSeason } from "./seasons.js";
@@ -2395,7 +2395,7 @@ function settleFinishedChallenges(session) {
     const state = item.attributes.quest_state;
     const met = quest.objectives.filter((objective) => (item.attributes[`completion_${objective.name}`] ?? 0) >= objective.count).length
       >= (quest.objectiveCompletionCount ?? quest.objectives.length);
-    if (state === "Active" && met) {
+    if (state === "Active" && met && !inUnfinishedWeek(questIdOf(item))) {
       log("Battle Royale", `${session.accountId}: ${questIdOf(item)} has its objectives met and is finished now`);
       completeQuest(session, itemId);
     } else if (state === "Completed") {

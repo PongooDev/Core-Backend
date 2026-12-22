@@ -654,6 +654,13 @@ function weekBundles(unfinished) {
     .flatMap((schedule) => weeklyEntriesOf(schedule).filter((_, week) => (week >= last) === unfinished).flatMap((week) => week.bundles)));
 }
 
+// A quest only an unfinished week lists. Its placeholder counts to 1, so a later build's progress on it (13.20's 2 of Week 3's 7
+// chests, on 13.00) isn't the quest done.
+export function inUnfinishedWeek(questId) {
+  const lists = (bundles) => [...bundles].some((id) => (athenaChallengeBundles()[id]?.quests ?? []).some(({ quest }) => quest === questId));
+  return lists(weekBundles(true)) && !lists(weekBundles(false));
+}
+
 // An unfinished week (lastFinishedWeek) the player already holds goes, unless one of its quests is done or has progress: the season's
 // later build has the week for real under the same ids (13.00's Week 3 is 13.20's), on the same profile, and gives it again there.
 function settleUnfinishedWeeks(session) {

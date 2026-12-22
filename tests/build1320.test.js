@@ -414,14 +414,17 @@ test("13.00's weeks from the third and 13.20's from the sixth, Epic's placeholde
     assert.deepEqual(held("questbundle_s13_sandcastle_"), [1, 2, 3, 4, 5]);
 
     // 13.20's Week 3 is real: with progress it stays on 13.00, and the weeks without any go and come back.
+    inBuild(v1320, () => advanceAthenaObjectives(session, [{ statName: "quest_s13_w3_q01_obj0", count: 2 }]));
     inBuild(v1320, () => advanceAthenaObjectives(session, [{ statName: "quest_s13_w4_q02_obj0", count: 3 }]));
     const done = questOf("quest_s13_w4_q02").attributes.quest_state;
     assert.notEqual(done, "Active");
     login(v1300);
-    assert.deepEqual(held("missionbundle_s13_week_"), [1, 2, 4]);
+    assert.deepEqual(held("missionbundle_s13_week_"), [1, 2, 3, 4]);
     assert.equal(questOf("quest_s13_w5_q01"), undefined);
+    assert.equal(questOf("quest_s13_w3_q01").attributes.quest_state, "Active", "2 of 7, though 13.00's placeholder counts to 1");
     login(v1320);
     assert.deepEqual(held("missionbundle_s13_week_"), [1, 2, 3, 4, 5]);
+    assert.equal(questOf("quest_s13_w3_q01").attributes.completion_quest_s13_w3_q01_obj0, 2);
     assert.equal(questOf("quest_s13_w4_q02").attributes.quest_state, done);
     assert.ok(questOf("quest_s13_w1_q01"), "the shared coins' and the first weeks' quests stay");
   } finally {
