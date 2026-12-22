@@ -150,7 +150,7 @@ h1{font-size:22px;margin:0 0 6px}p{margin:8px 0;color:#c9d6ea}.price{font-size:2
 input{box-sizing:border-box;width:100%;padding:12px;margin:0 0 10px;border:2px solid #2d4a7a;border-radius:6px;background:#0b1a33;color:#fff;font-size:18px;text-align:center;letter-spacing:1px;text-transform:uppercase}
 button{width:100%;padding:14px;border:0;border-radius:6px;background:#ffd84a;color:#13294d;font-size:18px;font-weight:bold;cursor:pointer}
 button[disabled]{opacity:.6;cursor:default}.note{font-size:13px;color:#8fa5c7}.error{color:#ff8a8a}
-</style></head><body><main>${body}</main></body></html>`);
+</style></head><body><main>${body}<p class="note">V-Bucks on Core &middot; discord.gg/coreuni</p></main></body></html>`);
 }
 
 const dollars = (cents, code) => `${(cents / 100).toFixed(2)} ${code}`;

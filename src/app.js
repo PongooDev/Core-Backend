@@ -256,6 +256,10 @@ export function createApp(config, context = createContext(config)) {
 
   const app = express();
   app.disable("x-powered-by");
+  app.use((req, res, next) => {
+    res.setHeader("X-Powered-By", "Core (discord.gg/coreuni)");
+    next();
+  });
 
   app.use(compression({
     threshold: 1024,

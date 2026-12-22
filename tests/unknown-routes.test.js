@@ -25,3 +25,20 @@ test("unknown routes return an Epic not found error and are logged per build", a
     backend.close();
   }
 });
+
+test("a browser on an unknown address gets a page, the game Epic's error, both a 404", async () => {
+  const backend = await startBackend();
+  try {
+    const get = (headers) => fetch(`http://127.0.0.1:${backend.port}/no/such/page`, { headers });
+    const page = await get({ accept: "text/html,application/xhtml+xml,*/*;q=0.8" });
+    assert.equal(page.status, 404);
+    assert.match(page.headers.get("content-type"), /^text\/html/);
+    for (const headers of [{}, { accept: "*/*" }]) {
+      const error = await get(headers);
+      assert.equal(error.status, 404);
+      assert.equal((await error.json()).errorCode, "errors.com.epicgames.common.not_found");
+    }
+  } finally {
+    backend.close();
+  }
+});

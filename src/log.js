@@ -80,9 +80,15 @@ export function recordUnknown(dataDir, req, kind = "route") {
   fs.appendFileSync(path.join(dir, `${build}.jsonl`), JSON.stringify(entry) + "\n");
 }
 
+const notFoundPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>404</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;background:#0d0d0d;color:#eee;display:grid;place-items:center;min-height:90vh;text-align:center}a{color:#4aa3ff}</style>
+</head><body><main><h1>Nothing here</h1><p>This is a &#x421;ore backend. The players are at <a href="https://discord.gg/coreuni">discord.gg/coreuni</a>.</p></main></body></html>`;
+
 export function unknownRoute(dataDir) {
   return (req, res) => {
     recordUnknown(dataDir, req);
+    // A request for a web page gets one; the game's own services get Epic's error.
+    if (req.method === "GET" && req.get("accept")?.includes("text/html")) return res.status(404).type("html").send(notFoundPage);
     notFound(res, req.originalUrl);
   };
 }

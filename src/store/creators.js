@@ -216,7 +216,7 @@ export function approvedCreatorsPage(settingsValue = settingsProvider(), islands
     + `.code{font-family:ui-monospace,Consolas,monospace;color:#f5d742;white-space:nowrap}.title{overflow-wrap:anywhere}</style></head><body><main><h1>Support-A-Creator</h1>`
     + `<p>Enter one of these creator codes with Support a Creator in the item shop.</p><ul>${items}</ul>`
     + `<h2>Creative islands</h2><p>Islands these creators have published. Enter an island code at a featured rift in Creative to visit one.</p>`
-    + `<ul>${islandItems}</ul></main></body></html>`;
+    + `<ul>${islandItems}</ul><p style="margin:32px 0 0">C&#1086;re creators meet at discord.gg/coreuni</p></main></body></html>`;
 }
 
 export function affiliateRoutes({ islandLinks } = {}) {
