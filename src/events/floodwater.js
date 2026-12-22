@@ -7,8 +7,9 @@ import { activeEventFlags, currentEventsConfig, eventsActiveUntil, seasonalEvent
 // (AFortWaterFloodSetupActor, on Apollo_Terrain): once the server's calendar is in (InitialCalendarSync), CheckCalendarWaterLevel asks
 // UFortKismetLibrary::GetCalendarEventInformation for WL6, WL5, WL4, WL3, WL2, WL1 and WL0, in that order, and the first one active is
 // the water level (CurrentWaterLevel, replicated to the clients); with none it logs "[WaterSetup] Water Level Calendar event not
-// found. Defaulting to WL7." and floods the island at its highest. It watches the same events (WatchCalendarEvents), so a level that
-// changes while a match runs moves the water there too. AthenaGameData's Default.FriedOnion.WL curve is read only in the editor or
+// found. Defaulting to WL7." and floods the island at its highest. That happens once a match: with a level on (IsCalendarEventSet) it
+// waits for WatchCalendarEvents' first OnEventActive, whose handler is a DoOnce, and with none on it doesn't watch at all. So a level
+// that changes while a match runs doesn't move that match's water. AthenaGameData's Default.FriedOnion.WL curve is read only in the editor or
 // PIE, and Apollo_LTM_ForceDefaultWaterLevel (OverrideDefaultWaterLevelData) is an LTM's own, so the calendar is the one switch.
 // The backend's half is the calendar (events/datedflags.js floodWater1300): Epic's levels on Chapter 2 Season 3's replay, from the
 // highest at launch (WL7) to WL0 on 1 August, each level alone (the server takes the first it finds), the admin's times or
