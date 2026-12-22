@@ -59,6 +59,14 @@ import { creativeProfileBuild } from "../../profiles/ids.js";
 // no pid: the sidecar knew the server process by its connection. A checkout without a pid is held by the token that sent
 // it (a server process's own client_credentials token; its digest, never the token itself). The new USidecarInventorySys's
 // /api/inventory/v1 routes (0xC17190) are a server's own and aren't served.
+//
+// Which save is the island's: from 7.10 FSidecarFileInfo has a CheckoutGuid, which 13.00's upload (0x14B5A00), checkin
+// (0x14B3CF0) and unlock (0x14B50A0) send as X-Epic-CheckoutGuid (also 12.00's and 13.20's strings), so Epic's DSS knew the
+// checkout a save came from; no request names a revision or an ETag. Core's checkout gives the id in its checkoutGuid
+// argument (🟡 Core's: Epic's checkout is stripped). A save that names another checkout than the island's current one is a
+// server's the player has left: written, it would replace the newer island, and its checkin would end the current server's
+// checkout, whose saves then all get a 409. It is answered 409 instead, and as the build doesn't send it again, kept among
+// the island's backups, which the admin panel restores. A save that names none (7.00, an older Core) is taken as before.
 export const dssApp = "creative";
 export const maxIslandBytes = 16 * 1024 * 1024;
 export const lockIdleMs = 15 * 60 * 1000;
@@ -236,6 +244,48 @@ function holdBackOlderSave(dataDir, island, data, meta, build) {
   return { incoming, stored, file };
 }
 
+// The checkout a request names, or null where it names none (no header, an empty one or one that isn't an id).
+const checkoutGuidPattern = /^[0-9a-f]{32}$/i;
+const checkoutGuidOf = (value) => (checkoutGuidPattern.test(String(value ?? "")) ? String(value).toLowerCase() : null);
+// Whether the save names another checkout than the lock's. One that names none is taken: the file's info may have gone out
+// without its id, and refusing it would lose every good save.
+export function isStaleSave(req, lock) {
+  const sent = checkoutGuidOf(req.headers["x-epic-checkoutguid"]);
+  return Boolean(lock?.guid && sent && sent !== lock.guid);
+}
+const ofCheckout = (req) => {
+  const guid = checkoutGuidOf(req.headers["x-epic-checkoutguid"]);
+  return guid ? `, checkout ${guid}` : "";
+};
+
+// A refused save's data as one of the island's backups (admin/creative.js), from "late": one a checkout, its newest, and at
+// most maxLateSaves of them, so a server that keeps saving doesn't push the admin's own backups out.
+export const maxLateSaves = 3;
+export function keepLateSave(dataDir, island, data, guid, build = null, now = new Date()) {
+  if (!data.length || island.checkpoint) return null;
+  const current = readIslandSave(dataDir, island);
+  if (current?.equals(data)) return null;
+  const folder = path.join(islandFolder(dataDir, island.owner), `${island.plotItemId}.backups`);
+  const late = (fs.existsSync(folder) ? fs.readdirSync(folder) : []).filter((name) => name.endsWith(".island.json")).sort().flatMap((name) => {
+    try {
+      const note = JSON.parse(fs.readFileSync(path.join(folder, name), "utf8"));
+      return note.from === "late" ? [{ id: name.slice(0, -".island.json".length), guid: note.guid ?? null }] : [];
+    } catch {
+      return [];
+    }
+  });
+  const others = late.filter((entry) => entry.guid !== guid);
+  for (const { id } of [...late.filter((entry) => entry.guid === guid), ...others.slice(0, Math.max(0, others.length - maxLateSaves + 1))]) {
+    fs.rmSync(path.join(folder, `${id}.island`), { force: true });
+    fs.rmSync(path.join(folder, `${id}.island.json`), { force: true });
+  }
+  const id = `${now.toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z")}-${crypto.randomBytes(3).toString("hex")}`;
+  writeAtomic(path.join(folder, `${id}.island`), data);
+  writeAtomic(path.join(folder, `${id}.island.json`), JSON.stringify({ created: now.toISOString(), note: "a late save from a server the player had left",
+    from: "late", build: creativeChangelist(build), guid }));
+  return id;
+}
+
 // The holder of a checkout that names no pid (10.10's, above): the requesting token, by its digest.
 const checkoutHolderOf = (req) => `token-${crypto.createHash("sha256").update(String(req.session?.token ?? "")).digest("hex").slice(0, 16)}`;
 
@@ -325,6 +375,15 @@ export function dssRoutes({ tokens, profiles, sessions, dataDir, islandLinks }) 
     return heldBack;
   };
 
+  // A save that isn't the current checkout's (isStaleSave), or comes after its checkout has ended: refused, its data kept.
+  const refuseLateSave = (req, res, island, filePath) => {
+    const guid = checkoutGuidOf(req.headers["x-epic-checkoutguid"]);
+    const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    const id = keepLateSave(dataDir, island, data, guid, currentBuild());
+    log("DSS", `${island.owner}'s island ${island.plotItemId}: refused a late save (${data.length} bytes) of checkout ${guid ?? "(none)"}${id ? `, kept as backup ${id}` : ""}`);
+    return dssError(res, 409, "file_not_checked_out", `${dssApp}/${filePath} is not checked out`, [dssApp, filePath]);
+  };
+
   const raw = express.raw({ type: () => true, limit: maxIslandBytes });
   const base = "/api/dss/v1/:appName/*filePath";
   router.use("/api/dss/v1", requireAuth(tokens));
@@ -355,7 +414,9 @@ export function dssRoutes({ tokens, profiles, sessions, dataDir, islandLinks }) 
     const autolock = String(req.query.autolock ?? "false").toLowerCase() === "true";
     // A checkpoint is the island's backup, written whole by its owner's server: nobody checks it out.
     const held = lockHeld(info.lock) || Boolean(island.checkpoint);
+    if (!autolock && !held && checkoutGuidOf(req.headers["x-epic-checkoutguid"])) return refuseLateSave(req, res, island, filePath);
     if (!autolock && !held) return dssError(res, 409, "file_not_checked_out", `${dssApp}/${filePath} is not checked out`, [dssApp, filePath]);
+    if (!autolock && !island.checkpoint && isStaleSave(req, info.lock)) return refuseLateSave(req, res, island, filePath);
     if (autolock && !island.checkpoint && lockFresh(info.lock)) return dssError(res, 409, "file_checked_out", `${dssApp}/${filePath} is checked out by ${info.lock.pid}`, [dssApp, filePath]);
     const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
     // An empty body isn't an island: the 7.40 client sends one after a real save, and writing it over the save left
@@ -375,7 +436,7 @@ export function dssRoutes({ tokens, profiles, sessions, dataDir, islandLinks }) 
     if (autolock) delete info.lock;
     else if (info.lock) info.lock.at = Date.now();
     saveInfo(island, info);
-    if (!heldBack) log("DSS", `${island.owner}'s island ${island.plotItemId} saved (${data.length} bytes${autolock ? ", autolock" : ""})`);
+    if (!heldBack) log("DSS", `${island.owner}'s island ${island.plotItemId} saved (${data.length} bytes${autolock ? ", autolock" : ""}${ofCheckout(req)})`);
     res.status(204).end();
   });
 
@@ -395,13 +456,16 @@ export function dssRoutes({ tokens, profiles, sessions, dataDir, islandLinks }) 
       if (held && info.lock.pid !== pid) {
         log("DSS", `${island.owner}'s island ${island.plotItemId}: ${lockFresh(info.lock) ? "the" : "stale"} checkout of ${info.lock.pid} taken over by ${pid}`);
       }
-      info.lock = { pid, at: Date.now() };
+      const guid = checkoutGuidOf(req.query.checkoutGuid);
+      info.lock = { pid, at: Date.now(), ...(guid ? { guid } : {}) };
       saveInfo(island, info);
+      if (guid) log("DSS", `${island.owner}'s island ${island.plotItemId} checked out by ${pid}, checkout ${guid}`);
       const download = String(req.query.dl ?? "false").toLowerCase() === "true";
       if (download && fs.existsSync(fileOf(island))) return sendFile(res, island, info);
       return res.status(204).end();
     }
     if (operation === "checkin") {
+      if (held ? isStaleSave(req, info.lock) : checkoutGuidOf(req.headers["x-epic-checkoutguid"])) return refuseLateSave(req, res, island, filePath);
       if (!held) return dssError(res, 409, "file_not_checked_out", `${dssApp}/${filePath} is not checked out`, [dssApp, filePath]);
       const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
       const meta = { ...(info.meta ?? {}), ...metaOf(req) };
@@ -409,7 +473,7 @@ export function dssRoutes({ tokens, profiles, sessions, dataDir, islandLinks }) 
       if (data.length && !heldBack) store(island, info, data, meta);
       delete info.lock;
       saveInfo(island, info);
-      log("DSS", `${island.owner}'s island ${island.plotItemId} checked in${data.length ? ` (${data.length} bytes${heldBack ? ", kept beside it" : ""})` : ""}`);
+      log("DSS", `${island.owner}'s island ${island.plotItemId} checked in${data.length ? ` (${data.length} bytes${heldBack ? ", kept beside it" : ""}${ofCheckout(req)})` : ofCheckout(req)}`);
       return res.status(204).end();
     }
     if (operation === "restore") {
