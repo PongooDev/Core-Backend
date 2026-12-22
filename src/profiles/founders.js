@@ -1,6 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
+import { log } from "../log.js";
 import { findItem } from "./items.js";
 import { grant } from "./progress.js";
 import { findQuestItem } from "./quests.js";
@@ -89,20 +90,23 @@ export const ownsSaveTheWorld = (profile) => foundersEditionOf(profile) >= 1 || 
 export const founderChatUnlockToken = "Token:founderchatunlock";
 export const hasFounderChat = (profile) => ownsSaveTheWorld(profile) || Boolean(findItem(profile, founderChatUnlockToken));
 
-// Save the World's quests from 9.30 pay AccountResource:Currency_MtxSwap ("V-Bucks Voucher", a FortConditionalResourceItemDefinition:
-// "Turns into V-Bucks if you have a Founders account, or X-Ray Tickets if you have a free account"), whose test is CanEarnMtx
-// (Token:receivemtxcurrency, "This premium account is able to earn VBucks instead of X-Ray Llamas"). It is no item of its own, so it
-// was granted as nothing: before 13.20 it still is (Core's
-// answers there are left as they were). An account earns V-Bucks with that token or a founder's pack edition; campaign access alone, or a pack of
-// the Pack Series (below), pays X-Ray Tickets. 🟡 Core doesn't give founders the token, so the client may show them the tickets' icon.
+// Save the World's quests and daily rewards from 9.40 (CL-7315705; 9.30's still pay V-Bucks themselves) pay
+// AccountResource:Currency_MtxSwap ("V-Bucks Voucher", a FortConditionalResourceItemDefinition: "Turns into V-Bucks if you have a
+// Founders account, or X-Ray Tickets if you have a free account"), whose test is CanEarnMtx (Token:receivemtxcurrency, "This premium
+// account is able to earn VBucks instead of X-Ray Llamas"). It is no item of its own, so it is granted as what it turns into, on every
+// build whose data has the tickets. An account earns V-Bucks with that token or a founder's pack edition; campaign access alone, or a
+// pack of the Pack Series (below), pays X-Ray Tickets. 🟡 Core doesn't give founders the token, so the client may show them the
+// tickets' icon. Quests claimed on 9.40 to 13.00 while Core paid nothing for it aren't made up for.
 export const packSeriesBuild = 13777676;
 const mtxSwap = "accountresource:currency_mtxswap";
 const xrayTickets = "AccountResource:currency_xrayllama";
 const receiveMtxToken = "Token:receivemtxcurrency";
 export const canEarnMtx = (profile) => foundersEditionOf(profile) >= 1 || Boolean(findItem(profile, receiveMtxToken));
-export function swapCurrencyOf(session, templateId) {
-  if (String(templateId).toLowerCase() !== mtxSwap || Number(currentBuild()) < packSeriesBuild) return null;
-  return canEarnMtx(session.profile("profile0").profile) ? "Currency:mtxgiveaway" : xrayTickets;
+export function swapCurrencyOf(session, templateId, quantity) {
+  if (String(templateId).toLowerCase() !== mtxSwap || !getItem(xrayTickets)) return null;
+  const earnsMtx = canEarnMtx(session.profile("profile0").profile);
+  log("Items", `${session.accountId}'s V-Bucks Voucher paid ${quantity} ${earnsMtx ? "V-Bucks" : "X-Ray Tickets"}`);
+  return earnsMtx ? "Currency:mtxgiveaway" : xrayTickets;
 }
 
 // 13.20's (CL-13777676) Metal Team Leader Pack, the first of the Pack Series, which sold Save the World from its end of early access

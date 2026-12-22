@@ -127,7 +127,7 @@ const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === ca
 
 export function grant(session, templateId, quantity, options = {}) {
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).
-  templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? swapCurrencyOf(session, templateId) ?? templateId;
+  templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? swapCurrencyOf(session, templateId, quantity) ?? templateId;
   // From 10.20 a Battle Royale cosmetic reward goes to the athena profile (profiles/stwpickaxes.js).
   const cosmetic = stwCosmeticReward(session, templateId);
   if (cosmetic) return cosmetic;

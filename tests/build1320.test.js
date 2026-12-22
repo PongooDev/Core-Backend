@@ -324,7 +324,7 @@ test("the Pack Series: 13.20 sells the Metal Team Leader Pack in the Founder's P
   }));
 });
 
-test("a daily quest's V-Bucks Voucher: V-Bucks for a founder, X-Ray Tickets for an account with campaign access alone; 13.00 as it was", () => withStore((store) => {
+test("a daily quest's V-Bucks Voucher: V-Bucks for a founder, X-Ray Tickets for an account with campaign access alone; 13.00 the same", () => withStore((store) => {
   const paid = (build, account, tokens) => inBuild(build, () => {
     const session = openSession(store, account);
     for (const token of tokens) grant(session, token, 1);
@@ -332,5 +332,5 @@ test("a daily quest's V-Bucks Voucher: V-Bucks for a founder, X-Ray Tickets for 
   });
   assert.deepEqual(paid(v1320, "founder1320", ["Token:founderspack_1"]), [["Currency:mtxgiveaway", 50]]);
   assert.deepEqual(paid(v1320, "access1320", ["Token:campaignaccess"]), [["AccountResource:currency_xrayllama", 50]]);
-  assert.deepEqual(paid(v1300, "older1320", ["Token:founderspack_1"]), []);
+  assert.deepEqual(paid(v1300, "older1320", ["Token:founderspack_1"]), [["Currency:mtxgiveaway", 50]]);
 }));
