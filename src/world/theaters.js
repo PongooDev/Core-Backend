@@ -374,8 +374,13 @@ function groupGeneratorsFor(generators, zone) {
 // As in Epic's data: every AlwaysActive tile hosts a mission, and each region adds numMissionsAvailable missions on
 // its Normal tiles. A tile's own weights override the region's.
 function rollMissions({ data, fixedMissions }, day, availableUntil) {
-  const missions = fixedMissions.map((fixed) => mission(`${data.uniqueId}:${day}:fixed:${fixed.tileIndex}`, data.uniqueId, fixed.tileIndex,
-    fixed.missionGenerator, fixed.missionDifficultyInfo, fixed.tierGroupName, availableUntil));
+  const missions = fixedMissions.map((fixed) => {
+    const made = mission(`${data.uniqueId}:${day}:fixed:${fixed.tileIndex}`, data.uniqueId, fixed.tileIndex,
+      fixed.missionGenerator, fixed.missionDifficultyInfo, fixed.tierGroupName, availableUntil);
+    // A fixed mission's own modifiers (13.20's Hit the Road's week's, world/hittheroad.js).
+    if (fixed.modifiers) made.missionModifiers.items = fixed.modifiers.map((itemType) => ({ itemType, quantity: 1 }));
+    return made;
+  });
   const zone = theaterZone(data);
 
   data.regions.forEach((region, regionIndex) => {
@@ -919,7 +924,7 @@ function rollWorldInfo(now) {
   const dayStart = new Date(`${day}T00:00:00.000Z`);
   const availableUntil = `${day}T23:59:59.999Z`;
   const theaters = [...layout().theaters, ...[hauntedHotelTheater() ?? hexsylvania(), survivalTheater(), hordeTheater(now), hordeWeeklyTheater(now), frostniteTheater(now),
-    hitTheRoadTheater(), stormKingTheater(), dungeonsTheater(), crackshotTheater()].filter(Boolean)];
+    hitTheRoadTheater(now), stormKingTheater(), dungeonsTheater(), crackshotTheater()].filter(Boolean)];
   const missions = theaters.map((theater) => rollMissions(theater, day, availableUntil));
   const alerts = theaters.map((theater, index) => rollAlerts(theater, missions[index], day, dayStart, now, availableUntil));
   return {

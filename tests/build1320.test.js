@@ -13,7 +13,7 @@ import { activeEventFlags, configureEvents, lobbySeason11, lobbySeason13, lobbyS
 import { waterLevelNow } from "../src/events/floodwater.js";
 import { giantWhirlpoolStates } from "../src/events/whirlpool.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
-import { hitTheRoadFlag, hitTheRoadFlagServed, hitTheRoadPhase, hitTheRoadTickets } from "../src/events/hittheroad.js";
+import { hitTheRoadFlag, hitTheRoadFlagServed, hitTheRoadModifiers, hitTheRoadPhase, hitTheRoadTickets, hitTheRoadWeekNow } from "../src/events/hittheroad.js";
 import { ltmOn, ltms } from "../src/events/ltms.js";
 import { eventQuestLine } from "../src/events/quests.js";
 import { yarrrsReturnFlag, yarrrsReturnLandmarks } from "../src/events/yarrrsreturn.js";
@@ -33,6 +33,7 @@ import { findRealMoneyOffer, foundersOffers, grantRealMoneyOffer, offerBlocked }
 import { eventStoreInstanceNow } from "../src/store/eventstore.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { getItem } from "../src/gamedata/items.js";
 import { hitTheRoadId } from "../src/world/hittheroad.js";
 import { worldInfo } from "../src/world/theaters.js";
 import { send, startBackend, userLogin } from "./helpers.js";
@@ -269,6 +270,34 @@ test("Hit the Road of 2020 while it runs: theater, quests, tickets, the Rad Llam
   } finally {
     configureEvents(null);
   }
+});
+
+test("Hit the Road of 2020: each week's modifiers are its missions'; 10.40's missions have none", () => {
+  const missionsOf = (build, now) => inBuild(build, () =>
+    worldInfo(now).missions.find(({ theaterId }) => theaterId === hitTheRoadId)?.availableMissions ?? []);
+  const day = 24 * 60 * 60 * 1000;
+  const start = new Date(Math.floor(Date.now() / day) * day - 30 * day);
+  configureEvents({ mode: "auto", seasonStarts: { 13: start.toISOString().slice(0, 10) }, datedFlags: sanitizeDatedFlags({}) });
+  try {
+    const seen = new Set();
+    for (let days = 0; days < 10 * 7; days += 7) {
+      const now = new Date(start.getTime() + days * day + day / 2);
+      inBuild(v1320, () => {
+        const { phase } = hitTheRoadWeekNow(now, v1320);
+        const missions = missionsOf(v1320, now);
+        assert.equal(missions.length, 8);
+        const expected = hitTheRoadModifiers(now).map((itemType) => ({ itemType, quantity: 1 }));
+        assert.ok(expected.length && expected.every(({ itemType }) => getItem(itemType)));
+        assert.equal(expected.length, [1, 1, 2, 2, 2, 3, 3, 4, 3, 5][phase - 1], `phase ${phase} keeps its whole row`);
+        for (const { missionModifiers } of missions) assert.deepEqual(missionModifiers.items, expected);
+        seen.add(phase);
+      });
+    }
+    assert.ok(seen.size >= 5, `weeks seen: ${[...seen]}`);
+  } finally {
+    configureEvents(null);
+  }
+  inBuild("9380822", () => assert.deepEqual(hitTheRoadModifiers(), []));
 });
 
 test("the Pack Series: 13.20 sells the Metal Team Leader Pack in the Founder's Packs' place, and only buying it gives it", () => {

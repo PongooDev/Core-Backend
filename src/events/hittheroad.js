@@ -52,10 +52,7 @@ export const hitTheRoadWeeks = Array.from({ length: 10 }, (_, index) => ({
   phase: index + 1, flag: hitTheRoadPhase(index + 1), from: Date.UTC(2019, 7, 1 + 7 * index) }));
 
 // Hit the Road of 2020 (13.20, CL-13777676). Epic's Homebase Status Report of 30 June 2020: it "returns with weekly modifiers", one
-// for each driver's first week and two stacked in the second rotation. The build keys them on the same week flags:
-// Mission_Mayday's MaydayCharacterModifierData has a row per EventFlag.Mayday.Quests.Phase<n> (Phase1 GM_Player_ShieldBuff ...
-// Phase10 five of them), read with IsEventFlagActive by the match server and the mission's details, so serving the flags is the
-// backend's whole part. The weeks are the reports' (30 June, 21 July): Quinn from 3 July, 8 PM ET, Crackshot from the 10th, Penny the
+// for each driver's first week and two stacked in the second rotation (hitTheRoadModifiers below). The weeks are the reports' (30 June, 21 July): Quinn from 3 July, 8 PM ET, Crackshot from the 10th, Penny the
 // 17th, Cloaked Star the 24th, Quinn again the 31st, so a week each in 2019's order. 🟡 The ninth and tenth fall after Season 13's
 // replay (27 August). Not served before 3 July on the replay.
 export const hitTheRoad2020Build = 13777676;
@@ -65,6 +62,30 @@ const isRun2020 = (changelist) => Number(changelist) >= hitTheRoad2020Build;
 
 // Whether the requesting build runs 2019's Hit the Road (its llama, Event Store and storm alerts weren't 2020's).
 export const hitTheRoad2019Active = () => !isRun2020(currentBuild()) && isEventActive(hitTheRoadFlag);
+
+// Each week's modifiers: MaydayCharacterModifierData's row for its flag, the player's and the enemies'. 13.00's Mission_Mayday
+// applied the row itself (ApplyPlayerModifiers on each pawn, EnemyModifiers in OnEncounterEnemySpawned); 13.20's calls neither
+// any more and nothing else reads the table, and its paks add mission modifier icons (T-Icon-Modifier-Pos-Low-Gravity,
+// T-Icon-Modifier-Super-Heroic). So they are served as the mission's own MissionModifiers, shown on its tile and registered
+// by the zone from its details' ZoneModifiers (services/fortnite/world.js). 🟡 Inferred: no source shows Epic's reply. The rows'
+// ValidPawnClasses (knockback and the health increases only on some husks) can't be said there; the items' own rules apply.
+const modifiersByPhase = [
+  ["gm_player_shieldbuff"],
+  ["gm_player_onshielddestroyed_aoe"],
+  ["gm_lowg", "gm_enemy_ondmgdealt_knockback"],
+  ["gm_player_meleeswingspeed_buff", "gm_enemy_ricochet"],
+  ["gm_player_shieldbuff", "gm_enemy_maxhealthincrease_minor"],
+  ["gm_player_onshielddestroyed_aoe", "gm_enemy_hideonminimap", "gm_basehusk_ondeath_explode"],
+  ["gm_player_lowgravity", "gm_enemy_ondmgdealt_knockback", "gm_enemy_knockbackresist"],
+  ["gm_player_ondmgdealt_lifeleech", "gm_player_meleeswingspeed_buff", "gm_enemy_ondmgreceived_speedbuff", "gm_enemy_ricochet_major"],
+  ["gm_player_shieldbuff", "gm_enemy_maxhealthincrease_major", "gm_enemy_ondeath_areaheal"],
+  ["gm_player_shieldbuff", "gm_player_ondmgdealt_lifeleech", "gm_enemy_ondmgdealt_knockback", "gm_enemy_ondmgreceived_speedbuff",
+    "gm_enemy_maxhealthincrease_minor"]
+];
+export function hitTheRoadModifiers(now = new Date()) {
+  if (!isRun2020(currentBuild())) return [];
+  return modifiersByPhase[hitTheRoadWeekNow(now).phase - 1].map((name) => `GameplayModifier:${name}`).filter((templateId) => getItem(templateId));
+}
 
 // The week the season's replay (Season X's, on 13.20 Season 13's) stands in now, the first before it starts. Reading the clock never
 // starts the replay (as Spring 2019's chapters).

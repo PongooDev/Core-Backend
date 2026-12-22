@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { hitTheRoadFlag } from "../events/hittheroad.js";
+import { hitTheRoadFlag, hitTheRoadModifiers } from "../events/hittheroad.js";
 import { season10Phase2 } from "../events/longroadhome.js";
 import { isEventActive } from "../events/events.js";
 import { frostniteTheaterSlot } from "../events/frostnite2018.js";
@@ -120,12 +120,14 @@ const layout = perBuild((read) => {
 });
 
 // The Hit the Road theater, when the requesting build runs Hit the Road and has its content (a fresh copy: world info
-// hands out the theater's objects).
-export function hitTheRoadTheater() {
+// hands out the theater's objects), its missions with now's week's modifiers (13.20, events/hittheroad.js).
+export function hitTheRoadTheater(now = new Date()) {
   if (!isEventActive(hitTheRoadFlag)) return null;
   const made = layout();
   if (!made) return null;
   const { landmarks, ...theater } = structuredClone(made);
+  const modifiers = hitTheRoadModifiers(now);
+  if (modifiers.length) for (const fixed of theater.fixedMissions) fixed.modifiers = modifiers;
   if (landmarks.length && isEventActive(season10Phase2)) {
     landmarks.forEach((landmark, index) => {
       const tileIndex = theater.data.tiles.push({
