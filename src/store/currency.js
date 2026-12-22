@@ -5,7 +5,7 @@ import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
 import { athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
-import { foundersEditionOf, foundersEditions, setFoundersEdition } from "../profiles/founders.js";
+import { foundersEditionOf, foundersEditions, giveMetalTeamLeaderPack, packSeriesBuild, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
 import { buildOfSeason, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { seasonMoment } from "./itemshop.js";
@@ -617,10 +617,25 @@ const polarLegendsPack = {
     "AthenaBackpack:BID_442_Cattus"]
 };
 
+// The Metal Team Leader Pack (13.20, CL-13777676; $19.99): Save the World with the pack's hero, weapon, outfit, back bling and
+// challenges (profiles/founders.js giveMetalTeamLeaderPack), bought by whoever wants it as the other packs. With the end of early
+// access (30 June 2020) the Founder's Packs left the store and the Pack Series was the only way to buy Save the World, so from 13.20
+// this storefront sells it in their place. Its asset has its text and lists. 🟡 On all of 13.20 (Epic's report says from "Thursday").
+const metalTeamLeaderPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_stw_metalteamleader",
+  title: "Metal Team Leader Pack",
+  description: "Save the World with the Metal Team Leader hero, the Papa Bear weapon schematic, the Metal Team Leader outfit, the Warning Bow back bling and the Metal Team Leader Challenges",
+  displayAssetPath: displayAsset("DA_Featured_FuzzyBearTeddyBundle"),
+  metaInfo: {},
+  packSeries: true,
+  oncePerAccount: true
+};
+
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
-  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, ...foundersPackOffers];
+  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
@@ -671,7 +686,8 @@ const onSale = (offer, now) => {
 };
 export const isOffered = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
   && hasCosmetics(offer)
-  && (!offer.foundersEdition || Number(currentBuild()) >= foundersSaleBuild)
+  && (!offer.foundersEdition || (Number(currentBuild()) >= foundersSaleBuild && Number(currentBuild()) < packSeriesBuild))
+  && (!offer.packSeries || Number(currentBuild()) >= packSeriesBuild)
   && !offerBlocked(offer, profile0);
 
 // Why the account can't buy the offer now, whatever the build (the purchase page has none), else null: a one-per-account
@@ -688,7 +704,7 @@ export function offerBlocked(offer, profile0) {
 // profile0: the account's, for the offers it can buy once.
 export function currencyOffers(accountId, profile0, now = new Date()) {
   if (!hasCurrencyStore() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => !offer.foundersEdition && !(hasStandaloneStorefront() && isStarterKitsOffer(offer)) && isOffered(offer, profile0, now))
+  return realMoneyOffers.filter((offer) => !offer.foundersEdition && !offer.packSeries && !(hasStandaloneStorefront() && isStarterKitsOffer(offer)) && isOffered(offer, profile0, now))
     .map((offer) => catalogEntry(shownOffer(offer, now), accountId));
 }
 
@@ -807,10 +823,11 @@ function shownOffer(offer, now) {
 // The changelists of the given ones where the pack can be offered as an extra pack (the admin panel's list).
 export const extraPackBuilds = (offer, changelists) => changelists.filter((changelist) => inBuild(String(changelist), () => extraPackFits(offer)));
 
-// The FoundersPack storefront's offers for the account: the founder's packs on sale (5.0 and later), none without one.
+// The FoundersPack storefront's offers for the account: the founder's packs on sale (5.0 to 13.00), the Pack Series' from 13.20;
+// none without an account.
 export function foundersOffers(accountId, profile0) {
   if (!accountId || Number(currentBuild()) < foundersSaleBuild) return [];
-  return foundersPackOffers.filter((offer) => isOffered(offer, profile0)).map((offer) => catalogEntry(offer, accountId));
+  return [...foundersPackOffers, metalTeamLeaderPack].filter((offer) => isOffered(offer, profile0)).map((offer) => catalogEntry(offer, accountId));
 }
 
 // A one-per-account offer's requirements (Core-Backend #248): DenyOnFulfillment of its own offer id, as Epic's starter
@@ -897,6 +914,7 @@ function giveRealMoneyOffer(session, offer) {
     if (result.error) throw new Error(result.error);
     granted.push(...result.granted.map((templateId) => ({ templateId, quantity: 1 })));
   }
+  if (offer.packSeries) granted.push(...inBuild(String(packSeriesBuild), () => giveMetalTeamLeaderPack(session)));
   // Cosmetics go to the athena profile, as the offer's season's newest build spells them (the purchase page has no build).
   if (offer.cosmetics) {
     inBuild(buildOfSeason(offer.season), () => {

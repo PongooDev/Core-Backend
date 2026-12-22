@@ -5,6 +5,7 @@ import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
 import { getQuest, startingQuests } from "../gamedata/quests.js";
+import { swapCurrencyOf } from "./founders.js";
 import { consumedInto } from "./friendcodes.js";
 import { grantItem } from "./items.js";
 import { expandStormShield } from "./outposts.js";
@@ -80,6 +81,11 @@ function questCompleteStat(session, questId) {
     for (const objective of quest.objectives) {
       const stat = objective.stat && getObjectiveStat(objective.stat);
       if (stat?.type !== "QuestComplete" || !stat.templateId) continue;
+      // Any daily quest ("Quest", condition "Item HasTag Quest.Daily": 13.20's Metal Team Leader Challenges).
+      if (/^quest$/i.test(stat.templateId) && stat.condition === "Item HasTag Quest.Daily") {
+        if (getQuest(questId)?.type === "DailyQuest") setObjective(session, itemId, objective, (item.attributes[`completion_${objective.name}`] ?? 0) + 1);
+        continue;
+      }
       const wanted = stat.templateId.split(":")[1]?.toLowerCase();
       if (wanted !== questId && !(isDungeonsDaily(wanted) && isDungeonsDaily(questId))) continue;
       setObjective(session, itemId, objective, (item.attributes[`completion_${objective.name}`] ?? 0) + 1);
@@ -121,7 +127,7 @@ const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === ca
 
 export function grant(session, templateId, quantity, options = {}) {
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).
-  templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? templateId;
+  templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? swapCurrencyOf(session, templateId) ?? templateId;
   // From 10.20 a Battle Royale cosmetic reward goes to the athena profile (profiles/stwpickaxes.js).
   const cosmetic = stwCosmeticReward(session, templateId);
   if (cosmetic) return cosmetic;

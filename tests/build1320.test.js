@@ -22,11 +22,14 @@ import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaSeason
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin, dailyRuntimeOptions } from "../src/profiles/athena.js";
-import { grant } from "../src/profiles/progress.js";
+import { foundersEditionOf } from "../src/profiles/founders.js";
+import { completeQuest, grant } from "../src/profiles/progress.js";
+import { findQuestItem } from "../src/profiles/quests.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { storefronts } from "../src/store/catalog.js";
+import { findRealMoneyOffer, foundersOffers, grantRealMoneyOffer, offerBlocked } from "../src/store/currency.js";
 import { eventStoreInstanceNow } from "../src/store/eventstore.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
@@ -201,7 +204,7 @@ test("13.20's saved loadouts: a deleted one leaves an empty slot, SetRandomCosme
   }
 });
 
-// Save the World on 13.20: Update v13.20's Yarrr's Return and Hit the Road.
+// Save the World on 13.20: Update v13.20's Yarrr's Return, Hit the Road and the Pack Series.
 const withStore = (run) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1320-"));
   try {
@@ -267,3 +270,38 @@ test("Hit the Road of 2020 while it runs: theater, quests, tickets, the Rad Llam
     configureEvents(null);
   }
 });
+
+test("the Pack Series: 13.20 sells the Metal Team Leader Pack in the Founder's Packs' place, and only buying it gives it", () => {
+  const sold = (build) => inBuild(build, () => foundersOffers("buyer", { items: {} }).map(({ offerId }) => offerId));
+  assert.deepEqual(sold(v1320), ["core_stw_metalteamleader"]);
+  assert.deepEqual(sold(v1300), ["core_founders_0_3", "core_founders_0_4"]);
+  withStore((store) => inBuild(v1320, () => {
+    const session = openSession(store, "metal1320");
+    const { profile } = session.profile("profile0");
+    const has = (templateId) => Object.values(profile.items).some((item) => item.templateId.toLowerCase() === templateId);
+    assert.ok(!has("quest:stwstarterbundle01_getrewards") && !has("token:campaignaccess"), "nobody has it by default");
+    const offer = findRealMoneyOffer("core_stw_metalteamleader");
+    assert.equal(offer.price, 1999);
+    grantRealMoneyOffer(session, offer);
+    assert.ok(has("quest:stwstarterbundle01_getrewards") && has("token:campaignaccess"));
+    assert.equal(foundersEditionOf(profile), 0, "it is no founder's pack");
+    assert.match(offerBlocked(offer, profile), /once per account/);
+
+    // Its challenges count daily quests, whichever they are.
+    grant(session, "Quest:stwstarterbundle01_01", 1);
+    grant(session, "Quest:daily_discovery_shelters", 1);
+    completeQuest(session, findQuestItem(profile, "daily_discovery_shelters"));
+    assert.equal(profile.items[findQuestItem(profile, "stwstarterbundle01_01")].attributes.completion_stwstarterbundle01_01, 1);
+  }));
+});
+
+test("a daily quest's V-Bucks Voucher: V-Bucks for a founder, X-Ray Tickets for an account with campaign access alone; 13.00 as it was", () => withStore((store) => {
+  const paid = (build, account, tokens) => inBuild(build, () => {
+    const session = openSession(store, account);
+    for (const token of tokens) grant(session, token, 1);
+    return grant(session, "AccountResource:currency_mtxswap", 50).map(({ templateId, quantity }) => [templateId, quantity]);
+  });
+  assert.deepEqual(paid(v1320, "founder1320", ["Token:founderspack_1"]), [["Currency:mtxgiveaway", 50]]);
+  assert.deepEqual(paid(v1320, "access1320", ["Token:campaignaccess"]), [["AccountResource:currency_xrayllama", 50]]);
+  assert.deepEqual(paid(v1300, "older1320", ["Token:founderspack_1"]), []);
+}));

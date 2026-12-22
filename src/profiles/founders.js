@@ -89,6 +89,35 @@ export const ownsSaveTheWorld = (profile) => foundersEditionOf(profile) >= 1 || 
 export const founderChatUnlockToken = "Token:founderchatunlock";
 export const hasFounderChat = (profile) => ownsSaveTheWorld(profile) || Boolean(findItem(profile, founderChatUnlockToken));
 
+// Save the World's quests from 9.30 pay AccountResource:Currency_MtxSwap ("V-Bucks Voucher", a FortConditionalResourceItemDefinition:
+// "Turns into V-Bucks if you have a Founders account, or X-Ray Tickets if you have a free account"), whose test is CanEarnMtx
+// (Token:receivemtxcurrency, "This premium account is able to earn VBucks instead of X-Ray Llamas"). It is no item of its own, so it
+// was granted as nothing: before 13.20 it still is (Core's
+// answers there are left as they were). An account earns V-Bucks with that token or a founder's pack edition; campaign access alone, or a pack of
+// the Pack Series (below), pays X-Ray Tickets. 🟡 Core doesn't give founders the token, so the client may show them the tickets' icon.
+export const packSeriesBuild = 13777676;
+const mtxSwap = "accountresource:currency_mtxswap";
+const xrayTickets = "AccountResource:currency_xrayllama";
+const receiveMtxToken = "Token:receivemtxcurrency";
+export const canEarnMtx = (profile) => foundersEditionOf(profile) >= 1 || Boolean(findItem(profile, receiveMtxToken));
+export function swapCurrencyOf(session, templateId) {
+  if (String(templateId).toLowerCase() !== mtxSwap || Number(currentBuild()) < packSeriesBuild) return null;
+  return canEarnMtx(session.profile("profile0").profile) ? "Currency:mtxgiveaway" : xrayTickets;
+}
+
+// 13.20's (CL-13777676) Metal Team Leader Pack, the first of the Pack Series, which sold Save the World from its end of early access
+// (store/currency.js): campaign access and STWStarterBundle01_GetRewards ("Metal Team Leader Pack Rewards!"), which after the first
+// Storm Shield Defense pays the hero, the Papa Bear, the Battle Royale outfit and back bling, and the four Metal Team Leader
+// Challenges (1, 3, 5 and 7 daily quests: 1,000 V-Bucks, 500 X-Ray Tickets, an Upgrade and a Troll Stash Llama ticket).
+const metalTeamLeaderQuest = "Quest:stwstarterbundle01_getrewards";
+export function giveMetalTeamLeaderPack(session) {
+  const { profile } = session.profile("profile0");
+  const granted = [];
+  if (campaignAccessMissing(profile)) granted.push(...grant(session, campaignAccessToken, 1));
+  if (!findItem(profile, metalTeamLeaderQuest)) granted.push(...grant(session, metalTeamLeaderQuest, 1));
+  return granted;
+}
+
 // The highest edition whose token the account holds (0 for none).
 export function foundersEditionOf(profile) {
   return Math.max(0, ...foundersEditions.filter(({ token }) => findItem(profile, token)).map(({ edition }) => edition));
