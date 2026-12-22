@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, seasonalEventsOn } from "./events.js";
+import { datedEvent, datedParts, datedSettings, datedWindows, waterLevelEvent } from "./datedflags.js";
+import { activeEventFlags, currentEventsConfig, eventsActiveUntil, seasonalEventsOn } from "./events.js";
 
 // 13.00's (CL-13649278, Chapter 2 Season 3) flood. The island's water is the match server's Apollo_WaterSetup
 // (AFortWaterFloodSetupActor, on Apollo_Terrain): once the server's calendar is in (InitialCalendarSync), CheckCalendarWaterLevel asks
@@ -11,19 +11,39 @@ import { currentEventsConfig, seasonalEventsOn } from "./events.js";
 // changes while a match runs moves the water there too. AthenaGameData's Default.FriedOnion.WL curve is read only in the editor or
 // PIE, and Apollo_LTM_ForceDefaultWaterLevel (OverrideDefaultWaterLevelData) is an LTM's own, so the calendar is the one switch.
 // The backend's half is the calendar (events/datedflags.js floodWater1300): Epic's levels on Chapter 2 Season 3's replay, from the
-// highest at launch (no event) to WL0 on 1 August, each level alone (the server takes the first it finds), the admin's times or
+// highest at launch (WL7) to WL0 on 1 August, each level alone (the server takes the first it finds), the admin's times or
 // off (the island stays flooded at WL7). Whether the water moves is the gameserver's (CoreV2).
+// WL7 is an event too, though CheckCalendarWaterLevel doesn't ask for it: PerformEventFlagCheck, the same Blueprint's, logs "WL7 is
+// Active [...]", and the map's places hold only during the levels their AFortPoiVolume::EventsEnabledDuring names (Apollo_LocationVolumes:
+// The Fortilla WL7 to WL3, Rickety Rig WL7, the flooded Weeping Woods, Craggy Cliffs and Dirty Docks from WL7 down). Without it the
+// server's AFortPoiManager::InitializePoiManager (13.00 0x1E42830) leaves those volumes out, so no visit there counts, and the client's
+// UFortControllerComponent_MapDiscoverability (0x1CC0AA0, volume check 0x1E438D0) draws neither their fog nor their name on the map.
+// So it is served whenever no other level is, whatever the events' mode: the island is flooded at WL7 then.
 export const floodWater1300Event = datedEvent("floodWater1300");
 // 13.20 (CL-13777676) too: its Apollo_WaterSetup asks for the same WL6 to WL0 (FModel).
 export const floodWaterBuild = 13649278;
 export const lastFloodWaterBuild = 13777676;
 
+// WL7 at a time no window covers: from the last level's end to the next one's start.
+function highestWater(windows, at) {
+  const since = Math.max(...windows.map(({ until }) => until).filter((until) => until <= at));
+  const until = Math.min(...windows.map((window) => window.since).filter((start) => start > at));
+  return { eventType: waterLevelEvent(7), ...(Number.isFinite(since) ? { activeSince: new Date(since).toISOString() } : {}),
+    activeUntil: Number.isFinite(until) ? new Date(until).toISOString() : eventsActiveUntil };
+}
+
 export function floodWaterStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  if (!(Number(changelist) >= floodWaterBuild && Number(changelist) <= lastFloodWaterBuild) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  if (!(Number(changelist) >= floodWaterBuild && Number(changelist) <= lastFloodWaterBuild)) return [];
+  if (!seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") {
+    // The admin's own flags may name a level.
+    if (activeEventFlags(changelist).some((flag) => /^WL[0-7]$/.test(flag))) return [];
+    return [{ validFrom: -Infinity, events: [highestWater([], -Infinity)] }];
+  }
   const nowMs = now.getTime();
   const windows = datedWindows(floodWater1300Event, datedSettings(config).floodWater1300, nowMs,
     seasonMoment(now, null, floodWater1300Event.season).getTime());
-  return datedParts(windows, nowMs, floodWater1300Event.parts);
+  return datedParts(windows, nowMs, floodWater1300Event.parts).map((part) => (part.events.length ? part
+    : { ...part, events: [highestWater(windows, Math.max(part.validFrom, nowMs))] }));
 }
 
 // The water level a match server would pick now: the first of WL6 to WL0 on, else 7.

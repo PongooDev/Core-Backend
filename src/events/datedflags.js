@@ -92,7 +92,7 @@ export const jerkyChallengesCalendarEvent = "CalendarEvent_Season12_JerkyChallen
 // 12.60's: Season12_Schedule_Event_StormTheAgency's CalendarEventName (events/stormtheagency.js).
 export const stormTheAgencyCalendarEvent = "CalendarEvent_Season12_StormTheAgency";
 // 13.00's flood (events/floodwater.js): the calendar names Apollo_WaterSetup's CheckCalendarWaterLevel asks for, WL6 to WL0, one a
-// water level (WL7, the highest, is no event at all).
+// water level, and WL7, the highest, which floodwater.js serves while none of those is on.
 export const waterLevelEvent = (level) => `WL${level}`;
 // 13.00's Giant Whirlpool (events/whirlpool.js): the calendar name Apollo_POI_Foundations' Apollo_WaterSetup_Foundations asks for
 // (GetCalendarEventInformation) before it turns on LF_Whirlpool, the plot that streams Apollo_POI_Whirlpool.

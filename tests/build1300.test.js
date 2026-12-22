@@ -131,10 +131,13 @@ test("13.00's Compete tab: Epic's Season 13 open events (the Contender Cash Cup,
   assert.ok(!epicSeasonEvents(v1261, at("2026-12-21T12:00:00Z"), null, { matchmakingModes: {} }).some(({ id }) => id.startsWith("epicgames_s13_")));
 });
 
-test("13.00's flood: the highest water (WL7, no event) at launch, then WL6 to WL0 on Epic's days, one level at a time", () => {
+test("13.00's flood: the highest water (WL7) at launch, then WL6 to WL0 on Epic's days, one level at a time", () => {
   assert.deepEqual(datedEvent("floodWater1300").steps.map(({ id }) => id), ["wl6", "wl5", "wl4", "wl3", "wl2", "wl1", "wl0"]);
-  assert.equal(water("2020-06-17T12:00:00Z"), 7, "launch: no level, the server defaults to WL7");
-  assert.deepEqual(waterEvents("2020-06-30T12:00:00Z"), []);
+  assert.equal(water("2020-06-17T12:00:00Z"), 7, "launch");
+  assert.deepEqual(waterEvents("2020-06-30T12:00:00Z"), ["WL7"], "an event too: the map's places hold only during theirs");
+  const launch = withConfig(season13(), () => floodWaterStates(at("2020-06-20T12:00:00Z"), v1300));
+  assert.equal(launch[0].events[0].activeUntil, "2020-07-01T14:00:00.000Z", "until the first drop");
+  assert.deepEqual(launch.map(({ events }) => events.map(({ eventType }) => eventType).join()), ["WL7", "WL6", "WL5", "WL4", "WL3", "WL2", "WL1", "WL0"]);
   assert.equal(water("2020-07-01T15:00:00Z"), 6);
   assert.equal(water("2020-07-12T12:00:00Z"), 5);
   assert.equal(water("2020-07-19T12:00:00Z"), 4);
@@ -147,9 +150,13 @@ test("13.00's flood: the highest water (WL7, no event) at launch, then WL6 to WL
   assert.deepEqual([wl6.eventType, wl6.activeSince, wl6.activeUntil], ["WL6", "2020-07-01T14:00:00.000Z", "2020-07-11T14:00:00.000Z"]);
   assert.deepEqual(waterEvents("2020-07-12T12:00:00Z", season13(), v1261), [], "12.61 has no flood");
   assert.equal(water("2020-08-20T12:00:00Z", season13({ floodWater1300: { mode: "off" } })), 7, "off: the island stays flooded");
+  assert.deepEqual(waterEvents("2020-08-20T12:00:00Z", season13({ floodWater1300: { mode: "off" } })), ["WL7"]);
+  assert.deepEqual(waterEvents("2020-08-20T12:00:00Z", { ...season13(), mode: "off" }), ["WL7"], "no events at all: the island is flooded still");
+  assert.deepEqual(waterEvents("2020-08-20T12:00:00Z", { ...season13(), mode: "custom", customFlags: ["WL3"] }), [], "the admin's own level");
   const schedule = shiftedDatedSchedule(datedEvent("floodWater1300"), { startAt: "2026-12-21T10:00:00.000Z" });
   const custom = season13({ floodWater1300: { mode: "custom", schedule } });
   assert.equal(water("2026-12-21T09:59:00Z", custom), 7);
+  assert.deepEqual(waterEvents("2026-12-21T09:59:00Z", custom), ["WL7"]);
   assert.equal(water("2026-12-21T10:01:00Z", custom), 6, "the first drop at the admin's time");
   const card = eventCard("floodWater1300");
   assert.deepEqual([card.ranges, card.key], [[[13649278, 13777676]], "wl6"]);
@@ -191,6 +198,8 @@ test("a 13.00 client's timeline (LobbySeason13, the launch's flood), content pag
     const now = states[0].activeEvents.map(({ eventType }) => eventType);
     assert.ok(now.includes(lobbySeason13));
     assert.ok(!now.some((name) => /^WL[0-6]$/.test(name)), "the season's first served day is its launch: the island flooded at WL7");
+    assert.ok(now.includes("WL7"));
+    assert.ok(states[0].state.activeEventFlags.includes("WL7"));
     assert.ok(states.some(({ activeEvents }) => activeEvents.some(({ eventType }) => eventType === "WL6")), "WL6 comes next");
     assert.ok(now.includes("WHPL1"), "the launch's Giant Whirlpool");
     const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini", headers });
