@@ -88,6 +88,18 @@ export const bundles = {
 };
 
 // The pages' types (and their typos) as template types.
+// Prices of items the list pages (28 January 2020 on) give none of and whose rarity's usual price isn't theirs, from the news of the
+// day: 13.20's Captain America (2,000 V-Bucks), his Grand Salute (300) and Black Manta's Manta Blades (800).
+export const prices = {
+  "AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x": 2000,
+  "AthenaDance:eid_fireworks_wkx2w": 300,
+  "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha": 800
+};
+// Items the pages list beside the outfit they came with, not sold on their own: Captain America's shield, his pickaxe too.
+export const comesWith = {
+  "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza": "AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x"
+};
+
 export const types = {
   Outfit: "AthenaCharacter", "Harvesting Tool": "AthenaPickaxe", Pickaxe: "AthenaPickaxe", "Haversting Tool": "AthenaPickaxe",
   "Back Bling": "AthenaBackpack", "Back Blin": "AthenaBackpack", Backbling: "AthenaBackpack", Glider: "AthenaGlider",

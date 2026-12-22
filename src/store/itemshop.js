@@ -285,8 +285,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 12.61 (CL-13498980) adds 5 offers, 1,978 of the 2,089: the Toosie Slide emote (EID_ArtGiant, 30 May to 1 June 2020) and Cyclo
 // (CID_750) with the Windshear Cloak back bling (14 and 15 June).
 // Chapter 2 Season 3's (itemshop-season13.json, tools/itemshop raw/season13.json): 17 June to 26 August 2020, 71 days.
-// 13.00 (CL-13649278), the season's one data build, serves 1,080 of the 1,371 offers its pages list; the later updates' outfits and
-// bundles (13.10 to 13.40: Black Manta, Captain America, the summer sets and packs) aren't in its data and stay out.
+// 13.00 (CL-13649278) serves 1,080 of the 1,371 offers its pages list; the later updates' outfits and bundles aren't in its data.
+// 13.20 (CL-13777676) adds 128 (Captain America with his shield, back bling and pickaxe both; the Chomps set, Starflare, Surf
+// Witch, Black Manta, Darkheart, Safari). Later updates' still stay out.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
@@ -1090,8 +1091,8 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
       const bundle = dayBundles[tile?.bundle] ?? (bundleSold(templateId) ? shopBundles[templateId] : undefined);
       // The back bling a list page (28 January 2020 on) names right after its outfit came with it ({backBling}, tools/itemshop),
-      // on every season's day (listedBackBlings).
-      const extras = (bundle?.items ?? [backBlingOf(templateId, tile)]).filter((id) => id && cosmetics[id]);
+      // on every season's day (listedBackBlings), and so did what {with} names (Captain America's shield pickaxe).
+      const extras = (bundle?.items ?? [backBlingOf(templateId, tile), ...(tile?.with ?? [])]).filter((id) => id && cosmetics[id]);
       return {
         ...(extras.length ? { itemGrants: [templateId, ...extras].map((id) => ({ templateId: id, quantity: 1 })) } : {}),
         offerId: tile?.bundle ? `core_br_bundle_${tile.bundle}` : offerIdOf(templateId),

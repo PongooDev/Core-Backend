@@ -20,6 +20,7 @@ import { athenaQuestLogin, dailyRuntimeOptions } from "../src/profiles/athena.js
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -123,6 +124,18 @@ test("13.20's Quick Challenges: 13.00's 40 with its own damage counts, five open
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+});
+
+test("13.20's item shop sells the summer's outfits: Captain America with his shield, Cozy Chomps; 13.00's can't", () => {
+  const shop = (build, iso) => inBuild(build, () => itemShopOffers(at(iso), { mode: "original", seasonStarts: { 13: "2020-06-17" } })).BRWeeklyStorefront;
+  const find = (offers, id) => offers.find(({ templateId }) => templateId.toLowerCase().includes(id));
+  const captain = find(shop(v1320, "2020-07-03T12:00:00Z"), "cid_807_");
+  assert.equal(captain.price, 2000);
+  assert.deepEqual(captain.itemGrants.map(({ templateId }) => templateId.split(":")[1]), ["cid_807_athena_commando_m_candyapple_b1u7x",
+    "bid_560_candyapple_wtxxo", "pickaxe_id_420_candyapplesour_jxbza"]);
+  assert.equal(find(shop(v1320, "2020-07-03T12:00:00Z"), "pickaxe_id_420"), undefined, "the shield isn't sold on its own");
+  assert.ok(find(shop(v1320, "2020-07-07T12:00:00Z"), "cid_803_"), "Cozy Chomps");
+  assert.equal(find(shop(v1300, "2020-07-03T12:00:00Z"), "cid_807_"), undefined);
 });
 
 test("13.20's saved loadouts: a deleted one leaves an empty slot, SetRandomCosmeticLoadoutFlag, the locker's use count; 13.00 reads the same account", async () => {

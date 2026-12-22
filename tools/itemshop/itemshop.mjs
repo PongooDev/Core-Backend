@@ -27,7 +27,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { versionOf } from "../../src/builds/detect.js";
 import { buildGameData, dataBuilds } from "../../src/gamedata/read.js";
 import { epicBundleData, epicBundles } from "../../src/store/itemshop.js";
-import { banners, bundles, dailySections, featuredSections, names, seasons, types, unsoldSections } from "./rules.mjs";
+import { banners, bundles, comesWith, dailySections, featuredSections, names, prices, seasons, types, unsoldSections } from "./rules.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const rawFile = (season) => path.join(here, "raw", `season${season}.json`);
@@ -237,10 +237,12 @@ export function makeSeason(raw, build) {
     }
     for (const [key, id] of found) if (!byName.has(key) && own[id]) byName.set(key, id);
   }
+  // "(Back Bling)" in the name wins over the page's type (Captain America's shield, which it types Pickaxe).
+  const typeNamed = ([name, type]) => (/\(Back Bling\)$/.test(name) ? "Back Bling" : type);
   const match = ([name, type]) => {
     const bundle = bundles[`${type}|${name}`] ?? bundles[`*|${name}`];
     if (bundle) return own[bundle] ? bundle : undefined;
-    const prefix = types[type];
+    const prefix = types[typeNamed([name, type])];
     const bare = name.replace(/\s*\((Outfit|Wrap|Emote|Glider|Harvesting Tool|Pickaxe|Back Bling|Contrail|Music|Spray|Toy)\)$/, "");
     const id = names[`${prefix}|${bare}`] ?? byName.get(`${prefix}|${bare}`) ?? byName.get(`${prefix}|${bare.toLowerCase()}`);
     return own[id] ? id : undefined;
@@ -281,7 +283,7 @@ export function makeSeason(raw, build) {
         // The one right after an outfit is that outfit's (Tek, then its Teknical Glow): the offer grants it too, unless an
         // earlier season sold it on its own (Verge's neighbour Sun Sprout, Signature Sniper's Banner Shield): then it isn't
         // the outfit's, and src/store/itemshop.js would give it with the outfit on every season (listedBackBlings).
-        if (shop.list && types[type] === "AthenaBackpack" && !seasonPrice[id]) {
+        if (shop.list && types[typeNamed(item)] === "AthenaBackpack" && !seasonPrice[id]) {
           const outfit = out.at(-1);
           if (id && !earlierPrice[id] && outfit?.[0].startsWith("AthenaCharacter:") && pushed === previous && previous[1] === "Outfit" && !outfit[2]?.backBling) outfit[2] = { ...outfit[2], backBling: id };
           previous = item;
@@ -294,11 +296,16 @@ export function makeSeason(raw, build) {
           waiting.set(label, (waiting.get(label) ?? 0) + 1);
           continue;
         }
+        const outfitWith = comesWith[id] && out.find(([outfitId]) => outfitId === comesWith[id]);
+        if (outfitWith) {
+          outfitWith[2] = { ...outfitWith[2], with: [...(outfitWith[2]?.with ?? []), id] };
+          continue;
+        }
         if (bundles[`*|${name}`]) {
           if (bundlesIn.has(id)) continue;
           bundlesIn.add(id);
         }
-        const price = cost ?? seasonPrice[id] ?? earlierPrice[id] ?? rarityPrice(id, own[id]);
+        const price = cost ?? seasonPrice[id] ?? earlierPrice[id] ?? prices[id] ?? rarityPrice(id, own[id]);
         seasonPrice[id] = price;
         const extra = isFeatured ? { ...(tile ? { tile } : {}), ...(banners[callout] ? { banner: banners[callout] } : {}) } : {};
         out.push(Object.keys(extra).length ? [id, price, extra] : [id, price]);
