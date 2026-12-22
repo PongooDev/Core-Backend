@@ -74,6 +74,27 @@ test("Season 11's Hype is its own: a player's Season X Hype doesn't carry over, 
   assert.ok(download.events.some((event) => event.eventId === "epicgames_Arena_S11_Squads"));
 }));
 
+// PongooDev/CoreV2#1206: 12.40's client and later ones find the Hype total by the window's scoreLocations, not by the template's
+// persistentScoreId (tournaments/arena.js). The two readers below are the exes'.
+test("the lobby's Hype total: by the template to 12.00, by the window's scoreLocations from 12.40", () => withArena((store) => {
+  const byTemplate = ({ player, templates }, window) => player.persistentScores[templates.find((template) => template.eventTemplateId === window.eventTemplateId).persistentScoreId] ?? 0;
+  const byWindow = ({ player }, window) => player.persistentScores[window.scoreLocations?.find(({ scoreMode }) => scoreMode === "persistent")?.scoreId] ?? 0;
+  const seasons = { 8: ["5625478"], 9: ["6337466"], 10: [v1040], 11: season11, 12: ["11556442", "12353830", "12837456", "12905909", "13498980"], 13: ["13649278", "13777676"] };
+  for (const [season, builds] of Object.entries(seasons)) {
+    store.record("ann", { matchId: `m${season}`, points: 340 }, Number(season));
+    for (const build of builds) {
+      const download = eventsDownload("ann", build, { region: "NAE", platform: "Windows" }, new Date(), undefined, "Fortnite", store);
+      const windows = download.events.filter((event) => event.eventId.startsWith(`epicgames_Arena_S${season}_`)).flatMap((event) => event.eventWindows);
+      assert.ok(windows.length > 0, build);
+      for (const window of windows) {
+        assert.equal(byTemplate(download, window), 340, `${build} ${window.eventWindowId}`);
+        if (Number(season) >= 12) assert.equal(byWindow(download, window), 340, `${build} ${window.eventWindowId}`);
+        else assert.ok(!("scoreLocations" in window), `${build}: as before`);
+      }
+    }
+  }
+}));
+
 test("a Season 11 ticket: Season 11's event, a held window, and a full squad for Squads", () => {
   const build = season11[1];
   const record = { hype: 600, division: 1 };

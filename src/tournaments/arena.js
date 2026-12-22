@@ -112,6 +112,15 @@ export const arenaSeasons = [8, 9, 10, 11, 12, 13];
 // Seasons whose divisions and scoring are fixed (Season X's, 11's, 12's and 13's), not the admin panel's Season 8 and 9 settings.
 export const hasFixedArena = (season) => season >= 10;
 export const hypeScoreId = "Hype";
+// Where the client finds a division's Hype total (player.persistentScores[id]). To 12.00 the id is the template's persistentScoreId
+// (12.00's template reader 0xffff80088f303040; 10.40 the same). 12.40's exe has no such field:
+// it takes the scoreId of the window's first scoreLocations entry of scoreMode "persistent" (window reader 0xffff80094a3a1460, entry
+// reader 0xffff80094a3a3690: scoreMode, leaderboardId, scoreId, useIndividualScores; the total 0xffff80094bae17f0; image base
+// 0xffff8009498d0000), and shows 0 without one (PongooDev/CoreV2#1206). 12.61, 13.00 and 13.20 read it too. 12.10 to 12.30 weren't
+// read, so Season 12 on serves both; a reader skips the field it doesn't know. The Hype has no leaderboard here, so no leaderboardId.
+const scoreLocationsSeason = 12;
+const scoreLocationsOf = (season) => (season >= scoreLocationsSeason
+  ? { scoreLocations: [{ scoreMode: "persistent", scoreId: hypeScoreId, useIndividualScores: false }] } : {});
 const modeSizes = { Solo: 1, Duos: 2, Trios: 3, Squads: 4 };
 // Hype to leave each division, cumulative; the Champion League's is the largest int32 (it has no next division; the client
 // reads the field as an int). The first six are the admin panel's Arena tab's setting (settings arenaDivisionHype, #423),
@@ -309,6 +318,7 @@ function windowOf(ltm, rank, divisionThresholds, season) {
     requireNoneTokensCaller: [],
     requireAllTeammatesEligible: false,
     additionalRequirements: [],
+    ...scoreLocationsOf(season),
     metadata: { RoundType: "Arena", divisionRank: rank, ThresholdToAdvanceDivision: divisionThresholds[rank] }
   };
 }
