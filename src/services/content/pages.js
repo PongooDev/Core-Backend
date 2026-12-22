@@ -199,11 +199,12 @@ export const motdNewsBuild = 10708866;
 const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(changelist) >= motdNewsBuild;
 
 // The builds whose code was read for the Website entry: the parser takes websiteURL and websiteButtonText (12.00 CL-11556442
-// 0xFFFF8008933F5C70, 13.00 CL-13649278 0xFFFF8008CD8DDF60, 13.20 CL-13777676 0xFFFF800881963A40), and the screen's button
-// passes the URL to FPlatformProcess::LaunchURL, the PC's own browser (12.00 0xFFFF80089368A920, 13.00 0xFFFF8008CDBA3020,
-// 13.20 0xFFFF800881C4F620). Every other build keeps the Text entry: 11.31's parser reads both fields, but its button
-// wasn't read.
-export const motdWebsiteBuilds = new Set([11556442, 13649278, 13777676]);
+// 0xFFFF8008933F5C70, 12.61 CL-13498980 0xFFFF80099DCFF6D0, 13.00 CL-13649278 0xFFFF8008CD8DDF60, 13.20 CL-13777676
+// 0xFFFF800881963A40, 13.30 CL-13884634 0xFFFF80094CBFD730), and the screen's button passes the URL to
+// FPlatformProcess::LaunchURL, the PC's own browser (12.00 0xFFFF80089368A920, 12.61 0xFFFF80099DFC1EE0, 13.00
+// 0xFFFF8008CDBA3020, 13.20 0xFFFF800881C4F620, 13.30 0xFFFF80094CEF8960). Every other build keeps the Text entry: 11.31's
+// parser reads both fields, but its button wasn't read.
+export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634]);
 const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
 
 // Core's own message, not one the host wrote: a host's entry has a title, a body or a picture (newsEntries).

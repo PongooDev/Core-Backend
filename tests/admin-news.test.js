@@ -582,8 +582,8 @@ test("Core's own lobby news has a website button on the builds read for it, and 
   const backend = await startBackend();
   const motdsOf = async (cl) => (await pageFor(backend.port, cl)).body.battleRoyaleNews.news.motds;
   try {
-    // 12.00, 13.00, 13.20
-    const withButton = ["11556442", "13649278", "13777676"];
+    // 12.00, 12.61, 13.00, 13.20, 13.30
+    const withButton = ["11556442", "13498980", "13649278", "13777676", "13884634"];
     for (const cl of withButton) {
       const [motd, ...others] = await motdsOf(cl);
       assert.deepEqual(others, [], cl);
