@@ -14,6 +14,7 @@ import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
 import { playlistImagePath, playlistImagesFor, playlistInformationFor, servePlaylistImage } from "./playlistimages.js";
+import { seasonNewsImagesFor, seasonNewsPath, serveSeasonNewsImage } from "./seasonnews.js";
 
 // The EpicContentService page ([EpicContentService] in DefaultGame.ini), fetched before login. The CMS cache
 // (CMSURLCache.cpp, sub_3620130) needs a JSON object, reads lastModified as an ISO 8601 date ("Invalid last modified
@@ -220,9 +221,9 @@ const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(chan
 export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634]);
 const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
 
-function motdOf({ title, body, image, adspace }) {
+function motdOf({ title, body, image, adspace }, screenImage = image) {
   const id = `CoreNews-${crypto.createHash("sha1").update(JSON.stringify([title, body, image, ...(adspace ? [adspace] : [])])).digest("hex").slice(0, 16)}`;
-  return { entryType: "Text", id, title, body, image, tileImage: image, ...(adspace ? { adspace } : {}), hidden: false, spotlight: false,
+  return { entryType: "Text", id, title, body, image: screenImage, tileImage: image, ...(adspace ? { adspace } : {}), hidden: false, spotlight: false,
     sortingPriority: 100, _type: "CommonUI Simple Message MOTD" };
 }
 
@@ -263,10 +264,14 @@ export function battleRoyaleNewsFor(news, changelist, imageOrigin = undefined, n
 
 function battleRoyaleNewsOf(news, changelist, imageOrigin) {
   const own = battleRoyaleMessagesOf(news, changelist, imageOrigin);
+  // Core's own news has the season's picture (seasonnews.js).
+  const isDefault = Boolean(news) && newsEntries(news).every(isDefaultBattleRoyaleNews);
+  const season = isDefault && readsNewsMessages(changelist) ? seasonNewsImagesFor(seasonOfBuild(changelist), changelist, imageOrigin) : null;
+  if (season) own.news.messages = own.news.messages.map((message) => ({ ...message, image: season.tile }));
   if (!readsMotds(changelist)) return own;
-  const button = news && newsEntries(news).every(isDefaultBattleRoyaleNews) && motdWebsiteBuilds.has(Number(changelist)) ? discordButton : {};
+  const button = isDefault && motdWebsiteBuilds.has(Number(changelist)) ? discordButton : {};
   return {
-    news: { ...own.news, motds: own.news.messages.map((message) => ({ ...motdOf(message), ...button })), region_motds: [], platform_motds: [] },
+    news: { ...own.news, motds: own.news.messages.map((message) => ({ ...motdOf(message, season?.screen), ...button })), region_motds: [], platform_motds: [] },
     // 🟡 The section's own CMS fields as Epic's pages carry them (the client reads none of them here); the dates are 11.30's
     // release, as no copy of Epic's December 2019 page was found.
     _title: "battleroyalenews",
@@ -614,6 +619,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     _title: "Fortnite Game",
     lastModified: "2026-10-27T16:30:00.000Z",
     _images_: [...new Set([...(battleRoyaleNews.news.messages ?? []).map((message) => message.image),
+      ...(battleRoyaleNews.news.motds ?? []).map((motd) => motd.image),
       ...(creativenews?.news.messages ?? []).map((message) => message.image),
       ...(playlistimages?.playlistimages.images ?? []).map((entry) => entry.image),
       ...(playlistinformation?.playlist_info.playlists ?? []).map((entry) => entry.image),
@@ -673,6 +679,7 @@ export function contentRoutes(context, config = {}) {
   router.get(`${showdownImagePath}/:name`, serveShowdownImage);
   // The mode select tiles (playlistimages.js, PongooDev/CoreV2#1017).
   router.get(`${playlistImagePath}/:name`, servePlaylistImage);
+  router.get(`${seasonNewsPath}/:name`, serveSeasonNewsImage);
 
   return router;
 }

@@ -4,7 +4,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import vm from "node:vm";
+import crypto from "node:crypto";
 import { get, post, send, startBackend } from "./helpers.js";
+import { buildVersions } from "../src/builds/detect.js";
+import { imageInfo } from "../src/services/content/images.js";
+import { contentPage } from "../src/services/content/pages.js";
+import { seasonNewsImages, seasonNewsImagesFor } from "../src/services/content/seasonnews.js";
 
 const admin = (backend, path, body) => (body === undefined
   ? get(backend.port, `/admin/api${path}`)
@@ -484,10 +489,10 @@ test("5.30 to 6.21 get the uploaded news picture in battleRoyaleNews.news.messag
     assert.deepEqual((await pageFor(backend.port, "3724489")).body.battleRoyaleNews.news.message,
       { title: "Battle Royale - 1.8", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni" });
 
-    // With no picture set, the tile shows its own default one, as #343's 6.10 screenshot did.
+    // With no news of the host's, the tile shows the season's picture.
     await admin(backend, "/news", { battleRoyaleNews: null });
     const page610 = (await pageFor(backend.port, "4480234")).body;
-    assert.equal(page610.battleRoyaleNews.news.messages[0].image, "");
+    assert.equal(page610.battleRoyaleNews.news.messages[0].image, seasonNewsImagesFor(6, "4480234", `http://127.0.0.1:${backend.port}`).tile);
     assert.equal(page610._images_.includes(url), false);
   } finally {
     backend.close();
@@ -522,10 +527,11 @@ test("the admin news API states the news picture's size in each build range, rea
 
 test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news.motds[] beside messages[], from the panel's news", async () => {
   const backend = await startBackend();
+  const { tile, screen } = seasonNewsImagesFor(11, "10708866", `http://127.0.0.1:${backend.port}`);
   try {
     // 11.21 (CL-10481509) has no MOTD screen: messages[] alone, as before.
     const news1121 = (await pageFor(backend.port, "10481509")).body.battleRoyaleNews;
-    assert.deepEqual(news1121, { news: { messages: [{ title: "Battle Royale - 11.21", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "" }],
+    assert.deepEqual(news1121, { news: { messages: [{ title: "Battle Royale - 11.21", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: tile }],
       region_messages: [], platform_messages: [] } });
 
     // 11.30 (CL-10708866), 11.31 (CL-10800459), 11.40 (CL-11039906) and 11.50 (CL-11265652) read news.motds[] (UFortAthenaMOTDWidget) and still messages[].
@@ -536,7 +542,7 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
       assert.equal(section._locale, "en-US", cl);
       assert.ok(!Number.isNaN(Date.parse(section.lastModified)), cl);
       assert.ok(!Number.isNaN(Date.parse(section._activeDate)), cl);
-      assert.deepEqual(section.news.messages, [{ title: `Battle Royale - ${version}`, body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "" }], cl);
+      assert.deepEqual(section.news.messages, [{ title: `Battle Royale - ${version}`, body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: tile }], cl);
       assert.deepEqual(section.news.region_motds, [], cl);
       assert.deepEqual(section.news.platform_motds, [], cl);
       assert.equal(section.news.motds.length, 1, cl);
@@ -544,7 +550,7 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
       assert.match(motd.id, /^CoreNews-[0-9a-f]{16}$/, cl);
       ids.add(motd.id);
       assert.deepEqual({ ...motd, id: undefined }, { entryType: "Text", id: undefined, title: `Battle Royale - ${version}`,
-        body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "", tileImage: "", hidden: false, spotlight: false, sortingPriority: 100,
+        body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: screen, tileImage: tile, hidden: false, spotlight: false, sortingPriority: 100,
         _type: "CommonUI Simple Message MOTD" }, cl);
     }
     assert.equal(ids.size, 4);
@@ -601,7 +607,7 @@ test("Core's earlier default texts, saved by the panel or in config.json, read a
     const backend = await startBackend({ dataDir, saveTheWorldNews: { title: "Welcome to Save the World", body: "Welcome, Commander, to Save the World on Core!" } });
     try {
       const news = await newsOf(backend);
-      assert.deepEqual(news.messages, [{ ...today, image: "" }]);
+      assert.deepEqual(news.messages, [{ ...today, image: seasonNewsImagesFor(13, "13649278", `http://127.0.0.1:${backend.port}`).tile }]);
       assert.equal(news.motds[0].body, today.body);
       assert.equal(news.motds[0].websiteButtonText, "Join Discord");
       assert.deepEqual(news.login, { title: "v13.00", body: "Welcome to Fortnite on \u0421\u043er\u0435! .gg/coreuni" });
@@ -829,5 +835,53 @@ test("the panel's Creative news is served in creativenews from 7.00 on, in Epic'
   } finally {
     backend.close();
     fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test("Core's own Battle Royale news has the build's season's picture; a host's own news keeps its own or none", async () => {
+  const origin = "http://127.0.0.1:3551";
+  const page = (news, changelist) => contentPage(news, null, changelist, undefined, origin);
+  for (const [changelist, version] of Object.entries(buildVersions)) {
+    const season = Number(version.split(".")[0]);
+    const body = page({ title: "", body: "" }, changelist);
+    const { message, messages, motds } = body.battleRoyaleNews.news;
+    if (message) {
+      assert.equal(message.image, undefined, version); // before 1.9: no picture in the box
+      continue;
+    }
+    const { tile, screen } = seasonNewsImagesFor(season, changelist, origin);
+    assert.equal(messages.at(-1).image, tile, version);
+    assert.equal(tile !== "", season >= 6 || (season === 5 && Number(changelist) < 4305896), version);
+    if (tile) assert.ok(body._images_.includes(tile), version);
+    if (!motds) continue;
+    assert.deepEqual([motds[0].image, motds[0].tileImage], [screen, tile], version);
+    assert.ok(body._images_.includes(screen), version);
+  }
+
+  // The Website button stays beside the picture, and a host's news has neither.
+  const own = page({ title: "Our server", body: "" }, "13649278").battleRoyaleNews.news;
+  assert.equal(page({ title: "", body: "" }, "13649278").battleRoyaleNews.news.motds[0].entryType, "Website");
+  assert.deepEqual([own.messages[0].image, own.motds[0].image, own.motds[0].tileImage, own.motds[0].entryType], ["", "", "", "Text"]);
+  const picture = "https://example.com/a.png";
+  const [motd] = page({ title: "", body: "", image: picture }, "13649278").battleRoyaleNews.news.motds;
+  assert.deepEqual([motd.image, motd.tileImage], [picture, picture]);
+  assert.deepEqual(page(null, "13649278").battleRoyaleNews.news.motds, []);
+
+  // Each file is served as it is named, in its slot's shape.
+  const backend = await startBackend();
+  try {
+    for (const images of Object.values(seasonNewsImages)) {
+      for (const [slot, url] of Object.entries(images)) {
+        const answer = await fetch(`http://127.0.0.1:${backend.port}${url}`);
+        assert.equal(answer.status, 200, url);
+        const bytes = Buffer.from(await answer.arrayBuffer());
+        assert.equal(crypto.createHash("sha1").update(bytes).digest("hex"), /-([0-9a-f]{40})\.\w+$/.exec(url)[1], url);
+        const { width, height } = imageInfo(bytes);
+        assert.deepEqual([width, height], { entry: [256, 256], tile: [1024, 512], screen: [910, 512] }[slot], url);
+      }
+    }
+    assert.equal((await fetch(`http://127.0.0.1:${backend.port}/content/api/season-news/..%2Fpages.js`)).status, 404);
+  } finally {
+    backend.close();
   }
 });
