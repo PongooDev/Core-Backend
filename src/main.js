@@ -8,6 +8,8 @@ import { createServer } from "./server.js";
 import { tlsStatusLine } from "./tls/service.js";
 import { defaultSipPort } from "./vivox/service.js";
 
+process.title = "Core Backend | .gg/coreuni";
+
 let config;
 try {
   config = loadConfig();
@@ -48,6 +50,7 @@ const vivoxPort = config.vivoxSipPort ?? defaultSipPort;
 const vivoxSip = vivoxPort ? await server.vivox.start(vivoxPort) : null;
 if (vivoxSip?.port) log("Core", `Vivox voice chat for 5.10 and later: SIP on UDP and TCP port ${vivoxSip.port} (admin panel: Settings, Gameplay, Voice chat (Vivox))`);
 log("Core", `Admin panel: http://127.0.0.1:${port}/admin`);
+log("Core", "Made by Core. Help, news and other players: https://discord.gg/coreuni");
 const { remoteAccess, publicAddress } = network.settings();
 log("Core", remoteAccess
   ? `Remote access is on: listening on ${describeHost(network.bindAddress())}, friends can connect${publicAddress ? ` (public address ${publicAddress})` : ""}`
