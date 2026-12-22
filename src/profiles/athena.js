@@ -2274,6 +2274,23 @@ function settleAthenaEventQuests(session) {
   }
 }
 
+// The secret quests of Season 13's island (Quests/DiscoverableQuests, hidden from the challenges tab): 13.20's Coral Buddies' Wood Age,
+// 13.30's Stone Age (the pyramid, then the three sphinxes) and Ancient Astronaut (find the ship, its three parts, install them, launch).
+// Their actors on the island show themselves and send their event only to a player who holds the quest (Athena_HasQuest; a
+// ConsolidatedQuestComponent's Show response), and no schedule, bundle or season grant names them, so every player gets them once.
+// 🟡 All at once: a quest line can be done in one match, and the ship's actors ask for the stage before themselves. Left out:
+// AthenaQuest_InteractableCoconuts ("WIP") and AthenaQuest_AA_Attackers, whose objective names no tag, so any other challenge's event
+// would finish it.
+const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "athenaquest_cb_stone_2", "athenaquest_aa1", "athenaquest_aa2",
+  "athenaquest_aa3", "athenaquest_aa4"];
+function settleDiscoverableQuests(session) {
+  const tracker = session.profile("athena");
+  const held = new Set(Object.values(tracker.profile.items).map(questIdOf));
+  for (const questId of discoverableQuests) {
+    if (!held.has(questId) && grantAthenaQuest(tracker, questId)) log("Battle Royale", `${session.accountId} got the secret quest ${questId}`);
+  }
+}
+
 // The admin panel's option to complete the challenges that cannot be completed on this build (Core-Backend #269,
 // profiles/challenges.js brokenChallenges): with it on, each open one is completed as any done challenge is, so its
 // Battle Stars are paid and its bundle counts it, once (only an Active challenge is completed).
@@ -2431,6 +2448,7 @@ export function athenaQuestLogin(session) {
   settleSeasonGrantTokens(session);
   settleHeldObjectives(session);
   settleAthenaEventQuests(session);
+  settleDiscoverableQuests(session);
   settleChaseRewards(session);
   settleHiddenBanners(session);
   settleQuestSchedules(session);

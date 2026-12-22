@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
+import { resetBattlePass } from "../src/battlepass/reset.js";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
@@ -21,7 +22,7 @@ import { update1260PluginSection } from "../src/events/update1260.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaSeason, dailyWeight, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { athenaQuestLogin, dailyRuntimeOptions, refreshAthenaDailies } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, refreshAthenaDailies } from "../src/profiles/athena.js";
 import { foundersEditionOf } from "../src/profiles/founders.js";
 import { completeQuest, grant } from "../src/profiles/progress.js";
 import { findQuestItem } from "../src/profiles/quests.js";
@@ -361,3 +362,25 @@ test("a daily quest's V-Bucks Voucher: V-Bucks for a founder, X-Ray Tickets for 
   assert.deepEqual(paid(v1320, "access1320", ["Token:campaignaccess"]), [["AccountResource:currency_xrayllama", 50]]);
   assert.deepEqual(paid(v1300, "older1320", ["Token:founderspack_1"]), [["Currency:mtxgiveaway", 50]]);
 }));
+
+test("the Coral Buddies' secret quest is every player's, once, and pays its 25,000 XP when it is done", () => withStore((store) => inBuild(v1320, () => {
+  const session = openSession(store, "coral1320");
+  athenaQuestLogin(session);
+  athenaQuestLogin(session);
+  const { profile } = session.profile("athena");
+  const held = () => Object.values(profile.items).filter(({ templateId }) => /^quest:athenaquest_/i.test(templateId));
+  assert.deepEqual(held().map(({ templateId, attributes }) => [templateId.toLowerCase(), attributes.quest_state]), [["quest:athenaquest_cb_wood_1", "Active"]]);
+  advanceAthenaObjectives(session, [{ statName: "quest_cb1_obj01", count: 1 }]);
+  assert.equal(held()[0].attributes.quest_state, "Claimed", "hidden, so nothing collects it");
+  // Another season and back, and a Battle Pass reset: the finished one stays, and none is given again.
+  inBuild("11556442", () => athenaQuestLogin(session));
+  resetBattlePass(session, 13);
+  athenaQuestLogin(session);
+  assert.deepEqual(held().map(({ attributes }) => attributes.quest_state), ["Claimed"]);
+})));
+
+test("13.00 has no secret quest to give", () => withStore((store) => inBuild(v1300, () => {
+  const session = openSession(store, "coral1300");
+  athenaQuestLogin(session);
+  assert.ok(!Object.values(session.profile("athena").profile.items).some(({ templateId }) => /^quest:athenaquest_/i.test(templateId)));
+})));
