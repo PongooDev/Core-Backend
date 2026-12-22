@@ -1289,8 +1289,22 @@ export function requestRestedStateIncrease(session, timeToCompensateFor, restedX
   return rested - current;
 }
 
-// The Supercharged XP the XP earned takes (and the profile loses), each part in turn: [bonus of parts[0], ...]. available
-// is what the match began with (InitRestedXp's), so the rested XP its own medals give waits for the next match.
+// The bonus a match's reported restedXp is worth: EndBattleRoyaleGame's RestedXPAccum, the Supercharged XP the server's XP events
+// took at the season's multiplier. The server gives none for an accolade tagged Accolade.Metadata.NoRestedXPContribution (13.00's
+// discoveries, AccoladeId_032 and _033), which the match's XP total can't tell. The admin's multiplier and the match's XP
+// multiplier scale it; leftOutXp is the XP of accolades the account already had today.
+export function matchRestedXp(restedXp, { xpMultiplier = 1, leftOutXp = 0 } = {}) {
+  const rules = superchargedXpRules();
+  if (!rules) return 0;
+  const extra = Math.max(0, rules.multiplier - 1);
+  const seasonExtra = athenaSeason().restedXp.multiplier - 1;
+  const ratio = seasonExtra > 0 ? extra / seasonExtra : 0;
+  return Math.max(0, Math.floor((restedXp * ratio - leftOutXp * extra) * xpMultiplier));
+}
+
+// The Supercharged XP the XP earned takes (and the profile loses), each part in turn: [bonus of parts[0], ...]. A part is XP, or
+// { bonus } when the bonus itself is known (matchRestedXp). available is what the match began with (InitRestedXp's), so the
+// rested XP its own medals give waits for the next match.
 export const superchargedXpOf = (session) => superchargedXpRules() ? Math.max(0, session.profile("athena").profile.stats.attributes.rested_xp ?? 0) : 0;
 export function superchargeXp(session, parts, available = superchargedXpOf(session)) {
   const rules = superchargedXpRules();
@@ -1298,8 +1312,8 @@ export function superchargeXp(session, parts, available = superchargedXpOf(sessi
   const { attributes } = tracker.profile.stats;
   if (!rules || !Object.hasOwn(attributes, "rested_xp")) return parts.map(() => 0);
   let left = Math.min(Math.max(0, available), Math.max(0, attributes.rested_xp ?? 0));
-  const bonuses = parts.map((xp) => {
-    const bonus = Math.min(left, Math.floor(Math.max(0, xp) * Math.max(0, rules.multiplier - 1)));
+  const bonuses = parts.map((part) => {
+    const bonus = Math.min(left, part?.bonus ?? Math.floor(Math.max(0, part) * Math.max(0, rules.multiplier - 1)));
     left -= bonus;
     return bonus;
   });

@@ -14,7 +14,7 @@ import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, 
 import { dataBuild } from "../src/gamedata/read.js";
 import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, recordMatchProgress, seasonRewardFunctions,
   takeOutTodaysOnceADayAccolades,
-  superchargeXp } from "../src/profiles/athena.js";
+  matchRestedXp, superchargeXp } from "../src/profiles/athena.js";
 import { challengeSeasonBegin, featRuntimeOptions } from "../src/profiles/challenges.js";
 import { buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -418,6 +418,17 @@ test("an 11.00 result's accolade XP is its match XP, its medals' punches on top;
     assert.deepEqual(boosted.rewards.map(({ rewardSource, seasonXp }) => [rewardSource, seasonXp]), [[11, 3977], [7, 2000]]);
     const after = await go("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});
     assert.equal(after.body.profileChanges[0].profile.stats.attributes.rested_xp, 2777, "used up, then the second punch's");
+
+    // restedXp, what the match's XP events took: 500 of these 700 XP are a discovery, which takes none, so 200 x 2.75.
+    const third = await go("POST", "/fortnite/api/game/v2/battleroyale/recordresults", { playlistId: 2, matchId: "medals1100c", countWins: true,
+      results: [{ accountId: player.accountId, place: 30, kills: 0, botKills: 0, secondsAlive: 300, accoladeXp: 700, restedXp: 550, accolades: [] }] }, dedicated);
+    assert.equal(third.body.results[0].totalSeasonXpGained, 700 + 550);
+    // None taken is none given; more than the account holds gives what it holds.
+    const more = async (matchId, restedXp) => (await go("POST", "/fortnite/api/game/v2/battleroyale/recordresults", { playlistId: 2, matchId, countWins: true,
+      results: [{ accountId: player.accountId, place: 30, kills: 0, botKills: 0, secondsAlive: 300, accoladeXp: 500, restedXp, accolades: [] }] }, dedicated)).body.results[0].totalSeasonXpGained;
+    assert.equal(await more("medals1100d", 0), 500);
+    assert.equal(await more("medals1100e", 9999), 500 + 2777 - 550);
+    assert.equal(await more("medals1100f", 9999), 500, "used up");
   } finally {
     backend.close();
   }
@@ -439,7 +450,17 @@ test("11.00's Supercharged XP multiplies the XP earned until it runs out; the ad
       assert.deepEqual(superchargeXp(session, [1000], 0), [0], "only what the match began with");
       assert.equal(rested(), 1000);
 
+      // The match's own count (restedXp), at the season's multiplier, less an accolade already had today.
+      tracker.setStat("rested_xp", 10000);
+      assert.equal(matchRestedXp(2744), 2744, "as reported");
+      assert.equal(matchRestedXp(2750, { leftOutXp: 400 }), 1650);
+      assert.equal(matchRestedXp(2750, { xpMultiplier: 2 }), 5500);
+      assert.deepEqual(superchargeXp(session, [{ bonus: 2744 }, 1000]), [2744, 2750]);
+      assert.equal(rested(), 10000 - 2744 - 2750);
+
       configureSuperchargedXp({ enabled: true, multiplier: 2, maxAccrue: 3000, medalXp: 500 });
+      assert.equal(matchRestedXp(2750), 1000, "the admin's multiplier");
+      tracker.setStat("rested_xp", 1000);
       assert.deepEqual(superchargeXp(session, [400]), [400]);
       tracker.setStat("rested_xp", 2800);
       const seasonDay = Date.parse(challengeSeasonBegin(new Date()));
@@ -448,6 +469,7 @@ test("11.00's Supercharged XP multiplies the XP earned until it runs out; the ad
       assert.equal(rested(), 3000, "held up to the admin's most");
 
       configureSuperchargedXp({ enabled: false });
+      assert.equal(matchRestedXp(2750), 0);
       assert.deepEqual(superchargeXp(session, [1000]), [0]);
       assert.equal(punchMedals(session, [bronze], seasonDay + 86400000).restedXp, 0, "Off: medals give none");
       athenaQuestLogin(session);

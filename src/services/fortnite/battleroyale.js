@@ -14,7 +14,7 @@ import { ltmOfPlaylist, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
-import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, superchargeXp,
+import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, matchRestedXp, superchargeXp,
   umbrellaTypeOf } from "../../profiles/athena.js";
 import { addFactionXp } from "../../profiles/playerperks.js";
 import { lootEntry } from "../../profiles/items.js";
@@ -47,7 +47,7 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   enteredWindowOf), both ids null when the playlist has no event for them. The gameserver hands them to the player's
 //   client (ClientNotifyMatchEntered), whose 9.40 and later scoring HUD shows only with them.
 // - recordresults: Core's (CoreV2's server; the 1.7.2 server reports nothing else), POST {playlistId, results:
-//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, accolades?}], countWins, matchId, contextTags?}, when a team is out of the match or has won: its
+//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, restedXp?, accolades?}], countWins, matchId, contextTags?}, when a team is out of the match or has won: its
 //   players' match, place, kills and time alive. 1.8 has neither winners nor recordwin (Core-Backend #81: no
 //   "battleroyale/recordwin" in its exe), so CoreV2 sends countWins: true from a build without it and a place 1 there
 //   is the win too; without countWins (1.7.2, or a CoreV2 from before) recordwin counts it, so a win isn't counted
@@ -81,7 +81,8 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 // accolades, [{templateId, count, medal, oncePerDay?, xp?, secondaryXp?: [{type, xp}]}] (PlayerAccolades; medal for EFortAccoladeType::Medal; oncePerDay
 // and the accolade's xp for bOnlyAllowOncePerDay, which a second match the same day doesn't give). That XP is the match's
 // season XP in place of Core's placement, kills and time formula (Chapter 2 has no other match XP), and its medals punch
-// the daily punch card (profiles/athena.js punchMedals), whose XP is added on top. The end-of-match screen lists them as
+// the daily punch card (profiles/athena.js punchMedals), whose XP is added on top. restedXp is EndBattleRoyaleGame's
+// RestedXPAccum, the Supercharged XP the match's XP events took, which accoladeXp leaves out (matchRestedXp). The end-of-match screen lists them as
 // MatchXP and Medals. Older builds send neither and keep the formula.
 
 // How long a paid match is remembered. CoreV2 reports a player once a match, when their team is out or has won; a
@@ -399,8 +400,11 @@ export function battleRoyaleRoutes(context) {
         const factionXp = addFactionXp(session, onceADay.accolades);
         if (factionXp) log("Battle Royale", `${result.accountId} earned ${factionXp} faction XP`);
         // 11.00's Supercharged XP (profiles/athena.js superchargeXp) boosts the match's XP, then the medals', from what the
-        // match began with.
-        const [matchBonus, medalBonus] = superchargeXp(session, [earnedXp, punchCard.xp], supercharged);
+        // match began with. The match's part is what the server says its XP events took (restedXp), as the HUD showed; an older
+        // server names none, and all of the match's XP is boosted.
+        const restedXp = accoladeXp === null ? null : count(result.restedXp, 10000000);
+        const matchPart = restedXp === null ? earnedXp : { bonus: matchRestedXp(restedXp, { xpMultiplier: bpMultiplier, leftOutXp: onceADay.xp }) };
+        const [matchBonus, medalBonus] = superchargeXp(session, [matchPart, punchCard.xp], supercharged);
         if (matchBonus + medalBonus) log("Battle Royale", `${result.accountId} used ${matchBonus + medalBonus} Supercharged XP`);
         const medalXp = punchCard.xp + medalBonus;
         const seasonXp = boostedMatchXp(session, earnedXp, squadFriends > 0) + matchBonus + medalXp;
