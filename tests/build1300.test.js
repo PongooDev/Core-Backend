@@ -119,7 +119,7 @@ test("13.00's flags, playlists, modes, intro and Arena: Season 12's own end with
   assert.equal(arenaSeasonOf(v1300), 13);
   assert.equal(arenaSeasonOf(v1261), 12);
   assert.equal(arenaEventId("Squads", 13), "epicgames_Arena_S13_Squads");
-  for (const card of ["season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], 13777676, card);
+  for (const card of ["season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], 13884634, card);
   assert.deepEqual(eventCard("season13").flags, [lobbySeason13, lobbyStwSeason12]);
 });
 
@@ -161,7 +161,7 @@ test("13.00's flood: the highest water (WL7) at launch, then WL6 to WL0 on Epic'
   assert.deepEqual(waterEvents("2026-12-21T09:59:00Z", custom), ["WL7"]);
   assert.equal(water("2026-12-21T10:01:00Z", custom), 6, "the first drop at the admin's time");
   const card = eventCard("floodWater1300");
-  assert.deepEqual([card.ranges, card.key], [[[13649278, 13777676]], "wl6"]);
+  assert.deepEqual([card.ranges, card.key], [[[13649278, 13884634]], "wl6"]);
 });
 
 test("13.00's Giant Whirlpool: WHPL1 from the launch to Coral Castle's day (WL0, 1 August), the admin's times, off", () => {
@@ -176,7 +176,7 @@ test("13.00's Giant Whirlpool: WHPL1 from the launch to Coral Castle's day (WL0,
   const whpl = withConfig(season13(), () => giantWhirlpoolStates(at("2020-06-20T12:00:00Z"), v1300))[0].events[0];
   assert.deepEqual([whpl.activeSince, whpl.activeUntil], ["2020-06-17T00:00:00.000Z", "2020-08-01T14:00:00.000Z"]);
   const card = eventCard("giantWhirlpool1300");
-  assert.deepEqual([card.ranges, card.key, card.flags], [[[13649278, 13777676]], "whirlpool", ["WHPL1"]]);
+  assert.deepEqual([card.ranges, card.key, card.flags], [[[13649278, 13884634]], "whirlpool", ["WHPL1"]]);
 });
 
 test("13.00's lobby background and mode tiles: Epic's Season 13 page (its dynamicbackgrounds, the launch and Summer Splash tiles)", () => {
@@ -215,10 +215,11 @@ test("a 13.00 client's timeline (LobbySeason13, the launch's flood), content pag
   }
 });
 
-test("the Loot Sharks' living world is hotfixed on for 13.00 and 13.20 alone", () => {
+test("the Loot Sharks' living world is hotfixed on for 13.00 to 13.30 alone", () => {
   const row = [{ table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.Lager.Enable", column: "0", value: 1 }];
   assert.deepEqual(livingWorldRows(v1300), row);
   assert.deepEqual(livingWorldRows(13777676), row);
+  assert.deepEqual(livingWorldRows(13884634), row);
   assert.deepEqual(livingWorldRows(v1261), [], "12.61 has no Lager plugin");
 });
 

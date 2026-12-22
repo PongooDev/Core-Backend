@@ -21,9 +21,9 @@ import { activeEventFlags, currentEventsConfig, eventsActiveUntil, seasonalEvent
 // UFortControllerComponent_MapDiscoverability (0x1CC0AA0, volume check 0x1E438D0) draws neither their fog nor their name on the map.
 // So it is served whenever no other level is, whatever the events' mode: the island is flooded at WL7 then.
 export const floodWater1300Event = datedEvent("floodWater1300");
-// 13.20 (CL-13777676) too: its Apollo_WaterSetup asks for the same WL6 to WL0 (FModel).
+// 13.20 (CL-13777676) too: its Apollo_WaterSetup asks for the same WL6 to WL0 (FModel). 13.30's (CL-13884634) is 13.20's, decompiled the same.
 export const floodWaterBuild = 13649278;
-export const lastFloodWaterBuild = 13777676;
+export const lastFloodWaterBuild = 13884634;
 
 // WL7 at a time no window covers: from the last level's end to the next one's start.
 function highestWater(windows, at) {

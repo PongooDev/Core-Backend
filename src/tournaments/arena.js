@@ -97,7 +97,7 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // Chapter 2 Season 3's Arena: 13.00 (CL-13649278). Its ShowdownAlt playlists are 12.61's (the same ids and teams; _Solo, _Duos and
 // _Squads "Arena" with DivisionLoading, _Trios "Tournament"), so it serves Solo and Squads as 12.x did, on a Hype of its own
 // (epicgames_Arena_S13_<mode>, ARENA_S13_Division<N>) from the season's first day (17 June 2020). 🟡 Season 11's ladder and scoring
-// again (no record of Season 13's at 13.00), and Season 11's tiles. 13.20 (CL-13777676) has the same ShowdownAlt playlists.
+// again (no record of Season 13's at 13.00), and Season 11's tiles. 13.20 (CL-13777676) and 13.30 (CL-13884634) have the same ShowdownAlt playlists.
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;

@@ -2532,7 +2532,7 @@
       { id: "10", label: "Season X (10.00 – 10.40)", from: "10.00+", days: 73 },
       { id: "11", label: "Chapter 2 Season 1 (11.00 – 11.50)", from: "11.00+", days: 128 },
       { id: "12", label: "Chapter 2 Season 2 (12.00 – 12.61)", from: "12.00+", days: 118 },
-      { id: "13", label: "Chapter 2 Season 3 (13.00 – 13.20)", from: "13.00+", days: 71 }
+      { id: "13", label: "Chapter 2 Season 3 (13.00 – 13.30)", from: "13.00+", days: 71 }
     ];
     // The season as players name it: Season X for 10, Chapter 2 Season 1 to 3 for 11 to 13 (builds/detect.js seasonName).
     const seasonTitle = (id) => (String(id) === "10" ? "Season X" : String(id) === "11" ? "Chapter 2 Season 1"
@@ -11181,7 +11181,7 @@ Each starts active; quests the account already has are left as they are.`, {
       return el("section", { class: "panel", style: "margin-top:16px;" },
         el("div", { class: "panel-head" }, el("h2", { text: `${seasonTitle(data.season)} divisions and scoring` })),
         el("div", { class: "note", text: data.season === 13
-          ? "Chapter 2 Season 3 reset Hype again; its numbers at 13.00 and 13.20 aren't recorded, so it keeps Chapter 2 Season 1's (Season X's ten divisions, Solo scoring and bus fares, Core's Squads scoring). Not edited here (the settings below the season picker are Seasons 8's and 9's)."
+          ? "Chapter 2 Season 3 reset Hype again; its numbers at 13.00 to 13.30 aren't recorded, so it keeps Chapter 2 Season 1's (Season X's ten divisions, Solo scoring and bus fares, Core's Squads scoring). Not edited here (the settings below the season picker are Seasons 8's and 9's)."
           : data.season === 12
           ? "Chapter 2 Season 2 reset Hype again; its numbers at 12.00 aren't recorded, so it keeps Chapter 2 Season 1's (Season X's ten divisions, Solo scoring and bus fares, Core's Squads scoring). Not edited here (the settings below the season picker are Seasons 8's and 9's)."
           : data.season === 11
@@ -11225,7 +11225,7 @@ Each starts active; quests the account already has are left as they are.`, {
             }, "ghost"))),
         el("section", { class: "panel" },
           el("div", { class: "panel-head" }, el("h2", { text: "Modes" })),
-          el("div", { class: "note", text: "The Arena has a tile in the game's mode select for each mode below: Season 8's (Solo, Duos) on 8.20 to 8.51, Season 9's (Solo, Duos) on 9.00 to 9.41, Season X's (Solo, Trios) on 10.00 to 10.40, Chapter 2 Season 1's (Solo, Squads) on 11.00 to 11.50, Chapter 2 Season 2's (Solo, Squads) on 12.00 to 12.61, Chapter 2 Season 3's (Solo, Squads) on 13.00 to 13.20. Each season keeps its own Hype and divisions; the season picked above is the one listed and reset here. Show or hide a mode on the Matchmaking tab: a hidden mode has no event in the events download, no tile and no ticket." }),
+          el("div", { class: "note", text: "The Arena has a tile in the game's mode select for each mode below: Season 8's (Solo, Duos) on 8.20 to 8.51, Season 9's (Solo, Duos) on 9.00 to 9.41, Season X's (Solo, Trios) on 10.00 to 10.40, Chapter 2 Season 1's (Solo, Squads) on 11.00 to 11.50, Chapter 2 Season 2's (Solo, Squads) on 12.00 to 12.61, Chapter 2 Season 3's (Solo, Squads) on 13.00 to 13.30. Each season keeps its own Hype and divisions; the season picked above is the one listed and reset here. Show or hide a mode on the Matchmaking tab: a hidden mode has no event in the events download, no tile and no ticket." }),
           el("div", { style: "display:flex; gap:6px; flex-wrap:wrap; margin-top:10px;" },
             ...data.modes.map((mode) => chip(`${mode.name}: ${mode.shown ? "shown" : "hidden"}`, mode.shown ? "good" : "warn")))),
         ...(data.fixed ? [seasonXPanel(data)] : []),

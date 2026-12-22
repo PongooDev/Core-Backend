@@ -625,6 +625,10 @@ const epicPlaylistImagesFrom1320 = {
   Playlist_Close_Squads: closeEncountersSeason11Tile,
   Playlist_Snipers_Squads: sniperTile
 };
+// 13.30 (CL-13884634): Payback!'s new Duos (Playlist_RespawnPB_Duos) take its Squads' tile, which the capture has as Rumble's
+// (Playlist_Respawn_Squads, BR06_ModeTile_TDM). 🟡 Epic's page after 21 July 2020 isn't in the Wayback Machine.
+const playlistImages1330Build = 13884634;
+const epicPlaylistImagesFrom1330 = { Playlist_RespawnPB_Duos: teamRumbleTile };
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -632,7 +636,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1320Build ? epicPlaylistImagesFrom1320[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1330Build ? epicPlaylistImagesFrom1330[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1320Build ? epicPlaylistImagesFrom1320[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1300Build ? epicPlaylistImagesFrom1300[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1261Build ? epicPlaylistImagesFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1260Build ? epicPlaylistImagesFrom1260[playlistName] : undefined)

@@ -891,8 +891,16 @@ const build1300 = 13649278;
 const build1320 = 13777676;
 // The Summer Splash's modes by the days data miners read from the calendar on Update v13.20's day (two press lists agree; 🟡 a wiki has
 // High Explosives on 11 July and Blitz on 20 July). 🟡 The hour, 14:00 UTC, is Core's.
-const summerSplashWindow = (start, end) => [{ builds: [build1320, build1320], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
-const season13Window = [{ builds: [build1300, build1320], start: "2020-06-17", end: "2020-08-27" }];
+// 13.30 (CL-13884634, Update v13.30, 21 July 2020): its playlist dump (434 assets) has 13.20's with the same ids and sizes, plus
+// Catch! (Playlist_Toss_*), Payback! (the new Playlist_RespawnPB_Duos, and Playlist_Respawn_Squads renamed and cut to 40 teams),
+// Siphon, Arsenal and Air Royale; less the placeholders. "Another wave of LTMs enter the Summer Splash rotation this week, including
+// Payback!, Catch!, and One Shot" (its notes, as the press gave them). Not served: Siphon, Arsenal and Air Royale, which they don't name.
+const build1330 = 13884634;
+const summerSplashWindow = (start, end) => [{ builds: [build1320, build1330], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
+// 🟡 No source found has the second wave's days, team sizes or order. Core's guess: two days each as the first wave's, from its end
+// (24 July) to Update v13.40 (5 August), Payback! first (the press expected it first).
+const summerSplashWave2Window = (start, end) => [{ builds: [build1330, build1330], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
+const season13Window = [{ builds: [build1300, build1330], start: "2020-06-17", end: "2020-08-27" }];
 // 🟡 Until Operation: Payload's 29 April 2020 (Epic's post, Update v12.50): no source recorded the rotation's days in between.
 const operations1240Window = [{ builds: [build1240, build1241], start: "2020-04-15", end: "2020-04-29" }];
 // Operation: Payload from Update v12.50's 29 April 2020 (its patch notes). 🟡 Its last day isn't recorded: on 12.50 to the season's
@@ -1951,37 +1959,56 @@ export const ltms = [
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 12.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 13.00's lobby keeps it too (its DefaultGame.ini's FrontEndPlaylistData is 12.61's; the asset's id and teams are 11.00's).
-  { id: "teamRumbleSeason13", name: "Team Rumble (Chapter 2 Season 3)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1300, build1320], seasons: [13], defaultOn: true,
+  { id: "teamRumbleSeason13", name: "Team Rumble (Chapter 2 Season 3)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1300, build1330], seasons: [13], defaultOn: true,
     original: season13Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 13.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 13.20's Summer Splash (above): a mode at a time, off by default as every rotation.
-  { id: "fogOfWarSummerSplash", name: "Fog of War (Summer Splash, Solo)", playlistId: 260, playlistName: "Playlist_Sneaky_Solo", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "fogOfWarSummerSplash", name: "Fog of War (Summer Splash, Solo)", playlistId: 260, playlistName: "Playlist_Sneaky_Solo", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-06", "2020-07-08"),
     teams: "100 Teams × 1", description: "Suppressed weapons and stealth: Summer Splash's 6 and 7 July 2020 (Playlist_Sneaky_Solo, 13.20's)." },
-  { id: "highExplosivesSummerSplash", name: "High Explosives (Summer Splash, Squads)", playlistId: 24, playlistName: "Playlist_HighExplosives_Squads", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "highExplosivesSummerSplash", name: "High Explosives (Summer Splash, Squads)", playlistId: 24, playlistName: "Playlist_HighExplosives_Squads", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-08", "2020-07-10"),
     teams: "100 Teams × 4", description: "Explosive weapons only: Summer Splash's 8 and 9 July 2020 (Playlist_HighExplosives_Squads, 13.20's)." },
-  { id: "closeEncountersSummerSplashDuos", name: "Close Encounters (Summer Splash, Duos)", playlistId: 45, playlistName: "Playlist_Close_Duos", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "closeEncountersSummerSplashDuos", name: "Close Encounters (Summer Splash, Duos)", playlistId: 45, playlistName: "Playlist_Close_Duos", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-10", "2020-07-12"),
     teams: "100 Teams × 2", description: "Shotguns only, close quarters: Summer Splash's 10 and 11 July 2020 (Playlist_Close_Duos, 13.20's)." },
-  { id: "closeEncountersSummerSplashSquads", name: "Close Encounters (Summer Splash, Squads)", playlistId: 46, playlistName: "Playlist_Close_Squads", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "closeEncountersSummerSplashSquads", name: "Close Encounters (Summer Splash, Squads)", playlistId: 46, playlistName: "Playlist_Close_Squads", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-12", "2020-07-14"),
     teams: "100 Teams × 4", description: "Shotguns only, close quarters: Summer Splash's 12 and 13 July 2020 (Playlist_Close_Squads, 13.20's)." },
-  { id: "sniperShootoutSummerSplashSolo", name: "Sniper Shootout (Summer Splash, Solo)", playlistId: 39, playlistName: "Playlist_Snipers_Solo", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "sniperShootoutSummerSplashSolo", name: "Sniper Shootout (Summer Splash, Solo)", playlistId: 39, playlistName: "Playlist_Snipers_Solo", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-14", "2020-07-16"),
     teams: "100 Teams × 1", description: "Sniper rifles only: Summer Splash's 14 and 15 July 2020 (Playlist_Snipers_Solo, 13.20's)." },
-  { id: "sniperShootoutSummerSplashDuos", name: "Sniper Shootout (Summer Splash, Duos)", playlistId: 40, playlistName: "Playlist_Snipers_Duos", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "sniperShootoutSummerSplashDuos", name: "Sniper Shootout (Summer Splash, Duos)", playlistId: 40, playlistName: "Playlist_Snipers_Duos", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-16", "2020-07-18"),
     teams: "100 Teams × 2", description: "Sniper rifles only: Summer Splash's 16 and 17 July 2020 (Playlist_Snipers_Duos, 13.20's)." },
-  { id: "unvaultedSummerSplashDuos", name: "Unvaulted (Summer Splash, Duos)", playlistId: 331, playlistName: "Playlist_Unvaulted_Duos", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "unvaultedSummerSplashDuos", name: "Unvaulted (Summer Splash, Duos)", playlistId: 331, playlistName: "Playlist_Unvaulted_Duos", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-18", "2020-07-20"),
     teams: "100 Teams × 2", description: "Only weapons and items vaulted in the standard modes: Summer Splash's 18 and 19 July 2020 (Playlist_Unvaulted_Duos, 13.20's)." },
-  { id: "unvaultedSummerSplashSquads", name: "Unvaulted (Summer Splash, Squads)", playlistId: 332, playlistName: "Playlist_Unvaulted_Squads", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "unvaultedSummerSplashSquads", name: "Unvaulted (Summer Splash, Squads)", playlistId: 332, playlistName: "Playlist_Unvaulted_Squads", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-20", "2020-07-22"),
     teams: "100 Teams × 4", description: "Only weapons and items vaulted in the standard modes: Summer Splash's 20 and 21 July 2020 (Playlist_Unvaulted_Squads, 13.20's)." },
-  { id: "blitzSummerSplash", name: "Blitz! (Summer Splash, Solo)", playlistId: 36, playlistName: "Playlist_Blitz_Solo", eventFlag: null, builds: [build1320, build1320], seasons: [13],
+  { id: "blitzSummerSplash", name: "Blitz! (Summer Splash, Solo)", playlistId: 36, playlistName: "Playlist_Blitz_Solo", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-22", "2020-07-24"),
     teams: "100 Teams × 1", description: "A faster storm from the start and shorter waits between circles: Summer Splash's 22 and 23 July 2020 (Playlist_Blitz_Solo, 13.20's)." },
+  // 13.30's second wave (above).
+  { id: "paybackSummerSplashDuos", name: "Payback! (Summer Splash, Duos)", playlistId: 284, playlistName: "Playlist_RespawnPB_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-24", "2020-07-26"), playlistTeams: { maxTeamCount: 40, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "40 Teams × 2", description: "Respawning, the first team to the eliminations goal wins, double points for whoever eliminated a teammate: the Summer Splash's second wave of Update v13.30 (Playlist_RespawnPB_Duos, 13.30's). Its days are Core's guess." },
+  { id: "paybackSummerSplashSquads", name: "Payback! (Summer Splash, Squads)", playlistId: 283, playlistName: "Playlist_Respawn_Squads", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-26", "2020-07-28"), playlistTeams: { maxTeamCount: 40, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "40 Teams × 4", description: "Respawning, the first team to the eliminations goal wins, double points for whoever eliminated a teammate: the Summer Splash's second wave of Update v13.30 (Playlist_Respawn_Squads, 13.30's). Its days are Core's guess." },
+  { id: "oneShotSummerSplashSolo", name: "One Shot (Summer Splash, Solo)", playlistId: 250, playlistName: "Playlist_Low_Solo", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-28", "2020-07-30"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "100 Teams × 1", description: "Low gravity, 50 health and sniper rifles only: the Summer Splash's second wave of Update v13.30 (Playlist_Low_Solo, 13.30's). Its days are Core's guess." },
+  { id: "oneShotSummerSplashDuos", name: "One Shot (Summer Splash, Duos)", playlistId: 251, playlistName: "Playlist_Low_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-30", "2020-08-01"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "Low gravity, 50 health and sniper rifles only: the Summer Splash's second wave of Update v13.30 (Playlist_Low_Duos, 13.30's). Its days are Core's guess." },
+  { id: "catchSummerSplashDuos", name: "Catch! (Summer Splash, Duos)", playlistId: 341, playlistName: "Playlist_Toss_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-08-01", "2020-08-03"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "No guns, only grenades and other thrown items: the Summer Splash's second wave of Update v13.30 (Playlist_Toss_Duos, 13.30's). Its days are Core's guess." },
+  { id: "catchSummerSplashSquads", name: "Catch! (Summer Splash, Squads)", playlistId: 342, playlistName: "Playlist_Toss_Squads", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-08-03", "2020-08-05"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "100 Teams × 4", description: "No guns, only grenades and other thrown items: the Summer Splash's second wave of Update v13.30 (Playlist_Toss_Squads, 13.30's). Its days are Core's guess." },
   // 12.21's Spy Games Operations (above; events/spygames.js gives their challenges). 🟡 Dropzone's live copy is taken to be the plain
   // Playlist_Rumble_Op (2 teams of 16), not the 12, 16 or 20 copies.
   { id: "operationDropzone", name: "Operation: Dropzone (Spy Games)", playlistId: 280, playlistName: "Playlist_Rumble_Op", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1261], seasons: [12], defaultOn: true,
@@ -2132,13 +2159,13 @@ export const ltms = [
   // is back to "Tournament" with ShowdownLoading. Its _Duos (58075) still reads "Arena", as it did on 10.00 to 10.40 without
   // a Duos Arena; 🟡 no source puts Duos in the Arena at Chapter 2's launch (Epic's Season 11 tile set has a Duos tile, from
   // later in the season), so 11.00 serves Solo and Squads. 11.00 serves Season 11's events and Hype (tournaments/arena.js).
-  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1320], seasons: [8, 9, 10, 11, 12, 13], arena: true, defaultOn: true,
+  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1330], seasons: [8, 9, 10, 11, 12, 13], arena: true, defaultOn: true,
     teams: "100 Teams × 1", description: "Seasons 8, 9, X and Chapter 2 Season 1's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, from Season X ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
   { id: "arenaDuos", name: "Arena (Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
   { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1040], seasons: [10], arena: true, defaultOn: true,
     teams: "33 Teams × 3", description: "Season X's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 7.40's)." },
-  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1320], seasons: [11, 12, 13], arena: true, defaultOn: true,
+  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1330], seasons: [11, 12, 13], arena: true, defaultOn: true,
     teams: "25 Teams × 4", description: "Chapter 2 Season 1's Arena in squads, for full squads (Playlist_ShowdownAlt_Squads, 11.00's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
@@ -2206,13 +2233,13 @@ export const ltms = [
     teams: "33 Teams × 3", description: "Chapter 2 Season 2's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 12.10's)." },
   // Chapter 2 Season 3's: 13.00's paks keep the four assets (Playlist_ShowdownTournament_Solo to _Trios, 58082 to 58085, in its
   // playlist dump with 12.61's ids and sizes; _Trios' UIDisplayName "Tournament").
-  { id: "tournamentS13Solo", name: "Tournament (Chapter 2 Season 3, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1300, build1320], seasons: [13], tournament: true,
+  { id: "tournamentS13Solo", name: "Tournament (Chapter 2 Season 3, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1300, build1330], seasons: [13], tournament: true,
     teams: "100 Teams × 1", description: "Chapter 2 Season 3's in-game tournaments' Solo playlist (Playlist_ShowdownTournament_Solo, 13.00's)." },
-  { id: "tournamentS13Duos", name: "Tournament (Chapter 2 Season 3, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1300, build1320], seasons: [13], tournament: true,
+  { id: "tournamentS13Duos", name: "Tournament (Chapter 2 Season 3, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1300, build1330], seasons: [13], tournament: true,
     teams: "100 Teams × 2", description: "Chapter 2 Season 3's in-game tournaments' Duos playlist, for full duos (Playlist_ShowdownTournament_Duos, 13.00's)." },
-  { id: "tournamentS13Squads", name: "Tournament (Chapter 2 Season 3, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1300, build1320], seasons: [13], tournament: true,
+  { id: "tournamentS13Squads", name: "Tournament (Chapter 2 Season 3, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1300, build1330], seasons: [13], tournament: true,
     teams: "100 Teams × 4", description: "Chapter 2 Season 3's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 13.00's)." },
-  { id: "tournamentS13Trios", name: "Tournament (Chapter 2 Season 3, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1300, build1320], seasons: [13], tournament: true,
+  { id: "tournamentS13Trios", name: "Tournament (Chapter 2 Season 3, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1300, build1330], seasons: [13], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 3's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 13.00's)." },
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
@@ -2229,7 +2256,7 @@ export const ltms = [
   // (matchmaking/botmodes.js), and before 13 December 2018 only Battle Pass owners queue it (profiles/creative.js, Update
   // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini), and 11.00's (its
   // DefaultGame.ini, bDisplayAsNew).
-  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1320], seasons: [7, 8, 9, 10, 11, 12, 13], defaultOn: true,
+  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1330], seasons: [7, 8, 9, 10, 11, 12, 13], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
     teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." },
   // The guided tutorial (PongooDev/CoreV2#912): Athena/Playlists/Tutorial/Playlist_Tutorial_1 (1061), one player, bSkipAircraft,
@@ -2242,7 +2269,7 @@ export const ltms = [
   // it (v10.10's is the contextual tips), and the first-run prompt for it (10.40 on, events/tutorial.js) is off in the exe. Press
   // reports of 31 October 2022, as PC got a tutorial mode, say the mobile versions had had it before. So it is off by default, with
   // no Original dates.
-  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1320], seasons: [10, 11, 12, 13],
+  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1330], seasons: [10, 11, 12, 13],
     limitedTime: false, partyOnly: true, unrecorded: true, playlistTeams: { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "1 player", description: "The game's guided tutorial: looking, moving, harvesting, shooting, healing, building and looting, one lesson after the other, alone on a server (Playlist_Tutorial_1, 10.20's). While it is on, 10.40 and later also ask players with under two matches whether they want to play it. It gives no stats, XP or challenge progress." },
   // Battle Lab (Update v11.31: "Battle Lab is a new mode that provides a Battle Royale sandbox experience", with Playground moved
@@ -2252,14 +2279,14 @@ export const ltms = [
   // a CreativePlot file (UFortMcpProfileCreative::CreateNewBattleLabFile and SetLastUsedBattleLabFile, dedicated server;
   // DefaultEngine.ini's DefaultBattleLabPlot BRIsland_Mega), which Core's backend doesn't make yet. 🟡 Off until switched on: no
   // Core gameserver has run it yet.
-  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1320], seasons: [11, 12, 13],
+  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1330], seasons: [11, 12, 13],
     limitedTime: false, partyOnly: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." },
   // 12.50's Party Royale (above, code name Papaya): its own island (Apollo_Papaya), no weapons, building or eliminations, the hub's
   // mini-games and stage shows; one team of 48 (Playlist_Papaya; _PapayaSmall and _PapayaBig aren't served). It takes no player bots
   // (matchmaking/botmodes.js noBotModes). Not a limited-time mode: 12.50's DefaultGame.ini lists it as a default playlist with no
   // limited-time banner and AdvertiseType None. Epic's Season 12 page gave its tile the text below (services/content/playlistimages.js).
-  { id: "partyRoyale", name: "Party Royale", playlistId: 288, playlistName: "Playlist_Papaya", playlistTag: "Athena.Playlist.Papaya", eventFlag: null, builds: [build1250, build1320], seasons: [12, 13], defaultOn: true,
+  { id: "partyRoyale", name: "Party Royale", playlistId: 288, playlistName: "Playlist_Papaya", playlistTag: "Athena.Playlist.Papaya", eventFlag: null, builds: [build1250, build1330], seasons: [12, 13], defaultOn: true,
     limitedTime: false, original: partyRoyale1250Window, playlistTeams: { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 },
     teams: "1 Team × 48", description: "Welcome to the Party! Leave your weapons and mats behind and hang out with friends, play games, perfect your skydive and more (the asset's words): Party Royale's island, no eliminations (Playlist_Papaya, 12.50's)." },
   // 11.31's Winterfest 2019 modes (winterfest1131Day): each playlist is in 11.31's playlist dump with these ids and teams

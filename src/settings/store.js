@@ -128,6 +128,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   // 13.20's (CL-13777676) Summer Splash, off by default as every rotation (events/ltms.js).
   "fogOfWarSummerSplash", "highExplosivesSummerSplash", "closeEncountersSummerSplashDuos", "closeEncountersSummerSplashSquads",
   "sniperShootoutSummerSplashSolo", "sniperShootoutSummerSplashDuos", "unvaultedSummerSplashDuos", "unvaultedSummerSplashSquads", "blitzSummerSplash",
+  // 13.30's (CL-13884634) second wave of it.
+  "paybackSummerSplashDuos", "paybackSummerSplashSquads", "oneShotSummerSplashSolo", "oneShotSummerSplashDuos", "catchSummerSplashDuos", "catchSummerSplashSquads",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).

@@ -278,6 +278,8 @@ const gone1300 = ["Playlist_Blitz_Duos", "Playlist_Blitz_Solo", "Playlist_Blitz_
 // Playlist_Close_Squads, Playlist_Snipers_Squads), and Siphon (Playlist_Vamp_*) is gone.
 const gone1320 = ["Playlist_Blitz_Squad", "Playlist_Close_Squad", "Playlist_Snipers", "Playlist_Tank_Squads", "Playlist_Toss_Duos", "Playlist_Toss_Solo",
   "Playlist_Toss_Squads", "Playlist_Vamp_Duo", "Playlist_Vamp_Solo", "Playlist_Vamp_Squad", "Playlist_Gungame_Reverse"];
+// What 13.30's don't: the renamed Squads (Siphon's is Playlist_Vamp_Squads) and Tank Battle.
+const gone1330 = ["Playlist_Blitz_Squad", "Playlist_Close_Squad", "Playlist_Snipers", "Playlist_Tank_Squads", "Playlist_Vamp_Squad"];
 export const buildPlaylists = {
   6337466: held900,
   6428087: held900,
@@ -355,5 +357,9 @@ export const buildPlaylists = {
   13649278: Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1300.includes(name))),
   // 13.20 (CL-13777676): its playlist dump (431 assets) has 77 of the 88 with the same id and sizes: 13.00's 74 less Siphon's three and
   // Playlist_Close_Squad, and Blitz, High Explosives, Sneaky Silencers and Sniper Shootout back (its Summer Splash runs some, events/ltms.js).
-  13777676: Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1320.includes(name)))
+  13777676: Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1320.includes(name))),
+  // 13.30 (CL-13884634): its playlist dump (434 assets) has 82 of the 88 with the same id and sizes: Siphon's Solo and Duos, Catch!
+  // and Arsenal are back. Playlist_Respawn_Squads is Payback! now, 40 squads.
+  13884634: { ...Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1330.includes(name))), Playlist_Gungame_Reverse: [999, 16, 1, 1],
+    Playlist_Respawn_Squads: [283, 40, 4, 4] }
 };
