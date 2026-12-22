@@ -136,14 +136,25 @@ function describeChanges(profileId, counts, request) {
     + (counts.skipped ? ` skipped ${counts.skipped}` : "") + (added ? ` [${added}]` : "");
 }
 
+// The save's baseCommandRevision when it isn't the profile's commandRevision, for the log only: the change is applied all the
+// same. The server builds a save against its cached copy (13.20 UMcpProfile::BuildProfileChanges 0x14755A0, quantities as
+// deltas), so one built on an older revision may repeat changes a save whose answer was lost already made. The
+// server refreshes and retries a save answered with a revision_outdated error (BatchUpdatePlayer_Completed 0x2A07480).
+function describeRevision({ profile }, request) {
+  const base = request?.baseCommandRevision;
+  return Number.isInteger(base) && base !== profile.commandRevision ? ` (base revision ${base}, profile at ${profile.commandRevision})` : "";
+}
+
 // One player's part of a world save: its theater and outpost item changes and its quest progress.
 function updatePlayer(command, accountId, session, theaterTracker, outpostTracker, update, context) {
+  const theaterRevision = describeRevision(theaterTracker, update?.theaterItemUpdate);
+  const outpostRevision = describeRevision(outpostTracker, update?.outpostItemUpdate);
   const theater = applyChanges(theaterTracker, update?.theaterItemUpdate);
   const outpost = applyChanges(outpostTracker, update?.outpostItemUpdate);
   const quests = Array.isArray(update?.questObjectiveUpdates) ? update.questObjectiveUpdates.length : 0;
   advance(session, update?.questObjectiveUpdates, context.primaryMissions.heldOrStart(accountId));
-  log("MCP", `${command} for ${accountId}: ${describeChanges(theaterTracker.profile.profileId, theater, update?.theaterItemUpdate)}; `
-    + `${describeChanges(outpostTracker.profile.profileId, outpost, update?.outpostItemUpdate)}; quest updates ${quests}`);
+  log("MCP", `${command} for ${accountId}: ${describeChanges(theaterTracker.profile.profileId, theater, update?.theaterItemUpdate)}${theaterRevision}; `
+    + `${describeChanges(outpostTracker.profile.profileId, outpost, update?.outpostItemUpdate)}${outpostRevision}; quest updates ${quests}`);
 }
 
 // An FUniqueNetIdRepl as the server's JSON writes it: the id's string.

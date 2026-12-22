@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { recentLogs } from "../src/log.js";
 import { dedicatedServerToken, post, startBackend, userLogin } from "./helpers.js";
 
 const serverCommand = (accountId, name, profileId = "theater0") =>
@@ -99,6 +100,49 @@ test("1.10's BatchUpdatePlayers saves every player in the batch to their own the
     assert.equal((await query(first.accountId, "theater0"))["0A1B2C3D-0000-0000-0000-000000000001"]?.quantity, 10);
     assert.equal((await query(second.accountId, "theater0"))["0A1B2C3D-0000-0000-0000-000000000002"]?.quantity, 7, "the other player's own theater");
     assert.equal((await query(second.accountId, "outpost0"))["0A1B2C3D-0000-0000-0000-000000000003"]?.quantity, 3);
+  } finally {
+    backend.close();
+  }
+});
+
+test("a save built on another revision than the profile's is applied all the same, and its log line says so", async () => {
+  const backend = await startBackend();
+  try {
+    const first = await userLogin(backend.port, "RevisionOne");
+    const second = await userLogin(backend.port, "RevisionTwo");
+    const server = await dedicatedServerToken(backend.port);
+    const revision = async ({ accountId }) => (await post(backend.port, serverCommand(accountId, "QueryProfile"), server, {})).body.profileCommandRevision;
+    const wood = "0A1B2C3D-4E5F-6071-8293-A4B5C6D7E8F9";
+    const update = ({ accountId }, theaterItemUpdate, outpostItemUpdate) => ({ accountId, theaterNum: 0, outpostNum: 0, outpostItemUpdate,
+      theaterItemUpdate: { ...emptyUpdate, ...theaterItemUpdate }, questObjectiveUpdates: [] });
+    const save = async (updates) => {
+      const after = recentLogs().at(-1)?.seq ?? 0;
+      const answer = await post(backend.port, serverCommand(first.accountId, "BatchUpdatePlayers"), server, { updates });
+      assert.equal(answer.status, 200);
+      return recentLogs(after).map(({ message }) => message).filter((message) => message.startsWith("BatchUpdatePlayers"));
+    };
+
+    // Both on the profile's own revision: the line is as it was.
+    const add = { addRequests: [{ itemId: wood, templateId: "WorldItem:wooditemdata", quantity: 10, attributes: {} }] };
+    const base = await revision(first);
+    let lines = await save([update(first, { ...add, baseCommandRevision: base }), update(second, { ...add, baseCommandRevision: await revision(second) })]);
+    assert.equal(lines.length, 2, "one line per player's save");
+    assert.ok(lines.every((line) => !line.includes("base revision")), lines.join("\n"));
+    assert.equal(await revision(first), base + 1);
+
+    // The first player's next one on the revision before it: noted for that player alone, and applied.
+    const delta = { changeQuantityRequests: [{ itemId: wood, deltaQuantity: 5 }] };
+    lines = await save([update(first, { ...delta, baseCommandRevision: base }), update(second, { ...delta, baseCommandRevision: await revision(second) })]);
+    assert.equal(lines.length, 2);
+    assert.ok(lines[0].includes(`theater0 +0 replaced 0 -0 qty 1 attrs 0 stats 0 (base revision ${base}, profile at ${base + 1}); outpost0`), lines[0]);
+    assert.ok(!lines[1].includes("base revision"), lines[1]);
+    const saved = (await post(backend.port, serverCommand(first.accountId, "QueryProfile"), server, {})).body.profileChanges[0].profile;
+    assert.equal(Object.values(saved.items).find((item) => item.templateId === "WorldItem:wooditemdata").quantity, 15, "nothing is refused");
+
+    // The storm shield's part has its own revision; a save that names none is no mismatch.
+    lines = await save([update(first, { baseCommandRevision: undefined }, { ...emptyUpdate, baseCommandRevision: 7 })]);
+    assert.equal(lines.length, 1);
+    assert.match(lines[0], /^[^(]*; outpost0 [^(;]*\(base revision 7, profile at \d+\); quest updates 0$/);
   } finally {
     backend.close();
   }
