@@ -662,7 +662,15 @@ const polarLegendsPack = {
 // The Metal Team Leader Pack (13.20, CL-13777676; $19.99): Save the World with the pack's hero, weapon, outfit, back bling and
 // challenges (profiles/founders.js giveMetalTeamLeaderPack), bought by whoever wants it as the other packs. With the end of early
 // access (30 June 2020) the Founder's Packs left the store and the Pack Series was the only way to buy Save the World, so from 13.20
-// this storefront sells it in their place. Its asset has its text and lists. 🟡 On all of 13.20 (Epic's report says from "Thursday").
+// this storefront sells it in their place. 🟡 On all of 13.20 (Epic's report says from "Thursday").
+// FoundersPack is in Save the World's Store tab alone: 13.20's and 13.30's StoreDisplayData lists FoundersPack and
+// CurrencyStorefront there (CampaignRMTStorefrontNames), only CurrencyStorefront in Battle Royale's (AthenaRMTStorefrontNames),
+// whose every offer is a V-Bucks tile (13.20 GetFortStoreOfferType 0xffff800881c4f3e0: "0 V-BUCKS" for a pack, #497). So Battle
+// Royale sells it in the item shop's Limited Time Offers (BRStarterKits), as the other packs with cosmetics. 🟡 That placement is
+// a best guess: its asset has the heading, legal text and colours that section's details screen reads, but no DetailsAttributes,
+// and no dated source for Epic's catalog was found. The two entries are one offer, with one offer id: 13.20's client walks every
+// storefront's offers for an id and buys the first (0xffff80087da90bc0, PurchaseRealMoneyCatalogEntry 0xffff80087ecc5350), prices
+// each copy (0xffff80087da9e340) and checks each one's requirements, so both go once it is bought.
 const metalTeamLeaderPack = {
   ...pack(0, 0, 1999),
   offerId: "core_stw_metalteamleader",
@@ -752,10 +760,11 @@ export function currencyOffers(accountId, profile0, now = new Date()) {
     .map((offer) => catalogEntry(shownOffer(offer, now), accountId));
 }
 
-// The BRStarterKits storefront's real-money offers for the account, on a build with the item shop's Limited Time Offers section.
+// The BRStarterKits storefront's real-money offers for the account, on a build with the item shop's Limited Time Offers section;
+// the Pack Series' from 13.20 among them, as in the FoundersPack storefront (metalTeamLeaderPack).
 export function starterKitsOffers(accountId, profile0, now = new Date()) {
   if (!hasStandaloneStorefront() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => isStarterKitsOffer(offer) && isOffered(offer, profile0, now))
+  return realMoneyOffers.filter((offer) => (isStarterKitsOffer(offer) || offer.packSeries) && isOffered(offer, profile0, now))
     .map((offer) => catalogEntry(shownOffer(offer, now), accountId));
 }
 

@@ -32,7 +32,7 @@ import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { storefronts } from "../src/store/catalog.js";
-import { findRealMoneyOffer, foundersOffers, grantRealMoneyOffer, offerBlocked } from "../src/store/currency.js";
+import { currencyOffers, findRealMoneyOffer, foundersOffers, grantRealMoneyOffer, offerBlocked, starterKitsOffers } from "../src/store/currency.js";
 import { eventStoreInstanceNow } from "../src/store/eventstore.js";
 import { itemShopOffers, nextReplayOf, nextRotation, seasonEnd, seasonHistoryStart, seasonMoment } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
@@ -357,6 +357,40 @@ test("the Pack Series: 13.20 sells the Metal Team Leader Pack in the Founder's P
     assert.equal(profile.items[findQuestItem(profile, "stwstarterbundle01_01")].attributes.completion_stwstarterbundle01_01, 1);
   }));
 });
+
+test("the Metal Team Leader Pack is once in each mode's store from 13.20: the item shop's Limited Time Offers and Save the World's Store tab", () => withStore((store) => {
+  const pack = "core_stw_metalteamleader";
+  const v1330 = "13884634";
+  // Battle Royale lists CurrencyStorefront in its Store tab and BRStarterKits in the item shop, Save the World FoundersPack and
+  // CurrencyStorefront in its Store tab.
+  const shown = (build, profile) => inBuild(build, () => {
+    const count = (offers) => offers.filter(({ offerId }) => offerId === pack).length;
+    const currency = count(currencyOffers("buyer", profile));
+    return { battleRoyale: currency + count(starterKitsOffers("buyer", profile)), saveTheWorld: currency + count(foundersOffers("buyer", profile)) };
+  });
+  const none = { battleRoyale: 0, saveTheWorld: 0 };
+  for (const build of [v1320, v1330]) {
+    assert.deepEqual(shown(build, { items: {} }), { battleRoyale: 1, saveTheWorld: 1 }, build);
+    // One offer in both: the same price, purchase and once-per-account rule.
+    inBuild(build, () => {
+      const [shop] = starterKitsOffers("buyer", { items: {} }).filter(({ offerId }) => offerId === pack);
+      const [tab] = foundersOffers("buyer", { items: {} });
+      assert.deepEqual(shop, tab);
+      assert.match(shop.description, /^Save the World with /);
+      assert.deepEqual(shop.requirements, [{ requirementType: "DenyOnFulfillment", requiredId: pack, minQuantity: 1 }]);
+    });
+  }
+  for (const build of [v1300, "13498980", "10297577", "9380822"]) assert.deepEqual(shown(build, { items: {} }), none, build);
+
+  // Gone from both once bought, and for an account that was given it (an Ultimate founder).
+  const bought = inBuild(v1320, () => {
+    const session = openSession(store, "bought1320");
+    grantRealMoneyOffer(session, findRealMoneyOffer(pack));
+    return session.profile("profile0").profile;
+  });
+  const given = { items: { quest: { templateId: "Quest:stwstarterbundle01_getrewards", attributes: {}, quantity: 1 } } };
+  for (const build of [v1320, v1330]) for (const profile of [bought, given]) assert.deepEqual(shown(build, profile), none, build);
+}));
 
 test("a daily quest's V-Bucks Voucher: V-Bucks for a founder, X-Ray Tickets for an account with campaign access alone; 13.00 the same", () => withStore((store) => {
   const paid = (build, account, tokens) => inBuild(build, () => {
