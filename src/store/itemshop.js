@@ -287,7 +287,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // Chapter 2 Season 3's (itemshop-season13.json, tools/itemshop raw/season13.json): 17 June to 26 August 2020, 71 days.
 // 13.00 (CL-13649278) serves 1,080 of the 1,371 offers its pages list; the later updates' outfits and bundles aren't in its data.
 // 13.20 (CL-13777676) adds 128 (Captain America with his shield, back bling and pickaxe both; the Chomps set, Starflare, Surf
-// Witch, Black Manta, Darkheart, Safari). Later updates' still stay out.
+// Witch, Black Manta, Darkheart, Safari).
+// 13.30 (CL-13884634) adds 39 (Atlantean Fishstick from 23 July, Shore Leave, Party Star, Diva and MVP, Galaxy Scout, Barracuda and
+// Waveripper, Dummy, Sandshark Driver, Sizzle, Penny). Later updates' still stay out.
 // Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
