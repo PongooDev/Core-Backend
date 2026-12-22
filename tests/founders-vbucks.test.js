@@ -8,8 +8,8 @@ import { getQuest } from "../src/gamedata/quests.js";
 import { recentLogs } from "../src/log.js";
 import { founderUpgradeMigration, foundersEditionOf, foundersEditions, setFoundersEdition } from "../src/profiles/founders.js";
 import { claimQuestReward } from "../src/services/mcp/commands/ClaimQuestReward.js";
-import { findQuestItem } from "../src/profiles/quests.js";
-import { grant } from "../src/profiles/progress.js";
+import { findQuestItem, grantQuest } from "../src/profiles/quests.js";
+import { claimQuest, completeQuest, grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { findRealMoneyOffer, foundersOffers, grantRealMoneyOffer, offerBlocked } from "../src/store/currency.js";
@@ -63,6 +63,25 @@ test("the V-Bucks Voucher from 9.40: V-Bucks for a founder's edition, X-Ray Tick
   // 9.30's quests pay V-Bucks themselves; it knows neither the voucher nor the tickets.
   assert.deepEqual(inBuild(v930, () => getQuest("cannyvalleyquest_outpost_l2").rewards[0]), { quantity: 100, templateId: vbucks });
   assert.deepEqual(paid(v930, "f930", "Token:founderspack_1"), [[], 0]);
+}));
+
+test("a quest that pays only the voucher waits for its claim, as it does on 9.30 for its V-Bucks", () => withStore((store) => {
+  for (const build of [v930, v940, "9603448", v1300, v1320]) {
+    inBuild(build, () => {
+      const session = openSession(store, `claim-${build}`);
+      grant(session, "Token:founderspack_1", 1);
+      const { profile } = session.profile("profile0");
+      const before = amountOf(session, vbucks);
+      const itemId = grantQuest(session.profile("profile0"), "challenge_holdthedoor_1") ?? findQuestItem(profile, "challenge_holdthedoor_1");
+      completeQuest(session, itemId);
+      assert.equal(profile.items[itemId].attributes.quest_state, "Completed", build);
+      assert.equal(amountOf(session, vbucks), before, `${build}: nothing before the claim`);
+      const shown = claimQuest(session, itemId).map(({ templateId, quantity }) => [templateId, quantity]);
+      assert.deepEqual(shown, [[vbucks, 50]], `${build}: the rewards screen shows them`);
+      assert.equal(profile.items[itemId].attributes.quest_state, "Claimed");
+      assert.equal(amountOf(session, vbucks), before + 50);
+    });
+  }
 }));
 
 test("a quest's voucher is paid once, claimed twice at the same time, after a restart and from another build", async () => {

@@ -5,7 +5,7 @@ import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
 import { getQuest, startingQuests } from "../gamedata/quests.js";
-import { swapCurrencyOf } from "./founders.js";
+import { isMtxSwap, swapCurrencyOf } from "./founders.js";
 import { consumedInto } from "./friendcodes.js";
 import { grantItem } from "./items.js";
 import { expandStormShield } from "./outposts.js";
@@ -28,9 +28,10 @@ function objectivesMet(item, quest) {
   return met >= Math.min(quest.objectiveCompletionCount ?? quest.objectives.length, quest.objectives.length);
 }
 
-// The client's rewards screen only offers a claim for quests with a reward it can show; the rest are claimed at once.
+// The client's rewards screen only offers a claim for quests with a reward it can show; the rest are claimed at once. The V-Bucks
+// Voucher is one it can show (founders.js), though it is no item: from 9.40 it is all that some 120 quests pay.
 function hasVisibleRewards(quest) {
-  const visible = (reward) => typeOf(reward.templateId) !== "quest" && Boolean(getItem(reward.templateId));
+  const visible = (reward) => typeOf(reward.templateId) !== "quest" && Boolean(getItem(reward.templateId) || isMtxSwap(reward.templateId));
   return (quest.rewards ?? []).some(visible) || (quest.selectableRewards ?? []).some((group) => group.some(visible));
 }
 

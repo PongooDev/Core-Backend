@@ -103,8 +103,9 @@ const mtxSwap = "accountresource:currency_mtxswap";
 const xrayTickets = "AccountResource:currency_xrayllama";
 const receiveMtxToken = "Token:receivemtxcurrency";
 export const canEarnMtx = (profile) => foundersEditionOf(profile) >= 1 || Boolean(findItem(profile, receiveMtxToken));
+export const isMtxSwap = (templateId) => String(templateId).toLowerCase() === mtxSwap && Boolean(getItem(xrayTickets));
 export function swapCurrencyOf(session, templateId, quantity) {
-  if (String(templateId).toLowerCase() !== mtxSwap || !getItem(xrayTickets)) return null;
+  if (!isMtxSwap(templateId)) return null;
   const earnsMtx = canEarnMtx(session.profile("profile0").profile);
   log("Items", `${session.accountId}'s V-Bucks Voucher paid ${quantity} ${earnsMtx ? "V-Bucks" : "X-Ray Tickets"}`);
   return earnsMtx ? "Currency:mtxgiveaway" : xrayTickets;
