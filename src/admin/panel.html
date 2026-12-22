@@ -10938,7 +10938,7 @@ Each starts active; quests the account already has are left as they are.`, {
         return;
       }
 
-      // Epic's own events of Seasons 8 to 12 (Core-Backend #554, tournaments/epicseason.js): Core serves them by itself on
+      // Epic's own events of Seasons 8 to 13 (Core-Backend #554, tournaments/epicseason.js): Core serves them by itself on
       // their season's builds, so they have no edit controls and no details page; the card holds their times and top ten.
       const seasonLabel = (season) => (season >= 11 ? `Chapter 2 Season ${season - 10}` : season === 10 ? "Season X" : `Season ${season}`);
       // Steps of the same points at 1, 2, 3... eliminations: so many an elimination, up to the last step.
@@ -11129,7 +11129,7 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", { class: "panel-head" },
             el("h2", { text: "Epic's season events" }),
             chip(`${(data.epicEvents ?? []).length} Total`, "accent")),
-          el("div", { class: "note", text: "Epic's own tournaments of Seasons 8 to 12, served by Core on their season's builds in the game's Compete tab beside the events above, on the season's replay days. Their times, texts and points are Epic's unless changed below; matches played in them are scored here." }),
+          el("div", { class: "note", text: "Epic's own tournaments of Seasons 8 to 13, served by Core on their season's builds in the game's Compete tab beside the events above, on the season's replay days. Their times, texts and points are Epic's unless changed below; matches played in them are scored here." }),
           (data.epicEvents ?? []).length
             ? el("div", { class: "grid", style: "grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:14px; margin-top:14px;" },
                 ...data.epicEvents.map(epicEventCard))

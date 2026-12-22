@@ -21,13 +21,14 @@ import { newsImageValue } from "../services/content/images.js";
 // on elimination") on them too, its paks' Showdown and ShowdownAlt playlists being 6.31's. 7.20's Ice Storm ones
 // (Playlist_Deimos_Solo_WinterShow, _Duo_ and _Squad_, 58288 to 58290: the Showdown playlists with the Ice Legion) are
 // in-game ones too, and so are Season 8's (Playlist_ShowdownTournament_Solo, _Duos and _Squads, 58082 to 58084, 8.20 to
-// 8.40, #421), Season 9's on the same three (9.00 to 9.10, #442), Season X's on them and 10.10's Trios (Playlist_ShowdownTournament_Trios, 58085, #465), and Chapter 2 Season 1's on the same four (11.00 to 11.20, #487: 11.20's paks' assets are 58082 to 58085). Chapter 2 Season 2's on them again (12.00 to 12.21, #517). A later build's tournament playlist goes here.
+// 8.40, #421), Season 9's on the same three (9.00 to 9.10, #442), Season X's on them and 10.10's Trios (Playlist_ShowdownTournament_Trios, 58085, #465), and Chapter 2 Season 1's on the same four (11.00 to 11.20, #487: 11.20's paks' assets are 58082 to 58085). Chapter 2 Season 2's on them again (12.00 to 12.21, #517), and Season 3's (13.00 on). A later build's tournament playlist goes here.
 export const tournamentPlaylists = ["soloShowdown", "showdownSolo", "showdownDuos", "showdownSquads",
   "fortnitemaresShowSolo", "fortnitemaresShowDuos", "fortnitemaresShowSquads", "scavengerSolo", "scavengerDuos", "scavengerSquads",
   "iceStormShowSolo", "iceStormShowDuos", "iceStormShowSquads", "tournamentS8Solo", "tournamentS8Duos", "tournamentS8Squads",
   "tournamentS9Solo", "tournamentS9Duos", "tournamentS9Squads", "tournamentS10Solo", "tournamentS10Duos", "tournamentS10Squads", "tournamentS10Trios",
   "tournamentS11Solo", "tournamentS11Duos", "tournamentS11Squads", "tournamentS11Trios",
-  "tournamentS12Solo", "tournamentS12Duos", "tournamentS12Squads", "tournamentS12Trios"].map((id) => {
+  "tournamentS12Solo", "tournamentS12Duos", "tournamentS12Squads", "tournamentS12Trios",
+  "tournamentS13Solo", "tournamentS13Duos", "tournamentS13Squads", "tournamentS13Trios"].map((id) => {
   const ltm = ltms.find((entry) => entry.id === id);
   return { id, name: ltm.name, playlistId: ltm.playlistId, builds: ltm.builds, seasons: ltm.seasons, teams: ltm.teams, inGame: ltm.tournament === true };
 });
