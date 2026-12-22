@@ -4,7 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Core Admin</title>
+  <title>Core Admin | discord.gg/coreuni</title>
+  <meta name="generator" content="Core, https://discord.gg/coreuni">
   <link rel="icon"
     href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230078f2'/%3E%3Cpath d='M21 11.5a6 6 0 1 0 0 9' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -420,6 +421,16 @@
 
     .server #server-line {
       overflow-wrap: anywhere;
+    }
+
+    .sidebar-credit {
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    html[data-sidebar-collapsed="true"] .sidebar-credit {
+      display: none;
     }
 
     .pulse {
@@ -1962,7 +1973,8 @@
         padding: 0 6px 0 0;
       }
 
-      .brand .word span {
+      .brand .word span,
+      .sidebar-credit {
         display: none;
       }
 
@@ -2240,6 +2252,7 @@
         </div>
         <button type="submit" id="login-submit-btn" class="btn btn-primary login-submit">Sign In to Dashboard</button>
       </form>
+      <p class="login-desc" style="margin:14px 0 0; text-align:center;">&#1057;&#1086;r&#1077; V2 &middot; <a href="https://discord.gg/coreuni" target="_blank" rel="noopener noreferrer">discord.gg/coreuni</a></p>
     </div>
   </div>
   <div class="shell">
@@ -2391,6 +2404,7 @@
       </nav>
       <div class="server" title="Backend status"><span class="pulse" id="pulse"></span><span
           id="server-line">Connecting…</span></div>
+      <a class="sidebar-credit" href="https://discord.gg/coreuni" target="_blank" rel="noopener noreferrer">Made by <b>Core</b> &middot; .gg/coreuni</a>
       <div id="admin-user-bar" class="admin-user-bar" style="display: none;">
         <div class="admin-user-badge">
           <span id="admin-username-label" class="mono font-semibold">Local</span>
