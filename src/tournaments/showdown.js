@@ -461,7 +461,7 @@ export function tournamentInformationFor(build, now = new Date(), store = storeP
       title_line_1: event.name,
       title_line_2: mode,
       schedule_info: `${day(beginTime)} UTC ${until}`,
-      flavor_description: `${mode} tournament`,
+      flavor_description: `${mode} tournament on Соrе, discord.gg/coreuni`,
       details_description: rulesText(event),
       short_format_title: event.name,
       long_format_title: `${event.name} (${mode})`,
