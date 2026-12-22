@@ -578,6 +578,45 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
   }
 });
 
+test("Core's own lobby news has a website button on the builds read for it, and a host's news never does", async () => {
+  const backend = await startBackend();
+  const motdsOf = async (cl) => (await pageFor(backend.port, cl)).body.battleRoyaleNews.news.motds;
+  try {
+    // 12.00, 13.00, 13.20
+    const withButton = ["11556442", "13649278", "13777676"];
+    for (const cl of withButton) {
+      const [motd, ...others] = await motdsOf(cl);
+      assert.deepEqual(others, [], cl);
+      assert.equal(motd.entryType, "Website", cl);
+      assert.equal(motd.websiteURL, "https://discord.gg/coreuni", cl);
+      assert.equal(motd.websiteButtonText, "Join Discord", cl);
+    }
+    // 11.30, 11.31, 11.50 and 12.40 keep the Text entry; 10.40 has no motds.
+    for (const cl of ["10708866", "10800459", "11265652", "12837456"]) {
+      const [motd] = await motdsOf(cl);
+      assert.equal(motd.entryType, "Text", cl);
+      assert.ok(!("websiteURL" in motd) && !("websiteButtonText" in motd), cl);
+    }
+    assert.equal(await motdsOf("9380822"), undefined);
+
+    for (const entry of [{ title: "Our server", body: "", image: "" }, { title: "", body: "Scrims at eight", image: "" },
+      { title: "", body: "", image: "https://example.com/news.png" }]) {
+      await admin(backend, "/news", { battleRoyaleNews: [entry] });
+      for (const cl of withButton) {
+        const [motd] = await motdsOf(cl);
+        assert.equal(motd.entryType, "Text", cl);
+        assert.equal(motd.websiteURL, undefined, cl);
+      }
+    }
+    await admin(backend, "/news", { battleRoyaleNews: null });
+    assert.equal((await motdsOf("13649278"))[0].entryType, "Website");
+    await admin(backend, "/news", { battleRoyaleNewsEnabled: false });
+    assert.deepEqual(await motdsOf("13649278"), []);
+  } finally {
+    backend.close();
+  }
+});
+
 // Core-Backend #542: several lobby news entries, each with its own picture and an adspace tag ("NEW!"), as Epic's
 // battleroyalenews messages had; 11.30+ get them as motds too.
 test("the panel's lobby news is a list of entries with adspace tags, served as messages[] and motds[] (#542)", async () => {

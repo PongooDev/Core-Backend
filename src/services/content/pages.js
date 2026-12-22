@@ -190,12 +190,25 @@ const readsNewsMessages = (changelist) => /^\d+$/.test(changelist ?? "") && Numb
 // bMOTDSameNewsForCreative, so Creative's lobby reads this section too. The old news panel (0x7FF6BCC4C290) still reads
 // messages[], so both are served. The page key "battleroyalenewsv2" is in no exe through 11.50 (11.21, 11.31, 11.40, 11.50
 // checked; 11.50 keeps "battleroyalenews", motds, region_motds, platform_motds and the entry fields).
-// Text entries only: the panel's message is the one tile, its picture both the screen's image and the tile's tileImage. 🟡 Its
-// id is Core's (Epic's were their CMS ids): it follows the message's text and picture, so an edited message is a new one.
+// Text entries, but for Core's own message on motdWebsiteBuilds: the panel's message is the one tile, its picture both the
+// screen's image and the tile's tileImage. 🟡 Its id is Core's (Epic's were their CMS ids): it follows the message's text and
+// picture, so an edited message is a new one.
 // _type is the one Epic's later pages give these entries; the client doesn't read it.
 export const motdNewsBuild = 10708866;
 
 const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(changelist) >= motdNewsBuild;
+
+// The builds whose code was read for the Website entry: the parser takes websiteURL and websiteButtonText (12.00 CL-11556442
+// 0xFFFF8008933F5C70, 13.00 CL-13649278 0xFFFF8008CD8DDF60, 13.20 CL-13777676 0xFFFF800881963A40), and the screen's button
+// passes the URL to FPlatformProcess::LaunchURL, the PC's own browser (12.00 0xFFFF80089368A920, 13.00 0xFFFF8008CDBA3020,
+// 13.20 0xFFFF800881C4F620). Every other build keeps the Text entry: 11.31's parser reads both fields, but its button
+// wasn't read.
+export const motdWebsiteBuilds = new Set([11556442, 13649278, 13777676]);
+const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
+
+// Core's own message, not one the host wrote: a host's entry has a title, a body or a picture (newsEntries).
+const isDefaultNews = (news) => newsEntries(news).every(({ title, body, image }) => !image
+  && (!title || title === defaultBattleRoyaleNews.title) && (!body || body === defaultBattleRoyaleNews.body));
 
 function motdOf({ title, body, image, adspace }) {
   const id = `CoreNews-${crypto.createHash("sha1").update(JSON.stringify([title, body, image, ...(adspace ? [adspace] : [])])).digest("hex").slice(0, 16)}`;
@@ -241,8 +254,9 @@ export function battleRoyaleNewsFor(news, changelist, imageOrigin = undefined, n
 function battleRoyaleNewsOf(news, changelist, imageOrigin) {
   const own = battleRoyaleMessagesOf(news, changelist, imageOrigin);
   if (!readsMotds(changelist)) return own;
+  const button = news && isDefaultNews(news) && motdWebsiteBuilds.has(Number(changelist)) ? discordButton : {};
   return {
-    news: { ...own.news, motds: own.news.messages.map(motdOf), region_motds: [], platform_motds: [] },
+    news: { ...own.news, motds: own.news.messages.map((message) => ({ ...motdOf(message), ...button })), region_motds: [], platform_motds: [] },
     // 🟡 The section's own CMS fields as Epic's pages carry them (the client reads none of them here); the dates are 11.30's
     // release, as no copy of Epic's December 2019 page was found.
     _title: "battleroyalenews",
