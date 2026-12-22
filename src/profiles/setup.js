@@ -107,8 +107,7 @@ function leadCandidate(profile) {
 }
 
 export function needsSetUp(profile, settings = {}) {
-  if (profile.profileId === "theater0") return !migrated(profile, "itemDurability") || !migrated(profile, "worldStacks");
-  if (profile.profileId === "outpost0") return !migrated(profile, "worldStacks");
+  if (isWorldProfile(profile.profileId)) return !migrated(profile, "trackedDurability") || (stackedProfiles.includes(profile.profileId) && !migrated(profile, "worldStacks"));
   if (profile.profileId === "athena") return athenaNeedsSetUp(profile, settings);
   if (bookProfiles().includes(profile.profileId)) return !migrated(profile, "bookPages") || missingEventPages(profile).length > 0;
   if (profile.profileId !== "profile0") return false;
@@ -121,17 +120,29 @@ export function needsSetUp(profile, settings = {}) {
     || skillTreeUnlocksNeedSetUp(profile) || heroLoadoutsNeedSetUp(profile);
 }
 
-// theater0's world items granted before Core gave new ones their template's durability (profiles/items.js) get it, once;
-// an item that has a durability keeps it.
-function setUpTheater(session) {
-  const tracker = session.profile("theater0");
-  if (!migrated(tracker.profile, "worldStacks")) setUpWorldStacks(session, "theater0");
-  if (migrated(tracker.profile, "itemDurability")) return;
+// The gameserver's world profiles: each theater slot's backpack (theater0, theater1 for the event theaters, theater2 for
+// Ventures) and storage (outpost0).
+const isWorldProfile = (profileId) => /^(theater|outpost)\d+$/.test(profileId);
+const stackedProfiles = ["theater0", "outpost0"];
+
+function setUpWorldProfile(session, profileId) {
+  const tracker = session.profile(profileId);
+  if (stackedProfiles.includes(profileId) && !migrated(tracker.profile, "worldStacks")) setUpWorldStacks(session, profileId);
+  if (!migrated(tracker.profile, "trackedDurability")) setUpDurability(tracker);
+}
+
+// Items without a durability of their own get their template's, once: granted before Core gave new ones one
+// (profiles/items.js), or saved from 8.00 on while the gameserver wore nothing. Such a one loaded at the entry's default
+// and was saved back as 1; an item worn down to 0 is removed, so 0 is none either. Any other durability is kept.
+function setUpDurability(tracker) {
   for (const [itemId, item] of Object.entries(tracker.profile.items)) {
     const maxDurability = getItem(item.templateId)?.maxDurability;
-    if (maxDurability !== undefined && item.attributes && !("durability" in item.attributes)) tracker.setItemAttribute(itemId, "durability", maxDurability);
+    if (maxDurability === undefined || !item.attributes) continue;
+    const { durability } = item.attributes;
+    if (typeof durability === "number" && durability > 0 && durability !== 1) continue;
+    if (durability !== maxDurability) tracker.setItemAttribute(itemId, "durability", maxDurability);
   }
-  tracker.profile.coreMigrations = [...(tracker.profile.coreMigrations ?? []), "itemDurability"];
+  tracker.profile.coreMigrations = [...(tracker.profile.coreMigrations ?? []), "trackedDurability"];
 }
 
 function setUpWorldStacks(session, profileId) {
@@ -164,8 +175,7 @@ function migrateBook(session, profileId) {
 }
 
 export function setUpProfile(session, profileId = "profile0") {
-  if (profileId === "theater0") return setUpTheater(session);
-  if (profileId === "outpost0") return setUpWorldStacks(session, profileId);
+  if (isWorldProfile(profileId)) return setUpWorldProfile(session, profileId);
   if (profileId === "athena") return setUpAthena(session);
   if (bookProfiles().includes(profileId)) return setUpBook(session, profileId);
   for (const questId of startingQuests()) grant(session, `Quest:${questId}`, 1);

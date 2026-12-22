@@ -93,7 +93,7 @@ test("theater0 items saved without durability get their template's, once", async
     assert.deepEqual(items.pickaxe.attributes, {});
     assert.deepEqual(items.wood.attributes, {});
     assert.equal(first.profileChanges[0].profile.coreMigrations, undefined, "Core's bookkeeping isn't sent to the client");
-    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).coreMigrations, ["worldStacks", "itemDurability"]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).coreMigrations, ["worldStacks", "trackedDurability"]);
 
     const saved = JSON.parse(fs.readFileSync(file, "utf8"));
     saved.items.shotgun.attributes = {};
@@ -101,6 +101,37 @@ test("theater0 items saved without durability get their template's, once", async
     const second = await query();
     assert.equal(second.profileRevision, saved.rvn);
     assert.deepEqual(second.profileChanges[0].profile.items.shotgun.attributes, {}, "once only");
+  } finally {
+    backend.close();
+  }
+});
+
+test("every theater's backpack and the storage give a weapon saved without a tracked durability its template's, once", async () => {
+  const backend = await startBackend();
+  try {
+    const { token, accountId } = await userLogin(backend.port, "UntrackedDurability");
+    const folder = path.join(backend.dataDir, "accounts", accountId, "profiles");
+    fs.mkdirSync(folder, { recursive: true });
+    for (const profileId of ["theater0", "theater1", "theater2", "outpost0"]) {
+      const file = path.join(folder, `${profileId}.json`);
+      const rifle = (attributes) => ({ templateId: "Weapon:wid_assault_auto_r_ore_t01", quantity: 1, attributes });
+      fs.writeFileSync(file, JSON.stringify({
+        profileId, accountId, rvn: 7, wipeNumber: 1, version: "core", commandRevision: 6, coreMigrations: ["worldStacks", "itemDurability"],
+        stats: { attributes: {} },
+        items: { none: rifle({ level: 5 }), zero: rifle({ level: 5, durability: 0 }), one: rifle({ level: 5, durability: 1 }), worn: rifle({ level: 5, durability: 0.99999988 }), half: rifle({ level: 5, durability: 95.5 }) }
+      }));
+      const query = async () => {
+        const url = `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=${profileId}&rvn=-1`;
+        const { items } = (await post(backend.port, url, token, {})).body.profileChanges[0].profile;
+        return Object.fromEntries(Object.entries(items).map(([itemId, item]) => [itemId, item.attributes.durability]));
+      };
+      assert.deepEqual(await query(), { none: 190, zero: 190, one: 190, worn: 0.99999988, half: 95.5 }, profileId);
+
+      const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+      saved.items.one.attributes.durability = 1;
+      fs.writeFileSync(file, JSON.stringify(saved));
+      assert.equal((await query()).one, 1, `${profileId}: once only`);
+    }
   } finally {
     backend.close();
   }

@@ -94,7 +94,7 @@ test("a theater0 bloated by single grants is tidied once, as the gameserver load
     assert.deepEqual(byTemplate("WorldItem:wooditemdata"), [["over", 999], ["wood", 1101]], "nothing is lost");
     assert.deepEqual(byTemplate("Weapon:wid_shotgun_standard_uc_ore_t01"), [["shotgun", 1]]);
     assert.equal(Object.keys(profile.items).length, 9);
-    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).coreMigrations, ["itemDurability", "worldStacks"]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).coreMigrations, ["itemDurability", "worldStacks", "trackedDurability"]);
   } finally {
     backend.close();
   }
