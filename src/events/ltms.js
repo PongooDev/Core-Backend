@@ -897,7 +897,8 @@ const build1320 = 13777676;
 // Payback!, Catch!, and One Shot" (its notes, as the press gave them). Not served: Siphon, Arsenal and Air Royale, which they don't name.
 const build1330 = 13884634;
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1330], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
-// 🟡 No source found has the second wave's days, team sizes or order. Core's guess: two days each as the first wave's, from its end
+// 🟡 No source found has the second wave's days, their order, or which of a mode's team sizes ran (the sizes themselves are the
+// playlists' own). Core's guess: two days each as the first wave's, from its end
 // (24 July) to Update v13.40 (5 August), Payback! first (the press expected it first).
 const summerSplashWave2Window = (start, end) => [{ builds: [build1330, build1330], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 const season13Window = [{ builds: [build1300, build1330], start: "2020-06-17", end: "2020-08-27" }];
@@ -1990,25 +1991,6 @@ export const ltms = [
   { id: "blitzSummerSplash", name: "Blitz! (Summer Splash, Solo)", playlistId: 36, playlistName: "Playlist_Blitz_Solo", eventFlag: null, builds: [build1320, build1330], seasons: [13],
     original: summerSplashWindow("2020-07-22", "2020-07-24"),
     teams: "100 Teams × 1", description: "A faster storm from the start and shorter waits between circles: Summer Splash's 22 and 23 July 2020 (Playlist_Blitz_Solo, 13.20's)." },
-  // 13.30's second wave (above).
-  { id: "paybackSummerSplashDuos", name: "Payback! (Summer Splash, Duos)", playlistId: 284, playlistName: "Playlist_RespawnPB_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
-    original: summerSplashWave2Window("2020-07-24", "2020-07-26"), playlistTeams: { maxTeamCount: 40, maxTeamSize: 2, maxSquadSize: 2 },
-    teams: "40 Teams × 2", description: "Respawning, the first team to the eliminations goal wins, double points for whoever eliminated a teammate: the Summer Splash's second wave of Update v13.30 (Playlist_RespawnPB_Duos, 13.30's). Its days are Core's guess." },
-  { id: "paybackSummerSplashSquads", name: "Payback! (Summer Splash, Squads)", playlistId: 283, playlistName: "Playlist_Respawn_Squads", eventFlag: null, builds: [build1330, build1330], seasons: [13],
-    original: summerSplashWave2Window("2020-07-26", "2020-07-28"), playlistTeams: { maxTeamCount: 40, maxTeamSize: 4, maxSquadSize: 4 },
-    teams: "40 Teams × 4", description: "Respawning, the first team to the eliminations goal wins, double points for whoever eliminated a teammate: the Summer Splash's second wave of Update v13.30 (Playlist_Respawn_Squads, 13.30's). Its days are Core's guess." },
-  { id: "oneShotSummerSplashSolo", name: "One Shot (Summer Splash, Solo)", playlistId: 250, playlistName: "Playlist_Low_Solo", eventFlag: null, builds: [build1330, build1330], seasons: [13],
-    original: summerSplashWave2Window("2020-07-28", "2020-07-30"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
-    teams: "100 Teams × 1", description: "Low gravity, 50 health and sniper rifles only: the Summer Splash's second wave of Update v13.30 (Playlist_Low_Solo, 13.30's). Its days are Core's guess." },
-  { id: "oneShotSummerSplashDuos", name: "One Shot (Summer Splash, Duos)", playlistId: 251, playlistName: "Playlist_Low_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
-    original: summerSplashWave2Window("2020-07-30", "2020-08-01"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
-    teams: "100 Teams × 2", description: "Low gravity, 50 health and sniper rifles only: the Summer Splash's second wave of Update v13.30 (Playlist_Low_Duos, 13.30's). Its days are Core's guess." },
-  { id: "catchSummerSplashDuos", name: "Catch! (Summer Splash, Duos)", playlistId: 341, playlistName: "Playlist_Toss_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
-    original: summerSplashWave2Window("2020-08-01", "2020-08-03"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
-    teams: "100 Teams × 2", description: "No guns, only grenades and other thrown items: the Summer Splash's second wave of Update v13.30 (Playlist_Toss_Duos, 13.30's). Its days are Core's guess." },
-  { id: "catchSummerSplashSquads", name: "Catch! (Summer Splash, Squads)", playlistId: 342, playlistName: "Playlist_Toss_Squads", eventFlag: null, builds: [build1330, build1330], seasons: [13],
-    original: summerSplashWave2Window("2020-08-03", "2020-08-05"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
-    teams: "100 Teams × 4", description: "No guns, only grenades and other thrown items: the Summer Splash's second wave of Update v13.30 (Playlist_Toss_Squads, 13.30's). Its days are Core's guess." },
   // 12.21's Spy Games Operations (above; events/spygames.js gives their challenges). 🟡 Dropzone's live copy is taken to be the plain
   // Playlist_Rumble_Op (2 teams of 16), not the 12, 16 or 20 copies.
   { id: "operationDropzone", name: "Operation: Dropzone (Spy Games)", playlistId: 280, playlistName: "Playlist_Rumble_Op", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1261], seasons: [12], defaultOn: true,
@@ -2319,7 +2301,27 @@ export const ltms = [
     teams: "72 Teams × 4", description: "Eliminations drop coins; the top teams by coins are hunted, respawning on: Winterfest's days 10 and 11 (Playlist_Wax_Squads, 11.31's)." },
   { id: "solidGoldDuosWinterfest1131", name: "Solid Gold (Winterfest, Duos)", playlistId: 34, playlistName: "Playlist_SolidGold_Duos", eventFlag: null, builds: [build1131, build1131], seasons: [11],
     original: winterfest1131Day(17, 3), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
-    teams: "100 Teams × 2", description: "Every weapon Legendary: Winterfest's days 17 to 19 (Playlist_SolidGold_Duos, 11.31's)." }
+    teams: "100 Teams × 2", description: "Every weapon Legendary: Winterfest's days 17 to 19 (Playlist_SolidGold_Duos, 11.31's)." },
+  // 13.30's second wave (above). Last, as an older build's lookup by id or name takes the first entry where none is its own
+  // (ltmOfPlaylist), and the content page keeps its tiles' order.
+  { id: "paybackSummerSplashDuos", name: "Payback! (Summer Splash, Duos)", playlistId: 284, playlistName: "Playlist_RespawnPB_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-24", "2020-07-26"), playlistTeams: { maxTeamCount: 40, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "40 Teams × 2", description: "Respawning, the first team to the eliminations goal wins, double points for whoever eliminated a teammate, 40 players: the Summer Splash's second wave of Update v13.30 (Playlist_RespawnPB_Duos, 13.30's). Its days are Core's guess." },
+  { id: "paybackSummerSplashSquads", name: "Payback! (Summer Splash, Squads)", playlistId: 283, playlistName: "Playlist_Respawn_Squads", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-26", "2020-07-28"), playlistTeams: { maxTeamCount: 40, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "40 Teams × 4", description: "Respawning, the first team to the eliminations goal wins, double points for whoever eliminated a teammate, 40 players: the Summer Splash's second wave of Update v13.30 (Playlist_Respawn_Squads, 13.30's). Its days are Core's guess." },
+  { id: "oneShotSummerSplashSolo", name: "One Shot (Summer Splash, Solo)", playlistId: 250, playlistName: "Playlist_Low_Solo", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-28", "2020-07-30"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "100 Teams × 1", description: "Low gravity, 50 health and sniper rifles only: the Summer Splash's second wave of Update v13.30 (Playlist_Low_Solo, 13.30's). Its days are Core's guess." },
+  { id: "oneShotSummerSplashDuos", name: "One Shot (Summer Splash, Duos)", playlistId: 251, playlistName: "Playlist_Low_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-07-30", "2020-08-01"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "Low gravity, 50 health and sniper rifles only: the Summer Splash's second wave of Update v13.30 (Playlist_Low_Duos, 13.30's). Its days are Core's guess." },
+  { id: "catchSummerSplashDuos", name: "Catch! (Summer Splash, Duos)", playlistId: 341, playlistName: "Playlist_Toss_Duos", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-08-01", "2020-08-03"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "No guns, only grenades and other thrown items: the Summer Splash's second wave of Update v13.30 (Playlist_Toss_Duos, 13.30's). Its days are Core's guess." },
+  { id: "catchSummerSplashSquads", name: "Catch! (Summer Splash, Squads)", playlistId: 342, playlistName: "Playlist_Toss_Squads", eventFlag: null, builds: [build1330, build1330], seasons: [13],
+    original: summerSplashWave2Window("2020-08-03", "2020-08-05"), playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "100 Teams × 4", description: "No guns, only grenades and other thrown items: the Summer Splash's second wave of Update v13.30 (Playlist_Toss_Squads, 13.30's). Its days are Core's guess." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

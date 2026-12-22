@@ -1,0 +1,82 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { eventCard } from "../src/admin/eventschedules.js";
+import { inBuild } from "../src/builds/context.js";
+import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { apolloIntroBuilds } from "../src/events/apollointro.js";
+import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { activeEventFlags, configureEvents } from "../src/events/events.js";
+import { waterLevelNow } from "../src/events/floodwater.js";
+import { hitTheRoadModifiers } from "../src/events/hittheroad.js";
+import { livingWorldRows } from "../src/events/livingworld.js";
+import { ltmOfBucketPlaylist, ltmOfPlaylist, ltmOn, ltms } from "../src/events/ltms.js";
+import { update1260PluginSection } from "../src/events/update1260.js";
+import { giantWhirlpoolStates } from "../src/events/whirlpool.js";
+import { playlistTeamsOf } from "../src/matchmaking/service.js";
+import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { arenaSeasonOf } from "../src/tournaments/arena.js";
+
+// Fortnite 13.30 (CL-13884634, Update v13.30, 21 July 2020), Chapter 2 Season 3.
+const v1330 = "13884634";
+const v1320 = "13777676";
+
+const at = (iso) => new Date(iso);
+const inRange = ([first, last], build) => Number(first) <= Number(build) && Number(build) <= Number(last);
+const withSeason13 = (run) => {
+  configureEvents({ mode: "auto", seasonStarts: { 13: "2020-06-17" }, datedFlags: sanitizeDatedFlags({}) });
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+  }
+};
+
+test("13.30 carries 13.20's season, flags, flood, whirlpool, intro, Loot Sharks, Kingsman's vault and Arena", () => {
+  assert.equal(versionOf(v1330), "13.30");
+  assert.equal(releasedOn(v1330), Date.UTC(2020, 6, 21));
+  assert.equal(seasonName(13), "Chapter 2 Season 3 (13.00 – 13.30)");
+  withSeason13(() => {
+    assert.deepEqual(activeEventFlags(v1330), activeEventFlags(v1320));
+    for (const iso of ["2020-06-20T12:00:00Z", "2020-07-05T12:00:00Z", "2020-07-21T12:00:00Z", "2020-07-26T12:00:00Z", "2020-07-31T12:00:00Z", "2020-08-20T12:00:00Z"]) {
+      assert.equal(waterLevelNow(at(iso), v1330), waterLevelNow(at(iso), v1320), iso);
+      assert.deepEqual(giantWhirlpoolStates(at(iso), v1330), giantWhirlpoolStates(at(iso), v1320), iso);
+    }
+    assert.equal(waterLevelNow(at("2020-07-26T12:00:00Z"), v1330), 3);
+    const modifiers = (build) => inBuild(build, () => hitTheRoadModifiers(at("2020-07-26T12:00:00Z")));
+    assert.ok(modifiers(v1330).length);
+    assert.deepEqual(modifiers(v1330), modifiers(v1320));
+  });
+  assert.deepEqual(livingWorldRows(v1330), livingWorldRows(v1320));
+  assert.ok(apolloIntroBuilds.includes(Number(v1330)));
+  assert.match(update1260PluginSection(v1330), /\+DisabledPlugins=Mantis/);
+  assert.equal(arenaSeasonOf(v1330), 13);
+  for (const card of ["season11Lobby", "season13", "partyRoyaleStage1250", "floodWater1300", "giantWhirlpool1300", "hitTheRoad2020", "yarrrsReturn"]) {
+    assert.ok(inRange(eventCard(card).ranges.at(-1), v1330), card);
+  }
+  for (const id of ["teamRumbleSeason13", "arenaSolo", "arenaSquads", "creative", "tutorial", "battleLab", "partyRoyale", "tournamentS13Trios", "blitzSummerSplash"]) {
+    assert.ok(inRange(ltms.find((entry) => entry.id === id).builds, v1330), id);
+  }
+});
+
+test("13.30's second Summer Splash wave: Payback!, One Shot and Catch!, one at a time after 13.20's, off by default, each with a tile", () => {
+  const modes = ltms.filter(({ id, builds }) => /SummerSplash/.test(id) && !inRange(builds, v1320));
+  assert.deepEqual(modes.map(({ playlistName, playlistId }) => [playlistName, playlistId]), [["Playlist_RespawnPB_Duos", 284], ["Playlist_Respawn_Squads", 283],
+    ["Playlist_Low_Solo", 250], ["Playlist_Low_Duos", 251], ["Playlist_Toss_Duos", 341], ["Playlist_Toss_Squads", 342]]);
+  assert.equal(modes[0].original[0].start, ltms.find(({ id }) => id === "blitzSummerSplash").original[0].end);
+  modes.forEach(({ id, builds, original, playlistName, playlistId, playlistTeams }, index) => {
+    assert.deepEqual(builds, [Number(v1330), Number(v1330)], id);
+    if (index) assert.equal(original[0].start, modes[index - 1].original[0].end, id);
+    assert.equal(ltmOn(id, v1330, { matchmakingModes: {} }, at("2020-07-25T12:00:00Z")), false, id);
+    assert.equal(ltmOn(id, v1330, { matchmakingModes: { [id]: true } }, at("2020-07-25T12:00:00Z")), true, id);
+    assert.ok(epicPlaylistImageOf(playlistName, v1330), playlistName);
+    assert.deepEqual(playlistTeamsOf(`${v1330}:0:NA:${playlistId}`, v1330), playlistTeams, id);
+  });
+  assert.equal(epicPlaylistImageOf("Playlist_RespawnPB_Duos", v1320), null, "13.20's page is as it was");
+  // A build with neither mode of its own finds the earlier season's by id and name, as before 13.30.
+  assert.deepEqual([ltmOfPlaylist(251, "4039451").id, ltmOfBucketPlaylist({ playlistName: "playlist_respawn_squads" }, "4039451").id], ["oneShotWinterfest1131", "rumbleSquads"]);
+  const held = buildPlaylists[v1330];
+  assert.equal(Object.keys(held).length, 83);
+  assert.deepEqual([held.Playlist_Respawn_Squads, buildPlaylists[v1320].Playlist_Respawn_Squads], [[283, 40, 4, 4], [283, 48, 4, 4]]);
+  for (const name of ["Playlist_Vamp_Squad", "Playlist_Close_Squad", "Playlist_Tank_Squads"]) assert.ok(!(name in held), name);
+});

@@ -150,17 +150,17 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
   // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
   // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one), nor
-  // 11.31's Winterfest One Shot Duos (Playlist_Low_Duos). 11.31's Battle Lab has its 11BR_BattleLabs_PlaylistTile (#1017).
+  // 11.31's Winterfest One Shot Duos (Playlist_Low_Duos) and 13.30's Solo (Playlist_Low_Solo), theirs from 13.00's page only. 11.31's Battle Lab has its 11BR_BattleLabs_PlaylistTile (#1017).
   // 12.21's Spy Games Operations (Playlist_Rumble_Op, Playlist_Cobalt_Squads_P_Respawn, and 12.40's Playlist_Cobalt_Duos_P_Respawn) have none on Core's page yet (🟡 the
   // default tile). 12.50's Party Royale (Playlist_Papaya) and Operation: Payload (Playlist_Uranium_P) have Epic's tiles from 12.50's page
   // only (expectedTile below), none on earlier builds'. 12.60's Operation: Infiltration (Playlist_Infiltration) has Epic's
   // from 12.60's page only (expectedTile below), none on earlier builds'. 12.61's The Device (Playlist_Fritter_40) has Epic's from
   // 12.61's page only (expectedTile below), and 13.20's Close Encounters Squads (Playlist_Close_Squads) and Unvaulted Duos theirs
-  // from 13.20's only.
+  // from 13.20's only, and 13.30's Payback! Duos (Playlist_RespawnPB_Duos) from 13.30's only.
   assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Close_Squads", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_Squads_P_Respawn",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_Fritter_40", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
-    "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Infiltration", "Playlist_Low_Duos", "Playlist_Music_Highest", "Playlist_Papaya", "Playlist_Rumble_Op",
+    "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Infiltration", "Playlist_Low_Duos", "Playlist_Low_Solo", "Playlist_Music_Highest", "Playlist_Papaya", "Playlist_RespawnPB_Duos", "Playlist_Rumble_Op",
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
@@ -423,7 +423,9 @@ const tileFrom1300Of = (name, build) => (Number(build) >= 13649278 && ["Playlist
 // 13.20: Unvaulted's Duos (Epic's page of 15 July 2020), and Close Encounters' Squads by their new name.
 const tileFrom1320Of = (name, build) => (Number(build) >= 13777676 && ["Playlist_Unvaulted_Duos", "Playlist_Close_Squads"].includes(name)
   ? epicPlaylistImageOf(name, build) : undefined);
-const expectedTile = (name, build) => tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
+// 13.30: Payback!'s Duos, with its Squads' tile.
+const tileFrom1330Of = (name, build) => (Number(build) >= 13884634 && name === "Playlist_RespawnPB_Duos" ? epicPlaylistImageOf(name, build) : undefined);
+const expectedTile = (name, build) => tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
@@ -500,7 +502,7 @@ const pageTiles = (build) => {
 };
 
 test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "13777676"]);
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "13884634"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);
