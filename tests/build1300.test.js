@@ -354,10 +354,14 @@ test("A punch card's tiers count a token once, also when it completes one of the
 
 // Epic's ObjectiveCompletionCount: Weapon Specialist lists all seven weapons and is done at 2 to 6 of them.
 test("The Weapon Specialist Legacies are done at their own number of weapons, in one match", () => {
-  for (const build of [v1300, v1320]) {
+  for (const [build, prefix] of [
+    [v1261, "quest_s12_feat_accolade_weaponspecialist_samematch_"],
+    [v1300, "quest_s13_feat_accolade_weaponspecialist__samematch_"],
+    [v1320, "quest_s13_feat_accolade_weaponspecialist__samematch_"],
+  ]) {
     withSession(build, (session) => {
       athenaQuestLogin(session);
-      const feat = (tier) => `quest_s13_feat_accolade_weaponspecialist__samematch_${tier}`;
+      const feat = (tier) => `${prefix}${tier}`;
       for (let tier = 2; tier <= 6; tier++) assert.equal(getAthenaQuest(feat(tier)).objectiveCompletionCount, tier);
       const names = getAthenaQuest(feat(2)).objectives.map(({ name }) => name);
       assert.equal(names.length, 7);

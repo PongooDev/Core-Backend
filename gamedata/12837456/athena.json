@@ -111519,6 +111519,7 @@
     },
     "quest_s12_feat_accolade_weaponspecialist_samematch_2": {
       "feat": true,
+      "objectiveCompletionCount": 2,
       "objectives": [
         {
           "count": 1,
@@ -111561,6 +111562,7 @@
     },
     "quest_s12_feat_accolade_weaponspecialist_samematch_3": {
       "feat": true,
+      "objectiveCompletionCount": 3,
       "objectives": [
         {
           "count": 1,
@@ -111603,6 +111605,7 @@
     },
     "quest_s12_feat_accolade_weaponspecialist_samematch_4": {
       "feat": true,
+      "objectiveCompletionCount": 4,
       "objectives": [
         {
           "count": 1,
@@ -111645,6 +111648,7 @@
     },
     "quest_s12_feat_accolade_weaponspecialist_samematch_5": {
       "feat": true,
+      "objectiveCompletionCount": 5,
       "objectives": [
         {
           "count": 1,
@@ -111687,6 +111691,7 @@
     },
     "quest_s12_feat_accolade_weaponspecialist_samematch_6": {
       "feat": true,
+      "objectiveCompletionCount": 6,
       "objectives": [
         {
           "count": 1,
