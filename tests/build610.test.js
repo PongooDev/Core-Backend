@@ -1001,7 +1001,7 @@ test("#357: a 6.30 client's Events tab is served what 6.22's is: the empty list,
     // playlist itself.
     const scavenger = on630.page.find((entry) => entry.tournament_display_id === on630.list.eventTournaments[1].displayDataId);
     assert.deepEqual([scavenger.title_line_2, scavenger.flavor_description, scavenger.long_format_title],
-      ["Solo", "Solo tournament", `Cup scavengerSolo (Solo)`]);
+      ["Solo", "Solo tournament on Соrе, discord.gg/coreuni", `Cup scavengerSolo (Solo)`]);
     assert.doesNotMatch(JSON.stringify(scavenger), /Playlist_/);
   } finally {
     backend.close();

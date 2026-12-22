@@ -43,7 +43,7 @@ test("an event's own texts and colours go over Core's in the content page's entr
     assert.equal(entry.schedule_info, "$1,000,000 in Prizes");
     assert.equal(entry.short_format_title, "Qualifying Sessions");
     assert.equal(entry.long_format_title, "Winter Cup (Solo)");
-    assert.equal(entry.flavor_description, "Solo tournament");
+    assert.equal(entry.flavor_description, "Solo tournament on Соrе, discord.gg/coreuni");
     assert.equal(entry.pin_score_requirement, 25);
     assert.equal(entry.pin_earned_text, "Top Competitor! Keep Going!");
     assert.equal(entry.title_color, "58FE85");
