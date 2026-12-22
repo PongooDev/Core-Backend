@@ -9,6 +9,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const languages = ["ar", "de", "en", "es", "es-419", "fr", "it", "ja", "ko", "pl", "pt-BR", "ru", "tr", "zh-Hans", "zh-Hant"];
+// Coral Castle, which rises at the flood's last level (WL0, 1 August 2020; events/floodwater.js), is "<CARL>" in 13.00's and 13.20's
+// paks, the one such placeholder among the map's names (FModel). In capitals, as the others are ("THE FORTILLA"). The map volume's name
+// (Apollo_LocationVolumes: the map and the arrival), the foundations' MapLocationText (Apollo_POI_Foundations), and the challenge map's
+// entry (QuestIndicatorData, whose key is the build's own). 🟡 English in every language: no build at hand has Epic's translations.
+const coralCastle = (challengeMapKey) => ["39CE7A06494D9992D69EBB9721BF618B", "E5E050404A42DE6CA7A8BFA5EB489455", challengeMapKey]
+  .map((key) => ({ key, native: "<CARL>", text: "CORAL CASTLE" }));
 const texts = {
   10082788: [
     { key: "8AA886B74513D82F0F22D195673F7BE5", native: "Set_01_AA", text: "Imperial Stormtrooper", item: "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe" },
@@ -22,7 +28,9 @@ const texts = {
   // asset of the same name and property, which ships the real text (by the same key for the feats and items, under new
   // keys for the challenge quests). Not here: BP_Galileo_TextPH's poll questions and answers ("Set_04_*", gone from
   // 11.31) and the Galileo cosmetics ("Set_01_<letter>A/B", still placeholders in 11.31). 11.31's "…" is written "...".
-  10708866: JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "texthotfix10708866.json"), "utf8"))
+  10708866: JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "texthotfix10708866.json"), "utf8")),
+  13649278: coralCastle("7760D95D4C562484D4A473AF738A36FC"),
+  13777676: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8")
 };
 const textsOf = (build) => texts[Number(build)] ?? [];
 

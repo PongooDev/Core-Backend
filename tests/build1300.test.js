@@ -32,6 +32,7 @@ import { hasSeasonHistory } from "../src/store/itemshop.js";
 import { arenaEventId, arenaSeasonOf } from "../src/tournaments/arena.js";
 import { epicSeasonEvents } from "../src/tournaments/epicseason.js";
 import { send, startBackend, userLogin } from "./helpers.js";
+import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 
 // Fortnite 13.00 (CL-13649278, Update v13.00, 17 June 2020), Chapter 2 Season 3's first build, on its own data
 // (gamedata/13649278).
@@ -373,4 +374,14 @@ test("The Weapon Specialist Legacies are done at their own number of weapons, in
       assert.ok(done(), "two weapons");
     });
   }
+});
+
+test("Coral Castle: the text hotfix fills the paks' <CARL> on 13.00 and 13.20, in all three places and every language", () => {
+  const filled = (build) => textHotfixSection(build).split("\r\n").filter((line) => line.startsWith("+TextReplacements="));
+  const keys = (build) => filled(build).map((line) => /Key="([0-9A-F]{32})",NativeString="<CARL>"/.exec(line)?.[1]);
+  const shared = ["39CE7A06494D9992D69EBB9721BF618B", "E5E050404A42DE6CA7A8BFA5EB489455"];
+  assert.deepEqual(keys(13649278), [...shared, "7760D95D4C562484D4A473AF738A36FC"]);
+  assert.deepEqual(keys(13777676), [...shared, "17D885ED4F60C1F57EC3DFA03816F6E8"]);
+  for (const line of [...filled(13649278), ...filled(13777676)]) assert.equal(line.match(/"CORAL CASTLE"/g).length, 15);
+  assert.equal(textHotfixSection(13498980), "", "12.61 has no Coral Castle");
 });
