@@ -71,7 +71,7 @@ import { unlockRewardNode } from "./UnlockRewardNode.js";
 import { requestRestedStateIncrease } from "./RequestRestedStateIncrease.js";
 import { updateQuestClientObjectives } from "./UpdateQuestClientObjectives.js";
 import { verifyRealMoneyPurchase } from "./VerifyRealMoneyPurchase.js";
-import { convertItemCommand, recycleItemBatchCommand, recycleItemCommand, upgradeItemBulkCommand, upgradeItemCommand, upgradeItemRarityCommand } from "./Upgrades.js";
+import { convertItemCommand, promoteItemCommand, recycleItemBatchCommand, recycleItemCommand, upgradeItemBulkCommand, upgradeItemCommand, upgradeItemRarityCommand } from "./Upgrades.js";
 import { populatePrerolledOffers } from "../../../store/preroll.js";
 
 // Client commands the builds register (their SDKs list the UFunction) that Core doesn't answer, because no player can
@@ -205,6 +205,7 @@ export const clientCommands = {
   // 7.00's (CL-4629139) UFortMcpProfileCampaign::PopulatePrerolledOffers (no parameters): the X-RAY page asks for its
   // offers' rolls (store/preroll.js). Builds without X-Ray offers get the profile as it is.
   PopulatePrerolledOffers: ({ session }) => populatePrerolledOffers(session.profile("profile0")),
+  PromoteItem: promoteItemCommand,
   PurchaseCatalogEntry: purchaseCatalogEntry,
   PurchaseHomebaseNode: purchaseHomebaseNode,
   PurchaseOrUpgradeHomebaseNode: purchaseOrUpgradeHomebaseNode,

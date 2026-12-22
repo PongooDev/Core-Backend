@@ -1,0 +1,215 @@
+{
+ "minLevel": 50,
+ "levelsPerPromotion": 2,
+ "maxPromotions": 5,
+ "costs": {
+  "Hero": [
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_heroes",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 775
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_heroes",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 875
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_heroes",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 1000
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_heroes",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 1100
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_heroes",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 1200
+    }
+   ]
+  ],
+  "Weapon": [
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_weapons",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_weapons",
+     "quantity": 350
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_weapons",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_weapons",
+     "quantity": 400
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_weapons",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_weapons",
+     "quantity": 450
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_weapons",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_weapons",
+     "quantity": 500
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_weapons",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_weapons",
+     "quantity": 550
+    }
+   ]
+  ],
+  "Worker": [
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_survivors",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 350
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_survivors",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 400
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_survivors",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 450
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_survivors",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 500
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_survivors",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_people",
+     "quantity": 550
+    }
+   ]
+  ],
+  "Trap": [
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_traps",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_traps",
+     "quantity": 350
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_traps",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_traps",
+     "quantity": 400
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_traps",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_traps",
+     "quantity": 450
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_traps",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_traps",
+     "quantity": 500
+    }
+   ],
+   [
+    {
+     "templateId": "AccountResource:reagent_promotion_traps",
+     "quantity": 1
+    },
+    {
+     "templateId": "AccountResource:reagent_traps",
+     "quantity": 550
+    }
+   ]
+  ]
+ }
+}

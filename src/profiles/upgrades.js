@@ -1,5 +1,6 @@
 import { McpError } from "../errors.js";
 import { getItem } from "../gamedata/items.js";
+import { perBuild } from "../gamedata/read.js";
 import { upgradeData } from "../gamedata/upgrades.js";
 import { hasLegacyAlterations, missingAlterations } from "./alterations.js";
 import { grantItem } from "./items.js";
@@ -132,6 +133,42 @@ export function upgradeItemBulk(session, itemId, desiredLevel, desiredTier, conv
   return fail(`${itemId} didn't reach level ${desiredLevel}`);
 }
 
+// PromoteItem {targetItemId}, new in 13.30 (CL-13884634): a Supercharger (AccountResource:Reagent_Promotion_Heroes, _Survivors,
+// _Weapons or _Traps, "Used to promote heroes, increasing their max level. Can be earned by gaining Venture Levels") takes an item at
+// its highest level two levels past it, up to five times. DefaultGameDataSTW: MinLevelToPromoteItem 50, LevelsPerItemPromotion 2,
+// MaxPromotionsPerItem 5; ItemPromotionCosts has a row a promotion (Hero1 to Hero5, Worker, Weapon, Trap), here
+// gamedata/promotions.json. 🟡 The two levels' XP is asked for too, as the item screen adds it (read, not seen): XPAccountItemLevels
+// has values at level 50 and 60 and nothing between, read as a straight line.
+const promotions = perBuild((read) => read("promotions", {}));
+const isTrap = (templateId) => /^schematic:sid_(wall|floor|ceiling)_/i.test(templateId);
+const promotionKind = (item, info) => ({ FortHeroType: "Hero", FortWorkerType: "Worker",
+  FortSchematicItemDefinition: isTrap(item.templateId) ? "Trap" : "Weapon" })[info.class];
+function levelCostAt(row, level) {
+  const curve = upgradeData().levelCosts[row] ?? [];
+  if (curve[level]) return curve[level];
+  const before = curve.slice(0, level).findLastIndex(Boolean);
+  const after = curve.findIndex((cost, at) => at > level && cost);
+  if (before < 0) return 0;
+  return after < 0 ? curve[before] : Math.trunc(curve[before] + (curve[after] - curve[before]) * (level - before) / (after - before));
+}
+
+export function promoteItem(session, itemId) {
+  const tracker = session.profile("profile0");
+  const { item, info } = accountItem(tracker, itemId);
+  const { minLevel, levelsPerPromotion, maxPromotions, costs = {} } = promotions();
+  const level = item.attributes.level ?? 1;
+  const row = costs[promotionKind(item, info)];
+  if (!row || !row[0].every(({ templateId }) => getItem(templateId))) fail(`${item.templateId} can't be promoted`);
+  if (inOverflow(item)) fail(`${item.templateId} is in the vault overflow and can't be promoted`);
+  if (level < minLevel || level < info.maxLevel) fail(`${item.templateId} is level ${level}: promotions start at ${minLevel}`);
+  const done = Math.floor((level - minLevel) / levelsPerPromotion);
+  if (done >= maxPromotions) fail(`${item.templateId} has had its ${maxPromotions} promotions`);
+  const xp = Array.from({ length: levelsPerPromotion }, (_, step) => levelCostAt(info.levelCost, level + step)).reduce((sum, cost) => sum + cost, 0);
+  pay(tracker, [...row[done], ...(xp > 0 ? [{ templateId: xpResource[info.class], quantity: xp }] : [])]);
+  tracker.setItemAttribute(itemId, "level", level + levelsPerPromotion);
+  itemChanged(session, "Upgrade", tracker.profile.items[itemId]);
+}
+
 // UFortAccountItem::GetLevelRelativeCostForRarityUpgrade (2.5 vslot 0x270, sub_C25720): the XP the item's levels cost
 // at the new rarity less what they cost at its own, each the sum of the definition's XPAccountItemLevels row from
 // level 1 to the one below the item's (sub_C1B640, a float total truncated at every step). Undefined (the client's -1)
@@ -202,7 +239,9 @@ export function recycleItem(session, itemId) {
 // truncates it; the XP type is the one levelling it costs (hero XP for heroes and defenders, schematic XP, survivor XP).
 export function recycleXpRefund(item) {
   const info = getItem(item.templateId);
-  const quantity = Math.trunc(upgradeData().recycleXp[info?.recycleXp]?.[item.attributes?.level ?? 1] ?? 0);
+  // Past a curve's last key its value holds: 12.61's rows and earlier end at level 50, and an item promoted on 13.30 has up to 60.
+  const curve = upgradeData().recycleXp[info?.recycleXp] ?? [];
+  const quantity = Math.trunc(curve[Math.min(item.attributes?.level ?? 1, curve.length - 1)] ?? 0);
   return quantity > 0 && xpResource[info.class] ? { templateId: xpResource[info.class], quantity } : null;
 }
 
