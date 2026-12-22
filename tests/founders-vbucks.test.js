@@ -6,12 +6,13 @@ import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { recentLogs } from "../src/log.js";
+import { setFoundersEdition } from "../src/profiles/founders.js";
 import { grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
-// Save the World's V-Bucks for founders: the V-Bucks Voucher (Currency_MtxSwap).
+// Save the World's V-Bucks for founders: the V-Bucks Voucher (Currency_MtxSwap) and the token the client shows it by.
 const v930 = "7095426";
 const v940 = "7315705";
 const v1300 = "13649278";
@@ -19,6 +20,7 @@ const v1320 = "13777676";
 const voucher = "AccountResource:currency_mtxswap";
 const vbucks = "Currency:mtxgiveaway";
 const tickets = "AccountResource:currency_xrayllama";
+const receiveMtx = "Token:receivemtxcurrency";
 
 const withStore = (run, settings) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-founders-"));
@@ -82,6 +84,60 @@ test("a quest's voucher is paid once, claimed twice at the same time, after a re
     assert.equal((await claim(v1320)).status, 200);
     assert.equal(amountIn(saved(backend, player.accountId), vbucks), before + 100);
     assert.equal(amountIn(saved(backend, player.accountId), tickets), 0);
+  } finally {
+    backend.close();
+  }
+});
+
+test("a founder of any edition is given Token:receivemtxcurrency once, on the first build that has it", () => withStore((store) => {
+  for (const edition of [1, 2, 3, 4, 5]) {
+    const accountId = `edition${edition}`;
+    inBuild("4214610", () => {
+      const session = openSession(store, accountId);
+      assert.ok(setFoundersEdition(session, edition).granted);
+      session.commit();
+    });
+    inBuild(v930, () => assert.equal(amountOf(openSession(store, accountId), receiveMtx), 0, "9.30 has no such token"));
+    const after = lastLog();
+    for (const build of [v940, v1300, v940, v1320]) inBuild(build, () => assert.equal(amountOf(openSession(store, accountId), receiveMtx), 1, build));
+    assert.equal(logged(after, receiveMtx).length, 1, "logged once");
+  }
+  // Campaign access alone: X-Ray Tickets, so no token; it comes with an edition later.
+  inBuild(v1300, () => {
+    const session = openSession(store, "access");
+    grant(session, "Token:campaignaccess", 1);
+    session.commit();
+    assert.equal(amountOf(openSession(store, "access"), receiveMtx), 0);
+    const raised = openSession(store, "access");
+    setFoundersEdition(raised, 1);
+    raised.commit();
+    assert.equal(amountOf(openSession(store, "access"), receiveMtx), 1);
+    // Once: taken away by the host, it stays away.
+    const taken = openSession(store, "access");
+    const tracker = taken.profile("profile0");
+    tracker.removeItem(Object.keys(tracker.profile.items).find((id) => tracker.profile.items[id].templateId === receiveMtx));
+    taken.commit();
+    assert.equal(amountOf(openSession(store, "access"), receiveMtx), 0);
+  });
+}));
+
+test("two logins at once and a restart leave one token, in campaign, and older builds aren't sent it", async () => {
+  let backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "TokenTest");
+    await mcp(backend, player, v930, "QueryProfile");
+    assert.equal(amountIn(saved(backend, player.accountId), receiveMtx), 0);
+    const answers = await Promise.all([mcp(backend, player, v1300, "QueryProfile"), mcp(backend, player, v1300, "QueryProfile", {}, "common_core"),
+      mcp(backend, player, v940, "QueryProfile")]);
+    const held = answers.map(({ body }) => amountIn(body.profileChanges[0].profile, receiveMtx));
+    assert.deepEqual(held, [1, 0, 1], "campaign has it, where the client looks, common_core hasn't");
+    backend = await backend.restart();
+    assert.equal(amountIn((await mcp(backend, player, v1320, "QueryProfile")).body.profileChanges[0].profile, receiveMtx), 1);
+    for (const build of [v930, "4214610"]) {
+      const { profile } = (await mcp(backend, player, build, "QueryProfile")).body.profileChanges[0];
+      assert.equal(amountIn(profile, receiveMtx), 0, build);
+    }
+    assert.equal(amountIn(saved(backend, player.accountId), receiveMtx), 1);
   } finally {
     backend.close();
   }

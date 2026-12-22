@@ -95,8 +95,7 @@ export const hasFounderChat = (profile) => ownsSaveTheWorld(profile) || Boolean(
 // Founders account, or X-Ray Tickets if you have a free account"), whose test is CanEarnMtx (Token:receivemtxcurrency, "This premium
 // account is able to earn VBucks instead of X-Ray Llamas"). It is no item of its own, so it is granted as what it turns into, on every
 // build whose data has the tickets. An account earns V-Bucks with that token or a founder's pack edition; campaign access alone, or a
-// pack of the Pack Series (below), pays X-Ray Tickets. 🟡 Core doesn't give founders the token, so the client may show them the
-// tickets' icon. Quests claimed on 9.40 to 13.00 while Core paid nothing for it aren't made up for.
+// pack of the Pack Series (below), pays X-Ray Tickets. Quests claimed on 9.40 to 13.00 while Core paid nothing for it aren't made up for.
 export const packSeriesBuild = 13777676;
 const mtxSwap = "accountresource:currency_mtxswap";
 const xrayTickets = "AccountResource:currency_xrayllama";
@@ -107,6 +106,23 @@ export function swapCurrencyOf(session, templateId, quantity) {
   const earnsMtx = canEarnMtx(session.profile("profile0").profile);
   log("Items", `${session.accountId}'s V-Bucks Voucher paid ${quantity} ${earnsMtx ? "V-Bucks" : "X-Ray Tickets"}`);
   return earnsMtx ? "Currency:mtxgiveaway" : xrayTickets;
+}
+
+// The client picks what it shows for the voucher by the token alone, in MainMcpProfile (campaign), never by the edition (13.20
+// 0x2A04C60 counts Token:receivemtxcurrency, read by the conditional item's 0x25072D0), so a founder without it sees X-Ray
+// Tickets. Nothing in the game's data grants it: Epic's service did. Core gives it to an account with a founder's edition, once
+// (coreMigrations), when it loads on a build that has the token (9.40 and later); older ones aren't sent it (gamedata/templates.js).
+export const receiveMtxMigration = "founderReceiveMtx";
+export const receiveMtxNeedsSetUp = (profile) => !(profile.coreMigrations ?? []).includes(receiveMtxMigration)
+  && Boolean(getItem(receiveMtxToken)) && foundersEditionOf(profile) >= 1;
+export function setUpReceiveMtx(session) {
+  const { profile } = session.profile("profile0");
+  if (!receiveMtxNeedsSetUp(profile)) return;
+  if (!findItem(profile, receiveMtxToken)) {
+    grant(session, receiveMtxToken, 1);
+    log("Profiles", `${session.accountId} given ${receiveMtxToken}: a founder earns V-Bucks`);
+  }
+  profile.coreMigrations = [...(profile.coreMigrations ?? []), receiveMtxMigration];
 }
 
 // 13.20's (CL-13777676) Metal Team Leader Pack, the first of the Pack Series, which sold Save the World from its end of early access
