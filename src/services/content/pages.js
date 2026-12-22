@@ -80,6 +80,19 @@ export const defaultLoginMessage = {
   body: "Welcome to Fortnite on Соrе! .gg/coreuni"
 };
 
+// Core's earlier default texts. A panel or a config.json can hold one of them, saved while it was the default, so an entry
+// that is one of these (or today's), with no picture or tag of its own, reads as today's default and not as the host's.
+const earlierBattleRoyaleNews = ["Battle Royale - {version}", "Battle Royale - 1.7.2"].map((title) => ({ title, body: "Welcome to Battle Royale on Core!" }));
+const earlierSaveTheWorldNews = [{ title: "Welcome to Save the World", body: "Welcome, Commander, to Save the World on Core!" }];
+const earlierLoginMessages = ["v{version}", "v1.7.2"].map((title) => ({ title, body: "Welcome to Fortnite on Core!" }));
+
+// A field left out is the default's. In the lobby news a blank one is too; in the other two it is the host's own blank.
+const isText = (value, defaults) => defaults.some((entry) => ["title", "body"].every((field) => (value?.[field] ?? entry[field]) === entry[field]));
+export const isDefaultBattleRoyaleNews = (entry) => !entry?.image && !entry?.adspace
+  && isText({ title: entry?.title || undefined, body: entry?.body || undefined }, [defaultBattleRoyaleNews, ...earlierBattleRoyaleNews]);
+export const isDefaultLoginMessage = (message) => isText(message, [defaultLoginMessage, ...earlierLoginMessages]);
+const isDefaultSaveTheWorldNews = (message) => isText(message, [defaultSaveTheWorldNews, ...earlierSaveTheWorldNews]);
+
 const saveTheWorldSelect = { message: { title: "Co-op PvE", body: "Cooperative PvE storm-fighting adventure!" } };
 
 export const defaultSubgameSelect = {
@@ -207,10 +220,6 @@ const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(chan
 export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634]);
 const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
 
-// Core's own message, not one the host wrote: a host's entry has a title, a body or a picture (newsEntries).
-const isDefaultNews = (news) => newsEntries(news).every(({ title, body, image }) => !image
-  && (!title || title === defaultBattleRoyaleNews.title) && (!body || body === defaultBattleRoyaleNews.body));
-
 function motdOf({ title, body, image, adspace }) {
   const id = `CoreNews-${crypto.createHash("sha1").update(JSON.stringify([title, body, image, ...(adspace ? [adspace] : [])])).digest("hex").slice(0, 16)}`;
   return { entryType: "Text", id, title, body, image, tileImage: image, ...(adspace ? { adspace } : {}), hidden: false, spotlight: false,
@@ -255,7 +264,7 @@ export function battleRoyaleNewsFor(news, changelist, imageOrigin = undefined, n
 function battleRoyaleNewsOf(news, changelist, imageOrigin) {
   const own = battleRoyaleMessagesOf(news, changelist, imageOrigin);
   if (!readsMotds(changelist)) return own;
-  const button = news && isDefaultNews(news) && motdWebsiteBuilds.has(Number(changelist)) ? discordButton : {};
+  const button = news && newsEntries(news).every(isDefaultBattleRoyaleNews) && motdWebsiteBuilds.has(Number(changelist)) ? discordButton : {};
   return {
     news: { ...own.news, motds: own.news.messages.map((message) => ({ ...motdOf(message), ...button })), region_motds: [], platform_motds: [] },
     // 🟡 The section's own CMS fields as Epic's pages carry them (the client reads none of them here); the dates are 11.30's
@@ -279,7 +288,8 @@ function battleRoyaleMessagesOf(news, changelist, imageOrigin) {
   // doesn't empty the tile's title and body: 6.10's tile (sub_2EB8270) collapses an empty title or body (#343).
   const entries = newsEntries(news);
   const messages = (entries.length ? entries : [{}]).map((entry) => ({
-    ...messageOf({ title: entry.title || undefined, body: entry.body || undefined }, defaultBattleRoyaleNews, changelist),
+    ...messageOf(isDefaultBattleRoyaleNews(entry) ? undefined : { title: entry.title || undefined, body: entry.body || undefined },
+      defaultBattleRoyaleNews, changelist),
     image: entry.image ?? "", adspace: entry.adspace ?? "" }));
   if (readsNewsMessages(changelist)) {
     return { news: { messages: messages.map(({ adspace, image, ...message }) => ({ ...message, image: newsImageUrl(image, imageOrigin),
@@ -291,7 +301,7 @@ function battleRoyaleMessagesOf(news, changelist, imageOrigin) {
 }
 
 export function saveTheWorldNewsFor(configured, changelist) {
-  const message = messageOf(configured, defaultSaveTheWorldNews, changelist);
+  const message = messageOf(isDefaultSaveTheWorldNews(configured) ? undefined : configured, defaultSaveTheWorldNews, changelist);
   return {
     survivalmessage: {
       _title: "survivalmessage",
@@ -632,7 +642,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     ...(dynamicbackgrounds ? { dynamicbackgrounds } : {})
   };
   if (loginMessage) {
-    page.loginmessage = { loginmessage: { message: messageOf(loginMessage, defaultLoginMessage, changelist) } };
+    page.loginmessage = { loginmessage: { message: messageOf(isDefaultLoginMessage(loginMessage) ? undefined : loginMessage, defaultLoginMessage, changelist) } };
   }
   return page;
 }

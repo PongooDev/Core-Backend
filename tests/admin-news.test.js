@@ -578,6 +578,76 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
   }
 });
 
+test("Core's earlier default texts, saved by the panel or in config.json, read as today's; a host's own text or picture stays", async () => {
+  const today = { title: "Battle Royale - 13.00", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni" };
+  const oldNews = { title: "Battle Royale - {version}", body: "Welcome to Battle Royale on Core!" };
+  const oldLogin = { title: "v{version}", body: "Welcome to Fortnite on Core!" };
+  const dirWith = (settings) => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-news-defaults-test-"));
+    fs.writeFileSync(path.join(dataDir, "settings.json"), JSON.stringify(settings));
+    return dataDir;
+  };
+  const newsOf = async (backend) => {
+    const { battleRoyaleNews, loginmessage, savetheworldnews, survivalmessage } = (await pageFor(backend.port, "13649278")).body;
+    return { motds: battleRoyaleNews.news.motds, messages: battleRoyaleNews.news.messages, login: loginmessage.loginmessage.message,
+      stw: savetheworldnews.news.messages[0], survival: survivalmessage.overrideablemessage.message };
+  };
+
+  // Saved in every shape the panel had: one entry, a list, and only one of the two fields.
+  for (const battleRoyaleNews of [{ ...oldNews, image: "" }, [{ ...oldNews, image: "", adspace: "" }], { title: "", body: oldNews.body },
+    { title: "Battle Royale - 1.7.2", body: oldNews.body }, { ...oldNews, body: today.body }]) {
+    const dataDir = dirWith({ battleRoyaleNews, loginMessage: oldLogin });
+    const saved = JSON.parse(fs.readFileSync(path.join(dataDir, "settings.json"), "utf8"));
+    const backend = await startBackend({ dataDir, saveTheWorldNews: { title: "Welcome to Save the World", body: "Welcome, Commander, to Save the World on Core!" } });
+    try {
+      const news = await newsOf(backend);
+      assert.deepEqual(news.messages, [{ ...today, image: "" }]);
+      assert.equal(news.motds[0].body, today.body);
+      assert.equal(news.motds[0].websiteButtonText, "Join Discord");
+      assert.deepEqual(news.login, { title: "v13.00", body: "Welcome to Fortnite on \u0421\u043er\u0435! .gg/coreuni" });
+      for (const message of [news.stw, news.survival]) assert.equal(message.body, "Welcome, Commander, to Save the World on Core! Find your squad: discord.gg/coreuni");
+      // The panel shows them as the defaults, and nothing rewrote what was saved.
+      const { body } = await admin(backend, "/news");
+      assert.deepEqual([body.custom.battleRoyaleNews, body.custom.loginMessage, body.battleRoyaleNewsEntries], [null, null, []]);
+      const now = JSON.parse(fs.readFileSync(path.join(dataDir, "settings.json"), "utf8"));
+      assert.deepEqual([[now.battleRoyaleNews].flat()[0].body, now.loginMessage], [[saved.battleRoyaleNews].flat()[0].body, saved.loginMessage]);
+    } finally {
+      backend.close();
+    }
+  }
+
+  const dataDir = dirWith({});
+  const backend = await startBackend({ dataDir, saveTheWorldNews: { title: "Welcome to Save the World", body: "Ours" } });
+  try {
+    assert.equal((await newsOf(backend)).stw.body, "Ours");
+    // The host's own: another title, another body, or an old default text with a picture or a tag.
+    const image = "https://example.com/news.png";
+    for (const [entry, title, body] of [[{ title: "Our server", body: oldNews.body }, "Our server", oldNews.body],
+      [{ title: oldNews.title, body: "Scrims at eight" }, today.title, "Scrims at eight"],
+      [{ ...oldNews, image }, today.title, oldNews.body], [{ ...oldNews, adspace: "NEW!" }, today.title, oldNews.body]]) {
+      await admin(backend, "/news", { battleRoyaleNews: [entry] });
+      const [motd] = (await newsOf(backend)).motds;
+      assert.deepEqual([motd.title, motd.body, motd.image, motd.websiteURL], [title, body, entry.image ?? "", undefined]);
+    }
+    await admin(backend, "/news", { loginMessage: { title: "Hello", body: oldLogin.body } });
+    assert.deepEqual((await newsOf(backend)).login, { title: "Hello", body: oldLogin.body });
+
+    await admin(backend, "/news", { loginMessage: { title: "", body: oldLogin.body } });
+    assert.deepEqual((await newsOf(backend)).login, { title: "", body: oldLogin.body });
+
+    // An untouched default isn't saved as the host's.
+    for (const battleRoyaleNews of [oldNews, [oldNews], [{ title: oldNews.title, body: today.body }]]) {
+      const reset = await admin(backend, "/news", { battleRoyaleNews, loginMessage: oldLogin });
+      assert.deepEqual([reset.body.custom.battleRoyaleNews, reset.body.custom.loginMessage], [null, null]);
+      const saved = JSON.parse(fs.readFileSync(path.join(dataDir, "settings.json"), "utf8"));
+      assert.deepEqual([saved.battleRoyaleNews, saved.loginMessage], [undefined, undefined]);
+    }
+  } finally {
+    backend.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
 test("Core's own lobby news has a website button on the builds read for it, and a host's news never does", async () => {
   const backend = await startBackend();
   const motdsOf = async (cl) => (await pageFor(backend.port, cl)).body.battleRoyaleNews.news.motds;

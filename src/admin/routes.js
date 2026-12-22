@@ -44,7 +44,10 @@ import { catalogEntry, categories, currencies, describeCosmetics, describeItem, 
 import { createAdminGate } from "./local.js";
 import { clearSessionCookie, extractAdminToken } from "./auth.js";
 import { createRateLimiter, getClientIp } from "../services/portal/ratelimit.js";
-import { defaultBattleRoyaleNews, defaultLoginMessage, defaultSubgameSelect, lobbyNoticeRegions, maxNewsEntries, maxNoticeRegions, newsEntries } from "../services/content/pages.js";
+import {
+  defaultBattleRoyaleNews, defaultLoginMessage, defaultSubgameSelect, isDefaultBattleRoyaleNews, isDefaultLoginMessage, lobbyNoticeRegions, maxNewsEntries,
+  maxNoticeRegions, newsEntries
+} from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
 import { inBuild, onTheServer } from "../builds/context.js";
@@ -1583,6 +1586,10 @@ export function adminRoutes(context) {
     const configNews = context.config?.battleRoyaleNews;
     const configLogin = context.config?.loginMessage;
     const configSubgame = context.config?.subgameSelect;
+    // Core's default texts, today's or an earlier one, saved as if they were the host's, are shown as the default they are.
+    const ownNews = newsEntries(current.battleRoyaleNews ?? configNews).every(isDefaultBattleRoyaleNews) ? null : current.battleRoyaleNews ?? configNews;
+    const savedLogin = current.loginMessage ?? configLogin ?? null;
+    const ownLogin = savedLogin && isDefaultLoginMessage(savedLogin) ? null : savedLogin;
     const battleRoyaleNewsEnabled = (typeof current.battleRoyaleNewsEnabled === "boolean")
       ? current.battleRoyaleNewsEnabled
       : (typeof context.config?.battleRoyaleNewsEnabled === "boolean"
@@ -1602,12 +1609,12 @@ export function adminRoutes(context) {
       noticeRegions: serverRegionCodes,
       maxNoticeRegions,
       // The lobby news as entries (#542), whichever shape the settings keep, and the Creative lobby's news (#543).
-      battleRoyaleNewsEntries: newsEntries(current.battleRoyaleNews ?? configNews),
+      battleRoyaleNewsEntries: newsEntries(ownNews).map((entry) => (isDefaultBattleRoyaleNews(entry) ? { ...entry, ...defaultBattleRoyaleNews } : entry)),
       creativeNews: newsEntries(current.creativeNews ?? context.config?.creativeNews),
       maxNewsEntries,
       custom: {
-        battleRoyaleNews: current.battleRoyaleNews ?? configNews ?? null,
-        loginMessage: current.loginMessage ?? configLogin ?? null,
+        battleRoyaleNews: ownNews,
+        loginMessage: ownLogin,
         subgameSelect: {
           saveTheWorld: current.subgameSelect?.saveTheWorld ?? configSubgame?.saveTheWorld ?? null,
           battleRoyale: current.subgameSelect?.battleRoyale ?? configSubgame?.battleRoyale ?? null
@@ -1620,8 +1627,8 @@ export function adminRoutes(context) {
         loginMessage: defaultLoginMessage,
         subgameSelect: defaultSubgameSelect
       },
-      battleRoyaleNews: current.battleRoyaleNews ?? configNews ?? defaultBattleRoyaleNews,
-      loginMessage: current.loginMessage ?? configLogin ?? defaultLoginMessage,
+      battleRoyaleNews: ownNews ?? defaultBattleRoyaleNews,
+      loginMessage: ownLogin ?? defaultLoginMessage,
       subgameSelect: current.subgameSelect ?? configSubgame ?? defaultSubgameSelect,
       // The mode select tiles' pictures (4.0+, #260): each playlist with Epic's picture and the host's own ("" for none).
       playlistImages: playlistImageModes().map((mode) => ({ ...mode, custom: customPlaylistImages(current)[mode.playlistName] ?? "" })),
@@ -3499,14 +3506,14 @@ export function adminRoutes(context) {
       } else if (Array.isArray(req.body.battleRoyaleNews)) {
         const list = entryList(req.body.battleRoyaleNews);
         if (list === null) return invalid(res, imageError);
-        updates.battleRoyaleNews = list ?? null;
+        updates.battleRoyaleNews = list?.every(isDefaultBattleRoyaleNews) ? null : list ?? null;
       } else if (typeof req.body.battleRoyaleNews === "object") {
         const title = String(req.body.battleRoyaleNews.title ?? "").trim();
         const body = String(req.body.battleRoyaleNews.body ?? "").trim();
         // The picture 1.9+ shows with the message (#215): an http(s) URL, or an upload from /admin/api/news/image.
         const image = newsImageValue(req.body.battleRoyaleNews.image, dataDir);
         if (image === null) return invalid(res, "The image must be an http:// or https:// URL, or an uploaded image");
-        updates.battleRoyaleNews = (title || body || image) ? { title, body, image } : null;
+        updates.battleRoyaleNews = isDefaultBattleRoyaleNews({ title, body, image }) ? null : { title, body, image };
       }
     }
     // The Creative lobby's news (#543): the same entries; null or [] clears it.
@@ -3567,7 +3574,7 @@ export function adminRoutes(context) {
       } else if (typeof req.body.loginMessage === "object") {
         const title = String(req.body.loginMessage.title ?? "").trim();
         const body = String(req.body.loginMessage.body ?? "").trim();
-        updates.loginMessage = (title || body) ? { title, body } : null;
+        updates.loginMessage = (!title && !body) || isDefaultLoginMessage({ title, body }) ? null : { title, body };
       }
     }
     if (req.body?.subgameSelect !== undefined) {
