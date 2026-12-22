@@ -1,5 +1,5 @@
 {
- "source": "Made by tools/itemshop from tools/itemshop/raw/season13.json (the Fortnite Wiki's Item Shop History pages), matched to 13.00 (CL-13649278)'s data. 13.20 (CL-13777676) added 128 offers (tools/itemshop). 13.30 (CL-13884634) added 39 offers (tools/itemshop).",
+ "source": "Made by tools/itemshop from tools/itemshop/raw/season13.json (the Fortnite Wiki's Item Shop History pages), matched to 13.00 (CL-13649278)'s data. 13.20 (CL-13777676) added 128 offers (tools/itemshop). 13.30 (CL-13884634) added 40 offers (tools/itemshop), and every build Season 13's bundles and Banner Wave.",
  "days": [
   {
    "date": "2020-06-17",
@@ -14,7 +14,7 @@
     ],
     [
      "AthenaDance:eid_neoncatspy",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -166,7 +166,7 @@
     ],
     [
      "AthenaItemWrap:wrap_199_agentace",
-     500,
+     300,
      {
       "tile": 1
      }
@@ -216,7 +216,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ],
     [
      "AthenaDance:eid_twist",
@@ -224,7 +224,7 @@
     ],
     [
      "AthenaDance:eid_tennispaddle",
-     500
+     200
     ],
     [
      "AthenaDance:eid_bottlecapchallenge",
@@ -453,7 +453,7 @@
     ],
     [
      "AthenaItemWrap:wrap_243_gator",
-     500,
+     300,
      {
       "tile": 1
      }
@@ -526,7 +526,7 @@
     ],
     [
      "AthenaDance:eid_mathdance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_goatdance",
@@ -541,6 +541,13 @@
   {
    "date": "2020-06-22",
    "featured": [
+    [
+     "AthenaCharacter:cid_764_athena_commando_f_loofah",
+     1800,
+     {
+      "bundle": "loserfruit"
+     }
+    ],
     [
      "AthenaCharacter:cid_764_athena_commando_f_loofah",
      1500,
@@ -558,7 +565,7 @@
     ],
     [
      "AthenaDance:eid_loofah",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -690,9 +697,18 @@
     ],
     [
      "AthenaCharacter:cid_764_athena_commando_f_loofah",
+     1800,
+     {
+      "bundle": "loserfruit",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_764_athena_commando_f_loofah",
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_527_loofah"
      }
     ],
@@ -700,14 +716,16 @@
      "AthenaPickaxe:pickaxe_id_399_loofahfemale1h",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_loofah",
-     1200,
+     800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -728,7 +746,7 @@
     ],
     [
      "AthenaItemWrap:wrap_220_spectrum",
-     800
+     500
     ],
     [
      "AthenaDance:eid_speedrun",
@@ -736,11 +754,11 @@
     ],
     [
      "AthenaDance:eid_ribbondance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_tempertantrum",
-     500
+     200
     ]
    ]
   },
@@ -790,9 +808,18 @@
     ],
     [
      "AthenaCharacter:cid_764_athena_commando_f_loofah",
+     1800,
+     {
+      "bundle": "loserfruit",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_764_athena_commando_f_loofah",
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_527_loofah"
      }
     ],
@@ -800,14 +827,16 @@
      "AthenaPickaxe:pickaxe_id_399_loofahfemale1h",
      1200,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_loofah",
-     1200,
+     800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ]
    ],
@@ -825,7 +854,7 @@
     ],
     [
      "AthenaItemWrap:wrap_230_glacier",
-     800
+     500
     ],
     [
      "AthenaDance:eid_burgerflipping",
@@ -833,7 +862,7 @@
     ],
     [
      "AthenaDance:eid_penguinwalk",
-     500
+     200
     ],
     [
      "AthenaDance:eid_chairtime",
@@ -902,13 +931,17 @@
     ],
     [
      "AthenaCharacter:cid_760_athena_commando_f_neontightsuit",
-     1500
+     1500,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaCharacter:cid_497_athena_commando_f_wildwest",
      1200,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_329_wildwestfemale"
      }
     ],
@@ -917,6 +950,7 @@
      2000,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_137_evilcowboy"
      }
     ],
@@ -924,18 +958,23 @@
      "AthenaPickaxe:pickaxe_id_115_evilcowboy",
      1200,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_026_athena_commando_m",
-     1200
+     1200,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaCharacter:cid_498_athena_commando_m_wildwest",
      1200,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_328_wildwest"
      }
     ],
@@ -944,25 +983,31 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_377_codsquad_plaid_female"
      }
     ],
     [
      "AthenaDance:eid_cowboydance",
-     500
+     500,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_114_badasscowboycowskull",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_282_codsquadplaidfemale",
      500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -980,7 +1025,7 @@
     ],
     [
      "AthenaItemWrap:wrap_242_bruce",
-     500
+     300
     ],
     [
      "AthenaDance:eid_zombie",
@@ -992,7 +1037,7 @@
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -1056,7 +1101,7 @@
     ],
     [
      "AthenaItemWrap:wrap_193_neongraffiti",
-     800,
+     500,
      {
       "tile": 3
      }
@@ -1078,13 +1123,17 @@
     ],
     [
      "AthenaCharacter:cid_760_athena_commando_f_neontightsuit",
-     1500
+     1500,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaCharacter:cid_497_athena_commando_f_wildwest",
      1200,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_329_wildwestfemale"
      }
     ],
@@ -1093,6 +1142,7 @@
      2000,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_137_evilcowboy"
      }
     ],
@@ -1100,18 +1150,23 @@
      "AthenaPickaxe:pickaxe_id_115_evilcowboy",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_026_athena_commando_m",
-     1200
+     1200,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaCharacter:cid_498_athena_commando_m_wildwest",
      1200,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_328_wildwest"
      }
     ],
@@ -1120,25 +1175,31 @@
      1200,
      {
       "tile": 6,
+      "special": true,
       "backBling": "AthenaBackpack:bid_377_codsquad_plaid_female"
      }
     ],
     [
      "AthenaDance:eid_cowboydance",
-     500
+     500,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_114_badasscowboycowskull",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_282_codsquadplaidfemale",
      500,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ]
    ],
@@ -1159,7 +1220,7 @@
     ],
     [
      "AthenaItemWrap:wrap_251_ultraviolet",
-     800
+     500
     ],
     [
      "AthenaDance:eid_breakdance",
@@ -1259,6 +1320,13 @@
      {
       "tile": 4
      }
+    ],
+    [
+     "AthenaItemWrap:wrap_030_heistdiamond",
+     600,
+     {
+      "bundle": "wildcardwraps"
+     }
     ]
    ],
    "daily": [
@@ -1272,15 +1340,15 @@
     ],
     [
      "AthenaItemWrap:wrap_248_sos",
-     500
+     300
     ],
     [
      "AthenaDance:eid_breakfastcoffeedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_gwaradance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_hotstuff",
@@ -1396,7 +1464,7 @@
     ],
     [
      "AthenaItemWrap:wrap_231_targetpractice",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -1602,7 +1670,7 @@
     ],
     [
      "AthenaItemWrap:wrap_255_constellationsun",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -1646,7 +1714,7 @@
     ],
     [
      "AthenaItemWrap:wrap_221_twindark",
-     500,
+     300,
      {
       "tile": 3
      }
@@ -1678,7 +1746,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ]
    ]
   },
@@ -1749,14 +1817,16 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_552_constellationsun"
      }
     ],
     [
      "AthenaItemWrap:wrap_255_constellationsun",
-     800,
+     500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -1764,6 +1834,7 @@
      1200,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_558_punkdevilsummer"
      }
     ],
@@ -1771,7 +1842,8 @@
      "AthenaPickaxe:pickaxe_id_426_punkdevilsummerfemale",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -1790,7 +1862,7 @@
     ],
     [
      "AthenaDance:eid_doggystrut",
-     800
+     500
     ],
     [
      "AthenaDance:eid_showstopper",
@@ -1798,7 +1870,7 @@
     ],
     [
      "AthenaDance:eid_hackysack",
-     500
+     200
     ]
    ]
   },
@@ -1851,14 +1923,16 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_552_constellationsun"
      }
     ],
     [
      "AthenaItemWrap:wrap_255_constellationsun",
-     800,
+     500,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -1866,6 +1940,7 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_558_punkdevilsummer"
      }
     ],
@@ -1873,7 +1948,8 @@
      "AthenaPickaxe:pickaxe_id_426_punkdevilsummerfemale",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -1959,7 +2035,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_081_missinglink",
-     800,
+     400,
      {
       "tile": 3
      }
@@ -1969,14 +2045,16 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_552_constellationsun"
      }
     ],
     [
      "AthenaItemWrap:wrap_255_constellationsun",
-     800,
+     500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -1984,6 +2062,7 @@
      1200,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_558_punkdevilsummer"
      }
     ],
@@ -1991,7 +2070,8 @@
      "AthenaPickaxe:pickaxe_id_426_punkdevilsummerfemale",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -2009,7 +2089,7 @@
     ],
     [
      "AthenaDance:eid_partyjazzwigglydance",
-     800
+     500
     ],
     [
      "AthenaItemWrap:wrap_084_4thofjuly",
@@ -2056,7 +2136,7 @@
     ],
     [
      "AthenaItemWrap:wrap_242_bruce",
-     500,
+     300,
      {
       "tile": 1
      }
@@ -2086,6 +2166,7 @@
      2000,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -2096,7 +2177,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -2104,6 +2186,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_064_fuzzybearind"
      }
     ],
@@ -2111,30 +2194,39 @@
      "AthenaCharacter:cid_157_athena_commando_m_starsandstripes",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_158_athena_commando_f_starsandstripes",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_084_4thofjuly",
      500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_fireworksspin",
-     500
+     500,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaDance:eid_sparkler",
-     200
+     200,
+     {
+      "special": true
+     }
     ]
    ],
    "daily": [
@@ -2247,6 +2339,7 @@
      2000,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -2257,7 +2350,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
@@ -2265,6 +2359,7 @@
      1200,
      {
       "tile": 6,
+      "special": true,
       "backBling": "AthenaBackpack:bid_557_sharksuitfemale"
      }
     ],
@@ -2273,6 +2368,7 @@
      1200,
      {
       "tile": 6,
+      "special": true,
       "backBling": "AthenaBackpack:bid_556_sharksuit"
      }
     ],
@@ -2280,21 +2376,24 @@
      "AthenaGlider:glider_id_227_sharksuit",
      1500,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_428_sharksuitmale1h",
      500,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_242_bruce",
-     500,
+     300,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ]
    ],
@@ -2394,6 +2493,7 @@
      2000,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -2404,7 +2504,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -2412,6 +2513,7 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_557_sharksuitfemale"
      }
     ],
@@ -2420,6 +2522,7 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_556_sharksuit"
      }
     ],
@@ -2427,21 +2530,24 @@
      "AthenaGlider:glider_id_227_sharksuit",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_428_sharksuitmale1h",
      500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_242_bruce",
-     500,
+     300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -2475,7 +2581,7 @@
     ],
     [
      "AthenaDance:eid_dabounce",
-     500
+     200
     ]
    ]
   },
@@ -2546,6 +2652,7 @@
      2000,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -2556,7 +2663,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -2564,6 +2672,7 @@
      1200,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_557_sharksuitfemale"
      }
     ],
@@ -2572,6 +2681,7 @@
      1200,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_556_sharksuit"
      }
     ],
@@ -2579,21 +2689,24 @@
      "AthenaGlider:glider_id_227_sharksuit",
      1500,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_428_sharksuitmale1h",
      500,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_242_bruce",
-     500,
+     300,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -2709,6 +2822,7 @@
      2000,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -2719,7 +2833,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
@@ -2727,6 +2842,7 @@
      1200,
      {
       "tile": 6,
+      "special": true,
       "backBling": "AthenaBackpack:bid_299_britebombersummer"
      }
     ],
@@ -2734,14 +2850,16 @@
      "AthenaItemWrap:wrap_087_britebombersummer",
      300,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_156_summerbomber",
      500,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ]
    ],
@@ -2810,6 +2928,7 @@
      2000,
      {
       "tile": 2,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -2820,7 +2939,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
@@ -2828,6 +2948,7 @@
      1200,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_299_britebombersummer"
      }
     ],
@@ -2835,14 +2956,16 @@
      "AthenaItemWrap:wrap_087_britebombersummer",
      300,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_156_summerbomber",
      500,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ]
    ],
@@ -2914,6 +3037,7 @@
      2000,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -2924,7 +3048,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -2932,6 +3057,7 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_299_britebombersummer"
      }
     ],
@@ -2939,14 +3065,16 @@
      "AthenaItemWrap:wrap_087_britebombersummer",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_156_summerbomber",
      500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -2976,7 +3104,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ]
    ]
   },
@@ -3054,6 +3182,7 @@
      2000,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_560_candyapple_wtxxo",
       "with": [
        "AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"
@@ -3064,7 +3193,8 @@
      "AthenaDance:eid_fireworks_wkx2w",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -3072,6 +3202,7 @@
      1500,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_551_cupiddarkfemale"
      }
     ],
@@ -3079,7 +3210,8 @@
      "AthenaPickaxe:pickaxe_id_418_cupiddarkfemale1h",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -3176,6 +3308,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_300_driftsummer"
      }
     ],
@@ -3183,21 +3316,24 @@
      "AthenaPickaxe:pickaxe_id_230_drift1h",
      1200,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_088_driftsummer",
      500,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_157_drift",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -3205,6 +3341,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_551_cupiddarkfemale"
      }
     ],
@@ -3212,7 +3349,8 @@
      "AthenaPickaxe:pickaxe_id_418_cupiddarkfemale1h",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -3274,7 +3412,7 @@
     ],
     [
      "AthenaDance:eid_suckerpunch",
-     1200,
+     800,
      {
       "tile": 2
      }
@@ -3298,6 +3436,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_300_driftsummer"
      }
     ],
@@ -3305,27 +3444,31 @@
      "AthenaPickaxe:pickaxe_id_230_drift1h",
      1200,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_088_driftsummer",
      500,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_157_drift",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_462_athena_commando_m_heistsummer",
      1200,
      {
+      "special": true,
       "backBling": "AthenaBackpack:bid_301_heistsummer"
      }
     ]
@@ -3451,6 +3594,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_300_driftsummer"
      }
     ],
@@ -3458,21 +3602,24 @@
      "AthenaPickaxe:pickaxe_id_230_drift1h",
      1200,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_088_driftsummer",
      500,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_157_drift",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -3480,6 +3627,7 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_555_heartbreaker"
      }
     ],
@@ -3487,7 +3635,8 @@
      "AthenaPickaxe:pickaxe_id_424_heartbreakerfemale1h",
      500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -3508,11 +3657,11 @@
     ],
     [
      "AthenaDance:eid_spymale",
-     800
+     500
     ],
     [
      "AthenaItemWrap:wrap_256_horizontalbands",
-     800
+     500
     ],
     [
      "AthenaPickaxe:pickaxe_id_366_spymale1h",
@@ -3550,6 +3699,13 @@
      }
     ],
     [
+     "AthenaItemWrap:wrap_082_plasticarmygreen",
+     400,
+     {
+      "bundle": "toysoldierwraps"
+     }
+    ],
+    [
      "AthenaCharacter:cid_472_athena_commando_f_cyberkarate",
      1200,
      {
@@ -3584,6 +3740,7 @@
      1200,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_555_heartbreaker"
      }
     ],
@@ -3591,13 +3748,15 @@
      "AthenaPickaxe:pickaxe_id_424_heartbreakerfemale1h",
      500,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_462_athena_commando_m_heistsummer",
      1200,
      {
+      "special": true,
       "backBling": "AthenaBackpack:bid_301_heistsummer"
      }
     ]
@@ -3616,7 +3775,7 @@
     ],
     [
      "AthenaDance:eid_breakfastcoffeedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_acrobaticsuperhero",
@@ -3624,7 +3783,7 @@
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -3696,6 +3855,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -3703,7 +3863,8 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -3711,6 +3872,7 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_555_heartbreaker"
      }
     ],
@@ -3718,12 +3880,16 @@
      "AthenaPickaxe:pickaxe_id_424_heartbreakerfemale1h",
      500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_797_athena_commando_f_taco",
-     800
+     800,
+     {
+      "special": true
+     }
     ]
    ],
    "daily": [
@@ -3748,7 +3914,7 @@
     ],
     [
      "AthenaDance:eid_tempertantrum",
-     500
+     200
     ],
     [
      "AthenaDance:eid_chairtime",
@@ -3769,7 +3935,7 @@
     ],
     [
      "AthenaDance:eid_neoncatspy",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -3821,7 +3987,7 @@
     ],
     [
      "AthenaItemWrap:wrap_182_neonanimal",
-     800,
+     500,
      {
       "tile": 3
      }
@@ -3831,6 +3997,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -3838,7 +4005,8 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -3860,7 +4028,7 @@
     ],
     [
      "AthenaDance:eid_justhome",
-     800
+     500
     ],
     [
      "AthenaDance:eid_holdonaminute",
@@ -3907,7 +4075,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_020_ravenquill",
-     800,
+     400,
      {
       "tile": 2
      }
@@ -3931,6 +4099,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -3938,7 +4107,8 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ]
    ],
@@ -3960,15 +4130,15 @@
     ],
     [
      "AthenaDance:eid_nevergonna",
-     800
+     500
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ],
     [
      "AthenaDance:eid_tennispaddle",
-     500
+     200
     ]
    ]
   },
@@ -4084,6 +4254,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -4091,21 +4262,24 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_801_athena_commando_f_golfsummer",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_422_golfsummerfemale",
      500,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -4131,7 +4305,7 @@
     ],
     [
      "AthenaDance:eid_gwaradance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_hotstuff",
@@ -4231,6 +4405,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -4238,21 +4413,24 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_801_athena_commando_f_golfsummer",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_422_golfsummerfemale",
      500,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -4282,13 +4460,20 @@
     ],
     [
      "AthenaDance:eid_penguinwalk",
-     500
+     200
     ]
    ]
   },
   {
    "date": "2020-07-22",
    "featured": [
+    [
+     "AthenaBackpack:bid_571_tiki",
+     1200,
+     {
+      "bundle": "fortniteclassics"
+     }
+    ],
     [
      "AthenaCharacter:cid_778_athena_commando_m_gator",
      1200,
@@ -4306,7 +4491,7 @@
     ],
     [
      "AthenaItemWrap:wrap_243_gator",
-     500,
+     300,
      {
       "tile": 1
      }
@@ -4372,7 +4557,7 @@
     ],
     [
      "AthenaItemWrap:wrap_199_agentace",
-     500,
+     300,
      {
       "tile": 3
      }
@@ -4382,6 +4567,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -4389,21 +4575,24 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_801_athena_commando_f_golfsummer",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_422_golfsummerfemale",
      500,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -4475,6 +4664,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -4482,7 +4672,8 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ]
    ],
@@ -4497,7 +4688,7 @@
     ],
     [
      "AthenaItemWrap:wrap_220_spectrum",
-     800
+     500
     ],
     [
      "AthenaDance:eid_makeitrain",
@@ -4578,6 +4769,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -4585,7 +4777,8 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
@@ -4593,6 +4786,7 @@
      1200,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_566_teriyakiatlantis"
      }
     ],
@@ -4600,7 +4794,8 @@
      "AthenaPickaxe:pickaxe_id_435_teriyakiatlantismale1h",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -4629,7 +4824,7 @@
     ],
     [
      "AthenaDance:eid_balletjumps",
-     800
+     500
     ],
     [
      "AthenaDance:eid_shaolin",
@@ -4693,6 +4888,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -4700,7 +4896,8 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ]
    ],
@@ -4799,6 +4996,7 @@
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -4806,7 +5004,8 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ]
    ],
@@ -4829,7 +5028,7 @@
     ],
     [
      "AthenaDance:eid_ribbondance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_cry",
@@ -4880,6 +5079,13 @@
      {
       "tile": 2
      }
+    ],
+    [
+     "AthenaItemWrap:wrap_030_heistdiamond",
+     600,
+     {
+      "bundle": "wildcardwraps"
+     }
     ]
    ],
    "daily": [
@@ -4899,7 +5105,7 @@
     ],
     [
      "AthenaDance:eid_doggystrut",
-     800
+     500
     ],
     [
      "AthenaDance:eid_electroshuffle_v2",
@@ -4985,7 +5191,7 @@
     ],
     [
      "AthenaItemWrap:wrap_251_ultraviolet",
-     800
+     500
     ],
     [
      "AthenaDance:eid_twist",
@@ -4993,7 +5199,7 @@
     ],
     [
      "AthenaDance:eid_hackysack",
-     500
+     200
     ],
     [
      "AthenaDance:eid_nottoday",
@@ -5073,6 +5279,10 @@
      800
     ],
     [
+     "AthenaMusicPack:musicpack_054_fritter",
+     200
+    ],
+    [
      "AthenaDance:eid_laugh",
      500
     ],
@@ -5135,7 +5345,7 @@
     ],
     [
      "AthenaItemWrap:wrap_193_neongraffiti",
-     800,
+     500,
      {
       "tile": 2
      }
@@ -5167,7 +5377,7 @@
     ],
     [
      "AthenaItemWrap:wrap_253_fishkite",
-     800
+     500
     ],
     [
      "AthenaDance:eid_kpopdance02",
@@ -5235,28 +5445,32 @@
      "AthenaCharacter:cid_760_athena_commando_f_neontightsuit",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_820_athena_commando_f_neontightsuit_c",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_819_athena_commando_f_neontightsuit_b",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_818_athena_commando_f_neontightsuit_a",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -5264,6 +5478,7 @@
      2000,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_188_fortnitedjfemale"
      }
     ],
@@ -5271,30 +5486,39 @@
      "AthenaDance:eid_dj01",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_glowstickdance",
-     800
+     800,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_051_neonglow",
      800,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_036_auroraglow",
      500,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_breakdance",
-     800
+     800,
+     {
+      "special": true
+     }
     ]
    ],
    "daily": [
@@ -5319,7 +5543,7 @@
     ],
     [
      "AthenaDance:eid_bigfootwalk",
-     500
+     200
     ],
     [
      "AthenaDance:eid_celebration",
@@ -5330,6 +5554,13 @@
   {
    "date": "2020-08-01",
    "featured": [
+    [
+     "AthenaCharacter:cid_337_athena_commando_f_celestial",
+     2800,
+     {
+      "bundle": "galaxypack"
+     }
+    ],
     [
      "AthenaCharacter:cid_337_athena_commando_f_celestial",
      2000,
@@ -5354,7 +5585,7 @@
     ],
     [
      "AthenaItemWrap:wrap_258_celestial",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -5441,28 +5672,32 @@
      "AthenaCharacter:cid_760_athena_commando_f_neontightsuit",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_820_athena_commando_f_neontightsuit_c",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_819_athena_commando_f_neontightsuit_b",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_818_athena_commando_f_neontightsuit_a",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -5470,6 +5705,7 @@
      1500,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_516_raveninja"
      }
     ],
@@ -5477,7 +5713,8 @@
      "AthenaPickaxe:pickaxe_id_394_raveninjafemale1h",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
@@ -5485,6 +5722,7 @@
      2000,
      {
       "tile": 6,
+      "special": true,
       "backBling": "AthenaBackpack:bid_188_fortnitedjfemale"
      }
     ],
@@ -5492,30 +5730,39 @@
      "AthenaDance:eid_dj01",
      800,
      {
-      "tile": 6
+      "tile": 6,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_glowstickdance",
-     800
+     800,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_051_neonglow",
      800,
      {
-      "tile": 7
+      "tile": 7,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_036_auroraglow",
      500,
      {
-      "tile": 7
+      "tile": 7,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_breakdance",
-     800
+     800,
+     {
+      "special": true
+     }
     ]
    ],
    "daily": [
@@ -5605,6 +5852,13 @@
     ],
     [
      "AthenaCharacter:cid_337_athena_commando_f_celestial",
+     2800,
+     {
+      "bundle": "galaxypack"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_337_athena_commando_f_celestial",
      2000,
      {
       "tile": 3,
@@ -5627,7 +5881,7 @@
     ],
     [
      "AthenaItemWrap:wrap_258_celestial",
-     800,
+     500,
      {
       "tile": 3
      }
@@ -5747,11 +6001,11 @@
     ],
     [
      "AthenaDance:eid_linedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -5768,7 +6022,7 @@
     ],
     [
      "AthenaItemWrap:wrap_255_constellationsun",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -5832,7 +6086,7 @@
     ],
     [
      "AthenaItemWrap:wrap_252_dazzle",
-     800
+     500
     ],
     [
      "AthenaDance:eid_windmillfloss",
@@ -5910,7 +6164,7 @@
     ],
     [
      "AthenaItemWrap:wrap_221_twindark",
-     500,
+     300,
      {
       "tile": 3
      }
@@ -5996,13 +6250,17 @@
     ],
     [
      "AthenaCharacter:cid_796_athena_commando_f_tank",
-     800
+     800,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaCharacter:cid_795_athena_commando_m_dummeez",
      1200,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_549_dummeez"
      }
     ],
@@ -6010,14 +6268,16 @@
      "AthenaPickaxe:pickaxe_id_432_dummeez",
      500,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ],
     [
      "AthenaItemWrap:wrap_259_dummeez",
-     500,
+     300,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
      }
     ]
    ],
@@ -6036,7 +6296,7 @@
     ],
     [
      "AthenaDance:eid_partyjazzwigglydance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_showstopper",
@@ -6120,10 +6380,14 @@
     ],
     [
      "AthenaItemWrap:wrap_177_banner",
-     800,
+     500,
      {
       "tile": 1
      }
+    ],
+    [
+     "AthenaDance:eid_bannerflagwave",
+     500
     ],
     [
      "AthenaGlider:glider_id_153_banner",
@@ -6159,7 +6423,7 @@
     ],
     [
      "AthenaDance:eid_dabounce",
-     500
+     200
     ]
    ]
   },
@@ -6235,11 +6499,17 @@
     ],
     [
      "AthenaPickaxe:pickaxe_id_419_jonesyvagabondmale1h",
-     500
+     500,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaCharacter:cid_815_athena_commando_f_durrburgerhero",
-     800
+     800,
+     {
+      "special": true
+     }
     ]
    ],
    "daily": [
@@ -6259,15 +6529,15 @@
     ],
     [
      "AthenaItemWrap:wrap_238_rainbowglitter",
-     800
+     500
     ],
     [
      "AthenaDance:eid_julybooks",
-     800
+     500
     ],
     [
      "AthenaDance:eid_mathdance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_mindblown",
@@ -6316,11 +6586,17 @@
     ],
     [
      "AthenaPickaxe:pickaxe_id_419_jonesyvagabondmale1h",
-     500
+     500,
+     {
+      "special": true
+     }
     ],
     [
      "AthenaCharacter:cid_815_athena_commando_f_durrburgerhero",
-     800
+     800,
+     {
+      "special": true
+     }
     ]
    ],
    "daily": [
@@ -6341,7 +6617,7 @@
     ],
     [
      "AthenaDance:eid_julybooks",
-     800
+     500
     ],
     [
      "AthenaDance:eid_timetravelbackflip",
@@ -6388,7 +6664,7 @@
     ],
     [
      "AthenaItemWrap:wrap_242_bruce",
-     500,
+     300,
      {
       "tile": 1
      }
@@ -6450,7 +6726,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ]
    ]
   },
@@ -6540,11 +6816,11 @@
     ],
     [
      "AthenaDance:eid_gwaradance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_tempertantrum",
-     500
+     200
     ]
    ]
   },
@@ -6607,7 +6883,7 @@
     ],
     [
      "AthenaDance:eid_breakfastcoffeedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_hiptobesquare",
@@ -6631,7 +6907,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_081_missinglink",
-     800,
+     400,
      {
       "tile": 1
      }
@@ -6693,7 +6969,7 @@
     ],
     [
      "AthenaDance:eid_penguinwalk",
-     500
+     200
     ]
    ]
   },
@@ -6774,7 +7050,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ],
     [
      "AthenaDance:eid_balletspin",
@@ -6785,6 +7061,27 @@
   {
    "date": "2020-08-15",
    "featured": [
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     2000,
+     {
+      "bundle": "harleyquinn"
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1500,
+     {
+      "bundle": "batmangear"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1800,
+     {
+      "bundle": "catwoman"
+     }
+    ],
     [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
      1500,
@@ -6844,7 +7141,7 @@
     ],
     [
      "AthenaDance:eid_blackmondaymale2",
-     500,
+     200,
      {
       "tile": 1
      }
@@ -6858,7 +7155,10 @@
     ],
     [
      "AthenaCharacter:cid_719_athena_commando_f_blonde",
-     1200
+     1200,
+     {
+      "special": true
+     }
     ]
    ],
    "daily": [
@@ -6875,7 +7175,7 @@
     ],
     [
      "AthenaItemWrap:wrap_220_spectrum",
-     800
+     500
     ],
     [
      "AthenaDance:eid_crisscross",
@@ -6887,7 +7187,7 @@
     ],
     [
      "AthenaDance:eid_hackysack",
-     500
+     200
     ]
    ]
   },
@@ -6963,51 +7263,82 @@
     ],
     [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     2000,
+     {
+      "bundle": "harleyquinn",
+      "special": true
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1500,
      {
-      "tile": 4
+      "bundle": "batmangear",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1800,
+     {
+      "bundle": "catwoman",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500,
+     {
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale_e0vsb",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale2",
-     500,
+     200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
      200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -7015,6 +7346,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_361_blackmondayfemale_r0p2n"
      }
     ],
@@ -7022,14 +7354,16 @@
      "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondayfemale_6ho4l",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -7116,51 +7450,82 @@
     ],
     [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     2000,
+     {
+      "bundle": "harleyquinn",
+      "special": true
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1500,
      {
-      "tile": 2
+      "bundle": "batmangear",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1800,
+     {
+      "bundle": "catwoman",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500,
+     {
+      "tile": 2,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
      1200,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
      1200,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1200,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale_e0vsb",
      300,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale2",
-     500,
+     200,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
      "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
      200,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
@@ -7168,6 +7533,7 @@
      1500,
      {
       "tile": 2,
+      "special": true,
       "backBling": "AthenaBackpack:bid_361_blackmondayfemale_r0p2n"
      }
     ],
@@ -7175,14 +7541,16 @@
      "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
      800,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondayfemale_6ho4l",
      300,
      {
-      "tile": 2
+      "tile": 2,
+      "special": true
      }
     ]
    ],
@@ -7280,7 +7648,7 @@
     ],
     [
      "AthenaDance:eid_suckerpunch",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -7301,51 +7669,82 @@
     ],
     [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     2000,
+     {
+      "bundle": "harleyquinn",
+      "special": true
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1500,
      {
-      "tile": 4
+      "bundle": "batmangear",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1800,
+     {
+      "bundle": "catwoman",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     1500,
+     {
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale_e0vsb",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale2",
-     500,
+     200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
      200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -7353,6 +7752,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_361_blackmondayfemale_r0p2n"
      }
     ],
@@ -7360,14 +7760,16 @@
      "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondayfemale_6ho4l",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -7389,7 +7791,7 @@
     ],
     [
      "AthenaDance:eid_justhome",
-     800
+     500
     ],
     [
      "AthenaDance:eid_cry",
@@ -7469,7 +7871,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_020_ravenquill",
-     800,
+     400,
      {
       "tile": 3
      }
@@ -7493,6 +7895,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -7500,56 +7903,88 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     2000,
+     {
+      "bundle": "harleyquinn",
+      "special": true
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1500,
+     {
+      "bundle": "batmangear",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1800,
+     {
+      "bundle": "catwoman",
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
      1500,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale_e0vsb",
      300,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale2",
-     500,
+     200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
      200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
@@ -7557,6 +7992,7 @@
      1500,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_361_blackmondayfemale_r0p2n"
      }
     ],
@@ -7564,14 +8000,16 @@
      "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondayfemale_6ho4l",
      300,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -7611,7 +8049,7 @@
     ],
     [
      "AthenaDance:eid_neoncatspy",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -7675,10 +8113,18 @@
      }
     ],
     [
+     "AthenaItemWrap:wrap_082_plasticarmygreen",
+     400,
+     {
+      "bundle": "toysoldierwraps"
+     }
+    ],
+    [
      "AthenaCharacter:cid_809_athena_commando_m_seaweed_ixrlq",
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -7686,56 +8132,88 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     2000,
+     {
+      "bundle": "harleyquinn",
+      "special": true
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1500,
+     {
+      "bundle": "batmangear",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1800,
+     {
+      "bundle": "catwoman",
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
      1500,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale_e0vsb",
      300,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale2",
-     500,
+     200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
      200,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
@@ -7743,6 +8221,7 @@
      1500,
      {
       "tile": 5,
+      "special": true,
       "backBling": "AthenaBackpack:bid_361_blackmondayfemale_r0p2n"
      }
     ],
@@ -7750,14 +8229,16 @@
      "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
      800,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondayfemale_6ho4l",
      300,
      {
-      "tile": 5
+      "tile": 5,
+      "special": true
      }
     ]
    ],
@@ -7839,10 +8320,18 @@
      }
     ],
     [
+     "AthenaItemWrap:wrap_030_heistdiamond",
+     600,
+     {
+      "bundle": "wildcardwraps"
+     }
+    ],
+    [
      "AthenaCharacter:cid_809_athena_commando_m_seaweed_ixrlq",
      1500,
      {
       "tile": 3,
+      "special": true,
       "backBling": "AthenaBackpack:bid_553_seaweed_nis9v"
      }
     ],
@@ -7850,56 +8339,88 @@
      "AthenaPickaxe:pickaxe_id_427_seaweed1h_cz9ha",
      800,
      {
-      "tile": 3
+      "tile": 3,
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
+     2000,
+     {
+      "bundle": "harleyquinn",
+      "special": true
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
+     1500,
+     {
+      "bundle": "batmangear",
+      "special": true
+     }
+    ],
+    [
+     "AthenaCharacter:cid_530_athena_commando_f_blackmonday_1bv6j",
+     1800,
+     {
+      "bundle": "catwoman",
+      "special": true
      }
     ],
     [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
      1500,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_363_lollipoptricksterfemale",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_362_lollipopfemale",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaGlider:glider_id_178_blackmondaymale_03m3e",
      1200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale_e0vsb",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondaymale2",
-     500,
+     200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaMusicPack:musicpack_030_blackmonday_x91zh",
      200,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
@@ -7907,6 +8428,7 @@
      1500,
      {
       "tile": 4,
+      "special": true,
       "backBling": "AthenaBackpack:bid_361_blackmondayfemale_r0p2n"
      }
     ],
@@ -7914,14 +8436,16 @@
      "AthenaPickaxe:pickaxe_id_276_blackmondayfemale1h_1v4he",
      800,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ],
     [
      "AthenaDance:eid_blackmondayfemale_6ho4l",
      300,
      {
-      "tile": 4
+      "tile": 4,
+      "special": true
      }
     ]
    ],
@@ -8006,7 +8530,7 @@
     ],
     [
      "AthenaDance:eid_nevergonna",
-     800
+     500
     ],
     [
      "AthenaDance:eid_scorecard",
@@ -8202,7 +8726,7 @@
     ],
     [
      "AthenaItemWrap:wrap_182_neonanimal",
-     800,
+     500,
      {
       "tile": 2
      }
@@ -8259,7 +8783,7 @@
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -8341,7 +8865,7 @@
     ],
     [
      "AthenaDance:eid_ribbondance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_ragequit",

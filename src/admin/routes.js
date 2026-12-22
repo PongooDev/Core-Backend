@@ -54,7 +54,7 @@ import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
 import { battleRoyaleBuilds, battleRoyaleSeasons, buildVersions, certBuild, seasonName, seasonVersions, versionOf } from "../builds/detect.js";
 import { contentUpdateStates, defaultContentUpdates } from "../events/contentupdates.js";
-import { bundleLimits, cosmeticRarity, cosmeticType, customShopBundles, customShopCosmetics, customShopItemId, dynamicBundleBuild, epicBundles, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { bundleLimits, cosmeticRarity, cosmeticType, customShopBundles, customShopCosmetics, customShopItemId, dynamicBundleBuild, epicBundles, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, specialStorefront, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
 import { activeEventFlags, fortnitemares, mutantStorms } from "../events/events.js";
 import { season4FlagsStatus } from "../events/oddities.js";
 import { tomatoRiftStates } from "../events/tomatorift.js";
@@ -1746,7 +1746,7 @@ export function adminRoutes(context) {
       // Support-A-Creator's enabled codes (store/creators.js), set with /admin/api/creators.
       creatorNames: creatorNames(settings?.get?.() ?? {}),
       currentShop: {
-        featured: offers.BRWeeklyStorefront.map(mapOffer),
+        featured: [...offers.BRWeeklyStorefront, ...(offers[specialStorefront] ?? [])].map(mapOffer),
         daily: offers.BRDailyStorefront.map(mapOffer)
       },
       history: {

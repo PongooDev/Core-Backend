@@ -217,6 +217,7 @@ const panelTexts = {
   core_bundle_br_darkfire: "Embrace your dark side, heat up the battle and slip into the shadows with the Darkfire Bundle.",
   core_starter_br_s12: "Keep the competition in your sights with the Iris Pack.",
   core_starter_br_s13: "Like a stinger, her fashion sense is always on point.",
+  core_bundle_br_summerlegends: "Grab your tropical drink, apply suntan lotion and sport your favorite sunnies because it's time to chill with the Summer Legends!",
   core_bundle_br_bassassin: "As a Bassassin, it pays to be cold-blooded.",
   core_bundle_br_frozenlegends: "Stay frosty this season with the Frozen Legends pack!",
   core_bundle_br_fallenloveranger: "Take on the challenges issued by the Fallen Love Ranger and earn up to 2,000 V-Bucks! ",

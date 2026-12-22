@@ -288,9 +288,12 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 13.00 (CL-13649278) serves 1,080 of the 1,371 offers its pages list; the later updates' outfits and bundles aren't in its data.
 // 13.20 (CL-13777676) adds 128 (Captain America with his shield, back bling and pickaxe both; the Chomps set, Starflare, Surf
 // Witch, Black Manta, Darkheart, Safari).
-// 13.30 (CL-13884634) adds 39 (Atlantean Fishstick from 23 July, Shore Leave, Party Star, Diva and MVP, Galaxy Scout, Barracuda and
-// Waveripper, Dummy, Sandshark Driver, Sizzle, Penny). Later updates' still stay out.
-// Battle Pass Tiers, bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
+// 13.30 (CL-13884634) adds 40 (Atlantean Fishstick from 23 July, Shore Leave, Party Star, Diva and MVP, Galaxy Scout, Barracuda and
+// Waveripper, Dummy, Sandshark Driver, Sizzle, Penny, The Device). Later updates' still stay out.
+// Season 13's V-Bucks bundles are sold too (epicbundles.json: Loserfruit, Wild Card's and the Toy Soldiers' wraps, Fortnite Classics,
+// Galaxy Pack, Harley Quinn, Batman Gear, Catwoman). A cosmetic no page gives a price of costs its type and rarity's usual one
+// (defaultPriceFor). 🟡 No source was looked up for each of them.
+// Battle Pass Tiers, earlier seasons' bundles, free (0 V-Bucks) items and real-money offers are left out. A build's season is its athena
 // data's seasonNumber, Season 1 without one.
 const readHistory = (file) => {
   const days = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), file), "utf8")).days;
@@ -375,7 +378,8 @@ export function soldCosmeticIds(config = currentShopConfig()) {
     .map((entry) => (Array.isArray(entry) ? entry[0] : entry)).filter((id) => typeof id === "string" && id.trim())
     .map((id) => [id.trim().toLowerCase(), id.trim()])).values()];
   return {
-    history: listed(...Object.values(seasonHistories).flatMap(({ days }) => days.flatMap((day) => [day.featured, day.daily]))),
+    history: listed(...Object.values(seasonHistories).flatMap(({ days }) => days.flatMap((day) => [day.featured, day.daily,
+      day.featured.flatMap(([, , tile]) => bundledItemsOf(tile))]))),
     custom: listed(...[config?.custom?.featured, config?.custom?.daily].filter(Array.isArray)
       .map((list) => list.flatMap((entry) => (Array.isArray(entry) ? [entry[0], ...bundledItemsOf(entry[2])] : [entry]))))
   };
@@ -952,6 +956,22 @@ const dayBundles = {
     items: ["AthenaBackpack:bid_113_darkvikingfemale", "AthenaGlider:glider_id_070_darkviking"],
     displayAsset: "/Game/Catalog/DisplayAssets/DA_Featured_ValkyrieBundle.DA_Featured_ValkyrieBundle" }
 };
+// From 13.00 (CL-13649278) Season 13's history marks what its pages list under Special Offers ({special}), and the client's own
+// section of that name shows it: ItemShopConfiguration's ItemShop.Section.SpecialFeatured, storefront BRSpecialFeatured (13.00's and
+// 13.30's paks). 🟡 Season 12's pages have the section too (from 16 March 2020), but its builds' config isn't read yet: there it stays
+// among the featured items, as before.
+export const specialOffersBuild = 13649278;
+export const specialStorefront = "BRSpecialFeatured";
+// The client makes only the sections FortRuntimeOptions' ItemShopOrdering names (config, TArray<EFortItemShopSection>), and
+// without it ItemShopConfiguration's DefaultItemShopOrdering, which lacks SpecialFeatured on 13.00, 13.20 and 13.30:
+// UAthenaItemShopScreen::EstablishSections (13.20 0xFFFF800881822290, the order 0xFFFF800881827E40; 13.30 0xFFFF80094CAC5970,
+// 0xFFFF80094CACC1C0). Without this the Special Offers' items would be in no section. A section without an offer is collapsed
+// with its tab (0xFFFF800881830430, its flag 0xFFFF800881866420), so it is sent on every day; a client that fetches the file
+// again adds no line twice ("+" is AddUnique, 13.20 0xFFFF80087F765A70). The default order with SpecialFeatured after the
+// featured items. 🟡 Its place in Epic's hotfix isn't known.
+const itemShopOrdering = ["RMTItemOffer", "Featured", "SpecialFeatured", "Daily", "CommunityChoice", "Standalone", "BattlePass"];
+export const itemShopRuntimeOptions = (changelist) => (Number(changelist) >= specialOffersBuild
+  ? itemShopOrdering.map((section) => `+ItemShopOrdering=${section}`) : []);
 const entrySold = (templateId, tile) => (tile?.bundle ? Number(currentBuild()) >= (dayBundles[tile.bundle]?.firstBuild ?? Infinity) : bundleSold(templateId));
 const bundleSold = (templateId) => !shopBundles[templateId] || Number(currentBuild()) >= shopBundles[templateId].firstBuild;
 
@@ -1084,7 +1104,8 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   const custom = config.mode === "custom" && Boolean(config.custom);
   const sells = custom ? customSellable : sellable;
 
-  const isBundle = ([, , tile]) => custom && Boolean(tile?.own || tile?.bundle);
+  // A history's bundle is an entry of its own (Season 13's, tools/itemshop) or, before it, the outfit's with dayBundles' items.
+  const isBundle = ([, , tile]) => (custom ? Boolean(tile?.own || tile?.bundle) : Boolean(tile?.bundle && !dayBundles[tile.bundle]));
   const toOffers = (entries, featured = false) => entries.flatMap((entry) => (isBundle(entry) ? bundleOffer(entry, featured) ?? [] : itemOffers([entry], featured)));
   const itemOffers = (entries, featured) => entries
     .filter(([templateId, , tile]) => sells(templateId, cosmetics[templateId]) && (custom || entrySold(templateId, tile)))
@@ -1129,9 +1150,12 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   // 2.2's Battle Pass tier sale, on its days (battlepass/season2.js).
   const day = shopDay(now, config);
   const sale = starSaleOffer(day.date);
+  const hasSpecial = Number(currentBuild()) >= specialOffersBuild;
+  const special = hasSpecial ? day.featured.filter(([, , tile]) => tile?.special) : [];
   return {
-    BRWeeklyStorefront: [...toOffers(day.featured, true), ...(sale ? [sale] : [])],
-    BRDailyStorefront: toOffers(day.daily)
+    BRWeeklyStorefront: [...toOffers(day.featured.filter((entry) => !special.includes(entry)), true), ...(sale ? [sale] : [])],
+    BRDailyStorefront: toOffers(day.daily),
+    ...(special.length ? { [specialStorefront]: toOffers(special, true) } : {})
   };
 }
 

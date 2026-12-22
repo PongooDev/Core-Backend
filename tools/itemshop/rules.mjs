@@ -26,7 +26,9 @@ export const seasons = {
       "2019-12-02": [["AthenaCharacter:cid_222_athena_commando_f_darkviking", 2000, { bundle: "valkyrie" }]]
     } },
   12: { start: "2020-02-20", end: "2020-06-16" },
-  13: { start: "2020-06-17", end: "2020-08-26" }
+  // epicBundles: the pages' "Item Shop Bundle" tiles are sold (src/store/epicbundles.json). specialOffers: its builds' item shop has
+  // a Special Offers section of its own (BRSpecialFeatured).
+  13: { start: "2020-06-17", end: "2020-08-26", epicBundles: true, specialOffers: true }
 };
 
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page

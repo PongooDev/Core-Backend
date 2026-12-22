@@ -6,11 +6,13 @@
 //     into raw/season<N>.json: every item each page lists, matched to a build or not. Pages are kept in the cache folder (the
 //     system's temp folder without one), so a run that was cut off goes on where it stopped; delete a page there to read it again.
 //
-//   node tools/itemshop/itemshop.mjs make <season> <changelist> [--check]
+//   node tools/itemshop/itemshop.mjs make <season> <changelist> [--check] [--reprice]
 //     Every new build: matches the raw list to the season's builds' data in gamedata/ up to that build and writes
 //     src/store/itemshop-season<N>.json, offline. Prints the items it added and those waiting for a later build. --check
 //     writes nothing and exits with 1 if the file would change. An item or price already served is never changed: the run
-//     stops and names it (a build that renames a cosmetic needs a line in rules.mjs names).
+//     stops and names it (a build that renames a cosmetic needs a line in rules.mjs names). --reprice lets prices change,
+//     never an offer go, for a corrected rule of what an item costs that no page gives a price of: make the later seasons after
+//     it, each season keeps the earlier ones' prices.
 //
 // The rest of a new season is in src/store/itemshop.js: seasonHistories, anchoredSeasons, and its comment.
 //
@@ -26,7 +28,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { versionOf } from "../../src/builds/detect.js";
 import { buildGameData, dataBuilds } from "../../src/gamedata/read.js";
-import { epicBundleData, epicBundles } from "../../src/store/itemshop.js";
+import { defaultPriceFor, epicBundleData, epicBundles } from "../../src/store/itemshop.js";
 import { banners, bundles, comesWith, dailySections, featuredSections, names, prices, seasons, types, unsoldSections } from "./rules.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -213,14 +215,12 @@ const typeOf = (templateId) => {
   return /^emoji_/i.test(id) ? "AthenaEmoji" : /^spid_/i.test(id) ? "AthenaSpray" : /^toy_/i.test(id) ? "AthenaToy" : type;
 };
 
-// store/itemshop.js defaultPriceFor's prices, for an item no page has a price of.
-const rarityPrice = (templateId, { rarity } = {}) => {
-  const outfit = templateId.startsWith("AthenaCharacter:");
-  return { Fine: outfit ? 2000 : 1500, Quality: outfit ? 1500 : 1200, Sturdy: outfit ? 1200 : 800 }[rarity] ?? (outfit ? 800 : 500);
-};
+// Epic's bundles by the pages' names for them, for a season that sells them (rules.mjs seasons): "Galaxy Pack", "Loserfruit Bundle".
+const bundleKey = (name) => String(name).trim().toLowerCase().replace(/ bundle$/, "");
+const epicBundleNamed = ([name, type]) => (type === "Item Shop Bundle" ? Object.entries(epicBundles).find(([, { title }]) => bundleKey(title) === bundleKey(name)) : undefined);
 
 export function makeSeason(raw, build) {
-  const { updates = {}, entries = {} } = seasons[raw.season];
+  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers } = seasons[raw.season];
   // Newest first: the build's own names, then the earlier ones' back through the season before. Only the season's builds'
   // cosmetics can be sold.
   const own = {};
@@ -243,14 +243,13 @@ export function makeSeason(raw, build) {
     const bundle = bundles[`${type}|${name}`] ?? bundles[`*|${name}`];
     if (bundle) return own[bundle] ? bundle : undefined;
     const prefix = types[typeNamed([name, type])];
-    const bare = name.replace(/\s*\((Outfit|Wrap|Emote|Glider|Harvesting Tool|Pickaxe|Back Bling|Contrail|Music|Spray|Toy)\)$/, "");
-    const id = names[`${prefix}|${bare}`] ?? byName.get(`${prefix}|${bare}`) ?? byName.get(`${prefix}|${bare.toLowerCase()}`);
-    return own[id] ? id : undefined;
+    const bare = name.replace(/\s*\((Outfit|Wrap|Emote|Glider|Harvesting Tool|Pickaxe|Back Bling|Contrail|Music|Lobby Music|Spray|Toy)\)$/, "");
+    return [names[`${prefix}|${bare}`], byName.get(`${prefix}|${bare}`), byName.get(`${prefix}|${bare.toLowerCase()}`)].find((id) => own[id]);
   };
 
   const earlierPrice = {};
   for (let season = 2; season < raw.season; season++) {
-    for (const day of readJson(storeFile(season)).days) for (const [id, price] of [...day.featured, ...day.daily]) if (price > 0) earlierPrice[id] = price;
+    for (const day of readJson(storeFile(season)).days) for (const [id, price, extra] of [...day.featured, ...day.daily]) if (price > 0 && !extra?.bundle) earlierPrice[id] = price;
   }
   // A cosmetic's set (the Cosmetics.Set.* tag the extractor writes as set), from the newest data that has one: a later
   // build's tag names the same set (12.10's FalseEvolution is Tek's, Terra's and their gear's).
@@ -278,6 +277,15 @@ export function makeSeason(raw, build) {
       for (const item of items) {
         const [name, type, cost, { tile, callout } = {}] = item;
         if (!shop.list && !(cost > 0)) continue;
+        // The client's own Special Offers section (src/store/itemshop.js specialOffersBuild).
+        const special = isFeatured && specialOffers && section === "Special Offers" ? { special: true } : {};
+        const [bundleId, bundle] = (sellsBundles && epicBundleNamed(item)) || [];
+        if (bundle && bundle.firstBuild <= Number(build) && bundle.items.every((itemId) => own[itemId])) {
+          listed += 1;
+          previous = item;
+          out.push([bundle.items[0], bundle.price, { bundle: bundleId, ...special }]);
+          continue;
+        }
         const id = match(item);
         // A back bling the list pages name beside its outfit came with it; only one the season sold on its own is an offer.
         // The one right after an outfit is that outfit's (Tek, then its Teknical Glow): the offer grants it too, unless an
@@ -305,9 +313,9 @@ export function makeSeason(raw, build) {
           if (bundlesIn.has(id)) continue;
           bundlesIn.add(id);
         }
-        const price = cost ?? seasonPrice[id] ?? earlierPrice[id] ?? prices[id] ?? rarityPrice(id, own[id]);
+        const price = cost ?? seasonPrice[id] ?? earlierPrice[id] ?? prices[id] ?? defaultPriceFor(own[id]);
         seasonPrice[id] = price;
-        const extra = isFeatured ? { ...(tile ? { tile } : {}), ...(banners[callout] ? { banner: banners[callout] } : {}) } : {};
+        const extra = isFeatured ? { ...(tile ? { tile } : {}), ...(banners[callout] ? { banner: banners[callout] } : {}), ...special } : {};
         out.push(Object.keys(extra).length ? [id, price, extra] : [id, price]);
         pushed = item;
       }
@@ -318,11 +326,11 @@ export function makeSeason(raw, build) {
     // to that tile): the cosmetics of one set were one tile, as the season's tiled pages show. Those share a tile here.
     if (shop.list && isFeatured && !out.some(([, , extra]) => extra?.tile)) {
       const sets = new Map();
-      for (const [id] of out) if (setOf[id]) sets.set(setOf[id], (sets.get(setOf[id]) ?? 0) + 1);
+      for (const [id, , extra] of out) if (setOf[id] && !extra?.bundle) sets.set(setOf[id], (sets.get(setOf[id]) ?? 0) + 1);
       const tiles = new Map();
       for (const entry of out) {
         const set = setOf[entry[0]];
-        if (!(sets.get(set) > 1)) continue;
+        if (!(sets.get(set) > 1) || entry[2]?.bundle) continue;
         if (!tiles.has(set)) tiles.set(set, tiles.size + 1);
         entry[2] = { tile: tiles.get(set), ...entry[2] };
       }
@@ -345,7 +353,6 @@ const offersOf = (days) => new Map(days.flatMap((day) => [day, day.update ?? {}]
 
 // The bundles a raw list names (a type or name with "bundle", not the Battle Pass's) that neither src/store/epicbundles.json
 // (the admin panel's Epic bundles, store/itemshop.js epicBundles) nor its notListed has, by title without " Bundle".
-const bundleKey = (name) => String(name).trim().toLowerCase().replace(/ bundle$/, "");
 export function unlistedBundles(raw) {
   const known = new Set([...Object.values(epicBundles).map(({ title }) => bundleKey(title)), ...Object.keys(epicBundleData.notListed).map(bundleKey)]);
   const named = raw.days.flatMap(({ shops }) => shops.flatMap(({ sections }) => sections.flatMap(([, items]) => items)))
@@ -363,7 +370,7 @@ export function compare(served, made) {
   return { added, changed };
 }
 
-function make(season, build, check) {
+function make(season, build, { check, reprice }) {
   if (season < 11) throw new Error("Seasons 1 to 10 are finished; earlier scripts made their histories, with choices this one doesn't know");
   if (!dataBuilds.includes(build)) throw new Error(`gamedata/${build} doesn't exist: make the build's data first (tools/overlay)`);
   const buildSeason = athenaOf(build).season?.seasonNumber ?? 1;
@@ -385,11 +392,12 @@ function make(season, build, check) {
   const missing = raw.days.filter(({ shops }) => !shops.length).map(({ date }) => date);
   if (missing.length) console.log(`Days the wiki has no page of: ${missing.join(", ")}`);
   console.log(`${listed - [...waiting.values()].reduce((sum, n) => sum + n, 0)} of the ${listed} offers the pages list, ${days.length} days`);
-  if (changed.length) {
+  if (changed.some((line) => !reprice || line.endsWith("-> gone"))) {
     console.error(`\nThese offers are served now and would change; nothing was written:\n  ${changed.join("\n  ")}`);
     process.exitCode = 1;
     return;
   }
+  if (changed.length) console.log(`\nRepriced (${changed.length}):\n  ${changed.join("\n  ")}`);
   const note = `${versionOf(build) ?? "the build"} (CL-${build})`;
   const source = !served ? `Made by tools/itemshop from tools/itemshop/raw/season${season}.json (the Fortnite Wiki's Item Shop History pages), matched to ${note}'s data.`
     : offers ? `${served.source} ${note} added ${offers} offers (tools/itemshop).` : served.source;
@@ -416,9 +424,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const items = raw.days.flatMap(({ shops }) => shops.flatMap(({ sections }) => sections.flatMap(([, list]) => list)));
     console.log(`${raw.days.length} days, ${items.length} items in tools/itemshop/raw/season${season}.json`);
   } else if (step === "make" && seasons[season] && /^\d+$/.test(rest[0] ?? "")) {
-    make(season, rest[0], rest.includes("--check"));
+    make(season, rest[0], { check: rest.includes("--check"), reprice: rest.includes("--reprice") });
   } else {
-    console.error("usage: node tools/itemshop/itemshop.mjs read <season> [--cache <folder>]\n       node tools/itemshop/itemshop.mjs make <season> <changelist> [--check]\n(a new season's dates go in rules.mjs first)");
+    console.error("usage: node tools/itemshop/itemshop.mjs read <season> [--cache <folder>]\n       node tools/itemshop/itemshop.mjs make <season> <changelist> [--check] [--reprice]\n(a new season's dates go in rules.mjs first)");
     process.exitCode = 1;
   }
 }

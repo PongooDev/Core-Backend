@@ -47,9 +47,11 @@ test("Epic's bundles are offered on the builds that have all of them, with their
   assert.ok(!keys("10297577").includes("riseofskywalker"), "11.20: the Star Wars bundles are 11.30's");
   assert.deepEqual(keys("12837456").filter((key) => key.startsWith("astronomical")), [], "12.40: Astronomical is 12.41's");
   const from1300 = ["batmangear", "catwoman", "loserfruit"];
-  assert.deepEqual(keys("12905909"), Object.keys(epicBundles).filter((key) => !from1300.includes(key)).sort(), "12.41 has every one but 13.00's");
-  assert.deepEqual(keys("13649278"), Object.keys(epicBundles).sort(), "13.00 has every one");
-  const picker = inBuild("13649278", () => customShopBundles());
+  const from1330 = ["fortniteclassics", "galaxypack"];
+  assert.deepEqual(keys("12905909"), Object.keys(epicBundles).filter((key) => ![...from1300, ...from1330].includes(key)).sort(), "12.41 has every one but 13.00's and 13.30's");
+  assert.deepEqual(keys("13649278"), Object.keys(epicBundles).filter((key) => !from1330.includes(key)).sort(), "13.00 has every one but 13.30's");
+  assert.deepEqual(keys("13884634"), Object.keys(epicBundles).sort(), "13.30 has every one");
+  const picker = inBuild("13884634", () => customShopBundles());
   assert.deepEqual(picker.map(({ firstBuild }) => firstBuild), picker.map(({ firstBuild }) => firstBuild).sort((a, b) => a - b), "oldest first");
   for (const [key, bundle] of Object.entries(epicBundles)) {
     for (const cl of dataBuilds.filter((build) => Number(build) >= 3724489)) {

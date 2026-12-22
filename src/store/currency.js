@@ -383,6 +383,29 @@ const yellowjacketPack = {
   cosmetics: ["AthenaCharacter:CID_749_Athena_Commando_F_GraffitiAssassin", "AthenaBackpack:BID_513_GraffitiAssassin",
     "AthenaPickaxe:Pickaxe_ID_391_GraffitiAssassinFemale"]
 };
+// The Summer Legends Pack is Update v13.30's: the Tropical Punch Zoey, Unpeely and Summer Fable outfits with their back blings, Sour
+// Swirl, Banana Cabana and Trapper Pack, without V-Bucks. Its contents and text are its own display asset's in 13.30's (CL-13884634)
+// paks, DA_Featured_SummerLegendsBundle (a FortMtxOfferData). The Fortnite Wiki's Item Shop History lists it under Limited Time Offers
+// from 29 July to 11 August 2020; $19.99 is the press's price of its first days (🟡 a later guide says $15.99; the asset has none).
+const summerLegendsPack = {
+  ...pack(0, 0, 1999),
+  offerId: "core_bundle_br_summerlegends",
+  title: "Summer Legends Pack",
+  description: "Tropical Punch Zoey, Unpeely and Summer Fable outfits with their back blings",
+  shortDescription: offerHeading("Grab your tropical drink, apply suntan lotion and sport your favorite sunnies because it's time to chill with the "
+    + "Summer Legends!", "Includes the following cosmetics:"),
+  displayAssetPath: displayAsset("DA_Featured_SummerLegendsBundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 13884634,
+  metaInfo: {},
+  season: 13,
+  firstBuild: 13884634,
+  sold: [{ season: 13, from: Date.UTC(2020, 6, 29), until: Date.UTC(2020, 7, 12) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_811_Athena_Commando_F_CandySummer", "AthenaBackpack:BID_564_CandySummer",
+    "AthenaCharacter:CID_814_Athena_Commando_M_BananaSummer", "AthenaBackpack:BID_568_BananaSummer",
+    "AthenaCharacter:CID_812_Athena_Commando_F_RedRidingSummer", "AthenaBackpack:BID_565_RedRidingSummer"]
+};
 // The Bassassin Challenge Pack (Core-Backend #534): the Contract Giller outfit (CID_722_Athena_Commando_M_TeriyakiFishAssassin) and the
 // Dorsal Destroyer back bling (BID_496_TeriyakiFishAssassin), both Rare, of the Fish Clipper set, for $9.99, with challenges that earn
 // up to 1,000 V-Bucks (the Fortnite Wiki: released 26 March 2020; its Item Shop History lists the "Bassassin Quest Pack" under Limited
@@ -653,7 +676,7 @@ const metalTeamLeaderPack = {
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
-  finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
+  finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;

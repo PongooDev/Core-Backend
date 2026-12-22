@@ -1,5 +1,5 @@
 {
- "source": "Made by tools/itemshop from tools/itemshop/raw/season12.json (the Fortnite Wiki's Item Shop History pages), matched to 12.00 (CL-11556442)'s data. 12.10 (CL-11883027) added 53 offers (tools/itemshop). 12.21 (CL-12353830) added 47 offers (tools/itemshop). 12.30 (CL-12624643) added 54 offers (tools/itemshop). 12.40 (CL-12837456) added 146 offers (tools/itemshop). 12.41 (CL-12905909) added 33 offers (tools/itemshop). 12.50 (CL-13137020) added 25 offers (tools/itemshop). 12.60 (CL-13315662) added 5 offers (tools/itemshop). 12.61 (CL-13498980) added 5 offers (tools/itemshop).",
+ "source": "Made by tools/itemshop from tools/itemshop/raw/season12.json (the Fortnite Wiki's Item Shop History pages), matched to 12.00 (CL-11556442)'s data. 12.10 (CL-11883027) added 53 offers (tools/itemshop). 12.21 (CL-12353830) added 47 offers (tools/itemshop). 12.30 (CL-12624643) added 54 offers (tools/itemshop). 12.40 (CL-12837456) added 146 offers (tools/itemshop). 12.41 (CL-12905909) added 33 offers (tools/itemshop). 12.50 (CL-13137020) added 25 offers (tools/itemshop). 12.60 (CL-13315662) added 5 offers (tools/itemshop). 12.61 (CL-13498980) added 5 offers (tools/itemshop). 12.61 (CL-13498980) added 2 offers (tools/itemshop).",
  "days": [
   {
    "date": "2020-02-20",
@@ -181,7 +181,7 @@
     ],
     [
      "AthenaItemWrap:wrap_199_agentace",
-     500
+     300
     ],
     [
      "AthenaCharacter:cid_503_athena_commando_f_tacticalwoodlandfuture",
@@ -288,7 +288,7 @@
     ],
     [
      "AthenaItemWrap:wrap_199_agentace",
-     500,
+     300,
      {
       "tile": 4
      }
@@ -312,7 +312,7 @@
     ],
     [
      "AthenaDance:eid_mathdance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_laugh",
@@ -506,7 +506,7 @@
     ],
     [
      "AthenaItemWrap:wrap_214_carnaval",
-     800
+     500
     ]
    ]
   },
@@ -606,15 +606,15 @@
     ],
     [
      "AthenaDance:eid_sillyjumps",
-     800
+     500
     ],
     [
      "AthenaItemWrap:wrap_215_carnavalcycle",
-     800
+     500
     ],
     [
      "AthenaMusicPack:musicpack_045_carnaval",
-     800
+     200
     ]
    ]
   },
@@ -881,7 +881,7 @@
     ],
     [
      "AthenaItemWrap:wrap_182_neonanimal",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_526_athena_commando_f_desertopsswamp",
@@ -937,7 +937,7 @@
     ],
     [
      "AthenaItemWrap:wrap_182_neonanimal",
-     800,
+     500,
      {
       "tile": 2
      }
@@ -975,7 +975,7 @@
     ],
     [
      "AthenaItemWrap:wrap_209_spytechhacker",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_201_athena_commando_m_desertops",
@@ -1149,7 +1149,7 @@
     ],
     [
      "AthenaItemWrap:wrap_204_icebreaker",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_414_athena_commando_f_militaryfashion",
@@ -1256,7 +1256,7 @@
     ],
     [
      "AthenaDance:eid_phew",
-     500
+     200
     ]
    ]
   },
@@ -1319,7 +1319,7 @@
     ],
     [
      "AthenaItemWrap:wrap_218_anarchy_acres_farmer",
-     500
+     300
     ],
     [
      "AthenaCharacter:cid_013_athena_commando_f",
@@ -1335,7 +1335,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ]
    ]
   },
@@ -1396,7 +1396,7 @@
     ],
     [
      "AthenaDance:eid_suckerpunch",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -1431,7 +1431,7 @@
     ],
     [
      "AthenaItemWrap:wrap_220_spectrum",
-     800
+     500
     ],
     [
      "AthenaDance:eid_jazzhands",
@@ -1603,7 +1603,7 @@
     ],
     [
      "AthenaItemWrap:wrap_208_shootingstar",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_321_athena_commando_m_militaryfashion1",
@@ -1619,7 +1619,7 @@
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -1671,7 +1671,7 @@
     ],
     [
      "AthenaItemWrap:wrap_221_twindark",
-     500
+     300
     ],
     [
      "AthenaCharacter:cid_496_athena_commando_m_survivalspecialist",
@@ -1687,7 +1687,7 @@
     ],
     [
      "AthenaDance:eid_tempertantrum",
-     500
+     200
     ]
    ]
   },
@@ -1740,7 +1740,7 @@
     ],
     [
      "AthenaItemWrap:wrap_221_twindark",
-     500,
+     300,
      {
       "tile": 2
      }
@@ -1772,7 +1772,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ]
    ]
   },
@@ -1875,7 +1875,7 @@
     ],
     [
      "AthenaItemWrap:wrap_202_fadingmosaica",
-     800
+     500
     ],
     [
      "AthenaDance:eid_doublesnap",
@@ -1982,7 +1982,7 @@
     ],
     [
      "AthenaDance:eid_bigfootwalk",
-     500
+     200
     ]
    ]
   },
@@ -2044,7 +2044,7 @@
     ],
     [
      "AthenaItemWrap:wrap_193_neongraffiti",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_087_athena_commando_f_redsilk",
@@ -2085,7 +2085,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_020_ravenquill",
-     800,
+     400,
      {
       "tile": 1
      }
@@ -2182,7 +2182,7 @@
     ],
     [
      "AthenaDance:eid_breakfastcoffeedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_glowstickdance",
@@ -2311,7 +2311,7 @@
     ],
     [
      "AthenaDance:eid_nevergonna",
-     800
+     500
     ],
     [
      "AthenaDance:eid_handsignals",
@@ -2873,7 +2873,7 @@
     ],
     [
      "AthenaItemWrap:wrap_217_activatedrunes",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_037_athena_commando_f_wintercamo",
@@ -2931,7 +2931,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_081_missinglink",
-     800,
+     400,
      {
       "tile": 2
      }
@@ -2947,7 +2947,7 @@
     ],
     [
      "AthenaItemWrap:wrap_219_nightsky",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_465_athena_commando_m_puffyvest",
@@ -2955,7 +2955,7 @@
     ],
     [
      "AthenaDance:eid_mathdance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_laugh",
@@ -3141,7 +3141,7 @@
     ],
     [
      "AthenaMusicPack:musicpack_046_paws",
-     800
+     200
     ],
     [
      "AthenaCharacter:cid_524_athena_commando_f_futurebikerwhite",
@@ -3152,11 +3152,11 @@
     ],
     [
      "AthenaDance:eid_partyjazzwigglydance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_sillyjumps",
-     800
+     500
     ],
     [
      "AthenaDance:eid_lockitup",
@@ -3308,7 +3308,7 @@
     ],
     [
      "AthenaItemWrap:wrap_224_garageband",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_526_athena_commando_f_desertopsswamp",
@@ -3324,7 +3324,7 @@
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -3432,7 +3432,7 @@
     ],
     [
      "AthenaDance:eid_flyingkite",
-     800
+     500
     ],
     [
      "AthenaDance:eid_ukuleletime",
@@ -3619,7 +3619,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ]
    ]
   },
@@ -3834,7 +3834,7 @@
     ],
     [
      "AthenaItemWrap:wrap_225_nebula",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_321_athena_commando_m_militaryfashion1",
@@ -3842,7 +3842,7 @@
     ],
     [
      "AthenaDance:eid_gwaradance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_backflip",
@@ -3850,7 +3850,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ]
    ]
   },
@@ -3954,7 +3954,7 @@
     ],
     [
      "AthenaDance:eid_phew",
-     500
+     200
     ]
    ]
   },
@@ -4017,7 +4017,7 @@
     ],
     [
      "AthenaItemWrap:wrap_222_comicwipe",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_676_athena_commando_m_codsquadhoodie",
@@ -4058,7 +4058,7 @@
     ],
     [
      "AthenaItemWrap:wrap_182_neonanimal",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -4141,7 +4141,7 @@
     ],
     [
      "AthenaItemWrap:wrap_205_meteorshowerc",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_018_athena_commando_m",
@@ -4467,14 +4467,14 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 1
      }
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -4557,11 +4557,11 @@
     ],
     [
      "AthenaDance:eid_nevergonna",
-     800
+     500
     ],
     [
      "AthenaItemWrap:wrap_220_spectrum",
-     800
+     500
     ],
     [
      "AthenaDance:eid_chairtime",
@@ -4611,7 +4611,7 @@
     ],
     [
      "AthenaDance:eid_suckerpunch",
-     1200,
+     800,
      {
       "tile": 2
      }
@@ -4639,14 +4639,14 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 3
      }
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -4662,7 +4662,7 @@
     ],
     [
      "AthenaItemWrap:wrap_228_cardboardcrew",
-     500
+     300
     ],
     [
      "AthenaCharacter:cid_481_athena_commando_f_geode",
@@ -4673,7 +4673,7 @@
     ],
     [
      "AthenaDance:eid_breakfastcoffeedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_onearmfloss",
@@ -4733,7 +4733,7 @@
     ],
     [
      "AthenaItemWrap:wrap_228_cardboardcrew",
-     500,
+     300,
      {
       "tile": 2
      }
@@ -4850,7 +4850,7 @@
     ],
     [
      "AthenaItemWrap:wrap_227_signalinterference",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_495_athena_commando_f_mechpilotshark",
@@ -4932,7 +4932,7 @@
     ],
     [
      "AthenaMusicPack:musicpack_048_spyremix",
-     800
+     200
     ],
     [
      "AthenaCharacter:cid_087_athena_commando_f_redsilk",
@@ -5082,14 +5082,14 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 1
      }
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -5121,7 +5121,7 @@
     ],
     [
      "AthenaDance:eid_tempertantrum",
-     500
+     200
     ]
    ]
   },
@@ -5210,14 +5210,14 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 3
      }
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -5244,7 +5244,7 @@
     ],
     [
      "AthenaDance:eid_bunnyflop",
-     800
+     500
     ],
     [
      "AthenaDance:eid_hopper",
@@ -5252,7 +5252,7 @@
     ],
     [
      "AthenaDance:eid_bigfootwalk",
-     500
+     200
     ]
    ]
   },
@@ -5394,7 +5394,7 @@
     ],
     [
      "AthenaDance:eid_bunnyflop",
-     800
+     500
     ]
    ],
    "daily": [
@@ -5419,7 +5419,7 @@
     ],
     [
      "AthenaItemWrap:wrap_229_chocobunny",
-     500
+     300
     ],
     [
      "AthenaDance:eid_ragequit",
@@ -5559,7 +5559,7 @@
     ],
     [
      "AthenaItemWrap:wrap_229_chocobunny",
-     500,
+     300,
      {
       "tile": 6
      }
@@ -5599,7 +5599,7 @@
     ],
     [
      "AthenaDance:eid_bunnyflop",
-     800
+     500
     ]
    ],
    "daily": [
@@ -5609,7 +5609,7 @@
     ],
     [
      "AthenaItemWrap:wrap_208_shootingstar",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_075_athena_commando_f_stripe",
@@ -5721,7 +5721,7 @@
     ],
     [
      "AthenaDance:eid_flyingkite",
-     800
+     500
     ],
     [
      "AthenaDance:eid_mindblown",
@@ -5799,11 +5799,11 @@
     ],
     [
      "AthenaDance:eid_sillyjumps",
-     800
+     500
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -5834,7 +5834,7 @@
     ],
     [
      "AthenaItemWrap:wrap_193_neongraffiti",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -5891,7 +5891,7 @@
     ],
     [
      "AthenaItemWrap:wrap_230_glacier",
-     800
+     500
     ],
     [
      "AthenaDance:eid_getoverhere",
@@ -5926,7 +5926,7 @@
     ],
     [
      "AthenaItemWrap:wrap_221_twindark",
-     500,
+     300,
      {
       "tile": 1
      }
@@ -5993,7 +5993,7 @@
     ],
     [
      "AthenaMusicPack:musicpack_046_paws",
-     800
+     200
     ],
     [
      "AthenaCharacter:cid_037_athena_commando_f_wintercamo",
@@ -6129,7 +6129,7 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 4
      }
@@ -6143,7 +6143,7 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 4
      }
@@ -6152,7 +6152,7 @@
    "daily": [
     [
      "AthenaDance:eid_kingeagle",
-     800
+     500
     ],
     [
      "AthenaPickaxe:pickaxe_id_191_banana",
@@ -6332,7 +6332,7 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 5
      }
@@ -6346,7 +6346,7 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 5
      }
@@ -6355,11 +6355,11 @@
    "daily": [
     [
      "AthenaDance:eid_kingeagle",
-     800
+     500
     ],
     [
      "AthenaItemWrap:wrap_233_electricburst",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_094_athena_commando_m_rider",
@@ -6497,7 +6497,7 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -6511,7 +6511,7 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -6520,7 +6520,7 @@
    "daily": [
     [
      "AthenaDance:eid_kitchennavigator",
-     800
+     500
     ],
     [
      "AthenaPickaxe:pickaxe_id_117_madcommander",
@@ -6535,7 +6535,7 @@
     ],
     [
      "AthenaDance:eid_partyjazzwigglydance",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_242_athena_commando_f_bullseye",
@@ -6651,7 +6651,7 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -6665,7 +6665,7 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -6674,7 +6674,7 @@
    "daily": [
     [
      "AthenaDance:eid_kitchennavigator",
-     800
+     500
     ],
     [
      "AthenaGlider:glider_id_095_witch",
@@ -6697,7 +6697,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ]
    ]
   },
@@ -6729,14 +6729,14 @@
     ],
     [
      "AthenaItemWrap:wrap_210_thermal",
-     1200,
+     700,
      {
       "tile": 1
      }
     ],
     [
      "AthenaDance:eid_cycloneheadbang",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -6809,7 +6809,7 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -6823,7 +6823,7 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -6855,7 +6855,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ]
    ]
   },
@@ -6887,14 +6887,14 @@
     ],
     [
      "AthenaItemWrap:wrap_210_thermal",
-     1200,
+     700,
      {
       "tile": 1
      }
     ],
     [
      "AthenaDance:eid_cycloneheadbang",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -6967,7 +6967,7 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -6981,7 +6981,7 @@
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -7070,7 +7070,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_081_missinglink",
-     800,
+     400,
      {
       "tile": 3
      }
@@ -7100,14 +7100,14 @@
     ],
     [
      "AthenaItemWrap:wrap_210_thermal",
-     1200,
+     700,
      {
       "tile": 4
      }
     ],
     [
      "AthenaDance:eid_cycloneheadbang",
-     1200,
+     800,
      {
       "tile": 4
      }
@@ -7123,7 +7123,7 @@
     ],
     [
      "AthenaMusicPack:musicpack_046_paws",
-     800
+     200
     ],
     [
      "AthenaCharacter:cid_552_athena_commando_f_taxiupgrade",
@@ -7135,7 +7135,7 @@
     ],
     [
      "AthenaDance:eid_mathdance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_slowclap",
@@ -7338,7 +7338,7 @@
     ],
     [
      "AthenaDance:eid_cycloneheadbang",
-     1200,
+     800,
      {
       "tile": 4
      }
@@ -7362,7 +7362,7 @@
     ],
     [
      "AthenaDance:eid_flyingkite",
-     800
+     500
     ],
     [
      "AthenaDance:eid_windmillfloss",
@@ -7498,7 +7498,7 @@
     ],
     [
      "AthenaDance:eid_cycloneheadbang",
-     1200,
+     800,
      {
       "tile": 4
      }
@@ -7527,7 +7527,7 @@
     ],
     [
      "AthenaDance:eid_phew",
-     500
+     200
     ]
    ]
   },
@@ -7612,7 +7612,7 @@
     ],
     [
      "AthenaItemWrap:wrap_222_comicwipe",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_201_athena_commando_m_desertops",
@@ -7620,7 +7620,7 @@
     ],
     [
      "AthenaDance:eid_gwaradance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_backflip",
@@ -7795,7 +7795,7 @@
     ],
     [
      "AthenaItemWrap:wrap_225_nebula",
-     800
+     500
     ],
     [
      "AthenaDance:eid_quicksweeper",
@@ -7959,7 +7959,7 @@
     ],
     [
      "AthenaDance:eid_lasagnaflex",
-     500,
+     200,
      {
       "tile": 3
      }
@@ -8015,7 +8015,7 @@
     ],
     [
      "AthenaDance:eid_doggystrut",
-     800
+     500
     ],
     [
      "AthenaDance:eid_deepdab",
@@ -8195,7 +8195,11 @@
    "daily": [
     [
      "AthenaItemWrap:wrap_177_banner",
-     800
+     500
+    ],
+    [
+     "AthenaDance:eid_bannerflagwave",
+     500
     ],
     [
      "AthenaPickaxe:pickaxe_id_032_tactical",
@@ -8338,7 +8342,7 @@
     ],
     [
      "AthenaItemWrap:wrap_182_neonanimal",
-     800,
+     500,
      {
       "tile": 3
      }
@@ -8420,7 +8424,7 @@
     ],
     [
      "AthenaDance:eid_suckerpunch",
-     1200,
+     800,
      {
       "tile": 2
      }
@@ -8549,7 +8553,7 @@
     ],
     [
      "AthenaItemWrap:wrap_236_moo",
-     500
+     300
     ],
     [
      "AthenaDance:eid_rockguitar",
@@ -8845,7 +8849,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_020_ravenquill",
-     800,
+     400,
      {
       "tile": 3
      }
@@ -9101,7 +9105,7 @@
     ],
     [
      "AthenaItemWrap:wrap_227_signalinterference",
-     800
+     500
     ],
     [
      "AthenaDance:eid_rocketrodeo",
@@ -9159,7 +9163,7 @@
     ],
     [
      "AthenaItemWrap:wrap_199_agentace",
-     500,
+     300,
      {
       "tile": 1
      }
@@ -9257,7 +9261,7 @@
     ],
     [
      "AthenaDance:eid_bigfootwalk",
-     500
+     200
     ],
     [
      "AthenaPickaxe:pickaxe_id_221_skullbriteeclipse",
@@ -9269,7 +9273,7 @@
     ],
     [
      "AthenaDance:eid_nevergonna",
-     800
+     500
     ],
     [
      "AthenaDance:eid_getoverhere",
@@ -9290,7 +9294,7 @@
     ],
     [
      "AthenaDance:eid_spymale",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -9456,7 +9460,7 @@
     ],
     [
      "AthenaItemWrap:wrap_234_glowvortex",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_464_athena_commando_m_flamingo",
@@ -9572,7 +9576,7 @@
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -9682,7 +9686,7 @@
     ],
     [
      "AthenaItemWrap:wrap_231_targetpractice",
-     800,
+     500,
      {
       "tile": 1
      }
@@ -9740,7 +9744,7 @@
     ],
     [
      "AthenaDance:eid_breakfastcoffeedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_chairtime",
@@ -9832,7 +9836,7 @@
     ],
     [
      "AthenaItemWrap:wrap_238_rainbowglitter",
-     800
+     500
     ],
     [
      "AthenaDance:eid_billybounce",
@@ -9861,7 +9865,7 @@
     ],
     [
      "AthenaDance:eid_neoncatspy",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -9939,7 +9943,7 @@
     ],
     [
      "AthenaDance:eid_neoncatspy",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -9975,7 +9979,7 @@
     ],
     [
      "AthenaItemWrap:wrap_193_neongraffiti",
-     800,
+     500,
      {
       "tile": 2
      }
@@ -10108,11 +10112,11 @@
     ],
     [
      "AthenaDance:eid_sillyjumps",
-     800
+     500
     ],
     [
      "AthenaDance:eid_tempertantrum",
-     500
+     200
     ]
    ]
   },
@@ -10180,7 +10184,7 @@
     ],
     [
      "AthenaItemWrap:wrap_221_twindark",
-     500,
+     300,
      {
       "tile": 2
      }
@@ -10287,7 +10291,7 @@
     ],
     [
      "AthenaMusicPack:musicpack_049_balletspinremix",
-     800
+     200
     ],
     [
      "AthenaPickaxe:pickaxe_id_169_farmer",
@@ -10323,7 +10327,7 @@
     ],
     [
      "AthenaDance:eid_tourbus",
-     1200,
+     800,
      {
       "tile": 1
      }
@@ -10423,7 +10427,7 @@
     ],
     [
      "AthenaDance:eid_tourbus",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -10443,11 +10447,11 @@
     ],
     [
      "AthenaItemWrap:wrap_233_electricburst",
-     800
+     500
     ],
     [
      "AthenaDance:eid_partyjazzwigglydance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_infinitedab",
@@ -10455,7 +10459,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ]
    ]
   },
@@ -10523,7 +10527,7 @@
     ],
     [
      "AthenaDance:eid_tourbus",
-     1200,
+     800,
      {
       "tile": 3
      }
@@ -10543,7 +10547,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ],
     [
      "AthenaCharacter:cid_027_athena_commando_f",
@@ -10632,7 +10636,7 @@
     ],
     [
      "AthenaDance:eid_mathdance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_wiggle",
@@ -10711,7 +10715,7 @@
     ],
     [
      "AthenaItemWrap:wrap_222_comicwipe",
-     800
+     500
     ],
     [
      "AthenaCharacter:cid_426_athena_commando_f_demonhunter",
@@ -10822,7 +10826,7 @@
     ],
     [
      "AthenaItemWrap:wrap_220_spectrum",
-     800
+     500
     ],
     [
      "AthenaGlider:glider_id_095_witch",
@@ -10911,7 +10915,7 @@
     ],
     [
      "AthenaMusicPack:musicpack_046_paws",
-     800
+     200
     ],
     [
      "AthenaDance:eid_securityguard",
@@ -11036,7 +11040,7 @@
     ],
     [
      "AthenaDance:eid_gwaradance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_nottoday",
@@ -11049,7 +11053,7 @@
    "featured": [
     [
      "AthenaDance:eid_artgiant",
-     1200
+     800
     ],
     [
      "AthenaCharacter:cid_031_athena_commando_m_retro",
@@ -11198,7 +11202,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_081_missinglink",
-     800,
+     400,
      {
       "tile": 5
      }
@@ -11218,7 +11222,7 @@
     ],
     [
      "AthenaDance:eid_artgiant",
-     1200
+     800
     ],
     [
      "AthenaDance:eid_goatdance",
@@ -11286,11 +11290,11 @@
     ],
     [
      "AthenaItemWrap:wrap_239_glowcamo",
-     800
+     500
     ],
     [
      "AthenaDance:eid_artgiant",
-     1200
+     800
     ],
     [
      "AthenaDance:eid_electroswing",
@@ -11483,11 +11487,11 @@
     ],
     [
      "AthenaDance:eid_phew",
-     500
+     200
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },
@@ -11637,7 +11641,7 @@
     ],
     [
      "AthenaDance:eid_doggystrut",
-     800
+     500
     ],
     [
      "AthenaDance:eid_ragequit",
@@ -11765,7 +11769,7 @@
     ],
     [
      "AthenaDance:eid_suckerpunch",
-     1200,
+     800,
      {
       "tile": 2
      }
@@ -11927,7 +11931,7 @@
     ],
     [
      "AthenaDance:eid_breakfastcoffeedance",
-     800
+     500
     ],
     [
      "AthenaDance:eid_slowclap",
@@ -12004,7 +12008,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_020_ravenquill",
-     800,
+     400,
      {
       "tile": 3
      }
@@ -12204,7 +12208,7 @@
     ],
     [
      "AthenaItemWrap:wrap_182_neonanimal",
-     800,
+     500,
      {
       "tile": 2
      }
@@ -12251,7 +12255,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ]
    ]
   },
@@ -12431,14 +12435,14 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 5
      }
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 5
      }
@@ -12465,11 +12469,11 @@
     ],
     [
      "AthenaDance:eid_sillyjumps",
-     800
+     500
     ],
     [
      "AthenaDance:eid_nevergonna",
-     800
+     500
     ],
     [
      "AthenaDance:eid_mindblown",
@@ -12616,14 +12620,14 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 5
      }
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 5
      }
@@ -12784,14 +12788,14 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 4
      }
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 4
      }
@@ -12807,7 +12811,7 @@
     ],
     [
      "AthenaDance:eid_spymale",
-     800
+     500
     ],
     [
      "AthenaPickaxe:pickaxe_id_366_spymale1h",
@@ -12955,14 +12959,14 @@
     ],
     [
      "AthenaDance:eid_donut1",
-     1200,
+     800,
      {
       "tile": 4
      }
     ],
     [
      "AthenaDance:eid_donut2",
-     1200,
+     800,
      {
       "tile": 4
      }
@@ -13102,10 +13106,14 @@
     ],
     [
      "AthenaItemWrap:wrap_177_banner",
-     800,
+     500,
      {
       "tile": 2
      }
+    ],
+    [
+     "AthenaDance:eid_bannerflagwave",
+     500
     ]
    ],
    "daily": [

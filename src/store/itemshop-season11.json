@@ -10782,7 +10782,7 @@
     ],
     [
      "AthenaMusicPack:musicpack_041_slick",
-     800
+     200
     ],
     [
      "AthenaDance:eid_timetravelbackflip",
@@ -10889,7 +10889,7 @@
     ],
     [
      "AthenaItemWrap:wrap_192_metallights",
-     800
+     500
     ],
     [
      "AthenaDance:eid_divinepose",
@@ -11184,7 +11184,7 @@
     ],
     [
      "AthenaDance:eid_montecarlo",
-     800
+     500
     ]
    ]
   },
@@ -11316,7 +11316,7 @@
     ],
     [
      "AthenaDance:eid_montecarlo",
-     800
+     500
     ],
     [
      "AthenaGlider:glider_id_071_football",
@@ -11409,7 +11409,7 @@
     ],
     [
      "AthenaDance:eid_suckerpunch",
-     1200,
+     800,
      {
       "tile": 2
      }
@@ -11531,7 +11531,7 @@
     ],
     [
      "AthenaDance:eid_montecarlo",
-     800
+     500
     ],
     [
      "AthenaGlider:glider_id_071_football",
@@ -11574,7 +11574,7 @@
     ],
     [
      "AthenaDance:eid_sillyjumps",
-     800
+     500
     ],
     [
      "AthenaDance:eid_onearmfloss",
@@ -11783,7 +11783,7 @@
     ],
     [
      "AthenaDance:eid_montecarlo",
-     800
+     500
     ],
     [
      "AthenaGlider:glider_id_071_football",
@@ -11834,7 +11834,7 @@
     ],
     [
      "AthenaDance:eid_raisetheroof",
-     500
+     200
     ]
    ]
   },
@@ -12091,7 +12091,7 @@
     ],
     [
      "AthenaDance:eid_engagedwalk",
-     500
+     200
     ]
    ]
   },
@@ -12268,7 +12268,7 @@
     ],
     [
      "AthenaItemWrap:wrap_196_tigerjaw",
-     500
+     300
     ],
     [
      "AthenaDance:eid_alien",
@@ -12886,7 +12886,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_020_ravenquill",
-     800,
+     400,
      {
       "tile": 3
      }
@@ -13005,7 +13005,7 @@
     ],
     [
      "AthenaItemWrap:wrap_212_rosesarered",
-     800
+     500
     ],
     [
      "AthenaDance:eid_moonwalking",
@@ -13165,7 +13165,7 @@
     ],
     [
      "AthenaItemWrap:wrap_213_skullbrite",
-     800
+     500
     ],
     [
      "AthenaDance:eid_kisskiss",
@@ -13359,7 +13359,7 @@
     ],
     [
      "AthenaDance:eid_nevergonna",
-     800
+     500
     ],
     [
      "AthenaPickaxe:pickaxe_id_221_skullbriteeclipse",
@@ -13627,7 +13627,7 @@
     ],
     [
      "AthenaSkyDiveContrail:trails_id_081_missinglink",
-     800,
+     400,
      {
       "tile": 3
      }
@@ -13662,7 +13662,7 @@
     ],
     [
      "AthenaDance:eid_stringdance",
-     500
+     200
     ]
    ]
   },

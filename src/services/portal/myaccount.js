@@ -12,7 +12,7 @@ import { inProfileSeason, isBattleStars, lastTier, profileSeason } from "../../p
 import { openSession } from "../../profiles/session.js";
 import { maxLevel, xpForLevel } from "../../profiles/xp.js";
 import { cosmeticImageUrl, showItemImages } from "./images.js";
-import { hasItemShop, itemShopOffers, nextRotation, offerOwned, offerPriceFor } from "../../store/itemshop.js";
+import { hasItemShop, itemShopOffers, nextRotation, offerOwned, offerPriceFor, specialStorefront } from "../../store/itemshop.js";
 
 // What the portal's My account page shows a signed-in player of their own account (Core-Backend #249), read-only and
 // from the profiles the game itself reads, as the build the account last played sees them (account.lastBuild, noted at
@@ -163,7 +163,7 @@ function shopOf(athena, now, images) {
     title: offer.title, price: offerOwned(offer, owns) ? offer.price : offerPriceFor(offer, owns), owned: offerOwned(offer, owns),
     rarity: athenaCosmetics()[offer.templateId]?.rarity ?? null, image: cosmeticImageUrl(offer.templateId, { enabled: images })
   }));
-  const featured = list(offers.BRWeeklyStorefront ?? []);
+  const featured = list([...(offers.BRWeeklyStorefront ?? []), ...(offers[specialStorefront] ?? [])]);
   const daily = list(offers.BRDailyStorefront ?? []);
   return featured.length || daily.length ? { featured, daily, refreshes: nextRotation(now).toISOString() } : null;
 }

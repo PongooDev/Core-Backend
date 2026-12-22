@@ -171,7 +171,11 @@ test("13.20's Quick Challenges have the fireworks at Lazy Lake from 2 to 6 July 
 });
 
 test("13.20's item shop sells the summer's outfits: Captain America with his shield, Cozy Chomps; 13.00's can't", () => {
-  const shop = (build, iso) => inBuild(build, () => itemShopOffers(at(iso), { mode: "original", seasonStarts: { 13: "2020-06-17" } })).BRWeeklyStorefront;
+  // The featured items and the Special Offers.
+  const shop = (build, iso) => {
+    const offers = inBuild(build, () => itemShopOffers(at(iso), { mode: "original", seasonStarts: { 13: "2020-06-17" } }));
+    return [...offers.BRWeeklyStorefront, ...(offers.BRSpecialFeatured ?? [])];
+  };
   const find = (offers, id) => offers.find(({ templateId }) => templateId.toLowerCase().includes(id));
   const captain = find(shop(v1320, "2020-07-03T12:00:00Z"), "cid_807_");
   assert.equal(captain.price, 2000);
