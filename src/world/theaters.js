@@ -140,6 +140,21 @@ const layout = perBuild((read) => {
   return { theaters, rewards };
 });
 
+// The main theaters' zones, each with the storm shield defense that opens it and its difficulty: the lower one where a zone
+// has a few harder tiles.
+export const mainZones = perBuild(() => {
+  const zones = new Map();
+  for (const { data } of layout().theaters.filter(({ data }) => isMainTheater(data))) {
+    for (const region of data.regions) {
+      const questId = zoneGate(region)?.split(".").pop().toLowerCase();
+      const row = region.missionData?.difficultyWeights?.[0]?.difficultyInfo?.rowName;
+      const difficulty = getDifficulty(row)?.difficulty;
+      if (questId && difficulty) zones.set(questId, Math.min(difficulty, zones.get(questId) ?? Infinity));
+    }
+  }
+  return [...zones].map(([questId, difficulty]) => ({ questId, difficulty }));
+});
+
 const digest = (text) => crypto.createHash("sha1").update(text).digest();
 const fraction = (bytes) => bytes.readUInt32BE(0) / 0x100000000;
 

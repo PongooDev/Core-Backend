@@ -14,6 +14,7 @@ import { refreshDailyQuests } from "../../../profiles/dailies.js";
 import { grant, refreshHeldItems, revertHeldProgress } from "../../../profiles/progress.js";
 import { settleQuestLine } from "../../../profiles/questline.js";
 import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
+import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
 import { eventFlagsNotification } from "./RequestEventFlags.js";
 
 // The client may send this several times a session and logs out after 5 failed retries, so it must always succeed.
@@ -52,6 +53,8 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     // 6.20's Fortnitemares: a founder's two heroes (events/fortnitemares2018.js).
     settleFounderHeroes2018(session, grant);
     refreshDailyQuests(session);
+    // 9.00's weekly Mission Alerts quest (profiles/weeklies.js).
+    refreshWeeklyQuest(session);
     // 9.00's Wargames Daily Challenges, a slot per unlocked zone (events/wargames.js).
     refreshWargamesDailies(session);
     // 10.00's Hit the Road daily quest (events/hittheroad.js).

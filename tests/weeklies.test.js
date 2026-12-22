@@ -1,0 +1,75 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { inBuild } from "../src/builds/context.js";
+import { grantQuest, questIdOf } from "../src/profiles/quests.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
+import { refreshWeeklyQuest, weeklyAlertQuest } from "../src/profiles/weeklies.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { mainZones } from "../src/world/theaters.js";
+
+// Save the World's weekly quest, "(Weekly) Complete Mission Alerts" (9.00): ten alerts in the hardest zone the player opened.
+const withSession = (build, run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-weeklies-"));
+  try {
+    return inBuild(build, () => run(openSession(createProfileStore(dir), "weekly")));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+const weekly = (session) => Object.values(session.profile("profile0").profile.items).filter((item) => questIdOf(item)?.startsWith("weeklyquest_"));
+const ids = (session) => weekly(session).map(questIdOf);
+const tier = (n) => `weeklyquest_tiered_completemissionalerts_t${String(n).padStart(2, "0")}`;
+function claim(session, questId) {
+  const tracker = session.profile("profile0");
+  tracker.profile.items[grantQuest(tracker, questId)].attributes.quest_state = "Claimed";
+}
+
+test("the twenty zones of the main theaters are the first twenty tiers", () => {
+  for (const build of ["6337466", "13498980", "13777676"]) {
+    withSession(build, (session) => {
+      assert.equal(mainZones().length, 20, build);
+      let expected = 0;
+      for (let theater = 1; theater <= 4; theater += 1) {
+        for (let defense = 1; defense <= 5; defense += 1) {
+          claim(session, `outpostquest_t${theater}_l${defense}`);
+          assert.equal(weeklyAlertQuest(session.profile("profile0").profile), tier(expected += 1), `${build} T${theater} L${defense}`);
+        }
+      }
+    });
+  }
+});
+
+test("one a week from the first storm shield defense, replaced on Thursday, a finished one kept until it is claimed", () => {
+  withSession("13777676", (session) => {
+    refreshWeeklyQuest(session, new Date("2026-12-16T10:00:00Z"));
+    assert.deepEqual(ids(session), [], "no zone open yet");
+    claim(session, "outpostquest_t1_l1");
+    refreshWeeklyQuest(session, new Date("2026-12-16T10:00:00Z"));
+    assert.deepEqual(ids(session), [tier(1)]);
+    claim(session, "outpostquest_t1_l2");
+    refreshWeeklyQuest(session, new Date("2026-12-16T23:00:00Z"));
+    assert.deepEqual(ids(session), [tier(1)], "the week's stays");
+    refreshWeeklyQuest(session, new Date("2026-12-17T00:00:00Z"));
+    assert.deepEqual(ids(session), [tier(2)], "Thursday's");
+    weekly(session)[0].attributes.quest_state = "Completed";
+    refreshWeeklyQuest(session, new Date("2026-12-24T00:00:00Z"));
+    assert.equal(weekly(session)[0].attributes.quest_state, "Completed", "its reward isn't lost");
+    weekly(session)[0].attributes.quest_state = "Claimed";
+    refreshWeeklyQuest(session, new Date("2026-12-24T01:00:00Z"));
+    assert.deepEqual(weekly(session).map((item) => item.attributes.quest_state), ["Active"]);
+  });
+});
+
+test("the quest login gives it from 9.00; 8.51 has none", () => {
+  for (const [build, count] of [["6165369", 0], ["6337466", 1], ["13498980", 1]]) {
+    withSession(build, (session) => {
+      claim(session, "outpostquest_t1_l1");
+      clientQuestLogin({ session, notifications: [], profileId: "profile0" });
+      assert.equal(weekly(session).length, count, build);
+    });
+  }
+});
