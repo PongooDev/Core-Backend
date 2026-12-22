@@ -62,7 +62,7 @@ import { playlistImagePath, playlistImagesFor, playlistInformationFor, servePlay
 // owners. Battle Royale's tag and the description below the buttons (GetFullDescription) are read as before.
 export const defaultBattleRoyaleNews = {
   title: "Battle Royale - {version}",
-  body: "Welcome to Battle Royale on Core!"
+  body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni"
 };
 
 // Save the World's "New Updates" popup (the message of the day) read nothing on any build, so it showed its header and art
@@ -72,12 +72,12 @@ export const defaultBattleRoyaleNews = {
 // {title, body, image, hidden}. Core serves both, from the host's "saveTheWorldNews": {"title": ..., "body": ...} or this.
 export const defaultSaveTheWorldNews = {
   title: "Welcome to Save the World",
-  body: "Welcome, Commander, to Save the World on Core!"
+  body: "Welcome, Commander, to Save the World on Core! Find your squad: discord.gg/coreuni"
 };
 
 export const defaultLoginMessage = {
   title: "v{version}",
-  body: "Welcome to Fortnite on Core!"
+  body: "Welcome to Fortnite on Соrе! .gg/coreuni"
 };
 
 const saveTheWorldSelect = { message: { title: "Co-op PvE", body: "Cooperative PvE storm-fighting adventure!" } };

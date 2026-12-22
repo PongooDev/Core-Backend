@@ -209,7 +209,7 @@ test("1.9 gets the lobby news as battleRoyaleNews.news.messages[], earlier build
   try {
     // 1.9 (CL-3757339) reads news.messages[] ({title, body, image}) and no longer news.message.
     const default19 = (await pageFor(backend.port, "3757339")).body.battleRoyaleNews.news;
-    assert.deepEqual(default19.messages, [{ title: "Battle Royale - 1.9", body: "Welcome to Battle Royale on Core!", image: "" }]);
+    assert.deepEqual(default19.messages, [{ title: "Battle Royale - 1.9", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "" }]);
     assert.equal(default19.message, undefined);
     assert.deepEqual(default19.region_messages, []);
     assert.deepEqual(default19.platform_messages, []);
@@ -230,7 +230,7 @@ test("1.9 gets the lobby news as battleRoyaleNews.news.messages[], earlier build
     for (const [changelist, version] of [["3700114", "1.7.2"], ["3724489", "1.8"], ["3729133", "1.8.1"], ["3741772", "1.8.2"]]) {
       const news = (await pageFor(backend.port, changelist)).body.battleRoyaleNews.news;
       assert.deepEqual(news, {
-        message: { title: `Battle Royale - ${version}`, body: "Welcome to Battle Royale on Core!" },
+        message: { title: `Battle Royale - ${version}`, body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni" },
         region_messages: [],
         platform_messages: []
       });
@@ -264,7 +264,7 @@ test("3.2's User-Agent (the engine version alone) still names its build: the new
       path: "/content/api/pages/fortnite-game",
       headers: { "User-Agent": "Fortnite/4.20.0-3935073+++Fortnite+Release-3.2 Windows/10.0.17134.1.256.64bit" }
     })).body;
-    assert.deepEqual(page.battleRoyaleNews.news.messages, [{ title: "Battle Royale - 3.2", body: "Welcome to Battle Royale on Core!", image: "" }]);
+    assert.deepEqual(page.battleRoyaleNews.news.messages, [{ title: "Battle Royale - 3.2", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "" }]);
     assert.equal(page.battleRoyaleNews.news.message, undefined);
     assert.equal(page.loginmessage.loginmessage.message.title, "v3.2");
   } finally {
@@ -480,9 +480,9 @@ test("5.30 to 6.21 get the uploaded news picture in battleRoyaleNews.news.messag
     // A picture saved with the text boxes left blank (the panel's Upload Image saves at once) keeps Core's title and body.
     await admin(backend, "/news", { battleRoyaleNews: { title: "", body: "", image: uploaded.body.image } });
     assert.deepEqual((await pageFor(backend.port, "4480234")).body.battleRoyaleNews.news.messages,
-      [{ title: "Battle Royale - 6.10", body: "Welcome to Battle Royale on Core!", image: url }]);
+      [{ title: "Battle Royale - 6.10", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: url }]);
     assert.deepEqual((await pageFor(backend.port, "3724489")).body.battleRoyaleNews.news.message,
-      { title: "Battle Royale - 1.8", body: "Welcome to Battle Royale on Core!" });
+      { title: "Battle Royale - 1.8", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni" });
 
     // With no picture set, the tile shows its own default one, as #343's 6.10 screenshot did.
     await admin(backend, "/news", { battleRoyaleNews: null });
@@ -525,7 +525,7 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
   try {
     // 11.21 (CL-10481509) has no MOTD screen: messages[] alone, as before.
     const news1121 = (await pageFor(backend.port, "10481509")).body.battleRoyaleNews;
-    assert.deepEqual(news1121, { news: { messages: [{ title: "Battle Royale - 11.21", body: "Welcome to Battle Royale on Core!", image: "" }],
+    assert.deepEqual(news1121, { news: { messages: [{ title: "Battle Royale - 11.21", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "" }],
       region_messages: [], platform_messages: [] } });
 
     // 11.30 (CL-10708866), 11.31 (CL-10800459), 11.40 (CL-11039906) and 11.50 (CL-11265652) read news.motds[] (UFortAthenaMOTDWidget) and still messages[].
@@ -536,7 +536,7 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
       assert.equal(section._locale, "en-US", cl);
       assert.ok(!Number.isNaN(Date.parse(section.lastModified)), cl);
       assert.ok(!Number.isNaN(Date.parse(section._activeDate)), cl);
-      assert.deepEqual(section.news.messages, [{ title: `Battle Royale - ${version}`, body: "Welcome to Battle Royale on Core!", image: "" }], cl);
+      assert.deepEqual(section.news.messages, [{ title: `Battle Royale - ${version}`, body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "" }], cl);
       assert.deepEqual(section.news.region_motds, [], cl);
       assert.deepEqual(section.news.platform_motds, [], cl);
       assert.equal(section.news.motds.length, 1, cl);
@@ -544,7 +544,7 @@ test("11.30+ get the lobby news as the message of the day: battleRoyaleNews.news
       assert.match(motd.id, /^CoreNews-[0-9a-f]{16}$/, cl);
       ids.add(motd.id);
       assert.deepEqual({ ...motd, id: undefined }, { entryType: "Text", id: undefined, title: `Battle Royale - ${version}`,
-        body: "Welcome to Battle Royale on Core!", image: "", tileImage: "", hidden: false, spotlight: false, sortingPriority: 100,
+        body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "", tileImage: "", hidden: false, spotlight: false, sortingPriority: 100,
         _type: "CommonUI Simple Message MOTD" }, cl);
     }
     assert.equal(ids.size, 4);
@@ -596,7 +596,7 @@ test("the panel's lobby news is a list of entries with adspace tags, served as m
 
     assert.deepEqual((await pageFor(backend.port, "3757339")).body.battleRoyaleNews.news.messages, [
       { title: "Season 1.9", body: "New map!", image: "https://example.com/a.jpg", adspace: "NEW!" },
-      { title: "Shop", body: "Welcome to Battle Royale on Core!", image: "" }
+      { title: "Shop", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni", image: "" }
     ]);
     // Builds before 1.9 read one message: the first entry.
     assert.deepEqual((await pageFor(backend.port, "3724489")).body.battleRoyaleNews.news.message, { title: "Season 1.8", body: "New map!" });

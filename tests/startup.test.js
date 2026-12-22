@@ -25,8 +25,8 @@ test("start-up checks answer the way the Cert client parses them", async () => {
     assert.deepEqual(page.body._images_, []);
     // Battle Royale's lobby news box (Core-Backend #61) and the login screen's message box name the build asking (#68):
     // the helpers ask as Cert (1.1).
-    assert.deepEqual(page.body.battleRoyaleNews.news.message, { title: "Battle Royale - 1.1", body: "Welcome to Battle Royale on Core!" });
-    assert.deepEqual(page.body.loginmessage.loginmessage.message, { title: "v1.1", body: "Welcome to Fortnite on Core!" });
+    assert.deepEqual(page.body.battleRoyaleNews.news.message, { title: "Battle Royale - 1.1", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni" });
+    assert.deepEqual(page.body.loginmessage.loginmessage.message, { title: "v1.1", body: "Welcome to Fortnite on Соrе! .gg/coreuni" });
     const pageFor = (changelist) => send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/content/api/pages/fortnite-game",
       headers: { "User-Agent": `game=Fortnite, engine=UE4, version=4.16.0-${changelist}+++Fortnite+Release-Cert` } });
     for (const [changelist, version] of [["3700114", "1.7.2"], ["3724489", "1.8"]]) {

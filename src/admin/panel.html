@@ -7094,7 +7094,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const loginMessageEnabled = data.loginMessageEnabled !== false;
 
       // 1. Battle Royale Lobby News: several entries, each with a picture and an adspace tag (Core-Backend #542).
-      const brDefault = defaults.battleRoyaleNews || { title: "Battle Royale - {version}", body: "Welcome to Battle Royale on Core!" };
+      const brDefault = defaults.battleRoyaleNews || { title: "Battle Royale - {version}", body: "Welcome to Battle Royale on Core! Join us at discord.gg/coreuni" };
       const brEntries = data.battleRoyaleNewsEntries || [];
       const isBrCustom = brEntries.length > 0;
       // How each build draws the news picture (#343: the backend's newsImageSizes, read from the builds' own widgets).
@@ -7134,7 +7134,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
       // 2. Login Screen Message
       const loginCustom = custom.loginMessage;
-      const loginDefault = defaults.loginMessage || { title: "v{version}", body: "Welcome to Fortnite on Core!" };
+      const loginDefault = defaults.loginMessage || { title: "v{version}", body: "Welcome to Fortnite on Соrе! .gg/coreuni" };
       const isLoginCustom = Boolean(loginCustom && (loginCustom.title || loginCustom.body));
 
       const loginTitle = el("input", {
