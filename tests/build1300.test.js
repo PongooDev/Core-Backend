@@ -28,9 +28,11 @@ import { createProfileStore } from "../src/profiles/store.js";
 import { mapDiscoveryQuests } from "../src/profiles/mapdiscovery.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
-import { hasSeasonHistory } from "../src/store/itemshop.js";
+import { hasSeasonHistory, seasonMoment } from "../src/store/itemshop.js";
 import { arenaEventId, arenaSeasonOf } from "../src/tournaments/arena.js";
-import { epicSeasonEvents } from "../src/tournaments/epicseason.js";
+import { epicSeasonEvents, epicSeasonImageFiles, epicSeasonImagePath } from "../src/tournaments/epicseason.js";
+import { enteredWindowOf } from "../src/tournaments/eventsservice.js";
+import { matchPoints, scoringOf } from "../src/tournaments/store.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 
@@ -123,13 +125,34 @@ test("13.00's flags, playlists, modes, intro and Arena: Season 12's own end with
   assert.deepEqual(eventCard("season13").flags, [lobbySeason13, lobbyStwSeason12]);
 });
 
-test("13.00's Compete tab: Epic's Season 13 open events (the Contender Cash Cup, the daily Trios and Hype cups, Hype Nite)", () => {
+test("13.00's Compete tab: Epic's Season 13 open events on their days, with their points", () => {
   const events = epicSeasonEvents(v1300, at("2026-12-21T12:00:00Z"), null, { matchmakingModes: {} });
-  assert.deepEqual(events.map(({ id, playlist }) => [id, playlist]), [["epicgames_s13_cc_contender", "tournamentS13Trios"],
-    ["epicgames_s13_dailycc_trios", "tournamentS13Trios"], ["epicgames_s13_daily_hypecup", "tournamentS13Trios"], ["epicgames_s13_hypenite_solo1", "tournamentS13Solo"]]);
-  assert.deepEqual(events[0].epic.requireAllTokens, ["ARENA_S13_Division5"]);
-  assert.match(events[0].epic.images.posterFront, /^13BR_Competitive_In-Game_Cashcup_Contender_Poster_Front-750x1080-e99f61ff/);
-  assert.equal(events[3].display.long_format_title.length > 0, true);
+  assert.deepEqual(events.map(({ id, playlist }) => [id, playlist]), [...[1, 2, 3, 4].map((n) => [`epicgames_s13_fncs_qual${n}_large`, "tournamentS13Solo"]),
+    ["epicgames_s13_cc_champion", "tournamentS13Trios"], ["epicgames_s13_cc_contender", "tournamentS13Trios"], ["epicgames_s13_platformcup_pc", "tournamentS13Solo"],
+    ["epicgames_s13_dailycc_trios", "tournamentS13Trios"], ["epicgames_s13_daily_hypecup", "tournamentS13Trios"], ["epicgames_s13_daily_hypecup_solo", "tournamentS13Solo"],
+    ["epicgames_s13_hypenite_solo1", "tournamentS13Solo"]]);
+  const event = (id, now = "2026-12-21T12:00:00Z") => epicSeasonEvents(v1300, at(now), null, { matchmakingModes: {} }).find((own) => own.id === `epicgames_s13_${id}`);
+  // The replay's day of a window: 21 December 2026 stands for a day of July 2020.
+  const offset = at("2026-12-21T12:00:00Z").getTime() - seasonMoment(at("2026-12-21T12:00:00Z"), null, 13).getTime();
+  const days = (id, now) => (event(id, now)?.windows ?? []).map(({ startsAt }) => new Date(Date.parse(startsAt) - offset).toISOString().slice(0, 10));
+  assert.deepEqual([1, 2, 3, 4].flatMap((n) => days(`fncs_qual${n}_large`)), ["2020-08-01", "2020-08-02", "2020-08-08", "2020-08-09"]);
+  assert.deepEqual(event("fncs_qual1_large").epic.requireAllTokens, ["ARENA_S13_Division8"]);
+  assert.deepEqual(event("cc_contender").epic.requireAllTokens, ["ARENA_S13_Division5"]);
+  assert.match(event("cc_contender").epic.images.posterFront, /^13BR_Competitive_In-Game_Cashcup_Contender_Poster_Front-750x1080-e99f61ff/);
+  for (const { epic, display } of events) {
+    assert.ok(display.long_format_title.length > 0, epic.entryId);
+    for (const file of Object.values(epic.images)) assert.ok(epicSeasonImageFiles.has(file) && fs.existsSync(epicSeasonImagePath(file)), file);
+  }
+  assert.equal(days("daily_hypecup").at(-1), "2020-07-24", "the Trios Hype Cup's last day");
+  assert.equal(days("daily_hypecup_solo")[0], "2020-07-25", "then the Solo one");
+  const points = (id, place, kills) => matchPoints(scoringOf(event(id)), { place, kills });
+  assert.deepEqual([[1, 25], [5, 3], [75, 0], [76, 1]].map(([place, kills]) => points("fncs_qual1_large", place, kills)), [34, 12, 1, 1], "at most 20 elimination points");
+  assert.deepEqual([[1, 0], [8, 2], [25, 0], [26, 0]].map(([place, kills]) => points("cc_contender", place, kills)), [14, 7, 1, 0]);
+  assert.deepEqual([[1, 0], [30, 25]].map(([place, kills]) => points("dailycc_trios", place, kills)), [35, 26]);
+  // A Wednesday's Trios match is entered for the cup of the player's league.
+  const wednesday = new Date(at("2020-07-22T12:00:00Z").getTime() + offset);
+  const entered = (division) => enteredWindowOf("player", 58085, v1300, wednesday, null, "Fortnite", { get: () => ({ hype: 0, division, matches: [] }) })?.eventId;
+  assert.deepEqual([0, 4, 7].map(entered), ["epicgames_s13_daily_hypecup", "epicgames_s13_cc_contender", "epicgames_s13_cc_champion"]);
   assert.ok(!epicSeasonEvents(v1261, at("2026-12-21T12:00:00Z"), null, { matchmakingModes: {} }).some(({ id }) => id.startsWith("epicgames_s13_")));
 });
 

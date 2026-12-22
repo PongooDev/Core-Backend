@@ -10941,16 +10941,20 @@ Each starts active; quests the account already has are left as they are.`, {
       // Epic's own events of Seasons 8 to 12 (Core-Backend #554, tournaments/epicseason.js): Core serves them by itself on
       // their season's builds, so they have no edit controls and no details page; the card holds their times and top ten.
       const seasonLabel = (season) => (season >= 11 ? `Chapter 2 Season ${season - 10}` : season === 10 ? "Season X" : `Season ${season}`);
+      // Steps of the same points at 1, 2, 3... eliminations: so many an elimination, up to the last step.
+      const cappedElimination = ({ eliminationPoints: steps = [] }) => (steps.length > 1 && steps.every(([atLeast, points], index) => atLeast === index + 1 && points === steps[0][1])
+        ? [`elimination: ${steps[0][1]} (up to ${steps.length} a match)`] : null);
       const placesText = (scoring) => [...scoring.placementPoints.map(([upTo, points], index) => {
         const from = index ? scoring.placementPoints[index - 1][0] + 1 : 1;
         return `${from === upTo ? `#${upTo}` : `#${from}–${upTo}`}: ${points}`;
       }), ...(scoring.pointsPerElimination ? [`elimination: ${scoring.pointsPerElimination}`] : []),
-        ...(scoring.eliminationPoints ?? []).map(([atLeast, points]) => `${atLeast}+ eliminations: +${points}`)].join(", ");
+        ...(cappedElimination(scoring) ?? (scoring.eliminationPoints ?? []).map(([atLeast, points]) => `${atLeast}+ eliminations: +${points}`))].join(", ");
       // The admin's changes to them (#557, settings epicEventOverrides): off, every session moved by some hours, or times of
       // its own in place of Epic's days; Epic's data for everything not changed.
       const weekdayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
       const epicDaysText = (days) => (days === null ? "Epic's days aren't recorded: it is listed only with times of its own"
         : days === "daily" ? "Epic's days: every day of the replay"
+          : days.daily ? `Epic's days: every day from ${days.daily[0]} to ${days.daily[1]} (on the season's replay)`
           : Array.isArray(days) ? `Epic's days: ${days.join(", ")} (on the season's replay)`
             : `Epic's days: every ${days.weekdays.map((day) => weekdayNames[day]).join(" and ")} of the replay`);
       const epicChangeText = (override) => (!override ? "Epic's own" : [override.enabled === false ? "off" : null,
@@ -11007,7 +11011,7 @@ Each starts active; quests the account already has are left as they are.`, {
               if (await act(api("/admin/api/epic-events/enabled", { enabled: !allOn }), allOn ? "Epic's season events are off: the lobbies ask again" : "Epic's season events are on: the lobbies ask again")) rerender();
             }, allOn ? "ghost" : "primary")),
           el("h3", { style: "font-size:15px; font-weight:700; color:#fff; margin:0 0 8px;", text: "Change an event" }),
-          el("div", { class: "note", text: "Start one of Epic's events earlier or later, run it at other times, or take it off. Its texts, pictures, league and points stay Epic's; matches already played keep their points." }),
+          el("div", { class: "note", text: "Start one of Epic's events earlier or later, run it at other times, or take it off. Events with dates of their own (Chapter 2 Season 3's cups, for one) can be played only on those days of the replay: to have one on other days, pick it here and give it times under Times of its own. Its texts, pictures, league and points stay Epic's; matches already played keep their points." }),
           select, box);
       };
       const epicEventCard = (event) => el("div", {

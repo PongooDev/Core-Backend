@@ -1,4 +1,200 @@
 {
+ "s13_fncs_qual1_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "001A2D",
+   "background_right_color": "30E3FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 3 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "QUALIFIER 1",
+   "title_line_1": "FNCS",
+   "shadow_color": "001A2D",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds. The top 50 players from Round Three in each region will advance to the Season Finals. Players will also accumulate Series Points based on each Qualifier's results, and top performers will also be invited to the Season Finals. Full rules and advancements for each round can be found at fortnite.com/competitive",
+   "background_left_color": "0971B8",
+   "long_format_title": "SOLO TOURNAMENT",
+   "poster_fade_color": "30E3FF",
+   "secondary_color": "001A2D",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_In-Game_Competitive_FNCS_Week1_Poster_Front-750x1080-ff70f53b777eeda307f75ca55b373040cee43bae.jpg",
+   "posterBack": "13BR_In-Game_Competitive_FNCS_Poster_Back_All-750x1080-4323a89ff850dc53709f4e363a8dfc15e6c99a8b.jpg",
+   "playlistTile": "13BR_In-Game_Competitive_FNCS_Week1_Modetile-1024x512-315cf07c831a38bb6c026c1166c2f260ce6b7410.jpg",
+   "loadingScreen": "13BR_In-Game_Competitive_FNCS_Week1_Modetile-1024x512-315cf07c831a38bb6c026c1166c2f260ce6b7410.jpg"
+  }
+ },
+ "s13_fncs_qual2_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "001A2D",
+   "background_right_color": "30E3FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 3 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "QUALIFIER 2",
+   "title_line_1": "FNCS",
+   "shadow_color": "001A2D",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds. The top 50 players from Round Three in each region will advance to the Season Finals. Players will also accumulate Series Points based on each Qualifier's results, and top performers will also be invited to the Season Finals. Full rules and advancements for each round can be found at fortnite.com/competitive",
+   "background_left_color": "0971B8",
+   "long_format_title": "SOLO TOURNAMENT",
+   "poster_fade_color": "30E3FF",
+   "secondary_color": "001A2D",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_In-Game_Competitive_FNCS_Week4_Poster_Front-750x1080-38c1df54535cc778f30077aeba46e62e12918999.jpg",
+   "posterBack": "13BR_In-Game_Competitive_FNCS_Poster_Back_All-750x1080-4323a89ff850dc53709f4e363a8dfc15e6c99a8b.jpg",
+   "playlistTile": "13BR_In-Game_Competitive_FNCS_Week4_Modetile-1024x512-e829fd8e79c193965d993eefe038cd2840aa84a9.jpg",
+   "loadingScreen": "13BR_In-Game_Competitive_FNCS_Week4_Modetile-1024x512-e829fd8e79c193965d993eefe038cd2840aa84a9.jpg"
+  }
+ },
+ "s13_fncs_qual3_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "001A2D",
+   "background_right_color": "30E3FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 3 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "QUALIFIER 3",
+   "title_line_1": "FNCS",
+   "shadow_color": "001A2D",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds. The top 50 players from Round Three in each region will advance to the Season Finals. Players will also accumulate Series Points based on each Qualifier's results, and top performers will also be invited to the Season Finals. Full rules and advancements for each round can be found at fortnite.com/competitive",
+   "background_left_color": "0971B8",
+   "long_format_title": "SOLO TOURNAMENT",
+   "poster_fade_color": "30E3FF",
+   "secondary_color": "001A2D",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_In-Game_Competitive_FNCS_Week2_Poster_Front-750x1080-f59e423c3ee52e4611164c105a56a4e6e31b009d.jpg",
+   "posterBack": "13BR_In-Game_Competitive_FNCS_Poster_Back_All-750x1080-4323a89ff850dc53709f4e363a8dfc15e6c99a8b.jpg",
+   "playlistTile": "13BR_In-Game_Competitive_FNCS_Week2_Modetile-1024x512-de3e41b8a8e014d78873f8eaa3a6e3c9e4e529af.jpg",
+   "loadingScreen": "13BR_In-Game_Competitive_FNCS_Week2_Modetile-1024x512-de3e41b8a8e014d78873f8eaa3a6e3c9e4e529af.jpg"
+  }
+ },
+ "s13_fncs_qual4_large": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "001A2D",
+   "background_right_color": "30E3FF",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Compete in the Fortnite Champion Series: Chapter 2 - Season 3 for a share of the $5,000,000 total prize pool.",
+   "short_format_title": "Fortnite Champion Series",
+   "title_line_2": "QUALIFIER 4",
+   "title_line_1": "FNCS",
+   "shadow_color": "001A2D",
+   "details_description": "Reach Champion League in Arena to unlock this event. This stage occurs across three rounds. The top 50 players from Round Three in each region will advance to the Season Finals. Players will also accumulate Series Points based on each Qualifier's results, and top performers will also be invited to the Season Finals. Full rules and advancements for each round can be found at fortnite.com/competitive",
+   "background_left_color": "0971B8",
+   "long_format_title": "SOLO TOURNAMENT",
+   "poster_fade_color": "30E3FF",
+   "secondary_color": "001A2D",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_In-Game_Competitive_FNCS_Week3_Poster_Front-750x1080-1e306dd46b8eb8339c6f39b88da9e4b94db110af.jpg",
+   "posterBack": "13BR_In-Game_Competitive_FNCS_Poster_Back_All-750x1080-4323a89ff850dc53709f4e363a8dfc15e6c99a8b.jpg",
+   "playlistTile": "13BR_In-Game_Competitive_FNCS_Week3_Modetile-1024x512-95263074ab9b2f77a7ae20c9d5868fb9319bd487.jpg",
+   "loadingScreen": "13BR_In-Game_Competitive_FNCS_Week3_Modetile-1024x512-95263074ab9b2f77a7ae20c9d5868fb9319bd487.jpg"
+  }
+ },
+ "s13_cc_champion": {
+  "display": {
+   "title_color": "010D2F",
+   "background_text_color": "010D2F",
+   "background_right_color": "FD2ED8",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFFFFF",
+   "schedule_info": "Every Wednesday",
+   "primary_color": "FFFFFF",
+   "flavor_description": "Prove yourself each week! ",
+   "short_format_title": "TRIOS CASH CUP",
+   "title_line_2": "CASH CUP",
+   "title_line_1": "CHAMPION",
+   "shadow_color": "1BD3FE",
+   "details_description": "This event is only available for Champion League players. This tournament occurs across one round, so make it count! Full details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "17D6FF",
+   "long_format_title": "Champion Cash Cup",
+   "poster_fade_color": "F75EDC",
+   "secondary_color": "031E6B",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "12BR_Competitive_In-Game_CashCup_Contender_Poster_Front-750x1080-7d0059f9c21fba09be77e0694739e3abc9dd7418.jpg",
+   "posterBack": "12BR_Competitive_In-Game_CashCup_Contender_Poster_Back-750x1080-4bcfabf9323206a77157e389f359cdce9e83f4e7.jpg",
+   "playlistTile": "12BR_Competitive_In-Game_CashCup_Contender_ModeTile-1024x512-a7c4c437196d653a87969bd0869952e8814e6e25.jpg",
+   "loadingScreen": "12BR_Competitive_In-Game_CashCup_Contender_ModeTile-1024x512-a7c4c437196d653a87969bd0869952e8814e6e25.jpg"
+  }
+ },
+ "s13_platformcup_pc": {
+  "display": {
+   "title_color": "6B0356",
+   "background_text_color": "6B0356",
+   "background_right_color": "EAF943",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "FFF608",
+   "schedule_info": "Every Thursday",
+   "primary_color": "FFF608",
+   "flavor_description": "Prove yourself each week! ",
+   "short_format_title": "SOLO CASH CUP",
+   "title_line_2": "CASH CUP",
+   "title_line_1": "PLATFORM",
+   "shadow_color": "A00180",
+   "details_description": "Reach Contender League in Arena mode to unlock this event. You'll be matched against other PC players only. This tournament occurs across one round, so make it count! Full details are available at www.epicgames.com/fortnite/competitive/news.",
+   "background_left_color": "FE20CC",
+   "long_format_title": "Platform Cash Cup",
+   "poster_fade_color": "E82FC3",
+   "secondary_color": "6B0356",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_Competitive_In-Game_Cashcup_PC_Poster_Front-750x1080-e27ce7e5aa3f43a558b25bc94a5426094e6b5180.jpg",
+   "posterBack": "12BR_Competitive_In-Game_CashCup_Contender_Poster_Back-750x1080-4bcfabf9323206a77157e389f359cdce9e83f4e7.jpg",
+   "playlistTile": "13BR_Competitive_In-Game_Cashcup_PC_Modetile-1024x512-c4da97819b25b5cdf284aed1e4235bf4238595b7.jpg",
+   "loadingScreen": "13BR_Competitive_In-Game_Cashcup_PC_Modetile-1024x512-c4da97819b25b5cdf284aed1e4235bf4238595b7.jpg"
+  }
+ },
+ "s13_daily_hypecup_solo": {
+  "display": {
+   "title_color": "FFFFFF",
+   "background_text_color": "EE2071",
+   "background_right_color": "FFA349",
+   "pin_earned_text": "Winner!",
+   "highlight_color": "F7FF00",
+   "schedule_info": "Every Day!",
+   "primary_color": "FFFFFF",
+   "flavor_description": "New winners every day, in this tournament for Open League ranked players only!",
+   "short_format_title": "Solo Tournament",
+   "title_line_2": "Hype Cup",
+   "title_line_1": "Daily",
+   "shadow_color": "EE2071",
+   "details_description": "Hype prizes are awarded to winning players every day in this tournament series. More details in the rules library on Fortnite.com/competitive",
+   "background_left_color": "FF4286",
+   "long_format_title": "Daily Hype Cup",
+   "poster_fade_color": "FFA349",
+   "secondary_color": "EE2071",
+   "base_color": "FFFFFF"
+  },
+  "images": {
+   "posterFront": "13BR_Competitive_In-Game_Evergreen_Orange_Poster_Front-750x1080-25c4b019ed64f2105e657263bd975f7c1962222a.jpg",
+   "posterBack": "13BR_Competitive_In-Game_Evergreen_Orange_Poster_Back-750x1080-4b534aedce875ee9ed9189fb2d7c6498377c0411.jpg",
+   "playlistTile": "13BR_Competitive_In-Game_Evergreen_Orange_Modetile-1024x512-b25197b55a47353cf53b97daeeaa82fa11065617.jpg",
+   "loadingScreen": "13BR_Competitive_In-Game_Evergreen_Orange_Modetile-1024x512-b25197b55a47353cf53b97daeeaa82fa11065617.jpg"
+  }
+ },
  "s13_cc_contender": {
   "display": {
    "title_color": "010D2F",

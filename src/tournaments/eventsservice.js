@@ -3,6 +3,7 @@ import { arenaEventId, arenaEvents, arenaModeOf, arenaPlayerOf, arenaSeasonOf, d
   scoreLocationsSeason } from "./arena.js";
 import { eliminationsStat, eventWindowsOf, eventsServiceBuild, hasShowdown, historiesOf, placementStat, showdownEvents, showdownPlaylistOf, showdownTiers,
   teamOf, tournamentIdOf } from "./showdown.js";
+import { epicSeasonEligible } from "./epicseason.js";
 import { eventsServicePayoutTable } from "./payouts.js";
 import { matchWindowOf, rankRows, runningWindowOf, scoringOf } from "./store.js";
 
@@ -306,7 +307,12 @@ export function enteredWindowOf(accountId, playlistId, build, now = new Date(), 
     const template = arenaEvents(build, { gameId }).templates.find((own) => own.eventTemplateId === divisionTemplateId(mode, rank, season));
     return template ? entered(arenaEventId(mode, season), divisionWindowId(mode, rank, season), template) : null;
   }
-  const event = showdownEvents(build, now, store, accountId).find((own) => own.playlistId === Number(playlistId) && runningWindowOf(own, now));
+  // Season 13's cups share a playlist at a time (tournaments/epicseason.js): the first the player's league may play. Earlier seasons'
+  // matches are entered for the first running one, whatever the league.
+  const { tokens } = eventsPlayerOf(accountId, gameId, build, arena);
+  const byLeague = arenaSeasonOf(build) >= 13;
+  const event = showdownEvents(build, now, store, accountId).find((own) => own.playlistId === Number(playlistId) && runningWindowOf(own, now)
+    && (!byLeague || epicSeasonEligible(own, tokens)));
   return event ? entered(tournamentIdOf(event), runningWindowOf(event, now).id, templateOf(event, gameId, build)) : null;
 }
 

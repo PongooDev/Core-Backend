@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { eventsDownload } from "../src/tournaments/eventsservice.js";
+import { enteredWindowOf, eventsDownload } from "../src/tournaments/eventsservice.js";
 import { epicEventCatalog, epicSeasonEligible, epicSeasonEvents, epicSeasonEventsBySeason, epicSeasonImageFiles, epicSeasonImagePath,
   validateEpicEventOverride } from "../src/tournaments/epicseason.js";
 import { hasShowdown, serveShowdownImage, showdownTicket, tournamentInformationFor } from "../src/tournaments/showdown.js";
-import { createTournamentStore, leaderboardOf, matchPoints, scoringOf, tournamentPlaylists } from "../src/tournaments/store.js";
+import { createTournamentStore, leaderboardOf, matchPoints, runningWindowOf, scoringOf, tournamentPlaylists } from "../src/tournaments/store.js";
 import { seasonMoment } from "../src/store/itemshop.js";
 import { del, get, post, startBackend } from "./helpers.js";
 
@@ -335,5 +335,35 @@ test("an Epic event's windows count down from two hours before each session, not
   for (const window of luxe.eventWindows) {
     assert.equal(Date.parse(window.beginTime) - Date.parse(window.countdownBeginTime), 2 * 60 * 60 * 1000);
     assert.ok(Date.parse(window.countdownBeginTime) > at.getTime(), "not in the mode select two weeks early");
+  }
+});
+
+test("an event with no recorded days is listed only with times of its own, on every season's list", () => {
+  const now = new Date("2026-12-22T12:00:00Z");
+  const listed = (settings) => epicSeasonEventsBySeason(now, null, settings).find(({ id }) => id === "epicgames_cashcup_solidgoldsquads1");
+  assert.equal(listed({}), undefined);
+  assert.equal(listed({ epicEventOverrides: { cashcup_solidgoldsquads1: { offsetHours: 5 } } }), undefined);
+  const windows = [{ startsAt: "2026-12-23T12:00:00.000Z", endsAt: "2026-12-23T15:00:00.000Z" }];
+  assert.deepEqual(listed({ epicEventOverrides: { cashcup_solidgoldsquads1: { windows } } }).windows.map(({ startsAt, endsAt }) => ({ startsAt, endsAt })), windows);
+});
+
+test("Seasons 8 to 12: a match is entered for the first running event of its playlist, whatever the player's league", () => {
+  const start = Date.parse("2026-12-22T12:00:00Z");
+  const seen = new Set();
+  for (const build of ["6058028", "6922310", "8723043", "9901083", "12905909"]) {
+    for (let day = 0; day < 75; day++) {
+      const now = new Date(start + day * 24 * 60 * 60 * 1000);
+      const events = epicSeasonEvents(build, now, null, {});
+      for (const playlistId of [58082, 58083, 58084, 58085]) {
+        const first = events.find((event) => event.playlistId === playlistId && runningWindowOf(event, now));
+        for (const arena of [{ get: () => null }, { get: () => ({ hype: 0, division: 0, matches: [] }) }, { get: () => ({ hype: 9000, division: 7, matches: [] }) }]) {
+          assert.equal(enteredWindowOf("player", playlistId, build, now, null, "Fortnite", arena)?.eventId ?? null, first?.id ?? null, `${build} ${now.toISOString()} ${playlistId}`);
+        }
+        if (first) seen.add(first.id);
+      }
+    }
+  }
+  for (const id of ["epicgames_luxe_cup_duos", "epicgames_online_open_week5", "epicgames_s10_fncs_week1_large", "epicgames_s11_fncs_week2_large", "epicgames_s12_fncs_week1_large"]) {
+    assert.ok(seen.has(id), id);
   }
 });

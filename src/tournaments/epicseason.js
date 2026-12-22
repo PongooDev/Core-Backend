@@ -86,8 +86,18 @@ const division6 = "division6";
 // Epic's points of Season 8's Weekend Cash Cups (their official rules, above), as an event's own scoring
 // (tournaments/store.js validateScoring's shape).
 const cashCupMarch2019 = { placementPoints: [[1, 10], [3, 7], [7, 5], [12, 3]], pointsPerElimination: 1 };
+// Epic's points of Chapter 2 Season 3's cups (their official rules, at 13 below). An elimination is a point, "capped at 20 elimination
+// points per match": a step for each of the first 20.
+const cappedEliminations = { pointsPerElimination: 0, eliminationPoints: Array.from({ length: 20 }, (_, index) => [index + 1, 1]) };
+const soloSummer2020 = { placementPoints: [[1, 14], [2, 11], [3, 10], [5, 9], [10, 8], [15, 7], [20, 6], [25, 5], [30, 4], [40, 3], [50, 2], [75, 1]],
+  ...cappedEliminations };
+const triosSummer2020 = { placementPoints: [[1, 14], [2, 11], [3, 9], [4, 8], [5, 7], [6, 6], [8, 5], [10, 4], [13, 3], [17, 2], [25, 1]], ...cappedEliminations };
+// 🟡 Places 25 to 27 weren't in the extract: 2, between its 3 and its 1. No cap was seen in this table's.
+const dailyTriosSummer2020 = { placementPoints: [[1, 35], [2, 29], [3, 26], [4, 23], [5, 20], [6, 17], [9, 14], [12, 11], [15, 9], [18, 7], [21, 5], [24, 3], [27, 2],
+  [30, 1]], pointsPerElimination: 1 };
 // [entry id, the mode's tournament playlist (events/ltms.js tournamentS<season><mode>), the Arena league it requires
-// or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily", or null (none recorded), and Epic's points
+// or null, its days: dates of Epic's calendar, or {weekdays: [0 Sunday .. 6 Saturday]}, or "daily", or {daily: [first, last]} (every day
+// from one date to another), or null (none recorded), and Epic's points
 // where they are recorded (else the in-game tournaments' preset)].
 const schedules = {
   8: [
@@ -139,18 +149,33 @@ const schedules = {
     ["s12_cc_contenders_round1", "Duos", contender, { weekdays: [4] }],
     ["s12_dailycup_duos", "Duos", null, "daily"]
   ],
-  // Chapter 2 Season 3's (13.00): the capture of 2020-07-15 above is of its days (tournamentinformation lastModified 2020-07-01);
-  // its open events are the Contender Cash Cup ("Every Wednesday", Contender League), the Daily Trios Cup and Daily Hype Cup
-  // ("Every Day!", winning Trios) and Hype Nite ("Sundays", no Hype to enter). Their pictures from Epic's CDN (fetched 2026-12-21,
-  // owner's standing OK), names without a hash kept as 13BR_Competitive_In-Game_<name>-<its SHA-1>. 🟡 The Cash Cup's mode isn't in
-  // its entry: Trios, the season's competitive mode (both daily cups'). Not served: the Champion and platform Cash Cups (Champion
-  // League, platform pools), Hype Nite+ (300 Hype bus fare), the creators', partners', invitational and test events; the season's
-  // Champion Series came after the capture.
+  // Chapter 2 Season 3's (13.00). Texts and pictures: the capture of 2020-07-15 above, and the content page's next one, of 2020-11-08,
+  // which still holds the season's later entries (the Champion Series, the Champion and Platform Cash Cups, the solo Daily Hype Cup).
+  // Pictures from Epic's CDN (fetched 2026-12-21 and 22, owner's standing OK), those without a hash named with their SHA-1.
+  // Days and points: Epic's rules pages of the season (fortnite.com/news: cash-cups-, daily-trios-cups-, hype-nite- and
+  // fncs-chapter-2-season-3-official-rules) and its schedule (fortnite-competitive-updates---chapter-2-season-3), read as search
+  // extracts only: Cash Cups on Wednesdays from 15 July to 12 August, Platform Cash Cups on Thursdays from 16 July to 13 August, Hype
+  // Nite on 28 June and on Sundays from 19 July to 16 August, the Champion Series' qualifiers on 1, 2, 8 and 9 August, daily cups
+  // from 14 July to 21 August (the Hype Cup for Trios to 24 July, then Solo). The Daily Trios Cup needs the Contender League.
+  // 🟡 The Daily Trios Cup's points are those from 25 July on (to 24 July Epic used the Cash Cups' table): an event has one table here.
+  // 🟡 Every match counts (Epic: at most ten a session, seven in a qualifier): countedMatches is an event's, not a session's.
+  // 🟡 The Contender Cash Cup, Hype Nite (Open and Contender Leagues) and the Hype Cups (Open League) kept higher leagues out: the tokens
+  // a window asks for can't, so higher leagues may play them. The Champion Cash Cup is listed before the Contender one, so a
+  // Champion player's match is entered for theirs (eventsservice.js enteredWindowOf). The Platform Cash Cup is the PC one, every Core player's platform. Not
+  // served: Hype Nite+ (300 Hype bus fare), the season finals (by invitation), the #FreeFortnite Cup (points for time survived), and
+  // the creators', partners', phone makers', invitational and test events.
   13: [
-    ["s13_cc_contender", "Trios", contender, { weekdays: [3] }],
-    ["s13_dailycc_trios", "Trios", null, "daily"],
-    ["s13_daily_hypecup", "Trios", null, "daily"],
-    ["s13_hypenite_solo1", "Solo", null, { weekdays: [0] }]
+    ["s13_fncs_qual1_large", "Solo", champion, ["2020-08-01"], soloSummer2020],
+    ["s13_fncs_qual2_large", "Solo", champion, ["2020-08-02"], soloSummer2020],
+    ["s13_fncs_qual3_large", "Solo", champion, ["2020-08-08"], soloSummer2020],
+    ["s13_fncs_qual4_large", "Solo", champion, ["2020-08-09"], soloSummer2020],
+    ["s13_cc_champion", "Trios", champion, ["2020-07-15", "2020-07-22", "2020-07-29", "2020-08-05", "2020-08-12"], triosSummer2020],
+    ["s13_cc_contender", "Trios", contender, ["2020-07-15", "2020-07-22", "2020-07-29", "2020-08-05", "2020-08-12"], triosSummer2020],
+    ["s13_platformcup_pc", "Solo", contender, ["2020-07-16", "2020-07-23", "2020-07-30", "2020-08-06", "2020-08-13"], soloSummer2020],
+    ["s13_dailycc_trios", "Trios", contender, { daily: ["2020-07-14", "2020-08-21"] }, dailyTriosSummer2020],
+    ["s13_daily_hypecup", "Trios", null, { daily: ["2020-07-14", "2020-07-24"] }, triosSummer2020],
+    ["s13_daily_hypecup_solo", "Solo", null, { daily: ["2020-07-25", "2020-08-21"] }, soloSummer2020],
+    ["s13_hypenite_solo1", "Solo", null, ["2020-06-28", "2020-07-19", "2020-07-26", "2020-08-02", "2020-08-09", "2020-08-16"], soloSummer2020]
   ]
 };
 const recurringSpanDays = 7;
@@ -167,8 +192,9 @@ function epicDaysOf(days, from, to) {
   if (days === null) return [];
   if (Array.isArray(days)) return days.map((day) => Date.parse(`${day}T00:00:00.000Z`)).filter((day) => day >= from && day < to);
   const list = [];
+  const [first, last] = (days.daily ?? []).map((day) => Date.parse(`${day}T00:00:00.000Z`));
   for (let day = Math.ceil(from / dayMs) * dayMs; day < to; day += dayMs) {
-    if (days === "daily" || days.weekdays.includes(new Date(day).getUTCDay())) list.push(day);
+    if (days.daily ? day >= first && day <= last : days === "daily" || days.weekdays.includes(new Date(day).getUTCDay())) list.push(day);
   }
   return list;
 }
@@ -226,7 +252,7 @@ function seasonEvents(season, now, store, served, overrides = {}, withDisabled =
     if (override?.windows?.length) {
       windows = override.windows.map(({ startsAt, endsAt }) => ({ id: `${id}_${minuteStamp(Date.parse(startsAt))}`, startsAt, endsAt }));
     } else {
-      const span = (days === "daily" ? dailySpanDays : recurringSpanDays) * dayMs;
+      const span = (days === "daily" || days?.daily ? dailySpanDays : recurringSpanDays) * dayMs;
       const from = Array.isArray(days) ? begins : Math.max(begins, moment - span);
       const to = Array.isArray(days) ? ends : Math.min(ends, moment + span);
       const shift = (override?.offsetHours ?? 0) * hourMs;
