@@ -326,3 +326,27 @@ test("An account that played 12.61's daily challenges today gets 13.00's five at
     assert.equal(dailies(), 0);
     assert.equal(statsOf(session).rested_xp ?? 0, 0);
   }));
+
+// Seen in a real profile after a 13.00 match: 7 Legacies, 28 punches and 4 whole cards read 8, 29 and 5.
+test("A punch card's tiers count a token once, also when it completes one of them", () => withSession(v1300, (session) => {
+  athenaQuestLogin(session);
+  const tokens = (id) => Object.values(itemsOf(session)).filter(({ templateId }) => lower(templateId) === id).reduce((sum, { quantity }) => sum + quantity, 0);
+  const openTiers = (card) => Object.values(itemsOf(session))
+    .filter(({ templateId, attributes }) => lower(templateId).startsWith(`quest:quest_s13_punchcard_${card}_`) && attributes.quest_state === "Active")
+    .map(({ attributes }) => attributes[`completion_quest_s13_punchcard_${card}`]);
+  const finishFirst = (pattern) => finish(session, Object.entries(itemsOf(session)).find(([, item]) => pattern.test(item.templateId) && item.attributes.quest_state === "Active"));
+  const agree = (card, token) => {
+    const counts = openTiers(card);
+    assert.ok(counts.length);
+    for (const count of counts) assert.equal(count, tokens(token), card);
+  };
+  for (let n = 0; n < 7; n++) finishFirst(/quest_s13_feat_/i);
+  assert.equal(tokens("token:athena_s13_featcompletion_token"), 7);
+  assert.equal(openTiers("achievements").length, 4, "the 5th closed the first tier");
+  agree("achievements", "token:athena_s13_featcompletion_token");
+  for (let n = 0; n < 30; n++) finishFirst(/quest_s13_punchcard_(elim|search|damage|shakedowns|thankdriver)/i);
+  assert.ok(tokens("token:athena_s13_punchcardpunch_token") > 25);
+  assert.ok(tokens("token:athena_s13_punchcardcompletion_token") >= 3);
+  agree("punchcardpunches", "token:athena_s13_punchcardpunch_token");
+  agree("punchcardcompletions", "token:athena_s13_punchcardcompletion_token");
+}));

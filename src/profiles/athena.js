@@ -1754,16 +1754,27 @@ function settleHeldItemObjectives(session) {
 }
 
 // Objectives that count an item event (4.0: Acquire of a token, HasCompletedQuest of a challenge) on the open challenges.
+// All of them move before any completes: a completed one settles the counts of the items held (settleHeldItemObjectives),
+// which a challenge not yet moved would then have the same token added to again. 13.00's punch cards count one token with
+// up to six tiers at once, so the 5th Legacy left the later tiers at 6.
 function itemObjectives(session, event, templateId, count) {
+  const moved = [];
   for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
     for (const objective of quest.objectives.filter((candidate) => candidate.itemEvent === event && candidate.item
       && candidate.item.toLowerCase() === templateId.toLowerCase())) {
-      if (session.profile("athena").profile.items[itemId]?.attributes.quest_state === "Active") addProgress(session, itemId, objective, count);
+      moveProgress(session, itemId, objective, count);
+      moved.push(itemId);
     }
   }
+  for (const itemId of moved) completeIfDone(session, itemId);
 }
 
 function addProgress(session, itemId, objective, count) {
+  moveProgress(session, itemId, objective, count);
+  completeIfDone(session, itemId);
+}
+
+function moveProgress(session, itemId, objective, count) {
   const tracker = session.profile("athena");
   const item = tracker.profile.items[itemId];
   const key = `completion_${objective.name}`;
@@ -1774,11 +1785,17 @@ function addProgress(session, itemId, objective, count) {
     // its progress reached the backend at all.
     log("Battle Royale", `${session.accountId}: ${questIdOf(item)} ${objective.name} ${value}/${objective.count}`);
   }
+}
+
+function completeIfDone(session, itemId) {
+  const item = session.profile("athena").profile.items[itemId];
+  // A challenge that completed before this one may have taken it out of the profile (a Legacy's bundle).
+  if (item?.attributes.quest_state !== "Active") return;
   const quest = athenaQuestOf(item);
   // A quest of 3.0's challenges may be done by some of its objectives (objectiveCompletionCount: Land at different named
   // locations, 10 of 18).
   const done = quest.objectives.filter((other) => (item.attributes[`completion_${other.name}`] ?? 0) >= other.count).length;
-  if (done >= (quest.objectiveCompletionCount ?? quest.objectives.length) && item.attributes.quest_state === "Active") completeQuest(session, itemId);
+  if (done >= (quest.objectiveCompletionCount ?? quest.objectives.length)) completeQuest(session, itemId);
 }
 
 // Objectives that count the season level (3.0's Quest_BR_LevelUp_SeasonLevel_25 and _50: ItemEvent

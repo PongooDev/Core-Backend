@@ -599,7 +599,8 @@ test("Season 8's weekly challenge tokens go aside at 9.41's first login, Season 
     playSeasonNine(session);
     const counters = weeklyCounters(profile);
     assert.ok(Object.keys(counters).some((id) => id.startsWith("quest_br_s9_")), "a Season 9 style challenge counts weekly challenges");
-    assert.ok(Object.values(counters).every((count) => count === 0), JSON.stringify(counters));
+    // Season 8's open tiers (35 to 60) stay with the 30 they have (keptPast).
+    assert.ok(Object.entries(counters).every(([id, count]) => count === (id.startsWith("quest_br_s9_") ? 0 : 30)), JSON.stringify(counters));
     seasonRewardFunctions().acquireAthenaToken(session, weeklyToken, 2);
     assert.ok(Object.entries(weeklyCounters(profile)).every(([id, count]) => !id.startsWith("quest_br_s9_") || count === 2));
   });
