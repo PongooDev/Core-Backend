@@ -142624,6 +142624,13 @@
       "ChallengeBundleSchedule:season13_buildabrella_schedule"
     ],
     "repeatableDailies": {
+      "dateOverrides": [
+        {
+          "end": "2020-07-06T13:00:00Z",
+          "quest": "quest_s13_repeatable_interact_fireworks_candyapple",
+          "start": "2020-07-02T13:00:00Z"
+        }
+      ],
       "fillCount": 5,
       "reducedXpReward": 0.1,
       "replacedRestedXp": 12600

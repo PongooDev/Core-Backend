@@ -1997,12 +1997,23 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
                     var table = JsonNode.Parse(JsonConvert.SerializeObject(tablePackage.GetExports().First(e => e.ExportType == "CurveTable")))!;
                     return value * Math.Round(table["Rows"]?[rowName]?["Keys"]?.AsArray().FirstOrDefault()?["Value"]?.GetValue<double>() ?? 1, 4);
                 }
-                athenaSeason["repeatableDailies"] = new SortedDictionary<string, object>(StringComparer.Ordinal)
+                var repeatableDailies = new SortedDictionary<string, object>(StringComparer.Ordinal)
                 {
                     ["fillCount"] = dailiesCard["FillCount"]?.GetValue<int>() ?? 0,
                     ["reducedXpReward"] = CardValue(dailiesCard["ReducedXPReward"]),
                     ["replacedRestedXp"] = (int)CardValue(dailiesCard["ReplacedRestedXpValue"])
                 };
+                // 13.20: a quest the card gives between two dates, whatever its weight (the fireworks of 4 July).
+                if (dailiesCard["DateOverrides"]?.AsArray() is { Count: > 0 } dateOverrides)
+                {
+                    string Moment(JsonNode? date) => new DateTime(date!["Ticks"]!.GetValue<long>(), DateTimeKind.Utc).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'");
+                    repeatableDailies["dateOverrides"] = dateOverrides.Select(entry => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+                    {
+                        ["quest"] = entry!["Quest"]!["AssetPathName"]!.GetValue<string>().Split('.')[^1].ToLowerInvariant(),
+                        ["start"] = Moment(entry["Start"]), ["end"] = Moment(entry["End"])
+                    }).ToList();
+                }
+                athenaSeason["repeatableDailies"] = repeatableDailies;
             }
         }
         // The seasons before it, whose definitions the build still has (6.02, CL 4461277, has AthenaSeason3 to 5 beside its

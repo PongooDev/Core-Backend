@@ -40,6 +40,7 @@ import { getQuest } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
 import { isRedirectTarget } from "../gamedata/templates.js";
 import { log } from "../log.js";
+import { seasonMoment } from "../store/itemshop.js";
 import { placements } from "../stats/store.js";
 import { defaultBanner } from "./defaults.js";
 import { battlePassGiftBox, giveGiftBox, giftBoxProfile, heldGiftBoxes, makeGoodGiftBox, moveAthenaGiftBoxes, newCollectionItemText, showsVictoryRoyaleGiftBox,
@@ -2079,6 +2080,8 @@ export const dailyRuntimeOptions = (build) => inBuild(String(build), () => (athe
 // 🟡 Best guesses, as the data has the values but not the moments: a done one is refilled at once ("Repeatable"); the card's day is
 // the punch card's (both have days_since_season_start_grant); days with no quest login add nothing more (the asset leaves
 // ReplacedRestedXpValueScalarForMissedDays unset).
+// 13.20's card has a DateOverrides entry (gamedata dateOverrides): "Set off fireworks around Lazy Lake" (weight 0, so never drawn)
+// from 2 to 6 July 2020, 13:00 UTC, on the season's replay. 🟡 It takes one of the day's fresh places.
 export const quickChallengesCardTemplateId = "RepeatableDailiesCard:repeatabledailiescard";
 const quickChallengesCard = () => athenaSeason()?.repeatableDailies;
 const freshXpScalar = 1;
@@ -2090,6 +2093,18 @@ function fillQuickChallenges(tracker, xpScalar) {
     const itemId = newDaily(tracker);
     if (!itemId) return;
     tracker.setItemAttribute(itemId, "xp_reward_scalar", xpScalar);
+  }
+}
+
+function dealDateOverrides(tracker, now) {
+  const overrides = quickChallengesCard().dateOverrides ?? [];
+  if (!overrides.length) return;
+  const moment = seasonMoment(now, null, athenaSeason().seasonNumber).getTime();
+  const heldIds = new Set(heldDailies(tracker).map(([, item]) => questIdOf(item)));
+  for (const { quest, start, end } of overrides) {
+    if (moment < Date.parse(start) || moment >= Date.parse(end) || heldIds.has(quest)) continue;
+    const itemId = grantAthenaQuest(tracker, quest);
+    if (itemId) tracker.setItemAttribute(itemId, "xp_reward_scalar", freshXpScalar);
   }
 }
 
@@ -2110,6 +2125,7 @@ function refreshQuickChallenges(session, now) {
     if (newDay && state === "Active" && item.attributes.xp_reward_scalar >= freshXpScalar) missed++;
     if (state === "Claimed" || (newDay && state === "Active")) tracker.removeItem(itemId);
   }
+  if (newDay) dealDateOverrides(tracker, now);
   fillQuickChallenges(tracker, newDay ? freshXpScalar : card.reducedXpReward);
   const [cardId, held] = Object.entries(tracker.profile.items).find(([, item]) => item.templateId === quickChallengesCardTemplateId) ?? [];
   const attributes = { days_since_season_start_grant: days, card_season_num: athenaSeason().seasonNumber };

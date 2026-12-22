@@ -21,7 +21,7 @@ import { update1260PluginSection } from "../src/events/update1260.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaSeason, dailyWeight, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { athenaQuestLogin, dailyRuntimeOptions } from "../src/profiles/athena.js";
+import { athenaQuestLogin, dailyRuntimeOptions, refreshAthenaDailies } from "../src/profiles/athena.js";
 import { foundersEditionOf } from "../src/profiles/founders.js";
 import { completeQuest, grant } from "../src/profiles/progress.js";
 import { findQuestItem } from "../src/profiles/quests.js";
@@ -31,7 +31,7 @@ import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { storefronts } from "../src/store/catalog.js";
 import { findRealMoneyOffer, foundersOffers, grantRealMoneyOffer, offerBlocked } from "../src/store/currency.js";
 import { eventStoreInstanceNow } from "../src/store/eventstore.js";
-import { itemShopOffers } from "../src/store/itemshop.js";
+import { itemShopOffers, nextReplayOf } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { getItem } from "../src/gamedata/items.js";
 import { hitTheRoadId } from "../src/world/hittheroad.js";
@@ -107,7 +107,9 @@ test("13.20 is CL-13777676 on its own data: 13.00's season, its new cosmetics, w
   assert.equal(dataBuild(v1320), v1320);
   assert.equal(dataBuild(v1300), v1300);
   const [season, before] = [inBuild(v1320, athenaSeason), inBuild(v1300, athenaSeason)];
-  assert.deepEqual(season, before, "the season is 13.00's");
+  const { dateOverrides, ...repeatableDailies } = season.repeatableDailies;
+  assert.deepEqual({ ...season, repeatableDailies }, before, "the season is 13.00's, but for the Quick Challenge of 4 July");
+  assert.deepEqual(dateOverrides, [{ quest: "quest_s13_repeatable_interact_fireworks_candyapple", start: "2020-07-02T13:00:00Z", end: "2020-07-06T13:00:00Z" }]);
   const cosmetics = inBuild(v1320, athenaCosmetics);
   assert.equal(cosmetics["AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x"].name, "Captain America");
   assert.equal(inBuild(v1300, athenaCosmetics)["AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x"], undefined);
@@ -123,7 +125,9 @@ test("13.20's Quick Challenges: 13.00's 40 with its own damage counts, five open
     assert.equal(pool.length, 40);
     assert.ok(!pool.some((id) => id.includes("fireworks")));
     assert.equal(getAthenaQuest("quest_s13_repeatable_damage").objectives[0].count, 500);
-    assert.deepEqual(athenaSeason().repeatableDailies, { fillCount: 5, reducedXpReward: 0.1, replacedRestedXp: 12600 });
+    const { dateOverrides, ...card } = athenaSeason().repeatableDailies;
+    assert.equal(dateOverrides.length, 1);
+    assert.deepEqual(card, { fillCount: 5, reducedXpReward: 0.1, replacedRestedXp: 12600 });
   });
   assert.deepEqual(dailyRuntimeOptions(v1320), dailyRuntimeOptions(v1300));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1320-"));
@@ -134,6 +138,29 @@ test("13.20's Quick Challenges: 13.00's 40 with its own damage counts, five open
       const open = Object.values(session.profile("athena").profile.items)
         .filter(({ templateId, attributes }) => templateId.startsWith("Quest:quest_s13_repeatable_") && attributes.quest_state === "Active");
       assert.equal(open.length, 5);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+test("13.20's Quick Challenges have the fireworks at Lazy Lake from 2 to 6 July of the season's replay, one of the five", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1320-"));
+  try {
+    inBuild(v1320, () => {
+      const session = openSession(createProfileStore(dir), "a1320000000000000000000000000002");
+      const openOn = (iso) => {
+        refreshAthenaDailies(session, nextReplayOf(at(iso), at("2026-12-22T12:00:00Z"), null, 13));
+        return Object.values(session.profile("athena").profile.items)
+          .filter(({ templateId, attributes }) => /quest_s13_repeatable_/i.test(templateId) && attributes.quest_state === "Active");
+      };
+      const fireworks = (items) => items.filter(({ templateId }) => /interact_fireworks_candyapple$/i.test(templateId));
+      for (const [iso, count] of [["2020-06-30T15:00:00Z", 0], ["2020-07-04T15:00:00Z", 1], ["2020-07-05T15:00:00Z", 1], ["2020-07-08T15:00:00Z", 0]]) {
+        const open = openOn(iso);
+        assert.equal(open.length, 5, iso);
+        assert.equal(fireworks(open).length, count, iso);
+      }
+      assert.equal(getAthenaQuest("quest_s13_repeatable_interact_fireworks_candyapple").objectiveCompletionCount, 5);
     });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
