@@ -84,6 +84,15 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 // RestedXPAccum, the Supercharged XP the match's XP events took, which accoladeXp leaves out (matchRestedXp). The end-of-match screen lists them as
 // MatchXP and Medals. Older builds send neither and keep the formula.
 
+export const recordResultsPath = "/fortnite/api/game/v2/battleroyale/recordresults";
+// The route reads its body itself (app.js ownBody), once the token is known: a gameserver's up to 1 MB, anyone else's up to
+// the parser's own 100 KB. A report has every player whose team got its place; one player's entry with a long match's
+// accolades is about 3 KB (rebuilt from a server's log), up to an estimated 6 KB with their secondaryXp (12.20+), so 36
+// such players passed 100 KB and none of them got their result.
+const shortBody = express.json();
+const reportBody = express.json({ limit: "1mb" });
+const resultsBody = (req, res, next) => (isDedicatedServerToken(req.session) ? reportBody : shortBody)(req, res, next);
+
 // How long a paid match is remembered. CoreV2 reports a player once a match, when their team is out or has won; a
 // replay of a report weeks later isn't something a gameserver does.
 const rewardedMatchMs = 30 * 24 * 60 * 60 * 1000;
@@ -274,7 +283,7 @@ export function battleRoyaleRoutes(context) {
     const friends = new Set(context.friends.accepted(accountId));
     return results.filter((other) => other?.accountId !== accountId && other?.place === place && friends.has(other.accountId)).length;
   };
-  router.post("/fortnite/api/game/v2/battleroyale/recordresults", auth, (req, res) => {
+  router.post(recordResultsPath, auth, resultsBody, (req, res) => {
     const playlistId = playlistOf(req.body);
     const results = Array.isArray(req.body?.results) && Number.isInteger(playlistId) && playlistId > 0 ? req.body.results : [];
     const countWins = req.body?.countWins === true;

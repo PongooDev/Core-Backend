@@ -327,3 +327,29 @@ test("a match's V-Bucks reach a Battle Royale client that only asks for athena a
     backend.close();
   }
 });
+
+test("a gameserver's report of 100 players with their accolades is taken; the same without its token isn't read, and other routes keep their limit", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "LongReport");
+    const matches = () => {
+      const file = path.join(backend.dataDir, "accounts", player.accountId, "stats.json");
+      return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")).playlists[10]?.matchesplayed ?? 0 : 0;
+    };
+    const accolades = Array.from({ length: 40 }, (_, index) => ({ templateId: `Accolades:accoladeid_long_name_${index}`, count: 3, medal: false }));
+    // The others are players this backend doesn't know: skipped, but in the body.
+    const others = Array.from({ length: 99 }, (_, index) => ({ accountId: index.toString(16).padStart(32, "0"), place: 2, kills: 1, secondsAlive: 600, accoladeXp: 0, accolades }));
+    const report = { playlistId: 10, matchId: "10AC", results: [...others, { accountId: player.accountId, place: 1, kills: 1, secondsAlive: 600 }] };
+    assert.ok(JSON.stringify(report).length > 300 * 1024);
+    assert.equal((await results(backend, undefined, report)).status, 401);
+    assert.equal((await results(backend, player.token, report)).status, 413);
+    assert.equal(matches(), 0);
+    const dedicated = await dedicatedServerToken(backend.port);
+    assert.equal((await post(backend.port, "/fortnite/api/game/v2/battleroyale/recordwin", dedicated, report)).status, 413);
+    assert.equal((await results(backend, dedicated, report)).status, 200);
+    assert.equal(matches(), 1);
+    assert.equal((await results(backend, dedicated, { ...report, pad: "x".repeat(1024 * 1024) })).status, 413);
+  } finally {
+    backend.close();
+  }
+});

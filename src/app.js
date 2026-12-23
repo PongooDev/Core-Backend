@@ -72,7 +72,7 @@ import { creativeAdminRoutes } from "./admin/creative.js";
 import { backupAdminRoutes, importPath as backupImportPath } from "./admin/backup.js";
 import { createBackupService } from "./backup/service.js";
 import { dssRoutes } from "./services/dss/dss.js";
-import { battleRoyaleRoutes } from "./services/fortnite/battleroyale.js";
+import { battleRoyaleRoutes, recordResultsPath } from "./services/fortnite/battleroyale.js";
 import { feedbackRoutes } from "./services/fortnite/feedback.js";
 import { statsRoutes } from "./services/fortnite/stats.js";
 import { structureLimitRoutes } from "./services/fortnite/structurelimit.js";
@@ -317,9 +317,11 @@ export function createApp(config, context = createContext(config)) {
   app.use(datarouterRoutes(context));
   // The admin panel's news image upload (#215) reads its larger body itself, after the admin gate (admin/routes.js).
   const json = express.json();
+  // So does a gameserver's report of its match, after its token (services/fortnite/battleroyale.js).
   // So does the Creative island upload (admin/creative.js, PongooDev/CoreV2#488), and an island file's import, the
   // player's (services/core/islands.js) and the admin's (Core-Launcher #21).
   const ownBody = (url) => url === "/admin/api/news/image" || url === islandImportPath || url === backupImportPath
+    || url === recordResultsPath
     || /^\/admin\/api\/accounts\/[^/]+\/creative\/([^/]+\/upload|import)$/.test(url);
   app.use((req, res, next) => (ownBody(req.path) ? next() : json(req, res, next)));
   app.use(express.urlencoded({ extended: false }));
