@@ -4,6 +4,11 @@ const questRewardIds = (rewards) => rewards
   .filter((reward) => reward.templateId.toLowerCase().startsWith("quest:"))
   .map((reward) => reward.templateId.slice("quest:".length).toLowerCase());
 
+// "Loot Llamas", the store tutorial: outpostquest_t1_l1 grants it to 5.0. From 5.10's data (CL-4240749) no quest does, it
+// gives nothing, and the founders quests no longer wait for it: Epic retired it without its Deprecated mark. It isn't a
+// starting quest then (profiles/lootllamas.js).
+export const lootLlamasQuest = "homebaseonboardingafteroutpost";
+
 const data = perBuild((read) => {
   const quests = read("quests", {});
   const granted = new Set(
@@ -14,7 +19,7 @@ const data = perBuild((read) => {
     ]))
   );
   const starting = Object.entries(quests)
-    .filter(([id, quest]) => quest.type === "Onboarding" && !quest.deprecated && !quest.prerequisiteQuest && !granted.has(id))
+    .filter(([id, quest]) => quest.type === "Onboarding" && !quest.deprecated && !quest.prerequisiteQuest && !granted.has(id) && id !== lootLlamasQuest)
     .map(([id]) => id);
   // The quest line: the quests each quest's claim grants (its Rewards and HiddenRewards that are quests the build has;
   // reward choices are left out, as which one the player took isn't kept), and the quests that grant each one.

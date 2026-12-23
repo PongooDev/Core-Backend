@@ -1,5 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { inBuild } from "../src/builds/context.js";
+import { rollContents } from "../src/cardpacks/contents.js";
+import { startingQuests } from "../src/gamedata/quests.js";
+import { grantQuest, questIdOf } from "../src/profiles/quests.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
+import { lootLlamaVoucherMissing } from "../src/profiles/lootllamas.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { worldInfo } from "../src/world/theaters.js";
 import { dedicatedServerToken, get, post, startBackend, userLogin } from "./helpers.js";
 
 // CoreV2 #156: after the first storm shield defense, "Loot Llamas" (HomebaseOnboardingAfterOutpost) locks the front end
@@ -129,5 +141,35 @@ test("claiming the defense with its voucher pack unopened gives that pack's vouc
     assert.equal((await p.quest()).attributes.completion_open_card_pack, 0, "opening the voucher pack is not redeeming the llama");
   } finally {
     backend.close();
+  }
+});
+
+test("5.10 retired Loot Llamas: no new account starts with it, and it earns no voucher", () => {
+  const quest = "homebaseonboardingafteroutpost";
+  for (const build of ["4240749", "5046157", "9380822", "13498980", "13777676", "13884634"]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-lootllamas-"));
+    try {
+      inBuild(build, () => {
+        assert.deepEqual(startingQuests(), ["homebaseonboarding"], build);
+        const session = openSession(createProfileStore(dir), "llama");
+        const tracker = session.profile("profile0");
+        const held = () => Object.values(tracker.profile.items).filter((item) => questIdOf(item) === quest);
+        const login = () => clientQuestLogin({ session, notifications: [], profileId: "profile0" });
+        login();
+        assert.equal(held().length, 0, build);
+        grantQuest(tracker, quest);
+        assert.equal(lootLlamaVoucherMissing(tracker.profile), false, build);
+        login();
+        assert.equal(held().length, 1, `${build}: one an earlier login gave stays`);
+        // The first Mini Reward Llama comes with the first defense's own rewards.
+        const defense = worldInfo(new Date()).missions.flatMap(({ availableMissions }) => availableMissions)
+          .find(({ missionRewards }) => missionRewards.tierGroupName === "Outpost_Select_Theater1");
+        const pack = defense?.missionRewards.items.find(({ itemType }) => /zcp_voucher_basicpack/i.test(itemType));
+        assert.ok(pack, `${build}: the first defense gives a Mini Reward Llama`);
+        assert.deepEqual(rollContents(pack.itemType).map(({ templateId, quantity }) => [templateId, quantity]), [[voucher, 1]]);
+      });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
   }
 });

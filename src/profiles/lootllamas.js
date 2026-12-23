@@ -1,3 +1,4 @@
+import { getQuest, lootLlamasQuest as questId, questParents } from "../gamedata/quests.js";
 import { log } from "../log.js";
 import { grant } from "./progress.js";
 import { findQuestItem } from "./quests.js";
@@ -20,13 +21,18 @@ import { findQuestItem } from "./quests.js";
 // the voucher, when its profile next loads and by the claim that starts the step (ClaimQuestReward). A
 // ZCP_Voucher_BasicPack[_Outpost_Theater<n>] still waiting is opened for it (its contents are that one voucher,
 // cardpacks/contents.js), so the defense's voucher is not given twice.
-const questId = "homebaseonboardingafteroutpost";
 const objective = "completion_open_card_pack";
 const voucher = "AccountResource:voucher_basicpack";
 const ways = new Set([voucher, "CardPack:cardpack_basic"].map((id) => id.toLowerCase()));
 const isVoucherPack = (item) => item.templateId.toLowerCase().startsWith("cardpack:zcp_voucher_basicpack") && item.quantity > 0;
 
+// 5.10 (CL-4240749) retired the quest (gamedata/quests.js): no storm shield defense grants it, and 13.00 and 13.30 have none
+// of its scripted actions (no sender found for its last objective either). Accounts Core gave it there before still hold
+// it: it earns no voucher.
+const isRetired = () => Boolean(getQuest(questId)) && !questParents(questId).length;
+
 export function lootLlamaVoucherMissing(profile) {
+  if (isRetired()) return false;
   const itemId = findQuestItem(profile, questId);
   const quest = itemId && profile.items[itemId];
   if (!quest || quest.attributes.quest_state !== "Active" || (quest.attributes[objective] ?? 0) >= 1) return false;
