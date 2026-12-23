@@ -887,7 +887,7 @@ const season12Items = (now) => {
 };
 export const season12StoreEnd = "2020-06-17T00:00:00.000Z";
 const season12Now = () => storeEventNow() === lobbySeason12;
-// 13.30's (CL-13884634) Chapter 2 Season 3 store, each item from its own day on Season 13's replay. Epic's Homebase Status Reports
+// 13.00's (CL-13649278), 13.20's and 13.30's Chapter 2 Season 3 store, each item from its own day on Season 13's replay. Epic's Homebase Status Reports
 // for the season (devtrackers.gg's copies; fortnite.com refuses scripted reads) date them, 8 PM ET being 00:00 UTC, and none ends
 // any of these:
 // - 6.17 report: the Walloper from June 19 (Schematic:SID_Blunt_Hammer_Flintlock_SR_Ore_T01, WID "Walloper") and Star-Spangled
@@ -895,14 +895,14 @@ const season12Now = () => storeEventNow() === lobbySeason12;
 // - 6.30 report: Tricera Ops Ramirez (Hero:HID_Commando_039_Pajama_Party_SR_T01), Patriot Penny, Old Glory A.C. and Stars and
 //   Stripes Jonesy, on sale with no day (🟡: from the report's, 1 July 00:00 UTC); Prehistoric Izza from July 10; Jurassic Ken from
 //   July 17.
-// - 7.21 report, 13.30's own: Paleo Luna from July 24 and Archaeolo-Jess from July 31.
-// The 8.5 report's Dennis Jr., Surround Pound and Redline Ramirez came with 13.40, so 13.30 doesn't sell them. The Boombox and Primal
+// - 7.21 report: Paleo Luna from July 24 and Archaeolo-Jess from July 31.
+// The 8.5 report's Dennis Jr., Surround Pound and Redline Ramirez came with 13.40, so they aren't sold. The Boombox and Primal
 // weapons are in 13.30's data, but no 2020 report has them in this store: the wikis' "Blasted Badlands" is the later years' too.
 // 🟡 One of each. The Fortnite Wiki gives Old Glory A.C., Jurassic Ken and Archaeolo-Jess 2,800 Gold; the others have their kind's
 // price, a legendary hero's 2,800 and a legendary schematic's 1,680.
 // Its trackers are Season13.* (Core's name); its items count down to the season's end, 27 August 2020 00:00 UTC (its replay's 71 days).
-// 🟡 13.00 and 13.20 still have Season 11's store.
-const season13StoreBuild = 13884634;
+// A build without an item's data leaves it out (eventStoreOffers), as 13.00 does Tricera Ops Ramirez and Jurassic Ken.
+const season13StoreBuild = 13649278;
 const s13Item = (templateId, price, from) => ({ templateId, price, limit: 1, from });
 export const season13EventItems = [
   s13Item("Schematic:sid_blunt_hammer_flintlock_sr_ore_t01", 1680, "2020-06-20T00:00:00.000Z"),

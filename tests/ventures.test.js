@@ -276,7 +276,7 @@ test("over the wire: the zone's backpack is theater2, saved for the next login; 
   }
 });
 
-test("13.30's Event Store is Season 13's, each item from its day in Epic's reports; 13.20's and 12.61's stay as they were", () => {
+test("13.00's to 13.30's Event Store is Season 13's, each item from its day in Epic's reports and only where the build has it; 12.61's stays as it was", () => {
   const at = (build, iso, run) => {
     configureEvents({ mode: "auto", seasonStarts: { 12: "2020-02-20", 13: "2020-06-17" } });
     try {
@@ -294,10 +294,15 @@ test("13.30's Event Store is Season 13's, each item from its day in Epic's repor
   assert.ok(!offered(v1330, "2020-07-24T12:00:00Z").includes(luna));
   assert.ok(offered(v1330, "2020-07-25T12:00:00Z").includes(luna), "Paleo Luna, 24 July 8 PM ET");
   assert.ok(!offered(v1330, "2020-07-31T12:00:00Z").includes(jess));
-  assert.equal(offered(v1330, "2020-08-01T12:00:00Z").length, 10, "Archaeolo-Jess, 31 July 8 PM ET");
+  const august = offered(v1330, "2020-08-01T12:00:00Z");
+  assert.equal(august.length, 10, "Archaeolo-Jess, 31 July 8 PM ET");
   assert.ok(!offered(v1330, "2020-07-22T12:00:00Z").includes(halloween), "no Season 11 hero in July");
   assert.equal(at(v1330, "2020-07-22T12:00:00Z", eventStoreInstanceNow), "Season13.STWSpecialEventStoreFront");
   assert.equal(at(v1330, "2020-07-22T12:00:00Z", eventStoreEnds).stwEventStoreEnd.toISOString(), "2020-08-27T00:00:00.000Z");
-  assert.ok(offered(v1320, "2020-07-22T12:00:00Z").includes(halloween));
+  assert.deepEqual(offered(v1320, "2020-08-01T12:00:00Z"), august, "13.20 has all ten");
+  const v1300 = "13649278";
+  const lacking = inBuild(v1300, () => season13EventItems.filter(({ templateId }) => !getItem(templateId)).map(({ templateId }) => templateId.toLowerCase()));
+  assert.deepEqual(lacking, ["hero:hid_commando_039_pajama_party_sr_t01", "hero:hid_ninja_039_dino_ninja_sr_t01"]);
+  assert.deepEqual(offered(v1300, "2020-08-01T12:00:00Z"), august.filter((id) => !lacking.includes(id)));
   assert.equal(at("13498980", "2020-06-01T12:00:00Z", eventStoreInstanceNow), "Season12.STWSpecialEventStoreFront");
 });
