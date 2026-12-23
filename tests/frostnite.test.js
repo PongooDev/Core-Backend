@@ -13,6 +13,7 @@ import { eventQuestLine } from "../src/events/quests.js";
 import { snowflakeTickets } from "../src/events/winter2017.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { perBuild } from "../src/gamedata/read.js";
+import { advanceObjective, claimQuest, grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { findOffer, storefronts } from "../src/store/catalog.js";
@@ -23,6 +24,7 @@ import { frostniteGenerator, frostniteId, frostniteTag, frostniteZoneTheme } fro
 // Frostnite (7.10, CL-4667333; CoreV2 #478): its theater, quests, Winter Llama, Event Store and rewards.
 const v710 = "4667333";
 const v700 = "4629139";
+const wave30Quest = "winterquest_2018_endgamewave30_completion";
 const v720 = "4727874";
 const v740 = "5046157";
 // Season 7's replay from a fixed first day, so that a date is a day of the season (6 December 2018 is day 1).
@@ -94,7 +96,8 @@ test("the weekly challenge: Slip Out from 30 December, Burn Bright from 8 Januar
 
 test("its quests come at quest login while it runs, the week's challenge with them, and leave with it", () => withSeason7(replayStart, () => {
   inBuild(v710, () => {
-    for (const questId of frostniteQuests) assert.ok(getQuest(questId), questId);
+    for (const questId of frostniteQuests.filter((id) => id !== wave30Quest)) assert.ok(getQuest(questId), questId);
+    assert.ok(!frostniteEventQuests(beforeWeeks).includes(wave30Quest), "7.10 hasn't the 128 zone or its quest");
     assert.ok(!frostniteEventQuests(beforeWeeks).some((questId) => questId.includes("challenge")));
     assert.ok(frostniteEventQuests(slipOutDay).includes(frostniteWeekQuest(1)));
     assert.ok(frostniteEventQuests(burnBrightDay).includes(frostniteWeekQuest(2)));
@@ -192,4 +195,24 @@ test("7.20 on: the normal zones carry the tag the survival quests count by, a we
     for (const [weekly, tags] of regions) assert.deepEqual(tags, weekly ? [`${frostniteTag}.Week01`] : [tag], build);
   });
   inBuild(v710, () => assert.ok(tagsOf().filter(([weekly]) => !weekly).every(([, tags]) => tags.length === 0)));
+}));
+
+test("7.20's banner for all 30 waves of a 128 zone: its quest comes with Frostnite and its pack gives the banner", () => withSeason7(replayStart, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-wave30-"));
+  try {
+    for (const build of [v720, "4834550", v740]) inBuild(build, () => {
+      assert.ok(eventQuests().includes(wave30Quest), build);
+      assert.ok(eventQuestLine("Frostnite2018").has(wave30Quest));
+      const session = openSession(createProfileStore(dir), `wave30${build}`);
+      grant(session, `Quest:${wave30Quest}`, 1);
+      const { items } = session.profile("profile0").profile;
+      const quest = () => Object.keys(items).find((id) => items[id].templateId.toLowerCase() === `quest:${wave30Quest}`);
+      advanceObjective(session, getQuest(wave30Quest).objectives[0].name, 1);
+      claimQuest(session, quest());
+      assert.ok(Object.values(items).some(({ templateId }) => templateId.toLowerCase() === "cardpack:cardpack_winter2018_banner_wave30endgame"), "the pack");
+      assert.deepEqual(rollContents("CardPack:cardpack_winter2018_banner_wave30endgame"), [{ templateId: "HomebaseBannerIcon:Winter2018Wave30Complete", quantity: 1 }]);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 }));

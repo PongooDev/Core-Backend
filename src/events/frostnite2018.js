@@ -31,6 +31,8 @@ export const winterLlama2018 = "CardPack:cardpack_event_2018_winter";
 //   the Frozen Troll, and Landmark_CelebrateNewYear, Legendary hero HID_Commando_025). Nothing grants _2 to _7, so all
 //   seven are given at the start, as Into the Storm's Hidden_1 (events/storm2018.js).
 // - Hidden_WatchVideo counts the event's video (a hidden quest, no reward).
+// - EndgameWave30_Completion (7.20's data on): Update v7.20's "Earn a new Reward Banner for completing all 30 waves of Frostnite in
+//   a 128 Power Level zone!" (its stat: WaveComplete, Mission.Wave = 30, Zone.Difficulty >= 50, not in a week's challenge).
 export const frostniteQuests = [
   "winterquest_2018_frostnite_collect_bluglo",
   "winterquest_2018_frostnite_collect_treasure",
@@ -49,7 +51,8 @@ export const frostniteQuests = [
   "winterquest_2018_savesurvivors",
   "winterquest_2018_reactive_fetch_packingpresents",
   ...Array.from({ length: 7 }, (_, index) => `winterquest_2018_hidden_${index + 1}`),
-  "winterquest_2018_hidden_watchvideo"
+  "winterquest_2018_hidden_watchvideo",
+  "winterquest_2018_endgamewave30_completion"
 ];
 
 // The weekly Frostnite challenges ("Be on the lookout for weekly challenges in the coming weeks!"). Each week is a
