@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { inBuild } from "../src/builds/context.js";
 import { trackChanges } from "../src/profiles/changes.js";
 import { defaultStats } from "../src/profiles/defaults.js";
-import { transmogItem, transmogTier } from "../src/transmog/transmog.js";
+import { rewardChoices, transmogItem, transmogTier } from "../src/transmog/transmog.js";
 import { post, startBackend, userLogin } from "./helpers.js";
 
 function memorySession() {
@@ -23,6 +24,13 @@ test("the result's rarity is the highest tier whose cost the points reach", () =
   assert.equal(transmogTier({ tiers }, 64), 1);
   assert.equal(transmogTier({ tiers }, 399), 2);
   assert.equal(transmogTier({ tiers }, 5000), 4);
+});
+
+test("the expedition trap keys give traps, whose loot tier group 2.2 renamed", () => {
+  for (const [build, group] of [["3700114", "CCK_Expedition_Trap_Rare"], ["3841827", "CCK_Expedition_Traps_Rare"], ["13498980", "CCK_Expedition_Traps_Rare"]]) {
+    const choices = inBuild(build, () => rewardChoices(group, "r"));
+    assert.ok(choices.length && choices.every((templateId) => /^schematic:sid_(floor|wall|ceiling)/i.test(templateId)), `${build} ${group}`);
+  }
 });
 
 test("a key turns sacrificed items into an item of its kind, spending its resource and itself", () => {

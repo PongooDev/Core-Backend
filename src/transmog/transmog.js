@@ -32,7 +32,7 @@ const fallbackHeroSquad = "Squad_Combat_AdventureSquadOne";
 const keys = perBuild((read) => new Map(Object.entries(read("transmog", {})).map(([templateId, key]) => [templateId.toLowerCase(), { templateId, ...key }])));
 const rarityCodes = ["c", "uc", "r", "vr", "sr"];
 const skipWords = new Set(["cck", "expedition", "core", "people", "common", "uncommon", "rare", "veryrare", "superrare", "unique", "sr"]);
-const kindsFor = { hero: ["hero"], defender: ["defender"], manager: ["manager"], worker: ["worker"], trap: ["trap"],
+const kindsFor = { hero: ["hero"], defender: ["defender"], manager: ["manager"], worker: ["worker"], trap: ["trap"], traps: ["trap"],
   melee: ["melee"], ranged: ["ranged"], weapon: ["ranged", "melee"] };
 
 const fail = (message) => {
