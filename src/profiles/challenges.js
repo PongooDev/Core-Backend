@@ -1183,13 +1183,19 @@ function linkStagedQuests(session, athena) {
 // token (Token:AthenaBattlePass_WeeklyChallenge_Token) for each challenge, 5,000 season XP at four, and at all seven the
 // weekly bundle token (Token:AthenaBattlePass_WeeklyBundle_Token) the Road Trip challenges count
 // (Quest_BR_S5_Cumulative_CollectTokens_01 to _07, one to seven weeks done).
-// A quest two bundles list (CoreV2 #433, mergeDuplicateQuests) counts in each. athena (athena.js's season functions) gives
+// A quest two bundles list (CoreV2 #433, mergeDuplicateQuests) counts in each, a staged one too: its later stages are the first bundle's
+// alone (linkStage), the other lists only its first (6.02's Quest_BR_Interact_Chests_QuestChain_01_A, Weeks 3 and 7). athena (athena.js's season functions) gives
 // the quests the new count unlocks (a Mission's ChallengesCompletedToUnlock, progressUnlocked) at once.
 export function countBundleQuest(session, questItemId, giveReward, athena = null) {
   const tracker = session.profile("athena");
   const bundleItemId = tracker.profile.items[questItemId]?.attributes.challenge_bundle_id;
+  const stages = [];
+  for (let id = questItemId; tracker.profile.items[id] && !stages.includes(id);) {
+    stages.push(id);
+    id = tracker.profile.items[id].attributes.challenge_linked_quest_parent;
+  }
   const listing = heldOf(tracker.profile, "challengebundle")
-    .filter(([itemId, item]) => itemId !== bundleItemId && (item.attributes.grantedquestinstanceids ?? []).includes(questItemId))
+    .filter(([itemId, item]) => itemId !== bundleItemId && (item.attributes.grantedquestinstanceids ?? []).some((id) => stages.includes(id)))
     .map(([itemId]) => itemId);
   return [bundleItemId, ...listing].filter(Boolean).flatMap((itemId) => {
     const given = countBundle(session, itemId, giveReward);

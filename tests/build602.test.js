@@ -596,6 +596,34 @@ function finishBundle(session, bundleId, upTo = Infinity) {
   if (upTo === Infinity) for (let match = 0; match < 60; match++) recordMatchProgress(session, 2, { place: 10, kills: 1 });
   return bundle;
 }
+
+test("a staged challenge two weeks list counts in both once its last stage is done", () => {
+  configureChallenges({ challengesAllUnlocked: true });
+  try {
+    withSession(v602, "chain602", (session) => {
+      const chain = "quest_br_interact_chests_questchain_01_a";
+      const weeks = Object.keys(athenaChallengeBundles()).filter((id) => /_s6_week_/.test(id) && athenaChallengeBundles()[id].quests.some(({ quest }) => quest === chain));
+      assert.deepEqual(weeks, ["questbundle_s6_week_003", "questbundle_s6_week_007"]);
+      setUpAthena(session);
+      buyBattlePass(session, seasonRewardFunctions());
+      athenaQuestLogin(session);
+      const { profile } = session.profile("athena");
+      const done = () => weeks.map((id) => heldOf(session, `ChallengeBundle:${id}`)[1].attributes.num_quests_completed);
+      const before = done();
+      let [stage] = Object.entries(profile.items).find(([, item]) => item.templateId.toLowerCase() === `quest:${chain}`);
+      for (let left = 10; profile.items[stage] && left; left--) {
+        assert.deepEqual(done(), before, "not before the last stage");
+        const quest = getAthenaQuest(profile.items[stage].templateId.split(":")[1]);
+        advanceAthenaObjectives(session, quest.objectives.map(({ name, count }) => ({ statName: name, count })));
+        stage = profile.items[stage].attributes.challenge_linked_quest_given;
+      }
+      assert.deepEqual(done(), before.map((count) => count + 1));
+    });
+  } finally {
+    configureChallenges(undefined);
+  }
+});
+
 const challengeBoxes = (session) => heldGiftBoxes(session.profile("profile0").profile).map(([, item]) => item)
   .filter((item) => item.templateId === challengeCompleteBox);
 const boxOf = (session, bundleId) => challengeBoxes(session).filter((item) => item.attributes.params.HeaderTemplateId === `ChallengeBundle:${bundleId}`);
