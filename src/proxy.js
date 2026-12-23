@@ -4,25 +4,40 @@ import net from "node:net";
 import tls from "node:tls";
 import zlib from "node:zlib";
 import selfsigned from "selfsigned";
+import { log } from "./log.js";
 
 // isImageHost(target): whether a CONNECT target or an absolute-form request's "host:port" is a picture host that is
 // tunnelled or forwarded to the real site (services/content/imagehosts.js, Core-Backend #260). Every other host is the
 // backend's own, as before.
-export async function enableProxy(server, isImageHost = () => false) {
+// maxCertificates: how many hosts' certificates are kept, the ones used last (a game asks for some twenty hosts).
+export async function enableProxy(server, isImageHost = () => false, { maxCertificates = 200 } = {}) {
   const base = await selfsigned.generate([{ name: "commonName", value: "Core-Backend" }], { algorithm: "sha256" });
   const keyPair = { privateKey: base.private, publicKey: base.public };
   const contexts = new Map();
 
   function contextFor(host) {
-    if (!contexts.has(host)) {
+    let context = contexts.get(host);
+    if (context) {
+      contexts.delete(host);
+    } else {
       const pems = selfsigned.generate([{ name: "commonName", value: host }], { algorithm: "sha256", keyPair });
-      contexts.set(host, pems.then(({ cert }) => tls.createSecureContext({ key: keyPair.privateKey, cert })));
+      context = pems.then(({ cert }) => tls.createSecureContext({ key: keyPair.privateKey, cert }));
+      context.catch(() => contexts.delete(host)); // made again next time
+      if (contexts.size >= maxCertificates) contexts.delete(contexts.keys().next().value);
     }
-    return contexts.get(host);
+    contexts.set(host, context); // the last used last
+    return context;
   }
 
-  server.on("connect", async (req, socket, head) => {
+  server.on("connect", (req, socket, head) => {
     socket.on("error", () => socket.destroy());
+    connect(req, socket, head).catch((error) => {
+      log("Network", `Closing a proxy connection: ${error.message}`);
+      socket.destroy();
+    });
+  });
+
+  async function connect(req, socket, head) {
     if (isImageHost(req.url)) {
       tunnel(req.url, socket, head);
       return;
@@ -50,7 +65,7 @@ export async function enableProxy(server, isImageHost = () => false) {
       tlsSocket.on("error", () => socket.destroy());
       server.emit("connection", tlsSocket);
     }
-  });
+  }
 }
 
 // A CONNECT to a picture host: a plain TCP tunnel to the real site, so the game gets its own picture and certificate.

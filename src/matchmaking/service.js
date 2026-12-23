@@ -1287,8 +1287,17 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     dropGoneServers();
     const placed = new Set();
     for (let index = 0; index < waiting.length;) {
-      if (place(waiting[index])) placed.add(queueKey(waiting.splice(index, 1)[0]));
-      else index++;
+      const party = waiting[index];
+      try {
+        if (place(party)) placed.add(queueKey(waiting.splice(index, 1)[0]));
+        else index++;
+      } catch (error) {
+        // Run from the timer above and from other players' requests: a party that can't be placed leaves, the others wait on.
+        say(`${party.ticket.accountId} can't be placed (bucket ${party.ticket.bucketId}) and leaves the queue: ${error.stack ?? error.message}`);
+        if (waiting[index] === party) waiting.splice(index, 1);
+        party.done = true;
+        party.ws.close(1011);
+      }
     }
     for (const key of placed) announceQueue(key);
   }

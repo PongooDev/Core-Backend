@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { once } from "node:events";
 import http from "node:http";
 import { createFrameParser, createStompService, encodeFrame, enableStomp } from "../src/stomp/service.js";
+import { acceptWebSocket } from "../src/stomp/websocket.js";
 import { dedicatedServerToken, post, startBackend, userLogin } from "./helpers.js";
 
 // A STOMP client like UE's Stomp module: WebSocket subprotocols v10-v12.stomp, frames in WebSocket messages.
@@ -63,6 +64,33 @@ test("the client's STOMP connection works on the backend port: CONNECT with its 
     await refused.closed;
   } finally {
     backend.close();
+  }
+});
+
+test("a WebSocket whose message or upgrade can't be handled is closed; the server goes on", async () => {
+  const server = http.createServer((req, res) => res.end("ok"));
+  const service = (handleUpgrade) => ({ handleUpgrade, closeAll() {} });
+  enableStomp(server, service((req, socket, head) => {
+    acceptWebSocket(req, socket, head).on("message", () => {
+      throw new Error("a message");
+    });
+  }), { ...service(() => {
+    throw new Error("an upgrade");
+  }), isMatchmakingUpgrade: (req) => req.url === "/matchmaking" });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const { port } = server.address();
+  try {
+    const ws = new WebSocket(`ws://127.0.0.1:${port}/`);
+    await once(ws, "open");
+    ws.send("x");
+    assert.equal((await once(ws, "close"))[0].code, 1011);
+    const refused = new WebSocket(`ws://127.0.0.1:${port}/matchmaking`);
+    await once(refused, "error");
+    assert.equal(await (await fetch(`http://127.0.0.1:${port}/`)).text(), "ok");
+  } finally {
+    server.closeAllConnections();
+    server.close();
   }
 });
 

@@ -99,6 +99,9 @@ export function enableTls(server, localTls) {
         // A TLS server's own sockets don't, and neither does this one now.
         socket.allowHalfOpen = false;
         secure.emit("connection", socket);
+      }).catch((error) => {
+        log("Core", `Closing an https connection: ${error.message}`);
+        socket.destroy();
       });
     });
   });

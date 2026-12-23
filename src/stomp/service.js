@@ -199,8 +199,13 @@ export function createStompService({ tokens, quiet = false }) {
 // Epic-Signed ticket (src/matchmaking/service.js).
 export function enableStomp(server, stomp, matchmaker) {
   server.on("upgrade", (req, socket, head) => {
-    if (matchmaker?.isMatchmakingUpgrade(req)) return matchmaker.handleUpgrade(req, socket, head);
-    stomp.handleUpgrade(req, socket, head);
+    try {
+      if (matchmaker?.isMatchmakingUpgrade(req)) matchmaker.handleUpgrade(req, socket, head);
+      else stomp.handleUpgrade(req, socket, head);
+    } catch (error) {
+      log("Network", `Closing a WebSocket connection: ${error.stack ?? error.message}`);
+      socket.destroy();
+    }
   });
   const closeAllConnections = server.closeAllConnections.bind(server);
   server.closeAllConnections = () => {

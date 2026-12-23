@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { EventEmitter } from "node:events";
+import { log } from "../log.js";
 
 // A WebSocket server connection (RFC 6455), just what the client's libwebsockets needs: the opening handshake with
 // a subprotocol, text and binary messages (fragmented or not), ping/pong and close.
@@ -106,9 +107,18 @@ export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage 
     }
   }
 
+  // A message its service can't handle ends this connection, not the others'.
+  function read() {
+    try {
+      parse();
+    } catch (error) {
+      log("Network", `Closing a WebSocket connection: ${error.stack ?? error.message}`);
+      ws.close(1011);
+    }
+  }
   socket.on("data", (chunk) => {
     buffer = Buffer.concat([buffer, chunk]);
-    parse();
+    read();
   });
   socket.on("error", () => socket.destroy());
   // The peer closing its TCP connection without a close frame (a game or gameserver that exits, crashes or is stopped):
@@ -121,6 +131,6 @@ export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage 
     closed = true;
     ws.emit("close");
   });
-  if (buffer.length) setImmediate(parse);
+  if (buffer.length) setImmediate(read);
   return ws;
 }
