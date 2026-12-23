@@ -3,9 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { DamagedJsonError, readJson, writeJson } from "../json-file.js";
 import { log } from "../log.js";
+import { dedicatedServerClient } from "./clients.js";
 
 const accessLifetime = 8 * 60 * 60;
 const refreshLifetime = 24 * 60 * 60;
+// The game's own tokens without an account kept at once, the oldest out first: a game needs one until it has logged in.
+const maxClientTokens = 5000;
 
 function newToken() {
   return crypto.randomBytes(16).toString("hex");
@@ -13,7 +16,7 @@ function newToken() {
 
 // Tokens are saved so a running game stays logged in across a backend restart: the client checks its token every
 // minute and logs out if the check fails and its refresh token is refused.
-export function createTokenStore(dataDir) {
+export function createTokenStore(dataDir, { maxClients = maxClientTokens } = {}) {
   const file = dataDir && path.join(dataDir, "tokens.json");
   const access = new Map();
   const refresh = new Map();
@@ -38,6 +41,14 @@ export function createTokenStore(dataDir) {
     if (file) writeJson(file, { access: [...access.values()], refresh: [...refresh.values()] });
   }
 
+  // Tokens past their time, and the game's own without an account over their number; never a gameserver's.
+  function dropOld(now) {
+    for (const [token, session] of access) if (session.expiresAt <= now) access.delete(token);
+    for (const [token, entry] of refresh) if (entry.expiresAt <= now) refresh.delete(token);
+    const clients = [...access.values()].filter((session) => !session.accountId && session.clientId !== dedicatedServerClient.id);
+    for (const { token } of clients.slice(0, Math.max(0, clients.length - maxClients))) access.delete(token);
+  }
+
   function issue(clientId, account, grantType, { lifetime = accessLifetime, withRefresh = true } = {}) {
     const now = Date.now();
     const session = {
@@ -48,6 +59,7 @@ export function createTokenStore(dataDir) {
       expiresAt: now + lifetime * 1000
     };
     access.set(session.token, session);
+    dropOld(now);
 
     const response = {
       access_token: session.token,

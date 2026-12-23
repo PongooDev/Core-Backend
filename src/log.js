@@ -56,6 +56,24 @@ function redact(body) {
   return copy;
 }
 
+// The unknown requests' files, one per build: each to this size, a body to this length, and so many builds; a request
+// needs no login to be written here, and names its own build.
+const maxUnknownFile = 20 * 1024 * 1024;
+const maxUnknownBody = 32 * 1024;
+const maxUnknownFiles = 100;
+
+function unknownFile(dir, build) {
+  const file = path.join(dir, `${build}.jsonl`);
+  if (fs.existsSync(file)) return file;
+  const known = /^\d{7,8}$/.test(build) && fs.readdirSync(dir).length < maxUnknownFiles;
+  return known ? file : path.join(dir, "unknown.jsonl");
+}
+
+function shortened(body) {
+  const text = JSON.stringify(body) ?? "";
+  return text.length > maxUnknownBody ? `${text.slice(0, maxUnknownBody)}... (${text.length} characters)` : body;
+}
+
 export function recordUnknown(dataDir, req, kind = "route") {
   const dir = path.join(dataDir, "logs", "unknown");
   const build = getBuild(req);
@@ -73,11 +91,13 @@ export function recordUnknown(dataDir, req, kind = "route") {
       contentType: req.get("content-type"),
       userAgent: req.get("user-agent")
     },
-    body: redact(req.body)
+    body: shortened(redact(req.body))
   };
 
   fs.mkdirSync(dir, { recursive: true });
-  fs.appendFileSync(path.join(dir, `${build}.jsonl`), JSON.stringify(entry) + "\n");
+  const file = unknownFile(dir, build);
+  if ((fs.statSync(file, { throwIfNoEntry: false })?.size ?? 0) >= maxUnknownFile) return;
+  fs.appendFileSync(file, JSON.stringify(entry) + "\n");
 }
 
 const notFoundPage = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>404</title>

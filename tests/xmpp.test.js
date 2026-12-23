@@ -52,6 +52,16 @@ test("the stream parser handles split reads, entities, CDATA and a stream restar
     ["end"]
   ]);
 
+  // A stanza goes only so deep.
+  const nested = (depth) => {
+    const read = [];
+    const deep = createStreamParser({ onStreamStart() {}, onStanza: (stanza) => read.push(stanza), onStreamEnd() {} });
+    deep.write(`<stream:stream>${"<a>".repeat(depth)}${"</a>".repeat(depth)}`);
+    return read.length;
+  };
+  assert.equal(nested(20), 1);
+  assert.throws(() => nested(200), /too deep/);
+
   // Prefixes resolve from the element, its ancestors or the stream header; the stream's own elements keep theirs.
   const stanzas = [];
   const prefixed = createStreamParser({ onStreamStart() {}, onStanza: (stanza) => stanzas.push(stanza), onStreamEnd() {} });

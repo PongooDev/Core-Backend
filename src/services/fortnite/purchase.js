@@ -103,6 +103,7 @@ export function exchangeQuery(params) {
   return query;
 }
 const maxPending = 1000;
+const maxPendingOfAccount = 20;
 
 // A purchase code is tried against the account and the address that sent it: this many wrong codes in the window lock
 // the account (or the address) out of trying more until it is over (Core-Backend #248). The address's limit is higher as
@@ -238,6 +239,9 @@ export function purchaseRoutes(context) {
     if (blocked) return page(res, 409, "Already bought", `<h1>Already bought</h1><p class="error">${escapeHtml(blocked)}</p>`);
     const now = Date.now();
     prune(now);
+    // An account's oldest pages make way for its new ones; the game opens one at a time.
+    const own = [...pending].filter(([, entry]) => entry.accountId === parsed.accountId);
+    for (const [id] of own.slice(0, Math.max(0, own.length - maxPendingOfAccount + 1))) pending.delete(id);
     if (pending.size >= maxPending) return page(res, 503, "Busy", "<h1>Try again shortly</h1>");
     const purchaseId = crypto.randomBytes(24).toString("base64url");
     pending.set(purchaseId, { accountId: parsed.accountId, offerId: parsed.offer.offerId, appStoreId: req.query.offers, expires: now + pageMinutes * 60_000 });

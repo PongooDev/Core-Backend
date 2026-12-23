@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dedicatedServerClient } from "../src/accounts/clients.js";
+import { createTokenStore } from "../src/accounts/tokens.js";
 import { clientToken, dedicatedServerToken, del, get, post, startBackend, userLogin } from "./helpers.js";
 
 test("account info has the id, displayName and lastLogin the client stores", async () => {
@@ -103,6 +105,14 @@ test("a token without an account ends no session but its own", async () => {
   } finally {
     backend.close();
   }
+});
+
+test("the newest tokens without an account are kept, and every gameserver's and player's", () => {
+  const tokens = createTokenStore(null, { maxClients: 3 });
+  const kept = [tokens.issueClient(dedicatedServerClient.id), tokens.issueUser("game", { id: "a" }, "password")];
+  const games = Array.from({ length: 5 }, () => tokens.issueClient("game"));
+  assert.deepEqual(games.map(({ access_token }) => Boolean(tokens.find(access_token))), [false, false, true, true, true]);
+  for (const { access_token } of kept) assert.ok(tokens.find(access_token));
 });
 
 test("two-factor authentication counts as enabled everywhere (#310)", async () => {

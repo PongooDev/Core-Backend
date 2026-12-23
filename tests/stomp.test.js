@@ -41,6 +41,67 @@ test("frames split across reads, with heart-beat EOLs and escaped headers, parse
   ]);
 });
 
+test("frames and messages have a longest size", async () => {
+  const frames = [];
+  const parse = createFrameParser((frame) => frames.push(frame));
+  parse(Buffer.from(encodeFrame("SUBSCRIBE", { id: "1", destination: `/topic/${"a".repeat(4000)}` })));
+  assert.equal(frames.length, 1);
+  const part = Buffer.alloc(16 * 1024, "a");
+  for (let i = 0; i < 4; i++) parse(part);
+  assert.throws(() => parse(part), /too large/);
+
+  const server = http.createServer();
+  const messages = [];
+  server.on("upgrade", (req, socket, head) => acceptWebSocket(req, socket, head).on("message", (message) => messages.push(message.toString())));
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  // A text message in this many parts of one character each (RFC 6455's masked client frames, the mask zero).
+  const inParts = async (count) => {
+    const req = http.request({ host: "127.0.0.1", port: server.address().port, headers: { Connection: "Upgrade", Upgrade: "websocket",
+      "Sec-WebSocket-Key": "dGhlIHNhbXBsZSBub25jZQ==", "Sec-WebSocket-Version": "13" } });
+    req.end();
+    const [, socket] = await once(req, "upgrade");
+    socket.on("error", () => {});
+    const answered = once(socket, "data");
+    socket.write(Buffer.concat(Array.from({ length: count }, (_, i) => Buffer.from([(i === count - 1 ? 0x80 : 0) | (i ? 0 : 1), 0x81, 0, 0, 0, 0, 0x61]))));
+    socket.write(Buffer.from([0x89, 0x80, 0, 0, 0, 0])); // a ping, answered once the message is read
+    const [answer] = await answered;
+    socket.destroy();
+    return answer[0] === 0x88 ? answer.readUInt16BE(2) : "pong";
+  };
+  try {
+    assert.equal(await inParts(3), "pong");
+    assert.deepEqual(messages, ["aaa"]);
+    assert.equal(await inParts(5000), 1009);
+    assert.equal(messages.length, 1);
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
+test("a frame past the longest size closes its own connection; the others are served", async () => {
+  const stomp = createStompService({ tokens: { find: (token) => (token === "good" ? { accountId: "a" } : null) }, quiet: true });
+  const server = http.createServer();
+  enableStomp(server, stomp);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  try {
+    const other = await stompClient(server.address().port);
+    const client = await stompClient(server.address().port);
+    client.ws.send("a".repeat(64 * 1024 + 1));
+    assert.equal((await client.next()).command, "ERROR");
+    await client.closed;
+    other.send("CONNECT", { "accept-version": "1.2", login: "a", passcode: "good" });
+    assert.equal((await other.next()).command, "CONNECTED");
+    other.ws.close();
+    await other.closed;
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
 test("the client's STOMP connection works on the backend port: CONNECT with its token, then subscriptions", async () => {
   const backend = await startBackend();
   try {

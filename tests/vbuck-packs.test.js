@@ -260,6 +260,12 @@ test("Complete purchase gives the pack's V-Bucks once, to the account it was off
       player.token, { appStore: "EpicPurchasingService", receiptId: done.body.receipt.TransactionId, receiptInfo: "" });
     assert.equal(verified.status, 200);
 
+    // An account's latest pages stay open, its oldest make way.
+    const pages = [];
+    for (let i = 0; i < 25; i++) pages.push(purchaseIdOf((await open(appStoreId)).body));
+    assert.equal((await complete(backend.port, pages[0])).status, 400);
+    assert.equal((await complete(backend.port, pages[10])).status, 200);
+
     // Off, no page and no purchase.
     const last = purchaseIdOf((await open(appStoreId)).body);
     await post(backend.port, "/admin/api/settings", undefined, { vbuckPacks: false });

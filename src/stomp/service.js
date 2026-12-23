@@ -31,8 +31,15 @@ export function encodeFrame(command, headers = {}, body = "") {
 }
 
 // Splits a byte stream into frames; EOLs between frames are heart-beats.
+// The longest frame a client may send; the game's own (CONNECT with its token, SUBSCRIBE) are under 1 KB.
+const maxFrame = 64 * 1024;
+
 export function createFrameParser(onFrame) {
   let buffer = Buffer.alloc(0);
+  // What has come of a frame that isn't whole yet.
+  function checkSize() {
+    if (buffer.length > maxFrame) throw new Error("frame too large");
+  }
   return (chunk) => {
     buffer = Buffer.concat([buffer, chunk]);
     for (;;) {
@@ -42,7 +49,7 @@ export function createFrameParser(onFrame) {
       const headerEnd = buffer.indexOf("\n\n");
       const crlfEnd = buffer.indexOf("\r\n\r\n");
       const end = crlfEnd !== -1 && (headerEnd === -1 || crlfEnd < headerEnd) ? { at: crlfEnd, size: 4 } : { at: headerEnd, size: 2 };
-      if (end.at === -1) return;
+      if (end.at === -1) return checkSize();
       const [command, ...lines] = buffer.subarray(0, end.at).toString("utf8").split(/\r?\n/);
       const headers = {};
       for (const line of lines) {
@@ -55,7 +62,7 @@ export function createFrameParser(onFrame) {
       const bodyStart = end.at + end.size;
       const length = headers["content-length"] !== undefined ? Number(headers["content-length"]) : -1;
       const bodyEnd = length >= 0 ? bodyStart + length : buffer.indexOf(0, bodyStart);
-      if (bodyEnd === -1 || buffer.length <= bodyEnd) return;
+      if (bodyEnd === -1 || buffer.length <= bodyEnd) return checkSize();
       const body = buffer.subarray(bodyStart, bodyEnd).toString("utf8");
       buffer = buffer.subarray(bodyEnd + 1);
       onFrame({ command, headers, body });

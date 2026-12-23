@@ -84,6 +84,9 @@ function tagEnd(buffer, from) {
 
 const streamName = "stream:stream";
 
+// How deep a stanza's elements may go: the game's go four or five, and what is stored of one is written out again to others.
+const maxDepth = 64;
+
 const declaredPrefixes = (attrs) => Object.fromEntries(Object.entries(attrs)
   .filter(([key]) => key.startsWith("xmlns:")).map(([key, uri]) => [key.slice(6), uri]));
 
@@ -200,6 +203,7 @@ export function createStreamParser({ onStreamStart, onStanza, onStreamEnd, maxBu
     if (tag.selfClosing) {
       if (!open.length) finish(element);
     } else {
+      if (open.length >= maxDepth) throw new Error("stanza too deep");
       open.push({ element, rawName: tag.name, prefixes });
     }
     return true;

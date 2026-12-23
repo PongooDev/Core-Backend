@@ -356,6 +356,11 @@ test("X-Forwarded-For is believed only from this PC", async () => {
   assert.equal(getClientIp(req("127.0.0.1", "10.0.0.1, 198.51.100.7")), "198.51.100.7", "the proxy's own entry is the last");
   assert.equal(getClientIp(req("127.0.0.1", "198.51.100.7, 127.0.0.1")), "198.51.100.7");
   assert.equal(getClientIp(req("127.0.0.1", "127.0.0.1")), "127.0.0.1");
+  const named = (headers) => getClientIp({ socket: { remoteAddress: "127.0.0.1" }, headers });
+  assert.equal(named({ "x-real-ip": "198.51.100.8" }), "198.51.100.8");
+  assert.equal(named({ forwarded: "for=10.0.0.1;proto=http, for=198.51.100.9;proto=https" }), "198.51.100.9");
+  assert.equal(named({ forwarded: 'for="[2001:db8::5]:1234";by=127.0.0.1' }), "2001:db8::5");
+  assert.equal(named({ forwarded: "for=unknown" }), "127.0.0.1");
   assert.equal(getClientIp(req("203.0.113.5", "127.0.0.1")), "203.0.113.5");
   assert.equal(getClientIp(req("203.0.113.5")), "203.0.113.5");
 });

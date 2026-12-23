@@ -23,6 +23,9 @@ function encodeFrame(opcode, payload) {
   return Buffer.concat([header, payload]);
 }
 
+// The parts one message may come in, more than any client here sends (theirs come whole).
+const maxFragments = 1024;
+
 // Upgrades an HTTP request ('upgrade' event) to a WebSocket. Returns an emitter of "message" (Buffer) and "close",
 // with send(textOrBuffer) and close(), or null after refusing a bad handshake (refused(reason) is told why).
 export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage = 1024 * 1024, refused = () => {} } = {}) {
@@ -42,6 +45,7 @@ export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage 
   const ws = new EventEmitter();
   let buffer = head?.length ? Buffer.from(head) : Buffer.alloc(0);
   let fragments = [];
+  let fragmentsSize = 0;
   let closed = false;
 
   const write = (opcode, payload) => {
@@ -98,10 +102,12 @@ export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage 
       }
       if (opcode === opcodes.pong) continue;
       fragments.push(payload);
-      if (fragments.reduce((sum, part) => sum + part.length, 0) > maxMessage) return ws.close(1009);
+      fragmentsSize += payload.length;
+      if (fragmentsSize > maxMessage || fragments.length > maxFragments) return ws.close(1009);
       if (fin) {
         const message = Buffer.concat(fragments);
         fragments = [];
+        fragmentsSize = 0;
         ws.emit("message", message);
       }
     }
@@ -117,6 +123,7 @@ export function acceptWebSocket(req, socket, head, { protocols = [], maxMessage 
     }
   }
   socket.on("data", (chunk) => {
+    if (closed) return; // on its way out: nothing more is read
     buffer = Buffer.concat([buffer, chunk]);
     read();
   });
