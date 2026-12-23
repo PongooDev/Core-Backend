@@ -70,9 +70,7 @@ export const landmarkMissions = [
   //   BP_Hex_Arid01);
   // - CannyValley_Landmark_Mansion (Landmark.Mansion, >= 30): MissionGen_VindermanMansion (CannyValleyLandmarks/
   //   VindermanMansion) in BP_ZT_TheGrasslands_Mansion.
-  // Both go in zone 5, as Act 2's went in zones 3 and 4. Act 3's last landmark, CannyValley_Landmark_BossFight
-  // (Landmark.BossFight, the campaign's end: "We're working on an ending song and video that will be added in at a later
-  // date"), has no generator in 7.00's data, so it stays unplayable here, as it was in Epic's 7.00.
+  // Both go in zone 5, as Act 2's went in zones 3 and 4. Act 3's last is below them.
   {
     questId: "cannyvalley_landmark_deploytheprobe",
     missionGenerator: "/Game/World/MissionGens/CannyValley/CV_Landmarks/MissionGen_DeployTheProbe.MissionGen_DeployTheProbe_C",
@@ -82,6 +80,17 @@ export const landmarkMissions = [
     questId: "cannyvalley_landmark_mansion",
     missionGenerator: "/Game/World/MissionGens/CannyValley/CV_Landmarks/MissionGen_VindermanMansion.MissionGen_VindermanMansion_C",
     zoneTheme: "/Game/World/ZoneThemes/ZT_TheGrasslands/BP_ZT_TheGrasslands_Mansion.BP_ZT_TheGrasslands_Mansion_C"
+  },
+  // CannyValley_Landmark_BossFight, the campaign's end (given by CannyValley_Reactive_Canoes; objective
+  // Stat.Mission.Primary.Landmark.BossFight, Zone.Difficulty >= 30): 7.00's data has the Storm King's MissionGen_DUDEBRO (among the
+  // TestMissionGens, but the one Epic's own Storm King theater of 11.10 runs, world/stormking.js), its zone BP_ZT_DUDEBRO and a
+  // difficulty row of its own for it at zone 5's difficulty, Theater_Hard_Zone5_Dudebro ("70 - 4 Players"), and every build since
+  // keeps all three. 11.10's to 11.21's Storm King theater has it too while it is up; this tile is there without it.
+  {
+    questId: "cannyvalley_landmark_bossfight",
+    missionGenerator: "/Game/World/MissionGens/TestMissionGens/MissionGen_DUDEBRO.MissionGen_DUDEBRO_C",
+    zoneTheme: "/Game/World/ZoneThemes/ZT_DUDEBRO/BP_ZT_DUDEBRO.BP_ZT_DUDEBRO_C",
+    difficultyRow: "Theater_Hard_Zone5_Dudebro"
   }
 ];
 
@@ -165,7 +174,8 @@ export function placeLandmarks(data, world) {
   for (const landmark of landmarks) {
     const quest = questPath(landmark.questId);
     const [objective] = missionObjectives(landmark.questId);
-    if (!quest || !objective || !world.missionGenerators?.[landmark.missionGenerator] || !world.zoneThemes?.[landmark.zoneTheme]) continue;
+    if (!quest || !objective || !world.missionGenerators?.[landmark.missionGenerator] || !world.zoneThemes?.[landmark.zoneTheme]
+      || (landmark.difficultyRow && !world.difficulties?.[landmark.difficultyRow])) continue;
     const zone = zones.find((region) => missionMeets(objective, landmark.missionGenerator, rowOf(region))
       && freeTile(region, landmark.randomTileOnly) !== undefined);
     const tileIndex = zone && freeTile(zone, landmark.randomTileOnly);
@@ -178,7 +188,7 @@ export function placeLandmarks(data, world) {
       zoneTheme: landmark.zoneTheme,
       requirements: { ...tile.requirements, activeQuestDefinition: quest },
       missionWeightOverrides: [{ missionGenerator: landmark.missionGenerator, weight: 1 }],
-      difficultyWeightOverrides: [{ ...row, difficultyInfo: { ...row.difficultyInfo } }],
+      difficultyWeightOverrides: [{ ...row, difficultyInfo: { ...row.difficultyInfo, ...(landmark.difficultyRow && { rowName: landmark.difficultyRow }) } }],
       canBeMissionAlert: false
     });
   }

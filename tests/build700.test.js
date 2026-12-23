@@ -29,6 +29,7 @@ import { configureItemShop, itemShopOffers } from "../src/store/itemshop.js";
 import { tournamentPlaylists } from "../src/tournaments/store.js";
 import { cannyValleyId } from "../src/world/cannyvalley.js";
 import { landmarkMissions } from "../src/world/landmarks.js";
+import { missionMeets, missionObjectives, questPath } from "../src/world/quests.js";
 import { worldInfo } from "../src/world/theaters.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -242,7 +243,7 @@ test("7.00's Weekly Store: the Frostbite from Season 7's first day; 6.31's weeks
   assert.ok(offers(v631, "2018-11-29T12:00:00Z").includes("Schematic:sid_blunt_shovel_halloween_sr_ore_t01"));
 });
 
-test("7.00's Save the World: Canny Valley Act 3's two landmarks on zone 5; 6.31's map is as it was", () => {
+test("7.00's Save the World: Canny Valley Act 3's three landmarks on zone 5; 6.31's map is as it was", () => {
   for (const id of ["cannyvalley_landmark_deploytheprobe", "cannyvalley_landmark_mansion", "cannyvalley_landmark_bossfight", "stormking_checkemail"]) {
     assert.ok(inBuild(v700, () => getQuest(id)), id);
   }
@@ -252,11 +253,27 @@ test("7.00's Save the World: Canny Valley Act 3's two landmarks on zone 5; 6.31'
     const theater = info.theaters.find(({ uniqueId }) => uniqueId === cannyValleyId);
     return theater.tiles.filter((tile) => tile.requirements?.activeQuestDefinition).map((tile) => tile.zoneTheme);
   };
-  const act3 = landmarkMissions.filter(({ questId }) => ["cannyvalley_landmark_deploytheprobe", "cannyvalley_landmark_mansion"].includes(questId));
-  assert.equal(act3.length, 2);
+  const act3 = landmarkMissions.filter(({ questId }) => ["cannyvalley_landmark_deploytheprobe", "cannyvalley_landmark_mansion", "cannyvalley_landmark_bossfight"].includes(questId));
+  assert.equal(act3.length, 3);
   for (const { zoneTheme } of act3) {
     assert.ok(placed(v700).includes(zoneTheme), zoneTheme);
     assert.equal(placed(v631).includes(zoneTheme), false, `${zoneTheme} isn't on 6.31's map`);
+  }
+});
+
+test("Canny Valley's last quest has the Storm King on a tile of its own, from 7.00 on, at his own difficulty row", () => {
+  const { questId, missionGenerator, difficultyRow } = landmarkMissions.find((landmark) => landmark.questId === "cannyvalley_landmark_bossfight");
+  for (const build of [v700, "5046157", "7609292", "9380822", "10481509", "11265652", "13884634"]) {
+    inBuild(build, () => {
+      const info = worldInfo(at("2026-11-16T12:00:00Z"));
+      const place = info.theaters.findIndex(({ uniqueId }) => uniqueId === cannyValleyId);
+      const { tiles } = info.theaters[place];
+      const tileIndex = tiles.findIndex((tile) => tile.requirements?.activeQuestDefinition === questPath(questId));
+      assert.deepEqual(tiles[tileIndex]?.linkedQuests, [{ questDefinition: questPath(questId) }], build);
+      const mission = info.missions[place].availableMissions.find((candidate) => candidate.tileIndex === tileIndex);
+      assert.deepEqual([mission?.missionGenerator, mission?.missionDifficultyInfo.rowName], [missionGenerator, difficultyRow], build);
+      assert.ok(missionMeets(missionObjectives(questId)[0], mission.missionGenerator, mission.missionDifficultyInfo.rowName), build);
+    });
   }
 });
 
