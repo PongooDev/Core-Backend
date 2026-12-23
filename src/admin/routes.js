@@ -3207,13 +3207,13 @@ export function adminRoutes(context) {
       invalid(res, err.message);
     }
   });
-  const tournamentAction = (action, verb) => (req, res) => {
+  const tournamentAction = (action, verb) => async (req, res) => {
     const event = context.tournaments[action](req.params.id);
     if (!event) return notFound(res, `No tournament event ${req.params.id}`);
     log("Admin", `Tournament event ${event.name} (${event.id}) ${verb}`);
     // An event ended gives its placement prizes (#361).
     if (action === "end") {
-      settleEvent(context, event.id);
+      await settleEvent(context, event.id);
       tournamentsChanged();
     }
     res.json({ event: tournamentView(event), ...tournamentsPayload() });
@@ -3268,7 +3268,7 @@ export function adminRoutes(context) {
   // An event's prizes (#361): body {payoutTable: [{scoringType: "value" (points reached) or "rank" (final place), threshold,
   // vbucks, items: [templateId]}]}, [] or null for none (tournaments/store.js validatePayoutTable). The points prizes
   // already reached are given at once; an event already over gives its placement prizes too, if it hasn't yet.
-  router.post("/admin/api/tournaments/:id/payouts", (req, res) => {
+  router.post("/admin/api/tournaments/:id/payouts", async (req, res) => {
     const refused = unknownItemsError(req.body?.payoutTable);
     if (refused) return invalid(res, refused);
     let event;
@@ -3279,8 +3279,8 @@ export function adminRoutes(context) {
     }
     if (!event) return notFound(res, `No tournament event ${req.params.id}`);
     log("Admin", `Tournament event ${event.name} (${event.id}) prizes: ${payoutLines(event).join("; ") || "none"}`);
-    if (event.payoutsSettledAt) payEvent(context, event, { final: true });
-    else if (!settleEvent(context, event.id)) payEvent(context, event);
+    if (event.payoutsSettledAt) await payEvent(context, event, { final: true });
+    else if (!await settleEvent(context, event.id)) await payEvent(context, event);
     tournamentsChanged();
     res.json({ event: tournamentView(context.tournaments.get(event.id)), ...tournamentsPayload() });
   });

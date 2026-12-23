@@ -3,8 +3,11 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { setImmediate } from "node:timers/promises";
 import { createTournamentStore, leaderboardOf, validatePayoutTable } from "../src/tournaments/store.js";
-import { createPayoutSettler, eventsServicePayoutTable, payoutKey, payoutLines, payoutsDue, rewardTableOf, unknownPayoutItems } from "../src/tournaments/payouts.js";
+import { createPayoutSettler, eventsServicePayoutTable, payoutKey, payoutLines, payoutsDue, rewardTableOf, settleEvent, unknownPayoutItems } from "../src/tournaments/payouts.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { eventsDownload } from "../src/tournaments/eventsservice.js";
 import { tournamentInformationFor, tournamentOf } from "../src/tournaments/showdown.js";
 import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
@@ -12,10 +15,10 @@ import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "
 // Core-Backend #361: an event's prizes for points reached and final places, V-Bucks and items, once per player per event.
 const outfit = "AthenaCharacter:CID_028_Athena_Commando_F";
 
-function withStore(run) {
+async function withStore(run) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-backend-payouts-"));
   try {
-    return run(createTournamentStore(dataDir), dataDir);
+    return await run(createTournamentStore(dataDir), dataDir);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
@@ -96,7 +99,7 @@ test("the game is served the points prizes as the window's rewardTable and every
   assert.doesNotMatch(tournamentInformationFor("4480234", now, store).tournament_info.tournaments[1].details_description, /Prizes/);
 }));
 
-test("the place prizes' timer fires at the next end of an event with prizes, and settles events already over (#361)", () => withStore((store) => {
+test("the place prizes' timer fires at the next end of an event with prizes, and settles events already over (#361)", () => withStore(async (store) => {
   let clock = new Date("2026-11-14T12:00:00Z");
   const timers = [];
   const settled = [];
@@ -107,13 +110,52 @@ test("the place prizes' timer fires at the next end of an event with prizes, and
   store.create({ playlist: "showdownSolo", endsAt: "2026-11-14T12:30:00Z" }, clock);
   const settler = createPayoutSettler(context, { now: () => clock, setTimer: (run, ms) => { timers.push({ run, ms }); return timers.length; }, clearTimer: () => {} });
   assert.equal(settler.schedule(), Date.parse("2026-11-14T13:00:00Z"), "the event without prizes sets no timer");
+  await setImmediate();
   assert.deepEqual(settled, [over.id]);
   assert.equal(timers.at(-1).ms, 60 * 60 * 1000 + 1);
   clock = new Date("2026-11-14T13:00:00.001Z");
   timers.at(-1).run();
+  await setImmediate();
   assert.deepEqual(settled, [over.id, later.id]);
   assert.ok(store.get(later.id).payoutsSettledAt);
   assert.equal(timers.length, 1, "nothing left to wait for");
+}));
+
+// Core-Backend #580: the prizes go out in slices. A backend stopped midway gives the rest at its next start, none twice.
+test("prizes broken off midway are given to the rest at the next start, none twice; an event reset meanwhile gives no more and isn't settled", () => withStore(async (store, dataDir) => {
+  const players = Array.from({ length: 6 }, (_, index) => `player${index}`);
+  const prizes = [{ scoringType: "value", threshold: 1, vbucks: 50 }, { scoringType: "rank", threshold: 10, vbucks: 100 }];
+  const begun = new Date("2026-11-14T10:00:00Z");
+  const after = new Date("2026-11-14T12:00:00Z");
+  const cup = (name) => {
+    const event = store.create({ name, playlist: "showdownSolo", startsAt: begun.toISOString(), endsAt: "2026-11-14T11:00:00Z", payoutTable: prizes }, begun);
+    players.forEach((accountId, index) => { event.players[accountId] = { matches: [{ matchId: `${name}${index}`, place: 1, kills: 2, points: 5, at: begun.toISOString() }] }; });
+    return event;
+  };
+  const profiles = createProfileStore(dataDir);
+  const held = () => players.map((accountId) => vbucks(openSession(profiles, accountId).profile("profile0").profile));
+  const start = held();
+  const gained = () => held().map((amount, index) => amount - start[index]);
+  const event = cup("Cup");
+  // The backend stops: the third player's prize is the last one written.
+  let given = 0;
+  const stopped = { tournaments: { ...store, get: (id) => (given >= 3 ? null : store.get(id)), markPaid: (...args) => { given++; return store.markPaid(...args); } }, profiles };
+  await settleEvent(stopped, event.id, after);
+  assert.equal(gained().filter((amount) => amount === 150).length, 3);
+  const next = createTournamentStore(dataDir);
+  assert.equal(next.get(event.id).payoutsSettledAt, undefined);
+  assert.equal(await settleEvent({ tournaments: next, profiles }, event.id, after), true);
+  assert.deepEqual(gained(), players.map(() => 150));
+  assert.ok(next.get(event.id).payoutsSettledAt);
+  assert.equal(await settleEvent({ tournaments: next, profiles }, event.id, after), false);
+
+  // The admin resets the points after the second player's prizes.
+  const again = cup("Again");
+  given = 0;
+  const reset = { tournaments: { ...store, markPaid: (...args) => { const paid = store.markPaid(...args); if (++given === 2) store.reset(again.id); return paid; } }, profiles };
+  await settleEvent(reset, again.id, after);
+  assert.equal(gained().filter((amount) => amount === 300).length, 2);
+  assert.equal(store.get(again.id).payoutsSettledAt, undefined);
 }));
 
 const queryProfile = async (backend, player, profileId) => (await post(backend.port,

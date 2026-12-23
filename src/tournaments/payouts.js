@@ -2,6 +2,7 @@ import { grantCodeRewards, itemName, rewardItem } from "../friendcodes/rewards.j
 import { log } from "../log.js";
 import { openSession } from "../profiles/session.js";
 import { notifyProfiles } from "../services/mcp/profile.js";
+import { inSlices } from "../slices.js";
 import { leaderboardOf, statusOf, windowsOf } from "./store.js";
 
 // An event's prizes (Core-Backend #361): its payoutTable (tournaments/store.js validatePayoutTable), given through the
@@ -63,33 +64,40 @@ export function payPlayerOnSession(store, event, session, options = {}, now = ne
 }
 
 // Gives every player of an event what it owes them, each on a session of their own, saved and sent to their client
-// (context: profiles, stomp, tournaments). final: the event is over, so placement prizes are given too.
-export function payEvent(context, event, { final = false } = {}, now = new Date()) {
+// (context: profiles, stomp, tournaments), in slices (slices.js). final: the event is over, so placement prizes are given
+// too. The event's points reset or the event deleted meanwhile ends it.
+export async function payEvent(context, event, { final = false } = {}, now = new Date()) {
   const { tournaments: store, profiles } = context;
   if (!store || !profiles || !(event?.payoutTable ?? []).length) return 0;
   const board = leaderboardOf(event);
-  let players = 0;
-  for (const { accountId } of board) {
-    if (!payoutsDue(event, accountId, { final, board }).length) continue;
-    if (context.accounts && !context.accounts.get(accountId)) continue;
+  const { players } = event;
+  const paid = await inSlices(board, ({ accountId }) => {
+    if (store.get(event.id) !== event || event.players !== players) return false;
+    if (!payoutsDue(event, accountId, { final, board }).length) return false;
+    if (context.accounts && !context.accounts.get(accountId)) return false;
     try {
       const session = openSession(profiles, accountId);
-      if (payPlayerOnSession(store, event, session, { final, board }, now).length) players += 1;
+      const given = payPlayerOnSession(store, event, session, { final, board }, now).length > 0;
       session.commit();
       notifyProfiles(context, session);
+      return given;
     } catch (err) {
       log("Tournaments", `${event.name}'s prizes for ${accountId} couldn't be given: ${err.stack ?? err}`);
+      return false;
     }
-  }
-  return players;
+  });
+  return paid.filter(Boolean).length;
 }
 
-// An event over: its placement prizes (and any points prize not yet given) go out, once.
-export function settleEvent(context, eventId, now = new Date()) {
+// An event over: its placement prizes (and any points prize not yet given) go out, once. Settled only when everyone has
+// theirs: a backend stopped before that gives the rest at its next start (createPayoutSettler), by the event's paid.
+export async function settleEvent(context, eventId, now = new Date()) {
   const event = context.tournaments?.get(eventId);
   if (!event || event.payoutsSettledAt || !isOver(event, now)) return false;
-  payEvent(context, event, { final: true }, now);
-  context.tournaments.markSettled(event.id, now);
+  const { players } = event;
+  await payEvent(context, event, { final: true }, now);
+  // Not when its points were reset meanwhile, which ended the giving: a settled event can't get new times.
+  if (context.tournaments.get(eventId) === event && event.players === players && !event.payoutsSettledAt) context.tournaments.markSettled(event.id, now);
   return true;
 }
 
@@ -101,14 +109,14 @@ const maxTimerMs = 2 ** 31 - 1;
 export function createPayoutSettler(context, { now = () => new Date(), setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
   let timer = null;
   const unsettled = () => (context.tournaments?.list?.() ?? []).filter((event) => !event.payoutsSettledAt && (event.payoutTable ?? []).length);
-  const settleOver = () => {
+  const settleOver = async () => {
     const at = now();
-    for (const event of unsettled()) if (isOver(event, at)) settleEvent(context, event.id, at);
+    for (const event of unsettled()) if (isOver(event, at)) await settleEvent(context, event.id, at);
   };
   const schedule = () => {
     if (timer) clearTimer(timer);
     timer = null;
-    settleOver();
+    settleOver().catch((err) => log("Tournaments", `Prizes couldn't be given: ${err.stack ?? err}`));
     const at = now().getTime();
     const ends = unsettled().map((event) => Date.parse(endOf(event) ?? "")).filter((end) => end > at);
     if (!ends.length) return null;

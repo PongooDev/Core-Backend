@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { setImmediate } from "node:timers/promises";
 import { createPayoutSettler, payoutKey, payoutsDue, settleEvent } from "../src/tournaments/payouts.js";
 import { createShowdownRefresh, currentShowdownEvent, eventWindowHistory, eventWindowsOf, historiesOf, showdownTicket, tournamentAndHistory,
   tournamentInformationFor, tournamentOf } from "../src/tournaments/showdown.js";
@@ -19,10 +20,10 @@ const day2 = { startsAt: "2026-11-21T18:00:00.000Z", endsAt: "2026-11-21T21:00:0
 const day3 = { startsAt: "2026-11-22T18:00:00.000Z", endsAt: "2026-11-22T21:00:00.000Z" };
 const created = at("2026-11-15T12:00:00.000Z");
 
-function withStore(run) {
+async function withStore(run) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-364-"));
   try {
-    return run(createTournamentStore(dataDir), dataDir);
+    return await run(createTournamentStore(dataDir), dataDir);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
@@ -152,7 +153,7 @@ test("matches score only within a time, each noted with its window; the game get
   assert.deepEqual(payoutsDue(saved, "ann", { final: true }).map(payoutKey), ["value:7", "rank:1"]);
 }));
 
-test("placement prizes are given at the last time's end, not at the first's or in the gap between (#364)", () => withStore((store) => {
+test("placement prizes are given at the last time's end, not at the first's or in the gap between (#364)", () => withStore(async (store) => {
   let clock = at("2026-11-20T19:00:00.000Z");
   const timers = [];
   const settled = [];
@@ -162,11 +163,13 @@ test("placement prizes are given at the last time's end, not at the first's or i
   assert.equal(settler.schedule(), Date.parse(day2.endsAt), "the timer waits for the last time's end");
   assert.equal(timers.at(-1).ms, Date.parse(day2.endsAt) - clock.getTime() + 1);
   clock = at("2026-11-20T21:00:00.001Z");
-  assert.equal(settleEvent(context, event.id, clock), false, "the first time's end isn't the event's");
+  assert.equal(await settleEvent(context, event.id, clock), false, "the first time's end isn't the event's");
   settler.schedule();
+  await setImmediate();
   assert.deepEqual(settled, []);
   clock = at("2026-11-21T21:00:00.001Z");
   timers.at(-1).run();
+  await setImmediate();
   assert.deepEqual(settled, [event.id]);
   assert.ok(store.get(event.id).payoutsSettledAt);
   // Settled, its times are final: a time added now would come after its prizes.
