@@ -9,7 +9,7 @@ import { currentBuild, inBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
-import { ltmOfPlaylist, takesDefaultsPlace } from "../../events/ltms.js";
+import { resultRulesOf, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
@@ -284,6 +284,14 @@ export function battleRoyaleRoutes(context) {
     const friends = new Set(context.friends.accepted(accountId));
     return results.filter((other) => other?.accountId !== accountId && other?.place === place && friends.has(other.accountId)).length;
   };
+  // The Recent Players list (friends/store.js): the squad the player played this match with, a team's players sharing
+  // its place as squadFriendsOf reads it. 🟡 Epic's list was the players of your matches it heard of; a report names
+  // only the team that is out, so its other teams aren't known here.
+  const recordRecentPlayers = (playlistId, results, result) => {
+    if (playlistId === soloPlaylist) return;
+    context.friends?.recordRecentPlayers(result.accountId, results.filter((other) => other?.place === result.place
+      && typeof other?.accountId === "string" && other.accountId !== result.accountId && accounts.get(other.accountId)).map((other) => other.accountId));
+  };
   router.post(recordResultsPath, auth, resultsBody, (req, res) => {
     const playlistId = playlistOf(req.body);
     const results = Array.isArray(req.body?.results) && Number.isInteger(playlistId) && playlistId > 0 ? req.body.results : [];
@@ -301,11 +309,15 @@ export function battleRoyaleRoutes(context) {
         log("Battle Royale", `Result skipped: ${JSON.stringify(result)}`);
         continue;
       }
-      // The guided tutorial (PongooDev/CoreV2#912, events/ltms.js unrecorded) counts for nothing: its playlist gives no XP and no
-      // quests, and has bSaveToRecentGameList false. The player is answered with nothing gained, as a custom match's is below.
-      if (ltmOfPlaylist(playlistId, matchBuild(result.accountId) ?? undefined)?.unrecorded) {
+      // The guided tutorial (PongooDev/CoreV2#912) and Playground (events/ltms.js resultRulesOf) count for nothing. The player is
+      // answered with nothing gained, as a custom match's is below.
+      const rules = resultRulesOf(playlistId, matchBuild(result.accountId) ?? undefined,
+        context.matchmaker?.matchPlaylistNameOf?.(result.accountId) ?? null);
+      if (rules.unrecorded) {
         const session = openSession(profiles, result.accountId);
-        log("Battle Royale", `${result.accountId} played the tutorial: no stats, XP or challenge progress`);
+        log("Battle Royale", `${result.accountId} played playlist ${playlistId}, which counts for nothing: no stats, XP or challenge progress`);
+        // The tutorial has bSaveToRecentGameList false, and is played alone.
+        recordRecentPlayers(playlistId, results, result);
         if (session.hasProfile("athena")) answered.push({ ...nothingGained(result.accountId), profileRevision: session.revision("athena") });
         continue;
       }
@@ -329,20 +341,14 @@ export function battleRoyaleRoutes(context) {
       log("Battle Royale", `${result.accountId} placed ${place} in playlist ${playlistId} with ${kills} kills, ${secondsAlive} s alive,`
         + ` score ${score}` + (win ? " (a win)" : "") + ` in Season ${season}`);
       // The player's MMR (stats/mmr.js) moves with their own result, in every match the server reports (members of a party
-      // too, against the match's MMR, their leader's), the tutorial's excepted (above).
+      // too, against the match's MMR, their leader's), the tutorial's and Playground's excepted (above).
       const rating = stats.mmr(result.accountId);
       const matchMmr = context.matchmaker?.matchMmrOf?.(result.accountId) ?? null;
       const teams = fieldTeams(place, teamsOfPlaylist(playlistId, build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId));
       const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
       log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`
         + ` the match's MMR ${matchMmr ?? "unknown"})`);
-      // The Recent Players list (friends/store.js): the squad the player played this match with, a team's players sharing
-      // its place as squadFriendsOf reads it. 🟡 Epic's list was the players of your matches it heard of; a report names
-      // only the team that is out, so its other teams aren't known here.
-      if (playlistId !== soloPlaylist) {
-        context.friends?.recordRecentPlayers(result.accountId, results.filter((other) => other?.place === result.place
-          && typeof other?.accountId === "string" && other.accountId !== result.accountId && accounts.get(other.accountId)).map((other) => other.accountId));
-      }
+      recordRecentPlayers(playlistId, results, result);
       // A tournament event's points (Core-Backend #263, tournaments/store.js): Solo Showdown's placement (and, by the
       // event's rules, elimination) points. 6.10's in-game tournaments (tournaments/showdown.js) score a team: the report
       // names no teams, but a team's players share its place (as squadFriendsOf above reads it), so on a Showdown playlist
@@ -386,8 +392,10 @@ export function battleRoyaleRoutes(context) {
       // A custom matchmaking key's match (Core-Backend #186) gives no V-Bucks, season XP or challenge progress while the
       // admin panel's "Custom matches give no challenge progress or rewards" is on (its default), as Epic's custom matches
       // gave none; its stats above still count. The player's end-of-match screen is answered with nothing gained.
-      if (rewardlessMatch(sessions, rewards, result.accountId)) {
-        log("Battle Royale", `${result.accountId}'s match was a custom match (key ${customKeyOf(sessions, result.accountId)}): no V-Bucks, XP or challenge progress`);
+      // So does a mode whose playlist gives none (Battle Lab, Party Royale, 10.40's Combine: events/ltms.js resultRulesOf).
+      const customMatch = rewardlessMatch(sessions, rewards, result.accountId);
+      if (customMatch || rules.rewardless) {
+        log("Battle Royale", `${result.accountId}'s match was ${customMatch ? `a custom match (key ${customKeyOf(sessions, result.accountId)})` : `in playlist ${playlistId}, which gives no rewards`}: no V-Bucks, XP or challenge progress`);
         const answer = session.hasProfile("athena") ? nothingGained(result.accountId) : null;
         // Its stats still count, as they did before the rewards.
         stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
@@ -443,10 +451,11 @@ export function battleRoyaleRoutes(context) {
         // A report naming no build is read in the season the player's profile is in (profiles/seasons.js).
         else inProfileSeason(session.profile("athena").profile, progress);
       }
+      // A live event's playlist can keep out of the stats (events/ltms.js noStats: The Device).
       // Saved after the profile's progress, so a win the profile is set up for the first time by this report doesn't
       // reach it as an earlier won season: that would grant its umbrellas while the profile loads, before awardVictory
       // can answer them as the end-of-match screen's FirstWin items (#373).
-      stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
+      if (!rules.noStats) stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
       session.commit();
       const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
       if (told) answered.push(told);

@@ -1712,6 +1712,12 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const entry = matchMmrs.get(accountId);
       return entry && Date.now() - entry.at <= matchMmrMs ? entry.mmr : null;
     },
+    // The PlaylistName of a player's latest match, lowercased as its bucket has it, or null: 4.2's and earlier buckets name an
+    // id, and the service may not know the match.
+    matchPlaylistNameOf(accountId) {
+      const bucketId = matches.get(matchSessionOf([accountId]))?.bucketId;
+      return bucketId ? parseBucket(bucketId).playlistName : null;
+    },
     sessionTicket: (fields) => issueTicket("session", fields),
     readTicket,
     isMatchmakingUpgrade: (req) => String(req.headers.authorization ?? "").startsWith("Epic-Signed "),

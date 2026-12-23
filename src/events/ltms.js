@@ -1290,7 +1290,7 @@ export const ltms = [
     teams: "5 Teams × 20", description: "Five teams of twenty again (4.4's: its playlist comes with 4.4's data)." },
   // Update v4.50's Playground (4.5's new mode, on there whatever its switch): 27 June, pulled the next day for its servers
   // and back from 2 July (the Fortnite Wiki's Playground page) to the season's end.
-  { id: "playground", name: "Playground", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build42, build50], seasons: [4, 5], newIn: [build450, build45],
+  { id: "playground", name: "Playground", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build42, build50], seasons: [4, 5], unrecorded: true, newIn: [build450, build45],
     original: [{ builds: [build450, build45], start: "2018-06-27", end: "2018-06-28" }, { builds: [build450, build45], start: "2018-07-02", end: "2018-07-12" }],
     teams: "1 Team × 4", description: "An hour on the island with up to 3 friends: respawns unless the storm kills you, 10x resources, every chest (Playlist_Playground, 4.5's)." },
   // Update v4.40's 50v50 v3 (PongooDev/CoreV2#328): 4.4's Playlist_50v50 (PlaylistId 50: two teams of 50 in squads of 4,
@@ -1336,7 +1336,7 @@ export const ltms = [
   // #314): 5.10's, 5.21's, 5.30's and 6.00's to 6.10's shipped DefaultGame.ini enable Playlist_Playground in the lobby
   // (FrontEndPlaylistData, AdvertiseType Updated), as Epic ran it from 25 July to the season's end, and on through Season
   // 6. 6.01's has the custom options (above): the same playlist, so the same mode here.
-  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build1130], seasons: [5, 6, 7, 8, 9, 10, 11], defaultOn: true,
+  { id: "playgroundV2", name: "Playground v2", playlistId: 35, playlistName: "Playlist_Playground", eventFlag: null, builds: [build5100, build1130], seasons: [5, 6, 7, 8, 9, 10, 11], defaultOn: true, unrecorded: true,
     original: [{ builds: [build5100, build541], start: "2018-07-25", end: "2018-09-27" }, ...season6Window, ...season7Window, ...season8Window, ...season9Window],
     teams: "4 Teams × 4", description: "Playground again, with team select: up to four players on up to four teams, respawns, 10x resources, golf carts (Playlist_Playground, 5.10's)." },
   { id: "flyExplosives", name: "Fly Explosives (Squads)", playlistId: 122, playlistName: "Playlist_FlyExplosives_Squads", eventFlag: null, builds: [build510, build510], seasons: [5], newIn: build510,
@@ -1920,7 +1920,7 @@ export const ltms = [
     original: swordFight1010Window,
     teams: "100 Teams × 2", description: "Epic or better weapons and the Infinity Blade in chests: Update v10.10's Sword Fight (Playlist_Sword_Duos, 10.10's)." },
   // 10.40's The Combine and The End (above).
-  { id: "theCombine", name: "The Combine", playlistId: 997, playlistName: "Playlist_Crucible_Solo", eventFlag: null, builds: [build1040, build1040], seasons: [10],
+  { id: "theCombine", name: "The Combine", playlistId: 997, playlistName: "Playlist_Crucible_Solo", eventFlag: null, builds: [build1040, build1040], seasons: [10], rewardless: true,
     original: combine1040Window,
     teams: "1 Team × 1", description: "Reach the end of the course as fast as you can, eliminating every target on the way, for a time on the leaderboards: Update v10.40's new playlist (Playlist_Crucible_Solo, 10.40's)." },
   { id: "theEnd", name: "The End", playlistId: 323, playlistName: "Playlist_Music_High", eventFlag: null, builds: [build1040, build1040], seasons: [10],
@@ -1937,7 +1937,7 @@ export const ltms = [
   // Playlist_Fritter_* (PlaylistId 323, UIDisplayName "The Device"; _32, _48, _56 and _64 the other sizes) Epic's Season 12 page names
   // (services/content/playlistimages.js); its UIDescription the asset's.
   { id: "theDevice", name: "The Device", playlistId: 323, playlistName: "Playlist_Fritter_40", eventFlag: null,
-    builds: [build1261, build1261], seasons: [12], advertise: "New", original: theDeviceWindow, eventOnly: true,
+    builds: [build1261, build1261], seasons: [12], advertise: "New", original: theDeviceWindow, eventOnly: true, noStats: true,
     teams: "2 Teams × 20", description: "Midas' Masterplan is ready to unfold (the asset's words): Chapter 2 Season 2's last live event at The Agency (Playlist_Fritter_40, 12.61's)." },
   // 10.40's Creative play-only playlists (above, Core-Backend #466), and 11.10's.
   ...creativeIslandLtms,
@@ -2262,14 +2262,14 @@ export const ltms = [
   // DefaultEngine.ini's DefaultBattleLabPlot BRIsland_Mega), which Core's backend doesn't make yet. 🟡 Off until switched on: no
   // Core gameserver has run it yet.
   { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1330], seasons: [11, 12, 13],
-    limitedTime: false, partyOnly: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
+    limitedTime: false, partyOnly: true, rewardless: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." },
   // 12.50's Party Royale (above, code name Papaya): its own island (Apollo_Papaya), no weapons, building or eliminations, the hub's
   // mini-games and stage shows; one team of 48 (Playlist_Papaya; _PapayaSmall and _PapayaBig aren't served). It takes no player bots
   // (matchmaking/botmodes.js noBotModes). Not a limited-time mode: 12.50's DefaultGame.ini lists it as a default playlist with no
   // limited-time banner and AdvertiseType None. Epic's Season 12 page gave its tile the text below (services/content/playlistimages.js).
   { id: "partyRoyale", name: "Party Royale", playlistId: 288, playlistName: "Playlist_Papaya", playlistTag: "Athena.Playlist.Papaya", eventFlag: null, builds: [build1250, build1330], seasons: [12, 13], defaultOn: true,
-    limitedTime: false, original: partyRoyale1250Window, playlistTeams: { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 },
+    limitedTime: false, rewardless: true, original: partyRoyale1250Window, playlistTeams: { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 },
     teams: "1 Team × 48", description: "Welcome to the Party! Leave your weapons and mats behind and hang out with friends, play games, perfect your skydive and more (the asset's words): Party Royale's island, no eliminations (Playlist_Papaya, 12.50's)." },
   // 11.31's Winterfest 2019 modes (winterfest1131Day): each playlist is in 11.31's playlist dump with these ids and teams
   // (events/buildplaylists.js), and every asset it names is in 11.31's Athena/Playlists or 11.40's paks. Off by default as 11.31's
@@ -2391,6 +2391,25 @@ const onBuild = (ltm, build) => inRange(ltm.builds, build) || isHeldLtm(ltm.id, 
 export const ltmOfPlaylist = (playlistId, build = currentBuild()) => {
   const of = ltms.filter((ltm) => ltm.playlistId === Number(playlistId));
   return of.find((ltm) => inRange(ltm.builds, build)) ?? heldOfId(playlistId, build)?.ltm ?? of[0] ?? null;
+};
+// What a mode's results leave out, by the playlist asset's own settings:
+// - unrecorded: no stats, XP or challenge progress. The tutorial, and Playground, of which Epic's State of Development of
+//   25 May 2018 said that statistics and challenges aren't tracked; its asset sets bIgnoreDefaultQuests (4.5's) and
+//   bRewardsAllowXPProgression false (read in 13.00's to 13.30's). The gameserver sends none of its stat events (CoreV2
+//   #344), but the eliminations of its results moved the challenges of the backend's own count.
+// - rewardless: no XP or challenge progress (bIgnoreDefaultQuests, 10.40's Combine and 13.00's to 13.30's copies of Battle
+//   Lab and Party Royale; bRewardsAllowXPProgression false in all three of 13.x). 11.00's Combine sets neither (CoreV2 #884).
+// - noStats: no stats (bEnableStatsV2Stats false, 12.61's Playlist_Fritter_*).
+// A report names no playlist, and an id can be several modes (35 is Playground, Creative and the creators' islands, Zone Wars
+// among them; 997 is 10.40's Combine and Halloween's), so the match's PlaylistName tells them apart (its bucket's, from
+// 4.4). Without one a rule holds only if every mode with the id on the build has it: nothing is left out by a guess.
+export const resultRulesOf = (playlistId, build = currentBuild(), playlistName = null) => {
+  const named = ltms.filter((ltm) => ltm.playlistId === Number(playlistId)
+    && (!playlistName || ltm.playlistName?.toLowerCase() === String(playlistName).toLowerCase()));
+  const inBuild = named.filter((ltm) => inRange(ltm.builds, build));
+  const modes = inBuild.length ? inBuild : named;
+  const all = (rule) => modes.length > 0 && modes.every((ltm) => ltm[rule] === true);
+  return { unrecorded: all("unrecorded"), rewardless: all("rewardless"), noStats: all("noStats") };
 };
 // The playlist asset's own tag its stats count in (playlistTag: 8.40's Air Royale, 8.50's Endgame, 7.40's Driftin':
 // Athena.Playlist.Hover.LargeTeam, as the gameserver's GetAthenaPlaylistContextTags gives Playlist_Hover_64, for the
