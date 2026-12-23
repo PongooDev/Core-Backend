@@ -2430,3 +2430,38 @@ test("a party member's ticket stays queued when the ticket it followed into a fo
     backend.close();
   }
 });
+
+// The same once the match has gone to its server: the server refuses it, or leaves, after the leader's ticket left.
+test("a party member's ticket queues on when its leader left and the server then refuses the match, or leaves", async () => {
+  for (const refuse of [true, false]) {
+    const backend = await startBackend({ matchmakingGatherMs: 200 });
+    const connections = [];
+    try {
+      const server = await regionServer(backend, "CoreServer1", "NA");
+      connections.push(server.connection);
+      const leader = await userLogin(backend.port, "SentLeader");
+      const member = await userLogin(backend.port, "SentMember");
+      const first = await gameClient(backend, leader, { party: [leader, member] });
+      connections.push(first.connection);
+      const second = await gameClient(backend, member, { party: [leader, member] });
+      connections.push(second.connection);
+      const { payload } = await nextOf(server.connection, "AssignMatch");
+      first.connection.close();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      if (refuse) server.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: payload.matchId, result: "failed" } }));
+      else server.connection.close();
+
+      const next = await regionServer(backend, "CoreServer2", "NA");
+      connections.push(next.connection);
+      const assign = await Promise.race([nextOf(next.connection, "AssignMatch"), new Promise((resolve) => setTimeout(resolve, 3000, null))]);
+      assert.ok(assign, "the member's ticket is still queued");
+      next.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+      const { state, sessionId, error, seen } = await second.flow;
+      assert.equal(error, null, `${error} (${seen})`);
+      assert.deepEqual([state, sessionId], ["Finished", next.session.id]);
+    } finally {
+      for (const connection of connections) connection.close();
+      backend.close();
+    }
+  }
+});

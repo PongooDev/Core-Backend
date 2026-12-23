@@ -1306,13 +1306,21 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // matchmaker put a failed session assignment's tickets back in the queue (the playlists' matchmaking setting
   // UFortPlaylistAthena::bRequeueAfterFailedSessionAssignment, 5.0 to 7.40). Its clients haven't been sent a session yet
   // (SessionAssignment comes only with the server's "ready"), so they are still queued, in InQueue: each hears Queued
-  // again, now for the next free server, and nothing that would end its matchmaking.
+  // again, now for the next free server, and nothing that would end its matchmaking. A party whose first ticket left after
+  // the match went to its server queues on with the tickets that followed it.
   function requeue(forming) {
     clearTimeout(forming.timer);
-    const parties = forming.parties.filter((party) => !party.done && !party.ws.closed);
+    const parties = forming.parties.flatMap((party) => (party.done ? [] : party.ws.closed ? takeFollowers(party) : [party]));
     waiting.unshift(...parties);
     placeWaiting();
     for (const key of new Set(parties.map(queueKey))) announceQueue(key);
+  }
+
+  // The tickets still queued behind a party's first one, on their own from now on.
+  function takeFollowers(party) {
+    const followers = party.members.filter((member) => !member.done && !member.ws.closed);
+    party.members = [];
+    return followers;
   }
 
   // A registered server leaves the service: its connection closed, or its session is gone. Its match, forming or
@@ -1572,7 +1580,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       ws.closed = true;
       const index = waiting.indexOf(party);
       if (index >= 0) waiting.splice(index, 1);
-      let left = false;
+      let left = index >= 0; // waiting again after its match came back (requeue), with the tickets that followed it
       for (const server of servers) {
         const forming = server.forming;
         if (!forming || forming.sent || !forming.parties.includes(party)) continue;
@@ -1586,9 +1594,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       }
       // Its party's other tickets, which followed it into the match, queue on by themselves instead of leaving with it
       // (#388: they were dropped, still queued on their clients).
-      const followers = left ? party.members.filter((member) => !member.done && !member.ws.closed) : [];
+      const followers = left ? takeFollowers(party) : [];
       if (followers.length) {
-        party.members = [];
         waiting.unshift(...followers);
         placeWaiting();
         for (const key of new Set(followers.map(queueKey))) announceQueue(key);
