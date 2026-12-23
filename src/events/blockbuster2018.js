@@ -1,6 +1,7 @@
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
-import { blockbuster2018, blockbuster2020, currentEventsConfig, hasEventEnded, isEventActive } from "./events.js";
+import { blockbuster2018, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4, blockbuster2020, currentEventsConfig, hasEventEnded,
+  isEventActive } from "./events.js";
 
 export { blockbuster2018 };
 
@@ -33,10 +34,28 @@ export const blockbusterQuests = [
   "blockbusterquest_2018_killminibosses_repeatable"
 ];
 
+// The later parts' first quests, which nothing in 4.4.2's and 4.5's data grants either, each handed out while its part's flag is on
+// (4.4: Parts 2 and 3; 4.5: all). Which line is which part: the notes' and the heroes' (Landmark_Suit gives Carbide, Part 2's
+// hero; Reactive_Rescue The Cloaked Star, Part 3's; Landmark_Meteor is the finale's), and 12.40's data, where each line's last
+// quest grants the next line's first in this order (RaySignal Fans, Trodes Mayhem, PortaPottys Earthquakes).
+// - Part 2: Hidden_1, done once Part 1's RaySignal is, whose hidden reward is Reactive_Fans;
+// - Part 3: Reactive_Mayhem; Part 4: Reactive_Earthquakes. Neither asks for the part before (4.4.2's Trodes and PortaPottys end
+//   their lines), so 🟡 a player gets both at once, as the parts opened by date.
+export const blockbusterPartQuests = [
+  { flag: blockbuster2018Phase2, questId: "blockbusterquest_2018_hidden_1" },
+  { flag: blockbuster2018Phase3, questId: "blockbusterquest_2018_reactive_mayhem" },
+  { flag: blockbuster2018Phase4, questId: "blockbusterquest_2018_reactive_earthquakes" }
+];
+
 // The requesting build's Blockbuster quests, when the event runs there: 4.0 to 4.5's run, or 12.40's (events/events.js
-// blockbuster2020: the same starting quests in 12.40's data; Hidden_WatchVideo and KillMiniBosses_Repeatable are still there).
-export const blockbusterEventQuests = () => (isEventActive(blockbuster2018) || isEventActive(blockbuster2020)
-  ? blockbusterQuests.filter((questId) => getQuest(questId)) : []);
+// blockbuster2020: the same starting quests in 12.40's data; Hidden_WatchVideo and KillMiniBosses_Repeatable are still there), whose
+// one line needs no part's own start.
+export function blockbusterEventQuests() {
+  const run2018 = isEventActive(blockbuster2018);
+  if (!run2018 && !isEventActive(blockbuster2020)) return [];
+  const parts = run2018 ? blockbusterPartQuests.filter(({ flag }) => isEventActive(flag)).map(({ questId }) => questId) : [];
+  return [...blockbusterQuests, ...parts].filter((questId) => getQuest(questId));
+}
 
 // "Miniboss Mission Alerts are more common during this event and award between 50 and 120 Blockbuster Tickets, scaled
 // based on difficulty. These tickets are granted in addition to their normal rewards" (world/theaters.js): by the alert

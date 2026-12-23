@@ -1,11 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { allowedBuildList, buildChoices } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
 import { seasonName, versionOf } from "../src/builds/detect.js";
 import { activeEventFlags, activeMiniBosses, blockbuster2018Phase1, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4,
   configureEvents, eventsActiveUntil, groupMission, lobbySeason4, passiveStorms } from "../src/events/events.js";
+import { blockbusterEventQuests, blockbusterQuests } from "../src/events/blockbuster2018.js";
 import { contentUpdateStates, lootHotfixSection } from "../src/events/contentupdates.js";
 import { finalFightRows } from "../src/events/finalfight.js";
 import { hasLtm, inOriginalWindow, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms } from "../src/events/ltms.js";
@@ -20,6 +23,10 @@ import { brokenChallengeOf } from "../src/profiles/challenges.js";
 import { mtxProfileId, usesCommonProfiles } from "../src/profiles/common.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { advanceObjective, grant } from "../src/profiles/progress.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 4.5: CL-4159770 (++Fortnite+Release-4.5, "4.5.0", Update v4.50, 27 June 2018) and CL-4166199 ("4.5"), both on
@@ -233,5 +240,37 @@ test("4.5's Blockbuster quests from Earthquakes to Mailboxes lead on to each oth
     assert.deepEqual(quests(build), quests("4214610"), build);
     assert.deepEqual(quests(build).slice(0, -1).map(({ hiddenRewards }) => hiddenRewards[0].templateId), line.slice(1).map((id) => `Quest:${id}`));
     assert.equal(inBuild(build, () => getQuest("blockbusterquest_2018_reactive_julyfourth")).rewards.length, 2);
+  }
+});
+
+test("Blockbuster's later parts hand out their first quests while their flag is on: Parts 2 and 3 on 4.4, Part 4 on 4.5", () => {
+  const quest = (id) => `blockbusterquest_2018_${id}`;
+  assert.deepEqual(inBuild(v40, blockbusterEventQuests), blockbusterQuests);
+  assert.deepEqual(inBuild(v442, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem")]);
+  for (const build of v45s) {
+    assert.deepEqual(inBuild(build, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem"), quest("reactive_earthquakes")]);
+  }
+  assert.deepEqual(inBuild("4214610", blockbusterEventQuests), [], "5.0: Blockbuster is over");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-b45-"));
+  try {
+    inBuild(v45, () => {
+      const session = openSession(createProfileStore(dir), "b4500000000000000000000000000001");
+      const login = () => clientQuestLogin({ session, notifications: [], profileId: "campaign" });
+      const { items } = session.profile("profile0").profile;
+      const held = (id) => Object.values(items).find(({ templateId }) => templateId.toLowerCase() === `quest:${quest(id)}`);
+      login();
+      assert.equal(held("reactive_earthquakes")?.attributes.quest_state, "Active");
+      assert.equal(held("reactive_mayhem")?.attributes.quest_state, "Active");
+      assert.equal(held("reactive_fans"), undefined, "Part 2 starts once Part 1's last quest is done");
+      login();
+      assert.equal(Object.values(items).filter(({ templateId }) => templateId.toLowerCase() === `quest:${quest("reactive_mayhem")}`).length, 1);
+      // Part 1's RaySignal done: Hidden_1 is, and its reward is Part 2's first quest.
+      grant(session, `Quest:${quest("reactive_raysignal")}`, 1);
+      advanceObjective(session, quest("reactive_raysignal"), 4);
+      login();
+      assert.equal(held("reactive_fans")?.attributes.quest_state, "Active");
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
