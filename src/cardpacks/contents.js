@@ -52,9 +52,25 @@ const gold = "AccountResource:eventcurrency_scaling";
 const goldBuild = 4039451;
 const llamaGold = (amount) => amount > 0 && Number(currentBuild()) >= goldBuild && hasItem(gold) ? [{ templateId: gold, quantity: amount }] : [];
 
-function llama({ count, rarity, coins, gold: goldAmount = 0 }) {
+// The llamas of one kind (CardPack_Bronze_Personnel "People Llama", _Weapons, _Melee, _Ranged, _Traps, their silver and gold ones, and
+// the _Reward ones two quests give), by their descriptions: "a people delivery llama", "filled entirely with melee weapons". How many:
+// the description's "Contains at least 6 people", else as the plain llama.
+const llamaKinds = {
+  personnel: [["worker", 60], ["manager", 15], ["hero", 15], ["defender", 10]],
+  weapons: [["ranged", 60], ["melee", 40]],
+  melee: [["melee", 1]],
+  ranged: [["ranged", 1]],
+  traps: [["trap", 1]]
+};
+function llamaOfKind(plain, name, description) {
+  const kinds = llamaKinds[/^cardpack_(?:bronze|silver|gold)_([a-z]+)(?:_reward)?$/.exec(name)?.[1]];
+  if (!kinds) return llama(plain);
+  return llama({ ...plain, kinds, count: Math.max(plain.count, Number(/at least (\d+)/i.exec(description ?? "")?.[1]) || 0) });
+}
+
+function llama({ count, rarity, coins, kinds = mixedKinds, gold: goldAmount = 0 }) {
   const contents = [];
-  for (let attempt = 0; contents.length < count && attempt < count * 4; attempt++) contents.push(...one(weighted(mixedKinds), null, weighted(rarity)));
+  for (let attempt = 0; contents.length < count && attempt < count * 4; attempt++) contents.push(...one(weighted(kinds), null, weighted(rarity)));
   if (coins > 0 && hasItem(foundersCoins)) contents.push({ templateId: foundersCoins, quantity: coins });
   contents.push(...llamaGold(goldAmount));
   return contents;
@@ -646,9 +662,9 @@ export function rollContents(templateId) {
   if (cosplayer && halloweenRarities[cosplayer[1]]) return pickOne(halloweenPool("worker", halloweenRarities[cosplayer[1]]));
   // By id: CardPack_Silver_Melee's group is CardPack_Gold_Melee in the data.
   const name = templateId.split(":")[1].toLowerCase();
-  if (name.startsWith("cardpack_silver")) return llama(llamas.cardpack_silver);
-  if (name.startsWith("cardpack_gold")) return llama(llamas.cardpack_gold);
-  if (group.startsWith("cardpack_bronze") || group.startsWith("cardpack_event")) return llama(llamas.cardpack_bronze);
+  if (name.startsWith("cardpack_silver")) return llamaOfKind(llamas.cardpack_silver, name, info.description);
+  if (name.startsWith("cardpack_gold")) return llamaOfKind(llamas.cardpack_gold, name, info.description);
+  if (group.startsWith("cardpack_bronze") || group.startsWith("cardpack_event")) return llamaOfKind(llamas.cardpack_bronze, name, info.description);
   const eventBanner = eventBannerOf(group);
   if (eventBanner.length) return eventBanner;
   const wargamesBanner = /^cardpack_wargames_banner_([a-z]+)$/.exec(group);

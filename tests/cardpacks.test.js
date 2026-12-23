@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { bannerIds } from "../src/gamedata/banners.js";
-import { itemIds } from "../src/gamedata/items.js";
+import { getCardPack, itemIds } from "../src/gamedata/items.js";
 import { dataBuilds, readGameData } from "../src/gamedata/read.js";
 import { rollContents, rollOptions, upgradedPack } from "../src/cardpacks/contents.js";
 import { post, startBackend, userLogin } from "./helpers.js";
@@ -321,6 +321,18 @@ test("a pack named after an item gives that item", () => {
     for (let roll = 0; roll < 20; roll++) {
       assert.match(rollContents("CardPack:cardpack_event_scavenger_melee_vr")[0].templateId, /^Schematic:sid_(edged|blunt|piercing)_.*scavenger_vr_/);
       assert.match(rollContents("CardPack:cardpack_event_scavenger_ranged_vr")[0].templateId, /^Schematic:sid_(assault|shotgun|pistol|sniper|launcher)_.*scavenger_vr_/);
+    }
+  });
+});
+
+test("People and Weapon Llamas hold people and weapons, as many as they say", () => {
+  const items = (id) => rollContents(id).filter(({ templateId }) => !templateId.startsWith("AccountResource:"));
+  for (const build of ["3807424", "4214610", "13884634"]) inBuild(build, () => {
+    for (const [id, kind] of [["personnel_reward", /^(Worker|Hero|Defender):/], ["weapons_reward", /^Schematic:sid_(?!wall|floor|ceiling)/]]) {
+      const count = Number(/at least (\d+)/i.exec(getCardPack(`CardPack:cardpack_bronze_${id}`).description)?.[1] ?? 4);
+      const rolled = items(`CardPack:cardpack_bronze_${id}`);
+      assert.equal(rolled.length, count, `${build} ${id}`);
+      for (const { templateId } of rolled) assert.match(templateId, kind);
     }
   });
 });
