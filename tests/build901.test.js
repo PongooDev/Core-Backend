@@ -89,7 +89,7 @@ test("the Wick's Bounty Challenges: 9.01's schedule, its 9.01 counts, served 16 
     const bundle = athenaChallengeBundles().questbundle_ltm_wax;
     assert.equal(bundle.quests.length, 6);
     assert.ok(bundle.quests.every(({ grantWithBundle }) => grantWithBundle));
-    assert.deepEqual(bundle.completionSteps, [{ count: 5, rewards: [{ quantity: 1, templateId: "AthenaBackpack:bid_273_assassinsuitcoin" }] }]);
+    assert.deepEqual(bundle.completionSteps, [{ count: 5, rewards: [{ giftBox: "GiftBox:gb_genericnoicon", quantity: 1, templateId: "AthenaBackpack:bid_273_assassinsuitcoin" }] }]);
     assert.deepEqual(["quest_br_wax_collectcoins", "quest_br_wax_collectcoins_singlematch", "quest_br_wax_play_matches"]
       .map((id) => getAthenaQuest(id).objectives[0].count), [120, 20, 5]);
   });
