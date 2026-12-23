@@ -280,6 +280,13 @@ function weeklyEntriesOf(schedule) {
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
   13649278: 2, 13777676: 5, 13884634: 7 };
+// Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
+// them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the
+// next update came before their day. The plan keeps their places: the XP coins' weeks, which are finished, follow the missions' by number.
+const isStandInWeek = (bundleId) => {
+  const quests = athenaChallengeBundles()[bundleId]?.quests ?? [];
+  return quests.length > 0 && quests.every(({ quest }) => getAthenaQuest(quest)?.objectives.every(({ stat }) => stat === "blank"));
+};
 const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule()).slice(0, lastFinishedWeek[Number(currentBuild())]);
 // The week (0 for Week 1) a weekly schedule's bundle is, -1 for none.
 const weekOfEntry = (schedule, bundle) => weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
@@ -335,7 +342,8 @@ export function weekPlan(now = new Date(), settingsValue = settingsProvider()) {
         : settings.mode === "interval" ? start + i * settings.intervalDays * dayMs : null;
     const open = i < settings.weeksAvailable && (settings.mode === "manual" ? i < settings.manualWeeks
       : settings.mode === "interval" ? now.getTime() >= at : !bySeasonDays(entry) || days >= entry.unlockValue);
-    return { week: i + 1, bundle: entry.bundle, bundles: entry.bundles, unlocked: open, unlocksAt: at === null ? null : new Date(at).toISOString() };
+    return { week: i + 1, bundle: entry.bundle, bundles: entry.bundles, unlocked: open, unlocksAt: at === null ? null : new Date(at).toISOString(),
+      ...(entry.bundles.every(isStandInWeek) ? { unfinished: true } : {}) };
   });
   const next = weeks.findIndex((week) => !week.unlocked && week.week <= settings.weeksAvailable);
   let begin = epoch;
@@ -661,11 +669,11 @@ function takeBackBundle(tracker, bundleItemId) {
   }
 }
 
-// The bundles of the weekly schedules' weeks past the build's last finished one, or up to it.
+// The bundles of the weekly schedules' weeks the build hasn't finished (lastFinishedWeek, isStandInWeek), or of the ones it has.
 function weekBundles(unfinished) {
   const last = lastFinishedWeek[Number(currentBuild())] ?? Infinity;
   return new Set(Object.values(athenaChallengeSchedules() ?? {}).filter(isWeekly)
-    .flatMap((schedule) => weeklyEntriesOf(schedule).filter((_, week) => (week >= last) === unfinished).flatMap((week) => week.bundles)));
+    .flatMap((schedule) => weeklyEntriesOf(schedule).flatMap(({ bundles }, week) => bundles.filter((id) => (week >= last || isStandInWeek(id)) === unfinished))));
 }
 
 // A quest only an unfinished week lists. Its placeholder counts to 1, so a later build's progress on it (13.20's 2 of Week 3's 7
@@ -675,7 +683,7 @@ export function inUnfinishedWeek(questId) {
   return lists(weekBundles(true)) && !lists(weekBundles(false));
 }
 
-// An unfinished week (lastFinishedWeek) the player already holds goes, unless one of its quests is done or has progress: the season's
+// An unfinished week the player already holds goes, unless one of its quests is done or has progress: the season's
 // later build has the week for real under the same ids (13.00's Week 3 is 13.20's), on the same profile, and gives it again there.
 function settleUnfinishedWeeks(session) {
   const unfinished = weekBundles(true);
@@ -716,7 +724,7 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
         : isEventByDays(schedule) ? eventOpen(idOf(item.templateId), entry.bundle) : !bySeasonDays(entry);
       const held = heldBundle(tracker.profile, entry.bundle);
       if (held) topUpBundle(session, held[0], entry.bundle, athena);
-      if (!open || held) continue;
+      if (!open || held || isStandInWeek(entry.bundle)) continue;
       const bundleItemId = grantBundle(session, scheduleItemId, entry.bundle, athena);
       if (bundleItemId) granted.push(bundleItemId);
     }

@@ -8910,11 +8910,12 @@ Each starts active; quests the account already has are left as they are.`, {
       let nextAt = null;
       const localText = (iso) => new Date(iso).toLocaleString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
       const status = (week) => {
+        if (week.unfinished) return chip("Unfinished in this version");
         if (week.unlocked) return chip("Unlocked", "accent");
         if (week.week > shown.weeksAvailable) return chip("Not available");
         return chip("Locked");
       };
-      const unlocks = (week) => (week.unlocked ? "—" : week.unlocksAt
+      const unlocks = (week) => (week.unfinished ? "In a later version" : week.unlocked ? "—" : week.unlocksAt
         ? el("span", { title: `${new Date(week.unlocksAt).toUTCString()}`, text: localText(week.unlocksAt) })
         : week.week > shown.weeksAvailable ? "Never (past the weeks available)" : "When you raise the number");
       const countdownText = () => {

@@ -57,7 +57,7 @@ test("12.00's weekly missions and XP coins unlock week for week, the coins' sche
   try {
     withSession((session) => {
       athenaQuestLogin(session);
-      assert.deepEqual(scheduleBundles(session, "season12_mission_schedule"), ["missionbundle_s12_week_01", "missionbundle_s12_week_02", "missionbundle_s12_week_03"]);
+      assert.deepEqual(scheduleBundles(session, "season12_mission_schedule"), ["missionbundle_s12_week_01", "missionbundle_s12_week_02"], "Week 3 is a stand-in in 12.00");
       assert.deepEqual(scheduleBundles(session, "season12_schedule_event_coincollect"),
         ["questbundle_event_s12_coincollectxp_week_01", "questbundle_event_s12_coincollectxp_week_02", "questbundle_event_s12_coincollectxp_week_03"]);
       // A coin is the gameserver's to report; its quest (no reward in 12.00's data: the coin's XP is the match's) completes.
@@ -66,6 +66,28 @@ test("12.00's weekly missions and XP coins unlock week for week, the coins' sche
     });
   } finally {
     configureChallenges(undefined);
+  }
+});
+
+test("the weeks 12.00 to 12.30 hold as stand-ins are never given, one held goes, the coins' weeks stay, and the next build gives them", () => {
+  configureChallenges({ challengesAllUnlocked: true });
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-s12weeks-"));
+  try {
+    const session = openSession(createProfileStore(dir), "a1200000000000000000000000000003");
+    const given = (build, scheduleId) => inBuild(build, () => { athenaQuestLogin(session); return scheduleBundles(session, scheduleId).map((id) => Number(id.slice(-2))); });
+    const upTo = (last) => Array.from({ length: last }, (_, i) => i + 1);
+    for (const [build, last] of [["11556442", 2], ["11883027", 4], ["12353830", 6], ["12624643", 8], ["12837456", 10]]) {
+      assert.deepEqual(given(build, "season12_mission_schedule"), upTo(last), build);
+      assert.deepEqual(given(build, "season12_schedule_event_coincollect"), upTo(10), `${build}'s coins`);
+      assert.deepEqual(inBuild(build, () => weekPlan().weeks.filter(({ unfinished }) => unfinished).map(({ week }) => week)), upTo(10).slice(last), build);
+    }
+    // Back on 12.00 the weeks it hasn't finished go, but not one with progress.
+    inBuild("12837456", () => advanceAthenaObjectives(session, [{ statName: getAthenaQuest("quest_s12_w4_q01").objectives[0].name, count: 5 }]));
+    assert.deepEqual(given("11556442", "season12_mission_schedule"), [1, 2, 4]);
+    assert.deepEqual(given("12837456", "season12_mission_schedule").sort((a, b) => a - b), upTo(10));
+  } finally {
+    configureChallenges(undefined);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
 
