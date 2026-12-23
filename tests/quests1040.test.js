@@ -54,3 +54,26 @@ test("10.40's first Season X mission done: its Battle Stars come in GB_MissionCo
     assert.ok(held(session, "Token:athenabattlepass_weeklychallenge_token"), "the hidden token is given too");
   });
 });
+
+// The builds between those had none of the boxes: they take them from the fresh extractions before and after them, where the
+// bundle has the same quest or the same reward at the same step, and only boxes both of those extractions name.
+test("8.00 to 11.50's challenge bundles name their gift boxes, as the freshly extracted builds around them do", () => {
+  const boxesIn = (build) => inBuild(build, () => new Map(Object.entries(athenaChallengeBundles()).flatMap(([id, { quests = [], completionSteps = [] }]) => [
+    ...quests.filter(({ giftBox }) => giftBox).map(({ quest, giftBox }) => [`${id} ${quest}`, giftBox]),
+    ...completionSteps.flatMap(({ count, rewards }) => rewards.filter(({ giftBox }) => giftBox).map(({ templateId, giftBox }) => [`${id} ${count} ${templateId}`, giftBox]))
+  ])));
+  const fresh = ["5046157", "6165369", "6337466", "7095426", v1040, "10481509", "10800459", "11556442"];
+  const extracted = fresh.map(boxesIn);
+  for (const build of ["5203069", "5625478", "5793395", "6005771", "6058028", "6428087", "6639283", "6822798", "6922310", "7315705", "7609292", "7704164",
+    "7955722", "8456527", "8569414", "8723043", "9603448", "9728272", "9901083", "10082788", "10297577", "10708866", "11039906", "11265652"]) {
+    const own = boxesIn(build);
+    const after = fresh.findIndex((candidate) => Number(candidate) > Number(build));
+    const [before, next] = [extracted[after - 1], extracted[after]];
+    assert.ok(own.size > 0, build);
+    for (const [entry, giftBox] of own) assert.ok(before.get(entry) === giftBox || next.get(entry) === giftBox, `${build} ${entry} ${giftBox}`);
+    const keys = (entry) => inBuild(build, () => { const [id, second, third] = entry.split(" "); const bundle = athenaChallengeBundles()[id];
+      return third ? bundle?.completionSteps?.some(({ count, rewards }) => String(count) === second && rewards.some(({ templateId }) => templateId === third))
+        : bundle?.quests?.some(({ quest }) => quest === second); });
+    for (const [entry, giftBox] of before) if (next.get(entry) === giftBox && keys(entry)) assert.equal(own.get(entry), giftBox, `${build} ${entry}`);
+  }
+});

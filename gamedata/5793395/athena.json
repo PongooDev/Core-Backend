@@ -16,82 +16,96 @@
       "completionThreshold": 0,
       "quests": [
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": true,
           "quest": "quest_br_fdf_play_creative_mode"
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_visit_giant_candy_canes",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 1
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_play_match_friends",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 2
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_hitplayer_with_snowball",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 3
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_fly_biplane_rings",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 4
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_interact_goose_eggs",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 5
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_use_porta_gift",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 6
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_damage_weapons_different",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 7
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_dance_christmas_trees",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 8
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_trickpoint_vehicle_snowboard",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 9
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_thank_bus_driver_differentmatches",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 10
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_destory_snowflake_decorations",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 11
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_use_tool_creative_mode",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 12
         },
         {
+          "giftBox": "GiftBox:gb_14daysoffortnite",
           "grantWithBundle": false,
           "quest": "quest_br_fdf_interact_chests_search",
           "unlockType": "DaysFromEventStart",
@@ -107,6 +121,7 @@
           "count": -1,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_festivus",
               "quantity": 1,
               "templateId": "HomebaseBannerIcon:brfestivus"
             }
@@ -116,16 +131,19 @@
       "completionThreshold": 0,
       "quests": [
         {
+          "giftBox": "GiftBox:gb_festivus",
           "grantWithBundle": true,
           "quest": "quest_br_festivus_interact_poster"
         },
         {
+          "giftBox": "GiftBox:gb_festivus",
           "grantWithBundle": false,
           "quest": "quest_br_festivus_visit_stage",
           "unlockType": "DaysFromEventStart",
           "unlockValue": 1
         },
         {
+          "giftBox": "GiftBox:gb_festivus",
           "grantWithBundle": false,
           "quest": "quest_br_festivus_dance_three_locations",
           "unlockType": "DaysFromEventStart",
@@ -216,6 +234,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaPickaxe:pickaxe_id_068_drift"
             }
@@ -254,6 +273,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaPickaxe:pickaxe_id_069_darkviking"
             }
@@ -292,6 +312,7 @@
           "count": 5,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaPickaxe:pickaxe_id_104_cowgirl"
             }
@@ -342,6 +363,7 @@
           "count": 5,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaBackpack:bid_120_werewolf"
             }
@@ -601,6 +623,7 @@
       "completionThreshold": 0,
       "quests": [
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_s8_cumulative_complete_weeklychallenges_01",
           "requiresBattlePass": true
@@ -866,6 +889,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -978,6 +1002,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1090,6 +1115,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1202,6 +1228,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1314,6 +1341,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1426,6 +1454,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 6000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1538,6 +1567,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 7000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1650,6 +1680,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 8000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1762,6 +1793,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 9000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1874,6 +1906,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 10000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1968,26 +2001,32 @@
       "completionThreshold": 0,
       "quests": [
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_cupiddark_complete_daily_challenges_01"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_cupiddark_complete_daily_challenges_02"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_cupiddark_complete_daily_challenges_03"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_cupiddark_complete_daily_challenges_04"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_cupiddark_complete_daily_challenges_05"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_cupiddark_complete_daily_challenges_06"
         }
@@ -2029,26 +2068,32 @@
       "completionThreshold": 0,
       "quests": [
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_redsuitguy_complete_daily_challenges_01"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_redsuitguy_complete_daily_challenges_02"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_redsuitguy_complete_daily_challenges_03"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_redsuitguy_complete_daily_challenges_04"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_redsuitguy_complete_daily_challenges_05"
         },
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_redsuitguy_complete_daily_challenges_06"
         }
@@ -2062,10 +2107,12 @@
           "count": -1,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "CosmeticVariantToken:vtid_095_skullbrite_styleb"
             },
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "CosmeticVariantToken:vtid_118_skullbrite_backblingb"
             }
@@ -2096,6 +2143,7 @@
           "count": -1,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaBackpack:bid_105_ghostportal"
             }
@@ -2134,6 +2182,7 @@
           "count": -1,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "CosmeticVariantToken:vtid_032_tomatohead_crown"
             }
@@ -2164,6 +2213,7 @@
           "count": -1,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaGlider:glider_id_114_icequeen"
             }
@@ -2173,6 +2223,7 @@
       "completionThreshold": 0,
       "quests": [
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_fnwd_completequests"
         },

@@ -7,6 +7,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaPickaxe:pickaxe_id_068_drift"
             }
@@ -45,6 +46,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaPickaxe:pickaxe_id_069_darkviking"
             }
@@ -83,6 +85,7 @@
           "count": 5,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaPickaxe:pickaxe_id_104_cowgirl"
             }
@@ -133,6 +136,7 @@
           "count": 5,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 1,
               "templateId": "AthenaBackpack:bid_120_werewolf"
             }
@@ -392,6 +396,7 @@
       "completionThreshold": 0,
       "quests": [
         {
+          "giftBox": "GiftBox:gb_challengecomplete",
           "grantWithBundle": true,
           "quest": "quest_br_s8_cumulative_complete_weeklychallenges_01",
           "requiresBattlePass": true
@@ -657,6 +662,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -769,6 +775,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -881,6 +888,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -993,6 +1001,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1105,6 +1114,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 5000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1217,6 +1227,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 6000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1329,6 +1340,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 7000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1441,6 +1453,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 8000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1553,6 +1566,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 9000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
@@ -1665,6 +1679,7 @@
           "count": 4,
           "rewards": [
             {
+              "giftBox": "GiftBox:gb_challengecomplete",
               "quantity": 10000,
               "templateId": "AccountResource:athenaseasonalxp"
             },
