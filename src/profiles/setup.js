@@ -107,7 +107,7 @@ function leadCandidate(profile) {
 }
 
 export function needsSetUp(profile, settings = {}) {
-  if (isWorldProfile(profile.profileId)) return !migrated(profile, "trackedDurability") || (stackedProfiles.includes(profile.profileId) && !migrated(profile, "worldStacks"));
+  if (isWorldProfile(profile.profileId)) return !migrated(profile, "trackedDurabilityByBuild") || durabilityDue(profile).length > 0 || (stackedProfiles.includes(profile.profileId) && !migrated(profile, "worldStacks"));
   if (profile.profileId === "athena") return athenaNeedsSetUp(profile, settings);
   if (bookProfiles().includes(profile.profileId)) return !migrated(profile, "bookPages") || missingEventPages(profile).length > 0;
   if (profile.profileId !== "profile0") return false;
@@ -128,21 +128,31 @@ const stackedProfiles = ["theater0", "outpost0"];
 function setUpWorldProfile(session, profileId) {
   const tracker = session.profile(profileId);
   if (stackedProfiles.includes(profileId) && !migrated(tracker.profile, "worldStacks")) setUpWorldStacks(session, profileId);
-  if (!migrated(tracker.profile, "trackedDurability")) setUpDurability(tracker);
+  if (!migrated(tracker.profile, "trackedDurabilityByBuild") || durabilityDue(tracker.profile).length) setUpDurability(tracker);
 }
 
 // Items without a durability of their own get their template's, once: granted before Core gave new ones one
 // (profiles/items.js), or saved from 8.00 on while the gameserver wore nothing. Such a one loaded at the entry's default
 // and was saved back as 1; an item worn down to 0 is removed, so 0 is none either. Any other durability is kept.
+// One account plays on many builds, and a build's data lacks the others' items: those wait in coreDurabilityWaits (item
+// ids, Core's, never sent) for a build that has them.
+const hasNoDurability = ({ attributes }) => attributes && !(typeof attributes.durability === "number" && attributes.durability > 0 && attributes.durability !== 1);
+const durabilityDue = (profile) => (profile.coreDurabilityWaits ?? []).filter((itemId) => profile.items[itemId] && getItem(profile.items[itemId].templateId));
+
 function setUpDurability(tracker) {
-  for (const [itemId, item] of Object.entries(tracker.profile.items)) {
-    const maxDurability = getItem(item.templateId)?.maxDurability;
-    if (maxDurability === undefined || !item.attributes) continue;
-    const { durability } = item.attributes;
-    if (typeof durability === "number" && durability > 0 && durability !== 1) continue;
-    if (durability !== maxDurability) tracker.setItemAttribute(itemId, "durability", maxDurability);
+  const { profile } = tracker;
+  const first = !migrated(profile, "trackedDurabilityByBuild");
+  const waits = [];
+  for (const itemId of first ? Object.keys(profile.items) : profile.coreDurabilityWaits) {
+    const item = profile.items[itemId];
+    if (!item || !hasNoDurability(item)) continue;
+    const info = getItem(item.templateId);
+    if (!info) waits.push(itemId);
+    else if (info.maxDurability !== undefined && item.attributes.durability !== info.maxDurability) tracker.setItemAttribute(itemId, "durability", info.maxDurability);
   }
-  tracker.profile.coreMigrations = [...(tracker.profile.coreMigrations ?? []), "trackedDurability"];
+  if (waits.length) profile.coreDurabilityWaits = waits;
+  else delete profile.coreDurabilityWaits;
+  if (first) profile.coreMigrations = [...(profile.coreMigrations ?? []), "trackedDurabilityByBuild"];
 }
 
 function setUpWorldStacks(session, profileId) {

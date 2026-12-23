@@ -2,9 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { inBuild } from "../src/builds/context.js";
 import { getItem } from "../src/gamedata/items.js";
 import { trackChanges } from "../src/profiles/changes.js";
 import { grantItem } from "../src/profiles/items.js";
+import { openSession } from "../src/profiles/session.js";
 import { post, startBackend, userLogin } from "./helpers.js";
 
 const theater = (accountId) => `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=theater0&rvn=-1`;
@@ -93,7 +95,7 @@ test("theater0 items saved without durability get their template's, once", async
     assert.deepEqual(items.pickaxe.attributes, {});
     assert.deepEqual(items.wood.attributes, {});
     assert.equal(first.profileChanges[0].profile.coreMigrations, undefined, "Core's bookkeeping isn't sent to the client");
-    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).coreMigrations, ["worldStacks", "trackedDurability"]);
+    assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")).coreMigrations, ["worldStacks", "trackedDurabilityByBuild"]);
 
     const saved = JSON.parse(fs.readFileSync(file, "utf8"));
     saved.items.shotgun.attributes = {};
@@ -135,4 +137,21 @@ test("every theater's backpack and the storage give a weapon saved without a tra
   } finally {
     backend.close();
   }
+});
+
+test("a weapon the build doesn't have waits for one that has it", () => {
+  const weapon = "Weapon:wid_assault_autodrum_sr_crystal_t04";
+  const profile = { profileId: "theater0", rvn: 1, commandRevision: 1, coreMigrations: ["worldStacks", "trackedDurability"], stats: { attributes: {} },
+    items: { later: { templateId: weapon, quantity: 1, attributes: { durability: 1 } }, worn: { templateId: weapon, quantity: 1, attributes: { durability: 7.5 } } } };
+  const profiles = { exists: () => true, load: () => structuredClone(profile), save: (saved) => Object.assign(profile, structuredClone(saved), { coreDurabilityWaits: saved.coreDurabilityWaits }) };
+  const open = (build) => inBuild(build, () => openSession(profiles, "player").profile("theater0").profile.items);
+  assert.equal(open("3889387").later.attributes.durability, 1, "2.5 has no such weapon");
+  assert.deepEqual(profile.coreDurabilityWaits, ["later"]);
+  const { max } = inBuild("9380822", () => ({ max: getItem(weapon).maxDurability }));
+  assert.ok(max > 1);
+  assert.equal(open("9380822").later.attributes.durability, max);
+  assert.equal(profile.items.worn.attributes.durability, 7.5);
+  assert.equal(profile.coreDurabilityWaits, undefined);
+  profile.items.later.attributes.durability = 1;
+  assert.equal(open("9380822").later.attributes.durability, 1, "once only");
 });
