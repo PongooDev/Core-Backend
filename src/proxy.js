@@ -214,6 +214,9 @@ function relay(request, { host, port, path, hostHeader }, req, res) {
 
 export function originForm(req, res, next) {
   if (!req.url.startsWith("/")) {
+    // OPTIONS * asks about the server itself (RFC 9110 7.1); anything else that is no URL can't be answered.
+    if (req.url === "*" && req.method === "OPTIONS") return res.status(204).set("Allow", "GET, HEAD, POST, PUT, PATCH, DELETE, OPTIONS").end();
+    if (!URL.canParse(req.url)) return res.status(400).end();
     // A request the -httpproxy carried as is (network.js viaHttpProxy): its Host is the name the game asked for.
     req.viaHttpProxy = true;
     const url = new URL(req.url);

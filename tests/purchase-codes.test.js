@@ -45,6 +45,20 @@ test("free mode is the default and its page keeps the Complete purchase button",
   }
 });
 
+test("the page answers a browser whose other cookies aren't percent-encoded", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "OddCookies");
+    const id = await offerOf(backend.port, player, "core_mtx_1000");
+    const page = (cookie) => send({ host: "127.0.0.1", port: backend.port, path: `/purchase?namespace=fn&offers=${id}`, headers: { "User-Agent": agent31, Cookie: cookie } });
+    assert.equal((await page("theme=100%; other=%E0%A4%A")).status, 200);
+    assert.equal((await page(`theme=100%; EPIC_BEARER_TOKEN=${player.token}`)).status, 200);
+    assert.equal((await page("EPIC_BEARER_TOKEN=100%")).status, 403);
+  } finally {
+    backend.close();
+  }
+});
+
 test("code mode hides the free button, asks for a code, and a page without one grants nothing", async () => {
   const backend = await startBackend();
   try {

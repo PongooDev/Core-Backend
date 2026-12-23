@@ -112,9 +112,18 @@ const attemptWindowMs = 15 * 60_000;
 const accountAttempts = 5;
 const addressAttempts = 30;
 
+// A value that isn't percent-encoded as it should be is taken as it came.
+function cookieValue(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 function cookies(req) {
   return Object.fromEntries(String(req.get("cookie") ?? "").split(";").map((part) => part.trim().split("="))
-    .filter(([name, value]) => name && value !== undefined).map(([name, ...value]) => [name, decodeURIComponent(value.join("="))]));
+    .filter(([name, value]) => name && value !== undefined).map(([name, ...value]) => [name, cookieValue(value.join("="))]));
 }
 
 // The account the purchase flow's cookie (EPIC_BEARER_TOKEN, or its _GD, _STAGE and _CI kin, 0x6A47A0) or an

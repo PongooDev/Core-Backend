@@ -28,6 +28,20 @@ test("plain HTTP proxy requests are routed by path", async () => {
   }
 });
 
+test("OPTIONS * is answered, and a request target that is no URL is refused", async () => {
+  const backend = await startBackend();
+  try {
+    const ask = (method, target) => send({ host: "127.0.0.1", port: backend.port, method, path: target });
+    const options = await ask("OPTIONS", "*");
+    assert.equal(options.status, 204);
+    assert.match(options.headers.allow, /GET/);
+    assert.equal((await ask("GET", "*")).status, 400);
+    assert.equal((await ask("GET", "http://[")).status, 404); // Express finds no path in it
+  } finally {
+    backend.close();
+  }
+});
+
 test("HTTPS requests through a CONNECT tunnel get a certificate for their host and are routed by path", async () => {
   const backend = await startBackend();
   const host = "account-public-service-prod03.ol.epicgames.com";
