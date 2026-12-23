@@ -38,6 +38,8 @@ const storyGates = {
   E6ECBD064B153234656CB4BDE6743870: "/Game/Quests/Plankerton/PlankertonQuest_LaunchRocket_D5.PlankertonQuest_LaunchRocket_D5",
   D9A801C5444D1C74D1B7DAB5C7C12C5B: "/Game/Quests/CannyValley/CannyValleyQuest_LaunchRocket_D5.CannyValleyQuest_LaunchRocket_D5"
 };
+// Their quests' ids, for the panel's main quests (admin/mainquests.js).
+export const theaterGateQuests = Object.values(storyGates).map((path) => path.split(".").pop().toLowerCase());
 
 // The storm shield opens each zone of a theater: the client hides a region's tiles under the storm until
 // IsRequirementsMet(region Requirements) passes (sub_812C00), and every zone's story quests (tag

@@ -4,9 +4,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { changeMainQuest, mainQuests } from "../src/admin/mainquests.js";
-import { onTheServer } from "../src/builds/context.js";
+import { inBuild, onTheServer } from "../src/builds/context.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { worldInfo } from "../src/world/theaters.js";
 import { get, post, startBackend, userLogin } from "./helpers.js";
 
 // Core-Backend #581: Save the World's main quests of the build an account last played, in order, to give, complete and
@@ -111,3 +112,59 @@ test("13.20: the list is that build's own quest line, and a zone is completed in
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
 }));
+
+// Core-Backend #582: the client keeps a theater or a zone locked until its Requirements.QuestDefinition is a quest the player
+// has completed.
+const lockedBy = (session, build) => {
+  const items = Object.values(session.profile("profile0").profile.items);
+  const done = new Set(items.filter(({ attributes }) => ["Completed", "Claimed"].includes(attributes?.quest_state))
+    .map(({ templateId }) => templateId.slice("Quest:".length).toLowerCase()));
+  const locks = {};
+  for (const theater of inBuild(build, () => worldInfo()).theaters) {
+    const tag = (theater.runtimeInfo.theaterTags?.gameplayTags ?? []).map(({ tagName }) => /^Stat\.Theater\.PvE0(\d)$/.exec(tagName)?.[1]).find(Boolean);
+    if (theater.runtimeInfo.theaterType !== "Standard" || !tag) continue;
+    const missing = (requirements) => {
+      const questId = requirements?.questDefinition?.split(".").pop().toLowerCase();
+      return questId && !done.has(questId) ? [questId] : [];
+    };
+    locks[tag] = { theater: missing(theater.runtimeInfo.requirements), zones: theater.regions.flatMap(({ requirements }) => missing(requirements)) };
+  }
+  return locks;
+};
+
+for (const [build, version] of [["13777676", "13.20"], ["4573096", "6.30"]]) {
+  test(`${version}: main quests completed in the panel open the theaters and zones the game locks behind them`, () => onTheServer(() => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-mainquests-"));
+    try {
+      const account = { id: "0123456789abcdef0123456789abcdef", lastBuild: build };
+      const session = openSession(createProfileStore(dataDir), account.id);
+      const list = () => mainQuests(account, session.profile("profile0").profile).quests;
+      const complete = (questId) => {
+        while (changeMainQuest(session, account, questId, "completeTo").left);
+      };
+      const ends = ["Stonewood", "Plankerton", "Canny Valley", "Twine Peaks"].map((arc) => list().filter((quest) => quest.arc === arc).at(-1).questId);
+      assert.deepEqual(ends.slice(0, 3), ["stonewoodquest_launchrocket_d5", "plankertonquest_launchrocket_d5", "cannyvalleyquest_launchrocket_d5"]);
+      assert.deepEqual(lockedBy(session, build)[4].theater, ["cannyvalleyquest_launchrocket_d5"]);
+      ends.forEach((questId, arc) => {
+        complete(questId);
+        const locks = lockedBy(session, build);
+        assert.deepEqual(locks[arc + 1], { theater: [], zones: [] }, `zone ${arc + 1} is open`);
+        if (arc < 3) assert.deepEqual(locks[arc + 2].theater, [], `theater ${arc + 2} opens`);
+      });
+
+      if (version !== "13.20") return;
+      // An account the panel took past "Time to Blast Off" without "Blasting Off": either action puts it right.
+      const { profile } = session.profile("profile0");
+      for (const action of ["complete", "completeTo"]) {
+        for (const [itemId, { templateId }] of Object.entries(profile.items)) {
+          if (/^quest:cannyvalleyquest_launchrocket_d5$/i.test(templateId)) delete profile.items[itemId];
+        }
+        assert.deepEqual(lockedBy(session, build)[4].theater, ["cannyvalleyquest_launchrocket_d5"]);
+        changeMainQuest(session, account, "cannyvalleyquest_launchtherocket", action);
+        assert.deepEqual(lockedBy(session, build)[4].theater, [], action);
+      }
+    } finally {
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    }
+  }));
+}
