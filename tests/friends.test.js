@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { dedicatedServerToken, del, get, post, put, send, startBackend, userLogin } from "./helpers.js";
 import { login } from "./xmpp-client.js";
 
@@ -381,6 +383,39 @@ test("12.x last interactions are the token's account's matches played together",
     assert.equal(entry.toAccountId, two.accountId);
     assert.equal(entry.interactionType, "GamePlayed");
     assert.ok(Date.parse(entry.happenedAt) > 0);
+  } finally {
+    backend.close();
+  }
+});
+
+// A crash or power cut can leave an account's friends.json damaged (Core-Launcher #34).
+test("a player's damaged friends.json leaves their friends' summary, the user search and the match report working", async () => {
+  let backend = await startBackend();
+  try {
+    const [one, two, three] = await Promise.all(["DamagedA", "DamagedB", "DamagedC"].map((name) => userLogin(backend.port, name)));
+    for (const [from, to] of [[one, two], [two, one]]) {
+      assert.equal((await post(backend.port, friendsUrl(from.accountId, to.accountId), from.token)).status, 204);
+    }
+    const file = path.join(backend.dataDir, "accounts", two.accountId, "friends.json");
+    backend = await backend.restart({ beforeStart: () => fs.writeFileSync(file, "{\"friends\": {") });
+    const { port } = backend;
+
+    const summary = await get(port, `/friends/api/v1/${one.accountId}/summary`, one.token);
+    assert.deepEqual([summary.status, summary.body.friends?.map(({ accountId, mutual }) => [accountId, mutual])], [200, [[two.accountId, 0]]]);
+    const found = await get(port, "/api/v1/search?prefix=damaged&platform=epic", one.token);
+    assert.deepEqual([found.status, found.body.map?.(({ accountId }) => accountId)], [200, [two.accountId, three.accountId]]);
+
+    const report = await post(port, "/fortnite/api/game/v2/battleroyale/recordresults", await dedicatedServerToken(port), { playlistId: 9, matchId: "damaged-squad",
+      results: [two, three].map(({ accountId }) => ({ accountId, place: 2, kills: 0, secondsAlive: 600 })) });
+    assert.equal(report.status, 200);
+    assert.deepEqual((await get(port, `/friends/api/v1/${three.accountId}/recent/fortnite`, three.token)).body.map(({ accountId }) => accountId), [two.accountId]);
+
+    // Their own list is empty and works again, and the damaged file is still there.
+    const own = await get(port, `/friends/api/v1/${two.accountId}/summary`, two.token);
+    assert.deepEqual([own.status, own.body.friends], [200, []]);
+    assert.equal((await post(port, friendsUrl(two.accountId, three.accountId), two.token)).status, 204);
+    const kept = fs.readdirSync(path.dirname(file)).filter((name) => name.startsWith("friends.json.damaged-"));
+    assert.deepEqual(kept.map((name) => fs.readFileSync(path.join(path.dirname(file), name), "utf8")), ["{\"friends\": {"]);
   } finally {
     backend.close();
   }

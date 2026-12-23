@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readJson, writeJson } from "../json-file.js";
+import { DamagedJsonError, readJson, writeJson } from "../json-file.js";
 
 // Friends, block lists and the account's friend settings, one file per account (accounts/<id>/friends.json):
 //   {friends: {<accountId>: {status: "ACCEPTED" | "PENDING", direction: "INBOUND" | "OUTBOUND", created, alias?}}, blocked: [ids],
@@ -18,9 +18,23 @@ export function createFriendStore(dataDir) {
   const cache = new Map();
   const file = (id) => path.join(dataDir, "accounts", id, "friends.json");
 
+  // A file that can't be read (json-file.js) counts as empty: other players' lists, searches and match reports read it too. It is
+  // kept beside the new one, for the host to repair.
+  function readSaved(id) {
+    try {
+      return fs.existsSync(file(id)) ? readJson(file(id)) : {};
+    } catch (error) {
+      if (!(error instanceof DamagedJsonError)) throw error;
+      const kept = `${file(id)}.damaged-${Date.now()}`;
+      fs.renameSync(file(id), kept);
+      console.error(`${file(id)} is damaged (${error.reason}): the account starts with no friends, the damaged file is kept as ${path.basename(kept)}`);
+      return {};
+    }
+  }
+
   function load(id) {
     if (!cache.has(id)) {
-      const saved = fs.existsSync(file(id)) ? readJson(file(id)) : {};
+      const saved = readSaved(id);
       cache.set(id, { friends: saved.friends ?? {}, blocked: saved.blocked ?? [], settings: { acceptInvites: saved.settings?.acceptInvites ?? "public" },
         recent: saved.recent ?? {}, subscriptions: saved.subscriptions ?? [], nudged: saved.nudged ?? {},
         subscriptionSettings: { broadcast: { enabled: saved.subscriptionSettings?.broadcast?.enabled ?? true } } });
