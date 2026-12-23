@@ -586,6 +586,11 @@ export const eventCards = [
     ranges: [[13649278, 13884634]], key: "whirlpool", endOfKey: true, startLabel: "The Giant Whirlpool comes", endLabel: "The Giant Whirlpool goes",
     about: "Chapter 2 Season 3's Giant Whirlpool in the north-west of the island: a match's server streams it (Apollo_POI_Whirlpool, its big whirlpool that pulls swimmers in and launches them) only while the WHPL1 event is on. On Epic's days of the season's replay it is there from the launch to 1 August, when Coral Castle took its place.",
     flags: ["WHPL1"] },
+  // 13.40's lead-up to Nexus War (events/nexuswar.js).
+  { id: "nexusWarTeasers1340", kind: "dated", dated: "nexusWarTeasers1340", seasons: [13], name: "The lead-up to Nexus War (Battle Royale)", builds: "13.40",
+    ranges: [[14113327, 14113327]], key: "rift", endOfKey: true, startLabel: "The rift opens", endLabel: "The rift closes",
+    about: "The last days of Chapter 2 Season 3: a rift in the sky over Catty Corner (TR1) and the Bifrost's marks on the hill east of Weeping Woods (SM1). On the season's replay the rift comes on 22 August 2020 and the marks on 26 August, both to the season's end. 🟡 The hours are Core's. The crater of Thor's hammer (TC1, 24 August) isn't served: its level isn't in the build's readable paks.",
+    flags: ["TR1", "SM1"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).
   { id: "theDevice1261", kind: "dated", dated: "theDevice1261", seasons: [12], name: "The Device (live event)", builds: "12.60 – 12.61", ranges: [[13315662, 13498980]],
     key: "show", nowLeadSeconds: 300, startLabel: "The show starts",

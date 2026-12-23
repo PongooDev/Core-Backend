@@ -17,6 +17,7 @@ export { giantWhirlpoolEvent };
 export const giantWhirlpool1300Event = datedEvent("giantWhirlpool1300");
 // 13.20 (CL-13777676) too: its Apollo_WaterSetup_Foundations still names WHPL1 (FModel), and 13.30's (CL-13884634) is the same.
 export const giantWhirlpoolBuild = 13649278;
+// Not 13.40 (CL-14113327): the water is always at WL0 there and Coral Castle stands in its place (events/floodwater.js).
 export const lastGiantWhirlpoolBuild = 13884634;
 
 export function giantWhirlpoolStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {

@@ -24,6 +24,11 @@ export const floodWater1300Event = datedEvent("floodWater1300");
 // 13.20 (CL-13777676) too: its Apollo_WaterSetup asks for the same WL6 to WL0 (FModel). 13.30's (CL-13884634) is 13.20's, decompiled the same.
 export const floodWaterBuild = 13649278;
 export const lastFloodWaterBuild = 13884634;
+// 13.40 (CL-14113327, 5 August 2020) came after the flood had gone: its Apollo_POI_Foundations no longer has the flooded Sweaty
+// Sands, Frenzy Farm and Pleasant Park, the floating garbage and four of the barges the other water levels put on the island, while its
+// Apollo_WaterSetup, unchanged, still floods the island at WL7 without a level's event. Coral Castle (Ruins_Foundation, and its volume
+// FortPoiVolume_Named_Carl) stands only at WL0. So WL0 is always on there, on every day of the season's replay and in every events mode.
+export const drainedBuild = 14113327;
 
 // WL7 at a time no window covers: from the last level's end to the next one's start.
 function highestWater(windows, at) {
@@ -34,6 +39,11 @@ function highestWater(windows, at) {
 }
 
 export function floodWaterStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  if (Number(changelist) === drainedBuild) {
+    // The admin's own flags may name a level.
+    if (activeEventFlags(changelist).some((flag) => /^WL[0-7]$/.test(flag))) return [];
+    return [{ validFrom: -Infinity, events: [{ eventType: waterLevelEvent(0), activeUntil: eventsActiveUntil }] }];
+  }
   if (!(Number(changelist) >= floodWaterBuild && Number(changelist) <= lastFloodWaterBuild)) return [];
   if (!seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") {
     // The admin's own flags may name a level.
