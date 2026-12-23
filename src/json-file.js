@@ -31,9 +31,23 @@ export function writeJson(file, value) {
 }
 
 // A state file written a moment after the last change (several changes in a row write once): snapshot() gives what to
-// write. flush() writes a pending change now. A hard kill loses at most the last delayMs of changes.
-export function createSnapshotWriter(file, snapshot, delayMs = 250) {
+// write. flush() writes a pending change now. A hard kill loses at most the last delayMs of changes. A write that fails (Windows
+// refuses the rename while a virus scanner or a backup has the file open) is tried again: thrown from the timer it would
+// end the backend for everyone.
+export function createSnapshotWriter(file, snapshot, delayMs = 250, retryMs = 2000) {
   let timer = null;
+  let failed = false;
+  const write = () => {
+    try {
+      flush();
+      failed = false;
+    } catch (error) {
+      if (!failed) console.error(`Couldn't save ${file}, trying again: ${error.message}`);
+      failed = true;
+      timer ??= setTimeout(write, retryMs);
+      timer.unref?.();
+    }
+  };
   const flush = () => {
     if (!timer) return;
     clearTimeout(timer);
@@ -43,7 +57,7 @@ export function createSnapshotWriter(file, snapshot, delayMs = 250) {
   return {
     schedule() {
       if (timer) return;
-      timer = setTimeout(flush, delayMs);
+      timer = setTimeout(write, delayMs);
       timer.unref?.();
     },
     flush

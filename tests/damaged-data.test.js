@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTokenStore } from "../src/accounts/tokens.js";
-import { DamagedJsonError, readJson } from "../src/json-file.js";
+import { createSnapshotWriter, DamagedJsonError, readJson } from "../src/json-file.js";
 
 // What a crash or power cut can leave behind a temp-file-and-rename write (Core-Launcher #34): the rename, but not the
 // data, so the file is empty or all zero bytes.
@@ -59,6 +59,25 @@ test("main.js says which file stopped its start, and exits with code 1", () => {
     assert.equal(run.status, 1, run.stdout + run.stderr);
     assert.match(run.stdout, /\[Core\] Couldn't start: .*account\.json is damaged and can't be read/);
     assert.doesNotMatch(run.stdout, /already in use/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a state file that can't be written for a moment is written later, and the backend keeps running", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-backend-snapshot-"));
+  const file = path.join(dir, "state.json");
+  const until = async (done) => { for (let tries = 0; !done() && tries < 100; tries++) await new Promise((resolve) => setTimeout(resolve, 20)); };
+  try {
+    fs.mkdirSync(file); // in the way: the rename onto it fails, as Windows' does while another program has the file open
+    let snapshots = 0;
+    const writer = createSnapshotWriter(file, () => ({ value: ++snapshots }), 10, 50);
+    writer.schedule();
+    await until(() => snapshots >= 2);
+    assert.ok(snapshots >= 2);
+    fs.rmdirSync(file);
+    await until(() => fs.existsSync(file));
+    assert.ok(readJson(file).value >= 2);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
