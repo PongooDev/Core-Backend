@@ -4,6 +4,7 @@ import { versionOf } from "../builds/detect.js";
 import { currentSettings, hasLtm, ltms } from "../events/ltms.js";
 import { readJson, writeJson } from "../json-file.js";
 import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring } from "../settings/store.js";
+import { inSlices } from "../slices.js";
 import { eliminationsStat, placementStat, showdownColors, showdownImagePath, showdownImageSlots } from "./showdown.js";
 
 // Season 8's and Season 9's Arena (Core-Backend #420, #442). Update v8.20 (27 March 2019): "New Feature: Arena Game Mode (Solo & Duos) ... Compete
@@ -215,6 +216,7 @@ export const divisionOfHype = (hype, thresholds = divisionThresholds) => thresho
 export function createArenaStore(dataDir, thresholds = (season) => seasonThresholdsOf(season)) {
   const dir = path.join(dataDir, "accounts");
   const file = (accountId) => path.join(dir, accountId, "arena.json");
+  const accountIds = () => (fs.existsSync(dir) ? fs.readdirSync(dir) : []);
   const empty = () => ({ hype: 0, division: 0, matches: [] });
   const load = (accountId) => {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(accountId))) return { seasons: {} };
@@ -249,11 +251,10 @@ export function createArenaStore(dataDir, thresholds = (season) => seasonThresho
       writeJson(file(accountId), data);
       return season;
     },
-    // Every player with a record of the season, as {accountId, hype, division, matches}.
-    list(seasonNumber = arenaSeason) {
-      if (!fs.existsSync(dir)) return [];
-      return fs.readdirSync(dir).filter((accountId) => fs.existsSync(file(accountId)) && load(accountId).seasons?.[seasonNumber])
-        .map((accountId) => ({ accountId, ...this.get(accountId, seasonNumber) }));
+    // Every player with a record of the season, as {accountId, hype, division, matches}, read in slices (slices.js).
+    async list(seasonNumber = arenaSeason) {
+      return (await inSlices(accountIds(), (accountId) => (load(accountId).seasons?.[seasonNumber] ? { accountId, ...this.get(accountId, seasonNumber) } : null)))
+        .filter(Boolean);
     },
     // 9.40's career flag (tournaments/eventsservice.js subgroupTokensOf): the player's subgroups, {<subgroupName>:
     // <subgroupValue>}, kept beside the seasons as they belong to no season.
@@ -275,8 +276,8 @@ export function createArenaStore(dataDir, thresholds = (season) => seasonThresho
       writeJson(file(accountId), data);
       return true;
     },
-    resetAll(seasonNumber = arenaSeason) {
-      return this.list(seasonNumber).filter(({ accountId }) => this.reset(accountId, seasonNumber)).length;
+    async resetAll(seasonNumber = arenaSeason) {
+      return (await inSlices(accountIds(), (accountId) => this.reset(accountId, seasonNumber))).filter(Boolean).length;
     }
   };
 }

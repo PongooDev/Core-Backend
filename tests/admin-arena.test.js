@@ -80,20 +80,20 @@ test("a hidden Arena mode has no event, and a changed threshold is in the events
   }
 });
 
-test("the store lists the players and resets one or all, keeping the matches counted", () => {
+test("the store lists the players and resets one or all, keeping the matches counted", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-arena-list-"));
   try {
     const store = createArenaStore(dataDir);
-    assert.deepEqual(store.list(), []);
+    assert.deepEqual((await store.list()), []);
     store.record("ann", { matchId: "m1", points: 30 });
     store.set("bob", 80);
-    assert.deepEqual(store.list().map(({ accountId, hype, division }) => [accountId, hype, division]).sort(), [["ann", 30, 1], ["bob", 80, 2]]);
+    assert.deepEqual((await store.list()).map(({ accountId, hype, division }) => [accountId, hype, division]).sort(), [["ann", 30, 1], ["bob", 80, 2]]);
     assert.equal(store.reset("nobody"), false);
     assert.equal(store.reset("ann"), true);
     assert.deepEqual([store.get("ann").hype, store.get("ann").division, store.get("ann").matches], [0, 0, ["m1"]]);
     assert.equal(store.record("ann", { matchId: "m1", points: 30 }), null, "a reset player's match isn't counted twice");
-    assert.equal(store.resetAll(), 2);
-    assert.deepEqual(store.list().map(({ hype, division }) => [hype, division]), [[0, 0], [0, 0]]);
+    assert.equal(await store.resetAll(), 2);
+    assert.deepEqual((await store.list()).map(({ hype, division }) => [hype, division]), [[0, 0], [0, 0]]);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }

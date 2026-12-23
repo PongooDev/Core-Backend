@@ -27,10 +27,10 @@ const during = new Date("2026-11-24T08:00:00.000Z");
 // Epic's own events of the season (tournaments/epicseason.js, #535) are listed as well; these checks are about the others.
 const withoutEpicSeason = (list) => list.filter((own) => !/^epicgames_(?!Arena_)/.test(own.eventId ?? own.eventTemplateId ?? own.tournament_display_id));
 
-function inDataDir(run, make) {
+async function inDataDir(run, make) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-arena9-"));
   try {
-    return run(make(dataDir));
+    return await run(make(dataDir));
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }
@@ -80,7 +80,7 @@ test("Season 9's events: epicgames_Arena_S9_*, seven division windows from 9.00'
   }
 });
 
-test("each season's Hype is its own: Season 9 starts from 0 and Season 8's stays as it was", () => withArena((store) => {
+test("each season's Hype is its own: Season 9 starts from 0 and Season 8's stays as it was", () => withArena(async (store) => {
   store.record("ann", { matchId: "m1", points: 130 });
   assert.deepEqual(store.get("ann", 9), { hype: 0, division: 0, matches: [] });
   store.record("ann", { matchId: "m2", points: 30 }, 9);
@@ -97,10 +97,10 @@ test("each season's Hype is its own: Season 9 starts from 0 and Season 8's stays
   assert.deepEqual(eventsPlayerOf("ann", "Fortnite", v851, store).persistentScores, { Hype: 130 }, "8.51 still shows Season 8's");
 
   store.set("bob", 80);
-  assert.deepEqual(store.list(9).map(({ accountId }) => accountId), ["ann"]);
-  assert.deepEqual(store.list().map(({ accountId }) => accountId).sort(), ["ann", "bob"]);
+  assert.deepEqual((await store.list(9)).map(({ accountId }) => accountId), ["ann"]);
+  assert.deepEqual((await store.list()).map(({ accountId }) => accountId).sort(), ["ann", "bob"]);
   assert.equal(store.reset("bob", 9), false, "no Season 9 record");
-  assert.equal(store.resetAll(9), 1);
+  assert.equal(await store.resetAll(9), 1);
   assert.deepEqual([store.get("ann", 9).hype, store.get("ann").hype], [0, 130], "a Season 9 reset leaves Season 8");
 }));
 

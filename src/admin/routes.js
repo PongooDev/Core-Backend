@@ -3092,11 +3092,11 @@ export function adminRoutes(context) {
     const asked = Number(req.query?.season ?? req.body?.season ?? arenaSeason);
     return arenaSeasons.includes(asked) ? asked : null;
   };
-  function arenaPayload(season = arenaSeason) {
+  async function arenaPayload(season = arenaSeason) {
     const s = settings.get();
     const thresholds = seasonThresholdsOf(season, s);
     const arenaLeagues = arenaLeaguesOf(season);
-    const players = context.arena.list(season).map((record) => {
+    const players = (await context.arena.list(season)).map((record) => {
       const account = accounts.get(record.accountId);
       return { accountId: record.accountId, displayName: account?.displayName ?? record.accountId, hype: record.hype, division: record.division + 1,
         league: arenaLeagues[Math.min(record.division, arenaLeagues.length - 1)], matches: record.matches.length };
@@ -3122,40 +3122,40 @@ export function adminRoutes(context) {
       players
     };
   }
-  router.get("/admin/api/arena", (req, res) => {
+  router.get("/admin/api/arena", async (req, res) => {
     const season = arenaSeasonAsked(req);
     if (!season) return invalid(res, `season must be one of ${arenaSeasons.join(", ")}`);
-    res.json(arenaPayload(season));
+    res.json(await arenaPayload(season));
   });
   // The Hype to leave Divisions I to VI: {hypeToLeave: [6 whole numbers, each above the one before]}, null for the defaults.
-  router.post("/admin/api/arena/thresholds", (req, res) => {
+  router.post("/admin/api/arena/thresholds", async (req, res) => {
     const asked = req.body?.hypeToLeave === null ? defaultArenaDivisionHype : arenaDivisionHypeValue(req.body?.hypeToLeave, null);
     if (!asked) return invalid(res, `hypeToLeave must be ${defaultArenaDivisionHype.length} whole numbers from 1 to ${maxArenaDivisionHype}, each above the one before`);
     settings.update({ arenaDivisionHype: asked });
     log("Admin", `Arena Hype to leave each division set to ${asked.join(", ")}`);
-    res.json({ success: true, ...arenaPayload(arenaSeasonAsked(req) ?? arenaSeason) });
+    res.json({ success: true, ...await arenaPayload(arenaSeasonAsked(req) ?? arenaSeason) });
   });
   // The scoring: {scoring: {victoryPoints, placements, eliminationPoints, busFares}} (settings/store.js arenaScoring), null for the defaults.
-  router.post("/admin/api/arena/scoring", (req, res) => {
+  router.post("/admin/api/arena/scoring", async (req, res) => {
     const asked = req.body?.scoring === null ? defaultArenaScoring : arenaScoringValue(req.body?.scoring, null);
     if (!asked) return invalid(res, `Points are whole numbers from 0 to ${maxArenaPoints}, each mode has three top-N tiers (N from 2 to 100, rising) and the seven divisions each a bus fare`);
     settings.update({ arenaScoring: asked });
     log("Admin", "Arena scoring set");
-    res.json({ success: true, ...arenaPayload(arenaSeasonAsked(req) ?? arenaSeason) });
+    res.json({ success: true, ...await arenaPayload(arenaSeasonAsked(req) ?? arenaSeason) });
   });
-  router.post("/admin/api/arena/accounts/:accountId/reset", (req, res) => {
+  router.post("/admin/api/arena/accounts/:accountId/reset", async (req, res) => {
     const season = arenaSeasonAsked(req);
     if (!season) return invalid(res, `season must be one of ${arenaSeasons.join(", ")}`);
     if (!context.arena.reset(req.params.accountId, season)) return notFound(res, `No Season ${season} Arena record for ${req.params.accountId}`);
     log("Admin", `Season ${season} Arena Hype and division of ${req.params.accountId} reset`);
-    res.json({ success: true, ...arenaPayload(season) });
+    res.json({ success: true, ...await arenaPayload(season) });
   });
-  router.post("/admin/api/arena/reset", (req, res) => {
+  router.post("/admin/api/arena/reset", async (req, res) => {
     const season = arenaSeasonAsked(req);
     if (!season) return invalid(res, `season must be one of ${arenaSeasons.join(", ")}`);
-    const reset = context.arena.resetAll(season);
+    const reset = await context.arena.resetAll(season);
     log("Admin", `Season ${season} Arena Hype and division of every player reset (${reset})`);
-    res.json({ success: true, reset, ...arenaPayload(season) });
+    res.json({ success: true, reset, ...await arenaPayload(season) });
   });
   router.get("/admin/api/tournaments", (req, res) => res.json(tournamentsPayload()));
   // Changes one of Epic's season events (#557, tournaments/epicseason.js validateEpicEventOverride): body {enabled,
