@@ -73,10 +73,11 @@ test("ConvertItem evolves the item in place for its recipe's costs", async () =>
   try {
     const { give, run, find, amount } = await setup(backend);
     await give("Hero:hid_constructor_rushbase_uc_t01");
-    await give("AccountResource:heroxp", 1200);
+    await give("AccountResource:heroxp", 7800);
     await give("AccountResource:reagent_c_t01", 7);
     const [heroId] = await find("Hero:hid_constructor_rushbase_uc_t01");
-    await run("UpgradeItem", { targetItemId: heroId });
+    // Levels 2 to 9: 150 XP a level, 5,400 of the 6,750 to the top one.
+    for (let level = 1; level < 9; level++) assert.equal((await run("UpgradeItem", { targetItemId: heroId })).status, 200);
 
     // Evolving to tier 2 needs Evolution.Hero.Constructor.Tier2a from the skill tree.
     const locked = await run("ConvertItem", { targetItemId: heroId, conversionIndex: 0 });
@@ -84,10 +85,19 @@ test("ConvertItem evolves the item in place for its recipe's costs", async () =>
     assert.match(locked.body.errorMessage, /Evolution\.Hero\.Constructor\.Tier2a/);
     await give("HomebaseNode:t1_main_5faa4c765");
 
+    // An item below its tier's top level doesn't evolve, and pays nothing (UFortAccountItem::CanEvolve).
+    const early = await run("ConvertItem", { targetItemId: heroId, conversionIndex: 0 });
+    assert.equal(early.status, 400);
+    assert.equal(early.body.errorCode, "errors.com.epicgames.fortnite.item_consumption_failed");
+    assert.match(early.body.errorMessage, /is level 9: it evolves at 10/);
+    assert.equal(await amount("AccountResource:heroxp"), 2400);
+    assert.equal(await amount("AccountResource:reagent_c_t01"), 7);
+    await run("UpgradeItem", { targetItemId: heroId });
+
     const converted = await run("ConvertItem", { targetItemId: heroId, conversionIndex: 0 });
     assert.equal(converted.status, 200);
     const [evolvedId, evolved] = await find("Hero:hid_constructor_rushbase_uc_t02");
-    assert.deepEqual([evolvedId, evolved.attributes.level], [heroId, 2]);
+    assert.deepEqual([evolvedId, evolved.attributes.level], [heroId, 10]);
     // The item screen moves on to the evolved item from the primary notification (#43).
     const result = converted.body.notifications.find((notification) => notification.primary);
     assert.deepEqual(result.itemsGranted,
@@ -184,6 +194,8 @@ test("levelling and evolving items advances the quests that wait on it, by item 
     await give("AccountResource:reagent_c_t01", 7);
     await give("HomebaseNode:t1_main_5faa4c765");
     const [constructorId] = await find("Hero:hid_constructor_rushbase_uc_t01");
+    await give("AccountResource:heroxp", 10000);
+    for (let level = 1; level < 10; level++) await run("UpgradeItem", { targetItemId: constructorId });
     assert.equal((await run("ConvertItem", { targetItemId: constructorId, conversionIndex: 0 })).status, 200);
     assert.equal((await quest("challenge_herotraining_2")).completion_convert_any_hero, 1);
   } finally {

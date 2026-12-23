@@ -88,6 +88,10 @@ export function convertItem(session, itemId, conversionIndex, profileId = "profi
   const recipe = upgradeData().recipes[info.conversions?.[conversionIndex]];
   if (!recipe || recipe.results.length !== 1) fail(`${item.templateId} has no evolution ${conversionIndex}`);
   if (!hasUnlocked(account.profile, recipe.catalysts)) locked(recipe.catalysts);
+  // UFortAccountItem::CanEvolve's first check (21.40 0x14A2087C0): GetLevel below GetMaxLevel is a restriction. 13.30's
+  // ItemInspectScreen levels such an item instead (OnRequestUpgrade); the top level is in every build's data (10 a tier).
+  const level = item.attributes.level ?? 1;
+  if (level < info.maxLevel) fail(`${item.templateId} is level ${level}: it evolves at ${info.maxLevel}`);
   pay(account, recipe.costs);
   const [result] = recipe.results;
   const attributes = { ...item.attributes, item_seen: 0 };

@@ -157,11 +157,16 @@ test("a 1.2 client evolves the Founder's rare laser sword with 1.2's recipe, a C
     const account = await sharedAccount(backend);
     const ore = "Schematic:sid_edged_sword_medium_laser_founders_r_ore_t01";
     await account.give(ore, 2);
-    await account.give("AccountResource:schematicxp", 10000);
+    await account.give("AccountResource:schematicxp", 100000);
     await account.give("AccountResource:reagent_c_t01", 100);
     await account.give("AccountResource:reagent_weapons", 10);
     await account.give("HomebaseNode:t2_main_180921fb0"); // Evolution.Schematic.Weapons.Melee.Swords.Tier2a
     const [first, second] = await account.ids(ore);
+    // An item evolves at its tier's top level.
+    for (const targetItemId of [first, second]) {
+      for (let level = 1; level < 10; level++) assert.equal((await account.run(certUserAgent, "UpgradeItem", { targetItemId })).status, 200);
+    }
+    const schematicXp = await account.amount("AccountResource:schematicxp");
 
     const evolved12 = await account.run(agent12, "ConvertItem", { targetItemId: first, conversionIndex: 0 });
     assert.equal(evolved12.status, 200);
@@ -170,7 +175,7 @@ test("a 1.2 client evolves the Founder's rare laser sword with 1.2's recipe, a C
     assert.deepEqual(await account.ids("Schematic:sid_edged_sword_medium_laser_founders_r_ore_t02"), [first]);
     assert.deepEqual(await account.ids("Schematic:sid_edged_sword_medium_laser_founders_vr_ore_t02"), [second]);
     // 1.2's recipe: 1500 schematic XP, 10 reagent_c_t01, 1 reagent_weapons; Cert's very rare one: 2000, 15, 2.
-    assert.equal(await account.amount("AccountResource:schematicxp"), 10000 - 1500 - 2000);
+    assert.equal(await account.amount("AccountResource:schematicxp"), schematicXp - 1500 - 2000);
     assert.equal(await account.amount("AccountResource:reagent_c_t01"), 100 - 10 - 15);
     assert.equal(await account.amount("AccountResource:reagent_weapons"), 10 - 1 - 2);
 
