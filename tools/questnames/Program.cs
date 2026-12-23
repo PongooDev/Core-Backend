@@ -13,7 +13,7 @@ using JsonConvert = Newtonsoft.Json.JsonConvert;
 //
 // The names are merged into the file's: a build's names replace the ones there, and the quests it lacks keep theirs, so
 // running it on older builds first and newer ones last gives every quest its newest name. The committed file is 2.5's
-// (CL-3889387) names, then 3.0's (CL-3901517); 1.7.2's Halloween scavenger quests, gone by 2.5, have none.
+// (CL-3889387) names, then 3.0's (CL-3901517), and 13.30's (CL-13884634) for the main quests added since; 1.7.2's Halloween scavenger quests, gone by 2.5, have none.
 if (args.Length < 3)
 {
     Console.Error.WriteLine("usage: questnames <build folder containing FortniteGame> <aes key> <4.16|4.19|4.20> [output file]");

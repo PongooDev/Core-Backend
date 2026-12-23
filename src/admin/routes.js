@@ -69,6 +69,7 @@ import { convertLeftoverCandy } from "../events/candyllamas.js";
 import { ltmIds, ltmSchedule, replacesDefaultsOn } from "../events/ltms.js";
 import { launchSequenceSeconds, rocketLaunchStatus, sanitizeRocketLaunch } from "../events/rocketlaunch.js";
 import { buildsNow, eventSchedules, scheduleEventPatch } from "./eventschedules.js";
+import { changeMainQuest, mainQuests } from "./mainquests.js";
 import { stormDestructionStatus } from "../events/stormdestruction.js";
 import { playlistTeamsOf } from "../matchmaking/service.js";
 import { convertLeftoverStormTickets } from "../events/stormllamas.js";
@@ -899,6 +900,20 @@ export function adminRoutes(context) {
     } else {
       return invalid(res, `Unknown quest action ${action}`);
     }
+  }));
+
+  // Save the World's main quests (mainquests.js), asked for when the panel shows them; {questId, action: give | complete |
+  // completeTo} answers with the account, mainQuestsChanged (how many main quests it gave or finished) and mainQuestsLeft of
+  // mainQuestsTotal (what completeTo hasn't come to: ask again until it is 0).
+  router.get("/admin/api/accounts/:accountId/main-quests", (req, res) => {
+    const account = accounts.get(req.params.accountId);
+    if (!account) return notFound(res, req.originalUrl);
+    res.json(mainQuests(account, loadIfExists(account.id, "profile0")));
+  });
+  router.post("/admin/api/accounts/:accountId/main-quests", change(({ req, res, session, account }) => {
+    const { changed, left, total, error } = changeMainQuest(session, account, req.body?.questId, req.body?.action);
+    if (error) return invalid(res, error);
+    return { mainQuestsChanged: changed, mainQuestsLeft: left, mainQuestsTotal: total };
   }));
 
   // {templateId, level}: a storm shield's core, made if the player has none yet; its level counts defenses won.

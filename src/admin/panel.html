@@ -2430,7 +2430,7 @@
     const $ = (id) => document.getElementById(id);
     const state = {
       view: "dashboard", accounts: [], account: null, accountId: null, tab: "overview", inventoryProfile: "items",
-      questSearch: "", questState: "", questType: "",
+      questSearch: "", questState: "", questType: "", mainQuests: null, mainQuestArc: "",
       inventoryCategory: "", inventorySearch: "", inventoryPage: 0, inventoryGrouped: null, catalog: { search: "", category: "", items: [], categories: [], picked: null, multi: false, sel: [] },
       logs: [], logAfter: 0, logPaused: false, logFilter: "", logCategory: "", timers: [],
       eventsSeason: null, battlePassSeason: null, shopSeason: null,
@@ -5147,6 +5147,74 @@ Each starts active; quests the account already has are left as they are.`, {
         el("p", { class: "note", text: "Any template id, as Type:name. One some build's game data has is given as above; Battle Royale cosmetics (Athena…) go to the locker. Anything else asks first, then is added as it is: world items to the backpack, cosmetics to the locker, the rest to the account." }));
     }
 
+    // Save the World's main quests (Core-Backend #581), loaded when they're opened. The states come from the account's own
+    // quests, so they stay right after any change.
+    function mainQuestSection(a, stateChip) {
+      const list = state.mainQuests?.accountId === a.id ? state.mainQuests : null;
+      const load = async () => {
+        const answer = await act(api(`/admin/api/accounts/${a.id}/main-quests`));
+        if (!answer || state.account?.id !== a.id) return;
+        state.mainQuests = { ...answer, accountId: a.id };
+        renderPlayer();
+      };
+      if (!list) return el("div", { class: "actions", style: "margin-bottom:12px" }, btn("Show main quests", load, "ghost"),
+        el("span", { class: "note", text: "Save the World's main quests in order, to give or complete." }));
+      const close = btn("Hide main quests", () => { state.mainQuests = null; renderPlayer(); }, "ghost");
+      if (!list.quests.length) return el("div", { class: "actions", style: "margin-bottom:12px" }, close,
+        el("span", { class: "note", text: `${list.version} has no Save the World main quests.` }));
+
+      const held = new Map(a.quests.map((q) => [q.questId, q.state]));
+      const arcs = [...new Set(list.quests.map((q) => q.arc))];
+      const arc = arcs.includes(state.mainQuestArc) ? state.mainQuestArc : arcs[0];
+      const name = (q) => q.name ?? q.questId;
+      const send = (q, action, message) => post("main-quests", { questId: q.questId, action }, message);
+      const upTo = async (q) => {
+        if (!await confirmModal(`Complete ${name(q)} and every main quest before it, the earlier zones' too, with their rewards? The tutorial is finished too. This can't be undone.`,
+          { title: "Complete up to here", confirmText: "Complete" })) return;
+        // The backend does a part per request, so the game's own requests are answered in between.
+        const mine = () => state.account?.id === a.id;
+        for (let left = Infinity, done = 0; left > 0;) {
+          list.working = `Completing main quests: ${done}%`;
+          if (mine()) renderPlayer();
+          const answer = await act(api(`/admin/api/accounts/${a.id}/main-quests`, { questId: q.questId, action: "completeTo" }));
+          const before = left;
+          left = answer?.mainQuestsLeft ?? 0;
+          done = answer ? Math.floor((1 - left / answer.mainQuestsTotal) * 100) : 0;
+          const stuck = left >= before;
+          if (stuck) left = 0;
+          if (!left) list.working = null;
+          if (answer && mine()) setAccount(answer, left || stuck ? null : `Main quests completed up to ${name(q)}`);
+          else if (mine()) renderPlayer();
+          if (stuck) toast(`Stopped before ${name(q)}: a quest didn't complete`, true);
+        }
+      };
+      const action = (label, onclick) => btn(label, onclick, "ghost small", { disabled: Boolean(list.working) });
+      const shown = list.quests.filter((q) => q.arc === arc);
+      return el("div", { style: "margin-bottom:18px" },
+        el("div", { class: "actions", style: "margin-bottom:10px" }, close,
+          el("span", { class: "note", text: list.working ?? `${list.version}'s main quests, the version this account last played.` })),
+        el("div", { class: "filters" }, arcs.map((option) => {
+          const quests = list.quests.filter((q) => q.arc === option);
+          return el("button", { type: "button", "aria-pressed": String(option === arc), onclick: () => { state.mainQuestArc = option; renderPlayer(); } },
+            el("span", { text: `${option} · ${fmt(quests.filter((q) => ["Completed", "Claimed"].includes(held.get(q.questId))).length)}/${fmt(quests.length)}` }));
+        })),
+        table([
+          ["#", (q) => String(shown.indexOf(q) + 1)],
+          ["Main quest", (q) => el("div", { style: "min-width:200px" }, el("strong", { text: name(q) }),
+            el("div", { class: "s mono", style: "font-size:11px; margin-top:2px;", text: q.questId }))],
+          ["State", (q) => held.has(q.questId) ? stateChip(held.get(q.questId)) : chip("Not given")],
+          ["", (q) => {
+            const questState = held.get(q.questId);
+            const finished = questState === "Claimed" || (questState === "Completed" && q.choice);
+            return el("div", { class: "actions" },
+              questState ? null : action("Give", () => send(q, "give", `${name(q)} given`)),
+              finished ? null : action("Complete", () => send(q, "complete", `${name(q)} completed`)),
+              action("Complete up to here", () => upTo(q)));
+          }]
+        ], shown),
+        el("p", { class: "note", text: "Complete also claims the rewards. A quest whose reward the player picks stays Completed, so they can pick it in the game. Giving a quest far ahead of the player skips the ones in between without their rewards at the next sign-in: use Complete up to here instead." }));
+    }
+
     // Every quest the account holds (Core-Backend #216): the tutorial's, the active ones and the completed and claimed ones,
     // by the game's name, with a search and state and type filters.
     function quests(a) {
@@ -5192,6 +5260,7 @@ Each starts active; quests the account already has are left as they are.`, {
       search.addEventListener("input", render);
       render();
       return el("div", {},
+        mainQuestSection(a, stateChip),
         el("div", { class: "actions", style: "margin-bottom:12px" },
           btn(a.tutorialCompleted ? "Tutorial done" : "Skip tutorial", () => post("skip-tutorial", {}, "Tutorial skipped"), "primary", { disabled: a.tutorialCompleted }),
           el("span", { class: "note", text: "Add a quest from Give (kind: Quests)." })),

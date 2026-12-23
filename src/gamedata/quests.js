@@ -54,7 +54,7 @@ export const questChildren = (id) => data().children.get(String(id).toLowerCase(
 export const questParents = (id) => data().parents.get(String(id).toLowerCase()) ?? [];
 
 // A quest's name as the game shows it (its DisplayName), for the admin panel (Core-Backend #216): gamedata/questnames.json
-// (tools/questnames), 3.0's names, else 2.5's; the same for every build. Some are Epic's own hidden ones ("(Hidden)
+// (tools/questnames), 3.0's names, else 2.5's, and 13.30's for the main quests newer than those; the same for every build. Some are Epic's own hidden ones ("(Hidden)
 // Onboarding"); 1.7.2's Halloween scavenger quests have none.
 const questNames = readGameData("questnames", {});
 export const questName = (id) => questNames[String(id).toLowerCase()]?.trim() || undefined;
