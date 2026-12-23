@@ -311,7 +311,7 @@ v/en_4.m3u8
   const blurl = async (changelist, vuid) => JSON.parse(zlib.inflateSync((await fetchAs(changelist, `http://fortnite-vod.akamaized.net/${vuid}/master.blurl`)).subarray(8)).toString("utf8"));
   try {
     const station = await blurl("14113327", "DGeVaWdcXtfpbAaP");
-    assert.deepEqual(station, { partysync: true, audioonly: true, playlists: [{ type: "master", language: "en",
+    assert.deepEqual(station, { partysync: true, audioonly: true, duration: 3281.565344, playlists: [{ type: "master", language: "en",
       url: "http://fortnite-vod.akamaized.net/fTpbbVJbTHfGrFnH/master_en_v2.m3u8?core=audioonly" }] });
     const master = (await fetchAs("14113327", station.playlists[0].url)).toString();
     assert.equal(asked.at(-1), "/fTpbbVJbTHfGrFnH/master_en_v2.m3u8");

@@ -144,8 +144,11 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     const [file, query] = path.split("?");
     if (/\.blurl$/i.test(file)) {
       // 13.40's car radio: Party Royale's station has its main stage's programme (services/content/radiostations.js).
-      const programme = stationProgramme(file.split("/")[1], getBuild(req));
-      if (programme) return relayRewritten(target.request, { ...to, path: `/${programme}/master.blurl` }, req, res, (body) => editBlurl(blurlOverHttp(body, hostname), stationBlurl));
+      const station = stationProgramme(file.split("/")[1], getBuild(req));
+      if (station) {
+        return relayRewritten(target.request, { ...to, path: `/${station.programme}/master.blurl` }, req, res,
+          (body) => editBlurl(blurlOverHttp(body, hostname), (blurl) => stationBlurl(blurl, station.seconds)));
+      }
       return relayRewritten(target.request, to, req, res, (body) => blurlOverHttp(body, hostname));
     }
     if (query === audioOnlyQuery) {

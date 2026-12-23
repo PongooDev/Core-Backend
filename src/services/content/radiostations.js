@@ -7,19 +7,23 @@
 // to follow: the radio gives up on them after MaximumRetries and goes on to the next station.
 const partyRoyaleStation = "DGeVaWdcXtfpbAaP";
 const partyRoyaleStage = "fTpbbVJbTHfGrFnH";
-const programmes = [{ station: partyRoyaleStation, programme: partyRoyaleStage, builds: ["14113327"] }];
+// seconds: the programme's length, the sum of its audio playlist's EXTINF, which its blurl doesn't say.
+const programmes = [{ station: partyRoyaleStation, programme: partyRoyaleStage, seconds: 3281.565344, builds: ["14113327"] }];
 
-// The stream a radio station's id stands for on this build, or null for the station's own (and for every other stream).
+// The programme a radio station's id stands for on this build, or null for the station's own (and for every other stream).
 export function stationProgramme(vuid, changelist) {
-  return programmes.find(({ station, builds }) => station === vuid && builds.includes(String(changelist)))?.programme ?? null;
+  return programmes.find(({ station, builds }) => station === vuid && builds.includes(String(changelist))) ?? null;
 }
 
 // The programme's blurl as a radio station's. The radio opens it at its car's MediaStartTimeFromInit, seconds since 11:00
 // UTC, and the media source follows that clock only with partysync (13.40 parser 0x2563520, +0x112): every car hears the
-// same moment. audioonly as on the stations' own blurls; the playlists are asked for with audioOnlyQuery.
+// same moment. The clock's hours are brought into the programme with the blurl's own duration (+0x114, read by
+// UFortMediaPlayerCtrl::OpenSourceWithOptions 0x2A22540; SeekAndStart 0x2A1A4C0 takes the remainder only when it is above
+// 0): without it the radio would start hours past the end. audioonly as on the stations' own blurls; the playlists are
+// asked for with audioOnlyQuery.
 export const audioOnlyQuery = "core=audioonly";
-export function stationBlurl(blurl) {
-  return { ...blurl, audioonly: true, partysync: true,
+export function stationBlurl(blurl, seconds) {
+  return { ...blurl, audioonly: true, partysync: true, duration: seconds,
     playlists: (blurl.playlists ?? []).map(({ data, ...playlist }) => ({ ...playlist, url: `${playlist.url}?${audioOnlyQuery}` })) };
 }
 
