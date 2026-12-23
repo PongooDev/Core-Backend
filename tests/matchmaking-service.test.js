@@ -1269,6 +1269,37 @@ test("a match that runs on while the backend restarts still counts under its ser
   }
 });
 
+test("a match whose server went while the backend was down holds no place under the server limit, though its session waits for it", async () => {
+  let backend = await startBackend({ matchmakingGatherMs: 200, regionFallback: false });
+  const connections = [];
+  try {
+    const first = await regionServer(backend, "CoreServer1", "NA");
+    connections.push(first.connection);
+    const player = await userLogin(backend.port, "ServerGone");
+    connections.push(await queueParty(backend, player));
+    const assign = await nextOf(first.connection, "AssignMatch");
+    first.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    assert.equal(await first.connection.next(), null);
+    await post(backend.port, "/admin/api/matchmaking/config", undefined, { serverLimits: { NA: { duo: 1 } } });
+
+    backend = await backend.restart({ beforeStart: () => {
+      const file = path.join(backend.dataDir, "matchmaking", "sessions.json");
+      const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+      for (const session of saved.sessions) session.lastUpdated = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+      fs.writeFileSync(file, JSON.stringify(saved));
+    } });
+    assert.equal((await get(backend.port, `/fortnite/api/matchmaking/session/${first.session.id}`, await dedicatedServerToken(backend.port))).status, 200);
+    const second = await regionServer(backend, "CoreServer2", "NA");
+    connections.push(second.connection);
+    const next = await userLogin(backend.port, "TakesThePlace");
+    connections.push(await queueParty(backend, next));
+    assert.deepEqual((await nextOf(second.connection, "AssignMatch")).payload.teams, [[[next.accountId]]]);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
 test("a party sent to a match in its warmup is queued first, which its client needs to take the assignment, then finds and joins the session (#122)", async () => {
   const backend = await startBackend({ matchmakingGatherMs: 200, lateJoin: true });
   const connections = [];
