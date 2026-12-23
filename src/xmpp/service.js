@@ -244,7 +244,9 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
     let resources = online.get(connection.accountId);
     if (!resources) online.set(connection.accountId, (resources = new Map()));
     // The newest login with a resource wins, as on Epic's servers.
-    resources.get(resource)?.close("conflict");
+    const replaced = resources.get(resource);
+    connection.shown = Boolean(replaced?.available || replaced?.shown);
+    replaced?.close("conflict");
     resources.set(resource, connection);
 
     connection.resource = resource;
@@ -266,7 +268,7 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
   function handle(socket) {
     const connection = {
       socket, accountId: null, session: null, resource: null, jid: null, bare: null, domain: defaultDomain, mucDomain: `muc.${defaultDomain}`,
-      available: false, presence: null, rooms: new Set(), closed: false, streamed: false, authFailed: false,
+      available: false, shown: false, presence: null, rooms: new Set(), closed: false, streamed: false, authFailed: false,
       send(stanza) {
         if (!this.closed && socket.writable) socket.write(String(stanza));
       },
@@ -322,9 +324,12 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
         }
         return;
       }
-      if (connection.available) {
+      if (connection.available || connection.shown) {
         connection.available = false;
-        broadcastPresence(connection, xml("presence", { type: "unavailable" }));
+        // Not for one a new login with its resource replaced (bind): they share the address, so friends would see the new one leave.
+        // That one is shown to them from the start, and says so when it closes, whether or not it sent a presence.
+        const holder = online.get(connection.accountId)?.get(connection.resource);
+        if (!holder || holder === connection) broadcastPresence(connection, xml("presence", { type: "unavailable" }));
       }
       rooms.leaveAll(connection);
       const resources = online.get(connection.accountId);

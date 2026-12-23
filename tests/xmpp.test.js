@@ -222,6 +222,56 @@ test("a player whose friends can't be read, or whose watcher fails, logs in and 
   }
 });
 
+test("a login that replaces the same resource doesn't show the player's friends an offline player", async () => {
+  const xmpp = await startXmpp({ alice: ["bob"], bob: ["alice"] });
+  try {
+    const bob = await xmpp.login("bob");
+    bob.client.send("<presence/>");
+    const first = await xmpp.login("alice");
+    first.client.send("<presence/>");
+    await bob.client.next((stanza) => stanza.name === "presence");
+    const second = await xmpp.login("alice");
+    second.client.send("<presence><status>back</status></presence>");
+    await first.client.closed;
+    assert.equal((await bob.client.next((stanza) => stanza.name === "presence" && stanza.child("status"))).child("status").text(), "back");
+    await bob.client.nothing((stanza) => stanza.name === "presence");
+
+    // One more, closed before it sent a presence: now the player is offline.
+    const third = await xmpp.login("alice");
+    await second.client.closed;
+    await bob.client.nothing((stanza) => stanza.name === "presence");
+    third.client.close();
+    assert.equal((await bob.client.next((stanza) => stanza.name === "presence")).attrs.type, "unavailable");
+  } finally {
+    xmpp.close();
+  }
+});
+
+test("a replaced connection's close leaves the room seat its account's new login has taken", async () => {
+  const xmpp = await startXmpp();
+  const room = `Party-0123@muc.${domain}`;
+  try {
+    const bob = await xmpp.login("bob");
+    bob.client.send(`<presence to="${room}/bob"/>`);
+    await bob.client.next((stanza) => stanza.name === "presence");
+    const first = await xmpp.login("alice");
+    first.client.send(`<presence to="${room}/alice"/>`);
+    assert.equal((await bob.client.next((stanza) => stanza.name === "presence")).attrs.from, `${room}/alice`);
+    const second = await xmpp.login("alice");
+    second.client.send(`<presence to="${room}/alice"/>`);
+    await first.client.closed;
+    // Whichever comes first, the old one's leave or the new one's join, the last word is that alice is in.
+    const seen = [];
+    for (let presence; seen.at(-1) !== "in"; seen.push(presence.attrs.type ?? "in")) {
+      presence = await bob.client.next((stanza) => stanza.name === "presence" && stanza.attrs.from === `${room}/alice`);
+    }
+    await bob.client.nothing((stanza) => stanza.name === "presence");
+    assert.equal(xmpp.xmpp.roomOccupants("Party-0123"), 2);
+  } finally {
+    xmpp.close();
+  }
+});
+
 test("party rooms: the first joiner owns the room, everyone sees who's in and gets the group chat", async () => {
   const xmpp = await startXmpp();
   const room = `Party-0123@muc.${domain}`;
