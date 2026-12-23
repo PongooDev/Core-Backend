@@ -106,7 +106,9 @@ function zoneReward(group, templateId, info) {
   // "Seasonal Gold" (ZCP_EventScaling_T01-T20, every mission's while the Event Store is open, world/theaters.js): Seasonal
   // Gold (AccountResource:EventCurrency_Scaling), 5 a tier (🟡 Core's: Epic rolled it on its servers), so 5 for a T01
   // mission's pack and 100 for a T20's, times the mission's loot level as its other packs.
-  if (group === "zcp_wargame") return wargamesReward(info.lootTier || 1, resource);
+  // 9.30's data on names the zone in the group (ZCP_WarGame_T01-T04) and no longer in the loot tier.
+  match = group.match(/^zcp_wargame(?:_t0([1-4]))?$/);
+  if (match) return wargamesReward(Number(match[1] ?? info.lootTier) || 1, resource);
   // "Endurance Rewards" (ZCP_Endurance_T01-T04, events/endurance.js), tagged MissionReward.CardPack.ContainsGold: 🟡 Core's,
   // the zone's Wargames Rewards and 10 Seasonal Gold a zone.
   match = group.match(/^zcp_endurance_t0([1-4])$/);

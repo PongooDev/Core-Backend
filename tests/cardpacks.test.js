@@ -260,3 +260,10 @@ test("a banner pack gives its banner, on every build that has the pack", () => {
   });
   assert.equal(seen.size, Object.keys(rows).length);
 });
+
+test("9.30 on: Wargames Rewards hold their zone's reward, as 9.00's", () => {
+  const rewards = () => [1, 2, 3, 4].map((zone) => rollContents(`CardPack:zcp_ironcity_t0${zone}`));
+  const on900 = inBuild("6337466", rewards);
+  assert.ok(on900.every((items) => items.length > 0));
+  for (const build of ["7095426", "7315705", "9603448", "13884634"]) assert.deepEqual(inBuild(build, rewards), on900, build);
+});
