@@ -1,11 +1,7 @@
 import { inBuild } from "../builds/context.js";
 import { certBuild, versionOf } from "../builds/detect.js";
 import { athenaCosmetics } from "../gamedata/athena.js";
-import { bannerIds } from "../gamedata/banners.js";
-import { getNode, nodeIds } from "../gamedata/homebase.js";
-import { getCardPack, getItem, itemIds } from "../gamedata/items.js";
-import { getQuest, questIds } from "../gamedata/quests.js";
-import { dataBuilds } from "../gamedata/read.js";
+import { buildGameData, dataBuilds, overlay } from "../gamedata/read.js";
 import { cosmeticRarity, cosmeticType, cosmeticTypeOrder } from "../store/itemshop.js";
 
 // How the panel names, groups and colours items. Names are the game's DisplayName where it has one; rarity comes from
@@ -49,24 +45,132 @@ const prettify = (name) => name.split("_")
   .filter((word) => word && !skipWords.has(word) && !rarityCodes.includes(word) && !/^t\d\d$/.test(word))
   .map((word) => word[0].toUpperCase() + word.slice(1)).join(" ") || name;
 
+// What the panel asks of every build's game data, gathered once (Core-Backend #580): infos (an item's rarity, maxLevel,
+// maxStackSize, profile and neverPersisted, lower-cased id -> from Cert's data, else the newest build's that has it), names
+// (its DisplayName, else its card pack's, in the same order) and templates (templateIndex). The items themselves aren't
+// kept: every build's were about 1 GB, and reading them all for one nameless item, on the first account view after a
+// start, held the backend's one thread for half a minute.
+let index;
+const byNumber = (a, b) => Number(a) - Number(b);
+// Display names as the game shows them: some DisplayNames end in spaces ("Grave Digger  ").
+const named = (name) => (typeof name === "string" && name.trim()) || undefined;
+
+// Yields after each file read, so prepareTemplateIndex can let requests in between.
+function* gatherIndex() {
+  const infos = new Map();
+  const names = new Map();
+  const templates = new Map();
+  const cert = new Map();
+  // A build's entries of a file (of its fields, when named): Cert's with the build's merge patch (gamedata/patch.js), an
+  // entry's own fields only one level deep, which is all that is read here.
+  const read = (build, name, ...fields) => {
+    if (!cert.has(name)) cert.set(name, buildGameData(certBuild, name, {}));
+    const patch = overlay(build, name);
+    const merged = (base, change) => {
+      if (change === undefined) return base ?? {};
+      if (change === null) return {};
+      const entries = { ...base };
+      for (const [key, value] of Object.entries(change)) {
+        if (value === null) delete entries[key];
+        else entries[key] = entries[key] && typeof value === "object" ? { ...entries[key], ...value } : value;
+      }
+      return entries;
+    };
+    if (!fields.length) return merged(cert.get(name), patch);
+    return fields.map((field) => merged(cert.get(name)[field], patch === null ? null : patch?.[field]));
+  };
+  // Oldest first, so the newest build's stays; Cert's is put over them at the end.
+  let certInfos;
+  let certNames;
+  for (const build of [...dataBuilds].sort(byNumber)) {
+    const found = new Map();
+    const foundNames = new Map();
+    const add = (templateId) => found.set(templateId.toLowerCase(), templateId);
+    const items = Object.entries(read(build, "items"));
+    yield;
+    for (const [templateId, displayName] of Object.entries(read(build, "cardpacks")).map(([id, pack]) => [id, named(pack.displayName)])) {
+      if (displayName) foundNames.set(templateId.toLowerCase(), displayName);
+    }
+    const buildInfos = build === certBuild ? (certInfos = new Map()) : infos;
+    for (const [templateId, { name, rarity, maxLevel, maxStackSize, profile, neverPersisted }] of items) {
+      add(templateId);
+      buildInfos.set(templateId.toLowerCase(), { rarity, maxLevel, maxStackSize, profile, neverPersisted });
+      if (named(name)) foundNames.set(templateId.toLowerCase(), named(name));
+    }
+    if (build === certBuild) certNames = foundNames;
+    else for (const [id, name] of foundNames) names.set(id, name);
+    yield;
+    const quests = read(build, "quests");
+    for (const id of Object.keys(quests)) if (quests[id.toLowerCase()]) add(`Quest:${id}`);
+    const [nodes] = read(build, "homebasenodes", "nodes");
+    for (const id of Object.keys(nodes)) add(`HomebaseNode:${id.toLowerCase()}`);
+    const [icons, colors] = read(build, "banners", "icons", "colors");
+    for (const row of Object.keys(icons)) add(`HomebaseBannerIcon:${row}`);
+    for (const row of Object.keys(colors)) add(`HomebaseBannerColor:${row}`);
+    for (const [key, templateId] of found) {
+      if (!templates.has(key)) templates.set(key, { templateId, builds: [] });
+      templates.get(key).builds.push(build);
+    }
+    yield;
+  }
+  for (const [id, info] of certInfos) infos.set(id, info);
+  for (const [id, name] of certNames) names.set(id, name);
+  for (const entry of templates.values()) entry.build = entry.builds.includes(certBuild) ? certBuild : entry.builds.at(-1);
+  index = { infos, names, templates };
+}
+
+// One file more. A file that can't be read throws here, to whoever asked; a generator that threw is finished, so the next
+// call starts afresh.
+let gathering;
+function gatherOn() {
+  gathering ??= gatherIndex();
+  try {
+    if (gathering.next().done && !index) throw new Error("The builds' item names were not all read");
+  } catch (error) {
+    gathering = undefined;
+    throw error;
+  }
+  if (index) gathering = undefined;
+}
+
+// The index; what prepareTemplateIndex hasn't read yet is read now.
+function everyBuild() {
+  while (!index) gatherOn();
+  return index;
+}
+
+export const templateIndexReady = () => index !== undefined;
+let preparing;
+// Gathers the index a file per event loop turn: once the backend listens (main.js), and before an admin request that
+// comes earlier is answered (admin/routes.js).
+export function prepareTemplateIndex() {
+  preparing ??= (async () => {
+    while (!index) {
+      gatherOn();
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+  })().finally(() => (preparing = undefined));
+  return preparing;
+}
+
 // The panel's requests name no build, so they read Cert's data (builds/context.js), which hasn't the items later builds
 // added: 1.8's Skull Trooper Jonesy (Hero:hid_commando_gunheadshothw_vr_t01) showed as "Commando Gunheadshothw" (issue
 // #76). An item is described from Cert's data when it has it, else from the newest build's that does, so items Cert
 // knows keep their names and later ones get theirs.
-const describedBuilds = [certBuild, ...dataBuilds.filter((build) => build !== certBuild).sort((a, b) => Number(b) - Number(a))];
-const fromBuilds = (lookup) => {
-  for (const build of describedBuilds) {
-    const found = inBuild(build, lookup);
-    if (found !== undefined) return found;
+const itemOf = (templateId) => everyBuild().infos.get(templateId.toLowerCase());
+const gameName = (templateId) => everyBuild().names.get(templateId.toLowerCase());
+let cosmeticNames;
+function cosmeticName(templateId) {
+  if (!cosmeticNames) {
+    cosmeticNames = new Map();
+    for (const build of [...dataBuilds.filter((build) => build !== certBuild).sort(byNumber), certBuild]) {
+      for (const [id, cosmetic] of Object.entries(inBuild(build, athenaCosmetics))) {
+        if (named(cosmetic.name)) cosmeticNames.set(id.toLowerCase(), named(cosmetic.name));
+      }
+    }
   }
-  return undefined;
-};
-const itemOf = (templateId) => fromBuilds(() => getItem(templateId));
-// Display names as the game shows them: some DisplayNames end in spaces ("Grave Digger  ").
-const named = (name) => (typeof name === "string" && name.trim()) || undefined;
-const gameName = (templateId) => fromBuilds(() => named(getItem(templateId)?.name) ?? named(getCardPack(templateId)?.displayName));
-const cosmeticName = (templateId) => fromBuilds(() => named(Object.entries(athenaCosmetics())
-  .find(([id]) => id.toLowerCase() === templateId.toLowerCase())?.[1].name));
+  return cosmeticNames.get(templateId.toLowerCase());
+}
 
 // A schematic has no DisplayName of its own (1.8's only ones, the Jack-O-Launcher's, are its weapon's): the game shows
 // the name of what it crafts, its Result. In 1.8's paks all but 2 of the 2,135 schematics craft the item named like
@@ -120,23 +224,7 @@ function describe(templateId) {
 // read Cert's data only). builds are the data builds that have it, oldest first; build is the one whose data a grant of
 // it uses: Cert's when Cert has it, as before, else the newest build's that has it (the order describeItem reads them
 // in). Made on first use.
-let templates;
-const byNumber = (a, b) => Number(a) - Number(b);
-function templateIndex() {
-  if (templates) return templates;
-  templates = new Map();
-  for (const build of [...dataBuilds].sort(byNumber)) {
-    inBuild(build, () => [...itemIds(), ...questIds().filter((id) => getQuest(id)).map((id) => `Quest:${id}`),
-      ...nodeIds().filter((id) => getNode(id)).map((id) => `HomebaseNode:${id.toLowerCase()}`), ...bannerIds()])
-      .forEach((templateId) => {
-        const key = templateId.toLowerCase();
-        if (!templates.has(key)) templates.set(key, { templateId, builds: [] });
-        templates.get(key).builds.push(build);
-      });
-  }
-  for (const entry of templates.values()) entry.build = entry.builds.includes(certBuild) ? certBuild : entry.builds.at(-1);
-  return templates;
-}
+const templateIndex = () => everyBuild().templates;
 
 // {templateId (as its build's data spells it), build, builds} for a template some build's data has, else undefined.
 export const knownTemplate = (templateId) => templateIndex().get(String(templateId).toLowerCase());
@@ -165,7 +253,7 @@ let worldTypes;
 // files it with them.
 export function isWorldType(type) {
   worldTypes ??= new Set([...templateIndex().values()]
-    .filter(({ templateId, build }) => inBuild(build, () => getItem(templateId))?.profile === "theater")
+    .filter(({ templateId }) => itemOf(templateId)?.profile === "theater")
     .map(({ templateId }) => templateId.split(":")[0].toLowerCase()));
   const lower = String(type).toLowerCase();
   return worldTypes.has(lower) || category(lower, "") === "world";
@@ -176,7 +264,7 @@ let catalog;
 // quests, skill tree nodes and banners.
 function allTemplates() {
   catalog ??= [...templateIndex().values()]
-    .filter(({ templateId, build }) => !inBuild(build, () => getItem(templateId)?.neverPersisted))
+    .filter(({ templateId }) => !itemOf(templateId)?.neverPersisted)
     .map(({ templateId }) => catalogEntry(templateId));
   return catalog;
 }

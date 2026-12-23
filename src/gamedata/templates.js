@@ -39,11 +39,11 @@ export const isRedirectTarget = (templateId, build = activeBuild()) =>
   redirectsOf(build).some(({ to }) => to.toLowerCase() === String(templateId).toLowerCase());
 
 // The keys of the object at field (the file itself without one) in a build's data: Cert's, with the build's merge patch
-// (gamedata/patch.js) applied to the keys alone, which is all templateIds needs and much less work than the whole file.
-function keysOf(cert, build, name, field) {
+// (gamedata/patch.js, patchOf(name)) applied to the keys alone, which is all templateIds needs and much less work than the whole file.
+function keysOf(cert, patchOf, name, field) {
   const at = (data) => (field && data != null ? data[field] : data);
   const keys = new Set(Object.keys(at(cert(name)) ?? {}));
-  const patch = at(overlay(build, name));
+  const patch = at(patchOf(name));
   if (patch === null) return new Set();
   for (const [key, value] of Object.entries(patch ?? {})) {
     if (value === null) keys.delete(key);
@@ -53,10 +53,21 @@ function keysOf(cert, build, name, field) {
 }
 
 // The template ids a build's data has: items, quests, skill tree nodes, banners and Battle Royale's cosmetics, lower-cased;
-// and the old ids its client redirects; not the cosmetics its data never persists (11.11's built-in emotes, profiles/athena.js). cert(name) is Cert's file, read once for every build.
-function templateIds(build, cert) {
-  const keys = (name, field) => [...keysOf(cert, build, name, field)];
-  const cosmetics = overlay(build, "athena")?.cosmetics ?? {};
+// and the old ids its client redirects; not the cosmetics its data never persists (11.11's built-in emotes, profiles/athena.js). cert(name) is Cert's file, read once for every build. Yields
+// after each file read, so prepareForeignTemplates can let requests in between.
+function* templateIds(build, cert) {
+  // Each file read once: athena.json, megabytes from Chapter 2 on, is asked four times.
+  const patches = new Map();
+  const patchOf = (name) => {
+    if (!patches.has(name)) patches.set(name, overlay(build, name));
+    return patches.get(name);
+  };
+  const keys = (name, field) => [...keysOf(cert, patchOf, name, field)];
+  for (const name of ["items", "quests", "homebasenodes", "banners", "athena"]) {
+    patchOf(name);
+    yield;
+  }
+  const cosmetics = patchOf("athena")?.cosmetics ?? {};
   return new Set([
     ...keys("items"),
     ...keys("quests").map((id) => `Quest:${id}`),
@@ -82,45 +93,68 @@ function templateIds(build, cert) {
 // idsByBuild: build -> its template ids. Returns build -> the ids other builds have and it hasn't: every build's ids but
 // its own.
 export function foreignTemplateIds(idsByBuild) {
-  const every = new Set([...idsByBuild.values()].flatMap((ids) => [...ids]));
-  return new Map([...idsByBuild].map(([build, own]) => [build, new Set([...every].filter((id) => !own.has(id)))]));
+  const every = everyId(idsByBuild);
+  return new Map([...idsByBuild].map(([build, own]) => [build, idsWithout(every, own)]));
 }
+function everyId(idsByBuild) {
+  const every = new Set();
+  for (const ids of idsByBuild.values()) for (const id of ids) every.add(id);
+  return every;
+}
+const idsWithout = (every, own) => new Set([...every].filter((id) => !own.has(id)));
 
 // Reading every data build's ids takes seconds (50 data builds by 8.30), and the first profile sent needs them. Made on
 // first use, that held the backend's one thread for about 8 s on a tester's PC: the game gave up on its first
 // QueryProfile, so its first login after the launcher started the backend failed with "Unable to connect to Fortnite
-// servers" and the next one worked (Core-Backend #417). prepareForeignTemplates() reads them once the backend listens, a build per event loop turn;
-// whatever is left when a profile is sent first is read then.
+// servers" and the next one worked (Core-Backend #417). prepareForeignTemplates() reads them once the backend listens, a file per event loop turn;
+// whatever is left when a profile is sent first is read then. A build's foreign ids are made in a
+// turn of their own too, or when it is first asked for.
 const idsByBuild = new Map();
 let certFiles = new Map();
 const certFile = (name) => {
   if (!certFiles.has(name)) certFiles.set(name, buildGameData(certBuild, name, {}));
   return certFiles.get(name);
 };
-let foreign;
+let every;
+const foreign = new Map();
 
-function readTemplateIds(build) {
-  if (!idsByBuild.has(build)) idsByBuild.set(build, templateIds(build, certFile));
+function* readTemplateIds() {
+  if (dataBuilds.length > 1) for (const build of dataBuilds) if (!idsByBuild.has(build)) idsByBuild.set(build, yield* templateIds(build, certFile));
+  every = everyId(idsByBuild);
+  certFiles = new Map();
+}
+// One file more. A file that can't be read throws here, to whoever asked; a generator that threw is finished, so the next
+// call goes on with a new one, from the build that failed.
+let reading;
+function readOn() {
+  reading ??= readTemplateIds();
+  try {
+    if (reading.next().done && !every) throw new Error("The builds' template ids were not all read");
+  } catch (error) {
+    reading = undefined;
+    throw error;
+  }
 }
 
 function foreignTemplates(build) {
-  if (!foreign) {
-    if (dataBuilds.length > 1) for (const dataBuild of dataBuilds) readTemplateIds(dataBuild);
-    foreign = foreignTemplateIds(idsByBuild);
-    idsByBuild.clear();
-    certFiles = new Map();
+  while (!every) readOn();
+  if (!foreign.has(build) && idsByBuild.has(build)) {
+    foreign.set(build, idsWithout(every, idsByBuild.get(build)));
+    idsByBuild.delete(build);
   }
   return foreign.get(build);
 }
 
 export async function prepareForeignTemplates() {
-  if (dataBuilds.length <= 1) return;
-  for (const dataBuild of dataBuilds) {
-    if (foreign) return;
-    readTemplateIds(dataBuild);
-    await new Promise((resolve) => setImmediate(resolve));
+  const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
+  while (!every) {
+    readOn();
+    await nextTurn();
   }
-  foreignTemplates(certBuild);
+  for (const build of [...idsByBuild.keys()]) {
+    foreignTemplates(build);
+    await nextTurn();
+  }
 }
 
 // Templates no build's data has that only a later client knows: 12.00's (CL-11556442) locker item

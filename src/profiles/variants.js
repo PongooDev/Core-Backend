@@ -41,9 +41,23 @@ function tokenGatedVariants(cosmeticId) {
     .map((token) => `${token.channel}.${token.variant}`));
 }
 
-const cosmeticKey = (templateId) => Object.keys(athenaCosmetics()).find((id) => id.toLowerCase() === String(templateId).toLowerCase());
-const findHeld = (profile, templateId) => Object.keys(profile.items)
-  .find((itemId) => profile.items[itemId].templateId.toLowerCase() === String(templateId).toLowerCase());
+// The keys of a build's record (athenaCosmetics, athenaVariantTokens) by lower case, made once for each: the full locker
+// asks for thousands.
+const recordKeys = new WeakMap();
+function keyOf(record, id) {
+  if (!recordKeys.has(record)) {
+    const keys = new Map();
+    for (const key of Object.keys(record)) if (!keys.has(key.toLowerCase())) keys.set(key.toLowerCase(), key);
+    recordKeys.set(record, keys);
+  }
+  return recordKeys.get(record).get(String(id).toLowerCase());
+}
+
+const cosmeticKey = (templateId) => keyOf(athenaCosmetics(), templateId);
+function findHeld(profile, templateId) {
+  const wanted = String(templateId).toLowerCase();
+  return Object.keys(profile.items).find((itemId) => profile.items[itemId].templateId.toLowerCase() === wanted);
+}
 
 // A style the way the data names it (Core-Backend #315): the soccer outfits' jersey colours are tags below the property
 // prefix ("Color.Brazil" of Cosmetics.Variant.Property.Color.Brazil), which an earlier extraction cut to their last part
@@ -71,7 +85,7 @@ function variantsOf(item) {
 // A CosmeticVariantToken of the build's data by its template id (any case), or undefined.
 const variantToken = (tokenId) => {
   const tokens = athenaVariantTokens() ?? {};
-  return tokens[Object.keys(tokens).find((id) => id.toLowerCase() === String(tokenId).toLowerCase())];
+  return tokens[keyOf(tokens, tokenId)];
 };
 
 // The styles the admin panel's full locker gave that the player hasn't earned since (profile.coreGrantedStyles, Core's,
@@ -221,9 +235,8 @@ export function takeBackVariantToken(session, tokenId) {
 }
 
 // Whether the locker owns a token's style ({cosmetic, channel, variant}) as its item holds it, whichever build's data
-// names the token.
-export function ownsTokenStyle(profile, token) {
-  const itemId = findHeld(profile, token.cosmetic);
+// names the token. itemId: the cosmetic's item, null for none, when the caller has looked it up (items.js heldTemplates).
+export function ownsTokenStyle(profile, token, itemId = findHeld(profile, token.cosmetic)) {
   const held = itemId && Array.isArray(profile.items[itemId].attributes?.variants) ? profile.items[itemId].attributes.variants : [];
   return held.some((entry) => entry?.channel === token.channel && Array.isArray(entry.owned) && entry.owned.includes(token.variant));
 }

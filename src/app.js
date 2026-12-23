@@ -87,6 +87,7 @@ import { versionRoutes } from "./services/fortnite/version.js";
 import { calendarRoutes } from "./services/fortnite/calendar.js";
 import { unvaultingRoutes } from "./services/fortnite/unvaulting.js";
 import { createUnvaultingStore } from "./events/unvaulting.js";
+import { waitForGameData } from "./gamedata/prepare.js";
 import { waitingRoomRoutes } from "./services/fortnite/waitingroom.js";
 import { worldRoutes } from "./services/fortnite/world.js";
 import { friendsRoutes } from "./services/friends/lists.js";
@@ -297,6 +298,7 @@ export function createApp(config, context = createContext(config)) {
     if (context.network?.clientAddress) req.clientAddress = context.network.clientAddress(req);
     next();
   });
+  app.use(waitForGameData);
   // Everything a request does uses its build's game data (src/builds/context.js, src/gamedata/read.js).
   app.use(requestBuild);
   app.use(seasonalEvents(() => context.settings.get().seasonalEvents !== false));

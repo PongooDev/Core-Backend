@@ -6,7 +6,8 @@ import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { athenaCosmetics } from "../src/gamedata/athena.js";
 import { bannerIds } from "../src/gamedata/banners.js";
-import { addSeasonXp, grantCosmetic, grantFullLocker, removeFullLocker } from "../src/profiles/athena.js";
+import { addSeasonXp, fullLockerState, grantCosmetic, grantFullLocker, grantLockerStyles, grantPanelCosmetics, removeFullLocker } from "../src/profiles/athena.js";
+import { findItem, heldTemplates } from "../src/profiles/items.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { createFrameParser, encodeFrame } from "../src/stomp/service.js";
@@ -641,3 +642,48 @@ test("1.8 gives the Founder's Glider and Umbrella only to accounts that own Save
     backend.close();
   }
 });
+
+// Core-Backend #580: the panel's locker count looks the whole profile up once. It has to say what findItem, a search of
+// the whole profile for each template, says: for an empty profile, a full one, and an old one with ids in other letters,
+// under other item ids and held twice.
+test("the full locker's count is findItem's, for an empty, a full and an old profile", () => withStore((dataDir) => inBuild("13777676", () => {
+  const session = openSession(createProfileStore(dataDir), "a".repeat(32));
+  const athenaProfile = session.profile("athena").profile;
+  const account = session.profile("profile0").profile;
+  const check = () => {
+    const held = heldTemplates(athenaProfile);
+    const ids = Object.keys(athenaCosmetics());
+    for (const id of ids) assert.equal(held.get(id.toLowerCase()), findItem(athenaProfile, id), id);
+    return fullLockerState(athenaProfile, account);
+  };
+
+  athenaProfile.items = {};
+  account.items = {};
+  const empty = check();
+  assert.deepEqual([empty.cosmetics.owned, empty.banners.owned, empty.styles.owned], [0, 0, 0]);
+  assert.deepEqual(fullLockerState(null, null).cosmetics, empty.cosmetics);
+
+  grantFullLocker(session);
+  grantLockerStyles(session);
+  const full = check();
+  for (const part of ["cosmetics", "banners", "styles"]) assert.ok(full[part].total > 0 && full[part].owned === full[part].total, part);
+  assert.deepEqual(grantFullLocker(session), { cosmetics: 0, banners: 0 });
+
+  removeFullLocker(session);
+  athenaProfile.items = {};
+  Object.keys(athenaCosmetics()).slice(0, 30).forEach((templateId, index) => {
+    const spelled = index % 2 ? templateId.toLowerCase() : templateId.toUpperCase();
+    athenaProfile.items[`old-${index}`] = { templateId: spelled, attributes: {}, quantity: 1 };
+    athenaProfile.items[`again-${index}`] = { templateId, attributes: {}, quantity: 1 };
+  });
+  assert.ok(check().cosmetics.owned > 0);
+})));
+
+test("a cosmetic named twice, in other letters too, is given once", () => withStore((dataDir) => inBuild("13777676", () => {
+  const session = openSession(createProfileStore(dataDir), "b".repeat(32));
+  const { profile } = session.profile("athena");
+  const lacking = Object.keys(athenaCosmetics()).find((id) => id.startsWith("AthenaDance:") && !findItem(profile, id));
+  assert.equal(grantPanelCosmetics(session, [lacking, lacking, lacking.toUpperCase()]), 1);
+  assert.equal(Object.values(profile.items).filter((item) => item.templateId.toLowerCase() === lacking.toLowerCase()).length, 1);
+  assert.deepEqual(profile.coreGrantedCosmetics, [lacking]);
+})));

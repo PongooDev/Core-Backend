@@ -33,7 +33,20 @@ function itemInfo(templateId) {
 }
 
 export function findItem(profile, templateId) {
-  return Object.keys(profile.items).find((itemId) => profile.items[itemId].templateId.toLowerCase() === templateId.toLowerCase());
+  const wanted = templateId.toLowerCase();
+  return Object.keys(profile.items).find((itemId) => profile.items[itemId].templateId.toLowerCase() === wanted);
+}
+
+// What findItem gives for each template the profile holds, by lower-case id, for asking about many at once: findItem goes
+// through the whole profile each time, which for a full locker (thousands of cosmetics) held the backend's one thread for
+// seconds (Core-Backend #580).
+export function heldTemplates(profile) {
+  const held = new Map();
+  for (const [itemId, item] of Object.entries(profile.items)) {
+    const id = item.templateId.toLowerCase();
+    if (!held.has(id)) held.set(id, itemId);
+  }
+  return held;
 }
 
 // Characters start outside any squad: the client treats squad_id "" / squad_slot_idx -1 as unassigned.

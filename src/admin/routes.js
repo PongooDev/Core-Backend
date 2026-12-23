@@ -39,8 +39,8 @@ import { dataStyleChannels, editItemStyles, heldItemId, maxStyleChannels, maxSty
 import { backpackState, inOverflow, vaultState, worldStackCap } from "../profiles/vault.js";
 import { maxLevel, xpForLevel } from "../profiles/xp.js";
 import { notifyProfiles } from "../services/mcp/profile.js";
-import { catalogEntry, categories, currencies, describeCosmetics, describeItem, isSingleItem, isWorldType, knownTemplate, searchCatalog,
-  stormShields } from "./describe.js";
+import { catalogEntry, categories, currencies, describeCosmetics, describeItem, isSingleItem, isWorldType, knownTemplate, prepareTemplateIndex,
+  searchCatalog, stormShields, templateIndexReady } from "./describe.js";
 import { createAdminGate } from "./local.js";
 import { clearSessionCookie, extractAdminToken } from "./auth.js";
 import { createRateLimiter, getClientIp } from "../services/portal/ratelimit.js";
@@ -251,6 +251,12 @@ export function adminRoutes(context) {
   // The panel's gives, resets and conversions read the build whose data has what they touch; none is the player's own
   // client, so the profiles they open keep their season (builds/context.js onTheServer).
   router.use("/admin", (req, res, next) => onTheServer(next));
+  // An account's page and the catalog name items by every build's data (describe.js). Asked for before that is read, they
+  // wait for it while the backend goes on answering everyone else.
+  router.use(["/admin/api/accounts/:accountId", "/admin/api/catalog"], (req, res, next) => {
+    if (templateIndexReady()) return next();
+    prepareTemplateIndex().then(() => next(), next);
+  });
   // Sign-in attempts from another device, on top of auth.js's per-credential lockout (this PC is exempt).
   const loginLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20, message: "Too many sign-in attempts. Please wait a few minutes." });
 
@@ -818,7 +824,7 @@ export function adminRoutes(context) {
   // A weapon or trap schematic's perks (Core-Backend #288): its slots, each with its perk and the perks the Perk
   // Recombobulator allows there (profiles/alterations.js perkChoices), read with the newest build that has the perk tables
   // (4.2's). POST {itemId, slot, alteration} sets one slot's perk to one of those.
-  const perkBuild = () => Object.keys(buildVersions).filter((build) => /^\d+$/.test(build) && inBuild(build, hasAlterationData)).at(-1);
+  const perkBuild = () => Object.keys(buildVersions).findLast((build) => /^\d+$/.test(build) && inBuild(build, hasAlterationData));
   const perkRarities = { Handmade: "Common", Ordinary: "Uncommon", Sturdy: "Rare", Quality: "Epic", Fine: "Legendary" };
   const describePerk = (alteration) => {
     const info = alteration ? getItem(alteration) : undefined;

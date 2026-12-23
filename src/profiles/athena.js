@@ -47,7 +47,7 @@ import { battlePassGiftBox, giveGiftBox, giftBoxProfile, heldGiftBoxes, makeGood
   victoryRoyaleGiftBox } from "./giftboxes.js";
 import { cosmeticLockerNeedsSettling, settleCosmeticLocker } from "./cosmeticlocker.js";
 import { playerPerksNeedSettling, settlePlayerPerks } from "./playerperks.js";
-import { findItem } from "./items.js";
+import { findItem, heldTemplates } from "./items.js";
 import { earnedBesides, forgetOrigin, noteEarned } from "./origins.js";
 import { grant } from "./progress.js";
 import { announcesVariantToken, applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken,
@@ -321,13 +321,16 @@ function earnedCosmetics(profile, settings) {
 // held), so everything they held beyond the starters counts as that blanket grant and goes, apart from what the player
 // had earned by then (the level 25 Mako, the umbrellas of recorded wins): once, migration athenaLocker.
 const blanket = (profile) => profile.coreBlanketCosmetics ?? [];
-const missing = (profile, templateIds) => templateIds.filter((templateId) => !findItem(profile, templateId));
+function missing(profile, templateIds) {
+  const held = heldTemplates(profile);
+  return templateIds.filter((templateId) => !held.has(templateId.toLowerCase()));
+}
 
 // The back blings 3.0 split off outfits the locker holds (Core-Backend #203, gamedata/athena.js splitOffBackpacks), which
 // Epic gave the outfits' owners: those the locker lacks. However the outfit came (bought on an older build too).
-const missingSplitBackpacks = (profile) => [...new Set(Object.values(profile.items)
+const missingSplitBackpacks = (profile) => missing(profile, [...new Set(Object.values(profile.items)
   .filter((item) => typeOf(item.templateId) === "athenacharacter")
-  .flatMap((item) => splitOffBackpacks(item.templateId)))].filter((templateId) => !findItem(profile, templateId));
+  .flatMap((item) => splitOffBackpacks(item.templateId)))]);
 
 // Season 3's Twitch Prime pack (Core-Backend #229, the admin panel's setting twitchPrimePack): Twitch Prime Pack #1's Sub
 // Commander outfit and Slipstream glider, given on a Season 3 build (3.0 and later) when the host turns it on. Its four
@@ -566,13 +569,17 @@ export function setUpAthena(session) {
 const adminGranted = (profile) => profile.coreGrantedCosmetics ?? [];
 const adminBanners = (profile) => profile.coreGrantedBanners ?? [];
 
-// ids(): a build's template ids. Every data build's, each once (as the first build to have it spells it).
+// ids(): a build's template ids. Every data build's, each once (as the first build to have it spells it). Kept from the
+// first call on, as the game data never changes while the backend runs.
+const everyBuildIds = new Map();
 function inEveryBuild(ids) {
+  if (everyBuildIds.has(ids)) return everyBuildIds.get(ids);
   const found = new Map();
   for (const build of dataBuilds) {
     for (const id of inBuild(build, ids)) if (!found.has(id.toLowerCase())) found.set(id.toLowerCase(), id);
   }
-  return [...found.values()];
+  everyBuildIds.set(ids, [...found.values()]);
+  return everyBuildIds.get(ids);
 }
 
 // The full locker's styles (Core-Backend #335): every style of its cosmetics that isn't owned with the cosmetic, which is
@@ -607,13 +614,15 @@ const adminStyles = (profile) => profile.coreGrantedStyles ?? [];
 export function fullLockerState(athena, account) {
   const cosmetics = inEveryBuild(lockerCosmetics);
   const banners = inEveryBuild(bannerIds);
-  const owned = (profile, ids) => (profile ? ids.filter((id) => findItem(profile, id)).length : 0);
+  const owned = (profile, ids) => (profile ? ids.length - missing(profile, ids).length : 0);
   const given = new Set(cosmetics.map((id) => id.toLowerCase()));
   const styles = [...everyStyleToken().values()].filter((token) => given.has(String(token.cosmetic).toLowerCase()));
+  const held = athena ? heldTemplates(athena) : new Map();
+  const ownsStyle = (token) => ownsTokenStyle(athena, token, held.get(String(token.cosmetic).toLowerCase()) ?? null);
   return {
     cosmetics: { owned: owned(athena, cosmetics), total: cosmetics.length },
     banners: { owned: owned(account, banners), total: banners.length },
-    styles: { owned: athena ? styles.filter((token) => ownsTokenStyle(athena, token)).length : 0, total: styles.length },
+    styles: { owned: styles.filter(ownsStyle).length, total: styles.length },
     granted: (athena ? adminGranted(athena).length + adminStyles(athena).length : 0) + (account ? adminBanners(account).length : 0)
   };
 }
@@ -671,18 +680,20 @@ export function removeLockerStyles(session) {
 
 // The panel's cosmetics of templateIds that the account lacks, noted as the panel's (coreGrantedCosmetics) for Remove
 // granted to take back; what the blanket grant gave becomes the panel's. Returns how many were added.
-function grantPanelCosmetics(session, templateIds) {
+export function grantPanelCosmetics(session, templateIds) {
   const tracker = session.profile("athena");
   const { profile } = tracker;
   let cosmetics = 0;
   const given = [];
+  const inLocker = heldTemplates(profile);
   for (const templateId of templateIds) {
     const fromBlanket = blanket(profile).some((held) => sameId(held, templateId));
-    const held = findItem(profile, templateId);
+    const held = inLocker.has(templateId.toLowerCase());
     if (held && !fromBlanket) continue;
     if (fromBlanket) profile.coreBlanketCosmetics = blanket(profile).filter((id) => !sameId(id, templateId));
     if (!held) {
       addCosmetic(tracker, templateId, true);
+      inLocker.set(templateId.toLowerCase(), templateId);
       cosmetics += 1;
     }
     given.push(templateId);
@@ -727,7 +738,7 @@ export function grantFullLocker(session) {
   const cosmetics = grantPanelCosmetics(session, inEveryBuild(lockerCosmetics));
 
   const account = session.profile("profile0");
-  const banners = inEveryBuild(bannerIds).filter((templateId) => !findItem(account.profile, templateId));
+  const banners = missing(account.profile, inEveryBuild(bannerIds));
   for (const templateId of banners) account.addItem(crypto.randomUUID(), { templateId, attributes: { item_seen: 1 }, quantity: 1 });
   account.profile.coreGrantedBanners = [...adminBanners(account.profile), ...banners];
   log("Battle Royale", `${session.accountId} was given the full locker: ${cosmetics} cosmetics and ${banners.length} banners`);
