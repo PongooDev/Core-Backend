@@ -93,9 +93,10 @@ export function createTokenStore(dataDir) {
 
     kill(current, killType) {
       for (const [token, session] of access) {
-        if (session.accountId !== current.accountId) continue;
-        const sameClient = session.clientId === current.clientId;
         const isCurrent = token === current.token;
+        // A token with no account (client_credentials) has no others: the rest are other games' and gameservers'.
+        if (current.accountId ? session.accountId !== current.accountId : !isCurrent) continue;
+        const sameClient = session.clientId === current.clientId;
         const killed =
           (killType === "OTHERS" && !isCurrent) ||
           (killType === "ALL_ACCOUNT_CLIENT" && sameClient) ||

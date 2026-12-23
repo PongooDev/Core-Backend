@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { del, get, post, startBackend, userLogin } from "./helpers.js";
+import { clientToken, dedicatedServerToken, del, get, post, startBackend, userLogin } from "./helpers.js";
 
 test("account info has the id, displayName and lastLogin the client stores", async () => {
   const backend = await startBackend();
@@ -82,6 +82,24 @@ test("a gameserver's login leaves the other servers on its account logged in (Co
     assert.equal((await del(backend.port, "/account/api/oauth/sessions/kill?killType=OTHERS_ACCOUNT_CLIENT_SERVICE", second.token)).status, 204);
     assert.equal((await get(backend.port, "/account/api/oauth/verify", first.token)).status, 200);
     assert.equal((await get(backend.port, "/account/api/oauth/verify", second.token)).status, 200);
+  } finally {
+    backend.close();
+  }
+});
+
+test("a token without an account ends no session but its own", async () => {
+  const backend = await startBackend();
+  try {
+    const own = await clientToken(backend.port);
+    const others = [await clientToken(backend.port), await dedicatedServerToken(backend.port), (await userLogin(backend.port, "CoreTest")).token];
+    const verify = async (token) => (await get(backend.port, "/account/api/oauth/verify", token)).status;
+
+    for (const killType of ["OTHERS", "OTHERS_ACCOUNT_CLIENT", "OTHERS_ACCOUNT_CLIENT_SERVICE", "ALL_ACCOUNT_CLIENT"]) {
+      assert.equal(await verify(own), 200);
+      assert.equal((await del(backend.port, `/account/api/oauth/sessions/kill?killType=${killType}`, own)).status, 204);
+      for (const token of others) assert.equal(await verify(token), 200, killType);
+    }
+    assert.equal(await verify(own), 401);
   } finally {
     backend.close();
   }
