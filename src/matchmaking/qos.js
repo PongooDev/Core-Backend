@@ -60,7 +60,7 @@ export async function startQosPingServer(network, port = qosPingPort, say = (tex
     host = network.bindAddress();
     const next = dgram.createSocket(host && net.isIPv6(host) ? "udp6" : "udp4");
     next.on("message", (packet, from) => {
-      if (isQosPing(packet) && network.allows(from.address)) next.send(packet, from.port, from.address);
+      if (isQosPing(packet) && from.port && network.allows(from.address)) next.send(packet, from.port, from.address);
     });
     try {
       await new Promise((resolve, reject) => {

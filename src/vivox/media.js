@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import dgram from "node:dgram";
+import { isPort } from "./sip.js";
 import { buildVani, parseVani, readRoster, restamp, rosterFlags, rosterItems, uriHash } from "./vani.js";
 
 // The emulator's media: one RTP port (and its RTCP port, +1) per call, and per channel a mixer, as Vivox's servers mix
@@ -234,7 +235,14 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
   }
 
   function send(member, packet) {
-    member.rtp.send(packet, member.remote.port, member.remote.address);
+    try {
+      member.rtp.send(packet, member.remote.port, member.remote.address);
+    } catch (error) {
+      // This member gets nothing until a packet of its own says where it is; the others' streams go on.
+      say(`RTP: can't send to ${member.label} at ${member.remote.address}:${member.remote.port} (${error.code ?? error.message})`);
+      member.remote = null;
+      return;
+    }
     member.stats.sent++;
     if (member.stats.sent === 1) say(`RTP: first packet to ${member.label} at ${member.remote.address}:${member.remote.port} from port ${member.port}${member.sendsFirst && !member.stats.received ? " (its offer is a=setup:passive, so the server's stream goes first)" : ""}`);
   }
@@ -292,7 +300,7 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
     async join({ callId, channel, label, codec, remote, sendsFirst = false, uri = null, channelUri = null }) {
       const { rtp, rtcp, port } = await allocate();
       const vani = codec.name === "VIVOXVANI" && uri && (codec.attributes ?? []).some((attribute) => /^vx_payload_hdr_ver:\s*2$/i.test(attribute.trim()));
-      const member = { callId, channel, label, codec, port, rtp, rtcp, remote: remote?.port ? remote : null, queue: [], primed: false, sendsFirst,
+      const member = { callId, channel, label, codec, port, rtp, rtcp, remote: isPort(remote?.port) ? remote : null, queue: [], primed: false, sendsFirst,
         vani: vani ? { uri, hash: uriHash(uri), queue: [], rosterQueue: [], rosterVersion: -1 } : null,
         out: { ssrc: crypto.randomBytes(4).readUInt32BE(0), sequence: crypto.randomBytes(2).readUInt16BE(0), timestamp: crypto.randomBytes(4).readUInt32BE(0), silent: true },
         stats: { received: 0, sent: 0, rtcp: 0, joined: Date.now() } };
@@ -323,7 +331,7 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
     // A re-INVITE's new address for the call.
     update(callId, remote) {
       const member = calls.get(callId);
-      if (member && remote?.port && !member.stats.received) member.remote = remote;
+      if (member && isPort(remote?.port) && !member.stats.received) member.remote = remote;
     },
 
     leave(callId, why = "left") {

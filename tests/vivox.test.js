@@ -499,6 +499,34 @@ test("SIP server: Vivox SDK calls get VIVOXVANI, forwarded between them at their
   }
 });
 
+test("SIP server: an offer without a usable audio port is answered 488, and calls go on", async () => {
+  const backend = await startVivoxBackend();
+  const client = await udpClient();
+  const rtp = await udpClient();
+  try {
+    const status = (packet) => parseSip(packet)?.status;
+    const passive = (port) => offer(port, "0", ["a=rtpmap:0 PCMU/8000", "a=setup:passive"]);
+    for (const [index, port] of ["70000", "1.5", "0", "-1", "x"].entries()) {
+      client.send(invite(`no-port-${index}`, port, { body: passive(port) }), backend.sipPort);
+      assert.equal(status(await client.next()), 488, port);
+    }
+    assert.deepEqual(backend.vivox.status().calls, []);
+
+    // A usable port, then a new address without one: the call keeps the first.
+    client.send(invite("good", rtp.port, { body: passive(rtp.port) }), backend.sipPort);
+    await client.next((packet) => status(packet) === 200);
+    client.send(invite("good", 70000, { body: passive(70000) }).replace("CSeq: 1 INVITE", "CSeq: 2 INVITE"), backend.sipPort);
+    await client.next((packet) => header(parseSip(packet), "cseq") === "2 INVITE" && status(packet) === 200);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    for (let i = 0; i < 25; i++) await rtp.next(); // more than came before the new offer
+    assert.ok(parseRtp(await rtp.next((packet) => Boolean(parseRtp(packet)))));
+  } finally {
+    backend.close();
+    client.close();
+    rtp.close();
+  }
+});
+
 test("SIP server: REGISTER, INVITE answered with PCMU on a port of the call's own, ACK, OPTIONS, BYE, over UDP and TCP", async () => {
   const backend = await startVivoxBackend();
   const client = await udpClient();

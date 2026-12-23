@@ -159,6 +159,9 @@ export function parseSdp(text) {
   return sdp;
 }
 
+// A port a stream can be sent to.
+export const isPort = (port) => Number.isInteger(port) && port >= 1 && port <= 65535;
+
 // What the emulator answers an offer's audio with: PCMU (payload 0, or any payload its rtpmap names PCMU/8000), which
 // the mixer (media.js) can decode and mix; else the offer's first format (not telephone-event) taken as it is, which
 // is only forwarded between the channel's members. Null when the offer has no audio.
@@ -168,7 +171,7 @@ export function parseSdp(text) {
 // VoiceProcessor::SessionStarted - Assertion Failure - 'codecType != CodecTypeNone'", 8.40), so it never transmits.
 // The answer repeats the offer's fmtp and a=vx_payload_hdr_ver.
 export function chooseCodec(sdp) {
-  const audio = sdp?.media?.find((media) => media.type === "audio" && media.port > 0);
+  const audio = sdp?.media?.find((media) => media.type === "audio" && isPort(media.port));
   if (!audio) return null;
   const nameOf = (pt) => audio.rtpmap[pt] ?? (pt === "0" ? "PCMU/8000" : pt === "8" ? "PCMA/8000" : null);
   const vivox = audio.formats.find((pt) => /^VIVOXVANI\//i.test(nameOf(pt) ?? ""));

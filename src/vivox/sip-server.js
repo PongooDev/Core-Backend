@@ -208,22 +208,29 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     media.leave(callId, why);
   }
 
-  function receive(text, source, reply) {
-    if (!network.allows(source.address)) return;
-    const message = parseSip(text);
-    if (!message) return;
-    raw(`SIP in from ${source.address}:${source.port}/${source.transport}`, message.raw);
-    if (message.kind === "response") {
-      say(`Response ${message.status} ${message.reason} from ${source.address}:${source.port} (for ${header(message, "cseq") ?? "?"})`);
-      return;
+  // A message that can't be handled is dropped and logged: it comes from a socket's callback.
+  async function receive(text, source, reply) {
+    let message = null;
+    try {
+      if (!network.allows(source.address)) return;
+      message = parseSip(text);
+      if (!message) return;
+      raw(`SIP in from ${source.address}:${source.port}/${source.transport}`, message.raw);
+      if (message.kind === "response") {
+        say(`Response ${message.status} ${message.reason} from ${source.address}:${source.port} (for ${header(message, "cseq") ?? "?"})`);
+        return;
+      }
+      await handle(message, source, reply);
+    } catch (error) {
+      say(`${message?.method ?? "SIP message"} from ${source.address}: ${error.stack ?? error.message}`);
     }
-    Promise.resolve(handle(message, source, reply)).catch((error) => say(`${message.method} from ${source.address}: ${error.stack ?? error.message}`));
   }
 
   async function bind() {
     host = network.bindAddress();
     const nextUdp = dgram.createSocket(host && net.isIPv6(host) ? "udp6" : "udp4");
     nextUdp.on("message", (packet, from) => {
+      if (!from.port) return; // nothing can be answered there
       const source = { address: normalizeAddress(from.address), port: from.port, transport: "udp" };
       const send = (text) => nextUdp.send(Buffer.from(text, "utf8"), from.port, from.address);
       source.resend = send;
