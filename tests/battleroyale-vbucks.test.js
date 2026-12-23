@@ -157,6 +157,44 @@ test("turned on, each mode's kills, win and best placement pay V-Bucks once a ma
   }
 });
 
+test("a match's report sent again, over a restart too, gives the player nothing twice and is answered as it was; one without a match id counts each time", async () => {
+  let backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "ReportedTwice");
+    const mate = await userLogin(backend.port, "ReportedLater");
+    const attributes = async ({ accountId, token }) => (await post(backend.port, `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=athena`, token, {}))
+      .body.profileChanges[0].profile.stats.attributes;
+    const saved = ({ accountId }) => JSON.parse(fs.readFileSync(path.join(backend.dataDir, "accounts", accountId, "stats.json"), "utf8"));
+    await attributes(player);
+    await attributes(mate);
+    const result = ({ accountId }) => ({ accountId, place: 1, kills: 3, secondsAlive: 600 });
+    const report = { playlistId: 10, countWins: true, matchId: "0123ABCD", results: [result(player)] };
+    const first = (await results(backend, await dedicatedServerToken(backend.port), report)).body;
+    assert.ok(first.results[0].totalSeasonXpGained > 0);
+    const { level, xp } = await attributes(player);
+    const { playlists, mmr } = saved(player);
+
+    // The answer never came: the same again, with a player in it who wasn't counted yet.
+    backend = await backend.restart();
+    const again = (await results(backend, await dedicatedServerToken(backend.port), { ...report, results: [result(player), result(mate)] })).body;
+    assert.deepEqual(again.results[0], first.results[0]);
+    assert.equal(again.results[1].accountId, mate.accountId);
+    assert.ok(again.results[1].totalSeasonXpGained > 0);
+    let now = await attributes(player);
+    assert.deepEqual([now.level, now.xp], [level, xp]);
+    assert.deepEqual([saved(player).playlists, saved(player).mmr], [playlists, mmr]);
+
+    // The server's next match on the same session, then reports that name no match: an older server's, and an id of zeros only.
+    const dedicated = await dedicatedServerToken(backend.port);
+    await results(backend, dedicated, { ...report, matchId: "0123ABCE" });
+    assert.equal(saved(player).playlists[10].matchesplayed, 2);
+    for (const matchId of [undefined, undefined, "0".repeat(32), "0".repeat(32)]) await results(backend, dedicated, { ...report, matchId });
+    assert.equal(saved(player).playlists[10].matchesplayed, 6);
+  } finally {
+    backend.close();
+  }
+});
+
 test("only a gameserver's report pays: a player's own token earns nothing", async () => {
   const backend = await startBackend();
   try {

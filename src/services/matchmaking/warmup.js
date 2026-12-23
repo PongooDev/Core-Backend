@@ -50,6 +50,8 @@ import { botModeFor, botsInMode, matchBots, noBotsInCustomMatch } from "../../ma
 // stormDestructionPercent (PongooDev/CoreV2#395, events/stormdestruction.js) is the events config's share of matches
 // (0 to 100) that get 5.40's Storm Destruction: the gameserver rolls each match against it once, while the build's
 // Athena.bMegaStormEnabled (the hotfix's switch) is on, and turns the switch off for a match that doesn't get it.
+// resultsOnce: this backend counts a player's match once however often its report (recordresults, with its matchId) comes, so
+// the server may send one again whose answer it didn't get.
 // Only the DedicatedServer client (CoreV2's requests) or a gameserver account hosting a session may ask.
 const maxAccountIds = 200;
 
@@ -109,7 +111,8 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
         : null,
       botsMode: mode === null ? null : { id: mode, enabled: event ? true : !noBotsInCustomMatch(current.bots, customKey) && botsInMode(current.bots, mode) },
       stormDestructionPercent: stormDestructionPercent(current.events),
-      takenBotNames: takenBotNames(accounts, req.body?.botNames)
+      takenBotNames: takenBotNames(accounts, req.body?.botNames),
+      resultsOnce: true
     });
   });
 

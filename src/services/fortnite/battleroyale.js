@@ -71,7 +71,8 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   They go to profile0, the balance the game shows, as Currency:mtxgiveaway, the way the admin panel's and the llamas'
 //   V-Bucks do. A result pays once per match: the report's matchId (CoreV2's, one id for the whole match) is kept in the player's profile0 with the V-Bucks it paid
 //   (coreBattleRoyaleRewards, Core's, never sent to the client), so a report sent again pays nothing; a report without
-//   one pays nothing either, as there is no telling it from a replay.
+//   one pays nothing either, as there is no telling it from a replay. The whole result counts once per player and matchId too
+//   (stats/store.js countedMatch): a report sent again gives nothing and is answered as the first was.
 // The gameserver's own login records the players on a session it hosts, the DedicatedServer client (CoreV2) anyone's;
 // other players are skipped, so a player's own token can't award itself wins. recordwin answers 204 whatever it kept.
 
@@ -96,7 +97,7 @@ const resultsBody = (req, res, next) => (isDedicatedServerToken(req.session) ? r
 // How long a paid match is remembered. CoreV2 reports a player once a match, when their team is out or has won; a
 // replay of a report weeks later isn't something a gameserver does.
 const rewardedMatchMs = 30 * 24 * 60 * 60 * 1000;
-const matchIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
+const matchIdPattern = /^(?!0+$)[A-Za-z0-9_-]{1,64}$/;
 
 // The kills a result's challenges count: the player bots among them (CoreV2 #233's botKills) are left out when the admin
 // panel's "bot eliminations count for quests" is off (settings.bots.eliminationsCountForQuests); stats, XP and V-Bucks
@@ -308,6 +309,14 @@ export function battleRoyaleRoutes(context) {
         if (session.hasProfile("athena")) answered.push({ ...nothingGained(result.accountId), profileRevision: session.revision("athena") });
         continue;
       }
+      // A gameserver that got no answer (this backend stopped, or took too long) sends its report again: a player's match counts
+      // once, and is answered as it was. A report without a match id (an older CoreV2) can't be told from the next match's.
+      const counted = stats.countedMatch(result.accountId, matchId);
+      if (counted) {
+        log("Battle Royale", `${result.accountId}'s result in match ${matchId} was counted already: answered again, nothing given`);
+        if (counted.answer) answered.push(counted.answer);
+        continue;
+      }
       const win = countWins && place === 1;
       const bpMultiplier = currentBattlePassConfig()?.xpMultiplier ?? 1.0;
       const accoladeXp = count(result.accoladeXp, 10000000);
@@ -383,7 +392,9 @@ export function battleRoyaleRoutes(context) {
         // Its stats still count, as they did before the rewards.
         stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
         session.commit();
-        if (answer) answered.push({ ...answer, profileRevision: session.revision("athena") });
+        const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
+        if (told) answered.push(told);
+        stats.rememberMatch(result.accountId, matchId, told);
         continue;
       }
       const vbucks = payMatchVbucks(session, rewards, matchId, playlistId, { place, kills });
@@ -437,7 +448,9 @@ export function battleRoyaleRoutes(context) {
       // can answer them as the end-of-match screen's FirstWin items (#373).
       stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
       session.commit();
-      if (answer) answered.push({ ...answer, profileRevision: session.revision("athena") });
+      const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
+      if (told) answered.push(told);
+      stats.rememberMatch(result.accountId, matchId, told);
       notifyProfiles(context, session);
     }
     res.json({ results: answered });

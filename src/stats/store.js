@@ -80,6 +80,9 @@ export function estimatedScore(playlistId, counts) {
   return Math.floor((counts.secondsplayed ?? 0) / 60) * 5 + (counts.kills ?? 0) * 50 + wins * 300 + inFirst * 100 + inSecond * 50;
 }
 
+// How long a counted match is remembered (rememberMatch): a gameserver sends a report again for some minutes at most.
+const rememberedMatchMs = 24 * 60 * 60 * 1000;
+
 export function createStatsStore(dataDir) {
   const cache = new Map();
   const file = (id) => path.join(dataDir, "accounts", id, "stats.json");
@@ -95,7 +98,7 @@ export function createStatsStore(dataDir) {
     if (!cache.has(id)) {
       const saved = fs.existsSync(file(id)) ? readJson(file(id)) : {};
       const stats = { playlists: saved.playlists ?? {}, days: saved.days ?? {}, seasons: saved.seasons ?? {}, ingested: saved.ingested ?? {},
-        ...(saved.mmr ? { mmr: saved.mmr } : {}) };
+        ...(saved.mmr ? { mmr: saved.mmr } : {}), ...(saved.matches && typeof saved.matches === "object" ? { matches: saved.matches } : {}) };
       withScores(stats.playlists);
       for (const byPlaylist of Object.values(stats.days)) withScores(byPlaylist);
       cache.set(id, stats);
@@ -238,6 +241,20 @@ export function createStatsStore(dataDir) {
       stats.mmr = { rating, matches: (stats.mmr?.matches ?? 0) + 1, lastmodified: Math.floor(now.getTime() / 1000) };
       writeJson(file(accountId), stats);
       return rating;
+    },
+
+    // What the account's report of a match was answered ({answer}, null for a player given nothing), once it was counted;
+    // undefined for a match that wasn't. A match is the gameserver's own id for it: one session plays several.
+    countedMatch(accountId, matchId) {
+      const matches = matchId ? load(accountId).matches : null;
+      return matches && Object.hasOwn(matches, matchId) ? { answer: matches[matchId].answer ?? null } : undefined;
+    },
+    rememberMatch(accountId, matchId, answer, now = new Date()) {
+      if (!matchId) return;
+      const stats = load(accountId);
+      stats.matches = { ...Object.fromEntries(Object.entries(stats.matches ?? {}).filter(([, { at }]) => now.getTime() - Date.parse(at) < rememberedMatchMs)),
+        [matchId]: { at: now.toISOString(), answer } };
+      writeJson(file(accountId), stats);
     },
 
     // A stat of a playlist in a window (and a season, when one is given), 0 when none was recorded.
