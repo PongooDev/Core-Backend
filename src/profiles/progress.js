@@ -7,6 +7,7 @@ import { getCharacter, getItem } from "../gamedata/items.js";
 import { getQuest, startingQuests } from "../gamedata/quests.js";
 import { isMtxSwap, swapCurrencyOf } from "./founders.js";
 import { consumedInto } from "./friendcodes.js";
+import { giveTeamPerks } from "./heroloadouts.js";
 import { grantItem } from "./items.js";
 import { expandStormShield } from "./outposts.js";
 import { grantQuest, isDone, questIdOf } from "./quests.js";
@@ -152,6 +153,8 @@ export function grant(session, templateId, quantity, options = {}) {
     }
   }
   if (granted.some((entry) => entry.profileId === "profile0" && typeOf(entry.templateId) !== "quest")) refreshHeldItems(session);
+  // From 8.00 some heroes come with a team perk (profiles/heroloadouts.js).
+  if (granted.some((entry) => typeOf(entry.templateId) === "hero")) giveTeamPerks(session);
   return granted;
 }
 

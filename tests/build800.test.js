@@ -10,10 +10,15 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { hasLtm, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
+import { getItem } from "../src/gamedata/items.js";
+import { getQuest, questIds } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
 import { trackChanges } from "../src/profiles/changes.js";
 import { defaultStats } from "../src/profiles/defaults.js";
+import { assignTeamPerkToLoadout, heroLoadoutsNeedSetUp } from "../src/profiles/heroloadouts.js";
+import { grant } from "../src/profiles/progress.js";
+import { settleQuestLine } from "../src/profiles/questline.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -408,6 +413,105 @@ test("8.00's Hero Loadout: the loadouts quests claimed before 8.00 name; 7.40 ge
     } finally {
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
+  }
+});
+
+test("8.00's team perks: Storm Shield Defense 4's four, those the heroes bring, each once; 7.40 gets none", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-800-"));
+  const v1300 = "13649278";
+  const held = (profile, prefix) => Object.values(profile.items).filter((item) => item.templateId.toLowerCase().startsWith(prefix));
+  const perksOf = (profile) => held(profile, "teamperk:").map((item) => item.templateId.toLowerCase().slice("teamperk:tpid_".length)).sort();
+  try {
+    const store = createProfileStore(dir);
+    const load = (build, run = () => {}) => inBuild(build, () => {
+      const session = openSession(store, "perks");
+      session.profile("profile0");
+      run(session);
+      session.commit();
+      return structuredClone(session.profile("profile0").profile);
+    });
+    // Claimed while the data had no team perks, and a hero from before 8.00.
+    const before = load(v740, (session) => {
+      const tracker = session.profile("profile0");
+      tracker.addItem("claimed-ssd4", { templateId: "Quest:outpostquest_t1_l4", attributes: { quest_state: "Claimed" }, quantity: 1 });
+      grant(session, "Hero:hid_commando_myth02_sr_t01", 1);
+    });
+    assert.deepEqual(perksOf(before), []);
+    const caughtUp = ["dimmak", "keepout", "longarmofthelaw", "preemptivestrike", "recycling"];
+    assert.deepEqual(perksOf(load(v800)), caughtUp);
+    assert.deepEqual(perksOf(load(v800)), caughtUp, "once");
+    assert.ok(held(load(v800), "teamperk:").every((item) => item.templateId.startsWith("TeamPerk:")));
+
+    // A hero got on the build brings its perk in the same command, whatever its tier; a second one brings nothing.
+    const withHeroes = load(v800, (session) => {
+      grant(session, "Hero:hid_ninja_swordmaster_sr_t01", 1);
+      grant(session, "Hero:hid_ninja_swordmaster_sr_t03", 1);
+      grant(session, "Hero:hid_commando_sony_sr_t01", 1);
+    });
+    assert.deepEqual(perksOf(withHeroes), [...caughtUp, "onetwopunch"].sort());
+    assert.equal(held(withHeroes, "quest:teamperkquest_onetwopunch")[0].attributes.quest_state, "Claimed");
+
+    // Blakebeard's perk is a quest to play; the Dino heroes share one perk.
+    const later = load(v1300, (session) => {
+      grant(session, "Hero:hid_constructor_025_progressivepirateconstructor_sr_t01", 1);
+      grant(session, "Hero:hid_ninja_029_dinoninja_sr_t01", 1);
+      grant(session, "Hero:hid_commando_029_dinosoldier_sr_t01", 1);
+    });
+    assert.deepEqual(perksOf(later), [...caughtUp, "blastfromthepast", "onetwopunch"].sort());
+    assert.equal(held(later, "quest:heroquest_blakebeard_blakebeardsstash")[0].attributes.quest_state, "Active");
+    // Nothing stays due, or every login would set up and save again.
+    assert.equal(inBuild(v1300, () => heroLoadoutsNeedSetUp(later)), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+test("a loadout whose commander is gone keeps its team perk as it gets another, on 8.00 and 13.00", () => {
+  for (const build of [v800, "13649278"]) {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-800-"));
+    try {
+      const store = createProfileStore(dir);
+      const load = (run = () => {}) => inBuild(build, () => {
+        const session = openSession(store, "both");
+        run(session.profile("profile0"), session);
+        session.commit();
+        return structuredClone(session.profile("profile0").profile);
+      });
+      const perksOf = (profile) => Object.entries(profile.items).filter(([, item]) => item.templateId.startsWith("TeamPerk:"));
+      load((tracker, session) => {
+        tracker.addItem("claimed-ssd4", { templateId: "Quest:outpostquest_t1_l4", attributes: { quest_state: "Claimed" }, quantity: 1 });
+        // The quest login gives the claimed quest's team perk slot.
+        settleQuestLine(session);
+      });
+      const before = load();
+      const loadoutId = before.stats.attributes.selected_hero_loadout;
+      const [perkId] = perksOf(before)[0];
+      load((tracker) => {
+        assignTeamPerkToLoadout(tracker, { teamPerkId: perkId, loadoutId });
+        const { crew_members: crew } = tracker.profile.items[loadoutId].attributes;
+        tracker.setItemAttribute(loadoutId, "crew_members", { ...crew, commanderslot: "gone" });
+      });
+      const after = load();
+      const { crew_members: crew, team_perk: teamPerk } = after.items[loadoutId].attributes;
+      assert.match(after.items[crew.commanderslot]?.templateId ?? "", /^Hero:/, build);
+      assert.equal(teamPerk, perkId, build);
+      assert.deepEqual(perksOf(after).map(([id]) => id).sort(), perksOf(before).map(([id]) => id).sort(), build);
+      assert.equal(new Set(perksOf(after).map(([, item]) => item.templateId)).size, perksOf(after).length, `${build}: each once`);
+      assert.deepEqual(load().items, after.items, `${build}: a further load changes nothing`);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
+  }
+});
+
+test("the team perks quests reward are in the build's data", () => {
+  for (const build of [v800, "13649278", "13884634"]) {
+    inBuild(build, () => {
+      const perks = questIds().flatMap((id) => [...(getQuest(id).rewards ?? []), ...(getQuest(id).hiddenRewards ?? [])])
+        .map(({ templateId }) => templateId).filter((templateId) => templateId.startsWith("TeamPerk:"));
+      assert.ok(perks.length > 20, build);
+      for (const perk of perks) assert.equal(getItem(perk)?.class, "FortTeamPerkItemDefinition", `${build} ${perk}`);
+    });
   }
 });
 

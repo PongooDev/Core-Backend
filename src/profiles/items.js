@@ -182,10 +182,10 @@ export const lootEntry = ({ templateId, itemId, profileId, quantity }) => ({
   itemType: templateId, itemGuid: itemId, itemProfile: wireItemProfile(profileId, templateId), quantity
 });
 
-// A skill tree node or a banner is owned or not: the template id the account holds one under, or undefined for any
-// other template.
+// A skill tree node, a team perk (8.00's TPID_ assets, bAllowMultipleStacks false) or a banner is owned or not: the
+// template id the account holds one under, or undefined for any other template.
 function ownedOnceTemplate(templateId) {
-  return bannerTemplateId(templateId) ?? (templateId.split(":")[0].toLowerCase() === "homebasenode" ? templateId : undefined);
+  return bannerTemplateId(templateId) ?? (["homebasenode", "teamperk"].includes(templateId.split(":")[0].toLowerCase()) ? templateId : undefined);
 }
 
 // A HomebaseNode template whose node has more than one level (only 6.30's data has levels), as {templateId, levels}.

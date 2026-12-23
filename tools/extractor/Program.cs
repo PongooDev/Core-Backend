@@ -2515,6 +2515,8 @@ static class ItemClasses
         // Save the World hero loadouts (CampaignHeroLoadout:, Items/Loadouts).
         ["FortStatItemDefinition"] = "FortAccountItemDefinition",
         ["FortCampaignHeroLoadoutItemDefinition"] = "FortAccountItemDefinition",
+        // 8.00's (CL 5203069) team perks (TeamPerk:tpid_..., Abilities/Player/Perks/Leader).
+        ["FortTeamPerkItemDefinition"] = "FortAccountItemDefinition",
         ["FortPersistentResourceItemDefinition"] = "FortAccountItemDefinition",
         ["FortQuestItemDefinition"] = "FortAccountItemDefinition",
         ["FortQuotaItemDefinition"] = "FortAccountItemDefinition",

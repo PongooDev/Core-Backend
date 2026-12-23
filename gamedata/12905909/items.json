@@ -111000,6 +111000,222 @@
     "rarity": "Ordinary",
     "tier": "No_Tier"
   },
+  "TeamPerk:tpid_bioenergysource": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Bio-Energy Source",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_blakebeardsstash": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Blakebeard's Stash",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_blastfromthepast": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Blast from the Past",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_boombase": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "BOOM-B.A.S.E.",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_coolcustomer": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Cool Customer",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_dangerdanger": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Z.A.P.",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_dimmak": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Dim Mak",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_endlessshadow": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Endless Shadow",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_holidaycheer": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Happy Holidays",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_huntersinstinct": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Hunter's Instinct",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_keepout": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Keep Out!!!",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_kineticoverdrive": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Kinetic Overdrive",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_longarmofthelaw": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Long Arm of the Law",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_nevertellmetheodds": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Underdog",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_onetwopunch": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "One-Two Punch",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_phaseblaster": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Phase Blaster",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_preemptivestrike": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Preemptive Strike",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_recycling": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Recycling",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_roundtrip": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Round Trip",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_shakeitoff": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Shake It Off",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_shiftinggears": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Shifting Gears",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_slowyourroll": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Slow Your Roll",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_soaringmantis": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Soaring Mantis",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_superchargedtraps": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Supercharged Traps",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_totallygnarly": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Totally Rockin' Out",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_trickandtreat": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Trick and Treat",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
+  "TeamPerk:tpid_violentinspiration": {
+    "class": "FortTeamPerkItemDefinition",
+    "maxStackSize": 1,
+    "name": "Hot Swap",
+    "profile": "profile",
+    "rarity": "Ordinary",
+    "tier": "No_Tier"
+  },
   "Token:14daysoffortnite_small_giftbox": {
     "class": "FortTokenType",
     "maxStackSize": 1,

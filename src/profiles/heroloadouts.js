@@ -5,8 +5,8 @@ import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { log } from "../log.js";
 import { ownsNode } from "./homebase.js";
-import { grant } from "./progress.js";
-import { questIdOf } from "./quests.js";
+import { claimQuest, completeQuest, grant } from "./progress.js";
+import { findQuestItem, grantQuest, questIdOf } from "./quests.js";
 import { inOverflow } from "./vault.js";
 
 // 8.00's (CL-5203069, Content Update v8.00) Hero Loadout: Save the World's Command screen shows the active loadout's
@@ -92,8 +92,85 @@ function questLoadouts(profile) {
 const wantedLoadouts = (profile) => 1 + questLoadouts(profile);
 const selected = (profile) => profile.stats.attributes.selected_hero_loadout;
 
+// The team perks (TeamPerk:tpid_..., FortTeamPerkItemDefinition) an account can put in its loadouts' team perk slot:
+// - Stonewood's Storm Shield Defense 4 (OutpostQuest_T1_L4) gives the slot and four perks as hidden rewards;
+// - each other perk is the reward of a quest of its own, TeamPerkQuest_<perk> (type Optional, no objectives), which
+//   nothing in the data gives: Epic's service gave it with a hero. Blakebeard's is HeroQuest_Blakebeard_BlakebeardsStash,
+//   which has to be played.
+// 🟡 Which hero brings which is not in the data. The pairs are a player guide's (earlygame.com, "Team Perks In Fortnite:
+// Save The World"; its four Storm Shield Defense perks are the data's), checked against 13.00's TPID_ and HGD_ assets:
+// - [data]: the perk's own conditions, or the quest's name, single out these heroes;
+// - [fits]: the hero has the class, ability or Keyword the perk asks for, as other heroes do;
+// - [guide]: the perk asks for nothing that could tell;
+// - [against]: the hero lacks what the perk asks for.
+const teamPerkHeroes = {
+  teamperkquest_bioenergysource: ["ninja_023"], // [guide]
+  teamperkquest_blastfromthepast: ["commando_029_dinosoldier", "constructor_027_dinoconstructor", "ninja_029_dinoninja", "outlander_027_dinooutlander"], // [data]: the only four with Keyword.Dino
+  teamperkquest_boombase: ["constructor_myth02"], // [fits]: Keyword.SteelWool, a Constructor
+  teamperkquest_coolcustomer: ["commando_grenademaster"], // [fits]: a Soldier
+  teamperkquest_dangerdanger: ["outlander_028_retroscifistoryoutlander"], // [inferred, not in the guide]: of the five with Keyword.RetroSciFi the story's own hero, as Dennis Jr. is of his
+  teamperkquest_endlessshadow: ["ninja_myth03"], // [fits]: a Ninja
+  teamperkquest_holidaycheer: ["commando_034_toytinkerer", "constructor_032_toyconstructor", "ninja_034_toymonkey", "outlander_032_toyoutlander"], // [guide]; the only four with Keyword.WinterFest, which the perk doesn't ask for
+  teamperkquest_huntersinstinct: ["ninja_019"], // [guide]
+  teamperkquest_kineticoverdrive: ["constructor_018"], // [fits]: a Constructor
+  teamperkquest_nevertellmetheodds: ["commando_myth03"], // [guide]
+  teamperkquest_onetwopunch: ["ninja_swordmaster"], // [guide]
+  teamperkquest_phaseblaster: ["outlander_myth03"], // [fits]: an Outlander
+  teamperkquest_preemptivestrike: ["commando_myth02"], // [guide]
+  teamperkquest_roundtrip: ["ninja_myth02"], // [fits]: a Ninja with Throwing Stars
+  teamperkquest_shakeitoff: ["outlander_022"], // [guide]
+  teamperkquest_shiftinggears: ["outlander_zonefragment"], // [fits]: an Outlander with Phase Shift
+  teamperkquest_slowyourroll: ["outlander_myth02"], // [guide]
+  teamperkquest_soaringmantis: ["commando_014_wukong"], // [against]: a Soldier, the perk asks for Ninjas
+  teamperkquest_superchargedtraps: ["constructor_basebig"], // [fits]: a Constructor
+  teamperkquest_totallygnarly: ["constructor_029_radstoryconstructor"], // [fits]: Keyword.TotallyRad
+  teamperkquest_trickandtreat: ["commando_032_halloweensoldier", "commando_033_halloweenquestsoldier", "constructor_031_halloweenconstructor", "ninja_033_halloweenninja", "outlander_031_halloweenoutlander"], // [data]: the five hero perks its commander condition names
+  teamperkquest_violentinspiration: ["commando_018"], // [guide]
+  heroquest_blakebeard_blakebeardsstash: ["constructor_025_progressivepirateconstructor"] // [data]: the quest's name
+};
+const teamPerkQuestOf = new Map(Object.entries(teamPerkHeroes).flatMap(([questId, heroes]) => heroes.map((hero) => [`hero:hid_${hero}`, questId])));
+// A hero's template without its rarity and tier: Hero:hid_ninja_023_sr_t01 is hero:hid_ninja_023.
+const heroOf = (templateId) => templateId.toLowerCase().replace(/_(uc|vr|sr|r|c)_t\d+$/, "");
+
+// What the account is due and doesn't have: the quests its heroes give, and the perks of quests it claimed while Core's
+// data had no team perks.
+function teamPerksDue(profile) {
+  const held = new Set();
+  const quests = new Set();
+  const perks = new Map();
+  for (const item of Object.values(profile.items)) {
+    const templateId = item.templateId.toLowerCase();
+    if (templateId.startsWith("teamperk:")) held.add(templateId);
+    const questId = teamPerkQuestOf.get(heroOf(templateId));
+    if (questId && getQuest(questId)) quests.add(questId);
+    if (item.attributes?.quest_state !== "Claimed") continue;
+    const quest = getQuest(questIdOf(item) ?? "");
+    for (const reward of [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? [])]) {
+      if (/^teamperk:/i.test(reward.templateId) && getItem(reward.templateId)) perks.set(reward.templateId.toLowerCase(), reward.templateId);
+    }
+  }
+  return { quests: [...quests].filter((questId) => !findQuestItem(profile, questId)), perks: [...perks].filter(([key]) => !held.has(key)).map(([, perk]) => perk) };
+}
+
+// 🟡 A perk's quest has nothing to do, so it is claimed as it is given: the perk is there with the hero, without a reward screen.
+export function giveTeamPerks(session) {
+  if (!hasHeroLoadouts()) return;
+  const tracker = session.profile("profile0");
+  const { quests, perks } = teamPerksDue(tracker.profile);
+  for (const perk of perks) grant(session, perk, 1);
+  for (const questId of quests) {
+    const itemId = grantQuest(tracker, questId);
+    if (!itemId || getQuest(questId).objectives.length) continue;
+    completeQuest(session, itemId);
+    if (tracker.profile.items[itemId].attributes.quest_state !== "Claimed") claimQuest(session, itemId);
+  }
+  if (perks.length || quests.length) log("Profiles", `${session.accountId}: team perks ${[...perks, ...quests].join(", ")}`);
+}
+
 export function heroLoadoutsNeedSetUp(profile) {
   if (!hasHeroLoadouts()) return false;
+  const due = teamPerksDue(profile);
+  if (due.quests.length || due.perks.length) return true;
   const held = loadouts(profile);
   return !(profile.coreMigrations ?? []).includes(migration) || held.length < wantedLoadouts(profile)
     || !held.some(([itemId]) => itemId === selected(profile)) || held.some(([, item]) => goneHeroes(profile, item).length > 0);
@@ -135,6 +212,7 @@ export function setUpHeroLoadouts(session) {
   const first = !(profile.coreMigrations ?? []).includes(migration) && !loadouts(profile).length;
   const missing = wantedLoadouts(profile) - loadouts(profile).length;
   if (missing > 0) grant(session, loadoutTemplateId, missing);
+  giveTeamPerks(session);
   refillLoadouts(tracker);
   const held = loadouts(profile);
   if (first && held.length) {
