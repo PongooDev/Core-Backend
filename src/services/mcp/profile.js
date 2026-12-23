@@ -135,6 +135,7 @@ function runCommand(commands, context, {
 
     if (ownClient) noteClientBuild(req.params.accountId, currentBuild());
     const session = openSession(profiles, req.params.accountId);
+    session.worldHeldByServer = ownClient && Boolean(context.locks?.isHeld(req.params.accountId));
     // 3.5's campaign, common_core and common_public are kept in profile0 (profiles/common.js). To the commands a command
     // on campaign is profile0's, by which they tell Save the World's profile; common_core and common_public keep their
     // own ids.

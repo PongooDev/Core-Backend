@@ -116,12 +116,14 @@ const sameTemplate = (item, templateId) => item.templateId.toLowerCase() === tem
 // of at most MaxStackSize. Returns [itemId, amount] per stack that grew or was made.
 // New stacks stop at the world inventory's 512-stack cap (profiles/vault.js); what is left isn't granted. New stacks that
 // don't fit the backpack go to its overflow.
+// What the player's client is granted while a gameserver holds the backpack goes to new stacks only: the server doesn't
+// know of it, and a stack it empties is removed whole (services/mcp/commands/server.js applyChanges).
 function grantWorldStacks(session, tracker, templateId, quantity, limit, info, options) {
   const changed = [];
   const added = [];
   let remaining = quantity;
   for (const [itemId, item] of Object.entries(tracker.profile.items)) {
-    if (remaining <= 0) break;
+    if (remaining <= 0 || session.worldHeldByServer) break;
     if (!sameTemplate(item, templateId) || item.quantity >= limit) continue;
     const amount = Math.min(remaining, limit - item.quantity);
     tracker.setQuantity(itemId, item.quantity + amount);

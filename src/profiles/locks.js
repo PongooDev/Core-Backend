@@ -35,6 +35,11 @@ export function createProfileLocks() {
       if (held.expires >= Date.now() || held.server === server) held.expires = Date.now() + held.timeoutSeconds * 1000;
     },
 
+    // Whether a gameserver holds the account's world profiles now.
+    isHeld(accountId) {
+      return (locks.get(accountId)?.expires ?? 0) >= Date.now();
+    },
+
     // The lockExpiration a response to this server for this profile carries, or undefined when it doesn't hold the lock.
     expiration(accountId, profileId, server) {
       const held = locks.get(accountId);

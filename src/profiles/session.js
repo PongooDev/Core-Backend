@@ -52,6 +52,10 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
     // Notifications a grant has for the account's own client, sent with this command's response (13.30's venture levels).
     notices: [],
 
+    // Whether a gameserver holds the account's world profiles while its own client sends this command
+    // (services/mcp/profile.js): its grants then leave the held stacks alone (profiles/items.js grantWorldStacks).
+    worldHeldByServer: false,
+
     // The host's profile settings (profiles/store.js).
     settings: profiles.settings ?? {},
 

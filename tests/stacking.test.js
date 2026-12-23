@@ -5,6 +5,7 @@ import path from "node:path";
 import { getItem } from "../src/gamedata/items.js";
 import { trackChanges } from "../src/profiles/changes.js";
 import { grantItem } from "../src/profiles/items.js";
+import { createProfileLocks } from "../src/profiles/locks.js";
 import { dedicatedServerToken, get, post, startBackend, userLogin } from "./helpers.js";
 
 function memorySession() {
@@ -34,6 +35,26 @@ test("world items fill their stacks up to MaxStackSize, then start new ones", ()
 
   grantItem(session, "Weapon:wid_shotgun_standard_uc_ore_t01", 3);
   assert.deepEqual(stacks(session, "Weapon:wid_shotgun_standard_uc_ore_t01"), [1, 1, 1], "MaxStackSize 1: an item each");
+});
+
+test("a grant while a gameserver holds the backpack leaves the held stacks alone", () => {
+  const session = memorySession();
+  grantItem(session, "Ingredient:ingredient_ore_copper", 40);
+  session.worldHeldByServer = true;
+  grantItem(session, "Ingredient:ingredient_ore_copper", 10);
+  assert.deepEqual(stacks(session, "Ingredient:ingredient_ore_copper"), [40, 10]);
+  session.worldHeldByServer = false;
+  grantItem(session, "Ingredient:ingredient_ore_copper", 5);
+  assert.deepEqual(stacks(session, "Ingredient:ingredient_ore_copper"), [45, 10]);
+
+  const locks = createProfileLocks();
+  assert.equal(locks.isHeld("player"), false);
+  locks.lock("player", "server");
+  assert.equal(locks.isHeld("player"), true);
+  locks.unlock("player");
+  assert.equal(locks.isHeld("player"), false);
+  locks.lock("player", "server", -1);
+  assert.equal(locks.isHeld("player"), false, "ran out");
 });
 
 test("never-persisted world items are not granted into a profile", () => {
