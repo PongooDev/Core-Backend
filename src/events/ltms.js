@@ -899,8 +899,10 @@ const build1330 = 13884634;
 // 13.40 (CL-14113327, Update v13.40, 5 August 2020): its playlist dump has 13.30's 434, each with the same id and sizes, plus Tank
 // Battle again, Rags to Riches (Playlist_Titanium_*), Fishing Frenzy (Playlist_Polaris_Solo), Knockout: Shuffle and Air Raid
 // (Playlist_Mira*, Playlist_Antares*) and Tilted Taxis (GameFeatures/LTM/Nitrogen). "New summer LTMs continue this week with Gungame
-// and One Shot" (its notes, as the press gave them): Arsenal (Playlist_Gungame_Reverse) and One Shot. Not served: the rest, which they
-// don't name; Epic's post on Tilted Taxis is of 1 September 2020, after 13.40.
+// and One Shot" (its notes, as the press gave them): Arsenal (Playlist_Gungame_Reverse) and One Shot. The modes they don't name have no
+// recorded days, so no original window: a host's switch alone turns them on. playlistName is the asset's PlaylistName, not its file's
+// (Playlist_Mira is Playlist_Mira_Squads, Playlist_Antares Playlist_Antares_Squads). Not served: Rags to Riches, whose weapon upgrades
+// the build has no server code for, and Tilted Taxis, whose Epic post is of 1 September 2020, after 13.40.
 const build1340 = 14113327;
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 // 🟡 No source found has the second wave's days, their order, or which of a mode's team sizes ran (the sizes themselves are the
@@ -2334,6 +2336,18 @@ export const ltms = [
   { id: "arsenalSummerSplash", name: "Arsenal (Summer Splash)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1340, build1340], seasons: [13],
     original: summerSplash1340Window("2020-08-05", "2020-08-07"), playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "16 Teams × 1", description: "Each elimination swaps your weapon for the next, weaker one; the first through every weapon wins: the Summer Splash of Update v13.40 (Playlist_Gungame_Reverse, 13.40's, 16 players). Its days are Core's guess." },
+  { id: "knockoutShuffleSquads", name: "Knockout: Shuffle (Squads)", playlistId: 24532, playlistName: "Playlist_Mira_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira, 13.40's)." },
+  { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira_Duos, 13.40's)." },
+  { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares, 13.40's)." },
+  { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares_Duos, 13.40's)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

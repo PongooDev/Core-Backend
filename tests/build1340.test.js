@@ -4,11 +4,12 @@ import fs from "node:fs";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, versionOf } from "../src/builds/detect.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
-import { ltms } from "../src/events/ltms.js";
+import { ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaObjectiveStat, getAthenaQuest } from "../src/gamedata/athena.js";
 import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { brokenChallengeOf, challengeWeekCount, ownedStyleSchedule } from "../src/profiles/challenges.js";
+import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { findRealMoneyOffer } from "../src/store/currency.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
@@ -31,6 +32,26 @@ test("13.40 has 13.30's playlists and Tank Battle's Squads, and Arsenal in the S
   assert.deepEqual([arsenal.playlistName, arsenal.builds], ["Playlist_Gungame_Reverse", [14113327, 14113327]]);
   assert.equal(Boolean(arsenal.defaultOn), false);
   assert.equal(playlistTeamsOf(`${v1340}:0:NA:999`, v1340)?.maxTeamCount, 16);
+});
+
+// A mode of 13.40's own that only a host turns on: off without a switch and with Original dates on, listed and sized by its asset with it.
+const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize) => {
+  const ltm = ltms.find((entry) => entry.id === id);
+  assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, 14113327]], id);
+  const on = { matchmakingModes: { [id]: true } };
+  assert.deepEqual([ltmOn(id, v1340, { matchmakingModes: {} }), ltmOn(id, v1340, { ...on, ltmOriginalDates: true }), ltmOn(id, v1340, on)], [false, false, true], id);
+  assert.equal(ltmFrontEndPlaylists(v1340, on).find(({ name }) => name === playlistName)?.enabled, true, id);
+  for (const field of [playlistId, playlistName.toLowerCase()]) {
+    assert.deepEqual(playlistTeamsOf(`${v1340}:0:NA:${field}`, v1340), { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize }, `${id} ${field}`);
+  }
+};
+test("Knockout: Shuffle and Knockout: Air Raid are 13.40's, for a host to turn on, with Knockout's tile", () => {
+  for (const mode of [["knockoutShuffleSquads", "Playlist_Mira_Squads", 24532, 16, 4], ["knockoutShuffleDuos", "Playlist_Mira_Duos", 24533, 16, 2],
+    ["knockoutAirRaidSquads", "Playlist_Antares_Squads", 24537, 16, 4], ["knockoutAirRaidDuos", "Playlist_Antares_Duos", 24538, 16, 2]]) {
+    hostMode(...mode);
+    assert.match(epicPlaylistImageOf(mode[1], v1340), /12BR_Knockout_PlaylistTile/);
+    assert.equal(epicPlaylistImageOf(mode[1], v1330), null);
+  }
 });
 
 test("13.40's Battle Royale objectives carry their stats themselves, as 13.30's rows have them", () => {
