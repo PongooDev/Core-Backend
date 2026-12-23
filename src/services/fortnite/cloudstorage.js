@@ -16,7 +16,7 @@ import { textHotfixSection } from "./texthotfix.js";
 import { creativeInventoryTables } from "../../events/creativeinventory.js";
 import { fortnitemares2019Rows } from "../../events/fortnitemares2019.js";
 import { galileoLootRows } from "../../events/galileo2019.js";
-import { blackMondayLootRows } from "../../events/seasonx.js";
+import { blackMondayLootWeights } from "../../events/seasonx.js";
 import { meteorStrikeRows } from "../../events/meteorstrike.js";
 import { unvaultingRows } from "../../events/unvaulting.js";
 import { siphonRows } from "../../events/siphon.js";
@@ -351,6 +351,12 @@ const firstKeychainBuild = 4288479;
 const hotfixedKeysSection = (build, gameserver) => (gameserver && Number(build) >= firstKeychainBuild && keychain.length
   ? ["[HotfixedEncryptionKeys]", ...keychain.map((entry) => `+Keys="${entry.replace(":", ",")}"`), ""].join("\r\n")
   : "");
+// Loot weights by item, for a build whose loot table's row names aren't known (events/seasonx.js blackMondayLootWeights): Core's
+// gameserver reads this section beside the keys and sets the rows of the list that give the item. The engine's own hotfix leaves
+// it alone. Quoted, as the keys are.
+const hotfixedLootWeightsSection = (weights) => (weights.length
+  ? ["[HotfixedLootWeights]", ...weights.map(({ table, list, item, weight }) => `+Weights="${table};${list};${item};${weight}"`), ""].join("\r\n")
+  : "");
 // 5.10's (CL-4225813) and later builds' Vivox voice chat (vivox/service.js gameSection): FVivox::Connect (7.00 0x999130)
 // reads [Vivox] ServerUrl and Domain from the game ini each time it connects, so this file, merged at start-up, points
 // the game's own Vivox at Core's emulator. Nothing for older builds (their URL is in the exe) or while the admin panel's
@@ -379,8 +385,9 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
-      ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build), ...blackMondayLootRows(build),
+      ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build),
       ...livingWorldRows(build)], build)
+    + hotfixedLootWeightsSection(gameserver ? blackMondayLootWeights(build) : [])
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).
   // The regions' QoS ping servers, the admin panel's (matchmaking/qos.js, Core-Backend #123): what the client's Auto

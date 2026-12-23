@@ -16,7 +16,7 @@ import { eventDaysOf } from "../src/events/fourteendays.js";
 import { hitTheRoadEventQuests } from "../src/events/hittheroad.js";
 import { hasLtm, isHeldLtm } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
-import { blackMonday1031States, blackMondayLootRows, mystery1030States, pandora1020States, riftZonesStates, urgentMissionsStates } from "../src/events/seasonx.js";
+import { blackMonday1031States, blackMondayLootWeights, mystery1030States, pandora1020States, riftZonesStates, urgentMissionsStates } from "../src/events/seasonx.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin } from "../src/profiles/athena.js";
@@ -110,11 +110,11 @@ test("10.31's Welcome to Gotham City Challenges: from 21 to 30 September, given 
   });
   // The Batman Grapnel Gun and the Explosive Batarang are in the loot on the same days (CoreV2 #1209).
   withConfig(seasonX, () => {
-    const rows = (iso, build = v1031) => blackMondayLootRows(build, at(iso)).map(({ row, column, value }) => [row, column, value]);
+    const rows = (iso, build = v1031) => blackMondayLootWeights(build, at(iso)).map(({ list, item, weight }) => [list, item, weight]);
     assert.deepEqual(rows("2019-09-20T12:00:00Z"), []);
     for (const build of [v1031, "9380822"]) {
-      assert.deepEqual(rows("2019-09-21T12:00:00Z", build), ["AthenaConsumables.41", "AthenaConsumables.45", "AthenaHighConsumables.51",
-        "AthenaHighConsumables.55", "AthenaSupplyDropConsumables.39", "AthenaSupplyDropConsumables.41"].map((row) => [`WorldList.${row}`, "Weight", 0.3]));
+      assert.deepEqual(rows("2019-09-21T12:00:00Z", build), ["AthenaConsumables", "AthenaHighConsumables", "AthenaSupplyDropConsumables"]
+        .flatMap((list) => ["BadgerBangs", "BadgerGrape"].map((item) => [`WorldList.${list}`, item, 0.3])));
     }
     assert.deepEqual(rows("2019-10-01T12:00:00Z"), []);
     for (const build of [v1030, "9603448"]) assert.deepEqual(rows("2019-09-21T12:00:00Z", build), []);
@@ -166,14 +166,19 @@ test("10.31's Gotham City by its flag's switch: the lobby, the shop, the challen
   try {
     const admin = (urlPath, body) => (body ? post(backend.port, `/admin/api${urlPath}`, undefined, body) : get(backend.port, `/admin/api${urlPath}`));
     const player = await userLogin(backend.port, "Gotham1031");
-    const ask = async (path, build = "10.31-CL-8723043") => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path,
-      headers: { "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-${build}`, Authorization: `bearer ${player.token}` } })).body;
+    const ask = async (path, build = "10.31-CL-8723043", token = player.token) => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path,
+      headers: { "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-${build}`, Authorization: `bearer ${token}` } })).body;
     const stages = async (build) => (await ask("/content/api/pages/fortnite-game", build)).dynamicbackgrounds.backgrounds.backgrounds.map(({ stage }) => stage);
     const served = async () => (await ask("/fortnite/api/calendar/v1/timeline")).channels["client-events"].states[0].activeEvents
       .some(({ eventType }) => eventType === lteBlackMonday);
-    // The gameserver's DefaultGame.ini.
-    const loot = async () => String(await ask("/fortnite/api/cloudstorage/system/DefaultGame.ini"))
-      .includes("+DataTable=/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client;RowUpdate;WorldList.AthenaHighConsumables.55;Weight;0.3");
+    // The gameserver's DefaultGame.ini; a player's never has the section.
+    const server = await userLogin(backend.port, "CoreServer1031");
+    const gameIni = async (token) => String(await ask("/fortnite/api/cloudstorage/system/DefaultGame.ini", undefined, token));
+    const loot = async () => {
+      assert.ok(!(await gameIni()).includes("HotfixedLootWeights"));
+      return (await gameIni(server.token)).includes("[HotfixedLootWeights]\r\n"
+        + "+Weights=\"/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client;WorldList.AthenaConsumables;BadgerBangs;0.3\"\r\n");
+    };
     const tone = async () => (await admin("/events/overview")).body.schedules.find(({ id }) => id === "blackMonday1031").state.tone;
     const flag = (state) => admin("/events/flags", { flag: lteBlackMonday, state });
     const day = 24 * 60 * 60 * 1000;

@@ -258,21 +258,21 @@ export const blackMonday1031FlagsNow = (now = new Date(), changelist = currentBu
 
 // The Batman Grapnel Gun and Explosive Batarang in the loot while those challenges run (PongooDev/CoreV2#1209). Update v10.31
 // (18 September 2019) has them in floor loot, chests, supply drops and llamas, for an event that began on the 21st, so a hotfix
-// is taken to have set them. 🟡 The rows are 13.00's (WID_Athena_BadgerBangsNew's and WID_Badger_Grape_VR's in
-// AthenaLootPackages_Client's floor, chest and supply drop lists, all at weight 0): 10.31's and 10.40's own tables weren't read.
-// The lists only grow at their ends (11.10's Harpoon Gun rows, events/fortnitemares2019.js, are still 13.00's), and a row a table
-// hasn't got is left out by the game with a log line. 🟡 Epic's weights aren't kept anywhere: these are the Harpoon Gun's in the
-// same lists. 13.00 has no llama row for them, and the notes don't name its vending machine rows.
+// is taken to have set them. Epic's names the rows, but 10.31's and 10.40's tables weren't read, and 13.00's row numbers (.41/.45,
+// .51/.55, .39/.41), served first, were reported not to bring them in. So the gameserver gets each list and item, and Core finds the row by
+// its item in the build's own table (UFortHotfixManager, [HotfixedLootWeights], services/fortnite/cloudstorage.js). The item is a
+// part of its definition's name without underscores (13.00's WID_Athena_BadgerBangsNew and WID_Badger_Grape_VR). 🟡 Epic's weights
+// aren't kept anywhere: this is 11.20's Harpoon Gun's in the same lists. 13.00 has no llama row for them.
 const lootPackages = "/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client";
-const batmanItemRows = ["AthenaConsumables.41", "AthenaConsumables.45", "AthenaHighConsumables.51", "AthenaHighConsumables.55",
-  "AthenaSupplyDropConsumables.39", "AthenaSupplyDropConsumables.41"];
+const batmanItemLists = ["AthenaConsumables", "AthenaHighConsumables", "AthenaSupplyDropConsumables"];
+const batmanItems = ["BadgerBangs", "BadgerGrape"];
 const batmanItemWeight = 0.3;
-export function blackMondayLootRows(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
+export function blackMondayLootWeights(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
   if (!onBuild(season4Flag(lteBlackMonday), changelist)) return [];
   // By the schedule, or the flag's switch or the Custom event mode's list, as the lobby's backgrounds (services/content/pages.js).
   const served = [...blackMonday1031FlagsNow(now, changelist, config), ...activeEventFlags(changelist)]
     .some((flag) => flag.toLowerCase() === lteBlackMonday.toLowerCase());
-  return served ? batmanItemRows.map((row) => ({ table: lootPackages, row: `WorldList.${row}`, column: "Weight", value: batmanItemWeight, dataTable: true }))
+  return served ? batmanItemLists.flatMap((list) => batmanItems.map((item) => ({ table: lootPackages, list: `WorldList.${list}`, item, weight: batmanItemWeight })))
     : [];
 }
 
