@@ -13,7 +13,9 @@ function decode(text) {
   });
 }
 
-export const escapeText = (text) => String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+// The characters XML 1.0 has no form for, left out of text.
+const notXml = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g;
+export const escapeText = (text) => String(text).replace(notXml, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const escapeAttr = (text) => escapeText(text).replace(/"/g, "&quot;");
 
 export class Element {

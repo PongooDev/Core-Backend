@@ -272,6 +272,18 @@ test("a replaced connection's close leaves the room seat its account's new login
   }
 });
 
+test("text is limited to the characters XML has", async () => {
+  const xmpp = await startXmpp();
+  try {
+    const alice = await xmpp.login("alice");
+    const bob = await xmpp.login("bob");
+    alice.client.send(`<message to="bob@${domain}" type="chat"><body>a&#x8;b\u0001c&#10;\u00e9\ud83d\ude00</body></message>`);
+    assert.equal((await bob.client.next((stanza) => stanza.name === "message")).child("body").text(), "abc\n\u00e9\ud83d\ude00");
+  } finally {
+    xmpp.close();
+  }
+});
+
 test("party rooms: the first joiner owns the room, everyone sees who's in and gets the group chat", async () => {
   const xmpp = await startXmpp();
   const room = `Party-0123@muc.${domain}`;
