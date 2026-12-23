@@ -902,8 +902,8 @@ const build1330 = 13884634;
 // and One Shot" (its notes, as the press gave them): Arsenal (Playlist_Gungame_Reverse) and One Shot. The modes they don't name have no
 // recorded days, so no original window: a host's switch alone turns them on. playlistName is the asset's PlaylistName, not its file's
 // (Playlist_Mira is Playlist_Mira_Squads, Playlist_Antares Playlist_Antares_Squads). Rags to Riches'
-// weapon upgrades need a server with CoreV2 5841dc96: the build has no server code for them. Not served: Tilted Taxis, whose Epic post is
-// of 1 September 2020, after 13.40.
+// weapon upgrades need a server with CoreV2 5841dc96: the build has no server code for them. Tilted Taxis (Epic's post is of 1 September 2020,
+// after 13.40) is "Buckle Up!" in 13.40's data; its sizes here are the build's own four playlists' for play, not the "[PH]" copies'.
 const build1340 = 14113327;
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 // 🟡 No source found has the second wave's days, their order, or which of a mode's team sizes ran (the sizes themselves are the
@@ -2370,6 +2370,18 @@ export const ltms = [
   { id: "ragsToRichesSquads", name: "Rags to Riches (Squads)", playlistId: 892, playlistName: "Playlist_Titanium_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "100 Teams × 4", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Squads, 13.40's)." },
+  { id: "joyRideSolo", name: "Buckle Up! (Solo)", playlistId: 10312, playlistName: "Playlist_Nitrogen_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "16 Teams × 1", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen_Solo, 13.40's)." },
+  { id: "joyRideDuos12", name: "Buckle Up! (Duos, 12 players)", playlistId: 10316, playlistName: "Playlist_Nitrogen12_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 6, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "6 Teams × 2", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen12_Duos, 13.40's)." },
+  { id: "joyRideDuos14", name: "Buckle Up! (Duos, 14 players)", playlistId: 10319, playlistName: "Playlist_Nitrogen14_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 7, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "7 Teams × 2", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen14_Duos, 13.40's)." },
+  { id: "joyRideTrios", name: "Buckle Up! (Trios)", playlistId: 10317, playlistName: "Playlist_Nitrogen12_Trios", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 4, maxTeamSize: 3, maxSquadSize: 3 },
+    teams: "4 Teams × 3", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen12_Trios, 13.40's)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

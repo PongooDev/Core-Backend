@@ -62,6 +62,11 @@ test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's, for a host to 
   assert.match(epicPlaylistImageOf("Playlist_Tank_Solo", v1340), /TankBattle/);
 });
 
+test("Buckle Up!, the Joy Ride taxi mode, is 13.40's, for a host to turn on", () => {
+  for (const mode of [["joyRideSolo", "Playlist_Nitrogen_Solo", 10312, 16, 1], ["joyRideDuos12", "Playlist_Nitrogen12_Duos", 10316, 6, 2],
+    ["joyRideDuos14", "Playlist_Nitrogen14_Duos", 10319, 7, 2], ["joyRideTrios", "Playlist_Nitrogen12_Trios", 10317, 4, 3]]) hostMode(...mode);
+});
+
 test("13.40's Battle Royale objectives carry their stats themselves, as 13.30's rows have them", () => {
   // The objectives with a stat on both builds; 13.40 also has them where 13.30's data names none (Week 7's).
   const quests = (build) => JSON.parse(fs.readFileSync(new URL(`../gamedata/${build}/athena.json`, import.meta.url), "utf8")).quests;
