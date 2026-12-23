@@ -212,6 +212,14 @@ function requireExistingAccount({ accounts }) {
   };
 }
 
+// A player its gameserver acts for is in its match (the party service's absences).
+function seenByServer({ tokens }) {
+  return (req, res, next) => {
+    tokens.seen?.(req.params.accountId);
+    next();
+  };
+}
+
 export function profileRoutes(context) {
   const router = express.Router();
 
@@ -226,7 +234,7 @@ export function profileRoutes(context) {
   // The gameserver acting for its players, with its DedicatedServer client token (UMcpProfileGroup::SendRequestNow's
   // dedicated-server branch, restored by CoreV2).
   router.post("/fortnite/api/game/v2/profile/:accountId/dedicated_server/:command",
-    requireAuth(context.tokens), requireDedicatedServer, requireExistingAccount(context), waitForEarnScore(context),
+    requireAuth(context.tokens), requireDedicatedServer, requireExistingAccount(context), seenByServer(context), waitForEarnScore(context),
     runCommand(serverCommands, context, { deliverScores: true, locks: context.locks, notify: true }));
 
   // The profile token check (5.41, CL-4363240: UFortOnlineAccount's VerifyProfileToken, 0x10B37D0, through the MCP's

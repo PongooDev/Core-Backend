@@ -17,6 +17,8 @@ export function createTokenStore(dataDir) {
   const file = dataDir && path.join(dataDir, "tokens.json");
   const access = new Map();
   const refresh = new Map();
+  // account id -> when its game last showed itself (seen), for the party service's absences. In memory only.
+  const lastSeen = new Map();
 
   if (file && fs.existsSync(file)) {
     // Only keeps games logged in across a restart, so a damaged file (Core-Launcher #34) costs a login, not the start.
@@ -120,8 +122,15 @@ export function createTokenStore(dataDir) {
     revokeAccount(accountId) {
       for (const [token, session] of access) if (session.accountId === accountId) access.delete(token);
       for (const [token, entry] of refresh) if (entry.accountId === accountId) refresh.delete(token);
+      lastSeen.delete(accountId);
       save();
     },
+
+    // The account's game is running: it made a request (accounts/auth.js), or its gameserver acted for it (services/mcp/profile.js).
+    seen(accountId) {
+      lastSeen.set(accountId, Date.now());
+    },
+    lastSeen: (accountId) => lastSeen.get(accountId) ?? null,
 
     find(token) {
       const session = access.get(token);

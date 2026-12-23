@@ -70,7 +70,9 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // offline_ttl when that is shorter), long enough to start a crashed game again. One that gave no offline_ttl is told of as
 // before until then, and leaves with MEMBER_LEFT: its build isn't known to read MEMBER_EXPIRED. (45ede2f2 took out a
 // 30-second offline_ttl for every build that sends none: too short for a game's restart, and announced to builds that
-// never asked for it.)
+// never asked for it.) The time starts again with every sign that the member's game still runs (accounts/tokens.js seen): a
+// running game checks its token at least once a minute, in a match too (6.00 to 13.20 logs), so one that only lost its XMPP
+// connection stays, up to its own offline_ttl.
 //
 // Parties are kept in the data folder (<data>/party/parties.json), as Epic's service kept them through its own restarts.
 // A backend restart closes every XMPP connection, and the client, its XMPP back, rejoins the party it was in (12.00:
@@ -127,9 +129,10 @@ function partyError(res, status, code, message, vars = []) {
   return sendError(res, status, `errors.com.epicgames.social.party.${code}`, message, vars);
 }
 
-// A party as kept: its namespace, former members and absences (since when a member has no XMPP connection) too, which aren't
-// part of its JSON.
-const savedParty = (party) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers], absences: Object.fromEntries(party.absences) });
+// A party as kept: its namespace, former members and absences (since when a member has no XMPP connection, or the last sign of
+// it since: that isn't kept elsewhere) too, which aren't part of its JSON.
+const savedParty = (party, lastSeenOf) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers],
+  absences: Object.fromEntries([...party.absences].map(([accountId, since]) => [accountId, Math.max(since, lastSeenOf(accountId))])) });
 function restoredParty(saved) {
   if (!isObject(saved) || typeof saved.id !== "string" || !Array.isArray(saved.members)) return null;
   const { ns, formerMembers, absences, ...party } = saved;
@@ -162,7 +165,7 @@ export function createPartyStore(dataDir = null) {
       if (isObject(ping) && typeof ping.sent_to === "string") pings.set(ping.sent_to, [...(pings.get(ping.sent_to) ?? []), ping]);
     }
   }
-  const writer = file ? createSnapshotWriter(file, () => ({ alive_at: Date.now(), parties: [...parties.values()].map(savedParty), pings: [...pings.values()].flat() })) : null;
+  const writer = file ? createSnapshotWriter(file, () => ({ alive_at: Date.now(), parties: [...parties.values()].map((party) => savedParty(party, store.lastSeenOf)), pings: [...pings.values()].flat() })) : null;
   if (writer) setInterval(() => { if (parties.size) writer.schedule(); }, aliveStampMs).unref();
   const livePings = (accountId) => {
     const live = (pings.get(accountId) ?? []).filter((ping) => Date.parse(ping.expires_at) > Date.now());
@@ -170,10 +173,12 @@ export function createPartyStore(dataDir = null) {
     else pings.delete(accountId);
     return live;
   };
-  return {
+  const store = {
     parties,
     pings,
     lastAlive,
+    // When a member's game last showed itself, 0 when it hasn't since the start (partyRoutes, from the token store).
+    lastSeenOf: () => 0,
     // After a change: saved a moment later (dataDir).
     changed: () => writer?.schedule(),
     flush: () => writer?.flush(),
@@ -189,6 +194,7 @@ export function createPartyStore(dataDir = null) {
     of: (accountId) => [...parties.values()].find((party) => party.members.some((member) => member.account_id === accountId)) ?? null,
     invitesTo: (accountId) => [...parties.values()].flatMap((party) => party.invites.filter((invite) => invite.sent_to === accountId))
   };
+  return store;
 }
 
 export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPartyStore(),
@@ -416,7 +422,10 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       expiries.delete(expiryKey(party, accountId));
       const current = parties.get(party.id);
       const still = current && memberOf(current, accountId);
-      if (still && (current.absences.has(accountId) || still.connections.every((entry) => entry.disconnected_at))) {
+      // Seen since it lost its connection: absent from then.
+      if (still && current.absences.has(accountId) && lastSeenOf(accountId) > current.absences.get(accountId) && absenceLeft(current, still) > 0) {
+        scheduleExpiry(current, accountId, absenceLeft(current, still));
+      } else if (still && (current.absences.has(accountId) || still.connections.every((entry) => entry.disconnected_at))) {
         removeAbsent(current, still);
         parties.changed?.();
       }
@@ -430,11 +439,14 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     removeMember(party, member, expiringOf(member) ? "MEMBER_EXPIRED" : "MEMBER_LEFT");
     if (party.members.length) lostMembers.add(expiryKey(party, member.account_id));
   }
-  // What is left of an absent member's time: absenceGraceMs, or its connection's offline_ttl when that ends sooner.
+  const lastSeenOf = (accountId) => tokens?.lastSeen?.(accountId) ?? 0;
+  parties.lastSeenOf = lastSeenOf;
+  // What is left of an absent member's time: absenceGraceMs from the last sign of it, or its connection's offline_ttl when that
+  // ends sooner.
   function absenceLeft(party, member) {
     const expiring = expiringOf(member);
     const expires = expiring ? Date.parse(expiring.disconnected_at) + expiring.offline_ttl * 1000 : NaN;
-    const over = party.absences.get(member.account_id) + partyAbsenceGraceMs;
+    const over = Math.max(party.absences.get(member.account_id), lastSeenOf(member.account_id)) + partyAbsenceGraceMs;
     return (Number.isFinite(expires) ? Math.min(over, expires) : over) - Date.now();
   }
 

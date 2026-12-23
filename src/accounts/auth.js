@@ -9,6 +9,8 @@ export function requireAuth(tokens) {
       return sendError(res, 401, "errors.com.epicgames.common.oauth.invalid_token", "Invalid or expired access token");
     }
     req.session = session;
+    // Not the launcher's own requests for a player, whose token is of the DedicatedServer client.
+    if (session.accountId && session.clientId !== dedicatedServerClient.id) tokens.seen?.(session.accountId);
     next();
   };
 }

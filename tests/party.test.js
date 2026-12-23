@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { get, post, request, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, get, post, request, startBackend, userLogin } from "./helpers.js";
 import { login } from "./xmpp-client.js";
 
 const base = "/party/api/v1/Fortnite";
@@ -464,6 +464,39 @@ test("a player back after hours finds no party with members long gone, whether t
       fs.utimesSync(file, then, then);
     } });
     assert.deepEqual(await current(other), []);
+  } finally {
+    backend.close();
+  }
+});
+
+test("a member whose XMPP is gone but whose game still runs stays: its own requests or its gameserver's say so (#580)", async () => {
+  let backend = await startBackend({ partyAbsenceGraceMs: 4000 });
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["SeenCaptain", "SeenGuest"], { offline_ttl: 1800 });
+    const server = await dedicatedServerToken(backend.port);
+    const both = [one.accountId, two.accountId];
+    const during = async (ms, sign) => {
+      for (const end = Date.now() + ms; Date.now() < end; await wait(200)) assert.equal((await sign()).status, 200);
+    };
+    two.client.close();
+    // A profile command of its match's server, then the token check every game makes.
+    await during(5000, () => post(backend.port, `/fortnite/api/game/v2/profile/${two.accountId}/dedicated_server/QueryProfile?profileId=profile0&rvn=-1`, server, {}));
+    assert.deepEqual(await membersOf(backend.port, party, one), both);
+    await during(5000, () => get(backend.port, "/account/api/oauth/verify", two.token));
+    assert.deepEqual(await membersOf(backend.port, party, one), both);
+
+    // After a restart too: still in its game, its XMPP gone for longer than the grace before it and slow to come back.
+    one.client.close();
+    backend = await backend.restart({ partyRestoreGraceMs: 3500 });
+    for (const { token } of [one, two]) assert.equal((await get(backend.port, "/account/api/oauth/verify", token)).status, 200);
+    const again = await login(backend.port, one.accountId, one.token);
+    await during(5000, () => get(backend.port, "/account/api/oauth/verify", two.token));
+    assert.deepEqual(await membersOf(backend.port, party, one), both);
+
+    // The game closed: nothing more is heard of it.
+    assert.equal((await notification(again.client, "MEMBER_EXPIRED")).account_id, two.accountId);
+    assert.deepEqual(await membersOf(backend.port, party, one), [one.accountId]);
+    again.client.close();
   } finally {
     backend.close();
   }
