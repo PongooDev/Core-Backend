@@ -252,6 +252,7 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
     const rtp = parseRtp(packet);
     if (!rtp) return;
     member.stats.received++;
+    member.heard = Date.now();
     if (!member.remote || member.remote.address !== from.address || member.remote.port !== from.port) {
       say(`RTP: ${member.label} sends from ${from.address}:${from.port}${member.remote ? ` (was ${member.remote.address}:${member.remote.port})` : ""}, payload type ${rtp.payloadType}, ${rtp.payload.length} bytes`);
       member.remote = { address: from.address, port: from.port };
@@ -303,11 +304,13 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
       const member = { callId, channel, label, codec, port, rtp, rtcp, remote: isPort(remote?.port) ? remote : null, queue: [], primed: false, sendsFirst,
         vani: vani ? { uri, hash: uriHash(uri), queue: [], rosterQueue: [], rosterVersion: -1 } : null,
         out: { ssrc: crypto.randomBytes(4).readUInt32BE(0), sequence: crypto.randomBytes(2).readUInt16BE(0), timestamp: crypto.randomBytes(4).readUInt32BE(0), silent: true },
-        stats: { received: 0, sent: 0, rtcp: 0, joined: Date.now() } };
+        heard: Date.now(), stats: { received: 0, sent: 0, rtcp: 0, joined: Date.now() } };
       rtp.on("message", (packet, from) => onRtp(member, packet, from));
       rtp.on("error", (error) => say(`RTP port ${port}: ${error.message}`));
       rtcp.on("message", (packet, from) => {
-        if (allows(from.address)) member.stats.rtcp++;
+        if (!allows(from.address)) return;
+        member.stats.rtcp++;
+        member.heard = Date.now();
       });
       rtcp.on("error", () => {});
       if (!channels.has(channel)) channels.set(channel, { name: channel, members: new Map(), clock: null, rosterVersion: 0, departed: [] });
@@ -358,6 +361,8 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
 
     // Whether any audio has come from the call.
     received: (callId) => Boolean(calls.get(callId)?.stats.received),
+    // When its last audio or RTCP came, or it joined.
+    heard: (callId) => calls.get(callId)?.heard ?? 0,
     has: (callId) => calls.has(callId),
     channels: () => [...channels.values()].map((room) => ({ name: room.name, members: [...room.members.values()].map((member) => ({ label: member.label, codec: member.codec.name, port: member.port, ...member.stats })) })),
 

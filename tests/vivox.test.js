@@ -576,6 +576,51 @@ test("SIP server: a call never acknowledged ends unless its audio came; so many 
   }
 });
 
+test("SIP server: an answered call ends once nothing is heard of it or of its player's game", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-vivox-"));
+  const seen = new Map();
+  const server = await startSipServer({ network: { allows: () => true, bindAddress: () => "127.0.0.1" }, keys: createVivoxKeys(dataDir), port: 0, silentCall: 600,
+    lastSeen: (accountId) => seen.get(accountId) ?? null });
+  const client = await udpClient();
+  const rtp = await udpClient();
+  let talking = null;
+  try {
+    // Each call from a player of its own; acknowledged, so only silence ends it.
+    const join = async (callId) => {
+      client.send(invite(callId, rtp.port).replaceAll(".acc1.", `.${callId}.`), server.port);
+      const answer = parseSip(await client.next((packet) => {
+        const message = parseSip(packet);
+        return header(message, "call-id") === callId && message.status === 200;
+      }));
+      client.send(["ACK sip:c@127.0.0.1 SIP/2.0", "Via: SIP/2.0/UDP 127.0.0.1:50001;branch=z9hG4bK-a", `From: <sip:.${callId}.@core.vivox.invalid>;tag=f`,
+        "To: <sip:c@core.vivox.invalid>", `Call-ID: ${callId}`, "CSeq: 1 ACK", "Content-Length: 0", "", ""].join("\r\n"), server.port);
+      return parseSdp(answer.body).media[0].port;
+    };
+    const speaker = await join("speaker");
+    await join("muted");
+    await join("gone");
+    let sequence = 0;
+    talking = setInterval(() => {
+      seen.set("muted", Date.now());
+      rtp.socket.send(buildRtp({ payloadType: 0, sequence: ++sequence, timestamp: 160 * sequence, ssrc: 5, payload: Buffer.alloc(160, 0xff) }), speaker, "127.0.0.1");
+    }, 50);
+    const up = () => server.calls().map(({ callId }) => callId).sort();
+    assert.deepEqual(up(), ["gone", "muted", "speaker"]);
+    for (let i = 0; i < 100 && up().length > 2; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => setTimeout(resolve, 1300));
+    assert.deepEqual(up(), ["muted", "speaker"]);
+    clearInterval(talking);
+    for (let i = 0; i < 100 && up().length; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.deepEqual(up(), []);
+  } finally {
+    clearInterval(talking);
+    server.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+    client.close();
+    rtp.close();
+  }
+});
+
 test("SIP server: REGISTER, INVITE answered with PCMU on a port of the call's own, ACK, OPTIONS, BYE, over UDP and TCP", async () => {
   const backend = await startVivoxBackend();
   const client = await udpClient();

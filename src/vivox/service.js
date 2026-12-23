@@ -47,7 +47,7 @@ export const redactTokens = (text) => String(text).replace(new RegExp(tokenPatte
   return signature.length > 8 ? `${head}.${payload}.${signature.slice(0, 6)}...` : token;
 });
 
-export function createVivoxService({ dataDir, network, settings, config = {}, accounts = null, quiet = false } = {}) {
+export function createVivoxService({ dataDir, network, settings, config = {}, accounts = null, tokens = null, quiet = false } = {}) {
   const keys = createVivoxKeys(dataDir);
   const file = dataDir ? path.join(dataDir, "logs", "vivox.log") : null;
   const advertised = new Map();
@@ -115,7 +115,8 @@ export function createVivoxService({ dataDir, network, settings, config = {}, ac
     async start(port = config.vivoxSipPort ?? defaultSipPort) {
       if (sip) return sip;
       const rtpPorts = parsePortRange(config.vivoxRtpPorts ?? defaultRtpPorts);
-      sip = await startSipServer({ network, keys, port, media: { range: rtpPorts, echo: config.vivoxEcho === true }, hostFor: service.hostFor, say, raw: service.raw });
+      sip = await startSipServer({ network, keys, port, media: { range: rtpPorts, echo: config.vivoxEcho === true }, hostFor: service.hostFor, say, raw: service.raw,
+        lastSeen: (accountId) => tokens?.lastSeen(accountId) ?? null });
       if (sip.port !== null) {
         say(`SIP server on UDP and TCP port ${sip.port}, RTP on UDP ports ${rtpPorts.min}-${rtpPorts.max}${config.vivoxEcho === true ? ", echo on (a player alone in a channel hears themselves)" : ""}; ` +
           `issuer ${keys.issuer}, domain ${keys.domain}; clients from 5.10 are pointed here while the admin panel's Voice chat (Vivox) is on (now ${service.enabled() ? "on" : "off"})`);

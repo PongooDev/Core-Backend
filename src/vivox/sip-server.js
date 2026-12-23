@@ -19,13 +19,16 @@ import { describeToken, tokenPattern, userOf } from "./tokens.js";
 const retransmitStartMs = 500;
 const retransmitMaxMs = 4000;
 const ackTimeoutMs = 32000;
+// A game that ends without its BYE leaves its call up. One with no audio, RTCP or SIP this long, whose player's game made
+// no request either (it makes one every minute), is over. A player who is only muted or on hold still has a game running.
+const silentCallMs = 15 * 60_000;
 // Calls and registrations held at once: ten and fifty times what 100 players in their party and team channels need.
 const maxCallCount = 2000;
 const maxRegistrations = 5000;
 const allow = "INVITE, ACK, CANCEL, BYE, OPTIONS, REGISTER, SUBSCRIBE, NOTIFY, MESSAGE, INFO, UPDATE, PRACK, PUBLISH";
 
 export async function startSipServer({ network, keys, port, media: mediaOptions = {}, hostFor = () => null, say = () => {}, raw = () => {},
-  ackTimeout = ackTimeoutMs, maxCalls = maxCallCount }) {
+  ackTimeout = ackTimeoutMs, maxCalls = maxCallCount, silentCall = silentCallMs, lastSeen = () => null }) {
   let host;
   let udp = null;
   let tcp = null;
@@ -76,6 +79,16 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     }
   }
 
+  // Account names are ".<accountId>." or ".<issuer>.<accountId>." (tokens.js).
+  const playerSeen = (call) => lastSeen(userOf(call.from).split(".").at(-1)) ?? 0;
+  const silenceCheck = setInterval(() => {
+    const since = Date.now() - silentCall;
+    for (const [callId, call] of [...calls]) {
+      if (Math.max(call.heard, media.heard(callId), playerSeen(call)) < since) endCall(callId, `ended, nothing heard for ${silentCall / 1000} s`);
+    }
+  }, Math.min(60_000, silentCall));
+  silenceCheck.unref();
+
   function handle(request, source, reply) {
     const label = `${request.method} from ${source.address}:${source.port}/${source.transport}`;
     const respond = (status, reason, options = {}) => {
@@ -85,6 +98,7 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
       return text;
     };
     const callId = header(request, "call-id") ?? "";
+    if (calls.has(callId)) calls.get(callId).heard = Date.now();
     switch (request.method) {
       case "REGISTER": {
         checkTokens(request, label);
@@ -177,7 +191,7 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
       return null;
     }
     respond(100, "Trying");
-    const call = { channel, toTag, cseq, acked: false, version: 1, source, retransmit: null, giveUp: null, ok: null };
+    const call = { channel, toTag, cseq, acked: false, version: 1, source, retransmit: null, giveUp: null, ok: null, from: uriOf(header(request, "from")), heard: Date.now() };
     calls.set(callId, call);
     let joined;
     try {
@@ -324,6 +338,7 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     registrations: () => [...registrations.entries()].map(([aor, entry]) => ({ aor, contact: entry.contact, address: entry.source.address })),
     close() {
       stop?.();
+      clearInterval(silenceCheck);
       for (const callId of [...calls.keys()]) endCall(callId, "dropped (backend closing)");
       for (const socket of connections) socket.destroy();
       udp?.close();

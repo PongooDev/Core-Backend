@@ -236,7 +236,7 @@ export function createContext(config) {
       partyMemberMs: config.matchmakingPartyMemberMs, quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 and later, while the admin panel's switch is on.
-    vivox: createVivoxService({ dataDir: config.dataDir, network, settings, config, accounts, quiet: config.requestLog === false }),
+    vivox: createVivoxService({ dataDir: config.dataDir, network, settings, config, accounts, tokens, quiet: config.requestLog === false }),
     emptyServerWaitMs: config.emptyServerWaitMs,
     presenceWaitMs: config.presenceWaitMs,
     partyAbsenceGraceMs: config.partyAbsenceGraceMs,
