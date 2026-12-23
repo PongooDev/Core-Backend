@@ -4,6 +4,7 @@ import { McpError } from "../errors.js";
 import { getSquad, slotUnlockNode } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
+import { inSquad } from "../profiles/heroloadouts.js";
 import { ownsNode } from "../profiles/homebase.js";
 import { lootEntry } from "../profiles/items.js";
 import { itemRating } from "../profiles/rating.js";
@@ -249,7 +250,7 @@ export function startExpedition(session, { expeditionId, squadId, itemIds = [], 
     if (!node || !ownsNode(profile, node)) fail("invalid_squad_assignment", `${squad.id} slot ${slotIndex} is locked`);
     if (onExpedition(item)) fail("invalid_squad_assignment", `${item.templateId} is out on an expedition`);
     const current = item.attributes.squad_id && getSquad(item.attributes.squad_id);
-    if (current?.type === "CombatSquad" && item.attributes.squad_slot_idx === 0) {
+    if (current?.type === "CombatSquad" && item.attributes.squad_slot_idx === 0 && inSquad(item)) {
       fail("invalid_squad_assignment", `${item.templateId} leads ${current.id}`);
     }
     if (!hasUnlocked(profile, getCharacter(item.templateId)?.requiredTags ?? [])) {

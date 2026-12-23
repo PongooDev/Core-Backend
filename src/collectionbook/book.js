@@ -1,5 +1,6 @@
 import { McpError } from "../errors.js";
 import { getItem } from "../gamedata/items.js";
+import { inHeroLoadout, inSquad } from "../profiles/heroloadouts.js";
 import { isMtxCurrency, lootEntry, spendMtx } from "../profiles/items.js";
 import { grant, itemEvent, refreshHeldItems } from "../profiles/progress.js";
 import { itemRating } from "../profiles/rating.js";
@@ -87,7 +88,8 @@ export function slotItem(session, itemId, notifications = []) {
   if (!slotId) fail(`${item.templateId} has no place in the collection book`);
   const page = bookData().pageOfSlot.get(slotId);
   if (!page || !isUnlocked(session, page)) fail(`The ${page ?? slotId} page isn't unlocked`);
-  if (item.attributes.squad_id) fail(`${item.templateId} is in a squad`);
+  if (inSquad(item)) fail(`${item.templateId} is in a squad`);
+  if (inHeroLoadout(account.profile, itemId)) fail(`${item.templateId} is in a hero loadout`);
 
   const book = session.profile(bookData().pages[page].profile);
   const replaced = slottedItems(session).get(slotId);

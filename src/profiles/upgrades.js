@@ -3,6 +3,7 @@ import { getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { upgradeData } from "../gamedata/upgrades.js";
 import { hasLegacyAlterations, missingAlterations } from "./alterations.js";
+import { inHeroLoadout, inSquad } from "./heroloadouts.js";
 import { grantItem } from "./items.js";
 import { itemChanged } from "./progress.js";
 import { hasUnlocked } from "./unlocks.js";
@@ -224,7 +225,8 @@ export function upgradeItemRarity(session, itemId) {
 export function recycleItem(session, itemId) {
   const tracker = session.profile("profile0");
   const { item, info } = accountItem(tracker, itemId);
-  if (item.attributes.squad_id) fail(`${item.templateId} is in a squad`);
+  if (inSquad(item)) fail(`${item.templateId} is in a squad`);
+  if (inHeroLoadout(tracker.profile, itemId)) fail(`${item.templateId} is in a hero loadout`);
   const { recipes } = upgradeData();
   const catalysts = recipes[info.recycleRecipe]?.catalysts ?? [];
   if (!hasUnlocked(tracker.profile, catalysts)) locked(catalysts);

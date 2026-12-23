@@ -1,6 +1,6 @@
 import { currentBuild } from "../builds/context.js";
 import { McpError } from "../errors.js";
-import { slotUnlockNode } from "../gamedata/homebase.js";
+import { getSquad, slotUnlockNode } from "../gamedata/homebase.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { log } from "../log.js";
@@ -42,6 +42,21 @@ const loadouts = (profile) => Object.entries(profile.items).filter(([, item]) =>
 const isHeroItem = (item) => getItem(item?.templateId ?? "")?.class === "FortHeroType";
 const refuse = (message) => { throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", message); };
 
+// The item ids of the heroes in the account's loadouts, on a build that has them. The client offers no such hero for
+// recycling: 12.61's to 13.30's EItemRecyclingRestrictionReason::IsSlottedGroundOperative, "Cannot retire while assigned
+// to a Hero Loadout."; 8.51's and 10.40's text is "Cannot retire slotted ground operative hero." (🟡 read as the same rule from
+// 8.00). A loadout whose commander is gone leaves the player without a hero (8.51's and 13.20's
+// AFortPlayerController::GetHero, "had hero loadout with null Commander").
+export const heroesInLoadouts = (profile) => new Set(hasHeroLoadouts()
+  ? loadouts(profile).flatMap(([, { attributes }]) => Object.values(attributes.crew_members ?? {}).filter(Boolean)) : []);
+export const inHeroLoadout = (profile, itemId) => heroesInLoadouts(profile).has(itemId);
+
+// Whether the squad an item is in counts on the requesting build. From 8.00 a hero's combat squad doesn't: no screen
+// shows the old hero squads or takes a hero out of one, and its loadouts say where it is used. Its squad_id stays on the
+// item for the builds before 8.00. Expedition squads, survivors and defenders count on every build.
+export const inSquad = (item) => Boolean(item?.attributes?.squad_id)
+  && !(hasHeroLoadouts() && isHeroItem(item) && getSquad(item.attributes.squad_id)?.type === "CombatSquad");
+
 // A new loadout's attributes; index is its loadout_index (the order the loadout picker lists them in).
 export function loadoutAttributes(index) {
   return {
@@ -81,7 +96,27 @@ export function heroLoadoutsNeedSetUp(profile) {
   if (!hasHeroLoadouts()) return false;
   const held = loadouts(profile);
   return !(profile.coreMigrations ?? []).includes(migration) || held.length < wantedLoadouts(profile)
-    || !held.some(([itemId]) => itemId === selected(profile));
+    || !held.some(([itemId]) => itemId === selected(profile)) || held.some(([, item]) => goneHeroes(profile, item).length > 0);
+}
+
+// The slots of a loadout whose hero the account no longer has: Core let one be recycled or transformed.
+const goneHeroes = (profile, loadout) => Object.entries(loadout.attributes.crew_members ?? {})
+  .filter(([, heroId]) => heroId && !profile.items[heroId]).map(([slot]) => slot);
+
+// Such a slot is emptied; the commander's gets the hero a first loadout would.
+function refillLoadouts(tracker) {
+  const { profile } = tracker;
+  for (const [loadoutId, item] of loadouts(profile)) {
+    const gone = goneHeroes(profile, item);
+    if (!gone.length) continue;
+    const crew = { ...item.attributes.crew_members, ...Object.fromEntries(gone.map((slot) => [slot, ""])) };
+    if (gone.includes("commanderslot")) {
+      const commander = leadHero(profile);
+      for (const slot of crewSlots) if (crew[slot] === commander) crew[slot] = "";
+      crew.commanderslot = commander;
+    }
+    tracker.setItemAttribute(loadoutId, "crew_members", crew);
+  }
 }
 
 // The hero the old squads screen led with (default_hero_squad_id's slot 0, Squad_Combat_AdventureSquadOne unless the
@@ -100,6 +135,7 @@ export function setUpHeroLoadouts(session) {
   const first = !(profile.coreMigrations ?? []).includes(migration) && !loadouts(profile).length;
   const missing = wantedLoadouts(profile) - loadouts(profile).length;
   if (missing > 0) grant(session, loadoutTemplateId, missing);
+  refillLoadouts(tracker);
   const held = loadouts(profile);
   if (first && held.length) {
     const [firstId, item] = held.find(([, loadout]) => loadout.attributes.loadout_index === 0) ?? held[0];

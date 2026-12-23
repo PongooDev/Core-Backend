@@ -1,5 +1,6 @@
 import { getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
+import { heroesInLoadouts, inSquad } from "./heroloadouts.js";
 import { heldQuantity, ownsNode } from "./homebase.js";
 
 // The item limits (inventory.json: what skill tree nodes and account buffs add to the FortHomebaseSet attributes).
@@ -75,11 +76,12 @@ export function settleVault(tracker, now = new Date()) {
       .localeCompare(String(profile.items[b].attributes.inventory_overflow_date)));
     for (const itemId of longestWaiting.slice(0, flagged.length - wanted)) tracker.removeItemAttribute(itemId, "inventory_overflow_date");
   } else if (flagged.length < wanted) {
-    // 🟡 Items in a squad are the last to go: the newest ones outside any squad first.
+    // 🟡 Items in a squad or a hero loadout are the last to go: the newest ones outside any first.
     const date = now.toISOString();
     const free = ids.filter((itemId) => !inOverflow(profile.items[itemId])).reverse();
-    const inSquad = (itemId) => Boolean(profile.items[itemId].attributes?.squad_id);
-    const order = [...free.filter((itemId) => !inSquad(itemId)), ...free.filter(inSquad)];
+    const inLoadout = heroesInLoadouts(profile);
+    const inUse = (itemId) => inSquad(profile.items[itemId]) || inLoadout.has(itemId);
+    const order = [...free.filter((itemId) => !inUse(itemId)), ...free.filter(inUse)];
     for (const itemId of order.slice(0, wanted - flagged.length)) tracker.setItemAttribute(itemId, "inventory_overflow_date", date);
   }
 }

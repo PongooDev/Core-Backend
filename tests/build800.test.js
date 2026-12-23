@@ -12,12 +12,17 @@ import { hasLtm, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
+import { trackChanges } from "../src/profiles/changes.js";
+import { defaultStats } from "../src/profiles/defaults.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
-import { send, startBackend, userLogin } from "./helpers.js";
+import { recycleItem } from "../src/profiles/upgrades.js";
+import { settleVault, vaultLimit } from "../src/profiles/vault.js";
+import { post, send, startBackend, userLogin } from "./helpers.js";
 import { storefronts } from "../src/store/catalog.js";
 import { hasGifting } from "../src/store/gifting.js";
+import { transmogItem } from "../src/transmog/transmog.js";
 import { configureItemShop, hasSeasonHistory, itemShopOffers, seasonEnd, seasonOfBuild, shopDay, weeklyStoreEnd } from "../src/store/itemshop.js";
 
 // Fortnite 8.00 (Update v8.00, 28 February 2019; Season 8's first build): CL-5203069, on its own data (gamedata/5203069).
@@ -293,6 +298,95 @@ test("8.00's Hero Loadout (#399): a loadout led by the lead hero, the active one
       "errors.com.epicgames.fortnite.operation_not_found");
   } finally {
     backend.close();
+  }
+});
+
+test("8.00's Hero Loadout: a hero only the old squads screen holds can be recycled", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "OldLead8");
+    const command = (name, body) => send({
+      host: "127.0.0.1",
+      port: backend.port,
+      method: "POST",
+      path: `/fortnite/api/game/v2/profile/${player.accountId}/client/${name}?profileId=campaign&rvn=-1`,
+      headers: { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-8.00-CL-5203069",
+        Authorization: `bearer ${player.token}`, "Content-Type": "application/json" }
+    }, JSON.stringify(body));
+    const campaign = async () => (await command("QueryProfile", {})).body.profileChanges[0].profile;
+    await campaign();
+    await post(backend.port, `/admin/api/accounts/${player.accountId}/skip-tutorial`, undefined, {});
+    await post(backend.port, `/admin/api/accounts/${player.accountId}/grant`, undefined, { templateId: "Hero:hid_commando_007_r_t01", quantity: 1 });
+    // Recycling an Uncommon hero takes Unlocks.Recycler.Upgrade2.
+    await post(backend.port, `/admin/api/accounts/${player.accountId}/grant`, undefined, { templateId: "HomebaseNode:questreward_recyclecollection", quantity: 1 });
+    const { items } = await campaign();
+    const old = Object.keys(items).find((id) => items[id].templateId === "Hero:hid_commando_grenadegun_uc_t01");
+    const hero = Object.keys(items).find((id) => items[id].templateId === "Hero:hid_commando_007_r_t01");
+    const loadoutId = Object.keys(items).find((id) => items[id].templateId === "CampaignHeroLoadout:defaultloadout");
+    assert.equal((await command("AssignHeroToLoadout", { heroId: hero, loadoutId, slotName: "CommanderSlot" })).status, 200);
+    // The client's recycle flow unassigns the hero, then recycles it.
+    assert.equal((await command("AssignWorkerToSquad", { characterId: old, squadId: "", slotIndex: 0 })).status, 200);
+    const recycled = await command("RecycleItem", { targetItemId: old });
+    assert.equal(recycled.status, 200, recycled.body.errorMessage);
+    assert.equal((await campaign()).items[old], undefined);
+  } finally {
+    backend.close();
+  }
+});
+
+// profile0 with one survivor, then a hero in the active loadout's commander slot and a support slot of another.
+function loadoutProfile() {
+  const tracker = trackChanges({ profileId: "profile0", stats: { attributes: defaultStats("profile0") }, items: {} });
+  const add = (itemId, templateId, attributes) => tracker.addItem(itemId, { templateId, attributes, quantity: 1 });
+  add("node", "HomebaseNode:startnode_commandcenter", { item_seen: true });
+  add("worker", "Worker:workerbasic_c_t01", { level: 1, squad_id: "", squad_slot_idx: -1 });
+  add("hero", "Hero:hid_commando_007_r_t01", { level: 1, squad_id: "", squad_slot_idx: -1 });
+  add("first", "CampaignHeroLoadout:defaultloadout", { loadout_index: 0, crew_members: { commanderslot: "hero", followerslot1: "" } });
+  add("second", "CampaignHeroLoadout:defaultloadout", { loadout_index: 1, crew_members: { commanderslot: "", followerslot1: "hero" } });
+  return { tracker, session: { profile: () => tracker } };
+}
+
+test("8.00's Hero Loadout: a loadout's hero goes to the vault's overflow last", () => {
+  inBuild(v800, () => {
+    const { tracker } = loadoutProfile();
+    const limit = vaultLimit(tracker.profile);
+    const { worker, hero, ...rest } = tracker.profile.items;
+    tracker.profile.items = { ...rest, ...Object.fromEntries(Array.from({ length: limit }, (_, i) => [`worker${i}`, structuredClone(worker)])), hero };
+    settleVault(tracker);
+    const overflowed = Object.keys(tracker.profile.items).filter((id) => tracker.profile.items[id].attributes.inventory_overflow_date);
+    assert.deepEqual(overflowed, [`worker${limit - 1}`]);
+  });
+});
+
+test("8.00's Hero Loadout: a loadout's hero is not recycled or transformed", () => {
+  inBuild(v800, () => {
+    const { tracker, session } = loadoutProfile();
+    assert.throws(() => recycleItem(session, "hero"), /in a hero loadout/);
+    const key = "ConversionControl:cck_hero_core_consumable";
+    tracker.addItem("key", { templateId: key, attributes: {}, quantity: 1 });
+    assert.throws(() => transmogItem(session, key, ["hero"], []), /in a hero loadout/);
+    assert.ok(tracker.profile.items.hero);
+  });
+});
+
+test("8.00's Hero Loadout: a loadout whose hero is gone gets a commander again", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-800-"));
+  try {
+    const store = createProfileStore(dir);
+    inBuild(v800, () => {
+      let session = openSession(store, "gone");
+      const tracker = session.profile("profile0");
+      const [loadoutId, loadout] = Object.entries(tracker.profile.items).find(([, item]) => item.templateId === "CampaignHeroLoadout:defaultloadout");
+      const commander = loadout.attributes.crew_members.commanderslot;
+      assert.ok(commander);
+      tracker.setItemAttribute(loadoutId, "crew_members", { ...loadout.attributes.crew_members, commanderslot: "gone", followerslot1: "gone", followerslot2: commander });
+      session.commit();
+      session = openSession(store, "gone");
+      assert.deepEqual(session.profile("profile0").profile.items[loadoutId].attributes.crew_members,
+        { ...loadout.attributes.crew_members, commanderslot: commander, followerslot1: "", followerslot2: "" });
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
 
