@@ -310,6 +310,8 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
     });
 
     socket.setNoDelay(true);
+    // A PC that lost its power or network never closes its connection: found out within minutes, so its account goes offline.
+    socket.setKeepAlive?.(true, 60_000);
     socket.on("data", (chunk) => {
       try {
         parser.write(chunk);
