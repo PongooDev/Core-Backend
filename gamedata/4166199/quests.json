@@ -235,6 +235,12 @@
     "type": "Optional"
   },
   "blockbusterquest_2018_landmark_meteor": {
+    "hiddenRewards": [
+      {
+        "quantity": 1,
+        "templateId": "Quest:blockbusterquest_2018_reactive_mailboxes"
+      }
+    ],
     "objectives": [
       {
         "count": 1,
@@ -242,6 +248,32 @@
         "requirePrimaryMissionCompletion": true,
         "stat": "blockbusterquest_2018_landmark_meteor"
       }
+    ],
+    "selectableRewards": [
+      [
+        {
+          "quantity": 1,
+          "templateId": "Hero:hid_constructor_016_m_v1_sr_t01"
+        }
+      ],
+      [
+        {
+          "quantity": 1,
+          "templateId": "Hero:hid_outlander_016_f_v1_sr_t01"
+        }
+      ],
+      [
+        {
+          "quantity": 1,
+          "templateId": "Hero:hid_ninja_016_f_v1_sr_t01"
+        }
+      ],
+      [
+        {
+          "quantity": 1,
+          "templateId": "Hero:hid_commando_016_m_v1_sr_t01"
+        }
+      ]
     ],
     "type": "Optional"
   },
@@ -498,6 +530,12 @@
     "type": "Optional"
   },
   "blockbusterquest_2018_reactive_deploycbots": {
+    "hiddenRewards": [
+      {
+        "quantity": 1,
+        "templateId": "Quest:blockbusterquest_2018_reactive_retrievecbots"
+      }
+    ],
     "objectives": [
       {
         "count": 7,
@@ -506,15 +544,33 @@
         "stat": "blockbusterquest_2018_reactive_deploycbots"
       }
     ],
+    "rewards": [
+      {
+        "quantity": 100,
+        "templateId": "Currency:mtxgiveaway"
+      }
+    ],
     "type": "Optional"
   },
   "blockbusterquest_2018_reactive_earthquakes": {
+    "hiddenRewards": [
+      {
+        "quantity": 1,
+        "templateId": "Quest:blockbusterquest_2018_reactive_deploycbots"
+      }
+    ],
     "objectives": [
       {
         "count": 5,
         "name": "blockbusterquest_2018_reactive_earthquakes",
         "requirePrimaryMissionCompletion": true,
         "stat": "blockbusterquest_2018_reactive_earthquakes"
+      }
+    ],
+    "rewards": [
+      {
+        "quantity": 250,
+        "templateId": "AccountResource:eventcurrency_blockbuster"
       }
     ],
     "type": "Optional"
@@ -574,6 +630,16 @@
         "stat": "blockbusterquest_2018_reactive_julyfourth"
       }
     ],
+    "rewards": [
+      {
+        "quantity": 1,
+        "templateId": "Hero:hid_commando_guntough_m_4thjuly_sr_t01"
+      },
+      {
+        "quantity": 1,
+        "templateId": "Hero:hid_commando_guntough_f_4thjuly_sr_t01"
+      }
+    ],
     "type": "Optional"
   },
   "blockbusterquest_2018_reactive_magnets": {
@@ -606,6 +672,12 @@
         "name": "blockbusterquest_2018_reactive_mailboxes",
         "requirePrimaryMissionCompletion": true,
         "stat": "blockbusterquest_2018_reactive_mailboxes"
+      }
+    ],
+    "rewards": [
+      {
+        "quantity": 100,
+        "templateId": "Currency:mtxgiveaway"
       }
     ],
     "type": "Optional"
@@ -751,12 +823,24 @@
     "type": "Optional"
   },
   "blockbusterquest_2018_reactive_retrievecbots": {
+    "hiddenRewards": [
+      {
+        "quantity": 1,
+        "templateId": "Quest:blockbusterquest_2018_landmark_meteor"
+      }
+    ],
     "objectives": [
       {
         "count": 5,
         "name": "blockbusterquest_2018_reactive_retrievecbots",
         "requirePrimaryMissionCompletion": true,
         "stat": "blockbusterquest_2018_reactive_retrievecbots"
+      }
+    ],
+    "rewards": [
+      {
+        "quantity": 250,
+        "templateId": "AccountResource:eventcurrency_blockbuster"
       }
     ],
     "type": "Optional"

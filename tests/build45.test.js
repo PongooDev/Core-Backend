@@ -13,6 +13,7 @@ import { meteorStrikeRows } from "../src/events/meteorstrike.js";
 import { geodeBegin, geodeCountdown, geodeOver, nextRocketLaunchChange, riftGrowth, rocketLaunchFlags, rocketLaunchStates, rocketLaunchStatus,
   sanitizeRocketLaunch } from "../src/events/rocketlaunch.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaLootTables, athenaSeason } from "../src/gamedata/athena.js";
+import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { brokenChallengeOf } from "../src/profiles/challenges.js";
@@ -219,5 +220,18 @@ test("The calendar's revision changes when the admin changes the rocket launch, 
     assert.notEqual(await revision(), launched, "clearing it changes it again");
   } finally {
     backend.close();
+  }
+});
+
+// CL-4166199's own quests.json came without the rewards of Blockbuster's line from Earthquakes to Mailboxes (4.4.2's and 5.0's have the same ones) and of
+// the July 4th quest (5.0's), so the line stopped at its first quest.
+test("4.5's Blockbuster quests from Earthquakes to Mailboxes lead on to each other and give their rewards, as 4.4.2's and 5.0's", () => {
+  const line = ["reactive_earthquakes", "reactive_deploycbots", "reactive_retrievecbots", "landmark_meteor", "reactive_mailboxes"].map((id) => `blockbusterquest_2018_${id}`);
+  const quests = (build) => inBuild(build, () => line.map(getQuest));
+  for (const build of v45s) {
+    assert.deepEqual(quests(build), quests(v442), build);
+    assert.deepEqual(quests(build), quests("4214610"), build);
+    assert.deepEqual(quests(build).slice(0, -1).map(({ hiddenRewards }) => hiddenRewards[0].templateId), line.slice(1).map((id) => `Quest:${id}`));
+    assert.equal(inBuild(build, () => getQuest("blockbusterquest_2018_reactive_julyfourth")).rewards.length, 2);
   }
 });
