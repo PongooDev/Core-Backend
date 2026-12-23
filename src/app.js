@@ -73,6 +73,7 @@ import { backupAdminRoutes, importPath as backupImportPath } from "./admin/backu
 import { createBackupService } from "./backup/service.js";
 import { dssRoutes } from "./services/dss/dss.js";
 import { battleRoyaleRoutes, recordResultsPath } from "./services/fortnite/battleroyale.js";
+import { toxicityRoutes } from "./services/toxicity/filter.js";
 import { feedbackRoutes } from "./services/fortnite/feedback.js";
 import { statsRoutes } from "./services/fortnite/stats.js";
 import { structureLimitRoutes } from "./services/fortnite/structurelimit.js";
@@ -372,6 +373,7 @@ export function createApp(config, context = createContext(config)) {
   app.use(twitchRoutes(context));
   app.use(privacyRoutes(context));
   app.use(contentControlsRoutes(context));
+  app.use(toxicityRoutes(context));
   // 10.30's social ban service (services/socialban/bans.js).
   app.use(socialBanRoutes(context));
   app.use(friendsRoutes(context));
