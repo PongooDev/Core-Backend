@@ -117,7 +117,9 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     const youtubeVideoId = youtubeVideoIdOf(metadata.youtube_video_id) || youtubeVideoIdOf(plot.attributes?.youtube_video_id);
     const link = islandLinks.publish({
       accountId, creatorName: creatorNameOf(publisher), plotItemId: source[2], islandType: String(metadata.islandType || plot.templateId),
-      title, tagline: String(metadata.tagline ?? "").slice(0, maxTagline), locale: String(metadata.locale ?? ""), youtubeVideoId, contents
+      title, tagline: String(metadata.tagline ?? "").slice(0, maxTagline), locale: String(metadata.locale ?? ""), youtubeVideoId,
+      // The publish sends no introduction: the plot has the one its owner wrote.
+      introduction: metadata.introduction ?? plot.attributes?.introduction, contents
     });
     res.json(linkJson(link, link.version, imageUrlFor(req)));
   });

@@ -227,7 +227,7 @@ export function creativeAdminRoutes(context) {
     const file = islandFileOf(dataDir, { owner: account.id, plotItemId });
     if (!fs.existsSync(file)) return invalid(res, "That island has never been saved");
     const link = islandLinks.publish({ accountId: account.id, creatorName: publisherOf(account.id, settings.get())?.code ?? account.displayName,
-      plotItemId, islandType: plot.templateId, title, tagline, contents: fs.readFileSync(file), by: "admin" });
+      plotItemId, islandType: plot.templateId, title, tagline, introduction: plot.attributes?.introduction, contents: fs.readFileSync(file), by: "admin" });
     // The plot's code and version, as the server's UpdatePlotPublishInfo sets them after a player's publish (10.10's
     // Island Select shows them).
     const session = openSession(profiles, account.id, { setUp: false });

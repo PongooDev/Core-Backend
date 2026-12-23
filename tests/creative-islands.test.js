@@ -114,9 +114,16 @@ test("a creator's server publishes their island; its code, its file, its author'
     assert.equal((await as(backend.port, server, "PUT", `/api/dss/v1/creative/${byCode.body.metadata._filePath}`, { body: "x" })).status, 404, "read-only");
     assert.deepEqual((await as(backend.port, other.token, "GET", `/links/api/fn/author/${player.accountId}`)).body.map((link) => link.mnemonic), [code]);
 
-    // Publishing the island again: the same code, a new version.
+    // Publishing the island again: the same code, a new version, now with the introduction its owner wrote since (the publish
+    // sends none, and a link without one has no such field).
+    assert.equal("introduction" in made.body.metadata, false);
+    const described = await as(backend.port, server, "POST", `/fortnite/api/game/v2/profile/${player.accountId}/dedicated_server/SetCreativePlotMetadata?profileId=creative&rvn=-1`,
+      { agent: agentOf(5046157, "7.40"), headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plotItemId, locale: "en", title: "Edit Course",
+        tagline: "", youtubeVideoId: "", introduction: "Build, edit and \"reset\"." }) });
+    assert.equal(described.status, 200, JSON.stringify(described.body));
     const again = await create(server, { title: "Edit Course 2" });
     assert.deepEqual([again.body.mnemonic, again.body.version], [code, 2]);
+    assert.equal((await as(backend.port, server, "GET", `/links/api/fn/mnemonic/${code}`)).body.metadata.introduction, "Build, edit and \"reset\".");
 
     // Favorites (7.10's island code screen).
     const favorites = `/fortnite/api/game/v2/creative/favorites/${other.accountId}`;

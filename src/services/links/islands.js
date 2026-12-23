@@ -31,6 +31,7 @@ export const linksNamespace = "fn";
 export const maxFeatured = 6;
 export const maxTitle = 40;
 export const maxTagline = 150;
+export const maxIntroduction = 1024;
 export const maxLocale = 10;
 const mnemonicPattern = /^\d{4}-\d{4}-\d{4}$/;
 
@@ -108,7 +109,7 @@ export function createIslandLinkStore(dataDir) {
 
   // Publishes an island: `contents` (the island's file as saved) becomes the new version of the island's link, made if the
   // island has none yet. {accountId, creatorName, plotItemId, islandType, title, tagline, locale, contents, by}.
-  function publish({ accountId, creatorName, plotItemId, islandType, title, tagline = "", locale = "", youtubeVideoId = "", contents, by = "player" }) {
+  function publish({ accountId, creatorName, plotItemId, islandType, title, tagline = "", locale = "", youtubeVideoId = "", introduction = "", contents, by = "player" }) {
     if (!Buffer.isBuffer(contents) || !contents.length) throw new Error("The island has no save to publish yet");
     const now = new Date().toISOString();
     const existing = plotItemId ? ofIsland(accountId, plotItemId) : null;
@@ -120,6 +121,7 @@ export function createIslandLinkStore(dataDir) {
     });
     // A republish keeps the admin's picture; the video is the one published with.
     link.youtubeVideoId = youtubeVideoIdOf(youtubeVideoId) || undefined;
+    link.introduction = clean(introduction, maxIntroduction) || undefined;
     const target = fileOf(link);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(`${target}.tmp`, contents);
@@ -314,6 +316,9 @@ export function linkJson(link, version = link.version, imageUrl = (value) => val
         joinInProgressType: "Spectate",
         joinInProgressTeam: 255
       },
+      // The island's Description tab (SetCreativePlotMetadata), which the server shows in the rift (FCreativeLoadedLinkData::
+      // IslandIntroduction, CoreV2 FCreativeLoadedLinkData::SetFromLink).
+      ...(link.introduction ? { introduction: link.introduction } : {}),
       ...(image ? { image_url: image } : {}),
       ...(link.youtubeVideoId ? { youtube_video_id: link.youtubeVideoId } : {})
     },
