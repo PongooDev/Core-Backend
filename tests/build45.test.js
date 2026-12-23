@@ -22,7 +22,8 @@ import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { brokenChallengeOf } from "../src/profiles/challenges.js";
 import { mtxProfileId, usesCommonProfiles } from "../src/profiles/common.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
-import { itemShopOffers } from "../src/store/itemshop.js";
+import { eventStoreOffers } from "../src/store/eventstore.js";
+import { itemShopOffers, seasonMoment } from "../src/store/itemshop.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
 import { advanceObjective, claimQuest, grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
@@ -279,4 +280,26 @@ test("Blockbuster's later parts hand out their first quests while their flag is 
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
+});
+
+test("4.5's Event Store: Stars and Stripes Penny and A.C., and the Weekly Store's Freedom's Herald and Lynx, from 5 July on Season 4's replay", () => {
+  const heroes = ["Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", "Hero:hid_outlander_010_m_4thjuly_sr_t01"];
+  const weapons = ["Schematic:sid_pistol_firecracker_sr_ore_t01", "Schematic:sid_assault_military_burst_sr_ore_t01"];
+  const quadLauncher = "Schematic:sid_explosive_launcher_military_sr_ore_t01";
+  const seen = new Set();
+  for (let day = 0; day < 72; ++day) {
+    const at = new Date(now.getTime() + day * 24 * 60 * 60 * 1000);
+    for (const build of [v442, ...v45s]) inBuild(build, () => {
+      const july = build !== v442 && seasonMoment(at, null, 4).getTime() >= Date.parse("2018-07-05T00:00:00.000Z");
+      const { STWSpecialEventStoreFront: events, STWRotationalEventStorefront: weekly } = eventStoreOffers(at);
+      const priceIn = (store, id) => store.filter(({ templateId }) => templateId === id).map(({ price }) => price);
+      for (const id of heroes) assert.deepEqual(priceIn(events, id), july ? [2800] : [], `${build} ${at.toISOString()} ${id}`);
+      for (const id of weapons) assert.equal(priceIn(weekly.slice(0, 2), id).length, july ? 1 : 0, `${build} ${at.toISOString()} ${id}`);
+      assert.equal(weekly[0].templateId === quadLauncher, !july);
+      assert.equal(priceIn(events, quadLauncher).length, july ? 1 : 0, "the Quad Launcher is back among the event items that week");
+      assert.equal(new Set(weekly.map(({ templateId }) => templateId)).size, weekly.length, "nothing twice");
+      if (build === v45) seen.add(july);
+    });
+  }
+  assert.deepEqual([...seen].sort(), [false, true]);
 });

@@ -215,6 +215,11 @@ export const spring2018End = "2018-02-22T00:00:00.000Z";
 // weapons below, and 4.2 adds its card pack CardPack_Explosive_Launcher_Military_SR), in the HackSAW's place on 4.2 and
 // later, at a legendary schematic's 1,680 Gold, one (🟡: Epic's price and limit aren't recorded). So on 4.2 it leaves the
 // event items and the HackSAW is back among them, as on 4.0.
+// 4.5's (CL-4159770, CL-4166199; v4.5's Content Update, whose items are in its data): the "Freedom's Herald Pistol" and the
+// "Lynx Assault Rifle", both in the Weekly Store from July 4 at 8 PM ET (SID_Pistol_Firecracker_SR_Ore_T01 and
+// SID_Assault_Military_Burst_SR_Ore_T01, named so in 4.5's data), in the Quad Launcher's place from 5 July 00:00 UTC to the end
+// of Season 4's replay, which is their week. The Lynx is the Fortnite Wiki's 1,680 Gold; 🟡 the pistol's price and both limits
+// are Core's, as the Quad Launcher's.
 // 5.30's (CL-4305896): "Bundlebuss Assault Rifle is now available in the Weekly Store. Available from August 23 at 4 AM ET
 // to August 29 at 8 PM ET. A surprisingly accurate multi-barreled Flintlock rifle that fires in powerful bursts." That is
 // the Flintlock assault rifle, SID_Assault_Flintlock_SR_Ore_T01 (Road Trip's Event Store weapon since 5.0, below; 5.30's
@@ -537,6 +542,12 @@ const weeklyFeaturedByBuild = [
     { from: null, items: [{ templateId: "Schematic:sid_assault_flintlock_sr_ore_t01", price: 1680, limit: 1 }] }
   ] },
   { firstBuild: 4305896, items: [{ templateId: "Schematic:sid_assault_flintlock_sr_ore_t01", price: 1680, limit: 1 }] },
+  { firstBuild: 4204761, items: [{ templateId: "Schematic:sid_explosive_launcher_military_sr_ore_t01", price: 1680, limit: 1 }] },
+  { firstBuild: 4159770, season: 4, weeks: [
+    { from: "2018-07-05T00:00:00.000Z", items: [{ templateId: "Schematic:sid_pistol_firecracker_sr_ore_t01", price: 1680, limit: 1 },
+      { templateId: "Schematic:sid_assault_military_burst_sr_ore_t01", price: 1680, limit: 1 }] },
+    { from: null, items: [{ templateId: "Schematic:sid_explosive_launcher_military_sr_ore_t01", price: 1680, limit: 1 }] }
+  ] },
   { firstBuild: 4072250, items: [{ templateId: "Schematic:sid_explosive_launcher_military_sr_ore_t01", price: 1680, limit: 1 }] },
   { firstBuild: 4053532, items: [{ templateId: "Schematic:sid_assault_lmg_military_sr_ore_t01", price: 1680, limit: 1 }] },
   { firstBuild: 3915963, items: [{ templateId: "Schematic:sid_shotgun_dragon_drum_sr_ore_t01", price: 1680, limit: 1 }] },
@@ -619,7 +630,9 @@ const springItemsNow = () => [...springEventItems,
 // event items are the four heroes, a legendary Survivor and the weapons, at a legendary hero's 2,800, a legendary
 // Survivor's 700 and a legendary schematic's 1,680, one each (🟡: Epic's prices and limits aren't recorded, except Raven's
 // 2,800 Gold). 4.1 moves the HackSAW to the Weekly Store (weeklyFeaturedByBuild), so there it leaves the event items; 4.2
-// moves the Quad Launcher there instead.
+// moves the Quad Launcher there instead. 4.5 (v4.5's Content Update) has the two Stars and Stripes heroes, Penny and A.C. (later
+// renamed Patriot Penny and Old Glory A.C.), "available July 4 at 8pm ET": on Season 4's replay from 5 July 00:00 UTC, at a
+// legendary hero's price (🟡 the price and limit are Core's).
 const blockbusterWeapons = ["assault_military_auto", "assault_military_surgical", "assault_smg_silenced_military", "assault_lmg_military",
   "pistol_silenced_military", "shotgun_military", "sniper_military", "sniper_crossbow_military", "piercing_spear_military",
   "explosive_launcher_military"];
@@ -631,7 +644,12 @@ const blockbusterEventItems = [
   { templateId: "Worker:workerbasic_sr_t01", price: 700, limit: 1 },
   ...blockbusterWeapons.map((name) => ({ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 }))
 ];
-const blockbusterItems = (now) => blockbusterEventItems.filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
+const starsAndStripesHeroes = ["Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", "Hero:hid_outlander_010_m_4thjuly_sr_t01"]
+  .map((templateId) => ({ templateId, price: 2800, limit: 1 }));
+const starsAndStripesFrom = Date.parse("2018-07-05T00:00:00.000Z");
+const blockbusterItems = (now) => [...blockbusterEventItems,
+  ...(Number(currentBuild()) >= 4159770 && seasonMoment(now, null, 4).getTime() >= starsAndStripesFrom ? starsAndStripesHeroes : [])]
+  .filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
 export const blockbuster2018End = "2018-07-12T00:00:00.000Z";
 const blockbusterNow = () => storeEventNow() === blockbuster2018;
 // 5.0's (CL-4204761, CL-4214610) Road Trip (events/roadtrip2018.js) opens a store of its own, sold for Gold as Blockbuster's
