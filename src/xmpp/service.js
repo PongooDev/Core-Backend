@@ -61,7 +61,8 @@ function replyError(connection, iq, type = "cancel", condition = "service-unavai
 // publicRooms: room names (the part before @muc.) that belong to the server, like the general chat rooms.
 // welcome: { rooms, sender: { id, displayName }, text, delayMs }: a message each login gets once, from the server, in the
 // first of these rooms it joins. Only that player gets it.
-export function createXmppService({ tokens, contactsOf = () => [], publicRooms = [], welcome = null, quiet = false }) {
+export function createXmppService({ tokens, contactsOf = () => [], publicRooms = [], welcome = null, quiet = false,
+  maxUnsent = 16 * 1024 * 1024, maxRooms = 64 }) {
   const say = quiet ? () => {} : (message) => log("XMPP", message);
   const online = new Map(); // accountId -> Map(resource -> connection)
   const connections = new Set();
@@ -106,7 +107,7 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
     });
   }
 
-  const rooms = createRooms({ reply, replyError, stanzaError, isPublic: (name) => serverRooms.has(name.toLowerCase()), log: say,
+  const rooms = createRooms({ reply, replyError, stanzaError, isPublic: (name) => serverRooms.has(name.toLowerCase()), log: say, maxRooms,
     onJoin: sendWelcome,
     onLeave: (connection, room) => {
       if (serverRooms.has(roomName(room)) && connection.accountId) {
@@ -270,7 +271,14 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
       socket, accountId: null, session: null, resource: null, jid: null, bare: null, domain: defaultDomain, mucDomain: `muc.${defaultDomain}`,
       available: false, shown: false, presence: null, rooms: new Set(), closed: false, streamed: false, authFailed: false,
       send(stanza) {
-        if (!this.closed && socket.writable) socket.write(String(stanza));
+        if (this.closed || !socket.writable) return;
+        socket.write(String(stanza));
+        // One that no longer reads what it is sent would have all of it kept for it.
+        if (socket.writableLength > maxUnsent) {
+          say(`Closing the stream of ${this.accountId ?? socket.remoteAddress}: it has ${Math.round(socket.writableLength / 1024)} KB left to read`);
+          this.closed = true;
+          socket.destroy();
+        }
       },
       // Ends the stream, with a stream error when given one (conflict, not-well-formed...).
       close(condition) {

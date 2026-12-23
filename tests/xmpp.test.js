@@ -10,9 +10,9 @@ import { chatService, chatWelcome } from "../src/services/fortnite/chat.js";
 import { domain, login } from "./xmpp-client.js";
 
 // The service on its own server, with made-up tokens and a friends list.
-async function startXmpp(contacts = {}, { welcome, sessions = Object.fromEntries(["alice", "bob", "carol"].map((id) => [`token-${id}`, { accountId: id }])) } = {}) {
+async function startXmpp(contacts = {}, { welcome, maxUnsent, maxRooms, sessions = Object.fromEntries(["alice", "bob", "carol"].map((id) => [`token-${id}`, { accountId: id }])) } = {}) {
   const xmpp = createXmppService({ tokens: { find: (token) => sessions[token] ?? null }, contactsOf: (id) => contacts[id] ?? [],
-    publicRooms: ["Global", "GlobalBattleRoyale", "Founders"], welcome, quiet: true });
+    publicRooms: ["Global", "GlobalBattleRoyale", "Founders"], welcome, maxUnsent, maxRooms, quiet: true });
   const server = net.createServer((socket) => xmpp.handle(socket));
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -741,5 +741,54 @@ test("the account service names the message's sender, and nobody can add, block 
     }
   } finally {
     backend.close();
+  }
+});
+
+test("a room's nick names its own player, and a connection is in so many rooms at most", async () => {
+  const [one, two] = ["0123456789abcdef0123456789abcdef", "fedcba9876543210fedcba9876543210"];
+  const xmpp = await startXmpp({}, { maxRooms: 3, sessions: Object.fromEntries([one, two].map((id) => [`token-${id}`, { accountId: id }])) });
+  try {
+    const { client } = await xmpp.login(one);
+    const join = async (room, nick) => {
+      client.send(`<presence to="${room}@muc.${domain}/${nick}"><x xmlns="http://jabber.org/protocol/muc"/></presence>`);
+      const { attrs } = await client.next((stanza) => stanza.name === "presence" && stanza.attrs.from === `${room}@muc.${domain}/${nick}`);
+      return attrs.type ?? "joined";
+    };
+    assert.equal(await join("party-1", `One:${two}:V2:Fortnite:WIN::${one}`), "error");
+    assert.equal(await join("party-1", two), "error");
+    assert.equal(await join("party-1", `One:${one}:V2:Fortnite:WIN::${two}`), "joined");
+    assert.equal(await join("party-2", one), "joined");
+    assert.equal(await join("party-3", "One"), "joined");
+    assert.equal(await join("party-4", "One"), "error");
+    assert.equal(await join("party-3", "One"), "joined");
+    client.send(`<presence type="unavailable" to="party-3@muc.${domain}/One"/>`);
+    await client.next((stanza) => stanza.attrs?.type === "unavailable");
+    assert.equal(await join("party-4", "One"), "joined");
+  } finally {
+    xmpp.close();
+  }
+});
+
+test("a stream whose client no longer reads is closed: offline to friends and out of its rooms, the others go on", async () => {
+  const xmpp = await startXmpp({ alice: ["bob"], bob: ["alice"] }, { maxUnsent: 256 * 1024 });
+  try {
+    const slow = await xmpp.login("alice");
+    const bob = await xmpp.login("bob");
+    for (const { client } of [bob, slow]) client.send(`<presence/><presence to="party-1@muc.${domain}/${client === bob.client ? "Bob" : "Alice"}"><x xmlns="http://jabber.org/protocol/muc"/></presence>`);
+    await bob.client.next((stanza) => stanza.name === "presence" && stanza.attrs.from === `party-1@muc.${domain}/Alice`);
+    assert.equal(xmpp.xmpp.roomOccupants("party-1"), 2);
+    slow.client.socket.pause();
+    const text = "x".repeat(200_000);
+    for (let sent = 0; xmpp.xmpp.isOnline("alice") && sent < 300; sent++) {
+      bob.client.send(`<message to="alice@${domain}" type="chat"><body>${text}</body></message>`);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    assert.equal(xmpp.xmpp.isOnline("alice"), false);
+    assert.equal(xmpp.xmpp.roomOccupants("party-1"), 1);
+    for (const from of [slow.jid, `party-1@muc.${domain}/Alice`]) await bob.client.next((stanza) => stanza.attrs?.type === "unavailable" && stanza.attrs.from === from);
+    bob.client.send(`<iq type="get" id="ping_2"><ping xmlns="urn:xmpp:ping"/></iq>`);
+    assert.equal((await bob.client.next((stanza) => stanza.attrs?.id === "ping_2")).attrs.type, "result");
+  } finally {
+    xmpp.close();
   }
 });

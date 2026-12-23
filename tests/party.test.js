@@ -1,5 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createPartyStore, partyRoutes } from "../src/services/party/parties.js";
+import { once } from "node:events";
+import express from "express";
+import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
 import { dedicatedServerToken, get, post, request, startBackend, userLogin } from "./helpers.js";
@@ -525,5 +529,73 @@ test("an invite is over once its time is up: not listed, not counted and no way 
     guest.client.close();
   } finally {
     backend.close();
+  }
+});
+
+test("INVITE_AND_FORMER doesn't let a kicked member back in without an invite", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["KickCaptain", "KickGuest"]);
+    await request(backend.port, "PATCH", `${base}/parties/${party.id}`, one.token, { config: { joinability: "INVITE_AND_FORMER" } });
+    const join = () => post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/join`, two.token, { connection: { id: two.jid, meta: {} }, meta: {} });
+    assert.equal((await request(backend.port, "DELETE", `${base}/parties/${party.id}/members/${two.accountId}`, one.token)).status, 204);
+    assert.equal((await join()).status, 403);
+    assert.equal((await post(backend.port, `${base}/parties/${party.id}/invites/${two.accountId}`, one.token, {})).status, 204);
+    assert.equal((await join()).body.status, "JOINED");
+    for (const client of [one.client, two.client]) client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+// The routes alone, with accounts "p0" to "p999" whose token is their id.
+async function partyServer(parties) {
+  const known = (id) => (/^p\d{1,3}$/.test(id) ? { id, displayName: id } : null);
+  const app = express();
+  app.use(express.json());
+  app.use(partyRoutes({ parties, accounts: { get: known }, tokens: { find: (token) => (known(token) ? { accountId: token } : null) } }));
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  return { port: server.address().port, close: () => server.close() };
+}
+
+test("invites and pings: to accounts there are, an evening's worth of them, and an invite lasts a day at most", async () => {
+  const server = await partyServer(createPartyStore());
+  try {
+    const party = (await post(server.port, `${base}/parties`, "p0", { config: { invite_ttl: 1e300 } })).body;
+    assert.equal(party.config.invite_ttl, 86400);
+    const invite = (to, from = "p0") => post(server.port, `${base}/parties/${party.id}/invites/${to}`, from, {});
+    const ping = (to) => post(server.port, `${base}/user/${to}/pings/p0`, "p0", {});
+    assert.equal((await invite("nobody")).status, 404);
+    assert.equal((await ping("nobody")).status, 404);
+    for (let i = 1; i <= 200; i++) assert.equal((await invite(`p${i}`)).status, 204);
+    assert.equal((await invite("p201")).status, 429);
+    assert.equal((await invite("p200")).status, 204, "one already invited can be invited again");
+    for (let i = 1; i <= 200; i++) assert.equal((await ping(`p${i}`)).status, 200);
+    assert.equal((await ping("p201")).status, 429);
+    assert.equal((await ping("p200")).status, 200);
+    assert.equal((await request(server.port, "DELETE", `${base}/user/p1/pings/p0`, "p1")).status, 204);
+    assert.equal((await ping("p201")).status, 200);
+  } finally {
+    server.close();
+  }
+});
+
+test("the kept parties have no invite or ping whose time is up", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-party-"));
+  try {
+    const parties = createPartyStore(dir);
+    const at = (ms) => new Date(Date.now() + ms).toISOString();
+    for (const [to, ms] of [["p1", -1000], ["p2", 60_000]]) parties.pings.set(to, [{ sent_by: "p0", sent_to: to, expires_at: at(ms) }]);
+    parties.parties.set("party", { id: "party", ns: "Fortnite", members: [], formerMembers: new Set(), absences: new Map(),
+      invites: [{ sent_to: "p1", expires_at: at(-1000) }, { sent_to: "p2", expires_at: at(60_000) }] });
+    parties.changed();
+    parties.flush();
+    const kept = JSON.parse(fs.readFileSync(path.join(dir, "party", "parties.json"), "utf8"));
+    assert.deepEqual(kept.pings.map((ping) => ping.sent_to), ["p2"]);
+    assert.deepEqual(kept.parties[0].invites.map((invite) => invite.sent_to), ["p2"]);
+    assert.deepEqual([...parties.pings.keys()], ["p2"]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

@@ -17,7 +17,7 @@ const ns = {
 // onLeave(connection, room) runs after an occupant has left a room (by presence, a new nick or disconnecting).
 // onJoin(connection, room) runs after a new occupant has been told it is in.
 // log(message) gets a line for each join and leave: room, nick, account and what came of it.
-export function createRooms({ reply, replyError, stanzaError, isPublic = () => false, onJoin = () => {}, onLeave = () => {}, log = () => {} }) {
+export function createRooms({ reply, replyError, stanzaError, isPublic = () => false, onJoin = () => {}, onLeave = () => {}, log = () => {}, maxRooms = Infinity }) {
   const rooms = new Map();
   const key = (target) => `${target.local.toLowerCase()}@${target.domain.toLowerCase()}`;
 
@@ -54,7 +54,22 @@ export function createRooms({ reply, replyError, stanzaError, isPublic = () => f
     onLeave(occupant.connection, room);
   }
 
+  // The account a nick names: the game's nick is <display name>:<account id>:<resource>, its own player's (FOnlineChatMcp's
+  // CreateRoom, JoinPublicRoom and JoinPrivateRoom: 12.00 0xFFFF80088F3ED770, 0xFFFF80088F3FE9B0, 0xFFFF80088F3FE4C0; 4.1 RVA
+  // 0x3B34D0, 0x3DAD40, 0x3DA7E0), and players are known by the id in it. A nick of another form names nobody.
+  const nickAccount = (nick) => /^(?:[^:]*:)?([0-9a-f]{32})(?::|$)/i.exec(nick)?.[1].toLowerCase();
+
   function join(connection, presence, target) {
+    const named = nickAccount(target.resource);
+    if (named && named !== connection.accountId) {
+      log(`MUC join ${target.local} (${connection.accountId}): refused, the nick is another account's`);
+      return connection.send(stanzaError(presence, "modify", "not-acceptable"));
+    }
+    if (connection.rooms.size >= maxRooms && !connection.rooms.has(key(target))) {
+      if (!connection.roomsFull) log(`MUC join ${target.local} (${connection.accountId}): refused, it is in ${maxRooms} rooms`);
+      connection.roomsFull = true;
+      return connection.send(stanzaError(presence, "wait", "resource-constraint"));
+    }
     let room = rooms.get(key(target));
     const created = !room && !isPublic(target.local);
     if (!room) {

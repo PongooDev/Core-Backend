@@ -90,6 +90,12 @@ const defaultAbsenceGraceMs = 5 * 60_000;
 const defaultRestoreGraceMs = 90_000;
 // How often the kept parties say that the backend still runs (alive_at).
 const aliveStampMs = 60_000;
+// The most invites and pings that stand at once: far above an evening's, so that they can't grow without end.
+const maxPartyInvites = 500;
+const maxSentInvites = 200;
+const maxSentPings = 200;
+// An invite's life in seconds, a day at most. The builds send none (8.30's request), so it is nearly always the default below.
+const maxInviteTtl = 24 * 3600;
 const defaultConfig = { type: "DEFAULT", joinability: "OPEN", discoverability: "ALL", sub_type: "default", max_size: 16,
   invite_ttl: 14400, join_confirmation: false, intention_ttl: 60 };
 const configKeys = Object.keys(defaultConfig);
@@ -122,6 +128,7 @@ function cleanConfig(value, base = defaultConfig) {
     config[key] = value[key];
   }
   config.max_size = Math.min(16, Math.max(1, Math.trunc(config.max_size)));
+  config.invite_ttl = Math.min(maxInviteTtl, Math.max(1, Math.trunc(config.invite_ttl)));
   return config;
 }
 
@@ -168,7 +175,11 @@ export function createPartyStore(dataDir = null) {
       if (isObject(ping) && typeof ping.sent_to === "string") pings.set(ping.sent_to, [...(pings.get(ping.sent_to) ?? []), ping]);
     }
   }
-  const writer = file ? createSnapshotWriter(file, () => ({ alive_at: Date.now(), parties: [...parties.values()].map((party) => savedParty(party, store.lastSeenOf)), pings: [...pings.values()].flat() })) : null;
+  // Invites and pings whose time is up go when the parties are kept.
+  const writer = file ? createSnapshotWriter(file, () => {
+    for (const party of parties.values()) if (Array.isArray(party.invites)) party.invites = party.invites.filter(inviteStands);
+    return { alive_at: Date.now(), parties: [...parties.values()].map((party) => savedParty(party, store.lastSeenOf)), pings: [...pings.keys()].flatMap(livePings) };
+  }) : null;
   if (writer) setInterval(() => { if (parties.size) writer.schedule(); }, aliveStampMs).unref();
   const livePings = (accountId) => {
     const live = (pings.get(accountId) ?? []).filter((ping) => Date.parse(ping.expires_at) > Date.now());
@@ -186,6 +197,7 @@ export function createPartyStore(dataDir = null) {
     changed: () => writer?.schedule(),
     flush: () => writer?.flush(),
     pingsTo: livePings,
+    pingsFrom: (pingerId) => [...pings.keys()].flatMap(livePings).filter((ping) => ping.sent_by === pingerId),
     pingFrom: (accountId, pingerId) => livePings(accountId).find((ping) => ping.sent_by === pingerId) ?? null,
     addPing: (ping) => pings.set(ping.sent_to, [...livePings(ping.sent_to).filter((entry) => entry.sent_by !== ping.sent_by), ping]),
     removePing: (accountId, pingerId) => {
@@ -195,6 +207,7 @@ export function createPartyStore(dataDir = null) {
     },
     get: (id) => parties.get(id) ?? null,
     of: (accountId) => [...parties.values()].find((party) => party.members.some((member) => member.account_id === accountId)) ?? null,
+    invitesFrom: (accountId) => [...parties.values()].flatMap((party) => party.invites.filter((invite) => invite.sent_by === accountId && inviteStands(invite))),
     invitesTo: (accountId) => [...parties.values()].flatMap((party) => party.invites.filter((invite) => invite.sent_to === accountId && inviteStands(invite)))
   };
   return store;
@@ -234,7 +247,9 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     cancelExpiry(party, member.account_id);
     const recipients = party.members.map((entry) => entry.account_id);
     party.members = party.members.filter((entry) => entry !== member);
-    party.formerMembers.add(member.account_id);
+    // Kicked: no longer one of those INVITE_AND_FORMER lets back in.
+    if (type === "MEMBER_KICKED") party.formerMembers.delete(member.account_id);
+    else party.formerMembers.add(member.account_id);
     party.absences.delete(member.account_id);
     changed(party);
     notify(party, type, { account_id: member.account_id, revision: party.revision, member_state_updated: {} }, recipients);
@@ -298,6 +313,12 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   const captain = (req, res, next) => (captainOf(req.party)?.account_id === req.session.accountId ? next()
     : partyError(res, 403, "not_leader", `${req.session.accountId} is not the captain of party ${req.party.id}`, [req.session.accountId]));
   const auth = requireAuth(tokens);
+  // Invites and pings go to accounts there are.
+  const isAccount = (accountId) => !accounts?.get || Boolean(accounts.get(accountId));
+  const noAccount = (res, accountId) => sendError(res, 404, "errors.com.epicgames.account.account_not_found", `Sorry, we couldn't find an account for ${accountId}`);
+  // 🟡 The limits' error code is Core's: Epic's isn't in the client.
+  const tooMany = (res, what) => partyError(res, 429, "too_many_requests", `Too many ${what} are waiting for an answer`);
+  const pingFits = (from, to) => Boolean(parties.pingFrom(to, from)) || parties.pingsFrom(from).length < maxSentPings;
 
   // Every request but a GET may change a party or ping: kept once it is answered.
   router.use(base, (req, res, next) => {
@@ -605,6 +626,8 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   router.post(`${base}/user/:accountId/pings/:fromAccountId`, auth, (req, res) => {
     const pair = pingPair(req);
     if (!pair || pair.self === pair.other) return partyError(res, 403, "not_authorized", "This token cannot act for that account");
+    if (!isAccount(pair.other)) return noAccount(res, pair.other);
+    if (!pingFits(pair.self, pair.other)) return tooMany(res, "pings");
     res.json(sendPing(req.params.namespace, pair.self, pair.other, req.body));
   });
 
@@ -662,6 +685,10 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
 
   router.post(`${base}/parties/:partyId/invites/:accountId`, auth, findParty, inParty, (req, res) => {
     const party = req.party;
+    if (!isAccount(req.params.accountId)) return noAccount(res, req.params.accountId);
+    party.invites = party.invites.filter(inviteStands);
+    if (!party.invites.some((entry) => entry.sent_to === req.params.accountId)
+      && (party.invites.length >= maxPartyInvites || parties.invitesFrom(req.session.accountId).length >= maxSentInvites)) return tooMany(res, "invites");
     const at = new Date();
     const invite = {
       party_id: party.id,
@@ -673,7 +700,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       expires_at: new Date(at.getTime() + party.config.invite_ttl * 1000).toISOString(),
       status: "SENT"
     };
-    party.invites = party.invites.filter((entry) => entry.sent_to !== invite.sent_to && inviteStands(entry));
+    party.invites = party.invites.filter((entry) => entry.sent_to !== invite.sent_to);
     party.invites.push(invite);
     notify(party, "INITIAL_INVITE", {
       inviter_id: invite.sent_by,
@@ -688,7 +715,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     }, [invite.sent_to]);
     // 11.11 (CL-10082788) sends its invite and ping as one request, this one with ?sendPing=true (bSendCombinedInvitesAndPings, true
     // in its DefaultEngine.ini; the exe's "sendPing", new beside 11.10's).
-    if (String(req.query.sendPing).toLowerCase() === "true") sendPing(req.params.namespace, invite.sent_by, invite.sent_to, req.body);
+    if (String(req.query.sendPing).toLowerCase() === "true" && pingFits(invite.sent_by, invite.sent_to)) sendPing(req.params.namespace, invite.sent_by, invite.sent_to, req.body);
     res.status(204).end();
   });
 
