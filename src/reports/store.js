@@ -2,15 +2,70 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
+import { log } from "../log.js";
 
 const REPORT_ID_PATTERN = /^\d+_[0-9a-f]{8}$/;
 
-export function createReportStore(dataDir) {
+// What is kept of the reports' attachments (screenshots and client logs, some MB each) and how many reports: one player's,
+// whose own oldest make room for their newest, and everyone's, past which a report is kept without its attachments, so no
+// one's reports push out another's.
+const reportLimits = { accountBytes: 256 * 1024 * 1024, totalBytes: 4 * 1024 * 1024 * 1024, accountReports: 1000 };
+
+export function createReportStore(dataDir, limits = {}) {
+  const { accountBytes, totalBytes, accountReports } = { ...reportLimits, ...limits };
   const dir = dataDir && path.join(dataDir, "reports");
   if (dir && !fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
-  return {
+  // report id -> { accountId, bytes } of its attachments, the oldest first; read once, when the first report comes.
+  let kept = null;
+  function keptReports() {
+    if (kept) return kept;
+    kept = new Map();
+    for (const id of fs.readdirSync(dir).filter((name) => REPORT_ID_PATTERN.test(name)).sort()) {
+      const report = store.get(id);
+      if (report) kept.set(id, { accountId: report.accountId, bytes: (report.attachments ?? []).reduce((sum, { size }) => sum + (Number(size) || 0), 0) });
+    }
+    return kept;
+  }
+  const bytesOf = (reports) => reports.reduce((sum, [, { bytes }]) => sum + bytes, 0);
+
+  // Room for a report with bytes of attachments; false when it is to be kept without them.
+  function makeRoom(accountId, bytes) {
+    const own = [...keptReports()].filter(([, report]) => report.accountId === accountId);
+    while (own.length >= accountReports) store.delete(own.shift()[0]);
+    if (!bytes) return true;
+    const others = bytesOf([...kept]) - bytesOf(own);
+    let held = bytesOf(own);
+    if (bytes > accountBytes || others + bytes > totalBytes) {
+      log("Feedback", `${accountId ?? "someone"}'s report is kept without its attachments (${bytes} bytes): there is no room for them`);
+      return false;
+    }
+    let dropped = 0;
+    for (const [id, report] of own) {
+      if (held + bytes <= accountBytes && others + held + bytes <= totalBytes) break;
+      if (!report.bytes) continue;
+      held -= report.bytes;
+      dropAttachments(id);
+      dropped++;
+    }
+    if (dropped) log("Feedback", `${accountId ?? "someone"}'s ${dropped} oldest reports with attachments lost them, for the newest's`);
+    return true;
+  }
+
+  function dropAttachments(id) {
+    const report = store.get(id);
+    for (const { name } of report?.attachments ?? []) {
+      const file = store.attachmentPath(id, name);
+      if (file) fs.rmSync(file, { force: true });
+    }
+    if (report) writeJson(path.join(dir, id, "report.json"), { ...report, attachments: [] });
+    kept.get(id).bytes = 0;
+  }
+
+  const store = {
     add(fields, attachments = []) {
+      const accountId = fields.accountId ? String(fields.accountId) : undefined;
+      if (dir && !makeRoom(accountId, attachments.reduce((sum, att) => sum + (att?.name && att.buffer ? att.buffer.length : 0), 0))) attachments = [];
       const id = `${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
       const reportDir = dir && path.join(dir, id);
       if (reportDir) fs.mkdirSync(reportDir, { recursive: true });
@@ -48,7 +103,7 @@ export function createReportStore(dataDir) {
         feedbackType: fields.feedbackType ? String(fields.feedbackType) : undefined,
         subject: String(fields.subject ?? ""),
         body: String(fields.body ?? fields.feedbackbody ?? ""),
-        accountId: fields.accountId ? String(fields.accountId) : undefined,
+        accountId,
         displayName: fields.displayName ? String(fields.displayName) : undefined,
         claimedAccountId: fields.claimedAccountId ? String(fields.claimedAccountId) : undefined,
         claimedDisplayName: fields.claimedDisplayName ? String(fields.claimedDisplayName) : undefined,
@@ -77,6 +132,7 @@ export function createReportStore(dataDir) {
 
       if (reportDir) {
         writeJson(path.join(reportDir, "report.json"), report);
+        kept.set(id, { accountId, bytes: savedAttachments.reduce((sum, { size }) => sum + size, 0) });
       }
       return report;
     },
@@ -133,6 +189,7 @@ export function createReportStore(dataDir) {
       const reportDir = path.join(dir, id);
       if (!fs.existsSync(reportDir)) return false;
       fs.rmSync(reportDir, { recursive: true, force: true });
+      kept?.delete(id);
       return true;
     },
 
@@ -145,4 +202,5 @@ export function createReportStore(dataDir) {
       return null;
     }
   };
+  return store;
 }

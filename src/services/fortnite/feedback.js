@@ -5,8 +5,11 @@ import { currentBuild } from "../../builds/context.js";
 import { versionOf } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
+import { requestAddress } from "../../network.js";
 
 const MAX_REPORT_BYTES = 32 * 1024 * 1024; // 32 MB
+const MAX_REPORT_TEXT = 64 * 1024; // the player's own text; the forms take far less
+const MAX_REPORT_FIELD = 1024;
 const MAX_REPORTS_PER_WINDOW = 5;
 const REPORT_WINDOW_MS = 60 * 1000; // 1 minute
 
@@ -16,10 +19,11 @@ export function clearFeedbackRateLimits() {
   recentReportsByAccount.clear();
 }
 
+// By account, or by address for a token without one (a game that hasn't logged in).
 function isRateLimited(accountId) {
-  if (!accountId) return false;
   const now = Date.now();
   const windowStart = now - REPORT_WINDOW_MS;
+  for (const [sender, times] of recentReportsByAccount) if (!times.some((t) => t > windowStart)) recentReportsByAccount.delete(sender);
   const timestamps = recentReportsByAccount.get(accountId) || [];
   const recent = timestamps.filter((t) => t > windowStart);
   if (recent.length >= MAX_REPORTS_PER_WINDOW) {
@@ -64,7 +68,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
 
   router.post("/fortnite/api/feedback/:kind", requireAuth(tokens), async (req, res) => {
     const accountId = req.session?.accountId;
-    if (isRateLimited(accountId)) {
+    if (isRateLimited(accountId ?? requestAddress(req))) {
       req.resume();
       return res.status(429).json({ error: "Too many feedback reports. Please wait before submitting another report." });
     }
@@ -97,7 +101,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
 
       for (const [key, value] of formData.entries()) {
         if (typeof value === "string") {
-          fields[key] = value;
+          fields[key] = value.slice(0, key === "feedbackbody" ? MAX_REPORT_TEXT : MAX_REPORT_FIELD);
         } else if (value && typeof value === "object" && typeof value.arrayBuffer === "function") {
           const buffer = Buffer.from(await value.arrayBuffer());
           attachments.push({
@@ -168,7 +172,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
   // recorded, 204 as the feedback form's.
   router.put("/fortnite/api/feedback/log-snapshot/:file", requireAuth(tokens), async (req, res) => {
     const accountId = req.session?.accountId;
-    if (isRateLimited(accountId)) {
+    if (isRateLimited(accountId ?? requestAddress(req))) {
       req.resume();
       return res.status(429).json({ error: "Too many feedback reports. Please wait before submitting another report." });
     }
@@ -187,7 +191,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
       return res.status(413).json({ error: "Payload Too Large" });
     }
     const buffer = Buffer.concat(chunks);
-    const file = String(req.params.file ?? "");
+    const file = reportText(req.params.file, 128) ?? "";
     if (buffer.length && reports?.add) {
       const account = accountId && accounts?.get ? accounts.get(accountId) : null;
       reports.add({

@@ -4,7 +4,8 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
-import { get, post, send, startBackend, userLogin } from "./helpers.js";
+import { clientToken, get, post, send, startBackend, userLogin } from "./helpers.js";
+import { createReportStore } from "../src/reports/store.js";
 import { clearFeedbackRateLimits } from "../src/services/fortnite/feedback.js";
 
 const admin = (backend, path, body) => (body === undefined
@@ -538,5 +539,57 @@ test("the game's own log upload (UFortMcpUtils::SubmitLogs, PUT log-snapshot) is
   } finally {
     backend.close();
     fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test("a player's oldest attachments make room for their newest, and past everyone's room a report is kept without its own", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-reports-room-"));
+  try {
+    const limits = { accountBytes: 100, totalBytes: 160, accountReports: 3 };
+    const file = (size) => [{ name: "client.log", buffer: Buffer.alloc(size, 1) }];
+    let reports = createReportStore(dataDir, limits);
+    const has = ({ id }) => reports.attachmentPath(id, "client.log") !== null;
+    const add = (accountId, size) => reports.add({ accountId, subject: "Bug", body: "text" }, size ? file(size) : []);
+    const other = add("other", 40);
+    const first = add("one", 60);
+    // Read back after a restart, the older reports still count.
+    reports = createReportStore(dataDir, limits);
+    const second = add("one", 60);
+    assert.deepEqual([has(other), has(first), has(second)], [true, false, true]);
+    assert.deepEqual([reports.get(first.id).body, reports.get(first.id).attachments], ["text", []]);
+    // Another player's are never taken for it: with no room left the new one's text is kept alone.
+    const third = add("third", 80);
+    assert.deepEqual([has(third), reports.get(third.id).body, has(other), has(second)], [false, "text", true, true]);
+    assert.equal(has(add("one", 101)), false);
+    // So many reports of one player, the oldest out.
+    const last = add("one", 0);
+    assert.deepEqual([reports.get(first.id), Boolean(reports.get(second.id)), Boolean(reports.get(last.id)), Boolean(reports.get(other.id))], [null, true, true, true]);
+    // One the admin deleted leaves its room.
+    assert.equal(reports.delete(second.id), true);
+    assert.equal(has(add("third", 80)), true);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test("a feedback form's text has a highest length, and a sender without an account has the limit of one", async () => {
+  clearFeedbackRateLimits();
+  const backend = await startBackend();
+  try {
+    const token = await clientToken(backend.port);
+    const post = () => {
+      const form = ["--b", 'Content-Disposition: form-data; name="subject"', "", "s".repeat(5000), "--b", 'Content-Disposition: form-data; name="feedbackbody"', "", "t".repeat(200000), "--b--", ""].join("\r\n");
+      return send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/feedback/usertext",
+        headers: { Authorization: `bearer ${token}`, "Content-Type": "multipart/form-data; boundary=b", "Content-Length": Buffer.byteLength(form) } }, form);
+    };
+    const statuses = [];
+    for (let index = 0; index < 6; index++) statuses.push((await post()).status);
+    assert.deepEqual(statuses, [204, 204, 204, 204, 204, 429]);
+    const [{ id }] = (await admin(backend, "/reports")).body;
+    const report = (await admin(backend, `/reports/${id}`)).body;
+    assert.deepEqual([report.subject.length, report.body.length], [1024, 65536]);
+  } finally {
+    clearFeedbackRateLimits();
+    backend.close();
   }
 });
