@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import path from "node:path";
+import fs from "node:fs";
 import { clientToken, get, post, requestToken, startBackend, userLogin } from "./helpers.js";
 
 const admin = (backend, path, body) => (body === undefined ? get(backend.port, `/admin/api${path}`) : post(backend.port, `/admin/api${path}`, undefined, body));
@@ -157,6 +159,14 @@ test("the panel shows the server: overview, game sessions to end, logs and unans
 
     const unknown = (await admin(backend, "/unknown")).body;
     assert.ok(unknown.some((entry) => entry.path === "/fortnite/api/does-not-exist"));
+    // The newest 100 of every build's file, the last lines of each, past a line cut short by a crash.
+    for (const [build, second] of [["3807424", 0], ["4039451", 1]]) {
+      fs.writeFileSync(path.join(backend.dataDir, "logs", "unknown", `${build}.jsonl`), `${Array.from({ length: 150 }, (_, index) => JSON.stringify({ kind: "route", build,
+        time: new Date(Date.UTC(2099, 0, 1, 0, 0, index * 2 + second)).toISOString(), method: "GET", path: `/${index}` })).join("\n")}\n{"kind":"rou\n`);
+    }
+    const newest = (await admin(backend, "/unknown")).body;
+    assert.deepEqual(newest.map(({ build, path: asked }) => `${build}${asked}`),
+      Array.from({ length: 100 }, (_, index) => `${index % 2 ? "3807424" : "4039451"}/${149 - Math.floor(index / 2)}`));
 
     const page = await get(backend.port, "/admin");
     assert.match(page.body, /Core Admin/);

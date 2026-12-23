@@ -619,7 +619,7 @@ export function adminRoutes(context) {
   // counts, online list, recent logins and account list leave them out (Core-Backend #137).
   const isPlayer = (account) => !isServerAccountName(account.displayName);
 
-  router.get("/admin/api/overview", (req, res) => {
+  router.get("/admin/api/overview", async (req, res) => {
     const list = accounts.list().filter(isPlayer);
     res.json({
       // The running code's identity (../version.js reads both once at startup): a launcher install that lost its
@@ -635,7 +635,7 @@ export function adminRoutes(context) {
       online: (xmpp?.onlineAccounts() ?? []).map(({ accountId, resources }) => ({ accountId, displayName: accounts.get(accountId)?.displayName ?? accountId, resources }))
         .filter(({ displayName }) => !isServerAccountName(displayName)),
       sessions: sessions.list().map(sessionSummary),
-      recentLogins: list.filter((account) => account.lastLogin).sort((a, b) => b.lastLogin.localeCompare(a.lastLogin)).slice(0, 8).map(summary)
+      recentLogins: await summaries(list.filter((account) => account.lastLogin).sort((a, b) => b.lastLogin.localeCompare(a.lastLogin)).slice(0, 8))
     });
   });
 
@@ -3649,19 +3649,27 @@ export function adminRoutes(context) {
     res.json(recentLogs(Number(req.query.after) || 0, Math.min(Number(req.query.limit) || 500, 2000)));
   });
 
-  // The newest requests Core had no answer for (logs/unknown/<build>.jsonl).
-  router.get("/admin/api/unknown", (req, res) => {
+  // The newest requests Core had no answer for (logs/unknown/<build>.jsonl). Each file is appended to, up to 20 MB
+  // (log.js), so its newest are its last lines and only those are parsed.
+  const shownUnknown = 100;
+  router.get("/admin/api/unknown", async (req, res) => {
     const dir = path.join(dataDir, "logs", "unknown");
-    const entries = fs.existsSync(dir) ? fs.readdirSync(dir).filter((name) => name.endsWith(".jsonl")).flatMap((name) =>
-      fs.readFileSync(path.join(dir, name), "utf8").trim().split("\n").filter(Boolean).map((line) => {
+    const entries = [];
+    for (const name of fs.existsSync(dir) ? fs.readdirSync(dir).filter((file) => file.endsWith(".jsonl")) : []) {
+      const lines = (await fs.promises.readFile(path.join(dir, name), "utf8")).split("\n");
+      const newest = [];
+      for (let at = lines.length - 1; at >= 0 && newest.length < shownUnknown; at--) {
         try {
-          return JSON.parse(line);
+          const entry = JSON.parse(lines[at]);
+          if (entry) newest.push(entry);
         } catch {
-          return null;
+          // An empty or broken line.
         }
-      }).filter(Boolean)) : [];
+      }
+      entries.push(...newest.reverse());
+    }
     entries.sort((a, b) => String(b.time).localeCompare(String(a.time)));
-    res.json(entries.slice(0, 100).map(({ time, build, kind, method, host, path: urlPath, url }) => ({ time, build, kind, method, host, path: urlPath, url })));
+    res.json(entries.slice(0, shownUnknown).map(({ time, build, kind, method, host, path: urlPath, url }) => ({ time, build, kind, method, host, path: urlPath, url })));
   });
 
   return router;
