@@ -41,6 +41,38 @@ test("a locked world profile's responses carry lockExpiration until the server u
   }
 });
 
+test("a lock that ran out comes back with its own server's next save, unless another server has taken it since", async (t) => {
+  const backend = await startBackend();
+  try {
+    const { accountId } = await userLogin(backend.port, "StalledHost");
+    const first = await dedicatedServerToken(backend.port);
+    const second = await dedicatedServerToken(backend.port);
+    const lock = (server) => post(backend.port, serverCommand(accountId, "LockProfiles"), server, {});
+    const save = async (server) => (await post(backend.port, serverCommand(accountId, "BatchUpdatePlayer"), server,
+      { theaterItemUpdate: emptyUpdate, outpostItemUpdate: emptyUpdate, questObjectiveUpdates: [] })).body.lockExpiration;
+    let late = 0;
+    const now = Date.now.bind(Date);
+    t.mock.method(Date, "now", () => now() + late);
+
+    await lock(first);
+    late += 10 * 60 * 1000;
+    assert.equal(await save(second), undefined, "another server's save doesn't bring it back");
+    assert.ok(Date.parse(await save(first)) > Date.now(), "its own does");
+    late += 10 * 60 * 1000;
+    await lock(second);
+    assert.equal(await save(first), undefined, "taken by another server");
+    assert.ok(Date.parse(await save(second)) > Date.now());
+    late += 10 * 60 * 1000;
+    assert.equal(await save(first), undefined, "even once that one has run out");
+    assert.ok(Date.parse(await save(second)) > Date.now());
+    await post(backend.port, serverCommand(accountId, "UnlockProfiles"), second, {});
+    late += 10 * 60 * 1000;
+    assert.equal(await save(second), undefined, "given back is given back");
+  } finally {
+    backend.close();
+  }
+});
+
 test("BatchUpdatePlayer saves the backpack the way the server sends it", async () => {
   const backend = await startBackend();
   try {

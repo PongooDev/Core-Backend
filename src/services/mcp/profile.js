@@ -20,14 +20,14 @@ const unlockCommands = new Set(["UnlockProfiles", "UnlockProfileForWrite"]);
 function trackLock(locks, req) {
   const accountId = req.params.accountId;
   if (req.params.command === "LockProfiles" || req.params.command === "LockProfileForWrite") {
-    locks.lock(accountId, lockTimeout(req.get("x-epicgames-profilewritelock")));
+    locks.lock(accountId, req.session.token, lockTimeout(req.get("x-epicgames-profilewritelock")));
   } else if (unlockCommands.has(req.params.command)) locks.unlock(accountId);
-  else locks.renew(accountId);
+  else locks.renew(accountId, req.session.token);
 }
 
-function withLockExpiration(locks, accountId, result) {
+function withLockExpiration(locks, accountId, server, result) {
   for (const update of [result, ...(result.multiUpdate ?? [])]) {
-    const lockExpiration = locks.expiration(accountId, update.profileId);
+    const lockExpiration = locks.expiration(accountId, update.profileId, server);
     if (lockExpiration) update.lockExpiration = lockExpiration;
   }
   return result;
@@ -188,7 +188,7 @@ function runCommand(commands, context, {
     }
     if (locks) {
       trackLock(locks, req);
-      withLockExpiration(locks, req.params.accountId, result);
+      withLockExpiration(locks, req.params.accountId, req.session.token, result);
     }
     res.json(result);
   };
