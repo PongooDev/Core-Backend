@@ -77,3 +77,18 @@ test("8.00 to 11.50's challenge bundles name their gift boxes, as the freshly ex
     for (const [entry, giftBox] of before) if (next.get(entry) === giftBox && keys(entry)) assert.equal(own.get(entry), giftBox, `${build} ${entry}`);
   }
 });
+
+// oncePerMatch (bAthenaUpdateObjectiveOncePerMatch, profiles/athena.js recordMatchProgress): 11.01's extraction is the first
+// with the whole field, so 5.40 to 11.00 take it for the quests they share. Quest_BR_Eliminate was ten eliminations in any
+// matches until 8.40, and Season 8's week 9 "Eliminations in different matches", five, from 8.50.
+test("5.40 to 11.00's challenges \"in different matches\" move once a match", () => {
+  const quest = (build, id) => inBuild(build, () => getAthenaQuest(id));
+  for (const build of ["4352937", "4402180", "4629139", "5046157", "6165369", "7609292", v1040, "9603448"]) {
+    assert.equal(quest(build, "quest_br_heist_pickupdiamond_differentmatches").oncePerMatch, true, build);
+  }
+  assert.deepEqual([quest("6005771", "quest_br_eliminate").objectives[0].count, quest("6005771", "quest_br_eliminate").oncePerMatch], [10, undefined]);
+  for (const build of ["6058028", "6165369", "6337466", v1040, "9603448"]) {
+    assert.deepEqual([quest(build, "quest_br_eliminate").objectives[0].count, quest(build, "quest_br_eliminate").oncePerMatch], [5, true], build);
+    assert.equal(quest(build, "quest_br_ashton_elims_differentmatches").oncePerMatch, true, build);
+  }
+});

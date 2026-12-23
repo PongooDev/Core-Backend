@@ -53957,6 +53957,7 @@
           "stat": "killingblow_athena_ashton_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -54694,6 +54695,7 @@
           "stat": "collect_legendary_rarity_item"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -57341,6 +57343,7 @@
           "stat": "killingblow_athena_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 10,
@@ -59390,6 +59393,7 @@
           "stat": "hit_player_with_snowball"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -59586,6 +59590,7 @@
           "stat": "thank_location_bus_driver"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -60219,6 +60224,7 @@
           "stat": "interact_athena_heist_diamond_pickedup"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -60257,6 +60263,7 @@
           "stat": "use_item_grappling_hook"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -60356,6 +60363,7 @@
           "stat": "hit_player_with_chillergrenade"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 10,
@@ -62897,6 +62905,7 @@
           "stat": "interact_athena_spookymist"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -64323,6 +64332,7 @@
           "stat": "heal_player_health_anycampfire"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -64356,6 +64366,7 @@
           "stat": "heal_from_campfire_different_matches_with_friend"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -64460,6 +64471,7 @@
           "stat": "interact_athena_supply_drop"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -64476,6 +64488,7 @@
           "stat": "thank_location_bus_driver"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -64576,6 +64589,7 @@
           "stat": "use_vehicle_quadcrasher_or_driftboard"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -65094,6 +65108,7 @@
           "stat": "place_trap_mounted_turret"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -65238,6 +65253,7 @@
           "stat": "complete_athena_with_a_killingblow"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 10,
@@ -65308,6 +65324,7 @@
           "stat": "interact_cannon_projectile"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1000,
@@ -65324,6 +65341,7 @@
           "stat": "visit_location_piratecamp"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -65527,6 +65545,7 @@
           "stat": "revive_athena_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -71373,6 +71392,7 @@
           "stat": "use_vehicle_biplane"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71421,6 +71441,7 @@
           "stat": "place_trap_launchpad_or_campfire"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71531,6 +71552,7 @@
           "stat": "place_trap_freeze"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71547,6 +71569,7 @@
           "stat": "use_geyser"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71579,6 +71602,7 @@
           "stat": "use_vehicle_hamsterball"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71651,6 +71675,7 @@
           "stat": "use_hoverboard"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71699,6 +71724,7 @@
           "stat": "use_item_portafort"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71847,6 +71873,7 @@
           "stat": "use_item_riftportal"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71879,6 +71906,7 @@
           "stat": "ability_athena_thrown_shadowbomb"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71911,6 +71939,7 @@
           "stat": "use_sneakysnowman_different_matches"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71943,6 +71972,7 @@
           "stat": "place_trap"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -71992,6 +72022,7 @@
           "stat": "place_trap_turret_or_damage"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -72008,6 +72039,7 @@
           "stat": "interact_athena_vendingmachine"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -72024,6 +72056,7 @@
           "stat": "use_zipline"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -74308,6 +74341,7 @@
           "stat": "visit_location_sevenseals_fortnitemares"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -74529,6 +74563,7 @@
           "stat": "destroy_athena_deimos_monster_spawner"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,

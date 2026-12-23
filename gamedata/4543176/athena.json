@@ -35478,6 +35478,7 @@
           "stat": "collect_legendary_rarity_item"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -37877,6 +37878,7 @@
           "stat": "interact_athena_heist_diamond_pickedup"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -39748,6 +39750,7 @@
           "stat": "interact_athena_spookymist"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -41176,6 +41179,7 @@
           "stat": "revive_athena_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -44121,6 +44125,7 @@
           "stat": "place_trap_freeze"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -44172,6 +44177,7 @@
           "stat": "use_item_portafort"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -44322,6 +44328,7 @@
           "stat": "use_item_riftportal"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -44373,6 +44380,7 @@
           "stat": "interact_athena_vendingmachine"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -45978,6 +45986,7 @@
           "stat": "visit_location_sevenseals_fortnitemares"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,

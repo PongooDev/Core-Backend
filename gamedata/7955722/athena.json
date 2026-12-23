@@ -37806,6 +37806,7 @@
           "stat": "killingblow_athena_ashton_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -38696,6 +38697,7 @@
           "stat": "collect_legendary_rarity_item"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -38974,6 +38976,7 @@
           "stat": "ability_athena_thrown"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_daily_landat_pressure_happy": {
@@ -38984,6 +38987,7 @@
           "stat": "land_pressure_or_happy"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_daily_landat_tilted_fatal": {
@@ -38994,6 +38998,7 @@
           "stat": "land_tilted_or_fatal"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_daily_outlast_duoorsquads": {
@@ -39191,6 +39196,7 @@
           "stat": "use_vehicle_mech"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_daily_visit_singlematch_paradise_lucky": {
@@ -40845,6 +40851,7 @@
           "stat": "glyph_37"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_dance_chain_04_a": {
@@ -42164,6 +42171,7 @@
           "stat": "destroy_supplydropdrone"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -42236,6 +42244,7 @@
           "stat": "killingblow_athena_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 10,
@@ -43967,6 +43976,7 @@
           "stat": "eliminate_players_teamrumble"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_eliminations_teamrumble_singlematch": {
@@ -43988,6 +43998,7 @@
           "stat": "kill_player_lessthan5_greaterthan150_teamrumble"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_elims_singlelife_teamrumble": {
@@ -44679,6 +44690,7 @@
           "stat": "hit_player_with_snowball"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -44875,6 +44887,7 @@
           "stat": "thank_location_bus_driver"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -45238,6 +45251,7 @@
           "stat": "hit_player_fds_waterballoon_toy"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -45492,6 +45506,7 @@
           "stat": "touch_fds_giant_beachball_differentmatches"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -45514,6 +45529,7 @@
           "stat": "touch_fds_giant_beach_umbrella"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -45960,6 +45976,7 @@
           "stat": "interact_athena_heist_diamond_pickedup"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -45998,6 +46015,7 @@
           "stat": "use_item_grappling_hook"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -46097,6 +46115,7 @@
           "stat": "hit_player_with_chillergrenade"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 10,
@@ -48782,6 +48801,7 @@
           "stat": "interact_athena_spookymist"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -49587,6 +49607,7 @@
           "stat": "land_hotspot"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_land_junk_chain_01a": {
@@ -50035,6 +50056,7 @@
           "stat": "collect_legendary_rarity_item"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_mash_damage_spawners": {
@@ -50681,6 +50703,7 @@
           "stat": "heal_player_health_anycampfire"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -50714,6 +50737,7 @@
           "stat": "heal_from_campfire_different_matches_with_friend"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -50752,6 +50776,7 @@
           "stat": "revive_athena_player_friend"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5000,
@@ -50862,6 +50887,7 @@
           "stat": "interact_athena_supply_drop"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -50878,6 +50904,7 @@
           "stat": "thank_location_bus_driver"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -51000,6 +51027,7 @@
           "stat": "use_vehicle_quadcrasher_or_driftboard"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -51566,6 +51594,7 @@
           "stat": "place_trap_mounted_turret"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -51726,6 +51755,7 @@
           "stat": "complete_athena_with_a_killingblow"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 10,
@@ -51758,6 +51788,7 @@
           "stat": "eliminate_players_teamrumble"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_pp_buriedtreasure": {
@@ -51806,6 +51837,7 @@
           "stat": "interact_cannon_projectile"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1000,
@@ -51822,6 +51854,7 @@
           "stat": "visit_location_piratecamp"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -52091,6 +52124,7 @@
           "stat": "revive_athena_player"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 1,
@@ -61779,6 +61813,7 @@
           "stat": "ability_athena_thrown_applesauce"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -61811,6 +61846,7 @@
           "stat": "use_vehicle_biplane"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -61859,6 +61895,7 @@
           "stat": "place_trap_launchpad_or_campfire"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -61875,6 +61912,7 @@
           "stat": "use_chug_or_chillbronco"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62018,6 +62056,7 @@
           "stat": "ability_athena_thrown_dogsweater"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62050,6 +62089,7 @@
           "stat": "place_trap_freeze"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62066,6 +62106,7 @@
           "stat": "use_geyser"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62098,6 +62139,7 @@
           "stat": "use_vehicle_hamsterball"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62170,6 +62212,7 @@
           "stat": "use_hoverboard"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62186,6 +62229,7 @@
           "stat": "use_hvac"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62234,6 +62278,7 @@
           "stat": "use_item_portafort"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62382,6 +62427,7 @@
           "stat": "use_item_riftportal"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62414,6 +62460,7 @@
           "stat": "ability_athena_thrown_shadowbomb"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62467,6 +62514,7 @@
           "stat": "use_sneakysnowman_different_matches"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62499,6 +62547,7 @@
           "stat": "place_trap"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62548,6 +62597,7 @@
           "stat": "place_trap_turret_or_damage"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62564,6 +62614,7 @@
           "stat": "interact_athena_vendingmachine"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62616,6 +62667,7 @@
           "stat": "use_wind_tunnel_tilted"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 5,
@@ -62632,6 +62684,7 @@
           "stat": "use_zipline"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_use_zipline_differentmatches_prestige": {
@@ -62642,6 +62695,7 @@
           "stat": "use_zipline"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_br_visit_animal": {
@@ -64767,6 +64821,7 @@
           "stat": "win_matches_teamrumble"
         }
       ],
+      "oncePerMatch": true,
       "type": "AthenaChallengeBundleQuest"
     },
     "quest_creative_activate_colorchanging_tiles_100": {
@@ -65840,6 +65895,7 @@
           "stat": "visit_location_sevenseals_fortnitemares"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
@@ -66061,6 +66117,7 @@
           "stat": "destroy_athena_deimos_monster_spawner"
         }
       ],
+      "oncePerMatch": true,
       "rewards": [
         {
           "quantity": 500,
