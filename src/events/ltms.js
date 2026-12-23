@@ -901,8 +901,9 @@ const build1330 = 13884634;
 // (Playlist_Mira*, Playlist_Antares*) and Tilted Taxis (GameFeatures/LTM/Nitrogen). "New summer LTMs continue this week with Gungame
 // and One Shot" (its notes, as the press gave them): Arsenal (Playlist_Gungame_Reverse) and One Shot. The modes they don't name have no
 // recorded days, so no original window: a host's switch alone turns them on. playlistName is the asset's PlaylistName, not its file's
-// (Playlist_Mira is Playlist_Mira_Squads, Playlist_Antares Playlist_Antares_Squads). Not served: Rags to Riches, whose weapon upgrades
-// the build has no server code for, and Tilted Taxis, whose Epic post is of 1 September 2020, after 13.40.
+// (Playlist_Mira is Playlist_Mira_Squads, Playlist_Antares Playlist_Antares_Squads). Rags to Riches'
+// weapon upgrades need a server with CoreV2 5841dc96: the build has no server code for them. Not served: Tilted Taxis, whose Epic post is
+// of 1 September 2020, after 13.40.
 const build1340 = 14113327;
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 // 🟡 No source found has the second wave's days, their order, or which of a mode's team sizes ran (the sizes themselves are the
@@ -2360,6 +2361,15 @@ export const ltms = [
   { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
     playlistTeams: { maxTeamCount: 40, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "40 Teams × 1", description: "All loot must be fished, the best of it from fishing spots (Playlist_Polaris_Solo, 13.40's, 40 players)." },
+  { id: "ragsToRichesSolo", name: "Rags to Riches (Solo)", playlistId: 890, playlistName: "Playlist_Titanium_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "100 Teams × 1", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Solo, 13.40's)." },
+  { id: "ragsToRichesDuos", name: "Rags to Riches (Duos)", playlistId: 891, playlistName: "Playlist_Titanium_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Duos, 13.40's)." },
+  { id: "ragsToRichesSquads", name: "Rags to Riches (Squads)", playlistId: 892, playlistName: "Playlist_Titanium_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "100 Teams × 4", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Squads, 13.40's)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

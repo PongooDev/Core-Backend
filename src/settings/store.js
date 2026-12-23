@@ -134,6 +134,7 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "arsenalSummerSplash",
   "knockoutShuffleSquads", "knockoutShuffleDuos", "knockoutAirRaidSquads", "knockoutAirRaidDuos",
   "tankBattleSeason13Solo", "tankBattleSeason13Duos", "tankBattleSeason13Squads", "fishingFrenzySolo",
+  "ragsToRichesSolo", "ragsToRichesDuos", "ragsToRichesSquads",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).

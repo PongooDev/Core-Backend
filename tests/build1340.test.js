@@ -54,9 +54,11 @@ test("Knockout: Shuffle and Knockout: Air Raid are 13.40's, for a host to turn o
   }
 });
 
-test("Tank Battle and Fishing Frenzy are 13.40's, for a host to turn on", () => {
+test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's, for a host to turn on", () => {
   for (const mode of [["tankBattleSeason13Solo", "Playlist_Tank_Solo", 1014, 100, 1], ["tankBattleSeason13Duos", "Playlist_Tank_Duos", 1015, 100, 2],
-    ["tankBattleSeason13Squads", "Playlist_Tank_Squads", 1016, 100, 4], ["fishingFrenzySolo", "Playlist_Polaris_Solo", 10229, 40, 1]]) hostMode(...mode);
+    ["tankBattleSeason13Squads", "Playlist_Tank_Squads", 1016, 100, 4], ["fishingFrenzySolo", "Playlist_Polaris_Solo", 10229, 40, 1],
+    ["ragsToRichesSolo", "Playlist_Titanium_Solo", 890, 100, 1], ["ragsToRichesDuos", "Playlist_Titanium_Duos", 891, 100, 2],
+    ["ragsToRichesSquads", "Playlist_Titanium_Squads", 892, 100, 4]]) hostMode(...mode);
   assert.match(epicPlaylistImageOf("Playlist_Tank_Solo", v1340), /TankBattle/);
 });
 

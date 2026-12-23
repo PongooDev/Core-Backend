@@ -157,7 +157,7 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // from 12.60's page only (expectedTile below), none on earlier builds'. 12.61's The Device (Playlist_Fritter_40) has Epic's from
   // 12.61's page only (expectedTile below), and 13.20's Close Encounters Squads (Playlist_Close_Squads) and Unvaulted Duos theirs
   // from 13.20's only, and 13.30's Payback! Duos (Playlist_RespawnPB_Duos) from 13.30's only, and Knockout: Shuffle's and Air Raid's (Playlist_Mira_*, Playlist_Antares_*) and Tank Battle's Solo and Duos from 13.40's only.
-  // 13.40's Fishing Frenzy (Playlist_Polaris_Solo) has no tile of Epic's recorded (🟡 the default tile until the host sets one).
+  // 13.40's Fishing Frenzy (Playlist_Polaris_Solo) and Rags to Riches (Playlist_Titanium_*) have no tile of Epic's recorded (🟡 the default tile until the host sets one).
   assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Antares_Duos", "Playlist_Antares_Squads", "Playlist_Close_Squads", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_Squads_P_Respawn",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_Fritter_40", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
@@ -165,7 +165,7 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
-    "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Tank_Duos", "Playlist_Tank_Solo", "Playlist_Unvaulted_Duos", "Playlist_Uranium_P"]);
+    "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Tank_Duos", "Playlist_Tank_Solo", "Playlist_Titanium_Duos", "Playlist_Titanium_Solo", "Playlist_Titanium_Squads", "Playlist_Unvaulted_Duos", "Playlist_Uranium_P"]);
   const score = "/content/api/playlist-images/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
   for (const name of ["Playlist_Score_Solo", "Playlist_Score_Duos", "Playlist_Score_Squads"]) assert.equal(epicPlaylistImages[name], score, name);
   // Season 5's others, as Epic's page of 28 August 2018 named them.
@@ -451,8 +451,8 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   "Playlist_ShowdownAlt_Trios",
   // 11.31's Winterfest One Shot Duos: no Duos tile of Epic's recorded (only Playlist_Low_Squads' BR_LTM_OneShot).
   "Playlist_Low_Duos",
-  // 13.40's Fishing Frenzy: none recorded.
-  "Playlist_Polaris_Solo"];
+  // 13.40's Fishing Frenzy and Rags to Riches: none recorded.
+  "Playlist_Polaris_Solo", "Playlist_Titanium_Duos", "Playlist_Titanium_Solo", "Playlist_Titanium_Squads"];
 test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and Squads keep BR_LobbyTileArt; 8.51 and 10.00 as before (#478)", () => {
   for (const build of ["6337466", "6922310", "7609292"]) {
     assert.equal(epicPlaylistImageOf("Playlist_DefaultSolo", build), season9SoloTile, build);
