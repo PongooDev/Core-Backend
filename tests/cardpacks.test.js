@@ -306,3 +306,21 @@ test("a Birthday Llama holds a weapon and a hero of its year, one of them Legend
   }
   assert.ok(!second.flat().some((templateId) => /vacuumtube|dragon|neonglow|scavenger|hydraulic/.test(templateId)), "no first year item");
 });
+
+test("a pack named after an item gives that item", () => {
+  const gives = [
+    ["3807424", "sniper_standard_winter_sr", "Schematic:sid_sniper_standard_winter_sr_ore_t01"], ["3807424", "launcher_grenade_winter_sr", "Schematic:sid_launcher_grenade_winter_sr_ore_t01"],
+    ["3889387", "dragon_assault_auto_sr", "Schematic:sid_assault_dragon_sr_ore_t01"], ["3889387", "dragon_shotgun_standard_sr", "Schematic:sid_shotgun_dragon_sr_ore_t01"],
+    ["3889387", "dragon_sniper_scope_sr", "Schematic:sid_sniper_dragon_sr_ore_t01"], ["3889387", "spring_defendermelee_sr", "Defender:did_defendermelee_basic_f_sr_t01"],
+    ["4000805", "assault_neonglow_sr", "Schematic:sid_assault_neonglow_sr_ore_t01"], ["4039451", "sniper_crossbow_military_sr", "Schematic:sid_sniper_crossbow_military_sr_ore_t01"],
+    ["4039451", "pistol_handcannon_de_military_sr", "Schematic:sid_pistol_handcannon_de_sr_ore_t01"], ["4214610", "defendershotgun_basic_f_vr", "Defender:did_defendershotgun_basic_f_vr_t01"],
+    ["4214610", "trap_ceiling_falling_vr", "Schematic:sid_ceiling_falling_vr_t01"], ["4214610", "trap_floor_freeze_vr", "Schematic:sid_floor_freeze_vr_t01"]
+  ];
+  for (const [build, pack, templateId] of gives) assert.deepEqual(inBuild(build, () => rollContents(`CardPack:cardpack_${pack}`)), [{ templateId, quantity: 1 }], pack);
+  inBuild("4214610", () => {
+    for (let roll = 0; roll < 20; roll++) {
+      assert.match(rollContents("CardPack:cardpack_event_scavenger_melee_vr")[0].templateId, /^Schematic:sid_(edged|blunt|piercing)_.*scavenger_vr_/);
+      assert.match(rollContents("CardPack:cardpack_event_scavenger_ranged_vr")[0].templateId, /^Schematic:sid_(assault|shotgun|pistol|sniper|launcher)_.*scavenger_vr_/);
+    }
+  });
+});

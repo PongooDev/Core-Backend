@@ -2,7 +2,8 @@ import crypto from "node:crypto";
 import { currentBuild, inBuild } from "../builds/context.js";
 import { bookData } from "../collectionbook/pages.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
-import { getCardPack } from "../gamedata/items.js";
+import { getCardPack, itemIds } from "../gamedata/items.js";
+import { perBuild } from "../gamedata/read.js";
 import { ventureXpOfPack } from "../profiles/ventures.js";
 import { halloweenPool, hasItem, isKnownKind, namedSchematics, pool, rarities, stormZonePool, vindertechSchematics } from "./pools.js";
 
@@ -575,6 +576,34 @@ function named(group, templateId, rarity) {
   return [];
 }
 
+// A pack named after one item ("Frostbite", "Ceiling Drop Trap Schematic", "Epic Shotgunner"), most of them event quests' rewards: the
+// schematic or defender whose id has the same words as the pack's group (CardPack_Sniper_Standard_Winter_SR -> SID_Sniper_Standard_
+// Winter_SR_Ore_T01), or the one named here where the words differ.
+const packItems = {
+  cardpack_dragon_assault_auto_sr: "Schematic:sid_assault_dragon_sr_ore_t01",
+  cardpack_dragon_blunt_hammer_sr: "Schematic:sid_blunt_hammer_heavy_dragon_sr_ore_t01",
+  cardpack_dragon_shotgun_standard_sr: "Schematic:sid_shotgun_dragon_sr_ore_t01",
+  cardpack_dragon_sniper_scope_sr: "Schematic:sid_sniper_dragon_sr_ore_t01",
+  cardpack_pistol_handcannon_de_military_sr: "Schematic:sid_pistol_handcannon_de_sr_ore_t01",
+  // "Bruiser Val": the item's name is Val.
+  cardpack_spring_defendermelee_sr: "Defender:did_defendermelee_basic_f_sr_t01",
+  cardpack_spring_trap_flame_sr: "Schematic:sid_floor_flamegrill_sr_t01"
+};
+const packWords = (name) => name.toLowerCase().split("_").filter((word) => !["cardpack", "trap", "stormzone", "valentines", "sid", "did", "ore", "t01"].includes(word)).sort().join("_");
+const itemsByWords = perBuild(() => new Map(itemIds().filter((templateId) => /^(schematic|defender):.*_t01$/i.test(templateId) && !/_crystal_/i.test(templateId))
+  .map((templateId) => [packWords(templateId.split(":")[1]), templateId])));
+function packItem(group) {
+  const templateId = packItems[group] ?? itemsByWords().get(packWords(group));
+  return templateId && hasItem(templateId) ? [{ templateId, quantity: 1 }] : [];
+}
+// The Scavenger packs (CardPack_Event_Scavenger_Melee_VR, _Ranged_VR: "One random Scavenger melee weapon schematic.").
+function scavengerPack(group) {
+  const match = /^cardpack_event_scavenger_(melee|ranged)_(vr|sr)$/.exec(group);
+  if (!match) return [];
+  return pickOne(itemIds().filter((templateId) => /^schematic:sid_[a-z_]*scavenger_[a-z_]*t01$/i.test(templateId) && hasRarity(templateId, match[2]) && !/_crystal_/i.test(templateId)
+    && /^schematic:sid_(edged|blunt|piercing)_/i.test(templateId) === (match[1] === "melee")));
+}
+
 const starterWeapons = [["assault", "auto"], ["shotgun", "standard"], ["sniper", "boltaction", "scope"], ["edged", "sword", "medium"], ["floor", "spikes"]];
 
 // Everything a non-choice pack gives when opened, as {templateId, quantity}.
@@ -605,6 +634,8 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_season11") return fortnitemaresLlama2019();
   if (group === "cardpack_event_2019_winter") return winterLlama2019();
   if (group === "cardpack_event_2019_winter_inner") return pickOne(winterLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
+  const scavenger = scavengerPack(group);
+  if (scavenger.length) return scavenger;
   if (eventLlamaPages[group]) return eventLlama(eventLlamaPages[group]);
   if (group === "cardpack_event_2018_anniversary" || group === "cardpack_event_2019_anniversary") return birthdayLlama(group === "cardpack_event_2018_anniversary");
   const launcher = jackOLauncher(group);
@@ -649,7 +680,8 @@ export function rollContents(templateId) {
   match = group.match(/^cardpack_(?:generic_)?([a-z]+)(?:_([a-z]+))?_(c|uc|r|vr|sr)$/);
   if (match && isKnownKind(match[1])) return one(match[1], match[2], match[3]);
   if (/^cardpack_(starter|quest|custom)_/.test(group)) return named(originalGroup, templateId, withRarity.rarityCode);
-  return one("schematic", null, withRarity.rarityCode);
+  const item = packItem(group);
+  return item.length ? item : one("schematic", null, withRarity.rarityCode);
 }
 
 // A llama opened in the store can turn silver or gold (FCardPackResultNotification.displayLevel 1 or 2, the pinata
