@@ -28,6 +28,9 @@ import { trackChanges } from "../src/profiles/changes.js";
 import { rewardKeysLeft, settleRewardGraphs } from "../src/profiles/rewardgraphs.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { playlistTeamsOf, teamsOfPlaylist } from "../src/matchmaking/service.js";
+import { landmarkMissions } from "../src/world/landmarks.js";
+import { missionObjectives, questPath } from "../src/world/quests.js";
+import { worldInfo } from "../src/world/theaters.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.31 (CL-10800459, Update v11.31, 18 December 2019), Chapter 2 Season 1's eighth build, on its own data
@@ -312,5 +315,22 @@ test("11.30 to 11.50's objective stat rows keep their tags: Eliminate opponents 
     });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+// Save the World's rows (objectivestats.json) had lost theirs too: no quest's Complete objective named its mission, so
+// the landmark quests (Canny Valley's checked here) had no tile on the map to be done on.
+test("11.30 to 11.50's Save the World stat rows keep their tags: the landmark quests are on the map, as on 11.21", () => {
+  const landmarksOf = (build) => inBuild(build, () => {
+    const placed = new Set(worldInfo(new Date("2026-11-14T12:00:00Z")).theaters.flatMap(({ tiles }) => tiles)
+      .map(({ requirements }) => requirements?.activeQuestDefinition).filter(Boolean));
+    return landmarkMissions.map(({ questId }) => questId).filter((questId) => placed.has(questPath(questId)));
+  });
+  const before = landmarksOf("10481509");
+  assert.ok(before.includes("cannyvalley_landmark_highnoon"));
+  for (const build of [v1130, v1131, "11039906", "11265652"]) {
+    const [objective] = inBuild(build, () => missionObjectives("cannyvalley_landmark_highnoon"));
+    assert.deepEqual([objective?.missionTag, objective?.minimumDifficulty], ["Stat.Mission.Primary.Landmark.FightTheGunslinger", 24], build);
+    assert.deepEqual(landmarksOf(build), before, build);
   }
 });
