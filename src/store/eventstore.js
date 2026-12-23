@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
 import { outWithBuild } from "../builds/detect.js";
-import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, isEventActive, lobbySeason11, lobbySeason12, mutantStorms2018, roadTrip2018,
+import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, isEventActive, lobbySeason11, lobbySeason12, lobbySeason13, mutantStorms2018, roadTrip2018,
   spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
 import { frostnite2018StoreEnd, frostniteEventItems } from "../events/frostnite2018.js";
@@ -564,6 +564,7 @@ function storeEventNow() {
   if (isEventActive(spring2019Phase2)) return spring2019;
   if (Number(currentBuild()) >= season9StoreBuild && isEventActive(talesOfBeyond)) return talesOfBeyond;
   if (hitTheRoad2019Active()) return hitTheRoad;
+  if (Number(currentBuild()) >= season13StoreBuild && isEventActive(lobbySeason13)) return lobbySeason13;
   if (Number(currentBuild()) >= season12StoreBuild && isEventActive(lobbySeason12)) return lobbySeason12;
   if (isEventActive(lobbySeason11)) return lobbySeason11;
   return null;
@@ -886,27 +887,65 @@ const season12Items = (now) => {
 };
 export const season12StoreEnd = "2020-06-17T00:00:00.000Z";
 const season12Now = () => storeEventNow() === lobbySeason12;
+// 13.30's (CL-13884634) Chapter 2 Season 3 store, each item from its own day on Season 13's replay. Epic's Homebase Status Reports
+// for the season (devtrackers.gg's copies; fortnite.com refuses scripted reads) date them, 8 PM ET being 00:00 UTC, and none ends
+// any of these:
+// - 6.17 report: the Walloper from June 19 (Schematic:SID_Blunt_Hammer_Flintlock_SR_Ore_T01, WID "Walloper") and Star-Spangled
+//   Headhunter from June 26.
+// - 6.30 report: Tricera Ops Ramirez (Hero:HID_Commando_039_Pajama_Party_SR_T01), Patriot Penny, Old Glory A.C. and Stars and
+//   Stripes Jonesy, on sale with no day (🟡: from the report's, 1 July 00:00 UTC); Prehistoric Izza from July 10; Jurassic Ken from
+//   July 17.
+// - 7.21 report, 13.30's own: Paleo Luna from July 24 and Archaeolo-Jess from July 31.
+// The 8.5 report's Dennis Jr., Surround Pound and Redline Ramirez came with 13.40, so 13.30 doesn't sell them. The Boombox and Primal
+// weapons are in 13.30's data, but no 2020 report has them in this store: the wikis' "Blasted Badlands" is the later years' too.
+// 🟡 One of each. The Fortnite Wiki gives Old Glory A.C., Jurassic Ken and Archaeolo-Jess 2,800 Gold; the others have their kind's
+// price, a legendary hero's 2,800 and a legendary schematic's 1,680.
+// Its trackers are Season13.* (Core's name); its items count down to the season's end, 27 August 2020 00:00 UTC (its replay's 71 days).
+// 🟡 13.00 and 13.20 still have Season 11's store.
+const season13StoreBuild = 13884634;
+const s13Item = (templateId, price, from) => ({ templateId, price, limit: 1, from });
+export const season13EventItems = [
+  s13Item("Schematic:sid_blunt_hammer_flintlock_sr_ore_t01", 1680, "2020-06-20T00:00:00.000Z"),
+  s13Item("Hero:hid_commando_guntough_f_4thjuly_sr_t01", 2800, "2020-06-27T00:00:00.000Z"),
+  s13Item("Hero:hid_commando_039_pajama_party_sr_t01", 2800, "2020-07-01T00:00:00.000Z"),
+  s13Item("Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", 2800, "2020-07-01T00:00:00.000Z"),
+  s13Item("Hero:hid_outlander_010_m_4thjuly_sr_t01", 2800, "2020-07-01T00:00:00.000Z"),
+  s13Item("Hero:hid_commando_guntough_m_4thjuly_sr_t01", 2800, "2020-07-01T00:00:00.000Z"),
+  s13Item("Hero:hid_constructor_027_dinoconstructor_sr_t01", 2800, "2020-07-11T00:00:00.000Z"),
+  s13Item("Hero:hid_ninja_039_dino_ninja_sr_t01", 2800, "2020-07-18T00:00:00.000Z"),
+  s13Item("Hero:hid_ninja_029_dinoninja_sr_t01", 2800, "2020-07-25T00:00:00.000Z"),
+  s13Item("Hero:hid_outlander_zoneharvest_blockbuster_sr_t01", 2800, "2020-08-01T00:00:00.000Z")];
+const season13Items = (now) => {
+  const moment = seasonMoment(now, null, 13).getTime();
+  return season13EventItems.filter(({ templateId, from }) => moment >= Date.parse(from)
+    && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, ...item }) => item);
+};
+export const season13StoreEnd = "2020-08-27T00:00:00.000Z";
+const season13Now = () => storeEventNow() === lobbySeason13;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.
 const noEventNow = () => storeEventNow() === null;
 const persistentOnlyNow = () => noEventNow() && Number(currentBuild()) >= persistentWeeklyBuild;
 const eventItemsNow = (now = new Date()) => (storms2018() ? stormsEventItems : springNow() ? springItemsNow() : blockbusterNow() ? blockbusterItems(now)
   : roadTripNow() ? roadTripEventItems(now) : cramSessionNow() ? cramSessionItems(now) : fortnitemaresNow() ? fortnitemaresItems(now)
     : frostniteNow() ? frostniteItems(now) : yarrrNow() ? yarrrItems() : season9Now() ? season9Items(now) : season10Now() ? season10Items(now)
-      : season11Now() ? season11Items(now) : season12Now() ? season12Items(now) : persistentOnlyNow() ? [] : eventItems);
+      : season11Now() ? season11Items(now) : season12Now() ? season12Items(now) : season13Now() ? season13Items(now)
+        : persistentOnlyNow() ? [] : eventItems);
 export const eventStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWSpecialEventStoreFront"
   : springNow() ? "Spring2018.STWSpecialEventStoreFront" : blockbusterNow() ? "Blockbuster2018.STWSpecialEventStoreFront"
     : roadTripNow() ? "RoadTrip2018.STWSpecialEventStoreFront" : cramSessionNow() ? "CramSession2018.STWSpecialEventStoreFront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWSpecialEventStoreFront" : frostniteNow() ? "Winter2018.STWSpecialEventStoreFront"
         : yarrrNow() ? "Spring2019.STWSpecialEventStoreFront" : season9Now() ? "Season9.STWSpecialEventStoreFront"
           : season10Now() ? "Season10.STWSpecialEventStoreFront" : season11Now() ? "Season11.STWSpecialEventStoreFront"
-            : season12Now() ? "Season12.STWSpecialEventStoreFront" : eventStoreInstance);
+            : season12Now() ? "Season12.STWSpecialEventStoreFront" : season13Now() ? "Season13.STWSpecialEventStoreFront"
+              : eventStoreInstance);
 export const weeklyStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWRotationalEventStorefront"
   : springNow() ? "Spring2018.STWRotationalEventStorefront" : blockbusterNow() ? "Blockbuster2018.STWRotationalEventStorefront"
     : roadTripNow() ? "RoadTrip2018.STWRotationalEventStorefront" : cramSessionNow() ? "CramSession2018.STWRotationalEventStorefront"
       : fortnitemaresNow() ? "Fortnitemares2018.STWRotationalEventStorefront" : frostniteNow() ? "Winter2018.STWRotationalEventStorefront"
         : yarrrNow() ? "Spring2019.STWRotationalEventStorefront" : season9Now() ? "Season9.STWRotationalEventStorefront"
           : season10Now() ? "Season10.STWRotationalEventStorefront" : season11Now() ? "Season11.STWRotationalEventStorefront"
-            : season12Now() ? "Season12.STWRotationalEventStorefront" : weeklyStoreInstance);
+            : season12Now() ? "Season12.STWRotationalEventStorefront" : season13Now() ? "Season13.STWRotationalEventStorefront"
+              : weeklyStoreInstance);
 
 // The store is open while the requesting build runs Survive the Holidays (or 2.3's to 2.4.2's storms, 2.5's Spring It
 // On!, 3.5.1's Into the Storm, 4.0's to 4.2's Blockbuster, 5.0's Road Trip or 6.00's Cram Session) and its data has
@@ -928,7 +967,8 @@ export function eventStoreEnds(now = new Date()) {
   const end = storms2018() ? mutantStorms2018End : springNow() ? spring2018End : blockbusterNow() ? blockbuster2018End
     : roadTripNow() ? roadTrip2018End : cramSessionNow() ? cramSession2018End : fortnitemaresNow() ? fortnitemares2018StoreEnd
       : frostniteNow() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd
-        : season10Now() ? season10StoreEnd : season11Now() ? season11StoreEnd : season12Now() ? season12StoreEnd : persistentOnlyNow() ? null : winter2017End;
+        : season10Now() ? season10StoreEnd : season11Now() ? season11StoreEnd : season12Now() ? season12StoreEnd
+          : season13Now() ? season13StoreEnd : persistentOnlyNow() ? null : winter2017End;
   if (!end) return { stwEventStoreEnd: weeklyStoreEnd(now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
   return { stwEventStoreEnd: nextReplayOf(end, now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
 }

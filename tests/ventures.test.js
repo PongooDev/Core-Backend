@@ -6,8 +6,9 @@ import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
 import { rollContents } from "../src/cardpacks/contents.js";
-import { activeEventFlags } from "../src/events/events.js";
+import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { venturesFlag, venturesQuests, venturesTheaterProfile } from "../src/events/ventures.js";
+import { getItem } from "../src/gamedata/items.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { claimQuest, completeQuest, grant } from "../src/profiles/progress.js";
 import { findQuestItem } from "../src/profiles/quests.js";
@@ -16,6 +17,7 @@ import { createProfileStore } from "../src/profiles/store.js";
 import { promoteItem, recycleXpRefund, upgradeItem } from "../src/profiles/upgrades.js";
 import { settleVentures, ventureLevelOf, ventureXpOfPack } from "../src/profiles/ventures.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { eventStoreEnds, eventStoreInstanceNow, eventStoreOffers, eventStorefront, season13EventItems } from "../src/store/eventstore.js";
 import { isVentures, venturesId } from "../src/world/ventures.js";
 import { worldInfo } from "../src/world/theaters.js";
 import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
@@ -272,4 +274,30 @@ test("over the wire: the zone's backpack is theater2, saved for the next login; 
   } finally {
     backend.close();
   }
+});
+
+test("13.30's Event Store is Season 13's, each item from its day in Epic's reports; 13.20's and 12.61's stay as they were", () => {
+  const at = (build, iso, run) => {
+    configureEvents({ mode: "auto", seasonStarts: { 12: "2020-02-20", 13: "2020-06-17" } });
+    try {
+      return inBuild(build, () => run(new Date(iso)));
+    } finally {
+      configureEvents(null);
+    }
+  };
+  const offered = (build, iso) => at(build, iso, (now) => eventStoreOffers(now)[eventStorefront].map(({ templateId }) => templateId.toLowerCase()));
+  inBuild(v1330, () => season13EventItems.forEach(({ templateId }) => assert.ok(getItem(templateId), `${templateId} is in 13.30's data`)));
+  const luna = "hero:hid_ninja_029_dinoninja_sr_t01";
+  const jess = "hero:hid_outlander_zoneharvest_blockbuster_sr_t01";
+  const halloween = "hero:hid_commando_032_halloweensoldier_sr_t01";
+  assert.equal(offered(v1330, "2020-07-22T12:00:00Z").length, 8, "the 6.17 and 6.30 reports' items");
+  assert.ok(!offered(v1330, "2020-07-24T12:00:00Z").includes(luna));
+  assert.ok(offered(v1330, "2020-07-25T12:00:00Z").includes(luna), "Paleo Luna, 24 July 8 PM ET");
+  assert.ok(!offered(v1330, "2020-07-31T12:00:00Z").includes(jess));
+  assert.equal(offered(v1330, "2020-08-01T12:00:00Z").length, 10, "Archaeolo-Jess, 31 July 8 PM ET");
+  assert.ok(!offered(v1330, "2020-07-22T12:00:00Z").includes(halloween), "no Season 11 hero in July");
+  assert.equal(at(v1330, "2020-07-22T12:00:00Z", eventStoreInstanceNow), "Season13.STWSpecialEventStoreFront");
+  assert.equal(at(v1330, "2020-07-22T12:00:00Z", eventStoreEnds).stwEventStoreEnd.toISOString(), "2020-08-27T00:00:00.000Z");
+  assert.ok(offered(v1320, "2020-07-22T12:00:00Z").includes(halloween));
+  assert.equal(at("13498980", "2020-06-01T12:00:00Z", eventStoreInstanceNow), "Season12.STWSpecialEventStoreFront");
 });
