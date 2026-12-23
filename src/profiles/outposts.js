@@ -7,7 +7,7 @@ import { findItem, profileIdOf } from "./items.js";
 import { questIdOf } from "./quests.js";
 
 // Storm shields are account items (UFortOutpostItem: a UFortCloudSaveItem with outpost_core_info
-// {placedBuildings: [{buildingTag, placedTag}], accountsWithEditPermission} and cloud_save_info {saveCount,
+// {placedBuildings: [{buildingTag, placedTag}], accountsWithEditPermission, highestEnduranceWaveReached} and cloud_save_info {saveCount,
 // savedRecords: [{recordIndex, archiveNumber, recordFilename}]}), one per theater (the storm shield zone theme's
 // CloudSaveItemDefinition: Outpost:outpostcore_pve_01..04). The core's level is the item's level
 // (UFortFrontEndContext::GetOutpostCoreLevelByTheaterId), from MinLevel 0 to MaxLevel 10. They and the deployable
@@ -31,14 +31,18 @@ function outpostItem(tracker, itemId) {
   return item;
 }
 
-// FFortOutpostCoreInfo as the server sent it, keeping only its fields.
-function coreInfo(info) {
+// FFortOutpostCoreInfo as the server sent it, keeping only its fields. HighestEnduranceWaveReached (Endurance: 13.20
+// AFortGameModeOutpost +0xAB0, raised by SetEnduranceWaveCompleted, read back from the item at the match's start) isn't
+// in older builds' struct: the core then keeps the one it has.
+function coreInfo(info, known) {
   const strings = (list) => (Array.isArray(list) ? list.filter((value) => typeof value === "string") : []);
+  const highestWave = [info?.highestEnduranceWaveReached, known?.highestEnduranceWaveReached].find((wave) => Number.isInteger(wave) && wave >= 0);
   return {
     placedBuildings: (Array.isArray(info?.placedBuildings) ? info.placedBuildings : [])
       .filter((building) => building && typeof building === "object")
       .map(({ buildingTag, placedTag }) => ({ buildingTag: String(buildingTag ?? ""), placedTag: String(placedTag ?? "") })),
-    accountsWithEditPermission: strings(info?.accountsWithEditPermission)
+    accountsWithEditPermission: strings(info?.accountsWithEditPermission),
+    ...(highestWave !== undefined && { highestEnduranceWaveReached: highestWave })
   };
 }
 
@@ -78,15 +82,15 @@ export function createOutpost(session, accountId, templateId, tracker = cloudSav
 // UpdateOutpostCore {coreId, coreInfo} from the gameserver.
 export function updateOutpostCore(session, coreId, info) {
   const tracker = cloudSaves(session);
-  outpostItem(tracker, coreId);
-  tracker.setItemAttribute(coreId, "outpost_core_info", coreInfo(info));
+  const core = outpostItem(tracker, coreId);
+  tracker.setItemAttribute(coreId, "outpost_core_info", coreInfo(info, core.attributes.outpost_core_info));
 }
 
 // BatchUpdatePlayerOutpost's storm shield part: {outpostId, outpostInfo, cloudSaveInfo}.
 export function saveOutpost(session, outpostId, info, saves) {
   const tracker = cloudSaves(session);
-  outpostItem(tracker, outpostId);
-  tracker.setItemAttribute(outpostId, "outpost_core_info", coreInfo(info));
+  const core = outpostItem(tracker, outpostId);
+  tracker.setItemAttribute(outpostId, "outpost_core_info", coreInfo(info, core.attributes.outpost_core_info));
   tracker.setItemAttribute(outpostId, "cloud_save_info", cloudSaveInfo(saves));
 }
 

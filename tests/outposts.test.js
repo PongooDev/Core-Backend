@@ -42,6 +42,15 @@ test("entering a storm shield makes its core, the gameserver saves it, and its q
     assert.equal(batch.status, 200);
     assert.deepEqual((await profile()).items[coreId].attributes.cloud_save_info, saves);
 
+    // Endurance's highest wave (FFortOutpostCoreInfo's third member) stays, also through an older build's save.
+    const highestWave = async () => (await profile()).items[coreId].attributes.outpost_core_info.highestEnduranceWaveReached;
+    const save = (outpostInfo) => gameserver("BatchUpdatePlayerOutpost", { theaterItemUpdate: {}, outpostItemUpdate: {}, questObjectiveUpdates: [], outpostId: coreId, outpostInfo, cloudSaveInfo: saves }, "theater0");
+    assert.equal(await highestWave(), undefined);
+    await save({ ...coreInfo, highestEnduranceWaveReached: 12 });
+    assert.equal(await highestWave(), 12);
+    await save(coreInfo);
+    assert.equal(await highestWave(), 12);
+
     // An unknown core doesn't lose the player's inventory changes.
     const unknownCore = await gameserver("BatchUpdatePlayerOutpost", {
       theaterItemUpdate: { addRequests: [{ itemId: "stone-1", templateId: "WorldItem:stoneitemdata", quantity: 12, attributes: {} }] },
