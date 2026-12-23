@@ -46,7 +46,7 @@ const withSeason13 = (run) => {
 test("13.30 carries 13.20's season, flags, flood, whirlpool, intro, Loot Sharks, Kingsman's vault and Arena", () => {
   assert.equal(versionOf(v1330), "13.30");
   assert.equal(releasedOn(v1330), Date.UTC(2020, 6, 21));
-  assert.equal(seasonName(13), "Chapter 2 Season 3 (13.00 – 13.30)");
+  assert.equal(seasonName(13), "Chapter 2 Season 3 (13.00 – 13.40)");
   withSeason13(() => {
     // Ventures' season is 13.30's own (events/ventures.js).
     assert.deepEqual(activeEventFlags(v1330), [...activeEventFlags(v1320), "EventFlag.Phoenix.RoadTrip"]);
@@ -72,12 +72,12 @@ test("13.30 carries 13.20's season, flags, flood, whirlpool, intro, Loot Sharks,
 });
 
 test("13.30's second Summer Splash wave: Payback!, One Shot and Catch!, one at a time after 13.20's, off by default, each with a tile", () => {
-  const modes = ltms.filter(({ id, builds }) => /SummerSplash/.test(id) && !inRange(builds, v1320));
+  const modes = ltms.filter(({ id, builds }) => /SummerSplash/.test(id) && !inRange(builds, v1320) && inRange(builds, v1330));
   assert.deepEqual(modes.map(({ playlistName, playlistId }) => [playlistName, playlistId]), [["Playlist_RespawnPB_Duos", 284], ["Playlist_Respawn_Squads", 283],
     ["Playlist_Low_Solo", 250], ["Playlist_Low_Duos", 251], ["Playlist_Toss_Duos", 341], ["Playlist_Toss_Squads", 342]]);
   assert.equal(modes[0].original[0].start, ltms.find(({ id }) => id === "blitzSummerSplash").original[0].end);
   modes.forEach(({ id, builds, original, playlistName, playlistId, playlistTeams }, index) => {
-    assert.deepEqual(builds, [Number(v1330), Number(v1330)], id);
+    assert.deepEqual(builds, [Number(v1330), 14113327], id);
     if (index) assert.equal(original[0].start, modes[index - 1].original[0].end, id);
     assert.equal(ltmOn(id, v1330, { matchmakingModes: {} }, at("2020-07-25T12:00:00Z")), false, id);
     assert.equal(ltmOn(id, v1330, { matchmakingModes: { [id]: true } }, at("2020-07-25T12:00:00Z")), true, id);

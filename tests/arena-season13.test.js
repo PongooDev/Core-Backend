@@ -10,8 +10,8 @@ import { arenaEvents, arenaPlayerOf, createArenaStore, season11Scoring, season12
 // from Open Division IV.
 const noNext = 2147483647;
 
-test("13.00 to 13.30's Arena has Epic's Season 13 ladder and bus fares in every mode", () => {
-  for (const build of ["13649278", "13777676", "13884634"]) {
+test("13.00 to 13.40's Arena has Epic's Season 13 ladder and bus fares in every mode", () => {
+  for (const build of ["13649278", "13777676", "13884634", "14113327"]) {
     const { events, templates } = arenaEvents(build, { gameId: "Fortnite" }, {});
     assert.deepEqual(events.map(({ eventId }) => eventId), ["epicgames_Arena_S13_Solo", "epicgames_Arena_S13_Squads"], build);
     for (const { eventWindows } of events) {

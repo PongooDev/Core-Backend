@@ -361,5 +361,8 @@ export const buildPlaylists = {
   // 13.30 (CL-13884634): its playlist dump (434 assets) has 82 of the 88 with the same id and sizes: Siphon's Solo and Duos, Catch!
   // and Arsenal are back. Playlist_Respawn_Squads is Payback! now, 40 squads.
   13884634: { ...Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1330.includes(name))), Playlist_Gungame_Reverse: [999, 16, 1, 1],
-    Playlist_Respawn_Squads: [283, 40, 4, 4] }
+    Playlist_Respawn_Squads: [283, 40, 4, 4] },
+  // 13.40 (CL-14113327): its playlist dump has each of 13.30's 83 with the same id and sizes, and Tank Battle's Squads back.
+  14113327: { ...Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1330.includes(name) || name === "Playlist_Tank_Squads")),
+    Playlist_Gungame_Reverse: [999, 16, 1, 1], Playlist_Respawn_Squads: [283, 40, 4, 4] }
 };

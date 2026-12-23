@@ -1211,6 +1211,10 @@ const build1320 = 13777676;
 // Season13_BuildABrella_Schedule are in its paks, and Hit the Road's modifiers and Yarrr's Return's pages are 13.20's (FModel; its
 // callout, first quest and mission differ in texts and a sound alone), so 13.20's entries run on to it. 🟡 No source gives Yarrr's Return a last day.
 const build1330 = 13884634;
+// 13.40 (CL-14113327, Update v13.40, 5 August 2020) keeps them: LobbyBG_Season11, LobbyBG_Season12_STW, BP_VideoMeshTrigger,
+// Season13_BuildABrella_Schedule and the Yarrr's Return pages are 13.30's (FModel, both builds compared), Ventures' season is still
+// RoadTrip (Epic's had it to 3 September) and its data keeps both 3rd Birthday quests, so 13.30's entries run on to it.
+const build1340 = 14113327;
 
 const events = [
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
@@ -1305,7 +1309,7 @@ const events = [
   // schedule or quest in its extraction.
   // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11. 13.00 (CL-13649278) too: its paks keep
   // LobbyBG_Season11 (EventPriority 15, Frontend_Lobby_Background) and have no other Battle Royale lobby.
-  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1330 },
+  { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1340 },
   // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
   // Ransom, Misfit Toys and XP coins (the coins' Season11_Schedule_Event_CoinCollect; 12.00's are Season12_Schedule_Event_
@@ -1314,10 +1318,10 @@ const events = [
   // EventFlag.LobbySeason12 instead (events/season12.js), so Season12 ends with 12.10.
   { name: lobbySeason12, flag: lobbySeason12, firstBuild: build1200, lastBuild: build1261 },
   // 13.00's (above): the season's Build-A-Brella tag.
-  { name: lobbySeason13, flag: lobbySeason13, firstBuild: build1300, lastBuild: build1330 },
+  { name: lobbySeason13, flag: lobbySeason13, firstBuild: build1300, lastBuild: build1340 },
   // 12.30's Save the World lobby (above), on 12.40 too (Blockbuster's, EventPriority 90, shows over it there). 🟡 On 13.00 too:
   // its paks have no Season 13 Save the World lobby, LobbyBG_Season12_STW is their newest.
-  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1330 },
+  { name: lobbyStwSeason12, flag: lobbyStwSeason12, firstBuild: build1230Earlier, lastBuild: build1340 },
   // 12.21's faction level cap (above): on from Update v12.20's hotfix, so on all of 12.21; both the flag and its calendar event.
   { name: techRelease1220, flag: lteTechRelease1220HF, firstBuild: build1221, lastBuild: build1221 },
   { name: techRelease1220, flag: factionLtmMaxLevelCalendarEvent, firstBuild: build1221, lastBuild: build1221 },
@@ -1329,7 +1333,7 @@ const events = [
   { name: deadpoolYacht1230, flag: deadpoolYachtCalendarEvent, firstBuild: build1230Earlier, lastBuild: build1261 },
   // 12.50's Party Royale main stage (above), on 12.60 too (its screen asks for the same GalPromo), and on 13.00 (its paks keep
   // BP_VideoMeshTrigger and AthenaGameData's Risky.ShouldPlayCalendarVideo at 1; Party Royale stayed in Chapter 2 Season 3).
-  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1330 },
+  { name: partyRoyaleStage1250, flag: partyRoyaleStageCalendarEvent, firstBuild: build1250, lastBuild: build1340 },
   { name: season12, flag: season12, firstBuild: build1200, lastBuild: build1210 },
   // 11.01's The Door to Darkness (above), on 11.10 to 11.20 too (it left in v11.30).
   { name: doorToDarkness, flag: season11Fortnitemares1, firstBuild: build1101, lastBuild: build1121 },
@@ -1362,12 +1366,12 @@ const events = [
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1040 })),
   // 13.20's Hit the Road of 2020 (events/hittheroad.js), each flag from its evening of Season 13's replay, and Yarrr's Return.
-  { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1330 },
-  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1330 })),
-  { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1330 },
-  { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1330 },
+  { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1340 },
+  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1340 })),
+  { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1340 },
+  { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
-  { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1330 },
+  { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.
   { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1040 },
   // 10.40's Timeless (events/longroadhome.js), beside them.

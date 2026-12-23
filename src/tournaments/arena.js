@@ -107,7 +107,7 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // pages were read as search extracts only, not whole (their sites refuse automated reading).
 // 🟡 No source of the season was found for its placement and elimination points, or for which modes it had: it keeps Season X's
 // Solo points (a guide of April 2021 still has them), Core's Squads ones, and both modes. Its tiles are Season 11's. Epic's Season
-// 11 rules list Season X's ladder, as Core has it. 13.20 (CL-13777676) and 13.30 (CL-13884634) have the same ShowdownAlt playlists.
+// 11 rules list Season X's ladder, as Core has it. 13.20 (CL-13777676) and 13.30 (CL-13884634) and 13.40 (CL-14113327) have the same ShowdownAlt playlists.
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;

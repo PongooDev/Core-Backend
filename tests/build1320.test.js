@@ -59,7 +59,7 @@ const withSeason13 = (run) => {
 test("13.20 carries 13.00's season, flags, flood, whirlpool, intro, Kingsman's vault and Arena", () => {
   assert.equal(versionOf(v1320), "13.20");
   assert.equal(releasedOn(v1320), Date.UTC(2020, 5, 30));
-  assert.equal(seasonName(13), "Chapter 2 Season 3 (13.00 – 13.30)");
+  assert.equal(seasonName(13), "Chapter 2 Season 3 (13.00 – 13.40)");
   withSeason13(() => {
     const flags = activeEventFlags(v1320);
     for (const flag of [lobbySeason11, lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent]) assert.ok(flags.includes(flag), flag);
@@ -85,7 +85,7 @@ test("13.20's Summer Splash: nine modes, one at a time on their days, off by def
     ["Playlist_HighExplosives_Squads", 24], ["Playlist_Close_Duos", 45], ["Playlist_Close_Squads", 46], ["Playlist_Snipers_Solo", 39],
     ["Playlist_Snipers_Duos", 40], ["Playlist_Unvaulted_Duos", 331], ["Playlist_Unvaulted_Squads", 332], ["Playlist_Blitz_Solo", 36]]);
   modes.forEach(({ id, builds, original, playlistName }, index) => {
-    assert.deepEqual(builds, [Number(v1320), 13884634], id);
+    assert.deepEqual(builds, [Number(v1320), 14113327], id);
     assert.equal(original[0].start, `2020-07-${String(6 + index * 2).padStart(2, "0")}T14:00:00Z`, id);
     if (index) assert.equal(original[0].start, modes[index - 1].original[0].end, id);
     assert.equal(ltmOn(id, v1320, { matchmakingModes: {} }, at("2020-07-07T12:00:00Z")), false, id);
@@ -254,7 +254,7 @@ const amountOf = (session, templateId, profileId = "profile0") => Object.values(
 test("Yarrr's Return: its flag from 13.20 on, the first quest at login, its landmark on the tropical island, Director Riggs on the tenth", () => withSeason13(() => {
   assert.ok(activeEventFlags(v1320).includes(yarrrsReturnFlag));
   assert.ok(!activeEventFlags(v1300).includes(yarrrsReturnFlag));
-  assert.deepEqual(eventCard("yarrrsReturn").ranges, [[13777676, 13884634]]);
+  assert.deepEqual(eventCard("yarrrsReturn").ranges, [[13777676, 14113327]]);
   inBuild(v1320, () => {
     assert.ok(eventQuests().includes("s13_landmark_quest_a1"));
     assert.equal([...eventQuestLine(yarrrsReturnFlag)].length, 11);

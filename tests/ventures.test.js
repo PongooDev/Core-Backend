@@ -82,7 +82,7 @@ test("the Blasted Badlands theater is 13.30's alone: every zone with four solo m
     assert.ok(!activeEventFlags(v1320).includes(venturesFlag));
     assert.ok(!worldInfo(new Date()).theaters.some(({ uniqueId }) => isVentures(uniqueId)));
   });
-  assert.deepEqual(eventCard("ventures").ranges, [[13884634, 13884634]]);
+  assert.deepEqual(eventCard("ventures").ranges, [[13884634, 14113327]]);
 });
 
 test("Stonewood's third Storm Shield Defense opens Ventures: the hidden tutorial and the first quest of each chain", () => withSession((session) => {

@@ -121,7 +121,7 @@ test("13.00's flags, playlists, modes, intro and Arena: Season 12's own end with
   assert.equal(arenaSeasonOf(v1300), 13);
   assert.equal(arenaSeasonOf(v1261), 12);
   assert.equal(arenaEventId("Squads", 13), "epicgames_Arena_S13_Squads");
-  for (const card of ["season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], 13884634, card);
+  for (const card of ["season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], 14113327, card);
   assert.deepEqual(eventCard("season13").flags, [lobbySeason13, lobbyStwSeason12]);
 });
 
@@ -318,11 +318,12 @@ test("a 13.00 client's timeline (LobbySeason13, the launch's flood), content pag
   }
 });
 
-test("the Loot Sharks' living world is hotfixed on for 13.00 to 13.30 alone", () => {
+test("the Loot Sharks' living world is hotfixed on for 13.00 to 13.40 alone", () => {
   const row = [{ table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.Lager.Enable", column: "0", value: 1 }];
   assert.deepEqual(livingWorldRows(v1300), row);
   assert.deepEqual(livingWorldRows(13777676), row);
   assert.deepEqual(livingWorldRows(13884634), row);
+  assert.deepEqual(livingWorldRows(14113327), row);
   assert.deepEqual(livingWorldRows(v1261), [], "12.61 has no Lager plugin");
 });
 
