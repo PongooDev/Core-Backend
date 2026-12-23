@@ -379,6 +379,8 @@ const defaults = {
   superchargedXp: { enabled: true, multiplier: null, maxAccrue: null, medalXp: null },
   // 7.00's Creative early access (Core-Backend #410, profiles/creative.js inCreativeEarlyAccess): on, Epic's dates.
   creativeEarlyAccess: true,
+  // 13.40's car radio (services/content/radiostations.js): Radio Yonder and Power Play play Epic's older streams.
+  radioOlderStreams: true,
   // The server regions (Core-Backend #142, matchmaking/regions.js servedRegions): a server whose region (its -McpRegion)
   // is one of these takes the players of all of them, each match still in its own region. [] (or one region): every
   // server takes only its own region's. A single region's code, as a string, is taken as that one region.
@@ -1110,6 +1112,7 @@ export function createSettingsStore(dataDir) {
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
       settings.superchargedXp = superchargedXpValue(loaded.superchargedXp);
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
+      settings.radioOlderStreams = loaded.radioOlderStreams !== false;
       settings.matchStartCountdown = loaded.matchStartCountdown !== false;
       settings.matchStartBufferSeconds = matchStartBufferValue(loaded.matchStartBufferSeconds) ?? defaults.matchStartBufferSeconds;
       settings.serverRegions = regionList(loaded.serverRegions ?? loaded.serverRegion) ?? [];
@@ -1315,6 +1318,7 @@ export function createSettingsStore(dataDir) {
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;
       if (partial.superchargedXp !== undefined) settings.superchargedXp = superchargedXpValue(partial.superchargedXp, settings.superchargedXp);
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;
+      if (typeof partial.radioOlderStreams === "boolean") settings.radioOlderStreams = partial.radioOlderStreams;
       if (typeof partial.matchStartCountdown === "boolean") settings.matchStartCountdown = partial.matchStartCountdown;
       settings.matchStartBufferSeconds = matchStartBufferValue(partial.matchStartBufferSeconds) ?? settings.matchStartBufferSeconds;
       settings.serverRegions = regionList(partial.serverRegions ?? partial.serverRegion) ?? settings.serverRegions;

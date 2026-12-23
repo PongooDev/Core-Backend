@@ -3682,6 +3682,7 @@
       { ...setPlay, title: "Twitch Prime pack (Season 3)", text: "Twitch Prime Pack for Season 3 Players", keys: "twitch prime skin" },
       { ...setPlay, title: "Chapter 2 intro (11.00 – 11.50)", text: "Chapter 2 Intro (11.00 – 11.50)", keys: "chapter 2 intro trailer movie" },
       { ...setPlay, title: "Supercharged XP (11.00+)", text: "Supercharged XP (11.00+)", keys: "xp supercharged level boost" },
+      { ...setPlay, title: "Car radio (13.40)", text: "Car radio (13.40)", keys: "radio stations use epic's older streams car vehicle music yonder power play" },
       { ...setPlay, title: "Voice chat (Vivox)", text: "Voice chat (Vivox)", keys: "voice chat vivox mic microphone" },
       { ...playersPage, title: "Players: find a player", focus: 'input[aria-label="Search players"]', top: true, keys: "players player account accounts user search", desc: "Then their page: items, V-Bucks, level, ban." },
       { ...playersPage, title: "Ban, kick, reset or delete a player", focus: 'input[aria-label="Search players"]', keys: "ban kick unban reset delete punish block", desc: "Pick the player, then their Manage tab." },
@@ -12875,6 +12876,14 @@ Each starts active; quests the account already has are left as they are.`, {
                 }, "primary"),
                 btn("Use Epic's", () => save({ superchargedXp: { multiplier: null, maxAccrue: null, medalXp: null } }, "Supercharged XP uses Epic's values"), "ghost")));
           })());
+      const panelRadio = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "Car radio (13.40)" }),
+              settings.radioOlderStreams !== false ? chip("On", "good") : chip("Off")),
+            toggleSwitch(settings.radioOlderStreams !== false, (checked) =>
+              save({ radioOlderStreams: checked }, checked ? "Radio stations use Epic's older streams" : "Radio stations no longer use Epic's older streams"))),
+          el("p", { class: "note", text: "Radio stations use Epic's older streams: Radio Yonder and Power Play play the 2020 recordings that are still on Epic's servers, because Fortnite 13.40 can't play the newer ones. Players hear them straight from Epic; nothing is saved here. Off, the radio goes over to Party Royale's station on those two, as it does on Beat Box." }));
       const panelVoice = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },
@@ -13032,7 +13041,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelVoice], (key) => { state.settingsSub = key; });
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio, panelVoice], (key) => { state.settingsSub = key; });
 
       viewOf("settings").replaceChildren(
         el("div", { class: "view-head" },

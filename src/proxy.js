@@ -6,7 +6,7 @@ import zlib from "node:zlib";
 import selfsigned from "selfsigned";
 import { getBuild } from "./builds/detect.js";
 import { log } from "./log.js";
-import { audioOnlyMaster, audioOnlyQuery, stationBlurl, stationProgramme } from "./services/content/radiostations.js";
+import { audioOnlyMaster, audioOnlyQuery, firstVariant, olderStream, playlistSeconds, stationBlurl, stationProgramme } from "./services/content/radiostations.js";
 
 // isImageHost(target): whether a CONNECT target or an absolute-form request's "host:port" is a picture host that is
 // tunnelled or forwarded to the real site (services/content/imagehosts.js, Core-Backend #260). Every other host is the
@@ -119,7 +119,7 @@ export function forwardImageRequests(isImageHost = () => false) {
 // The same for the absolute-form http:// request the -httpproxy carries as is: 12.00's (CL-11556442) season trailer asks
 // for http://fortnite-vod.akamaized.net/<vuid>/master.blurl that way (its "Requesting BLURL video playlists from :
 // http://..."), and its playlists' https:// segments then come through the tunnel.
-export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 })) {
+export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true } = {}) {
   const hosts = new Set(videoHosts.map((host) => host.toLowerCase()));
   return (req, res, next) => {
     if (req.method !== "GET" && req.method !== "HEAD") return next();
@@ -149,7 +149,14 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
         return relayRewritten(target.request, { ...to, path: `/${station.programme}/master.blurl` }, req, res,
           (body) => editBlurl(blurlOverHttp(body, hostname), (blurl) => stationBlurl(blurl, station.seconds)));
       }
-      return relayRewritten(target.request, to, req, res, (body) => blurlOverHttp(body, hostname));
+      const asItIs = () => relayRewritten(target.request, to, req, res, (body) => blurlOverHttp(body, hostname));
+      const older = olderStreams() ? olderStream(file.split("/")[1], getBuild(req)) : null;
+      if (!older) return asItIs();
+      return olderStreamBlurl(target, hostname, older).then((blurl) => {
+        if (!blurl) return asItIs();
+        res.type("application/octet-stream");
+        res.send(blurl);
+      }).catch(next);
     }
     if (query === audioOnlyQuery) {
       return relayRewritten(target.request, { ...to, path: file }, req, res, (body) => Buffer.from(audioOnlyMaster(body.toString("utf8")), "utf8"));
@@ -178,14 +185,43 @@ export function blurlOverHttp(body, hostname) {
 
 const editBlurl = (body, edit) => editBlurlText(body, (text) => JSON.stringify(edit(JSON.parse(text))));
 
+// A radio station's blurl naming its older playlists, or null (one log line) when the CDN no longer gives them. Nothing of
+// them is kept: the playlists are read for the station's length and that they aren't encrypted, the sound isn't read.
+const olderStreamsGone = new Set();
+async function olderStreamBlurl(target, hostname, { station, master }) {
+  const read = (path) => new Promise((resolve) => {
+    const upstream = target.request({ host: target.host, port: target.port, method: "GET", path, headers: { host: hostname }, timeout: 10_000 }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve(response.statusCode === 200 ? Buffer.concat(chunks).toString("utf8") : ""));
+      response.on("error", () => resolve(""));
+    });
+    upstream.on("timeout", () => upstream.destroy(new Error("timeout")));
+    upstream.on("error", () => resolve(""));
+    upstream.end();
+  });
+  const variant = firstVariant(await read(`/${station}/${master}`));
+  const seconds = variant ? playlistSeconds(await read(`/${station}/${variant}`)) : null;
+  if (seconds === null) {
+    if (!olderStreamsGone.has(station)) log("radio", `Station ${station}: Epic's servers no longer give its older stream, so the radio goes over to Party Royale's`);
+    olderStreamsGone.add(station);
+    return null;
+  }
+  return packBlurl(JSON.stringify({ audioonly: true, partysync: true, duration: seconds,
+    playlists: [{ type: "master", language: "en", url: `http://${hostname}/${station}/${master}` }] }));
+}
+
 function editBlurlText(body, edit) {
   if (body.length < 8 || body.toString("latin1", 0, 4) !== "blul") return body;
-  let json;
   try {
-    json = Buffer.from(edit(zlib.inflateSync(body.subarray(8)).toString("utf8")), "utf8");
+    return packBlurl(edit(zlib.inflateSync(body.subarray(8)).toString("utf8")));
   } catch {
     return body;
   }
+}
+
+function packBlurl(text) {
+  const json = Buffer.from(text, "utf8");
   const header = Buffer.alloc(8);
   header.write("blul", 0, "latin1");
   header.writeUInt32BE(json.length, 4);

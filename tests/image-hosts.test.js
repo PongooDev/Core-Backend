@@ -9,6 +9,7 @@ import express from "express";
 import { blurlOverHttp, enableProxy, forwardImageRequests, forwardVideoRequests } from "../src/proxy.js";
 import { epicVideoHosts, imageHostOf, imageHosts, isImageHost } from "../src/services/content/imagehosts.js";
 import { epicPlaylistImages } from "../src/services/content/playlistimages.js";
+import { recentLogs } from "../src/log.js";
 import { get, openTunnel, post, send, startBackend } from "./helpers.js";
 
 // Core-Backend #260: a client on -httpproxy=<backend> sends its picture downloads here too. Epic's image CDN and the
@@ -324,6 +325,70 @@ v/en_4.m3u8
   } finally {
     server.close();
     cdn.close();
+  }
+});
+
+test("13.40's Radio Yonder and Power Play name their older streams while the setting is on and the CDN has them", async () => {
+  const older = "/GEviYjIhzVVzJufW/master_en_US.m3u8";
+  const files = new Map([
+    [older, "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,CODECS=\"mp4a.40.2\"\nv/en.m3u8\n"],
+    ["/GEviYjIhzVVzJufW/v/en.m3u8", "#EXTM3U\n#EXTINF:4.5,\na.m4s\n#EXTINF:2.25,\nb.m4s\n#EXT-X-ENDLIST\n"],
+    ["/PcQCHxHkBsmjSneR/master_en_US.m3u8", "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nv/en.m3u8\n"],
+    ["/PcQCHxHkBsmjSneR/v/en.m3u8", "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"k\"\n#EXTINF:4,\na.m4s\n"]
+  ]);
+  const own = Buffer.from("own blurl");
+  const asked = [];
+  const cdn = http.createServer((req, res) => {
+    asked.push(req.url);
+    if (req.url.endsWith(".blurl")) return res.end(own);
+    if (!files.has(req.url)) return res.writeHead(404).end();
+    res.end(files.get(req.url));
+  });
+  const cdnPort = await listen(cdn);
+  let on = true;
+  const app = express();
+  app.use(forwardVideoRequests(epicVideoHosts, () => ({ request: http.request, host: "127.0.0.1", port: cdnPort }), { olderStreams: () => on }));
+  const server = http.createServer(app);
+  const port = await listen(server);
+  const blurl = (vuid, changelist = "14113327") => new Promise((resolve, reject) => {
+    http.get({ host: "127.0.0.1", port, path: `http://fortnite-vod.akamaized.net/${vuid}/master.blurl`,
+      headers: { Host: "fortnite-vod.akamaized.net", "User-Agent": `FortniteGame/++Fortnite+Release-13.40-CL-${changelist} Windows/10` } }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve(Buffer.concat(chunks)));
+    }).on("error", reject);
+  });
+  try {
+    assert.deepEqual(JSON.parse(zlib.inflateSync((await blurl("GEviYjIhzVVzJufW")).subarray(8)).toString("utf8")), { audioonly: true, partysync: true, duration: 6.75,
+      playlists: [{ type: "master", language: "en", url: `http://fortnite-vod.akamaized.net${older}` }] });
+    assert.ok(asked.every((url) => url.endsWith(".m3u8")), "the sound itself isn't read");
+    // As the CDN has it: encrypted, gone, another build, a station without an older stream, and switched off.
+    assert.deepEqual(await blurl("PcQCHxHkBsmjSneR"), own);
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW", "13884634"), own);
+    assert.deepEqual(await blurl("BXrDueZkosvNvxtx"), own);
+    on = false;
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), own);
+    on = true;
+    files.clear();
+    const said = () => recentLogs(0, 5000).filter(({ category, message }) => category === "radio" && message.includes("GEviYjIhzVVzJufW")).length;
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), own);
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), own);
+    assert.equal(said(), 1);
+  } finally {
+    server.close();
+    cdn.close();
+  }
+});
+
+test("the admin panel's car radio switch is on by default and kept", async () => {
+  const backend = await startBackend();
+  try {
+    const setting = async () => (await get(backend.port, "/admin/api/settings")).body.radioOlderStreams;
+    assert.equal(await setting(), true);
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { radioOlderStreams: false })).status, 200);
+    assert.equal(await setting(), false);
+  } finally {
+    backend.close();
   }
 });
 

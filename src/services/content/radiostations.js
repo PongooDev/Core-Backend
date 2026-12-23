@@ -3,12 +3,39 @@
 // 13.40's Electra player reads HLS only (its exe has the EXT-X-* tags, and no .mpd, SegmentTemplate or ContentProtection),
 // so the station fails to open. It is Party Royale's own station, so it plays what the main stage plays: the stream
 // BP_Papaya_Screen_02 names as its default, which the CDN still has as plain HLS. The two streams are unrelated in the build;
-// 🟡 what Epic had on the station in August 2020 isn't recorded. The other three stations have the same fault and no stage
-// to follow: the radio gives up on them after MaximumRetries and goes on to the next station.
+// 🟡 what Epic had on the station in August 2020 isn't recorded. A station that doesn't open plays Party Royale's in its
+// place: MediaFailedToOpen 0x12B8070 starts the radio again with the component's FallbackSource (0x12B8920, 0x12B8E00).
 const partyRoyaleStation = "DGeVaWdcXtfpbAaP";
 const partyRoyaleStage = "fTpbbVJbTHfGrFnH";
 // seconds: the programme's length, the sum of its audio playlist's EXTINF, which its blurl doesn't say.
 const programmes = [{ station: partyRoyaleStation, programme: partyRoyaleStage, seconds: 3281.565344, builds: ["14113327"] }];
+
+// Radio Yonder (StationID_001) and Power Play (StationID_003_Wave): the same fault, but the CDN still has the HLS playlists of
+// their first encoding (December 2020, not encrypted) in the stations' own folders, though their blurls no longer name
+// them. A setting (radioOlderStreams, on) has the station's blurl name them again. Beat Box (BXrDueZkosvNvxtx) has none left.
+const olderStreams = [
+  { station: "GEviYjIhzVVzJufW", master: "master_en_US.m3u8", builds: ["14113327"] },
+  { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327"] }
+];
+
+export function olderStream(vuid, changelist) {
+  return olderStreams.find(({ station, builds }) => station === vuid && builds.includes(String(changelist))) ?? null;
+}
+
+// The first variant playlist a master playlist names, or null (no master playlist).
+export function firstVariant(master) {
+  const lines = String(master).split(/\r?\n/);
+  const stream = lines.findIndex((line) => line.startsWith("#EXT-X-STREAM-INF:"));
+  return lines[0] === "#EXTM3U" && stream > 0 && lines[stream + 1] ? lines[stream + 1] : null;
+}
+
+// How long a media playlist is, in seconds, or null when it is none or its segments are encrypted.
+export function playlistSeconds(playlist) {
+  const text = String(playlist);
+  if (!text.startsWith("#EXTM3U") || text.includes("#EXT-X-KEY:")) return null;
+  const seconds = [...text.matchAll(/^#EXTINF:([\d.]+)/gm)].reduce((sum, [, length]) => sum + Number(length), 0);
+  return seconds > 0 ? seconds : null;
+}
 
 // The programme a radio station's id stands for on this build, or null for the station's own (and for every other stream).
 export function stationProgramme(vuid, changelist) {

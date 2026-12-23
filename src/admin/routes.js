@@ -1641,6 +1641,7 @@ export function adminRoutes(context) {
       chapterTwoIntro: req.body?.chapterTwoIntro,
       superchargedXp: req.body?.superchargedXp,
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
+      radioOlderStreams: req.body?.radioOlderStreams,
       matchStartCountdown: req.body?.matchStartCountdown,
       matchStartBufferSeconds: req.body?.matchStartBufferSeconds,
       serverRegions: req.body?.serverRegions,
