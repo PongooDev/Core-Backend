@@ -65,7 +65,7 @@ const freshStats = (season) => (season > firstSeason
     ...(season >= firstRestedSeason ? { rested_xp: 0, xp_overflow: 0 } : {}) }
   : { level: 1, xp: 0 });
 // What a Season 1 profile doesn't hold: the stats only later seasons have (their values wait in profile.coreSeasons).
-const laterSeasonStats = ["season_num", "past_seasons",
+const laterSeasonStats = ["season_num", "past_seasons", "lifetime_wins",
   ...seasonStats(firstRestedSeason).filter((name) => !seasonStats(firstSeason).includes(name))];
 const strayStats = (profile) => (profileSeason(profile) === firstSeason
   ? laterSeasonStats.filter((name) => Object.hasOwn(profile.stats.attributes, name)) : []);
@@ -99,14 +99,17 @@ function totalXp(season, { level = 1, xp = 0 }) {
   return (levels.find((entry) => entry.level === level)?.xpTotal ?? 0) + xp;
 }
 
-// Epic's past_seasons entry for a season set aside. Wins (numWins) are the account's recorded wins in solo, duo and squad
-// when Season 1 is first set aside: Core's stats keep no seasons (🟡); the brackets were never counted.
-function pastSeason(season, stats, wins) {
+// The account's recorded wins and placements by season (stats/store.js seasonRecords).
+const noRecord = { numWins: 0, numHighBracket: 0, numLowBracket: 0 };
+const seasonRecordsOf = (profile, settings) => settings?.seasonRecords?.(profile.accountId) ?? {};
+
+// Epic's past_seasons entry for a season set aside, with that season's own wins and placements.
+function pastSeason(season, stats, { numWins, numHighBracket, numLowBracket } = noRecord) {
   return {
     seasonNumber: season,
-    numWins: wins,
-    numHighBracket: 0,
-    numLowBracket: 0,
+    numWins,
+    numHighBracket,
+    numLowBracket,
     seasonXp: stats.seasonXp ?? 0,
     seasonLevel: stats.level ?? 1,
     bookXp: stats.book_xp ?? 0,
@@ -135,10 +138,8 @@ export function switchSeason(session) {
   }
   retireSeasonTokens(session, from);
   const kept = profile.coreSeasons ?? {};
-  const previous = kept[from] ?? {};
   const aside = Object.fromEntries(seasonStats(from).map((name) => [name, attributes[name] ?? freshStats(from)[name]]));
   aside.seasonXp = totalXp(from, aside);
-  aside.numWins = previous.numWins ?? (session.settings.winCount?.(session.accountId) ?? 0);
   kept[from] = aside;
   profile.coreSeasons = kept;
 
@@ -151,11 +152,12 @@ export function switchSeason(session) {
     for (const name of seasonStats(from)) if (!seasonStats(to).includes(name) && Object.hasOwn(attributes, name)) tracker.removeStat(name);
     tracker.setStat("season_num", to);
     // The seasons before this one that were played (a record with any progress).
+    const records = seasonRecordsOf(profile, session.settings);
     const past = Object.entries(kept).map(([season, stats]) => [Number(season), stats])
       .filter(([season, stats]) => season < to && ((stats.level ?? 1) > 1 || (stats.xp ?? 0) > 0 || stats.book_purchased
         || (stats.book_level ?? 1) > 1))
       .sort(([a], [b]) => a - b)
-      .map(([season, stats]) => pastSeason(season, stats, stats.numWins ?? 0));
+      .map(([season, stats]) => pastSeason(season, stats, records[season]));
     if (past.length || attributes.past_seasons) tracker.setStat("past_seasons", past);
   } else {
     for (const name of laterSeasonStats) if (Object.hasOwn(attributes, name)) tracker.removeStat(name);
@@ -165,6 +167,27 @@ export function switchSeason(session) {
   log("Battle Royale", `${session.accountId} moved from Season ${from} to Season ${to}: season level ${taken.level}`
     + (to > firstSeason ? `, Battle Pass tier ${taken.book_level}${taken.book_purchased ? " (bought)" : ""}` : ""));
   settleSeasonItems(session);
+}
+
+// lifetime_wins, the wins of every season, and past_seasons' wins and placements, as the stats have them now: a win is
+// recorded after its match's profile changes (services/fortnite/battleroyale.js), and the profiles saved before the stats
+// kept seasons have every season's wins as the career's. Season 1's builds have neither stat (laterSeasonStats).
+function currentWinStats(profile, settings) {
+  const { attributes } = profile.stats;
+  if (!settings?.seasonRecords || !namesAthenaBuild() || profileSeason(profile) === firstSeason) return {};
+  const records = seasonRecordsOf(profile, settings);
+  const changed = {};
+  const wins = Object.values(records).reduce((sum, { numWins }) => sum + numWins, 0);
+  if (attributes.lifetime_wins !== wins) changed.lifetime_wins = wins;
+  const past = attributes.past_seasons ?? [];
+  const next = past.map((entry) => ({ ...entry, ...(records[entry.seasonNumber] ?? noRecord) }));
+  if (JSON.stringify(next) !== JSON.stringify(past)) changed.past_seasons = next;
+  return changed;
+}
+export const winStatsNeedSettling = (profile, settings) => Object.keys(currentWinStats(profile, settings)).length > 0;
+export function settleWinStats(session) {
+  const tracker = session.profile("athena");
+  for (const [name, value] of Object.entries(currentWinStats(tracker.profile, session.settings))) tracker.setStat(name, value);
 }
 
 // A new season's first login retires the last season's challenges, as Epic's did: once Season 4 began (4.0, CL-4039451)

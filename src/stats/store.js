@@ -184,6 +184,28 @@ export function createStatsStore(dataDir) {
         .some(([playlistId, counts]) => isWinPlaylist(playlistId) && (counts.placetop1 ?? 0) > 0));
     },
 
+    // Each season's {numWins, numHighBracket, numLowBracket} in solo, duo and squad, as past_seasons has them
+    // (profiles/seasons.js): {<season>: record}. 🟡 The brackets are taken as each playlist's two placements (solo's top 10
+    // and 25, duo's 5 and 12, squad's 3 and 6), which count a win too; the client only names them.
+    seasonRecords(accountId) {
+      const { playlists, seasons } = load(accountId);
+      const recordOf = (byPlaylist) => {
+        const record = { numWins: 0, numHighBracket: 0, numLowBracket: 0 };
+        for (const [playlistId, [high, low]] of Object.entries(placements)) {
+          const counts = byPlaylist[playlistId] ?? {};
+          record.numWins += counts.placetop1 ?? 0;
+          record.numHighBracket += counts[`placetop${high}`] ?? 0;
+          record.numLowBracket += counts[`placetop${low}`] ?? 0;
+        }
+        return record;
+      };
+      const records = Object.fromEntries(Object.entries(seasons).map(([season, record]) => [season, recordOf(record.playlists)]));
+      // Season 1's is the career's less the later seasons', never below 0 (a stats file whose career was lost or edited).
+      const first = recordOf(playlists);
+      for (const later of Object.values(records)) for (const name of Object.keys(first)) first[name] = Math.max(0, first[name] - later[name]);
+      return { ...records, [firstSeason]: first };
+    },
+
     windowed,
 
     // {<stat>: value} the gameservers uploaded (ingest).

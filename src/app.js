@@ -174,9 +174,8 @@ export function createContext(config) {
     // Support-A-Creator's Twitch Prime packs (Core-Backend #349, profiles/athena.js): whether the account is given them, an
     // enabled creator while the panel's switch is on.
     creatorTwitchPrimePacks: (accountId) => settings.get().creatorTwitchPrimePacks !== false && isEnabledCreator(accountId, settings.get()),
-    // The account's recorded wins in solo, duo and squad, for a season's past_seasons record (profiles/seasons.js).
-    winCount: (accountId) => Object.entries(stats.playlists(accountId))
-      .filter(([playlistId]) => isMainPlaylist(playlistId)).reduce((sum, [, playlist]) => sum + (playlist.placetop1 ?? 0), 0),
+    // The account's wins and placements of each season, for past_seasons and lifetime_wins (profiles/seasons.js).
+    seasonRecords: (accountId) => stats.seasonRecords(accountId),
     // Whether the account owns Save the World (Core-Backend #84): with defaultFoundersAccess on every profile0 is given
     // the founder's pack when it next loads (profiles/founders.js), so every account does; otherwise those holding one.
     ownsSaveTheWorld: (accountId) => settings.get().defaultFoundersAccess === true

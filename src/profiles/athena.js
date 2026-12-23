@@ -56,7 +56,7 @@ import { announcesVariantToken, applyHeldVariantTokens, applyVariantUpdates, def
 import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, inUnfinishedWeek, originalOwnerStyles, originalOwnerTokens,
   challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
-  seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, switchSeason } from "./seasons.js";
+  seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, settleWinStats, switchSeason, winStatsNeedSettling } from "./seasons.js";
 import { mapDiscoveryQuests, settleMapDiscovery } from "./mapdiscovery.js";
 
 // Battle Royale's profile from 1.8, athena (UFortMcpProfileAthena, a quest profile): its cosmetics, the loadout the
@@ -387,7 +387,7 @@ export function athenaNeedsSetUp(profile, settings = {}) {
     || itemsMissingVariants(profile).length > 0 || missingVariantTokens(profile, givenVariantTokens(profile)).length > 0
     || missingVariantTokens(profile, originalOwnerTokens(profile)).length > 0 || cosmeticLockerNeedsSettling(profile)
     || unheldVariantTokens(profile, earnedVariantTokens(profile)).length > 0 || playerPerksNeedSettling(profile)
-    || seasonLevelNeedsSettling(profile);
+    || seasonLevelNeedsSettling(profile) || winStatsNeedSettling(profile, settings);
 }
 
 // The style tokens the challenges collected (Claimed) and the season's tiers reached have given, for their items
@@ -542,6 +542,7 @@ export function setUpAthena(session) {
   }
   if (seasonNeedsSwitch(profile)) switchSeason(session);
   if (seasonLevelNeedsSettling(profile)) settleSeasonLevel(session);
+  settleWinStats(session);
   if (danceSlotsNeedSettling(profile)) settleDanceSlots(tracker);
   if (wrapSlotsNeedSettling(profile)) settleWrapSlots(tracker);
   if (randomSlotsNeedSettling(profile)) settleRandomSlots(tracker);

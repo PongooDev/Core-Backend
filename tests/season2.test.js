@@ -600,3 +600,67 @@ test("the stats tell the seasons with a win in solo, duo or squad", () => {
     fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
+
+// Every past season had the career's wins of the day Season 1 was first set aside, and the placements were always 0.
+test("past_seasons has each season's own wins and placements, and lifetime_wins every season's wins", () => withPlayer(async (backend, player) => {
+  const dedicated = await dedicatedServerToken(backend.port);
+  const report = async (build, place, playlistId = 2) => assert.equal((await as(build, backend.port, "POST",
+    "/fortnite/api/game/v2/battleroyale/recordresults", dedicated,
+    { playlistId, countWins: true, results: [{ accountId: player.accountId, place, kills: 1, secondsAlive: 1200 }] })).status, 200);
+  const winsOf = ({ stats: { attributes } }) => [attributes.lifetime_wins,
+    (attributes.past_seasons ?? []).map(({ seasonNumber, numWins, numHighBracket, numLowBracket }) => [seasonNumber, numWins, numHighBracket, numLowBracket])];
+
+  // Season 1: a solo win and a 20th place (top 25). Its builds have neither stat.
+  await profileOf(backend.port, player, "athena", v110);
+  await report(v110, 1);
+  await report(v110, 20);
+  assert.deepEqual(winsOf(await profileOf(backend.port, player, "athena", v110)), [undefined, []]);
+
+  // Season 2: two wins, a squad's 5th place (top 6) and one outside every bracket.
+  assert.deepEqual(winsOf(await profileOf(backend.port, player, "athena")), [1, [[1, 1, 1, 2]]]);
+  await report(v111, 1);
+  await report(v111, 1, 9);
+  await report(v111, 5, 9);
+  await report(v111, 60);
+  assert.deepEqual(winsOf(await profileOf(backend.port, player, "athena")), [3, [[1, 1, 1, 2]]]);
+
+  // Season 4 has both before it; a later win on 1.11 reaches its record.
+  assert.deepEqual(winsOf(await profileOf(backend.port, player, "athena", v45)), [3, [[1, 1, 1, 2], [2, 2, 2, 3]]]);
+  await profileOf(backend.port, player, "athena");
+  await report(v111, 1);
+  assert.deepEqual(winsOf(await profileOf(backend.port, player, "athena", v45)), [4, [[1, 1, 1, 2], [2, 3, 3, 4]]]);
+  assert.equal((await profileOf(backend.port, player, "athena", v110)).stats.attributes.lifetime_wins, undefined);
+}));
+
+test("a saved profile whose past seasons all have the career's wins gets each season's own at the next load", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-season2-wins-"));
+  try {
+    const records = { 1: { numWins: 2, numHighBracket: 3, numLowBracket: 4 }, 2: { numWins: 5, numHighBracket: 6, numLowBracket: 7 } };
+    const load = (settings) => inBuild(v45, () => {
+      const session = openSession(createProfileStore(dataDir, settings), "0123456789abcdef0123456789abcdef");
+      return [session, session.profile("athena")];
+    });
+    const [old, tracker] = load({});
+    const season = (seasonNumber) => ({ seasonNumber, numWins: 9, numHighBracket: 0, numLowBracket: 0, seasonXp: 0, seasonLevel: 5, bookXp: 0, bookLevel: 1, purchasedVIP: false });
+    tracker.setStat("past_seasons", [season(1), season(2), season(3)]);
+    inBuild(v45, () => old.commit());
+    const { attributes } = load({ seasonRecords: () => records })[1].profile.stats;
+    assert.deepEqual(attributes.past_seasons, [{ ...season(1), ...records[1] }, { ...season(2), ...records[2] }, { ...season(3), numWins: 0 }]);
+    assert.equal(attributes.lifetime_wins, 7);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
+
+test("a stats file whose career has less than its seasons gives Season 1 no negative wins", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-season2-career-"));
+  try {
+    fs.mkdirSync(path.join(dataDir, "accounts", "lost"), { recursive: true });
+    fs.writeFileSync(path.join(dataDir, "accounts", "lost", "stats.json"), JSON.stringify({ playlists: { 2: { placetop1: 1 } },
+      seasons: { 2: { playlists: { 2: { placetop1: 3, placetop10: 4, placetop25: 5 } }, days: {} } } }));
+    assert.deepEqual(createStatsStore(dataDir).seasonRecords("lost"), { 1: { numWins: 0, numHighBracket: 0, numLowBracket: 0 },
+      2: { numWins: 3, numHighBracket: 4, numLowBracket: 5 } });
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+});
