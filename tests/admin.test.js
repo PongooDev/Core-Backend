@@ -22,6 +22,14 @@ test("the admin panel lists accounts and skips the tutorial", async () => {
     assert.equal(skipped.body.tutorialCompleted, true);
     assert.ok(skipped.body.items.some((item) => item.templateId === "Hero:hid_constructor_rushbase_uc_t01"));
     assert.deepEqual(skipped.body.worldItems.map((item) => item.templateId), ["Weapon:wid_shotgun_standard_uc_ore_t01"]);
+    // The list keeps what it shows of a profile until the file changes (Core-Backend #580), by whomever.
+    const listed = async () => (await get(backend.port, "/admin/api/accounts")).body.find(({ id }) => id === accountId);
+    assert.equal((await listed()).tutorialCompleted, true);
+    const profileFile = path.join(backend.dataDir, "accounts", accountId, "profiles", "profile0.json");
+    const saved = JSON.parse(fs.readFileSync(profileFile, "utf8"));
+    saved.stats.attributes.level = 42;
+    fs.writeFileSync(profileFile, JSON.stringify(saved));
+    assert.equal((await listed()).level, 42);
 
     const query = await post(backend.port, `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=profile0&rvn=-1`, token, {});
     const quests = Object.values(query.body.profileChanges[0].profile.items).filter((item) => item.templateId === "Quest:homebaseonboarding");

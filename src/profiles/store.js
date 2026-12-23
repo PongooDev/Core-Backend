@@ -27,6 +27,12 @@ export function createProfileStore(dataDir, settings = {}) {
       return fs.existsSync(file(accountId, profileId));
     },
 
+    // Changes whenever the stored profile does; null without one.
+    stamp(accountId, profileId) {
+      const stat = fs.statSync(file(accountId, profileId), { throwIfNoEntry: false });
+      return stat ? `${stat.mtimeMs}:${stat.size}` : null;
+    },
+
     // The stored profile as it is, without the starting stats and items and the upgrades load() adds (and writes when
     // it adds them): for reading another account's profile, which must not change it.
     read(accountId, profileId) {

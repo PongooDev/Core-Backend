@@ -267,8 +267,43 @@ export function adminRoutes(context) {
     .filter((session) => [...session.publicPlayers, ...session.privatePlayers].includes(accountId) || session.ownerId === accountId)
     .map(sessionSummary);
 
+  // What the accounts list shows of an account's profile0, kept until the file changes: loading every account's profile at
+  // each opening held the backend's one thread for 6 s with 500 accounts (Core-Backend #580).
+  const profileSummaries = new Map();
+  function profileSummary(accountId) {
+    const stamp = profiles.stamp(accountId, "profile0");
+    const kept = profileSummaries.get(accountId);
+    if (kept && stamp !== null && kept.stamp === stamp) return kept.summary;
+    const profile = loadIfExists(accountId, "profile0");
+    const found = {
+      level: profile?.stats.attributes.level ?? null,
+      vbucks: profile ? sum(profile, currencies[0].templates) : 0,
+      tutorialCompleted: profile ? tutorialCompleted(profile) : false,
+      // 11.00's Chapter 2 intro seen (events/apollointro.js).
+      chapterTwoIntroPlayed: profile?.stats.attributes[introGamePlayedStat] === true
+    };
+    // The load itself may have written the profile (its upgrades), so its stamp is taken after it.
+    if (profile) profileSummaries.set(accountId, { stamp: profiles.stamp(accountId, "profile0"), summary: found });
+    else profileSummaries.delete(accountId);
+    return found;
+  }
+
+  // The accounts' summaries, letting other requests in between.
+  async function summaries(list) {
+    const found = [];
+    let turn = performance.now();
+    for (const account of list) {
+      if (performance.now() - turn > 20) {
+        await new Promise((resolve) => setImmediate(resolve));
+        turn = performance.now();
+      }
+      // Deleted meanwhile.
+      if (accounts.get(account.id)) found.push(summary(account));
+    }
+    return found;
+  }
+
   function summary(account) {
-    const profile = loadIfExists(account.id, "profile0");
     return {
       id: account.id,
       displayName: account.displayName,
@@ -277,11 +312,7 @@ export function adminRoutes(context) {
       contactEmail: account.contactEmail ?? null,
       created: account.created,
       lastLogin: account.lastLogin ?? null,
-      level: profile?.stats.attributes.level ?? null,
-      vbucks: profile ? sum(profile, currencies[0].templates) : 0,
-      tutorialCompleted: profile ? tutorialCompleted(profile) : false,
-      // 11.00's Chapter 2 intro seen (events/apollointro.js).
-      chapterTwoIntroPlayed: profile?.stats.attributes[introGamePlayedStat] === true,
+      ...profileSummary(account.id),
       online: online(account.id),
       banned: isActiveBan(account.banned) ? account.banned : null,
       // The Custom Matchmaking permission (#186): the player's party may open a custom matchmaking key.
@@ -617,13 +648,12 @@ export function adminRoutes(context) {
     });
   });
 
-  router.get("/admin/api/accounts", (req, res) => {
+  router.get("/admin/api/accounts", async (req, res) => {
     const query = String(req.query.search ?? "").trim().toLowerCase();
-    const list = accounts.list()
+    const list = await summaries(accounts.list()
       .filter(isPlayer)
       .filter((account) => !query || account.displayName.toLowerCase().includes(query) || account.id.includes(query)
-        || account.contactEmail?.includes(query))
-      .map(summary);
+        || account.contactEmail?.includes(query)));
     list.sort((a, b) => (b.lastLogin ?? b.created).localeCompare(a.lastLogin ?? a.created));
     res.json(list);
   });
