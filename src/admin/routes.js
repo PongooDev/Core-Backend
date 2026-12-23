@@ -35,6 +35,7 @@ import { questIdOf, tutorialCompleted } from "../profiles/quests.js";
 import { introGamePlayedStat } from "../events/apollointro.js";
 import { mapDiscoverySeasons, mapDiscoveryState, resetMapDiscovery } from "../profiles/mapdiscovery.js";
 import { openSession } from "../profiles/session.js";
+import { inSlices } from "../slices.js";
 import { dataStyleChannels, editItemStyles, heldItemId, maxStyleChannels, maxStyleOptions, styledCosmeticIds, styleTag } from "../profiles/variants.js";
 import { backpackState, inOverflow, vaultState, worldStackCap } from "../profiles/vault.js";
 import { maxLevel, xpForLevel } from "../profiles/xp.js";
@@ -288,20 +289,8 @@ export function adminRoutes(context) {
     return found;
   }
 
-  // The accounts' summaries, letting other requests in between.
-  async function summaries(list) {
-    const found = [];
-    let turn = performance.now();
-    for (const account of list) {
-      if (performance.now() - turn > 20) {
-        await new Promise((resolve) => setImmediate(resolve));
-        turn = performance.now();
-      }
-      // Deleted meanwhile.
-      if (accounts.get(account.id)) found.push(summary(account));
-    }
-    return found;
-  }
+  // The accounts' summaries; an account deleted meanwhile is left out.
+  const summaries = async (list) => (await inSlices(list, (account) => (accounts.get(account.id) ? summary(account) : null))).filter(Boolean);
 
   function summary(account) {
     return {
@@ -2258,81 +2247,48 @@ export function adminRoutes(context) {
     res.json({ success: true, spawnAt: new Date(spawnAt).toISOString(), datedFlags: datedStatus(now, updated.events) });
   });
 
-    router.post("/admin/api/events/actions/convert-storm-tickets", (req, res) => {
-    const list = accounts.list();
-    let convertedProfiles = 0;
-    let totalLlamasGranted = 0;
-
-    inBuild("3807424", () => {
-      for (const account of list) {
-        try {
-          const session = openSession(profiles, account.id);
-          const granted = convertLeftoverStormTickets(session, true);
-          if (granted && granted.length > 0) {
-            session.commit();
-            notifyProfiles(context, session);
-            convertedProfiles += 1;
-            const grantedCount = granted.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
-            totalLlamasGranted += grantedCount;
-          }
-        } catch (err) {
-          // Continue with other accounts
-        }
-      }
-    });
-
-    res.json({ success: true, convertedProfiles, totalLlamasGranted, ticketsPerLlama: 1000 });
-  });
-
-  router.post("/admin/api/events/actions/convert-candy", (req, res) => {
-    const list = accounts.list();
-    let convertedProfiles = 0;
-    let totalLlamasGranted = 0;
-    const currentEvents = settings?.get?.().events;
-    const perLlama = currentEvents?.candyPerLlama ?? 500;
-
-    inBuild("3775276", () => {
-      for (const account of list) {
-        try {
-          const session = openSession(profiles, account.id);
-          const granted = convertLeftoverCandy(session, true);
-          if (granted && granted.length > 0) {
-            session.commit();
-            notifyProfiles(context, session);
-            convertedProfiles += 1;
-            const grantedCount = granted.reduce((sum, item) => sum + (item.quantity ?? 1), 0);
-            totalLlamasGranted += grantedCount;
-          }
-        } catch (err) {
-          // Continue with other accounts
-        }
-      }
-    });
-
-    res.json({ success: true, convertedProfiles, totalLlamasGranted, candyPerLlama: perLlama });
-  });
-
-  router.post("/admin/api/events/actions/reset-quotas", (req, res) => {
-    const list = accounts.list();
-    let resetProfiles = 0;
-
-    for (const account of list) {
-      try {
-        const session = openSession(profiles, account.id);
-        const tracker = session.profile("profile0");
-        if (tracker && tracker.profile) {
-          const record = withQuotaSlots(tracker.profile.stats?.attributes?.mission_alert_redemption_record ?? emptyAlertRecord());
-          tracker.setStat("mission_alert_redemption_record", clearedAlertRecord(record));
-          session.commit();
-          notifyProfiles(context, session);
-          resetProfiles += 1;
-        }
-      } catch (err) {
-        // Continue with other accounts
-      }
+  // Runs change(session) on every account, each saved and sent to its client before the next, in slices (slices.js), with
+  // the events as they were at the click. An account whose profile can't be read is passed over. Answers what the changes gave.
+  const changeEveryAccount = (change) => withEventsHeld(() => inSlices(accounts.list(), (account) => {
+    if (!accounts.get(account.id)) return null; // deleted meanwhile
+    try {
+      const session = openSession(profiles, account.id);
+      const result = change(session);
+      if (!result) return null;
+      session.commit();
+      notifyProfiles(context, session);
+      return result;
+    } catch {
+      return null;
     }
+  })).then((results) => results.filter(Boolean));
 
-    res.json({ success: true, resetProfiles });
+  // An event's tickets into llamas, for every account.
+  async function convertEveryAccount(build, convert) {
+    const converted = await inBuild(build, () => changeEveryAccount((session) => {
+      const granted = convert(session, true);
+      return granted?.length ? granted : null;
+    }));
+    return { convertedProfiles: converted.length, totalLlamasGranted: converted.flat().reduce((sum, item) => sum + (item.quantity ?? 1), 0) };
+  }
+
+  router.post("/admin/api/events/actions/convert-storm-tickets", async (req, res) => {
+    res.json({ success: true, ...await convertEveryAccount("3807424", convertLeftoverStormTickets), ticketsPerLlama: 1000 });
+  });
+
+  router.post("/admin/api/events/actions/convert-candy", async (req, res) => {
+    const perLlama = settings?.get?.().events?.candyPerLlama ?? 500;
+    res.json({ success: true, ...await convertEveryAccount("3775276", convertLeftoverCandy), candyPerLlama: perLlama });
+  });
+
+  router.post("/admin/api/events/actions/reset-quotas", async (req, res) => {
+    const reset = await changeEveryAccount((session) => {
+      const tracker = session.profile("profile0");
+      const record = withQuotaSlots(tracker.profile.stats?.attributes?.mission_alert_redemption_record ?? emptyAlertRecord());
+      tracker.setStat("mission_alert_redemption_record", clearedAlertRecord(record));
+      return true;
+    });
+    res.json({ success: true, resetProfiles: reset.length });
   });
 
   // ?season=2|3|4|5: Season 2's Battle Pass (1.11 and 2.1), Season 3's (3.0), Season 4's (4.0) or Season 5's (5.0), battlepass/season2.js: its prices and its tiers' rewards, from the
