@@ -21,6 +21,9 @@ const playlistLinks = {
 };
 const epicAccountId = "epic";
 const maxPlayers = 100;
+// The build whose teams an asker without one is told: 12.50, the first with the codes. CoreV2 asks for the portal's code
+// with its own requests (FortPortalComponent.cpp, User-Agent "Core V2"), which name no build.
+const firstBuild = 13137020;
 const created = "2020-04-30T00:00:00.000Z";
 
 // The link of a playlist code, or null: {mnemonic, playlist, title}.
@@ -35,7 +38,7 @@ export function playlistLinkOf(mnemonic) {
 // PlayersPerTeam for respect_parties; 12.50 0x1F00820). The teams are the playlist's own (matchmaking/service.js), at
 // most a Battle Royale island's 100 players (the server's table gives Squads 100 teams of 4, its most, not its count).
 export function playlistLinkJson(link, build) {
-  const teams = teamsOfPlaylist(playlistIdOfName(link.playlist, build ?? undefined), build ?? null) ?? { maxTeamCount: 1, maxTeamSize: 1 };
+  const teams = teamsOfPlaylist(playlistIdOfName(link.playlist, build ?? firstBuild), build ?? firstBuild) ?? { maxTeamCount: 1, maxTeamSize: 1 };
   const playerCount = Math.min(teams.maxTeamCount * teams.maxTeamSize, maxPlayers);
   const numberOfTeams = Math.ceil(playerCount / teams.maxTeamSize);
   return {

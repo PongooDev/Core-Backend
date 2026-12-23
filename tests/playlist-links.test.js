@@ -34,6 +34,10 @@ test("the links service answers the bus's code, and its ticket queues the code's
     assert.equal(link.status, 200);
     assert.equal(link.body.mnemonic, "9876-5432-1004");
     assert.equal(link.body.metadata.matchmaking.playerCount, 40);
+    // CoreV2's own request names no build ("Core V2"): the same link, not one with room for a single player.
+    const byCore = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/links/api/fn/mnemonic/9876-5432-1004",
+      headers: { "User-Agent": "Core V2", Authorization: `bearer ${server}` } });
+    assert.deepEqual(byCore.body.metadata.matchmaking, link.body.metadata.matchmaking);
     assert.equal((await as(backend.port, server, "/links/api/fn/mnemonic/1111-2222-3333")).status, 404);
 
     const player = await userLogin(backend.port, "bus-rider");
