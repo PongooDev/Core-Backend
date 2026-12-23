@@ -352,7 +352,10 @@ test("with Default Founder's Access turned back on, accounts made while it was o
 test("X-Forwarded-For is believed only from this PC", async () => {
   const { getClientIp } = await import("../src/services/portal/ratelimit.js");
   const req = (remoteAddress, forwarded) => ({ socket: { remoteAddress }, headers: forwarded ? { "x-forwarded-for": forwarded } : {} });
-  assert.equal(getClientIp(req("127.0.0.1", "198.51.100.7, 10.0.0.1")), "198.51.100.7");
+  assert.equal(getClientIp(req("127.0.0.1", "198.51.100.7")), "198.51.100.7");
+  assert.equal(getClientIp(req("127.0.0.1", "10.0.0.1, 198.51.100.7")), "198.51.100.7", "the proxy's own entry is the last");
+  assert.equal(getClientIp(req("127.0.0.1", "198.51.100.7, 127.0.0.1")), "198.51.100.7");
+  assert.equal(getClientIp(req("127.0.0.1", "127.0.0.1")), "127.0.0.1");
   assert.equal(getClientIp(req("203.0.113.5", "127.0.0.1")), "203.0.113.5");
   assert.equal(getClientIp(req("203.0.113.5")), "203.0.113.5");
 });

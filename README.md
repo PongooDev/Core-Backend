@@ -291,9 +291,10 @@ secrets:
 
 Then sign in at `http://<host>:5595/admin` from another PC. `<host>` must be an IP address unless its name is in
 `CORE_ADMIN_HOSTS` (or `adminHosts` in `config.json`); any other name is refused, against DNS rebinding. Those names
-count only for connections from another address: a reverse proxy on the backend's own loopback is still treated as the
-backend's PC only with a local Host name, and must not rewrite Host to `localhost` (that would make every request it
-forwards count as this PC, with no sign-in). A credential's allowed IP is checked against the address the backend sees,
+count only for connections from another address. What a reverse proxy or tunnel on the backend's own PC passes on is
+another PC's too, and needs the sign-in, when it comes with an `X-Forwarded-For`, `Forwarded` or `X-Real-IP` header: have
+the proxy set one. Without any of them the backend can't tell it from its own PC, so such a proxy (a plain TCP tunnel
+too) must not pass on requests for `localhost`. A credential's allowed IP is checked against the address the backend sees,
 which behind a reverse proxy is the proxy's.
 
 **Don't expose the panel to the internet unrestricted.** It shares port 5595 with the game, so forwarding the game's

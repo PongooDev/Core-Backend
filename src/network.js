@@ -156,6 +156,11 @@ export function clientAddress(req, behindProxy = false) {
   return last && net.isIP(last) ? normalizeAddress(last) : peer;
 }
 
+// Whether a proxy or tunnel passed this request on, as its headers say. One that did isn't from this PC, whatever the
+// connection's address: nothing of Core's own sends these headers (the launcher, the gameserver, the game's -httpproxy).
+const forwardedHeaders = ["x-forwarded-for", "forwarded", "x-real-ip"];
+export const isForwarded = (req) => forwardedHeaders.some((name) => req?.headers?.[name] !== undefined);
+
 // The address a route works with: the one app.js worked out for the request (clientAddress), else the connection's own.
 export const requestAddress = (req) => req?.clientAddress ?? normalizeAddress(req?.socket?.remoteAddress);
 

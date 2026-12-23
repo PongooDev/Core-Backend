@@ -415,6 +415,31 @@ test("admin HTTP routes: no way in for another device without a session", async 
   }
 });
 
+test("admin HTTP routes: what a proxy on this PC passes on signs in like another device", async () => {
+  const backend = await startAuthBackend();
+  const call = (method, route, headers = {}, body = undefined) => send({ host: "127.0.0.1", port: backend.port, method, path: route,
+    headers: { "Content-Type": "application/json", ...headers } }, body && JSON.stringify(body));
+  const passedOn = [{ "X-Forwarded-For": "203.0.113.9" }, { "X-Forwarded-For": "127.0.0.1" }, { Forwarded: "for=203.0.113.9" }, { "X-Real-IP": "203.0.113.9" }];
+  try {
+    assert.equal((await call("GET", "/admin/api/overview")).status, 200, "this PC");
+    for (const headers of passedOn) assert.equal((await call("GET", "/admin/api/overview", headers)).status, 403, "remote admin is off");
+
+    assert.equal((await call("POST", "/admin/api/admin-users", {}, { username: "Owner", password: "OwnerPassword123!" })).status, 201);
+    assert.equal((await call("POST", "/admin/api/settings", {}, { remoteAdmin: true })).status, 200);
+    for (const headers of passedOn) {
+      assert.equal((await call("GET", "/admin/api/overview", headers)).status, 401);
+      const signedIn = await call("POST", "/admin/api/auth/login", headers, { username: "Owner", password: "OwnerPassword123!" });
+      assert.equal(signedIn.status, 200);
+      const session = { ...headers, Authorization: `Bearer ${signedIn.body.token}` };
+      assert.equal((await call("GET", "/admin/api/overview", session)).status, 200);
+      assert.equal((await call("POST", "/admin/api/admin-users", session, { username: "Second", password: "SecondPassword123!" })).status, 403, "this PC's alone");
+    }
+    assert.equal((await call("GET", "/admin/api/overview")).status, 200, "this PC needs no sign-in still");
+  } finally {
+    backend.close();
+  }
+});
+
 test("admin HTTP routes: the first credential can only be made on this PC", async () => {
   const backend = await startAuthBackend();
   const request = requester(backend);

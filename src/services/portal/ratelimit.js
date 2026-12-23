@@ -1,18 +1,20 @@
+import net from "node:net";
 import { isLoopbackAddress } from "../../accounts/password.js";
 import { sendError } from "../../errors.js";
+import { isForwarded, normalizeAddress, requestAddress } from "../../network.js";
 
-// The address a limit counts: the connection's own. X-Forwarded-For is believed only from this PC (a tunnel or proxy
-// running here); from anyone else it is theirs to write, and "127.0.0.1" in it would exempt them from every limit
-// (Core-Backend #126 review).
+// The address a limit counts: the connection's own, or behind a proxy the one the proxy wrote (network.js). A proxy or
+// tunnel on this PC is known by its X-Forwarded-For with "Behind a reverse proxy" off too: the last address in it that
+// isn't this PC's, as those before it are the client's to write.
 export function getClientIp(req) {
-  const peer = req.socket?.remoteAddress || req.ip || "";
+  const address = requestAddress(req) || req.ip || "";
   const forwarded = req.headers?.["x-forwarded-for"];
-  if (typeof forwarded === "string" && isLoopbackAddress(peer)) {
-    const first = forwarded.split(",")[0].trim();
-    if (first) return first;
-  }
-  return peer;
+  if (typeof forwarded !== "string" || !isLoopbackAddress(address)) return address;
+  return forwarded.split(",").map((entry) => normalizeAddress(entry)).findLast((entry) => net.isIP(entry) && !isLoopbackAddress(entry)) ?? address;
 }
+
+// This PC isn't limited; what a proxy on it passed on is.
+const isExempt = (req, ip) => isLoopbackAddress(ip) && !isForwarded(req);
 
 /**
  * Creates an in-memory sliding window rate limiter for Express routes.
@@ -39,7 +41,7 @@ export function createRateLimiter({
 
   return function rateLimitMiddleware(req, res, next) {
     const ip = getClientIp(req);
-    if (isLoopbackAddress(ip)) {
+    if (isExempt(req, ip)) {
       return next();
     }
 
@@ -82,7 +84,7 @@ export function createFailureTracker({ windowMs = 5 * 60 * 1000, maxFailures = 1
   return {
     isBlocked(req) {
       const ip = getClientIp(req);
-      if (isLoopbackAddress(ip)) return false;
+      if (isExempt(req, ip)) return false;
       const record = store.get(ip);
       if (!record) return false;
       if (Date.now() >= record.resetAt) {
@@ -94,7 +96,7 @@ export function createFailureTracker({ windowMs = 5 * 60 * 1000, maxFailures = 1
 
     recordFailure(req) {
       const ip = getClientIp(req);
-      if (isLoopbackAddress(ip)) return;
+      if (isExempt(req, ip)) return;
       const now = Date.now();
       let record = store.get(ip);
       if (!record || now >= record.resetAt) {

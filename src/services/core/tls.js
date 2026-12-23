@@ -1,6 +1,6 @@
 import express from "express";
 import { sendError } from "../../errors.js";
-import { isLoopback, normalizeAddress } from "../../network.js";
+import { isForwarded, isLoopback, normalizeAddress } from "../../network.js";
 
 // Core's (Core-Backend #377): the root certificate of this backend's local https (tls/certificates.js), public part
 // only, PEM. The launcher on this PC fetches it for its opt-in "Trust the local backend's certificate", which adds it to
@@ -11,8 +11,7 @@ export function coreTlsRoutes(context = {}) {
   const router = express.Router();
 
   router.get("/core/api/tls/root.crt", async (req, res) => {
-    const forwarded = req.headers["x-forwarded-for"] !== undefined || req.headers.forwarded !== undefined;
-    if (!isLoopback(normalizeAddress(req.socket?.remoteAddress)) || forwarded) {
+    if (!isLoopback(normalizeAddress(req.socket?.remoteAddress)) || isForwarded(req)) {
       return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "The backend's root certificate is only given to its own PC");
     }
     const set = await context.tls?.ready?.();

@@ -1,4 +1,5 @@
 import { sendError } from "../errors.js";
+import { isForwarded } from "../network.js";
 import { extractAdminToken, clearSessionCookie, isValidIp } from "./auth.js";
 
 export const loopbackAddresses = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
@@ -26,8 +27,11 @@ export function parseAdminHosts(value) {
   return hosts;
 }
 
+// The backend's own PC: its connection, and not one a proxy here passed on for somebody else.
+const fromThisPc = (req) => loopbackAddresses.has(req.socket.remoteAddress) && !isForwarded(req);
+
 export function requireLoopback(req, res, next) {
-  if (!loopbackAddresses.has(req.socket.remoteAddress)) {
+  if (!fromThisPc(req)) {
     return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "Admin is only available on this machine");
   }
   next();
@@ -80,7 +84,7 @@ export function createAdminGate({ adminAuth, settings, adminHosts }) {
   const allowedHosts = new Set(parseAdminHosts(adminHosts));
   return function requireAdmin(req, res, next) {
     const remoteIp = req.socket.remoteAddress;
-    const local = loopbackAddresses.has(remoteIp);
+    const local = fromThisPc(req);
     const host = req.hostname?.toLowerCase() ?? "";
 
     if (local) {
