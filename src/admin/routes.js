@@ -98,6 +98,7 @@ import { arenaLtms, arenaSeason, arenaSeasons, hasFixedArena, seasonScoringOf, s
 import { payEvent, payoutLines, settleEvent, unknownPayoutItems } from "../tournaments/payouts.js";
 import { createWinterRoyale, winterRoyaleFirstDay, winterRoyaleRegions } from "../tournaments/winterroyale.js";
 import { epicEventCatalog, epicSeasonEventsBySeason, isEpicEventEntry, maxEpicOffsetHours, validateEpicEventOverride } from "../tournaments/epicseason.js";
+import { createPinStore, localOwner, maxPins, pinValue } from "./pins.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const panel = path.join(here, "panel.html");
@@ -609,10 +610,38 @@ export function adminRoutes(context) {
     if (localOnly(req, res)) return;
     if (!adminAuth) return sendError(res, 500, "errors.com.epicgames.common.server_error", "Admin auth not configured");
     try {
-      res.json(adminAuth.deleteUser(req.params.id));
+      const deleted = adminAuth.deleteUser(req.params.id);
+      pins.forget(req.params.id);
+      res.json(deleted);
     } catch (error) {
       return sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", error.message);
     }
+  });
+
+  // The Dashboard's pinned settings (pins.js), the signed-in credential's own or this PC's. The overview carries them too,
+  // so the panel asks for nothing more.
+  const pins = createPinStore(dataDir);
+  const pinOwner = (req) => req.adminSession?.userId ?? localOwner;
+  const pinIds = (ids) => Array.isArray(ids) && ids.length > 0 && ids.length <= maxPins * 2 && ids.every((id) => typeof id === "string");
+
+  router.get("/admin/api/pins", (req, res) => res.json({ pins: pins.list(pinOwner(req)) }));
+
+  router.post("/admin/api/pins", (req, res) => {
+    const pin = pinValue(req.body);
+    if (!pin) return invalid(res, "A pin needs a page of the panel, the setting's key and its title");
+    const list = pins.add(pinOwner(req), pin);
+    if (!list) return invalid(res, `At most ${maxPins} settings can be pinned`);
+    res.json({ pins: list });
+  });
+
+  router.post("/admin/api/pins/remove", (req, res) => {
+    if (!pinIds(req.body?.ids)) return invalid(res, "ids must list the pins to remove");
+    res.json({ pins: pins.remove(pinOwner(req), req.body.ids) });
+  });
+
+  router.post("/admin/api/pins/order", (req, res) => {
+    if (!pinIds(req.body?.ids)) return invalid(res, "ids must list the pins in their new order");
+    res.json({ pins: pins.order(pinOwner(req), req.body.ids) });
   });
 
   // Core's gameservers sign in as accounts too (CoreServer{n}, CoreServer-<PC>-{n}): they aren't players, so the panel's
@@ -630,6 +659,7 @@ export function adminRoutes(context) {
       node: process.version,
       port: req.socket.localPort,
       dataDir,
+      pins: pins.list(pinOwner(req)),
       accounts: list.length,
       banned: list.filter((account) => isActiveBan(account.banned)).length,
       online: (xmpp?.onlineAccounts() ?? []).map(({ accountId, resources }) => ({ accountId, displayName: accounts.get(accountId)?.displayName ?? accountId, resources }))

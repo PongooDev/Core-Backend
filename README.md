@@ -186,6 +186,8 @@ other sites). Other PCs get a sign-in page only once remote admin is on with an 
 ([Remote admin with Docker](#remote-admin-with-docker)). It has:
 
 - **Dashboard:** accounts, who is online, game sessions, uptime and version, recent logins, unanswered requests.
+  Press the pin next to a setting on any page to keep it here too, in **Pinned**: it works the same in both places. Drag
+  the pinned ones into your order. Each admin has their own.
 - **Players:** search accounts, then per player:
   - **Overview:** set the level, V-Bucks, skill points, research points, hero/survivor/schematic XP, boost XP,
     llama vouchers and training manuals; refill rest XP; reset today's mission alerts.

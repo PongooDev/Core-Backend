@@ -1861,6 +1861,172 @@
       }
     }
 
+    /* Pins: the button beside a setting's title, and the Dashboard's Pinned section */
+    .pin-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .pin-btn,
+    .pin-bar button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--faint);
+      cursor: pointer;
+    }
+
+    .pin-btn {
+      margin: -4px 0;
+    }
+
+    .pin-btn:hover,
+    .pin-bar button:hover {
+      background: var(--surface-3);
+      color: #fff;
+    }
+
+    .pin-btn[aria-pressed="true"],
+    .pin-bar .pin-off {
+      color: var(--blue-hover);
+    }
+
+    .pin-btn[aria-pressed="true"] path,
+    .pin-bar .pin-off path {
+      fill: currentColor;
+    }
+
+    .pinned {
+      margin-bottom: 16px;
+    }
+
+    .pin-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pin-item {
+      min-width: 0;
+      padding: 8px 16px 16px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .pin-item.dragging {
+      border-color: var(--blue);
+      opacity: .75;
+    }
+
+    .pin-item[hidden] {
+      display: none;
+    }
+
+    .pin-bar {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin: 0 -8px 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pin-bar .pin-where {
+      flex: 1;
+      min-width: 0;
+      padding: 0 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pin-bar .pin-move {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .pin-body .pin-name {
+      font-family: inherit;
+      font-size: 15px !important;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    /* The setting's own card, moved in from its page: the tile is its frame, and long notes are cut to two lines. */
+    .pin-body > .pin-card {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: none !important;
+    }
+
+    .pin-body details {
+      display: none;
+    }
+
+    .pin-body .note,
+    .pin-body .sub,
+    .pin-card > .muted {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+      font-size: 12.5px;
+    }
+
+    .pin-body input,
+    .pin-body select {
+      max-width: 100%;
+    }
+
+    .pin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pin-actions {
+      margin-top: 12px;
+    }
+
+    .pin-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pin-note[hidden] {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .pin-btn,
+      .pin-bar button {
+        width: 36px;
+        height: 36px;
+      }
+    }
+
     /* The Dashboard's Essentials: the switches a host changes most, each the same setting and route as on its own page */
     .essentials .ess-grid {
       display: grid;
@@ -2452,7 +2618,7 @@
     // place without loading the page again, so what was changed and isn't saved yet stays.
     const subtabSections = (tabs, chosen, sectionsOf, onChoose) => {
       const box = el("div", {});
-      const buttons = tabs.map(([key, label]) => el("button", { type: "button", role: "tab", onclick: () => show(key) }, el("span", { text: label })));
+      const buttons = tabs.map(([key, label]) => el("button", { type: "button", role: "tab", "data-page-tab": label, onclick: () => show(key) }, el("span", { text: label })));
       const show = (key) => {
         onChoose(key);
         buttons.forEach((button, index) => button.setAttribute("aria-selected", String(tabs[index][0] === key)));
@@ -2641,6 +2807,7 @@
       };
       const response = await fetch(path, options);
       const data = await response.json().catch(() => ({}));
+      if (options && options.method !== "GET") pinsAfterWrite(path);
       if (!response.ok) {
         if (response.status === 401 && !path.startsWith("/admin/api/auth/")) {
           handleUnauthorized();
@@ -3563,6 +3730,7 @@
     // The element an entry points at on the page now, or null.
     function findLocate(entry) {
       const view = $("view");
+      if (entry.unit) return pinUnits(view).get(entry.unit)?.node ?? null;
       if (entry.find) return view.querySelector(`[data-find="${entry.find}"]`);
       if (entry.focus) return view.querySelector(entry.focus);
       if (!entry.text) return null;
@@ -3570,8 +3738,8 @@
       return nodes.find((node) => /^H[123]$/.test(node.tagName)) ?? nodes[0] ?? null;
     }
     // Scroll the target's card into view, mark it for a moment and put keyboard focus on its first control.
-    function findReveal(node, controlSelector) {
-      const card = node.matches("[data-find], input, select, textarea") ? node
+    function findReveal(node, controlSelector, exact = false) {
+      const card = exact || node.matches("[data-find], input, select, textarea") ? node
         : node.closest("button") || (/^H[123]$/.test(node.tagName) ? node.closest("section.panel") : null)
           || node.closest('div[style*="surface-2"]') || node.closest("section.panel") || node;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3615,20 +3783,25 @@
       const view = entry.hash.replace(/^#\/?/, "").split("/")[0];
       // Loaded once route()'s "Loading…" placeholder (a lone div.empty) has been replaced; Players has no view-head.
       const loaded = () => state.view === view && $("view").firstElementChild && !$("view").firstElementChild.matches(".empty");
+      const pickTab = () => {
+        const tab = [...$("view").querySelectorAll("[data-page-tab]")].find((button) => button.dataset.pageTab === entry.tab);
+        if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
+      };
       if (loaded()) {
         // Same page: switch its subtab in place so what isn't saved yet stays.
-        if (entry.tab) {
-          const tab = [...$("view").querySelectorAll('.subtabs [role="tab"]')].find((button) => button.textContent.trim() === entry.tab);
-          if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
-        }
+        if (entry.tab) pickTab();
       } else {
         if (entry.sub) state[entry.sub[0]] = entry.sub[1];
         if (location.hash === entry.hash) route();
         else location.hash = entry.hash;
       }
-      let target = await findWait(() => (loaded() ? findLocate(entry) || "page" : null), 10000);
+      let target = await findWait(() => {
+        if (!loaded()) return null;
+        if (entry.unit && entry.tab) pickTab();
+        return findLocate(entry) || "page";
+      }, 10000);
       if (target === "page") target = await findWait(() => findLocate(entry), 800);
-      if (target) return findReveal(target, entry.control);
+      if (target) return findReveal(target, entry.control, Boolean(entry.unit));
       const heading = $("view").querySelector("h1");
       if (heading) {
         heading.setAttribute("tabindex", "-1");
@@ -3758,6 +3931,9 @@
       ]);
       return { mm, settings, network };
     }
+    // Whether the write under way is the Essentials' own, which redraw themselves; after a pin's they are redrawn (pinsAfterWrite).
+    let essentialsSaving = false;
+    let redrawEssentials = null;
     function essentialsPanel(first, overview) {
       const box = el("section", { class: "panel essentials", "data-find": "essentials", "aria-labelledby": "ess-heading" });
       const draw = (data) => {
@@ -3769,6 +3945,7 @@
         const data = await loadEssentials();
         if (state.view === "dashboard" && document.contains(box)) draw(data);
       };
+      redrawEssentials = redraw;
       draw(first);
       return box;
     }
@@ -3781,7 +3958,9 @@
       const save = async (control, path, body, success) => {
         const keep = control.id;
         control.disabled = true;
+        essentialsSaving = true;
         await act(api(path, body), success);
+        essentialsSaving = false;
         await redraw();
         if (keep && (!document.activeElement || document.activeElement === document.body)) $(keep)?.focus({ preventScroll: true });
       };
@@ -3895,11 +4074,376 @@
       ];
     }
 
+    /* ---------- pinned settings ---------- */
+    // Any setting's card or row on these pages can be pinned to the Dashboard. The Dashboard draws a pinned setting's page
+    // off screen and moves the setting's own card into the Pinned section, so it reads, checks, confirms and saves
+    // exactly as on its page. The backend keeps which settings are pinned, not their values (admin/pins.js).
+    const pinPages = new Set(["matchmaking", "friends", "news", "shop", "battlepass", "events", "challenges", "tournaments", "arena", "creative", "backup", "settings"]);
+    const seasonPages = new Set(["shop", "battlepass", "events", "challenges"]);
+    const pinCards = 'section.panel, [data-event], [data-find], div[style*="surface-2"]';
+    const pinTitles = 'h2, h3, [style*="font-weight:700"], .font-semibold';
+    const pinValues = ".switch, select, input[type=number]";
+    const pinControls = "input, select, textarea, button:not(.pin-btn)";
+    const maxPinControls = 16;
+    let pins = [];
+    // This browser's own changes: an overview asked for before or during one isn't taken for the pins.
+    let pinsSeq = 0;
+    let pinsBusy = 0;
+    let pinOrderTimer = null;
+    // page: { root (what its show function draws into), drawnAt, dirty (a number or text typed and not saved) }
+    const pinStages = new Map();
+    const showing = (page) => state.view === page || (page === "matchmaking" && state.view === "sessions") || (state.view === "dashboard" && pinStages.has(page));
+    // Where a page draws: #view when it is the open page, its stage when the Dashboard has pins of it, else nowhere.
+    const viewOf = (page) => (state.view !== "dashboard" && showing(page) ? $("view") : pinStages.get(page)?.root ?? el("div"));
+    const isPinned = (page, key) => pins.some((pin) => pin.page === page && pin.key === key);
+
+    // On the Dashboard a page with one Save for everything sends only what was changed there, so a Dashboard left open
+    // doesn't put back what was changed elsewhere since. deep: objects the route merges, compared entry by entry.
+    function pinnedChanges(now, before, deep = []) {
+      if (state.view !== "dashboard") return now;
+      const changes = (a, b) => Object.fromEntries(Object.entries(a).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(b?.[key])));
+      const result = changes(now, before);
+      for (const key of deep) if (result[key]) result[key] = changes(now[key], before[key]);
+      return result;
+    }
+
+    // The settings in a drawn page by key: its cards, the rows of a card that is saved with the page, and table rows with a
+    // switch or list. A key is made of titles, without the season or count some of them carry.
+    function pinUnits(root) {
+      const units = new Map();
+      const bare = (title) => title.replace(/\s*\((Season|Chapter)[^)]*\)$/, "").replace(/\s*\(\d+\)$/, "").replace(/^(Season \w+|Chapter \d Season \d)'s /, "");
+      const add = (key, title, node, titleNode) => { if (title && !units.has(key)) units.set(key, { key, title, node, titleNode }); };
+      for (const card of root.querySelectorAll(pinCards)) {
+        const parent = card.parentElement?.closest(pinCards);
+        if (card.closest("details, table, [data-no-pins]") || (parent && !parent.matches("section.panel")) || !card.querySelector(pinControls)) continue;
+        const isSection = card.matches("section.panel");
+        if (!isSection && !card.matches("[data-event], [data-find]") && !card.querySelector(pinValues)) continue;
+        const own = (node) => node.closest(pinCards) === card && !node.closest("details, table");
+        const titleNode = [...card.querySelectorAll(pinTitles)].find((node) => own(node) && node.textContent.trim());
+        if (!titleNode) continue;
+        const title = titleNode.textContent.trim();
+        const name = bare(title);
+        add(card.dataset.event ? `event:${card.dataset.event}` : card.dataset.find ? `find:${card.dataset.find}` : `card:${name}`, title, card, titleNode);
+        const controls = [...card.querySelectorAll(pinValues)].filter(own);
+        if (!pinSaveIn(card) && controls.length > 1) {
+          for (const control of controls) {
+            let row = control;
+            while (row.parentElement !== card && row.parentElement.querySelectorAll(pinValues).length === 1) row = row.parentElement;
+            const label = [...row.querySelectorAll(".font-semibold")].find((node) => /^[A-Z]/.test(node.textContent.trim()));
+            if (label && label !== titleNode) add(`row:${name}/${label.textContent.trim()}`, label.textContent.trim(), row, label);
+          }
+        }
+        if (!isSection) continue;
+        for (const row of card.querySelectorAll("tbody > tr")) {
+          if (row.closest("details, [data-no-pins]") || row.closest(pinCards) !== card || !row.querySelector(".switch, select")) continue;
+          let label = row.cells[0];
+          while (label?.firstElementChild) label = label.firstElementChild;
+          const text = label?.textContent.trim();
+          if (text) add(`tr:${name}/${text}`, text, row, label);
+        }
+      }
+      return units;
+    }
+    const pinSaveIn = (node) => [...node.querySelectorAll("button")].find((button) => /^Save\b/.test(button.textContent.trim()) && !button.closest("details, table")) ?? null;
+    // The Save outside a setting that saves it: its section's, else the page's. null when it saves itself.
+    function pinSaver(node, root) {
+      if (pinSaveIn(node)) return null;
+      const head = node.closest("section.panel")?.querySelector(".panel-head");
+      return (head && pinSaveIn(head)) ?? [...root.querySelectorAll(".view-head")].map(pinSaveIn).find(Boolean) ?? null;
+    }
+    // What the Dashboard shows of a setting: its card or row, the head of a big card with its switch there, or null (a shortcut).
+    function pinInline(unit) {
+      if (unit.node.matches("tr")) return unit.node;
+      const outside = (selector) => [...unit.node.querySelectorAll(selector)].filter((node) => !node.closest("details"));
+      if (!outside("table, textarea").length && outside(pinControls).length <= maxPinControls) return unit.node;
+      const head = unit.node.querySelector(":scope > .panel-head");
+      return head?.querySelector(".switch, select") ? head : null;
+    }
+    const pinWhere = (pin) => [seasonPages.has(pin.page) ? seasonTitle(state.activeSeason || "1") : null,
+      document.querySelector(`nav.nav a[data-view="${pin.page}"] span`)?.textContent ?? pin.page, pin.tab].filter(Boolean).join(" › ");
+
+    function pinIcon(paths) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", width: "15", height: "15", fill: "none", stroke: "currentColor", "stroke-width": "1.8", "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" })) svg.setAttribute(key, value);
+      svg.innerHTML = paths;
+      return svg;
+    }
+    const pushpin = () => pinIcon('<path d="M9 3h6l-1 6 4 4v2H6v-2l4-4z"/><line x1="12" y1="15" x2="12" y2="21"/>');
+
+    // The pin buttons of the open page, added as it draws itself.
+    function decoratePins() {
+      if (!pinPages.has(state.view) || (state.view === "tournaments" && state.tournamentEventId)) return;
+      const page = state.view;
+      for (const unit of pinUnits($("view")).values()) {
+        if (unit.titleNode.parentElement.matches(".pin-title")) continue;
+        const button = el("button", { type: "button", class: "pin-btn", "data-pin": unit.key, "data-title": unit.title, onclick: (e) => {
+          e.preventDefault();
+          togglePin(page, unit.key);
+        } }, pushpin());
+        const wrap = el("span", { class: "pin-title" });
+        if (unit.titleNode.matches("td")) {
+          wrap.append(el("span", {}, ...unit.titleNode.childNodes), button);
+          unit.titleNode.append(wrap);
+        } else {
+          unit.titleNode.replaceWith(wrap);
+          wrap.append(unit.titleNode, button);
+        }
+        markPinButton(button);
+      }
+    }
+    function markPinButton(button) {
+      const on = isPinned(state.view, button.dataset.pin);
+      button.setAttribute("aria-pressed", String(on));
+      button.title = on ? "Unpin from the Dashboard" : "Pin to the Dashboard";
+      button.setAttribute("aria-label", `Pin ${button.dataset.title} to the Dashboard`);
+    }
+    const markPinButtons = () => { for (const button of $("view").querySelectorAll(".pin-btn")) markPinButton(button); };
+    new MutationObserver((changes) => {
+      if (changes.some((change) => [...change.addedNodes].some((node) => node.nodeType === 1))) decoratePins();
+    }).observe($("view"), { childList: true, subtree: true });
+
+    async function togglePin(page, key) {
+      const id = `${page}/${key}`;
+      if (isPinned(page, key)) return changePins("/admin/api/pins/remove", { ids: [id] }, "Unpinned from the Dashboard");
+      const unit = pinUnits($("view")).get(key);
+      if (!unit) return;
+      const tab = $("view").querySelector('[data-page-tab][aria-selected="true"]')?.dataset.pageTab ?? null;
+      await changePins("/admin/api/pins", { page, key, title: unit.title.slice(0, 160), tab, inline: Boolean(pinInline(unit)) }, "Pinned to the Dashboard");
+    }
+    async function changePins(path, body, message) {
+      pinsBusy++;
+      const result = await act(api(path, body), message);
+      pinsBusy--;
+      pinsSeq++;
+      if (result) pins = result.pins;
+      markPinButtons();
+      return Boolean(result);
+    }
+    // The pins an overview carries: another browser's changes show here too.
+    function takePins(overview, seq, redraw = true) {
+      if (pinsBusy || pinOrderTimer || seq !== pinsSeq || !Array.isArray(overview.pins) || JSON.stringify(overview.pins) === JSON.stringify(pins)) return;
+      pins = overview.pins;
+      markPinButtons();
+      if (redraw) redrawPinned();
+    }
+
+    function dropPinStages() {
+      for (const stage of pinStages.values()) {
+        stage.observer.disconnect();
+        stage.root.remove();
+      }
+      pinStages.clear();
+    }
+    function redrawPinned() {
+      if (state.view === "dashboard") $("pinned")?.replaceWith(pinnedPanel());
+    }
+    function pinnedPanel() {
+      dropPinStages();
+      const list = el("ul", { class: "pin-list" }, pins.map(pinTile));
+      const box = el("section", { class: "panel pinned", id: "pinned", "aria-labelledby": "pinned-heading" },
+        el("div", { class: "panel-head" }, el("h2", { id: "pinned-heading", text: "Pinned" })),
+        pins.length ? list : el("div", { class: "muted", text: "Press the pin next to a setting on its page to keep it here." }),
+        el("div", { class: "pin-note", hidden: true }));
+      // Started once the section is in the page.
+      queueMicrotask(() => { for (const page of new Set(pins.filter((pin) => pin.inline).map((pin) => pin.page))) loadPinPage(page); });
+      return box;
+    }
+    const pinTileOf = (pin) => [...document.querySelectorAll("#pinned .pin-item")].find((tile) => tile.dataset.id === pin.id);
+    const openPin = (pin) => findJump({ hash: `#/${pin.page}`, tab: pin.tab, unit: pin.key });
+
+    function pinTile(pin) {
+      const move = el("button", { type: "button", class: "pin-move", title: "Drag to move, or use the arrow keys", "aria-label": `Move ${pin.title}: drag, or use the arrow keys` },
+        pinIcon('<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" stroke-width="3"/>'));
+      const body = el("div", { class: "pin-body" }, el("div", { class: "pin-name", text: pin.title }),
+        pin.inline ? el("div", { class: "muted", text: "Loading…" }) : el("div", { class: "pin-actions" }, btn("Open this setting", () => openPin(pin), "small")));
+      const tile = el("li", { class: "pin-item", "data-id": pin.id },
+        el("div", { class: "pin-bar" }, move, el("span", { class: "pin-where", text: pinWhere(pin), title: pinWhere(pin) }),
+          el("button", { type: "button", title: "Open on its page", "aria-label": `Open ${pin.title} on its page`, onclick: () => openPin(pin) }, pinIcon('<path d="M8 6h10v10M18 6 6 18"/>')),
+          el("button", { type: "button", class: "pin-off", title: "Unpin", "aria-label": `Unpin ${pin.title}`, onclick: () => unpin([pin.id]) }, pushpin())),
+        body);
+      move.addEventListener("pointerdown", (e) => dragPin(e, tile));
+      move.addEventListener("keydown", (e) => {
+        const step = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        const tiles = [...tile.parentElement.children].filter((other) => !other.hidden);
+        const other = tiles[tiles.indexOf(tile) + step];
+        if (other) { placePin(tile, other); savePinOrder(); }
+      });
+      // A setting saved with its page is saved as soon as it is changed here, by the page's own Save, unless the tile has a
+      // Save button (fillPin).
+      let saving;
+      body.addEventListener("input", (e) => {
+        if (e.target.matches("textarea, input:not([type=checkbox]):not([type=radio])") && pinStages.has(pin.page)) pinStages.get(pin.page).dirty = true;
+      });
+      body.addEventListener("change", (e) => {
+        if (!tile.saver) return;
+        clearTimeout(saving);
+        const saver = tile.saver;
+        saving = setTimeout(() => saver.click(), e.target.matches("[type=number]") ? 400 : 0);
+      });
+      return tile;
+    }
+    async function unpin(ids) {
+      if (!await changePins("/admin/api/pins/remove", { ids }, "Unpinned from the Dashboard")) return;
+      for (const tile of document.querySelectorAll("#pinned .pin-item")) if (ids.includes(tile.dataset.id)) tile.remove();
+      if (!pins.length) return redrawPinned();
+      for (const [page, stage] of pinStages) {
+        if (pins.some((pin) => pin.inline && pin.page === page)) continue;
+        stage.observer.disconnect();
+        stage.root.remove();
+        pinStages.delete(page);
+      }
+      notePins();
+    }
+
+    // Moves the tiles between tile and other past it; tile itself stays in the page, so it keeps focus, the drag and its contents.
+    function placePin(tile, other) {
+      const tiles = [...tile.parentElement.children];
+      const from = tiles.indexOf(tile);
+      const to = tiles.indexOf(other);
+      if (to > from) tile.before(...tiles.slice(from + 1, to + 1));
+      else tile.after(...tiles.slice(to, from));
+    }
+    function savePinOrder() {
+      const ids = [...document.querySelectorAll("#pinned .pin-item")].map((tile) => tile.dataset.id);
+      pins.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
+      clearTimeout(pinOrderTimer);
+      pinOrderTimer = setTimeout(() => {
+        pinOrderTimer = null;
+        changePins("/admin/api/pins/order", { ids });
+      }, 400);
+    }
+    function dragPin(e, tile) {
+      if (e.button) return;
+      let moved = false;
+      const onMove = (event) => {
+        const other = document.elementFromPoint(event.clientX, event.clientY)?.closest("#pinned .pin-item");
+        if (!other || other === tile) return;
+        // Tiles differ in size: swap only when that puts the dragged one under the pointer's half of the other.
+        const box = other.getBoundingClientRect();
+        const after = [...tile.parentElement.children].indexOf(other) > [...tile.parentElement.children].indexOf(tile);
+        const sideways = Math.abs(box.top - tile.getBoundingClientRect().top) < 8;
+        const past = sideways ? (event.clientX - box.left) / box.width : (event.clientY - box.top) / box.height;
+        if (after ? past < 0.5 : past > 0.5) return;
+        placePin(tile, other);
+        moved = true;
+      };
+      const onUp = () => {
+        tile.classList.remove("dragging");
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        if (moved) savePinOrder();
+      };
+      tile.classList.add("dragging");
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
+    }
+
+    // Draws a page into its stage; what it draws, then and after each of its saves, goes to the tiles (fillPins).
+    async function loadPinPage(page) {
+      if (state.view !== "dashboard") return;
+      let stage = pinStages.get(page);
+      if (!stage) {
+        const root = el("div", { hidden: true, inert: true });
+        stage = { root, drawnAt: 0, dirty: false };
+        stage.observer = new MutationObserver((changes) => {
+          const redrawn = changes.some((change) => change.target === root);
+          if (redrawn) Object.assign(stage, { drawnAt: Date.now(), dirty: false });
+          fillPins(page, stage, redrawn);
+        });
+        stage.observer.observe(root, { childList: true, subtree: true });
+        pinStages.set(page, stage);
+        document.body.append(root);
+      }
+      state.eventsSeason = state.shopSeason = state.battlePassSeason = state.activeSeason || "1";
+      if (page === "tournaments") state.tournamentEventId = null;
+      const drawn = stage.drawnAt;
+      await pageShow(page)();
+      // The observer hears of the drawing right after this.
+      await Promise.resolve();
+      if (stage.drawnAt || drawn || pinStages.get(page) !== stage) return;
+      for (const pin of pins.filter((entry) => entry.inline && entry.page === page)) {
+        pinTileOf(pin)?.querySelector(".pin-body .muted")?.replaceChildren("This page didn't load. Press Refresh to try again.");
+      }
+    }
+    // Moves the page's pinned settings from its stage into their tiles: all of them once the page has redrawn itself, else
+    // the ones not found yet (a section that loads its own data).
+    function fillPins(page, stage, all) {
+      if (state.view !== "dashboard" || pinStages.get(page) !== stage || !stage.drawnAt) return;
+      const wanted = pins.filter((pin) => pin.inline && pin.page === page).map((pin) => ({ pin, tile: pinTileOf(pin) })).filter(({ tile }) => tile && (all || tile.hidden));
+      if (!wanted.length) return;
+      const focused = document.activeElement?.closest?.(".pin-item");
+      const focusables = (tile) => [...tile.querySelectorAll(".pin-body input, .pin-body select, .pin-body button")];
+      const focusIndex = focused ? focusables(focused).indexOf(document.activeElement) : -1;
+      const tabs = [...stage.root.querySelectorAll("[data-page-tab]")];
+      const open = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
+      for (const name of new Set(wanted.map(({ pin }) => pin.tab))) {
+        const tab = tabs.find((button) => button.dataset.pageTab === name);
+        if (tab && tab.getAttribute("aria-selected") !== "true") tab.click();
+        const units = pinUnits(stage.root);
+        // Found first and moved after: a pinned card can hold a pinned row.
+        const found = wanted.filter(({ pin }) => pin.tab === name).map((entry) => {
+          const unit = units.get(entry.pin.key);
+          return { ...entry, unit, node: unit && pinInline(unit), saver: unit && pinSaver(unit.node, stage.root) };
+        });
+        const nested = ({ node }) => found.filter((other) => other.node?.contains(node)).length;
+        for (const entry of found.sort((a, b) => nested(b) - nested(a))) fillPin(entry);
+      }
+      if (open && open.getAttribute("aria-selected") !== "true") open.click();
+      stage.observer.takeRecords();
+      if (focusIndex >= 0 && document.activeElement === document.body) focusables(focused)[focusIndex]?.focus({ preventScroll: true });
+      notePins();
+    }
+    function fillPin({ pin, tile, unit, node, saver }) {
+      const body = tile.querySelector(".pin-body");
+      tile.hidden = !unit;
+      tile.saver = null;
+      if (!unit) return;
+      if (!node) return body.replaceChildren(el("div", { class: "pin-name", text: pin.title }), el("div", { class: "pin-actions" }, btn("Open this setting", () => openPin(pin), "small")));
+      if (node.matches("tr")) {
+        const cells = [...node.cells].slice(1).filter((cell) => cell.querySelector(".chip, .switch, select"));
+        node = el("div", { class: "pin-row" }, el("div", { class: "pin-name", text: unit.title }), el("div", { class: "actions" }, cells.flatMap((cell) => [...cell.childNodes])));
+      }
+      node.classList.add("pin-card");
+      if (node.contains(unit.titleNode)) unit.titleNode.classList.add("pin-name");
+      // Lists with their own Add and Remove, and dates, are filled in part by part: those wait for a Save button.
+      const more = saver && [...node.querySelectorAll("button, input[type^=date]")].some((control) => !control.closest("details"));
+      if (!more) tile.saver = saver;
+      body.replaceChildren(node, ...(more ? [el("div", { class: "pin-actions" }, btn("Save", () => saver.click(), "primary small"))] : []));
+    }
+    // Pins whose setting the season's pages don't have (or no longer exist) are left out; one line says so.
+    function notePins() {
+      const hidden = [...document.querySelectorAll("#pinned .pin-item")].filter((tile) => tile.hidden).map((tile) => tile.dataset.id);
+      const note = document.querySelector("#pinned .pin-note");
+      if (!note) return;
+      note.hidden = !hidden.length;
+      note.replaceChildren(el("span", { text: hidden.length === 1 ? "1 pinned setting isn't available for the season picked, so it is hidden." : `${hidden.length} pinned settings aren't available for the season picked, so they are hidden.` }),
+        btn(hidden.length === 1 ? "Unpin it" : "Unpin them", () => unpin(hidden), "ghost small"));
+    }
+
+    // After a change on the Dashboard, by a pin or the Essentials: everything there that could show the changed value is read
+    // again. The page that saved redraws itself; the others follow a moment later.
+    let pinRefreshTimer;
+    function pinsAfterWrite(path) {
+      if (state.view !== "dashboard" || !pinStages.size || path.startsWith("/admin/api/pins") || path.startsWith("/admin/api/auth/")) return;
+      const wroteAt = Date.now();
+      if (!essentialsSaving) redrawEssentials?.();
+      clearTimeout(pinRefreshTimer);
+      pinRefreshTimer = setTimeout(() => {
+        for (const [page, stage] of pinStages) if (stage.drawnAt < wroteAt && !stage.dirty) loadPinPage(page);
+      }, 800);
+    }
+
     /* ---------- routing ---------- */
+    const pageShow = (view) => ({ dashboard: showDashboard, players: showPlayers, codes: showCodes, matchmaking: showMatchmaking, sessions: showMatchmaking, friends: showFriends, news: showNews, shop: showShop, battlepass: showBattlePass, events: showEvents, challenges: showChallenges, seasons: showSeasons, tournaments: showTournaments, arena: showArena, creative: showCreative, reports: showReports, logs: showLogs, backup: showBackup, settings: showSettings })[view];
     function route() {
       const [view = "dashboard", accountId, tab] = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
       for (const timer of state.timers) clearInterval(timer);
       state.timers = [];
+      dropPinStages();
       // A view that redraws itself in place for the sidebar's season (matchmaking's LTM dates) sets this; others don't.
       state.onActiveSeason = null;
       const resolvedView = view === "sessions" ? "matchmaking" : view;
@@ -3969,25 +4513,29 @@
       if (state.view === "tournaments") {
         state.tournamentEventId = accountId || null;
       }
-      ({ dashboard: showDashboard, players: showPlayers, codes: showCodes, matchmaking: showMatchmaking, sessions: showMatchmaking, friends: showFriends, news: showNews, shop: showShop, battlepass: showBattlePass, events: showEvents, challenges: showChallenges, seasons: showSeasons, tournaments: showTournaments, arena: showArena, creative: showCreative, reports: showReports, logs: showLogs, backup: showBackup, settings: showSettings })[state.view]();
+      pageShow(state.view)();
     }
     function syncSeasonDropdown() {
       const sel = $("sidebar-season-select");
       if (sel && state.activeSeason) sel.value = state.activeSeason;
     }
     window.addEventListener("hashchange", route);
-    const every = (ms, fn) => state.timers.push(setInterval(fn, ms));
+    // A page drawn for the Dashboard's pins starts no timers: its clocks and polls belong to the page itself.
+    const every = (ms, fn) => { if (state.view !== "dashboard") state.timers.push(setInterval(fn, ms)); };
 
     /* ---------- dashboard ---------- */
     async function showDashboard() {
+      const seq = pinsSeq;
       // Loaded together so the page appears once, the Essentials included, without moving.
       const [overview, unknownList, essentials] = await Promise.all([act(api("/admin/api/overview")), act(api("/admin/api/unknown")), loadEssentials()]);
       const unknown = unknownList ?? [];
       if (!overview || state.view !== "dashboard") return;
+      takePins(overview, seq, false);
       $("view").replaceChildren(
         el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Dashboard" }),
           el("div", { class: "muted", text: "Battle Royale and Save the World, every build Core supports" })),
           el("div", { class: "actions" }, btn("Refresh", showDashboard, "ghost"))),
+        pinnedPanel(),
         essentialsPanel(essentials, overview),
         el("div", { class: "tiles", style: "margin-top:16px" },
           tile("Accounts", fmt(overview.accounts), "accent"),
@@ -5623,7 +6171,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
     async function showMatchmaking() {
       const data = await act(api("/admin/api/matchmaking/overview"));
-      if (!data || (state.view !== "matchmaking" && state.view !== "sessions")) return;
+      if (!data || (!showing("matchmaking"))) return;
 
       const form = {
         modes: { ...data.modes },
@@ -5656,9 +6204,10 @@ Each starts active; quests the account already has are left as they are.`, {
       };
 
       const saveConfig = async () => {
-        const updated = await act(api("/admin/api/matchmaking/config", form), "Matchmaking configuration saved");
+        const updated = await act(api("/admin/api/matchmaking/config", pinnedChanges(form, loadedForm, ["modes", "timing", "bots"])), "Matchmaking configuration saved");
         if (updated) showMatchmaking();
       };
+      let loadedForm = null;
 
       const resetDefaults = async () => {
         if (!await confirmModal("Reset all matchmaking modes, server limits, timers, and rules to default settings?", {
@@ -5730,7 +6279,8 @@ Each starts active; quests the account already has are left as they are.`, {
           : defaultActive
       );
       for (const m of modeKeys) {
-        if (isModeActive(m)) displayedModeIds.add(m.id);
+        // A pinned mode stays listed while it is off, so its pin still finds it.
+        if (isModeActive(m) || pins.some((pin) => pin.page === "matchmaking" && pin.key.endsWith(`/${m.name}`))) displayedModeIds.add(m.id);
       }
       displayedModeIds.add("solo");
       displayedModeIds.add("duo");
@@ -6469,9 +7019,9 @@ Each starts active; quests the account already has are left as they are.`, {
       const sessionsContainer = el("div", {}, sessionTable(data.sessions, true));
 
       async function pollLiveSessions() {
-        if (state.view !== "matchmaking" && state.view !== "sessions") return;
+        if (!showing("matchmaking")) return;
         const sessions = await api("/admin/api/sessions").catch(() => null);
-        if (!sessions || (state.view !== "matchmaking" && state.view !== "sessions")) return;
+        if (!sessions || (!showing("matchmaking"))) return;
 
         liveSessionsTileVal.textContent = fmt(sessions.length);
         freeServersTileVal.textContent = fmt(sessions.filter((s) => s.gameMode === "FORTEMPTY" && !s.currentPlayers).length);
@@ -6650,7 +7200,8 @@ Each starts active; quests the account already has are left as they are.`, {
           ? [sectionLimits, sectionTiming, sectionRewards]
           : [sectionSessions, sectionServerModes, sectionHostingIps, sectionPingServers, sectionCustomServers, sectionCustomKeys], (key) => { state.matchmakingSub = key; });
 
-      $("view").replaceChildren(
+      loadedForm = JSON.parse(JSON.stringify(form));
+      viewOf("matchmaking").replaceChildren(
         // View Head
         el("div", { class: "view-head" },
           el("div", {},
@@ -6876,7 +7427,7 @@ Each starts active; quests the account already has are left as they are.`, {
     /* ---------- play with friends ---------- */
     async function showFriends() {
       const network = await act(api("/admin/api/network"));
-      if (!network || state.view !== "friends") return;
+      if (!network || !showing("friends")) return;
       const port = network.listening.port;
       const fixed = (key) => network.fixed.includes(key);
       const save = async (changes, success) => {
@@ -6896,7 +7447,7 @@ Each starts active; quests the account already has are left as they are.`, {
         { protocol: "UDP", port: "15000 and up", what: "Gameservers: beacon (one per server: 15000, 15001, …)" }];
       const internet = network.publicAddress || "your public IP";
 
-      $("view").replaceChildren(
+      viewOf("friends").replaceChildren(
         el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Play with friends" }),
           el("div", { class: "muted", text: "Let friends on other PCs log in to this backend and join your gameservers." })),
           el("div", { class: "actions" }, btn("Refresh", showFriends, "ghost"))),
@@ -6984,7 +7535,7 @@ Each starts active; quests the account already has are left as they are.`, {
     /* ---------- backup (Core-Backend #438) ---------- */
     async function showBackup(prefetched) {
       const data = prefetched ?? await act(api("/admin/api/backup"));
-      if (!data || state.view !== "backup") return;
+      if (!data || !showing("backup")) return;
       const size = (n) => (n >= 1073741824 ? `${(n / 1073741824).toFixed(2)} GB` : n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${Math.round(n / 1024)} KB` : `${n ?? 0} B`);
       const redraw = (next) => { if (next) showBackup(next); };
       const restartNote = "The restore is applied when the backend next starts: restart it (close it and start it again) for it to take effect. Until then nothing changes. Everyone signs in again afterwards. The data as it is now is saved first as a \"Before a restore\" backup.";
@@ -7042,7 +7593,7 @@ Each starts active; quests the account already has are left as they are.`, {
       ], data.backups, "No backups yet."));
 
       const next = data.schedule.nextAt ? `The next automatic backup: ${new Date(data.schedule.nextAt).toLocaleString()}.` : "Automatic backups are off.";
-      $("view").replaceChildren(
+      viewOf("backup").replaceChildren(
         el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Backup" }),
           el("div", { class: "muted", text: "Export, import, back up and restore the backend's data folder." }))),
         pending,
@@ -7164,7 +7715,7 @@ Each starts active; quests the account already has are left as they are.`, {
     }
     async function showNews() {
       const data = await act(api("/admin/api/news"));
-      if (!data || state.view !== "news") return;
+      if (!data || !showing("news")) return;
 
       const custom = data.custom || {};
       const defaults = data.defaults || {};
@@ -7603,7 +8154,7 @@ Each starts active; quests the account already has are left as they are.`, {
             ? [creativeNewsPanel]
             : [noticePanel, loginPanel], (key) => { state.newsTab = key; });
 
-      $("view").replaceChildren(
+      viewOf("news").replaceChildren(
         el("div", { class: "view-head" },
           el("div", {},
             el("h1", { text: "News & Announcements" }),
@@ -8074,7 +8625,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const [shop] = await Promise.all([
         act(api(`/admin/api/shop?season=${currentShopSeason}`))
       ]);
-      if (!shop || state.view !== "shop") return;
+      if (!shop || !showing("shop")) return;
 
       if (!state.customShop) {
         state.customShop = JSON.parse(JSON.stringify(shop.custom || { featured: [], daily: [] }));
@@ -8900,7 +9451,7 @@ Each starts active; quests the account already has are left as they are.`, {
       );
 
       // Render the Item Shop view
-      $("view").replaceChildren(
+      viewOf("shop").replaceChildren(
         seasonBreadcrumb("#/shop", "Item Shop", seasonOf(currentShopSeason).label),
         el("div", { class: "view-head" },
           el("div", {},
@@ -8964,7 +9515,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const save = async (body, message) => {
         const res = await act(api("/admin/api/battlepass/challenges", { season: Number(season), ...body }), message);
         if (res) {
-          if (state.view === "challenges") showChallenges();
+          if (showing("challenges")) showChallenges();
           else showBattlePass();
         }
       };
@@ -9067,7 +9618,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const save = async (body, message) => {
         const res = await act(api("/admin/api/battlepass/event-challenges", { season: Number(season), schedule: plan.schedule, ...body }), message);
         if (res) {
-          if (state.view === "challenges") showChallenges();
+          if (showing("challenges")) showChallenges();
           else showBattlePass();
         }
       };
@@ -9094,7 +9645,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const save = async (enabled) => {
         const res = await act(api("/admin/api/battlepass/broken-challenges", { enabled }), enabled ? "Broken challenges are completed for players" : "Broken challenges are left as they are");
         if (res) {
-          if (state.view === "challenges") showChallenges();
+          if (showing("challenges")) showChallenges();
           else showBattlePass();
         }
       };
@@ -9111,7 +9662,7 @@ Each starts active; quests the account already has are left as they are.`, {
     async function showSeasonPass(season) {
       const seasonLabel = seasonOf(season).label;
       const data = await act(api(`/admin/api/battlepass/overview?season=${season}`));
-      if (!data || state.view !== "battlepass") return;
+      if (!data || !showing("battlepass")) return;
       const cfg = data.config || {};
       const form = { battlePassPrice: Number(cfg.battlePassPrice ?? 950), bundlePrice: Number(cfg.bundlePrice ?? 2800) };
       const priceInput = (key) => el("input", {
@@ -9122,7 +9673,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? el("span", {}, rewards.map((r) => (r.quantity > 1 ? `${r.quantity}× ${r.name}` : r.name)).join(", "))
         : el("span", { class: "muted", text: "—" });
       const tiers = data.tiers || [];
-      $("view").replaceChildren(
+      viewOf("battlepass").replaceChildren(
         seasonBreadcrumb("#/battlepass", "Battle Pass", seasonLabel),
         el("div", { class: "view-head" },
           el("div", {},
@@ -9164,7 +9715,7 @@ Each starts active; quests the account already has are left as they are.`, {
       // Every season but Season 1 has a season pass (the backend serves ?season= for each season in battleRoyaleSeasons).
       if (Number(season) >= 2) return showSeasonPass(season);
       const data = await act(api("/admin/api/battlepass/overview"));
-      if (!data || state.view !== "battlepass") return;
+      if (!data || !showing("battlepass")) return;
 
       const cfg = data.config || {};
       const form = {
@@ -9205,8 +9756,7 @@ Each starts active; quests the account already has are left as they are.`, {
         seasonTimerEl.textContent = formatDiff(seasonTarget);
       });
 
-      const saveConfig = async () => {
-        const payload = {
+      const configPayload = () => ({
           season: 1,
           levelRequirementsEnabled: form.levelRequirementsEnabled,
           xpMultiplier: form.xpMultiplier,
@@ -9216,8 +9766,10 @@ Each starts active; quests the account already has are left as they are.`, {
             seasonLevel: m.seasonLevel,
             price: m.price
           }))
-        };
-        await act(api("/admin/api/battlepass/config", payload), "Battle Pass configuration saved");
+      });
+      const loadedPayload = configPayload();
+      const saveConfig = async () => {
+        await act(api("/admin/api/battlepass/config", pinnedChanges(configPayload(), loadedPayload)), "Battle Pass configuration saved");
         showBattlePass();
       };
 
@@ -9319,7 +9871,7 @@ Each starts active; quests the account already has are left as they are.`, {
         }
       });
 
-      $("view").replaceChildren(
+      viewOf("battlepass").replaceChildren(
         seasonBreadcrumb("#/battlepass", "Battle Pass", "Season 1 (1.8 – 1.10)"),
         // View Header
         el("div", { class: "view-head" },
@@ -9391,7 +9943,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
     async function showEvents() {
       const data = await act(api("/admin/api/events/overview"));
-      if (!data || state.view !== "events") return;
+      if (!data || !showing("events")) return;
 
       const buildRows = data.sampleBuilds.map((b) => [
         el("span", { class: "mono font-semibold", text: b.version }),
@@ -9545,8 +10097,7 @@ Each starts active; quests the account already has are left as they are.`, {
         off: "Disabled"
       };
 
-      const saveConfig = async () => {
-        const payload = {
+      const configPayload = () => ({
           hexsylvaniaGates: form.hexsylvaniaGates,
           candyMultiplier: form.candyMultiplier,
           stormAlertQuota: form.stormAlertQuota,
@@ -9558,8 +10109,10 @@ Each starts active; quests the account already has are left as they are.`, {
           customSeasonEnd: form.customSeasonEnd ? new Date(form.customSeasonEnd).toISOString() : null,
           seasonStarts: Object.fromEntries(SEASONS.map(({ id }) => [id, form.seasonStarts[id] || null])),
           calendarCacheMinutes: form.calendarCacheMinutes
-        };
-        await act(api("/admin/api/events/config", payload), "Settings saved");
+      });
+      const loadedPayload = configPayload();
+      const saveConfig = async () => {
+        await act(api("/admin/api/events/config", pinnedChanges(configPayload(), loadedPayload, ["seasonStarts"])), "Settings saved");
         showEvents();
       };
       // The event mode (Automatic, one event forced on every build, only listed flags, or none).
@@ -10145,7 +10698,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const cardsHere = (data.schedules || []).filter((card) => card.seasons.includes(seasonNumber));
       const buildsHere = (data.buildsNow || []).filter((build) => seasonOfCl(build.cl) === seasonNumber);
       const notAutomatic = form.mode !== "auto";
-      $("view").replaceChildren(
+      viewOf("events").replaceChildren(
         seasonBreadcrumb("#/events", "Events & Seasons", seasonOf(season).label),
         // View Header
         el("div", { class: "view-head" },
@@ -10384,7 +10937,7 @@ Each starts active; quests the account already has are left as they are.`, {
     // and its leaderboard, scored by Epic's contest rules (tournaments/store.js). 4.2's client has no tournament screen.
     async function showTournaments() {
       const data = await act(api("/admin/api/tournaments"));
-      if (!data || state.view !== "tournaments") return;
+      if (!data || !showing("tournaments")) return;
       const rerender = () => showTournaments();
       const nameInput = el("input", { class: "field", placeholder: "Event name (optional)", maxlength: "64", style: "min-width:200px;" });
       // Grouped by season (Core-Backend #487 adds Chapter 2 Season 1's): a flat list of every playlist Core has ever served
@@ -10926,7 +11479,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
       // The list and an event's page (#283) both follow new matches, unless something is being edited.
       every(15000, async () => {
-        if (state.view !== "tournaments" || document.activeElement?.closest?.("#view .panel") || document.querySelector("#view details[open]")) return;
+        if (!showing("tournaments") || document.activeElement?.closest?.("#view .panel") || document.querySelector("#view details[open]")) return;
         const fresh = await api("/admin/api/tournaments").catch(() => null);
         if (fresh && state.view === "tournaments" && JSON.stringify(fresh.events) !== JSON.stringify(data.events)) rerender();
       });
@@ -10934,7 +11487,7 @@ Each starts active; quests the account already has are left as they are.`, {
       if (state.tournamentEventId) {
         const event = data.events.find((e) => e.id === state.tournamentEventId);
         if (!event) {
-          $("view").replaceChildren(
+          viewOf("tournaments").replaceChildren(
             el("div", { class: "view-head" },
               el("div", { class: "actions", style: "gap:12px; align-items:center;" },
                 btn("← Back to Tournaments", () => { location.hash = "#/tournaments"; }, "ghost"),
@@ -10947,7 +11500,7 @@ Each starts active; quests the account already has are left as they are.`, {
           return;
         }
 
-        $("view").replaceChildren(
+        viewOf("tournaments").replaceChildren(
           el("div", { class: "view-head" },
             el("div", { class: "actions", style: "gap:12px; align-items:center;" },
               btn("← Back to Tournaments", () => { location.hash = "#/tournaments"; }, "ghost"),
@@ -11126,7 +11679,7 @@ Each starts active; quests the account already has are left as they are.`, {
         )
       );
 
-      $("view").replaceChildren(
+      viewOf("tournaments").replaceChildren(
         el("div", { class: "view-head" },
           el("h1", { text: "Tournaments" }),
           el("div", { class: "actions" }, btn("Refresh", rerender, "ghost"))),
@@ -11267,7 +11820,7 @@ Each starts active; quests the account already has are left as they are.`, {
     async function showArena() {
       const season = state.arenaSeason ?? 8;
       const data = await act(api(`/admin/api/arena?season=${season}`));
-      if (!data || state.view !== "arena") return;
+      if (!data || !showing("arena")) return;
       const rerender = () => showArena();
       const seasonSelect = el("select", { class: "field", "aria-label": "Arena season" },
         ...data.seasons.map((number) => el("option", { value: String(number), text: seasonTitle(number), selected: number === data.season })));
@@ -11281,7 +11834,7 @@ Each starts active; quests the account already has are left as they are.`, {
         }
         if (await act(api("/admin/api/arena/thresholds", { hypeToLeave: values }), "Hype to leave each division saved")) rerender();
       };
-      $("view").replaceChildren(
+      viewOf("arena").replaceChildren(
         el("div", { class: "view-head" },
           el("h1", { text: "Arena" }),
           el("div", { class: "actions" },
@@ -11469,8 +12022,8 @@ Each starts active; quests the account already has are left as they are.`, {
       "creativeplot:flatgrass_large": "Meadow Island", "creativeplot:desert_large": "Canyon Island" })[String(templateId).toLowerCase()] ?? String(templateId).replace(/^CreativePlot:/i, "");
     async function showCreative() {
       const view = await act(api("/admin/api/creative"));
-      if (!view || state.view !== "creative") return;
-      const rerender = (promise, message) => act(promise, message).then((result) => { if (result && state.view === "creative") showCreative(); });
+      if (!view || !showing("creative")) return;
+      const rerender = (promise, message) => act(promise, message).then((result) => { if (result && showing("creative")) showCreative(); });
 
       const slots = Array.from({ length: view.maxFeatured }, (_, index) => {
         const current = view.featured[index]?.mnemonic ?? "";
@@ -11721,7 +12274,7 @@ Each starts active; quests the account already has are left as they are.`, {
               el("tbody", {}, rows.map((row) => el("tr", {}, [row.code, row.title, row.picture, row.author, row.version, row.state, row.actions].map((cell) => el("td", {}, cell)))))))
           : el("div", { class: "empty", text: "No published islands yet." }));
 
-      $("view").replaceChildren(
+      viewOf("creative").replaceChildren(
         el("div", { class: "view-head" },
           el("div", {}, el("h1", { text: "Creative" }),
             el("div", { class: "muted", text: "Published islands, their codes and the hub's featured rifts (7.10 and later). A player's own islands, saves and backups are on their page, Creative tab." })),
@@ -11836,7 +12389,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const season = state.activeSeason || "1";
       const seasonLabel = seasonOf(season).label;
       if (season === "1") {
-        $("view").replaceChildren(
+        viewOf("challenges").replaceChildren(
           el("div", { class: "view-head" },
             el("div", {},
               el("h1", { text: `Challenges: ${seasonLabel}`, style: "margin:0 0 4px;" }),
@@ -11854,8 +12407,8 @@ Each starts active; quests the account already has are left as they are.`, {
       }
       if (season === "2") {
         const data = await act(api("/admin/api/battlepass/overview?season=2"));
-        if (!data || state.view !== "challenges" || state.activeSeason !== "2") return;
-        $("view").replaceChildren(
+        if (!data || !showing("challenges") || state.activeSeason !== "2") return;
+        viewOf("challenges").replaceChildren(
           el("div", { class: "view-head" },
             el("div", {},
               el("h1", { text: `Challenges: ${seasonLabel}`, style: "margin:0 0 4px;" }),
@@ -11875,9 +12428,9 @@ Each starts active; quests the account already has are left as they are.`, {
       }
 
       const data = await act(api(`/admin/api/battlepass/overview?season=${season}`));
-      if (!data || state.view !== "challenges" || state.activeSeason !== season) return;
+      if (!data || !showing("challenges") || state.activeSeason !== season) return;
 
-      $("view").replaceChildren(
+      viewOf("challenges").replaceChildren(
         el("div", { class: "view-head" },
           el("div", {},
             el("h1", { text: `Challenges: ${seasonLabel}`, style: "margin:0 0 4px;" }),
@@ -12007,7 +12560,7 @@ Each starts active; quests the account already has are left as they are.`, {
         api("/admin/api/admin-users").catch(() => ({ users: [] }))
       ]);
       const adminUsers = adminUsersData?.users || [];
-      if (!settings || state.view !== "settings") return;
+      if (!settings || !showing("settings")) return;
 
       const save = async (changes, msg) => {
         const updated = await act(api("/admin/api/settings", changes), msg);
@@ -12398,7 +12951,7 @@ Each starts active; quests the account already has are left as they are.`, {
           ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
           : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelVoice], (key) => { state.settingsSub = key; });
 
-      $("view").replaceChildren(
+      viewOf("settings").replaceChildren(
         el("div", { class: "view-head" },
           el("div", {},
             el("h1", { text: "Server Settings" }),
@@ -12412,7 +12965,9 @@ Each starts active; quests the account already has are left as they are.`, {
     /* ---------- header status ---------- */
     async function heartbeat() {
       try {
+        const seq = pinsSeq;
         const o = await api("/admin/api/overview");
+        takePins(o, seq);
         $("pulse").className = "pulse";
         $("server-line").replaceChildren(`${location.host} · ${o.online.length} online · ${o.sessions.length} sessions · up `, uptime(o.uptimeSeconds));
       } catch {
@@ -12626,6 +13181,8 @@ Each starts active; quests the account already has are left as they are.`, {
           showChallenges();
         } else if (state.view === "seasons") {
           showSeasons();
+        } else if (state.view === "dashboard") {
+          redrawPinned();
         } else if (state.onActiveSeason) {
           state.onActiveSeason(state.activeSeason);
         }
