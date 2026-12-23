@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { Readable, pipeline } from "node:stream";
 import zlib from "node:zlib";
+import { slices } from "../slices.js";
 
 // The data folder's state as one .tar.gz (Core-Backend #438): what the admin panel's Export and Back up now write and its
 // Import and Restore read. Node's zlib is the only dependency; the tar is the plain ustar format, written and read here.
@@ -66,10 +67,16 @@ function* walk(root, relative = []) {
 }
 
 // The files an archive of the data folder holds: [{ name, file }].
-export function stateFilesOf(dataDir, { tls = false } = {}) {
+async function stateFilesOf(dataDir, { tls = false } = {}) {
   const found = [];
+  const pause = slices();
   for (const name of stateFiles) if (fs.existsSync(path.join(dataDir, name))) found.push([name]);
-  for (const folder of [...stateFolders, ...(tls ? [tlsFolder] : [])]) found.push(...walk(dataDir, [folder]));
+  for (const folder of [...stateFolders, ...(tls ? [tlsFolder] : [])]) {
+    for (const parts of walk(dataDir, [folder])) {
+      await pause();
+      found.push(parts);
+    }
+  }
   return found.map((parts) => ({ name: parts.join("/"), file: path.join(dataDir, ...parts) }))
     .filter(({ name }) => {
       const parts = safeParts(name);
@@ -107,13 +114,15 @@ function header(name, size, mtime) {
   return buffer;
 }
 
-function* tarBlocks(dataDir, options, now) {
-  const files = stateFilesOf(dataDir, options);
+async function* tarBlocks(dataDir, options, now) {
+  const files = await stateFilesOf(dataDir, options);
+  const pause = slices();
   const manifest = Buffer.from(JSON.stringify({ format: archiveFormat, app: "Core-Backend", created: now.toISOString(), tls: Boolean(options.tls), files: files.length }));
   yield header(manifestName, manifest.length, now.getTime());
   yield manifest;
   yield Buffer.alloc((block - (manifest.length % block)) % block);
   for (const { name, file } of files) {
+    await pause();
     let contents;
     let mtime;
     try {

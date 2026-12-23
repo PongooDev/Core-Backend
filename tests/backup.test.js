@@ -227,6 +227,31 @@ test("a staged restore replaces the state at the next start, after a backup, and
     await unpackArchive(path.join(service.dir, before.name), check);
     assert.equal(fs.readFileSync(path.join(check, "settings.json"), "utf8"), "{\"a\":2}");
     assert.equal(await applyPendingRestore(data), null, "nothing pending, nothing done");
+    // A cancelled one is out of the way before its files are deleted (Core-Backend #580), and what a stop leaves of it goes
+    // at the next start.
+    await service.stage(path.join(service.dir, made.name), { source: made.name });
+    const cancelled = service.cancelPending();
+    assert.equal(fs.existsSync(path.join(data, pendingFolder)), false);
+    assert.equal(await cancelled, true);
+    assert.deepEqual(fs.readdirSync(data).filter((name) => name.startsWith(".restore-")), []);
+    fs.mkdirSync(path.join(data, ".restore-discarded-1", "data"), { recursive: true });
+    assert.equal(await applyPendingRestore(data), null);
+    assert.deepEqual(fs.readdirSync(data).filter((name) => name.startsWith(".restore-")), []);
+    // Files that can't be deleted stop neither a cancel nor a start.
+    const { rm } = fs.promises;
+    const lines = [];
+    const locked = createBackupService(data, { write: (...line) => lines.push(line.join(" ")) });
+    await locked.stage(path.join(service.dir, made.name), { source: made.name });
+    try {
+      fs.promises.rm = async () => { throw new Error("EBUSY"); };
+      assert.equal(await locked.cancelPending(), true);
+      assert.equal(await applyPendingRestore(data, { write: (...line) => lines.push(line.join(" ")) }), null);
+    } finally {
+      fs.promises.rm = rm;
+    }
+    assert.deepEqual(lines.map((line) => /EBUSY/.test(line)), [true, true]);
+    assert.equal(await applyPendingRestore(data), null);
+    assert.deepEqual(fs.readdirSync(data).filter((name) => name.startsWith(".restore-")), []);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }

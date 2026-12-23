@@ -122,8 +122,8 @@ export function backupAdminRoutes(context) {
     }
   });
 
-  router.post("/admin/api/backup/pending/cancel", (req, res) => {
-    if (backups.cancelPending()) record(req, "Cancelled the staged restore");
+  router.post("/admin/api/backup/pending/cancel", async (req, res) => {
+    if (await backups.cancelPending()) record(req, "Cancelled the staged restore");
     res.json(overview());
   });
 

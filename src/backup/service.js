@@ -12,6 +12,16 @@ import { ArchiveError, createArchiveStream, limits, stateFiles, stateFolders, tl
 
 export const backupsFolder = "backups";
 export const pendingFolder = ".restore-pending";
+// A staged restore no longer wanted, while its files are deleted. Only rubbish by then: files that can't be deleted (a
+// virus scanner has one open) are left for the next start.
+const discardedPrefix = ".restore-discarded-";
+async function deleteDiscarded(folder, write) {
+  try {
+    await fs.promises.rm(folder, { recursive: true, force: true });
+  } catch (error) {
+    write("Core", `Couldn't delete ${folder}, trying again at the next start: ${error.message}`);
+  }
+}
 const scheduleFile = "schedule.json";
 export const kinds = { backup: "Manual", auto: "Automatic", prerestore: "Before a restore", import: "Imported" };
 const namePattern = /^core-(backup|auto|prerestore|import)-(\d{8})T(\d{6})Z(?:-(\d+))?\.tar\.gz$/;
@@ -111,9 +121,18 @@ export function createBackupService(dataDir, { now = () => new Date(), timers = 
     }
   }
 
-  function cancelPending() {
+  // Takes a staged restore out of the way at once, so a start meanwhile never finds half of it, then deletes its files.
+  async function discardStaged() {
+    const staging = path.join(dataDir, pendingFolder);
+    if (!fs.existsSync(staging)) return;
+    const discarded = path.join(dataDir, `${discardedPrefix}${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+    fs.renameSync(staging, discarded);
+    await deleteDiscarded(discarded, write);
+  }
+
+  async function cancelPending() {
     const had = pending() !== null;
-    fs.rmSync(path.join(dataDir, pendingFolder), { recursive: true, force: true });
+    await discardStaged();
     return had;
   }
 
@@ -123,18 +142,18 @@ export function createBackupService(dataDir, { now = () => new Date(), timers = 
     running = true;
     const staging = path.join(dataDir, pendingFolder);
     try {
-      fs.rmSync(staging, { recursive: true, force: true });
+      await discardStaged();
       const content = path.join(staging, "data");
       fs.mkdirSync(content, { recursive: true });
       let result;
       try {
         result = await unpackArchive(archiveFile, content, { allowTls: tls });
       } catch (error) {
-        fs.rmSync(staging, { recursive: true, force: true });
+        await discardStaged();
         throw error;
       }
       if (result.files === 0) {
-        fs.rmSync(staging, { recursive: true, force: true });
+        await discardStaged();
         throw new ArchiveError("The archive holds no data");
       }
       const meta = { source, staged: now().toISOString(), created: result.created, files: result.files, bytes: result.bytes, tls: result.tls };
@@ -225,6 +244,10 @@ export function createBackupService(dataDir, { now = () => new Date(), timers = 
 export async function applyPendingRestore(dataDir, { now = () => new Date(), write = log } = {}) {
   const staging = path.join(dataDir, pendingFolder);
   const metaFile = path.join(staging, "meta.json");
+  // One whose deletion was cut short.
+  for (const name of fs.existsSync(dataDir) ? fs.readdirSync(dataDir) : []) {
+    if (name.startsWith(discardedPrefix)) await deleteDiscarded(path.join(dataDir, name), write);
+  }
   if (!fs.existsSync(staging)) return null;
   if (!fs.existsSync(metaFile) || !fs.existsSync(path.join(staging, "data"))) {
     // An import that was cut short: never applied.
