@@ -2070,7 +2070,15 @@ foreach (var quest in athenaQuests.Values.Cast<SortedDictionary<string, object>>
 {
     foreach (var objective in (List<SortedDictionary<string, object>>)quest["objectives"])
     {
-        if (!objective.TryGetValue("stat", out var stat)) continue;
+        // 13.40 (CL 14113327) has no AthenaObjectiveStatTable: every objective carries its stats itself (InlineObjectiveStats, 13.00 on), which
+        // have no row name, so the objective's own name stands for it.
+        if (!objective.TryGetValue("stat", out var stat))
+        {
+            if (!ObjectiveStatHandles.InlineOf.TryGetValue(objective, out var inline)) continue;
+            objective["stat"] = objective["name"];
+            athenaStats[(string)objective["name"]] = InlineStatRow(inline);
+            continue;
+        }
         object? row = null;
         if (ObjectiveStatHandles.TableOf.TryGetValue(objective, out var table) && provider.Files.ContainsKey(PackageFile(table)))
         {
@@ -2250,6 +2258,31 @@ static object Quest(JsonNode p, AssetTypes assetTypes)
     return quest;
 }
 
+// An objective's inline stats (FFortQuestObjectiveStat) as a stat row: TagConditions names each tag's container (Type) and whether it has to
+// be there (Require) or must not (the without* tags). Any of several counts: the ones after the first are its alternatives.
+static SortedDictionary<string, object> InlineStatRow(JsonArray inline)
+{
+    var rows = inline.Select(stat =>
+    {
+        string Tags(string container, bool require) => string.Join(",", (stat!["TagConditions"]?.AsArray() ?? [])
+            .Where(entry => (Enum(entry!["Type"]) ?? "Target") == container && (entry["Require"]?.GetValue<bool>() ?? false) == require)
+            .Select(entry => entry!["Tag"]?["TagName"]?.GetValue<string>() ?? "").Where(tag => tag is not ("" or "None")));
+        var row = new SortedDictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["type"] = Enum(stat!["Type"]) ?? "",
+            ["targetTags"] = Tags("Target", true),
+            ["condition"] = stat["Condition"]?.GetValue<string>() ?? "",
+            ["templateId"] = string.Join(",", (stat["TemplateIds"]?.AsArray() ?? []).Select(id => id!.GetValue<string>()))
+        };
+        foreach (var (key, container, require) in new[] { ("sourceTags", "Source", true), ("contextTags", "Context", true),
+            ("withoutTargetTags", "Target", false), ("withoutSourceTags", "Source", false), ("withoutContextTags", "Context", false) })
+            if (Tags(container, require) is { Length: > 0 } tags) row[key] = tags;
+        return row;
+    }).ToList();
+    if (rows.Count > 1) rows[0]["alternatives"] = rows.Skip(1).ToList();
+    return rows[0];
+}
+
 // Objectives advance on an item event (e.g. Acquire HomebaseNode:x, OpenCardPack CardPack:y) or a stat row.
 static SortedDictionary<string, object> Objective(JsonNode o, AssetTypes assetTypes)
 {
@@ -2273,6 +2306,7 @@ static SortedDictionary<string, object> Objective(JsonNode o, AssetTypes assetTy
         objective["stat"] = stat.ToLowerInvariant();
         if (o["ObjectiveStatHandle"]!["DataTable"] is JsonObject { } table && table["ObjectPath"] is not null) ObjectiveStatHandles.TableOf[objective] = table.DeepClone();
     }
+    else if (o["InlineObjectiveStats"] is JsonArray { Count: > 0 } inline) ObjectiveStatHandles.InlineOf[objective] = inline.DeepClone().AsArray();
     if (o["bRequirePrimaryMissionCompletion"]?.GetValue<bool>() == true) objective["requirePrimaryMissionCompletion"] = true;
     return objective;
 }
@@ -2455,6 +2489,8 @@ static class StackSizes
 static class ObjectiveStatHandles
 {
     public static readonly Dictionary<SortedDictionary<string, object>, JsonNode> TableOf = new(ReferenceEqualityComparer.Instance);
+    // The stats written into the objective itself instead (FFortQuestObjectiveStat).
+    public static readonly Dictionary<SortedDictionary<string, object>, JsonArray> InlineOf = new(ReferenceEqualityComparer.Instance);
 }
 
 static class ItemClasses

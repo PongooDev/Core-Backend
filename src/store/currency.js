@@ -406,6 +406,28 @@ const summerLegendsPack = {
     "AthenaCharacter:CID_814_Athena_Commando_M_BananaSummer", "AthenaBackpack:BID_568_BananaSummer",
     "AthenaCharacter:CID_812_Athena_Commando_F_RedRidingSummer", "AthenaBackpack:BID_565_RedRidingSummer"]
 };
+// The Derby Dynamo Challenge Pack is Update v13.40's: the Derby Dynamo outfit with its built-in emote and the Quad Roller back bling, with
+// challenges that earn up to 1,500 V-Bucks (BundleSchedule_Styles_TripleScoop, profiles/challenges.js styleSchedules). Its contents and text
+// are its own display asset's in 13.40's (CL-14113327) paks, DA_Featured_TripleScoopBundle (a FortMtxOfferData). The Fortnite Wiki has it out
+// on 20 August 2020 (UTC) for $11.99 (🟡 some press said $14.99, the price such packs had before that month's cut). 🟡 Its last day wasn't
+// found: Core sells it to the season's end.
+const derbyDynamoPack = {
+  ...pack(0, 0, 1199),
+  offerId: "core_bundle_br_derbydynamo",
+  title: "Derby Dynamo Challenge Pack",
+  description: "Derby Dynamo outfit and Quad Roller back bling",
+  shortDescription: offerHeading("Roll through the competition with the Derby Dynamo Challenge pack. Get the Derby Dynamo Outfit with Built-In-Emote, "
+    + "Quad Roller Back Bling, and complete Quick Challenges to earn up to 1,500 V-Bucks!", "This pack contains:"),
+  displayAssetPath: displayAsset("DA_Featured_TripleScoopBundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 14113327,
+  metaInfo: {},
+  season: 13,
+  firstBuild: 14113327,
+  sold: [{ season: 13, from: Date.UTC(2020, 7, 20), until: Date.UTC(2020, 7, 27) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_833_Athena_Commando_F_TripleScoop", "AthenaBackpack:BID_587_TripleScoop"]
+};
 // The Bassassin Challenge Pack (Core-Backend #534): the Contract Giller outfit (CID_722_Athena_Commando_M_TeriyakiFishAssassin) and the
 // Dorsal Destroyer back bling (BID_496_TeriyakiFishAssassin), both Rare, of the Fish Clipper set, for $9.99, with challenges that earn
 // up to 1,000 V-Bucks (the Fortnite Wiki: released 26 March 2020; its Item Shop History lists the "Bassassin Quest Pack" under Limited
@@ -684,7 +706,7 @@ const metalTeamLeaderPack = {
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
-  finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
+  finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;

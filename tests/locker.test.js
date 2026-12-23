@@ -280,6 +280,8 @@ test("the admin panel gives the full locker and takes back only what it gave", a
       ...inBuild("13777676", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("13649278", athenaCosmetics)[id] && !inBuild("13777676", athenaCosmetics)[id].neverPersisted),
       // 13.30's forty-four (the summer outfits, Galaxy Scout, Dummy, Atlantean Fishstick...).
       ...inBuild("13884634", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("13777676", athenaCosmetics)[id] && !inBuild("13884634", athenaCosmetics)[id].neverPersisted),
+      // 13.40's (Derby Dynamo, Axo, Bryne, the taxi emote...).
+      ...inBuild("14113327", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("13884634", athenaCosmetics)[id] && !inBuild("14113327", athenaCosmetics)[id].neverPersisted),
       // 13.00's (Chapter 2 Season 3's Battle Pass and shop sets).
       ...inBuild("13649278", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("13498980", athenaCosmetics)[id] && !inBuild("13649278", athenaCosmetics)[id].neverPersisted),
       // 1.11's Winter Bus (back in 7.10's data), 3.5.2's Smooth Ride and 3.6's Ride the Lightning.
@@ -399,14 +401,15 @@ test("what giveAllCosmetics gave stays once the panel gives the full locker", ()
   // and its banner (BRS12_CycloneA), and 12.50's thirty-three more (thirty-five new, EID_HandsUp and EID_LockMeUp gone from its data),
   // and 12.60's sixteen (Renegade Shadow's and Loserfruit's sets...; no new banner), and 12.61's seven (Cyclo, Agent Jonesy, the Toosie Slide...;
   // EID_GunspinnerTeacup gone from its data but still earlier builds'; no new banner), and 13.00's hundred and thirty-one (Chapter 2
-  // Season 3's Battle Pass and shop sets) and its eight banners, and 13.20's sixty-three (Captain America, the Chomps set...; OtherBanner28, gone from its data, still earlier builds'), and 13.30's forty-four (Galaxy Scout, Dummy, Unpeely...; no new banner).
-  assert.deepEqual(grantFullLocker(session), { cosmetics: 3027, banners: inBuild("13649278", bannerIds).length - held });
+  // Season 3's Battle Pass and shop sets) and its eight banners, and 13.20's sixty-three (Captain America, the Chomps set...; OtherBanner28, gone from its data, still earlier builds'), and 13.30's forty-four (Galaxy Scout, Dummy, Unpeely...; no new banner), and
+  // 13.40's fifty-three (Derby Dynamo, Axo, Bryne...) and its banner (BRS13_Yonezu).
+  assert.deepEqual(grantFullLocker(session), { cosmetics: 3080, banners: inBuild("13649278", bannerIds).length + 1 - held });
   session.commit();
   for (const profileId of ["athena", "profile0"]) createProfileStore(dataDir).save(session.profile(profileId).profile);
 
   session = locker({});
-  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 3027);
-  assert.equal(removeFullLocker(session).cosmetics, total + 3027 - 6);
+  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 3080);
+  assert.equal(removeFullLocker(session).cosmetics, total + 3080 - 6);
 })));
 
 // Core-Backend #161: the full locker gave Cert's EID_GunShow, a consumable emote no one was given, which 1.11's emote

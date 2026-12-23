@@ -289,7 +289,9 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // 13.20 (CL-13777676) adds 128 (Captain America with his shield, back bling and pickaxe both; the Chomps set, Starflare, Surf
 // Witch, Black Manta, Darkheart, Safari).
 // 13.30 (CL-13884634) adds 40 (Atlantean Fishstick from 23 July, Shore Leave, Party Star, Diva and MVP, Galaxy Scout, Barracuda and
-// Waveripper, Dummy, Sandshark Driver, Sizzle, Penny, The Device). Later updates' still stay out.
+// Waveripper, Dummy, Sandshark Driver, Sizzle, Penny, The Device).
+// 13.40 (CL-14113327) adds 56 (Relaxed Fit Jonesy, Bryne, Axo, Mariana, Kalia, Castaway Jonesy, Deo, King Krab, Splatterella, Crustina,
+// Athleisure Assassin). Later updates' still stay out.
 // Season 13's V-Bucks bundles are sold too (epicbundles.json: Loserfruit, Wild Card's and the Toy Soldiers' wraps, Fortnite Classics,
 // Galaxy Pack, Harley Quinn, Batman Gear, Catwoman). A cosmetic no page gives a price of costs its type and rarity's usual one
 // (defaultPriceFor). 🟡 No source was looked up for each of them.

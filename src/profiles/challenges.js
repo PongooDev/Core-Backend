@@ -156,7 +156,17 @@ export const brokenChallenges = [
   { quest: "quest_s13_w6_q04", title: "Gas up a Vehicle at Catty Corner", builds: ["13884634"],
     reason: "It counts Athena.Quests.Fuelup, which nothing in 13.30 sends: the cars it is for came with 13.40." },
   { quest: "quest_s13_w7_xpcoins_blue", title: "Collect Blue XP Coins (Week 7)", builds: ["13884634"],
-    reason: "It needs five coins and 13.30's island has four: Athena.Quests.ItemCollect.XPCoin.Blue.w07.01 is placed nowhere." }
+    reason: "It needs five coins and 13.30's island has four: Athena.Quests.ItemCollect.XPCoin.Blue.w07.01 is placed nowhere." },
+  // 13.40 (CL-14113327): the quest tags of the coins placed in the client's levels (BP_ItemCollection_*), against the coin objectives.
+  // The green and gold ones below were placed on 13.30. 🟡 Read from the paks only: a coin a server-only asset spawned wouldn't show there.
+  { quest: "quest_s13_w7_xpcoins_blue", title: "Collect Blue XP Coins (Week 7)", builds: ["14113327"],
+    reason: "It needs five coins and 13.40's own map places four: Athena.Quests.ItemCollect.XPCoin.Blue.w07.01 is placed nowhere." },
+  { quest: "quest_s13_w5_xpcoins_green", title: "Collect Green XP Coins (Week 5)", builds: ["14113327"],
+    reason: "It needs four coins and 13.40's own map places three: Athena.Quests.ItemCollect.XPCoin.Green.w05.03 is placed nowhere." },
+  { quest: "quest_s13_w6_xpcoins_gold", title: "Collect Gold XP Coins (Week 6)", builds: ["14113327"],
+    reason: "13.40's own map places none of its three coins." },
+  { quest: "quest_s13_w7_xpcoins_gold", title: "Collect Gold XP Coins (Week 7)", builds: ["14113327"],
+    reason: "13.40's own map places none of its three coins." }
 ];
 export const completeBrokenChallenges = (settingsValue = settingsProvider()) => settingsValue?.completeBrokenChallenges === true;
 // The list entry for a challenge on a build, when it is one of the broken ones there.
@@ -277,7 +287,7 @@ function weeklyEntriesOf(schedule) {
 // "[PH] Placeholder" and counts Athena.Quests.Blank, which nothing sends (FModel), and Epic's next update came before their day.
 // They are neither given nor listed. athena.json keeps neither the text nor the tag. 13.30 (CL-13884634): MissionBundle_S13_Week_08 to
 // _10, and with them the coins' week 8, weeks 1's and 2's again. 13.00 (CL-13649278): from Week 3 on, with Aquaman's third to fifth (QuestBundle_S13_SandCastle_03 to _05);
-// 13.20 (CL-13777676): from Week 6 on.
+// 13.20 (CL-13777676): from Week 6 on. 13.40 (CL-14113327) finishes all ten, and the coins' week 8.
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -928,7 +938,9 @@ export const styleSchedules = {
   // 11.10's Wrath Challenges, the Cryptic Curse Bundle's (store/itemshop.js shopBundles). The schedule names EventFlag.LTM_Hyena too, but
   // only the outfit's owners get it (ownedStyleSchedule, athena.js settleEventSchedules).
   bundleschedule_styles_phantom: "AthenaCharacter:cid_599_athena_commando_m_phantom",
-  bundleschedule_styles_agentfishstick: "AthenaCharacter:cid_722_athena_commando_m_teriyakifishassassin"
+  bundleschedule_styles_agentfishstick: "AthenaCharacter:cid_722_athena_commando_m_teriyakifishassassin",
+  // 13.40's, the Derby Dynamo Challenge Pack's (store/currency.js).
+  bundleschedule_styles_triplescoop: "AthenaCharacter:cid_833_athena_commando_f_triplescoop"
 };
 export const ownedStyleSchedule = (scheduleId) => Object.hasOwn(styleSchedules, String(scheduleId).toLowerCase());
 export function settleStyleSchedules(session, athena, now = new Date()) {
