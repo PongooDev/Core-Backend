@@ -130,6 +130,36 @@ test("a gold Upgrade Llama reports displayLevel 2 and the gold group, and still 
   }
 });
 
+test("ten llamas opened at once (13.40) each roll their own, may turn gold, and leave the eleventh", async () => {
+  const backend = await startBackend();
+  try {
+    const user = await account(backend);
+    await user.give("CardPack:cardpack_bronze", 11);
+    const llamas = async () => Object.entries((await user.profile()).items).filter(([, item]) => item.templateId === "CardPack:cardpack_bronze").map(([id]) => id);
+    const held = await llamas();
+    assert.equal(held.length, 11, "one item a llama, which the client counts and sends");
+
+    const random = Math.random;
+    Math.random = () => 0.01;
+    let opened;
+    try {
+      opened = await user.run("OpenCardPackBatch", { cardPackItemIds: held.slice(0, 10) });
+    } finally {
+      Math.random = random;
+    }
+    assert.equal(opened.status, 200);
+    assert.equal(opened.body.notifications.length, 1);
+    const [result] = opened.body.notifications;
+    assert.deepEqual([result.type, result.displayLevel, result.lootGranted.items.length], ["cardPackResult", 2, 70]);
+    assert.deepEqual(await llamas(), held.slice(10));
+    // The same request again: none of the ten is there any more.
+    assert.equal((await user.run("OpenCardPackBatch", { cardPackItemIds: held.slice(0, 10) })).status, 400);
+    assert.deepEqual(await llamas(), held.slice(10));
+  } finally {
+    backend.close();
+  }
+});
+
 test("a choice pack gives the option picked", async () => {
   const backend = await startBackend();
   try {
