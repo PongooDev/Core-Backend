@@ -2,6 +2,7 @@ import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { allowsBuild, buildName, buildNotAllowed } from "../../builds/allowed.js";
 import { currentBuild } from "../../builds/context.js";
+import { versionOf } from "../../builds/detect.js";
 import { notFound, sendError } from "../../errors.js";
 import { hasLtm, isHeldLtm, ltmEventLock, ltmModes, ltmOfBucketPlaylist, ltmOn } from "../../events/ltms.js";
 import { log } from "../../log.js";
@@ -28,7 +29,29 @@ import { normalizeMnemonic, queuePortalIsland, queuedPortalIsland } from "../lin
 // the address and port the connection came in on (network.js directHost).
 const customKeyLength = { min: 4, max: 16 };
 
-export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings, network, tournaments, tournamentEntries, arena, profiles, stomp }) {
+// The builds whose parties are the party service's (services/party/parties.js): 8.30's ini is the first with
+// bUsePartySystemV2. A party of an earlier build lives in XMPP rooms alone, so its ticket's own list is all there is.
+const firstPartyServiceBuild = 5793395;
+// A match's players: more than any build's party.
+const maxTicketParty = 100;
+// Whether a ticket is one of those builds': by its client's build, or by the build its bucket queues for (the bucket's
+// first field, a changelist from 5.x on; before that a network checksum, which buildVersions doesn't name).
+const usesPartyService = (build, bucketId) => Number(build) >= firstPartyServiceBuild
+  || (versionOf(bucketId.split(":")[0]) !== null && Number(bucketId.split(":")[0]) >= firstPartyServiceBuild);
+
+// The players of a ticket's partyPlayerIds, each once. Where the party service has the parties, only those in the
+// asking player's own party there, and that player always: alone without a party.
+export function ticketParty(named, { accountId, bucketId, build, parties }) {
+  let ids = [...new Set(named)];
+  if (ids.length && parties && usesPartyService(build, bucketId)) {
+    const members = new Set(parties.of(accountId)?.members.map((member) => member.account_id));
+    ids = ids.filter((id) => id === accountId || members.has(id));
+    if (!ids.includes(accountId)) ids.unshift(accountId);
+  }
+  return ids.slice(0, maxTicketParty);
+}
+
+export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings, network, tournaments, tournamentEntries, arena, profiles, stomp, parties = null }) {
   const router = express.Router();
   const base = "/fortnite/api/game/v2/matchmakingservice/ticket";
   const serviceUrl = (req) => {
@@ -77,7 +100,11 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     const modes = ltmModes(currentBuild(), settingsValue);
     // The event queues' LTMs (Shooting Test #1, Sniper Shootout, ...) queue only while the build's lobby offers them
     // (events/ltms.js): off unless turned on, by hand or by their original dates. 50v50 stays on unless turned off.
-    const partyPlayerIds = list(req.query.partyPlayerIds);
+    const named = new Set(list(req.query.partyPlayerIds));
+    const partyPlayerIds = ticketParty([...named], { accountId, bucketId, build: currentBuild(), parties });
+    if ([...named].some((id) => !partyPlayerIds.includes(id))) {
+      log("Matchmaking", `A ticket from Fortnite ${buildName(currentBuild())} names a party of ${named.size}, ${partyPlayerIds.length} counted: the rest aren't in the player's party here`);
+    }
     // 6.10's in-game tournaments (tournaments/showdown.js): a Showdown playlist is no lobby mode, so its ticket is taken
     // while a tournament event of it runs, for a full party. The client names the event with player.option.tournamentId
     // and player.option.windowId (UFortMatchmakingV2::StartMatchmaking, CL-4480234 0x10DDA70) when its Events tab has it

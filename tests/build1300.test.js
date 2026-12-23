@@ -176,6 +176,14 @@ test("13.00: a match scores in the one cup its team is entered for, by its highe
         ...(text ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } : {}) } }, text);
     };
     const team = [champion, second, third];
+    // A 13.00 ticket's party is the party service's (services/matchmaking/ticket.js ticketParty).
+    const connection = ({ accountId }) => ({ id: `${accountId}@prod.ol.epicgames.com/V2:Fortnite:WIN::1`, meta: {} });
+    const party = (await ask("13.00", v1300, "POST", "/party/api/v1/Fortnite/parties", champion.token, { config: { join_confirmation: false, joinability: "OPEN", max_size: 16 },
+      join_info: { connection: connection(champion), meta: {} }, meta: {} })).body;
+    for (const mate of [second, third]) {
+      const joined = await ask("13.00", v1300, "POST", `/party/api/v1/Fortnite/parties/${party.id}/members/${mate.accountId}/join`, mate.token, { connection: connection(mate), meta: {} });
+      assert.equal(joined.body.status, "JOINED", JSON.stringify(joined.body));
+    }
     const queue = async (player, named = "") => {
       const ticket = await ask("13.00", v1300, "GET", `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}`
         + `?partyPlayerIds=${team.map(({ accountId }) => accountId).join(",")}&bucketId=${v1300}:0:NAE:playlist_showdowntournament_trios&player.platform=Windows`

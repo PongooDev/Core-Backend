@@ -11,6 +11,8 @@ import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeO
 import { regionGroup, regionList, regionMembers, regionOf, regionsOverlap, servedRegions } from "../src/matchmaking/regions.js";
 import { rejoinSilenceMs } from "../src/matchmaking/sessions.js";
 import { certUserAgent, dedicatedServerToken, del, get, openTunnel, post, send, startBackend, userLogin } from "./helpers.js";
+import { recentLogs } from "../src/log.js";
+import { ticketParty } from "../src/services/matchmaking/ticket.js";
 
 // MatchmakingServiceClient's connection: a WebSocket with the ticket in its Authorization header, which the browser-style
 // WebSocket can't send. Server frames are unmasked text; client frames are masked.
@@ -2615,4 +2617,70 @@ test("a match whose server is silent, or has registered again, leaves its region
       backend.close();
     }
   }
+});
+
+// From 8.30 a party is the party service's: a ticket's list counts only with that party's players. Earlier builds'
+// parties are in XMPP rooms alone, so their lists count as they are.
+test("from 8.30 a ticket's party is the party service's, and an earlier build's the one it names", async () => {
+  let backend = await startBackend({ matchmakingGatherMs: 5000 });
+  const connections = [];
+  let read = recentLogs().at(-1)?.seq ?? 0;
+  // The lines logged since the last call about players a ticket named in vain.
+  const leftOut = () => {
+    const lines = recentLogs(read, Infinity);
+    read = lines.at(-1)?.seq ?? read;
+    return lines.map(({ message }) => message).filter((message) => /names a party of/.test(message));
+  };
+  try {
+    const host = await userLogin(backend.port, "PartyKeyHost");
+    const friend = await userLogin(backend.port, "PartyKeyFriend");
+    await allowCustomKeys(backend, host);
+    const ask = (player, method, urlPath, { build = "12.00-CL-11556442", body } = {}) => {
+      const text = body === undefined ? undefined : JSON.stringify(body);
+      return send({ host: "127.0.0.1", port: backend.port, method, path: urlPath, headers: { "User-Agent": `Fortnite/++Fortnite+Release-${build} Windows/10.0.19045.1.256.64bit`,
+        Authorization: `bearer ${player.token}`, ...(text ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } : {}) } }, text);
+    };
+    // Whether friend's ticket, which names host too, opens the key.
+    const opens = async (key, { build, bucket = "11556442:0:NAE:playlist_defaultduo" } = {}) => {
+      const ticket = await ask(friend, "GET", `/fortnite/api/game/v2/matchmakingservice/ticket/player/${friend.accountId}?partyPlayerIds=${friend.accountId},${host.accountId}` +
+        `&bucketId=${bucket}&player.platform=Windows&player.option.customKey=${key}`, { build });
+      assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
+      const connection = await matchmakingClient(backend.port, authorizationOf(ticket.body));
+      connections.push(connection);
+      for (let index = 0; index < 2; index++) await connection.next();
+      return (await connection.next()) !== null;
+    };
+    assert.equal(await opens("AloneKey1"), false, "in no party");
+    assert.deepEqual(leftOut(), ["A ticket from Fortnite 12.00 (CL-11556442) names a party of 2, 1 counted: the rest aren't in the player's party here"]);
+    assert.equal(await opens("AloneKey2", { build: "Cert-CL-3532353" }), false, "in no party, by the bucket's build");
+    assert.equal(await opens("OlderKey1", { build: "7.40-CL-5046157", bucket: "5046157:0:NAE:playlist_defaultduo" }), true, "an earlier build");
+    leftOut();
+
+    const connection = (player) => ({ id: `${player.accountId}@prod.ol.epicgames.com/V2:Fortnite:WIN::1`, meta: {} });
+    const created = await ask(host, "POST", "/party/api/v1/Fortnite/parties", { body: { config: { join_confirmation: false, joinability: "OPEN", max_size: 16 },
+      join_info: { connection: connection(host), meta: {} }, meta: {} } });
+    assert.equal(created.status, 200, JSON.stringify(created.body));
+    const joined = await ask(friend, "POST", `/party/api/v1/Fortnite/parties/${created.body.id}/members/${friend.accountId}/join`, { body: { connection: connection(friend), meta: {} } });
+    assert.equal(joined.body.status, "JOINED", JSON.stringify(joined.body));
+    assert.equal(await opens("PartyKey1"), true, "in the host's party");
+    // A party kept over a backend restart counts before any of its players is back on XMPP.
+    backend = await backend.restart();
+    assert.equal(await opens("PartyKey2"), true, "after a restart");
+    assert.deepEqual(leftOut(), []);
+  } finally {
+    for (const connection of connections) connection?.close();
+    backend.close();
+  }
+});
+
+test("a ticket's party has each player once and a highest number, the asking player always in it", () => {
+  const parties = { of: (id) => (["a", "b"].includes(id) ? { members: [{ account_id: "a" }, { account_id: "b" }] } : null) };
+  const party = (named, accountId, build, bucketId = `${build}:0:NAE:playlist_defaultsquad`) => ticketParty(named, { accountId, bucketId, build, parties });
+  assert.deepEqual(party(["b", "c", "a", "b"], "a", "5793395"), ["b", "a"]);
+  assert.deepEqual(party(["b"], "a", "5793395"), ["a", "b"]);
+  assert.deepEqual(party(["a", "c"], "c", "11556442"), ["c"]);
+  assert.deepEqual(party([], "a", "11556442"), []);
+  assert.deepEqual(party(["a", "c", "c"], "a", "5625478"), ["a", "c"], "8.20's as it is");
+  assert.deepEqual(party(["a", "c"], "a", "3532353", "858118782:0:NA:10"), ["a", "c"], "a network checksum is no build");
+  assert.equal(party(Array.from({ length: 500 }, (_, index) => `p${index}`), "p0", "3532353").length, 100);
 });
