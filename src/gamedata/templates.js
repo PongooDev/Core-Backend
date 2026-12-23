@@ -10,7 +10,8 @@ import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 // Island Select's IceLake_Large, Desert_Large_02 (Wasteland), Volcano_Large_02 (Caldera), Kevin_Large and FlatGrid_Large, and
 // from 10.20 (CL-8456527) Pandora_Large (Arid Island), and from 11.00 (CL-9562734) TheHub_01 (The Hub) and FlatGrass_LargeV2
 // (Shoreline Island), and from 12.00 (CL-11556442) SandBar_LargeV2, Escape_Large, Shark_Large, TheHub_FlatGrid and
-// TheHub_FloatingIsland, so an earlier client isn't sent the islands an account was given on a later build.
+// TheHub_FloatingIsland, and from 13.30 (CL-13884634) Arena_Large_01 and from 13.40 (CL-14113327) Arena_Large_02, so an
+// earlier client isn't sent the islands an account was given on a later build.
 const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["CreativePlot:temperate_medium"] : []),
   ...(Number(build) >= 4667333 ? ["CreativePlot:arctic_medium", "CreativePlot:theblock_season7"] : []),
   ...(Number(build) >= 4727874 ? ["CreativePlot:arctic_competitive_medium1"] : []),
@@ -22,7 +23,9 @@ const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["Creat
   ...(Number(build) >= 8456527 ? ["CreativePlot:pandora_large"] : []),
   ...(Number(build) >= 9562734 ? ["CreativePlot:thehub_01", "CreativePlot:flatgrass_largev2"] : []),
   ...(Number(build) >= 11556442 ? ["CreativePlot:sandbar_largev2", "CreativePlot:escape_large", "CreativePlot:shark_large",
-    "CreativePlot:thehub_flatgrid", "CreativePlot:thehub_floatingisland"] : [])];
+    "CreativePlot:thehub_flatgrid", "CreativePlot:thehub_floatingisland"] : []),
+  ...(Number(build) >= 13884634 ? ["CreativePlot:arena_large_01"] : []),
+  ...(Number(build) >= 14113327 ? ["CreativePlot:arena_large_02"] : [])];
 
 // Template ids a build's client still loads under an id of its own: its DefaultGame.ini's PrimaryAssetIdRedirects (the
 // asset manager's Old to New, at load). 7.30 (CL-4834550) renames Jumpshot and Triple Threat (the basketball outfits of

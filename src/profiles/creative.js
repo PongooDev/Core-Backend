@@ -238,7 +238,13 @@ export const playerPlotTypes = [
   { templateId: "CreativePlot:escape_large", count: 0, firstBuild: 11556442, name: "Horseshoe Island" },
   { templateId: "CreativePlot:shark_large", count: 0, firstBuild: 11556442, name: "The Shark" },
   { templateId: "CreativePlot:thehub_flatgrid", count: 0, firstBuild: 11556442, name: "Flat Grid Hub" },
-  { templateId: "CreativePlot:thehub_floatingisland", count: 0, firstBuild: 11556442, name: "Floating Island Hub" }
+  { templateId: "CreativePlot:thehub_floatingisland", count: 0, firstBuild: 11556442, name: "Floating Island Hub" },
+  // 13.30's Island Select (the same list, CL-13884634's paks) has one more, Arena_Large_01, "Arena Island {islandIndex}" there and "Fortilla
+  // Island {islandIndex}" from 13.40 (CL-14113327), which adds Arena_Large_02 beside it ("Debris Island {islandIndex}"). The client shows its own
+  // build's names and pictures. Their playset is PID_Playset_105x105_Arena_01_Island (_02_), whose level is in each build's paks: 13.30's
+  // Arena_Fortilla2_P, 13.40's Fortilla_Island_105x105_P. 🟡 12.10's to 13.20's lists weren't read.
+  { templateId: "CreativePlot:arena_large_01", count: 0, firstBuild: 13884634, name: "Fortilla Island" },
+  { templateId: "CreativePlot:arena_large_02", count: 0, firstBuild: 14113327, name: "Debris Island" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;
