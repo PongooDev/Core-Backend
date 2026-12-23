@@ -17,6 +17,7 @@ import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { challengeWeekCount, weekPlan } from "../src/profiles/challenges.js";
 import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { waterLevelNow } from "../src/events/floodwater.js";
+import { eventQuests } from "../src/events/fortnitemares.js";
 import { hitTheRoadModifiers } from "../src/events/hittheroad.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { ltmOfBucketPlaylist, ltmOfPlaylist, ltmOn, ltms } from "../src/events/ltms.js";
@@ -160,4 +161,10 @@ test("13.30's sixth perk can be changed for a Core RE-PERK!", () => {
   assert.equal(sixth(v1320).respeccable, false);
   assert.equal(sixth(v1330).respeccable, true);
   assert.deepEqual(sixth(v1330).respecCosts, [{ templateId: "AccountResource:reagent_alteration_gameplay_generic", quantity: 1 }]);
+});
+
+test("Save the World's 3rd Birthday is 13.30's: Cake Sploders for Birthday Brigade Penny, and cakes over and over", () => {
+  const quests = (build) => inBuild(build, () => eventQuests().filter((questId) => questId.startsWith("anniversaryquest_")));
+  assert.deepEqual(quests(v1330), ["anniversaryquest_2020_kill_cake_sploders", "anniversaryquest_2019_complete_cake_repeatable"]);
+  assert.deepEqual(quests(v1320), []);
 });

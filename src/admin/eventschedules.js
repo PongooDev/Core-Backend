@@ -522,6 +522,16 @@ export const eventCards = [
   { id: "misfitToys", kind: "build", seasons: [11], name: "Misfit Toys (Save the World)", builds: "11.40 – 11.50", ranges: [[11039906, 11265652]],
     about: "Update v11.40's Misfit Toys: help Homebase quell the misfit toy uprising, seven quests on the quest map's two Misfit Toys pages from Day Of The Living Ted (S11_RescueHero_Quest_H1) to S11_ReactiveFetch_Quest_H7, each opening the next, played in any mission. They pay Snowflake Tickets and Gold, and the sixth the Legendary toy Outlander Jilly Teacup. On from 14 January 2020 on Season 11's replay, beside Holly Jolly Ransom.",
     flags: ["EventFlag.Season11.WinterFest.Quests.Phase3 (from 14 January 2020, 00:00 UTC)"] },
+  // Season 12's Save the World quest lines (events/season12quests.js) and 13.30's 3rd Birthday (events/birthday2020.js).
+  { id: "noDancing", kind: "build", seasons: [12], name: "No Dancing (Save the World)", builds: "12.00 – 12.61", ranges: [[11556442, 13498980]],
+    about: "Update v12.00's No Dancing: seven quests on the quest map from S12_GatherCollect_Quest_A1 to S12_ReactiveKill_Quest_A7, each opening the next, played in any mission. They pay event tickets and Gold, and the sixth the Legendary Ninja Stoneheart Farrah. When Epic ended it isn't known: Core keeps it to the season's end.",
+    flags: ["EventFlag.Season12.NoDancing.Quests"] },
+  { id: "hardKnox", kind: "build", seasons: [12], name: "School of Hard Knox (Save the World)", builds: "12.21 – 12.61", ranges: [[12353830, 13498980]],
+    about: "Epic's quest line of 17 March 2020: seven quests on the quest map from S12_Fetch_Quest_B1 to S12_BuildRadar_Quest_B7, each opening the next, played in any mission. They pay event tickets and Gold, and the last the Legendary Constructor Gold Knox. When Epic ended it isn't known: Core keeps it to the season's end.",
+    flags: ["EventFlag.Season12.Spies.Quests"] },
+  { id: "birthday2020", kind: "build", seasons: [13], name: "3rd Birthday (Save the World)", builds: "13.30", ranges: [[13884634, 13884634]],
+    about: "Save the World's 3rd Birthday of July 2020: 30 Cake Sploders in successful missions for the Legendary Constructor Birthday Brigade Penny, and birthday cakes for event tickets, over and over. It runs with 13.30.",
+    flags: [] },
   // 11.10's Fortnitemares 2019 (events/fortnitemares2019.js).
   { id: "fortnitemares2019", kind: "dated", dated: "fortnitemares2019", seasons: [11], name: "Fortnitemares 2019 (Battle Royale)", builds: "11.10", ranges: [[9901083, 9901083]],
     key: "fortnitemares", endOfKey: true, startLabel: "Fortnitemares starts", endLabel: "Fortnitemares ends", buildText: "As the build ran it: on in 11.10 all along",

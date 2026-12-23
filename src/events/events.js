@@ -675,6 +675,8 @@ export const unvaultingDay = (day) => `EventFlag.Unvaulting.Day${day}`;
 export const jetpackFlag = "EventFlag.Jetpack";
 // 9.40's Save the World 2nd Birthday (events/birthday2019.js).
 export const birthday2019 = "Birthday2019";
+// 13.30's Save the World 3rd Birthday (events/birthday2020.js).
+export const birthday2020 = "Birthday2020";
 // 9.41's Season 9 Overtime Challenges (events/overtime941.js): QuestBundle_S9_Overtime's CalendarEventTag.
 export const lteS9Overtime = "EventFlag.LTE_S9_Overtime";
 // 9.41's 2nd Birthday in Battle Royale (events/birthday941.js): Schedule_Birthday2019_BR's EventName, which the Birthday
@@ -813,6 +815,11 @@ export const season11WinterFest1 = "EventFlag.Season11.WinterFest.Quests.Phase1"
 export const season11WinterFest2 = "EventFlag.Season11.WinterFest.Quests.Phase2";
 // 11.40's Misfit Toys (events/misfittoys.js): QuestMap2's Season11HQuestData callout and Season11HQuestMap's two pages.
 export const misfitToys = "MisfitToys";
+// Season 12's Save the World quest lines (events/season12quests.js): QuestMap2's Season12AQuestData and Season12BQuestData callouts.
+export const noDancing = "NoDancing";
+export const season12NoDancing = "EventFlag.Season12.NoDancing.Quests";
+export const hardKnox = "HardKnox";
+export const season12Spies = "EventFlag.Season12.Spies.Quests";
 export const season11WinterFest3 = "EventFlag.Season11.WinterFest.Quests.Phase3";
 export const frostnite2019 = "Frostnite2019";
 export const season11Frostnite = "EventFlag.Season11.Frostnite";
@@ -1294,14 +1301,12 @@ const events = [
   // March 2020's. Infiltration's two quests (quest_s12_feat_athenarank_infiltration, _disguise_infiltration) are hidden feats the
   // gameserver grants in that LTM's matches, and 12.10's paks have no Infiltration playlist, so nothing grants them, as on Epic's.
   // 12.21 (CL-12353830) too: its paks keep LobbyBG_Season11 and LobbyBG_Season12_STW (its flag scan). Not served on 12.21, from its
-  // data: EventFlag.Season12.Spies.Quests (QuestMap2's Season12BQuestData, Save the World's School of Hard Knox chain to Gold Knox),
-  // as No Dancing (below): Core has no module giving their quests; EventFlag.LTE_BvgQuests and LTE_TechRelease_12.20_HF name no
+  // data: EventFlag.LTE_BvgQuests and LTE_TechRelease_12.20_HF name no
   // schedule or quest in its extraction.
   // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11. 13.00 (CL-13649278) too: its paks keep
   // LobbyBG_Season11 (EventPriority 15, Frontend_Lobby_Background) and have no other Battle Royale lobby.
   { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1330 },
-  // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 Save the World's No Dancing quests
-  // (EventFlag.Season12.NoDancing.Quests, QuestMap2's Season12AQuestData) and 12.00's Wargames (EventFlag.Outpost,
+  // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 12.00's Wargames (EventFlag.Outpost,
   // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
   // Ransom, Misfit Toys and XP coins (the coins' Season11_Schedule_Event_CoinCollect; 12.00's are Season12_Schedule_Event_
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
@@ -1349,6 +1354,9 @@ const events = [
   { name: coinCollectXP, flag: coinCollectXPCalendarEvent, firstBuild: build1130, lastBuild: build1150 },
   // 11.40's Misfit Toys (above), from its day (events/misfittoys.js), on 11.50 too.
   { name: misfitToys, flag: season11WinterFest3, firstBuild: build1140, lastBuild: build1150 },
+  // Season 12's No Dancing and School of Hard Knox (events/season12quests.js), each from the build that came out with it.
+  { name: noDancing, flag: season12NoDancing, firstBuild: build1200, lastBuild: build1261 },
+  { name: hardKnox, flag: season12Spies, firstBuild: build1221, lastBuild: build1261 },
   // 10.00's Save the World Hit the Road (events/hittheroad.js), on 10.10 to 10.40 too: EventFlag.Mayday all along, each
   // week's escort flag in its week of Season X's replay.
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },
@@ -1358,6 +1366,8 @@ const events = [
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1330 })),
   { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1330 },
   { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1330 },
+  // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
+  { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1330 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.
   { name: longRoadHome, flag: season10Phase2, firstBuild: build1020, lastBuild: build1040 },
   // 10.40's Timeless (events/longroadhome.js), beside them.

@@ -18,6 +18,7 @@ import { doorToDarknessQuests, season11Fortnitemares1 } from "./doortodarkness.j
 import { frostnite2019, frostnite2019LineQuests } from "./frostnite2019.js";
 import { hollyJollyRansomQuests, season11WinterFest1 } from "./hollyjollyransom.js";
 import { misfitToysQuests, season11WinterFest3 } from "./misfittoys.js";
+import { hardKnoxQuests, noDancingQuests, season12NoDancing, season12Spies } from "./season12quests.js";
 import { bladeyAcresQuests, matchMakerQuests, season11Fortnitemares2, season11Fortnitemares3, season11Fortnitemares4, stormKingDaily, stormKingLandmark,
   wolfyBusinessQuests } from "./hexsylvania2019.js";
 import { longRoadHomeQuests, season10Phase2, season10Phase3, timelessQuests } from "./longroadhome.js";
@@ -72,6 +73,7 @@ const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }
   { flag: stormKingLandmark, starting: [stormKingDaily] }, { flag: dungeonsFlag, starting: [...dungeonsQuests, ...dungeonsDailies] },
   { flag: season11WinterFest1, starting: hollyJollyRansomQuests }, { flag: frostnite2019, starting: frostnite2019LineQuests },
   { flag: season11WinterFest3, starting: misfitToysQuests }, { flag: yarrrsReturnFlag, starting: yarrrsReturnQuests },
+  { flag: season12NoDancing, starting: noDancingQuests }, { flag: season12Spies, starting: hardKnoxQuests },
   { flag: venturesFlag, starting: venturesQuests }];
 
 const questRewards = (quest) => [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? []), ...(quest?.selectableRewards ?? []).flat()]

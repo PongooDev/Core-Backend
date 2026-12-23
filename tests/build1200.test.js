@@ -10,7 +10,10 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { activeEventFlags, configureEvents, dungeonsFlag, lobbySeason11, lobbySeason12, season12 } from "../src/events/events.js";
+import { eventQuests } from "../src/events/fortnitemares.js";
 import { ltms } from "../src/events/ltms.js";
+import { eventQuestLine } from "../src/events/quests.js";
+import { season12NoDancing, season12Spies } from "../src/events/season12quests.js";
 import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaSeason, athenaVariantTokens, getAthenaQuest, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { addSeasonXp, athenaQuestLogin, maxSeasonLevel, seasonRewardFunctions } from "../src/profiles/athena.js";
@@ -184,4 +187,19 @@ test("12.00's lobby background: Season 12's stage (T_BP12_Lobby) for the lobby a
   assert.equal(dynamicBackgroundsFor(v1200)._activeDate, new Date(releasedOn(v1200)).toISOString());
   assert.deepEqual(stages(v1150), [["lobby", "season11"], ["vault", "season11"]]);
   assert.equal(dynamicBackgroundsFor("9603448").lastModified, "2026-12-01T00:00:00.000Z", "11.00's section is as it was");
+});
+
+test("Season 12's Save the World quest lines: No Dancing from 12.00, School of Hard Knox from 12.21, neither in Season 11 or 13", () => {
+  const starts = (build) => inBuild(build, () => eventQuests().filter((questId) => questId.startsWith("s12_")));
+  assert.deepEqual(starts(v1150), []);
+  assert.deepEqual(starts(v1200), ["s12_gathercollect_quest_a1"]);
+  assert.deepEqual(starts("12353830"), ["s12_gathercollect_quest_a1", "s12_fetch_quest_b1"]);
+  assert.deepEqual(starts("13498980"), ["s12_gathercollect_quest_a1", "s12_fetch_quest_b1"]);
+  assert.deepEqual(starts("13649278"), []);
+  inBuild("12353830", () => {
+    assert.ok(activeEventFlags("12353830").includes(season12NoDancing) && activeEventFlags("12353830").includes(season12Spies));
+    assert.equal(eventQuestLine(season12NoDancing).size, 7);
+    assert.equal(eventQuestLine(season12Spies).size, 7);
+    assert.ok(eventQuestLine(season12Spies).has("s12_buildradar_quest_b7"));
+  });
 });
