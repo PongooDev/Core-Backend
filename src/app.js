@@ -9,6 +9,7 @@ import { createSettingsStore } from "./settings/store.js";
 import { createReportStore } from "./reports/store.js";
 import { configureItemShop, configureSeasonStarts } from "./store/itemshop.js";
 import { requestBuild } from "./builds/context.js";
+import { createClientBuilds } from "./builds/detect.js";
 import { configureEvents, holdEvents, releaseHeldEvents, seasonalEvents } from "./events/events.js";
 import { configureLtms, takesDefaultsPlace } from "./events/ltms.js";
 import { configureChallenges } from "./profiles/challenges.js";
@@ -46,7 +47,7 @@ import { requestLog, unknownRoute } from "./log.js";
 import { createMatchmaker, parseBucket } from "./matchmaking/service.js";
 import { createSessionStore } from "./matchmaking/sessions.js";
 import { createStatsStore, isMainPlaylist } from "./stats/store.js";
-import { createNetwork } from "./network.js";
+import { createNetwork, requestAddress } from "./network.js";
 import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.js";
 import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
 import { ipDataRoutes } from "./services/ipdata/region.js";
@@ -287,7 +288,10 @@ export function createApp(config, context = createContext(config)) {
   // the tournaments' pictures too, #336).
   app.use(forwardImageRequests((target) => isImageHost(target, context.settings?.get?.() ?? {}, config, customShowdownImages(context.tournaments))));
   // A video from Epic's video CDN that came here straight, not through the -httpproxy's tunnel, goes to Epic's CDN too (#494).
-  app.use(forwardVideoRequests(epicVideoHosts, undefined, { olderStreams: () => context.settings?.get?.()?.radioOlderStreams !== false }));
+  app.use(forwardVideoRequests(epicVideoHosts, config.videoUpstream, {
+    olderStreams: () => context.settings?.get?.()?.radioOlderStreams !== false,
+    buildsOf: createClientBuilds((req) => context.network?.clientAddress?.(req) ?? requestAddress(req))
+  }));
   // The lobbies of 6.10+ follow the in-game events' starts and ends (tournaments/showdown.js, Core-Backend #336).
   if (context.tournaments && context.xmpp && !context.showdownRefresh) {
     context.showdownRefresh = createShowdownRefresh({ store: context.tournaments, xmpp: context.xmpp, accounts: context.accounts });

@@ -380,6 +380,84 @@ test("13.40's Radio Yonder and Power Play name their older streams while the set
   }
 });
 
+// The whole backend, asked as the game asks: absolute-form http:// through the -httpproxy, with the User-Agent 13.40's media
+// player sets, which names no build.
+test("13.40's car radio through the backend: each station's blurl, master and variant playlists", async () => {
+  const pack = (value) => {
+    const json = Buffer.from(JSON.stringify(value));
+    const header = Buffer.alloc(8);
+    header.write("blul", 0, "latin1");
+    header.writeUInt32BE(json.length, 4);
+    return Buffer.concat([header, zlib.deflateSync(json)]);
+  };
+  const master = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1,CODECS=\"mp4a.40.2\"\nv/en.m3u8\n";
+  const variant = "#EXTM3U\n#EXTINF:4.5,\na.m4s\n#EXT-X-ENDLIST\n";
+  // The CDN's own answers: HLS for the stage and 12.00's trailer, DASH for the stations.
+  const hls = ["fTpbbVJbTHfGrFnH", "zVEuFPigBeWeAVTu", "KqnBrvsHnfYFXrvo"];
+  const older = ["GEviYjIhzVVzJufW", "PcQCHxHkBsmjSneR"];
+  const cdn = http.createServer((req, res) => {
+    const [, vuid, ...file] = req.url.split("/");
+    const name = file.join("/");
+    if (name === "master.blurl") {
+      return res.end(pack({ playlists: [{ type: "master", language: "en", url: `https://fortnite-vod.akamaized.net/${vuid}/master.${hls.includes(vuid) ? "m3u8" : "mpd"}` }] }));
+    }
+    if (name === (hls.includes(vuid) ? "master.m3u8" : older.includes(vuid) ? "master_en_US.m3u8" : null)) return res.end(master);
+    if (name === "v/en.m3u8") return res.end(variant);
+    res.writeHead(404).end();
+  });
+  const cdnPort = await listen(cdn);
+  const backend = await startBackend({ videoUpstream: () => ({ request: http.request, host: "127.0.0.1", port: cdnPort }) });
+  const fetch = (url, agent = "X-UnrealEngine-Agent") => new Promise((resolve, reject) => {
+    http.get({ host: "127.0.0.1", port: backend.port, path: url, headers: { Host: new URL(url).host, "User-Agent": agent } }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve({ status: response.statusCode, body: Buffer.concat(chunks) }));
+    }).on("error", reject);
+  });
+  const playlist = async (vuid, agent) => {
+    const { status, body } = await fetch(`http://fortnite-vod.akamaized.net/${vuid}/master.blurl`, agent);
+    assert.equal(status, 200, vuid);
+    return JSON.parse(zlib.inflateSync(body.subarray(8)).toString("utf8")).playlists[0].url;
+  };
+  const plays = async (vuid) => {
+    const url = await playlist(vuid);
+    const answer = await fetch(url);
+    assert.equal(answer.status, 200, url);
+    const next = new URL(answer.body.toString().split("\n").find((line) => line && !line.startsWith("#")), url).href;
+    assert.equal((await fetch(next)).body.toString(), variant, next);
+    return url;
+  };
+  const cdnUrl = "http://fortnite-vod.akamaized.net";
+  const agentOf = (version, changelist) => `Fortnite/++Fortnite+Release-${version}-CL-${changelist} Windows/10.0.19045.1.768.64bit`;
+  const asks = (version, changelist) => send({ host: "127.0.0.1", port: backend.port, path: "/lightswitch/api/service/bulk/status", headers: { "User-Agent": agentOf(version, changelist) } });
+  const switchTo = (on) => post(backend.port, "/admin/api/settings", undefined, { radioOlderStreams: on });
+  try {
+    // Another build's client: the stations as the CDN has them, and its own videos.
+    await asks("12.00", "11556442");
+    assert.equal(await playlist("DGeVaWdcXtfpbAaP"), `${cdnUrl}/DGeVaWdcXtfpbAaP/master.mpd`);
+    assert.equal(await playlist("GEviYjIhzVVzJufW"), `${cdnUrl}/GEviYjIhzVVzJufW/master.mpd`);
+    assert.equal(await plays("KqnBrvsHnfYFXrvo"), `${cdnUrl}/KqnBrvsHnfYFXrvo/master.m3u8`);
+
+    // 13.40's, with a 12.00 game server naming its build after it.
+    await asks("13.40", "14113327");
+    await asks("12.00", "11556442");
+    assert.equal(await plays("DGeVaWdcXtfpbAaP"), `${cdnUrl}/fTpbbVJbTHfGrFnH/master.m3u8?core=audioonly`);
+    assert.equal(await plays("GEviYjIhzVVzJufW"), `${cdnUrl}/GEviYjIhzVVzJufW/master_en_US.m3u8`);
+    assert.equal(await plays("PcQCHxHkBsmjSneR"), `${cdnUrl}/PcQCHxHkBsmjSneR/master_en_US.m3u8`);
+    assert.equal(await playlist("BXrDueZkosvNvxtx"), `${cdnUrl}/BXrDueZkosvNvxtx/master.mpd`, "Beat Box has no older stream");
+    for (const stage of ["fTpbbVJbTHfGrFnH", "zVEuFPigBeWeAVTu"]) assert.equal(await plays(stage), `${cdnUrl}/${stage}/master.m3u8`);
+    // A request that does name its build has that one's answer.
+    assert.equal(await playlist("DGeVaWdcXtfpbAaP", agentOf("14.00", "14211474")), `${cdnUrl}/DGeVaWdcXtfpbAaP/master.mpd`);
+
+    await switchTo(false);
+    assert.equal(await playlist("GEviYjIhzVVzJufW"), `${cdnUrl}/GEviYjIhzVVzJufW/master.mpd`);
+    assert.equal(await plays("DGeVaWdcXtfpbAaP"), `${cdnUrl}/fTpbbVJbTHfGrFnH/master.m3u8?core=audioonly`);
+  } finally {
+    backend.close();
+    cdn.close();
+  }
+});
+
 test("the admin panel's car radio switch is on by default and kept", async () => {
   const backend = await startBackend();
   try {

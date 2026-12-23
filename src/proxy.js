@@ -115,13 +115,15 @@ export function forwardImageRequests(isImageHost = () => false) {
 // A GET or HEAD that reached the backend straight, with Host naming Epic's video CDN (services/content/imagehosts.js
 // epicVideoHosts, Core-Backend #494): a client whose CDN requests come to the backend without the -httpproxy's CONNECT
 // (11.21's master.blurl arrived as Host: fortnite-vod.akamaized.net:5595). Fetched from Epic's CDN over https and passed
-// back, as the tunnel would have. upstream(hostname): where to fetch it (tests point it at a local site).
+// back, as the tunnel would have. upstream(hostname): where to fetch it (tests point it at a local site). buildsOf(req): the
+// builds it may come from; it sees every request, as the videos' own name none (builds/detect.js createClientBuilds).
 // The same for the absolute-form http:// request the -httpproxy carries as is: 12.00's (CL-11556442) season trailer asks
 // for http://fortnite-vod.akamaized.net/<vuid>/master.blurl that way (its "Requesting BLURL video playlists from :
 // http://..."), and its playlists' https:// segments then come through the tunnel.
-export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true } = {}) {
+export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)] } = {}) {
   const hosts = new Set(videoHosts.map((host) => host.toLowerCase()));
   return (req, res, next) => {
+    const builds = buildsOf(req);
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     let hostname;
     let path = req.url;
@@ -144,13 +146,13 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     const [file, query] = path.split("?");
     if (/\.blurl$/i.test(file)) {
       // 13.40's car radio: Party Royale's station has its main stage's programme (services/content/radiostations.js).
-      const station = stationProgramme(file.split("/")[1], getBuild(req));
+      const station = stationProgramme(file.split("/")[1], builds);
       if (station) {
         return relayRewritten(target.request, { ...to, path: `/${station.programme}/master.blurl` }, req, res,
           (body) => editBlurl(blurlOverHttp(body, hostname), (blurl) => stationBlurl(blurl, station.seconds)));
       }
       const asItIs = () => relayRewritten(target.request, to, req, res, (body) => blurlOverHttp(body, hostname));
-      const older = olderStreams() ? olderStream(file.split("/")[1], getBuild(req)) : null;
+      const older = olderStreams() ? olderStream(file.split("/")[1], builds) : null;
       if (!older) return asItIs();
       return olderStreamBlurl(target, hostname, older).then((blurl) => {
         if (!blurl) return asItIs();

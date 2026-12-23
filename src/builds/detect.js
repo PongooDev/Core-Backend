@@ -358,3 +358,24 @@ export function getBuild(req) {
   const match = /CL-(\d+)/.exec(agent) ?? /version=\d+\.\d+\.\d+-(\d+)/.exec(agent) ?? /\/\d+\.\d+\.\d+-(\d+)\+\+\+/.exec(agent);
   return match ? match[1] : "unknown";
 }
+
+// The builds a request may come from: the one it names, else those its address named in the last hour (a game server of
+// another build can run beside the player's game). The media player's requests name none: 13.40's (CL-14113327) blurl
+// request (0x25543E0) sets the User-Agent to "X-UnrealEngine-Agent".
+const namedForMs = 60 * 60 * 1000;
+const addressesKept = 1000;
+export function createClientBuilds(addressOf, now = Date.now) {
+  const named = new Map();
+  return (req) => {
+    const build = getBuild(req);
+    const address = addressOf(req);
+    const builds = named.get(address) ?? new Map();
+    if (build === "unknown") return [...builds].filter(([, at]) => now() - at < namedForMs).map(([changelist]) => changelist);
+    builds.set(build, now());
+    // The address heard from longest ago is the first to go.
+    named.delete(address);
+    named.set(address, builds);
+    if (named.size > addressesKept) named.delete(named.keys().next().value);
+    return [build];
+  };
+}

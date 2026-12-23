@@ -18,8 +18,8 @@ const olderStreams = [
   { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327"] }
 ];
 
-export function olderStream(vuid, changelist) {
-  return olderStreams.find(({ station, builds }) => station === vuid && builds.includes(String(changelist))) ?? null;
+export function olderStream(vuid, changelists) {
+  return olderStreams.find(({ station, builds }) => station === vuid && changelists.some((changelist) => builds.includes(changelist))) ?? null;
 }
 
 // The first variant playlist a master playlist names, or null (no master playlist).
@@ -37,9 +37,9 @@ export function playlistSeconds(playlist) {
   return seconds > 0 ? seconds : null;
 }
 
-// The programme a radio station's id stands for on this build, or null for the station's own (and for every other stream).
-export function stationProgramme(vuid, changelist) {
-  return programmes.find(({ station, builds }) => station === vuid && builds.includes(String(changelist))) ?? null;
+// The programme a radio station's id stands for on one of these builds, or null for the station's own (and for every other stream).
+export function stationProgramme(vuid, changelists) {
+  return programmes.find(({ station, builds }) => station === vuid && changelists.some((changelist) => builds.includes(changelist))) ?? null;
 }
 
 // The programme's blurl as a radio station's. The radio opens it at its car's MediaStartTimeFromInit, seconds since 11:00
