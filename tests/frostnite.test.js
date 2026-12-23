@@ -124,6 +124,18 @@ test("the Winter Llama sells for Snowflake Tickets and holds a Medieval weapon o
   inBuild(v700, () => assert.equal(findOffer("core_event_winter2018_llama"), undefined));
 }));
 
+test("7.30 and 7.40 sell the Lunar Llama for 500 Snowflake Tickets beside the Winter Llama: a Dragon weapon or Lunar New Year hero", () => withSeason7(replayStart, () => {
+  for (const build of ["4834550", "5046157"]) {
+    inBuild(build, () => {
+      const offer = findOffer("core_event_lunar2019_llama");
+      assert.deepEqual([offer?.templateId, offer?.price, offer?.currencySubType], ["CardPack:cardpack_event_2019_spring", 500, snowflakeTickets], build);
+      assert.ok(findOffer("core_event_winter2018_llama"), build);
+      for (let roll = 0; roll < 50; roll++) assert.match(rollContents(offer.templateId).at(-1).templateId, /^(schematic:sid_\w*dragon\w*|hero:hid_\w+)_(vr|sr)_(ore_)?t01$/i);
+    });
+  }
+  inBuild(v710, () => assert.equal(findOffer("core_event_lunar2019_llama"), undefined));
+}));
+
 test("its Event Store sells Cloaked Shadow, counted by Winter2018's trackers", () => withSeason7(replayStart, () => inBuild(v710, () => {
   const event = storefronts(null, beforeWeeks).find((storefront) => storefront.name === eventStorefront).catalogEntries;
   const shadow = event.find((entry) => entry.itemGrants[0].templateId === "Hero:hid_ninja_020_sr_t01");

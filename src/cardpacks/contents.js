@@ -541,6 +541,8 @@ function winterLlama2019() {
 const eventLlamaPages = {
   cardpack_event_2017_winter: { weapons: /^PageSpecial_Weapons_((Melee|Ranged)_Winter2017|VacuumTube)$/i, heroes: /^PageSpecial_Winter2017_Heroes$/i },
   cardpack_event_2018_spring: { weapons: /^PageSpecial_Weapons_ChineseNewYear2018$/i, heroes: /^PageSpecial_ChineseNewYear2018_Heroes$/i },
+  // 7.30's Lunar Llama: "Dragon Weapons and Lunar New Year Heroes from last year's Spring It On!" (Update v7.30).
+  cardpack_event_2019_spring: { weapons: /^PageSpecial_Weapons_ChineseNewYear2018$/i, heroes: /^PageSpecial_ChineseNewYear2018_Heroes$/i },
   cardpack_event_2018_storm: { weapons: /^PageSpecial_(StormZoneCyber_(Melee|Ranged)|Weapons_Neon)$/i, heroes: /^PageSpecial_StormZoneCyber_Heroes$/i },
   cardpack_event_2018_blockbuster: { weapons: /^PageSpecial_Blockbuster2018_(Melee|Ranged)$/i, heroes: /^PageSpecial_(ShadowOps|Blockbuster2018)_Heroes$/i },
   cardpack_event_2018_roadtrip: { weapons: /^PageSpecial_RoadTrip2018_Weapons$/i, heroes: /^PageSpecial_(WildWest|RoadTrip2018)_Heroes$/i },

@@ -155,6 +155,8 @@ const voucherOffers = perBuild(() => itemIds()
 // where its event is: Beyond the Stellar Horizon (9.20's), or Tales of Beyond and Wargames on 9.20.
 const pirateLlama2019 = "CardPack:cardpack_event_2019_pirate";
 const sciFiLlamaBuild = 6822798;
+const lunarLlama2019 = "CardPack:cardpack_event_2019_spring";
+const lunarLlamaBuild = 4834550;
 const eventOffers = [
   { offerId: "core_event_founders_llama", templateId: "CardPack:cardpack_event_founders_nonexclusive", title: "Launch Event Llama",
     currencyType: "GameItem", currencySubType: "AccountResource:eventcurrency_founders", price: 100, always: true },
@@ -183,6 +185,10 @@ const eventOffers = [
     currencyType: "GameItem", currencySubType: roadTripTickets, price: birthdayLlamaPrice, always: true, event: birthday2018 },
   { offerId: "core_event_winter2018_llama", templateId: winterLlama2018, title: "Winter Llama",
     currencyType: "GameItem", currencySubType: snowflakeTickets, price: 1000, always: true, event: frostnite2018 },
+  // 7.30's Lunar Llama beside it: "available from Feb 6 until the end of Season 7. Costs 500 Snowflake Tickets ... Contains Dragon
+  // Weapons and Lunar New Year Heroes from last year's Spring It On!" (Update v7.30), so on 7.30 (🟡 from its first day) and 7.40.
+  { offerId: "core_event_lunar2019_llama", templateId: lunarLlama2019, title: "Lunar Llama", currencyType: "GameItem",
+    currencySubType: snowflakeTickets, price: 500, always: true, event: frostnite2018, fromBuild: lunarLlamaBuild },
   // 8.20's Yarrr! (events/spring2019.js): "Pirate Llama is now available ... Cost: 500 Spring Tickets" (Update v8.20).
   { offerId: "core_event_pirate2019_llama", templateId: pirateLlama2019, title: "Pirate Llama",
     currencyType: "GameItem", currencySubType: springTickets, price: 500, always: true, event: spring2019Phase2 },
