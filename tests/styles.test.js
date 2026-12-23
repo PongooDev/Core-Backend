@@ -36,15 +36,9 @@ test("a cosmetic comes with its ungated styles: Carbide's and Omega's Stage0, th
   assert.deepEqual(defaultVariants("AthenaCharacter:cid_001_athena_commando_f_default"), []);
 }));
 
-test("a style no token gates is owned with the cosmetic", () => inBuild(v40, () => {
-  const cosmetics = athenaCosmetics();
-  const fake = "AthenaCharacter:cid_core_test_styles";
-  cosmetics[fake] = { name: "Test", variants: [{ channel: "Material", default: "Mat1", options: ["Mat1", "Mat2", "Mat3"], unlocked: [] }] };
-  try {
-    assert.deepEqual(defaultVariants(fake), [{ channel: "Material", active: "Mat1", owned: ["Mat1", "Mat2", "Mat3"] }]);
-  } finally {
-    delete cosmetics[fake];
-  }
+// 10.00's Spiked Satchel: only Mat1 is unlocked from the start (bStartUnlocked). Its tokens name Mat2 and Mat3, none Mat4.
+test("a style no token gates is owned with the cosmetic", () => inBuild("7704164", () => {
+  assert.deepEqual(defaultVariants("AthenaBackpack:bid_320_rustlordremix"), [{ channel: "Material", active: "Mat1", owned: ["Mat1", "Mat4"] }]);
 }));
 
 test("granting Carbide gives its default style", () => withSession(v40, "grant", (session) => {
