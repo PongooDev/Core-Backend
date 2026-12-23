@@ -261,6 +261,8 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
       bucketIds,
       // The playlists it won't take (AFortGameMode's PlaylistsToExclude, "*:*:*:<playlist>:**").
       excludedBucketIds: list(req.query.excludedBucketIds),
+      // 12.00 on: "true" for a server whose match is in its warmup, "false" for a free one.
+      backfill: req.query.backfill === "true",
       maxPlayers: Number.isInteger(maxPlayers) && maxPlayers > 0 ? maxPlayers : session.maxPublicPlayers,
       // The server's build (its User-Agent's changelist), which decides AssignMatch's bucket format.
       build: currentBuild() ?? null,

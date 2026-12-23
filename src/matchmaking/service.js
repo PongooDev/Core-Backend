@@ -26,6 +26,9 @@ import { rejoinSilenceMs } from "./sessions.js";
 // matchOptionsV2 (8.30 on), teams: [[[accountId]]] (team, party, players)}. They register the players on the session,
 // answer AssignMatchResult {matchId, result: "ready"|"failed"}, and on the socket's close with 1000 start the match on
 // the playlist the bucket names (AFortGameModeAthena::OnGivenMatchAssignment). Both sides ping with the text "ping".
+// From 12.00 a server whose playlist allows backfill connects again in its match's warmup, its ticket's request with
+// &backfill=true, and closes the socket itself as the warmup ends. It waits for QueuedForBackfill: Registered there is
+// its "Unexpected message in backfill state" (13.30 HandleWebSocketMessage 0x147ABA0), so it left and tried again.
 
 const ticketTypes = { player: "mms-player", session: "mms-session" };
 // How long a match on a registered server takes in more parties before it is assigned. Once assigned, the server's
@@ -1648,6 +1651,13 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     }
   }
 
+  // A server's backfill connection, while its match is in the warmup. It isn't a free server and its match goes on.
+  // 🟡 No BackfillMatch is sent: late parties go to a match by its warmup reports (lateJoinFor).
+  function acceptBackfill(ws, ticket) {
+    ws.send(message("QueuedForBackfill", {}));
+    say(`Session ${ticket.sessionId} is open for backfill`);
+  }
+
   function acceptServer(ws, ticket) {
     const regionField = serverRegion(ticket.bucketIds);
     const server = { sessionId: ticket.sessionId, accountId: ticket.accountId, patterns: ticket.bucketIds, excluded: ticket.excludedBucketIds ?? [], maxPlayers: ticket.maxPlayers, ws,
@@ -1701,7 +1711,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     ws.on("message", (data) => {
       if (data.toString("utf8") === "ping") ws.send("pong");
     });
-    if (ticket.kind === "session") acceptServer(ws, ticket);
+    if (ticket.kind === "session" && ticket.backfill) acceptBackfill(ws, ticket);
+    else if (ticket.kind === "session") acceptServer(ws, ticket);
     else acceptPlayer(ws, ticket);
   }
 

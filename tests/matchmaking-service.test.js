@@ -765,6 +765,72 @@ async function nextOf(connection, name) {
   return message;
 }
 
+// 12.00 on: a server in its warmup connects again with backfill=true and takes only QueuedForBackfill (13.30 0x147ABA0).
+test("a server's backfill connection keeps its match and takes no other", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 0, lateJoin: true });
+  const connections = [];
+  try {
+    const server = await regionServer(backend, "CoreServer1", "NA");
+    const player = await regionPlayer(backend, "BackfillPlayer1", "NA");
+    connections.push(server.connection, player.connection);
+    const assign = await nextOf(server.connection, "AssignMatch");
+    server.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    await nextOf(player.connection, "Play");
+    const report = async () => (await post(backend.port, "/fortnite/api/game/v2/matchmakingservice/warmup", server.token,
+      { accountIds: [player.accountId], phase: "Warmup", secondsLeft: 60 })).body;
+    assert.deepEqual([(await report()).sessionId, (await report()).open], [server.session.id, true]);
+
+    const ticket = await get(backend.port, `/fortnite/api/game/v2/matchmakingservice/ticket/session/${server.session.id}` +
+      `?bucketIds=${encodeURIComponent(assign.payload.bucketId)}&excludedBucketIds=&minPlayers=1&maxPlayers=99&maxSpectators=20&subregionId=&backfill=true`, server.token);
+    const backfill = await matchmakingClient(backend.port, authorizationOf(ticket.body));
+    connections.push(backfill);
+    assert.equal(JSON.parse(await backfill.next()).name, "QueuedForBackfill");
+    assert.deepEqual([(await report()).sessionId, (await report()).open], [server.session.id, true]);
+
+    // A later party joins the match by the warmup report, not as a new match on the busy server.
+    const late = await regionPlayer(backend, "BackfillPlayer2", "NA");
+    connections.push(late.connection);
+    assert.equal((await nextOf(late.connection, "Play")).payload.sessionId, server.session.id);
+    backfill.close();
+    // Its bus gone, its mode is still known: that comes from the match, not from the late joining.
+    for (let index = 0; index < 2; index++) {
+      const flying = (await post(backend.port, "/fortnite/api/game/v2/matchmakingservice/warmup", server.token,
+        { accountIds: [player.accountId], phase: "Aircraft", secondsLeft: 0 })).body;
+      assert.deepEqual([flying.sessionId, flying.botsMode?.id], [server.session.id, "duo"]);
+    }
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
+test("a waiting party isn't put on a server's backfill connection", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 0, lateJoin: false });
+  const connections = [];
+  try {
+    const busy = await regionServer(backend, "CoreServer1", "NA");
+    const player = await regionPlayer(backend, "BackfillPlayer1", "NA");
+    connections.push(busy.connection, player.connection);
+    const assign = await nextOf(busy.connection, "AssignMatch");
+    busy.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    await nextOf(player.connection, "Play");
+    const ticket = await get(backend.port, `/fortnite/api/game/v2/matchmakingservice/ticket/session/${busy.session.id}` +
+      `?bucketIds=${encodeURIComponent(assign.payload.bucketId)}&excludedBucketIds=&minPlayers=1&maxPlayers=99&backfill=true`, busy.token);
+    const backfill = await matchmakingClient(backend.port, authorizationOf(ticket.body));
+    connections.push(backfill);
+    await backfill.next();
+
+    const waiting = await regionPlayer(backend, "BackfillPlayer2", "NA");
+    connections.push(waiting.connection);
+    const free = await regionServer(backend, "CoreServer2", "NA");
+    connections.push(free.connection);
+    assert.deepEqual((await nextOf(free.connection, "AssignMatch")).payload.teams, [[[waiting.accountId]]]);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
 test("players are matched in their own region, and in another when theirs has no server at all (#121)", async () => {
   const backend = await startBackend({ matchmakingGatherMs: 200 });
   const connections = [];
