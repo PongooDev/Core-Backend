@@ -817,8 +817,13 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // Assigned matches by session id, oldest first, each until its session goes (the server limits count them, and the server's
   // warmup report asks for its match's players and playlist): {matchId, bucketId, assigned, parties, players, noFill, maxPlayers, started}. noFill:
   // the players whose party doesn't fill (Squad Fill on No Fill), late parties' too, whose teams get no bots (CoreV2 #233).
-  // started: its bus has left.
-  const matches = new Map();
+  // started: its bus has left. Saved with the session, for the matches that run on while the backend restarts.
+  const matches = new Map((sessions.savedMatches?.() ?? []).map(([sessionId, match]) => [sessionId,
+    { ...match, parties: new Set(match.parties), players: new Set(match.players), noFill: new Set(match.noFill) }]));
+  const saveMatch = (sessionId) => {
+    const match = matches.get(sessionId);
+    if (match) sessions.setMatch?.(sessionId, { ...match, parties: [...match.parties], players: [...match.players], noFill: [...match.noFill] });
+  };
   // Matches in their warmup that take late parties, by session id: {matchId, bucketId, maxPlayers, players (the
   // accounts connected, as the server reported them), heard, until, parties: [{key, players, size, sent}]}.
   const lateJoins = new Map();
@@ -1442,6 +1447,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       noFill: new Set(forming.parties.filter((party) => !fills(party)).flatMap((party) => party.ticket.partyPlayerIds)),
       // A Playground match's room is its party (#299).
       partyOnly: Boolean(forming.partyOnly), maxPlayers: forming.partyOnly ? partyRoomOf(forming, server) : server.maxPlayers });
+    saveMatch(server.sessionId);
     // The session keeps its match's custom key, which its players' results and quest progress are counted by (#186,
     // matchmaking/sessions.js rewardlessMatch).
     sessions.setCustomKey?.(server.sessionId, forming.customKey ?? null);
@@ -1490,6 +1496,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     if (!fills(party)) {
       for (const id of party.ticket.partyPlayerIds) matches.get(sessionId)?.noFill?.add(id);
     }
+    saveMatch(sessionId);
     // Its countdown is the warmup's time left, as the server reported it: what the island's timer shows as it loads in
     // (#160). Its players connected are the match's and those on their way, this party among them.
     const now = Date.now();
@@ -1518,7 +1525,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const sessionId = matchSessionOf(accountIds);
     if (!sessionId || !sessions.get(sessionId)) return null;
     const match = matches.get(sessionId);
-    if (match && started) match.started = true;
+    if (match && started && !match.started) {
+      match.started = true;
+      saveMatch(sessionId);
+    }
     let entry = lateJoins.get(sessionId);
     const noFill = [...(match?.noFill ?? [])];
     // The game's warmup length, for the countdowns of the next matches on servers of this build (#160).
@@ -1652,7 +1662,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     }
     servers.add(server);
     hosts.set(server.sessionId, server);
-    matches.delete(server.sessionId); // registered again: the match it had is over
+    if (matches.delete(server.sessionId)) sessions.setMatch?.(server.sessionId, null); // registered again: the match it had is over
     ws.on("message", (data) => {
       let parsed;
       try {

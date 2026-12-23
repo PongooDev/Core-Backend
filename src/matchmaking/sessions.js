@@ -245,7 +245,9 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
         hostBuild: String(build ?? ""),
         // Core's: the custom matchmaking key (#186) of the match the matchmaking service last gave the session, null
         // for a public one (setCustomKey).
-        customKey: null
+        customKey: null,
+        // Core's: the match the matchmaking service last gave the session (setMatch), null for none.
+        match: null
       };
       if (session.remoteHost) session.serverAddress = session.hostAddress;
       apply(session, body);
@@ -341,6 +343,20 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       }
       return session;
     },
+
+    // Core's: the match the matchmaking service gave the session, as service.js saves it, kept with the session so the
+    // service knows it after a backend restart; null when the session registers again.
+    setMatch(id, match) {
+      const session = sessions.get(id);
+      if (session) {
+        session.match = match;
+        persist();
+      }
+      return session;
+    },
+    // Every saved match, [[session id, match]], ended ones too.
+    savedMatches: () => [...sessions].map(([id, session]) => [id, session.match])
+      .filter(([, match]) => match && [match.parties, match.players, match.noFill].every(Array.isArray) && typeof match.bucketId === "string"),
 
     // StartInternetSession and EndInternetSession: a session stopped after it started has ended its match (Core's ended,
     // which the rejoin check reads: rejoinable).
@@ -463,7 +479,7 @@ const defaultNetwork = createNetwork();
 // A session hosted on another PC (Core-Backend #125) is handed out with that PC's address as it is: this machine's
 // addresses would send the player to the wrong PC.
 export function sessionJson(session, viewer, network = defaultNetwork) {
-  const { keys, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, ended, ...json } = session;
+  const { keys, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, match, ended, ...json } = session;
   if (!remoteHost) json.serverAddress = network.serverAddressFor(json.serverAddress, viewer);
   return json;
 }

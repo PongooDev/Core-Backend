@@ -1233,6 +1233,40 @@ test("a player who queues again goes back to their match during its warmup, and 
   }
 });
 
+test("a match that runs on while the backend restarts still counts under its server limit, and its warmup report finds it", async () => {
+  let backend = await startBackend({ matchmakingGatherMs: 200, regionFallback: false });
+  const connections = [];
+  try {
+    const first = await regionServer(backend, "CoreServer1", "NA");
+    connections.push(first.connection);
+    const player = await userLogin(backend.port, "RunsOn");
+    connections.push(await queueParty(backend, player));
+    const assign = await nextOf(first.connection, "AssignMatch");
+    first.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    assert.equal(await first.connection.next(), null);
+
+    backend = await backend.restart();
+    const answer = (await reportWarmup(backend, await dedicatedServerToken(backend.port), { phase: "Warmup", accountIds: [player.accountId], secondsLeft: 60 })).body;
+    assert.deepEqual([answer.sessionId, answer.maxPlayers], [first.session.id, 100]);
+    await post(backend.port, "/admin/api/matchmaking/config", undefined, { serverLimits: { NA: { duo: 1 } } });
+    const second = await regionServer(backend, "CoreServer2", "NA");
+    connections.push(second.connection);
+    const waiter = await userLogin(backend.port, "WaitsForRoom");
+    connections.push(await queueParty(backend, waiter));
+    let assigned = null;
+    const next = nextOf(second.connection, "AssignMatch").then((message) => { assigned = message; });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    assert.equal(assigned, null);
+    // The match ends: there is room.
+    await del(backend.port, `/fortnite/api/matchmaking/session/${first.session.id}`, await dedicatedServerToken(backend.port));
+    await next;
+    assert.deepEqual(assigned.payload.teams, [[[waiter.accountId]]]);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
 test("a party sent to a match in its warmup is queued first, which its client needs to take the assignment, then finds and joins the session (#122)", async () => {
   const backend = await startBackend({ matchmakingGatherMs: 200, lateJoin: true });
   const connections = [];
