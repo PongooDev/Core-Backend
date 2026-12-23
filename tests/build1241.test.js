@@ -81,7 +81,7 @@ test("Astronomical on 12.41: Epic's five shows, the hologram's countdowns, JLL f
   const lead = withConfig(season12(), () => astronomicalStates(at("2020-04-23T22:55:00Z"), v1241))[0].events.find(({ eventType }) => eventType === "JCD01");
   assert.equal(lead.activeUntil, "2020-04-23T23:00:00.000Z", "the lead-up ends at the show's start");
   const card = eventCard("astronomical1241");
-  assert.deepEqual([card.ranges, card.key], [[[12905909, 12905909]], "show1"]);
+  assert.deepEqual([card.ranges, card.key, card.nowLeadSeconds], [[[12905909, 12905909]], "show1", 300]);
 });
 
 test("Astronomical's stage and Astro heads on 12.41: one JS phase at a time, JS03 (the finished stage) through the shows, JH01 the heads (CoreV2 #1142, #1151)", () => {
