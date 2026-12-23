@@ -270,6 +270,63 @@ test("a master.blurl's https:// playlists on the CDN are passed back as http://,
   }
 });
 
+test("13.40's Party Royale radio station plays the main stage's stream, sound only; other builds and stations keep their own", async () => {
+  const stage = `#EXTM3U
+#EXT-X-VERSION:7
+#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="group_audio",NAME="audio_4",DEFAULT=YES,URI="v/en_4.m3u8"
+#EXT-X-EPICGAMES-CUSTOM:BFRAMES=1
+#EXT-X-STREAM-INF:BANDWIDTH=943800,RESOLUTION=512x288,CODECS="avc1.640015,mp4a.40.2",AUDIO="group_audio",FRAME-RATE=30.000
+v/en_3.m3u8
+
+#EXT-X-STREAM-INF:BANDWIDTH=211200,CODECS="mp4a.40.2",AUDIO="group_audio"
+v/en_4.m3u8
+`;
+  const pack = (value) => {
+    const json = Buffer.from(JSON.stringify(value));
+    const header = Buffer.alloc(8);
+    header.write("blul", 0, "latin1");
+    header.writeUInt32BE(json.length, 4);
+    return Buffer.concat([header, zlib.deflateSync(json)]);
+  };
+  const asked = [];
+  const cdn = http.createServer((req, res) => {
+    asked.push(req.url);
+    const [, vuid, file] = req.url.split("/");
+    res.end(file === "master.blurl"
+      ? pack({ partysync: false, playlists: [{ type: "master", language: "en", url: `https://cdn-0001.qstv.on.epicgames.com/${vuid}/master_en_v2.m3u8` }] })
+      : stage);
+  });
+  const cdnPort = await listen(cdn);
+  const app = express();
+  app.use(forwardVideoRequests(epicVideoHosts, () => ({ request: http.request, host: "127.0.0.1", port: cdnPort })));
+  const server = http.createServer(app);
+  const port = await listen(server);
+  const fetchAs = (changelist, path) => new Promise((resolve, reject) => {
+    http.get({ host: "127.0.0.1", port, path, headers: { Host: "fortnite-vod.akamaized.net", "User-Agent": `FortniteGame/++Fortnite+Release-13.40-CL-${changelist} Windows/10` } }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve(Buffer.concat(chunks)));
+    }).on("error", reject);
+  });
+  const blurl = async (changelist, vuid) => JSON.parse(zlib.inflateSync((await fetchAs(changelist, `http://fortnite-vod.akamaized.net/${vuid}/master.blurl`)).subarray(8)).toString("utf8"));
+  try {
+    const station = await blurl("14113327", "DGeVaWdcXtfpbAaP");
+    assert.deepEqual(station, { partysync: true, audioonly: true, playlists: [{ type: "master", language: "en",
+      url: "http://fortnite-vod.akamaized.net/fTpbbVJbTHfGrFnH/master_en_v2.m3u8?core=audioonly" }] });
+    const master = (await fetchAs("14113327", station.playlists[0].url)).toString();
+    assert.equal(asked.at(-1), "/fTpbbVJbTHfGrFnH/master_en_v2.m3u8");
+    assert.equal(master, stage.split("\n").filter((line) => line && !/BFRAMES|RESOLUTION|en_3/.test(line)).join("\n") + "\n");
+    // The stage itself, another station, and another build.
+    assert.equal((await blurl("14113327", "fTpbbVJbTHfGrFnH")).partysync, false);
+    assert.equal((await fetchAs("14113327", "http://fortnite-vod.akamaized.net/fTpbbVJbTHfGrFnH/master_en_v2.m3u8")).toString(), stage);
+    assert.match((await blurl("14113327", "GEviYjIhzVVzJufW")).playlists[0].url, /GEviYjIhzVVzJufW\/master_en_v2\.m3u8$/);
+    assert.match((await blurl("13884634", "DGeVaWdcXtfpbAaP")).playlists[0].url, /DGeVaWdcXtfpbAaP\/master_en_v2\.m3u8$/);
+  } finally {
+    server.close();
+    cdn.close();
+  }
+});
+
 test("a picture host the admin panel sets is tunnelled from then on, and no longer once reset", async () => {
   const backend = await startBackend();
   try {

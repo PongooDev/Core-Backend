@@ -4,7 +4,9 @@ import net from "node:net";
 import tls from "node:tls";
 import zlib from "node:zlib";
 import selfsigned from "selfsigned";
+import { getBuild } from "./builds/detect.js";
 import { log } from "./log.js";
+import { audioOnlyMaster, audioOnlyQuery, stationBlurl, stationProgramme } from "./services/content/radiostations.js";
 
 // isImageHost(target): whether a CONNECT target or an absolute-form request's "host:port" is a picture host that is
 // tunnelled or forwarded to the real site (services/content/imagehosts.js, Core-Backend #260). Every other host is the
@@ -138,8 +140,18 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     }
     if (!hosts.has(hostname)) return next();
     const target = upstream(hostname);
-    if (/\.blurl$/i.test(path.split("?")[0])) return relayBlurl(target.request, { host: target.host, port: target.port, path, hostHeader: hostname }, req, res);
-    relay(target.request, { host: target.host, port: target.port, path, hostHeader: hostname }, req, res);
+    const to = { host: target.host, port: target.port, path, hostHeader: hostname };
+    const [file, query] = path.split("?");
+    if (/\.blurl$/i.test(file)) {
+      // 13.40's car radio: Party Royale's station has its main stage's programme (services/content/radiostations.js).
+      const programme = stationProgramme(file.split("/")[1], getBuild(req));
+      if (programme) return relayRewritten(target.request, { ...to, path: `/${programme}/master.blurl` }, req, res, (body) => editBlurl(blurlOverHttp(body, hostname), stationBlurl));
+      return relayRewritten(target.request, to, req, res, (body) => blurlOverHttp(body, hostname));
+    }
+    if (query === audioOnlyQuery) {
+      return relayRewritten(target.request, { ...to, path: file }, req, res, (body) => Buffer.from(audioOnlyMaster(body.toString("utf8")), "utf8"));
+    }
+    relay(target.request, to, req, res);
   };
 }
 
@@ -158,14 +170,19 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
 const quicksilverCdn = /https:\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)*\.qstv\.on\.epicgames\.com\//gi;
 
 export function blurlOverHttp(body, hostname) {
+  return editBlurlText(body, (text) => text.split(`https://${hostname}/`).join(`http://${hostname}/`).replace(quicksilverCdn, `http://${hostname}/`));
+}
+
+const editBlurl = (body, edit) => editBlurlText(body, (text) => JSON.stringify(edit(JSON.parse(text))));
+
+function editBlurlText(body, edit) {
   if (body.length < 8 || body.toString("latin1", 0, 4) !== "blul") return body;
-  let text;
+  let json;
   try {
-    text = zlib.inflateSync(body.subarray(8)).toString("utf8");
+    json = Buffer.from(edit(zlib.inflateSync(body.subarray(8)).toString("utf8")), "utf8");
   } catch {
     return body;
   }
-  const json = Buffer.from(text.split(`https://${hostname}/`).join(`http://${hostname}/`).replace(quicksilverCdn, `http://${hostname}/`), "utf8");
   const header = Buffer.alloc(8);
   header.write("blul", 0, "latin1");
   header.writeUInt32BE(json.length, 4);
@@ -173,9 +190,9 @@ export function blurlOverHttp(body, hostname) {
 }
 
 // The rewritten body is another length, uncompressed, and no longer the CDN's entity.
-const blurlDropped = new Set(["content-length", "content-encoding", "etag"]);
+const rewrittenDropped = new Set(["content-length", "content-encoding", "etag"]);
 
-function relayBlurl(request, { host, port, path, hostHeader }, req, res) {
+function relayRewritten(request, { host, port, path, hostHeader }, req, res, rewrite) {
   const headers = Object.fromEntries(forwardedHeaders.filter((name) => name !== "accept-encoding" && name !== "range" && req.headers[name] !== undefined)
     .map((name) => [name, req.headers[name]]));
   const upstream = request({ host, port, method: req.method, path, headers: { ...headers, host: hostHeader }, timeout: 30_000 }, (response) => {
@@ -183,9 +200,9 @@ function relayBlurl(request, { host, port, path, hostHeader }, req, res) {
     response.on("data", (chunk) => chunks.push(chunk));
     response.on("end", () => {
       let body = Buffer.concat(chunks);
-      if (response.statusCode === 200) body = blurlOverHttp(body, hostHeader);
+      if (response.statusCode === 200) body = rewrite(body);
       res.status(response.statusCode ?? 502);
-      for (const name of returnedHeaders) if (response.headers[name] !== undefined && !blurlDropped.has(name)) res.setHeader(name, response.headers[name]);
+      for (const name of returnedHeaders) if (response.headers[name] !== undefined && !rewrittenDropped.has(name)) res.setHeader(name, response.headers[name]);
       if (req.method === "HEAD") return res.end();
       res.setHeader("content-length", body.length);
       res.end(body);
