@@ -26,10 +26,12 @@ export async function startBackend(config = {}) {
     },
     // A backend restart: this one stops (its stores' pending writes land first, as a live backend's do before the next
     // start) and a new one starts on the same data folder. Close the returned one instead of this.
-    async restart(more = {}) {
+    // beforeStart: runs between the two, on the stopped backend's files.
+    async restart({ beforeStart = () => {}, ...more } = {}) {
       server.closeAllConnections();
       server.close();
       await new Promise((resolve) => setTimeout(resolve, 600));
+      beforeStart();
       const kept = config.dataDir ?? dataDir;
       const next = await startBackend({ ...config, ...more, dataDir: kept });
       const closeNext = next.close;

@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
@@ -60,20 +61,33 @@ import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 // XMPP address, and Epic's service followed it: a member whose XMPP connection closed (the game quit or crashed) was marked
 // disconnected (MEMBER_DISCONNECTED) and, still disconnected offline_ttl seconds later, taken out with MEMBER_EXPIRED (in 12.00's
 // notification table). A connection back in time (its XMPP login, or a join on its new connection) is connected again
-// (MEMBER_CONNECTED). Only a connection whose join info gave an offline_ttl expires: a build that sends none keeps its members
-// until they leave or make a new party at their next login, as before.
+// (MEMBER_CONNECTED).
+//
+// Absence (Core-Backend #580): a member who isn't there blocks the captain's Play. 13.20 (RVA 0x268A370, 0x27520A0) starts
+// matchmaking only once every member with a game connection has HasPreloadedAthena, which an absent one never sends:
+// "Loading content" for ever. The builds' offline_ttl is 1800 seconds (12.61's to 13.20's ini), and a build that sends none
+// kept its members for good. 🟡 So a member whose last XMPP connection closed is taken out after absenceGraceMs (its
+// offline_ttl when that is shorter), long enough to start a crashed game again. One that gave no offline_ttl is told of as
+// before until then, and leaves with MEMBER_LEFT: its build isn't known to read MEMBER_EXPIRED. (45ede2f2 took out a
+// 30-second offline_ttl for every build that sends none: too short for a game's restart, and announced to builds that
+// never asked for it.)
 //
 // Parties are kept in the data folder (<data>/party/parties.json), as Epic's service kept them through its own restarts.
 // A backend restart closes every XMPP connection, and the client, its XMPP back, rejoins the party it was in (12.00:
 // POST .../parties/{id}/members/{own id}/join on the new connection, then MUC Party-{id}); with the party gone it got
 // party_not_found and made a new one, so a restart split every party (the live backend's log, 2026-11-24 to 12-09: all 28
-// party 404s followed a restart). A restored member whose connection gave an offline_ttl is disconnected at the start
-// (its XMPP connection went with the old backend) and expires as it would have; others stay until they leave or make a
-// new party at their next login, as before.
+// party 404s followed a restart). A restored member has no connection (its XMPP went with the old backend): it is absent
+// until its XMPP is back, for restoreGraceMs at most. One whose absence was over before the restart, whose account is gone, or
+// who was last seen by a backend that stopped longer than absenceGraceMs ago is out at once. A member taken out for its
+// absence may still rejoin the party while it stands, whatever its joinability.
 
 const notificationType = (type) => `com.epicgames.social.party.notification.v0.${type}`;
 // A ping's life (Epic's service let one stand an hour).
 const pingTtlSeconds = 3600;
+const defaultAbsenceGraceMs = 5 * 60_000;
+const defaultRestoreGraceMs = 90_000;
+// How often the kept parties say that the backend still runs (alive_at).
+const aliveStampMs = 60_000;
 const defaultConfig = { type: "DEFAULT", joinability: "OPEN", discoverability: "ALL", sub_type: "default", max_size: 16,
   invite_ttl: 14400, join_confirmation: false, intention_ttl: 60 };
 const configKeys = Object.keys(defaultConfig);
@@ -113,13 +127,15 @@ function partyError(res, status, code, message, vars = []) {
   return sendError(res, status, `errors.com.epicgames.social.party.${code}`, message, vars);
 }
 
-// A party as kept: its namespace and former members too (not part of its JSON).
-const savedParty = (party) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers] });
+// A party as kept: its namespace, former members and absences (since when a member has no XMPP connection) too, which aren't
+// part of its JSON.
+const savedParty = (party) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers], absences: Object.fromEntries(party.absences) });
 function restoredParty(saved) {
   if (!isObject(saved) || typeof saved.id !== "string" || !Array.isArray(saved.members)) return null;
-  const { ns, formerMembers, ...party } = saved;
+  const { ns, formerMembers, absences, ...party } = saved;
   Object.defineProperty(party, "ns", { value: typeof ns === "string" ? ns : "Fortnite", enumerable: false });
   Object.defineProperty(party, "formerMembers", { value: new Set(Array.isArray(formerMembers) ? formerMembers : []), enumerable: false });
+  Object.defineProperty(party, "absences", { value: new Map(isObject(absences) ? Object.entries(absences).filter(([, at]) => Number.isFinite(at)) : []), enumerable: false });
   return party;
 }
 
@@ -128,6 +144,7 @@ export function createPartyStore(dataDir = null) {
   const parties = new Map(); // id -> party
   const pings = new Map(); // pinged account id -> [ping]
   const file = dataDir ? path.join(dataDir, "party", "parties.json") : null;
+  let lastAlive = null; // when the backend that kept these parties was last running
   if (file) {
     let saved = null;
     try {
@@ -135,6 +152,8 @@ export function createPartyStore(dataDir = null) {
     } catch {
       saved = null;
     }
+    // A file from before alive_at was last written at the last party change.
+    if (saved) lastAlive = Number.isFinite(saved.alive_at) ? saved.alive_at : fs.statSync(file).mtimeMs;
     for (const entry of Array.isArray(saved?.parties) ? saved.parties : []) {
       const party = restoredParty(entry);
       if (party) parties.set(party.id, party);
@@ -143,7 +162,8 @@ export function createPartyStore(dataDir = null) {
       if (isObject(ping) && typeof ping.sent_to === "string") pings.set(ping.sent_to, [...(pings.get(ping.sent_to) ?? []), ping]);
     }
   }
-  const writer = file ? createSnapshotWriter(file, () => ({ parties: [...parties.values()].map(savedParty), pings: [...pings.values()].flat() })) : null;
+  const writer = file ? createSnapshotWriter(file, () => ({ alive_at: Date.now(), parties: [...parties.values()].map(savedParty), pings: [...pings.values()].flat() })) : null;
+  if (writer) setInterval(() => { if (parties.size) writer.schedule(); }, aliveStampMs).unref();
   const livePings = (accountId) => {
     const live = (pings.get(accountId) ?? []).filter((ping) => Date.parse(ping.expires_at) > Date.now());
     if (live.length) pings.set(accountId, live);
@@ -153,6 +173,7 @@ export function createPartyStore(dataDir = null) {
   return {
     parties,
     pings,
+    lastAlive,
     // After a change: saved a moment later (dataDir).
     changed: () => writer?.schedule(),
     flush: () => writer?.flush(),
@@ -170,7 +191,8 @@ export function createPartyStore(dataDir = null) {
   };
 }
 
-export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPartyStore() }) {
+export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPartyStore(),
+  partyAbsenceGraceMs = defaultAbsenceGraceMs, partyRestoreGraceMs = defaultRestoreGraceMs }) {
   const router = express.Router();
   const base = "/party/api/v1/:namespace";
   const now = () => new Date().toISOString();
@@ -178,6 +200,8 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   const captainOf = (party) => party.members.find((member) => member.role === "CAPTAIN");
   // Offline expiry (above): "<party id> <account id>" -> its timer.
   const expiries = new Map();
+  // "<party id> <account id>" of the members taken out for their absence: they may rejoin.
+  const lostMembers = new Set();
   const expiryKey = (party, accountId) => `${party.id} ${accountId}`;
   const cancelExpiry = (party, accountId) => {
     clearTimeout(expiries.get(expiryKey(party, accountId)));
@@ -195,21 +219,23 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     party.updated_at = now();
   }
 
-  // Takes a member out: the others (and the member) hear why; the first one left becomes captain if the captain went,
+  // Takes a member out: the others (and the member) hear why; the first one left who is there becomes captain if the captain went,
   // and a party nobody is in is gone.
   function removeMember(party, member, type) {
     cancelExpiry(party, member.account_id);
     const recipients = party.members.map((entry) => entry.account_id);
     party.members = party.members.filter((entry) => entry !== member);
     party.formerMembers.add(member.account_id);
+    party.absences.delete(member.account_id);
     changed(party);
     notify(party, type, { account_id: member.account_id, revision: party.revision, member_state_updated: {} }, recipients);
     if (!party.members.length) {
       parties.parties.delete(party.id);
+      for (const key of lostMembers) if (key.startsWith(`${party.id} `)) lostMembers.delete(key);
       return;
     }
     if (member.role === "CAPTAIN") {
-      const next = party.members[0];
+      const next = party.members.find((entry) => !party.absences.has(entry.account_id)) ?? party.members[0];
       next.role = "CAPTAIN";
       changed(party);
       notify(party, "MEMBER_NEW_CAPTAIN", { account_id: next.account_id, revision: party.revision, member_state_updated: {} });
@@ -307,6 +333,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     Object.defineProperty(party, "ns", { value: req.params.namespace, enumerable: false });
     // Who has left, been kicked or expired: INVITE_AND_FORMER's former members (joinParty).
     Object.defineProperty(party, "formerMembers", { value: new Set(), enumerable: false });
+    Object.defineProperty(party, "absences", { value: new Map(), enumerable: false });
     parties.parties.set(party.id, party);
     res.json(party);
   });
@@ -382,15 +409,15 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     if (Number.isInteger(ttl)) scheduleExpiry(party, member.account_id, ttl * 1000);
   }
 
-  // The member taken out with MEMBER_EXPIRED in delayMs if all its connections are still disconnected then.
+  // The member taken out in delayMs if it is still absent or all its connections are still disconnected then.
   function scheduleExpiry(party, accountId, delayMs) {
     cancelExpiry(party, accountId);
     const timer = setTimeout(() => {
       expiries.delete(expiryKey(party, accountId));
       const current = parties.get(party.id);
       const still = current && memberOf(current, accountId);
-      if (still && still.connections.every((entry) => entry.disconnected_at)) {
-        removeMember(current, still, "MEMBER_EXPIRED");
+      if (still && (current.absences.has(accountId) || still.connections.every((entry) => entry.disconnected_at))) {
+        removeAbsent(current, still);
         parties.changed?.();
       }
     }, Math.max(0, delayMs));
@@ -398,9 +425,23 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     expiries.set(expiryKey(party, accountId), timer);
   }
 
+  const expiringOf = (member) => member.connections.find((entry) => Number.isInteger(entry.offline_ttl));
+  function removeAbsent(party, member) {
+    removeMember(party, member, expiringOf(member) ? "MEMBER_EXPIRED" : "MEMBER_LEFT");
+    if (party.members.length) lostMembers.add(expiryKey(party, member.account_id));
+  }
+  // What is left of an absent member's time: absenceGraceMs, or its connection's offline_ttl when that ends sooner.
+  function absenceLeft(party, member) {
+    const expiring = expiringOf(member);
+    const expires = expiring ? Date.parse(expiring.disconnected_at) + expiring.offline_ttl * 1000 : NaN;
+    const over = party.absences.get(member.account_id) + partyAbsenceGraceMs;
+    return (Number.isFinite(expires) ? Math.min(over, expires) : over) - Date.now();
+  }
+
   // A member's connection back: MEMBER_CONNECTED to everyone in the party, its expiry off.
   function reconnectMember(party, member, connections) {
     cancelExpiry(party, member.account_id);
+    party.absences.delete(member.account_id);
     member.connections = connections;
     member.revision += 1;
     member.updated_at = now();
@@ -418,15 +459,21 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     res.status(204).end();
   });
 
-  // The member's XMPP connection, which its party connection is (offline expiry, above): the account's last XMPP connection
-  // closing disconnects its connection that gave an offline_ttl, and its XMPP login before the expiry connects it again.
+  // The member's XMPP connection, which its party connection is (offline expiry and absence, above): the account's last XMPP
+  // connection closing makes it absent and disconnects its connection that gave an offline_ttl, and its XMPP login before the
+  // expiry connects it again.
   xmpp?.watchOnline?.((accountId) => {
     const party = parties.of(accountId);
     const member = party && memberOf(party, accountId);
-    const expiring = member?.connections.find((entry) => Number.isInteger(entry.offline_ttl));
-    if (!expiring) return;
+    if (!member) return;
+    const expiring = expiringOf(member);
     if (!xmpp.isOnline(accountId)) {
-      if (!expiring.disconnected_at) disconnectMember(party, member, expiring);
+      if (!party.absences.has(accountId)) party.absences.set(accountId, Date.now());
+      if (expiring && !expiring.disconnected_at) disconnectMember(party, member, expiring);
+      scheduleExpiry(party, accountId, absenceLeft(party, member));
+    } else if (!expiring) {
+      party.absences.delete(accountId);
+      cancelExpiry(party, accountId);
     } else if (expiring.disconnected_at && expiries.has(expiryKey(party, accountId))) {
       const { disconnected_at: _, ...connected } = expiring;
       reconnectMember(party, member, member.connections.map((entry) => (entry === expiring ? { ...connected, updated_at: now() } : entry)));
@@ -434,17 +481,23 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     parties.changed?.();
   });
 
-  // Parties kept from before a restart (above): a member whose connection gave an offline_ttl lost that connection with
-  // the old backend, so it is disconnected now (or keeps the rest of an expiry that was running) until its XMPP is back.
+  // Parties kept from before a restart (above). A file from before the absences has them as disconnected_at, if at all.
+  const startedAt = Date.now();
   for (const party of [...parties.parties.values()]) {
     for (const member of [...party.members]) {
-      const expiring = member.connections?.find((entry) => Number.isInteger(entry.offline_ttl));
-      if (!expiring || xmpp?.isOnline?.(member.account_id)) continue;
-      if (!expiring.disconnected_at) disconnectMember(party, member, expiring);
-      else {
-        const gone = Date.now() - Date.parse(expiring.disconnected_at);
-        scheduleExpiry(party, member.account_id, expiring.offline_ttl * 1000 - (Number.isFinite(gone) ? gone : 0));
+      const id = member.account_id;
+      if (xmpp?.isOnline?.(id)) continue;
+      if (!Array.isArray(member.connections)) member.connections = [];
+      const expiring = expiringOf(member);
+      let since = party.absences.get(id) ?? Date.parse(expiring?.disconnected_at);
+      if (!Number.isFinite(since)) since = startedAt - (parties.lastAlive ?? startedAt) > partyAbsenceGraceMs ? parties.lastAlive : startedAt;
+      party.absences.set(id, since);
+      if (absenceLeft(party, member) <= 0 || (accounts?.get && !accounts.get(id))) {
+        removeAbsent(party, member);
+        continue;
       }
+      if (expiring && !expiring.disconnected_at) disconnectMember(party, member, expiring);
+      scheduleExpiry(party, id, Math.min(absenceLeft(party, member), partyRestoreGraceMs));
     }
   }
   parties.changed?.();
@@ -466,7 +519,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   // its members lets the one pinged in as an invite does.
   function joinParty(res, party, accountId, joinInfo, pinged = false) {
     if (!memberOf(party, accountId)) {
-      const invited = pinged || party.invites.some((invite) => invite.sent_to === accountId);
+      const invited = pinged || lostMembers.has(expiryKey(party, accountId)) || party.invites.some((invite) => invite.sent_to === accountId);
       // The config's joinability (12.00 reads and writes OPEN, INVITE_ONLY and INVITE_AND_FORMER, 0xFFFF80088F227990 and
       // 0xFFFF80088F1F2F80): INVITE_AND_FORMER also lets in anyone who was in the party before.
       const former = party.config.joinability === "INVITE_AND_FORMER" && party.formerMembers.has(accountId);
@@ -480,6 +533,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       if (previous) removeMember(previous, memberOf(previous, accountId), "MEMBER_LEFT");
       const member = newMember(accountId, joinInfo);
       party.members.push(member);
+      lostMembers.delete(expiryKey(party, accountId));
       party.invites = party.invites.filter((invite) => invite.sent_to !== accountId);
       changed(party);
       notify(party, "MEMBER_JOINED", joinedNotice(party, member));

@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { get, post, request, startBackend, userLogin } from "./helpers.js";
 import { login } from "./xmpp-client.js";
 
@@ -331,6 +333,137 @@ test("a party survives a backend restart: its members rejoin it, and a member go
     assert.equal((await get(backend.port, `${base}/parties/${keptParty.id}`, kept.token)).body.members.length, 1);
     assert.equal((await request(backend.port, "DELETE", `${base}/parties/${keptParty.id}/members/${kept.accountId}`, kept.token)).status, 204);
     again.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+// Core-Backend #580: a member who isn't there never sends the member state 13.20's captain waits for at Play, so a party
+// doesn't keep one. A crash or a restart has a grace to come back in.
+const membersOf = async (port, party, { token }) => (await get(port, `${base}/parties/${party.id}`, token)).body.members?.map((member) => member.account_id);
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+test("a member who never comes back is taken out after the grace, with an offline_ttl of 1800 or with none (#580)", async () => {
+  const backend = await startBackend({ partyAbsenceGraceMs: 800 });
+  try {
+    for (const [names, connection, gone] of [[["LongTtlCaptain", "LongTtlGuest"], { offline_ttl: 1800 }, "MEMBER_EXPIRED"], [["NoTtlCaptain", "NoTtlGuest"], {}, "MEMBER_LEFT"]]) {
+      const { one, two, party } = await partyOfTwo(backend.port, names, connection);
+      two.client.close();
+      await wait(300);
+      assert.deepEqual(await membersOf(backend.port, party, one), [one.accountId, two.accountId]);
+      assert.equal((await notification(one.client, gone)).account_id, two.accountId);
+      assert.deepEqual(await membersOf(backend.port, party, one), [one.accountId]);
+      one.client.close();
+    }
+  } finally {
+    backend.close();
+  }
+});
+
+test("a crashed member back within the grace stays, on a build that sends no offline_ttl too (#580)", async () => {
+  const backend = await startBackend({ partyAbsenceGraceMs: 800 });
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["CrashCaptain", "CrashGuest"]);
+    two.client.close();
+    await wait(300);
+    const again = await login(backend.port, two.accountId, two.token, "V2:Fortnite:WIN::again");
+    await wait(1000);
+    assert.deepEqual(await membersOf(backend.port, party, one), [one.accountId, two.accountId]);
+    again.client.close();
+    one.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+test("a gone captain is taken out and the next captain is a member who is there (#580)", async () => {
+  const backend = await startBackend({ partyAbsenceGraceMs: 800 });
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["GoneCaptain", "GoneGuest"], { offline_ttl: 1800 });
+    const three = await player(backend.port, "GoneThird");
+    await post(backend.port, `${base}/parties/${party.id}/members/${three.accountId}/join`, three.token, { connection: { id: three.jid, meta: {}, offline_ttl: 1800 }, meta: {} });
+    one.client.close();
+    await wait(300);
+    two.client.close();
+    assert.equal((await notification(three.client, "MEMBER_NEW_CAPTAIN")).account_id, three.accountId);
+    assert.equal((await notification(three.client, "MEMBER_EXPIRED", (body) => body.account_id === two.accountId)).account_id, two.accountId);
+    assert.deepEqual(await membersOf(backend.port, party, three), [three.accountId]);
+    three.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+test("both members are kept over a restart once they are back; one who isn't is taken out soon, and may still rejoin (#580)", async () => {
+  let backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["GhostCaptain", "GhostGuest"], { offline_ttl: 1800 });
+    const old = await player(backend.port, "GhostOldBuild");
+    await post(backend.port, `${base}/parties/${party.id}/members/${old.accountId}/join`, old.token, { connection: { id: old.jid, meta: {} }, meta: {} });
+    assert.equal((await request(backend.port, "PATCH", `${base}/parties/${party.id}`, one.token, { config: { joinability: "INVITE_ONLY" } })).status, 204);
+
+    backend = await backend.restart({ partyRestoreGraceMs: 1500 });
+    const again = await login(backend.port, one.accountId, one.token);
+    const guest = await login(backend.port, two.accountId, two.token);
+    assert.equal((await notification(again.client, "MEMBER_LEFT")).account_id, old.accountId);
+    await wait(300);
+    assert.deepEqual(await membersOf(backend.port, party, one), [one.accountId, two.accountId]);
+
+    const late = await post(backend.port, `${base}/parties/${party.id}/members/${old.accountId}/join`, old.token, { connection: { id: old.jid, meta: {} }, meta: {} });
+    assert.deepEqual(late.body, { status: "JOINED", party_id: party.id });
+
+    // A kick after that stands: the restart gives nobody a way back in.
+    const join = [`${base}/parties/${party.id}/members/${two.accountId}/join`, two.token, { connection: { id: guest.jid, meta: {} }, meta: {} }];
+    assert.equal((await request(backend.port, "DELETE", `${base}/parties/${party.id}/members/${two.accountId}`, one.token)).status, 204);
+    assert.equal((await post(backend.port, ...join)).status, 403);
+    again.client.close();
+    guest.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
+test("a player back after hours finds no party with members long gone, whether the backend ran on or not (#580)", async () => {
+  let backend = await startBackend();
+  try {
+    const { one, party } = await partyOfTwo(backend.port, ["HoursCaptain", "HoursGuest"]);
+    const other = await player(backend.port, "HoursOther");
+    const second = (await post(backend.port, `${base}/parties`, other.token, createBody(other.jid, "HoursOther"))).body;
+    const current = async ({ accountId, token }) => (await get(backend.port, `${base}/user/${accountId}`, token)).body.current;
+    const file = path.join(backend.dataDir, "party", "parties.json");
+    // As the file is when the first party's members left hours before the backend stopped, and the second's was in the game.
+    backend = await backend.restart({ beforeStart() {
+      const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+      assert.ok(Date.now() - saved.alive_at < 60_000);
+      for (const entry of saved.parties) {
+        entry.absences = entry.id === party.id ? Object.fromEntries(entry.members.map((member) => [member.account_id, Date.now() - 3 * 3600_000])) : {};
+      }
+      fs.writeFileSync(file, JSON.stringify(saved));
+    } });
+    assert.deepEqual(await current(one), []);
+    assert.deepEqual((await current(other)).map(({ id }) => id), [second.id]);
+
+    // The backend itself was off for hours: nobody is still in that party.
+    backend = await backend.restart({ beforeStart() {
+      const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+      assert.equal(saved.parties.length, 1);
+      saved.alive_at -= 3 * 3600_000;
+      saved.parties[0].absences = {};
+      fs.writeFileSync(file, JSON.stringify(saved));
+    } });
+    assert.deepEqual(await current(other), []);
+
+    // The same from the file a backend before alive_at kept: its own time says when that was.
+    assert.equal((await post(backend.port, `${base}/parties`, other.token, createBody(other.jid, "HoursOther"))).status, 200);
+    backend = await backend.restart({ beforeStart() {
+      const { alive_at: _, ...saved } = JSON.parse(fs.readFileSync(file, "utf8"));
+      assert.equal(saved.parties.length, 1);
+      for (const entry of saved.parties) delete entry.absences;
+      fs.writeFileSync(file, JSON.stringify(saved));
+      const then = new Date(Date.now() - 3 * 3600_000);
+      fs.utimesSync(file, then, then);
+    } });
+    assert.deepEqual(await current(other), []);
   } finally {
     backend.close();
   }

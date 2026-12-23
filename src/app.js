@@ -235,6 +235,8 @@ export function createContext(config) {
     vivox: createVivoxService({ dataDir: config.dataDir, network, settings, config, accounts, quiet: config.requestLog === false }),
     emptyServerWaitMs: config.emptyServerWaitMs,
     presenceWaitMs: config.presenceWaitMs,
+    partyAbsenceGraceMs: config.partyAbsenceGraceMs,
+    partyRestoreGraceMs: config.partyRestoreGraceMs,
     stomp: createStompService({ tokens, quiet: config.requestLog === false }),
     xmpp: createXmppService({
       tokens,
