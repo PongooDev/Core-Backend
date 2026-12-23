@@ -16,6 +16,7 @@ import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
 import { trackChanges } from "../src/profiles/changes.js";
 import { defaultStats } from "../src/profiles/defaults.js";
+import { heroVoucher } from "../src/profiles/herovouchers.js";
 import { assignTeamPerkToLoadout, heroLoadoutsNeedSetUp } from "../src/profiles/heroloadouts.js";
 import { grant } from "../src/profiles/progress.js";
 import { settleQuestLine } from "../src/profiles/questline.js";
@@ -577,4 +578,18 @@ test("the llama offers are on CardPackStoreGameplay from 7.10, and only CardPack
   }
   assert.ok(offers("4727874", "CardPackStoreGameplay").includes("core_cardpack_bronze"));
   assert.ok(!names("4629139").includes("CardPackStoreGameplay"));
+});
+
+test("Season 8's first campaign load gives seven Hero Recruitment Vouchers, once per account; other seasons' give none and don't note it", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-vouchers-"));
+  try {
+    const store = createProfileStore(dir);
+    const held = (build, name) => inBuild(build, () => Object.values(openSession(store, name).profile("profile0").profile.items)
+      .filter(({ templateId }) => templateId.toLowerCase() === heroVoucher.toLowerCase()).reduce((sum, { quantity }) => sum + quantity, 0));
+    assert.deepEqual(["5046157", "6337466", v800, v800, "6165369", "6337466"].map((build) => held(build, "older")), [0, 0, 7, 7, 7, 7]);
+    assert.equal(held("6165369", "new"), 7);
+    assert.equal(held("13884634", "later"), 0);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });

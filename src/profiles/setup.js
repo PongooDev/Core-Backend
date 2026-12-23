@@ -16,6 +16,7 @@ import { friendCodesNeedSetUp, setUpFriendCodes } from "./friendcodes.js";
 import { ownsNode } from "./homebase.js";
 import { heroLoadoutsNeedSetUp, setUpHeroLoadouts } from "./heroloadouts.js";
 import { giveLootLlamaVoucher, lootLlamaVoucherMissing } from "./lootllamas.js";
+import { heroVouchersNeedSetUp, setUpHeroVouchers } from "./herovouchers.js";
 import { respecTokensNeedSetUp, setUpRespecTokens } from "./respec.js";
 import { setUpSkillTreeUnlocks, skillTreeUnlocksNeedSetUp } from "./skilltree.js";
 import { tidyWorldStacks } from "./items.js";
@@ -70,6 +71,7 @@ import { levelStartXp, settleLevel, switchXpScale, xpScaleNeedsSwitch } from "./
 //   voucher or llama to open (profiles/lootllamas.js): the Loot tab otherwise shows nothing and the UI stays locked.
 // - From 6.30, one Upgrades and one Research respec token, once per account (profiles/respec.js, Core's choice: nothing
 //   in the game's data grants them).
+// - On Season 8's builds, 8.00's seven Hero Recruitment Vouchers, once per account (profiles/herovouchers.js).
 // - From 8.00, the Hero Loadout's loadouts (profiles/heroloadouts.js): one to start with and those its claimed quests
 //   name, the first led by the lead hero, and the active one in selected_hero_loadout, which the Command screen shows.
 // - From 6.30, the quest reward nodes (build levels, squad slots, Transformation, Evolution...) that stand for the skill
@@ -116,7 +118,7 @@ export function needsSetUp(profile, settings = {}) {
     || xpScaleNeedsSwitch(profile)
     || collectorsNeedSetUp(profile) || expeditionsNeedSetUp(profile) || foundersNeedSetUp(profile, settings)
     || friendCodesNeedSetUp(profile) || lootLlamaVoucherMissing(profile) || purchaseHistoryNeedsMigration(profile)
-    || goldKeptNeedsNote(profile) || foundersTokensNeedSetUp(profile) || receiveMtxNeedsSetUp(profile) || founderUpgradeNeedsSetUp(profile) || respecTokensNeedSetUp(profile)
+    || goldKeptNeedsNote(profile) || foundersTokensNeedSetUp(profile) || receiveMtxNeedsSetUp(profile) || founderUpgradeNeedsSetUp(profile) || respecTokensNeedSetUp(profile) || heroVouchersNeedSetUp(profile)
     || skillTreeUnlocksNeedSetUp(profile) || heroLoadoutsNeedSetUp(profile);
 }
 
@@ -224,6 +226,8 @@ export function setUpProfile(session, profileId = "profile0") {
   giveLootLlamaVoucher(session);
   // 6.30's Upgrades and Research respec tokens, one each, once (profiles/respec.js).
   setUpRespecTokens(session);
+  // 8.00's seven Hero Recruitment Vouchers, once (profiles/herovouchers.js).
+  setUpHeroVouchers(session);
   // 6.30's quest reward unlocks for the skill tree nodes the account bought before 6.30, once (profiles/skilltree.js).
   setUpSkillTreeUnlocks(session);
   // From 8.00, the Hero Loadout's loadouts and the active one, with the lead hero as the first one's commander, once
