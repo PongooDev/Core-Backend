@@ -315,6 +315,11 @@ test("6.20 end to end: the hotfix, the code check, SetAffiliateName and a shop p
     assert.deepEqual([view.totals.vbucks, view.totals.purchases], [price, 1]);
     assert.equal(view.recent[0].buyerName, "Buyer620");
 
+    // Accept on an emptied box: the check lets it through and the creator is taken off (#349).
+    assert.equal((await call(buyer, "GET", "/affiliate/api/public/affiliates/slug/")).body.status, "ACTIVE");
+    assert.equal((await mcp(buyer, "SetAffiliateName", "common_core", { affiliateName: "" })).status, 200);
+    assert.equal(profileOf((await mcp(buyer, "QueryProfile", "common_core")).body, "common_core").stats.attributes.mtx_affiliate, "");
+
     // Disabled, the code is refused and the check is a 404; the hotfix goes.
     await post(backend.port, `/admin/api/creators/${view.id}`, undefined, { enabled: false });
     assert.equal((await call(buyer, "GET", "/affiliate/api/public/affiliates/slug/payme")).status, 404);

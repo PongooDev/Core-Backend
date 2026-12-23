@@ -221,6 +221,12 @@ export function approvedCreatorsPage(settingsValue = settingsProvider(), islands
 
 export function affiliateRoutes({ islandLinks } = {}) {
   const router = express.Router();
+  // An emptied box (#349: a player taking their creator off). The modal asks about it like any typed code and sends
+  // SetAffiliateName only for a name it is told is valid, so a 404 here left the old creator on. ACTIVE lets it send the
+  // empty name, which clears the choice. 🟡 Epic's answer to an empty slug isn't recorded.
+  router.get("/affiliate/api/public/affiliates/slug", (req, res) => {
+    res.json({ id: "", slug: "", displayName: "", avatar: "", status: "ACTIVE", verified: false });
+  });
   router.get("/affiliate/api/public/affiliates/slug/:slug", (req, res) => {
     const found = affiliateCheck(req.params.slug);
     if (!found) {
