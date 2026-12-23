@@ -29,8 +29,8 @@ const wantsEmptyServer = (search) => search?.maxCurrentPlayers === 0;
 // Gameservers on other PCs (Core-Backend #125): only this PC and the admin panel's Trusted Hosting IPs register sessions,
 // by requestAddress (the connection's own, or the one a proxy on this PC names), and another PC changes only the sessions it registered.
 const hostingIps = (settings) => settings?.get?.().allowedHostingIps ?? defaultHostingIps;
-function notHosting(res, req, what) {
-  log("Matchmaking", `Refused to ${what} for ${requestAddress(req)}: ${hostingHint(requestAddress(req))}`);
+function notHosting(res, req, what, logged = true) {
+  if (logged) log("Matchmaking", `Refused to ${what} for ${requestAddress(req)}: ${hostingHint(requestAddress(req))}`);
   sendError(res, 403, "errors.com.epicgames.common.missing_permission",
     `This IP address can't ${what}: add it to the admin panel's Trusted Hosting IPs to host from it`);
 }
@@ -188,9 +188,21 @@ export function sessionRoutes({ tokens, sessions, matchmaker, network, settings,
     router.post(`${base}/:sessionId/${action}`, auth, withSession((session, req, res) => res.status(204).end()));
   }
 
-  // The client (for itself) and the server (for each joining player) fetch the same key.
+  // The client (for itself) and the server (for each joining player) fetch the same key. Whoever has one counts as on
+  // the session (sessions.js sessionMembers), so nobody else asks for a player's. An id in capitals or with dashes is
+  // the same account's. A refusal is logged once for an account and session, however often its game asks again.
+  const keyRefusals = new WeakMap();
   router.get("/fortnite/api/game/v2/matchmaking/account/:accountId/session/:sessionId", auth, withSession((session, req, res) => {
-    res.json({ accountId: req.params.accountId, sessionId: session.id, key: sessions.key(session.id, req.params.accountId) });
+    const plain = req.params.accountId.replaceAll("-", "").toLowerCase();
+    const accountId = /^[0-9a-f]{32}$/.test(plain) ? plain : req.params.accountId;
+    if (req.session.accountId !== accountId && !managesSession(session, req, hostingIps(settings))) {
+      const refused = keyRefusals.get(session) ?? new Set();
+      keyRefusals.set(session, refused);
+      const first = !refused.has(req.session.accountId);
+      refused.add(req.session.accountId);
+      return notHosting(res, req, `fetch another player's key for session ${session.id} (build ${currentBuild() ?? "unknown"})`, first);
+    }
+    res.json({ accountId: req.params.accountId, sessionId: session.id, key: sessions.key(session.id, accountId) });
   }));
 
   // Core's: the launcher reads which servers are busy (owner = the server slot's account, players, game mode). A launcher

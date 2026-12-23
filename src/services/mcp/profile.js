@@ -127,7 +127,7 @@ function runCommand(commands, context, {
       return sendError(res, 400, "errors.com.epicgames.modules.profiles.invalid_profile_id", `Unknown profile ${profileId}`);
     }
 
-    const command = commands[req.params.command];
+    const command = Object.hasOwn(commands, req.params.command) ? commands[req.params.command] : undefined;
     if (!command) {
       recordUnknown(dataDir, req, "mcp");
       return sendError(res, 400, "errors.com.epicgames.fortnite.operation_not_found", `Unknown command ${req.params.command}`);

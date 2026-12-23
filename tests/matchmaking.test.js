@@ -102,6 +102,16 @@ test("client and server get the same encryption key for a player, and sessions c
     assert.deepEqual(Object.keys(forClient.body), ["accountId", "sessionId", "key"]);
     assert.equal(Buffer.from(forClient.body.key, "base64").length, 32);
     assert.equal((await get(backend.port, keyPath, server)).body.key, forClient.body.key);
+    // Another player's isn't given to a player from elsewhere.
+    const other = await userLogin(backend.port, "CoreOther");
+    const elsewhere = (path) => send({ host: "127.0.0.1", port: backend.port, path, headers: { Authorization: `bearer ${other.token}`, "X-Forwarded-For": "203.0.113.7" } });
+    assert.equal((await elsewhere(keyPath)).status, 403);
+    assert.equal((await elsewhere(keyPath.replace(accountId, other.accountId))).status, 200);
+    // An id in capitals or with dashes is the same account's, with the same key.
+    const dashed = other.accountId.toUpperCase().replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+    const own = await elsewhere(keyPath.replace(accountId, dashed));
+    assert.equal(own.status, 200);
+    assert.equal(own.body.key, (await get(backend.port, keyPath.replace(accountId, other.accountId), server)).body.key);
     assert.equal((await get(backend.port, `/fortnite/api/game/v2/matchmaking/account/${accountId}/session/${"0".repeat(32)}`, token)).status, 404);
 
     assert.equal((await post(backend.port, `${base}/${session.id}/heartbeat`, server, {})).status, 204);
