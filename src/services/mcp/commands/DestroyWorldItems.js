@@ -1,4 +1,5 @@
 import { McpError } from "../../../errors.js";
+import { releaseBackpackOverflow } from "../../../profiles/vault.js";
 import { unslot } from "./DisassembleWorldItems.js";
 
 // DestroyWorldItems {itemIds: [string]}, from 1.10 (UFortMcpProfileWorld::DestroyWorldItems, TArray<FString> ItemIds;
@@ -19,7 +20,7 @@ function findItemId(profile, itemId) {
   return Object.keys(profile.items).find((id) => guidKey(id) === wanted);
 }
 
-export function destroyWorldItems({ req, tracker, profileId }) {
+export function destroyWorldItems({ req, session, tracker, profileId }) {
   if (!/^(theater|outpost)\d+$/.test(profileId)) {
     throw new McpError("errors.com.epicgames.modules.profiles.invalid_command", "DestroyWorldItems is a theater or outpost profile command");
   }
@@ -33,5 +34,7 @@ export function destroyWorldItems({ req, tracker, profileId }) {
     destroying.add(itemId);
   }
   for (const itemId of destroying) tracker.removeItem(itemId);
-  if (profileId.startsWith("theater")) unslot(tracker, [...destroying]);
+  if (!profileId.startsWith("theater")) return;
+  unslot(tracker, [...destroying]);
+  releaseBackpackOverflow(tracker, session.profile("profile0").profile);
 }

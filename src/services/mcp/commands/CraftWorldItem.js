@@ -4,7 +4,7 @@ import { getItem } from "../../../gamedata/items.js";
 import { upgradeData } from "../../../gamedata/upgrades.js";
 import { activeAlterations } from "../../../profiles/alterations.js";
 import { hasUnlocked } from "../../../profiles/unlocks.js";
-import { settleBackpack, worldStackCap } from "../../../profiles/vault.js";
+import { releaseBackpackOverflow, settleBackpack, worldStackCap } from "../../../profiles/vault.js";
 import { unslot } from "./DisassembleWorldItems.js";
 
 // CraftWorldItem {targetSchematicItemId, numTimesToCraft}, from 1.11 (UFortMcpProfileWorld::CraftWorldItem, FString
@@ -176,4 +176,5 @@ export function craftWorldItem({ req, session, tracker, profileId }) {
   const version = lower ? { ...schematic, templateId: lower,
     attributes: { ...(schematic.attributes ?? {}), level: Math.min(schematic.attributes?.level ?? 1, getItem(lower).maxLevel ?? Infinity) } } : undefined;
   craft(session, tracker, schematicId, times, 0, version);
+  releaseBackpackOverflow(tracker, account);
 }

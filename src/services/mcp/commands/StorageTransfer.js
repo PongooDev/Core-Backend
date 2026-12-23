@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { McpError } from "../../../errors.js";
 import { getItem } from "../../../gamedata/items.js";
-import { backpackState, storageState, worldStackCap } from "../../../profiles/vault.js";
+import { backpackState, releaseBackpackOverflow, storageState, worldStackCap } from "../../../profiles/vault.js";
 import { unslot } from "./DisassembleWorldItems.js";
 
 // StorageTransfer {theaterToOutpostItems, outpostToTheaterItems: [{itemId, quantity}]}, from 1.11
@@ -133,4 +133,5 @@ export function storageTransfer({ req, session, profileId }) {
   if ((backpack.count > backpack.limit && backpack.count > backpackBefore.count) || (backpack.stacks > worldStackCap && backpack.stacks > backpackBefore.stacks)) {
     throw new McpError("errors.com.epicgames.fortnite.inventory_full", `The backpack holds ${backpack.limit}, the transfer would make ${backpack.count}`);
   }
+  releaseBackpackOverflow(theater, account);
 }

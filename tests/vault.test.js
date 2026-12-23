@@ -82,7 +82,15 @@ test("world items granted past the backpack's limit go to its overflow, and noth
     assert.deepEqual(shotguns.slice(-5).map((item) => item.attributes.inventory_overflow_date), [true, true, true, true, true]);
     assert.equal(shotguns.at(-6).attributes.inventory_overflow_date, undefined);
 
-    const stacks = Object.keys(theater).length;
+    // Two thrown away: the first two in overflow take the room.
+    const guns = Object.entries(theater).filter(([, item]) => item.templateId === "Weapon:wid_shotgun_standard_uc_ore_t01").map(([itemId]) => itemId);
+    assert.equal((await client(backend, player, "DestroyWorldItems", "theater0", { itemIds: guns.slice(0, 2) })).status, 200);
+    const left = (await client(backend, player, "QueryProfile", "theater0")).body.profileChanges[0].profile.items;
+    assert.deepEqual(guns.slice(-5).map((itemId) => Boolean(left[itemId].attributes.inventory_overflow_date)), [false, false, true, true, true]);
+    details = (await admin(backend, `/accounts/${player.accountId}`)).body;
+    assert.equal(details.backpack.count, 50);
+
+    const stacks = Object.keys(left).length;
     const refused = await admin(backend, `/accounts/${player.accountId}/grant`, { templateId: "Ingredient:ingredient_ore_copper", quantity: 99 * (513 - stacks) });
     assert.equal(refused.status, 400);
     assert.match(refused.body.errorMessage, /at most 512/);

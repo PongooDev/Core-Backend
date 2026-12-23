@@ -2,6 +2,7 @@ import { McpError } from "../../../errors.js";
 import { getItem } from "../../../gamedata/items.js";
 import { upgradeData } from "../../../gamedata/upgrades.js";
 import { grantItem } from "../../../profiles/items.js";
+import { releaseBackpackOverflow } from "../../../profiles/vault.js";
 
 // DisassembleWorldItems {targetItemIdAndQuantityPairs: [{itemId, quantity}]}, from 1.11
 // (UFortMcpProfileWorld::DisassembleWorldItems): the Save the World backpack's recycle takes the quantities of its
@@ -93,4 +94,5 @@ export function disassembleWorldItems({ req, session, tracker, profileId }) {
   }
   unslot(tracker, emptied);
   for (const [templateId, quantity] of given) grantItem(session, templateId, quantity);
+  releaseBackpackOverflow(tracker, session.profile("profile0").profile);
 }

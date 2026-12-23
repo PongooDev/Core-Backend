@@ -104,3 +104,16 @@ export function settleBackpack(theaterTracker, profile0, newItemIds) {
     count--;
   }
 }
+
+// Once backpack items are gone, the ones in overflow take the room, the first in the profile first (🟡 as the vault's, and as
+// CoreV2's AFortInventory::SettleBackpackOverflow does in a zone).
+export function releaseBackpackOverflow(theaterTracker, profile0) {
+  const { profile } = theaterTracker;
+  let { count, limit } = backpackState(profile, profile0);
+  for (const [itemId, item] of Object.entries(profile.items)) {
+    if (count >= limit) break;
+    if (!isLimited(item) || !inOverflow(item)) continue;
+    theaterTracker.removeItemAttribute(itemId, "inventory_overflow_date");
+    count++;
+  }
+}
