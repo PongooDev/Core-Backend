@@ -23,8 +23,12 @@ const playlists = [2, 10, 9];
 // (br_lastmodified_*, Unix seconds; "Never" when missing): when the playlist was last recorded. A playlist never played
 // has none, so the screen says "Never", as Epic's stats service had nothing to send for it (#52's "now" dates from before
 // Core recorded any stats). A window other than alltime keeps no time of its own: its playlists take the career's.
-export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
+export function statsRoutes({ tokens, stats, accounts, settings, profiles, privacy }) {
   const router = express.Router();
+  // Whether an account is on the public boards: not one whose player turned them off in the game's settings
+  // (optOutOfPublicLeaderboards, services/fortnite/privacy.js). A group board asked for by its accounts (the player's friends)
+  // still ranks them: 🟡 only the setting's name says which boards it is about.
+  const isPublic = (accountId) => !privacy.optedOutOfLeaderboards(accountId);
 
   router.get("/fortnite/api/stats/accountId/:accountId/bulk/window/:window", requireAuth(tokens), (req, res) => {
     const { window } = req.params;
@@ -61,7 +65,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
     const playlist = String(req.query.playlist ?? "");
     const playlistId = /_p(\d+)$/.exec(playlist)?.[1];
     const season = seasonNumber();
-    const others = playlistId ? playedIn(playlistId, season).filter((id) => id !== accountId) : [];
+    const others = playlistId ? playedIn(playlistId, season).filter((id) => id !== accountId && isPublic(id)) : [];
     const matches = (id) => stats.stat(id, playlistId, "matchesplayed", "alltime", new Date(), season);
     others.sort((a, b) => matches(b) - matches(a));
     const expiresAt = windowEnd("weekly").toISOString();
@@ -82,13 +86,13 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
     if (!windows.includes(window)) return res.json({ statName, statWindow: window, entries: [] });
     const season = seasonNumber();
     const asked = Array.isArray(req.body) ? req.body : Array.isArray(req.body?.accountIds) ? req.body.accountIds : [];
-    const group = asked.length ? asked : [req.session.accountId, ...(playlistId ? playedIn(playlistId, season) : [])];
+    const group = asked.length ? asked : [req.session.accountId, ...(playlistId ? playedIn(playlistId, season).filter(isPublic) : [])];
     const ids = type === "group"
       ? [...new Set(group.filter((id) => typeof id === "string" && accounts.get(id)))]
       : accounts.list().map(({ id }) => id);
     const now = new Date();
     let entries = stat ? ids.map((accountId) => ({ accountId, value: stats.stat(accountId, playlistId, stat, window, now, season) })) : [];
-    if (type !== "group") entries = entries.filter(({ value }) => value > 0);
+    if (type !== "group") entries = entries.filter(({ accountId, value }) => value > 0 && isPublic(accountId));
     entries.sort((a, b) => b.value - a.value || a.accountId.localeCompare(b.accountId));
     entries.forEach((entry, index) => { entry.rank = index + 1; });
     if (type !== "group") {
@@ -221,7 +225,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles }) {
     const order = isTimeStat(leaderboardName) ? -1 : 1;
     const entries = accounts.list()
       .map(({ id }) => ({ account: id, value: statsV2(id, [leaderboardName])[leaderboardName] ?? 0 }))
-      .filter(({ value }) => value > 0)
+      .filter(({ account, value }) => value > 0 && isPublic(account))
       .sort((a, b) => order * (b.value - a.value) || a.account.localeCompare(b.account))
       .slice(0, maxSize);
     res.json({ entries, maxSize });

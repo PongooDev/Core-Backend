@@ -2,6 +2,7 @@ import express from "express";
 import compression from "compression";
 import { createAccountStore } from "./accounts/store.js";
 import { createBanStore } from "./accounts/bans.js";
+import { createPrivacyStore } from "./accounts/privacy.js";
 import { createExchangeCodeStore } from "./accounts/exchange-codes.js";
 import { createResetTokenStore } from "./accounts/reset-tokens.js";
 import { createSettingsStore } from "./settings/store.js";
@@ -160,6 +161,7 @@ export function createContext(config) {
   const arena = createArenaStore(config.dataDir);
   configureArena(() => arena);
   const stats = createStatsStore(config.dataDir);
+  const privacy = createPrivacyStore(config.dataDir);
   // The party service's parties, kept through a restart (services/party/parties.js).
   const parties = createPartyStore(config.dataDir);
   const reports = createReportStore(config.dataDir);
@@ -207,6 +209,7 @@ export function createContext(config) {
     arena,
     tournamentEntries: createTournamentEntries({ tournaments, captainOf }),
     stats,
+    privacy,
     profiles,
     mailbox: createMailbox(),
     locks: createProfileLocks(),
