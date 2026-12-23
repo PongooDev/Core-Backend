@@ -4403,6 +4403,16 @@
   },
   "cannyvalleyquest_outpost_l2": {
     "expandsStormShield": true,
+    "hiddenRewards": [
+      {
+        "quantity": 1,
+        "templateId": "Quest:cannyvalley_reactive_periscopes"
+      },
+      {
+        "quantity": 1,
+        "templateId": "Quest:cannyvalley_hidden_enablegunslinger"
+      }
+    ],
     "objectives": [
       {
         "count": 1,
@@ -4412,6 +4422,10 @@
       }
     ],
     "rewards": [
+      {
+        "quantity": 100,
+        "templateId": "Currency:mtxgiveaway"
+      },
       {
         "quantity": 1,
         "templateId": "HomebaseNode:questreward_cannyvalley_squad_ssd2"

@@ -13,6 +13,7 @@ import { activeEventFlags, configureEvents, fortnitemares2018, fortnitemaresPhas
 import { defaultReplacements, hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaCosmetics, athenaLootTables, athenaSeason } from "../src/gamedata/athena.js";
+import { getQuest } from "../src/gamedata/quests.js";
 import { getItem } from "../src/gamedata/items.js";
 import { buildGameData, dataBuild } from "../src/gamedata/read.js";
 import { botModeIds, botModeOf } from "../src/matchmaking/botmodes.js";
@@ -375,4 +376,13 @@ test("a 6.30 player matchmakes into Food Fight and Wild West Squads and reaches 
     for (const client of clients) client.close();
     backend.close();
   }
+});
+
+// 6.30's own extraction had CannyValleyQuest_Outpost_L2 without the quests it hands out, which 6.22's and 6.31's both have, so
+// Canny Valley's story stopped at its second Storm Shield Defense.
+test("6.30's second Canny Valley Storm Shield Defense leads on to the periscopes and High Noon, as 6.22's and 6.31's", () => {
+  const given = (build) => inBuild(build, () => getQuest("cannyvalleyquest_outpost_l2")).hiddenRewards.map(({ templateId }) => templateId);
+  assert.deepEqual(given("4573096"), ["Quest:cannyvalley_reactive_periscopes", "Quest:cannyvalley_hidden_enablegunslinger"]);
+  assert.deepEqual(given("4573096"), given("4543176"));
+  assert.deepEqual(given("4573096"), given("4573279"));
 });
