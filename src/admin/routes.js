@@ -55,7 +55,7 @@ import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
 import { battleRoyaleBuilds, battleRoyaleSeasons, buildVersions, certBuild, seasonName, seasonVersions, versionOf } from "../builds/detect.js";
 import { contentUpdateStates, defaultContentUpdates } from "../events/contentupdates.js";
 import { bundleLimits, cosmeticRarity, cosmeticType, customShopBundles, customShopCosmetics, customShopItemId, dynamicBundleBuild, epicBundles, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, specialStorefront, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
-import { activeEventFlags, fortnitemares, mutantStorms } from "../events/events.js";
+import { activeEventFlags, fortnitemares, mutantStorms, withEventsHeld } from "../events/events.js";
 import { season4FlagsStatus } from "../events/oddities.js";
 import { tomatoRiftStates } from "../events/tomatorift.js";
 import { cubeStates } from "../events/cube.js";
@@ -457,9 +457,11 @@ export function adminRoutes(context) {
   }
 
   // Runs a change on an account's profiles and answers with its new details. A player in the game gets the change as
-  // MCP profile notifications on STOMP, as with the gameserver's commands (services/mcp/profile.js).
+  // MCP profile notifications on STOMP, as with the gameserver's commands (services/mcp/profile.js). The events are read
+  // once for it, as for a game request (events/events.js holdEvents): each quest given asks which events are over, up to
+  // 20 s a quest on 13.20. No handler changes the events' settings.
   function change(handler) {
-    return (req, res) => {
+    return (req, res) => withEventsHeld(() => {
       const account = accounts.get(req.params.accountId);
       if (!account) return notFound(res, req.originalUrl);
       const session = openSession(profiles, account.id);
@@ -468,7 +470,7 @@ export function adminRoutes(context) {
       session.commit();
       notifyProfiles(context, session);
       res.json({ ...details(account), ...(result && typeof result === "object" ? result : {}) });
-    };
+    });
   }
 
   function kick(account) {
