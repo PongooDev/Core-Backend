@@ -420,3 +420,35 @@ test("a player's damaged friends.json leaves their friends' summary, the user se
     backend.close();
   }
 });
+
+test("a deleted account leaves its friends' lists, one deleted before that was done too", async () => {
+  let backend = await startBackend();
+  try {
+    const [one, two] = await players(backend.port);
+    const three = await userLogin(backend.port, "FriendThree");
+    for (const friend of [two, three]) {
+      assert.equal((await post(backend.port, friendsUrl(one.accountId, friend.accountId), one.token)).status, 204);
+      assert.equal((await post(backend.port, friendsUrl(friend.accountId, one.accountId), friend.token)).status, 204);
+      for (const status of ["PENDING", "ACCEPTED"]) assert.equal((await notification(one.client, "Friend")).status, status);
+    }
+    const listed = async () => [(await get(backend.port, `${friendsUrl(one.accountId)}?includePending=true`, one.token)).body,
+      (await get(backend.port, `/friends/api/v1/${one.accountId}/summary`, one.token)).body.friends].map((list) => list.map(({ accountId }) => accountId));
+    assert.deepEqual(await listed(), [[two.accountId, three.accountId], [two.accountId, three.accountId]]);
+
+    assert.equal((await post(backend.port, `/admin/api/accounts/${two.accountId}/delete`, undefined, { confirm: "FriendTwo" })).status, 200);
+    assert.deepEqual(await listed(), [[three.accountId], [three.accountId]]);
+    assert.deepEqual(await notification(one.client, "FriendRemoval"), { accountId: two.accountId, reason: "DELETED" });
+    assert.equal((await one.client.next((stanza) => stanza.name === "presence" && stanza.attrs.type === "unavailable")).attrs.from, two.jid);
+    const saved = () => Object.keys(JSON.parse(fs.readFileSync(path.join(backend.dataDir, "accounts", one.accountId, "friends.json"), "utf8")).friends);
+    assert.deepEqual(saved(), [three.accountId]);
+    one.client.close();
+    two.client.close();
+
+    // Deleted by an older version: still in the friend's file.
+    backend = await backend.restart({ beforeStart: () => fs.rmSync(path.join(backend.dataDir, "accounts", three.accountId), { recursive: true }) });
+    assert.deepEqual(saved(), [three.accountId]);
+    assert.deepEqual(await listed(), [[], []]);
+  } finally {
+    backend.close();
+  }
+});

@@ -1375,8 +1375,12 @@ export function adminRoutes(context) {
     const account = accounts.get(req.params.accountId);
     if (!account) return notFound(res, req.originalUrl);
     if (req.body?.confirm !== account.displayName) return invalid(res, `Type the account name (${account.displayName}) to confirm`);
+    // Its friends see it go offline while its connections are still there: once closed, they have no friends to tell.
+    for (const friend of context.friends?.accepted(account.id) ?? []) xmpp?.contactsChanged(account.id, friend, false);
     kick(account);
+    const listedBy = context.friends?.forget(account.id) ?? [];
     accounts.remove(account);
+    for (const friend of listedBy) xmpp?.notify(friend, "com.epicgames.friends.core.apiobjects.FriendRemoval", { accountId: account.id, reason: "DELETED" });
     res.json({ deleted: account.id });
   });
 

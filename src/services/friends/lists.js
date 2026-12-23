@@ -34,6 +34,11 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
   // Value of type 'Null' used as a 'String'" once for each friend as the list came in (#398, #403).
   const friendJson = ({ accountId, status, direction, created }) => ({ accountId, status, direction, created, favorite: false });
 
+  // The friends, requests and blocks of accounts that still exist. Before an account's deletion took it off its friends' lists
+  // (friends/store.js forget) it stayed there, and no request about it could take it off (findOther).
+  const listed = (owner) => friends.list(owner).filter(({ accountId }) => accounts.get(accountId));
+  const listedBlocks = (owner) => friends.blocked(owner).filter((id) => accounts.get(id));
+
   // Tells both accounts how things stand between them now. `before` is a's entry for b before the change.
   function announce(a, b, before) {
     const reason = before?.status === "PENDING" ? "REJECTED" : "DELETED";
@@ -48,7 +53,7 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
   }
 
   router.get(`${base}/friends/:accountId`, requireAuth(tokens), requireOwnAccount, (req, res) => {
-    const all = friends.list(req.params.accountId);
+    const all = listed(req.params.accountId);
     const shown = req.query.includePending === "true" ? all : all.filter((entry) => entry.status === "ACCEPTED");
     res.json(shown.map(friendJson));
   });
@@ -98,7 +103,7 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
   });
 
   router.get(`${base}/blocklist/:accountId`, requireAuth(tokens), requireOwnAccount, (req, res) => {
-    res.json({ blockedUsers: friends.blocked(req.params.accountId) });
+    res.json({ blockedUsers: listedBlocks(req.params.accountId) });
   });
 
   router.post([`${base}/blocklist/:accountId/:blockId`, `${v1}/:accountId/blocklist/:blockId`], requireAuth(tokens), requireOwnAccount, findOther("blockId"), (req, res) => {
@@ -150,10 +155,10 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
   const friendSummary = (owner, { accountId, created, alias }) => ({ accountId, groups: [], mutual: mutualFriends(owner, accountId),
     alias: alias ?? "", note: "", favorite: false, created });
   const petitionSummary = (owner, { accountId, created }) => ({ accountId, mutual: mutualFriends(owner, accountId), favorite: false, created });
-  const friendsOf = (owner) => friends.list(owner).filter(({ status }) => status === "ACCEPTED").map((entry) => friendSummary(owner, entry));
-  const petitionsOf = (owner, wanted) => friends.list(owner).filter(({ status, direction }) => status === "PENDING" && direction === wanted)
+  const friendsOf = (owner) => listed(owner).filter(({ status }) => status === "ACCEPTED").map((entry) => friendSummary(owner, entry));
+  const petitionsOf = (owner, wanted) => listed(owner).filter(({ status, direction }) => status === "PENDING" && direction === wanted)
     .map((entry) => petitionSummary(owner, entry));
-  const blocklistOf = (owner) => friends.blocked(owner).map((accountId) => ({ accountId }));
+  const blocklistOf = (owner) => listedBlocks(owner).map((accountId) => ({ accountId }));
 
   router.get(`${v1}/:accountId/summary`, requireAuth(tokens), requireOwnAccount, (req, res) => {
     const me = req.params.accountId;

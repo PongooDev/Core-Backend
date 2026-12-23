@@ -106,6 +106,18 @@ export function createFriendStore(dataDir) {
       return entry ?? null;
     },
 
+    // A deleted account leaves the lists of its friends (and of those with a request between them), whose ids are returned.
+    // Its own file goes with the account.
+    forget(id) {
+      const others = Object.keys(load(id).friends).filter((other) => load(other).friends[id]);
+      for (const other of others) {
+        delete load(other).friends[id];
+        save(other);
+      }
+      cache.delete(id);
+      return others;
+    },
+
     // Blocking also ends any friendship or request between the two.
     block(owner, other) {
       const entry = load(owner).friends[other] ?? null;
