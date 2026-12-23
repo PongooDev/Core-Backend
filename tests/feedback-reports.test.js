@@ -542,7 +542,7 @@ test("the game's own log upload (UFortMcpUtils::SubmitLogs, PUT log-snapshot) is
   }
 });
 
-test("a player's oldest attachments make room for their newest, and past everyone's room a report is kept without its own", () => {
+test("a player's oldest attachments make room for their newest, and past everyone's room a report is kept without its own", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-reports-room-"));
   try {
     const limits = { accountBytes: 100, totalBytes: 160, accountReports: 3 };
@@ -550,23 +550,25 @@ test("a player's oldest attachments make room for their newest, and past everyon
     let reports = createReportStore(dataDir, limits);
     const has = ({ id }) => reports.attachmentPath(id, "client.log") !== null;
     const add = (accountId, size) => reports.add({ accountId, subject: "Bug", body: "text" }, size ? file(size) : []);
-    const other = add("other", 40);
-    const first = add("one", 60);
+    const other = await add("other", 40);
+    const first = await add("one", 60);
     // Read back after a restart, the older reports still count.
     reports = createReportStore(dataDir, limits);
-    const second = add("one", 60);
+    // Two at once: the second waits for the first one's reading too.
+    const [second, nobodys] = await Promise.all([add("one", 60), add(undefined, 0)]);
+    assert.equal(reports.delete(nobodys.id), true);
     assert.deepEqual([has(other), has(first), has(second)], [true, false, true]);
     assert.deepEqual([reports.get(first.id).body, reports.get(first.id).attachments], ["text", []]);
     // Another player's are never taken for it: with no room left the new one's text is kept alone.
-    const third = add("third", 80);
+    const third = await add("third", 80);
     assert.deepEqual([has(third), reports.get(third.id).body, has(other), has(second)], [false, "text", true, true]);
-    assert.equal(has(add("one", 101)), false);
+    assert.equal(has(await add("one", 101)), false);
     // So many reports of one player, the oldest out.
-    const last = add("one", 0);
+    const last = await add("one", 0);
     assert.deepEqual([reports.get(first.id), Boolean(reports.get(second.id)), Boolean(reports.get(last.id)), Boolean(reports.get(other.id))], [null, true, true, true]);
     // One the admin deleted leaves its room.
     assert.equal(reports.delete(second.id), true);
-    assert.equal(has(add("third", 80)), true);
+    assert.equal(has(await add("third", 80)), true);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
   }

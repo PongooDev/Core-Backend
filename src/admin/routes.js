@@ -3461,8 +3461,8 @@ export function adminRoutes(context) {
   }
 
   // Player feedback and bug reports
-  router.get("/admin/api/reports", (req, res) => {
-    const list = (reports?.list?.() ?? []).map(resolveReportedPlayer);
+  router.get("/admin/api/reports", async (req, res) => {
+    const list = (await reports?.list?.() ?? []).map(resolveReportedPlayer);
     res.json(list);
   });
 

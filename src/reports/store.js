@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
 import { log } from "../log.js";
+import { inSlices } from "../slices.js";
 
 const REPORT_ID_PATTERN = /^\d+_[0-9a-f]{8}$/;
 
@@ -16,22 +17,25 @@ export function createReportStore(dataDir, limits = {}) {
   const dir = dataDir && path.join(dataDir, "reports");
   if (dir && !fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
 
-  // report id -> { accountId, bytes } of its attachments, the oldest first; read once, when the first report comes.
+  // report id -> { accountId, bytes } of its attachments, the oldest first; read once, in slices (slices.js), when the
+  // first report comes: the reports that come meanwhile wait for it, and one deleted meanwhile leaves it too.
   let kept = null;
+  let reading = null;
   function keptReports() {
-    if (kept) return kept;
+    if (reading) return reading;
     kept = new Map();
-    for (const id of fs.readdirSync(dir).filter((name) => REPORT_ID_PATTERN.test(name)).sort()) {
+    reading = inSlices(fs.readdirSync(dir).filter((name) => REPORT_ID_PATTERN.test(name)).sort(), (id) => {
       const report = store.get(id);
       if (report) kept.set(id, { accountId: report.accountId, bytes: (report.attachments ?? []).reduce((sum, { size }) => sum + (Number(size) || 0), 0) });
-    }
-    return kept;
+    });
+    reading.catch(() => { reading = null; });
+    return reading;
   }
   const bytesOf = (reports) => reports.reduce((sum, [, { bytes }]) => sum + bytes, 0);
 
   // Room for a report with bytes of attachments; false when it is to be kept without them.
   function makeRoom(accountId, bytes) {
-    const own = [...keptReports()].filter(([, report]) => report.accountId === accountId);
+    const own = [...kept].filter(([, report]) => report.accountId === accountId);
     while (own.length >= accountReports) store.delete(own.shift()[0]);
     if (!bytes) return true;
     const others = bytesOf([...kept]) - bytesOf(own);
@@ -63,7 +67,8 @@ export function createReportStore(dataDir, limits = {}) {
   }
 
   const store = {
-    add(fields, attachments = []) {
+    async add(fields, attachments = []) {
+      if (dir) await keptReports();
       const accountId = fields.accountId ? String(fields.accountId) : undefined;
       if (dir && !makeRoom(accountId, attachments.reduce((sum, att) => sum + (att?.name && att.buffer ? att.buffer.length : 0), 0))) attachments = [];
       const id = `${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
@@ -137,14 +142,14 @@ export function createReportStore(dataDir, limits = {}) {
       return report;
     },
 
-    list() {
+    async list() {
       if (!dir || !fs.existsSync(dir)) return [];
       const list = [];
-      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-        if (!entry.isDirectory()) continue;
-        if (!REPORT_ID_PATTERN.test(entry.name)) continue;
+      await inSlices(fs.readdirSync(dir, { withFileTypes: true }), (entry) => {
+        if (!entry.isDirectory()) return;
+        if (!REPORT_ID_PATTERN.test(entry.name)) return;
         const reportFile = path.join(dir, entry.name, "report.json");
-        if (!fs.existsSync(reportFile)) continue;
+        if (!fs.existsSync(reportFile)) return;
         try {
           const report = readJson(reportFile);
           list.push({
@@ -168,7 +173,7 @@ export function createReportStore(dataDir, limits = {}) {
         } catch {
           // Ignore corrupted files
         }
-      }
+      });
       list.sort((a, b) => String(b.time).localeCompare(String(a.time)));
       return list;
     },

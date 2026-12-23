@@ -133,7 +133,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
       }
 
       if (reports?.add) {
-        reports.add({
+        await reports.add({
           kind: req.params.kind,
           feedbackType: fields.feedbacktype,
           subject,
@@ -194,7 +194,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
     const file = reportText(req.params.file, 128) ?? "";
     if (buffer.length && reports?.add) {
       const account = accountId && accounts?.get ? accounts.get(accountId) : null;
-      reports.add({
+      await reports.add({
         kind: "log-snapshot",
         subject: file,
         accountId,
@@ -218,7 +218,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
   // errors: an offender that is no account answers account_not_found, a report of oneself validation_failed.
   // 6.00 (0x...1DF8D5C8) and 7.40 (0x...E469CCB8) have ReportPlayerToxicityUrl and `offenderAccountId too; their ini
   // values and bodies weren't read, so the route is matched by its path for every build and takes whichever fields come.
-  router.post("/fortnite/api/game/v2/toxicity/account/:accountId/report/:offenderAccountId", requireAuth(tokens), requireOwnAccount, (req, res) => {
+  router.post("/fortnite/api/game/v2/toxicity/account/:accountId/report/:offenderAccountId", requireAuth(tokens), requireOwnAccount, async (req, res) => {
     const { accountId, offenderAccountId } = req.params;
     const reporter = accounts?.get?.(accountId);
     const offender = /^[0-9a-zA-Z_-]{1,64}$/.test(offenderAccountId) ? accounts?.get?.(offenderAccountId) : null;
@@ -241,7 +241,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
     const text = (name, max = 128, multiline = false) => reportText(sent.get(name.toLowerCase()), max, multiline);
     const build = currentBuild();
 
-    reports?.add?.({
+    await reports?.add?.({
       kind: "toxicity",
       feedbackType: "Player",
       subject: `Player: ${offender.displayName}`,
