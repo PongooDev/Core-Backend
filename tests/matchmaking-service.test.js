@@ -1203,6 +1203,36 @@ test("with late joining on, a match in its warmup takes the parties that queue a
   }
 });
 
+test("a player who queues again goes back to their match during its warmup, and to a new one once its bus has left", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 200 });
+  const connections = [];
+  try {
+    const token = await dedicatedServerToken(backend.port);
+    const first = await regionServer(backend, "CoreServer1", "NA");
+    connections.push(first.connection);
+    const player = await userLogin(backend.port, "QueuesAgain");
+    connections.push(await queueParty(backend, player));
+    const assign = await nextOf(first.connection, "AssignMatch");
+    first.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    assert.equal(await first.connection.next(), null);
+    const second = await regionServer(backend, "CoreServer2", "NA");
+    connections.push(second.connection);
+
+    // The join failed while the match is in its warmup: the server still has their place.
+    await reportWarmup(backend, token, { phase: "Warmup", accountIds: [player.accountId], secondsLeft: 60 });
+    const again = await queueParty(backend, player);
+    connections.push(again);
+    assert.equal((await nextOf(again, "Play")).payload.sessionId, first.session.id);
+
+    await reportWarmup(backend, token, { phase: "Aircraft", accountIds: [player.accountId], secondsLeft: 0 });
+    connections.push(await queueParty(backend, player));
+    assert.deepEqual((await nextOf(second.connection, "AssignMatch")).payload.teams, [[[player.accountId]]]);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
 test("a party sent to a match in its warmup is queued first, which its client needs to take the assignment, then finds and joins the session (#122)", async () => {
   const backend = await startBackend({ matchmakingGatherMs: 200, lateJoin: true });
   const connections = [];

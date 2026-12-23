@@ -55,6 +55,9 @@ const maxAccountIds = 200;
 
 const maxBotNames = 256;
 
+// EAthenaGamePhase after the warmup: the match takes nobody more.
+const startedPhases = ["Aircraft", "SafeZones", "EndGame"];
+
 // The reported bot names a registered account has as its display name (CoreV2 #446).
 export function takenBotNames(accounts, names) {
   if (!Array.isArray(names)) return undefined;
@@ -75,7 +78,8 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
     const secondsLeft = Number(req.body?.secondsLeft);
     const lateJoin = current.lateJoin === true;
     const open = lateJoin && req.body?.phase === "Warmup" && Number.isFinite(secondsLeft) && secondsLeft > 0;
-    const match = accountIds.length ? matchmaker.warmup({ accountIds, open, secondsLeft }) : null;
+    const started = startedPhases.includes(req.body?.phase);
+    const match = accountIds.length ? matchmaker.warmup({ accountIds, open, secondsLeft, started }) : null;
     const event = match?.playlistId !== null && match?.playlistId !== undefined ? tournaments?.botsFor?.(match.playlistId) ?? null : null;
     const reported = Number(req.body?.playlistId);
     // On the match's build (its bucket's changelist), else the request's: CoreV2's own requests name none ("Core V2"),

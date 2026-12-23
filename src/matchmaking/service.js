@@ -815,8 +815,9 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // Parties waiting for a server: {ticket, ws, size}.
   const waiting = [];
   // Assigned matches by session id, oldest first, each until its session goes (the server limits count them, and the server's
-  // warmup report asks for its match's players and playlist): {matchId, bucketId, assigned, parties, players, noFill, maxPlayers}. noFill: the
-  // players whose party doesn't fill (Squad Fill on No Fill), late parties' too, whose teams get no bots (CoreV2 #233).
+  // warmup report asks for its match's players and playlist): {matchId, bucketId, assigned, parties, players, noFill, maxPlayers, started}. noFill:
+  // the players whose party doesn't fill (Squad Fill on No Fill), late parties' too, whose teams get no bots (CoreV2 #233).
+  // started: its bus has left.
   const matches = new Map();
   // Matches in their warmup that take late parties, by session id: {matchId, bucketId, maxPlayers, players (the
   // accounts connected, as the server reported them), heard, until, parties: [{key, players, size, sent}]}.
@@ -1052,7 +1053,11 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   function partyMatch(party) {
     const now = Date.now();
     for (const [sessionId, match] of matches) {
-      if (!sessions.get(sessionId)) matches.delete(sessionId);
+      const session = sessions.get(sessionId);
+      if (!session) matches.delete(sessionId);
+      // Once its bus has left the server turns everyone away ("Match has started", AFortGameModeAthena::PreLogin): a player who
+      // didn't get in, or who left and queues again, gets a new match. A party's own match (Playground, Creative) stays theirs.
+      else if (session.ended || (match.started && !match.partyOnly)) continue;
       else if (now - match.assigned <= partyMemberMs && match.parties.has(party.key)) return [sessionId, match];
     }
     return null;
@@ -1509,10 +1514,11 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // and how long its warmup has left. {sessionId, open, maxPlayers, parties: [[accountId]]} (the late parties sent there,
   // for the server to keep each party on one team, and noFill: the match's players whose party doesn't fill, CoreV2 #233),
   // or null for a match this service doesn't know.
-  function warmup({ accountIds, open, secondsLeft }) {
+  function warmup({ accountIds, open, secondsLeft, started = false }) {
     const sessionId = matchSessionOf(accountIds);
     if (!sessionId || !sessions.get(sessionId)) return null;
     const match = matches.get(sessionId);
+    if (match && started) match.started = true;
     let entry = lateJoins.get(sessionId);
     const noFill = [...(match?.noFill ?? [])];
     // The game's warmup length, for the countdowns of the next matches on servers of this build (#160).
