@@ -348,3 +348,7 @@ test("trap and people expeditions bring traps and survivors home", () => {
     assert.match(roll("peoplerun_short_t00")[0].templateId, /^Worker:/);
   });
 });
+
+test("13.20's Gold Cache holds Gold", () => {
+  for (const build of ["13777676", "13884634"]) inBuild(build, () => assert.deepEqual(rollContents("CardPack:cardpack_cache_gold").map(({ templateId }) => templateId), ["AccountResource:eventcurrency_scaling"]));
+});

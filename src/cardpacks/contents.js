@@ -254,6 +254,8 @@ function itemCache(group, templateId) {
     return [...resource("AccountResource:reagent_alteration_generic", perkCacheRePerk[perks[1]]),
       ...resource(`AccountResource:reagent_alteration_upgrade_${perks[1]}`, perkCachePerkUp)];
   }
+  // 13.20's Gold Cache (CacheRoll_MinibossGold, "A hoard of gold for defeating a miniboss!"): Gold, 50 (🟡 Core's: Epic's servers rolled it).
+  if (group === "cacheroll_minibossgold") return resource(gold, 50);
   if (group !== "cacheroll_materials") return [];
   const tier = Math.min(Math.max(Number(/_t0?(\d+)$/.exec(templateId.toLowerCase())?.[1] ?? 1), 1), 4);
   return [
