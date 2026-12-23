@@ -267,3 +267,13 @@ test("9.30 on: Wargames Rewards hold their zone's reward, as 9.00's", () => {
   assert.ok(on900.every((items) => items.length > 0));
   for (const build of ["7095426", "7315705", "9603448", "13884634"]) assert.deepEqual(inBuild(build, rewards), on900, build);
 });
+
+test("the Legendary Troll Stash holds eight items, one of them Legendary, not one schematic", () => {
+  for (const build of ["4497486", "9603448", "13884634"]) inBuild(build, () => {
+    for (const id of ["CardPack:cardpack_jackpot", "CardPack:cardpack_jackpot_collectionbook"]) {
+      const rolled = rollContents(id);
+      assert.equal(rolled.length, 8, `${build} ${id}`);
+      assert.ok(rolled.some(({ templateId }) => /_sr_/.test(templateId)));
+    }
+  });
+});

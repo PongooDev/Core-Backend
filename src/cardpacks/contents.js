@@ -437,6 +437,11 @@ const vacuumTubeItems = (rarity) => ["assault_vacuumtube", "edged_axe_heavy_vacu
   "piercing_spear_vacuumtube", "pistol_vacuumtube_auto", "pistol_vacuumtube_revolver", "shotgun_vacuumtube", "sniper_vacuumtube"]
   .map((name) => `Schematic:sid_${name}_${rarity}_ore_t01`).filter(hasItem);
 export const trollStashEventCount = 8;
+// The Legendary Troll Stash Llama itself (CardPack_Jackpot, "Contains a wide range of valuable items."), two-factor sign-in's reward
+// (ClaimMfaEnabled) and the founders' token's (profiles/founders.js), and the collection book's Jackpot Pack: the same eight items,
+// one of them Legendary (🟡 Core's, as the event one's).
+const trollStashLlama = () => [...llama({ count: trollStashEventCount - 1, rarity: llamas.cardpack_gold.rarity, coins: 0 }),
+  ...one(weighted(mixedKinds), null, "sr")];
 function trollStashEventLlama() {
   const items = llama({ count: trollStashEventCount - 2, rarity: llamas.cardpack_gold.rarity, coins: 0 });
   return [...items, ...one(weighted(mixedKinds), null, "sr"), ...pickOne(vacuumTubeItems(weighted([["vr", 75], ["sr", 25]])))];
@@ -546,6 +551,7 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_military_inner") return pickOne(militaryLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season9") return sciFiLlama2019();
   if (group === "cardpack_jackpot_event") return trollStashEventLlama();
+  if (group === "cardpack_jackpot" || group === "cardpack_jackpot_collectionbook") return trollStashLlama();
   if (group === "cardpack_event_2019_season9_inner") return pickOne(sciFiLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season10" && radLlama2019Items("vr").length) return radLlama2019();
   if (group === "cardpack_event_2019_season10_inner") return pickOne(radLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
