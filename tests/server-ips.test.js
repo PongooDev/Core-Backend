@@ -4,6 +4,8 @@ import { customMatchServers, customServerProblem, hasCustomServers, serverTakes 
 import { regionAllowsAddress, regionHostingIps } from "../src/matchmaking/regions.js";
 import { clientAddress, inIpRanges, invalidIpRanges, ipRange, ipRanges } from "../src/network.js";
 import { createSettingsStore } from "../src/settings/store.js";
+import { dedicatedServerClient } from "../src/accounts/clients.js";
+import { post, send, startBackend } from "./helpers.js";
 
 // Core-Backend #227: each region's hosting IPs, the custom matchmaking servers, and whose IP a request is.
 
@@ -31,8 +33,9 @@ test("IP ranges: addresses and CIDR ranges are kept, anything else is refused", 
 
 test("a request's IP: X-Forwarded-For only in proxy mode, only from the proxy, and only the proxy's own entry", () => {
   const req = (remoteAddress, forwarded) => ({ socket: { remoteAddress }, headers: forwarded === undefined ? {} : { "x-forwarded-for": forwarded } });
-  // Proxy mode off: the header is the client's to write, and never read.
-  assert.equal(clientAddress(req("::ffff:127.0.0.1", "203.0.113.7"), false), "127.0.0.1");
+  // Proxy mode off: only what a proxy on this PC passed on is read; from anyone else the header is theirs to write.
+  assert.equal(clientAddress(req("::ffff:127.0.0.1", "127.0.0.1, 203.0.113.7"), false), "203.0.113.7");
+  assert.equal(clientAddress(req("127.0.0.1"), false), "127.0.0.1");
   assert.equal(clientAddress(req("198.51.100.4", "127.0.0.1"), false), "198.51.100.4");
   // On, from the proxy (this PC or its network): the last entry, the one the proxy added.
   assert.equal(clientAddress(req("127.0.0.1", "203.0.113.7"), true), "203.0.113.7");
@@ -41,8 +44,28 @@ test("a request's IP: X-Forwarded-For only in proxy mode, only from the proxy, a
   assert.equal(clientAddress(req("127.0.0.1", "203.0.113.7:5000"), true), "203.0.113.7");
   // From anyone else, or with no usable header: the connection's own.
   assert.equal(clientAddress(req("198.51.100.4", "127.0.0.1"), true), "198.51.100.4");
-  assert.equal(clientAddress(req("127.0.0.1", "garbage"), true), "127.0.0.1");
+  assert.equal(clientAddress(req("192.168.1.2", "garbage"), true), "192.168.1.2");
+  // Through a proxy on this PC, but for no address it names: a visitor all the same.
+  for (const named of ["", "unknown", "127.0.0.1", "::1"]) for (const mode of [true, false]) assert.equal(clientAddress(req("127.0.0.1", named), mode), "0.0.0.0");
   assert.equal(clientAddress(req("127.0.0.1"), true), "127.0.0.1");
+});
+
+test("hosting is this PC's, not what a proxy on it passes on", async () => {
+  const backend = await startBackend();
+  const { id, secret } = dedicatedServerClient;
+  const token = (headers = {}) => send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/account/api/oauth/token",
+    headers: { "Content-Type": "application/x-www-form-urlencoded", Authorization: `basic ${Buffer.from(`${id}:${secret}`).toString("base64")}`, ...headers } },
+  "grant_type=client_credentials");
+  try {
+    assert.equal((await token()).status, 200);
+    for (const header of [{ "X-Forwarded-For": "203.0.113.7" }, { "X-Real-IP": "203.0.113.7" }, { Forwarded: "for=203.0.113.7" }, { "X-Forwarded-For": "unknown" }]) {
+      assert.equal((await token(header)).status, 403);
+    }
+    await post(backend.port, "/admin/api/settings/hosting-ips", undefined, { ip: "203.0.113.7" });
+    assert.equal((await token({ "X-Forwarded-For": "203.0.113.7" })).status, 200, "a Trusted Hosting IP");
+  } finally {
+    backend.close();
+  }
 });
 
 test("each region's hosting IPs: canonical regions, any IP when a region lists none", () => {

@@ -6,7 +6,7 @@ import { log } from "../../log.js";
 import { createDemand, mergeDemand } from "../../matchmaking/demand.js";
 import { regionAllowsAddress, regionName, regionOf } from "../../matchmaking/regions.js";
 import { managesSession, sessionJson, sessionSummary } from "../../matchmaking/sessions.js";
-import { allowsHosting, defaultHostingIps, isLoopback, normalizeAddress, requestAddress } from "../../network.js";
+import { allowsHosting, defaultHostingIps, hostingHint, isLoopback, normalizeAddress, requestAddress } from "../../network.js";
 
 // OnlineSubsystemMcp's session API, with the verbs the Cert build sends (FOnlineSessionMcp, Session-Plan §5): servers
 // create (POST), update (PUT), heartbeat every 30 s, start, stop (POST), register and unregister players (POST /
@@ -27,10 +27,10 @@ export const defaultEmptyServerWaitMs = 30_000;
 const wantsEmptyServer = (search) => search?.maxCurrentPlayers === 0;
 
 // Gameservers on other PCs (Core-Backend #125): only this PC and the admin panel's Trusted Hosting IPs register sessions,
-// by the connection's own address (never a header), and another PC changes only the sessions it registered.
+// by requestAddress (the connection's own, or the one a proxy on this PC names), and another PC changes only the sessions it registered.
 const hostingIps = (settings) => settings?.get?.().allowedHostingIps ?? defaultHostingIps;
 function notHosting(res, req, what) {
-  log("Matchmaking", `Refused to ${what} for ${requestAddress(req)}: not this PC or a Trusted Hosting IP (admin panel, Settings)`);
+  log("Matchmaking", `Refused to ${what} for ${requestAddress(req)}: ${hostingHint(requestAddress(req))}`);
   sendError(res, 403, "errors.com.epicgames.common.missing_permission",
     `This IP address can't ${what}: add it to the admin panel's Trusted Hosting IPs to host from it`);
 }

@@ -7,7 +7,7 @@ import { allowsBuild, buildName, buildNotAllowed } from "../../builds/allowed.js
 import { currentBuild } from "../../builds/context.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
-import { allowsHosting, defaultHostingIps, requestAddress } from "../../network.js";
+import { allowsHosting, defaultHostingIps, hostingHint, requestAddress } from "../../network.js";
 import { createFailureTracker } from "../portal/ratelimit.js";
 import { banMessage, hardwareHeader, playerBan } from "../../accounts/bans.js";
 
@@ -68,7 +68,7 @@ function invalidRefreshToken(res, token) {
 const hostingAllowed = (req, settings) => allowsHosting(requestAddress(req), settings?.get?.().allowedHostingIps ?? defaultHostingIps);
 
 function notHostingIp(res, req, what) {
-  log("Core", `Refused ${what} from ${requestAddress(req)}: not this PC or a Trusted Hosting IP (admin panel, Settings)`);
+  log("Core", `Refused ${what} from ${requestAddress(req)}: ${hostingHint(requestAddress(req))}`);
   sendError(res, 403, "errors.com.epicgames.account.oauth.unauthorized_client",
     `This IP address is not authorized to ${what}. Add it to the admin panel's Trusted Hosting IPs to host from it.`);
 }

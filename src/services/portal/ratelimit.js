@@ -1,20 +1,11 @@
-import net from "node:net";
 import { isLoopbackAddress } from "../../accounts/password.js";
 import { sendError } from "../../errors.js";
-import { isForwarded, normalizeAddress, requestAddress } from "../../network.js";
+import { forwardedAddress, isForwarded, requestAddress } from "../../network.js";
 
-// The address a limit counts: the connection's own, or behind a proxy the one the proxy wrote (network.js). A proxy or
-// tunnel on this PC is known by its X-Forwarded-For, X-Real-IP or Forwarded with "Behind a reverse proxy" off too: the
-// last address in it that isn't this PC's, as those before it are the client's to write. The other two
-// count only when X-Forwarded-For names nobody; a proxy that passes on a visitor's own headers is the host's to set up.
-const namedIn = (value) => (typeof value === "string"
-  ? value.split(",").map((entry) => normalizeAddress(entry.trim().replace(/^(\d+(?:\.\d+){3}):\d+$/, "$1"))).findLast((entry) => net.isIP(entry) && !isLoopbackAddress(entry)) : undefined);
-
+// The address a limit counts: the connection's own, or behind a proxy the one the proxy named (network.js).
 export function getClientIp(req) {
   const address = requestAddress(req) || req.ip || "";
-  if (!isLoopbackAddress(address)) return address;
-  return namedIn(req.headers?.["x-forwarded-for"]) ?? namedIn(req.headers?.["x-real-ip"])
-    ?? namedIn(req.headers?.forwarded?.split(",").map((part) => /\bfor="?\[?([^\]";]*)/i.exec(part)?.[1] ?? "").join(",")) ?? address;
+  return isLoopbackAddress(address) ? forwardedAddress(req) ?? address : address;
 }
 
 // This PC isn't limited; what a proxy on it passed on is.

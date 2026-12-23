@@ -4,7 +4,7 @@ import { requireAuth } from "../../accounts/auth.js";
 import { isActiveBan } from "../../accounts/bans.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
-import { httpsProxied, sentToHost } from "../../network.js";
+import { httpsProxied, requestAddress, sentToHost } from "../../network.js";
 import { openSession } from "../../profiles/session.js";
 import { catalogServiceOffer, grantRealMoneyOffer, hasCurrencyStore, offerBlocked, parseAppStoreId } from "../../store/currency.js";
 import { codeProblems } from "../../store/purchasecodes.js";
@@ -167,7 +167,7 @@ export function purchaseRoutes(context) {
 
   // Wrong codes tried, by account and by address: key -> { count, resetAt }.
   const wrongCodes = new Map();
-  const attemptKeys = (req, accountId) => [[`account:${accountId}`, accountAttempts], [`address:${req.socket.remoteAddress}`, addressAttempts]];
+  const attemptKeys = (req, accountId) => [[`account:${accountId}`, accountAttempts], [`address:${requestAddress(req)}`, addressAttempts]];
   const lockedOut = (keys, now) => keys.map(([key, max]) => ({ record: wrongCodes.get(key), max }))
     .filter(({ record, max }) => record && record.resetAt > now && record.count >= max).map(({ record }) => record.resetAt).sort((a, b) => b - a)[0];
   function wrongCode(keys, now) {

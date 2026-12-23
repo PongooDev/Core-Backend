@@ -53,7 +53,8 @@ export function isPrivate(address) {
 // the other machines whose gameservers may log in to the server accounts, take DedicatedServer client tokens and
 // register sessions. This PC always may; another machine only when its IP is listed (and remote access is on, or
 // nothing outside this PC connects at all). The IP is the connection's own (socket.remoteAddress), or with behindProxy on
-// the one the proxy wrote (clientAddress): otherwise headers such as X-Forwarded-For are the client's to write.
+// or through a proxy on this PC the one the proxy wrote (clientAddress): otherwise headers such as X-Forwarded-For are the
+// client's to write.
 export const defaultHostingIps = ["127.0.0.1", "::1"];
 export const maxHostingIps = 64;
 
@@ -146,9 +147,12 @@ export function inIpRanges(address, list) {
 
 // The IP a request came from (Core-Backend #227): the connection's own; with behindProxy on and the connection from the
 // proxy (this PC or its network), the last address in X-Forwarded-For, the one the proxy itself added (those before it
-// are the client's to write). With behindProxy off the header is never read, so nobody can claim another IP with it.
+// are the client's to write). A proxy or tunnel on this PC is known by its headers with behindProxy off too: what it
+// passes on is a visitor's, never this PC's own, which may host. From anyone else the headers are never read then, so
+// nobody can claim another IP with them.
 export function clientAddress(req, behindProxy = false) {
   const peer = normalizeAddress(req?.socket?.remoteAddress);
+  if (isLoopback(peer) && isForwarded(req)) return forwardedAddress(req) ?? unnamedAddress;
   if (!behindProxy || !(isLoopback(peer) || isPrivate(peer))) return peer;
   const header = req?.headers?.["x-forwarded-for"];
   const entries = (Array.isArray(header) ? header.join(",") : String(header ?? "")).split(",").map((entry) => entry.trim()).filter(Boolean);
@@ -160,6 +164,24 @@ export function clientAddress(req, behindProxy = false) {
 // connection's address: nothing of Core's own sends these headers (the launcher, the gameserver, the game's -httpproxy).
 const forwardedHeaders = ["x-forwarded-for", "forwarded", "x-real-ip"];
 export const isForwarded = (req) => forwardedHeaders.some((name) => req?.headers?.[name] !== undefined);
+
+// The address of a visitor whose proxy names none ("unknown", or this PC's own): nobody's, so it may do nothing by address.
+export const unnamedAddress = "0.0.0.0";
+
+// The address a proxy on this PC named for the request, or undefined: the last one in X-Forwarded-For that isn't this PC's
+// (those before it are the client's to write), else X-Real-IP's or Forwarded's. A proxy that passes on a visitor's own
+// headers is the host's to set up, and one behind a plain TCP tunnel here names only what the visitor wrote.
+export function forwardedAddress(req) {
+  const named = (value) => String(value ?? "").split(",").map((entry) => normalizeAddress(entry.trim()
+    .replace(/^\[(.*)\](:\d+)?$/, "$1").replace(/^(\d+(?:\.\d+){3}):\d+$/, "$1"))).findLast((entry) => net.isIP(entry) && !isLoopback(entry));
+  const forwarded = String(req?.headers?.forwarded ?? "").split(",").map((part) => /\bfor="?([^",;]*)/i.exec(part)?.[1] ?? "").join(",");
+  return named(req?.headers?.["x-forwarded-for"]) ?? named(req?.headers?.["x-real-ip"]) ?? named(forwarded);
+}
+
+// What a refusal to host tells the owner to do.
+export const hostingHint = (address) => (address === unnamedAddress
+  ? "the proxy on this PC names no address for it: have it set X-Forwarded-For"
+  : `not this PC or a Trusted Hosting IP. If it's a server or launcher of yours, add ${address} to Trusted Hosting IPs (admin panel, Settings)`);
 
 // The address a route works with: the one app.js worked out for the request (clientAddress), else the connection's own.
 export const requestAddress = (req) => req?.clientAddress ?? normalizeAddress(req?.socket?.remoteAddress);

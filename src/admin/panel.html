@@ -6860,7 +6860,7 @@ Each starts active; quests the account already has are left as they are.`, {
         // Core-Backend #227: whose IP a request is, behind a reverse proxy.
         el("section", { class: "panel" },
           el("div", { class: "panel-head" }, el("h2", { text: "Behind a reverse proxy" }), network.behindProxy ? chip("On", "good") : chip("Off")),
-          el("p", { class: "note", text: "Turn on only when players and gameservers reach this backend through a reverse proxy (Caddy, nginx, a Cloudflare tunnel) running on this PC or your network. Each request from the proxy is then taken to come from the IP the proxy writes in X-Forwarded-For, which the Trusted Hosting IPs and the Matchmaking tab's Region Hosting IPs and Custom Matchmaking Servers are checked against. Off, the header is ignored, so nobody can claim another IP with it." }),
+          el("p", { class: "note", text: "Turn on only when players and gameservers reach this backend through a reverse proxy (Caddy, nginx, a Cloudflare tunnel) running on this PC or your network. Each request from the proxy is then taken to come from the IP the proxy writes in X-Forwarded-For, which the Trusted Hosting IPs and the Matchmaking tab's Region Hosting IPs and Custom Matchmaking Servers are checked against. Off, the header counts only from a proxy or tunnel on this PC, so nobody else can claim another IP with it." }),
           el("div", { class: "actions", style: "margin-top:12px" },
             btn(network.behindProxy ? "Turn off" : "Turn on",
               () => save({ behindProxy: !network.behindProxy }, network.behindProxy ? "No longer behind a reverse proxy" : "Behind a reverse proxy"),
