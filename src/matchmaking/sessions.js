@@ -76,7 +76,7 @@ const regionKey = "REGION_s";
 const unknownTypes = new Set();
 function matches(session, { type, key, value }, served = (region) => new Set([region])) {
   if (type === "DISTANCE") return true;
-  const test = compare[type];
+  const test = Object.hasOwn(compare, type) ? compare[type] : null;
   if (!test) {
     if (!unknownTypes.has(type)) {
       unknownTypes.add(type);
@@ -166,6 +166,17 @@ function countOpenSlots(session) {
 // the World out, by the IP the session was registered from and its game port. A Battle Royale session (FORTATHENA) is the
 // matchmaking service's to place, and stays as it was.
 const battleRoyaleGameMode = "FORTATHENA";
+
+// A search as the client writes one: criteria are {type, key, value} with a value or a list of values. One that isn't
+// finds nothing. Checked before the comparing, since a search that waits for a server is repeated from
+// other requests and from a timer.
+const isValue = (value) => value === null || typeof value !== "object";
+const isCriterion = (entry) => Boolean(entry) && isValue(entry.type) && isValue(entry.key)
+  && (Array.isArray(entry.value) ? entry.value.every(isValue) : isValue(entry.value));
+const isSearch = (request) => isValue(request?.buildUniqueId) && (request?.excludePlayers === undefined || request.excludePlayers === null
+  || (Array.isArray(request.excludePlayers) && request.excludePlayers.every(isValue)))
+  && (!Array.isArray(request?.criteria) || request.criteria.every(isCriterion));
+
 export function createSessionStore({ regionFallback: fallsBack = () => true, serverRegions = () => [], regionHostingIps = () => ({}), customServers = () => [],
   serverModes = () => [], dataDir = null } = {}) {
   const sessions = new Map();
@@ -356,7 +367,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
     // long they wait (Core-Backend #121). With the fallback off it never does: the player finds only their region's
     // servers (#123).
     regionFallback(request) {
-      if (!fallsBack()) return null;
+      if (!fallsBack() || !isSearch(request)) return null;
       const wanted = (Array.isArray(request?.criteria) ? request.criteria : []).find(({ type, key }) => type === "EQUAL" && key === regionKey);
       if (!wanted) return null;
       const region = regionOf(wanted.value);
@@ -367,6 +378,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
     // matchMakingRequest: {criteria: [{type, key, value}], requireDedicated, maxCurrentPlayers, minCurrentPlayers,
     // openPlayersRequired, excludePlayers, buildUniqueId, maxResults}. Criteria keys are attribute keys like REGION_s.
     search(request) {
+      if (!isSearch(request)) return [];
       const excluded = new Set((request?.excludePlayers ?? []).map(String));
       const anyRegion = this.regionFallback(request) !== null;
       const criteria = (Array.isArray(request?.criteria) ? request.criteria : []).filter(({ key }) => !(anyRegion && key === regionKey));

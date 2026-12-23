@@ -109,11 +109,20 @@ export function sessionRoutes({ tokens, sessions, matchmaker, network, settings,
         : `No empty server came up within ${waited} s`);
       answer(result);
     };
+    // Run from another server's request and from a timer: a search that fails there ends as one that found nothing.
+    const searchAgain = () => {
+      try {
+        return sessions.search(req.body);
+      } catch (error) {
+        log("Matchmaking", `A waiting search failed: ${error.message}`);
+        return [];
+      }
+    };
     const stopWatching = sessions.watch(() => {
-      const now = sessions.search(req.body);
+      const now = searchAgain();
       if (now.length > 0) finish(now);
     });
-    const timer = setTimeout(() => finish(sessions.search(req.body)), emptyServerWaitMs);
+    const timer = setTimeout(() => finish(searchAgain()), emptyServerWaitMs);
     res.on("close", () => finish());
   });
 

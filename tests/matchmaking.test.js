@@ -62,6 +62,33 @@ test("a server registers an empty session and the client's mission search finds 
   }
 });
 
+test("a search that isn't one finds nothing, and a waiting one holds up neither a new server nor other searches", async () => {
+  const store = createSessionStore();
+  store.create(emptyServer, "127.0.0.1");
+  assert.equal(store.search(clientSearch).length, 1);
+  const criterion = (entry) => ({ ...clientSearch, criteria: [entry] });
+  for (const search of [criterion({ type: "hasOwnProperty", key: "GAMEMODE_s" }), criterion({ type: "__proto__", key: "GAMEMODE_s" }), criterion(null),
+    criterion({ type: "EQUAL", key: "REGION_s", value: {} }), criterion({ type: "IN", key: "REGION_s", value: [{}] }),
+    { ...clientSearch, buildUniqueId: {} }, { ...clientSearch, excludePlayers: "all" }]) {
+    assert.deepEqual(store.search(search), [], JSON.stringify(search));
+  }
+
+  const backend = await startBackend({ emptyServerWaitMs: 600 });
+  try {
+    const server = await clientToken(backend.port);
+    const { token } = await userLogin(backend.port, "CoreTest");
+    const odd = post(backend.port, `${base}/matchMakingRequest`, token, { ...criterion({ type: "hasOwnProperty", key: "GAMEMODE_s" }), maxCurrentPlayers: 0 });
+    const waiting = post(backend.port, `${base}/matchMakingRequest`, token, clientSearch);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const created = await post(backend.port, base, server, emptyServer);
+    assert.equal(created.status, 200);
+    assert.deepEqual((await waiting).body.map((session) => session.id), [created.body.id]);
+    assert.deepEqual((await odd).body, []);
+  } finally {
+    backend.close();
+  }
+});
+
 test("client and server get the same encryption key for a player, and sessions can be heartbeat and ended", async () => {
   const backend = await startBackend();
   try {
