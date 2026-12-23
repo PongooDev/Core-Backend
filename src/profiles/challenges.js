@@ -1243,6 +1243,34 @@ function isChainDone(profile, itemId) {
   return false;
 }
 
+// The weeks a season's later update finished list quests the build's own paks lack, so not all of a week can be done on it: 6.21's Week 7
+// (6 of 7 quests), 6.30's Week 10 (2), 7.20's Week 10 (2), 8.20's Week 7 (5), 8.30's and 8.40's Week 10 (3). A step that asks for
+// more than the build has is reached once all it has are done (🟡 Epic's players had the finished build by the week's day), without
+// its weekly challenge token, which is one challenge's. On the season's next build, whose week is whole (the rest, or others: none of 6.31's seven is one of 6.30's two), the step then gives that token alone:
+// the bundle's early_completion_steps (Core's own attribute) has the counts of the steps given so.
+const weeklyChallengeToken = "token:athenabattlepass_weeklychallenge_token";
+function reachedSteps(tracker, bundleItemId, bundle, before, done) {
+  const total = bundle.quests.length;
+  const held = bundle.quests.filter(({ quest }) => getAthenaQuest(quest)).length;
+  const early = tracker.profile.items[bundleItemId].attributes.early_completion_steps ?? [];
+  const isChallengeToken = ({ templateId }) => String(templateId).toLowerCase() === weeklyChallengeToken;
+  const reached = [];
+  const givenEarly = [];
+  for (const step of bundle.completionSteps) {
+    const needed = step.count < 0 ? total : step.count;
+    if (before < needed && done >= needed) {
+      reached.push(early.includes(step.count) ? { ...step, prestige: false, rewards: step.rewards.filter(isChallengeToken) } : step);
+    } else if (needed > held && needed <= total && before < held && done >= held && !early.includes(step.count)) {
+      const rewards = step.rewards.filter((reward) => !isChallengeToken(reward));
+      if (!rewards.length) continue;
+      reached.push({ ...step, rewards });
+      givenEarly.push(step.count);
+    }
+  }
+  if (givenEarly.length) tracker.setItemAttribute(bundleItemId, "early_completion_steps", [...early, ...givenEarly]);
+  return reached;
+}
+
 function countBundle(session, bundleItemId, giveReward) {
   const tracker = session.profile("athena");
   const bundleItem = bundleItemId && tracker.profile.items[bundleItemId];
@@ -1258,8 +1286,7 @@ function countBundle(session, bundleItemId, giveReward) {
   tracker.setItemAttribute(bundleItemId, "num_progress_quests_completed", done);
   const bundleId = idOf(bundleItem.templateId);
   if (bundle?.completionSteps) {
-    const total = bundle.quests.length;
-    const reached = bundle.completionSteps.filter(({ count }) => (count < 0 ? before < total && done >= total : before < count && done >= count));
+    const reached = reachedSteps(tracker, bundleItemId, bundle, before, done);
     if (reached.length) log("Battle Royale", `${session.accountId} completed ${done} of ${bundleId}'s challenges`);
     // 10.00's bBundlePrestige step (extractor: prestige) lets the bundle level up once more (levelUpChallengeBundle).
     const prestige = reached.filter((step) => step.prestige).length;
