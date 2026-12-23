@@ -164,6 +164,25 @@ function zoneReward(group, templateId, info) {
   return [];
 }
 
+// The other events' banner packs ("Storm Event Banner", "Frostnite Event Banner"..., each in one quest's rewards), each by its
+// group's name: the BannerIcons row of the same name, in every build's banner table that has the pack.
+const bannerPackRows = [
+  [/^cardpack_stormzone_banners_([a-z]+)$/, (zone) => `SurvivalBanner${zone}Complete`],
+  [/^cardpack_winter_banner_([a-z]+)$/, (difficulty) => `SurvivalBannerHoliday${difficulty}`],
+  [/^cardpack_storm2018_banner_([a-z]+)$/, (difficulty) => `SurvivalBannerStorm2018${difficulty}`],
+  [/^cardpack_horde_banner_2018_([a-z]+)$/, (zone) => `HordeBanner2018${zone}`],
+  [/^cardpack_winter2018_banner_([a-z0-9]+)$/, (name) => `Winter2018${name === "wave30endgame" ? "Wave30Complete" : name}`],
+  [/^cardpack_achievement_banner_([a-z]+)$/, (name) => `Achievement${name}`]
+];
+function eventBannerOf(group) {
+  for (const [pattern, rowOf] of bannerPackRows) {
+    const match = pattern.exec(group);
+    const banner = match && bannerTemplateId(`HomebaseBannerIcon:${rowOf(match[1])}`);
+    if (banner) return [{ templateId: banner, quantity: 1 }];
+  }
+  return [];
+}
+
 // 9.00's Wargames (events/wargames.js, PongooDev/CoreV2#655). "Wargames Banner" (CardPack_Wargames_Banner_<Sim>, group
 // CardPack_Wargames_Banner_<Sim>, "An exclusive homebase banner!"), each simulation quest's ("a unique banner reward"):
 // BannerIcons' Wargames<Sim> row (WargamesTornado ... in 9.00's banner table).
@@ -542,6 +561,8 @@ export function rollContents(templateId) {
   if (name.startsWith("cardpack_silver")) return llama(llamas.cardpack_silver);
   if (name.startsWith("cardpack_gold")) return llama(llamas.cardpack_gold);
   if (group.startsWith("cardpack_bronze") || group.startsWith("cardpack_event")) return llama(llamas.cardpack_bronze);
+  const eventBanner = eventBannerOf(group);
+  if (eventBanner.length) return eventBanner;
   const wargamesBanner = /^cardpack_wargames_banner_([a-z]+)$/.exec(group);
   if (wargamesBanner) return wargamesBannerOf(wargamesBanner[1]);
   // Endurance's wave 30 quests' (EnduranceWave30Theater01-04, "An exclusive homebase banner!"): BannerIcons'

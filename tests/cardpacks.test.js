@@ -2,7 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { readGameData } from "../src/gamedata/read.js";
+import { inBuild } from "../src/builds/context.js";
+import { bannerIds } from "../src/gamedata/banners.js";
+import { itemIds } from "../src/gamedata/items.js";
+import { dataBuilds, readGameData } from "../src/gamedata/read.js";
 import { rollContents, rollOptions, upgradedPack } from "../src/cardpacks/contents.js";
 import { post, startBackend, userLogin } from "./helpers.js";
 
@@ -234,4 +237,26 @@ test("a pack that gives nothing is refused and kept, opened alone or with the mi
   } finally {
     backend.close();
   }
+});
+
+test("a banner pack gives its banner, on every build that has the pack", () => {
+  const rows = {
+    stormzone_banners_stonewood: "SurvivalBannerStonewoodComplete", winter_banner_hard: "SurvivalBannerHolidayHard",
+    storm2018_banner_med: "SurvivalBannerStorm2018Med", horde_banner_2018_twinepeaks: "HordeBanner2018TwinePeaks",
+    winter2018_banner_iciclecluster: "Winter2018IcicleCluster", winter2018_banner_wave30endgame: "Winter2018Wave30Complete",
+    achievement_banner_gognome: "AchievementGoGnome"
+  };
+  const seen = new Set();
+  for (const build of dataBuilds) inBuild(build, () => {
+    const banners = new Set(bannerIds());
+    for (const id of itemIds().filter((templateId) => /^cardpack:.*_banner/i.test(templateId))) {
+      const rolled = rollContents(id);
+      assert.ok(rolled.length > 0 && rolled.every(({ templateId }) => banners.has(templateId)), `${build} ${id} -> ${JSON.stringify(rolled)}`);
+      const row = rows[id.toLowerCase().replace("cardpack:cardpack_", "")];
+      if (!row) continue;
+      assert.deepEqual(rolled, [{ templateId: `HomebaseBannerIcon:${row}`, quantity: 1 }]);
+      seen.add(row);
+    }
+  });
+  assert.equal(seen.size, Object.keys(rows).length);
 });
