@@ -297,6 +297,7 @@ export function linkJson(link, version = link.version, imageUrl = (value) => val
       tagline: link.tagline ?? "",
       locale: link.locale || "en",
       islandType: link.islandType,
+      ...(link.supportCode !== undefined ? { supportCode: link.supportCode } : {}),
       _filePath: publicIslandPath(link.accountId, link.mnemonic, version),
       // The island's matchmaking (FCreativeLoadedLinkData::MatchmakingSettings): a Matchmaking Portal checks the party
       // against it before queueing by link code, and a link without it reads as room for nobody ("party too large for

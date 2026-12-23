@@ -187,10 +187,14 @@ test("the admin lets a player without a creator code publish: the server's answe
     assert.equal(made.status, 200, JSON.stringify(made.body));
     assert.deepEqual([made.body.creatorName, made.body.metadata.title, made.body.linkType], ["Publisher482", "Zone Wars 482", "Creative:Island"]);
     assert.ok(isMnemonic(made.body.mnemonic));
+    // Their name is no code anyone can support: an empty supportCode keeps the builds from showing creatorName as one.
+    const supportCode = async () => (await get(backend.port, `/links/api/fn/mnemonic/${made.body.mnemonic}`, server)).body.metadata.supportCode;
+    assert.deepEqual([made.body.metadata.supportCode, await supportCode()], ["", ""]);
 
     // A creator code wins the name; the admin's leave taken back leaves the code's.
     assert.equal((await admin(backend, "/creators", { account: "Publisher482", code: "Pub482" })).status, 200);
     assert.deepEqual(await publishing(), { accountId: player.accountId, allowed: true, creatorName: "Pub482", source: "creator" });
+    assert.equal(await supportCode(), "Pub482");
     view = (await admin(backend, `/accounts/${player.accountId}/creative/publishing`, { allowed: false })).body;
     assert.deepEqual([view.canPublish, view.creatorCode, view.publishingAllowed], [true, "Pub482", false]);
     assert.deepEqual((await admin(backend, "/creative")).body.publishers, [{ accountId: player.accountId, code: "Pub482", displayName: "Publisher482" }]);

@@ -66,6 +66,11 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
   // The name a publisher's links carry: their creator code, else their display name.
   const creatorNameOf = (publisher) => publisher?.code ?? accounts?.get?.(publisher?.accountId)?.displayName ?? null;
   const noLink = (res, mnemonic) => sendError(res, 404, "errors.com.epicgames.links.no_active_version", `Sorry, the link ${mnemonic} could not be found`, [String(mnemonic)]);
+  // The link with its author's Support-A-Creator code as it is now, "" for an author without one (the admin lets them publish).
+  // The builds read metadata's supportCode whenever it is there, and only a link without it falls back to creatorName
+  // (10.40 0xFFFF8008963EBF10, 12.00 0xFFFF80089345CFC0): a display name shown as a code nobody can support.
+  const islandLinkJson = (link, version, imageUrl) =>
+    linkJson({ ...link, supportCode: enabledCreators(settingsValue()).find((entry) => entry.accountId === link.accountId)?.code ?? "" }, version, imageUrl);
   const activeLink = (mnemonic) => {
     const link = islandLinks?.get(mnemonic);
     return link && link.active !== false && fs.existsSync(islandLinks.fileOf(link)) ? link : null;
@@ -82,11 +87,11 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     const playlistLink = link ? null : playlistLinkOf(req.params.mnemonic);
     if (playlistLink) return res.json(playlistLinkJson(playlistLink, Number(currentBuild()) || null));
     if (!link) return noLink(res, req.params.mnemonic);
-    res.json(linkJson(link, islandLinks.servedVersion(link, req.query.v), imageUrlFor(req)));
+    res.json(islandLinkJson(link, islandLinks.servedVersion(link, req.query.v), imageUrlFor(req)));
   });
 
   router.get("/links/api/:namespace/author/:accountId", requireAuth(tokens), (req, res) => {
-    res.json((islandLinks?.byAuthor(req.params.accountId) ?? []).filter((link) => activeLink(link.mnemonic)).map((link) => linkJson(link, islandLinks.servedVersion(link), imageUrlFor(req))));
+    res.json((islandLinks?.byAuthor(req.params.accountId) ?? []).filter((link) => activeLink(link.mnemonic)).map((link) => islandLinkJson(link, islandLinks.servedVersion(link), imageUrlFor(req))));
   });
 
   // CreateLink: the server's publish of the player's island.
@@ -121,7 +126,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
       // The publish sends no introduction: the plot has the one its owner wrote.
       introduction: metadata.introduction ?? plot.attributes?.introduction, contents
     });
-    res.json(linkJson(link, link.version, imageUrlFor(req)));
+    res.json(islandLinkJson(link, link.version, imageUrlFor(req)));
   });
 
   // UpdateLink: the author's (or the server's) new title or tagline for a published island.
@@ -132,7 +137,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     if (!link || link.accountId !== accountId) return noLink(res, req.params.mnemonic);
     const metadata = req.body?.metadata && typeof req.body.metadata === "object" ? req.body.metadata : {};
     const youtubeVideoId = typeof metadata.youtube_video_id === "string" ? metadata.youtube_video_id : undefined;
-    res.json(linkJson(islandLinks.update(link.mnemonic, { title: metadata.title, tagline: metadata.tagline, youtubeVideoId }), undefined, imageUrlFor(req)));
+    res.json(islandLinkJson(islandLinks.update(link.mnemonic, { title: metadata.title, tagline: metadata.tagline, youtubeVideoId }), undefined, imageUrlFor(req)));
   });
   router.all("/links/api/:namespace/author/:accountId/mnemonic/:mnemonic", requireAuth(tokens), (req, res) => {
     sendError(res, 405, "errors.com.epicgames.common.method_not_allowed", `${req.method} isn't a links service operation`);
@@ -197,7 +202,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     const seen = new Set();
     const results = entries.filter((entry) => !seen.has(entry.mnemonic) && seen.add(entry.mnemonic))
       .map((entry) => ({ link: activeLink(entry.mnemonic), sortDate: entry.sortDate }))
-      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link), imageUrlFor(req)), sortDate: entry.sortDate }));
+      .filter((entry) => entry.link).map((entry) => ({ linkData: islandLinkJson(entry.link, islandLinks.servedVersion(entry.link), imageUrlFor(req)), sortDate: entry.sortDate }));
     res.json({ results: results.slice(0, limit), hasMore: results.length > limit });
   });
   router.put(`${favorites}/:mnemonic`, requireAuth(tokens), (req, res) => {
@@ -246,7 +251,7 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     const limit = Math.max(1, Math.min(100, Number.parseInt(req.query.limit, 10) || 100));
     const results = readHistory(req.params.accountId)
       .map((entry) => ({ link: activeLink(entry.mnemonic), sortDate: entry.sortDate }))
-      .filter((entry) => entry.link).map((entry) => ({ linkData: linkJson(entry.link, islandLinks.servedVersion(entry.link), imageUrlFor(req)), sortDate: entry.sortDate }));
+      .filter((entry) => entry.link).map((entry) => ({ linkData: islandLinkJson(entry.link, islandLinks.servedVersion(entry.link), imageUrlFor(req)), sortDate: entry.sortDate }));
     res.json({ results: results.slice(0, limit), hasMore: results.length > limit });
   });
   router.delete(`${history}/:mnemonic`, requireAuth(tokens), (req, res) => {
