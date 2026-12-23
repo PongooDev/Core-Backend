@@ -501,3 +501,29 @@ test("a member whose XMPP is gone but whose game still runs stays: its own reque
     backend.close();
   }
 });
+
+test("an invite is over once its time is up: not listed, not counted and no way into an invite-only party", async () => {
+  const backend = await startBackend();
+  try {
+    const host = await player(backend.port, "InviteHost");
+    const guest = await player(backend.port, "InviteGuest");
+    const party = (await post(backend.port, `${base}/parties`, host.token, createBody(host.jid, "InviteHost"))).body;
+    assert.equal((await request(backend.port, "PATCH", `${base}/parties/${party.id}`, host.token, { config: { joinability: "INVITE_ONLY", invite_ttl: 1 } })).status, 204);
+    const invite = () => post(backend.port, `${base}/parties/${party.id}/invites/${guest.accountId}`, host.token, {});
+    const listed = async () => (await get(backend.port, `${base}/user/${guest.accountId}`, guest.token)).body.invites.length;
+    const counted = async () => (await get(backend.port, `${base}/user/${guest.accountId}/notifications/undelivered/count`, guest.token)).body.invites;
+    const join = () => post(backend.port, `${base}/parties/${party.id}/members/${guest.accountId}/join`, guest.token, { connection: { id: guest.jid, meta: {} }, meta: {} });
+
+    assert.equal((await invite()).status, 204);
+    assert.deepEqual([await listed(), await counted()], [1, 1]);
+    await wait(1100);
+    assert.deepEqual([await listed(), await counted()], [0, 0]);
+    assert.equal((await join()).status, 403);
+    assert.equal((await invite()).status, 204);
+    assert.equal((await join()).body.status, "JOINED");
+    host.client.close();
+    guest.client.close();
+  } finally {
+    backend.close();
+  }
+});

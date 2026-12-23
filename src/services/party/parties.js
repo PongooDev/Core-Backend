@@ -129,6 +129,9 @@ function partyError(res, status, code, message, vars = []) {
   return sendError(res, status, `errors.com.epicgames.social.party.${code}`, message, vars);
 }
 
+// An invite stands until its expires_at (the party's invite_ttl): after that it is neither listed nor a way in.
+const inviteStands = (invite) => !(Date.parse(invite.expires_at) <= Date.now());
+
 // A party as kept: its namespace, former members and absences (since when a member has no XMPP connection, or the last sign of
 // it since: that isn't kept elsewhere) too, which aren't part of its JSON.
 const savedParty = (party, lastSeenOf) => ({ ...party, ns: party.ns, formerMembers: [...party.formerMembers],
@@ -192,7 +195,7 @@ export function createPartyStore(dataDir = null) {
     },
     get: (id) => parties.get(id) ?? null,
     of: (accountId) => [...parties.values()].find((party) => party.members.some((member) => member.account_id === accountId)) ?? null,
-    invitesTo: (accountId) => [...parties.values()].flatMap((party) => party.invites.filter((invite) => invite.sent_to === accountId))
+    invitesTo: (accountId) => [...parties.values()].flatMap((party) => party.invites.filter((invite) => invite.sent_to === accountId && inviteStands(invite)))
   };
   return store;
 }
@@ -531,7 +534,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   // its members lets the one pinged in as an invite does.
   function joinParty(res, party, accountId, joinInfo, pinged = false) {
     if (!memberOf(party, accountId)) {
-      const invited = pinged || lostMembers.has(expiryKey(party, accountId)) || party.invites.some((invite) => invite.sent_to === accountId);
+      const invited = pinged || lostMembers.has(expiryKey(party, accountId)) || party.invites.some((invite) => invite.sent_to === accountId && inviteStands(invite));
       // The config's joinability (12.00 reads and writes OPEN, INVITE_ONLY and INVITE_AND_FORMER, 0xFFFF80088F227990 and
       // 0xFFFF80088F1F2F80): INVITE_AND_FORMER also lets in anyone who was in the party before.
       const former = party.config.joinability === "INVITE_AND_FORMER" && party.formerMembers.has(accountId);
@@ -670,7 +673,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       expires_at: new Date(at.getTime() + party.config.invite_ttl * 1000).toISOString(),
       status: "SENT"
     };
-    party.invites = party.invites.filter((entry) => entry.sent_to !== invite.sent_to);
+    party.invites = party.invites.filter((entry) => entry.sent_to !== invite.sent_to && inviteStands(entry));
     party.invites.push(invite);
     notify(party, "INITIAL_INVITE", {
       inviter_id: invite.sent_by,
