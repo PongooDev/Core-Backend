@@ -10,6 +10,7 @@ import { clearEndedFrostniteRun, noteFrostniteRunEnded } from "../../../events/f
 import { createNewIsland, createNewIslandFromLinkCode, deleteIsland, duplicateIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata,
   updatePlotPublishInfo } from "../../../profiles/creative.js";
 import { copyIslandSave, removeIslandFiles, storePublishedCopy } from "../../dss/dss.js";
+import { grantEnduranceRewards } from "../../../events/endurance.js";
 import { grantBadgeRewards } from "../../../profiles/badges.js";
 import { grantItemCacheRewards } from "../../../profiles/itemcaches.js";
 import { abortDisintegration, depositPostResources, disintegrateItems, fabricateItem } from "../../../profiles/fabricator.js";
@@ -186,6 +187,7 @@ function endPrimaryMission(command, session, accountId, body, context) {
   const held = context.primaryMissions.end(accountId, matchmakingSessionId) ?? heldProgress();
   advance(session, updates, held);
   grantBadgeRewards(session, earnedBadgeData);
+  grantEnduranceRewards(session, earnedBadgeData, matchmakingSessionId, sessionMission(context.sessions, matchmakingSessionId));
   grantItemCacheRewards(session, earnedItemCaches);
   // A Frostnite run's end, won or lost: the next run starts with an empty backpack (events/frostnite2018.js). Hit the
   // Road's road trips (10.00, world/hittheroad.js) keep their gear in the same backpack, theater1, and

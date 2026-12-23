@@ -107,6 +107,10 @@ function zoneReward(group, templateId, info) {
   // Gold (AccountResource:EventCurrency_Scaling), 5 a tier (🟡 Core's: Epic rolled it on its servers), so 5 for a T01
   // mission's pack and 100 for a T20's, times the mission's loot level as its other packs.
   if (group === "zcp_wargame") return wargamesReward(info.lootTier || 1, resource);
+  // "Endurance Rewards" (ZCP_Endurance_T01-T04, events/endurance.js), tagged MissionReward.CardPack.ContainsGold: 🟡 Core's,
+  // the zone's Wargames Rewards and 10 Seasonal Gold a zone.
+  match = group.match(/^zcp_endurance_t0([1-4])$/);
+  if (match) return [...wargamesReward(Number(match[1]), resource), ...resource("AccountResource:eventcurrency_scaling", 10 * Number(match[1]))];
   if (group === "zcp_eventscaling") return resource("AccountResource:eventcurrency_scaling", 5 * Math.max(info.lootTier || 1, 1));
   match = group.match(/^zcp_tutorial_(hero|melee|ranged|trap)$/);
   if (match) return one(match[1], null, "uc");
@@ -540,6 +544,13 @@ export function rollContents(templateId) {
   if (group.startsWith("cardpack_bronze") || group.startsWith("cardpack_event")) return llama(llamas.cardpack_bronze);
   const wargamesBanner = /^cardpack_wargames_banner_([a-z]+)$/.exec(group);
   if (wargamesBanner) return wargamesBannerOf(wargamesBanner[1]);
+  // Endurance's wave 30 quests' (EnduranceWave30Theater01-04, "An exclusive homebase banner!"): BannerIcons'
+  // EnduranceWave30Theater01-04 rows.
+  const enduranceBanner = /^cardpack_endurancewave30_bannert(0[1-4])$/.exec(group);
+  if (enduranceBanner) {
+    const banner = bannerTemplateId(`HomebaseBannerIcon:EnduranceWave30Theater${enduranceBanner[1]}`);
+    return banner ? [{ templateId: banner, quantity: 1 }] : [];
+  }
   // 10.00's Hit the Road (events/hittheroad.js): "Hit the Road Event Banner" (CardPack_Mayday2019_Banner_MaydayIconNormal,
   // 10.10's _MaydayIconHard, "An exclusive homebase banner!"), the flawless runs' quests': BannerIcons' MaydayIconNormal and
   // MaydayIconHard rows.
