@@ -19,9 +19,13 @@ import { describeToken, tokenPattern, userOf } from "./tokens.js";
 const retransmitStartMs = 500;
 const retransmitMaxMs = 4000;
 const ackTimeoutMs = 32000;
+// Calls and registrations held at once: ten and fifty times what 100 players in their party and team channels need.
+const maxCallCount = 2000;
+const maxRegistrations = 5000;
 const allow = "INVITE, ACK, CANCEL, BYE, OPTIONS, REGISTER, SUBSCRIBE, NOTIFY, MESSAGE, INFO, UPDATE, PRACK, PUBLISH";
 
-export async function startSipServer({ network, keys, port, media: mediaOptions = {}, hostFor = () => null, say = () => {}, raw = () => {} }) {
+export async function startSipServer({ network, keys, port, media: mediaOptions = {}, hostFor = () => null, say = () => {}, raw = () => {},
+  ackTimeout = ackTimeoutMs, maxCalls = maxCallCount }) {
   let host;
   let udp = null;
   let tcp = null;
@@ -88,7 +92,11 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
         const contact = header(request, "contact");
         const expires = Number(param(contact, "expires") ?? header(request, "expires") ?? 3600);
         if (expires === 0 || contact === "*") registrations.delete(aor);
-        else registrations.set(aor, { contact, source, at: Date.now(), expires });
+        else {
+          registrations.delete(aor);
+          if (registrations.size >= maxRegistrations) registrations.delete(registrations.keys().next().value); // the oldest
+          registrations.set(aor, { contact, source, at: Date.now(), expires });
+        }
         say(`${label}: ${expires === 0 ? "unregistered" : "registered"} ${aor} (contact ${contact ?? "none"}, expires ${expires})`);
         return respond(200, "OK", { toTag: newTag(), extra: [...(contact && contact !== "*" ? [["Contact", `${contact.replace(/;expires=\d+/i, "")};expires=${expires}`]] : []), ["Expires", String(expires)], ["Date", new Date().toUTCString()]] });
       }
@@ -145,7 +153,8 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     if (existing) {
       // A re-INVITE (hold, a new address): the same answer, a newer version.
       const audio = offer.media.find((media) => media.type === "audio");
-      if (audio) media.update(callId, { address: audio.connection, port: audio.port });
+      // On hold (c=0.0.0.0, RFC 3264 8.4) it gets no stream until its next offer or audio.
+      if (audio) media.update(callId, audio.connection === "0.0.0.0" ? null : { address: offerAddress(source.address), port: audio.port });
       if (!existing.answer) return respond(491, "Request Pending", { toTag: existing.toTag });
       existing.version++;
       existing.cseq = cseq;
@@ -160,6 +169,11 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     const toTag = newTag();
     if (!codec) {
       respond(488, "Not Acceptable Here", { toTag });
+      return null;
+    }
+    if (calls.size >= maxCalls) {
+      say(`${label}: ${calls.size} calls are up, the most there can be; refused`);
+      respond(503, "Service Unavailable", { toTag });
       return null;
     }
     respond(100, "Trying");
@@ -177,6 +191,10 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
       respond(503, "Service Unavailable", { toTag });
       return null;
     }
+    if (!calls.has(callId)) {
+      media.leave(callId, "left before it was answered"); // its BYE or CANCEL came while the port was being bound
+      return null;
+    }
     const address = mediaAddress(source, request);
     call.answer = { address, port: joined.port, codec, sessionId: Date.now() };
     call.extra = [["Contact", `<sip:${channel}@${address}:${port}${source.transport === "tcp" ? ";transport=tcp" : ""}>`], ["Allow", allow]];
@@ -191,11 +209,14 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
         call.retransmit = setTimeout(again, wait);
       };
       call.retransmit = setTimeout(again, wait);
-      call.giveUp = setTimeout(() => {
-        clearTimeout(call.retransmit);
-        if (!call.acked) say(`${label}: no ACK for ${callId} in ${ackTimeoutMs / 1000} s; the call stays up until a BYE`);
-      }, ackTimeoutMs);
     }
+    // RFC 3261 13.3.1.4: a call whose 200 is never acknowledged ends. One that has sent audio is there all the same.
+    call.giveUp = setTimeout(() => {
+      clearTimeout(call.retransmit);
+      if (call.acked || calls.get(callId) !== call) return;
+      if (media.received(callId)) return say(`${label}: no ACK for ${callId} in ${ackTimeout / 1000} s, but its audio came; the call stays up until a BYE`);
+      endCall(callId, `ended, no ACK in ${ackTimeout / 1000} s`);
+    }, ackTimeout);
     return null;
   }
 

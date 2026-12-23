@@ -328,10 +328,10 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
       return { port };
     },
 
-    // A re-INVITE's new address for the call.
+    // A re-INVITE's new address for the call, or null for none (on hold), until its audio says where it is.
     update(callId, remote) {
       const member = calls.get(callId);
-      if (member && isPort(remote?.port) && !member.stats.received) member.remote = remote;
+      if (member && (remote === null || isPort(remote?.port)) && !member.stats.received) member.remote = remote;
     },
 
     leave(callId, why = "left") {
@@ -356,6 +356,8 @@ export function createMedia({ range = { min: 5062, max: 5199 }, host, echo = fal
       return member;
     },
 
+    // Whether any audio has come from the call.
+    received: (callId) => Boolean(calls.get(callId)?.stats.received),
     has: (callId) => calls.has(callId),
     channels: () => [...channels.values()].map((room) => ({ name: room.name, members: [...room.members.values()].map((member) => ({ label: member.label, codec: member.codec.name, port: member.port, ...member.stats })) })),
 

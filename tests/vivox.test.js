@@ -8,6 +8,7 @@ import net from "node:net";
 import os from "node:os";
 import path from "node:path";
 import { createServer } from "../src/server.js";
+import { startSipServer } from "../src/vivox/sip-server.js";
 import { buildRtp, createMedia, parseRtp, ulawDecode, ulawEncode } from "../src/vivox/media.js";
 import { buildResponse, chooseCodec, header, headers, param, parseSdp, parseSip, splitStream, uriOf } from "../src/vivox/sip.js";
 import { accountUri, channelUri, createVivoxKeys, decodeToken, signToken, userOf, verifyToken } from "../src/vivox/tokens.js";
@@ -520,8 +521,56 @@ test("SIP server: an offer without a usable audio port is answered 488, and call
     await new Promise((resolve) => setTimeout(resolve, 100));
     for (let i = 0; i < 25; i++) await rtp.next(); // more than came before the new offer
     assert.ok(parseRtp(await rtp.next((packet) => Boolean(parseRtp(packet)))));
+
+    // On hold (c=0.0.0.0) it gets no stream; the next offer brings it back.
+    let heard = 0;
+    rtp.socket.on("message", () => heard++);
+    const offerAgain = async (cseq, body) => {
+      client.send(invite("good", rtp.port, { body }).replace("CSeq: 1 INVITE", `CSeq: ${cseq} INVITE`), backend.sipPort);
+      await client.next((packet) => header(parseSip(packet), "cseq") === `${cseq} INVITE` && status(packet) === 200);
+      await new Promise((resolve) => setTimeout(resolve, 200)); // what was on its way
+      heard = 0;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return heard;
+    };
+    assert.equal(await offerAgain(3, passive(rtp.port).replace("c=IN IP4 127.0.0.1", "c=IN IP4 0.0.0.0")), 0);
+    assert.ok(await offerAgain(4, passive(rtp.port)) > 0);
   } finally {
     backend.close();
+    client.close();
+    rtp.close();
+  }
+});
+
+test("SIP server: a call never acknowledged ends unless its audio came; so many calls at once and no more", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-vivox-"));
+  const keys = createVivoxKeys(dataDir);
+  const server = await startSipServer({ network: { allows: () => true, bindAddress: () => "127.0.0.1" }, keys, port: 0, ackTimeout: 400, maxCalls: 3 });
+  const client = await udpClient();
+  const rtp = await udpClient();
+  try {
+    const answerTo = async (callId) => {
+      client.send(invite(callId, rtp.port), server.port);
+      return parseSip(await client.next((packet) => {
+        const message = parseSip(packet);
+        return header(message, "call-id") === callId && message.status !== 100;
+      }));
+    };
+    const up = () => server.calls().map(({ callId }) => callId).sort();
+    assert.equal((await answerTo("silent")).status, 200);
+    const speaking = await answerTo("speaking");
+    rtp.socket.send(buildRtp({ payloadType: 0, sequence: 1, timestamp: 160, ssrc: 5, payload: Buffer.alloc(160, 0xff) }),
+      parseSdp(speaking.body).media[0].port, "127.0.0.1");
+    assert.equal((await answerTo("answered")).status, 200);
+    client.send(["ACK sip:c@127.0.0.1 SIP/2.0", "Via: SIP/2.0/UDP 127.0.0.1:50001;branch=z9hG4bK-a", "From: <sip:.acc1.@core.vivox.invalid>;tag=f",
+      "To: <sip:c@core.vivox.invalid>", "Call-ID: answered", "CSeq: 1 ACK", "Content-Length: 0", "", ""].join("\r\n"), server.port);
+    assert.equal((await answerTo("fourth")).status, 503);
+    for (let i = 0; i < 100 && up().length > 2; i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.deepEqual(up(), ["answered", "speaking"]);
+    assert.equal((await answerTo("fourth")).status, 200);
+  } finally {
+    server.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
     client.close();
     rtp.close();
   }
