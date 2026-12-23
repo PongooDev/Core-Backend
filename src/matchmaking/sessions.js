@@ -153,8 +153,9 @@ function countOpenSlots(session) {
 // own restarts. A running server never registers again: it keeps its session id for the rest of its match and sends its
 // updates, heartbeats, player changes, stop and end to it (the live backend's log, 2026-11-23 to 12-09: all 243 session
 // 404s were sessions created before a restart, each server retrying its full update for the rest of the match). Without
-// dataDir (the unit tests') they live in memory only. A session restored from before a restart is still dropped once its
-// server hasn't heartbeated for staleAfterMs, so one whose server stopped while the backend was down goes.
+// dataDir (the unit tests') they live in memory only. A session restored from before a restart waits staleAfterMs from the
+// restart for its server, which can't heartbeat while the backend is down: until then one silent for longer is in no list,
+// and its server's next call brings it back. One whose server stopped while the backend was down goes.
 // regionFallback: whether a search for a region with no server searches every region (the admin panel's setting, asked
 // each search; Core-Backend #123). serverRegions: the admin panel's
 // server regions, asked each search (#142).
@@ -181,6 +182,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
   serverModes = () => [], dataDir = null } = {}) {
   const sessions = new Map();
   const file = dataDir ? path.join(dataDir, "matchmaking", "sessions.json") : null;
+  const restoredAt = file ? Date.now() : 0;
   if (file) {
     let saved = null;
     try {
@@ -210,9 +212,9 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
   function live() {
     const now = Date.now();
     for (const [id, session] of sessions) {
-      if (now - Date.parse(session.lastUpdated) > staleAfterMs && sessions.delete(id)) persist();
+      if (now - Math.max(Date.parse(session.lastUpdated), restoredAt) > staleAfterMs && sessions.delete(id)) persist();
     }
-    return [...sessions.values()];
+    return [...sessions.values()].filter((session) => now - Date.parse(session.lastUpdated) <= staleAfterMs);
   }
 
   const touch = (session) => { session.lastUpdated = new Date().toISOString(); };
@@ -354,7 +356,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       }
       return session;
     },
-    // Every saved match, [[session id, match]], ended ones too.
+    // Every saved match, [[session id, match]], those whose server hasn't been heard from since the restart too.
     savedMatches: () => [...sessions].map(([id, session]) => [id, session.match])
       .filter(([, match]) => match && [match.parties, match.players, match.noFill].every(Array.isArray) && typeof match.bucketId === "string"),
 

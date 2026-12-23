@@ -876,19 +876,28 @@ test("a session survives a backend restart: the server's update, heartbeat, play
   }
 });
 
-test("a session restored from before a restart is dropped once its server has been silent too long", () => {
+test("a session restored from before a restart is in no list while its server is silent, comes back with its next call, and is dropped without one", (t) => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-sessions-"));
   try {
     const first = createSessionStore({ dataDir });
     const kept = first.create(emptyServer, "127.0.0.1");
     const silent = first.create({ ...emptyServer, serverPort: 7778 }, "127.0.0.1");
-    silent.lastUpdated = new Date(Date.now() - 10 * 60 * 1000).toISOString();
-    first.flush();
+    const gone = first.create({ ...emptyServer, serverPort: 7779 }, "127.0.0.1");
+    // The backend was down for ten minutes, and heard from one server since.
+    for (const session of [silent, gone]) session.lastUpdated = new Date(Date.now() - 10 * 60 * 1000).toISOString();
     first.heartbeat(kept.id);
     first.flush();
     const second = createSessionStore({ dataDir });
+    assert.deepEqual(second.list().map(({ id }) => id), [kept.id]);
+    assert.ok(second.heartbeat(silent.id));
+    assert.deepEqual(second.list().map(({ id }) => id), [kept.id, silent.id]);
+    // No word from the last one within five minutes of the restart.
+    t.mock.timers.enable({ apis: ["Date"], now: Date.now() + 4 * 60 * 1000 });
+    second.heartbeat(kept.id);
+    assert.ok(second.get(gone.id));
+    t.mock.timers.tick(2 * 60 * 1000);
     assert.ok(second.get(kept.id));
-    assert.equal(second.get(silent.id), undefined);
+    assert.equal(second.get(gone.id), undefined);
     assert.deepEqual(createSessionStore().list(), []);
   } finally {
     fs.rmSync(dataDir, { recursive: true, force: true });
