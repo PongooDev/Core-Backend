@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { currentBuild } from "../builds/context.js";
+import { currentBuild, inBuild } from "../builds/context.js";
 import { bookData } from "../collectionbook/pages.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getCardPack } from "../gamedata/items.js";
@@ -505,6 +505,53 @@ function winterLlama2019() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(weighted([["weapon", 50], ["hero", 50]]) === "weapon" && weapons.length ? weapons : heroes.length ? heroes : weapons)];
 }
 
+// The other event llamas sold for tickets (store/catalog.js), each "Guarantees at least one Epic or better limited time <set> weapon or
+// Hero!": the set is the event's special pages of the build's own collection book. Its Epic and Legendary items are the llama's;
+// a section with a Legendary alone is the Event Store's or a quest's, left out. An Upgrade Llama's items and one weapon or hero,
+// half and half, Epic or (a quarter of the time) Legendary (🟡 the odds are Core's).
+const eventLlamaPages = {
+  cardpack_event_2017_winter: { weapons: /^PageSpecial_Weapons_((Melee|Ranged)_Winter2017|VacuumTube)$/i, heroes: /^PageSpecial_Winter2017_Heroes$/i },
+  cardpack_event_2018_spring: { weapons: /^PageSpecial_Weapons_ChineseNewYear2018$/i, heroes: /^PageSpecial_ChineseNewYear2018_Heroes$/i },
+  cardpack_event_2018_storm: { weapons: /^PageSpecial_(StormZoneCyber_(Melee|Ranged)|Weapons_Neon)$/i, heroes: /^PageSpecial_StormZoneCyber_Heroes$/i },
+  cardpack_event_2018_blockbuster: { weapons: /^PageSpecial_Blockbuster2018_(Melee|Ranged)$/i, heroes: /^PageSpecial_(ShadowOps|Blockbuster2018)_Heroes$/i },
+  cardpack_event_2018_roadtrip: { weapons: /^PageSpecial_RoadTrip2018_Weapons$/i, heroes: /^PageSpecial_(WildWest|RoadTrip2018)_Heroes$/i },
+  // 11.00's Wild West Llama: "limited time Flintlock weapon or Hero!".
+  cardpack_event_2019_season11_ww: { weapons: /^PageSpecial_RoadTrip2018_Weapons$/i, heroes: /^PageSpecial_(WildWest|RoadTrip2018)_Heroes$/i },
+  // 6.20's Fortnitemares Llama, "plus at least one Fortnitemares Survivor!". 6.20's book has no Fortnitemares weapons (its two are the
+  // Event Store's and the Costume Party's), so a hero there.
+  cardpack_event_2018_halloween: { weapons: /^PageSpecial_Weapons_FortNitemares$/i, heroes: /^PageSpecial_Halloween2017_Heroes$/i, survivor: true }
+};
+const hasRarity = (templateId, rarity) => templateId.toLowerCase().split("_").includes(rarity);
+function eventPageItems(pagePattern, rarity) {
+  const { pages, sections, slots } = bookData();
+  return Object.entries(pages).filter(([page]) => pagePattern.test(page)).flatMap(([, page]) => page.sections ?? []).flatMap((section) => {
+    const ids = (sections[section]?.slots ?? []).map((slot) => slots[slot]?.items?.[0]).filter((templateId) => templateId && hasItem(templateId));
+    return ["vr", "sr"].every((wanted) => ids.some((templateId) => hasRarity(templateId, wanted))) ? ids.filter((templateId) => hasRarity(templateId, rarity)) : [];
+  });
+}
+function eventLlama({ weapons, heroes, survivor }) {
+  const rarity = weighted([["vr", 75], ["sr", 25]]);
+  const sets = [weapons, heroes].map((pagePattern) => eventPageItems(pagePattern, rarity)).filter((items) => items.length);
+  return [...llama(llamas.cardpack_bronze), ...(sets.length ? pickOne(pick(sets)) : []),
+    ...(survivor ? pickOne(halloweenPool("worker", weighted([["uc", 30], ["r", 40], ["vr", 20], ["sr", 10]]))) : [])];
+}
+
+// The Birthday Llamas: 5.10's (CardPack_Event_2018_Anniversary), "at least one Legendary and one Epic or better, including one Hero!",
+// in 9.40's words "a weapon schematic and hero introduced during the first year of Fortnite events", and 9.40's second one
+// (CardPack_Event_2019_Anniversary) "during the second year". The events' items are the collection book's special pages', the first
+// year's those that 5.10's book has (CL-4240749, the birthday's own build, July 2018).
+const firstYearBuild = "4240749";
+const eventPages = /^PageSpecial_(?!.*Crystal)/i;
+const yearItems = (rarity) => eventPageItems(eventPages, rarity).map((templateId) => templateId.toLowerCase());
+function birthdayLlama(firstYear) {
+  const rarities = pick([["vr", "sr"], ["sr", "vr"], ["sr", "sr"]]);
+  const ofYear = ["schematic:", "hero:"].map((type, index) => {
+    const first = new Set(inBuild(firstYearBuild, () => yearItems(rarities[index])));
+    return eventPageItems(eventPages, rarities[index]).filter((templateId) => templateId.toLowerCase().startsWith(type) && first.has(templateId.toLowerCase()) === firstYear);
+  });
+  return [...llama(llamas.cardpack_bronze), ...ofYear.flatMap(pickOne)];
+}
+
 // The Jack-O-Launcher's own pack (CardPack_Ranged_Launcher_Halloween_SR, "Jack-O-Launcher"), the Costume Party Survivors'
 // last collection book section's reward: SID_Launcher_Pumpkin_RPG_SR_Ore_T01. Every build from 1.8 has both; the pack's
 // names say nothing the schematic's id has, so it is named here.
@@ -558,6 +605,8 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_season11") return fortnitemaresLlama2019();
   if (group === "cardpack_event_2019_winter") return winterLlama2019();
   if (group === "cardpack_event_2019_winter_inner") return pickOne(winterLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
+  if (eventLlamaPages[group]) return eventLlama(eventLlamaPages[group]);
+  if (group === "cardpack_event_2018_anniversary" || group === "cardpack_event_2019_anniversary") return birthdayLlama(group === "cardpack_event_2018_anniversary");
   const launcher = jackOLauncher(group);
   if (launcher.length) return launcher;
   const vindertechWeapon = vindertechPack(group);

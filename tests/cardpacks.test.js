@@ -277,3 +277,32 @@ test("the Legendary Troll Stash holds eight items, one of them Legendary, not on
     }
   });
 });
+
+test("a ticket llama holds a weapon or hero of its own event, Epic or Legendary", () => {
+  const last = (build, name, count = 1) => inBuild(build, () => Array.from({ length: 40 }, () => rollContents(`CardPack:cardpack_event_${name}`).slice(-count).map(({ templateId }) => templateId)));
+  const sets = [
+    ["3807424", "2017_winter", /vacuumtube|hid_[a-z]+_013_/], ["3889387", "2018_spring", /dragon|hid_[a-z]+_014_/],
+    ["4000805", "2018_storm", /neonglow|hid_[a-z]+_015_/], ["4039451", "2018_blockbuster", /military|hid_[a-z]+_016_/],
+    ["4214610", "2018_roadtrip", /flintlock|hid_[a-z]+_017_/], ["9603448", "2019_season11_ww", /flintlock|hid_[a-z]+_017_/]
+  ];
+  for (const [build, name, set] of sets) for (const [templateId] of last(build, name)) {
+    assert.match(templateId, set, name);
+    assert.match(templateId, /_(vr|sr)_/, name);
+  }
+  for (const [hero, survivor] of last("4497486", "2018_halloween", 2)) {
+    assert.match(hero, /^Hero:hid_.*hw_(vr|sr)_t01$/);
+    assert.match(survivor, /^Worker:worker_?halloween/);
+  }
+});
+
+test("a Birthday Llama holds a weapon and a hero of its year, one of them Legendary", () => {
+  const birthday = (build, name) => inBuild(build, () => Array.from({ length: 40 }, () => rollContents(`CardPack:cardpack_event_${name}`).slice(-2).map(({ templateId }) => templateId)));
+  const first = birthday("4240749", "2018_anniversary");
+  const second = birthday("7315705", "2019_anniversary");
+  for (const [weapon, hero] of [...first, ...second]) {
+    assert.match(weapon, /^Schematic:/);
+    assert.match(hero, /^Hero:/);
+    assert.ok([weapon, hero].every((templateId) => /_(vr|sr)_/.test(templateId)) && [weapon, hero].some((templateId) => /_sr_/.test(templateId)));
+  }
+  assert.ok(!second.flat().some((templateId) => /vacuumtube|dragon|neonglow|scavenger|hydraulic/.test(templateId)), "no first year item");
+});
