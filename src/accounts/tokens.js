@@ -9,6 +9,11 @@ const accessLifetime = 8 * 60 * 60;
 const refreshLifetime = 24 * 60 * 60;
 // The game's own tokens without an account kept at once, the oldest out first: a game needs one until it has logged in.
 const maxClientTokens = 5000;
+// An account's logins kept at once, the oldest out first: many more than a player's games, or a host's gameservers on one
+// account. One in use stays whatever their number: a running game checks its token every minute, and a gameserver's
+// session has a heartbeat every 30 s.
+const maxAccountTokens = 100;
+const inUseMs = 15 * 60_000;
 
 function newToken() {
   return crypto.randomBytes(16).toString("hex");
@@ -16,12 +21,14 @@ function newToken() {
 
 // Tokens are saved so a running game stays logged in across a backend restart: the client checks its token every
 // minute and logs out if the check fails and its refresh token is refused.
-export function createTokenStore(dataDir, { maxClients = maxClientTokens } = {}) {
+export function createTokenStore(dataDir, { maxClients = maxClientTokens, maxPerAccount = maxAccountTokens } = {}) {
   const file = dataDir && path.join(dataDir, "tokens.json");
   const access = new Map();
   const refresh = new Map();
   // account id -> when its game last showed itself (seen), for the party service's absences. In memory only.
   const lastSeen = new Map();
+  // access token -> when a request last came with it. In memory only: after a restart every saved one counts as in use.
+  const lastUsed = new Map();
 
   if (file && fs.existsSync(file)) {
     // Only keeps games logged in across a restart, so a damaged file (Core-Launcher #34) costs a login, not the start.
@@ -33,7 +40,11 @@ export function createTokenStore(dataDir, { maxClients = maxClientTokens } = {})
       log("Core", `Ignoring ${file}: ${error.reason}; games logged in before this start log in again`);
     }
     const now = Date.now();
-    for (const session of saved.access ?? []) if (session.expiresAt > now) access.set(session.token, session);
+    for (const session of saved.access ?? []) {
+      if (session.expiresAt <= now) continue;
+      access.set(session.token, session);
+      lastUsed.set(session.token, now);
+    }
     for (const entry of saved.refresh ?? []) if (entry.expiresAt > now) refresh.set(entry.token, entry);
   }
 
@@ -47,6 +58,22 @@ export function createTokenStore(dataDir, { maxClients = maxClientTokens } = {})
     for (const [token, entry] of refresh) if (entry.expiresAt <= now) refresh.delete(token);
     const clients = [...access.values()].filter((session) => !session.accountId && session.clientId !== dedicatedServerClient.id);
     for (const { token } of clients.slice(0, Math.max(0, clients.length - maxClients))) access.delete(token);
+    for (const token of lastUsed.keys()) if (!access.has(token)) lastUsed.delete(token);
+  }
+
+  // An account's logins over their number, before a new one: never one in use, nor the DedicatedServer client's.
+  function dropOldLogins(accountId, now) {
+    const inUse = (token) => now - (lastUsed.get(token) ?? -Infinity) < inUseMs;
+    for (const [entries, used] of [[access, ({ token }) => inUse(token)], [refresh, (entry) => inUse(entry.access)]]) {
+      const own = [...entries.values()].filter((entry) => entry.accountId === accountId && entry.clientId !== dedicatedServerClient.id);
+      let over = own.length - (maxPerAccount - 1);
+      for (const entry of own) {
+        if (over <= 0) break;
+        if (used(entry)) continue;
+        entries.delete(entry.token);
+        over--;
+      }
+    }
   }
 
   function issue(clientId, account, grantType, { lifetime = accessLifetime, withRefresh = true } = {}) {
@@ -58,6 +85,7 @@ export function createTokenStore(dataDir, { maxClients = maxClientTokens } = {})
       grantType,
       expiresAt: now + lifetime * 1000
     };
+    if (account) dropOldLogins(account.id, now);
     access.set(session.token, session);
     dropOld(now);
 
@@ -70,7 +98,7 @@ export function createTokenStore(dataDir, { maxClients = maxClientTokens } = {})
     };
 
     if (account && withRefresh) {
-      const refreshToken = { token: newToken(), clientId, accountId: account.id, expiresAt: now + refreshLifetime * 1000 };
+      const refreshToken = { token: newToken(), clientId, accountId: account.id, access: session.token, expiresAt: now + refreshLifetime * 1000 };
       refresh.set(refreshToken.token, refreshToken);
       Object.assign(response, {
         refresh_token: refreshToken.token,
@@ -152,6 +180,7 @@ export function createTokenStore(dataDir, { maxClients = maxClientTokens } = {})
         save();
         return null;
       }
+      lastUsed.set(token, Date.now());
       return session;
     },
 

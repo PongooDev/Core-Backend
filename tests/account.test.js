@@ -1,5 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { dedicatedServerClient } from "../src/accounts/clients.js";
 import { createTokenStore } from "../src/accounts/tokens.js";
 import { clientToken, dedicatedServerToken, del, get, post, startBackend, userLogin } from "./helpers.js";
@@ -113,6 +116,31 @@ test("the newest tokens without an account are kept, and every gameserver's and 
   const games = Array.from({ length: 5 }, () => tokens.issueClient("game"));
   assert.deepEqual(games.map(({ access_token }) => Boolean(tokens.find(access_token))), [false, false, true, true, true]);
   for (const { access_token } of kept) assert.ok(tokens.find(access_token));
+});
+
+test("an account's oldest logins go past their number, never one in use, a gameserver's or another account's", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-tokens-"));
+  try {
+    let tokens = createTokenStore(dataDir, { maxPerAccount: 3 });
+    const player = { id: "a" };
+    const stays = [tokens.issueUser(dedicatedServerClient.id, player, "password"), tokens.issueUser("game", { id: "b" }, "password")];
+    const playing = tokens.issueUser("game", player, "password");
+    assert.ok(tokens.find(playing.access_token));
+    const logins = Array.from({ length: 5 }, () => tokens.issueUser("game", player, "password"));
+    const saved = JSON.parse(fs.readFileSync(path.join(dataDir, "tokens.json"), "utf8"));
+    const expected = [...stays, playing, ...logins.slice(3)];
+    assert.deepEqual(saved.access.map(({ token }) => token), expected.map(({ access_token }) => access_token));
+    assert.deepEqual(saved.refresh.map(({ token }) => token), expected.map(({ refresh_token }) => refresh_token));
+    // After a restart none of the saved ones is known to be unused.
+    tokens = createTokenStore(dataDir, { maxPerAccount: 3 });
+    tokens.issueUser("game", player, "password");
+    for (const { access_token, refresh_token } of expected) {
+      assert.ok(tokens.find(access_token));
+      assert.ok(tokens.useRefreshToken(refresh_token));
+    }
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
 });
 
 test("two-factor authentication counts as enabled everywhere (#310)", async () => {
