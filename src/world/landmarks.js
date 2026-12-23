@@ -1,3 +1,4 @@
+import { currentBuild } from "../builds/context.js";
 import { spring2019Landmarks } from "../events/spring2019.js";
 import { yarrrsReturnLandmarks } from "../events/yarrrsreturn.js";
 import { difficultyOf, missionMeets, missionObjectives, questPath } from "./quests.js";
@@ -86,14 +87,15 @@ export const landmarkMissions = [
   // TestMissionGens, but the one Epic's own Storm King theater of 11.10 runs, world/stormking.js), its zone BP_ZT_DUDEBRO and a
   // difficulty row of its own for it at zone 5's difficulty, Theater_Hard_Zone5_Dudebro ("70 - 4 Players"), and every build since
   // keeps all three. 11.10's to 11.21's Storm King theater has it too while it is up; this tile is there without it.
-  // Off the map for now (notPlaced): nobody has seen BP_ZT_DUDEBRO, a zone only this tile uses, load and run on Core's
-  // gameserver yet. Without that line it is back.
+  // On the map from 13.00 (firstBuild): BP_ZT_DUDEBRO, a zone only this tile uses, has been seen to load and run on Core's
+  // gameserver on 13.20 only (its mission, the boss and his death, without players). 7.00 to 12.61 get it by a lower firstBuild
+  // once the zone has run there.
   {
     questId: "cannyvalley_landmark_bossfight",
     missionGenerator: "/Game/World/MissionGens/TestMissionGens/MissionGen_DUDEBRO.MissionGen_DUDEBRO_C",
     zoneTheme: "/Game/World/ZoneThemes/ZT_DUDEBRO/BP_ZT_DUDEBRO.BP_ZT_DUDEBRO_C",
     difficultyRow: "Theater_Hard_Zone5_Dudebro",
-    notPlaced: true
+    firstBuild: 13649278
   }
 ];
 
@@ -163,7 +165,8 @@ const zoneOf = (region, theater) => Number((region.regionTags?.gameplayTags ?? [
 export function placeLandmarks(data, world) {
   const theater = theaterOf(data);
   if (!theater) return;
-  const landmarks = [...(landmarksByTheater[theater] ?? []), ...eventLandmarks].filter((landmark) => !landmark.notPlaced);
+  const landmarks = [...(landmarksByTheater[theater] ?? []), ...eventLandmarks]
+    .filter(({ firstBuild }) => !firstBuild || Number(currentBuild()) >= firstBuild);
   // A zone's regions by zone, then by difficulty (Stonewood's zone 3 is Theater_Start_Zone3 and a harder Start_Zone4 region).
   const rowOf = (region) => region.missionData.difficultyWeights[0].difficultyInfo.rowName;
   const zones = data.regions.filter((region) => zoneOf(region, theater) && region.missionData?.difficultyWeights?.length === 1)

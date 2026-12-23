@@ -261,11 +261,24 @@ test("7.00's Save the World: Canny Valley Act 3's two landmarks on zone 5; 6.31'
   }
 });
 
-// Its tile is made but switched off (world/landmarks.js notPlaced).
-test("Canny Valley's last quest has no Storm King tile on the campaign's map yet; what it would run meets the quest", () => {
-  const { questId, missionGenerator, difficultyRow, zoneTheme, notPlaced } = landmarkMissions.find((landmark) => landmark.questId === "cannyvalley_landmark_bossfight");
-  assert.equal(notPlaced, true);
-  for (const build of [v700, "5046157", "7609292", "9380822", "10481509", "11265652", "13884634"]) {
+// Its zone has been seen to run on 13.20 (world/landmarks.js firstBuild).
+test("Canny Valley's last quest has the Storm King on a tile of its own from 13.00, at his own difficulty row; 7.00 to 12.61 have none yet", () => {
+  const { questId, missionGenerator, difficultyRow, zoneTheme } = landmarkMissions.find((landmark) => landmark.questId === "cannyvalley_landmark_bossfight");
+  for (const build of ["13649278", "13777676", "13884634"]) {
+    inBuild(build, () => {
+      const info = worldInfo(at("2026-11-16T12:00:00Z"));
+      const place = info.theaters.findIndex(({ uniqueId }) => uniqueId === cannyValleyId);
+      const { tiles } = info.theaters[place];
+      const own = tiles.filter((tile) => tile.zoneTheme === zoneTheme);
+      assert.equal(own.length, 1, build);
+      assert.equal(own[0].requirements.activeQuestDefinition, questPath(questId), build);
+      assert.deepEqual(own[0].linkedQuests, [{ questDefinition: questPath(questId) }], build);
+      const mission = info.missions[place].availableMissions.find((candidate) => candidate.tileIndex === tiles.indexOf(own[0]));
+      assert.deepEqual([mission?.missionGenerator, mission?.missionDifficultyInfo.rowName], [missionGenerator, difficultyRow], build);
+      assert.ok(missionMeets(missionObjectives(questId)[0], mission.missionGenerator, mission.missionDifficultyInfo.rowName), build);
+    });
+  }
+  for (const build of [v700, "5046157", "7609292", "9380822", "10481509", "11265652", "12837456"]) {
     inBuild(build, () => {
       const { tiles } = worldInfo(at("2026-11-16T12:00:00Z")).theaters.find(({ uniqueId }) => uniqueId === cannyValleyId);
       assert.ok(tiles.some((tile) => tile.requirements?.activeQuestDefinition), build);
