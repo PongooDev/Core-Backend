@@ -257,6 +257,13 @@ export function createStatsStore(dataDir) {
       writeJson(file(accountId), stats);
     },
 
+    // The account's whole record replaced (a moved profile, profiletransfer/account.js); null for none.
+    replace(accountId, stats) {
+      cache.delete(accountId);
+      if (stats) writeJson(file(accountId), stats);
+      else fs.rmSync(file(accountId), { force: true });
+    },
+
     // A stat of a playlist in a window (and a season, when one is given), 0 when none was recorded.
     stat(accountId, playlistId, stat, window, now = new Date(), season = undefined) {
       return value(windowed(accountId, window, now, season)[playlistId], stat);

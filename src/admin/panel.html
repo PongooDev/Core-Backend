@@ -3665,6 +3665,7 @@
       { ...friendsPage, title: "What friends enter", text: "What friends enter", keys: "friends address ip connect join" },
       { ...friendsPage, title: "Ports to forward", text: "Ports to forward", keys: "ports port forward router firewall udp tcp" },
       { ...friendsPage, title: "Public address", text: "Public address", keys: "public ip address dns duckdns" },
+      { ...friendsPage, title: "Players moving their profile", text: "Players moving their profile", keys: "profile transfer retrieve import allow request backup restore launcher" },
       { ...friendsPage, title: "Behind a reverse proxy", text: "Behind a reverse proxy", keys: "proxy nginx caddy cloudflare tunnel" },
       { ...setAuth, title: "Password authentication", text: "Password Authentication", top: true, keys: "password passwords login logins security auth require", desc: "Make players log in with their own password." },
       { ...setAuth, title: "Require hardware ID", text: "Require Hardware ID", keys: "hardware hwid launcher ban login" },
@@ -7424,6 +7425,87 @@ Each starts active; quests the account already has are left as they are.`, {
           noRewards));
     }
 
+    /* ---------- players moving their profile (admin/profiletransfer.js) ---------- */
+    // The sidebar's Friends link counts the requests waiting for the host, on every page.
+    const seenProfileRequests = new Set();
+    let profileMovesTimer = null;
+    async function loadProfileRequests() {
+      const { requests } = await api("/admin/api/profile-transfers");
+      const waiting = requests.filter((request) => request.state === "waiting");
+      const link = document.querySelector('nav.nav a[data-view="friends"]');
+      const count = link?.querySelector(".waiting") ?? el("span", { class: "waiting" });
+      count.textContent = waiting.length ? `(${waiting.length})` : "";
+      link?.append(count);
+      const fresh = waiting.filter((request) => !seenProfileRequests.has(request.id));
+      for (const request of fresh) seenProfileRequests.add(request.id);
+      if (fresh.length) toast(`${fresh[0].displayName} asks to move their profile: see Friends`);
+      return requests;
+    }
+    const profileSummaryText = (summary) => (summary ? [
+      summary.battleRoyaleLevel === null ? null : `Battle Royale level ${summary.battleRoyaleLevel}`,
+      summary.saveTheWorldLevel === null ? null : `Save the World level ${summary.saveTheWorldLevel}`,
+      `${fmt(summary.vbucks)} V-Bucks`, `${fmt(summary.cosmetics)} cosmetics`
+    ].filter(Boolean).join(" · ") : "No progress");
+    function profileMoves() {
+      const requestsBox = el("div", {});
+      const backupsBox = el("div", {});
+      let shown = "";
+      const requestCard = (request) => {
+        const code = request.needsCode ? el("input", { class: "field", inputmode: "numeric", autocomplete: "off", maxlength: "8", placeholder: "Code", "aria-label": `The code in ${request.displayName}'s launcher`, style: "width:120px" }) : null;
+        const answer = async (path, body, success) => {
+          const updated = await act(api(`/admin/api/profile-transfers/requests/${request.id}/${path}`, body), success);
+          if (updated) draw(updated.requests);
+          else refresh();
+        };
+        const time = new Date(request.expiresAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        return el("div", { style: "padding:14px 0; border-top:1px solid var(--line);" },
+          el("div", {}, el("a", { href: `#/players/${request.accountId}`, text: request.displayName }),
+            request.kind === "retrieve" ? " wants to copy their profile from this backend to their own" : " wants to replace their profile on this backend with the one from their own"),
+          el("p", { class: "note", text: `From ${request.address} · ${request.state === "waiting" ? `asked ${ago(request.createdAt)}, waits until ${time}` : `allowed: good for one move, until ${time}`}` }),
+          code ? el("p", { class: "note", text: "This account has no password, so anyone could be asking. Ask your friend for the code their launcher shows, and enter it here." }) : null,
+          request.state === "waiting" ? el("div", { class: "actions", style: "margin-top:8px" }, code,
+            btn("Allow", () => answer("allow", { code: code?.value ?? "" }, `Allowed ${request.displayName}'s request`), "primary"),
+            btn("Refuse", () => answer("refuse", {}, `Refused ${request.displayName}'s request`), "ghost")) : null);
+      };
+      const draw = (requests) => {
+        // Drawn again only when something changed, so a code being typed stays.
+        const now = JSON.stringify(requests.map((request) => [request.id, request.state]));
+        if (now === shown) return;
+        shown = now;
+        requestsBox.replaceChildren(...(requests.length ? requests.map(requestCard) : [el("div", { class: "empty", text: "Nobody is asking right now." })]));
+        showBackups();
+      };
+      const refresh = async () => {
+        try {
+          draw(await loadProfileRequests());
+        } catch { /* the header says when the backend doesn't answer */ }
+      };
+      const showBackups = async () => {
+        const found = await act(api("/admin/api/profile-transfers/backups"));
+        if (!found) return;
+        backupsBox.replaceChildren(...(found.backups.length ? [
+          el("h3", { style: "margin:16px 0 8px", text: "Profiles before they were replaced" }),
+          table([["Player", (b) => el("a", { href: `#/players/${b.accountId}`, text: b.displayName })],
+            ["Made", (b) => `${new Date(b.created).toLocaleString()}${b.reason === "restored" ? " (before a restore)" : ""}`],
+            ["Holds", (b) => profileSummaryText(b.summary)],
+            ["", (b) => btn("Restore", async () => {
+              if (!await confirmModal(`Put ${b.displayName}'s profile back as it was on ${new Date(b.created).toLocaleString()}?\nWhat they have now is backed up first.`, { title: "Restore a profile", confirmText: "Restore", confirmKind: "danger" })) return;
+              if (await act(api(`/admin/api/profile-transfers/backups/${b.accountId}/${b.id}/restore`, { confirm: true }), `${b.displayName}'s profile is back`)) showBackups();
+            }, "ghost small")]], found.backups)] : []));
+      };
+      // The page's own list only: not a setting to pin, and nothing the Dashboard's copy of this page has to load.
+      if (state.view === "friends") {
+        refresh();
+        clearInterval(profileMovesTimer);
+        every(5000, refresh);
+        profileMovesTimer = state.timers.at(-1);
+      }
+      return el("section", { class: "panel", "data-no-pins": "" },
+        el("div", { class: "panel-head" }, el("h2", { text: "Players moving their profile" })),
+        el("p", { class: "note", text: "A player can ask, in Core Launcher under Move profile, to take their own profile from here to their own backend, or to bring it here. Nothing moves until you allow it, each time. It holds their progress and items only: no password, friends, codes or receipts, and nothing of anyone else's." }),
+        requestsBox, backupsBox);
+    }
+
     /* ---------- play with friends ---------- */
     async function showFriends() {
       const network = await act(api("/admin/api/network"));
@@ -7451,6 +7533,7 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Play with friends" }),
           el("div", { class: "muted", text: "Let friends on other PCs log in to this backend and join your gameservers." })),
           el("div", { class: "actions" }, btn("Refresh", showFriends, "ghost"))),
+        profileMoves(),
         el("section", { class: "panel" },
           el("div", { class: "panel-head" }, el("h2", { text: "Remote access" }), network.remoteAccess ? chip("On", "good") : chip("Off: this PC only")),
           el("p", {
@@ -12969,6 +13052,7 @@ Each starts active; quests the account already has are left as they are.`, {
         const o = await api("/admin/api/overview");
         takePins(o, seq);
         $("pulse").className = "pulse";
+        loadProfileRequests().catch(() => {});
         $("server-line").replaceChildren(`${location.host} · ${o.online.length} online · ${o.sessions.length} sessions · up `, uptime(o.uptimeSeconds));
       } catch {
         $("pulse").className = "pulse down";

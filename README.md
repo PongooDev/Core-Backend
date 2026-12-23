@@ -367,6 +367,14 @@ the state `lobby` while the account's game is logged in to XMPP and `match` whil
 session; with `&after=<state>` it answers once the state changes, or after 55 s): another machine is only told about an
 account whose game plays from that machine's address, and anyone else hears `offline` with no name.
 
+The launcher's **Move profile** page takes a player's profile from one Core backend to another, both ways. The player
+signs in here with their account and asks; the host sees who asks and for what on the admin panel's **Friends** page (and in
+their own launcher) and presses **Allow** or **Refuse**. Nothing moves without that, and each yes is good for one move
+within 10 minutes; a request nobody answers ends after 30. When the account has no password, **Allow** also needs the code the
+player's launcher shows, so ask your friend for it. Only the player's own progress, items, stats and game settings move: no
+name, password, email, friends, codes, receipts or bans. The profile that is replaced is backed up first
+(`data/accounts/<id>/profile-backups`, the newest three), and **Restore** on the same page puts it back.
+
 The launcher's **Islands** page (Core-Launcher #21) moves Creative islands between Core backends, signed in as the
 player (the same login as Play, from any machine that may sign in): `GET /core/api/creative/islands?build=<CL>` lists
 the account's islands and free slots, `GET /core/api/creative/islands/<island id>/export` gives one island as a

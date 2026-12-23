@@ -93,6 +93,9 @@ import { waitingRoomRoutes } from "./services/fortnite/waitingroom.js";
 import { worldRoutes } from "./services/fortnite/world.js";
 import { friendsRoutes } from "./services/friends/lists.js";
 import { userSearchRoutes } from "./services/usersearch/search.js";
+import { createTransferRequests } from "./profiletransfer/requests.js";
+import { isProfileUpload, profileTransferRoutes } from "./services/core/profiletransfer.js";
+import { profileTransferAdminRoutes } from "./admin/profiletransfer.js";
 import { createPartyStore, partyRoutes } from "./services/party/parties.js";
 import { lightswitchRoutes } from "./services/lightswitch/status.js";
 import { channelsRoutes } from "./services/channels/settings.js";
@@ -211,6 +214,8 @@ export function createContext(config) {
     privacy,
     profiles,
     mailbox: createMailbox(),
+    // Players' requests to move their profile, waiting for the host (profiletransfer/requests.js).
+    transferRequests: createTransferRequests(),
     locks: createProfileLocks(),
     primaryMissions: createPrimaryMissions(),
     heldScores: createHeldScores({ waitMs: config.earnScoreWaitMs }),
@@ -321,7 +326,7 @@ export function createApp(config, context = createContext(config)) {
   // So does the Creative island upload (admin/creative.js, PongooDev/CoreV2#488), and an island file's import, the
   // player's (services/core/islands.js) and the admin's (Core-Launcher #21).
   const ownBody = (url) => url === "/admin/api/news/image" || url === islandImportPath || url === backupImportPath
-    || url === recordResultsPath
+    || url === recordResultsPath || isProfileUpload(url)
     || /^\/admin\/api\/accounts\/[^/]+\/creative\/([^/]+\/upload|import)$/.test(url);
   app.use((req, res, next) => (ownBody(req.path) ? next() : json(req, res, next)));
   app.use(express.urlencoded({ extended: false }));
@@ -381,6 +386,9 @@ export function createApp(config, context = createContext(config)) {
   app.use(coreStatusRoutes(context));
   app.use(corePresenceRoutes(context));
   app.use(coreIslandRoutes(context));
+  // Moving a player's profile between two backends, from Core-Launcher (profiletransfer/format.js).
+  app.use(profileTransferRoutes(context));
+  app.use(profileTransferAdminRoutes(context));
   app.use(coreTlsRoutes(context));
   app.use(networkAdminRoutes(context));
   // The admin panel's Creative tab and its players' islands (admin/creative.js, PongooDev/CoreV2#488).

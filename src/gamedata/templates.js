@@ -157,6 +157,13 @@ export async function prepareForeignTemplates() {
   }
 }
 
+// Every build's template ids together, lower-cased (after prepareForeignTemplates(), or read here): what a profile moved in
+// from another backend may hold (profiletransfer/format.js).
+export function everyTemplateId() {
+  while (!every) readOn();
+  return every;
+}
+
 // Templates no build's data has that only a later client knows: 12.00's (CL-11556442) locker item
 // (profiles/cosmeticlocker.js), which only 12.00's profile reads (the stat loadouts).
 const coreTemplates = [{ templateId: "cosmeticlocker:cosmeticlocker_athena", firstBuild: 11556442 }];
