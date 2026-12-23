@@ -7,6 +7,7 @@ import { acceptWebSocket } from "../stomp/websocket.js";
 import { hasCustomServers, reservationsOf, serverTakes } from "./custom-servers.js";
 import { regionAllowsAddress, regionGroup, regionMembers, regionName, regionOf, regionsOverlap, servedRegions } from "./regions.js";
 import { bucketPlaylist, serverHosts, serverModeLabel, serverModesOf } from "./server-modes.js";
+import { rejoinSilenceMs } from "./sessions.js";
 
 // Battle Royale's matchmaking service (MMS, from 1.7.2), both sides (Core-Docs Athena-Matchmaking-1.7.2.md and
 // Athena-Boot-1.7.2.md §1 C).
@@ -33,7 +34,7 @@ const ticketTypes = { player: "mms-player", session: "mms-session" };
 // settings change it (matchmakingGatherSeconds, Core-Backend #122); the queue's ETA counts it down.
 export const defaultGatherMs = 10_000;
 // How long a party's other members (each with their own ticket) are sent after the first.
-const partyMemberMs = 2 * 60 * 1000;
+const defaultPartyMemberMs = 2 * 60 * 1000;
 const playDelayMs = 1000;
 // The server's warmup starts with its first player, the others join during it (WarmupRequiredPlayerCount, read by
 // OnGivenMatchAssignment 0x3F3CD0).
@@ -800,7 +801,7 @@ const newId = () => crypto.randomUUID().replaceAll("-", "");
 export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoin = () => false, regionFallback = () => true, serverRegions = () => [], serverLimits = () => ({}), matchmakingModes = () => ({}),
   matchStartCountdown = () => false, warmupSeconds = () => null, matchStartBuffer = () => defaultMatchStartBufferSec, playerBots = () => false,
   regionHostingIps = () => ({}), customServers = () => [], customFallback = () => false, tournamentServers = () => [], serverModes = () => [],
-  mmrOf = null, captainOf = () => null, quiet = false }) {
+  mmrOf = null, captainOf = () => null, partyMemberMs = defaultPartyMemberMs, quiet = false }) {
   const say = quiet ? () => {} : (text) => log("Matchmaking", text);
   const gatherOf = () => {
     const value = typeof gatherMs === "function" ? gatherMs() : gatherMs;
@@ -813,7 +814,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   const servers = new Set();
   // Parties waiting for a server: {ticket, ws, size}.
   const waiting = [];
-  // Assigned matches by session id: {matchId, bucketId, assigned, parties, players, noFill, maxPlayers}. noFill: the
+  // Assigned matches by session id, oldest first, each until its session goes (the server limits count them, and the server's
+  // warmup report asks for its match's players and playlist): {matchId, bucketId, assigned, parties, players, noFill, maxPlayers}. noFill: the
   // players whose party doesn't fill (Squad Fill on No Fill), late parties' too, whose teams get no bots (CoreV2 #233).
   const matches = new Map();
   // Matches in their warmup that take late parties, by session id: {matchId, bucketId, maxPlayers, players (the
@@ -852,11 +854,14 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   }
 
   // The servers playing or forming a match of the mode in the region: NA's count North America's, NAE's and NAW's too
-  // (regions.js regionMembers, #123).
+  // (regions.js regionMembers, #123). One whose server stopped heartbeating (sessions.js rejoinSilenceMs: it crashed or lost its
+  // connection) holds no place, though its session stays for some minutes.
   function activeServersCount(region, mode) {
     let count = 0;
     const members = regionMembers(region);
-    for (const match of matches.values()) {
+    for (const [sessionId, match] of matches) {
+      const session = sessions.get(sessionId);
+      if (!session || Date.now() - Date.parse(session.lastUpdated) > rejoinSilenceMs) continue;
       const bucket = parseBucket(match.bucketId);
       if (members.includes(regionOf(bucket.region)) && modeByPlaylist[bucket.playlistId] === mode) {
         count++;
@@ -1047,11 +1052,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   function partyMatch(party) {
     const now = Date.now();
     for (const [sessionId, match] of matches) {
-      if (!sessions.get(sessionId) || now - match.assigned > partyMemberMs) {
-        matches.delete(sessionId);
-        continue;
-      }
-      if (match.parties.has(party.key)) return [sessionId, match];
+      if (!sessions.get(sessionId)) matches.delete(sessionId);
+      else if (now - match.assigned <= partyMemberMs && match.parties.has(party.key)) return [sessionId, match];
     }
     return null;
   }
@@ -1351,7 +1353,12 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       if (dropServer(server, "has no session any more: it leaves the matchmaking service")) server.ws.close(1001);
     }
   }
-  const stopWatchingSessions = sessions.watch?.(dropGoneServers);
+  // A match whose session went makes room under its region's server limit: the countdown places the parties waiting for it.
+  const stopWatchingSessions = sessions.watch?.(() => {
+    dropGoneServers();
+    const over = [...matches.keys()].filter((sessionId) => !sessions.get(sessionId));
+    for (const sessionId of over) matches.delete(sessionId);
+  });
 
   function assign(server) {
     const forming = server.forming;
@@ -1485,13 +1492,14 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     play(party, sessionId, open.matchId, { players: open.players.size + pendingOf(open, now), delaySec: (open.until - now) / 1000 });
   }
 
-  // The session of the match whose players these are: one taking late parties, else one this service assigned.
+  // The session of the match whose players these are: one taking late parties, else the last one this service assigned
+  // (players who left a match that still runs are in their next).
   function matchSessionOf(accountIds) {
     const ids = new Set(accountIds);
     for (const [sessionId, open] of lateJoins) {
       if ([...open.players, ...open.parties.flatMap((entry) => entry.players)].some((id) => ids.has(id))) return sessionId;
     }
-    for (const [sessionId, match] of matches) {
+    for (const [sessionId, match] of [...matches].reverse()) {
       if ([...match.players].some((id) => ids.has(id))) return sessionId;
     }
     return null;
@@ -1638,6 +1646,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     }
     servers.add(server);
     hosts.set(server.sessionId, server);
+    matches.delete(server.sessionId); // registered again: the match it had is over
     ws.on("message", (data) => {
       let parsed;
       try {

@@ -9,6 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, queuedPlayersFor, recentWaitMs, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
 import { regionGroup, regionList, regionMembers, regionOf, regionsOverlap, servedRegions } from "../src/matchmaking/regions.js";
+import { rejoinSilenceMs } from "../src/matchmaking/sessions.js";
 import { certUserAgent, dedicatedServerToken, del, get, openTunnel, post, send, startBackend, userLogin } from "./helpers.js";
 
 // MatchmakingServiceClient's connection: a WebSocket with the ticket in its Authorization header, which the browser-style
@@ -2460,6 +2461,92 @@ test("a party member's ticket queues on when its leader left and the server then
       assert.equal(error, null, `${error} (${seen})`);
       assert.deepEqual([state, sessionId], ["Finished", next.session.id]);
     } finally {
+      for (const connection of connections) connection.close();
+      backend.close();
+    }
+  }
+});
+
+// A match was forgotten 2 minutes after it was assigned (how long its party's other tickets follow it), while it was still
+// running: the region's server limit let the next one start, and its server's warmup report found no match.
+test("a running match counts for its region's server limit, and keeps its warmup answer, until its session ends", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 100, matchmakingPartyMemberMs: 200 });
+  const connections = [];
+  const assignment = (server, ms) => Promise.race([nextOf(server.connection, "AssignMatch"), new Promise((resolve) => setTimeout(resolve, ms, null))]);
+  const ready = (server, { payload }) => server.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: payload.matchId, result: "ready" } }));
+  try {
+    assert.equal((await post(backend.port, "/admin/api/matchmaking/config", undefined, { serverLimits: { NA: { duo: 1 } } })).status, 200);
+    const token = await dedicatedServerToken(backend.port);
+    const sessionOf = async (player) => (await reportWarmup(backend, token, { phase: "Warmup", accountIds: [player.accountId], secondsLeft: 60 })).body.sessionId;
+    const one = await regionServer(backend, "CoreServer1", "NA");
+    connections.push(one.connection);
+    const player = await regionPlayer(backend, "LimitFirst", "NA");
+    connections.push(player.connection);
+    ready(one, await assignment(one, 3000));
+    await nextOf(player.connection, "Play");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    const two = await regionServer(backend, "CoreServer2", "NA");
+    connections.push(two.connection);
+    const other = await regionPlayer(backend, "LimitSecond", "NA");
+    connections.push(other.connection);
+    const assigned = assignment(two, 3000);
+    assert.equal(await Promise.race([assigned, new Promise((resolve) => setTimeout(resolve, 600, "waits"))]), "waits");
+    assert.equal(await sessionOf(player), one.session.id);
+
+    // Its session over, the waiting player's match starts.
+    assert.equal((await del(backend.port, `/fortnite/api/matchmaking/session/${one.session.id}`, one.token)).status, 204);
+    const next = await assigned;
+    assert.ok(next, "the limit has room again");
+    ready(two, next);
+    await nextOf(other.connection, "Play");
+    assert.equal(await sessionOf(other), two.session.id);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
+// A server that crashed or lost its connection keeps its session for some minutes; one that registers again with the same
+// session is done with its match.
+test("a match whose server is silent, or has registered again, leaves its region's server limit", async () => {
+  const realNow = Date.now;
+  for (const again of [false, true]) {
+    const backend = await startBackend({ matchmakingGatherMs: 100 });
+    const connections = [];
+    const assignment = (connection, ms) => Promise.race([nextOf(connection, "AssignMatch"), new Promise((resolve) => setTimeout(resolve, ms, null))]);
+    try {
+      assert.equal((await post(backend.port, "/admin/api/matchmaking/config", undefined, { serverLimits: { NA: { duo: 1 } } })).status, 200);
+      const one = await regionServer(backend, "CoreServer1", "NA");
+      connections.push(one.connection);
+      const player = await regionPlayer(backend, "HeldFirst", "NA");
+      connections.push(player.connection);
+      const { payload } = await assignment(one.connection, 3000);
+      one.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: payload.matchId, result: "ready" } }));
+      await nextOf(player.connection, "Play");
+
+      let free;
+      if (again) {
+        one.connection.close();
+        const ticket = await get(backend.port, `/fortnite/api/game/v2/matchmakingservice/ticket/session/${one.session.id}?bucketIds=${encodeURIComponent("858118782:0:NA:*")}&minPlayers=1&maxPlayers=100`, one.token);
+        free = await matchmakingClient(backend.port, authorizationOf(ticket.body));
+        assert.equal(JSON.parse(await free.next()).name, "Registered");
+      } else {
+        free = (await regionServer(backend, "CoreServer2", "NA")).connection;
+      }
+      connections.push(free);
+      const other = await regionPlayer(backend, "HeldSecond", "NA");
+      connections.push(other.connection);
+      const assigned = assignment(free, 4000);
+      if (!again) {
+        assert.equal(await Promise.race([assigned, new Promise((resolve) => setTimeout(resolve, 1300, "waits"))]), "waits");
+        Date.now = () => realNow() + rejoinSilenceMs + 1000;
+      }
+      const next = await assigned;
+      assert.ok(next, again ? "the server's own place is free again" : "a silent server holds no place");
+      assert.deepEqual(next.payload.teams, [[[other.accountId]]]);
+    } finally {
+      Date.now = realNow;
       for (const connection of connections) connection.close();
       backend.close();
     }

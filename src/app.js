@@ -233,7 +233,7 @@ export function createContext(config) {
       // The match's MMR is its party leader's (stats/mmr.js): the party service's captain where the build has one.
       mmrOf: (accountId) => stats.mmr(accountId),
       captainOf,
-      quiet: config.requestLog === false }),
+      partyMemberMs: config.matchmakingPartyMemberMs, quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 and later, while the admin panel's switch is on.
     vivox: createVivoxService({ dataDir: config.dataDir, network, settings, config, accounts, quiet: config.requestLog === false }),
