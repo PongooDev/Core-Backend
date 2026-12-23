@@ -84,9 +84,10 @@ test("the Derby Dynamo Challenge Pack gives the outfit and back bling, whose cha
   });
 });
 
-test("Season 13's shop sells 13.40's outfits on 13.40 alone", () => {
+test("Season 13's shop sells 13.40's outfits on 13.40 alone, and Scoops & Slices from 13.30", () => {
   const shop = (build, date) => inBuild(build, () => itemShopOffers(new Date(`${date}T12:00:00Z`), { mode: "original", seasonStarts: { 13: "2020-06-17" } }));
   const text = (build, date) => JSON.stringify(shop(build, date)).toLowerCase();
+  for (const [build, there] of [[v1340, true], [v1330, true], ["13777676", false]]) assert.equal(/scoops & slices/.test(text(build, "2020-08-18")), there, build);
   const days = Array.from({ length: 22 }, (_, i) => new Date(Date.UTC(2020, 7, 5 + i)).toISOString().slice(0, 10));
   const sold = (build, id) => days.some((day) => text(build, day).includes(id));
   for (const id of ["cid_834_athena_commando_m_axl", "cid_822_athena_commando_f_angler"]) assert.deepEqual([sold(v1340, id), sold(v1330, id)], [true, false], id);

@@ -68,6 +68,18 @@
     "galaxypack": { "title": "Galaxy Pack", "price": 2800, "regularPrice": 4000, "firstBuild": 13884634, "displayAsset": "DA_Featured_GalaxyPack",
       "note": "first sold on 1 August 2020 (13.30), 1,200 V-Bucks off the four's 4,000",
       "items": ["AthenaCharacter:cid_337_athena_commando_f_celestial", "AthenaBackpack:bid_562_celestialfemale", "AthenaPickaxe:pickaxe_id_429_celestialfemale1h", "AthenaGlider:glider_id_228_celestialfemale"] },
+    "scoopsandslices": {
+      "title": "Scoops & Slices",
+      "price": 1000,
+      "firstBuild": 13884634,
+      "displayAsset": "DA_Featured_MsWhipBundle",
+      "note": "first sold on 18 August 2020, in 13.40's days; 13.30's data has its items too",
+      "items": [
+        "AthenaPickaxe:pickaxe_id_425_mswhipfemale1h",
+        "AthenaBackpack:bid_567_mswhip",
+        "AthenaBackpack:bid_561_pepparonnie"
+      ]
+    },
     "batmangear": { "title": "Batman Gear Bundle", "price": 1500, "firstBuild": 13649278,
       "note": "first sold on 15 August 2020, in Chapter 2 Season 3, whose one data build is 13.00 (CL-13649278); no display asset of its own is named in 13.00's paks. The Batglider is the one tools/itemshop/rules.mjs names",
       "items": ["AthenaGlider:glider_id_178_blackmondaymale_03m3e", "AthenaMusicPack:musicpack_030_blackmonday_x91zh", "AthenaDance:eid_blackmondaymale_e0vsb", "AthenaDance:eid_blackmondaymale2"] },
@@ -86,7 +98,6 @@
     "Crypt Crosser": "an outfit sold with its back bling, its offer the season history's",
     "Bundles": "Winterfest 2019's outfit of that name, not a bundle",
     "Battle Bundle": "the Battle Pass with 25 tiers, not an item shop bundle",
-    "Ninja Bundle": "Update v12.60's (22 May 2020): no build Core supports has its items",
-    "Scoops & Slices": "18 August 2020 (Update v13.40's days): no build Core supports has its items (Two Scoops, Vanilla Whip, Capearoni are in no data build up to 13.00; 13.30's has Vanilla Whip alone)"
+    "Ninja Bundle": "Update v12.60's (22 May 2020): no build Core supports has its items"
   }
 }

@@ -1,5 +1,5 @@
 {
- "source": "Made by tools/itemshop from tools/itemshop/raw/season13.json (the Fortnite Wiki's Item Shop History pages), matched to 13.00 (CL-13649278)'s data. 13.20 (CL-13777676) added 128 offers (tools/itemshop). 13.30 (CL-13884634) added 40 offers (tools/itemshop), and every build Season 13's bundles and Banner Wave. 13.40 (CL-14113327) added 56 offers (tools/itemshop).",
+ "source": "Made by tools/itemshop from tools/itemshop/raw/season13.json (the Fortnite Wiki's Item Shop History pages), matched to 13.00 (CL-13649278)'s data. 13.20 (CL-13777676) added 128 offers (tools/itemshop). 13.30 (CL-13884634) added 40 offers (tools/itemshop), and every build Season 13's bundles and Banner Wave. 13.40 (CL-14113327) added 56 offers (tools/itemshop), and every build from 13.30 Scoops & Slices.",
  "days": [
   {
    "date": "2020-06-17",
@@ -7867,6 +7867,13 @@
      }
     ],
     [
+     "AthenaPickaxe:pickaxe_id_425_mswhipfemale1h",
+     1000,
+     {
+      "bundle": "scoopsandslices"
+     }
+    ],
+    [
      "AthenaCharacter:cid_704_athena_commando_f_lollipoptrickster",
      2000,
      {
@@ -8224,6 +8231,13 @@
     [
      "AthenaPickaxe:pickaxe_id_190_golfclub",
      500
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_425_mswhipfemale1h",
+     1000,
+     {
+      "bundle": "scoopsandslices"
+     }
     ],
     [
      "AthenaItemWrap:wrap_078_slurpjuice",
