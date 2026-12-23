@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
 import { addMissingItems, addMissingStats, upgradeItems } from "./defaults.js";
+import { addStarterWeapons } from "./ventures.js";
 
 // settings: what the host chose that changes what profiles hold, read when a profile is set up (profiles/setup.js):
 // giveAllCosmetics (config.json), wonSeasons(accountId), the seasons the account has a recorded win in solo, duo or squad in,
@@ -90,6 +91,7 @@ export function createProfileStore(dataDir, settings = {}) {
       };
       addMissingStats(profile);
       addMissingItems(profile);
+      addStarterWeapons(profile);
       writeJson(target, profile);
       remember(key, target, profile);
       return profile;

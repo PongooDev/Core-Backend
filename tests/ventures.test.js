@@ -231,6 +231,12 @@ test("over the wire: the zone's backpack is theater2, saved for the next login; 
     const client = request("client", token);
     const profileOf = async (profileId) => (await server("QueryProfile", profileId)).body.profileChanges[0].profile;
 
+    const starters = ({ items }) => Object.values(items).filter(({ templateId }) => /_c_ore_t00$|^ammo:/i.test(templateId))
+      .map(({ templateId, quantity, attributes }) => [templateId.split(":")[1].toLowerCase(), quantity, attributes.durability]).sort();
+    const given = starters(await profileOf(venturesTheaterProfile));
+    assert.deepEqual(given, [["ammodatabulletslight", 222, undefined], ["ammodatabulletsmedium", 102, undefined], ["wid_assault_auto_c_ore_t00", 1, 125],
+      ["wid_assault_semiauto_c_ore_t00", 1, 125], ["wid_edged_sword_medium_c_ore_t00", 1, 125], ["wid_pistol_semiauto_c_ore_t00", 1, 125]]);
+    assert.equal(starters(await profileOf("theater0")).length, 0, "Stonewood's backpack gets none");
     assert.equal((await server("LockProfiles", venturesTheaterProfile)).status, 200);
     assert.equal((await server("InitializeTheater", venturesTheaterProfile)).status, 200);
     const empty = { baseCommandRevision: 0, addRequests: [], removeRequests: [], changeQuantityRequests: [], changeAttributesRequests: [], changeStatRequests: [] };
@@ -241,6 +247,7 @@ test("over the wire: the zone's backpack is theater2, saved for the next login; 
     const wood = ({ items }) => Object.values(items).filter(({ templateId }) => /wooditemdata/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0);
     const venture = await profileOf(venturesTheaterProfile);
     assert.equal(wood(venture), 40);
+    assert.deepEqual(starters(venture), given, "the first zone keeps them");
     assert.equal(venture.stats.attributes.player_loadout.bPlayerIsNew, false);
     assert.equal(wood(await profileOf("theater0")), 0, "the other theaters' backpack is another");
 
@@ -305,4 +312,34 @@ test("13.00's to 13.30's Event Store is Season 13's, each item from its day in E
   assert.deepEqual(lacking, ["hero:hid_commando_039_pajama_party_sr_t01", "hero:hid_ninja_039_dino_ninja_sr_t01"]);
   assert.deepEqual(offered(v1300, "2020-08-01T12:00:00Z"), august.filter((id) => !lacking.includes(id)));
   assert.equal(at("13498980", "2020-06-01T12:00:00Z", eventStoreInstanceNow), "Season12.STWSpecialEventStoreFront");
+});
+
+test("a Venture backpack's starter weapons come once, with the backpack: not again when they are gone, nor to one made before", () => {
+  const isStarter = ({ templateId }) => /_c_ore_t00$/i.test(templateId);
+  const reopened = (build, change, play = () => {}) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-ventures-"));
+    try {
+      inBuild(build, () => {
+        const session = openSession(createProfileStore(dir), "venturer");
+        change(session.profile(venturesTheaterProfile));
+        session.commit();
+      });
+      return inBuild(v1330, () => {
+        const session = openSession(createProfileStore(dir), "venturer");
+        play(session);
+        session.commit();
+        return itemsOf(openSession(createProfileStore(dir), "venturer"), venturesTheaterProfile);
+      });
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
+  };
+  const login = (session) => {
+    unlock(session);
+    grant(session, xp, season.levels[1].totalRequiredXp);
+  };
+  assert.equal(reopened(v1330, () => {}, login).filter(isStarter).length, 4, "a login and a level leave the four");
+  const emptied = (tracker) => Object.keys(tracker.profile.items).forEach((itemId) => tracker.removeItem(itemId));
+  assert.equal(reopened(v1330, emptied).length, 0, "an emptied backpack stays empty");
+  assert.equal(reopened(v1320, () => {}).length, 0, "no season, no weapons, and none for a backpack that was there");
 });

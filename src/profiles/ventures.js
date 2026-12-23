@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { isEventActive } from "../events/events.js";
 import { venturesEventQuests, venturesTheaterProfile } from "../events/ventures.js";
 import { getItem } from "../gamedata/items.js";
@@ -65,6 +66,29 @@ export function grantVentureXp(session, quantity, options, grant) {
     log("Items", `${session.accountId} reached venture level ${level}`);
   }
   return granted;
+}
+
+// What a new Venture backpack (theater2) starts with, given once, when the profile is first made (profiles/store.js): Epic's Homebase
+// Status Report of 21 July 2020 says players start with a set of starter weapons, but doesn't name them, and 13.30's paks have no
+// such list (the Venture loot tables, PhoenixLootTierData_Client and PhoenixLootPackages_Client, didn't ship). 🟡 Core's guess: the
+// data's only weapons that disassemble by a "Starter" recipe (Disassemble.*.Starter.T01), its four of tier 0, and for each gun its
+// own ammo up to its MaxSpareAmmo (RangedWeapons): 102 light for the Vigilante and 120 for the Breacher, 102 medium for the Predator.
+const starterItems = [
+  { templateId: "Weapon:wid_edged_sword_medium_c_ore_t00", quantity: 1 },
+  { templateId: "Weapon:wid_pistol_semiauto_c_ore_t00", quantity: 1 },
+  { templateId: "Weapon:wid_assault_auto_c_ore_t00", quantity: 1 },
+  { templateId: "Weapon:wid_assault_semiauto_c_ore_t00", quantity: 1 },
+  { templateId: "Ammo:ammodatabulletslight", quantity: 222 },
+  { templateId: "Ammo:ammodatabulletsmedium", quantity: 102 }];
+export function addStarterWeapons(profile) {
+  if (profile.profileId !== venturesTheaterProfile || !currentSeason()) return;
+  for (const { templateId, quantity } of starterItems) {
+    const info = getItem(templateId);
+    if (!info || info.neverPersisted) continue;
+    // A weapon's level and full durability, as a crafted one's (CraftWorldItem.js).
+    const attributes = info.maxDurability !== undefined ? { level: 1, durability: info.maxDurability } : {};
+    profile.items[crypto.randomUUID()] = { templateId, attributes, quantity };
+  }
 }
 
 // A season's start for the account, at its quest login: "Venture levels and backpack inventory reset at the start of each season".
