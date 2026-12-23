@@ -336,7 +336,15 @@ test("13.40's Radio Yonder and Power Play name their older streams while the set
     ["/PcQCHxHkBsmjSneR/master_en_US.m3u8", "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nv/en.m3u8\n"],
     ["/PcQCHxHkBsmjSneR/v/en.m3u8", "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"k\"\n#EXTINF:4,\na.m4s\n"]
   ]);
-  const own = Buffer.from("own blurl");
+  const pack = (value) => {
+    const json = Buffer.from(JSON.stringify(value));
+    const header = Buffer.alloc(8);
+    header.write("blul", 0, "latin1");
+    header.writeUInt32BE(json.length, 4);
+    return Buffer.concat([header, zlib.deflateSync(json)]);
+  };
+  const own = pack({ ucp: "a", playlists: [{ type: "main", url: "https://fortnite-vod.akamaized.net/x/main.mpd" }] });
+  const asItIs = blurlOverHttp(own, "fortnite-vod.akamaized.net");
   const asked = [];
   const cdn = http.createServer((req, res) => {
     asked.push(req.url);
@@ -359,20 +367,20 @@ test("13.40's Radio Yonder and Power Play name their older streams while the set
     }).on("error", reject);
   });
   try {
-    assert.deepEqual(JSON.parse(zlib.inflateSync((await blurl("GEviYjIhzVVzJufW")).subarray(8)).toString("utf8")), { audioonly: true, partysync: true, duration: 6.75,
+    assert.deepEqual(JSON.parse(zlib.inflateSync((await blurl("GEviYjIhzVVzJufW")).subarray(8)).toString("utf8")), { ucp: "a", audioonly: true, partysync: true, duration: 6.75,
       playlists: [{ type: "master", language: "en", url: `http://fortnite-vod.akamaized.net${older}` }] });
-    assert.ok(asked.every((url) => url.endsWith(".m3u8")), "the sound itself isn't read");
+    assert.ok(asked.every((url) => /\.(m3u8|blurl)$/.test(url)), "the sound itself isn't read");
     // As the CDN has it: encrypted, gone, another build, a station without an older stream, and switched off.
-    assert.deepEqual(await blurl("PcQCHxHkBsmjSneR"), own);
-    assert.deepEqual(await blurl("GEviYjIhzVVzJufW", "13884634"), own);
-    assert.deepEqual(await blurl("BXrDueZkosvNvxtx"), own);
+    assert.deepEqual(await blurl("PcQCHxHkBsmjSneR"), asItIs);
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW", "13884634"), asItIs);
+    assert.deepEqual(await blurl("BXrDueZkosvNvxtx"), asItIs);
     on = false;
-    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), own);
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), asItIs);
     on = true;
     files.clear();
     const said = () => recentLogs(0, 5000).filter(({ category, message }) => category === "radio" && message.includes("GEviYjIhzVVzJufW")).length;
-    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), own);
-    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), own);
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), asItIs);
+    assert.deepEqual(await blurl("GEviYjIhzVVzJufW"), asItIs);
     assert.equal(said(), 1);
   } finally {
     server.close();

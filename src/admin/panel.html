@@ -12883,7 +12883,7 @@ Each starts active; quests the account already has are left as they are.`, {
               settings.radioOlderStreams !== false ? chip("On", "good") : chip("Off")),
             toggleSwitch(settings.radioOlderStreams !== false, (checked) =>
               save({ radioOlderStreams: checked }, checked ? "Radio stations use Epic's older streams" : "Radio stations no longer use Epic's older streams"))),
-          el("p", { class: "note", text: "Radio stations use Epic's older streams: Radio Yonder and Power Play play the 2020 recordings that are still on Epic's servers, because Fortnite 13.40 can't play the newer ones. Players hear them straight from Epic; nothing is saved here. Off, the radio goes over to Party Royale's station on those two, as it does on Beat Box." }));
+          el("p", { class: "note", text: "Radio stations use Epic's older streams: Radio Yonder and Power Play play the 2020 recordings that are still on Epic's servers, because Fortnite 13.40 can't play the newer ones. Players hear them straight from Epic; nothing is saved here. Off, those two stations are silent, as Beat Box is. Players who turned licensed audio off in the game's settings hear Party Royale's station in their place." }));
       const panelVoice = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },

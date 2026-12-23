@@ -195,21 +195,28 @@ async function olderStreamBlurl(target, hostname, { station, master }) {
     const upstream = target.request({ host: target.host, port: target.port, method: "GET", path, headers: { host: hostname }, timeout: 10_000 }, (response) => {
       const chunks = [];
       response.on("data", (chunk) => chunks.push(chunk));
-      response.on("end", () => resolve(response.statusCode === 200 ? Buffer.concat(chunks).toString("utf8") : ""));
-      response.on("error", () => resolve(""));
+      response.on("end", () => resolve(response.statusCode === 200 ? Buffer.concat(chunks) : Buffer.alloc(0)));
+      response.on("error", () => resolve(Buffer.alloc(0)));
     });
     upstream.on("timeout", () => upstream.destroy(new Error("timeout")));
-    upstream.on("error", () => resolve(""));
+    upstream.on("error", () => resolve(Buffer.alloc(0)));
     upstream.end();
   });
   const variant = firstVariant(await read(`/${station}/${master}`));
   const seconds = variant ? playlistSeconds(await read(`/${station}/${variant}`)) : null;
-  if (seconds === null) {
-    if (!olderStreamsGone.has(station)) log("radio", `Station ${station}: Epic's servers no longer give its older stream, so the radio goes over to Party Royale's`);
+  // The station's own ucp ("a": licensed audio) stays: with licensed audio off in the player's settings the parser keeps it
+  // (13.40 0x2563520, +0x168) and the radio plays the fallback station instead (0x12B8920).
+  let own = null;
+  editBlurlText(await read(`/${station}/master.blurl`), (text) => {
+    own = JSON.parse(text);
+    return text;
+  });
+  if (seconds === null || !own) {
+    if (!olderStreamsGone.has(station)) log("radio", `Station ${station}: Epic's servers no longer give its older stream, so it stays silent`);
     olderStreamsGone.add(station);
     return null;
   }
-  return packBlurl(JSON.stringify({ audioonly: true, partysync: true, duration: seconds,
+  return packBlurl(JSON.stringify({ ...(own.ucp === undefined ? {} : { ucp: own.ucp }), audioonly: true, partysync: true, duration: seconds,
     playlists: [{ type: "master", language: "en", url: `http://${hostname}/${station}/${master}` }] }));
 }
 

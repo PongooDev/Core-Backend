@@ -3,8 +3,9 @@
 // 13.40's Electra player reads HLS only (its exe has the EXT-X-* tags, and no .mpd, SegmentTemplate or ContentProtection),
 // so the station fails to open. It is Party Royale's own station, so it plays what the main stage plays: the stream
 // BP_Papaya_Screen_02 names as its default, which the CDN still has as plain HLS. The two streams are unrelated in the build;
-// 🟡 what Epic had on the station in August 2020 isn't recorded. A station that doesn't open plays Party Royale's in its
-// place: MediaFailedToOpen 0x12B8070 starts the radio again with the component's FallbackSource (0x12B8920, 0x12B8E00).
+// 🟡 what Epic had on the station in August 2020 isn't recorded. A station that doesn't open is tried again and then
+// left silent (MediaFailedToOpen 0x12B8070, MaximumRetries 3); only a player with licensed audio off hears the component's
+// FallbackSource, Party Royale's station, in place of one whose blurl has ucp "a" (0x12B8920).
 const partyRoyaleStation = "DGeVaWdcXtfpbAaP";
 const partyRoyaleStage = "fTpbbVJbTHfGrFnH";
 // seconds: the programme's length, the sum of its audio playlist's EXTINF, which its blurl doesn't say.
