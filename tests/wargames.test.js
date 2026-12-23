@@ -9,6 +9,7 @@ import { rollContents } from "../src/cardpacks/contents.js";
 import { activeEventFlags, isEventActive } from "../src/events/events.js";
 import { refreshWargamesDailies, wargameBadgeRewards, wargames, wargamesFlag, wargamesGlobals } from "../src/events/wargames.js";
 import { grantBadgeRewards } from "../src/profiles/badges.js";
+import { advanceObjective } from "../src/profiles/progress.js";
 import { grantQuest, questIdOf } from "../src/profiles/quests.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -62,6 +63,29 @@ test("9.00's quest login gives the Boot Camp, simulation, challenge and visibili
   withSession(v851, (session) => {
     clientQuestLogin({ session, notifications: [], profileId: "profile0" });
     assert.deepEqual(wargamesQuestIds(session), []);
+  });
+});
+
+test("9.00+: the quest login gives the storm shield computer's two first-time messages, once, and opening its tab ends one", () => {
+  const firstOpen = (session) => Object.values(session.profile("profile0").profile.items).filter((item) => /^outpostquest_firstopen_/.test(questIdOf(item) ?? ""));
+  const login = (session) => clientQuestLogin({ session, notifications: [], profileId: "profile0" });
+  for (const build of [v900, "9380822", "13498980", "13777676", "13884634"]) {
+    withSession(build, (session) => {
+      login(session);
+      assert.deepEqual(firstOpen(session).map(questIdOf).sort(), ["outpostquest_firstopen_endless", "outpostquest_firstopen_ssd"], build);
+      assert.ok(firstOpen(session).every((item) => item.attributes.quest_state === "Active"), build);
+      // BP_PlayerControllerOutpost ServerUpdateFirstOpen's SendCustomStatEvent.
+      advanceObjective(session, "complete_ssd_firstopen", 1);
+      login(session);
+      const states = Object.fromEntries(firstOpen(session).map((item) => [questIdOf(item), item.attributes.quest_state]));
+      assert.equal(Object.keys(states).length, 2, build);
+      assert.notEqual(states.outpostquest_firstopen_ssd, "Active", build);
+      assert.equal(states.outpostquest_firstopen_endless, "Active", build);
+    });
+  }
+  withSession(v851, (session) => {
+    login(session);
+    assert.deepEqual(firstOpen(session), []);
   });
 });
 

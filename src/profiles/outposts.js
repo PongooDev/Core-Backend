@@ -109,6 +109,13 @@ export function expandStormShield(session, questId) {
   if (level > (tracker.profile.items[itemId].attributes.level ?? 0)) tracker.setItemAttribute(itemId, "level", level);
 }
 
+// The storm shield computer's first-time messages (9.00, CL-6337466, with Wargames'): opening its Storm Shield or Endless
+// tab, OutpostScreenStormShield's UpdateFirstOpenQuest plays the tab's hidden quest's claim conversation (the Major: "Your
+// fort is saved when you start the mission...") while IsQuestInProgress says the player holds it, and ServerUpdateFirstOpen
+// completes it (read in 13.30's Blueprints). No quest of any build grants the two, so Epic's servers did; they give no
+// rewards. 🟡 When isn't recorded: Core gives them at the quest login, as Wargame_Quest_FirstOpen (events/wargames.js).
+export const stormShieldFirstOpenQuests = () => ["outpostquest_firstopen_ssd", "outpostquest_firstopen_endless"].filter((questId) => getQuest(questId));
+
 // The perk resources a claimed Storm Shield Defense gives with a missed quest of the Perk Recombobulator's: 4.2's
 // Plankerton SSD 2 (OutpostQuest_T2_L2) hides Challenge_ReplaceAlteration and rewards 1,200 RE-PERK!, neither of which a
 // claim made before 4.2 gave. Update v4.20: "Players who have already completed Plankerton Storm Shield Defense 2 will
