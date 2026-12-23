@@ -15,8 +15,8 @@ import { dataBuild } from "../src/gamedata/read.js";
 import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, configureSuperchargedXp, maxSeasonLevel, punchCardTemplateId, punchMedals, recordMatchProgress, seasonRewardFunctions,
   takeOutTodaysOnceADayAccolades,
   matchRestedXp, superchargeXp } from "../src/profiles/athena.js";
-import { challengeSeasonBegin, featRuntimeOptions } from "../src/profiles/challenges.js";
-import { buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
+import { challengeSeasonBegin, challengeWeekCount, configureChallenges, featRuntimeOptions } from "../src/profiles/challenges.js";
+import { buyBattlePass, buyTiers, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
@@ -595,4 +595,50 @@ test("11.00's match results: a duo or squad top 5 and a ten-elimination solo win
     recordMatchProgress(session, 2, { place: 1, kills: 10, maxTeamSize: 1 });
     assert.equal(progress("feat_season11_winsolomanyelims", "feat_season11_winsolomanyelims"), undefined, "done, kept in the progress token");
   });
+});
+
+test("the weeks 11.00 to 11.11, 10.30 and 10.31 hold as stand-ins are never given, one held goes, and the season's next build gives them", () => {
+  const counts = { 8456527: 9, 8569414: 8, 8723043: 8, [v1040]: 9, [v1100Early]: 3, [v1100]: 3, 9728272: 3, 9901083: 6, 10082788: 6, 10297577: 9 };
+  for (const [build, count] of Object.entries(counts)) assert.equal(inBuild(build, challengeWeekCount), count, build);
+  // Each hidden week's own data: no quest of it is there, or its one quest wants the token nothing gives.
+  assert.ok(inBuild("8723043", () => athenaChallengeBundles().missionbundle_s10_09.quests.every(({ quest }) => !getAthenaQuest(quest))));
+  for (const [build, weeks] of [[v1100, [3, 4, 5, 6, 7, 8]], ["10082788", [7, 8]]]) {
+    inBuild(build, () => {
+      for (const week of weeks) assert.deepEqual(athenaChallengeBundles()[`missionbundle_s11_week_0${week}`].quests
+        .flatMap(({ quest }) => getAthenaQuest(quest).objectives.map(({ item }) => item)), ["Token:wip_quest_token"], `${build} week ${week}`);
+    });
+  }
+  // 11.10's and 11.11's Week 6: nine of its quests have an objective name of Week 4's, eight no stat; 11.20's are its own.
+  const week6 = (build) => inBuild(build, () => {
+    const objectives = (week) => athenaChallengeBundles()[`missionbundle_s11_week_0${week}`].quests.flatMap(({ quest }) => getAthenaQuest(quest).objectives);
+    const week4 = new Set(objectives(4).map(({ name }) => name));
+    return [objectives(6).filter(({ name }) => week4.has(name)).length, objectives(6).filter(({ stat }) => !stat).length];
+  });
+  assert.deepEqual(["9901083", "10082788", "10297577"].map(week6), [[9, 8], [9, 8], [0, 0]]);
+
+  configureChallenges({ challengesAllUnlocked: true });
+  try {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1100-"));
+    try {
+      const session = openSession(createProfileStore(dir), "a1100000000000000000000000000002");
+      const { profile } = session.profile("athena");
+      const login = (build) => inBuild(build, () => { switchSeason(session); athenaQuestLogin(session); });
+      const weeks = () => Object.values(profile.items).map(({ templateId }) => templateId.toLowerCase().match(/^challengebundle:missionbundle_s11_week_0(\d)/)?.[1])
+        .filter(Boolean).map(Number).sort();
+      login(v1100);
+      assert.deepEqual([...new Set(weeks())], [1, 2]);
+      login("10297577");
+      assert.deepEqual([...new Set(weeks())], [1, 2, 3, 4, 5, 6, 7, 8]);
+      // Back on 11.11 its stand-ins go, but not a week with progress.
+      inBuild("10297577", () => advanceAthenaObjectives(session, [{ statName: getAthenaQuest("quest_s11_w07_01").objectives[0].name, count: 5 }]));
+      login("10082788");
+      assert.deepEqual([...new Set(weeks())], [1, 2, 3, 4, 5, 7]);
+      login("10297577");
+      assert.deepEqual([...new Set(weeks())], [1, 2, 3, 4, 5, 6, 7, 8]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    }
+  } finally {
+    configureChallenges(undefined);
+  }
 });

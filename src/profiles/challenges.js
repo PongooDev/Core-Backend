@@ -272,7 +272,14 @@ function weeklyEntriesOf(schedule) {
 // They are neither given nor listed. athena.json keeps neither the text nor the tag. 13.30 (CL-13884634): MissionBundle_S13_Week_08 to
 // _10, and with them the coins' week 8, weeks 1's and 2's again. 13.00 (CL-13649278): from Week 3 on, with Aquaman's third to fifth (QuestBundle_S13_SandCastle_03 to _05);
 // 13.20 (CL-13777676): from Week 6 on.
-const lastFinishedWeek = { 13649278: 2, 13777676: 5, 13884634: 7 };
+// Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
+// wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
+// still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
+// letter's have one). Nine of the eleven have the name of one of Week 4's objectives (questobj_s11_w04_*), so Week 4's progress, sent by name, moves
+// them by mistake. 11.20 (20 November) has the week for real, two days before its day.
+// Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
+const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
+  13649278: 2, 13777676: 5, 13884634: 7 };
 const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule()).slice(0, lastFinishedWeek[Number(currentBuild())]);
 // The week (0 for Week 1) a weekly schedule's bundle is, -1 for none.
 const weekOfEntry = (schedule, bundle) => weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
