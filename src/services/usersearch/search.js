@@ -1,5 +1,6 @@
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
+import { inSlices } from "../../slices.js";
 
 // The user search service (OnlineSubsystemMcp's FOnlineUserSearchMcp, new in 11.40, CL-11039906: DefaultEngine.ini's
 // [OnlineSubsystemMcp.OnlineUserSearchMcp <env>] Domain, user-search-*). QueryUsers asks GET <domain>/api/v1/search with prefix
@@ -19,13 +20,14 @@ export function userSearchRoutes({ accounts, tokens, friends }) {
     return friends.accepted(b).filter((id) => own.has(id)).length;
   };
 
-  router.get(["/api/v1/search", "/api/v1/search/:accountId"], requireAuth(tokens), (req, res) => {
+  router.get(["/api/v1/search", "/api/v1/search/:accountId"], requireAuth(tokens), async (req, res) => {
     const prefix = String(req.query.prefix ?? "").trim().toLowerCase();
     const platform = String(req.query.platform ?? "epic").toLowerCase();
     if (!prefix || platform !== "epic") return res.json([]);
     const asker = req.session.accountId;
-    const found = accounts.list()
-      .filter(({ id, displayName }) => id !== asker && displayName?.toLowerCase().startsWith(prefix) && !friends.blocked(id).includes(asker))
+    // Each one's block list is a file of its own.
+    const found = (await inSlices(accounts.list(), (account) => (account.id !== asker && account.displayName?.toLowerCase().startsWith(prefix)
+      && !friends.blocked(account.id).includes(asker) ? account : null))).filter(Boolean)
       .sort((a, b) => Number(b.displayName.toLowerCase() === prefix) - Number(a.displayName.toLowerCase() === prefix)
         || a.displayName.localeCompare(b.displayName))
       .slice(0, maxResults);

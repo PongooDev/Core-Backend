@@ -8,6 +8,7 @@ import { athenaSeason } from "../../gamedata/athena.js";
 import { profileSeason, seasonNumber } from "../../profiles/seasons.js";
 import { isTimeStat, windowEnd, windows } from "../../stats/store.js";
 import { allowsHosting, defaultHostingIps, requestAddress } from "../../network.js";
+import { inSlices } from "../../slices.js";
 
 // The playlists Battle Royale's stats screen shows (Balance/DataTables/LeaderboardStats: "<stat>_pc_m0_p<n>"): solo,
 // duo and squad. The client's platform is always pc.
@@ -51,8 +52,10 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
   // The leaderboards rank the season of the build asking (Core-Backend #151): 1.11's Season 2 its own matches, from
   // nothing, and 1.8 to 1.10's Season 1 theirs (src/stats/store.js), as each season's level is its own
   // (profiles/seasons.js). The stats screen's are the career's.
-  // A playlist's players in the season on this backend: the accounts with a match recorded in it.
-  const playedIn = (playlistId, season) => accounts.list().map(({ id }) => id).filter((id) => stats.played(id, playlistId, season));
+  // A playlist's players in the season on this backend: the accounts with a match recorded in it, on the public boards.
+  // Every account's stats are read for it and the boards below, in slices (slices.js).
+  const playedIn = async (playlistId, season) => (await inSlices(accounts.list(),
+    ({ id }) => (stats.played(id, playlistId, season) && isPublic(id) ? id : null))).filter(Boolean);
 
   // 1.8's Battle Royale lobby asks for the player's leaderboard cohort, the accounts its group leaderboards rank them
   // among ({accountId, cohortAccounts, expiresAt, playlist}, read by 1.8 sub_74DAD0, 1.11 0x76F3B1 with expiresAt at
@@ -60,14 +63,14 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
   // others who played the playlist here this season, the most matches first. The client keeps a cohort until it
   // expires, and the leaderboard screen's "Leaderboards reset in" counts down to then (🟡: Core's cohort of an hour
   // showed "49 Minutes", Core-Backend #151), so it expires when the weekly window starts again, as the week it ranks.
-  router.get("/fortnite/api/game/v2/leaderboards/cohort/:accountId", requireAuth(tokens), (req, res) => {
+  router.get("/fortnite/api/game/v2/leaderboards/cohort/:accountId", requireAuth(tokens), async (req, res) => {
     const { accountId } = req.params;
     const playlist = String(req.query.playlist ?? "");
     const playlistId = /_p(\d+)$/.exec(playlist)?.[1];
     const season = seasonNumber();
-    const others = playlistId ? playedIn(playlistId, season).filter((id) => id !== accountId && isPublic(id)) : [];
-    const matches = (id) => stats.stat(id, playlistId, "matchesplayed", "alltime", new Date(), season);
-    others.sort((a, b) => matches(b) - matches(a));
+    const others = playlistId ? (await playedIn(playlistId, season)).filter((id) => id !== accountId) : [];
+    const matches = new Map(await inSlices(others, (id) => [id, stats.stat(id, playlistId, "matchesplayed", "alltime", new Date(), season)]));
+    others.sort((a, b) => matches.get(b) - matches.get(a));
     const expiresAt = windowEnd("weekly").toISOString();
     res.json({ accountId, cohortAccounts: [accountId, ...others.slice(0, 99)], expiresAt, playlist });
   });
@@ -80,19 +83,22 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
   // 0 when it has nothing (asked for none, the player's cohort); a global board ranks those with more than 0. Each
   // entry's rank is its place on the board, 1, 2, 3 down the list (🟡: Epic's boards were sorted lists; a rank shared by
   // equal values put a board of 0s all at rank 1, Core-Backend #151), equal values in account order.
-  const leaderboard = (req, res) => {
+  const leaderboard = async (req, res) => {
     const { type, stat: statName, window } = req.params;
     const [, stat, playlistId] = /^br_([a-z0-9]+)_pc_m0_p(\d+)$/.exec(statName) ?? [];
     if (!windows.includes(window)) return res.json({ statName, statWindow: window, entries: [] });
     const season = seasonNumber();
     const asked = Array.isArray(req.body) ? req.body : Array.isArray(req.body?.accountIds) ? req.body.accountIds : [];
-    const group = asked.length ? asked : [req.session.accountId, ...(playlistId ? playedIn(playlistId, season).filter(isPublic) : [])];
+    const group = asked.length ? asked : [req.session.accountId, ...(playlistId ? await playedIn(playlistId, season) : [])];
     const ids = type === "group"
       ? [...new Set(group.filter((id) => typeof id === "string" && accounts.get(id)))]
       : accounts.list().map(({ id }) => id);
     const now = new Date();
-    let entries = stat ? ids.map((accountId) => ({ accountId, value: stats.stat(accountId, playlistId, stat, window, now, season) })) : [];
-    if (type !== "group") entries = entries.filter(({ accountId, value }) => value > 0 && isPublic(accountId));
+    let entries = stat ? await inSlices(ids, (accountId) => ({ accountId, value: stats.stat(accountId, playlistId, stat, window, now, season) })) : [];
+    if (type !== "group") {
+      const ranked = await inSlices(entries, ({ accountId, value }) => value > 0 && isPublic(accountId));
+      entries = entries.filter((_, index) => ranked[index]);
+    }
     entries.sort((a, b) => b.value - a.value || a.accountId.localeCompare(b.accountId));
     entries.forEach((entry, index) => { entry.rank = index + 1; });
     if (type !== "group") {
@@ -219,13 +225,15 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
   // the accounts with more than 0 of the stat in their career, the same values the query above answers. A course time
   // (The Combine's crucible_time*, 10.40+: its global leaderboard, crucible_timeoverall_<input>_m0_playlist_crucible_solo)
   // ranks the fastest first.
-  router.get(statsV2Route("/leaderboards/:leaderboardName"), requireAuth(tokens), (req, res) => {
+  router.get(statsV2Route("/leaderboards/:leaderboardName"), requireAuth(tokens), async (req, res) => {
     const { leaderboardName } = req.params;
     const maxSize = 1000;
     const order = isTimeStat(leaderboardName) ? -1 : 1;
-    const entries = accounts.list()
-      .map(({ id }) => ({ account: id, value: statsV2(id, [leaderboardName])[leaderboardName] ?? 0 }))
-      .filter(({ account, value }) => value > 0 && isPublic(account))
+    const ranked = await inSlices(accounts.list(), ({ id }) => {
+      const value = statsV2(id, [leaderboardName])[leaderboardName] ?? 0;
+      return value > 0 && isPublic(id) ? { account: id, value } : null;
+    });
+    const entries = ranked.filter(Boolean)
       .sort((a, b) => order * (b.value - a.value) || a.account.localeCompare(b.account))
       .slice(0, maxSize);
     res.json({ entries, maxSize });
