@@ -54,6 +54,12 @@ test("Knockout: Shuffle and Knockout: Air Raid are 13.40's, for a host to turn o
   }
 });
 
+test("Tank Battle and Fishing Frenzy are 13.40's, for a host to turn on", () => {
+  for (const mode of [["tankBattleSeason13Solo", "Playlist_Tank_Solo", 1014, 100, 1], ["tankBattleSeason13Duos", "Playlist_Tank_Duos", 1015, 100, 2],
+    ["tankBattleSeason13Squads", "Playlist_Tank_Squads", 1016, 100, 4], ["fishingFrenzySolo", "Playlist_Polaris_Solo", 10229, 40, 1]]) hostMode(...mode);
+  assert.match(epicPlaylistImageOf("Playlist_Tank_Solo", v1340), /TankBattle/);
+});
+
 test("13.40's Battle Royale objectives carry their stats themselves, as 13.30's rows have them", () => {
   // The objectives with a stat on both builds; 13.40 also has them where 13.30's data names none (Week 7's).
   const quests = (build) => JSON.parse(fs.readFileSync(new URL(`../gamedata/${build}/athena.json`, import.meta.url), "utf8")).quests;

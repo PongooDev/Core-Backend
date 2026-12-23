@@ -629,11 +629,15 @@ const epicPlaylistImagesFrom1320 = {
 // (Playlist_Respawn_Squads, BR06_ModeTile_TDM). 🟡 Epic's page after 21 July 2020 isn't in the Wayback Machine.
 const playlistImages1330Build = 13884634;
 const epicPlaylistImagesFrom1330 = { Playlist_RespawnPB_Duos: teamRumbleTile };
-// 13.40 (CL-14113327): Knockout: Shuffle and Air Raid take Knockout's tile. 🟡 Epic's page of those days isn't recorded, and the
+// 13.40 (CL-14113327): Knockout: Shuffle and Air Raid take Knockout's tile, and Tank Battle's Solo and Duos its Squads' tile. 🟡 Epic's page of those days isn't recorded, and the
 // paks have no picture for them, only the lobby's player count icon.
 const playlistImages1340Build = 14113327;
-const epicPlaylistImagesFrom1340 = Object.fromEntries(["Playlist_Mira_Squads", "Playlist_Mira_Duos", "Playlist_Antares_Squads", "Playlist_Antares_Duos"]
-  .map((name) => [name, epicPlaylistImagesFrom1200.Playlist_Cobalt_Squads_P_Respawn]));
+const epicPlaylistImagesFrom1340 = {
+  ...Object.fromEntries(["Playlist_Mira_Squads", "Playlist_Mira_Duos", "Playlist_Antares_Squads", "Playlist_Antares_Duos"]
+    .map((name) => [name, epicPlaylistImagesFrom1200.Playlist_Cobalt_Squads_P_Respawn])),
+  Playlist_Tank_Solo: tankBattleTile,
+  Playlist_Tank_Duos: tankBattleTile
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)

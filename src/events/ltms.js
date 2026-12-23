@@ -2348,6 +2348,18 @@ export const ltms = [
   { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares_Duos, 13.40's)." },
+  { id: "tankBattleSeason13Solo", name: "Tank Battle (Season 13, Solo)", playlistId: 1014, playlistName: "Playlist_Tank_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "100 Teams × 1", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Solo, 13.40's)." },
+  { id: "tankBattleSeason13Duos", name: "Tank Battle (Season 13, Duos)", playlistId: 1015, playlistName: "Playlist_Tank_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Duos, 13.40's)." },
+  { id: "tankBattleSeason13Squads", name: "Tank Battle (Season 13, Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "100 Teams × 4", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Squads, 13.40's)." },
+  { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+    playlistTeams: { maxTeamCount: 40, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "40 Teams × 1", description: "All loot must be fished, the best of it from fishing spots (Playlist_Polaris_Solo, 13.40's, 40 players)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));
