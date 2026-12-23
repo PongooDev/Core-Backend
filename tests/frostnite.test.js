@@ -12,6 +12,7 @@ import { clearEndedFrostniteRun, frostniteEventQuests, frostniteQuests, frostnit
 import { eventQuestLine } from "../src/events/quests.js";
 import { snowflakeTickets } from "../src/events/winter2017.js";
 import { getQuest } from "../src/gamedata/quests.js";
+import { perBuild } from "../src/gamedata/read.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { findOffer, storefronts } from "../src/store/catalog.js";
@@ -178,3 +179,17 @@ test("a run's backpack (theater1) is emptied at the next run's registration, not
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
+
+test("7.20 on: the normal zones carry the tag the survival quests count by, a week's challenge doesn't; 7.10's rows have none", () => withSeason7(replayStart, () => {
+  const tag = `${frostniteTag}.NonChallenge`;
+  const stats = perBuild((read) => read("objectivestats", {}));
+  const tagsOf = () => frostniteOf(worldInfo(slipOutDay)).theater.regions.map(({ displayName, regionTags }) => [displayName.startsWith("Weekly"),
+    regionTags.gameplayTags.map(({ tagName }) => tagName)]);
+  for (const build of [v720, "4834550", v740]) inBuild(build, () => {
+    assert.equal(stats().winterquest_2018_frostnite_survive_45m.contextTags, tag);
+    const regions = tagsOf();
+    assert.ok(regions.some(([weekly]) => weekly) && regions.some(([weekly]) => !weekly));
+    for (const [weekly, tags] of regions) assert.deepEqual(tags, weekly ? [`${frostniteTag}.Week01`] : [tag], build);
+  });
+  inBuild(v710, () => assert.ok(tagsOf().filter(([weekly]) => !weekly).every(([, tags]) => tags.length === 0)));
+}));

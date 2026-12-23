@@ -25,8 +25,11 @@ import { questPath } from "./quests.js";
 // the layout is Core's (🟡), as Survive the Storm's and Challenge the Horde's (world/survival.js, world/horde.js): a row of
 // the zones, each a region of one tile hosting its Frostnite mission every day, and below it the week's challenge, a tile
 // at each band's top difficulty (the Zone5 rows) in a region carrying the week's tag. The theater carries
-// Stat.Theater.Endless, which a week's tag is a child of, so a challenge counts for the Frostnite quests too. Zones open
-// with the campaign as Survive the Storm's: Normal after Stonewood's Launch the Rocket, Hard after Plankerton's, Nightmare
+// Stat.Theater.Endless, which a week's tag is a child of, so a challenge counts for the Frostnite quests too.
+// The normal zones' regions carry Stat.Theater.Endless.NonChallenge on a build whose stat rows count it (7.20's data on: Survive_15m,
+// _30m and _45m and the wave 30 quest, which 7.10 counted by the theater's tag; 11.30's Season 11 Elite quest too), so none of
+// them counts in a week's challenge. Zones open with the campaign as Survive the Storm's: Normal after Stonewood's Launch the
+// Rocket, Hard after Plankerton's, Nightmare
 // after Canny Valley's, Endgame after Twine Peaks' last Storm Shield Defense (🟡 Update v7.20 "Changed which Storm Shield
 // Defense quests unlock the Frostnite zones": 7.10's gates were Storm Shield Defenses, which aren't recorded). The globe's
 // socket is Survive the Storm's (Survival_Mode, which 7.10 doesn't run), the pin the holiday one, the button
@@ -36,6 +39,7 @@ import { questPath } from "./quests.js";
 // 128), so the same theater, with its own weekly challenges (frostnite2019Weeks). Its quests' stat rows name no context, so its
 // weeks' regions carry no tag of their own.
 export const frostniteTag = "Stat.Theater.Endless";
+const nonChallengeTag = `${frostniteTag}.NonChallenge`;
 export const frostniteId = crypto.createHash("sha1").update("Core:Frostnite").digest("hex").slice(0, 32).toUpperCase();
 
 export const frostniteZoneTheme = "/Game/World/ZoneThemes/Endless/BP_ZT_Endless_Winter.BP_ZT_Endless_Winter_C";
@@ -94,9 +98,10 @@ const layout = perBuild((read) => {
       tierGroupName: zone.row.lootTierGroup ?? "" });
     return tileIndex;
   };
+  const zoneTag = Object.values(objectiveStats).some(({ contextTags }) => contextTags === nonChallengeTag) ? nonChallengeTag : null;
   zones.forEach((zone, index) => {
     const tileIndex = host(frostniteGenerator, zone, 1 + index, 2);
-    regions.push({ displayName: `Frostnite (${zone.row.recommendedRating}+)`, regionTags: tagged(null), tileIndices: [tileIndex],
+    regions.push({ displayName: `Frostnite (${zone.row.recommendedRating}+)`, regionTags: tagged(zoneTag), tileIndices: [tileIndex],
       requirements: withQuest(zone.gate) });
   });
   // Each week's challenge the build's data has, under its bands' top zones (the Zone5 rows).
