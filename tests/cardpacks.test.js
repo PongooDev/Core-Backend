@@ -336,3 +336,15 @@ test("People and Weapon Llamas hold people and weapons, as many as they say", ()
     }
   });
 });
+
+test("trap and people expeditions bring traps and survivors home", () => {
+  for (const build of ["3870737", "7315705"]) inBuild(build, () => {
+    const roll = (name) => rollContents(`CardPack:zcp_expedition_${name}`);
+    for (const name of ["traprun_short_t01", "traprun_medium_t03", "traprun_long_t04"]) {
+      assert.equal(roll(name).length, 3, name);
+      for (const { templateId } of roll(name)) assert.match(templateId, new RegExp(`^Trap:tid_.*_${name.slice(-3)}$`, "i"));
+    }
+    assert.deepEqual([roll("peoplerun_short_t00").length, roll("peoplerun_medium_t00").length], [1, 2]);
+    assert.match(roll("peoplerun_short_t00")[0].templateId, /^Worker:/);
+  });
+});

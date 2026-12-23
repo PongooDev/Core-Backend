@@ -133,7 +133,7 @@ function zoneReward(group, templateId, info) {
   if (group === "zcp_eventscaling") return resource("AccountResource:eventcurrency_scaling", 5 * Math.max(info.lootTier || 1, 1));
   match = group.match(/^zcp_tutorial_(hero|melee|ranged|trap)$/);
   if (match) return one(match[1], null, "uc");
-  const expedition = expeditionReward(group, resource);
+  const expedition = expeditionReward(group, templateId, resource);
   if (expedition) return expedition;
   match = group.match(/^zcp_rareexpedition_(heroes|weapons|managers|traps)/);
   if (match) return one({ heroes: "hero", weapons: "ranged", managers: "manager", traps: "trap" }[match[1]], null, info.rarityCode);
@@ -275,7 +275,7 @@ const craftingIngredients = ["Ingredient:ingredient_duct_tape", "Ingredient:ingr
   "Ingredient:ingredient_herbs", "Ingredient:ingredient_blastpowder", "Ingredient:ingredient_batteries"];
 const materials = { wood: ["wood"], stone: ["stone"], metal: ["metal"], woodstone: ["wood", "stone"], all: ["wood", "stone", "metal"] };
 
-function expeditionReward(group, resource) {
+function expeditionReward(group, templateId, resource) {
   let match = group.match(/^zcp_(?:air_|sea_)?supplyrun_(short|medium|long)_t0(\d)$/);
   if (match) {
     const amount = 100 * runSize[match[1]] * Number(match[2]);
@@ -285,6 +285,16 @@ function expeditionReward(group, resource) {
   if (match) {
     const rarity = ["uc", "uc", "r", "vr", "sr"][Math.min(Number(match[2]), 5) - 1];
     return Array.from({ length: runSize[match[1]] }, () => one("worker", null, rarity)).flat();
+  }
+  // 2.4.2's "Recruits - Small" and "- Medium" ("Survivors rescued on an Expedition"), by id: the two packs' groups are swapped in the data.
+  match = templateId.toLowerCase().match(/^cardpack:zcp_expedition_peoplerun_(short|medium|long)_t00$/);
+  if (match) return Array.from({ length: runSize[match[1]] }, () => one("worker", null, "uc")).flat();
+  // "Stack o' Traps" ("A set of traps acquired from an Expedition"): traps of the run's tier, three kinds of them (🟡 how many and how rare).
+  match = group.match(/^zcp_traprun_(short|medium|long)_t0([1-4])$/);
+  if (match) {
+    const rarity = ["uc", "r", "vr", "sr"][Number(match[2]) - 1];
+    const traps = itemIds().filter((id) => new RegExp(`^trap:tid_.*_${rarity}_t0${match[2]}$`, "i").test(id));
+    return Array.from({ length: Math.min(3, traps.length) }, () => traps.splice(crypto.randomInt(traps.length), 1)[0]).flatMap((id) => resource(id, 5 * runSize[match[1]]));
   }
   match = group.match(/^zcp_craftingrun_(short|medium|long)_t0(\d)$/);
   if (match) {
