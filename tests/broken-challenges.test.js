@@ -45,10 +45,12 @@ test("the list: each confirmed challenge has its issue and builds", () => {
     "quest_br_watch_replay", "quest_br_visit_scavengerhunt_stormcircles",
     "quest_br_eliminate_weapon_minigunlmg", "quest_br_eliminate_weapon_minigun", "quest_br_damage_minigun",
     "quest_br_score_goals", "quest_br_destroy_specifictargets", "quest_fnm_damage_monsterspawners",
-    "quest_s13_w6_q04", "quest_s13_w7_xpcoins_blue"
+    "quest_s11_alterego_05c", "quest_s13_w6_q04", "quest_s13_w7_xpcoins_blue"
   ]);
-  // 13.30's two have no issue, only the reason.
-  for (const entry of brokenChallenges.slice(8)) { assert.deepEqual(entry.builds, ["13884634"]); assert.ok(entry.reason && !entry.url && !entry.issue); }
+  // 11.10's and 13.30's two have no issue, only the reason.
+  assert.deepEqual(brokenChallenges[8].builds, ["9901083"]);
+  assert.ok(brokenChallenges[8].reason && !brokenChallenges[8].url && !brokenChallenges[8].issue);
+  for (const entry of brokenChallenges.slice(9)) { assert.deepEqual(entry.builds, ["13884634"]); assert.ok(entry.reason && !entry.url && !entry.issue); }
   for (const entry of brokenChallenges.slice(0, 8)) {
     // An issue, or the commit that found it where no one opened one.
     assert.match(entry.url, /^https:\/\/github\.com\/PongooDev\/.+\/(issues\/\d+|commit\/[0-9a-f]{7,40})$/);

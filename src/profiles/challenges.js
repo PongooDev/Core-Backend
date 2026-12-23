@@ -145,6 +145,12 @@ export const brokenChallenges = [
   { quest: "quest_fnm_damage_monsterspawners", title: "Deal damage to Cube Fragments", issue: "CoreV2 40dcb906",
     url: "https://github.com/PongooDev/CoreV2/commit/40dcb906", builds: ["4497486"],
     reason: "Its stat damage_athena_deimos_monsterspawner needs a DamageDone.Deimos.Spawner damage record, which nothing in 6.20 creates; 6.21 fixed it." },
+  // 11.10 (CL-9901083): 8-Ball's, Remedy's and Sorana's last Alter Ego stages (Quest_S11_AlterEgo_05C, _04C, _06C) all counted
+  // generic_custom_chain_01, a Custom row without a tag, until each had its own: Remedy's from 11.10, 8-Ball's from 11.11, Sorana's from
+  // 11.20. Only 8-Ball's can be reached before that: it takes six finished missions, which 11.10 has; Remedy's five and Sorana's seven are more
+  // than 11.00 and 11.11 have.
+  { quest: "quest_s11_alterego_05c", title: "8-Ball's last Alter Ego challenge", builds: ["9901083"],
+    reason: "It counts the placeholder stat generic_custom_chain_01, which nothing sends; 11.11 gave it a stat of its own." },
   // 13.30 (CL-13884634): no map, Athena Blueprint or code of the build names these two objectives' tags. 13.40's cars, whose Blueprints
   // aren't in its paks, are what is gassed up; four of Week 7's five blue coins are placed. No one opened an issue.
   { quest: "quest_s13_w6_q04", title: "Gas up a Vehicle at Catty Corner", builds: ["13884634"],
