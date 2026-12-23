@@ -4,7 +4,7 @@ import { blackMondayCalendarEvent, datedEvent, datedParts, datedSettings, datedW
   overtime1040CalendarEvent, urgentMission1CalendarEvent, urgentMission2CalendarEvent, urgentMission3CalendarEvent, urgentMission4CalendarEvent,
   urgentMission5CalendarEvent, urgentMission6CalendarEvent, urgentMission7CalendarEvent, urgentMission8CalendarEvent, urgentMission9CalendarEvent,
   urgentMission10CalendarEvent, zoneWarsCalendarEvent } from "./datedflags.js";
-import { currentEventsConfig, lteBlackMonday, lteS10Overtime, ltmZebraWallet, s10Mystery, s10Oak, seasonalEventsOn, urgentMission1,
+import { activeEventFlags, currentEventsConfig, lteBlackMonday, lteS10Overtime, ltmZebraWallet, s10Mystery, s10Oak, seasonalEventsOn, urgentMission1,
   urgentMission2, urgentMission3, urgentMission4, urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9,
   urgentMission10 } from "./events.js";
 import { onBuild, season4Flag, season4Overrides } from "./season4flags.js";
@@ -255,6 +255,26 @@ export function blackMonday1031States(now = new Date(), changelist = currentBuil
 
 export const blackMonday1031FlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (blackMonday1031States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// The Batman Grapnel Gun and Explosive Batarang in the loot while those challenges run (PongooDev/CoreV2#1209). Update v10.31
+// (18 September 2019) has them in floor loot, chests, supply drops and llamas, for an event that began on the 21st, so a hotfix
+// is taken to have set them. 🟡 The rows are 13.00's (WID_Athena_BadgerBangsNew's and WID_Badger_Grape_VR's in
+// AthenaLootPackages_Client's floor, chest and supply drop lists, all at weight 0): 10.31's and 10.40's own tables weren't read.
+// The lists only grow at their ends (11.10's Harpoon Gun rows, events/fortnitemares2019.js, are still 13.00's), and a row a table
+// hasn't got is left out by the game with a log line. 🟡 Epic's weights aren't kept anywhere: these are the Harpoon Gun's in the
+// same lists. 13.00 has no llama row for them, and the notes don't name its vending machine rows.
+const lootPackages = "/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client";
+const batmanItemRows = ["AthenaConsumables.41", "AthenaConsumables.45", "AthenaHighConsumables.51", "AthenaHighConsumables.55",
+  "AthenaSupplyDropConsumables.39", "AthenaSupplyDropConsumables.41"];
+const batmanItemWeight = 0.3;
+export function blackMondayLootRows(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
+  if (!onBuild(season4Flag(lteBlackMonday), changelist)) return [];
+  // By the schedule, or the flag's switch or the Custom event mode's list, as the lobby's backgrounds (services/content/pages.js).
+  const served = [...blackMonday1031FlagsNow(now, changelist, config), ...activeEventFlags(changelist)]
+    .some((flag) => flag.toLowerCase() === lteBlackMonday.toLowerCase());
+  return served ? batmanItemRows.map((row) => ({ table: lootPackages, row: `WorldList.${row}`, column: "Weight", value: batmanItemWeight, dataTable: true }))
+    : [];
+}
 
 // A dated challenge schedule's calendar states (the flag and its schedule's calendar event, on its dates, the admin's times,
 // or off; the flag's switch serves it always or never and takes the calendar event with it).
