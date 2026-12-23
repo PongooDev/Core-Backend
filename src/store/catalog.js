@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason11, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason11, lobbySeason12, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { roadTrip2018, roadTripLlama, roadTripTickets } from "../events/roadtrip2018.js";
@@ -155,6 +155,8 @@ const voucherOffers = perBuild(() => itemIds()
 // where its event is: Beyond the Stellar Horizon (9.20's), or Tales of Beyond and Wargames on 9.20.
 const pirateLlama2019 = "CardPack:cardpack_event_2019_pirate";
 const sciFiLlamaBuild = 6822798;
+const lunarTickets = "AccountResource:eventcurrency_lunar";
+const spyLlamaBuild = 11883027;
 const lunarLlama2019 = "CardPack:cardpack_event_2019_spring";
 const lunarLlamaBuild = 4834550;
 const eventOffers = [
@@ -218,6 +220,13 @@ const eventOffers = [
   // 11.30's Winter Llama (events/hollyjollyransom.js), for Snowflake Tickets while Holly Jolly Ransom or Frostnite runs.
   { offerId: "core_event_winter2019_llama", templateId: winterLlama2019, title: "Winter Llama", currencyType: "GameItem",
     currencySubType: snowflakeTickets, price: winterLlama2019Price, always: true, event: [hollyJollyRansom, frostnite2019] },
+  // Season 12's llamas for 500 Lunar Tickets (profiles/progress.js), before the Pirate Llama's: Epic's Homebase status report of 20
+  // February 2020 has the Lunar Llama leave with v12.10 and a new one take its place at the same price, 12.10's Spy Llama ("[PH] Llama"
+  // in 12.00's data).
+  { offerId: "core_event_lunar2020_llama", templateId: "CardPack:cardpack_event_persistent_lunar", title: "Lunar Llama", currencyType: "GameItem",
+    currencySubType: lunarTickets, price: 500, always: true, event: lobbySeason12, beforeBuild: spyLlamaBuild },
+  { offerId: "core_event_spy2020_llama", templateId: "CardPack:cardpack_event_season12", title: "Spy Llama", currencyType: "GameItem",
+    currencySubType: lunarTickets, price: 500, always: true, event: lobbySeason12, fromBuild: spyLlamaBuild, beforeBuild: persistentPirateLlamaBuild },
   // 12.30's Pirate Llama (events/dungeons.js), for Adventure Tickets while the Dungeons run.
   { offerId: "core_event_pirate2020_llama", templateId: persistentPirateLlama, title: "Pirate Llama", currencyType: "GameItem",
     currencySubType: adventureTickets, price: persistentPirateLlamaPrice, always: true, event: dungeons2020, fromBuild: persistentPirateLlamaBuild }

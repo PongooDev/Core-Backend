@@ -115,16 +115,19 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
 // From 12.00 (CL-11556442) Save the World's event quests pay AccountResource:Campaign_Event_Currency, which no item definition
 // is: Epic's service paid the season's event tickets for it. 12.30's (CL-12624643) Dungeons pay it, and the Pirate Llama
 // they lead to costs 500 Adventure Tickets (the Fortnite Wiki's v12.30), so on 12.30 it is Adventure Tickets
-// (AccountResource:EventCurrency_Adventure). 🟡 12.00 to 12.21 likely the same, not confirmed: unchanged there.
+// (AccountResource:EventCurrency_Adventure). 12.00 to 12.21 pay Lunar Tickets, which both llamas of those builds cost (store/catalog.js).
 const campaignEventCurrency = "accountresource:campaign_event_currency";
 const adventureTickets = "AccountResource:eventcurrency_adventure";
+const lunarTickets = "AccountResource:eventcurrency_lunar";
+const lunarTicketsBuild = 11556442;
 const adventureTicketsBuild = 12493283; // 12.30's earlier CL (Core-Launcher #32), on CL-12624643's data
 // From 13.20 (CL-13777676) it is Hit the Road Tickets: Hit the Road's own quests pay it there, and the Rad Llama of Epic's report of
 // 30 June 2020 costs 500 of them (events/hittheroad.js). 🟡 Yarrr's Return pays the same before Hit the Road opens.
 const roadTicketsBuild = 13777676;
 const roadTickets = "AccountResource:eventcurrency_roadtrip";
 const seasonTickets = () => (Number(currentBuild()) >= roadTicketsBuild && getItem(roadTickets) ? roadTickets
-  : Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets : null);
+  : Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets
+    : Number(currentBuild()) >= lunarTicketsBuild && getItem(lunarTickets) ? lunarTickets : null);
 const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency ? seasonTickets() : null);
 
 export function grant(session, templateId, quantity, options = {}) {

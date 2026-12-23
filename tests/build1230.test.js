@@ -229,7 +229,7 @@ test("12.30's Dungeons from 3 April 2020: EventFlag.Starlight, the Pirate Llama 
   inBuild(v1221, () => assert.deepEqual(dungeonsReward("Mission_Select_StarlightPL5_T01"), { itemType: "CardPack:zcp_starlightpl1_t01", quantity: 1 }));
 });
 
-test("12.30's Campaign_Event_Currency quest rewards are Adventure Tickets; 12.21's are left as they were", () => {
+test("12.30's Campaign_Event_Currency quest rewards are Adventure Tickets; 12.21's Lunar Tickets", () => {
   const held = (session, templateId) => Object.values(session.profile("profile0").profile.items)
     .filter((item) => lower(item.templateId) === lower(templateId)).reduce((sum, item) => sum + (item.quantity ?? 0), 0);
   withSession(v1230, (session) => {
@@ -240,7 +240,26 @@ test("12.30's Campaign_Event_Currency quest rewards are Adventure Tickets; 12.21
   withSession(v1221, (session) => {
     grant(session, "AccountResource:Campaign_Event_Currency", 40);
     assert.equal(held(session, "AccountResource:eventcurrency_adventure"), 0);
+    assert.equal(held(session, "AccountResource:eventcurrency_lunar"), 40);
   });
+});
+
+test("Season 12's llamas for 500 Lunar Tickets: the Lunar Llama on 12.00, the Spy Llama on 12.10 to 12.21, neither from 12.30", () => {
+  const lunar = "core_event_lunar2020_llama";
+  const spy = "core_event_spy2020_llama";
+  const sold = (build) => inBuild(build, () => [lunar, spy].filter((offerId) => findOffer(offerId)));
+  assert.deepEqual(["11265652", "11556442", "11883027", v1221, v1230].map(sold), [[], [lunar], [spy], [spy], []]);
+  for (const [build, offerId, pattern] of [["11556442", lunar, /dragon|^hero:/i], [v1221, spy, /^(schematic|hero):/i]]) {
+    inBuild(build, () => {
+      const offer = findOffer(offerId);
+      assert.deepEqual([offer.price, offer.currencySubType], [500, "AccountResource:eventcurrency_lunar"]);
+      for (let roll = 0; roll < 50; roll++) {
+        const limited = rollContents(offer.templateId).at(-1).templateId;
+        assert.match(limited, pattern);
+        assert.match(limited, /_(vr|sr)_/i);
+      }
+    });
+  }
 });
 
 // Core-Backend #566: Deadpool's Week 7 after Week 6. 12.30 gives QuestBundle_S12_Donut_W7 by date (DaysSinceEventStart 42,

@@ -548,6 +548,9 @@ const eventLlamaPages = {
   cardpack_event_2018_roadtrip: { weapons: /^PageSpecial_RoadTrip2018_Weapons$/i, heroes: /^PageSpecial_(WildWest|RoadTrip2018)_Heroes$/i },
   // 11.00's Wild West Llama: "limited time Flintlock weapon or Hero!".
   cardpack_event_2019_season11_ww: { weapons: /^PageSpecial_RoadTrip2018_Weapons$/i, heroes: /^PageSpecial_(WildWest|RoadTrip2018)_Heroes$/i },
+  // 12.00's Lunar Llama ("limited time Dragon weapon or Lunar hero!") and 12.10's Spy Llama ("spy-themed weapon or Hero!").
+  cardpack_event_persistent_lunar: { weapons: /^PageSpecial_Weapons_ChineseNewYear2018$/i, heroes: /^PageSpecial_ChineseNewYear2018_Heroes$/i },
+  cardpack_event_season12: { weapons: /^PageSpecial_Weapons_Spy$/i, heroes: /^PageSpecial_Heroes_Spy$/i },
   // 6.20's Fortnitemares Llama, "plus at least one Fortnitemares Survivor!". 6.20's book has no Fortnitemares weapons (its two are the
   // Event Store's and the Costume Party's), so a hero there.
   cardpack_event_2018_halloween: { weapons: /^PageSpecial_Weapons_FortNitemares$/i, heroes: /^PageSpecial_Halloween2017_Heroes$/i, survivor: true }
