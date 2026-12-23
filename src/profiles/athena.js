@@ -36,7 +36,7 @@ import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
   getAthenaQuest, heldItemEvents, isHeldCountedItem, isSeasonDaily, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
-import { getQuest } from "../gamedata/quests.js";
+import { getQuest, objectivesNeeded } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
 import { isRedirectTarget } from "../gamedata/templates.js";
 import { log } from "../log.js";
@@ -1807,10 +1807,8 @@ function completeIfDone(session, itemId) {
   // A challenge that completed before this one may have taken it out of the profile (a Legacy's bundle).
   if (item?.attributes.quest_state !== "Active") return;
   const quest = athenaQuestOf(item);
-  // A quest of 3.0's challenges may be done by some of its objectives (objectiveCompletionCount: Land at different named
-  // locations, 10 of 18).
   const done = quest.objectives.filter((other) => (item.attributes[`completion_${other.name}`] ?? 0) >= other.count).length;
-  if (done >= (quest.objectiveCompletionCount ?? quest.objectives.length)) completeQuest(session, itemId);
+  if (done >= objectivesNeeded(quest)) completeQuest(session, itemId);
 }
 
 // Objectives that count the season level (3.0's Quest_BR_LevelUp_SeasonLevel_25 and _50: ItemEvent
@@ -1986,7 +1984,7 @@ function incompleteSingleMatch(quest, updates) {
     if (typeof statName === "string" && Number.isInteger(count) && count > 0) counts.set(statName.toLowerCase(), (counts.get(statName.toLowerCase()) ?? 0) + count);
   }
   const done = quest.objectives.filter((objective) => (counts.get(objective.name) ?? 0) >= objective.count).length;
-  return done < (quest.objectiveCompletionCount ?? quest.objectives.length);
+  return done < objectivesNeeded(quest);
 }
 
 // UpdateQuests (and EndBattleRoyaleGame's Advance) from the gameserver: [{statName, count}], statName an objective's
@@ -2394,7 +2392,7 @@ function settleFinishedChallenges(session) {
     if (!quest || (quest.type !== "AthenaChallengeBundleQuest" && !quest.feat) || !quest.objectives.length) continue;
     const state = item.attributes.quest_state;
     const met = quest.objectives.filter((objective) => (item.attributes[`completion_${objective.name}`] ?? 0) >= objective.count).length
-      >= (quest.objectiveCompletionCount ?? quest.objectives.length);
+      >= objectivesNeeded(quest);
     if (state === "Active" && met && !inUnfinishedWeek(questIdOf(item))) {
       log("Battle Royale", `${session.accountId}: ${questIdOf(item)} has its objectives met and is finished now`);
       completeQuest(session, itemId);

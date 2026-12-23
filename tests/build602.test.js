@@ -24,7 +24,7 @@ import { dataBuild } from "../src/gamedata/read.js";
 import { customMatchOptionsOf, parseBucket, playlistTeamsOf } from "../src/matchmaking/service.js";
 import { advanceAthenaObjectives, athenaQuestLogin, claimAthenaQuest, grantAthenaQuest, grantCosmetic, recordMatchProgress,
   seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
-import { styleSchedules } from "../src/profiles/challenges.js";
+import { configureChallenges, styleSchedules } from "../src/profiles/challenges.js";
 import { battlePassPurchaseGiftBox, heldGiftBoxes } from "../src/profiles/giftboxes.js";
 import { buildOfSeason, buyBattlePass } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -936,5 +936,28 @@ test("a 6.01 player's Disco Domination ticket is still refused by default: 6.02'
     assert.deepEqual([ticket.status, ticket.body.errorCode], [400, "errors.com.epicgames.fortnite.matchmaking_disabled"]);
   } finally {
     backend.close();
+  }
+});
+
+test("6.02's Dance on top of a Clock Tower, one objective with an ObjectiveCompletionCount of 7, is done at the tower and gives its next stages", () => {
+  configureChallenges({ challengeUnlock: { season6: { mode: "manual", manualWeeks: 10 } } });
+  try {
+    withSession(v602, "dancer", (session) => {
+      buyBattlePass(session, seasonRewardFunctions());
+      athenaQuestLogin(session);
+      const stage = (letter) => Object.values(session.profile("athena").profile.items)
+        .find(({ templateId }) => templateId.toLowerCase() === `quest:quest_br_dance_scavengerhunt_locations_chain_01${letter}`);
+      for (const [letter, next] of [["a", "b"], ["b", "c"]]) {
+        const quest = getAthenaQuest(`quest_br_dance_scavengerhunt_locations_chain_01${letter}`);
+        assert.deepEqual([quest.objectives.length, quest.objectiveCompletionCount], [1, 7]);
+        assert.equal(stage(letter).attributes.quest_state, "Active");
+        assert.equal(stage(next), undefined);
+        advanceAthenaObjectives(session, [{ statName: quest.objectives[0].name, count: 1 }]);
+        assert.equal(stage(letter).attributes.quest_state, "Claimed");
+        assert.ok(stage(next), next);
+      }
+    });
+  } finally {
+    configureChallenges(undefined);
   }
 });

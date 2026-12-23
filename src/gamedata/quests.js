@@ -28,6 +28,14 @@ const data = perBuild((read) => {
   return { quests, starting, children, parents };
 });
 
+// How many of a quest's objectives finish it: its ObjectiveCompletionCount (3.0's Land at different named locations, 10 of 18; 5.0's
+// HordeQuest_Hidden_0-7, one of their two, a Storm Shield Defense or a Horde progression quest), and never more than it has. 6.00 to
+// 6.02's Dance on top of a Clock Tower has one objective and asks for 7, 6.00's and 6.01's doorbells one and 5, 6.20's Fortnitemares
+// visits one and 5, 4.4's rings one and 10; a later update corrected each. The game takes a quest whose objectives are all met as
+// completed whatever the count says: the quest manager's own-quest update (13.20 0xffff80087eef55a0, "%s updated their own quest
+// %s") compares GetNumObjectivesComplete with the number of objectives. 🟡 What Epic's service did with such a count isn't recorded.
+export const objectivesNeeded = (quest) => Math.min(quest.objectiveCompletionCount ?? quest.objectives.length, quest.objectives.length);
+
 // The onboarding quests a new account starts with (no quest grants them, none comes first).
 export function startingQuests() {
   return data().starting;

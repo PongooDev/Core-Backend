@@ -4,7 +4,7 @@ import { isDungeonsDaily } from "../events/dungeons.js";
 import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
-import { getQuest, startingQuests } from "../gamedata/quests.js";
+import { getQuest, objectivesNeeded, startingQuests } from "../gamedata/quests.js";
 import { isMtxSwap, swapCurrencyOf } from "./founders.js";
 import { consumedInto } from "./friendcodes.js";
 import { giveTeamPerks } from "./heroloadouts.js";
@@ -23,11 +23,10 @@ function setState(tracker, itemId, state) {
   tracker.setItemAttribute(itemId, "last_state_change_time", new Date().toISOString());
 }
 
-// A quest is met when all its objectives are, or as many as its objectiveCompletionCount (ObjectiveCompletionCount: 5.0's
-// HordeQuest_Hidden_0-7 need one of their two, a Storm Shield Defense or a Horde progression quest).
+// A quest is met when as many of its objectives are as it needs (objectivesNeeded).
 function objectivesMet(item, quest) {
   const met = quest.objectives.filter((objective) => (item.attributes[`completion_${objective.name}`] ?? 0) >= objective.count).length;
-  return met >= Math.min(quest.objectiveCompletionCount ?? quest.objectives.length, quest.objectives.length);
+  return met >= objectivesNeeded(quest);
 }
 
 // The client's rewards screen only offers a claim for quests with a reward it can show; the rest are claimed at once. The V-Bucks

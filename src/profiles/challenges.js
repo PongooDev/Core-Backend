@@ -89,9 +89,9 @@ export const challengeModes = ["original", "interval", "manual"];
 //   touch_scavengerhunt_stormcircles, so it is not listed.
 // - Quest_BR_Score_Goals, "Score a goal on different pitches" (Season 4 week 7, Core-Backend #287): in 4.0, 4.1 and 4.2
 //   it has one objective, battlepass_athena_score_goals_01 (count 1), on the placeholder stat revive_athena_player (a
-//   RevivePlayer row, context Athena.Playlist), while its ObjectiveCompletionCount is 5, so it can never get past 1/5,
-//   and that one only by reviving a teammate. No goal is reported: the builds' SDKs have no soccer class and the pitches'
-//   quest stats came with a later build.
+//   RevivePlayer row, context Athena.Playlist), while its ObjectiveCompletionCount is 5 (gamedata/
+//   quests.js objectivesNeeded), so only reviving a teammate does it. No goal is reported: the builds' SDKs have no soccer
+//   class and the pitches' quest stats came with a later build.
 // 4.4 (CL-4132537; 4.4.0 and 4.4.1 play on its data) fixes the ones its bundles still give, so none is listed for it:
 // - Score a goal on different pitches (week 7) has seven objectives, one per pitch (battlepass_athena_score_goals_01 to
 //   07, on the Custom stats scoregoal_location_pitch_01 to 07), five of them to complete: the pitches' own stats, which
@@ -135,7 +135,7 @@ export const brokenChallenges = [
     reason: "Its stat row damage_athena_player_with_minigun needs the tag Weapon.Ranged.Heavy.Minigun and no item in the build carries it." },
   { quest: "quest_br_score_goals", title: "Score a goal on different pitches", issue: "Core-Backend #287",
     url: "https://github.com/PongooDev/Core-Backend/issues/287", builds: ["4039451", "4053532", "4072250"],
-    reason: "It needs 5 objectives done but has one, on the placeholder stat revive_athena_player, and nothing reports a goal." },
+    reason: "Its one objective is tied to the placeholder stat revive_athena_player, and nothing reports a goal." },
   { quest: "quest_br_destroy_specifictargets", title: "Destroy specific targets (TBD)", issue: "CoreV2 #299", url: "https://github.com/PongooDev/CoreV2/issues/299",
     builds: ["4204761", "4214610"], reason: "It is unfinished in 5.0's paks: its name and objective read TBD and the objective uses the borrowed stat visit_location_animal_building_crab." },
   // 6.20 (CL-4497486), Fortnitemares Part 4: damage_athena_deimos_monsterspawner wants a DamageDone.Deimos.Spawner damage
