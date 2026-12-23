@@ -199,6 +199,29 @@ test("a second login with the same resource replaces the first", async () => {
   }
 });
 
+test("a player whose friends can't be read, or whose watcher fails, logs in and out without ending the backend", async () => {
+  const xmpp = await startXmpp({ get alice() { throw new Error("damaged friends.json"); }, bob: ["carol"], carol: ["bob"] });
+  try {
+    const seen = [];
+    xmpp.xmpp.watchOnline(() => { throw new Error("no space left"); });
+    xmpp.xmpp.watchOnline((accountId) => seen.push(accountId));
+    const alice = await xmpp.login("alice");
+    alice.client.send(`<presence/><iq type="get" id="ping_1"><ping xmlns="urn:xmpp:ping"/></iq>`);
+    assert.equal((await alice.client.next((stanza) => stanza.attrs?.id === "ping_1")).attrs.type, "result");
+    const bob = await xmpp.login("bob");
+    bob.client.send("<presence/>");
+    alice.client.close();
+    for (let tries = 0; xmpp.xmpp.isOnline("alice") && tries < 50; tries++) await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(xmpp.xmpp.isOnline("alice"), false);
+    const carol = await xmpp.login("carol");
+    carol.client.send("<presence/>");
+    assert.equal((await carol.client.next((stanza) => stanza.name === "presence")).attrs.from, bob.jid);
+    assert.deepEqual(seen, ["alice", "bob", "alice", "carol"]);
+  } finally {
+    xmpp.close();
+  }
+});
+
 test("party rooms: the first joiner owns the room, everyone sees who's in and gets the group chat", async () => {
   const xmpp = await startXmpp();
   const room = `Party-0123@muc.${domain}`;

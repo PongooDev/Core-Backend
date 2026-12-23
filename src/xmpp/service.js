@@ -70,7 +70,13 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
   // Listeners run with the account id after one of its resources binds or a bound one closes (watchOnline).
   const onlineWatchers = new Set();
   const onlineChanged = (accountId) => {
-    for (const watcher of [...onlineWatchers]) watcher(accountId);
+    for (const watcher of [...onlineWatchers]) {
+      try {
+        watcher(accountId);
+      } catch (error) {
+        say(`Something following ${accountId}'s login failed: ${error.message}`);
+      }
+    }
   };
   const serverRoomLeaves = new Map(); // accountId -> Map(server room name -> when it last left it)
   const roomName = (room) => room.key.slice(0, room.key.indexOf("@"));
@@ -113,9 +119,15 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
 
   const resourcesOf = (accountId) => [...(online.get(accountId)?.values() ?? [])];
 
-  // Who sees a connection's presence: its contacts' available resources and its own other resources.
+  // Who sees a connection's presence: its contacts' available resources and its own other resources. A friends file that can't be
+  // read (a damaged friends.json) means no contacts: thrown from a socket's close it would end the backend for everyone.
   function audience(connection) {
-    const contacts = contactsOf(connection.accountId).flatMap(resourcesOf);
+    let contacts = [];
+    try {
+      contacts = contactsOf(connection.accountId).flatMap(resourcesOf);
+    } catch (error) {
+      say(`${connection.accountId}'s friends can't be read: ${error.message}`);
+    }
     return [...contacts, ...resourcesOf(connection.accountId).filter((other) => other !== connection)]
       .filter((other) => other.available);
   }
