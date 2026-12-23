@@ -41,10 +41,14 @@ export const blockbusterQuests = [
 // - Part 2: Hidden_1, done once Part 1's RaySignal is, whose hidden reward is Reactive_Fans;
 // - Part 3: Reactive_Mayhem; Part 4: Reactive_Earthquakes. Neither asks for the part before (4.4.2's Trodes and PortaPottys end
 //   their lines), so 🟡 a player gets both at once, as the parts opened by date.
+// - Reactive_JulyFourth (4.5's data on: 11 in missions done, for both Stars and Stripes soldiers, HID_Commando_GunTough_M and
+//   _F_4thJuly_SR, which nothing else in 4.5 gives): the other two Stars and Stripes heroes came to the Event Store on 4 July at
+//   8pm ET (4.5's content update), so 🟡 the quest came with them. Core gives it from the build's first day, as 4.1's store week.
 export const blockbusterPartQuests = [
   { flag: blockbuster2018Phase2, questId: "blockbusterquest_2018_hidden_1" },
   { flag: blockbuster2018Phase3, questId: "blockbusterquest_2018_reactive_mayhem" },
-  { flag: blockbuster2018Phase4, questId: "blockbusterquest_2018_reactive_earthquakes" }
+  { flag: blockbuster2018Phase4, questId: "blockbusterquest_2018_reactive_earthquakes" },
+  { flag: blockbuster2018Phase4, questId: "blockbusterquest_2018_reactive_julyfourth" }
 ];
 
 // The requesting build's Blockbuster quests, when the event runs there: 4.0 to 4.5's run, or 12.40's (events/events.js

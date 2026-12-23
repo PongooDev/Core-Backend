@@ -24,7 +24,7 @@ import { mtxProfileId, usesCommonProfiles } from "../src/profiles/common.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
-import { advanceObjective, grant } from "../src/profiles/progress.js";
+import { advanceObjective, claimQuest, grant } from "../src/profiles/progress.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
@@ -248,7 +248,7 @@ test("Blockbuster's later parts hand out their first quests while their flag is 
   assert.deepEqual(inBuild(v40, blockbusterEventQuests), blockbusterQuests);
   assert.deepEqual(inBuild(v442, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem")]);
   for (const build of v45s) {
-    assert.deepEqual(inBuild(build, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem"), quest("reactive_earthquakes")]);
+    assert.deepEqual(inBuild(build, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem"), quest("reactive_earthquakes"), quest("reactive_julyfourth")]);
   }
   assert.deepEqual(inBuild("4214610", blockbusterEventQuests), [], "5.0: Blockbuster is over");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-b45-"));
@@ -261,6 +261,12 @@ test("Blockbuster's later parts hand out their first quests while their flag is 
       login();
       assert.equal(held("reactive_earthquakes")?.attributes.quest_state, "Active");
       assert.equal(held("reactive_mayhem")?.attributes.quest_state, "Active");
+      // The July 4th quest gives both Stars and Stripes soldiers.
+      assert.equal(held("reactive_julyfourth")?.attributes.quest_state, "Active");
+      advanceObjective(session, quest("reactive_julyfourth"), 11);
+      claimQuest(session, Object.keys(items).find((id) => items[id] === held("reactive_julyfourth")));
+      const heroes = Object.values(items).map(({ templateId }) => templateId.toLowerCase()).filter((id) => id.includes("4thjuly")).sort();
+      assert.deepEqual(heroes, ["hero:hid_commando_guntough_f_4thjuly_sr_t01", "hero:hid_commando_guntough_m_4thjuly_sr_t01"]);
       assert.equal(held("reactive_fans"), undefined, "Part 2 starts once Part 1's last quest is done");
       login();
       assert.equal(Object.values(items).filter(({ templateId }) => templateId.toLowerCase() === `quest:${quest("reactive_mayhem")}`).length, 1);
