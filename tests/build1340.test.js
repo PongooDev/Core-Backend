@@ -48,11 +48,11 @@ const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize) => {
     }
   }
 };
-test("Knockout: Shuffle and Knockout: Air Raid are 13.40's and 14.00's, for a host to turn on, with Knockout's tile", () => {
+test("Knockout: Shuffle and Knockout: Air Raid are 13.40's and 14.00's, for a host to turn on, with their own tiles", () => {
   for (const mode of [["knockoutShuffleSquads", "Playlist_Mira_Squads", 24532, 16, 4], ["knockoutShuffleDuos", "Playlist_Mira_Duos", 24533, 16, 2],
     ["knockoutAirRaidSquads", "Playlist_Antares_Squads", 24537, 16, 4], ["knockoutAirRaidDuos", "Playlist_Antares_Duos", 24538, 16, 2]]) {
     hostMode(...mode);
-    assert.match(epicPlaylistImageOf(mode[1], v1340), /12BR_Knockout_PlaylistTile/);
+    assert.match(epicPlaylistImageOf(mode[1], v1340), mode[1].includes("Mira") ? /LTM_KnockoutShuffle/ : /LTM_KnockoutAirRaid/);
     assert.equal(epicPlaylistImageOf(mode[1], v1330), null);
   }
 });
