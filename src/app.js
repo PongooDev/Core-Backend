@@ -68,6 +68,7 @@ import { accessRoutes } from "./services/fortnite/access.js";
 import { distributionPointRoutes } from "./services/launcher/distributionpoints.js";
 import { chatRoutes, chatWelcome, generalChatRooms } from "./services/fortnite/chat.js";
 import { linksRoutes } from "./services/links/links.js";
+import { createLinkChoices } from "./services/links/playlistlinks.js";
 import { createIslandLinkStore } from "./services/links/islands.js";
 import { creativeAdminRoutes } from "./admin/creative.js";
 import { backupAdminRoutes, importPath as backupImportPath } from "./admin/backup.js";
@@ -206,6 +207,8 @@ export function createContext(config) {
     creatorPayouts: createCreatorPayoutStore(config.dataDir),
     // Published Creative islands and their codes (services/links/islands.js, PongooDev/CoreV2#488).
     islandLinks: createIslandLinkStore(config.dataDir),
+    // What Party Royale's bus last queued each party for (services/links/playlistlinks.js, Core-Backend #584).
+    linkChoices: createLinkChoices(),
     // 8.51's Unvaulting's winner (events/unvaulting.js, PongooDev/CoreV2#647).
     unvaulting: createUnvaultingStore(config.dataDir),
     // The admin panel's tournament events and their points (Core-Backend #263).

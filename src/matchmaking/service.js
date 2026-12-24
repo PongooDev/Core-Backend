@@ -1726,6 +1726,12 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
 
   return {
     playerTicket: (fields) => issueTicket("player", fields),
+    // Whether a server that is up, free or in a match, takes the bucket for a party, in any region while the region
+    // fallback is on (place does the same): what Party Royale's bus picks its mode by (services/links/playlistlinks.js).
+    hasServerFor({ bucketId, accountId, partyPlayerIds, customKey = null, build = null }) {
+      const party = { customKey, ticket: { accountId, partyPlayerIds, build } };
+      return hasServerFor(bucketId, party) || (regionFallback() && hasServerFor(bucketId, party, { anyRegion: true }));
+    },
     // The MMR a player's latest match was assigned with (a day at most), or null.
     matchMmrOf(accountId) {
       const entry = matchMmrs.get(accountId);

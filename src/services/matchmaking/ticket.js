@@ -16,7 +16,7 @@ import { defaultHostingIps, httpsProxied, requestAddress, viaHttpProxy } from ".
 import { arenaSeasonOf, arenaTicket } from "../../tournaments/arena.js";
 import { showdownTicket, tournamentIdOf } from "../../tournaments/showdown.js";
 import { notRegionHost } from "./sessions.js";
-import { bucketForLinkCode, portalDirectPlaylist, playlistLinkOf } from "../links/playlistlinks.js";
+import { bucketForLinkCode, createLinkChoices, linkPlaylistFor, portalDirectPlaylist, playlistLinkOf } from "../links/playlistlinks.js";
 import { normalizeMnemonic, queuePortalIsland, queuedPortalIsland } from "../links/islands.js";
 
 // Battle Royale's matchmaking tickets (src/matchmaking/service.js): a player's (MatchmakingServiceClient::ObtainTicket
@@ -51,7 +51,8 @@ export function ticketParty(named, { accountId, bucketId, build, parties }) {
   return ids.slice(0, maxTicketParty);
 }
 
-export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings, network, tournaments, tournamentEntries, arena, profiles, stomp, parties = null }) {
+export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings, network, tournaments, tournamentEntries, arena, profiles, stomp, parties = null,
+  linkChoices = createLinkChoices() }) {
   const router = express.Router();
   const base = "/fortnite/api/game/v2/matchmakingservice/ticket";
   const serviceUrl = (req) => {
@@ -80,7 +81,23 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // published island) names NoPlaylist and the code in player.option.creative.islandCode; the code's playlist is the
     // match's (services/links/playlistlinks.js), and the code itself rides the ticket to AssignMatch.
     const islandCode = String(req.query["player.option.creative.islandCode"] ?? "");
-    const bucketId = islandCode ? bucketForLinkCode(String(req.query.bucketId ?? ""), islandCode) : String(req.query.bucketId ?? "");
+    const settingsValue = settings?.get?.();
+    const askedBucket = String(req.query.bucketId ?? "");
+    const named = new Set(list(req.query.partyPlayerIds));
+    const partyPlayerIds = ticketParty([...named], { accountId, bucketId: askedBucket, build: currentBuild(), parties });
+    if ([...named].some((id) => !partyPlayerIds.includes(id))) {
+      log("Matchmaking", `A ticket from Fortnite ${buildName(currentBuild())} names a party of ${named.size}, ${partyPlayerIds.length} counted: the rest aren't in the player's party here`);
+    }
+    // The bus's code for parties of up to four is the mode that fits the party just counted (Core-Backend #584).
+    let linkPlaylist = null;
+    if (playlistLinkOf(islandCode)) {
+      const party = partyPlayerIds.length ? partyPlayerIds : [accountId];
+      const build = Number(currentBuild()) || null;
+      const customKey = String(req.query["player.option.customKey"] ?? "") || null;
+      linkPlaylist = linkChoices.choose(islandCode, accountId, party, () => linkPlaylistFor(islandCode, { size: party.length, build, settingsValue,
+        hasServer: (playlist) => matchmaker.hasServerFor({ bucketId: bucketForLinkCode(askedBucket, islandCode, playlist), accountId, partyPlayerIds: party, customKey, build }) }));
+    }
+    const bucketId = islandCode ? bucketForLinkCode(askedBucket, islandCode, linkPlaylist) : askedBucket;
     // A published island's portal ticket (not a playlist code): queue the destination for the direct playlist's
     // PlaylistCuratedContent (islands.js queuePortalIsland), so a server started after this ticket loads that island
     // directly (DirectMatch volume), not the hub. The admin's settings are left as they are. A server already running
@@ -96,15 +113,9 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // By the playlist's name where the bucket names one: 7.00's Creative and Playground share PlaylistId 35.
     const ltm = ltmOfBucketPlaylist(bucket);
     const mode = { 2: "solo", 10: "duo", 9: "squad" }[playlistId] ?? ltm?.id;
-    const settingsValue = settings?.get?.();
     const modes = ltmModes(currentBuild(), settingsValue);
     // The event queues' LTMs (Shooting Test #1, Sniper Shootout, ...) queue only while the build's lobby offers them
     // (events/ltms.js): off unless turned on, by hand or by their original dates. 50v50 stays on unless turned off.
-    const named = new Set(list(req.query.partyPlayerIds));
-    const partyPlayerIds = ticketParty([...named], { accountId, bucketId, build: currentBuild(), parties });
-    if ([...named].some((id) => !partyPlayerIds.includes(id))) {
-      log("Matchmaking", `A ticket from Fortnite ${buildName(currentBuild())} names a party of ${named.size}, ${partyPlayerIds.length} counted: the rest aren't in the player's party here`);
-    }
     // 6.10's in-game tournaments (tournaments/showdown.js): a Showdown playlist is no lobby mode, so its ticket is taken
     // while a tournament event of it runs, for a full party. The client names the event with player.option.tournamentId
     // and player.option.windowId (UFortMatchmakingV2::StartMatchmaking, CL-4480234 0x10DDA70) when its Events tab has it

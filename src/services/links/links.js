@@ -11,7 +11,7 @@ import { readIslandSave } from "../dss/dss.js";
 import { isLoopback } from "../../network.js";
 import { newsImageOrigin, newsImageUrl } from "../content/images.js";
 import { islandLinkType, linkJson, maxTagline, maxTitle, normalizeMnemonic, youtubeVideoIdOf } from "./islands.js";
-import { playlistLinkJson, playlistLinkOf } from "./playlistlinks.js";
+import { createLinkChoices, linkPlaylistFor, playlistLinkJson, playlistLinkOf } from "./playlistlinks.js";
 import { currentBuild } from "../../builds/context.js";
 
 // The links service (OnlineSubsystemMcp.OnlineLinksServiceMcp: ServiceName "links", Namespace fn, Prod's
@@ -44,7 +44,7 @@ export function publisherOf(accountId, settingsValue) {
 
 const sourcePattern = /^islands\/personal\/([0-9a-f]{32})\/([A-Za-z0-9-]{1,64})\.island$/i;
 
-export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, accounts, network }) {
+export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, accounts, network, parties = null, linkChoices = createLinkChoices() }) {
   const router = express.Router();
   // A link's picture as the requester downloads it (islands.js linkImageOf, PongooDev/CoreV2#1087): another site's as it
   // is, an admin upload under the address the requester reached this backend on (as the news pictures are). A game server
@@ -83,8 +83,14 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
 
   router.get("/links/api/:namespace/mnemonic/:mnemonic", requireAuth(tokens), (req, res) => {
     const link = activeLink(req.params.mnemonic);
-    // The game's own playlist codes (12.50's Party Royale bus, playlistlinks.js).
-    const playlistLink = link ? null : playlistLinkOf(req.params.mnemonic);
+    // The game's own playlist codes (12.50's Party Royale bus, playlistlinks.js). A player's client asks with the player's
+    // token (14.00 UFortLinkDataManager::QueryLinkDataByCode 0xFFFF80099B7436A0 passes an empty user, for which the MCP
+    // request 0xFFFF80099A1164E0 takes the first signed-in one), once in each queue and with no cache, for the title of its
+    // matchmaking panel: the mode its ticket was given, else the one its party would be.
+    const player = link || isDedicatedServerToken(req.session) ? null : req.session.accountId;
+    const playlist = player ? linkChoices.of(req.params.mnemonic, player) ?? linkPlaylistFor(req.params.mnemonic,
+      { size: parties?.of(player)?.members.length ?? 1, build: Number(currentBuild()) || null, settingsValue: settingsValue() }) : null;
+    const playlistLink = link ? null : playlistLinkOf(req.params.mnemonic, playlist);
     if (playlistLink) return res.json(playlistLinkJson(playlistLink, Number(currentBuild()) || null));
     if (!link) return noLink(res, req.params.mnemonic);
     res.json(islandLinkJson(link, islandLinks.servedVersion(link, req.query.v), imageUrlFor(req)));
