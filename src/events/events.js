@@ -972,6 +972,8 @@ export function partyRoyaleStageSince(changelist = currentBuild()) {
 // (EventCalloutQuestFlag EventFlag.Outpost) and the event's quests.
 export const wargames = "Wargames";
 export const wargamesFlag = "EventFlag.Outpost";
+// 12.00's run of them (events/wargames.js).
+export const wargames2020 = "Wargames2020";
 // Save the World's Tales of Beyond (9.00, Core-Backend #435, events/talesofbeyond.js): QuestMapData's "TALES OF BEYOND"
 // event callout and Season9AQuestMap's four pages (EventCalloutQuestFlag and every page's QuestEventFlag
 // EventFlag.Season9.Phase1), with Season 9's own flag, as Spring 2019's.
@@ -1014,6 +1016,8 @@ export const mutantStormSeason = "MutantStormSeason";
 export const miniBossSeason = "MiniBossSeason";
 // 6.00's Save the World mini-event (events/cramsession2018.js).
 export const cramSession2018 = "CramSession2018";
+// Its second run, on 12.21 (events/cramsession2018.js).
+export const cramSession2020 = "CramSession2020";
 export const roadTrip2018 = "RoadTrip2018";
 export const roadTrip2018Flag = "EventFlag.RoadTrip2018";
 export const hordeFlag = "EventFlag.Horde";
@@ -1301,6 +1305,9 @@ const events = [
   { name: lobbySeason9, flag: lobbySeason9, firstBuild: build900, lastBuild: build941 },
   // 9.00's Wargames (Update v9.00: "Introducing: Wargames!", events/wargames.js), on 9.01 to 9.41 too.
   { name: wargames, flag: wargamesFlag, firstBuild: build900, lastBuild: build941 },
+  // Season 12's Wargames and Cram Session, to the Dungeons' day on 12.30 (events/wargames.js, events/cramsession2018.js).
+  { name: wargames2020, flag: wargamesFlag, firstBuild: build1200, lastBuild: build1230 },
+  { name: cramSession2020, flag: activeMiniBosses, firstBuild: build1221, lastBuild: build1230 },
   // 9.00's Tales of Beyond (events/talesofbeyond.js), on 9.01 to 9.30 too; 9.20's paks no longer name EventFlag.Season9.
   { name: talesOfBeyond, flag: season9Flag, firstBuild: build900, lastBuild: build910 },
   { name: talesOfBeyond, flag: season9Phase1, firstBuild: build900, lastBuild: build941 },
@@ -1329,8 +1336,7 @@ const events = [
   // 12.30 (CL-12624643) and 12.40 (CL-12837456) too: their paks keep LobbyBG_Season11. 13.00 (CL-13649278) too: its paks keep
   // LobbyBG_Season11 (EventPriority 15, Frontend_Lobby_Background) and have no other Battle Royale lobby.
   { name: lobbySeason11, flag: lobbySeason11, firstBuild: build11000, lastBuild: build1400 },
-  // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. 🟡 12.00's Wargames (EventFlag.Outpost,
-  // Season12WargamesQuestData) aren't served yet: Core has no module giving their quests. Season 11's Dungeons, Holly Jolly
+  // 12.00's (above): Chapter 2 Season 2's Save the World lobby and the season's tag. Season 11's Dungeons, Holly Jolly
   // Ransom, Misfit Toys and XP coins (the coins' Season11_Schedule_Event_CoinCollect; 12.00's are Season12_Schedule_Event_
   // CoinCollect, weekly by the season's days, no flag) end with 11.50, and 12.00's paks drop EventFlag.Season11.Frostnite.
   // 12.21's paks drop EventFlag.Season12 (its flag scan): Season12_Donut_Schedule and BundleSchedule_Styles_Paperdoll name
@@ -1452,6 +1458,7 @@ const flagSchedules = new Map();
 export function scheduleEventFlags(name, served) {
   flagSchedules.set(name, served);
 }
+const inItsDays = (event, changelist) => flagSchedules.get(event.name)?.(event.flag, changelist) ?? true;
 
 let eventsConfigProvider = null;
 
@@ -1529,7 +1536,7 @@ function eventFlagsOf(changelist) {
   const birthdayDated = birthdayDatedModes.includes(config?.datedFlags?.birthday?.mode);
   const butterflyScheduled = number === build621 && butterflyScheduledModes.includes(config?.datedFlags?.butterfly?.mode);
   const own = events.filter((event) => runsOn(event, number) && !(birthdayDated && event.flag === anniversary2018BR)
-    && !(butterflyScheduled && event.flag === islandPoi(0)) && (flagSchedules.get(event.name)?.(event.flag, number) ?? true))
+    && !(butterflyScheduled && event.flag === islandPoi(0)) && inItsDays(event, number))
     .map((event) => event.flag);
   // 6.21's Butterfly held before the event (Core-Backend #354, events/butterfly.js): the map's pre-event state over the
   // switches, POI0 served and none of what comes after it.
@@ -1571,8 +1578,11 @@ export function isEventActive(nameOrFlag, changelist = currentBuild()) {
   const flags = activeEventFlags(changelist);
   // A flag served by the build (one the admin panel switched on among them) is active.
   if (flags.includes(nameOrFlag)) return true;
-  return events.some((event) => flags.includes(event.flag) && runsOn(event, Number(changelist))
-    && (event.name === nameOrFlag || event.flag === nameOrFlag));
+  // An event out of its days isn't on because another serves its flag (12.30's Cram Session, whose Mini-Bosses are the season's too).
+  // Nor does the panel's switch for that flag bring it back: the flag is the other's on those days.
+  const number = Number(changelist);
+  return events.some((event) => flags.includes(event.flag) && runsOn(event, number) && (event.flag === nameOrFlag || (event.name === nameOrFlag
+    && (inItsDays(event, number) || !events.some((other) => other.name !== event.name && other.flag === event.flag && runsOn(other, number) && inItsDays(other, number))))));
 }
 
 // Whether the requesting build comes after an event's last build: the event is over there for good (1.9.1's notes:

@@ -1,8 +1,9 @@
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
-import { cramSession2018, isEventActive } from "./events.js";
+import { beforeDungeons2020 } from "./dungeons.js";
+import { cramSession2018, cramSession2020, isEventActive, scheduleEventFlags } from "./events.js";
 
-export { cramSession2018 };
+export { cramSession2018, cramSession2020 };
 
 // Cram Session (6.00, CL-4395664 and CL-4402180; events.js cramSession2018), Save the World's Season 6 mini-event, Update
 // v6.00: "Level-up and evolve your favorite items during the Cram Session mini event! Mini-Boss Mission Alerts are active,
@@ -46,8 +47,16 @@ export const cramSessionQuests = ["autumnquest_explorezones_1", "autumnquest_tre
   "genericquest_killwaterhusks_repeatable", "genericquest_killmistmonsters_repeatable",
   "genericquest_killminibosses_repeatable"];
 
+// It came back in March 2020, on 12.21 (CL-12353830): Epic's Homebase Status Report of 17 March 2020 (its text on devtrackers.gg), "until
+// April 3rd", has the Mini-Boss alerts drop extra "XP, Evolution Material, RE-Perk, or Perk-UP rewards instead of one" and "continue to
+// drop Tickets", and the four quest lines of ten stages. It names no repeatable quest, no store item and no Gold, so those stay 2018's.
+// The lines start over once for an account that played 2018's (events/quests.js startEventRuns).
+export const cramSession2020Quests = cramSessionQuests.filter((questId) => questId.startsWith("autumnquest_"));
+scheduleEventFlags(cramSession2020, () => beforeDungeons2020());
+
 // The requesting build's Cram Session quests, when the event runs there.
-export const cramSessionEventQuests = () => (isEventActive(cramSession2018) ? cramSessionQuests.filter((questId) => getQuest(questId)) : []);
+export const cramSessionEventQuests = () => (isEventActive(cramSession2018) ? cramSessionQuests : isEventActive(cramSession2020) ? cramSession2020Quests : [])
+  .filter((questId) => getQuest(questId));
 
 // Its Event Store (store/eventstore.js): MEGA B.A.S.E. Kyle (HID_Constructor_BASEBig_SR_T01, "MEGABASE Kyle" in 6.00's
 // data, a Mythic Constructor) at the Fortnite Wiki's 3,200 Gold ("available for purchase in the Event Store for 3,200
@@ -64,17 +73,17 @@ export const cramSession2018End = "2018-12-06T00:00:00.000Z";
 // alert gives the zone's evolution material pack as always, two picks rolled from its seed (pick, a function the caller
 // passes: (choices, seed) => one choice) among the tier's Hero, Schematic and Survivor XP packs, the zone's evolution
 // pack and, from Plankerton, a RE-PERK! or the zone's PERK-UP! pack (perkPacks), and Gold by the alert row's zone as
-// Blockbuster's tickets were (🟡 Core's: 50, 70, 90, 120; the notes give no amount).
+// Blockbuster's tickets were (🟡 Core's: 50, 70, 90, 120; the notes give no amount), or 2020's the season's tickets, as many (currency).
 const goldByZone = [50, 70, 90, 120];
 export const cramSessionGold = (zone) => goldByZone[Math.min(Math.max(zone, 1), goldByZone.length) - 1];
-export function cramSessionMiniBossRewards(zone, tier, seed, { pick, perkPacks, gold }) {
+export function cramSessionMiniBossRewards(zone, tier, seed, { pick, perkPacks, currency }) {
   const evolution = [`CardPack:zcp_reagent_c_t0${zone}_high`, 1];
   const choices = [...["heroxp", "schematicxp", "personnelxp"].map((kind) => [`CardPack:zcp_${kind}_t${tier}`, 1]), evolution, ...perkPacks]
     .filter(([templateId]) => getItem(templateId));
   const picks = choices.length ? [pick(choices, `${seed}:cram:1`), pick(choices, `${seed}:cram:2`)] : [];
   // The same pack twice is one reward of twice the quantity.
   const merged = new Map();
-  for (const [templateId, quantity] of [evolution, ...picks, ...(getItem(gold) ? [[gold, cramSessionGold(zone)]] : [])]) {
+  for (const [templateId, quantity] of [evolution, ...picks, ...(getItem(currency) ? [[currency, cramSessionGold(zone)]] : [])]) {
     merged.set(templateId, (merged.get(templateId) ?? 0) + quantity);
   }
   return [...merged];

@@ -1,12 +1,15 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
+import { outWithBuild } from "../builds/detect.js";
 import { getQuest, questIds } from "../gamedata/quests.js";
 import { grant } from "../profiles/progress.js";
 import { findQuestItem, isDone, questIdOf } from "../profiles/quests.js";
-import { isEventActive, wargames, wargamesFlag } from "./events.js";
+import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { beforeDungeons2020 } from "./dungeons.js";
+import { isEventActive, scheduleEventFlags, wargames, wargames2020, wargamesFlag } from "./events.js";
 import { removeQuests } from "./quests.js";
 
-export { wargames, wargamesFlag };
+export { wargames, wargames2020, wargamesFlag };
 
 // Save the World's Wargames (9.00, CL-6337466, PongooDev/CoreV2#655). Update v9.00: "Revisit your Storm Shield bases and
 // test your defenses against some destructive and challenging simulations", "apply one of nine new challenge modifiers
@@ -68,15 +71,27 @@ const laterSimulations = [
   { name: "telebomb", tag: "Stat.Mission.IronCity.TeleBomb", build: 6922310 },
   { name: "tprifts", tag: "Stat.Mission.IronCity.TpRifts", build: 7095426 },
   { name: "overload", tag: "Stat.Mission.IronCity.AntiShield", build: 7095426 },
-  // No build of Core's runs it yet.
-  { name: "riotcity", tag: "Stat.Mission.IronCity.RiotCity", build: Infinity }
+  // "Double Trouble" (IronCityInfo_RiotCity's MissionName), Season 12's (below).
+  { name: "riotcity", tag: "Stat.Mission.IronCity.RiotCity", build: 11556442 }
 ];
+// 12.00 (CL-11556442): "Major Oswald's drills return" (Epic's Homebase Status Report of 20 February 2020, its text on devtrackers.gg), with
+// QuestMap2's Season12WargamesQuestData callout (EventFlag.Outpost). Its quests are Season 9's, paying the season's tickets
+// (events/eventtickets.js). Epic's reports to 17 March name two simulations a week, "this week's" quests, reset on Wednesdays at 7 PM ET
+// (8 PM from 11 March: 00:00 UTC either way): each one's quests, its place on the computer's list with them, come with its week and
+// stay. 🟡 The first week's aren't named: 9.00's first four. 🟡 It runs until the Dungeons, as the season's other events
+// (beforeDungeons2020). It is Wargames' second run, so its quests start over once (events/quests.js startEventRuns).
+const weeks2020 = { pods: "2020-02-27", meteor: "2020-02-27", tiki: "2020-03-05", saucer: "2020-03-05", telebomb: "2020-03-12", tprifts: "2020-03-12",
+  overload: "2020-03-19", riotcity: "2020-03-19" };
+scheduleEventFlags(wargames2020, () => beforeDungeons2020());
+const outIn2020 = (name) => outWithBuild(currentBuild(), weeks2020[name])
+  || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 12)).getTime() >= Date.parse(weeks2020[name]);
 export const mistPodsBuild = 6428087;
 export const spaceRocksBuild = 6573057;
 export const hexedBuild = 6639283;
 export const invasionBuild = 6822798;
-const laterOn = (changelist = currentBuild()) => laterSimulations.filter(({ build }) => Number(changelist) >= build);
-const laterOff = (changelist = currentBuild()) => laterSimulations.filter(({ build }) => Number(changelist) < build);
+const isOn = ({ name, build }, changelist) => Number(changelist) >= build && (!isEventActive(wargames2020, changelist) || outIn2020(name));
+const laterOn = (changelist = currentBuild()) => laterSimulations.filter((simulation) => isOn(simulation, changelist));
+const laterOff = (changelist = currentBuild()) => laterSimulations.filter((simulation) => !isOn(simulation, changelist));
 const simulationsOn = () => [...simulations, ...laterOn().map(({ name }) => name)];
 const ofSimulation = (questId, name) => new RegExp(`(^|_)${name}(_|$)`).test(questId);
 const zones = ["stonewood", "plankerton", "canny", "twine"];
@@ -86,8 +101,7 @@ const zones = ["stonewood", "plankerton", "canny", "twine"];
 // VisibilityQuest is held, GetQuestWithDefinition) and the Boot Camp (BootCamp/*). Their repeatables come from the
 // Boot Camp quests' hidden rewards.
 const isWargamesQuest = (questId) => questId === "wargame_quest_firstopen" || /^wargames_(visibilityquest|quest)_/.test(questId);
-export function wargamesQuests() {
-  const off = laterOff();
+export function wargamesQuests(off = laterOff()) {
   return questIds().filter((questId) => isWargamesQuest(questId) && !questId.endsWith("_repeatable")
     && !off.some(({ name }) => ofSimulation(questId, name)) && !getQuest(questId).deprecated);
 }
@@ -105,10 +119,10 @@ export function wargamesDailyQuests(zone) {
   });
 }
 
-// The quest line events/quests.js takes out when the event ends: the Boot Camp's and every daily.
-export const wargamesLineQuests = () => [...wargamesQuests(), ...questIds().filter(isWargamesDaily)];
+// The quest line events/quests.js takes out when the event ends: the Boot Camp's and every daily, whatever the week (it is kept per build).
+export const wargamesLineQuests = () => [...wargamesQuests(laterSimulations.filter(({ build }) => Number(currentBuild()) < build)), ...questIds().filter(isWargamesDaily)];
 
-export const wargamesEventQuests = () => (isEventActive(wargames) ? wargamesQuests() : []);
+export const wargamesEventQuests = () => (isEventActive(wargamesFlag) ? wargamesQuests() : []);
 
 // A zone's daily slot opens with the zone's first Storm Shield Defense (OutpostQuest_T<n>_L1), the storm shield whose
 // computer shows that zone's daily (IronCityContent GetOutpostTheaterTag: outpost 0 Stonewood to 3 Twine Peaks); the
@@ -122,7 +136,7 @@ export function unlockedWargamesZones(profile) {
 }
 
 export function refreshWargamesDailies(session, now = new Date()) {
-  if (!isEventActive(wargames)) return;
+  if (!isEventActive(wargamesFlag)) return;
   const tracker = session.profile("profile0");
   const day = now.toISOString().slice(0, 10);
   const unlocked = unlockedWargamesZones(tracker.profile);
@@ -165,5 +179,5 @@ export function wargameBadgeRewards(earnedBadgeData) {
 // The hotfix's UFortGlobals lines while the event runs on a build that has it: the switch, and the later simulations its
 // build runs (from 9.01 Mist Pods, from 9.10 Space Rocks, on Content Update v9.10's build Hexed, from 9.20 Invasion, from 9.21
 // Quantum Countdown, from 9.30 Shortcut and Meltdown).
-export const wargamesGlobals = (changelist) => (isEventActive(wargames, changelist)
+export const wargamesGlobals = (changelist) => (isEventActive(wargamesFlag, changelist)
   ? ["bEnableIronCity=true", ...laterOn(changelist).map(({ tag }) => `+IronCityWargameTagList=${tag}`)] : []);

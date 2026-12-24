@@ -6,14 +6,18 @@ import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
 import { rollContents } from "../src/cardpacks/contents.js";
-import { activeEventFlags, isEventActive } from "../src/events/events.js";
-import { refreshWargamesDailies, wargameBadgeRewards, wargames, wargamesFlag, wargamesGlobals } from "../src/events/wargames.js";
+import { cramSession2018, cramSession2020 } from "../src/events/cramsession2018.js";
+import { activeEventFlags, configureEvents, isEventActive } from "../src/events/events.js";
+import { eventQuests } from "../src/events/fortnitemares.js";
+import { refreshWargamesDailies, wargameBadgeRewards, wargames, wargames2020, wargamesDailyQuests, wargamesFlag, wargamesGlobals } from "../src/events/wargames.js";
 import { grantBadgeRewards } from "../src/profiles/badges.js";
-import { advanceObjective } from "../src/profiles/progress.js";
+import { advanceObjective, grant } from "../src/profiles/progress.js";
 import { grantQuest, questIdOf } from "../src/profiles/quests.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { configureItemShop } from "../src/store/itemshop.js";
+import { worldInfo } from "../src/world/theaters.js";
 
 // Save the World's Wargames (9.00, CL-6337466, PongooDev/CoreV2#655): the event's flag and hotfix switch, its quests, the
 // Daily Challenge slots by unlocked zone, and the simulation's rewards.
@@ -111,6 +115,58 @@ test("a Daily Challenge a day for each zone whose first Storm Shield Defense is 
     assert.ok(dailies(session).every((id) => !id.includes("pods")));
     assert.equal(session.profile("profile0").profile.coreWargamesDay, "2019-05-11");
   });
+});
+
+// Season 12's replay set so that the real clock stands at a day of Epic's season.
+const onSeason12 = (day, run) => {
+  const dayMs = 24 * 60 * 60 * 1000;
+  const days = Math.round((Date.parse(day) - Date.parse("2020-02-20")) / dayMs);
+  configureItemShop({ mode: "fnbr", seasonStarts: { 12: new Date((Math.floor(Date.now() / dayMs) - days) * dayMs).toISOString() } });
+  configureEvents({ mode: "auto" });
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+    configureItemShop(null);
+  }
+};
+
+test("Season 12's Wargames: two more simulations a week to Double Trouble, until the Dungeons on 12.30", () => {
+  const added = (build, day) => onSeason12(day, () => inBuild(build, () => eventQuests().flatMap((id) => /^wargames_quest_wargame_([a-z]+)$/.exec(id)?.[1] ?? [])
+    .filter((name) => !["anomaly", "generators", "lava", "tornado"].includes(name)).sort()));
+  assert.deepEqual(added("11556442", "2020-02-21"), []);
+  assert.deepEqual(added("11556442", "2020-02-27"), ["meteor", "pods"]);
+  assert.deepEqual(added("11883027", "2020-03-05"), ["meteor", "pods", "saucer", "tiki"]);
+  assert.equal(added("12353830", "2020-03-19").length, 8);
+  assert.ok(added("12624643", "2020-04-02").includes("riotcity"));
+  onSeason12("2020-02-21", () => inBuild("11556442", () => {
+    assert.ok(isEventActive(wargames2020) && !isEventActive(wargames), "not Season 9's, whose llamas it would sell");
+    assert.equal(wargamesDailyQuests("canny").length, 12);
+    assert.deepEqual(wargamesGlobals("11556442"), ["bEnableIronCity=true"]);
+  }));
+  onSeason12("2020-04-04", () => inBuild("12624643", () => assert.ok(!activeEventFlags().includes(wargamesFlag))));
+  onSeason12("2020-04-02", () => inBuild("12837456", () => assert.ok(!activeEventFlags().includes(wargamesFlag))));
+});
+
+test("12.30's Wargames quests pay the season's tickets while the event runs, and nothing after", () => {
+  const tickets = (day) => onSeason12(day, () => withSession("12624643", (session) => grant(session, "EventDependentItem:edi_wargames_eventcurrency", 100)
+    .map(({ templateId, quantity }) => [templateId, quantity])));
+  assert.deepEqual(tickets("2020-04-02"), [["AccountResource:eventcurrency_adventure", 100]]);
+  assert.deepEqual(tickets("2020-04-05"), []);
+});
+
+test("Cram Session's second run, 12.21 to 4 April: the four quest lines, and Mini-Boss alerts with tickets and no V-Bucks", () => {
+  const lines = ["autumnquest_explorezones_1", "autumnquest_killhusks_1", "autumnquest_safes_1", "autumnquest_treasurechests_1"];
+  const given = (build, day) => onSeason12(day, () => inBuild(build, () => eventQuests().filter((id) => /^(autumn|generic)quest_/.test(id)).sort()));
+  assert.deepEqual(given("12353830", "2020-03-20"), lines);
+  assert.deepEqual(given("12624643", "2020-04-02"), lines);
+  for (const [build, day] of [["11883027", "2020-03-05"], ["12624643", "2020-04-05"], ["12837456", "2020-04-02"]]) assert.deepEqual(given(build, day), [], build);
+  const items = (day) => onSeason12(day, () => inBuild("12624643", () => worldInfo().missionAlerts.flatMap(({ availableMissionAlerts }) => availableMissionAlerts)
+    .filter(({ categoryName }) => categoryName === "MiniBossCategory").flatMap(({ missionAlertRewards }) => missionAlertRewards.items.map(({ itemType }) => itemType))));
+  assert.ok(items("2020-04-02").includes("AccountResource:eventcurrency_adventure"));
+  assert.ok(!items("2020-04-02").some((id) => id.includes("zcp_mtx_") || id.includes("eventcurrency_scaling")));
+  assert.ok(items("2020-04-05").some((id) => id.includes("zcp_mtx_")), "the season's own Mini-Boss alerts are back");
+  onSeason12("2020-03-20", () => inBuild("12353830", () => assert.ok(isEventActive(cramSession2020) && !isEventActive(cramSession2018))));
 });
 
 test("a simulation's badge gives its zone's Wargames Rewards pack, the challenge's badge one more", () => {

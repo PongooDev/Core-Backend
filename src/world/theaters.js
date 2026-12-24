@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
-import { blockbuster2018, cramSession2018, currentEventsConfig, fortnitemares2018, isEventActive, miniBossSeason, mutantStormSeason, passiveMiniBosses, season7Warmup2018, spring2018, storm2018, withEventsHeld } from "../events/events.js";
+import { blockbuster2018, cramSession2018, cramSession2020, currentEventsConfig, fortnitemares2018, isEventActive, miniBossSeason, mutantStormSeason, passiveMiniBosses, season7Warmup2018, spring2018, storm2018, withEventsHeld } from "../events/events.js";
 import { blockbusterTickets, miniBossTicketsFor } from "../events/blockbuster2018.js";
 import { cramSessionMiniBossRewards } from "../events/cramsession2018.js";
 import { seasonTickets } from "../events/eventtickets.js";
@@ -591,7 +591,7 @@ const alertRewards = {
     ? [[stormTickets, 3 * stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : [[snowflakeTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]]),
   MissionAlert_Survival7Day: (row, mission) => (isEventActive(storm2018)
     ? [[stormTickets, 5 * stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : [[snowflakeTickets, 2 * stormTicketsFor(mission.missionDifficultyInfo.rowName)]]),
-  MissionAlert_MiniBoss: (row, mission, seed) => (isEventActive(cramSession2018) ? cramSessionAlertItems(zoneOfRow(row), mission, seed) : [
+  MissionAlert_MiniBoss: (row, mission, seed) => (isEventActive(cramSession2018) || isEventActive(cramSession2020) ? cramSessionAlertItems(zoneOfRow(row), mission, seed) : [
     [`CardPack:zcp_reagent_c_t0${zoneOfRow(row)}_high`, 1],
     ...(isEventActive(winter2017) ? [[snowflakeTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]]
       : [[`CardPack:zcp_mtx_boost${zoneOfRow(row) <= 2 ? 50 : 100}`, 1], ...(miniBossesStay() ? miniBossItem(zoneOfRow(row), seed) : [])]),
@@ -628,13 +628,13 @@ const missionTierOf = (zone, mission) => {
   const tierGroup = mission.missionRewards?.tierGroupName ?? getDifficulty(mission.missionDifficultyInfo.rowName)?.lootTierGroup ?? "";
   return /_T(\d\d)$/.exec(tierGroup)?.[1] ?? String(5 * zone).padStart(2, "0");
 };
-// 6.00's Cram Session Mini-Boss alerts (events/cramsession2018.js): two XP, evolution or perk packs, and Gold, in place of
-// the alert's item, V-Bucks and tickets.
+// 6.00's Cram Session Mini-Boss alerts (events/cramsession2018.js): two XP, evolution or perk packs, and Gold (2020's the
+// season's tickets), in place of the alert's item, V-Bucks and tickets.
 function cramSessionAlertItems(zone, mission, seed) {
   const perkPacks = zone < 2 || !perkRewardsOn() ? []
     : [`CardPack:zcp_reagent_alteration_generic_${perkLevels[zone]}`, ...perkUpRarities[zone].map((rarity) => `CardPack:zcp_reagent_alteration_upgrade_${rarity}`)]
       .map((templateId) => [templateId, 1]);
-  return cramSessionMiniBossRewards(zone, missionTierOf(zone, mission), seed, { perkPacks, gold: seasonalGold,
+  return cramSessionMiniBossRewards(zone, missionTierOf(zone, mission), seed, { perkPacks, currency: isEventActive(cramSession2020) ? seasonTickets() : seasonalGold,
     pick: (choices, pickSeed) => choices[Math.floor(fraction(digest(pickSeed)) * choices.length)] });
 }
 const megaRarities = ["vr", "vr", "sr", "sr"];

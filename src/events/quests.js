@@ -2,9 +2,9 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
 import { startingQuests } from "../gamedata/quests.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
-import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, eventRunOf, eventRuns, fortnitemares, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
+import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, cramSession2020, eventRunOf, eventRuns, fortnitemares, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
 import { blockbusterPartQuests, blockbusterQuests, perkQuests2018 } from "./blockbuster2018.js";
-import { cramSessionQuests } from "./cramsession2018.js";
+import { cramSession2020Quests, cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
 import { eventQuests, fortnitemaresPart2Quests, fortnitemaresQuests } from "./fortnitemares.js";
 import { hordeBashQuests } from "./hordebash.js";
@@ -27,7 +27,7 @@ import { longRoadHomeQuests, season10Phase2, season10Phase3, timelessQuests } fr
 import { yarrrsReturnFlag, yarrrsReturnQuests } from "./yarrrsreturn.js";
 import { venturesFlag, venturesQuests } from "./ventures.js";
 import { hitTheRoad, hitTheRoad2020, hitTheRoadDaily, hitTheRoadFlag, hitTheRoadPhase, hitTheRoadQuests, hitTheRoadWeeklyQuests } from "./hittheroad.js";
-import { wargames, wargamesLineQuests } from "./wargames.js";
+import { wargames, wargames2020, wargamesFlag, wargamesLineQuests } from "./wargames.js";
 import { winterQuests } from "./winter2017.js";
 
 // An event's quests leave with it (Core-Backend #127). Epic's were limited time quests: each one's Category is the
@@ -66,8 +66,9 @@ const questLines = () => [{ flag: fortnitemares, starting: [...fortnitemaresQues
   { flag: blockbuster2020, starting: blockbusterQuests, runs: [blockbuster2018, blockbuster2020] }, { flag: roadTrip2018, starting: roadTripLineQuests },
   { flag: hordeBash, starting: hordeBashQuests },
   { flag: birthday2018, starting: birthdayQuests }, { flag: cramSession2018, starting: cramSessionQuests },
+  { flag: cramSession2020, starting: cramSession2020Quests, runs: [cramSession2018, cramSession2020] },
   { flag: frostnite2018, starting: frostniteLineQuests }, { flag: spring2019Phase1, starting: loveStormQuests },
-  { flag: spring2019Phase2, starting: yarrrQuests }, { flag: wargames, starting: wargamesLineQuests() },
+  { flag: spring2019Phase2, starting: yarrrQuests }, { flag: wargamesFlag, starting: wargamesLineQuests(), runs: [wargames, wargames2020] },
   { flag: season9Phase1, starting: talesOfBeyondQuests }, { flag: season9Phase2, starting: stellarHorizonQuests },
   { flag: hitTheRoadFlag, starting: [...hitTheRoadQuests, hitTheRoadDaily], runs: [hitTheRoad, hitTheRoad2020] },
   ...hitTheRoadWeeklyQuests.map(({ phase, questId }) => ({ flag: hitTheRoadPhase(phase), starting: [questId], runs: [hitTheRoad, hitTheRoad2020] })),

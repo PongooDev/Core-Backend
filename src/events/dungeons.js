@@ -45,6 +45,11 @@ export const persistentPirateLlamaPrice = 500;
 export const adventureTickets = "AccountResource:eventcurrency_adventure";
 // From 12.30's earlier CL-12493283 (Core-Launcher #32), which plays on CL-12624643's data.
 export const persistentPirateLlamaBuild = 12493283;
+// Whether what ran until the Dungeons (Epic's reports of February and March 2020: "April 3 at 7PM ET", 8 PM in March's) still does: on the
+// builds before 12.30 throughout, on 12.30 to 4 April, 00:00 UTC, on Season 12's replay.
+const beforeDungeons2020End = "2020-04-04T00:00:00.000Z";
+export const beforeDungeons2020 = () => Number(currentBuild()) < persistentPirateLlamaBuild
+  || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 12)).getTime() < Date.parse(beforeDungeons2020End);
 scheduleEventFlags(dungeons2020, () => outWithBuild(currentBuild(), dungeons2020From)
   || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 12)).getTime() >= Date.parse(dungeons2020From));
 // On 14.00 (CL-14211474) they return with that year's Fortnitemares: Epic's Homebase Status Report of 3 September 2020 has them open on

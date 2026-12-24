@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
-import { dungeonsAutumn2020, isEventActive } from "./events.js";
+import { dungeonsAutumn2020, isEventActive, wargamesFlag } from "./events.js";
 import { candy } from "./fortnitemares.js";
 import { springTickets } from "./spring2019.js";
 
@@ -23,8 +23,13 @@ const campaignTickets = () => (isEventActive(dungeonsAutumn2020) && getItem(cand
   : Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets
     : Number(currentBuild()) >= lunarTicketsBuild && getItem(lunarTickets) ? lunarTickets : null);
 
+// From 12.30 the Wargames quests pay EventDependentItem:EDI_Wargames_EventCurrency (FortEventDependentItemDefinition): the campaign's event
+// currency (TargetReplacementItem) while EventFlag.Outpost is on the calendar (RequiredEventTag), else nothing.
+const wargamesEventCurrency = "eventdependentitem:edi_wargames_eventcurrency";
+export const isEndedEventItem = (templateId) => String(templateId).toLowerCase() === wargamesEventCurrency && !isEventActive(wargamesFlag);
+
 // What a reward's event currency is granted as; null for any other item.
-export const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency ? campaignTickets() : null);
+export const eventCurrencyOf = (templateId) => ([campaignEventCurrency, wargamesEventCurrency].includes(String(templateId).toLowerCase()) ? campaignTickets() : null);
 
 // The season's event tickets, for the alerts that give them (world/theaters.js): those of the build's weekly alert quest (profiles/weeklies.js:
 // Summer Tickets in Season 9, Hit the Road's in Season X, Candy and from 11.30 Snowflake Tickets in Season 11, then the campaign's);

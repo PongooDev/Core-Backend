@@ -1,6 +1,6 @@
 import { bookLevel } from "../collectionbook/book.js";
 import { isDungeonsDaily } from "../events/dungeons.js";
-import { eventCurrencyOf } from "../events/eventtickets.js";
+import { eventCurrencyOf, isEndedEventItem } from "../events/eventtickets.js";
 import { isHandedOut, removeQuests } from "../events/quests.js";
 import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
@@ -33,7 +33,7 @@ function objectivesMet(item, quest) {
 // The client's rewards screen only offers a claim for quests with a reward it can show; the rest are claimed at once. The V-Bucks
 // Voucher is one it can show (founders.js), though it is no item: from 9.40 it is all that some 120 quests pay.
 function hasVisibleRewards(quest) {
-  const visible = (reward) => typeOf(reward.templateId) !== "quest" && Boolean(getItem(reward.templateId) || isMtxSwap(reward.templateId));
+  const visible = (reward) => typeOf(reward.templateId) !== "quest" && Boolean(getItem(eventCurrencyOf(reward.templateId) ?? reward.templateId) || isMtxSwap(reward.templateId));
   return (quest.rewards ?? []).some(visible) || (quest.selectableRewards ?? []).some((group) => group.some(visible));
 }
 
@@ -136,6 +136,7 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
 // Every grant goes through here so quests that wait on acquiring an item, or a newly granted quest that is
 // already satisfied, move on in the same command.
 export function grant(session, templateId, quantity, options = {}) {
+  if (isEndedEventItem(templateId)) return [];
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).
   templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? swapCurrencyOf(session, templateId, quantity) ?? templateId;
   // 13.30's Venture XP pays the venture levels it reaches (profiles/ventures.js).
