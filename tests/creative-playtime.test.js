@@ -12,7 +12,7 @@ import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.j
 
 // Creative's playtime quests (12.00 on): given anew each day, and their medals' XP, which the gameserver reports as each is
 // earned (recordresults' xpOnly).
-const v1131 = "10800459", v1200 = "11556442", v1340 = "14113327", v1400 = "14211474";
+const v740 = "5046157", v1131 = "10800459", v1200 = "11556442", v1340 = "14113327", v1400 = "14211474";
 const dayMs = 24 * 60 * 60 * 1000;
 const withSession = (build, run) => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-playtime-"));
@@ -94,6 +94,37 @@ test("a Creative medal's XP is paid once: not for the report sent again, nor for
     const stats = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: `/fortnite/api/statsv2/account/${player.accountId}`,
       headers: { ...headers, Authorization: `bearer ${player.token}` } });
     assert.ok(!JSON.stringify(stats.body?.stats ?? {}).includes("matchesplayed"), "no match in the stats");
+  } finally {
+    backend.close();
+  }
+});
+
+test("a 7.40 client isn't sent the playtime quests, nor Season 13's secret ones; back on 14.00 both are there with their progress", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Playtime740");
+    const command = async (name, version, build, token = player.token, kind = "client", body = {}) => {
+      const answer = await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: `/fortnite/api/game/v2/profile/${player.accountId}/${kind}/${name}?profileId=athena&rvn=-1`,
+        headers: { "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${build}`, "Content-Type": "application/json", Authorization: `bearer ${token}` } }, JSON.stringify(body));
+      assert.equal(answer.status, 200, `${name} on ${version}`);
+      return answer.body;
+    };
+    const theirs = /playtimetracker_|athenaquest_(cb_|aa[0-9])/i;
+    const quests = async (version, build) => Object.fromEntries(Object.entries((await command("QueryProfile", version, build)).profileChanges[0].profile.items)
+      .filter(([, { templateId }]) => theirs.test(templateId)));
+    await command("ClientQuestLogin", "14.00", v1400);
+    const given = Object.values(await quests("14.00", v1400)).map(({ templateId }) => templateId);
+    assert.equal(given.filter((id) => /playtimetracker_/.test(id)).length, 5);
+    assert.equal(given.filter((id) => /athenaquest_/.test(id)).length, 7);
+    const statName = inBuild(v1400, () => getAthenaQuest("quest_br_creative_playtimetracker_4").objectives[0].name);
+    await command("UpdateQuests", "14.00", v1400, await dedicatedServerToken(backend.port), "dedicated_server", { advance: [{ statName, count: 20, timestampOffset: 0 }] });
+    const before = await quests("14.00", v1400);
+    assert.ok(Object.values(before).some(({ attributes }) => attributes[`completion_${statName}`] === 20), "20 minutes counted");
+    const login = await command("ClientQuestLogin", "7.40", v740);
+    assert.ok(!theirs.test(JSON.stringify(login)), "nor in the login's answer");
+    assert.deepEqual(await quests("7.40", v740), {});
+    await command("ClientQuestLogin", "14.00", v1400);
+    assert.deepEqual(await quests("14.00", v1400), before);
   } finally {
     backend.close();
   }
