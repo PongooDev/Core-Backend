@@ -98,6 +98,10 @@ export const athenaDailyIds = () => data().dailies;
 // Challenges, Quest_S13_Repeatable_* (Athena/Items/Quests/RepeatableQuests, AthenaDailyQuestDefinition): its Quest_S12_Daily_*
 // are all at weight 0.
 export const isSeasonDaily = (questId, season = "[0-9]+") => new RegExp(`^quest_s${season}_(daily|repeatable)_`, "i").test(String(questId));
+// The dailies the build's season deals. Season 14's (CL-14211474) Quick Challenges are 35 of Quest_S13_Repeatable_* and five Quest_Repeatable_*,
+// none by its own number, so a season with their card (repeatableDailies) also deals every daily its data gives a weight.
+export const seasonDailyIds = () => athenaDailyIds().filter((id) => isSeasonDaily(id, athenaSeason()?.seasonNumber)
+  || (athenaSeason()?.repeatableDailies && dailyWeight(id) > 0));
 
 export const athenaBattlePassDailyIds = () => data().battlePassDailies;
 

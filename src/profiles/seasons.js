@@ -1,8 +1,8 @@
 import crypto from "node:crypto";
 import { currentBuild, inBuild, isOnTheServer } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaDailyIds, athenaSeason, athenaSeasonOf, getAthenaQuest, heldItemEvents, isHeldCountedItem, isObjectiveItem, isRewardGraphKey,
-  isSeasonDaily, seasonLevels } from "../gamedata/athena.js";
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaSeasonOf, getAthenaQuest, heldItemEvents, isHeldCountedItem, isObjectiveItem, isRewardGraphKey,
+  seasonDailyIds, seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds } from "../gamedata/read.js";
@@ -137,6 +137,7 @@ export function switchSeason(session) {
     return;
   }
   retireSeasonTokens(session, from);
+  retireSeasonDailies(session, from);
   const kept = profile.coreSeasons ?? {};
   const aside = Object.fromEntries(seasonStats(from).map((name) => [name, attributes[name] ?? freshStats(from)[name]]));
   aside.seasonXp = totalXp(from, aside);
@@ -253,7 +254,7 @@ function seasonChallenges(season) {
       // The Battle Pass dailies Season 2's trigger brings (athenaBattlePassQuestInfo's pack).
       if (found.quests.size) for (const id of athenaBattlePassDailyIds()) found.quests.add(id.toLowerCase());
       // 11.20's daily challenges are Season 11's own (profiles/athena.js dailyPool).
-      for (const id of athenaDailyIds()) if (isSeasonDaily(id, season)) found.quests.add(id.toLowerCase());
+      for (const id of seasonDailyIds()) found.quests.add(id.toLowerCase());
       for (const id of rewards.filter((templateId) => typeOfTemplate(templateId) === "challengebundleschedule").map(idOfTemplate)) {
         if (!schedules[id]) continue;
         found.schedules.add(id);
@@ -396,6 +397,18 @@ function retireSeasonTokens(session, season) {
     for (const [itemId] of held) tracker.removeItem(itemId);
     setTokenAside(tracker.profile, season, original, quantity);
     log("Battle Royale", `${session.accountId}: Season ${season}'s ${quantity} ${templateId} go aside with its end`);
+  }
+}
+
+// Its dailies too: Season 14 deals most of Season 13's Quick Challenges, whose id tells neither season (itemSeason null).
+function retireSeasonDailies(session, season) {
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  const dailies = new Set(inBuild(buildOfSeason(season), seasonDailyIds));
+  for (const [itemId, item] of Object.entries(profile.items)) {
+    if (typeOfTemplate(item.templateId) !== "quest" || !dailies.has(idOfTemplate(item.templateId))) continue;
+    ((profile.coreSeasonItems ??= {})[season] ??= {})[itemId] = item;
+    tracker.removeItem(itemId);
   }
 }
 

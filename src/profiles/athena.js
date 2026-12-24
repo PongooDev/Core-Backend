@@ -34,7 +34,7 @@ import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
-  getAthenaQuest, heldItemEvents, isHeldCountedItem, isSeasonDaily, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
+  getAthenaQuest, heldItemEvents, isHeldCountedItem, isSeasonDaily, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getQuest, objectivesNeeded } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
@@ -1404,7 +1404,7 @@ function completeQuest(session, itemId) {
   }
   itemObjectives(session, "HasCompletedQuest", `Quest:${questIdOf(item)}`, 1);
   // 11.20's dailies: Chapter 2's Challenges screen has no Collect Rewards, so 🟡 their XP comes as they are done, as its Missions'.
-  if (quest.type === "AthenaDailyQuest" && isSeasonDaily(questIdOf(item))) {
+  if (quest.type === "AthenaDailyQuest" && (isSeasonDaily(questIdOf(item)) || quickChallengesCard())) {
     log("Battle Royale", `${session.accountId} completed the daily challenge ${questIdOf(item)}`);
     claimAthenaQuest(session, itemId);
     refillQuickChallenges(session);
@@ -2089,7 +2089,7 @@ function newDaily(tracker, held = heldDailies(tracker), ids = dailyPool()?.ids ?
 function dailyPool() {
   const season = athenaSeason();
   if (!season?.punchCard) return { name: "classic", ids: athenaDailyIds() };
-  const ids = athenaDailyIds().filter((id) => isSeasonDaily(id, season.seasonNumber));
+  const ids = seasonDailyIds();
   return ids.length ? { name: `season${season.seasonNumber}`, ids } : null;
 }
 export const dailyRuntimeOptions = (build) => inBuild(String(build), () => (athenaSeason()?.punchCard && dailyPool() ? ["bShowAthenaDailyQuests=true"] : []));

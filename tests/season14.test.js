@@ -6,10 +6,10 @@ import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { configureEvents } from "../src/events/events.js";
-import { athenaChallengeBundles, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { athenaChallengeBundles, athenaSeason, getAthenaQuest, seasonDailyIds } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { isForeignTemplate } from "../src/gamedata/templates.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, quickChallengesCardTemplateId, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { challengeWeekCount, configureChallenges, settleChallengeSchedules, weekPlan } from "../src/profiles/challenges.js";
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -46,6 +46,72 @@ test("14.00 plays Season 14 from its own data: a hundred tiers, levels by XP, tw
   assert.deepEqual([season.seasonNumber, season.numBookLevels, season.xpOnlySeason], [14, 100, true]);
   assert.equal(challengeWeekCount(), 2);
   assert.equal(inBuild(v1340, () => athenaSeason().seasonNumber), 13);
+}));
+
+const quickOf = (profile) => Object.entries(profile.items).filter(([, item]) => /^quest:quest_(s13_)?repeatable_/i.test(item.templateId) && item.attributes.quest_state === "Active");
+
+test("14.00's Quick Challenges are the 40 its data weighs, Season 13's among them, at 10,000 XP", () => {
+  inBuild(v1400, () => {
+    const ids = seasonDailyIds();
+    assert.deepEqual([ids.length, ids.filter((id) => id.startsWith("quest_s13_repeatable_")).length, ids.includes("quest_repeatable_equipdisguise")], [40, 35, true]);
+    assert.ok(!ids.includes("quest_s13_repeatable_rideshark"), "weight 0 on 14.00");
+    for (const id of ids) assert.deepEqual(getAthenaQuest(id).rewards, [{ quantity: 10000, templateId: "AccountResource:athenaseasonalxp" }], id);
+  });
+  assert.ok(inBuild(v1340, seasonDailyIds).every((id) => id.startsWith("quest_s13_repeatable_")));
+  assert.deepEqual(dailyRuntimeOptions(v1400), ["bShowAthenaDailyQuests=true"]);
+});
+
+test("a 14.00 login opens five Quick Challenges, and a done one pays at once and is refilled at a tenth", () => withPlayer("quick", (session, profile) => {
+  assert.equal(quickOf(profile).length, 5);
+  assert.ok(holds(profile, quickChallengesCardTemplateId));
+  const [itemId, item] = quickOf(profile)[0];
+  finish(session, item.templateId.split(":")[1]);
+  assert.equal(profile.items[itemId].attributes.quest_state, "Claimed");
+  assert.deepEqual(quickOf(profile).map(([, { attributes }]) => attributes.xp_reward_scalar).sort(), [0.1, 1, 1, 1, 1]);
+}));
+
+test("13.40's and 14.00's Quick Challenges are kept apart, whichever build comes next", () => withPlayer("both", (session, profile) => {
+  const login = (build) => inBuild(build, () => {
+    switchSeason(session);
+    switchSeason(session);
+    athenaQuestLogin(session);
+    return quickOf(profile).map(([itemId]) => itemId).sort();
+  });
+  const on14 = quickOf(profile).map(([itemId]) => itemId).sort();
+  const on13 = login(v1340);
+  assert.equal(on13.length, 5);
+  assert.ok(!on13.some((itemId) => on14.includes(itemId)));
+  assert.deepEqual([login(v1400), login(v1340), login(v1400)], [on14, on13, on14]);
+  // A build with no dailies of its own shows neither.
+  inBuild("9603448", () => switchSeason(session));
+  assert.deepEqual(quickOf(profile), []);
+  assert.deepEqual([login(v1340), login(v1400)], [on13, on14]);
+}));
+
+// How an account stands that 14.00 took up before it had Quick Challenges: Season 13's set aside, its day still the profile's.
+test("a 13.40 account that already moved to 14.00 gets five Quick Challenges there, and its own back on 13.40 with their progress", () => withPlayer("before", (session, profile) => {
+  for (const [itemId] of quickOf(profile)) session.profile("athena").removeItem(itemId);
+  delete profile.coreDailyPool;
+  delete profile.coreDailyPools;
+  inBuild(v1340, () => {
+    switchSeason(session);
+    athenaQuestLogin(session);
+  });
+  const on13 = quickOf(profile);
+  on13[0][1].attributes.completion_probe = 1;
+  const before = structuredClone(on13);
+  inBuild(v1400, () => switchSeason(session));
+  assert.deepEqual([quickOf(profile).length, profile.coreDailyPool, Object.keys(profile.coreSeasonItems[13]).filter((itemId) => before.some(([id]) => id === itemId)).length], [0, "season13", 5]);
+  inBuild(v1400, () => {
+    athenaQuestLogin(session);
+    athenaQuestLogin(session);
+  });
+  assert.equal(quickOf(profile).length, 5);
+  inBuild(v1340, () => {
+    switchSeason(session);
+    athenaQuestLogin(session);
+  });
+  assert.deepEqual(new Map(quickOf(profile)), new Map(before));
 }));
 
 test("Season 14's Week 2 comes on Thursday 3 September 2020", () => {
