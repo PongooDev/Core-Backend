@@ -777,6 +777,9 @@ const nearbyTiles = 2.5;
 // rows), so a target per row put more than the notes' storms on a map, 7 in Stonewood and 28 in Plankerton on 2.3. The
 // storms go on any of the theater's missions a StormCategory row fits, each with that row's rewards.
 const fixedStormsBuild = 3790078;
+// 1.7.2 (CL-3700114): its patch notes count 5, 8, 9 and 10 storms from Stonewood to Twine Peaks and 4 a day (the build's
+// StormLowCategory Quota). One a region gave 2, 10, 5 and 5.
+const lowStormTargets = { 3700114: [5, 8, 9, 10] };
 const stormTargets = [5, 15, 15, 15];
 // 2.3's (and 2.4's and 2.4.2's) storms and Mini-Bosses, by theater (see alertRewards above).
 const stormTargets2018 = [5, 25, 25, 25];
@@ -851,7 +854,8 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
       // name none) and no zone, so it carries no alerts.
       // 11.30's Crackshot's Neighborhood (world/crackshot.js) neither: 11.30's MissionAlertCategories name no winter category.
       : isFrostnite(data.uniqueId) || isHitTheRoad(data.uniqueId) || isStormKing(data.uniqueId) || isDungeons(data.uniqueId) || isCrackshot(data.uniqueId) ? []
-      : stormsMiniBosses ? ["StormLowCategory"] : passive ? [] : ["GeneralCategory", "StormLowCategory", "MiniBossCategory"];
+      : stormsMiniBosses ? ["StormLowCategory"] : passive ? [] : lowStormTargets[currentBuild()] ? ["GeneralCategory"]
+        : ["GeneralCategory", "StormLowCategory", "MiniBossCategory"];
   const taken = new Set();
   const storms = [];
   const spreading = stormsSpread();
@@ -902,6 +906,10 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
       for (let index = 0; index < target; index++) {
         alerts.push(...place("StormCategory", `${data.uniqueId}:${day}:alert:storm:${index}`, anyRow("StormCategory")));
       }
+    }
+    const lowStorms = zone ? lowStormTargets[currentBuild()]?.[zone - 1] ?? 0 : 0;
+    for (let index = 0; index < lowStorms; index++) {
+      alerts.push(...place("StormLowCategory", `${data.uniqueId}:${day}:alert:stormlow:${index}`, anyRow("StormLowCategory")));
     }
     // 2.3's Mini-Bosses: the theater's target, in place of the general alerts.
     if (stormsMiniBosses && zone) {

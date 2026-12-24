@@ -46,7 +46,7 @@ test("alerts sit on missions whose tile and difficulty allow one, a region each,
   assert.deepEqual(worldInfo(now).missionAlerts, info.missionAlerts, "the same all day");
 });
 
-test("1.7.2 and 1.8 add a storm alert a region (StormLowCategory, the map's storm swirl), on another mission (Core-Backend #91)", () => {
+test("1.7.2 adds the notes' storm alerts and 1.8 one a region (StormLowCategory, the map's storm swirl), on another mission (Core-Backend #91)", () => {
   for (const changelist of ["3700114", "3724489"]) {
     inBuild(changelist, () => {
       const info = worldInfo(now);
@@ -55,7 +55,10 @@ test("1.7.2 and 1.8 add a storm alert a region (StormLowCategory, the map's stor
         const data = info.theaters[index];
         const missions = info.missions[index].availableMissions;
         assert.equal(new Set(availableMissionAlerts.map(({ tileIndex }) => tileIndex)).size, availableMissionAlerts.length, `${theaterId}: one alert a mission`);
+        const stormCount = availableMissionAlerts.filter(({ categoryName }) => categoryName === "StormLowCategory").length;
+        assert.equal(stormCount, (changelist === "3700114" ? [5, 8, 9, 10] : [2, 10, 5, 5])[index] ?? 0, `${changelist} ${theaterId}`);
         for (const category of new Set(availableMissionAlerts.map(({ categoryName }) => categoryName))) {
+          if (changelist === "3700114" && category === "StormLowCategory") continue;
           const alerts = availableMissionAlerts.filter(({ categoryName }) => categoryName === category);
           const regions = alerts.map(({ tileIndex }) => data.regions.findIndex((region) => region.tileIndices.includes(tileIndex)));
           assert.equal(new Set(regions).size, regions.length, `${theaterId}: one ${category} alert per region`);
