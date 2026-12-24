@@ -805,6 +805,8 @@ export function buyBattlePass(session, athena) {
   tracker.setStat("book_purchased", true);
   countPassFulfillment(session);
   log("Battle Royale", `${session.accountId} bought the Season ${seasonNumber()} Battle Pass`);
+  // The weeks already held get their Battle Pass challenges (profiles/challenges.js topUpBundle).
+  athena.settleChallengeSchedules?.(session);
   return settleSeasonRewards(session, athena, { giftBox: false });
 }
 

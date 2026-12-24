@@ -738,7 +738,6 @@ function settleUnfinishedWeeks(session) {
 // unlock by days by its own, eventPlan), and keeps
 // their unlock_epoch on the calendar's seasonBegin. Quests held twice are merged first (mergeDuplicateQuests).
 export function settleChallengeSchedules(session, athena, now = new Date()) {
-  const schedules = athenaChallengeSchedules();
   const tracker = session.profile("athena");
   mergeDuplicateQuests(session);
   settleCareerTokens(session);
@@ -747,23 +746,29 @@ export function settleChallengeSchedules(session, athena, now = new Date()) {
   settleChoiceQuests(session);
   linkStagedQuests(session, athena);
   const plan = weekPlan(now);
-  const eventOpen = (scheduleId, bundle) => eventPlan(scheduleId, now).parts.find((part) => part.bundle === bundle)?.unlocked === true;
-  for (const [scheduleItemId, item] of heldOf(tracker.profile, "challengebundleschedule")) {
-    const schedule = schedules[idOf(item.templateId)];
-    if (!schedule) continue;
-    if (item.attributes.unlock_epoch !== plan.begin) tracker.setItemAttribute(scheduleItemId, "unlock_epoch", plan.begin);
-    const granted = [...(item.attributes.granted_bundles ?? [])];
-    for (const entry of schedule.bundles) {
-      const open = manually(entry) ? false : isWeekly(schedule) ? plan.weeks[weekOfEntry(schedule, entry.bundle)]?.unlocked === true
-        : isEventByDays(schedule) ? eventOpen(idOf(item.templateId), entry.bundle) : !bySeasonDays(entry);
-      const held = heldBundle(tracker.profile, entry.bundle);
-      if (held) topUpBundle(session, held[0], entry.bundle, athena);
-      if (!open || held || isStandInWeek(entry.bundle)) continue;
-      const bundleItemId = grantBundle(session, scheduleItemId, entry.bundle, athena);
-      if (bundleItemId) granted.push(bundleItemId);
-    }
-    if (granted.length !== (item.attributes.granted_bundles ?? []).length) tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted);
+  for (const [scheduleItemId] of heldOf(tracker.profile, "challengebundleschedule")) settleSchedule(session, scheduleItemId, athena, now, plan);
+}
+
+// One held schedule's bundles that have unlocked.
+function settleSchedule(session, scheduleItemId, athena, now, plan = weekPlan(now)) {
+  const tracker = session.profile("athena");
+  const item = tracker.profile.items[scheduleItemId];
+  const scheduleId = idOf(item.templateId);
+  const schedule = athenaChallengeSchedules()[scheduleId];
+  if (!schedule) return;
+  const eventOpen = (bundle) => eventPlan(scheduleId, now).parts.find((part) => part.bundle === bundle)?.unlocked === true;
+  if (item.attributes.unlock_epoch !== plan.begin) tracker.setItemAttribute(scheduleItemId, "unlock_epoch", plan.begin);
+  const granted = [...(item.attributes.granted_bundles ?? [])];
+  for (const entry of schedule.bundles) {
+    const open = manually(entry) ? false : isWeekly(schedule) ? plan.weeks[weekOfEntry(schedule, entry.bundle)]?.unlocked === true
+      : isEventByDays(schedule) ? eventOpen(entry.bundle) : !bySeasonDays(entry);
+    const held = heldBundle(tracker.profile, entry.bundle);
+    if (held) topUpBundle(session, held[0], entry.bundle, athena);
+    if (!open || held || isStandInWeek(entry.bundle)) continue;
+    const bundleItemId = grantBundle(session, scheduleItemId, entry.bundle, athena);
+    if (bundleItemId) granted.push(bundleItemId);
   }
+  if (granted.length !== (item.attributes.granted_bundles ?? []).length) tracker.setItemAttribute(scheduleItemId, "granted_bundles", granted);
 }
 
 // A bundle's quests marked bStartActive false (athena.json startActive: false) are a choice: given Inactive (EFortQuestState
@@ -854,17 +859,20 @@ export function grantRewardBundle(session, templateId, athena) {
 }
 
 // A season reward ChallengeBundleSchedule:<id> (profiles/seasons.js): the schedule, once, and the bundles it unlocks now.
+// Only its own: Season 14's pass gives 39 schedules at once, and settling all that are held after each took the whole
+// backend's time for four seconds, in which the player pressed Buy again.
 export function grantChallengeSchedule(session, templateId, athena, now = new Date()) {
   const scheduleId = idOf(templateId);
   const tracker = session.profile("athena");
   if (!athenaChallengeSchedules()[scheduleId] || heldSchedule(tracker.profile, scheduleId)) return;
-  tracker.addItem(crypto.randomUUID(), {
+  const scheduleItemId = crypto.randomUUID();
+  tracker.addItem(scheduleItemId, {
     templateId: `ChallengeBundleSchedule:${scheduleId}`,
     attributes: { unlock_epoch: now.toISOString(), max_level_bonus: 0, level: 1, item_seen: false, xp: 0, favorite: false, granted_bundles: [] },
     quantity: 1
   });
   log("Battle Royale", `${session.accountId} got the challenge schedule ${scheduleId}`);
-  settleChallengeSchedules(session, athena, now);
+  settleSchedule(session, scheduleItemId, athena, now);
 }
 
 // An outfit's own challenges (athena.json's challengeSchedules of category "Styles", tools/extractor): a schedule no

@@ -1061,6 +1061,7 @@ export function setSeasonLevel(session, level) {
 
 // What profiles/seasons.js gives season rewards with.
 const seasonFunctions = { addSeasonXp, settleXpOnlyBook, grantCosmetic, grantAthenaQuest, settleBattlePassDaily, acquireAthenaToken, settleHeldObjectives,
+  settleChallengeSchedules: (session) => settleChallengeSchedules(session, seasonFunctions),
   grantRewardBundle: (session, templateId) => grantRewardBundle(session, templateId, seasonFunctions), purchaseRewardGraph,
   // A schedule a tier gives (6.00's progressive ones at the pass's tier 1) counts the tokens already held at once.
   grantChallengeSchedule: (session, templateId) => {
@@ -1762,6 +1763,16 @@ function acquireAthenaToken(session, templateId, quantity) {
   settleHeldItemObjectives(session);
 }
 
+// What a profile holds of each template id, in lower case.
+function heldQuantities(profile) {
+  const held = new Map();
+  for (const { templateId, quantity } of Object.values(profile.items)) {
+    const id = templateId.toLowerCase();
+    held.set(id, (held.get(id) ?? 0) + (quantity ?? 0));
+  }
+  return held;
+}
+
 // Objectives that count an item held (ItemEvent HasItem, Core-Backend #332): 6.00's Calamity and Dire colours
 // (Quest_BR_S6_Complete_WeeklyChallenges_ProgressiveA_01 to _03, 10, 25 and 50 weekly challenges; _ProgressiveB_, 20, 40
 // and 60: Token:AthenaBattlePass_WeeklyChallenge_Token, one a weekly challenge, their colours' tokens VTID_046 to _048 and
@@ -1774,12 +1785,17 @@ function acquireAthenaToken(session, templateId, quantity) {
 // 10). 🟡 Those tokens are never spent, so what athena holds is what was accumulated.
 function settleHeldItemObjectives(session) {
   const tracker = session.profile("athena");
+  // Counted once for all the objectives (a full locker holds thousands of items), and again once one of them moved: a
+  // challenge done gives items of its own.
+  let held = null;
   for (const { itemId, quest } of activeQuests(tracker)) {
     for (const objective of quest.objectives.filter((candidate) => heldItemEvents.includes(candidate.itemEvent) && candidate.item)) {
-      const held = Object.values(tracker.profile.items).filter((item) => item.templateId.toLowerCase() === objective.item.toLowerCase())
-        .reduce((sum, item) => sum + (item.quantity ?? 0), 0);
-      const count = Math.min(held, objective.count) - (tracker.profile.items[itemId]?.attributes[`completion_${objective.name}`] ?? 0);
-      if (count > 0 && tracker.profile.items[itemId]?.attributes.quest_state === "Active") addProgress(session, itemId, objective, count);
+      held ??= heldQuantities(tracker.profile);
+      const count = Math.min(held.get(objective.item.toLowerCase()) ?? 0, objective.count) - (tracker.profile.items[itemId]?.attributes[`completion_${objective.name}`] ?? 0);
+      if (count > 0 && tracker.profile.items[itemId]?.attributes.quest_state === "Active") {
+        addProgress(session, itemId, objective, count);
+        held = null;
+      }
     }
   }
 }

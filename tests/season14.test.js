@@ -126,6 +126,19 @@ test("Season 14's Week 2 comes on Thursday 3 September 2020", () => {
   }
 });
 
+test("buying the pass gives all of its challenges in the purchase, the held weeks' too: the next login adds none", () => withPlayer("buy", (session, profile) => {
+  const quests = () => heldIds(profile, "quest:").filter((id) => !/repeatable|daily/.test(id)).sort();
+  const before = quests().length;
+  buyBattlePass(session, seasonRewardFunctions());
+  const bought = quests();
+  assert.ok(bought.length > before);
+  const schedules = heldIds(profile, "challengebundleschedule:");
+  assert.equal(new Set(schedules).size, schedules.length, "no schedule twice");
+  athenaQuestLogin(session);
+  assert.deepEqual(quests(), bought);
+  assert.deepEqual(heldIds(profile, "challengebundleschedule:").sort(), schedules.sort());
+}));
+
 test("everyone gets the season's missions and tabs, and only the weeks 14.00 has finished", () => withPlayer("free1400", (session, profile) => {
   configureChallenges(() => ({ challengesAllUnlocked: true }));
   settleChallengeSchedules(session, seasonRewardFunctions());
