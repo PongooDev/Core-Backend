@@ -87,7 +87,7 @@ export const eventCards = [
     about: "The Cube cracks and drains into the lake, then bursts: every player in a match goes to the In-Between and back. Matches running then play it. Fortnitemares' modes end with it and Solo, Duos and Squads come back; Before the event puts the map back as it was, the Fortnitemares modes with it." },
   // 7.00's (events/events.js): Save the World's Season 7 Warmup.
   { id: "season7Warmup2018", kind: "build", seasons: [7], name: "Season 7 Warmup", builds: "7.00 – 7.40", ranges: [[4629139, 5046157]],
-    about: "Save the World's start of Season 7: Mutant Storm alerts with Snowflake Tickets (10 a day), Mini-Boss alerts back to normal (no tickets), the Frostbite in the Weekly Store; the Season 7 lobby.",
+    about: "Save the World's start of Season 7: Mutant Storm alerts with Snowflake Tickets (10 a day), Mini-Boss alerts back to normal (no tickets), the Frostbite in the Weekly Store, Airheart in the Event Store and, on 7.00, the Legendary Troll Stash Llama for 1,000 tickets; the Season 7 lobby.",
     flags: ["EventFlag.ActiveStorms", "EventFlag.PassiveMiniBosses", "EventFlag.LobbySeason7"] },
   // The Block (events/block.js): the map's, so `always`: served with the seasonal events off or another event mode, and
   // never off (that leaves an empty crater no build showed).

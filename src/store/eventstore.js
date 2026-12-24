@@ -278,8 +278,7 @@ export const spring2018End = "2018-02-22T00:00:00.000Z";
 // 6.31's (CL-4573279; Update v6.31): "Six Feet Under shovel added to the Weekly Store ... Available Wednesday, November 28
 // at 7 PM EST until Wednesday, December 5 at 7 PM EST" (SID_Blunt_Shovel_Halloween_SR_Ore_T01, its weapon "Six Feet Under", new in
 // 6.31's data): from 29 November 00:00 UTC on Season 6's replay, 6.30's weeks before it, at a legendary schematic's 1,680
-// Gold, one (🟡 Epic's price and limit aren't recorded). Its Airheart ("Available in the Event Store on November 28") isn't
-// in 6.31's data (no Constructor hero or R.O.S.I.E. ability), so it isn't offered.
+// Gold, one (🟡 Epic's price and limit aren't recorded). Its Airheart is the Event Store's (fortnitemares2018EventItems).
 // 7.00's (CL-4629139; Update v7.00), Season 7: "Frostbite Sniper Rifle has returned to the Weekly Store! ... Available from
 // December 5 at 7 PM ET until December 12 at 7 PM ET" (SID_Sniper_Standard_Winter_SR_Ore_T01, Survive the Holidays 2017's
 // "Frostbite"): from Season 7's first day on its replay, at a legendary schematic's 1,680 Gold, one (🟡 Epic's price and
@@ -594,6 +593,7 @@ function storeEventNow() {
   if (Number(currentBuild()) >= season13StoreBuild && isEventActive(lobbySeason13)) return lobbySeason13;
   if (Number(currentBuild()) >= season12StoreBuild && isEventActive(lobbySeason12)) return lobbySeason12;
   if (isEventActive(lobbySeason11)) return lobbySeason11;
+  if (isSeason7Build()) return season7Store;
   return null;
 }
 const storms2018 = () => storeEventNow() === mutantStorms2018;
@@ -724,17 +724,31 @@ const cramSessionNow = () => storeEventNow() === cramSession2018;
 // EST") adds Dire (Hero:HID_Ninja_019_SR_T01, "Dire" in the data, in 6.21's already), from 6.22 only (fromBuild: 6.21's
 // data has him, but its store didn't sell him); 🟡 the notes give no price: a Mythic hero's 3,200 Gold, as Quickdraw
 // Calamity's. Part 2's Sanguine Dusk (HID_Outlander_018) is HalloweenQuest_KillVlad's reward in 6.22's data, no offer.
+// 6.31 (CL-4573279; Update v6.31's Airheart, a Legendary Constructor, "Available in the Event Store on November 28 at 7 PM Eastern
+// Time until the release of v7.00") adds Airheart (Hero:HID_Constructor_019_SR_T01, in 6.30's data already) from 29 November
+// 00:00 UTC on Season 6's replay; 🟡 the notes give no price: a Legendary hero's 2,800 Gold. Season 7 sells her too (below).
 export const fortnitemares2018EventItems = [{ templateId: "Hero:hid_commando_018_sr_t01", price: 3200, limit: 1 },
   { templateId: "Hero:hid_outlander_zoneharvesthw_sr_t01", price: 2800, limit: 1 }, { templateId: "Hero:hid_ninja_018_sr_t01", price: 2800, limit: 1 },
-  { templateId: "Hero:hid_ninja_019_sr_t01", price: 3200, limit: 1, fromBuild: 4543176 }];
+  { templateId: "Hero:hid_ninja_019_sr_t01", price: 3200, limit: 1, fromBuild: 4543176 },
+  { templateId: "Hero:hid_constructor_019_sr_t01", price: 2800, limit: 1, fromBuild: 4573279, from: "2018-11-29T00:00:00.000Z" }];
 export const fortnitemares2018StoreEnd = "2018-12-06T00:00:00.000Z";
-const fortnitemaresItems = (now) => fortnitemares2018EventItems.filter(({ templateId, fromBuild }) => !(Number(currentBuild()) < (fromBuild ?? 0))
-  && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, ...item }) => item);
+const fortnitemaresItems = (now) => fortnitemares2018EventItems.filter(({ templateId, fromBuild, from }) => !(Number(currentBuild()) < (fromBuild ?? 0))
+  && !(from && seasonMoment(now, null, 6).getTime() < Date.parse(from))
+  && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, from, ...item }) => item);
 const fortnitemaresNow = () => storeEventNow() === fortnitemares2018;
 // 7.10's Frostnite (events/frostnite2018.js) sells Cloaked Shadow, counted by trackers of its own (Winter2018.*), its
 // items counting down to Season 7's end on the replay (frostnite2018StoreEnd).
 const frostniteItems = (now) => frostniteEventItems.filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
 const frostniteNow = () => storeEventNow() === frostnite2018;
+// Update v7.00 (CL-4629139): Airheart "will remain in the Event Store for the duration of Season 7". She isn't an event's, so 7.00 to
+// 7.40 add her to whatever the store shows (season7Items), by the build and not by an event a host can turn off. Without an event (7.00,
+// or a later one with Frostnite off) the store is hers alone: Frostnite's tracker and countdown, so she is bought once in the season,
+// and the weekly store as it is without an event.
+const season7Store = "Season7";
+const season7EventItems = [{ templateId: "Hero:hid_constructor_019_sr_t01", price: 2800, limit: 1 }];
+const isSeason7Build = (build = Number(currentBuild())) => build >= 4629139 && build < 5203069;
+const season7Items = (now) => (isSeason7Build() ? season7EventItems : []).filter(({ templateId }) => !weeklyFeatured(now).some((item) => item.templateId === templateId));
+const season7Now = () => storeEventNow() === season7Store;
 // 8.20's Yarrr! (events/spring2019.js): "We've added a new Hero to the Event Store! Hybrid, a new Legendary Ninja ...
 // Available in the Event Store March 27 at 8 PM Eastern Time" (Update v8.20; Hero:HID_Ninja_026_RedDragonNinja_SR_T01,
 // "Hybrid"), at a legendary hero's 2,800 Gold, one (🟡 the notes give no price). Its trackers are Spring2019.* (Core's
@@ -992,15 +1006,16 @@ const season14Now = () => storeEventNow() === season14Store;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.
 const noEventNow = () => storeEventNow() === null;
 const persistentOnlyNow = () => noEventNow() && Number(currentBuild()) >= persistentWeeklyBuild;
-const eventItemsNow = (now = new Date()) => (storms2018() ? stormsEventItems : springNow() ? springItemsNow() : blockbusterNow() ? blockbusterItems(now)
+const runningEventItems = (now) => (storms2018() ? stormsEventItems : springNow() ? springItemsNow() : blockbusterNow() ? blockbusterItems(now)
   : roadTripNow() ? roadTripEventItems(now) : cramSessionNow() ? cramSessionItems(now) : fortnitemaresNow() ? fortnitemaresItems(now)
     : frostniteNow() ? frostniteItems(now) : yarrrNow() ? yarrrItems() : season9Now() ? season9Items(now) : season10Now() ? season10Items(now)
       : season11Now() ? season11Items(now) : season12Now() ? season12Items(now) : season13Now() ? season13Items(now)
-        : season14Now() ? season14Items(now) : persistentOnlyNow() ? [] : eventItems);
+        : season14Now() ? season14Items(now) : season7Now() || persistentOnlyNow() ? [] : eventItems);
+const eventItemsNow = (now = new Date()) => [...runningEventItems(now), ...season7Items(now)];
 export const eventStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWSpecialEventStoreFront"
   : springNow() ? "Spring2018.STWSpecialEventStoreFront" : blockbusterNow() ? "Blockbuster2018.STWSpecialEventStoreFront"
     : roadTripNow() ? "RoadTrip2018.STWSpecialEventStoreFront" : cramSessionNow() ? "CramSession2018.STWSpecialEventStoreFront"
-      : fortnitemaresNow() ? "Fortnitemares2018.STWSpecialEventStoreFront" : frostniteNow() ? "Winter2018.STWSpecialEventStoreFront"
+      : fortnitemaresNow() ? "Fortnitemares2018.STWSpecialEventStoreFront" : frostniteNow() || season7Now() ? "Winter2018.STWSpecialEventStoreFront"
         : yarrrNow() ? "Spring2019.STWSpecialEventStoreFront" : season9Now() ? "Season9.STWSpecialEventStoreFront"
           : season10Now() ? "Season10.STWSpecialEventStoreFront" : season11Now() ? "Season11.STWSpecialEventStoreFront"
             : season12Now() ? "Season12.STWSpecialEventStoreFront" : season13Now() ? "Season13.STWSpecialEventStoreFront"
@@ -1033,7 +1048,7 @@ export function eventStoreEnds(now = new Date()) {
   if (!hasEventStore()) return {};
   const end = storms2018() ? mutantStorms2018End : springNow() ? spring2018End : blockbusterNow() ? blockbuster2018End
     : roadTripNow() ? roadTrip2018End : cramSessionNow() ? cramSession2018End : fortnitemaresNow() ? fortnitemares2018StoreEnd
-      : frostniteNow() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd
+      : frostniteNow() || season7Now() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd
         : season10Now() ? season10StoreEnd : season11Now() ? season11StoreEnd : season12Now() ? season12StoreEnd
           : season13Now() ? season13StoreEnd : season14Now() ? season14StoreEnd : persistentOnlyNow() ? null : winter2017End;
   if (!end) return { stwEventStoreEnd: weeklyStoreEnd(now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };

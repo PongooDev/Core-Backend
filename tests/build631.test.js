@@ -236,6 +236,18 @@ test("6.31's shop: Mothmando, Lamp and Flutterbug, Scorecard and Phone It In on 
   assert.equal(featured(v630, "2018-11-30T12:00:00Z").includes("AthenaCharacter:cid_277_athena_commando_m_moth"), false, "6.30 sells none of them");
 });
 
+test("6.31's Event Store: Airheart from 29 November for 2,800 Gold; 6.30, whose data has her too, doesn't sell her", (t) => {
+  configureItemShop(() => shopConfig);
+  t.after(() => configureItemShop(null));
+  const airheart = "Hero:hid_constructor_019_sr_t01";
+  const priceOn = (build, iso) => inBuild(build, () => eventStoreOffers(at(iso))).STWSpecialEventStoreFront.filter(({ templateId }) => templateId === airheart).map(({ price }) => price);
+  assert.equal(inBuild(v631, () => getItem(airheart)).name, "Airheart");
+  assert.deepEqual(priceOn(v631, "2018-11-28T12:00:00Z"), []);
+  assert.deepEqual(priceOn(v631, "2018-11-29T12:00:00Z"), [2800]);
+  assert.ok(inBuild(v630, () => getItem(airheart)));
+  assert.deepEqual(priceOn(v630, "2018-11-29T12:00:00Z"), []);
+});
+
 test("6.31's Weekly Store: Six Feet Under from 29 November; 6.30's weeks are as they were", (t) => {
   configureItemShop(() => shopConfig);
   t.after(() => configureItemShop(null));

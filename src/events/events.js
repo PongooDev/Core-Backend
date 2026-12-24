@@ -474,8 +474,8 @@ export const activeStorms = "EventFlag.ActiveStorms";
 // when completed, and have a quota of 10 per 24 hour period" (EventFlag.ActiveStorms, the StormCategory rows, quota 10, with
 // Snowflake Tickets: world/theaters.js) and "Miniboss mission alerts have returned to normal. Fewer are available on the
 // map, quota of 3 per 24 hours, no event tickets" (EventFlag.PassiveMiniBosses). Its Legendary Troll Stash Llama for 1,000
-// Snowflake Tickets (CardPack_Jackpot_Winter2018_Tickets, new in its data) and the Event Store's Airheart aren't offered yet
-// (🟡). The Winter bus and the gift supply drops (SupplyDropGift) aren't 7.00's own (Content Update v7.10's holidays): by
+// Snowflake Tickets (CardPack_Jackpot_Winter2018_Tickets, new in its data; store/catalog.js) and the Event Store's Airheart
+// (store/eventstore.js) are on sale. The Winter bus and the gift supply drops (SupplyDropGift) aren't 7.00's own (Content Update v7.10's holidays): by
 // their switches only.
 //
 // 7.10 (CL-4667333, Update v7.10, 18 December 2018), Season 7. Every EventFlag.* in its paks (the same byte scan, all

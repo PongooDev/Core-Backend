@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { hordeBash, scavengerLlama, scavengerLlamaPrice, scavengerTickets } from "../events/hordebash.js";
@@ -198,6 +198,10 @@ const eventOffers = [
     currencyType: "GameItem", currencySubType: roadTripTickets, price: 500, always: true, event: roadTrip2018 },
   { offerId: "core_event_birthday_llama", templateId: birthdayLlama, title: "Birthday Llama",
     currencyType: "GameItem", currencySubType: roadTripTickets, price: birthdayLlamaPrice, always: true, event: birthday2018 },
+  // 7.00's (CL-4629139) Season 7 Warmup: "Legendary Troll Stash Llamas are available in the Piñata Store and can be purchased for
+  // 1000 Snowflake tickets each" (Update v7.00). 🟡 Until 7.10, whose notes spend the tickets on "the new Winter Llama".
+  { offerId: "core_event_season7_llama", templateId: "CardPack:cardpack_jackpot_winter2018_tickets", title: "Legendary Troll Stash Llama",
+    currencyType: "GameItem", currencySubType: snowflakeTickets, price: 1000, always: true, event: lobbySeason7, beforeBuild: 4667333 },
   { offerId: "core_event_winter2018_llama", templateId: winterLlama2018, title: "Winter Llama",
     currencyType: "GameItem", currencySubType: snowflakeTickets, price: 1000, always: true, event: frostnite2018 },
   // 7.30's Lunar Llama beside it: "available from Feb 6 until the end of Season 7. Costs 500 Snowflake Tickets ... Contains Dragon

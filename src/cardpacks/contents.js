@@ -689,7 +689,7 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_military_inner") return pickOne(militaryLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season9") return sciFiLlama2019();
   if (group === "cardpack_jackpot_event") return trollStashEventLlama();
-  if (group === "cardpack_jackpot" || group === "cardpack_jackpot_collectionbook") return trollStashLlama();
+  if (["cardpack_jackpot", "cardpack_jackpot_collectionbook", "cardpack_jackpot_winter2018_minievent_tickets"].includes(group)) return trollStashLlama();
   if (group === "cardpack_event_2019_season9_inner") return pickOne(sciFiLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season10" && radLlama2019Items("vr").length) return radLlama2019();
   if (group === "cardpack_event_2019_season10_inner") return pickOne(radLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));

@@ -11,6 +11,7 @@ import { activeEventFlags, configureEvents, isEventActive, lobbySeason6, lobbySe
 import { hasLtm, inOriginalWindow, ltmFrontEndPlaylists, ltmOfPlaylist, ltmOn, playlistIdOfName } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { athenaCosmetics, athenaSeason } from "../src/gamedata/athena.js";
+import { rollContents } from "../src/cardpacks/contents.js";
 import { getItem } from "../src/gamedata/items.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { buildGameData, dataBuild } from "../src/gamedata/read.js";
@@ -24,7 +25,8 @@ import { epicPlaylistImages } from "../src/services/content/playlistimages.js";
 import { clientCommands } from "../src/services/mcp/commands/index.js";
 import { serverCommands } from "../src/services/mcp/commands/server.js";
 import { createSettingsStore } from "../src/settings/store.js";
-import { eventStoreOffers } from "../src/store/eventstore.js";
+import { findOffer } from "../src/store/catalog.js";
+import { eventStoreEnds, eventStoreInstanceNow, eventStoreOffers, weeklyStoreInstanceNow } from "../src/store/eventstore.js";
 import { configureItemShop, itemShopOffers } from "../src/store/itemshop.js";
 import { tournamentPlaylists } from "../src/tournaments/store.js";
 import { cannyValleyId } from "../src/world/cannyvalley.js";
@@ -232,6 +234,63 @@ test("Season 7's shop: 84 days of 7.00's cosmetics, replayed from 7.00's first d
   assert.ok(featured("2018-12-06T12:00:00Z").includes("AthenaCharacter:cid_100_athena_commando_m_cuchulainn"), "Battle Hound on Season 7's first day");
   const waypointDays = history.filter((day) => [...day.featured, ...day.daily].some(([id]) => id === "AthenaCharacter:cid_290_athena_commando_f_bluebadass"));
   assert.ok(waypointDays.length > 0);
+});
+
+test("Season 7's Event Store keeps Airheart, 7.00's alone and Frostnite's beside Cloaked Shadow; not 8.00's", (t) => {
+  configureItemShop(() => shopConfig);
+  t.after(() => configureItemShop(null));
+  const sold = (build) => inBuild(build, () => eventStoreOffers(at("2018-12-20T12:00:00Z"))).STWSpecialEventStoreFront.map(({ templateId, price }) => [templateId, price]);
+  const airheart = ["Hero:hid_constructor_019_sr_t01", 2800];
+  assert.deepEqual(sold(v700), [airheart]);
+  for (const build of ["4667333", "4727874", "4834550", "5046157"]) assert.deepEqual(sold(build), [["Hero:hid_ninja_020_sr_t01", 2800], airheart], build);
+  assert.equal(JSON.stringify(sold("5203069")).includes("constructor_019"), false);
+  inBuild(v700, () => {
+    assert.equal(eventStoreInstanceNow(), "Winter2018.STWSpecialEventStoreFront", "one tracker for the season");
+    assert.deepEqual(eventStoreEnds(at("2018-12-20T12:00:00Z")).stwEventStoreEnd, inBuild("4667333", () => eventStoreEnds(at("2018-12-20T12:00:00Z"))).stwEventStoreEnd);
+  });
+});
+
+test("Season 7's Event Store has Airheart in every event mode, and otherwise shows what it did", (t) => {
+  configureItemShop(() => shopConfig);
+  t.after(() => { configureItemShop(null); configureEvents(null); });
+  const now = at("2018-12-20T12:00:00Z");
+  const airheart = "Hero:hid_constructor_019_sr_t01";
+  const store = (build) => inBuild(build, () => {
+    const { STWSpecialEventStoreFront: event, STWRotationalEventStorefront: weekly } = eventStoreOffers(now);
+    return { event: event.map(({ templateId }) => templateId), weekly, trackers: [eventStoreInstanceNow(), weeklyStoreInstanceNow()], ends: eventStoreEnds(now) };
+  });
+  for (const build of [v700, "4667333", "4727874", "4834550", "5046157"]) {
+    // No event: her alone, bought once with Frostnite's tracker, and the weekly store with its own tracker and countdown.
+    for (const config of [{ mode: "off" }, { mode: "custom", customFlags: [] }]) {
+      configureEvents(() => config);
+      const { event, weekly, trackers, ends } = store(build);
+      assert.deepEqual(event, [airheart], build);
+      assert.deepEqual(trackers, ["Winter2018.STWSpecialEventStoreFront", "Winter2017.STWRotationalEventStorefront"], build);
+      assert.ok(weekly.length > 0 && weekly.every(({ templateId }) => templateId !== airheart), build);
+      assert.deepEqual(ends.stwWeeklyStoreEnd, inBuild(v631, () => eventStoreEnds(now)).stwWeeklyStoreEnd, build);
+    }
+    // An event the host forces: its own items, trackers and countdown, and her after them.
+    configureEvents(() => ({ mode: "force_winter2017" }));
+    const forced = store(build);
+    assert.ok(forced.event.length > 1 && forced.event.at(-1) === airheart && forced.event.includes("Hero:hid_ninja_013_sr_t01"), build);
+    assert.deepEqual(forced.trackers, ["Winter2017.STWSpecialEventStoreFront", "Winter2017.STWRotationalEventStorefront"], build);
+  }
+  configureEvents(() => ({ mode: "off" }));
+  assert.deepEqual(store("5203069").event, []);
+});
+
+test("7.00 sells the Legendary Troll Stash Llama for 1,000 Snowflake Tickets, until 7.10's Winter Llama", () => {
+  const offer = (build) => inBuild(build, () => findOffer("core_event_season7_llama"));
+  assert.deepEqual([offer(v700)?.templateId, offer(v700)?.price, offer(v700)?.currencySubType],
+    ["CardPack:cardpack_jackpot_winter2018_tickets", 1000, "AccountResource:eventcurrency_snowballs"]);
+  for (const build of [v631, "4667333", "5046157"]) assert.equal(offer(build), undefined, build);
+  inBuild(v700, () => {
+    for (let roll = 0; roll < 20; roll++) {
+      const contents = rollContents("CardPack:cardpack_jackpot_winter2018_tickets");
+      assert.ok(contents.length >= 8 && contents.every(({ templateId }) => getItem(templateId)), JSON.stringify(contents));
+      assert.match(contents.at(-1).templateId, /_sr_/);
+    }
+  });
 });
 
 test("7.00's Weekly Store: the Frostbite from Season 7's first day; 6.31's weeks are as they were", (t) => {
