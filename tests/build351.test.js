@@ -391,7 +391,13 @@ test("an account that played 3.3 has the same V-Bucks, banners and homebase on 3
     assert.deepEqual(ofType(core, "HomebaseBannerIcon").map(({ templateId }) => templateId).sort(),
       ofType(before, "HomebaseBannerIcon").map(({ templateId }) => templateId).sort());
     const campaign = fullOf((await mcp(backend, player, agent351, "QueryProfile", "campaign")).body);
-    assert.equal(Object.keys(campaign.items).length + Object.keys(core.items).length, Object.keys(before.items).length, "every item is in one view");
+    // Every item is in one view; new are only 3.5.1's two free Spring Llamas (events/springgold.js), the campaign's.
+    const viewed = [...Object.keys(campaign.items), ...Object.keys(core.items)];
+    assert.equal(new Set(viewed).size, viewed.length, "every item is in one view");
+    assert.deepEqual(Object.keys(before.items).filter((itemId) => !viewed.includes(itemId)), []);
+    const gifts = viewed.filter((itemId) => !before.items[itemId]).map((itemId) => campaign.items[itemId]);
+    assert.deepEqual(gifts.map(({ templateId }) => templateId.toLowerCase()), gifts.map(() => "cardpack:cardpack_event_2018_spring"));
+    assert.equal(gifts.reduce((sum, { quantity }) => sum + quantity, 0), 2);
 
     // 3.5.1's homebase name is common_public's command, and its change is that view's three stats.
     const renamed = (await mcp(backend, player, agent351, "SetHomebaseName", "common_public", { homebaseName: "Storm Base" })).body;
