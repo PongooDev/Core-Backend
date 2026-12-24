@@ -5,6 +5,7 @@ import { convertEventLeftovers } from "../../../events/leftovers.js";
 import { eventQuestsToRestore, removeEndedEventQuests, startEventRuns } from "../../../events/quests.js";
 import { refreshHitTheRoadDaily } from "../../../events/hittheroad.js";
 import { refreshDungeonsDaily } from "../../../events/dungeons.js";
+import { giveCuddleHearts } from "../../../events/sharethelove.js";
 import { refreshStormKingDaily } from "../../../events/hexsylvania2019.js";
 import { refreshMythicStormKing, settleBattleBreakers } from "../../../events/mythicstormking.js";
 import { refreshWargamesDailies } from "../../../events/wargames.js";
@@ -50,6 +51,7 @@ export function clientQuestLogin({ session, notifications, profileId }) {
   if (profileId === "athena") {
     athenaQuestLogin(session);
     giveMissedBackBlings(session);
+    giveCuddleHearts(session);
   } else {
     startEventRuns(session);
     removeEndedEventQuests(session);

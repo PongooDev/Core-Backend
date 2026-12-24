@@ -1,4 +1,5 @@
 import { McpError } from "../../../errors.js";
+import { giveCuddleHearts } from "../../../events/sharethelove.js";
 import { creatorNamed } from "../../../store/creators.js";
 
 // SetAffiliateName {affiliateName} (UFortMcpProfileCommonCore's, new in 6.02: CL-4461277's SDK against 6.01's, the one
@@ -24,4 +25,5 @@ export function setAffiliateName({ req, session }) {
   if (!name && !attributes.mtx_affiliate) return;
   if (attributes.mtx_affiliate !== name) tracker.setStat("mtx_affiliate", name);
   tracker.setStat("mtx_affiliate_set_time", new Date().toISOString());
+  giveCuddleHearts(session);
 }
