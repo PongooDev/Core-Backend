@@ -308,9 +308,24 @@ const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("items
   11: readHistory("itemshop-season11.json"), 12: readHistory("itemshop-season12.json"),
   13: readHistory("itemshop-season13.json") };
 // Chapter 2 Season 4's: its 97 days, 27 August to 1 December 2020 (events/datedflags.js season14FirstDay), so its replay stands on its own
-// days. 🟡 No source of its shop could be read, so its days sell Season 13's in their order.
-const season14Days = Array.from({ length: 97 }, (_, index) => ({ ...seasonHistories[13].days[index % seasonHistories[13].days.length],
-  date: new Date(Date.UTC(2020, 7, 27 + index)).toISOString().slice(0, 10) }));
+// days. 🟡 No list of its shop could be read, so its days sell Season 13's in their order. What 14.00 (CL-14211474) adds to the shop stands
+// first on the day it came: Silver Surfer (Fortnite Insider, 29 August: with the next shop), the Dread Fate and Dread Omen set (the shop of
+// 4 September, Pro Game Guides) and Say So (DBLTAP, 5 September). Silver Surfer's surfboard and pickaxe were 800
+// each (Hypebeast, Dexerto); the other prices are their type and rarity's usual ones.
+const season14Firsts = {
+  "2020-08-30": [["AthenaCharacter:cid_847_athena_commando_m_soy_2as3c", null, { tile: 21, backBling: "AthenaBackpack:bid_605_soy_y0dw7" }],
+    ["AthenaGlider:glider_id_238_soy_rwo5d", 800, { tile: 21 }], ["AthenaPickaxe:pickaxe_id_462_soy_4cw52", 800, { tile: 21 }],
+    ["AthenaItemWrap:wrap_275_soy_q9r5z", null, { tile: 21 }]],
+  "2020-09-04": [["AthenaCharacter:cid_848_athena_commando_f_darkninjapurple", null, { tile: 21, backBling: "AthenaBackpack:bid_602_darkninjapurple_female" }],
+    ["AthenaCharacter:cid_849_athena_commando_m_darkeaglepurple", null, { tile: 21, backBling: "AthenaBackpack:bid_603_darkeaglepurple_male" }],
+    ["AthenaPickaxe:pickaxe_id_451_darkeaglepurple", null, { tile: 21 }], ["AthenaPickaxe:pickaxe_id_452_darkninjapurple1h", null, { tile: 21 }]],
+  "2020-09-05": [["AthenaDance:eid_hotpink", null, { tile: 21 }]]
+};
+const season14Days = Array.from({ length: 97 }, (_, index) => {
+  const day = seasonHistories[13].days[index % seasonHistories[13].days.length];
+  const date = new Date(Date.UTC(2020, 7, 27 + index)).toISOString().slice(0, 10);
+  return { ...day, date, featured: [...(season14Firsts[date] ?? []), ...day.featured] };
+});
 seasonHistories[14] = { days: season14Days, firstDay: Date.parse(`${season14Days[0].date}T00:00:00Z`) };
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];

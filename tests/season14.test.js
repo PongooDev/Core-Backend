@@ -14,7 +14,7 @@ import { challengeWeekCount, configureChallenges, settleChallengeSchedules, week
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
-import { nextReplayOf } from "../src/store/itemshop.js";
+import { itemShopOffers, nextReplayOf } from "../src/store/itemshop.js";
 
 // Chapter 2 Season 4 as 14.00's (CL-14211474) paks have it: gamedata/14211474.
 const v1400 = "14211474";
@@ -96,4 +96,19 @@ test("an outfit's Awakening Challenges give its built-in emote, an ItemAccessTok
   finish(session, "quest_awakenings_hightowertapas_q04");
   assert.equal(heldIds(profile, emote.toLowerCase()).length, 1);
   assert.deepEqual([v1400, v1340].map((build) => inBuild(build, () => isForeignTemplate(emote))), [false, true]);
+}));
+
+test("14.00's shop sells what came with it on the day it came, beside the replayed days", () => inBuild(v1400, () => {
+  const config = { mode: "original", seasonStarts: { 14: "2020-08-27" } };
+  const featured = (date) => itemShopOffers(new Date(`${date}T12:00:00Z`), config).BRWeeklyStorefront;
+  const set = featured("2020-08-30");
+  const surfer = set.find(({ templateId }) => templateId === "AthenaCharacter:cid_847_athena_commando_m_soy_2as3c");
+  assert.deepEqual([surfer.title, surfer.itemGrants.map(({ templateId }) => templateId).includes("AthenaBackpack:bid_605_soy_y0dw7")], ["Silver Surfer", true]);
+  assert.deepEqual(set.slice(0, 3).map(({ price }) => price), [1500, 800, 800]);
+  assert.deepEqual(featured("2020-09-04").slice(0, 4).map(({ title }) => title), ["Dread Fate", "Dread Omen", "Dread Oracle Axe", "Dread Strikers"]);
+  assert.equal(featured("2020-09-05")[0].title, "Say So");
+  for (const date of ["2020-08-27", "2020-10-10", "2020-12-01"]) {
+    assert.ok(featured(date).length > 0, date);
+    assert.ok(!featured(date).some(({ title }) => ["Silver Surfer", "Dread Fate", "Say So"].includes(title)), date);
+  }
 }));
