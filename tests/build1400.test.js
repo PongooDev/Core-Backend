@@ -91,7 +91,7 @@ test("14.00's Save the World goes on with the summer's Hit the Road, Yarrr's Ret
     if (llama) assert.deepEqual([llama.templateId, llama.price, llama.currencySubType], ["CardPack:cardpack_event_persistent_fortnitemares", 500, "AccountResource:eventcurrency_candy"]);
   }
   assert.ok(!inBuild(v1340, () => activeEventFlags(v1340)).includes("EventFlag.Starlight"));
-  for (const id of ["ventures", "hitTheRoad2020", "yarrrsReturn", "dungeonsAutumn2020"]) assert.equal(eventCard(id).ranges.at(-1)[1], Number(v1410), id);
+  for (const [id, last] of Object.entries({ ventures: v1400, hitTheRoad2020: v1400, yarrrsReturn: v1410, dungeonsAutumn2020: v1410 })) assert.equal(eventCard(id).ranges.at(-1)[1], Number(last), id);
 });
 
 test("14.00's Fortnitemares Llama always has a Fortnitemares weapon or hero, Epic or better, and a survivor", () => inBuild(v1400, () => {

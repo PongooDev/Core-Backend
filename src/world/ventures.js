@@ -1,6 +1,5 @@
 import crypto from "node:crypto";
-import { venturesFlag, venturesTheaterSlot, venturesUnlockQuest } from "../events/ventures.js";
-import { isEventActive } from "../events/events.js";
+import { venturesSeasonNow, venturesTheaterSlot, venturesUnlockQuest } from "../events/ventures.js";
 import { getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { questPath } from "./quests.js";
@@ -11,18 +10,14 @@ import { questPath } from "./quests.js";
 // from the slot's world profile, theater2. The season's tag is the context of every one of its quests' stat rows.
 // The layout doesn't ship. The id and the thirteen difficulties are Epic's, as the Aerial-Launcher project read them from the live
 // service in later seasons; which tile has what is Core's (🟡): a region a difficulty, its solo missions and one for four players.
-export const venturesTag = "Stat.Theater.Phoenix.RoadTrip";
 export const venturesId = "25D86CC64F0F3EE1831CFD9B2DF6D68C";
 export const isVentures = (theaterId) => theaterId === venturesId;
 
-const zoneTheme = "/Game/World/ZoneThemes/ZT_Arid/BP_ZT_Desert.BP_ZT_Desert_C";
-const pin = "/Game/Environments/WorldMap/Blueprints/WM_PinDesert.WM_PinDesert_C";
-const image = "/Game/UI/Foundation/Textures/LoadingScreens/Zones/Arid/T_Arid_Desert.T_Arid_Desert";
 const difficultyTable = "/Game/Balance/DataTables/GameDifficultyGrowthBounds.GameDifficultyGrowthBounds";
 const zones = [2, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25].map((zone) => String(zone).padStart(2, "0"));
 const soloMissions = 4;
 
-// The solo missions by the difficulty they start at, which is the season's own quests' (PhoenixSeasonal_Mission_01 to 12: "Retrieve
+// Blasted Badlands' solo missions by the difficulty they start at, which is the season's own quests' (PhoenixSeasonal_Mission_01 to 12: "Retrieve
 // the Data or Ride the Lightning in a 5+ zone" ... "Fight Category 4 Storm in a 46+ zone").
 const soloGenerators = [
   [0, "MissionGen_1Gate"], [0, "MissionGen_RetrieveTheData"], [0, "MissionGen_LaunchTheBalloon"],
@@ -36,9 +31,67 @@ const groupGenerators = [
   [22, "MissionGen_2Gates_Group"], [26, "MissionGen_EtShelter_Group"], [30, "MissionGen_DtB_Group"], [30, "MissionGen_RtS_Group"],
   [38, "MissionGen_3Gates_Group"], [42, "MissionGen_4Gates_Group"]
 ];
-// The Rage Meter, the season's modifier in every one of its missions (the Homebase Status Report of 21 July 2020), as the mission's
-// own: the zone registers its details' ZoneModifiers (services/fortnite/world.js).
-const seasonModifiers = ["GameplayModifier:gm_phoenix_ragemeter"];
+
+// Hexsylvania's (14.10). Its season quests (Fall_Seasonal_Mission_01 to 12) ask for the same missions a step later and for Survive the Night
+// (34+); that one and Trap the Storm are the season's own. daily: the lowest zone of that difficulty or more always has the mission, so each
+// quest can be played every day in the zone it names.
+const spooky = (name) => `/Game/World/ZoneThemes/Spooky/${name}.${name}_C`;
+const forests = [spooky("BP_ZT_TRV_HF"), spooky("BP_ZT_TRV_HF_Castle"), spooky("BP_ZT_TRV_HF_CastleB")];
+// Trap the Storm needs a castle and a mansion, which the first forest hasn't (world/hexsylvania.js trapThemes).
+const trapForests = forests.slice(1);
+const hexsylvaniaSolo = [
+  { from: 0, name: "MissionGen_1Gate", daily: 0 }, { from: 0, name: "MissionGen_TrapTheStorm", daily: 0, themes: trapForests },
+  { from: 0, name: "MissionGen_RetrieveTheData", daily: 10 }, { from: 0, name: "MissionGen_LaunchTheBalloon", daily: 10 },
+  { from: 10, name: "MissionGen_EliminateAndCollect", daily: 14 }, { from: 10, name: "MissionGen_DestroyTheEncampments", daily: 14 },
+  { from: 14, name: "MissionGen_BuildtheRadarGrid", daily: 22 }, { from: 14, name: "MissionGen_Resupply", daily: 22 },
+  { from: 22, name: "MissionGen_T2_2Gates", daily: 26 }, { from: 26, name: "MissionGen_T2_EtShelter", daily: 30 },
+  { from: 26, name: "MissionGen_T2_EtSurvivors", daily: 30 }, { from: 30, name: "MissionGen_T2_DtB" }, { from: 30, name: "MissionGen_T2_RtS" },
+  { from: 34, name: "MissionGen_SurviveTheNight", daily: 34, themes: [spooky("BP_ZT_TRV_HauntedHotel_Replay")] },
+  { from: 38, name: "MissionGen_T2_3Gates", daily: 38 }, { from: 46, name: "MissionGen_T2_4Gates", daily: 46 }
+];
+// The Fortnitemares quest line's first two missions, Explore the Mist on its own map and the Trap the Storm that teaches it: beside the
+// lowest zone's others, every day.
+const hexsylvaniaFirst = [
+  { from: 0, name: "MissionGen_TRV_Landmark", themes: [spooky("BP_ZT_TRV_HF_Intro")] },
+  { from: 0, name: "MissionGen_1stTrapTheStorm", themes: [trapForests[0]] }
+];
+const hexsylvaniaGroup = groupGenerators.map(([from, name]) => ({ from, name, ...(name === "MissionGen_4Gates_Group" && { daily: 42 }) }));
+
+// Each season's theater, by its name (events/ventures.js). color is its PhoenixDisplayInfo's; modifiers are its own in every one of its
+// missions, as the mission's own: the zone registers its details' ZoneModifiers (services/fortnite/world.js).
+const seasonTheaters = {
+  RoadTrip: {
+    tag: "Stat.Theater.Phoenix.RoadTrip",
+    title: "Blasted Badlands",
+    description: "A new Venture begins! Level up and earn rewards in this seasonal zone.",
+    pin: "/Game/Environments/WorldMap/Blueprints/WM_PinDesert.WM_PinDesert_C",
+    image: "/Game/UI/Foundation/Textures/LoadingScreens/Zones/Arid/T_Arid_Desert.T_Arid_Desert",
+    color: { r: 0.124772, g: 0.371238, b: 0.313989, a: 1 },
+    themes: ["/Game/World/ZoneThemes/ZT_Arid/BP_ZT_Desert.BP_ZT_Desert_C"],
+    // The Rage Meter (the Homebase Status Report of 21 July 2020).
+    modifiers: ["GameplayModifier:gm_phoenix_ragemeter"],
+    // The kind that only the highest have (Category 4) is always there from its difficulty on, so the season's last mission quest can be
+    // played every day.
+    solo: soloGenerators.map(([from, name]) => ({ from, name, always: from >= 46 })),
+    group: groupGenerators.map(([from, name]) => ({ from, name })),
+    first: []
+  },
+  Fortnitemares: {
+    tag: "Stat.Theater.Phoenix.Fortnitemares",
+    title: "Hexsylvania",
+    // Phoenix_HexsylvaniaQuestData's callout.
+    description: "Brave the haunted Hexsylvanian wilds in the spookiest Venture yet",
+    pin: "/Game/Environments/WorldMap/Blueprints/WM_PinHexsylvania.WM_PinHexsylvania_C",
+    image: "/Game/UI/Foundation/Textures/LoadingScreens/Zones/Hexylvania/T_Hex_HauntedForest.T_Hex_HauntedForest",
+    color: { r: 0.07036, g: 0.045186, b: 0.863157, a: 1 },
+    themes: forests,
+    // "Short Range" (the Homebase Status Report of 3 September 2020).
+    modifiers: ["GameplayModifier:gm_phoenix_closequarters"],
+    solo: hexsylvaniaSolo,
+    group: hexsylvaniaGroup,
+    first: hexsylvaniaFirst
+  }
+};
 
 const noRequirements = () => ({ commanderLevel: 0, personalPowerRating: 0, partyPowerRating: 0 });
 const everyLanguage = (text) => Object.fromEntries(["de", "ru", "ko", "zh-hant", "pt-br", "en", "it", "fr", "zh-cn", "es", "ar", "ja",
@@ -49,65 +102,77 @@ const shuffled = (list, seed) => [...list].sort((a, b) => roll(`${seed}:${a}`) -
 
 const content = perBuild((read) => {
   const { missionGenerators = {}, zoneThemes = {}, difficulties = {} } = read("world", {});
-  if (!zoneThemes[zoneTheme]) return null;
   const pathOf = new Map(Object.keys(missionGenerators).map((path) => [path.split(".").pop().replace(/_C$/, ""), path]));
-  const known = (list) => list.flatMap(([from, name]) => (pathOf.has(name) ? [{ from, path: pathOf.get(name) }] : []));
-  return { solo: known(soloGenerators), group: known(groupGenerators),
+  const known = (list, seasonThemes) => list.flatMap(({ name, themes = seasonThemes, ...kind }) => {
+    const own = themes.filter((path) => zoneThemes[path]);
+    return pathOf.has(name) && own.length ? [{ ...kind, path: pathOf.get(name), themes: own }] : [];
+  });
+  return {
+    seasons: Object.fromEntries(Object.entries(seasonTheaters).map(([name, { solo, group, first, themes }]) => [name,
+      { solo: known(solo, themes), group: known(group, themes), first: known(first, themes) }])),
     zones: zones.filter((zone) => difficulties[`Theater_Phoenix_Zone${zone}`]).map((zone) => ({ zone, row: difficulties[`Theater_Phoenix_Zone${zone}`],
-      groupRow: difficulties[`Theater_Phoenix_Group_Zone${zone}`] })) };
+      groupRow: difficulties[`Theater_Phoenix_Group_Zone${zone}`] }))
+  };
 });
 
-// A zone's missions of the day. Each difficulty shows as many kinds as it has tiles, and the kind that only the highest have
-// (Category 4) is always there from its difficulty on, so the season's last mission quest can be played every day.
-function kindsOf(list, difficulty, count, seed) {
+// A zone's missions of the day. Each difficulty shows as many kinds as it has tiles: first the ones it always has, those that are daily from a
+// difficulty between the zone below's (below) and its own, then the day's.
+function kindsOf(list, difficulty, below, count, seed) {
   const open = list.filter(({ from }) => difficulty >= from);
-  const last = open.filter(({ from }) => from >= 46).map(({ path }) => path);
-  return [...new Set([...last, ...shuffled(open.map(({ path }) => path), seed)])].slice(0, count);
+  const fixed = open.filter(({ always, daily }) => always || (daily <= difficulty && !(daily <= below)));
+  const rolled = shuffled(open.map(({ path }) => path), seed).map((path) => open.find((kind) => kind.path === path));
+  return [...new Set([...fixed, ...rolled])].slice(0, count);
 }
 
 export function venturesTheater(now = new Date()) {
-  if (!isEventActive(venturesFlag)) return null;
-  const made = content();
-  if (!made?.zones.length || !made.solo.length) return null;
+  const season = venturesSeasonNow();
+  const theater = seasonTheaters[season?.name];
+  if (!theater) return null;
+  const { seasons, zones: open } = content();
+  const made = seasons[season.name];
+  if (!open.length || !made.solo.length) return null;
   const day = now.toISOString().slice(0, 10);
-  const modifiers = seasonModifiers.filter((templateId) => getItem(templateId));
+  const modifiers = theater.modifiers.filter((templateId) => getItem(templateId));
   const tiles = [];
   const fixedMissions = [];
-  const regions = made.zones.map(({ zone, row, groupRow }, index) => {
+  const regions = open.map(({ zone, row, groupRow }, index) => {
     const seed = `${venturesId}:${day}:${zone}`;
+    const below = open[index - 1];
+    const solo = { rowName: `Theater_Phoenix_Zone${zone}`, tierGroupName: row.lootTierGroup };
     const missions = [
-      ...kindsOf(made.solo, row.difficulty, soloMissions, seed).map((path) => ({ path, rowName: `Theater_Phoenix_Zone${zone}`, tierGroupName: row.lootTierGroup })),
-      ...(groupRow ? kindsOf(made.group, groupRow.difficulty, 1, `${seed}:group`) : []).map((path) => (
-        { path, rowName: `Theater_Phoenix_Group_Zone${zone}`, tierGroupName: groupRow.lootTierGroup }))
+      ...kindsOf(made.solo, row.difficulty, below?.row.difficulty, soloMissions, seed).map((kind) => ({ kind, ...solo })),
+      ...(groupRow ? kindsOf(made.group, groupRow.difficulty, below?.groupRow?.difficulty, 1, `${seed}:group`) : []).map((kind) => (
+        { kind, rowName: `Theater_Phoenix_Group_Zone${zone}`, tierGroupName: groupRow.lootTierGroup })),
+      ...(index === 0 ? made.first : []).map((kind) => ({ kind, ...solo }))
     ];
-    const tileIndices = missions.map(({ path, rowName, tierGroupName }, column) => {
+    const tileIndices = missions.map(({ kind, rowName, tierGroupName }, column) => {
+      const zoneTheme = kind.themes[roll(`${seed}:theme:${column}`) % kind.themes.length];
       const tileIndex = tiles.push({
         tileType: "AlwaysActive", zoneTheme, requirements: noRequirements(), linkedQuests: [], xCoordinate: 1 + column, yCoordinate: 1 + index,
-        missionWeightOverrides: [], difficultyWeightOverrides: [], canBeMissionAlert: true, tileTags: tagged(null)
+        missionWeightOverrides: [], difficultyWeightOverrides: [], canBeMissionAlert: !made.first.includes(kind), tileTags: tagged(null)
       }) - 1;
-      fixedMissions.push({ tileIndex, missionGenerator: path, missionDifficultyInfo: { dataTable: difficultyTable, rowName },
+      fixedMissions.push({ tileIndex, missionGenerator: kind.path, missionDifficultyInfo: { dataTable: difficultyTable, rowName },
         tierGroupName: tierGroupName ?? "", modifiers });
       return tileIndex;
     });
-    return { displayName: `Blasted Badlands (${row.recommendedRating}+)`, regionTags: tagged(null), tileIndices, requirements: noRequirements() };
+    return { displayName: `${theater.title} (${row.recommendedRating}+)`, regionTags: tagged(null), tileIndices, requirements: noRequirements() };
   });
   const unlock = questPath(venturesUnlockQuest);
   return {
     data: {
-      displayName: everyLanguage("Blasted Badlands"),
+      displayName: everyLanguage(theater.title),
       uniqueId: venturesId,
       theaterSlot: venturesTheaterSlot,
       bIsTestTheater: false,
-      description: everyLanguage("A new Venture begins! Level up and earn rewards in this seasonal zone."),
+      description: everyLanguage(theater.description),
       runtimeInfo: {
         theaterType: "Standard",
-        theaterTags: tagged(venturesTag),
+        theaterTags: tagged(theater.tag),
         theaterVisibilityRequirements: noRequirements(),
         requirements: { ...noRequirements(), ...(unlock && { questDefinition: unlock }) },
-        worldMapPinClass: pin,
-        theaterImage: image,
-        // PhoenixDisplayInfo_RoadTrip's colour.
-        theaterColorInfo: { bUseDifficultyToDetermineColor: false, color: { specifiedColor: { r: 0.124772, g: 0.371238, b: 0.313989, a: 1 }, colorUseRule: "UseColor_Specified" } },
+        worldMapPinClass: theater.pin,
+        theaterImage: theater.image,
+        theaterColorInfo: { bUseDifficultyToDetermineColor: false, color: { specifiedColor: theater.color, colorUseRule: "UseColor_Specified" } },
         // WM_Globe's own socket for it.
         socket: "PvE_Phoenix",
         missionAlertRequirements: noRequirements()

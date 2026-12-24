@@ -792,6 +792,8 @@ export const timeless = "Timeless";
 // 13.30's Ventures and their first season, Blasted Badlands (events/ventures.js).
 export const ventures = "Ventures";
 export const venturesFlag = "EventFlag.Phoenix.RoadTrip";
+// 14.10's season, Hexsylvania.
+export const hexsylvaniaVentureFlag = "EventFlag.Phoenix.Fortnitemares";
 export const yarrrsReturn = "YarrrsReturn";
 export const yarrrsReturnFlag = "EventFlag.YarrrTwo";
 export const season10Phase3 = "EventFlag.Season10.Phase3";
@@ -1237,7 +1239,7 @@ const build1340 = 14113327;
 // Fortnitemares questline (Epic's Homebase Status Report of 3 September 2020: 8 September), as three of the four mission kinds of
 // its theater (world/hexsylvania.js: MissionGen_TRV_GateSingle, _TRV_DestroyTheEncampments, _EvacuateTheSurvivors_TRV) are gone from its paks.
 const build1400 = 14211474;
-// 14.10 (CL-14312695, Update v14.10, 10 September 2020) keeps them all: the nine LobbyBG_* assets, BP_VideoMeshTrigger, Hit the Road's and Yarrr's
+// 14.10 (CL-14312695, Update v14.10, 10 September 2020) keeps the lobbies and Yarrr's Return: the nine LobbyBG_* assets, BP_VideoMeshTrigger, Yarrr's
 // Return's assets and the calendar's event names are 14.00's (both builds' file lists compared).
 const build1410 = 14312695;
 
@@ -1375,7 +1377,7 @@ const events = [
   // the Starlight quests and the Pirate Llama, and no source found says the Dungeons left with Blockbuster's return; so 12.40's
   // Adventure Tickets keep buying the Pirate Llama (store/catalog.js).
   { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230Earlier, lastBuild: build1300 },
-  // 14.00's Dungeons, from their day (events/dungeons.js dungeonsAutumn2020From).
+  // 14.00's Dungeons, from their day (events/dungeons.js dungeonsAutumn2020From), and 14.10's: Epic's Fortnitemares ended on 20 November.
   { name: dungeonsAutumn2020, flag: dungeonsFlag, firstBuild: build1400, lastBuild: build1410 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
   // 11.31 to 11.50 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js;
@@ -1398,10 +1400,11 @@ const events = [
   { name: hitTheRoad, flag: hitTheRoadFlag, firstBuild: build10000, lastBuild: build1040 },
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad, flag: hitTheRoadPhase(index + 1), firstBuild: build10000, lastBuild: build1040 })),
   // 13.20's Hit the Road of 2020 (events/hittheroad.js), each flag from its evening of Season 13's replay, and Yarrr's Return.
-  { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1410 },
-  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1410 })),
+  { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1400 },
+  ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1400 })),
   { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1410 },
-  { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1410 },
+  { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1400 },
+  { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1410 },
   // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
   { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.

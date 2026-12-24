@@ -85,7 +85,7 @@ test("the Blasted Badlands theater opens with 13.30: every zone with four solo m
     assert.ok(!activeEventFlags(v1320).includes(venturesFlag));
     assert.ok(!worldInfo(new Date()).theaters.some(({ uniqueId }) => isVentures(uniqueId)));
   });
-  assert.deepEqual(eventCard("ventures").ranges, [[13884634, 14312695]]);
+  assert.deepEqual(eventCard("ventures").ranges, [[13884634, 14211474]]);
 });
 
 test("Stonewood's third Storm Shield Defense opens Ventures: the hidden tutorial and the first quest of each chain", () => withSession((session) => {
@@ -174,17 +174,17 @@ test("Imposter! leads to the hero Dennis and on to its end; the season's chains 
   }
 }));
 
-test("another season takes the last one's XP, power and backpack, and leaves the rest; the same season keeps them", () => withSession((session) => {
+test("another season starts without the last one's XP, power and backpack, and leaves the rest; the same season keeps them", () => withSession((session) => {
   unlock(session);
   grant(session, xp, season.levels[9].totalRequiredXp);
   session.profile(venturesTheaterProfile).addItem("wood", { templateId: "WorldItem:wooditemdata", attributes: {}, quantity: 50 });
   settleVentures(session, grant);
   assert.equal(amountOf(session, xp), season.levels[9].totalRequiredXp);
-  session.profile("profile0").profile.coreVentureSeason = "NewBeginnings";
+  for (const id of ["profile0", venturesTheaterProfile]) session.profile(id).profile.coreVentureSeason = "NewBeginnings";
   settleVentures(session, grant);
   assert.equal(amountOf(session, xp), 0);
   assert.ok(!itemsOf(session).some(({ templateId }) => /^stat:\w+_phoenix$/i.test(templateId)));
-  assert.equal(itemsOf(session, venturesTheaterProfile).length, 0);
+  assert.equal(amountOf(session, "WorldItem:wooditemdata", venturesTheaterProfile), 0);
   assert.ok(holds(session, "outpostquest_t1_l3"));
   assert.equal(session.profile("profile0").profile.coreVentureSeason, "RoadTrip");
 }));

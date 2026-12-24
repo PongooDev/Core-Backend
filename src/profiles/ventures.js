@@ -1,7 +1,6 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
-import { isEventActive } from "../events/events.js";
-import { venturesEventQuests, venturesTheaterProfile } from "../events/ventures.js";
+import { venturesEventQuests, venturesSeasonNow, venturesTheaterProfile } from "../events/ventures.js";
 import { getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { log } from "../log.js";
@@ -12,12 +11,17 @@ import { findItem, grantItem, lootEntry } from "./items.js";
 // TotalRequiredXP is the season's whole XP up to the level. What a level pays is the row's visible and hidden rewards: the hidden
 // ones hold the Stat:<fort>_phoenix and _team_phoenix items that are the player's power in a Venture zone. Past the last level every
 // PostMaxPhoenixLevelXpRequired XP pays the next of PostMaxPhoenixLevelRewardsTable's ten rows, over and over.
-// gamedata/ventures.json has those tables by season (13.30's paks); addedRewards are the hidden rewards a later build's table adds to a level's,
+// gamedata/ventures.json has those tables by season (RoadTrip's from 13.30's paks, Fortnitemares' from 14.10's, whose one table has both
+// seasons' rows and whose PhoenixEventOverlevelXPPerLevel gives each the 200,000 past the last level); addedRewards are the hidden rewards a later build's table adds to a level's,
 // by the build: 13.40's (14.00's is the same) has the hero loadout's five tutorials and four team perks.
 const xpItem = "AccountResource:phoenixxp";
 const rewardItem = "accountresource:phoenixxp_reward";
 const seasons = perBuild((read) => read("ventures", {}));
-const currentSeason = () => Object.entries(seasons()).map(([name, season]) => ({ name, ...season })).find(({ flag }) => isEventActive(flag));
+const currentSeason = () => {
+  const name = venturesSeasonNow()?.name;
+  const season = seasons()[name];
+  return season ? { name, ...season } : undefined;
+};
 
 export const isVentureXp = (templateId) => [xpItem.toLowerCase(), rewardItem].includes(String(templateId).toLowerCase()) && Boolean(getItem(xpItem));
 
@@ -73,7 +77,8 @@ export function grantVentureXp(session, quantity, options, grant) {
   return granted;
 }
 
-// What a new Venture backpack (theater2) starts with, given once, when the profile is first made (profiles/store.js): Epic's Homebase
+// What a season's Venture backpack (theater2) starts with, given when the profile is first made (profiles/store.js) and when the account
+// starts another season (settleVentures): Epic's Homebase
 // Status Report of 21 July 2020 says players start with a set of starter weapons, but doesn't name them, and 13.30's paks have no
 // such list (the Venture loot tables, PhoenixLootTierData_Client and PhoenixLootPackages_Client, didn't ship). 🟡 Core's guess: the
 // data's only weapons that disassemble by a "Starter" recipe (Disassemble.*.Starter.T01), its four of tier 0, and for each gun its
@@ -85,34 +90,59 @@ const starterItems = [
   { templateId: "Weapon:wid_assault_semiauto_c_ore_t00", quantity: 1 },
   { templateId: "Ammo:ammodatabulletslight", quantity: 222 },
   { templateId: "Ammo:ammodatabulletsmedium", quantity: 102 }];
+const starterWeapons = () => Object.fromEntries(starterItems.flatMap(({ templateId, quantity }) => {
+  const info = getItem(templateId);
+  if (!info || info.neverPersisted) return [];
+  // A weapon's level and full durability, as a crafted one's (CraftWorldItem.js).
+  const attributes = info.maxDurability !== undefined ? { level: 1, durability: info.maxDurability } : {};
+  return [[crypto.randomUUID(), { templateId, attributes, quantity }]];
+}));
 export function addStarterWeapons(profile) {
-  if (profile.profileId !== venturesTheaterProfile || !currentSeason()) return;
-  for (const { templateId, quantity } of starterItems) {
-    const info = getItem(templateId);
-    if (!info || info.neverPersisted) continue;
-    // A weapon's level and full durability, as a crafted one's (CraftWorldItem.js).
-    const attributes = info.maxDurability !== undefined ? { level: 1, durability: info.maxDurability } : {};
-    profile.items[crypto.randomUUID()] = { templateId, attributes, quantity };
-  }
+  const season = profile.profileId === venturesTheaterProfile ? currentSeason() : null;
+  if (!season) return;
+  Object.assign(profile.items, starterWeapons());
+  profile.coreVentureSeason = season.name;
 }
 
-// A season's start for the account, at its quest login: "Venture levels and backpack inventory reset at the start of each season".
-// The account notes the season it plays (coreVentureSeason, Core's, never sent); another one takes the last one's XP, power and
-// backpack (theater2). An earlier build, or one without a season, leaves them. Then the season's first quests.
+// Another season's start: what the profile holds of the one it leaves waits in coreVentureSeasons (season name to items, Core's, never sent, as
+// profiles/collections.js coreCollections), and what it left in this one comes back. fresh is what a season never played starts with. The copy
+// is in the profile the items leave, so both are saved at once.
+function changeSeason(tracker, season, left, isSeasons, fresh = () => ({})) {
+  const { profile } = tracker;
+  const held = Object.fromEntries(Object.entries(profile.items).filter(([, item]) => isSeasons(item)));
+  const kept = { ...profile.coreVentureSeasons, [left]: held };
+  const own = kept[season] ?? fresh();
+  delete kept[season];
+  profile.coreVentureSeasons = kept;
+  for (const itemId of Object.keys(held)) tracker.removeItem(itemId);
+  for (const [itemId, item] of Object.entries(own)) tracker.addItem(itemId, item);
+}
+
+const isSeasonItem = ({ templateId }) => templateId.toLowerCase() === xpItem.toLowerCase() || /^stat:\w+_phoenix$/i.test(templateId);
+
+// A season's start for the account, at its quest login: "Venture levels and backpack inventory reset at the start of each season". The XP, the
+// power (profile0) and the backpack (theater2) are the season's; both profiles note theirs (coreVentureSeason, Core's, never sent; a backpack from before
+// it did is the account's season's). Epic's players never came back to a season, but one of Core's may play 14.10 today and 13.40
+// tomorrow, so each season keeps its own (changeSeason). A build without a season leaves them. Then the season's first quests.
 export function settleVentures(session, grant) {
   const season = currentSeason();
   if (!season) return;
   const tracker = session.profile("profile0");
   const { profile } = tracker;
-  if (profile.coreVentureSeason !== season.name) {
-    if (profile.coreVentureSeason) {
-      const ended = Object.entries(profile.items).filter(([, { templateId }]) => templateId.toLowerCase() === xpItem.toLowerCase() || /^stat:\w+_phoenix$/i.test(templateId));
-      for (const [itemId] of ended) tracker.removeItem(itemId);
-      if (session.hasProfile(venturesTheaterProfile)) {
-        const theater = session.profile(venturesTheaterProfile);
-        for (const itemId of Object.keys(theater.profile.items)) theater.removeItem(itemId);
-      }
-      log("Items", `${session.accountId}: venture season ${profile.coreVentureSeason} is over, ${season.name} starts at level 1`);
+  const played = profile.coreVentureSeason;
+  if (session.hasProfile(venturesTheaterProfile)) {
+    const theater = session.profile(venturesTheaterProfile);
+    const left = theater.profile.coreVentureSeason ?? played;
+    if (left && left !== season.name) changeSeason(theater, season.name, left, () => true, starterWeapons);
+    if (theater.profile.coreVentureSeason !== season.name) {
+      theater.profile.coreVentureSeason = season.name;
+      theater.noted = true;
+    }
+  }
+  if (played !== season.name) {
+    if (played) {
+      changeSeason(tracker, season.name, played, isSeasonItem);
+      log("Items", `${session.accountId}: from venture season ${played} to ${season.name}, level ${ventureLevelOf(season, heldXp(profile))}`);
     }
     profile.coreVentureSeason = season.name;
     tracker.noted = true;

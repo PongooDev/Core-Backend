@@ -72,7 +72,7 @@ export const coreFields = {
   coreGrantedCosmetics: "array", coreGrantedStyles: "array", coreHitTheRoadDay: "scalar", coreKurohomuraGiven: "scalar", coreMigrations: "array", coreOriginalOwner: "array",
   corePunchCardDay: "scalar", coreQuestAdvances: "array", coreRandomSlots: "object", coreRazorGiven: "scalar", coreSeasonItems: "object", coreSeasonPromises: "array",
   coreSeasonRewards: "object", coreSeasons: "object", coreShopBuilds: "object", coreStormKingDay: "scalar", coreStormKingWeek: "scalar",
-  coreVariantTokens: "array", coreVentureSeason: "scalar", coreWargamesDay: "scalar", coreWeeklyQuestWeek: "scalar", coreXpScale: "number"
+  coreVariantTokens: "array", coreVentureSeason: "scalar", coreVentureSeasons: "object", coreWargamesDay: "scalar", coreWeeklyQuestWeek: "scalar", coreXpScale: "number"
 };
 export const coreFieldsLeft = ["coreViews", "coreEndurancePaid"];
 
