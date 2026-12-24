@@ -428,6 +428,28 @@ const derbyDynamoPack = {
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_833_Athena_Commando_F_TripleScoop", "AthenaBackpack:BID_587_TripleScoop"]
 };
+// The Corrupted Legends Pack is Update v14.10's: the Corrupted Arachne, Corrupted Insight and Corrupted Shogun outfits with their back blings,
+// without V-Bucks. Its contents and text are its own display asset's in 14.10's (CL-14312695) paks, DA_Featured_CorruptedLegendsBundle (a
+// FortMtxOfferData). On sale from 22 September 2020 for $15.99 (The SportsRush). 🟡 Its last day wasn't found: Core sells it to the season's end.
+const corruptedLegendsPack = {
+  ...pack(0, 0, 1599),
+  offerId: "core_bundle_br_corruptedlegends",
+  title: "Corrupted Legends Pack",
+  description: "Corrupted Arachne, Corrupted Insight and Corrupted Shogun outfits with their back blings",
+  shortDescription: offerHeading("What is your chaotic alignment? How will you balance the scales? This pack's cosmetics come with a slider that allows "
+    + "you to tune how corrupted your outfit is!", "Includes the following cosmetics:"),
+  displayAssetPath: displayAsset("DA_Featured_CorruptedLegendsBundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 14312695,
+  metaInfo: {},
+  season: 14,
+  firstBuild: 14312695,
+  sold: [{ season: 14, from: Date.UTC(2020, 8, 22), until: Date.UTC(2020, 11, 2) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_852_Athena_Commando_F_BlackWidowCorrupt", "AthenaBackpack:BID_606_BlackwidowFemale_Corrupt",
+    "AthenaCharacter:CID_853_Athena_Commando_F_SniperHoodCorrupt", "AthenaBackpack:BID_607_SniperHoodFemale_Corrupt",
+    "AthenaCharacter:CID_854_Athena_Commando_M_SamuraiUltraArmorCorrupt", "AthenaBackpack:BID_608_SamuraiArmorUltra_Corrupt"]
+};
 // The Bassassin Challenge Pack (Core-Backend #534): the Contract Giller outfit (CID_722_Athena_Commando_M_TeriyakiFishAssassin) and the
 // Dorsal Destroyer back bling (BID_496_TeriyakiFishAssassin), both Rare, of the Fish Clipper set, for $9.99, with challenges that earn
 // up to 1,000 V-Bucks (the Fortnite Wiki: released 26 March 2020; its Item Shop History lists the "Bassassin Quest Pack" under Limited
@@ -706,7 +728,7 @@ const metalTeamLeaderPack = {
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
-  finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
+  finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;

@@ -80,6 +80,10 @@
         "AthenaBackpack:bid_561_pepparonnie"
       ]
     },
+    "herogear": { "title": "Hero Gear Bundle", "price": 1400, "firstBuild": 14312695, "displayAsset": "DA_Featured_ElasticGearBundle",
+      "note": "the Boundless set's, 11 September 2020 (14.10); 🟡 the price and the five items are a later sale's (Sportskeeda, 2024), none of 2020 was found",
+      "items": ["AthenaPickaxe:pickaxe_id_463_elastic1h", "AthenaBackpack:bid_609_elasticcape", "AthenaDance:emoji_s14_elastic_water",
+        "AthenaBackpack:bid_610_elastichologram", "AthenaDance:emoji_s14_elastic_cupcake"] },
     "batmangear": { "title": "Batman Gear Bundle", "price": 1500, "firstBuild": 13649278,
       "note": "first sold on 15 August 2020, in Chapter 2 Season 3, whose one data build is 13.00 (CL-13649278); no display asset of its own is named in 13.00's paks. The Batglider is the one tools/itemshop/rules.mjs names",
       "items": ["AthenaGlider:glider_id_178_blackmondaymale_03m3e", "AthenaMusicPack:musicpack_030_blackmonday_x91zh", "AthenaDance:eid_blackmondaymale_e0vsb", "AthenaDance:eid_blackmondaymale2"] },

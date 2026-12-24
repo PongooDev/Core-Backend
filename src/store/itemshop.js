@@ -323,6 +323,10 @@ const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("items
 // first on the day it came: Silver Surfer (Fortnite Insider, 29 August: with the next shop), the Dread Fate and Dread Omen set (the shop of
 // 4 September, Pro Game Guides) and Say So (DBLTAP, 5 September). Silver Surfer's surfboard and pickaxe were 800
 // each (Hypebeast, Dexerto); the other prices are their type and rarity's usual ones.
+// 14.10 (CL-14312695) adds the Boundless set, on 11 September 2020 (the day of Fortnite's own post on it), and Last Forever, on the 19th. DBLTAP
+// names 1,800 V-Bucks for a Boundless outfit on 12 September 2020, a shop of February 2021 (Millenium) 1,800 each. 🟡 The pickaxe's, the back
+// blings' and the bundle's prices and contents are a sale's of 2024 (Sportskeeda), none of 2020 was found. 🟡 An outfit comes with the emoticon its own
+// sticker starts with (its DefaultSelectedItem).
 const season14Firsts = {
   "2020-08-30": [["AthenaCharacter:cid_847_athena_commando_m_soy_2as3c", null, { tile: 21, backBling: "AthenaBackpack:bid_605_soy_y0dw7" }],
     ["AthenaGlider:glider_id_238_soy_rwo5d", 800, { tile: 21 }], ["AthenaPickaxe:pickaxe_id_462_soy_4cw52", 800, { tile: 21 }],
@@ -330,7 +334,22 @@ const season14Firsts = {
   "2020-09-04": [["AthenaCharacter:cid_848_athena_commando_f_darkninjapurple", null, { tile: 21, backBling: "AthenaBackpack:bid_602_darkninjapurple_female" }],
     ["AthenaCharacter:cid_849_athena_commando_m_darkeaglepurple", null, { tile: 21, backBling: "AthenaBackpack:bid_603_darkeaglepurple_male" }],
     ["AthenaPickaxe:pickaxe_id_451_darkeaglepurple", null, { tile: 21 }], ["AthenaPickaxe:pickaxe_id_452_darkninjapurple1h", null, { tile: 21 }]],
-  "2020-09-05": [["AthenaDance:eid_hotpink", null, { tile: 21 }]]
+  "2020-09-05": [["AthenaDance:eid_hotpink", null, { tile: 21 }]],
+  "2020-09-11": [["AthenaCharacter:cid_855_athena_commando_m_elastic", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_spider"] }],
+    ["AthenaCharacter:cid_856_athena_commando_m_elastic_b", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_dogandbones"] }],
+    ["AthenaCharacter:cid_857_athena_commando_m_elastic_c", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_molecule"] }],
+    ["AthenaCharacter:cid_858_athena_commando_m_elastic_d", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_ducky"] }],
+    ["AthenaCharacter:cid_859_athena_commando_m_elastic_e", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_fire"] }],
+    ["AthenaCharacter:cid_860_athena_commando_f_elastic", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_fly"] }],
+    ["AthenaCharacter:cid_861_athena_commando_f_elastic_b", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_greenskull"] }],
+    ["AthenaCharacter:cid_862_athena_commando_f_elastic_c", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_flask"] }],
+    ["AthenaCharacter:cid_863_athena_commando_f_elastic_d", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_ducky"] }],
+    ["AthenaCharacter:cid_864_athena_commando_f_elastic_e", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_disguise"] }],
+    ["AthenaPickaxe:pickaxe_id_463_elastic1h", 1400, { bundle: "herogear" }],
+    ["AthenaPickaxe:pickaxe_id_463_elastic1h", 1200, { tile: 21 }],
+    ["AthenaBackpack:bid_609_elasticcape", 400, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_water"] }],
+    ["AthenaBackpack:bid_610_elastichologram", 400, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_cupcake"] }]],
+  "2020-09-19": [["AthenaDance:eid_twisteternity", 500, { tile: 21 }]]
 };
 const season14Days = Array.from({ length: 97 }, (_, index) => {
   const day = seasonHistories[13].days[index % seasonHistories[13].days.length];

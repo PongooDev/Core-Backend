@@ -219,6 +219,7 @@ const panelTexts = {
   core_starter_br_s13: "Like a stinger, her fashion sense is always on point.",
   core_bundle_br_summerlegends: "Grab your tropical drink, apply suntan lotion and sport your favorite sunnies because it's time to chill with the Summer Legends!",
   core_bundle_br_derbydynamo: "Roll through the competition with the Derby Dynamo Challenge pack.",
+  core_bundle_br_corruptedlegends: "What is your chaotic alignment? How will you balance the scales?",
   core_bundle_br_bassassin: "As a Bassassin, it pays to be cold-blooded.",
   core_bundle_br_frozenlegends: "Stay frosty this season with the Frozen Legends pack!",
   core_bundle_br_fallenloveranger: "Take on the challenges issued by the Fallen Love Ranger and earn up to 2,000 V-Bucks! ",

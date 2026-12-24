@@ -16,6 +16,8 @@ import { challengeWeekCount, configureChallenges } from "../src/profiles/challen
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { extraPackBuilds, findRealMoneyOffer } from "../src/store/currency.js";
+import { itemShopOffers } from "../src/store/itemshop.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
@@ -119,4 +121,23 @@ test("14.10 adds eight punch cards and thirteen feats", () => {
   assert.deepEqual(now.bundles.filter((id) => /_punchcard_/.test(id) && !before.bundles.includes(id)).map((id) => id.replace("questbundle_s14_punchcard_", "")).sort(),
     ["damage_hightowerhoneydew", "damage_hightowerplum", "damage_hightowertapas", "damage_hightowertomato", "damage_hightowerwasabi", "elim_hardy", "hit_hightowersquash", "hit_hightowervertigo"]);
   assert.deepEqual([before.feats.length, now.feats.length], [0, 3]);
+});
+
+test("14.10's shop has the Boundless set from 11 September and Last Forever on the 19th", () => inBuild(v1410, () => {
+  const config = { mode: "original", seasonStarts: { 14: "2020-08-27" } };
+  const featured = (date) => itemShopOffers(new Date(`${date}T12:00:00Z`), config).BRWeeklyStorefront;
+  const set = featured("2020-09-11").slice(0, 14);
+  assert.deepEqual(set.map(({ price }) => price), [...Array(10).fill(1800), 1400, 1200, 400, 400]);
+  assert.deepEqual(set.slice(0, 2).map(({ title }) => title), ["Hunter", "Hypersonic"]);
+  assert.ok(set[0].itemGrants.some(({ templateId }) => templateId === "AthenaDance:emoji_s14_elastic_spider"));
+  assert.deepEqual([set[10].title, set[10].itemGrants.length], ["Hero Gear Bundle", 5]);
+  assert.deepEqual(featured("2020-09-19").slice(0, 1).map(({ title, price }) => [title, price]), [["Last Forever", 500]]);
+  assert.ok(!inBuild(v1400, () => featured("2020-09-11")).some(({ title }) => title === "Hunter"), "14.00 has no such items");
+}));
+
+test("the Corrupted Legends Pack sells on 14.10 from 22 September", () => {
+  const pack = findRealMoneyOffer("core_bundle_br_corruptedlegends");
+  assert.deepEqual(extraPackBuilds(pack, [v1400, v1410]), [v1410]);
+  assert.equal(pack.cosmetics.length, 6);
+  assert.equal(new Date(pack.sold[0].from).toISOString().slice(0, 10), "2020-09-22");
 });
