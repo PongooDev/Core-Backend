@@ -2479,7 +2479,9 @@ export const isHeldLtm = (id, build) => {
   return Boolean(ltm?.playlistName) && heldOf(ltm.playlistName, build)?.ltm === ltm;
 };
 // The build's own teams of such a playlist, by the build's PlaylistId, or null (matchmaking/service.js teamsOfPlaylist).
-export const heldPlaylistTeams = (playlistId, build) => heldOfId(playlistId, build)?.teams ?? null;
+// Not for an id that is one of the build's own LTMs' too: 14.00's Playlist_Rumble_Op is 280, as its Team Rumble is.
+export const heldPlaylistTeams = (playlistId, build) =>
+  (ltms.some((ltm) => ltm.playlistId === Number(playlistId) && inRange(ltm.builds, build)) ? null : heldOfId(playlistId, build)?.teams ?? null);
 // The build's own LTM's teams by its playlist id, where the entry gives its asset's (playlistTeams: 11.31's Winterfest Arsenal is 16
 // players, not Season X's 20), or null. Not a creator's island (they share id 35) nor a party-only mode.
 export const ownPlaylistTeams = (playlistId, build) => ltmTeamsOn(ltms.find((ltm) => ltm.playlistId === Number(playlistId) && ltm.playlistTeams

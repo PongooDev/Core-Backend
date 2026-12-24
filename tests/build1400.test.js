@@ -47,7 +47,8 @@ test("Season 4's replay is its own 97 days, from 27 August to 1 December 2020", 
 });
 
 test("14.00 has 13.40's playlists; its modes are on, 13.40's summer ones aren't", () => {
-  assert.deepEqual(buildPlaylists[v1400], buildPlaylists[v1340]);
+  for (const [name, row] of Object.entries(buildPlaylists[v1340])) assert.deepEqual(buildPlaylists[v1400][name], row, name);
+  assert.deepEqual(buildPlaylists[v1400].Playlist_Wax_Solo, [1002, 72, 1, 1]);
   const settings = { matchmakingModes: {} };
   for (const id of ["teamRumbleSeason14", "creative", "partyRoyale"]) assert.equal(ltmOn(id, v1400, settings), true, id);
   const lastBuildOf = (id) => ltms.find((entry) => entry.id === id).builds[1];
