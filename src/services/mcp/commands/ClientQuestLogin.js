@@ -19,6 +19,7 @@ import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
 import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
 import { settleVentures } from "../../../profiles/ventures.js";
 import { giveMissedBackBlings } from "../../../store/refunds.js";
+import { giveMfaReward } from "./ClaimMfaEnabled.js";
 import { eventFlagsNotification } from "./RequestEventFlags.js";
 
 // The client may send this several times a session and logs out after 5 failed retries, so it must always succeed.
@@ -45,13 +46,14 @@ import { eventFlagsNotification } from "./RequestEventFlags.js";
 // Transformation, Research and the quests it put ahead of where a player was.
 //
 // On athena (1.8's Battle Royale quest log), its daily challenges (profiles/athena.js) and the back blings of outfits bought
-// without them (store/refunds.js giveMissedBackBlings), with the event flags all the same in case that quest manager is the
-// one asking.
+// without them (store/refunds.js giveMissedBackBlings) and the 2FA emote (ClaimMfaEnabled.js giveMfaReward), with the event flags all
+// the same in case that quest manager is the one asking.
 export function clientQuestLogin({ session, notifications, profileId }) {
   if (profileId === "athena") {
     athenaQuestLogin(session);
     giveMissedBackBlings(session);
     giveCuddleHearts(session);
+    giveMfaReward(session);
   } else {
     startEventRuns(session);
     removeEndedEventQuests(session);
