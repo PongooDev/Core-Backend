@@ -27,11 +27,13 @@ import { worldInfo } from "../src/world/theaters.js";
 // Fortnite 14.00 (CL-14211474, Update v14.00, 27 August 2020), Chapter 2 Season 4.
 const v1400 = "14211474";
 const v1340 = "14113327";
+// 14.10, the season's last build Core has: what 14.00 serves goes on to it.
+const v1410 = "14312695";
 
 test("14.00 is the first build of Chapter 2 Season 4", () => {
   assert.equal(versionOf(v1400), "14.00");
   assert.equal(new Date(releasedOn(v1400)).toISOString().slice(0, 10), "2020-08-27");
-  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00)");
+  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.10)");
   assert.deepEqual([arenaSeasonOf(v1340), arenaSeasonOf(v1400)], [13, 14]);
 });
 
@@ -48,7 +50,7 @@ test("14.00 has 13.40's playlists; its modes are on, 13.40's summer ones aren't"
   const settings = { matchmakingModes: {} };
   for (const id of ["teamRumbleSeason14", "creative", "partyRoyale"]) assert.equal(ltmOn(id, v1400, settings), true, id);
   const lastBuildOf = (id) => ltms.find((entry) => entry.id === id).builds[1];
-  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), Number(v1400), id);
+  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), Number(v1410), id);
   for (const id of ["teamRumbleSeason13", "tournamentS13Solo", "arsenalSummerSplash", "blitzSummerSplash"]) assert.equal(lastBuildOf(id), Number(v1340), id);
   assert.equal(ltmOn("teamRumbleSeason14", v1340, { matchmakingModes: { teamRumbleSeason14: true } }), false);
   assert.equal(playlistTeamsOf(`${v1400}:0:NA:280`, v1400)?.maxTeamSize, 20);
@@ -89,7 +91,7 @@ test("14.00's Save the World goes on with the summer's Hit the Road, Yarrr's Ret
     if (llama) assert.deepEqual([llama.templateId, llama.price, llama.currencySubType], ["CardPack:cardpack_event_persistent_fortnitemares", 500, "AccountResource:eventcurrency_candy"]);
   }
   assert.ok(!inBuild(v1340, () => activeEventFlags(v1340)).includes("EventFlag.Starlight"));
-  for (const id of ["ventures", "hitTheRoad2020", "yarrrsReturn", "dungeonsAutumn2020"]) assert.equal(eventCard(id).ranges.at(-1)[1], Number(v1400), id);
+  for (const id of ["ventures", "hitTheRoad2020", "yarrrsReturn", "dungeonsAutumn2020"]) assert.equal(eventCard(id).ranges.at(-1)[1], Number(v1410), id);
 });
 
 test("14.00's Fortnitemares Llama always has a Fortnitemares weapon or hero, Epic or better, and a survivor", () => inBuild(v1400, () => {

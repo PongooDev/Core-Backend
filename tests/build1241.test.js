@@ -58,7 +58,7 @@ test("12.41 carries 12.40's lobbies, Blockbuster, playlists and the Chapter 2 in
     assert.ok(inRange(ltm(id).builds, v1241), id);
   }
   for (const card of ["season11Lobby", "season12", "deadpoolYacht1230", "dungeons2020", "blockbuster2020", "spyGames1221"]) {
-    assert.equal(eventCard(card).ranges.at(-1)[1], ({ season11Lobby: 14211474, dungeons2020: 13649278, blockbuster2020: 13649278 })[card] ?? 13498980, card,
+    assert.equal(eventCard(card).ranges.at(-1)[1], ({ season11Lobby: 14312695, dungeons2020: 13649278, blockbuster2020: 13649278 })[card] ?? 13498980, card,
       "12.50 to 12.61 carry them on (the lobby to 14.00, Save the World's two events to 13.00)");
   }
 });

@@ -1,0 +1,71 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { hasLtm, ltmOn, ltmTeamsOn, ltms, ownPlaylistTeams, playlistNameOfId, sharedIdLtmOf } from "../src/events/ltms.js";
+import { livingWorldRows } from "../src/events/livingworld.js";
+import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
+import { arenaSeasonOf } from "../src/tournaments/arena.js";
+
+// Fortnite 14.10 (CL-14312695, Update v14.10, 10 September 2020), Chapter 2 Season 4.
+const v1410 = "14312695";
+const v1400 = "14211474";
+const ltm = (id) => ltms.find((entry) => entry.id === id);
+
+test("14.10 is a build of Chapter 2 Season 4", () => {
+  assert.equal(versionOf(v1410), "14.10");
+  assert.equal(new Date(releasedOn(v1410)).toISOString().slice(0, 10), "2020-09-10");
+  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.10)");
+  assert.equal(arenaSeasonOf(v1410), 14);
+});
+
+test("14.10 has 14.00's playlists, and Marvel Knockout in Duos and Trios is on", () => {
+  // 14.10's paks no longer have Air Royale's Duos.
+  const { Playlist_Goose_Duos: gone, ...kept } = buildPlaylists[v1400];
+  assert.deepEqual(buildPlaylists[v1410], kept);
+  const settings = { matchmakingModes: {} };
+  for (const id of ["marvelKnockoutDuos", "marvelKnockoutTrios", "teamRumbleSeason14", "creative", "partyRoyale"]) assert.equal(ltmOn(id, v1410, settings), true, id);
+  for (const id of ["marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12"]) {
+    assert.equal(ltmOn(id, v1410, settings), false, id);
+    assert.equal(ltmOn(id, v1410, { matchmakingModes: { [id]: true } }), true, id);
+  }
+  // Any mode a host turns on is offered to every build (events/ltms.js heldLtmOn): only 14.10 has these.
+  for (const id of ["marvelKnockoutDuos", "marvelStandoff"]) assert.deepEqual([hasLtm(id, v1410), hasLtm(id, v1400)], [true, false], id);
+});
+
+// The names a server starts them by, their PlaylistName and not the asset's (Playlist_Cobalt_HighTower_Trios).
+test("the Marvel modes' playlists have 14.10's names, ids and teams, and Epic's tiles", () => {
+  const seen = Object.fromEntries(["marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12"].map((id) => {
+    const { playlistName, playlistId, playlistTeams } = ltm(id);
+    assert.match(epicPlaylistImageOf(playlistName, v1410), /Marvel/, id);
+    assert.equal(epicPlaylistImageOf(playlistName, v1400), null, id);
+    return [id, [playlistName, playlistId, playlistTeams.maxTeamCount, playlistTeams.maxTeamSize]];
+  }));
+  assert.deepEqual(seen, {
+    marvelKnockoutDuos: ["Playlist_Cobalt_HT_Duos", 1710, 16, 2],
+    marvelKnockoutTrios: ["Playlist_Cobalt_HT_Trios", 1709, 16, 3],
+    marvelKnockoutSquads: ["Playlist_Cobalt_HT_Squads", 1711, 16, 4],
+    marvelStandoff: ["Playlist_Hightower", 280, 2, 16],
+    marvelStandoff12: ["Playlist_Hightower_12", 281, 2, 12]
+  });
+});
+
+test("Marvel Standoff has Team Rumble's id and is told from it by name", () => {
+  assert.equal(sharedIdLtmOf("playlist_hightower")?.id, "marvelStandoff");
+  for (const name of ["Playlist_Respawn_24", "Playlist_Hightower_12", "280", undefined]) assert.equal(sharedIdLtmOf(name), null, String(name));
+  assert.equal(playlistNameOfId("playlist_hightower"), "playlist_hightower");
+  assert.equal(playlistNameOfId(280)?.toLowerCase(), "playlist_respawn_24");
+});
+
+test("Team Rumble has two teams of twenty on 14.00 and of sixteen on 14.10", () => {
+  const rumble = ltm("teamRumbleSeason14");
+  assert.deepEqual([v1400, v1410].map((build) => ltmTeamsOn(rumble, build).maxTeamSize), [20, 16]);
+  assert.deepEqual([v1400, v1410].map((build) => ownPlaylistTeams(280, build).maxTeamSize), [20, 16]);
+});
+
+test("14.10 keeps the Loot Sharks' row and names the Marvel landmarks, placeholders in its paks too", () => {
+  assert.deepEqual(livingWorldRows(v1410), livingWorldRows(v1400));
+  assert.equal(textHotfixSection(v1410), textHotfixSection(v1400));
+  for (const name of ["Trask Transport Truck", "Ant Manor", "Panther's Prowl", "The Collection"]) assert.ok(textHotfixSection(v1410).includes(name), name);
+});

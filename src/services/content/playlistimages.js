@@ -649,6 +649,17 @@ const epicPlaylistImagesFrom1400 = {
   Playlist_DefaultSquad: season14LaunchTile("Squad", "9cfc1972cbb39b37619024cb48a9a7d807a0338f"),
   Playlist_Trios: season14LaunchTile("Trios", "b9ce6f8e7493074c148d9df2cda134a6a176afe0")
 };
+// 14.10 (CL-14312695): the Marvel modes' and Team Rumble's tiles of a copy of Epic's page of 16 October 2020, in a public repository. Fetched from Epic's
+// CDN 2026-12-24 (200, image/jpeg, 1024x512), each kept under its SHA-1. 🟡 The page has no Knockout in Squads: it takes the Duos' tile.
+const playlistImages1410Build = 14312695;
+const epicPlaylistImagesFrom1410 = {
+  Playlist_Cobalt_HT_Duos: `${tiles}/14BR_MarvelKnockout_Mystique_LTM_Tile-1024x512-faf584441186ee0e99949230239c7c34cc0a6191.jpg`,
+  Playlist_Cobalt_HT_Trios: `${tiles}/14BR_MarvelKnockout_Wolverine_LTM_Tile-1024x512-ba3236ef5aa581260814231fe2275b89b8ee3972.jpg`,
+  Playlist_Cobalt_HT_Squads: `${tiles}/14BR_MarvelKnockout_Mystique_LTM_Tile-1024x512-faf584441186ee0e99949230239c7c34cc0a6191.jpg`,
+  Playlist_Hightower: `${tiles}/Marvel_Standoff-1024x512-b2620c9d3282d8f817c5b0960683619a0fa6ac70.jpg`,
+  Playlist_Hightower_12: `${tiles}/Marvel_Standoff-1024x512-b2620c9d3282d8f817c5b0960683619a0fa6ac70.jpg`,
+  Playlist_Respawn_24: `${tiles}/Team_Rumble-1024x512-da2554c164f5c860d4e5740d60f23d06ebb52bf7.jpg`
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -656,7 +667,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1400Build ? epicPlaylistImagesFrom1400[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1410Build ? epicPlaylistImagesFrom1410[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1400Build ? epicPlaylistImagesFrom1400[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1340Build ? epicPlaylistImagesFrom1340[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1330Build ? epicPlaylistImagesFrom1330[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1320Build ? epicPlaylistImagesFrom1320[playlistName] : undefined)

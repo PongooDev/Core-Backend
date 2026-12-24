@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { heldPlaylistTeams, iceStormMatchBucket, ownPlaylistTeams, ltmOfBucketPlaylist, ltms, playlistIdOfName } from "../events/ltms.js";
+import { heldPlaylistTeams, iceStormMatchBucket, ltmOfBucketPlaylist, ltms, ltmTeamsOn, ownPlaylistTeams, playlistIdOfName, sharedIdLtmOf } from "../events/ltms.js";
 import { shootingTestPlaylist, shootingTestTeams } from "../events/shootingtest.js";
 import { log } from "../log.js";
 import { inIpRanges } from "../network.js";
@@ -593,7 +593,7 @@ export const playlistTeamsOf = (bucketId, build = null) => {
 function ownTeamsOf({ playlistName }, build) {
   if (!playlistName) return null;
   const ltm = ltmOfBucketPlaylist({ playlistName }, build ?? undefined);
-  return ltm?.playlistTeams && ltm.playlistName.toLowerCase() === String(playlistName).toLowerCase() ? ltm.playlistTeams : null;
+  return ltm?.playlistTeams && ltm.playlistName.toLowerCase() === String(playlistName).toLowerCase() ? ltmTeamsOn(ltm, build) : null;
 }
 
 // The same by playlist id: what the match results' V-Bucks read a limited-time playlist's mode from (CoreV2 #294).
@@ -834,7 +834,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // (they register again once it ends), until their session goes.
   const hosts = new Map();
   // Season 8's Arena (#420) shares the Pop-Up Cups' ids (58074, 58075) and keeps their limits.
-  const modeByPlaylist = { 2: "solo", 10: "duo", 9: "squad", ...Object.fromEntries(ltms.filter((ltm) => !ltm.arena).map(({ playlistId, id }) => [playlistId, id])) };
+  const modeByPlaylist = { 2: "solo", 10: "duo", 9: "squad", ...Object.fromEntries(ltms.filter((ltm) => !ltm.arena && !ltm.sharesId).map(({ playlistId, id }) => [playlistId, id])) };
+  const limitedModeOf = ({ playlistId, playlistName }) => sharedIdLtmOf(playlistName)?.id ?? modeByPlaylist[playlistId];
   // The game's own warmup length by the build (the bucket's netcl) of the servers that reported one: the most time left
   // a warmup report gave while the panel left the length to the game (#160).
   const gameWarmups = new Map();
@@ -879,14 +880,14 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const session = sessions.get(sessionId);
       if (!session || Date.now() - Date.parse(session.lastUpdated) > rejoinSilenceMs) continue;
       const bucket = parseBucket(match.bucketId);
-      if (members.includes(regionOf(bucket.region)) && modeByPlaylist[bucket.playlistId] === mode) {
+      if (members.includes(regionOf(bucket.region)) && limitedModeOf(bucket) === mode) {
         count++;
       }
     }
     for (const server of servers) {
       if (server.forming) {
         const bucket = parseBucket(server.forming.bucketId);
-        if (members.includes(regionOf(bucket.region || server.region)) && modeByPlaylist[bucket.playlistId] === mode) {
+        if (members.includes(regionOf(bucket.region || server.region)) && limitedModeOf(bucket) === mode) {
           count++;
         }
       }
@@ -896,10 +897,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
 
   // The admin panel's server limits: a match of the region's needs room under its region's limit and, for NAE and NAW,
   // under North America's (NA's) too (#123).
-  function allowsServerAssignment(region, playlistId) {
+  function allowsServerAssignment(region, bucket) {
     const limits = typeof serverLimits === "function" ? serverLimits() : serverLimits;
     if (!limits) return true;
-    const mode = modeByPlaylist[playlistId];
+    const mode = limitedModeOf(bucket);
     if (!mode) return true;
     const canRegion = regionOf(region) || "NA";
     return [canRegion, regionGroup(canRegion)].filter(Boolean).every((code) => {
@@ -1158,7 +1159,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       // MatchmakingRegionId from it, 1.7.2 0x6D78E0), and its region's players join it.
       const matchBucket = server.regionField ? withRegion(bucketId, server.regionField) : bucketId;
       const bucket = parseBucket(matchBucket, party.ticket.build);
-      if (!allowsServerAssignment(server.regionField || bucket.region, bucket.playlistId)) continue;
+      if (!allowsServerAssignment(server.regionField || bucket.region, bucket)) continue;
       server.forming = { matchId: newId(), bucketId: matchBucket, customKey: party.customKey, customScope: customScopeOf(party.ticket), parties: [party], players: party.size, started: Date.now(),
         gatherMs: partyOnly ? 0 : gatherOf(), partyOnly };
       say(`Match ${server.forming.matchId} forms on session ${server.sessionId} for bucket ${matchBucket}` +

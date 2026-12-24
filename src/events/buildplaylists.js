@@ -368,3 +368,5 @@ export const buildPlaylists = {
 };
 // 14.00 (CL-14211474): its playlist dump has each of 13.40's with the same id and sizes.
 buildPlaylists[14211474] = buildPlaylists[14113327];
+// 14.10 (CL-14312695): 14.00's with the same ids and sizes but Playlist_Goose_Duos, gone (both builds' Playlist_* assets compared). Its new ones are in ltms.js.
+buildPlaylists[14312695] = Object.fromEntries(Object.entries(buildPlaylists[14211474]).filter(([name]) => name !== "Playlist_Goose_Duos"));

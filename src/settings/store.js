@@ -136,6 +136,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "tankBattleSeason13Solo", "tankBattleSeason13Duos", "tankBattleSeason13Squads", "fishingFrenzySolo",
   "ragsToRichesSolo", "ragsToRichesDuos", "ragsToRichesSquads",
   "joyRideSolo", "joyRideDuos12", "joyRideDuos14", "joyRideTrios",
+  // 14.10's (CL-14312695) Marvel modes.
+  "marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).
@@ -204,6 +206,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "operationPayload", "partyRoyale",
   // 12.60's Operation: Infiltration, the same.
   "operationInfiltration",
+  // 14.10's Marvel Knockout, the update's mode.
+  "marvelKnockoutDuos", "marvelKnockoutTrios",
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
   "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
 export const matchmakingModesRevision = 1;

@@ -1998,10 +1998,11 @@ function sourceMatches(sourceTags, reported, squadFriends) {
 // (UFortQuestManager::UpdateStatsForSingleMatchQuests, 3.0 0xED1EC0, before its progress is saved). The gameserver holds
 // theirs back the same way (CoreV2), and those counted from the match results here count only a match that reaches the
 // objective's count.
-export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null, maxTeamSize = null, contextTags = null, sourceTags = null }) {
+export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null, maxTeamSize = null, contextTags = null, sourceTags = null,
+  playlistTag = null }) {
   const context = contextTagsOf(contextTags);
   const reported = contextTagsOf(sourceTags);
-  const tag = context.length ? null : playlistTagOf(playlistId);
+  const tag = context.length ? null : playlistTag?.toLowerCase() ?? playlistTagOf(playlistId);
   const inContext = (row) => (context.length ? contextMatches(row.contextTags, context) : tagMatches(row.contextTags, tag));
   for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
     for (const objective of quest.objectives) {

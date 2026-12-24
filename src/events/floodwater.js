@@ -31,8 +31,8 @@ export const lastFloodWaterBuild = 13884634;
 export const drainedBuild = 14113327;
 // 14.00 (CL-14211474) has no Apollo_WaterSetup any more: its island is always drained. Three of its places still hold only during WL0 (their
 // AFortPoiVolume::EventsEnabledDuring in Apollo_LocationVolumes: Big Rig, Crashed Cargo and a hatch), so without it a visit there doesn't
-// count and the map has neither their fog nor their name.
-export const lastDrainedBuild = 14211474;
+// count and the map has neither their fog nor their name. 14.10 (CL-14312695) is the same.
+export const lastDrainedBuild = 14312695;
 
 // WL7 at a time no window covers: from the last level's end to the next one's start.
 function highestWater(windows, at) {

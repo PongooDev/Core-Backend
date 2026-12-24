@@ -9,7 +9,7 @@ import { currentBuild, inBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
-import { resultRulesOf, takesDefaultsPlace } from "../../events/ltms.js";
+import { ltmTeamsOn, resultRulesOf, sharedIdLtmOf, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, matchBuildOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
@@ -243,6 +243,11 @@ export function battleRoyaleRoutes(context) {
   const auth = requireAuth(tokens);
 
   const playlistOf = (body) => Number(body?.playlistId ?? 0);
+  // The mode of a player's match where two modes have the id (events/ltms.js sharedIdLtmOf), by the PlaylistName a report gives or, as CoreV2's
+  // results give none, the match's own. Its stats are kept under that name, not the id.
+  const sharedModeOf = (body, accountId) => sharedIdLtmOf(typeof body?.playlistName === "string" ? body.playlistName
+    : context.matchmaker?.matchPlaylistNameOf?.(accountId));
+  const statsPlaylistOf = (shared, playlistId) => shared?.playlistName.toLowerCase() ?? playlistId;
   function recordable(req, accountId) {
     if (typeof accountId !== "string" || !accounts.get(accountId)) return false;
     return isDedicatedServerToken(req.session)
@@ -263,7 +268,7 @@ export function battleRoyaleRoutes(context) {
     const accountIds = Array.isArray(req.body?.accountIds) ? req.body.accountIds : [];
     const winners = Number.isInteger(playlistId) && playlistId > 0 ? accountIds.filter((accountId) => recordable(req, accountId)) : [];
     // A 1.7.2 win also unlocks 1.8's umbrellas, the next time the player's athena profile loads (profiles/athena.js).
-    for (const accountId of winners) stats.recordWin(accountId, playlistId, new Date(), seasonNumber());
+    for (const accountId of winners) stats.recordWin(accountId, statsPlaylistOf(sharedModeOf(req.body, accountId), playlistId), new Date(), seasonNumber());
     log("Battle Royale", `Win recorded in playlist ${playlistId} for ${winners.join(", ") || "nobody"}`
       + (winners.length < accountIds.length ? ` (${accountIds.length - winners.length} not on a session of this server)` : ""));
     res.status(204).end();
@@ -414,7 +419,10 @@ export function battleRoyaleRoutes(context) {
       // too, against the match's MMR, their leader's), the tutorial's and Playground's excepted (above).
       const rating = stats.mmr(result.accountId);
       const matchMmr = context.matchmaker?.matchMmrOf?.(result.accountId) ?? null;
-      const teams = fieldTeams(place, teamsOfPlaylist(playlistId, build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId));
+      const shared = sharedModeOf(req.body, result.accountId);
+      const statsPlaylist = statsPlaylistOf(shared, playlistId);
+      const teamsOn = (on) => ltmTeamsOn(shared, on) ?? teamsOfPlaylist(playlistId, on);
+      const teams = fieldTeams(place, teamsOn(build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId));
       const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
       log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`
         + ` the match's MMR ${matchMmr ?? "unknown"})`);
@@ -468,7 +476,7 @@ export function battleRoyaleRoutes(context) {
         log("Battle Royale", `${result.accountId}'s match was ${customMatch ? `a custom match (key ${customKeyOf(sessions, result.accountId)})` : `in playlist ${playlistId}, which gives no rewards`}: no V-Bucks, XP or challenge progress`);
         const answer = session.hasProfile("athena") ? nothingGained(result.accountId) : null;
         // Its stats still count, as they did before the rewards.
-        stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
+        stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
         session.commit();
         const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
         if (told) answered.push(told);
@@ -483,8 +491,8 @@ export function battleRoyaleRoutes(context) {
         takeUpSeason(session);
         const before = progressOf(session);
         const squadFriends = squadFriendsOf(playlistId, results, result.accountId, place);
-        recordMatchProgress(session, playlistId, { place, kills: questKills, squadFriends,
-          side: sideOf(result), maxTeamSize: teamsOfPlaylist(playlistId, currentBuild())?.maxTeamSize ?? null, contextTags: req.body?.contextTags,
+        recordMatchProgress(session, playlistId, { playlistTag: shared?.playlistTag ?? null, place, kills: questKills, squadFriends,
+          side: sideOf(result), maxTeamSize: teamsOn(currentBuild())?.maxTeamSize ?? null, contextTags: req.body?.contextTags,
           sourceTags: result.sourceTags });
         const supercharged = superchargedXpOf(session);
         const { seasonXp, medalXp } = giveMatchXp(session, { matchEarnedXp, accolades, restedXp: accoladeXp === null ? null : count(result.restedXp, 10000000),
@@ -508,7 +516,7 @@ export function battleRoyaleRoutes(context) {
       // Saved after the profile's progress, so a win the profile is set up for the first time by this report doesn't
       // reach it as an earlier won season: that would grant its umbrellas while the profile loads, before awardVictory
       // can answer them as the end-of-match screen's FirstWin items (#373).
-      if (!rules.noStats) stats.recordResult(result.accountId, playlistId, { place, kills, secondsAlive, playersOutlived, score, win, season });
+      if (!rules.noStats) stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
       session.commit();
       const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
       if (told) answered.push(told);
