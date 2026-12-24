@@ -28,4 +28,7 @@ jobs:
 
       - run: npm ci
 
+      # test:ci stops a test after 14 minutes and names it with its file: three times the slowest one's time here (lootllamas, 263 s on
+      # 24 December 2026). --test-force-exit ends a test file's process when its tests are over. Without the two, a run hung until this
+      # job's 35 minutes were over, and its log didn't name the file (24 December 2026, after mmr.test.js's last result).
       - run: npm run test:ci
