@@ -131,15 +131,15 @@ test("#345: the Fortnitemares parts unlock on the files' days of the replay by d
   for (const build of [v620, v621]) {
     withConfig(replay, () => inBuild(build, () => {
       assert.deepEqual(eventDaySchedules(), ["schedule_fortnitemares"], build);
-      const plan = eventPlan("schedule_fortnitemares", at("2018-10-26T12:00:00Z"), {});
+      const plan = eventPlan("schedule_fortnitemares", at("2018-10-25T12:00:00Z"), {});
       assert.equal(plan.mode, "original");
       assert.equal(plan.eventName, ltmFortnitemares);
       assert.deepEqual(plan.parts.map(({ part, bundle, unlocked, unlocksAt }) => [part, bundle, unlocked, unlocksAt]), [
         [1, "questbundle_fortnitemares_part1", true, null],
-        [2, "questbundle_fortnitemares_part2", false, "2018-10-29T00:00:00.000Z"],
-        [3, "questbundle_fortnitemares_part3", false, "2018-10-31T00:00:00.000Z"],
-        [4, "questbundle_fortnitemares_part4", false, "2018-11-02T00:00:00.000Z"]], build);
-      assert.deepEqual(eventPlan("schedule_fortnitemares", at("2018-10-31T00:00:00Z"), {}).parts.map(({ unlocked }) => unlocked), [true, true, true, false], build);
+        [2, "questbundle_fortnitemares_part2", false, "2018-10-26T00:00:00.000Z"],
+        [3, "questbundle_fortnitemares_part3", false, "2018-10-28T00:00:00.000Z"],
+        [4, "questbundle_fortnitemares_part4", false, "2018-10-30T00:00:00.000Z"]], build);
+      assert.deepEqual(eventPlan("schedule_fortnitemares", at("2018-10-28T00:00:00Z"), {}).parts.map(({ unlocked }) => unlocked), [true, true, true, false], build);
     }));
   }
   // A build without the schedule has no event challenges.

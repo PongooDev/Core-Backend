@@ -194,10 +194,10 @@ const isWeekly = (schedule) => schedule.bundles.some(bySeasonDays) && !schedule.
 // 0x575D120) or the time has passed. So the game counts the parts from the season's start, as the weeks, and a part
 // stays "Unlocking Soon" until the profile has it. The admin panel's event challenge settings (settings
 // eventChallengeUnlock.<schedule>):
-// - mode "original": each part on its day of the season's replay, the files' days (Schedule_Fortnitemares: 29 October,
-//   31 October and 2 November on Season 6's replay, whose day 1 is 27 September). With the weekly challenges on their
-//   original dates the calendar's seasonBegin is the replay's day 1 too, so the tab counts down to those days. 🟡 The
-//   Fortnite Wiki's Fortnitemares 2018 Challenges dates Parts 2 to 4 on 27, 29 and 31 October; the days are the files'.
+// - mode "original": each part on its day of the season's replay, the files' days (Schedule_Fortnitemares: 26, 28 and
+//   30 October on Season 6's replay, whose days count from 24 September). With the weekly challenges on their
+//   original dates the calendar's seasonBegin is the day those count from too (weekClock), so the tab counts down to those
+//   days. Parts 2 to 4 came out on 26, 28 and 30 October (Fortnite Insider, Dexerto).
 //   With the weeks on another mode the calendar's seasonBegin moves (weekPlan), so the tab's countdown to a part doesn't
 //   match its day and can read "Unlocking Soon" early;
 // - mode "manual": the first manualParts parts, now (the ones given with the schedule always); "Unlock all parts now" is
@@ -232,7 +232,7 @@ export function eventPlan(scheduleId, now = new Date(), settingsValue = settings
   const schedule = (athenaChallengeSchedules() ?? {})[id];
   const settings = eventChallengeUnlock(id, settingsValue);
   if (!schedule) return { schedule: id, eventName: null, ...settings, parts: [] };
-  const { days, epoch } = seasonClocked(schedule.eventName) ? seasonClockDays(now, settingsValue) : replayDays(now);
+  const { days, epoch } = seasonClocked(schedule.eventName) ? seasonClockDays(now, settingsValue) : weekClock(now);
   const parts = eventParts(schedule).map((entry, index) => {
     const dated = bySeasonDays(entry);
     const unlocked = !dated || (settings.mode === "manual" ? index < settings.manualParts : days >= entry.unlockValue);
@@ -246,11 +246,11 @@ export function eventPlan(scheduleId, now = new Date(), settingsValue = settings
 // the Deadpool weeks from the calendar's seasonBegin (12.10's UDonutChallengeScreen 0x4C29B30 lists DonutBundles up to
 // FloorToInt(days since SeasonBegin / 7), 0x1871190), and Epic's calendar ran the event from the season's first day. So its
 // DaysSinceEventStart bundles (eventPlan) and DaysFromEventStart quests (dayUnlocked) count the days since the seasonBegin
-// Core sends (weekPlan's begin), which the admin's weekly settings move. On the original dates that is the replay's day
-// (replayDays, at least the build's release day), as before. Core-Backend #566: 12.30 (CL-12624643) gives
+// Core sends (weekPlan's begin), which the admin's weekly settings move. On the original dates those are weekClock's
+// (the replay's day, at least the build's release day, and three more). Core-Backend #566: 12.30 (CL-12624643) gives
 // QuestBundle_S12_Donut_W7 by date (DaysSinceEventStart 42; 12.00 to 12.21: 46), its Quest_S12_Donut_W7_A at
 // DaysFromEventStart 46, and Quest_S12_Donut_W6_B only the hidden QuestBundle_S12_Donut_W7_Dummy; with the weeks unlocked
-// (manual) the Deadpool screen read "Week 7" while Week 7 waited for the replay's day 42, 2 days past 12.30's release day 40.
+// (manual) the Deadpool screen read "Week 7" while Week 7 waited for its day 42.
 const seasonClocked = (eventName) => [season12, lobbySeason12].some((flag) => flag.toLowerCase() === String(eventName ?? "").toLowerCase());
 function seasonClockDays(now, settingsValue = settingsProvider()) {
   const epoch = weekPlan(now, settingsValue).begin;
@@ -349,16 +349,23 @@ export const challengesAllUnlocked = (settingsValue = settingsProvider()) => {
 // changes: when seasonBegin next moves, for the calendar's cacheExpire.
 // Season 13's weeks count from 14 June 2020, three days before its first (17 June, the replay's day 1): Epic's weeks came on Thursdays,
 // Week 5 (32 days) on 16 July (Fortnite Insider), and Week 4 (25) was out on 9 July (Upcomer). On the original dates only the weeks and the seasonBegin the
-// client counts down to them from move; the season's own days (replayDays) stay. 🟡 Seasons 5 to 12 look alike and are left as they are.
+// client counts down to them from move; the season's own days (replayDays) stay.
 // Season 14's the same: AthenaSeason14's SeasonStartCalendarOffsetDays is 3, as AthenaSeason13's, so Week 2 (10 days) comes on Thursday 3 September.
-const weekClockLead = { 13: 3, 14: 3 };
+// Seasons 5 to 12 count from one to three days before their first too. Day numbers of theirs and the days the press has them on: 5's 8 on
+// 19 July 2018; 6's 17 on 11 October, and Fortnitemares' 32 on 26 October; 7's 9 on 13 December; 8's 9 on 7 March 2019; 9's 9 on 16 May;
+// 10's 9 on 8 August; 11's 3 on 17 October, 52 on 5 December and 87 on 9 January; 12's 10 on 27 February 2020
+// (AthenaSeason12's SeasonStartCalendarOffsetDays is 3 too, 14.00's paks). Seasons 3 and 4 count from their first day.
+const weekClockLead = { 5: 1, 6: 3, 7: 2, 8: 2, 9: 2, 10: 2, 11: 1, 12: 3, 13: 3, 14: 3 };
+function weekClock(now) {
+  const { days, epoch } = replayDays(now);
+  const lead = weekClockLead[athenaSeason()?.seasonNumber] ?? 0;
+  return { days: days + lead, epoch: new Date(Date.parse(epoch) - lead * dayMs).toISOString() };
+}
 export function weekPlan(now = new Date(), settingsValue = settingsProvider()) {
   const settings = challengeUnlock(settingsValue, now);
   const entries = weeklyEntries();
   const season = replayDays(now);
-  const lead = weekClockLead[athenaSeason()?.seasonNumber] ?? 0;
-  const days = season.days + lead;
-  const epoch = new Date(Date.parse(season.epoch) - lead * dayMs).toISOString();
+  const { days, epoch } = weekClock(now);
   const valueOf = (i) => (entries[i] && bySeasonDays(entries[i]) ? entries[i].unlockValue : 0);
   const start = Date.parse(`${settings.startDate}T${settings.startTime}:00Z`);
   const today = Math.floor(now.getTime() / dayMs) * dayMs;

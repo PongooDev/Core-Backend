@@ -302,7 +302,7 @@ test("12.30's Deadpool Week 7 comes by date (day 42), its quest on day 46; Week 
   });
 });
 
-test("12.30's Deadpool on the original dates: Week 7 waits for day 42 and its quest for day 46, then comes at the quest login", () => {
+test("12.30's Deadpool on the original dates: Week 7 is there from its release (day 43) and its quest from 3 April (day 46)", () => {
   withDeadpool((session) => {
     onReplay("2020-03-31T12:00:00Z", () => {
       for (let week = 1; week <= 6; week++) {
@@ -311,14 +311,13 @@ test("12.30's Deadpool on the original dates: Week 7 waits for day 42 and its qu
       }
       athenaQuestLogin(session);
       assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7_dummy"), "Week 6's last quest gives the dummy");
-      assert.equal(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7"), undefined, "day 40, 12.30's release");
+      assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7"), "past day 42");
     });
     onReplay("2020-04-02T12:00:00Z", () => {
       athenaQuestLogin(session);
-      assert.ok(athenaHeld(session, "ChallengeBundle:questbundle_s12_donut_w7"), "day 42");
       assert.equal(athenaQuestState(session, "quest_s12_donut_w7_a"), undefined, "its quest is day 46's");
     });
-    onReplay("2020-04-06T12:00:00Z", () => {
+    onReplay("2020-04-03T12:00:00Z", () => {
       athenaQuestLogin(session);
       assert.equal(athenaQuestState(session, "quest_s12_donut_w7_a"), "Active");
     });

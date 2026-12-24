@@ -9687,7 +9687,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const title = `${plan.category || plan.schedule} Challenges`;
       const modeLabels = { original: "Original days", manual: "Manual" };
       const help = {
-        original: `Each part unlocks on its day of ${seasonTitle(season)}'s replay, as the game files have it (the Fortnitemares Challenges' Parts 2, 3 and 4 32, 34 and 36 days into the season: 29 October, 31 October and 2 November on the replay). With the weekly challenges on their original dates the challenges tab counts down to these days; with the weeks on another mode its countdown is off and can read "Unlocking soon" early.`,
+        original: `Each part unlocks on its day of ${seasonTitle(season)}'s replay, as the game files have it (the Fortnitemares Challenges' Parts 2, 3 and 4 32, 34 and 36 days from 24 September: 26, 28 and 30 October on the replay). With the weekly challenges on their original dates the challenges tab counts down to these days; with the weeks on another mode its countdown is off and can read "Unlocking soon" early.`,
         manual: "The first parts you set are unlocked now; the others stay locked until you raise the number. The challenges tab shows a locked part as \"Unlocking soon\" or with a countdown from the season's start, which doesn't apply here."
       };
       const dateText = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });

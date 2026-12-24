@@ -179,8 +179,8 @@ test("the Fortnitemares Challenges: Schedule_Fortnitemares while LTM_Fortnitemar
       };
       assert.ok(Object.values(session.profile("athena").profile.items).some(({ templateId }) => templateId === "ChallengeBundleSchedule:schedule_fortnitemares"));
       assert.deepEqual(bundlesHeld(at("2018-10-25T12:00:00Z")), ["ChallengeBundle:questbundle_fortnitemares_part1"]);
-      assert.deepEqual(bundlesHeld(at("2018-10-30T12:00:00Z")), ["ChallengeBundle:questbundle_fortnitemares_part1", "ChallengeBundle:questbundle_fortnitemares_part2"]);
-      assert.equal(bundlesHeld(at("2018-11-03T12:00:00Z")).length, 4);
+      assert.deepEqual(bundlesHeld(at("2018-10-27T12:00:00Z")), ["ChallengeBundle:questbundle_fortnitemares_part1", "ChallengeBundle:questbundle_fortnitemares_part2"]);
+      assert.equal(bundlesHeld(at("2018-10-30T12:00:00Z")).length, 4);
     });
   });
   // 6.10 has no such schedule, and is given nothing of it.

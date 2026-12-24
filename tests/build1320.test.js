@@ -493,10 +493,10 @@ test("Season 13's weeks come on Epic's Thursdays, Week 2 on 25 June 2020, and no
       });
     }
     assert.equal(seasonHistoryStart(13), Date.UTC(2020, 5, 17));
-    // Season 12's weeks, on the same code, as they were.
+    // Season 12's count from three days before its first too.
     inBuild("11556442", () => {
       const { begin } = weekPlan(now, {});
-      assert.equal((now.getTime() - Date.parse(begin)) - (seasonMoment(now, null, 12).getTime() - seasonHistoryStart(12)), 0);
+      assert.equal((now.getTime() - Date.parse(begin)) - (seasonMoment(now, null, 12).getTime() - seasonHistoryStart(12)), 3 * day);
     });
     // The daily punch card's day starts at the same moment, whole days from the season's first.
     withStore((store) => inBuild(v1320, () => {

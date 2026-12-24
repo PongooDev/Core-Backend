@@ -289,6 +289,9 @@ test("12.00: a Manually bundle the bring-up's schedule gave without its quest is
   });
 });
 
+// The day the client counts from the calendar's seasonBegin; the Deadpool and Maya quests come by the same one (CoreV2 #1050).
+const clientSeasonDay = (now = new Date()) => Math.floor((now.getTime() - Date.parse(challengeSeasonBegin(now))) / 86400000);
+
 test("12.00's Deadpool challenges: Week 1 with the pass, each week's last quest gives the next week, its quest on its day", () => {
   withPass((session) => {
     assert.deepEqual(scheduleBundles(session, "season12_donut_schedule"), ["questbundle_s12_donut_w1"], "Weeks 2 to 9 are Manually (Week 7 at day 46)");
@@ -299,8 +302,7 @@ test("12.00's Deadpool challenges: Week 1 with the pass, each week's last quest 
     assert.ok(held(session, "AthenaDance:spid_201_donuta") === undefined, "Week 2's spray is Week 2's reward");
     assert.equal(held(session, "Token:athenabattlepass_donut_challenge_token")?.[1].quantity, 1);
     // Quest_S12_Donut_W2_A comes DaysFromEventStart 11 of EventFlag.Season12, on Season 12's replay.
-    const day = eventDaysOf(season12);
-    assert.ok(day === null || day >= 0);
+    const day = clientSeasonDay();
     athenaQuestLogin(session);
     assert.equal(questState(session, "quest_s12_donut_w2_a"), day >= 11 ? "Active" : undefined);
   });
@@ -333,7 +335,7 @@ test("12.10's Deadpool Week 2 comes with its quest: the event's days start at th
       finish(session, "quest_s12_donut_w2_b");
       assert.ok(held(session, "ChallengeBundle:questbundle_s12_donut_w3"), "Week 2's last quest gives Week 3");
       athenaQuestLogin(session);
-      assert.equal(questState(session, "quest_s12_donut_w3_a"), days >= 18 ? "Active" : undefined, "Week 3's quest on its day 18");
+      assert.equal(questState(session, "quest_s12_donut_w3_a"), clientSeasonDay() >= 18 ? "Active" : undefined, "Week 3's quest on its day 18");
     });
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
@@ -343,15 +345,14 @@ test("12.10's Deadpool Week 2 comes with its quest: the event's days start at th
 // CoreV2 #1050: 12.10's lobby kept the Deadpool "!". Its computer lists, and marks seen, the Donut weeks up to the days since
 // the calendar's seasonBegin over 7, and the bang stays while a held week isn't seen; on the replay's first week Week 2,
 // given with its quest by day 12, wasn't listed. Season 12's clock stands at least on the build's release day too.
-test("12.10's Season 12 clock: the calendar's seasonBegin and the weeks stand at least on the build's release day", () => {
+test("12.10's Season 12 clock: the calendar's seasonBegin and the weeks stand at least on the build's release day, three days on", () => {
   const now = new Date();
   const replayDays = inBuild(v1200, () => eventDaysOf(season12)) ?? 0;
   const days = (begin) => Math.floor((now.getTime() - Date.parse(begin)) / 86400000);
-  assert.equal(inBuild(v1200, () => days(challengeSeasonBegin(now))), replayDays, "12.00's is the replay's own");
+  assert.equal(inBuild(v1200, () => days(challengeSeasonBegin(now))), replayDays + 3, "12.00's counts from three days before the replay's first");
   inBuild("11883027", () => {
     const seasonDays = days(challengeSeasonBegin(now));
-    assert.equal(seasonDays, Math.max(replayDays, 12));
-    assert.equal(seasonDays, eventDaysOf(season12), "the client's season days are the ones the Deadpool quests come by");
+    assert.equal(seasonDays, Math.max(replayDays, 12) + 3);
     assert.ok(Math.floor(seasonDays / 7) >= 1, "the computer lists Week 2");
     const plan = weekPlan(now);
     assert.equal(plan.begin, challengeSeasonBegin(now));
@@ -406,7 +407,7 @@ test("12.00's Maya: her styles' quests by the day, accolade-counted; their keys 
     assert.equal(graph[1].attributes.reward_graph_purchased, true, "tier 1's purchase token");
     assert.equal(graph[1].attributes.reward_keys.length, 10);
     assert.equal(questState(session, "quest_s12_styles1_q01_accolade_ar"), "Active", "Paperdoll's first quest comes with it");
-    const day = eventDaysOf(season12);
+    const day = clientSeasonDay();
     assert.equal(questState(session, "quest_s12_styles1_q10_athenaoutlive"), day >= 54 ? "Active" : undefined);
     // "Earn Assault Rifle Specialist accolades" (accolade_assault_specialist, an Accolade row): the gameserver reports it.
     advanceAthenaObjectives(session, [{ statName: "quest_s12_styles1_q01_accolade_ar_obj", count: 5 }]);
