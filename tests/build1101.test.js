@@ -110,7 +110,7 @@ test("11.01's lobby and modes are 11.00's: the Season 11 lobby, the intro, Team 
 test("Save the World on 11.01: The Door to Darkness, eight quests to Willow, its missions in Hexsylvania", () => {
   withConfig({ mode: "auto" }, () => {
     inBuild(v1101, () => {
-      assert.deepEqual(eventQuests(), ["s11_landmark_quest_e1"]);
+      assert.deepEqual(eventQuests(), ["s11_intro_quest", "s11_landmark_quest_e1"]);
       assert.equal(eventQuestLine(season11Fortnitemares1).size, 8);
       const paid = { gold: 0, candy: 0 };
       let questId = "s11_landmark_quest_e1";
@@ -143,8 +143,9 @@ test("Save the World on 11.01: The Door to Darkness, eight quests to Willow, its
         }
       }
     });
+    inBuild("11556442", () => assert.ok(!eventQuests().includes("s11_intro_quest"), "Season 11's alone"));
     inBuild(v1100, () => {
-      assert.deepEqual(eventQuests(), []);
+      assert.deepEqual(eventQuests(), ["s11_intro_quest"], "We're Back!, for a Hero Recruitment Voucher");
       assert.equal(worldInfo(at("2026-12-03T12:00:00Z")).theaters.some(({ uniqueId }) => uniqueId === hexsylvaniaId), false);
     });
   });

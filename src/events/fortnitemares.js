@@ -10,7 +10,7 @@ import { birthday2019EventQuests } from "./birthday2019.js";
 import { birthday2020EventQuests } from "./birthday2020.js";
 import { hitTheRoadEventQuests } from "./hittheroad.js";
 import { hordeBashEventQuests } from "./hordebash.js";
-import { doorToDarknessEventQuests } from "./doortodarkness.js";
+import { doorToDarknessEventQuests, season11IntroQuests } from "./doortodarkness.js";
 import { dungeonsEventQuests } from "./dungeons.js";
 import { hexsylvania2019EventQuests } from "./hexsylvania2019.js";
 import { battleBreakersEventQuests } from "./mythicstormking.js";
@@ -78,7 +78,7 @@ export function eventQuests() {
     ...blockbusterEventQuests(), ...roadTripEventQuests(), ...birthdayEventQuests(), ...cramSessionEventQuests(), ...frostniteEventQuests(),
     ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests(),
     ...birthday2019EventQuests(), ...hitTheRoadEventQuests(), ...longRoadHomeEventQuests(), ...timelessEventQuests(),
-    ...doorToDarknessEventQuests(), ...hexsylvania2019EventQuests(), ...dungeonsEventQuests(), ...battleBreakersEventQuests(),
+    ...season11IntroQuests(), ...doorToDarknessEventQuests(), ...hexsylvania2019EventQuests(), ...dungeonsEventQuests(), ...battleBreakersEventQuests(),
     ...hollyJollyRansomEventQuests(), ...frostnite2019EventQuests(), ...misfitToysEventQuests(), ...yarrrsReturnEventQuests(),
     ...season12EventQuests(), ...birthday2020EventQuests(), ...hordeBashEventQuests()];
 }

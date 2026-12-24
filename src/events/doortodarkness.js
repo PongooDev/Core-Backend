@@ -1,4 +1,5 @@
 import { getQuest } from "../gamedata/quests.js";
+import { seasonOfBuild } from "../store/itemshop.js";
 import { doorToDarkness, isEventActive, season11Fortnitemares1 } from "./events.js";
 
 export { doorToDarkness, season11Fortnitemares1 };
@@ -16,6 +17,10 @@ export { doorToDarkness, season11Fortnitemares1 };
 export const doorToDarknessQuests = ["s11_landmark_quest_e1"];
 
 export const doorToDarknessEventQuests = () => (isEventActive(season11Fortnitemares1) ? doorToDarknessQuests.filter((questId) => getQuest(questId)) : []);
+
+// "We're Back!" (S11_Intro_Quest, new in 11.00's data): the first Storm Shield Defense done, for a Hero Recruitment Voucher. Nothing in
+// the data grants it, later builds keep it, and no note found names it: 🟡 given on Season 11's builds.
+export const season11IntroQuests = () => (seasonOfBuild() === 11 ? ["s11_intro_quest"].filter((questId) => getQuest(questId)) : []);
 
 // Chapter 2 Season 1's Save the World tickets are Candy (EventCurrency_Candy: the only ticket its quests pay), and its llama
 // the Wild West Llama (CardPack_Event_2019_Season11_WW): Update v11.00's "Wild West Llama: Revamped and available for a limited
