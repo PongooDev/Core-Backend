@@ -31,6 +31,7 @@ import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime
   zoneWars1040FlagsNow } from "../events/seasonx.js";
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
 import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
+import { grantMakeGoodCosmetics } from "../events/makegood2018.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
@@ -2483,6 +2484,10 @@ export function athenaQuestLogin(session) {
   settleHiddenBanners(session);
   settleQuestSchedules(session);
   settleUnpaidBattleStars(session);
+  // 2.4.0's Battle Stars and 3.5.1's Back Bling (events/makegood2018.js), into the season the profile plays.
+  if (athenaSeason() && profileSeason(session.profile("athena").profile) === athenaSeason().seasonNumber) {
+    grantMakeGoodCosmetics(session, { addStars: (stars) => addBookXp(session, stars, seasonFunctions), grantCosmetic });
+  }
   settleSeasonPromise(session, seasonFunctions);
   settleFreeBattlePassToken(session, seasonFunctions);
   settleDailyPunchCard(session);
