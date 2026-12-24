@@ -26,6 +26,7 @@ import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.j
 const v1330 = "13884634";
 const v1320 = "13777676";
 const v1340 = "14113327";
+const v1400 = "14211474";
 const season = JSON.parse(fs.readFileSync(new URL("../gamedata/ventures.json", import.meta.url), "utf8")).RoadTrip;
 const dennis = "hero:hid_ninja_040_dennis_sr_t01";
 const xp = "AccountResource:phoenixxp";
@@ -56,7 +57,7 @@ const unlock = (session) => {
   settleVentures(session, grant);
 };
 
-test("the Blasted Badlands theater is 13.30's alone: every zone with four solo missions' kinds and a group one, Seasonal XP and the Rage Meter", () => {
+test("the Blasted Badlands theater opens with 13.30: every zone with four solo missions' kinds and a group one, Seasonal XP and the Rage Meter", () => {
   inBuild(v1330, () => {
     assert.ok(activeEventFlags(v1330).includes(venturesFlag));
     const info = worldInfo(new Date());
@@ -83,7 +84,7 @@ test("the Blasted Badlands theater is 13.30's alone: every zone with four solo m
     assert.ok(!activeEventFlags(v1320).includes(venturesFlag));
     assert.ok(!worldInfo(new Date()).theaters.some(({ uniqueId }) => isVentures(uniqueId)));
   });
-  assert.deepEqual(eventCard("ventures").ranges, [[13884634, 14113327]]);
+  assert.deepEqual(eventCard("ventures").ranges, [[13884634, 14211474]]);
 });
 
 test("Stonewood's third Storm Shield Defense opens Ventures: the hidden tutorial and the first quest of each chain", () => withSession((session) => {
@@ -186,6 +187,25 @@ test("another season takes the last one's XP, power and backpack, and leaves the
   assert.ok(holds(session, "outpostquest_t1_l3"));
   assert.equal(session.profile("profile0").profile.coreVentureSeason, "RoadTrip");
 }));
+
+test("13.40 and 14.00 play the same season: going there and back, twice, keeps the XP, the power and the backpack", () => withSession((session) => {
+  const login = (build) => inBuild(build, () => clientQuestLogin({ session, notifications: [], profileId: "profile0" }));
+  const held = () => [amountOf(session, xp), amountOf(session, "Stat:fortitude_phoenix"), amountOf(session, "WorldItem:wooditemdata", venturesTheaterProfile),
+    session.profile("profile0").profile.coreVentureSeason];
+  login(v1340);
+  unlock(session);
+  grant(session, xp, season.levels[9].totalRequiredXp);
+  session.profile(venturesTheaterProfile).addItem("wood", { templateId: "WorldItem:wooditemdata", attributes: {}, quantity: 50 });
+  const before = held();
+  assert.ok(before[1] > 0);
+  assert.equal(before[3], "RoadTrip");
+  for (const build of [v1400, v1340, v1400, v1340]) {
+    login(build);
+    assert.deepEqual(held(), before, build);
+  }
+  inBuild(v1400, () => grant(session, xp, season.levels[10].totalRequiredXp - season.levels[9].totalRequiredXp));
+  assert.equal(session.notices.at(-1).level, 11, "14.00 goes on from there");
+}, v1340));
 
 test("a Supercharger takes a level 50 hero to 60 in five steps of two", () => withSession((session) => {
   const evolved = dennis.replace("_t01", "_t05");

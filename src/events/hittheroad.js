@@ -54,11 +54,13 @@ export const hitTheRoadWeeks = Array.from({ length: 10 }, (_, index) => ({
 // Hit the Road of 2020 (13.20, CL-13777676). Epic's Homebase Status Report of 30 June 2020: it "returns with weekly modifiers", one
 // for each driver's first week and two stacked in the second rotation (hitTheRoadModifiers below). The weeks are the reports' (30 June, 21 July): Quinn from 3 July, 8 PM ET, Crackshot from the 10th, Penny the
 // 17th, Cloaked Star the 24th, Quinn again the 31st, so a week each in 2019's order. 🟡 The ninth and tenth fall after Season 13's
-// replay (27 August). Not served before 3 July on the replay.
+// replay (27 August), on 14.00, whose own replay starts on that day in the eighth: Epic's report of 18 August has Cloaked Star's second
+// run from 21 August and Quinn's third from the 28th. 🟡 No source gives its last day. Not served before 3 July on the replay.
 export const hitTheRoad2020Build = 13777676;
 export const hitTheRoadWeeks2020 = Array.from({ length: 10 }, (_, index) => ({
   phase: index + 1, flag: hitTheRoadPhase(index + 1), from: Date.UTC(2020, 6, 4 + 7 * index) }));
 const isRun2020 = (changelist) => Number(changelist) >= hitTheRoad2020Build;
+const season14Build = 14211474;
 
 // Whether the requesting build runs 2019's Hit the Road (its llama, Event Store and storm alerts weren't 2020's).
 export const hitTheRoad2019Active = () => !isRun2020(currentBuild()) && isEventActive(hitTheRoadFlag);
@@ -87,9 +89,9 @@ export function hitTheRoadModifiers(now = new Date()) {
   return modifiersByPhase[hitTheRoadWeekNow(now).phase - 1].map((name) => `GameplayModifier:${name}`).filter((templateId) => getItem(templateId));
 }
 
-// The week the season's replay (Season X's, on 13.20 Season 13's) stands in now, the first before it starts. Reading the clock never
+// The week the season's replay (Season X's, on 13.20 Season 13's, on 14.00 Season 14's) stands in now, the first before it starts. Reading the clock never
 // starts the replay (as Spring 2019's chapters).
-const replayMoment = (now, changelist) => withoutSeasonStartRecording(() => seasonMoment(now, null, isRun2020(changelist) ? 13 : 10)).getTime();
+const replayMoment = (now, changelist) => withoutSeasonStartRecording(() => seasonMoment(now, null, Number(changelist) >= season14Build ? 14 : isRun2020(changelist) ? 13 : 10)).getTime();
 export function hitTheRoadWeekNow(now = new Date(), changelist = currentBuild()) {
   const weeks = isRun2020(changelist) ? hitTheRoadWeeks2020 : hitTheRoadWeeks;
   const moment = replayMoment(now, changelist);

@@ -20,7 +20,8 @@ import { hollyJollyRansom, winterLlama2019, winterLlama2019Price } from "../even
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
 import { hitTheRoad2020Build, hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
-import { adventureTickets, dungeons2020, persistentPirateLlama, persistentPirateLlamaBuild, persistentPirateLlamaPrice } from "../events/dungeons.js";
+import { adventureTickets, dungeons2020, dungeonsAutumn2020, persistentFortnitemaresLlama, persistentFortnitemaresLlamaPrice, persistentPirateLlama, persistentPirateLlamaBuild,
+  persistentPirateLlamaPrice } from "../events/dungeons.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront, starterKitsMtxOffers, starterKitsOffers, starterKitsStorefront } from "./currency.js";
@@ -241,7 +242,10 @@ const eventOffers = [
     currencySubType: lunarTickets, price: 500, always: true, event: lobbySeason12, fromBuild: spyLlamaBuild, beforeBuild: persistentPirateLlamaBuild },
   // 12.30's Pirate Llama (events/dungeons.js), for Adventure Tickets while the Dungeons run.
   { offerId: "core_event_pirate2020_llama", templateId: persistentPirateLlama, title: "Pirate Llama", currencyType: "GameItem",
-    currencySubType: adventureTickets, price: persistentPirateLlamaPrice, always: true, event: dungeons2020, fromBuild: persistentPirateLlamaBuild }
+    currencySubType: adventureTickets, price: persistentPirateLlamaPrice, always: true, event: dungeons2020, fromBuild: persistentPirateLlamaBuild },
+  // 14.00's Fortnitemares Llama (events/dungeons.js), for the Dungeons' Candy.
+  { offerId: "core_event_fortnitemares2020_llama", templateId: persistentFortnitemaresLlama, title: "Fortnitemares Llama", currencyType: "GameItem",
+    currencySubType: candy, price: persistentFortnitemaresLlamaPrice, always: true, event: dungeonsAutumn2020 }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,

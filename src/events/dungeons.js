@@ -6,10 +6,10 @@ import { candy } from "./fortnitemares.js";
 import { currentBuild } from "../builds/context.js";
 import { outWithBuild } from "../builds/detect.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
-import { dungeons2020, dungeonsFlag, isEventActive, scheduleEventFlags } from "./events.js";
+import { dungeons2020, dungeonsAutumn2020, dungeonsFlag, isEventActive, scheduleEventFlags } from "./events.js";
 import { removeQuests } from "./quests.js";
 
-export { dungeons2020, dungeonsFlag };
+export { dungeons2020, dungeonsAutumn2020, dungeonsFlag };
 
 // Save the World's Dungeons (11.20, CL-10297577, Update v11.20, 20 November 2019), code name Starlight. 11.20 ships:
 // - the four dungeons, MissionGen_Starlight_D1 ("The Crypts"), _D2 ("Inferno"), _D3 ("The Grotto") and _D4 ("The Labyrinth"), in a
@@ -47,6 +47,14 @@ export const adventureTickets = "AccountResource:eventcurrency_adventure";
 export const persistentPirateLlamaBuild = 12493283;
 scheduleEventFlags(dungeons2020, () => outWithBuild(currentBuild(), dungeons2020From)
   || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 12)).getTime() >= Date.parse(dungeons2020From));
+// On 14.00 (CL-14211474) they return with that year's Fortnitemares: Epic's Homebase Status Report of 3 September 2020 has them open on
+// 4 September, 8 PM ET, paying Candy, and the Fortnitemares Llama with them (CardPack_Event_Persistent_Fortnitemares, 500 Candy). 🟡 On to
+// the end of Season 14's replay (Epic's Fortnitemares ended on 20 November).
+export const dungeonsAutumn2020From = "2020-09-05T00:00:00.000Z";
+export const persistentFortnitemaresLlama = "CardPack:cardpack_event_persistent_fortnitemares";
+export const persistentFortnitemaresLlamaPrice = 500;
+scheduleEventFlags(dungeonsAutumn2020, () =>
+  withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 14)).getTime() >= Date.parse(dungeonsAutumn2020From));
 
 export const dungeonsEventQuests = () => (isEventActive(dungeonsFlag) ? dungeonsQuests.filter((questId) => getQuest(questId)) : []);
 

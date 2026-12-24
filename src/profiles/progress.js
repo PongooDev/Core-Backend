@@ -1,6 +1,8 @@
 import { currentBuild } from "../builds/context.js";
 import { bookLevel } from "../collectionbook/book.js";
-import { isDungeonsDaily } from "../events/dungeons.js";
+import { dungeonsAutumn2020, isDungeonsDaily } from "../events/dungeons.js";
+import { isEventActive } from "../events/events.js";
+import { candy } from "../events/fortnitemares.js";
 import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
@@ -122,10 +124,11 @@ const lunarTickets = "AccountResource:eventcurrency_lunar";
 const lunarTicketsBuild = 11556442;
 const adventureTicketsBuild = 12493283; // 12.30's earlier CL (Core-Launcher #32), on CL-12624643's data
 // From 13.20 (CL-13777676) it is Hit the Road Tickets: Hit the Road's own quests pay it there, and the Rad Llama of Epic's report of
-// 30 June 2020 costs 500 of them (events/hittheroad.js). 🟡 Yarrr's Return pays the same before Hit the Road opens.
+// 30 June 2020 costs 500 of them (events/hittheroad.js). 🟡 Yarrr's Return pays the same before Hit the Road opens. On 14.00 it is Candy
+// from the Dungeons' day (events/dungeons.js): Epic's report of 3 September 2020 has them pay it.
 const roadTicketsBuild = 13777676;
 const roadTickets = "AccountResource:eventcurrency_roadtrip";
-const seasonTickets = () => (Number(currentBuild()) >= roadTicketsBuild && getItem(roadTickets) ? roadTickets
+const seasonTickets = () => (isEventActive(dungeonsAutumn2020) && getItem(candy) ? candy : Number(currentBuild()) >= roadTicketsBuild && getItem(roadTickets) ? roadTickets
   : Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets
     : Number(currentBuild()) >= lunarTicketsBuild && getItem(lunarTickets) ? lunarTickets : null);
 const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency ? seasonTickets() : null);

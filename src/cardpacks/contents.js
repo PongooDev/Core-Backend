@@ -511,7 +511,8 @@ function radLlama2019() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(radLlama2019Items(weighted([["vr", 75], ["sr", 25]])))];
 }
 
-// 11.10's Fortnitemares Llama (CardPack_Event_2019_Season11), sold for Candy (store/catalog.js, events/hexsylvania2019.js):
+// 11.10's Fortnitemares Llama (CardPack_Event_2019_Season11), sold for Candy (store/catalog.js, events/hexsylvania2019.js), and 14.00's
+// (CardPack_Event_Persistent_Fortnitemares, events/dungeons.js), whose description is the same:
 // "Guarantees at least one Epic or better limited time Fortnitemares Weapon or Hero plus at least one Fortnitemares Survivor!",
 // Update v11.10's "old fan favorites and a new weapon set". The weapons are the Black Metal set's of the collection book's page
 // (PageSpecial_BlackMetal_Weapons: Blackout, Black Drum, Midnight Stalker and Nightfall; the Brood Slicer is a quest's and the
@@ -685,7 +686,7 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_season9_inner") return pickOne(sciFiLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (group === "cardpack_event_2019_season10" && radLlama2019Items("vr").length) return radLlama2019();
   if (group === "cardpack_event_2019_season10_inner") return pickOne(radLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
-  if (group === "cardpack_event_2019_season11") return fortnitemaresLlama2019();
+  if (["cardpack_event_2019_season11", "cardpack_event_persistent_fortnitemares"].includes(group)) return fortnitemaresLlama2019();
   if (group === "cardpack_event_2019_winter") return winterLlama2019();
   if (group === "cardpack_event_2019_winter_inner") return pickOne(winterLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   const scavenger = scavengerPack(group);
