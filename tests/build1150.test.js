@@ -7,6 +7,7 @@ import { eventCard, eventSchedules } from "../src/admin/eventschedules.js";
 import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
 import { releasedOn, versionOf } from "../src/builds/detect.js";
+import { rollContents } from "../src/cardpacks/contents.js";
 import { apolloIntroRuntimeOptions } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { datedEvent, sanitizeDatedFlags, sourdropperCalendarEvent } from "../src/events/datedflags.js";
@@ -24,6 +25,7 @@ import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin } from "../src/profiles/athena.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { findOffer } from "../src/store/catalog.js";
 import { eventStoreOffers } from "../src/store/eventstore.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 
@@ -177,6 +179,51 @@ test("Save the World's Event Store on 11.50: Love Ranger Jonesy and the Heartbre
     assert.ok(!offered(v1140, "2020-02-09T12:00:00Z").includes(id), `${id} isn't 11.40's`);
   }
   assert.ok(offered(v1150, "2020-02-09T12:00:00Z").includes("Hero:hid_ninja_018_sr_t01"), "the season's heroes stay");
+});
+
+test("Season 11's stores by Epic's Homebase Status Reports: a weapon a week from 11.20 to 11.40, the winter's heroes and 11.40's Lunar Llama", () => {
+  const offered = (build, iso) => withConfig(season11(), () => inBuild(build, () => Object.values(eventStoreOffers(at(iso))).flat()
+    .map(({ templateId, itemGrants }) => (templateId ?? itemGrants[0].templateId).toLowerCase())));
+  const weapons = ["pistol_singleburst_blackmetal", "explosive_blackmetal", "edged_sword_halloween", "launcher_grenade_winter", "assault_winter",
+    "explosive_rocket_winter", "pistol_silenced_christmas", "sniper_hydraulic_bow", "sniper_blackmetal_bow"];
+  const weekly = (build, day) => weapons.filter((name) => offered(build, `${day}T12:00:00Z`).includes(`schematic:sid_${name}_sr_ore_t01`));
+  for (const [build, day, expected] of [["10297577", "2019-11-21", "pistol_singleburst_blackmetal"], ["10297577", "2019-11-28", "explosive_blackmetal"],
+    ["10481509", "2019-12-05", "edged_sword_halloween"], ["10481509", "2019-12-12", undefined], ["10708866", "2019-12-11", "edged_sword_halloween"],
+    ["10708866", "2019-12-12", "launcher_grenade_winter"], ["10708866", "2019-12-19", undefined], ["10800459", "2019-12-19", "assault_winter"],
+    ["10800459", "2019-12-26", "explosive_rocket_winter"], ["10800459", "2020-01-02", "pistol_silenced_christmas"],
+    ["10800459", "2020-01-09", "sniper_hydraulic_bow"], ["10800459", "2020-01-16", undefined], ["10800459", "2020-01-23", undefined],
+    [v1140, "2020-01-15", "sniper_hydraulic_bow"], [v1140, "2020-01-23", "sniper_blackmetal_bow"], [v1150, "2020-02-06", undefined]]) {
+    assert.deepEqual(weekly(build, day), expected ? [expected] : [], `${build} on ${day}`);
+  }
+  const from = (build, id, before, day) => {
+    assert.ok(!offered(build, `${before}T12:00:00Z`).includes(id), `${id} on ${before}`);
+    assert.ok(offered(build, `${day}T12:00:00Z`).includes(id), `${id} on ${day}`);
+  };
+  from("10708866", "hero:hid_outlander_007_rs01_sr_t01", "2019-12-11", "2019-12-12");
+  from("10800459", "hero:hid_outlander_022_sr_t01", "2020-01-08", "2020-01-09");
+  from(v1140, "hero:hid_outlander_023_sr_t01", "2020-01-15", "2020-01-16");
+  from(v1140, "hero:hid_commando_014_wukong_sr_t01", "2020-01-24", "2020-01-25");
+  from(v1140, "schematic:sid_blunt_hammer_heavy_dragon_sr_ore_t01", "2020-01-24", "2020-01-25");
+  from(v1140, "hero:hid_ninja_009_f_valentine_sr_t01", "2020-01-31", "2020-02-01");
+  from(v1150, "hero:hid_ninja_024_sr_t01", "2020-02-14", "2020-02-15");
+  assert.ok(!offered("10800459", "2020-02-02T12:00:00Z").includes("hero:hid_commando_014_wukong_sr_t01"), "11.31 hasn't 11.40's");
+});
+
+test("11.40's Lunar Llama is on sale from 25 January 2020 for Snowflake Tickets; 11.31's Winter Llama has Tank and Monks from their days", () => {
+  const lunar = (build, iso) => onReplay(iso, () => inBuild(build, () => findOffer("core_event_lunar1140_llama")));
+  assert.equal(lunar(v1140, "2020-01-24T12:00:00Z"), undefined);
+  assert.equal(lunar("10800459", "2020-01-26T12:00:00Z"), undefined);
+  for (const build of [v1140, v1150]) {
+    const offer = lunar(build, "2020-01-26T12:00:00Z");
+    assert.deepEqual([offer.price, offer.currencySubType], [500, "AccountResource:eventcurrency_snowballs"]);
+  }
+  const heroes = (iso) => onReplay(iso, () => inBuild("10800459", () => {
+    const rolled = Array.from({ length: 1500 }, () => rollContents("CardPack:cardpack_event_2019_winter").at(-1).templateId);
+    return ["constructor_032_toyconstructor", "ninja_034_toymonkey"].filter((name) => rolled.some((templateId) => templateId.includes(name)));
+  }));
+  assert.deepEqual(heroes("2019-12-20T12:00:00Z"), []);
+  assert.deepEqual(heroes("2019-12-27T12:00:00Z"), ["constructor_032_toyconstructor"]);
+  assert.deepEqual(heroes("2020-01-03T12:00:00Z"), ["constructor_032_toyconstructor", "ninja_034_toymonkey"]);
 });
 
 test("11.50's lead-up to Season 2: the Lodge's gold phases GP2 to GP5, one at a time from 16 February 2020 (Core-Backend #498)", () => {

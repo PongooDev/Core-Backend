@@ -368,12 +368,18 @@ const deciblasterWeeks1031 = [
 // "And buffed!" is in 11.10's own weapon data.
 const weaponWeek1110 = (from, name) => ({ from, items: [{ templateId: `Schematic:sid_${name}_sr_ore_t01`, price: 1680, limit: 1 }] });
 // 11.11 (CL-10082788) came with the Black Blade's week: its weeks begin with it. 11.20 (CL-10297577) came with Update v11.20's Dirge Song
-// (Schematic:SID_Pistol_SingleBurst_BlackMetal_SR, new in it), "from November 20 at 7 PM ET until November 27 at 7 PM ET".
+// (Schematic:SID_Pistol_SingleBurst_BlackMetal_SR, new in it), "from November 20 at 7 PM ET until November 27 at 7 PM ET". Epic's
+// Homebase Status Report of 26 November gives the two weeks after it: the Metal Marauder (Schematic:SID_Explosive_BlackMetal_SR, new in
+// 11.20's data) from 27 November to 4 December, 7 PM ET, and the Spectral Blade (Schematic:SID_Edged_Sword_Halloween_SR) to 11 December.
 // 11.30 (CL-10708866, 10 December 2019): Update v11.30's "Snowball Launcher ... Available from the weekly store starting December 12th
 // until December 18th at 7 PM Eastern Time" (Schematic:SID_Launcher_Grenade_Winter_SR_Ore_T01, Survive the Holidays 2017's
 // Legendary "Snowball Launcher"): from 12 December 00:00 UTC (🟡 the weekly store's turn; the notes give the day only) to 19 December
-// 00:00 UTC on Season 11's replay; 🟡 one, at a legendary schematic's 1,680 Gold. Its weeks begin with none: Dirge Song's ended before
-// it came out.
+// 00:00 UTC on Season 11's replay; 🟡 one, at a legendary schematic's 1,680 Gold. It came out in the Spectral Blade's week.
+// 11.31 (CL-10800459) and 11.40 (CL-11039906), from Epic's Homebase Status Reports of 18 and 25 December 2019 and 21 January 2020 (their
+// text on devtrackers.gg), each "at 7 PM ET", 00:00 UTC: the Pain Train from 18 December, Santa's Little Helper from the 25th, the Cocoa
+// .45 from 1 January and the Compression Burster (Schematic:SID_Sniper_Hydraulic_Bow_SR) from the 8th to the 15th, then the Night Owl
+// (Schematic:SID_Sniper_BlackMetal_Bow_SR, new in 11.40's data) from 22 to 29 January. The reports of 15 and 29 January and 5 February
+// name no Weekly Store item. 🟡 One each, at 1,680 Gold.
 // 12.10 (CL-11883027, 3 March 2020): Update v12.10's Cloudbreaker bow (Schematic:SID_Sniper_Steampunk_Bow_SR_Ore_T01, the Steampunk
 // set's Legendary bow, new in 12.10's data), "vom 5. März, 1:00 Uhr bis zum 12. März, 0:00 Uhr, im wöchentlichen Shop" by mein-mmo.de's
 // copy of the notes (its heading says Event Store, its text the Weekly Store; a Thursday-to-Thursday week, the weekly store's turn, as
@@ -400,15 +406,24 @@ const weeks1210 = [{ from: "2020-03-19T00:00:00.000Z", items: [] }, weaponWeek11
   weaponWeek1110("2020-03-05T00:00:00.000Z", "sniper_steampunk_bow"), { from: null, items: [] }];
 const weeks1221 = [{ from: "2020-04-02T00:00:00.000Z", items: [] }, weaponWeek1110("2020-03-26T00:00:00.000Z", "explosive_fleming"),
   weaponWeek1110("2020-03-19T00:00:00.000Z", "sniper_fleming"), ...weeks1210.slice(1)];
+const weeks1120 = [{ from: "2019-12-12T00:00:00.000Z", items: [] }, weaponWeek1110("2019-12-05T00:00:00.000Z", "edged_sword_halloween"),
+  weaponWeek1110("2019-11-28T00:00:00.000Z", "explosive_blackmetal"), weaponWeek1110(null, "pistol_singleburst_blackmetal")];
+const weeks1130 = [{ from: "2019-12-19T00:00:00.000Z", items: [] }, weaponWeek1110("2019-12-12T00:00:00.000Z", "launcher_grenade_winter"),
+  weeks1120[1], { from: null, items: [] }];
+const weeks1131 = [{ from: "2020-01-16T00:00:00.000Z", items: [] }, weaponWeek1110("2020-01-09T00:00:00.000Z", "sniper_hydraulic_bow"),
+  weaponWeek1110("2020-01-02T00:00:00.000Z", "pistol_silenced_christmas"), weaponWeek1110("2019-12-26T00:00:00.000Z", "explosive_rocket_winter"),
+  weaponWeek1110("2019-12-19T00:00:00.000Z", "assault_winter"), ...weeks1130.slice(1)];
+const weeks1140 = [{ from: "2020-01-30T00:00:00.000Z", items: [] }, weaponWeek1110("2020-01-23T00:00:00.000Z", "sniper_blackmetal_bow"), ...weeks1131];
 const weeklyFeaturedByBuild = [
   { firstBuild: 12493283, season: 12, weeks: [{ from: "2020-04-09T00:00:00.000Z", items: [] },
     weaponWeek1110("2020-04-02T00:00:00.000Z", "sniper_medieval_bow"), ...weeks1221.slice(1)] },
   { firstBuild: 12353830, season: 12, weeks: weeks1221 },
   { firstBuild: 11883027, season: 12, weeks: weeks1210 },
   { firstBuild: 11556442, season: 12, weeks: [{ from: null, items: [] }] },
-  { firstBuild: 10708866, season: 11, weeks: [{ from: "2019-12-19T00:00:00.000Z", items: [] }, weaponWeek1110("2019-12-12T00:00:00.000Z", "launcher_grenade_winter"),
-    { from: null, items: [] }] },
-  { firstBuild: 10297577, season: 11, weeks: [{ from: "2019-11-28T00:00:00.000Z", items: [] }, weaponWeek1110(null, "pistol_singleburst_blackmetal")] },
+  { firstBuild: 11039906, season: 11, weeks: weeks1140 },
+  { firstBuild: 10800459, season: 11, weeks: weeks1131 },
+  { firstBuild: 10708866, season: 11, weeks: weeks1130 },
+  { firstBuild: 10297577, season: 11, weeks: weeks1120 },
   { firstBuild: 10082788, season: 11, weeks: [{ from: "2019-11-21T00:00:00.000Z", items: [] }, weaponWeek1110(null, "edged_sword_blackmetal")] },
   { firstBuild: 9901083, season: 11, weeks: [
     { from: "2019-11-21T00:00:00.000Z", items: [] },
@@ -801,19 +816,34 @@ const season10Now = () => storeEventNow() === hitTheRoad;
 // (Sanguine Dusk, the wiki's 2,800 Gold) from 7 November 00:00 UTC, and Raven, whose return to the Event Store Epic's Beats of the
 // Week of 12 November 2019 gives, from 14 November (the wiki's 2,800 Gold). 🟡 One of each, to the season's end. 11.11 (CL-10082788) has them all from its first
 // day (outWithBuild).
+// 11.30 to 11.50's winter heroes, from the same Homebase Status Reports as the weekly store's weeks (above), each sold for 7 PM ET's
+// 00:00 UTC. Jingle Jess (12 December's), Subzero Zenith (25 December's, for 11.31's third content update, the Compression Burster's
+// week) and The Ice Queen (15 January's) are named without a store or day: 🟡 they are the collection book's holiday heroes with a
+// Legendary alone that no quest gives, so the Event Store's, from their report's day or week. The Epic and Legendary ones, Ted, Tank and
+// Monks, are the Winter Llama's (cardpacks/contents.js). Wukong and the Dragon's Fist come with the Lunar Llama (store/catalog.js),
+// "Available January 24 at 7PM ET"; Snuggle Specialist Sarah on 31 January and, on 11.50, Anti-Cuddle Sarah on 14 February.
+// 🟡 One each, at a legendary hero's 2,800 and a legendary schematic's 1,680 Gold, to the season's end.
 // 11.50 (CL-11265652, 5 February 2020): Update v11.50's "Love Ranger Jonesy aims for the heart! ... Available from the Event Store
 // starting February 7 at 7PM ET until February 20 at 4AM ET" (Hero:HID_Commando_GunTough_Valentine_SR_T01, "Love Ranger Jonesy") and
 // the "Heartbreaker Crossbow ... Available from the Event Store starting February 7 at 7PM ET until February 20 at 4AM ET"
 // (Schematic:SID_Sniper_Crossbow_SR_Ore_T01, 2.5's "Heartbreaker"): from 8 February 00:00 UTC on Season 11's replay to the store's
 // end, the season's (20 February 00:00 UTC, before Epic's 4 AM ET). 🟡 One each, at a legendary hero's 2,800 and a legendary
 // schematic's 1,680 Gold.
+export const lunarNewYear2020From = "2020-01-25T00:00:00.000Z";
 export const season11EventItems = [{ templateId: "Hero:hid_commando_032_halloweensoldier_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_ninja_018_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_ninja_019_sr_t01", price: 3200, limit: 1, fromBuild: 9901083 },
   { templateId: "Hero:hid_outlander_018_sr_t01", price: 2800, limit: 1, fromBuild: 9901083, from: "2019-11-07T00:00:00.000Z" },
   { templateId: "Hero:hid_commando_myth02_sr_t01", price: 2800, limit: 1, fromBuild: 9901083, from: "2019-11-14T00:00:00.000Z" },
+  { templateId: "Hero:hid_outlander_007_rs01_sr_t01", price: 2800, limit: 1, fromBuild: 10708866, from: "2019-12-12T00:00:00.000Z" },
+  { templateId: "Hero:hid_outlander_022_sr_t01", price: 2800, limit: 1, fromBuild: 10800459, from: "2020-01-09T00:00:00.000Z" },
+  { templateId: "Hero:hid_outlander_023_sr_t01", price: 2800, limit: 1, fromBuild: 11039906, from: "2020-01-16T00:00:00.000Z" },
+  { templateId: "Hero:hid_commando_014_wukong_sr_t01", price: 2800, limit: 1, fromBuild: 11039906, from: lunarNewYear2020From },
+  { templateId: "Schematic:sid_blunt_hammer_heavy_dragon_sr_ore_t01", price: 1680, limit: 1, fromBuild: 11039906, from: lunarNewYear2020From },
+  { templateId: "Hero:hid_ninja_009_f_valentine_sr_t01", price: 2800, limit: 1, fromBuild: 11039906, from: "2020-02-01T00:00:00.000Z" },
   { templateId: "Hero:hid_commando_guntough_valentine_sr_t01", price: 2800, limit: 1, fromBuild: 11265652, from: "2020-02-08T00:00:00.000Z" },
-  { templateId: "Schematic:sid_sniper_crossbow_sr_ore_t01", price: 1680, limit: 1, fromBuild: 11265652, from: "2020-02-08T00:00:00.000Z" }];
+  { templateId: "Schematic:sid_sniper_crossbow_sr_ore_t01", price: 1680, limit: 1, fromBuild: 11265652, from: "2020-02-08T00:00:00.000Z" },
+  { templateId: "Hero:hid_ninja_024_sr_t01", price: 2800, limit: 1, fromBuild: 11265652, from: "2020-02-15T00:00:00.000Z" }];
 const season11Items = (now) => season11EventItems.filter(({ templateId, fromBuild, from }) => !(Number(currentBuild()) < (fromBuild ?? 0))
   && !(from && !outWithBuild(currentBuild(), from) && seasonMoment(now, null, 11).getTime() < Date.parse(from))
   && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ fromBuild, from, ...item }) => item);

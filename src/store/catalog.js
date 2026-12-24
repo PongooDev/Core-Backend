@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason11, lobbySeason12, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { hordeBash, scavengerLlama, scavengerLlamaPrice, scavengerTickets } from "../events/hordebash.js";
@@ -16,7 +16,7 @@ import { intoTheStormLlama } from "../events/storm2018.js";
 import { wildWestLlama, wildWestLlamaPrice } from "../events/doortodarkness.js";
 import { fortnitemaresLlama2019, fortnitemaresLlama2019Price, hexsylvania2019 } from "../events/hexsylvania2019.js";
 import { frostnite2019 } from "../events/frostnite2019.js";
-import { hollyJollyRansom, winterLlama2019, winterLlama2019Price } from "../events/hollyjollyransom.js";
+import { hollyJollyRansom, onSeason11Replay, winterLlama2019, winterLlama2019Price } from "../events/hollyjollyransom.js";
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
 import { hitTheRoad2020Build, hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
@@ -25,7 +25,7 @@ import { adventureTickets, dungeons2020, dungeonsAutumn2020, persistentFortnitem
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
 import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront, starterKitsMtxOffers, starterKitsOffers, starterKitsStorefront } from "./currency.js";
-import { eventStoreOffers } from "./eventstore.js";
+import { eventStoreOffers, lunarNewYear2020From } from "./eventstore.js";
 import { battlePassGiftOffers, giftInfoOf, offerGiftingOn } from "./gifting.js";
 import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
@@ -233,6 +233,11 @@ const eventOffers = [
   // 11.30's Winter Llama (events/hollyjollyransom.js), for Snowflake Tickets while Holly Jolly Ransom or Frostnite runs.
   { offerId: "core_event_winter2019_llama", templateId: winterLlama2019, title: "Winter Llama", currencyType: "GameItem",
     currencySubType: snowflakeTickets, price: winterLlama2019Price, always: true, event: [hollyJollyRansom, frostnite2019] },
+  // 11.40's Lunar Llama, 7.30's again, beside it: Epic's Homebase Status Report of 21 January 2020, "The might of the Dragon weapons and
+  // Chinese New Year Heroes ... Available January 24 at 7PM ET". 🟡 At 7.30's 500 Snowflake Tickets: the report gives no price, and Misfit
+  // Toys and Frostnite pay those.
+  { offerId: "core_event_lunar1140_llama", templateId: lunarLlama2019, title: "Lunar Llama", currencyType: "GameItem",
+    currencySubType: snowflakeTickets, price: 500, always: true, event: [misfitToys, frostnite2019], fromBuild: 11039906, from: lunarNewYear2020From },
   // Season 12's llamas for 500 Lunar Tickets (profiles/progress.js), before the Pirate Llama's: Epic's Homebase status report of 20
   // February 2020 has the Lunar Llama leave with v12.10 and a new one take its place at the same price, 12.10's Spy Llama ("[PH] Llama"
   // in 12.00's data).
@@ -249,9 +254,9 @@ const eventOffers = [
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,
-// but not one a later llama of the same event on sale replaces.
+// but not one a later llama of the same event on sale replaces. One with a day (Season 11's) waits for it on the season's replay.
 const onSaleAlone = (offer) => !offer.event || (!(Number(currentBuild()) < (offer.fromBuild ?? 0)) && !(Number(currentBuild()) >= offer.beforeBuild)
-  && [offer.event].flat().some((event) => isEventActive(event)) && Boolean(getCardPack(offer.templateId)));
+  && (!offer.from || onSeason11Replay(offer.from)) && [offer.event].flat().some((event) => isEventActive(event)) && Boolean(getCardPack(offer.templateId)));
 const onSale = (offer) => onSaleAlone(offer) && !eventOffers.some((other) => other.replaces === offer.offerId && onSaleAlone(other));
 
 const allOffers = () => {

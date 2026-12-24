@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { currentBuild, inBuild } from "../builds/context.js";
 import { bookData } from "../collectionbook/pages.js";
+import { onSeason11Replay } from "../events/hollyjollyransom.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getCardPack, itemIds } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
@@ -537,7 +538,9 @@ function fortnitemaresLlama2019() {
 // Hero!"), sold for Snowflake Tickets (store/catalog.js, events/hollyjollyransom.js). The Toy weapons are the collection book's
 // Winter2019 weapon sections (PageSpecial_Winter2017_Weapons' section_Weapons_Winter2019_1 to _4: the Snowball assault rifle, the
 // airplane axe and the boxing glove club; the Paper Shredder pistol is Holly Jolly Ransom's reward and left out), the Holiday Heroes
-// PageSpecial_Winter2017_Heroes' (every winter's, 11.30's Toy Tinkerer among them). An Upgrade Llama's items and one of them, weapon or
+// PageSpecial_Winter2017_Heroes' (every winter's, 11.30's Toy Tinkerer among them), and on 11.31 Tank and Monks from the days Epic's
+// Homebase Status Report of 25 December 2019 gives their content updates (its weekly store's weeks): 11.31's page hasn't them yet, 11.40's
+// has. An Upgrade Llama's items and one of them, weapon or
 // hero half and half, Epic or (a quarter of the time) Legendary, as the other event llamas' (🟡 the odds are Core's: no loot table
 // ships). Its two inner packs (CardPack_Event_2019_Season11_Winter_VR and _SR, CardPack_Event_2019_Winter_Inner) give one of them.
 const bookSectionItems = (names, rarity) => {
@@ -547,11 +550,15 @@ const bookSectionItems = (names, rarity) => {
 };
 const winterLlama2019Weapons = (rarity) => bookSectionItems([1, 2, 3, 4].map((n) => `section_Weapons_Winter2019_${n}`), rarity)
   .filter((templateId) => !/sid_pistol_paper_airplane_/i.test(templateId));
-const winterLlama2019Items = (rarity) => [...winterLlama2019Weapons(rarity), ...bookPageItems("PageSpecial_Winter2017_Heroes", rarity)];
+const contentUpdateHeroes1131 = { constructor_032_toyconstructor: "2019-12-26T00:00:00.000Z", ninja_034_toymonkey: "2020-01-02T00:00:00.000Z" };
+const winterLlama2019Heroes = (rarity) => [...bookPageItems("PageSpecial_Winter2017_Heroes", rarity),
+  ...(currentBuild() === "10800459" ? Object.entries(contentUpdateHeroes1131).filter(([, from]) => onSeason11Replay(from))
+    .map(([name]) => `Hero:hid_${name}_${rarity}_t01`) : [])];
+const winterLlama2019Items = (rarity) => [...winterLlama2019Weapons(rarity), ...winterLlama2019Heroes(rarity)];
 function winterLlama2019() {
   const rarity = weighted([["vr", 75], ["sr", 25]]);
   const weapons = winterLlama2019Weapons(rarity);
-  const heroes = bookPageItems("PageSpecial_Winter2017_Heroes", rarity);
+  const heroes = winterLlama2019Heroes(rarity);
   return [...llama(llamas.cardpack_bronze), ...pickOne(weighted([["weapon", 50], ["hero", 50]]) === "weapon" && weapons.length ? weapons : heroes.length ? heroes : weapons)];
 }
 
