@@ -39,6 +39,8 @@ const spooky = (name) => `/Game/World/ZoneThemes/Spooky/${name}.${name}_C`;
 const forests = [spooky("BP_ZT_TRV_HF"), spooky("BP_ZT_TRV_HF_Castle"), spooky("BP_ZT_TRV_HF_CastleB")];
 // Trap the Storm needs a castle and a mansion, which the first forest hasn't (world/hexsylvania.js trapThemes).
 const trapForests = forests.slice(1);
+// The garden gnomes of Lars' fourth and ninth quests (Fall_Seasonal_Locating_04, _09) are only in The Swamps' tiles.
+const swamps = spooky("BP_ZT_TRV_SW");
 const hexsylvaniaSolo = [
   { from: 0, name: "MissionGen_1Gate", daily: 0 }, { from: 0, name: "MissionGen_TrapTheStorm", daily: 0, themes: trapForests },
   { from: 0, name: "MissionGen_RetrieveTheData", daily: 10 }, { from: 0, name: "MissionGen_LaunchTheBalloon", daily: 10 },
@@ -84,7 +86,7 @@ const seasonTheaters = {
     pin: "/Game/Environments/WorldMap/Blueprints/WM_PinHexsylvania.WM_PinHexsylvania_C",
     image: "/Game/UI/Foundation/Textures/LoadingScreens/Zones/Hexylvania/T_Hex_HauntedForest.T_Hex_HauntedForest",
     color: { r: 0.07036, g: 0.045186, b: 0.863157, a: 1 },
-    themes: forests,
+    themes: [swamps, ...forests],
     // "Short Range" (the Homebase Status Report of 3 September 2020).
     modifiers: ["GameplayModifier:gm_phoenix_closequarters"],
     solo: hexsylvaniaSolo,
@@ -105,7 +107,7 @@ const content = perBuild((read) => {
   const pathOf = new Map(Object.keys(missionGenerators).map((path) => [path.split(".").pop().replace(/_C$/, ""), path]));
   const known = (list, seasonThemes) => list.flatMap(({ name, themes = seasonThemes, ...kind }) => {
     const own = themes.filter((path) => zoneThemes[path]);
-    return pathOf.has(name) && own.length ? [{ ...kind, path: pathOf.get(name), themes: own }] : [];
+    return pathOf.has(name) && own.length ? [{ ...kind, path: pathOf.get(name), themes: own, anywhere: themes === seasonThemes }] : [];
   });
   return {
     seasons: Object.fromEntries(Object.entries(seasonTheaters).map(([name, { solo, group, first, themes }]) => [name,
@@ -145,8 +147,13 @@ export function venturesTheater(now = new Date()) {
         { kind, rowName: `Theater_Phoenix_Group_Zone${zone}`, tierGroupName: groupRow.lootTierGroup })),
       ...(index === 0 ? made.first : []).map((kind) => ({ kind, ...solo }))
     ];
-    const tileIndices = missions.map(({ kind, rowName, tierGroupName }, column) => {
-      const zoneTheme = kind.themes[roll(`${seed}:theme:${column}`) % kind.themes.length];
+    // The missions that fit every map of the season take them in turn, one of the solo ones the first: a zone has it every day, and others.
+    const anywhere = missions.filter(({ kind }) => kind.anywhere);
+    const first = roll(`${seed}:theme`) % Math.max(anywhere.filter(({ rowName }) => !isGroup(rowName)).length, 1);
+    const tileIndices = missions.map((mission, column) => {
+      const { kind, rowName, tierGroupName } = mission;
+      const turn = kind.anywhere ? anywhere.indexOf(mission) - first + kind.themes.length * missions.length : roll(`${seed}:theme:${column}`);
+      const zoneTheme = kind.themes[turn % kind.themes.length];
       const tileIndex = tiles.push({
         tileType: "AlwaysActive", zoneTheme, requirements: noRequirements(), linkedQuests: [], xCoordinate: 1 + column, yCoordinate: 1 + index,
         missionWeightOverrides: [], difficultyWeightOverrides: [], canBeMissionAlert: !made.first.includes(kind), tileTags: tagged(null)

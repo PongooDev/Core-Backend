@@ -98,6 +98,19 @@ test("the Hexsylvania theater: the season's tag, its zones' own missions on the 
   assert.ok(alerts.length >= 26);
 });
 
+test("every zone has The Swamps, whose garden gnomes two quests need, and a forest among its solo missions every day", () => {
+  for (let day = 0; day < 40; day++) {
+    const { theater, missions } = theaterOn(new Date(Date.UTC(2026, 11, 1 + day)).toISOString().slice(0, 10));
+    const maps = Map.groupBy(missions.filter(({ missionDifficultyInfo }) => !/_Group_/.test(missionDifficultyInfo.rowName)),
+      ({ missionDifficultyInfo }) => missionDifficultyInfo.rowName);
+    for (const [zone, solo] of maps) {
+      const themes = solo.map(({ tileIndex }) => theater.tiles[tileIndex].zoneTheme);
+      assert.ok(themes.some((theme) => /BP_ZT_TRV_SW_C$/.test(theme)), `${zone}, day ${day}: the swamps`);
+      assert.ok(themes.some((theme) => /BP_ZT_TRV_HF(_CastleB?)?_C$/.test(theme)), `${zone}, day ${day}: a forest`);
+    }
+  }
+});
+
 test("every day has a mission for each of the season's mission quests, in the zone it names, and the quest line's first two in the lowest", () => {
   for (let day = 0; day < 40; day++) {
     const { missions } = theaterOn(new Date(Date.UTC(2026, 11, 1 + day)).toISOString().slice(0, 10));
