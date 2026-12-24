@@ -444,14 +444,16 @@ export function battleRoyaleRoutes(context) {
       const scoredBuild = build ?? (Object.hasOwn(buildVersions, currentBuild()) ? currentBuild() : null);
       const only = showdown && scoredBuild ? context.tournamentEntries.eventOf(result.accountId, playlistId, scoredBuild, team.map((other) => other.accountId)) ?? "" : null;
       const builtIn = showdown && scoredBuild ? epicSeasonEvents(scoredBuild, new Date(), context.tournaments) : [];
+      const prizeNotes = [];
       for (const { eventId, points } of context.tournaments?.recordResult(result.accountId, playlistId,
         { place, kills: teamKills, secondsAlive: teamSeconds, matchId, team: team.map((other) => other.accountId),
           build: scoredBuild, builtIn, only }) ?? []) {
         log("Battle Royale", `${result.accountId} scored ${points} points in tournament event ${eventId}`);
         if (showdown) context.xmpp?.notify(result.accountId, tournamentsCompleteMessage, {});
-        // The event's points prizes the player now reaches (#361, tournaments/payouts.js), once each, saved with the match.
+        // The event's points prizes the player now reaches (#361, tournaments/payouts.js), once each, saved with the match and
+        // noted as given after that.
         const event = context.tournaments.get(eventId);
-        if (event) payPlayerOnSession(context.tournaments, event, session);
+        if (event) payPlayerOnSession(context.tournaments, event, session, (note) => prizeNotes.push(note));
       }
       // Seasons 8's, 9's and X's Arena (Core-Backend #420, #442, #462, tournaments/arena.js): the match's Hype, by the division the
       // player held in the build's season, for the team's place and eliminations together (the team as above: the report's
@@ -478,6 +480,7 @@ export function battleRoyaleRoutes(context) {
         // Its stats still count, as they did before the rewards.
         stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
         session.commit();
+        for (const note of prizeNotes) note();
         const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
         if (told) answered.push(told);
         stats.rememberMatch(result.accountId, matchId, told);
@@ -518,6 +521,7 @@ export function battleRoyaleRoutes(context) {
       // can answer them as the end-of-match screen's FirstWin items (#373).
       if (!rules.noStats) stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
       session.commit();
+      for (const note of prizeNotes) note();
       const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
       if (told) answered.push(told);
       stats.rememberMatch(result.accountId, matchId, told);

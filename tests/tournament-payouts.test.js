@@ -242,6 +242,42 @@ test("the admin panel's prizes: refused for an unknown item, a points prize give
   }
 });
 
+test("a points prize the match report couldn't save is still owed, and given once with the next match", async (t) => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "PrizeRetry");
+    const created = await post(backend.port, "/admin/api/tournaments", undefined, { name: "Retry Cup", playlist: "showdownSolo",
+      payoutTable: [{ scoringType: "value", threshold: 6, vbucks: 500 }] });
+    const { id } = created.body.event;
+    const start = vbucks(await queryProfile(backend, player, "profile0"));
+    const dedicated = await dedicatedServerToken(backend.port);
+    const report = (matchId) => {
+      const text = JSON.stringify({ playlistId: 58071, matchId, countWins: true, results: [{ accountId: player.accountId, place: 1, kills: 7, secondsAlive: 600 }] });
+      return send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/game/v2/battleroyale/recordresults", headers: {
+        "User-Agent": "Core V2", Authorization: `bearer ${dedicated}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } }, text);
+    };
+    const paidPlayers = async () => (await get(backend.port, `/admin/api/tournaments/${id}`)).body.paidPlayers?.[player.accountId];
+    const file = path.join(backend.dataDir, "accounts", player.accountId, "profiles", "profile0.json");
+    const rename = fs.renameSync;
+    const refused = t.mock.method(fs, "renameSync", (from, to) => {
+      if (to === file) throw Object.assign(new Error("EPERM: operation not permitted, rename"), { code: "EPERM" });
+      return rename.call(fs, from, to);
+    });
+    const failed = await report("match1");
+    refused.mock.restore();
+    assert.equal(failed.status, 500);
+    assert.equal(await paidPlayers(), undefined);
+    assert.equal(vbucks(await queryProfile(backend, player, "profile0")), start);
+    assert.equal((await report("match2")).status, 200);
+    assert.deepEqual(await paidPlayers(), ["value:6"]);
+    assert.equal(vbucks(await queryProfile(backend, player, "profile0")), start + 500);
+    await report("match3");
+    assert.equal(vbucks(await queryProfile(backend, player, "profile0")), start + 500, "a points prize once");
+  } finally {
+    backend.close();
+  }
+});
+
 // Core-Backend #454: 9.40's Prizes tab (UFortTournamentPayoutModal) lists the events service template's payoutTable.
 test("9.40 on: an event's template carries its prizes as the events service's payoutTable; 9.30 and older templates are unchanged (#454)", () => withStore((store) => {
   const event = store.create({ name: "Cup", playlist: "tournamentS9Solo", payoutTable: [

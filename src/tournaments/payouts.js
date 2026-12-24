@@ -53,14 +53,15 @@ export function grantPayouts(session, rows) {
 }
 
 // Gives a player what an event owes them on the session the caller has open (recordresults'), and notes it. The caller
-// commits the session, or passes commit to have it saved before the note: a prize whose save failed is still owed then.
-export function payPlayerOnSession(store, event, session, options = {}, now = new Date(), commit = () => {}) {
+// commits the session and then runs the note it is handed: a prize whose save failed is still owed that way.
+export function payPlayerOnSession(store, event, session, whenSaved, options = {}, now = new Date()) {
   const due = payoutsDue(event, session.accountId, options);
   if (!due.length) return [];
   const given = grantPayouts(session, due);
-  commit();
-  store.markPaid(event.id, session.accountId, due.map(payoutKey), now);
-  log("Tournaments", `${session.accountId} given ${event.name}'s prizes (${due.map(payoutKey).join(", ")}): ${given.join(", ") || "nothing new"}`);
+  whenSaved(() => {
+    store.markPaid(event.id, session.accountId, due.map(payoutKey), now);
+    log("Tournaments", `${session.accountId} given ${event.name}'s prizes (${due.map(payoutKey).join(", ")}): ${given.join(", ") || "nothing new"}`);
+  });
   return due;
 }
 
@@ -78,7 +79,10 @@ export async function payEvent(context, event, { final = false } = {}, now = new
     if (context.accounts && !context.accounts.get(accountId)) return false;
     try {
       const session = openSession(profiles, accountId);
-      const given = payPlayerOnSession(store, event, session, { final, board }, now, () => session.commit()).length > 0;
+      const given = payPlayerOnSession(store, event, session, (note) => {
+        session.commit();
+        note();
+      }, { final, board }, now).length > 0;
       notifyProfiles(context, session);
       return given;
     } catch (err) {
