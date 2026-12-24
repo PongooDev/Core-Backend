@@ -202,12 +202,16 @@ export function itemEvent(session, events, templateId, count) {
   }
 }
 
-export function statEvent(session, type, templateId, count) {
+// packSource: what an opened card pack came from, for a row that asks for it ("Pack.Source == ItemCache": 4.2's open_caches, the only
+// row of any build with such a condition; open_any_cardpack counts every pack).
+export function statEvent(session, type, templateId, count, packSource) {
   const tracker = session.profile("profile0");
   for (const { itemId, item, quest } of activeQuests(tracker)) {
     for (const objective of quest.objectives) {
       const stat = objective.stat && getObjectiveStat(objective.stat);
       if (stat?.type !== type || (stat.templateId && !sameId(stat.templateId, typeOf(templateId)))) continue;
+      const wantedSource = /Pack\.Source == (\w+)/.exec(stat.condition)?.[1];
+      if (wantedSource && wantedSource !== packSource) continue;
       setObjective(session, itemId, objective, (item.attributes[`completion_${objective.name}`] ?? 0) + count);
     }
   }

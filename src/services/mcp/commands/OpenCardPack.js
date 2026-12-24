@@ -48,7 +48,7 @@ export function grantPackContents(session, templateId, contents, packSource = "S
   });
   if (!granted.length) throw new McpError("errors.com.epicgames.fortnite.card_pack_empty", `Nothing in ${templateId} could be given`);
   itemEvent(session, ["OpenCardPack"], templateId, 1);
-  statEvent(session, "OpenCardPack", templateId, 1);
+  statEvent(session, "OpenCardPack", templateId, 1, packSource);
   return granted;
 }
 

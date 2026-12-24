@@ -51,13 +51,20 @@ export const blockbusterPartQuests = [
   { flag: blockbuster2018Phase4, questId: "blockbusterquest_2018_reactive_julyfourth" }
 ];
 
+// The repeatable quests Update v4.20 (CL-4072250) adds with the Perk Recombobulator, for its materials: Fire, Nature and Water Husks (300 each, from
+// Plankerton) pay 70 FIRE-UP!, AMP-UP! or FROST-UP!, 50 Mist Monsters and 10 caches 100 RE-PERK!, a Chrome Husky 25. Each grants itself again;
+// nothing in 4.2's to 4.5's data grants the first. The notes name no event: 🟡 Core gives them with Blockbuster, whose names they carry, to
+// 4.5, its last build. 5.0 has their Quests/Generic successors (events/cramsession2018.js); 12.40's Blockbuster is without them.
+export const perkQuests2018 = ["killfirehusks", "killnaturehusks", "killwaterhusks", "killmistmonsters", "killchromehusky", "opencaches"]
+  .map((name) => `blockbusterquest_2018_${name}_repeatable`);
+
 // The requesting build's Blockbuster quests, when the event runs there: 4.0 to 4.5's run, or 12.40's (events/events.js
 // blockbuster2020: the same starting quests in 12.40's data; Hidden_WatchVideo and KillMiniBosses_Repeatable are still there), whose
 // one line needs no part's own start.
 export function blockbusterEventQuests() {
   const run2018 = isEventActive(blockbuster2018);
   if (!run2018 && !isEventActive(blockbuster2020)) return [];
-  const parts = run2018 ? blockbusterPartQuests.filter(({ flag }) => isEventActive(flag)).map(({ questId }) => questId) : [];
+  const parts = run2018 ? blockbusterPartQuests.filter(({ flag }) => isEventActive(flag)).map(({ questId }) => questId).concat(perkQuests2018) : [];
   return [...blockbusterQuests, ...parts].filter((questId) => getQuest(questId));
 }
 

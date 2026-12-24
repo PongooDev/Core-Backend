@@ -8,7 +8,7 @@ import { inBuild } from "../src/builds/context.js";
 import { seasonName, versionOf } from "../src/builds/detect.js";
 import { activeEventFlags, activeMiniBosses, blockbuster2018Phase1, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4,
   configureEvents, eventsActiveUntil, groupMission, lobbySeason4, passiveStorms } from "../src/events/events.js";
-import { blockbusterEventQuests, blockbusterQuests } from "../src/events/blockbuster2018.js";
+import { blockbusterEventQuests, blockbusterQuests, perkQuests2018 } from "../src/events/blockbuster2018.js";
 import { contentUpdateStates, lootHotfixSection } from "../src/events/contentupdates.js";
 import { finalFightRows } from "../src/events/finalfight.js";
 import { hasLtm, inOriginalWindow, ltmNewMode, ltmOfPlaylist, ltmOn, ltmPlaylistOverrides, ltms } from "../src/events/ltms.js";
@@ -247,9 +247,10 @@ test("4.5's Blockbuster quests from Earthquakes to Mailboxes lead on to each oth
 test("Blockbuster's later parts hand out their first quests while their flag is on: Parts 2 and 3 on 4.4, Part 4 on 4.5", () => {
   const quest = (id) => `blockbusterquest_2018_${id}`;
   assert.deepEqual(inBuild(v40, blockbusterEventQuests), blockbusterQuests);
-  assert.deepEqual(inBuild(v442, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem")]);
+  assert.deepEqual(inBuild(v442, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem"), ...perkQuests2018]);
   for (const build of v45s) {
-    assert.deepEqual(inBuild(build, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem"), quest("reactive_earthquakes"), quest("reactive_julyfourth")]);
+    assert.deepEqual(inBuild(build, blockbusterEventQuests), [...blockbusterQuests, quest("hidden_1"), quest("reactive_mayhem"), quest("reactive_earthquakes"), quest("reactive_julyfourth"),
+      ...perkQuests2018]);
   }
   assert.deepEqual(inBuild("4214610", blockbusterEventQuests), [], "5.0: Blockbuster is over");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-b45-"));

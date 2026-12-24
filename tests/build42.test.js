@@ -1,8 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { allowedBuildList, buildChoices } from "../src/builds/allowed.js";
 import { rollContents } from "../src/cardpacks/contents.js";
+import { blockbusterEventQuests, blockbusterQuests, perkQuests2018 } from "../src/events/blockbuster2018.js";
+import { claimQuest, grant } from "../src/profiles/progress.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { openPack } from "../src/services/mcp/commands/OpenCardPack.js";
 import { inBuild } from "../src/builds/context.js";
 import { seasonName, versionOf } from "../src/builds/detect.js";
 import { contentUpdateStates, lootHotfixSection } from "../src/events/contentupdates.js";
@@ -176,6 +184,40 @@ test("4.2 keeps 4.1's gates: common profiles, returns, no content update or curv
 });
 
 // Core-Backend #277: 4.2's map had no group mission alerts and no Elemental Storm alerts.
+test("4.2's repeatable quests pay the Perk Recombobulator's materials: ten item caches 100 RE-PERK!, again and again, llamas don't count", () => {
+  assert.deepEqual(inBuild(v42, blockbusterEventQuests), [...blockbusterQuests, ...perkQuests2018]);
+  assert.deepEqual(inBuild(v41, blockbusterEventQuests), blockbusterQuests, "4.1 has none of them");
+  assert.deepEqual(inBuild("4214610", blockbusterEventQuests), [], "nor 5.0, where Blockbuster is over");
+  assert.ok(inBuild("12837456", blockbusterEventQuests).every((questId) => !perkQuests2018.includes(questId)), "nor 12.40's Blockbuster");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-perk42-"));
+  try {
+    inBuild(v42, () => {
+      const session = openSession(createProfileStore(dir), "4200000000000000000000000000000c");
+      const login = () => clientQuestLogin({ session, notifications: [], profileId: "campaign" });
+      login();
+      const { items } = session.profile("profile0").profile;
+      const held = (templateId) => Object.entries(items).find(([, item]) => item.templateId.toLowerCase() === templateId);
+      const quest = () => held("quest:blockbusterquest_2018_opencaches_repeatable");
+      const rePerk = () => held("accountresource:reagent_alteration_generic")?.[1].quantity ?? 0;
+      const open = (templateId, packSource) => openPack(session, grant(session, templateId, 1, { packSource })[0].itemId ?? held(templateId.toLowerCase())[0], 0);
+      for (const questId of perkQuests2018) assert.equal(held(`quest:${questId}`)?.[1].attributes.quest_state, "Active", questId);
+      open("CardPack:cardpack_bronze", "Store");
+      assert.equal(quest()[1].attributes.completion_open_caches ?? 0, 0, "a llama is no cache");
+      for (const round of [1, 2]) {
+        const before = rePerk();
+        for (let cache = 0; cache < 10; cache++) open("CardPack:cardpack_cache_materials_t02", "ItemCache");
+        assert.equal(quest()[1].attributes.quest_state, "Completed", `round ${round}`);
+        claimQuest(session, quest()[0]);
+        assert.equal(rePerk() - before, 100);
+        assert.equal(quest()[1].attributes.quest_state, "Active");
+        assert.equal(quest()[1].attributes.completion_open_caches ?? 0, 0);
+      }
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("4.2's mission alerts: every group mission has one, and Elemental Storm alerts from Plankerton (#277)", () => {
   const alertsOf = (build) => inBuild(build, () => worldInfo(now)).missionAlerts.flatMap(({ theaterId, availableMissionAlerts }) =>
     availableMissionAlerts.map((alert) => ({ ...alert, theaterId })));

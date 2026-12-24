@@ -3,7 +3,7 @@ import { perBuild } from "../gamedata/read.js";
 import { startingQuests } from "../gamedata/quests.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
 import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, eventRunOf, eventRuns, fortnitemares, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
-import { blockbusterPartQuests, blockbusterQuests } from "./blockbuster2018.js";
+import { blockbusterPartQuests, blockbusterQuests, perkQuests2018 } from "./blockbuster2018.js";
 import { cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
 import { eventQuests, fortnitemaresQuests } from "./fortnitemares.js";
@@ -62,7 +62,7 @@ import { winterQuests } from "./winter2017.js";
 const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }, { flag: mutantStorms, starting: mutantStormsQuests },
   { flag: winter2017, starting: winterQuests }, { flag: mutantStorms2018, starting: mutantStorms2018Quests },
   { flag: spring2018, starting: [...springQuests, ...luckOfTheStormQuests] }, { flag: storm2018, starting: intoTheStormQuests },
-  { flag: blockbuster2018, starting: [...blockbusterQuests, ...blockbusterPartQuests.map(({ questId }) => questId)] },
+  { flag: blockbuster2018, starting: [...blockbusterQuests, ...blockbusterPartQuests.map(({ questId }) => questId), ...perkQuests2018] },
   { flag: blockbuster2020, starting: blockbusterQuests, runs: [blockbuster2018, blockbuster2020] }, { flag: roadTrip2018, starting: roadTripLineQuests },
   { flag: hordeBash, starting: hordeBashQuests },
   { flag: birthday2018, starting: birthdayQuests }, { flag: cramSession2018, starting: cramSessionQuests },
