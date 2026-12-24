@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { resetBattlePass } from "../src/battlepass/reset.js";
 import { inBuild } from "../src/builds/context.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { configureEvents } from "../src/events/events.js";
@@ -163,6 +164,42 @@ test("Wolverine's challenges follow the season's weeks: a schedule each, the pla
   assert.deepEqual(weeks({ challengesAllUnlocked: true }), [first, second]);
   finish(session, "quest_s14_wasabi_q02");
   assert.ok(holds(profile, "AthenaLoadingScreen:lsid_253_hightowerwasabi"));
+}));
+
+const tokensOf = (profile) => Object.fromEntries(Object.values(profile.items)
+  .filter(({ templateId }) => templateId === "ChallengeBundleCompletionToken:challengebundleprogresstracker")
+  .map(({ attributes }) => [attributes.bundle_template, attributes.completion_bits]));
+
+test("challenges of the Battle Pass page, done and cleaned up, leave the token the page reads them as earned from (CoreV2 #1223)", () => withPlayer("tokens1400", (session, profile) => {
+  configureChallenges(() => ({ challengesAllUnlocked: true }));
+  buyBattlePass(session, seasonRewardFunctions());
+  finish(session, "quest_s14_wasabi_q01");
+  assert.deepEqual(tokensOf(profile), {}, "the bundle is still held");
+  athenaQuestLogin(session);
+  const wolverine = "ChallengeBundle:questbundle_s14_wasabi_01";
+  assert.deepEqual(tokensOf(profile), { [wolverine]: [1] });
+  assert.equal(holds(profile, wolverine), false, "earned only without the bundle");
+
+  finish(session, "quest_style_honeydew_q01");
+  athenaQuestLogin(session);
+  assert.deepEqual(tokensOf(profile), { [wolverine]: [1] }, "one of the style's two challenges");
+  finish(session, "quest_style_honeydew_q02");
+  athenaQuestLogin(session);
+  const both = { [wolverine]: [1], "ChallengeBundle:questbundle_s14_alternatestyles_01": [3] };
+  assert.deepEqual(tokensOf(profile), both);
+
+  // A player whose challenges were cleaned up before the tokens came.
+  for (const [itemId, { templateId }] of Object.entries(profile.items)) if (templateId.startsWith("ChallengeBundleCompletionToken:")) delete profile.items[itemId];
+  inBuild(v1340, () => athenaQuestLogin(session));
+  assert.deepEqual(tokensOf(profile), {}, "13.40 has no such page");
+  athenaQuestLogin(session);
+  assert.deepEqual(tokensOf(profile), both);
+  athenaQuestLogin(session);
+  assert.equal(heldIds(profile, "challengebundlecompletiontoken:").length, 2, "one each");
+
+  resetBattlePass(session, 14);
+  athenaQuestLogin(session);
+  assert.deepEqual(tokensOf(profile), {}, "a reset pass has nothing done");
 }));
 
 test("an outfit's Awakening Challenges give its built-in emote, an ItemAccessToken only 14.00 on is sent", () => withPlayer("thor1400", (session, profile) => {

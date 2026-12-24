@@ -4,6 +4,7 @@ import { bannerTemplateId } from "../gamedata/banners.js";
 import { dataBuilds } from "../gamedata/read.js";
 import { log } from "../log.js";
 import { lockerCosmeticId, removeLockerCosmetic, seasonRewardFunctions } from "../profiles/athena.js";
+import { forgetCompletedSchedules } from "../profiles/challenges.js";
 import { trackChanges } from "../profiles/changes.js";
 import { defaultBanner } from "../profiles/defaults.js";
 import { heldGiftBoxes, isBattlePassGiftBox } from "../profiles/giftboxes.js";
@@ -163,6 +164,7 @@ export function resetBattlePass(session, season) {
         result.challenges += 1;
       }
     }
+    forgetCompletedSchedules(tracker, schedules);
     if (quests.size) delete profile.coreBattlePassDaily;
 
     // Its unopened gift boxes, profile0's (profiles/giftboxes.js).

@@ -1152,6 +1152,53 @@ function restoreShownSchedules(session, athena, now) {
   }
 }
 
+// Season 14's Battle Pass page (UBattlePassRewardPagedTrack, UBattlePassRewardChallenges, new in 14.00) reads a cleaned-up
+// bundle's completion from its progress token (CoreV2 #1223). 14.10 (CL-14312695): the track's Wolverine, weekly style and
+// foil rewards (AthenaSeason14's AdditionalBookSchedule, each a schedule) read as earned only while the profile holds a
+// ChallengeBundleCompletionToken for the bundle and no longer the bundle itself (0x59FF8B0, the token found by 0x2B277B0;
+// 14.00's 0x2A83240). Without the token the reward stays locked, and its challenges (0x5A0F460), whose quests are gone too,
+// read "???" (HiddenChallengeText). The outfits' Awakening Challenges use the same widget. The page reads the token's
+// presence alone; 🟡 completion_bits is every bit of the bundle's CareerQuestBitShifts, its quests each followed by its
+// stages in all 141 of 14.10's Season14 bundles, and completion_times stays empty, as no tag of these bundles asks for it.
+// Schedules cleaned up before #1223 get theirs at the next quest login.
+const firstTokenSeason = 14;
+const withStages = (questId) => [questId, ...(getAthenaQuest(questId)?.rewards ?? [])
+  .filter(({ templateId }) => typeOf(templateId) === "quest").flatMap(({ templateId }) => withStages(idOf(templateId)))];
+function settleCompletionTokens(session) {
+  const season = athenaSeason();
+  if (!(season?.seasonNumber >= firstTokenSeason)) return;
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  const ofPass = new Set((season.bookPaidRewards ?? []).flatMap(({ rewards }) => rewards)
+    .filter(({ templateId }) => typeOf(templateId) === "challengebundleschedule").map(({ templateId }) => idOf(templateId)));
+  for (const scheduleId of profile.coreCleanedUpSchedules ?? []) {
+    if (!ofPass.has(scheduleId) || heldSchedule(profile, scheduleId)) continue;
+    for (const { bundle: bundleId } of athenaChallengeSchedules()[scheduleId]?.bundles ?? []) {
+      if (careerToken(profile, bundleId) || heldBundle(profile, bundleId)) continue;
+      const quests = (athenaChallengeBundles()[bundleId]?.quests ?? []).flatMap(({ quest }) => withStages(quest));
+      const bits = Array(Math.ceil(quests.length / 32)).fill(0);
+      quests.forEach((_, index) => { bits[index >> 5] |= 1 << (index & 31); });
+      tracker.addItem(crypto.randomUUID(), {
+        templateId: careerTokenTemplate,
+        attributes: { bundle_template: `ChallengeBundle:${bundleId}`, completion_bits: bits, completion_times: [] },
+        quantity: 1
+      });
+    }
+  }
+}
+
+// The admin panel's Battle Pass reset (battlepass/reset.js): the schedules' challenges start over, so their being done is forgotten.
+export function forgetCompletedSchedules(tracker, scheduleIds) {
+  const { profile } = tracker;
+  for (const scheduleId of scheduleIds) {
+    for (const { bundle: bundleId } of athenaChallengeSchedules()?.[scheduleId]?.bundles ?? []) {
+      const token = careerToken(profile, bundleId);
+      if (token) tracker.removeItem(token[0]);
+    }
+  }
+  if (profile.coreCleanedUpSchedules) profile.coreCleanedUpSchedules = profile.coreCleanedUpSchedules.filter((id) => !scheduleIds.has(id));
+}
+
 export function settleCompletedSchedules(session, athena, now = new Date()) {
   const schedules = athenaChallengeSchedules() ?? {};
   const tracker = session.profile("athena");
@@ -1176,6 +1223,7 @@ export function settleCompletedSchedules(session, athena, now = new Date()) {
     profile.coreCleanedUpSchedules = [...new Set([...(profile.coreCleanedUpSchedules ?? []), scheduleId])];
     log("Battle Royale", `${session.accountId} completed ${scheduleId}: the schedule, its ${bundles.length === 1 ? "bundle" : `${bundles.length} bundles`} and ${quests} challenges are cleaned up`);
   }
+  settleCompletionTokens(session);
 }
 
 // A staged challenge ("Stage 1 of 5", Quest_BR_Land_Chain_03a to _03e): each stage's rewards name the next stage's quest
