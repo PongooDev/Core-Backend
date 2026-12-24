@@ -142,20 +142,11 @@ export function upgradeItemBulk(session, itemId, desiredLevel, desiredTier, conv
 // _Weapons or _Traps, "Used to promote heroes, increasing their max level. Can be earned by gaining Venture Levels") takes an item at
 // its highest level two levels past it, up to five times. DefaultGameDataSTW: MinLevelToPromoteItem 50, LevelsPerItemPromotion 2,
 // MaxPromotionsPerItem 5; ItemPromotionCosts has a row a promotion (Hero1 to Hero5, Worker, Weapon, Trap), here
-// gamedata/promotions.json. 🟡 The two levels' XP is asked for too, as the item screen adds it (read, not seen): XPAccountItemLevels
-// has values at level 50 and 60 and nothing between, read as a straight line.
+// gamedata/promotions.json. 🟡 The two levels' XP is asked for too, as the item screen adds it (read, not seen).
 const promotions = perBuild((read) => read("promotions", {}));
 const isTrap = (templateId) => /^schematic:sid_(wall|floor|ceiling)_/i.test(templateId);
 const promotionKind = (item, info) => ({ FortHeroType: "Hero", FortWorkerType: "Worker",
   FortSchematicItemDefinition: isTrap(item.templateId) ? "Trap" : "Weapon" })[info.class];
-function levelCostAt(row, level) {
-  const curve = upgradeData().levelCosts[row] ?? [];
-  if (curve[level]) return curve[level];
-  const before = curve.slice(0, level).findLastIndex(Boolean);
-  const after = curve.findIndex((cost, at) => at > level && cost);
-  if (before < 0) return 0;
-  return after < 0 ? curve[before] : Math.trunc(curve[before] + (curve[after] - curve[before]) * (level - before) / (after - before));
-}
 
 export function promoteItem(session, itemId) {
   const tracker = session.profile("profile0");
@@ -168,7 +159,7 @@ export function promoteItem(session, itemId) {
   if (level < minLevel || level < info.maxLevel) fail(`${item.templateId} is level ${level}: promotions start at ${minLevel}`);
   const done = Math.floor((level - minLevel) / levelsPerPromotion);
   if (done >= maxPromotions) fail(`${item.templateId} has had its ${maxPromotions} promotions`);
-  const xp = Array.from({ length: levelsPerPromotion }, (_, step) => levelCostAt(info.levelCost, level + step)).reduce((sum, cost) => sum + cost, 0);
+  const xp = (upgradeData().levelCosts[info.levelCost] ?? []).slice(level, level + levelsPerPromotion).reduce((sum, cost) => sum + cost, 0);
   pay(tracker, [...row[done], ...(xp > 0 ? [{ templateId: xpResource[info.class], quantity: xp }] : [])]);
   tracker.setItemAttribute(itemId, "level", level + levelsPerPromotion);
   itemChanged(session, "Upgrade", tracker.profile.items[itemId]);

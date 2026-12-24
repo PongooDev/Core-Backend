@@ -6,7 +6,7 @@ import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
-import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { buildVersions, releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { datedEvent, oroCalendarEvent, sanitizeDatedFlags, spyGamesCalendarEvent } from "../src/events/datedflags.js";
@@ -18,9 +18,11 @@ import { season4Flag } from "../src/events/season4flags.js";
 import { lteSpyGames, spyGamesStates } from "../src/events/spygames.js";
 import { athenaChallengeSchedules, athenaCosmetics, athenaSeason, seasonLevels } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
+import { upgradeData } from "../src/gamedata/upgrades.js";
 import { addSeasonXp, athenaNeedsSetUp, athenaQuestLogin, recordMatchProgress, setUpAthena } from "../src/profiles/athena.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { researchCurve } from "../src/research/stats.js";
 import { eventStoreOffers, eventStorefront, weeklyStorefront } from "../src/store/eventstore.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { post, send, startBackend, userLogin } from "./helpers.js";
@@ -295,15 +297,15 @@ test("UpgradeItemBulk levels an item to the level asked for at once, or changes 
   const backend = await startBackend();
   try {
     const login = await userLogin(backend.port, "Bulk1221");
-    const command = (name) => `/fortnite/api/game/v2/profile/${login.accountId}/client/${name}?profileId=profile0&rvn=-1`;
+    const command = client(backend.port, login, agentOf("12.21", v1221), "campaign");
     const give = (templateId, quantity = 1) => post(backend.port, `/admin/api/accounts/${login.accountId}/grant`, undefined, { templateId, quantity });
-    const profile = async () => (await post(backend.port, command("QueryProfile"), login.token, {})).body.profileChanges[0].profile;
+    const profile = async () => (await command("QueryProfile")).profile;
     const find = async (templateId) => Object.entries((await profile()).items).find(([, item]) => item.templateId === templateId);
     await give("Hero:hid_constructor_rushbase_uc_t01");
     await give("AccountResource:heroxp", 2000);
     const [heroId] = await find("Hero:hid_constructor_rushbase_uc_t01");
     // Uncommon costs 150 a level: levels 1 to 4 cost 150 + 300 + 450 + 600.
-    const bulk = (body) => post(backend.port, command("UpgradeItemBulk"), login.token, { targetItemId: heroId, desiredTier: "", conversionRecipeIndexChoice: 0, ...body });
+    const bulk = (body) => command("UpgradeItemBulk", { targetItemId: heroId, desiredTier: "", conversionRecipeIndexChoice: 0, ...body });
     assert.equal((await bulk({ desiredLevel: 5 })).status, 200);
     assert.equal((await find("Hero:hid_constructor_rushbase_uc_t01"))[1].attributes.level, 5);
     assert.equal((await find("AccountResource:heroxp"))[1].quantity, 500);
@@ -314,6 +316,17 @@ test("UpgradeItemBulk levels an item to the level asked for at once, or changes 
   } finally {
     backend.close();
   }
+});
+
+// From 12.21 a curve table keeps only the keys a straight line between them can't give (tools/extractor's Curves).
+test("no build's level costs, ratings or research costs have a hole between two levels", () => {
+  for (const build of Object.keys(buildVersions)) inBuild(build, () => {
+    const { levelCosts, recycleXp, ratings } = upgradeData();
+    const research = ["fortitude", "offense", "resistance", "technology"].map((stat) => [stat, researchCurve(`${stat}_cost`) ?? []]);
+    for (const [row, values] of [levelCosts, recycleXp, ratings].flatMap((rows) => Object.entries(rows)).concat(research)) {
+      assert.ok(values.slice(1).every((value) => value > 0), `${versionOf(build)}'s ${row}: ${values}`);
+    }
+  });
 });
 
 // Core-Backend #530: Season 12's level is the season's, but 12.00's curve (level 4: 80,000 XP) isn't 12.10's and 12.21's

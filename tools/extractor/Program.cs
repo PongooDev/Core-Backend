@@ -1090,6 +1090,8 @@ static int? MaxStackSize(JsonNode? node, string templateId)
     return scalable["Value"] is JsonValue scalar ? (int)Math.Round(scalar.GetValue<double>()) : null;
 }
 
+// A curve table's rows, one value a level. From 12.21 a row holds only the keys a straight line between them can't give
+// (XPAccountItemLevels: levels 1 and 50), and the game evaluates the levels between (FSimpleCurve::Eval, RCIM_Linear).
 static SortedDictionary<string, List<double>> Curves(DefaultFileProvider provider, string path)
 {
     var curves = new SortedDictionary<string, List<double>>(StringComparer.Ordinal);
@@ -1099,7 +1101,12 @@ static SortedDictionary<string, List<double>> Curves(DefaultFileProvider provide
     {
         var keys = row!["Keys"]!.AsArray().Select(k => (time: (int)k!["Time"]!.GetValue<double>(), value: k["Value"]!.GetValue<double>())).ToList();
         var values = new List<double> { 0 };
-        for (var level = 1; level <= keys.Max(k => k.time); level++) values.Add(keys.FirstOrDefault(k => k.time == level).value);
+        for (var level = 1; level <= keys[^1].time; level++)
+        {
+            var next = keys.FindIndex(k => k.time >= level);
+            var (to, from) = (keys[next], keys[Math.Max(next - 1, 0)]);
+            values.Add(to.time == level || next == 0 ? to.value : from.value + (to.value - from.value) * (level - from.time) / (to.time - from.time));
+        }
         curves[name] = values;
     }
     return curves;
