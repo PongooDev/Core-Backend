@@ -4,7 +4,7 @@ import { athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, getAthe
 import { log } from "../log.js";
 import { seasonHistoryStart, seasonMoment } from "../store/itemshop.js";
 import { eventDaysOf } from "../events/fourteendays.js";
-import { lobbySeason12, season12 } from "../events/events.js";
+import { lobbySeason12, lobbySeason13, season12 } from "../events/events.js";
 import { season12ReleaseDays } from "../events/season12.js";
 import { giveGiftBox } from "./giftboxes.js";
 import { findItem } from "./items.js";
@@ -257,9 +257,17 @@ function seasonClockDays(now, settingsValue = settingsProvider()) {
   return { days: Math.max(0, Math.floor((now.getTime() - Date.parse(epoch)) / dayMs)), epoch };
 }
 // The days an event schedule's event has had (events/fourteendays.js eventDaysOf; null while the build doesn't serve it).
+// Season 13's (events/season13.js, the Build-A-Brella's) follow the admin's weekly settings the same, and on the original
+// dates stand at least on the build's release day. They stop at the build's last finished week (lastFinishedWeek), as the later
+// ones are stand-ins like the weeks': 13.00's Quest_S13_BuildABrella_07 to _10 and 13.20's _10 count to 1 (later 50 and 500).
 const eventDaysOn = (eventName, now) => {
   const days = eventDaysOf(eventName, now);
-  return days !== null && seasonClocked(eventName) ? seasonClockDays(now).days : days;
+  if (days === null) return null;
+  if (String(eventName).toLowerCase() === lobbySeason13.toLowerCase()) {
+    const lastDay = lastFinishedWeek[Number(currentBuild())] ? weeklyEntries().at(-1).unlockValue : Infinity;
+    return Math.min(lastDay, challengeUnlock(undefined, now).mode === "original" ? days : seasonClockDays(now).days);
+  }
+  return seasonClocked(eventName) ? seasonClockDays(now).days : days;
 };
 
 // The season's weekly schedule's weeks (Season3_Challenge_Schedule: the one unlocking by days), Week 1 first: each

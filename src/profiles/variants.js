@@ -266,27 +266,38 @@ export function grantPanelVariantToken(session, tokenId) {
 // write "RichColor.%s" back, the locker's with owned []. 12.21 (CL-12353830) has the same "RichColor." and "RichColor.%s"
 // strings. The hex is kept as the build's client sends it: 8 digits (an FColor) up to 12.21, 32 (FLinearColor's raw bits,
 // "%08X%08X%08X%08X") on 12.30.
-export const richColorChannel = "RichColor";
+// 13.00 (CL-13649278) to 13.40 have six such channels on the Build-A-Brella (Umbrella_BuildABrella: RichColor the trail,
+// RichColor2 to RichColor6 the canopy, shaft, topper, handle and second canopy colour; rewardgraphs.js), each owned through a
+// token (VTID_640 to 645) whose style is the bare "RichColor". 13.40's item reader is 0x22C7680, its locker writer 0x54D77D0.
+const richColorChannels = /^RichColor\d*$/;
+export const isRichColorChannel = (channel) => typeof channel === "string" && richColorChannels.test(channel);
 const richColorStyle = /^RichColor\.(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{32})$/;
 export const isRichColorStyle = (style) => typeof style === "string" && richColorStyle.test(style);
 
-// The item's RichColor channel set to style ("RichColor.<hex>"), owning it: the colour the player picked on Maya's screen
-// (profiles/rewardgraphs.js setRewardGraphConfig). 🟡 Owned holds the picked colour only: no client data says what Epic's
-// owned list held for a free colour; the reader takes either "RichColor" or "RichColor.<hex>" as Property.RichColor.
-export function setRichColor(session, itemId, style) {
+// A RichColor channel's entry with the picked colour. A token's "RichColor" stays owned: it is what unlocked the channel
+// (ownsTokenStyle, takeBackVariantToken). 🟡 Without one (Maya) owned holds the picked colour only: no client data says what
+// Epic's owned list held for a free colour; the reader takes either "RichColor" or "RichColor.<hex>" as Property.RichColor.
+const withRichColor = (channel, owned, style) => {
+  const kept = owned.filter((held) => !isRichColorStyle(held));
+  return { channel, active: style, owned: kept.length ? kept : [style] };
+};
+
+// The item's RichColor channel set to style ("RichColor.<hex>"): the colour the player picked on Maya's or the
+// Build-A-Brella's screen (profiles/rewardgraphs.js).
+export function setRichColor(session, itemId, channel, style) {
   const tracker = session.profile("athena");
   const item = tracker.profile.items[itemId];
-  if (!item || !isRichColorStyle(style)) return;
+  if (!item || !isRichColorChannel(channel) || !isRichColorStyle(style)) return;
   const variants = variantsOf(item);
-  const picked = { channel: richColorChannel, active: style, owned: [style] };
-  const updated = variants.some((entry) => entry.channel === richColorChannel)
-    ? variants.map((entry) => (entry.channel === richColorChannel ? picked : entry)) : [...variants, picked];
+  const picked = withRichColor(channel, variants.find((entry) => entry.channel === channel)?.owned ?? [], style);
+  const updated = variants.some((entry) => entry.channel === channel)
+    ? variants.map((entry) => (entry.channel === channel ? picked : entry)) : [...variants, picked];
   if (JSON.stringify(updated) !== JSON.stringify(item.attributes.variants)) tracker.setItemAttribute(itemId, "variants", updated);
 }
 
 // EquipBattleRoyaleCustomization's variantUpdates on the slotted item: each channel's active style, when the item owns it.
-// A RichColor channel the item has (a colour picked on Maya's screen) takes any colour, as the locker sends the one it read
-// back with owned [] (see richColorChannel).
+// A RichColor channel the item has takes any colour and nothing else, as the locker sends the one it read back with owned []
+// (see isRichColorChannel): "RichColor." for a channel without a colour yet.
 export function applyVariantUpdates(session, itemId, updates) {
   if (!itemId || !Array.isArray(updates) || !updates.length) return;
   const tracker = session.profile("athena");
@@ -296,8 +307,8 @@ export function applyVariantUpdates(session, itemId, updates) {
   if (!variants.length) return;
   const updated = variants.map((entry) => {
     const update = updates.find((candidate) => candidate?.channel === entry.channel);
-    if (update && entry.channel === richColorChannel && isRichColorStyle(update.active)) {
-      return { ...entry, active: update.active, owned: [update.active] };
+    if (update && isRichColorChannel(entry.channel)) {
+      return isRichColorStyle(update.active) ? withRichColor(entry.channel, entry.owned, update.active) : entry;
     }
     return update && typeof update.active === "string" && entry.owned.includes(update.active) ? { ...entry, active: update.active } : entry;
   });

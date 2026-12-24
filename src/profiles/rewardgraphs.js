@@ -3,7 +3,7 @@ import { McpError } from "../errors.js";
 import { athenaRewardGraphs, athenaVariantTokens } from "../gamedata/athena.js";
 import { log } from "../log.js";
 import { giveGiftBox } from "./giftboxes.js";
-import { applyVariantUpdates, defaultVariants, heldItemId, ownsTokenStyle, richColorChannel, setRichColor, styleTag } from "./variants.js";
+import { applyVariantUpdates, defaultVariants, heldItemId, isRichColorChannel, isRichColorStyle, ownsTokenStyle, setRichColor, styleTag } from "./variants.js";
 
 // The reward graphs (UAthenaRewardEventGraph, Athena/Items/RewardGraph; gamedata/athena.js athenaRewardGraphs), 11.31's
 // (CL-10800459) Winterfest Lodge: 14 presents under the tree (ERG.Node.A.1 to A.11, B.1, C.1, D.1), each opened with a key.
@@ -129,6 +129,12 @@ export function rewardKeysLeft(graph, attributes, nowMs = Date.now()) {
 
 const refuse = (message, vars = []) => { throw new McpError("errors.com.epicgames.fortnite.item_consumption_failed", message, vars); };
 
+// The build's CosmeticVariantToken of a node's reward ({cosmetic, channel, variant}), or undefined.
+const tokenOf = (templateId) => {
+  const tokens = athenaVariantTokens() ?? {};
+  return tokens[Object.keys(tokens).find((id) => id.toLowerCase() === String(templateId).toLowerCase())];
+};
+
 // UFortMcpProfileAthena::UnlockRewardNode {nodeId, rewardGraphId} (11.30's and 11.31's SDK; the Lodge's
 // UFortGameStateComponent_EventLevel::TryToClaimRewardGraphNode): opens a present. rewardGraphId is the graph's item id (its
 // template id, as athena items go). The node needs its parents opened, its day reached (DaysFromEventStartToUnlock) and
@@ -149,9 +155,10 @@ function graphItemOf(tracker, graphItemId) {
 
 // 12.00 adds rewardCfg (UnlockRewardNode's third FString): the hex colour (%02X%02X%02X%02X of an FColor, R G B A) of a node
 // whose screen entry is a colour picker (12.00 0x7FF6935A2DD0 sends it only when that entry's flag is set, else ""). No node
-// of S12_HeroSelections has one (Maya's channels are all fixed styles), so it is accepted and not kept; 🟡 where Epic kept it
-// isn't in the client.
-export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Date.now()) {
+// of S12_HeroSelections has one (Maya's channels are all fixed styles). The Build-A-Brella's colour nodes (13.00 to 13.40,
+// S13_UmbrellaSelections' Tier05 to Tier10) send the picked colour's 32 digits here (13.40 0x56A8390): 🟡 it becomes the
+// umbrella's colour with the unlock, as the client asks for nothing more until the screen is left.
+export function unlockRewardNode(session, graphItemId, nodeId, give, rewardCfg = "", nowMs = Date.now()) {
   const tracker = session.profile("athena");
   const { itemId, item, graph } = graphItemOf(tracker, graphItemId);
   const node = graph.nodes.find((entry) => entry.node.toLowerCase() === String(nodeId).toLowerCase());
@@ -188,11 +195,16 @@ export function unlockRewardNode(session, graphItemId, nodeId, give, nowMs = Dat
     boxes.get(key).loot.push(...loot);
   }
   for (const [giftBox, { params, loot }] of boxes) if (giftBox) giveGiftBox(session, giftBox, loot, params);
+  const colour = `RichColor.${rewardCfg}`;
+  for (const token of isRichColorStyle(colour) ? node.rewards.map((reward) => tokenOf(reward.templateId)) : []) {
+    const cosmeticId = token && heldItemId(tracker.profile, token.cosmetic);
+    if (cosmeticId) setRichColor(session, cosmeticId, token.channel, colour);
+  }
   log("Battle Royale", `${session.accountId} opened ${node.node} of ${item.templateId}`);
 }
 
 // The held cosmetic the graph's nodes style (S12_HeroSelections: Maya, CID_695), by its rewards' variant tokens.
-const graphCosmeticId = (profile, graph, tokenOf) => {
+const graphCosmeticId = (profile, graph) => {
   for (const node of graph.nodes) {
     for (const reward of node.rewards) {
       const token = tokenOf(reward.templateId);
@@ -231,6 +243,10 @@ const graphCosmeticId = (profile, graph, tokenOf) => {
 // Cosmetics.Variant.Property.RichColor tag). Up to 12.21 the hex is an FColor's 8 digits; 12.30 (CL-12624643) sends the
 // FLinearColor's four floats as raw bits, "%08X%08X%08X%08X" (R G B A, 32 digits): the leave at 0xFFFF800923337EC0 and
 // UFortCosmeticRichColorVariant's own "RichColor.%s" at 0xFFFF800920BDC180 (Core-Backend #565, refused as "isn't a node").
+// The Build-A-Brella's colours are nodes: 13.00's (CL-13649278, 0x5449C40) to 13.40's (0x56CB890) leave writes a colour pick
+// as "<node tag>:<32 digits>" ("ERG.Node.Tier08.0:3F80..."), the open (13.40 0x56CCB30) looks the part before the colon up as
+// a node. The colour goes on the node's token's channel, one of the umbrella's six; the leave (13.40 0x56D3630) then reloads
+// the picks from the umbrella item (0x22B9F00), as the locker and the match's loadout (0x229EA80, glider 0x22986D0) read it.
 const colourEntry = /^[^:]+:(?:[0-9A-Fa-f]{8}|[0-9A-Fa-f]{32})$/;
 const maxStateEntries = 64;
 export function setRewardGraphConfig(session, graphItemId, state) {
@@ -239,21 +255,21 @@ export function setRewardGraphConfig(session, graphItemId, state) {
   }
   const tracker = session.profile("athena");
   const { itemId, item, graph } = graphItemOf(tracker, graphItemId);
-  const tokens = athenaVariantTokens() ?? {};
-  const tokenOf = (templateId) => tokens[Object.keys(tokens).find((id) => id.toLowerCase() === String(templateId).toLowerCase())];
   const picks = new Map();
   const kept = [];
   const skipped = [];
   const colours = [];
   for (const entry of state) {
-    const node = graph.nodes.find((candidate) => candidate.node.toLowerCase() === entry.toLowerCase());
+    const isColour = colourEntry.test(entry);
+    const [tag, hex] = isColour ? entry.split(":") : [entry];
+    const node = graph.nodes.find((candidate) => candidate.node.toLowerCase() === tag.toLowerCase());
     if (!node) {
-      if (!colourEntry.test(entry)) {
+      if (!isColour) {
         throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", `${entry} isn't a node of ${item.templateId}`, [entry]);
       }
       kept.push(entry);
-      const [channel, hex] = entry.split(":");
-      if (styleTag(channel) === richColorChannel) colours.push(`${richColorChannel}.${hex}`);
+      const channel = styleTag(tag);
+      if (isRichColorChannel(channel)) colours.push([channel, `RichColor.${hex}`]);
       continue;
     }
     const styles = [];
@@ -264,10 +280,11 @@ export function setRewardGraphConfig(session, graphItemId, state) {
       const cosmeticId = heldItemId(tracker.profile, token.cosmetic);
       owned &&= defaultVariants(token.cosmetic).some((channel) => channel.channel === token.channel && channel.owned.includes(token.variant))
         || Boolean(cosmeticId && ownsTokenStyle(tracker.profile, token));
-      if (cosmeticId) styles.push([cosmeticId, { channel: token.channel, active: token.variant }]);
+      const active = hex && isRichColorChannel(token.channel) ? `RichColor.${hex}` : token.variant;
+      if (cosmeticId) styles.push([cosmeticId, { channel: token.channel, active }]);
     }
     if (!owned) {
-      skipped.push(node.node);
+      skipped.push(entry);
       continue;
     }
     kept.push(entry);
@@ -278,8 +295,28 @@ export function setRewardGraphConfig(session, graphItemId, state) {
   }
   tracker.setItemAttribute(itemId, "player_state", kept);
   for (const [cosmeticId, updates] of picks) applyVariantUpdates(session, cosmeticId, updates);
-  const outfit = colours.length ? graphCosmeticId(tracker.profile, graph, tokenOf) : undefined;
-  if (outfit) setRichColor(session, outfit, colours.at(-1));
+  const outfit = colours.length ? graphCosmeticId(tracker.profile, graph) : undefined;
+  if (outfit) for (const [channel, colour] of colours) setRichColor(session, outfit, channel, colour);
   log("Battle Royale", `${session.accountId} set ${item.templateId}'s picks: ${kept.join(", ") || "none"}`
     + (skipped.length ? ` (not owned, left out: ${skipped.join(", ")})` : ""));
+}
+
+// Colours a Build-A-Brella save left in player_state alone, before Core put them on the umbrella: the client sends a save only
+// when it differs from player_state, so they would stay off it. Only onto a channel that has no colour yet.
+export function settleRewardGraphColours(session) {
+  const tracker = session.profile("athena");
+  for (const { templateId, attributes } of Object.values(tracker.profile.items)) {
+    const nodes = isRewardGraph(templateId) ? athenaRewardGraphs()[graphNameOf(templateId)]?.nodes : undefined;
+    if (!nodes || !Array.isArray(attributes.player_state)) continue;
+    for (const entry of attributes.player_state.filter((held) => colourEntry.test(held))) {
+      const [tag, hex] = entry.split(":");
+      const node = nodes.find((candidate) => candidate.node.toLowerCase() === tag.toLowerCase());
+      const token = node?.rewards.map((reward) => tokenOf(reward.templateId)).find((held) => isRichColorChannel(held?.channel));
+      const cosmeticId = token && ownsTokenStyle(tracker.profile, token) ? heldItemId(tracker.profile, token.cosmetic) : undefined;
+      const channel = cosmeticId && tracker.profile.items[cosmeticId].attributes.variants.find((held) => held.channel === token.channel);
+      if (!channel || isRichColorStyle(channel.active)) continue;
+      setRichColor(session, cosmeticId, token.channel, `RichColor.${hex}`);
+      log("Battle Royale", `${session.accountId}: ${node.node}'s saved colour is on ${token.cosmetic} now`);
+    }
+  }
 }

@@ -26,7 +26,7 @@ import { spyGamesFlagsNow } from "../events/spygames.js";
 import { oroFlagsNow } from "../events/oro.js";
 import { astronomicalChallengesFlagsNow } from "../events/astronomical.js";
 import { stormTheAgencyFlagsNow } from "../events/stormtheagency.js";
-import { grantRewardGraph, purchaseRewardGraph, settleRewardGraphs } from "./rewardgraphs.js";
+import { grantRewardGraph, purchaseRewardGraph, settleRewardGraphColours, settleRewardGraphs } from "./rewardgraphs.js";
 import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime1040FlagsNow, pandora1020FlagsNow, urgentMissionsFlagsNow,
   zoneWars1040FlagsNow } from "../events/seasonx.js";
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
@@ -2512,6 +2512,7 @@ export function athenaQuestLogin(session) {
   settleCompletedSchedules(session, seasonFunctions);
   settleEventSchedules(session);
   settleRewardGraphs(session, winterfestFlagsNow());
+  settleRewardGraphColours(session);
   settleStyleSchedules(session, seasonFunctions);
   settleChallengeSchedules(session, seasonFunctions);
   settleMapDiscoveryQuests(session);
