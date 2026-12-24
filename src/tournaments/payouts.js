@@ -53,11 +53,12 @@ export function grantPayouts(session, rows) {
 }
 
 // Gives a player what an event owes them on the session the caller has open (recordresults'), and notes it. The caller
-// commits the session.
-export function payPlayerOnSession(store, event, session, options = {}, now = new Date()) {
+// commits the session, or passes commit to have it saved before the note: a prize whose save failed is still owed then.
+export function payPlayerOnSession(store, event, session, options = {}, now = new Date(), commit = () => {}) {
   const due = payoutsDue(event, session.accountId, options);
   if (!due.length) return [];
   const given = grantPayouts(session, due);
+  commit();
   store.markPaid(event.id, session.accountId, due.map(payoutKey), now);
   log("Tournaments", `${session.accountId} given ${event.name}'s prizes (${due.map(payoutKey).join(", ")}): ${given.join(", ") || "nothing new"}`);
   return due;
@@ -77,8 +78,7 @@ export async function payEvent(context, event, { final = false } = {}, now = new
     if (context.accounts && !context.accounts.get(accountId)) return false;
     try {
       const session = openSession(profiles, accountId);
-      const given = payPlayerOnSession(store, event, session, { final, board }, now).length > 0;
-      session.commit();
+      const given = payPlayerOnSession(store, event, session, { final, board }, now, () => session.commit()).length > 0;
       notifyProfiles(context, session);
       return given;
     } catch (err) {
@@ -90,14 +90,18 @@ export async function payEvent(context, event, { final = false } = {}, now = new
 }
 
 // An event over: its placement prizes (and any points prize not yet given) go out, once. Settled only when everyone has
-// theirs: a backend stopped before that gives the rest at its next start (createPayoutSettler), by the event's paid.
+// theirs: a backend stopped before that, or a profile that couldn't be saved, gets the rest at the next start
+// (createPayoutSettler), by the event's paid.
 export async function settleEvent(context, eventId, now = new Date()) {
   const event = context.tournaments?.get(eventId);
   if (!event || event.payoutsSettledAt || !isOver(event, now)) return false;
   const { players } = event;
   await payEvent(context, event, { final: true }, now);
+  const board = leaderboardOf(event);
+  const stillOwed = board.some(({ accountId }) => (!context.accounts || context.accounts.get(accountId))
+    && payoutsDue(event, accountId, { final: true, board }).length);
   // Not when its points were reset meanwhile, which ended the giving: a settled event can't get new times.
-  if (context.tournaments.get(eventId) === event && event.players === players && !event.payoutsSettledAt) context.tournaments.markSettled(event.id, now);
+  if (!stillOwed && context.tournaments.get(eventId) === event && event.players === players && !event.payoutsSettledAt) context.tournaments.markSettled(event.id, now);
   return true;
 }
 

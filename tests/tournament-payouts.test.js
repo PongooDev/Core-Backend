@@ -158,6 +158,28 @@ test("prizes broken off midway are given to the rest at the next start, none twi
   assert.equal(store.get(again.id).payoutsSettledAt, undefined);
 }));
 
+test("a prize whose profile couldn't be saved is still owed, and given the next time the ended event is settled", () => withStore(async (store, dataDir) => {
+  const begun = new Date("2026-11-14T10:00:00Z");
+  const after = new Date("2026-11-14T12:00:00Z");
+  const event = store.create({ name: "Cup", playlist: "showdownSolo", startsAt: begun.toISOString(), endsAt: "2026-11-14T11:00:00Z",
+    payoutTable: [{ scoringType: "rank", threshold: 10, vbucks: 100 }] }, begun);
+  for (const accountId of ["lucky", "unlucky"]) event.players[accountId] = { matches: [{ matchId: "m1", place: 1, kills: 2, points: 5, at: begun.toISOString() }] };
+  const profiles = createProfileStore(dataDir);
+  const held = () => ["lucky", "unlucky"].map((accountId) => vbucks(openSession(profiles, accountId).profile("profile0").profile));
+  const start = held();
+  // Windows refuses the rename while a virus scanner has the file open.
+  const locked = { ...profiles, save: (profile) => {
+    if (profile.accountId === "unlucky") throw Object.assign(new Error("EPERM: operation not permitted, rename"), { code: "EPERM" });
+    return profiles.save(profile);
+  } };
+  await settleEvent({ tournaments: store, profiles: locked }, event.id, after);
+  assert.deepEqual(held(), [start[0] + 100, start[1]]);
+  assert.equal(event.payoutsSettledAt, undefined);
+  assert.equal(await settleEvent({ tournaments: store, profiles }, event.id, after), true);
+  assert.deepEqual(held(), start.map((amount) => amount + 100));
+  assert.ok(event.payoutsSettledAt);
+}));
+
 const queryProfile = async (backend, player, profileId) => (await post(backend.port,
   `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=${profileId}&rvn=-1`, player.token, {})).body.profileChanges[0].profile;
 const vbucks = (profile) => Object.values(profile.items).filter((item) => /^currency:mtx/i.test(item.templateId) && item.attributes.platform === "Epic")
