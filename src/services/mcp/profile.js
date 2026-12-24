@@ -1,12 +1,15 @@
 import express from "express";
 import { requireAuth, requireDedicatedServer, requireOwnAccount } from "../../accounts/auth.js";
 import { requireLoopback } from "../../admin/local.js";
-import { currentBuild } from "../../builds/context.js";
+import { currentBuild, inBuild } from "../../builds/context.js";
+import { buildVersions } from "../../builds/detect.js";
 import { McpError, sendError } from "../../errors.js";
 import { log, recordUnknown } from "../../log.js";
 import { mtxProfileId, noteClientBuild, usesCommonProfiles } from "../../profiles/common.js";
+import { settleCollections } from "../../profiles/collections.js";
 import { isKnownProfile } from "../../profiles/ids.js";
 import { settleCreativePlots } from "../../profiles/creative.js";
+import { matchBuildOf } from "../../matchmaking/sessions.js";
 import { lockTimeout } from "../../profiles/locks.js";
 import { settleCloudSaves } from "../../profiles/outposts.js";
 import { removeIslandFiles } from "../dss/dss.js";
@@ -148,6 +151,8 @@ function runCommand(commands, context, {
     if (profileId === "creative") {
       settleCreativePlots(session, new Date(), { onLost: ({ plotItemId }) => removeIslandFiles(dataDir, { owner: req.params.accountId, plotItemId }) });
     }
+    // The season's fishing collection (profiles/collections.js), for the player's own client and the gameserver.
+    if (profileId === "collections" && (ownClient || locks)) settleCollections(session);
     const tracker = session.profile(profileId);
     const notifications = [];
     // Some server commands change several players at once (EarnScore); each other player gets their own session.
@@ -221,6 +226,16 @@ function seenByServer({ tokens }) {
   };
 }
 
+// The fish CoreV2 reports name no build in their User-Agent ("Core V2"), and each season has a collection of its own: the build is the
+// one the body names, else the player's match's. With neither the request is refused below, as an unknown profile.
+const inMatchBuild = ({ sessions }) => (req, res, next) => {
+  if (req.query.profileId !== "collections" || Object.hasOwn(buildVersions, currentBuild())) return next();
+  const build = [String(req.body?.build ?? ""), matchBuildOf(sessions, req.params.accountId)].find((id) => Object.hasOwn(buildVersions, id));
+  if (build) return inBuild(build, next);
+  log("MCP", `${req.params.command} on ${req.params.accountId}'s collections left out: the gameserver's build isn't known`);
+  next();
+};
+
 export function profileRoutes(context) {
   const router = express.Router();
 
@@ -235,7 +250,7 @@ export function profileRoutes(context) {
   // The gameserver acting for its players, with its DedicatedServer client token (UMcpProfileGroup::SendRequestNow's
   // dedicated-server branch, restored by CoreV2).
   router.post("/fortnite/api/game/v2/profile/:accountId/dedicated_server/:command",
-    requireAuth(context.tokens), requireDedicatedServer, requireExistingAccount(context), seenByServer(context), waitForEarnScore(context),
+    requireAuth(context.tokens), requireDedicatedServer, requireExistingAccount(context), seenByServer(context), waitForEarnScore(context), inMatchBuild(context),
     runCommand(serverCommands, context, { deliverScores: true, locks: context.locks, notify: true }));
 
   // The profile token check (5.41, CL-4363240: UFortOnlineAccount's VerifyProfileToken, 0x10B37D0, through the MCP's

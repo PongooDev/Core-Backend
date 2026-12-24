@@ -10,7 +10,7 @@ import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 import { resultRulesOf, takesDefaultsPlace } from "../../events/ltms.js";
-import { customKeyOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
+import { customKeyOf, matchBuildOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
 import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, matchRestedXp, superchargeXp,
@@ -256,9 +256,7 @@ export function battleRoyaleRoutes(context) {
   // none (User-Agent "Core V2"), so its results are read with that build's game data, the quests the player holds there
   // among them (1.10's 50v50 challenge, events/fiftyfifty.js, is in 1.10's data only); a report that names its build, or
   // a player on no session, keeps the request's.
-  const matchBuild = (accountId) => (Object.hasOwn(buildVersions, currentBuild()) ? undefined : sessions.list()
-    .filter((session) => buildVersions[session.hostBuild] && sessionMembers(session).includes(accountId))
-    .sort((a, b) => Date.parse(b.lastUpdated) - Date.parse(a.lastUpdated))[0]?.hostBuild);
+  const matchBuild = (accountId) => (Object.hasOwn(buildVersions, currentBuild()) ? undefined : matchBuildOf(sessions, accountId));
   // The season of the match a player's result comes from, for its leaderboards (Core-Backend #151): its build's (1.11's
   // Season 2, 1.8 to 1.10's Season 1), else the request's when it names a Battle Royale build, else the season the
   // player's profile is in, as the result's progress is read (profiles/seasons.js).

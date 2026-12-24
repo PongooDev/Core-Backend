@@ -5,6 +5,7 @@ import { isServerAccountName } from "../../accounts/password.js";
 import { sendError } from "../../errors.js";
 import { playlistNameOfId } from "../../events/ltms.js";
 import { athenaSeason } from "../../gamedata/athena.js";
+import { collectionStats, isCollectionStat } from "../../profiles/collections.js";
 import { profileSeason, seasonNumber } from "../../profiles/seasons.js";
 import { isTimeStat, windowEnd, windows } from "../../stats/store.js";
 import { allowsHosting, defaultHostingIps, requestAddress } from "../../network.js";
@@ -186,6 +187,8 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
         if (record) answer[statName] = socialBookLevelValue(record, season);
       }
     }
+    const fishNames = requested?.filter(isCollectionStat) ?? [];
+    if (fishNames.length) Object.assign(answer, collectionStats(profiles.read(accountId, "collections"), fishNames));
     return answer;
   }
 

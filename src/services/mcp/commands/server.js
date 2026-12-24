@@ -5,6 +5,7 @@ import { getDifficulty } from "../../../gamedata/world.js";
 import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
 import { advanceAthenaObjectives, settleDailyPunchCard } from "../../../profiles/athena.js";
+import { recordCatches } from "../../../profiles/collections.js";
 import { settleStwCosmeticLocker } from "../../../profiles/cosmeticlocker.js";
 import { clearEndedFrostniteRun, noteFrostniteRunEnded } from "../../../events/frostnite2018.js";
 import { createNewIsland, createNewIslandFromLinkCode, deleteIsland, duplicateIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata,
@@ -260,6 +261,10 @@ export const serverCommands = {
   // The gameserver reads and locks a player's world profiles when it registers them (profiles/locks.js); a Frostnite run
   // that ended leaves its backpack (theater1) to be emptied at the first of the two (events/frostnite2018.js).
   QueryProfile: queryServerProfile,
+
+  // The fish a match's players caught (profiles/collections.js).
+  AddToCollection: (args) => recordCatches(args, [args.req.body]),
+  BulkUpdateCollections: (args) => recordCatches(args, args.req.body?.items),
 
   // The server holds a player's world profiles while they are in its zone.
   LockProfiles: lockWorldProfiles,

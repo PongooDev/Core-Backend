@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import path from "node:path";
+import { buildVersions } from "../builds/detect.js";
 import { createSnapshotWriter, readJson } from "../json-file.js";
 import { log } from "../log.js";
 import { allowsHosting, createNetwork, isLoopback, normalizeAddress, requestAddress } from "../network.js";
@@ -133,6 +134,12 @@ export function customKeyOf(sessions, accountId) {
     ?? latest(live.filter((entry) => sessionMembers(entry).includes(accountId)));
   return session?.customKey ?? null;
 }
+
+// The build of the match a player's report comes from, when it names none (CoreV2's own, User-Agent "Core V2"): the one their session's
+// gameserver named when it made the session (its own client's requests name it), the latest such session's.
+export const matchBuildOf = (sessions, accountId) => sessions.list()
+  .filter((session) => buildVersions[session.hostBuild] && sessionMembers(session).includes(accountId))
+  .sort((a, b) => Date.parse(b.lastUpdated) - Date.parse(a.lastUpdated))[0]?.hostBuild;
 
 // Whether a player's match gives no challenge progress, season XP or V-Bucks: a custom matchmaking key's match while the
 // admin panel's "Custom matches give no challenge progress or rewards" (settings.customMatchNoRewards) is on, its
