@@ -855,6 +855,13 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     return Number.isInteger(value) && value >= 0 ? value : defaultMatchStartBufferSec;
   }
 
+  // Queued's status for a ticket that queued by link code (player.option.creative.islandCode: Party Royale's bus, a
+  // Creative matchmaking portal). The game's own matchmaking panel (13.40, 14.00 Cr_MatchmakingFeedback_V2) asks the links
+  // service for the island the status names (AFortPlayerControllerAthena's queue status handler, 13.40 0x1F4A7B0, reads
+  // ticket.status.creative.islandCode), then shows its title and hides the player count while queuedPlayers is 0. Without
+  // the key it asks for an empty code and stays at its placeholder, "00/00" with no title (PongooDev/CoreV2#1216).
+  const islandStatus = (ticket) => (ticket.islandCode ? { "ticket.status.creative.islandCode": ticket.islandCode } : {});
+
   // Queued's status for a member (#160): the match start countdown and the players connected, for a client that shows
   // them (1.7.2 to 2.4.2) with the panel's setting on, else none.
   function matchStartStatus(member, players, delaySec) {
@@ -1047,7 +1054,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const shown = start ? matchStartStatus(member, start.players, start.delaySec) : {};
       if (!member.queued || Object.keys(shown).length) {
         member.queued = true;
-        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, party.size), estimatedWaitSec: (member.etaSec ||= estimatedWaitSec(playDelayMs)), status: shown }));
+        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, party.size), estimatedWaitSec: (member.etaSec ||= estimatedWaitSec(playDelayMs)), status: { ...islandStatus(member.ticket), ...shown } }));
       }
       member.ws.send(status("SessionAssignment", { matchId }));
       setTimeout(() => {
@@ -1283,7 +1290,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
         // The host's Start Match button while its custom match forms (#186), the match's one host party only; without the
         // key the client collapses it.
         if (forming && canStartMatch(member.ticket) && hostOf(forming) === party) shown["ticket.status.canStartMatch"] = "true";
-        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, queuedPlayers), estimatedWaitSec: member.etaSec, status: shown }));
+        member.ws.send(status("Queued", { ticketId: member.ticket.ticketId, queuedPlayers: queuedPlayersFor(member.ticket, queuedPlayers), estimatedWaitSec: member.etaSec, status: { ...islandStatus(member.ticket), ...shown } }));
       }
     }
   }
@@ -1647,7 +1654,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // until the server answers AssignMatch (Core-Backend #325).
     if (!party.done && !party.queued && !ws.closed) {
       party.queued = true;
-      ws.send(status("Queued", { ticketId: ticket.ticketId, queuedPlayers: queuedPlayersFor(ticket, party.size), estimatedWaitSec: 0, status: {} }));
+      ws.send(status("Queued", { ticketId: ticket.ticketId, queuedPlayers: queuedPlayersFor(ticket, party.size), estimatedWaitSec: 0, status: islandStatus(ticket) }));
     }
   }
 

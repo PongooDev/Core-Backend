@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { bucketForLinkCode, playlistLinkJson, playlistLinkOf } from "../src/services/links/playlistlinks.js";
 import { playlistCuratedContent, queuedPortalIsland } from "../src/services/links/islands.js";
 import { dedicatedServerToken, get, send, startBackend, userLogin } from "./helpers.js";
+import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
 
 // 12.50's (CL-13137020) Party Royale bus queues by link code (PongooDev/CoreV2#1161): the links service answers the game's
 // own playlist codes, and a ticket by link code plays the code's playlist.
@@ -47,6 +48,20 @@ test("the links service answers the bus's code, and its ticket queues the code's
     const issued = JSON.parse(Buffer.from(ticket.body.payload, "base64").toString("utf8"));
     assert.equal(issued.bucketId, "13137020:0:EU:Playlist_DefaultSquad");
     assert.equal(issued.fillTeam, true);
+
+    // Queued names the code, which the game's matchmaking panel asks the links service for (PongooDev/CoreV2#1216).
+    const queuedStatus = async (body) => {
+      const connection = await matchmakingClient(backend.port, authorizationOf(body));
+      for (let index = 0; index < 2; index++) await connection.next();
+      const { payload } = JSON.parse(await connection.next());
+      assert.equal(payload.state, "Queued");
+      connection.close();
+      return payload.status;
+    };
+    assert.deepEqual(await queuedStatus(ticket.body), { "ticket.status.creative.islandCode": "9876-5432-1003" });
+    const lobby = await as(backend.port, player.token, `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}` +
+      `?partyPlayerIds=${player.accountId}&bucketId=13137020:0:EU:Playlist_DefaultSquad`);
+    assert.deepEqual(await queuedStatus(lobby.body), {}, "a ticket without a link code names none");
   } finally {
     backend.close();
   }
