@@ -214,6 +214,11 @@ test("admin shop API separates Season 1 and Season 2 catalog and historical rota
 
 // Core-Backend #222: neither the histories nor the random shop sell a Battle Pass reward of any season; the host's own
 // custom shop may (CoreV2 #902).
+test("emoticons that came with an outfit are sold, and make no other emoticon so", () => {
+  const sold = inBuild("14312695", () => customShopCosmetics()).filter(({ type, neverSold }) => type === "Emoticon" && !neverSold);
+  assert.deepEqual(sold.map(({ templateId }) => templateId).sort(), ["AthenaDance:emoji_s14_elastic_cupcake", "AthenaDance:emoji_s14_elastic_water"]);
+});
+
 test("only the custom shop sells a Battle Pass reward, of any season", () => {
   const blackKnight = "AthenaCharacter:cid_035_athena_commando_m_medieval"; // Season 2, tier 70
   const highOctane = "AthenaGlider:glider_id_017_assassin"; // Season 3, the Tier 100 challenges

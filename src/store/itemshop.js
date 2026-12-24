@@ -551,30 +551,32 @@ const sellable = (templateId, cosmetic) => shopClasses.includes(cosmetic?.class)
 const customSellable = (templateId, cosmetic) => shopClasses.includes(cosmetic?.class) && Boolean(lockerCosmeticId(templateId))
   && !isStockCosmetic(templateId);
 
-// The classes with a recorded sale in some season's history: no day of them sold a spray, emoticon, toy (the Pigskin was free) or
-// loading screen.
-let soldClasses;
-const isSoldClass = (cosmeticClass) => {
-  if (!soldClasses) {
-    const free = new Set(Object.values(seasonHistories).flatMap(({ days }) => days.flatMap((day) => [...day.featured, ...day.daily]))
-      .filter(([, price]) => price === 0).map(([id]) => id.toLowerCase()));
-    const sold = new Set(soldCosmeticIds({}).history.map((id) => id.toLowerCase()).filter((id) => !free.has(id)));
-    soldClasses = new Set(dataBuilds.flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())))
-      .filter(([id]) => sold.has(id.toLowerCase())).map(([, cosmetic]) => cosmetic.class));
+// The history's sales: ids, everything sold, and classes, those with an item sold on a tile of its own. No day sold a spray, emoticon,
+// toy (the Pigskin was free) or loading screen that way: the Boundless outfits' emoticons came with them, which says nothing of the others.
+let recordedSales;
+const wasSold = (templateId, cosmeticClass) => {
+  if (!recordedSales) {
+    const tiles = Object.values(seasonHistories).flatMap(({ days }) => days.flatMap((day) => [...day.featured, ...day.daily]));
+    const free = new Set(tiles.filter(([, price]) => price === 0).map(([id]) => id.toLowerCase()));
+    const paid = (list) => new Set(list.map((id) => id.toLowerCase()).filter((id) => !free.has(id)));
+    const own = paid(tiles.map(([id]) => id));
+    recordedSales = { ids: paid(soldCosmeticIds({}).history), classes: new Set(dataBuilds
+      .flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())))
+      .filter(([id]) => own.has(id.toLowerCase())).map(([, cosmetic]) => cosmetic.class)) };
   }
-  return soldClasses.has(cosmeticClass);
+  return recordedSales.classes.has(cosmeticClass) || recordedSales.ids.has(templateId.toLowerCase());
 };
 
 // What the custom shop can list on the requesting build, in the locker's order of types, then by name. neverSold marks
 // what Epic's shop didn't sell, for a host who wants an accurate one: the items no shop sells (profiles/athena.js
-// nonShopCosmeticIds), the Handmade ones and the types with no recorded sale.
+// nonShopCosmeticIds), the Handmade ones and, of the types with no sale of their own, what came with nothing sold.
 export function customShopCosmetics() {
   const cosmetics = athenaCosmetics();
   const nonShop = new Set(nonShopCosmeticIds().map((id) => id.toLowerCase()));
   return lockerCosmetics()
     .filter((id) => shopClasses.includes(cosmetics[id].class) && !isStockCosmetic(id))
     .map((id) => ({ ...shopEntry(id, cosmetics[id]),
-      neverSold: nonShop.has(id.toLowerCase()) || cosmetics[id].rarity === "Handmade" || !isSoldClass(cosmetics[id].class) }))
+      neverSold: nonShop.has(id.toLowerCase()) || cosmetics[id].rarity === "Handmade" || !wasSold(id, cosmetics[id].class) }))
     .sort((a, b) => cosmeticTypeOrder.indexOf(a.type) - cosmeticTypeOrder.indexOf(b.type) || a.name.localeCompare(b.name));
 }
 
