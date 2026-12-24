@@ -127,12 +127,13 @@ const currentPlayers = (session) => players(session).length;
 // The custom matchmaking key (#186) of the match a player is playing, null for a public match or a player on no session.
 // The gameserver's reports name no session (CoreV2's recordresults has its own match id, UpdateQuests only the progress),
 // so the player's session is the one they are registered on now, else the latest they were on (as their keys stay).
-export function customKeyOf(sessions, accountId) {
+// at: when the report was made, for one that is sent again later: a match given its key after that isn't the report's.
+export function customKeyOf(sessions, accountId, at = Date.now()) {
   const latest = (list) => list.sort((a, b) => Date.parse(b.lastUpdated) - Date.parse(a.lastUpdated))[0];
   const live = sessions?.list?.() ?? [];
   const session = latest(live.filter((entry) => players(entry).includes(accountId)))
     ?? latest(live.filter((entry) => sessionMembers(entry).includes(accountId)));
-  return session?.customKey ?? null;
+  return Date.parse(session?.customKeyAt ?? 0) > at ? null : session?.customKey ?? null;
 }
 
 // The build of the match a player's report comes from, when it names none (CoreV2's own, User-Agent "Core V2"): the one their session's
@@ -144,8 +145,8 @@ export const matchBuildOf = (sessions, accountId) => sessions.list()
 // Whether a player's match gives no challenge progress, season XP or V-Bucks: a custom matchmaking key's match while the
 // admin panel's "Custom matches give no challenge progress or rewards" (settings.customMatchNoRewards) is on, its
 // default. Epic's custom matches gave none.
-export function rewardlessMatch(sessions, settings, accountId) {
-  return settings?.customMatchNoRewards !== false && customKeyOf(sessions, accountId) !== null;
+export function rewardlessMatch(sessions, settings, accountId, at = Date.now()) {
+  return settings?.customMatchNoRewards !== false && customKeyOf(sessions, accountId, at) !== null;
 }
 
 // The open slots follow the lists: each list's maximum less the players in it. The server checks the counts it gets back
@@ -348,6 +349,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       const session = this.get(id);
       if (session) {
         session.customKey = customKey || null;
+        session.customKeyAt = new Date().toISOString();
         persist();
       }
       return session;

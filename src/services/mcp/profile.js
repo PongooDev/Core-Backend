@@ -7,6 +7,7 @@ import { McpError, sendError } from "../../errors.js";
 import { log, recordUnknown } from "../../log.js";
 import { mtxProfileId, noteClientBuild, usesCommonProfiles } from "../../profiles/common.js";
 import { settleCollections } from "../../profiles/collections.js";
+import { isRepeat } from "../../profiles/matchreports.js";
 import { isKnownProfile } from "../../profiles/ids.js";
 import { settleCreativePlots } from "../../profiles/creative.js";
 import { matchBuildOf } from "../../matchmaking/sessions.js";
@@ -218,21 +219,23 @@ function requireExistingAccount({ accounts }) {
   };
 }
 
-// A player its gameserver acts for is in its match (the party service's absences).
+// A player its gameserver acts for is in its match (the party service's absences), but for challenge progress it sends again later.
 function seenByServer({ tokens }) {
   return (req, res, next) => {
-    tokens.seen?.(req.params.accountId);
+    if (!isRepeat(req.body?.sentSecondsAgo)) tokens.seen?.(req.params.accountId);
     next();
   };
 }
 
-// The fish CoreV2 reports name no build in their User-Agent ("Core V2"), and each season has a collection of its own: the build is the
-// one the body names, else the player's match's. With neither the request is refused below, as an unknown profile.
+// The fish and the repeated challenge progress CoreV2 reports name no build in their User-Agent ("Core V2"), and each season has a
+// collection and challenges of its own: the build is the one the body names, else the player's match's. With neither, catches are refused
+// below, as an unknown profile, and progress counts in the season the profile is in.
 const inMatchBuild = ({ sessions }) => (req, res, next) => {
-  if (req.query.profileId !== "collections" || Object.hasOwn(buildVersions, currentBuild())) return next();
+  const isCatch = req.query.profileId === "collections";
+  if (!(isCatch || (req.query.profileId === "athena" && req.params.command === "UpdateQuests")) || Object.hasOwn(buildVersions, currentBuild())) return next();
   const build = [String(req.body?.build ?? ""), matchBuildOf(sessions, req.params.accountId)].find((id) => Object.hasOwn(buildVersions, id));
   if (build) return inBuild(build, next);
-  log("MCP", `${req.params.command} on ${req.params.accountId}'s collections left out: the gameserver's build isn't known`);
+  if (isCatch) log("MCP", `${req.params.command} on ${req.params.accountId}'s collections left out: the gameserver's build isn't known`);
   next();
 };
 

@@ -1,0 +1,50 @@
+import crypto from "node:crypto";
+
+// What a gameserver's match reports have given already, so one that CoreV2 sends again (its answer never came) counts once. Kept in the
+// profile the report changes, saved with the change, so a backend that restarts still knows. CoreV2 sends for 12 hours at most.
+const keptMs = 2 * 24 * 60 * 60 * 1000;
+const keptCount = 500;
+const isKept = (at, now) => now - Date.parse(at) < keptMs;
+
+// BulkUpdateCollections' reportId, the same in every sending of a report. Whether the report is new; one without an id always is.
+const reportIdPattern = /^[0-9a-f]{32}$/i;
+export function isNewCatchReport(tracker, reportId, now = Date.now()) {
+  if (typeof reportId !== "string" || !reportIdPattern.test(reportId)) return true;
+  const id = reportId.toLowerCase();
+  const held = Object.entries(tracker.profile.coreCatchReports ?? {}).filter(([, at]) => isKept(at, now));
+  if (held.some(([known]) => known === id)) return false;
+  tracker.profile.coreCatchReports = Object.fromEntries([...held, [id, new Date(now).toISOString()]].slice(-keptCount));
+  tracker.noted = true;
+  return true;
+}
+
+// UpdateQuests' advance: the game sends the first itself, without an id, so a report is known by its list and the moment it was sent. A
+// repeat (CoreV2's) says how long ago that was, sentSecondsAgo. The first can take a while to arrive, even until after a repeat counted.
+const earlyMs = 5 * 1000;
+const lateMs = 180 * 1000;
+const isArrivalOf = (sent, arrived) => arrived >= sent - earlyMs && arrived <= sent + lateMs;
+export const isRepeat = (sentSecondsAgo) => Number.isFinite(sentSecondsAgo) && sentSecondsAgo >= 0;
+export const sentAt = (sentSecondsAgo, now = Date.now()) => (isRepeat(sentSecondsAgo) ? now - sentSecondsAgo * 1000 : now);
+
+function listKey(advance) {
+  const list = (Array.isArray(advance) ? advance : []).filter((entry) => typeof entry?.statName === "string" && Number.isInteger(entry.count) && entry.count > 0)
+    .map(({ statName, count }) => `${statName.toLowerCase()}:${count}`).sort();
+  return list.length ? crypto.createHash("sha1").update(list.join("\n")).digest("base64") : null;
+}
+
+// Whether the list is new. Two firsts with one list are two matches' (or two saves'), so a first is only held against a repeat, and each
+// repeat stands for one first.
+export function isNewAdvance(tracker, { advance, sentSecondsAgo } = {}, now = Date.now()) {
+  const key = listKey(advance);
+  if (!key) return true;
+  const repeat = isRepeat(sentSecondsAgo);
+  const sent = sentAt(sentSecondsAgo, now);
+  const held = (tracker.profile.coreQuestAdvances ?? []).filter(({ at }) => isKept(at, now));
+  const known = held.find((entry) => entry.key === key
+    && (repeat ? isArrivalOf(sent, Date.parse(entry.at)) : entry.awaitsFirst && isArrivalOf(Date.parse(entry.at), now)));
+  if (known && !repeat) delete known.awaitsFirst;
+  if (!known) held.push({ key, at: new Date(sent).toISOString(), ...(repeat ? { awaitsFirst: true } : {}) });
+  tracker.profile.coreQuestAdvances = held.slice(-keptCount);
+  tracker.noted = true;
+  return !known;
+}

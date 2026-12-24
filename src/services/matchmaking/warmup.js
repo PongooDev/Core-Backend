@@ -52,6 +52,7 @@ import { botModeFor, botsInMode, matchBots, noBotsInCustomMatch } from "../../ma
 // Athena.bMegaStormEnabled (the hotfix's switch) is on, and turns the switch off for a match that doesn't get it.
 // resultsOnce: this backend counts a player's match once however often its report (recordresults, with its matchId) comes, so
 // the server may send one again whose answer it didn't get.
+// progressOnce: the same for a match's catches and challenge progress (BulkUpdateCollections and UpdateQuests, profiles/matchreports.js).
 // Only the DedicatedServer client (CoreV2's requests) or a gameserver account hosting a session may ask.
 const maxAccountIds = 200;
 
@@ -112,7 +113,8 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
       botsMode: mode === null ? null : { id: mode, enabled: event ? true : !noBotsInCustomMatch(current.bots, customKey) && botsInMode(current.bots, mode) },
       stormDestructionPercent: stormDestructionPercent(current.events),
       takenBotNames: takenBotNames(accounts, req.body?.botNames),
-      resultsOnce: true
+      resultsOnce: true,
+      progressOnce: true
     });
   });
 

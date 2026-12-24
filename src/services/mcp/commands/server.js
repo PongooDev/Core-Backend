@@ -6,6 +6,7 @@ import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
 import { advanceAthenaObjectives, settleDailyPunchCard } from "../../../profiles/athena.js";
 import { recordCatches } from "../../../profiles/collections.js";
+import { isNewAdvance, isNewCatchReport, sentAt } from "../../../profiles/matchreports.js";
 import { settleStwCosmeticLocker } from "../../../profiles/cosmeticlocker.js";
 import { clearEndedFrostniteRun, noteFrostniteRunEnded } from "../../../events/frostnite2018.js";
 import { createNewIsland, createNewIslandFromLinkCode, deleteIsland, duplicateIsland, modifyPlotPermissions, restoreDeletedIsland, setLastUsedPlot, setPlotMetadata,
@@ -39,8 +40,8 @@ function advance(session, updates, held = null) {
 
 // Whether a player's Battle Royale quest progress is skipped as their match is a custom matchmaking key's (#186,
 // matchmaking/sessions.js rewardlessMatch); logged when it is.
-function customMatchSkips(context, accountId, command) {
-  if (!rewardlessMatch(context.sessions, context.settings?.get?.(), accountId)) return false;
+function customMatchSkips(context, accountId, command, at = Date.now()) {
+  if (!rewardlessMatch(context.sessions, context.settings?.get?.(), accountId, at)) return false;
   log("MCP", `${command} for ${accountId}: a custom match (key ${customKeyOf(context.sessions, accountId)}), no challenge progress`);
   return true;
 }
@@ -264,7 +265,12 @@ export const serverCommands = {
 
   // The fish a match's players caught (profiles/collections.js).
   AddToCollection: (args) => recordCatches(args, [args.req.body]),
-  BulkUpdateCollections: (args) => recordCatches(args, args.req.body?.items),
+  BulkUpdateCollections(args) {
+    if (args.profileId === "collections" && !isNewCatchReport(args.tracker, args.req.body?.reportId)) {
+      return log("MCP", `${args.req.params.accountId}'s catches of report ${args.req.body.reportId} were counted already`);
+    }
+    recordCatches(args, args.req.body?.items);
+  },
 
   // The server holds a player's world profiles while they are in its zone.
   LockProfiles: lockWorldProfiles,
@@ -348,8 +354,13 @@ export const serverCommands = {
   // are skipped there.
   // A custom matchmaking key's match (Core-Backend #186) advances none of them while the admin panel's "Custom matches give
   // no challenge progress or rewards" is on (its default), as Epic's custom matches gave no challenge progress.
+  // One that comes again (sentSecondsAgo) counts once (profiles/matchreports.js).
   UpdateQuests({ req, session, context, profileId }) {
-    if (profileId === "athena") return customMatchSkips(context, req.params.accountId, "UpdateQuests") || advanceAthenaObjectives(session, req.body?.advance);
+    if (profileId === "athena") {
+      // Before the custom match rule: a repeat can come after the match's session, which names the key, is gone.
+      if (!isNewAdvance(session.profile("athena"), req.body)) return log("MCP", `${req.params.accountId}'s challenge progress of that match was counted already`);
+      return customMatchSkips(context, req.params.accountId, "UpdateQuests", sentAt(req.body?.sentSecondsAgo)) || advanceAthenaObjectives(session, req.body?.advance);
+    }
     advance(session, req.body?.advance, context.primaryMissions.heldOrStart(req.params.accountId));
   },
 

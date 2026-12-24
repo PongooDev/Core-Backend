@@ -66,11 +66,11 @@ const isCodeItem = (templateId) => /^codetoken:|^consumableaccountitem:foundersf
 export const coreFields = {
   coreBackBlings: "array",
   coreBattlePassDaily: "object", coreBattlePassSpend: "object", coreBlanketCosmetics: "array", coreCareerFeats: "object",
-  coreCollections: "object", coreCollectionSeason: "scalar",
+  coreCatchReports: "object", coreCollections: "object", coreCollectionSeason: "scalar",
   coreCleanedUpSchedules: "array", coreDailyPool: "scalar", coreDailyPools: "object", coreDances: "array", coreDungeonsDay: "scalar",
   coreDurabilityWaits: "array", coreEarnedCosmetics: "array", coreFortnitemares2018FounderHeroes: "scalar", coreFounders: "object", coreGrantedBanners: "array",
   coreGrantedCosmetics: "array", coreGrantedStyles: "array", coreHitTheRoadDay: "scalar", coreMigrations: "array", coreOriginalOwner: "array",
-  corePunchCardDay: "scalar", coreRandomSlots: "object", coreRazorGiven: "scalar", coreSeasonItems: "object", coreSeasonPromises: "array",
+  corePunchCardDay: "scalar", coreQuestAdvances: "array", coreRandomSlots: "object", coreRazorGiven: "scalar", coreSeasonItems: "object", coreSeasonPromises: "array",
   coreSeasonRewards: "object", coreSeasons: "object", coreShopBuilds: "object", coreStormKingDay: "scalar", coreStormKingWeek: "scalar",
   coreVariantTokens: "array", coreVentureSeason: "scalar", coreWargamesDay: "scalar", coreWeeklyQuestWeek: "scalar", coreXpScale: "number"
 };
