@@ -17,6 +17,7 @@ import { itemShopOffers } from "../src/store/itemshop.js";
 // Fortnite 13.40 (CL-14113327, Update v13.40 "Joy Ride", 5 August 2020), Chapter 2 Season 3.
 const v1340 = "14113327";
 const v1330 = "13884634";
+const v1400 = "14211474";
 
 test("13.40 is a build of its own, with its own data", () => {
   assert.equal(versionOf(v1340), "13.40");
@@ -35,17 +36,19 @@ test("13.40 has 13.30's playlists and Tank Battle's Squads, and Arsenal in the S
 });
 
 // A mode of 13.40's own that only a host turns on: off without a switch and with Original dates on, listed and sized by its asset with it.
-const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize) => {
+const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize, lastBuild = v1400) => {
   const ltm = ltms.find((entry) => entry.id === id);
-  assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, 14113327]], id);
+  assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, Number(lastBuild)]], id);
   const on = { matchmakingModes: { [id]: true } };
-  assert.deepEqual([ltmOn(id, v1340, { matchmakingModes: {} }), ltmOn(id, v1340, { ...on, ltmOriginalDates: true }), ltmOn(id, v1340, on)], [false, false, true], id);
-  assert.equal(ltmFrontEndPlaylists(v1340, on).find(({ name }) => name === playlistName)?.enabled, true, id);
-  for (const field of [playlistId, playlistName.toLowerCase()]) {
-    assert.deepEqual(playlistTeamsOf(`${v1340}:0:NA:${field}`, v1340), { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize }, `${id} ${field}`);
+  for (const build of new Set([v1340, lastBuild])) {
+    assert.deepEqual([ltmOn(id, build, { matchmakingModes: {} }), ltmOn(id, build, { ...on, ltmOriginalDates: true }), ltmOn(id, build, on)], [false, false, true], `${id} ${build}`);
+    assert.equal(ltmFrontEndPlaylists(build, on).find(({ name }) => name === playlistName)?.enabled, true, `${id} ${build}`);
+    for (const field of [playlistId, playlistName.toLowerCase()]) {
+      assert.deepEqual(playlistTeamsOf(`${build}:0:NA:${field}`, build), { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize }, `${id} ${build} ${field}`);
+    }
   }
 };
-test("Knockout: Shuffle and Knockout: Air Raid are 13.40's, for a host to turn on, with Knockout's tile", () => {
+test("Knockout: Shuffle and Knockout: Air Raid are 13.40's and 14.00's, for a host to turn on, with Knockout's tile", () => {
   for (const mode of [["knockoutShuffleSquads", "Playlist_Mira_Squads", 24532, 16, 4], ["knockoutShuffleDuos", "Playlist_Mira_Duos", 24533, 16, 2],
     ["knockoutAirRaidSquads", "Playlist_Antares_Squads", 24537, 16, 4], ["knockoutAirRaidDuos", "Playlist_Antares_Duos", 24538, 16, 2]]) {
     hostMode(...mode);
@@ -54,7 +57,7 @@ test("Knockout: Shuffle and Knockout: Air Raid are 13.40's, for a host to turn o
   }
 });
 
-test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's, for a host to turn on", () => {
+test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's and 14.00's, for a host to turn on", () => {
   for (const mode of [["tankBattleSeason13Solo", "Playlist_Tank_Solo", 1014, 100, 1], ["tankBattleSeason13Duos", "Playlist_Tank_Duos", 1015, 100, 2],
     ["tankBattleSeason13Squads", "Playlist_Tank_Squads", 1016, 100, 4], ["fishingFrenzySolo", "Playlist_Polaris_Solo", 10229, 40, 1],
     ["ragsToRichesSolo", "Playlist_Titanium_Solo", 890, 100, 1], ["ragsToRichesDuos", "Playlist_Titanium_Duos", 891, 100, 2],
@@ -64,7 +67,7 @@ test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's, for a host to 
 
 test("Buckle Up!, the Joy Ride taxi mode, is 13.40's, for a host to turn on", () => {
   for (const mode of [["joyRideSolo", "Playlist_Nitrogen_Solo", 10312, 16, 1], ["joyRideDuos12", "Playlist_Nitrogen12_Duos", 10316, 6, 2],
-    ["joyRideDuos14", "Playlist_Nitrogen14_Duos", 10319, 7, 2], ["joyRideTrios", "Playlist_Nitrogen12_Trios", 10317, 4, 3]]) hostMode(...mode);
+    ["joyRideDuos14", "Playlist_Nitrogen14_Duos", 10319, 7, 2], ["joyRideTrios", "Playlist_Nitrogen12_Trios", 10317, 4, 3]]) hostMode(...mode, v1340);
 });
 
 test("13.40's Battle Royale objectives carry their stats themselves, as 13.30's rows have them", () => {

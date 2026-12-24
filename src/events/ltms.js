@@ -906,7 +906,8 @@ const build1330 = 13884634;
 // after 13.40) is "Buckle Up!" in 13.40's data; its sizes here are the build's own four playlists' for play, not the "[PH]" copies'.
 const build1340 = 14113327;
 // 14.00 (CL-14211474, Update v14.00, 27 August 2020): its playlist dump has 13.40's 446, each with the same id and sizes, and a 1v1
-// test copy of the Arena's.
+// test copy of the Arena's. 13.40's own modes stay on a host's switch there (Shuffle needs a server with CoreV2 c2e25bc0). Not yet Buckle Up!, whose
+// server side hasn't been run on 14.00.
 const build1400 = 14211474;
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 // 🟡 No source found has the second wave's days, their order, or which of a mode's team sizes ran (the sizes themselves are the
@@ -2354,37 +2355,37 @@ export const ltms = [
   { id: "arsenalSummerSplash", name: "Arsenal (Summer Splash)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1340, build1340], seasons: [13],
     original: summerSplash1340Window("2020-08-05", "2020-08-07"), playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "16 Teams × 1", description: "Each elimination swaps your weapon for the next, weaker one; the first through every weapon wins: the Summer Splash of Update v13.40 (Playlist_Gungame_Reverse, 13.40's, 16 players). Its days are Core's guess." },
-  { id: "knockoutShuffleSquads", name: "Knockout: Shuffle (Squads)", playlistId: 24532, playlistName: "Playlist_Mira_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "knockoutShuffleSquads", name: "Knockout: Shuffle (Squads)", playlistId: 24532, playlistName: "Playlist_Mira_Squads", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira, 13.40's)." },
-  { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira_Duos, 13.40's)." },
-  { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares, 13.40's)." },
-  { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares_Duos, 13.40's)." },
-  { id: "tankBattleSeason13Solo", name: "Tank Battle (Season 13, Solo)", playlistId: 1014, playlistName: "Playlist_Tank_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "tankBattleSeason13Solo", name: "Tank Battle (Seasons 13 and 14, Solo)", playlistId: 1014, playlistName: "Playlist_Tank_Solo", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "100 Teams × 1", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Solo, 13.40's)." },
-  { id: "tankBattleSeason13Duos", name: "Tank Battle (Season 13, Duos)", playlistId: 1015, playlistName: "Playlist_Tank_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "tankBattleSeason13Duos", name: "Tank Battle (Seasons 13 and 14, Duos)", playlistId: 1015, playlistName: "Playlist_Tank_Duos", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Duos, 13.40's)." },
-  { id: "tankBattleSeason13Squads", name: "Tank Battle (Season 13, Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "tankBattleSeason13Squads", name: "Tank Battle (Seasons 13 and 14, Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "100 Teams × 4", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Squads, 13.40's)." },
-  { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 40, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "40 Teams × 1", description: "All loot must be fished, the best of it from fishing spots (Playlist_Polaris_Solo, 13.40's, 40 players)." },
-  { id: "ragsToRichesSolo", name: "Rags to Riches (Solo)", playlistId: 890, playlistName: "Playlist_Titanium_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "ragsToRichesSolo", name: "Rags to Riches (Solo)", playlistId: 890, playlistName: "Playlist_Titanium_Solo", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "100 Teams × 1", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Solo, 13.40's)." },
-  { id: "ragsToRichesDuos", name: "Rags to Riches (Duos)", playlistId: 891, playlistName: "Playlist_Titanium_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "ragsToRichesDuos", name: "Rags to Riches (Duos)", playlistId: 891, playlistName: "Playlist_Titanium_Duos", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Duos, 13.40's)." },
-  { id: "ragsToRichesSquads", name: "Rags to Riches (Squads)", playlistId: 892, playlistName: "Playlist_Titanium_Squads", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "ragsToRichesSquads", name: "Rags to Riches (Squads)", playlistId: 892, playlistName: "Playlist_Titanium_Squads", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "100 Teams × 4", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Squads, 13.40's)." },
   { id: "joyRideSolo", name: "Buckle Up! (Solo)", playlistId: 10312, playlistName: "Playlist_Nitrogen_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
