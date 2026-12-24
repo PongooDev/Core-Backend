@@ -202,6 +202,7 @@ test("a 12.61 client's timeline, stats proxy route and DefaultGame.ini hotfix (t
     assert.equal(stats.status, 200);
     const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini", headers });
     assert.ok(String(ini.body).includes("[/Script/FortniteGame.FortGameFeaturePluginManager]\r\n+DisabledPlugins=Mantis\r\n"));
+    assert.ok(String(ini.body).includes("+CurveTable=/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData;RowUpdate;Default.Bud.SpawnManager.MaxSpawnCount;0;1\r\n"), "Bud the Mushroom on");
   } finally {
     backend.close();
   }

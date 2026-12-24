@@ -9,6 +9,7 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { rollContents } from "../src/cardpacks/contents.js";
 import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { budRows } from "../src/events/bud.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { hitTheRoadWeekNow } from "../src/events/hittheroad.js";
 import { ltmOn, ltms } from "../src/events/ltms.js";
@@ -64,6 +65,12 @@ test("14.00 keeps the lobbies, the Loot Sharks and the vaulted Kingsman, and dro
   assert.deepEqual(livingWorldRows(v1400), [{ table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.Lager.Enable", column: "0", value: 1 }]);
   assert.deepEqual(livingWorldRows(v1400), livingWorldRows(v1340));
   assert.match(update1260PluginSection(v1400), /Mantis/);
+});
+
+test("Bud the Mushroom is on for 12.61, 14.00 and 14.10 alone", () => {
+  const row = [{ table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.Bud.SpawnManager.MaxSpawnCount", column: "0", value: 1 }];
+  for (const build of ["13498980", v1400, v1410]) assert.deepEqual(budRows(build), row, build);
+  for (const build of ["13315662", "13649278", "13777676", "13884634", v1340]) assert.deepEqual(budRows(build), [], build);
 });
 
 // Save the World on a day of Season 4's replay.
