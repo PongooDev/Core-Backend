@@ -2030,7 +2030,7 @@ export const ltms = [
   // 12.50's Operation: Payload (above). Its UIDescription is the asset's.
   { id: "operationPayload", name: "Operation: Payload (Spy Games)", playlistId: 888, playlistName: "Playlist_Uranium_P", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1250, build1261], seasons: [12], defaultOn: true,
     advertise: "New", original: payload1250Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 },
-    teams: "2 Teams × 8", description: "Escort or stop the payload! Switch roles and choose Tech each round. Intel is granted at the end of each round (the asset's words): two teams of eight, Spy Games' third Operation (Playlist_Uranium_P, 12.50's)." },
+    teams: "2 Teams × 8", description: "Escort or stop the payload! Switch roles and choose Tech each round. Intel is granted at the end of each round (the asset's words): two teams of eight, Spy Games' third Operation (Playlist_Uranium_P, 12.50's). It needs real players on both teams: Core adds no bots to it." },
   // 12.60's Operation: Infiltration (above). Its UIDescription is the asset's. otherModeOn: 12.50's own Playlist_Infiltration is
   // Operation: Grotto (2 teams of 12, unfinished), so 12.50 never offers it under this entry's switch.
   { id: "operationInfiltration", name: "Operation: Infiltration (Spy Games)", playlistId: 1089, playlistName: "Playlist_Infiltration", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1260, build1261], seasons: [12], defaultOn: true,
