@@ -13,7 +13,7 @@ import { grant } from "./progress.js";
 //
 // From 1.7.2 (its exe, 1.8 to 1.9.1's SDKs) each EFortMissionAlertCategory has its own quota and claims:
 // lastClaimTimesMap (TMap<EFortMissionAlertCategory, FFortMissionAlertClaimData {missionAlertGUIDs, lastClaimedTimes}>,
-// keyed by the enum's name: General, Storm, Horde, StormLow, Halloween) and oldestClaimIndexForCategory (one index per
+// keyed by the enum's name: General, Storm, Horde, StormLow, and from 1.8 Halloween) and oldestClaimIndexForCategory (one index per
 // enum value). 1.9.1's GetMissionAlertQuotaRemaining (0x2DF8880) looks up the tile's alert's category row
 // (MissionAlertCategories), then that category's claim data: no entry is a claim left; an alert whose guid is among
 // missionAlertGUIDs is done (the map shows it so); otherwise a claim is left while one of lastClaimedTimes is over

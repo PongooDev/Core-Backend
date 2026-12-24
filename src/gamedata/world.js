@@ -1,3 +1,4 @@
+import { currentBuild } from "../builds/context.js";
 import { currentEventsConfig, isEventActive } from "../events/events.js";
 import { miniBossesStay } from "../events/mutantstorms.js";
 import { perBuild } from "./read.js";
@@ -101,6 +102,17 @@ export const hasMissionAlertCategories = () => Object.keys(data().missionAlertCa
 // From 9.00 the build's rows have no Quota: each alert once (profiles/alerts.js). The admin panel's storm quota isn't asked.
 export const missionAlertsOncePerAlert = () => hasMissionAlertCategories() && !Object.values(data().missionAlertCategories).some(({ quota }) => quota > 0);
 
+// The categories a build's table has and its exe's EFortMissionAlertCategory lacks. 1.7.2's (CL-3700114, names at 0x41E0F10 to
+// 0x41E14C0) is General, Storm, Horde, StormLow and Total, but its table already has 1.8's HalloweenCategory row.
+const enumLacks = { 3700114: ["Halloween"] };
+
+// The names the build's EFortMissionAlertCategory has a claim record for, or null where there is no such enum (Cert, 1.2, and from 2.2).
+const rowNameBuild = 3841827;
+export function alertCategoryNames() {
+  if (!hasMissionAlertCategories() || Number(currentBuild()) >= rowNameBuild) return null;
+  return new Set(Object.values(missionAlertCategories()).map(({ category }) => category));
+}
+
 // {category, quota, repeatable} of a MissionAlertCategories row.
 export function missionAlertCategory(rowName) {
   const cat = data().missionAlertCategories[rowName];
@@ -115,7 +127,9 @@ export function missionAlertCategory(rowName) {
 }
 
 export function missionAlertCategories() {
-  const all = data().missionAlertCategories;
+  const rows = data().missionAlertCategories;
+  const lacking = enumLacks[currentBuild()];
+  const all = lacking ? Object.fromEntries(Object.entries(rows).filter(([, { category }]) => !lacking.includes(category))) : rows;
   const customQuota = currentEventsConfig()?.stormAlertQuota;
   const quotas = all[miniBossCategory] ? { ...all, [miniBossCategory]: withMiniBossQuota(miniBossCategory, all[miniBossCategory]) } : all;
   if (Number.isInteger(customQuota) && customQuota >= 1 && all.StormCategory) {
