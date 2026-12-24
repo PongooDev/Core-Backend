@@ -32,6 +32,9 @@ npm.cmd run test:stress                                    # only when you chang
   events and LTMs, its shop. Add to it when a change is build-specific.
 - Area files (`athena`, `quests`, `cloudstorage`, `admin-*`, ...) pin behaviour shared across builds.
 - When a change is for one build, also assert that a neighbouring build is unchanged.
+- `tests/evening.test.js` plays a player's whole evening (Battle Royale and Save the World) on the newest build in
+  `buildVersions`, new and coming from the build before it, and lists everything refused, unknown or lost. A new build
+  gets it without a change.
 
 ## A test backend for gameserver boots
 

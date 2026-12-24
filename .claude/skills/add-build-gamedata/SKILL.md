@@ -41,7 +41,7 @@ appearing in output, stop and write it in `D:\CoreWork\HANDOFF.md` for the owner
    add handlers for missing ones (`docs/agents/mcp-commands.md`).
 8. `tests/build<ver>.test.js`, modelled on the previous build's: version, `dataBuild`, allowed builds, season, key
    cosmetics, quests, events, LTMs, shop. Assert the previous build is unchanged where you touched shared code.
-9. `node --test tests/build<ver>.test.js tests/build<previous>.test.js tests/itemshop-history.test.js tests/admin-shop-bundles.test.js`, then `npm.cmd test` once.
+9. `node --test tests/build<ver>.test.js tests/build<previous>.test.js tests/evening.test.js tests/itemshop-history.test.js tests/admin-shop-bundles.test.js`, then `npm.cmd test` once.
 10. README status table and `.github/ISSUE_TEMPLATE/bug_report.yml` build dropdown, if the bring-up's promotion step
    hasn't done them.
 11. Run `pre-commit-review`, commit only your paths (the pre-commit hook runs; never `--no-verify`; the per-build
