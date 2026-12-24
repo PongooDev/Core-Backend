@@ -34,7 +34,7 @@ import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { grantMakeGoodCosmetics } from "../events/makegood2018.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaCreativePlaytimeIds, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
   getAthenaQuest, heldItemEvents, isHeldCountedItem, isSeasonDaily, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getQuest, objectivesNeeded } from "../gamedata/quests.js";
@@ -1353,11 +1353,11 @@ function activeQuests(tracker) {
     .map(([itemId, item]) => ({ itemId, item, quest: athenaQuestOf(item) }));
 }
 
-export function grantAthenaQuest(tracker, questId) {
+export function grantAthenaQuest(tracker, questId, { announced = false } = {}) {
   const quest = getAthenaQuest(questId);
   if (!quest) return null;
   const now = new Date().toISOString();
-  const attributes = { quest_state: "Active", creation_time: now, last_state_change_time: now, sent_new_notification: false };
+  const attributes = { quest_state: "Active", creation_time: now, last_state_change_time: now, sent_new_notification: announced };
   for (const objective of quest.objectives) attributes[`completion_${objective.name}`] = 0;
   const itemId = crypto.randomUUID();
   tracker.addItem(itemId, { templateId: `Quest:${questId.toLowerCase()}`, attributes, quantity: 1 });
@@ -2289,6 +2289,31 @@ function rerollBattlePassDaily(session, itemId, notifications) {
   notifications.push({ type: "dailyQuestReroll", primary: true, newQuestId });
 }
 
+// 12.00's (CL-11556442) Creative playtime quests: 15, 30, 45, 60 and 75 minutes in Creative (TimeElapsed, one a minute, context
+// Athena.Creative or Athena.Playground). They name no reward: their ability (GA_CreativePlaytimeTracker) sends the gameserver's
+// quest manager an event as each is done, whose accolade (AccoladeId_Medal_Creative_Playtime_<n>) has the XP. No schedule,
+// bundle or season grant names them, so every player gets all five, side by side, as one count runs through them.
+// 🟡 Each day anew: no data says so, but their stat row is creative_playtime_daily_medal up to 13.30 (13.40 and 14.00 hold it
+// in the objective). The day is the punch card's, the day the medals go by. Also as the gameserver reads the profile, for a
+// player who comes to Creative on a day with no quest login yet. Handed out as announced already: they have no name to show, and
+// 14.00's data keeps their announcement back itself (bSuppressQuestGrantedEvent, which 13.40's doesn't have).
+export function settleCreativePlaytime(session, now = Date.now()) {
+  const ids = athenaCreativePlaytimeIds();
+  if (!ids.length) return;
+  const tracker = session.profile("athena");
+  const { start } = punchCardDay(now);
+  const newDay = !(tracker.profile.coreCreativePlaytimeDay >= start);
+  const held = new Set();
+  for (const [itemId, item] of Object.entries(tracker.profile.items)) {
+    const questId = questIdOf(item);
+    if (!ids.includes(questId)) continue;
+    if (newDay) tracker.removeItem(itemId);
+    else held.add(questId);
+  }
+  for (const questId of ids) if (!held.has(questId)) grantAthenaQuest(tracker, questId, { announced: true });
+  if (newDay) tracker.profile.coreCreativePlaytimeDay = start;
+}
+
 // The Battle Royale event quests (events/fiftyfifty.js) of the events the build runs, which the player gets once, and
 // those of the events it doesn't, which leave the quest log unless done (Completed or Claimed), as Save the World's do
 // (events/quests.js, Core-Backend #127).
@@ -2493,5 +2518,6 @@ export function athenaQuestLogin(session) {
   settleSeasonPromise(session, seasonFunctions);
   settleFreeBattlePassToken(session, seasonFunctions);
   settleDailyPunchCard(session);
+  settleCreativePlaytime(session);
   settleSuperchargedXp(session);
 }

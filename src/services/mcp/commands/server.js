@@ -4,7 +4,7 @@ import { log } from "../../../log.js";
 import { getDifficulty } from "../../../gamedata/world.js";
 import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
-import { advanceAthenaObjectives, settleDailyPunchCard } from "../../../profiles/athena.js";
+import { advanceAthenaObjectives, settleCreativePlaytime, settleDailyPunchCard } from "../../../profiles/athena.js";
 import { recordCatches } from "../../../profiles/collections.js";
 import { isNewAdvance, isNewCatchReport, sentAt } from "../../../profiles/matchreports.js";
 import { settleStwCosmeticLocker } from "../../../profiles/cosmeticlocker.js";
@@ -254,7 +254,10 @@ function saveWorld(session, accountId, entry) {
 // 12.10's exe) dresses a Save the World hero from MainMcpProfile's cached loadout, the locker campaign's stat loadouts name.
 function queryServerProfile(context) {
   lockWorldProfiles(context);
-  if (context.profileId === "athena") settleDailyPunchCard(context.session);
+  if (context.profileId === "athena") {
+    settleDailyPunchCard(context.session);
+    settleCreativePlaytime(context.session);
+  }
   if (context.profileId === "profile0") settleStwCosmeticLocker(context.session);
 }
 

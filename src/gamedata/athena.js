@@ -27,6 +27,7 @@ const data = perBuild((read) => {
     // From 1.11 (Season 2), the Battle Pass's daily challenges (EFortQuestType::AthenaBattlePassQuest,
     // Athena/Items/Quests/BattlePass), one a day for its owners besides the three above.
     battlePassDailies: Object.keys(quests).filter((id) => quests[id].type === "AthenaBattlePassQuest"),
+    creativePlaytime: Object.keys(quests).filter((id) => /^quest_br_creative_playtimetracker_[0-9]+$/.test(id)),
     // The items an objective counts as held (ItemEvent HasItem, and from 7.00 HasAccumulatedItem), lowercase.
     heldCountedItems: new Set(Object.values(quests).flatMap((quest) => quest.objectives ?? [])
       .filter((objective) => heldItemEvents.includes(objective.itemEvent) && objective.item).map((objective) => objective.item.toLowerCase())),
@@ -104,6 +105,9 @@ export const seasonDailyIds = () => athenaDailyIds().filter((id) => isSeasonDail
   || (athenaSeason()?.repeatableDailies && dailyWeight(id) > 0));
 
 export const athenaBattlePassDailyIds = () => data().battlePassDailies;
+
+// 12.00's (CL-11556442) Quest_BR_Creative_PlaytimeTracker_0 to _4 (Athena/Items/Quests/Creative/Playtime).
+export const athenaCreativePlaytimeIds = () => data().creativePlaytime;
 
 export const isHeldCountedItem = (templateId) => data().heldCountedItems.has(String(templateId).toLowerCase());
 export const isObjectiveItem = (templateId) => data().objectiveItems.has(String(templateId).toLowerCase());

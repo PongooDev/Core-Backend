@@ -84,6 +84,9 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 // the daily punch card (profiles/athena.js punchMedals), whose XP is added on top. restedXp is EndBattleRoyaleGame's
 // RestedXPAccum, the Supercharged XP the match's XP events took, which accoladeXp leaves out (matchRestedXp). The end-of-match screen lists them as
 // MatchXP and Medals. Older builds send neither and keep the formula.
+// From 12.00 a result can be Creative's (xpOnly: true): {accountId, accoladeXp, restedXp, accolades}, an XP event the player earned
+// while their match goes on (the playtime medals, profiles/athena.js settleCreativePlaytime), sent as it is earned under a matchId
+// of its own. It is no match: no place, stats, V-Bucks or challenge progress, only its XP, and nothing is answered for it.
 
 export const recordResultsPath = "/fortnite/api/game/v2/battleroyale/recordresults";
 // The route reads its body itself (app.js ownBody), once the token is known: a gameserver's up to 1 MB, anyone else's up to
@@ -204,6 +207,32 @@ function rewardResult(session, accountId, before, awards, seasonXp, items = [], 
   };
 }
 
+// The season XP of a match's XP events, into the session's athena profile: what they gave (matchEarnedXp), the daily punch card's
+// medals, the Battle Pass's boosts and the Supercharged XP. restedXp is the Supercharged XP the server says they took, null if it says none.
+function giveMatchXp(session, { matchEarnedXp, accolades, restedXp, bpMultiplier, withFriends = false }, supercharged) {
+  const { accountId } = session;
+  // A once-a-day medal the account already has today (the First Match medal) gives nothing again.
+  const onceADay = takeOutTodaysOnceADayAccolades(session, accolades);
+  if (onceADay.xp) log("Battle Royale", `${accountId} already has today's once-a-day accolades: ${onceADay.xp} XP left out`);
+  const earnedXp = Math.max(matchEarnedXp - Math.floor(onceADay.xp * bpMultiplier), 0);
+  // 1.11's Battle Pass adds its match XP boost, and its friend boost when the squad held a friend (profiles/seasons.js).
+  const punchCard = punchMedals(session, onceADay.accolades);
+  if (punchCard.punched.length) log("Battle Royale", `${accountId} punched ${punchCard.punched.join(", ")} on the daily punch card: ${punchCard.xp} XP, ${punchCard.restedXp} rested XP`);
+  // 12.20+'s Spy Games: the accolades' faction XP levels the chosen faction (profiles/playerperks.js).
+  const factionXp = addFactionXp(session, onceADay.accolades);
+  if (factionXp) log("Battle Royale", `${accountId} earned ${factionXp} faction XP`);
+  // 11.00's Supercharged XP (profiles/athena.js superchargeXp) boosts the match's XP, then the medals', from what the
+  // match began with. The match's part is what the server says its XP events took (restedXp), as the HUD showed; an older
+  // server names none, and all of the match's XP is boosted.
+  const matchPart = restedXp === null ? earnedXp : { bonus: matchRestedXp(restedXp, { xpMultiplier: bpMultiplier, leftOutXp: onceADay.xp }) };
+  const [matchBonus, medalBonus] = superchargeXp(session, [matchPart, punchCard.xp], supercharged);
+  if (matchBonus + medalBonus) log("Battle Royale", `${accountId} used ${matchBonus + medalBonus} Supercharged XP`);
+  const medalXp = punchCard.xp + medalBonus;
+  const seasonXp = boostedMatchXp(session, earnedXp, withFriends) + matchBonus + medalXp;
+  addSeasonXp(session, seasonXp);
+  return { seasonXp, medalXp };
+}
+
 // rewardResult's form for a match that gave nothing (a custom match, #186).
 const nothingGained = (accountId) => ({ accountId, levelsGained: 0, bookLevelsGained: 0, totalSeasonXpGained: 0, totalBookXpGained: 0,
   prePenaltySeasonXpGained: 0, xpMultipliers: [], rewards: [] });
@@ -290,6 +319,45 @@ export function battleRoyaleRoutes(context) {
     context.friends?.recordRecentPlayers(result.accountId, results.filter((other) => other?.place === result.place
       && typeof other?.accountId === "string" && other.accountId !== result.accountId && accounts.get(other.accountId)).map((other) => other.accountId));
   };
+  // An xpOnly result, counted once: by the report's id if it is sent again, and by the medals' day (settleCreativePlaytime), as
+  // a gameserver that stopped before the quest was saved, or a second one, can have the player earn the medal again. A report that
+  // arrives after the day changed takes the new day's medal.
+  function recordCreativeXp(req, result, playlistId, matchId) {
+    const accoladeXp = count(result.accoladeXp, 10000000);
+    if (!accoladeXp || !matchId || !recordable(req, result.accountId)) {
+      log("Battle Royale", `Creative XP skipped: ${JSON.stringify(result)}`);
+      return;
+    }
+    const { accountId } = result;
+    const build = matchBuild(accountId);
+    const rules = resultRulesOf(playlistId, build ?? undefined, context.matchmaker?.matchPlaylistNameOf?.(accountId) ?? null);
+    const session = openSession(profiles, accountId);
+    if (rules.unrecorded || rules.rewardless || !session.hasProfile("athena") || rewardlessMatch(sessions, context.settings?.get?.() ?? {}, accountId)) {
+      log("Battle Royale", `${accountId}'s match in playlist ${playlistId} gives no XP: ${accoladeXp} left out`);
+      return;
+    }
+    const accolades = Array.isArray(result.accolades) ? result.accolades.slice(0, 500) : [];
+    const medals = accolades.map((accolade) => String(accolade?.templateId ?? "")).join(", ");
+    const day = session.profile("athena").profile.coreCreativePlaytimeDay;
+    const ids = day ? [matchId, `creative:${day}:${medals}`] : [matchId];
+    if (ids.some((id) => stats.countedMatch(accountId, id))) {
+      log("Battle Royale", `${accountId}'s Creative XP ${matchId} (${medals}) was counted already`);
+      return;
+    }
+    const bpMultiplier = currentBattlePassConfig()?.xpMultiplier ?? 1.0;
+    const give = () => {
+      takeUpSeason(session);
+      const { seasonXp } = giveMatchXp(session, { matchEarnedXp: Math.floor(accoladeXp * bpMultiplier), accolades, restedXp: count(result.restedXp, 10000000), bpMultiplier },
+        superchargedXpOf(session));
+      log("Battle Royale", `${accountId} earned ${medals} in Creative: ${seasonXp} season XP`);
+    };
+    if (build) inBuild(build, give);
+    else inProfileSeason(session.profile("athena").profile, give);
+    session.commit();
+    for (const id of ids) stats.rememberMatch(accountId, id, null);
+    notifyProfiles(context, session);
+  }
+
   router.post(recordResultsPath, auth, resultsBody, (req, res) => {
     const playlistId = playlistOf(req.body);
     const results = Array.isArray(req.body?.results) && Number.isInteger(playlistId) && playlistId > 0 ? req.body.results : [];
@@ -298,6 +366,10 @@ export function battleRoyaleRoutes(context) {
     const rewards = context.settings?.get?.() ?? {};
     const answered = [];
     for (const result of results) {
+      if (result?.xpOnly === true) {
+        recordCreativeXp(req, result, playlistId, matchId);
+        continue;
+      }
       const place = count(result?.place, 1000);
       const kills = count(result?.kills, 1000);
       const secondsAlive = count(result?.secondsAlive, 24 * 60 * 60);
@@ -415,26 +487,8 @@ export function battleRoyaleRoutes(context) {
           side: sideOf(result), maxTeamSize: teamsOfPlaylist(playlistId, currentBuild())?.maxTeamSize ?? null, contextTags: req.body?.contextTags,
           sourceTags: result.sourceTags });
         const supercharged = superchargedXpOf(session);
-        // A once-a-day medal the account already has today (the First Match medal) gives nothing again.
-        const onceADay = takeOutTodaysOnceADayAccolades(session, accolades);
-        if (onceADay.xp) log("Battle Royale", `${result.accountId} already has today's once-a-day accolades: ${onceADay.xp} XP left out`);
-        const earnedXp = Math.max(matchEarnedXp - Math.floor(onceADay.xp * bpMultiplier), 0);
-        // 1.11's Battle Pass adds its match XP boost, and its friend boost when the squad held a friend (profiles/seasons.js).
-        const punchCard = punchMedals(session, onceADay.accolades);
-        if (punchCard.punched.length) log("Battle Royale", `${result.accountId} punched ${punchCard.punched.join(", ")} on the daily punch card: ${punchCard.xp} XP, ${punchCard.restedXp} rested XP`);
-        // 12.20+'s Spy Games: the accolades' faction XP levels the chosen faction (profiles/playerperks.js).
-        const factionXp = addFactionXp(session, onceADay.accolades);
-        if (factionXp) log("Battle Royale", `${result.accountId} earned ${factionXp} faction XP`);
-        // 11.00's Supercharged XP (profiles/athena.js superchargeXp) boosts the match's XP, then the medals', from what the
-        // match began with. The match's part is what the server says its XP events took (restedXp), as the HUD showed; an older
-        // server names none, and all of the match's XP is boosted.
-        const restedXp = accoladeXp === null ? null : count(result.restedXp, 10000000);
-        const matchPart = restedXp === null ? earnedXp : { bonus: matchRestedXp(restedXp, { xpMultiplier: bpMultiplier, leftOutXp: onceADay.xp }) };
-        const [matchBonus, medalBonus] = superchargeXp(session, [matchPart, punchCard.xp], supercharged);
-        if (matchBonus + medalBonus) log("Battle Royale", `${result.accountId} used ${matchBonus + medalBonus} Supercharged XP`);
-        const medalXp = punchCard.xp + medalBonus;
-        const seasonXp = boostedMatchXp(session, earnedXp, squadFriends > 0) + matchBonus + medalXp;
-        addSeasonXp(session, seasonXp);
+        const { seasonXp, medalXp } = giveMatchXp(session, { matchEarnedXp, accolades, restedXp: accoladeXp === null ? null : count(result.restedXp, 10000000),
+          bpMultiplier, withFriends: squadFriends > 0 }, supercharged);
         // 12.21's "random" saved loadout (profiles/cosmeticlocker.js): the one worn counts the match, the next is worn.
         advanceRandomAthenaLoadout(session);
         // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373); a playlist
