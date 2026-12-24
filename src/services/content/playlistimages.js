@@ -629,14 +629,18 @@ const epicPlaylistImagesFrom1320 = {
 // (Playlist_Respawn_Squads, BR06_ModeTile_TDM). 🟡 Epic's page after 21 July 2020 isn't in the Wayback Machine.
 const playlistImages1330Build = 13884634;
 const epicPlaylistImagesFrom1330 = { Playlist_RespawnPB_Duos: teamRumbleTile };
-// 13.40 (CL-14113327): Knockout: Shuffle and Air Raid take Knockout's tile, and Tank Battle's Solo and Duos its Squads' tile. 🟡 Epic's page of those days isn't recorded, and the
-// paks have no picture for them, only the lobby's player count icon.
+// 13.40 (CL-14113327): the tiles its new modes have on a copy of Epic's page of 16 October 2020, in a public repository (Summer Splash's, and Buckle Up!'s
+// of Season 14). Fetched from Epic's CDN 2026-12-24 (200, image/jpeg, 1024x512), each kept under its SHA-1. 🟡 Epic's page of 13.40's own days isn't
+// recorded; a mode's team sizes the page doesn't name take the tile of those it does.
 const playlistImages1340Build = 14113327;
+const sameTile = (tile, ...names) => Object.fromEntries(names.map((name) => [`Playlist_${name}`, tile]));
 const epicPlaylistImagesFrom1340 = {
-  ...Object.fromEntries(["Playlist_Mira_Squads", "Playlist_Mira_Duos", "Playlist_Antares_Squads", "Playlist_Antares_Duos"]
-    .map((name) => [name, epicPlaylistImagesFrom1200.Playlist_Cobalt_Squads_P_Respawn])),
-  Playlist_Tank_Solo: tankBattleTile,
-  Playlist_Tank_Duos: tankBattleTile
+  ...sameTile(`${tiles}/13BR_SummerSplash_LTM_KnockoutShuffle_MOTD-1024x512-2fc868dc8f9eb0c42986134020f43f30c9aba538.jpg`, "Mira_Squads", "Mira_Duos"),
+  ...sameTile(`${tiles}/13BR_SummerSplash_LTM_KnockoutAirRaid_MOTD-1024x512-7ecab1bc386c87d5aac177ef2be73fea9723bb27.jpg`, "Antares_Squads", "Antares_Duos"),
+  ...sameTile(`${tiles}/13BR_SummerSplash_LTM_TankBattle_MOTD-1024x512-ba0b1a6cd2d569927cdaee51be5e424640f17458.jpg`, "Tank_Solo", "Tank_Duos"),
+  ...sameTile(`${tiles}/13BR_SummerSplash_LTM_RagsToRiches_MOTD-1024x512-662689f92df3b9802bfe705f22ce2a801b05449e.jpg`, "Titanium_Solo", "Titanium_Duos", "Titanium_Squads"),
+  ...sameTile(`${tiles}/13BR_SummerSplash_LTM_FishingFrenzy_MOTD-1024x512-177ca3ed1930a9ce40d36ea7ca62d450944750e4.jpg`, "Polaris_Solo"),
+  ...sameTile(`${tiles}/14BR_TiltedTaxi_MOTD-1024x512-843b836b6b55c279d4acf175ae4ee820ab2352ff.jpg`, "Nitrogen_Solo", "Nitrogen12_Duos", "Nitrogen12_Trios", "Nitrogen14_Duos")
 };
 // Chapter 2 Season 4's page (14.00, CL-14211474): a copy of Epic's pages/fortnite-game from the season, in a public repository, gives the
 // default modes and Trios Season 14's launch tiles (14br-launch-modetiles-solo, -duos, -squad and -trios). Fetched from Epic's CDN

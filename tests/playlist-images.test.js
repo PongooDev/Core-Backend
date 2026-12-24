@@ -158,7 +158,7 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // 12.61's page only (expectedTile below), and 13.20's Close Encounters Squads (Playlist_Close_Squads) and Unvaulted Duos theirs
   // from 13.20's only, and 13.30's Payback! Duos (Playlist_RespawnPB_Duos) from 13.30's only, and Knockout: Shuffle's and Air Raid's (Playlist_Mira_*, Playlist_Antares_*) and Tank Battle's Solo and Duos from 13.40's only.
   // 14.10's Marvel Knockout (Playlist_Cobalt_HT_*) and Marvel Standoff (Playlist_Hightower*) have theirs from 14.10's only.
-  // 13.40's Fishing Frenzy (Playlist_Polaris_Solo), Rags to Riches (Playlist_Titanium_*) and Buckle Up! (Playlist_Nitrogen*) have no tile of Epic's recorded (🟡 the default tile until the host sets one).
+  // 13.40's Fishing Frenzy (Playlist_Polaris_Solo), Rags to Riches (Playlist_Titanium_*) and Buckle Up! (Playlist_Nitrogen*) have theirs from 13.40's only.
   assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Antares_Duos", "Playlist_Antares_Squads", "Playlist_Close_Squads", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_HT_Duos", "Playlist_Cobalt_HT_Squads", "Playlist_Cobalt_HT_Trios", "Playlist_Cobalt_Squads_P_Respawn",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_Fritter_40", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
@@ -427,8 +427,8 @@ const tileFrom1320Of = (name, build) => (Number(build) >= 13777676 && ["Playlist
   ? epicPlaylistImageOf(name, build) : undefined);
 // 13.30: Payback!'s Duos, with its Squads' tile.
 const tileFrom1330Of = (name, build) => (Number(build) >= 13884634 && name === "Playlist_RespawnPB_Duos" ? epicPlaylistImageOf(name, build) : undefined);
-// 13.40: Knockout: Shuffle and Air Raid, with Knockout's tile, and Tank Battle's Solo and Duos, with its Squads'.
-const tileFrom1340Of = (name, build) => (Number(build) >= 14113327 && /^Playlist_(Mira|Antares|Tank)_/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
+// 13.40: its new modes' (Epic's page of 16 October 2020).
+const tileFrom1340Of = (name, build) => (Number(build) >= 14113327 && /^Playlist_(Mira|Antares|Tank|Titanium|Polaris|Nitrogen(12|14)?)_/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
 // 14.00: Season 14's launch tiles.
 const tileFrom1400Of = (name, build) => (Number(build) >= 14211474 && ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad", "Playlist_Trios"].includes(name)
   ? epicPlaylistImageOf(name, build) : undefined);
@@ -456,9 +456,7 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   // 10.00's Arena Trios: no tile of Epic's recorded.
   "Playlist_ShowdownAlt_Trios",
   // 11.31's Winterfest One Shot Duos: no Duos tile of Epic's recorded (only Playlist_Low_Squads' BR_LTM_OneShot).
-  "Playlist_Low_Duos",
-  // 13.40's Fishing Frenzy, Rags to Riches and Buckle Up!: none recorded.
-  "Playlist_Polaris_Solo", "Playlist_Nitrogen12_Duos", "Playlist_Nitrogen12_Trios", "Playlist_Nitrogen14_Duos", "Playlist_Nitrogen_Solo", "Playlist_Titanium_Duos", "Playlist_Titanium_Solo", "Playlist_Titanium_Squads"];
+  "Playlist_Low_Duos"];
 test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and Squads keep BR_LobbyTileArt; 8.51 and 10.00 as before (#478)", () => {
   for (const build of ["6337466", "6922310", "7609292"]) {
     assert.equal(epicPlaylistImageOf("Playlist_DefaultSolo", build), season9SoloTile, build);
