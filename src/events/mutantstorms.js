@@ -59,8 +59,8 @@ export function mutantStormsEventQuests() {
 // Tickets, V-Bucks, Hydraulic weapon upgrades and the storm mutations' hunts), and the Mini-Boss quest is Survive the
 // Holidays' repeatable one (WinterQuest_2017_KillMiniBosses_Repeatable, 20 Seasonal Gold). Granted at quest login while
 // it runs: the first of each FirstStorm chain (KillEnragedHusks, KillExplodingDeathburstHusks and KillQuickenedHusks
-// lead to the rest; LevelUp_Hydraulic to Evolve_Hydraulic) and the ones nothing grants. HydraulicStormLlama counts a
-// stat no 2.3 objective row has, so it is left out (🟡).
+// lead to the rest; LevelUp_Hydraulic to Evolve_Hydraulic) and the ones nothing grants. HydraulicStormLlama (500 Storm
+// Tickets for buying a Storm Llama) counts PurchaseCardPack of the llama, an item event and so no stat row, as 2.4's does.
 const firstStormQuests2018 = [
   "firststormquest_completestormzones",
   "firststormquest_killenragedhusks",
@@ -69,6 +69,7 @@ const firstStormQuests2018 = [
   "firststormquest_killhuskstraps",
   "firststormquest_killmistmonsters",
   "firststormquest_levelup_hydraulic",
+  "firststormquest_hydraulicstormllama",
   "winterquest_2017_killminibosses_repeatable"
 ];
 

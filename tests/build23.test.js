@@ -16,6 +16,7 @@ import { eventQuests } from "../src/events/fortnitemares.js";
 import { convertEventLeftovers } from "../src/events/leftovers.js";
 import { stormLlama2018, stormTickets, upgradeLlamaTickets } from "../src/events/mutantstorms.js";
 import { getItem } from "../src/gamedata/items.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
 import { purchaseCatalogEntry } from "../src/services/mcp/commands/PurchaseCatalogEntry.js";
 import { eventQuestLine, isEndedEventQuest } from "../src/events/quests.js";
 import { holidayLlama, snowflakeTickets, winterEventQuests } from "../src/events/winter2017.js";
@@ -25,7 +26,7 @@ import { missionAlertCategories, missionAlertCategory } from "../src/gamedata/wo
 import { assignmentBucket, showsMatchStart } from "../src/matchmaking/service.js";
 import { alertsRemaining, completeMissionAlert, emptyAlertRecord } from "../src/profiles/alerts.js";
 import { findItem } from "../src/profiles/items.js";
-import { grant } from "../src/profiles/progress.js";
+import { claimQuest, grant } from "../src/profiles/progress.js";
 import { buildOfSeason, tiersLeft } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -106,7 +107,8 @@ test("2.3 ends Survive the Holidays and brings the Mutant Storms back, with 50v5
   // Hydraulic storm quests and the repeatable Mini-Boss quest.
   assert.deepEqual(inBuild(v23, eventQuests), ["firststormquest_completestormzones", "firststormquest_killenragedhusks",
     "firststormquest_killexplodingdeathbursthusks", "firststormquest_killquickenedhusks", "firststormquest_killhuskstraps",
-    "firststormquest_killmistmonsters", "firststormquest_levelup_hydraulic", "winterquest_2017_killminibosses_repeatable"]);
+    "firststormquest_killmistmonsters", "firststormquest_levelup_hydraulic", "firststormquest_hydraulicstormllama",
+    "winterquest_2017_killminibosses_repeatable"]);
   assert.ok(inBuild(v23, () => eventQuestLine(mutantStorms2018)).has("firststormquest_killwallweakeninghusks"));
   assert.ok(!inBuild(v23, () => isEndedEventQuest("winterquest_2017_killminibosses_repeatable")));
   assert.ok(inBuild(v23, () => isEndedEventQuest("winterquest_2017_reactive_fetch_radios")));
@@ -293,6 +295,33 @@ test("2.3's Upgrade Llamas bought for V-Bucks give 100 Storm Tickets each; 2.2's
   assert.equal(inBuild(v23, () => upgradeLlamaTickets(findOffer("core_voucher_cardpack_bronze", now), 1)), 0);
 }));
 
+test("on 2.3 the first Storm Llama bought pays 500 Storm Tickets back, once", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-llama23-"));
+  try {
+    inBuild(v23, () => {
+      const session = openSession(createProfileStore(dir), "2300000000000000000000000000000b");
+      clientQuestLogin({ session, notifications: [], profileId: "profile0" });
+      const { profile } = session.profile("profile0");
+      const quest = () => Object.entries(profile.items).find(([, { templateId }]) => templateId.toLowerCase() === "quest:firststormquest_hydraulicstormllama");
+      const tickets = () => profile.items[findItem(profile, stormTickets)]?.quantity ?? 0;
+      assert.equal(quest()[1].attributes.quest_state, "Active");
+      grant(session, stormTickets, 2000 - tickets());
+      const buy = () => purchaseCatalogEntry({ req: { body: { offerId: "core_event_storm_llama", purchaseQuantity: 1, currency: "GameItem", currencySubType: stormTickets,
+        expectedPrice: 1000 } }, session, notifications: [] });
+      buy();
+      assert.equal(quest()[1].attributes.quest_state, "Completed");
+      claimQuest(session, quest()[0]);
+      assert.equal(tickets(), 1500);
+      buy();
+      clientQuestLogin({ session, notifications: [], profileId: "profile0" });
+      assert.equal(quest()[1].attributes.quest_state, "Claimed");
+      assert.equal(tickets(), 500);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // The admin panel's Force Mutant Storms on 2.3 runs 2.3's storms, not 1.9.1's Vindertech ones its data doesn't have.
 test("Force Mutant Storms on 2.3 runs its Hydraulic storms, Storm Llama, Mini-Bosses and Event Store", () => {
   configureEvents({ mode: "force_mutantstorms" });
@@ -303,7 +332,7 @@ test("Force Mutant Storms on 2.3 runs its Hydraulic storms, Storm Llama, Mini-Bo
     assert.ok(!isEventActive(mutantStorms2018, "3790078"));
     assert.equal(inBuild(v23, () => findOffer("core_event_storm_llama", now))?.templateId, stormLlama2018);
     assert.ok(inBuild(v23, hasEventStore));
-    assert.equal(inBuild(v23, eventQuests).length, 8);
+    assert.equal(inBuild(v23, eventQuests).length, 9);
     assert.deepEqual(perTheater(alertsOf(inBuild(v23, () => worldInfo(now))), "MiniBossCategory"), Object.fromEntries(mainTheaters.map((id, index) => [id, index ? 6 : 3])));
     configureEvents({ mode: "custom", customFlags: ["EventFlag.ActiveStorms"] });
     assert.ok(isEventActive(mutantStorms2018, v23));
