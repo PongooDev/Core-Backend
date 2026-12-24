@@ -1,11 +1,12 @@
 import { currentBuild, inBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
+import { startingQuests } from "../gamedata/quests.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
 import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, eventRunOf, eventRuns, fortnitemares, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
 import { blockbusterPartQuests, blockbusterQuests } from "./blockbuster2018.js";
 import { cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
-import { fortnitemaresQuests } from "./fortnitemares.js";
+import { eventQuests, fortnitemaresQuests } from "./fortnitemares.js";
 import { hordeBashQuests } from "./hordebash.js";
 import { roadTripLineQuests } from "./roadtrip2018.js";
 import { birthdayQuests } from "./birthday2018.js";
@@ -242,6 +243,13 @@ export function eventQuestsToRestore(profile) {
 // Whether a quest belongs to an event the requesting build doesn't run now: nothing grants it then (profiles/items.js),
 // not even the claim of a quest the event left finished.
 export const isEndedEventQuest = (questId) => endedEventQuests().has(questId.toLowerCase());
+
+// Whether the requesting build gives a quest now: at the quest login, or in the line of an event it runs.
+export function isHandedOut(questId) {
+  const id = questId.toLowerCase();
+  return data().lines.some((line) => line.quests.has(id) && isEventActive(line.flag))
+    || (!isEndedEventQuest(id) && [...startingQuests(), ...eventQuests()].some((given) => given.toLowerCase() === id));
+}
 
 // Whether a quest belongs to any event's quest line in the requesting build's data, running or not: the event's own
 // rules give and take those (removeEndedEventQuests, startEventRuns, eventQuestsToRestore), not the campaign's.

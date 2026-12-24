@@ -12,7 +12,7 @@ import { startingQuests } from "../../../gamedata/quests.js";
 import { athenaQuestLogin } from "../../../profiles/athena.js";
 import { refreshDailyQuests } from "../../../profiles/dailies.js";
 import { stormShieldFirstOpenQuests } from "../../../profiles/outposts.js";
-import { grant, refreshHeldItems, revertHeldProgress } from "../../../profiles/progress.js";
+import { grant, refreshHeldItems, restartRepeatingQuests, revertHeldProgress } from "../../../profiles/progress.js";
 import { settleQuestLine } from "../../../profiles/questline.js";
 import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
 import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
@@ -52,6 +52,7 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     convertEventLeftovers(session);
     for (const questId of [...startingQuests(), ...stormShieldFirstOpenQuests(), ...eventQuests()]) grant(session, `Quest:${questId}`, 1);
     for (const questId of eventQuestsToRestore(session.profile("profile0").profile)) grant(session, `Quest:${questId}`, 1);
+    restartRepeatingQuests(session);
     settleQuestLine(session);
     // 13.30's Ventures: a season's start and its first quests (profiles/ventures.js), once the settled quest line has its unlock.
     settleVentures(session, grant);

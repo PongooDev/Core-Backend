@@ -3,6 +3,7 @@ import { bookLevel } from "../collectionbook/book.js";
 import { dungeonsAutumn2020, isDungeonsDaily } from "../events/dungeons.js";
 import { isEventActive } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
+import { isHandedOut, removeQuests } from "../events/quests.js";
 import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
@@ -97,10 +98,31 @@ function questCompleteStat(session, questId) {
   }
 }
 
+// A quest to do again and again: a TransientQuest (EFortQuestType) with itself among its hidden rewards, from 1.7.2 to 14.00, all the
+// *_Repeatable ones among them. None has an ExpirationDuration: the claim itself brings it back. An account holds a quest once
+// (profiles/quests.js grantQuest), so its claimed item leaves the quest log for the new one. 🟡 Only while the build gives the quest
+// (isHandedOut): once its event is over, the claimed one stays.
+const repeatsItself = (questId) => {
+  const quest = getQuest(questId);
+  return quest?.type === "TransientQuest" && (quest.hiddenRewards ?? []).some(({ templateId }) => sameId(templateId, `Quest:${questId}`))
+    && isHandedOut(questId);
+};
+
+// Those an account claimed before Core gave them again start over at the quest login.
+export function restartRepeatingQuests(session) {
+  const tracker = session.profile("profile0");
+  const claimed = Object.values(tracker.profile.items).filter((item) => item.attributes?.quest_state === "Claimed" && repeatsItself(questIdOf(item) ?? ""));
+  for (const item of claimed) {
+    removeQuests(tracker, (held) => held === item);
+    grant(session, item.templateId, 1);
+  }
+}
+
 // Grants rewards, the chosen reward group and hidden rewards. Returns what the rewards screen shows.
 export function claimQuest(session, itemId, selectedIndex = -1) {
   const tracker = session.profile("profile0");
-  const quest = getQuest(questIdOf(tracker.profile.items[itemId]));
+  const item = tracker.profile.items[itemId];
+  const quest = getQuest(questIdOf(item));
   setState(tracker, itemId, "Claimed");
 
   const shown = [];
@@ -108,6 +130,7 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
   for (const reward of [...(quest.rewards ?? []), ...(quest.selectableRewards?.[selectedIndex] ?? [])]) {
     shown.push(...grant(session, reward.templateId, reward.quantity, options).filter((entry) => typeOf(entry.templateId) !== "quest"));
   }
+  if (repeatsItself(questIdOf(item))) removeQuests(tracker, (held) => held.templateId === item.templateId && held.attributes.quest_state === "Claimed");
   for (const reward of quest.hiddenRewards ?? []) grant(session, reward.templateId, reward.quantity, options);
   return shown;
 }
