@@ -1,5 +1,8 @@
+import { areTicketsTaken } from "../store/catalog.js";
 import { blockbusterConversion } from "./blockbuster2018.js";
 import { candyConversion, canConvert, convertLeftover } from "./candyllamas.js";
+import { isEventActive, miniBossSeason, mutantStormSeason } from "./events.js";
+import { seasonTickets } from "./eventtickets.js";
 import { scavengerConversion } from "./hordebash.js";
 import { grantMakeGoodItems } from "./makegood2018.js";
 import { firecrackerConversion, goldConversion, grantSpringLlamas } from "./springgold.js";
@@ -22,11 +25,14 @@ import { snowflakeConversion } from "./winter2017.js";
 // it first loads (QueryProfile, ClientQuestLogin) holding the tickets on a build where the event is over and whose data
 // has the event's llama, and notes that on profile0 (coreMigrations, Core's, never sent) so it never happens again:
 // tickets earned afterwards on an older build stay. A build where the event still runs (or the admin panel runs it)
-// never converts.
+// never converts, nor one where a later event or the season has the same tickets (Snowflake Tickets in Season 7 and on 11.30 to
+// 11.50, Spring Tickets in Season 8): there they are its own, on 11.30 even in the days before their llama is on sale.
 const conversions = [scavengerConversion, candyConversion, stormConversion, snowflakeConversion, stormConversion2018, goldConversion, firecrackerConversion,
   stormConversion2018Storm, blockbusterConversion];
 const migration = (conversion) => `eventLeftovers.${conversion.run}`;
 const converted = (profile, conversion) => (profile.coreMigrations ?? []).includes(migration(conversion));
+const areUsedAgain = (currency) => areTicketsTaken(currency)
+  || ([mutantStormSeason, miniBossSeason].some((event) => isEventActive(event)) && seasonTickets().toLowerCase() === currency.toLowerCase());
 const holds = (profile, currency) => Object.values(profile.items)
   .some((item) => item.templateId.toLowerCase() === currency.toLowerCase() && item.quantity > 0);
 
@@ -38,6 +44,7 @@ export function convertEventLeftovers(session) {
     if (converted(profile, conversion) || !conversion.due()) continue;
     const options = conversion.options();
     if (!(conversion.canConvert ? conversion.canConvert() : canConvert(options)) || !holds(profile, options.currency)) continue;
+    if (options.llama && areUsedAgain(options.currency)) continue;
     granted.push(...(conversion.convert ? conversion.convert(session)
       : convertLeftover(session, { ...options, ...(conversion.roundUp ? { roundUp: true } : { dropRemainder: true }) })));
     profile.coreMigrations = [...(profile.coreMigrations ?? []), migration(conversion)];
