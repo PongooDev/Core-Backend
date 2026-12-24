@@ -1958,19 +1958,36 @@ function sideMatches(sourceTags, side) {
   return sides.length === 0 || sides.includes(side);
 }
 
+// A placement row can ask for something of the player besides the place, by its source tags: 14.00's "win as Doctor Doom"
+// (quest_awakenings_hightowerdate_q04: the outfit's Cosmetics.QuestsMetaData.Awakening.HightowerDate) and "win with a
+// friend" (quest_s14_punchcard_winwithfriend: Quest.Metadata.PlayedWithSquadFriend, whom the backend knows itself).
+// CoreV2 reports each player's source tags with every Cosmetics tag of their outfit; a report without one (an older CoreV2,
+// an outfit it couldn't read) leaves an outfit's row counting by the place. So do 12.60's "place top 10 after landing at
+// Dirty Docks" (Granted.Athena.Quest.Landed.DirtyDocks: 🟡 whether the player still has that tag at the end of their match
+// isn't known; CoreV2 logs the tags it reports with "placed"), the PC Bang bundles' and 11.00's Athena.HardcoreModifier.
+const outfitTags = "cosmetics.questsmetadata.";
+const playedWithFriendTag = "quest.metadata.playedwithsquadfriend";
+function sourceMatches(sourceTags, reported, squadFriends) {
+  const asked = (sourceTags ?? "").split(",").map((one) => one.trim().toLowerCase());
+  if (asked.includes(playedWithFriendTag) && !(squadFriends > 0)) return false;
+  const outfit = asked.filter((one) => one.startsWith(outfitTags));
+  return !reported.some((tag) => tag.startsWith("cosmetics.")) || contextMatches(outfit.join(","), reported);
+}
+
 // 3.0's "in a single match" challenges (singleMatch, bAthenaMustCompleteInSingleMatch: "Eliminate 5 players in a single
 // match") keep a match's progress only when the match completes them: the server's quest manager clears the rest
 // (UFortQuestManager::UpdateStatsForSingleMatchQuests, 3.0 0xED1EC0, before its progress is saved). The gameserver holds
 // theirs back the same way (CoreV2), and those counted from the match results here count only a match that reaches the
 // objective's count.
-export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null, maxTeamSize = null, contextTags = null }) {
+export function recordMatchProgress(session, playlistId, { place, kills, squadFriends = 0, side = null, maxTeamSize = null, contextTags = null, sourceTags = null }) {
   const context = contextTagsOf(contextTags);
+  const reported = contextTagsOf(sourceTags);
   const tag = context.length ? null : playlistTagOf(playlistId);
   const inContext = (row) => (context.length ? contextMatches(row.contextTags, context) : tagMatches(row.contextTags, tag));
   for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
     for (const objective of quest.objectives) {
       const row = countedFromResults(objective.stat) && athenaObjectiveStat(objective.stat);
-      if (!row || !inContext(row) || !sideMatches(row.sourceTags, side)) continue;
+      if (!row || !inContext(row) || !sideMatches(row.sourceTags, side) || !sourceMatches(row.sourceTags, reported, squadFriends)) continue;
       let count = row.type === "AthenaRank" ? (conditionMet(row.condition, { place, kills, squadFriends, maxTeamSize }) ? 1 : 0) : kills;
       if (quest.singleMatch && count < objective.count) count = 0;
       // A once-a-match challenge (oncePerMatch, bAthenaUpdateObjectiveOncePerMatch: 11.00's Quest_S11_W01a_07 "Eliminations

@@ -9,7 +9,7 @@ import { configureEvents } from "../src/events/events.js";
 import { athenaChallengeBundles, athenaSeason, getAthenaQuest, seasonDailyIds } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { isForeignTemplate } from "../src/gamedata/templates.js";
-import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, quickChallengesCardTemplateId, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { addSeasonXp, advanceAthenaObjectives, athenaQuestLogin, dailyRuntimeOptions, quickChallengesCardTemplateId, recordMatchProgress, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { challengeWeekCount, configureChallenges, settleChallengeSchedules, weekPlan } from "../src/profiles/challenges.js";
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -176,5 +176,29 @@ test("14.00's shop sells what came with it on the day it came, beside the replay
   for (const date of ["2020-08-27", "2020-10-10", "2020-12-01"]) {
     assert.ok(featured(date).length > 0, date);
     assert.ok(!featured(date).some(({ title }) => ["Silver Surfer", "Dread Fate", "Say So"].includes(title)), date);
+  }
+}));
+
+test("a win counts for a challenge that asks for an outfit or a friend only with it (the row's source tags)", () => withPlayer("source1400", (session, profile) => {
+  const ordinary = ["Cosmetics.Source.ItemShop", "Cosmetics.Filter.Season.1"];
+  const doom = ["Cosmetics.Filter.Season.14", "Cosmetics.QuestsMetaData.Awakening.HightowerDate"];
+  const won = { place: 1, kills: 0, maxTeamSize: 2, contextTags: ["Athena.Playlist.Duo"] };
+  for (const [questId, result, expected, why] of [
+    ["quest_awakenings_hightowerdate_q04", { sourceTags: ordinary }, 0, "another outfit"],
+    ["quest_awakenings_hightowerdate_q04", { sourceTags: doom }, 1, "as Doctor Doom"],
+    ["quest_awakenings_hightowerdate_q04", { sourceTags: doom, place: 2 }, 0, "second"],
+    ["quest_awakenings_hightowerdate_q04", {}, 1, "a CoreV2 that reports no tags"],
+    ["quest_awakenings_hightowerdate_q04", { sourceTags: ["Granted.Athena.Quest.Other"] }, 1, "no outfit read"],
+    ["quest_punchcard_winwithfriend_01", { sourceTags: ordinary }, 0, "no friend"],
+    ["quest_punchcard_winwithfriend_01", { squadFriends: 0 }, 0, "no friend, no tags"],
+    ["quest_punchcard_winwithfriend_01", { squadFriends: 1, sourceTags: ordinary }, 1, "with a friend"],
+    ["quest_s12_locationdomination_w1_q10a", { sourceTags: ordinary }, 1, "a landing isn't asked for yet"],
+  ]) {
+    const objective = getAthenaQuest(questId).objectives[0];
+    const item = { templateId: `Quest:${questId}`, attributes: { quest_state: "Active" }, quantity: 1 };
+    profile.items.asked = item;
+    recordMatchProgress(session, 10, { ...won, ...result });
+    assert.equal(item.attributes[`completion_${objective.name}`] ?? 0, expected, `${questId}: ${why}`);
+    delete profile.items.asked;
   }
 }));
