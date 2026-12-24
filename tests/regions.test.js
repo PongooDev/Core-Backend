@@ -5,7 +5,7 @@ import { once } from "node:events";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { isQosPing, pingServer, pingServersFor, qosEngineLines, regionPingServers, startQosPingServer } from "../src/matchmaking/qos.js";
+import { firstServedRegion, isQosPing, pingServer, pingServersFor, qosEngineLines, regionPingServers, startQosPingServer } from "../src/matchmaking/qos.js";
 import { regionLabels, serverRegionCodes } from "../src/matchmaking/regions.js";
 import { clientToken, get, post, send, startBackend } from "./helpers.js";
 
@@ -92,6 +92,19 @@ test("the QoS hotfix: 5.30 on adds a Core datacenter to each pinged region, 1.9 
   assert.match(qosEngineLines(4008490, { NAE: ["203.0.113.7"] })[3], /RegionId="NAW", .*Address="13\.57\.85\.73"/);
 });
 
+test("14.00 on gets only datacenters that answer: the panel's, or this backend's own for the first server region", () => {
+  const own = { region: "NAE", address: "192.0.2.10", port: 22222 };
+  const head = ["[/Script/Qos.QosRegionManager]", "!DatacenterDefinitions=ClearArray"];
+  const core = (region, address, port = 22222) => `+DatacenterDefinitions=(Id="Core${region}", RegionId="${region}", bEnabled=true, Servers[0]=(Address="${address}", Port=${port}))`;
+  assert.deepEqual(qosEngineLines(14211474, {}, own), [...head, core("NAE", "192.0.2.10")]);
+  assert.deepEqual(qosEngineLines(14211474, { EU: ["203.0.113.5"] }, own), [...head, core("EU", "203.0.113.5")]);
+  assert.deepEqual(qosEngineLines(14211474, {}, { ...own, address: "2001:db8::1", port: 5000 }), [...head, core("NAE", "127.0.0.1", 5000)]);
+  // 13.40 and older keep Epic's list as it is.
+  assert.deepEqual(qosEngineLines(14113327, {}, own), []);
+  assert.deepEqual(qosEngineLines(14113327, { EU: ["203.0.113.5"] }, own), [head[0], core("EU", "203.0.113.5")]);
+  assert.deepEqual([[], ["NA", "EU"], ["EU", "NAW"], ["NAW"]].map((regions) => firstServedRegion(regions)), ["NAE", "NAE", "EU", "NAW"]);
+});
+
 test("the QoS ping server sends the client's pings back, and nothing else", async () => {
   const pinger = dgram.createSocket("udp4");
   await new Promise((resolve) => pinger.bind(0, "127.0.0.1", resolve));
@@ -165,6 +178,13 @@ test("the admin panel's regions, allocation limits and ping servers, and the hot
     const lines18 = await engineIni(backend.port, token, 3741772);
     assert.equal(qosSection(lines18), null);
     assert.equal(lines18[0], "[OnlineSubsystemMcp.XMPP]");
+
+    // 14.00 with no ping servers listed: this backend's own answer, for the first server region.
+    await post(backend.port, "/admin/api/matchmaking/config", undefined, { regionPingServers: {} });
+    assert.deepEqual(qosSection(await engineIni(backend.port, token, 14211474)), ["!DatacenterDefinitions=ClearArray",
+      '+DatacenterDefinitions=(Id="CoreNAE", RegionId="NAE", bEnabled=true, Servers[0]=(Address="127.0.0.1", Port=22222))']);
+    assert.equal(qosSection(await engineIni(backend.port, token, 4497486)), null);
+    await post(backend.port, "/admin/api/matchmaking/config", undefined, { regionPingServers: { NAE: ["203.0.113.5"], EU: ["ping.example.org:5000"] } });
 
     // The launcher (Core-Launcher #8) knows NA, EU, OCE, BR and ASIA: the status route names NA-East and NA-West as NA.
     await post(backend.port, "/admin/api/matchmaking/config", undefined, { serverRegions: ["NAW", "EU", "NAE"] });

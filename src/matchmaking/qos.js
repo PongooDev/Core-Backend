@@ -33,6 +33,12 @@ import { regionGroup, regionOf, serverRegionCodes } from "./regions.js";
 // rebuilds the region list from it). So each region whose ping servers the admin panel lists is pinged there:
 // - 5.30 on: one more DatacenterDefinitions entry for the region, Id "Core<region>", with the panel's servers. Epic's
 //   stay, unanswered; the region's ping is the best datacenter's, Core's.
+// - 14.00 on: Epic's datacenters are taken out. Its evaluator (OnEchoManyCompleted 0xB04190) gets no result at all for a
+//   datacenter that doesn't answer and leaves it Invalid (13.40 got its five timeouts, Incomplete), and GetBestRegion
+//   (0xB034A0) passes over a region with an Invalid datacenter, an answered one beside it or not. With all of Epic's
+//   silent there is no region left: Auto shows none, and the client asks for a match in "NONE". So the client always gets
+//   a list here, without ping servers in the panel this backend itself for the first server region (firstServedRegion).
+//   A region without a datacenter counts as usable at 9999, so there is a region even if nothing answers.
 // - 1.9 to 5.21: the Datacenters array again, as the build's pak has it, with the region's Servers the panel's.
 // Builds before 1.9 (whose lists weren't read) and regions with no ping servers keep the pak's. The client measures once
 // per login, so a change in the panel reaches a player when the game is started again.
@@ -167,17 +173,26 @@ const regionDefinitions = ["NAE", "NAW", "EU", "OCE", "BR", "ASIA"];
 const datacentersBuild = 3757339;
 const splitBuild = 3901517;
 const definitionsBuild = 4305896;
+const usableRegionBuild = 14211474;
 
 const serversText = (servers) => servers.map(({ address, port }, index) => `Servers[${index}]=(Address="${address}", Port=${port})`).join(", ");
 
+// The region this backend's own ping stands for: the first server region ticked in the panel, North America's East when
+// that is NA or nothing is ticked (the launcher's servers register for NA).
+export const firstServedRegion = (serverRegions = []) => regionDefinitions.find((region) => region === serverRegions[0]) ?? "NAE";
+
 // The [/Script/Qos.QosRegionManager] lines of the hotfix for a build (its changelist) and the panel's ping servers, or []
-// when nothing changes: no ping servers, a build before 1.9 or one not known.
-export function qosEngineLines(changelist, servers = {}) {
+// when nothing changes: no ping servers, a build before 1.9 or one not known. own: { region, address, port }, this
+// backend's own ping answer as the client reaches it, which 14.00 and later get when the panel lists none.
+export function qosEngineLines(changelist, servers = {}, own = null) {
   const build = Number(changelist);
   if (!(build >= datacentersBuild)) return [];
   if (build >= definitionsBuild) {
     const entries = regionDefinitions.map((region) => [region, pingServersFor(region, servers)]).filter(([, list]) => list.length);
-    return entries.length ? ["[/Script/Qos.QosRegionManager]",
+    const alone = build >= usableRegionBuild;
+    // The client can't ping IPv6: such a player's pings go unanswered.
+    if (alone && !entries.length && own) entries.push([own.region, [pingServer(`${own.address}:${own.port}`) ?? { address: "127.0.0.1", port: own.port }]]);
+    return entries.length ? ["[/Script/Qos.QosRegionManager]", ...(alone ? ["!DatacenterDefinitions=ClearArray"] : []),
       ...entries.map(([region, list]) => `+DatacenterDefinitions=(Id="Core${region}", RegionId="${region}", bEnabled=true, ${serversText(list)})`)] : [];
   }
   const list = build >= splitBuild ? datacenters30 : datacenters19;

@@ -23,7 +23,7 @@ import { siphonRows } from "../../events/siphon.js";
 import { theDeviceRows } from "../../events/thedevice.js";
 import { shootingTestGlobals, shootingTestHotfixTables } from "../../events/shootingtest.js";
 import { stormDestructionEngineSection } from "../../events/stormdestruction.js";
-import { qosEngineLines } from "../../matchmaking/qos.js";
+import { firstServedRegion, qosEngineLines, qosPingPort } from "../../matchmaking/qos.js";
 import { sessionMembers } from "../../matchmaking/sessions.js";
 import { creativeAccessGlobals } from "../../profiles/creative.js";
 import { wargamesGlobals } from "../../events/wargames.js";
@@ -393,7 +393,8 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).
   // The regions' QoS ping servers, the admin panel's (matchmaking/qos.js, Core-Backend #123): what the client's Auto
   // region and first region pick pings.
-  const qos = qosEngineLines(build, settings?.get?.()?.regionPingServers);
+  const qos = qosEngineLines(build, settings?.get?.()?.regionPingServers,
+    { region: firstServedRegion(settings?.get?.()?.serverRegions), address, port: network.qosPing?.port ?? qosPingPort });
   const engine = engineNetwork + stormDestructionEngineSection(build) + (qos.length ? [...qos, ""].join("\r\n") : "")
     + (vivox?.engineSection?.(req, build) ?? "");
   return { "DefaultEngine.ini": Buffer.from(engine, "utf8"), "DefaultGame.ini": Buffer.from(game, "utf8"), ...newModeFiles(build),
