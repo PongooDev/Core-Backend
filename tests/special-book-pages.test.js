@@ -1,5 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import { inBuild } from "../src/builds/context.js";
+import { bookData, specialBookPages } from "../src/collectionbook/pages.js";
+import { eventBookPages } from "../src/events/fortnitemares.js";
+import { buildGameData } from "../src/gamedata/read.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // The special collection book pages nothing grants: Hydraulic, Scavenger, the Storm Zone heroes, Vindertech and
@@ -43,6 +48,71 @@ test("each build's book gets the special pages its data has and nothing grants, 
       // Loading the book again adds nothing.
       assert.deepEqual(pages(await query(builds[build], player, "collection_book_schematics0")), schematics.map(page).sort(), build);
     }
+  } finally {
+    backend.close();
+  }
+});
+
+test("from 5.0 every page of a build's book can be had: from onboarding, with its event, or as a special page", () => {
+  const builds = fs.readdirSync(new URL("../gamedata", import.meta.url)).filter((name) => Number(name) >= 4214610);
+  assert.ok(builds.length > 40);
+  for (const build of builds) {
+    const quests = JSON.stringify(buildGameData(build, "quests", {})).toLowerCase();
+    inBuild(build, () => {
+      const given = specialBookPages();
+      const missing = Object.keys(bookData().pages).filter((id) => !given.includes(id) && !quests.includes(`"collectionbookpage:${id.toLowerCase()}"`));
+      // The test page, and the event pages before 11.20.
+      assert.deepEqual(missing.filter((id) => !/^test_|^PageSpecial_(Halloween2017_|SpringItOn2018_People)/.test(id)), [], build);
+      assert.ok(given.every((id) => !quests.includes(`"collectionbookpage:${id.toLowerCase()}"`)), build);
+    });
+  }
+  const pages = (build) => inBuild(build, eventBookPages);
+  assert.deepEqual(pages("4166199").filter((id) => !pages("4214610").includes(id)), [], "5.0 keeps 4.5's");
+  for (const id of ["PageSpecial_RoadTrip2018_Heroes", "PageSpecial_RoadTrip2018_Weapons", "PageSpecial_RoadTrip2018_Weapons_Crystal"]) {
+    assert.equal(pages("4166199").includes(id), false, id);
+    assert.ok(pages("4214610").includes(id), id);
+  }
+  assert.ok(pages("4497486").includes("PageSpecial_RatRod_Weapons"));
+  assert.ok(pages("6005771").includes("PageSpecial_Weapons_Neon") && pages("6005771").includes("PageSpecial_Weapons_VinderTech"));
+  assert.equal(pages("4629139").includes("PageSpecial_Halloween2017_Heroes"), false, "with its event only");
+});
+
+test("a book that has pages already gets the missing ones on its next load, without a login: none twice, nothing taken", async () => {
+  let backend = await startBackend();
+  try {
+    const books = ["collection_book_schematics0", "collection_book_people0"];
+    const player = await userLogin(backend.port, "SpecialPagesLater");
+    const load = async (changelist) => Object.assign({}, ...await Promise.all(books.map(async (profileId) =>
+      (await as(changelist, backend.port, route(player, "QueryProfile", profileId), player.token, {})).body.profileChanges[0].profile.items)));
+    const templates = (items) => Object.values(items).map(({ templateId }) => templateId.toLowerCase());
+    const unlocked = (changelist) => inBuild(changelist, () => eventBookPages().map((id) => page(id).toLowerCase()));
+    let before = {};
+    // 4.5, 5.0 (Road Trip), 6.20 (the Rat Rod), 9.41 (the retro sci-fi weapons and heroes), 14.00: one account, one token.
+    for (const changelist of ["4166199", "4214610", "4497486", "7609292", "14211474"]) {
+      const items = await load(changelist);
+      for (const [itemId, item] of Object.entries(before)) assert.deepEqual(items[itemId], item, `${changelist} keeps ${item.templateId}`);
+      assert.equal(new Set(templates(items)).size, templates(items).length, `${changelist}: no page twice`);
+      assert.ok(unlocked(changelist).every((id) => templates(items).includes(id)), changelist);
+      assert.ok(Object.keys(items).length > Object.keys(before).length, `${changelist} adds its own`);
+      assert.deepEqual(await load(changelist), items, `${changelist}: loading again changes nothing`);
+      before = items;
+    }
+
+    // An account of a build whose book lacked a few of its pages (14.00's retro sci-fi heroes and SMGs before Core gave them).
+    const late = Object.entries(before).filter(([, { templateId }]) => /RetroSciFi_Heroes|SMGs_Weapons/i.test(templateId));
+    assert.ok(late.length >= 2);
+    backend = await backend.restart({ beforeStart: () => {
+      for (const name of fs.readdirSync(backend.dataDir, { recursive: true }).filter((file) => /collection_book_\w+\.json$/.test(file))) {
+        const file = `${backend.dataDir}/${name}`;
+        const profile = JSON.parse(fs.readFileSync(file, "utf8"));
+        for (const [itemId] of late) delete profile.items[itemId];
+        fs.writeFileSync(file, JSON.stringify(profile));
+      }
+    } });
+    const items = await load("14211474");
+    for (const [itemId, item] of Object.entries(before)) if (!late.some(([id]) => id === itemId)) assert.deepEqual(items[itemId], item);
+    assert.deepEqual(templates(items).sort(), templates(before).sort());
+    assert.ok(late.every(([itemId]) => !items[itemId]), "they were gone, and came back as new items");
   } finally {
     backend.close();
   }

@@ -134,10 +134,7 @@ export const isUnlocked = (session, id) => Boolean(findPageItem(session.profile(
 // - Into the Storm's (3.5.1, CL-4000805): the Neon weapons, ranged and melee, ore and crystal, and the Cyberpunk heroes
 //   ("Cyberpunk Heroes ... available in the new 'Into the Storm' event Llama", "Neon Weapon set added");
 // - Blockbuster's (4.0, CL-4039451): the Military weapons, ore and crystal, and the Shadow Ops heroes ("Added the Military
-//   weapons set, available via Blockbuster Llamas", "[New] 8 "Shadow Ops" Heroes");
-// - the Fortnitemares weapons, ore and crystal, the Grave Digger's (11.01, CL-9728272, which names them so: earlier data has
-//   them as PageSepcial_Weapons_FortNitemares);
-// - the Black Metal weapons, ore and crystal, the Fortnitemares Llama's of 2019 (11.10, CL-9901083: "a new weapon set").
+//   weapons set, available via Blockbuster Llamas", "[New] 8 "Shadow Ops" Heroes").
 export const specialPages = [
   "PageSpecial_Hydraulic", "PageSpecial_Hydraulic_Crystal", "PageSpecial_StormZone_Heroes",
   "PageSpecial_Scavenger", "PageSpecial_Scavenger_Crystal", "PageSpecial_Scavenger_Heroes",
@@ -146,14 +143,21 @@ export const specialPages = [
   "PageSpecial_Weapons_ChineseNewYear2018", "PageSpecial_Weapons_Crystal_ChineseNewYear2018", "PageSpecial_ChineseNewYear2018_Heroes",
   "PageSpecial_StormZoneCyber_Ranged", "PageSpecial_StormZoneCyber_Ranged_Crystal", "PageSpecial_StormZoneCyber_Melee",
   "PageSpecial_StormZoneCyber_Melee_Crystal", "PageSpecial_StormZoneCyber_Heroes",
-  "PageSpecial_Blockbuster2018_Ranged", "PageSpecial_Blockbuster2018_Ranged_Crystal", "PageSpecial_Blockbuster2018_Heroes",
-  "PageSpecial_Weapons_FortNitemares", "PageSpecial_Weapons_FortNitemares_Crystal",
-  "PageSpecial_BlackMetal_Weapons", "PageSpecial_BlackMetal_Weapons_Crystal"
+  "PageSpecial_Blockbuster2018_Ranged", "PageSpecial_Blockbuster2018_Ranged_Crystal", "PageSpecial_Blockbuster2018_Heroes"
 ];
 
-// The requesting build's special pages, where its data has them.
-// 11.20 (CL-10297577) gives every special page of its data: the Storm King's weapons (PageSpecial_StormKing_Weapons, events/mythicstormking.js)
-// and the earlier sets' under their newer names, and Battle Breakers' heroes (PagePromo_Heroes_BBPromo).
+// From 5.0 (CL-4214610) every special page of the build's data, as each set brings its own and 8.40 (CL-6005771) renames the earlier
+// ones (Neon, Vindertech): Road Trip's heroes and Flintlock weapons (5.0), Survive the Holidays' (5.10), the Rat Rod (6.20),
+// Medieval (7.10), Steampunk (8.20), Retro Sci-Fi (9.20), Boombox (10.20) and Black Metal (11.10) weapons, the heroes of each and
+// so on, two of them misspelled in the data (PageSepcial_Weapons_FortNitemares, PageSpecila_RetroSciFi_Heroes). The SMGs' standard
+// pages (10.10, CL-7955722) aren't among homebaseonboarding's either, nor Battle Breakers' heroes (11.20).
+// Fortnitemares' and Luck of the Storm's come with their event before 11.20 (CL-10297577), which gives them all (events/mythicstormking.js).
+const everySetBuild = 4214610;
 const everySpecialPageBuild = 10297577;
-export const specialBookPages = () => (Number(currentBuild()) >= everySpecialPageBuild
-  ? Object.keys(bookData().pages).filter((id) => /^page(special_|promo_heroes_bbpromo$)/i.test(id)) : specialPages.map(pageId).filter(Boolean));
+const ungranted = /^page(special_|sepcial_|specila_|_ranged_smgs_weapons|promo_heroes_bbpromo$)/i;
+const eventPage = /^pagespecial_(halloween2017_|springiton2018_people$)/i;
+export function specialBookPages() {
+  const build = Number(currentBuild());
+  if (!(build >= everySetBuild)) return specialPages.map(pageId).filter(Boolean);
+  return Object.keys(bookData().pages).filter((id) => ungranted.test(id) && (build >= everySpecialPageBuild || !eventPage.test(id)));
+}
