@@ -1,3 +1,4 @@
+import { bookProfiles } from "../../../collectionbook/pages.js";
 import { lootEntry } from "../../../profiles/items.js";
 import { convertItem, promoteItem, recycleItem, upgradeItem, upgradeItemBulk, upgradeItemRarity } from "../../../profiles/upgrades.js";
 
@@ -5,9 +6,10 @@ export function upgradeItemCommand({ req, session }) {
   upgradeItem(session, req.body?.targetItemId);
 }
 
-// PromoteItem (13.30).
-export function promoteItemCommand({ req, session }) {
-  promoteItem(session, req.body?.targetItemId);
+// PromoteItem (13.30; UFortMcpProfileCampaign). 14.00 (CL-14211474) adds UFortMcpProfileCollectionBook::PromoteItem: its
+// UFortMcpContext::PromoteItem (sub_FFFF80099BA0BF70) sends a slotted item's to that item's collection book profile.
+export function promoteItemCommand({ req, session, profileId }) {
+  promoteItem(session, req.body?.targetItemId, bookProfiles().includes(profileId) ? profileId : "profile0");
 }
 
 // UpgradeItemBulk (12.21): an evolution on the way is told as ConvertItem's (conversionResult below).

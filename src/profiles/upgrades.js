@@ -148,8 +148,9 @@ const isTrap = (templateId) => /^schematic:sid_(wall|floor|ceiling)_/i.test(temp
 const promotionKind = (item, info) => ({ FortHeroType: "Hero", FortWorkerType: "Worker",
   FortSchematicItemDefinition: isTrap(item.templateId) ? "Trap" : "Weapon" })[info.class];
 
-export function promoteItem(session, itemId) {
-  const tracker = session.profile("profile0");
+// The item may sit in a collection book's profile, as upgradeItem's.
+export function promoteItem(session, itemId, profileId = "profile0") {
+  const tracker = session.profile(profileId);
   const { item, info } = accountItem(tracker, itemId);
   const { minLevel, levelsPerPromotion, maxPromotions, costs = {} } = promotions();
   const level = item.attributes.level ?? 1;
@@ -160,7 +161,7 @@ export function promoteItem(session, itemId) {
   const done = Math.floor((level - minLevel) / levelsPerPromotion);
   if (done >= maxPromotions) fail(`${item.templateId} has had its ${maxPromotions} promotions`);
   const xp = (upgradeData().levelCosts[info.levelCost] ?? []).slice(level, level + levelsPerPromotion).reduce((sum, cost) => sum + cost, 0);
-  pay(tracker, [...row[done], ...(xp > 0 ? [{ templateId: xpResource[info.class], quantity: xp }] : [])]);
+  pay(session.profile("profile0"), [...row[done], ...(xp > 0 ? [{ templateId: xpResource[info.class], quantity: xp }] : [])]);
   tracker.setItemAttribute(itemId, "level", level + levelsPerPromotion);
   itemChanged(session, "Upgrade", tracker.profile.items[itemId]);
 }

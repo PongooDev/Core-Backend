@@ -17,6 +17,7 @@ import { createProfileStore } from "../src/profiles/store.js";
 import { promoteItem, recycleXpRefund, upgradeItem } from "../src/profiles/upgrades.js";
 import { settleVentures, ventureLevelOf, ventureXpOfPack } from "../src/profiles/ventures.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
+import { promoteItemCommand } from "../src/services/mcp/commands/Upgrades.js";
 import { eventStoreEnds, eventStoreInstanceNow, eventStoreOffers, eventStorefront, season13EventItems } from "../src/store/eventstore.js";
 import { isVentures, venturesId } from "../src/world/ventures.js";
 import { worldInfo } from "../src/world/theaters.js";
@@ -227,6 +228,19 @@ test("a Supercharger takes a level 50 hero to 60 in five steps of two", () => wi
   assert.equal(tracker.profile.items[id].attributes.level, 60);
   assert.throws(() => promoteItem(session, id), /5 promotions/);
 }));
+
+test("14.00 promotes a hero in the collection book: the level goes to the book's hero, the cost comes from the account", () => withSession((session) => {
+  const book = session.profile("collection_book_people0");
+  book.addItem("slotted", { templateId: dennis.replace("_t01", "_t05"), attributes: { level: 50 }, quantity: 1 });
+  grant(session, "AccountResource:heroxp", 100000000);
+  grant(session, "AccountResource:reagent_people", 100000);
+  grant(session, "AccountResource:reagent_promotion_heroes", 1);
+  const promote = (profileId) => promoteItemCommand({ req: { body: { targetItemId: "slotted" } }, session, profileId });
+  assert.throws(() => promote("profile0"), /not found/);
+  promote("collection_book_people0");
+  assert.equal(book.profile.items.slotted.attributes.level, 52);
+  assert.throws(() => promote("collection_book_people0"), /reagent_promotion_heroes/, "the Supercharger is spent");
+}, v1400));
 
 test("an account that finished Stonewood's third defense on an earlier build has Ventures at its first login on 13.30", () => withSession((session) => {
   const login = () => clientQuestLogin({ session, notifications: [], profileId: "profile0" });
