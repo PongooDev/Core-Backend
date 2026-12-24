@@ -104,6 +104,10 @@ export const bifrostMarkEvent = "SM1";
 // 14.00's Marvel landmarks and the rifts beside them (events/nexuswar.js), 0 to 3.
 export const landmarkEvent = (index) => `LS${index}`;
 export const landmarkRiftEvent = (index) => `RLS${index}`;
+// 14.00's Stark rift beacons around Frenzy Farm, stages 0 to 3, and 14.00's and 14.10's Galactus in the sky, coming closer and close (events/nexuswar.js).
+export const starkBeaconEvent = (stage) => `HSS${stage}`;
+export const galactusEvent = "SPJ01";
+export const galactusCloseEvent = "SPJ02";
 // 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
 // (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
 // Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
@@ -503,6 +507,17 @@ export const bifrostMarkStart = Date.parse("2020-08-26T00:00:00.000Z");
 const marvelLandmarkDays = [["truck", "Trask Transport Truck, between Coral Castle and Doom's Domain", "2020-08-29"], ["antManor", "Ant Manor, by Holly Hedges", "2020-08-31"],
   ["panthersProwl", "Panther's Prowl, west of Misty Meadows", "2020-09-01"], ["collection", "The Collection, by Catty Corner", "2020-09-06"]]
   .map(([id, label, day]) => ({ id, label, at: Date.parse(`${day}T14:00:00.000Z`) }));
+// 14.00's Stark rift beacons (events/nexuswar.js): lit on 31 August 2020, their ring with the bubble beginning to form on 3 September (the
+// Fortnite Wiki's Frenzy Farm). 🟡 No source tells the bubble's later stages apart: Core puts them on 6 and 8 September. Epic's last day was
+// 9 September, as Update v14.10 put Stark Industries there on the 10th; 14.00 doesn't have it, so its bubble stays to the season's end.
+// 🟡 The hour is Core's, as the landmarks'.
+const starkBeaconDays = [["lit", "The beacons around Frenzy Farm light up and hum", "2020-08-31"], ["forming", "The beacons' beams join and a bubble begins to form", "2020-09-03"],
+  ["rifts", "The bubble grows, with its sounds and four rifts inside", "2020-09-06"], ["full", "The bubble is complete", "2020-09-08"]]
+  .map(([id, label, day]) => ({ id, label, at: Date.parse(`${day}T14:00:00.000Z`) }));
+// Galactus, a light in 14.00's and 14.10's sky that grows: seen from Update v14.30, 13 October 2020 (Upcomer, Dexerto), to the season's event, 1 December
+// 2020, 4 PM ET. 🟡 The first day's hour is Core's.
+const galactusStart = Date.parse("2020-10-13T14:00:00.000Z");
+const galactusEventAt = Date.parse("2020-12-01T21:00:00.000Z");
 // 12.41's Travis Scott's Astronomical (events/astronomical.js): Epic's five shows (its announcement of 20 April 2020: 23 April
 // 7 PM ET, 24 April 10 AM ET, 25 April 12 AM, 11 AM and 6 PM ET), each one start, the event's playlist from 30 minutes before.
 // 🟡 A show's end is Core's: 10 minutes from its start (Jerky_Master, the show's sequence, runs 588.6 s: 14,126,000 ticks at
@@ -1150,6 +1165,13 @@ export const datedEvents = [
   // the first, the later ones at Epic's spacing after it.
   { id: "marvelLandmarks1400", name: "The Marvel landmarks (14.00)", season: 14, flag: landmarkEvent(0), anchor: "truck", parts: 5,
     steps: marvelLandmarkDays.map(({ id, label, at }, index) => step(id, label, [landmarkEvent(index), landmarkRiftEvent(index)], at, season14EndDay)) },
+  // 14.00's Stark rift beacons (events/nexuswar.js): one stage at a time, as each grows over its own event's length.
+  { id: "starkBeacons1400", name: "The Stark rift beacons (14.00)", season: 14, flag: starkBeaconEvent(0), anchor: "lit", parts: 5,
+    steps: starkBeaconDays.map(({ id, label, at }, stage) => step(id, label, [starkBeaconEvent(stage)], at, starkBeaconDays[stage + 1]?.at ?? null)) },
+  // 14.00's and 14.10's Galactus in the sky (events/nexuswar.js).
+  { id: "galactusSky1400", name: "Galactus in the sky (14.00 – 14.10)", season: 14, flag: galactusEvent, anchor: "coming", parts: 3,
+    steps: [step("coming", "A light in the sky, growing until the event", [galactusEvent], galactusStart, galactusEventAt),
+      step("close", "The light at its largest", [galactusCloseEvent], galactusEventAt, null)] },
   // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.
   { id: "theDevice1261", name: "The Device (12.61)", season: 12, flag: fritterEvent, anchor: "show", parts: 4, steps: deviceSteps },
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,

@@ -4,7 +4,7 @@ import { eventCard } from "../src/admin/eventschedules.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { configureEvents } from "../src/events/events.js";
 import { floodWaterStates } from "../src/events/floodwater.js";
-import { marvelLandmarkStates, nexusWarTeaserStates } from "../src/events/nexuswar.js";
+import { galactusSkyStates, marvelLandmarkStates, nexusWarTeaserStates, starkBeaconStates } from "../src/events/nexuswar.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -31,17 +31,46 @@ test("14.00's water is always at WL0, which its Big Rig, Crashed Cargo and a hat
 
 test("14.00's Marvel landmarks come one by one on Epic's days, each with its rifts, and stay", () => {
   const on = (iso, config = season14(), build = v1400) => withConfig(config, () => names(marvelLandmarkStates(at(iso), build)));
-  assert.deepEqual(on("2020-08-28T12:00:00Z"), []);
+  assert.deepEqual(on("2020-08-28T12:00:00Z"), ["LS_PRE"], "the map before the first landmark");
   assert.deepEqual(on("2020-08-30T12:00:00Z"), ["LS0", "RLS0"]);
   assert.deepEqual(on("2020-08-31T18:00:00Z"), ["LS0", "LS1", "RLS0", "RLS1"]);
   assert.deepEqual(on("2020-09-02T12:00:00Z"), ["LS0", "LS1", "LS2", "RLS0", "RLS1", "RLS2"]);
   assert.deepEqual(on("2020-10-20T12:00:00Z"), ["LS0", "LS1", "LS2", "LS3", "RLS0", "RLS1", "RLS2", "RLS3"]);
   assert.deepEqual(on("2020-10-20T12:00:00Z", season14(), v1340), [], "13.40's map has none");
-  assert.deepEqual(on("2020-10-20T12:00:00Z", season14({ marvelLandmarks1400: { mode: "off" } })), []);
+  assert.deepEqual(on("2020-10-20T12:00:00Z", season14({ marvelLandmarks1400: { mode: "off" } })), ["LS_PRE"]);
+  assert.deepEqual(on("2020-10-20T12:00:00Z", { ...season14(), mode: "off" }), ["LS_PRE"]);
   withConfig(season14(), () => assert.deepEqual(nexusWarTeaserStates(at("2020-08-28T12:00:00Z"), v1400), [], "13.40's lead-up is over"));
   const card = eventCard("marvelLandmarks1400");
   assert.deepEqual([card.ranges, card.key], [[[14211474, 14211474]], "truck"]);
   for (const flag of on("2020-10-20T12:00:00Z")) assert.ok(card.flags.includes(flag), flag);
+});
+
+test("14.00's Stark rift beacons go through their stages, one at a time, and the bubble stays", () => {
+  const states = (iso, config = season14(), build = v1400) => withConfig(config, () => starkBeaconStates(at(iso), build));
+  const on = (...args) => names(states(...args));
+  for (const [iso, stage] of [["2020-08-30T12:00:00Z", []], ["2020-09-01T12:00:00Z", ["HSS0"]], ["2020-09-04T12:00:00Z", ["HSS1"]], ["2020-09-07T12:00:00Z", ["HSS2"]],
+    ["2020-09-08T18:00:00Z", ["HSS3"]], ["2020-11-20T12:00:00Z", ["HSS3"]]]) assert.deepEqual(on(iso), stage, iso);
+  // The bubble grows over the stage's own time.
+  const [growing] = states("2020-09-04T12:00:00Z")[0].events;
+  assert.deepEqual([growing.activeSince, growing.activeUntil], ["2020-09-03T14:00:00.000Z", "2020-09-06T14:00:00.000Z"]);
+  assert.deepEqual(on("2020-09-04T12:00:00Z", season14(), v1340), []);
+  assert.deepEqual(on("2020-09-04T12:00:00Z", season14({ starkBeacons1400: { mode: "off" } })), []);
+  // A host turns one stage on.
+  const own = { mode: "custom", schedule: [{ step: "full", startAt: "2020-08-28T00:00:00.000Z", endAt: null }] };
+  assert.deepEqual(on("2020-08-28T12:00:00Z", season14({ starkBeacons1400: own })), ["HSS3"]);
+  const card = eventCard("starkBeacons1400");
+  assert.deepEqual([card.key, card.flags], ["lit", ["HSS0", "HSS1", "HSS2", "HSS3"]]);
+  assert.match(card.about, /next match/);
+});
+
+test("Galactus' light is in 14.00's and 14.10's sky from 13 October to the season's end", () => {
+  const on = (iso, config = season14(), build = v1400) => withConfig(config, () => names(galactusSkyStates(at(iso), build)));
+  assert.deepEqual(on("2020-10-12T12:00:00Z"), []);
+  assert.deepEqual(on("2020-10-14T12:00:00Z"), ["SPJ01"]);
+  assert.deepEqual(on("2020-12-01T22:00:00Z"), ["SPJ02"]);
+  assert.deepEqual(on("2020-10-14T12:00:00Z", season14(), "14312695"), ["SPJ01"]);
+  assert.deepEqual(on("2020-10-14T12:00:00Z", season14(), v1340), []);
+  assert.deepEqual(on("2020-10-14T12:00:00Z", season14({ galactusSky1400: { mode: "off" } })), []);
 });
 
 test("14.00's landmarks get their names, by the build's own keys", () => {

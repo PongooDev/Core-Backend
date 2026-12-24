@@ -629,7 +629,17 @@ export const eventCards = [
   { id: "marvelLandmarks1400", kind: "dated", dated: "marvelLandmarks1400", seasons: [14], name: "The Marvel landmarks (Battle Royale)", builds: "14.00",
     ranges: [[14211474, 14211474]], key: "truck", startLabel: "The first landmark arrives",
     about: "Four Marvel places that came to the island one by one in Chapter 2 Season 4's first weeks, each with two rifts beside it. On the season's replay: the Trask Transport Truck on 29 August 2020, Ant Manor on 31 August, Panther's Prowl on 1 September and The Collection on 6 September, all to the season's end. 🟡 The hour, 14:00 UTC, is Core's. Until a landmark is there its place is empty, and the week 2 challenge with Ant Manor's dog toys can't be done. Off, none of them comes.",
-    flags: ["LS0", "LS1", "LS2", "LS3", "RLS0", "RLS1", "RLS2", "RLS3"] },
+    flags: ["LS_PRE", "LS0", "LS1", "LS2", "LS3", "RLS0", "RLS1", "RLS2", "RLS3"] },
+  // 14.00's Stark rift beacons (events/nexuswar.js).
+  { id: "starkBeacons1400", kind: "dated", dated: "starkBeacons1400", seasons: [14], name: "The Stark rift beacons (Battle Royale)", builds: "14.00",
+    ranges: [[14211474, 14211474]], key: "lit", startLabel: "The beacons light up",
+    about: "Fifteen beacons in a ring around Frenzy Farm, in four stages, each in place of the one before: they light up and hum (HSS0), beams join them and a bubble begins to form (HSS1), the bubble grows, with its own sounds and four rifts inside (HSS2), and it is complete (HSS3). On the season's replay: 31 August 2020, 3 September, 6 September and 8 September. 🟡 The last two days and the hour, 14:00 UTC, are Core's. Epic's bubble ended on 10 September, when Stark Industries landed there with Update v14.10; 14.00 doesn't have Stark Industries, so the bubble stays to the season's end. A match takes its stage when it starts: a change comes with the next match. HSS1 and HSS2 grow from their own start to their own end, so give them an end near by. Off, the beacons stand there dark.",
+    flags: ["HSS0", "HSS1", "HSS2", "HSS3"] },
+  // 14.00's and 14.10's Galactus in the sky (events/nexuswar.js).
+  { id: "galactusSky1400", kind: "dated", dated: "galactusSky1400", seasons: [14], name: "Galactus in the sky (Battle Royale)", builds: "14.00 – 14.10",
+    ranges: [[14211474, 14312695]], key: "coming", startLabel: "The light appears",
+    about: "A small light in the sky that grows as Galactus comes closer (SPJ01), then stays at its largest (SPJ02). On the season's replay it appears on 13 October 2020, when players first saw it (Update v14.30), and grows until the season's event on 1 December, 21:00 UTC. 🟡 The first day's hour, 14:00 UTC, is Core's. These builds only have the light, not Galactus' figure. Off, the sky is empty.",
+    flags: ["SPJ01", "SPJ02"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).
   { id: "theDevice1261", kind: "dated", dated: "theDevice1261", seasons: [12], name: "The Device (live event)", builds: "12.60 – 12.61", ranges: [[13315662, 13498980]],
     key: "show", nowLeadSeconds: 300, startLabel: "The show starts",

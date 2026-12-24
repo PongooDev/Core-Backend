@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { bifrostMarkEvent, datedEvent, datedParts, datedSettings, datedWindows, landmarkEvent, landmarkRiftEvent, skyRiftEvent } from "./datedflags.js";
-import { currentEventsConfig, seasonalEventsOn } from "./events.js";
+import { currentEventsConfig, eventsActiveUntil, seasonalEventsOn } from "./events.js";
 
 export { bifrostMarkEvent, landmarkEvent, landmarkRiftEvent, skyRiftEvent };
 
@@ -14,12 +14,16 @@ export { bifrostMarkEvent, landmarkEvent, landmarkRiftEvent, skyRiftEvent };
 export const nexusWarTeasers1340Event = datedEvent("nexusWarTeasers1340");
 export const nexusWarTeasersBuild = 14113327;
 
-export function nexusWarTeaserStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  if (Number(changelist) !== nexusWarTeasersBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+// A dated event's calendar parts on the builds that have it.
+function partsOf(event, now, config) {
   const nowMs = now.getTime();
-  const windows = datedWindows(nexusWarTeasers1340Event, datedSettings(config)[nexusWarTeasers1340Event.id], nowMs,
-    seasonMoment(now, null, nexusWarTeasers1340Event.season).getTime());
-  return datedParts(windows, nowMs, nexusWarTeasers1340Event.parts);
+  return datedParts(datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime()), nowMs, event.parts);
+}
+const scheduled = (config) => seasonalEventsOn() && (config?.mode ?? "auto") === "auto";
+
+export function nexusWarTeaserStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  if (Number(changelist) !== nexusWarTeasersBuild || !scheduled(config)) return [];
+  return partsOf(nexusWarTeasers1340Event, now, config);
 }
 
 // 14.00's (CL-14211474) Marvel landmarks, which came to the island one by one in Chapter 2 Season 4's first weeks. Apollo_POI_Foundations'
@@ -29,12 +33,47 @@ export function nexusWarTeaserStates(now = new Date(), changelist = currentBuild
 // them on, the plots stay empty and "Bounce off different dog toys at Ant Manor" can't be done.
 // The days are in events/datedflags.js. The names are "<Tantor>", "<Dilbort>", "<Onyx>" and "<Huey>" in the paks (texthotfix.js).
 export const marvelLandmarks1400Event = datedEvent("marvelLandmarks1400");
-export const marvelLandmarksBuild = 14211474;
+// Each build's landmarks: the names and days its own map asks for.
+const marvelLandmarks = new Map([[14211474, marvelLandmarks1400Event]]);
+// While none of the landmarks is there, eight places (Frenzy Farm, Craggy Cliffs, The Orchard ...) uncover another part of the map:
+// FortPoi_DiscoverableComponent's EventDrivenBitIds in Apollo_LocationVolumes.
+export const beforeLandmarksEvent = "LS_PRE";
+const isLandmark = ({ eventType }) => /^LS\d$/.test(eventType);
 
 export function marvelLandmarkStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  if (Number(changelist) !== marvelLandmarksBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
-  const nowMs = now.getTime();
-  const windows = datedWindows(marvelLandmarks1400Event, datedSettings(config)[marvelLandmarks1400Event.id], nowMs,
-    seasonMoment(now, null, marvelLandmarks1400Event.season).getTime());
-  return datedParts(windows, nowMs, marvelLandmarks1400Event.parts);
+  const event = marvelLandmarks.get(Number(changelist));
+  if (!event) return [];
+  const parts = scheduled(config) ? partsOf(event, now, config) : [{ validFrom: -Infinity, events: [] }];
+  return parts.map((part, index) => {
+    if (part.events.some(isLandmark)) return part;
+    const first = parts.slice(index + 1).find(({ events }) => events.some(isLandmark));
+    return { ...part, events: [{ eventType: beforeLandmarksEvent, activeUntil: first ? new Date(first.validFrom).toISOString() : eventsActiveUntil }, ...part.events] };
+  });
+}
+
+// 14.00's Stark rift beacons, fifteen of them in a ring around Frenzy Farm (Apollo_POI_Sphere_001, always on the island; dark with none of
+// these on). A match's server reads HSS0 to HSS3 once, when its playlist is ready (BP_Hightower_SPH), takes the last one that is on and
+// replicates it with how far through its event the match starts:
+// - HSS0 lights the beacons, with their hum.
+// - HSS1 adds the beams between them and a bubble that begins to form, and HSS2 goes on from there: each grows over the event's own
+//   activeSince to activeUntil, so a stage must end where the next one begins.
+// - HSS3 is the whole bubble.
+// HSS2 and HSS3 also load Apollo_POI_Sphere_002 (Apollo_LargeSphere, in Apollo_Terrain): the bubble's edge and enter and exit effects and
+// sounds (PinkOatmeal_Stark: no change to movement or weapons) and four rift spawners. The levels are in the readable paks.
+export const starkBeacons1400Event = datedEvent("starkBeacons1400");
+const starkBeacons = new Map([[14211474, starkBeacons1400Event]]);
+
+export function starkBeaconStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const event = starkBeacons.get(Number(changelist));
+  return event && scheduled(config) ? partsOf(event, now, config) : [];
+}
+
+// Galactus in 14.00's and 14.10's sky (BP_Sky_DistantObject in Apollo_POI_Foundations, P_DistantObject2: a light, not his figure yet). The server
+// watches SPJ01 and replicates how far through it the calendar is, which grows the light to five times its size; SPJ02 keeps it there.
+export const galactusSky1400Event = datedEvent("galactusSky1400");
+const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event]]);
+
+export function galactusSkyStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const event = galactusSky.get(Number(changelist));
+  return event && scheduled(config) ? partsOf(event, now, config) : [];
 }
