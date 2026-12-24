@@ -2,6 +2,7 @@ import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { grant } from "../profiles/progress.js";
 import { findQuestItem, isDone } from "../profiles/quests.js";
+import { onSeason11Replay } from "./hollyjollyransom.js";
 import { removeQuests } from "./quests.js";
 
 // The Mythic Storm King (11.20, CL-10297577, Update v11.20), from then on a part of Twine Peaks: no event flag names him.
@@ -38,8 +39,12 @@ export function refreshMythicStormKing(session, now = new Date()) {
 // the hidden BBPromoQuest_2019_Reactive_HiddenSpawner) with Kyle's and Jess's quests, which nothing in the data grants. 11.11 has the
 // quests but not Razor, so they come with 11.20. They pay heroes in Battle Breakers ("Log into Battle Breakers to collect this hero!"),
 // and Razor (Hero:HID_Ninja_028_Razor_SR) was what playing that game gave in this one. 🟡 Core has no Battle Breakers: she comes once both
-// quests are done.
+// quests are done. Kurohomura (Hero:HID_Outlander_033_Kurohomura_SR, new in 11.30's data) was the next one, "free ... at level 50 in Battle
+// Breakers" by Epic's Homebase Status Report of 18 December 2019; nothing in the data gives him, so 🟡 he comes for the same two
+// quests, from that evening on Season 11's replay.
 const razor = "Hero:hid_ninja_028_razor_sr_t01";
+const battleBreakersHeroes = [{ hero: razor, given: "coreRazorGiven" },
+  { hero: "Hero:hid_outlander_033_kurohomura_sr_t01", given: "coreKurohomuraGiven", from: "2019-12-19T00:00:00.000Z" }];
 export const battleBreakersQuests = ["bbpromoquest_2019_reactive_hiddenspawner", "bbpromoquest_2019_reactive_kylecabinet", "bbpromoquest_2019_reactive_jesscabinet"];
 export const battleBreakersEventQuests = () => (getItem(razor) ? battleBreakersQuests.filter((questId) => getQuest(questId)) : []);
 export function settleBattleBreakers(session) {
@@ -49,7 +54,10 @@ export function settleBattleBreakers(session) {
     const held = findQuestItem(profile, questId);
     return held && isDone(profile.items[held]);
   });
-  if (!done || profile.coreRazorGiven) return;
-  profile.coreRazorGiven = true;
-  grant(session, razor, 1);
+  if (!done) return;
+  for (const { hero, given, from } of battleBreakersHeroes) {
+    if (profile[given] || !getItem(hero) || (from && !onSeason11Replay(from))) continue;
+    profile[given] = true;
+    grant(session, hero, 1);
+  }
 }

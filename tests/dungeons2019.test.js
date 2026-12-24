@@ -24,8 +24,8 @@ import { worldInfo } from "../src/world/theaters.js";
 const v1120 = "10297577";
 const v1111 = "10082788";
 const at = (iso) => new Date(iso);
-const onSeason11 = (build, run) => {
-  configureEvents({ mode: "auto", seasonStarts: { 11: "2019-10-15" } });
+const onSeason11 = (build, run, start = "2019-10-15") => {
+  configureEvents({ mode: "auto", seasonStarts: { 11: start } });
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-dungeons-"));
   try {
     return inBuild(build, () => run(openSession(createProfileStore(dir), "a1120000000000000000000000000002")));
@@ -184,6 +184,22 @@ test("The Battle Breakers quests pay their heroes' tokens, and Razor once both a
     settleBattleBreakers(session);
     assert.equal(profileOf(session).coreRazorGiven, undefined);
   });
+});
+
+test("Kurohomura comes for the same two quests from 19 December 2019: at once on 11.40, by the season's day on 11.30, once each", () => {
+  const kurohomura = "Hero:hid_outlander_033_kurohomura_sr_t01";
+  const heroes = (build, start) => onSeason11(build, (session) => {
+    for (const questId of battleBreakersQuests) grant(session, `Quest:${questId}`, 1);
+    for (const questId of battleBreakersQuests.slice(1)) finish(session, questId);
+    settleBattleBreakers(session);
+    settleBattleBreakers(session);
+    return ["Hero:hid_ninja_028_razor_sr_t01", kurohomura].map((hero) => quantityOf(session, hero));
+  }, start);
+  const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  assert.deepEqual(heroes("11039906", daysAgo(0)), [1, 1]);
+  assert.deepEqual(heroes("10708866", daysAgo(10)), [1, 0]);
+  assert.deepEqual(heroes("10708866", daysAgo(66)), [1, 1]);
+  assert.deepEqual(heroes(v1120, daysAgo(66)), [1, 0], "11.20's data doesn't have him");
 });
 
 test("11.20's Weekly Store has Dirge Song to 28 November 2019; the Fortnitemares Llama leaves it and the quests' Black Metal out", () => {
