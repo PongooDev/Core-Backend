@@ -183,7 +183,8 @@ test("2.5 turns each 1,000 Storm Tickets into a Storm Llama and up to 3,000 Seas
     const session = openSession(store, "leftovers25");
     grant(session, stormTickets, 2500);
     grant(session, seasonalGold, 4000);
-    assert.deepEqual(convertEventLeftovers(session), [], "2.4.2 still runs the storms");
+    assert.deepEqual(convertEventLeftovers(session).map(({ templateId, quantity }) => [templateId, quantity]), [[seasonalGold, 1600]],
+      "2.4.2 still runs the storms: its downtime gift alone (events/makegood2018.js)");
     session.commit();
   });
   inBuild(v25, () => {
