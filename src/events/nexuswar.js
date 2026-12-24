@@ -39,8 +39,14 @@ const marvelLandmarks = new Map([[14211474, marvelLandmarks1400Event]]);
 // FortPoi_DiscoverableComponent's EventDrivenBitIds in Apollo_LocationVolumes.
 export const beforeLandmarksEvent = "LS_PRE";
 const isLandmark = ({ eventType }) => /^LS\d$/.test(eventType);
+// 14.10's (CL-14312695) Apollo_POI_Foundations has no BP_CalendarDynamicPOISelect: the four landmarks and their rifts always stand. Their
+// volumes still hold only during their old LS event or LS_POST, so that one is on in every events mode. LS_PRE and LS0 to LS2 would
+// move the map's reveal areas back to the days before the landmarks.
+export const landmarksStayEvent = "LS_POST";
+const landmarksStayBuild = 14312695;
 
 export function marvelLandmarkStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  if (Number(changelist) === landmarksStayBuild) return [{ validFrom: -Infinity, events: [{ eventType: landmarksStayEvent, activeUntil: eventsActiveUntil }] }];
   const event = marvelLandmarks.get(Number(changelist));
   if (!event) return [];
   const parts = scheduled(config) ? partsOf(event, now, config) : [{ validFrom: -Infinity, events: [] }];
@@ -65,6 +71,16 @@ const starkBeacons = new Map([[14211474, starkBeacons1400Event]]);
 
 export function starkBeaconStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = starkBeacons.get(Number(changelist));
+  return event && scheduled(config) ? partsOf(event, now, config) : [];
+}
+
+// 14.10's whiteboards in Stark Industries' workshop (Apollo_9x12_SL_001): two BP_CalendarProps there read SL_01 and SL_02 once, when a match's
+// playlist is ready, and each puts its two boards up. SL_02's have the Battle Bus drawn on them (TD_Hightower_SLC_WhiteBoard_Bus).
+export const starkWhiteboards1410Event = datedEvent("starkWhiteboards1410");
+const starkWhiteboards = new Map([[14312695, starkWhiteboards1410Event]]);
+
+export function starkWhiteboardStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const event = starkWhiteboards.get(Number(changelist));
   return event && scheduled(config) ? partsOf(event, now, config) : [];
 }
 

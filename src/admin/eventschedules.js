@@ -635,6 +635,11 @@ export const eventCards = [
     ranges: [[14211474, 14211474]], key: "lit", startLabel: "The beacons light up",
     about: "Fifteen beacons in a ring around Frenzy Farm, in four stages, each in place of the one before: they light up and hum (HSS0), beams join them and a bubble begins to form (HSS1), the bubble grows, with its own sounds and four rifts inside (HSS2), and it is complete (HSS3). On the season's replay: 31 August 2020, 3 September, 6 September and 8 September. 🟡 The last two days and the hour, 14:00 UTC, are Core's. Epic's bubble ended on 10 September, when Stark Industries landed there with Update v14.10; 14.00 doesn't have Stark Industries, so the bubble stays to the season's end. A match takes its stage when it starts: a change comes with the next match. HSS1 and HSS2 grow from their own start to their own end, so give them an end near by. Off, the beacons stand there dark.",
     flags: ["HSS0", "HSS1", "HSS2", "HSS3"] },
+  // 14.10's whiteboards at Stark Industries (events/nexuswar.js).
+  { id: "starkWhiteboards1410", kind: "dated", dated: "starkWhiteboards1410", seasons: [14], name: "Tony Stark's whiteboards (Battle Royale)", builds: "14.10",
+    ranges: [[14312695, 14312695]], key: "first", startLabel: "The first whiteboards go up",
+    about: "Whiteboards in Stark Industries' workshop: two from the update's day, 10 September 2020 (SL_01), and two more with the Battle Bus drawn on them from 23 September (SL_02), all to the season's end. 🟡 Both days are Core's best guess from reports of the time, and so is the hour, 14:00 UTC. A match takes them when it starts: a change comes with the next match. Off, the workshop has none.",
+    flags: ["SL_01", "SL_02"] },
   // 14.00's and 14.10's Galactus in the sky (events/nexuswar.js).
   { id: "galactusSky1400", kind: "dated", dated: "galactusSky1400", seasons: [14], name: "Galactus in the sky (Battle Royale)", builds: "14.00 – 14.10",
     ranges: [[14211474, 14312695]], key: "coming", startLabel: "The light appears",

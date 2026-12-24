@@ -108,6 +108,8 @@ export const landmarkRiftEvent = (index) => `RLS${index}`;
 export const starkBeaconEvent = (stage) => `HSS${stage}`;
 export const galactusEvent = "SPJ01";
 export const galactusCloseEvent = "SPJ02";
+// 14.10's whiteboards in Stark Industries' workshop, the first ones and the Battle Bus's (events/nexuswar.js).
+export const starkWhiteboardEvent = (number) => `SL_0${number}`;
 // 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
 // (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
 // Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
@@ -518,6 +520,11 @@ const starkBeaconDays = [["lit", "The beacons around Frenzy Farm light up and hu
 // 2020, 4 PM ET. 🟡 The first day's hour is Core's.
 const galactusStart = Date.parse("2020-10-13T14:00:00.000Z");
 const galactusEventAt = Date.parse("2020-12-01T21:00:00.000Z");
+// 14.10's whiteboards at Stark Industries (events/nexuswar.js): the first ones from Update v14.10's day, 10 September 2020, the Battle Bus's by
+// 23 September 2020 (Sportskeeda's report on them shows a post of that day; Dexerto has the upgraded bus from the 24th). 🟡 No source gives
+// either board's first day, and the hour is Core's.
+const whiteboardsStart = Date.parse("2020-09-10T14:00:00.000Z");
+const busWhiteboardsStart = Date.parse("2020-09-23T14:00:00.000Z");
 // 12.41's Travis Scott's Astronomical (events/astronomical.js): Epic's five shows (its announcement of 20 April 2020: 23 April
 // 7 PM ET, 24 April 10 AM ET, 25 April 12 AM, 11 AM and 6 PM ET), each one start, the event's playlist from 30 minutes before.
 // 🟡 A show's end is Core's: 10 minutes from its start (Jerky_Master, the show's sequence, runs 588.6 s: 14,126,000 ticks at
@@ -1172,6 +1179,10 @@ export const datedEvents = [
   { id: "galactusSky1400", name: "Galactus in the sky (14.00 – 14.10)", season: 14, flag: galactusEvent, anchor: "coming", parts: 3,
     steps: [step("coming", "A light in the sky, growing until the event", [galactusEvent], galactusStart, galactusEventAt),
       step("close", "The light at its largest", [galactusCloseEvent], galactusEventAt, null)] },
+  // 14.10's whiteboards at Stark Industries (events/nexuswar.js).
+  { id: "starkWhiteboards1410", name: "Tony Stark's whiteboards (14.10)", season: 14, flag: starkWhiteboardEvent(1), anchor: "first", parts: 3,
+    steps: [step("first", "The first whiteboards in Stark Industries' workshop", [starkWhiteboardEvent(1)], whiteboardsStart, season14EndDay),
+      step("bus", "The whiteboards with the Battle Bus", [starkWhiteboardEvent(2)], busWhiteboardsStart, season14EndDay)] },
   // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.
   { id: "theDevice1261", name: "The Device (12.61)", season: 12, flag: fritterEvent, anchor: "show", parts: 4, steps: deviceSteps },
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
