@@ -3,6 +3,9 @@ import http from "node:http";
 
 // MatchmakingServiceClient's connection: a WebSocket with the ticket in its Authorization header, which the browser-style
 // WebSocket can't send. Server frames are unmasked text; client frames are masked.
+// Neither the connection nor a message is waited for longer than waitMs: a test that waits for ever names neither itself nor what it waits for.
+const waitMs = 60_000;
+
 export function matchmakingClient(port, authorization) {
   return new Promise((resolve, reject) => {
     const request = http.request({
@@ -11,7 +14,12 @@ export function matchmakingClient(port, authorization) {
         "Sec-WebSocket-Key": crypto.randomBytes(16).toString("base64"), Authorization: authorization }
     });
     request.on("error", reject);
+    // An answer without the upgrade, such as a refused ticket's.
+    request.on("response", (response) => reject(new Error(`The matchmaking service answered ${response.statusCode} instead of opening the WebSocket`)));
+    const connecting = setTimeout(() => request.destroy(new Error(`The matchmaking service didn't open the WebSocket in ${waitMs / 1000} s`)), waitMs);
+    request.on("close", () => clearTimeout(connecting));
     request.on("upgrade", (response, socket, head) => {
+      clearTimeout(connecting);
       const messages = [];
       const waiters = [];
       let buffer = Buffer.alloc(0);
@@ -20,7 +28,12 @@ export function matchmakingClient(port, authorization) {
       let closeCode = null;
       // Its reason: the error code the client reports (#186).
       let closeReason = null;
-      const deliver = (text) => (waiters.length ? waiters.shift()(text) : messages.push(text));
+      let last = "none";
+      const deliver = (text) => {
+        last = text.slice(0, 200);
+        if (waiters.length) waiters.shift()(text);
+        else messages.push(text);
+      };
       const receive = (chunk) => {
         buffer = Buffer.concat([buffer, chunk]);
         while (buffer.length >= 2) {
@@ -55,9 +68,23 @@ export function matchmakingClient(port, authorization) {
         const masked = Buffer.from(payload.map((byte, index) => byte ^ mask[index % 4]));
         socket.write(Buffer.concat([Buffer.from([0x81, 0x80 | payload.length]), mask, masked]));
       };
+      const nextMessage = () => {
+        const waiting = new Promise((done, fail) => {
+          const waiter = (text) => { clearTimeout(timer); done(text); };
+          const timer = setTimeout(() => {
+            waiters.splice(waiters.indexOf(waiter), 1);
+            fail(new Error(`No matchmaking message came in ${waitMs / 1000} s; the last one was ${last}`));
+          }, waitMs);
+          timer.unref();
+          waiters.push(waiter);
+        });
+        // A test may race the next message against a delay and leave it.
+        waiting.catch(() => {});
+        return waiting;
+      };
       resolve({
         send,
-        next: () => (messages.length ? Promise.resolve(messages.shift()) : closed ? Promise.resolve(null) : new Promise((done) => waiters.push(done))),
+        next: () => (messages.length ? Promise.resolve(messages.shift()) : closed ? Promise.resolve(null) : nextMessage()),
         closeCode: () => closeCode,
         closeReason: () => closeReason,
         close: () => socket.destroy()

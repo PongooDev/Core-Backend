@@ -49,6 +49,10 @@ export async function startBackend(config = {}) {
   };
 }
 
+// A request the backend never answers fails with its name after this, instead of holding the whole run. Generous: the backend runs in the
+// test's own process, so its slowest answers block this timer too.
+const answerMs = 120_000;
+
 export function send(options, body) {
   return new Promise((resolve, reject) => {
     const req = http.request(options, (res) => {
@@ -61,6 +65,7 @@ export function send(options, body) {
       });
     });
     req.on("error", reject);
+    req.setTimeout(answerMs, () => req.destroy(new Error(`No answer to ${options.method ?? "GET"} ${options.path} in ${answerMs / 1000} s`)));
     req.end(body);
   });
 }

@@ -1,14 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import crypto from "node:crypto";
 import fs from "node:fs";
-import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { averageMmrOption } from "../src/matchmaking/service.js";
 import { fieldTeams, maxMmr, minMmr, mmrChange, mmrK, startingMmr } from "../src/stats/mmr.js";
 import { createStatsStore } from "../src/stats/store.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
+import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
 
 // Each account's MMR (src/stats/mmr.js): kept with its stats, changed by every reported match, and the match's MMR, its
 // party leader's, sent to Chapter 2 servers with AssignMatch.
@@ -86,54 +85,6 @@ test("recordresults moves each player's MMR by their own result", async () => {
   }
 });
 
-// MatchmakingServiceClient's WebSocket (tests/matchmaking-service.test.js has the full one).
-function matchmakingClient(port, { ticketType, payload, signature }) {
-  return new Promise((resolve, reject) => {
-    const request = http.request({ host: "127.0.0.1", port, path: "/", headers: { Connection: "Upgrade", Upgrade: "websocket",
-      "Sec-WebSocket-Version": "13", "Sec-WebSocket-Key": crypto.randomBytes(16).toString("base64"),
-      Authorization: `Epic-Signed ${ticketType} ${payload} ${signature}` } });
-    request.on("error", reject);
-    request.on("upgrade", (response, socket, head) => {
-      const messages = [];
-      const waiters = [];
-      let buffer = Buffer.alloc(0);
-      const receive = (chunk) => {
-        buffer = Buffer.concat([buffer, chunk]);
-        while (buffer.length >= 2) {
-          let length = buffer[1] & 0x7f;
-          let offset = 2;
-          if (length === 126) {
-            length = buffer.readUInt16BE(2);
-            offset = 4;
-          }
-          if (buffer.length < offset + length) return;
-          const opcode = buffer[0] & 0x0f;
-          const frame = buffer.subarray(offset, offset + length);
-          buffer = buffer.subarray(offset + length);
-          if (opcode === 0x1) {
-            const text = frame.toString("utf8");
-            if (waiters.length) waiters.shift()(text);
-            else messages.push(text);
-          }
-        }
-      };
-      receive(head);
-      socket.on("data", receive);
-      socket.on("close", () => { while (waiters.length) waiters.shift()(null); });
-      resolve({
-        send(text) {
-          const data = Buffer.from(text);
-          const mask = crypto.randomBytes(4);
-          socket.write(Buffer.concat([Buffer.from([0x81, 0x80 | data.length]), mask, Buffer.from(data.map((byte, index) => byte ^ mask[index % 4]))]));
-        },
-        next: () => (messages.length ? Promise.resolve(messages.shift()) : new Promise((done) => waiters.push(done))),
-        close: () => socket.destroy()
-      });
-    });
-    request.end();
-  });
-}
-
 async function nextOf(connection, name) {
   for (;;) {
     const text = await connection.next();
@@ -168,8 +119,8 @@ async function assignParty(backend, version, build, { leader, member, party = fa
     const session = (await as("/fortnite/api/matchmaking/session", server.token, "POST", {
       ownerId: server.accountId, ownerName: "Core", serverName: "Core-1", serverAddress: "127.0.0.1", serverPort: 7777,
       maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: build, attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: "NAE" } })).body;
-    const gameserver = await matchmakingClient(backend.port, (await as(`/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}` +
-      `?bucketIds=${encodeURIComponent(`${build}:0:NAE:**`)}&minPlayers=1&maxPlayers=100`, server.token)).body);
+    const gameserver = await matchmakingClient(backend.port, authorizationOf((await as(`/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}` +
+      `?bucketIds=${encodeURIComponent(`${build}:0:NAE:**`)}&minPlayers=1&maxPlayers=100`, server.token)).body));
     clients.push(gameserver);
     assert.equal(JSON.parse(await gameserver.next()).name, "Registered");
     const partyIds = `${leader.accountId},${member.accountId}`;
@@ -177,7 +128,7 @@ async function assignParty(backend, version, build, { leader, member, party = fa
       const ticket = await as(`/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${partyIds}` +
         `&bucketId=${build}:0:NAE:playlist_defaultduo&player.platform=Windows`, player.token);
       assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
-      clients.push(await matchmakingClient(backend.port, ticket.body));
+      clients.push(await matchmakingClient(backend.port, authorizationOf(ticket.body)));
     }
     return (await nextOf(gameserver, "AssignMatch")).payload;
   } finally {

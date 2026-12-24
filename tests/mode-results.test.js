@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import crypto from "node:crypto";
-import http from "node:http";
 import { resultRulesOf } from "../src/events/ltms.js";
 import { grantAthenaQuest } from "../src/profiles/athena.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
 
 // What a mode's results count for, by its playlist's own settings (events/ltms.js resultRulesOf).
 const v45 = "4166199", v521 = "4288479", v740 = "5046157", v1010 = "7955722", v1040 = "9380822", v1100 = "9603448", v1110 = "9901083", v1261 = "13498980", v1330 = "13884634";
@@ -69,58 +68,6 @@ test("a 4.5 Playground match that ends in the storm moves no challenge, XP or st
   }
 });
 
-// The matchmaking service's WebSocket, with the ticket in its Authorization header (as tests/matchmaking-service.test.js).
-function matchmakingClient(port, authorization) {
-  return new Promise((resolve, reject) => {
-    const request = http.request({
-      host: "127.0.0.1", port, path: "/",
-      headers: { Connection: "Upgrade", Upgrade: "websocket", "Sec-WebSocket-Version": "13",
-        "Sec-WebSocket-Key": crypto.randomBytes(16).toString("base64"), Authorization: authorization }
-    });
-    request.on("error", reject);
-    request.on("upgrade", (response, socket, head) => {
-      const messages = [];
-      const waiters = [];
-      let buffer = Buffer.alloc(0);
-      let closed = false;
-      const deliver = (text) => (waiters.length ? waiters.shift()(text) : messages.push(text));
-      const receive = (chunk) => {
-        buffer = Buffer.concat([buffer, chunk]);
-        while (buffer.length >= 2) {
-          const opcode = buffer[0] & 0x0f;
-          let length = buffer[1] & 0x7f;
-          let offset = 2;
-          if (length === 126) {
-            length = buffer.readUInt16BE(2);
-            offset = 4;
-          }
-          if (buffer.length < offset + length) return;
-          const frame = buffer.subarray(offset, offset + length);
-          buffer = buffer.subarray(offset + length);
-          if (opcode === 0x1) deliver(frame.toString("utf8"));
-          if (opcode === 0x8) closed = true;
-        }
-      };
-      receive(head);
-      socket.on("data", receive);
-      socket.on("close", () => {
-        closed = true;
-        while (waiters.length) waiters.shift()(null);
-      });
-      resolve({
-        send: (text) => {
-          const payload = Buffer.from(text);
-          const mask = crypto.randomBytes(4);
-          socket.write(Buffer.concat([Buffer.from([0x81, 0x80 | payload.length]), mask, Buffer.from(payload.map((byte, index) => byte ^ mask[index % 4]))]));
-        },
-        next: () => (messages.length ? Promise.resolve(messages.shift()) : closed ? Promise.resolve(null) : new Promise((done) => waiters.push(done))),
-        close: () => socket.destroy()
-      });
-    });
-    request.end();
-  });
-}
-const authorizationOf = ({ ticketType, payload, signature }) => `Epic-Signed ${ticketType} ${payload} ${signature}`;
 async function nextOf(connection, name) {
   let message;
   do message = JSON.parse(await connection.next()); while (message.name !== name);
