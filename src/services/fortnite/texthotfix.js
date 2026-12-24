@@ -32,7 +32,15 @@ const texts = {
   13649278: coralCastle("7760D95D4C562484D4A473AF738A36FC"),
   13777676: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8"),
   13884634: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8"),
-  14113327: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8")
+  14113327: coralCastle("17D885ED4F60C1F57EC3DFA03816F6E8"),
+  // 14.00 (CL-14211474) has Coral Castle's name itself; its four Marvel landmarks (events/nexuswar.js) are placeholders, in the map volumes'
+  // names alone (Apollo_LocationVolumes). 🟡 English in every language, as Coral Castle's.
+  14211474: [
+    { key: "6D8DF7DA48A045F20498D7977D2490AE", native: "<Tantor>", text: "Trask Transport Truck" },
+    { key: "E5891ECE4F1E3C6ED12E8BABD8ADEA4B", native: "<Dilbort>", text: "Ant Manor" },
+    { key: "76F34DE84E1F1654AB072696803BF61D", native: "<Onyx>", text: "Panther's Prowl" },
+    { key: "0FDD8B3E4B23BF4A6A0708B0BE78B88B", native: "<Huey>", text: "The Collection" }
+  ]
 };
 const textsOf = (build) => texts[Number(build)] ?? [];
 

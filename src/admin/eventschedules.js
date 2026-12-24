@@ -595,6 +595,11 @@ export const eventCards = [
     ranges: [[14113327, 14113327]], key: "rift", endOfKey: true, startLabel: "The rift opens", endLabel: "The rift closes",
     about: "The last days of Chapter 2 Season 3: a rift in the sky over Catty Corner (TR1) and the Bifrost's marks on the hill east of Weeping Woods (SM1). On the season's replay the rift comes on 22 August 2020 and the marks on 26 August, both to the season's end. 🟡 The hours are Core's. The crater of Thor's hammer (TC1, 24 August) isn't served: its level isn't in the build's readable paks.",
     flags: ["TR1", "SM1"] },
+  // 14.00's Marvel landmarks (events/nexuswar.js).
+  { id: "marvelLandmarks1400", kind: "dated", dated: "marvelLandmarks1400", seasons: [14], name: "The Marvel landmarks (Battle Royale)", builds: "14.00",
+    ranges: [[14211474, 14211474]], key: "truck", startLabel: "The first landmark arrives",
+    about: "Four Marvel places that came to the island one by one in Chapter 2 Season 4's first weeks, each with two rifts beside it. On the season's replay: the Trask Transport Truck on 29 August 2020, Ant Manor on 31 August, Panther's Prowl on 1 September and The Collection on 6 September, all to the season's end. 🟡 The hour, 14:00 UTC, is Core's. Until a landmark is there its place is empty, and the week 2 challenge with Ant Manor's dog toys can't be done. Off, none of them comes.",
+    flags: ["LS0", "LS1", "LS2", "LS3", "RLS0", "RLS1", "RLS2", "RLS3"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).
   { id: "theDevice1261", kind: "dated", dated: "theDevice1261", seasons: [12], name: "The Device (live event)", builds: "12.60 – 12.61", ranges: [[13315662, 13498980]],
     key: "show", nowLeadSeconds: 300, startLabel: "The show starts",

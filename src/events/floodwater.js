@@ -29,6 +29,10 @@ export const lastFloodWaterBuild = 13884634;
 // Apollo_WaterSetup, unchanged, still floods the island at WL7 without a level's event. Coral Castle (Ruins_Foundation, and its volume
 // FortPoiVolume_Named_Carl) stands only at WL0. So WL0 is always on there, on every day of the season's replay and in every events mode.
 export const drainedBuild = 14113327;
+// 14.00 (CL-14211474) has no Apollo_WaterSetup any more: its island is always drained. Three of its places still hold only during WL0 (their
+// AFortPoiVolume::EventsEnabledDuring in Apollo_LocationVolumes: Big Rig, Crashed Cargo and a hatch), so without it a visit there doesn't
+// count and the map has neither their fog nor their name.
+export const lastDrainedBuild = 14211474;
 
 // WL7 at a time no window covers: from the last level's end to the next one's start.
 function highestWater(windows, at) {
@@ -39,7 +43,7 @@ function highestWater(windows, at) {
 }
 
 export function floodWaterStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
-  if (Number(changelist) === drainedBuild) {
+  if (Number(changelist) >= drainedBuild && Number(changelist) <= lastDrainedBuild) {
     // The admin's own flags may name a level.
     if (activeEventFlags(changelist).some((flag) => /^WL[0-7]$/.test(flag))) return [];
     return [{ validFrom: -Infinity, events: [{ eventType: waterLevelEvent(0), activeUntil: eventsActiveUntil }] }];

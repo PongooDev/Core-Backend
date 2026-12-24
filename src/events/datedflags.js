@@ -101,6 +101,9 @@ export const giantWhirlpoolEvent = "WHPL1";
 // and BP_CalendarDynamicPOISelect_2 (the Bifrost's marks) watch.
 export const skyRiftEvent = "TR1";
 export const bifrostMarkEvent = "SM1";
+// 14.00's Marvel landmarks and the rifts beside them (events/nexuswar.js), 0 to 3.
+export const landmarkEvent = (index) => `LS${index}`;
+export const landmarkRiftEvent = (index) => `RLS${index}`;
 // 9.30's map (events/season9map.js): the calendar names its Athena_POI_Foundations' calendar actors read. TOB01
 // (BP_CalendarDynamicPOISelect4_2) puts Pressure Plant's construction site (LF_Athena_POI_15x18_5,
 // Athena_POI_VolcanoConstruction_001) over the crater (LF_Athena_POI_15x23, Athena_POI_VolcanoCrater_001, its
@@ -494,6 +497,12 @@ export const waterLevelDays = [[6, "2020-07-01"], [5, "2020-07-11"], [4, "2020-0
 // from its start, as Millenium's article is from 09:36.
 export const skyRiftStart = Date.parse("2020-08-22T14:00:00.000Z");
 export const bifrostMarkStart = Date.parse("2020-08-26T00:00:00.000Z");
+// 14.00's Marvel landmarks by the news of their days: the truck on Saturday 29 August 2020 and Ant Manor on 31 August (Fortnite Insider),
+// Panther's Prowl on 1 September (Dexerto, Kotaku), The Collection on 6 September (Fortnite Insider). 🟡 The hour is Core's, as the rift's, and
+// so is each landmark's rifts coming with it: no source tells the two apart.
+const marvelLandmarkDays = [["truck", "Trask Transport Truck, between Coral Castle and Doom's Domain", "2020-08-29"], ["antManor", "Ant Manor, by Holly Hedges", "2020-08-31"],
+  ["panthersProwl", "Panther's Prowl, west of Misty Meadows", "2020-09-01"], ["collection", "The Collection, by Catty Corner", "2020-09-06"]]
+  .map(([id, label, day]) => ({ id, label, at: Date.parse(`${day}T14:00:00.000Z`) }));
 // 12.41's Travis Scott's Astronomical (events/astronomical.js): Epic's five shows (its announcement of 20 April 2020: 23 April
 // 7 PM ET, 24 April 10 AM ET, 25 April 12 AM, 11 AM and 6 PM ET), each one start, the event's playlist from 30 minutes before.
 // 🟡 A show's end is Core's: 10 minutes from its start (Jerky_Master, the show's sequence, runs 588.6 s: 14,126,000 ticks at
@@ -1128,6 +1137,10 @@ export const datedEvents = [
   { id: "nexusWarTeasers1340", name: "The lead-up to Nexus War (13.40)", season: 13, flag: skyRiftEvent, anchor: "rift", parts: 3,
     steps: [step("rift", "The rift in the sky over Catty Corner", [skyRiftEvent], skyRiftStart, season13EndDay),
       step("marks", "The Bifrost's marks east of Weeping Woods", [bifrostMarkEvent], bifrostMarkStart, season13EndDay)] },
+  // 14.00's Marvel landmarks (events/nexuswar.js): each comes on its day and stays to the season's end. "Start now" (or the admin's time) moves
+  // the first, the later ones at Epic's spacing after it.
+  { id: "marvelLandmarks1400", name: "The Marvel landmarks (14.00)", season: 14, flag: landmarkEvent(0), anchor: "truck", parts: 5,
+    steps: marvelLandmarkDays.map(({ id, label, at }, index) => step(id, label, [landmarkEvent(index), landmarkRiftEvent(index)], at, season14EndDay)) },
   // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.
   { id: "theDevice1261", name: "The Device (12.61)", season: 12, flag: fritterEvent, anchor: "show", parts: 4, steps: deviceSteps },
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
