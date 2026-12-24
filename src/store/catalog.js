@@ -54,6 +54,14 @@ const mtxOffers = [
     currencySubType: "", price: 375, firstBuild: 3790078,
     dailyLimit: upgradeLlamaDailyLimit.limit, dailyLimitFirstBuild: upgradeLlamaDailyLimit.firstBuild }
 ];
+// The llamas of one kind, in every build's data since Cert (their contents: cardpacks/contents.js llamaKinds). 4.0's notes give both
+// prices: "Upgrade Llama: 100 to 50", the Weapon, Ranged, Melee, People and It's a Trap Llamas 350 to 200. 🟡 Always on sale (Epic's
+// rotation isn't known), and up to 7.00: 7.10's Loot page holds five offers without a group (llamaStoreBuild below).
+const kindLlamaPriceCut = 4039451;
+const kindLlamas = ["personnel", "weapons", "ranged", "melee", "traps"].map((kind) => `CardPack:cardpack_bronze_${kind}`);
+const kindOffers = () => (Number(currentBuild()) >= llamaStoreBuild ? [] : kindLlamas.map((templateId) => getCardPack(templateId)).filter(Boolean)
+  .map(({ templateId, displayName }) => ({ offerId: `core_${templateId.split(":")[1]}`, templateId, title: displayName, currencyType: "MtxCurrency",
+    currencySubType: "", price: Number(currentBuild()) >= kindLlamaPriceCut ? 200 : 350 })));
 const inThisBuild = (offer) => !offer.firstBuild || Number(currentBuild()) >= offer.firstBuild;
 const listedVouchers = ["AccountResource:voucher_basicpack", "AccountResource:voucher_cardpack_bronze"];
 
@@ -128,8 +136,8 @@ const voucherOffers = perBuild(() => itemIds()
 // The Blockbuster Llama (CardPack_Event_2018_Blockbuster) is bought with Blockbuster Tickets (EventCurrency_Blockbuster)
 // while Blockbuster runs (4.0, events/blockbuster2018.js): "Blockbuster Llama is available in the Loot Tab ... Costs 500
 // Blockbuster Tickets." 4.0's loot llama price cuts ("Upgrade Llama: 100 to 50", the Weapon, Ranged, Melee, People and
-// It's a Trap Llamas 350 to 200, "Bundles containing multiple Llamas have been reduced in price as well") change no Core
-// offer: Core has sold the Upgrade Llama for 50 (and ten for 375) all along, and none of the others, so its Troll Stash
+// It's a Trap Llamas 350 to 200, kindOffers above; "Bundles containing multiple Llamas have been reduced in price as well") leave
+// Core's Upgrade Llama as it is, 50 (and ten for 375) all along; the others were sold by Core only later, so its Troll Stash
 // Llama refunds ("Players who have purchased these Llamas in the past will receive an equivalent value in free Troll Stash
 // Llamas") are owed to no Core account.
 //
@@ -247,6 +255,7 @@ const allOffers = () => {
   const customSnowflake = currentEventsConfig()?.snowflakePerLlama ?? 1000;
   return [
     ...mtxOffers.filter(inThisBuild),
+    ...kindOffers(),
     ...eventOffers.filter(onSale).map((offer) => {
       if (offer.offerId === "core_event_fortnitemares_llama" || offer.offerId === "core_event_fortnitemares2018_llama") return { ...offer, price: customCandy };
       if (offer.offerId === "core_event_winter_llama" || offer.offerId === "core_event_winter2018_llama") return { ...offer, price: customSnowflake };
