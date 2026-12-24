@@ -4004,6 +4004,10 @@
      500
     ],
     [
+     "AthenaGlider:glider_id_139_earthday",
+     500
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_031_squeak",
      1500
     ],
@@ -5173,6 +5177,10 @@
     ],
     [
      "AthenaDance:eid_indiandance",
+     500
+    ],
+    [
+     "AthenaPickaxe:happypickaxe",
      500
     ]
    ]

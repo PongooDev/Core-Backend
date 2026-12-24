@@ -113,7 +113,8 @@ test("1.11's item shop replays Season 2's, from 14 December 2017 in a 70-day cyc
   history.forEach(({ date }, n) => assert.equal(date, new Date(Date.UTC(2017, 11, 14 + n)).toISOString().slice(0, 10)));
   inBuild(v111, () => {
     const cosmetics = athenaCosmetics();
-    for (const { featured, daily } of history) for (const [templateId, price] of [...featured, ...daily]) assert.ok(cosmetics[templateId] && price > 0, templateId);
+    // From 2 February 2018 on the days have 2.4.2's and 2.5's cosmetics too (shop-days.test.js).
+    for (const { date, featured, daily } of history) for (const [templateId, price] of [...featured, ...daily]) assert.ok((cosmetics[templateId] || date >= "2018-02-02") && price > 0, templateId);
   });
 
   // Season 2 started on its real first day (the anchor's own tests are below).

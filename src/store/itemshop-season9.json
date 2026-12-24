@@ -33,6 +33,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_344_athena_commando_m_icecream",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_160_icecream",
      800,
      {
@@ -1506,6 +1513,10 @@
     [
      "AthenaDance:eid_crazyfeet",
      500
+    ],
+    [
+     "AthenaGlider:glider_id_139_earthday",
+     500
     ]
    ]
   },
@@ -2269,6 +2280,14 @@
      {
       "tile": 2
      }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_133_demon",
+     1200,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
     ]
    ],
    "daily": [
@@ -2453,6 +2472,10 @@
     [
      "AthenaDance:eid_fireworksspin",
      500
+    ],
+    [
+     "AthenaGlider:glider_id_139_earthday",
+     500
     ]
    ]
   },
@@ -2622,6 +2645,14 @@
      2000,
      {
       "tile": 3
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_120_samuraiultraarmor",
+     800,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
      }
     ],
     [
@@ -2952,6 +2983,13 @@
      500,
      {
       "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_344_athena_commando_m_icecream",
+     1500,
+     {
+      "tile": 2
      }
     ],
     [
@@ -4334,6 +4372,10 @@
      1500
     ],
     [
+     "AthenaCharacter:cid_025_athena_commando_m",
+     1200
+    ],
+    [
      "AthenaDance:eid_livinglarge",
      500
     ],
@@ -4498,8 +4540,18 @@
    ],
    "daily": [
     [
+     "AthenaCharacter:cid_157_athena_commando_m_starsandstripes",
+     800,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaBackpack:bid_306_starandstripesmale",
-     200
+     200,
+     {
+      "tile": 2
+     }
     ],
     [
      "AthenaDance:eid_electroshuffle",
@@ -4510,8 +4562,18 @@
      800
     ],
     [
+     "AthenaCharacter:cid_158_athena_commando_f_starsandstripes",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
      "AthenaBackpack:bid_305_starandstripesfemale",
-     200
+     200,
+     {
+      "tile": 3
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_180_tristar",
@@ -4529,6 +4591,13 @@
     [
      "AthenaCharacter:cid_466_athena_commando_m_weirdobjectscreature",
      1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_095_weirdobjects",
+     500,
      {
       "tile": 1
      }
@@ -4555,16 +4624,40 @@
    ],
    "daily": [
     [
+     "AthenaCharacter:cid_157_athena_commando_m_starsandstripes",
+     800,
+     {
+      "tile": 3
+     }
+    ],
+    [
      "AthenaBackpack:bid_306_starandstripesmale",
-     200
+     200,
+     {
+      "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_156_athena_commando_f_fuzzybearind",
+     1500
     ],
     [
      "AthenaDance:eid_sparkler",
      200
     ],
     [
+     "AthenaCharacter:cid_158_athena_commando_f_starsandstripes",
+     800,
+     {
+      "tile": 4
+     }
+    ],
+    [
      "AthenaBackpack:bid_305_starandstripesfemale",
-     200
+     200,
+     {
+      "tile": 4
+     }
     ],
     [
      "AthenaDance:eid_fireworksspin",
@@ -4589,6 +4682,13 @@
     [
      "AthenaCharacter:cid_466_athena_commando_m_weirdobjectscreature",
      1200,
+     {
+      "tile": 1
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_095_weirdobjects",
+     500,
      {
       "tile": 1
      }
@@ -4647,8 +4747,22 @@
      }
     ],
     [
+     "AthenaCharacter:cid_467_athena_commando_m_weirdobjectspolice",
+     1500,
+     {
+      "tile": 2
+     }
+    ],
+    [
      "AthenaCharacter:cid_466_athena_commando_m_weirdobjectscreature",
      1200,
+     {
+      "tile": 2
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_095_weirdobjects",
+     500,
      {
       "tile": 2
      }
@@ -5106,6 +5220,10 @@
    ],
    "daily": [
     [
+     "AthenaCharacter:cid_344_athena_commando_m_icecream",
+     1500
+    ],
+    [
      "AthenaDance:eid_texting",
      500
     ],
@@ -5456,6 +5574,14 @@
      1500,
      {
       "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_133_demon",
+     1200,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
      }
     ],
     [

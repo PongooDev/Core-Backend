@@ -1087,6 +1087,10 @@
      }
     ],
     [
+     "AthenaBackpack:petcarrier_011_dog_raptor",
+     1000
+    ],
+    [
      "AthenaItemWrap:wrap_078_slurpjuice",
      700
     ]
@@ -1690,6 +1694,10 @@
     [
      "AthenaCharacter:cid_087_athena_commando_f_redsilk",
      800
+    ],
+    [
+     "AthenaItemWrap:wrap_119_dragontag",
+     300
     ],
     [
      "AthenaDance:eid_sexyflip",
@@ -3202,6 +3210,14 @@
      }
     ],
     [
+     "AthenaPickaxe:pickaxe_id_133_demon",
+     1200,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
      "AthenaCharacter:cid_477_athena_commando_f_spacesuit",
      1500
     ]
@@ -3573,6 +3589,14 @@
      2000,
      {
       "tile": 2
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_120_samuraiultraarmor",
+     800,
+     {
+      "tile": 2,
+      "banner": "CollectTheSet"
      }
     ],
     [
@@ -5786,6 +5810,14 @@
     [
      "AthenaGlider:glider_id_125_bandolier",
      1200,
+     {
+      "tile": 3,
+      "banner": "CollectTheSet"
+     }
+    ],
+    [
+     "AthenaItemWrap:wrap_043_bandolette",
+     300,
      {
       "tile": 3,
       "banner": "CollectTheSet"

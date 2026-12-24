@@ -48,9 +48,16 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // fnbr.co's per-day pages show today's prices, e.g. Brite Bomber 1,800 where it was 1,200), with fnbr.co's list
 // checked against it; where the two lists differ (14 and 31 December, 31 January) the wiki's is kept, and 8 February,
 // changed during the day, is its first shop ("Part 1"). The wiki has Half Shell at 1,200 on 11 January, 800 on every
-// other day and on fnbr.co (🟡: kept at 800). The season ran into the 2.x builds, so their new cosmetics (Alpine Ace,
-// Mogul Master, Love Ranger, Cuddle Team Leader, Wukong, Chomp Jr., ...) are left out, as are Battle Pass Tiers; on the
-// days Epic featured only those, the featured section is empty.
+// other day and on fnbr.co (🟡: kept at 800). The season ran into the 2.x builds: 2.4.2 sells
+// its Alpine Ace, Chomp Jr., Ski Boot, Pure Salt and Flapper from 2 February on, 2.5 also its Mogul Master, Cuddle Team Leader, Love
+// Ranger, Wukong with Dragon Axe, Snorkel Ops, Hyperion and the rest. A build shows those its data has, and an entry's
+// {firstBuild} holds back what earlier data has under a working name (Chomp Jr., "Ol' Sharky" to 2.4; Bear Force One, "FIX
+// NAME" in 2.4.2). Battle Pass Tiers are left out; on the days Epic featured only cosmetics a build lacks, its featured
+// section is empty.
+//
+// Every page of Seasons 2 to 11 was compared again with these histories (tools/itemshop's makeSeason): items the first reading
+// had missed are in now, among them those a page gives a wrong type (Globetrotter as a wrap, Chief Hopper as "Epic") or another
+// name (Lil' Whip; the Vines wrap, 9.40's Tendrils, wrap_095_weirdobjects).
 //
 // 3.0 is Season 3, and has its own shop: Epic's of Season 3, day by day from its first day, 22 February 2018, to its
 // last, 30 April 2018 (itemshop-season3.json), replayed in a 68-day cycle from its own start, as Season 2's. Its items
@@ -159,7 +166,7 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 // of the season's days from 16 January 2019 on, the same way: Verge, Jaeger and Fyra, The Ice Queen, Tech Ops, Volley Girl,
 // Malcore, Cabbie, Snowstrike and the Deep Sea Destroyer and Dominator, their harvesting tools and gliders, the Hot & Cold
 // wrap and the emotes Flux, IDK, Whirlwind and Slick. The Krakenaxe (pickaxe_id_131_nautilus, sold 22 and 23 February) is
-// left out: 7.10's data has it too, as TBD, and would show it so. Only 7.20's data has the others, so 7.10's days are as
+// for 7.20 on ({firstBuild}): 7.10's data has it too, as TBD. Only 7.20's data has the others, so 7.10's days are as
 // they were. 7.30 (CL-4834550) adds the 14 of its cosmetics the shop sold, 28 times on 14 of the season's days from 1
 // February 2019 on, the same way: Marshmello, his Mello Rider glider and Marsh Walk emote, Firewalker with Outburst and the
 // Golden Clouds wrap, Kitbash and Sparkplug (with Trash Lid and Scrappy), the Extra Cheese and Nautilus gliders, Squid
@@ -1185,7 +1192,7 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   const isBundle = ([, , tile]) => (custom ? Boolean(tile?.own || tile?.bundle) : Boolean(tile?.bundle && !dayBundles[tile.bundle]));
   const toOffers = (entries, featured = false) => entries.flatMap((entry) => (isBundle(entry) ? bundleOffer(entry, featured) ?? [] : itemOffers([entry], featured)));
   const itemOffers = (entries, featured) => entries
-    .filter(([templateId, , tile]) => sells(templateId, cosmetics[templateId]) && (custom || entrySold(templateId, tile)))
+    .filter(([templateId, , tile]) => sells(templateId, cosmetics[templateId]) && (custom || (entrySold(templateId, tile) && Number(currentBuild()) >= (tile?.firstBuild ?? 0))))
     .map(([templateId, price, tile]) => {
       const cosmetic = cosmetics[templateId];
       const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);

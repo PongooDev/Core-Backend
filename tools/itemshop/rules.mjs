@@ -70,7 +70,10 @@ export const names = {
   "AthenaBackpack|Dry Bag": "AthenaBackpack:bid_375_bulletbluefemale",
   "AthenaPickaxe|Swell Striker": "AthenaPickaxe:pickaxe_id_281_bulletbluefemale",
   // 11.11's, Set_01_AA in its data.
-  "AthenaCharacter|Imperial Stormtrooper": "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe"
+  "AthenaCharacter|Imperial Stormtrooper": "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe",
+  // The Stranger Things set's wrap (Cosmetics.Set.WeirdObjects), sold with Chief Hopper and Demogorgon: Vines on the pages, Tendrils in
+  // every build's data.
+  "AthenaItemWrap|Vines": "AthenaItemWrap:wrap_095_weirdobjects"
 };
 
 // Tiles that sell more than one cosmetic, listed under their outfit: "<type on the page>|<name>", or "*|<name>" whatever

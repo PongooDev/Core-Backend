@@ -1,0 +1,65 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { inBuild } from "../src/builds/context.js";
+import { athenaCosmetics } from "../src/gamedata/athena.js";
+import { itemShopOffers } from "../src/store/itemshop.js";
+
+// The item shop days of Seasons 2 to 11 that lacked items their wiki pages list (store/itemshop.js; tools/itemshop/raw has the
+// pages as read).
+const starts = { 2: "2017-12-14", 3: "2018-02-22", 4: "2018-05-01", 5: "2018-07-12", 6: "2018-09-27", 7: "2018-12-06", 8: "2019-02-28", 9: "2019-05-09",
+  10: "2019-08-01", 11: "2019-10-15" };
+const shop = (build, date) => inBuild(build, () => itemShopOffers(new Date(`${date}T12:00:00Z`), { mode: "fnbr", rotationHour: 0, seasonStarts: starts }));
+const ids = (offers) => offers.map(({ templateId, price }) => `${templateId.split(":")[1].toLowerCase()} ${price}`);
+const featured = (build, date) => ids(shop(build, date).BRWeeklyStorefront);
+const daily = (build, date) => ids(shop(build, date).BRDailyStorefront);
+const sells = (build, date, id) => [...featured(build, date), ...daily(build, date)].some((offer) => offer.startsWith(id));
+
+test("2.5 sells its own February: Love Ranger, Cuddle Team Leader, Wukong; 2.4.2 Alpine Ace and Chomp Jr.; 2.4 none of them", () => {
+  // The Battle Pass star sale (store/itemshop.js starSaleOffer) comes after the cosmetics.
+  assert.deepEqual(featured("3889387", "2018-02-19").slice(0, 2), ["cid_071_athena_commando_m_wukong 2000", "pickaxe_id_025_dragon 800"]);
+  assert.ok(sells("3889387", "2018-02-15", "cid_070_athena_commando_m_cupid 2000"));
+  assert.ok(sells("3889387", "2018-02-11", "cid_069_athena_commando_f_pinkbear 2000"));
+  assert.equal(shop("3870737", "2018-02-04").BRWeeklyStorefront.filter(({ templateId }) => templateId.includes("skidude")).length, 8);
+  assert.ok(sells("3870737", "2018-02-02", "pickaxe_id_017_shark 1500"));
+  for (const date of ["2018-02-02", "2018-02-04", "2018-02-11", "2018-02-19"]) {
+    for (const id of ["pickaxe_id_017_shark", "cid_053", "cid_069", "cid_071"]) assert.equal(sells("3858292", date, id), false, `${id} on ${date}`);
+  }
+});
+
+test("an item earlier data has under a working name is sold from the build that names it", () => {
+  // Bear Force One, 2.4.2's "FIX NAME"; the Krakenaxe, 7.10's "TBD".
+  assert.equal(sells("3870737", "2018-02-16", "glider_id_012_teddybear"), false);
+  assert.ok(sells("3889387", "2018-02-16", "glider_id_012_teddybear 1500"));
+  assert.equal(sells("4667333", "2019-02-22", "pickaxe_id_131_nautilus"), false);
+  assert.ok(sells("4727874", "2019-02-22", "pickaxe_id_131_nautilus 500"));
+});
+
+test("Christmas 2018, 20 February 2019 and Season 9's days have what their pages list", () => {
+  assert.ok(sells("4667333", "2018-12-27", "cid_050_athena_commando_m_holidaynutcracker 2000"));
+  assert.ok(sells("4667333", "2018-12-28", "cid_317_athena_commando_m_winterghoul 1500"));
+  assert.equal(shop("5046157", "2019-02-20").BRWeeklyStorefront.filter(({ templateId }) => /skidude|skigirl/.test(templateId)).length, 16);
+  for (const [build, date, id] of [
+    ["6005771", "2019-04-22", "glider_id_139_earthday 500"], ["7315705", "2019-05-26", "glider_id_139_earthday 500"],
+    ["7315705", "2019-07-05", "wrap_095_weirdobjects 500"], ["7315705", "2019-07-05", "cid_157_athena_commando_m_starsandstripes 800"],
+    ["7315705", "2019-07-07", "cid_467_athena_commando_m_weirdobjectspolice 1500"], ["7315705", "2019-06-13", "cid_344_athena_commando_m_icecream 1500"],
+    ["7704164", "2019-08-14", "petcarrier_011_dog_raptor 1000"], ["9380822", "2019-08-22", "wrap_119_dragontag 300"],
+    ["9380822", "2019-09-08", "pickaxe_id_133_demon 1200"], ["9380822", "2019-10-08", "wrap_043_bandolette 300"],
+    ["9901083", "2019-11-06", "wrap_095_weirdobjects 500"]
+  ]) assert.ok(sells(build, date, id), `${id} on ${date} in ${build}`);
+  // 8.30's data has no Globetrotter.
+  assert.equal(inBuild("5793395", athenaCosmetics)["AthenaGlider:glider_id_139_earthday"], undefined);
+  assert.equal(sells("5793395", "2019-04-22", "glider_id_139_earthday"), false);
+});
+
+test("every history entry has a price, and {firstBuild} only where earlier data has the item under another name", () => {
+  for (let season = 2; season <= 13; season++) {
+    const { days } = JSON.parse(fs.readFileSync(new URL(`../src/store/itemshop-season${season}.json`, import.meta.url), "utf8"));
+    for (const { date, featured: first, daily: second } of days) {
+      for (const [id, price, tile] of [...first, ...second]) {
+        assert.ok(Number.isInteger(price) && price > 0, `${date} ${id} ${price}`);
+        if (tile?.firstBuild) assert.ok(inBuild(String(tile.firstBuild), athenaCosmetics)[id], `${date} ${id}`);
+      }
+    }
+  }
+});

@@ -196,7 +196,7 @@ test("5.30's shop: Season 5's history sells 5.30's cosmetics on 5.30 with their 
   const c521 = inBuild(v521, athenaCosmetics);
   // The history keeps 5.40's too (build540.test.js); 5.30 sells only its own.
   const sold = new Set(history.flatMap((day) => [...day.featured, ...day.daily].map(([id]) => id)).filter((id) => c530[id]));
-  assert.equal([...sold].filter((id) => !c521[id]).length, 23);
+  assert.equal([...sold].filter((id) => !c521[id]).length, 24);
   assert.equal(history.find((day) => [...day.featured, ...day.daily].some(([id]) => id === "AthenaCharacter:cid_198_athena_commando_m_bluesamurai")).date, "2018-08-24");
   // 24 August 2018 is the season's day 44: with the season from 27 September 2026, 9 November 2026.
   const config = { mode: "fnbr", rotationHour: 0, seasonStarts: { 5: "2026-09-27" } };

@@ -250,8 +250,9 @@ test("7.20's shop: The Ice Queen and the others on their days, with their back b
   const history = JSON.parse(fs.readFileSync(new URL("../src/store/itemshop-season7.json", import.meta.url), "utf8")).days;
   const c720 = inBuild(v720, athenaCosmetics);
   assert.equal(history.flatMap((day) => [...day.featured, ...day.daily]).filter(([id]) => !c710[id] && c720[id]).length, 53, "53 sales of 7.20's own");
-  assert.equal(history.some((day) => [...day.featured, ...day.daily].some(([id]) => id === "AthenaPickaxe:pickaxe_id_131_nautilus")), false,
-    "the Krakenaxe is left out: 7.10's data names it TBD");
+  // The Krakenaxe is 7.10's too, as TBD: its entries are for 7.20 on.
+  assert.deepEqual(history.flatMap((day) => [...day.featured, ...day.daily]).filter(([id]) => id === "AthenaPickaxe:pickaxe_id_131_nautilus").map(([, , tile]) => tile.firstBuild),
+    [4727874, 4727874]);
 });
 
 test("7.20's Creative: a Frosty Fortress beside 7.10's islands; 7.10 none", () => {
