@@ -22,6 +22,13 @@ if (!certDir || !buildDir || !/^\d+$/.test(changelist ?? "")) {
 const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const out = path.join(root, "gamedata", changelist);
 const written = [];
+// tools/githooks/pre-commit takes no file over 5 MB but items.json and upgrades.json: another that is over it (14.00's athena.json, 5.3 MB)
+// is written with one space a level.
+const maxCommitted = 5 * 1024 * 1024;
+const jsonText = (name, value) => {
+  const text = JSON.stringify(value, null, 2) + "\n";
+  return Buffer.byteLength(text) <= maxCommitted || ["items.json", "upgrades.json"].includes(name) ? text : JSON.stringify(value, null, 1) + "\n";
+};
 for (const name of fs.readdirSync(buildDir).filter((file) => file.endsWith(".json")).sort()) {
   const certFile = path.join(certDir, name);
   if (!fs.existsSync(certFile)) throw new Error(`${name} is missing from ${certDir}`);
@@ -36,7 +43,7 @@ for (const name of fs.readdirSync(buildDir).filter((file) => file.endsWith(".jso
   if (!sameValue(applyPatch(cert, patch), build)) throw new Error(`${name}: the difference can't be written as a merge patch (null values?)`);
   written.push(name);
   fs.mkdirSync(out, { recursive: true });
-  fs.writeFileSync(path.join(out, name), JSON.stringify(patch, null, 2) + "\n");
+  fs.writeFileSync(path.join(out, name), jsonText(name, patch));
 }
 // Files that no longer differ.
 for (const name of fs.existsSync(out) ? fs.readdirSync(out) : []) {

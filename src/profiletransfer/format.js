@@ -76,7 +76,7 @@ export const coreFieldsLeft = ["coreViews", "coreEndurancePaid"];
 
 // Item classes whose ids aren't all in the builds' item data (the challenges', the gift boxes', the collections' and so on).
 const openClasses = new Set(["quest", "token", "stat", "outpost", "challengebundle", "challengebundleschedule", "challengebundlecompletiontoken",
-  "giftbox", "giftboxunlock", "athenaseason", "collectablefish", "cosmeticlocker", "eventpurchasetracker", "prerolldata", "medalspunchcard",
+  "giftbox", "giftboxunlock", "athenaseason", "collectablefish", "itemaccesstoken", "cosmeticlocker", "eventpurchasetracker", "prerolldata", "medalspunchcard",
   "repeatabledailiescard", "collectionbookpage", "athenarewardgraph",
   "rewardeventgraphpurchasetoken", "bannertoken", "eventdependentitem", "collectedresource"]);
 const isKnownItem = (templateId) => {

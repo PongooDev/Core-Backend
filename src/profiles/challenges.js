@@ -288,6 +288,7 @@ function weeklyEntriesOf(schedule) {
 // They are neither given nor listed. athena.json keeps neither the text nor the tag. 13.30 (CL-13884634): MissionBundle_S13_Week_08 to
 // _10, and with them the coins' week 8, weeks 1's and 2's again. 13.00 (CL-13649278): from Week 3 on, with Aquaman's third to fifth (QuestBundle_S13_SandCastle_03 to _05);
 // 13.20 (CL-13777676): from Week 6 on. 13.40 (CL-14113327) finishes all ten, and the coins' week 8.
+// 14.00 (CL-14211474): from Week 3 on (Week 4 has one real quest), and Wolverine's from the third on (Quest_S14_Wasabi_Q03 to _Q09b).
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -295,7 +296,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2 };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the
 // next update came before their day. The plan keeps their places: the XP coins' weeks, which are finished, follow the missions' by number.
@@ -305,7 +306,15 @@ const isStandInWeek = (bundleId) => {
 };
 const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule()).slice(0, lastFinishedWeek[Number(currentBuild())]);
 // The week (0 for Week 1) a weekly schedule's bundle is, -1 for none.
-const weekOfEntry = (schedule, bundle) => weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
+// 14.00 (CL-14211474) gives Wolverine's weeks a schedule each, with one bundle by the season's days (Season14_Wasabi_Schedule_02 to _09: 10 to
+// 38 days): with no entry of its own for Week 1, a schedule's bundle is the week of the season's schedule that has its days.
+const weekOfEntry = (schedule, bundle) => {
+  const index = weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
+  if (index < 0 || !schedule.bundles.every(bySeasonDays)) return index;
+  const { unlockValue } = weeklyEntriesOf(schedule)[index];
+  const week = weeklyEntriesOf(mainWeeklySchedule()).findIndex((entry) => bySeasonDays(entry) && entry.unlockValue === unlockValue);
+  return week < 0 ? index : week;
+};
 export const challengeWeekCount = () => weeklyEntries().length;
 
 const dateOnly = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) ? value : null);
@@ -341,7 +350,8 @@ export const challengesAllUnlocked = (settingsValue = settingsProvider()) => {
 // Season 13's weeks count from 14 June 2020, three days before its first (17 June, the replay's day 1): Epic's weeks came on Thursdays,
 // Week 5 (32 days) on 16 July (Fortnite Insider), and Week 4 (25) was out on 9 July (Upcomer). On the original dates only the weeks and the seasonBegin the
 // client counts down to them from move; the season's own days (replayDays) stay. 🟡 Seasons 5 to 12 look alike and are left as they are.
-const weekClockLead = { 13: 3 };
+// Season 14's the same: AthenaSeason14's SeasonStartCalendarOffsetDays is 3, as AthenaSeason13's, so Week 2 (10 days) comes on Thursday 3 September.
+const weekClockLead = { 13: 3, 14: 3 };
 export function weekPlan(now = new Date(), settingsValue = settingsProvider()) {
   const settings = challengeUnlock(settingsValue, now);
   const entries = weeklyEntries();
@@ -689,7 +699,8 @@ function takeBackBundle(tracker, bundleItemId) {
 function weekBundles(unfinished) {
   const last = lastFinishedWeek[Number(currentBuild())] ?? Infinity;
   return new Set(Object.values(athenaChallengeSchedules() ?? {}).filter(isWeekly)
-    .flatMap((schedule) => weeklyEntriesOf(schedule).flatMap(({ bundles }, week) => bundles.filter((id) => (week >= last || isStandInWeek(id)) === unfinished))));
+    .flatMap((schedule) => weeklyEntriesOf(schedule).flatMap(({ bundles }) => bundles
+      .filter((id) => (weekOfEntry(schedule, id) >= last || isStandInWeek(id)) === unfinished))));
 }
 
 // A quest only an unfinished week lists. Its placeholder counts to 1, so a later build's progress on it (13.20's 2 of Week 3's 7

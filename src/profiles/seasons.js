@@ -575,6 +575,17 @@ export function addSeasonBoost(session, templateId, quantity) {
   tracker.setStat(stat, (tracker.profile.stats.attributes[stat] ?? 0) + quantity);
 }
 
+// 14.00's (CL-14211474) Awakening Challenges give an outfit's built-in emote: ItemAccessToken:IATID_002 to _010 (UFortItemAccessTokenType,
+// EFortItemType::ItemAccessToken, whose access_item is the emote, a cosmetic that is never persisted), held once in athena.
+export function grantAccessToken(session, templateId) {
+  const tracker = session.profile("athena");
+  if (findItem(tracker.profile, templateId)) return [];
+  const itemId = crypto.randomUUID();
+  tracker.addItem(itemId, { templateId, attributes: { item_seen: false }, quantity: 1 });
+  log("Battle Royale", `${session.accountId} got ${templateId}`);
+  return [{ profileId: "athena", itemId, templateId, quantity: 1 }];
+}
+
 // A season reward: Battle Stars to the Battle Pass, season XP to the level, the boosts to their stats, banners to profile0
 // (where the banner editor finds them), V-Bucks to profile0, the Battle Pass challenges' trigger quest to athena and
 // cosmetics to the locker. Returns what went to the locker or profile0, as loot.
@@ -621,6 +632,7 @@ function giveReward(session, { templateId, quantity }, athena) {
   if (id.startsWith("cosmeticvarianttoken:")) {
     return grantVariantToken(session, templateId) ? [{ profileId: "athena", itemId: templateId, templateId, quantity: 1 }] : [];
   }
+  if (id.startsWith("itemaccesstoken:")) return grantAccessToken(session, templateId);
   if (id.startsWith("athena")) {
     const item = athena.grantCosmetic(session, templateId);
     return item ? [item] : [];

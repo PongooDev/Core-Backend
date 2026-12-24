@@ -17,7 +17,9 @@ export const mapDiscoveryQuests = {
   11: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"],
   12: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"],
   // 13.00's (CL-13649278) AthenaSeason13 grants the same two to everyone again.
-  13: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]
+  13: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"],
+  // 14.00's (CL-14211474) AthenaSeason14 the same.
+  14: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]
 };
 
 const mapDiscoveryChallenges = {

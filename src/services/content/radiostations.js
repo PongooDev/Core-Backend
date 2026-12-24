@@ -5,18 +5,19 @@
 // BP_Papaya_Screen_02 names as its default, which the CDN still has as plain HLS. The two streams are unrelated in the build;
 // 🟡 what Epic had on the station in August 2020 isn't recorded. A station that doesn't open is tried again and then
 // left silent (MediaFailedToOpen 0x12B8070, MaximumRetries 3); only a player with licensed audio off hears the component's
-// FallbackSource, Party Royale's station, in place of one whose blurl has ucp "a" (0x12B8920).
+// FallbackSource, Party Royale's station, in place of one whose blurl has ucp "a" (0x12B8920). 14.00 (CL-14211474) has the same four
+// stations, and its player reads HLS only too.
 const partyRoyaleStation = "DGeVaWdcXtfpbAaP";
 const partyRoyaleStage = "fTpbbVJbTHfGrFnH";
 // seconds: the programme's length, the sum of its audio playlist's EXTINF, which its blurl doesn't say.
-const programmes = [{ station: partyRoyaleStation, programme: partyRoyaleStage, seconds: 3281.565344, builds: ["14113327"] }];
+const programmes = [{ station: partyRoyaleStation, programme: partyRoyaleStage, seconds: 3281.565344, builds: ["14113327", "14211474"] }];
 
 // Radio Yonder (StationID_001) and Power Play (StationID_003_Wave): the same fault, but the CDN still has the HLS playlists of
 // their first encoding (December 2020, not encrypted) in the stations' own folders, though their blurls no longer name
 // them. A setting (radioOlderStreams, on) has the station's blurl name them again. Beat Box (BXrDueZkosvNvxtx) has none left.
 const olderStreams = [
-  { station: "GEviYjIhzVVzJufW", master: "master_en_US.m3u8", builds: ["14113327"] },
-  { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327"] }
+  { station: "GEviYjIhzVVzJufW", master: "master_en_US.m3u8", builds: ["14113327", "14211474"] },
+  { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327", "14211474"] }
 ];
 
 export function olderStream(vuid, changelists) {

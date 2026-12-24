@@ -174,6 +174,8 @@ const coreTemplates = [{ templateId: "cosmeticlocker:cosmeticlocker_athena", fir
 // Whether the requesting build lacks a template another build has.
 export function isForeignTemplate(templateId) {
   const id = String(templateId).toLowerCase();
+  // 14.00's (CL-14211474) item class (profiles/seasons.js grantAccessToken); no build's data lists its items.
+  if (id.startsWith("itemaccesstoken:")) return !(Number(currentBuild()) >= 14211474);
   const core = coreTemplates.find((entry) => entry.templateId === id);
   if (core) return !(Number(currentBuild()) >= core.firstBuild);
   const hidden = foreignTemplates(activeBuild());

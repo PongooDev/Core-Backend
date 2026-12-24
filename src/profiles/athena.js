@@ -55,7 +55,7 @@ import { announcesVariantToken, applyHeldVariantTokens, applyVariantUpdates, def
   unheldVariantTokens, variantTokenGiftBox } from "./variants.js";
 import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, inUnfinishedWeek, originalOwnerStyles, originalOwnerTokens,
   challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle } from "./challenges.js";
-import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
+import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, grantAccessToken, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
   seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, settleWinStats, switchSeason, winStatsNeedSettling } from "./seasons.js";
 import { mapDiscoveryQuests, settleMapDiscovery } from "./mapdiscovery.js";
 
@@ -1491,7 +1491,8 @@ export function claimAthenaQuest(session, itemId) {
     // to _07, one to seven tokens).
     else if (typeOf(templateId) === "cosmeticvarianttoken") {
       if (grantVariantToken(session, templateId) && announcesVariantToken(templateId)) announced.push(templateId);
-    } else if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
+    } else if (typeOf(templateId) === "itemaccesstoken") grantAccessToken(session, templateId);
+    else if (typeOf(templateId).startsWith("athena")) grantCosmetic(session, templateId);
     else if (typeOf(templateId) === "token") acquireAthenaToken(session, templateId, quantity);
     // 12.00's Manually bundles (profiles/challenges.js grantRewardBundle): Quest_S12_Donut_W1_B gives the next Deadpool week,
     // Quest_AB_Skulldude_Grant Brutus's Ghost and Shadow choice.
@@ -2331,6 +2332,8 @@ function settleSeasonGrants(session) {
     const type = typeOf(templateId);
     if (type === "challengebundleschedule") grantSchedule(session, templateId, seasonFunctions);
     else if (type === "athenarewardgraph") grantRewardGraph(session, templateId);
+    // 14.00's (CL-14211474) three AthenaBattlePass_*_Tab_Fake, which open the Battle Pass's Wolverine, weekly and foil tabs.
+    else if (type === "token") { if (!findItem(tracker.profile, templateId)) acquireAthenaToken(session, templateId, 1); }
     else if (type === "quest") {
       const questId = templateId.split(":")[1].toLowerCase();
       if (discovery.has(questId) || Object.values(tracker.profile.items).some((item) => questIdOf(item) === questId)) continue;

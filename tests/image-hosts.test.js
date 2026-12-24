@@ -271,7 +271,7 @@ test("a master.blurl's https:// playlists on the CDN are passed back as http://,
   }
 });
 
-test("13.40's Party Royale radio station plays the main stage's stream, sound only; other builds and stations keep their own", async () => {
+test("13.40's and 14.00's Party Royale radio station plays the main stage's stream, sound only; other builds and stations keep their own", async () => {
   const stage = `#EXTM3U
 #EXT-X-VERSION:7
 #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="group_audio",NAME="audio_4",DEFAULT=YES,URI="v/en_4.m3u8"
@@ -314,6 +314,7 @@ v/en_4.m3u8
     const station = await blurl("14113327", "DGeVaWdcXtfpbAaP");
     assert.deepEqual(station, { partysync: true, audioonly: true, duration: 3281.565344, playlists: [{ type: "master", language: "en",
       url: "http://fortnite-vod.akamaized.net/fTpbbVJbTHfGrFnH/master_en_v2.m3u8?core=audioonly" }] });
+    assert.deepEqual(await blurl("14211474", "DGeVaWdcXtfpbAaP"), station, "14.00 has the same station");
     const master = (await fetchAs("14113327", station.playlists[0].url)).toString();
     assert.equal(asked.at(-1), "/fTpbbVJbTHfGrFnH/master_en_v2.m3u8");
     assert.equal(master, stage.split("\n").filter((line) => line && !/BFRAMES|RESOLUTION|en_3/.test(line)).join("\n") + "\n");
