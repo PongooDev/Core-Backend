@@ -73,7 +73,7 @@ test("12.61 carries 12.60's lobbies, Save the World events, playlists, LTMs, the
   }
   for (const card of ["season11Lobby", "season12", "deadpoolYacht1230", "partyRoyaleStage1250", "donutShop", "dungeons2020", "blockbuster2020",
     "spyGames1221", "astronomicalChallenges1241", "stormTheAgency1260"]) {
-    assert.equal(eventCard(card).ranges.at(-1)[1], ["season11Lobby", "partyRoyaleStage1250"].includes(card) ? 14113327 : Number(v1261), card);
+    assert.equal(eventCard(card).ranges.at(-1)[1], ["season11Lobby", "partyRoyaleStage1250"].includes(card) ? 14211474 : Number(v1261), card);
   }
   assert.deepEqual(withConfig(season12(), () => astronomicalChallengesFlagsNow(at("2020-05-27T12:00:00Z"), v1261).sort()),
     ["CalendarEvent_Season12_JerkyChallenges", "EventFlag.LTE_JerkyChallenges"]);

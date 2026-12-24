@@ -366,3 +366,5 @@ export const buildPlaylists = {
   14113327: { ...Object.fromEntries(Object.entries(held1111).filter(([name]) => !gone1330.includes(name) || name === "Playlist_Tank_Squads")),
     Playlist_Gungame_Reverse: [999, 16, 1, 1], Playlist_Respawn_Squads: [283, 40, 4, 4] }
 };
+// 14.00 (CL-14211474): its playlist dump has each of 13.40's with the same id and sizes.
+buildPlaylists[14211474] = buildPlaylists[14113327];

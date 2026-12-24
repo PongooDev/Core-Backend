@@ -469,7 +469,9 @@ test("the tournament playlists: 4.2's Solo Showdown and 6.10's three, the in-gam
       // Chapter 2 Season 2's (#517, tests/tournaments-epicseason.test.js), the same four.
       ["tournamentS12Solo", 58082, true], ["tournamentS12Duos", 58083, true], ["tournamentS12Squads", 58084, true], ["tournamentS12Trios", 58085, true],
       // Chapter 2 Season 3's (tests/build1300.test.js), the same four.
-      ["tournamentS13Solo", 58082, true], ["tournamentS13Duos", 58083, true], ["tournamentS13Squads", 58084, true], ["tournamentS13Trios", 58085, true]]);
+      ["tournamentS13Solo", 58082, true], ["tournamentS13Duos", 58083, true], ["tournamentS13Squads", 58084, true], ["tournamentS13Trios", 58085, true],
+      // Chapter 2 Season 4's (tests/build1400.test.js), the same four.
+      ["tournamentS14Solo", 58082, true], ["tournamentS14Duos", 58083, true], ["tournamentS14Squads", 58084, true], ["tournamentS14Trios", 58085, true]]);
   const dir = tempDir();
   try {
     const store = createTournamentStore(dir);
@@ -852,7 +854,8 @@ test("a 6.10 client's Events tab end to end: the empty list, an admin's event li
           ["tournamentS10Solo", true], ["tournamentS10Duos", true], ["tournamentS10Squads", true], ["tournamentS10Trios", true],
           ["tournamentS11Solo", true], ["tournamentS11Duos", true], ["tournamentS11Squads", true], ["tournamentS11Trios", true],
           ["tournamentS12Solo", true], ["tournamentS12Duos", true], ["tournamentS12Squads", true], ["tournamentS12Trios", true],
-          ["tournamentS13Solo", true], ["tournamentS13Duos", true], ["tournamentS13Squads", true], ["tournamentS13Trios", true]]);
+          ["tournamentS13Solo", true], ["tournamentS13Duos", true], ["tournamentS13Squads", true], ["tournamentS13Trios", true],
+          ["tournamentS14Solo", true], ["tournamentS14Duos", true], ["tournamentS14Squads", true], ["tournamentS14Trios", true]]);
       const listed = (await list()).body;
       assert.deepEqual(listed.eventTournaments.map(({ tournamentId, displayDataId }) => [tournamentId, displayDataId]), [[eventId, eventId]]);
       assert.equal(listed.eventTournaments[0].eventWindows[0].eventData.playlistId, "Playlist_Showdown_Solo");

@@ -123,8 +123,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "galileoLive",
   // 12.41's (CL-12905909) Travis Scott's Astronomical, the live event's playlist (events/astronomical.js).
   "astronomical",
-  // 11.00's (CL-9603448), 12.00's (CL-11556442) and 13.00's (CL-13649278) Team Rumble.
-  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13",
+  // 11.00's (CL-9603448), 12.00's (CL-11556442), 13.00's (CL-13649278) and 14.00's (CL-14211474) Team Rumble.
+  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14",
   // 13.20's (CL-13777676) Summer Splash, off by default as every rotation (events/ltms.js).
   "fogOfWarSummerSplash", "highExplosivesSummerSplash", "closeEncountersSummerSplashDuos", "closeEncountersSummerSplashSquads",
   "sniperShootoutSummerSplashSolo", "sniperShootoutSummerSplashDuos", "unvaultedSummerSplashDuos", "unvaultedSummerSplashSquads", "blitzSummerSplash",
@@ -194,8 +194,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "stormChasers", "tankBattleSquads",
   // 10.00's Team Rumble, the large team mode its shipped lobby offers.
   "teamRumbleSeasonX",
-  // 11.00's, 12.00's and 13.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in their shipped lobbies.
-  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13",
+  // 11.00's, 12.00's, 13.00's and 14.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in their shipped lobbies.
+  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.

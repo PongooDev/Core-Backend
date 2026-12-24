@@ -82,7 +82,7 @@ test("12.50's calendar has GalPromo (Party Royale's main stage screen plays whil
     assert.ok(activeEventFlags(v1250).includes(partyRoyaleStageCalendarEvent));
     assert.ok(!activeEventFlags(v1241).includes(partyRoyaleStageCalendarEvent));
   });
-  assert.deepEqual(eventCard("partyRoyaleStage1250").ranges, [[13137020, 14113327]], "on to 13.40");
+  assert.deepEqual(eventCard("partyRoyaleStage1250").ranges, [[13137020, 14211474]], "on to 14.00");
 });
 
 test("12.50's timeline serves GalPromo with an activeSince the stage screen can time its plays from", async () => {
@@ -109,7 +109,7 @@ test("12.50's timeline serves GalPromo with an activeSince the stage screen can 
 test("12.50's Party Royale and Operation: Payload: the assets' ids and teams, on by default, in the lobby list, from 29 April 2020", () => {
   const party = ltm("partyRoyale");
   assert.deepEqual([party.playlistName, party.playlistId, party.builds, party.playlistTeams, party.limitedTime],
-    ["Playlist_Papaya", 288, [13137020, 14113327], { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 }, false]);
+    ["Playlist_Papaya", 288, [13137020, 14211474], { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 }, false]);
   const payload = ltm("operationPayload");
   assert.deepEqual([payload.playlistName, payload.playlistId, payload.playlistTag, payload.playlistTeams],
     ["Playlist_Uranium_P", 888, "Athena.Playlist.Spygames", { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 }]);

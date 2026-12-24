@@ -455,8 +455,8 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 13.40", ranges: [[9562734, 14113327]],
-    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 13.40 keep it for Battle Royale (their lobby has no backplate of its own; 13.00's shows Chapter 2 Season 3's through the content pages' season13 stage). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
+  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 14.00", ranges: [[9562734, 14211474]],
+    about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 14.00 keep it for Battle Royale (their lobby has no backplate of its own; 13.00's shows Chapter 2 Season 3's through the content pages' season13 stage). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
   { id: "season12", kind: "build", seasons: [12], name: "Chapter 2 Season 2", builds: "12.00 – 12.61", ranges: [[11556442, 13498980]],
@@ -466,6 +466,10 @@ export const eventCards = [
   { id: "season13", kind: "build", seasons: [13], name: "Chapter 2 Season 3", builds: "13.00 – 13.40", ranges: [[13649278, 14113327]],
     about: "Chapter 2 Season 3's own flag: EventFlag.LobbySeason13 is the season's tag on the Build-A-Brella challenges (Season13_BuildABrella_Schedule), the only place 13.00's to 13.40's paks name it. They have no Season 3 lobby of its own: Battle Royale keeps the Chapter 2 Season 1 lobby card's, and Save the World keeps Season 2's (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW, 🟡 the newest its paks have). Season 2's own events end with 12.61; 🟡 so do Save the World's Dungeons and Blockbuster, though 13.00's data keeps their quests.",
     flags: ["EventFlag.LobbySeason13", "EventFlag.LobbyStW.Season12"] },
+  // 14.00's Chapter 2 Season 4 (events/events.js lobbyStwSeason12).
+  { id: "season14", kind: "build", seasons: [14], name: "Chapter 2 Season 4 (Save the World's lobby)", builds: "14.00", ranges: [[14211474, 14211474]],
+    about: "Save the World keeps Chapter 2 Season 2's lobby (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW), the newest 14.00's paks have. Battle Royale's is the Chapter 2 Season 1 lobby card's.",
+    flags: ["EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
   { id: "doorToDarkness", kind: "build", seasons: [11], name: "The Door to Darkness (Save the World)", builds: "11.01 – 11.21", ranges: [[9728272, 10481509]],
     about: "Update v11.01's Haunted Hotel quest line on the quest map's The Door to Darkness pages: eight quests from Night 1 (S11_Landmark_Quest_E1) to The Door To Darkness (S11_Landmark_Quest_E8), each opening the next, paying Candy and Gold, with the Legendary Outlander Willow on the last. Its missions, Night 1, Survive the Night and The Door To Darkness, are in Hexsylvania at seven power levels, 15 to 100. Candy buys the Wild West Llama. Epic had it from 23 October 2019 to v11.30: on for all of 11.01 to 11.20. 🟡 The theater's layout is Core's.",
@@ -503,7 +507,7 @@ export const eventCards = [
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
-  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13], name: "Party Royale main stage video", builds: "12.50 – 13.40", ranges: [[13137020, 14113327]],
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14], name: "Party Royale main stage video", builds: "12.50 – 14.00", ranges: [[13137020, 14211474]],
     about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.

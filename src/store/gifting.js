@@ -88,10 +88,11 @@ export const maxGiftingFriendDays = 30;
 export const defaultGiftBox = "GiftBox:GB_Default";
 const giftWraps = ["GiftBox:GB_GiftWrap1", "GiftBox:GB_GiftWrap2", "GiftBox:GB_GiftWrap3", "GiftBox:GB_GiftWrap4"];
 // The gifter's reward for a Battle Pass gift (Core-Backend #476): the season's gift box unlock (profiles/giftboxes.js),
-// GiftBoxUnlock:S10BattlePassGB on Season X, S11BattlePassGB on Chapter 2 Season 1, S12BattlePassGB on Chapter 2 Season 2 (12.00's paks), S13BattlePassGB on Chapter 2 Season 3 (13.00's paks), held in common_core (profile0 here),
+// GiftBoxUnlock:S10BattlePassGB on Season X, S11BattlePassGB on Chapter 2 Season 1, S12BattlePassGB on Chapter 2 Season 2 (12.00's paks), S13BattlePassGB on Chapter 2 Season 3 (13.00's paks), S14BattlePassGB on Chapter 2 Season 4 (14.00's paks), held in common_core (profile0 here),
 // after which the sender may wrap gifts in its wrap. It comes with the Battle Pass gift token's offer (below), and with a
 // gift of the pass offer itself.
-const battlePassGifterUnlocks = { 10: "GiftBoxUnlock:s10battlepassgb", 11: "GiftBoxUnlock:s11battlepassgb", 12: "GiftBoxUnlock:s12battlepassgb", 13: "GiftBoxUnlock:s13battlepassgb" };
+const battlePassGifterUnlocks = { 10: "GiftBoxUnlock:s10battlepassgb", 11: "GiftBoxUnlock:s11battlepassgb", 12: "GiftBoxUnlock:s12battlepassgb", 13: "GiftBoxUnlock:s13battlepassgb",
+  14: "GiftBoxUnlock:s14battlepassgb" };
 const holdsTemplate = (tracker, templateId) => Object.values(tracker.profile.items)
   .some((item) => item.templateId.toLowerCase() === templateId.toLowerCase() && (item.quantity ?? 1) > 0);
 // The wraps the sender may pick: the free four and each Battle Pass gift wrap they have unlocked.

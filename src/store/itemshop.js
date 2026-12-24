@@ -307,6 +307,11 @@ const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("items
   8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json"), 10: readHistory("itemshop-season10.json"),
   11: readHistory("itemshop-season11.json"), 12: readHistory("itemshop-season12.json"),
   13: readHistory("itemshop-season13.json") };
+// Chapter 2 Season 4's: its 97 days, 27 August to 1 December 2020 (events/datedflags.js season14FirstDay), so its replay stands on its own
+// days. 🟡 No source of its shop could be read, so its days sell Season 13's in their order.
+const season14Days = Array.from({ length: 97 }, (_, index) => ({ ...seasonHistories[13].days[index % seasonHistories[13].days.length],
+  date: new Date(Date.UTC(2020, 7, 27 + index)).toISOString().slice(0, 10) }));
+seasonHistories[14] = { days: season14Days, firstDay: Date.parse(`${season14Days[0].date}T00:00:00Z`) };
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
@@ -330,8 +335,8 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // recorder (no settings store), Season 2 also keeps its history's first day. Season 3 starts the same way, on the day
 // 3.0 is first served, Season 4 on the day 4.0 is, Season 5 on the day 5.0 is, Season 6 on the day 6.00 is, Season 7
 // on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, Season X on the day 10.00 is, and
-// Chapter 2 Season 1 on the day 11.00 is, Chapter 2 Season 2 on the day 12.00 is, and Chapter 2 Season 3 on the day 13.00 is.
-const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+// Chapter 2 Season 1 on the day 11.00 is, Chapter 2 Season 2 on the day 12.00 is, Chapter 2 Season 3 on the day 13.00 is, and Chapter 2 Season 4 on the day 14.00 is.
+const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 let seasonStartRecorder = null;
 let recordSeasonStarts = true;
 export function configureSeasonStarts(recorder) {

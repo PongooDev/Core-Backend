@@ -42,7 +42,7 @@ import { currentBuild } from "../builds/context.js";
 // 2004, 1083 to 1085) with 12.61's ids and sizes. 13.20 (CL-13777676) too: the same seven, and
 // 13.00's DefaultRuntimeOptions.ini. 13.30 (CL-13884634) too: the same seven, and the same DefaultRuntimeOptions.ini. So has 13.40 (CL-14113327).
 export const apolloIntroBuilds = [9603448, 9728272, 9901083, 10082788, 10297577, 10481509, 10708866, 10800459, 11039906, 11265652, 11556442, 11883027,
-  12353830, 12493283, 12624643, 12837456, 12905909, 13137020, 13315662, 13498980, 13649278, 13777676, 13884634, 14113327];
+  12353830, 12493283, 12624643, 12837456, 12905909, 13137020, 13315662, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474];
 export const apolloIntroModes = ["once", "always", "off"];
 export const defaultApolloIntro = "once";
 export const introGamePlayedStat = "intro_game_played";

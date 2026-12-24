@@ -108,17 +108,21 @@ import { eliminationsStat, placementStat, showdownColors, showdownImagePath, sho
 // 🟡 No source of the season was found for its placement and elimination points, or for which modes it had: it keeps Season X's
 // Solo points (a guide of April 2021 still has them), Core's Squads ones, and both modes. Its tiles are Season 11's. Epic's Season
 // 11 rules list Season X's ladder, as Core has it. 13.20 (CL-13777676) and 13.30 (CL-13884634) and 13.40 (CL-14113327) have the same ShowdownAlt playlists.
+//
+// Chapter 2 Season 4's Arena: 14.00 (CL-14211474). Its ShowdownAlt playlists are 13.40's, so it serves Solo and Squads on a Hype of its own
+// from the season's first day (27 August 2020). 🟡 No source of the season was read: its ladder, points and bus fares are Season 13's.
 export const arenaSeason = 8;
 const season9Build = 6337466;
 const seasonXBuild = 7658179;
 const season11Build = 9562734;
 const season12Build = 11556442;
 const season13Build = 13649278;
+const season14Build = 14211474;
 // The Arena season of a build's client: 8 for 8.20 to 8.51, 9 for 9.00 to 9.41, 10 for 10.00 to 10.40, 11 for 11.00 to 11.50,
-// 12 for 12.00 to 12.61, 13 from 13.00.
-export const arenaSeasonOf = (build) => (Number(build) >= season13Build ? 13 : Number(build) >= season12Build ? 12 : Number(build) >= season11Build ? 11
+// 12 for 12.00 to 12.61, 13 for 13.00 to 13.40, 14 from 14.00.
+export const arenaSeasonOf = (build) => (Number(build) >= season14Build ? 14 : Number(build) >= season13Build ? 13 : Number(build) >= season12Build ? 12 : Number(build) >= season11Build ? 11
   : Number(build) >= seasonXBuild ? 10 : Number(build) >= season9Build ? 9 : 8);
-export const arenaSeasons = [8, 9, 10, 11, 12, 13];
+export const arenaSeasons = [8, 9, 10, 11, 12, 13, 14];
 // Seasons whose divisions and scoring are fixed (Season X's, 11's, 12's and 13's), not the admin panel's Season 8 and 9 settings.
 export const hasFixedArena = (season) => season >= 10;
 export const hypeScoreId = "Hype";
@@ -171,7 +175,7 @@ export const season11Scoring = {
 };
 // Season 13's: Season 11's points with its own bus fares (above).
 export const season13Scoring = { ...season11Scoring, busFares: [0, 0, 0, 10, 20, 30, 40, 50, 60, 70] };
-const fixedScoring = { 10: seasonXScoring, 11: season11Scoring, 12: season11Scoring, 13: season13Scoring };
+const fixedScoring = { 10: seasonXScoring, 11: season11Scoring, 12: season11Scoring, 13: season13Scoring, 14: season13Scoring };
 // A season's scoring: Season X's, 11's, 12's and 13's own, Seasons 8's and 9's the settings'.
 export const seasonScoringOf = (season, settingsValue = currentSettings()) => fixedScoring[season] ?? arenaScoringOf(settingsValue);
 const eliminationPointsOf = (scoring, mode) => (typeof scoring.eliminationPoints === "number" ? scoring.eliminationPoints : scoring.eliminationPoints[mode] ?? 0);
@@ -182,7 +186,7 @@ export const matchPlayedStat = "MATCH_PLAYED_STAT";
 // The client shows 99 one-point elimination tiers as "each elimination" (0x1579620).
 const eliminationTiers = 99;
 const arenaBeginsOf = { 8: "2019-03-27T00:00:00.000Z", 9: "2019-05-09T00:00:00.000Z", 10: "2019-08-01T00:00:00.000Z", 11: "2019-10-15T00:00:00.000Z",
-  12: "2020-02-20T00:00:00.000Z", 13: "2020-06-17T00:00:00.000Z" };
+  12: "2020-02-20T00:00:00.000Z", 13: "2020-06-17T00:00:00.000Z", 14: "2020-08-27T00:00:00.000Z" };
 const noEnd = "9999-12-31T23:59:59.000Z";
 // The Arena windows' length in whole hours, from the season's first build's release (8.20's, 9.00's, 10.00's, 11.00's) to FDateTime's last
 // day: every event window Core serves to a build of the season is shorter, as each begins later
