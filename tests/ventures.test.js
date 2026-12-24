@@ -25,6 +25,7 @@ import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.j
 // Save the World's Ventures on 13.30 (CL-13884634): the Blasted Badlands season, from its unlock to the hero Dennis.
 const v1330 = "13884634";
 const v1320 = "13777676";
+const v1340 = "14113327";
 const season = JSON.parse(fs.readFileSync(new URL("../gamedata/ventures.json", import.meta.url), "utf8")).RoadTrip;
 const dennis = "hero:hid_ninja_040_dennis_sr_t01";
 const xp = "AccountResource:phoenixxp";
@@ -128,6 +129,26 @@ test("every venture level's rewards exist on 13.30, and the ten past level 50 co
   assert.deepEqual(session.notices.map(({ level }) => level), Array.from({ length: 11 }, (_, index) => index + 51));
   assert.deepEqual(session.notices[10].loot.items.map(({ itemType }) => itemType), session.notices[0].loot.items.map(({ itemType }) => itemType));
 }));
+
+test("13.40's level table adds the hero loadout's tutorials and four team perks to five levels, which 13.30's hasn't", () => {
+  const added = ["Quest:tutorial_loadout_support1", "Quest:tutorial_loadout_support2", "Quest:tutorial_loadout_teamperkandsupport3", "Quest:tutorial_loadout_support4",
+    "Quest:tutorial_loadout_support5", "TeamPerk:tpid_dimmak", "TeamPerk:tpid_keepout", "TeamPerk:tpid_longarmofthelaw", "TeamPerk:tpid_recycling"];
+  for (const [build, given] of [[v1330, []], [v1340, added]]) withSession((session) => {
+    unlock(session);
+    const before = added.filter((templateId) => amountOf(session, templateId) > 0);
+    assert.deepEqual(before, []);
+    grant(session, xp, season.levels[11].totalRequiredXp);
+    assert.deepEqual(added.filter((templateId) => amountOf(session, templateId) > 0), given, build);
+    assert.deepEqual(session.notices.map(({ loot }) => loot.items.length), season.levels.slice(1, 12).map(({ rewards }) => rewards.length), "they aren't shown");
+  }, build);
+  // Stonewood's own quests give the same ones: an account that has them gets no second.
+  withSession((session) => {
+    unlock(session);
+    for (const templateId of added) grant(session, templateId, 1);
+    grant(session, xp, season.levels[11].totalRequiredXp);
+    assert.deepEqual(added.map((templateId) => itemsOf(session).filter((item) => item.templateId.toLowerCase() === templateId.toLowerCase()).length), added.map(() => 1));
+  }, v1340);
+});
 
 test("Imposter! leads to the hero Dennis and on to its end; the season's chains pay Venture XP to their twelfth", () => withSession((session) => {
   unlock(session);

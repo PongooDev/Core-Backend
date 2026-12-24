@@ -2307,6 +2307,56 @@
      "quantity": 450
     }
    ]
-  ]
+  ],
+  "addedRewards": {
+   "14113327": {
+    "3": [
+     {
+      "templateId": "Quest:tutorial_loadout_support1",
+      "quantity": 1
+     }
+    ],
+    "5": [
+     {
+      "templateId": "Quest:tutorial_loadout_support2",
+      "quantity": 1
+     }
+    ],
+    "7": [
+     {
+      "templateId": "Quest:tutorial_loadout_teamperkandsupport3",
+      "quantity": 1
+     },
+     {
+      "templateId": "TeamPerk:tpid_dimmak",
+      "quantity": 1
+     },
+     {
+      "templateId": "TeamPerk:tpid_keepout",
+      "quantity": 1
+     },
+     {
+      "templateId": "TeamPerk:tpid_longarmofthelaw",
+      "quantity": 1
+     },
+     {
+      "templateId": "TeamPerk:tpid_recycling",
+      "quantity": 1
+     }
+    ],
+    "10": [
+     {
+      "templateId": "Quest:tutorial_loadout_support4",
+      "quantity": 1
+     }
+    ],
+    "12": [
+     {
+      "templateId": "Quest:tutorial_loadout_support5",
+      "quantity": 1
+     }
+    ]
+   }
+  }
  }
 }

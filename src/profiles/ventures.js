@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { currentBuild } from "../builds/context.js";
 import { isEventActive } from "../events/events.js";
 import { venturesEventQuests, venturesTheaterProfile } from "../events/ventures.js";
 import { getItem } from "../gamedata/items.js";
@@ -11,7 +12,8 @@ import { findItem, grantItem, lootEntry } from "./items.js";
 // TotalRequiredXP is the season's whole XP up to the level. What a level pays is the row's visible and hidden rewards: the hidden
 // ones hold the Stat:<fort>_phoenix and _team_phoenix items that are the player's power in a Venture zone. Past the last level every
 // PostMaxPhoenixLevelXpRequired XP pays the next of PostMaxPhoenixLevelRewardsTable's ten rows, over and over.
-// gamedata/ventures.json has those tables by season (13.30's paks).
+// gamedata/ventures.json has those tables by season (13.30's paks); addedRewards are the hidden rewards a later build's table adds to a level's,
+// by the build: 13.40's (14.00's is the same) has the hero loadout's five tutorials and four team perks.
 const xpItem = "AccountResource:phoenixxp";
 const rewardItem = "accountresource:phoenixxp_reward";
 const seasons = perBuild((read) => read("ventures", {}));
@@ -29,7 +31,10 @@ export function ventureLevelOf(season, xp) {
 
 function rewardsAt(season, level) {
   const row = season.levels[level - 1];
-  if (row) return { shown: row.rewards, hidden: row.hiddenRewards };
+  if (row) {
+    const added = Object.entries(season.addedRewards ?? {}).flatMap(([from, levels]) => (Number(currentBuild()) >= Number(from) ? levels[level] ?? [] : []));
+    return { shown: row.rewards, hidden: [...row.hiddenRewards, ...added] };
+  }
   return { shown: season.postMax[(level - season.levels.length - 1) % season.postMax.length], hidden: [] };
 }
 
