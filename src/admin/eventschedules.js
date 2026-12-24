@@ -516,8 +516,11 @@ export const eventCards = [
     about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
+  { id: "deadpoolTakeover1230", kind: "dated", dated: "deadpoolTakeover1230", seasons: [12], name: "Deadpool's takeover", builds: "12.30", ranges: [[12493283, 12624643]],
+    key: "takeover", endOfKey: true, startLabel: "The takeover starts", endLabel: "The takeover ends",
+    about: "Deadpool's takeover, 3 to 10 April of Chapter 2 Season 2's replay: the Battle Bus and the supply drops in his red and black with his balloon, and his backdrop in the item shop. The Yacht is his on every 12.30 to 12.61 match. 🟡 Epic told no end; the news of the day said about a week." },
   { id: "donutShop", kind: "choice", choice: "donutShop", seasons: [12], name: "Deadpool's item shop takeover", builds: "12.30 – 12.61", ranges: [[12493283, 13498980]], always: true,
-    about: "Deadpool takes over the item shop: its backdrop becomes his, and the first time a player opens the shop he knocks on the screen and drops the item cards in on a rope. The game plays the animation once per player (a setting saved on the player's PC); after that the shop keeps his backdrop. The lobby keeps the season's. Turn it on or off and the game picks it up at its next content refresh. 🟡 Epic's days for it aren't recorded, so it is off unless turned on here.",
+    about: "Deadpool takes over the item shop: its backdrop becomes his, and the first time a player opens the shop he knocks on the screen and drops the item cards in on a rope. The game plays the animation once per player (a setting saved on the player's PC); after that the shop keeps his backdrop. The lobby keeps the season's. Turn it on or off and the game picks it up at its next content refresh. On 12.30 it also comes with Deadpool's takeover (the card above); otherwise it is off unless turned on here.",
     flags: ["dynamicbackgrounds: vault stage FullDonut"] },
   // 12.30's Dungeons (events/dungeons.js).
   { id: "dungeons2020", kind: "build", seasons: [12, 13], name: "Dungeons (Save the World, 12.30 – 13.00)", builds: "12.30 – 13.00", ranges: [[12493283, 13649278]],

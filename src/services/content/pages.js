@@ -578,7 +578,7 @@ export function dynamicBackgroundsFor(changelist, now = new Date()) {
       ? fortnitemares2019Backgrounds : flagServed(lteWinterfest, Object.keys(winterfestFlagsNow(now, String(cl))), String(cl))
         ? winterfest2019Backgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
-  const donutShop = cl >= donutShopFirstBuild && seasonOfBuild(cl) === donutShopSeason && donutShopOn();
+  const donutShop = cl >= donutShopFirstBuild && seasonOfBuild(cl) === donutShopSeason && donutShopOn(undefined, cl, now);
   const vault = donutShop ? { stage: donutShopStage, _type: "DynamicBackground", key: "vault" }
     : entry.vault ? { backgroundimage: entry.vault.backgroundimage, stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
       : background("vault");

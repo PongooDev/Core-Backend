@@ -10,8 +10,8 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { rollContents } from "../src/cardpacks/contents.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
-import { sanitizeDatedFlags, spyGamesCalendarEvent } from "../src/events/datedflags.js";
-import { defaultDonutShop, sanitizeDonutShop } from "../src/events/donutshop.js";
+import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule, spyGamesCalendarEvent } from "../src/events/datedflags.js";
+import { deadpoolTakeoverStates, defaultDonutShop, donutBattleBus, donutFlag, donutShopOn, sanitizeDonutShop } from "../src/events/donutshop.js";
 import { dungeons2020From } from "../src/events/dungeons.js";
 import { activeEventFlags, configureEvents, factionLtmMaxLevelCalendarEvent, isEventActive, lobbySeason11, lobbySeason12, lobbyStwSeason12,
   lteTechRelease1220HF, lteTechRelease1230HF, dungeons2020, deadpoolYachtCalendarEvent } from "../src/events/events.js";
@@ -31,6 +31,7 @@ import { findOffer } from "../src/store/catalog.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { clientCommands } from "../src/services/mcp/commands/index.js";
 import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
+import { post, send, startBackend, userLogin } from "./helpers.js";
 import { dungeonsReward } from "../src/world/dungeons.js";
 
 // Fortnite 12.30 (CL-12624643, Update v12.30, 31 March 2020), Chapter 2 Season 2's last Spy Games build before 12.40, on its own
@@ -398,8 +399,8 @@ test("12.30's punch card has ten punches, not its curve's six keys, each punch's
 
 test("Deadpool's shop takeover (Core-Backend #572): the admin's switch serves the vault stage FullDonut on 12.30 to 12.41 only", () => {
   const stages = (build, config) => withConfig(config, () => dynamicBackgroundsFor(build).backgrounds.backgrounds.map(({ key, stage }) => [key, stage]));
-  const off = season12Config();
-  const on = { ...season12Config(), donutShop: "on" };
+  const off = season12Config({ deadpoolTakeover1230: { mode: "off" } });
+  const on = { ...off, donutShop: "on" };
   for (const build of [v1230, v1230Early, "12837456", "12905909"]) {
     assert.deepEqual(stages(build, off), [["lobby", "season12"], ["vault", "season12"]], `${build} off`);
     assert.deepEqual(stages(build, on), [["lobby", "season12"], ["vault", "FullDonut"]], `${build} on`);
@@ -418,4 +419,46 @@ test("Deadpool's shop takeover (Core-Backend #572): the admin's switch serves th
   assert.equal(card({ mode: "auto" }).mode, "off");
   assert.equal(card({ mode: "auto", donutShop: "on" }).state.tone, "on");
   assert.equal(eventCard("donutShop").ranges[0][0], Number(v1230Early));
+});
+
+test("12.30's Deadpool takeover: his Battle Bus, supply drops and shop backdrop, 3 to 10 April, not on 12.21 or 12.40", () => {
+  const flags = (iso, config = season12Config(), build = v1230) =>
+    withConfig(config, () => (deadpoolTakeoverStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType).sort());
+  const both = [donutFlag, donutBattleBus].sort();
+  for (const build of [v1230, v1230Early]) {
+    assert.deepEqual(flags("2020-04-03T13:59:00Z", season12Config(), build), []);
+    assert.deepEqual(flags("2020-04-03T14:00:00Z", season12Config(), build), both);
+    assert.deepEqual(flags("2020-04-10T13:59:00Z", season12Config(), build), both);
+    assert.deepEqual(flags("2020-04-10T14:00:00Z", season12Config(), build), []);
+  }
+  for (const build of [v1221, "12837456"]) assert.deepEqual(flags("2020-04-05T12:00:00Z", season12Config(), build), [], build);
+  assert.deepEqual(flags("2020-04-05T12:00:00Z", season12Config({ deadpoolTakeover1230: { mode: "off" } })), []);
+
+  const shop = (iso, config = season12Config()) => withConfig(config, () => donutShopOn(config, v1230, at(iso)));
+  assert.equal(shop("2020-04-05T12:00:00Z"), true);
+  assert.equal(shop("2020-04-12T12:00:00Z"), false);
+  const now = new Date();
+  const schedule = shiftedDatedSchedule(datedEvent("deadpoolTakeover1230"), { startAt: new Date(now.getTime() - 60 * 60 * 1000).toISOString() });
+  const running = season12Config({ deadpoolTakeover1230: { mode: "custom", schedule } });
+  assert.deepEqual(flags(now.toISOString(), running), both, "the admin's times");
+  assert.equal(withConfig(running, () => dynamicBackgroundsFor(v1230)).backgrounds.backgrounds.find(({ key }) => key === "vault").stage, "FullDonut");
+  assert.deepEqual(eventCard("deadpoolTakeover1230").ranges, [[Number(v1230Early), Number(v1230)]]);
+});
+
+test("12.30's calendar carries Deadpool's flags while the takeover is on", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Donut1230");
+    const calendar = async () => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline",
+      headers: { "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-12.30-CL-${v1230}`, Authorization: `bearer ${player.token}` } })).body;
+    const active = async () => (await calendar()).channels["client-events"].states[0].activeEvents.map(({ eventType }) => eventType);
+    const set = (body) => post(backend.port, "/admin/api/events/schedule", undefined, { event: "deadpoolTakeover1230", ...body });
+    await set({ mode: "off" });
+    assert.ok(!(await active()).includes(donutBattleBus));
+    await set({ mode: "custom", startAt: new Date(Date.now() - 86400000).toISOString(), endAt: new Date(Date.now() + 86400000).toISOString() });
+    const flags = await active();
+    assert.ok(flags.includes(donutBattleBus) && flags.includes(donutFlag), JSON.stringify(flags));
+  } finally {
+    await backend.close();
+  }
 });

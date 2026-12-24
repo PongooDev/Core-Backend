@@ -513,6 +513,10 @@ export const jerkyShowAts = ["2020-04-23T23:00", "2020-04-24T14:00", "2020-04-25
 export const jerkyShowMs = 10 * 60000;
 export const jerkyDoorsMs = 30 * 60000;
 export const jerkyStart = Date.parse("2020-04-21T14:00:00.000Z");
+// 12.30's Deadpool takeover (events/donutshop.js): live on Friday 3 April 2020, "around a week" (Dexerto), about 10 AM ET (Upcomer).
+// 🟡 No source gives its end: Core ends it a week later.
+const deadpoolTakeoverStart = Date.parse("2020-04-03T14:00:00.000Z");
+const deadpoolTakeoverEnd = Date.parse("2020-04-10T14:00:00.000Z");
 // Star Wars Day 2020 on 12.50 (events/galileo2019.js): Epic's post of 3 May 2020 ("Drop in game now"), the item shop's Star Wars days
 // (3 to 5 May, store/itemshop-season12.json). 🟡 The start's hour is Core's; Epic told no end (Xbox Wire: 5 May, dataminers: 6 May),
 // Core ends it with the shop's last day.
@@ -1151,6 +1155,11 @@ export const datedEvents = [
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
     challenges: "Season12_Jerky_Schedule", steps: [
       step("challenges", "The Astronomical challenges", [lteJerkyChallenges, jerkyChallengesCalendarEvent], jerkyStart, season12EndDay)
+    ] },
+  // 12.30's Deadpool takeover (events/donutshop.js).
+  { id: "deadpoolTakeover1230", name: "Deadpool's takeover (12.30)", season: 12, flag: "EventFlag.DonutBattleBus", anchor: "takeover", parts: 1, steps: [
+      step("takeover", "Deadpool's Battle Bus and supply drops, his backdrop in the item shop",
+        ["EventFlag.DonutBattleBus", "EventFlag.Donut"], deadpoolTakeoverStart, deadpoolTakeoverEnd)
     ] },
   // 12.50's Star Wars Day (events/galileo2019.js): the lightsabers' loot weights follow it. Without `challenges`: its flags' switches are
   // 11.30's (events/season4flags.js).

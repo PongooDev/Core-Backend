@@ -738,8 +738,8 @@ export const season12 = "EventFlag.Season12";
 // EventFlag.LobbySeason12 on the Deadpool weeks (QuestBundle_S12_Donut_W5 to W9) and its two new schedules,
 // Season12_Schedule_Event_PeelySpy ("Agent Peely's spy license", DaysFromEventStart 43) and Season12_DonutYachtChallenge_Schedule
 // (Quest_S12_Donut_YachtChallenge, 46), both in AthenaSeason12's SeasonGrantsToEveryone. Its new EventFlag.Donut and
-// EventFlag.DonutBattleBus (BR_Decor_SupplyDropDonut, BR_Decor_DonutBus: Deadpool's supply drops and bus) aren't served: 🟡 no
-// source found gives the days Epic's calendar had them.
+// EventFlag.DonutBattleBus (BR_Decor_SupplyDropDonut, BR_Decor_DonutBus: Deadpool's supply drops and bus) are served on the days of
+// his takeover (events/donutshop.js).
 export const lobbyStwSeason12 = "EventFlag.LobbyStW.Season12";
 // 13.00's (CL-13649278) Chapter 2 Season 3: EventFlag.LobbySeason13 is Season13_BuildABrella_Schedule's CalendarEventTag (the
 // Build-A-Brella challenges, QuestBundle_S13_BuildABrella), the one place 13.00's paks name it (its flag scan). It has no lobby
@@ -1207,7 +1207,8 @@ const build1261 = 13498980;
 // MANG spawners' Deadpool, Storm the Agency, The Device) end with 12.61, as the season did. 12.30's Dungeons and 12.40's Blockbuster
 // stay: the v13.00 notes (Fortnite Insider's reprint) extend both to 30 June 2020, 13.20's day, and 13.00's data keeps their quests.
 // 🟡 A search summary of Epic's Homebase Status Reports of 5 and 17 June (not read) says the same, and that leftover Adventure Tickets
-// became Spy Llamas on 17 June and Pirate Llamas on 30 June, which Core doesn't do. Its new flag is EventFlag.LobbySeason13 (above); its flood's water levels are dated (events/floodwater.js).
+// became Spy Llamas on 17 June and Pirate Llamas on 30 June, which Core doesn't do. Its new flag is EventFlag.LobbySeason13 (above); its
+// flood's water levels are dated (events/floodwater.js).
 const build1300 = 13649278;
 // 13.20 (CL-13777676, Update v13.20, 30 June 2020) keeps 13.00's flags, LobbyBG_Season11, LobbyBG_Season12_STW, BP_VideoMeshTrigger and
 // Season13_BuildABrella_Schedule, so 13.00's entries run on to it. Its one new flag is EventFlag.YarrrTwo, Save the World's Yarrr's
