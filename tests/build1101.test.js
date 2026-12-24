@@ -11,7 +11,7 @@ import { apolloIntroRuntimeOptions } from "../src/events/apollointro.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { candyConversion } from "../src/events/candyllamas.js";
 import { season11Fortnitemares1, wildWestLlama } from "../src/events/doortodarkness.js";
-import { activeEventFlags, configureEvents, lobbySeason11 } from "../src/events/events.js";
+import { activeEventFlags, activeMiniBosses, configureEvents, lobbySeason11, passiveStorms } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { ltms } from "../src/events/ltms.js";
 import { eventQuestLine } from "../src/events/quests.js";
@@ -92,7 +92,7 @@ test("11.01's cosmetics: 57 that 11.00 hasn't, Teef, Chaos Agent and the Dead Ba
 
 test("11.01's lobby and modes are 11.00's: the Season 11 lobby, the intro, Team Rumble, the Arena, the earlier seasons' modes", () => {
   withConfig({ mode: "auto" }, () => {
-    assert.deepEqual(activeEventFlags(v1101).sort(), [lobbySeason11, season11Fortnitemares1].sort());
+    assert.deepEqual(activeEventFlags(v1101).sort(), [lobbySeason11, season11Fortnitemares1, activeMiniBosses, passiveStorms].sort());
     assert.equal(activeEventFlags(v1100).includes(season11Fortnitemares1), false);
   });
   assert.equal(dynamicBackgroundsFor(v1101).backgrounds.backgrounds[0].stage, "season11");

@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { hordeBash, scavengerLlama, scavengerLlamaPrice, scavengerTickets } from "../events/hordebash.js";
@@ -208,6 +208,10 @@ const eventOffers = [
   // Weapons and Lunar New Year Heroes from last year's Spring It On!" (Update v7.30), so on 7.30 (🟡 from its first day) and 7.40.
   { offerId: "core_event_lunar2019_llama", templateId: lunarLlama2019, title: "Lunar Llama", currencyType: "GameItem",
     currencySubType: snowflakeTickets, price: 500, always: true, event: frostnite2018, fromBuild: lunarLlamaBuild },
+  // Season 8's use for Spring Tickets from its first day: "Legendary Troll Stash Llamas can be purchased from the Item Store for 1000 Spring
+  // tickets. Unlimited quantity" (Update v8.00), the pack Season X's Hit the Road sells (below).
+  { offerId: "core_event_spring2019_trollstash_llama", templateId: trollStashEventLlama, title: "Legendary Troll Stash Llama",
+    currencyType: "GameItem", currencySubType: springTickets, price: 1000, always: true, event: spring2019 },
   // 8.20's Yarrr! (events/spring2019.js): "Pirate Llama is now available ... Cost: 500 Spring Tickets" (Update v8.20).
   { offerId: "core_event_pirate2019_llama", templateId: pirateLlama2019, title: "Pirate Llama",
     currencyType: "GameItem", currencySubType: springTickets, price: 500, always: true, event: spring2019Phase2 },

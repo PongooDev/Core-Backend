@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inBuild } from "../src/builds/context.js";
-import { seasonalEvents } from "../src/events/events.js";
+import { configureEvents, seasonalEvents } from "../src/events/events.js";
 import { mutantStormsEventQuests, stormTickets } from "../src/events/mutantstorms.js";
 import { getDifficulty, missionAlertTier } from "../src/gamedata/world.js";
 import { alertsRemaining, completeMissionAlert, emptyAlertRecord, withQuotaSlots } from "../src/profiles/alerts.js";
 import { trackChanges } from "../src/profiles/changes.js";
 import { defaultStats } from "../src/profiles/defaults.js";
+import { findOffer } from "../src/store/catalog.js";
 import { findMission, stormTicketsFor, worldInfo } from "../src/world/theaters.js";
 import { clientToken, send, startBackend } from "./helpers.js";
 
@@ -137,6 +138,58 @@ test("from 1.7.2 the claim record keeps each category's quota and alerts, as the
   const upgraded = inBuild(v191, () => withQuotaSlots(cert));
   assert.deepEqual(upgraded.lastClaimTimes, cert.lastClaimTimes);
   assert.equal(upgraded.lastClaimTimesMap.Storm.lastClaimedTimes.length, 10);
+});
+
+test("8.00 on: a season's Mutant Storms or its Mini-Bosses are the many, with the season's tickets, and the other kind comes beside them", () => {
+  const kinds = (build) => inBuild(build, () => {
+    const found = {};
+    for (const { categoryName, missionAlertRewards } of alertsOf(worldInfo())) {
+      const { count = 0, tickets = [] } = found[categoryName] ?? {};
+      found[categoryName] = { count: count + 1, tickets: [...tickets, ...missionAlertRewards.items.map(({ itemType }) => itemType).filter((id) => /:eventcurrency_/.test(id))] };
+    }
+    return found;
+  });
+  configureEvents({ mode: "auto" });
+  try {
+    for (const [build, many, tickets, few] of [["5203069", "StormCategory", "spring", "GeneralCategory"], ["6165369", "StormCategory", "spring", "GeneralCategory"],
+      ["6337466", "MiniBossCategory", "summer", "StormLowCategory"], ["9603448", "MiniBossCategory", "candy", "StormLowCategory"],
+      ["11265652", "MiniBossCategory", "snowballs", "StormLowCategory"], ["13498980", "MiniBossCategory", "adventure", "StormLowCategory"],
+      ["13884634", "StormCategory", "roadtrip", "GeneralCategory"]]) {
+      const found = kinds(build);
+      assert.ok(found[many]?.count > 15, `${build} ${many}`);
+      assert.deepEqual([...new Set(found[many].tickets)], [`AccountResource:eventcurrency_${tickets}`], build);
+      assert.equal(found[many].tickets.length, found[many].count, build);
+      assert.ok(found[few]?.count > 0, `${build} ${few}`);
+      assert.deepEqual(found[few].tickets, [], build);
+    }
+    const llama = (build) => inBuild(build, () => findOffer("core_event_spring2019_trollstash_llama"));
+    assert.deepEqual([llama("5203069").price, llama("5203069").currencySubType], [1000, "AccountResource:eventcurrency_spring"], "8.00's use for its tickets");
+    assert.equal(llama("6337466"), undefined);
+  } finally {
+    configureEvents(null);
+  }
+});
+
+test("a day's V-Bucks from mission alerts: 300 on 8.x by its quota and from 9.00 by one alert a theater; Season X's as they were", () => {
+  const perAlert = (alert) => alert.missionAlertRewards.items.reduce((sum, { itemType, quantity }) => sum + quantity * Number(/zcp_mtx_boost(\d+)/.exec(itemType)?.[1] ?? 0), 0);
+  // Every alert of the day done once, those that pay most first.
+  const earned = (build, day, session = memorySession()) => inBuild(build, () => worldInfo(day).missionAlerts
+    .flatMap(({ theaterId, availableMissionAlerts }) => availableMissionAlerts.map((alert) => ({ theaterId, alert, vbucks: perAlert(alert) })))
+    .sort((a, b) => b.vbucks - a.vbucks)
+    .reduce((sum, { theaterId, alert, vbucks }) => sum + (completeMissionAlert(session, theaterId, alert, day) ? vbucks : 0), 0));
+  configureEvents({ mode: "auto" });
+  try {
+    for (const day of ["2026-12-24T12:00:00Z", "2026-12-25T12:00:00Z", "2026-12-26T12:00:00Z"].map((iso) => new Date(iso))) {
+      for (const build of ["5203069", "6165369"]) assert.equal(earned(build, day), 300, build);
+      for (const build of ["6337466", "7609292", "9603448", "11265652", "11556442", "13498980", "13649278", "13884634", "14211474"]) {
+        const sum = earned(build, day);
+        assert.ok(sum >= 250 && sum <= 350, `${build}: ${sum}`);
+        assert.deepEqual(inBuild(build, () => worldInfo(day)), inBuild(build, () => worldInfo(day)), "the same alerts all day");
+      }
+    }
+  } finally {
+    configureEvents(null);
+  }
 });
 
 test("world/validate gives the gameserver the zone's alert: its rewards, its modifiers and its category", async () => {

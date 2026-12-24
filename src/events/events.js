@@ -1009,6 +1009,9 @@ export const fortnitemaresPart4 = "EventFlag.Fortnitemares_Part4";
 // these eight names. A few more stand as plain actors in levels that need no event
 // (Athena_POI_FarmStead_HW_002, the _FNM Farmstead barn and field, DurrrBurger_002, McGuffinsBooks).
 export const fortnitemaresDecor621 = ["HW_01", "HW_02", "HW_03", "HW_04", "HW_05", "HW_06", "HW_07", "HW_08"];
+// Save the World's mission alerts by season (theaters.js): one kind is numerous and gives the season's event tickets, the other passive.
+export const mutantStormSeason = "MutantStormSeason";
+export const miniBossSeason = "MiniBossSeason";
 // 6.00's Save the World mini-event (events/cramsession2018.js).
 export const cramSession2018 = "CramSession2018";
 export const roadTrip2018 = "RoadTrip2018";
@@ -1402,6 +1405,13 @@ const events = [
   // (world/theaters.js: the storms' tickets and targets).
   { name: hitTheRoad, flag: activeStorms, firstBuild: build10000, lastBuild: build1040 },
   { name: hitTheRoad, flag: passiveMiniBosses, firstBuild: build10000, lastBuild: build1040 },
+  // The other seasons' alerts from 8.00. Mutant Storms with tickets and passive Mini-Bosses: Season 8 (Update v8.00: "Mutant Storm mission
+  // alerts now grant Spring Tickets"). Mini-Bosses with tickets and passive storms: Season 9 (Update v10.00: they "no longer grant Event
+  // Tickets and are less numerous") and Season 12 (Epic's Homebase Status Report of 17 March 2020: they "continue to drop Tickets"). 🟡 No
+  // source names the others: Seasons 11 and 14 have the Mini-Bosses, as 2018's Fortnitemares, and 13 the storms, as Season X's Hit the Road.
+  ...[[mutantStormSeason, build800, build851], [miniBossSeason, build900, build941], [miniBossSeason, build11000, build1261],
+    [mutantStormSeason, build1300, build1340], [miniBossSeason, build1400, build1400]].flatMap(([name, firstBuild, lastBuild]) =>
+    (name === miniBossSeason ? [activeMiniBosses, passiveStorms] : [activeStorms, passiveMiniBosses]).map((flag) => ({ name, flag, firstBuild, lastBuild }))),
   { name: spring2019, flag: spring2019Flag, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase1, firstBuild: build800, lastBuild: build851 },
   { name: spring2019, flag: spring2019Phase2, firstBuild: build820, lastBuild: build851 },

@@ -1,15 +1,16 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
-import { blockbuster2018, cramSession2018, currentEventsConfig, fortnitemares2018, isEventActive, passiveMiniBosses, season7Warmup2018, spring2018, storm2018, withEventsHeld } from "../events/events.js";
+import { blockbuster2018, cramSession2018, currentEventsConfig, fortnitemares2018, isEventActive, miniBossSeason, mutantStormSeason, passiveMiniBosses, season7Warmup2018, spring2018, storm2018, withEventsHeld } from "../events/events.js";
 import { blockbusterTickets, miniBossTicketsFor } from "../events/blockbuster2018.js";
 import { cramSessionMiniBossRewards } from "../events/cramsession2018.js";
+import { seasonTickets } from "../events/eventtickets.js";
 import { candy } from "../events/fortnitemares.js";
 import { miniBossesStay, mutantStorms, mutantStorms2018, stormTickets } from "../events/mutantstorms.js";
 import { firecrackerTickets } from "../events/spring2018.js";
 import { snowflakeTickets, winter2017 } from "../events/winter2017.js";
 import { getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
-import { elementalZones, getDifficulty, megaAlertCategory, missionAlertSpread, missionAlertTier } from "../gamedata/world.js";
+import { elementalZones, getDifficulty, megaAlertCategory, missionAlertsOncePerAlert, missionAlertSpread, missionAlertTier } from "../gamedata/world.js";
 import { hasEventStore, seasonalGold } from "../store/eventstore.js";
 import { candyReward, hexsylvania, isHexsylvania } from "./hexsylvania.js";
 import { hauntedHotelTheater } from "./hauntedhotel.js";
@@ -572,7 +573,9 @@ const alertRewards = {
     ...(isEventActive(season7Warmup2018) ? [[snowflakeTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : []),
     // 10.00's Hit the Road (events/hittheroad.js): "Mutant Storm Mission Alerts grant Hit the Road Tickets" (🟡 Core's amount,
     // as the Warmup's).
-    ...(hitTheRoad2019Active() && getItem(hitTheRoadTickets) ? [[hitTheRoadTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : [])
+    ...(hitTheRoad2019Active() && getItem(hitTheRoadTickets) ? [[hitTheRoadTickets, stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : []),
+    // Seasons 8 and 13 (events/events.js mutantStormSeason): the season's tickets (🟡 Core's amount, as the Warmup's).
+    ...(isEventActive(mutantStormSeason) ? [[seasonTickets(), stormTicketsFor(mission.missionDifficultyInfo.rowName)]] : [])
   ],
   MissionAlert_StormLow: (row) => [[`CardPack:zcp_reagent_c_t0${zoneOfRow(row)}_high`, 1]],
   // Outside Spring It On! (4.2's, Core-Backend #277) a group alert pays two of its zone's evolution material packs: 🟡 Epic's
@@ -597,6 +600,8 @@ const alertRewards = {
     // 6.20's Fortnitemares (events/events.js fortnitemares2018): Candy on top, Blockbuster's amounts (🟡 Core's: 6.20's
     // notes give none).
     ...(isEventActive(fortnitemares2018) && getItem(candy) ? [[candy, miniBossTicketsFor(zoneOfRow(row))]] : []),
+    // Seasons 9, 11, 12 and 14 (events/events.js miniBossSeason): the season's tickets (🟡 Core's amount, Blockbuster's).
+    ...(isEventActive(miniBossSeason) ? [[seasonTickets(), miniBossTicketsFor(zoneOfRow(row))]] : []),
     // 4.2's perk resources (#272, perkRewardPool).
     ...miniBossPerkPack(zoneOfRow(row), seed, missionTierOf(zoneOfRow(row), mission))
   ]),
@@ -832,6 +837,18 @@ function ventureAlerts(data, missions, day, availableUntil) {
   });
 }
 
+// 🟡 From 9.00 no category has a quota, so nothing in the data limits what a day's Mini-Bosses pay in V-Bucks. In the seasons whose alerts
+// are Core's (events/events.js mutantStormSeason and miniBossSeason; Season X's are Hit the Road's) the limit is Season 8's: its quota of 3
+// let a player earn 300 a day, which is one alert in each of the four theaters (50, 50, 100 and 100), the day's seed picking it.
+const isVbucks = ({ itemType }) => itemType.startsWith("CardPack:zcp_mtx_");
+function limitVbucks(alerts, seed) {
+  if (!missionAlertsOncePerAlert() || !(isEventActive(mutantStormSeason) || isEventActive(miniBossSeason))) return alerts;
+  const paying = alerts.filter(({ missionAlertRewards }) => missionAlertRewards.items.some(isVbucks)).map(({ missionAlertGuid }) => missionAlertGuid);
+  const [kept] = shuffled(paying, seed);
+  return alerts.map((alert) => (alert.missionAlertGuid === kept ? alert
+    : { ...alert, missionAlertRewards: { ...alert.missionAlertRewards, items: alert.missionAlertRewards.items.filter((item) => !isVbucks(item)) } }));
+}
+
 // Core's placement (the client's theater info would say how many, and none ships): each region gets one alert of each
 // category the theater has, on missions whose tile can carry one and whose difficulty has a row of that category, one
 // alert a mission. A main theater's are a general one (MissionAlert_1-4) and a storm one (StormLowCategory), and while
@@ -941,7 +958,7 @@ function rollAlerts({ data }, missions, day, dayStart, now, availableUntil) {
     storm.alert.refreshSpreadAt = refreshAt ?? availableUntil;
     if (refreshAt && refreshAt < nextRefresh) nextRefresh = refreshAt;
   }
-  return { alerts, nextRefresh };
+  return { alerts: limitVbucks(alerts, `${data.uniqueId}:${day}:alert:vbucks`), nextRefresh };
 }
 
 // FFortActiveTheaterInfo, the body of GET /fortnite/api/game/v2/world/info.

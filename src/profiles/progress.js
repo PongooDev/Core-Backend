@@ -1,8 +1,6 @@
-import { currentBuild } from "../builds/context.js";
 import { bookLevel } from "../collectionbook/book.js";
-import { dungeonsAutumn2020, isDungeonsDaily } from "../events/dungeons.js";
-import { isEventActive } from "../events/events.js";
-import { candy } from "../events/fortnitemares.js";
+import { isDungeonsDaily } from "../events/dungeons.js";
+import { eventCurrencyOf } from "../events/eventtickets.js";
 import { isHandedOut, removeQuests } from "../events/quests.js";
 import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
@@ -137,25 +135,6 @@ export function claimQuest(session, itemId, selectedIndex = -1) {
 
 // Every grant goes through here so quests that wait on acquiring an item, or a newly granted quest that is
 // already satisfied, move on in the same command.
-// From 12.00 (CL-11556442) Save the World's event quests pay AccountResource:Campaign_Event_Currency, which no item definition
-// is: Epic's service paid the season's event tickets for it. 12.30's (CL-12624643) Dungeons pay it, and the Pirate Llama
-// they lead to costs 500 Adventure Tickets (the Fortnite Wiki's v12.30), so on 12.30 it is Adventure Tickets
-// (AccountResource:EventCurrency_Adventure). 12.00 to 12.21 pay Lunar Tickets, which both llamas of those builds cost (store/catalog.js).
-const campaignEventCurrency = "accountresource:campaign_event_currency";
-const adventureTickets = "AccountResource:eventcurrency_adventure";
-const lunarTickets = "AccountResource:eventcurrency_lunar";
-const lunarTicketsBuild = 11556442;
-const adventureTicketsBuild = 12493283; // 12.30's earlier CL (Core-Launcher #32), on CL-12624643's data
-// From 13.20 (CL-13777676) it is Hit the Road Tickets: Hit the Road's own quests pay it there, and the Rad Llama of Epic's report of
-// 30 June 2020 costs 500 of them (events/hittheroad.js). 🟡 Yarrr's Return pays the same before Hit the Road opens. On 14.00 it is Candy
-// from the Dungeons' day (events/dungeons.js): Epic's report of 3 September 2020 has them pay it.
-const roadTicketsBuild = 13777676;
-const roadTickets = "AccountResource:eventcurrency_roadtrip";
-const seasonTickets = () => (isEventActive(dungeonsAutumn2020) && getItem(candy) ? candy : Number(currentBuild()) >= roadTicketsBuild && getItem(roadTickets) ? roadTickets
-  : Number(currentBuild()) >= adventureTicketsBuild && getItem(adventureTickets) ? adventureTickets
-    : Number(currentBuild()) >= lunarTicketsBuild && getItem(lunarTickets) ? lunarTickets : null);
-const eventCurrencyOf = (templateId) => (String(templateId).toLowerCase() === campaignEventCurrency ? seasonTickets() : null);
-
 export function grant(session, templateId, quantity, options = {}) {
   // An automatically consumed item turns into what it gives as it is granted (profiles/friendcodes.js).
   templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? swapCurrencyOf(session, templateId, quantity) ?? templateId;
