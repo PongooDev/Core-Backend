@@ -12889,6 +12889,46 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.radioOlderStreams !== false, (checked) =>
               save({ radioOlderStreams: checked }, checked ? "Radio stations use Epic's older streams" : "Radio stations no longer use Epic's older streams"))),
           el("p", { class: "note", text: "Radio stations use Epic's older streams: Radio Yonder and Power Play play the 2020 recordings that are still on Epic's servers, because Fortnite 13.40 can't play the newer ones. Players hear them straight from Epic; nothing is saved here. Off, those two stations are silent, as Beat Box is. Players who turned licensed audio off in the game's settings hear Party Royale's station in their place." }));
+      // Party Royale's screens (PongooDev/CoreV2#1162): the build's own programmes, or the host's own video.
+      const partyRoyaleBox = el("div", {});
+      const drawPartyRoyale = ({ screens, shows, videos }) => {
+        const rows = screens.map((screen) => {
+          const own = shows?.[screen.id] ?? { show: screen.id, video: "" };
+          const address = /^https?:/i.test(own.video) ? own.video : "";
+          const chosen = own.show !== "video" ? own.show : address ? "address" : `file:${own.video}`;
+          const choices = [
+            [screen.id, "Its own programme"],
+            ...screens.filter((other) => other.id !== screen.id).map((other) => [other.id, `The programme of: ${other.name}`]),
+            ...videos.map((video) => [`file:${video.name}`, `Your file: ${video.name}${video.problem ? " (can't play)" : ""}`]),
+            ...(chosen.startsWith("file:") && !videos.some((video) => `file:${video.name}` === chosen) ? [[chosen, `Your file: ${own.video} (missing)`]] : []),
+            ["address", "Your video at an address"]
+          ];
+          const link = el("input", { class: "field", type: "text", maxlength: 1000, value: address, placeholder: "https://example.com/show.mp4", "aria-label": `Video address for ${screen.name}`, style: "min-width:280px;" });
+          const select = el("select", { class: "field", "aria-label": `Show on ${screen.name}`, onchange: () => showLink(select.value === "address") },
+            choices.map(([value, label]) => el("option", { value, text: label, selected: value === chosen })));
+          const warning = el("span", { class: "muted", text: "Every player's game will load this address." });
+          const showLink = (on) => { link.hidden = !on; warning.hidden = !on; };
+          showLink(chosen === "address");
+          return el("div", { class: "actions", style: "margin-top:12px; align-items:center; gap:8px; flex-wrap:wrap;" },
+            el("span", { class: "muted", style: "min-width:180px;", text: screen.name }), select, link, warning,
+            btn("Save", () => {
+              const show = select.value === "address" ? { show: "video", video: link.value.trim() }
+                : select.value.startsWith("file:") ? { show: "video", video: select.value.slice(5) } : { show: select.value };
+              save({ partyRoyaleShows: { [screen.id]: show } }, `${screen.name}: saved. Matches that are running change over within about half a minute.`);
+            }, "primary"));
+        });
+        const problems = videos.filter((video) => video.problem).map((video) => el("p", { class: "note", text: `${video.name}: ${video.problem}` }));
+        partyRoyaleBox.replaceChildren(...rows, ...problems);
+      };
+      const loadPartyRoyale = () => api("/admin/api/party-royale").then(drawPartyRoyale)
+        .catch((error) => partyRoyaleBox.replaceChildren(el("p", { class: "note", text: error.message })));
+      loadPartyRoyale();
+      const panelPartyRoyale = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("h2", { text: "Party Royale screens (12.50 - 14.10)" }),
+            btn("Reload files", loadPartyRoyale, "ghost small")),
+          el("p", { class: "note", text: "What plays on Party Royale's main stage and in its theatre, for everyone in the match. The builds have one programme for each screen; Epic's concerts aren't in them. For a video of your own, put an .mp4 file (H.264 video, AAC sound, saved for streaming) in the folder party-royale-videos of this backend's data folder and press Reload files, or give an address ending in .mp4 or .m3u8 that players can reach over the internet. Players' games fetch an address themselves; this backend only checks how it is written, and an old game may refuse a site's https certificate. Before 14.10 a video starts from its beginning for each player who walks up; on 14.10 everyone sees the same moment of a file. Only show videos you have the right to show." }),
+          partyRoyaleBox);
       const panelVoice = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },
@@ -13046,7 +13086,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio, panelVoice], (key) => { state.settingsSub = key; });
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio, panelPartyRoyale, panelVoice], (key) => { state.settingsSub = key; });
 
       viewOf("settings").replaceChildren(
         el("div", { class: "view-head" },

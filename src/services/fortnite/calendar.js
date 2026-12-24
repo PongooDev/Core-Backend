@@ -4,6 +4,7 @@ import { requireAuth } from "../../accounts/auth.js";
 import { currentBuild } from "../../builds/context.js";
 import { activeEventFlags, currentEventsConfig, eventsActiveUntil, isEventActive, ltmFortnitemares, ltmLilKevin, partyRoyaleStageCalendarEvent,
   partyRoyaleStageSince } from "../../events/events.js";
+import { partyRoyaleRevisions } from "../content/partyroyale.js";
 import { fiftyFifty, fiftyFiftyRegions } from "../../events/fiftyfifty.js";
 import { ltmEventFlags, ltmModes, nextLtmChange } from "../../events/ltms.js";
 import { regionCodes } from "../../matchmaking/regions.js";
@@ -258,7 +259,8 @@ export function calendarRoutes({ tokens, settings }) {
   });
 
   router.get("/fortnite/api/game/v2/calendar/revision", requireAuth(tokens), (req, res) => {
-    res.json({ revision: calendarRevision(settings?.get?.()) });
+    const current = settings?.get?.();
+    res.json({ revision: calendarRevision(current), ...partyRoyaleRevisions(current, currentBuild()) });
   });
 
   return router;

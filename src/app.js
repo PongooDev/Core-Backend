@@ -50,6 +50,7 @@ import { createStatsStore, isMainPlaylist } from "./stats/store.js";
 import { createNetwork, requestAddress } from "./network.js";
 import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.js";
 import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
+import { partyRoyaleShow, partyRoyaleVideoFile } from "./services/content/partyroyale.js";
 import { ipDataRoutes } from "./services/ipdata/region.js";
 import { oauthRoutes } from "./services/account/oauth.js";
 import { publicAccountRoutes } from "./services/account/public.js";
@@ -145,7 +146,7 @@ export function createContext(config) {
   if (config.allowAutoRegistration !== undefined) settings.update({ allowAutoRegistration: config.allowAutoRegistration });
   if (config.seasonalEvents !== undefined) settings.update({ seasonalEvents: config.seasonalEvents });
   for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
-    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "purchaseMode", "twitchPrimePack", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingBattlePass", "giftingOriginalDates"]) {
+    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "purchaseMode", "twitchPrimePack", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingBattlePass", "giftingOriginalDates"]) {
     if (config[key] !== undefined) settings.update({ [key]: config[key] });
   }
   const friends = createFriendStore(config.dataDir);
@@ -296,7 +297,12 @@ export function createApp(config, context = createContext(config)) {
   // A video from Epic's video CDN that came here straight, not through the -httpproxy's tunnel, goes to Epic's CDN too (#494).
   app.use(forwardVideoRequests(epicVideoHosts, config.videoUpstream, {
     olderStreams: () => context.settings?.get?.()?.radioOlderStreams !== false,
-    buildsOf: createClientBuilds((req) => context.network?.clientAddress?.(req) ?? requestAddress(req))
+    buildsOf: createClientBuilds((req) => context.network?.clientAddress?.(req) ?? requestAddress(req)),
+    // What the admin panel put on Party Royale's screens (PongooDev/CoreV2#1162).
+    partyRoyale: {
+      show: (vuid, builds, hostname) => partyRoyaleShow(vuid, builds, context.settings?.get?.() ?? {}, config.dataDir, hostname),
+      file: (path) => partyRoyaleVideoFile(path, context.settings?.get?.() ?? {}, config.dataDir)
+    }
   }));
   // The lobbies of 6.10+ follow the in-game events' starts and ends (tournaments/showdown.js, Core-Backend #336).
   if (context.tournaments && context.xmpp && !context.showdownRefresh) {

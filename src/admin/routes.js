@@ -51,6 +51,7 @@ import {
 } from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
+import { checkPartyRoyaleVideo, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
 import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
 import { battleRoyaleBuilds, battleRoyaleSeasons, buildVersions, certBuild, seasonName, seasonVersions, versionOf } from "../builds/detect.js";
@@ -1571,6 +1572,11 @@ export function adminRoutes(context) {
     });
   });
 
+  // What may play on Party Royale's screens: the build's programmes and the videos folder's files.
+  router.get("/admin/api/party-royale", (req, res) => {
+    res.json({ screens: partyRoyaleScreens.map(({ id, name }) => ({ id, name })), shows: settings?.get?.().partyRoyaleShows ?? null, videos: partyRoyaleVideos(dataDir) });
+  });
+
   // Update server settings
   router.post("/admin/api/settings", (req, res) => {
     if (!settings?.update) return invalid(res, "Settings store not available");
@@ -1595,6 +1601,16 @@ export function adminRoutes(context) {
     }
     if (req.body?.creatorTwitchPrimePacks !== undefined && typeof req.body.creatorTwitchPrimePacks !== "boolean") {
       return invalid(res, "creatorTwitchPrimePacks must be true or false");
+    }
+    // Party Royale's screens (PongooDev/CoreV2#1162, services/content/partyroyale.js).
+    if (req.body?.partyRoyaleShows !== undefined) {
+      const shows = partyRoyaleShowsValue(req.body.partyRoyaleShows, settings.get().partyRoyaleShows);
+      if (!shows) return invalid(res, "Pick a file of the videos folder, or give an http:// or https:// address on the internet that ends in .mp4 or .m3u8 (small letters)");
+      for (const { id, name } of partyRoyaleScreens) {
+        const { show, video } = req.body.partyRoyaleShows[id] === undefined || shows[id].show !== "video" ? {} : shows[id];
+        const problem = show && !/^https?:/i.test(video) ? checkPartyRoyaleVideo(dataDir, video).problem : null;
+        if (problem) return invalid(res, `${name}: ${problem}`);
+      }
     }
     // The creators themselves change through /admin/api/creators.
     if (req.body?.creators !== undefined) return invalid(res, "Change the creators with /admin/api/creators");
@@ -1644,6 +1660,7 @@ export function adminRoutes(context) {
       superchargedXp: req.body?.superchargedXp,
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
       radioOlderStreams: req.body?.radioOlderStreams,
+      partyRoyaleShows: req.body?.partyRoyaleShows,
       matchStartCountdown: req.body?.matchStartCountdown,
       matchStartBufferSeconds: req.body?.matchStartBufferSeconds,
       serverRegions: req.body?.serverRegions,

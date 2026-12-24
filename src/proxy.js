@@ -120,7 +120,9 @@ export function forwardImageRequests(isImageHost = () => false) {
 // The same for the absolute-form http:// request the -httpproxy carries as is: 12.00's (CL-11556442) season trailer asks
 // for http://fortnite-vod.akamaized.net/<vuid>/master.blurl that way (its "Requesting BLURL video playlists from :
 // http://..."), and its playlists' https:// segments then come through the tunnel.
-export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)] } = {}) {
+// partyRoyale: { show(vuid, builds, hostname), file(path) }, what the admin panel put on Party Royale's screens
+// (services/content/partyroyale.js).
+export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)], partyRoyale = null } = {}) {
   const hosts = new Set(videoHosts.map((host) => host.toLowerCase()));
   return (req, res, next) => {
     const builds = buildsOf(req);
@@ -144,7 +146,20 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     const target = upstream(hostname);
     const to = { host: target.host, port: target.port, path, hostHeader: hostname };
     const [file, query] = path.split("?");
+    const own = partyRoyale?.file(file);
+    if (own === null) return res.status(404).end();
+    if (own) {
+      return res.sendFile(own.name, { root: own.root, headers: { "Content-Type": "video/mp4" } }, (error) => {
+        if (error && !res.headersSent) res.status(404).end();
+      });
+    }
     if (/\.blurl$/i.test(file)) {
+      const show = partyRoyale?.show(file.split("/")[1], builds, hostname);
+      if (show?.blurl) {
+        res.type("application/octet-stream");
+        return res.send(packBlurl(JSON.stringify(show.blurl)));
+      }
+      if (show) return relayRewritten(target.request, { ...to, path: `/${show.programme}/master.blurl` }, req, res, (body) => blurlOverHttp(body, hostname));
       // 13.40's car radio: Party Royale's station has its main stage's programme (services/content/radiostations.js).
       const station = stationProgramme(file.split("/")[1], builds);
       if (station) {

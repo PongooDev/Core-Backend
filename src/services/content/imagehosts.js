@@ -1,6 +1,7 @@
 import net from "node:net";
 import { isLoopback, isPrivate } from "../../network.js";
 import { storedImageName } from "./images.js";
+import { partyRoyaleAddresses } from "./partyroyale.js";
 
 // The picture hosts the game's -httpproxy may reach through this backend (Core-Backend #260). A client started with
 // -httpproxy=<backend> (Core-Launcher's default for every build) sends all of its HTTP here, not only Epic's: libcurl's
@@ -60,6 +61,8 @@ export function imageHosts(settings = {}, config = {}, extra = []) {
     ...Object.values(settings.playlistImages ?? config.playlistImages ?? {}),
     ...[settings.battleRoyaleNews ?? config.battleRoyaleNews, settings.creativeNews ?? config.creativeNews]
       .flatMap((news) => (Array.isArray(news) ? news : [news])).map((entry) => entry?.image),
+    // The addresses of the host's own videos on Party Royale's screens (partyroyale.js).
+    ...partyRoyaleAddresses(settings),
     ...extra
   ];
   return new Set([...[...epicImageHosts, ...epicVideoHosts].map((host) => `${host}:443`), ...custom.map(imageHostOf).filter(Boolean)]);
