@@ -163,7 +163,7 @@ test("6.00's shop: Season 6's history from 27 September 2018, 70 days, with Airh
   const c622 = inBuild("4543176", athenaCosmetics);
   assert.equal(later.filter((id) => !c621[id] && c622[id]).length, 17, "6.22's");
   const c630 = inBuild("4573096", athenaCosmetics);
-  assert.equal(later.filter((id) => !c622[id] && c630[id]).length, 16, "6.30's");
+  assert.equal(later.filter((id) => !c622[id] && c630[id]).length, 17, "6.30's, the free Hot Marat among them");
   const c631 = inBuild("4573279", athenaCosmetics);
   assert.equal(later.filter((id) => !c630[id]).length, 5, "6.31's");
   assert.ok(later.every((id) => c631[id]), "and nothing later");

@@ -1,6 +1,6 @@
 import { McpError } from "../../../errors.js";
 import { bundleTiers } from "../../../battlepass/season2.js";
-import { grantCosmetic, ownsCosmetic, seasonRewardFunctions } from "../../../profiles/athena.js";
+import { grantCosmetic, isLentCosmetic, ownsCosmetic, seasonRewardFunctions } from "../../../profiles/athena.js";
 import { battlePassGiftBox, battlePassPurchaseGiftBox, giveGiftBox } from "../../../profiles/giftboxes.js";
 import { buyBattlePass, buyTiers, recordBattlePassSpend, tiersLeft } from "../../../profiles/seasons.js";
 import { lootEntry, spendMtx } from "../../../profiles/items.js";
@@ -53,8 +53,10 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
     const priceName = offer.currencyType === "GameItem" ? offer.currencySubType : "V-Bucks";
     throw new McpError("errors.com.epicgames.common.invalid_parameter", `${offerId} is sold for ${priceName}`);
   }
-  // A custom shop's bundle costs what the player's missing items do (store/itemshop.js offerPriceFor).
-  const owns = (templateId) => ownsCosmetic(session, templateId);
+  // A custom shop's bundle costs what the player's missing items do (store/itemshop.js offerPriceFor). A free item the full
+  // locker only lends can still be taken, to stay when the full locker goes.
+  const lent = (templateId) => !offer.bundleItems && isLentCosmetic(session.profile("athena").profile, templateId);
+  const owns = (templateId) => ownsCosmetic(session, templateId) && !(offer.athena && offer.price === 0 && lent(templateId));
   if (offer.athena && offerOwned(offer, owns)) {
     throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", offer.bundleItems && !offer.dynamicBundle
       ? `You already own something in ${offer.title}` : `You already own ${offer.title}`);
@@ -122,26 +124,30 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
         `${offer.title} unlocks at season level ${offer.seasonLevel}, and you are level ${level}`);
     }
     const spent = spendMtx(tracker, total);
-    const before = new Set(Object.keys(session.profile("athena").profile.items));
+    // The items held before, except a lent copy of what the offer gives, which becomes the player's own (grantCosmetic).
+    const given = new Set([offer.templateId, ...(offer.itemGrants ?? []).map(({ templateId }) => templateId)].map((id) => id.toLowerCase()));
+    const before = new Set(Object.entries(session.profile("athena").profile.items)
+      .filter(([, { templateId }]) => !(given.has(templateId.toLowerCase()) && lent(templateId))).map(([itemId]) => itemId));
     // A bundle's first item may be owned already (store/itemshop.js offerOwned).
     const item = owns(offer.templateId) ? null : grantCosmetic(session, offer.templateId);
     // An outfit sold with its back bling (store/itemshop.js backBlingOf) gives that too, unless it is owned.
-    const extras = (offer.itemGrants ?? []).slice(1).filter(({ templateId }) => !ownsCosmetic(session, templateId))
+    const extras = (offer.itemGrants ?? []).slice(1).filter(({ templateId }) => !ownsCosmetic(session, templateId) || lent(templateId))
       .map(({ templateId }) => grantCosmetic(session, templateId)).filter(Boolean);
     const loot = [item, ...extras].filter(Boolean).map(lootEntry);
-    notifications.push({ type: "CatalogPurchase", primary: true, lootResult: { items: loot } });
     // Every locker item the purchase added (an outfit's split-off back bling too).
     const added = Object.entries(session.profile("athena").profile.items).filter(([itemId]) => !before.has(itemId))
       .map(([itemId, held]) => lootEntry({ profileId: "athena", itemId, templateId: held.templateId, quantity: held.quantity ?? 1 }));
+    notifications.push({ type: "CatalogPurchase", primary: true, lootResult: { items: loot.length ? loot : added } });
     // The build whose shop sold them is noted (profiles/origins.js, Core-Backend #335): a Skull Trooper bought on a Season 1
     // build is an original owner's.
     noteShopPurchase(session.profile("athena").profile, added.map(({ itemType }) => itemType));
+    session.profile("athena").noted = true;
     // Support-A-Creator (Core-Backend #349, store/creatorpayouts.js): the creator whose code the player supports is paid
     // the panel's share of the V-Bucks spent, unless it is the player's own code. Not the Season Shop's (1.8.2).
     const payout = offer.seasonLevel ? null : payCreator({ session, sessionFor, payouts: context?.creatorPayouts, offerId, spent: total });
     // From 3.6 the item shop's cosmetics can be returned (store/refunds.js): the purchase is recorded with those items and
-    // the V-Bucks it took. The Season Shop's (1.8.2) aren't.
-    if (hasRefunds() && !offer.seasonLevel) recordPurchase(tracker, { offerId, lootResult: added.length ? added : loot, totalMtxPaid: total, spent, creatorPayout: payout });
+    // the V-Bucks it took. The Season Shop's (1.8.2) and free ones aren't.
+    if (hasRefunds() && !offer.seasonLevel && offer.price > 0) recordPurchase(tracker, { offerId, lootResult: added.length ? added : loot, totalMtxPaid: total, spent, creatorPayout: payout });
     return;
   }
   // An Event Store offer (store/eventstore.js) sells as many as its limit, counted in the account's tracker.

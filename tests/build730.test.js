@@ -244,5 +244,5 @@ test("7.30's shop: Marshmello and the others on their days, Kitbash with Trash L
   assert.ok(all(offers(v720, "2019-02-01T12:00:00Z")).every(({ templateId }) => c720[templateId]));
   const history = JSON.parse(fs.readFileSync(new URL("../src/store/itemshop-season7.json", import.meta.url), "utf8")).days;
   const c730 = inBuild(v730, athenaCosmetics);
-  assert.equal(history.flatMap((day) => [...day.featured, ...day.daily]).filter(([id]) => !c720[id] && c730[id]).length, 28, "28 sales of 7.30's own");
+  assert.equal(history.flatMap((day) => [...day.featured, ...day.daily]).filter(([id]) => !c720[id] && c730[id]).length, 29, "28 sales of 7.30's own and the free Pigskin");
 });

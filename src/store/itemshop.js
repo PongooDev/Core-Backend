@@ -57,7 +57,11 @@ import { isNonShopCosmetic, isStockCosmetic, lockerCosmeticId, lockerCosmetics, 
 //
 // Every page of Seasons 2 to 11 was compared again with these histories (tools/itemshop's makeSeason): items the first reading
 // had missed are in now, among them those a page gives a wrong type (Globetrotter as a wrap, Chief Hopper as "Epic") or another
-// name (Lil' Whip; the Vines wrap, 9.40's Tendrils, wrap_095_weirdobjects).
+// name (Lil' Whip; the Vines wrap, 9.40's Tendrils, wrap_095_weirdobjects). Two were free for a few days, entries with the
+// price 0: Hot Marat (24 and 25 November 2018) and the Pigskin toy (3 February 2019). 🟡 A free item isn't listed as a
+// purchase that can be returned and can't be gifted. The Heartspan glider and the banners, free as gifts only, stay out:
+// how the catalog said so isn't known. So does Rust Bucket, free from 13 to 19 April 2018: 3.5.1 gives it at login
+// (events/makegood2018.js).
 //
 // 3.0 is Season 3, and has its own shop: Epic's of Season 3, day by day from its first day, 22 February 2018, to its
 // last, 30 April 2018 (itemshop-season3.json), replayed in a 68-day cycle from its own start, as Season 2's. Its items
@@ -528,11 +532,14 @@ const sellable = (templateId, cosmetic) => shopClasses.includes(cosmetic?.class)
 const customSellable = (templateId, cosmetic) => shopClasses.includes(cosmetic?.class) && Boolean(lockerCosmeticId(templateId))
   && !isStockCosmetic(templateId);
 
-// The classes with a recorded sale in some season's history: no day of them sold a spray, emoticon, toy or loading screen.
+// The classes with a recorded sale in some season's history: no day of them sold a spray, emoticon, toy (the Pigskin was free) or
+// loading screen.
 let soldClasses;
 const isSoldClass = (cosmeticClass) => {
   if (!soldClasses) {
-    const sold = new Set(soldCosmeticIds({}).history.map((id) => id.toLowerCase()));
+    const free = new Set(Object.values(seasonHistories).flatMap(({ days }) => days.flatMap((day) => [...day.featured, ...day.daily]))
+      .filter(([, price]) => price === 0).map(([id]) => id.toLowerCase()));
+    const sold = new Set(soldCosmeticIds({}).history.map((id) => id.toLowerCase()).filter((id) => !free.has(id)));
     soldClasses = new Set(dataBuilds.flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())))
       .filter(([id]) => sold.has(id.toLowerCase())).map(([, cosmetic]) => cosmetic.class));
   }
@@ -1195,7 +1202,8 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
     .filter(([templateId, , tile]) => sells(templateId, cosmetics[templateId]) && (custom || (entrySold(templateId, tile) && Number(currentBuild()) >= (tile?.firstBuild ?? 0))))
     .map(([templateId, price, tile]) => {
       const cosmetic = cosmetics[templateId];
-      const validPrice = Number(price) > 0 ? Number(price) : defaultPriceFor(cosmetic);
+      // 0 is a history day's free item; a custom shop's 0 is no price.
+      const validPrice = Number(price) > 0 || (price === 0 && !custom) ? Number(price) : defaultPriceFor(cosmetic);
       const bundle = dayBundles[tile?.bundle] ?? (bundleSold(templateId) ? shopBundles[templateId] : undefined);
       // The back bling a list page (28 January 2020 on) names right after its outfit came with it ({backBling}, tools/itemshop),
       // on every season's day (listedBackBlings), and so did what {with} names (Captain America's shield pickaxe).

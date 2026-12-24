@@ -236,10 +236,10 @@ export const giftingOn = (build = currentBuild(), settingsValue = settingsProvid
   itemGiftingOn(build, settingsValue, now) || battlePassGiftingOn(build, settingsValue, now);
 
 // A catalog offer that can be gifted: the item shop's cosmetics, for V-Bucks, the custom shop's bundles among them (Epic's and
-// the host's own, store/itemshop.js bundleOffer; Core-Backend #571); and the Battle Pass itself.
+// the host's own, store/itemshop.js bundleOffer; Core-Backend #571), not a day's free item; and the Battle Pass itself.
 // A bundle's giftInfo denies it on any of its items (giftInfoOf) and a receiver who has one is turned down (receiverRefusal),
 // so the receiver's price is the whole bundle's: that is what a gift of it costs (giftPriceOf).
-export const isGiftableOffer = (offer) => Boolean(offer?.athena) && !offer.seasonLevel && offer.currencyType === "MtxCurrency";
+export const isGiftableOffer = (offer) => Boolean(offer?.athena) && !offer.seasonLevel && offer.currencyType === "MtxCurrency" && offer.price > 0;
 // What one gift of the offer costs: its price; for a DynamicBundle the sum of every item's, the receiver owning none.
 const giftPriceOf = (offer) => offer.price;
 // The total a sender's client may quote for a gift of the offer to `count` friends. 12.41's PurchaseOfferAsGift (CL-12905909,

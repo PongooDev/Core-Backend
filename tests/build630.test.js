@@ -257,7 +257,7 @@ test("6.30's shop: Castor and Elmira, Maki Master, Tender Defender, Taro and Nar
   const c631 = inBuild("4573279", athenaCosmetics);
   assert.ok(history.every((day) => [...day.featured, ...day.daily].every(([id]) => c631[id])), "only 6.31's cosmetics");
   const own = [...new Set(history.flatMap((day) => [...day.featured, ...day.daily]).map(([id]) => id).filter((id) => !c622[id] && c630[id]))];
-  assert.equal(own.length, 16);
+  assert.equal(own.length, 17, "Hot Marat, free, among them");
   const days = (id) => history.filter((day) => [...day.featured, ...day.daily].some(([entry]) => entry === id)).map(({ date }) => date.slice(5));
   assert.deepEqual(days("AthenaCharacter:cid_269_athena_commando_m_wizard"), ["11-16", "11-17"]);
   assert.deepEqual(days("AthenaPickaxe:pickaxe_id_107_halloweentomato"), ["11-15"]);
