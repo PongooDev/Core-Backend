@@ -1,6 +1,6 @@
 import { blockbusterConversion } from "./blockbuster2018.js";
 import { candyConversion, canConvert, convertLeftover } from "./candyllamas.js";
-import { firecrackerConversion, goldConversion } from "./springgold.js";
+import { firecrackerConversion, goldConversion, grantSpringLlamas } from "./springgold.js";
 import { stormConversion, stormConversion2018, stormConversion2018Storm } from "./stormllamas.js";
 import { snowflakeConversion } from "./winter2017.js";
 
@@ -30,7 +30,7 @@ const holds = (profile, currency) => Object.values(profile.items)
 // Converts each ended event's tickets the account holds, if it never has. Returns the llamas granted.
 export function convertEventLeftovers(session) {
   const { profile } = session.profile("profile0");
-  const granted = [];
+  const granted = grantSpringLlamas(session);
   for (const conversion of conversions) {
     if (converted(profile, conversion) || !conversion.due()) continue;
     const options = conversion.options();

@@ -19,7 +19,7 @@ const holding = (profile, currency) => Object.entries(profile.items)
 // the event, you still get 1 free event Llama." So the first time an account loads on a build past Spring It On! whose data
 // has the Spring Llama (CardPack_Event_2018_Spring, store/catalog.js), its Firecracker Tickets become unopened Spring
 // Llamas, one a 1,000 and one more for what is left over (events/leftovers.js). Not while the admin panel runs the event
-// anyway. (3.5.1's "Granted all players two free Spring Llamas" is a grant of its own, not done here.)
+// anyway. The two free Spring Llamas of 3.5.1 are grantSpringLlamas below.
 export const firecrackersPerLlama = 1000;
 export const firecrackerConversion = {
   run: "Spring2018",
@@ -28,6 +28,25 @@ export const firecrackerConversion = {
     llamaName: "Spring Llama" }),
   convert: (session) => convertLeftover(session, { ...firecrackerConversion.options(), roundUp: true })
 };
+
+// 3.5.1's notes: "Granted all players two free Spring Llamas". Epic granted every account once; Core does when it first loads on 3.5.1
+// to 3.6 (🟡: up to 4.0's build), noted on profile0 (coreMigrations, never sent) as events/leftovers.js notes a conversion. Not
+// while the admin panel runs the event.
+const giftedLlamas = 2;
+const giftFirstBuild = 4000805;
+const giftMigration = "gift.SpringLlamas2018";
+export function grantSpringLlamas(session) {
+  const build = Number(currentBuild());
+  const tracker = session.profile("profile0");
+  const { profile } = tracker;
+  if (!(build >= giftFirstBuild && build < goldKeptBuild) || !firecrackerConversion.due() || !getItem(springLlama)) return [];
+  if ((profile.coreMigrations ?? []).includes(giftMigration)) return [];
+  profile.coreMigrations = [...(profile.coreMigrations ?? []), giftMigration];
+  // Saved with the profile even if this load changes nothing else (profiles/session.js commit).
+  tracker.noted = true;
+  log("Events", `${session.accountId} got 3.5.1's ${giftedLlamas} free Spring Llamas`);
+  return grantItem(session, springLlama, giftedLlamas, { packSource: "Store" });
+}
 
 // 4.0 (CL-4039451): "Gold no longer resets each season. Seasonal Gold has been renamed to Gold as a result." Accounts are
 // shared by every build, so an account that has loaded on 4.0 or later keeps its Gold from then on: Spring It On!'s start
