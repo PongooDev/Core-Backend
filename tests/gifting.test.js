@@ -574,3 +574,20 @@ test("#571: a custom shop's bundle is gifted whole, for its full price, to frien
     configureItemShop(null);
   }
 });
+
+test("the daily limit: 3 gifts to 11.21, 5 from 11.30, in the hotfix and the gift itself", () => {
+  const limitLine = (build) => giftingRuntimeOptions(build, {}).find((line) => line.startsWith("GiftLimitAmount="));
+  assert.deepEqual([v631, "10481509", "10708866", "14211474"].map(limitLine), ["GiftLimitAmount=3", "GiftLimitAmount=3", "GiftLimitAmount=5", "GiftLimitAmount=5"]);
+  for (const [build, limit] of [["10481509", 3], ["10708866", 5]]) {
+    world(({ sessionFor, befriend, gift, vbucks }) => {
+      const offer = shopOffer();
+      grant(sessionFor("sender"), "Currency:MtxPurchased", 20000);
+      const receivers = Array.from({ length: limit + 1 }, (_, index) => `friend${index}`);
+      for (const receiver of receivers) befriend("sender", receiver);
+      for (const receiver of receivers.slice(0, limit)) gift({ offerId: offer.offerId, receiverAccountIds: [receiver] });
+      const paid = vbucks("sender");
+      assert.match(refusal(() => gift({ offerId: offer.offerId, receiverAccountIds: [receivers[limit]] })).message, new RegExp(`${limit} gifts in 24 hours`));
+      assert.equal(vbucks("sender"), paid, "a refused gift charges nothing");
+    }, build);
+  }
+});

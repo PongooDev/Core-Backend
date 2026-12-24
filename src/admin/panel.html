@@ -8831,7 +8831,7 @@ Each starts active; quests the account already has are left as they are.`, {
             const res = await act(api("/admin/api/settings", { gifting: checked }), checked ? "Item gifting is on" : "Item gifting is off");
             if (res) showShop();
           })),
-        el("p", { class: "note", style: "margin:0 0 10px;", text: "From 6.31, as Epic opened it then, an item shop cosmetic can be bought for friends: the Gift button sends it in a gift wrap with a message, the giver pays its V-Bucks, and the friend finds it in their locker after a gift screen. A player can send 3 gifts in 24 hours, only to friends of the days below, not to someone who turned gifts off or already owns the item. A change shows once the game restarts." }),
+        el("p", { class: "note", style: "margin:0 0 10px;", text: "From 6.31, as Epic opened it then, an item shop cosmetic can be bought for friends: the Gift button sends it in a gift wrap with a message, the giver pays its V-Bucks, and the friend finds it in their locker after a gift screen. A player can send 3 gifts in 24 hours (5 from 11.30), only to friends of the days below, not to someone who turned gifts off or already owns the item. A change shows once the game restarts." }),
         el("label", { style: "display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted);" },
           el("span", { text: "Days of friendship before gifting" }), giftingDaysInput, saveGiftingDaysBtn),
         // Battle Pass gifting and Original dates (Core-Backend #386, store/gifting.js), both off by default.
