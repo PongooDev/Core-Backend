@@ -4,6 +4,8 @@ import { isDeepStrictEqual } from "node:util";
 import { inBuild } from "../src/builds/context.js";
 import { buildVersions } from "../src/builds/detect.js";
 import { isForeignTemplate } from "../src/gamedata/templates.js";
+import { hasRandomLoadoutFlag, hasSavedLoadouts } from "../src/profiles/cosmeticlocker.js";
+import { collectionsProfileBuild } from "../src/profiles/ids.js";
 import { isVentures } from "../src/world/ventures.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
@@ -11,7 +13,14 @@ import { login } from "./xmpp-client.js";
 
 // A player's evening on the newest build, played twice: by a new account and by one that comes from the build before it. The
 // requests and their order are those of 13.40's client (Battle Royale) and 13.00's (Save the World), read from logs of theirs.
-const [earlier, newest] = Object.keys(buildVersions).slice(-2);
+// EVENING_BUILD=<changelist> plays another build's, from Season X on, with those same requests.
+const builds = Object.keys(buildVersions);
+const newest = process.env.EVENING_BUILD ?? builds.at(-1);
+const earlier = builds[builds.indexOf(newest) - 1];
+// What a build has of the evening: 13.00's Quick Challenges beside its punch cards, the Fishing Collection, and Ventures.
+const hasQuickChallenges = (build) => Number.parseInt(buildVersions[build], 10) >= 13;
+const hasCollections = (build) => Number(build) >= collectionsProfileBuild;
+const profilesOf = (build, profileIds) => profileIds.filter((profileId) => profileId !== "collections" || hasCollections(build));
 
 // A game client: it keeps its profiles from the answers alone, as the game does, and notes in problems what a player would miss.
 function client(backend, problems, build, { accountId, token }, name) {
@@ -118,7 +127,7 @@ async function enterLobby(player) {
   await call("GET", `/presence/api/v1/Fortnite/${accountId}/subscriptions/nudged`);
   await call("GET", "/api/v1/Fortnite/get");
   player.catalog = (await call("GET", "/fortnite/api/storefront/v2/catalog")).body;
-  for (const profileId of ["common_public", "common_core", "collections"]) await command("QueryProfile", profileId);
+  for (const profileId of profilesOf(player.build, ["common_public", "common_core", "collections"])) await command("QueryProfile", profileId);
   await call("POST", `/fortnite/api/game/v2/chat/${accountId}/reserveGeneralChatRooms/Athena/pc`, {});
   for (const profileId of ["creative", "athena"]) await command("QueryProfile", profileId);
   await call("GET", `/api/v1/events/Fortnite/download/${accountId}?region=NAE&platform=Windows&teamAccountIds=${accountId}`);
@@ -208,9 +217,11 @@ async function shop(player, friend) {
 
 async function locker(player) {
   const { command, items, stats } = player;
-  const [lockerItem] = stats("athena").loadouts;
+  // Before 12.00 each slot is a stat of the profile, and from 12.21 a locker can be saved.
+  const [lockerItem] = stats("athena").loadouts ?? [];
   const slot = (category, pattern, slotIndex = 0) => {
     const item = items("athena", pattern).at(-1);
+    if (!lockerItem) return item && command("EquipBattleRoyaleCustomization", "athena", { slotName: category, itemToSlot: item.itemId, indexWithinSlot: slotIndex, variantUpdates: [] });
     return item && command("SetCosmeticLockerSlot", "athena", { lockerItem, category, itemToSlot: item.templateId, slotIndex, variantUpdates: [], optLockerUseCountOverride: -1 });
   };
   await command("MarkItemSeen", "athena", { itemIds: items("athena", /^athena/i).filter(({ attributes }) => attributes.item_seen === false).map(({ itemId }) => itemId) });
@@ -219,13 +230,15 @@ async function locker(player) {
   await slot("Glider", /^athenaglider:/i);
   await slot("Dance", /^athenadance:eid/i, 1);
   await slot("ItemWrap", /^athenaitemwrap:/i, -1);
-  await command("SetCosmeticLockerBanner", "athena", { lockerItem, bannerIconTemplateName: "StandardBanner2", bannerColorTemplateName: "DefaultColor3" });
+  if (lockerItem) await command("SetCosmeticLockerBanner", "athena", { lockerItem, bannerIconTemplateName: "StandardBanner2", bannerColorTemplateName: "DefaultColor3" });
+  else await command("SetBattleRoyaleBanner", "athena", { homebaseBannerIconId: "StandardBanner2", homebaseBannerColorId: "DefaultColor3" });
   await command("SetItemFavoriteStatusBatch", "athena", { itemIds: [items("athena", /^athenapickaxe:/i).at(-1).itemId], itemFavStatus: [true] });
+  if (!inBuild(player.build, hasSavedLoadouts)) return;
   await command("CopyCosmeticLoadout", "athena", { sourceIndex: 0, targetIndex: 1, optNewNameForTarget: "PRESET 1" });
   if (!stats("athena").loadouts[1]) return player.note("the loadout wasn't saved");
   await command("SetCosmeticLockerName", "athena", { lockerItem: stats("athena").loadouts[1], name: "Evening" });
   await command("CopyCosmeticLoadout", "athena", { sourceIndex: 1, targetIndex: 0, optNewNameForTarget: "" });
-  for (const random of [true, false]) await command("SetRandomCosmeticLoadoutFlag", "athena", { random });
+  if (inBuild(player.build, hasRandomLoadoutFlag)) for (const random of [true, false]) await command("SetRandomCosmeticLoadoutFlag", "athena", { random });
 }
 
 async function befriend(one, two) {
@@ -338,15 +351,15 @@ const activeQuests = (player, profileId, pattern = /^quest:/i) => player.items(p
 // A Victory Royale that levels the players up, catches a fish and finishes a Quick Challenge and a punch card.
 async function winDuos(players) {
   const evenings = players.map((player) => {
-    const quests = [/^quest:.*_repeatable_/i, /^quest:.*punchcard/i].map((pattern) => activeQuests(player, "athena", pattern)[0]);
-    assert.ok(quests.every(Boolean), `${player.version}: a Quick Challenge and a punch card are open`);
+    const quests = [/^quest:.*_repeatable_/i, /^quest:.*punchcard/i].flatMap((pattern) => activeQuests(player, "athena", pattern).slice(0, 1));
+    assert.ok(quests.length === 2 || !hasQuickChallenges(player.build), `${player.version}: a Quick Challenge and a punch card are open`);
     const { level, book_level: tier } = player.stats("athena");
     return { player, quests, level, tier };
   });
   await match(players, "playlist_defaultduo", async (server, matchId) => {
     for (const { player: { accountId, build }, quests } of evenings) {
-      for (const profileId of ["athena", "collections"]) await server.command(accountId, "QueryProfile", profileId);
-      await server.core(`/fortnite/api/game/v2/profile/${accountId}/dedicated_server/BulkUpdateCollections?profileId=collections&rvn=-1`, { build: Number(build), items: [
+      for (const profileId of profilesOf(build, ["athena", "collections"])) await server.command(accountId, "QueryProfile", profileId);
+      if (hasCollections(build)) await server.core(`/fortnite/api/game/v2/profile/${accountId}/dedicated_server/BulkUpdateCollections?profileId=collections&rvn=-1`, { build: Number(build), items: [
         { category: "CollectableFish:Flopper", variant: "Fish.Flopper.Orange", contextTags: ["Athena.Location.POI.LazyLake"], properties: { length: 41.2, weight: 3 }, seenState: "NewlyCollected", count: 1 }] });
       await server.command(accountId, "UpdateQuests", "athena", { advance: progressOf(quests) });
     }
@@ -361,14 +374,14 @@ async function winDuos(players) {
   });
   for (const { player, quests, level, tier } of evenings) {
     const { command, call, note, items, stats } = player;
-    for (const profileId of ["athena", "common_core", "collections"]) await command("QueryProfile", profileId);
+    for (const profileId of profilesOf(player.build, ["athena", "common_core", "collections"])) await command("QueryProfile", profileId);
     await command("ClientQuestLogin", "athena");
     for (const { itemId, templateId } of quests) {
       const quest = items("athena").find((item) => item.itemId === itemId);
       if (quest && quest.attributes.quest_state !== "Claimed") note(`${templateId} is ${quest.attributes.quest_state} after the match`);
     }
     if (!(stats("athena").level > level && stats("athena").book_level > tier)) note(`level ${level} to ${stats("athena").level}, tier ${tier} to ${stats("athena").book_level}`);
-    if (!items("collections").length) note("the catch isn't in the Fishing Collection");
+    if (hasCollections(player.build) && !items("collections").length) note("the catch isn't in the Fishing Collection");
     await openGiftBoxes(player);
     const won = (await call("GET", `/statsproxy/api/statsv2/account/${player.accountId}`)).body.stats;
     if (!Object.keys(won).some((name) => /placetop1.*defaultduo/i.test(name))) note("the win isn't in its stats");
@@ -462,7 +475,9 @@ async function saveTheWorld(player) {
   await levelHero(player);
   const { theaters } = player.world;
   await playMission(player, theaters.find(({ displayName }) => displayName.en === "Stonewood"), "theater0");
-  const claimed = await playMission(player, theaters.find(({ uniqueId }) => isVentures(uniqueId)), "theater2");
+  const ventures = theaters.find(({ uniqueId }) => isVentures(uniqueId));
+  if (!ventures) return;
+  const claimed = await playMission(player, ventures, "theater2");
   if (!claimed.some(({ type }) => type === "phoenixLevelUp")) player.note("no Venture level reached");
 }
 

@@ -272,7 +272,7 @@ const maxSavedLoadouts = 100;
 // leaveNullSlot} (the grid sends true, 0x...8181ACB0) and SetCosmeticLockerSlot's optLockerUseCountOverride: the last applied
 // loadout's use_count, for the locker, -1 for none (0x...7ECCF950).
 const firstRandomFlagBuild = 13777676;
-const hasRandomLoadoutFlag = () => Number(currentBuild()) >= firstRandomFlagBuild;
+export const hasRandomLoadoutFlag = () => Number(currentBuild()) >= firstRandomFlagBuild;
 
 const invalid = (message, vars = []) => {
   throw new McpError("errors.com.epicgames.fortnite.invalid_parameter", message, vars.map(String));
