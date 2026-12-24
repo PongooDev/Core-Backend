@@ -17,6 +17,7 @@ import { settleQuestLine } from "../../../profiles/questline.js";
 import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
 import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
 import { settleVentures } from "../../../profiles/ventures.js";
+import { giveMissedBackBlings } from "../../../store/refunds.js";
 import { eventFlagsNotification } from "./RequestEventFlags.js";
 
 // The client may send this several times a session and logs out after 5 failed retries, so it must always succeed.
@@ -42,11 +43,14 @@ import { eventFlagsNotification } from "./RequestEventFlags.js";
 // Recombobulator quest from Plankerton's SSD 2 with the RE-PERK! the defense now gives (#270), and 6.30's squad slots,
 // Transformation, Research and the quests it put ahead of where a player was.
 //
-// On athena (1.8's Battle Royale quest log), its daily challenges (profiles/athena.js), with the event flags all the
-// same in case that quest manager is the one asking.
+// On athena (1.8's Battle Royale quest log), its daily challenges (profiles/athena.js) and the back blings of outfits bought
+// without them (store/refunds.js giveMissedBackBlings), with the event flags all the same in case that quest manager is the
+// one asking.
 export function clientQuestLogin({ session, notifications, profileId }) {
-  if (profileId === "athena") athenaQuestLogin(session);
-  else {
+  if (profileId === "athena") {
+    athenaQuestLogin(session);
+    giveMissedBackBlings(session);
+  } else {
     startEventRuns(session);
     removeEndedEventQuests(session);
     convertEventLeftovers(session);

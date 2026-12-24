@@ -1,7 +1,11 @@
 import crypto from "node:crypto";
-import { currentBuild } from "../builds/context.js";
-import { returnCosmeticItem } from "../profiles/athena.js";
+import { currentBuild, inBuild } from "../builds/context.js";
+import { athenaCosmetics } from "../gamedata/athena.js";
+import { grantCosmetic, isLentCosmetic, returnCosmeticItem } from "../profiles/athena.js";
+import { heldTemplates, lootEntry } from "../profiles/items.js";
+import { noteShopPurchase, shopBuildOf } from "../profiles/origins.js";
 import { grant } from "../profiles/progress.js";
+import { bundledBackBlings } from "./itemshop.js";
 
 // 3.6's (CL-4019403) Self-Service Cosmetic Returns (Core-Backend #252): "Will allow you to return up to 3 cosmetic
 // purchases for V-Bucks (lifetime). Only eligible purchases made within the past 30 days are able to be returned."
@@ -164,4 +168,43 @@ export function refundPurchase(session, purchaseId, now = new Date(), { quickRet
   }
   tracker.setStat("mtx_purchase_history", { ...history, purchases, refundCredits: history.refundCredits - 1, refundsUsed: history.refundsUsed + 1 });
   return returned;
+}
+
+// Core's shop sold outfits without the back bling that came with them until it learned their pairs (store/itemshop.js
+// bundledBackBlings). Whoever bought (or was given as a gift) such an outfit gets the back bling at the next login: once per
+// outfit, noted in the athena profile's coreBackBlings [<outfit id, lower case>] (Core's, never sent), so one the panel takes
+// away stays away. A purchase is known by profiles/origins.js's note or, before that, by the purchase history; an outfit the
+// panel or a full locker gave is neither. One bought on a build whose data lacks the back bling (3.0's Wukong, Royale Flags is
+// 3.4's) came without it. The purchase then lists the back bling too, so its return takes both.
+export function giveMissedBackBlings(session) {
+  const athena = session.profile("athena");
+  const { profile } = athena;
+  const account = session.profile("profile0");
+  const idOf = (templateId) => String(templateId).toLowerCase();
+  const settled = new Set(profile.coreBackBlings ?? []);
+  const held = heldTemplates(profile);
+  const purchaseOf = (outfit) => purchaseHistoryOf(account.profile.stats.attributes).purchases.findLast((entry) => !isRefunded(entry)
+    && (entry.lootResult ?? []).some(({ itemType }) => idOf(itemType) === outfit));
+  for (const [outfitId, backBling] of Object.entries(bundledBackBlings)) {
+    const outfit = idOf(outfitId);
+    if (settled.has(outfit) || !athenaCosmetics()[backBling] || !held.has(outfit)) continue;
+    const build = shopBuildOf(profile, outfit);
+    const purchase = purchaseOf(outfit);
+    if (!build && !purchase) continue;
+    if (build && !inBuild(build, () => athenaCosmetics()[backBling])) continue;
+    // One the full locker lends becomes the player's own (grantCosmetic, which then returns nothing).
+    const lent = isLentCosmetic(profile, backBling);
+    const heldId = held.get(idOf(backBling));
+    if (!heldId || lent) {
+      const given = grantCosmetic(session, backBling) ?? (lent && heldId ? { profileId: "athena", itemId: heldId, templateId: backBling, quantity: 1 } : null);
+      if (given && build) noteShopPurchase(profile, [backBling], build);
+      if (given && purchase) {
+        const history = purchaseHistoryOf(account.profile.stats.attributes);
+        account.setStat("mtx_purchase_history", { ...history, purchases: history.purchases.map((entry) => (entry.purchaseId === purchase.purchaseId
+          ? { ...entry, lootResult: [...entry.lootResult, lootEntry(given)] } : entry)) });
+      }
+    }
+    profile.coreBackBlings = [...(profile.coreBackBlings ?? []), outfit];
+    athena.noted = true;
+  }
 }

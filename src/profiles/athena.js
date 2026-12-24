@@ -430,6 +430,8 @@ export function grantCosmetic(session, templateId, { force = false } = {}) {
 }
 
 export const ownsCosmetic = (session, templateId) => Boolean(findItem(session.profile("athena").profile, templateId));
+// Whether the player's copy is only lent: giveAllCosmetics' or the admin panel's full locker's, which goes when they do.
+export const isLentCosmetic = (profile, templateId) => [...blanket(profile), ...adminGranted(profile)].some((held) => sameId(held, templateId));
 
 // A slot holding an item that leaves the locker goes back to its default (the default glider and pickaxe, "" elsewhere:
 // slotDefaults).

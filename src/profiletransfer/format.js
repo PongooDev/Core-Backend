@@ -64,6 +64,7 @@ const isCodeItem = (templateId) => /^codetoken:|^consumableaccountitem:foundersf
 // Core's own notes in a profile (never sent to the game) and what each is. coreViews (the views' revisions) and
 // coreEndurancePaid (a match of the backend's) stay behind: tests/profile-transfer.test.js checks each name in src is in one list.
 export const coreFields = {
+  coreBackBlings: "array",
   coreBattlePassDaily: "object", coreBattlePassSpend: "object", coreBlanketCosmetics: "array", coreCareerFeats: "object",
   coreCollections: "object", coreCollectionSeason: "scalar",
   coreCleanedUpSchedules: "array", coreDailyPool: "scalar", coreDailyPools: "object", coreDances: "array", coreDungeonsDay: "scalar",
