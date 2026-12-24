@@ -37,7 +37,9 @@ export const seasonNewsImages = {
   12: { tile: launchTile("12BR_Launch_ModeTiles_Solo-1024x512-460d72f663f55867b48e312ff081f7ade9566985"),
     screen: cut("12BR_Launch_ModeTiles_Solo-910x512-3345169b7e2e1f14fa7cf99a249fd53b21ee3357") },
   13: { tile: launchTile("13BR_BPLaunch_In-Game_ModeTile_Solo-1024x512-595744b94ff3c61525537e64a8b217cefef45033"),
-    screen: cut("13BR_BPLaunch_In-Game_ModeTile_Solo-910x512-47c25e28742048e1d918d4e53d2f19994d94b441") }
+    screen: cut("13BR_BPLaunch_In-Game_ModeTile_Solo-910x512-47c25e28742048e1d918d4e53d2f19994d94b441") },
+  14: { tile: launchTile("14BR_Launch_ModeTiles_Solo-1024x512-b0b74cd6fcedbdc5953710b5d539739eb889fd00"),
+    screen: cut("14BR_Launch_ModeTiles_Solo-910x512-dbd0c16e0aa910d3a07d7b4b1f3ff7c585465837") }
 };
 
 // { tile, screen } as URLs on origin, "" for none.

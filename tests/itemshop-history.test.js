@@ -6,19 +6,22 @@ import { inBuild } from "../src/builds/context.js";
 import { battleRoyaleBuilds, versionOf } from "../src/builds/detect.js";
 import { athenaSeasonOf } from "../src/gamedata/athena.js";
 import { dataBuilds } from "../src/gamedata/read.js";
-import { hasSeasonHistory, itemShopOffers } from "../src/store/itemshop.js";
+import { hasSeasonHistory, itemShopOffers, seasonHistoryStart, seasonReplayDays } from "../src/store/itemshop.js";
 import { compare, daysOf, makeSeason, parseHtml, rawFile } from "../tools/itemshop/itemshop.mjs";
 import { seasons } from "../tools/itemshop/rules.mjs";
 
 // The seasons' item shop histories (src/store/itemshop*.json) and the tool that makes them (tools/itemshop).
 const seasonOf = (build) => athenaSeasonOf(build)?.seasonNumber ?? 1;
 const supported = [...new Set(battleRoyaleBuilds.map(seasonOf))].sort((a, b) => a - b);
+// Season 14's days are Season 13's (store/itemshop.js): it has no list of its own.
+const recorded = supported.filter((season) => season !== 14);
 const historyOf = (season) => JSON.parse(fs.readFileSync(new URL(`../src/store/itemshop${season === 1 ? "" : `-season${season}`}.json`, import.meta.url), "utf8")).days;
 const rawOf = (season) => JSON.parse(fs.readFileSync(rawFile(season), "utf8"));
 
 test("every supported build's season has its shop history, every day of it", () => {
   for (const build of battleRoyaleBuilds) assert.ok(hasSeasonHistory(seasonOf(build)), `${versionOf(build)}: no history for Season ${seasonOf(build)} (tools/itemshop)`);
-  for (const season of supported) {
+  assert.deepEqual([new Date(seasonHistoryStart(14)).toISOString().slice(0, 10), seasonReplayDays(14)], ["2020-08-27", 97]);
+  for (const season of recorded) {
     const dates = historyOf(season).map(({ date }) => date);
     assert.deepEqual(dates, daysOf(dates[0], dates.at(-1)), `Season ${season} has consecutive days`);
     if (seasons[season]) assert.deepEqual([dates[0], dates.at(-1)], [seasons[season].start, seasons[season].end], `Season ${season} is whole`);
@@ -27,7 +30,7 @@ test("every supported build's season has its shop history, every day of it", () 
 
 // Fails for a new build whose items weren't added: node tools/itemshop/itemshop.mjs make <season> <changelist>.
 test("the tool makes the seasons from 11 on from their raw lists and the newest build's data, as they are served", () => {
-  for (const season of supported.filter((number) => number >= 11)) {
+  for (const season of recorded.filter((number) => number >= 11)) {
     const newest = dataBuilds.filter((build) => seasonOf(build) === season).at(-1);
     const { days } = makeSeason(rawOf(season), newest);
     assert.deepEqual(days, historyOf(season), `Season ${season} on CL-${newest}`);

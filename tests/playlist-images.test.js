@@ -428,7 +428,10 @@ const tileFrom1320Of = (name, build) => (Number(build) >= 13777676 && ["Playlist
 const tileFrom1330Of = (name, build) => (Number(build) >= 13884634 && name === "Playlist_RespawnPB_Duos" ? epicPlaylistImageOf(name, build) : undefined);
 // 13.40: Knockout: Shuffle and Air Raid, with Knockout's tile, and Tank Battle's Solo and Duos, with its Squads'.
 const tileFrom1340Of = (name, build) => (Number(build) >= 14113327 && /^Playlist_(Mira|Antares|Tank)_/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
-const expectedTile = (name, build) => tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
+// 14.00: Season 14's launch tiles.
+const tileFrom1400Of = (name, build) => (Number(build) >= 14211474 && ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad", "Playlist_Trios"].includes(name)
+  ? epicPlaylistImageOf(name, build) : undefined);
+const expectedTile = (name, build) => tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)

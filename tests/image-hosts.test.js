@@ -456,7 +456,7 @@ test("13.40's car radio through the backend: each station's blurl, master and va
     assert.equal(await playlist("BXrDueZkosvNvxtx"), `${cdnUrl}/BXrDueZkosvNvxtx/master.mpd`, "Beat Box has no older stream");
     for (const stage of ["fTpbbVJbTHfGrFnH", "zVEuFPigBeWeAVTu"]) assert.equal(await plays(stage), `${cdnUrl}/${stage}/master.m3u8`);
     // A request that does name its build has that one's answer.
-    assert.equal(await playlist("DGeVaWdcXtfpbAaP", agentOf("14.00", "14211474")), `${cdnUrl}/DGeVaWdcXtfpbAaP/master.mpd`);
+    assert.equal(await playlist("DGeVaWdcXtfpbAaP", agentOf("12.00", "11556442")), `${cdnUrl}/DGeVaWdcXtfpbAaP/master.mpd`);
 
     await switchTo(false);
     assert.equal(await playlist("GEviYjIhzVVzJufW"), `${cdnUrl}/GEviYjIhzVVzJufW/master.mpd`);

@@ -638,6 +638,17 @@ const epicPlaylistImagesFrom1340 = {
   Playlist_Tank_Solo: tankBattleTile,
   Playlist_Tank_Duos: tankBattleTile
 };
+// Chapter 2 Season 4's page (14.00, CL-14211474): a copy of Epic's pages/fortnite-game from the season, in a public repository, gives the
+// default modes and Trios Season 14's launch tiles (14br-launch-modetiles-solo, -duos, -squad and -trios). Fetched from Epic's CDN
+// (cdn2.unrealengine.com) 2026-12-24: 200, image/jpeg, 1024x512, 46,185, 64,372, 72,329 and 57,476 bytes, each kept under its SHA-1.
+const playlistImages1400Build = 14211474;
+const season14LaunchTile = (mode, hash) => `${tiles}/14BR_Launch_ModeTiles_${mode}-1024x512-${hash}.jpg`;
+const epicPlaylistImagesFrom1400 = {
+  Playlist_DefaultSolo: season14LaunchTile("Solo", "b0b74cd6fcedbdc5953710b5d539739eb889fd00"),
+  Playlist_DefaultDuo: season14LaunchTile("Duos", "9688562ddba9e945664d550d900db056442e015c"),
+  Playlist_DefaultSquad: season14LaunchTile("Squad", "9cfc1972cbb39b37619024cb48a9a7d807a0338f"),
+  Playlist_Trios: season14LaunchTile("Trios", "b9ce6f8e7493074c148d9df2cda134a6a176afe0")
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -645,7 +656,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1340Build ? epicPlaylistImagesFrom1340[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1400Build ? epicPlaylistImagesFrom1400[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1340Build ? epicPlaylistImagesFrom1340[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1330Build ? epicPlaylistImagesFrom1330[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1320Build ? epicPlaylistImagesFrom1320[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1300Build ? epicPlaylistImagesFrom1300[playlistName] : undefined)
