@@ -328,7 +328,7 @@ export const battleRoyaleBuilds = Object.keys(buildVersions).filter((changelist)
 // 13.00's. Its data is gamedata/14211474; its install (the extractor takes "4.26.0-14211474+++Fortnite+Release-14.00") ships no
 // Build.version either; its keyed pakchunk1000 to 1008 are all in the keychain.
 // 14.10 (++Fortnite+Release-14.10, CL-14312695, Update v14.10, 10 September 2020: Stark Industries, the Quinjets, Marvel Knockout)
-// keeps the season. Its data is 14.00's (gamedata/read.js) until its own is extracted.
+// keeps the season. Its data is gamedata/14312695.
 export const battleRoyaleSeasons = [
   { season: 1, firstVersion: "1.8", lastVersion: "1.10" },
   { season: 2, firstVersion: "1.11", lastVersion: "2.5" },

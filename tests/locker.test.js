@@ -284,6 +284,8 @@ test("the admin panel gives the full locker and takes back only what it gave", a
       ...inBuild("14113327", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("13884634", athenaCosmetics)[id] && !inBuild("14113327", athenaCosmetics)[id].neverPersisted),
       // 14.00's ninety-eight (Chapter 2 Season 4's Battle Pass, Silver Surfer, the Dread set...), without its ten never persisted.
       ...inBuild("14211474", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("14113327", athenaCosmetics)[id] && !inBuild("14211474", athenaCosmetics)[id].neverPersisted),
+      // 14.10's fifty-one (the Boundless set, Corrupted Legends, Last Forever...), without its three never persisted.
+      ...inBuild("14312695", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("14211474", athenaCosmetics)[id] && !inBuild("14312695", athenaCosmetics)[id].neverPersisted),
       // 13.00's (Chapter 2 Season 3's Battle Pass and shop sets).
       ...inBuild("13649278", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("13498980", athenaCosmetics)[id] && !inBuild("13649278", athenaCosmetics)[id].neverPersisted),
       // 1.11's Winter Bus (back in 7.10's data), 3.5.2's Smooth Ride and 3.6's Ride the Lightning.
@@ -404,14 +406,15 @@ test("what giveAllCosmetics gave stays once the panel gives the full locker", ()
   // and 12.60's sixteen (Renegade Shadow's and Loserfruit's sets...; no new banner), and 12.61's seven (Cyclo, Agent Jonesy, the Toosie Slide...;
   // EID_GunspinnerTeacup gone from its data but still earlier builds'; no new banner), and 13.00's hundred and thirty-one (Chapter 2
   // Season 3's Battle Pass and shop sets) and its eight banners, and 13.20's sixty-three (Captain America, the Chomps set...; OtherBanner28, gone from its data, still earlier builds'), and 13.30's forty-four (Galaxy Scout, Dummy, Unpeely...; no new banner), and
-  // 13.40's fifty-three (Derby Dynamo, Axo, Bryne...) and its banner (BRS13_Yonezu), and 14.00's ninety-eight (Season 14's Battle Pass...) and its nine banners (BRS14_HighTower...).
-  assert.deepEqual(grantFullLocker(session), { cosmetics: 3178, banners: inBuild("14211474", bannerIds).length + 1 - held });
+  // 13.40's fifty-three (Derby Dynamo, Axo, Bryne...) and its banner (BRS13_Yonezu), and 14.00's ninety-eight (Season 14's Battle Pass...) and its nine banners (BRS14_HighTower...),
+  // and 14.10's fifty-one (the Boundless set...) and its banner (BRS14_PSPlusPack11).
+  assert.deepEqual(grantFullLocker(session), { cosmetics: 3229, banners: inBuild("14312695", bannerIds).length + 1 - held });
   session.commit();
   for (const profileId of ["athena", "profile0"]) createProfileStore(dataDir).save(session.profile(profileId).profile);
 
   session = locker({});
-  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 3178);
-  assert.equal(removeFullLocker(session).cosmetics, total + 3178 - 6);
+  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 3229);
+  assert.equal(removeFullLocker(session).cosmetics, total + 3229 - 6);
 })));
 
 // Core-Backend #161: the full locker gave Cert's EID_GunShow, a consumable emote no one was given, which 1.11's emote

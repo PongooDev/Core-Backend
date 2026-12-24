@@ -1,8 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { inBuild } from "../src/builds/context.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { hasLtm, ltmOn, ltmTeamsOn, ltms, ownPlaylistTeams, playlistNameOfId, sharedIdLtmOf } from "../src/events/ltms.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
+import { sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { configureEvents } from "../src/events/events.js";
+import { athenaChallengeBundles, getAthenaQuest } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { challengeWeekCount, configureChallenges } from "../src/profiles/challenges.js";
+import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
@@ -68,4 +81,42 @@ test("14.10 keeps the Loot Sharks' row and names the Marvel landmarks, placehold
   assert.deepEqual(livingWorldRows(v1410), livingWorldRows(v1400));
   assert.equal(textHotfixSection(v1410), textHotfixSection(v1400));
   for (const name of ["Trask Transport Truck", "Ant Manor", "Panther's Prowl", "The Collection"]) assert.ok(textHotfixSection(v1410).includes(name), name);
+});
+
+const withPlayer = (name, run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1410-"));
+  configureEvents({ mode: "auto", seasonStarts: { 14: "2020-08-27" }, datedFlags: sanitizeDatedFlags({}) });
+  try {
+    inBuild(v1410, () => {
+      const session = openSession(createProfileStore(dir), name);
+      switchSeason(session);
+      run(session, session.profile("athena").profile);
+    });
+  } finally {
+    configureEvents(null);
+    configureChallenges(undefined);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+const held = (profile) => new Set(Object.values(profile.items).map(({ templateId }) => templateId.toLowerCase()));
+
+test("14.10 plays Season 14 from its own data, with Weeks 3 to 5 and Wolverine's third and fourth finished", () => {
+  assert.deepEqual([v1400, v1410].map((build) => dataBuild(build)), [v1400, v1410]);
+  assert.deepEqual([v1400, v1410].map((build) => inBuild(build, challengeWeekCount)), [2, 5]);
+  withPlayer("weeks1410", (session, profile) => {
+    configureChallenges(() => ({ challengesAllUnlocked: true }));
+    buyBattlePass(session, seasonRewardFunctions()); // Wolverine's come with it.
+    athenaQuestLogin(session);
+    const items = held(profile);
+    for (const id of ["missionbundle_s14_week_03", "missionbundle_s14_week_05", "questbundle_s14_wasabi_03", "questbundle_s14_wasabi_04"]) assert.ok(items.has(`challengebundle:${id}`), id);
+    for (const id of ["missionbundle_s14_week_06", "questbundle_s14_wasabi_05", "questbundle_s14_wasabi_06"]) assert.ok(!items.has(`challengebundle:${id}`), id);
+  });
+});
+
+test("14.10 adds eight punch cards and thirteen feats", () => {
+  const [before, now] = [v1400, v1410].map((build) => inBuild(build, () => ({ bundles: Object.keys(athenaChallengeBundles()),
+    feats: ["athenarank_match_hightowerltm", "kill_hightowertapas_hammer_strike", "use_plum_kineticabsorption"].filter((id) => getAthenaQuest(`quest_s14_feat_${id}`)) })));
+  assert.deepEqual(now.bundles.filter((id) => /_punchcard_/.test(id) && !before.bundles.includes(id)).map((id) => id.replace("questbundle_s14_punchcard_", "")).sort(),
+    ["damage_hightowerhoneydew", "damage_hightowerplum", "damage_hightowertapas", "damage_hightowertomato", "damage_hightowerwasabi", "elim_hardy", "hit_hightowersquash", "hit_hightowervertigo"]);
+  assert.deepEqual([before.feats.length, now.feats.length], [0, 3]);
 });
