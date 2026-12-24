@@ -1,6 +1,7 @@
 import { activeEventFlags } from "../../../events/events.js";
 import { eventQuests } from "../../../events/fortnitemares.js";
 import { settleFounderHeroes2018 } from "../../../events/fortnitemares2018.js";
+import { fortnitemares2020EventQuests } from "../../../events/fortnitemares2020.js";
 import { convertEventLeftovers } from "../../../events/leftovers.js";
 import { eventQuestsToRestore, removeEndedEventQuests, startEventRuns } from "../../../events/quests.js";
 import { refreshHitTheRoadDaily } from "../../../events/hittheroad.js";
@@ -64,6 +65,8 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     settleQuestLine(session);
     // 13.30's Ventures: a season's start and its first quests (profiles/ventures.js), once the settled quest line has its unlock.
     settleVentures(session, grant);
+    // 14.10's Fortnitemares, played in the season's zone (events/fortnitemares2020.js).
+    for (const questId of fortnitemares2020EventQuests(session.profile("profile0").profile)) grant(session, `Quest:${questId}`, 1);
     // 6.20's Fortnitemares: a founder's two heroes (events/fortnitemares2018.js).
     settleFounderHeroes2018(session, grant);
     refreshDailyQuests(session);

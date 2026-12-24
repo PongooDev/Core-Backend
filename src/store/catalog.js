@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, fortnitemares2020, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { hordeBash, scavengerLlama, scavengerLlamaPrice, scavengerTickets } from "../events/hordebash.js";
@@ -176,12 +176,12 @@ const eventOffers = [
   { offerId: "core_event_scavenger_llama", templateId: scavengerLlama, title: "Scavenger Choice Llama",
     currencyType: "GameItem", currencySubType: scavengerTickets, price: scavengerLlamaPrice, always: true, event: hordeBash },
   { offerId: "core_event_fortnitemares_llama", templateId: "CardPack:cardpack_event_2017_halloween", title: "Fortnitemares Llama",
-    currencyType: "GameItem", currencySubType: candy, price: 500, always: true, event: fortnitemares },
+    currencyType: "GameItem", currencySubType: candy, price: 500, always: true, event: fortnitemares, unless: fortnitemares2020 },
   // 6.20's Fortnitemares (events/events.js) sells its own llama, CardPack_Event_2018_Halloween ("Guarantees at least one
   // Epic or better limited time Fortnitemares Weapon or Hero plus at least one Fortnitemares Survivor!"), in 2017's place:
   // the Fortnite Wiki's Fortnitemares Llama, "can be purchased for 500 Candy".
   { offerId: "core_event_fortnitemares2018_llama", templateId: "CardPack:cardpack_event_2018_halloween", title: "Fortnitemares Llama",
-    currencyType: "GameItem", currencySubType: candy, price: 500, always: true, event: fortnitemares, replaces: "core_event_fortnitemares_llama" },
+    currencyType: "GameItem", currencySubType: candy, price: 500, always: true, event: fortnitemares, unless: fortnitemares2020, replaces: "core_event_fortnitemares_llama" },
   { offerId: "core_event_vindertech_llama", templateId: "CardPack:cardpack_event_vindertech", title: "Vindertech Llama",
     currencyType: "GameItem", currencySubType: stormTickets, price: 1000, always: true, event: mutantStorms },
   { offerId: "core_event_winter_llama", templateId: holidayLlama, title: "Holiday Survival Llama",
@@ -256,14 +256,15 @@ const eventOffers = [
   // 12.30's Pirate Llama (events/dungeons.js), for Adventure Tickets while the Dungeons run.
   { offerId: "core_event_pirate2020_llama", templateId: persistentPirateLlama, title: "Pirate Llama", currencyType: "GameItem",
     currencySubType: adventureTickets, price: persistentPirateLlamaPrice, always: true, event: dungeons2020, fromBuild: persistentPirateLlamaBuild },
-  // 14.00's Fortnitemares Llama (events/dungeons.js), for the Dungeons' Candy.
+  // 14.00's Fortnitemares Llama (events/dungeons.js), for the Dungeons' Candy. From 14.10 Fortnitemares itself runs (events/fortnitemares2020.js),
+  // without the earlier years' llamas (unless).
   { offerId: "core_event_fortnitemares2020_llama", templateId: persistentFortnitemaresLlama, title: "Fortnitemares Llama", currencyType: "GameItem",
     currencySubType: candy, price: persistentFortnitemaresLlamaPrice, always: true, event: dungeonsAutumn2020 }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,
 // but not one a later llama of the same event on sale replaces. One with a day (Season 11's) waits for it on the season's replay.
-const onSaleAlone = (offer) => !offer.event || (!(Number(currentBuild()) < (offer.fromBuild ?? 0)) && !(Number(currentBuild()) >= offer.beforeBuild)
+const onSaleAlone = (offer) => !offer.event || (!(offer.unless && isEventActive(offer.unless)) && !(Number(currentBuild()) < (offer.fromBuild ?? 0)) && !(Number(currentBuild()) >= offer.beforeBuild)
   && (!offer.from || onSeason11Replay(offer.from)) && [offer.event].flat().some((event) => isEventActive(event)) && Boolean(getCardPack(offer.templateId)));
 const onSale = (offer) => onSaleAlone(offer) && !eventOffers.some((other) => other.replaces === offer.offerId && onSaleAlone(other));
 

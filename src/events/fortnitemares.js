@@ -1,6 +1,6 @@
 import { pageId, specialBookPages } from "../collectionbook/pages.js";
 import { getQuest } from "../gamedata/quests.js";
-import { fortnitemares, fortnitemaresPhase2, hexsylvania2019, isEventActive } from "./events.js";
+import { fortnitemares, fortnitemares2020, fortnitemaresPhase2, hexsylvania2019, isEventActive } from "./events.js";
 import { mutantStorms2018EventQuests, mutantStormsEventQuests } from "./mutantstorms.js";
 import { springBookPages, springEventQuests } from "./spring2018.js";
 import { blockbusterEventQuests } from "./blockbuster2018.js";
@@ -73,7 +73,8 @@ export const candy = "AccountResource:eventcurrency_candy";
 // events/birthday2020.js; and 1.7.2's Horde Bash's, events/hordebash.js).
 export function eventQuests() {
   const fortnitemaresParts = [...fortnitemaresQuests, ...(isEventActive(fortnitemaresPhase2) ? fortnitemaresPart2Quests : [])];
-  return [...(isEventActive(fortnitemares) ? fortnitemaresParts.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
+  // 2020's starts with the Ventures (events/fortnitemares2020.js).
+  return [...(isEventActive(fortnitemares) && !isEventActive(fortnitemares2020) ? fortnitemaresParts.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
     ...winterEventQuests(), ...mutantStorms2018EventQuests(), ...springEventQuests(), ...stormEventQuests(),
     ...blockbusterEventQuests(), ...roadTripEventQuests(), ...birthdayEventQuests(), ...cramSessionEventQuests(), ...frostniteEventQuests(),
     ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests(),

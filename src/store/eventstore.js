@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
-import { outWithBuild } from "../builds/detect.js";
+import { outWithBuild, releasedOn } from "../builds/detect.js";
 import { blockbuster2018, cramSession2018, fortnitemares2018, frostnite2018, hitTheRoad, isEventActive, lobbySeason11, lobbySeason12, lobbySeason13, mutantStorms2018, roadTrip2018,
   spring2018, spring2019, spring2019Phase2, storm2018, talesOfBeyond, winter2017 } from "../events/events.js";
 import { cramSession2018End, cramSessionEventItems } from "../events/cramsession2018.js";
@@ -943,11 +943,11 @@ export const season12EventItems = [
   s12Item("Hero:hid_commando_015_f_v1_blockbuster_sr_t01", 2800, "2020-06-06T00:00:00.000Z", null, 13498980),
   s12Item("Schematic:sid_launcher_flintlock_sr_ore_t01", 1680, "2020-06-13T00:00:00.000Z", null, 13498980)];
 // A season's items on sale at its replay's moment (from Season 12 on).
-const datedItems = (items, season, now) => {
-  const moment = seasonMoment(now, null, season).getTime();
-  return items.filter(({ templateId, from, until, fromBuild }) => moment >= Date.parse(from) && !(until && moment >= Date.parse(until))
+const datedItems = (items, season, now, earliest = 0) => {
+  const moment = Math.max(seasonMoment(now, null, season).getTime(), earliest);
+  return items.filter(({ templateId, from, until, fromBuild, withBuild }) => (moment >= Date.parse(from) || Number(currentBuild()) >= withBuild) && !(until && moment >= Date.parse(until))
     && !(Number(currentBuild()) < fromBuild)
-    && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, until, fromBuild, ...item }) => item);
+    && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, until, fromBuild, withBuild, ...item }) => item);
 };
 const season12Items = (now) => datedItems(season12EventItems, 12, now);
 export const season12StoreEnd = "2020-06-17T00:00:00.000Z";
@@ -993,14 +993,16 @@ const season13Now = () => storeEventNow() === lobbySeason13;
 // 8 PM ET: Hot Mix from August 28 to September 4 (8.18 report), Ragnarok from September 4, Plague Doctor Igor from September 11 and Black
 // Blade from September 18 (9.3 report). Prices and limits are Season 13's by kind (🟡). Its trackers are Season14.* (Core's name; its paks
 // have no lobby flag of the season), its countdown the season's end, 2 December 2020 00:00 UTC (its replay's 97 days).
+// The replay starts on 27 August whichever of the season's builds is served first, so a build's own release day is the earliest it stands at here
+// (14.10, CL-14312695: the summer's items are gone and Ragnarok is there), and 🟡 14.10, the build Igor came back on two days later, has him at once.
 const season14StoreBuild = 14211474;
 const season14Store = "Season14";
 export const season14EventItems = [...season13EventItems,
   s13Item("Schematic:sid_pistol_boombox_sr_ore_t01", 1680, "2020-08-29T00:00:00.000Z", "2020-09-05T00:00:00.000Z"),
   s13Item("Hero:hid_outlander_myth02_sr_t01", 3200, "2020-09-05T00:00:00.000Z"),
-  s13Item("Hero:hid_ninja_018_sr_t01", 2800, "2020-09-12T00:00:00.000Z"),
+  { ...s13Item("Hero:hid_ninja_018_sr_t01", 2800, "2020-09-12T00:00:00.000Z"), withBuild: 14312695 },
   s13Item("Schematic:sid_edged_sword_blackmetal_sr_ore_t01", 1680, "2020-09-19T00:00:00.000Z")];
-const season14Items = (now) => datedItems(season14EventItems, 14, now);
+const season14Items = (now) => datedItems(season14EventItems, 14, now, releasedOn(currentBuild()) ?? 0);
 export const season14StoreEnd = "2020-12-02T00:00:00.000Z";
 const season14Now = () => storeEventNow() === season14Store;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.

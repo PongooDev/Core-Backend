@@ -2,7 +2,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
 import { startingQuests } from "../gamedata/quests.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
-import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, cramSession2020, eventRunOf, eventRuns, fortnitemares, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
+import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, cramSession2020, eventRunOf, eventRuns, fortnitemares, fortnitemares2020, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
 import { blockbusterPartQuests, blockbusterQuests, perkQuests2018 } from "./blockbuster2018.js";
 import { cramSession2020Quests, cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
@@ -56,10 +56,10 @@ import { winterQuests } from "./winter2017.js";
 // Door to Darkness its LTE_Season11E line (events/doortodarkness.js); 11.10's Wolfy Business, Bladey Acres and Match Maker
 // their LTE_Season11B to D lines and the Storm King his daily quest (events/hexsylvania2019.js); 11.20's
 // Dungeons their LTE_Starlight line (events/dungeons.js). 12.40's Blockbuster (blockbuster2020) is 4.0's line again, its runs
-// both events' (runs: startEventRuns). 1.7.2's Horde Bash (events/hordebash.js) the ScavengerQuest and HordeQuest ones, the latter 5.0's
+// both events' (runs: startEventRuns), as 14.10's Fortnitemares (fortnitemares2020) is 2017's and 2018's. 1.7.2's Horde Bash (events/hordebash.js) the ScavengerQuest and HordeQuest ones, the latter 5.0's
 // Road Trip's too (startHordeRuns).
 // A function: roadtrip2018.js reads Season 5's replay clock (store/itemshop.js), whose imports come back here.
-const questLines = () => [{ flag: fortnitemares, starting: [...fortnitemaresQuests, ...fortnitemaresPart2Quests] }, { flag: mutantStorms, starting: mutantStormsQuests },
+const questLines = () => [{ flag: fortnitemares, starting: [...fortnitemaresQuests, ...fortnitemaresPart2Quests], runs: [fortnitemares, fortnitemares2020] }, { flag: mutantStorms, starting: mutantStormsQuests },
   { flag: winter2017, starting: winterQuests }, { flag: mutantStorms2018, starting: mutantStorms2018Quests },
   { flag: spring2018, starting: [...springQuests, ...luckOfTheStormQuests] }, { flag: storm2018, starting: intoTheStormQuests },
   { flag: blockbuster2018, starting: [...blockbusterQuests, ...blockbusterPartQuests.map(({ questId }) => questId), ...perkQuests2018] },

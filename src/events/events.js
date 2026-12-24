@@ -995,6 +995,8 @@ export const lobbySeason6Halloween = "EventFlag.LobbySeason6Halloween";
 export const halloweenBattleBus = "EventFlag.HalloweenBattleBus";
 export const fortnitemaresPhase1 = "EventFlag.FortnitemaresPhase1";
 export const fortnitemaresPhase2 = "EventFlag.FortnitemaresPhase2";
+// 14.10's Save the World Fortnitemares (events/fortnitemares2020.js): the same three flags, on the quest map's Fortnitemares pages.
+export const fortnitemares2020 = "Fortnitemares2020";
 // 6.20's and 6.21's island scripting's calendar names (above): the Leaky Lake's state (POI0, the Cube Monsters' days; POI1,
 // after the Butterfly) and the Cube's cracks; 6.21's Lil' Kev challenges and Fortnitemares' Part 4 flag.
 export const islandPoi = (state) => `POI${state}`;
@@ -1404,7 +1406,9 @@ const events = [
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1400 })),
   { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1410 },
   { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1400 },
+  // 14.10 came out as the season changed, and Hit the Road's last week ended (events/ventures.js, events/fortnitemares2020.js).
   { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1410 },
+  ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1410 })),
   // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
   { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.
