@@ -71,7 +71,7 @@ test("12.40's lobby flags: the season lobbies and DPY01 carry on; Save the World
     for (const flag of [blockbuster2018Phase1, blockbuster2018Callout, lobbyStwBlockbuster]) assert.ok(!old.includes(flag), `12.30 has no ${flag}`);
   });
   assert.deepEqual(eventCard("deadpoolYacht1230").ranges, [[12493283, 13498980]]);
-  assert.deepEqual(eventCard("blockbuster2020").ranges, [[12837456, 13498980]]);
+  assert.deepEqual(eventCard("blockbuster2020").ranges, [[12837456, 13649278]]);
 });
 
 test("12.40's Blockbuster grants 4.0's starting quests, but not 2018's tickets, llama or Event Store", () => {
@@ -153,5 +153,5 @@ test("12.40 keeps 12.30's Dungeons and the Pirate Llama for Adventure Tickets", 
     const llama = findOffer("core_event_pirate2020_llama");
     assert.deepEqual([llama?.price, llama?.currencySubType], [500, "AccountResource:eventcurrency_adventure"]);
   }));
-  assert.deepEqual(eventCard("dungeons2020").ranges.at(-1)[1], 13498980);
+  assert.deepEqual(eventCard("dungeons2020").ranges.at(-1)[1], 13649278, "to 13.00: Epic extended them to 30 June 2020");
 });

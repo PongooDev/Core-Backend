@@ -520,7 +520,7 @@ export const eventCards = [
     about: "Deadpool takes over the item shop: its backdrop becomes his, and the first time a player opens the shop he knocks on the screen and drops the item cards in on a rope. The game plays the animation once per player (a setting saved on the player's PC); after that the shop keeps his backdrop. The lobby keeps the season's. Turn it on or off and the game picks it up at its next content refresh. 🟡 Epic's days for it aren't recorded, so it is off unless turned on here.",
     flags: ["dynamicbackgrounds: vault stage FullDonut"] },
   // 12.30's Dungeons (events/dungeons.js).
-  { id: "dungeons2020", kind: "build", seasons: [12], name: "Dungeons (Save the World, 12.30 – 12.61)", builds: "12.30 – 12.61", ranges: [[12493283, 13498980]],
+  { id: "dungeons2020", kind: "build", seasons: [12, 13], name: "Dungeons (Save the World, 12.30 – 13.00)", builds: "12.30 – 13.00", ranges: [[12493283, 13649278]],
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater. 🟡 On all of 12.40 too: no source found says they left when Blockbuster came back.",
     flags: ["EventFlag.Starlight (from 3 April 2020, 00:00 UTC)"] },
   // 14.00's Dungeons (events/dungeons.js dungeonsAutumn2020).
@@ -528,7 +528,7 @@ export const eventCards = [
     about: "The Dungeons return on 4 September 2020, 8 PM ET, of Chapter 2 Season 4's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Candy and Gold, and the Fortnitemares Llama in the store for 500 Candy. 🟡 On to the season's end; the melee and timed runs aren't in Core's theater.",
     flags: ["EventFlag.Starlight (from 5 September 2020, 00:00 UTC)"] },
   // 12.40's Blockbuster (events/events.js blockbuster2020).
-  { id: "blockbuster2020", kind: "build", seasons: [12], name: "Blockbuster returns (Save the World)", builds: "12.40 – 12.61", ranges: [[12837456, 13498980]],
+  { id: "blockbuster2020", kind: "build", seasons: [12, 13], name: "Blockbuster returns (Save the World)", builds: "12.40 – 13.00", ranges: [[12837456, 13649278]],
     about: "Update v12.40 brings back the Blockbuster quest line: all four parts on the quest map at once, from the comet to Ray's rescue, paying Adventure Tickets and Gold, with the Mythic Soldier Carbide (The Suit landmark) and the Mythic Ninja The Cloaked Star (the rescue) as its heroes, and Blockbuster's Save the World lobby. The quest line starts over once for an account that played 2018's. 2018's Blockbuster Tickets, llama and Mini-Boss alerts don't come back. 🟡 Epic's unlock days for the later parts aren't recorded.",
     flags: ["EventFlag.Blockbuster2018", "EventFlag.Blockbuster2018Phase1", "EventFlag.Blockbuster2018Phase2", "EventFlag.Blockbuster2018Phase3", "EventFlag.Blockbuster2018Phase4", "EventFlag.LobbyStW.Blockbuster"] },
   // 11.40's Misfit Toys (events/misfittoys.js), kept by 11.50.

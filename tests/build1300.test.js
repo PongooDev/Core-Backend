@@ -12,8 +12,9 @@ import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule } from "../src/events/datedflags.js";
-import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, dungeonsFlag, lobbySeason11, lobbySeason12,
+import { activeEventFlags, blockbuster2018Phase1, blockbuster2020, configureEvents, deadpoolYachtCalendarEvent, dungeonsFlag, lobbySeason11, lobbySeason12,
   lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent, season12 } from "../src/events/events.js";
+import { eventQuestLine } from "../src/events/quests.js";
 import { floodWaterStates, waterLevelNow } from "../src/events/floodwater.js";
 import { giantWhirlpoolEvent, giantWhirlpoolStates } from "../src/events/whirlpool.js";
 import { ltmOn, ltms } from "../src/events/ltms.js";
@@ -35,6 +36,7 @@ import { enteredWindowOf } from "../src/tournaments/eventsservice.js";
 import { matchPoints, scoringOf } from "../src/tournaments/store.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
 
 // Fortnite 13.00 (CL-13649278, Update v13.00, 17 June 2020), Chapter 2 Season 3's first build, on its own data
 // (gamedata/13649278).
@@ -96,11 +98,63 @@ test("13.00's Battle Pass: Ocean, Fade and the Build-A-Brella at tier 1, Eternal
   assert.deepEqual(mapDiscoveryQuests[13], ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]);
 });
 
+test("Blockbuster and Dungeons go on from 12.61 to 13.00: a finished quest stays finished, nothing is paid twice", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1300-"));
+  try {
+    const store = createProfileStore(dir);
+    const on = (build, run) => inBuild(build, () => run(openSession(store, "a1300000000000000000000000000002")));
+    withConfig({ mode: "auto" }, () => {
+      const line = inBuild(v1261, () => new Set([...eventQuestLine(blockbuster2020), ...eventQuestLine(dungeonsFlag)]));
+      const session = on(v1261, (opened) => opened);
+      const items = () => session.profile("profile0").profile.items;
+      const login = (build) => inBuild(build, () => clientQuestLogin({ session, notifications: [], profileId: "profile0" }));
+      const quests = () => Object.fromEntries(Object.entries(items()).map(([itemId, item]) => [item.templateId.toLowerCase().replace("quest:", ""), itemId, item])
+        .filter(([questId]) => line.has(questId)).sort().map(([questId, itemId, item]) => [questId, `${itemId} ${item.attributes.quest_state}`]));
+      const instances = () => Object.values(items()).filter((item) => line.has(item.templateId.toLowerCase().replace("quest:", ""))).length;
+      const paid = () => Object.values(items()).filter((item) => /^(accountresource|currency|hero|schematic|cardpack):/i.test(item.templateId))
+        .map((item) => `${item.templateId.toLowerCase()} ${item.quantity}`).sort();
+
+      login(v1261);
+      const begun = Object.keys(quests());
+      assert.ok(begun.length > 10, `${begun.length} quests begun`);
+      const finished = [begun.find((questId) => questId.startsWith("blockbusterquest_")), begun.find((questId) => questId.startsWith("starlightquest_"))];
+      for (const item of Object.values(items())) {
+        if (finished.includes(item.templateId.toLowerCase().replace("quest:", ""))) item.attributes.quest_state = "Claimed";
+      }
+      login(v1261);
+      const before = quests();
+      const paidBefore = paid();
+      for (const questId of finished) assert.match(before[questId], / Claimed$/, questId);
+
+      login(v1300);
+      assert.deepEqual(quests(), before, "13.00 is the same run");
+      assert.deepEqual(paid(), paidBefore);
+
+      // An account that was on a build without the events (13.20, or 13.00 before Core ran them there) lost its unfinished quests.
+      login(v1320);
+      assert.deepEqual(Object.keys(quests()), [...finished].sort());
+      login(v1300);
+      const back = quests();
+      assert.deepEqual(Object.keys(back), Object.keys(before), "the unfinished ones come back");
+      for (const questId of finished) assert.equal(back[questId], before[questId], questId);
+      assert.equal(instances(), Object.keys(back).length, "one of each");
+      login(v1300);
+      assert.deepEqual(quests(), back);
+    });
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
 test("13.00's flags, playlists, modes, intro and Arena: Season 12's own end with 12.61, the Kingsman stays vaulted", () => {
   withConfig({ mode: "auto" }, () => {
     const flags = activeEventFlags(v1300);
     for (const flag of [lobbySeason11, lobbySeason13, lobbyStwSeason12, partyRoyaleStageCalendarEvent]) assert.ok(flags.includes(flag), flag);
-    for (const flag of [lobbySeason12, season12, deadpoolYachtCalendarEvent, blockbuster2018Phase1, dungeonsFlag]) assert.ok(!flags.includes(flag), flag);
+    for (const flag of [lobbySeason12, season12, deadpoolYachtCalendarEvent]) assert.ok(!flags.includes(flag), flag);
+    for (const flag of [blockbuster2018Phase1, dungeonsFlag]) {
+      assert.ok(inBuild(v1300, () => activeEventFlags(v1300)).includes(flag), `${flag}: Epic extended Dungeons and Blockbuster to 30 June 2020`);
+      assert.ok(!activeEventFlags(v1320).includes(flag), `${flag}: over by 13.20`);
+    }
     assert.ok(!activeEventFlags(v1261).includes(lobbySeason13));
   });
   assert.ok(apolloIntroBuilds.includes(Number(v1300)));

@@ -1204,9 +1204,10 @@ const build1261 = 13498980;
 // 13.00 (CL-13649278, Update v13.00, 17 June 2020, Chapter 2 Season 3): its Save the World quests are 12.61's (gamedata/13649278: the
 // same quests but two changed and six Phoenix and starter-bundle ones added) and its paks keep LobbyBG_Season11, LobbyBG_Season12_STW
 // and BP_VideoMeshTrigger, so those entries run on to it. Season 12's own (its tag and lobby flag, the Deadpool weeks, Spy Games, the
-// MANG spawners' Deadpool, Storm the Agency, The Device) end with 12.61, as the season did; 🟡 so do 12.30's Dungeons and 12.40's
-// Blockbuster, Save the World events of Chapter 2 Season 2 (Season 11's ended with 11.50 the same way), though 13.00's data keeps
-// their quests. Its new flag is EventFlag.LobbySeason13 (above); its flood's water levels are dated (events/floodwater.js).
+// MANG spawners' Deadpool, Storm the Agency, The Device) end with 12.61, as the season did. 12.30's Dungeons and 12.40's Blockbuster
+// stay: the v13.00 notes (Fortnite Insider's reprint) extend both to 30 June 2020, 13.20's day, and 13.00's data keeps their quests.
+// 🟡 A search summary of Epic's Homebase Status Reports of 5 and 17 June (not read) says the same, and that leftover Adventure Tickets
+// became Spy Llamas on 17 June and Pirate Llamas on 30 June, which Core doesn't do. Its new flag is EventFlag.LobbySeason13 (above); its flood's water levels are dated (events/floodwater.js).
 const build1300 = 13649278;
 // 13.20 (CL-13777676, Update v13.20, 30 June 2020) keeps 13.00's flags, LobbyBG_Season11, LobbyBG_Season12_STW, BP_VideoMeshTrigger and
 // Season13_BuildABrella_Schedule, so 13.00's entries run on to it. Its one new flag is EventFlag.YarrrTwo, Save the World's Yarrr's
@@ -1283,7 +1284,7 @@ const events = [
   // (ActiveMiniBosses) were 2018's alone. Blockbuster's second run, so its quest line starts over once (events/quests.js
   // startEventRuns, as Fortnitemares' 2018 run).
   ...[blockbuster2018Phase1, blockbuster2018Phase2, blockbuster2018Phase3, blockbuster2018Phase4, blockbuster2018Callout, lobbyStwBlockbuster]
-    .map((flag) => ({ name: blockbuster2020, flag, firstBuild: build1240, lastBuild: build1261 })),
+    .map((flag) => ({ name: blockbuster2020, flag, firstBuild: build1240, lastBuild: build1300 })),
   { name: passiveStorms, flag: passiveStorms, firstBuild: build40, lastBuild: build631 },
   { name: lobbySeason4, flag: lobbySeason4, firstBuild: build40, lastBuild: build45 },
   { name: lobbySeason5, flag: lobbySeason5, firstBuild: build500, lastBuild: build541 },
@@ -1360,7 +1361,7 @@ const events = [
   // 12.30's Dungeons (above), from their day (events/dungeons.js dungeons2020From). 🟡 On 12.40 too: its paks keep StarlightQuestData,
   // the Starlight quests and the Pirate Llama, and no source found says the Dungeons left with Blockbuster's return; so 12.40's
   // Adventure Tickets keep buying the Pirate Llama (store/catalog.js).
-  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230Earlier, lastBuild: build1261 },
+  { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230Earlier, lastBuild: build1300 },
   // 14.00's Dungeons, from their day (events/dungeons.js dungeonsAutumn2020From).
   { name: dungeonsAutumn2020, flag: dungeonsFlag, firstBuild: build1400, lastBuild: build1400 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
