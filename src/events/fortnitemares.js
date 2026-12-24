@@ -1,6 +1,6 @@
 import { pageId, specialBookPages } from "../collectionbook/pages.js";
 import { getQuest } from "../gamedata/quests.js";
-import { fortnitemares, hexsylvania2019, isEventActive } from "./events.js";
+import { fortnitemares, fortnitemaresPhase2, hexsylvania2019, isEventActive } from "./events.js";
 import { mutantStorms2018EventQuests, mutantStormsEventQuests } from "./mutantstorms.js";
 import { springBookPages, springEventQuests } from "./spring2018.js";
 import { blockbusterEventQuests } from "./blockbuster2018.js";
@@ -51,6 +51,12 @@ export const fortnitemaresQuests = [
   "halloweenquest_2017_completemissions_1"
 ];
 
+// Part 2 ("Vlad Moon Rising") starts with HalloweenQuest_2017_Hidden_3, done once Destroy 5 and 6 are (HasCompletedQuest),
+// whose hidden reward is Fetch 3 and so the rest: the Candy Corn LMG (Fetch 6), KillVlad's Sanguine Dusk and Fetch 5's hero to
+// choose. 1.8's to 1.9.1's GatherCollect 2 grants it; from 6.20 (CL-4497486) to 6.31 (CL-4573279) no quest does, so Epic's
+// servers gave it with Part 2 (Update v6.22: "Fortnitemares Part 2 quests are now available!"), whose flag Core serves from 6.22.
+export const fortnitemaresPart2Quests = ["halloweenquest_2017_hidden_3"];
+
 export const candy = "AccountResource:eventcurrency_candy";
 
 // The requesting build's event quests, when the event runs there (and the Mutant Storms' and their 2.3 return's,
@@ -66,7 +72,8 @@ export const candy = "AccountResource:eventcurrency_candy";
 // 13.20's Yarrr's Return's, events/yarrrsreturn.js, Season 12's, events/season12quests.js, and 13.30's 3rd Birthday's,
 // events/birthday2020.js; and 1.7.2's Horde Bash's, events/hordebash.js).
 export function eventQuests() {
-  return [...(isEventActive(fortnitemares) ? fortnitemaresQuests.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
+  const fortnitemaresParts = [...fortnitemaresQuests, ...(isEventActive(fortnitemaresPhase2) ? fortnitemaresPart2Quests : [])];
+  return [...(isEventActive(fortnitemares) ? fortnitemaresParts.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
     ...winterEventQuests(), ...mutantStorms2018EventQuests(), ...springEventQuests(), ...stormEventQuests(),
     ...blockbusterEventQuests(), ...roadTripEventQuests(), ...birthdayEventQuests(), ...cramSessionEventQuests(), ...frostniteEventQuests(),
     ...spring2019EventQuests(), ...wargamesEventQuests(), ...talesOfBeyondEventQuests(), ...fourteenDaysSummerQuests(),

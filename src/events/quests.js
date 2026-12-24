@@ -6,7 +6,7 @@ import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, eventR
 import { blockbusterPartQuests, blockbusterQuests, perkQuests2018 } from "./blockbuster2018.js";
 import { cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
-import { eventQuests, fortnitemaresQuests } from "./fortnitemares.js";
+import { eventQuests, fortnitemaresPart2Quests, fortnitemaresQuests } from "./fortnitemares.js";
 import { hordeBashQuests } from "./hordebash.js";
 import { roadTripLineQuests } from "./roadtrip2018.js";
 import { birthdayQuests } from "./birthday2018.js";
@@ -59,7 +59,7 @@ import { winterQuests } from "./winter2017.js";
 // both events' (runs: startEventRuns). 1.7.2's Horde Bash (events/hordebash.js) the ScavengerQuest and HordeQuest ones, the latter 5.0's
 // Road Trip's too (startHordeRuns).
 // A function: roadtrip2018.js reads Season 5's replay clock (store/itemshop.js), whose imports come back here.
-const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }, { flag: mutantStorms, starting: mutantStormsQuests },
+const questLines = () => [{ flag: fortnitemares, starting: [...fortnitemaresQuests, ...fortnitemaresPart2Quests] }, { flag: mutantStorms, starting: mutantStormsQuests },
   { flag: winter2017, starting: winterQuests }, { flag: mutantStorms2018, starting: mutantStorms2018Quests },
   { flag: spring2018, starting: [...springQuests, ...luckOfTheStormQuests] }, { flag: storm2018, starting: intoTheStormQuests },
   { flag: blockbuster2018, starting: [...blockbusterQuests, ...blockbusterPartQuests.map(({ questId }) => questId), ...perkQuests2018] },
@@ -207,10 +207,9 @@ function startHordeRuns(tracker) {
 }
 
 // An event's quests in every run up to the requesting build's: its line in the requesting build's data and in the data
-// of each run's first and last build. A run's own data may trace a shorter line than an earlier run's: 6.20's
-// ReactiveQuest_GatherCollect_Halloween_2 no longer grants HalloweenQuest_2017_Hidden_3, so 6.20's quests trace 42 of
-// 1.9's 56: nothing in 6.20's (or 6.21's) data grants Hidden_3 to _5, GatherCollect 3 to 5, Fetch 3 to 6 or Destroy 7 to
-// 10 (nor Hidden_5's new KillVlad). The 2017 instances of those go too, so the quest map's later pages start over as well.
+// of each run's first and last build. A run's own data may trace a shorter line than an earlier run's. (From 6.20
+// ReactiveQuest_GatherCollect_Halloween_2 no longer grants HalloweenQuest_2017_Hidden_3, Part 2's first quest, which
+// is a starting quest of the line of its own for that: events/fortnitemares.js.)
 function runQuestLines(line, runs) {
   const quests = new Set(line.quests);
   for (const { firstBuild, lastBuild } of runs) {

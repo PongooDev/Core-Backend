@@ -18,11 +18,14 @@ import { getQuest } from "../src/gamedata/quests.js";
 import { buildGameData, dataBuild } from "../src/gamedata/read.js";
 import { botModeIds, botModeOf, botsForMode } from "../src/matchmaking/botmodes.js";
 import { formTeams, parseBucket, playlistTeamsOf } from "../src/matchmaking/service.js";
+import { eventQuests, fortnitemaresPart2Quests, fortnitemaresQuests } from "../src/events/fortnitemares.js";
 import { athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
+import { advanceObjective, claimQuest, grant } from "../src/profiles/progress.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { rewardModeOf } from "../src/services/fortnite/battleroyale.js";
+import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
 import { contentPage } from "../src/services/content/pages.js";
 import { epicPlaylistImages } from "../src/services/content/playlistimages.js";
 import { createSettingsStore } from "../src/settings/store.js";
@@ -274,6 +277,45 @@ test("6.22's Save the World: Fortnitemares Part 2's quest map, Dire in the Event
   assert.equal(offers(v621).includes("hid_ninja_019"), false, "6.21's store as it was");
   assert.ok(inBuild(v622, () => getItem("Hero:hid_ninja_019_sr_t01")));
   assert.ok(inBuild(v622, () => activeEventFlags()).includes(fortnitemaresPhase2));
+});
+
+test("6.22 to 6.31 start Fortnitemares Part 2 for a player who is through Part 1: the Candy Corn LMG, Sanguine Dusk and a hero to choose; 6.20 and 6.21 don't", () => {
+  const fortnitemaresOf = (build) => inBuild(build, eventQuests).filter((id) => id.startsWith("halloweenquest"));
+  for (const build of [v620, v621]) assert.deepEqual(fortnitemaresOf(build), fortnitemaresQuests, build);
+  for (const build of [v622, "4573096", "4573279"]) assert.deepEqual(fortnitemaresOf(build), [...fortnitemaresQuests, ...fortnitemaresPart2Quests], build);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-b622-"));
+  try {
+    const store = createProfileStore(dir);
+    const session = inBuild(v621, () => openSession(store, "b6220000000000000000000000000001"));
+    const { items } = session.profile("profile0").profile;
+    const held = (id) => Object.keys(items).find((itemId) => items[itemId].templateId.toLowerCase() === `quest:${id}`);
+    const login = (build) => inBuild(build, () => clientQuestLogin({ session, notifications: [], profileId: "campaign" }));
+    const finish = (id, selectedRewardIndex) => inBuild(v622, () => {
+      assert.ok(held(id), id);
+      for (const { stat, count } of getQuest(id).objectives) advanceObjective(session, stat, count);
+      if (items[held(id)].attributes.quest_state === "Completed") claimQuest(session, held(id), selectedRewardIndex);
+      assert.equal(items[held(id)].attributes.quest_state, "Claimed", id);
+    });
+    login(v621);
+    for (const id of ["reactivequest_halloween_destroy_5", "reactivequest_halloween_destroy_6"]) inBuild(v621, () => grant(session, `Quest:${id}`, 1));
+    login(v621);
+    assert.equal(held("halloweenquest_2017_hidden_3"), undefined);
+    login(v622);
+    assert.equal(items[held("halloweenquest_2017_hidden_3")].attributes.quest_state, "Active", "it waits for Part 1's last two quests");
+    assert.equal(held("reactivequest_halloween_fetch_3"), undefined);
+    for (const id of ["reactivequest_halloween_destroy_5", "reactivequest_halloween_destroy_6"]) finish(id);
+    login(v622);
+    for (const id of ["reactivequest_halloween_fetch_3", "reactivequest_halloween_destroy_7", "reactivequest_halloween_destroy_8", "reactivequest_gathercollect_halloween_3",
+      "reactivequest_halloween_fetch_4", "reactivequest_halloween_fetch_6", "reactivequest_halloween_destroy_9", "reactivequest_halloween_destroy_10",
+      "halloweenquest_killvlad", "reactivequest_gathercollect_halloween_4", "reactivequest_gathercollect_halloween_5", "reactivequest_halloween_fetch_5"]) {
+      finish(id, 0);
+      login(v622);
+    }
+    const owned = Object.values(items).map(({ templateId }) => templateId.toLowerCase());
+    for (const id of ["schematic:sid_assault_lmg_halloween_sr_ore_t01", "hero:hid_outlander_018_sr_t01", "hero:hid_commando_gunheadshothw_sr_t01"]) assert.ok(owned.includes(id), id);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });
 
 test("6.22 players keep the Fortnitemares and Lil' Kev challenges", () => {

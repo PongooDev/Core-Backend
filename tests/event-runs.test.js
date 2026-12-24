@@ -84,13 +84,13 @@ test("Fortnitemares has two runs, 2017's and 2018's; an event's phases and follo
   assert.equal(eventRunOf(fortnitemares, v172).firstBuild, 3724489);
 });
 
-test("6.20's Fortnitemares quests are 2017's template ids; its data traces 42 of 1.9's 56 from the starting quests", () => {
+test("6.20's Fortnitemares quests are 2017's template ids; its line is 1.9's 56, Part 2's among them, and KillVlad", () => {
   const line19 = inBuild(v19, () => eventQuestLine(fortnitemares));
   assert.equal(line19.size, 56);
-  assert.equal(line620.size, 42);
-  for (const questId of line620) assert.ok(line19.has(questId), questId);
+  assert.deepEqual([...line620].filter((questId) => !line19.has(questId)), ["halloweenquest_killvlad"]);
+  assert.equal(line620.size, 57);
   for (const questId of line19) assert.ok(inBuild(v620, () => getQuest(questId)), `${questId} is in 6.20's data`);
-  assert.ok(!line620.has("halloweenquest_2017_hidden_3"), "GatherCollect_Halloween_2 no longer grants it");
+  assert.ok(!JSON.stringify(inBuild(v620, () => getQuest("reactivequest_gathercollect_halloween_2"))).toLowerCase().includes("hidden_3"), "GatherCollect_Halloween_2 no longer grants it");
   assert.deepEqual([...inBuild(v621, () => eventQuestLine(fortnitemares))].sort(), [...line620].sort());
 });
 
@@ -104,7 +104,7 @@ test("6.20 starts the 2017 Fortnitemares line over once: 2017's quests go, the O
     const otherQuests = Object.keys(before).filter((questId) => !line2017.has(questId));
     assert.ok(otherQuests.includes("homebaseonboarding"));
 
-    // 2017 quests 6.20's line doesn't reach (GatherCollect_Halloween_2 no longer grants Hidden_3) go too.
+    // 2017's Part 2 quests, which 6.20 doesn't hand out itself, go too.
     editProfile(backend, player.accountId, (profile) => {
       profile.items.old_hidden3 = { templateId: "Quest:halloweenquest_2017_hidden_3", attributes: { quest_state: "Claimed" }, quantity: 1 };
       profile.items.old_fetch5 = { templateId: "Quest:reactivequest_halloween_fetch_5", attributes: { quest_state: "Completed" }, quantity: 1 };
