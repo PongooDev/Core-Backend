@@ -156,7 +156,8 @@ export function portalRoutes(context) {
       });
     } catch (err) {
       if (err instanceof EmailError) return emailError(res, err);
-      return sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", err.message);
+      log("Portal", `Creating an account failed: ${err.stack ?? err}`);
+      return sendError(res, 500, "errors.com.epicgames.server.internal_error", "Failed to create account. Please try again.");
     }
   });
 

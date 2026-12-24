@@ -273,6 +273,9 @@ export function createContext(config) {
 export function createApp(config, context = createContext(config)) {
 
   const app = express();
+  // Whatever NODE_ENV says: Express answers an unexpected error with its status text alone, and logs the whole error here.
+  // Nothing else reads env after express() (the view cache is set in it, and Core renders no views).
+  app.set("env", "production");
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     res.setHeader("X-Powered-By", "Core (discord.gg/coreuni)");
