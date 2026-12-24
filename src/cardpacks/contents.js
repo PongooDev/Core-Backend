@@ -377,6 +377,26 @@ function stormLlama() {
   return [...llama(llamas.cardpack_bronze), ...pickOne(stormZonePool(weighted([["schematic", 50], ["hero", 50]]), rarity))];
 }
 
+// The Scavenger Choice Llama (CardPack_Event_Scavenger, group CardPack_Event_2017_Scavenger: "Guarantees at least one Epic or better
+// limited time Scavenger weapon or Hero!"), sold for Scavenger Tickets during 1.7.2's Horde Bash (events/hordebash.js). It gives a choice
+// between new Scavenger weapons or heroes (1.7's notes): an Upgrade Llama's items and one of the event's own choice packs, of two
+// weapons (CardPack_Choice_Scavenger_<rarity>) or two heroes (CardPack_Choice_Hero_Scavenger_<rarity>), Epic or (a quarter of the
+// time) Legendary, half and half; the odds are Core's (🟡), as the Storm Llama's.
+function scavengerLlama() {
+  const rarity = weighted([["vr", 75], ["sr", 25]]);
+  const pack = `CardPack:cardpack_choice_${weighted([["", 50], ["hero_", 50]])}scavenger_${rarity}`;
+  return [...llama(llamas.cardpack_bronze), ...[pack].filter(hasItem).map((templateId) => ({ templateId, quantity: 1 }))];
+}
+// The options of those choice packs: the nine Scavenger weapons, or the four Scavenger heroes 1.7's notes name (Raider Headhunter, Machinist
+// Harper, Energy Thief Mari, Gunblazer Southie).
+const scavengerHeroes = ["commando", "constructor", "ninja", "outlander"];
+function scavengerChoices(group) {
+  const [, hero, rarity] = /^cardpack_choice_(hero|event)_scavenger_(vr|sr)$/.exec(group) ?? [];
+  if (!rarity) return [];
+  return hero === "hero" ? scavengerHeroes.map((kind) => `Hero:hid_${kind}_011_${rarity}_t01`).filter(hasItem)
+    : itemIds().filter((templateId) => /^schematic:sid_[a-z_]*scavenger_[a-z_]*t01$/i.test(templateId) && hasRarity(templateId, rarity) && !/_crystal_/i.test(templateId));
+}
+
 function vindertechPack(group) {
   const match = group.match(/^cardpack_vindertech_([a-z_]+)_(vr|sr)$/);
   return match ? pickOne(vindertechSchematics(match[2], match[1].split("_"))) : undefined;
@@ -652,6 +672,7 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2017_halloween") return fortnitemaresLlama();
   if (group === "cardpack_event_2017_vindertech") return vindertechLlama();
   if (group === "cardpack_event_2017_firststorm") return stormLlama();
+  if (group === "cardpack_event_2017_scavenger") return scavengerLlama();
   if (group === "cardpack_event_2018_winter") return winterLlama2018();
   if (group === "cardpack_event_2019_pirate") return pirateLlama2019();
   if (group === "cardpack_event_persistent_pirate") return persistentPirateLlama();
@@ -757,6 +778,8 @@ export function rollOptions(templateId) {
   const rarity = rarities.includes(parts[parts.length - 1]) ? parts[parts.length - 1] : "r";
   const vindertechRarity = vindertechChoice(info.lootTierGroup.toLowerCase());
   if (vindertechRarity) return twoOptions(() => pickOne(vindertechSchematics(vindertechRarity))[0]);
+  const scavengers = scavengerChoices(info.lootTierGroup.toLowerCase());
+  if (scavengers.length) return twoOptions(() => pickOne(scavengers)[0]);
   const kind = parts.map((part) => part.replace(/es$|s$/, "")).find((part) => part !== "cardpack" && isKnownKind(part));
   const options = [];
   const taken = new Set();

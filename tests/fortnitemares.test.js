@@ -50,7 +50,10 @@ test("Fortnitemares runs on 1.8 to 1.9 only, and 1.8's own data has its content"
   // 2.1 keeps them all (build21.test.js); 2.2.0 ended Battle Royale's winter event, and Save the World's ran on (build22.test.js).
   assert.deepEqual(activeEventFlags("3825894"), activeEventFlags("3807424"));
   assert.deepEqual(activeEventFlags("3841827"), ["EventFlag.BR.Allow50v50", "EventFlag.Winter2017", "EventFlag.PassiveStorms"]);
-  for (const other of [builds.cert, "3541083", builds["1.7.2"], "3950000", "unknown", undefined]) assert.deepEqual(activeEventFlags(other), [], other);
+  for (const other of [builds.cert, "3541083", "3950000", "unknown", undefined]) assert.deepEqual(activeEventFlags(other), [], other);
+
+  // 1.7.2 runs Horde Bash (hordebash.test.js).
+  assert.deepEqual(activeEventFlags(builds["1.7.2"]), ["EventFlag.Horde"]);
 
   inBuild(builds["1.8"], () => {
     assert.equal(getQuest("halloweenquest_2017_opener").rewards[0].templateId, candy);
@@ -80,11 +83,11 @@ test("1.8 learns the event flag from ClientQuestLogin and RequestEventFlags, and
     }
     assert.equal(held(profile, "Quest:halloweenquest_2017_completemissions_2"), 0, "one Vlad World variant");
 
-    // 1.7.2 runs no event: no flags, no notification in its quest login, no Halloween quests (and 1.8's aren't sent).
+    // 1.7.2 runs Horde Bash (tests/hordebash.test.js), not Fortnitemares: no Halloween quests (and 1.8's aren't sent).
     const other = await userLogin(backend.port, "Mares172");
     const login172 = await mcp(builds["1.7.2"], backend.port, other, "ClientQuestLogin");
-    assert.equal(login172.body.notifications, undefined);
-    assert.deepEqual((await mcp(builds["1.7.2"], backend.port, other, "RequestEventFlags")).body.notifications[0].eventFlags, []);
+    assert.deepEqual(login172.body.notifications[0].eventFlags, ["EventFlag.Horde"]);
+    assert.deepEqual((await mcp(builds["1.7.2"], backend.port, other, "RequestEventFlags")).body.notifications[0].eventFlags, ["EventFlag.Horde"]);
     const profile172 = profileOf(await mcp(builds["1.7.2"], backend.port, other, "QueryProfile"));
     assert.ok(!Object.values(profile172.items).some((item) => /halloween/.test(item.templateId)));
     const shared172 = profileOf(await mcp(builds["1.7.2"], backend.port, player, "QueryProfile"));
@@ -125,7 +128,7 @@ test("the admin panel's Seasonal Events switch turns Fortnitemares off and on (C
   }
 });
 
-test("1.8's calendar has Fortnitemares active; 1.7.2's has nothing", async () => {
+test("1.8's calendar has Fortnitemares active; 1.7.2's has Horde Bash", async () => {
   const backend = await startBackend();
   try {
     const { token } = await userLogin(backend.port, "Calendar18");
@@ -133,7 +136,8 @@ test("1.8's calendar has Fortnitemares active; 1.7.2's has nothing", async () =>
     const [state] = (await timeline(builds["1.8"])).body.channels["client-events"].states;
     assert.deepEqual(state.activeEvents.map((event) => event.eventName), ["EventFlag.Fortnitemares"]);
     assert.ok(Date.parse(state.activeEvents[0].activeUntil) > Date.now());
-    assert.deepEqual((await timeline(builds["1.7.2"])).body.channels["client-events"].states[0].activeEvents, []);
+    const [before] = (await timeline(builds["1.7.2"])).body.channels["client-events"].states;
+    assert.deepEqual(before.activeEvents.map((event) => event.eventName), ["EventFlag.Horde"]);
   } finally {
     backend.close();
   }

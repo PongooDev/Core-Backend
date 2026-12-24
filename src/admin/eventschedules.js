@@ -12,6 +12,8 @@ import { defaultTheEndBlackHole, theEndBlackHoleWindow, theEndBuild } from "../e
 // Each event: kind "build" (it runs on its builds by itself, as Epic ran it; the event mode above them switches it), or one
 // with a schedule of its own. ranges are the changelists players see it on (the "what players see now" line).
 export const eventCards = [
+  { id: "hordeBash2017", kind: "build", seasons: [1], name: "Horde Bash (Challenge the Horde)", builds: "1.7.2", ranges: [[3700114, 3700114]],
+    about: "Save the World's first Challenge the Horde: the horde map and Skill Tree, Scavenger Tickets, the Scavenger Choice Llama and its quests.", flags: ["EventFlag.Horde"] },
   { id: "fortnitemares2017", kind: "build", seasons: [1], name: "Fortnitemares 2017", builds: "1.8 – 1.9", ranges: [[3724489, 3757339]], force: "force_fortnitemares",
     about: "Save the World's Halloween: Hexsylvania, Candy, the Fortnitemares Llama and its quests.", flags: ["EventFlag.Fortnitemares"] },
   { id: "mutantStorms", kind: "build", seasons: [1, 2], name: "Mutant Storms", builds: "1.9.1 – 1.10, 2.3 – 2.4.2", ranges: [[3775276, 3790078], [3847564, 3870737]],

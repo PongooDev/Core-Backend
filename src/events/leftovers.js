@@ -1,10 +1,12 @@
 import { blockbusterConversion } from "./blockbuster2018.js";
 import { candyConversion, canConvert, convertLeftover } from "./candyllamas.js";
+import { scavengerConversion } from "./hordebash.js";
 import { firecrackerConversion, goldConversion, grantSpringLlamas } from "./springgold.js";
 import { stormConversion, stormConversion2018, stormConversion2018Storm } from "./stormllamas.js";
 import { snowflakeConversion } from "./winter2017.js";
 
 // What an event's unspent tickets become when it ends (Core-Backend #174), each at the rate its patch notes give:
+// Horde Bash's Scavenger Tickets, 1,000 a Scavenger Choice Llama (1.8, events/hordebash.js);
 // Fortnitemares' Candy, 500 a Fortnitemares Llama (1.9.1, events/candyllamas.js); the Mutant Storms' Storm Tickets, 1,000
 // a Vindertech Llama (1.11, events/stormllamas.js); Survive the Holidays' Snowflake Tickets, 1,000 a Holiday Survival
 // Llama (2.3, events/winter2017.js); the storms' return's Storm Tickets, 1,000 a Storm Llama (2.5, events/stormllamas.js).
@@ -20,7 +22,7 @@ import { snowflakeConversion } from "./winter2017.js";
 // has the event's llama, and notes that on profile0 (coreMigrations, Core's, never sent) so it never happens again:
 // tickets earned afterwards on an older build stay. A build where the event still runs (or the admin panel runs it)
 // never converts.
-const conversions = [candyConversion, stormConversion, snowflakeConversion, stormConversion2018, goldConversion, firecrackerConversion,
+const conversions = [scavengerConversion, candyConversion, stormConversion, snowflakeConversion, stormConversion2018, goldConversion, firecrackerConversion,
   stormConversion2018Storm, blockbusterConversion];
 const migration = (conversion) => `eventLeftovers.${conversion.run}`;
 const converted = (profile, conversion) => (profile.coreMigrations ?? []).includes(migration(conversion));

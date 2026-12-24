@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
-import { alertsRemaining, emptyAlertRecord } from "../src/profiles/alerts.js";
+import { alertsRemaining, completeMissionAlert, emptyAlertRecord } from "../src/profiles/alerts.js";
 import { fullProfile, trackChanges, visibleChanges } from "../src/profiles/changes.js";
 import { worldInfo } from "../src/world/theaters.js";
 import { send, startBackend, userLogin } from "./helpers.js";
@@ -96,5 +96,28 @@ test("1.7.2: an account whose record has Halloween and MiniBoss is sent neither,
     const alerts = worldInfo(new Date("2026-12-24T12:00:00Z")).missionAlerts.flatMap(({ availableMissionAlerts }) => availableMissionAlerts);
     assert.ok(alerts.some(({ categoryName }) => categoryName === "StormLowCategory"));
     for (const { categoryName } of alerts) assert.ok(alertsRemaining(record, new Date("2026-12-24T12:00:00Z"), categoryName) > 0, categoryName);
+  });
+});
+
+test("1.7.2's Horde claims: six a day of the same alert, sent under Horde with the build's own categories only", () => {
+  inBuild("3700114", () => {
+    const now = new Date("2026-12-24T12:00:00Z");
+    const horde = worldInfo(now).missionAlerts.flatMap(({ theaterId, availableMissionAlerts }) => availableMissionAlerts.map((alert) => ({ theaterId, alert })))
+      .find(({ alert }) => alert.categoryName === "HordeCategory");
+    assert.ok(horde, "Horde Bash's map has them");
+    // An account that has also played 1.11, whose record has Halloween and MiniBoss.
+    const profile = profileWith(inBuild("3807424", emptyAlertRecord));
+    const tracker = trackChanges(profile);
+    const session = { profile: () => tracker };
+    for (let claim = 1; claim <= 6; claim++) assert.equal(completeMissionAlert(session, horde.theaterId, horde.alert, now), true, `claim ${claim}`);
+    assert.equal(completeMissionAlert(session, horde.theaterId, horde.alert, now), false, "a seventh");
+
+    const sent = fullProfile(profile).stats.attributes[name];
+    assert.deepEqual(keys(sent), enums["3700114"]);
+    assert.deepEqual(sent.lastClaimTimesMap.Horde.missionAlertGUIDs, Array(6).fill(horde.alert.missionAlertGuid));
+    for (const change of visibleChanges(tracker.changes)) assert.deepEqual(keys(change.value), enums["3700114"]);
+    assert.equal(alertsRemaining(sent, now, "HordeCategory"), 0);
+    assert.equal(alertsRemaining(sent, now, "StormLowCategory"), 4);
+    assert.equal(alertsRemaining(sent, new Date("2026-12-25T12:00:01Z"), "HordeCategory"), 6);
   });
 });

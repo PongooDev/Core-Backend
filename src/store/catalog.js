@@ -5,6 +5,7 @@ import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events
 import { currentEventsConfig, fortnitemares, isEventActive, lobbySeason11, lobbySeason12, mutantStorms, mutantStorms2018, spring2018, spring2019Phase2, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
+import { hordeBash, scavengerLlama, scavengerLlamaPrice, scavengerTickets } from "../events/hordebash.js";
 import { roadTrip2018, roadTripLlama, roadTripTickets } from "../events/roadtrip2018.js";
 import { birthday2018, birthdayLlama, birthdayLlamaPrice } from "../events/birthday2018.js";
 import { birthday2019, birthday2019Llama, birthday2019LlamaPrice } from "../events/birthday2019.js";
@@ -162,6 +163,9 @@ const lunarLlamaBuild = 4834550;
 const eventOffers = [
   { offerId: "core_event_founders_llama", templateId: "CardPack:cardpack_event_founders_nonexclusive", title: "Launch Event Llama",
     currencyType: "GameItem", currencySubType: "AccountResource:eventcurrency_founders", price: 100, always: true },
+  // 1.7.2's Horde Bash (events/hordebash.js).
+  { offerId: "core_event_scavenger_llama", templateId: scavengerLlama, title: "Scavenger Choice Llama",
+    currencyType: "GameItem", currencySubType: scavengerTickets, price: scavengerLlamaPrice, always: true, event: hordeBash },
   { offerId: "core_event_fortnitemares_llama", templateId: "CardPack:cardpack_event_2017_halloween", title: "Fortnitemares Llama",
     currencyType: "GameItem", currencySubType: candy, price: 500, always: true, event: fortnitemares },
   // 6.20's Fortnitemares (events/events.js) sells its own llama, CardPack_Event_2018_Halloween ("Guarantees at least one

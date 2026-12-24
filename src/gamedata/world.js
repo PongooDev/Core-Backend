@@ -67,7 +67,7 @@ export function getDifficulty(rowName) {
 
 // The MissionAlerts row of a category (its CategoryRowName, a MissionAlertCategories row: GeneralCategory, StormCategory,
 // StormLowCategory, HordeCategory, HalloweenCategory) a mission of this difficulty can carry an alert from, if any.
-// Rows for an event flag Core doesn't run (EventFlag.FirstStorm's Storm rows, EventFlag.Horde's) and rows only used to
+// Rows for an event flag the build doesn't run (EventFlag.FirstStorm's Storm rows) and rows only used to
 // spread storms are left out.
 // 2.3's Mini-Boss rows still require EventFlag.Winter2017, which 2.3 doesn't run, but its notes keep them through the
 // storms' return (events/mutantstorms.js miniBossesStay): Epic's servers placed the alerts, so Core reads the rows as

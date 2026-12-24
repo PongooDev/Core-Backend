@@ -1,11 +1,12 @@
 import { currentBuild, inBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
-import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, eventRunOf, eventRuns, fortnitemares, frostnite2018, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
+import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, eventRunOf, eventRuns, fortnitemares, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
 import { blockbusterPartQuests, blockbusterQuests } from "./blockbuster2018.js";
 import { cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
 import { fortnitemaresQuests } from "./fortnitemares.js";
+import { hordeBashQuests } from "./hordebash.js";
 import { roadTripLineQuests } from "./roadtrip2018.js";
 import { birthdayQuests } from "./birthday2018.js";
 import { mutantStorms2018Quests, mutantStormsQuests } from "./mutantstorms.js";
@@ -54,13 +55,15 @@ import { winterQuests } from "./winter2017.js";
 // Door to Darkness its LTE_Season11E line (events/doortodarkness.js); 11.10's Wolfy Business, Bladey Acres and Match Maker
 // their LTE_Season11B to D lines and the Storm King his daily quest (events/hexsylvania2019.js); 11.20's
 // Dungeons their LTE_Starlight line (events/dungeons.js). 12.40's Blockbuster (blockbuster2020) is 4.0's line again, its runs
-// both events' (runs: startEventRuns).
+// both events' (runs: startEventRuns). 1.7.2's Horde Bash (events/hordebash.js) the ScavengerQuest and HordeQuest ones, the latter 5.0's
+// Road Trip's too (startHordeRuns).
 // A function: roadtrip2018.js reads Season 5's replay clock (store/itemshop.js), whose imports come back here.
 const questLines = () => [{ flag: fortnitemares, starting: fortnitemaresQuests }, { flag: mutantStorms, starting: mutantStormsQuests },
   { flag: winter2017, starting: winterQuests }, { flag: mutantStorms2018, starting: mutantStorms2018Quests },
   { flag: spring2018, starting: [...springQuests, ...luckOfTheStormQuests] }, { flag: storm2018, starting: intoTheStormQuests },
   { flag: blockbuster2018, starting: [...blockbusterQuests, ...blockbusterPartQuests.map(({ questId }) => questId)] },
   { flag: blockbuster2020, starting: blockbusterQuests, runs: [blockbuster2018, blockbuster2020] }, { flag: roadTrip2018, starting: roadTripLineQuests },
+  { flag: hordeBash, starting: hordeBashQuests },
   { flag: birthday2018, starting: birthdayQuests }, { flag: cramSession2018, starting: cramSessionQuests },
   { flag: frostnite2018, starting: frostniteLineQuests }, { flag: spring2019Phase1, starting: loveStormQuests },
   { flag: spring2019Phase2, starting: yarrrQuests }, { flag: wargames, starting: wargamesLineQuests() },
@@ -170,7 +173,7 @@ function lineRuns(line) {
 
 export function startEventRuns(session) {
   const tracker = session.profile("profile0");
-  const removed = [];
+  const removed = startHordeRuns(tracker);
   for (const line of data().lines) {
     const { runs, run } = lineRuns(line);
     if (runs.length < 2 || !line.quests.size || !isEventActive(line.flag)) continue;
@@ -182,6 +185,23 @@ export function startEventRuns(session) {
     tracker.profile.coreMigrations = [...(tracker.profile.coreMigrations ?? []), note];
   }
   return removed;
+}
+
+// Challenge the Horde's quests ran twice under the same ids: 1.7.2's Horde Bash and 5.0's Road Trip, whose rewards are its own. An
+// account that began them in Horde Bash starts them over on Road Trip's builds, once. Horde Bash notes such an account, one without any of
+// the quests yet, so the progress accounts made on Road Trip's builds alone always stays.
+const hordeBashRun = `eventRun.${hordeBash}`;
+const roadTripRun = `eventRun.${roadTrip2018}`;
+function startHordeRuns(tracker) {
+  const notes = tracker.profile.coreMigrations ?? [];
+  const isHordeQuest = (item) => (questIdOf(item) ?? "").startsWith("hordequest_");
+  if (isEventActive(hordeBash)) {
+    if (!notes.includes(hordeBashRun) && !Object.values(tracker.profile.items).some(isHordeQuest)) tracker.profile.coreMigrations = [...notes, hordeBashRun];
+    return [];
+  }
+  if (!isEventActive(roadTrip2018) || !notes.includes(hordeBashRun) || notes.includes(roadTripRun)) return [];
+  tracker.profile.coreMigrations = [...notes, roadTripRun];
+  return removeQuests(tracker, isHordeQuest);
 }
 
 // An event's quests in every run up to the requesting build's: its line in the requesting build's data and in the data

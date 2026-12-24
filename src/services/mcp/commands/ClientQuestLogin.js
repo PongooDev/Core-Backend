@@ -27,7 +27,8 @@ import { eventFlagsNotification } from "./RequestEventFlags.js";
 // as the completion, which reads the response's primary notification as FFortEventFlagsNotification (sub_87F710:
 // JsonObjectToUStruct, then ActiveEventFlags +0x1C0 and OnActiveEventFlagsChanged) and only then schedules
 // RequestEventFlags (sub_88C060, the command's only sender) for refreshTime. Without it the client never asks for the
-// flags, so a build that runs an event gets them in this response; the others' responses are as before.
+// flags, so a build that runs an event gets them in this response; the others' responses are as before. 1.7.2 does the same:
+// its ClientQuestLogin's completion (sub_7FF74EF0DDC0) and its RequestEventFlags's go through one reader (sub_7FF74EF0E3F0).
 //
 // An ended event's unfinished quests leave the quest log here and in QueryProfile (events/quests.js, Core-Backend #127),
 // and one that runs again gives back the quests it took. A later run of an event (6.20's Fortnitemares after 2017's) starts

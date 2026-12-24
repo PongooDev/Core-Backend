@@ -3,6 +3,7 @@ import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { isEventActive, roadTrip2018 } from "./events.js";
+import { hasHordeBashRewards, hordeBashTicketsFor, scavengerTickets } from "./hordebash.js";
 
 export { roadTrip2018 };
 
@@ -90,9 +91,9 @@ export const roadTripEventQuests = (now = new Date()) => {
 // Challenge the Horde): a Horde alert (MissionAlert_HordeCategory_01, loot tier group HordeBash_MissionAlert, every tile
 // difficulty) gives, by its mission's difficulty row, 5 Road Trip Tickets a tile difficulty, 2 of its zone's Horde Points
 // and, from Plankerton's zones, 50 RE-PERK! a zone (🟡 Core's amounts: no shipped table has the group, Epic's servers rolled
-// it). A zone here is the difficulty row's, Theater_Horde_Stonewood_* 1, _Plankerton_* 2, _Uncanny_* 3, _Final 4.
+// it). A zone here is the difficulty row's, Theater_Horde_Stonewood_* 1, _Plankerton_* 2, _Uncanny_* 3, _Final (1.7.2: _Twine_* too) 4.
 export const hordeZoneOf = (rowName) => (/_Stonewood_/.test(rowName ?? "") ? 1 : /_Plankerton_/.test(rowName ?? "") ? 2
-  : /_Uncanny_/.test(rowName ?? "") ? 3 : /_Final$/.test(rowName ?? "") ? 4 : 1);
+  : /_Uncanny_/.test(rowName ?? "") ? 3 : /_Final$|_Twine_/.test(rowName ?? "") ? 4 : 1);
 // 5.10 (CL-4225813): "Perk Combobulator resource rewards increased +50% across all Horde reward tiers", so 75 RE-PERK! a
 // zone there. Its "Gold reward doubled across all Horde reward tiers" changes nothing of Core's: no Horde reward is Gold.
 export const hordePerkBoostBuild = 4225813;
@@ -101,6 +102,7 @@ export function hordeAlertRewards(rowName, difficulty) {
   const perkPerZone = Number(currentBuild()) >= hordePerkBoostBuild ? 75 : 50;
   return [
     ...(getItem(roadTripTickets) ? [[roadTripTickets, 5 * Math.max(1, difficulty ?? 1)]] : []),
+    ...(hasHordeBashRewards() ? [[scavengerTickets, hordeBashTicketsFor(difficulty)]] : []),
     ...(getItem(hordePoints(zone)) ? [[hordePoints(zone), 2]] : []),
     ...(zone >= 2 && getItem("AccountResource:reagent_alteration_generic") ? [["AccountResource:reagent_alteration_generic", perkPerZone * zone]] : [])
   ];
@@ -110,9 +112,12 @@ export function hordeAlertRewards(rowName, difficulty) {
 // Horde Points, which the reward chest's level multiplies (world/theaters.js missionRewardQuantity: 1 to 6 for a full run),
 // and from Plankerton the zone's RE-PERK! pack (🟡 Core's: Epic's tiers were its own; 5.10's "Gold reward doubled across all
 // Horde reward tiers" and "Perk Combobulator resource rewards increased +50% across all Horde reward tiers" are later).
+// 1.7.2's Horde Bash (events/hordebash.js) gives points for the six rewarded challenges a day alone, its alerts': its missions (HordeBash_Hex1
+// to _Hex14, no table has them) give a pack of their zone's evolution materials (🟡 Core's).
 const perkLevels = ["", "", "low", "medium", "high"];
 export function hordeMissionRewards(rowName) {
   const zone = hordeZoneOf(rowName);
+  if (hasHordeBashRewards()) return [`CardPack:zcp_reagent_c_t0${zone}_medium`].filter((id) => getItem(id)).map((itemType) => ({ itemType, quantity: 1 }));
   const perk = zone >= 2 ? `CardPack:zcp_reagent_alteration_generic_${perkLevels[zone]}` : undefined;
   return [
     ...(getItem(hordePoints(zone)) ? [{ itemType: hordePoints(zone), quantity: 1 }] : []),

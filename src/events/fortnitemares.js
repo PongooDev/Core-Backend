@@ -9,6 +9,7 @@ import { birthdayEventQuests } from "./birthday2018.js";
 import { birthday2019EventQuests } from "./birthday2019.js";
 import { birthday2020EventQuests } from "./birthday2020.js";
 import { hitTheRoadEventQuests } from "./hittheroad.js";
+import { hordeBashEventQuests } from "./hordebash.js";
 import { doorToDarknessEventQuests } from "./doortodarkness.js";
 import { dungeonsEventQuests } from "./dungeons.js";
 import { hexsylvania2019EventQuests } from "./hexsylvania2019.js";
@@ -63,7 +64,7 @@ export const candy = "AccountResource:eventcurrency_candy";
 // events/hexsylvania2019.js, 11.20's Dungeons', events/dungeons.js, Battle Breakers', events/mythicstormking.js, and 11.30's Holly
 // Jolly Ransom's and Frostnite's, events/hollyjollyransom.js and events/frostnite2019.js, 11.40's Misfit Toys', events/misfittoys.js,
 // 13.20's Yarrr's Return's, events/yarrrsreturn.js, Season 12's, events/season12quests.js, and 13.30's 3rd Birthday's,
-// events/birthday2020.js).
+// events/birthday2020.js; and 1.7.2's Horde Bash's, events/hordebash.js).
 export function eventQuests() {
   return [...(isEventActive(fortnitemares) ? fortnitemaresQuests.filter((questId) => getQuest(questId)) : []), ...mutantStormsEventQuests(),
     ...winterEventQuests(), ...mutantStorms2018EventQuests(), ...springEventQuests(), ...stormEventQuests(),
@@ -72,7 +73,7 @@ export function eventQuests() {
     ...birthday2019EventQuests(), ...hitTheRoadEventQuests(), ...longRoadHomeEventQuests(), ...timelessEventQuests(),
     ...doorToDarknessEventQuests(), ...hexsylvania2019EventQuests(), ...dungeonsEventQuests(), ...battleBreakersEventQuests(),
     ...hollyJollyRansomEventQuests(), ...frostnite2019EventQuests(), ...misfitToysEventQuests(), ...yarrrsReturnEventQuests(),
-    ...season12EventQuests(), ...birthday2020EventQuests()];
+    ...season12EventQuests(), ...birthday2020EventQuests(), ...hordeBashEventQuests()];
 }
 
 // The event's collection book pages, the "Fortnitemares Items" category (CollectionCategoryTable Halloween2017): its

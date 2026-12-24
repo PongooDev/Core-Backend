@@ -1939,6 +1939,20 @@ export function adminRoutes(context) {
       stormDestruction: withoutSeasonStartRecording(() => stormDestructionStatus(now, eventsConfig)),
       events: [
         {
+          id: "hordebash2017",
+          name: "Horde Bash",
+          subtitle: "October 2017: the first Challenge the Horde, the Horde Skill Tree, and the Scavenger weapons and heroes",
+          buildRange: "1.7.2 (CL 3700114)",
+          flags: ["EventFlag.Horde"],
+          theater: "Challenge the Horde (Fort Setup and fourteen zones, 5 to 76 power, opened by the Storm Shield Defenses)",
+          theaterRegions: [],
+          alertsQuota: "6 Horde mission alerts per day (repeatable)",
+          currency: "Scavenger Tickets (AccountResource:eventcurrency_scavenger), Horde Points (Token:hordepointstier1-4)",
+          llama: "Scavenger Choice Llama (CardPack_Event_Scavenger, 1000 Scavenger Tickets)",
+          questsCount: 52,
+          leftoverConversion: "Scavenger Tickets convert to Scavenger Choice Llamas (1 per 1000) on 1.8+ load"
+        },
+        {
           id: "fortnitemares",
           name: "Fortnitemares",
           subtitle: "Halloween 2017 Event",

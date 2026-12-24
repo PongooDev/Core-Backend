@@ -13,6 +13,11 @@ import { season4Overrides } from "./season4flags.js";
 // IsEventFlagActive("EventFlag.Fortnitemares") or the player holds ProtoEnableQuest).
 export const fortnitemares = "EventFlag.Fortnitemares";
 
+// Horde Bash (events/hordebash.js), 1.7's Save the World event, 5 to 26 October 2017: 1.7.2 (CL-3700114) is its last build, as 1.8
+// brought Fortnitemares in its place. Its flag is EventFlag.Horde (hordeFlag, below), which 1.7.2's Horde mission alert row and the
+// Horde Skill Tree's page ask for, and which 5.0's Road Trip runs again; so the event has a name of its own.
+export const hordeBash = "HordeBash";
+
 // The Mutant Storms (events/mutantstorms.js) came back with 1.9.1 (CL-3775276), whose notes end Fortnitemares and
 // return them; their content waits for EventFlag.Vindertech, the flag 1.9.1's StormCategory mission alerts require.
 // 1.10 (CL-3790078) keeps them (its notes change how their alerts appear, world/theaters.js) under another flag: its
@@ -1220,6 +1225,7 @@ const build1340 = 14113327;
 const build1400 = 14211474;
 
 const events = [
+  { name: hordeBash, flag: hordeFlag, firstBuild: 3700114, lastBuild: 3700114 },
   { name: fortnitemares, flag: fortnitemares, firstBuild: 3724489, lastBuild: 3757339 },
   // 6.20's and 6.21's Fortnitemares (above): Save the World's Part 1 (Hexsylvania, its quests and Candy,
   // events/fortnitemares.js), its Mini-Bosses with Candy, Battle Royale's challenges, lobby and bus, and the Leaky Lake's

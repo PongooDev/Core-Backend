@@ -121,7 +121,7 @@ test("the admin panel shows and sets a 1.7.2 player's storm shields, which are m
   }
 });
 
-test("RequestEventFlags answers with no active event and when to ask again; IncrementNamedCounterStat counts in named_counters", async () => {
+test("RequestEventFlags answers with Horde Bash and when to ask again; IncrementNamedCounterStat counts in named_counters", async () => {
   const backend = await startBackend();
   try {
     const player = await userLogin(backend.port, "Events172");
@@ -132,7 +132,7 @@ test("RequestEventFlags answers with no active event and when to ask again; Incr
     assert.equal(flags.status, 200);
     const [notification] = flags.body.notifications;
     assert.equal(notification.primary, true);
-    assert.deepEqual(notification.eventFlags, []);
+    assert.deepEqual(notification.eventFlags, ["EventFlag.Horde"]);
     assert.ok(Date.parse(notification.refreshTime) > before);
 
     await run("IncrementNamedCounterStat", { counterName: "HomebaseRatingViewed" });
@@ -207,14 +207,14 @@ test("Send Feedback's multipart upload is accepted and kept nowhere", async () =
 
 // Issue #45: 1.7.2's quest driven missions (the tapes of Keep Circulating the Tapes) only go on theaters tagged
 // Theater.MainProgression, a tag 1.7.2 defines and the theater dump predates.
-test("1.7.2's main theaters carry Theater.MainProgression; Cert's and the tutorial's don't", async () => {
+test("1.7.2's main theaters carry Theater.MainProgression; Cert's, the tutorial's and the horde's don't", async () => {
   const { worldInfo } = await import("../src/world/theaters.js");
   const tags = (build) => inBuild(build, () => worldInfo(new Date("2026-10-26T12:00:00Z")).theaters
     .map((theater) => [theater.runtimeInfo.theaterType, theater.runtimeInfo.theaterTags.gameplayTags.map(({ tagName }) => tagName)]));
   assert.deepEqual(tags(build172), [
     ["Standard", ["Stat.Theater.PvE01", "Theater.MainProgression"]], ["Standard", ["Stat.Theater.PvE02", "Theater.MainProgression"]],
     ["Standard", ["Stat.Theater.PvE03", "Theater.MainProgression"]], ["Standard", ["Stat.Theater.PvE04", "Theater.MainProgression"]],
-    ["Tutorial", []]
+    ["Tutorial", []], ["Standard", []]
   ]);
   assert.ok(tags(certBuild).every(([, list]) => !list.includes("Theater.MainProgression")));
 });
