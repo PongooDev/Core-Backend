@@ -906,8 +906,7 @@ const build1330 = 13884634;
 // after 13.40) is "Buckle Up!" in 13.40's data; its sizes here are the build's own four playlists' for play, not the "[PH]" copies'.
 const build1340 = 14113327;
 // 14.00 (CL-14211474, Update v14.00, 27 August 2020): its playlist dump has 13.40's 446, each with the same id and sizes, and a 1v1
-// test copy of the Arena's. 13.40's own modes stay on a host's switch there (Shuffle needs a server with CoreV2 c2e25bc0). Not yet Buckle Up!, whose
-// server side hasn't been run on 14.00.
+// test copy of the Arena's. 13.40's own modes stay on a host's switch there (Shuffle needs a server with CoreV2 c2e25bc0).
 const build1400 = 14211474;
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 // 🟡 No source found has the second wave's days, their order, or which of a mode's team sizes ran (the sizes themselves are the
@@ -2388,16 +2387,16 @@ export const ltms = [
   { id: "ragsToRichesSquads", name: "Rags to Riches (Squads)", playlistId: 892, playlistName: "Playlist_Titanium_Squads", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "100 Teams × 4", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Squads, 13.40's)." },
-  { id: "joyRideSolo", name: "Buckle Up! (Solo)", playlistId: 10312, playlistName: "Playlist_Nitrogen_Solo", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "joyRideSolo", name: "Buckle Up! (Solo)", playlistId: 10312, playlistName: "Playlist_Nitrogen_Solo", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "16 Teams × 1", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen_Solo, 13.40's)." },
-  { id: "joyRideDuos12", name: "Buckle Up! (Duos, 12 players)", playlistId: 10316, playlistName: "Playlist_Nitrogen12_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "joyRideDuos12", name: "Buckle Up! (Duos, 12 players)", playlistId: 10316, playlistName: "Playlist_Nitrogen12_Duos", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 6, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "6 Teams × 2", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen12_Duos, 13.40's)." },
-  { id: "joyRideDuos14", name: "Buckle Up! (Duos, 14 players)", playlistId: 10319, playlistName: "Playlist_Nitrogen14_Duos", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "joyRideDuos14", name: "Buckle Up! (Duos, 14 players)", playlistId: 10319, playlistName: "Playlist_Nitrogen14_Duos", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 7, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "7 Teams × 2", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen14_Duos, 13.40's)." },
-  { id: "joyRideTrios", name: "Buckle Up! (Trios)", playlistId: 10317, playlistName: "Playlist_Nitrogen12_Trios", eventFlag: null, builds: [build1340, build1340], seasons: [13],
+  { id: "joyRideTrios", name: "Buckle Up! (Trios)", playlistId: 10317, playlistName: "Playlist_Nitrogen12_Trios", eventFlag: null, builds: [build1340, build1400], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 4, maxTeamSize: 3, maxSquadSize: 3 },
     teams: "4 Teams × 3", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen12_Trios, 13.40's)." },
 ];

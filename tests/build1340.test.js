@@ -36,11 +36,11 @@ test("13.40 has 13.30's playlists and Tank Battle's Squads, and Arsenal in the S
 });
 
 // A mode of 13.40's own that only a host turns on: off without a switch and with Original dates on, listed and sized by its asset with it.
-const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize, lastBuild = v1400) => {
+const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize) => {
   const ltm = ltms.find((entry) => entry.id === id);
-  assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, Number(lastBuild)]], id);
+  assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, 14211474]], id);
   const on = { matchmakingModes: { [id]: true } };
-  for (const build of new Set([v1340, lastBuild])) {
+  for (const build of [v1340, v1400]) {
     assert.deepEqual([ltmOn(id, build, { matchmakingModes: {} }), ltmOn(id, build, { ...on, ltmOriginalDates: true }), ltmOn(id, build, on)], [false, false, true], `${id} ${build}`);
     assert.equal(ltmFrontEndPlaylists(build, on).find(({ name }) => name === playlistName)?.enabled, true, `${id} ${build}`);
     for (const field of [playlistId, playlistName.toLowerCase()]) {
@@ -65,9 +65,9 @@ test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's and 14.00's, fo
   assert.match(epicPlaylistImageOf("Playlist_Tank_Solo", v1340), /TankBattle/);
 });
 
-test("Buckle Up!, the Joy Ride taxi mode, is 13.40's, for a host to turn on", () => {
+test("Buckle Up!, the Joy Ride taxi mode, is 13.40's and 14.00's, for a host to turn on", () => {
   for (const mode of [["joyRideSolo", "Playlist_Nitrogen_Solo", 10312, 16, 1], ["joyRideDuos12", "Playlist_Nitrogen12_Duos", 10316, 6, 2],
-    ["joyRideDuos14", "Playlist_Nitrogen14_Duos", 10319, 7, 2], ["joyRideTrios", "Playlist_Nitrogen12_Trios", 10317, 4, 3]]) hostMode(...mode, v1340);
+    ["joyRideDuos14", "Playlist_Nitrogen14_Duos", 10319, 7, 2], ["joyRideTrios", "Playlist_Nitrogen12_Trios", 10317, 4, 3]]) hostMode(...mode);
 });
 
 test("13.40's Battle Royale objectives carry their stats themselves, as 13.30's rows have them", () => {
