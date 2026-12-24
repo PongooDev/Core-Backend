@@ -7,16 +7,17 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { astronomicalChallengesFlagsNow, astronomicalStates } from "../src/events/astronomical.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
-import { sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { datedEvent, sanitizeDatedFlags, shiftedDatedSchedule } from "../src/events/datedflags.js";
 import { activeEventFlags, blockbuster2018Phase1, configureEvents, deadpoolYachtCalendarEvent, lobbySeason11, lobbySeason12,
   partyRoyaleStageCalendarEvent, partyRoyaleStageSince } from "../src/events/events.js";
+import { galileoChallengesFlagsNow, galileoLootRows, starWarsDayLootWeights, starWarsDayStates } from "../src/events/galileo2019.js";
 import { inOriginalWindow, ltmFrontEndPlaylists, ltmOn, ltms } from "../src/events/ltms.js";
 import { athenaChallengeSchedules, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { noBotModes } from "../src/matchmaking/botmodes.js";
 import { contentPage } from "../src/services/content/pages.js";
 import { playlistInformationFor } from "../src/services/content/playlistimages.js";
-import { send, startBackend, userLogin } from "./helpers.js";
+import { post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 12.50 (CL-13137020, Update v12.50, 29 April 2020), Party Royale and Operation: Payload, on its own data (gamedata/13137020).
 const v1250 = "13137020";
@@ -138,4 +139,61 @@ test("12.50's Party Royale and Payload cards have Epic's tiles, Party Royale's E
   assert.equal(imageOn(v1241, "Playlist_Papaya"), undefined, "12.41's page had no Party Royale");
   assert.match(entry(v1250, "Playlist_Papaya").description, /^Welcome to Party Royale, a new experimental and evolving space\./);
   assert.equal(entry(v1241, "Playlist_Papaya").description, undefined, "12.41's page had no Party Royale");
+});
+
+test("12.50's Star Wars Day: 3 to 6 May, the Star Wars Challenges and feats without XP, the lightsabers' weights by item", () => {
+  const flags = (iso, config = season12(), build = v1250) => withConfig(config, () => galileoChallengesFlagsNow(at(iso), build).sort());
+  const weights = (iso, config = season12(), build = v1250) => withConfig(config, () => starWarsDayLootWeights(build, at(iso)));
+  const on = ["CalendarEvent_Season11_Galileo", "CalendarEvent_Season11_Galileo_Feats", "EventFlag.LTE_Galileo", "EventFlag.LTE_Galileo_Feats"];
+  assert.deepEqual(flags("2020-05-03T13:59:00Z"), []);
+  assert.deepEqual(flags("2020-05-03T14:00:00Z"), on);
+  assert.deepEqual(flags("2020-05-05T23:59:00Z"), on);
+  assert.deepEqual(flags("2020-05-06T00:00:00Z"), []);
+  assert.deepEqual(flags("2020-05-04T12:00:00Z", season12(), v1241), [], "12.50 was the build of those days");
+  assert.deepEqual(flags("2020-05-04T12:00:00Z", season12({ starWarsDay1250: { mode: "off" } })), []);
+  assert.deepEqual(weights("2020-05-01T12:00:00Z"), []);
+  assert.deepEqual(weights("2020-05-04T12:00:00Z", season12(), v1241), []);
+  const rows = weights("2020-05-04T12:00:00Z");
+  assert.equal(rows.length, 16, "two tables, two lists, four colours");
+  assert.deepEqual(rows[0], { table: "/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client",
+    list: "WorldList.AthenaLoot.Weapon.Shotgun", item: "GalileoLobsterKayak", weight: 0.016 });
+  assert.deepEqual(withConfig(season12(), () => galileoLootRows(v1250, at("2020-05-04T12:00:00Z"))), [], "no row by its number");
+  const schedule = shiftedDatedSchedule(datedEvent("starWarsDay1250"), { startAt: "2026-12-06T20:00:00.000Z" });
+  const custom = season12({ starWarsDay1250: { mode: "custom", schedule } });
+  assert.deepEqual(flags("2026-12-06T19:59:00Z", custom), []);
+  assert.deepEqual(flags("2026-12-06T20:01:00Z", custom), on, "the admin's times");
+  assert.ok(withConfig(season12(), () => starWarsDayStates(at("2020-05-01T12:00:00Z"), v1250)).length > 0, "the timeline knows the change to come");
+  assert.deepEqual(eventCard("starWarsDay1250").ranges, [[13137020, 13137020]]);
+  inBuild(v1250, () => {
+    const schedules = athenaChallengeSchedules();
+    assert.equal(schedules.season11_schedule_event_galileo.eventName, "EventFlag.LTE_Galileo");
+    assert.equal(schedules.season11_schedule_event_galileo_feats.eventName, "EventFlag.LTE_Galileo_Feats");
+  });
+});
+
+test("12.50's Star Wars Day on a running backend: the challenges at the quest login, the weights for the gameserver alone", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Saber1250");
+    const server = await userLogin(backend.port, "CoreServer1250");
+    const ask = async (method, path, token, body) => (await send({ host: "127.0.0.1", port: backend.port, method, path, body,
+      headers: { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-12.50-CL-13137020", Authorization: `bearer ${token}`,
+        ...(body ? { "Content-Type": "application/json" } : {}) } })).body;
+    const gameIni = async (token) => String(await ask("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini", token));
+    const day = 24 * 60 * 60 * 1000;
+    const iso = (days) => new Date(Date.now() + days * day).toISOString();
+    const quests = async () => {
+      const { profileChanges } = await ask("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/ClientQuestLogin?profileId=athena&rvn=-1`, player.token, "{}");
+      return Object.values(profileChanges[0].profile.items).map(({ templateId }) => templateId.toLowerCase()).filter((id) => id.includes("galileo_dealdamage_lobster"));
+    };
+    await post(backend.port, "/admin/api/events/schedule", undefined, { event: "starWarsDay1250", mode: "off" });
+    assert.deepEqual(await quests(), []);
+    assert.ok(!(await gameIni(server.token)).includes("HotfixedLootWeights"));
+    await post(backend.port, "/admin/api/events/schedule", undefined, { event: "starWarsDay1250", mode: "custom", startAt: iso(-1), endAt: iso(1) });
+    assert.ok((await gameIni(server.token)).includes("+Weights=\"/Game/Athena/Playlists/AthenaCompositeLP.AthenaCompositeLP;WorldList.AthenaLoot.Weapon.HighShotgun;GalileoLobsterRocket;0.016\""));
+    assert.ok(!(await gameIni(player.token)).includes("HotfixedLootWeights"));
+    assert.deepEqual(await quests(), ["quest:quest_s11_galileo_dealdamage_lobster_stage_1"]);
+  } finally {
+    await backend.close();
+  }
 });

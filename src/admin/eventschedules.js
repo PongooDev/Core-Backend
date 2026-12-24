@@ -619,6 +619,9 @@ export const eventCards = [
   { id: "astronomicalChallenges1241", kind: "dated", dated: "astronomicalChallenges1241", seasons: [12], name: "Astronomical challenges", builds: "12.41 – 12.61", ranges: [[12905909, 13498980]],
     key: "challenges", endOfKey: true, startLabel: "The challenges start", endLabel: "The challenges end",
     about: "The Astronomical challenges, from 21 April 2020 (Update v12.41) to the end of Chapter 2 Season 2's replay: dance at The Yacht or Apres Ski, bounce off five Astro heads (the Astro Antidote spray) and visit the stage north of Sweaty Sands, for the Rage emote. 🟡 The start's hour is Core's (14:00 UTC); no source gives their end." },
+  { id: "starWarsDay1250", kind: "dated", dated: "starWarsDay1250", seasons: [12], name: "Star Wars Day", builds: "12.50", ranges: [[13137020, 13137020]],
+    key: "sabers", endOfKey: true, startLabel: "Star Wars Day starts", endLabel: "Star Wars Day ends",
+    about: "Star Wars Day 2020, 3 to 6 May of Chapter 2 Season 2's replay: lightsabers in chests and floor loot again, and the Star Wars Challenges and feats of 11.30 open again. Set the times before a match starts: a match reads its loot as it starts. 🟡 The hours are Core's; Epic told no end." },
   // 11.50's Love and War (events/loveandwar.js).
   { id: "loveAndWar1150", kind: "dated", dated: "loveAndWar1150", seasons: [11], name: "Love and War", builds: "11.50", ranges: [[11265652, 11265652]],
     key: "loveAndWar", endOfKey: true, startLabel: "Love and War starts", endLabel: "Love and War ends",

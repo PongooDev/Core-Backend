@@ -15,7 +15,7 @@ import { finalFightRows } from "../../events/finalfight.js";
 import { textHotfixSection } from "./texthotfix.js";
 import { creativeInventoryTables } from "../../events/creativeinventory.js";
 import { fortnitemares2019Rows } from "../../events/fortnitemares2019.js";
-import { galileoLootRows } from "../../events/galileo2019.js";
+import { galileoLootRows, starWarsDayLootWeights } from "../../events/galileo2019.js";
 import { blackMondayLootWeights } from "../../events/seasonx.js";
 import { meteorStrikeRows } from "../../events/meteorstrike.js";
 import { unvaultingRows } from "../../events/unvaulting.js";
@@ -351,7 +351,8 @@ const firstKeychainBuild = 4288479;
 const hotfixedKeysSection = (build, gameserver) => (gameserver && Number(build) >= firstKeychainBuild && keychain.length
   ? ["[HotfixedEncryptionKeys]", ...keychain.map((entry) => `+Keys="${entry.replace(":", ",")}"`), ""].join("\r\n")
   : "");
-// Loot weights by item, for a build whose loot table's row names aren't known (events/seasonx.js blackMondayLootWeights): Core's
+// Loot weights by item, for a build whose loot table's row names aren't known (events/seasonx.js blackMondayLootWeights,
+// events/galileo2019.js starWarsDayLootWeights): Core's
 // gameserver reads this section beside the keys and sets the rows of the list that give the item. The engine's own hotfix leaves
 // it alone. Quoted, as the keys are.
 const hotfixedLootWeightsSection = (weights) => (weights.length
@@ -387,7 +388,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
       ...fortnitemares2019Rows(build), ...update1120Rows(build), ...galileoLootRows(build), ...theDeviceRows(build),
       ...livingWorldRows(build)], build)
-    + hotfixedLootWeightsSection(gameserver ? blackMondayLootWeights(build) : [])
+    + hotfixedLootWeightsSection(gameserver ? [...blackMondayLootWeights(build), ...starWarsDayLootWeights(build)] : [])
     + hotfixedKeysSection(build, gameserver);
   // 5.40's and 5.41's Storm Destruction switch, Athena.bMegaStormEnabled (events/stormdestruction.js, PongooDev/CoreV2#395).
   // The regions' QoS ping servers, the admin panel's (matchmaking/qos.js, Core-Backend #123): what the client's Auto

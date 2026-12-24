@@ -87,9 +87,22 @@ export function galileoLive1130States(now = new Date(), changelist = currentBuil
   return datedParts(windows, nowMs, galileoLive1130Event.parts);
 }
 
+// Star Wars Day 2020 (3 to 6 May, events/datedflags.js starWarsDay1250) on 12.50, the build of those days: the lightsabers
+// dropped again and the Star Wars Challenges and feats were open again, without XP (Digital Trends, Fortnite Insider). 12.50 ships
+// their schedules, quests (none gives XP) and weapons (gamedata/13137020). A player who has them from 11.30 keeps their progress.
+export const starWarsDayEvent = datedEvent("starWarsDay1250");
+const starWarsDayBuild = 13137020;
+export function starWarsDayStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  if (Number(changelist) !== starWarsDayBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const nowMs = now.getTime();
+  const windows = datedWindows(starWarsDayEvent, datedSettings(config)[starWarsDayEvent.id], nowMs, seasonMoment(now, null, starWarsDayEvent.season).getTime());
+  return datedParts(windows, nowMs, starWarsDayEvent.parts);
+}
+
 // The Star Wars Challenges' flags on now, for the athena profile's event schedules.
 export const galileoChallengesFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
-  (galileoChallenges1130States(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+  [...galileoChallenges1130States(now, changelist, config), ...starWarsDayStates(now, changelist, config)].slice(0, 1)
+    .flatMap(({ events }) => events.map(({ eventType }) => eventType));
 
 // The lightsabers in floor loot and chests from the show's end (14 December 2019: "they spawn randomly in chests and as floor
 // loot"). 11.30's and 11.31's AthenaLootPackages_Client both ship them in the shotgun lists at weight 0 (Shotgun.24 to .27 for
@@ -111,4 +124,15 @@ export function galileoLootRows(changelist = currentBuild(), now = new Date(), c
     || season4Overrides(changelist, config).on.includes(galileoCrashes);
   return crashes ? lightsaberRows.map((row) => ({ table: lootPackages, row: `WorldList.${row}`, column: "Weight", value: lightsaberWeight, dataTable: true }))
     : [];
+}
+
+// The lightsabers on Star Wars Day, for the gameserver (services/fortnite/cloudstorage.js [HotfixedLootWeights]). 12.50's loot table
+// hasn't been read and 13.00 has the Charge Shotgun in 11.30's rows, so Core finds the rows by their item in the same two lists: a
+// table without them gives nothing. The item is a part of its definition's name without underscores
+// (WID_Athena_Galileo_Lobster_Kayak). Solo, Duos and Squads roll from AthenaCompositeLP, which holds its own copy of the rows.
+const starWarsDayTables = [lootPackages, "/Game/Athena/Playlists/AthenaCompositeLP.AthenaCompositeLP"];
+export function starWarsDayLootWeights(changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) {
+  if (!starWarsDayStates(now, changelist, config)[0]?.events.length) return [];
+  return starWarsDayTables.flatMap((table) => ["Shotgun", "HighShotgun"].flatMap((list) => ["Kayak", "Limo", "Moped", "Rocket"]
+    .map((name) => ({ table, list: `WorldList.AthenaLoot.Weapon.${list}`, item: `GalileoLobster${name}`, weight: lightsaberWeight }))));
 }

@@ -513,6 +513,11 @@ export const jerkyShowAts = ["2020-04-23T23:00", "2020-04-24T14:00", "2020-04-25
 export const jerkyShowMs = 10 * 60000;
 export const jerkyDoorsMs = 30 * 60000;
 export const jerkyStart = Date.parse("2020-04-21T14:00:00.000Z");
+// Star Wars Day 2020 on 12.50 (events/galileo2019.js): Epic's post of 3 May 2020 ("Drop in game now"), the item shop's Star Wars days
+// (3 to 5 May, store/itemshop-season12.json). 🟡 The start's hour is Core's; Epic told no end (Xbox Wire: 5 May, dataminers: 6 May),
+// Core ends it with the shop's last day.
+const starWarsDayStart = Date.parse("2020-05-03T14:00:00.000Z");
+const starWarsDayEnd = Date.parse("2020-05-06T00:00:00.000Z");
 // Each show N: the hologram's countdown to it (JCD0N) from the last show's end (the first from the update's day), with JCD01,
 // the one countdown BP_Jerky_Scripting watches (the same time left, so the hologram reads the same); JLL, the show's level,
 // from the playlist's 30 minutes before to the show's end; from the show's start to its end JCDCN01 (BP_Jerky_Scripting's
@@ -1146,6 +1151,12 @@ export const datedEvents = [
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,
     challenges: "Season12_Jerky_Schedule", steps: [
       step("challenges", "The Astronomical challenges", [lteJerkyChallenges, jerkyChallengesCalendarEvent], jerkyStart, season12EndDay)
+    ] },
+  // 12.50's Star Wars Day (events/galileo2019.js): the lightsabers' loot weights follow it. Without `challenges`: its flags' switches are
+  // 11.30's (events/season4flags.js).
+  { id: "starWarsDay1250", name: "Star Wars Day (12.50)", season: 12, flag: lteGalileo, anchor: "sabers", parts: 1, steps: [
+      step("sabers", "Lightsabers in chests and floor loot, the Star Wars Challenges and their feats",
+        [lteGalileo, galileoCalendarEvent, lteGalileoFeats, galileoFeatsCalendarEvent], starWarsDayStart, starWarsDayEnd)
     ] },
   // 11.50's lead-up to Season 2 (events/goldlodge1150.js): the Lodge on the middle island turning to gold, a phase at a time.
   { id: "goldLodge1150", name: "The Lodge turns to gold (11.50)", season: 11, flag: goldLodgePhase(2), anchor: "phase2", parts: 4, steps: [
