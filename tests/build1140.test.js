@@ -85,7 +85,7 @@ test("11.40 keeps the lobby, the intro, Dungeons, the LTMs and 11.31's playlists
   assert.deepEqual(withConfig(season11(), () => galileo1130States(at("2020-01-15T12:00:00Z"), v1140)[0]?.events ?? []), []);
   assert.ok(!withConfig(season11(), () => galileoChallengesFlagsNow(at("2020-01-15T12:00:00Z"), v1140)).length);
   assert.deepEqual(withConfig(season11(), () => winterfestStates(at("2019-12-20T00:00:00Z"), v1140)[0]?.events ?? []), []);
-  for (const id of ["hollyJollyRansom", "frostnite2019", "season11Lobby", "dungeons2019", "misfitToys"]) {
+  for (const id of ["hollyJollyRansom", "seasonsHauntings", "frostnite2019", "season11Lobby", "dungeons2019", "misfitToys"]) {
     assert.ok(eventSchedules({}).find((card) => card.id === id).ranges.some(([from, to]) => from <= Number(v1140) && Number(v1140) <= to), id);
   }
   for (const id of ["galileo1130", "galileoChallenges1130", "winterfest1131"]) {

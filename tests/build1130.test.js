@@ -281,7 +281,7 @@ test("Holly Jolly Ransom and Frostnite 2019 are served on 11.30 from 12 December
   onReplay("2019-12-13T12:00:00Z", () => {
     const flags = activeEventFlags(v1130);
     for (const flag of [season11WinterFest1, season11Frostnite]) assert.ok(flags.includes(flag), flag);
-    assert.equal(flags.includes(season11WinterFest2), false, "Season's Hauntings isn't served");
+    assert.equal(flags.includes(season11WinterFest2), false, "Season's Hauntings is 11.31's");
     for (const flag of [season11WinterFest1, season11Frostnite]) assert.equal(activeEventFlags(v1121).includes(flag), false, flag);
     inBuild(v1121, () => assert.ok(!eventQuests().some((questId) => questId.startsWith("s11_holdfast") || questId === "s11_landmark_quest_f1")));
   });

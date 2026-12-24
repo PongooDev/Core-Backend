@@ -108,7 +108,7 @@ test("11.50 keeps the lobby, the intro, Dungeons, Save the World's holidays and 
     assert.ok(first <= Number(v1150) && Number(v1150) <= last, id);
   }
   assert.deepEqual(buildPlaylists[v1150], buildPlaylists[v1140]);
-  for (const id of ["hollyJollyRansom", "frostnite2019", "season11Lobby", "dungeons2019", "misfitToys", "loveAndWar1150"]) {
+  for (const id of ["hollyJollyRansom", "seasonsHauntings", "frostnite2019", "season11Lobby", "dungeons2019", "misfitToys", "loveAndWar1150"]) {
     assert.ok(eventSchedules({}).find((card) => card.id === id).ranges.some(([from, to]) => from <= Number(v1150) && Number(v1150) <= to), id);
   }
   assert.deepEqual(eventCard("misfitToys").ranges, [[11039906, 11265652]]);

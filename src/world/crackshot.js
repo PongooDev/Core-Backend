@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { season11WinterFest1 } from "../events/hollyjollyransom.js";
+import { season11WinterFest1, season11WinterFest2 } from "../events/hollyjollyransom.js";
 import { isEventActive } from "../events/events.js";
 import { perBuild } from "../gamedata/read.js";
 import { questPath } from "./quests.js";
@@ -16,10 +16,11 @@ import { questPath } from "./quests.js";
 //   Stat.ZoneTheme.WinterZone2019) for Protect the Presents, each named by its difficulty (Stonewood_0 "Early Stonewood Difficulty",
 //   Stonewood_1, Plankerton1 and 2, Canny1 and 2, Twine1 and 2, Endgame), the Mayday zones' names (world/hittheroad.js);
 // - the pin WM_PinHoliday.
-// Season's Hauntings' Merry Hell Maze (MissionGen_MerryHellMaze, S11_Landmark_Quest_G6) isn't placed: that line isn't served.
+// While Season's Hauntings runs too, its Merry Hell Maze (MissionGen_MerryHellMaze, S11_Landmark_Quest_G6: "Build a maze for Willow to
+// haunt in Crackshot's Neighborhood") is a third mission of each zone, 🟡 in the landmark's zones: the data names no zone for it.
 // No theater layout ships with the client, so the layout is Core's (🟡), as the Haunted Hotel's (world/hauntedhotel.js): a column for
 // each zone, at the main theaters' row of its difficulty (🟡 Stonewood_0 at Start_Zone3, then the Hit the Road pairing: Start_Zone5,
-// Normal, Hard and Nightmare Zone3/Zone5, Endgame_Zone5), each with both missions every day, no quest opening a zone. The missions'
+// Normal, Hard and Nightmare Zone3/Zone5, Endgame_Zone5), each with its missions every day, no quest opening a zone. The missions'
 // rewards are those rows' own. The player's own backpack (theater slot 0): the notes say nothing of starting without gear. The
 // globe's socket is a free one (PvP_01): Survival_Mode and Survival_Mode_2 are Hexsylvania's and the Storm King's, PvP_02 the
 // Dungeons'. The theater is only in world info while the requesting build serves Holly Jolly Ransom.
@@ -29,6 +30,7 @@ const zoneTheme = (name) => `/Game/World/ZoneThemes/Landmarks/WinterLandmark2019
 const generator = (name) => `/Game/World/MissionGens/EventPrimaryMissions/${name}.${name}_C`;
 export const kidnappedGenerator = generator("MissionGen_Kidnapped");
 export const protectThePresentsGenerator = generator("MissionGen_ProtectThePresents");
+export const merryHellMazeGenerator = generator("MissionGen_MerryHellMaze");
 const pin = "/Game/Environments/WorldMap/Blueprints/WM_PinHoliday.WM_PinHoliday_C";
 const difficultyTable = "/Game/Balance/DataTables/GameDifficultyGrowthBounds.GameDifficultyGrowthBounds";
 
@@ -41,18 +43,20 @@ export const crackshotZones = [
 const lineQuests = ["s11_reactivekill_quest_f2", "s11_fetch_quest_f3", "s11_gathercollect_quest_f4", "s11_fetch_quest_f5", "s11_gathercollect_quest_f6",
   "s11_fetch_quest_f7", "s11_custom_quest_f0", "s11_destroy_quest_f0", "s11_gathercollect_quest_f0", "s11_reactivekill_quest_f0", "s11_fetch_quest_fkey",
   "s11_fetch_quest_fgift"];
-const missions = (zone) => [
+const missions = (zone, withMaze) => [
   { generator: kidnappedGenerator, zoneTheme: zone.landmark, quests: ["s11_landmark_quest_f1"] },
-  { generator: protectThePresentsGenerator, zoneTheme: zone.presents, quests: lineQuests }
+  { generator: protectThePresentsGenerator, zoneTheme: zone.presents, quests: lineQuests },
+  ...(withMaze ? [{ generator: merryHellMazeGenerator, zoneTheme: zone.landmark, quests: ["s11_landmark_quest_g6"] }] : [])
 ];
 
 const noRequirements = () => ({ commanderLevel: 0, personalPowerRating: 0, partyPowerRating: 0 });
 const everyLanguage = (text) => Object.fromEntries(["de", "ru", "ko", "zh-hant", "pt-br", "en", "it", "fr", "zh-cn", "es", "ar", "ja",
   "pl", "es-419", "tr"].map((language) => [language, text]));
 
-const layout = perBuild((read) => {
+const layoutWith = (withMaze) => perBuild((read) => {
   const { missionGenerators = {}, zoneThemes = {}, difficulties = {}, mapPins = [] } = read("world", {});
-  if (!mapPins.includes(pin) || !missionGenerators[kidnappedGenerator] || !missionGenerators[protectThePresentsGenerator]) return null;
+  if (!mapPins.includes(pin) || !missionGenerators[kidnappedGenerator] || !missionGenerators[protectThePresentsGenerator]
+    || (withMaze && !missionGenerators[merryHellMazeGenerator])) return null;
   const zones = crackshotZones.filter((zone) => difficulties[zone.rowName] && zoneThemes[zone.landmark] && zoneThemes[zone.presents]);
   if (!zones.length) return null;
   const tiles = [];
@@ -62,7 +66,7 @@ const layout = perBuild((read) => {
     return {
       displayName: `Crackshot's Neighborhood (${row.recommendedRating}+)`,
       regionTags: { gameplayTags: [] },
-      tileIndices: missions(zone).map((mission, line) => {
+      tileIndices: missions(zone, withMaze).map((mission, line) => {
         const tileIndex = tiles.push({
           tileType: "AlwaysActive", zoneTheme: mission.zoneTheme, requirements: noRequirements(),
           linkedQuests: mission.quests.flatMap((questId) => (questPath(questId) ? [{ questDefinition: questPath(questId) }] : [])),
@@ -103,12 +107,14 @@ const layout = perBuild((read) => {
     fixedMissions
   };
 });
+const layout = layoutWith(false);
+const layoutWithMaze = layoutWith(true);
 
 // Crackshot's Neighborhood, when the requesting build serves Holly Jolly Ransom and has its content (a fresh copy: world info hands
 // out the theater's objects).
 export function crackshotTheater() {
   if (!isEventActive(season11WinterFest1)) return null;
-  const made = layout();
+  const made = (isEventActive(season11WinterFest2) ? layoutWithMaze() : null) ?? layout();
   return made ? structuredClone(made) : null;
 }
 

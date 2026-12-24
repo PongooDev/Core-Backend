@@ -814,10 +814,11 @@ export const dungeonsFlag = "EventFlag.Starlight";
 export const dungeons2020 = "Dungeons2020";
 export const dungeonsAutumn2020 = "DungeonsAutumn2020";
 // 11.30's Save the World winter (events/hollyjollyransom.js, events/frostnite2019.js): QuestMap2's Season11FQuestData callout and
-// Season11FQuestMap's two pages (Holly Jolly Ransom), Season11GQuestData's (Season's Hauntings, which isn't served), and
+// Season11FQuestMap's two pages (Holly Jolly Ransom), Season11GQuestData's (Season's Hauntings, 11.31's), and
 // Season11FrostniteQuestData's Frostnite callout.
 export const hollyJollyRansom = "HollyJollyRansom";
 export const season11WinterFest1 = "EventFlag.Season11.WinterFest.Quests.Phase1";
+export const seasonsHauntings = "SeasonsHauntings";
 export const season11WinterFest2 = "EventFlag.Season11.WinterFest.Quests.Phase2";
 // 11.40's Misfit Toys (events/misfittoys.js): QuestMap2's Season11HQuestData callout and Season11HQuestMap's two pages.
 export const misfitToys = "MisfitToys";
@@ -1366,6 +1367,8 @@ const events = [
   // 11.31 to 11.50 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js;
   // 11.50's quests and world data are 11.40's).
   { name: hollyJollyRansom, flag: season11WinterFest1, firstBuild: build1130, lastBuild: build1150 },
+  // 11.31's Season's Hauntings, from its content update's day (events/hollyjollyransom.js).
+  { name: seasonsHauntings, flag: season11WinterFest2, firstBuild: build1131, lastBuild: build1150 },
   { name: frostnite2019, flag: season11Frostnite, firstBuild: build1130, lastBuild: build1150 },
   // 11.30's XP coins (above): on from v11.30 to the season's end, so on all of 11.30 to 11.50 (each build's paks keep the
   // schedule, its 64 quests and the coins).

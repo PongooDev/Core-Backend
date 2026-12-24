@@ -14,7 +14,9 @@ import { activeEventFlags, configureEvents, dungeonsFlag, holidayDeco, lobbySeas
   winterfestTree } from "../src/events/events.js";
 import { frostnite2019WeekNow, season11Frostnite } from "../src/events/frostnite2019.js";
 import { galileo1130States, galileoChallengesFlagsNow, galileoLootRows } from "../src/events/galileo2019.js";
-import { season11WinterFest1 } from "../src/events/hollyjollyransom.js";
+import { eventQuests } from "../src/events/fortnitemares.js";
+import { season11WinterFest1, season11WinterFest2 } from "../src/events/hollyjollyransom.js";
+import { eventQuestLine } from "../src/events/quests.js";
 import { hasLtm, ltmOn, ltms } from "../src/events/ltms.js";
 import { season4Flag } from "../src/events/season4flags.js";
 import { winterfestFlagsNow, winterfestStates } from "../src/events/winterfest2019.js";
@@ -28,6 +30,7 @@ import { trackChanges } from "../src/profiles/changes.js";
 import { rewardKeysLeft, settleRewardGraphs } from "../src/profiles/rewardgraphs.js";
 import { configureItemShop } from "../src/store/itemshop.js";
 import { playlistTeamsOf, teamsOfPlaylist } from "../src/matchmaking/service.js";
+import { crackshotId, merryHellMazeGenerator } from "../src/world/crackshot.js";
 import { landmarkMissions } from "../src/world/landmarks.js";
 import { missionObjectives, questPath } from "../src/world/quests.js";
 import { worldInfo } from "../src/world/theaters.js";
@@ -226,6 +229,30 @@ test("Save the World's holidays carry to 11.31: Holly Jolly Ransom and Frostnite
     for (const flag of [season11WinterFest1, season11Frostnite]) assert.ok(flags.includes(flag), flag);
     assert.equal(frostnite2019WeekNow().name, "Frosty Turf");
   }));
+});
+
+test("Season's Hauntings from 26 December: G1 at quest login, its line to the Shark Attack! launcher, the maze in Crackshot's Neighborhood", () => {
+  const place = () => {
+    const world = worldInfo();
+    const index = world.theaters.findIndex(({ uniqueId }) => uniqueId === crackshotId);
+    return { tiles: world.theaters[index].tiles, missions: world.missions[index].availableMissions };
+  };
+  const mazes = () => place().missions.filter(({ missionGenerator }) => missionGenerator === merryHellMazeGenerator);
+  onReplay("2019-12-25T12:00:00Z", () => inBuild(v1131, () => {
+    assert.ok(!activeEventFlags(v1131).includes(season11WinterFest2));
+    assert.ok(!eventQuests().includes("s11_fetch_quest_g1"));
+    assert.deepEqual([place().tiles.length, mazes().length], [18, 0]);
+  }));
+  onReplay("2019-12-26T12:00:00Z", () => {
+    inBuild(v1131, () => {
+      for (const flag of [season11WinterFest1, season11WinterFest2]) assert.ok(activeEventFlags(v1131).includes(flag), flag);
+      assert.ok(eventQuests().includes("s11_fetch_quest_g1"));
+      for (const questId of ["s11_landmark_quest_g6", "s11_fetch_quest_g7"]) assert.ok(eventQuestLine(season11WinterFest2).has(questId), questId);
+      assert.deepEqual([place().tiles.length, mazes().length], [27, 9]);
+      assert.ok(place().tiles.some(({ linkedQuests }) => linkedQuests.some(({ questDefinition }) => /S11_Landmark_Quest_G6/i.test(questDefinition))));
+    });
+    assert.ok(!activeEventFlags("10708866").includes(season11WinterFest2), "11.30 came before the content update");
+  });
 });
 
 test("11.31's Lodge: the graph at quest login, a present a day with UnlockRewardNode, the fireplace's Supercharged XP", async () => {

@@ -2,7 +2,7 @@ import { currentBuild } from "../builds/context.js";
 import { outWithBuild } from "../builds/detect.js";
 import { getQuest } from "../gamedata/quests.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
-import { hollyJollyRansom, isEventActive, scheduleEventFlags, season11WinterFest1, season11WinterFest2 } from "./events.js";
+import { hollyJollyRansom, isEventActive, scheduleEventFlags, season11WinterFest1, season11WinterFest2, seasonsHauntings } from "./events.js";
 
 export { hollyJollyRansom, season11WinterFest1, season11WinterFest2 };
 
@@ -20,17 +20,23 @@ export { hollyJollyRansom, season11WinterFest1, season11WinterFest2 };
 // v11.40's Misfit Toys, so it stays on for the rest of 11.30.
 //
 // Season's Hauntings (Season11GQuestData, EventFlag.Season11.WinterFest.Quests.Phase2: S11_Fetch_Quest_G1 to S11_Fetch_Quest_G7 with
-// the Merry Hell Maze landmark G6) is in 11.30's paks, but no patch notes or wiki page record it running: the wiki has Holly Jolly
-// Ransom followed by Misfit Toys. 🟡 It isn't served.
+// the Merry Hell Maze landmark G6, "Build a maze for Willow to haunt in Crackshot's Neighborhood") is in 11.30's paks and came out in
+// 11.31's first content update: Epic's Homebase Status Report of 25 December 2019 (its text on devtrackers.gg) has the questline
+// unlock the Shark Attack Launcher (Schematic:SID_Explosive_Shark_SR, G7's reward). Nothing in the data grants G1. 🟡 The report gives
+// no hour: from 26 December, 00:00 UTC, the turn of the same update's weekly store, and to the season's end, as Holly Jolly Ransom.
 export const hollyJollyRansomFrom = "2019-12-12T00:00:00.000Z";
+export const seasonsHauntingsFrom = "2019-12-26T00:00:00.000Z";
 
 // Reading the clock never starts the replay (as events/hexsylvania2019.js).
 export const onSeason11Replay = (from, now = new Date()) => outWithBuild(currentBuild(), from)
   || withoutSeasonStartRecording(() => seasonMoment(now, null, 11)).getTime() >= Date.parse(from);
 scheduleEventFlags(hollyJollyRansom, () => onSeason11Replay(hollyJollyRansomFrom));
+scheduleEventFlags(seasonsHauntings, () => onSeason11Replay(seasonsHauntingsFrom));
 
 export const hollyJollyRansomQuests = ["s11_landmark_quest_f1"];
-export const hollyJollyRansomEventQuests = () => (isEventActive(season11WinterFest1) ? hollyJollyRansomQuests.filter((questId) => getQuest(questId)) : []);
+export const seasonsHauntingsQuests = ["s11_fetch_quest_g1"];
+export const hollyJollyRansomEventQuests = () => [...(isEventActive(season11WinterFest1) ? hollyJollyRansomQuests : []),
+  ...(isEventActive(season11WinterFest2) ? seasonsHauntingsQuests : [])].filter((questId) => getQuest(questId));
 
 // 11.30's Winter Llama (store/catalog.js, cardpacks/contents.js): CardPack_Event_2019_Winter, "Guarantees at least one Epic or better
 // limited time Toy weapon or Holiday Hero!", for Snowflake Tickets, the tickets 11.30's Holly Jolly Ransom and Frostnite quests pay.
