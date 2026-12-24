@@ -897,31 +897,35 @@ export const season12EventItems = [
   s12Item("Hero:hid_commando_015_m_v1_blockbuster_sr_t01", 2800, "2020-06-06T00:00:00.000Z", null, 13498980),
   s12Item("Hero:hid_commando_015_f_v1_blockbuster_sr_t01", 2800, "2020-06-06T00:00:00.000Z", null, 13498980),
   s12Item("Schematic:sid_launcher_flintlock_sr_ore_t01", 1680, "2020-06-13T00:00:00.000Z", null, 13498980)];
-const season12Items = (now) => {
-  const moment = seasonMoment(now, null, 12).getTime();
-  return season12EventItems.filter(({ templateId, from, until, fromBuild }) => moment >= Date.parse(from) && !(until && moment >= Date.parse(until))
-    && Number(currentBuild()) >= fromBuild
+// A season's items on sale at its replay's moment (from Season 12 on).
+const datedItems = (items, season, now) => {
+  const moment = seasonMoment(now, null, season).getTime();
+  return items.filter(({ templateId, from, until, fromBuild }) => moment >= Date.parse(from) && !(until && moment >= Date.parse(until))
+    && !(Number(currentBuild()) < fromBuild)
     && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, until, fromBuild, ...item }) => item);
 };
+const season12Items = (now) => datedItems(season12EventItems, 12, now);
 export const season12StoreEnd = "2020-06-17T00:00:00.000Z";
 const season12Now = () => storeEventNow() === lobbySeason12;
-// 13.00's (CL-13649278), 13.20's and 13.30's Chapter 2 Season 3 store, each item from its own day on Season 13's replay. Epic's Homebase Status Reports
-// for the season (devtrackers.gg's copies; fortnite.com refuses scripted reads) date them, 8 PM ET being 00:00 UTC, and none ends
-// any of these:
+// 13.00's (CL-13649278) to 13.40's Chapter 2 Season 3 store, each item from its own day on Season 13's replay. Epic's Homebase Status
+// Reports for the season (devtrackers.gg's copies; fortnite.com refuses scripted reads) date them, 8 PM ET being 00:00 UTC:
 // - 6.17 report: the Walloper from June 19 (Schematic:SID_Blunt_Hammer_Flintlock_SR_Ore_T01, WID "Walloper") and Star-Spangled
 //   Headhunter from June 26.
 // - 6.30 report: Tricera Ops Ramirez (Hero:HID_Commando_039_Pajama_Party_SR_T01), Patriot Penny, Old Glory A.C. and Stars and
 //   Stripes Jonesy, on sale with no day (🟡: from the report's, 1 July 00:00 UTC); Prehistoric Izza from July 10; Jurassic Ken from
 //   July 17.
 // - 7.21 report: Paleo Luna from July 24 and Archaeolo-Jess from July 31.
-// The 8.5 report's Dennis Jr., Surround Pound and Redline Ramirez came with 13.40, so they aren't sold. The Boombox and Primal
-// weapons are in 13.30's data, but no 2020 report has them in this store: the wikis' "Blasted Badlands" is the later years' too.
+// - 8.5 report: Dennis Jr. and Surround Pound from August 7, Redline Ramirez from August 14.
+// - 8.18 report: Tactical Assault Sledgehammer from August 21.
+// The last two reports' items came out on 13.40's days, so earlier builds don't sell them, and end on September 4; the others name no end.
+// The other Boombox and the Primal weapons are in 13.30's data, but no 2020 report has them in this store: the wikis' "Blasted Badlands"
+// is the later years' too.
 // 🟡 One of each. The Fortnite Wiki gives Old Glory A.C., Jurassic Ken and Archaeolo-Jess 2,800 Gold; the others have their kind's
-// price, a legendary hero's 2,800 and a legendary schematic's 1,680.
+// price, a legendary hero's 2,800, a Mythic one's 3,200 and a legendary schematic's 1,680.
 // Its trackers are Season13.* (Core's name); its items count down to the season's end, 27 August 2020 00:00 UTC (its replay's 71 days).
 // A build without an item's data leaves it out (eventStoreOffers), as 13.00 does Tricera Ops Ramirez and Jurassic Ken.
 const season13StoreBuild = 13649278;
-const s13Item = (templateId, price, from) => ({ templateId, price, limit: 1, from });
+const s13Item = (templateId, price, from, until, fromBuild) => ({ templateId, price, limit: 1, from, until, fromBuild });
 export const season13EventItems = [
   s13Item("Schematic:sid_blunt_hammer_flintlock_sr_ore_t01", 1680, "2020-06-20T00:00:00.000Z"),
   s13Item("Hero:hid_commando_guntough_f_4thjuly_sr_t01", 2800, "2020-06-27T00:00:00.000Z"),
@@ -932,12 +936,12 @@ export const season13EventItems = [
   s13Item("Hero:hid_constructor_027_dinoconstructor_sr_t01", 2800, "2020-07-11T00:00:00.000Z"),
   s13Item("Hero:hid_ninja_039_dino_ninja_sr_t01", 2800, "2020-07-18T00:00:00.000Z"),
   s13Item("Hero:hid_ninja_029_dinoninja_sr_t01", 2800, "2020-07-25T00:00:00.000Z"),
-  s13Item("Hero:hid_outlander_zoneharvest_blockbuster_sr_t01", 2800, "2020-08-01T00:00:00.000Z")];
-const season13Items = (now) => {
-  const moment = seasonMoment(now, null, 13).getTime();
-  return season13EventItems.filter(({ templateId, from }) => moment >= Date.parse(from)
-    && !weeklyFeatured(now).some((item) => item.templateId === templateId)).map(({ from, ...item }) => item);
-};
+  s13Item("Hero:hid_outlander_zoneharvest_blockbuster_sr_t01", 2800, "2020-08-01T00:00:00.000Z"),
+  s13Item("Hero:hid_constructor_029_radstoryconstructor_sr_t01", 3200, "2020-08-08T00:00:00.000Z", "2020-09-05T00:00:00.000Z", 14113327),
+  s13Item("Schematic:sid_blunt_hammer_boombox_sr_ore_t01", 1680, "2020-08-08T00:00:00.000Z", "2020-09-05T00:00:00.000Z", 14113327),
+  s13Item("Hero:hid_commando_011_f_v1_roadtrip_sr_t01", 2800, "2020-08-15T00:00:00.000Z", "2020-09-05T00:00:00.000Z", 14113327),
+  s13Item("Hero:hid_commando_gunheadshot_m_v1_roadtrip_sr_t01", 2800, "2020-08-22T00:00:00.000Z", "2020-09-05T00:00:00.000Z", 14113327)];
+const season13Items = (now) => datedItems(season13EventItems, 13, now);
 export const season13StoreEnd = "2020-08-27T00:00:00.000Z";
 const season13Now = () => storeEventNow() === lobbySeason13;
 // No event running: 5.0's persistent weekly store alone (persistentWeeklyBuild), with no event items.

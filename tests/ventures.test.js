@@ -304,7 +304,7 @@ test("over the wire: the zone's backpack is theater2, saved for the next login; 
   }
 });
 
-test("13.00's to 13.30's Event Store is Season 13's, each item from its day in Epic's reports and only where the build has it; 12.61's stays as it was", () => {
+test("13.00's to 13.40's Event Store is Season 13's, each item from its day in Epic's reports and only where the build has it; 12.61's stays as it was", () => {
   const at = (build, iso, run) => {
     configureEvents({ mode: "auto", seasonStarts: { 12: "2020-02-20", 13: "2020-06-17" } });
     try {
@@ -328,8 +328,14 @@ test("13.00's to 13.30's Event Store is Season 13's, each item from its day in E
   assert.equal(at(v1330, "2020-07-22T12:00:00Z", eventStoreInstanceNow), "Season13.STWSpecialEventStoreFront");
   assert.equal(at(v1330, "2020-07-22T12:00:00Z", eventStoreEnds).stwEventStoreEnd.toISOString(), "2020-08-27T00:00:00.000Z");
   assert.deepEqual(offered(v1320, "2020-08-01T12:00:00Z"), august, "13.20 has all ten");
+  const added = (build, day) => offered(build, day).filter((id) => !august.includes(id));
+  const [dennisJr, pound, ramirez, sledgehammer] = ["hero:hid_constructor_029_radstoryconstructor_sr_t01", "schematic:sid_blunt_hammer_boombox_sr_ore_t01",
+    "hero:hid_commando_011_f_v1_roadtrip_sr_t01", "hero:hid_commando_gunheadshot_m_v1_roadtrip_sr_t01"];
+  assert.deepEqual(["2020-08-07", "2020-08-08", "2020-08-15", "2020-08-22"].map((day) => added(v1340, `${day}T12:00:00Z`)),
+    [[], [dennisJr, pound], [dennisJr, pound, ramirez], [dennisJr, pound, ramirez, sledgehammer]], "the 8.5 and 8.18 reports' items, on 13.40");
+  assert.deepEqual(added(v1330, "2020-08-22T12:00:00Z"), [], "13.30 has their data, but had left when they came");
   const v1300 = "13649278";
-  const lacking = inBuild(v1300, () => season13EventItems.filter(({ templateId }) => !getItem(templateId)).map(({ templateId }) => templateId.toLowerCase()));
+  const lacking = inBuild(v1300, () => season13EventItems.filter(({ templateId, fromBuild }) => !fromBuild && !getItem(templateId)).map(({ templateId }) => templateId.toLowerCase()));
   assert.deepEqual(lacking, ["hero:hid_commando_039_pajama_party_sr_t01", "hero:hid_ninja_039_dino_ninja_sr_t01"]);
   assert.deepEqual(offered(v1300, "2020-08-01T12:00:00Z"), august.filter((id) => !lacking.includes(id)));
   assert.equal(at("13498980", "2020-06-01T12:00:00Z", eventStoreInstanceNow), "Season12.STWSpecialEventStoreFront");
