@@ -203,7 +203,7 @@ test("11.20's collection book has every special page of its data, the Storm King
   const now = pages(v1120);
   for (const id of ["PageSpecial_StormKing_Weapons", "PageSpecial_StormKing_Weapons_Crystal", "PageSpecial_BlackMetal_Weapons", "PagePromo_Heroes_BBPromo"]) assert.ok(now.includes(id), id);
   assert.equal(new Set(now).size, now.length);
-  assert.equal(pages(v1111).some((id) => /Boombox|StormKing/.test(id)), false, "11.11's as before");
+  assert.equal(pages(v1111).some((id) => /StormKing|BBPromo/i.test(id)), false, "11.11's data has neither");
 });
 
 test("Every profile on 11.20 has the explosive ammo schematic its launchers need, on 11.11 none", () => {
