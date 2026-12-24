@@ -38,7 +38,7 @@ export { cramSession2018 };
 //   100 AMP-UP!), _KillWaterHusks_ ("A Watery Grave": 300 Water Husks, 100 FROST-UP!), _KillMistMonsters_ ("Danger in the
 //   Mist": 50 Mist Monsters, 100 RE-PERK!) and _KillMiniBosses_ ("You're Not the "Mini-Boss" of Me": a Mini-Boss alert's
 //   Mini-Boss, a choice of 8, 4 or 2 of the first three evolution materials). The four perk quests are in Core's data
-//   from 5.0 (CL-4214610), granted by nothing; GenericQuest_CompleteStormZones_Repeatable, beside them, is Road Trip's
+//   from 5.0 (CL-4214610), Road Trip's there (events/roadtrip2018.js); GenericQuest_CompleteStormZones_Repeatable, beside them, is Road Trip's
 //   (LTE_HordeBash) in 6.00's data.
 // HalloweenQuest_KillVlad, new in 6.00's data too, is Fortnitemares 2018's (Update v6.20), not Cram Session's.
 export const cramSessionQuests = ["autumnquest_explorezones_1", "autumnquest_treasurechests_1", "autumnquest_safes_1",

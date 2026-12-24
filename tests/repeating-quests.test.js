@@ -9,6 +9,7 @@ import { send, startBackend, userLogin } from "./helpers.js";
 // Quests to do again and again (a TransientQuest that grants itself): profiles/progress.js repeatsItself.
 const agents = { "3700114": "game=Fortnite, engine=UE4, build=++Fortnite+Release-Cert-CL-3700114",
   "4000805": "game=Fortnite, engine=UE4, build=++Fortnite+Release-3.5-CL-4000805",
+  "4214610": "game=FortniteGame, engine=UE4, build=++Fortnite+Release-5.00-CL-4214610",
   "4402180": "game=FortniteGame, engine=UE4, build=++Fortnite+Release-6.00-CL-4402180",
   "5046157": "game=FortniteGame, engine=UE4, build=++Fortnite+Release-7.40-CL-5046157",
   "13498980": "game=FortniteGame, engine=UE4, build=++Fortnite+Release-12.61-CL-13498980",
@@ -53,9 +54,9 @@ test("a quest that grants itself to do again is a TransientQuest with no expiry 
   }
 });
 
-// The builds that hand one out: 1.7.2's Horde Bash, 3.5.1's Into the Storm, 6.00's Cram Session, 12.61's Blockbuster, 13.40's Birthday and 14.00's Hit the Road (its Starlight ones wait for the Dungeons' day).
+// The builds that hand one out: 1.7.2's Horde Bash, 3.5.1's Into the Storm, 5.0's Road Trip, 6.00's Cram Session, 12.61's Blockbuster, 13.40's Birthday and 14.00's Hit the Road (its Starlight ones wait for the Dungeons' day).
 for (const [build, questId] of [["3700114", "scavengerquest_completestormzones"], ["4000805", "stormquest_2018_completestormzones_repeatable"], ["4402180", "genericquest_killfirehusks_repeatable"],
-  ["13498980", "blockbusterquest_2018_killminibosses_repeatable"], ["14113327", "anniversaryquest_2019_complete_cake_repeatable"],
+  ["4214610", "genericquest_completestormzones_repeatable"], ["13498980", "blockbusterquest_2018_killminibosses_repeatable"], ["14113327", "anniversaryquest_2019_complete_cake_repeatable"],
   ["14211474", "maydayquest_2019_collectcasettes_repeatable"]]) {
   test(`${build}: ${questId} starts over each time it is claimed, not before`, async () => {
     const backend = await startBackend();

@@ -76,14 +76,21 @@ export const weeklyHordeQuests = (week) => [`hordequest_hidden_weekly${week}`,
 export const weeklyHordeStarts = { 4: "2018-08-30T00:00:00.000Z", 6: "2018-09-13T00:00:00.000Z", 7: "2018-09-20T00:00:00.000Z" };
 export const weeklyHordeWeek = (now = new Date()) => [...weeklyHordeWeeks].reverse().find((week) => getQuest(`hordequest_hidden_weekly${week}`)
   && (!weeklyHordeStarts[week] || seasonMoment(now, null, 5).getTime() >= Date.parse(weeklyHordeStarts[week]))) ?? null;
+// Update v5.00's repeatable quests (Quests/Generic, each granting itself again; nothing in 5.0's to 5.41's data grants the first): "Danger in the
+// Mist", "Set the World on Fire", "Forces of Nature" and "A Watery Grave" for perk materials (50 Mist Monsters: 100 RE-PERK!; 300 Fire, Nature or
+// Water Husks: 100 FIRE-UP!, AMP-UP! or FROST-UP!) and "Killer Storms" for Gold (2 storm zones: 100). 🟡 The notes give no end: they run with Road
+// Trip, whose category 6.00's data has Killer Storms in; 6.00's notes bring the other four with Cram Session (events/cramsession2018.js).
+export const roadTripRepeatables = ["killmistmonsters", "killfirehusks", "killnaturehusks", "killwaterhusks", "completestormzones"]
+  .map((name) => `genericquest_${name}_repeatable`);
+
 // Every week's, for the event's quest line (events/quests.js).
-export const roadTripLineQuests = [...roadTripQuests, ...weeklyHordeWeeks.flatMap(weeklyHordeQuests)];
+export const roadTripLineQuests = [...roadTripQuests, ...roadTripRepeatables, ...weeklyHordeWeeks.flatMap(weeklyHordeQuests)];
 
 // The requesting build's Road Trip quests, when the event runs there: with its Weekly Horde Challenge's.
 export const roadTripEventQuests = (now = new Date()) => {
   if (!isEventActive(roadTrip2018)) return [];
   const week = weeklyHordeWeek(now);
-  return [...roadTripQuests, ...(week ? weeklyHordeQuests(week) : [])].filter((questId) => getQuest(questId));
+  return [...roadTripQuests, ...roadTripRepeatables, ...(week ? weeklyHordeQuests(week) : [])].filter((questId) => getQuest(questId));
 };
 
 // "Award Road Trip Tickets ... Award Horde Skill Points ... Perk Recombobulator materials are now distributed in Challenge

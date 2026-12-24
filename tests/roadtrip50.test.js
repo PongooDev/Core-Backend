@@ -6,7 +6,7 @@ import { inBuild } from "../src/builds/context.js";
 import { activeEventFlags, configureEvents, isEventActive, roadTrip2018 } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
 import { eventQuestLine } from "../src/events/quests.js";
-import { hordePoints, roadTripLlama, roadTripQuests, roadTripTickets } from "../src/events/roadtrip2018.js";
+import { hordePoints, roadTripLlama, roadTripQuests, roadTripRepeatables, roadTripTickets } from "../src/events/roadtrip2018.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { storefronts } from "../src/store/catalog.js";
 import { eventStoreEnds, eventStoreOffers, eventStorefront, roadTrip2018End, seasonalGold } from "../src/store/eventstore.js";
@@ -63,6 +63,21 @@ test("5.0 runs Road Trip: EventFlag.RoadTrip2018 and EventFlag.Horde, its quests
   for (const questId of ["hordequest_buildbase", "hordequest_progression_stonewood_1", "hordequest_progression_twine_14",
     "hordequest_progression_canny_5_repeatable", "hordequest_hidden_7"]) assert.ok(line.has(questId), questId);
   assert.ok(!line.has("outpostquest_t1_l4"), "the gates' Storm Shield Defenses aren't the event's");
+});
+
+test("5.0 to 5.41 hand out Update v5.00's five repeatable quests, 6.00 Cram Session's four of them", () => {
+  const generic = (build) => inBuild(build, eventQuests).filter((questId) => questId.startsWith("genericquest_"));
+  for (const build of [v500, v50, "4240749", "4288479", "4305896", "4352937", "4363240"]) assert.deepEqual(generic(build), roadTripRepeatables, build);
+  assert.deepEqual(generic(v45), []);
+  assert.ok(!generic("4424678").includes("genericquest_completestormzones_repeatable"), "Killer Storms is Road Trip's");
+  assert.equal(generic("4424678").length, 5);
+  assert.deepEqual(generic("4497486"), [], "6.20 ends Cram Session");
+  inBuild(v50, () => {
+    const rewards = roadTripRepeatables.map((questId) => getQuest(questId).rewards[0]);
+    assert.deepEqual(rewards.map(({ quantity }) => quantity), [100, 100, 100, 100, 100]);
+    assert.deepEqual(rewards.map(({ templateId }) => templateId.split(":")[1]), ["reagent_alteration_generic", "reagent_alteration_ele_fire", "reagent_alteration_ele_nature",
+      "reagent_alteration_ele_water", "eventcurrency_scaling"]);
+  });
 });
 
 test("the admin panel switches RoadTrip2018 (quests, llama, store) and Horde (theater, alerts) apart", () => {
