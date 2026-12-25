@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
+import { isDoorToDarkness2020 } from "../events/doortodarkness.js";
 import { venturesSeasonNow, venturesTheaterSlot, venturesUnlockQuest } from "../events/ventures.js";
 import { getItem } from "../gamedata/items.js";
 import { perBuild } from "../gamedata/read.js";
+import { hauntedHotelMissions } from "./hauntedhotel.js";
 import { questPath } from "./quests.js";
 
 // Ventures' theater (13.30, events/ventures.js). What makes a theater a Venture is its slot: 13.30's UFortGlobals::IsInPhoenixZone
@@ -57,6 +59,12 @@ const hexsylvaniaFirst = [
   { from: 0, name: "MissionGen_TRV_Landmark", themes: [spooky("BP_ZT_TRV_HF_Intro")] },
   { from: 0, name: "MissionGen_1stTrapTheStorm", themes: [trapForests[0]] }
 ];
+// 14.20's The Door to Darkness (events/doortodarkness.js): Night 1, Survive the Night and The Door To Darkness, 🟡 beside them in the lowest
+// zone, as the hotel is of 11.01's Hexsylvania, whose pin 14.20's paks no longer have (WM_PinHalloween). SharedMissionLists' "Fortnitemares
+// 2019" puts nights 2 to 7 in any theater's Stat.ZoneTheme.HauntedHotel zone but a landmark mission's, and the first and last count by
+// their mission's own tag. The season's Survive the Night (34+) serves the nights as well.
+const doorToDarknessMissions = hauntedHotelMissions.map(({ generator, zoneTheme, laterZoneTheme, quests }) => (
+  { from: 0, name: generator.split(".").pop().replace(/_C$/, ""), themes: [zoneTheme, laterZoneTheme].filter(Boolean), quests }));
 const hexsylvaniaGroup = groupGenerators.map(([from, name]) => ({ from, name, ...(name === "MissionGen_4Gates_Group" && { daily: 42 }) }));
 
 // Each season's theater, by its name (events/ventures.js). color is its PhoenixDisplayInfo's; modifiers are its own in every one of its
@@ -91,7 +99,8 @@ const seasonTheaters = {
     modifiers: ["GameplayModifier:gm_phoenix_closequarters"],
     solo: hexsylvaniaSolo,
     group: hexsylvaniaGroup,
-    first: hexsylvaniaFirst
+    first: hexsylvaniaFirst,
+    door: doorToDarknessMissions
   }
 };
 
@@ -110,8 +119,8 @@ const content = perBuild((read) => {
     return pathOf.has(name) && own.length ? [{ ...kind, path: pathOf.get(name), themes: own, anywhere: themes === seasonThemes }] : [];
   });
   return {
-    seasons: Object.fromEntries(Object.entries(seasonTheaters).map(([name, { solo, group, first, themes }]) => [name,
-      { solo: known(solo, themes), group: known(group, themes), first: known(first, themes) }])),
+    seasons: Object.fromEntries(Object.entries(seasonTheaters).map(([name, { solo, group, first, door = [], themes }]) => [name,
+      { solo: known(solo, themes), group: known(group, themes), first: known(first, themes), door: known(door, themes) }])),
     zones: zones.filter((zone) => difficulties[`Theater_Phoenix_Zone${zone}`]).map((zone) => ({ zone, row: difficulties[`Theater_Phoenix_Zone${zone}`],
       groupRow: difficulties[`Theater_Phoenix_Group_Zone${zone}`] }))
   };
@@ -134,6 +143,7 @@ export function venturesTheater(now = new Date()) {
   const made = seasons[season.name];
   if (!open.length || !made.solo.length) return null;
   const day = now.toISOString().slice(0, 10);
+  const firsts = [...made.first, ...(isDoorToDarkness2020() ? made.door : [])];
   const modifiers = theater.modifiers.filter((templateId) => getItem(templateId));
   const tiles = [];
   const fixedMissions = [];
@@ -145,7 +155,7 @@ export function venturesTheater(now = new Date()) {
       ...kindsOf(made.solo, row.difficulty, below?.row.difficulty, soloMissions, seed).map((kind) => ({ kind, ...solo })),
       ...(groupRow ? kindsOf(made.group, groupRow.difficulty, below?.groupRow?.difficulty, 1, `${seed}:group`) : []).map((kind) => (
         { kind, rowName: `Theater_Phoenix_Group_Zone${zone}`, tierGroupName: groupRow.lootTierGroup })),
-      ...(index === 0 ? made.first : []).map((kind) => ({ kind, ...solo }))
+      ...(index === 0 ? firsts : []).map((kind) => ({ kind, ...solo }))
     ];
     // The missions that fit every map of the season take them in turn, one of the solo ones the first: a zone has it every day, and others.
     const anywhere = missions.filter(({ kind }) => kind.anywhere);
@@ -155,8 +165,10 @@ export function venturesTheater(now = new Date()) {
       const turn = kind.anywhere ? anywhere.indexOf(mission) - first + kind.themes.length * missions.length : roll(`${seed}:theme:${column}`);
       const zoneTheme = kind.themes[turn % kind.themes.length];
       const tileIndex = tiles.push({
-        tileType: "AlwaysActive", zoneTheme, requirements: noRequirements(), linkedQuests: [], xCoordinate: 1 + column, yCoordinate: 1 + index,
-        missionWeightOverrides: [], difficultyWeightOverrides: [], canBeMissionAlert: !made.first.includes(kind), tileTags: tagged(null)
+        tileType: "AlwaysActive", zoneTheme, requirements: noRequirements(),
+        linkedQuests: (kind.quests ?? []).flatMap((questId) => (questPath(questId) ? [{ questDefinition: questPath(questId) }] : [])),
+        xCoordinate: 1 + column, yCoordinate: 1 + index,
+        missionWeightOverrides: [], difficultyWeightOverrides: [], canBeMissionAlert: !firsts.includes(kind), tileTags: tagged(null)
       }) - 1;
       fixedMissions.push({ tileIndex, missionGenerator: kind.path, missionDifficultyInfo: { dataTable: difficultyTable, rowName },
         tierGroupName: tierGroupName ?? "", modifiers });

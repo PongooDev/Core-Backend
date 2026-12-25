@@ -995,13 +995,21 @@ const season13Now = () => storeEventNow() === lobbySeason13;
 // have no lobby flag of the season), its countdown the season's end, 2 December 2020 00:00 UTC (its replay's 97 days).
 // The replay starts on 27 August whichever of the season's builds is served first, so a build's own release day is the earliest it stands at here
 // (14.10, CL-14312695: the summer's items are gone and Ragnarok is there), and 🟡 14.10, the build Igor came back on two days later, has him at once.
+// 14.20 (CL-14354056), the report of 23 September: the Husk Grinder (WID_Edged_Axe_BlackMetal, "Husk Grinder") and Dirge Song
+// (WID_Pistol_SingleBurst_BlackMetal, "Dirge Song") from September 25, JONESEE-BOT from October 2 and the Grave Digger, the assault rifle
+// (SID_Assault_Auto_Halloween), from October 9, all 8 PM ET in the Event Store. It takes none of the others off: 🟡 they stay to the
+// season's end. The two weapons came out within the build's first days, so 🟡 it has them at once, as 14.10 has Igor.
 const season14StoreBuild = 14211474;
 const season14Store = "Season14";
 export const season14EventItems = [...season13EventItems,
   s13Item("Schematic:sid_pistol_boombox_sr_ore_t01", 1680, "2020-08-29T00:00:00.000Z", "2020-09-05T00:00:00.000Z"),
   s13Item("Hero:hid_outlander_myth02_sr_t01", 3200, "2020-09-05T00:00:00.000Z"),
   { ...s13Item("Hero:hid_ninja_018_sr_t01", 2800, "2020-09-12T00:00:00.000Z"), withBuild: 14312695 },
-  s13Item("Schematic:sid_edged_sword_blackmetal_sr_ore_t01", 1680, "2020-09-19T00:00:00.000Z")];
+  s13Item("Schematic:sid_edged_sword_blackmetal_sr_ore_t01", 1680, "2020-09-19T00:00:00.000Z"),
+  { ...s13Item("Schematic:sid_edged_axe_blackmetal_sr_ore_t01", 1680, "2020-09-26T00:00:00.000Z", null, 14354056), withBuild: 14354056 },
+  { ...s13Item("Schematic:sid_pistol_singleburst_blackmetal_sr_ore_t01", 1680, "2020-09-26T00:00:00.000Z", null, 14354056), withBuild: 14354056 },
+  s13Item("Hero:hid_commando_032_halloweensoldier_sr_t01", 2800, "2020-10-03T00:00:00.000Z", null, 14354056),
+  s13Item("Schematic:sid_assault_auto_halloween_sr_ore_t01", 1680, "2020-10-10T00:00:00.000Z", null, 14354056)];
 const season14Items = (now) => datedItems(season14EventItems, 14, now, releasedOn(currentBuild()) ?? 0);
 export const season14StoreEnd = "2020-12-02T00:00:00.000Z";
 const season14Now = () => storeEventNow() === season14Store;

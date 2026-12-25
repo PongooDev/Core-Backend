@@ -807,6 +807,8 @@ export const season10Phase3 = "EventFlag.Season10.Phase3";
 // Battle Royale's Fortnitemares (the Storm King, its challenges) is 11.10's (below), and 11.01's paks have none of it.
 export const doorToDarkness = "DoorToDarkness";
 export const season11Fortnitemares1 = "EventFlag.Season11.Fortnitemares.Quests.Phase1";
+// Its return on 14.20, on the same flag.
+export const doorToDarkness2020 = "DoorToDarkness2020";
 // 11.10's Save the World Fortnitemares (events/hexsylvania2019.js): the quest map's Wolfy Business, Bladey Acres and Match Maker
 // callouts (Season11BQuestData to Season11DQuestData) and its Storm King one (Season11StormKingQuestData).
 export const hexsylvania2019 = "Hexsylvania2019";
@@ -1416,6 +1418,7 @@ const events = [
   // 14.10 came out as the season changed, and Hit the Road's last week ended (events/ventures.js, events/fortnitemares2020.js).
   { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1420 },
   ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1420 })),
+  { name: doorToDarkness2020, flag: season11Fortnitemares1, firstBuild: build1420, lastBuild: build1420 },
   // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
   { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.

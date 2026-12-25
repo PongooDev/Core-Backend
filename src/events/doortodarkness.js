@@ -1,8 +1,10 @@
 import { getQuest } from "../gamedata/quests.js";
 import { seasonOfBuild } from "../store/itemshop.js";
-import { doorToDarkness, isEventActive, season11Fortnitemares1 } from "./events.js";
+import { currentBuild } from "../builds/context.js";
+import { doorToDarkness, doorToDarkness2020, eventRuns, isEventActive, season11Fortnitemares1 } from "./events.js";
+import { venturesUnlocked } from "./ventures.js";
 
-export { doorToDarkness, season11Fortnitemares1 };
+export { doorToDarkness, doorToDarkness2020, season11Fortnitemares1 };
 
 // Save the World's The Door to Darkness (11.01, CL-9728272). Update v11.01's "Haunted Hotel Questline: Suite Dreams,
 // Commanders!" and "New Spooky Outlander: The first rule of fright club is..." are one: 11.01's QuestMap2 has
@@ -16,7 +18,26 @@ export { doorToDarkness, season11Fortnitemares1 };
 // all of 11.01. Its missions are world/hauntedhotel.js's.
 export const doorToDarknessQuests = ["s11_landmark_quest_e1"];
 
-export const doorToDarknessEventQuests = () => (isEventActive(season11Fortnitemares1) ? doorToDarknessQuests.filter((questId) => getQuest(questId)) : []);
+// Both runs go by the flag, not by their names: the admin panel's custom event mode has flags alone.
+export const doorToDarknessEventQuests = () => (isEventActive(season11Fortnitemares1) && !isDoorToDarkness2020() ? doorToDarknessQuests.filter((questId) => getQuest(questId)) : []);
+
+// 14.20 (CL-14354056) brings it back: Epic's Homebase Status Report of 23 September 2020 opens it on 25 September, 8 PM ET, and has the
+// Fortnitemares content end on 20 November. The callout, its three pages, their flag, the eight quests and Willow are 11.01's; only the
+// Candy is Campaign_Event_Currency now (events/eventtickets.js pays Candy for it). 🟡 On for the whole of 14.20, as Fortnitemares and the
+// Venture are, or a host would wait a month of the season's replay for it.
+// Its missions are in the Venture's Hexsylvania (world/ventures.js), so 🟡 its first quest comes with Ventures' unlock, as
+// Fortnitemares' does (the callout itself asks for nothing).
+// It isn't a new run of the event (events/quests.js startEventRuns): whoever finished it on 11.01 to 11.21 keeps it finished, with the one
+// Willow, and a line broken off there goes on where it stopped.
+export function isDoorToDarkness2020() {
+  const build = Number(currentBuild());
+  return isEventActive(season11Fortnitemares1) && eventRuns(doorToDarkness2020).some(({ firstBuild, lastBuild }) => build >= firstBuild && build <= lastBuild);
+}
+
+export function doorToDarkness2020EventQuests(profile) {
+  if (!isDoorToDarkness2020() || !venturesUnlocked(profile)) return [];
+  return doorToDarknessQuests.filter((questId) => getQuest(questId));
+}
 
 // "We're Back!" (S11_Intro_Quest, new in 11.00's data): the first Storm Shield Defense done, for a Hero Recruitment Voucher. Nothing in
 // the data grants it, later builds keep it, and no note found names it: 🟡 given on Season 11's builds.
