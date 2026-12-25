@@ -1,9 +1,10 @@
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { beforeDungeons2020 } from "./dungeons.js";
-import { cramSession2018, cramSession2020, isEventActive, scheduleEventFlags } from "./events.js";
+import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { cramSession2018, cramSession2020, cramSessionAutumn2020, isEventActive, scheduleEventFlags } from "./events.js";
 
-export { cramSession2018, cramSession2020 };
+export { cramSession2018, cramSession2020, cramSessionAutumn2020 };
 
 // Cram Session (6.00, CL-4395664 and CL-4402180; events.js cramSession2018), Save the World's Season 6 mini-event, Update
 // v6.00: "Level-up and evolve your favorite items during the Cram Session mini event! Mini-Boss Mission Alerts are active,
@@ -54,8 +55,19 @@ export const cramSessionQuests = ["autumnquest_explorezones_1", "autumnquest_tre
 export const cramSession2020Quests = cramSessionQuests.filter((questId) => questId.startsWith("autumnquest_"));
 scheduleEventFlags(cramSession2020, () => beforeDungeons2020());
 
+// And in the autumn, on 14.30 (CL-14456520): Epic's Homebase Status Report of 13 October 2020 has the same Mini-Boss alerts and four lines from
+// 30 October, 8 PM ET, to 20 November, on Season 14's replay here. 🟡 The hour of the end is Core's.
+const cramSessionAutumn2020From = "2020-10-31T00:00:00.000Z";
+const cramSessionAutumn2020End = "2020-11-21T00:00:00.000Z";
+scheduleEventFlags(cramSessionAutumn2020, () => {
+  const now = withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 14)).getTime();
+  return now >= Date.parse(cramSessionAutumn2020From) && now < Date.parse(cramSessionAutumn2020End);
+});
+// Either of 2020's runs.
+export const cramSessionReturns = () => isEventActive(cramSession2020) || isEventActive(cramSessionAutumn2020);
+
 // The requesting build's Cram Session quests, when the event runs there.
-export const cramSessionEventQuests = () => (isEventActive(cramSession2018) ? cramSessionQuests : isEventActive(cramSession2020) ? cramSession2020Quests : [])
+export const cramSessionEventQuests = () => (isEventActive(cramSession2018) ? cramSessionQuests : cramSessionReturns() ? cramSession2020Quests : [])
   .filter((questId) => getQuest(questId));
 
 // Its Event Store (store/eventstore.js): MEGA B.A.S.E. Kyle (HID_Constructor_BASEBig_SR_T01, "MEGABASE Kyle" in 6.00's

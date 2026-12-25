@@ -1018,7 +1018,10 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_868_athena_commando_m_backspin_3u6ca": "AthenaBackpack:bid_615_backspin_ka0k2",
   "AthenaCharacter:cid_866_athena_commando_f_myth": "AthenaBackpack:bid_613_mythfemale",
   "AthenaCharacter:cid_867_athena_commando_m_myth": "AthenaBackpack:bid_614_myth",
-  "AthenaCharacter:cid_869_athena_commando_f_cavalry": "AthenaBackpack:bid_616_cavalry"
+  "AthenaCharacter:cid_869_athena_commando_f_cavalry": "AthenaBackpack:bid_616_cavalry",
+  // 14.30's (CL-14456520), by their sets: Daredevil's Radar Senses, Grimoire's Holo-Skull. Storm Racer and Pitstop have none.
+  "AthenaCharacter:cid_895_athena_commando_m_delisandwich": "AthenaBackpack:bid_627_delisandwich",
+  "AthenaCharacter:cid_899_athena_commando_f_poison": "AthenaBackpack:bid_621_poison"
 };
 
 // The back bling the list pages (28 January 2020 on) name right after an outfit ({backBling} in itemshop-season11/12.json,

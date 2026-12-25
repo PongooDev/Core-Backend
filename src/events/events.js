@@ -1032,6 +1032,8 @@ export const miniBossSeason = "MiniBossSeason";
 export const cramSession2018 = "CramSession2018";
 // Its second run, on 12.21 (events/cramsession2018.js).
 export const cramSession2020 = "CramSession2020";
+// Its third, from 30 October 2020 on 14.30.
+export const cramSessionAutumn2020 = "CramSessionAutumn2020";
 export const roadTrip2018 = "RoadTrip2018";
 export const roadTrip2018Flag = "EventFlag.RoadTrip2018";
 export const hordeFlag = "EventFlag.Horde";
@@ -1426,6 +1428,7 @@ const events = [
   ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1430 })),
   { name: doorToDarkness2020, flag: season11Fortnitemares1, firstBuild: build1420, lastBuild: build1430 },
   { name: clipsNightmare, flag: clipsNightmareFlag, firstBuild: build1430, lastBuild: build1430 },
+  { name: cramSessionAutumn2020, flag: activeMiniBosses, firstBuild: build1430, lastBuild: build1430 },
   // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
   { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.

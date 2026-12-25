@@ -207,7 +207,7 @@ const isWeekly = (schedule) => schedule.bundles.some(bySeasonDays) && !schedule.
 const isEventByDays = (schedule) => Boolean(schedule?.eventName) && schedule.bundles.some(bySeasonDays);
 export const eventChallengeModes = ["original", "manual"];
 // The schedules of the requesting build's data that are an event's and unlock by days (Schedule_Fortnitemares), but not one
-// whose id names another season: 13.00 to 14.20 still have Season12_Donut_Schedule, which only Season 12's pass gives and
+// whose id names another season: 13.00 to 14.30 still have Season12_Donut_Schedule, which only Season 12's pass gives and
 // whose flag, EventFlag.LobbySeason12, ends with 12.61 (events/events.js). 7.x keeps Schedule_Fortnitemares: its flag can be
 // switched on there (events/season4flags.js).
 const ofAnotherSeason = (id) => {

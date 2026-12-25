@@ -2,7 +2,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
 import { startingQuests } from "../gamedata/quests.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
-import { birthday2018, blockbuster2018, blockbuster2020, clipsNightmareFlag, cramSession2018, cramSession2020, eventRunOf, eventRuns, fortnitemares, fortnitemares2020, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
+import { birthday2018, blockbuster2018, blockbuster2020, clipsNightmareFlag, cramSession2018, cramSession2020, cramSessionAutumn2020, eventRunOf, eventRuns, fortnitemares, fortnitemares2020, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
 import { blockbusterPartQuests, blockbusterQuests, perkQuests2018 } from "./blockbuster2018.js";
 import { cramSession2020Quests, cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
@@ -68,6 +68,7 @@ const questLines = () => [{ flag: fortnitemares, starting: [...fortnitemaresQues
   { flag: hordeBash, starting: hordeBashQuests },
   { flag: birthday2018, starting: birthdayQuests }, { flag: cramSession2018, starting: cramSessionQuests },
   { flag: cramSession2020, starting: cramSession2020Quests, runs: [cramSession2018, cramSession2020] },
+  { flag: cramSessionAutumn2020, starting: cramSession2020Quests, runs: [cramSession2018, cramSession2020, cramSessionAutumn2020] },
   { flag: frostnite2018, starting: frostniteLineQuests }, { flag: spring2019Phase1, starting: loveStormQuests },
   { flag: spring2019Phase2, starting: yarrrQuests }, { flag: wargamesFlag, starting: wargamesLineQuests(), runs: [wargames, wargames2020] },
   { flag: season9Phase1, starting: talesOfBeyondQuests }, { flag: season9Phase2, starting: stellarHorizonQuests },

@@ -16,8 +16,11 @@ import { livingWorldRows } from "../src/events/livingworld.js";
 import { hasPartyRoyaleScreens } from "../src/services/content/partyroyale.js";
 import { stationProgramme } from "../src/services/content/radiostations.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { itemShopOffers } from "../src/store/itemshop.js";
+import { athenaCosmetics, getAthenaQuest } from "../src/gamedata/athena.js";
 import { athenaQuestLogin } from "../src/profiles/athena.js";
-import { challengeWeekCount } from "../src/profiles/challenges.js";
+import { challengeWeekCount, configureChallenges } from "../src/profiles/challenges.js";
 import { switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -93,4 +96,42 @@ test("the Event Store's new items of 13 October's report are 14.30's alone", () 
   assert.deepEqual(own.map(({ templateId, from }) => [templateId.split(":")[1], from.slice(0, 10)]), [["hid_ninja_019_sr_t01", "2020-10-17"], ["sid_pistol_halloween_handcannon_sr_ore_t01", "2020-10-17"],
     ["hid_commando_myth02_sr_t01", "2020-10-24"], ["hid_outlander_zoneharvesthw_sr_t01", "2020-10-24"], ["hid_constructor_031_halloweenconstructor_sr_t01", "2020-10-31"],
     ["sid_edged_sword_halloween_sr_ore_t01", "2020-10-31"]]);
+});
+
+test("14.30 plays from its own data", () => inBuild(v1430, () => {
+  assert.equal(dataBuild(v1430), v1430);
+  const cosmetics = athenaCosmetics();
+  for (const id of ["AthenaCharacter:cid_895_athena_commando_m_delisandwich", "AthenaMusicPack:musicpack_063_keydup"]) assert.ok(cosmetics[id], id);
+  assert.equal(getAthenaQuest("quest_s14_w8_q01").objectives.length, 1);
+  assert.ok(!cosmetics["AthenaDance:spid_027_dragonflies"], "Epic took the Dragonflies spray out");
+}));
+
+test("14.30's shop has Daredevil with Radar Senses on their days, and the Shadow Combo Cleavers sell from 14.00 on", () => {
+  const config = { mode: "original", seasonStarts: { 14: "2020-08-27" } };
+  const find = (build, date, id) => inBuild(build, () => itemShopOffers(new Date(`${date}T12:00:00Z`), config).BRWeeklyStorefront.find(({ templateId }) => templateId === id));
+  const daredevil = "AthenaCharacter:cid_895_athena_commando_m_delisandwich";
+  const offer = find(v1430, "2020-10-18", daredevil);
+  assert.equal(offer.price, 1500);
+  assert.ok(offer.itemGrants.some(({ templateId }) => templateId === "AthenaBackpack:bid_627_delisandwich"));
+  assert.equal(find(v1420, "2020-10-18", daredevil), undefined);
+  for (const build of ["14211474", "14312695", v1420, v1430]) assert.equal(find(build, "2020-09-18", "AthenaPickaxe:pickaxe_id_444_multibotstealth1h")?.price, 800, build);
+});
+
+test("Week 8 is given on 14.30, with the graffiti's secret quest and none of the older Downfall ones", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1430-"));
+  try {
+    withEvents(replay(), () => inBuild(v1430, () => {
+      const session = openSession(createProfileStore(dir), "weeks1430");
+      switchSeason(session);
+      configureChallenges(() => ({ challengesAllUnlocked: true }));
+      athenaQuestLogin(session);
+      const items = Object.values(session.profile("athena").profile.items).map(({ templateId }) => templateId.toLowerCase());
+      assert.ok(items.includes("challengebundle:missionbundle_s14_week_08"));
+      assert.ok(!items.includes("challengebundle:missionbundle_s14_week_09"));
+      assert.deepEqual(items.filter((id) => id.startsWith("quest:athenaquest_df_")), ["quest:athenaquest_df_gl1"]);
+    }));
+  } finally {
+    configureChallenges(undefined);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
 });
