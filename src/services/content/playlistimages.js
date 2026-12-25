@@ -475,6 +475,7 @@ const playlistImages1100Build = 9562734;
 // names that 12.00 has but Core doesn't serve (Bounty, Blue/Purple/Full Auto, Creative play-only, ...) aren't on Core's page.
 // The page's Season 12 LTMs and events (Papaya, Infiltration, Uranium, Cobalt, Music_*, Fritter, NowPlaying, rumble_op) are
 // later 12.x builds' and aren't in 12.00's paks; the Operations' two (12.21) end the table.
+const sameTile = (tile, ...names) => Object.fromEntries(names.map((name) => [`Playlist_${name}`, tile]));
 const zoneWarsTile = (colour) => `${tiles}/10BR_ZoneWars_In-Game_ModeTile${colour}`;
 const blitzSeason11Tile = `${tiles}/11BR_In-Game_LTM_Blitz_Masked_ModeTile-1024x512-ca1788d0b956e789da358481747272e1bb64c710.jpg`;
 const closeEncountersSeason11Tile = `${tiles}/11BR_Close_EncountersMOTD_1024x512-1024x512-b8ae46224a1de0d4db833c23755f4afabffb34b9.jpg`;
@@ -520,7 +521,22 @@ const epicPlaylistImagesFrom1200 = {
   // 12.21's Spy Games Operations (Core-Backend #518): the same page's playlist_rumble_op and playlist_cobalt_squads_p_respawn
   // (fetched 2026-12-10: 200, image/jpeg, 134,735 and 51,249 bytes, each hash in its name the file's SHA-1). Only 12.21 serves them.
   Playlist_Rumble_Op: `${tiles}/DropZone-1024x512-22ae7474a6c8bdf181e6cee1c546b341b4438fd9.jpg`,
-  Playlist_Cobalt_Squads_P_Respawn: `${tiles}/12BR_Knockout_PlaylistTile-1024x512-455f3aa88d1c74b606b17f84852a4c1bbd82eedb.jpg`
+  // 12.40's Knockout Duos (#591): the page names the Squads alone, so the Duos have their tile.
+  ...sameTile(`${tiles}/12BR_Knockout_PlaylistTile-1024x512-455f3aa88d1c74b606b17f84852a4c1bbd82eedb.jpg`, "Cobalt_Squads_P_Respawn", "Cobalt_Duos_P_Respawn")
+};
+// Modes of 10.00 to 11.50 with no tile on Epic's pages of their own days (#591) have the one 12.00's page gives the same playlist: Arsenal, One
+// Shot's Duos (11.31's Winterfest) and 10.40's featured Creative islands. An island's playlists of another size, which no page names, have its tile.
+const epicPlaylistImagesFromLaterPage = {
+  ...Object.fromEntries(["Gungame_Reverse", "Low_Duos", "Creative_BeachAssault", "Creative_KaleTofu", "Creative_PuppyHugs", "Creative_Vigilante",
+    "Creative_Squad_Battle_16_A", "Creative_Squad_Battle_16_B", "Creative_Squad_Battle_32_A", "Creative_ZebraWallet_A", "Creative_ZebraWallet_D",
+    "Creative_ZebraWallet_DH", "Creative_ZebraWallet_V", "Creative_ZebraWallet_Random", "Creative_ZebraWallet_Random2"]
+    .map((name) => [`Playlist_${name}`, epicPlaylistImagesFrom1200[`Playlist_${name}`]])),
+  ...sameTile(epicPlaylistImagesFrom1200.Playlist_Creative_PuppyHugs, "Creative_PuppyHugs_40"),
+  ...sameTile(epicPlaylistImagesFrom1200.Playlist_Creative_Squad_Battle_16_B, "Creative_Squad_Battle_32_B", "Creative_Squad_Battle_8_B"),
+  ...sameTile(epicPlaylistImagesFrom1200.Playlist_Creative_ZebraWallet_A, "Creative_ZebraWallet_A2"),
+  ...sameTile(epicPlaylistImagesFrom1200.Playlist_Creative_ZebraWallet_D, "Creative_ZebraWallet_D2"),
+  ...sameTile(epicPlaylistImagesFrom1200.Playlist_Creative_ZebraWallet_DH, "Creative_ZebraWallet_DH2"),
+  ...sameTile(epicPlaylistImagesFrom1200.Playlist_Creative_ZebraWallet_V, "Creative_ZebraWallet_V2")
 };
 // The same page's violators for 12.00's playlists Core serves.
 const playlistViolatorsFrom1200 = {
@@ -633,7 +649,6 @@ const epicPlaylistImagesFrom1330 = { Playlist_RespawnPB_Duos: teamRumbleTile };
 // of Season 14). Fetched from Epic's CDN 2026-12-24 (200, image/jpeg, 1024x512), each kept under its SHA-1. 🟡 Epic's page of 13.40's own days isn't
 // recorded; a mode's team sizes the page doesn't name take the tile of those it does.
 const playlistImages1340Build = 14113327;
-const sameTile = (tile, ...names) => Object.fromEntries(names.map((name) => [`Playlist_${name}`, tile]));
 const epicPlaylistImagesFrom1340 = {
   ...sameTile(`${tiles}/13BR_SummerSplash_LTM_KnockoutShuffle_MOTD-1024x512-2fc868dc8f9eb0c42986134020f43f30c9aba538.jpg`, "Mira_Squads", "Mira_Duos"),
   ...sameTile(`${tiles}/13BR_SummerSplash_LTM_KnockoutAirRaid_MOTD-1024x512-7ecab1bc386c87d5aac177ef2be73fea9723bb27.jpg`, "Antares_Squads", "Antares_Duos"),
@@ -690,7 +705,7 @@ export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? epicPlaylistImagesFrom1241[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
-  ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] ?? epicPlaylistImagesFromLaterPage[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages900Build ? epicPlaylistImagesSeason9[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages800Build && changelistOf(changelist) < playlistImages900Build
     ? epicPlaylistImagesSeason8[playlistName] : undefined)
