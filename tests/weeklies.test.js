@@ -9,7 +9,9 @@ import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { refreshWeeklyQuest, weeklyAlertQuest } from "../src/profiles/weeklies.js";
 import { clientQuestLogin } from "../src/services/mcp/commands/ClientQuestLogin.js";
-import { mainZones } from "../src/world/theaters.js";
+import { getDifficulty } from "../src/gamedata/world.js";
+import { getQuest } from "../src/gamedata/quests.js";
+import { mainZones, worldInfo } from "../src/world/theaters.js";
 
 // Save the World's weekly quest, "(Weekly) Complete Mission Alerts" (9.00): ten alerts in the hardest zone the player opened.
 const withSession = (build, run) => {
@@ -72,4 +74,53 @@ test("the quest login gives it from 9.00; 8.51 has none", () => {
       assert.equal(weekly(session).length, count, build);
     });
   }
+});
+
+test("14.20: ten Mission Alerts in the 160 power zone a week, for a Supercharger or Core RE-PERK!, from the tenth defense", () => {
+  const elder = (session) => Object.values(session.profile("profile0").profile.items).filter((item) => questIdOf(item)?.startsWith("weekly_elder_"));
+  const thursday = (week) => new Date(Date.UTC(2026, 11, 3 + 7 * week, 1));
+  withSession("14354056", (session) => {
+    for (let theater = 1; theater <= 4; theater += 1) claim(session, `outpostquest_t${theater}_l5`);
+    refreshWeeklyQuest(session, thursday(0));
+    assert.deepEqual([ids(session), elder(session).length], [[tier(20)], 0], "not before the tenth defense");
+    claim(session, "outpostquest_t4_l10");
+    const given = [0, 1, 2, 3, 4].map((week) => {
+      refreshWeeklyQuest(session, thursday(week));
+      assert.equal(elder(session).length, 1);
+      return getQuest(questIdOf(elder(session)[0])).rewards[0].templateId.split("reagent_")[1];
+    });
+    assert.deepEqual([...given].sort(), ["alteration_gameplay_generic", "promotion_heroes", "promotion_survivors", "promotion_traps", "promotion_weapons"]);
+    assert.deepEqual(ids(session), [tier(20)], "the other weekly quest is unchanged");
+    const [quest] = elder(session);
+    quest.attributes.quest_state = "Completed";
+    refreshWeeklyQuest(session, thursday(5));
+    assert.equal(elder(session)[0], quest, "a reward not yet claimed isn't lost");
+  });
+  withSession("14312695", (session) => {
+    claim(session, "outpostquest_t4_l10");
+    refreshWeeklyQuest(session, thursday(0));
+    assert.equal(elder(session).length, 0, "14.10 has the quests, but no 160 power zone yet");
+  });
+});
+
+test("14.20: Twine Peaks' 160 power zone has missions, a group mission and enough Mission Alerts for the week's quest", () => {
+  const twinePeaks = (build, day) => inBuild(build, () => {
+    const info = worldInfo(new Date(Date.UTC(2026, 11, day, 12)));
+    const index = info.theaters.findIndex(({ runtimeInfo }) => runtimeInfo.theaterTags?.gameplayTags?.some(({ tagName }) => tagName === "Stat.Theater.PvE04"));
+    const missions = info.missions[index].availableMissions.filter(({ missionDifficultyInfo }) => getDifficulty(missionDifficultyInfo.rowName)?.difficulty === 52);
+    const alerts = info.missionAlerts[index].availableMissionAlerts.filter(({ tileIndex }) => missions.some((mission) => mission.tileIndex === tileIndex));
+    return { theater: info.theaters[index], missions, alerts };
+  });
+  assert.equal(twinePeaks("14312695", 1).missions.length, 0);
+  let alerts = 0;
+  for (let day = 3; day < 10; day += 1) {
+    const zone = twinePeaks("14354056", day);
+    assert.equal(zone.missions.length, 9);
+    assert.equal(zone.missions.filter(({ missionDifficultyInfo }) => missionDifficultyInfo.rowName === "Theater_Endgame_Group_Zone6").length, 1);
+    assert.ok(zone.missions.every(({ missionRewards }) => missionRewards.items.length > 1));
+    const region = zone.theater.regions.find(({ tileIndices }) => tileIndices.includes(zone.missions[0].tileIndex));
+    assert.match(region.requirements.questDefinition, /OutpostQuest_T4_L10$/i);
+    alerts += zone.alerts.length;
+  }
+  assert.ok(alerts >= 10, `${alerts} alerts in a week`);
 });

@@ -54,11 +54,18 @@ const ventureAlertRows = (world) => {
     row("Storm_Phoenix_LightningActive", "ElementalZone.Nature"), row("Storm_Phoenix_MinibossActive", "MinibossTG.EnablePrimaryMission"),
     ...byZone("Storm_Phoenix_NoviceActive", "STMZ.ZoneMods"), ...byZone("MegaAlertCategory_Phoenix", "MegaAlert.ZoneMods")].filter(({ category }) => has(category));
 };
+// Every category's Twine Peaks row ends at tile difficulty 50, 140 power, also in 14.20's data, whose elder weekly quests ask for Mission
+// Alerts in 160 power zones (52; world/twinepeaks.js): from 14.20 those rows go on to it (🟡 Core's; the client ships the rows, Epic's servers used their own).
+const elderAlertBuild = 14354056;
+const upToElder = (world) => {
+  const elder = Number(currentBuild()) >= elderAlertBuild ? world.difficulties.Theater_Endgame_Zone6?.difficulty : undefined;
+  return elder ? { ...world, missionAlerts: world.missionAlerts.map((row) => (row.maximumDifficulty === 50 ? { ...row, maximumDifficulty: elder } : row)) } : world;
+};
 const data = perBuild((read) => {
   const world = { difficulties: {}, missionAlerts: [], dailyMissionAlertQuota: 0, missionAlertCategories: {},
     missionAlertSpreads: {}, zoneThemes: {}, ...read("world", {}) };
   const added = [...elementalZoneRows(world), ...megaAlertRows(world), ...ventureAlertRows(world)];
-  return added.length ? { ...world, missionAlerts: [...world.missionAlerts, ...added] } : world;
+  return upToElder(added.length ? { ...world, missionAlerts: [...world.missionAlerts, ...added] } : world);
 });
 
 export function getDifficulty(rowName) {

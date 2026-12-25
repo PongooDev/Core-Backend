@@ -17,7 +17,7 @@ import { hauntedHotelTheater } from "./hauntedhotel.js";
 import { isStormKing, stormKingTheater } from "./stormking.js";
 import { dungeonsReward, dungeonsTheater, isDungeons } from "./dungeons.js";
 import { crackshotTheater, isCrackshot } from "./crackshot.js";
-import { addMythicStormKing, fightQuestOf } from "./twinepeaks.js";
+import { addElderZone, addMythicStormKing, fightQuestOf, isElderRegion } from "./twinepeaks.js";
 import { hordeAlertRewards, hordeMissionRewards } from "../events/roadtrip2018.js";
 import { hordeTheater, hordeWeeklyTheater, isHorde, isHordeTierGroup } from "./horde.js";
 import { drawCannyValleyAct1, drawCannyValleyAct2 } from "./cannyvalley.js";
@@ -130,6 +130,8 @@ const layout = perBuild((read) => {
     addRefuelTheHomebase(data, world);
     // 11.20's Mythic Storm King and Twine Peaks' 140 zones (world/twinepeaks.js).
     addMythicStormKing(data, world);
+    // 14.20's 160 power zone.
+    addElderZone(data, world);
     drawCannyValleyAct1(data, world);
     drawCannyValleyAct2(data, world);
     const links = linkedQuests(data);
@@ -145,11 +147,11 @@ const layout = perBuild((read) => {
 });
 
 // The main theaters' zones, each with the storm shield defense that opens it and its difficulty: the lower one where a zone
-// has a few harder tiles.
+// has a few harder tiles. 14.20's 160 zone has its own weekly quest (profiles/weeklies.js) and isn't one of them.
 export const mainZones = perBuild(() => {
   const zones = new Map();
   for (const { data } of layout().theaters.filter(({ data }) => isMainTheater(data))) {
-    for (const region of data.regions) {
+    for (const region of data.regions.filter((region) => !isElderRegion(region))) {
       const questId = zoneGate(region)?.split(".").pop().toLowerCase();
       const row = region.missionData?.difficultyWeights?.[0]?.difficultyInfo?.rowName;
       const difficulty = getDifficulty(row)?.difficulty;
@@ -191,10 +193,10 @@ function shuffled(list, seed) {
 // A group mission (groupMissions) draws from its solo tier's pool (soloTierGroup) twice over.
 function missionRewards(seed, tierGroupName, theaterId, rowName, soloTierGroup = null) {
   // Epic's world info Core has ends at Twine Peaks' T20: a Storm King mission above it (world/stormking.js, T22) draws from T20's, and
-  // 11.20's 140 zones (world/twinepeaks.js, T25) too.
+  // 11.20's 140 zones (world/twinepeaks.js, T25) and 14.20's 160 ones (T26) too.
   const { rewards } = layout();
   const solo = soloTierGroup ?? tierGroupName;
-  const poolGroup = /^Mission_Select_T2[1-5]$/.test(solo) && !rewards[solo] ? "Mission_Select_T20" : solo;
+  const poolGroup = /^Mission_Select_T2[1-6]$/.test(solo) && !rewards[solo] ? "Mission_Select_T20" : solo;
   const { count: soloCount = 0, pool: worldPool = [] } = rewards[poolGroup] ?? {};
   const pool = perkRewardPool(poolGroup, outpostVouchers(tierGroupName, worldPool));
   const count = soloTierGroup ? 2 * soloCount : soloCount;

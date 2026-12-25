@@ -68,7 +68,7 @@ export const coreFields = {
   coreBattlePassDaily: "object", coreBattlePassSpend: "object", coreBlanketCosmetics: "array", coreCareerFeats: "object",
   coreCatchReports: "object", coreCollections: "object", coreCollectionSeason: "scalar",
   coreCleanedUpSchedules: "array", coreCreativePlaytimeDay: "scalar", coreDailyPool: "scalar", coreDailyPools: "object", coreDances: "array", coreDungeonsDay: "scalar",
-  coreDurabilityWaits: "array", coreEarnedCosmetics: "array", coreFortnitemares2018FounderHeroes: "scalar", coreFounders: "object", coreGrantedBanners: "array",
+  coreDurabilityWaits: "array", coreEarnedCosmetics: "array", coreElderQuestWeek: "scalar", coreFortnitemares2018FounderHeroes: "scalar", coreFounders: "object", coreGrantedBanners: "array",
   coreGrantedCosmetics: "array", coreGrantedStyles: "array", coreHitTheRoadDay: "scalar", coreKurohomuraGiven: "scalar", coreMigrations: "array", coreOriginalOwner: "array",
   corePunchCardDay: "scalar", coreQuestAdvances: "array", coreRandomSlots: "object", coreRazorGiven: "scalar", coreSeasonItems: "object", coreSeasonPromises: "array",
   coreSeasonRewards: "object", coreSeasons: "object", coreShopBuilds: "object", coreStormKingDay: "scalar", coreStormKingWeek: "scalar",

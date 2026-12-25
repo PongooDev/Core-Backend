@@ -1,9 +1,11 @@
+import { currentBuild } from "../builds/context.js";
 import { weekOf } from "../events/mythicstormking.js";
 import { removeQuests } from "../events/quests.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getQuest, questIds } from "../gamedata/quests.js";
 import { perBuild } from "../gamedata/read.js";
 import { mainZones } from "../world/theaters.js";
+import { elderBuild, elderGate } from "../world/twinepeaks.js";
 import { grant } from "./progress.js";
 import { findQuestItem, isDone, questIdOf } from "./quests.js";
 
@@ -15,6 +17,21 @@ import { findQuestItem, isDone, questIdOf } from "./quests.js";
 // 🟡 Which one Epic's servers chose isn't recorded: the hardest zone the player's storm shields opened, so no higher than T20 (the layout
 // has only a few tiles over 100 power, too few for ten alerts a week). 🟡 A week starts Thursday 00:00 UTC, as the Storm King's
 // (events/mythicstormking.js), and last week's unfinished one goes; one done but not yet claimed keeps its reward and its place.
+
+// 14.20's second weekly: "Weekly_Elder_MissionAlerts_*" (Quests/WeeklyQuest/Weekly_ElderQuests), ten Mission Alerts in a 160 power zone
+// (Zone.Difficulty >= 52; world/twinepeaks.js) for one Supercharger or Core RE-PERK!. The build has five, one a reward, and Epic's issue
+// tracker says one is chosen as the week's reward, by weights that aren't recorded: 🟡 Core takes them in turn, the same for everyone.
+const elderQuests = ["weaponsupercharge", "herosupercharge", "survivorsupercharge", "trapsupercharge", "gameplayreperk"]
+  .map((reward) => `weekly_elder_missionalerts_${reward}`);
+const isElder = (questId) => questId.startsWith("weekly_elder_missionalerts_");
+export function elderWeeklyQuest(profile, now) {
+  if (Number(currentBuild()) < elderBuild) return undefined;
+  const defense = findQuestItem(profile, elderGate);
+  if (!defense || !isDone(profile.items[defense])) return undefined;
+  const quests = elderQuests.filter((questId) => getQuest(questId));
+  return quests[weekOf(now) % quests.length];
+}
+
 const isWeekly = (questId) => /^weeklyquest_tiered_completemissionalerts_t\d+$/.test(questId);
 
 const tiers = perBuild(() => questIds().filter(isWeekly).map((questId) => {
@@ -33,14 +50,19 @@ export function weeklyAlertQuest(profile) {
 
 export function refreshWeeklyQuest(session, now = new Date()) {
   if (!tiers().length) return;
+  giveWeekly(session, now, "coreWeeklyQuestWeek", isWeekly, weeklyAlertQuest);
+  giveWeekly(session, now, "coreElderQuestWeek", isElder, elderWeeklyQuest);
+}
+
+function giveWeekly(session, now, weekKey, isOfKind, choose) {
   const tracker = session.profile("profile0");
   const { profile } = tracker;
-  if (profile.coreWeeklyQuestWeek === weekOf(now)) return;
-  const questId = weeklyAlertQuest(profile);
+  if (profile[weekKey] === weekOf(now)) return;
+  const questId = choose(profile, now);
   if (!questId) return;
-  const held = Object.values(profile.items).filter((item) => isWeekly(questIdOf(item) ?? ""));
+  const held = Object.values(profile.items).filter((item) => isOfKind(questIdOf(item) ?? ""));
   if (held.some((item) => item.attributes.quest_state === "Completed")) return;
-  removeQuests(tracker, (item) => isWeekly(questIdOf(item) ?? ""));
+  removeQuests(tracker, (item) => isOfKind(questIdOf(item) ?? ""));
   grant(session, `Quest:${questId}`, 1);
-  profile.coreWeeklyQuestWeek = weekOf(now);
+  profile[weekKey] = weekOf(now);
 }
