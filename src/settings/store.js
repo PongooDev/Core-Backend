@@ -139,6 +139,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "joyRideSolo", "joyRideDuos12", "joyRideDuos14", "joyRideTrios",
   // 14.10's (CL-14312695) and 14.20's (CL-14384759) Marvel modes.
   "marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12", "marvelTakeover12", "marvelTakeover",
+  // 14.20's variants of Team Rumble.
+  "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).

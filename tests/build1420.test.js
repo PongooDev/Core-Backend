@@ -79,3 +79,12 @@ test("14.20's Battle Bus is the birthday's by its dates, or the host's choice", 
   assert.deepEqual(buses("stark"), [starkBattleBus]);
   assert.deepEqual(buses("standard"), []);
 }));
+
+test("14.20 has Team Rumble's four variants, a host's switch each", () => {
+  for (const [id, name, playlistId] of [["teamRumbleOneShotSeason14", "Low", 10040], ["teamRumbleSolidGoldSeason14", "SolidGold", 10043], ["teamRumbleUnvaultedSeason14", "Unvaulted", 10046], ["teamRumbleSiphonSeason14", "Vamp", 10049]]) {
+    const ltm = ltms.find((entry) => entry.id === id);
+    assert.deepEqual([ltm.playlistName, ltm.playlistId, ltm.defaultOn ?? false], [`Playlist_Respawn_24_${name}`, playlistId, false]);
+    assert.ok(hasLtm(id, v1420) && !hasLtm(id, v1410), id);
+    assert.equal(epicPlaylistImageOf(ltm.playlistName, v1420), epicPlaylistImageOf("Playlist_Respawn_24", v1420));
+  }
+});

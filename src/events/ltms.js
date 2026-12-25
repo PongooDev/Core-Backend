@@ -2436,6 +2436,19 @@ export const ltms = [
   { id: "marvelTakeover", name: "Marvel Takeover (8 v 8)", playlistId: 898, playlistName: "Playlist_HighTower_Hydro", playlistTag: "Athena.Playlist.HydrogenHightower", eventFlag: null, builds: [build1420, build1420], seasons: [14],
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 },
     teams: "2 Teams × 8", description: "Two teams with Marvel powers capture and hold reactors while the storm moves, respawning (Playlist_HighTower_Hydro, 14.20's)." },
+  // 14.20's variants of Team Rumble (Respawn/Variants, new in its paks), finished and named there. 🟡 No day of theirs was found: a host's switch.
+  { id: "teamRumbleOneShotSeason14", name: "Team Rumble: One Shot", playlistId: 10040, playlistName: "Playlist_Respawn_24_Low", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1420, build1420], seasons: [14],
+    playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
+    teams: "2 Teams × 20", description: "Team Rumble with low gravity and little health (Playlist_Respawn_24_Low, 14.20's)." },
+  { id: "teamRumbleSolidGoldSeason14", name: "Team Rumble: Solid Gold", playlistId: 10043, playlistName: "Playlist_Respawn_24_SolidGold", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1420, build1420], seasons: [14],
+    playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
+    teams: "2 Teams × 20", description: "Team Rumble with only Legendary weapons (Playlist_Respawn_24_SolidGold, 14.20's)." },
+  { id: "teamRumbleUnvaultedSeason14", name: "Team Rumble: Unvaulted", playlistId: 10046, playlistName: "Playlist_Respawn_24_Unvaulted", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1420, build1420], seasons: [14],
+    playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
+    teams: "2 Teams × 20", description: "Team Rumble with weapons back from the vault (Playlist_Respawn_24_Unvaulted, 14.20's)." },
+  { id: "teamRumbleSiphonSeason14", name: "Team Rumble: Siphon", playlistId: 10049, playlistName: "Playlist_Respawn_24_Vamp", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1420, build1420], seasons: [14],
+    playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
+    teams: "2 Teams × 20", description: "Team Rumble with eliminations heal (Playlist_Respawn_24_Vamp, 14.20's)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));
