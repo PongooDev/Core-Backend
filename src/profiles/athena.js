@@ -1953,9 +1953,16 @@ function countedFromResults(stat) {
 // win_solo_10_kills "Athena.Rank == 1 && Athena.Kills >= 10"; Unfused_03's complete_athena_duo_or_squad_top_5
 // "Athena.Rank <= 5 && Athena.MaxTeamSize >1 && Athena.MaxTeamSize <5", context Athena.Playlist, so the playlist's
 // MaxTeamSize tells a duo or squad from a solo), each of which has to hold; a variable Core has no value for holds.
+// 9.30's "thank the Bus Driver and finish top 20" (thank_fds_location_bus_driver_and_top20) also has "Source.Tags HasTag
+// Gameplay.Action.Player.ThankBusDriver", which CoreV2 reports among the player's source tags when they thanked: without
+// it (or from an older CoreV2) the place alone doesn't count. Any other tag clause holds, as CoreV2 may not report its tag:
+// of the placement rows of every build's data only 11.10's play_creative_hyena_* have one.
+const conditionTags = ["gameplay.action.player.thankbusdriver"];
 const conditionValues = { "athena.rank": "place", "athena.kills": "kills", "squadfriend.count": "squadFriends", "athena.maxteamsize": "maxTeamSize" };
 const comparisons = { "<=": (a, b) => a <= b, "==": (a, b) => a === b, ">=": (a, b) => a >= b, "<": (a, b) => a < b, ">": (a, b) => a > b };
 function clauseMet(clause, values) {
+  const wanted = /^\s*Source\.Tags\s+HasTag\s+([\w.]+)\s*$/i.exec(clause)?.[1].toLowerCase();
+  if (conditionTags.includes(wanted)) return contextMatches(wanted, values.sourceTags ?? []);
   const match = /([A-Za-z.]+)\s*(<=|==|>=|<|>)\s*(\d+)/.exec(clause);
   const key = match && conditionValues[match[1].toLowerCase()];
   if (!key || values[key] === undefined || values[key] === null) return true;
@@ -2008,7 +2015,7 @@ export function recordMatchProgress(session, playlistId, { place, kills, squadFr
     for (const objective of quest.objectives) {
       const row = countedFromResults(objective.stat) && athenaObjectiveStat(objective.stat);
       if (!row || !inContext(row) || !sideMatches(row.sourceTags, side) || !sourceMatches(row.sourceTags, reported, squadFriends)) continue;
-      let count = row.type === "AthenaRank" ? (conditionMet(row.condition, { place, kills, squadFriends, maxTeamSize }) ? 1 : 0) : kills;
+      let count = row.type === "AthenaRank" ? (conditionMet(row.condition, { place, kills, squadFriends, maxTeamSize, sourceTags: reported }) ? 1 : 0) : kills;
       if (quest.singleMatch && count < objective.count) count = 0;
       // A once-a-match challenge (oncePerMatch, bAthenaUpdateObjectiveOncePerMatch: 11.00's Quest_S11_W01a_07 "Eliminations
       // in different matches", Unfused_06) moves one a match, however many eliminations the match had, as the server's

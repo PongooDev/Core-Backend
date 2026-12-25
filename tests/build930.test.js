@@ -24,7 +24,7 @@ import { getItem } from "../src/gamedata/items.js";
 import { getQuest } from "../src/gamedata/quests.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { teamsOfPlaylist } from "../src/matchmaking/service.js";
-import { athenaQuestLogin, setUpAthena } from "../src/profiles/athena.js";
+import { athenaQuestLogin, recordMatchProgress, setUpAthena } from "../src/profiles/athena.js";
 import { buildOfSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -127,6 +127,26 @@ test("the 14 Days of Summer Challenges: one with the bundle, one more each day f
     assert.ok(templates.includes("Quest:quest_br_fds_dance_beachparties"));
   }));
 });
+
+test("Thank the Bus Driver and finish top 20 needs the thanks, which the gameserver reports as a source tag", () => withSession(v930, "thanks930", (session) => {
+  setUpAthena(session);
+  const questId = "quest_br_fds_thankbusdriver_and_top20";
+  const { profile } = session.profile("athena");
+  const thanked = ["Cosmetics.Filter.Season.1", "Gameplay.Action.Player.ThankBusDriver"];
+  for (const [result, expected, why] of [
+    [{ place: 20, sourceTags: thanked }, 1, "thanked, 20th"],
+    [{ place: 21, sourceTags: thanked }, 0, "thanked, 21st"],
+    [{ place: 1, sourceTags: ["Cosmetics.Filter.Season.1"] }, 0, "not thanked"],
+    [{ place: 1 }, 0, "no tags reported"],
+    [{ place: 5, sourceTags: thanked, maxTeamSize: 20 }, 0, "a large team mode"],
+  ]) {
+    const item = { templateId: `Quest:${questId}`, attributes: { quest_state: "Active" }, quantity: 1 };
+    profile.items.asked = item;
+    recordMatchProgress(session, 2, { kills: 0, maxTeamSize: 1, contextTags: ["Athena.Playlist.Solo"], ...result });
+    assert.equal(item.attributes.completion_fds_thank_athena_busdriver_top20_differentmatches ?? 0, expected, why);
+    delete profile.items.asked;
+  }
+}));
 
 test("Save the World's summer quests: Complete All and one daily a day, in its objectives' order", () => {
   withConfig(season9, () => {
