@@ -7,6 +7,7 @@ import { eventPlaylistEvents, eventPlaylistLock, eventPlaylistsLockOn } from "./
 import { buildPlaylists } from "./buildplaylists.js";
 import { deviceDoorsMs, deviceShowAt, deviceShowMs, fortnitemares2019At, fortnitemares2019End, jerkyDoorsMs, jerkyShowAts, jerkyShowMs } from "./datedflags.js";
 import { iceKingOnEpicDates, iceKingState, iceKingStormSoon } from "./icestorm.js";
+import { arrangePlaylists, orderPlaylists, playlistRowsBuild } from "./playlistorder.js";
 
 // Battle Royale's limited-time modes of Seasons 1 and 2 (Core-Backend #190), and when they run.
 //
@@ -2764,9 +2765,13 @@ export const ltmPlaylistOverrides = (build, settingsValue = settingsProvider(), 
 // the admin panel said, and a ticket for one that was off was refused ("We couldn't connect to the match"). The hotfix
 // (services/fortnite/cloudstorage.js) clears the list and sets it again: the defaults as shipped, and each of the build's
 // LTMs enabled while it is on (ltmOn, as the ticket checks it) and hidden while it is off. Each entry: {name, enabled,
-// priority, ltm}.
+// priority, category, ltm}; category is null for the client's own choice of row.
+// Epic's lobby never had every mode at once, so while All game modes is on (modesArranged) the list is put in an order of
+// Core's (playlistorder.js, Core-Backend #591). By the switches or Original dates it keeps its priorities and rows.
 export const frontEndPlaylistBuild = build500;
 const shippedPriority = { Playlist_50v50: 10, Playlist_Playground: 15, Playlist_PlaygroundV2: 16 };
+export const modesArranged = (build, settingsValue = settingsProvider(), now = new Date()) => Number(build) >= frontEndPlaylistBuild
+  && allGameModesOn(settingsValue) && !ltmEventLock(build, settingsValue, now);
 export function ltmFrontEndPlaylists(build, settingsValue = settingsProvider(), now = new Date()) {
   if (Number(build) < frontEndPlaylistBuild) return [];
   const seen = new Set();
@@ -2778,8 +2783,10 @@ export function ltmFrontEndPlaylists(build, settingsValue = settingsProvider(), 
     && !seen.has(ltm.playlistName) && seen.add(ltm.playlistName));
   const others = ltms.filter((ltm) => ltm.playlistName && !ltm.arena && !hasLtm(ltm.id, build) && !seen.has(ltm.playlistName)
     && ltmOn(ltm.id, build, settingsValue, now) && seen.add(ltm.playlistName));
+  const arranged = modesArranged(build, settingsValue, now) ? arrangePlaylists([...listed, ...others].filter((ltm) => !ltm.tournament)) : null;
   return [...listed, ...others].map((ltm, index) => ({ name: ltm.playlistName, enabled: ltmOn(ltm.id, build, settingsValue, now),
-    priority: shippedPriority[ltm.playlistName] ?? 20 + index, ltm }));
+    priority: arranged?.get(ltm.playlistName)?.priority ?? shippedPriority[ltm.playlistName] ?? 20 + index,
+    category: Number(build) >= playlistRowsBuild ? arranged?.get(ltm.playlistName)?.category ?? null : null, ltm }));
 }
 
 // A playlist Epic's lobby put in a default mode's place (`replaces`: 6.20's and 6.21's Fortnitemares, 47 to 49; 7.20's Ice
@@ -2889,7 +2896,8 @@ export function ltmSchedule(settingsValue, now = new Date()) {
     lockEventPlaylists: eventPlaylistsLockOn(settingsValue),
     seasonMoments: Object.fromEntries(Object.entries(moments).map(([season, moment]) => [season, new Date(moment).toISOString()])),
     // Neither a tournament playlist (the Tournaments tab's) nor a game mode always on (7.00's Creative, #375) has a switch.
-    list: ltms.filter((ltm) => !ltm.tournament && !ltm.alwaysOn).map((ltm) => ({
+    // In the lobby's order (playlistorder.js), so the versions of a mode are beside each other in the panel too.
+    list: orderPlaylists(ltms.filter((ltm) => !ltm.tournament && !ltm.alwaysOn)).map((ltm) => ({
       id: ltm.id,
       arena: ltm.arena === true,
       name: ltm.name,

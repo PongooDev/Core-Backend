@@ -12,7 +12,8 @@ import { lootHotfixSection } from "../../events/contentupdates.js";
 import { livingWorldRows } from "../../events/livingworld.js";
 import { birthday1420LootRows } from "../../events/birthday1420.js";
 import { budRows } from "../../events/bud.js";
-import { defaultReplacements, lastSelectedPlaylistOf, ltmEventLock, ltmForcedQueues, ltmFrontEndPlaylists, ltmNewMode, ltmPlaylistOverrides } from "../../events/ltms.js";
+import { defaultReplacements, lastSelectedPlaylistOf, ltmEventLock, ltmForcedQueues, ltmFrontEndPlaylists, ltmNewMode, ltmPlaylistOverrides, modesArranged } from "../../events/ltms.js";
+import { arrangedDefaults, playlistRowsBuild } from "../../events/playlistorder.js";
 import { finalFightRows } from "../../events/finalfight.js";
 import { textHotfixSection } from "./texthotfix.js";
 import { creativeInventoryTables } from "../../events/creativeinventory.js";
@@ -129,6 +130,8 @@ const forcedQueueGlobals = (changelist) => ltmForcedQueues(changelist).map((queu
 // A live event with its own playlist (Core-Backend #436, events/ltms.js ltmEventLock): Solo, Duos and Squads are listed
 // off and hidden like a replaced default, every other entry is off (ltmOn), and the event's playlist is listed as the
 // lobby's default (bIsDefaultPlaylist, as a replacing mode is) until the event ends.
+// While All game modes is on (events/ltms.js modesArranged, Core-Backend #591) the entries have the order and, from 8.51,
+// the rows of events/playlistorder.js; a tournament's playlist keeps its own.
 // UFortMatchmakingContext's matchmaking starts (0x111DA10, 0x114AF10, 0x114CF20 ...) run the same check through 0x112D820
 // (IsWaitingOnUpdateManager is its pending handle, +0x1B8), and UFortMatchmakingV2::OnUpdateCheckComplete cancels the
 // matchmaking "to receive update" when it brought one. The hotfix manager compares the listing's hashes with the last
@@ -145,13 +148,17 @@ function frontEndPlaylistLines(changelist) {
   const entry = (name, access) => `+FrontEndPlaylistData=(PlaylistName=${name}, PlaylistAccess=(${access}))`;
   const lock = ltmEventLock(changelist);
   const replaced = lock ? {} : defaultReplacements(changelist);
-  const priorityOf = Object.fromEntries(frontEndDefaults);
+  const arranged = modesArranged(changelist);
+  const rows = arranged && Number(changelist) >= playlistRowsBuild;
+  const defaults = frontEndDefaults.map(([name, priority]) => [name, arranged ? arrangedDefaults[name] : priority]);
+  const inRow = (category) => (rows && category !== null ? `, CategoryIndex=${category}` : "");
+  const priorityOf = Object.fromEntries(defaults);
   const replacing = new Map(Object.entries(replaced).map(([name, ltm]) => [ltm.playlistName, priorityOf[name]]));
   return ["!FrontEndPlaylistData=ClearArray",
-    ...frontEndDefaults.map(([name, priority]) => entry(name, lock || replaced[name]
+    ...defaults.map(([name, priority]) => entry(name, lock || replaced[name]
       ? `bEnabled=false, bIsDefaultPlaylist=true, bVisibleWhenDisabled=false, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}`
-      : `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}`)),
-    ...playlists.map(({ name, enabled, priority, ltm }, index) => {
+      : `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}${inRow(0)}`)),
+    ...playlists.map(({ name, enabled, priority, category, ltm }, index) => {
       if (lock && ltm.id === lock.ltm) {
         return entry(name, `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise(ltm.advertise ?? "None")}, ` +
           `bDisplayAsLimitedTime=${ltm.limitedTime !== false}, DisplayPriority=0`);
@@ -159,17 +166,17 @@ function frontEndPlaylistLines(changelist) {
       if (lock) return entry(name, `bEnabled=false, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}`);
       if (replacing.has(name)) {
         return entry(name, `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise("None")}, bDisplayAsLimitedTime=false, ` +
-          `DisplayPriority=${replacing.get(name)}`);
+          `DisplayPriority=${replacing.get(name)}${inRow(0)}`);
       }
       if (ltm.tournament) {
         return entry(name, `bEnabled=false, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false, ${advertise("None")}, bDisplayAsLimitedTime=false, ` +
           `DisplayPriority=${50 + playlists.slice(0, index).filter((other) => other.ltm.tournament).length}`);
       }
       if (name === "Playlist_50v50" && Number(changelist) >= defaultFiftyFiftyBuild) {
-        return entry(name, `bEnabled=${enabled}, bIsDefaultPlaylist=true, bVisibleWhenDisabled=${enabled}, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=3`);
+        return entry(name, `bEnabled=${enabled}, bIsDefaultPlaylist=true, bVisibleWhenDisabled=${enabled}, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${arranged ? priority : 3}${inRow(category)}`);
       }
       return entry(name, `bEnabled=${enabled}, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false, ` +
-        `${advertise(ltm.id === "playgroundV2" ? "Updated" : ltm.advertise ?? "None")}, bDisplayAsLimitedTime=${ltm.limitedTime !== false}, DisplayPriority=${priority}`);
+        `${advertise(ltm.id === "playgroundV2" ? "Updated" : ltm.advertise ?? "None")}, bDisplayAsLimitedTime=${ltm.limitedTime !== false}, DisplayPriority=${priority}${inRow(category)}`);
     })];
 }
 // The FortGameInstance section: the event queues' globals (3.0), the playlist overrides (3.5.1) and the lobby's playlists (5.0).
