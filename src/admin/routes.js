@@ -3535,7 +3535,10 @@ export function adminRoutes(context) {
   router.get("/admin/api/reports/:id", (req, res) => {
     const report = reports?.get?.(req.params.id);
     if (!report) return notFound(res, req.originalUrl);
-    res.json(resolveReportedPlayer(report));
+    // The form's email is the one the game knows, always the account's <name>@core.com (accounts/email.js). The host sees the
+    // player's own linked email in its place, as on the player's page; looked up here, so reports from before are right too.
+    const email = accounts?.get?.(report.accountId)?.contactEmail ?? report.email;
+    res.json({ ...resolveReportedPlayer(report), email });
   });
 
   router.delete("/admin/api/reports/:id", (req, res) => {

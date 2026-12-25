@@ -595,3 +595,23 @@ test("a feedback form's text has a highest length, and a sender without an accou
     backend.close();
   }
 });
+
+test("a report shows the player's linked email, not the <name>@core.com the game sends", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Mailer");
+    const sent = await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/feedback/usertext",
+      headers: { Authorization: `bearer ${player.token}`, "Content-Type": "multipart/form-data; boundary=b" } },
+    ["--b", 'Content-Disposition: form-data; name="subject"', "", "Hello", "--b", 'Content-Disposition: form-data; name="email"', "",
+      "Mailer@core.com", "--b--", ""].join("\r\n"));
+    assert.equal(sent.status, 204);
+    const { id } = (await admin(backend, "/reports")).body[0];
+    const shown = async () => (await admin(backend, `/reports/${id}`)).body.email;
+    assert.equal(await shown(), "Mailer@core.com");
+
+    assert.equal((await admin(backend, `/accounts/${player.accountId}/email`, { email: "mailer@example.com" })).status, 200);
+    assert.equal(await shown(), "mailer@example.com");
+  } finally {
+    backend.close();
+  }
+});
