@@ -47,8 +47,8 @@ export const defaultCommunityVoteMode = "dates";
 export const communityVoteModeValue = (value) => (communityVoteModes.includes(value) ? value : undefined);
 
 // The host's own outfits for "on": up to three [templateId, price], the rest of the three drawn; none, all are drawn. Kept as
-// [{since, outfits}], since a vote keeps the outfits it opened with and its votes: a change counts from the next one. With no vote of
-// Core's own on, it counts at once.
+// [{since, outfits}], one entry. A vote of Core's own opens at since, when the host picked other outfits or switched "on": the one
+// that was on ends there, with its votes and its winner's day, as its outfits aren't the new one's. A new price alone changes no vote.
 export const maxCommunityVoteOutfits = 3;
 export const communityVoteOutfitsValue = (value) => {
   const outfits = value === null ? [] : value;
@@ -59,13 +59,11 @@ export const communityVoteOutfitsValue = (value) => {
 };
 export const loadCommunityVoteOutfits = (value) => (Array.isArray(value)
   ? value.filter((change) => Number.isFinite(Date.parse(change?.since)) && communityVoteOutfitsValue(change.outfits))
-    .map(({ since, outfits }) => ({ since, outfits })) : []);
-export function changeCommunityVoteOutfits(changes, outfits, mode, now = new Date()) {
-  if (mode !== "on") return outfits.length ? [{ since: new Date(0).toISOString(), outfits }] : [];
-  if (JSON.stringify(changes.at(-1)?.outfits ?? []) === JSON.stringify(outfits)) return changes;
-  // A vote that is on opened within the last cycle: older changes than the one it opened with are done.
-  const open = changes.findLastIndex(({ since }) => Date.parse(since) <= now.getTime() - cycleDays * dayMs);
-  return [...changes.slice(Math.max(0, open)), { since: now.toISOString(), outfits }];
+    .map(({ since, outfits }) => ({ since, outfits })).slice(-1) : []);
+export function changeCommunityVoteOutfits([kept] = [], outfits = kept?.outfits ?? [], switchedOn = false, now = new Date()) {
+  const ids = (entries = []) => entries.map(([id]) => id.toLowerCase()).join();
+  if (!switchedOn && ids(kept?.outfits) === ids(outfits)) return kept ? [{ since: kept.since, outfits }] : [];
+  return [{ since: now.toISOString(), outfits }];
 }
 
 let modeProvider = () => defaultCommunityVoteMode;
@@ -107,7 +105,7 @@ export function createCommunityVoteStore(dataDir) {
 // The outfits' offers as the shop sells them, with their art and back blings.
 const offersOf = (entries, now) => itemShopOffers(now, { mode: "custom", custom: { featured: entries, daily: [] } }).BRWeeklyStorefront;
 
-// 🟡 Core's own votes ("on"): one every three days from the season's start, two days of voting as Epic's first had and the winner's day.
+// 🟡 Core's own votes ("on"): one every three days from the season's start, or from the shop day the host last picked outfits on, two days of voting as Epic's first had and the winner's day.
 // Its outfits were in Epic's shop before ("WHICH ONE WILL MAKE A COMEBACK?", 14.20's ComModalPopup): of the season so far and the one
 // before it, not on sale in those days, with featured art when enough have it. Each outfit is ranked by a hash of its own, so builds of
 // a season draw the same three where their data has them.
@@ -127,11 +125,12 @@ function drawnEntries(start, season, config, picked = []) {
     .sort(([a], [b]) => (a < b ? -1 : 1)).slice(0, 3).map(([, entry]) => entry);
 }
 
-// The host's outfits of the vote that opened at start, filled up with drawn ones. A build that lacks one of them draws all three.
+// The host's outfits of a vote, filled up with drawn ones. A build that lacks one of them draws all three.
+const pickedOutfits = () => (outfitsProvider() ?? []).at(-1)?.outfits ?? [];
+const sellsPicked = (picked, now) => picked.length > 0 && offersOf(picked, now).length === picked.length;
 function ownEntries(start, season, config) {
-  const picked = (outfitsProvider() ?? []).findLast(({ since }) => Date.parse(since) <= start)?.outfits ?? [];
-  const sold = picked.length > 0 && offersOf(picked, new Date(start)).length === picked.length;
-  return sold ? [...picked, ...drawnEntries(start, season, config, picked)].slice(0, 3) : drawnEntries(start, season, config);
+  const picked = pickedOutfits();
+  return sellsPicked(picked, new Date(start)) ? [...picked, ...drawnEntries(start, season, config, picked)].slice(0, 3) : drawnEntries(start, season, config);
 }
 
 function electionOf({ start, ends, entries, epic }, season) {
@@ -158,13 +157,17 @@ export function currentElection(now = new Date(), config = currentShopConfig(), 
   if (epic) return electionOf({ start: epic.start + time - moment, ends: epic.ends + time - moment, entries: epic.entries, epic: true }, season);
   if (mode !== "on") return null;
   const first = seasonStart(season, now, config) + Math.max(0, Math.min(23, Number(config.rotationHour ?? 0))) * 3600000;
-  const start = first + Math.floor((time - first) / (cycleDays * dayMs)) * cycleDays * dayMs;
-  const from = historic.length ? seasonMoment(new Date(start), config, season).getTime() : 0;
-  if (historic.some((vote) => vote.start < from + cycleDays * dayMs && vote.ends + dayMs > from)) return null;
+  const since = Date.parse((outfitsProvider() ?? []).at(-1)?.since);
+  const from = since > first && since <= time ? first + Math.floor((since - first) / dayMs) * dayMs : first;
+  const day = from + Math.floor((time - from) / (cycleDays * dayMs)) * cycleDays * dayMs;
+  const opening = historic.length ? seasonMoment(new Date(day), config, season).getTime() : 0;
+  if (historic.some((vote) => vote.start < opening + cycleDays * dayMs && vote.ends + dayMs > opening)) return null;
+  // The first vote on the host's outfits opens when they are picked, during that shop day, and ends as if it had opened with it.
+  const start = Math.max(day, since > first && since <= time ? since : day);
   // Every catalog and offer looks it up, so the last draw is kept.
   const key = [currentBuild(), season, start, config.mode, config.rotationHour, JSON.stringify(outfitsProvider())].join();
   if (drawn?.key !== key) {
-    drawn = { key, election: electionOf({ start, ends: start + voteDays * dayMs, entries: ownEntries(start, season, config), epic: false }, season) };
+    drawn = { key, election: electionOf({ start, ends: day + voteDays * dayMs, entries: ownEntries(day, season, config), epic: false }, season) };
   }
   return drawn.election;
 }
@@ -241,6 +244,16 @@ export function castVote(session, offerId, now = new Date()) {
 // read. The client reads the file at login, so it is sent from the day before a vote.
 export const communityVoteRuntimeOptions = (now = new Date()) => (currentElection(now) || currentElection(new Date(now.getTime() + dayMs))
   ? ["EnableCommunityVotingScreen=true"] : []);
+
+// Whether the host's outfits are the ones voted on now, for the admin panel: null without any, or without "on"; "open"; "missing",
+// the build hasn't all of them; or "epic", one of Epic's own votes is on or too near.
+export function pickedOutfitsState(now, config, season) {
+  const picked = pickedOutfits();
+  if (!picked.length || modeProvider() !== "on" || Number(currentBuild()) < communityVoteBuild) return null;
+  if (!sellsPicked(picked, now)) return "missing";
+  const election = currentElection(now, config, season);
+  return election && !election.epic ? "open" : "epic";
+}
 
 // The admin panel's: the vote now and its counts.
 export function communityVoteStatus(now, config, season) {

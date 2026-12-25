@@ -9226,7 +9226,9 @@ Each starts active; quests the account already has are left as they are.`, {
       const vote = shop.communityVoteNow;
       const voteOutfits = shop.communityVoteOutfits || [];
       const saveVoteOutfits = async (outfits) => {
-        if (await act(api("/admin/api/settings", { communityVoteOutfits: outfits }), "Outfits saved")) showShop();
+        const ids = (entries) => entries.map(([id]) => id).join();
+        const restarts = shop.communityVote === "on" && ids(outfits) !== ids(voteOutfits);
+        if (await act(api("/admin/api/settings", { communityVoteOutfits: outfits }), restarts ? "Outfits saved: a new vote is open" : "Outfits saved")) showShop();
       };
       const voteOutfitRow = ([templateId, price], index) => {
         const cosmetic = (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
@@ -9251,7 +9253,12 @@ Each starts active; quests the account already has are left as they are.`, {
         el("p", { class: "note", style: "margin:8px 0 0;", text: !vote ? "No vote is on in this season now."
           : `${vote.voting ? "Voting ends" : `${vote.winner} won and is on sale until`} ${new Date(vote.ends).toLocaleString()}. ${vote.candidates.map(({ name, votes }) => `${name}: ${votes}`).join(", ")}.` }),
         el("div", { style: "margin-top:12px;" },
-          el("p", { class: "note", style: "margin:0;", text: "For \"Always\", pick up to three outfits of your own; Core draws the rest. Versions that lack one of them vote on three drawn outfits. While \"Always\" is on, a change counts from the next vote: the one that is on keeps its outfits and its votes." }),
+          el("p", { class: "note", style: "margin:0;", text: "For \"Always\", pick up to three outfits of your own; Core draws the rest. Versions that lack one of them vote on three drawn outfits. Picking other outfits starts a new vote at once, with no votes: the one that is on ends, also when its winner is on sale. A new price alone doesn't." }),
+          voteOutfits.length ? el("p", { class: "note", style: "margin:8px 0 0;", text: {
+            open: `Your outfits are ${vote?.voting ? "up for the vote" : "the ones that were voted on"} now, in ${seasonTitle(currentShopSeason)}. Players see a change when they log in again, or within about an hour.`,
+            missing: `${seasonTitle(currentShopSeason)} doesn't have all of your outfits, so its players vote on three others.`,
+            epic: "One of Epic's own votes is on or about to open. The votes on your outfits go on after it."
+          }[shop.communityVoteOwn] ?? "Your outfits are used once Community Choice is set to \"Always\"." }) : null,
           ...voteOutfits.map(voteOutfitRow),
           voteOutfits.length < 3 ? el("div", { class: "actions", style: "margin-top:10px;" }, btn("+ Add Outfit", () => openCosmeticPicker((c, price) => {
             if (voteOutfits.some(([id]) => id.toLowerCase() === c.templateId.toLowerCase())) return toast(`${c.name} is picked already`, true);

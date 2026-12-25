@@ -324,7 +324,7 @@ const defaults = {
   purchaseMode: "free",
   // The item shop's Community Choice (store/communityvotes.js communityVoteModes): on Epic's dates, all through every season, or off.
   communityVote: defaultCommunityVoteMode,
-  // The host's own outfits for it, with when each change was made (store/communityvotes.js); update takes [[templateId, price]], null for none.
+  // The host's own outfits for it, with when they were picked (store/communityvotes.js); update takes [[templateId, price]], null for none.
   communityVoteOutfits: [],
   // Storm Shield structure limits (Core-Backend #115, services/fortnite/structurelimit.js): how many player-built
   // pieces and traps a Storm Shield holds before building is refused (its game state's MaxPlayerStructures, 3000 in
@@ -1342,7 +1342,8 @@ export function createSettingsStore(dataDir) {
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);
       if (partial.purchaseMode === "free" || partial.purchaseMode === "code") settings.purchaseMode = partial.purchaseMode;
       const voteOutfits = partial.communityVoteOutfits === undefined ? undefined : communityVoteOutfitsValue(partial.communityVoteOutfits);
-      if (voteOutfits) settings.communityVoteOutfits = changeCommunityVoteOutfits(settings.communityVoteOutfits ?? [], structuredClone(voteOutfits), settings.communityVote);
+      const voteSwitchedOn = partial.communityVote === "on" && settings.communityVote !== "on";
+      if (voteOutfits || voteSwitchedOn) settings.communityVoteOutfits = changeCommunityVoteOutfits(settings.communityVoteOutfits, voteOutfits && structuredClone(voteOutfits), voteSwitchedOn);
       if (communityVoteModeValue(partial.communityVote)) settings.communityVote = partial.communityVote;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});

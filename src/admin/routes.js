@@ -88,7 +88,7 @@ import { isServerAccountName, validatePassword } from "../accounts/password.js";
 import { banTypes, banUntil, checkBanAddress, isActiveBan, maxBanHours, untilText } from "../accounts/bans.js";
 import { EmailError } from "../accounts/store.js";
 import { rewardItem } from "../friendcodes/rewards.js";
-import { communityVoteOutfitsValue, communityVoteStatus, defaultCommunityVoteMode, maxCommunityVoteOutfits } from "../store/communityvotes.js";
+import { communityVoteOutfitsValue, communityVoteStatus, defaultCommunityVoteMode, maxCommunityVoteOutfits, pickedOutfitsState } from "../store/communityvotes.js";
 import { creatorCodePattern, creatorList, creatorNames, maxCreators, payoutPercent, payoutPercentValue } from "../store/creators.js";
 import { extraPackBuilds, extraPacks } from "../store/currency.js";
 import { giftingFriendDays, giftingStateOf } from "../store/gifting.js";
@@ -1860,6 +1860,7 @@ export function adminRoutes(context) {
       communityVote: settings?.get?.()?.communityVote ?? defaultCommunityVoteMode,
       communityVoteOutfits: settings?.get?.()?.communityVoteOutfits?.at(-1)?.outfits ?? [],
       communityVoteNow: withoutSeasonStartRecording(() => inBuild(build, () => communityVoteStatus(now, config, s))),
+      communityVoteOwn: withoutSeasonStartRecording(() => inBuild(build, () => pickedOutfitsState(now, config, s))),
       // Support-A-Creator's enabled codes (store/creators.js), set with /admin/api/creators.
       creatorNames: creatorNames(settings?.get?.() ?? {}),
       currentShop: {

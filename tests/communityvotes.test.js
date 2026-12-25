@@ -4,7 +4,7 @@ import { stateFiles } from "../src/backup/archive.js";
 import { inBuild } from "../src/builds/context.js";
 import { athenaCosmetics } from "../src/gamedata/athena.js";
 import { storefronts } from "../src/store/catalog.js";
-import { changeCommunityVoteOutfits, communityVoteRuntimeOptions, configureCommunityVotes, currentElection, withCommunityWinner, winnersStorefront } from "../src/store/communityvotes.js";
+import { changeCommunityVoteOutfits, communityVoteRuntimeOptions, configureCommunityVotes, currentElection, pickedOutfitsState, withCommunityWinner, winnersStorefront } from "../src/store/communityvotes.js";
 import { configureItemShop, itemShopOffers } from "../src/store/itemshop.js";
 import { atMoment, get, post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -179,24 +179,88 @@ test("the host's outfits are voted on, filled up to three; a build that lacks on
     assert.equal(old.candidates.length, 3);
     assert.ok(!prices(old).some(([id]) => id === riley[0] || id === bandolier[0]), "10.40 hasn't Riley");
   }, {}, [{ since: "1970-01-01T00:00:00.000Z", outfits: [bandolier, riley] }]);
-  withShop("on", () => {
-    assert.deepEqual(prices(election("14.20", "2020-08-28T12:00")), drawn, "changed after the vote opened");
-    assert.deepEqual(prices(election("14.20", "2020-08-30T12:00")).slice(0, 2), [bandolier, flytrap], "from the next one");
-  }, {}, always("2020-08-28T10:00:00.000Z"));
+  assert.notDeepEqual(drawn.slice(0, 2), [bandolier, flytrap]);
 });
 
-test("changes to the outfits keep the one an open vote began with", () => {
-  const now = Date.parse("2026-01-10T00:00:00Z");
-  const change = (changes, outfits, days, mode = "on") => changeCommunityVoteOutfits(changes, outfits, mode, new Date(now + days * dayMs));
-  const first = change([], [bandolier], 0, "dates");
-  assert.deepEqual(first, [{ since: "1970-01-01T00:00:00.000Z", outfits: [bandolier] }], "no vote of Core's is on: at once");
-  const second = change(first, [flytrap], 0);
-  assert.equal(change(second, [flytrap], 1), second);
-  const third = change(second, [], 1);
-  assert.deepEqual(third.map(({ outfits }) => outfits), [[bandolier], [flytrap], []]);
-  assert.deepEqual(change(third, [riley], 10).map(({ outfits }) => outfits), [[], [riley]], "votes long over need no outfits");
-  assert.deepEqual(change(third, [], 0, "off"), []);
+test("picking other outfits opens a new vote at once, without the old one's votes and winner", () => {
+  const cast = {};
+  const store = { counts: (id) => cast[id] ?? {}, of: () => ({}) };
+  const run = (since, outfits, check) => withShop("on", () => {
+    configureCommunityVotes({ mode: () => "on", outfits: () => (since ? [{ since, outfits }] : []), store });
+    return check();
+  });
+  const iso = (time) => new Date(time).toISOString().slice(0, 16);
+  const winners = (now) => inBuild(versions["14.20"], () => withCommunityWinner(itemShopOffers(at(now)), at(now)))[winnersStorefront]?.map(({ templateId }) => templateId);
+  // The season's first vote is on from 27 to 29 August; its winner is sold on the 29th.
+  const old = run(null, [], () => election("14.20", "2020-08-28T10:00"));
+  cast[old.electionId] = { [old.candidates[1].offerId]: 9 };
+  assert.deepEqual(run(null, [], () => winners("2020-08-29T09:00")), [old.candidates[1].templateId]);
+  for (const [since, ends] of [["2020-08-28T10:00", "2020-08-30T00:00"], ["2020-08-29T10:00", "2020-08-31T00:00"]]) {
+    run(`${since}:00.000Z`, [bandolier, flytrap], () => {
+      const vote = election("14.20", since);
+      assert.deepEqual([iso(vote.start), iso(vote.ends)], [since, ends], "from now to the end of the next shop day");
+      assert.deepEqual(vote.candidates.slice(0, 2).map(({ templateId, price }) => [templateId, price]), [bandolier, flytrap]);
+      assert.notEqual(vote.electionId, old.electionId);
+      assert.equal(winners(since), undefined, "the old winner is off sale");
+      assert.deepEqual(winners(ends), [bandolier[0]]);
+      cast[vote.electionId] = { [vote.candidates[1].offerId]: 1 };
+      assert.deepEqual(winners(ends), [flytrap[0]], "the new vote's own winner");
+      const next = election("14.20", iso(vote.ends + dayMs));
+      assert.deepEqual([next.start, next.ends], [vote.ends + dayMs, vote.ends + 3 * dayMs], "the next one after its winner's day");
+      assert.equal(election("14.20", "2020-08-27T10:00").electionId === vote.electionId, false);
+    });
+  }
+  // Epic's own vote isn't cut short.
+  run("2019-09-12T10:00:00.000Z", [bandolier], () => {
+    assert.ok(election("10.40", "2019-09-12T12:00").epic);
+    assert.equal(inBuild(versions["10.40"], () => pickedOutfitsState(at("2019-09-12T12:00"))), "epic");
+    assert.equal(inBuild(versions["14.20"], () => pickedOutfitsState(at("2020-09-20T12:00"))), "open");
+    assert.equal(inBuild(versions["12.00"], () => pickedOutfitsState(at("2020-03-20T12:00"))), "open");
+  });
+  run("2019-08-02T12:00:00.000Z", [riley], () => assert.equal(inBuild(versions["10.40"], () => pickedOutfitsState(at("2019-08-02T12:00"))), "missing"));
 });
+
+test("a new price, or the outfits as they were, opens no new vote; switching \"on\" does", () => {
+  const [first, later] = [new Date("2026-01-10T10:00:00Z"), new Date("2026-01-11T10:00:00Z")];
+  const kept = changeCommunityVoteOutfits([], [bandolier], false, first);
+  assert.deepEqual(kept, [{ since: first.toISOString(), outfits: [bandolier] }]);
+  assert.deepEqual(changeCommunityVoteOutfits(kept, [[bandolier[0], 5]], false, later), [{ since: first.toISOString(), outfits: [[bandolier[0], 5]] }]);
+  assert.deepEqual(changeCommunityVoteOutfits(kept, [bandolier, flytrap], false, later), [{ since: later.toISOString(), outfits: [bandolier, flytrap] }]);
+  assert.deepEqual(changeCommunityVoteOutfits(kept, [], false, later), [{ since: later.toISOString(), outfits: [] }]);
+  assert.deepEqual(changeCommunityVoteOutfits(kept, undefined, true, later), [{ since: later.toISOString(), outfits: [bandolier] }]);
+  assert.deepEqual(changeCommunityVoteOutfits([], [], false, later), []);
+});
+
+test("a player who voted gets the new vote with the host's outfits at the next request", () => atMoment("2020-08-28T10:00:00Z", async () => {
+  const backend = await startBackend({ events: { seasonStarts } });
+  try {
+    const player = await userLogin(backend.port, "VoteCat");
+    const call = (method, path, body) => send({ host: "127.0.0.1", port: backend.port, method, path, headers: { Authorization: `bearer ${player.token}`,
+      "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-14.10-CL-${versions["14.10"]}`, ...(body ? { "Content-Type": "application/json" } : {}) } }, body && JSON.stringify(body));
+    const mcp = (command, body = {}) => call("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/${command}?profileId=athena&rvn=-1`, body);
+    const vote = async () => (await call("GET", "/fortnite/api/calendar/v1/timeline")).body.channels["community-votes"].states[0].state;
+    const voteData = async () => (await mcp("QueryProfile")).body.profileChanges[0].profile.stats.attributes.vote_data;
+    const settings = (body) => post(backend.port, "/admin/api/settings", undefined, body);
+    await settings({ communityVote: "on" });
+    const old = await vote();
+    assert.equal((await mcp("ApplyVote", { offerId: old.candidates[0].offerId })).status, 200);
+    assert.equal((await voteData()).votesRemaining, 0);
+    await settings({ communityVoteOutfits: [bandolier, flytrap] });
+    const now = await vote();
+    assert.notEqual(now.electionId, old.electionId);
+    assert.deepEqual(now.candidates.slice(0, 2).map(({ itemGrants }) => itemGrants[0].templateId), [bandolier[0], flytrap[0]]);
+    const data = await voteData();
+    assert.deepEqual([data.electionId, data.votesRemaining, data.voteHistory], [now.electionId, 1, {}]);
+    assert.equal((await mcp("ApplyVote", { offerId: now.candidates[1].offerId })).status, 200);
+    await settings({ communityVoteOutfits: [[bandolier[0], 5], flytrap] });
+    const shop = (await get(backend.port, "/admin/api/shop?season=14")).body;
+    assert.equal(shop.communityVoteOwn, "open");
+    assert.deepEqual(shop.communityVoteNow.candidates.slice(0, 2).map(({ votes }) => votes), [0, 1], "a new price keeps the votes");
+    assert.equal((await vote()).candidates[0].prices[0].finalPrice, 5);
+  } finally {
+    backend.close();
+  }
+}));
 
 test("the panel takes up to three outfits the shop can sell, with prices, and keeps them over a restart", async () => {
   let backend = await startBackend();
