@@ -367,9 +367,14 @@ export const buildPlaylists = {
     Playlist_Gungame_Reverse: [999, 16, 1, 1], Playlist_Respawn_Squads: [283, 40, 4, 4] }
 };
 // 14.00 (CL-14211474): its playlist dump has each of 13.40's with the same id and sizes, and these with everything they load,
-// each seen to load (Air Royale on 14.00, the others on 14.10): Air Royale, Wick's Bounty, Power Up, two Rumbles and Payload.
+// each seen to load (Air Royale on 14.00, the others on 14.10): Air Royale, Wick's Bounty, Power Up, two Rumbles, Payload,
+// Solid Gold, Close Encounters, One Shot and Unvaulted. Not Playlist_Infiltration: it loads, but no round begins
+// (its round helper has no rounds).
 buildPlaylists[14211474] = { ...buildPlaylists[14113327],
   Playlist_Goose_Duos: [301, 16, 2, 2], Playlist_Wax_Solo: [1002, 72, 1, 1], Playlist_Pow_Solo: [1005, 40, 1, 1],
-  Playlist_Rumble_Op: [280, 2, 16, 4], Playlist_RespawnPB_Duos: [284, 40, 2, 2], Playlist_Uranium_P: [888, 2, 8, 4] };
+  Playlist_Rumble_Op: [280, 2, 16, 4], Playlist_RespawnPB_Duos: [284, 40, 2, 2], Playlist_Uranium_P: [888, 2, 8, 4],
+  Playlist_SolidGold_Solo: [26, 100, 1, 1], Playlist_SolidGold_Duos: [34, 100, 2, 2], Playlist_Close_Squads: [46, 100, 4, 4],
+  Playlist_Low_Solo: [250, 100, 1, 1], Playlist_Low_Duos: [251, 100, 2, 2], Playlist_Unvaulted_Duos: [331, 100, 2, 2],
+  Playlist_Wax_Duos: [1003, 72, 2, 2], Playlist_Wax_Squads: [1004, 72, 4, 4] };
 // 14.10 (CL-14312695): 14.00's with the same ids and sizes but Playlist_Goose_Duos, gone (both builds' Playlist_* assets compared). Its new ones are in ltms.js.
 buildPlaylists[14312695] = Object.fromEntries(Object.entries(buildPlaylists[14211474]).filter(([name]) => name !== "Playlist_Goose_Duos"));
