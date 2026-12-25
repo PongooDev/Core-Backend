@@ -10,7 +10,8 @@ import { log } from "../../log.js";
 // asks /fortnite/api/versioncheck?version=++Fortnite+Release-Cert-CL-3532353-Windows (every build Core knows, 1.1 to
 // 2.1; Epic's later builds ask /fortnite/api/v2/versioncheck/<platform>). It reads "type": NO_UPDATE and NOT_ENABLED
 // pass, SOFT_UPDATE and HARD_UPDATE both mean a required patch (Cert 0x37AA680), and the update manager shows "Update
-// Required: You have required updates pending." (0x6E7390). So a build the admin panel doesn't allow (Core-Backend
+// Required: You have required updates pending." (0x6E7390); not when the game was started with -SkipPatchCheck, as Core Launcher
+// starts it (14.20 0xBCEDC0). So a build the admin panel doesn't allow (Core-Backend
 // #164, builds/allowed.js) is told HARD_UPDATE; its login is refused too (services/account/oauth.js). Gameservers are
 // exempt, as everywhere.
 export function versionRoutes({ tokens, accounts, settings }) {

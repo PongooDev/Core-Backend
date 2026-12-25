@@ -6,6 +6,7 @@ import express from "express";
 import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { isServerAccountName } from "../../accounts/password.js";
+import { allowsBuild, buildRefusalText } from "../../builds/allowed.js";
 import { getBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { lootHotfixSection } from "../../events/contentupdates.js";
@@ -378,6 +379,8 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   const port = req.socket.localPort;
   const proxied = httpsProxied(req);
   const build = getBuild(req);
+  const allowedBuilds = settings?.get?.()?.allowedBuilds ?? null;
+  const refusal = gameserver || allowsBuild(allowedBuilds, build) ? null : buildRefusalText(allowedBuilds, build);
   const engineNetwork = [
     ...xmppSections(build, address, port),
     ...stompSection(build, address, port, proxied),
@@ -388,7 +391,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   const game = gameFile(statsAnswerMinutes(build), [...shootingTestGlobals(build), ...forcedQueueGlobals(build), ...creativeAccessGlobals(build),
     ...wargamesGlobals(build)])
     + customKeySection(build)
-    + forcedQueueSection(build) + chatSection(build) + textHotfixSection(build)
+    + forcedQueueSection(build) + chatSection(build) + textHotfixSection(build, refusal)
     // 10.40's Save the World missions end at The End, not at the shipped 2019 date (events/theend.js theEndPvESection).
     + theEndPvESection(build)
     // 12.60's Kingsman vault: the Mantis game-feature plugin disabled (events/update1260.js).

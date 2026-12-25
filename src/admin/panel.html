@@ -13037,7 +13037,7 @@ Each starts active; quests the account already has are left as they are.`, {
                   el("h2", { text: "Allowed Builds" }),
                   allowed ? chip(`${count} of ${builds.length}`, "warn") : chip("Every build", "good")),
                 allowed ? btn("Allow every build", () => save({ allowedBuilds: null }, "Every build allowed"), "ghost") : null),
-              el("p", { class: "note", text: "The Fortnite builds players may use on this backend. A build that isn't ticked is told an update is required when it starts (\"Update Required: You have required updates pending.\"), its logins are refused (\"Unable to login to Fortnite servers. Please try again later.\") and so are its matchmaking tickets. Gameservers host on any build. A change applies to the next login; players already in keep playing until they queue for a match or log in again." }),
+              el("p", { class: "note", text: "The Fortnite builds players may use on this backend. A build that isn't ticked can't log in, and its matchmaking tickets are refused. From 7.40 the login screen says that this server doesn't allow the version, and which ones it does when they are few; older builds only say \"Unable to login to Fortnite servers. Please try again later.\" A game started without Core's launcher may say \"Update Required\" before that. Gameservers host on any build. A change applies to the next login; players already in keep playing until they queue for a match or log in again." }),
               el("div", { style: "display:flex; flex-wrap:wrap; gap:8px 16px; margin-top:12px;" }, ...checks)
             ];
           })());

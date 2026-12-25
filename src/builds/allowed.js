@@ -45,8 +45,19 @@ const allowedNames = (allowedBuilds) => allowedBuilds.map((choice) => (choice ==
 
 // The refusal of a build that isn't allowed. The game shows its own text for it, not this message: the login's
 // "Unable to login to Fortnite servers. Please try again later." (UOnlineAccountCommon FailedLoginMsg, as for any
-// login error whose message names neither "account has been locked" nor "account credentials"), and so on.
+// login error whose message names neither "account has been locked" nor "account credentials"; 14.20 0x13CBCD0 knows
+// six error codes, none of them for a wrong build), and so on. From 7.40 that text is this one (buildRefusalText).
 export function buildNotAllowed(res, allowedBuilds, changelist) {
   sendError(res, 403, "errors.com.epicgames.common.version_not_allowed",
     `Fortnite ${buildName(changelist)} isn't allowed on this backend. Allowed: ${allowedNames(allowedBuilds)}.`);
+}
+
+// What a refused build's login says from 7.40 (services/fortnite/texthotfix.js loginRefusal). A long list is left out: the
+// message is a small dialog.
+const namedBuilds = 8;
+export function buildRefusalText(allowedBuilds, changelist) {
+  const names = [...new Set(allowedBuilds.filter((choice) => choice !== otherBuilds).map(versionOf))];
+  const allowed = names.length > 0 && names.length <= namedBuilds && !allowedBuilds.includes(otherBuilds)
+    ? `Use ${names.length > 1 ? "one of these versions:" : "version"} ${names.join(", ")}.` : "Ask its host which versions it allows.";
+  return `This server doesn't allow Fortnite ${versionOf(changelist) ?? `CL-${changelist}`}. ${allowed}`;
 }

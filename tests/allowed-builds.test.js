@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { allowedBuildList, allowsBuild } from "../src/builds/allowed.js";
+import { allowedBuildList, allowsBuild, buildRefusalText } from "../src/builds/allowed.js";
 import { createSettingsStore } from "../src/settings/store.js";
 import { certClient, get, post, send, startBackend } from "./helpers.js";
 
@@ -119,6 +119,35 @@ test("builds Core doesn't know follow the Other builds choice", async () => {
   } finally {
     backend.close();
   }
+});
+
+test("from 7.40 a refused build's login screen says why, by the text hotfix", async () => {
+  const backend = await startBackend({ allowedBuilds: ["12.41", "13.40"] });
+  try {
+    const game = async (changelist, token) => {
+      const { body } = await as(changelist, backend.port, "GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini", token);
+      return (Buffer.isBuffer(body) ? body.toString("utf8") : String(body)).split("\r\n").filter((line) => line.includes("FailedLoginMsg"));
+    };
+    const client = (await tokenAs("14354056", backend.port, { grant_type: "client_credentials" })).body.access_token;
+    const [line, ...more] = await game("14354056", client);
+    assert.equal(more.length, 0);
+    assert.ok(line.startsWith('+TextReplacements=(Category=Game,Namespace="OnlineAccount",Key="FailedLoginMsg",NativeString="Unable to login to {0} servers. Please try again later.",LocalizedStrings=(("ar","'));
+    assert.ok(line.includes('("en","This server doesn\'t allow Fortnite 14.20. Use one of these versions: 12.41, 13.40.")'));
+    assert.equal((await game("5046157", client)).length, 1);
+    // An allowed build, one before the text hotfix, and a gameserver keep the game's text.
+    assert.deepEqual(await game("12905909", client), []);
+    assert.deepEqual(await game("4395664", client), []);
+    const server = await login("14354056", backend.port, "CoreServer1");
+    assert.deepEqual(await game("14354056", server.token), []);
+    // A build Core doesn't know is named by its digits alone, whatever follows them in the User-Agent.
+    const [unknown] = await game('15000000"),("en","x', client);
+    assert.ok(unknown.includes('("en","This server doesn\'t allow Fortnite CL-15000000. Use one of these versions: 12.41, 13.40.")'));
+    assert.ok(!unknown.includes('"x'));
+  } finally {
+    backend.close();
+  }
+  assert.equal(buildRefusalText(["12905909"], "14354056"), "This server doesn't allow Fortnite 14.20. Use version 12.41.");
+  assert.equal(buildRefusalText(["12905909", "other"], "14354056"), "This server doesn't allow Fortnite 14.20. Ask its host which versions it allows.");
 });
 
 test("the admin panel's allowed builds take only builds Core knows", async () => {

@@ -58,10 +58,20 @@ const texts = {
 };
 const textsOf = (build) => [...(texts[Number(build)] ?? []), ...(Number(build) >= playgroundNameFrom ? [playgroundName] : [])];
 
-export function textHotfixSection(build) {
-  const own = textsOf(build);
-  return own.length ? ["[/Script/FortniteGame.FortTextHotfixConfig]", ...own.map(({ key, native, text }) =>
-    `+TextReplacements=(Category=Game,Namespace="",Key="${key}",NativeString="${native}",LocalizedStrings=(${
+// A build the host doesn't allow (Core-Backend #164, builds/allowed.js): its login's failure text says so, as the client has one text for
+// every refusal it has no error code for (FailedLoginMsg), and Core Launcher's -SkipPatchCheck makes it pass over the version check's
+// HARD_UPDATE (14.20 0xBCEDC0). The client applies this file before it logs in (logs of 11.00 and of 12.41 to 14.20). The key and its text are
+// the same in the exes of 7.40, 8.51, 9.41, 10.40, 11.21, 11.31 and 12.00 to 14.40; 6.00 and earlier have no UFortTextHotfixConfig, and
+// 7.00 to 7.30 weren't looked at. 🟡 English in every language; not seen in a running client.
+const loginRefusalFrom = 5046157; // 7.40
+const loginRefusal = (build, text) => (text && Number(build) >= loginRefusalFrom
+  ? [{ namespace: "OnlineAccount", key: "FailedLoginMsg", native: "Unable to login to {0} servers. Please try again later.", text }] : []);
+
+// refusal: what a refused build's player is told (allowed.js buildRefusalText), or null.
+export function textHotfixSection(build, refusal = null) {
+  const own = [...textsOf(build), ...loginRefusal(build, refusal)];
+  return own.length ? ["[/Script/FortniteGame.FortTextHotfixConfig]", ...own.map(({ namespace = "", key, native, text }) =>
+    `+TextReplacements=(Category=Game,Namespace="${namespace}",Key="${key}",NativeString="${native}",LocalizedStrings=(${
       (typeof text === "string" ? languages.map((language) => [language, text]) : Object.entries(text))
         .map(([language, name]) => `("${language}","${name}")`).join(",")}))`), ""].join("\r\n") : "";
 }
