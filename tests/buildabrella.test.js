@@ -7,9 +7,9 @@ import { inBuild } from "../src/builds/context.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
 import { lobbySeason13 } from "../src/events/events.js";
 import { configureItemShop } from "../src/store/itemshop.js";
-import { athenaRewardGraphs } from "../src/gamedata/athena.js";
+import { athenaChallengeBundles, athenaRewardGraphs } from "../src/gamedata/athena.js";
 import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
-import { configureChallenges } from "../src/profiles/challenges.js";
+import { configureChallenges, seasonEventStart, weekPlan } from "../src/profiles/challenges.js";
 import { buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
@@ -162,8 +162,8 @@ test("Every Build-A-Brella node has a channel; the colours have the six RichColo
   }
 });
 
-// How many of the Build-A-Brella's ten challenges a new account with the Battle Pass holds after its quest login.
-const heldChallenges = (version, settings) => {
+// The Build-A-Brella's challenges ("01" to "10") a new account with the Battle Pass holds after its quest login.
+const challengesHeld = (version, settings) => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-brella-"));
   configureChallenges(settings);
   try {
@@ -172,13 +172,16 @@ const heldChallenges = (version, settings) => {
       athenaQuestLogin(session);
       buyBattlePass(session, seasonRewardFunctions());
       athenaQuestLogin(session);
-      return Object.values(session.profile("athena").profile.items).filter(({ templateId }) => /^quest:quest_s13_buildabrella_/i.test(templateId)).length;
+      return Object.values(session.profile("athena").profile.items).map(({ templateId }) => /^quest:quest_s13_buildabrella_(\d+)$/i.exec(templateId)?.[1])
+        .filter(Boolean).sort();
     });
   } finally {
     configureChallenges(undefined);
     fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 };
+
+const heldChallenges = (version, settings) => challengesHeld(version, settings).length;
 
 // Quest_S13_BuildABrella_06 to _10 (the last five colours' keys) come DaysFromEventStart 11, 18, 25, 32 and 39 (13.40: 37) of LobbySeason13.
 test("The Build-A-Brella's colour challenges come on the season's weeks, at least on the build's release day", () => {
@@ -212,5 +215,80 @@ test("13.40 gives every colour challenge at the first login; the admin's weekly 
   const interval = { mode: "interval", startDate: new Date().toISOString().slice(0, 10), intervalDays: 7 };
   for (const [settings, count] of [[{}, 10], [{ challengesAllUnlocked: true }, 10], [{ challengeUnlock: { season13: interval } }, 5]]) {
     assert.equal(heldChallenges("13.40", settings), count, JSON.stringify(settings));
+  }
+});
+
+// 13.40's screen (0x56D04D0) shows a colour whose challenge isn't held as "unlocks in" UnlockValue days less the time since the
+// event's activeSince (0x1F015D0), a time below 0 included.
+const dayMs = 86400000;
+const timesLeft = (version, activeSince, now) => inBuild(builds[version], () => athenaChallengeBundles().questbundle_s13_buildabrella.quests
+  .filter(({ unlockType }) => unlockType === "DaysFromEventStart")
+  .map(({ quest, unlockValue }) => ({ quest: quest.slice(-2), days: unlockValue, left: unlockValue * dayMs - (now - activeSince) })));
+
+test("The Build-A-Brella's locked colours count down to the day Core gives their challenge, whatever the weekly settings", () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const daysAgo = (days) => new Date(Date.now() - days * dayMs).toISOString().slice(0, 10);
+  const season13 = (settings) => ({ challengeUnlock: { season13: settings } });
+  const settings = {
+    "original dates": {},
+    "a week every 7 days from today": season13({ mode: "interval", startDate: today, intervalDays: 7 }),
+    "a week every day, three days in": season13({ mode: "interval", startDate: daysAgo(3), intervalDays: 1 }),
+    "a week every 30 days": season13({ mode: "interval", startDate: today, intervalDays: 30 }),
+    "all by hand": { challengesAllUnlocked: true },
+    "three weeks by hand": season13({ mode: "manual", manualWeeks: 3 }),
+    "original dates, two weeks available": season13({ mode: "original", weeksAvailable: 2 })
+  };
+  try {
+    for (const version of ["13.00", "13.40"]) {
+      for (const [name, setting] of Object.entries(settings)) {
+        for (const replay of name.startsWith("original") ? [0, 20, 50] : [0]) {
+          configureItemShop({ mode: "fnbr", seasonStarts: { 13: daysAgo(replay) } });
+          const label = `${version}, season day ${replay}, ${name}`;
+          const held = challengesHeld(version, setting);
+          configureChallenges(setting);
+          const now = Date.now();
+          const since = inBuild(builds[version], () => seasonEventStart(lobbySeason13, new Date(now)));
+          configureChallenges(undefined);
+          assert.ok(since <= now, label);
+          for (const { quest, days, left } of timesLeft(version, since, now)) {
+            assert.equal(held.includes(quest), left <= 0, `${label}: challenge ${quest}`);
+            if (left > 0) assert.ok(left <= days * dayMs, `${label}: challenge ${quest}`);
+          }
+        }
+      }
+    }
+    configureItemShop({ mode: "fnbr", seasonStarts: { 13: today } });
+    const held = (setting, version = "13.40") => challengesHeld(version, setting).join(" ");
+    assert.equal(held(settings["original dates"]), "01 02 03 04 05 06 07 08 09 10", "13.40 came out after all five days");
+    assert.equal(held(settings["three weeks by hand"]), "01 02 03 04 05 06 07");
+    assert.equal(held(settings["original dates, two weeks available"]), "01 02 03 04 05 06");
+    // A week from now by the interval, the same moment as Week 2.
+    configureChallenges(settings["a week every 7 days from today"]);
+    inBuild(builds["13.40"], () => {
+      const now = new Date();
+      const [first] = timesLeft("13.40", seasonEventStart(lobbySeason13, now), now.getTime());
+      assert.equal(now.getTime() + first.left, Date.parse(weekPlan(now).weeks[1].unlocksAt));
+    });
+  } finally {
+    configureChallenges(undefined);
+    configureItemShop(null);
+  }
+});
+
+test("The timeline sends the Build-A-Brella's event with the day it began", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "BrellaDays");
+    for (const [version, lastDay] of [["13.00", 11], ["13.40", 37]]) {
+      const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline",
+        headers: { "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${builds[version]}`, Authorization: `bearer ${player.token}` } });
+      assert.equal(timeline.status, 200);
+      for (const { activeEvents } of timeline.body.channels["client-events"].states) {
+        const days = (Date.now() - Date.parse(activeEvents.find(({ eventType }) => eventType === lobbySeason13).activeSince)) / dayMs;
+        assert.ok(version === "13.40" ? days >= 52 && days < 100 : days >= 0 && days < lastDay + 1, `${version}: ${days}`);
+      }
+    }
+  } finally {
+    backend.close();
   }
 });

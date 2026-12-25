@@ -94,13 +94,15 @@ test("12.50's timeline serves GalPromo with an activeSince the stage screen can 
     const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-12.50-CL-13137020", Authorization: `bearer ${player.token}` };
     const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline", headers });
     assert.equal(timeline.status, 200);
-    for (const { activeEvents } of timeline.body.channels["client-events"].states) {
+    for (const { activeEvents, state } of timeline.body.channels["client-events"].states) {
       const stage = activeEvents.find(({ eventType }) => eventType === partyRoyaleStageCalendarEvent);
       assert.equal(stage.activeSince, "2020-04-29T00:00:00.000Z");
       // The screen's Fraction(minutes since / 0.33) casts the quotient to int32: it has to fit.
       assert.ok((Date.now() - Date.parse(stage.activeSince)) / 60000 / 0.33 < 2 ** 31);
-      // The always-on flags keep their shape.
-      assert.ok(!("activeSince" in activeEvents.find(({ eventType }) => eventType === lobbySeason12)));
+      // Season 12's own event began on the seasonBegin the weeks count from (profiles/challenges.js seasonEventStart); the other
+      // always-on flags keep their shape.
+      assert.equal(activeEvents.find(({ eventType }) => eventType === lobbySeason12).activeSince, state.seasonBegin);
+      assert.ok(!("activeSince" in activeEvents.find(({ eventType }) => eventType === lobbySeason11)));
     }
   } finally {
     backend.close();

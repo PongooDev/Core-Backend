@@ -6,6 +6,7 @@ import { seasonHistoryStart, seasonMoment } from "../store/itemshop.js";
 import { eventDaysOf } from "../events/fourteendays.js";
 import { lobbySeason12, lobbySeason13, season12 } from "../events/events.js";
 import { season12ReleaseDays } from "../events/season12.js";
+import { season13EventStart } from "../events/season13.js";
 import { giveGiftBox } from "./giftboxes.js";
 import { findItem } from "./items.js";
 import { isOriginalOwner } from "./origins.js";
@@ -260,15 +261,28 @@ function seasonClockDays(now, settingsValue = settingsProvider()) {
 // Season 13's (events/season13.js, the Build-A-Brella's) follow the admin's weekly settings the same, and on the original
 // dates stand at least on the build's release day. They stop at the build's last finished week (lastFinishedWeek), as the later
 // ones are stand-ins like the weeks': 13.00's Quest_S13_BuildABrella_07 to _10 and 13.20's _10 count to 1 (later 50 and 500).
+// The admin's weeksAvailable stops them the same.
 const eventDaysOn = (eventName, now) => {
   const days = eventDaysOf(eventName, now);
-  if (days === null) return null;
-  if (String(eventName).toLowerCase() === lobbySeason13.toLowerCase()) {
-    const lastDay = lastFinishedWeek[Number(currentBuild())] ? weeklyEntries().at(-1).unlockValue : Infinity;
-    return Math.min(lastDay, challengeUnlock(undefined, now).mode === "original" ? days : seasonClockDays(now).days);
-  }
-  return seasonClocked(eventName) ? seasonClockDays(now).days : days;
+  const start = days === null ? null : seasonEventStart(eventName, now);
+  return start === null ? days : Math.floor((now.getTime() - start) / dayMs);
 };
+// When a season's own event began (ms) by the clock its challenges are given on; null for any other event, or one the build doesn't
+// serve. The calendar sends it as the event's activeSince (services/fortnite/calendar.js), because the client counts a challenge's
+// DaysFromEventStart from there: the time since the start of the bundle's CalendarEventTag, or of the season for a bundle without
+// one (13.40 0x22223C0, 12.61 0x1C9BCE0; the time itself 13.40 0x1F015D0). Without an activeSince the event began in year 1: the
+// Build-A-Brella screen's "unlocks in" (0x56D04D0, the days less that time, not held above 0) read some -739,000 days, and the
+// challenges tab (0x22224A0, held above 0) showed no time at all (Core-Backend #593). Never in the future: an event yet to begin.
+export function seasonEventStart(eventName, now = new Date()) {
+  const season13 = String(eventName).toLowerCase() === lobbySeason13.toLowerCase();
+  if ((!season13 && !seasonClocked(eventName)) || eventDaysOf(eventName, now) === null) return null;
+  const { mode, weeksAvailable, totalWeeks } = challengeUnlock(undefined, now);
+  const start = Math.min(now.getTime(), season13 && mode === "original" ? season13EventStart(now) : Date.parse(weekPlan(now).begin));
+  if (!season13 || (!lastFinishedWeek[Number(currentBuild())] && weeksAvailable >= totalWeeks)) return start;
+  // Held at the last week's day, so the next challenge reads the days between them from today, as a locked week does in the manual mode.
+  const lastDay = weeklyEntries()[weeksAvailable - 1].unlockValue;
+  return Math.max(start, Math.floor(now.getTime() / dayMs) * dayMs - lastDay * dayMs);
+}
 
 // The season's weekly schedule's weeks (Season3_Challenge_Schedule: the one unlocking by days), Week 1 first: each
 // DaysSinceEventStart entry is a week, and the entries given with the schedule (OnScheduleGranted) are Week 1 together.

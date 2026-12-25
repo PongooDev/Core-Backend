@@ -14,7 +14,7 @@ import { communityVotesState } from "../../store/communityvotes.js";
 import { hasItemShop, nextRotation, seasonEnd, weeklyStoreEnd } from "../../store/itemshop.js";
 import { hasSeasonShop } from "../../store/seasonshop.js";
 import { athenaChallengeSchedules, athenaSeason } from "../../gamedata/athena.js";
-import { challengeSeasonBegin, weekPlan } from "../../profiles/challenges.js";
+import { challengeSeasonBegin, seasonEventStart, weekPlan } from "../../profiles/challenges.js";
 import { seasonTemplateId } from "../../profiles/seasons.js";
 import { rocketLaunchStates } from "../../events/rocketlaunch.js";
 import { mergeTimedStates, odditiesStates } from "../../events/oddities.js";
@@ -199,9 +199,14 @@ export function calendarRoutes({ tokens, settings }) {
     // events/fortnitemares2018.js); every other flag never ends.
     const untilOf = (flag) => (flag === ltmFortnitemares ? fortnitemaresActiveUntil(flag, now)
       : flag === ltmLilKevin ? lilKevinActiveUntil(flag, now) : birthdayActiveUntil(flag, now));
-    // 12.50's stage screen times its plays from GalPromo's activeSince (events/events.js partyRoyaleStageSince); the other
-    // always-on flags are served without one, as before.
-    const sinceOf = (flag) => (flag === partyRoyaleStageCalendarEvent ? partyRoyaleStageSince() : null);
+    // 12.50's stage screen times its plays from GalPromo's activeSince (events/events.js partyRoyaleStageSince), and the client
+    // counts the days of Season 12's and 13's own challenges from their event's (profiles/challenges.js seasonEventStart); the
+    // other always-on flags are served without one, as before.
+    const sinceOf = (flag) => {
+      if (flag === partyRoyaleStageCalendarEvent) return partyRoyaleStageSince();
+      const start = seasonEventStart(flag, now);
+      return start === null ? null : new Date(start).toISOString();
+    };
     const own = flags.map((flag) => {
       const activeSince = sinceOf(flag);
       return { eventType: flag, activeUntil: untilOf(flag), ...(activeSince ? { activeSince } : {}) };

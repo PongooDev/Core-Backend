@@ -14,9 +14,16 @@ import { activeEventFlags, lobbySeason13 } from "./events.js";
 const dayMs = 24 * 60 * 60 * 1000;
 const eventStart = season13FirstDay - 3 * dayMs;
 
-export function season13Day(now = new Date(), changelist = currentBuild()) {
+// When the event's day 0 was (ms), as the season's replay stands now: whole days earlier while the replay is behind the build's release.
+export function season13EventStart(now = new Date(), changelist = currentBuild()) {
   if (!activeEventFlags(changelist).includes(lobbySeason13)) return null;
+  const into = seasonMoment(now, null, 13).getTime() - eventStart;
   const released = releasedOn(String(changelist));
-  return Math.max(0, Math.floor((seasonMoment(now, null, 13).getTime() - eventStart) / dayMs),
-    released === null ? 0 : Math.floor((released - eventStart) / dayMs));
+  const behind = released === null ? 0 : Math.max(0, Math.floor((released - eventStart) / dayMs) - Math.floor(into / dayMs));
+  return now.getTime() - into - behind * dayMs;
+}
+
+export function season13Day(now = new Date(), changelist = currentBuild()) {
+  const start = season13EventStart(now, changelist);
+  return start === null ? null : Math.floor((now.getTime() - start) / dayMs);
 }
