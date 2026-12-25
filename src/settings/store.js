@@ -142,6 +142,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "joyRideSolo", "joyRideDuos12", "joyRideDuos14", "joyRideTrios",
   // 14.10's (CL-14312695) and 14.20's (CL-14354056) Marvel modes.
   "marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12", "marvelTakeover12", "marvelTakeover",
+  // 14.30's (CL-14456520) Rally Royale and Takeover.
+  "rallyRoyaleSolo", "rallyRoyaleDuos", "rallyRoyaleSquads", "rallyRoyaleSolo24", "rallyRoyaleDuos24", "rallyRoyaleSquads24", "takeover12", "takeover8",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.

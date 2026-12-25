@@ -29,7 +29,8 @@ export const tournamentPlaylists = ["soloShowdown", "showdownSolo", "showdownDuo
   "tournamentS11Solo", "tournamentS11Duos", "tournamentS11Squads", "tournamentS11Trios",
   "tournamentS12Solo", "tournamentS12Duos", "tournamentS12Squads", "tournamentS12Trios",
   "tournamentS13Solo", "tournamentS13Duos", "tournamentS13Squads", "tournamentS13Trios",
-  "tournamentS14Solo", "tournamentS14Duos", "tournamentS14Squads", "tournamentS14Trios"].map((id) => {
+  "tournamentS14Solo", "tournamentS14Duos", "tournamentS14Squads", "tournamentS14Trios",
+  "tournamentS14KnockoutTrios"].map((id) => {
   const ltm = ltms.find((entry) => entry.id === id);
   return { id, name: ltm.name, playlistId: ltm.playlistId, builds: ltm.builds, seasons: ltm.seasons, teams: ltm.teams, inGame: ltm.tournament === true };
 });
@@ -71,7 +72,10 @@ export const rulesets = {
   winterRoyale2018Finals: { name: "Winter Royale finals heats, 2018 (five matches)", placementPoints: [[1, 3], [3, 2]], pointsPerElimination: 0,
     eliminationPoints: winterRoyaleFinalsSteps, countedMatches: 5, minimumMatches: 0 },
   winterRoyale2018GrandFinals: { name: "Winter Royale Grand Finals, 2018", placementPoints: [[1, 3], [3, 2]], pointsPerElimination: 0,
-    eliminationPoints: winterRoyaleFinalsSteps, countedMatches: null, minimumMatches: 0 }
+    eliminationPoints: winterRoyaleFinalsSteps, countedMatches: null, minimumMatches: 0 },
+  // The Daredevil Cup, 14 October 2020 (14.30): its official rules' points a match, none for eliminations. 🟡 Every match counts: no limit was found.
+  marvelKnockoutSeries2020: { name: "Marvel Knockout Super Series, October 2020 (14.30)", placementPoints: [[1, 25], [2, 10], [4, 5], [8, 3], [16, 1]],
+    pointsPerElimination: 0, countedMatches: null, minimumMatches: 0 }
 };
 export const defaultRuleset = "soloShowdownMay2018";
 // An event on an in-game tournament playlist (6.10+) made without a ruleset scores Epic's in-game way.

@@ -23,7 +23,7 @@ export const doorToDarknessEventQuests = () => (isEventActive(season11Fortnitema
 
 // 14.20 (CL-14354056) brings it back: Epic's Homebase Status Report of 23 September 2020 opens it on 25 September, 8 PM ET, and has the
 // Fortnitemares content end on 20 November. The callout, its three pages, their flag, the eight quests and Willow are 11.01's; only the
-// Candy is Campaign_Event_Currency now (events/eventtickets.js pays Candy for it). 🟡 On for the whole of 14.20, as Fortnitemares and the
+// Candy is Campaign_Event_Currency now (events/eventtickets.js pays Candy for it). 🟡 On for the whole of 14.20 and 14.30, as Fortnitemares and the
 // Venture are, or a host would wait a month of the season's replay for it.
 // Its missions are in the Venture's Hexsylvania (world/ventures.js), so 🟡 its first quest comes with Ventures' unlock, as
 // Fortnitemares' does (the callout itself asks for nothing).

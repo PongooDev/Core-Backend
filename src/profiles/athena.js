@@ -2407,11 +2407,14 @@ const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "
   // Season 14's Downfall: the billboards (The Event of the Year) from 14.10 (CL-14312695) on, the paperboy, the map and the five traps from 14.20 (CL-14354056).
   "athenaquest_df_bb1", "athenaquest_df_ls1", "athenaquest_df_ls2", "athenaquest_df_ls3"];
 // The gnomes' stage (The GNOM Talk) stands on 14.10 alone (Apollo_3x3_DF_BB_Stage, AthenaQuestActor_DF_BB2_Stage); 14.20 keeps the quest without it.
-const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"] };
+// 14.30 (CL-14456520) has taken every actor of these Downfall quests off the island; it has the graffiti (Most Wanted, AthenaQuestActor_DF_GL1_Graffiti,
+// in five places). Cleanse Tanks and Escape? (athenaquest_df_gl2, _gl3) have no actor in it yet.
+const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"], 14456520: ["athenaquest_df_gl1"] };
+const discoverableQuestsOf = (build) => (build === 14456520 ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");
   const held = new Set(Object.values(tracker.profile.items).map(questIdOf));
-  for (const questId of [...discoverableQuests, ...(discoverableQuestsOn[Number(currentBuild())] ?? [])]) {
+  for (const questId of [...discoverableQuestsOf(Number(currentBuild())), ...(discoverableQuestsOn[Number(currentBuild())] ?? [])]) {
     if (!held.has(questId) && grantAthenaQuest(tracker, questId)) log("Battle Royale", `${session.accountId} got the secret quest ${questId}`);
   }
 }

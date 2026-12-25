@@ -175,7 +175,7 @@ test("13.00's flags, playlists, modes, intro and Arena: Season 12's own end with
   assert.equal(arenaSeasonOf(v1300), 13);
   assert.equal(arenaSeasonOf(v1261), 12);
   assert.equal(arenaEventId("Squads", 13), "epicgames_Arena_S13_Squads");
-  for (const card of ["season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], 14354056, card);
+  for (const card of ["season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], 14456520, card);
   assert.deepEqual(eventCard("season13").flags, [lobbySeason13, lobbyStwSeason12]);
 });
 

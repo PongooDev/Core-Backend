@@ -302,8 +302,8 @@ export const eventCards = [
     about: "Season 9's live event. It ran on 9.40, on 20 July 2019 at 18:00 UTC (2 PM ET): the sky platforms' countdown from Update v9.40, the lead-up (in its last 30 minutes the final circle over Pressure Plant and the evening sky, then everyone invincible, weapons and HUDs off), the fight's level streamed in, the fight (the Cattus mech against the Doggus monster, 5 minutes) and the island after it to the season's end. Every Battle Royale match running then plays it, not Creative or Playground. On Epic's dates 9.41 always shows the island after the fight (it came out on 23 July, after the event), whatever the steps below say. To watch the event on 9.40 or 9.41, press Start now (or set a time on the fight's step): it plays the steps before it at Epic's spacing, and a time a few minutes ahead lets running matches show the countdown's end. Off leaves the island as it was before. 🟡 The countdown's first day (00:00 UTC on 17 July) and the level's half hour aren't recorded.",
     flags: ["CDTime", "CVD1", "CVDL", "CVD0", "PCVD"] },
   // Save the World's mission alerts from 8.00 (events/events.js mutantStormSeason and miniBossSeason).
-  { id: "missionAlertSeasons", kind: "build", seasons: [8, 9, 11, 12, 13, 14], name: "Mutant Storm and Mini-Boss alerts (Save the World)", builds: "8.00 – 14.20",
-    ranges: [[5203069, 7609292], [9562734, 14354056]],
+  { id: "missionAlertSeasons", kind: "build", seasons: [8, 9, 11, 12, 13, 14], name: "Mutant Storm and Mini-Boss alerts (Save the World)", builds: "8.00 – 14.30",
+    ranges: [[5203069, 7609292], [9562734, 14456520]],
     about: "Save the World's timed mission alerts: in Seasons 8 and 13 the Mutant Storms are numerous and give the season's event tickets beside a few Mini-Bosses, in Seasons 9, 11, 12 and 14 the Mini-Bosses do beside a few storms. Mini-Boss alerts are the ones that pay V-Bucks. Season X's are Hit the Road's. Epic's notes and reports name Seasons 8, 9 and 12; 🟡 the other seasons and every ticket amount are Core's choice.",
     flags: ["EventFlag.ActiveStorms", "EventFlag.PassiveMiniBosses", "EventFlag.ActiveMiniBosses", "EventFlag.PassiveStorms"] },
   // 9.00's Save the World Wargames (events/wargames.js, PongooDev/CoreV2#655).
@@ -349,6 +349,9 @@ export const eventCards = [
   { id: "battleBus1420", kind: "choice", choice: "battleBus", group: "build1420", seasons: [14], name: "Battle Bus", builds: "14.20", ranges: [[14354056, 14354056]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the 3rd Birthday Battle Bus while the 3rd Birthday is on (its card), the bus Tony Stark improved from 10 October 2020 (its card), the standard bus otherwise. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BirthdayBattleBus3rd"] },
+  { id: "battleBus1430", kind: "choice", choice: "battleBus", group: "build1430", seasons: [14], name: "Battle Bus", builds: "14.30", ranges: [[14456520, 14456520]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the bus Tony Stark improved, which 14.30 has for good. Restart the game server after a change.",
+    flags: ["EventFlag.BusUpgrade1", "EventFlag.BirthdayBattleBus3rd"] },
   // 10.00's Season X lobby (events/events.js).
   { id: "seasonXLobby", kind: "build", seasons: [10], name: "Season X lobby", builds: "10.00 – 10.40", ranges: [[7658179, 9380822]],
     about: "Battle Royale's Season X lobby: EventFlag.LobbySeason10 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season10).",
@@ -362,10 +365,10 @@ export const eventCards = [
     about: "Hit the Road's return in the summer of 2020, with weekly modifiers: the Hit the Road theater on the world map, its quests and each week's escort, from 3 July 2020, 8 PM ET, of Chapter 2 Season 3's replay, a week each (Quinn, Crackshot, Penny, Cloaked Star, then their second runs). Each week's modifiers are the mission's own, two or more stacked from the fifth week. It pays Hit the Road Tickets, which buy the Rad Llama (500). The quest line starts over once for an account that played 2019's. 🟡 The theater's layout, the objectives' tickets and the Rad Llama's first day are Core's; the last two weeks fall on 14.00's days, whose replay starts in the eighth.",
     flags: ["EventFlag.Mayday (from 4 July 2020, 00:00 UTC)", "EventFlag.Mayday.Quests.Phase1"] },
   // 14.20's (events/doortodarkness.js doorToDarkness2020).
-  { id: "doorToDarkness2020", kind: "build", seasons: [14], name: "The Door to Darkness (Save the World, 14.20)", builds: "14.20", ranges: [[14354056, 14354056]],
+  { id: "doorToDarkness2020", kind: "build", seasons: [14], name: "The Door to Darkness (Save the World, 14.20 – 14.30)", builds: "14.20 – 14.30", ranges: [[14354056, 14456520]],
     about: "The Haunted Hotel quest line of 2019 again, on the quest map's The Door to Darkness pages: eight quests from Night 1 to The Door To Darkness, paying Candy, Gold and at the end the Legendary Outlander Willow. Its three missions are in the lowest zone of the Hexsylvania Venture, so it opens with the Ventures (Stonewood's third Storm Shield Defense). Whoever finished it on 11.01 to 11.21 keeps it finished. Off, unfinished quests go and the missions close.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase1"] },
-  { id: "yarrrsReturn", kind: "build", seasons: [13, 14], name: "Yarrr's Return (Save the World)", builds: "13.20 – 14.20", ranges: [[13777676, 14354056]],
+  { id: "yarrrsReturn", kind: "build", seasons: [13, 14], name: "Yarrr's Return (Save the World)", builds: "13.20 – 14.30", ranges: [[13777676, 14456520]],
     about: "Update v13.20's Save the World questline: Blakebeard's ghost haunts Homebase. Eleven quests on the quest map's Yarrr's Return pages, from a landmark mission on the tropical island, each opening the next, paying Hit the Road Tickets and Gold, with the Legendary hero Director Riggs on the tenth. 🟡 Epic's last day isn't recorded: on from 13.20 on; the landmark's place on the map is Core's.",
     flags: ["EventFlag.YarrrTwo"] },
   // 13.30's to 14.00's Save the World Ventures (events/ventures.js).
@@ -373,12 +376,16 @@ export const eventCards = [
     about: "Ventures' first season: the Blasted Badlands theater, open from Stonewood's third Storm Shield Defense, with zones from 3 to 140 power, the Rage Meter and a backpack of its own. Missions, alerts and the season's quests pay Venture XP; each of the 50 venture levels gives a reward and power in the zone. The Imposter! questline pays the Legendary hero Dennis. Epic opened it on 27 July 2020, 8 PM ET, to 3 September; here it is on for all of 13.30 to 14.00. 🟡 The zones' missions, the alerts and the XP a mission pays are Core's: Epic's service had them.",
     flags: ["EventFlag.Phoenix.RoadTrip"] },
   // 14.10's: the second season and the Fortnitemares quest line played in it (events/fortnitemares2020.js).
-  { id: "venturesHexsylvania", kind: "build", seasons: [14], name: "Ventures: Hexsylvania (Save the World)", builds: "14.10 – 14.20", ranges: [[14312695, 14354056]],
+  { id: "venturesHexsylvania", kind: "build", seasons: [14], name: "Ventures: Hexsylvania (Save the World)", builds: "14.10 – 14.30", ranges: [[14312695, 14456520]],
     about: "Ventures' second season: the Hexsylvania theater on the haunted forest and hotel maps, with zones from 3 to 140 power, the Short Range modifier, Trap the Storm and Survive the Night. A new season starts at venture level 1 with an empty backpack and the starter weapons; the last season's level, power and backpack are kept and come back on its builds. Five season chains of twelve quests and 50 venture levels, with Superchargers from level 25. Epic opened it on 10 September 2020 and ended it with Fortnitemares; here it is on for all of 14.10. 🟡 The zones' missions, the alerts and the XP a mission pays are Core's.",
     flags: ["EventFlag.Phoenix.Fortnitemares"] },
-  { id: "fortnitemares2020", kind: "build", seasons: [14], name: "Fortnitemares 2020 (Save the World)", builds: "14.10 – 14.20", ranges: [[14312695, 14354056]],
+  { id: "fortnitemares2020", kind: "build", seasons: [14], name: "Fortnitemares 2020 (Save the World)", builds: "14.10 – 14.30", ranges: [[14312695, 14456520]],
     about: "The Fortnitemares quest line's return, played in the Hexsylvania Venture from Stonewood's third Storm Shield Defense on: from Explore the Mist and the first Trap the Storm to Vlad Moonrise, who gives Sanguine Dusk, and two heroes to choose. It pays Candy (500 for a Fortnitemares Llama) and Gold. The line starts over once for an account that did an earlier year's. The Event Store sells Plague Doctor Igor (2,800 Gold). 🟡 Both parts are open at once.",
     flags: ["EventFlag.Fortnitemares", "EventFlag.FortnitemaresPhase1", "EventFlag.FortnitemaresPhase2"] },
+  // 14.30's (events/fortnitemares2020.js clipsNightmare).
+  { id: "clipsNightmare", kind: "build", seasons: [14], name: "Clip's Nightmare (Save the World)", builds: "14.30", ranges: [[14456520, 14456520]],
+    about: "Clip, the gunsmith, is haunted by a figure from her past: nine quests in the Hexsylvania Venture on the quest map's Clip's Nightmare page, each opening the next, paying Candy and Gold and at the end the Legendary Outlander Clip. It opens with the Ventures (Stonewood's third Storm Shield Defense). Epic opened it on 16 October 2020, 8 PM ET; 🟡 here it is on for all of 14.30. Off, unfinished quests go.",
+    flags: ["EventFlag.Phoenix.Fortnitemares.Clip"] },
   // 10.20's Save the World The Long Road Home (events/longroadhome.js).
   { id: "longRoadHome", kind: "build", seasons: [10], name: "The Long Road Home (Save the World)", builds: "10.20 – 10.40", ranges: [[8456527, 9380822]],
     about: "Update v10.20's Save the World quest line on the quest map's The Long Road Home pages: \"Discover the possible future fates of Ray, Lars, Dennis, and even Ned\". 15 quests from S10_Landmark_Quest_A1 (the Meteor landmark, MissionInfo_DD_Landmark, a mission of its own on a row of the Hit the Road theater at each Hit the Road power level), each opening the next, paying Hit the Road Tickets and Gold, with a choice of a Boombox weapon on the seventh and the Mythic constructor Dennis Jr. on the fifteenth. 🟡 Epic's days aren't recorded: on for all of 10.20 to 10.40; the landmark's place on the map is Core's.",
@@ -482,7 +489,7 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 14.20", ranges: [[9562734, 14354056]],
+  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 14.30", ranges: [[9562734, 14456520]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 14.00 keep it for Battle Royale (their lobby has no backplate of its own; 13.00's shows Chapter 2 Season 3's through the content pages' season13 stage). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
@@ -494,7 +501,7 @@ export const eventCards = [
     about: "Chapter 2 Season 3's own flag: EventFlag.LobbySeason13 is the season's tag on the Build-A-Brella challenges (Season13_BuildABrella_Schedule), the only place 13.00's to 13.40's paks name it. They have no Season 3 lobby of its own: Battle Royale keeps the Chapter 2 Season 1 lobby card's, and Save the World keeps Season 2's (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW, 🟡 the newest its paks have). Season 2's own events end with 12.61; 🟡 so do Save the World's Dungeons and Blockbuster, though 13.00's data keeps their quests.",
     flags: ["EventFlag.LobbySeason13", "EventFlag.LobbyStW.Season12"] },
   // Chapter 2 Season 4 (events/events.js lobbyStwSeason12).
-  { id: "season14", kind: "build", seasons: [14], name: "Chapter 2 Season 4 (Save the World's lobby)", builds: "14.00 – 14.20", ranges: [[14211474, 14354056]],
+  { id: "season14", kind: "build", seasons: [14], name: "Chapter 2 Season 4 (Save the World's lobby)", builds: "14.00 – 14.30", ranges: [[14211474, 14456520]],
     about: "Save the World keeps Chapter 2 Season 2's lobby (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW), the newest 14.00's and 14.10's paks have. Battle Royale's is the Chapter 2 Season 1 lobby card's.",
     flags: ["EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
@@ -537,7 +544,7 @@ export const eventCards = [
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
-  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14], name: "Party Royale main stage video", builds: "12.50 – 14.20", ranges: [[13137020, 14354056]],
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14], name: "Party Royale main stage video", builds: "12.50 – 14.30", ranges: [[13137020, 14456520]],
     about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
@@ -552,7 +559,7 @@ export const eventCards = [
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater. 🟡 On all of 12.40 too: no source found says they left when Blockbuster came back.",
     flags: ["EventFlag.Starlight (from 3 April 2020, 00:00 UTC)"] },
   // 14.00's and 14.10's Dungeons (events/dungeons.js dungeonsAutumn2020).
-  { id: "dungeonsAutumn2020", kind: "build", seasons: [14], name: "Dungeons (Save the World, 14.00)", builds: "14.00 – 14.20", ranges: [[14211474, 14354056]],
+  { id: "dungeonsAutumn2020", kind: "build", seasons: [14], name: "Dungeons (Save the World, 14.00)", builds: "14.00 – 14.30", ranges: [[14211474, 14456520]],
     about: "The Dungeons return on 4 September 2020, 8 PM ET, of Chapter 2 Season 4's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Candy and Gold, and the Fortnitemares Llama in the store for 500 Candy. 🟡 On to the season's end; the melee and timed runs aren't in Core's theater.",
     flags: ["EventFlag.Starlight (from 5 September 2020, 00:00 UTC)"] },
   // 12.40's Blockbuster (events/events.js blockbuster2020).
@@ -667,6 +674,11 @@ export const eventCards = [
     ranges: [[14211474, 14354056]], key: "coming", startLabel: "The light appears",
     about: "A small light in the sky that grows as Galactus comes closer (SPJ01), then stays at its largest (SPJ02). On the season's replay it appears on 13 October 2020, when players first saw it (Update v14.30), and grows until the season's event on 1 December, 21:00 UTC. 🟡 The first day's hour, 14:00 UTC, is Core's. These builds only have the light, not Galactus' figure. Off, the sky is empty.",
     flags: ["SPJ01", "SPJ02"] },
+  // 14.30's Galactus (events/datedflags.js galactusSky1430).
+  { id: "galactusSky1430", kind: "dated", dated: "galactusSky1430", seasons: [14], name: "Galactus in the sky (Battle Royale)", builds: "14.30",
+    ranges: [[14456520, 14456520]], key: "coming", startLabel: "Galactus appears",
+    about: "Galactus in the sky, growing as he comes closer (SPJ02), then at his largest (SPJ03). On the season's replay he appears on 13 October 2020, the update's day, and grows until the season's event on 1 December, 21:00 UTC. 🟡 The first day's hour, 14:00 UTC, is Core's. Off, the sky is empty.",
+    flags: ["SPJ02", "SPJ03"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).
   { id: "theDevice1261", kind: "dated", dated: "theDevice1261", seasons: [12], name: "The Device (live event)", builds: "12.60 – 12.61", ranges: [[13315662, 13498980]],
     key: "show", nowLeadSeconds: 300, startLabel: "The show starts",

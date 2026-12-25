@@ -537,6 +537,9 @@ const starkBusAt = Date.parse("2020-10-10T14:00:00.000Z");
 // 2020, 4 PM ET. 🟡 The first day's hour is Core's.
 const galactusStart = Date.parse("2020-10-13T14:00:00.000Z");
 const galactusEventAt = Date.parse("2020-12-01T21:00:00.000Z");
+// 14.30's BP_Sky_DistantObject (CL-14456520) grows during SPJ02, from half its size to four times it, and stays during SPJ03.
+const galactus1430Event = "SPJ02";
+const galactusClose1430Event = "SPJ03";
 // 14.10's whiteboards at Stark Industries (events/nexuswar.js): the first ones from Update v14.10's day, 10 September 2020, the Battle Bus's by
 // 23 September 2020 (Sportskeeda's report on them shows a post of that day; Dexerto has the upgraded bus from the 24th). 🟡 No source gives
 // either board's first day, and the hour is Core's.
@@ -1196,6 +1199,9 @@ export const datedEvents = [
   { id: "galactusSky1400", name: "Galactus in the sky (14.00 – 14.20)", season: 14, flag: galactusEvent, anchor: "coming", parts: 3,
     steps: [step("coming", "A light in the sky, growing until the event", [galactusEvent], galactusStart, galactusEventAt),
       step("close", "The light at its largest", [galactusCloseEvent], galactusEventAt, null)] },
+  { id: "galactusSky1430", name: "Galactus in the sky (14.30)", season: 14, flag: galactus1430Event, anchor: "coming", parts: 3,
+    steps: [step("coming", "Galactus in the sky, growing until the event", [galactus1430Event], galactusStart, galactusEventAt),
+      step("close", "Galactus at his largest", [galactusClose1430Event], galactusEventAt, null)] },
   // 14.10's whiteboards at Stark Industries (events/nexuswar.js).
   { id: "starkWhiteboards1410", name: "Tony Stark's whiteboards (14.10 – 14.20)", season: 14, flag: starkWhiteboardEvent(1), anchor: "first", parts: 3,
     steps: [step("first", "The first whiteboards in Stark Industries' workshop", [starkWhiteboardEvent(1)], whiteboardsStart, season14EndDay),

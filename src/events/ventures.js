@@ -17,7 +17,7 @@ export const venturesTheaterProfile = `theater${venturesTheaterSlot}`;
 // 14.00 (CL-14211474, 27 August 2020) runs it too, for the whole build: it came out in the season's last week, its level table is 13.40's, and
 // the next season, Hexsylvania (EventFlag.Phoenix.Fortnitemares, whose quests its paks have already), began on 10 September with v14.10
 // (Epic's Homebase Status Report of 3 September 2020).
-// 14.10 (CL-14312695, and 14.20, CL-14354056, after it) came out with that season, Hexsylvania, so it runs it for the whole build (🟡 as 13.30 its own): its difficulty rows and
+// 14.10 (CL-14312695, and 14.20, CL-14354056, and 14.30, CL-14456520, after it) came out with that season, Hexsylvania, so it runs it for the whole build (🟡 as 13.30 its own): its difficulty rows and
 // level table (both seasons' rows in one, keyed on the flag) are in its paks, and the 60 Fall_Seasonal quests have its tag,
 // Stat.Theater.Phoenix.Fortnitemares. Epic's ended with Fortnitemares, on 20 November.
 // 13.00's and 13.20's paks have the difficulty rows and the XP packs already, but no quest, flag or level table: not on there.

@@ -685,6 +685,12 @@ const playlistImages1420Build = 14354056;
 const marvelTakeoverTile = `${tiles}/14BR_MarvelTakeoverLTM_PlaylistTile-1024x512-c0415453293a56fa36327e0f063b8da34332a969.jpg`;
 const epicPlaylistImagesFrom1420 = { Playlist_HighTower_Hydro: marvelTakeoverTile, Playlist_HighTower_Hydro_12v12: marvelTakeoverTile,
   ...Object.fromEntries(["Low", "SolidGold", "Unvaulted", "Vamp"].map((variant) => [`Playlist_Respawn_24_${variant}`, epicPlaylistImagesFrom1410.Playlist_Respawn_24])) };
+// 14.30 (CL-14456520): Rally Royale's tile, from the same page of 16 October 2020 (its Solo_16 and Duos_16; the other sizes take it too), fetched from Epic's CDN
+// 2026-12-25 (200, image/jpeg, 1024x512), kept under its SHA-1. 🟡 Takeover without the Marvel powers has none there: Marvel Takeover's.
+const playlistImages1430Build = 14456520;
+const rallyRoyaleTile = `${tiles}/14BR_RallyRoyaleLTM_PlaylistTile-1024x512-ec31b0a2a71ebef5d7f763a41ee0f437fa92bc50.jpg`;
+const epicPlaylistImagesFrom1430 = { Playlist_Hydrogen: marvelTakeoverTile, Playlist_Hydrogen8v8: marvelTakeoverTile,
+  ...Object.fromEntries(["Solo", "Duos", "Squads"].flatMap((size) => [size, `${size}_16`]).map((size) => [`Playlist_Argon_HighTower_${size}`, rallyRoyaleTile])) };
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -692,7 +698,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1420Build ? epicPlaylistImagesFrom1420[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1430Build ? epicPlaylistImagesFrom1430[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1420Build ? epicPlaylistImagesFrom1420[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1410Build ? epicPlaylistImagesFrom1410[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1400Build ? epicPlaylistImagesFrom1400[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1340Build ? epicPlaylistImagesFrom1340[playlistName] : undefined)

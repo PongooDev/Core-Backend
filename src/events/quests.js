@@ -2,7 +2,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { perBuild } from "../gamedata/read.js";
 import { startingQuests } from "../gamedata/quests.js";
 import { isDone, questIdOf } from "../profiles/quests.js";
-import { birthday2018, blockbuster2018, blockbuster2020, cramSession2018, cramSession2020, eventRunOf, eventRuns, fortnitemares, fortnitemares2020, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
+import { birthday2018, blockbuster2018, blockbuster2020, clipsNightmareFlag, cramSession2018, cramSession2020, eventRunOf, eventRuns, fortnitemares, fortnitemares2020, frostnite2018, hordeBash, isEventActive, mutantStorms, mutantStorms2018, roadTrip2018, spring2018, storm2018, winter2017 } from "./events.js";
 import { blockbusterPartQuests, blockbusterQuests, perkQuests2018 } from "./blockbuster2018.js";
 import { cramSession2020Quests, cramSessionQuests } from "./cramsession2018.js";
 import { frostniteLineQuests } from "./frostnite2018.js";
@@ -17,6 +17,7 @@ import { intoTheStormQuests } from "./storm2018.js";
 import { season9Phase1, season9Phase2, stellarHorizonQuests, talesOfBeyondQuests } from "./talesofbeyond.js";
 import { dungeonsDailies, dungeonsFlag, dungeonsQuests } from "./dungeons.js";
 import { doorToDarknessQuests, season11Fortnitemares1 } from "./doortodarkness.js";
+import { clipsNightmareQuests } from "./fortnitemares2020.js";
 import { frostnite2019, frostnite2019LineQuests } from "./frostnite2019.js";
 import { hollyJollyRansomQuests, season11WinterFest1, season11WinterFest2, seasonsHauntingsQuests } from "./hollyjollyransom.js";
 import { misfitToysQuests, season11WinterFest3 } from "./misfittoys.js";
@@ -73,7 +74,7 @@ const questLines = () => [{ flag: fortnitemares, starting: [...fortnitemaresQues
   { flag: hitTheRoadFlag, starting: [...hitTheRoadQuests, hitTheRoadDaily], runs: [hitTheRoad, hitTheRoad2020] },
   ...hitTheRoadWeeklyQuests.map(({ phase, questId }) => ({ flag: hitTheRoadPhase(phase), starting: [questId], runs: [hitTheRoad, hitTheRoad2020] })),
   { flag: season10Phase2, starting: longRoadHomeQuests }, { flag: season10Phase3, starting: timelessQuests },
-  { flag: season11Fortnitemares1, starting: doorToDarknessQuests }, { flag: season11Fortnitemares2, starting: wolfyBusinessQuests },
+  { flag: season11Fortnitemares1, starting: doorToDarknessQuests }, { flag: clipsNightmareFlag, starting: clipsNightmareQuests }, { flag: season11Fortnitemares2, starting: wolfyBusinessQuests },
   { flag: season11Fortnitemares3, starting: bladeyAcresQuests }, { flag: season11Fortnitemares4, starting: matchMakerQuests },
   { flag: stormKingLandmark, starting: [stormKingDaily] }, { flag: dungeonsFlag, starting: [...dungeonsQuests, ...dungeonsDailies] },
   { flag: season11WinterFest1, starting: hollyJollyRansomQuests }, { flag: frostnite2019, starting: frostnite2019LineQuests },

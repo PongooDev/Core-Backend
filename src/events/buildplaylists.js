@@ -380,3 +380,5 @@ buildPlaylists[14211474] = { ...buildPlaylists[14113327],
 buildPlaylists[14312695] = Object.fromEntries(Object.entries(buildPlaylists[14211474]).filter(([name]) => name !== "Playlist_Goose_Duos"));
 // 14.20 (CL-14354056): 14.10's, and Playlist_Goose_Duos again.
 buildPlaylists[14354056] = { ...buildPlaylists[14312695], Playlist_Goose_Duos: buildPlaylists[14211474].Playlist_Goose_Duos };
+// 14.30 (CL-14456520): 14.20's, with the same ids and sizes (its assets read).
+buildPlaylists[14456520] = buildPlaylists[14354056];

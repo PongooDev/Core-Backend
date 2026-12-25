@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { imageHostOf } from "./imagehosts.js";
 
-// What plays on Party Royale's screens (PongooDev/CoreV2#1162). Each screen of its map (Apollo_Papaya, 12.50 to 14.20) asks
+// What plays on Party Royale's screens (PongooDev/CoreV2#1162). Each screen of its map (Apollo_Papaya, 12.50 to 14.30) asks
 // for http://fortnite-vod.akamaized.net/<programme>/master.blurl whenever it opens (UFortStreamMediaSource keeps no copy),
 // programme being the VideoUID_Default its Blueprint names (BP_Papaya_Screen_01/_02): the backend answers with what the admin
 // panel chose (proxy.js forwardVideoRequests). A concert's id came from Epic's mesh root and is in no build, so the build's
@@ -16,7 +16,7 @@ export const partyRoyaleScreens = [
   { id: "stage", screenName: "Papaya2", name: "Main stage", programme: "fTpbbVJbTHfGrFnH" }
 ];
 const firstBuild = 13137020; // 12.50
-const lastBuild = 14354056; // 14.20
+const lastBuild = 14456520; // 14.30
 const firstSyncedBuild = 14312695; // 14.10
 export const hasPartyRoyaleScreens = (changelist) => Number(changelist) >= firstBuild && Number(changelist) <= lastBuild;
 

@@ -2,7 +2,7 @@ import { activeEventFlags } from "../../../events/events.js";
 import { eventQuests } from "../../../events/fortnitemares.js";
 import { settleFounderHeroes2018 } from "../../../events/fortnitemares2018.js";
 import { doorToDarkness2020EventQuests } from "../../../events/doortodarkness.js";
-import { fortnitemares2020EventQuests } from "../../../events/fortnitemares2020.js";
+import { clipsNightmareEventQuests, fortnitemares2020EventQuests } from "../../../events/fortnitemares2020.js";
 import { convertEventLeftovers } from "../../../events/leftovers.js";
 import { eventQuestsToRestore, removeEndedEventQuests, startEventRuns } from "../../../events/quests.js";
 import { refreshHitTheRoadDaily } from "../../../events/hittheroad.js";
@@ -66,9 +66,9 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     settleQuestLine(session);
     // 13.30's Ventures: a season's start and its first quests (profiles/ventures.js), once the settled quest line has its unlock.
     settleVentures(session, grant);
-    // 14.10's Fortnitemares and 14.20's The Door to Darkness, played in the season's zone (events/fortnitemares2020.js, doortodarkness.js).
+    // 14.10's Fortnitemares, 14.20's The Door to Darkness and 14.30's Clip's Nightmare, played in the season's zone (events/fortnitemares2020.js, doortodarkness.js).
     const { profile } = session.profile("profile0");
-    for (const questId of [...fortnitemares2020EventQuests(profile), ...doorToDarkness2020EventQuests(profile)]) grant(session, `Quest:${questId}`, 1);
+    for (const questId of [...fortnitemares2020EventQuests(profile), ...doorToDarkness2020EventQuests(profile), ...clipsNightmareEventQuests(profile)]) grant(session, `Quest:${questId}`, 1);
     // 6.20's Fortnitemares: a founder's two heroes (events/fortnitemares2018.js).
     settleFounderHeroes2018(session, grant);
     refreshDailyQuests(session);
