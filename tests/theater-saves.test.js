@@ -161,6 +161,67 @@ test("1.10's BatchUpdatePlayers saves every player in the batch to their own the
   }
 });
 
+test("14.20: another player's save on the copy they joined with is kept and refused once, and the save after the new read is exact", async () => {
+  const backend = await startBackend();
+  try {
+    const first = await userLogin(backend.port, "OutdatedOne");
+    const second = await userLogin(backend.port, "OutdatedTwo");
+    const server = await dedicatedServerToken(backend.port);
+    const as = (agent) => (path, body) => send({ host: "127.0.0.1", port: backend.port, method: "POST", path,
+      headers: { "User-Agent": agent, "Content-Type": "application/json", Authorization: `bearer ${server}` } }, JSON.stringify(body));
+    const ask = as("Fortnite/++Fortnite+Release-14.20-CL-14384759 Windows/10");
+    const read = async () => {
+      const { profileCommandRevision: revision, profileChanges } = (await ask(serverCommand(second.accountId, "QueryProfile"), {})).body;
+      return { revision, items: profileChanges[0].profile.items };
+    };
+    const light = "0A1B2C3D-0000-0000-0000-0000000000AA";
+    const shells = "0A1B2C3D-0000-0000-0000-0000000000BB";
+    const save = (theaterItemUpdate, questObjectiveUpdates = [], send_ = ask) => send_(serverCommand(first.accountId, "BatchUpdatePlayers"), { updates: [
+      { accountId: first.accountId, theaterNum: 0, outpostNum: 0, theaterItemUpdate: { ...emptyUpdate, baseCommandRevision: -1 }, outpostItemUpdate: { ...emptyUpdate, baseCommandRevision: -1 }, questObjectiveUpdates: [] },
+      { accountId: second.accountId, theaterNum: 0, outpostNum: 0, theaterItemUpdate: { ...emptyUpdate, ...theaterItemUpdate }, outpostItemUpdate: { ...emptyUpdate, baseCommandRevision: -1 }, questObjectiveUpdates } ] });
+
+    // 262 bullets as they join.
+    await save({ baseCommandRevision: (await read()).revision, addRequests: [{ itemId: light, templateId: "Ammo:ammodatabulletslight", quantity: 262, attributes: {} }] });
+    const joined = (await read()).revision;
+    // 30 fired and 8 shells found: on the revision they joined with, which is still the profile's.
+    let answer = await save({ baseCommandRevision: joined, changeQuantityRequests: [{ itemId: light, deltaQuantity: -30 }], addRequests: [{ itemId: shells, templateId: "Ammo:ammodatashells", quantity: 8, attributes: {} }] });
+    assert.equal(answer.status, 200);
+    // 40 found and the shells used up: 272 in the bag, 10 more than when they joined.
+    const after = recentLogs().at(-1)?.seq ?? 0;
+    answer = await save({ baseCommandRevision: joined, changeQuantityRequests: [{ itemId: light, deltaQuantity: 10 }] }, [{ statName: "kill_husk", count: 3 }]);
+    assert.equal(answer.status, 400);
+    assert.match(answer.body.errorCode, /revision_outdated/);
+    const lines = recentLogs(after).map(({ message }) => message).filter((message) => message.startsWith("BatchUpdatePlayers for"));
+    assert.ok(lines.every((line) => line.endsWith("quest updates 0")), "the server sends the quest progress again");
+    // The server reads the profiles again and sends what the bag differs by from them.
+    const reread = await read();
+    assert.equal(reread.items[light].quantity, 242, "the refused save's items are kept");
+    answer = await save({ baseCommandRevision: reread.revision, changeQuantityRequests: [{ itemId: light, deltaQuantity: 272 - 242 }], removeRequests: [{ itemId: shells }] });
+    assert.equal(answer.status, 200);
+    const saved = (await read()).items;
+    assert.equal(saved[light].quantity, 272);
+    assert.equal(saved[shells], undefined);
+
+    // A server that doesn't read them again isn't refused twice on one revision, and one before 13.20 never.
+    const change = { baseCommandRevision: reread.revision, changeQuantityRequests: [{ itemId: light, deltaQuantity: 1 }] };
+    assert.equal((await save(change)).status, 400);
+    assert.equal((await save(change)).status, 200);
+    assert.equal((await save({ ...change, baseCommandRevision: joined }, [], as("Fortnite/++Fortnite+Release-12.61-CL-13498980 Windows/10"))).status, 200);
+
+    // The storm shield's save keeps the core's buildings too when it is refused.
+    await post(backend.port, clientCommand(first.accountId, "CreateOrUpgradeOutpostItem", "metadata"), first.token, { templateId: "Outpost:outpostcore_pve_01" });
+    const metadata = async () => Object.entries((await ask(serverCommand(first.accountId, "QueryProfile", "metadata"), {})).body.profileChanges[0].profile.items).find(([, item]) => /^Outpost:/i.test(item.templateId));
+    const [outpostId] = await metadata();
+    const outpostInfo = { placedBuildings: [{ buildingTag: "Outpost.Building.Core", placedTag: "Outpost.Placement.Center" }], accountsWithEditPermission: [first.accountId] };
+    answer = await ask(serverCommand(first.accountId, "BatchUpdatePlayers_Outpost"), { outpostId, outpostInfo, cloudSaveInfo: { saveCount: 1, savedRecords: [] }, updates: [
+      { accountId: second.accountId, theaterNum: 0, outpostNum: 0, theaterItemUpdate: { ...emptyUpdate, ...change, baseCommandRevision: (await read()).revision - 1 }, outpostItemUpdate: { ...emptyUpdate, baseCommandRevision: -1 }, questObjectiveUpdates: [] } ] });
+    assert.match(answer.body.errorCode, /revision_outdated/);
+    assert.deepEqual((await metadata())[1].attributes.outpost_core_info, outpostInfo);
+  } finally {
+    backend.close();
+  }
+});
+
 test("a save built on another revision than the profile's is applied all the same, and its log line says so", async () => {
   const backend = await startBackend();
   try {

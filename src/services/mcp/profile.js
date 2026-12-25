@@ -169,8 +169,10 @@ function runCommand(commands, context, {
     try {
       command({ req, profile: tracker.profile, tracker, session, notifications, profileId: commandProfileId, sessionFor, context });
     } catch (error) {
-      if (error instanceof McpError) return sendError(res, 400, error.errorCode, error.message, error.messageVars);
-      throw error;
+      if (!(error instanceof McpError)) throw error;
+      // A world save on an old revision is kept and refused all the same (commands/server.js, BatchUpdatePlayers).
+      if (error.keepsChanges) for (const changed of [session, ...others.values()]) changed.commit();
+      return sendError(res, 400, error.errorCode, error.message, error.messageVars);
     }
     session.commit();
     for (const other of others.values()) other.commit();

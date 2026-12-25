@@ -437,9 +437,11 @@ async function playMission(player, { uniqueId: theaterId }, profileId) {
   for (const id of ["campaign", "common_core", "common_public", "metadata", profileId, "outpost0"]) await server.command(accountId, "QueryProfile", id);
   await server.command(accountId, "LockProfiles", profileId);
   await server.command(accountId, "InitializeTheater", profileId);
+  // A save names the revision of the server's own copy of the backpack.
+  const { profileCommandRevision: baseCommandRevision } = (await server.command(accountId, "QueryProfile", profileId)).body;
   await server.command(accountId, "UpdateQuests", "campaign", { advance: progressOf(activeQuests(player, "campaign").slice(0, 12)) });
   const update = { accountId, theaterNum: Number(profileId.at(-1)), outpostNum: 0, outpostItemUpdate: noChanges };
-  await server.command(accountId, "BatchUpdatePlayers", profileId, { updates: [{ ...update, questObjectiveUpdates: [], theaterItemUpdate: { ...noChanges,
+  await server.command(accountId, "BatchUpdatePlayers", profileId, { updates: [{ ...update, questObjectiveUpdates: [], theaterItemUpdate: { ...noChanges, baseCommandRevision,
     addRequests: [{ itemId: "0A1B2C3D-4E5F-6071-8293-000000000001", templateId: "WorldItem:wooditemdata", quantity: 40, attributes: { level: 1 } }] } }] });
   await server.command(accountId, "EndMatch", "campaign", { matchmakingSessionId: session, missionName: "MissionInfo_Fighting", missionStatus: "Succeeded", difficultyIncreaseTier: 0, playersAndMatchEndData: [{
     ...update, theaterItemUpdate: noChanges, advance: [], earnedBadgeData: [{ templateId: "Badge:mbid_combat", count: 1 }], earnedItemCaches: [], totalScore: 6000, bCriticalMatchBonus: false, numMissionPoints: 600,

@@ -140,13 +140,31 @@ function describeChanges(profileId, counts, request) {
     + (counts.skipped ? ` skipped ${counts.skipped}` : "") + (added ? ` [${added}]` : "");
 }
 
-// The save's baseCommandRevision when it isn't the profile's commandRevision, for the log only: the change is applied all the
-// same. The server builds a save against its cached copy (13.20 UMcpProfile::BuildProfileChanges 0x14755A0, quantities as
-// deltas), so one built on an older revision may repeat changes a save whose answer was lost already made. The
-// server refreshes and retries a save answered with a revision_outdated error (BatchUpdatePlayer_Completed 0x2A07480).
+// The save's baseCommandRevision when it isn't the profile's commandRevision, for the log: the change is applied all the
+// same (BatchUpdatePlayers also asks for it again, see isOutdated). The server builds a save against its cached copy
+// (13.20 UMcpProfile::BuildProfileChanges 0x14755A0, quantities as deltas), so one built on an older revision may repeat
+// changes a save whose answer was lost already made. The server refreshes and retries a save answered with a
+// revision_outdated error (BatchUpdatePlayer_Completed 0x2A07480).
 function describeRevision({ profile }, request) {
   const base = request?.baseCommandRevision;
   return Number.isInteger(base) && base !== profile.commandRevision ? ` (base revision ${base}, profile at ${profile.commandRevision})` : "";
+}
+
+// Whether a player's part of BatchUpdatePlayers was built on another revision than their theater profile's, once per
+// revision: a server that doesn't read the profiles again keeps saving as before. Only from 13.20, whose handling of the
+// refusal was read (BatchUpdatePlayer_Completed 0x2A07480; seen on 14.20).
+const firstRereadingBuild = 13777676;
+const refusedOn = new Map();
+
+function isOutdated(update, accountId, sessionFor) {
+  const base = update?.theaterItemUpdate?.baseCommandRevision;
+  if (Number(currentBuild()) < firstRereadingBuild || !Number.isInteger(base) || base < 0) return false;
+  const profileId = `theater${Number.isInteger(update.theaterNum) ? update.theaterNum : 0}`;
+  const revision = sessionFor(accountId)?.profile(profileId).profile.commandRevision;
+  const key = `${accountId} ${profileId}`;
+  if (revision === undefined || revision === base || refusedOn.get(key) === base) return false;
+  refusedOn.set(key, base);
+  return true;
 }
 
 // One player's part of a world save: its theater and outpost item changes and its quest progress.
@@ -530,9 +548,21 @@ export const serverCommands = {
   // 1.10's save, for every player the server writes at once (UFortMcpProfileWorld::BatchUpdatePlayers, which replaced
   // BatchUpdatePlayer): {updates: [FFortBatchUpdatePlayer_Update {accountId, theaterNum, theaterItemUpdate, outpostNum,
   // outpostItemUpdate, questObjectiveUpdates}]}, sent through one player's theater profile.
-  BatchUpdatePlayers({ req, profileId, sessionFor, context }) {
+  //
+  // The server builds each player's part against its cached copy of their profile (UMcpProfile::BuildProfileChanges, 21.40
+  // 0x1430AFC20), and the answer renews the copy of the player it was sent through alone. The others' next save is built on
+  // the copy they joined with: its quantities are differences from that, taken off or added a second time, and an item found
+  // since and gone again is in no list of removals. revision_outdated is the game's way out: the server reads every player's
+  // profiles again and sends the save once more (UFortMcpProfileWorld::BatchUpdatePlayer_Completed, up to three times). The
+  // refused save's items are kept, so that nothing is lost should the second save not come: that one is built on what is kept.
+  // Its quest progress isn't, as the server puts it back in its queue (UFortQuestManager::HandleQuestUpdate).
+  BatchUpdatePlayers(context, saveMore) {
+    const { req, profileId, sessionFor } = context;
     if (!profileId.startsWith("theater")) throw new McpError("errors.com.epicgames.modules.profiles.invalid_command", "BatchUpdatePlayers is a theater profile command");
-    for (const update of Array.isArray(req.body?.updates) ? req.body.updates : []) {
+    const updates = Array.isArray(req.body?.updates) ? req.body.updates : [];
+    const outdated = updates.filter((update) => isOutdated(update, netIdString(update?.accountId) || req.params.accountId, sessionFor));
+    for (const sent of updates) {
+      const update = outdated.length ? { ...sent, questObjectiveUpdates: [] } : sent;
       const accountId = netIdString(update?.accountId) || req.params.accountId;
       const player = sessionFor(accountId);
       if (!player) {
@@ -541,27 +571,32 @@ export const serverCommands = {
       }
       const theaterNum = Number.isInteger(update.theaterNum) ? update.theaterNum : 0;
       const outpostNum = Number.isInteger(update.outpostNum) ? update.outpostNum : 0;
-      updatePlayer(req.params.command, accountId, player, player.profile(`theater${theaterNum}`), player.profile(`outpost${outpostNum}`), update, context);
+      updatePlayer(req.params.command, accountId, player, player.profile(`theater${theaterNum}`), player.profile(`outpost${outpostNum}`), update, context.context);
+    }
+    saveMore?.();
+    if (outdated.length) {
+      log("MCP", `${req.params.command}: ${outdated.length} of ${updates.length} players' saves were built on an old revision, the server reads the profiles again`);
+      throw Object.assign(new McpError("errors.com.epicgames.modules.profiles.revision_outdated", "The save was built on an old revision of the profile"), { keepsChanges: true });
     }
   },
 
   // BatchUpdatePlayers from a storm shield, with the core's buildings and build saves: {updates, outpostId, outpostInfo,
   // cloudSaveInfo}. The core is the requesting player's.
   BatchUpdatePlayers_Outpost(context) {
-    serverCommands.BatchUpdatePlayers(context);
     const { outpostId, outpostInfo, cloudSaveInfo } = context.req.body ?? {};
-    keepGoing("BatchUpdatePlayers_Outpost", () => saveOutpost(context.session, outpostId, outpostInfo, cloudSaveInfo));
+    serverCommands.BatchUpdatePlayers(context, () => keepGoing("BatchUpdatePlayers_Outpost", () => saveOutpost(context.session, outpostId, outpostInfo, cloudSaveInfo)));
   },
 
   // BatchUpdatePlayers with each deployable base's build saves: {updates, deployableBaseUpdates:
   // [FFortBatchUpdatePlayer_DeployableBaseUpdate {accountId, deployableBaseItemId, cloudSaveInfo}]}.
   BatchUpdatePlayers_DeployableBase(context) {
-    serverCommands.BatchUpdatePlayers(context);
     const { req, sessionFor } = context;
-    for (const update of Array.isArray(req.body?.deployableBaseUpdates) ? req.body.deployableBaseUpdates : []) {
-      const player = sessionFor(netIdString(update?.accountId) || req.params.accountId);
-      if (player) keepGoing("BatchUpdatePlayers_DeployableBase", () => saveDeployableBase(player, update.deployableBaseItemId, update.cloudSaveInfo));
-    }
+    serverCommands.BatchUpdatePlayers(context, () => {
+      for (const update of Array.isArray(req.body?.deployableBaseUpdates) ? req.body.deployableBaseUpdates : []) {
+        const player = sessionFor(netIdString(update?.accountId) || req.params.accountId);
+        if (player) keepGoing("BatchUpdatePlayers_DeployableBase", () => saveDeployableBase(player, update.deployableBaseItemId, update.cloudSaveInfo));
+      }
+    });
   },
 
   // The same from a storm shield, with the core's buildings and build saves: {outpostId, outpostInfo, cloudSaveInfo}.
