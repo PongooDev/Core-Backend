@@ -20,7 +20,7 @@ import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { lootHotfixSection } from "../src/events/contentupdates.js";
 import { athenaChallengeBundles, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, grantFullLocker, isLentCosmetic, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { challengeWeekCount, configureChallenges } from "../src/profiles/challenges.js";
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -211,4 +211,36 @@ test("14.20's secret Downfall quests: the billboards, the paperboy, the map and 
   assert.deepEqual(Object.values(profile.items).map(({ templateId }) => templateId.toLowerCase()).filter((id) => id.startsWith("quest:athenaquest_df_")).sort(),
     ["quest:athenaquest_df_bb1", "quest:athenaquest_df_ls1", "quest:athenaquest_df_ls2", "quest:athenaquest_df_ls3"]);
   assert.equal(getAthenaQuest("athenaquest_df_ls3").objectives.length, 5);
+}));
+
+test("Wolverine's classic style counts the outfit his sixth challenge gives, or one already owned", () => withPlayer("wasabi1420", (session, profile) => {
+  configureChallenges(() => ({ challengesAllUnlocked: true }));
+  buyBattlePass(session, seasonRewardFunctions());
+  athenaQuestLogin(session);
+  const quest = (id) => Object.values(profile.items).find(({ templateId }) => templateId.toLowerCase() === `quest:${id}`)?.attributes;
+  const finish = (id) => advanceAthenaObjectives(session, getAthenaQuest(id).objectives.map(({ stat, count }) => ({ statName: stat, count })));
+  assert.equal(quest("quest_style_wasabib_q01").quest_state, "Active");
+  finish("quest_s14_wasabi_q06");
+  assert.equal(quest("quest_style_wasabib_q01").quest_state, "Claimed");
+  finish("quest_style_wasabib_q02");
+  assert.ok(Object.values(profile.items).some(({ templateId }) => /vtid_747_hightowerwasabi_styleb$/i.test(templateId)));
+  // Owned from before the fix: the next login counts it.
+  Object.assign(quest("quest_style_wasabib_q01"), { quest_state: "Active", completion_quest_style_wasabib_q01_obj01: 0 });
+  athenaQuestLogin(session);
+  assert.equal(quest("quest_style_wasabib_q01").quest_state, "Claimed");
+}));
+
+test("a lent copy of Wolverine leaves his classic style's quest open until his sixth challenge gives him", () => withPlayer("lent1420", (session, profile) => {
+  configureChallenges(() => ({ challengesAllUnlocked: true }));
+  buyBattlePass(session, seasonRewardFunctions());
+  grantFullLocker(session); // The admin panel's "all cosmetics".
+  athenaQuestLogin(session);
+  athenaQuestLogin(session);
+  const outfit = "AthenaCharacter:cid_841_athena_commando_m_hightowerwasabi";
+  const quest = () => Object.values(profile.items).find(({ templateId }) => templateId.toLowerCase() === "quest:quest_style_wasabib_q01").attributes;
+  assert.ok(Object.values(profile.items).some(({ templateId }) => templateId.toLowerCase() === outfit.toLowerCase()));
+  assert.ok(isLentCosmetic(profile, outfit));
+  assert.deepEqual([quest().quest_state, quest().completion_quest_style_wasabib_q01_obj01 ?? 0], ["Active", 0]);
+  advanceAthenaObjectives(session, getAthenaQuest("quest_s14_wasabi_q06").objectives.map(({ stat, count }) => ({ statName: stat, count })));
+  assert.equal(quest().quest_state, "Claimed");
 }));

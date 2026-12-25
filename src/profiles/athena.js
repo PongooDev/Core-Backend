@@ -1784,13 +1784,17 @@ function heldQuantities(profile) {
 // (CL-6337466) Rox, Sentinel, Vendetta, Bunker Jonesy, Luxe, Masako and Stormtracker unlocks (Token:AthenaFortbyte, 5 to 90;
 // weekly challenge tokens, 10 to 65) and Quest_BR_S9_Cumulative_CollectTokens_001 to _010 (the weekly bundle token, 1 to
 // 10). 🟡 Those tokens are never spent, so what athena holds is what was accumulated.
+// A cosmetic's Acquire is counted the same, not as it comes in: Season 14's Quest_Style_WasabiB_Q01, Wolverine's classic style, counts
+// CID_841, which his sixth challenge's bundle gives (from 14.20, CL-14354056) and an account may have had before. Not a copy that is only lent.
+const countsHeldItem = ({ itemEvent, item }, profile) => Boolean(item) && (heldItemEvents.includes(itemEvent)
+  || (itemEvent === "Acquire" && typeOf(item).startsWith("athena") && !isLentCosmetic(profile, item)));
 function settleHeldItemObjectives(session) {
   const tracker = session.profile("athena");
   // Counted once for all the objectives (a full locker holds thousands of items), and again once one of them moved: a
   // challenge done gives items of its own.
   let held = null;
   for (const { itemId, quest } of activeQuests(tracker)) {
-    for (const objective of quest.objectives.filter((candidate) => heldItemEvents.includes(candidate.itemEvent) && candidate.item)) {
+    for (const objective of quest.objectives.filter((candidate) => countsHeldItem(candidate, tracker.profile))) {
       held ??= heldQuantities(tracker.profile);
       const count = Math.min(held.get(objective.item.toLowerCase()) ?? 0, objective.count) - (tracker.profile.items[itemId]?.attributes[`completion_${objective.name}`] ?? 0);
       if (count > 0 && tracker.profile.items[itemId]?.attributes.quest_state === "Active") {
