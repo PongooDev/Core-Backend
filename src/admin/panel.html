@@ -9044,6 +9044,19 @@ Each starts active; quests the account already has are left as they are.`, {
         purchaseNewCode,
         purchaseCodeList);
 
+      // Community Choice, the shop's vote (store/communityvotes.js).
+      const vote = shop.communityVoteNow;
+      const communityVoteSection = el("section", { class: "panel" },
+        el("div", { class: "panel-head", style: "margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:12px;" },
+          el("h2", { text: "Community Choice" }),
+          el("select", { class: "field", "aria-label": "Community Choice", onchange: async (e) => {
+            const res = await act(api("/admin/api/settings", { communityVote: e.target.value }), "Community Choice saved");
+            if (res) showShop();
+          } }, [["dates", "Epic's dates"], ["on", "Always"], ["off", "Off"]].map(([value, label]) => el("option", { value, text: label, selected: value === shop.communityVote })))),
+        el("p", { class: "note", style: "margin:0;", text: "Players on 10.30 and later vote in the item shop for one of three outfits, once a day, and the winner is sold the next day. Epic held four votes: two in Season X and two in Chapter 2 Season 1. \"Epic's dates\" holds those on their days of the historical shop. \"Always\" also holds a vote every three days in every season." }),
+        el("p", { class: "note", style: "margin:8px 0 0;", text: !vote ? "No vote is on in this season now."
+          : `${vote.voting ? "Voting ends" : `${vote.winner} won and is on sale until`} ${new Date(vote.ends).toLocaleString()}. ${vote.candidates.map(({ name, votes }) => `${name}: ${votes}`).join(", ")}.` }));
+
       const activeMode = shop.mode || "fnbr";
 
       const modeTabs = [
@@ -9560,6 +9573,7 @@ Each starts active; quests the account already has are left as they are.`, {
         extraPacksSection,
         giftingSection,
         purchaseCodesSection,
+        communityVoteSection,
         creatorsSection,
         modePicker,
         configSection,

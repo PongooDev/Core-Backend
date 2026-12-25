@@ -9,6 +9,7 @@ import { mtxProfileId, noteClientBuild, usesCommonProfiles } from "../../profile
 import { settleCollections } from "../../profiles/collections.js";
 import { isRepeat } from "../../profiles/matchreports.js";
 import { isKnownProfile } from "../../profiles/ids.js";
+import { settleVoteData } from "../../store/communityvotes.js";
 import { settleCreativePlots } from "../../profiles/creative.js";
 import { knownSessionId, matchBuildOf, sessionIdIn, sourceOf } from "../../matchmaking/sessions.js";
 import { lockTimeout, unreadWorldProfiles } from "../../profiles/locks.js";
@@ -154,6 +155,8 @@ function runCommand(commands, context, {
     }
     // The season's fishing collection (profiles/collections.js), for the player's own client and the gameserver.
     if (profileId === "collections" && (ownClient || locks)) settleCollections(session);
+    // The player's votes in the item shop's Community Choice (store/communityvotes.js).
+    if (profileId === "athena" && ownClient) settleVoteData(session);
     const tracker = session.profile(profileId);
     const notifications = [];
     // Some server commands change several players at once (EarnScore); each other player gets their own session.

@@ -11,7 +11,7 @@ import { slices } from "../slices.js";
 // What is state. The rest of the data folder is logs (logs/), the login tokens (tokens.json: every sign-in ends with a
 // restore, on purpose), the backups themselves (backups/) and files the stores are writing (*.tmp).
 export const stateFolders = ["accounts", "creative", "creators", "news-images", "reports"];
-export const stateFiles = ["admin-pins.json", "admin-users.json", "bans.json", "friendcodes.json", "network.json", "purchasecodes.json", "settings.json", "tournaments.json", "unvaulting.json", "vivox.json"];
+export const stateFiles = ["admin-pins.json", "admin-users.json", "bans.json", "communityvotes.json", "friendcodes.json", "network.json", "purchasecodes.json", "settings.json", "tournaments.json", "unvaulting.json", "vivox.json"];
 // The local HTTPS certificate and its private key (tls/certificates.js): only with the admin's say so.
 export const tlsFolder = "tls";
 export const manifestName = "core-backup.json";

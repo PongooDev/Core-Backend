@@ -633,6 +633,17 @@ export function shopDay(now = new Date(), overrideConfig = null, season = season
   return day.update && Number(currentBuild()) >= day.update.firstBuild ? { ...day, featured: day.update.featured, daily: day.update.daily } : day;
 }
 
+// What Epic's shop sold in the season before the recorded day now shows, and in the season before it, each item once with its last
+// price: the outfits of Core's own Community Choice votes (store/communityvotes.js). Bundles and free items are left out.
+export function soldBefore(now, overrideConfig = null, season = seasonOfBuild()) {
+  const { days, firstDay } = historyOf(season);
+  const today = Math.floor((seasonMoment(now, overrideConfig, season).getTime() - firstDay) / dayMs);
+  return [...new Map([...historyOf(season - 1).days, ...days.slice(0, today)].flatMap(({ featured, daily }) => [...featured, ...daily])
+    .filter(([, price, tile]) => price > 0 && !tile?.bundle)
+    .map(([id, price, { backBling, with: extras, firstBuild } = {}]) => [id.toLowerCase(), [id, price,
+      { ...(backBling ? { backBling } : {}), ...(extras ? { with: extras } : {}), ...(firstBuild ? { firstBuild } : {}) }]])).values()];
+}
+
 // When the shop next changes: the next rotation hour UTC.
 export function nextRotation(now = new Date(), overrideConfig = null) {
   const config = overrideConfig ?? currentShopConfig();

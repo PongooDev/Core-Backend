@@ -12,6 +12,7 @@ import { inProfileSeason, isBattleStars, lastTier, profileSeason } from "../../p
 import { openSession } from "../../profiles/session.js";
 import { maxLevel, xpForLevel } from "../../profiles/xp.js";
 import { cosmeticImageUrl, showItemImages } from "./images.js";
+import { winnersStorefront, withCommunityWinner } from "../../store/communityvotes.js";
 import { hasItemShop, itemShopOffers, nextRotation, offerOwned, offerPriceFor, specialStorefront } from "../../store/itemshop.js";
 
 // What the portal's My account page shows a signed-in player of their own account (Core-Backend #249), read-only and
@@ -155,7 +156,7 @@ function lockerOf(athena, wallet, images) {
 // The item shop of the day for the build, marking what the account already owns.
 function shopOf(athena, now, images) {
   if (!hasItemShop()) return null;
-  const offers = itemShopOffers(now);
+  const offers = withCommunityWinner(itemShopOffers(now), now);
   // Regional editions of an outfit ("Alpine Ace (USA)") sell in their own country only: the page lists the outfit once.
   const regional = (offer, entries) => /^(.+) \([A-Z]{3}\)$/.test(offer.title) && entries.some(({ title }) => title === offer.title.replace(/ \([A-Z]{3}\)$/, ""));
   const owns = (templateId) => Boolean(athena && templateId && findItem(athena, templateId));
@@ -163,7 +164,7 @@ function shopOf(athena, now, images) {
     title: offer.title, price: offerOwned(offer, owns) ? offer.price : offerPriceFor(offer, owns), owned: offerOwned(offer, owns),
     rarity: athenaCosmetics()[offer.templateId]?.rarity ?? null, image: cosmeticImageUrl(offer.templateId, { enabled: images })
   }));
-  const featured = list([...(offers.BRWeeklyStorefront ?? []), ...(offers[specialStorefront] ?? [])]);
+  const featured = list([...(offers.BRWeeklyStorefront ?? []), ...(offers[specialStorefront] ?? []), ...(offers[winnersStorefront] ?? [])]);
   const daily = list(offers.BRDailyStorefront ?? []);
   return featured.length || daily.length ? { featured, daily, refreshes: nextRotation(now).toISOString() } : null;
 }

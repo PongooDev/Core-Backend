@@ -27,6 +27,7 @@ import { perBuild } from "../gamedata/read.js";
 import { currencyOffers, currencyStorefront, foundersOffers, foundersStorefront, starterKitsMtxOffers, starterKitsOffers, starterKitsStorefront } from "./currency.js";
 import { eventStoreOffers, lunarNewYear2020From } from "./eventstore.js";
 import { battlePassGiftOffers, giftInfoOf, offerGiftingOn } from "./gifting.js";
+import { withCommunityWinner } from "./communityvotes.js";
 import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
 import { seasonShopOffers, seasonStorefront } from "./seasonshop.js";
@@ -294,7 +295,7 @@ export const areTicketsTaken = (currency) => allOffers().some(({ currencySubType
 // UFortItemDefinition::execGetShortDescription 0xB04430 calls) and sub_3CDA4C0 (Description, +0x88)). A cosmetic's
 // ShortDescription is its type ("Outfit", "Harvesting Tool", "Glider"), which AthenaDirectAcquisitionOfferWidget's
 // OfferSet puts in ShortDescriptionText under the name; all three come localized from the game's own text.
-function offerJson(offer, sortPriority) {
+export function offerJson(offer, sortPriority) {
   const { offerId, templateId, currencyType, currencySubType, price } = offer;
   // A custom shop's bundle has its own title (store/itemshop.js bundleOffer).
   const title = offer.shownTitle ?? (offer.athena || offer.stwEventStore ? "" : offer.title);
@@ -414,7 +415,7 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   const shown = allOffers().filter((offer) => offer.currencyType !== "GameItem" || offer.always
     || listedVouchers.some((voucher) => voucher.toLowerCase() === offer.currencySubType.toLowerCase())
     || holds(profile, offer.currencySubType));
-  const itemShop = Object.entries(itemShopOffers(now))
+  const itemShop = Object.entries(withCommunityWinner(itemShopOffers(now), now))
     .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => offerJson(offer, -index)) }));
   const seasonShop = { name: seasonStorefront, catalogEntries: seasonShopOffers().map((offer, index) => offerJson(offer, -index)) };
   const eventStore = Object.entries(eventStoreOffers(now))
@@ -459,5 +460,5 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
 
 // An offer on sale now: the llama store's, one of the item shop's of the day, the Season Shop's, the Event Store's or the
 // Battle Pass's.
-export const findOffer = (offerId, now = new Date()) => [...allOffers(), ...prerollOffers(), ...Object.values(itemShopOffers(now)).flat(), ...seasonShopOffers(),
+export const findOffer = (offerId, now = new Date()) => [...allOffers(), ...prerollOffers(), ...Object.values(withCommunityWinner(itemShopOffers(now), now)).flat(), ...seasonShopOffers(),
   ...Object.values(eventStoreOffers(now)).flat(), ...battlePassGiftOffers(), ...starterKitsMtxOffers(now)].find((offer) => offer.offerId === offerId) ?? anyBattlePassOffer(offerId);

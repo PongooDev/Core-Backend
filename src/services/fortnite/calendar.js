@@ -9,6 +9,8 @@ import { fiftyFifty, fiftyFiftyRegions } from "../../events/fiftyfifty.js";
 import { ltmEventFlags, ltmModes, nextLtmChange } from "../../events/ltms.js";
 import { regionCodes } from "../../matchmaking/regions.js";
 import { eventStoreEnds } from "../../store/eventstore.js";
+import { offerJson } from "../../store/catalog.js";
+import { communityVotesState } from "../../store/communityvotes.js";
 import { hasItemShop, nextRotation, seasonEnd, weeklyStoreEnd } from "../../store/itemshop.js";
 import { hasSeasonShop } from "../../store/seasonshop.js";
 import { athenaChallengeSchedules, athenaSeason } from "../../gamedata/athena.js";
@@ -137,6 +139,8 @@ export function calendarRevision(settingsValue) {
     ltmCloseEncounters: value.ltmCloseEncounters ?? null,
     // All game modes (events/ltms.js allGameModesOn); off, the revision is as it was.
     ...(value.allGameModes === true ? { allGameModes: true } : {}),
+    // The item shop's vote; on Epic's dates, the revision is as it was.
+    ...(value.communityVote === "on" || value.communityVote === "off" ? { communityVote: value.communityVote } : {}),
     // Fortnitemares' launch-day outage moves LTM windows too (#367); off, the revision is as it was.
     ...(value.fortnitemaresOutage === true ? { fortnitemaresOutage: true } : {}) };
   return createHash("sha1").update(JSON.stringify(inputs)).digest("hex").slice(0, 12);
@@ -237,9 +241,13 @@ export function calendarRoutes({ tokens, settings }) {
         };
       })
       : [{ validFrom, activeEvents: named(ownServed), state }];
+    // The item shop's Community Choice (store/communityvotes.js). It opens and ends as the shop changes, no later than which the
+    // calendar is good (dailyEnd).
+    const communityVotes = communityVotesState(offerJson, now);
     res.json({
       channels: {
         "client-events": { states, cacheExpire },
+        ...(communityVotes ? { "community-votes": { states: [{ validFrom, activeEvents: [], state: communityVotes }], cacheExpire } } : {}),
         ...((() => {
           const modes = ltmModes(currentBuild(), settings?.get?.(), now);
           const duosEnabled = modes ? modes.duo !== false : true;

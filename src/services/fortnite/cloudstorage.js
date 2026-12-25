@@ -33,6 +33,7 @@ import { wargamesGlobals } from "../../events/wargames.js";
 import { affiliateRuntimeOptions } from "../../store/creators.js";
 import { standaloneRuntimeOptions } from "../../store/currency.js";
 import { giftingRuntimeOptions } from "../../store/gifting.js";
+import { communityVoteRuntimeOptions } from "../../store/communityvotes.js";
 import { itemShopButtonRuntimeOptions, itemShopRuntimeOptions } from "../../store/itemshop.js";
 import { hasUndo } from "../../store/refunds.js";
 import { showdownRuntimeOptions } from "../../tournaments/showdown.js";
@@ -291,7 +292,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     "bEnableReplayRecording=true", "bEnableLargeTeamReplayRecording=true", ...affiliateRuntimeOptions(changelist, settingsValue, { creatorsUrl: url }),
     ...showdownRuntimeOptions(changelist, settingsValue), ...giftingRuntimeOptions(changelist, settingsValue),
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
-    ...standaloneRuntimeOptions(changelist), ...itemShopRuntimeOptions(changelist),
+    ...standaloneRuntimeOptions(changelist), ...itemShopRuntimeOptions(changelist), ...communityVoteRuntimeOptions(),
     ...theEndRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
     ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist),
     ...campaignJackalRuntimeOptions(changelist), ""].join("\r\n"), "utf8")

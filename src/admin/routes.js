@@ -88,6 +88,7 @@ import { isServerAccountName, validatePassword } from "../accounts/password.js";
 import { banTypes, banUntil, checkBanAddress, isActiveBan, maxBanHours, untilText } from "../accounts/bans.js";
 import { EmailError } from "../accounts/store.js";
 import { rewardItem } from "../friendcodes/rewards.js";
+import { communityVoteStatus, defaultCommunityVoteMode } from "../store/communityvotes.js";
 import { creatorCodePattern, creatorList, creatorNames, maxCreators, payoutPercent, payoutPercentValue } from "../store/creators.js";
 import { extraPackBuilds, extraPacks } from "../store/currency.js";
 import { giftingFriendDays, giftingStateOf } from "../store/gifting.js";
@@ -1656,6 +1657,7 @@ export function adminRoutes(context) {
       storeCurrency: req.body?.storeCurrency,
       giftingOriginalDates: req.body?.giftingOriginalDates,
       purchaseMode: req.body?.purchaseMode,
+      communityVote: req.body?.communityVote,
       twitchPrimePack: req.body?.twitchPrimePack,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
@@ -1843,6 +1845,9 @@ export function adminRoutes(context) {
       giftingOriginalDates: settings?.get?.()?.giftingOriginalDates === true,
       giftingNow: withoutSeasonStartRecording(() => giftingStateOf(s, settings?.get?.() ?? {}, now)),
       purchaseMode: settings?.get?.()?.purchaseMode === "code" ? "code" : "free",
+      // Community Choice (store/communityvotes.js), switched with /admin/api/settings, and the shown season's vote now.
+      communityVote: settings?.get?.()?.communityVote ?? defaultCommunityVoteMode,
+      communityVoteNow: withoutSeasonStartRecording(() => inBuild(build, () => communityVoteStatus(now, config, s))),
       // Support-A-Creator's enabled codes (store/creators.js), set with /admin/api/creators.
       creatorNames: creatorNames(settings?.get?.() ?? {}),
       currentShop: {
