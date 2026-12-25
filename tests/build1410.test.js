@@ -37,11 +37,16 @@ test("14.10 is a build of Chapter 2 Season 4", () => {
   assert.equal(arenaSeasonOf(v1410), 14);
 });
 
-test("14.10 has 14.00's playlists, and Marvel Knockout in Duos and Trios is on", () => {
+test("14.10 has 14.00's playlists and Spy Games' Infiltration and Knockout, and Marvel Knockout in Duos and Trios is on", () => {
   // 14.10's paks no longer have Air Royale's Duos.
   const { Playlist_Goose_Duos: gone, ...kept } = buildPlaylists[v1400];
-  assert.deepEqual(buildPlaylists[v1410], kept);
   const settings = { matchmakingModes: {} };
+  assert.deepEqual(buildPlaylists[v1410], { ...kept, Playlist_Infiltration: [1089, 2, 8, 4],
+    Playlist_Cobalt_Squads_P_Respawn: [24524, 16, 4, 4], Playlist_Cobalt_Duos_P_Respawn: [24524, 16, 2, 2] });
+  for (const id of ["operationInfiltration", "operationKnockout", "operationKnockoutDuos"]) {
+    assert.equal(ltmOn(id, v1410, settings), false, id);
+    assert.equal(ltmOn(id, v1410, { matchmakingModes: { [id]: true } }), true, id);
+  }
   for (const id of ["marvelKnockoutDuos", "marvelKnockoutTrios", "teamRumbleSeason14", "creative", "partyRoyale"]) assert.equal(ltmOn(id, v1410, settings), true, id);
   for (const id of ["marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12"]) {
     assert.equal(ltmOn(id, v1410, settings), false, id);

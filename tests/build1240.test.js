@@ -180,7 +180,7 @@ test("on every build, only one of the playlists with an id is recorded under it"
 test("a result's teams are its playlist's by name, and the id's without one", () => {
   const teams = (...args) => Object.values(resultTeamsOf(...args) ?? {}).join();
   for (const [name, id, build, named, byId] of [["Playlist_Cobalt_Squads_P_Respawn", 24524, v1240, "16,4,4", "16,4,4"], ["playlist_cobalt_duos_p_respawn", 24524, v1240, "16,2,2", "16,4,4"],
-    ["Playlist_Cobalt_Duos_P_Respawn", 24524, "14312695", "16,2,2", ""], ["Playlist_Infiltration", 1089, "14312695", "2,8,4", ""], ["Playlist_Rumble_Op", 280, v1240, "2,16,4", "2,20,4"],
+    ["Playlist_Cobalt_Duos_P_Respawn", 24524, "14312695", "16,2,2", "16,4,4"], ["Playlist_Infiltration", 1089, "14312695", "2,8,4", "2,8,4"], ["Playlist_Rumble_Op", 280, v1240, "2,16,4", "2,20,4"],
     ["Playlist_Creative_Hyena_M", 35, "10708866", "16,1,1", "4,4,4"], ["Playlist_DefaultDuo", 10, v1240, "100,2,2", "100,2,2"]]) {
     assert.deepEqual([teams(name, id, build), teams(null, id, build)], [named, byId], `${name} ${build}`);
   }
