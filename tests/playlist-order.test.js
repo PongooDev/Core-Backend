@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ltmFrontEndPlaylists, ltms, ltmSchedule } from "../src/events/ltms.js";
 import { orderPlaylists } from "../src/events/playlistorder.js";
+import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { clientToken, post, send, startBackend } from "./helpers.js";
 
 // The mode screen while All game modes is on (Core-Backend #591): Solo, Duos, Trios and Squads, then the lasting modes, then
@@ -63,10 +64,37 @@ test("a mode's versions are beside each other, Solo to the biggest teams, its Te
     .sort((a, b) => a.priority - b.priority).map(({ name }) => name.replace("Playlist_", ""));
   const together = (...expected) => assert.deepEqual(listed.slice(listed.indexOf(expected[0]), listed.indexOf(expected[0]) + expected.length), expected);
   together("SolidGold_Solo", "SolidGold_Duos", "SolidGold_Squads", "50v50SAU", "Respawn_24_SolidGold");
+  together("Cobalt_Duos_P_Respawn", "Cobalt_Squads_P_Respawn", "Rumble_Op", "Infiltration", "Uranium_P");
+  together("Antares_Duos", "Antares_Squads", "Mira_Duos", "Mira_Squads");
+  together("Cobalt_HT_Duos", "Cobalt_HT_Trios", "Cobalt_HT_Squads", "Hightower_12", "Hightower", "HighTower_Hydro", "HighTower_Hydro_12v12");
+  together("Low_Solo", "Low_Duos", "Low_Squads", "Respawn_24_Low");
   together("Fill_Solo", "Fill_Duos", "Fill_Squads", "Respawn_20_Lava");
   together("Soaring_Solo", "Soaring_Duos", "Soaring_Squads", "Soaring_50s");
   together("Hightower_12", "Hightower", "HighTower_Hydro", "HighTower_Hydro_12v12");
   together("Nitrogen_Solo", "Nitrogen12_Duos", "Nitrogen14_Duos", "Nitrogen12_Trios");
+});
+
+test("Playground's tile has its own name on the builds that call it Creative, in the client's language", async () => {
+  const key = "C8B4A3D94BCDD2A9F12C3BAC30759357";
+  const lines = (build) => textHotfixSection(build).split("\r\n").filter((line) => line.includes(key));
+  assert.deepEqual(lines(10708866), [], "11.30's lobby has Playground itself");
+  for (const build of [10800459, 12905909, 14113327, 14354056]) {
+    const [line, ...more] = lines(build);
+    assert.deepEqual(more, []);
+    assert.ok(line.startsWith(`+TextReplacements=(Category=Game,Namespace="",Key="${key}",NativeString="Creative",LocalizedStrings=(("ar",`));
+    for (const text of ['("en","Playground")', '("de","Spielwiese")', '("ja","プレイグラウンド")', '("zh-CN","创造场")']) assert.ok(line.includes(text), text);
+    assert.equal(line.match(/\("[\w-]+","[^"]+"\)/g).length, 15);
+    assert.ok(!textHotfixSection(build).includes("F98FE95A467ADC16FD7C86819BEDA448"), "Creative keeps its name");
+  }
+  const backend = await startBackend();
+  try {
+    const token = await clientToken(backend.port);
+    const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini",
+      headers: { authorization: `bearer ${token}`, "user-agent": `Fortnite/++Fortnite+Release-14.20-CL-14354056 Windows/10.0.19045.1.256.64bit` } });
+    assert.ok(ini.body.includes(lines(14354056)[0]));
+  } finally {
+    backend.close();
+  }
 });
 
 test("ordering drops and repeats nothing, and the panel's list has the same order", () => {

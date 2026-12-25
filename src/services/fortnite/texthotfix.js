@@ -23,6 +23,18 @@ const marvelLandmarkNames = [
   { key: "76F34DE84E1F1654AB072696803BF61D", native: "<Onyx>", text: "Panther's Prowl" },
   { key: "0FDD8B3E4B23BF4A6A0708B0BE78B88B", native: "<Huey>", text: "The Collection" }
 ];
+// Playground's tile (Playlist_Playground's UIDisplayName) reads "Creative", as the real Creative's (Playlist_PlaygroundV2) does, so with
+// All game modes on two tiles had the name (Core-Backend #591). Its key is its own: none of 14.20's (CL-14354056) other 470 playlists
+// has it, Creative's is F98FE95A467ADC16FD7C86819BEDA448. The names are the game's own for "Playground" (14.20's locres, keys
+// 73BE8B5C4A20CDB9A11D73B7DB27C946 and F3A2EC7F41F35E89CAA377BEFD4357E8), by its own language codes. The client registers the lines at
+// start and at each reload of the config (UFortTextHotfixConfig, 14.20 0xFFFF80092D874C60 and 0xFFFF80092D8753B0); 7.40's to 14.20's
+// have the class. 🟡 The builds: 11.31 to 14.20, from Update v11.31's "We've incorporated Playground under Creative"; read in 14.20 alone.
+// Where a build's own text isn't "Creative" the line isn't taken (NativeString).
+const playgroundNameFrom = 10800459;
+const playgroundName = { key: "C8B4A3D94BCDD2A9F12C3BAC30759357", native: "Creative", text: {
+  ar: "ساحة اللعب", de: "Spielwiese", en: "Playground", es: "Patio de juegos", "es-419": "Patio de juegos", fr: "Terrain de jeu",
+  it: "Parco giochi", ja: "プレイグラウンド", ko: "포린이 놀이터", pl: "Plac zabaw", "pt-BR": "Parquinho", ru: "Песочница",
+  tr: "Oyun Alanı", "zh-CN": "创造场", "zh-Hant": "創造場" } };
 const texts = {
   10082788: [
     { key: "8AA886B74513D82F0F22D195673F7BE5", native: "Set_01_AA", text: "Imperial Stormtrooper", item: "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe" },
@@ -44,13 +56,14 @@ const texts = {
   14211474: marvelLandmarkNames,
   14312695: marvelLandmarkNames
 };
-const textsOf = (build) => texts[Number(build)] ?? [];
+const textsOf = (build) => [...(texts[Number(build)] ?? []), ...(Number(build) >= playgroundNameFrom ? [playgroundName] : [])];
 
 export function textHotfixSection(build) {
   const own = textsOf(build);
   return own.length ? ["[/Script/FortniteGame.FortTextHotfixConfig]", ...own.map(({ key, native, text }) =>
     `+TextReplacements=(Category=Game,Namespace="",Key="${key}",NativeString="${native}",LocalizedStrings=(${
-      languages.map((language) => `("${language}","${text}")`).join(",")}))`), ""].join("\r\n") : "";
+      (typeof text === "string" ? languages.map((language) => [language, text]) : Object.entries(text))
+        .map(([language, name]) => `("${language}","${name}")`).join(",")}))`), ""].join("\r\n") : "";
 }
 // A cosmetic's name where the build's is such a placeholder, undefined for every other.
 export const hotfixedName = (templateId, build) => textsOf(build).find(({ item }) => item?.toLowerCase() === String(templateId).toLowerCase())?.text;

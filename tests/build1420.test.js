@@ -68,7 +68,7 @@ test("Marvel Takeover 12 v 12 has Rags to Riches Duos' id and is told from it by
 });
 
 test("14.20 names the Marvel landmarks itself and keeps the Loot Sharks' row", () => {
-  assert.equal(textHotfixSection(v1420), "");
+  assert.doesNotMatch(textHotfixSection(v1420), /Tantor|Dilbort|Onyx|Huey/);
   assert.deepEqual(livingWorldRows(v1420), livingWorldRows(v1410));
 });
 

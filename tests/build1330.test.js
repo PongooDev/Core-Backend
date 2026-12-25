@@ -96,7 +96,7 @@ test("13.30's second Summer Splash wave: Payback!, One Shot and Catch!, one at a
 test("13.30's Coral Castle: Epic's text hotfix fills the paks' <CARL> in all three places, in every language", () => {
   const lines = textHotfixSection(v1330).split("\r\n");
   assert.equal(lines[0], "[/Script/FortniteGame.FortTextHotfixConfig]");
-  const filled = lines.filter((line) => line.startsWith("+TextReplacements="));
+  const filled = lines.filter((line) => line.includes("CARL"));
   assert.deepEqual(filled.map((line) => /Key="([0-9A-F]{32})",NativeString="<CARL>"/.exec(line)?.[1]),
     ["39CE7A06494D9992D69EBB9721BF618B", "E5E050404A42DE6CA7A8BFA5EB489455", "17D885ED4F60C1F57EC3DFA03816F6E8"]);
   for (const line of filled) assert.equal(line.match(/"CORAL CASTLE"/g).length, 15);
