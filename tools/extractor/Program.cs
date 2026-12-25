@@ -220,6 +220,8 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         }
         playerPerks[perksTemplateId] = perks;
     }
+    // 14.20's banner icons, an item each: banners.json has them, as every earlier build's.
+    if (export.ExportType == "FortHomebaseBannerIconItemDefinition") continue;
     var profile = ItemClasses.ProfileType(export.ExportType, changelist);
     if (profile is null)
     {
@@ -639,12 +641,27 @@ var manager = LoadExport(provider, gameData["Properties"]!["HomebaseManager"], "
 // Banners: the editor lists the profile0 items HomebaseBannerIcon:<row> and HomebaseBannerColor:<row> the player owns
 // (UFortBannerUtilities::GetBannerIconsForCategory), by the rows' categories. 2.4.2 (CL 3870737) moved the tables from
 // the homebase manager (HomebaseBannerIconData, HomebaseBannerColorData) to DefaultGameData (UFortGameData
-// BannerIconData, BannerColorData).
+// BannerIconData, BannerColorData). 14.20 (CL 14354056) names no icon table any more: its icons are items, a FortHomebaseBannerIconItemDefinition
+// each in Items/BannerIcons, by 14.10's row names, with the category row in Category.
+SortedDictionary<string, string> BannerIconItems()
+{
+    var icons = new SortedDictionary<string, string>(StringComparer.Ordinal);
+    foreach (var file in provider.Files.Values.Where(f => f.Path.StartsWith("FortniteGame/Content/Items/BannerIcons/", StringComparison.OrdinalIgnoreCase)
+        && f.Extension.Equals("uasset", StringComparison.OrdinalIgnoreCase)))
+    {
+        if (!provider.TryLoadPackage(file.Path, out var package)) continue;
+        foreach (var export in package.GetExports().Where(e => e.ExportType == "FortHomebaseBannerIconItemDefinition"))
+            icons[export.Name] = JsonNode.Parse(JsonConvert.SerializeObject(export))!["Properties"]?["Category"]?["RowName"]?.GetValue<string>() ?? "";
+    }
+    if (icons.Count == 0) throw new InvalidOperationException("No banner icons: neither a table nor items");
+    return icons;
+}
+var bannerIconData = manager["HomebaseBannerIconData"] ?? gameData["Properties"]!["BannerIconData"];
 SortedDictionary<string, string> BannerRows(JsonObject rows) =>
     new(rows.ToDictionary(r => r.Key, r => r.Value!["CategoryRowName"]?.GetValue<string>() ?? ""), StringComparer.Ordinal);
 var banners = new SortedDictionary<string, object>(StringComparer.Ordinal)
 {
-    ["icons"] = BannerRows(LoadRows(provider, manager["HomebaseBannerIconData"] ?? gameData["Properties"]!["BannerIconData"])),
+    ["icons"] = bannerIconData is null ? BannerIconItems() : BannerRows(LoadRows(provider, bannerIconData)),
     ["colors"] = BannerRows(LoadRows(provider, manager["HomebaseBannerColorData"] ?? gameData["Properties"]!["BannerColorData"]))
 };
 // A banner icon as a reward is a token from 9.40 on (FortBannerTokenType, Athena/Items/BannerToken, its BannerIconTemplateName
@@ -2237,7 +2254,7 @@ Console.WriteLine($"{characters.Count} characters, {cardPacks.Count} card packs,
 Console.WriteLine($"{quests.Count} quests, {items.Count} items and {dailyRewards.Count} daily reward schedules from {version["BranchName"]}-CL-{version["Changelist"]} into {output}");
 if (unmapped.Count > 0) Console.WriteLine($"Skipped item classes with no known profile: {string.Join(", ", unmapped)}");
 if (StackSizes.Curved.Count > 0) Console.WriteLine($"Stack sizes on a curve (Value kept): {string.Join(", ", StackSizes.Curved)}");
-return 0;
+return Missing.Found.Count > 0 ? 2 : 0;
 
 static object Quest(JsonNode p, AssetTypes assetTypes)
 {
@@ -2379,6 +2396,7 @@ static List<string> BuiltInBackpackParts(DefaultFileProvider provider, JsonNode 
 
 static JsonNode LoadExport(DefaultFileProvider provider, JsonNode? reference, string type)
 {
+    if (!Missing.Present(provider, reference, type)) return new JsonObject { ["Properties"] = new JsonObject() };
     var file = PackageFile(reference);
     if (!provider.TryLoadPackage(file, out var package)) throw new InvalidOperationException($"{file} not found");
     return JsonNode.Parse(JsonConvert.SerializeObject(package.GetExports().First(e => e.ExportType == type)))!;
@@ -2386,6 +2404,7 @@ static JsonNode LoadExport(DefaultFileProvider provider, JsonNode? reference, st
 
 static JsonObject LoadRows(DefaultFileProvider provider, JsonNode? reference)
 {
+    if (!Missing.Present(provider, reference, "DataTable")) return new JsonObject();
     var file = PackageFile(reference);
     if (!provider.TryLoadPackage(file, out var package)) throw new InvalidOperationException($"{file} not found");
     var table = package.GetExports().First(e => e.ExportType.EndsWith("DataTable"));
@@ -2782,6 +2801,30 @@ sealed class AssetTypes
             throw new InvalidOperationException($"No primary asset type for {objectPath} ({exportClass})");
 
         return cache[objectPath] = $"{match.Type}:{assetName.ToLowerInvariant()}";
+    }
+}
+
+// CORE_EXTRACTOR_KEEP_GOING=1, for a build's first extraction: a table or asset the build no longer names or holds is read
+// as empty and listed, the rest is still written, and the run ends with 2: its output isn't the build's whole data. Without
+// it the run stops at the first one.
+static class Missing
+{
+    static readonly bool keepGoing = Environment.GetEnvironmentVariable("CORE_EXTRACTOR_KEEP_GOING") == "1";
+    public static readonly SortedSet<string> Found = new(StringComparer.Ordinal);
+
+    public static bool Present(DefaultFileProvider provider, JsonNode? reference, string type)
+    {
+        if (!keepGoing) return true;
+        var path = reference is JsonObject named ? (named["ObjectPath"] ?? named["AssetPathName"])?.GetValue<string>() : reference?.GetValue<string>();
+        if (path is not null)
+        {
+            path = path.Split('.')[0];
+            if (path.StartsWith("/Game/")) path = "FortniteGame/Content/" + path["/Game/".Length..];
+            if (provider.TryLoadPackage(path + ".uasset", out var package) && package.GetExports().Any(e => e.ExportType.EndsWith(type))) return true;
+        }
+        var missing = $"{type} {path ?? "(no reference)"}, asked for at line {new System.Diagnostics.StackTrace(true).GetFrame(2)?.GetFileLineNumber()}";
+        if (Found.Add(missing)) Console.Error.WriteLine($"MISSING {missing}");
+        return false;
     }
 }
 

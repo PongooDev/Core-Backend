@@ -298,6 +298,7 @@ function weeklyEntriesOf(schedule) {
 // 13.20 (CL-13777676): from Week 6 on. 13.40 (CL-14113327) finishes all ten, and the coins' week 8.
 // 14.00 (CL-14211474): from Week 3 on (Week 4 has one real quest), and Wolverine's from the third on (Quest_S14_Wasabi_Q03 to _Q09b).
 // 14.10 (CL-14312695) finishes Weeks 3 to 5 and Wolverine's third and fourth; his fifth, of Week 5's days, is a stand-in still (standInBundles).
+// 14.20 (CL-14354056) finishes Weeks 6 and 7 and the rest of Wolverine's; its Weeks 8 to 10 are stand-ins.
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -305,7 +306,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the

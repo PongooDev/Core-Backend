@@ -330,7 +330,7 @@ export const battleRoyaleBuilds = Object.keys(buildVersions).filter((changelist)
 // 14.10 (++Fortnite+Release-14.10, CL-14312695, Update v14.10, 10 September 2020: Stark Industries, the Quinjets, Marvel Knockout)
 // keeps the season. Its data is gamedata/14312695.
 // 14.20 (++Fortnite+Release-14.20, CL-14354056, Update v14.20, 23 September 2020: Wolverine, Marvel Takeover, the 3rd Birthday) keeps the
-// season. Its data is 14.10's (gamedata/read.js) until its own is extracted.
+// season. Its data is gamedata/14354056.
 export const battleRoyaleSeasons = [
   { season: 1, firstVersion: "1.8", lastVersion: "1.10" },
   { season: 2, firstVersion: "1.11", lastVersion: "2.5" },

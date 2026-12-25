@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { getBuild, releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import os from "node:os";
+import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { battleBusEvents } from "../src/events/battlebus.js";
 import { birthday1420FlagsNow, birthday1420LootRows } from "../src/events/birthday1420.js";
@@ -16,6 +18,13 @@ import { olderStream, stationProgramme } from "../src/services/content/radiostat
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { lootHotfixSection } from "../src/events/contentupdates.js";
+import { athenaChallengeBundles, getAthenaQuest } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { challengeWeekCount, configureChallenges } from "../src/profiles/challenges.js";
+import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -152,3 +161,38 @@ test("the folder's number is written in one place", () => {
   const files = fs.readdirSync(new URL("../src/", import.meta.url), { recursive: true }).filter((file) => /\.(js|json)$/.test(file));
   assert.deepEqual(files.filter((file) => fs.readFileSync(new URL(`../src/${file.replaceAll("\\", "/")}`, import.meta.url), "utf8").includes("14384759")).map((file) => file.replaceAll("\\", "/")), ["builds/detect.js"]);
 });
+
+const withPlayer = (name, run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-1420-"));
+  try {
+    withEvents(replay(), () => inBuild(v1420, () => {
+      const session = openSession(createProfileStore(dir), name);
+      switchSeason(session);
+      run(session, session.profile("athena").profile);
+    }));
+  } finally {
+    configureChallenges(undefined);
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+};
+
+test("14.20 plays Season 14 from its own data, with Weeks 6 and 7 and all of Wolverine's challenges finished", () => {
+  assert.equal(dataBuild(v1420), v1420);
+  assert.equal(inBuild(v1420, challengeWeekCount), 7);
+  withPlayer("weeks1420", (session, profile) => {
+    configureChallenges(() => ({ challengesAllUnlocked: true }));
+    buyBattlePass(session, seasonRewardFunctions()); // Wolverine's come with it.
+    athenaQuestLogin(session);
+    const items = new Set(Object.values(profile.items).map(({ templateId }) => templateId.toLowerCase()));
+    for (const id of ["missionbundle_s14_week_07", ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `questbundle_s14_wasabi_0${n}`)]) assert.ok(items.has(`challengebundle:${id}`), id);
+    for (const id of ["missionbundle_s14_week_08", "missionbundle_s14_week_10"]) assert.ok(!items.has(`challengebundle:${id}`), id);
+  });
+});
+
+test("14.20's later weeks and the birthday count what its paks say", () => inBuild(v1420, () => {
+  const counts = (id) => getAthenaQuest(id).objectives.map(({ count }) => count);
+  assert.deepEqual(["quest_s14_w5_q01", "quest_s14_w6_q03", "quest_s14_w6_q05", "quest_s14_w7_q07", "quest_s14_wasabi_q07", "quest_s14_wasabi_q08"].map((id) => counts(id)[0]), [7, 300, 10, 1000, 200, 100]);
+  const quests = athenaChallengeBundles().questbundle_birthday2020_br.quests.map(({ quest }) => quest);
+  assert.equal(quests.length, 4);
+  assert.ok(athenaChallengeBundles().questbundle_s14_punchcard_fishcollection);
+}));
