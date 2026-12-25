@@ -9937,10 +9937,10 @@ Each starts active; quests the account already has are left as they are.`, {
     // original days of the season's replay, or by hand (the first parts now, or every part).
     function eventChallengesPanel(season, plan) {
       const form = { mode: plan.mode, manualParts: plan.manualParts };
-      const title = `${plan.category || plan.schedule} Challenges`;
+      const title = plan.name;
       const modeLabels = { original: "Original days", manual: "Manual" };
       const help = {
-        original: `Each part unlocks on its day of ${seasonTitle(season)}'s replay, as the game files have it (the Fortnitemares Challenges' Parts 2, 3 and 4 32, 34 and 36 days from 24 September: 26, 28 and 30 October on the replay). With the weekly challenges on their original dates the challenges tab counts down to these days; with the weeks on another mode its countdown is off and can read "Unlocking soon" early.`,
+        original: `Each part unlocks on its day of ${seasonTitle(season)}'s replay, as the game files have it${plan.schedule === "schedule_fortnitemares" ? " (Parts 2, 3 and 4 32, 34 and 36 days from 24 September: 26, 28 and 30 October on the replay)" : ""}. With the weekly challenges on their original dates the challenges tab counts down to these days; with the weeks on another mode its countdown is off and can read "Unlocking soon" early.`,
         manual: "The first parts you set are unlocked now; the others stay locked until you raise the number. The challenges tab shows a locked part as \"Unlocking soon\" or with a countdown from the season's start, which doesn't apply here."
       };
       const dateText = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -9967,7 +9967,7 @@ Each starts active; quests the account already has are left as they are.`, {
       return el("section", { class: "panel", style: "margin-top:16px" },
         el("div", { class: "panel-head", style: "margin-bottom:8px" }, el("h2", { text: title }),
           chip(`${modeLabels[plan.mode]} · ${plan.parts.filter((p) => p.unlocked).length} of ${plan.totalParts} unlocked`, allUnlocked ? "accent" : "")),
-        el("p", { class: "note", text: `Choose when the ${plan.totalParts} parts of the event's challenges unlock (${plan.eventName}: given while the event runs). Changes reach a player at their next login. "Unlock all parts now" sets Manual with every part.` }),
+        el("p", { class: "note", text: `Choose when the ${plan.totalParts} parts of the event's challenges unlock. They are given while the event runs. Changes reach a player at their next login. "Unlock all parts now" sets Manual with every part.` }),
         el("div", { style: "display:flex; gap:24px; flex-wrap:wrap; align-items:center; margin-top:12px;" }, field("Unlock mode", modeSelect), manualField),
         helpNote,
         el("div", { class: "actions", style: "margin-top:12px" },

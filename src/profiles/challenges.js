@@ -206,8 +206,16 @@ const isWeekly = (schedule) => schedule.bundles.some(bySeasonDays) && !schedule.
 // A player gets them at their next login (settleChallengeSchedules), as the weeks.
 const isEventByDays = (schedule) => Boolean(schedule?.eventName) && schedule.bundles.some(bySeasonDays);
 export const eventChallengeModes = ["original", "manual"];
-// The schedules of the requesting build's data that are an event's and unlock by days (Schedule_Fortnitemares).
-export const eventDaySchedules = () => Object.entries(athenaChallengeSchedules() ?? {}).filter(([, schedule]) => isEventByDays(schedule)).map(([id]) => id);
+// The schedules of the requesting build's data that are an event's and unlock by days (Schedule_Fortnitemares), but not one
+// whose id names another season: 13.00 to 14.20 still have Season12_Donut_Schedule, which only Season 12's pass gives and
+// whose flag, EventFlag.LobbySeason12, ends with 12.61 (events/events.js). 7.x keeps Schedule_Fortnitemares: its flag can be
+// switched on there (events/season4flags.js).
+const ofAnotherSeason = (id) => {
+  const [, season] = /^season(\d+)_/i.exec(id) ?? [];
+  return season !== undefined && Number(season) !== athenaSeason()?.seasonNumber;
+};
+export const eventDaySchedules = () => Object.entries(athenaChallengeSchedules() ?? {})
+  .filter(([id, schedule]) => isEventByDays(schedule) && !ofAnotherSeason(id)).map(([id]) => id);
 // A schedule's parts in order: the ones given with it first, then the rest by their days.
 function eventParts(schedule) {
   const given = schedule.bundles.filter((entry) => !bySeasonDays(entry) && !manually(entry));
@@ -227,6 +235,12 @@ export function eventChallengeUnlock(scheduleId, settingsValue = settingsProvide
     givenParts: given
   };
 }
+// An event schedule's name for the admin panel. 6.20's CategoryID is a word (Fortnitemares); 12.00 and later have the tag
+// ChallengeCategory.Event there, so theirs is the schedule's own DisplayName, which the extractor doesn't write (read in
+// 14.20's paks, CL-14354056). The client is sent the schedule's id alone and shows its own name.
+const eventScheduleNames = { season12_donut_schedule: "Deadpool Challenges" };
+const eventScheduleName = (id, category) => eventScheduleNames[id]
+  ?? (category && !category.startsWith("ChallengeCategory.") ? `${category} Challenges` : "Event Challenges");
 // Which parts of an event schedule are unlocked now and when each unlocks on the replay (null: no date, manual).
 export function eventPlan(scheduleId, now = new Date(), settingsValue = settingsProvider()) {
   const id = String(scheduleId).toLowerCase();
@@ -240,7 +254,7 @@ export function eventPlan(scheduleId, now = new Date(), settingsValue = settings
     const at = dated && settings.mode === "original" ? new Date(Date.parse(epoch) + entry.unlockValue * dayMs).toISOString() : null;
     return { part: index + 1, bundle: entry.bundle, unlocked, unlocksAt: at, days: dated ? entry.unlockValue : 0 };
   });
-  return { schedule: id, eventName: schedule.eventName, category: schedule.category ?? null, ...settings, parts };
+  return { schedule: id, eventName: schedule.eventName, category: schedule.category ?? null, name: eventScheduleName(id, schedule.category), ...settings, parts };
 }
 // Season 12's own event (events/season12.js: EventFlag.Season12, 12.21's EventFlag.LobbySeason12), the CalendarEventTag of
 // Season12_Donut_Schedule (Deadpool) and BundleSchedule_Styles_Paperdoll (Maya), runs on the season's clock: the client counts

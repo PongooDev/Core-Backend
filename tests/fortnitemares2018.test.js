@@ -199,6 +199,17 @@ test("#345: the admin panel lists Season 6's Fortnitemares Challenges and sets t
     assert.equal((await post(backend.port, "/admin/api/battlepass/event-challenges", undefined, { season: 6, schedule: "schedule_fortnitemares", mode: "manual", manualParts: 9 })).status, 400);
     assert.equal((await post(backend.port, "/admin/api/battlepass/event-challenges", undefined, { season: 6, schedule: "season6_free_schedule", mode: "manual" })).status, 400);
     assert.equal((await post(backend.port, "/admin/api/battlepass/event-challenges", undefined, { season: 5, schedule: "schedule_fortnitemares", allUnlocked: true })).status, 400);
+    // Every season's plans have a name to show, not a tag or an id.
+    const names = {};
+    for (let season = 2; season <= 14; season++) {
+      const { eventChallenges = [] } = (await get(backend.port, `/admin/api/battlepass/overview?season=${season}`)).body;
+      if (eventChallenges.length) names[season] = eventChallenges.map(({ name }) => name);
+    }
+    assert.deepEqual(names, { 6: ["Fortnitemares Challenges"], 7: ["Fortnitemares Challenges"], 12: ["Deadpool Challenges"] },
+      "13.00 and later still have Deadpool's schedule, which nothing gives there");
+    const deadpool = (season) => post(backend.port, "/admin/api/battlepass/event-challenges", undefined, { season, schedule: "season12_donut_schedule", mode: "manual", manualParts: 2 });
+    assert.equal((await deadpool(12)).body.eventChallenges[0].manualParts, 2);
+    assert.equal((await deadpool(14)).status, 400);
     // Season 5 has none to list.
     assert.equal((await get(backend.port, "/admin/api/battlepass/overview?season=5")).body.eventChallenges, undefined);
   } finally {
