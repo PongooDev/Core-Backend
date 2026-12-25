@@ -7,8 +7,9 @@ import http from "node:http";
 import path from "node:path";
 import zlib from "node:zlib";
 import { isLocalTarget } from "../src/network.js";
+import { recentLogs } from "../src/log.js";
 import { lookupOf, publicLookup } from "../src/proxy.js";
-import { creativeVideoShow, creativeVideosValue } from "../src/services/content/creativevideos.js";
+import { creativeVideoShow, creativeVideosProblem, creativeVideosValue } from "../src/services/content/creativevideos.js";
 import { imageHostOf, imageHosts } from "../src/services/content/imagehosts.js";
 import { get, post, startBackend } from "./helpers.js";
 
@@ -40,7 +41,11 @@ test("the list takes up to 50 different ids of letters and digits, each with a f
     // Party Royale's stage, the radio's stations: theirs to set.
     [{ id: "fTpbbVJbTHfGrFnH", video: address }], [{ id: "DGeVaWdcXtfpbAaP", video: address }], [{ id: "GEviYjIhzVVzJufW", video: address }]]) {
     assert.equal(creativeVideosValue(bad), undefined, JSON.stringify(bad)?.slice(0, 80));
+    assert.ok(creativeVideosProblem(bad), JSON.stringify(bad)?.slice(0, 80));
   }
+  assert.equal(creativeVideosProblem([{ id, video: address }, { id: "second", video: "own.mp4" }]), null);
+  assert.match(creativeVideosProblem([{ id, video: address }, { id: "my video", video: address }]), /^The ID "my video" can't be used/);
+  assert.match(creativeVideosProblem([{ id, video: "https://video.example/watch?v=1" }]), new RegExp(`^${id}: the video must be`));
 });
 
 test("only a build whose TV has the option is given a video, and only the exact id", () => {
@@ -121,6 +126,10 @@ test("the admin panel's list answers a TV's Custom Video ID, and every other id 
     assert.deepEqual(video.body, goodVideo);
     assert.equal(readBlurl((await fetch(`${cdn}/second/master.blurl`)).body).playlists[0].url, address);
     assert.equal(asked.length, count, "Epic isn't asked for the host's own videos");
+    const lines = recentLogs(0, 2000).filter(({ category }) => category === "Video").map(({ message }) => message);
+    assert.ok(lines.includes(`${id} (14354056): not in the admin panel's lists, asked for at Epic`), "asked for before it was added");
+    assert.ok(lines.includes(`${id} (14354056): the host's own video`));
+    assert.ok(lines.includes("own.mp4: GET all of it"));
 
     // A file that is gone since doesn't keep the rest from being saved; a new entry with it is refused.
     fs.rmSync(file);

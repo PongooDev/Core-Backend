@@ -92,6 +92,9 @@ function tunnel(target, socket, head) {
   const separator = target.lastIndexOf(":");
   const host = target.slice(0, separator).replace(/^\[(.*)\]$/, "$1");
   const upstream = net.connect({ host, port: Number(target.slice(separator + 1)), lookup: lookupOf(host) });
+  // The sites of the admin's own pictures and videos: whether a game asked for one, and whether it was reached.
+  const own = !epicHosts.has(host.toLowerCase().replace(/\.$/, ""));
+  if (own) log("Proxy", `A game connects to ${target}`);
   upstream.setTimeout(30_000, () => upstream.destroy());
   upstream.once("connect", () => {
     upstream.setTimeout(0);
@@ -100,7 +103,8 @@ function tunnel(target, socket, head) {
     upstream.pipe(socket);
     socket.pipe(upstream);
   });
-  upstream.on("error", () => {
+  upstream.on("error", (error) => {
+    if (own) log("Proxy", `${target}: ${error.code ?? error.message}`);
     if (!socket.destroyed && socket.bytesWritten === 0) socket.end("HTTP/1.1 502 Bad Gateway\r\nContent-Length: 0\r\n\r\n");
     else socket.destroy();
   });
@@ -166,12 +170,16 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     const own = partyRoyale?.file(file);
     if (own === null) return res.status(404).end();
     if (own) {
+      log("Video", `${own.name}: ${req.method} ${req.headers.range ?? "all of it"}`);
       return res.sendFile(own.name, { root: own.root, headers: { "Content-Type": "video/mp4" } }, (error) => {
         if (error && !res.headersSent) res.status(404).end();
       });
     }
     if (/\.blurl$/i.test(file)) {
       const show = partyRoyale?.show(file.split("/")[1], builds, hostname);
+      // These answers never reach the request log (app.js), and a player whose screen stays black has no other sign of them.
+      const answer = show?.blurl ? "the host's own video" : show ? `the programme ${show.programme}` : "not in the admin panel's lists, asked for at Epic";
+      log("Video", `${file.split("/")[1]} (${builds.join(", ") || "unknown build"}): ${answer}`);
       if (show?.blurl) {
         res.type("application/octet-stream");
         return res.send(packBlurl(JSON.stringify(show.blurl)));

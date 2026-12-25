@@ -51,7 +51,7 @@ import {
 } from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
-import { creativeVideosValue, maxCreativeVideos } from "../services/content/creativevideos.js";
+import { creativeVideosProblem, creativeVideosValue } from "../services/content/creativevideos.js";
 import { checkPartyRoyaleVideo, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
 import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
@@ -1620,7 +1620,7 @@ export function adminRoutes(context) {
     if (req.body?.creativeVideos !== undefined) {
       const videos = creativeVideosValue(req.body.creativeVideos);
       if (!videos) {
-        return invalid(res, `Up to ${maxCreativeVideos} videos, each with an ID of its own (1 to 16 letters and digits, not one of Party Royale's or the car radio's) and a file of the videos folder or an http:// or https:// address on the internet that ends in .mp4 or .m3u8 (small letters)`);
+        return invalid(res, creativeVideosProblem(req.body.creativeVideos));
       }
       // One whose file is gone since doesn't keep the others from being saved.
       const known = new Set((settings.get().creativeVideos ?? []).map(({ id, video }) => `${id} ${video}`));

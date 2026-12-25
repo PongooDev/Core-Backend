@@ -27,6 +27,23 @@ export function creativeVideosValue(value) {
   return new Set(videos.map(({ id }) => id)).size === videos.length ? videos : undefined;
 }
 
+// Why creativeVideosValue refuses a list, for the admin panel: the first entry that is wrong and what is wrong with it.
+export function creativeVideosProblem(value) {
+  if (!Array.isArray(value) || value.length > maxCreativeVideos) return `Creative's TV takes up to ${maxCreativeVideos} videos`;
+  const ids = new Set();
+  for (const entry of value) {
+    const id = typeof entry?.id === "string" ? entry.id.slice(0, 40) : "";
+    if (!isVideoId(entry?.id)) return `The ID "${id}" can't be used: an ID is 1 to 16 letters and digits, without spaces or other characters`;
+    if (isTaken(id)) return `The ID "${id}" belongs to Party Royale's screens or the car radio: pick another one`;
+    if (ids.has(id)) return `The ID "${id}" is there twice`;
+    ids.add(id);
+    if (!partyRoyaleVideoValue(entry.video)) {
+      return `${id}: the video must be a file of the videos folder, or an http:// or https:// address on the internet that ends in .mp4 or .m3u8 (small letters). The page of a video site is no video file`;
+    }
+  }
+  return null;
+}
+
 // { blurl } for an id of the list on a build with the option, or null. No partysync: the device's own clock
 // (CreativeStreamingManagerComponent Get Seek Time) brings every player to the same moment.
 export function creativeVideoShow(vuid, changelists, settings = {}, hostname = "") {
