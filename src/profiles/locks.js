@@ -53,3 +53,20 @@ export function lockTimeout(header) {
   const match = /(?:^|;)\s*timeout=(\d+)/.exec(header ?? "");
   return match ? Number(match[1]) : undefined;
 }
+
+// The world profiles a LockProfiles has to bring along: those its X-EpicGames-ProfileRevisions header
+// ([{"profileId":"outpost0","clientCommandRevision":-1}, ...]) says the server has nothing of yet. A server that registers a player
+// it holds no lock for sends the lock instead of querying the backpack and the outpost (UFortRegisteredPlayerInfo::SynchronizeProfile,
+// 14.10 0x2646010), so it has them from the lock's answer alone. Without the outpost, UFortMcpProfileWorld::ConstructBatchUpdate
+// (0x2C22A70) refuses the player's first save, which the server then waits on for good: nothing of the mission was saved, and the
+// finished zone never went back to the lobby map.
+export function unreadWorldProfiles(header) {
+  let revisions;
+  try {
+    revisions = JSON.parse(header ?? "[]");
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(revisions)) return [];
+  return revisions.filter((entry) => entry?.clientCommandRevision === -1 && entry.profileId === "outpost0").map(({ profileId }) => profileId);
+}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { recentLogs } from "../src/log.js";
-import { dedicatedServerToken, post, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 
 const serverCommand = (accountId, name, profileId = "theater0") =>
   `/fortnite/api/game/v2/profile/${accountId}/dedicated_server/${name}?profileId=${profileId}&rvn=-1`;
@@ -36,6 +36,30 @@ test("a locked world profile's responses carry lockExpiration until the server u
     const unlocked = await post(backend.port, serverCommand(accountId, "UnlockProfiles"), server, {});
     assert.equal(unlocked.body.lockExpiration, undefined);
     assert.equal((await post(backend.port, serverCommand(accountId, "QueryProfile"), server, {})).body.lockExpiration, undefined);
+  } finally {
+    backend.close();
+  }
+});
+
+test("the lock's answer brings the outpost whole to a server that has nothing of it yet", async () => {
+  const backend = await startBackend();
+  try {
+    const { accountId } = await userLogin(backend.port, "FirstZone");
+    const server = await dedicatedServerToken(backend.port);
+    const lock = async (revisions) => (await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: serverCommand(accountId, "LockProfiles", "theater2"),
+      headers: { Authorization: `bearer ${server}`, "Content-Type": "application/json", ...(revisions ? { "X-EpicGames-ProfileRevisions": revisions } : {}) } }, "{}")).body;
+    const revisions = (outpost) => JSON.stringify([{ profileId: "theater2", clientCommandRevision: -1 }, { profileId: "outpost0", clientCommandRevision: outpost },
+      { profileId: "athena", clientCommandRevision: -1 }]);
+
+    const first = await lock(revisions(-1));
+    assert.deepEqual(first.multiUpdate.map(({ profileId }) => profileId), ["outpost0"], "the locked profiles alone, not athena");
+    assert.equal(first.multiUpdate[0].profileChanges[0].changeType, "fullProfileUpdate");
+    assert.ok(Date.parse(first.multiUpdate[0].lockExpiration) > Date.now());
+    assert.equal(first.profileId, "theater2");
+
+    assert.equal((await lock(revisions(3))).multiUpdate, undefined, "a server that has the outpost isn't sent it again");
+    assert.equal((await lock()).multiUpdate, undefined);
+    assert.equal((await lock("not json")).multiUpdate, undefined);
   } finally {
     backend.close();
   }

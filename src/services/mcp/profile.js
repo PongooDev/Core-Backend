@@ -11,7 +11,7 @@ import { isRepeat } from "../../profiles/matchreports.js";
 import { isKnownProfile } from "../../profiles/ids.js";
 import { settleCreativePlots } from "../../profiles/creative.js";
 import { matchBuildOf } from "../../matchmaking/sessions.js";
-import { lockTimeout } from "../../profiles/locks.js";
+import { lockTimeout, unreadWorldProfiles } from "../../profiles/locks.js";
 import { settleCloudSaves } from "../../profiles/outposts.js";
 import { removeIslandFiles } from "../dss/dss.js";
 import { openSession, storedProfileId } from "../../profiles/session.js";
@@ -184,8 +184,11 @@ function runCommand(commands, context, {
     if (deliverScores) notifications.unshift(...(context.heldScores?.take(req.params.accountId) ?? []));
 
     const whole = companions(profileId);
+    // The lock is how the gameserver reads them, so one the account hasn't got yet is made, as a query would.
+    const locked = locks && req.params.command === "LockProfiles" ? unreadWorldProfiles(req.get("x-epicgames-profilerevisions")) : [];
+    for (const id of locked) session.profile(id);
     const caughtUp = catchUp ? mtxCatchUp(catchUp, session, profileId, context.stomp) : [];
-    const result = session.response(profileId, Number(req.query.rvn ?? -1), notifications, [...whole, ...caughtUp], behind);
+    const result = session.response(profileId, Number(req.query.rvn ?? -1), notifications, [...whole, ...caughtUp, ...locked], behind);
     if (catchUp) noteMtxSent(catchUp, req.params.accountId, result);
     const companionUpdates = (result.multiUpdate ?? []).filter((update) => whole.includes(update.profileId));
     for (const update of companionUpdates) withoutQuests(update);
