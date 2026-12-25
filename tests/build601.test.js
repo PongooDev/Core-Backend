@@ -29,7 +29,7 @@ import { createSettingsStore } from "../src/settings/store.js";
 import { eventStoreEnds, eventStoreOffers, eventStorefront, weeklyStorefront } from "../src/store/eventstore.js";
 import { bundledBackBlings, itemShopOffers, seasonEnd } from "../src/store/itemshop.js";
 import { worldInfo } from "../src/world/theaters.js";
-import { post, send, startBackend, userLogin } from "./helpers.js";
+import { atMoment, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 6.01 (Update v6.01, 3 October 2018, Season 6): CL-4424678 ("6.01", the owner's build, on its own data,
 // gamedata/4424678) and CL-4417689 ("6.01.0", the earlier one, whose paks Core has no copy of, on CL-4424678's). It keeps
@@ -215,7 +215,7 @@ test("6.01 keeps the floating island: the same sixteen flags by Season 6's dates
     () => assert.deepEqual(inBuild(v601, () => islandStates(at("2018-10-03T12:00:00Z")))[0]?.events ?? [], [], "off by its switch"));
 });
 
-test("the admin panel's island stop reaches a 6.01 client's calendar, on both changelists", async () => {
+test("the admin panel's island stop reaches a 6.01 client's calendar, on both changelists", () => atMoment("2026-03-10T12:00:00Z", async () => {
   const backend = await startBackend();
   try {
     const { token } = await userLogin(backend.port, "Island601");
@@ -229,7 +229,7 @@ test("the admin panel's island stop reaches a 6.01 client's calendar, on both ch
   } finally {
     await backend.close();
   }
-});
+}));
 
 test("6.01's modes: 6.00's lobby (50v50 and Playground on, Soaring 50's by its switch) and Disco Domination by its switch", () => {
   const defaults = createSettingsStore(null).get();

@@ -36,7 +36,7 @@ import { eliminationsStat, eventWindowHistory, hasShowdown, historiesOf, maxElim
 import { createTournamentStore, matchPoints, rulesets, tournamentPlaylists } from "../src/tournaments/store.js";
 import os from "node:os";
 import path from "node:path";
-import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
+import { atMoment, dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 6.10 (Update v6.10, 16 October 2018, Season 6): CL-4480234 ("6.10", the owner's build, on its own data,
 // gamedata/4480234), CL-4476098 ("6.10.1") and CL-4464155 ("6.10.0"), the two earlier ones, whose paks Core has no copy
@@ -236,7 +236,7 @@ test("6.10 keeps the floating island and has its last stop: back over Loot Lake 
     () => assert.deepEqual(inBuild(v610, () => islandStates(at("2018-10-22T12:00:00Z")))[0]?.events ?? [], [], "off by its switch"));
 });
 
-test("the admin panel's island stop reaches a 6.10 client's calendar on every changelist: home is _Rune8 there, _Rune0 on 6.02", async () => {
+test("the admin panel's island stop reaches a 6.10 client's calendar on every changelist: home is _Rune8 there, _Rune0 on 6.02", () => atMoment("2026-03-10T12:00:00Z", async () => {
   const backend = await startBackend();
   try {
     const { token } = await userLogin(backend.port, "Island610");
@@ -252,7 +252,7 @@ test("the admin panel's island stop reaches a 6.10 client's calendar on every ch
   } finally {
     await backend.close();
   }
-});
+}));
 
 test("6.10's modes: 6.02's lobby with 50v50 a default playlist, two more Disco Dominations, Blitz! v2 and the glider redeploy defaults by their switches, Steady Storm gone", () => {
   const defaults = createSettingsStore(null).get();

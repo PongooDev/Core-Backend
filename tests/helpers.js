@@ -3,6 +3,7 @@ import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
 import path from "node:path";
+import { mock } from "node:test";
 import tls from "node:tls";
 import { createServer } from "../src/server.js";
 
@@ -47,6 +48,17 @@ export async function startBackend(config = {}) {
       fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     }
   };
+}
+
+// Runs a test with the clock standing at a moment (Date only: timers run on). A season's replay starts on the day the backend first serves
+// it, so a test of its first day fails when midnight UTC passes while it runs.
+export async function atMoment(iso, run) {
+  mock.timers.enable({ apis: ["Date"], now: new Date(iso) });
+  try {
+    return await run();
+  } finally {
+    mock.timers.reset();
+  }
 }
 
 // A request the backend never answers fails with its name after this, instead of holding the whole run. Generous: the backend runs in the
