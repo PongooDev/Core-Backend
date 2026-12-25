@@ -425,9 +425,15 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   // battlePassGiftOffers), which give 10.00 to 11.00's tab its Gift button, the way an owner gifts.
   const ownsPass = athena?.stats.attributes.book_purchased === true;
   const giftOffers = battlePassGiftOffers();
-  const passOffers = [...battlePassOffers()
-    .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer))),
-  ...giftOffers.filter(({ seasonGift }) => seasonGift)];
+  // The gift offer goes in before the Battle Bundle (Core-Backend #590). The later builds' Battle Pass screens
+  // (UBattlePassScreen::ParseStoreCatalog, 12.00 0xFFFF8008936D2B50, 14.00 0xFFFF80099EB20170; UBattlePassPurchaseScreen's,
+  // 14.00 0xFFFF80099EB1FB20) read the storefront by sortPriority, highest first, and keep each offer that is neither the
+  // season's pass nor its level offer as the bundle, the gift offer too, so the last one wins. Behind the bundle the gift
+  // offer took the second button ("Buy {0}" with the offer's title, "Battle Pass"), and its purchase is refused.
+  const passOffers = battlePassOffers()
+    .filter((offer) => offer.battlePass === "tier" || !ownsPass || (offer.battlePass === "pass" && offerGiftingOn(offer)));
+  const afterPass = passOffers.findIndex(({ battlePass }) => battlePass !== "pass");
+  passOffers.splice(afterPass < 0 ? passOffers.length : afterPass, 0, ...giftOffers.filter(({ seasonGift }) => seasonGift));
   const battlePass = [
     ...(passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => offerJson(offer, -index)) }] : []),
     ...giftOffers.filter(({ seasonGift }) => !seasonGift).map((offer) => ({ name: offer.storefront, catalogEntries: [offerJson(offer, 0)] }))
