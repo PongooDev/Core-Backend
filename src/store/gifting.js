@@ -31,7 +31,8 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 //   MFANotEnabled without its mfa_enabled (Core's accounts always have it: profiles/defaults.js), then compares the
 //   receivers' count times the price with the V-Bucks held (0x1164270).
 // - The gift limit: the screen's "{0} daily gifts remaining" counts common_core's gift_history.gifts whose date is in the
-//   last 24 hours against GiftLimitAmount (0x11B1C00, FGiftHistory).
+//   last 24 hours against GiftLimitAmount (0x11B1C00, FGiftHistory). 14.20 (CL-14354056, image base 0xFFFF80092AE50000) does
+//   the same (0xFFFF80092D7682D0, UFortRuntimeOptions +0x2F0); no value of it means "no limit", 0 is no gifts.
 // - The request: GiftCatalogEntry (0x984F00) with FCatalogPurchaseInfoGift {offerId, currency, currencySubType,
 //   expectedTotalPrice, gameContext, receiverAccountIds, giftWrapTemplateId, personalMessage}.
 // - The answer (OnGiftComplete, 0x982BC0): a profile update is success, "All gifts were delivered successfully."
@@ -53,7 +54,7 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 // The backend's rules, as Epic's service had them: the receivers are the sender's friends of DaysOfFriendshipBeforeCanGift
 // days (the admin panel's, 2 by default, Epic's), not the sender (but by giftingYourself, below); who turned gifts off (SetReceiveGiftsEnabled) or owns
 // what the offer gives is turned down; the sender's gifts in 24 hours stay within GiftLimitAmount, 3, and 5 from 11.30
-// (Update v11.30, 12 December 2019, raised the daily limit from 3 to 5). The item shop's
+// (Update v11.30, 12 December 2019, raised the daily limit from 3 to 5), or within the admin panel's own (giftingDailyLimit). The item shop's
 // cosmetics are giftable, as at Epic's launch (not the Season Shop or the llamas), and the Battle Pass by its own switch
 // (below). A refusal charges nothing and gives nothing.
 //
@@ -84,7 +85,18 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 // have it.
 export const giftingBuild = 4573279;
 const fiveGiftsBuild = 10708866;
-export const giftLimitOf = (build = currentBuild()) => (Number(build) >= fiveGiftsBuild ? 5 : 3);
+// The gifts a player can send in 24 hours (Core-Backend #594): "epic", Epic's 3 or 5; a number; or "none", for which the
+// client is told a number nobody reaches.
+export const defaultGiftingDailyLimit = "epic";
+export const maxGiftingDailyLimit = 1000;
+const noGiftLimit = 9999;
+export const giftingDailyLimitValue = (value) => (["epic", "none"].includes(value)
+  || (Number.isInteger(value) && value >= 1 && value <= maxGiftingDailyLimit) ? value : undefined);
+export function giftLimitOf(build = currentBuild(), settingsValue = settingsProvider()) {
+  const limit = giftingDailyLimitValue(settingsValue?.giftingDailyLimit) ?? defaultGiftingDailyLimit;
+  if (limit === "none") return noGiftLimit;
+  return limit === "epic" ? (Number(build) >= fiveGiftsBuild ? 5 : 3) : limit;
+}
 export const defaultGiftingFriendDays = 2;
 export const maxGiftingFriendDays = 30;
 export const defaultGiftBox = "GiftBox:GB_Default";
@@ -286,7 +298,7 @@ export function giftInfoOf(offer, build = currentBuild(), settingsValue = settin
 export function giftingRuntimeOptions(build, settingsValue = settingsProvider(), now = new Date()) {
   if (!hasGifting(build)) return [];
   if (!giftingOn(build, settingsValue, now)) return ["bDisableGifting=true"];
-  return ["bDisableGifting=false", `bCanGiftYourself=${giftingYourselfOn(settingsValue)}`, `GiftLimitAmount=${giftLimitOf(build)}`,
+  return ["bDisableGifting=false", `bCanGiftYourself=${giftingYourselfOn(settingsValue)}`, `GiftLimitAmount=${giftLimitOf(build, settingsValue)}`,
     `DaysOfFriendshipBeforeCanGift=${giftingFriendDays(settingsValue)}`];
 }
 
@@ -399,10 +411,10 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
   if (!receivers.length) throw new McpError("errors.com.epicgames.common.invalid_parameter", "A gift needs a receiver");
   const tracker = session.profile(giftBoxProfile);
   const sent = giftsInLastDay(tracker, now);
-  const limit = giftLimitOf();
+  const limit = giftLimitOf(currentBuild(), settingsValue);
   if (sent + receivers.length > limit) {
     throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed",
-      `You can send ${limit} gifts in 24 hours and have sent ${sent}`);
+      `You can send ${limit} gift${limit === 1 ? "" : "s"} in 24 hours and have sent ${sent}`);
   }
   const total = giftPriceOf(offer) * receivers.length;
   if (Number.isInteger(expectedTotalPrice) && !giftQuotesOf(offer, receivers.length, (templateId) => ownsCosmetic(session, templateId)).has(expectedTotalPrice)) {

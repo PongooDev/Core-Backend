@@ -51,6 +51,16 @@ test("giftInfo and the hotfix: 6.31 and later only, on by default, off with the 
   assert.equal(store.get().giftingFriendDays, 0);
 });
 
+test("the gifts a day (#594): Epic's by default, the host's own number, or no limit, told to the client", () => {
+  const line = (build, giftingDailyLimit) => giftingRuntimeOptions(build, { giftingDailyLimit }).find((option) => option.startsWith("GiftLimitAmount="));
+  assert.deepEqual([line(v631, "epic"), line("14354056", undefined), line("14354056", 0)], ["GiftLimitAmount=3", "GiftLimitAmount=5", "GiftLimitAmount=5"]);
+  for (const build of [v631, "14354056"]) assert.deepEqual([line(build, 12), line(build, "none")], ["GiftLimitAmount=12", "GiftLimitAmount=9999"]);
+  const store = createSettingsStore(null);
+  const set = (giftingDailyLimit) => store.update({ giftingDailyLimit }) && store.get().giftingDailyLimit;
+  assert.equal(store.get().giftingDailyLimit, "epic");
+  assert.deepEqual([12, 0, 1001, 1.5, "7", null, "none", "epic"].map(set), [12, 12, 12, 12, 12, 12, "none", "epic"]);
+});
+
 // A sender, receivers and friendships, in one build.
 function world(fn, build = v631) {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-gifting-"));
@@ -653,4 +663,17 @@ test("the daily limit: 3 gifts to 11.21, 5 from 11.30, in the hotfix and the gif
       assert.equal(vbucks("sender"), paid, "a refused gift charges nothing");
     }, build);
   }
+  // The host's own (#594).
+  world(({ sessionFor, befriend, gift, setSettings }) => {
+    const offer = shopOffer();
+    grant(sessionFor("sender"), "Currency:MtxPurchased", 50000);
+    const receivers = Array.from({ length: 9 }, (_, index) => `friend${index}`);
+    for (const receiver of receivers) befriend("sender", receiver);
+    setSettings({ giftingDailyLimit: 1 });
+    gift({ offerId: offer.offerId, receiverAccountIds: [receivers[0]] });
+    assert.match(refusal(() => gift({ offerId: offer.offerId, receiverAccountIds: [receivers[1]] })).message, /1 gift in 24 hours/);
+    setSettings({ giftingDailyLimit: "none" });
+    for (const receiver of receivers.slice(1)) gift({ offerId: offer.offerId, receiverAccountIds: [receiver] });
+    assert.equal(giftsInLastDay(sessionFor("sender").profile("profile0")), 9);
+  });
 });

@@ -9002,6 +9002,22 @@ Each starts active; quests the account already has are left as they are.`, {
         const res = await act(api("/admin/api/settings", { giftingFriendDays: days }), `Gifts need ${days} day${days === 1 ? "" : "s"} of friendship`);
         if (res) showShop();
       }, "ghost");
+      // The gifts a player can send in 24 hours (Core-Backend #594).
+      const ownGiftLimit = Number.isInteger(shop.giftingDailyLimit);
+      const saveGiftLimit = async (limit, message) => {
+        if (await act(api("/admin/api/settings", { giftingDailyLimit: limit }), message)) showShop();
+      };
+      const giftLimitInput = el("input", { class: "field num", type: "number", min: 1, max: 1000, value: ownGiftLimit ? shop.giftingDailyLimit : 10, "aria-label": "Gifts a day" });
+      const saveOwnGiftLimit = () => {
+        const limit = Number(giftLimitInput.value);
+        if (!Number.isInteger(limit) || limit < 1 || limit > 1000) return toast("Gifts a day is a whole number from 1 to 1000", true);
+        saveGiftLimit(limit, `Players can send ${limit} gift${limit === 1 ? "" : "s"} a day`);
+      };
+      const giftLimitSelect = el("select", { class: "field", "aria-label": "Gifts a player can send a day", onchange: (e) => (e.target.value === "own"
+        ? saveOwnGiftLimit()
+        : saveGiftLimit(e.target.value, e.target.value === "none" ? "No limit on gifts a day" : "Epic's gifts a day")) },
+        [["epic", "Epic's: 3, and 5 from 11.30"], ["own", "Your own number"], ["none", "No limit"]].map(([value, label]) =>
+          el("option", { value, text: label, selected: value === (ownGiftLimit ? "own" : shop.giftingDailyLimit) })));
       const giftingSection = el("section", { class: "panel" },
         el("div", { class: "panel-head", style: "margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:12px;" },
           el("h2", { text: "Gifting" }),
@@ -9009,9 +9025,14 @@ Each starts active; quests the account already has are left as they are.`, {
             const res = await act(api("/admin/api/settings", { gifting: checked }), checked ? "Item gifting is on" : "Item gifting is off");
             if (res) showShop();
           })),
-        el("p", { class: "note", style: "margin:0 0 10px;", text: "From 6.31, as Epic opened it then, an item shop cosmetic can be bought for friends: the Gift button sends it in a gift wrap with a message, the giver pays its V-Bucks, and the friend finds it in their locker after a gift screen. A player can send 3 gifts in 24 hours (5 from 11.30), only to friends of the days below, not to someone who turned gifts off or already owns the item. A change shows once the game restarts." }),
+        el("p", { class: "note", style: "margin:0 0 10px;", text: "From 6.31, as Epic opened it then, an item shop cosmetic can be bought for friends: the Gift button sends it in a gift wrap with a message, the giver pays its V-Bucks, and the friend finds it in their locker after a gift screen. A player can send only so many gifts in 24 hours, and only to friends of the days below, not to someone who turned gifts off or already owns the item. A change shows once the game restarts." }),
         el("label", { style: "display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted);" },
           el("span", { text: "Days of friendship before gifting" }), giftingDaysInput, saveGiftingDaysBtn),
+        el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; margin-top:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);" },
+          el("div", {},
+            el("div", { class: "font-semibold", text: "Gifts a player can send a day" }),
+            el("div", { class: "muted", text: "Counted over the last 24 hours. The game shows how many are left (with no limit, a very high number) and reads a change when the player logs in again." })),
+          el("div", { style: "display:flex; align-items:center; gap:8px;" }, giftLimitSelect, ownGiftLimit ? [giftLimitInput, btn("Save", saveOwnGiftLimit, "ghost")] : null)),
         // Gifts to yourself (Core-Backend #589, store/gifting.js), off by default.
         el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; margin-top:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);" },
           el("div", {},

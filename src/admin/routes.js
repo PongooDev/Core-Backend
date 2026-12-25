@@ -91,7 +91,7 @@ import { rewardItem } from "../friendcodes/rewards.js";
 import { communityVoteOutfitsValue, communityVoteStatus, defaultCommunityVoteMode, maxCommunityVoteOutfits, pickedOutfitsState } from "../store/communityvotes.js";
 import { creatorCodePattern, creatorList, creatorNames, maxCreators, payoutPercent, payoutPercentValue } from "../store/creators.js";
 import { extraPackBuilds, extraPacks } from "../store/currency.js";
-import { giftingFriendDays, giftingStateOf } from "../store/gifting.js";
+import { defaultGiftingDailyLimit, giftingDailyLimitValue, giftingFriendDays, giftingStateOf, maxGiftingDailyLimit } from "../store/gifting.js";
 import { showItemImages } from "../services/portal/images.js";
 import { defaultInGameRuleset, defaultRuleset, displayColorFields, displayTextFields, leaderboardOf, matchesInWindow, maxQualifierPlaces, maxWindows,
   rulesets, scoringOf, statusOf, tournamentPlaylists, windowsOf } from "../tournaments/store.js";
@@ -1626,6 +1626,9 @@ export function adminRoutes(context) {
       if (unknown) return invalid(res, `The shop can't sell ${unknown[0].slice(0, 80)}`);
       voteOutfits = voteOutfits.map(([id, price]) => [customShopItemId(id), price]);
     }
+    if (req.body?.giftingDailyLimit !== undefined && giftingDailyLimitValue(req.body.giftingDailyLimit) === undefined) {
+      return invalid(res, `giftingDailyLimit must be "epic", "none" or a whole number from 1 to ${maxGiftingDailyLimit}`);
+    }
     // Extra packs (#563): { offerId: true or false } of known packs, or null for none.
     const extra = req.body?.extraPacks;
     if (extra !== undefined && extra !== null) {
@@ -1662,6 +1665,7 @@ export function adminRoutes(context) {
       vivoxVoice: req.body?.vivoxVoice,
       gifting: req.body?.gifting,
       giftingFriendDays: req.body?.giftingFriendDays,
+      giftingDailyLimit: req.body?.giftingDailyLimit,
       giftingBattlePass: req.body?.giftingBattlePass,
       giftingYourself: req.body?.giftingYourself,
       storeCurrency: req.body?.storeCurrency,
@@ -1848,6 +1852,7 @@ export function adminRoutes(context) {
       // 6.31's item shop gifting (store/gifting.js), switched with /admin/api/settings.
       gifting: settings?.get?.()?.gifting !== false,
       giftingFriendDays: giftingFriendDays(settings?.get?.() ?? {}),
+      giftingDailyLimit: settings?.get?.()?.giftingDailyLimit ?? defaultGiftingDailyLimit,
       // Battle Pass gifting and Original dates (Core-Backend #386), and whether each kind is allowed now on the shown
       // season's builds (store/gifting.js).
       giftingBattlePass: settings?.get?.()?.giftingBattlePass === true,

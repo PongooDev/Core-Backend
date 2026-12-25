@@ -20,7 +20,7 @@ import { defaultStormDestruction, sanitizeStormDestruction } from "../events/sto
 import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, sanitizePublishAccounts, withLegacyNames } from "../store/creators.js";
 import { changeCommunityVoteOutfits, communityVoteModeValue, communityVoteOutfitsValue, defaultCommunityVoteMode, loadCommunityVoteOutfits } from "../store/communityvotes.js";
 import { storeCurrencyValue } from "../store/regionprices.js";
-import { defaultGiftingFriendDays, giftingFriendDaysValue } from "../store/gifting.js";
+import { defaultGiftingDailyLimit, defaultGiftingFriendDays, giftingDailyLimitValue, giftingFriendDaysValue } from "../store/gifting.js";
 import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
 import { regionPingServers } from "../matchmaking/qos.js";
 import { regionHostingIps, regionList, serverRegionCodes } from "../matchmaking/regions.js";
@@ -311,6 +311,8 @@ const defaults = {
   // have been the sender's friend, Epic's 2 by default.
   gifting: true,
   giftingFriendDays: defaultGiftingFriendDays,
+  // The gifts a player can send in 24 hours (Core-Backend #594): "epic" for Epic's own, a number, or "none" for no limit.
+  giftingDailyLimit: defaultGiftingDailyLimit,
   // Battle Pass gifting (Core-Backend #386), off by default: Epic opened it with Season X. Original dates: each kind only
   // on Epic's dates (store/gifting.js), off by default.
   giftingBattlePass: false,
@@ -1129,6 +1131,7 @@ export function createSettingsStore(dataDir) {
       settings.storeCurrency = storeCurrencyValue(loaded.storeCurrency) ?? "auto";
       settings.giftingOriginalDates = loaded.giftingOriginalDates === true;
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
+      settings.giftingDailyLimit = giftingDailyLimitValue(loaded.giftingDailyLimit) ?? defaultGiftingDailyLimit;
       settings.purchaseMode = loaded.purchaseMode === "code" ? "code" : "free";
       settings.communityVote = communityVoteModeValue(loaded.communityVote) ?? defaultCommunityVoteMode;
       settings.communityVoteOutfits = loadCommunityVoteOutfits(loaded.communityVoteOutfits);
@@ -1340,6 +1343,7 @@ export function createSettingsStore(dataDir) {
       if (storeCurrencyValue(partial.storeCurrency)) settings.storeCurrency = partial.storeCurrency;
       if (typeof partial.giftingOriginalDates === "boolean") settings.giftingOriginalDates = partial.giftingOriginalDates;
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);
+      settings.giftingDailyLimit = giftingDailyLimitValue(partial.giftingDailyLimit) ?? settings.giftingDailyLimit ?? defaultGiftingDailyLimit;
       if (partial.purchaseMode === "free" || partial.purchaseMode === "code") settings.purchaseMode = partial.purchaseMode;
       const voteOutfits = partial.communityVoteOutfits === undefined ? undefined : communityVoteOutfitsValue(partial.communityVoteOutfits);
       const voteSwitchedOn = partial.communityVote === "on" && settings.communityVote !== "on";
