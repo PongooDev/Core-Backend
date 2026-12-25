@@ -318,43 +318,15 @@ const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("items
   8: readHistory("itemshop-season8.json"), 9: readHistory("itemshop-season9.json"), 10: readHistory("itemshop-season10.json"),
   11: readHistory("itemshop-season11.json"), 12: readHistory("itemshop-season12.json"),
   13: readHistory("itemshop-season13.json") };
-// Chapter 2 Season 4's: its 97 days, 27 August to 1 December 2020 (events/datedflags.js season14FirstDay), so its replay stands on its own
-// days. 🟡 No list of its shop could be read, so its days sell Season 13's in their order. What 14.00 (CL-14211474) adds to the shop stands
-// first on the day it came: Silver Surfer (Fortnite Insider, 29 August: with the next shop), the Dread Fate and Dread Omen set (the shop of
-// 4 September, Pro Game Guides) and Say So (DBLTAP, 5 September). Silver Surfer's surfboard and pickaxe were 800
-// each (Hypebeast, Dexerto); the other prices are their type and rarity's usual ones.
-// 14.10 (CL-14312695) adds the Boundless set, on 11 September 2020 (the day of Fortnite's own post on it), and Last Forever, on the 19th. DBLTAP
-// names 1,800 V-Bucks for a Boundless outfit on 12 September 2020, a shop of February 2021 (Millenium) 1,800 each. 🟡 The pickaxe's, the back
-// blings' and the bundle's prices and contents are a sale's of 2024 (Sportskeeda), none of 2020 was found. 🟡 An outfit comes with the emoticon its own
-// sticker starts with (its DefaultSelectedItem).
-const season14Firsts = {
-  "2020-08-30": [["AthenaCharacter:cid_847_athena_commando_m_soy_2as3c", null, { tile: 21, backBling: "AthenaBackpack:bid_605_soy_y0dw7" }],
-    ["AthenaGlider:glider_id_238_soy_rwo5d", 800, { tile: 21 }], ["AthenaPickaxe:pickaxe_id_462_soy_4cw52", 800, { tile: 21 }],
-    ["AthenaItemWrap:wrap_275_soy_q9r5z", null, { tile: 21 }]],
-  "2020-09-04": [["AthenaCharacter:cid_848_athena_commando_f_darkninjapurple", null, { tile: 21, backBling: "AthenaBackpack:bid_602_darkninjapurple_female" }],
-    ["AthenaCharacter:cid_849_athena_commando_m_darkeaglepurple", null, { tile: 21, backBling: "AthenaBackpack:bid_603_darkeaglepurple_male" }],
-    ["AthenaPickaxe:pickaxe_id_451_darkeaglepurple", null, { tile: 21 }], ["AthenaPickaxe:pickaxe_id_452_darkninjapurple1h", null, { tile: 21 }]],
-  "2020-09-05": [["AthenaDance:eid_hotpink", null, { tile: 21 }]],
-  "2020-09-11": [["AthenaCharacter:cid_855_athena_commando_m_elastic", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_spider"] }],
-    ["AthenaCharacter:cid_856_athena_commando_m_elastic_b", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_dogandbones"] }],
-    ["AthenaCharacter:cid_857_athena_commando_m_elastic_c", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_molecule"] }],
-    ["AthenaCharacter:cid_858_athena_commando_m_elastic_d", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_ducky"] }],
-    ["AthenaCharacter:cid_859_athena_commando_m_elastic_e", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_fire"] }],
-    ["AthenaCharacter:cid_860_athena_commando_f_elastic", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_fly"] }],
-    ["AthenaCharacter:cid_861_athena_commando_f_elastic_b", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_greenskull"] }],
-    ["AthenaCharacter:cid_862_athena_commando_f_elastic_c", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_flask"] }],
-    ["AthenaCharacter:cid_863_athena_commando_f_elastic_d", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_ducky"] }],
-    ["AthenaCharacter:cid_864_athena_commando_f_elastic_e", 1800, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_disguise"] }],
-    ["AthenaPickaxe:pickaxe_id_463_elastic1h", 1400, { bundle: "herogear" }],
-    ["AthenaPickaxe:pickaxe_id_463_elastic1h", 1200, { tile: 21 }],
-    ["AthenaBackpack:bid_609_elasticcape", 400, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_water"] }],
-    ["AthenaBackpack:bid_610_elastichologram", 400, { tile: 21, with: ["AthenaDance:emoji_s14_elastic_cupcake"] }]],
-  "2020-09-19": [["AthenaDance:eid_twisteternity", 500, { tile: 21 }]]
-};
-const season14Days = Array.from({ length: 97 }, (_, index) => {
-  const day = seasonHistories[13].days[index % seasonHistories[13].days.length];
-  const date = new Date(Date.UTC(2020, 7, 27 + index)).toISOString().slice(0, 10);
-  return { ...day, date, featured: [...(season14Firsts[date] ?? []), ...day.featured] };
+// Chapter 2 Season 4's own 97 days, 27 August to 1 December 2020 (events/datedflags.js season14FirstDay): fnbr.co's page of each day
+// (tools/itemshop/raw/season14.json). What a build's data lacks isn't sold there: much of October's and November's shop came with 14.30 and
+// later. A day that leaves a build fewer than three featured offers, one panel of them (2 November on 14.10), or fewer than five daily ones, has the day of Season 13's in its place
+// in the order beside them ({fill}); 26 November's page lists no daily ones at all. The new items' prices are the pages'; 🟡 an older item's
+// is the one its earlier days had, or its rarity's usual one.
+const season14Days = readHistory("itemshop-season14.json").days.map((day, index) => {
+  const other = seasonHistories[13].days[index % seasonHistories[13].days.length];
+  // Their tiles are numbered after the day's own, so the two never share a panel.
+  return { ...day, fill: { featured: other.featured.map(([id, price, tile]) => [id, price, { ...tile, ...(tile?.tile ? { tile: tile.tile + 30 } : {}) }]), daily: other.daily } };
 });
 seasonHistories[14] = { days: season14Days, firstDay: Date.parse(`${season14Days[0].date}T00:00:00Z`) };
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
@@ -1022,7 +994,20 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_681_athena_commando_m_martialartist": "AthenaBackpack:bid_464_martialartist",
   "AthenaCharacter:cid_682_athena_commando_m_virtualshadow": "AthenaBackpack:bid_465_virtualshadow",
   "AthenaCharacter:cid_683_athena_commando_f_tigerfashion": "AthenaBackpack:bid_466_tigerfashion",
-  "AthenaCharacter:cid_684_athena_commando_f_dragonracer": "AthenaBackpack:bid_467_dragonracer"
+  "AthenaCharacter:cid_684_athena_commando_f_dragonracer": "AthenaBackpack:bid_467_dragonracer",
+  // Season 14's Silver Surfer, Dread Fate and Dread Omen, and the Shadow Strike Pack's three outfits, by their names and sets.
+  "AthenaCharacter:cid_847_athena_commando_m_soy_2as3c": "AthenaBackpack:bid_605_soy_y0dw7",
+  "AthenaCharacter:cid_848_athena_commando_f_darkninjapurple": "AthenaBackpack:bid_602_darkninjapurple_female",
+  "AthenaCharacter:cid_849_athena_commando_m_darkeaglepurple": "AthenaBackpack:bid_603_darkeaglepurple_male",
+  "AthenaCharacter:cid_827_athena_commando_m_multibotstealth": "AthenaBackpack:bid_591_multibotstealth",
+  "AthenaCharacter:cid_782_athena_commando_m_brightgunnereclipse": "AthenaBackpack:bid_544_brightgunnereclipse",
+  "AthenaCharacter:cid_679_athena_commando_m_modernmilitaryeclipse": "AthenaBackpack:bid_462_modernmilitaryeclipse",
+  // 14.20's (CL-14354056), by its names and sets: Blade's Sword of the Daywalker, Hyacinth's Steelfeather Shield, Morro's Vanquisher's Oath, Victoria
+  // Saint's Slayer's Saddlebag. Sagan's Trendsetter was sold on its own.
+  "AthenaCharacter:cid_868_athena_commando_m_backspin_3u6ca": "AthenaBackpack:bid_615_backspin_ka0k2",
+  "AthenaCharacter:cid_866_athena_commando_f_myth": "AthenaBackpack:bid_613_mythfemale",
+  "AthenaCharacter:cid_867_athena_commando_m_myth": "AthenaBackpack:bid_614_myth",
+  "AthenaCharacter:cid_869_athena_commando_f_cavalry": "AthenaBackpack:bid_616_cavalry"
 };
 
 // The back bling the list pages (28 January 2020 on) name right after an outfit ({backBling} in itemshop-season11/12.json,
@@ -1265,9 +1250,18 @@ export function itemShopOffers(now = new Date(), overrideConfig = null) {
   const sale = starSaleOffer(day.date);
   const hasSpecial = Number(currentBuild()) >= specialOffersBuild;
   const special = hasSpecial ? day.featured.filter(([, , tile]) => tile?.special) : [];
+  const featured = toOffers(day.featured.filter((entry) => !special.includes(entry)), true);
+  const daily = toOffers(day.daily);
+  if (day.fill) {
+    const shown = new Set([...featured, ...daily].map(({ offerId }) => offerId));
+    const unshown = (offers) => offers.filter(({ offerId }) => !shown.has(offerId));
+    const panels = new Set(featured.map(({ category, offerId }) => category ?? offerId));
+    if (featured.length < 3 || panels.size < 2) featured.push(...unshown(toOffers(day.fill.featured.filter(([, , tile]) => !tile?.special), true)));
+    if (daily.length < 5) daily.push(...unshown(toOffers(day.fill.daily)).slice(0, 6 - daily.length));
+  }
   return {
-    BRWeeklyStorefront: [...toOffers(day.featured.filter((entry) => !special.includes(entry)), true), ...(sale ? [sale] : [])],
-    BRDailyStorefront: toOffers(day.daily),
+    BRWeeklyStorefront: [...featured, ...(sale ? [sale] : [])],
+    BRDailyStorefront: daily,
     ...(special.length ? { [specialStorefront]: toOffers(special, true) } : {})
   };
 }

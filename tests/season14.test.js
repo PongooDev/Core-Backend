@@ -214,16 +214,19 @@ test("an outfit's Awakening Challenges give its built-in emote, an ItemAccessTok
   assert.deepEqual([v1400, v1340].map((build) => inBuild(build, () => isForeignTemplate(emote))), [false, true]);
 }));
 
-test("14.00's shop sells what came with it on the day it came, beside the replayed days", () => inBuild(v1400, () => {
+test("14.00's shop sells what came with it on the day it came", () => inBuild(v1400, () => {
   const config = { mode: "original", seasonStarts: { 14: "2020-08-27" } };
   const featured = (date) => itemShopOffers(new Date(`${date}T12:00:00Z`), config).BRWeeklyStorefront;
   const set = featured("2020-08-30");
   const surfer = set.find(({ templateId }) => templateId === "AthenaCharacter:cid_847_athena_commando_m_soy_2as3c");
   assert.deepEqual([surfer.title, surfer.itemGrants.map(({ templateId }) => templateId).includes("AthenaBackpack:bid_605_soy_y0dw7")], ["Silver Surfer", true]);
-  assert.deepEqual(set.slice(0, 3).map(({ price }) => price), [1500, 800, 800]);
-  assert.deepEqual(featured("2020-09-04").slice(0, 4).map(({ title }) => title), ["Dread Fate", "Dread Omen", "Dread Oracle Axe", "Dread Strikers"]);
-  assert.equal(featured("2020-09-05")[0].title, "Say So");
-  for (const date of ["2020-08-27", "2020-10-10", "2020-12-01"]) {
+  const priced = (offers, ...titles) => titles.map((title) => offers.find((offer) => offer.title === title)?.price);
+  assert.deepEqual(priced(set, "Silver Surfer", "Silver Surfer's Surfboard", "Silver Surfer Pickaxe", "Silver Surfer Bundle"), [1500, 800, 800, 2200]);
+  const dread = featured("2020-09-04");
+  assert.deepEqual(priced(dread, "Dread Fate", "Dread Omen", "Dread Oracle Axe"), [1800, 1500, 1200]);
+  assert.ok(dread.find(({ title }) => title === "Dread Fate").itemGrants.some(({ templateId }) => templateId === "AthenaPickaxe:pickaxe_id_452_darkninjapurple1h"));
+  assert.deepEqual(priced(itemShopOffers(new Date("2020-09-05T12:00:00Z"), config).BRDailyStorefront, "Say So"), [500]);
+  for (const date of ["2020-08-27", "2020-10-10", "2020-10-31"]) {
     assert.ok(featured(date).length > 0, date);
     assert.ok(!featured(date).some(({ title }) => ["Silver Surfer", "Dread Fate", "Say So"].includes(title)), date);
   }

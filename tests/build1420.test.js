@@ -25,6 +25,7 @@ import { challengeWeekCount, configureChallenges } from "../src/profiles/challen
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
+import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -195,6 +196,14 @@ test("14.20's later weeks and the birthday count what its paks say", () => inBui
   const quests = athenaChallengeBundles().questbundle_birthday2020_br.quests.map(({ quest }) => quest);
   assert.equal(quests.length, 4);
   assert.ok(athenaChallengeBundles().questbundle_s14_punchcard_fishcollection);
+}));
+
+test("14.20's shop has the BTS pack, Blade, Hyacinth and Morro, Sagan and Victoria Saint on their days", () => inBuild(v1420, () => {
+  const config = { mode: "original", seasonStarts: { 14: "2020-08-27" } };
+  const find = (date, title) => itemShopOffers(new Date(`${date}T12:00:00Z`), config).BRWeeklyStorefront.find((offer) => offer.title === title);
+  assert.deepEqual([find("2020-09-24", "BTS Dynamite Bundle"), find("2020-09-25", "Blade Bundle")].map(({ price, itemGrants }) => [price, itemGrants.length]), [[800, 2], [2300, 5]]);
+  assert.deepEqual([["2020-09-26", "Blade"], ["2020-09-27", "Hyacinth"], ["2020-09-27", "Morro"], ["2020-10-02", "Sagan"], ["2020-10-02", "Trendsetter"], ["2020-10-06", "Victoria Saint"]]
+    .map(([date, title]) => find(date, title)).map(({ price, itemGrants = [] }) => [price, itemGrants.length]), [[2000, 3], [1500, 2], [1800, 3], [800, 0], [200, 0], [1200, 2]]);
 }));
 
 test("14.20's secret Downfall quests: the billboards, the paperboy, the map and the five traps, not 14.10's gone stage", () => withPlayer("downfall1420", (session, profile) => {

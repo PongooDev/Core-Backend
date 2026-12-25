@@ -49,10 +49,12 @@ test("Epic's bundles are offered on the builds that have all of them, with their
   const from1300 = ["batmangear", "catwoman", "loserfruit"];
   const from1330 = ["fortniteclassics", "galaxypack", "scoopsandslices"];
   const from1410 = ["herogear"];
-  assert.deepEqual(keys("12905909"), Object.keys(epicBundles).filter((key) => ![...from1300, ...from1330, ...from1410].includes(key)).sort(), "12.41 has every one but the later builds'");
-  assert.deepEqual(keys("13649278"), Object.keys(epicBundles).filter((key) => ![...from1330, ...from1410].includes(key)).sort(), "13.00 has every one but 13.30's and 14.10's");
-  assert.deepEqual(keys("13884634"), Object.keys(epicBundles).filter((key) => !from1410.includes(key)).sort(), "13.30 has every one but 14.10's");
-  assert.deepEqual(keys("14312695"), Object.keys(epicBundles).sort(), "14.10 has every one");
+  const from1400 = ["shadowstrike", "silversurfer"];
+  const from1420 = ["blade", "btsdynamite"];
+  assert.deepEqual(keys("12905909"), Object.keys(epicBundles).filter((key) => ![...from1300, ...from1330, ...from1400, ...from1410, ...from1420].includes(key)).sort(), "12.41 has every one but the later builds'");
+  assert.deepEqual(keys("13649278"), Object.keys(epicBundles).filter((key) => ![...from1330, ...from1400, ...from1410, ...from1420].includes(key)).sort(), "13.00 has every one but the later builds'");
+  assert.deepEqual(keys("13884634"), Object.keys(epicBundles).filter((key) => ![...from1400, ...from1410, ...from1420].includes(key)).sort(), "13.30 has every one but the later builds'");
+  assert.deepEqual(keys("14312695"), Object.keys(epicBundles).filter((key) => !from1420.includes(key)).sort(), "14.10 has every one but 14.20's");
   const picker = inBuild("13884634", () => customShopBundles());
   assert.deepEqual(picker.map(({ firstBuild }) => firstBuild), picker.map(({ firstBuild }) => firstBuild).sort((a, b) => a - b), "oldest first");
   for (const [key, bundle] of Object.entries(epicBundles)) {

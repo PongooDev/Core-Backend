@@ -4,7 +4,7 @@ import fs from "node:fs";
 import net from "node:net";
 import { inBuild } from "../src/builds/context.js";
 import { battleRoyaleBuilds, versionOf } from "../src/builds/detect.js";
-import { athenaSeasonOf } from "../src/gamedata/athena.js";
+import { athenaCosmetics, athenaSeasonOf } from "../src/gamedata/athena.js";
 import { dataBuilds } from "../src/gamedata/read.js";
 import { hasSeasonHistory, itemShopOffers, seasonHistoryStart, seasonReplayDays } from "../src/store/itemshop.js";
 import { compare, daysOf, makeSeason, parseHtml, rawFile } from "../tools/itemshop/itemshop.mjs";
@@ -13,15 +13,13 @@ import { seasons } from "../tools/itemshop/rules.mjs";
 // The seasons' item shop histories (src/store/itemshop*.json) and the tool that makes them (tools/itemshop).
 const seasonOf = (build) => athenaSeasonOf(build)?.seasonNumber ?? 1;
 const supported = [...new Set(battleRoyaleBuilds.map(seasonOf))].sort((a, b) => a - b);
-// Season 14's days are Season 13's (store/itemshop.js): it has no list of its own.
-const recorded = supported.filter((season) => season !== 14);
 const historyOf = (season) => JSON.parse(fs.readFileSync(new URL(`../src/store/itemshop${season === 1 ? "" : `-season${season}`}.json`, import.meta.url), "utf8")).days;
 const rawOf = (season) => JSON.parse(fs.readFileSync(rawFile(season), "utf8"));
 
 test("every supported build's season has its shop history, every day of it", () => {
   for (const build of battleRoyaleBuilds) assert.ok(hasSeasonHistory(seasonOf(build)), `${versionOf(build)}: no history for Season ${seasonOf(build)} (tools/itemshop)`);
   assert.deepEqual([new Date(seasonHistoryStart(14)).toISOString().slice(0, 10), seasonReplayDays(14)], ["2020-08-27", 97]);
-  for (const season of recorded) {
+  for (const season of supported) {
     const dates = historyOf(season).map(({ date }) => date);
     assert.deepEqual(dates, daysOf(dates[0], dates.at(-1)), `Season ${season} has consecutive days`);
     if (seasons[season]) assert.deepEqual([dates[0], dates.at(-1)], [seasons[season].start, seasons[season].end], `Season ${season} is whole`);
@@ -30,7 +28,7 @@ test("every supported build's season has its shop history, every day of it", () 
 
 // Fails for a new build whose items weren't added: node tools/itemshop/itemshop.mjs make <season> <changelist>.
 test("the tool makes the seasons from 11 on from their raw lists and the newest build's data, as they are served", () => {
-  for (const season of recorded.filter((number) => number >= 11)) {
+  for (const season of supported.filter((number) => number >= 11)) {
     const newest = dataBuilds.filter((build) => seasonOf(build) === season).at(-1);
     const { days } = makeSeason(rawOf(season), newest);
     assert.deepEqual(days, historyOf(season), `Season ${season} on CL-${newest}`);
@@ -101,4 +99,24 @@ test("the shop asks no outside site", () => {
     const code = fs.readFileSync(file, "utf8").replaceAll(/^\s*\/\/.*$/gm, "");
     assert.doesNotMatch(code, /\bfetch\(|["'](node:)?(https?|http2|net|tls)["']|["'](undici|axios|got|node-fetch)["']|tools\/itemshop/, `${file.pathname.split("/").at(-1)} requests nothing`);
   }
+});
+
+test("Season 14's days are the shop's own, whole on every build, and sell nothing a build lacks", () => {
+  const config = { mode: "fnbr", seasonStarts: { 14: "2020-08-27" } };
+  for (const build of battleRoyaleBuilds.filter((cl) => seasonOf(cl) === 14)) {
+    const cosmetics = inBuild(build, () => athenaCosmetics());
+    for (const { date } of historyOf(14)) {
+      const { BRWeeklyStorefront: featured, BRDailyStorefront: daily } = inBuild(build, () => itemShopOffers(new Date(`${date}T12:00:00Z`), config));
+      const label = `${versionOf(build)}, ${date}`;
+      const panels = new Set(featured.map(({ category, offerId }) => category ?? offerId));
+      assert.ok(panels.size >= 2 && daily.length >= 5, `${label}: ${panels.size} featured panels, ${daily.length} daily`);
+      assert.equal(new Set(featured.map(({ offerId }) => offerId)).size, featured.length, `${label}: no offer twice`);
+      for (const offer of [...featured, ...daily]) {
+        for (const id of [offer.templateId, ...(offer.itemGrants ?? []).map(({ templateId }) => templateId)]) assert.ok(cosmetics[id], `${label}: ${id}`);
+      }
+    }
+  }
+  const shop = (date) => inBuild("14312695", () => itemShopOffers(new Date(`${date}T12:00:00Z`), config));
+  assert.ok(shop("2020-09-23").BRWeeklyStorefront.some(({ templateId, price }) => templateId === "AthenaCharacter:cid_300_athena_commando_f_angel" && price === 2000));
+  assert.deepEqual(shop("2020-10-01").BRDailyStorefront.length, 6);
 });

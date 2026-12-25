@@ -28,7 +28,30 @@ export const seasons = {
   12: { start: "2020-02-20", end: "2020-06-16" },
   // epicBundles: the pages' "Item Shop Bundle" tiles are sold (src/store/epicbundles.json). specialOffers: its builds' item shop has
   // a Special Offers section of its own (BRSpecialFeatured).
-  13: { start: "2020-06-17", end: "2020-08-26", epicBundles: true, specialOffers: true }
+  13: { start: "2020-06-17", end: "2020-08-26", epicBundles: true, specialOffers: true },
+  // pricesLast: its pages' prices aren't always the day's (Brite Bomber 1,800), so an earlier season's comes first.
+  // outfitsWith: what an offer gives besides its back bling, which the pages don't list. Blade's and Morro's pickaxes (their wiki pages: one
+  // price for both) and Captain America's (comesWith). 🟡 Dread Fate's Dread Strikers: on none of the pages, and she costs 300 more than Dread
+  // Omen, whose axe is. 🟡 The Boundless set's emoticons: the one each item's own sticker starts with (its DefaultSelectedItem).
+  14: { start: "2020-08-27", end: "2020-12-01", epicBundles: true, specialOffers: true, pricesLast: true,
+    outfitsWith: {
+      "AthenaCharacter:cid_868_athena_commando_m_backspin_3u6ca": ["AthenaPickaxe:pickaxe_id_465_backspinmale1h_r40e7"],
+      "AthenaCharacter:cid_867_athena_commando_m_myth": ["AthenaPickaxe:pickaxe_id_470_mythmale1h"],
+      "AthenaCharacter:cid_807_athena_commando_m_candyapple_b1u7x": ["AthenaPickaxe:pickaxe_id_420_candyapplesour_jxbza"],
+      "AthenaCharacter:cid_848_athena_commando_f_darkninjapurple": ["AthenaPickaxe:pickaxe_id_452_darkninjapurple1h"],
+      "AthenaCharacter:cid_855_athena_commando_m_elastic": ["AthenaDance:emoji_s14_elastic_spider"],
+      "AthenaCharacter:cid_856_athena_commando_m_elastic_b": ["AthenaDance:emoji_s14_elastic_dogandbones"],
+      "AthenaCharacter:cid_857_athena_commando_m_elastic_c": ["AthenaDance:emoji_s14_elastic_molecule"],
+      "AthenaCharacter:cid_858_athena_commando_m_elastic_d": ["AthenaDance:emoji_s14_elastic_ducky"],
+      "AthenaCharacter:cid_859_athena_commando_m_elastic_e": ["AthenaDance:emoji_s14_elastic_fire"],
+      "AthenaCharacter:cid_860_athena_commando_f_elastic": ["AthenaDance:emoji_s14_elastic_fly"],
+      "AthenaCharacter:cid_861_athena_commando_f_elastic_b": ["AthenaDance:emoji_s14_elastic_greenskull"],
+      "AthenaCharacter:cid_862_athena_commando_f_elastic_c": ["AthenaDance:emoji_s14_elastic_flask"],
+      "AthenaCharacter:cid_863_athena_commando_f_elastic_d": ["AthenaDance:emoji_s14_elastic_ducky"],
+      "AthenaCharacter:cid_864_athena_commando_f_elastic_e": ["AthenaDance:emoji_s14_elastic_disguise"],
+      "AthenaBackpack:bid_609_elasticcape": ["AthenaDance:emoji_s14_elastic_water"],
+      "AthenaBackpack:bid_610_elastichologram": ["AthenaDance:emoji_s14_elastic_cupcake"]
+    } }
 };
 
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page

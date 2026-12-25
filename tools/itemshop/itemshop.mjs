@@ -220,7 +220,7 @@ const bundleKey = (name) => String(name).trim().toLowerCase().replace(/ bundle$/
 const epicBundleNamed = ([name, type]) => (type === "Item Shop Bundle" ? Object.entries(epicBundles).find(([, { title }]) => bundleKey(title) === bundleKey(name)) : undefined);
 
 export function makeSeason(raw, build) {
-  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers } = seasons[raw.season];
+  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers, outfitsWith = {}, pricesLast } = seasons[raw.season];
   // Newest first: the build's own names, then the earlier ones' back through the season before. Only the season's builds'
   // cosmetics can be sold.
   const own = {};
@@ -291,7 +291,7 @@ export function makeSeason(raw, build) {
         // The one right after an outfit is that outfit's (Tek, then its Teknical Glow): the offer grants it too, unless an
         // earlier season sold it on its own (Verge's neighbour Sun Sprout, Signature Sniper's Banner Shield): then it isn't
         // the outfit's, and src/store/itemshop.js would give it with the outfit on every season (listedBackBlings).
-        if (shop.list && types[typeNamed(item)] === "AthenaBackpack" && !seasonPrice[id]) {
+        if (shop.list && types[typeNamed(item)] === "AthenaBackpack" && !seasonPrice[id] && !(cost > 0)) {
           const outfit = out.at(-1);
           if (id && !earlierPrice[id] && outfit?.[0].startsWith("AthenaCharacter:") && pushed === previous && previous[1] === "Outfit" && !outfit[2]?.backBling) outfit[2] = { ...outfit[2], backBling: id };
           previous = item;
@@ -313,9 +313,12 @@ export function makeSeason(raw, build) {
           if (bundlesIn.has(id)) continue;
           bundlesIn.add(id);
         }
-        const price = cost ?? seasonPrice[id] ?? earlierPrice[id] ?? prices[id] ?? defaultPriceFor(own[id]);
+        const price = pricesLast ? earlierPrice[id] ?? prices[id] ?? cost ?? seasonPrice[id] ?? defaultPriceFor(own[id])
+          : cost ?? seasonPrice[id] ?? earlierPrice[id] ?? prices[id] ?? defaultPriceFor(own[id]);
         seasonPrice[id] = price;
         const extra = isFeatured ? { ...(tile ? { tile } : {}), ...(banners[callout] ? { banner: banners[callout] } : {}), ...special } : {};
+        const along = (outfitsWith[id] ?? []).filter((itemId) => own[itemId]);
+        if (along.length) extra.with = along;
         out.push(Object.keys(extra).length ? [id, price, extra] : [id, price]);
         pushed = item;
       }

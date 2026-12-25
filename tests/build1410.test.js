@@ -126,12 +126,13 @@ test("14.10 adds eight punch cards and thirteen feats", () => {
 test("14.10's shop has the Boundless set from 11 September and Last Forever on the 19th", () => inBuild(v1410, () => {
   const config = { mode: "original", seasonStarts: { 14: "2020-08-27" } };
   const featured = (date) => itemShopOffers(new Date(`${date}T12:00:00Z`), config).BRWeeklyStorefront;
-  const set = featured("2020-09-11").slice(0, 14);
-  assert.deepEqual(set.map(({ price }) => price), [...Array(10).fill(1800), 1400, 1200, 400, 400]);
-  assert.deepEqual(set.slice(0, 2).map(({ title }) => title), ["Hunter", "Hypersonic"]);
-  assert.ok(set[0].itemGrants.some(({ templateId }) => templateId === "AthenaDance:emoji_s14_elastic_spider"));
-  assert.deepEqual([set[10].title, set[10].itemGrants.length], ["Hero Gear Bundle", 5]);
-  assert.deepEqual(featured("2020-09-19").slice(0, 1).map(({ title, price }) => [title, price]), [["Last Forever", 500]]);
+  const set = featured("2020-09-11");
+  const named = (title) => set.find((offer) => offer.title === title);
+  assert.equal(set.filter(({ templateId, price }) => /^AthenaCharacter:cid_8\d\d_.*_elastic/.test(templateId) && price === 1800).length, 10);
+  assert.ok(named("Hunter").itemGrants.some(({ templateId }) => templateId === "AthenaDance:emoji_s14_elastic_spider"));
+  assert.deepEqual([named("Hero Gear Bundle").price, named("Hero Gear Bundle").itemGrants.length], [1400, 5]);
+  const { BRDailyStorefront: daily } = itemShopOffers(new Date("2020-09-19T12:00:00Z"), config);
+  assert.equal(daily.find(({ title }) => title === "Last Forever").price, 500);
   assert.ok(!inBuild(v1400, () => featured("2020-09-11")).some(({ title }) => title === "Hunter"), "14.00 has no such items");
 }));
 
