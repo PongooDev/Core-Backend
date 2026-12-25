@@ -57,7 +57,7 @@ function keysOf(cert, patchOf, name, field) {
 
 // The Battle Royale quests every player is given on the builds that have them, with no schedule, bundle or season (profiles/athena.js
 // settleCreativePlaytime, settleDiscoverableQuests), so any account that later plays an older build still holds them.
-const everyPlayersQuest = /^(quest_br_creative_playtimetracker_|athenaquest_cb_(wood|stone)_|athenaquest_aa)[0-9]+$/;
+const everyPlayersQuest = /^(quest_br_creative_playtimetracker_|athenaquest_cb_(wood|stone)_|athenaquest_aa|athenaquest_df_(bb|ls))[0-9]+$/;
 
 // The template ids a build's data has: items, quests, skill tree nodes, banners and Battle Royale's cosmetics, lower-cased;
 // and the old ids its client redirects; not the cosmetics its data never persists (11.11's built-in emotes, profiles/athena.js). cert(name) is Cert's file, read once for every build. Yields

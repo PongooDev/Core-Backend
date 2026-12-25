@@ -196,3 +196,10 @@ test("14.20's later weeks and the birthday count what its paks say", () => inBui
   assert.equal(quests.length, 4);
   assert.ok(athenaChallengeBundles().questbundle_s14_punchcard_fishcollection);
 }));
+
+test("14.20's secret Downfall quests: the billboards, the paperboy, the map and the five traps, not 14.10's gone stage", () => withPlayer("downfall1420", (session, profile) => {
+  athenaQuestLogin(session);
+  assert.deepEqual(Object.values(profile.items).map(({ templateId }) => templateId.toLowerCase()).filter((id) => id.startsWith("quest:athenaquest_df_")).sort(),
+    ["quest:athenaquest_df_bb1", "quest:athenaquest_df_ls1", "quest:athenaquest_df_ls2", "quest:athenaquest_df_ls3"]);
+  assert.equal(getAthenaQuest("athenaquest_df_ls3").objectives.length, 5);
+}));

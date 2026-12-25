@@ -11,7 +11,7 @@ import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { configureEvents } from "../src/events/events.js";
 import { athenaChallengeBundles, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { challengeWeekCount, configureChallenges } from "../src/profiles/challenges.js";
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -140,4 +140,16 @@ test("the Corrupted Legends Pack sells on 14.10 from 22 September", () => {
   assert.deepEqual(extraPackBuilds(pack, [v1400, v1410]), [v1410]);
   assert.equal(pack.cosmetics.length, 6);
   assert.equal(new Date(pack.sold[0].from).toISOString().slice(0, 10), "2020-09-22");
+});
+
+test("14.10's secret Downfall quests, the billboards and the gnomes' stage, are every player's once; 14.00 has none", () => {
+  const secret = (profile) => Object.values(profile.items).filter(({ templateId }) => /^quest:athenaquest_df_/i.test(templateId));
+  withPlayer("downfall1410", (session, profile) => {
+    athenaQuestLogin(session);
+    athenaQuestLogin(session);
+    assert.deepEqual(secret(profile).map(({ templateId }) => templateId.toLowerCase()).sort(), ["quest:athenaquest_df_bb1", "quest:athenaquest_df_bb2"]);
+    advanceAthenaObjectives(session, [{ statName: "quest_df_bb2_obj01", count: 1 }]);
+    assert.deepEqual(secret(profile).map(({ attributes }) => attributes.quest_state).sort(), ["Active", "Claimed"]);
+  });
+  assert.equal(inBuild(v1400, () => getAthenaQuest("athenaquest_df_bb1")) ?? null, null);
 });

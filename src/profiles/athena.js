@@ -2365,11 +2365,15 @@ function settleAthenaEventQuests(session) {
 // AthenaQuest_InteractableCoconuts ("WIP") and AthenaQuest_AA_Attackers, whose objective names no tag, so any other challenge's event
 // would finish it.
 const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "athenaquest_cb_stone_2", "athenaquest_aa1", "athenaquest_aa2",
-  "athenaquest_aa3", "athenaquest_aa4"];
+  "athenaquest_aa3", "athenaquest_aa4",
+  // Season 14's Downfall: the billboards (The Event of the Year) from 14.10 (CL-14312695) on, the paperboy, the map and the five traps from 14.20 (CL-14354056).
+  "athenaquest_df_bb1", "athenaquest_df_ls1", "athenaquest_df_ls2", "athenaquest_df_ls3"];
+// The gnomes' stage (The GNOM Talk) stands on 14.10 alone (Apollo_3x3_DF_BB_Stage, AthenaQuestActor_DF_BB2_Stage); 14.20 keeps the quest without it.
+const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"] };
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");
   const held = new Set(Object.values(tracker.profile.items).map(questIdOf));
-  for (const questId of discoverableQuests) {
+  for (const questId of [...discoverableQuests, ...(discoverableQuestsOn[Number(currentBuild())] ?? [])]) {
     if (!held.has(questId) && grantAthenaQuest(tracker, questId)) log("Battle Royale", `${session.accountId} got the secret quest ${questId}`);
   }
 }
