@@ -2430,7 +2430,8 @@ export const ltms = [
     teams: "2 Teams × 12", description: "Two teams as Marvel heroes and villains, respawning (Playlist_Hightower_12, 14.10's)." },
   // 14.20's Marvel Takeover. The assets have two teams of up to MaxPlayers (16 and 24), so a full match is 8 v 8 and 12 v 12. 🟡 Epic's page of 16 October 2020
   // names both; it gives only the 12 v 12 a text, so that one is on Epic's dates.
-  { id: "marvelTakeover12", name: "Marvel Takeover (12 v 12)", playlistId: 891, playlistName: "Playlist_HighTower_Hydro_12v12", playlistTag: "Athena.Playlist.HydrogenHightower", eventFlag: null, builds: [build1420, build1420], seasons: [14],
+  // The 12 v 12's asset has Rags to Riches Duos' PlaylistId (sharesId), which 14.20 still has too. The 8 v 8's 898 is also Playlist_Uranium_P_B's (a copy of Payload), not served.
+  { id: "marvelTakeover12", name: "Marvel Takeover (12 v 12)", playlistId: 891, playlistName: "Playlist_HighTower_Hydro_12v12", playlistTag: "Athena.Playlist.HydrogenHightower", sharesId: true, eventFlag: null, builds: [build1420, build1420], seasons: [14],
     original: marvelTakeoverWindow, playlistTeams: { maxTeamCount: 2, maxTeamSize: 12, maxSquadSize: 4 },
     teams: "2 Teams × 12", description: "Two teams with Marvel powers capture and hold reactors while the storm moves, respawning (Playlist_HighTower_Hydro_12v12, 14.20's)." },
   { id: "marvelTakeover", name: "Marvel Takeover (8 v 8)", playlistId: 898, playlistName: "Playlist_HighTower_Hydro", playlistTag: "Athena.Playlist.HydrogenHightower", eventFlag: null, builds: [build1420, build1420], seasons: [14],
@@ -2515,7 +2516,7 @@ export const ownPlaylistTeams = (playlistId, build) => ltmTeamsOn(ltms.find((ltm
 // An LTM's own teams on a build: playlistTeams, or those its asset has from a later build on (playlistTeamsFrom). null for none.
 export const ltmTeamsOn = (ltm, build) =>
   (ltm?.playlistTeamsFrom && Number(build) >= ltm.playlistTeamsFrom.build ? ltm.playlistTeamsFrom.teams : ltm?.playlistTeams ?? null);
-// The LTM of a playlist whose id is another mode's too (sharesId: 14.10's Marvel Standoff is 280, as Team Rumble), by its PlaylistName; null for
+// The LTM of a playlist whose id is another mode's too (sharesId: 14.10's Marvel Standoff is 280, as Team Rumble, and 14.20's Marvel Takeover 12 v 12 891, as Rags to Riches Duos), by its PlaylistName; null for
 // every other playlist, whose id says enough.
 export const sharedIdLtmOf = (playlistName) => (playlistName
   ? ltms.find((ltm) => ltm.sharesId && ltm.playlistName.toLowerCase() === String(playlistName).toLowerCase()) ?? null : null);
@@ -2552,7 +2553,7 @@ export const resultRulesOf = (playlistId, build = currentBuild(), playlistName =
 // Overtime Challenges' play_driftboardltm_with_friend, contextTags Athena.Playlist.Hover; CoreV2 #711), on the builds that
 // have the LTM; null otherwise.
 export const ltmPlaylistTag = (playlistId, build = currentBuild()) => {
-  const ltm = ltms.find((entry) => entry.playlistId === Number(playlistId) && entry.playlistTag && inRange(entry.builds, build))
+  const ltm = ltms.find((entry) => entry.playlistId === Number(playlistId) && entry.playlistTag && !entry.sharesId && inRange(entry.builds, build))
     ?? (heldOfId(playlistId, build)?.ltm.playlistTag ? heldOfId(playlistId, build).ltm : null);
   return ltm?.playlistTag ?? null;
 };

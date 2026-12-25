@@ -11,7 +11,7 @@ import { budRows } from "../src/events/bud.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { birthdayBattleBus3rd, configureEvents, starkBattleBus } from "../src/events/events.js";
-import { hasLtm, ltms, ltmTeamsOn } from "../src/events/ltms.js";
+import { hasLtm, ltmPlaylistTag, ltms, ltmTeamsOn, playlistNameOfId, sharedIdLtmOf } from "../src/events/ltms.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { hasPartyRoyaleScreens } from "../src/services/content/partyroyale.js";
 import { olderStream, stationProgramme } from "../src/services/content/radiostations.js";
@@ -55,6 +55,16 @@ test("Marvel Takeover is 14.20's alone, 8 v 8 and 12 v 12, with Epic's tile", ()
     assert.match(epicPlaylistImageOf(playlistName, v1420), /MarvelTakeover/, id);
     assert.equal(epicPlaylistImageOf(playlistName, v1410), null, id);
   }
+});
+
+// Both assets say PlaylistId 891, and 14.20 has both.
+test("Marvel Takeover 12 v 12 has Rags to Riches Duos' id and is told from it by name", () => {
+  assert.equal(ltm("ragsToRichesDuos").playlistId, ltm("marvelTakeover12").playlistId);
+  assert.equal(sharedIdLtmOf("playlist_hightower_hydro_12v12")?.id, "marvelTakeover12");
+  assert.equal(sharedIdLtmOf("Playlist_Titanium_Duos"), null);
+  assert.equal(playlistNameOfId(891, v1420), "playlist_titanium_duos");
+  // The id alone is Rags to Riches', which has no tag of its own.
+  for (const build of [v1400, v1410, v1420]) assert.equal(ltmPlaylistTag(891, build), null, build);
 });
 
 test("14.20 names the Marvel landmarks itself and keeps the Loot Sharks' row", () => {

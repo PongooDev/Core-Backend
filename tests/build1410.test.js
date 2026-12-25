@@ -11,7 +11,7 @@ import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { configureEvents } from "../src/events/events.js";
 import { athenaChallengeBundles, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions } from "../src/profiles/athena.js";
+import { advanceAthenaObjectives, athenaQuestLogin, grantAthenaQuest, seasonRewardFunctions } from "../src/profiles/athena.js";
 import { challengeWeekCount, configureChallenges } from "../src/profiles/challenges.js";
 import { buyBattlePass, switchSeason } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -22,6 +22,7 @@ import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 14.10 (CL-14312695, Update v14.10, 10 September 2020), Chapter 2 Season 4.
 const v1410 = "14312695";
@@ -64,6 +65,42 @@ test("the Marvel modes' playlists have 14.10's names, ids and teams, and Epic's 
     marvelStandoff: ["Playlist_Hightower", 280, 2, 16],
     marvelStandoff12: ["Playlist_Hightower_12", 281, 2, 12]
   });
+});
+
+const agent = `Fortnite/++Fortnite+Release-14.10-CL-${v1410} Windows/10.0.19045.1.256.64bit`;
+const requestsOf = (backend) => async (method, path, token, body) => (await send({ host: "127.0.0.1", port: backend.port, method, path,
+  headers: { "User-Agent": agent, "Content-Type": "application/json", ...(token ? { Authorization: `bearer ${token}` } : {}) } }, body ? JSON.stringify(body) : undefined)).body;
+
+// quest_s14_feat_athenarank_match_hightowerltm's row asks for a win and Athena.Playlist.Hightower.
+test("a Marvel Standoff win counts for its own feat by the report's playlist name or context tags, not by the id alone", async () => {
+  const backend = await startBackend();
+  try {
+    const as = requestsOf(backend);
+    const player = await userLogin(backend.port, "StandoffPlayer");
+    const athena = async () => (await as("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, player.token, {}))
+      .profileChanges[0].profile;
+    await athena();
+    const feat = "quest_s14_feat_athenarank_match_hightowerltm";
+    const wins = async () => Object.values((await athena()).items).find(({ templateId }) => templateId.toLowerCase() === `quest:${feat}`)?.attributes[`completion_${feat}_obj0`] ?? 0;
+    if (!Object.values((await athena()).items).some(({ templateId }) => templateId.toLowerCase() === `quest:${feat}`)) {
+      const session = openSession(createProfileStore(backend.dataDir), player.accountId);
+      assert.ok(inBuild(v1410, () => grantAthenaQuest(session.profile("athena"), feat)));
+      session.commit();
+    }
+    const server = await dedicatedServerToken(backend.port);
+    const win = (matchId, named) => as("POST", "/fortnite/api/game/v2/battleroyale/recordresults", server, { playlistId: 280, matchId, countWins: true, ...named,
+      results: [{ accountId: player.accountId, place: 1, kills: 2, secondsAlive: 900 }] });
+    await win("byId", {});
+    assert.equal(await wins(), 0, "the id alone is Team Rumble's");
+    await win("rumble", { playlistName: "Playlist_Respawn_24" });
+    assert.equal(await wins(), 0, "Team Rumble by name");
+    await win("byName", { playlistName: "Playlist_Hightower" });
+    assert.equal(await wins(), 1, "by the playlist's name");
+    await win("byTags", { contextTags: ["Athena.Playlist.Hightower", "Athena.Playlist"] });
+    assert.equal(await wins(), 2, "by the context tags");
+  } finally {
+    await backend.close();
+  }
 });
 
 test("Marvel Standoff has Team Rumble's id and is told from it by name", () => {
