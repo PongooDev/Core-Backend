@@ -596,6 +596,9 @@ function ownTeamsOf({ playlistName }, build) {
   return ltm?.playlistTeams && ltm.playlistName.toLowerCase() === String(playlistName).toLowerCase() ? ltmTeamsOn(ltm, build) : null;
 }
 
+// The teams of a finished match's playlist: the one its report or bucket names, else its id's (two playlists can share an id).
+export const resultTeamsOf = (playlistName, playlistId, build = null) => ownTeamsOf({ playlistName }, build) ?? teamsOfPlaylist(playlistId, build);
+
 // The same by playlist id: what the match results' V-Bucks read a limited-time playlist's mode from (CoreV2 #294).
 export const teamsOfPlaylist = (playlistId, build = null) => {
   if (playlistId === shootingTestPlaylist) return shootingTestTeams(build ?? 3870737);

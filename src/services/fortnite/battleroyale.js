@@ -9,9 +9,9 @@ import { currentBuild, inBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
-import { ltmTeamsOn, resultRulesOf, sharedIdLtmOf, takesDefaultsPlace } from "../../events/ltms.js";
+import { resultRulesOf, sharedIdLtmOf, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, matchBuildOf, reportSession, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
-import { teamsOfPlaylist } from "../../matchmaking/service.js";
+import { resultTeamsOf } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
 import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, matchRestedXp, superchargeXp,
   umbrellaTypeOf } from "../../profiles/athena.js";
@@ -421,7 +421,7 @@ export function battleRoyaleRoutes(context) {
       const matchMmr = context.matchmaker?.matchMmrOf?.(result.accountId) ?? null;
       const shared = sharedModeOf(req.body, result.accountId);
       const statsPlaylist = statsPlaylistOf(shared, playlistId);
-      const teamsOn = (on) => ltmTeamsOn(shared, on) ?? teamsOfPlaylist(playlistId, on);
+      const teamsOn = (on) => resultTeamsOf(playlistNameOf(req.body, result.accountId), playlistId, on);
       const teams = fieldTeams(place, teamsOn(build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId, build));
       const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
       log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`

@@ -172,6 +172,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
   function statsV2(accountId, requested = null) {
     const recorded = stats.playlists(accountId);
     const answer = {};
+    const added = new Set();
     for (const [statName, value] of Object.entries(stats.ingested(accountId))) {
       if (!requested || requested.includes(statName)) answer[statName] = value;
     }
@@ -181,7 +182,10 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
       for (const [name, value] of Object.entries(counts)) {
         const statName = `br_${name === "secondsplayed" ? "minutesplayed" : name}_keyboardmouse_m0_${playlistName}`;
         if (requested && !requested.includes(statName)) continue;
-        answer[statName] = name === "secondsplayed" ? Math.floor(value / 60) : value;
+        const shown = name === "secondsplayed" ? Math.floor(value / 60) : value;
+        // A playlist can have matches under its id and under its name (events/ltms.js sharedIdLtmOf): both count.
+        answer[statName] = !added.has(statName) ? shown : name === "lastmodified" ? Math.max(answer[statName], shown) : answer[statName] + shown;
+        added.add(statName);
       }
     }
     const socialNames = requested?.filter((name) => socialBookLevel.test(name)) ?? [];

@@ -6,7 +6,7 @@ import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { allowedBuildList } from "../src/builds/allowed.js";
 import { inBuild } from "../src/builds/context.js";
-import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { buildVersions, releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { apolloIntroBuilds } from "../src/events/apollointro.js";
 import { blockbusterEventQuests, blockbusterQuests } from "../src/events/blockbuster2018.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
@@ -14,15 +14,18 @@ import { activeEventFlags, blockbuster2018, blockbuster2018Callout, blockbuster2
   deadpoolYachtCalendarEvent, dungeons2020, isEventActive, lobbySeason11, lobbySeason12, lobbyStwBlockbuster, lobbyStwSeason12,
   lteTechRelease1230HF } from "../src/events/events.js";
 import { eventQuestLine, startEventRuns } from "../src/events/quests.js";
-import { ltms } from "../src/events/ltms.js";
+import { hasLtm, ltms, playlistIdOfName, playlistNameOfId, resultRulesOf, sharedIdLtmOf } from "../src/events/ltms.js";
 import { athenaPlayerPerks, athenaSeason } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { getQuest } from "../src/gamedata/quests.js";
+import { resultTeamsOf } from "../src/matchmaking/service.js";
+import { mmrChange } from "../src/stats/mmr.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { findOffer } from "../src/store/catalog.js";
 import { eventStoreInstanceNow } from "../src/store/eventstore.js";
 import { configureItemShop } from "../src/store/itemshop.js";
+import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 12.40 (CL-12837456, Update v12.40, 15 April 2020), Chapter 2 Season 2's last build, on its own data
 // (gamedata/12837456).
@@ -154,4 +157,98 @@ test("12.40 keeps 12.30's Dungeons and the Pirate Llama for Adventure Tickets", 
     assert.deepEqual([llama?.price, llama?.currencySubType], [500, "AccountResource:eventcurrency_adventure"]);
   }));
   assert.deepEqual(eventCard("dungeons2020").ranges.at(-1)[1], 13649278, "to 13.00: Epic extended them to 30 June 2020");
+});
+
+// Where two playlists of a build have one id, all but one are recorded under their names (events/ltms.js sharedIdLtmOf). 35's Playground
+// records nothing and its Creative reports no results.
+test("on every build, only one of the playlists with an id is recorded under it", () => {
+  const seen = new Set();
+  for (const build of Object.keys(buildVersions)) {
+    const byId = new Map();
+    for (const { id, playlistName } of ltms.filter((entry) => entry.playlistName && hasLtm(entry.id, build))) {
+      const playlistId = playlistIdOfName(playlistName, build);
+      if (["Playlist_Playground", "Playlist_PlaygroundV2"].includes(playlistName)) continue;
+      if (sharedIdLtmOf(playlistName)) seen.add(playlistName);
+      else byId.set(playlistId, (byId.get(playlistId) ?? new Set()).add(playlistName));
+      assert.ok((byId.get(playlistId)?.size ?? 0) <= 1, `${buildVersions[build]} ${id}: ${[...byId.get(playlistId) ?? []]}`);
+    }
+  }
+  for (const name of ["Playlist_Rumble_Op", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Hightower", "Playlist_HighTower_Hydro_12v12", "Playlist_Steady_Solo",
+    "Playlist_Slide_Duos", "Playlist_Creative_Hyena_G"]) assert.ok(seen.has(name), name);
+});
+
+test("a result's teams are its playlist's by name, and the id's without one", () => {
+  const teams = (...args) => Object.values(resultTeamsOf(...args) ?? {}).join();
+  for (const [name, id, build, named, byId] of [["Playlist_Cobalt_Squads_P_Respawn", 24524, v1240, "16,4,4", "16,4,4"], ["playlist_cobalt_duos_p_respawn", 24524, v1240, "16,2,2", "16,4,4"],
+    ["Playlist_Cobalt_Duos_P_Respawn", 24524, "14312695", "16,2,2", ""], ["Playlist_Infiltration", 1089, "14312695", "2,8,4", ""], ["Playlist_Rumble_Op", 280, v1240, "2,16,4", "2,20,4"],
+    ["Playlist_Creative_Hyena_M", 35, "10708866", "16,1,1", "4,4,4"], ["Playlist_DefaultDuo", 10, v1240, "100,2,2", "100,2,2"]]) {
+    assert.deepEqual([teams(name, id, build), teams(null, id, build)], [named, byId], `${name} ${build}`);
+  }
+});
+
+test("Knockout's squads and duos, both 24524, keep their own stats; a report without a name counts under the id as before", async () => {
+  const backend = await startBackend();
+  try {
+    const server = await dedicatedServerToken(backend.port);
+    const as = async (build, method, route, token, body) => (await send({ host: "127.0.0.1", port: backend.port, method, path: route, headers: {
+      "User-Agent": `Fortnite/++Fortnite+Release-${versionOf(build)}-CL-${build} Windows/10.0.19045.1.256.64bit`, "Content-Type": "application/json", Authorization: `bearer ${token}` } },
+      body ? JSON.stringify(body) : undefined)).body;
+    const player = await userLogin(backend.port, "KnockoutPlayer");
+    const report = (build, matchId, more) => as(build, "POST", "/fortnite/api/game/v2/battleroyale/recordresults", server, { playlistId: 24524, matchId, countWins: true, ...more,
+      results: [{ accountId: player.accountId, place: 1, kills: 2, secondsAlive: 900 }] });
+    const wins = async (build) => {
+      const { stats } = await as(build, "GET", `/fortnite/api/statsv2/account/${player.accountId}`, player.token);
+      return ["squads", "duos"].map((size) => stats[`br_placetop1_keyboardmouse_m0_playlist_cobalt_${size}_p_respawn`] ?? 0);
+    };
+    await report(v1240, "squads", { playlistName: "Playlist_Cobalt_Squads_P_Respawn" });
+    assert.deepEqual(await wins(v1240), [1, 0]);
+    await report(v1240, "duos", { playlistName: "Playlist_Cobalt_Duos_P_Respawn" });
+    assert.deepEqual(await wins(v1240), [1, 1]);
+    await report(v1240, "unnamed", {});
+    assert.deepEqual(await wins(v1240), [2, 1], "the id alone is the squads', as before");
+    assert.deepEqual(await wins("14312695"), [2, 1], "and on 14.10, whose paks still have both");
+    assert.deepEqual(resultRulesOf(24524, "14312695", "Playlist_Cobalt_Duos_P_Respawn"), { unrecorded: false, rewardless: false, noStats: false });
+
+    const file = path.join(backend.dataDir, "accounts", player.accountId, "stats.json");
+    const mmr = () => JSON.parse(fs.readFileSync(file, "utf8")).mmr.rating;
+    const before = mmr();
+    await as("14312695", "POST", "/fortnite/api/game/v2/battleroyale/recordresults", server, { playlistId: 24524, matchId: "infield", playlistName: "Playlist_Cobalt_Squads_P_Respawn",
+      results: [{ accountId: player.accountId, place: 8, kills: 0, secondsAlive: 900 }] });
+    assert.equal(mmr() - before, mmrChange({ rating: before, place: 8, teams: 16 }), "8th of 16 teams, not of 100");
+    // Both are kept apart in the file, the unnamed one under the id.
+    const saved = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.deepEqual(Object.keys(saved.playlists).sort(), ["24524", "playlist_cobalt_duos_p_respawn"]);
+    assert.equal(playlistNameOfId(24524, v1240), "playlist_cobalt_squads_p_respawn");
+  } finally {
+    await backend.close();
+  }
+});
+
+test("Slide Duos' wins under its old id and under its name are added up", async () => {
+  const v820 = "5625478";
+  const backend = await startBackend();
+  try {
+    const server = await dedicatedServerToken(backend.port);
+    const headers = (token) => ({ "User-Agent": `Fortnite/++Fortnite+Release-8.20-CL-${v820} Windows/10.0.19045.1.256.64bit`, "Content-Type": "application/json", Authorization: `bearer ${token}` });
+    const player = await userLogin(backend.port, "SlidePlayer");
+    for (const more of [{}, { playlistName: "Playlist_Slide_Duos" }]) {
+      await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/game/v2/battleroyale/recordresults", headers: headers(server) },
+        JSON.stringify({ playlistId: 161, matchId: `slide${Object.keys(more).length}`, countWins: true, ...more, results: [{ accountId: player.accountId, place: 1, kills: 0, secondsAlive: 60 }] }));
+    }
+    const statsOf = async ({ accountId }) => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: `/fortnite/api/statsv2/account/${accountId}`,
+      headers: headers(player.token) })).body.stats;
+    assert.equal((await statsOf(player)).br_placetop1_keyboardmouse_m0_playlist_slide_duos, 2);
+    // The later time is the playlist's, whichever of the two has it.
+    for (const [name, underId, underName] of [["SlideOld", 2000, 1000], ["SlideNew", 1000, 2000]]) {
+      const other = await userLogin(backend.port, name);
+      fs.writeFileSync(path.join(backend.dataDir, "accounts", other.accountId, "stats.json"), JSON.stringify({ playlists: {
+        161: { placetop1: 1, kills: 3, matchesplayed: 4, secondsplayed: 120, score: 10, lastmodified: underId },
+        playlist_slide_duos: { placetop1: 2, kills: 5, matchesplayed: 6, secondsplayed: 180, score: 20, lastmodified: underName } } }));
+      const stats = await statsOf(other);
+      assert.deepEqual(["placetop1", "kills", "matchesplayed", "minutesplayed", "score", "lastmodified"].map((stat) => stats[`br_${stat}_keyboardmouse_m0_playlist_slide_duos`]),
+        [3, 8, 10, 5, 30, 2000], name);
+    }
+  } finally {
+    await backend.close();
+  }
 });

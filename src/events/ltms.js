@@ -1653,7 +1653,7 @@ export const ltms = [
   { id: "wildWestSquads710", name: "Wild West (Squads; 7.10)", playlistId: 902, playlistName: "Playlist_WW_Squads", eventFlag: null, builds: [build710, build710], seasons: [7],
     defaultOn: true, original: fourteenDays710(11),
     teams: "100 Teams × 4", description: "Shotguns, Six Shooters, Hunting Rifles and Dynamite: the 14 Days of Fortnite's day 11 (Playlist_WW_Squads, back in 7.10's paks)." },
-  { id: "steadyStormSolo710", name: "Steady Storm (Solo; 7.10)", playlistId: 160, playlistName: "Playlist_Steady_Solo", eventFlag: null, builds: [build710, build710], seasons: [7],
+  { id: "steadyStormSolo710", name: "Steady Storm (Solo; 7.10)", playlistId: 160, playlistName: "Playlist_Steady_Solo", resultsByName: true, eventFlag: null, builds: [build710, build710], seasons: [7],
     defaultOn: true, original: fourteenDays710(12),
     teams: "100 Teams × 1", description: "The storm never stops closing in: the 14 Days of Fortnite's day 12 (Playlist_Steady_Solo, back in 7.10's paks)." },
   { id: "highExplosives50s", name: "High Explosives 50's", playlistId: 203, playlistName: "Playlist_50v50HE", eventFlag: null, builds: [build710, build710], seasons: [7],
@@ -1791,7 +1791,7 @@ export const ltms = [
   // and descriptions) and its DefaultGame.ini's lobby is 8.20's, so every Season 8 entry here runs to 8.30 on the same
   // days. Update v8.30's own modes are Buccaneer's Bounty's six days (10 to 15 April, the entries above, the Getaway's
   // on 14 April included) and Team Rumble (above); its notes name no new playlist.
-  { id: "slideSeason8Duos", name: "Slide (Season 8, Duos)", playlistId: 161, playlistName: "Playlist_Slide_Duos", eventFlag: null, builds: [build820, build851], seasons: [8],
+  { id: "slideSeason8Duos", name: "Slide (Season 8, Duos)", playlistId: 161, playlistName: "Playlist_Slide_Duos", resultsByName: true, eventFlag: null, builds: [build820, build851], seasons: [8],
     original: [{ builds: [build820, build851], start: "2019-03-06", end: "2019-03-12" }],
     teams: "100 Teams × 2", description: "Ice blocks on everyone's feet and infinite-ammo Grapplers, no fall damage: Update v8.01's limited time mode (Playlist_Slide_Duos, 8.20's)." },
   { id: "getawaySeason8Squads", name: "The Getaway (Season 8, Squads)", playlistId: 142, playlistName: "Playlist_Bling_Squads", eventFlag: null, builds: [build820, build851], seasons: [8],
@@ -2022,14 +2022,14 @@ export const ltms = [
     teams: "100 Teams × 1", description: "A faster storm from the start and shorter waits between circles: Summer Splash's 22 and 23 July 2020 (Playlist_Blitz_Solo, 13.20's)." },
   // 12.21's Spy Games Operations (above; events/spygames.js gives their challenges). 🟡 Dropzone's live copy is taken to be the plain
   // Playlist_Rumble_Op (2 teams of 16), not the 12, 16 or 20 copies.
-  { id: "operationDropzone", name: "Operation: Dropzone (Spy Games)", playlistId: 280, playlistName: "Playlist_Rumble_Op", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1261], seasons: [12], defaultOn: true,
+  { id: "operationDropzone", name: "Operation: Dropzone (Spy Games)", playlistId: 280, playlistName: "Playlist_Rumble_Op", playlistTag: "Athena.Playlist.Spygames", sharesId: true, eventFlag: null, builds: [build1221, build1261], seasons: [12], defaultOn: true,
     original: [...dropzone1221Window, ...operations1240Window], playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "2 Teams × 16", description: "Two large teams fight to capture Intel from special supply drops, levelling up to unlock new Tech (weapons, items and abilities), respawning; Spy Games' first Operation (Playlist_Respawn_Op, 12.21's)." },
   { id: "operationKnockout", name: "Operation: Knockout (Spy Games)", playlistId: 24524, playlistName: "Playlist_Cobalt_Squads_P_Respawn", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1221, build1261], seasons: [12], defaultOn: true,
     original: [...knockout1221Window, ...knockout1230Window, ...operations1240Window], playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Sixty-four players in squads, respawning: Spy Games' Operation of Update v12.21 (Playlist_Cobalt_Squads_P_Respawn, 12.21's)." },
   // 12.40's Knockout Duos (above).
-  { id: "operationKnockoutDuos", name: "Operation: Knockout Duos (Spy Games)", playlistId: 24524, playlistName: "Playlist_Cobalt_Duos_P_Respawn", playlistTag: "Athena.Playlist.Spygames", eventFlag: null, builds: [build1240, build1261], seasons: [12], defaultOn: true,
+  { id: "operationKnockoutDuos", name: "Operation: Knockout Duos (Spy Games)", playlistId: 24524, playlistName: "Playlist_Cobalt_Duos_P_Respawn", playlistTag: "Athena.Playlist.Spygames", sharesId: true, eventFlag: null, builds: [build1240, build1261], seasons: [12], defaultOn: true,
     original: operations1240Window, playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Thirty-two players in duos earn Intel in a four-round bracket battle, the team with the most eliminations moving on, respawning, Tech active: Spy Games' Knockout in pairs (Playlist_Cobalt_Duos_P_Respawn, 12.40's)." },
   // 12.50's Operation: Payload (above). Its UIDescription is the asset's.
@@ -2516,10 +2516,13 @@ export const ownPlaylistTeams = (playlistId, build) => ltmTeamsOn(ltms.find((ltm
 // An LTM's own teams on a build: playlistTeams, or those its asset has from a later build on (playlistTeamsFrom). null for none.
 export const ltmTeamsOn = (ltm, build) =>
   (ltm?.playlistTeamsFrom && Number(build) >= ltm.playlistTeamsFrom.build ? ltm.playlistTeamsFrom.teams : ltm?.playlistTeams ?? null);
-// The LTM of a playlist whose id is another mode's too (sharesId: 14.10's Marvel Standoff is 280, as Team Rumble, and 14.20's Marvel Takeover 12 v 12 891, as Rags to Riches Duos), by its PlaylistName; null for
-// every other playlist, whose id says enough.
+// The LTM of a playlist whose id is another mode's too, by its PlaylistName; null for every other playlist, whose id says enough:
+// - sharesId: the id alone is the other mode's (Team Rumble's 280 is also Operation: Dropzone's and 14.10's Marvel Standoff's, Operation:
+//   Knockout's 24524 its Duos', Rags to Riches Duos' 891 14.20's Marvel Takeover 12 v 12's).
+// - resultsByName: the two have seasons of their own, so the id alone can be either (160 is Steady Storm's Solo and Slide's, 161 their Duos).
+// - creativeIsland: the creators' islands' playlists are all 35, Creative's and Playground's.
 export const sharedIdLtmOf = (playlistName) => (playlistName
-  ? ltms.find((ltm) => ltm.sharesId && ltm.playlistName.toLowerCase() === String(playlistName).toLowerCase()) ?? null : null);
+  ? ltms.find((ltm) => (ltm.sharesId || ltm.resultsByName || ltm.creativeIsland) && ltm.playlistName?.toLowerCase() === String(playlistName).toLowerCase()) ?? null : null);
 // Whether the build has the LTM: it is the build's own, or held from an earlier season (isHeldLtm).
 const onBuild = (ltm, build) => inRange(ltm.builds, build) || isHeldLtm(ltm.id, build);
 
