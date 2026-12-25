@@ -23,6 +23,7 @@ import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
 
 // Fortnite 14.10 (CL-14312695, Update v14.10, 10 September 2020), Chapter 2 Season 4.
 const v1410 = "14312695";
@@ -99,6 +100,53 @@ test("a Marvel Standoff win counts for its own feat by the report's playlist nam
     await win("byTags", { contextTags: ["Athena.Playlist.Hightower", "Athena.Playlist"] });
     assert.equal(await wins(), 2, "by the context tags");
   } finally {
+    await backend.close();
+  }
+});
+
+async function nextOf(connection, name) {
+  let message;
+  do message = JSON.parse(await connection.next()); while (message.name !== name);
+  return message.payload;
+}
+
+test("a region's limit for Team Rumble is Team Rumble's: a second server waits for it and still takes Marvel Standoff", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 100, regionFallback: false });
+  const connections = [];
+  try {
+    const as = requestsOf(backend);
+    const configured = await as("POST", "/admin/api/matchmaking/config", undefined, { modes: { marvelStandoff: true }, serverLimits: { NAE: { teamRumbleSeason14: 1 } } });
+    assert.equal(configured.serverLimits.NAE.teamRumbleSeason14, 1, "kept");
+    const connect = async (path, token) => {
+      const connection = await matchmakingClient(backend.port, authorizationOf(await as("GET", path, token)));
+      connections.push(connection);
+      return connection;
+    };
+    const host = async (name) => {
+      const account = await userLogin(backend.port, name);
+      const session = await as("POST", "/fortnite/api/matchmaking/session", account.token, { ownerId: account.accountId, ownerName: name, serverName: name,
+        serverAddress: "127.0.0.1", serverPort: 7777, maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: v1410, attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: "NAE" } });
+      const connection = await connect(`/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}?bucketIds=${encodeURIComponent(`${v1410}:0:NAE:**`)}&minPlayers=1&maxPlayers=100`, account.token);
+      await nextOf(connection, "Registered");
+      return connection;
+    };
+    const queue = async (name, playlist) => {
+      const player = await userLogin(backend.port, name);
+      return { ...player, connection: await connect(`/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}`
+        + `&bucketId=${v1410}:0:NAE:${playlist}&player.platform=Windows`, player.token) };
+    };
+    const first = await host("Rumble1");
+    const rumble = await queue("RumblePlayer1", "playlist_respawn_24");
+    const { matchId } = await nextOf(first, "AssignMatch");
+    first.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId, result: "ready" } }));
+    await nextOf(rumble.connection, "Play");
+    const second = await host("Rumble2");
+    await queue("RumblePlayer2", "playlist_respawn_24");
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    const standoff = await queue("StandoffQueuer", "playlist_hightower");
+    assert.deepEqual((await nextOf(second, "AssignMatch")).teams.flat(2), [standoff.accountId]);
+  } finally {
+    for (const connection of connections) connection.close();
     await backend.close();
   }
 });

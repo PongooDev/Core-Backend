@@ -28,10 +28,11 @@ import { serverModeRules } from "../matchmaking/server-modes.js";
 import { allowedBuildList } from "../builds/allowed.js";
 import { defaultBotModes, sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
 import { battleRoyaleSeasons } from "../builds/detect.js";
-import { creativeIslandLtms } from "../events/ltms.js";
+import { creativeIslandLtms, ltmIds } from "../events/ltms.js";
 import { defaultPartyRoyaleShows, loadPartyRoyaleShows, partyRoyaleShowsValue } from "../services/content/partyroyale.js";
 
-// The Battle Royale modes a region's server limits (serverLimits) count, each 0 (no limit) by default.
+// The Battle Royale modes a region's server limits (serverLimits) hold from the start, each 0 (no limit). The panel's other
+// modes (events/ltms.js ltmIds) are kept there once a host gives them a limit.
 const limitModes = ["solo", "duo", "squad", "fiftyFifty", "shootingTest", "highExplosives", "sneakySilencers", "sniperShootout",
   "speedyStorm", "takeToTheSkies", "lotsaLoot", "blitz", "fiveByTwenty", "highJump", "useItOrLoseIt", "steadyStorm", "solidGold", "skySupply", "shotguns",
   "blitzSolo", "blitzDuo"];
@@ -591,10 +592,11 @@ export function sanitizeServerLimits(input, current = defaultServerLimits) {
   for (const r of serverRegionCodes) {
     if (input[r] && typeof input[r] === "object" && !Array.isArray(input[r])) {
       result[r] = result[r] || noLimits();
-      for (const m of limitModes) {
+      for (const m of new Set([...limitModes, ...ltmIds])) {
         if (input[r][m] !== undefined) {
           const val = Number(input[r][m]);
-          result[r][m] = (Number.isInteger(val) && val >= 0 && val <= 1000) ? val : 0;
+          const limit = (Number.isInteger(val) && val >= 0 && val <= 1000) ? val : 0;
+          if (limit > 0 || result[r][m] !== undefined) result[r][m] = limit;
         }
       }
     }

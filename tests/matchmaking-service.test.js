@@ -7,8 +7,9 @@ import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, queuedPlayersFor, recentWaitMs, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
+import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, createMatchmaker, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, queuedPlayersFor, recentWaitMs, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
 import { regionGroup, regionList, regionMembers, regionOf, regionsOverlap, servedRegions } from "../src/matchmaking/regions.js";
+import { ltms } from "../src/events/ltms.js";
 import { rejoinSilenceMs } from "../src/matchmaking/sessions.js";
 import { certUserAgent, dedicatedServerToken, del, get, openTunnel, post, send, startBackend, userLogin } from "./helpers.js";
 import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
@@ -2600,6 +2601,34 @@ test("a running match counts for its region's server limit, and keeps its warmup
   } finally {
     for (const connection of connections) connection.close();
     backend.close();
+  }
+});
+
+test("a match counts under its own build's mode, whichever modes share its playlist's id", () => {
+  const modeOf = (build, playlist) => {
+    const match = { matchId: "m", bucketId: `${build}:0:NAE:${playlist}`, build, assigned: Date.now(), parties: [], players: [], noFill: [] };
+    const sessions = { savedMatches: () => [["s", match]], get: () => ({ lastUpdated: new Date().toISOString() }) };
+    const matchmaker = createMatchmaker({ sessions, quiet: true });
+    return [...ltms.map(({ id }) => id), "solo", "duo", "squad"].filter((mode) => matchmaker.activeServersCount("NAE", mode) > 0);
+  };
+  for (const [build, playlist, mode] of [
+    ["13498980", "playlist_respawn_24", "teamRumbleSeason12"], ["13498980", "playlist_rumble_op", "operationDropzone"],
+    ["14211474", "playlist_respawn_24", "teamRumbleSeason14"], ["14211474", "280", "teamRumbleSeason14"],
+    ["14312695", "playlist_respawn_24", "teamRumbleSeason14"], ["14312695", "playlist_hightower", "marvelStandoff"],
+    ["14113327", "playlist_titanium_duos", "ragsToRichesDuos"], ["14384759", "playlist_titanium_duos", "ragsToRichesDuos"],
+    ["14384759", "playlist_hightower_hydro_12v12", "marvelTakeover12"], ["14384759", "playlist_defaultsolo", "solo"],
+    // Limits a host could already save, which later seasons' modes of the same id had taken over.
+    ["3901517", "26", "steadyStorm"], ["3901517", "27", "solidGold"], ["3901517", "23", "highJump"]
+  ]) assert.deepEqual(modeOf(build, playlist), [mode], `${playlist} on ${build}`);
+});
+
+// A backend from before saved its matches without their build.
+test("a match saved without its build still counts for its region's limit after a restart", () => {
+  for (const [build, playlist, mode] of [["14312695", "playlist_respawn_24", "teamRumbleSeason14"], ["13498980", "playlist_respawn_24", "teamRumbleSeason12"],
+    ["3901517", "19", "blitz"], ["14312695", "playlist_defaultsolo", "solo"]]) {
+    const match = { matchId: "m", bucketId: `${build}:0:NAE:${playlist}`, assigned: Date.now(), parties: [], players: [], noFill: [] };
+    const matchmaker = createMatchmaker({ sessions: { savedMatches: () => [["s", match]], get: () => ({ lastUpdated: new Date().toISOString() }) }, quiet: true });
+    assert.deepEqual(["NAE", "NA", "EU"].map((region) => matchmaker.activeServersCount(region, mode, build)), [1, 1, 0], `${playlist} on ${build}`);
   }
 });
 
