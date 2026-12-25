@@ -371,10 +371,15 @@ export const seasonName = (season) => `${seasonTitles[Number(season)] ?? `Season
 //
 // 14.20's exe and requests name CL-14354056 ("++Fortnite+Release-14.20-CL-14354056", 0x7263ED8, 20 September 2020), and that is its number
 // here. 14384759 is the one its install's folder and the public build lists carry: read as the same build, here alone.
+//
+// PS4 4.1's request for the content page (LogEpicCMS) names no build in its User-Agent, and it is the client's first, so
+// its address has named none either. Core-PS4 writes that page's address into the game's config and names the build there:
+// "/content/api/pages/fortnite-game?build=CL-4052178". Read only where the User-Agent names none.
 const otherNumbers = { 4052178: "4053532", 14384759: "14354056" };
 export function getBuild(req) {
   const agent = req.get("user-agent") ?? "";
-  const match = /CL-(\d+)/.exec(agent) ?? /version=\d+\.\d+\.\d+-(\d+)/.exec(agent) ?? /\/\d+\.\d+\.\d+-(\d+)\+\+\+/.exec(agent);
+  const match = /CL-(\d+)/.exec(agent) ?? /version=\d+\.\d+\.\d+-(\d+)/.exec(agent) ?? /\/\d+\.\d+\.\d+-(\d+)\+\+\+/.exec(agent)
+    ?? /^CL-(\d+)$/.exec(req.query?.build ?? "");
   return match ? otherNumbers[match[1]] ?? match[1] : "unknown";
 }
 

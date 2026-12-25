@@ -82,6 +82,12 @@ test("PS4's leaderboards, career stats and content page are PC's, the stats unde
 
     const page = "/content/api/pages/fortnite-game";
     assert.deepEqual(await ask(ps4Agent, page), await ask(pcAgent, page));
+    // The PS4 client's own request for it names no build: Core-PS4 has the page's address name it.
+    const named = await ask("", `${page}?build=CL-4052178`);
+    assert.deepEqual(named, await ask(pcAgent, page));
+    assert.ok(named.battleRoyaleNews.news.messages.length > 0 && named.playlistimages.playlistimages.images.length > 0);
+    assert.equal((await ask("", page)).playlistimages, undefined);
+    assert.deepEqual(await ask(pcAgent, `${page}?build=CL-3532353`), named);
   } finally {
     backend.close();
   }
