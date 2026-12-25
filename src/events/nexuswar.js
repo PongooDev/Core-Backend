@@ -39,11 +39,11 @@ const marvelLandmarks = new Map([[14211474, marvelLandmarks1400Event]]);
 // FortPoi_DiscoverableComponent's EventDrivenBitIds in Apollo_LocationVolumes.
 export const beforeLandmarksEvent = "LS_PRE";
 const isLandmark = ({ eventType }) => /^LS\d$/.test(eventType);
-// 14.10's (CL-14312695) and 14.20's (CL-14354056) Apollo_POI_Foundations select no landmark by the calendar: all four and their rifts always stand. Their
-// volumes still hold only during their old LS event or LS_POST, so that one is on in every events mode. LS_PRE and LS0 to LS2 would
-// move the map's reveal areas back to the days before the landmarks.
+// 14.10's (CL-14312695), 14.20's (CL-14354056) and 14.30's (CL-14456520) Apollo_POI_Foundations select no landmark by the calendar:
+// all four and their rifts always stand. Their volumes still hold only during their old LS event or LS_POST, so that one is on in every
+// events mode. LS_PRE and LS0 to LS2 would move the map's reveal areas back to the days before the landmarks.
 export const landmarksStayEvent = "LS_POST";
-const landmarksStayBuilds = new Set([14312695, 14354056]);
+const landmarksStayBuilds = new Set([14312695, 14354056, 14456520]);
 
 export function marvelLandmarkStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (landmarksStayBuilds.has(Number(changelist))) return [{ validFrom: -Infinity, events: [{ eventType: landmarksStayEvent, activeUntil: eventsActiveUntil }] }];
