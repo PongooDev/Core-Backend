@@ -690,6 +690,11 @@ export const lteS9Overtime = "EventFlag.LTE_S9_Overtime";
 export const anniversary2019BR = "EventFlag.Anniversary2019_BR";
 export const birthdayBattleBus2nd = "EventFlag.BirthdayBattleBus2nd";
 export const worldCupBattleBus = "EventFlag.WorldCupBattleBus";
+// 14.20's 3rd Birthday (events/birthday1420.js): Schedule_Birthday2020_BR's CalendarEventTag and BR_Decor_BirthdayBus_3rd's; and BR_Decor_BusUpgrade1's,
+// the bus Tony Stark improved (events/battlebus.js).
+export const anniversary2020BR = "EventFlag.Anniversary2020_BR";
+export const birthdayBattleBus3rd = "EventFlag.BirthdayBattleBus3rd";
+export const starkBattleBus = "EventFlag.BusUpgrade1";
 export const frostnite = "EventFlag.Frostnite";
 export const frostnite2018 = "Frostnite2018";
 export const blockbuster2018 = "Blockbuster2018";

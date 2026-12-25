@@ -18,6 +18,7 @@ import { fourteenDaysSummerFlagsNow } from "../events/fourteendayssummer.js";
 import { extraCreditFlagsNow } from "../events/extracredit.js";
 import { overtime941FlagsNow } from "../events/overtime941.js";
 import { birthday941FlagsNow } from "../events/birthday941.js";
+import { birthday1420FlagsNow, giveBirthdayEmote } from "../events/birthday1420.js";
 import { fortnitemares2019FlagsNow } from "../events/fortnitemares2019.js";
 import { galileoChallengesFlagsNow } from "../events/galileo2019.js";
 import { winterfestFlagsNow } from "../events/winterfest2019.js";
@@ -2455,7 +2456,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()) && !ownedStyleSchedule(id));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.
@@ -2540,6 +2541,7 @@ export function athenaQuestLogin(session) {
   if (athenaSeason() && profileSeason(session.profile("athena").profile) === athenaSeason().seasonNumber) {
     grantMakeGoodCosmetics(session, { addStars: (stars) => addBookXp(session, stars, seasonFunctions), grantCosmetic });
   }
+  giveBirthdayEmote(session, grantCosmetic);
   settleSeasonPromise(session, seasonFunctions);
   settleFreeBattlePassToken(session, seasonFunctions);
   settleDailyPunchCard(session);

@@ -1,7 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import { inBuild } from "../src/builds/context.js";
+import { battleBusEvents } from "../src/events/battlebus.js";
+import { birthday1420FlagsNow, birthday1420LootRows } from "../src/events/birthday1420.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
+import { sanitizeDatedFlags } from "../src/events/datedflags.js";
+import { birthdayBattleBus3rd, configureEvents, starkBattleBus } from "../src/events/events.js";
 import { hasLtm, ltms, ltmTeamsOn } from "../src/events/ltms.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
@@ -40,3 +45,37 @@ test("14.20 names the Marvel landmarks itself and keeps the Loot Sharks' row", (
   assert.equal(textHotfixSection(v1420), "");
   assert.deepEqual(livingWorldRows(v1420), livingWorldRows(v1410));
 });
+
+const at = (iso) => new Date(iso);
+const replay = (extra = {}) => ({ mode: "auto", seasonStarts: { 14: "2020-08-27" }, datedFlags: sanitizeDatedFlags(extra) });
+const withEvents = (config, run) => {
+  configureEvents(config);
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+  }
+};
+
+test("the 3rd Birthday is on from 26 September to 1 October, on 14.20 alone", () => withEvents(replay(), () => {
+  const flags = (iso, build = v1420) => inBuild(build, () => birthday1420FlagsNow(at(iso))).sort();
+  const all = ["BE01", "CalendarEvent_Anniversary2020_BR", "EventFlag.Anniversary2020_BR", "EventFlag.BirthdayBattleBus3rd"];
+  for (const iso of ["2020-09-26T15:00:00Z", "2020-10-01T23:00:00Z"]) assert.deepEqual(flags(iso), all, iso);
+  for (const iso of ["2020-09-26T12:00:00Z", "2020-10-02T01:00:00Z"]) assert.deepEqual(flags(iso), [], iso);
+  assert.deepEqual(flags("2020-09-28T12:00:00Z", v1410), []);
+  // The slices' loot goes with it.
+  const rows = (iso) => inBuild(v1420, () => birthday1420LootRows(v1420, at(iso))).map(({ row, value }) => [row, value]);
+  assert.deepEqual(rows("2020-09-28T12:00:00Z"), [["Loot_ForagedItem_TempEvent_01", 0], ["Loot_ForagedItem_TempEvent_02", 1]]);
+  assert.deepEqual(rows("2020-10-05T12:00:00Z"), []);
+}));
+
+test("turned off, the 3rd Birthday serves nothing", () => withEvents(replay({ birthday1420: { mode: "off" } }), () =>
+  assert.deepEqual(inBuild(v1420, () => birthday1420FlagsNow(at("2020-09-28T12:00:00Z"))), [])));
+
+test("14.20's Battle Bus is the birthday's by its dates, or the host's choice", () => withEvents(replay(), () => {
+  const birthday = [{ eventType: birthdayBattleBus3rd, activeUntil: "2020-10-02T00:00:00.000Z" }];
+  const buses = (choice) => battleBusEvents(birthday, v1420, { ...replay(), battleBus: choice ? { build1420: choice } : {} }).map(({ eventType }) => eventType);
+  assert.deepEqual(buses(), [birthdayBattleBus3rd]);
+  assert.deepEqual(buses("stark"), [starkBattleBus]);
+  assert.deepEqual(buses("standard"), []);
+}));

@@ -43,7 +43,7 @@ test("14.10's whiteboards go up in Stark's workshop, the Battle Bus's later, and
   assert.deepEqual(on("2020-11-20T12:00:00Z", season14({ starkWhiteboards1410: { mode: "off" } })), []);
   assert.deepEqual(on("2020-11-20T12:00:00Z", { ...season14(), mode: "off" }), []);
   const card = eventCard("starkWhiteboards1410");
-  assert.deepEqual([card.ranges, card.key, card.flags], [[[14312695, 14312695]], "first", ["SL_01", "SL_02"]]);
+  assert.deepEqual([card.ranges, card.key, card.flags], [[[14312695, 14384759]], "first", ["SL_01", "SL_02"]]);
 });
 
 test("14.10 has 14.00's Galactus in the sky and not its beacons", () => withConfig(season14(), () => {

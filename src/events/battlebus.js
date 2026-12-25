@@ -1,5 +1,5 @@
 import { currentBuild } from "../builds/context.js";
-import { anniversary2019BR, birthdayBattleBus, birthdayBattleBus2nd, currentEventsConfig, eventsActiveUntil, halloweenBattleBus, holidayDecor710,
+import { anniversary2019BR, birthdayBattleBus, birthdayBattleBus2nd, birthdayBattleBus3rd, starkBattleBus, currentEventsConfig, eventsActiveUntil, halloweenBattleBus, holidayDecor710,
   seasonalEventsOn, winterBattleBus, worldCupBattleBus } from "./events.js";
 import { season4Overrides } from "./season4flags.js";
 
@@ -13,7 +13,9 @@ import { season4Overrides } from "./season4flags.js";
 // - 6.20 to 7.40: BR_Decor_HalloweenBus (EventFlag.HalloweenBattleBus, 6.20's and 6.21's Fortnitemares), and on 7.00 1.11's
 //   EventFlag.WinterBattleBus again, on 7.10 BR_Decor_WinterBus under TopSecret (events/holidaydecor.js: the same flag
 //   turns BR_Decor_SupplyDropHoliday on, so the holiday supply drops go with it);
-// - 9.41: BR_Decor_WorldCupBus (EventFlag.WorldCupBattleBus) and BR_Decor_BirthdayBus_2nd (EventFlag.BirthdayBattleBus2nd).
+// - 9.41: BR_Decor_WorldCupBus (EventFlag.WorldCupBattleBus) and BR_Decor_BirthdayBus_2nd (EventFlag.BirthdayBattleBus2nd);
+// - 14.20: BR_Decor_BirthdayBus_3rd (EventFlag.BirthdayBattleBus3rd), served with the 3rd Birthday (events/birthday1420.js), and BR_Decor_BusUpgrade1
+//   (EventFlag.BusUpgrade1), served from 10 October 2020 (events/datedflags.js starkHangar1420).
 // Applied to the calendar's client-events (services/fortnite/calendar.js), in the Automatic mode with the seasonal events
 // on, as the switches are (events/season4flags.js).
 const standard = { id: "standard", label: "The standard Battle Bus", flag: null };
@@ -23,6 +25,8 @@ const halloween = { id: "halloween", label: "The Halloween Battle Bus (BR_Decor_
 const holiday710 = { id: "holiday", label: "The holiday Battle Bus and supply drops (BR_Decor_WinterBus)", flag: holidayDecor710 };
 const worldCup = { id: "worldCup", label: "The World Cup Battle Bus (BR_Decor_WorldCupBus)", flag: worldCupBattleBus };
 const birthday2nd = { id: "birthday2nd", label: "The 2nd Birthday Battle Bus (BR_Decor_BirthdayBus_2nd)", flag: birthdayBattleBus2nd };
+const stark = { id: "stark", label: "Tony Stark's Battle Bus (BR_Decor_BusUpgrade1)", flag: starkBattleBus };
+const birthday3rd = { id: "birthday3rd", label: "The 3rd Birthday Battle Bus (BR_Decor_BirthdayBus_3rd)", flag: birthdayBattleBus3rd };
 
 // 9.41's own: the World Cup bus from Update v9.41 (23 July 2019) and the birthday bus with the 2nd Birthday (Epic switched
 // EventFlag.BirthdayBattleBus2nd on with EventFlag.Anniversary2019_BR in the 25 July hotfix, events/birthday941.js), so the
@@ -49,7 +53,8 @@ export const battleBusGroups = [
   { id: "build700", ranges: [[4629139, 4629139]], buses: [standard, halloween, winter] },
   { id: "build710", ranges: [[4667333, 4667333]], buses: [standard, halloween, holiday710] },
   { id: "season7", ranges: [[4727874, 5046157]], buses: [standard, halloween] },
-  { id: "build941", ranges: [[7609292, 7609292]], buses: [standard, worldCup, birthday2nd], epic: epicBus941 }
+  { id: "build941", ranges: [[7609292, 7609292]], buses: [standard, worldCup, birthday2nd], epic: epicBus941 },
+  { id: "build1420", ranges: [[14384759, 14384759]], buses: [standard, stark, birthday3rd] }
 ];
 
 export const battleBusGroupOf = (changelist) => {

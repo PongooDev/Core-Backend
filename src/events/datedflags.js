@@ -3,7 +3,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   festivusCountdown, festivusLevel, festivusShow, iceKingClock, iceKingCountdown, iceKingCountdownCheck, iceKingIceLegion, iceKingLeadUp, iceKingLoadLevel, iceKingLoadSequence, iceKingStorm, iceKingStormPast,
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
-  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd,
+  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd, anniversary2020BR, birthdayBattleBus3rd, starkBattleBus,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
@@ -49,6 +49,10 @@ export const fourteenDaysSummerFinalDuck = "14DoSFinalDuckSpot";
 export const overtime941CalendarEvent = "CalendarEvent_Season9_Overtime";
 // 9.41's Schedule_Birthday2019_BR (the 2nd Birthday Challenges) the same way.
 export const birthday941CalendarEvent = "CalendarEvent_Anniversary2019_BR";
+// 14.20's Schedule_Birthday2020_BR (the 3rd Birthday Challenges) the same way.
+export const birthday1420CalendarEvent = "CalendarEvent_Anniversary2020_BR";
+// The event its cakes' BP_CalendarProps_BDay_* ask for.
+export const birthdayCakesEvent = "BE01";
 // 10.00's Urgent Missions' schedules (Schedule_BR_S10_Daily_Week01 and _Week02) the same way, each its bundle's flag beside it.
 export const urgentMission1CalendarEvent = "CalendarEvent_Season10_UrgentMission_1";
 export const urgentMission2CalendarEvent = "CalendarEvent_Season10_UrgentMission_2";
@@ -516,6 +520,19 @@ const marvelLandmarkDays = [["truck", "Trask Transport Truck, between Coral Cast
 const starkBeaconDays = [["lit", "The beacons around Frenzy Farm light up and hum", "2020-08-31"], ["forming", "The beacons' beams join and a bubble begins to form", "2020-09-03"],
   ["rifts", "The bubble grows, with its sounds and four rifts inside", "2020-09-06"], ["full", "The bubble is complete", "2020-09-08"]]
   .map(([id, label, day]) => ({ id, label, at: Date.parse(`${day}T14:00:00.000Z`) }));
+// 14.20's 3rd Birthday (events/birthday1420.js): 26 September to 1 October 2020. 🟡 The hours are Core's.
+const birthday1420At = Date.parse("2020-09-26T14:00:00.000Z");
+const birthday1420End = Date.parse("2020-10-02T00:00:00.000Z");
+// 14.20's TE01 (events/nexuswar.js): a house with posters of the Turbo car in place of Fancy View's, and the landmark Boost Pad. 🟡 Taken to be
+// Llama-Rama's, the Rocket League event of 26 September to 12 October 2020: nothing in the paks says so. The hours are Core's.
+export const llamaRamaEvent = "TE01";
+const llamaRamaAt = Date.parse("2020-09-26T14:00:00.000Z");
+const llamaRamaEnd = Date.parse("2020-10-13T00:00:00.000Z");
+// 14.20's hangar at Stark Industries (events/nexuswar.js), where the Battle Bus is worked on: a player's post of it is of 24 September 2020 (Dexerto), the
+// improved bus flew on 10 October (ScreenRant). 🟡 So the update's day and that one; the hours, and the Helicarrier's lobby changing with the hangar, are Core's.
+export const starkHangarEvent = (stage) => `SH0${stage}`;
+export const helicarrierBusEvent = (stage) => `HC_0${stage}`;
+const starkBusAt = Date.parse("2020-10-10T14:00:00.000Z");
 // Galactus, a light in 14.00's and 14.10's sky that grows: seen from Update v14.30, 13 October 2020 (Upcomer, Dexerto), to the season's event, 1 December
 // 2020, 4 PM ET. 🟡 The first day's hour is Core's.
 const galactusStart = Date.parse("2020-10-13T14:00:00.000Z");
@@ -1176,13 +1193,26 @@ export const datedEvents = [
   { id: "starkBeacons1400", name: "The Stark rift beacons (14.00)", season: 14, flag: starkBeaconEvent(0), anchor: "lit", parts: 5,
     steps: starkBeaconDays.map(({ id, label, at }, stage) => step(id, label, [starkBeaconEvent(stage)], at, starkBeaconDays[stage + 1]?.at ?? null)) },
   // 14.00's and 14.10's Galactus in the sky (events/nexuswar.js).
-  { id: "galactusSky1400", name: "Galactus in the sky (14.00 – 14.10)", season: 14, flag: galactusEvent, anchor: "coming", parts: 3,
+  { id: "galactusSky1400", name: "Galactus in the sky (14.00 – 14.20)", season: 14, flag: galactusEvent, anchor: "coming", parts: 3,
     steps: [step("coming", "A light in the sky, growing until the event", [galactusEvent], galactusStart, galactusEventAt),
       step("close", "The light at its largest", [galactusCloseEvent], galactusEventAt, null)] },
   // 14.10's whiteboards at Stark Industries (events/nexuswar.js).
-  { id: "starkWhiteboards1410", name: "Tony Stark's whiteboards (14.10)", season: 14, flag: starkWhiteboardEvent(1), anchor: "first", parts: 3,
+  { id: "starkWhiteboards1410", name: "Tony Stark's whiteboards (14.10 – 14.20)", season: 14, flag: starkWhiteboardEvent(1), anchor: "first", parts: 3,
     steps: [step("first", "The first whiteboards in Stark Industries' workshop", [starkWhiteboardEvent(1)], whiteboardsStart, season14EndDay),
       step("bus", "The whiteboards with the Battle Bus", [starkWhiteboardEvent(2)], busWhiteboardsStart, season14EndDay)] },
+  // 14.20's 3rd Birthday (events/birthday1420.js).
+  { id: "birthday1420", name: "Fortnite's 3rd Birthday (14.20)", season: 14, flag: anniversary2020BR, anchor: "birthday", parts: 2,
+    challenges: "Schedule_Birthday2020_BR", steps: [
+      step("birthday", "The 3rd Birthday: its challenges, cakes and Battle Bus", [anniversary2020BR, birthday1420CalendarEvent, birthdayCakesEvent, birthdayBattleBus3rd],
+        birthday1420At, birthday1420End)
+    ] },
+  // 14.20's Boost Pad (events/nexuswar.js).
+  { id: "llamaRama2020", name: "The Boost Pad (14.20)", season: 14, flag: llamaRamaEvent, anchor: "boostPad", parts: 2,
+    steps: [step("boostPad", "The Boost Pad, in place of Fancy View", [llamaRamaEvent], llamaRamaAt, llamaRamaEnd)] },
+  // 14.20's hangar at Stark Industries (events/nexuswar.js), and the improved bus in the air (events/battlebus.js).
+  { id: "starkHangar1420", name: "Tony Stark's Battle Bus (14.20)", season: 14, flag: starkHangarEvent(1), anchor: "building", parts: 3,
+    steps: [step("building", "The Battle Bus on the lift in Stark Industries' hangar", [starkHangarEvent(1), helicarrierBusEvent(1)], busWhiteboardsStart, starkBusAt),
+      step("ready", "The improved bus is ready, and flies", [starkHangarEvent(2), helicarrierBusEvent(2), starkBattleBus], starkBusAt, season14EndDay)] },
   // 12.61's The Device (events/thedevice.js): Epic's one show. "Start now" (or any time the admin sets) moves it.
   { id: "theDevice1261", name: "The Device (12.61)", season: 12, flag: fritterEvent, anchor: "show", parts: 4, steps: deviceSteps },
   { id: "astronomicalChallenges1241", name: "The Astronomical challenges (12.41 – 12.61)", season: 12, flag: lteJerkyChallenges, anchor: "challenges", parts: 1,

@@ -346,6 +346,9 @@ export const eventCards = [
   { id: "battleBus941", kind: "choice", choice: "battleBus", group: "build941", seasons: [9], name: "Battle Bus", builds: "9.41", ranges: [[7609292, 7609292]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the 2nd Birthday Battle Bus while the 2nd Birthday is on (its card or the Anniversary2019_BR switch), the World Cup Battle Bus otherwise (Update v9.41's). Restart the game server after a change.",
     flags: ["EventFlag.WorldCupBattleBus", "EventFlag.BirthdayBattleBus2nd"] },
+  { id: "battleBus1420", kind: "choice", choice: "battleBus", group: "build1420", seasons: [14], name: "Battle Bus", builds: "14.20", ranges: [[14384759, 14384759]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the 3rd Birthday Battle Bus while the 3rd Birthday is on (its card), the bus Tony Stark improved from 10 October 2020 (its card), the standard bus otherwise. Restart the game server after a change.",
+    flags: ["EventFlag.BusUpgrade1", "EventFlag.BirthdayBattleBus3rd"] },
   // 10.00's Season X lobby (events/events.js).
   { id: "seasonXLobby", kind: "build", seasons: [10], name: "Season X lobby", builds: "10.00 – 10.40", ranges: [[7658179, 9380822]],
     about: "Battle Royale's Season X lobby: EventFlag.LobbySeason10 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season10).",
@@ -636,13 +639,28 @@ export const eventCards = [
     about: "Fifteen beacons in a ring around Frenzy Farm, in four stages, each in place of the one before: they light up and hum (HSS0), beams join them and a bubble begins to form (HSS1), the bubble grows, with its own sounds and four rifts inside (HSS2), and it is complete (HSS3). On the season's replay: 31 August 2020, 3 September, 6 September and 8 September. 🟡 The last two days and the hour, 14:00 UTC, are Core's. Epic's bubble ended on 10 September, when Stark Industries landed there with Update v14.10; 14.00 doesn't have Stark Industries, so the bubble stays to the season's end. A match takes its stage when it starts: a change comes with the next match. HSS1 and HSS2 grow from their own start to their own end, so give them an end near by. Off, the beacons stand there dark.",
     flags: ["HSS0", "HSS1", "HSS2", "HSS3"] },
   // 14.10's whiteboards at Stark Industries (events/nexuswar.js).
-  { id: "starkWhiteboards1410", kind: "dated", dated: "starkWhiteboards1410", seasons: [14], name: "Tony Stark's whiteboards (Battle Royale)", builds: "14.10",
-    ranges: [[14312695, 14312695]], key: "first", startLabel: "The first whiteboards go up",
+  { id: "starkWhiteboards1410", kind: "dated", dated: "starkWhiteboards1410", seasons: [14], name: "Tony Stark's whiteboards (Battle Royale)", builds: "14.10 – 14.20",
+    ranges: [[14312695, 14384759]], key: "first", startLabel: "The first whiteboards go up",
     about: "Whiteboards in Stark Industries' workshop: two from the update's day, 10 September 2020 (SL_01), and two more with the Battle Bus drawn on them from 23 September (SL_02), all to the season's end. 🟡 Both days are Core's best guess from reports of the time, and so is the hour, 14:00 UTC. A match takes them when it starts: a change comes with the next match. Off, the workshop has none.",
     flags: ["SL_01", "SL_02"] },
+  // 14.20's 3rd Birthday (events/birthday1420.js).
+  { id: "birthday1420", kind: "dated", dated: "birthday1420", seasons: [14], name: "Fortnite's 3rd Birthday", builds: "14.20", ranges: [[14384759, 14384759]],
+    key: "birthday", endOfKey: true, startLabel: "Birthday starts", endLabel: "Birthday ends",
+    about: "The 3rd Birthday, from 26 September to 1 October 2020: its four challenges (play 10 matches, dance at 10 different cakes, outlast 500 opponents, gain health or shield from cake; all four for the Cake! back bling), ten cakes around the island with slices to eat, the birthday Battle Bus, and the Take The Cake emote for logging in. 🟡 The hours are Core's. Restart the game server after a change: it takes the slices when it starts. The 14.20 Battle Bus card picks another bus.",
+    flags: ["EventFlag.Anniversary2020_BR", "CalendarEvent_Anniversary2020_BR", "BE01", "EventFlag.BirthdayBattleBus3rd"] },
+  // 14.20's hangar at Stark Industries (events/nexuswar.js).
+  { id: "starkHangar1420", kind: "dated", dated: "starkHangar1420", seasons: [14], name: "Tony Stark's Battle Bus (Battle Royale)", builds: "14.20", ranges: [[14384759, 14384759]],
+    key: "building", startLabel: "The bus goes on the lift",
+    about: "Tony Stark improves the Battle Bus. From the update's day, 23 September 2020, the bus stands on the lift in Stark Industries' hangar, and without its balloon in the Helicarrier's lobby; from 10 October the improved bus stands in both and flies in every match. 🟡 The Helicarrier's part and the hours are Core's. Restart the game server after a change.",
+    flags: ["SH01", "HC_01", "SH02", "HC_02", "EventFlag.BusUpgrade1"] },
+  // 14.20's Boost Pad (events/nexuswar.js).
+  { id: "llamaRama2020", kind: "dated", dated: "llamaRama2020", seasons: [14], name: "The Boost Pad (Battle Royale)", builds: "14.20", ranges: [[14384759, 14384759]],
+    key: "boostPad", endOfKey: true, startLabel: "The Boost Pad arrives", endLabel: "Fancy View returns",
+    about: "A house with posters of the Turbo car stands in place of Fancy View's, as the landmark Boost Pad. 🟡 Core takes it to be Llama-Rama's, the Rocket League event of 26 September to 12 October 2020; the game's files don't say, and the hours are Core's.",
+    flags: ["TE01"] },
   // 14.00's and 14.10's Galactus in the sky (events/nexuswar.js).
-  { id: "galactusSky1400", kind: "dated", dated: "galactusSky1400", seasons: [14], name: "Galactus in the sky (Battle Royale)", builds: "14.00 – 14.10",
-    ranges: [[14211474, 14312695]], key: "coming", startLabel: "The light appears",
+  { id: "galactusSky1400", kind: "dated", dated: "galactusSky1400", seasons: [14], name: "Galactus in the sky (Battle Royale)", builds: "14.00 – 14.20",
+    ranges: [[14211474, 14384759]], key: "coming", startLabel: "The light appears",
     about: "A small light in the sky that grows as Galactus comes closer (SPJ01), then stays at its largest (SPJ02). On the season's replay it appears on 13 October 2020, when players first saw it (Update v14.30), and grows until the season's event on 1 December, 21:00 UTC. 🟡 The first day's hour, 14:00 UTC, is Core's. These builds only have the light, not Galactus' figure. Off, the sky is empty.",
     flags: ["SPJ01", "SPJ02"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).
