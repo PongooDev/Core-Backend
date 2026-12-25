@@ -242,7 +242,10 @@ test("a win counts for a challenge that asks for an outfit or a friend only with
     ["quest_punchcard_winwithfriend_01", { sourceTags: ordinary }, 0, "no friend"],
     ["quest_punchcard_winwithfriend_01", { squadFriends: 0 }, 0, "no friend, no tags"],
     ["quest_punchcard_winwithfriend_01", { squadFriends: 1, sourceTags: ordinary }, 1, "with a friend"],
-    ["quest_s12_locationdomination_w1_q10a", { sourceTags: ordinary }, 1, "a landing isn't asked for yet"],
+    ["quest_s12_locationdomination_w1_q10a", { sourceTags: ordinary }, 0, "landed elsewhere"],
+    ["quest_s12_locationdomination_w1_q10a", { sourceTags: [...ordinary, "Granted.Athena.Quest.Landed.DirtyDocks"], place: 10 }, 1, "landed there, 10th"],
+    ["quest_s12_locationdomination_w1_q10a", { sourceTags: [...ordinary, "Granted.Athena.Quest.Landed.DirtyDocks"], place: 11 }, 0, "landed there, 11th"],
+    ["quest_s12_locationdomination_w1_q10a", {}, 1, "a landing, a CoreV2 that reports no tags"],
   ]) {
     const objective = getAthenaQuest(questId).objectives[0];
     const item = { templateId: `Quest:${questId}`, attributes: { quest_state: "Active" }, quantity: 1 };

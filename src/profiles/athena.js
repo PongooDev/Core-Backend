@@ -1988,17 +1988,19 @@ function sideMatches(sourceTags, side) {
 // A placement row can ask for something of the player besides the place, by its source tags: 14.00's "win as Doctor Doom"
 // (quest_awakenings_hightowerdate_q04: the outfit's Cosmetics.QuestsMetaData.Awakening.HightowerDate) and "win with a
 // friend" (quest_s14_punchcard_winwithfriend: Quest.Metadata.PlayedWithSquadFriend, whom the backend knows itself).
+// 12.50's "place top 10 after landing at Dirty Docks" (Granted.Athena.Quest.Landed.DirtyDocks) asks for a quest ability's
+// tag, whose effect lasts the match (GE_Quest_TagCarrier: Infinite, with Gameplay.Effect.PersistOnDeath).
 // CoreV2 reports each player's source tags with every Cosmetics tag of their outfit; a report without one (an older CoreV2,
-// an outfit it couldn't read) leaves an outfit's row counting by the place. So do 12.60's "place top 10 after landing at
-// Dirty Docks" (Granted.Athena.Quest.Landed.DirtyDocks: 🟡 whether the player still has that tag at the end of their match
-// isn't known; CoreV2 logs the tags it reports with "placed"), the PC Bang bundles' and 11.00's Athena.HardcoreModifier.
-const outfitTags = "cosmetics.questsmetadata.";
+// an outfit it couldn't read) leaves these rows counting by the place. So do the PC Bang bundles', 11.00's
+// Athena.HardcoreModifier and 10.30's "land in a Rift Zone and finish top 10" (Athena.Quests.RiftZones.LandedInZone, which
+// CoreV2 doesn't report: 🟡 whether the zones give the pawn the tags its ability checks isn't known).
+const reportedTags = ["cosmetics.questsmetadata.", "granted.athena.quest."];
 const playedWithFriendTag = "quest.metadata.playedwithsquadfriend";
 function sourceMatches(sourceTags, reported, squadFriends) {
   const asked = (sourceTags ?? "").split(",").map((one) => one.trim().toLowerCase());
   if (asked.includes(playedWithFriendTag) && !(squadFriends > 0)) return false;
-  const outfit = asked.filter((one) => one.startsWith(outfitTags));
-  return !reported.some((tag) => tag.startsWith("cosmetics.")) || contextMatches(outfit.join(","), reported);
+  const needed = asked.filter((one) => reportedTags.some((prefix) => one.startsWith(prefix)));
+  return !reported.some((tag) => tag.startsWith("cosmetics.")) || contextMatches(needed.join(","), reported);
 }
 
 // 3.0's "in a single match" challenges (singleMatch, bAthenaMustCompleteInSingleMatch: "Eliminate 5 players in a single
