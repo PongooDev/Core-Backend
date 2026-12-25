@@ -312,6 +312,8 @@ const defaults = {
   // Battle Pass gifting (Core-Backend #386), off by default: Epic opened it with Season X. Original dates: each kind only
   // on Epic's dates (store/gifting.js), off by default.
   giftingBattlePass: false,
+  // Gifts to yourself (Core-Backend #589, store/gifting.js), off by default, as Epic had it.
+  giftingYourself: false,
   // The currency of the Store tab's real-money prices (store/currency.js): "auto" follows the player's region.
   storeCurrency: "auto",
   giftingOriginalDates: false,
@@ -1116,6 +1118,7 @@ export function createSettingsStore(dataDir) {
       settings.vivoxVoice = loaded.vivoxVoice !== false;
       settings.gifting = loaded.gifting !== false;
       settings.giftingBattlePass = loaded.giftingBattlePass === true;
+      settings.giftingYourself = loaded.giftingYourself === true;
       settings.storeCurrency = storeCurrencyValue(loaded.storeCurrency) ?? "auto";
       settings.giftingOriginalDates = loaded.giftingOriginalDates === true;
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
@@ -1323,6 +1326,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.vivoxVoice === "boolean") settings.vivoxVoice = partial.vivoxVoice;
       if (typeof partial.gifting === "boolean") settings.gifting = partial.gifting;
       if (typeof partial.giftingBattlePass === "boolean") settings.giftingBattlePass = partial.giftingBattlePass;
+      if (typeof partial.giftingYourself === "boolean") settings.giftingYourself = partial.giftingYourself;
       if (storeCurrencyValue(partial.storeCurrency)) settings.storeCurrency = partial.storeCurrency;
       if (typeof partial.giftingOriginalDates === "boolean") settings.giftingOriginalDates = partial.giftingOriginalDates;
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);

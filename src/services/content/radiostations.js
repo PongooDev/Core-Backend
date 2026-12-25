@@ -7,6 +7,8 @@
 // left silent (MediaFailedToOpen 0x12B8070, MaximumRetries 3); only a player with licensed audio off hears the component's
 // FallbackSource, Party Royale's station, in place of one whose blurl has ucp "a" (0x12B8920). 14.00 (CL-14211474), 14.10 (CL-14312695) and 14.20 (CL-14384759) have the same four
 // stations, and their player reads HLS only too.
+// 14.10 and 14.20 ask for the blurl over https:// (14.10 0x26585A0; http:// up to 14.00), which the proxy only tunnels, so nothing
+// here reached them (Core-Backend #587): CoreRedirect sends it as http:// (CoreV2 Redirect/HttpRedirect.cpp ProxiedStreamURL).
 const partyRoyaleStation = "DGeVaWdcXtfpbAaP";
 const partyRoyaleStage = "fTpbbVJbTHfGrFnH";
 // seconds: the programme's length, the sum of its audio playlist's EXTINF, which its blurl doesn't say.

@@ -8834,8 +8834,17 @@ Each starts active; quests the account already has are left as they are.`, {
         el("p", { class: "note", style: "margin:0 0 10px;", text: "From 6.31, as Epic opened it then, an item shop cosmetic can be bought for friends: the Gift button sends it in a gift wrap with a message, the giver pays its V-Bucks, and the friend finds it in their locker after a gift screen. A player can send 3 gifts in 24 hours (5 from 11.30), only to friends of the days below, not to someone who turned gifts off or already owns the item. A change shows once the game restarts." }),
         el("label", { style: "display:flex; align-items:center; gap:8px; font-size:12px; font-weight:600; color:var(--muted);" },
           el("span", { text: "Days of friendship before gifting" }), giftingDaysInput, saveGiftingDaysBtn),
-        // Battle Pass gifting and Original dates (Core-Backend #386, store/gifting.js), both off by default.
+        // Gifts to yourself (Core-Backend #589, store/gifting.js), off by default.
         el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; margin-top:12px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);" },
+          el("div", {},
+            el("div", { class: "font-semibold", text: "Gift yourself" }),
+            el("div", { class: "muted", text: "Players also find themselves in the list of friends to gift, and can buy an item as a gift for themselves, with a wrap and a message. It costs the same and counts toward the day's gifts; an item they already own can't be gifted. A change shows once the game restarts. Off by default." })),
+          toggleSwitch(shop.giftingYourself === true, async (checked) => {
+            const res = await act(api("/admin/api/settings", { giftingYourself: checked }), checked ? "Players can gift themselves" : "Players can't gift themselves");
+            if (res) showShop();
+          })),
+        // Battle Pass gifting and Original dates (Core-Backend #386, store/gifting.js), both off by default.
+        el("div", { style: "display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 16px; margin-top:8px; background:var(--surface-2); border:1px solid var(--line); border-radius:var(--radius);" },
           el("div", {},
             el("div", { class: "font-semibold", text: "Battle Pass gifting" }),
             el("div", { class: "muted", text: "The season's Battle Pass (not the bundle or tiers) can be gifted too, for its V-Bucks: the friend gets the pass and the tiers it gives. It has its own switch, apart from the item shop's (the switch above). Epic only allowed it from Season X. Whether these builds' Season tab shows its Gift button isn't confirmed. Off by default." })),

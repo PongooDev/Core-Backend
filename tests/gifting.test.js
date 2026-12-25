@@ -145,7 +145,7 @@ test("refused receivers: not friends (or not long enough), opted out, already ow
   const second = refusal(() => gift({ offerId: offer.offerId, receiverAccountIds: ["optedout", "owner", "friend"] }));
   assert.deepEqual(second.messageVars, ["[optedout, owner]", `[${receiverErrors.optedOut}, ${receiverErrors.owned}]`]);
   assert.deepEqual(refusal(() => gift({ offerId: offer.offerId, receiverAccountIds: ["sender"] })).messageVars, ["[sender]", `[${receiverErrors.notFriend}]`],
-    "not to yourself");
+    "not to yourself by default");
   assert.equal(vbucks("sender"), 5000, "nothing was paid");
   assert.ok(!ownsCosmetic(sessionFor("friend"), offer.templateId), "an eligible friend in a refused gift gets nothing");
 
@@ -154,6 +154,69 @@ test("refused receivers: not friends (or not long enough), opted out, already ow
   gift({ offerId: offer.offerId, receiverAccountIds: ["newfriend"] });
   assert.ok(ownsCosmetic(sessionFor("newfriend"), offer.templateId));
 }));
+
+test("gifts to yourself (Core-Backend #589): off by default; on, the hotfix says so and the sender pays for and gets the item and its box", () => world(({ sessionFor, befriend, gift, vbucks, setSettings }) => {
+  const options = (settings, build = v631) => giftingRuntimeOptions(build, settings);
+  assert.equal(options({ giftingYourself: true })[1], "bCanGiftYourself=true");
+  assert.equal(options({ giftingYourself: true }, "14312695")[1], "bCanGiftYourself=true");
+  assert.deepEqual(options({ giftingYourself: true }, v630), []);
+  assert.deepEqual(options({ giftingYourself: true, gifting: false }), ["bDisableGifting=true"]);
+  const store = createSettingsStore(null);
+  assert.equal(store.get().giftingYourself, false);
+  store.update({ giftingYourself: "yes" });
+  assert.equal(store.get().giftingYourself, false, "only a boolean changes it");
+  store.update({ giftingYourself: true });
+  assert.equal(store.get().giftingYourself, true);
+
+  const offer = shopOffer();
+  grant(sessionFor("sender"), "Currency:MtxPurchased", 5000);
+  befriend("sender", "newfriend", 1);
+  const own = { offerId: offer.offerId, expectedTotalPrice: offer.price, receiverAccountIds: ["sender"], giftWrapTemplateId: "GiftBox:GB_GiftWrap1", personalMessage: "To me" };
+  setSettings({ giftingYourself: true });
+  assert.deepEqual(refusal(() => gift({ ...own, expectedTotalPrice: undefined, receiverAccountIds: ["newfriend", "stranger"] })).messageVars[0], "[newfriend, stranger]",
+    "the others' rules stay");
+  gift(own);
+  const { profile } = sessionFor("sender").profile("profile0");
+  assert.equal(vbucks("sender"), 5000 - offer.price);
+  assert.ok(ownsCosmetic(sessionFor("sender"), offer.templateId));
+  const boxes = Object.values(profile.items).filter(({ templateId }) => templateId.startsWith("GiftBox:"));
+  assert.deepEqual(boxes.map(({ templateId, attributes }) => [templateId, attributes.fromAccountId, attributes.params.userMessage]), [["GiftBox:GB_GiftWrap1", "sender", "To me"]]);
+  const history = profile.stats.attributes.gift_history;
+  assert.deepEqual([history.num_sent, history.num_received, history.gifts.length, Object.keys(history.sentTo), Object.keys(history.receivedFrom)], [1, 1, 1, ["sender"], ["sender"]]);
+  assert.deepEqual(refusal(() => gift(own)).messageVars, ["[sender]", `[${receiverErrors.owned}]`], "not twice");
+}));
+
+test("gifting yourself end to end on 14.10: the switch, the hotfix, the eligibility check, the gift and its answer", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Selfgifter");
+    const call = (method, route, body) => {
+      const text = body === undefined ? undefined : JSON.stringify(body);
+      return send({ host: "127.0.0.1", port: backend.port, method, path: route,
+        headers: { "User-Agent": agentOf("14312695", "14.10"), Authorization: `bearer ${player.token}`, ...(text ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } : {}) } }, text);
+    };
+    const parsed = (answer) => (typeof answer.body === "string" ? JSON.parse(answer.body) : answer.body);
+    const hotfix = async () => String((await call("GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini")).body);
+    const offer = inBuild("14312695", shopOffer);
+    const eligible = () => call("GET", `/fortnite/api/storefront/v2/gift/check_eligibility/recipient/${player.accountId}/offer/${encodeURIComponent(offer.offerId)}`);
+    const gift = () => call("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/GiftCatalogEntry?profileId=common_core&rvn=-1`,
+      { offerId: offer.offerId, currency: "MtxCurrency", currencySubType: "", expectedTotalPrice: offer.price, gameContext: "", receiverAccountIds: [player.accountId], giftWrapTemplateId: "", personalMessage: "" });
+    await call("POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, {});
+    assert.match(await hotfix(), /bCanGiftYourself=false/);
+    assert.equal((await eligible()).status, 400);
+    assert.equal((await gift()).status, 400);
+
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { giftingYourself: true })).body.giftingYourself, true);
+    assert.match(await hotfix(), /bCanGiftYourself=true/);
+    assert.equal((await eligible()).status, 200);
+    assert.equal((await post(backend.port, `/admin/api/accounts/${player.accountId}/currency`, undefined, { key: "vbucks", quantity: 5000 })).status, 200);
+    const answer = await gift();
+    assert.equal(answer.status, 200, JSON.stringify(answer.body).slice(0, 300));
+    assert.match(JSON.stringify(parsed(answer)), /GiftBox:GB_Default/i, "the client's own answer carries the box");
+  } finally {
+    backend.close();
+  }
+});
 
 test("not enough V-Bucks, a wrong price, an offer that isn't the shop's, and gifting off", () => world(({ sessionFor, befriend, gift, vbucks, setSettings }) => {
   const offer = shopOffer();

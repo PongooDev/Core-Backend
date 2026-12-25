@@ -51,7 +51,7 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 //   (GiftBox:GB_GiftWrap1 to 4, UserFree), or GiftBox:GB_Default.
 //
 // The backend's rules, as Epic's service had them: the receivers are the sender's friends of DaysOfFriendshipBeforeCanGift
-// days (the admin panel's, 2 by default, Epic's), not the sender; who turned gifts off (SetReceiveGiftsEnabled) or owns
+// days (the admin panel's, 2 by default, Epic's), not the sender (but by giftingYourself, below); who turned gifts off (SetReceiveGiftsEnabled) or owns
 // what the offer gives is turned down; the sender's gifts in 24 hours stay within GiftLimitAmount, 3, and 5 from 11.30
 // (Update v11.30, 12 December 2019, raised the daily limit from 3 to 5). The item shop's
 // cosmetics are giftable, as at Epic's launch (not the Season Shop or the llamas), and the Battle Pass by its own switch
@@ -59,7 +59,7 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 //
 // The admin panel's switches (Core-Backend #386, 90sNath's list): item gifting (settings gifting, on by default, as
 // before), Battle Pass gifting (giftingBattlePass, off by default, as before) and Original dates (giftingOriginalDates,
-// off by default). With Original dates on, each kind is allowed only on Epic's dates, on the season's replay clock
+// off by default), and gifts to yourself (giftingYourself, off by default: PongooDev/Core-Backend#589). With Original dates on, each kind is allowed only on Epic's dates, on the season's replay clock
 // (store/itemshop.js seasonMoment, as the LTMs' Original dates: events/ltms.js), and a switch that is off keeps its kind
 // off whatever the dates say. Epic's dates (the issue's list, checked against the Fortnite Wiki's Gifting page, its
 // History section):
@@ -213,6 +213,10 @@ export const battlePassGiftingDates = [{ start: utcDay("2019-08-01"), end: Infin
 // 🟡 The first day of a season Core has no shop history of yet (none it supports), where the replay can't say the day.
 const seasonFirstDays = { 8: utcDay("2019-02-28"), 9: utcDay("2019-05-09"), 10: utcDay("2019-08-01") };
 
+// Gifts to yourself (off by default, as Epic had it): the client's bCanGiftYourself, whose gifting screen then lists the player
+// among the friends (14.10, CL-14312695, 0x580D190 reads UFortRuntimeOptions +0x2DF), and the sender's own account as a receiver here.
+export const giftingYourselfOn = (settingsValue = settingsProvider()) => settingsValue?.giftingYourself === true;
+
 export const giftingOriginalDatesOn = (settingsValue = settingsProvider()) => settingsValue?.giftingOriginalDates === true;
 
 // The moment of Epic's calendar the build's season replay stands at now (ms UTC).
@@ -276,13 +280,13 @@ export function giftInfoOf(offer, build = currentBuild(), settingsValue = settin
 }
 
 // The FortRuntimeOptions lines of the hotfix (services/fortnite/cloudstorage.js) for a build with gifting: Epic's
-// switch, its limits, and no gifts to yourself; off again when the admin panel turns gifting off.
+// switch, its limits, and whether you can gift yourself; off again when the admin panel turns gifting off.
 // With Original dates, the switch is as the dates stand when the client reads the hotfix (at login); the catalog's
 // giftInfo and GiftCatalogEntry follow the dates as they move.
 export function giftingRuntimeOptions(build, settingsValue = settingsProvider(), now = new Date()) {
   if (!hasGifting(build)) return [];
   if (!giftingOn(build, settingsValue, now)) return ["bDisableGifting=true"];
-  return ["bDisableGifting=false", "bCanGiftYourself=false", `GiftLimitAmount=${giftLimitOf(build)}`,
+  return ["bDisableGifting=false", `bCanGiftYourself=${giftingYourselfOn(settingsValue)}`, `GiftLimitAmount=${giftLimitOf(build)}`,
     `DaysOfFriendshipBeforeCanGift=${giftingFriendDays(settingsValue)}`];
 }
 
@@ -298,12 +302,17 @@ export function giftsInLastDay(tracker, now = new Date()) {
 }
 
 // Why a receiver can't be sent the offer, as the error code the gifting screen words, or null.
-function receiverRefusal({ senderId, receiverId, receiver, friends, offer, now, friendDays }) {
-  if (!receiver || receiverId === senderId) return receiverErrors.notFriend;
-  const friend = friends?.get?.(senderId, receiverId);
-  if (friend?.status !== "ACCEPTED") return receiverErrors.notFriend;
-  const since = Date.parse(friend.created);
-  if (friendDays > 0 && !(since <= now.getTime() - friendDays * dayMs)) return receiverErrors.notFriend;
+function receiverRefusal({ senderId, receiverId, receiver, friends, offer, now, settingsValue }) {
+  if (!receiver) return receiverErrors.notFriend;
+  if (receiverId === senderId) {
+    if (!giftingYourselfOn(settingsValue)) return receiverErrors.notFriend;
+  } else {
+    const friend = friends?.get?.(senderId, receiverId);
+    if (friend?.status !== "ACCEPTED") return receiverErrors.notFriend;
+    const friendDays = giftingFriendDays(settingsValue);
+    const since = Date.parse(friend.created);
+    if (friendDays > 0 && !(since <= now.getTime() - friendDays * dayMs)) return receiverErrors.notFriend;
+  }
   if (receiver.profile(giftBoxProfile).profile.stats.attributes.allowed_to_receive_gifts === false) return receiverErrors.optedOut;
   if (isGiftableBattlePass(offer) ? ownsSeasonPass(receiver, seasonNumber())
     : grantsOf(offer).some(({ templateId }) => ownsCosmetic(receiver, templateId))) return receiverErrors.owned;
@@ -322,7 +331,7 @@ export function giftEligibility({ senderId, receiverId, receiver, friends, offer
   if (!giftingOn(currentBuild(), settingsValue, now) || !offer || !(isGiftableOffer(offer) || isGiftableBattlePass(offer))
     || !offerGiftingOn(offer, currentBuild(), settingsValue, now)) return null;
   if (!receiver || !receiver.hasProfile("athena")) return { status: 404 };
-  const code = onTheServer(() => receiverRefusal({ senderId, receiverId, receiver, friends, offer, now, friendDays: giftingFriendDays(settingsValue) }));
+  const code = onTheServer(() => receiverRefusal({ senderId, receiverId, receiver, friends, offer, now, settingsValue }));
   if (code) return { status: 400, code };
   return { status: 200, body: {
     price: { currencyType: offer.currencyType, currencySubType: offer.currencySubType ?? "", regularPrice: offer.price, finalPrice: offer.price,
@@ -400,13 +409,12 @@ export function giveCatalogGift({ req, session, sessionFor, context, offer, now 
     throw new McpError("errors.com.epicgames.modules.gamesubcatalog.price_mismatch", `The price is ${total}, not ${expectedTotalPrice}`);
   }
 
-  const friendDays = giftingFriendDays(settingsValue);
   const targets = receivers.map((receiverId) => ({ receiverId, receiver: sessionFor?.(receiverId) ?? null }));
   // The receivers' profiles are read and given to in the sender's build, which isn't theirs: they keep their season (and
   // Commander XP scale) until their own client asks (builds/context.js onTheServer).
   const refused = onTheServer(() => targets.map(({ receiverId, receiver }) => ({
     receiverId,
-    code: receiverRefusal({ senderId: session.accountId, receiverId, receiver, friends: context?.friends, offer, now, friendDays })
+    code: receiverRefusal({ senderId: session.accountId, receiverId, receiver, friends: context?.friends, offer, now, settingsValue })
   }))).filter(({ code }) => code);
   if (refused.length) {
     log("Gifting", `${session.accountId}'s ${offerId} for ${refused.map(({ receiverId, code }) => `${receiverId} (${code.split(".").pop()})`).join(", ")} is turned down`);
