@@ -11,14 +11,20 @@ import { sendError } from "../../errors.js";
 //   DownloadRulesUrl "/'UserId/rules/namespaces/'Namespace"  GET  -> FContentControlsDownloadRulesResult
 //   UpdateRulesUrl   "/'UserId/rules/namespaces/'Namespace"  body FContentControlsServiceUpdateRulesParams
 // CreateUser, VerifyUser and UpdateRules complete with FOnlineError only, so the client reads just success or the
-// error. 🟡 Their HTTP verbs aren't confirmed in IDA yet (POST assumed; see D:\CoreWork\HANDOFF.md).
+// error. All three are POSTs with a JSON body (14.20 CL-14354056: 0xFFFF80092BAE77A0, 0xFFFF80092BB39790, 0xFFFF80092BB37770).
 //
 // Saved per account as account.contentControls: { enabled, pin: {salt, hash} (scrypt, never plain), ageGate,
 // pinGatedPurchasingEnabled, rules }. No record means no controls, so nobody is locked out.
 
 // FContentControlsRules' JSON names (9.21 strings 0x41045B8..; canRecieveInGameItems is Epic's spelling). 9.30's
-// client reads these; later fields (21.40: voiceChat, canUseTextChat, ugcViewing, ...) aren't in 9.21's string table.
+// client reads these. 14.10 and 14.20 have four more (14.20's serializer 0xFFFF80092BB26A20), which older clients skip; one left out
+// of the answer is false or "none" to them, which the game takes as forbidden:
+// - disabled: the PIN screen's "Disable Parental Controls" (0xFFFF80093073BE20) only saves the rules with it set, and controls are
+//   on while the user was downloaded and it isn't (0xFFFF80092D6B4EF0), so the user and the PIN stay for turning them on again.
+// - canUseTextChat, and "View and Share User Generated Content", which sets ugcViewing and ugcSharing to "none" or "all": with
+//   "none" players can only play Creative alone (0xFFFF80092D16DEF0 restricts every volume).
 const ruleDefaults = {
+  disabled: false,
   allowedToAcquire: true,
   allowedToMakePurchases: true,
   canSeeMatureLanguage: true,
@@ -31,6 +37,9 @@ const ruleDefaults = {
   canVoiceChatWithUnknowns: true,
   playtimeReportingFrequency: "none",
   purchaseReportingEnabled: false,
+  canUseTextChat: true,
+  ugcViewing: "all",
+  ugcSharing: "all",
 };
 
 export function contentControlsUser(account) {

@@ -69,3 +69,29 @@ test("content-controls: create the user with a PIN, verify it, save and serve th
     backend.close();
   }
 });
+
+test("content-controls: 14.20's rules are kept: controls turned off, text chat and user generated content", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "ContentControlsLater");
+    const id = player.accountId;
+    const rulesPath = `/content-controls/${id}/rules/namespaces/fn`;
+    const rulesOf = async () => (await get(backend.port, rulesPath, player.token)).body.data.result;
+
+    await post(backend.port, "/content-controls", player.token, { principalId: id, pin: "1234", pinConfirm: "1234" });
+    // Left out, the client would read them as false and "none": no text chat, no Creative islands of others.
+    const { disabled, canUseTextChat, ugcViewing, ugcSharing } = await rulesOf();
+    assert.deepEqual({ disabled, canUseTextChat, ugcViewing, ugcSharing }, { disabled: false, canUseTextChat: true, ugcViewing: "all", ugcSharing: "all" });
+
+    await post(backend.port, rulesPath, player.token, { pin: "1234", canUseTextChat: false, ugcViewing: "none", ugcSharing: "none" });
+    await post(backend.port, rulesPath, player.token, { pin: "1234", disabled: true });
+    const saved = await rulesOf();
+    assert.deepEqual([saved.disabled, saved.canUseTextChat, saved.ugcViewing, saved.ugcSharing], [true, false, "none", "none"]);
+    // The user stays, for "Re-enable".
+    assert.equal((await downloadUser(backend.port, id, player.token)).status, 200);
+    await post(backend.port, rulesPath, player.token, { pin: "1234", disabled: false });
+    assert.equal((await rulesOf()).disabled, false);
+  } finally {
+    backend.close();
+  }
+});
