@@ -128,7 +128,7 @@ export function createContext(config) {
   const settings = createSettingsStore(config.dataDir);
   const adminAuth = createAdminAuthStore(config.dataDir);
   configureItemShop(() => settings.get().itemShop);
-  configureCommunityVotes({ mode: () => settings.get().communityVote, store: createCommunityVoteStore(config.dataDir) });
+  configureCommunityVotes({ mode: () => settings.get().communityVote, outfits: () => settings.get().communityVoteOutfits, store: createCommunityVoteStore(config.dataDir) });
   configureEvents(() => settings.get().events);
   configureLtms(() => settings.get());
   configureChallenges(() => settings.get());

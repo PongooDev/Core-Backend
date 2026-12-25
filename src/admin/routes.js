@@ -88,7 +88,7 @@ import { isServerAccountName, validatePassword } from "../accounts/password.js";
 import { banTypes, banUntil, checkBanAddress, isActiveBan, maxBanHours, untilText } from "../accounts/bans.js";
 import { EmailError } from "../accounts/store.js";
 import { rewardItem } from "../friendcodes/rewards.js";
-import { communityVoteStatus, defaultCommunityVoteMode } from "../store/communityvotes.js";
+import { communityVoteOutfitsValue, communityVoteStatus, defaultCommunityVoteMode, maxCommunityVoteOutfits } from "../store/communityvotes.js";
 import { creatorCodePattern, creatorList, creatorNames, maxCreators, payoutPercent, payoutPercentValue } from "../store/creators.js";
 import { extraPackBuilds, extraPacks } from "../store/currency.js";
 import { giftingFriendDays, giftingStateOf } from "../store/gifting.js";
@@ -1616,6 +1616,16 @@ export function adminRoutes(context) {
     }
     // The creators themselves change through /admin/api/creators.
     if (req.body?.creators !== undefined) return invalid(res, "Change the creators with /admin/api/creators");
+    // Community Choice's outfits (store/communityvotes.js): what the custom shop can sell, spelled as the data does.
+    let voteOutfits = req.body?.communityVoteOutfits;
+    if (voteOutfits !== undefined && voteOutfits !== null) {
+      if (!communityVoteOutfitsValue(voteOutfits)) {
+        return invalid(res, `communityVoteOutfits must be null or up to ${maxCommunityVoteOutfits} different outfits, each [templateId, price] with a price from 1 to ${bundleLimits.maxPrice} V-Bucks`);
+      }
+      const unknown = voteOutfits.find(([id]) => !customShopItemId(id));
+      if (unknown) return invalid(res, `The shop can't sell ${unknown[0].slice(0, 80)}`);
+      voteOutfits = voteOutfits.map(([id, price]) => [customShopItemId(id), price]);
+    }
     // Extra packs (#563): { offerId: true or false } of known packs, or null for none.
     const extra = req.body?.extraPacks;
     if (extra !== undefined && extra !== null) {
@@ -1658,6 +1668,7 @@ export function adminRoutes(context) {
       giftingOriginalDates: req.body?.giftingOriginalDates,
       purchaseMode: req.body?.purchaseMode,
       communityVote: req.body?.communityVote,
+      communityVoteOutfits: voteOutfits,
       twitchPrimePack: req.body?.twitchPrimePack,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
@@ -1847,6 +1858,7 @@ export function adminRoutes(context) {
       purchaseMode: settings?.get?.()?.purchaseMode === "code" ? "code" : "free",
       // Community Choice (store/communityvotes.js), switched with /admin/api/settings, and the shown season's vote now.
       communityVote: settings?.get?.()?.communityVote ?? defaultCommunityVoteMode,
+      communityVoteOutfits: settings?.get?.()?.communityVoteOutfits?.at(-1)?.outfits ?? [],
       communityVoteNow: withoutSeasonStartRecording(() => inBuild(build, () => communityVoteStatus(now, config, s))),
       // Support-A-Creator's enabled codes (store/creators.js), set with /admin/api/creators.
       creatorNames: creatorNames(settings?.get?.() ?? {}),

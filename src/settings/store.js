@@ -18,7 +18,7 @@ import { defaultSeason4Flags, sanitizeSeason4Flags } from "../events/season4flag
 import { defaultDatedFlags, sanitizeDatedFlags } from "../events/datedflags.js";
 import { defaultStormDestruction, sanitizeStormDestruction } from "../events/stormdestruction.js";
 import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, sanitizePublishAccounts, withLegacyNames } from "../store/creators.js";
-import { communityVoteModeValue, defaultCommunityVoteMode } from "../store/communityvotes.js";
+import { changeCommunityVoteOutfits, communityVoteModeValue, communityVoteOutfitsValue, defaultCommunityVoteMode, loadCommunityVoteOutfits } from "../store/communityvotes.js";
 import { storeCurrencyValue } from "../store/regionprices.js";
 import { defaultGiftingFriendDays, giftingFriendDaysValue } from "../store/gifting.js";
 import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
@@ -324,6 +324,8 @@ const defaults = {
   purchaseMode: "free",
   // The item shop's Community Choice (store/communityvotes.js communityVoteModes): on Epic's dates, all through every season, or off.
   communityVote: defaultCommunityVoteMode,
+  // The host's own outfits for it, with when each change was made (store/communityvotes.js); update takes [[templateId, price]], null for none.
+  communityVoteOutfits: [],
   // Storm Shield structure limits (Core-Backend #115, services/fortnite/structurelimit.js): how many player-built
   // pieces and traps a Storm Shield holds before building is refused (its game state's MaxPlayerStructures, 3000 in
   // the game). structureLimit is every Storm Shield's (null: the game's own), and structureLimits holds a Storm
@@ -1129,6 +1131,7 @@ export function createSettingsStore(dataDir) {
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
       settings.purchaseMode = loaded.purchaseMode === "code" ? "code" : "free";
       settings.communityVote = communityVoteModeValue(loaded.communityVote) ?? defaultCommunityVoteMode;
+      settings.communityVoteOutfits = loadCommunityVoteOutfits(loaded.communityVoteOutfits);
       settings.twitchPrimePack = loaded.twitchPrimePack === true;
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
@@ -1240,6 +1243,7 @@ export function createSettingsStore(dataDir) {
         creativeLtmIslands: settings.creativeLtmIslands ? JSON.parse(JSON.stringify(settings.creativeLtmIslands)) : undefined,
         creativeFeaturedHub: settings.creativeFeaturedHub ?? undefined,
         subgameSelect: settings.subgameSelect ? JSON.parse(JSON.stringify(settings.subgameSelect)) : undefined,
+        communityVoteOutfits: structuredClone(settings.communityVoteOutfits ?? []),
         itemShop: settings.itemShop ? JSON.parse(JSON.stringify(settings.itemShop)) : { mode: "fnbr", rotationHour: 0, weeklyDurationDays: 7 },
         events: JSON.parse(JSON.stringify(settings.events ?? defaults.events)),
         battlepass: JSON.parse(JSON.stringify(settings.battlepass ?? defaults.battlepass)),
@@ -1337,6 +1341,8 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.giftingOriginalDates === "boolean") settings.giftingOriginalDates = partial.giftingOriginalDates;
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);
       if (partial.purchaseMode === "free" || partial.purchaseMode === "code") settings.purchaseMode = partial.purchaseMode;
+      const voteOutfits = partial.communityVoteOutfits === undefined ? undefined : communityVoteOutfitsValue(partial.communityVoteOutfits);
+      if (voteOutfits) settings.communityVoteOutfits = changeCommunityVoteOutfits(settings.communityVoteOutfits ?? [], structuredClone(voteOutfits), settings.communityVote);
       if (communityVoteModeValue(partial.communityVote)) settings.communityVote = partial.communityVote;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});

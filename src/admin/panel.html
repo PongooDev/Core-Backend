@@ -9046,6 +9046,22 @@ Each starts active; quests the account already has are left as they are.`, {
 
       // Community Choice, the shop's vote (store/communityvotes.js).
       const vote = shop.communityVoteNow;
+      const voteOutfits = shop.communityVoteOutfits || [];
+      const saveVoteOutfits = async (outfits) => {
+        if (await act(api("/admin/api/settings", { communityVoteOutfits: outfits }), "Outfits saved")) showShop();
+      };
+      const voteOutfitRow = ([templateId, price], index) => {
+        const cosmetic = (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
+        return el("div", { style: "display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px;" },
+          itemIcon(templateId, shop.showItemImages),
+          el("div", { style: "flex:1 1 200px; min-width:0;" },
+            el("strong", { text: cosmetic?.name ?? templateId.split(":")[1] }),
+            cosmetic ? null : el("div", { class: "s", style: "font-size:11px; color:var(--amber);", text: `Not in ${seasonTitle(currentShopSeason)}: its votes are drawn` })),
+          el("input", { class: "field num", type: "number", min: "1", max: "100000", value: String(price), "aria-label": "Price in V-Bucks", style: "width:110px;",
+            onchange: (e) => saveVoteOutfits(voteOutfits.map((entry, i) => (i === index ? [templateId, Number(e.target.value)] : entry))) }),
+          el("span", { class: "muted", style: "font-size:12px;", text: "V-Bucks" }),
+          btn("✕ Remove", () => saveVoteOutfits(voteOutfits.filter((_, i) => i !== index)), "danger small"));
+      };
       const communityVoteSection = el("section", { class: "panel" },
         el("div", { class: "panel-head", style: "margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:12px;" },
           el("h2", { text: "Community Choice" }),
@@ -9055,7 +9071,14 @@ Each starts active; quests the account already has are left as they are.`, {
           } }, [["dates", "Epic's dates"], ["on", "Always"], ["off", "Off"]].map(([value, label]) => el("option", { value, text: label, selected: value === shop.communityVote })))),
         el("p", { class: "note", style: "margin:0;", text: "Players on 10.30 and later vote in the item shop for one of three outfits, once a day, and the winner is sold the next day. Epic held four votes: two in Season X and two in Chapter 2 Season 1. \"Epic's dates\" holds those on their days of the historical shop. \"Always\" also holds a vote every three days in every season." }),
         el("p", { class: "note", style: "margin:8px 0 0;", text: !vote ? "No vote is on in this season now."
-          : `${vote.voting ? "Voting ends" : `${vote.winner} won and is on sale until`} ${new Date(vote.ends).toLocaleString()}. ${vote.candidates.map(({ name, votes }) => `${name}: ${votes}`).join(", ")}.` }));
+          : `${vote.voting ? "Voting ends" : `${vote.winner} won and is on sale until`} ${new Date(vote.ends).toLocaleString()}. ${vote.candidates.map(({ name, votes }) => `${name}: ${votes}`).join(", ")}.` }),
+        el("div", { style: "margin-top:12px;" },
+          el("p", { class: "note", style: "margin:0;", text: "For \"Always\", pick up to three outfits of your own; Core draws the rest. Versions that lack one of them vote on three drawn outfits. While \"Always\" is on, a change counts from the next vote: the one that is on keeps its outfits and its votes." }),
+          ...voteOutfits.map(voteOutfitRow),
+          voteOutfits.length < 3 ? el("div", { class: "actions", style: "margin-top:10px;" }, btn("+ Add Outfit", () => openCosmeticPicker((c, price) => {
+            if (voteOutfits.some(([id]) => id.toLowerCase() === c.templateId.toLowerCase())) return toast(`${c.name} is picked already`, true);
+            saveVoteOutfits([...voteOutfits, [c.templateId, price]]);
+          }, null, "Outfit"), "ghost small")) : null));
 
       const activeMode = shop.mode || "fnbr";
 
@@ -9084,10 +9107,11 @@ Each starts active; quests the account already has are left as they are.`, {
 
       // Modal cosmetic picker with colored cards
       // multi: {name, items, price} of a bundle being made or changed (CoreV2 #913); the cards then toggle, and onSelect gets the bundle.
-      function openCosmeticPicker(onSelect, multi = null) {
+      // only: the one type to pick from.
+      function openCosmeticPicker(onSelect, multi = null, only = "") {
         const picked = multi ? [...multi.items] : [];
         const cosmeticOf = (templateId) => (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
-        let filterCategory = "";
+        let filterCategory = only;
         let searchQuery = "";
         // "" for both, "sold" for what Epic's shop sold, "never" for the rest (store/itemshop.js neverSold).
         let filterSold = "";
@@ -9264,7 +9288,7 @@ Each starts active; quests the account already has are left as they are.`, {
           bundleBar,
           el("p", { class: "note", text: "Select a cosmetic item to add to the shop. Never sold: Epic's item shop didn't sell it (Battle Pass rewards, umbrellas, event and founder items, and types it never had)." }),
           el("div", { style: "display:flex; gap:10px;" }, searchInput, soldSelect),
-          filterChips,
+          only ? null : filterChips,
           listContainer
         );
 

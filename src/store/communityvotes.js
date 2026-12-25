@@ -5,7 +5,7 @@ import { currentBuild } from "../builds/context.js";
 import { McpError } from "../errors.js";
 import { athenaCosmetics } from "../gamedata/athena.js";
 import { readJson, writeJson } from "../json-file.js";
-import { currentShopConfig, featuredDisplayAsset, itemShopOffers, seasonMoment, seasonOfBuild, seasonStart, shopDay, soldBefore } from "./itemshop.js";
+import { bundleLimits, currentShopConfig, featuredDisplayAsset, itemShopOffers, seasonMoment, seasonOfBuild, seasonStart, shopDay, soldBefore } from "./itemshop.js";
 
 // Community Choice, the item shop's vote (Core-Backend #592): three outfits, "ONE VOTE EVERY DAY" that can't be undone, and the winner
 // in the shop for a day (the texts of 14.20's ComModalTutorialPopup). Update v10.30 brought it (CL-8569414). What the client reads,
@@ -41,15 +41,39 @@ export const epicVotes = {
 };
 
 // The admin panel's setting: "dates", Epic's votes on their days of the season's replay and none in any other season; "on", those and
-// votes of Core's own all through every season; "off".
+// votes of Core's own all through every season, on outfits the host picks or drawn ones; "off".
 export const communityVoteModes = ["dates", "on", "off"];
 export const defaultCommunityVoteMode = "dates";
 export const communityVoteModeValue = (value) => (communityVoteModes.includes(value) ? value : undefined);
 
+// The host's own outfits for "on": up to three [templateId, price], the rest of the three drawn; none, all are drawn. Kept as
+// [{since, outfits}], since a vote keeps the outfits it opened with and its votes: a change counts from the next one. With no vote of
+// Core's own on, it counts at once.
+export const maxCommunityVoteOutfits = 3;
+export const communityVoteOutfitsValue = (value) => {
+  const outfits = value === null ? [] : value;
+  return Array.isArray(outfits) && outfits.length <= maxCommunityVoteOutfits
+    && outfits.every((entry) => Array.isArray(entry) && entry.length === 2 && typeof entry[0] === "string" && /^AthenaCharacter:\w+$/i.test(entry[0])
+      && Number.isInteger(entry[1]) && entry[1] >= 1 && entry[1] <= bundleLimits.maxPrice)
+    && new Set(outfits.map(([id]) => id.toLowerCase())).size === outfits.length ? outfits : undefined;
+};
+export const loadCommunityVoteOutfits = (value) => (Array.isArray(value)
+  ? value.filter((change) => Number.isFinite(Date.parse(change?.since)) && communityVoteOutfitsValue(change.outfits))
+    .map(({ since, outfits }) => ({ since, outfits })) : []);
+export function changeCommunityVoteOutfits(changes, outfits, mode, now = new Date()) {
+  if (mode !== "on") return outfits.length ? [{ since: new Date(0).toISOString(), outfits }] : [];
+  if (JSON.stringify(changes.at(-1)?.outfits ?? []) === JSON.stringify(outfits)) return changes;
+  // A vote that is on opened within the last cycle: older changes than the one it opened with are done.
+  const open = changes.findLastIndex(({ since }) => Date.parse(since) <= now.getTime() - cycleDays * dayMs);
+  return [...changes.slice(Math.max(0, open)), { since: now.toISOString(), outfits }];
+}
+
 let modeProvider = () => defaultCommunityVoteMode;
+let outfitsProvider = () => [];
 let ballots = createCommunityVoteStore(null);
-export function configureCommunityVotes({ mode, store } = {}) {
+export function configureCommunityVotes({ mode, outfits, store } = {}) {
   modeProvider = typeof mode === "function" ? mode : () => defaultCommunityVoteMode;
+  outfitsProvider = typeof outfits === "function" ? outfits : () => [];
   ballots = store ?? createCommunityVoteStore(null);
 }
 
@@ -91,16 +115,23 @@ const voteDays = 2;
 const cycleDays = voteDays + 1;
 const rank = (seed, id) => crypto.createHash("sha256").update(`${seed}:${id}`).digest("hex");
 
-function drawnEntries(start, season, config) {
+function drawnEntries(start, season, config, picked = []) {
   const cosmetics = athenaCosmetics();
   const onSale = new Set(Array.from({ length: cycleDays }, (_, day) => shopDay(new Date(start + day * dayMs), config, season))
-    .flatMap(({ featured, daily }) => [...featured, ...daily]).map(([id]) => id.toLowerCase()));
+    .flatMap(({ featured, daily }) => [...featured, ...daily]).concat(picked).map(([id]) => id.toLowerCase()));
   const pool = soldBefore(new Date(start), config, season).filter(([id, , { firstBuild = 0 }]) =>
     cosmetics[id]?.class === "AthenaCharacterItemDefinition" && Number(currentBuild()) >= firstBuild && !onSale.has(id.toLowerCase()));
   const withArt = pool.filter(([id]) => featuredDisplayAsset(id));
   const seed = `${season}:${new Date(start).toISOString().slice(0, 10)}`;
   return (withArt.length >= 3 ? withArt : pool).map((entry) => [rank(seed, entry[0].toLowerCase()), entry])
     .sort(([a], [b]) => (a < b ? -1 : 1)).slice(0, 3).map(([, entry]) => entry);
+}
+
+// The host's outfits of the vote that opened at start, filled up with drawn ones. A build that lacks one of them draws all three.
+function ownEntries(start, season, config) {
+  const picked = (outfitsProvider() ?? []).findLast(({ since }) => Date.parse(since) <= start)?.outfits ?? [];
+  const sold = picked.length > 0 && offersOf(picked, new Date(start)).length === picked.length;
+  return sold ? [...picked, ...drawnEntries(start, season, config, picked)].slice(0, 3) : drawnEntries(start, season, config);
 }
 
 function electionOf({ start, ends, entries, epic }, season) {
@@ -131,9 +162,9 @@ export function currentElection(now = new Date(), config = currentShopConfig(), 
   const from = historic.length ? seasonMoment(new Date(start), config, season).getTime() : 0;
   if (historic.some((vote) => vote.start < from + cycleDays * dayMs && vote.ends + dayMs > from)) return null;
   // Every catalog and offer looks it up, so the last draw is kept.
-  const key = [currentBuild(), season, start, config.mode, config.rotationHour].join();
+  const key = [currentBuild(), season, start, config.mode, config.rotationHour, JSON.stringify(outfitsProvider())].join();
   if (drawn?.key !== key) {
-    drawn = { key, election: electionOf({ start, ends: start + voteDays * dayMs, entries: drawnEntries(start, season, config), epic: false }, season) };
+    drawn = { key, election: electionOf({ start, ends: start + voteDays * dayMs, entries: ownEntries(start, season, config), epic: false }, season) };
   }
   return drawn.election;
 }

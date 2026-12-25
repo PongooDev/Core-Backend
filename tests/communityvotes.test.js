@@ -4,7 +4,7 @@ import { stateFiles } from "../src/backup/archive.js";
 import { inBuild } from "../src/builds/context.js";
 import { athenaCosmetics } from "../src/gamedata/athena.js";
 import { storefronts } from "../src/store/catalog.js";
-import { communityVoteRuntimeOptions, configureCommunityVotes, currentElection, withCommunityWinner, winnersStorefront } from "../src/store/communityvotes.js";
+import { changeCommunityVoteOutfits, communityVoteRuntimeOptions, configureCommunityVotes, currentElection, withCommunityWinner, winnersStorefront } from "../src/store/communityvotes.js";
 import { configureItemShop, itemShopOffers } from "../src/store/itemshop.js";
 import { atMoment, get, post, send, startBackend, userLogin } from "./helpers.js";
 
@@ -17,9 +17,9 @@ const at = (iso) => new Date(`${iso}:00Z`);
 const names = (election) => election?.candidates.map(({ title }) => title) ?? null;
 
 // Runs with a setting, the season's shop on Epic's own days.
-function withShop(mode, run, shop = {}) {
+function withShop(mode, run, shop = {}, outfits = []) {
   configureItemShop(() => ({ mode: "fnbr", seasonStarts, ...shop }));
-  configureCommunityVotes({ mode: () => mode });
+  configureCommunityVotes({ mode: () => mode, outfits: () => outfits });
   try {
     return run();
   } finally {
@@ -156,3 +156,66 @@ test("a client votes once a day, the vote is counted and kept, and the most vote
     backend.close();
   }
 }));
+
+const bandolier = ["AthenaCharacter:cid_131_athena_commando_m_warpaint", 1111];
+const flytrap = ["AthenaCharacter:cid_132_athena_commando_m_venus", 900];
+const riley = ["AthenaCharacter:cid_612_athena_commando_f_streetopspink", 1200];
+
+test("the host's outfits are voted on, filled up to three; a build that lacks one draws all three, and Epic's votes stay Epic's", () => {
+  const always = (since) => [{ since, outfits: [bandolier, flytrap] }];
+  const prices = (vote) => vote.candidates.map(({ templateId, price }) => [templateId, price]);
+  const drawn = withShop("on", () => prices(election("14.20", "2020-08-28T12:00")));
+  withShop("on", () => {
+    const vote = election("14.20", "2020-08-28T12:00");
+    assert.deepEqual(prices(vote).slice(0, 2), [bandolier, flytrap]);
+    assert.equal(new Set(vote.candidates.map(({ offerId }) => offerId)).size, 3);
+    const winner = inBuild(versions["14.20"], () => storefronts(null, at("2020-08-29T12:00"))).find(({ name }) => name === winnersStorefront);
+    assert.deepEqual(winner.catalogEntries.map(({ prices: [{ finalPrice }] }) => finalPrice), [1111], "the first one, at the host's price");
+    assert.equal(names(election("10.40", "2019-09-12T12:00"))[1], "Yee-Haw!");
+  }, {}, always("1970-01-01T00:00:00.000Z"));
+  withShop("on", () => {
+    assert.ok(prices(election("11.21", "2019-10-16T12:00")).some(([id]) => id === riley[0]));
+    const old = election("10.40", "2019-08-02T12:00");
+    assert.equal(old.candidates.length, 3);
+    assert.ok(!prices(old).some(([id]) => id === riley[0] || id === bandolier[0]), "10.40 hasn't Riley");
+  }, {}, [{ since: "1970-01-01T00:00:00.000Z", outfits: [bandolier, riley] }]);
+  withShop("on", () => {
+    assert.deepEqual(prices(election("14.20", "2020-08-28T12:00")), drawn, "changed after the vote opened");
+    assert.deepEqual(prices(election("14.20", "2020-08-30T12:00")).slice(0, 2), [bandolier, flytrap], "from the next one");
+  }, {}, always("2020-08-28T10:00:00.000Z"));
+});
+
+test("changes to the outfits keep the one an open vote began with", () => {
+  const now = Date.parse("2026-01-10T00:00:00Z");
+  const change = (changes, outfits, days, mode = "on") => changeCommunityVoteOutfits(changes, outfits, mode, new Date(now + days * dayMs));
+  const first = change([], [bandolier], 0, "dates");
+  assert.deepEqual(first, [{ since: "1970-01-01T00:00:00.000Z", outfits: [bandolier] }], "no vote of Core's is on: at once");
+  const second = change(first, [flytrap], 0);
+  assert.equal(change(second, [flytrap], 1), second);
+  const third = change(second, [], 1);
+  assert.deepEqual(third.map(({ outfits }) => outfits), [[bandolier], [flytrap], []]);
+  assert.deepEqual(change(third, [riley], 10).map(({ outfits }) => outfits), [[], [riley]], "votes long over need no outfits");
+  assert.deepEqual(change(third, [], 0, "off"), []);
+});
+
+test("the panel takes up to three outfits the shop can sell, with prices, and keeps them over a restart", async () => {
+  let backend = await startBackend();
+  const save = (communityVoteOutfits) => post(backend.port, "/admin/api/settings", undefined, { communityVoteOutfits });
+  const saved = async () => (await get(backend.port, "/admin/api/shop?season=14")).body.communityVoteOutfits;
+  try {
+    assert.deepEqual(await saved(), []);
+    assert.equal((await save([[bandolier[0].toUpperCase().replace("ATHENACHARACTER", "AthenaCharacter"), 1111], flytrap])).status, 200);
+    assert.deepEqual(await saved(), [bandolier, flytrap], "spelled as the data does");
+    for (const wrong of ["x", [bandolier, bandolier], [bandolier, flytrap, riley, ["AthenaCharacter:cid_543_athena_commando_m_llamahero", 5]], [[bandolier[0], 0]], [[bandolier[0], 1.5]], [[bandolier[0], "800"]],
+      [[bandolier[0], 100001]], [[bandolier[0]]], [["AthenaPickaxe:pickaxe_id_314_weepingwoodsmale1h", 800]], [["AthenaCharacter:cid_nothing", 800]], [["AthenaCharacter:cid_001_athena_commando_f_default", 800]]]) {
+      assert.equal((await save(wrong)).status, 400, JSON.stringify(wrong));
+    }
+    assert.deepEqual(await saved(), [bandolier, flytrap]);
+    backend = await backend.restart();
+    assert.deepEqual(await saved(), [bandolier, flytrap]);
+    assert.equal((await save(null)).status, 200);
+    assert.deepEqual(await saved(), []);
+  } finally {
+    backend.close();
+  }
+});
