@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { currentBuild } from "../../../builds/context.js";
 import { McpError } from "../../../errors.js";
 import { log } from "../../../log.js";
 import { getDifficulty } from "../../../gamedata/world.js";
@@ -41,8 +42,8 @@ function advance(session, updates, held = null) {
 // Whether a player's Battle Royale quest progress is skipped as their match is a custom matchmaking key's (#186,
 // matchmaking/sessions.js rewardlessMatch); logged when it is.
 function customMatchSkips(context, accountId, command, at = Date.now()) {
-  if (!rewardlessMatch(context.sessions, context.settings?.get?.(), accountId, at)) return false;
-  log("MCP", `${command} for ${accountId}: a custom match (key ${customKeyOf(context.sessions, accountId)}), no challenge progress`);
+  if (!rewardlessMatch(context.sessions, context.settings?.get?.(), accountId, at, currentBuild())) return false;
+  log("MCP", `${command} for ${accountId}: a custom match (key ${customKeyOf(context.sessions, accountId, at, currentBuild())}), no challenge progress`);
   return true;
 }
 

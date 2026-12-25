@@ -124,29 +124,36 @@ const players = (session) => [...session.publicPlayers, ...session.privatePlayer
 export const sessionMembers = (session) => [...new Set([...Object.keys(session.keys), ...players(session)])];
 const currentPlayers = (session) => players(session).length;
 
-// The custom matchmaking key (#186) of the match a player is playing, null for a public match or a player on no session.
-// The gameserver's reports name no session (CoreV2's recordresults has its own match id, UpdateQuests only the progress),
-// so the player's session is the one they are registered on now, else the latest they were on (as their keys stay).
-// at: when the report was made, for one that is sent again later: a match given its key after that isn't the report's.
-export function customKeyOf(sessions, accountId, at = Date.now()) {
-  const latest = (list) => list.sort((a, b) => Date.parse(b.lastUpdated) - Date.parse(a.lastUpdated))[0];
+// The session of the match a player's report comes from, which names none (CoreV2's recordresults has its own match id, UpdateQuests
+// only the progress): the one they are registered on now, else the one they came to last (joined; their keys stay). Not the one heard
+// from last: the server of a match they left goes on heartbeating beside the one they play on now. build: the report's, when it
+// names one: a player out of a match can be in another build's by the time their team's result comes.
+export function reportSession(sessions, accountId, build = null) {
   const live = sessions?.list?.() ?? [];
-  const session = latest(live.filter((entry) => players(entry).includes(accountId)))
-    ?? latest(live.filter((entry) => sessionMembers(entry).includes(accountId)));
+  const ofBuild = build ? live.filter((session) => session.hostBuild === String(build) && sessionMembers(session).includes(accountId)) : [];
+  const list = ofBuild.length ? ofBuild : live;
+  const cameAt = (session) => Date.parse(session.joined?.[accountId] ?? session.lastUpdated);
+  const latest = (found) => found.sort((a, b) => cameAt(b) - cameAt(a))[0];
+  return latest(list.filter((session) => players(session).includes(accountId))) ?? latest(list.filter((session) => sessionMembers(session).includes(accountId)));
+}
+
+// The custom matchmaking key (#186) of the match a player is playing, null for a public match or a player on no session.
+// at: when the report was made, for one that is sent again later: a match given its key after that isn't the report's.
+export function customKeyOf(sessions, accountId, at = Date.now(), build = null) {
+  const session = reportSession(sessions, accountId, build);
   return Date.parse(session?.customKeyAt ?? 0) > at ? null : session?.customKey ?? null;
 }
 
 // The build of the match a player's report comes from, when it names none (CoreV2's own, User-Agent "Core V2"): the one their session's
-// gameserver named when it made the session (its own client's requests name it), the latest such session's.
-export const matchBuildOf = (sessions, accountId) => sessions.list()
-  .filter((session) => buildVersions[session.hostBuild] && sessionMembers(session).includes(accountId))
-  .sort((a, b) => Date.parse(b.lastUpdated) - Date.parse(a.lastUpdated))[0]?.hostBuild;
+// gameserver named when it made the session (its own client's requests name it).
+export const matchBuildOf = (sessions, accountId) =>
+  reportSession({ list: () => sessions.list().filter((session) => buildVersions[session.hostBuild]) }, accountId)?.hostBuild;
 
 // Whether a player's match gives no challenge progress, season XP or V-Bucks: a custom matchmaking key's match while the
 // admin panel's "Custom matches give no challenge progress or rewards" (settings.customMatchNoRewards) is on, its
 // default. Epic's custom matches gave none.
-export function rewardlessMatch(sessions, settings, accountId, at = Date.now()) {
-  return settings?.customMatchNoRewards !== false && customKeyOf(sessions, accountId, at) !== null;
+export function rewardlessMatch(sessions, settings, accountId, at = Date.now(), build = null) {
+  return settings?.customMatchNoRewards !== false && customKeyOf(sessions, accountId, at, build) !== null;
 }
 
 // The open slots follow the lists: each list's maximum less the players in it. The server checks the counts it gets back
@@ -226,6 +233,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
   }
 
   const touch = (session) => { session.lastUpdated = new Date().toISOString(); };
+  const join = (session, accountId) => { session.joined = { ...session.joined, [accountId]: new Date().toISOString() }; };
 
   return {
     // connectionAddress: where the create request came from, the server's address when its body names none.
@@ -244,6 +252,8 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
         // Core's: its match has ended (setStarted), so it isn't offered for rejoin (CoreV2 #510).
         ended: false,
         keys: {},
+        // Core's: account id -> when the player last came to the session (reportSession).
+        joined: {},
         zoneDifficulty: "",
         hostAccountId: String(hostAccountId ?? ""),
         remoteHost: Boolean(remoteHost),
@@ -298,7 +308,9 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       if (!session) return undefined;
       for (const list of ["publicPlayers", "privatePlayers"]) {
         for (const accountId of Array.isArray(body?.[list]) ? body[list].map(String) : []) {
-          if (!players(session).includes(accountId)) session[list].push(accountId);
+          if (players(session).includes(accountId)) continue;
+          session[list].push(accountId);
+          join(session, accountId);
         }
       }
       countOpenSlots(session);
@@ -474,6 +486,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       if (!session) return undefined;
       if (!session.keys[accountId]) {
         session.keys[accountId] = crypto.randomBytes(32).toString("base64");
+        join(session, accountId);
         persist();
       }
       return session.keys[accountId];
@@ -490,7 +503,7 @@ const defaultNetwork = createNetwork();
 // A session hosted on another PC (Core-Backend #125) is handed out with that PC's address as it is: this machine's
 // addresses would send the player to the wrong PC.
 export function sessionJson(session, viewer, network = defaultNetwork) {
-  const { keys, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, match, ended, ...json } = session;
+  const { keys, joined, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, match, ended, ...json } = session;
   if (!remoteHost) json.serverAddress = network.serverAddressFor(json.serverAddress, viewer);
   return json;
 }

@@ -173,3 +173,88 @@ test("BulkUpdateCollections again with its reportId: each fish counted once, ove
     backend.close();
   }
 });
+
+// The player's match is the one they are on, whatever other server that knows them is heard from last; a report that names its build is that
+// build's match, also once the player is in the next.
+test("a match counts in its own season while the server of the last one, of another season, still runs", async () => {
+  const backend = await startBackend();
+  try {
+    const { port } = backend;
+    const agent1340 = agentOf("14113327", "13.40");
+    const agent1410 = agentOf("14312695", "14.10");
+    const player = await userLogin(port, "TwoServers");
+    const host = async (name, agent) => {
+      const server = await userLogin(port, name);
+      // The length: Node sends a DELETE's body without one.
+      const ask = async (method, route, body) => {
+        const text = JSON.stringify(body);
+        return (await send({ host: "127.0.0.1", port, method, path: `/fortnite/api/matchmaking/session${route}`, headers: { "User-Agent": agent,
+          Authorization: `bearer ${server.token}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } }, text)).body;
+      };
+      const { id } = await ask("POST", "", { ownerId: server.accountId, ownerName: name, serverName: name, serverAddress: "127.0.0.1", serverPort: 7777,
+        maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: "1", attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: "NA" } });
+      return {
+        join: async () => {
+          await send({ host: "127.0.0.1", port, method: "GET", path: `/fortnite/api/game/v2/matchmaking/account/${player.accountId}/session/${id}`,
+            headers: { "User-Agent": agent, Authorization: `bearer ${player.token}` } });
+          await ask("POST", `/${id}/players`, { publicPlayers: [player.accountId], privatePlayers: [] });
+        },
+        leave: async () => assert.deepEqual((await ask("DELETE", `/${id}/players`, [player.accountId])).publicPlayers, []),
+        heartbeat: () => ask("POST", `/${id}/heartbeat`, {})
+      };
+    };
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 20));
+    const dedicated = await dedicatedServerToken(port);
+    const report = async (matchId, more = {}) => {
+      const answer = await send({ host: "127.0.0.1", port, method: "POST", path: "/fortnite/api/game/v2/battleroyale/recordresults",
+        headers: { "User-Agent": coreV2, Authorization: `bearer ${dedicated}`, "Content-Type": "application/json" } },
+      JSON.stringify({ playlistId: 2, matchId, countWins: true, results: [{ accountId: player.accountId, place: 20, kills: 1, secondsAlive: 600, accoladeXp: 1000, accolades: [] }], ...more }));
+      assert.equal(answer.status, 200);
+      return answer.body.results[0].totalSeasonXpGained;
+    };
+    const xpIn = async (agent) => {
+      const { level, xp } = profileOf(await command(backend, player.token, player.accountId, "client", "QueryProfile", "athena", {}, agent)).stats.attributes;
+      return [level, xp];
+    };
+    const [old, now] = [await host("CoreServer1", agent1340), await host("CoreServer2", agent1410)];
+    await old.join();
+    await old.leave();
+    await pause();
+    await now.join();
+    await pause();
+    await old.heartbeat();
+    assert.deepEqual([await xpIn(agent1340), await xpIn(agent1410)], [[1, 0], [1, 0]]);
+    const gained = await report("playing");
+    assert.ok(gained > 0);
+    assert.deepEqual([await xpIn(agent1340), await xpIn(agent1410)], [[1, 0], [1, gained]], "the match they play");
+
+    await now.leave();
+    await old.heartbeat();
+    const second = await report("left");
+    assert.deepEqual([await xpIn(agent1340), await xpIn(agent1410)], [[1, 0], [1, gained + second]], "the match they left last");
+
+    await pause();
+    await old.leave();
+    await old.join();
+    const third = await report("next", { build: 14312695 });
+    assert.deepEqual([await xpIn(agent1340), await xpIn(agent1410)], [[1, 0], [1, gained + second + third]], "the build the report names");
+  } finally {
+    backend.close();
+  }
+});
+
+test("a custom match is the one of the player's match, by the report's build where it names one", () => {
+  const at = (time) => `2026-12-24T${time}:00.000Z`;
+  const session = (more) => ({ publicPlayers: [], privatePlayers: [], keys: { p: "key" }, joined: { p: at("06:00") }, lastUpdated: at("07:00"), customKey: null, ...more });
+  const custom = session({ hostBuild: "14312695", customKey: "SCRIM" });
+  const next = session({ hostBuild: "14113327", publicPlayers: ["p"], joined: { p: at("06:30") }, lastUpdated: at("06:59") });
+  const list = () => [custom, next];
+  assert.equal(rewardlessMatch({ list }, {}, "p"), false, "the match they are registered on");
+  assert.equal(rewardlessMatch({ list }, {}, "p", Date.now(), 14312695), true);
+  assert.equal(rewardlessMatch({ list }, {}, "p", Date.now(), "14211474"), false, "a build no session of theirs has names nothing");
+  next.publicPlayers = [];
+  assert.equal(rewardlessMatch({ list }, {}, "p"), false, "the match they came to last");
+  delete custom.joined;
+  delete next.joined;
+  assert.equal(rewardlessMatch({ list }, {}, "p"), true, "sessions kept from before that was known: the one heard from last, as before");
+});

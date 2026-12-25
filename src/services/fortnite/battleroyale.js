@@ -10,7 +10,7 @@ import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 import { ltmTeamsOn, resultRulesOf, sharedIdLtmOf, takesDefaultsPlace } from "../../events/ltms.js";
-import { customKeyOf, matchBuildOf, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
+import { customKeyOf, matchBuildOf, reportSession, rewardlessMatch, sessionMembers } from "../../matchmaking/sessions.js";
 import { teamsOfPlaylist } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
 import { addSeasonXp, awardVictory, matchXp, matchXpAwards, punchMedals, takeOutTodaysOnceADayAccolades, recordMatchProgress, rewardSources, superchargedXpOf, matchRestedXp, superchargeXp,
@@ -46,7 +46,7 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   enter), both ids null when the playlist has no event for them. The gameserver hands them to the player's
 //   client (ClientNotifyMatchEntered), whose 9.40 and later scoring HUD shows only with them.
 // - recordresults: Core's (CoreV2's server; the 1.7.2 server reports nothing else), POST {playlistId, results:
-//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, restedXp?, accolades?, sourceTags?}], countWins, matchId, contextTags?}, when a team is out of the match or has won: its
+//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, restedXp?, accolades?, sourceTags?}], countWins, matchId, build?, contextTags?}, when a team is out of the match or has won: its
 //   players' match, place, kills and time alive. 1.8 has neither winners nor recordwin (Core-Backend #81: no
 //   "battleroyale/recordwin" in its exe), so CoreV2 sends countWins: true from a build without it and a place 1 there
 //   is the win too; without countWins (1.7.2, or a CoreV2 from before) recordwin counts it, so a win isn't counted
@@ -243,10 +243,11 @@ export function battleRoyaleRoutes(context) {
   const auth = requireAuth(tokens);
 
   const playlistOf = (body) => Number(body?.playlistId ?? 0);
-  // The mode of a player's match where two modes have the id (events/ltms.js sharedIdLtmOf), by the PlaylistName a report gives or, as CoreV2's
-  // results give none, the match's own. Its stats are kept under that name, not the id.
-  const sharedModeOf = (body, accountId) => sharedIdLtmOf(typeof body?.playlistName === "string" ? body.playlistName
-    : context.matchmaker?.matchPlaylistNameOf?.(accountId));
+  // The PlaylistName of a report's match: the one it gives or, from a CoreV2 that gives none, that of the player's latest match.
+  const playlistNameOf = (body, accountId) => (typeof body?.playlistName === "string" ? body.playlistName
+    : context.matchmaker?.matchPlaylistNameOf?.(accountId) ?? null);
+  // The mode of a player's match where two modes have the id (events/ltms.js sharedIdLtmOf). Its stats are kept under its name, not the id.
+  const sharedModeOf = (body, accountId) => sharedIdLtmOf(playlistNameOf(body, accountId));
   const statsPlaylistOf = (shared, playlistId) => shared?.playlistName.toLowerCase() ?? playlistId;
   function recordable(req, accountId) {
     if (typeof accountId !== "string" || !accounts.get(accountId)) return false;
@@ -285,12 +286,13 @@ export function battleRoyaleRoutes(context) {
   });
 
   const count = (value, max) => (Number.isInteger(value) && value >= 0 ? Math.min(value, max) : null);
-  // The build of the match a player's result comes from: the one their session's gameserver named when it made the
-  // session (its own client's requests name it, matchmaking/sessions.js), the latest such session's. CoreV2's report names
-  // none (User-Agent "Core V2"), so its results are read with that build's game data, the quests the player holds there
+  // The build of the match a player's result comes from: the one the report's body names (build), else the one their session's
+  // gameserver named when it made the session (its own client's requests name it, matchmaking/sessions.js). CoreV2's User-Agent
+  // names none ("Core V2"), so its results are read with that build's game data, the quests the player holds there
   // among them (1.10's 50v50 challenge, events/fiftyfifty.js, is in 1.10's data only); a report that names its build, or
   // a player on no session, keeps the request's.
-  const matchBuild = (accountId) => (Object.hasOwn(buildVersions, currentBuild()) ? undefined : matchBuildOf(sessions, accountId));
+  const namedBuild = (body) => (Object.hasOwn(buildVersions, String(body?.build ?? "")) ? String(body.build) : null);
+  const matchBuild = (accountId, body) => (Object.hasOwn(buildVersions, currentBuild()) ? undefined : namedBuild(body) ?? matchBuildOf(sessions, accountId));
   // The season of the match a player's result comes from, for its leaderboards (Core-Backend #151): its build's (1.11's
   // Season 2, 1.8 to 1.10's Season 1), else the request's when it names a Battle Royale build, else the season the
   // player's profile is in, as the result's progress is read (profiles/seasons.js).
@@ -304,10 +306,9 @@ export function battleRoyaleRoutes(context) {
   // teams, but a team's players share its place (CoreV2 gives those who left before it was out the team's), so in a
   // playlist of teams, the others of the report with the player's place are their squad (🟡).
   const soloPlaylist = 2;
-  // The players the player's match held: their latest session's room (MaxPlayers), else a Battle Royale lobby's.
-  const matchPlayersOf = (accountId) => {
-    const session = sessions.list().filter((entry) => sessionMembers(entry).includes(accountId))
-      .sort((a, b) => Date.parse(b.lastUpdated) - Date.parse(a.lastUpdated))[0];
+  // The players the player's match held: their session's room (MaxPlayers), else a Battle Royale lobby's.
+  const matchPlayersOf = (accountId, build) => {
+    const session = reportSession(sessions, accountId, build);
     const room = (session?.maxPublicPlayers ?? 0) + (session?.maxPrivatePlayers ?? 0);
     return room > 0 ? room : defaultMatchPlayers;
   };
@@ -334,10 +335,10 @@ export function battleRoyaleRoutes(context) {
       return;
     }
     const { accountId } = result;
-    const build = matchBuild(accountId);
-    const rules = resultRulesOf(playlistId, build ?? undefined, context.matchmaker?.matchPlaylistNameOf?.(accountId) ?? null);
+    const build = matchBuild(accountId, req.body);
+    const rules = resultRulesOf(playlistId, build ?? undefined, playlistNameOf(req.body, accountId));
     const session = openSession(profiles, accountId);
-    if (rules.unrecorded || rules.rewardless || !session.hasProfile("athena") || rewardlessMatch(sessions, context.settings?.get?.() ?? {}, accountId)) {
+    if (rules.unrecorded || rules.rewardless || !session.hasProfile("athena") || rewardlessMatch(sessions, context.settings?.get?.() ?? {}, accountId, Date.now(), build)) {
       log("Battle Royale", `${accountId}'s match in playlist ${playlistId} gives no XP: ${accoladeXp} left out`);
       return;
     }
@@ -386,8 +387,7 @@ export function battleRoyaleRoutes(context) {
       }
       // The guided tutorial (PongooDev/CoreV2#912) and Playground (events/ltms.js resultRulesOf) count for nothing. The player is
       // answered with nothing gained, as a custom match's is below.
-      const rules = resultRulesOf(playlistId, matchBuild(result.accountId) ?? undefined,
-        context.matchmaker?.matchPlaylistNameOf?.(result.accountId) ?? null);
+      const rules = resultRulesOf(playlistId, matchBuild(result.accountId, req.body) ?? undefined, playlistNameOf(req.body, result.accountId));
       if (rules.unrecorded) {
         const session = openSession(profiles, result.accountId);
         log("Battle Royale", `${result.accountId} played playlist ${playlistId}, which counts for nothing: no stats, XP or challenge progress`);
@@ -411,7 +411,7 @@ export function battleRoyaleRoutes(context) {
       const matchEarnedXp = Math.floor((accoladeXp ?? matchXp(playlistId, { place, kills, secondsAlive })) * bpMultiplier);
       const score = count(result.score, 1000000) ?? matchEarnedXp;
       const session = openSession(profiles, result.accountId);
-      const build = matchBuild(result.accountId);
+      const build = matchBuild(result.accountId, req.body);
       const season = matchSeason(session, build);
       log("Battle Royale", `${result.accountId} placed ${place} in playlist ${playlistId} with ${kills} kills, ${secondsAlive} s alive,`
         + ` score ${score}` + (win ? " (a win)" : "") + ` in Season ${season}`);
@@ -422,7 +422,7 @@ export function battleRoyaleRoutes(context) {
       const shared = sharedModeOf(req.body, result.accountId);
       const statsPlaylist = statsPlaylistOf(shared, playlistId);
       const teamsOn = (on) => ltmTeamsOn(shared, on) ?? teamsOfPlaylist(playlistId, on);
-      const teams = fieldTeams(place, teamsOn(build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId));
+      const teams = fieldTeams(place, teamsOn(build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId, build));
       const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
       log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`
         + ` the match's MMR ${matchMmr ?? "unknown"})`);
@@ -473,9 +473,9 @@ export function battleRoyaleRoutes(context) {
       // admin panel's "Custom matches give no challenge progress or rewards" is on (its default), as Epic's custom matches
       // gave none; its stats above still count. The player's end-of-match screen is answered with nothing gained.
       // So does a mode whose playlist gives none (Battle Lab, Party Royale, 10.40's Combine: events/ltms.js resultRulesOf).
-      const customMatch = rewardlessMatch(sessions, rewards, result.accountId);
+      const customMatch = rewardlessMatch(sessions, rewards, result.accountId, Date.now(), build);
       if (customMatch || rules.rewardless) {
-        log("Battle Royale", `${result.accountId}'s match was ${customMatch ? `a custom match (key ${customKeyOf(sessions, result.accountId)})` : `in playlist ${playlistId}, which gives no rewards`}: no V-Bucks, XP or challenge progress`);
+        log("Battle Royale", `${result.accountId}'s match was ${customMatch ? `a custom match (key ${customKeyOf(sessions, result.accountId, Date.now(), build)})` : `in playlist ${playlistId}, which gives no rewards`}: no V-Bucks, XP or challenge progress`);
         const answer = session.hasProfile("athena") ? nothingGained(result.accountId) : null;
         // Its stats still count, as they did before the rewards.
         stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
