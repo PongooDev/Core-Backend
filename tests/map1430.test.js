@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { configureEvents } from "../src/events/events.js";
-import { marvelLandmarkStates, starkBeaconStates, starkHangarStates, starkWhiteboardStates, turboStates } from "../src/events/nexuswar.js";
+import { galactusSkyStates, marvelLandmarkStates, starkBeaconStates, starkHangarStates, starkWhiteboardStates, turboStates } from "../src/events/nexuswar.js";
 
 // Fortnite 14.30's map (CL-14456520, 13 October 2020): the Boost Pad, the whiteboards and the hangar's first stage are gone from it.
 const v1430 = "14456520";
@@ -29,3 +29,12 @@ test("14.30 is sent none of the events its map no longer asks for", () => withCo
     for (const states of [turboStates, starkWhiteboardStates, starkHangarStates, starkBeaconStates]) assert.deepEqual(names(states(day, v1430)), [], states.name);
   }
 }));
+
+test("14.30's Galactus grows in the sky from 13 October to the event, then stays at his largest", () => {
+  const on = (iso, config = season14(), build = v1430) => withConfig(config, () => names(galactusSkyStates(new Date(iso), build)));
+  assert.deepEqual(on("2020-10-12T12:00:00Z"), []);
+  assert.deepEqual(on("2020-10-14T12:00:00Z"), ["SPJ02"]);
+  assert.deepEqual(on("2020-12-01T21:30:00Z"), ["SPJ03"]);
+  assert.deepEqual(on("2020-10-14T12:00:00Z", season14({ galactusSky1430: { mode: "off" } })), []);
+  assert.deepEqual(on("2020-10-14T12:00:00Z", season14(), "14354056"), ["SPJ01"]);
+});

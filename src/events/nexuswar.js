@@ -86,8 +86,10 @@ export function starkWhiteboardStates(now = new Date(), changelist = currentBuil
 
 // Galactus in 14.00's to 14.20's sky (BP_Sky_DistantObject in Apollo_POI_Foundations, P_DistantObject2: a light, not his figure yet). The server
 // watches SPJ01 and replicates how far through it the calendar is, which grows the light to five times its size; SPJ02 keeps it there.
+// 14.30's (CL-14456520) shows his figure (Plane) too and asks for SPJ02 and SPJ03 instead.
 export const galactusSky1400Event = datedEvent("galactusSky1400");
-const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14354056, galactusSky1400Event]]);
+export const galactusSky1430Event = datedEvent("galactusSky1430");
+const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14354056, galactusSky1400Event], [14456520, galactusSky1430Event]]);
 
 export function galactusSkyStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = galactusSky.get(Number(changelist));
