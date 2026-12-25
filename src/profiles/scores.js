@@ -26,32 +26,33 @@ export function createHeldScores({ holdMs = defaultHoldMs, waitMs = defaultWaitM
   const waiting = new Map();
   const fresh = (at) => Date.now() - at <= holdMs;
 
+  const keep = (accountId, entries) => (entries.length ? held.set(accountId, entries) : held.delete(accountId));
+  const isFor = (entry, sessionId) => fresh(entry.at) && (!sessionId || !entry.sessionId || entry.sessionId === sessionId);
+
   const forget = () => {
-    for (const [accountId, entry] of held) if (!fresh(entry.at)) held.delete(accountId);
+    for (const [accountId, entries] of held) keep(accountId, entries.filter(({ at }) => fresh(at)));
     for (const [sessionId, at] of scored) if (!fresh(at)) scored.delete(sessionId);
   };
 
   return {
-    // Notifications for a player the EarnScore wasn't sent through.
-    hold(accountId, notifications) {
+    // Notifications for a player the EarnScore wasn't sent through. sessionId: the EarnScore's game session, whose server alone takes
+    // them: another server the player is on now has a results screen of its own. A server that names none takes any (take).
+    hold(accountId, notifications, sessionId = null) {
       if (!notifications.length) return;
       forget();
-      const entry = held.get(accountId) ?? { at: Date.now(), notifications: [] };
-      entry.at = Date.now();
-      entry.notifications.push(...notifications);
-      held.set(accountId, entry);
+      held.set(accountId, [...(held.get(accountId) ?? []), { at: Date.now(), sessionId: sessionId || null, notifications }]);
     },
 
     // Whether the player's next response will carry an earnScore notification.
-    hasEarnScore(accountId) {
-      const entry = held.get(accountId);
-      return Boolean(entry && fresh(entry.at) && entry.notifications.some((notification) => notification.type === "earnScore"));
+    hasEarnScore(accountId, sessionId = null) {
+      return (held.get(accountId) ?? []).some((entry) => isFor(entry, sessionId) && entry.notifications.some(({ type }) => type === "earnScore"));
     },
 
-    take(accountId) {
-      const entry = held.get(accountId);
-      held.delete(accountId);
-      return entry && fresh(entry.at) ? entry.notifications : [];
+    take(accountId, sessionId = null) {
+      const entries = held.get(accountId) ?? [];
+      const taken = entries.filter((entry) => isFor(entry, sessionId));
+      keep(accountId, entries.filter((entry) => fresh(entry.at) && !taken.includes(entry)));
+      return taken.flatMap(({ notifications }) => notifications);
     },
 
     // An EarnScore for this game session has been handled.

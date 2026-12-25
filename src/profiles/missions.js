@@ -27,51 +27,61 @@ export function heldProgress() {
   };
 }
 
+// sessionId: the game session of the server that reports it, or null when it doesn't say. A player can have left a mission whose server still
+// reports it while they play the next: each has its own progress. StartPrimaryMission and EndPrimaryMission always name theirs, the
+// progress between only from a newer CoreV2, so one side without an id goes with the player's only mission.
 export function createPrimaryMissions() {
-  const missions = new Map();
+  const missions = new Map(); // accountId -> {sessionId, held}, the last one last
+  const find = (accountId, sessionId) => {
+    const list = missions.get(accountId) ?? [];
+    return list.find((entry) => sessionId && entry.sessionId === sessionId) ?? list.findLast((entry) => !sessionId || !entry.sessionId) ?? null;
+  };
+  const drop = (accountId, gone) => {
+    const left = (missions.get(accountId) ?? []).filter((entry) => !gone.includes(entry));
+    if (left.length) missions.set(accountId, left);
+    else missions.delete(accountId);
+  };
+  const add = (accountId, sessionId, held) => {
+    missions.set(accountId, [...(missions.get(accountId) ?? []), { sessionId: sessionId || null, held }]);
+    return held;
+  };
   // The game session each player's mission results were last saved for (end below), until their next mission starts,
   // which the gameserver's failsafe save asks about (savedFor): one entry a player, in memory.
   const saved = new Map();
   return {
-    // Starts the player's primary mission. Returns the progress of one that never ended, or null.
-    start(accountId) {
-      const unended = missions.get(accountId) ?? null;
-      missions.set(accountId, heldProgress());
+    // Starts the player's primary mission. Returns those that never ended: {before: the progress this server sent before the start, or
+    // null, unended: the held progress of the others}.
+    start(accountId, sessionId = null) {
+      const own = find(accountId, sessionId);
+      const before = own?.held.implicit ? own.held : null;
+      const unended = (missions.get(accountId) ?? []).map(({ held }) => held).filter((held) => held !== before);
+      missions.delete(accountId);
+      add(accountId, sessionId, heldProgress());
       saved.delete(accountId);
-      return unended;
-    },
-    // The held progress of the player's primary mission, or null outside one.
-    held(accountId) {
-      return missions.get(accountId) ?? null;
+      return { before, unended };
     },
     // The held progress the gameserver's progress for a player goes to: their primary mission's, or one started now
     // when none was (Core-Backend #290). A build whose StartPrimaryMission never comes (4.2: CoreV2 sends the stripped
     // EndPrimaryMission itself, and nothing sends the start) counted "in successful missions" progress at once, so a
     // player who left the game kept it. A mission started this way ends with EndPrimaryMission, as any other, or is
     // abandoned when the player is back in the lobby (abandon).
-    heldOrStart(accountId) {
-      let held = missions.get(accountId);
-      if (!held) {
-        held = heldProgress();
-        held.implicit = true;
-        missions.set(accountId, held);
-      }
-      return held;
+    heldOrStart(accountId, sessionId = null) {
+      const known = find(accountId, sessionId);
+      return known?.held ?? add(accountId, sessionId, Object.assign(heldProgress(), { implicit: true }));
     },
-    // A primary mission started by heldOrStart that never ended (the player left): its held progress, or null.
+    // The primary missions started by heldOrStart that never ended (the player left): their held progress.
     abandon(accountId) {
-      const held = missions.get(accountId);
-      if (!held?.implicit) return null;
-      missions.delete(accountId);
-      return held;
+      const left = (missions.get(accountId) ?? []).filter(({ held }) => held.implicit);
+      drop(accountId, left);
+      return left.map(({ held }) => held);
     },
     // Ends the player's primary mission: its held progress, or null. sessionId: the game session whose results are
-    // being saved with it (EndPrimaryMission, EndMatch, FailsafeSaveMissionResults).
-    end(accountId, sessionId) {
-      const held = missions.get(accountId) ?? null;
-      missions.delete(accountId);
+    // being saved with it (EndPrimaryMission, EndMatch, FailsafeSaveMissionResults). from: the one its progress is held by, null for any.
+    end(accountId, sessionId, from = sessionId) {
+      const known = find(accountId, from);
+      drop(accountId, [known]);
       if (typeof sessionId === "string" && sessionId) saved.set(accountId, sessionId);
-      return held;
+      return known?.held ?? null;
     },
     // Whether the player's results of that game session were saved already.
     savedFor(accountId, sessionId) {

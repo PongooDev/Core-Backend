@@ -3,18 +3,21 @@ import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { requireAuth } from "../../accounts/auth.js";
 import { sendError } from "../../errors.js";
 import { stormDestructionPercent } from "../../events/stormdestruction.js";
+import { matchIdIn, sessionIdIn, sourceOf } from "../../matchmaking/sessions.js";
 import { botModeFor, botsInMode, matchBots, noBotsInCustomMatch } from "../../matchmaking/botmodes.js";
 
 // Core's: a CoreV2 Battle Royale gameserver's warmup (Core-Backend #122, the admin panel's Matchmaking settings).
 //   POST /fortnite/api/game/v2/matchmakingservice/warmup
 //   {phase: "Setup"|"Warmup"|"Aircraft"|..., accountIds: [the players connected], secondsLeft: <the warmup's>,
-//    playlistId, playlistName}
+//    playlistId, playlistName, sessionId, sessionMatchId}
 //   -> {warmupSeconds, lateJoin, sessionId, open, maxPlayers, parties: [[accountId]], noFill: [accountId], bots,
 //       botsMode: {id, enabled}, stormDestructionPercent[, takenBotNames]}
 // botNames (CoreV2 #446, optional): the names the server's player bots may take this match. The answer's takenBotNames
 // is those a registered account has as its display name, compared without case as accounts are, so no bot plays under a
 // player's name; it is there only when the report has botNames (a server from before it sends none and gets none), and
 // costs a lookup per name (at most maxBotNames), not a list of every account.
+// sessionId and sessionMatchId: the server's game session and its own id of the match, by which the match's later reports are told from
+// another server's or the next match's (matchmaking/sessions.js sourceOf); without them the match is found by its players.
 // The server asks from its world's start, every 30 seconds until its warmup begins, then every second until the bus
 // leaves, and once more after. warmupSeconds (null: the game's own) is how long its warmup lasts: the game mode's
 // WarmupCountdownDuration, which the game has from its config and no match option sets (1.9's OnGivenMatchAssignment
@@ -82,7 +85,13 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
     const lateJoin = current.lateJoin === true;
     const open = lateJoin && req.body?.phase === "Warmup" && Number.isFinite(secondsLeft) && secondsLeft > 0;
     const started = startedPhases.includes(req.body?.phase);
-    const match = accountIds.length ? matchmaker.warmup({ accountIds, open, secondsLeft, started }) : null;
+    const source = sourceOf(sessions, req);
+    const match = accountIds.length && (!source || source.session) ? matchmaker.warmup({ accountIds, open, secondsLeft, started, sessionId: source?.session?.id ?? null }) : null;
+    if (accountIds.length && source?.session && sessionIdIn(req) && matchIdIn(req)) {
+      const { id, hostBuild, maxPublicPlayers, maxPrivatePlayers, customKey } = source.session;
+      sessions.noteMatch(matchIdIn(req), { sessionId: id, build: hostBuild, playlistName: match?.playlistName ?? null, customKey: match ? customKey ?? null : null,
+        mmr: match ? matchmaker.matchMmrOf?.(null, id) ?? null : null, room: maxPublicPlayers + maxPrivatePlayers, started });
+    }
     const event = match?.playlistId !== null && match?.playlistId !== undefined ? tournaments?.botsFor?.(match.playlistId) ?? null : null;
     const reported = Number(req.body?.playlistId);
     // On the match's build (its bucket's changelist), else the request's: CoreV2's own requests name none ("Core V2"),

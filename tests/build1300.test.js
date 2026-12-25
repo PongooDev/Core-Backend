@@ -244,11 +244,11 @@ test("13.00: a match scores in the one cup its team is entered for, by its highe
         + (named ? `&player.option.tournamentId=${named}` : ""), player.token);
       assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
     };
-    const enter = async (player) => (await ask("13.00", v1300, "POST", "/fortnite/api/game/v2/battleroyale/matchentered", serverToken,
-      { playlistId: 58085, accountId: player.accountId, build: Number(v1300) })).body.eventId;
-    const report = async (version, build, playlistId, matchId, players) => {
+    const enter = async (player, sessionMatchId) => (await ask("13.00", v1300, "POST", "/fortnite/api/game/v2/battleroyale/matchentered", serverToken,
+      { playlistId: 58085, accountId: player.accountId, build: Number(v1300), sessionId: "s", sessionMatchId })).body.eventId;
+    const report = async (version, build, playlistId, matchId, players, sessionMatchId) => {
       const recorded = await ask(version, build, "POST", "/fortnite/api/game/v2/battleroyale/recordresults", serverToken,
-        { playlistId, matchId, results: players.map(({ accountId }) => ({ accountId, place: 1, kills: 1, secondsAlive: 900 })) });
+        { playlistId, matchId, sessionId: "s", sessionMatchId, results: players.map(({ accountId }) => ({ accountId, place: 1, kills: 1, secondsAlive: 900 })) });
       assert.equal(recorded.status, 200, JSON.stringify(recorded.body));
     };
     const scoredIn = async (player, matchId) => {
@@ -279,6 +279,14 @@ test("13.00: a match scores in the one cup its team is entered for, by its highe
     // An Open League player leads: the team's highest league counts still.
     for (const player of [second, champion, third]) await queue(player);
     for (const player of team) assert.equal(await enter(player), "epicgames_s13_cc_champion");
+
+    // Their last match's result, once the team is in the next cup's match.
+    for (const player of team) assert.equal(await enter(player, matchId(6)), "epicgames_s13_cc_champion");
+    await queue(champion, "epicgames_s13_dailycc_trios");
+    for (const player of team) assert.equal(await enter(player, matchId(7)), "epicgames_s13_dailycc_trios");
+    await report("13.00", v1300, 58085, matchId(6), team, matchId(6));
+    await report("13.00", v1300, 58085, matchId(7), team, matchId(7));
+    assert.deepEqual([await scoredIn(third, matchId(6)), await scoredIn(third, matchId(7))], [["epicgames_s13_cc_champion"], ["epicgames_s13_dailycc_trios"]]);
 
     // Season 12's the same, here by the report's team alone.
     await report("12.21", "12353830", 58083, matchId(4), [champion, second]);

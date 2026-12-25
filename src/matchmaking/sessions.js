@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import path from "node:path";
+import { isDedicatedServerToken } from "../accounts/clients.js";
 import { buildVersions } from "../builds/detect.js";
 import { createSnapshotWriter, readJson } from "../json-file.js";
 import { log } from "../log.js";
@@ -124,8 +125,39 @@ const players = (session) => [...session.publicPlayers, ...session.privatePlayer
 export const sessionMembers = (session) => [...new Set([...Object.keys(session.keys), ...players(session)])];
 const currentPlayers = (session) => players(session).length;
 
-// The session of the match a player's report comes from, which names none (CoreV2's recordresults has its own match id, UpdateQuests
-// only the progress): the one they are registered on now, else the one they came to last (joined; their keys stay). Not the one heard
+// Where a gameserver's request about its players comes from: {session, match}, or null when it can't be told and is guessed (reportSession).
+// CoreV2 names its game session (sessionId: in the body of its own reports, in the query of the game's MCP commands) and, in its own
+// reports, the match it plays there (sessionMatchId: a server plays one after another, and a report can come once the next has begun or the
+// server is gone). session: the live one, or null once it is gone. match: what is kept of the match (noteMatch), or null. An id the store never
+// had says nothing of the match, so it is logged once and guessed as if none was named; one that is gone isn't guessed, as the player's latest
+// session is another server's by then. A server's own login (recordwin) names the session it hosts from its PC.
+const idIn = (value) => (typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value) ? value : null);
+export const sessionIdIn = (req) => idIn(req.body?.sessionId) ?? idIn(req.query?.sessionId);
+// The id if it is or was a session of the store's (logged: a gameserver's, once per id, when it never was), else null.
+export function knownSessionId(sessions, sessionId, logged = true) {
+  if (!sessionId || sessions.known(sessionId)) return sessionId || null;
+  if (logged && sessions.firstUnknown(sessionId)) log("Matchmaking", `A gameserver's report names session ${idIn(sessionId) ?? "(malformed)"}, which was never here: its match is told by its players`);
+  return null;
+}
+export const matchIdIn = (req) => idIn(req.body?.sessionMatchId);
+export function sourceOf(sessions, req) {
+  const own = (sessionId) => {
+    const session = sessions.get(sessionId) ?? null;
+    return session && (isDedicatedServerToken(req.session) || session.hostAccountId === req.session?.accountId) ? session : null;
+  };
+  const sessionId = knownSessionId(sessions, sessionIdIn(req), isDedicatedServerToken(req.session));
+  if (sessionId) {
+    const match = isDedicatedServerToken(req.session) ? sessions.matchNoted(matchIdIn(req)) : null;
+    return { session: own(sessionId), match: match?.sessionId === sessionId ? match : null };
+  }
+  if (!req.session?.accountId) return null;
+  const address = normalizeAddress(requestAddress(req));
+  const hosted = sessions.hostedBy(req.session.accountId).filter(({ sourceAddress }) => sourceAddress === address);
+  return hosted.length === 1 ? { session: hosted[0], match: null } : null;
+}
+
+// The session of the match a player's report comes from when the report names none (a CoreV2 from before it did): the one they are
+// registered on now, else the one they came to last (joined; their keys stay). Not the one heard
 // from last: the server of a match they left goes on heartbeating beside the one they play on now. build: the report's, when it
 // names one: a player out of a match can be in another build's by the time their team's result comes.
 export function reportSession(sessions, accountId, build = null) {
@@ -139,21 +171,24 @@ export function reportSession(sessions, accountId, build = null) {
 
 // The custom matchmaking key (#186) of the match a player is playing, null for a public match or a player on no session.
 // at: when the report was made, for one that is sent again later: a match given its key after that isn't the report's.
-export function customKeyOf(sessions, accountId, at = Date.now(), build = null) {
-  const session = reportSession(sessions, accountId, build);
+// source: sourceOf's, for a report that names its match.
+export function customKeyOf(sessions, accountId, at = Date.now(), build = null, source = null) {
+  if (source?.match) return source.match.customKey;
+  const session = source ? source.session : reportSession(sessions, accountId, build);
   return Date.parse(session?.customKeyAt ?? 0) > at ? null : session?.customKey ?? null;
 }
 
 // The build of the match a player's report comes from, when it names none (CoreV2's own, User-Agent "Core V2"): the one their session's
 // gameserver named when it made the session (its own client's requests name it).
-export const matchBuildOf = (sessions, accountId) =>
-  reportSession({ list: () => sessions.list().filter((session) => buildVersions[session.hostBuild]) }, accountId)?.hostBuild;
+export const matchBuildOf = (sessions, accountId, source = null) => (source
+  ? [source.match?.build, source.session?.hostBuild].find((build) => buildVersions[build])
+  : reportSession({ list: () => sessions.list().filter((session) => buildVersions[session.hostBuild]) }, accountId)?.hostBuild);
 
 // Whether a player's match gives no challenge progress, season XP or V-Bucks: a custom matchmaking key's match while the
 // admin panel's "Custom matches give no challenge progress or rewards" (settings.customMatchNoRewards) is on, its
 // default. Epic's custom matches gave none.
-export function rewardlessMatch(sessions, settings, accountId, at = Date.now(), build = null) {
-  return settings?.customMatchNoRewards !== false && customKeyOf(sessions, accountId, at, build) !== null;
+export function rewardlessMatch(sessions, settings, accountId, at = Date.now(), build = null, source = null) {
+  return settings?.customMatchNoRewards !== false && customKeyOf(sessions, accountId, at, build, source) !== null;
 }
 
 // The open slots follow the lists: each list's maximum less the players in it. The server checks the counts it gets back
@@ -183,6 +218,9 @@ function countOpenSlots(session) {
 // matchmaking service's to place, and stays as it was.
 const battleRoyaleGameMode = "FORTATHENA";
 
+// How long a match is kept for its reports (noteMatch): CoreV2 sends one again for 12 hours at most.
+const notedMatchMs = 24 * 60 * 60 * 1000;
+
 // A search as the client writes one: criteria are {type, key, value} with a value or a list of values. One that isn't
 // finds nothing. Checked before the comparing, since a search that waits for a server is repeated from
 // other requests and from a timer.
@@ -193,13 +231,15 @@ const isSearch = (request) => isValue(request?.buildUniqueId) && (request?.exclu
   || (Array.isArray(request.excludePlayers) && request.excludePlayers.every(isValue)))
   && (!Array.isArray(request?.criteria) || request.criteria.every(isCriterion));
 
+const savedMatchesIn = (saved) => (saved?.matches && typeof saved.matches === "object" && !Array.isArray(saved.matches) ? saved.matches : {});
+
 export function createSessionStore({ regionFallback: fallsBack = () => true, serverRegions = () => [], regionHostingIps = () => ({}), customServers = () => [],
   serverModes = () => [], dataDir = null } = {}) {
   const sessions = new Map();
   const file = dataDir ? path.join(dataDir, "matchmaking", "sessions.json") : null;
   const restoredAt = file ? Date.now() : 0;
+  let saved = null;
   if (file) {
-    let saved = null;
     try {
       saved = readJson(file);
     } catch {
@@ -210,8 +250,21 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       sessions.set(session.id, { ...session, keys: session.keys && typeof session.keys === "object" ? session.keys : {} });
     }
   }
-  const writer = file ? createSnapshotWriter(file, () => ({ sessions: [...sessions.values()] })) : null;
+  // Core's: the matches the gameservers play, by the id they give each (sessionMatchId).
+  const noted = new Map();
+  for (const [matchId, match] of file ? Object.entries(savedMatchesIn(saved)) : []) noted.set(matchId, match);
+  // Core's: the sessions that are gone, id -> when, kept as long (known).
+  const gone = new Map(file && saved?.gone && typeof saved.gone === "object" ? Object.entries(saved.gone) : []);
+  const unknown = new Set();
+  const isKept = (at) => Date.now() - Date.parse(at) < notedMatchMs;
+  const writer = file ? createSnapshotWriter(file, () => ({ sessions: [...sessions.values()], matches: Object.fromEntries(noted), gone: Object.fromEntries(gone) })) : null;
   const persist = () => writer?.schedule();
+  const drop = (id) => {
+    if (!sessions.delete(id)) return false;
+    for (const [other, at] of gone) if (!isKept(at)) gone.delete(other);
+    gone.set(id, new Date().toISOString());
+    return true;
+  };
   const served = (region) => servedRegions(region, serverRegions());
   const hostsSaveTheWorld = (session) => session.attributes?.GAMEMODE_s === battleRoyaleGameMode
     || serverHosts(session.sourceAddress, session.serverPort, saveTheWorldPlaylist, serverModes());
@@ -227,7 +280,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
   function live() {
     const now = Date.now();
     for (const [id, session] of sessions) {
-      if (now - Math.max(Date.parse(session.lastUpdated), restoredAt) > staleAfterMs && sessions.delete(id)) persist();
+      if (now - Math.max(Date.parse(session.lastUpdated), restoredAt) > staleAfterMs && drop(id)) persist();
     }
     return [...sessions.values()].filter((session) => now - Date.parse(session.lastUpdated) <= staleAfterMs);
   }
@@ -279,7 +332,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       // more. Another PC's launcher names its servers the same way (CoreServer1, ...): its sessions are its own.
       if (session.hostAccountId) {
         for (const [id, previous] of sessions) {
-          if (previous.hostAccountId === session.hostAccountId && previous.hostAddress === session.hostAddress) sessions.delete(id);
+          if (previous.hostAccountId === session.hostAccountId && previous.hostAddress === session.hostAddress) drop(id);
         }
       }
       sessions.set(session.id, session);
@@ -377,6 +430,27 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       }
       return session;
     },
+    // Core's: what a match's reports are counted by (sourceOf), as its server tells of its warmup: {sessionId, build, playlistName,
+    // customKey, mmr, room, started}. It stays as it was once the bus has left: the session gets the next match's key and playlist.
+    noteMatch(matchId, match) {
+      const known = noted.get(matchId);
+      if (known?.started) return;
+      const next = { ...match, at: known?.at ?? new Date().toISOString() };
+      if (known && JSON.stringify(known) === JSON.stringify(next)) return;
+      for (const [id, { at }] of noted) if (!isKept(at)) noted.delete(id);
+      noted.set(matchId, next);
+      persist();
+    },
+    matchNoted: (matchId) => (matchId ? noted.get(matchId) ?? null : null),
+    // Whether a session of that id is here or was in the last day.
+    known: (id) => sessions.has(id) || gone.has(id) || [...noted.values()].some(({ sessionId }) => sessionId === id),
+    // Whether an id that isn't known is named for the first time (a thousand are remembered).
+    firstUnknown(id) {
+      if (unknown.has(id) || unknown.size >= 1000) return false;
+      unknown.add(id);
+      return true;
+    },
+
     // Every saved match, [[session id, match]], those whose server hasn't been heard from since the restart too.
     savedMatches: () => [...sessions].map(([id, session]) => [id, session.match])
       .filter(([, match]) => match && [match.parties, match.players, match.noFill].every(Array.isArray) && typeof match.bucketId === "string"),
@@ -396,7 +470,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
 
     // A session that ends takes its players with it, which the launcher's presence (core/presence.js) waits for.
     remove(id) {
-      const removed = sessions.delete(id);
+      const removed = drop(id);
       if (removed) changed();
       return removed;
     },

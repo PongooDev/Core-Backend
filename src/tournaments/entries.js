@@ -5,15 +5,17 @@ import { enteredWindowOf } from "./eventsservice.js";
 // battleroyale.js recordresults). It is the one the party's leader picked in the Compete tab, which their ticket names
 // (player.option.tournamentId, services/matchmaking/ticket.js), else the first the team may play (eventsservice.js
 // enteredWindowOf), by its highest league. The Arena's Hype is apart (tournaments/arena.js).
-// 🟡 The gameserver's report names neither, so the entry is kept by player: a player out before their team, who queues for
-// another cup of the same playlist before the team is out, has the first match counted for the second cup. Kept in memory
+// The gameserver's report names neither, but its match (sessionMatchId), which the entry is kept by. 🟡 A CoreV2 from before it did
+// has it kept by player: one out before their team, who queues for another cup of the same playlist before the team is out, has
+// the first match counted for the second cup. Kept in memory
 // for a day: after a restart of the backend a match in progress goes by the leagues of the team its report has.
 const keptMs = 24 * 60 * 60 * 1000;
 
 // captainOf(accountId): their party's captain (services/party/parties.js), or null.
 export function createTournamentEntries({ tournaments, captainOf = () => null }) {
   const tickets = new Map(); // accountId -> {leader, team, playlistId, eventId, at}: the team's ticket
-  const entries = new Map(); // accountId -> {playlistId, eventId, at}: as their match was entered
+  const entries = new Map(); // accountId, or "accountId matchId" -> {playlistId, eventId, at}: as their match was entered
+  const entryKey = (accountId, matchId) => (matchId ? `${accountId} ${matchId}` : accountId);
   const fresh = (map, accountId, playlistId, now) => {
     const kept = map.get(accountId);
     return kept && kept.playlistId === Number(playlistId) && now.getTime() - kept.at <= keptMs ? kept : null;
@@ -39,17 +41,17 @@ export function createTournamentEntries({ tournaments, captainOf = () => null })
       }
     },
     // The window a player's match is entered for as they log in to it (enteredWindowOf's answer).
-    enter(accountId, playlistId, build, now = new Date()) {
+    enter(accountId, playlistId, build, now = new Date(), matchId = null) {
       const ticket = fresh(tickets, accountId, playlistId, now);
       const entered = windowOf(accountId, playlistId, build, now, ticket ?? {});
       drop(entries, now);
-      if (ticket) entries.set(accountId, { playlistId: Number(playlistId), eventId: entered?.eventId ?? null, at: now.getTime() });
-      else entries.delete(accountId);
+      if (ticket) entries.set(entryKey(accountId, matchId), { playlistId: Number(playlistId), eventId: entered?.eventId ?? null, at: now.getTime() });
+      else entries.delete(entryKey(accountId, matchId));
       return entered;
     },
     // The id of the event their reported match scores in, or null for none. team: the report's players of their team.
-    eventOf(accountId, playlistId, build, team = [accountId], now = new Date()) {
-      const entry = fresh(entries, accountId, playlistId, now);
+    eventOf(accountId, playlistId, build, team = [accountId], now = new Date(), matchId = null) {
+      const entry = fresh(entries, entryKey(accountId, matchId), playlistId, now);
       return entry ? entry.eventId : windowOf(accountId, playlistId, build, now, fresh(tickets, accountId, playlistId, now) ?? { team })?.eventId ?? null;
     }
   };

@@ -26,7 +26,7 @@ import { isFrostnite } from "../../../world/frostnite.js";
 import { isDungeons } from "../../../world/dungeons.js";
 import { isHitTheRoad } from "../../../world/hittheroad.js";
 import { clientQuestLogin } from "./ClientQuestLogin.js";
-import { customKeyOf, rewardlessMatch } from "../../../matchmaking/sessions.js";
+import { customKeyOf, knownSessionId, matchIdIn, rewardlessMatch, sessionIdIn, sourceOf } from "../../../matchmaking/sessions.js";
 
 // Commands the gameserver sends for its players (POST .../profile/{accountId}/dedicated_server/{command}), from the
 // SDK's FDedicatedServerUrlContext functions. Parameters are the UFunction's with the first letter lowered.
@@ -39,11 +39,17 @@ function advance(session, updates, held = null) {
   }
 }
 
+// The game session a Save the World request comes from, for what is kept by it (profiles/missions.js, profiles/scores.js), or null for one
+// that names none or one that was never here (sessions.js sourceOf). named: the session it saves (matchmakingSessionId), if it does.
+const savedFrom = (context, req, named = null) => knownSessionId(context.sessions, named || sessionIdIn(req));
+
 // Whether a player's Battle Royale quest progress is skipped as their match is a custom matchmaking key's (#186,
 // matchmaking/sessions.js rewardlessMatch); logged when it is.
-function customMatchSkips(context, accountId, command, at = Date.now()) {
-  if (!rewardlessMatch(context.sessions, context.settings?.get?.(), accountId, at, currentBuild())) return false;
-  log("MCP", `${command} for ${accountId}: a custom match (key ${customKeyOf(context.sessions, accountId, at, currentBuild())}), no challenge progress`);
+function customMatchSkips(context, req, command, at = Date.now()) {
+  const { accountId } = req.params;
+  const source = sourceOf(context.sessions, req);
+  if (!rewardlessMatch(context.sessions, context.settings?.get?.(), accountId, at, currentBuild(), source)) return false;
+  log("MCP", `${command} for ${accountId}: a custom match (key ${customKeyOf(context.sessions, accountId, at, currentBuild(), source)}), no challenge progress`);
   return true;
 }
 
@@ -151,30 +157,30 @@ function describeRevision({ profile }, request) {
 }
 
 // Whether a player's part of BatchUpdatePlayers was built on another revision than their theater profile's, once per
-// revision: a server that doesn't read the profiles again keeps saving as before. Only from 13.20, whose handling of the
+// revision and server: a server that doesn't read the profiles again keeps saving as before. Only from 13.20, whose handling of the
 // refusal was read (BatchUpdatePlayer_Completed 0x2A07480; seen on 14.20).
 const firstRereadingBuild = 13777676;
 const refusedOn = new Map();
 
-function isOutdated(update, accountId, sessionFor) {
+function isOutdated(update, accountId, sessionFor, server) {
   const base = update?.theaterItemUpdate?.baseCommandRevision;
   if (Number(currentBuild()) < firstRereadingBuild || !Number.isInteger(base) || base < 0) return false;
   const profileId = `theater${Number.isInteger(update.theaterNum) ? update.theaterNum : 0}`;
   const revision = sessionFor(accountId)?.profile(profileId).profile.commandRevision;
-  const key = `${accountId} ${profileId}`;
+  const key = `${accountId} ${profileId} ${server}`;
   if (revision === undefined || revision === base || refusedOn.get(key) === base) return false;
   refusedOn.set(key, base);
   return true;
 }
 
 // One player's part of a world save: its theater and outpost item changes and its quest progress.
-function updatePlayer(command, accountId, session, theaterTracker, outpostTracker, update, context) {
+function updatePlayer(command, accountId, session, theaterTracker, outpostTracker, update, context, sessionId) {
   const theaterRevision = describeRevision(theaterTracker, update?.theaterItemUpdate);
   const outpostRevision = describeRevision(outpostTracker, update?.outpostItemUpdate);
   const theater = applyChanges(theaterTracker, update?.theaterItemUpdate);
   const outpost = applyChanges(outpostTracker, update?.outpostItemUpdate);
   const quests = Array.isArray(update?.questObjectiveUpdates) ? update.questObjectiveUpdates.length : 0;
-  advance(session, update?.questObjectiveUpdates, context.primaryMissions.heldOrStart(accountId));
+  advance(session, update?.questObjectiveUpdates, context.primaryMissions.heldOrStart(accountId, sessionId));
   log("MCP", `${command} for ${accountId}: ${describeChanges(theaterTracker.profile.profileId, theater, update?.theaterItemUpdate)}${theaterRevision}; `
     + `${describeChanges(outpostTracker.profile.profileId, outpost, update?.outpostItemUpdate)}${outpostRevision}; quest updates ${quests}`);
 }
@@ -205,7 +211,7 @@ function keepGoing(command, run) {
 // succeeded the mission's rewards (see EndPrimaryMission below).
 function endPrimaryMission(command, session, accountId, body, context) {
   const { advance: updates, missionStatus, matchmakingSessionId, missionName, earnedBadgeData, earnedItemCaches, numMissionPoints, difficultyIncreaseTier } = body;
-  const held = context.primaryMissions.end(accountId, matchmakingSessionId) ?? heldProgress();
+  const held = context.primaryMissions.end(accountId, matchmakingSessionId, knownSessionId(context.sessions, matchmakingSessionId)) ?? heldProgress();
   advance(session, updates, held);
   grantBadgeRewards(session, earnedBadgeData);
   grantEnduranceRewards(session, earnedBadgeData, matchmakingSessionId, sessionMission(context.sessions, matchmakingSessionId));
@@ -380,10 +386,10 @@ export const serverCommands = {
   UpdateQuests({ req, session, context, profileId }) {
     if (profileId === "athena") {
       // Before the custom match rule: a repeat can come after the match's session, which names the key, is gone.
-      if (!isNewAdvance(session.profile("athena"), req.body)) return log("MCP", `${req.params.accountId}'s challenge progress of that match was counted already`);
-      return customMatchSkips(context, req.params.accountId, "UpdateQuests", sentAt(req.body?.sentSecondsAgo)) || advanceAthenaObjectives(session, req.body?.advance);
+      if (!isNewAdvance(session.profile("athena"), req.body, Date.now(), { sessionId: sessionIdIn(req), matchId: matchIdIn(req) })) return log("MCP", `${req.params.accountId}'s challenge progress of that match was counted already`);
+      return customMatchSkips(context, req, "UpdateQuests", sentAt(req.body?.sentSecondsAgo)) || advanceAthenaObjectives(session, req.body?.advance);
     }
-    advance(session, req.body?.advance, context.primaryMissions.heldOrStart(req.params.accountId));
+    advance(session, req.body?.advance, context.primaryMissions.heldOrStart(req.params.accountId, savedFrom(context, req)));
   },
 
   // UFortMcpProfileAthena::EndBattleRoyaleGame {advance, matchType, minutesAlive, personalKills, teamKills, placement,
@@ -392,7 +398,7 @@ export const serverCommands = {
   // (services/fortnite/battleroyale.js) and only its quest progress counts here.
   EndBattleRoyaleGame({ req, session, context, profileId }) {
     log("MCP", `EndBattleRoyaleGame for ${req.params.accountId}: ${JSON.stringify({ ...req.body, advance: undefined })}`);
-    if (profileId === "athena" && !customMatchSkips(context, req.params.accountId, "EndBattleRoyaleGame")) advanceAthenaObjectives(session, req.body?.advance);
+    if (profileId === "athena" && !customMatchSkips(context, req, "EndBattleRoyaleGame")) advanceAthenaObjectives(session, req.body?.advance);
   },
 
   // UFortMcpProfileAthena::ReportConsumableUsed {usedQuantity, itemType}: Battle Royale's consumables aren't kept in a
@@ -405,9 +411,9 @@ export const serverCommands = {
     advance(session, req.body?.advance);
     // Progress the server sent before the start (held by heldOrStart, Core-Backend #290) is the progress from before the
     // mission, which counts.
-    const unended = context.primaryMissions.start(req.params.accountId);
-    if (unended?.implicit) applyHeldProgress(session, unended);
-    else if (unended) revertHeldProgress(session, unended);
+    const { before, unended } = context.primaryMissions.start(req.params.accountId, savedFrom(context, req, req.body?.matchmakingSessionId));
+    if (before) applyHeldProgress(session, before);
+    for (const held of unended) revertHeldProgress(session, held);
   },
 
   // A finished mission: its quest progress, and when it succeeded (EFortMissionStatus Succeeded) the mission's rewards
@@ -431,7 +437,7 @@ export const serverCommands = {
   // earnedItemCaches (4.0: [templateId], the item caches the player picked up, whatever the mission's status) give
   // their caches' card packs, which the frontend claims (pack_source "ItemCache", profiles/itemcaches.js).
   EndPrimaryMission({ req, session, context, notifications }) {
-    if (!context.heldScores?.hasEarnScore(req.params.accountId)) notifications.push({ type: "earnScore", primary: false, ...noXpEarned });
+    if (!context.heldScores?.hasEarnScore(req.params.accountId, savedFrom(context, req, req.body?.matchmakingSessionId))) notifications.push({ type: "earnScore", primary: false, ...noXpEarned });
     endPrimaryMission("EndPrimaryMission", session, req.params.accountId, req.body ?? {}, context);
   },
 
@@ -456,7 +462,7 @@ export const serverCommands = {
       }
       const earned = scoreNotifications(player, entry.totalScore, entry.bCriticalMatchBonus === true, difficulty);
       if (player === session) notifications.push(...earned);
-      else context.heldScores?.hold(accountId, earned);
+      else context.heldScores?.hold(accountId, earned, savedFrom(context, req, matchmakingSessionId));
       log("MCP", `EndMatch for ${accountId}: ${missionName} ${missionStatus}, total score ${Number(entry.totalScore) || 0} (${earned[0].baseXPEarned} base XP)`
         + (player === session ? "" : ", XP in their next gameserver response"));
       endPrimaryMission("EndMatch", player, accountId, { ...entry, matchmakingSessionId, missionName, missionStatus, difficultyIncreaseTier }, context);
@@ -519,7 +525,7 @@ export const serverCommands = {
         restXPEarned, groupBoostXPEarned }, ...levels.map((level) => ({ type: "levelUp", primary: false, level }))];
       if (target === session) notifications.push(...earned);
       else {
-        context.heldScores?.hold(accountId, earned);
+        context.heldScores?.hold(accountId, earned, savedFrom(context, req, req.body?.matchmakingSessionId));
         log("MCP", `EarnScore: ${accountId}'s XP (${baseXPEarned} base) goes in their next gameserver response`);
       }
     }
@@ -542,7 +548,7 @@ export const serverCommands = {
   // The player's world inventory as the server left it (theater0), the storm shield's (outpost0), and quest progress.
   BatchUpdatePlayer({ req, session, tracker, profileId, context }) {
     if (!profileId.startsWith("theater")) throw new McpError("errors.com.epicgames.modules.profiles.invalid_command", "BatchUpdatePlayer is a theater profile command");
-    updatePlayer(req.params.command, req.params.accountId, session, tracker, session.profile("outpost0"), req.body, context);
+    updatePlayer(req.params.command, req.params.accountId, session, tracker, session.profile("outpost0"), req.body, context, savedFrom(context, req));
   },
 
   // 1.10's save, for every player the server writes at once (UFortMcpProfileWorld::BatchUpdatePlayers, which replaced
@@ -560,7 +566,7 @@ export const serverCommands = {
     const { req, profileId, sessionFor } = context;
     if (!profileId.startsWith("theater")) throw new McpError("errors.com.epicgames.modules.profiles.invalid_command", "BatchUpdatePlayers is a theater profile command");
     const updates = Array.isArray(req.body?.updates) ? req.body.updates : [];
-    const outdated = updates.filter((update) => isOutdated(update, netIdString(update?.accountId) || req.params.accountId, sessionFor));
+    const outdated = updates.filter((update) => isOutdated(update, netIdString(update?.accountId) || req.params.accountId, sessionFor, sessionIdIn(req) ?? req.session.token));
     for (const sent of updates) {
       const update = outdated.length ? { ...sent, questObjectiveUpdates: [] } : sent;
       const accountId = netIdString(update?.accountId) || req.params.accountId;
@@ -571,7 +577,7 @@ export const serverCommands = {
       }
       const theaterNum = Number.isInteger(update.theaterNum) ? update.theaterNum : 0;
       const outpostNum = Number.isInteger(update.outpostNum) ? update.outpostNum : 0;
-      updatePlayer(req.params.command, accountId, player, player.profile(`theater${theaterNum}`), player.profile(`outpost${outpostNum}`), update, context.context);
+      updatePlayer(req.params.command, accountId, player, player.profile(`theater${theaterNum}`), player.profile(`outpost${outpostNum}`), update, context.context, savedFrom(context.context, req));
     }
     saveMore?.();
     if (outdated.length) {

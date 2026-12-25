@@ -10,7 +10,7 @@ import { settleCollections } from "../../profiles/collections.js";
 import { isRepeat } from "../../profiles/matchreports.js";
 import { isKnownProfile } from "../../profiles/ids.js";
 import { settleCreativePlots } from "../../profiles/creative.js";
-import { matchBuildOf } from "../../matchmaking/sessions.js";
+import { knownSessionId, matchBuildOf, sessionIdIn, sourceOf } from "../../matchmaking/sessions.js";
 import { lockTimeout, unreadWorldProfiles } from "../../profiles/locks.js";
 import { settleCloudSaves } from "../../profiles/outposts.js";
 import { removeIslandFiles } from "../dss/dss.js";
@@ -183,7 +183,7 @@ function runCommand(commands, context, {
     if (deliverMail) notifications.push(...(context.mailbox?.take(req.params.accountId) ?? []));
     // Another player's EarnScore XP for this one (profiles/scores.js), first: the server's handler finalizes the player
     // on the first earnScore it gets.
-    if (deliverScores) notifications.unshift(...(context.heldScores?.take(req.params.accountId) ?? []));
+    if (deliverScores) notifications.unshift(...(context.heldScores?.take(req.params.accountId, knownSessionId(context.sessions, sessionIdIn(req) ?? req.body?.matchmakingSessionId)) ?? []));
 
     const whole = companions(profileId);
     // The lock is how the gameserver reads them, so one the account hasn't got yet is made, as a query would.
@@ -238,7 +238,7 @@ function seenByServer({ tokens }) {
 const inMatchBuild = ({ sessions }) => (req, res, next) => {
   const isCatch = req.query.profileId === "collections";
   if (!(isCatch || (req.query.profileId === "athena" && req.params.command === "UpdateQuests")) || Object.hasOwn(buildVersions, currentBuild())) return next();
-  const build = [String(req.body?.build ?? ""), matchBuildOf(sessions, req.params.accountId)].find((id) => Object.hasOwn(buildVersions, id));
+  const build = [String(req.body?.build ?? ""), matchBuildOf(sessions, req.params.accountId, sourceOf(sessions, req))].find((id) => Object.hasOwn(buildVersions, id));
   if (build) return inBuild(build, next);
   if (isCatch) log("MCP", `${req.params.command} on ${req.params.accountId}'s collections left out: the gameserver's build isn't known`);
   next();

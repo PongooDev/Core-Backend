@@ -33,17 +33,20 @@ function listKey(advance) {
 }
 
 // Whether the list is new. Two firsts with one list are two matches' (or two saves'), so a first is only held against a repeat, and each
-// repeat stands for one first.
-export function isNewAdvance(tracker, { advance, sentSecondsAgo } = {}, now = Date.now()) {
+// repeat stands for one first. from: the game session and match it names (matchmaking/sessions.js sourceOf), either null: another's is another list.
+const isOther = (one, two) => Boolean(one && two && one !== two);
+export function isNewAdvance(tracker, { advance, sentSecondsAgo } = {}, now = Date.now(), { sessionId = null, matchId = null } = {}) {
   const key = listKey(advance);
   if (!key) return true;
   const repeat = isRepeat(sentSecondsAgo);
   const sent = sentAt(sentSecondsAgo, now);
   const held = (tracker.profile.coreQuestAdvances ?? []).filter(({ at }) => isKept(at, now));
   const known = held.find((entry) => entry.key === key
+    && !isOther(entry.sessionId, sessionId) && !isOther(entry.matchId, matchId)
     && (repeat ? isArrivalOf(sent, Date.parse(entry.at)) : entry.awaitsFirst && isArrivalOf(Date.parse(entry.at), now)));
   if (known && !repeat) delete known.awaitsFirst;
-  if (!known) held.push({ key, at: new Date(sent).toISOString(), ...(repeat ? { awaitsFirst: true } : {}) });
+  if (!known) held.push({ key, at: new Date(sent).toISOString(), ...(repeat ? { awaitsFirst: true } : {}), ...(sessionId ? { sessionId } : {}),
+    ...(matchId ? { matchId } : {}) });
   tracker.profile.coreQuestAdvances = held.slice(-keptCount);
   tracker.noted = true;
   return !known;

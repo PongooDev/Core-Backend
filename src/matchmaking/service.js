@@ -1422,6 +1422,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // The match's MMR (averageMmrOption): the leader of the party that opened it.
     const leader = mmrOf && Number(server.build ?? build) >= averageMmrBuild ? leaderOf(forming.parties[0]) : null;
     const matchMmr = leader ? mmrOf(leader) : null;
+    forming.mmr = Number.isFinite(matchMmr) ? matchMmr : null;
     if (Number.isFinite(matchMmr)) {
       const now = Date.now();
       for (const [accountId, entry] of matchMmrs) if (now - entry.at > matchMmrMs) matchMmrs.delete(accountId);
@@ -1461,7 +1462,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     servers.delete(server);
     // The server starts the match on the socket's normal close (status 1000).
     server.ws.close(1000);
-    matches.set(server.sessionId, { matchId: forming.matchId, bucketId: forming.bucketId, build: forming.build ?? null, customKey: forming.customKey ?? null, customScope: forming.customScope ?? null, assigned: Date.now(),
+    matches.set(server.sessionId, { matchId: forming.matchId, bucketId: forming.bucketId, build: forming.build ?? null, customKey: forming.customKey ?? null, customScope: forming.customScope ?? null, mmr: forming.mmr ?? null, assigned: Date.now(),
       parties: new Set(forming.parties.map((party) => party.key)), players: new Set(forming.parties.flatMap((party) => party.ticket.partyPlayerIds)),
       noFill: new Set(forming.parties.filter((party) => !fills(party)).flatMap((party) => party.ticket.partyPlayerIds)),
       // A Playground match's room is its party (#299).
@@ -1539,10 +1540,11 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // A Core gameserver's report during its match's warmup: the accounts connected to it, whether it takes late parties
   // and how long its warmup has left. {sessionId, open, maxPlayers, parties: [[accountId]]} (the late parties sent there,
   // for the server to keep each party on one team, and noFill: the match's players whose party doesn't fill, CoreV2 #233),
-  // or null for a match this service doesn't know.
-  function warmup({ accountIds, open, secondsLeft, started = false }) {
-    const sessionId = matchSessionOf(accountIds);
-    if (!sessionId || !sessions.get(sessionId)) return null;
+  // or null for a match this service doesn't know. reportedSessionId: the session the server says it is; one that names none is found by
+  // its players.
+  function warmup({ accountIds, open, secondsLeft, started = false, sessionId: reportedSessionId = null }) {
+    const sessionId = reportedSessionId ?? matchSessionOf(accountIds);
+    if (!sessionId || !sessions.get(sessionId) || (reportedSessionId && !matches.has(sessionId))) return null;
     const match = matches.get(sessionId);
     if (match && started && !match.started) {
       match.started = true;
@@ -1740,15 +1742,16 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const party = { customKey, ticket: { accountId, partyPlayerIds, build } };
       return hasServerFor(bucketId, party) || (regionFallback() && hasServerFor(bucketId, party, { anyRegion: true }));
     },
-    // The MMR a player's latest match was assigned with (a day at most), or null.
-    matchMmrOf(accountId) {
+    // The MMR a player's latest match was assigned with (a day at most), or null. sessionId: that session's match instead.
+    matchMmrOf(accountId, sessionId = null) {
+      if (sessionId) return matches.get(sessionId)?.mmr ?? null;
       const entry = matchMmrs.get(accountId);
       return entry && Date.now() - entry.at <= matchMmrMs ? entry.mmr : null;
     },
     // The PlaylistName of a player's latest match, lowercased as its bucket has it, or null: 4.2's and earlier buckets name an
-    // id, and the service may not know the match.
-    matchPlaylistNameOf(accountId) {
-      const bucketId = matches.get(matchSessionOf([accountId]))?.bucketId;
+    // id, and the service may not know the match. sessionId: that session's match instead.
+    matchPlaylistNameOf(accountId, sessionId = null) {
+      const bucketId = matches.get(sessionId ?? matchSessionOf([accountId]))?.bucketId;
       return bucketId ? parseBucket(bucketId).playlistName : null;
     },
     sessionTicket: (fields) => issueTicket("session", fields),

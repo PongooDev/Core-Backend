@@ -96,8 +96,7 @@ export function clientQuestLogin({ session, notifications, profileId }) {
 // profiles/missions.js heldOrStart) loses what its "in successful missions" progress added (Core-Backend #290).
 export function clientQuestLoginFromClient(args) {
   if (args.profileId !== "athena") {
-    const abandoned = args.context?.primaryMissions?.abandon(args.req.params.accountId);
-    if (abandoned) revertHeldProgress(args.session, abandoned);
+    for (const abandoned of args.context?.primaryMissions?.abandon(args.req.params.accountId) ?? []) revertHeldProgress(args.session, abandoned);
   }
   return clientQuestLogin(args);
 }
