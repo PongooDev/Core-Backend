@@ -15,6 +15,45 @@ test("PS4's 4.1 is answered as PC's; every other changelist is its own", () => {
   assert.equal(buildOf("curl/8.0"), "unknown");
 });
 
+test("PS4 buys a V-Bucks pack as any other offer, by the purchase page's rules", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Ps4Buyer");
+    const ask = async (path, body) => (await send({ host: "127.0.0.1", port: backend.port, path, method: body ? "POST" : "GET",
+      headers: { "User-Agent": ps4Agent, Authorization: `bearer ${player.token}`, "Content-Type": "application/json" } }, body && JSON.stringify(body)));
+    const { body: catalog } = await ask("/fortnite/api/storefront/v2/catalog");
+    const packs = catalog.storefronts.find(({ name }) => name === "CurrencyStorefront").catalogEntries;
+    // What the patched client looks for: an Epic app store id on every pack, and a price for it from the catalog service.
+    const ids = packs.map(({ appStoreId }) => appStoreId[1]);
+    assert.ok(packs.length >= 4 && ids.every(Boolean));
+    const { body: prices } = await ask(`/catalog/api/shared/bulk/offers?${ids.map((id) => `id=${encodeURIComponent(id)}`).join("&")}&returnItemDetails=false`);
+    assert.ok(ids.every((id) => prices[id].price > 0));
+
+    const buy = (offerId, more) => ask(`/fortnite/api/game/v2/profile/${player.accountId}/client/PurchaseCatalogEntry?profileId=common_core&rvn=-1`,
+      { offerId, purchaseQuantity: 1, currency: "RealMoney", currencySubType: "", expectedPrice: 0, ...more });
+    const vbucks = async () => {
+      const { body } = await ask(`/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=common_core&rvn=-1`, {});
+      return Object.values(body.profileChanges[0].profile.items).filter(({ templateId }) => templateId.startsWith("Currency:")).reduce((sum, { quantity }) => sum + quantity, 0);
+    };
+    const pack = packs.find(({ devName }) => /2,?[58]00/.test(devName)) ?? packs[1];
+    const start = await vbucks();
+    const bought = await buy(pack.offerId);
+    assert.equal(bought.status, 200);
+    const loot = bought.body.notifications.find(({ type }) => type === "CatalogPurchase").lootResult.items;
+    const gained = loot.reduce((sum, { quantity }) => sum + quantity, 0);
+    assert.ok(gained >= 1000);
+    assert.equal(await vbucks(), start + gained);
+    for (const bad of [{ purchaseQuantity: 2 }, { purchaseQuantity: -1 }, { currency: "MtxCurrency" }]) assert.equal((await buy(pack.offerId, bad)).status, 400);
+    for (const rule of [{ vbuckPacks: false }, { vbuckPacks: true, purchaseMode: "code" }]) {
+      assert.equal((await ask("/admin/api/settings", rule)).status, 200);
+      assert.ok((await buy(pack.offerId)).status >= 400, JSON.stringify(rule));
+    }
+    assert.equal(await vbucks(), start + gained);
+  } finally {
+    backend.close();
+  }
+});
+
 test("PS4's leaderboards, career stats and content page are PC's, the stats under PS4's names", async () => {
   const backend = await startBackend();
   try {

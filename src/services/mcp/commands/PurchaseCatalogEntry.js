@@ -6,7 +6,9 @@ import { buyBattlePass, buyTiers, recordBattlePassSpend, tiersLeft } from "../..
 import { lootEntry, spendMtx } from "../../../profiles/items.js";
 import { noteShopPurchase } from "../../../profiles/origins.js";
 import { grant, itemEvent } from "../../../profiles/progress.js";
+import { log } from "../../../log.js";
 import { findOffer } from "../../../store/catalog.js";
+import { findRealMoneyOffer, grantRealMoneyOffer, isOffered } from "../../../store/currency.js";
 import { buyBattlePassGiftToken } from "../../../store/gifting.js";
 import { payCreator } from "../../../store/creatorpayouts.js";
 import { offerOwned, offerPriceFor } from "../../../store/itemshop.js";
@@ -37,10 +39,29 @@ function spendItem(tracker, templateId, amount) {
   }
 }
 
+// A real-money pack bought like any other offer. PC never sends this: it checks a pack out on the purchase page
+// (services/fortnite/purchase.js). PS4 has no such page of ours to open, its packs being the PlayStation Store's, so Core-PS4
+// (github.com/MrWallio/Core-PS4, src/store_patch.h) has PS4's 4.1 skip that checkout and send its packs here. The same rules hold as
+// on the page: packs can be off, or need a code, which PS4 has no way to type. No receipt is made, as the client isn't told of one.
+function purchasePack({ offer, req, session, notifications, settings }) {
+  const refuse = (message) => { throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", message); };
+  const { purchaseQuantity = 1, currency } = req.body;
+  if (settings?.vbuckPacks === false) refuse("This server's V-Bucks packs are off");
+  if (settings?.purchaseMode === "code") refuse("This server's V-Bucks packs need a code, which can only be entered on PC");
+  if (purchaseQuantity !== 1) throw new McpError("errors.com.epicgames.common.invalid_parameter", `Can't buy ${purchaseQuantity} of ${offer.title}`);
+  if (currency !== "RealMoney") throw new McpError("errors.com.epicgames.common.invalid_parameter", `${offer.offerId} is sold for RealMoney`);
+  if (!isOffered(offer, session.profile("profile0").profile)) refuse(`${offer.title} isn't on sale to this account`);
+  const granted = grantRealMoneyOffer(session, offer);
+  log("Store", `${session.accountId} bought ${offer.offerId} in game (${granted.map(({ templateId, quantity }) => `${quantity} ${templateId}`).join(", ")})`);
+  notifications.push({ type: "CatalogPurchase", primary: true, lootResult: { items: granted.filter(({ itemId }) => itemId).map(lootEntry) } });
+}
+
 // FCatalogPurchaseInfo {offerId, purchaseQuantity, currency, currencySubType, expectedPrice}; the client is told what
 // it got as CatalogPurchase {lootResult} (FCatalogPurchaseNotification).
 export function purchaseCatalogEntry({ req, session, notifications, sessionFor, context }) {
   const { offerId, purchaseQuantity = 1, currency, currencySubType, expectedPrice } = req.body ?? {};
+  const pack = findRealMoneyOffer(offerId);
+  if (pack) return purchasePack({ offer: pack, req, session, notifications, settings: context?.settings?.get?.() });
   const offer = findOffer(offerId);
   if (!offer) throw new McpError("errors.com.epicgames.modules.gamesubcatalog.catalog_out_of_date", `Offer ${offerId} isn't in the store`);
   // The season tab's Battle Pass gift offer (store/gifting.js battlePassGiftOffers) is only gifted (GiftCatalogEntry).
