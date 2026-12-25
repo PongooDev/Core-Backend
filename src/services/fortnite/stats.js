@@ -25,6 +25,12 @@ const playlists = [2, 10, 9];
 // (br_lastmodified_*, Unix seconds; "Never" when missing): when the playlist was last recorded. A playlist never played
 // has none, so the screen says "Never", as Epic's stats service had nothing to send for it (#52's "now" dates from before
 // Core recorded any stats). A window other than alltime keeps no time of its own: its playlists take the career's.
+//
+// The names carry the platform played on: pc, ps4 or xb1 (4.1's Balance/DataTables/LeaderboardStats has the 24 of each), and
+// a client reads its own: PS4 4.1 asks its boards for br_score_ps4_m0_p9. Core records matches without the platform
+// (🟡), so every platform is answered the same stats under its own names.
+const statPlatformOf = (req) => (/ PS4\//.test(req.get("user-agent") ?? "") ? "ps4" : "pc");
+
 export function statsRoutes({ tokens, stats, accounts, settings, profiles, privacy }) {
   const router = express.Router();
   // Whether an account is on the public boards: not one whose player turned them off in the game's settings
@@ -36,7 +42,8 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
     const { window } = req.params;
     const recorded = windows.includes(window) ? stats.windowed(req.params.accountId, window) : {};
     const career = window === "alltime" ? recorded : stats.windowed(req.params.accountId, "alltime");
-    const entry = (playlist, name, value) => ({ name: `br_${name}_pc_m0_p${playlist}`, value, window, ownerType: 1 });
+    const platform = statPlatformOf(req);
+    const entry = (playlist, name, value) => ({ name: `br_${name}_${platform}_m0_p${playlist}`, value, window, ownerType: 1 });
 
     const ids = [...new Set([...playlists, ...Object.keys(recorded).map(Number)])];
     res.json(ids.flatMap((playlist) => {
@@ -86,7 +93,7 @@ export function statsRoutes({ tokens, stats, accounts, settings, profiles, priva
   // equal values put a board of 0s all at rank 1, Core-Backend #151), equal values in account order.
   const leaderboard = async (req, res) => {
     const { type, stat: statName, window } = req.params;
-    const [, stat, playlistId] = /^br_([a-z0-9]+)_pc_m0_p(\d+)$/.exec(statName) ?? [];
+    const [, stat, playlistId] = /^br_([a-z0-9]+)_(?:pc|ps4|xb1)_m0_p(\d+)$/.exec(statName) ?? [];
     if (!windows.includes(window)) return res.json({ statName, statWindow: window, entries: [] });
     const season = seasonNumber();
     const asked = Array.isArray(req.body) ? req.body : Array.isArray(req.body?.accountIds) ? req.body.accountIds : [];

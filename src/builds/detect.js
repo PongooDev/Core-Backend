@@ -364,10 +364,15 @@ export const seasonName = (season) => `${seasonTitles[Number(season)] ?? `Season
 // "%s/%s %s/%s": project, build version, platform, OS) names it by the engine version alone, "Fortnite/4.20.0-3935073
 // +++Fortnite+Release-3.2 Windows/10.0.17134.1.256.64bit", with neither "CL-" nor "version=" (Core-Backend #231: the
 // news and login message read "Core", the build unknown).
+//
+// A console's build of a version has its own changelist: 4.1 is CL-4052178 on PS4 (its log: "4.20.0-4052178+++Fortnite+
+// Release-4.1"; User-Agent "Fortnite/++Fortnite+Release-4.1-CL-4052178 PS4/") and CL-4053532 on PC. It is answered as
+// PC's: by its own number it is before 4.1, so it had no Infinity Gauntlet and its news was named "CL-4052178".
+const consoleBuilds = { 4052178: "4053532" };
 export function getBuild(req) {
   const agent = req.get("user-agent") ?? "";
   const match = /CL-(\d+)/.exec(agent) ?? /version=\d+\.\d+\.\d+-(\d+)/.exec(agent) ?? /\/\d+\.\d+\.\d+-(\d+)\+\+\+/.exec(agent);
-  return match ? match[1] : "unknown";
+  return match ? consoleBuilds[match[1]] ?? match[1] : "unknown";
 }
 
 // The builds a request may come from: the one it names, else those its address named in the last hour (a game server of
