@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import dgram from "node:dgram";
@@ -539,6 +539,75 @@ test("SIP server: an offer without a usable audio port is answered 488, and call
     backend.close();
     client.close();
     rtp.close();
+  }
+});
+
+test("SIP server: a port picked at random whose number is taken on TCP is given up for another; a set port stays", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-backend-"));
+  const keys = createVivoxKeys(dataDir);
+  const said = [];
+  const start = (port) => startSipServer({ network: { allows: () => true, bindAddress: () => "127.0.0.1" }, keys, port, say: (text) => said.push(text) });
+  // Each UDP port the server gets, the first `taken` of them held on TCP before it can listen there.
+  let taken = 0;
+  let picked = [];
+  let held = [];
+  const createSocket = dgram.createSocket.bind(dgram);
+  mock.method(dgram, "createSocket", (...options) => {
+    const socket = createSocket(...options);
+    const bind = socket.bind.bind(socket);
+    socket.bind = (port, host, done) => bind(port, host, () => {
+      picked.push(socket.address().port);
+      if (picked.length > taken) return done();
+      const holder = net.createServer();
+      // Already another program's: as good as held.
+      holder.once("error", () => done());
+      holder.listen(socket.address().port, host, () => {
+        held.push(holder);
+        done();
+      });
+    });
+    return socket;
+  });
+  const again = (count) => {
+    for (const holder of held) holder.close();
+    [taken, picked, held] = [count, [], []];
+    said.length = 0;
+  };
+  let server = null;
+  try {
+    again(1);
+    server = await start(0);
+    assert.ok(picked.length >= 2, "another port is picked");
+    assert.equal(server.port, picked.at(-1));
+    assert.deepEqual(said, []);
+    const socket = net.connect(server.port, "127.0.0.1");
+    await once(socket, "connect");
+    socket.destroy();
+    server.close();
+
+    again(Infinity);
+    server = await start(0);
+    assert.equal(server.port, null);
+    assert.equal(picked.length, 5);
+    assert.equal(said.length, 1);
+    assert.match(said[0], /couldn't use port 0 \(EADDRINUSE\)/);
+    server.close();
+
+    // The host's own port, held on TCP: tried once, never another.
+    again(0);
+    const own = await udpClient();
+    const wanted = own.port;
+    await new Promise((resolve) => own.socket.close(resolve));
+    again(Infinity);
+    server = await start(wanted);
+    assert.equal(server.port, null);
+    assert.deepEqual(picked, [wanted]);
+    assert.match(said.join("\n"), new RegExp(`couldn't use port ${wanted} `));
+  } finally {
+    server?.close();
+    mock.restoreAll();
+    again(0);
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
 

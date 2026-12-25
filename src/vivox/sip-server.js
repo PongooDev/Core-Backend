@@ -25,6 +25,9 @@ const silentCallMs = 15 * 60_000;
 // Calls and registrations held at once: ten and fifty times what 100 players in their party and team channels need.
 const maxCallCount = 2000;
 const maxRegistrations = 5000;
+// How many ports are tried when any will do (port 0): the system picks one that is free on UDP, and something else may
+// have the same number on TCP.
+const maxPortPicks = 5;
 const allow = "INVITE, ACK, CANCEL, BYE, OPTIONS, REGISTER, SUBSCRIBE, NOTIFY, MESSAGE, INFO, UPDATE, PRACK, PUBLISH";
 
 export async function startSipServer({ network, keys, port, media: mediaOptions = {}, hostFor = () => null, say = () => {}, raw = () => {},
@@ -261,7 +264,7 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     }
   }
 
-  async function bind() {
+  async function bind(picks = port === 0 ? maxPortPicks : 1) {
     host = network.bindAddress();
     const nextUdp = dgram.createSocket(host && net.isIPv6(host) ? "udp6" : "udp4");
     nextUdp.on("message", (packet, from) => {
@@ -305,6 +308,7 @@ export async function startSipServer({ network, keys, port, media: mediaOptions 
     } catch (error) {
       nextUdp.close();
       nextTcp.close();
+      if (picks > 1 && (error.code === "EADDRINUSE" || error.code === "EACCES")) return bind(picks - 1);
       say(`SIP server: couldn't use port ${port} (${error.code ?? error.message}); Vivox voice chat can't connect (config vivoxSipPort picks another)`);
       return null;
     }
