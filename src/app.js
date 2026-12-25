@@ -25,6 +25,7 @@ import { createFriendStore } from "./friends/store.js";
 import { createFriendCodeStore } from "./friendcodes/store.js";
 import { configureCommunityVotes, createCommunityVoteStore } from "./store/communityvotes.js";
 import { createPurchaseCodeStore } from "./store/purchasecodes.js";
+import { createCheckouts } from "./store/checkouts.js";
 import { createReceiptStore } from "./store/receipts.js";
 import { createTournamentEntries } from "./tournaments/entries.js";
 import { botsOn, createTournamentStore } from "./tournaments/store.js";
@@ -192,6 +193,7 @@ export function createContext(config) {
       || (profiles.exists(accountId, "profile0") && ownsSaveTheWorld(profiles.load(accountId, "profile0")))
   });
   const captainOf = (accountId) => parties.of(accountId)?.members.find((member) => member.role === "CAPTAIN")?.account_id ?? null;
+  const purchaseCodes = createPurchaseCodeStore(config.dataDir);
   return {
     accounts,
     bans,
@@ -205,7 +207,8 @@ export function createContext(config) {
     exchangeCodes: createExchangeCodeStore(),
     friends,
     friendCodes: createFriendCodeStore(config.dataDir),
-    purchaseCodes: createPurchaseCodeStore(config.dataDir),
+    purchaseCodes,
+    checkouts: createCheckouts({ release: (id, accountId) => purchaseCodes.release(id, accountId) }),
     receipts: createReceiptStore(config.dataDir),
     // Support-A-Creator's payouts (Core-Backend #349).
     creatorPayouts: createCreatorPayoutStore(config.dataDir),

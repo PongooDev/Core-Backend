@@ -166,7 +166,7 @@ button[disabled]{opacity:.6;cursor:default}.note{font-size:13px;color:#8fa5c7}.e
 const dollars = (cents, code) => `${(cents / 100).toFixed(2)} ${code}`;
 
 export function purchaseRoutes(context) {
-  const { tokens, accounts, profiles, settings } = context;
+  const { tokens, accounts, profiles, settings, checkouts } = context;
   const router = express.Router();
   const pending = new Map();
   const shownCurrency = new Map();
@@ -238,7 +238,9 @@ export function purchaseRoutes(context) {
   router.post("/api/shared/offers/price", requireAuth(tokens), offerPromotions);
 
   // The purchase flow's page: ?showNavigation=true&namespace=fn&offers=<app store id>&analyticsSessionId=...
-  router.get("/purchase", (req, res) => {
+  // /purchase/console is the same page as Core-PS4 opens it over PS4's 4.1, whose game completes the purchase itself
+  // (store/checkouts.js). It has an address of its own as an older backend would grant the pack on /purchase, and again in the game.
+  router.get(["/purchase", "/purchase/console"], (req, res) => {
     const parsed = parseAppStoreId(req.query.offers);
     if (!enabled()) return page(res, 403, "Store closed", "<h1>V-Bucks packs are off</h1><p>This server's admin has turned the Store tab's V-Bucks packs off.</p>");
     if (!parsed || !accounts.get(parsed.accountId)) return page(res, 400, "Unknown offer", "<h1>Unknown offer</h1><p class=\"error\">Close this window and open the Store again.</p>");
@@ -252,8 +254,10 @@ export function purchaseRoutes(context) {
     const own = [...pending].filter(([, entry]) => entry.accountId === parsed.accountId);
     for (const [id] of own.slice(0, Math.max(0, own.length - maxPendingOfAccount + 1))) pending.delete(id);
     if (pending.size >= maxPending) return page(res, 503, "Busy", "<h1>Try again shortly</h1>");
+    const onConsole = req.path.replace(/\/$/, "").toLowerCase() === "/purchase/console";
+    if (onConsole) checkouts.open(parsed.accountId, parsed.offer.offerId);
     const purchaseId = crypto.randomBytes(24).toString("base64url");
-    pending.set(purchaseId, { accountId: parsed.accountId, offerId: parsed.offer.offerId, appStoreId: req.query.offers, expires: now + pageMinutes * 60_000 });
+    pending.set(purchaseId, { accountId: parsed.accountId, offerId: parsed.offer.offerId, appStoreId: req.query.offers, onConsole, expires: now + pageMinutes * 60_000 });
     const nonce = crypto.randomBytes(16).toString("base64");
     const { offer } = parsed;
     const currency = shownCurrency.get(parsed.accountId) ?? requestCurrency(req, settings?.get?.()?.storeCurrency);
@@ -285,6 +289,10 @@ ${purchase}
     request.onload = function () {
       var answer = null;
       try { answer = JSON.parse(request.responseText); } catch (e) {}
+      if (request.status === 200 && answer && answer.approved) {
+        location.href = "/purchase/done";
+        return;
+      }
       if (request.status !== 200 || !answer || !answer.receipt) {
         status.textContent = (answer && answer.errorMessage) || "The purchase failed.";
         status.className = "note error";
@@ -303,6 +311,9 @@ ${purchase}
 })();
 </script>`, nonce);
   });
+
+  // Where a console's page goes once approved: the console closes the page as it sees this address.
+  router.get("/purchase/done", (req, res) => page(res, 200, "Done", "<h1>Done!</h1><p>Close this page to get your V-Bucks.</p>"));
 
   // The purchase flow's single sign-on (GenerateAuthRedirectUrl, above purchaseFlowUrl): the exchange code signs the page
   // in. The code is used up, a page-long access token for its account (no refresh token) goes in the cookie the page reads
@@ -359,6 +370,9 @@ ${purchase}
       return sendError(res, 409, "errors.com.epicgames.purchase.already_owned", blocked.replace(/\.$/, ""));
     }
 
+    // Approved before and not bought yet: the same purchase, so no second code is used.
+    if (entry.onConsole && checkouts.isApproved(entry.accountId, entry.offerId)) return res.set("Cache-Control", "no-store").json({ approved: true });
+
     // Paid by a code (Core-Backend #248): rate limited per account and address, claimed (atomically, store/purchasecodes.js)
     // before the grant, and given back if the grant fails.
     let claimed = null;
@@ -379,6 +393,11 @@ ${purchase}
       }
       claimed = result.id;
       pending.delete(purchaseId);
+    }
+
+    if (entry.onConsole) {
+      checkouts.approve(entry.accountId, entry.offerId, claimed);
+      return res.set("Cache-Control", "no-store").json({ approved: true });
     }
 
     const transactionId = crypto.randomUUID().replaceAll("-", "").toUpperCase();

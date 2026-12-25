@@ -6,6 +6,7 @@ import { mainQuestBuild } from "../src/admin/mainquests.js";
 import { allowsBuild, buildName } from "../src/builds/allowed.js";
 import { buildVersions, consoleBuilds, getBuild, ownBuild, versionOf } from "../src/builds/detect.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
+import { createCheckouts } from "../src/store/checkouts.js";
 
 // Fortnite 4.1 on PS4 (++Fortnite+Release-4.1-CL-4052178): the User-Agent its client sends, from a backend's log of unknown routes.
 const ps4Agent = "Fortnite/++Fortnite+Release-4.1-CL-4052178 PS4/";
@@ -69,6 +70,67 @@ test("PS4 buys a V-Bucks pack as any other offer, by the purchase page's rules",
   } finally {
     backend.close();
   }
+});
+
+test("a console's checkout page approves the purchase that follows it, once", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Ps4Checkout");
+    const request = (method, path, body, headers) => send({ host: "127.0.0.1", port: backend.port, path, method, headers }, body);
+    const game = async (path, body) => request(body ? "POST" : "GET", path, body && JSON.stringify(body),
+      { "User-Agent": ps4Agent, Authorization: `bearer ${player.token}`, "Content-Type": "application/json" });
+    const { body: catalog } = await game("/fortnite/api/storefront/v2/catalog");
+    const pack = catalog.storefronts.find(({ name }) => name === "CurrencyStorefront").catalogEntries.find(({ devName }) => /2,?[58]00/.test(devName));
+    const buy = () => game(`/fortnite/api/game/v2/profile/${player.accountId}/client/PurchaseCatalogEntry?profileId=common_core&rvn=-1`,
+      { offerId: pack.offerId, purchaseQuantity: 1, currency: "RealMoney", currencySubType: "", expectedPrice: 0 });
+    // The PS4 browser has no cookie of the game's; the signed id says whose offer it is.
+    const open = async () => {
+      const shown = await request("GET", `/purchase/console?offers=${encodeURIComponent(pack.appStoreId[1])}`);
+      assert.equal(shown.status, 200);
+      return /name="purchaseId" value="([^"]+)"/.exec(shown.body)[1];
+    };
+    const complete = (purchaseId, code) => request("POST", "/purchase/complete", `purchaseId=${purchaseId}${code ? `&code=${code}` : ""}`,
+      { "Content-Type": "application/x-www-form-urlencoded", Origin: `http://127.0.0.1:${backend.port}` });
+
+    // Closed without buying: refused, and nothing is left over for the next one.
+    await open();
+    const cancelled = await buy();
+    assert.ok(cancelled.status >= 400);
+    assert.match(cancelled.body.errorMessage, /cancelled/);
+
+    // Bought: the page itself gives nothing, the game's command does, once.
+    const approved = await complete(await open());
+    assert.deepEqual(approved.body, { approved: true });
+    assert.equal((await request("GET", "/purchase/done")).status, 200);
+    assert.equal((await buy()).status, 200);
+    await open();
+    assert.ok((await buy()).status >= 400);
+
+    // With a code, which the page can now take on a console too.
+    assert.equal((await game("/admin/api/settings", { purchaseMode: "code" })).status, 200);
+    assert.ok((await buy()).status >= 400, "no page opened");
+    const page = await open();
+    assert.equal((await complete(page, "WRONG")).status, 400);
+    assert.ok((await buy()).status >= 400);
+  } finally {
+    backend.close();
+  }
+});
+
+test("a console checkout's code is given back when the purchase never comes, and only then", () => {
+  let now = 1000;
+  const released = [];
+  const checkouts = createCheckouts({ release: (id) => released.push(id), now: () => now });
+  checkouts.approve("a", "pack", "code1");
+  checkouts.open("a", "pack");
+  assert.equal(checkouts.isApproved("a", "pack"), true);
+  assert.equal(checkouts.take("b", "pack"), null);
+  assert.deepEqual(checkouts.take("a", "pack"), { state: "approved", claimed: "code1" });
+  assert.equal(checkouts.take("a", "pack"), null);
+  checkouts.approve("a", "pack", "code2");
+  now += 3 * 60_000;
+  assert.equal(checkouts.take("a", "pack"), null);
+  assert.deepEqual(released, ["code2"]);
 });
 
 test("PS4's leaderboards, career stats and content page are PC's, the stats under PS4's names", async () => {
