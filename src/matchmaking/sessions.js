@@ -577,7 +577,7 @@ const defaultNetwork = createNetwork();
 // A session hosted on another PC (Core-Backend #125) is handed out with that PC's address as it is: this machine's
 // addresses would send the player to the wrong PC.
 export function sessionJson(session, viewer, network = defaultNetwork) {
-  const { keys, joined, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, match, ended, ...json } = session;
+  const { keys, joined, zoneDifficulty, hostAccountId, remoteHost, hostAddress, hostBuild, sourceAddress, customKey, customKeyAt, match, ended, ...json } = session;
   if (!remoteHost) json.serverAddress = network.serverAddressFor(json.serverAddress, viewer);
   return json;
 }
