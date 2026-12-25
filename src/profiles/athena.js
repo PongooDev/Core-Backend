@@ -53,7 +53,7 @@ import { findItem, heldTemplates } from "./items.js";
 import { earnedBesides, forgetOrigin, noteEarned } from "./origins.js";
 import { grant } from "./progress.js";
 import { announcesVariantToken, applyHeldVariantTokens, applyVariantUpdates, defaultVariants, grantDefaultVariants, grantMissingVariantTokens, grantPanelVariantToken,
-  grantVariantToken, heldVariantTokenItem, holdEarnedVariantTokens, itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken,
+  grantVariantToken, heldVariantTokenItem, holdEarnedVariantTokens, itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken, takeStyles,
   unheldVariantTokens, variantTokenGiftBox } from "./variants.js";
 import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, inUnfinishedWeek, originalOwnerStyles, originalOwnerTokens,
   challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle } from "./challenges.js";
@@ -378,7 +378,7 @@ function settlePonyUp(session) {
 }
 
 export function athenaNeedsSetUp(profile, settings = {}) {
-  return !migrated(profile, "athenaLocker") || ponyUpNeedsSettling(profile) || missing(profile, starterIds(profile, settings)).length > 0
+  return !migrated(profile, "athenaLocker") || !migrated(profile, freeStylesMigration) || ponyUpNeedsSettling(profile) || missing(profile, starterIds(profile, settings)).length > 0
     || missingSplitBackpacks(profile).length > 0
     || missing(profile, twitchPrimeCosmetics(settings)).length > 0
     || missing(profile, creatorPackCosmetics(profile, settings)).length > 0
@@ -550,6 +550,7 @@ export function setUpAthena(session) {
   if (danceSlotsNeedSettling(profile)) settleDanceSlots(tracker);
   if (wrapSlotsNeedSettling(profile)) settleWrapSlots(tracker);
   if (randomSlotsNeedSettling(profile)) settleRandomSlots(tracker);
+  settleFreeStyles(session);
   // The styles owned cosmetics come with, for items that lack them (profiles/variants.js, Core-Backend #259).
   grantDefaultVariants(session);
   // The styles of the season's tiers already reached (6.00's pets, Core-Backend #332), which went nowhere before.
@@ -588,9 +589,8 @@ function inEveryBuild(ids) {
 }
 
 // The full locker's styles (Core-Backend #335): every style of its cosmetics that isn't owned with the cosmetic, which is
-// every style a CosmeticVariantToken of some build's data unlocks (profiles/variants.js defaultVariants: an option is
-// owned from the start unless a token gates it): Carbide's and Omega's stages (4.0), Drift's and Ragnarok's, Tomatohead's
-// Crown, the pets' colours, Calamity's and Dire's, the Skull Trooper's Purple Glow and the Ghost Portal's purple (6.02).
+// every style a CosmeticVariantToken of some build's data unlocks (profiles/variants.js defaultVariants): Carbide's and
+// Omega's stages (4.0), Drift's and Ragnarok's, Tomatohead's Crown, the pets' colours, Calamity's and Dire's, the Skull Trooper's Purple Glow and the Ghost Portal's purple (6.02).
 // Accounts are shared by every build, so it is every build's tokens, each as the newest build that has it names it. A
 // build without styles (before 4.0) has no token and adds nothing; an item's variants are the item's whichever build
 // asks, as they have been since #259 (a 1.8 client is sent the Skull Trooper with the styles a 6.02 login or this gave
@@ -613,6 +613,40 @@ function everyStyleToken() {
   }
   return styleTokens;
 }
+
+// The locked styles cosmetics came with until 14.20 (profiles/variants.js defaultVariants), taken off the items once, for every
+// build's cosmetics at once as accounts are shared. A style that starts unlocked or has a token in any build's data stays:
+// the player may have earned it. Once only, so a style an admin adds by hand afterwards stays too.
+const freeStylesMigration = "freeStyles";
+let freeStyles;
+function everyFreeStyle() {
+  if (!freeStyles) {
+    const locked = new Map();
+    const given = new Set([...everyStyleToken().values()].map((token) => `${token.cosmetic}|${token.channel}.${token.variant}`.toLowerCase()));
+    for (const build of dataBuilds) {
+      inBuild(build, () => {
+        for (const [id, cosmetic] of Object.entries(athenaCosmetics())) {
+          for (const { channel, default: active, options = [], unlocked = [] } of cosmetic?.variants ?? []) {
+            for (const option of [active, ...unlocked]) given.add(`${id}|${channel}.${option}`.toLowerCase());
+            for (const option of options) locked.set(`${id}|${channel}.${option}`.toLowerCase(), [id.toLowerCase(), `${channel}.${option}`]);
+          }
+        }
+      });
+    }
+    freeStyles = new Map();
+    for (const [key, [id, style]] of locked) {
+      if (!given.has(key)) freeStyles.set(id, (freeStyles.get(id) ?? new Set()).add(style));
+    }
+  }
+  return freeStyles;
+}
+function settleFreeStyles(session) {
+  const { profile } = session.profile("athena");
+  if (migrated(profile, freeStylesMigration)) return;
+  profile.coreMigrations = [...(profile.coreMigrations ?? []), freeStylesMigration];
+  if (Object.values(profile.items).some((item) => Array.isArray(item.attributes?.variants))) takeStyles(session, everyFreeStyle());
+}
+
 const adminStyles = (profile) => profile.coreGrantedStyles ?? [];
 
 // The panel's count of what the full locker holds and what the account has of it. Reads the profiles as saved.

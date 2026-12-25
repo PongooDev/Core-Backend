@@ -22,24 +22,22 @@ import { log } from "../log.js";
 // are (profiles/seasons.js). Calamity's and Dire's stages and colours are their progressive challenges' rewards
 // (Quest_BR_S6_Gain_SeasonXP_ProgressiveA/B_*, Quest_BR_S6_Complete_WeeklyChallenges_ProgressiveA/B_*: profiles/athena.js).
 
-// A cosmetic's styles as the profile names them, each channel at its default with every option the player owns with the
-// cosmetic (Core-Backend #259): Epic gave a cosmetic's owners every style no challenge or token gates, so an option is
-// owned from the start unless a CosmeticVariantToken of the build's data unlocks it (Carbide's and Omega's Stage1 to
-// Stage5, the progressive challenges' rewards); the default and the start-unlocked (bStartUnlocked) ones always are.
-// [] for a cosmetic without any.
+// A cosmetic's styles as the profile names them, each channel at its default with every option the asset starts unlocked
+// (bStartUnlocked; the default always is), as the locker's Edit Styles itself reads the asset. Any other is owned only once
+// something gives it. Until 14.20 an option without a CosmeticVariantToken came with the cosmetic too (Core-Backend #259), but
+// the data has none of those to give: Season 14's Thor BLUE, She-Hulk and Iron Man SUIT (bHideIfNotOwned) are worn through the
+// built-in emote alone, whose ItemAccessToken is the Awakening Challenges' reward, and so are TNTina's cartoon stages and the
+// slurp outfits' MONSTER. [] for a cosmetic without any.
 export const defaultVariants = (templateId) => {
   const key = cosmeticKey(templateId);
-  const gated = tokenGatedVariants(key);
+  const bought = boughtStyles[String(key).toLowerCase()] ?? [];
   return (athenaCosmetics()[key]?.variants ?? []).map(({ channel, default: active, options = [], unlocked = [] }) => ({ channel, active,
-    owned: [...new Set([active, ...unlocked, ...options.filter((option) => !gated.has(`${channel}.${option}`))])] }));
+    owned: [...new Set([active, ...unlocked, ...options.filter((option) => bought.includes(`${channel}.${option}`))])] }));
 };
 
-// The "channel.variant" styles of a cosmetic that a variant token unlocks.
-function tokenGatedVariants(cosmeticId) {
-  if (!cosmeticId) return new Set();
-  return new Set(Object.values(athenaVariantTokens()).filter((token) => String(token.cosmetic).toLowerCase() === cosmeticId.toLowerCase())
-    .map((token) => `${token.channel}.${token.variant}`));
-}
+// The one locked style that is neither hidden nor earned: Waypoint's NO HAT AND MASK, an item shop outfit's. 7.40's (CL-5203069)
+// data alone locks it, without a token; from 8.00 (CL-5625478) it starts unlocked.
+const boughtStyles = { "athenacharacter:cid_290_athena_commando_f_bluebadass": ["Parts.Stage2"] };
 
 // The keys of a build's record (athenaCosmetics, athenaVariantTokens) by lower case, made once for each: the full locker
 // asks for thousands.
@@ -340,6 +338,28 @@ export function grantDefaultVariants(session) {
   for (const itemId of itemsMissingVariants(tracker.profile)) {
     tracker.setItemAttribute(itemId, "variants", variantsOf(tracker.profile.items[itemId]));
     log("Battle Royale", `${session.accountId}: ${tracker.profile.items[itemId].templateId} gets the styles it owns`);
+  }
+}
+
+// Styles taken off the items that own them (profiles/athena.js settleFreeStyles): styles is a Map of a cosmetic's lower-cased id
+// to its "channel.option" names. An item showing one goes back to its channel's default.
+export function takeStyles(session, styles) {
+  const tracker = session.profile("athena");
+  for (const [itemId, item] of Object.entries(tracker.profile.items)) {
+    const taken = styles.get(item.templateId.toLowerCase());
+    const held = item.attributes?.variants;
+    if (!taken || !Array.isArray(held)) continue;
+    const defaults = defaultVariants(item.templateId);
+    const kept = held.map((entry) => {
+      const goes = (option) => taken.has(`${entry?.channel}.${option}`);
+      if (!Array.isArray(entry?.owned) || !(goes(entry.active) || entry.owned.some(goes))) return entry;
+      const owned = entry.owned.filter((option) => !goes(option));
+      const start = defaults.find((channel) => channel.channel === entry.channel)?.active ?? owned[0];
+      return { ...entry, active: goes(entry.active) ? start : entry.active, owned };
+    }).filter((entry) => !Array.isArray(entry?.owned) || entry.owned.length);
+    if (JSON.stringify(kept) === JSON.stringify(held)) continue;
+    tracker.setItemAttribute(itemId, "variants", kept);
+    log("Battle Royale", `${session.accountId}: ${item.templateId} keeps only the styles that can be unlocked`);
   }
 }
 
