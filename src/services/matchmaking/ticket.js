@@ -17,7 +17,7 @@ import { arenaSeasonOf, arenaTicket } from "../../tournaments/arena.js";
 import { showdownTicket, tournamentIdOf } from "../../tournaments/showdown.js";
 import { notRegionHost } from "./sessions.js";
 import { bucketForLinkCode, createLinkChoices, linkPlaylistFor, portalDirectPlaylist, playlistLinkOf } from "../links/playlistlinks.js";
-import { normalizeMnemonic, queuePortalIsland, queuedPortalIsland } from "../links/islands.js";
+import { isPortalPlaylist, normalizeMnemonic, queuePortalIsland, queuedPortalIsland } from "../links/islands.js";
 
 // Battle Royale's matchmaking tickets (src/matchmaking/service.js): a player's (MatchmakingServiceClient::ObtainTicket
 // 0x3AB6C40) and a gameserver's session's (MatchmakingServiceDedicatedServer ObtainTicket 0x3ABD0B0, sent through the
@@ -98,13 +98,13 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
         hasServer: (playlist) => matchmaker.hasServerFor({ bucketId: bucketForLinkCode(askedBucket, islandCode, playlist), accountId, partyPlayerIds: party, customKey, build }) }));
     }
     const bucketId = islandCode ? bucketForLinkCode(askedBucket, islandCode, linkPlaylist) : askedBucket;
-    // A published island's portal ticket (not a playlist code): queue the destination for the direct playlist's
+    // A published island's portal ticket (not a playlist code). Before 12.60 the destination is queued for Map_16's
     // PlaylistCuratedContent (islands.js queuePortalIsland), so a server started after this ticket loads that island
     // directly (DirectMatch volume), not the hub. The admin's settings are left as they are. A server already running
     // read its hotfix at start and keeps the code it had.
     const portalCode = islandCode && !playlistLinkOf(islandCode) ? normalizeMnemonic(islandCode) : null;
-    const portalDirect = Boolean(portalCode && bucketId.toLowerCase().includes(portalDirectPlaylist.toLowerCase()));
-    if (portalDirect && queuedPortalIsland() !== portalCode) {
+    const portalDirect = Boolean(portalCode && isPortalPlaylist(parseBucket(bucketId).playlistName));
+    if (portalDirect && bucketId.includes(portalDirectPlaylist) && queuedPortalIsland() !== portalCode) {
       queuePortalIsland(portalCode);
       log("Matchmaking", `Portal island ${portalCode} queued for ${portalDirectPlaylist} (PlaylistCuratedContent): a server started after this ticket reads it from its hotfix`);
     }

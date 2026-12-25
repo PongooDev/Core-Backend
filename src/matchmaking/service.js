@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { heldPlaylistTeams, iceStormMatchBucket, ltmOfBucketPlaylist, ltms, ltmTeamsOn, ownPlaylistTeams, playlistIdOfName } from "../events/ltms.js";
+import { isPortalPlaylist } from "../services/links/islands.js";
 import { shootingTestPlaylist, shootingTestTeams } from "../events/shootingtest.js";
 import { log } from "../log.js";
 import { inIpRanges } from "../network.js";
@@ -451,6 +452,9 @@ export const isPartyOnlyBucket = (bucketId, build) => {
   const bucket = parseBucket(bucketId, build);
   return ltmOfBucketPlaylist(bucket, build ?? undefined)?.partyOnly === true || playgroundPlaylists.has(bucket.playlistId) && !ownTeamsOf(bucket, build);
 };
+// The published island a portal's ticket is for, or null. Part of the party's key: a party that takes another portal
+// goes to that island's match, not back to the one it was sent to just before (PongooDev/CoreV2#1228).
+const portalCodeOf = (ticket) => (ticket.islandCode && isPortalPlaylist(parseBucket(ticket.bucketId).playlistName) ? String(ticket.islandCode) : null);
 // 7.00's Creative (PongooDev/CoreV2#471, events/ltms.js `creative`, Playlist_PlaygroundV2, 35) is party-only too, as Playground
 // is: a party's own server, assigned at once, no other party matched in. But its friends join it in progress through the
 // social panel's "Join Creative Server" (Update v7.00: "Players will have the ability to join in progress games with any of
@@ -1116,10 +1120,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const key = bucketKey(bucketId, { anyRegion });
 
     // A Playground party plays alone (#299): no other party's match, forming or in its warmup, takes it.
-    // A portal direct-island match (Playlist_Creative_Map_16 by link code) is its party's alone, assigned at once,
+    // A portal direct-island match (islands.js portalPlaylistOf, by link code) is its party's alone, assigned at once,
     // like Creative: otherwise it gathers as a public LTM and the island code is not carried to AssignMatch.
     const partyOnly = isPartyOnlyBucket(bucketId, party.ticket.build)
-      || Boolean(party.ticket.islandCode && String(parseBucket(bucketId).playlistName ?? "").toLowerCase() === "playlist_creative_map_16");
+      || portalCodeOf(party.ticket) !== null;
     // A match still in its warmup takes the party, unless the party's other members are already in a forming match.
     const late = !partyOnly && ![...servers].some((server) => server.forming?.parties.some((entry) => entry.key === party.key)) && lateJoinFor(party, key, anyRegion);
     if (late) {
@@ -1409,9 +1413,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     forming.customOptions = custom ?? null;
     if (custom) say(`Match ${forming.matchId} takes its party's custom options: ${customMatchOptionsText(custom)}`);
     // A match queued by link code (a Matchmaking Portal's published island, services/links/playlistlinks.js): the code
-    // rides AssignMatch so the server knows which island the match is for. 🟡 The option's name is Core's choice:
-    // Epic's is not recorded, and whether the native server reads it (or the client names the island again on travel)
-    // is unverified; without it the assigned server has no way to know the destination island at all.
+    // rides AssignMatch in Epic's own option, which the game mode's OnGivenMatchAssignment reads ("Got match assignment
+    // for IslandCode", 14.20 0x25CF180) and an MMS playlist's volume loads (islands.js portalMmsPlaylist).
     const islandCode = forming.partyOnly ? forming.parties.flatMap((party) => [party, ...party.members])
       .map((member) => member.ticket.islandCode).find(Boolean) : null;
     if (islandCode) say(`Match ${forming.matchId} is for island ${islandCode}, queued by link code`);
@@ -1608,7 +1611,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     }
     // A party's members may have picked different regions: the party is the same in any of them.
     const party = { ticket, ws, size: sizeOf(ticket), members: [],
-      key: `${bucketKey(ticket.bucketId, { anyRegion: true })}|${[...ticket.partyPlayerIds].sort().join(",")}|${ticket.customKey ?? ""}`,
+      key: `${bucketKey(ticket.bucketId, { anyRegion: true })}|${[...ticket.partyPlayerIds].sort().join(",")}|${ticket.customKey ?? ""}|${portalCodeOf(ticket) ?? ""}`,
       customKey: ticket.customKey || null, queuedAt: Date.now() };
     // The client's commands (#186): Start Match's {"name": "Exec", "payload": {"command": "p.StartMatch"}}.
     ws.on("message", (data) => {

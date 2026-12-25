@@ -383,13 +383,22 @@ const playlistCuratedContentBuild = 6573057;
 export const playlistConditionalFlagsBuild = 6165369;
 const quoted = (text) => `"${text}"`;
 // The play-only Creative playlist a Matchmaking Portal's published island is queued as (playlistlinks.js
-// bucketForLinkCode), and the island the latest such ticket queued for (services/matchmaking/ticket.js). The island is
-// kept here, not in the admin's settings: a player's ticket doesn't rewrite the admin's creativeLtmIslands, and a
-// restart forgets it. It goes first in the playlist's PlaylistCuratedContent, the code its DirectMatch volume loads.
-// 🟡 Stand-in for the server reading the island from its own match assignment (match.option.creative.islandCode, which
-// AssignMatch carries; nothing in CoreV2 reads it yet): a server reads its hotfix as it starts, so only one started
-// after the ticket loads the island, and with two portals queued close together the later island is the one served.
+// bucketForLinkCode). Epic's Playlist_Creative_MMS_* load BP_FortVolumeDirectMatch_MMS, whose level save component has
+// bLoadMatchAssignedCode: it loads the island AssignMatch names (match.option.creative.islandCode, kept by the game
+// mode's own OnGivenMatchAssignment; 14.20 CL-14354056 0x264B260, 0x25CF180), so any free server plays the ticket's
+// island. The 16 player one is in every playlist list read from 12.60 to 14.10 and in 14.20's paks.
+// 🟡 Which MMS playlist Epic gave a published island isn't recorded; this one has Map_16's teams (16 of 16).
+export const portalMmsPlaylist = "Playlist_Creative_MMS_16_Player_No_MMS";
+const portalMmsBuild = 13315662; // 12.60
+// Before that, Map_16, whose volume loads the hotfix's code only, and the island the latest such ticket queued for
+// (services/matchmaking/ticket.js). The island is kept here, not in the admin's settings: a player's ticket doesn't
+// rewrite the admin's creativeLtmIslands, and a restart forgets it. It goes first in the playlist's
+// PlaylistCuratedContent. 🟡 A server reads its hotfix as it starts, so only one started after the ticket loads the
+// island, and with two portals queued close together the later island is the one served.
 export const portalDirectPlaylist = "Playlist_Creative_Map_16";
+export const portalPlaylistOf = (build) => (Number(build) >= portalMmsBuild ? portalMmsPlaylist : portalDirectPlaylist);
+export const isPortalPlaylist = (playlistName) =>
+  [portalMmsPlaylist, portalDirectPlaylist].some((name) => name.toLowerCase() === String(playlistName ?? "").toLowerCase());
 let portalIsland = null;
 export function queuePortalIsland(code) {
   portalIsland = normalizeMnemonic(code) ?? null;

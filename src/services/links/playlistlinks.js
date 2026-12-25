@@ -1,6 +1,6 @@
 import { hasLtm, ltmModes, ltmOfBucketPlaylist, ltmOn } from "../../events/ltms.js";
 import { playlistTeamsOf } from "../../matchmaking/service.js";
-import { linksNamespace, normalizeMnemonic, portalDirectPlaylist } from "./islands.js";
+import { linksNamespace, normalizeMnemonic, portalDirectPlaylist, portalPlaylistOf } from "./islands.js";
 
 export { portalDirectPlaylist };
 
@@ -148,19 +148,15 @@ export function playlistLinkJson(link, build) {
 // the lobby's meet in one match. A published Creative island's code (12.30's Matchmaking Portal,
 // StartMatchmakingByLinkCode) queues the same way: NoPlaylist with player.option.creative.islandCode. Its match is a
 // Creative one. It must not name Playlist_PlaygroundV2: that is the hub, and the assigned server loaded the hub
-// instead of the destination island (seen live 2026-12-16). A play-only Creative playlist (10.40's
-// Playlist_Creative_Map_16, events/ltms.js) loads Athena_Playground + PG_Island_GroupMaster_DirectMatch, whose one
-// island volume loads PlaylistCuratedContent's first code for the playlist directly: the island itself is the
-// match, as Beach Assault (Creative) does with its admin-set code. The ticket route queues the destination code
-// for this playlist's PlaylistCuratedContent (islands.js queuePortalIsland), so a server started after
-// the ticket reads it from its hotfix; the code also rides AssignMatch. 🟡 Epic's own override for a published
-// island isn't recorded; Map_16 (16 players) is Core's choice (islands.js portalDirectPlaylist).
+// instead of the destination island (seen live 2026-12-16). A play-only Creative playlist's one island volume loads
+// the island directly: from 12.60 the one AssignMatch names, before it PlaylistCuratedContent's first code for the
+// playlist (islands.js portalPlaylistOf).
 export function bucketForLinkCode(bucketId, mnemonic, playlist = null) {
   const link = playlistLinkOf(mnemonic, playlist);
   const parts = String(bucketId ?? "").split(":");
   if (parts.length < 4) return String(bucketId ?? "");
   if (link) parts[3] = link.playlist.toLowerCase();
-  else if (normalizeMnemonic(mnemonic) && /^noplaylist$/i.test(parts[3])) parts[3] = portalDirectPlaylist;
+  else if (normalizeMnemonic(mnemonic) && /^noplaylist$/i.test(parts[3])) parts[3] = portalPlaylistOf(parts[0]);
   else return String(bucketId ?? "");
   return parts.join(":");
 }

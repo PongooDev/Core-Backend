@@ -2554,13 +2554,17 @@ export const ownPlaylistTeams = (playlistId, build) => ltmTeamsOn(ltms.find((ltm
 // An LTM's own teams on a build: playlistTeams, or those its asset has from a later build on (playlistTeamsFrom). null for none.
 export const ltmTeamsOn = (ltm, build) =>
   (ltm?.playlistTeamsFrom && Number(build) >= ltm.playlistTeamsFrom.build ? ltm.playlistTeamsFrom.teams : ltm?.playlistTeams ?? null);
+// A Matchmaking Portal's match from 12.60 (services/links/islands.js portalMmsPlaylist) is Creative Map 16's in all but its
+// name: 35, 16 teams of 16. No LTM of its own: nobody queues for it but through a portal.
+const portalMmsLtm = { ...ltms.find((ltm) => ltm.id === "creativeMap16"), playlistName: "Playlist_Creative_MMS_16_Player_No_MMS" };
+const portalLtmOf = (playlistName) => (String(playlistName ?? "").toLowerCase() === portalMmsLtm.playlistName.toLowerCase() ? portalMmsLtm : null);
 // The LTM of a playlist whose id is another mode's too, by its PlaylistName; null for every other playlist, whose id says enough:
 // - sharesId: the id alone is the other mode's (Team Rumble's 280 is also Operation: Dropzone's and 14.10's Marvel Standoff's, Operation:
 //   Knockout's 24524 its Duos', Rags to Riches Duos' 891 14.20's Marvel Takeover 12 v 12's).
 // - resultsByName: the two have seasons of their own, so the id alone can be either (160 is Steady Storm's Solo and Slide's, 161 their Duos).
 // - creativeIsland: the creators' islands' playlists are all 35, Creative's and Playground's.
 export const sharedIdLtmOf = (playlistName) => (playlistName
-  ? ltms.find((ltm) => (ltm.sharesId || ltm.resultsByName || ltm.creativeIsland) && ltm.playlistName?.toLowerCase() === String(playlistName).toLowerCase()) ?? null : null);
+  ? portalLtmOf(playlistName) ?? ltms.find((ltm) => (ltm.sharesId || ltm.resultsByName || ltm.creativeIsland) && ltm.playlistName?.toLowerCase() === String(playlistName).toLowerCase()) ?? null : null);
 // Whether the build has the LTM: it is the build's own, or held from an earlier season (isHeldLtm).
 const onBuild = (ltm, build) => inRange(ltm.builds, build) || isHeldLtm(ltm.id, build);
 
@@ -2602,6 +2606,8 @@ export const ltmPlaylistTag = (playlistId, build = currentBuild()) => {
 // bucket names one (from 4.4), so two playlists sharing an id are told apart (7.00's Creative, Playlist_PlaygroundV2, and its
 // Playground, Playlist_Playground, are both 35), else by its id as ltmOfPlaylist.
 export const ltmOfBucketPlaylist = ({ playlistId, playlistName } = {}, build = currentBuild()) => {
+  const portal = portalLtmOf(playlistName);
+  if (portal) return portal;
   const named = playlistName ? ltms.filter((ltm) => ltm.playlistName?.toLowerCase() === String(playlistName).toLowerCase()) : [];
   return named.find((ltm) => onBuild(ltm, build)) ?? named[0] ?? (playlistId === null || playlistId === undefined ? null : ltmOfPlaylist(playlistId, build));
 };
@@ -2614,7 +2620,7 @@ const defaultPlaylistIds = { playlist_defaultsolo: 2, playlist_defaultduo: 10, p
 export const playlistIdOfName = (name, build = currentBuild()) => {
   const key = String(name ?? "").toLowerCase();
   if (Object.hasOwn(defaultPlaylistIds, key)) return defaultPlaylistIds[key];
-  const held = heldOf(key, build);
+  const held = heldOf(key, build) ?? portalLtmOf(key);
   if (held) return held.playlistId;
   const of = ltms.filter((ltm) => ltm.playlistName?.toLowerCase() === key);
   return (of.find((ltm) => inRange(ltm.builds, build)) ?? of[0])?.playlistId ?? null;

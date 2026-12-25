@@ -24,6 +24,9 @@ test("the bus's codes are Battle Royale playlists with their teams", () => {
   assert.equal(bucketForLinkCode("13137020:0:EU:NoPlaylist", "9876-5432-1003", "Playlist_DefaultDuo"), "13137020:0:EU:playlist_defaultduo");
   // A published Creative island's code (12.30's Matchmaking Portal) queues a Creative match.
   assert.equal(bucketForLinkCode("11937518:0:NAE:noplaylist", "1292-0187-4951"), "11937518:0:NAE:Playlist_Creative_Map_16");
+  // From 12.60 one whose server loads the island its match names.
+  assert.equal(bucketForLinkCode("14211474:0:NAE:NoPlaylist", "1292-0187-4951"), "14211474:0:NAE:Playlist_Creative_MMS_16_Player_No_MMS");
+  assert.equal(bucketForLinkCode("14211474:0:NAE:NoPlaylist", "9876-5432-1003"), "14211474:0:NAE:playlist_defaultsquad");
   assert.equal(bucketForLinkCode("11937518:0:NAE:noplaylist", "not-a-code"), "11937518:0:NAE:noplaylist");
   // A bucket that already names a playlist is left as it was.
   assert.equal(bucketForLinkCode("11937518:0:NAE:Playlist_DefaultSolo", "1292-0187-4951"), "11937518:0:NAE:Playlist_DefaultSolo");
@@ -246,6 +249,57 @@ test("a Matchmaking Portal's published island queues the direct playlist without
     assert.equal(queuedPortalIsland(), "1292-0187-4951");
     assert.deepEqual(await map16Codes(), [], "the admin's Map_16 codes stay as they were");
   } finally {
+    backend.close();
+  }
+});
+
+// PongooDev/CoreV2#1228: servers that were up before the ticket played an earlier portal's island.
+test("each portal's island is the one its match names, on servers that were waiting before the ticket", async () => {
+  const build = 14211474;
+  const backend = await startBackend();
+  const connections = [];
+  try {
+    const ask = (method, url, token, body) => {
+      const text = body === undefined ? undefined : JSON.stringify(body);
+      return send({ host: "127.0.0.1", port: backend.port, method, path: url, headers: { Authorization: `bearer ${token}`,
+        "User-Agent": `Fortnite/++Fortnite+Release-14.00-CL-${build} Windows/10.0.19042.1.768.64bit`,
+        ...(text ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } : {}) } }, text);
+    };
+    const servers = [];
+    for (const port of [7777, 7778, 7779]) {
+      const server = await userLogin(backend.port, `PortalServer${port}`);
+      const session = (await ask("POST", "/fortnite/api/matchmaking/session", server.token, { ownerId: server.accountId, ownerName: "server", serverName: `Server${port}`,
+        serverAddress: "127.0.0.1", serverPort: port, maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: String(build), attributes: { REGION_s: "EU" } })).body;
+      const ticket = await ask("GET", `/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}?bucketIds=` +
+        `${encodeURIComponent(`${build}:0:EU:**`)}&minPlayers=1&maxPlayers=100`, server.token);
+      const socket = await matchmakingClient(backend.port, authorizationOf(ticket.body));
+      connections.push(socket);
+      assert.equal(JSON.parse(await socket.next()).name, "Registered");
+      servers.push(socket);
+    }
+    const queuedBefore = queuedPortalIsland();
+    const enter = async (player, code) => {
+      const ticket = await ask("GET", `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}` +
+        `&bucketId=${build}:0:EU:NoPlaylist&player.option.creative.islandCode=${code}`, player.token);
+      assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
+      connections.push(await matchmakingClient(backend.port, authorizationOf(ticket.body)));
+    };
+    const assigned = async (socket) => {
+      const { name, payload } = JSON.parse(await socket.next());
+      assert.equal(name, "AssignMatch");
+      assert.match(payload.bucketId, /:Playlist_Creative_MMS_16_Player_No_MMS$/);
+      return [(payload.matchOptionsV2 ?? payload.matchOptions)["match.option.creative.islandCode"], payload.teams.flat(2)];
+    };
+    const [one, two] = [await userLogin(backend.port, "PortalOne"), await userLogin(backend.port, "PortalTwo")];
+    await enter(one, "1292-0187-4951");
+    await enter(two, "5438-2193-8296");
+    // The same player takes another portal right after: that island's match, not their last one.
+    await enter(one, "6173-6896-2569");
+    assert.deepEqual([await assigned(servers[0]), await assigned(servers[1]), await assigned(servers[2])],
+      [["1292-0187-4951", [one.accountId]], ["5438-2193-8296", [two.accountId]], ["6173-6896-2569", [one.accountId]]]);
+    assert.equal(queuedPortalIsland(), queuedBefore, "nothing is left to the hotfix");
+  } finally {
+    for (const connection of connections) connection.close();
     backend.close();
   }
 });
