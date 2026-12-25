@@ -14,7 +14,7 @@ import { sendError } from "../../errors.js";
 // error. All three are POSTs with a JSON body (14.20 CL-14354056: 0xFFFF80092BAE77A0, 0xFFFF80092BB39790, 0xFFFF80092BB37770).
 //
 // Saved per account as account.contentControls: { enabled, pin: {salt, hash} (scrypt, never plain), ageGate,
-// pinGatedPurchasingEnabled, rules }. No record means no controls, so nobody is locked out.
+// pinGatedPurchasingEnabled, rules, wrongPins: {count, at} }. No record means no controls, so nobody is locked out.
 
 // FContentControlsRules' JSON names (9.21 strings 0x41045B8..; canRecieveInGameItems is Epic's spelling). 9.30's
 // client reads these. 14.10 and 14.20 have four more (14.20's serializer 0xFFFF80092BB26A20), which older clients skip; one left out
@@ -66,6 +66,13 @@ const validPin = (pin) => typeof pin === "string" && /^\d{4,8}$/.test(pin);
 const pinError = (res) => sendError(res, 403, "errors.com.epicgames.oss.onlinecontentcontrolsservicemcp.invalid_pin",
   "The PIN is incorrect");
 
+// The PIN screen says "Too many incorrect attempts, please try again later." to this error and "Pin is not correct" to any other
+// (14.20 0xFFFF80093073EDE0). 🟡 Epic's numbers aren't recorded: Core refuses every PIN for 15 minutes after five wrong ones in a row.
+export const maxWrongPins = 5;
+export const wrongPinsMs = 15 * 60 * 1000;
+const tooManyPins = (res) => sendError(res, 403, "errors.com.epicgames.content_controls.too_many_pin_attempts",
+  "Too many incorrect PIN attempts");
+
 export function contentControlsRoutes({ tokens, accounts }) {
   const router = express.Router();
   const auth = requireAuth(tokens);
@@ -74,6 +81,28 @@ export function contentControlsRoutes({ tokens, accounts }) {
     const account = accounts.get(req.params.accountId ?? req.session.accountId);
     if (!account) sendError(res, 404, "errors.com.epicgames.account.account_not_found", "Account not found");
     return account;
+  };
+
+  // Whether the PIN is the account's; if not, the request is answered. An attempt counts as wrong until it has proven right, so
+  // several sent at once can't get past the limit.
+  const pinIsRight = async (account, pin, res) => {
+    const { count = 0, at = 0 } = account.contentControls.wrongPins ?? {};
+    const recent = Date.now() - at < wrongPinsMs ? count : 0;
+    if (recent >= maxWrongPins) {
+      tooManyPins(res);
+      return false;
+    }
+    const checked = account.contentControls.pin;
+    accounts.setContentControls(account, { ...account.contentControls, wrongPins: { count: recent + 1, at: Date.now() } });
+    const right = await verifyPassword(String(pin ?? ""), checked);
+    // The admin panel may have cleared the controls meanwhile.
+    if (!right || account.contentControls?.pin !== checked) {
+      pinError(res);
+      return false;
+    }
+    const { wrongPins, ...controls } = account.contentControls;
+    accounts.setContentControls(account, controls);
+    return true;
   };
 
   // DownloadUser: {"data": FContentControlsUser} (#444, 9.21 0x3CDC80; parse 0x418A20/0x419010). A success is all the
@@ -117,9 +146,8 @@ export function contentControlsRoutes({ tokens, accounts }) {
   router.post("/content-controls/:accountId/verify-pin", auth, requireOwnAccount, async (req, res) => {
     const account = accountFor(req, res);
     if (!account) return;
-    const controls = account.contentControls;
-    if (!controls?.enabled) return res.status(204).end();
-    if (!(await verifyPassword(String(req.body?.pin ?? ""), controls.pin))) return pinError(res);
+    if (!account.contentControls?.enabled) return res.status(204).end();
+    if (!(await pinIsRight(account, req.body?.pin, res))) return;
     res.status(204).end();
   });
 
@@ -134,12 +162,12 @@ export function contentControlsRoutes({ tokens, accounts }) {
   router.post("/content-controls/:accountId/rules/namespaces/:namespace", auth, requireOwnAccount, async (req, res) => {
     const account = accountFor(req, res);
     if (!account) return;
-    const controls = account.contentControls;
-    if (!controls?.enabled) {
+    if (!account.contentControls?.enabled) {
       return sendError(res, 404, "errors.com.epicgames.oss.onlinecontentcontrolsservicemcp.user_not_found",
         "Content controls aren't set up for this account");
     }
-    if (!(await verifyPassword(String(req.body?.pin ?? ""), controls.pin))) return pinError(res);
+    if (!(await pinIsRight(account, req.body?.pin, res))) return;
+    const controls = account.contentControls;
     const rules = { ...ruleDefaults, ...controls.rules };
     for (const [key, fallback] of Object.entries(ruleDefaults)) {
       if (typeof req.body?.[key] === typeof fallback) rules[key] = req.body[key];

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { maxWrongPins } from "../src/services/contentcontrols/users.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Core-Backend #444: 9.20+'s FOnlineContentControlsServiceMcp::DownloadUser, GET /content-controls/{accountId}.
@@ -91,6 +92,30 @@ test("content-controls: 14.20's rules are kept: controls turned off, text chat a
     assert.equal((await downloadUser(backend.port, id, player.token)).status, 200);
     await post(backend.port, rulesPath, player.token, { pin: "1234", disabled: false });
     assert.equal((await rulesOf()).disabled, false);
+  } finally {
+    backend.close();
+  }
+});
+
+test("content-controls: five wrong PINs in a row refuse every PIN for a while, sent at once or not", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "ContentControlsGuesser");
+    const id = player.accountId;
+    const verify = (pin) => post(backend.port, `/content-controls/${id}/verify-pin`, player.token, { pin });
+    await post(backend.port, "/content-controls", player.token, { principalId: id, pin: "1234", pinConfirm: "1234" });
+
+    for (let i = 0; i < maxWrongPins - 1; i++) assert.match((await verify("0000")).body.errorCode, /invalid_pin$/);
+    // A right one starts the count again.
+    assert.equal((await verify("1234")).status, 204);
+
+    const answers = await Promise.all(Array.from({ length: maxWrongPins + 3 }, () => verify("0000")));
+    assert.equal(answers.filter(({ body }) => /invalid_pin$/.test(body.errorCode)).length, maxWrongPins);
+    const refused = await verify("1234");
+    assert.equal(refused.status, 403);
+    assert.equal(refused.body.errorCode, "errors.com.epicgames.content_controls.too_many_pin_attempts");
+    const rules = await post(backend.port, `/content-controls/${id}/rules/namespaces/fn`, player.token, { pin: "1234", disabled: true });
+    assert.equal(rules.body.errorCode, "errors.com.epicgames.content_controls.too_many_pin_attempts");
   } finally {
     backend.close();
   }
