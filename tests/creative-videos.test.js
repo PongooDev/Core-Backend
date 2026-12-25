@@ -1,0 +1,140 @@
+import dns from "node:dns";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import zlib from "node:zlib";
+import { isLocalTarget } from "../src/network.js";
+import { lookupOf, publicLookup } from "../src/proxy.js";
+import { creativeVideoShow, creativeVideosValue } from "../src/services/content/creativevideos.js";
+import { imageHostOf, imageHosts } from "../src/services/content/imagehosts.js";
+import { get, post, startBackend } from "./helpers.js";
+
+// PongooDev/CoreV2#1226: a host's own videos on Creative's TV, by its Custom Video ID (services/content/creativevideos.js).
+// The file here is boxes alone, with no picture or sound in it.
+const cdn = "http://fortnite-vod.akamaized.net";
+const id = "MyIslandVideoABC";
+const address = "https://media.example.com/video.mp4";
+
+const box = (type, ...parts) => {
+  const body = Buffer.concat(parts);
+  const head = Buffer.alloc(8);
+  head.writeUInt32BE(body.length + 8, 0);
+  head.write(type, 4, "latin1");
+  return Buffer.concat([head, body]);
+};
+const track = (codec) => box("trak", box("stsd", Buffer.from([0, 0, 0, 0, 0, 0, 0, 1]), box(codec, Buffer.alloc(16))));
+const goodVideo = Buffer.concat([box("ftyp", Buffer.from("isom\0\0\0\0", "latin1")), box("moov", box("mvhd", Buffer.alloc(100)), track("avc1"), track("mp4a")), box("mdat", Buffer.alloc(64, 7))]);
+const readBlurl = (body) => JSON.parse(zlib.inflateSync(body.subarray(8)).toString("utf8"));
+
+test("the list takes up to 50 different ids of letters and digits, each with a file or an address on the internet", () => {
+  assert.deepEqual(creativeVideosValue([]), []);
+  assert.deepEqual(creativeVideosValue([{ id, video: ` ${address}#t`, more: 1 }, { id: id.toLowerCase(), video: "own.mp4" }]), [{ id, video: address }, { id: id.toLowerCase(), video: "own.mp4" }]);
+  const many = (count) => Array.from({ length: count }, (_, index) => ({ id: `video${index}`, video: "own.mp4" }));
+  assert.equal(creativeVideosValue(many(50)).length, 50);
+  for (const bad of [null, {}, many(51), [null], [{ id }], [{ id: "", video: address }], [{ id: 5, video: address }], [{ id: "ABCDEFGHIJKLMNOPQ", video: address }], [{ id: "../a", video: address }],
+    [{ id: "core-party-royale", video: address }], [{ id, video: address }, { id, video: "own.mp4" }], [{ id, video: "../own.mp4" }], [{ id, video: "http://192.168.1.5/a.mp4" }],
+    [{ id, video: "http://[::ffff:127.0.0.1]/a.mp4" }],
+    // Party Royale's stage, the radio's stations: theirs to set.
+    [{ id: "fTpbbVJbTHfGrFnH", video: address }], [{ id: "DGeVaWdcXtfpbAaP", video: address }], [{ id: "GEviYjIhzVVzJufW", video: address }]]) {
+    assert.equal(creativeVideosValue(bad), undefined, JSON.stringify(bad)?.slice(0, 80));
+  }
+});
+
+test("only a build whose TV has the option is given a video, and only the exact id", () => {
+  const settings = { creativeVideos: [{ id, video: address }] };
+  for (const build of ["12905909", "14312695", "14354056"]) {
+    assert.deepEqual(creativeVideoShow(id, [build], settings), { blurl: { partysync: false, playlists: [{ type: "master", language: "en", url: address }] } }, build);
+  }
+  assert.equal(creativeVideoShow(id, ["11371844"], settings), null);
+  assert.equal(creativeVideoShow(id, [], settings), null);
+  assert.equal(creativeVideoShow(id.toLowerCase(), ["14354056"], settings), null);
+  assert.equal(creativeVideoShow(id, ["14354056"], {}), null);
+  assert.ok(imageHosts(settings).has("media.example.com:443"));
+  assert.ok(!imageHosts({ creativeVideos: [] }).has("media.example.com:443"));
+});
+
+test("no address leads to this PC or its network, by its IP or by what its name stands for", async () => {
+  for (const local of ["127.0.0.1", "10.1.2.3", "192.168.1.5", "172.20.0.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "0.1.2.3", "224.0.0.1", "255.255.255.255", "::", "::1", "fd00::1", "fe80::1%4",
+    "::ffff:10.0.0.1", "::ffff:7f00:1", "::ffff:c0a8:105"]) assert.equal(isLocalTarget(local), true, local);
+  for (const open of ["8.8.8.8", "172.32.0.1", "::ffff:808:808", "2606:4700::1111"]) assert.equal(isLocalTarget(open), false, open);
+  for (const url of ["http://[::ffff:127.0.0.1]/a.png", "http://[::ffff:192.168.1.5]/a.png", "http://2130706433/a.png", "http://0.1.2.3/a.png"]) assert.equal(imageHostOf(url), null, url);
+  assert.equal(imageHostOf("http://8.8.8.8/a.png"), "8.8.8.8:80");
+
+  const look = (addresses, options = {}) => new Promise((resolve) => {
+    publicLookup("host.example", options, (error, ...found) => resolve(error ? error.code : found), (name, asked, answer) => answer(null, addresses));
+  });
+  const lan = { address: "192.168.1.5", family: 4 };
+  const open = { address: "8.8.8.8", family: 4 };
+  assert.equal(await look([lan]), "EACCES");
+  assert.equal(await look([lan, { address: "::1", family: 6 }], { all: true }), "EACCES");
+  assert.deepEqual(await look([lan, open]), ["8.8.8.8", 4]);
+  assert.deepEqual(await look([lan, open], { all: true }), [[open]]);
+
+  // Epic's own hosts are looked up as ever, whatever a router or DNS filter answers for them.
+  for (const host of ["cdn2.unrealengine.com", "CDN2.unrealengine.com.", "static-assets-prod.s3.amazonaws.com", "fortnite-vod.akamaized.net"]) assert.equal(lookupOf(host), dns.lookup, host);
+  for (const host of ["media.example.com", "fortnite-vod.akamaized.net.example.com"]) assert.equal(lookupOf(host), publicLookup, host);
+});
+
+test("the admin panel's list answers a TV's Custom Video ID, and every other id still goes to Epic's CDN", async () => {
+  const asked = [];
+  const upstream = http.createServer((req, res) => {
+    asked.push(req.url);
+    res.statusCode = 404;
+    res.end("epic");
+  });
+  upstream.listen(0, "127.0.0.1");
+  await once(upstream, "listening");
+  const backend = await startBackend({ videoUpstream: () => ({ request: http.request, host: "127.0.0.1", port: upstream.address().port }) });
+  const fetch = (url, changelist = "14354056") => new Promise((resolve, reject) => {
+    http.get({ host: "127.0.0.1", port: backend.port, path: url,
+      headers: { Host: new URL(url).host, "User-Agent": `Fortnite/++Fortnite+Release-14.20-CL-${changelist} Windows/10.0.19045.1.768.64bit` } }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve({ status: response.statusCode, headers: response.headers, body: Buffer.concat(chunks) }));
+    }).on("error", reject);
+  });
+  const save = (creativeVideos) => post(backend.port, "/admin/api/settings", undefined, { creativeVideos });
+  const saved = async () => (await get(backend.port, "/admin/api/settings")).body.creativeVideos;
+  try {
+    assert.deepEqual(await saved(), [], "the list ships empty");
+    assert.equal((await fetch(`${cdn}/${id}/master.blurl`)).status, 404);
+    assert.deepEqual(asked, [`/${id}/master.blurl`]);
+
+    await get(backend.port, "/admin/api/party-royale");
+    const file = path.join(backend.dataDir, "party-royale-videos", "own.mp4");
+    fs.writeFileSync(file, goodVideo);
+    for (const bad of [[{ id, video: "missing.mp4" }], [{ id, video: "http://127.0.0.1/a.mp4" }], [{ id: "fTpbbVJbTHfGrFnH", video: "own.mp4" }], "x"]) assert.equal((await save(bad)).status, 400, JSON.stringify(bad));
+    assert.deepEqual(await saved(), []);
+
+    assert.equal((await save([{ id, video: "own.mp4" }, { id: "second", video: address }])).status, 200);
+    const count = asked.length;
+    const answer = await fetch(`${cdn}/${id}/master.blurl`);
+    assert.equal(answer.headers["content-type"], "application/octet-stream");
+    const blurl = readBlurl(answer.body);
+    assert.equal(blurl.partysync, false);
+    assert.match(blurl.playlists[0].url, /^http:\/\/fortnite-vod\.akamaized\.net\/core-party-royale\/[0-9a-f]{24}\.mp4$/);
+    const video = await fetch(blurl.playlists[0].url);
+    assert.deepEqual([video.status, video.headers["content-type"]], [200, "video/mp4"]);
+    assert.deepEqual(video.body, goodVideo);
+    assert.equal(readBlurl((await fetch(`${cdn}/second/master.blurl`)).body).playlists[0].url, address);
+    assert.equal(asked.length, count, "Epic isn't asked for the host's own videos");
+
+    // A file that is gone since doesn't keep the rest from being saved; a new entry with it is refused.
+    fs.rmSync(file);
+    assert.equal((await save([{ id, video: "own.mp4" }])).status, 200);
+    assert.equal((await save([{ id, video: "own.mp4" }, { id: "third", video: "own.mp4" }])).status, 400);
+    assert.equal((await fetch(blurl.playlists[0].url)).status, 404);
+
+    // Off the list, neither the id nor the file is answered here.
+    fs.writeFileSync(file, goodVideo);
+    assert.equal((await save([])).status, 200);
+    assert.equal((await fetch(blurl.playlists[0].url)).status, 404);
+    assert.equal((await fetch(`${cdn}/${id}/master.blurl`)).body.toString(), "epic");
+  } finally {
+    backend.close();
+    upstream.close();
+  }
+});

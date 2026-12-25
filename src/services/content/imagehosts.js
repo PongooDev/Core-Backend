@@ -1,5 +1,5 @@
 import net from "node:net";
-import { isLoopback, isPrivate } from "../../network.js";
+import { isLocalTarget } from "../../network.js";
 import { storedImageName } from "./images.js";
 import { partyRoyaleAddresses } from "./partyroyale.js";
 
@@ -46,9 +46,7 @@ export function imageHostOf(value) {
   if (url.protocol !== "http:" && url.protocol !== "https:") return null;
   const hostname = url.hostname.toLowerCase().replace(/^\[(.*)\]$/, "$1").replace(/\.$/, "");
   if (!hostname || hostname === "localhost" || hostname.endsWith(".localhost") || epicApiHost.test(hostname)) return null;
-  if (net.isIP(hostname) && (isLoopback(hostname) || isPrivate(hostname) || hostname === "0.0.0.0" || hostname === "::" || hostname === "::1")) {
-    return null;
-  }
+  if (net.isIP(hostname) && isLocalTarget(hostname)) return null;
   const port = url.port || (url.protocol === "https:" ? "443" : "80");
   return `${net.isIPv6(hostname) ? `[${hostname}]` : hostname}:${port}`;
 }
@@ -61,7 +59,7 @@ export function imageHosts(settings = {}, config = {}, extra = []) {
     ...Object.values(settings.playlistImages ?? config.playlistImages ?? {}),
     ...[settings.battleRoyaleNews ?? config.battleRoyaleNews, settings.creativeNews ?? config.creativeNews]
       .flatMap((news) => (Array.isArray(news) ? news : [news])).map((entry) => entry?.image),
-    // The addresses of the host's own videos on Party Royale's screens (partyroyale.js).
+    // The addresses of the host's own videos: Party Royale's screens and Creative's TV (partyroyale.js).
     ...partyRoyaleAddresses(settings),
     ...extra
   ];

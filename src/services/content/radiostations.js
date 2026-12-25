@@ -22,6 +22,8 @@ const olderStreams = [
   { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327", "14211474", "14312695", "14354056"] }
 ];
 
+export const isRadioStation = (vuid) => [...programmes, ...olderStreams].some(({ station }) => station === vuid);
+
 export function olderStream(vuid, changelists) {
   return olderStreams.find(({ station, builds }) => station === vuid && changelists.some((changelist) => builds.includes(changelist))) ?? null;
 }

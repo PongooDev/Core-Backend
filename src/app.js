@@ -51,6 +51,7 @@ import { createStatsStore, isMainPlaylist } from "./stats/store.js";
 import { createNetwork, requestAddress } from "./network.js";
 import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.js";
 import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
+import { creativeVideoShow } from "./services/content/creativevideos.js";
 import { partyRoyaleShow, partyRoyaleVideoFile } from "./services/content/partyroyale.js";
 import { ipDataRoutes } from "./services/ipdata/region.js";
 import { oauthRoutes } from "./services/account/oauth.js";
@@ -300,9 +301,10 @@ export function createApp(config, context = createContext(config)) {
   app.use(forwardVideoRequests(epicVideoHosts, config.videoUpstream, {
     olderStreams: () => context.settings?.get?.()?.radioOlderStreams !== false,
     buildsOf: createClientBuilds((req) => context.network?.clientAddress?.(req) ?? requestAddress(req)),
-    // What the admin panel put on Party Royale's screens (PongooDev/CoreV2#1162).
+    // What the admin panel put on Party Royale's screens (PongooDev/CoreV2#1162) and Creative's TV (PongooDev/CoreV2#1226).
     partyRoyale: {
-      show: (vuid, builds, hostname) => partyRoyaleShow(vuid, builds, context.settings?.get?.() ?? {}, config.dataDir, hostname),
+      show: (vuid, builds, hostname) => partyRoyaleShow(vuid, builds, context.settings?.get?.() ?? {}, config.dataDir, hostname)
+        ?? creativeVideoShow(vuid, builds, context.settings?.get?.() ?? {}, hostname),
       file: (path) => partyRoyaleVideoFile(path, context.settings?.get?.() ?? {}, config.dataDir)
     }
   }));

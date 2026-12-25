@@ -13176,9 +13176,54 @@ Each starts active; quests the account already has are left as they are.`, {
         const problems = videos.filter((video) => video.problem).map((video) => el("p", { class: "note", text: `${video.name}: ${video.problem}` }));
         partyRoyaleBox.replaceChildren(...rows, ...problems);
       };
-      const loadPartyRoyale = () => api("/admin/api/party-royale").then(drawPartyRoyale)
-        .catch((error) => partyRoyaleBox.replaceChildren(el("p", { class: "note", text: error.message })));
+      // Creative's TV device (PongooDev/CoreV2#1226): the host's own videos by the ID a player types into it.
+      const creativeVideosBox = el("div", {});
+      const drawCreativeVideos = ({ videos }) => {
+        const entries = settings.creativeVideos ?? [];
+        const typed = [];
+        const newId = () => {
+          const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+          return [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => letters[byte % letters.length]).join("");
+        };
+        // Every row goes as it is typed: "Save changes" presses each row's Save, and the last must not undo the others.
+        // Nothing more is taken until the rows are drawn from the answer, so a video added right after another one
+        // doesn't replace it.
+        const saveRows = async (wanted, message) => {
+          creativeVideosBox.inert = true;
+          const updated = await act(api("/admin/api/settings", { creativeVideos: typed.filter((_, at) => wanted(at)).map((value) => value()) }), message);
+          creativeVideosBox.inert = false;
+          if (!updated) return;
+          settings.creativeVideos = updated.creativeVideos;
+          drawCreativeVideos({ videos });
+        };
+        const row = (entry, index) => {
+          const isNew = index === entries.length;
+          const address = /^https?:/i.test(entry.video) ? entry.video : "";
+          const chosen = isNew || address ? "address" : `file:${entry.video}`;
+          const id = el("input", { class: "field mono", type: "text", maxlength: 16, value: entry.id, "aria-label": isNew ? "New video ID" : `Video ID ${entry.id}`, style: "width:200px;" });
+          const link = el("input", { class: "field", type: "text", maxlength: 1000, value: address, placeholder: "https://example.com/video.mp4", "aria-label": `Video address for ${entry.id}`, style: "min-width:280px;" });
+          const select = el("select", { class: "field", "aria-label": `Video for ${entry.id}`, onchange: () => { link.hidden = select.value !== "address"; } }, [
+            ["address", "Your video at an address"],
+            ...videos.map((video) => [`file:${video.name}`, `Your file: ${video.name}${video.problem ? " (can't play)" : ""}`]),
+            ...(chosen.startsWith("file:") && !videos.some((video) => `file:${video.name}` === chosen) ? [[chosen, `Your file: ${entry.video} (missing)`]] : [])
+          ].map(([value, label]) => el("option", { value, text: label, selected: value === chosen })));
+          link.hidden = chosen !== "address";
+          typed[index] = () => ({ id: id.value.trim(), video: select.value === "address" ? link.value.trim() : select.value.slice(5) });
+          return el("div", { class: "actions", style: "margin-top:12px; align-items:center; gap:8px; flex-wrap:wrap;" }, id, select, link,
+            btn(isNew ? "Add" : "Save", () => saveRows((at) => isNew || at < entries.length, isNew ? "Video added" : "Video saved"), "primary"),
+            isNew ? null : btn("Remove", () => saveRows((at) => at !== index && at < entries.length, "Video removed"), "ghost"));
+        };
+        creativeVideosBox.replaceChildren(...[...entries, { id: newId(), video: "" }].map(row));
+      };
+      const loadPartyRoyale = () => api("/admin/api/party-royale").then((answer) => { drawPartyRoyale(answer); drawCreativeVideos(answer); })
+        .catch((error) => [partyRoyaleBox, creativeVideosBox].forEach((box) => box.replaceChildren(el("p", { class: "note", text: error.message }))));
       loadPartyRoyale();
+      const panelCreativeVideos = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("h2", { text: "Creative TV videos (12.41 - 14.20)" }),
+            btn("Reload files", loadPartyRoyale, "ghost small")),
+          el("p", { class: "note", text: "Your own videos for Creative's TV device. Add a video with an ID, and players type that ID into the TV's Custom Video ID option (capital and small letters matter). Files come from the folder party-royale-videos of this backend's data folder: .mp4, H.264 video, AAC sound, saved for streaming. An address must end in .mp4 or .m3u8, be on the internet and have all of its parts on the same site; players' games load it, and an old game may refuse a site's https certificate. IDs that aren't in this list are asked for at Epic, as before. A TV that is already playing changes when it is turned on again. Only add videos you have the right to show." }),
+          creativeVideosBox);
       const panelPartyRoyale = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("h2", { text: "Party Royale screens (12.50 - 14.20)" }),
@@ -13342,7 +13387,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio, panelPartyRoyale, panelVoice], (key) => { state.settingsSub = key; });
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio, panelPartyRoyale, panelCreativeVideos, panelVoice], (key) => { state.settingsSub = key; });
 
       viewOf("settings").replaceChildren(
         el("div", { class: "view-head" },

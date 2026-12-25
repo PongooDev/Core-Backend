@@ -49,6 +49,16 @@ export function isPrivate(address) {
   return net.isIPv6(text) && /^(f[cd]|fe[89ab])/.test(text);
 }
 
+// Whether an address the proxy would connect to is this PC or its network, in any spelling (also ::ffff:7f00:1), or no
+// host's at all.
+export function isLocalTarget(address) {
+  const text = normalizeAddress(address).toLowerCase().replace(/^\[(.*)\]$/, "$1").replace(/%.*$/, "");
+  const mapped = /^(?:0:0:0:0:0|:):ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(text);
+  const plain = mapped ? normalizeAddress(String(Number.parseInt(mapped[1], 16) * 65536 + Number.parseInt(mapped[2], 16))) : text;
+  if (net.isIPv4(plain)) return isLoopback(plain) || isPrivate(plain) || Number(plain.split(".")[0]) === 0 || Number(plain.split(".")[0]) >= 224;
+  return isPrivate(plain) || plain === "::" || plain === "::1";
+}
+
 // Gameservers on other PCs (Core-Backend #125): the admin panel's Trusted Hosting IPs (settings allowedHostingIps) are
 // the other machines whose gameservers may log in to the server accounts, take DedicatedServer client tokens and
 // register sessions. This PC always may; another machine only when its IP is listed (and remote access is on, or

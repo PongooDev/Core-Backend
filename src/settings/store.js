@@ -30,6 +30,7 @@ import { allowedBuildList } from "../builds/allowed.js";
 import { defaultBotModes, sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
 import { battleRoyaleSeasons } from "../builds/detect.js";
 import { creativeIslandLtms, ltmIds } from "../events/ltms.js";
+import { creativeVideosValue } from "../services/content/creativevideos.js";
 import { defaultPartyRoyaleShows, loadPartyRoyaleShows, partyRoyaleShowsValue } from "../services/content/partyroyale.js";
 
 // The Battle Royale modes a region's server limits (serverLimits) hold from the start, each 0 (no limit). The panel's other
@@ -404,6 +405,8 @@ const defaults = {
   radioOlderStreams: true,
   // What Party Royale's screens show on 12.50 to 14.20 (services/content/partyroyale.js): their own programmes.
   partyRoyaleShows: defaultPartyRoyaleShows,
+  // The host's own videos for Creative's TV: [{ id, video }] (services/content/creativevideos.js).
+  creativeVideos: [],
   // The server regions (Core-Backend #142, matchmaking/regions.js servedRegions): a server whose region (its -McpRegion)
   // is one of these takes the players of all of them, each match still in its own region. [] (or one region): every
   // server takes only its own region's. A single region's code, as a string, is taken as that one region.
@@ -1142,6 +1145,7 @@ export function createSettingsStore(dataDir) {
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
       settings.radioOlderStreams = loaded.radioOlderStreams !== false;
       settings.partyRoyaleShows = loadPartyRoyaleShows(loaded.partyRoyaleShows);
+      settings.creativeVideos = creativeVideosValue(loaded.creativeVideos) ?? [];
       settings.matchStartCountdown = loaded.matchStartCountdown !== false;
       settings.matchStartBufferSeconds = matchStartBufferValue(loaded.matchStartBufferSeconds) ?? defaults.matchStartBufferSeconds;
       settings.serverRegions = regionList(loaded.serverRegions ?? loaded.serverRegion) ?? [];
@@ -1356,6 +1360,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;
       if (typeof partial.radioOlderStreams === "boolean") settings.radioOlderStreams = partial.radioOlderStreams;
       if (partial.partyRoyaleShows !== undefined) settings.partyRoyaleShows = partyRoyaleShowsValue(partial.partyRoyaleShows, settings.partyRoyaleShows) ?? settings.partyRoyaleShows;
+      if (partial.creativeVideos !== undefined) settings.creativeVideos = creativeVideosValue(partial.creativeVideos) ?? settings.creativeVideos;
       if (typeof partial.matchStartCountdown === "boolean") settings.matchStartCountdown = partial.matchStartCountdown;
       settings.matchStartBufferSeconds = matchStartBufferValue(partial.matchStartBufferSeconds) ?? settings.matchStartBufferSeconds;
       settings.serverRegions = regionList(partial.serverRegions ?? partial.serverRegion) ?? settings.serverRegions;

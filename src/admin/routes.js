@@ -51,6 +51,7 @@ import {
 } from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
+import { creativeVideosValue, maxCreativeVideos } from "../services/content/creativevideos.js";
 import { checkPartyRoyaleVideo, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
 import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
@@ -1614,6 +1615,19 @@ export function adminRoutes(context) {
         if (problem) return invalid(res, `${name}: ${problem}`);
       }
     }
+    // Creative's TV (PongooDev/CoreV2#1226, services/content/creativevideos.js).
+    if (req.body?.creativeVideos !== undefined) {
+      const videos = creativeVideosValue(req.body.creativeVideos);
+      if (!videos) {
+        return invalid(res, `Up to ${maxCreativeVideos} videos, each with an ID of its own (1 to 16 letters and digits, not one of Party Royale's or the car radio's) and a file of the videos folder or an http:// or https:// address on the internet that ends in .mp4 or .m3u8 (small letters)`);
+      }
+      // One whose file is gone since doesn't keep the others from being saved.
+      const known = new Set((settings.get().creativeVideos ?? []).map(({ id, video }) => `${id} ${video}`));
+      for (const { id, video } of videos.filter((entry) => !known.has(`${entry.id} ${entry.video}`))) {
+        const problem = /^https?:/i.test(video) ? null : checkPartyRoyaleVideo(dataDir, video).problem;
+        if (problem) return invalid(res, `${id}: ${problem}`);
+      }
+    }
     // The creators themselves change through /admin/api/creators.
     if (req.body?.creators !== undefined) return invalid(res, "Change the creators with /admin/api/creators");
     // Community Choice's outfits (store/communityvotes.js): what the custom shop can sell, spelled as the data does.
@@ -1680,6 +1694,7 @@ export function adminRoutes(context) {
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
       radioOlderStreams: req.body?.radioOlderStreams,
       partyRoyaleShows: req.body?.partyRoyaleShows,
+      creativeVideos: req.body?.creativeVideos,
       matchStartCountdown: req.body?.matchStartCountdown,
       matchStartBufferSeconds: req.body?.matchStartBufferSeconds,
       serverRegions: req.body?.serverRegions,

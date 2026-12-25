@@ -65,23 +65,28 @@ export function loadPartyRoyaleShows(saved) {
   return Object.fromEntries(partyRoyaleScreens.map(({ id }) => [id, partyRoyaleShowsValue({ [id]: saved?.[id] ?? {} })?.[id] ?? defaultPartyRoyaleShows[id]]));
 }
 
-const ownVideos = (shows) => partyRoyaleScreens.map(({ id }) => shows?.[id]).filter((show) => show?.show === "video" && show.video).map((show) => show.video);
+// Every video of the host's that a screen shows or an id of Creative's TV stands for (creativevideos.js).
+const ownVideos = ({ partyRoyaleShows: shows, creativeVideos } = {}) => [
+  ...partyRoyaleScreens.map(({ id }) => shows?.[id]).filter((show) => show?.show === "video" && show.video),
+  ...(creativeVideos ?? [])
+].map(({ video }) => video);
 
-// The addresses the players' games fetch through the -httpproxy (imagehosts.js), each only while a screen shows it.
-export const partyRoyaleAddresses = (settings = {}) => ownVideos(settings.partyRoyaleShows).filter(isAddress);
+// The addresses the players' games fetch through the -httpproxy (imagehosts.js), each only while it is set.
+export const partyRoyaleAddresses = (settings = {}) => ownVideos(settings).filter(isAddress);
 
 // A file's address for the players: on the video CDN's own name, so its requests reach the backend as the blurl's did, and
 // without the file's name, whose characters the game would have to take as they are.
 const videoPath = "core-party-royale";
 const fileKey = (name) => `${crypto.createHash("sha256").update(name).digest("hex").slice(0, 24)}.mp4`;
+export const videoAddress = (video, hostname) => (isAddress(video) ? video : `http://${hostname}/${videoPath}/${fileKey(video)}`);
 
-// The file a screen shows under this path: undefined for a path of the CDN's, null for one here that no screen shows (or that
+// The file set under this path: undefined for a path of the CDN's, null for one here that isn't set (or that
 // is gone or damaged since), otherwise { name, root }. The path only picks among the names in the settings, and
 // checkPartyRoyaleVideo takes a plain file straight in the folder alone.
 export function partyRoyaleVideoFile(requestPath, settings = {}, dataDir = null) {
   const [, folder, key, ...rest] = String(requestPath).split("/");
   if (folder !== videoPath) return undefined;
-  const name = rest.length > 0 ? null : ownVideos(settings.partyRoyaleShows).find((video) => !isAddress(video) && fileKey(video) === key);
+  const name = rest.length > 0 ? null : ownVideos(settings).find((video) => !isAddress(video) && fileKey(video) === key);
   return name && !checkPartyRoyaleVideo(dataDir, name).problem ? { name, root: videoDir(dataDir) } : null;
 }
 
@@ -99,7 +104,7 @@ export function partyRoyaleShow(vuid, changelists, settings = {}, dataDir = null
   // isn't known here, and the earlier builds' servers give a new time every half minute, so there it starts from its beginning.
   const seconds = file && builds.every((changelist) => Number(changelist) >= firstSyncedBuild) ? checkPartyRoyaleVideo(dataDir, file).seconds : null;
   return { blurl: { partysync: Boolean(seconds), ...(seconds ? { duration: seconds } : {}),
-    playlists: [{ type: "master", language: "en", url: file ? `http://${hostname}/${videoPath}/${fileKey(file)}` : chosen.video }] } };
+    playlists: [{ type: "master", language: "en", url: videoAddress(chosen.video, hostname) }] } };
 }
 
 // What each screen shows, for the calendar's revision answer: Core opens a screen again for everyone in the match when its

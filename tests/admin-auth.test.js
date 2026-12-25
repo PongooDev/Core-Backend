@@ -276,6 +276,7 @@ test("admin HTTP routes: login, session cookies, Bearer tokens, and route protec
     assert.equal((await request("GET", "/admin")).status, 200);
     assert.equal((await request("GET", "/admin/api/overview")).status, 401);
     assert.equal((await request("GET", "/admin/api/party-royale")).status, 401);
+    assert.equal((await request("POST", "/admin/api/settings", { body: { creativeVideos: [] } })).status, 401);
     assert.equal((await request("POST", "/admin/api/settings", { body: { partyRoyaleShows: { stage: { show: "theatre" } } } })).status, 401);
     // A cosmetic's styles (#305) are an admin route like the rest.
     assert.equal((await request("POST", "/admin/api/accounts/someone/cosmetics/styles", { body: { styles: [] } })).status, 401);

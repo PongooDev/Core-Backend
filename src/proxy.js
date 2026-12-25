@@ -1,3 +1,4 @@
+import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
@@ -6,7 +7,23 @@ import zlib from "node:zlib";
 import selfsigned from "selfsigned";
 import { getBuild } from "./builds/detect.js";
 import { log } from "./log.js";
+import { isLocalTarget } from "./network.js";
+import { epicImageHosts, epicVideoHosts } from "./services/content/imagehosts.js";
 import { audioOnlyMaster, audioOnlyQuery, firstVariant, olderStream, playlistSeconds, stationBlurl, stationProgramme } from "./services/content/radiostations.js";
+
+// The lookup for a name an admin gave (a picture's or a video's address, imagehosts.js): one that leads to this PC or its
+// network is refused here, as its IP is when it is written out. resolve: tests give their own.
+export const publicLookup = (hostname, options, callback, resolve = dns.lookup) => resolve(hostname, { ...options, all: true }, (error, addresses) => {
+  if (error) return callback(error);
+  const open = addresses.filter(({ address }) => !isLocalTarget(address));
+  if (open.length === 0) return callback(Object.assign(new Error(`${hostname} is on this network`), { code: "EACCES" }));
+  return options.all ? callback(null, open) : callback(null, open[0].address, open[0].family);
+});
+
+// The lookup for a host the proxy passes a request on to: Epic's own keep the plain one, whatever a router or DNS filter
+// answers for them; every other is an address an admin gave.
+const epicHosts = new Set([...epicImageHosts, ...epicVideoHosts]);
+export const lookupOf = (host) => (epicHosts.has(host.toLowerCase().replace(/\.$/, "")) ? dns.lookup : publicLookup);
 
 // isImageHost(target): whether a CONNECT target or an absolute-form request's "host:port" is a picture host that is
 // tunnelled or forwarded to the real site (services/content/imagehosts.js, Core-Backend #260). Every other host is the
@@ -74,7 +91,7 @@ export async function enableProxy(server, isImageHost = () => false, { maxCertif
 function tunnel(target, socket, head) {
   const separator = target.lastIndexOf(":");
   const host = target.slice(0, separator).replace(/^\[(.*)\]$/, "$1");
-  const upstream = net.connect({ host, port: Number(target.slice(separator + 1)) });
+  const upstream = net.connect({ host, port: Number(target.slice(separator + 1)), lookup: lookupOf(host) });
   upstream.setTimeout(30_000, () => upstream.destroy());
   upstream.once("connect", () => {
     upstream.setTimeout(0);
@@ -107,7 +124,7 @@ export function forwardImageRequests(isImageHost = () => false) {
     }
     const port = url.port || "80";
     if (!isImageHost(`${url.hostname}:${port}`)) return next();
-    relay(http.request, { host: url.hostname.replace(/^\[(.*)\]$/, "$1"), port: Number(port), path: url.pathname + url.search, hostHeader: url.host },
+    relay(http.request, { host: url.hostname.replace(/^\[(.*)\]$/, "$1"), port: Number(port), path: url.pathname + url.search, hostHeader: url.host, lookup: lookupOf(url.hostname) },
       req, res);
   };
 }
@@ -120,8 +137,8 @@ export function forwardImageRequests(isImageHost = () => false) {
 // The same for the absolute-form http:// request the -httpproxy carries as is: 12.00's (CL-11556442) season trailer asks
 // for http://fortnite-vod.akamaized.net/<vuid>/master.blurl that way (its "Requesting BLURL video playlists from :
 // http://..."), and its playlists' https:// segments then come through the tunnel.
-// partyRoyale: { show(vuid, builds, hostname), file(path) }, what the admin panel put on Party Royale's screens
-// (services/content/partyroyale.js).
+// partyRoyale: { show(vuid, builds, hostname), file(path) }, the videos the admin panel set: Party Royale's screens and
+// Creative's TV (services/content/partyroyale.js, creativevideos.js).
 export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)], partyRoyale = null } = {}) {
   const hosts = new Set(videoHosts.map((host) => host.toLowerCase()));
   return (req, res, next) => {
@@ -279,9 +296,9 @@ function relayRewritten(request, { host, port, path, hostHeader }, req, res, rew
 }
 
 // The request's GET or HEAD sent on to the real site, and its answer (status, the cache and content headers, body) back.
-function relay(request, { host, port, path, hostHeader }, req, res) {
+function relay(request, { host, port, path, hostHeader, lookup }, req, res) {
   const headers = Object.fromEntries(forwardedHeaders.filter((name) => req.headers[name] !== undefined).map((name) => [name, req.headers[name]]));
-  const upstream = request({ host, port, method: req.method, path, headers: { ...headers, host: hostHeader }, timeout: 30_000 }, (response) => {
+  const upstream = request({ host, port, method: req.method, path, headers: { ...headers, host: hostHeader }, timeout: 30_000, ...(lookup ? { lookup } : {}) }, (response) => {
     res.status(response.statusCode ?? 502);
     for (const name of returnedHeaders) if (response.headers[name] !== undefined) res.setHeader(name, response.headers[name]);
     response.pipe(res);
