@@ -1114,12 +1114,19 @@ const ownBundleOf = (tile) => {
 };
 const bundledItemsOf = (tile) => ownBundleOf(tile)?.items ?? epicBundleOf(tile?.bundle)?.items ?? [];
 
-// Whether some build's custom shop can sell the cosmetic; its id as the data spells it, else null.
-let customShopIds;
+// Whether some build's custom shop can sell the cosmetic; its id as the newest one's data spells it, else null. Newest first, and only
+// as far as needed: reading every build's data holds the backend up for many seconds.
 export function customShopItemId(templateId) {
-  customShopIds ??= new Map(dataBuilds.flatMap((build) => inBuild(build, () => Object.entries(athenaCosmetics())
-    .filter(([id, cosmetic]) => customSellable(id, cosmetic)).map(([id]) => [id.toLowerCase(), id]))));
-  return customShopIds.get(String(templateId).trim().toLowerCase()) ?? null;
+  const wanted = String(templateId).trim().toLowerCase();
+  for (const build of dataBuilds.toSorted((a, b) => Number(b) - Number(a))) {
+    const found = inBuild(build, () => {
+      const cosmetics = athenaCosmetics();
+      const id = Object.keys(cosmetics).find((key) => key.toLowerCase() === wanted);
+      return id && customSellable(id, cosmetics[id]) ? id : null;
+    });
+    if (found) return found;
+  }
+  return null;
 }
 
 // From 6.20 (CL-4497486) the store sells FCatalogOffer's DynamicBundle offers, which reckon with what the player owns:
