@@ -62,10 +62,24 @@ test("14.00's Quick Challenges are the 40 its data weighs, Season 13's among the
   assert.deepEqual(dailyRuntimeOptions(v1400), ["bShowAthenaDailyQuests=true"]);
 });
 
+const countedFromResult = ["quest_s13_repeatable_elim", "quest_s13_repeatable_placement"];
+for (const questId of countedFromResult) {
+  test(`${questId} is done by the match's result, not by the gameserver's progress`, () => withPlayer("result", (session, profile) => {
+    const quick = quickOf(profile);
+    const [itemId, item] = quick.find(([, { templateId }]) => templateId.toLowerCase() === `quest:${questId}`) ?? quick[0];
+    item.templateId = `Quest:${questId}`;
+    finish(session, questId);
+    assert.equal(profile.items[itemId].attributes.quest_state, "Active");
+    recordMatchProgress(session, 10, { place: 10, kills: 3, maxTeamSize: 2, contextTags: ["Athena.Playlist.Duo"] });
+    assert.equal(profile.items[itemId].attributes.quest_state, "Claimed");
+  }));
+}
+
 test("a 14.00 login opens five Quick Challenges, and a done one pays at once and is refilled at a tenth", () => withPlayer("quick", (session, profile) => {
   assert.equal(quickOf(profile).length, 5);
   assert.ok(holds(profile, quickChallengesCardTemplateId));
-  const [itemId, item] = quickOf(profile)[0];
+  // One the gameserver's progress counts for: the pick is random, and two count from the match's result (above).
+  const [itemId, item] = quickOf(profile).find(([, { templateId }]) => !countedFromResult.includes(templateId.split(":")[1].toLowerCase()));
   finish(session, item.templateId.split(":")[1]);
   assert.equal(profile.items[itemId].attributes.quest_state, "Claimed");
   assert.deepEqual(quickOf(profile).map(([, { attributes }]) => attributes.xp_reward_scalar).sort(), [0.1, 1, 1, 1, 1]);
