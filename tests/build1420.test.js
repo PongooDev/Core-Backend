@@ -38,7 +38,7 @@ const ltm = (id) => ltms.find((entry) => entry.id === id);
 test("14.20 is a build of Chapter 2 Season 4", () => {
   assert.equal(versionOf(v1420), "14.20");
   assert.equal(new Date(releasedOn(v1420)).toISOString().slice(0, 10), "2020-09-23");
-  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.30)");
+  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.40)");
   assert.equal(arenaSeasonOf(v1420), 14);
 });
 

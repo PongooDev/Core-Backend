@@ -4,13 +4,13 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider;
+using CUE4Parse.MappingsProvider.Usmap;
 using CUE4Parse.UE4.Objects.Core.Misc;
 using CUE4Parse.UE4.Versions;
-using JsonConvert = Newtonsoft.Json.JsonConvert;
 
 if (args.Length < 2)
 {
-    Console.Error.WriteLine("usage: extractor <build folder containing FortniteGame and Engine> <aes key> [output folder] [version] [earlier build's extraction folder]");
+    Console.Error.WriteLine("usage: extractor <build folder containing FortniteGame and Engine> <aes key> [output folder] [version] [earlier build's extraction folder] [type mappings .usmap]");
     return 1;
 }
 
@@ -80,14 +80,25 @@ var corePaks = paksFolder.Exists
     : [];
 if (corePaks.Length > 0)
 {
-    foreach (var pak in paksFolder.GetFiles("*.pak").Where(pak => !corePaks.Any(core => core.FullName == pak.FullName))) provider.RegisterVfs(pak);
+    foreach (var pak in paksFolder.GetFiles("*.pak").Concat(paksFolder.GetFiles("*.utoc")).Where(pak => !corePaks.Any(core => core.FullName == pak.FullName))) provider.RegisterVfs(pak);
     Console.WriteLine($"Not read, Core's own: {string.Join(", ", corePaks.Select(pak => pak.Name))}");
 }
 else provider.Initialize();
+// 14.40 (CL 14550713) ships its packages in IoStore containers (.utoc and .ucas beside the paks). Those packages are
+// unversioned: they name no properties, so they are read with the build's own type mappings (a .usmap made from its exe),
+// the sixth argument. Read without them every property comes out empty, so the run stops instead.
+var containers = paksFolder.Exists && paksFolder.GetFiles("*.utoc").Length > 0;
+if (args.Length > 5 && File.Exists(args[5])) provider.MappingsContainer = new FileUsmapTypeMappingsProvider(args[5]);
+else if (containers)
+{
+    Console.Error.WriteLine("The build's packages are in IoStore containers: give its type mappings (.usmap) as the sixth argument");
+    return 1;
+}
+JsonConvert.PackagePaths = containers;
 provider.SubmitKeys([new KeyValuePair<FGuid, FAesKey>(new FGuid(), new FAesKey(aesKey))]);
 // The given key opens the build's main paks (guid zero). When none opens, the key is the wrong one for this build (not Core's
 // pak in the folder: a build's own paks are read the same with it), and the run would stop later at a missing file.
-var mainPaksUnread = provider.UnloadedVfs.Where(vfs => vfs.EncryptionKeyGuid == new FGuid()).Select(vfs => vfs.Name).ToList();
+var mainPaksUnread = provider.UnloadedVfs.Where(vfs => vfs.EncryptionKeyGuid == new FGuid() && vfs.Name != "global.utoc").Select(vfs => vfs.Name).ToList();
 if (mainPaksUnread.Count > 0) Console.Error.WriteLine($"The given AES key opens none of the build's main paks ({mainPaksUnread.Count} unread): it isn't this build's key.");
 // A pak on a key of its own is read when the backend's own keychain (src/store/keychain.json, "<pak guid>:<base64 key>"
 // entries, what the storefront's keychain route serves) has its key: the client is given that key at login and mounts the
@@ -140,7 +151,10 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
             && completionCount < ((List<SortedDictionary<string, object>>)quest["objectives"]).Count)
             quest["objectiveCompletionCount"] = completionCount;
         quests[export.Name.ToLowerInvariant()] = quest;
-        questPaths[export.Name.ToLowerInvariant()] = "/Game/" + file.PathWithoutExtension["FortniteGame/Content/".Length..] + "." + export.Name;
+        // A container's export can be spelled otherwise than its file (one name for both, whatever the case): the file's then.
+        var questFile = file.PathWithoutExtension["FortniteGame/Content/".Length..];
+        var questName = questFile[(questFile.LastIndexOf('/') + 1)..];
+        questPaths[export.Name.ToLowerInvariant()] = "/Game/" + questFile + "." + (containers && questName.Equals(export.Name, StringComparison.OrdinalIgnoreCase) ? questName : export.Name);
     }
 }
 
@@ -943,7 +957,9 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
     if (generated is null || defaults is null) continue;
     var classPath = "/Game/" + file.PathWithoutExtension["FortniteGame/Content/".Length..] + "." + generated.Name;
     var props = JsonNode.Parse(JsonConvert.SerializeObject(defaults))!["Properties"] ?? new JsonObject();
-    var parent = JsonNode.Parse(JsonConvert.SerializeObject(generated))!["SuperStruct"]?["ObjectName"]?.GetValue<string>() ?? "";
+    // A container's class names its parent as Super alone, a pak's as SuperStruct too.
+    var generatedClass = JsonNode.Parse(JsonConvert.SerializeObject(generated))!;
+    var parent = (generatedClass["SuperStruct"] ?? generatedClass["Super"])?["ObjectName"]?.GetValue<string>() ?? "";
     parent = parent.Split('\'').ElementAtOrDefault(1) ?? "";
 
     if (file.Path.Contains("/ZoneThemes/", StringComparison.OrdinalIgnoreCase))
@@ -2841,4 +2857,17 @@ static class RarityNames
     public static string Earlier(string name) => Renamed && earlier.TryGetValue(name, out var old) ? old : name;
     // A rarity column of the build's tables for a name the data writes; 8.51's Epic and Badass have none in 9.00.
     public static string Column(string name) => !Renamed ? name : build.TryGetValue(name, out var now) ? now : "";
+}
+
+// An export as json. A container's packages give an object reference's path as "/Game/Dir/Name.0", a pak's as
+// "FortniteGame/Content/Dir/Name.0"; everything here reads the pak's.
+static class JsonConvert
+{
+    public static bool PackagePaths;
+
+    public static string SerializeObject(object? value)
+    {
+        var json = Newtonsoft.Json.JsonConvert.SerializeObject(value);
+        return PackagePaths ? json.Replace("\"ObjectPath\":\"/Game/", "\"ObjectPath\":\"FortniteGame/Content/") : json;
+    }
 }

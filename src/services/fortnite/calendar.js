@@ -55,6 +55,7 @@ import { goldLodge1150States } from "../../events/goldlodge1150.js";
 import { overtime941States } from "../../events/overtime941.js";
 import { birthday941States } from "../../events/birthday941.js";
 import { birthday1420States } from "../../events/birthday1420.js";
+import { midasRevengeStates } from "../../events/midasrevenge.js";
 import { battleBusEvents } from "../../events/battlebus.js";
 import { creativeCurse2019States, fortnitemares2019States } from "../../events/fortnitemares2019.js";
 import { blackMonday1031States, mystery1030States, overtime1040States, pandora1020States, riftZonesStates, urgentMissionsStates,
@@ -188,7 +189,7 @@ export function calendarRoutes({ tokens, settings }) {
       extraCreditStates(now), unvaultingStates(now), wicksBountyStates(now), downtownDropStates(now), hordeRushStates(now), fourteenDaysSummerStates(now), map930States(now), jetpack940States(now), overtime941States(now), birthday941States(now), urgentMissionsStates(now), riftZonesStates(now), pandora1020States(now), mystery1030States(now), blackMonday1031States(now), overtime1040States(now), zoneWars1040States(now), finalShowdownStates(now), theEndStates(now),
       fortnitemares2019States(now), creativeCurse2019States(now), starWarsShipStates(now), galileoStates(now), galileo1130States(now), galileoChallenges1130States(now), galileoLive1130States(now), starWarsDayStates(now),
       winterfestStates(now), loveAndWarStates(now), goldLodge1150States(now), spyGamesStates(now), oroStates(now), deadpoolTakeoverStates(now), astronomicalStates(now), astronomicalChallengesStates(now), theDeviceStates(now), stormTheAgencyStates(now),
-      floodWaterStates(now), giantWhirlpoolStates(now), nexusWarTeaserStates(now), marvelLandmarkStates(now), starkBeaconStates(now), starkWhiteboardStates(now), starkHangarStates(now), turboStates(now), galactusSkyStates(now), birthday1420States(now),
+      floodWaterStates(now), giantWhirlpoolStates(now), nexusWarTeaserStates(now), marvelLandmarkStates(now), starkBeaconStates(now), starkWhiteboardStates(now), starkHangarStates(now), turboStates(now), galactusSkyStates(now), birthday1420States(now), midasRevengeStates(now),
       earthquakesStates(now), s8HeatStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, dailyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,

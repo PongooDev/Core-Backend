@@ -302,8 +302,8 @@ export const eventCards = [
     about: "Season 9's live event. It ran on 9.40, on 20 July 2019 at 18:00 UTC (2 PM ET): the sky platforms' countdown from Update v9.40, the lead-up (in its last 30 minutes the final circle over Pressure Plant and the evening sky, then everyone invincible, weapons and HUDs off), the fight's level streamed in, the fight (the Cattus mech against the Doggus monster, 5 minutes) and the island after it to the season's end. Every Battle Royale match running then plays it, not Creative or Playground. On Epic's dates 9.41 always shows the island after the fight (it came out on 23 July, after the event), whatever the steps below say. To watch the event on 9.40 or 9.41, press Start now (or set a time on the fight's step): it plays the steps before it at Epic's spacing, and a time a few minutes ahead lets running matches show the countdown's end. Off leaves the island as it was before. 🟡 The countdown's first day (00:00 UTC on 17 July) and the level's half hour aren't recorded.",
     flags: ["CDTime", "CVD1", "CVDL", "CVD0", "PCVD"] },
   // Save the World's mission alerts from 8.00 (events/events.js mutantStormSeason and miniBossSeason).
-  { id: "missionAlertSeasons", kind: "build", seasons: [8, 9, 11, 12, 13, 14], name: "Mutant Storm and Mini-Boss alerts (Save the World)", builds: "8.00 – 14.30",
-    ranges: [[5203069, 7609292], [9562734, 14456520]],
+  { id: "missionAlertSeasons", kind: "build", seasons: [8, 9, 11, 12, 13, 14], name: "Mutant Storm and Mini-Boss alerts (Save the World)", builds: "8.00 – 14.40",
+    ranges: [[5203069, 7609292], [9562734, 14550713]],
     about: "Save the World's timed mission alerts: in Seasons 8 and 13 the Mutant Storms are numerous and give the season's event tickets beside a few Mini-Bosses, in Seasons 9, 11, 12 and 14 the Mini-Bosses do beside a few storms. Mini-Boss alerts are the ones that pay V-Bucks. Season X's are Hit the Road's. Epic's notes and reports name Seasons 8, 9 and 12; 🟡 the other seasons and every ticket amount are Core's choice.",
     flags: ["EventFlag.ActiveStorms", "EventFlag.PassiveMiniBosses", "EventFlag.ActiveMiniBosses", "EventFlag.PassiveStorms"] },
   // 9.00's Save the World Wargames (events/wargames.js, PongooDev/CoreV2#655).
@@ -352,8 +352,8 @@ export const eventCards = [
   { id: "battleBus1420", kind: "choice", choice: "battleBus", group: "build1420", seasons: [14], name: "Battle Bus", builds: "14.20", ranges: [[14354056, 14354056]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the 3rd Birthday Battle Bus while the 3rd Birthday is on (its card), the bus Tony Stark improved from 10 October 2020 (its card), the standard bus otherwise. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BirthdayBattleBus3rd"] },
-  { id: "battleBus1430", kind: "choice", choice: "battleBus", group: "build1430", seasons: [14], name: "Battle Bus", builds: "14.30", ranges: [[14456520, 14456520]],
-    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the bus Tony Stark improved, which 14.30 has for good. Restart the game server after a change.",
+  { id: "battleBus1430", kind: "choice", choice: "battleBus", group: "build1430", seasons: [14], name: "Battle Bus", builds: "14.30 – 14.40", ranges: [[14456520, 14550713]],
+    about: "The Battle Bus Battle Royale matches fly. Epic's dates: the bus Tony Stark improved, which 14.30 and 14.40 have for good. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BirthdayBattleBus3rd"] },
   // 10.00's Season X lobby (events/events.js).
   { id: "seasonXLobby", kind: "build", seasons: [10], name: "Season X lobby", builds: "10.00 – 10.40", ranges: [[7658179, 9380822]],
@@ -492,7 +492,7 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 14.30", ranges: [[9562734, 14456520]],
+  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 14.40", ranges: [[9562734, 14550713]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 14.00 keep it for Battle Royale (their lobby has no backplate of its own; 13.00's shows Chapter 2 Season 3's through the content pages' season13 stage). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
@@ -504,7 +504,7 @@ export const eventCards = [
     about: "Chapter 2 Season 3's own flag: EventFlag.LobbySeason13 is the season's tag on the Build-A-Brella challenges (Season13_BuildABrella_Schedule), the only place 13.00's to 13.40's paks name it. They have no Season 3 lobby of its own: Battle Royale keeps the Chapter 2 Season 1 lobby card's, and Save the World keeps Season 2's (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW, 🟡 the newest its paks have). Season 2's own events end with 12.61; 🟡 so do Save the World's Dungeons and Blockbuster, though 13.00's data keeps their quests.",
     flags: ["EventFlag.LobbySeason13", "EventFlag.LobbyStW.Season12"] },
   // Chapter 2 Season 4 (events/events.js lobbyStwSeason12).
-  { id: "season14", kind: "build", seasons: [14], name: "Chapter 2 Season 4 (Save the World's lobby)", builds: "14.00 – 14.30", ranges: [[14211474, 14456520]],
+  { id: "season14", kind: "build", seasons: [14], name: "Chapter 2 Season 4 (Save the World's lobby)", builds: "14.00 – 14.40", ranges: [[14211474, 14550713]],
     about: "Save the World keeps Chapter 2 Season 2's lobby (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW), the newest 14.00's and 14.10's paks have. Battle Royale's is the Chapter 2 Season 1 lobby card's.",
     flags: ["EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
@@ -547,7 +547,7 @@ export const eventCards = [
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
-  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14], name: "Party Royale main stage video", builds: "12.50 – 14.30", ranges: [[13137020, 14456520]],
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14], name: "Party Royale main stage video", builds: "12.50 – 14.40", ranges: [[13137020, 14550713]],
     about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
@@ -662,6 +662,11 @@ export const eventCards = [
     key: "birthday", endOfKey: true, startLabel: "Birthday starts", endLabel: "Birthday ends",
     about: "The 3rd Birthday, from 26 September to 1 October 2020: its four challenges (play 10 matches, dance at 10 different cakes, outlast 500 opponents, gain health or shield from cake; all four for the Cake! back bling), ten cakes around the island with slices to eat, the birthday Battle Bus, and the Take The Cake emote for logging in. 🟡 The hours are Core's. Restart the game server after a change: it takes the slices when it starts. The 14.20 Battle Bus card picks another bus.",
     flags: ["EventFlag.Anniversary2020_BR", "CalendarEvent_Anniversary2020_BR", "BE01", "EventFlag.BirthdayBattleBus3rd"] },
+  // 14.40's Fortnitemares: Midas' Revenge (events/midasrevenge.js).
+  { id: "midasRevenge1440", kind: "dated", dated: "midasRevenge1440", seasons: [14], name: "Fortnitemares: Midas' Revenge (challenges)", builds: "14.40", ranges: [[14550713, 14550713]],
+    key: "challenges", endOfKey: true, startLabel: "Challenges start", endLabel: "Challenges end",
+    about: "The Fortnitemares challenges, from 21 October to 3 November 2020: nine, three from the start, three more after three days and three after six, for XP, the Shadow Cat Burglar's wrap, a pickaxe and a back bling. 🟡 The hours are Core's. The mode has its own switches under Matchmaking.",
+    flags: ["EventFlag.LTE_Fortnitemares_2020", "CalendarEvent_Season14_Fortnitemares2020"] },
   // 14.20's hangar at Stark Industries (events/nexuswar.js).
   { id: "starkHangar1420", kind: "dated", dated: "starkHangar1420", seasons: [14], name: "Tony Stark's Battle Bus (Battle Royale)", builds: "14.20", ranges: [[14354056, 14354056]],
     key: "building", startLabel: "The bus goes on the lift",
@@ -678,8 +683,8 @@ export const eventCards = [
     about: "A small light in the sky that grows as Galactus comes closer (SPJ01), then stays at its largest (SPJ02). On the season's replay it appears on 13 October 2020, when players first saw it (Update v14.30), and grows until the season's event on 1 December, 21:00 UTC. 🟡 The first day's hour, 14:00 UTC, is Core's. These builds only have the light, not Galactus' figure. Off, the sky is empty.",
     flags: ["SPJ01", "SPJ02"] },
   // 14.30's Galactus (events/datedflags.js galactusSky1430).
-  { id: "galactusSky1430", kind: "dated", dated: "galactusSky1430", seasons: [14], name: "Galactus in the sky (Battle Royale)", builds: "14.30",
-    ranges: [[14456520, 14456520]], key: "coming", startLabel: "Galactus appears",
+  { id: "galactusSky1430", kind: "dated", dated: "galactusSky1430", seasons: [14], name: "Galactus in the sky (Battle Royale)", builds: "14.30 – 14.40",
+    ranges: [[14456520, 14550713]], key: "coming", startLabel: "Galactus appears",
     about: "Galactus in the sky, growing as he comes closer (SPJ02), then at his largest (SPJ03). On the season's replay he appears on 13 October 2020, the update's day, and grows until the season's event on 1 December, 21:00 UTC. 🟡 The first day's hour, 14:00 UTC, is Core's. Off, the sky is empty.",
     flags: ["SPJ02", "SPJ03"] },
   // 12.61's The Device and the lobby's lead-up to it, which 12.60 has too (events/thedevice.js).

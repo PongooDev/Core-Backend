@@ -7,6 +7,10 @@ game data in `gamedata/`, which is committed so users never run this.
 dotnet run -c Release --project tools/extractor -- "<build folder with FortniteGame and Engine>" <aes key>
 ```
 
+From 14.40 (CL 14550713) on, a build's packages lie in IoStore containers (`.utoc`, `.ucas`) and name no properties: the
+build's type mappings (a `.usmap`, made from its exe's reflection data) are the sixth argument, and without them the
+extractor stops. `global.utoc` holds no package.
+
 The engine version and changelist come from the build's `Engine/Build/Build.version`. A build that ships without one
 (1.10, CL 3790078) takes them as a fourth argument, after the output folder, in its User-Agent's form:
 `4.19.0-3790078+++Fortnite+Release-Cert`. UE 4.16, 4.19, 4.20 (2.5, CL 3889387, the first 4.20 build), 4.22 (7.00, CL 4629139) and 4.21 (5.0, CL 4214610, the

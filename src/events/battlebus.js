@@ -16,7 +16,7 @@ import { season4Overrides } from "./season4flags.js";
 // - 9.41: BR_Decor_WorldCupBus (EventFlag.WorldCupBattleBus) and BR_Decor_BirthdayBus_2nd (EventFlag.BirthdayBattleBus2nd);
 // - 14.20: BR_Decor_BirthdayBus_3rd (EventFlag.BirthdayBattleBus3rd), served with the 3rd Birthday (events/birthday1420.js), and BR_Decor_BusUpgrade1
 //   (EventFlag.BusUpgrade1), served from 10 October 2020 (events/datedflags.js starkHangar1420);
-// - 14.30: the same two. The improved bus flies on all of it: its hangar and its Helicarrier have that bus built in.
+// - 14.30 and 14.40: the same two. The improved bus flies on all of it: its hangar and its Helicarrier have that bus built in.
 // Applied to the calendar's client-events (services/fortnite/calendar.js), in the Automatic mode with the seasonal events
 // on, as the switches are (events/season4flags.js).
 const standard = { id: "standard", label: "The standard Battle Bus", flag: null };
@@ -46,7 +46,7 @@ function epicBus941(events, changelist, config) {
   return off.includes(worldCupBattleBus) ? rest : [...rest, { eventType: worldCupBattleBus, activeUntil: eventsActiveUntil }];
 }
 
-// 14.30's: the improved bus, unless its own switch turns it off.
+// 14.30's and 14.40's: the improved bus, unless its own switch turns it off.
 function epicBus1430(events, changelist, config) {
   if (season4Overrides(changelist, config).off.includes(starkBattleBus) || events.some(({ eventType }) => eventType === starkBattleBus)) return events;
   return [...events, { eventType: starkBattleBus, activeUntil: eventsActiveUntil }];
@@ -62,7 +62,7 @@ export const battleBusGroups = [
   { id: "season7", ranges: [[4727874, 5046157]], buses: [standard, halloween] },
   { id: "build941", ranges: [[7609292, 7609292]], buses: [standard, worldCup, birthday2nd], epic: epicBus941 },
   { id: "build1420", ranges: [[14354056, 14354056]], buses: [standard, stark, birthday3rd] },
-  { id: "build1430", ranges: [[14456520, 14456520]], buses: [standard, stark, birthday3rd], epic: epicBus1430 }
+  { id: "build1430", ranges: [[14456520, 14550713]], buses: [standard, stark, birthday3rd], epic: epicBus1430 }
 ];
 
 export const battleBusGroupOf = (changelist) => {

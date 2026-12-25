@@ -1021,7 +1021,15 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_869_athena_commando_f_cavalry": "AthenaBackpack:bid_616_cavalry",
   // 14.30's (CL-14456520), by their sets: Daredevil's Radar Senses, Grimoire's Holo-Skull. Storm Racer and Pitstop have none.
   "AthenaCharacter:cid_895_athena_commando_m_delisandwich": "AthenaBackpack:bid_627_delisandwich",
-  "AthenaCharacter:cid_899_athena_commando_f_poison": "AthenaBackpack:bid_621_poison"
+  "AthenaCharacter:cid_899_athena_commando_f_poison": "AthenaBackpack:bid_621_poison",
+  // 14.40's (CL-14550713), by their sets: Headlock's Trappy, Patch's Spiced Sippers, Punk's Squash Bats, Ravina's Glass Wings, The Good Doctor's Chemist's
+  // Curiosities, Baba Yaga's Auric. Party Trooper has none, and the Ghostbusters' two were sold on their own.
+  "AthenaCharacter:cid_900_athena_commando_m_famine": "AthenaBackpack:bid_630_famine",
+  "AthenaCharacter:cid_901_athena_commando_f_pumpkinspice": "AthenaBackpack:bid_632_pumpkinspice",
+  "AthenaCharacter:cid_902_athena_commando_m_pumpkinpunk": "AthenaBackpack:bid_631_pumpkinpunkmale",
+  "AthenaCharacter:cid_903_athena_commando_f_frankie": "AthenaBackpack:bid_633_frankiefemale",
+  "AthenaCharacter:cid_904_athena_commando_m_jekyll": "AthenaBackpack:bid_641_jekyll",
+  "AthenaCharacter:cid_919_athena_commando_f_babayaga": "AthenaBackpack:bid_639_babayaga"
 };
 
 // The back bling the list pages (28 January 2020 on) name right after an outfit ({backBling} in itemshop-season11/12.json,

@@ -49,12 +49,12 @@ test("14.30 is a build of Chapter 2 Season 4", () => {
   assert.equal(getBuild({ get: () => "Fortnite/++Fortnite+Release-14.30-CL-14456520 Windows/10.0.26100.1.256.64bit" }), v1430);
   assert.equal(versionOf(v1430), "14.30");
   assert.equal(new Date(releasedOn(v1430)).toISOString().slice(0, 10), "2020-10-13");
-  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.30)");
+  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.40)");
   assert.equal(arenaSeasonOf(v1430), 14);
   assert.deepEqual(buildPlaylists[v1430], buildPlaylists[v1420]);
 });
 
-test("Rally Royale is 14.30's alone: Epic's 16 player Solo and Duos on, the others a host's switch, all with Epic's tile", () => {
+test("Rally Royale came with 14.30: Epic's 16 player Solo and Duos on, the others a host's switch, all with Epic's tile", () => {
   for (const [id, playlistName, playlistId, teams, size, on] of [["rallyRoyaleSolo", "Solo_16", 10212, 16, 1, true], ["rallyRoyaleDuos", "Duos_16", 10211, 8, 2, true],
     ["rallyRoyaleSquads", "Squads_16", 10213, 4, 4, false], ["rallyRoyaleSolo24", "Solo", 10112, 24, 1, false], ["rallyRoyaleDuos24", "Duos", 10111, 12, 2, false],
     ["rallyRoyaleSquads24", "Squads", 10113, 6, 4, false]]) {
@@ -76,7 +76,7 @@ test("Takeover without the Marvel powers: the 8 v 8 is told from Rags to Riches 
 
 test("a tournament can be the Daredevil Cup: Marvel Knockout in Trios, with its rules' points", () => {
   const playlist = tournamentPlaylists.find(({ id }) => id === "tournamentS14KnockoutTrios");
-  assert.deepEqual([playlist.playlistId, playlist.builds.map(String), playlist.inGame], [1777, [v1430, v1430], true]);
+  assert.deepEqual([playlist.playlistId, playlist.builds.map(String), playlist.inGame], [1777, [v1430, "14550713"], true]);
   assert.deepEqual(rulesets.marvelKnockoutSeries2020.placementPoints, [[1, 25], [2, 10], [4, 5], [8, 3], [16, 1]]);
 });
 

@@ -3,7 +3,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   festivusCountdown, festivusLevel, festivusShow, iceKingClock, iceKingCountdown, iceKingCountdownCheck, iceKingIceLegion, iceKingLeadUp, iceKingLoadLevel, iceKingLoadSequence, iceKingStorm, iceKingStormPast,
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
-  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd, anniversary2020BR, birthdayBattleBus3rd, starkBattleBus,
+  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd, anniversary2020BR, fortnitemares2020BR, birthdayBattleBus3rd, starkBattleBus,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
@@ -51,6 +51,8 @@ export const overtime941CalendarEvent = "CalendarEvent_Season9_Overtime";
 export const birthday941CalendarEvent = "CalendarEvent_Anniversary2019_BR";
 // 14.20's Schedule_Birthday2020_BR (the 3rd Birthday Challenges) the same way.
 export const birthday1420CalendarEvent = "CalendarEvent_Anniversary2020_BR";
+// 14.40's Season14_Schedule_Event_Fortnightmares (Fortnitemares: Midas' Revenge) the same way.
+export const midasRevengeCalendarEvent = "CalendarEvent_Season14_Fortnitemares2020";
 // The event its cakes' BP_CalendarProps_BDay_* ask for.
 export const birthdayCakesEvent = "BE01";
 // 10.00's Urgent Missions' schedules (Schedule_BR_S10_Daily_Week01 and _Week02) the same way, each its bundle's flag beside it.
@@ -523,6 +525,9 @@ const starkBeaconDays = [["lit", "The beacons around Frenzy Farm light up and hu
 // 14.20's 3rd Birthday (events/birthday1420.js): 26 September to 1 October 2020. 🟡 The hours are Core's.
 const birthday1420At = Date.parse("2020-09-26T14:00:00.000Z");
 const birthday1420End = Date.parse("2020-10-02T00:00:00.000Z");
+// 14.40's Fortnitemares: Midas' Revenge (events/midasrevenge.js): 21 October to 3 November 2020 (Epic's news of 21 October). 🟡 The hours are Core's.
+const midasRevengeAt = Date.parse("2020-10-21T14:00:00.000Z");
+const midasRevengeEnd = Date.parse("2020-11-04T00:00:00.000Z");
 // 14.20's TE01 (events/nexuswar.js): a house with posters of the Turbo car in place of Fancy View's, and the landmark Boost Pad. 🟡 Taken to be
 // Llama-Rama's, the Rocket League event of 26 September to 12 October 2020: nothing in the paks says so. The hours are Core's.
 export const llamaRamaEvent = "TE01";
@@ -537,7 +542,7 @@ const starkBusAt = Date.parse("2020-10-10T14:00:00.000Z");
 // 2020, 4 PM ET. 🟡 The first day's hour is Core's.
 const galactusStart = Date.parse("2020-10-13T14:00:00.000Z");
 const galactusEventAt = Date.parse("2020-12-01T21:00:00.000Z");
-// 14.30's BP_Sky_DistantObject (CL-14456520) grows during SPJ02, from half its size to four times it, and stays during SPJ03.
+// 14.30's and 14.40's BP_Sky_DistantObject (CL-14456520, CL-14550713) grows during SPJ02, from half its size to four times it, and stays during SPJ03.
 const galactus1430Event = "SPJ02";
 const galactusClose1430Event = "SPJ03";
 // 14.10's whiteboards at Stark Industries (events/nexuswar.js): the first ones from Update v14.10's day, 10 September 2020, the Battle Bus's by
@@ -1199,7 +1204,7 @@ export const datedEvents = [
   { id: "galactusSky1400", name: "Galactus in the sky (14.00 – 14.20)", season: 14, flag: galactusEvent, anchor: "coming", parts: 3,
     steps: [step("coming", "A light in the sky, growing until the event", [galactusEvent], galactusStart, galactusEventAt),
       step("close", "The light at its largest", [galactusCloseEvent], galactusEventAt, null)] },
-  { id: "galactusSky1430", name: "Galactus in the sky (14.30)", season: 14, flag: galactus1430Event, anchor: "coming", parts: 3,
+  { id: "galactusSky1430", name: "Galactus in the sky (14.30 – 14.40)", season: 14, flag: galactus1430Event, anchor: "coming", parts: 3,
     steps: [step("coming", "Galactus in the sky, growing until the event", [galactus1430Event], galactusStart, galactusEventAt),
       step("close", "Galactus at his largest", [galactusClose1430Event], galactusEventAt, null)] },
   // 14.10's whiteboards at Stark Industries (events/nexuswar.js).
@@ -1211,6 +1216,11 @@ export const datedEvents = [
     challenges: "Schedule_Birthday2020_BR", steps: [
       step("birthday", "The 3rd Birthday: its challenges, cakes and Battle Bus", [anniversary2020BR, birthday1420CalendarEvent, birthdayCakesEvent, birthdayBattleBus3rd],
         birthday1420At, birthday1420End)
+    ] },
+  // 14.40's Fortnitemares: Midas' Revenge (events/midasrevenge.js).
+  { id: "midasRevenge1440", name: "Fortnitemares: Midas' Revenge (14.40)", season: 14, flag: fortnitemares2020BR, anchor: "challenges", parts: 2,
+    challenges: "Season14_Schedule_Event_Fortnightmares", steps: [
+      step("challenges", "The Fortnitemares challenges", [fortnitemares2020BR, midasRevengeCalendarEvent], midasRevengeAt, midasRevengeEnd)
     ] },
   // 14.20's Boost Pad (events/nexuswar.js).
   { id: "llamaRama2020", name: "The Boost Pad (14.20)", season: 14, flag: llamaRamaEvent, anchor: "boostPad", parts: 2,

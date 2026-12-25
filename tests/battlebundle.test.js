@@ -18,7 +18,7 @@ import { configureGifting } from "../src/store/gifting.js";
 const builds = [
   ["3807424", "1.11", 2, false, false], ["3901517", "3.0", 3, false, false], ["5203069", "8.00", 8, false, false], ["6337466", "9.00", 9, false, false],
   ["9380822", "10.40", 10, true, false], ["9603448", "11.00", 11, true, true], ["11556442", "12.00", 12, true, true], ["13649278", "13.00", 13, true, true],
-  ["14211474", "14.00", 14, true, true], ["14312695", "14.10", 14, true, true], ["14354056", "14.20", 14, true, true], ["14456520", "14.30", 14, true, true]
+  ["14211474", "14.00", 14, true, true], ["14312695", "14.10", 14, true, true], ["14354056", "14.20", 14, true, true], ["14456520", "14.30", 14, true, true], ["14550713", "14.40", 14, true, true]
 ];
 
 const isGift = ({ metaInfo }) => metaInfo.some(({ key, value }) => key === "SeasonGift" && value === "true");

@@ -39,11 +39,11 @@ const marvelLandmarks = new Map([[14211474, marvelLandmarks1400Event]]);
 // FortPoi_DiscoverableComponent's EventDrivenBitIds in Apollo_LocationVolumes.
 export const beforeLandmarksEvent = "LS_PRE";
 const isLandmark = ({ eventType }) => /^LS\d$/.test(eventType);
-// 14.10's (CL-14312695), 14.20's (CL-14354056) and 14.30's (CL-14456520) Apollo_POI_Foundations select no landmark by the calendar:
+// 14.10's (CL-14312695), 14.20's (CL-14354056), 14.30's (CL-14456520) and 14.40's (CL-14550713) Apollo_POI_Foundations select no landmark by the calendar:
 // all four and their rifts always stand. Their volumes still hold only during their old LS event or LS_POST, so that one is on in every
 // events mode. LS_PRE and LS0 to LS2 would move the map's reveal areas back to the days before the landmarks.
 export const landmarksStayEvent = "LS_POST";
-const landmarksStayBuilds = new Set([14312695, 14354056, 14456520]);
+const landmarksStayBuilds = new Set([14312695, 14354056, 14456520, 14550713]);
 
 export function marvelLandmarkStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (landmarksStayBuilds.has(Number(changelist))) return [{ validFrom: -Infinity, events: [{ eventType: landmarksStayEvent, activeUntil: eventsActiveUntil }] }];
@@ -86,10 +86,10 @@ export function starkWhiteboardStates(now = new Date(), changelist = currentBuil
 
 // Galactus in 14.00's to 14.20's sky (BP_Sky_DistantObject in Apollo_POI_Foundations, P_DistantObject2: a light, not his figure yet). The server
 // watches SPJ01 and replicates how far through it the calendar is, which grows the light to five times its size; SPJ02 keeps it there.
-// 14.30's (CL-14456520) shows his figure (Plane) too and asks for SPJ02 and SPJ03 instead.
+// 14.30's (CL-14456520) and 14.40's (CL-14550713) show his figure (Plane) too and ask for SPJ02 and SPJ03 instead.
 export const galactusSky1400Event = datedEvent("galactusSky1400");
 export const galactusSky1430Event = datedEvent("galactusSky1430");
-const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14354056, galactusSky1400Event], [14456520, galactusSky1430Event]]);
+const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14354056, galactusSky1400Event], [14456520, galactusSky1430Event], [14550713, galactusSky1430Event]]);
 
 export function galactusSkyStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = galactusSky.get(Number(changelist));

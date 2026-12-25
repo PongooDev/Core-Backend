@@ -691,6 +691,14 @@ const playlistImages1430Build = 14456520;
 const rallyRoyaleTile = `${tiles}/14BR_RallyRoyaleLTM_PlaylistTile-1024x512-ec31b0a2a71ebef5d7f763a41ee0f437fa92bc50.jpg`;
 const epicPlaylistImagesFrom1430 = { Playlist_Hydrogen: marvelTakeoverTile, Playlist_Hydrogen8v8: marvelTakeoverTile,
   ...Object.fromEntries(["Solo", "Duos", "Squads"].flatMap((size) => [size, `${size}_16`]).map((size) => [`Playlist_Argon_HighTower_${size}`, rallyRoyaleTile])) };
+// 14.40 (CL-14550713): Fortnitemares: Midas' Revenge's three tiles, named by a copy of Epic's page from the event in a public repository, fetched from Epic's
+// CDN 2026-12-25 (200, image/jpeg, 1024x512), each kept under its SHA-1.
+const playlistImages1440Build = 14550713;
+const epicPlaylistImagesFrom1440 = {
+  Playlist_ArsenicCore_Solo: `${tiles}/14BR_Fortnitemares_Solo-1024x512-59545b77c2516d9cf2855ddad495b5cf363edce8.jpg`,
+  Playlist_ArsenicCore_Duos: `${tiles}/14BR_Fortnitemares_Duos-1024x512-2eb9fb581c9e87acb74910a87114d73a075c1b94.jpg`,
+  Playlist_ArsenicCore_Squads: `${tiles}/14BR_Fortnitemares_Squad-1024x512-d2a6ad83cb9baddd5515af383476d9718eae5ac7.jpg`
+};
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -698,7 +706,8 @@ const playlistTextsOf = (playlistName, changelist) =>
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1430Build ? epicPlaylistImagesFrom1430[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1440Build ? epicPlaylistImagesFrom1440[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1430Build ? epicPlaylistImagesFrom1430[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1420Build ? epicPlaylistImagesFrom1420[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1410Build ? epicPlaylistImagesFrom1410[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1400Build ? epicPlaylistImagesFrom1400[playlistName] : undefined)

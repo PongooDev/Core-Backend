@@ -144,6 +144,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12", "marvelTakeover12", "marvelTakeover",
   // 14.30's (CL-14456520) Rally Royale and Takeover.
   "rallyRoyaleSolo", "rallyRoyaleDuos", "rallyRoyaleSquads", "rallyRoyaleSolo24", "rallyRoyaleDuos24", "rallyRoyaleSquads24", "takeover12", "takeover8",
+  // 14.40's (CL-14550713) Fortnitemares.
+  "midasRevengeSolo", "midasRevengeDuos", "midasRevengeSquads",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -209,6 +211,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "teamRumbleSeasonX",
   // 11.00's, 12.00's, 13.00's and 14.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in their shipped lobbies.
   "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14",
+  // 14.40's Fortnitemares: Midas' Revenge, the update's mode.
+  "midasRevengeSolo", "midasRevengeDuos", "midasRevengeSquads",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.
@@ -410,7 +414,7 @@ const defaults = {
   creativeEarlyAccess: true,
   // 13.40's car radio (services/content/radiostations.js): Radio Yonder and Power Play play Epic's older streams.
   radioOlderStreams: true,
-  // What Party Royale's screens show on 12.50 to 14.30 (services/content/partyroyale.js): their own programmes.
+  // What Party Royale's screens show on 12.50 to 14.40 (services/content/partyroyale.js): their own programmes.
   partyRoyaleShows: defaultPartyRoyaleShows,
   // The host's own videos for Creative's TV: [{ id, video }] (services/content/creativevideos.js).
   creativeVideos: [],

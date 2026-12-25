@@ -157,14 +157,14 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   // from 12.60's page only (expectedTile below), none on earlier builds'. 12.61's The Device (Playlist_Fritter_40) has Epic's from
   // 12.61's page only (expectedTile below), and 13.20's Close Encounters Squads (Playlist_Close_Squads) and Unvaulted Duos theirs
   // from 13.20's only, and 13.30's Payback! Duos (Playlist_RespawnPB_Duos) from 13.30's only, and Knockout: Shuffle's and Air Raid's (Playlist_Mira_*, Playlist_Antares_*) and Tank Battle's Solo and Duos from 13.40's only.
-  // 14.10's Marvel Knockout (Playlist_Cobalt_HT_*) and Marvel Standoff (Playlist_Hightower*) have theirs from 14.10's only, Marvel Takeover (Playlist_HighTower_Hydro*) from 14.20's only, and Rally Royale (Playlist_Argon_*) and Takeover (Playlist_Hydrogen*) from 14.30's only.
+  // 14.10's Marvel Knockout (Playlist_Cobalt_HT_*) and Marvel Standoff (Playlist_Hightower*) have theirs from 14.10's only, Marvel Takeover (Playlist_HighTower_Hydro*) from 14.20's only, Rally Royale (Playlist_Argon_*) and Takeover (Playlist_Hydrogen*) from 14.30's only, and Fortnitemares (Playlist_ArsenicCore_*) from 14.40's only.
   // 13.40's Fishing Frenzy (Playlist_Polaris_Solo), Rags to Riches (Playlist_Titanium_*) and Buckle Up! (Playlist_Nitrogen*) have theirs from 13.40's only.
-  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Antares_Duos", "Playlist_Antares_Squads", "Playlist_Argon_HighTower_Duos", "Playlist_Argon_HighTower_Duos_16", "Playlist_Argon_HighTower_Solo", "Playlist_Argon_HighTower_Solo_16", "Playlist_Argon_HighTower_Squads", "Playlist_Argon_HighTower_Squads_16", "Playlist_Close_Squads", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_HT_Duos", "Playlist_Cobalt_HT_Squads", "Playlist_Cobalt_HT_Trios", "Playlist_Cobalt_Squads_P_Respawn",
+  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Antares_Duos", "Playlist_Antares_Squads", "Playlist_Argon_HighTower_Duos", "Playlist_Argon_HighTower_Duos_16", "Playlist_Argon_HighTower_Solo", "Playlist_Argon_HighTower_Solo_16", "Playlist_Argon_HighTower_Squads", "Playlist_Argon_HighTower_Squads_16", "Playlist_ArsenicCore_Duos", "Playlist_ArsenicCore_Solo", "Playlist_ArsenicCore_Squads", "Playlist_Close_Squads", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_HT_Duos", "Playlist_Cobalt_HT_Squads", "Playlist_Cobalt_HT_Trios", "Playlist_Cobalt_Squads_P_Respawn",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_Fritter_40", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
     "Playlist_HighTower_Hydro", "Playlist_HighTower_Hydro_12v12", "Playlist_Hightower", "Playlist_Hightower_12", "Playlist_Hydrogen", "Playlist_Hydrogen8v8", "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Infiltration", "Playlist_Low_Duos", "Playlist_Low_Solo", "Playlist_Mira_Duos", "Playlist_Mira_Squads", "Playlist_Music_Highest", "Playlist_Nitrogen12_Duos", "Playlist_Nitrogen12_Trios", "Playlist_Nitrogen14_Duos", "Playlist_Nitrogen_Solo", "Playlist_Papaya", "Playlist_Polaris_Solo", "Playlist_RespawnPB_Duos", "Playlist_Respawn_24_Low", "Playlist_Respawn_24_SolidGold", "Playlist_Respawn_24_Unvaulted", "Playlist_Respawn_24_Vamp", "Playlist_Rumble_Op",
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
-    "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_CobaltHT_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
+    "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_CobaltHT_Duos", "Playlist_ShowdownTournament_CobaltHT_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
     "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Tank_Duos", "Playlist_Tank_Solo", "Playlist_Titanium_Duos", "Playlist_Titanium_Solo", "Playlist_Titanium_Squads", "Playlist_Unvaulted_Duos", "Playlist_Uranium_P"]);
   const score = "/content/api/playlist-images/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
@@ -451,7 +451,9 @@ const tileFrom1410Of = (name, build) => (Number(build) >= 14312695 && /^Playlist
 const tileFrom1420Of = (name, build) => (Number(build) >= 14354056 && /^Playlist_(HighTower_Hydro|Respawn_24_)/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
 // 14.30: Rally Royale's (the same page), and Takeover's.
 const tileFrom1430Of = (name, build) => (Number(build) >= 14456520 && /^Playlist_(Argon_|Hydrogen)/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
-const expectedTile = (name, build) => tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
+// 14.40: Fortnitemares: Midas' Revenge's.
+const tileFrom1440Of = (name, build) => (Number(build) >= 14550713 && /^Playlist_ArsenicCore_/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
+const expectedTile = (name, build) => tileFrom1440Of(name, build) ?? tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
@@ -529,7 +531,7 @@ const pageTiles = (build) => {
 };
 
 test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "14456520"]);
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "14550713"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);
@@ -664,7 +666,7 @@ const withoutPicture = {
   "7.30's Party at Pleasant Park and 8.51's Unvaulting": ["Music_Highest"],
   "tournaments and Arena, whose tile is tournamentinformation's": ["Showdown_Solo", "Showdown_Duos", "Showdown_Squads", "ShowdownAlt_Solo", "ShowdownAlt_Duos",
     "ShowdownAlt_Trios", "ShowdownAlt_Squads", "ShowdownTournament_Solo", "ShowdownTournament_Duos", "ShowdownTournament_Trios", "ShowdownTournament_Squads",
-    "ShowdownTournament_CobaltHT_Trios", "Deimos_SoloShow", "Deimos_DuoShow", "Deimos_SquadShow", "Deimos_Solo_WinterShow", "Deimos_Duo_WinterShow", "Deimos_Squad_WinterShow"],
+    "ShowdownTournament_CobaltHT_Trios", "ShowdownTournament_CobaltHT_Duos", "Deimos_SoloShow", "Deimos_DuoShow", "Deimos_SquadShow", "Deimos_Solo_WinterShow", "Deimos_Duo_WinterShow", "Deimos_Squad_WinterShow"],
   "Creative islands no page has a tile for: Echo Point, Vertigo, Retribution, Mansion of Power, Search and Destroy": ["Creative_EpicPanda", "Creative_Splf",
     "Creative_Hyena_Z", "Creative_Hyena_M", "Creative_SourDropper_1_BF", "Creative_SourDropper_2_BF"],
   "10.40's Creative playlists without an island of their own": ["Creative_FFA_v1", "Creative_LTM_v1", "Creative_TDM_v1", "Creative_TDM_v2", "Creative_LTM_16_2v14",
