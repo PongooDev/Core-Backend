@@ -219,13 +219,20 @@ export function updatedLootTables(now = new Date(), config = null) {
 // changed value, "+DataTable=<asset>;RowUpdate;<row>;<column>;<value>", as Epic's 4.20 hotfixes set them (the whole-table
 // form would need TableUpdate, whose ";"-split tokens the rows' Annotation strings break); curve rows ([{table, row, column,
 // value}], Season 3's finale, events/meteorstrike.js) are "+CurveTable=<asset>;RowUpdate;<row>;<time>;<value>".
+//
+// From 14.20 (CL-14354056) a table is named by its package alone, "/Game/.../AthenaGameData": PatchAssetsFromIniFiles (0xBDDB50; 14.10's is
+// 0xBB8040) asks FPackageName::IsValidLongPackageName (0x350B5D0) first, which refuses the dot of "/Game/.../AthenaGameData.AthenaGameData",
+// and leaves the asset unpatched ("Only 0 of 1 assets were successfully patched"). The load adds the asset's name itself.
+const packagePathBuild = 14354056;
+const withPackagePath = (line) => line.replace(/^(\+\w+=(?:\(")?\/[^.;"]+)\.[^;"]+/, "$1");
 export function lootHotfixSection(now = new Date(), config = null, more = [], curveRows = [], build = currentBuild()) {
   const updates = Number(build) >= rowUpdateBuild
     ? contentUpdateRowLines(now, config)
     : Object.entries(updatedLootTables(now, config)).map(([table, rows]) => dataTableHotfixLine(table, rows));
   const lines = [...updates, ...more.map(({ table, rows, tableUpdate }) => (tableUpdate ? tableUpdateHotfixLine : dataTableHotfixLine)(table, rows)), ...curveRows.map(curveRowHotfixLine)]
     .filter(Boolean);
-  return lines.length ? ["[AssetHotfix]", ...lines, ""].join("\r\n") : "";
+  const served = Number(build) >= packagePathBuild ? lines.map(withPackagePath) : lines;
+  return served.length ? ["[AssetHotfix]", ...served, ""].join("\r\n") : "";
 }
 
 // The updates that are in as 4.20 RowUpdate lines, a row's value once (the last update's), rows the build's tables have.

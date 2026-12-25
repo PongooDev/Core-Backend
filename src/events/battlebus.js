@@ -54,7 +54,7 @@ export const battleBusGroups = [
   { id: "build710", ranges: [[4667333, 4667333]], buses: [standard, halloween, holiday710] },
   { id: "season7", ranges: [[4727874, 5046157]], buses: [standard, halloween] },
   { id: "build941", ranges: [[7609292, 7609292]], buses: [standard, worldCup, birthday2nd], epic: epicBus941 },
-  { id: "build1420", ranges: [[14384759, 14384759]], buses: [standard, stark, birthday3rd] }
+  { id: "build1420", ranges: [[14354056, 14354056]], buses: [standard, stark, birthday3rd] }
 ];
 
 export const battleBusGroupOf = (changelist) => {

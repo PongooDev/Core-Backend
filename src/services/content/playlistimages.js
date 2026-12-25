@@ -664,9 +664,9 @@ const epicPlaylistImagesFrom1410 = {
   Playlist_Hightower_12: `${tiles}/Marvel_Standoff-1024x512-b2620c9d3282d8f817c5b0960683619a0fa6ac70.jpg`,
   Playlist_Respawn_24: `${tiles}/Team_Rumble-1024x512-da2554c164f5c860d4e5740d60f23d06ebb52bf7.jpg`
 };
-// 14.20 (CL-14384759): Marvel Takeover's tile, from the same copy of Epic's page (one picture under two names there), fetched from Epic's CDN 2026-12-25
+// 14.20 (CL-14354056): Marvel Takeover's tile, from the same copy of Epic's page (one picture under two names there), fetched from Epic's CDN 2026-12-25
 // (200, image/jpeg, 1024x512). Team Rumble's variants have Team Rumble's: the copy names none for them.
-const playlistImages1420Build = 14384759;
+const playlistImages1420Build = 14354056;
 const marvelTakeoverTile = `${tiles}/14BR_MarvelTakeoverLTM_PlaylistTile-1024x512-c0415453293a56fa36327e0f063b8da34332a969.jpg`;
 const epicPlaylistImagesFrom1420 = { Playlist_HighTower_Hydro: marvelTakeoverTile, Playlist_HighTower_Hydro_12v12: marvelTakeoverTile,
   ...Object.fromEntries(["Low", "SolidGold", "Unvaulted", "Vamp"].map((variant) => [`Playlist_Respawn_24_${variant}`, epicPlaylistImagesFrom1410.Playlist_Respawn_24])) };

@@ -1249,8 +1249,8 @@ const build1400 = 14211474;
 // 14.10 (CL-14312695, Update v14.10, 10 September 2020) keeps the lobbies and Yarrr's Return: the nine LobbyBG_* assets, BP_VideoMeshTrigger, Yarrr's
 // Return's assets and the calendar's event names are 14.00's (both builds' file lists compared).
 const build1410 = 14312695;
-// 14.20 (CL-14384759, Update v14.20, 23 September 2020) keeps 14.10's (both builds' file lists compared).
-const build1420 = 14384759;
+// 14.20 (CL-14354056, Update v14.20, 23 September 2020) keeps 14.10's (both builds' file lists compared).
+const build1420 = 14354056;
 
 const events = [
   { name: hordeBash, flag: hordeFlag, firstBuild: 3700114, lastBuild: 3700114 },

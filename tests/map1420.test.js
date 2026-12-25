@@ -6,8 +6,8 @@ import { configureEvents } from "../src/events/events.js";
 import { galactusSkyStates, marvelLandmarkStates, starkBeaconStates, starkHangarStates, starkWhiteboardStates, turboStates } from "../src/events/nexuswar.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
-// Fortnite 14.20's map (CL-14384759, 23 September 2020): Stark's hangar builds the Battle Bus, and the Boost Pad takes Fancy View's plot for a while.
-const v1420 = "14384759";
+// Fortnite 14.20's map (CL-14354056, 23 September 2020): Stark's hangar builds the Battle Bus, and the Boost Pad takes Fancy View's plot for a while.
+const v1420 = "14354056";
 const v1410 = "14312695";
 const at = (iso) => new Date(iso);
 const season14 = (dated = {}) => ({ mode: "auto", seasonStarts: { 14: "2020-08-27" }, datedFlags: sanitizeDatedFlags(dated) });
@@ -56,14 +56,14 @@ test("14.20 keeps 14.10's whiteboards and Galactus, and has no beacons", () => w
   assert.deepEqual(names(starkWhiteboardStates(at("2020-09-28T12:00:00Z"), v1420)), ["SL_01", "SL_02"]);
   assert.deepEqual(names(galactusSkyStates(at("2020-10-20T12:00:00Z"), v1420)), ["SPJ01"]);
   assert.deepEqual(names(starkBeaconStates(at("2020-09-09T12:00:00Z"), v1420)), []);
-  for (const id of ["starkWhiteboards1410", "galactusSky1400", "starkHangar1420", "llamaRama2020"]) assert.equal(eventCard(id).ranges.at(-1)[1], 14384759, id);
+  for (const id of ["starkWhiteboards1410", "galactusSky1400", "starkHangar1420", "llamaRama2020"]) assert.equal(eventCard(id).ranges.at(-1)[1], 14354056, id);
 }));
 
 test("a 14.20 server's timeline has LS_POST and one of TE01 and TE_NE, and nothing that brings old places back", async () => {
   const backend = await startBackend();
   try {
     const player = await userLogin(backend.port, "Stark1420");
-    const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-14.20-CL-14384759", Authorization: `bearer ${player.token}` };
+    const headers = { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-14.20-CL-14354056", Authorization: `bearer ${player.token}` };
     const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/calendar/v1/timeline", headers });
     for (const { activeEvents } of timeline.body.channels["client-events"].states) {
       const types = activeEvents.map(({ eventType }) => eventType);

@@ -4,7 +4,7 @@ import { venturesUnlocked } from "./ventures.js";
 
 export { fortnitemares2020 };
 
-// Save the World's Fortnitemares of 2020 (14.10, CL-14312695, and 14.20, CL-14384759). Epic's Homebase Status Report of 3 September 2020: the quest line is back from
+// Save the World's Fortnitemares of 2020 (14.10, CL-14312695, and 14.20, CL-14354056). Epic's Homebase Status Report of 3 September 2020: the quest line is back from
 // 8 September, paying Candy, Gold and heroes, and all of Fortnitemares' content ends on 20 November. 🟡 On for the whole of 14.10 and 14.20, both parts
 // (EventFlag.FortnitemaresPhase1 and Phase2, three pages of FortnitemaresQuestMap each): no source has a later day for the second.
 // It is 2017's line again, moved into the Hexsylvania Venture: every objective's context is Stat.Theater.Phoenix.Fortnitemares now, and

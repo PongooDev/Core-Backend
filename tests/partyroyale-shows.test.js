@@ -146,7 +146,7 @@ test("the admin panel's choice is what each screen's programme answers, and a fi
     const count = asked.length;
     const late = readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "14312695")).body);
     assert.equal(late.partysync, true);
-    assert.deepEqual(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "14384759")).body), late);
+    assert.deepEqual(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "14354056")).body), late);
     assert.equal(late.duration, 90);
     assert.match(late.playlists[0].url, /^http:\/\/fortnite-vod\.akamaized\.net\/core-party-royale\/[0-9a-f]{24}\.mp4$/);
     assert.equal(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "13137020")).body).partysync, false);

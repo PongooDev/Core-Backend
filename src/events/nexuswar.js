@@ -39,11 +39,11 @@ const marvelLandmarks = new Map([[14211474, marvelLandmarks1400Event]]);
 // FortPoi_DiscoverableComponent's EventDrivenBitIds in Apollo_LocationVolumes.
 export const beforeLandmarksEvent = "LS_PRE";
 const isLandmark = ({ eventType }) => /^LS\d$/.test(eventType);
-// 14.10's (CL-14312695) and 14.20's (CL-14384759) Apollo_POI_Foundations select no landmark by the calendar: all four and their rifts always stand. Their
+// 14.10's (CL-14312695) and 14.20's (CL-14354056) Apollo_POI_Foundations select no landmark by the calendar: all four and their rifts always stand. Their
 // volumes still hold only during their old LS event or LS_POST, so that one is on in every events mode. LS_PRE and LS0 to LS2 would
 // move the map's reveal areas back to the days before the landmarks.
 export const landmarksStayEvent = "LS_POST";
-const landmarksStayBuilds = new Set([14312695, 14384759]);
+const landmarksStayBuilds = new Set([14312695, 14354056]);
 
 export function marvelLandmarkStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (landmarksStayBuilds.has(Number(changelist))) return [{ validFrom: -Infinity, events: [{ eventType: landmarksStayEvent, activeUntil: eventsActiveUntil }] }];
@@ -77,7 +77,7 @@ export function starkBeaconStates(now = new Date(), changelist = currentBuild(),
 // 14.10's and 14.20's whiteboards in Stark Industries' workshop (Apollo_9x12_SL_001): two BP_CalendarProps there read SL_01 and SL_02 once, when a match's
 // playlist is ready, and each puts its two boards up. SL_02's have the Battle Bus drawn on them (TD_Hightower_SLC_WhiteBoard_Bus).
 export const starkWhiteboards1410Event = datedEvent("starkWhiteboards1410");
-const starkWhiteboards = new Map([[14312695, starkWhiteboards1410Event], [14384759, starkWhiteboards1410Event]]);
+const starkWhiteboards = new Map([[14312695, starkWhiteboards1410Event], [14354056, starkWhiteboards1410Event]]);
 
 export function starkWhiteboardStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = starkWhiteboards.get(Number(changelist));
@@ -87,18 +87,18 @@ export function starkWhiteboardStates(now = new Date(), changelist = currentBuil
 // Galactus in 14.00's to 14.20's sky (BP_Sky_DistantObject in Apollo_POI_Foundations, P_DistantObject2: a light, not his figure yet). The server
 // watches SPJ01 and replicates how far through it the calendar is, which grows the light to five times its size; SPJ02 keeps it there.
 export const galactusSky1400Event = datedEvent("galactusSky1400");
-const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14384759, galactusSky1400Event]]);
+const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14354056, galactusSky1400Event]]);
 
 export function galactusSkyStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = galactusSky.get(Number(changelist));
   return event && scheduled(config) ? partsOf(event, now, config) : [];
 }
 
-// 14.20's (CL-14384759) Battle Bus at Stark Industries. SH01 puts a bus on the hangar's lift (Apollo_7x12_SLC_Hangar_a); SH02 swaps the hangar for the
+// 14.20's (CL-14354056) Battle Bus at Stark Industries. SH01 puts a bus on the hangar's lift (Apollo_7x12_SLC_Hangar_a); SH02 swaps the hangar for the
 // one with the improved bus (Apollo_7x12_SLC_Hangar_b, through Apollo_POI_SLC_001's BP_CalendarDynamicPOISelect). HC_01 and HC_02 put the same
 // two buses on the Helicarrier (Apollo_POI_Hightower_HC_Lobby). With the improved bus ready, it is also the one that flies (EventFlag.BusUpgrade1).
 export const starkHangar1420Event = datedEvent("starkHangar1420");
-const starkHangar = new Map([[14384759, starkHangar1420Event]]);
+const starkHangar = new Map([[14354056, starkHangar1420Event]]);
 
 export function starkHangarStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = starkHangar.get(Number(changelist));
@@ -109,7 +109,7 @@ export function starkHangarStates(now = new Date(), changelist = currentBuild(),
 // only during TE_NE, so that one is on, in every events mode, whenever TE01 isn't: without it the house stands and the map has no name for it.
 export const llamaRama2020Event = datedEvent("llamaRama2020");
 export const fancyViewEvent = "TE_NE";
-const turbo = new Map([[14384759, llamaRama2020Event]]);
+const turbo = new Map([[14354056, llamaRama2020Event]]);
 
 export function turboStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = turbo.get(Number(changelist));

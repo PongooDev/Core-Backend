@@ -1156,7 +1156,7 @@ function restoreShownSchedules(session, athena, now) {
 // bundle's completion from its progress token (CoreV2 #1223). 14.10 (CL-14312695): the track's Wolverine, weekly style and
 // foil rewards (AthenaSeason14's AdditionalBookSchedule, each a schedule) read as earned only while the profile holds a
 // ChallengeBundleCompletionToken for the bundle and no longer the bundle itself (0x59FF8B0, the token found by 0x2B277B0;
-// 14.00's 0x2A83240; 14.20, CL-14384759, the same: 0x5A7DDC0 and 0x2B909C0). Without the token the reward stays locked, and its challenges (0x5A0F460), whose quests are gone too,
+// 14.00's 0x2A83240; 14.20, CL-14354056, the same: 0x5A7DDC0 and 0x2B909C0). Without the token the reward stays locked, and its challenges (0x5A0F460), whose quests are gone too,
 // read "???" (HiddenChallengeText). The outfits' Awakening Challenges use the same widget. The page reads the token's
 // presence alone; 🟡 completion_bits is every bit of the bundle's CareerQuestBitShifts, its quests each followed by its
 // stages in all 141 of 14.10's Season14 bundles, and completion_times stays empty, as no tag of these bundles asks for it.

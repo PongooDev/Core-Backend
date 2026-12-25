@@ -76,7 +76,7 @@ test("14.10 runs the Hexsylvania Venture and Fortnitemares, 14.00 still the Blas
   assert.ok(!on.includes(venturesFlag) && !on.includes("EventFlag.Mayday"));
   const before = activeEventFlags(v1400);
   assert.ok(before.includes(venturesFlag) && !before.includes(hexsylvaniaVentureFlag) && !before.includes(fortnitemares));
-  for (const id of ["venturesHexsylvania", "fortnitemares2020"]) assert.deepEqual(eventCard(id).ranges, [[14312695, 14384759]]);
+  for (const id of ["venturesHexsylvania", "fortnitemares2020"]) assert.deepEqual(eventCard(id).ranges, [[14312695, 14354056]]);
 });
 
 test("the Hexsylvania theater: the season's tag, its zones' own missions on the spooky maps, Short Range in each", () => {

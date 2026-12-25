@@ -435,7 +435,7 @@ const tileFrom1400Of = (name, build) => (Number(build) >= 14211474 && ["Playlist
 // 14.10: the Marvel modes' and Team Rumble's (Epic's page of 16 October 2020).
 const tileFrom1410Of = (name, build) => (Number(build) >= 14312695 && /^Playlist_(Cobalt_HT_|Hightower|Respawn_24$)/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
 // 14.20: Marvel Takeover's (the same page), and Team Rumble's variants'.
-const tileFrom1420Of = (name, build) => (Number(build) >= 14384759 && /^Playlist_(HighTower_Hydro|Respawn_24_)/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
+const tileFrom1420Of = (name, build) => (Number(build) >= 14354056 && /^Playlist_(HighTower_Hydro|Respawn_24_)/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
 const expectedTile = (name, build) => tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
@@ -513,7 +513,7 @@ const pageTiles = (build) => {
 };
 
 test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "14384759"]);
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "14354056"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);

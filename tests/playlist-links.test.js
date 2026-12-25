@@ -30,7 +30,7 @@ test("the bus's codes are Battle Royale playlists with their teams", () => {
 });
 
 // Core-Backend #584.
-const partyBuilds = [13137020, 13315662, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14384759];
+const partyBuilds = [13137020, 13315662, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056];
 const modesOn = (modes = {}) => ({ matchmakingModes: { solo: true, duo: true, squad: true, teamRumbleSeason12: true, teamRumbleSeason13: true, teamRumbleSeason14: true, ...modes } });
 
 test("the bus's code for small parties plays the mode that fits the party, on every build with Party Royale", () => {

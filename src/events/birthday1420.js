@@ -5,7 +5,7 @@ import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
 import { currentEventsConfig, seasonalEventsOn } from "./events.js";
 
-// Fortnite's 3rd Birthday in Battle Royale (14.20, CL-14384759), 26 September to 1 October 2020 (Epic's post of 26 September; the last day by the
+// Fortnite's 3rd Birthday in Battle Royale (14.20, CL-14354056), 26 September to 1 October 2020 (Epic's post of 26 September; the last day by the
 // press). 14.20's paks have:
 // - Schedule_Birthday2020_BR (CalendarEventTag EventFlag.Anniversary2020_BR, CalendarEventName CalendarEvent_Anniversary2020_BR), whose
 //   QuestBundle_Birthday2020_BR gives its four challenges with it: 10 matches (the 3rd Birthday spray), a dance at 10 different cakes (the Cakey wrap),
@@ -18,7 +18,7 @@ import { currentEventsConfig, seasonalEventsOn } from "./events.js";
 // The calendar serves the flags on their dates (events/datedflags.js birthday1420), the admin's times, or not at all; the schedule is given at the quest
 // login while its flag is on (profiles/athena.js settleEventSchedules).
 export const birthday1420Event = datedEvent("birthday1420");
-export const birthday1420Build = 14384759;
+export const birthday1420Build = 14354056;
 
 export function birthday1420States(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (Number(changelist) !== birthday1420Build || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
@@ -35,7 +35,7 @@ export const birthday1420FlagsNow = (now = new Date(), changelist = currentBuild
 const lootTiers = "/Game/Items/Datatables/AthenaLootTierData_Client.AthenaLootTierData_Client";
 export const birthday1420LootRows = (changelist = currentBuild(), now = new Date(), config = currentEventsConfig()) =>
   (birthday1420FlagsNow(now, changelist, config).length
-    ? [["Loot_ForagedItem_TempEvent_01", 0], ["Loot_ForagedItem_TempEvent_02", 1]].map(([row, value]) => ({ table: lootTiers, row, column: "Weight", value })) : []);
+    ? [["Loot_ForagedItem_TempEvent_01", 0], ["Loot_ForagedItem_TempEvent_02", 1]].map(([row, value]) => ({ table: lootTiers, row, column: "Weight", value, dataTable: true })) : []);
 
 // Take The Cake, for logging in during the birthday (Epic's post), once: noted in the athena profile's coreMigrations (never sent), so one the panel
 // takes away stays away.

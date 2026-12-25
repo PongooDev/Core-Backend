@@ -1,20 +1,26 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
+import fs from "node:fs";
+import { getBuild, releasedOn, seasonName, versionOf } from "../src/builds/detect.js";
 import { inBuild } from "../src/builds/context.js";
 import { battleBusEvents } from "../src/events/battlebus.js";
 import { birthday1420FlagsNow, birthday1420LootRows } from "../src/events/birthday1420.js";
+import { budRows } from "../src/events/bud.js";
 import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { birthdayBattleBus3rd, configureEvents, starkBattleBus } from "../src/events/events.js";
 import { hasLtm, ltms, ltmTeamsOn } from "../src/events/ltms.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
+import { hasPartyRoyaleScreens } from "../src/services/content/partyroyale.js";
+import { olderStream, stationProgramme } from "../src/services/content/radiostations.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
+import { lootHotfixSection } from "../src/events/contentupdates.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { send, startBackend, userLogin } from "./helpers.js";
 
-// Fortnite 14.20 (CL-14384759, Update v14.20, 23 September 2020), Chapter 2 Season 4.
-const v1420 = "14384759";
+// Fortnite 14.20 (CL-14354056, Update v14.20, 23 September 2020), Chapter 2 Season 4.
+const v1420 = "14354056";
 const v1410 = "14312695";
 const v1400 = "14211474";
 const ltm = (id) => ltms.find((entry) => entry.id === id);
@@ -87,4 +93,62 @@ test("14.20 has Team Rumble's four variants, a host's switch each", () => {
     assert.ok(hasLtm(id, v1420) && !hasLtm(id, v1410), id);
     assert.equal(epicPlaylistImageOf(ltm.playlistName, v1420), epicPlaylistImageOf("Playlist_Respawn_24", v1420));
   }
+});
+
+// The User-Agent as a 14.20 (its own gameserver's process) sent it, and with the number its folder's name has.
+test("14.20 is known by its own changelist and by its folder's, and gets its events, bus, landmarks and tables", async () => {
+  const backend = await startBackend();
+  const { token } = await userLogin(backend.port, "Named1420");
+  const ask = (path, changelist, version = "14.20") => send({ host: "127.0.0.1", port: backend.port, method: "GET", path,
+    headers: { "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${changelist} Windows/10.0.26100.1.256.64bit`, Authorization: `bearer ${token}` } });
+  const answers = async (changelist, version) => {
+    const timeline = await ask("/fortnite/api/calendar/v1/timeline", changelist, version);
+    const game = await ask("/fortnite/api/cloudstorage/system/DefaultGame.ini", changelist, version);
+    assert.deepEqual([timeline.status, game.status], [200, 200]);
+    const events = timeline.body.channels["client-events"].states.flatMap(({ activeEvents }) => activeEvents.map(({ eventType }) => eventType));
+    return { events: [...new Set(events)].sort(), hotfix: /\[AssetHotfix\][^[]*/.exec(game.body)?.[0] ?? "" };
+  };
+  try {
+    // A season day of the birthday, with the Boost Pad, the hangar and the whiteboards up.
+    const start = new Date(Date.now() - (Date.parse("2020-09-28") - Date.parse("2020-08-27"))).toISOString().slice(0, 10);
+    configureEvents({ mode: "auto", seasonStarts: { 14: start } });
+    const own = await answers("14354056");
+    for (const event of ["LS_POST", "TE01", "SH01", "HC_01", "SL_01", "SL_02", birthdayBattleBus3rd]) assert.ok(own.events.includes(event), `${event} in ${own.events}`);
+    assert.match(own.hotfix, /\+DataTable=[^;]*AthenaLootTierData_Client;RowUpdate;Loot_ForagedItem_TempEvent_02;Weight;1/);
+    assert.match(own.hotfix, /\+CurveTable=[^;]*AthenaGameData;RowUpdate;/);
+    assert.ok(own.hotfix.split("\r\n").every((line) => !/^\+\w+=[^;]*\./.test(line)), "no table's path has a dot");
+    assert.deepEqual(await answers("14384759"), own);
+    assert.match((await answers("14312695", "14.10")).hotfix, /AthenaGameData\.AthenaGameData;RowUpdate;/);
+  } finally {
+    configureEvents(null);
+    backend.close();
+  }
+});
+
+test("a table is named by its package alone from 14.20 on, in every kind of row; before it nothing changes", () => {
+  const now = new Date("2020-09-28T12:00:00Z");
+  const more = [{ table: "/Game/A/T.T", rows: [{ Name: "Row", Value: 1.5 }] }, { table: "/Game/A/U.U", rows: [{ Name: "Row", Text: "a.b" }], tableUpdate: true }];
+  const rows = [{ table: "/Game/A/C.C", row: "Default.X", column: "0.0", value: 0.5 }, { table: "/Game/A/D.D", row: "R", column: "Weight", value: 1, dataTable: true }];
+  const lines = (build) => lootHotfixSection(now, null, more, rows, build).split("\r\n");
+  const before = ["[AssetHotfix]", '+DataTable=("/Game/A/T.T","[{\\"Name\\":\\"Row\\",\\"Value\\":1.5}]")', '+DataTable=/Game/A/U.U;TableUpdate;"[{\\"Name\\":\\"Row\\",\\"Text\\":\\"a.b\\"}]"',
+    "+CurveTable=/Game/A/C.C;RowUpdate;Default.X;0.0;0.5", "+DataTable=/Game/A/D.D;RowUpdate;R;Weight;1", ""];
+  for (const build of [v1400, v1410]) assert.deepEqual(inBuild(build, () => lines(build)), before);
+  assert.deepEqual(inBuild(v1420, () => lines(v1420)), before.map((line) => line.replace(/\/([TUCD])\.\1/, "/$1")));
+});
+
+test("the car radio, Party Royale, Bud, the Loot Sharks and Takeover answer for both of 14.20's numbers", () => {
+  for (const changelist of ["14354056", "14384759"]) {
+    const build = getBuild({ get: () => `Fortnite/++Fortnite+Release-14.20-CL-${changelist} Windows/10.0.26100.1.256.64bit` });
+    assert.equal(build, v1420, changelist);
+    assert.ok(stationProgramme("DGeVaWdcXtfpbAaP", [build]));
+    for (const station of ["GEviYjIhzVVzJufW", "PcQCHxHkBsmjSneR"]) assert.ok(olderStream(station, [build]), station);
+    assert.ok(hasPartyRoyaleScreens(build));
+    assert.deepEqual([livingWorldRows(build).length > 0, budRows(build).length > 0], [true, true]);
+    assert.deepEqual(["marvelTakeover", "marvelTakeover12"].map((id) => Number(build) >= ltm(id).builds[0] && Number(build) <= ltm(id).builds[1]), [true, true]);
+  }
+});
+
+test("the folder's number is written in one place", () => {
+  const files = fs.readdirSync(new URL("../src/", import.meta.url), { recursive: true }).filter((file) => /\.(js|json)$/.test(file));
+  assert.deepEqual(files.filter((file) => fs.readFileSync(new URL(`../src/${file.replaceAll("\\", "/")}`, import.meta.url), "utf8").includes("14384759")).map((file) => file.replaceAll("\\", "/")), ["builds/detect.js"]);
 });

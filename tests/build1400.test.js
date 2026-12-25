@@ -30,7 +30,7 @@ const v1400 = "14211474";
 const v1340 = "14113327";
 // 14.10, the season's last build Core has: what 14.00 serves goes on to it.
 const v1410 = "14312695";
-const v1420 = "14384759"; // the last build with 14.00's modes and events
+const v1420 = "14354056"; // the last build with 14.00's modes and events
 
 test("14.00 is the first build of Chapter 2 Season 4", () => {
   assert.equal(versionOf(v1400), "14.00");

@@ -911,9 +911,9 @@ const build1400 = 14211474;
 // 14.10 (CL-14312695, Update v14.10, 10 September 2020): each playlist of 14.00's with the same id and sizes but Team Rumble (2 teams of 16),
 // and the Marvel modes of its HighTower plugins (both builds' Playlist_* assets compared).
 const build1410 = 14312695;
-// 14.20 (CL-14384759, Update v14.20, 23 September 2020): 14.10's playlists with the same ids and sizes (Standoff loses its LTM tag), Air Royale's Duos back
+// 14.20 (CL-14354056, Update v14.20, 23 September 2020): 14.10's playlists with the same ids and sizes (Standoff loses its LTM tag), Air Royale's Duos back
 // as the Goose plugin's, and Marvel Takeover (GameFeatures/LTM/HighTower_Hydro). Not served: Playlist_Hydrogen ("[PH] Hydrogen", Takeover without the heroes).
-const build1420 = 14384759;
+const build1420 = 14354056;
 // 🟡 Epic's post on Takeover is of 23 September 2020; no source gives its last day: Core has it to Update v14.30 (13 October).
 const marvelTakeoverWindow = [{ builds: [build1420, build1420], start: "2020-09-23", end: "2020-10-13" }];
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];

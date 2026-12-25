@@ -16,7 +16,7 @@ export const partyRoyaleScreens = [
   { id: "stage", screenName: "Papaya2", name: "Main stage", programme: "fTpbbVJbTHfGrFnH" }
 ];
 const firstBuild = 13137020; // 12.50
-const lastBuild = 14384759; // 14.20
+const lastBuild = 14354056; // 14.20
 const firstSyncedBuild = 14312695; // 14.10
 export const hasPartyRoyaleScreens = (changelist) => Number(changelist) >= firstBuild && Number(changelist) <= lastBuild;
 
