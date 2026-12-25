@@ -1583,6 +1583,27 @@
       background: var(--bad);
     }
 
+    #unsaved {
+      position: fixed;
+      left: calc(var(--sidebar-width, 240px) + 24px);
+      bottom: 24px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100% - 32px);
+      padding: 10px 12px 10px 16px;
+      border-radius: 10px;
+      background: var(--surface-3);
+      border: 1px solid var(--line-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
+      font-weight: 500;
+    }
+
+    #unsaved[hidden] {
+      display: none;
+    }
+
     .note {
       color: var(--muted);
       font-size: 13px;
@@ -2802,7 +2823,21 @@
     };
 
 
-    async function api(path, body, method) {
+    // The writes started so far and whether the last one worked: the unsaved changes below follow them.
+    let writes = 0;
+    let lastWrite = Promise.resolve(true);
+    // A pressed Save that asks or reads something before it writes: the next write is its own, unless the page is used first.
+    let askingSave = null;
+    function api(path, body, method) {
+      const request = apiRequest(path, body, method);
+      if (body !== undefined || (method && method !== "GET")) {
+        writes++;
+        lastWrite = request.then(() => true, () => false);
+        wroteLater();
+      }
+      return request;
+    }
+    async function apiRequest(path, body, method) {
       const options = body === undefined && !method ? undefined : {
         method: method || "POST",
         headers: { "Content-Type": "application/json" },
@@ -2865,6 +2900,8 @@
 
         const cancelBtn = btn(cancelText, () => finish(false), "ghost");
         const confirmBtn = btn(confirmText, () => finish(true), confirmKind);
+        // A third answer, "other".
+        const otherBtn = options.otherText ? btn(options.otherText, () => finish("other"), "ghost") : null;
 
         const paragraphs = String(message).split(/\n+/).filter(Boolean);
         const bodyEls = paragraphs.map((p) => el("p", { class: "note", style: "margin:8px 0; font-size:13px; line-height:1.5;", text: p }));
@@ -2882,6 +2919,7 @@
           ...bodyEls,
           el("div", { class: "actions", style: "margin-top:20px;" },
             cancelBtn,
+            otherBtn,
             confirmBtn
           )
         );
@@ -4442,12 +4480,148 @@
       }, 800);
     }
 
+    /* ---------- unsaved changes ---------- */
+    // Settings with a Save button keep a change only once it is pressed. Leaving the page used to drop the change without a
+    // word (Core-Backend #595): now a bar says so while there is one, and leaving asks. A page's controls are found by the
+    // events they send, so a page needs nothing of its own for it, but a page with one Save for everything (trackForm).
+    // The Save buttons with changes not saved yet, each with the controls that made them.
+    const edits = new Map();
+    // { page, save, changed }: the open page's one Save, and whether what it would send differs from what was loaded.
+    let pageForm = null;
+    let savingEdits = false;
+    const trackForm = (page, save, changed) => { if (state.view === page) pageForm = { page, save, changed }; };
+    const formChanged = () => pageForm?.page === state.view && pageForm.changed();
+    const hasEdits = () => {
+      // The Dashboard redraws a pin's card alone.
+      if (state.view === "dashboard") for (const button of edits.keys()) if (!button.isConnected) edits.delete(button);
+      return edits.size > 0 || formChanged();
+    };
+    const isSave = (button) => /^Save(?! the World)\b/.test(button.textContent.trim()) && !button.matches('[role="tab"]');
+    // The Save button a control waits for: the nearest one in its section, or null (it is saved at once, or belongs to
+    // another button such as Give or Add). A pin saved by its page's Save is saved as soon as it is changed (pinTile).
+    function saveOf(control) {
+      const tile = control.closest(".pin-item");
+      if (tile ? tile.saver : state.view === "dashboard") return null;
+      const scope = tile ?? control.closest("section.panel");
+      for (let node = control.parentElement; scope?.contains(node); node = node.parentElement) {
+        const buttons = [...node.querySelectorAll("button")];
+        const saves = buttons.filter(isSave);
+        if (saves.length) return saves.find((save) => control.compareDocumentPosition(save) & Node.DOCUMENT_POSITION_FOLLOWING) ?? saves.at(-1);
+        if (buttons.some((button) => button.matches(".primary"))) return null;
+      }
+      return null;
+    }
+    const valuesNear = (button) => [...(button.closest(".pin-item, section.panel") ?? button).querySelectorAll("input, select, textarea")]
+      .map((control) => (control.type === "checkbox" || control.type === "radio" ? control.checked : control.value)).join("\n");
+    const unsavedBar = el("div", { id: "unsaved", role: "status", hidden: true },
+      el("span", { text: "What you changed here isn't saved yet." }),
+      btn("Undo", () => { dropEdits(); route(); }, "ghost small"),
+      btn("Save changes", () => saveEdits(), "primary small"));
+    document.body.append(unsavedBar);
+    const showUnsaved = () => { unsavedBar.hidden = !hasEdits(); };
+    function dropEdits() {
+      edits.clear();
+      pageForm = null;
+      showUnsaved();
+    }
+    // Presses every Save with changes, one after the other. A button works after its page has redrawn itself too: it
+    // still sends what was typed. False when one was refused (its message is shown).
+    async function saveEdits() {
+      if (savingEdits) return false;
+      savingEdits = true;
+      try {
+        const saves = [...edits.keys()].map((button) => [() => button.click(), () => edits.delete(button)]);
+        if (formChanged()) saves.push([pageForm.save, () => { pageForm = null; }]);
+        for (const [save, done] of saves) {
+          const before = writes;
+          save();
+          if (writes === before || !await lastWrite) return false;
+          done();
+        }
+        return true;
+      } finally {
+        savingEdits = false;
+        showUnsaved();
+      }
+    }
+    // Before the page is left: true once nothing is left to lose, false to stay.
+    let settling = null;
+    function settleEdits() {
+      if (!hasEdits()) return Promise.resolve(true);
+      settling ??= (async () => {
+        const answer = await confirmModal("What you changed on this page isn't saved yet.", {
+          title: "Save your changes?", confirmText: "Save", otherText: "Don't save", cancelText: "Stay here" });
+        if (answer === "other") dropEdits();
+        return answer === "other" || (answer === true && await saveEdits());
+      })().finally(() => { settling = null; });
+      return settling;
+    }
+    // A control or a Save that has just written: the page is about to redraw itself, so what else was changed on it is saved
+    // as well.
+    async function wroteFrom(control, save) {
+      if (savingEdits || !await lastWrite) return;
+      if (save) edits.delete(control);
+      if (save && control.closest(".view-head")) pageForm = null;
+      if (hasEdits()) await saveEdits();
+      showUnsaved();
+    }
+    function wroteLater() {
+      const save = askingSave;
+      askingSave = null;
+      if (save) wroteFrom(save, true);
+    }
+    let beforeEvent = null;
+    for (const type of ["click", "input", "change"]) {
+      $("view").addEventListener(type, (e) => {
+        askingSave = null;
+        const button = type === "click" ? e.target.closest("button") : null;
+        const save = button && !isSave(button) ? saveOf(button) : null;
+        beforeEvent = { writes, save, values: save && valuesNear(save) };
+      }, true);
+    }
+    $("view").addEventListener("click", (e) => {
+      const button = e.target.closest("button");
+      if (!button || !beforeEvent) return;
+      const { save, values } = beforeEvent;
+      if (writes !== beforeEvent.writes) {
+        if (isSave(button)) wroteFrom(button, true);
+      } else if (isSave(button)) {
+        askingSave = button;
+      } else if (save?.isConnected && !document.querySelector(".modal-backdrop") && valuesNear(save) !== values && !edits.has(save)) {
+        // A list's Add, Remove or Move up.
+        edits.set(save, new Set([button]));
+      }
+      showUnsaved();
+    });
+    for (const type of ["input", "change"]) {
+      $("view").addEventListener(type, (e) => {
+        const control = e.target;
+        if (!control.matches("input, select, textarea") || control.matches("[type=search], [type=file], [data-lookup]")) return;
+        if (beforeEvent && writes !== beforeEvent.writes) {
+          for (const [save, controls] of edits) if (controls.delete(control) && !controls.size) edits.delete(save);
+          wroteFrom(control, false);
+        } else if ((type === "change" || control.matches("textarea, input:not([type=checkbox]):not([type=radio])")) && !document.querySelector(".modal-backdrop")) {
+          const save = saveOf(control);
+          if (save) edits.set(save, (edits.get(save) ?? new Set()).add(control));
+        }
+        showUnsaved();
+      });
+    }
+    new MutationObserver(() => {
+      // The page has redrawn itself, from what is saved. A message why a Save was refused stays.
+      if (edits.size && !savingEdits && !$("toast").classList.contains("error")) toast("Something else you changed on this page wasn't saved", true);
+      edits.clear();
+      showUnsaved();
+    }).observe($("view"), { childList: true });
+    window.addEventListener("beforeunload", (e) => { if (hasEdits()) e.preventDefault(); });
+
     /* ---------- routing ---------- */
     const pageShow = (view) => ({ dashboard: showDashboard, players: showPlayers, codes: showCodes, matchmaking: showMatchmaking, sessions: showMatchmaking, friends: showFriends, news: showNews, shop: showShop, battlepass: showBattlePass, events: showEvents, challenges: showChallenges, seasons: showSeasons, tournaments: showTournaments, arena: showArena, creative: showCreative, reports: showReports, logs: showLogs, backup: showBackup, settings: showSettings })[view];
     function route() {
       const [view = "dashboard", accountId, tab] = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
       for (const timer of state.timers) clearInterval(timer);
       state.timers = [];
+      dropEdits();
       dropPinStages();
       // A view that redraws itself in place for the sidebar's season (matchmaking's LTM dates) sets this; others don't.
       state.onActiveSeason = null;
@@ -4524,7 +4698,10 @@
       const sel = $("sidebar-season-select");
       if (sel && state.activeSeason) sel.value = state.activeSeason;
     }
-    window.addEventListener("hashchange", route);
+    window.addEventListener("hashchange", async (e) => {
+      if (await settleEdits()) route();
+      else history.replaceState(null, "", e.oldURL);
+    });
     // A page drawn for the Dashboard's pins starts no timers: its clocks and polls belong to the page itself.
     const every = (ms, fn) => { if (state.view !== "dashboard") state.timers.push(setInterval(fn, ms)); };
 
@@ -7206,6 +7383,7 @@ Each starts active; quests the account already has are left as they are.`, {
           : [sectionSessions, sectionServerModes, sectionHostingIps, sectionPingServers, sectionCustomServers, sectionCustomKeys], (key) => { state.matchmakingSub = key; });
 
       loadedForm = JSON.parse(JSON.stringify(form));
+      trackForm("matchmaking", saveConfig, () => JSON.stringify(form) !== JSON.stringify(loadedForm));
       viewOf("matchmaking").replaceChildren(
         // View Head
         el("div", { class: "view-head" },
@@ -9799,6 +9977,11 @@ Each starts active; quests the account already has are left as they are.`, {
       if (!data || !showing("battlepass")) return;
       const cfg = data.config || {};
       const form = { battlePassPrice: Number(cfg.battlePassPrice ?? 950), bundlePrice: Number(cfg.bundlePrice ?? 2800) };
+      const loadedForm = { ...form };
+      const savePrices = async () => {
+        if (await act(api("/admin/api/battlepass/config", { [`season${season}`]: { ...form } }), `Season ${season} Battle Pass prices saved`)) showBattlePass();
+      };
+      trackForm("battlepass", savePrices, () => JSON.stringify(form) !== JSON.stringify(loadedForm));
       const priceInput = (key) => el("input", {
         class: "field num", type: "number", min: "0", max: "100000", value: String(form[key]), style: "width:110px;",
         oninput: (e) => { form[key] = Math.max(0, Math.min(100000, parseInt(e.target.value, 10) || 0)); }
@@ -9814,10 +9997,7 @@ Each starts active; quests the account already has are left as they are.`, {
             el("h1", { text: "Battle Pass & Progression", style: "margin:0 0 4px;" }),
             el("div", { class: "muted", text: `${seasonTitle(season)}'s Battle Pass (${seasonLabel.slice(seasonLabel.indexOf("(") + 1, -1)}): its V-Bucks prices and the rewards of its tiers` })),
           el("div", { class: "actions" },
-            btn("Save Prices", async () => {
-              await act(api("/admin/api/battlepass/config", { [`season${season}`]: { ...form } }), `Season ${season} Battle Pass prices saved`);
-              showBattlePass();
-            }, "primary"),
+            btn("Save Prices", savePrices, "primary"),
             btn("Refresh", showBattlePass, "ghost"))),
         el("div", { class: "tiles" },
           tile("Battle Pass", `${form.battlePassPrice} V-Bucks`, "text"),
@@ -9903,9 +10083,9 @@ Each starts active; quests the account already has are left as they are.`, {
       });
       const loadedPayload = configPayload();
       const saveConfig = async () => {
-        await act(api("/admin/api/battlepass/config", pinnedChanges(configPayload(), loadedPayload)), "Battle Pass configuration saved");
-        showBattlePass();
+        if (await act(api("/admin/api/battlepass/config", pinnedChanges(configPayload(), loadedPayload)), "Battle Pass configuration saved")) showBattlePass();
       };
+      trackForm("battlepass", saveConfig, () => JSON.stringify(configPayload()) !== JSON.stringify(loadedPayload));
 
       const milestoneCards = el("div", { style: "display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; margin-top:14px;" },
         ...form.milestones.map((m) => {
@@ -11613,7 +11793,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
       // The list and an event's page (#283) both follow new matches, unless something is being edited.
       every(15000, async () => {
-        if (!showing("tournaments") || document.activeElement?.closest?.("#view .panel") || document.querySelector("#view details[open]")) return;
+        if (!showing("tournaments") || hasEdits() || document.activeElement?.closest?.("#view .panel") || document.querySelector("#view details[open]")) return;
         const fresh = await api("/admin/api/tournaments").catch(() => null);
         if (fresh && state.view === "tournaments" && JSON.stringify(fresh.events) !== JSON.stringify(data.events)) rerender();
       });
@@ -11715,7 +11895,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const epicEditor = () => {
         const catalog = data.epicEventCatalog ?? [];
         const maxHours = data.maxEpicOffsetHours ?? 720;
-        const select = el("select", { class: "field", "aria-label": "Epic event" },
+        const select = el("select", { class: "field", "aria-label": "Epic event", "data-lookup": "" },
           ...catalog.map((entry) => el("option", { value: entry.entryId,
             text: `${seasonLabel(entry.season)} · ${entry.title || entry.name} (${entry.mode})${entry.override ? " · changed" : ""}` })));
         const box = el("div", {});
@@ -12270,6 +12450,7 @@ Each starts active; quests the account already has are left as they are.`, {
           if (uploaded) {
             feature.image = uploaded;
             image.value = uploaded;
+            image.dispatchEvent(new Event("input", { bubbles: true }));
             showPreview();
           }
         });
@@ -13353,8 +13534,11 @@ Each starts active; quests the account already has are left as they are.`, {
       const sel = $("sidebar-season-select");
       if (!sel) return;
       sel.value = state.activeSeason || "1";
-      sel.addEventListener("change", () => {
-        state.activeSeason = sel.value;
+      sel.addEventListener("change", async () => {
+        const picked = sel.value;
+        // Matchmaking takes the season in place, without losing what isn't saved.
+        if (!state.onActiveSeason && !await settleEdits()) return syncSeasonDropdown();
+        sel.value = state.activeSeason = picked;
         try { localStorage.setItem("core_admin_active_season", state.activeSeason); } catch {}
         if (state.view === "shop") {
           location.hash = `#/shop/season${state.activeSeason}`;

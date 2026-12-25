@@ -142,3 +142,14 @@ test("the panel's script parses and pins the pages the backend takes", () => {
   // A page draws through viewOf, so the Dashboard can draw it for its pins without it taking over #view.
   for (const page of pinPages) assert.ok(script.includes(`viewOf("${page}").replaceChildren(`), page);
 });
+
+// A changed setting that isn't saved is never dropped without a word (#595): the script finds it by the Save button near the
+// control, and a page saved as a whole by the button in its head has to say itself whether it was changed.
+test("the panel asks before a page with unsaved changes is left", () => {
+  const html = fs.readFileSync(new URL("../src/admin/panel.html", import.meta.url), "utf8").replaceAll("\r\n", "\n");
+  assert.match(html, /addEventListener\("hashchange", async \(e\) => \{\n\s*if \(await settleEdits\(\)\) route\(\);/);
+  const pages = html.split(/\n    (?:async )?function (?=show)/).slice(1);
+  const wholePage = pages.filter((page) => /class: "view-head"(?:(?!class: "panel)[\s\S])*?btn\("Save/.test(page)).map((page) => page.match(/^\w+/)[0]);
+  assert.deepEqual(wholePage, ["showMatchmaking", "showSeasonPass", "showBattlePass"]);
+  for (const name of wholePage) assert.ok(pages.find((page) => page.startsWith(`${name}(`)).includes("trackForm("), name);
+});
