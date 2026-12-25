@@ -6,8 +6,8 @@ import { currentBuild } from "../builds/context.js";
 // gameserver reads it as the match's playlist loads (CoreV2's UFortAthenaLivingWorldManager).
 const firstBuild = 13649278;
 // 13.40 (CL-14113327) ships the row at 0 as well, and 14.00 (CL-14211474), which keeps the Lager plugin and its data: there the
-// living world also spawns Doctor Doom, the henchmen and the Stark robots. 14.10 (CL-14312695) too.
-const lastBuild = 14312695;
+// living world also spawns Doctor Doom, the henchmen and the Stark robots. 14.10 (CL-14312695) and 14.20 (CL-14384759) too.
+const lastBuild = 14384759;
 const gameData = "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData";
 export function livingWorldRows(changelist = currentBuild()) {
   const build = Number(changelist);

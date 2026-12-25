@@ -2695,7 +2695,7 @@
       { id: "11", label: "Chapter 2 Season 1 (11.00 – 11.50)", from: "11.00+", days: 128 },
       { id: "12", label: "Chapter 2 Season 2 (12.00 – 12.61)", from: "12.00+", days: 118 },
       { id: "13", label: "Chapter 2 Season 3 (13.00 – 13.40)", from: "13.00+", days: 71 },
-      { id: "14", label: "Chapter 2 Season 4 (14.00 – 14.10)", from: "14.00+", days: 97 }
+      { id: "14", label: "Chapter 2 Season 4 (14.00 – 14.20)", from: "14.00+", days: 97 }
     ];
     // The season as players name it: Season X for 10, Chapter 2 Season 1 to 4 for 11 to 14 (builds/detect.js seasonName).
     const seasonTitle = (id) => (String(id) === "10" ? "Season X" : String(id) === "11" ? "Chapter 2 Season 1"
@@ -12925,7 +12925,7 @@ Each starts active; quests the account already has are left as they are.`, {
       loadPartyRoyale();
       const panelPartyRoyale = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
-            el("h2", { text: "Party Royale screens (12.50 - 14.10)" }),
+            el("h2", { text: "Party Royale screens (12.50 - 14.20)" }),
             btn("Reload files", loadPartyRoyale, "ghost small")),
           el("p", { class: "note", text: "What plays on Party Royale's main stage and in its theatre, for everyone in the match. The builds have one programme for each screen; Epic's concerts aren't in them. For a video of your own, put an .mp4 file (H.264 video, AAC sound, saved for streaming) in the folder party-royale-videos of this backend's data folder and press Reload files, or give an address ending in .mp4 or .m3u8 that players can reach over the internet. Players' games fetch an address themselves; this backend only checks how it is written, and an old game may refuse a site's https certificate. Before 14.10 a video starts from its beginning for each player who walks up; on 14.10 everyone sees the same moment of a file. Only show videos you have the right to show." }),
           partyRoyaleBox);

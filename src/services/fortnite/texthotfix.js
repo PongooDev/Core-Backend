@@ -16,7 +16,7 @@ const languages = ["ar", "de", "en", "es", "es-419", "fr", "it", "ja", "ko", "pl
 const coralCastle = (challengeMapKey) => ["39CE7A06494D9992D69EBB9721BF618B", "E5E050404A42DE6CA7A8BFA5EB489455", challengeMapKey]
   .map((key) => ({ key, native: "<CARL>", text: "CORAL CASTLE" }));
 // 14.00 (CL-14211474) and 14.10 (CL-14312695) have Coral Castle's name themselves; their four Marvel landmarks (events/nexuswar.js) are placeholders,
-// in the map volumes' names alone (Apollo_LocationVolumes, the same four keys). 🟡 English in every language, as Coral Castle's.
+// in the map volumes' names alone (Apollo_LocationVolumes, the same four keys). 14.20's (CL-14384759) have these texts under the same keys, so it needs none. 🟡 English in every language, as Coral Castle's.
 const marvelLandmarkNames = [
   { key: "6D8DF7DA48A045F20498D7977D2490AE", native: "<Tantor>", text: "Trask Transport Truck" },
   { key: "E5891ECE4F1E3C6ED12E8BABD8ADEA4B", native: "<Dilbort>", text: "Ant Manor" },

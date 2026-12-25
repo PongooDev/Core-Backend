@@ -54,7 +54,7 @@ scheduleEventFlags(dungeons2020, () => outWithBuild(currentBuild(), dungeons2020
   || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 12)).getTime() >= Date.parse(dungeons2020From));
 // On 14.00 (CL-14211474) they return with that year's Fortnitemares: Epic's Homebase Status Report of 3 September 2020 has them open on
 // 4 September, 8 PM ET, paying Candy, and the Fortnitemares Llama with them (CardPack_Event_Persistent_Fortnitemares, 500 Candy). 🟡 On to
-// the end of Season 14's replay (Epic's Fortnitemares ended on 20 November), and on 14.10 (CL-14312695), which came out after that day, throughout.
+// the end of Season 14's replay (Epic's Fortnitemares ended on 20 November), and on 14.10 (CL-14312695) and 14.20 (CL-14384759), which came out after that day, throughout.
 export const dungeonsAutumn2020From = "2020-09-05T00:00:00.000Z";
 export const persistentFortnitemaresLlama = "CardPack:cardpack_event_persistent_fortnitemares";
 export const persistentFortnitemaresLlamaPrice = 500;

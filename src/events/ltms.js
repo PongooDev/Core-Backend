@@ -911,6 +911,11 @@ const build1400 = 14211474;
 // 14.10 (CL-14312695, Update v14.10, 10 September 2020): each playlist of 14.00's with the same id and sizes but Team Rumble (2 teams of 16),
 // and the Marvel modes of its HighTower plugins (both builds' Playlist_* assets compared).
 const build1410 = 14312695;
+// 14.20 (CL-14384759, Update v14.20, 23 September 2020): 14.10's playlists with the same ids and sizes (Standoff loses its LTM tag), Air Royale's Duos back
+// as the Goose plugin's, and Marvel Takeover (GameFeatures/LTM/HighTower_Hydro). Not served: Playlist_Hydrogen ("[PH] Hydrogen", Takeover without the heroes).
+const build1420 = 14384759;
+// 🟡 Epic's post on Takeover is of 23 September 2020; no source gives its last day: Core has it to Update v14.30 (13 October).
+const marvelTakeoverWindow = [{ builds: [build1420, build1420], start: "2020-09-23", end: "2020-10-13" }];
 const summerSplashWindow = (start, end) => [{ builds: [build1320, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 // 🟡 No source found has the second wave's days, their order, or which of a mode's team sizes ran (the sizes themselves are the
 // playlists' own). Core's guess: two days each as the first wave's, from its end
@@ -920,7 +925,7 @@ const summerSplashWave2Window = (start, end) => [{ builds: [build1330, build1330
 const summerSplash1340Window = (start, end) => [{ builds: [build1340, build1340], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 const season13Window = [{ builds: [build1300, build1340], start: "2020-06-17", end: "2020-08-27" }];
 const marvelKnockoutWindow = [{ builds: [build1410, build1410], start: "2020-09-10", end: "2020-09-24" }];
-const season14Window = [{ builds: [build1400, build1410], start: "2020-08-27", end: "2020-12-02" }];
+const season14Window = [{ builds: [build1400, build1420], start: "2020-08-27", end: "2020-12-02" }];
 // 🟡 Until Operation: Payload's 29 April 2020 (Epic's post, Update v12.50): no source recorded the rotation's days in between.
 const operations1240Window = [{ builds: [build1240, build1241], start: "2020-04-15", end: "2020-04-29" }];
 // Operation: Payload from Update v12.50's 29 April 2020 (its patch notes). 🟡 Its last day isn't recorded: on 12.50 to the season's
@@ -1983,7 +1988,7 @@ export const ltms = [
     original: season13Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
     teams: "2 Teams × 20", description: "Two teams of twenty, respawning, the first to the eliminations goal wins: 13.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
   // 14.00's paks keep the asset, id and teams; 14.10's has 32 players, 2 teams of 16.
-  { id: "teamRumbleSeason14", name: "Team Rumble (Chapter 2 Season 4)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1400, build1410], seasons: [14], defaultOn: true,
+  { id: "teamRumbleSeason14", name: "Team Rumble (Chapter 2 Season 4)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1400, build1420], seasons: [14], defaultOn: true,
     original: season14Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 20, maxSquadSize: 4 },
     playlistTeamsFrom: { build: build1410, teams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 } },
     teams: "2 Teams × 20 (14.10: × 16)", description: "Two teams of twenty (sixteen on 14.10), respawning, the first to the eliminations goal wins: 14.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
@@ -2165,13 +2170,13 @@ export const ltms = [
   // is back to "Tournament" with ShowdownLoading. Its _Duos (58075) still reads "Arena", as it did on 10.00 to 10.40 without
   // a Duos Arena; 🟡 no source puts Duos in the Arena at Chapter 2's launch (Epic's Season 11 tile set has a Duos tile, from
   // later in the season), so 11.00 serves Solo and Squads. 11.00 serves Season 11's events and Hype (tournaments/arena.js).
-  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1410], seasons: [8, 9, 10, 11, 12, 13, 14], arena: true, defaultOn: true,
+  { id: "arenaSolo", name: "Arena (Solo)", playlistId: 58074, playlistName: "Playlist_ShowdownAlt_Solo", eventFlag: null, builds: [build820, build1420], seasons: [8, 9, 10, 11, 12, 13, 14], arena: true, defaultOn: true,
     teams: "100 Teams × 1", description: "Seasons 8, 9, X and Chapter 2 Season 1's Arena: Hype for placements and eliminations, divisions from the Open League to the Champion League (seven, from Season X ten), each season's Hype its own (Playlist_ShowdownAlt_Solo, 8.20's)." },
   { id: "arenaDuos", name: "Arena (Duos)", playlistId: 58075, playlistName: "Playlist_ShowdownAlt_Duos", eventFlag: null, builds: [build820, build941], seasons: [8, 9], arena: true, defaultOn: true,
     teams: "100 Teams × 2", description: "Seasons 8 and 9's Arena in duos, for full duos (Playlist_ShowdownAlt_Duos, 8.20's)." },
   { id: "arenaTrios", name: "Arena (Trios)", playlistId: 58078, playlistName: "Playlist_ShowdownAlt_Trios", eventFlag: null, builds: [build10000, build1040], seasons: [10], arena: true, defaultOn: true,
     teams: "33 Teams × 3", description: "Season X's Arena in trios, for full trios (Playlist_ShowdownAlt_Trios, 7.40's)." },
-  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1410], seasons: [11, 12, 13, 14], arena: true, defaultOn: true,
+  { id: "arenaSquads", name: "Arena (Squads)", playlistId: 58076, playlistName: "Playlist_ShowdownAlt_Squads", eventFlag: null, builds: [build11000, build1420], seasons: [11, 12, 13, 14], arena: true, defaultOn: true,
     teams: "25 Teams × 4", description: "Chapter 2 Season 1's Arena in squads, for full squads (Playlist_ShowdownAlt_Squads, 11.00's)." },
   // Season 8's in-game tournaments (Core-Backend #421): 8.20's paks add Athena/Playlists/Showdown/Tournament's
   // Playlist_ShowdownTournament_Solo, _Duos and _Squads (58082 to 58084, "Tournament": bIsTournament, MinPlayers 100,
@@ -2248,13 +2253,13 @@ export const ltms = [
   { id: "tournamentS13Trios", name: "Tournament (Chapter 2 Season 3, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1300, build1340], seasons: [13], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 3's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 13.00's)." },
   // Chapter 2 Season 4's: 14.00's paks keep the four with 13.40's ids and sizes.
-  { id: "tournamentS14Solo", name: "Tournament (Chapter 2 Season 4, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1400, build1410], seasons: [14], tournament: true,
+  { id: "tournamentS14Solo", name: "Tournament (Chapter 2 Season 4, Solo)", playlistId: 58082, playlistName: "Playlist_ShowdownTournament_Solo", eventFlag: null, builds: [build1400, build1420], seasons: [14], tournament: true,
     teams: "100 Teams × 1", description: "Chapter 2 Season 4's in-game tournaments' Solo playlist (Playlist_ShowdownTournament_Solo, 14.00's)." },
-  { id: "tournamentS14Duos", name: "Tournament (Chapter 2 Season 4, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1400, build1410], seasons: [14], tournament: true,
+  { id: "tournamentS14Duos", name: "Tournament (Chapter 2 Season 4, Duos)", playlistId: 58083, playlistName: "Playlist_ShowdownTournament_Duos", eventFlag: null, builds: [build1400, build1420], seasons: [14], tournament: true,
     teams: "100 Teams × 2", description: "Chapter 2 Season 4's in-game tournaments' Duos playlist, for full duos (Playlist_ShowdownTournament_Duos, 14.00's)." },
-  { id: "tournamentS14Squads", name: "Tournament (Chapter 2 Season 4, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1400, build1410], seasons: [14], tournament: true,
+  { id: "tournamentS14Squads", name: "Tournament (Chapter 2 Season 4, Squads)", playlistId: 58084, playlistName: "Playlist_ShowdownTournament_Squads", eventFlag: null, builds: [build1400, build1420], seasons: [14], tournament: true,
     teams: "100 Teams × 4", description: "Chapter 2 Season 4's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 14.00's)." },
-  { id: "tournamentS14Trios", name: "Tournament (Chapter 2 Season 4, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1400, build1410], seasons: [14], tournament: true,
+  { id: "tournamentS14Trios", name: "Tournament (Chapter 2 Season 4, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1400, build1420], seasons: [14], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 4's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 14.00's)." },
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
@@ -2271,7 +2276,7 @@ export const ltms = [
   // (matchmaking/botmodes.js), and before 13 December 2018 only Battle Pass owners queue it (profiles/creative.js, Update
   // v7.00's early access). 9.00's lobby keeps it (Playlist_PlaygroundV2, 9.00's DefaultGame.ini), and 11.00's (its
   // DefaultGame.ini, bDisplayAsNew).
-  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1410], seasons: [7, 8, 9, 10, 11, 12, 13, 14], defaultOn: true,
+  { id: "creative", name: "Creative", playlistId: 35, playlistName: "Playlist_PlaygroundV2", eventFlag: null, builds: [build700, build1420], seasons: [7, 8, 9, 10, 11, 12, 13, 14], defaultOn: true,
     alwaysOn: true, advertise: "New", limitedTime: false,
     teams: "Party only, up to 16 players", description: "Your own islands to build on with friends: the Creative hub, four islands that save, prefabs, devices and fly mode (Playlist_PlaygroundV2, 7.00's)." },
   // The guided tutorial (PongooDev/CoreV2#912): Athena/Playlists/Tutorial/Playlist_Tutorial_1 (1061), one player, bSkipAircraft,
@@ -2284,7 +2289,7 @@ export const ltms = [
   // it (v10.10's is the contextual tips), and the first-run prompt for it (10.40 on, events/tutorial.js) is off in the exe. Press
   // reports of 31 October 2022, as PC got a tutorial mode, say the mobile versions had had it before. So it is off by default, with
   // no Original dates.
-  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1410], seasons: [10, 11, 12, 13, 14],
+  { id: "tutorial", name: "Tutorial", playlistId: 1061, playlistName: "Playlist_Tutorial_1", eventFlag: null, builds: [build1020, build1420], seasons: [10, 11, 12, 13, 14],
     limitedTime: false, partyOnly: true, unrecorded: true, playlistTeams: { maxTeamCount: 1, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "1 player", description: "The game's guided tutorial: looking, moving, harvesting, shooting, healing, building and looting, one lesson after the other, alone on a server (Playlist_Tutorial_1, 10.20's). While it is on, 10.40 and later also ask players with under two matches whether they want to play it. It gives no stats, XP or challenge progress." },
   // Battle Lab (Update v11.31: "Battle Lab is a new mode that provides a Battle Royale sandbox experience", with Playground moved
@@ -2294,14 +2299,14 @@ export const ltms = [
   // a CreativePlot file (UFortMcpProfileCreative::CreateNewBattleLabFile and SetLastUsedBattleLabFile, dedicated server;
   // DefaultEngine.ini's DefaultBattleLabPlot BRIsland_Mega), which Core's backend doesn't make yet. 🟡 Off until switched on: no
   // Core gameserver has run it yet.
-  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1410], seasons: [11, 12, 13, 14],
+  { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1420], seasons: [11, 12, 13, 14],
     limitedTime: false, partyOnly: true, rewardless: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." },
   // 12.50's Party Royale (above, code name Papaya): its own island (Apollo_Papaya), no weapons, building or eliminations, the hub's
   // mini-games and stage shows; one team of 48 (Playlist_Papaya; _PapayaSmall and _PapayaBig aren't served). It takes no player bots
   // (matchmaking/botmodes.js noBotModes). Not a limited-time mode: 12.50's DefaultGame.ini lists it as a default playlist with no
   // limited-time banner and AdvertiseType None. Epic's Season 12 page gave its tile the text below (services/content/playlistimages.js).
-  { id: "partyRoyale", name: "Party Royale", playlistId: 288, playlistName: "Playlist_Papaya", playlistTag: "Athena.Playlist.Papaya", eventFlag: null, builds: [build1250, build1410], seasons: [12, 13, 14], defaultOn: true,
+  { id: "partyRoyale", name: "Party Royale", playlistId: 288, playlistName: "Playlist_Papaya", playlistTag: "Athena.Playlist.Papaya", eventFlag: null, builds: [build1250, build1420], seasons: [12, 13, 14], defaultOn: true,
     limitedTime: false, rewardless: true, original: partyRoyale1250Window, playlistTeams: { maxTeamCount: 1, maxTeamSize: 48, maxSquadSize: 4 },
     teams: "1 Team × 48", description: "Welcome to the Party! Leave your weapons and mats behind and hang out with friends, play games, perfect your skydive and more (the asset's words): Party Royale's island, no eliminations (Playlist_Papaya, 12.50's)." },
   // 11.31's Winterfest 2019 modes (winterfest1131Day): each playlist is in 11.31's playlist dump with these ids and teams
@@ -2359,70 +2364,78 @@ export const ltms = [
   { id: "arsenalSummerSplash", name: "Arsenal (Summer Splash)", playlistId: 999, playlistName: "Playlist_Gungame_Reverse", eventFlag: null, builds: [build1340, build1340], seasons: [13],
     original: summerSplash1340Window("2020-08-05", "2020-08-07"), playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "16 Teams × 1", description: "Each elimination swaps your weapon for the next, weaker one; the first through every weapon wins: the Summer Splash of Update v13.40 (Playlist_Gungame_Reverse, 13.40's, 16 players). Its days are Core's guess." },
-  { id: "knockoutShuffleSquads", name: "Knockout: Shuffle (Squads)", playlistId: 24532, playlistName: "Playlist_Mira_Squads", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "knockoutShuffleSquads", name: "Knockout: Shuffle (Squads)", playlistId: 24532, playlistName: "Playlist_Mira_Squads", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira, 13.40's)." },
-  { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira_Duos, 13.40's)." },
-  { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares, 13.40's)." },
-  { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "knockoutAirRaidDuos", name: "Knockout: Air Raid (Duos)", playlistId: 24538, playlistName: "Playlist_Antares_Duos", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares_Duos, 13.40's)." },
-  { id: "tankBattleSeason13Solo", name: "Tank Battle (Seasons 13 and 14, Solo)", playlistId: 1014, playlistName: "Playlist_Tank_Solo", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "tankBattleSeason13Solo", name: "Tank Battle (Seasons 13 and 14, Solo)", playlistId: 1014, playlistName: "Playlist_Tank_Solo", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "100 Teams × 1", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Solo, 13.40's)." },
-  { id: "tankBattleSeason13Duos", name: "Tank Battle (Seasons 13 and 14, Duos)", playlistId: 1015, playlistName: "Playlist_Tank_Duos", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "tankBattleSeason13Duos", name: "Tank Battle (Seasons 13 and 14, Duos)", playlistId: 1015, playlistName: "Playlist_Tank_Duos", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Duos, 13.40's)." },
-  { id: "tankBattleSeason13Squads", name: "Tank Battle (Seasons 13 and 14, Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "tankBattleSeason13Squads", name: "Tank Battle (Seasons 13 and 14, Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "100 Teams × 4", description: "Less damage taken, shields stolen by damaging others, health from eliminations in place of healing items (Playlist_Tank_Squads, 13.40's)." },
-  { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "fishingFrenzySolo", name: "Fishing Frenzy (Solo)", playlistId: 10229, playlistName: "Playlist_Polaris_Solo", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 40, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "40 Teams × 1", description: "All loot must be fished, the best of it from fishing spots (Playlist_Polaris_Solo, 13.40's, 40 players)." },
-  { id: "ragsToRichesSolo", name: "Rags to Riches (Solo)", playlistId: 890, playlistName: "Playlist_Titanium_Solo", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "ragsToRichesSolo", name: "Rags to Riches (Solo)", playlistId: 890, playlistName: "Playlist_Titanium_Solo", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "100 Teams × 1", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Solo, 13.40's)." },
-  { id: "ragsToRichesDuos", name: "Rags to Riches (Duos)", playlistId: 891, playlistName: "Playlist_Titanium_Duos", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "ragsToRichesDuos", name: "Rags to Riches (Duos)", playlistId: 891, playlistName: "Playlist_Titanium_Duos", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "100 Teams × 2", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Duos, 13.40's)." },
-  { id: "ragsToRichesSquads", name: "Rags to Riches (Squads)", playlistId: 892, playlistName: "Playlist_Titanium_Squads", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "ragsToRichesSquads", name: "Rags to Riches (Squads)", playlistId: 892, playlistName: "Playlist_Titanium_Squads", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "100 Teams × 4", description: "Every weapon found is common; each elimination upgrades one of your weapons (Playlist_Titanium_Squads, 13.40's)." },
-  { id: "joyRideSolo", name: "Buckle Up! (Solo)", playlistId: 10312, playlistName: "Playlist_Nitrogen_Solo", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "joyRideSolo", name: "Buckle Up! (Solo)", playlistId: 10312, playlistName: "Playlist_Nitrogen_Solo", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 1, maxSquadSize: 1 },
     teams: "16 Teams × 1", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen_Solo, 13.40's)." },
-  { id: "joyRideDuos12", name: "Buckle Up! (Duos, 12 players)", playlistId: 10316, playlistName: "Playlist_Nitrogen12_Duos", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "joyRideDuos12", name: "Buckle Up! (Duos, 12 players)", playlistId: 10316, playlistName: "Playlist_Nitrogen12_Duos", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 6, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "6 Teams × 2", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen12_Duos, 13.40's)." },
-  { id: "joyRideDuos14", name: "Buckle Up! (Duos, 14 players)", playlistId: 10319, playlistName: "Playlist_Nitrogen14_Duos", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "joyRideDuos14", name: "Buckle Up! (Duos, 14 players)", playlistId: 10319, playlistName: "Playlist_Nitrogen14_Duos", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 7, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "7 Teams × 2", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen14_Duos, 13.40's)." },
-  { id: "joyRideTrios", name: "Buckle Up! (Trios)", playlistId: 10317, playlistName: "Playlist_Nitrogen12_Trios", eventFlag: null, builds: [build1340, build1410], seasons: [13, 14],
+  { id: "joyRideTrios", name: "Buckle Up! (Trios)", playlistId: 10317, playlistName: "Playlist_Nitrogen12_Trios", eventFlag: null, builds: [build1340, build1420], seasons: [13, 14],
     playlistTeams: { maxTeamCount: 4, maxTeamSize: 3, maxSquadSize: 3 },
     teams: "4 Teams × 3", description: "Deliver fares and collect stars in taxis, respawning; the first team to the target number of stars wins (Playlist_Nitrogen12_Trios, 13.40's)." },
   // 14.10's Marvel modes (GameFeatures/HighTower and LTM/HighTower_Cobalt). Marvel Knockout came with the update, in Duos and Trios (its patch
   // notes, 10 September 2020). 🟡 No source gives its last day: Core has it to Update v14.20 (24 September). The Squads playlist is in the paks only, for a
   // host to turn on, and so is Marvel Standoff: Epic's page of 16 October 2020 has a tile for it, but no source gives its days.
-  { id: "marvelKnockoutDuos", name: "Marvel Knockout (Duos)", playlistId: 1710, playlistName: "Playlist_Cobalt_HT_Duos", playlistTag: "Athena.Playlist.CobaltRespawn", eventFlag: null, builds: [build1410, build1410], seasons: [14], defaultOn: true,
+  { id: "marvelKnockoutDuos", name: "Marvel Knockout (Duos)", playlistId: 1710, playlistName: "Playlist_Cobalt_HT_Duos", playlistTag: "Athena.Playlist.CobaltRespawn", eventFlag: null, builds: [build1410, build1420], seasons: [14], defaultOn: true,
     original: marvelKnockoutWindow, playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Pick a Marvel hero or villain and their power, then rounds against another team, the most eliminations moving on (Playlist_Cobalt_HT_Duos, 14.10's)." },
-  { id: "marvelKnockoutTrios", name: "Marvel Knockout (Trios)", playlistId: 1709, playlistName: "Playlist_Cobalt_HT_Trios", playlistTag: "Athena.Playlist.CobaltRespawn", eventFlag: null, builds: [build1410, build1410], seasons: [14], defaultOn: true,
+  { id: "marvelKnockoutTrios", name: "Marvel Knockout (Trios)", playlistId: 1709, playlistName: "Playlist_Cobalt_HT_Trios", playlistTag: "Athena.Playlist.CobaltRespawn", eventFlag: null, builds: [build1410, build1420], seasons: [14], defaultOn: true,
     original: marvelKnockoutWindow, playlistTeams: { maxTeamCount: 16, maxTeamSize: 3, maxSquadSize: 3 },
     teams: "16 Teams × 3", description: "Pick a Marvel hero or villain and their power, then rounds against another team, the most eliminations moving on (Playlist_Cobalt_HT_Trios, 14.10's)." },
-  { id: "marvelKnockoutSquads", name: "Marvel Knockout (Squads)", playlistId: 1711, playlistName: "Playlist_Cobalt_HT_Squads", playlistTag: "Athena.Playlist.CobaltRespawn", eventFlag: null, builds: [build1410, build1410], seasons: [14],
+  { id: "marvelKnockoutSquads", name: "Marvel Knockout (Squads)", playlistId: 1711, playlistName: "Playlist_Cobalt_HT_Squads", playlistTag: "Athena.Playlist.CobaltRespawn", eventFlag: null, builds: [build1410, build1420], seasons: [14],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Marvel Knockout for squads, which Epic's patch notes don't name (Playlist_Cobalt_HT_Squads, 14.10's)." },
   // Its asset has Team Rumble's PlaylistId (sharesId): only its name tells them apart.
-  { id: "marvelStandoff", name: "Marvel Standoff", playlistId: 280, playlistName: "Playlist_Hightower", playlistTag: "Athena.Playlist.Hightower", sharesId: true, eventFlag: null, builds: [build1410, build1410], seasons: [14],
+  { id: "marvelStandoff", name: "Marvel Standoff", playlistId: 280, playlistName: "Playlist_Hightower", playlistTag: "Athena.Playlist.Hightower", sharesId: true, eventFlag: null, builds: [build1410, build1420], seasons: [14],
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "2 Teams × 16", description: "Two teams as Marvel heroes and villains, respawning (Playlist_Hightower, 14.10's)." },
-  { id: "marvelStandoff12", name: "Marvel Standoff (12 v 12)", playlistId: 281, playlistName: "Playlist_Hightower_12", playlistTag: "Athena.Playlist.Hightower", eventFlag: null, builds: [build1410, build1410], seasons: [14],
+  { id: "marvelStandoff12", name: "Marvel Standoff (12 v 12)", playlistId: 281, playlistName: "Playlist_Hightower_12", playlistTag: "Athena.Playlist.Hightower", eventFlag: null, builds: [build1410, build1420], seasons: [14],
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 12, maxSquadSize: 4 },
     teams: "2 Teams × 12", description: "Two teams as Marvel heroes and villains, respawning (Playlist_Hightower_12, 14.10's)." },
+  // 14.20's Marvel Takeover. The assets have two teams of up to MaxPlayers (16 and 24), so a full match is 8 v 8 and 12 v 12. 🟡 Epic's page of 16 October 2020
+  // names both; it gives only the 12 v 12 a text, so that one is on Epic's dates.
+  { id: "marvelTakeover12", name: "Marvel Takeover (12 v 12)", playlistId: 891, playlistName: "Playlist_HighTower_Hydro_12v12", playlistTag: "Athena.Playlist.HydrogenHightower", eventFlag: null, builds: [build1420, build1420], seasons: [14],
+    original: marvelTakeoverWindow, playlistTeams: { maxTeamCount: 2, maxTeamSize: 12, maxSquadSize: 4 },
+    teams: "2 Teams × 12", description: "Two teams with Marvel powers capture and hold reactors while the storm moves, respawning (Playlist_HighTower_Hydro_12v12, 14.20's)." },
+  { id: "marvelTakeover", name: "Marvel Takeover (8 v 8)", playlistId: 898, playlistName: "Playlist_HighTower_Hydro", playlistTag: "Athena.Playlist.HydrogenHightower", eventFlag: null, builds: [build1420, build1420], seasons: [14],
+    playlistTeams: { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 },
+    teams: "2 Teams × 8", description: "Two teams with Marvel powers capture and hold reactors while the storm moves, respawning (Playlist_HighTower_Hydro, 14.20's)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

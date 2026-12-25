@@ -137,8 +137,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "tankBattleSeason13Solo", "tankBattleSeason13Duos", "tankBattleSeason13Squads", "fishingFrenzySolo",
   "ragsToRichesSolo", "ragsToRichesDuos", "ragsToRichesSquads",
   "joyRideSolo", "joyRideDuos12", "joyRideDuos14", "joyRideTrios",
-  // 14.10's (CL-14312695) Marvel modes.
-  "marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12",
+  // 14.10's (CL-14312695) and 14.20's (CL-14384759) Marvel modes.
+  "marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12", "marvelTakeover12", "marvelTakeover",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
   "stormKing", "theCombineHalloween",
   // 10.20's (CL-8456527) to 11.11's guided tutorial, off by default (PongooDev/CoreV2#912).
@@ -390,7 +390,7 @@ const defaults = {
   creativeEarlyAccess: true,
   // 13.40's car radio (services/content/radiostations.js): Radio Yonder and Power Play play Epic's older streams.
   radioOlderStreams: true,
-  // What Party Royale's screens show on 12.50 to 14.10 (services/content/partyroyale.js): their own programmes.
+  // What Party Royale's screens show on 12.50 to 14.20 (services/content/partyroyale.js): their own programmes.
   partyRoyaleShows: defaultPartyRoyaleShows,
   // The server regions (Core-Backend #142, matchmaking/regions.js servedRegions): a server whose region (its -McpRegion)
   // is one of these takes the players of all of them, each match still in its own region. [] (or one region): every

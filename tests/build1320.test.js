@@ -254,7 +254,7 @@ const amountOf = (session, templateId, profileId = "profile0") => Object.values(
 test("Yarrr's Return: its flag from 13.20 on, the first quest at login, its landmark on the tropical island, Director Riggs on the tenth", () => withSeason13(() => {
   assert.ok(activeEventFlags(v1320).includes(yarrrsReturnFlag));
   assert.ok(!activeEventFlags(v1300).includes(yarrrsReturnFlag));
-  assert.deepEqual(eventCard("yarrrsReturn").ranges, [[13777676, 14312695]]);
+  assert.deepEqual(eventCard("yarrrsReturn").ranges, [[13777676, 14384759]]);
   inBuild(v1320, () => {
     assert.ok(eventQuests().includes("s13_landmark_quest_a1"));
     assert.equal([...eventQuestLine(yarrrsReturnFlag)].length, 11);

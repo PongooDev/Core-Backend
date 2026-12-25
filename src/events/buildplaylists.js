@@ -378,3 +378,5 @@ buildPlaylists[14211474] = { ...buildPlaylists[14113327],
   Playlist_Wax_Duos: [1003, 72, 2, 2], Playlist_Wax_Squads: [1004, 72, 4, 4], Playlist_Race: [1024, 20, 2, 2] };
 // 14.10 (CL-14312695): 14.00's with the same ids and sizes but Playlist_Goose_Duos, gone (both builds' Playlist_* assets compared). Its new ones are in ltms.js.
 buildPlaylists[14312695] = Object.fromEntries(Object.entries(buildPlaylists[14211474]).filter(([name]) => name !== "Playlist_Goose_Duos"));
+// 14.20 (CL-14384759): 14.10's, and Playlist_Goose_Duos again.
+buildPlaylists[14384759] = { ...buildPlaylists[14312695], Playlist_Goose_Duos: buildPlaylists[14211474].Playlist_Goose_Duos };

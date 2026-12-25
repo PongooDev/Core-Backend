@@ -12,11 +12,11 @@ export { portalDirectPlaylist };
 // own IslandCode_Knob, which the server's portal asks the links service for as it begins play). The client then sends
 // UFortMatchmakingV2::StartMatchmakingByLinkCode's ticket (0x21B9200): playlist NoPlaylist, player.option.creative.
 // islandCode=<code> and player.option.fillTeam=true, and Epic's matchmaking service played the link's playlist.
-// 13.40, 14.00 and 14.10 have the same variables and codes.
+// 13.40 and 14.00 to 14.20 have the same variables and codes.
 // 🟡 Epic's links behind the two codes aren't known (no 12.50 links answer survives). 1003, every party of up to four, is
 // the mode that fits the party (Core-Backend #584): Solo, Duos, Trios or Squads, with fill. 1004, the bigger parties (Party
 // Royale took parties of up to 16), is Team Rumble, the one default playlist of 12.50's lobby (FrontEndPlaylistData: Solo,
-// Duos, Squads, Team Rumble) with room for them: teams of 20, on 14.10 of 16.
+// Duos, Squads, Team Rumble) with room for them: teams of 20, from 14.10 on of 16.
 const partyCode = "9876-5432-1003";
 const bigTeam = { playlist: "Playlist_Respawn_24", title: "Team Rumble" };
 // Smallest first. mode: a default playlist's switch (ltms.js ltmModes); the others are LTMs, by their PlaylistName.
