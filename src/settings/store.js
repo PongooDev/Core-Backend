@@ -167,6 +167,9 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "theDevice",
   // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms.map(({ id }) => id)];
+// Rally Royale's two came with events/ltms.js's defaultOn but without this list's, so files saved at revision 1 hold them
+// off without anyone's choice: turned on once at revision 2. An admin's own off from then looks the same in the file.
+const rallyRoyaleDefaults = ["rallyRoyaleSolo", "rallyRoyaleDuos"];
 // The ones on by default (events/ltms.js defaultOn, Core-Backend #314): Season 5's 50v50 and 5.10's to 5.30's Playground,
 // which those builds' shipped lobbies offer. A settings file from before them (matchmakingModesRevision under 1) kept them
 // off only because that was the default, so they are turned on once.
@@ -216,9 +219,11 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "operationInfiltration",
   // 14.10's Marvel Knockout, the update's mode.
   "marvelKnockoutDuos", "marvelKnockoutTrios",
+  // 14.30's Rally Royale, the update's mode, in the sizes Epic listed.
+  ...rallyRoyaleDefaults,
   // The Arena's tiles (Core-Backend #423, #462, #479): shown until an admin hides one.
   "arenaSolo", "arenaDuos", "arenaTrios", "arenaSquads"];
-export const matchmakingModesRevision = 1;
+export const matchmakingModesRevision = 2;
 // The End's black hole is off by default (Core-Backend #568: players stuck in its lobby didn't know where to turn it off).
 // A settings file from before that (theEndBlackHoleRevision under 1) had it on only because that was the default, so it is
 // turned off once; an admin who turns it on again afterwards keeps it. Off also gives the players already in it their
@@ -1095,7 +1100,9 @@ export function createSettingsStore(dataDir) {
       settings.completeBrokenChallenges = loaded.completeBrokenChallenges === true;
       if (loaded.matchmakingModes && typeof loaded.matchmakingModes === "object") {
         settings.matchmakingModes = sanitizeMatchmakingModes(loaded.matchmakingModes, defaults.matchmakingModes);
-        if (!(Number(loaded.matchmakingModesRevision) >= 1)) for (const id of defaultOnPlaylistLtms) settings.matchmakingModes[id] = true;
+        const revision = Number(loaded.matchmakingModesRevision) || 0;
+        if (revision < 1) for (const id of defaultOnPlaylistLtms) settings.matchmakingModes[id] = true;
+        if (revision < 2) for (const id of rallyRoyaleDefaults) settings.matchmakingModes[id] = true;
       }
       settings.matchmakingModesRevision = matchmakingModesRevision;
       settings.arenaDivisionHype = arenaDivisionHypeValue(loaded.arenaDivisionHype);

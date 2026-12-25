@@ -26,6 +26,7 @@ import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { season14EventItems } from "../src/store/eventstore.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { createSettingsStore } from "../src/settings/store.js";
 import { rulesets, tournamentPlaylists } from "../src/tournaments/store.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
@@ -133,5 +134,23 @@ test("Week 8 is given on 14.30, with the graffiti's secret quest and none of the
   } finally {
     configureChallenges(undefined);
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+test("14.30: Rally Royale's Solo and Duos are on by default, once also for a settings file that saved them off", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-backend-1430-modes-"));
+  const file = path.join(dataDir, "settings.json");
+  const modesOf = (saved) => {
+    fs.writeFileSync(file, JSON.stringify(saved));
+    const { matchmakingModes } = createSettingsStore(dataDir).get();
+    return ["rallyRoyaleSolo", "rallyRoyaleDuos", "rallyRoyaleSquads", "marvelKnockoutDuos"].map((id) => matchmakingModes[id]);
+  };
+  const off = { rallyRoyaleSolo: false, rallyRoyaleDuos: false, rallyRoyaleSquads: false, marvelKnockoutDuos: false };
+  try {
+    assert.deepEqual(modesOf({}), [true, true, false, true]);
+    assert.deepEqual(modesOf({ matchmakingModesRevision: 1, matchmakingModes: off }), [true, true, false, false], "only these two");
+    assert.deepEqual(modesOf({ matchmakingModesRevision: 2, matchmakingModes: off }), [false, false, false, false], "an admin's off stays");
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
   }
 });

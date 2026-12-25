@@ -4,6 +4,7 @@ import { athenaPlaylistOfQueue, eventQueueOfPlaylist, hasLtm, inOriginalWindow, 
   configureLtms, ltmPlaylistOverrides, ltmQuests, ltms, ltmSchedule } from "../src/events/ltms.js";
 import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { configureEvents } from "../src/events/events.js";
+import { defaultMatchmakingModes } from "../src/settings/store.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Core-Backend #190: the limited-time modes and their original dates (events/ltms.js).
@@ -531,4 +532,10 @@ test("an LTM is offered on every build once switched on, after the build's own; 
   } finally {
     configureLtms(undefined);
   }
+});
+
+// The settings store saves every switch, so a defaultOn mode missing from its list (settings/store.js defaultOnPlaylistLtms) is off.
+test("every mode on by default in events/ltms.js is on by default in the settings", () => {
+  const off = ltms.filter(({ id, defaultOn, alwaysOn }) => defaultOn && !alwaysOn && defaultMatchmakingModes[id] !== true);
+  assert.deepEqual(off.map(({ id }) => id), []);
 });
