@@ -17,6 +17,7 @@ export const partyRoyaleScreens = [
 ];
 const firstBuild = 13137020; // 12.50
 const lastBuild = 14384759; // 14.20
+const firstSyncedBuild = 14312695; // 14.10
 export const hasPartyRoyaleScreens = (changelist) => Number(changelist) >= firstBuild && Number(changelist) <= lastBuild;
 
 export const defaultPartyRoyaleShows = Object.fromEntries(partyRoyaleScreens.map(({ id }) => [id, { show: id, video: "" }]));
@@ -93,10 +94,10 @@ export function partyRoyaleShow(vuid, changelists, settings = {}, dataDir = null
   if (!chosen || chosen.show === screen.id) return null;
   if (chosen.show !== "video") return { programme: partyRoyaleScreens.find(({ id }) => id === chosen.show)?.programme ?? vuid };
   const file = isAddress(chosen.video) ? null : chosen.video;
-  // 14.10's server says since when a screen has been playing (CoreV2's CorePapayaMeshRoot.cpp), and with partysync the player
+  // From 14.10 the server says since when a screen has been playing (CoreV2's CorePapayaMeshRoot.cpp), and with partysync the player
   // starts there, the remainder of duration (SeekAndStart 0x2B2D110): everyone sees the same moment. An address's length
   // isn't known here, and the earlier builds' servers give a new time every half minute, so there it starts from its beginning.
-  const seconds = file && builds.every((changelist) => Number(changelist) === lastBuild) ? checkPartyRoyaleVideo(dataDir, file).seconds : null;
+  const seconds = file && builds.every((changelist) => Number(changelist) >= firstSyncedBuild) ? checkPartyRoyaleVideo(dataDir, file).seconds : null;
   return { blurl: { partysync: Boolean(seconds), ...(seconds ? { duration: seconds } : {}),
     playlists: [{ type: "master", language: "en", url: file ? `http://${hostname}/${videoPath}/${fileKey(file)}` : chosen.video }] } };
 }
