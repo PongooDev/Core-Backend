@@ -100,6 +100,23 @@ export function perBuild(make) {
   };
 }
 
+// value with every part that is the same in known, a neighbouring build's data, replaced by known's own object, so the two keep
+// one copy: a build's data is mostly the one's before it. The same means the same keys in the same order, as an answer's text
+// follows them. value is changed in place, so it must be freshly read; what comes out is shared, so nothing may write to it.
+export function shareWith(known, value) {
+  if (known === value || !value || !known || typeof value !== "object" || typeof known !== "object"
+    || Array.isArray(value) !== Array.isArray(known)) return value;
+  const keys = Object.keys(value);
+  const knownKeys = Object.keys(known);
+  let same = keys.length === knownKeys.length;
+  for (let at = 0; at < keys.length; at += 1) {
+    const key = keys[at];
+    if (Object.hasOwn(known, key)) value[key] = shareWith(known[key], value[key]);
+    same &&= key === knownKeys[at] && value[key] === known[key];
+  }
+  return same ? known : value;
+}
+
 // Game data keys keep the pak's casing; the client compares ids case-insensitively.
 export function caseInsensitive(record) {
   return new Map(Object.entries(record).map(([key, value]) => [key.toLowerCase(), { id: key, ...value }]));

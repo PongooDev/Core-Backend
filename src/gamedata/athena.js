@@ -1,5 +1,5 @@
 import { inBuild } from "../builds/context.js";
-import { activeBuild, dataBuilds, perBuild } from "./read.js";
+import { activeBuild, dataBuilds, perBuild, shareWith } from "./read.js";
 
 // The item events of objectives that count an item the athena profile holds (EFortQuestObjectiveItemEvent HasItem; 7.00,
 // CL-4629139, adds HasAccumulatedItem = 16 after it, and its data names that for the quests that were HasItem on 6.31).
@@ -11,9 +11,12 @@ export const heldItemEvents = ["HasItem", "HasAccumulatedItem"];
 // than 1.8's overlay: CoreV2's own match reports (battleroyale/recordresults, User-Agent "Core V2") name no build, so
 // they are read with Cert's data, and they need the season levels and challenges. A later build whose data differs
 // overlays it as usual.
+// Every build's is kept (prepareAthenaData), so each shares what it has in common with the one read before it (read.js shareWith).
+let readBefore;
 const data = perBuild((read) => {
+  readBefore = shareWith(readBefore, read("athena", {}));
   const { cosmetics = {}, displayAssets = {}, quests = {}, levels = [], objectiveStats = {}, season, loot = {}, challengeSchedules = {},
-    challengeBundles = {}, variantTokens = {}, creativeInventory, rewardGraphs = {}, playerPerks = {} } = read("athena", {});
+    challengeBundles = {}, variantTokens = {}, creativeInventory, rewardGraphs = {}, playerPerks = {} } = readBefore;
   return {
     cosmetics,
     season,
