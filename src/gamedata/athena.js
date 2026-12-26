@@ -5,6 +5,16 @@ import { activeBuild, dataBuilds, perBuild, shareWith } from "./read.js";
 // CL-4629139, adds HasAccumulatedItem = 16 after it, and its data names that for the quests that were HasItem on 6.31).
 export const heldItemEvents = ["HasItem", "HasAccumulatedItem"];
 
+// The items such an objective counts together, lowercase; none for any other objective. Season 14's outfit styles name theirs in
+// a stat row instead of the objective, several in one TemplateId (14.00 to 14.60: Quest_Style_Honeydew_Q02, "Complete Challenges
+// from Week 1 or 2", 10 of Token:AthenaBattlePass_S14_W01,Token:AthenaBattlePass_S14_W02; Quest_Style_WasabiC_Q02 60 of Week 1's, from 14.30 of all ten weeks').
+const heldItemsIn = (objectiveStats, { itemEvent, item, stat }) => {
+  if (item) return heldItemEvents.includes(itemEvent) ? [item.toLowerCase()] : [];
+  const row = stat && objectiveStats[String(stat).toLowerCase()];
+  return heldItemEvents.includes(row?.type) ? (row.templateId ?? "").toLowerCase().split(",").map((id) => id.trim()).filter(Boolean) : [];
+};
+export const heldItemsOf = (objective) => heldItemsIn(data().objectiveStats, objective);
+
 // Battle Royale's game data (gamedata/athena.json, tools/extractor): its cosmetics, the item shop's display assets, its
 // quests, season levels and the objective stat rows its quests count. 1.8 (CL-3724489) is the first build with an athena
 // profile and the base file holds its data (the extractor makes it empty from Cert; no earlier build asks for it) rather
@@ -32,8 +42,7 @@ const data = perBuild((read) => {
     battlePassDailies: Object.keys(quests).filter((id) => quests[id].type === "AthenaBattlePassQuest"),
     creativePlaytime: Object.keys(quests).filter((id) => /^quest_br_creative_playtimetracker_[0-9]+$/.test(id)),
     // The items an objective counts as held (ItemEvent HasItem, and from 7.00 HasAccumulatedItem), lowercase.
-    heldCountedItems: new Set(Object.values(quests).flatMap((quest) => quest.objectives ?? [])
-      .filter((objective) => heldItemEvents.includes(objective.itemEvent) && objective.item).map((objective) => objective.item.toLowerCase())),
+    heldCountedItems: new Set(Object.values(quests).flatMap((quest) => quest?.objectives ?? []).flatMap((objective) => heldItemsIn(objectiveStats, objective))),
     // Every item an objective names, whatever its event (Acquire too): 12.00's Quest_AB_Skulldude_Grant counts 18 Acquire of
     // Token:AthenaBattlePass_SkulldudeBundle_Token, which the weekly mission bundles' completion steps give.
     objectiveItems: new Set(Object.values(quests).flatMap((quest) => quest.objectives ?? []).filter((objective) => objective.item)

@@ -37,7 +37,7 @@ import { grantMakeGoodCosmetics } from "../events/makegood2018.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaCreativePlaytimeIds, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
-  getAthenaQuest, heldItemEvents, isHeldCountedItem, isSeasonDaily, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
+  getAthenaQuest, heldItemsOf, isHeldCountedItem, isSeasonDaily, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getQuest, objectivesNeeded } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
@@ -1821,17 +1821,22 @@ function heldQuantities(profile) {
 // 10). 🟡 Those tokens are never spent, so what athena holds is what was accumulated.
 // A cosmetic's Acquire is counted the same, not as it comes in: Season 14's Quest_Style_WasabiB_Q01, Wolverine's classic style, counts
 // CID_841, which his sixth challenge's bundle gives (from 14.20, CL-14354056) and an account may have had before. Not a copy that is only lent.
-const countsHeldItem = ({ itemEvent, item }, profile) => Boolean(item) && (heldItemEvents.includes(itemEvent)
-  || (itemEvent === "Acquire" && typeOf(item).startsWith("athena") && !isLentCosmetic(profile, item)));
+const countedHeldItems = (objective, profile) => {
+  const { itemEvent, item } = objective;
+  if (item && itemEvent === "Acquire" && typeOf(item).startsWith("athena") && !isLentCosmetic(profile, item)) return [item.toLowerCase()];
+  return heldItemsOf(objective);
+};
 function settleHeldItemObjectives(session) {
   const tracker = session.profile("athena");
   // Counted once for all the objectives (a full locker holds thousands of items), and again once one of them moved: a
   // challenge done gives items of its own.
   let held = null;
   for (const { itemId, quest } of activeQuests(tracker)) {
-    for (const objective of quest.objectives.filter((candidate) => countsHeldItem(candidate, tracker.profile))) {
+    for (const objective of quest.objectives) {
+      const items = countedHeldItems(objective, tracker.profile);
+      if (!items.length) continue;
       held ??= heldQuantities(tracker.profile);
-      const count = Math.min(held.get(objective.item.toLowerCase()) ?? 0, objective.count) - (tracker.profile.items[itemId]?.attributes[`completion_${objective.name}`] ?? 0);
+      const count = Math.min(items.reduce((sum, id) => sum + (held.get(id) ?? 0), 0), objective.count) - (tracker.profile.items[itemId]?.attributes[`completion_${objective.name}`] ?? 0);
       if (count > 0 && tracker.profile.items[itemId]?.attributes.quest_state === "Active") {
         addProgress(session, itemId, objective, count);
         held = null;

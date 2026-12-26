@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { currentBuild, inBuild, isOnTheServer } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaSeasonOf, getAthenaQuest, heldItemEvents, isHeldCountedItem, isObjectiveItem, isRewardGraphKey,
+import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaSeason, athenaSeasonOf, getAthenaQuest, heldItemsOf, isHeldCountedItem, isObjectiveItem, isRewardGraphKey,
   seasonDailyIds, seasonLevels } from "../gamedata/athena.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
@@ -480,9 +480,10 @@ function settleCarriedTokens(session) {
     if (typeOfTemplate(item.templateId) !== "quest" || item.attributes?.quest_state !== "Active" || (of !== null && of !== season)) continue;
     // A request that names no build (CoreV2's match report) reads the quests in the profile's season's data.
     for (const objective of inProfileSeason(profile, () => getAthenaQuest(idOfTemplate(item.templateId)))?.objectives ?? []) {
-      if (!heldItemEvents.includes(objective.itemEvent) || !objective.item || !carried.some(({ templateId }) => templateId === objective.item.toLowerCase())) continue;
+      const items = heldItemsOf(objective);
+      if (!carried.some(({ templateId }) => items.includes(templateId))) continue;
       const key = `completion_${objective.name}`;
-      const count = Math.min(heldTokenCount(profile, objective.item.toLowerCase()), objective.count);
+      const count = Math.min(items.reduce((sum, id) => sum + heldTokenCount(profile, id), 0), objective.count);
       if ((item.attributes[key] ?? 0) > count) tracker.setItemAttribute(itemId, key, count);
     }
   }

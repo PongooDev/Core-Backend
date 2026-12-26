@@ -240,6 +240,23 @@ test("Wolverine's classic style counts the outfit his sixth challenge gives, or 
   assert.equal(quest("quest_style_wasabib_q01").quest_state, "Claimed");
 }));
 
+test("a style challenge counts the finished challenges of both its weeks, those done before it was counted too", () => withPlayer("weeks1420", (session, profile) => {
+  configureChallenges(() => ({ challengesAllUnlocked: true }));
+  buyBattlePass(session, seasonRewardFunctions());
+  athenaQuestLogin(session);
+  const quest = (id) => Object.values(profile.items).find(({ templateId }) => templateId.toLowerCase() === `quest:${id}`)?.attributes;
+  const finish = (id) => advanceAthenaObjectives(session, getAthenaQuest(id).objectives.map(({ stat, count }) => ({ statName: stat, count })));
+  const done = () => quest("quest_style_honeydew_q02").completion_quest_style_honeydew_q02_obj01 ?? 0;
+  assert.equal(done(), 0);
+  for (const id of ["quest_s14_w1_q01", "quest_s14_w1_q02", "quest_s14_w2_q01"]) finish(id);
+  assert.equal(done(), 3);
+  assert.equal(quest("quest_style_wasabic_q02").completion_quest_style_wasabic_q02_obj01, 2); // 14.20's own row names Week 1 alone; 14.30 lists all ten.
+  assert.equal(quest("quest_style_squash_q02").completion_quest_style_squash_q02_obj01 ?? 0, 0);
+  quest("quest_style_honeydew_q02").completion_quest_style_honeydew_q02_obj01 = 0; // Done before the fix.
+  athenaQuestLogin(session);
+  assert.equal(done(), 3);
+}));
+
 test("a lent copy of Wolverine leaves his classic style's quest open until his sixth challenge gives him", () => withPlayer("lent1420", (session, profile) => {
   configureChallenges(() => ({ challengesAllUnlocked: true }));
   buyBattlePass(session, seasonRewardFunctions());
