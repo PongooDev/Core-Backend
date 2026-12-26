@@ -10363,6 +10363,8 @@ Each starts active; quests the account already has are left as they are.`, {
       ], buildRows);
 
       const cfg = data.eventsConfig || {};
+      // An ISO time as a datetime-local field's value, in the browser's own time zone, as new Date(value) reads it back.
+      const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
 
       const form = {
         mode: cfg.mode || "auto",
@@ -10375,7 +10377,7 @@ Each starts active; quests the account already has are left as they are.`, {
         autoConvertCandy: cfg.autoConvertCandy !== false,
         rotationHour: Number(cfg.rotationHour ?? 0),
         weeklyDurationDays: Number(cfg.weeklyDurationDays ?? 7),
-        customSeasonEnd: cfg.customSeasonEnd ? cfg.customSeasonEnd.slice(0, 16) : "",
+        customSeasonEnd: toLocalInput(cfg.customSeasonEnd),
         seasonStarts: Object.fromEntries(SEASONS.map(({ id }) => [id, cfg.seasonStarts?.[id] || ""])),
         calendarCacheMinutes: Number(cfg.calendarCacheMinutes ?? 60),
         contentUpdates: { mode: cfg.contentUpdates?.mode || "season", overrides: { ...(cfg.contentUpdates?.overrides ?? {}) } },
@@ -10507,7 +10509,6 @@ Each starts active; quests the account already has are left as they are.`, {
       const rocket = data.rocketLaunch || { phase: "unscheduled", countdownHours: 48 };
       const rocketPhases = { unscheduled: "Not scheduled: the rocket waits in its lair", off: "Scheduled, but the seasonal events are off",
         scheduled: "Scheduled", countdown: "Counting down", launching: "Launching now", rift: "Launched: the rift is growing", over: "Launched" };
-      const toLocalInput = (iso) => { if (!iso) return ""; const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
       const rocketAt = el("input", { class: "field", type: "datetime-local", "aria-label": "Rocket launch time", value: toLocalInput(rocket.at) });
       const rocketHours = el("input", { class: "field", type: "number", min: "0", max: "168", step: "1", style: "width:90px;", "aria-label": "Countdown hours", value: String(rocket.countdownHours ?? 48) });
       const rocketAction = async (payload, message) => {

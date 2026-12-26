@@ -1232,6 +1232,19 @@ export function createSettingsStore(dataDir) {
     }
   }
 
+  // The Events page and the Item Shop page both have the rotation hour and the weekly length; the shop, the calendar and the season
+  // clock read the shop's (store/itemshop.js). The two are kept the same, whichever page changes them.
+  const defaultShop = () => ({ mode: "fnbr", rotationHour: defaults.events.rotationHour, weeklyDurationDays: defaults.events.weeklyDurationDays });
+  const shopTimesOf = ({ rotationHour, weeklyDurationDays }) => ({ rotationHour, weeklyDurationDays });
+  const eventsFollowShop = () => {
+    settings.events = { ...settings.events, ...shopTimesOf(settings.itemShop ?? defaultShop()) };
+  };
+  const shopFollowsEvents = () => {
+    settings.itemShop = { ...(settings.itemShop ?? defaultShop()), ...shopTimesOf(settings.events) };
+  };
+  if (settings.itemShop) eventsFollowShop();
+  else if (settings.events.rotationHour !== defaults.events.rotationHour || settings.events.weeklyDurationDays !== defaults.events.weeklyDurationDays) shopFollowsEvents();
+
   function save() {
     if (file) writeJson(file, settings);
   }
@@ -1288,10 +1301,7 @@ export function createSettingsStore(dataDir) {
       if (partial.events && typeof partial.events === "object") {
         settings.events = sanitizeEvents(partial.events, settings.events ?? defaults.events);
         settings.seasonalEvents = settings.events.mode !== "off";
-        if (settings.itemShop) {
-          if (settings.events.rotationHour !== undefined) settings.itemShop.rotationHour = settings.events.rotationHour;
-          if (settings.events.weeklyDurationDays !== undefined) settings.itemShop.weeklyDurationDays = settings.events.weeklyDurationDays;
-        }
+        if (partial.events.rotationHour !== undefined || partial.events.weeklyDurationDays !== undefined) shopFollowsEvents();
       }
       if (typeof partial.seasonalEvents === "boolean") {
         settings.seasonalEvents = partial.seasonalEvents;
@@ -1490,8 +1500,10 @@ export function createSettingsStore(dataDir) {
             rerolledAt: partial.itemShop.random.rerolledAt ? String(partial.itemShop.random.rerolledAt) : new Date().toISOString()
           } : undefined) : currentShop.random
         };
+        eventsFollowShop();
       } else if (partial.itemShop === null) {
         delete settings.itemShop;
+        eventsFollowShop();
       }
       save();
       return this.get();
