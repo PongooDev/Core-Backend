@@ -27,8 +27,8 @@ const marvelLandmarkNames = [
 // All game modes on two tiles had the name (Core-Backend #591). Its key is its own: none of 14.20's (CL-14354056) other 470 playlists
 // has it, Creative's is F98FE95A467ADC16FD7C86819BEDA448. The names are the game's own for "Playground" (14.20's locres, keys
 // 73BE8B5C4A20CDB9A11D73B7DB27C946 and F3A2EC7F41F35E89CAA377BEFD4357E8), by its own language codes. The client registers the lines at
-// start and at each reload of the config (UFortTextHotfixConfig, 14.20 0xFFFF80092D874C60 and 0xFFFF80092D8753B0); 7.40's to 14.40's
-// have the class. 🟡 The builds: 11.31 to 14.40, from Update v11.31's "We've incorporated Playground under Creative"; read in 14.20 alone.
+// start and at each reload of the config (UFortTextHotfixConfig, 14.20 0xFFFF80092D874C60 and 0xFFFF80092D8753B0); 7.40's to 14.50's
+// have the class. 🟡 The builds: 11.31 to 14.50, from Update v11.31's "We've incorporated Playground under Creative"; read in 14.20 alone.
 // Where a build's own text isn't "Creative" the line isn't taken (NativeString).
 const playgroundNameFrom = 10800459;
 const playgroundName = { key: "C8B4A3D94BCDD2A9F12C3BAC30759357", native: "Creative", text: {
@@ -61,7 +61,7 @@ const textsOf = (build) => [...(texts[Number(build)] ?? []), ...(Number(build) >
 // A build the host doesn't allow (Core-Backend #164, builds/allowed.js): its login's failure text says so, as the client has one text for
 // every refusal it has no error code for (FailedLoginMsg), and Core Launcher's -SkipPatchCheck makes it pass over the version check's
 // HARD_UPDATE (14.20 0xBCEDC0). The client applies this file before it logs in (logs of 11.00 and of 12.41 to 14.20). The key and its text are
-// the same in the exes of 7.40, 8.51, 9.41, 10.40, 11.21, 11.31 and 12.00 to 14.40; 6.00 and earlier have no UFortTextHotfixConfig, and
+// the same in the exes of 7.40, 8.51, 9.41, 10.40, 11.21, 11.31 and 12.00 to 14.50; 6.00 and earlier have no UFortTextHotfixConfig, and
 // 7.00 to 7.30 weren't looked at. 🟡 English in every language; not seen in a running client.
 const loginRefusalFrom = 5046157; // 7.40
 const loginRefusal = (build, text) => (text && Number(build) >= loginRefusalFrom

@@ -414,7 +414,7 @@ const defaults = {
   creativeEarlyAccess: true,
   // 13.40's car radio (services/content/radiostations.js): Radio Yonder and Power Play play Epic's older streams.
   radioOlderStreams: true,
-  // What Party Royale's screens show on 12.50 to 14.40 (services/content/partyroyale.js): their own programmes.
+  // What Party Royale's screens show on 12.50 to 14.50 (services/content/partyroyale.js): their own programmes.
   partyRoyaleShows: defaultPartyRoyaleShows,
   // The host's own videos for Creative's TV: [{ id, video }] (services/content/creativevideos.js).
   creativeVideos: [],

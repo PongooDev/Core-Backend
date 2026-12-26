@@ -1029,7 +1029,12 @@ export const bundledBackBlings = {
   "AthenaCharacter:cid_902_athena_commando_m_pumpkinpunk": "AthenaBackpack:bid_631_pumpkinpunkmale",
   "AthenaCharacter:cid_903_athena_commando_f_frankie": "AthenaBackpack:bid_633_frankiefemale",
   "AthenaCharacter:cid_904_athena_commando_m_jekyll": "AthenaBackpack:bid_641_jekyll",
-  "AthenaCharacter:cid_919_athena_commando_f_babayaga": "AthenaBackpack:bid_639_babayaga"
+  "AthenaCharacter:cid_919_athena_commando_f_babayaga": "AthenaBackpack:bid_639_babayaga",
+  // 14.50's (CL-14643651), by their sets: Ghost Rider's Infernal Chain, Lachlan's PWR Pack, Black Widow's (Snow Suit) Widow's Light. The Sleepy Army's three
+  // were sold on their own, the eight first defaults have none.
+  "AthenaCharacter:cid_924_athena_commando_m_embers": "AthenaBackpack:bid_642_embers",
+  "AthenaCharacter:cid_891_athena_commando_m_lunchbox": "AthenaBackpack:bid_629_lunchbox",
+  "AthenaCharacter:cid_925_athena_commando_f_tapdance": "AthenaBackpack:bid_643_tapdance"
 };
 
 // The back bling the list pages (28 January 2020 on) name right after an outfit ({backBling} in itemshop-season11/12.json,

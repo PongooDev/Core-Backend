@@ -220,7 +220,7 @@ const bundleKey = (name) => String(name).trim().toLowerCase().replace(/ bundle$/
 const epicBundleNamed = ([name, type]) => (type === "Item Shop Bundle" ? Object.entries(epicBundles).find(([, { title }]) => bundleKey(title) === bundleKey(name)) : undefined);
 
 export function makeSeason(raw, build) {
-  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers, outfitsWith = {}, pricesLast } = seasons[raw.season];
+  const { updates = {}, entries = {}, epicBundles: sellsBundles, specialOffers, outfitsWith = {}, pricesLast, sets: ownSets = {} } = seasons[raw.season];
   // Newest first: the build's own names, then the earlier ones' back through the season before. Only the season's builds'
   // cosmetics can be sold.
   const own = {};
@@ -253,7 +253,7 @@ export function makeSeason(raw, build) {
   }
   // A cosmetic's set (the Cosmetics.Set.* tag the extractor writes as set), from the newest data that has one: a later
   // build's tag names the same set (12.10's FalseEvolution is Tek's, Terra's and their gear's).
-  const setOf = {};
+  const setOf = { ...ownSets };
   for (const changelist of [...dataBuilds].reverse()) {
     for (const [id, cosmetic] of Object.entries(athenaOf(changelist).cosmetics ?? {})) if (cosmetic?.set) setOf[id] ??= cosmetic.set;
   }

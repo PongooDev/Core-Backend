@@ -26,6 +26,8 @@ import { createVivoxKeys, tokenPattern } from "./tokens.js";
 // Everything the emulator sees and says is logged under [Vivox], and kept in <data>/logs/vivox.log.
 
 export const vivoxIniBuild = 4225813;
+// 14.50 (CL-14643651) makes only GVoice and EOS voice chat: its exe has no Vivox implementation (14.40's has), so it gets no Vivox settings and routes.
+const noVivoxBuild = 14643651;
 // 8.20 (CL-5625478) to 8.51 replaced FVivox with UE 4.23's VivoxVoiceChat and VoiceChatManager plugins (8.30 CL-5793395):
 // - FVivoxVoiceChat::Initialize (8.30 0xBCDCE0) reads [VoiceChat.Vivox] ServerUrl, Domain, Issuer and Namespace from the
 //   ENGINE ini once, right after the start-up hotfix is applied ("[VoiceChat.Vivox] ServerUrl, Domain, or Issuer is not
@@ -73,7 +75,7 @@ export function createVivoxService({ dataDir, network, settings, config = {}, ac
     raw: (title, text) => say(`${title}\n${String(text).replace(/\r/g, "").replace(/\n+$/, "").split("\n").map((line) => `    ${line}`).join("\n")}`),
     enabled: () => settings?.get?.()?.vivoxVoice !== false,
     // Whether a build's client is pointed at the emulator: 5.10 and later, while the switch is on.
-    servesBuild: (build) => service.enabled() && Number(build) >= vivoxIniBuild,
+    servesBuild: (build) => service.enabled() && Number(build) >= vivoxIniBuild && Number(build) < noVivoxBuild,
     sipPort: () => sip?.port ?? null,
     // config.vivoxSipProxy: the prelogin's DefaultSIPProxy, "{host}:{port}" as OpenSimulator's FreeSwitchVoiceModule
     // gives Second Life's Vivox client; "sip:{host}:{port}" if the SDK wants a URI there.

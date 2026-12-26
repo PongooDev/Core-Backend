@@ -65,7 +65,7 @@ const nameOf = ({ missionGenerator }) => missionGenerator.split(".").pop().repla
 test("14.20 serves the quest pages' flag, 14.10 doesn't", () => {
   assert.ok(activeEventFlags(v1420).includes(season11Fortnitemares1));
   assert.ok(!activeEventFlags(v1410).includes(season11Fortnitemares1));
-  assert.deepEqual(eventCard("doorToDarkness2020").ranges, [[14354056, 14550713]]);
+  assert.deepEqual(eventCard("doorToDarkness2020").ranges, [[14354056, 14643651]]);
 });
 
 test("the quest line comes with Ventures and runs from Night 1 to one Willow, paying Candy and Gold", () => withSession((session) => {

@@ -39,7 +39,7 @@ test("14.40 serves every Save the World flag 14.30 does", () => {
   const on = activeEventFlags(v1440);
   for (const flag of eventFlags) assert.ok(on.includes(flag), flag);
   for (const id of ["venturesHexsylvania", "fortnitemares2020", "doorToDarkness2020", "clipsNightmare", "yarrrsReturn", "dungeonsAutumn2020", "cramSessionAutumn2020"]) {
-    assert.equal(eventCard(id).ranges.at(-1)[1], Number(v1440), id);
+    assert.equal(eventCard(id).ranges.at(-1)[1], 14643651, id);
   }
 });
 

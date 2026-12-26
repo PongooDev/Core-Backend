@@ -1,5 +1,5 @@
 import { currentBuild } from "../builds/context.js";
-import { anniversary2019BR, birthdayBattleBus, birthdayBattleBus2nd, birthdayBattleBus3rd, starkBattleBus, currentEventsConfig, eventsActiveUntil, halloweenBattleBus, holidayDecor710,
+import { anniversary2019BR, birthdayBattleBus, birthdayBattleBus2nd, birthdayBattleBus3rd, starkBattleBus, starkBattleBus2, currentEventsConfig, eventsActiveUntil, halloweenBattleBus, holidayDecor710,
   seasonalEventsOn, winterBattleBus, worldCupBattleBus } from "./events.js";
 import { season4Overrides } from "./season4flags.js";
 
@@ -16,7 +16,9 @@ import { season4Overrides } from "./season4flags.js";
 // - 9.41: BR_Decor_WorldCupBus (EventFlag.WorldCupBattleBus) and BR_Decor_BirthdayBus_2nd (EventFlag.BirthdayBattleBus2nd);
 // - 14.20: BR_Decor_BirthdayBus_3rd (EventFlag.BirthdayBattleBus3rd), served with the 3rd Birthday (events/birthday1420.js), and BR_Decor_BusUpgrade1
 //   (EventFlag.BusUpgrade1), served from 10 October 2020 (events/datedflags.js starkHangar1420);
-// - 14.30 and 14.40: the same two. The improved bus flies on all of it: its hangar and its Helicarrier have that bus built in.
+// - 14.30 to 14.50: the same two. The improved bus flies on all of it: its hangar and its Helicarrier have that bus built in.
+// - 14.50 also has BR_Decor_BusUpgrade2 (EventFlag.BusUpgrade2), the bus's second stage. Nothing else in 14.50 shows it (Apollo_7x12_SLC_Hangar_b still has
+//   the first), so it is only the admin's choice;
 // Applied to the calendar's client-events (services/fortnite/calendar.js), in the Automatic mode with the seasonal events
 // on, as the switches are (events/season4flags.js).
 const standard = { id: "standard", label: "The standard Battle Bus", flag: null };
@@ -27,6 +29,7 @@ const holiday710 = { id: "holiday", label: "The holiday Battle Bus and supply dr
 const worldCup = { id: "worldCup", label: "The World Cup Battle Bus (BR_Decor_WorldCupBus)", flag: worldCupBattleBus };
 const birthday2nd = { id: "birthday2nd", label: "The 2nd Birthday Battle Bus (BR_Decor_BirthdayBus_2nd)", flag: birthdayBattleBus2nd };
 const stark = { id: "stark", label: "Tony Stark's Battle Bus (BR_Decor_BusUpgrade1)", flag: starkBattleBus };
+const stark2 = { id: "stark2", label: "Tony Stark's Battle Bus, second stage (BR_Decor_BusUpgrade2)", flag: starkBattleBus2 };
 const birthday3rd = { id: "birthday3rd", label: "The 3rd Birthday Battle Bus (BR_Decor_BirthdayBus_3rd)", flag: birthdayBattleBus3rd };
 
 // 9.41's own: the World Cup bus from Update v9.41 (23 July 2019) and the birthday bus with the 2nd Birthday (Epic switched
@@ -46,7 +49,7 @@ function epicBus941(events, changelist, config) {
   return off.includes(worldCupBattleBus) ? rest : [...rest, { eventType: worldCupBattleBus, activeUntil: eventsActiveUntil }];
 }
 
-// 14.30's and 14.40's: the improved bus, unless its own switch turns it off.
+// 14.30's to 14.50's: the improved bus, unless its own switch turns it off.
 function epicBus1430(events, changelist, config) {
   if (season4Overrides(changelist, config).off.includes(starkBattleBus) || events.some(({ eventType }) => eventType === starkBattleBus)) return events;
   return [...events, { eventType: starkBattleBus, activeUntil: eventsActiveUntil }];
@@ -62,7 +65,8 @@ export const battleBusGroups = [
   { id: "season7", ranges: [[4727874, 5046157]], buses: [standard, halloween] },
   { id: "build941", ranges: [[7609292, 7609292]], buses: [standard, worldCup, birthday2nd], epic: epicBus941 },
   { id: "build1420", ranges: [[14354056, 14354056]], buses: [standard, stark, birthday3rd] },
-  { id: "build1430", ranges: [[14456520, 14550713]], buses: [standard, stark, birthday3rd], epic: epicBus1430 }
+  { id: "build1430", ranges: [[14456520, 14550713]], buses: [standard, stark, birthday3rd], epic: epicBus1430 },
+  { id: "build1450", ranges: [[14643651, 14643651]], buses: [standard, stark, stark2, birthday3rd], epic: epicBus1430 }
 ];
 
 export const battleBusGroupOf = (changelist) => {

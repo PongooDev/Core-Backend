@@ -198,7 +198,8 @@ test("the Battle Bus cards (#458): one per build group with an event bus, Epic's
     battleBus2: ["dates", "dates", "standard", "winter"], battleBus5: ["dates", "dates", "standard", "birthday"], battleBus6: ["dates", "dates", "standard", "halloween"],
     battleBus700: ["dates", "dates", "standard", "halloween", "winter"], battleBus710: ["dates", "dates", "standard", "halloween", "holiday"],
     battleBus7: ["dates", "dates", "standard", "halloween"], battleBus941: ["dates", "dates", "standard", "worldCup", "birthday2nd"],
-    battleBus1420: ["dates", "dates", "standard", "stark", "birthday3rd"], battleBus1430: ["dates", "dates", "standard", "stark", "birthday3rd"] });
+    battleBus1420: ["dates", "dates", "standard", "stark", "birthday3rd"], battleBus1430: ["dates", "dates", "standard", "stark", "birthday3rd"],
+    battleBus1450: ["dates", "dates", "standard", "stark", "stark2", "birthday3rd"] });
   assert.deepEqual(scheduleEventPatch({ event: "battleBus6", mode: "halloween" }), { patch: { battleBus: { season6: "halloween" } } });
   assert.ok(scheduleEventPatch({ event: "battleBus6", mode: "winter" }).error, "6.20's paks have no holiday bus");
   assert.deepEqual(sanitizeBattleBus({ season6: "dates", build941: "worldCup", season7: "worldCup", nope: "standard" }, { season6: "halloween" }), { build941: "worldCup" });

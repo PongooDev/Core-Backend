@@ -32,12 +32,12 @@ const v1340 = "14113327";
 const v1410 = "14312695";
 const v1420 = "14354056";
 const v1430 = "14456520";
-const v1440 = "14550713"; // the last build with 14.00's modes and events
+const v1450 = "14643651"; // the last build with 14.00's modes and events
 
 test("14.00 is the first build of Chapter 2 Season 4", () => {
   assert.equal(versionOf(v1400), "14.00");
   assert.equal(new Date(releasedOn(v1400)).toISOString().slice(0, 10), "2020-08-27");
-  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.40)");
+  assert.equal(seasonName(14), "Chapter 2 Season 4 (14.00 – 14.50)");
   assert.deepEqual([arenaSeasonOf(v1340), arenaSeasonOf(v1400)], [13, 14]);
 });
 
@@ -55,7 +55,7 @@ test("14.00 has 13.40's playlists; its modes are on, 13.40's summer ones aren't"
   const settings = { matchmakingModes: {} };
   for (const id of ["teamRumbleSeason14", "creative", "partyRoyale"]) assert.equal(ltmOn(id, v1400, settings), true, id);
   const lastBuildOf = (id) => ltms.find((entry) => entry.id === id).builds[1];
-  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), Number(v1440), id);
+  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), Number(v1450), id);
   for (const id of ["teamRumbleSeason13", "tournamentS13Solo", "arsenalSummerSplash", "blitzSummerSplash"]) assert.equal(lastBuildOf(id), Number(v1340), id);
   assert.equal(ltmOn("teamRumbleSeason14", v1340, { matchmakingModes: { teamRumbleSeason14: true } }), false);
   assert.equal(playlistTeamsOf(`${v1400}:0:NA:280`, v1400)?.maxTeamSize, 20);
@@ -73,7 +73,7 @@ test("14.00 keeps the lobbies, the Loot Sharks and the vaulted Kingsman, and dro
 
 test("Bud the Mushroom is on for 12.61 and 14.00 to 14.20 alone", () => {
   const row = [{ table: "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData", row: "Default.Bud.SpawnManager.MaxSpawnCount", column: "0", value: 1 }];
-  for (const build of ["13498980", v1400, v1410, v1420, v1430, v1440]) assert.deepEqual(budRows(build), row, build);
+  for (const build of ["13498980", v1400, v1410, v1420, v1430, "14550713", v1450]) assert.deepEqual(budRows(build), row, build);
   for (const build of ["13315662", "13649278", "13777676", "13884634", v1340]) assert.deepEqual(budRows(build), [], build);
 });
 
@@ -102,7 +102,7 @@ test("14.00's Save the World goes on with the summer's Hit the Road, Yarrr's Ret
     if (llama) assert.deepEqual([llama.templateId, llama.price, llama.currencySubType], ["CardPack:cardpack_event_persistent_fortnitemares", 500, "AccountResource:eventcurrency_candy"]);
   }
   assert.ok(!inBuild(v1340, () => activeEventFlags(v1340)).includes("EventFlag.Starlight"));
-  for (const [id, last] of Object.entries({ ventures: v1400, hitTheRoad2020: v1400, yarrrsReturn: "14550713", dungeonsAutumn2020: "14550713" })) assert.equal(eventCard(id).ranges.at(-1)[1], Number(last), id);
+  for (const [id, last] of Object.entries({ ventures: v1400, hitTheRoad2020: v1400, yarrrsReturn: "14643651", dungeonsAutumn2020: "14643651" })) assert.equal(eventCard(id).ranges.at(-1)[1], Number(last), id);
 });
 
 test("14.00's Fortnitemares Llama always has a Fortnitemares weapon or hero, Epic or better, and a survivor", () => inBuild(v1400, () => {

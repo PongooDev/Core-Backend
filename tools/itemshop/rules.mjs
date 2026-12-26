@@ -34,6 +34,10 @@ export const seasons = {
   // price for both) and Captain America's (comesWith). 🟡 Dread Fate's Dread Strikers: on none of the pages, and she costs 300 more than Dread
   // Omen, whose axe is. 🟡 The Boundless set's emoticons: the one each item's own sticker starts with (its DefaultSelectedItem).
   14: { start: "2020-08-27", end: "2020-12-01", epicBundles: true, specialOffers: true, pricesLast: true,
+    // Headlock's set is CruelEvil in the data of 14.40, which sold him, and his pickaxe's CruelSafe, as his is from 14.50 on: two tiles, as 14.40 had them.
+    sets: { "AthenaCharacter:cid_900_athena_commando_m_famine": "CruelEvil" },
+    // The Throwback Axe was free in the shop from 5 November 2020 to the middle of January 2021 (PC Gamer, GamesRadar); the pages have it on the first day alone.
+    entries: Object.fromEntries([...Array(26)].map((_, day) => [new Date(Date.UTC(2020, 10, 6 + day)).toISOString().slice(0, 10), [["AthenaPickaxe:pickaxe_id_475_chonepickaxe", 0]]])),
     outfitsWith: {
       "AthenaCharacter:cid_868_athena_commando_m_backspin_3u6ca": ["AthenaPickaxe:pickaxe_id_465_backspinmale1h_r40e7"],
       "AthenaCharacter:cid_867_athena_commando_m_myth": ["AthenaPickaxe:pickaxe_id_470_mythmale1h"],

@@ -13,9 +13,9 @@
 // it too, to the season's last build. 🟡 13.00 (CL-13649278, Chapter 2 Season 3) too: its paks still ship the plugin (GameFeatures
 // Mantis beside Buddy, EffectZones, Gibson and the others) with the same placeholder DisabledPlugins, and no source has the Kingsman
 // back in Chapter 2 Season 3, so the hotfix keeps it vaulted there as well. 13.20 (CL-13777676) and 13.30 (CL-13884634) ship both the same way, and 13.40 (CL-14113327).
-// 14.00 (CL-14211474), 14.10 (CL-14312695), 14.20 (CL-14354056), 14.30 (CL-14456520) and 14.40 (CL-14550713) still ship the plugin.
+// 14.00 (CL-14211474), 14.10 (CL-14312695), 14.20 (CL-14354056), 14.30 (CL-14456520), 14.40 (CL-14550713) and 14.50 (CL-14643651) still ship the plugin.
 export const update1260Build = 13315662;
-const lastKingsmanVaultedBuild = 14550713;
+const lastKingsmanVaultedBuild = 14643651;
 export const gameFeaturePluginManagerClass = "/Script/FortniteGame.FortGameFeaturePluginManager";
 export const kingsmanPlugin = "Mantis";
 

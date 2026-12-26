@@ -2456,11 +2456,12 @@ static void AddTableRewards(SortedDictionary<string, object> quest, DefaultFileP
         else rewards.Add(reward);
     }
     // The quest's own Rewards stand beside its table's: 14.40's quest_s14_fortnightmares_q02, _q05 and _q08 name an item and a table of XP (🟡 both
-    // paid, as nothing else gives the items). Left out: a reward that is a quest (AthenaQuest_CB_Wood_1's follow-up, 13.20 on), and an item the
-    // table has too.
+    // paid, as nothing else gives the items). Left out: a reward that is a quest (AthenaQuest_CB_Wood_1's follow-up, 13.20 on), an item the
+    // table has too, and the five Battle Stars some templates still carry (quest_s12_daily_*), which no season from 11 on has.
     if (rewards.Count > 0)
         quest["rewards"] = (quest.TryGetValue("rewards", out var own) ? ((System.Collections.IEnumerable)own).Cast<SortedDictionary<string, object>>() : [])
             .Where(reward => !((string)reward["templateId"]).StartsWith("Quest:", StringComparison.OrdinalIgnoreCase)
+                && !string.Equals((string)reward["templateId"], "AccountResource:athenabattlestar", StringComparison.OrdinalIgnoreCase)
                 && !rewards.Any(other => string.Equals((string)other["templateId"], (string)reward["templateId"], StringComparison.OrdinalIgnoreCase)))
             .Concat(rewards).ToList();
     if (hidden.Count > 0) quest["hiddenRewards"] = hidden;

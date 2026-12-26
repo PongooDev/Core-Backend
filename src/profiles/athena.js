@@ -2412,9 +2412,11 @@ const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "
 // in five places). Cleanse Tanks and Escape? (athenaquest_df_gl2, _gl3) have no actor in it yet.
 // 14.40 (CL-14550713) has theirs, the two tanks and the launch in Slurpy Swamp's factory (Apollo_16x16_SwampFactory_a), and the graffiti at Stark
 // Industries; the older ones' are gone still.
+// 14.50 (CL-14643651) has taken all of them away and has one new: Grave mistake (AthenaQuestActor_DF_DbGF_Statue, on Apollo_Terrain_Sub_C6).
 const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"], 14456520: ["athenaquest_df_gl1"],
-  14550713: ["athenaquest_df_gl1", "athenaquest_df_gl2", "athenaquest_df_gl3"] };
-const discoverableQuestsOf = (build) => (build === 14456520 || build === 14550713 ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
+  14550713: ["athenaquest_df_gl1", "athenaquest_df_gl2", "athenaquest_df_gl3"], 14643651: ["athenaquest_df_gbgf1"] };
+const downfallGoneBuilds = new Set([14456520, 14550713, 14643651]);
+const discoverableQuestsOf = (build) => (downfallGoneBuilds.has(build) ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");
   const held = new Set(Object.values(tracker.profile.items).map(questIdOf));

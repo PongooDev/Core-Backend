@@ -4,8 +4,8 @@ import { currentBuild } from "../builds/context.js";
 // them. His spawn manager (B_Bud_SpawnManager_C) shuffles the map's five places for him and uses as many as AthenaGameData's
 // Default.Bud.SpawnManager.MaxSpawnCount says; at 0, the value in the paks of 12.61 and 14.00 to 14.30, it removes itself. Players met him for
 // a short time in June 2020, on 12.61 (CL-13498980), so Epic's hotfix turned him on. How many is Core's guess: one a match.
-// 14.00 (CL-14211474), 14.10 (CL-14312695), 14.20 (CL-14354056), 14.30 (CL-14456520) and 14.40 (CL-14550713) have all of him and never showed him; Core does. Not in Season 13, where nobody met him.
-const builds = new Set([13498980, 14211474, 14312695, 14354056, 14456520, 14550713]);
+// 14.00 (CL-14211474), 14.10 (CL-14312695), 14.20 (CL-14354056), 14.30 (CL-14456520), 14.40 (CL-14550713) and 14.50 (CL-14643651) have all of him and never showed him; Core does. Not in Season 13, where nobody met him.
+const builds = new Set([13498980, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651]);
 const gameData = "/Game/Athena/Balance/DataTables/AthenaGameData.AthenaGameData";
 export function budRows(changelist = currentBuild()) {
   return builds.has(Number(changelist)) ? [{ table: gameData, row: "Default.Bud.SpawnManager.MaxSpawnCount", column: "0", value: 1 }] : [];
