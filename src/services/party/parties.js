@@ -88,6 +88,8 @@ const notificationType = (type) => `com.epicgames.social.party.notification.v0.$
 const pingTtlSeconds = 3600;
 const defaultAbsenceGraceMs = 5 * 60_000;
 const defaultRestoreGraceMs = 90_000;
+// setTimeout runs a longer one at once.
+const maxTimerMs = 2 ** 31 - 1;
 // How often the kept parties say that the backend still runs (alive_at).
 const aliveStampMs = 60_000;
 // The most invites and pings that stand at once: far above an evening's, so that they can't grow without end.
@@ -442,7 +444,9 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   // The member taken out in delayMs if it is still absent or all its connections are still disconnected then.
   function scheduleExpiry(party, accountId, delayMs) {
     cancelExpiry(party, accountId);
+    const wait = Math.min(Math.max(0, delayMs), maxTimerMs);
     const timer = setTimeout(() => {
+      if (wait < delayMs) return scheduleExpiry(party, accountId, delayMs - wait);
       expiries.delete(expiryKey(party, accountId));
       const current = parties.get(party.id);
       const still = current && memberOf(current, accountId);
@@ -453,7 +457,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
         removeAbsent(current, still);
         parties.changed?.();
       }
-    }, Math.max(0, delayMs));
+    }, wait);
     timer.unref?.();
     expiries.set(expiryKey(party, accountId), timer);
   }

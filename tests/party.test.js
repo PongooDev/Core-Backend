@@ -232,6 +232,21 @@ test("a member whose XMPP connection closes is disconnected, and expired after i
   }
 });
 
+test("an offline_ttl longer than a timer counts doesn't take the member out at once", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["LongCaptain", "LongGuest"], { offline_ttl: 3_000_000 });
+    assert.equal((await post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/disconnect`, two.token, { id: two.jid })).status, 204);
+    await notification(one.client, "MEMBER_DISCONNECTED");
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    assert.equal((await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.members.length, 2);
+    one.client.close();
+    two.client.close();
+  } finally {
+    backend.close();
+  }
+});
+
 test("a member back on XMPP before its offline_ttl is connected again and stays", async () => {
   const backend = await startBackend();
   try {
