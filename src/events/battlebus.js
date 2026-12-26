@@ -19,6 +19,8 @@ import { season4Overrides } from "./season4flags.js";
 // - 14.30 to 14.50: the same two. The improved bus flies on all of it: its hangar and its Helicarrier have that bus built in.
 // - 14.50 also has BR_Decor_BusUpgrade2 (EventFlag.BusUpgrade2), the bus's second stage. Nothing else in 14.50 shows it (Apollo_7x12_SLC_Hangar_b still has
 //   the first), so it is only the admin's choice;
+// - 14.20 to 14.50 also hold BR_Decor_HalloweenBus (EventFlag.HalloweenBattleBus, BBID_HalloweenBus with B_BattleBus_Halloween and the Fortnitemares
+//   bus music). No record of it flying at Fortnitemares 2020 was found (the improved bus was on by then), so no date serves it: the admin's choice (#600).
 // Applied to the calendar's client-events (services/fortnite/calendar.js), in the Automatic mode with the seasonal events
 // on, as the switches are (events/season4flags.js).
 const standard = { id: "standard", label: "The standard Battle Bus", flag: null };
@@ -64,9 +66,9 @@ export const battleBusGroups = [
   { id: "build710", ranges: [[4667333, 4667333]], buses: [standard, halloween, holiday710] },
   { id: "season7", ranges: [[4727874, 5046157]], buses: [standard, halloween] },
   { id: "build941", ranges: [[7609292, 7609292]], buses: [standard, worldCup, birthday2nd], epic: epicBus941 },
-  { id: "build1420", ranges: [[14354056, 14354056]], buses: [standard, stark, birthday3rd] },
-  { id: "build1430", ranges: [[14456520, 14550713]], buses: [standard, stark, birthday3rd], epic: epicBus1430 },
-  { id: "build1450", ranges: [[14643651, 14643651]], buses: [standard, stark, stark2, birthday3rd], epic: epicBus1430 }
+  { id: "build1420", ranges: [[14354056, 14354056]], buses: [standard, stark, birthday3rd, halloween] },
+  { id: "build1430", ranges: [[14456520, 14550713]], buses: [standard, stark, birthday3rd, halloween], epic: epicBus1430 },
+  { id: "build1450", ranges: [[14643651, 14643651]], buses: [standard, stark, stark2, birthday3rd, halloween], epic: epicBus1430 }
 ];
 
 export const battleBusGroupOf = (changelist) => {
