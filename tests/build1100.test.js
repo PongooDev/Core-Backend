@@ -98,8 +98,8 @@ test("11.00's season levels go on past 100 on the extended curve, the tier follo
     athenaQuestLogin(session);
     addSeasonXp(session, 15000);
     buyTiers(session, 2, seasonRewardFunctions());
-    const { level, xp, book_level: tier } = session.profile("athena").profile.stats.attributes;
-    assert.deepEqual([level, xp, tier], [4, 5000, 4], "a level bought is a season level, its XP kept");
+    const { level, accountLevel, xp, book_level: tier } = session.profile("athena").profile.stats.attributes;
+    assert.deepEqual([level, accountLevel, xp, tier], [4, 4, 5000, 4], "a level bought is a season level, its XP kept, and counts in the account level");
   });
   withSession(v1040, (session) => {
     athenaQuestLogin(session);

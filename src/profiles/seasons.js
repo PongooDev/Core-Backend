@@ -829,6 +829,8 @@ export function buyTiers(session, count, athena) {
   if (athenaSeason()?.xpOnlySeason) {
     const level = Math.max(tracker.profile.stats.attributes.level ?? 1, tier);
     if (tracker.profile.stats.attributes.level !== level) tracker.setStat("level", level);
+    const accountLevel = accountLevelOf(tracker.profile, level);
+    if (tracker.profile.stats.attributes.accountLevel !== accountLevel) tracker.setStat("accountLevel", accountLevel);
     athena.settleXpOnlyBook(tracker);
   }
   tracker.setStat("book_level", tier);
