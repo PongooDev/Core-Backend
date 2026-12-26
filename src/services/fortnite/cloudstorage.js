@@ -41,6 +41,7 @@ import { itemShopButtonRuntimeOptions, itemShopRuntimeOptions } from "../../stor
 import { hasUndo } from "../../store/refunds.js";
 import { showdownRuntimeOptions } from "../../tournaments/showdown.js";
 import { creativeRuntimeOptions } from "../links/islands.js";
+import { galactusRuntimeOptions } from "../../events/galactus.js";
 import { theEndPvESection, theEndRuntimeOptions } from "../../events/theend.js";
 import { apolloIntroRuntimeOptions } from "../../events/apollointro.js";
 import { tutorialRuntimeOptions } from "../../events/tutorial.js";
@@ -280,6 +281,7 @@ const chatSection = (build) => ["[/Script/FortniteGame.FortOnlineAccount]", "bIs
 // 9.20's (CL-6822798) Undo (store/refunds.js) is off in it as shipped (bEnableUndoPurchase, in the client since 9.10): the
 // file turns it on from 9.20, Update v9.20's.
 // 10.40's (CL-9380822) black hole after The End: RockyRidgeMode and RockyRidgeFlags, always both (events/theend.js theEndRuntimeOptions).
+// 14.60's (CL-14786821) screen after the live event: bShouldAllowNightNightMode (events/galactus.js galactusRuntimeOptions).
 // 11.00's (CL-9603448) Chapter 2 intro: bEnableApolloIntro (events/apollointro.js apolloIntroRuntimeOptions), and the Career
 // screen's feats: bShowFeatsOnClient (profiles/challenges.js featRuntimeOptions). 10.40's (CL-9380822) and later first-run prompt
 // for the tutorial: bEnableGuidedTutorial (events/tutorial.js). 11.20's (CL-10297577) daily challenges: bShowAthenaDailyQuests (profiles/athena.js).
@@ -308,7 +310,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     ...showdownRuntimeOptions(changelist, settingsValue), ...giftingRuntimeOptions(changelist, settingsValue),
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
     ...standaloneRuntimeOptions(changelist), ...itemShopRuntimeOptions(changelist), ...communityVoteRuntimeOptions(),
-    ...theEndRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
+    ...theEndRuntimeOptions(changelist), ...galactusRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
     ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist),
     ...campaignJackalRuntimeOptions(changelist), ...collectionRuntimeOptions(changelist, hasFriends), ""].join("\r\n"), "utf8")
 } : {});

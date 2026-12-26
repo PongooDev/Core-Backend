@@ -186,7 +186,7 @@ export const bigBenPvEClass = "/Script/FortniteGame.FortGameModePvE";
 export const bigBenNever = "9999.12.31-23.59.59";
 
 // FDateTime's ini form (FDateTime::ImportTextItem reads FDateTime::ToString's yyyy.mm.dd-hh.mm.ss), in UTC as the check's now.
-const iniDateTime = (ms) => new Date(ms).toISOString().slice(0, 19).replace(/-/g, ".").replace("T", "-").replace(/:/g, ".");
+export const iniDateTime = (ms) => new Date(ms).toISOString().slice(0, 19).replace(/-/g, ".").replace("T", "-").replace(/:/g, ".");
 
 // The DefaultGame.ini hotfix's [/Script/FortniteGame.FortGameModePvE] section on 10.40, "" elsewhere.
 export function theEndPvESection(changelist, now = new Date(), config = currentEventsConfig()) {

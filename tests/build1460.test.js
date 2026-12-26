@@ -11,7 +11,7 @@ import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { eventPlaylistLock } from "../src/events/eventplaylists.js";
 import { configureEvents, starkBattleBus, starkBattleBus3 } from "../src/events/events.js";
-import { galactusEventOn, galactusEventStates } from "../src/events/galactus.js";
+import { galactusEventOn, galactusEventStates, galactusRuntimeOptions } from "../src/events/galactus.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { hasLtm, ltmOn, ltms } from "../src/events/ltms.js";
 import { galactusCountdownStates, galactusSkyStates, marvelLandmarkStates, starkBusStates } from "../src/events/nexuswar.js";
@@ -28,6 +28,7 @@ import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { stationProgramme } from "../src/services/content/radiostations.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 14.60 (CL-14786821, Update v14.60, 18 November 2020), the last build of Chapter 2 Season 4, with its live event.
 const v1460 = "14786821";
@@ -100,6 +101,41 @@ test("Start now puts the show 5 minutes ahead, with its countdown and lead-up on
     assert.deepEqual(names(galactusEventStates(at("2026-12-26T12:06:00Z"), v1460)), ["JSE01CN"]);
     assert.deepEqual(names(galactusEventStates(at("2026-12-26T12:16:00Z"), v1460)), []);
   });
+});
+
+test("the screen after the show: its option from the countdown to an hour after the show, on 14.60 alone, and nothing that reaches other players", () => {
+  const off = ["bShouldAllowNightNightMode=false"];
+  const options = (iso) => galactusRuntimeOptions(v1460, at(iso));
+  withEvents(replay(), () => assert.deepEqual(options("2020-12-01T21:05:00Z"), off, "the event is off by default"));
+  withEvents(replay({ galactusEvent1460: { mode: "dates" } }), () => {
+    const on = ["bShouldAllowNightNightMode=true", "RockyRidgeStart=2020.12.02-05.00.00"];
+    assert.deepEqual(options("2020-11-20T12:00:00Z"), off, "before the countdown");
+    for (const iso of ["2020-11-25T12:00:00Z", "2020-12-01T20:59:59Z", "2020-12-01T21:09:30Z", "2020-12-01T22:09:59Z"]) assert.deepEqual(options(iso), on, iso);
+    assert.deepEqual(options("2020-12-01T22:10:00Z"), off, "over");
+    assert.deepEqual(galactusRuntimeOptions(v1450, at("2020-12-01T21:05:00Z")), [], "14.50 has the widget too, and doesn't get it");
+  });
+  withEvents({ ...replay({ galactusEvent1460: { mode: "dates" } }), mode: "off" }, () => assert.deepEqual(options("2020-12-01T21:05:00Z"), off, "all events off"));
+  const { patch } = scheduleEventPatch({ event: "galactusEvent1460", mode: "now" }, replay(), at("2026-12-26T12:00:00Z"));
+  withEvents({ ...replay(), datedFlags: sanitizeDatedFlags(patch.datedFlags) }, () => {
+    for (const iso of ["2026-12-26T12:00:00Z", "2026-12-26T12:14:00Z", "2026-12-26T13:14:59Z"]) {
+      assert.deepEqual(options(iso), ["bShouldAllowNightNightMode=true", "RockyRidgeStart=2026.12.26-20.05.00"], iso);
+    }
+    assert.deepEqual(options("2026-12-26T13:15:00Z"), off, "over");
+  });
+});
+
+test("the hotfix carries the screen's option to a 14.60 client", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Devourer1460");
+    const file = async (build, version) => String((await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini",
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10.0.19041.1.256.64bit`, Authorization: `bearer ${player.token}` } })).body).split("\r\n");
+    assert.ok((await file(v1460, "14.60")).includes("bShouldAllowNightNightMode=false"));
+    assert.ok(!(await file(v1450, "14.50")).some((line) => /NightNight|RockyRidge/.test(line)));
+    assert.ok(!(await file(v1460, "14.60")).some((line) => /NightNightModeEventName|GoNightNight|MeshRockyRidge/.test(line)));
+  } finally {
+    backend.close();
+  }
 });
 
 test("Galactus in 14.60's sky has names of its own, the landmarks stay", () => withEvents(replay(), () => {
