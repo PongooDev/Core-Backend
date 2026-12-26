@@ -924,8 +924,8 @@ const build1430 = 14456520;
 // takes the rest for the AI's); the teams below are the players'.
 const build1440 = 14550713;
 // 14.50 (CL-14643651, Update v14.50, 3 November 2020): 14.40's playlists with the same ids and sizes. Fortnitemares ended with it: Midas' Revenge's playlists
-// are still in the paks, but Epic didn't run them on it (endedFrom). New and not served, as no gameserver has run them yet: Lachlan's Pickaxe Frenzy's
-// Playlist_Nickel_Trios (1086, GameFeatures/LTM/Nickel, 33 teams of three) and Score Royale's Playlist_Score_Squads, _Solo and _Duos (100 to 102, GameFeatures/LTM/Score).
+// are still in the paks, but Epic didn't run them on it (endedFrom). New: Lachlan's Pickaxe Frenzy (Playlist_Nickel_Trios,
+// GameFeatures/LTM/Nickel), and, not served as no one has checked Core's server for it, Score Royale's Playlist_Score_Squads, _Solo and _Duos (100 to 102, GameFeatures/LTM/Score).
 const build1450 = 14643651;
 // Epic's news of 21 October 2020: from then until 3 November. 🟡 The hours are Core's.
 const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21T14:00:00Z", end: "2020-11-04" }];
@@ -2511,6 +2511,10 @@ export const ltms = [
   { id: "takeover8", name: "Takeover (8 v 8)", playlistId: 892, playlistName: "Playlist_Hydrogen8v8", sharesId: true, eventFlag: null, builds: [build1430, build1450], seasons: [14],
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 },
     teams: "2 Teams × 8", description: "Two teams capture and hold reactors while the storm moves, respawning (Playlist_Hydrogen8v8, 14.30's)." },
+  // Epic ran it as the cup of 8 November 2020 alone (its asset has bIsTournament), never in the mode list: a host's switch.
+  { id: "pickaxeFrenzy", name: "Lachlan's Pickaxe Frenzy (Trios)", playlistId: 1086, playlistName: "Playlist_Nickel_Trios", eventFlag: null, builds: [build1450, build1450], seasons: [14],
+    playlistTeams: { maxTeamCount: 33, maxTeamSize: 3, maxSquadSize: 3 },
+    teams: "33 Teams × 3", description: "Pickaxes instead of guns: hits siphon health and dancing heals (Playlist_Nickel_Trios, 14.50's)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

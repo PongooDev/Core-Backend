@@ -162,7 +162,7 @@ test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#31
   assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Antares_Duos", "Playlist_Antares_Squads", "Playlist_Argon_HighTower_Duos", "Playlist_Argon_HighTower_Duos_16", "Playlist_Argon_HighTower_Solo", "Playlist_Argon_HighTower_Solo_16", "Playlist_Argon_HighTower_Squads", "Playlist_Argon_HighTower_Squads_16", "Playlist_ArsenicCore_Duos", "Playlist_ArsenicCore_Solo", "Playlist_ArsenicCore_Squads", "Playlist_Close_Squads", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_HT_Duos", "Playlist_Cobalt_HT_Squads", "Playlist_Cobalt_HT_Trios", "Playlist_Cobalt_Squads_P_Respawn",
     "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
     "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_Fritter_40", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
-    "Playlist_HighTower_Hydro", "Playlist_HighTower_Hydro_12v12", "Playlist_Hightower", "Playlist_Hightower_12", "Playlist_Hydrogen", "Playlist_Hydrogen8v8", "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Infiltration", "Playlist_Low_Duos", "Playlist_Low_Solo", "Playlist_Mira_Duos", "Playlist_Mira_Squads", "Playlist_Music_Highest", "Playlist_Nitrogen12_Duos", "Playlist_Nitrogen12_Trios", "Playlist_Nitrogen14_Duos", "Playlist_Nitrogen_Solo", "Playlist_Papaya", "Playlist_Polaris_Solo", "Playlist_RespawnPB_Duos", "Playlist_Respawn_24_Low", "Playlist_Respawn_24_SolidGold", "Playlist_Respawn_24_Unvaulted", "Playlist_Respawn_24_Vamp", "Playlist_Rumble_Op",
+    "Playlist_HighTower_Hydro", "Playlist_HighTower_Hydro_12v12", "Playlist_Hightower", "Playlist_Hightower_12", "Playlist_Hydrogen", "Playlist_Hydrogen8v8", "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Infiltration", "Playlist_Low_Duos", "Playlist_Low_Solo", "Playlist_Mira_Duos", "Playlist_Mira_Squads", "Playlist_Music_Highest", "Playlist_Nickel_Trios", "Playlist_Nitrogen12_Duos", "Playlist_Nitrogen12_Trios", "Playlist_Nitrogen14_Duos", "Playlist_Nitrogen_Solo", "Playlist_Papaya", "Playlist_Polaris_Solo", "Playlist_RespawnPB_Duos", "Playlist_Respawn_24_Low", "Playlist_Respawn_24_SolidGold", "Playlist_Respawn_24_Unvaulted", "Playlist_Respawn_24_Vamp", "Playlist_Rumble_Op",
     "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
     "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_CobaltHT_Duos", "Playlist_ShowdownTournament_CobaltHT_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
     "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
@@ -476,7 +476,9 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   // 10.00's Arena Trios: no tile of Epic's recorded.
   "Playlist_ShowdownAlt_Trios",
   // One Shot's Duos: from 10.00 on only (tileOfLaterPage).
-  "Playlist_Low_Duos"];
+  "Playlist_Low_Duos",
+  // 14.50's Lachlan's Pickaxe Frenzy was a cup: no lobby tile of Epic's recorded.
+  "Playlist_Nickel_Trios"];
 test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and Squads keep BR_LobbyTileArt; 8.51 and 10.00 as before (#478)", () => {
   for (const build of ["6337466", "6922310", "7609292"]) {
     assert.equal(epicPlaylistImageOf("Playlist_DefaultSolo", build), season9SoloTile, build);
@@ -664,6 +666,7 @@ const withoutPicture = {
   "Sky Supply and Impact, which never ran": ["SkySupply", "SkySupply_Duos", "SkySupply_Squads", "Impact_Solo", "Impact_Duos", "Impact_Squads"],
   "6.10's default modes with glider redeploy": ["GRD_Solo", "GRD_Duos", "GRD_Squads"],
   "7.30's Party at Pleasant Park and 8.51's Unvaulting": ["Music_Highest"],
+  "14.50's Lachlan's Pickaxe Frenzy, a cup": ["Nickel_Trios"],
   "tournaments and Arena, whose tile is tournamentinformation's": ["Showdown_Solo", "Showdown_Duos", "Showdown_Squads", "ShowdownAlt_Solo", "ShowdownAlt_Duos",
     "ShowdownAlt_Trios", "ShowdownAlt_Squads", "ShowdownTournament_Solo", "ShowdownTournament_Duos", "ShowdownTournament_Trios", "ShowdownTournament_Squads",
     "ShowdownTournament_CobaltHT_Trios", "ShowdownTournament_CobaltHT_Duos", "Deimos_SoloShow", "Deimos_DuoShow", "Deimos_SquadShow", "Deimos_Solo_WinterShow", "Deimos_Duo_WinterShow", "Deimos_Squad_WinterShow"],

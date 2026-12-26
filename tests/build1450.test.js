@@ -54,8 +54,10 @@ test("14.50 is a build of Chapter 2 Season 4", () => {
 
 test("Fortnitemares is over on 14.50: 14.40's modes without Midas' Revenge, and none of its flags on any day", () => {
   const on = (build) => ltms.filter(({ id }) => hasLtm(id, build)).map(({ id }) => id);
-  assert.deepEqual(on(v1450), on(v1440).filter((id) => !id.startsWith("midasRevenge")));
-  assert.ok(!ltms.some(({ playlistName }) => /^Playlist_Nickel_/.test(playlistName ?? "")), "Lachlan's Pickaxe Frenzy waits for its server side");
+  assert.deepEqual(on(v1450), [...on(v1440).filter((id) => !id.startsWith("midasRevenge")), "pickaxeFrenzy"]);
+  const frenzy = ltms.find(({ id }) => id === "pickaxeFrenzy");
+  assert.deepEqual([frenzy.playlistId, frenzy.playlistName, frenzy.playlistTeams.maxTeamCount, frenzy.playlistTeams.maxTeamSize], [1086, "Playlist_Nickel_Trios", 33, 3]);
+  assert.deepEqual([ltmOn("pickaxeFrenzy", v1450, {}), ltmOn("pickaxeFrenzy", v1450, { matchmakingModes: { pickaxeFrenzy: true } })], [false, true], "a host's switch");
   // The settings store saves each default as a switch.
   const saved = { matchmakingModes: { midasRevengeSolo: true, midasRevengeDuos: true, midasRevengeSquads: true } };
   for (const id of Object.keys(saved.matchmakingModes)) {
