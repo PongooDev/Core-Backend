@@ -1,5 +1,6 @@
 import express from "express";
 import { isContactEmailLogin } from "../../accounts/email.js";
+import { buildVersions } from "../../builds/detect.js";
 import { regionGroup } from "../../matchmaking/regions.js";
 import { coreCommit, coreVersion } from "../../version.js";
 import { createRateLimiter } from "../portal/ratelimit.js";
@@ -13,6 +14,9 @@ import { createRateLimiter } from "../portal/ratelimit.js";
 // their -McpRegion (Core-Launcher #8). The launcher knows NA, EU, OCE, BR and ASIA and skips any other region, so NA-East
 // and NA-West (Core-Backend #123) are named as North America, which takes both: ticked first, the launcher's servers
 // are NA's, not the next region's. A build's own -McpRegion=NAE in the launcher makes its servers NA-East's.
+// newestBuild is the changelist of the newest build this Core-Backend knows: the launcher tells a player whose build is
+// newer that the backend needs an update (it still logs in, as its season's latest build).
+const newestBuild = Math.max(...Object.keys(buildVersions).map(Number));
 const launcherRegions = (regions) => [...new Set(regions.map((region) => regionGroup(region) ?? region))];
 export function coreStatusRoutes(context = {}) {
   const router = express.Router();
@@ -54,7 +58,7 @@ export function coreStatusRoutes(context = {}) {
     }
     next();
   }, (req, res) => {
-    const base = { name: "Core-Backend", version: coreVersion, commit: coreCommit, serverRegions: launcherRegions(context.settings?.get?.().serverRegions ?? []) };
+    const base = { name: "Core-Backend", version: coreVersion, commit: coreCommit, newestBuild, serverRegions: launcherRegions(context.settings?.get?.().serverRegions ?? []) };
     if (req.query.username !== undefined || req.query.auth !== undefined) {
       return res.json({
         ...base,
