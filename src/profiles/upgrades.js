@@ -105,8 +105,12 @@ export function convertItem(session, itemId, conversionIndex, profileId = "profi
 // UFortMcpProfileCampaign, absent from 12.10's exe strings): several levels, and the evolutions between them, at once. Each
 // step is UpgradeItem's or ConvertItem's (conversionRecipeIndexChoice the evolution's recipe, as ConvertItem's
 // conversionIndex), all or none (a failing step fails the command, which changes nothing). desiredTier is read as the
-// tier's number ("t04", "T04", "4" or EFortItemTier's "IV"). 🟡 Epic's service isn't in the client: an item levels to its
-// tier's top before it evolves. Returns the evolved item as a grant entry, or null with no evolution.
+// tier's number ("t04", "T04", "4" or EFortItemTier's "IV"). The client asks for no evolution: 12.21 to 14.50 have one sender
+// (UFortAsyncAction_MCPContextUpgradeItem's, read in 14.00: 0x282AF70), which sends EFortItemTier's "no_tier" and recipe -1
+// with the level picked in ItemInspectUpgradeConfirmation, or UpgradeItem while bEnableCampaignBatchLevelingUI is off.
+// 🟡 Epic's service isn't in the client: an item levels to its tier's top before it evolves. Returns the evolved item as a
+// grant entry, or null with no evolution.
+const noTier = (value) => ["", "NO_TIER"].includes(String(value ?? "").split("::").pop().trim().toUpperCase());
 const tierNumber = (value) => {
   const text = String(value ?? "").split("::").pop().trim().toUpperCase();
   const roman = { I: 1, II: 2, III: 3, IV: 4, V: 5 }[text];
@@ -120,7 +124,7 @@ export function upgradeItemBulk(session, itemId, desiredLevel, desiredTier, conv
   accountItem(tracker, itemId);
   if (!Number.isInteger(desiredLevel) || desiredLevel < 1) fail(`No level ${desiredLevel}`);
   const startTier = itemTier(tracker.profile.items[itemId].templateId);
-  const wantedTier = desiredTier === undefined || desiredTier === null || desiredTier === "" ? startTier : tierNumber(desiredTier);
+  const wantedTier = noTier(desiredTier) ? startTier : tierNumber(desiredTier);
   if (wantedTier === null || wantedTier < startTier) fail(`No tier ${desiredTier}`);
   let evolved = null;
   for (let steps = 0; steps < 1000; steps++) {
@@ -129,7 +133,7 @@ export function upgradeItemBulk(session, itemId, desiredLevel, desiredTier, conv
     const tier = itemTier(item.templateId);
     if (tier < wantedTier) {
       if (level < info.maxLevel) upgradeItem(session, itemId, profileId);
-      else evolved = convertItem(session, itemId, Number.isInteger(conversionIndex) ? conversionIndex : 0, profileId);
+      else evolved = convertItem(session, itemId, conversionIndex >= 0 ? conversionIndex : 0, profileId);
     } else if (level < desiredLevel) {
       if (level >= info.maxLevel) fail(`${item.templateId} can't reach level ${desiredLevel}`);
       upgradeItem(session, itemId, profileId);

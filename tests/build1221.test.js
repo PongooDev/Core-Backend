@@ -293,6 +293,7 @@ test("12.21's saved loadouts: CopyCosmeticLoadout saves and wears, SetActiveLoad
   }
 });
 
+// CoreV2 #1236: the client's own body, desiredTier "no_tier" and recipe -1, was refused.
 test("UpgradeItemBulk levels an item to the level asked for at once, or changes nothing", async () => {
   const backend = await startBackend();
   try {
@@ -305,7 +306,7 @@ test("UpgradeItemBulk levels an item to the level asked for at once, or changes 
     await give("AccountResource:heroxp", 2000);
     const [heroId] = await find("Hero:hid_constructor_rushbase_uc_t01");
     // Uncommon costs 150 a level: levels 1 to 4 cost 150 + 300 + 450 + 600.
-    const bulk = (body) => command("UpgradeItemBulk", { targetItemId: heroId, desiredTier: "", conversionRecipeIndexChoice: 0, ...body });
+    const bulk = (body) => command("UpgradeItemBulk", { targetItemId: heroId, desiredTier: "no_tier", conversionRecipeIndexChoice: -1, ...body });
     assert.equal((await bulk({ desiredLevel: 5 })).status, 200);
     assert.equal((await find("Hero:hid_constructor_rushbase_uc_t01"))[1].attributes.level, 5);
     assert.equal((await find("AccountResource:heroxp"))[1].quantity, 500);

@@ -115,6 +115,17 @@ test("slotting fills the page's sections, replaces a slotted item and earns book
     assert.equal((await book.itemsOf("Hero:hid_commando_007_r_t01", "collection_book_people0"))[0][1].attributes.level, 2);
     assert.equal((await book.run("UpgradeSlottedItem", { targetItemId: second })).status, 400);
 
+    // From 12.21 to the level picked at once, or by one with -1; more than the hero XP pays for changes nothing.
+    const slottedLevel = async () => (await book.itemsOf("Hero:hid_commando_007_r_t01", "collection_book_people0"))[0][1].attributes.level;
+    const upgradeTo = (desiredLevel) => book.run("UpgradeSlottedItem", { targetItemId: second, desiredLevel }, "collection_book_people0");
+    assert.equal((await upgradeTo(9)).status, 400);
+    assert.equal(await slottedLevel(), 2);
+    await book.give("AccountResource:heroxp", 100000);
+    assert.equal((await upgradeTo(-1)).status, 200);
+    assert.equal(await slottedLevel(), 3);
+    assert.equal((await upgradeTo(6)).status, 200);
+    assert.equal(await slottedLevel(), 6);
+
     // A full section is Completed; the page is too once every section is.
     const defenders = ["c", "uc", "r", "vr", "sr"].map((rarity) => `Defender:did_defenderassault_basic_${rarity}_t01`);
     await book.give("CollectionBookPage:pagePeople_Defenders");

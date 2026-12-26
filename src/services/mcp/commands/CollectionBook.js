@@ -1,6 +1,6 @@
 import { bookProfiles, claimBookLevel, claimPageRewards, researchItem, slotItem, unslotItem } from "../../../collectionbook/book.js";
 import { McpError } from "../../../errors.js";
-import { convertItem, upgradeItem } from "../../../profiles/upgrades.js";
+import { convertItem, upgradeItem, upgradeItemBulk } from "../../../profiles/upgrades.js";
 import { conversionResult } from "./Upgrades.js";
 
 // SlotItemInCollectionBook and ClaimCollectionBookRewards are profile0 commands (UFortMcpProfileAccount), 4.5's
@@ -24,8 +24,11 @@ export function claimCollectionBookPageRewards({ req, session, profileId, notifi
   claimPageRewards(session, req.body?.pageTemplateId, req.body?.sectionId, req.body?.selectedRewardIndex ?? 0, notifications);
 }
 
+// 12.21 adds desiredLevel, UpgradeItemBulk's for a slotted item (14.00 0x3044E90); -1 is one level, as without it.
 export function upgradeSlottedItem({ req, session, profileId }) {
-  upgradeItem(session, req.body?.targetItemId, bookProfile(profileId));
+  const { targetItemId, desiredLevel } = req.body ?? {};
+  if (desiredLevel > 0) upgradeItemBulk(session, targetItemId, desiredLevel, undefined, undefined, bookProfile(profileId));
+  else upgradeItem(session, targetItemId, bookProfile(profileId));
 }
 
 export function convertSlottedItem({ req, session, profileId, notifications }) {
