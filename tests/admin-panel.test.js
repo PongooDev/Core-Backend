@@ -128,6 +128,17 @@ test("kick, ban, reset and delete control an account's access and progress", asy
     const wiped = await admin(backend, `/accounts/${player.accountId}/reset`, { profiles: "all" });
     assert.deepEqual([wiped.status, wiped.body.profiles], [200, []]);
 
+    // One player's damaged file leaves the dashboard and the player list open, and "all" makes the player whole again.
+    const file = path.join(backend.dataDir, "accounts", player.accountId, "profiles", "profile0.json");
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, "\0".repeat(64));
+    assert.equal((await admin(backend, "/overview")).status, 200);
+    const listed = await admin(backend, "/accounts");
+    assert.equal(listed.status, 200);
+    assert.match(listed.body.find((account) => account.id === player.accountId).damaged, /profile0\.json is damaged/);
+    assert.equal((await admin(backend, `/accounts/${player.accountId}/reset`, { profiles: "all" })).status, 200);
+    assert.equal((await admin(backend, "/accounts")).body.find((account) => account.id === player.accountId).damaged, undefined);
+
     assert.equal((await admin(backend, `/accounts/${player.accountId}/delete`, { confirm: "wrong" })).status, 400);
     assert.equal((await admin(backend, `/accounts/${player.accountId}/delete`, { confirm: "Troublemaker" })).status, 200);
     assert.equal((await admin(backend, `/accounts/${player.accountId}`)).status, 404);

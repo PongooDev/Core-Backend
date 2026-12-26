@@ -4761,7 +4761,7 @@
         },
           el("span", { class: "avatar", text: initial(a.displayName) }),
           el("span", { class: "name", text: a.displayName }),
-          a.banned ? chip("Banned", "bad") : el("span", { class: `dot ${a.online ? "on" : ""}`, title: a.online ? "Online" : "Offline" }),
+          a.banned ? chip("Banned", "bad") : a.damaged ? chip("Damaged profile", "bad") : el("span", { class: `dot ${a.online ? "on" : ""}`, title: a.online ? "Online" : "Offline" }),
           el("span", { class: "sub", text: `Lv ${a.level ?? "—"} · ${fmt(a.vbucks)} V-Bucks · ${ago(a.lastLogin)}` })))) : [el("li", { class: "empty", text: state.accounts.length ? "No matches" : "No accounts yet. They appear after a first login." })]));
       };
       search.addEventListener("input", render);

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { isBookPage } from "../collectionbook/book.js";
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { notFound, sendError } from "../errors.js";
+import { DamagedJsonError } from "../json-file.js";
 import { getNode } from "../gamedata/homebase.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest, questName } from "../gamedata/quests.js";
@@ -286,7 +287,15 @@ export function adminRoutes(context) {
     const stamp = profiles.stamp(accountId, "profile0");
     const kept = profileSummaries.get(accountId);
     if (kept && stamp !== null && kept.stamp === stamp) return kept.summary;
-    const profile = loadIfExists(accountId, "profile0");
+    let profile = null;
+    try {
+      profile = loadIfExists(accountId, "profile0");
+    } catch (error) {
+      // One damaged file doesn't keep the dashboard and the list of every other player from opening.
+      if (!(error instanceof DamagedJsonError)) throw error;
+      profileSummaries.delete(accountId);
+      return { level: null, vbucks: 0, tutorialCompleted: false, chapterTwoIntroPlayed: false, damaged: error.message };
+    }
     const found = {
       level: profile?.stats.attributes.level ?? null,
       vbucks: profile ? sum(profile, currencies[0].templates) : 0,
