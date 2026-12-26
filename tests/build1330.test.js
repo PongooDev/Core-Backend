@@ -84,7 +84,7 @@ test("13.30's second Summer Splash wave: Payback!, One Shot and Catch!, one at a
     assert.ok(epicPlaylistImageOf(playlistName, v1330), playlistName);
     assert.deepEqual(playlistTeamsOf(`${v1330}:0:NA:${playlistId}`, v1330), playlistTeams, id);
   });
-  assert.equal(epicPlaylistImageOf("Playlist_RespawnPB_Duos", v1320), null, "13.20's page is as it was");
+  assert.equal(epicPlaylistImageOf("Playlist_RespawnPB_Duos", v1320), epicPlaylistImageOf("Playlist_RespawnPB_Duos", v1330), "13.20 has it too (Core-Backend #591)");
   // A build with neither mode of its own finds the earlier season's by id and name, as before 13.30.
   assert.deepEqual([ltmOfPlaylist(251, "4039451").id, ltmOfBucketPlaylist({ playlistName: "playlist_respawn_squads" }, "4039451").id], ["oneShotWinterfest1131", "rumbleSquads"]);
   const held = buildPlaylists[v1330];

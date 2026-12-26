@@ -143,7 +143,7 @@ test("12.41's lobby card for Astronomical is Epic's page's: its tile, LIVE EVENT
   assert.equal(astronomical.description, "Drop into Sweaty Sands for the ride of your life. (Photosensitivity Warning)");
   assert.equal(astronomical.special_border, "None");
   const earlier = entry(v1240);
-  assert.match(earlier.image, /MechVisitor_NOREFLECTION_Screenshot/, "12.40 keeps the page it had");
+  assert.match(earlier.image, /10BR_In-Game_Farewell_ModeTile-1024x512/, "12.40 keeps the page it had");
   assert.equal(earlier.violator, "LIVE EVENT!");
   assert.equal(earlier.display_name, undefined);
   assert.equal(entry("9380822").display_name, undefined, "10.40's The End keeps its card");

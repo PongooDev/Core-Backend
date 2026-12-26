@@ -63,7 +63,7 @@ test("Rally Royale came with 14.30: Epic's 16 player Solo and Duos on, the other
       [`Playlist_Argon_HighTower_${playlistName}`, playlistId, teams, size, on], id);
     assert.deepEqual([hasLtm(id, v1430), hasLtm(id, v1420)], [true, false], id);
     assert.match(epicPlaylistImageOf(own.playlistName, v1430), /RallyRoyale/, id);
-    assert.equal(epicPlaylistImageOf(own.playlistName, v1420), null, id);
+    assert.ok(epicPlaylistImageOf(own.playlistName, v1420), `${id}: a build before it has a picture too (Core-Backend #591)`);
   }
 });
 

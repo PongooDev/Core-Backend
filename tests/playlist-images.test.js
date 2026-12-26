@@ -5,9 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
 import { buildVersions } from "../src/builds/detect.js";
-import { hasLtm, ltmIds, ltms } from "../src/events/ltms.js";
+import { hasLtm, ltmFrontEndPlaylists, ltmIds, ltmOn, ltmPlaylistOverrides, ltms } from "../src/events/ltms.js";
 import { imageHostOf, isImageHost } from "../src/services/content/imagehosts.js";
 import { contentPage } from "../src/services/content/pages.js";
+import { arenaTournamentInformation, hasArena } from "../src/tournaments/arena.js";
 import { epicPlaylistImageOf, epicPlaylistImages, playlistImageModes, playlistImagePath, playlistImagesFor, playlistInformationFor } from "../src/services/content/playlistimages.js";
 import { get, post, send, startBackend } from "./helpers.js";
 
@@ -77,7 +78,7 @@ test("4.0 and 4.1 get Epic's pictures per playlist; 3.6 and older get no section
     assert.equal(byName.Playlist_DefaultSolo._type, "PlaylistImageEntry");
     assert.equal(byName.Playlist_50v50.image, epicPlaylistImages.Playlist_50v50);
     assert.notEqual(byName.Playlist_DefaultSolo.image, byName.Playlist_DefaultSquad.image, "each mode its own picture");
-    assert.equal(byName.Playlist_SkySupply_Duos, undefined, "a playlist without a picture keeps the game's default");
+    assert.equal(byName.Playlist_SkySupply_Duos.image, epicPlaylistImages.Playlist_DefaultDuo, "a mode Epic made no picture for has the default mode's of its size (#591)");
     for (const entry of images) assert.ok(page._images_.includes(entry.image), "precached");
   }
   for (const build of [v36, "3541083", undefined]) assert.equal(contentPage(undefined, undefined, build).playlistimages, undefined, String(build));
@@ -132,41 +133,10 @@ test("the admin panel sets, validates and resets a playlist's picture, and keeps
   }
 });
 
-// Core-Backend #319: every LTM the backend offers on a build with tile pictures has Epic's picture, but the two Epic never
-// ran (Sky Supply, Impact), which keep the default one unless the host sets one.
-test("every LTM of 4.0 on has Epic's tile picture but Sky Supply and Impact (#319)", () => {
-  const without = playlistImageModes().filter(({ epic }) => !epic).map(({ playlistName }) => playlistName).sort();
-  // 6.10's default modes with glider redeploy and its tournament playlists had no tile of their own either, nor 6.20's
-  // Fortnitemares tournament playlists, nor 6.30's Scavenger Pop-Up Cup ones, nor 7.20's Ice Storm ones. 6.20's Fortnitemares modes have Epic's (#348,
-  // below). 7.00's Creative (Playlist_PlaygroundV2) and 7.30's NFL Rumble (Playlist_Omaha) have the tiles Epic's later page
-  // names for them (below). 7.30's Party at Pleasant Park (Playlist_Music_Highest) has none: that page names its playlist only
-  // with a later event's tile, and no Showtime tile of Epic's was found (🟡 the default tile until the host sets one).
-  // 8.40's Air Royale (Playlist_Goose_Duos) and Food Fight: Deep Fried (Playlist_Barrier_16_B_Lava) have Epic's (#422), and
-  // 8.50's Endgame (Playlist_Ashton_*) the page's Playlist_Ashton_Sm tile, and 9.21's Horde Rush (Playlist_Mash_Squads) its
-  // 09BR_LTM_HordeRush_Mode_Tile (#446), 9.01's Wick's Bounty (Playlist_Wax_*) its WicksBounty_Announce_PlaylistTile and 9.10's
-  // Unvaulted (Playlist_Unvaulted_Squads) BR_LTM_Unvaulted, and 9.30's 14 Days of Summer modes their 09BR_14DoS_LTM_* tiles (#453).
-  // 9.00's Trios (Playlist_Trios) has Season 9's 09BR_Launch_ModeTiles_Trios (#478). 10.00's Arsenal has none
-  // (Playlist_Gungame_Reverse: the CDN's only gun game tile is 9.30's 14 Days of Summer 09BR_14DoS_LTM_GunGame_ModeTile),
-  // nor 10.00's Arena Trios (Playlist_ShowdownAlt_Trios, #462), like the Solo and Duos of the same tournament family, nor
-  // 10.10's tournament Trios (Playlist_ShowdownTournament_Trios, #465), whose tiles are tournamentinformation's.
-  // 10.40's Creative island modes (#466) have no tile of Epic's recorded either (🟡 the default tile until the host sets one), nor
-  // 11.31's Winterfest One Shot Duos (Playlist_Low_Duos) and 13.30's Solo (Playlist_Low_Solo), theirs from 13.00's page only. 11.31's Battle Lab has its 11BR_BattleLabs_PlaylistTile (#1017).
-  // 12.21's Spy Games Operations (Playlist_Rumble_Op, Playlist_Cobalt_Squads_P_Respawn, and 12.40's Playlist_Cobalt_Duos_P_Respawn) have none on Core's page yet (🟡 the
-  // default tile). 12.50's Party Royale (Playlist_Papaya) and Operation: Payload (Playlist_Uranium_P) have Epic's tiles from 12.50's page
-  // only (expectedTile below), none on earlier builds'. 12.60's Operation: Infiltration (Playlist_Infiltration) has Epic's
-  // from 12.60's page only (expectedTile below), none on earlier builds'. 12.61's The Device (Playlist_Fritter_40) has Epic's from
-  // 12.61's page only (expectedTile below), and 13.20's Close Encounters Squads (Playlist_Close_Squads) and Unvaulted Duos theirs
-  // from 13.20's only, and 13.30's Payback! Duos (Playlist_RespawnPB_Duos) from 13.30's only, and Knockout: Shuffle's and Air Raid's (Playlist_Mira_*, Playlist_Antares_*) and Tank Battle's Solo and Duos from 13.40's only.
-  // 14.10's Marvel Knockout (Playlist_Cobalt_HT_*) and Marvel Standoff (Playlist_Hightower*) have theirs from 14.10's only, Marvel Takeover (Playlist_HighTower_Hydro*) from 14.20's only, Rally Royale (Playlist_Argon_*) and Takeover (Playlist_Hydrogen*) from 14.30's only, and Fortnitemares (Playlist_ArsenicCore_*) from 14.40's only.
-  // 13.40's Fishing Frenzy (Playlist_Polaris_Solo), Rags to Riches (Playlist_Titanium_*) and Buckle Up! (Playlist_Nitrogen*) have theirs from 13.40's only.
-  assert.deepEqual(without.filter((name) => !name.startsWith("Playlist_Creative_")), ["Playlist_Antares_Duos", "Playlist_Antares_Squads", "Playlist_Argon_HighTower_Duos", "Playlist_Argon_HighTower_Duos_16", "Playlist_Argon_HighTower_Solo", "Playlist_Argon_HighTower_Solo_16", "Playlist_Argon_HighTower_Squads", "Playlist_Argon_HighTower_Squads_16", "Playlist_ArsenicCore_Duos", "Playlist_ArsenicCore_Solo", "Playlist_ArsenicCore_Squads", "Playlist_Close_Squads", "Playlist_Cobalt_Duos_P_Respawn", "Playlist_Cobalt_HT_Duos", "Playlist_Cobalt_HT_Squads", "Playlist_Cobalt_HT_Trios", "Playlist_Cobalt_Squads_P_Respawn",
-    "Playlist_Deimos_DuoShow", "Playlist_Deimos_Duo_WinterShow", "Playlist_Deimos_SoloShow", "Playlist_Deimos_Solo_WinterShow",
-    "Playlist_Deimos_SquadShow", "Playlist_Deimos_Squad_WinterShow", "Playlist_Fritter_40", "Playlist_GRD_Duos", "Playlist_GRD_Solo", "Playlist_GRD_Squads", "Playlist_Gungame_Reverse",
-    "Playlist_HighTower_Hydro", "Playlist_HighTower_Hydro_12v12", "Playlist_Hightower", "Playlist_Hightower_12", "Playlist_Hydrogen", "Playlist_Hydrogen8v8", "Playlist_Impact_Duos", "Playlist_Impact_Solo", "Playlist_Impact_Squads", "Playlist_Infiltration", "Playlist_Low_Duos", "Playlist_Low_Solo", "Playlist_Mira_Duos", "Playlist_Mira_Squads", "Playlist_Music_Highest", "Playlist_Nickel_Trios", "Playlist_Nitrogen12_Duos", "Playlist_Nitrogen12_Trios", "Playlist_Nitrogen14_Duos", "Playlist_Nitrogen_Solo", "Playlist_Papaya", "Playlist_Polaris_Solo", "Playlist_RespawnPB_Duos", "Playlist_Respawn_24_Low", "Playlist_Respawn_24_SolidGold", "Playlist_Respawn_24_Unvaulted", "Playlist_Respawn_24_Vamp", "Playlist_Rumble_Op",
-    "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Squads",
-    "Playlist_ShowdownAlt_Trios", "Playlist_ShowdownTournament_CobaltHT_Duos", "Playlist_ShowdownTournament_CobaltHT_Trios", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Squads",
-    "Playlist_ShowdownTournament_Trios", "Playlist_Showdown_Duos", "Playlist_Showdown_Solo", "Playlist_Showdown_Squads", "Playlist_SkySupply",
-    "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Tank_Duos", "Playlist_Tank_Solo", "Playlist_Titanium_Duos", "Playlist_Titanium_Solo", "Playlist_Titanium_Squads", "Playlist_Unvaulted_Duos", "Playlist_Uranium_P"]);
+// Core-Backend #319, #591: every LTM has a picture. The panel's list has none only for the playlists whose tile is tournamentinformation's.
+test("every LTM of 4.0 on has a tile picture but the tournaments' and the Arena's (#319, #591)", () => {
+  const without = playlistImageModes().filter(({ epic }) => !epic).map(({ playlistName }) => playlistName);
+  assert.deepEqual(without.filter((name) => !eventPlaylists.has(name)), ["Playlist_Fritter_40"], "The Device's is 12.61's page's only");
   const score = "/content/api/playlist-images/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
   for (const name of ["Playlist_Score_Solo", "Playlist_Score_Duos", "Playlist_Score_Squads"]) assert.equal(epicPlaylistImages[name], score, name);
   // Season 5's others, as Epic's page of 28 August 2018 named them.
@@ -316,14 +286,14 @@ const tileFiles = [
   [["Playlist_Barrier", "Playlist_Barrier_12"], "playlistinformation/BR06_LobbyTile_FoodFight-1024x512-5e1540a0a2ba0a1f663d32c60cfec3a360278672.png"],
   [["Playlist_WW_Solo", "Playlist_WW_Duos", "Playlist_WW_Squads"], "playlistinformation/BR06_ModeTile_LTM_WildWest-1024x512-f67d9d1dd2ca0b290c92b1380240429f0f257a10.jpg"],
   [["Playlist_Respawn_24"], "playlistinformation/BR06_ModeTile_TDM-1024x512-878ba9f92deb153ec85f2bcbce925e185344290e.jpg"],
-  [["Playlist_Classic_Solo", "Playlist_Classic_Duos", "Playlist_Classic_Squads", "Playlist_Unvaulted_Squads"], "playlistinformation/BR_LTM_Unvaulted-1024x512-d3cbe3c4a756190279af4ce98773d6599f7aab4f.jpg"],
+  [["Playlist_Classic_Solo", "Playlist_Classic_Duos", "Playlist_Classic_Squads", "Playlist_Unvaulted_Duos", "Playlist_Unvaulted_Squads"], "playlistinformation/BR_LTM_Unvaulted-1024x512-d3cbe3c4a756190279af4ce98773d6599f7aab4f.jpg"],
   [["Playlist_Vamp_Solo", "Playlist_Vamp_Duo", "Playlist_Vamp_Squad"], "playlistinformation/BR_LTM_Siphon-1024x512-66cb27084be50387682989b50a01dbc9e42f5a5d.jpg"],
   [["Playlist_33"], "playlistinformation/BR07_14-DoF_Social-1024x512-5fa7dd4752d1f0cc1a101f09cb170d0f5b2a31cf.jpg"],
   [["Playlist_Hard_Squads"], "playlistinformation/BR_LTM_Barebones-1024x512-4a29337febb04e9043d57c9e61afe849f8a9e9c7.jpg"],
   [["Playlist_Slide_Solo", "Playlist_Slide_Duos"], "playlistinformation/BR_LTM_Slide-1024x512-189625349e80dc81e225691aa952ffd280996058.jpg"],
   [["Playlist_Ground_Squads"], "playlistinformation/BR_LTM_GroundGame-1024x512-37a4d1d335b4c9427bdc672db0f335f4df813874.jpg"],
   [["Playlist_Sneaky_Solo"], "playlistinformation/BR_LTM_SneakySilencers-1024x512-1669e2eeddca63b61e9b94cc19c3ec502fd33f29.jpg"],
-  [["Playlist_Low_Squads"], "playlistinformation/BR_LTM_OneShot-1024x512-9914c2c88b21f72f9628681e0cbcd20bb7311a3f.jpg"],
+  [["Playlist_Low_Solo", "Playlist_Low_Duos", "Playlist_Low_Squads"], "playlistinformation/BR_LTM_OneShot-1024x512-9914c2c88b21f72f9628681e0cbcd20bb7311a3f.jpg"],
   [["Playlist_50v50HE"], "playlistinformation/BR_LTM_HighExplosives50s-1024x512-3a8d44af3c2718b5aaaaebbd4627258a657bf0bf.jpg"],
   [["Playlist_Close_50"], "playlistinformation/BR_LTM_CloseEncounters50s-1024x512-03dcc058e1bec3e853b3ee20594128805223b5a3.jpg"],
   [["Playlist_Barrier_16"], "playlistinformation/BR_LTM_FoodFight16-1024x512-309538a1b961b5ab0c22417ab34170cc302bbab8.jpg"],
@@ -368,10 +338,11 @@ const tileFiles = [
   [["Playlist_Respawn_20_Lava"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_LavaRumble_ModeTile-1024x512-29cc6ad680519d8f792bf1fa4053cf9191f84b6e.jpg"],
   [["Playlist_Behind_Duos"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_LeaveNoneBehind_ModeTile-1024x512-bfe65d02a5d42577d22c133d25ad9c9fb62a35a0.jpg"],
   [["Playlist_Race"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_Surfin_ModeTile-1024x512-ebff23e30b121cfe3eecf173949c055325522090.jpg"],
-  [["Playlist_Tank_Squads"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg"],
+  [["Playlist_Tank_Squads", "Playlist_Tank_Solo", "Playlist_Tank_Duos"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg"],
   [["Playlist_Respawn_Squads"], "playlistinformation/BR06_ModeTile_TDM-1024x512-878ba9f92deb153ec85f2bcbce925e185344290e.jpg"],
-  // 10.40's The End (Playlist_Music_High, Epic's page on the event's day) and The Combine.
-  [["Playlist_Music_High"], "playlistinformation/v94/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png"],
+  [["Playlist_Gungame_Reverse"], "playlistinformation/14DaysofSummer/09BR_14DoS_LTM_GunGame_ModeTile-1024x512-409bcc8860d5bd4342f61b9ce0e9f39da7e05ddf.jpg"],
+  // 10.40's The End (Playlist_Music_High, Epic's later page: the event day's picture is too large for the client, #591) and The Combine.
+  [["Playlist_Music_High"], "playlistinformation/v94/10BR_In-Game_Farewell_ModeTile-1024x512-3c6326529cb23dbe465594a4266f2054ba52e4ad.jpg"],
   [["Playlist_Crucible_Solo"], "playlistinformation/v94/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg"],
   // 10.20's guided tutorial (Epic's pages of 13 October and 7 December 2019).
   [["Playlist_Tutorial_1"], "playlistinformation/v94/FORT_Tile_Tutorial-1024x512-72a618fa185a0bbc26ab6a290bc0a45cf460c576.png"],
@@ -407,7 +378,7 @@ const tileFrom1200Of = new Set(["Playlist_DefaultSolo", "Playlist_DefaultDuo", "
   "Playlist_Creative_ZebraWallet_DH", "Playlist_Creative_ZebraWallet_V", "Playlist_Creative_ZebraWallet_Random", "Playlist_Creative_ZebraWallet_Random2",
   "Playlist_Rumble_Op", "Playlist_Cobalt_Squads_P_Respawn", "Playlist_Cobalt_Duos_P_Respawn"]);
 // 10.00 on (#591): the tile 12.00's page gives the same playlist, or the same Creative island in another size.
-const tileOfLaterPage = { Playlist_Gungame_Reverse: "09BR_14DoS_LTM_GunGame", Playlist_Low_Duos: "11BR_In-Game_LTM_OneShot",
+const tileOfLaterPage = { Playlist_Low_Duos: "11BR_In-Game_LTM_OneShot",
   Playlist_Creative_BeachAssault: "EN_CM09_BeachAssault", Playlist_Creative_KaleTofu: "10CM_LTM_KnockTown", Playlist_Creative_Vigilante: "09BR_LTM_DowntownDrop",
   Playlist_Creative_PuppyHugs: "09CM_In-Game_PropHunt", Playlist_Creative_PuppyHugs_40: "09CM_In-Game_PropHunt",
   Playlist_Creative_Squad_Battle_16_A: "09CM_WorldCup_FeatIsland_JunkyardJuke", Playlist_Creative_Squad_Battle_32_A: "09CM_WorldCup_FeatIsland_SkyStation",
@@ -435,8 +406,8 @@ const tileFrom1261Of = (name, build) => (Number(build) >= 13498980 && name === "
 // 13.00's page: Season 13's launch tiles and the Summer Splash One Shot tile.
 const tileFrom1300Of = (name, build) => (Number(build) >= 13649278 && ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad", "Playlist_Trios",
   "Playlist_Low_Solo", "Playlist_Low_Duos", "Playlist_Low_Squads"].includes(name) ? epicPlaylistImageOf(name, build) : undefined);
-// 13.20: Unvaulted's Duos (Epic's page of 15 July 2020), and Close Encounters' Squads by their new name.
-const tileFrom1320Of = (name, build) => (Number(build) >= 13777676 && ["Playlist_Unvaulted_Duos", "Playlist_Close_Squads"].includes(name)
+// 13.20: Close Encounters' Squads by their new name.
+const tileFrom1320Of = (name, build) => (Number(build) >= 13777676 && ["Playlist_Close_Squads"].includes(name)
   ? epicPlaylistImageOf(name, build) : undefined);
 // 13.30: Payback!'s Duos, with its Squads' tile.
 const tileFrom1330Of = (name, build) => (Number(build) >= 13884634 && name === "Playlist_RespawnPB_Duos" ? epicPlaylistImageOf(name, build) : undefined);
@@ -453,7 +424,18 @@ const tileFrom1420Of = (name, build) => (Number(build) >= 14354056 && /^Playlist
 const tileFrom1430Of = (name, build) => (Number(build) >= 14456520 && /^Playlist_(Argon_|Hydrogen)/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
 // 14.40: Fortnitemares: Midas' Revenge's.
 const tileFrom1440Of = (name, build) => (Number(build) >= 14550713 && /^Playlist_ArsenicCore_/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
-const expectedTile = (name, build) => tileFrom1440Of(name, build) ?? tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
+// 9.40 to 12.40: the Final Showdown's playlist (#591).
+const tileFrom940Of = (name, build) => (Number(build) >= 7315705 && Number(build) < 12905909 && name === "Playlist_Music_Highest"
+  ? epicTile("playlistinformation/v94/09BR_RobotFight_ModeTile-1024x512-2a5383ab45d733d276100a14092da01c5db66fb7.jpg") : undefined);
+// #591: a mode no page of the build's day names a tile for has a later build's, a mode without any the build's own default mode's of its size, and
+// a Creative playlist Creative's.
+const standInOf = { Playlist_GRD_Solo: "Playlist_DefaultSolo", Playlist_GRD_Duos: "Playlist_DefaultDuo", Playlist_GRD_Squads: "Playlist_DefaultSquad",
+  Playlist_SkySupply: "Playlist_DefaultSolo", Playlist_SkySupply_Duos: "Playlist_DefaultDuo", Playlist_SkySupply_Squads: "Playlist_DefaultSquad",
+  Playlist_Impact_Solo: "Playlist_DefaultSolo", Playlist_Impact_Duos: "Playlist_DefaultDuo", Playlist_Impact_Squads: "Playlist_DefaultSquad",
+  Playlist_Music_Highest: "Playlist_DefaultSquad" };
+const newestBuild = Object.keys(buildVersions).sort((a, b) => a - b).at(-1);
+const fallbackTile = (name, build) => (standInOf[name] ? expectedTile(standInOf[name], build) : epicPlaylistImageOf(name, newestBuild));
+const expectedTile = (name, build) => tileFrom1440Of(name, build) ?? tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom940Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
@@ -461,24 +443,9 @@ const expectedTile = (name, build) => tileFrom1440Of(name, build) ?? tileFrom143
   ?? laterPageTileOf(name, build)
   ?? (Number(build) >= 6337466 && name === "Playlist_DefaultSolo" ? season9SoloTile : undefined)
   ?? (Number(build) >= 5203069 && Number(build) < 6337466 && tileSeason8Of[name] ? `/content/api/playlist-images/${tileSeason8Of[name]}` : undefined)
-  ?? (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name];
-// No tile of Epic's: Sky Supply and Impact never ran, 6.10's glider redeploy defaults no page names, the tournaments' playlists
-// take their tile from tournamentinformation, and 7.30's Party at Pleasant Park's only tile on Epic's pages is a later event's.
-const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_SkySupply_Squads", "Playlist_Impact_Solo", "Playlist_Impact_Duos",
-  "Playlist_Impact_Squads", "Playlist_GRD_Solo", "Playlist_GRD_Duos", "Playlist_GRD_Squads", "Playlist_Showdown_Solo", "Playlist_Showdown_Duos",
-  "Playlist_Showdown_Squads", "Playlist_ShowdownAlt_Solo", "Playlist_ShowdownAlt_Duos", "Playlist_ShowdownAlt_Squads", "Playlist_Deimos_SoloShow",
-  "Playlist_Deimos_DuoShow", "Playlist_Deimos_SquadShow", "Playlist_Deimos_Solo_WinterShow", "Playlist_Deimos_Duo_WinterShow",
-  "Playlist_Deimos_Squad_WinterShow", "Playlist_Music_Highest", "Playlist_Gungame_Reverse",
-  // Season 8's tournaments' (#421): their tiles are tournamentinformation's.
-  "Playlist_ShowdownTournament_Solo", "Playlist_ShowdownTournament_Duos", "Playlist_ShowdownTournament_Squads",
-  // Season X's tournaments' Trios (#465): its tiles are tournamentinformation's too.
-  "Playlist_ShowdownTournament_Trios",
-  // 10.00's Arena Trios: no tile of Epic's recorded.
-  "Playlist_ShowdownAlt_Trios",
-  // One Shot's Duos: from 10.00 on only (tileOfLaterPage).
-  "Playlist_Low_Duos",
-  // 14.50's Lachlan's Pickaxe Frenzy was a cup: its tile is tournamentinformation's.
-  "Playlist_Nickel_Trios"];
+  ?? (Number(build) >= 4667333 ? tileFrom710Of[name] : undefined) ?? tileOf[name] ?? fallbackTile(name, build);
+// The tournaments' and the Arena's playlists: their tile is tournamentinformation's.
+const eventPlaylists = new Set(ltms.filter((ltm) => ltm.tournament || ltm.arena).map((ltm) => ltm.playlistName));
 test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and Squads keep BR_LobbyTileArt; 8.51 and 10.00 as before (#478)", () => {
   for (const build of ["6337466", "6922310", "7609292"]) {
     assert.equal(epicPlaylistImageOf("Playlist_DefaultSolo", build), season9SoloTile, build);
@@ -532,7 +499,7 @@ const pageTiles = (build) => {
   return { page, entries, byName: new Map(entries.map((entry) => [entry.name, entry])) };
 };
 
-test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, or none where Epic made none, and names no other", () => {
+test("every build from 4.0 on gives every playlist it serves its tile, and names no other", () => {
   assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "14643651"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
@@ -541,8 +508,8 @@ test("every build from 4.0 to 11.31 gives every playlist it serves Epic's tile, 
     const served = ["Playlist_DefaultSolo", "Playlist_DefaultDuo", "Playlist_DefaultSquad",
       ...ltms.filter((ltm) => ltm.playlistName && hasLtm(ltm.id, build)).map((ltm) => ltm.playlistName)];
     for (const name of served) {
-      if (noEpicTile.includes(name) && !(Number(build) >= 11556442 && tileFrom1200Of.has(name)) && !tileFrom1241Of(name, build) && !laterPageTileOf(name, build)) {
-        assert.equal(byName.get(name), undefined, `${build} ${name}: the default picture`);
+      if (eventPlaylists.has(name)) {
+        assert.equal(byName.get(name), undefined, `${build} ${name}: tournamentinformation's`);
         continue;
       }
       assert.equal(byName.get(name)?.image, expectedTile(name, build), `${build} ${name}`);
@@ -564,7 +531,7 @@ test("7.00 to 7.40's Creative tile is Epic's CM_LobbyTileArt, no border, and 7.3
       { image: creative, playlist_name: "Playlist_PlaygroundV2", special_border: "None", _type: "FortPlaylistInfo" }, build);
     assert.ok(contentPage(undefined, undefined, build)._images_.includes(creative), `${build} precaches it`);
     if (Number(build) >= 4834550) assert.equal(entries.find((entry) => entry.playlist_name === "Playlist_Omaha")?.image, nfl, `${build} NFL Rumble`);
-    assert.equal(entries.some((entry) => entry.playlist_name === "Playlist_Music_Highest"), false, `${build}: Party at Pleasant Park keeps the default`);
+    assert.equal(entries.find((entry) => entry.playlist_name === "Playlist_Music_Highest").image, epicPlaylistImageOf("Playlist_DefaultSquad", build), `${build}: Party at Pleasant Park's stand-in`);
   }
   for (const build of tileBuilds.filter((build) => Number(build) < 4629139)) {
     const { byName, page } = pageTiles(build);
@@ -660,44 +627,83 @@ test("12.00's page uses Epic's Season 12 playlistinformation tiles and violators
   assert.equal(s11.get("Playlist_Creative_Hyena_G").violator, "COMMUNITY CREATED");
 });
 
-// #591: the modes the panel can turn on whose tile keeps the client's default picture, by PlaylistName. Epic made no tile for them, or none is
-// recorded. A new mode needs a picture (playlistimages.js) or a line here.
-const withoutPicture = {
-  "Sky Supply and Impact, which never ran": ["SkySupply", "SkySupply_Duos", "SkySupply_Squads", "Impact_Solo", "Impact_Duos", "Impact_Squads"],
-  "6.10's default modes with glider redeploy": ["GRD_Solo", "GRD_Duos", "GRD_Squads"],
-  "7.30's Party at Pleasant Park and 8.51's Unvaulting": ["Music_Highest"],
-  "tournaments and Arena, whose tile is tournamentinformation's": ["Showdown_Solo", "Showdown_Duos", "Showdown_Squads", "ShowdownAlt_Solo", "ShowdownAlt_Duos",
-    "ShowdownAlt_Trios", "ShowdownAlt_Squads", "ShowdownTournament_Solo", "ShowdownTournament_Duos", "ShowdownTournament_Trios", "ShowdownTournament_Squads",
-    "ShowdownTournament_CobaltHT_Trios", "ShowdownTournament_CobaltHT_Duos", "Nickel_Trios", "Deimos_SoloShow", "Deimos_DuoShow", "Deimos_SquadShow", "Deimos_Solo_WinterShow", "Deimos_Duo_WinterShow", "Deimos_Squad_WinterShow"],
-  "Creative islands no page has a tile for: Echo Point, Vertigo, Retribution, Mansion of Power, Search and Destroy": ["Creative_EpicPanda", "Creative_Splf",
-    "Creative_Hyena_Z", "Creative_Hyena_M", "Creative_SourDropper_1_BF", "Creative_SourDropper_2_BF"],
-  "10.40's Creative playlists without an island of their own": ["Creative_FFA_v1", "Creative_LTM_v1", "Creative_TDM_v1", "Creative_TDM_v2", "Creative_LTM_16_2v14",
-    "Creative_LTM_16_8v8", "Creative_LTM_16_Coop", "Creative_LTM_16_FFA", "Creative_LTM_40_FFA", "Creative_LTM_40_v1", "Creative_LTM_40_v3", "Creative_LTM_Solo_1",
-    "Creative_LTM_Solo_2", "Creative_LTM_Solo_3", "Creative_LTM_Squad_1", "Creative_LTM_Squad_FFA_1", "Creative_LTM_Squad_FFA_2", "Creative_Map_16",
-    "Creative_Map_40", "Creative_Map_60", "Creative_Map_100"]
-};
-test("no mode the panel can turn on lacks a picture on a build that has it, but the ones named here (#591)", () => {
-  const named = new Set(Object.values(withoutPicture).flat().map((name) => `Playlist_${name}`));
-  const switchable = ltms.filter(({ id, playlistName }) => playlistName && ltmIds.includes(id));
-  const lacking = new Map();
+// #591: what a host can have on the mode screen isn't only what Epic ran on the build (hasLtm): a switch offers a mode on every build, whose client
+// shows it when its own data has the playlist. So the check takes the lobby's list with every switch on and with All game modes on, not hasLtm.
+test("every mode a host can put on the mode screen has a picture, on every build (#591)", () => {
+  const switches = Object.fromEntries(ltmIds.map((id) => [id, true]));
+  const creativeLtmIslands = Object.fromEntries(ltms.filter((ltm) => ltm.creativeIsland).map((ltm) => [ltm.playlistName, ["1111-1111-1111"]]));
+  const lacking = [];
+  const seen = new Set();
   for (const build of tileBuilds) {
     const { byName } = pageTiles(build);
-    for (const { id, playlistName } of switchable) {
-      if (hasLtm(id, build) && !byName.get(playlistName)?.image) lacking.set(playlistName, [...(lacking.get(playlistName) ?? []), build]);
+    for (const settings of [{ matchmakingModes: switches, creativeLtmIslands }, { allGameModes: true, creativeLtmIslands }]) {
+      const offered = [...ltmFrontEndPlaylists(build, settings).filter(({ enabled }) => enabled).map(({ name }) => name), ...ltmPlaylistOverrides(build, settings),
+        ...ltms.filter((ltm) => ltm.playlistName && hasLtm(ltm.id, build) && !eventPlaylists.has(ltm.playlistName)).map((ltm) => ltm.playlistName)];
+      for (const name of offered) {
+        seen.add(name);
+        if (!byName.get(name)?.image) lacking.push(`${name} on ${buildVersions[build]}`);
+      }
     }
   }
-  for (const [name, builds] of lacking) assert.ok(named.has(name), `${name} has no picture on ${builds.join(", ")}`);
-  assert.deepEqual([...named].filter((name) => !lacking.has(name)), [], "named here, but it has one everywhere");
+  assert.deepEqual([...new Set(lacking)], []);
+  const unseen = ltms.filter((ltm) => ltm.playlistName && !eventPlaylists.has(ltm.playlistName) && !seen.has(ltm.playlistName)).map(({ id }) => id);
+  assert.deepEqual(unseen, [], "every mode with a playlist was checked on some build");
+  // The Arena's modes, on the builds that have them: a picture of their own, not the game's default one.
+  for (const build of tileBuilds.filter((build) => hasArena(build))) {
+    const entries = arenaTournamentInformation(build, "", {});
+    assert.ok(entries.length, build);
+    for (const entry of entries) assert.match(entry.playlist_tile_image, /Arena_Mode(Select|Tiles)_/, `${build} ${entry.long_format_title}`);
+  }
 });
 
-test("Operation: Knockout's Duos have its Squads' tile from 12.40 on, and Arsenal, One Shot's Duos and 10.40's islands 12.00's (#591)", () => {
+// The client refuses a picture whose width x height x 4 is over 0x800000 bytes (10.40; 6.10's limit is 10,000,000) and shows a white tile (#591).
+const pictureSize = (bytes) => {
+  if (bytes.readUInt32BE(0) === 0x89504e47) return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
+  for (let at = 2; at < bytes.length && bytes[at] === 0xff; at += 2 + bytes.readUInt16BE(at + 2)) {
+    if ([0xc0, 0xc1, 0xc2].includes(bytes[at + 1])) return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)];
+  }
+  return null;
+};
+test("every mode, tournament and Arena picture is small enough for the client to show (#591)", () => {
+  for (const folder of ["../src/services/content/playlist-images/", "../src/tournaments/images/", "../src/tournaments/images/epic/"]) {
+    const dir = new URL(folder, import.meta.url);
+    for (const file of fs.readdirSync(dir).filter((name) => /\.(png|jpe?g)$/i.test(name))) {
+      const size = pictureSize(fs.readFileSync(new URL(encodeURIComponent(file), dir)));
+      assert.ok(size, `${file}: a PNG or JPEG`);
+      assert.ok(size[0] * size[1] * 4 <= 0x800000, `${file} is ${size.join("x")}`);
+    }
+  }
+});
+
+test("9.40's and 9.41's Final Showdown is a mode of their own, off by default, with Epic's tile and LIVE EVENT! (#591)", () => {
+  for (const build of ["7315705", "7609292"]) {
+    const entry = playlistInformationFor(build).playlist_info.playlists.find(({ playlist_name: name }) => name === "Playlist_Music_Highest");
+    assert.match(entry.image, /\/09BR_RobotFight_ModeTile-1024x512-/, build);
+    assert.equal(entry.violator, "LIVE EVENT!", build);
+    assert.equal(ltmOn("finalShowdown", build, {}), false, build);
+    assert.equal(ltmOn("finalShowdown", build, { matchmakingModes: { finalShowdown: true } }), true, build);
+    const listed = ltmFrontEndPlaylists(build, { allGameModes: true }).find(({ name }) => name === "Playlist_Music_Highest");
+    assert.deepEqual([listed.enabled, listed.ltm.id], [true, "finalShowdown"], build);
+  }
+  for (const build of ["7095426", "7658179", "9380822"]) {
+    assert.equal(ltmOn("finalShowdown", build, { allGameModes: true, matchmakingModes: { finalShowdown: true } }), false, `${build} hasn't it`);
+  }
+  assert.equal(playlistInformationFor("6165369").playlist_info.playlists.find(({ playlist_name: name }) => name === "Playlist_Music_Highest").violator, undefined);
+});
+
+test("Operation: Knockout's Duos have its Squads' tile, and One Shot's Duos and 10.40's islands 12.00's (#591)", () => {
   for (const build of ["12837456", "13498980"]) {
     assert.match(epicPlaylistImageOf("Playlist_Cobalt_Duos_P_Respawn", build), /\/12BR_Knockout_PlaylistTile-/);
     assert.equal(epicPlaylistImageOf("Playlist_Cobalt_Duos_P_Respawn", build), epicPlaylistImageOf("Playlist_Cobalt_Squads_P_Respawn", build));
   }
   for (const [name, tile] of Object.entries(tileOfLaterPage)) {
     assert.ok(epicPlaylistImageOf(name, "7658179")?.startsWith(`${playlistImagePath}/${tile}`), name);
-    assert.equal(epicPlaylistImageOf(name, "7609292"), null, `${name} on 9.41`);
+    if (name !== "Playlist_Low_Duos") assert.equal(epicPlaylistImageOf(name, "7609292"), epicPlaylistImageOf(name, "7658179"), `${name} on 9.41`);
+  }
+  // 9.41's modes of #591.
+  for (const [name, tile] of [["Low_Solo", "BR_LTM_OneShot"], ["Low_Duos", "BR_LTM_OneShot"], ["Tank_Solo", "09BR_14DoS_LTM_TankBattle"], ["Tank_Duos", "09BR_14DoS_LTM_TankBattle"],
+    ["Unvaulted_Duos", "BR_LTM_Unvaulted"], ["Gungame_Reverse", "09BR_14DoS_LTM_GunGame"]]) {
+    assert.ok(epicPlaylistImageOf(`Playlist_${name}`, "7609292")?.startsWith(`${playlistImagePath}/${tile}`), name);
   }
 });
 

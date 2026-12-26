@@ -138,7 +138,7 @@ test("12.50's Party Royale and Payload cards have Epic's tiles, Party Royale's E
   const imageOn = (build, name) => page(build).find(({ playlist_name: playlistName }) => playlistName === name)?.image;
   assert.match(imageOn(v1250, "Playlist_Papaya"), /\/EN_12PR_In-Game_Launch_ModeTile-1024x512-13cf734f07363d61f6fec3a2f5486a3550035c32\.jpg$/);
   assert.match(imageOn(v1250, "Playlist_Uranium_P"), /\/12BR_Payload_PlaylistTile_1024x512-1024x512-93cd224901b5d4d6585ed1170c700be4b4d2a5cf\.png$/);
-  assert.equal(imageOn(v1241, "Playlist_Papaya"), undefined, "12.41's page had no Party Royale");
+  assert.equal(imageOn(v1241, "Playlist_Papaya"), imageOn(v1250, "Playlist_Papaya"), "12.41 has it too (Core-Backend #591)");
   assert.match(entry(v1250, "Playlist_Papaya").description, /^Welcome to Party Royale, a new experimental and evolving space\./);
   assert.equal(entry(v1241, "Playlist_Papaya").description, undefined, "12.41's page had no Party Royale");
 });

@@ -116,6 +116,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "teamSplashdown", "tagSquads", "tagSolo", "useWithCareDuos", "teamRumbleSiphon", "buildersParadiseSquads", "loadoutSwapSquads",
   "headshotsDuos", "heavyMetalSquads", "powerUpSolo", "strategicStructuresSquads", "teamRumbleLava", "leaveNoneBehindDuos", "rumbleSquads",
   "stormChasers", "tankBattleSquads",
+  // 9.40's and 9.41's Final Showdown, the live event's playlist, off by default (events/ltms.js).
+  "finalShowdown",
   "highExplosivesSeason9Squads", "sneakySilencersSeason9Solo", "classicSeason9Squads", "catchSeason9Squads", "blitzSeason9Squads",
   // 10.00's (CL-7704164) Team Rumble and Arsenal.
   "teamRumbleSeasonX", "arsenalSeasonX",

@@ -61,7 +61,7 @@ test("the Marvel modes' playlists have 14.10's names, ids and teams, and Epic's 
   const seen = Object.fromEntries(["marvelKnockoutDuos", "marvelKnockoutTrios", "marvelKnockoutSquads", "marvelStandoff", "marvelStandoff12"].map((id) => {
     const { playlistName, playlistId, playlistTeams } = ltm(id);
     assert.match(epicPlaylistImageOf(playlistName, v1410), /Marvel/, id);
-    assert.equal(epicPlaylistImageOf(playlistName, v1400), null, id);
+    assert.ok(epicPlaylistImageOf(playlistName, v1400), `${id}: a build before it has a picture too (Core-Backend #591)`);
     return [id, [playlistName, playlistId, playlistTeams.maxTeamCount, playlistTeams.maxTeamSize]];
   }));
   assert.deepEqual(seen, {

@@ -122,8 +122,8 @@ test("the content page has an Arena entry for each mode on 8.20 on, with colours
   const entries = withoutEpicSeason(page.tournamentinformation.tournament_info.tournaments);
   assert.deepEqual(entries.map((entry) => entry.tournament_display_id), ["epicgames_Arena_S8_Solo", "epicgames_Arena_S8_Duos"]);
   assert.match(entries[0].title_color, /^[0-9A-F]{6}$/);
-  // Core-Backend #422: Epic's Arena tiles are Season X art, so 8.20 to 8.40 keep Core's default tile picture, not Epic's.
-  for (const entry of entries) assert.ok(!String(entry.playlist_tile_image).includes("Arena_ModeSelect"));
+  // Season 8's own tiles aren't recorded: Season X's, not the game's default picture (#591).
+  for (const entry of entries) assert.match(entry.playlist_tile_image, /\/Arena_ModeSelect_Generic_(Solo|Duo)4-1024x512-/);
   assert.ok(page._images_.includes(entries[0].playlist_tile_image));
   assert.equal(contentPage(undefined, undefined, v800).tournamentinformation, undefined);
 });

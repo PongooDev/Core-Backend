@@ -372,7 +372,7 @@ test("The End in the lobby (#485): a running lobby hears of a Start now within a
 });
 
 test("10.40's The End playlist and The Combine have Epic's tiles; 10.40's Block is Deadly Arena", () => {
-  assert.match(epicPlaylistImageOf("Playlist_Music_High", v1040), /MechVisitor_NOREFLECTION_Screenshot/);
+  assert.match(epicPlaylistImageOf("Playlist_Music_High", v1040), /10BR_In-Game_Farewell_ModeTile-1024x512/);
   assert.match(epicPlaylistImageOf("Playlist_Crucible_Solo", v1040), /10BR_TheCombine_ModeTile/);
   const tiles = (build) => contentPage(undefined, undefined, build).playlistinformation.playlist_info.playlists.map(({ playlist_name: name }) => name);
   assert.ok(tiles(v1040).includes("Playlist_Music_High"));

@@ -53,7 +53,7 @@ test("Marvel Takeover is from 14.20 on, 8 v 8 and 12 v 12, with Epic's tile", ()
     assert.deepEqual([own.playlistName, own.playlistId, own.playlistTeams.maxTeamCount, own.playlistTeams.maxTeamSize], [playlistName, playlistId, 2, size]);
     assert.deepEqual([hasLtm(id, v1420), hasLtm(id, v1410)], [true, false], id);
     assert.match(epicPlaylistImageOf(playlistName, v1420), /MarvelTakeover/, id);
-    assert.equal(epicPlaylistImageOf(playlistName, v1410), null, id);
+    assert.ok(epicPlaylistImageOf(playlistName, v1410), `${id}: a build before it has a picture too (Core-Backend #591)`);
   }
 });
 

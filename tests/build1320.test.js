@@ -95,7 +95,7 @@ test("13.20's Summer Splash: nine modes, one at a time on their days, off by def
   const held = buildPlaylists[v1320];
   assert.equal(Object.keys(held).length, 77);
   for (const name of ["Playlist_Vamp_Squad", "Playlist_Close_Squad", "Playlist_Toss_Squads"]) assert.ok(!(name in held), name);
-  assert.equal(epicPlaylistImageOf("Playlist_Unvaulted_Duos", v1300), null, "13.00's page is as it was");
+  assert.equal(epicPlaylistImageOf("Playlist_Unvaulted_Duos", v1300), epicPlaylistImageOf("Playlist_Unvaulted_Duos", v1320), "13.00 has it too (Core-Backend #591)");
 });
 
 const agentOf = (version, cl) => `game=Fortnite, engine=UE4, build=++Fortnite+Release-${version}-CL-${cl}`;

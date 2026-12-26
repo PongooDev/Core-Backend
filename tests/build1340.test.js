@@ -53,7 +53,7 @@ test("Knockout: Shuffle and Knockout: Air Raid are 13.40's and 14.00's, for a ho
     ["knockoutAirRaidSquads", "Playlist_Antares_Squads", 24537, 16, 4], ["knockoutAirRaidDuos", "Playlist_Antares_Duos", 24538, 16, 2]]) {
     hostMode(...mode);
     assert.match(epicPlaylistImageOf(mode[1], v1340), mode[1].includes("Mira") ? /LTM_KnockoutShuffle/ : /LTM_KnockoutAirRaid/);
-    assert.equal(epicPlaylistImageOf(mode[1], v1330), null);
+    assert.ok(epicPlaylistImageOf(mode[1], v1330), "a build before it has a picture too (Core-Backend #591)");
   }
 });
 

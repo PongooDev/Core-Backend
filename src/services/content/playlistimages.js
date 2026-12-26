@@ -38,7 +38,7 @@ import { newsImageUrl } from "./images.js";
 // playlists, High Stakes' (the mode's return under that name), with its HighStakes border: 5.40's own tile of September 2018
 // is neither on Epic's CDN nor in any copy of its pages that could be found. 5.41's Soaring Solos, Duos and Squads
 // (Playlist_Soaring_Solo, _Duos, _Squads) take Soaring 50's tile, as that later page names it for all three. Sky Supply and Impact never ran (Epic made no
-// tile for either), so they keep the default picture unless the host sets one.
+// tile for either), so they have a stand-in (standInTileOf) unless the host sets one.
 // The admin panel's News page sets a playlist's own picture (settings playlistImages {playlistName: image}): an http(s) URL
 // or a PNG/JPEG uploaded as the news pictures are (images.js), served here.
 export const playlistImagesBuild = 4039451;
@@ -191,14 +191,14 @@ const driftinTile = `${tiles}/BR07_ModeTile_LTM_Drifting50s_Powder-1024x512-5fb2
 // the Battle Royale mode select's Creative tile is an AthenaMatchmakingTile like every other mode's, so it shows the
 // playlistinformation entry with its PlaylistName. Core's page had none for it, so the tile kept the blueprint's picture
 // (GameModeImage's brush, T_Athena_Tile_Matchmaking_Default: 7.40's AthenaMatchmakingTile; SetDefaultImage shows it), the
-// generic one every mode without a tile has. T_Creative_Right, which 7.00 to 7.40 also cook (UI/Login/SubGameSelect/
+// generic one every mode without a tile had. T_Creative_Right, which 7.00 to 7.40 also cook (UI/Login/SubGameSelect/
 // Textures), is the subgame select screen's Creative key art (SubgameSelectScreen's ShowCreativeImage), not this tile's.
 // Epic's later page (LawinServer's contentpages.json copy, its playlistinformation lastModified 2019-10-29) names
 // CM_LobbyTileArt for Playlist_PlaygroundV2 (Creative's launch art: a builder with the phone beside a tower, planes and a
 // quad), with no special_border, so no border; on Epic's CDN, checked 2026-11-19: 200, image/jpeg, 527,504 bytes, the hash
 // in its name the file's SHA-1. 7.30's (CL-4834550) NFL Rumble (Playlist_Omaha) has that page's
 // BR07_ModeTile_NFL_TeamRumble (a Patriots and a Rams player; 200, image/jpeg, 312,367 bytes, its SHA-1 the hash), no
-// border. 7.30's Party at Pleasant Park (Playlist_Music_Highest) keeps the default picture: that page names the Showtime
+// border. 7.30's Party at Pleasant Park (Playlist_Music_Highest) has a stand-in (standInTileOf): that page names the Showtime
 // playlists only for later live events that reused them (Playlist_Music_Highest, _Higher, _Med and _Low Season 9's
 // 09BR_RobotFight_ModeTile, the Monster against the Mech; _High Season X's 10BR_In-Game_Farewell_ModeTile), and no Showtime
 // tile of Epic's is in any copy of its pages found or in the Wayback Machine's captures of the CDN's fortnite-game folders
@@ -252,14 +252,18 @@ const strategicStructuresTile = `${tiles}/09BR_14DoS_LTM_StrategicStructures_Mod
 const lavaRumbleTile = `${tiles}/09BR_14DoS_LTM_LavaRumble_ModeTile-1024x512-29cc6ad680519d8f792bf1fa4053cf9191f84b6e.jpg`;
 const leaveNoneBehindTile = `${tiles}/09BR_14DoS_LTM_LeaveNoneBehind_ModeTile-1024x512-bfe65d02a5d42577d22c133d25ad9c9fb62a35a0.jpg`;
 const surfinTile = `${tiles}/09BR_14DoS_LTM_Surfin_ModeTile-1024x512-ebff23e30b121cfe3eecf173949c055325522090.jpg`;
+const arsenalTile = `${tiles}/09BR_14DoS_LTM_GunGame_ModeTile-1024x512-409bcc8860d5bd4342f61b9ce0e9f39da7e05ddf.jpg`;
 const tankBattleTile = `${tiles}/09BR_14DoS_LTM_TankBattle_ModeTile-1024x512-48554aae511d9c5a7ac1a5d4fd54e0f5a37bd66d.jpg`;
 // 10.40's (CL-9380822) The End and The Combine: Epic's page on the event's day (the Wayback Machine's capture of
 // fortnite-game, 13 October 2019 19:11 UTC, playlistinformation lastModified 2019-10-13T10:36:46.023Z) names
-// MechVisitor_NOREFLECTION_Screenshot (the Visitor, 3840x2160; its later page, 10BR_In-Game_Farewell_ModeTile) for
-// Playlist_Music_High, The End's playlist (events/ltms.js theEnd, the only build that serves it), and 10BR_TheCombine_ModeTile
-// for Playlist_Crucible_Solo; no border. Each on Epic's CDN, checked 2026-12-01: 200 (image/png, 1,620,023 bytes; image/jpeg,
-// 114,360 bytes), the hash in each name the file's SHA-1. Its Zone Wars tiles are the creators' LTMs', which aren't served.
-const theEndTile = `${tiles}/MechVisitor_NOREFLECTION_Screenshot-3840x2160-4262b71f448f82a8d4b2aaeb9458f81c34a5715c.png`;
+// MechVisitor_NOREFLECTION_Screenshot (the Visitor, 3840x2160) for Playlist_Music_High, The End's playlist (events/ltms.js
+// theEnd), and 10BR_TheCombine_ModeTile for Playlist_Crucible_Solo; no border. The Visitor's picture shows as a white tile
+// (#591): 10.40's image decoder (the function with "Image is too large to safely display, estimated size",
+// 0xFFFF80089322F5E0 in its IDB) refuses one whose width x height x 4 is over 0x800000 bytes, and 3840x2160 is 33,177,600.
+// Epic's later page (lastModified 2019-10-29) replaced it with 10BR_In-Game_Farewell_ModeTile, 1024x512, so that is The
+// End's here. On Epic's CDN, checked 2026-12-26: 200, image/jpeg, 113,379 bytes; The Combine's 2026-12-01: 114,360 bytes; the
+// hash in each name the file's SHA-1. Its Zone Wars tiles are the creators' LTMs', which aren't served.
+const theEndTile = `${tiles}/10BR_In-Game_Farewell_ModeTile-1024x512-3c6326529cb23dbe465594a4266f2054ba52e4ad.jpg`;
 const combineTile = `${tiles}/10BR_TheCombine_ModeTile-1024x512-3aa8ebdfe1df7d9995e824a781eacdb954ee9615.jpg`;
 // The guided tutorial's (Playlist_Tutorial_1, 10.20 on, PongooDev/CoreV2#912): both pages, 13 October's and 7 December's, name
 // FORT_Tile_Tutorial. On Epic's CDN, checked 2026-12-04: 200, image/png, 161,749 bytes, the hash in its name the file's SHA-1.
@@ -345,6 +349,9 @@ export const epicPlaylistImages = {
   Playlist_Slide_Solo: slideTile,
   Playlist_Ground_Squads: groundGameTile,
   Playlist_Sneaky_Solo: sneakySilencersTile,
+  // Epic's page of 29 October 2019 names it for One Shot's Solo and Duos too (#591).
+  Playlist_Low_Solo: oneShotTile,
+  Playlist_Low_Duos: oneShotTile,
   Playlist_Low_Squads: oneShotTile,
   Playlist_50v50HE: highExplosives50sTile,
   Playlist_Close_50: closeEncounters50sTile,
@@ -376,7 +383,7 @@ export const epicPlaylistImages = {
   // 8.40's Air Royale and Deep Fried (above).
   Playlist_Goose_Duos: airRoyaleTile,
   Playlist_Barrier_16_B_Lava: deepFriedTile,
-  // 8.50's Endgame (above), on 8.51 too. 8.51's Unvaulting (Playlist_Music_Highest) keeps the default picture: no Epic
+  // 8.50's Endgame (above), on 8.51 too. 8.51's Unvaulting (Playlist_Music_Highest) has a stand-in (standInTileOf): no Epic
   // tile of it is recorded (the Wayback Machine's May 2019 captures of the CDN's fortnite-game folders have none).
   Playlist_Ashton_Sm: endgameTile,
   Playlist_Ashton_Md: endgameTile,
@@ -386,6 +393,7 @@ export const epicPlaylistImages = {
   Playlist_Wax_Duos: wicksBountyTile,
   Playlist_Wax_Squads: wicksBountyTile,
   Playlist_Unvaulted_Squads: unvaultedTile,
+  Playlist_Unvaulted_Duos: unvaultedTile,
   // 9.21's Horde Rush (above).
   Playlist_Mash_Squads: hordeRushTile,
   // 9.30's 14 Days of Summer (above).
@@ -405,6 +413,10 @@ export const epicPlaylistImages = {
   Playlist_Respawn_Squads: teamRumbleTile,
   Playlist_Race: surfinTile,
   Playlist_Tank_Squads: tankBattleTile,
+  // Not on that page, which has the Squads' alone: the same mode's (#591).
+  Playlist_Tank_Solo: tankBattleTile,
+  Playlist_Tank_Duos: tankBattleTile,
+  Playlist_Gungame_Reverse: arsenalTile,
   Playlist_Trios: season9TriosTile,
   Playlist_Music_High: theEndTile,
   Playlist_Crucible_Solo: combineTile,
@@ -504,7 +516,6 @@ const epicPlaylistImagesFrom1200 = {
   Playlist_Low_Duos: `${tiles}/11BR_In-Game_LTM_OneShot_Masked_ModeTile-1024x512-4476d00c5477ef51ab440952819296f727cc4126.jpg`,
   Playlist_Omaha: `${tiles}/11BR_NFL_Playlist_Tile-1024x512-767f5e54a71ef1c9fbd4bfdb8c8ec3b15aac8a5e.jpg`,
   Playlist_WW_Solo: wildWest14DaysTile,
-  Playlist_Gungame_Reverse: `${tiles}/09BR_14DoS_LTM_GunGame_ModeTile-1024x512-409bcc8860d5bd4342f61b9ce0e9f39da7e05ddf.jpg`,
   Playlist_Creative_BeachAssault: `${tiles}/EN_CM09_BeachAssaultCreativeLTM_ContestWinner_ModeTile-1024x512-9cdeb2e0ea37179a37d3384cf73c9949d2d19546.jpg`,
   Playlist_Creative_KaleTofu: `${tiles}/10CM_LTM_KnockTown_Playlist-1024x512-72e32b88b332b4d3ee3ee5255eff9522b660485c.jpg`,
   Playlist_Creative_PuppyHugs: `${tiles}/09CM_In-Game_PropHunt_ModeTile-1024x512-1510311027a93a720b42ed22e711c7e478931adb.jpg`,
@@ -524,10 +535,10 @@ const epicPlaylistImagesFrom1200 = {
   // 12.40's Knockout Duos (#591): the page names the Squads alone, so the Duos have their tile.
   ...sameTile(`${tiles}/12BR_Knockout_PlaylistTile-1024x512-455f3aa88d1c74b606b17f84852a4c1bbd82eedb.jpg`, "Cobalt_Squads_P_Respawn", "Cobalt_Duos_P_Respawn")
 };
-// Modes of 10.00 to 11.50 with no tile on Epic's pages of their own days (#591) have the one 12.00's page gives the same playlist: Arsenal, One
+// Modes of 10.00 to 11.50 with no tile on Epic's pages of their own days (#591) have the one 12.00's page gives the same playlist: One
 // Shot's Duos (11.31's Winterfest) and 10.40's featured Creative islands. An island's playlists of another size, which no page names, have its tile.
 const epicPlaylistImagesFromLaterPage = {
-  ...Object.fromEntries(["Gungame_Reverse", "Low_Duos", "Creative_BeachAssault", "Creative_KaleTofu", "Creative_PuppyHugs", "Creative_Vigilante",
+  ...Object.fromEntries(["Low_Duos", "Creative_BeachAssault", "Creative_KaleTofu", "Creative_PuppyHugs", "Creative_Vigilante",
     "Creative_Squad_Battle_16_A", "Creative_Squad_Battle_16_B", "Creative_Squad_Battle_32_A", "Creative_ZebraWallet_A", "Creative_ZebraWallet_D",
     "Creative_ZebraWallet_DH", "Creative_ZebraWallet_V", "Creative_ZebraWallet_Random", "Creative_ZebraWallet_Random2"]
     .map((name) => [`Playlist_${name}`, epicPlaylistImagesFrom1200[`Playlist_${name}`]])),
@@ -632,11 +643,10 @@ const epicPlaylistImagesFrom1300 = {
   Playlist_Low_Duos: oneShotSeason13Tile,
   Playlist_Low_Squads: oneShotSeason13Tile
 };
-// 13.20 (CL-13777676): the same capture has the tile it always had on Unvaulted's Duos (Playlist_Unvaulted_Duos), and 13.20's renamed
+// 13.20 (CL-13777676): Unvaulted's Duos keep the tile they always had, and 13.20's renamed
 // Squads of Blitz and Close Encounters keep their modes' tiles, Season 11's (above), and Sniper Shootout's its own.
 const playlistImages1320Build = 13777676;
 const epicPlaylistImagesFrom1320 = {
-  Playlist_Unvaulted_Duos: unvaultedTile,
   Playlist_Blitz_Squads: blitzSeason11Tile,
   Playlist_Close_Squads: closeEncountersSeason11Tile,
   Playlist_Snipers_Squads: sniperTile
@@ -699,12 +709,40 @@ const epicPlaylistImagesFrom1440 = {
   Playlist_ArsenicCore_Duos: `${tiles}/14BR_Fortnitemares_Duos-1024x512-2eb9fb581c9e87acb74910a87114d73a075c1b94.jpg`,
   Playlist_ArsenicCore_Squads: `${tiles}/14BR_Fortnitemares_Squad-1024x512-d2a6ad83cb9baddd5515af383476d9718eae5ac7.jpg`
 };
+// 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
+// and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
+// 100,867 bytes, the hash in its name the file's SHA-1.
+const playlistImages940Build = 7315705;
+const epicPlaylistImagesFrom940 = { Playlist_Music_Highest: `${tiles}/09BR_RobotFight_ModeTile-1024x512-2a5383ab45d733d276100a14092da01c5db66fb7.jpg` };
+
+// A host can turn a mode on on any build whose paks have its playlist, not only on those Epic ran it on (events/ltms.js heldLtmOn), so
+// a mode the build's own tables have no tile for takes the first one a later page has (#591). The live events' tables stay out: their
+// Playlist_Music_* are another event on each build.
+const laterPages = [epicPlaylistImagesFromLaterPage, epicPlaylistImagesFrom1200, epicPlaylistImagesFrom1250, epicPlaylistImagesFrom1260,
+  epicPlaylistImagesFrom1300, epicPlaylistImagesFrom1320, epicPlaylistImagesFrom1330, epicPlaylistImagesFrom1340, epicPlaylistImagesFrom1410,
+  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440];
+// Nor on a build whose own asset of that name is another mode (12.50's Playlist_Infiltration is Operation: Grotto).
+const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playlistName === playlistName && ltm.otherModeOn
+  && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
+  : laterPages.find((page) => page[playlistName])?.[playlistName]);
+// 🟡 Modes no page or capture has a tile for show the build's own Solo, Duos or Squads tile by their team size (Sky Supply and Impact never
+// ran, 6.10's glider redeploy modes are the default ones, and 7.30's Party at Pleasant Park and 8.51's Unvaulting are squads), and a Creative
+// playlist shows Creative's.
+const defaultModeTileOf = {
+  ...Object.fromEntries(["Playlist_GRD_Solo", "Playlist_SkySupply", "Playlist_Impact_Solo"].map((name) => [name, "Playlist_DefaultSolo"])),
+  ...Object.fromEntries(["Playlist_GRD_Duos", "Playlist_SkySupply_Duos", "Playlist_Impact_Duos"].map((name) => [name, "Playlist_DefaultDuo"])),
+  ...Object.fromEntries(["Playlist_GRD_Squads", "Playlist_SkySupply_Squads", "Playlist_Impact_Squads", "Playlist_Music_Highest"].map((name) => [name, "Playlist_DefaultSquad"]))
+};
+const standInTileOf = (playlistName, changelist) => (defaultModeTileOf[playlistName] ? epicPlaylistImageOf(defaultModeTileOf[playlistName], changelist)
+  : playlistName.startsWith("Playlist_Creative_") ? creativeTile : null);
+
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
-// Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath).
+// Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
+// the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   (changelistOf(changelist) >= playlistImages1440Build ? epicPlaylistImagesFrom1440[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1430Build ? epicPlaylistImagesFrom1430[playlistName] : undefined)
@@ -722,10 +760,12 @@ export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   ?? (changelistOf(changelist) >= playlistImages1200Build ? epicPlaylistImagesFrom1200[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1100Build ? epicPlaylistImagesFrom1100[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1000Build ? epicPlaylistImagesFrom1000[playlistName] ?? epicPlaylistImagesFromLaterPage[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages940Build ? epicPlaylistImagesFrom940[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages900Build ? epicPlaylistImagesSeason9[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages800Build && changelistOf(changelist) < playlistImages900Build
     ? epicPlaylistImagesSeason8[playlistName] : undefined)
-  ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName] ?? null;
+  ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName]
+  ?? laterTileOf(playlistName, changelist) ?? standInTileOf(playlistName, changelist);
 
 // The border Epic's page gave a playlist's tile (playlistinformation special_border, 5.40 on): The Getaway's High Stakes one.
 export const playlistBorders = {
@@ -746,7 +786,8 @@ export const playlistViolators = {
 const violatorOf = (playlistName, changelist) =>
   (changelistOf(changelist) >= playlistImages1261Build ? playlistViolatorsFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistViolatorsFrom1241[playlistName] : undefined)
-  ?? (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined) ?? playlistViolators[playlistName];
+  ?? (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages940Build && epicPlaylistImagesFrom940[playlistName] ? "LIVE EVENT!" : undefined) ?? playlistViolators[playlistName];
 
 const defaultModes = [
   { playlistName: "Playlist_DefaultSolo", name: "Solo" },

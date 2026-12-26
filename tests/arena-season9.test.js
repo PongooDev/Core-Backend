@@ -115,12 +115,12 @@ test("a Season 9 ticket names Season 9's event and a window held in Season 9", (
   assert.equal(arenaTicket({ build: v830, playlistId: 58074, tournamentId: "epicgames_Arena_S8_Solo", partySize: 1, record }).rank, 1, "8.30 as before");
 });
 
-test("the content page has Season 9's Arena entries; 9.x keeps the default tile picture", () => {
+test("the content page has Season 9's Arena entries; 9.x has the Arena's own tiles (#591)", () => {
   for (const build of season9) {
     assert.deepEqual(arenaTournamentInformation(build).map((entry) => entry.tournament_display_id), ["epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"]);
     const entries = withoutEpicSeason(contentPage(undefined, undefined, build).tournamentinformation.tournament_info.tournaments);
     assert.deepEqual(entries.map((entry) => entry.tournament_display_id), ["epicgames_Arena_S9_Solo", "epicgames_Arena_S9_Duos"], build);
-    for (const entry of entries) assert.ok(!String(entry.playlist_tile_image).includes("Arena_ModeSelect"), "Season X art is 10.00's");
+    for (const entry of entries) assert.match(entry.playlist_tile_image, new RegExp(`/Arena_ModeSelect_Generic_${entry.title_line_2.replace("Duos", "Duo")}4-1024x512-`), build);
   }
 });
 

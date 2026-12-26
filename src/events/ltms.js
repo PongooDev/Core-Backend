@@ -712,6 +712,7 @@ const build910 = 6639283;
 const build920 = 6822798;
 const build921 = 6922310;
 const build930 = 7095426;
+const build940 = 7315705;
 // 9.40 (CL-7315705) and 9.41 (CL-7609292) keep 9.30's modes but the 14 Days of Summer's Bison, Pow, Race and Tag; 9.41's 231
 // playlist assets and DefaultGame.ini's lobby are 9.40's exactly (the same playlist dump), so Season 9's modes run on to
 // 9.41. Update v9.41's one mode, Creative's Prop Hunt ("Play StrayKite's Prop Hunt game as an LTM! ... available on July
@@ -2153,6 +2154,14 @@ export const ltms = [
   { id: "tankBattleSquads", name: "Tank Battle (Squads)", playlistId: 1016, playlistName: "Playlist_Tank_Squads", eventFlag: null, builds: [build930, build941], seasons: [9],
     advertise: "New", defaultOn: true, original: summerDay(14),
     teams: "100 Teams × 4", description: "Far more health and shield, healing items replaced by siphon: the 14 Days of Summer's day 14 (Playlist_Tank_Squads, 9.30's)." },
+  // 9.40's and 9.41's Final Showdown (events/finalshowdown.js). Their Playlist_Music_* (321 to 325) are 8.51's by the playlist dumps' chain
+  // (9.00's to 10.31's assets keep the ids, names and sizes; 10.40 makes them The End's), and Epic's page of 29 October 2019 names the event's tile
+  // for them (services/content/playlistimages.js). 🟡 Which of the five Epic ran isn't recorded: Playlist_Music_Highest, as 8.51's. The event plays in
+  // every Battle Royale match but Creative's and Playground's, so this playlist isn't needed for it, and it was never run on Core: off by default,
+  // and it doesn't take the lobby over during the event (events/eventplaylists.js).
+  { id: "finalShowdown", name: "The Final Showdown", playlistId: 325, playlistName: "Playlist_Music_Highest", eventFlag: null, builds: [build940, build941], seasons: [9], ownBuildsOnly: true,
+    original: null,
+    teams: "2 Teams × 50", description: "Season 9's live event, the mech against the monster, in a playlist of its own. Turning it on doesn't start the event: its times are on the Events page, and it plays in the regular modes too (Playlist_Music_Highest, 9.40's)." },
   { id: "highExplosivesSeason9Squads", name: "High Explosives (Season 9, Squads)", playlistId: 24, playlistName: "Playlist_HighExplosives_Squads", eventFlag: null, builds: [build930, build941], seasons: [9],
     original: rotation930Window,
     teams: "100 Teams × 4", description: "Explosive weapons only: Content Update v9.30 #3's limited time rotation (Playlist_HighExplosives_Squads, 9.30's)." },
@@ -2762,9 +2771,10 @@ export const currentSettings = () => settingsProvider();
 // switched off.
 // Kept to their own builds: the tournament and Arena playlists (their events decide, with each season's own scoring), the
 // island's story modes (the Leaky Lake's, the Ice Storm's) and a live event's playlist (Party at Pleasant Park, the
-// Unvaulting, The End, Risky Reels: its event's own times, events/eventplaylists.js), as the held playlists are.
+// Unvaulting, The End, Risky Reels: its event's own times, events/eventplaylists.js; the Final Showdown's: ownBuildsOnly), as the held
+// playlists are.
 // Read when asked: events/eventplaylists.js can load this file before its own list exists (a cycle through events/events.js).
-const ownBuildsOnly = (ltm) => ltm.tournament || ltm.arena || ltm.untilButterfly || ltm.fromIceStorm
+const ownBuildsOnly = (ltm) => ltm.ownBuildsOnly || ltm.tournament || ltm.arena || ltm.untilButterfly || ltm.fromIceStorm
   || eventPlaylistEvents.some((event) => event.ltm === ltm.id);
 function heldLtmOn(ltm, settingsValue) {
   if (ownBuildsOnly(ltm)) return false;

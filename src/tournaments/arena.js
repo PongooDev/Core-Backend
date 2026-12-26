@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { versionOf } from "../builds/detect.js";
 import { currentSettings, hasLtm, ltms } from "../events/ltms.js";
 import { readJsonOrSetAside, writeJson } from "../json-file.js";
 import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring } from "../settings/store.js";
@@ -398,10 +397,10 @@ export const arenaModeOf = (playlistId, build) => {
 
 // Epic's Arena mode select tiles (Core-Backend #422): playlist_tile_image of its arena_solo and arena_duos entries on its later
 // page (the Wayback Machine's capture of fortnitecontent-website-prod07's fortnite-game of 2019-10-13), Arena_ModeSelect_
-// Generic_Solo4 and _Duo4, each also the entry's loading_screen_image (#556: the entries as the reporter quotes them). That is
-// Season X (10.x) art: only builds from 10.00 serve it. The page has no Season 8 Arena entry, so 8.20 to 8.40 serve none and
-// the game shows its default tile (🟡 Season 8's own tile isn't recorded; the earliest capture of Solo4 and Duo4 is
-// 2019-10-04). Season X's Arena Trios (#462) takes Arena_ModeSelect_Generic_Trio, the same set's third tile (not on that page,
+// Generic_Solo4 and _Duo4, each also the entry's loading_screen_image (#556: the entries as the reporter quotes them). The page is
+// Season X's. 🟡 Season 8's and 9's own tiles aren't recorded (the earliest capture of Solo4 and Duo4 is 2019-10-04), so 8.20
+// to 9.41 have these too (#591): without one the tile was the game's default picture (Showdown_PlaylistTile).
+// Season X's Arena Trios (#462) takes Arena_ModeSelect_Generic_Trio, the same set's third tile (not on that page,
 // found in CoreGamer32D's ArenaPlaylistImages repo, its "Season 8" folder, which holds all three: Solo4 and Duo4 there are
 // byte-identical to the two above, and Trios existed only in Season X, so the folder's label isn't evidence of a Season 8 or 9
 // tile). Season 11's (#479; same folder): 11BR_Arena_ModeTiles_Solo_ModeTile and _Squad_ModeTile serve 11.00's Solo and Squads
@@ -425,8 +424,7 @@ export const season11ArenaTileImages = {
 // The pictures above, for tournaments/showdown.js serveShowdownImage.
 export const arenaTileFiles = new Set([...Object.values(arenaTileImages), ...Object.values(season11ArenaTileImages)]);
 
-const arenaTileOf = (mode, build) => (arenaSeasonOf(build) >= 11 ? season11ArenaTileImages[mode]
-  : Number.parseInt(versionOf(build) ?? "", 10) >= 10 ? arenaTileImages[mode] : undefined);
+const arenaTileOf = (mode, build) => (arenaSeasonOf(build) >= 11 ? season11ArenaTileImages : arenaTileImages)[mode];
 
 // The content page's tournamentinformation entries for the Arena events (services/content/pages.js), by their
 // displayDataId: the lobby's division panel and the details screen are UFortShowdownDetailView's, whose colours come from
