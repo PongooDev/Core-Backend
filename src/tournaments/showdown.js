@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { servedBuild } from "../builds/detect.js";
 import { hasLtm, ltms } from "../events/ltms.js";
 import { arenaWindowHoursOf, showsArena } from "./arena.js";
 import { epicSeasonEvents, epicSeasonImageFiles, epicSeasonImagePath } from "./epicseason.js";
@@ -588,7 +589,7 @@ export function createShowdownRefresh({ store, xmpp, accounts, now = () => new D
   const notifyAll = () => {
     let sent = 0;
     for (const { accountId } of xmpp?.onlineAccounts?.() ?? []) {
-      const build = accounts?.get?.(accountId)?.lastBuild;
+      const build = servedBuild(accounts?.get?.(accountId)?.lastBuild);
       if (!build || !hasShowdown(build)) continue;
       xmpp.notify(accountId, tournamentsCompleteMessage, {});
       sent += 1;

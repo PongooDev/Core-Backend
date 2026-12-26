@@ -3,7 +3,7 @@ import { requireAuth } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { isServerAccountName } from "../../accounts/password.js";
 import { allowsBuild, buildName } from "../../builds/allowed.js";
-import { currentBuild } from "../../builds/context.js";
+import { ownBuild } from "../../builds/detect.js";
 import { log } from "../../log.js";
 
 // The client's patch check (UUpdateManager), at start-up with its client token: FOnlineIdentityMcp::GetUserPrivilege
@@ -21,7 +21,7 @@ export function versionRoutes({ tokens, accounts, settings }) {
     || Boolean(session.accountId && isServerAccountName(accounts?.get?.(session.accountId)?.displayName));
 
   const versionCheck = (req, res) => {
-    const changelist = /^\d+$/.test(currentBuild() ?? "") ? currentBuild() : /CL-(\d+)/.exec(String(req.query.version ?? ""))?.[1];
+    const changelist = /^\d+$/.test(ownBuild(req)) ? ownBuild(req) : /CL-(\d+)/.exec(String(req.query.version ?? ""))?.[1];
     const allowedBuilds = settings?.get?.().allowedBuilds ?? null;
     if (isServer(req.session) || allowsBuild(allowedBuilds, changelist)) return res.json({ type: "NO_UPDATE" });
     log("Core", `Told Fortnite ${buildName(changelist)} to update: not an allowed build (admin panel, Settings)`);

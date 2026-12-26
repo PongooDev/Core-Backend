@@ -2,7 +2,7 @@ import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { allowsBuild, buildName, buildNotAllowed } from "../../builds/allowed.js";
 import { currentBuild } from "../../builds/context.js";
-import { versionOf } from "../../builds/detect.js";
+import { ownBuild, versionOf } from "../../builds/detect.js";
 import { notFound, sendError } from "../../errors.js";
 import { hasLtm, isHeldLtm, ltmEventLock, ltmModes, ltmOfBucketPlaylist, ltmOn } from "../../events/ltms.js";
 import { log } from "../../log.js";
@@ -74,8 +74,8 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // the game when their build stopped being allowed can't queue. A gameserver's session ticket (below) is exempt.
     const allowedBuilds = settings?.get?.().allowedBuilds ?? null;
     if (!allowsBuild(allowedBuilds, currentBuild())) {
-      log("Matchmaking", `Refused ${accountId}'s ticket on Fortnite ${buildName(currentBuild())}: not an allowed build (admin panel, Settings)`);
-      return buildNotAllowed(res, allowedBuilds, currentBuild());
+      log("Matchmaking", `Refused ${accountId}'s ticket on Fortnite ${buildName(ownBuild(req))}: not an allowed build (admin panel, Settings)`);
+      return buildNotAllowed(res, allowedBuilds, ownBuild(req));
     }
     // A ticket by link code (12.50's StartMatchmakingByLinkCode: the Party Royale bus; 12.30's Matchmaking Portal for a
     // published island) names NoPlaylist and the code in player.option.creative.islandCode; the code's playlist is the
@@ -86,7 +86,7 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     const named = new Set(list(req.query.partyPlayerIds));
     const partyPlayerIds = ticketParty([...named], { accountId, bucketId: askedBucket, build: currentBuild(), parties });
     if ([...named].some((id) => !partyPlayerIds.includes(id))) {
-      log("Matchmaking", `A ticket from Fortnite ${buildName(currentBuild())} names a party of ${named.size}, ${partyPlayerIds.length} counted: the rest aren't in the player's party here`);
+      log("Matchmaking", `A ticket from Fortnite ${buildName(ownBuild(req))} names a party of ${named.size}, ${partyPlayerIds.length} counted: the rest aren't in the player's party here`);
     }
     // The bus's code for parties of up to four is the mode that fits the party just counted (Core-Backend #584).
     let linkPlaylist = null;

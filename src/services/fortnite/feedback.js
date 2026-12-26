@@ -1,8 +1,7 @@
 import express from "express";
 import { Transform } from "node:stream";
 import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
-import { currentBuild } from "../../builds/context.js";
-import { versionOf } from "../../builds/detect.js";
+import { ownBuild, versionOf } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 import { requestAddress } from "../../network.js";
@@ -239,7 +238,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
       for (const [name, value] of Object.entries(req.body)) sent.set(name.toLowerCase(), value);
     }
     const text = (name, max = 128, multiline = false) => reportText(sent.get(name.toLowerCase()), max, multiline);
-    const build = currentBuild();
+    const build = ownBuild(req);
 
     await reports?.add?.({
       kind: "toxicity",

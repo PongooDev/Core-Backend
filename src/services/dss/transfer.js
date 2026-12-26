@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
-import { buildVersions, versionOf } from "../../builds/detect.js";
+import { buildVersions, servedBuild, versionOf } from "../../builds/detect.js";
 import { inBuild, onTheServer } from "../../builds/context.js";
 import { log } from "../../log.js";
 import { activePlots, createdPlotType, creativeEntitled, freeIslandIndex, hasIslandSelect, isDeletedPlot, loseDeletedIslands, maxDeletedIslands, maxIslandPlots,
@@ -155,7 +155,7 @@ function sourceBuildOf(info, account, type) {
   const recorded = creativeChangelist(info.build);
   if (recorded) return { changelist: recorded, from: "save" };
   const first = type?.firstBuild ?? creativeProfileBuild;
-  const last = creativeChangelist(account?.lastBuild);
+  const last = creativeChangelist(servedBuild(account?.lastBuild));
   if (last && Number(last) >= first) return { changelist: last, from: "account" };
   return { changelist: String(first), from: "type" };
 }
@@ -271,7 +271,7 @@ export function importIsland(context, account, contents, { build = null, notify 
   // Without a build (the admin panel's import): the build the player last played when it loads the file, as the island's
   // slots or 10.10's new island are that build's, else the newest.
   const fileLabel = buildLabel(file.build);
-  const lastBuild = creativeChangelist(account?.lastBuild);
+  const lastBuild = creativeChangelist(servedBuild(account?.lastBuild));
   const target = requested ?? (lastBuild && Number(lastBuild) >= Math.max(Number(file.build), file.type.firstBuild) ? lastBuild : String(newestBuild()));
   if (Number(target) < file.type.firstBuild) {
     throw refuse(400, "island_type_unavailable", `This island is a ${file.type.name}, which Creative has from ${buildLabel(file.type.firstBuild)} on; your build is ${buildLabel(target)}`);

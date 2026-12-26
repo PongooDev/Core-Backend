@@ -1,5 +1,5 @@
 import { sendError } from "../errors.js";
-import { buildVersions, versionOf } from "./detect.js";
+import { buildVersions, servedBuild, versionOf } from "./detect.js";
 
 // Which builds may use this backend (Core-Backend #164): null for all of them, or a list of changelists from the builds
 // Core knows (buildVersions) and otherBuilds, a changelist Core doesn't know (a later 2.x on 2.1's data). A request
@@ -33,8 +33,10 @@ export function allowedBuildList(value) {
 
 const isChangelist = (changelist) => /^\d+$/.test(String(changelist ?? ""));
 
-export function allowsBuild(allowedBuilds, changelist) {
-  if (!Array.isArray(allowedBuilds) || !isChangelist(changelist)) return true;
+export function allowsBuild(allowedBuilds, build) {
+  if (!Array.isArray(allowedBuilds) || !isChangelist(build)) return true;
+  // A console's build is allowed with PC's of its version.
+  const changelist = servedBuild(build);
   return allowedBuilds.includes(String(changelist)) || (!(changelist in buildVersions) && allowedBuilds.includes(otherBuilds));
 }
 

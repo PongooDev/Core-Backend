@@ -4,7 +4,7 @@ import { dedicatedServerClient } from "../../accounts/clients.js";
 import { isContactEmailLogin } from "../../accounts/email.js";
 import { isServerAccountName, validatePassword, verifyPassword } from "../../accounts/password.js";
 import { allowsBuild, buildName, buildNotAllowed } from "../../builds/allowed.js";
-import { currentBuild } from "../../builds/context.js";
+import { ownBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 import { allowsHosting, defaultHostingIps, hostingHint, requestAddress } from "../../network.js";
@@ -77,9 +77,9 @@ function notHostingIp(res, req, what) {
 // (and its refresh), for any build whose patch check (services/fortnite/version.js) let it get this far. The game shows
 // "Unable to login to Fortnite servers. Please try again later." Its client token is still given, as the patch check
 // needs one to be told HARD_UPDATE, and gameservers (their accounts, the DedicatedServer client) log in from any build.
-function refusesBuild(res, settings, login) {
+function refusesBuild(req, res, settings, login) {
   const allowedBuilds = settings?.get?.().allowedBuilds ?? null;
-  const changelist = currentBuild();
+  const changelist = ownBuild(req);
   if (allowsBuild(allowedBuilds, changelist)) return false;
   log("Core", `Refused ${login}'s login on Fortnite ${buildName(changelist)}: not an allowed build (admin panel, Settings)`);
   buildNotAllowed(res, allowedBuilds, changelist);
@@ -147,7 +147,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           return res.json(tokens.issueUser(clientId, account, "password"));
         }
 
-        if (refusesBuild(res, settings, displayName)) return;
+        if (refusesBuild(req, res, settings, displayName)) return;
 
         // A banned address or machine (#390) is refused before any password is checked or account made.
         const earlyBan = banOf(req, null);
@@ -223,7 +223,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
         const loginBan = banOf(req, account);
         if (loginBan) return refuseBan(res, loginBan);
         recordAccess(req, account);
-        accounts.recordLogin(account, currentBuild());
+        accounts.recordLogin(account, ownBuild(req));
         return res.json(tokens.issueUser(clientId, account, "password"));
       }
 
@@ -235,7 +235,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           logRefusal(req, clientId, "the refresh token is unknown or expired");
           return invalidRefreshToken(res, refreshToken);
         }
-        if (!isServerAccountName(account.displayName) && refusesBuild(res, settings, account.displayName)) return;
+        if (!isServerAccountName(account.displayName) && refusesBuild(req, res, settings, account.displayName)) return;
         if (isServerAccountName(account.displayName)) {
           const serverBan = playerBan({ accounts, account });
           if (serverBan) return refuseBan(res, serverBan);
@@ -244,7 +244,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           if (tokenBan) return refuseBan(res, tokenBan);
           if (requiresHardware(req, account)) return hardwareIdRequired(res, req, account.displayName);
           recordAccess(req, account);
-          accounts.recordBuild(account, currentBuild());
+          accounts.recordBuild(account, ownBuild(req));
         }
         return res.json(tokens.issueUser(clientId, account, "refresh_token"));
       }
@@ -258,7 +258,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           return sendError(res, 400, "errors.com.epicgames.account.oauth.exchange_code_not_found",
             "Sorry the exchange code you supplied was not found. It is possible that it was no longer valid");
         }
-        if (!isServerAccountName(account.displayName) && refusesBuild(res, settings, account.displayName)) return;
+        if (!isServerAccountName(account.displayName) && refusesBuild(req, res, settings, account.displayName)) return;
         if (isServerAccountName(account.displayName)) {
           const serverBan = playerBan({ accounts, account });
           if (serverBan) return refuseBan(res, serverBan);
@@ -267,7 +267,7 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           if (tokenBan) return refuseBan(res, tokenBan);
           if (requiresHardware(req, account)) return hardwareIdRequired(res, req, account.displayName);
           recordAccess(req, account);
-          accounts.recordBuild(account, currentBuild());
+          accounts.recordBuild(account, ownBuild(req));
         }
         return res.json(tokens.issueUser(clientId, account, "exchange_code"));
       }

@@ -7,7 +7,7 @@ import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { isServerAccountName } from "../../accounts/password.js";
 import { allowsBuild, buildRefusalText } from "../../builds/allowed.js";
-import { getBuild } from "../../builds/detect.js";
+import { getBuild, ownBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { lootHotfixSection } from "../../events/contentupdates.js";
 import { livingWorldRows } from "../../events/livingworld.js";
@@ -381,7 +381,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   const proxied = httpsProxied(req);
   const build = getBuild(req);
   const allowedBuilds = settings?.get?.()?.allowedBuilds ?? null;
-  const refusal = gameserver || allowsBuild(allowedBuilds, build) ? null : buildRefusalText(allowedBuilds, build);
+  const refusal = gameserver || allowsBuild(allowedBuilds, build) ? null : buildRefusalText(allowedBuilds, ownBuild(req));
   const engineNetwork = [
     ...xmppSections(build, address, port),
     ...stompSection(build, address, port, proxied),

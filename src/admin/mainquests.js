@@ -1,5 +1,5 @@
 import { inBuild } from "../builds/context.js";
-import { certBuild, versionOf } from "../builds/detect.js";
+import { certBuild, servedBuild, versionOf } from "../builds/detect.js";
 import { withEventsHeld } from "../events/events.js";
 import { getQuest, questChildren, questName, startingQuests } from "../gamedata/quests.js";
 import { perBuild } from "../gamedata/read.js";
@@ -48,7 +48,7 @@ const line = perBuild(() => {
 });
 
 // The build whose quest line an account's list shows: the one it last played, else Cert's.
-export const mainQuestBuild = (account) => (versionOf(account.lastBuild) ? account.lastBuild : certBuild);
+export const mainQuestBuild = (account) => (versionOf(servedBuild(account.lastBuild)) ? servedBuild(account.lastBuild) : certBuild);
 
 const heldQuests = (profile) => new Map(Object.entries(profile?.items ?? {})
   .filter(([, item]) => questIdOf(item)).map(([itemId, item]) => [questIdOf(item), { itemId, item }]));

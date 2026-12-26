@@ -1,7 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { getBuild } from "../src/builds/detect.js";
-import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import fs from "node:fs";
+import path from "node:path";
+import { mainQuestBuild } from "../src/admin/mainquests.js";
+import { allowsBuild, buildName } from "../src/builds/allowed.js";
+import { buildVersions, consoleBuilds, getBuild, ownBuild, versionOf } from "../src/builds/detect.js";
+import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 4.1 on PS4 (++Fortnite+Release-4.1-CL-4052178): the User-Agent its client sends, from a backend's log of unknown routes.
 const ps4Agent = "Fortnite/++Fortnite+Release-4.1-CL-4052178 PS4/";
@@ -13,6 +17,19 @@ test("PS4's 4.1 is answered as PC's; every other changelist is its own", () => {
   assert.equal(buildOf(pcAgent), "4053532");
   assert.equal(buildOf("Fortnite/++Fortnite+Release-4.0-CL-4039451 Windows/10.0"), "4039451");
   assert.equal(buildOf("curl/8.0"), "unknown");
+});
+
+test("every console build is a build of its own, answered and allowed as PC's of its version", () => {
+  for (const [changelist, { platform, servedAs }] of Object.entries(consoleBuilds)) {
+    assert.ok(buildVersions[servedAs] && !(changelist in buildVersions), changelist);
+    const req = { get: () => `Fortnite/++Fortnite+Release-${buildVersions[servedAs]}-CL-${changelist} ${platform}/` };
+    assert.deepEqual([ownBuild(req), getBuild(req)], [changelist, servedAs]);
+    assert.equal(versionOf(changelist), `${buildVersions[servedAs]} ${platform}`);
+    assert.equal(allowsBuild([servedAs], changelist), true);
+    assert.equal(allowsBuild(["3532353", "other"], changelist), false);
+  }
+  assert.equal(buildName("4052178"), "4.1 PS4 (CL-4052178)");
+  assert.equal(buildName("4053532"), "4.1 (CL-4053532)");
 });
 
 test("PS4 buys a V-Bucks pack as any other offer, by the purchase page's rules", async () => {
@@ -88,6 +105,39 @@ test("PS4's leaderboards, career stats and content page are PC's, the stats unde
     assert.ok(named.battleRoyaleNews.news.messages.length > 0 && named.playlistimages.playlistimages.images.length > 0);
     assert.equal((await ask("", page)).playlistimages, undefined);
     assert.deepEqual(await ask(pcAgent, `${page}?build=CL-3532353`), named);
+  } finally {
+    backend.close();
+  }
+});
+
+test("the build kept about a PS4 player is PS4's own, read with PC's game data", async () => {
+  const backend = await startBackend();
+  try {
+    const account = { username: "Ps4Build", password: "a password of the test" };
+    const { body: { id } } = await post(backend.port, "/api/register", null, { ...account, email: "ps4.build@example.com" });
+    const token = async (agent, body) => {
+      const response = await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/account/api/oauth/token",
+        headers: { Authorization: `basic ${Buffer.from("ec684b8c687f479fadea3cb2ad83f5c6:secret").toString("base64")}`,
+          "Content-Type": "application/x-www-form-urlencoded", "User-Agent": agent } }, new URLSearchParams(body).toString());
+      assert.equal(response.status, 200);
+      return response.body;
+    };
+    const saved = () => JSON.parse(fs.readFileSync(path.join(backend.dataDir, "accounts", id, "account.json"), "utf8"));
+    const shown = async () => (await post(backend.port, "/api/account/details", null, account)).body.build;
+
+    const login = await token(ps4Agent, { grant_type: "password", ...account });
+    assert.equal(saved().lastBuild, "4052178");
+    assert.deepEqual(await shown(), { changelist: "4052178", version: "4.1 PS4", lastPlayed: true });
+    assert.equal(mainQuestBuild(saved()), "4053532");
+
+    // The same account on PC, then its token renewed on PS4: an account an older backend saved as PC's is put right.
+    await token(pcAgent, { grant_type: "password", ...account });
+    assert.equal(saved().lastBuild, "4053532");
+    await token(ps4Agent, { grant_type: "refresh_token", refresh_token: login.refresh_token });
+    assert.equal(saved().lastBuild, "4052178");
+
+    await send({ host: "127.0.0.1", port: backend.port, path: "/no/such/route", headers: { "User-Agent": ps4Agent } });
+    assert.deepEqual(fs.readdirSync(path.join(backend.dataDir, "logs", "unknown")), ["4052178.jsonl"]);
   } finally {
     backend.close();
   }

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getBuild } from "./builds/detect.js";
+import { ownBuild } from "./builds/detect.js";
 import { notFound } from "./errors.js";
 
 // The last lines logged, for the admin panel's log view (kept in memory, so they start over with the process).
@@ -76,7 +76,7 @@ function shortened(body) {
 
 export function recordUnknown(dataDir, req, kind = "route") {
   const dir = path.join(dataDir, "logs", "unknown");
-  const build = getBuild(req);
+  const build = ownBuild(req);
   const entry = {
     kind,
     time: new Date().toISOString(),

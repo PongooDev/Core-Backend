@@ -5,7 +5,18 @@ export const certBuild = "3532353";
 // The Fortnite version players call each build Core knows (as Core-Launcher's KnownBuilds), for what the client shows.
 export const buildVersions = { 3532353: "1.1", 3541083: "1.2", 3700114: "1.7.2", 3724489: "1.8", 3729133: "1.8.1", 3741772: "1.8.2", 3757339: "1.9", 3775276: "1.9.1", 3790078: "1.10", 3807424: "1.11", 3825894: "2.1", 3841827: "2.2", 3847564: "2.3", 3858292: "2.4", 3870737: "2.4.2", 3889387: "2.5", 3901517: "3.0", 3915963: "3.1", 3917250: "3.1.1", 3935073: "3.2", 3942182: "3.3", 4000805: "3.5.1", 4008490: "3.5.2", 4019403: "3.6", 4039451: "4.0", 4053532: "4.1", 4072250: "4.2", 4117433: "4.4.0", 4127312: "4.4.1", 4132537: "4.4.2", 4159770: "4.5.0", 4166199: "4.5", 4204761: "5.0.0", 4214610: "5.0", 4225813: "5.10.0", 4240749: "5.10", 4288479: "5.21", 4305896: "5.30", 4352937: "5.40", 4363240: "5.41", 4395664: "6.00.0", 4402180: "6.00", 4417689: "6.01.0", 4424678: "6.01", 4442095: "6.02.0", 4461277: "6.02", 4464155: "6.10.0", 4476098: "6.10.1", 4480234: "6.10", 4497486: "6.20", 4526925: "6.21", 4543176: "6.22", 4573096: "6.30", 4573279: "6.31", 4629139: "7.00", 4667333: "7.10", 4727874: "7.20", 4834550: "7.30", 5046157: "7.40", 5203069: "8.00", 5625478: "8.20", 5793395: "8.30", 6005771: "8.40", 6058028: "8.50", 6165369: "8.51", 6337466: "9.00", 6428087: "9.01", 6573057: "9.10", 6639283: "9.10", 6822798: "9.20", 6922310: "9.21", 7095426: "9.30", 7315705: "9.40", 7609292: "9.41", 7658179: "10.00", 7704164: "10.00", 7955722: "10.10", 8456527: "10.20", 8569414: "10.30", 8723043: "10.31", 9380822: "10.40", 9562734: "11.00", 9603448: "11.00", 9728272: "11.01", 9901083: "11.10", 10082788: "11.11", 10297577: "11.20", 10481509: "11.21", 10708866: "11.30", 10800459: "11.31", 11039906: "11.40", 11265652: "11.50", 11556442: "12.00", 11883027: "12.10", 12353830: "12.21", 12493283: "12.30", 12624643: "12.30", 12837456: "12.40", 12905909: "12.41", 13137020: "12.50", 13315662: "12.60", 13498980: "12.61", 13649278: "13.00", 13777676: "13.20", 13884634: "13.30", 14113327: "13.40", 14211474: "14.00", 14312695: "14.10", 14354056: "14.20", 14456520: "14.30", 14550713: "14.40", 14643651: "14.50" };
 
-export const versionOf = (changelist) => buildVersions[changelist] ?? null;
+// A console's build of a version: a build of its own, with its own changelist and name ("4.1 PS4"), that is answered in
+// everything as PC's build of the version (servedAs). The next one Core-PS4 supports is one more line here. Not in
+// buildVersions: what is worked out from that list (the newest build, an event's dates) goes by PC's numbers.
+export const consoleBuilds = {
+  4052178: { platform: "PS4", servedAs: "4053532" } // 4.1
+};
+
+// The changelist whose data a build is answered with: PC's for a console's, any other's own.
+export const servedBuild = (changelist) => consoleBuilds[changelist]?.servedAs ?? changelist;
+
+export const versionOf = (changelist) => (consoleBuilds[changelist]
+  ? `${buildVersions[servedBuild(changelist)]} ${consoleBuilds[changelist].platform}` : buildVersions[changelist] ?? null);
 
 // The day Epic released a build (UTC, ms): the Update's day the version's comments below give, for the builds Core has
 // recorded it for (Season 6's), null for the rest. A dated offer (store/currency.js) is on sale at once on a build released
@@ -381,13 +392,17 @@ export const seasonName = (season) => `${seasonTitles[Number(season)] ?? `Season
 // PS4 4.1's request for the content page (LogEpicCMS) names no build in its User-Agent, and it is the client's first, so
 // its address has named none either. Core-PS4 writes that page's address into the game's config and names the build there:
 // "/content/api/pages/fortnite-game?build=CL-4052178". Read only where the User-Agent names none.
-const otherNumbers = { 4052178: "4053532", 14384759: "14354056" };
-export function getBuild(req) {
+const otherNumbers = { 14384759: "14354056" };
+
+// The build itself, a console's by its own number: what is kept about a player or written to a log.
+export function ownBuild(req) {
   const agent = req.get("user-agent") ?? "";
   const match = /CL-(\d+)/.exec(agent) ?? /version=\d+\.\d+\.\d+-(\d+)/.exec(agent) ?? /\/\d+\.\d+\.\d+-(\d+)\+\+\+/.exec(agent)
     ?? /^CL-(\d+)$/.exec(req.query?.build ?? "");
   return match ? otherNumbers[match[1]] ?? match[1] : "unknown";
 }
+
+export const getBuild = (req) => servedBuild(ownBuild(req));
 
 // The builds a request may come from: the one it names, else those its address named in the last hour (a game server of
 // another build can run beside the player's game). The media player's requests name none: 13.40's (CL-14113327) blurl

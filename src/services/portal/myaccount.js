@@ -1,5 +1,5 @@
 import { inBuild } from "../../builds/context.js";
-import { buildVersions, versionOf } from "../../builds/detect.js";
+import { buildVersions, servedBuild, versionOf } from "../../builds/detect.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, seasonLevels } from "../../gamedata/athena.js";
 import { getQuest, questName } from "../../gamedata/quests.js";
 import { maxSeasonLevel } from "../../profiles/athena.js";
@@ -207,8 +207,9 @@ function matchesOf(playlists) {
 // context: {profiles, stats}; account: the signed-in player's own.
 export function accountSummary({ profiles, stats, settings }, account, now = new Date()) {
   const images = showItemImages(settings);
-  const known = versionOf(account.lastBuild) ? account.lastBuild : null;
-  const build = known ?? newestBuild;
+  const known = versionOf(servedBuild(account.lastBuild)) ? account.lastBuild : null;
+  const played = known ?? newestBuild;
+  const build = servedBuild(played);
   return inBuild(build, () => {
     const session = openSession(profiles, account.id, { setUp: false });
     const profile0 = session.hasProfile("profile0") ? fullProfile(session.profile("profile0").profile) : null;
@@ -219,7 +220,7 @@ export function accountSummary({ profiles, stats, settings }, account, now = new
     const athena = session.hasProfile("athena") && athenaSeason() ? session.profile("athena").profile : null;
     return {
       displayName: account.displayName,
-      build: { changelist: build, version: versionOf(build), lastPlayed: known !== null },
+      build: { changelist: played, version: versionOf(played), lastPlayed: known !== null },
       vbucks: mtxCounts(wallet?.items ?? {}, common),
       battleRoyale: athena ? battleRoyaleOf(athena) : null,
       saveTheWorld: saveTheWorldOf(campaign),
