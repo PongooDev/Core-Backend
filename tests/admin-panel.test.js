@@ -122,6 +122,12 @@ test("kick, ban, reset and delete control an account's access and progress", asy
     const fresh = await userLogin(backend.port, "Troublemaker");
     assert.equal(total(await profileOf(backend, fresh), "Currency:mtx"), 0);
 
+    // "all" takes the Battle Royale profile too.
+    await post(backend.port, `/fortnite/api/game/v2/profile/${player.accountId}/client/QueryProfile?profileId=athena&rvn=-1`, fresh.token, {});
+    assert.ok((await admin(backend, `/accounts/${player.accountId}`)).body.profiles.includes("athena"));
+    const wiped = await admin(backend, `/accounts/${player.accountId}/reset`, { profiles: "all" });
+    assert.deepEqual([wiped.status, wiped.body.profiles], [200, []]);
+
     assert.equal((await admin(backend, `/accounts/${player.accountId}/delete`, { confirm: "wrong" })).status, 400);
     assert.equal((await admin(backend, `/accounts/${player.accountId}/delete`, { confirm: "Troublemaker" })).status, 200);
     assert.equal((await admin(backend, `/accounts/${player.accountId}`)).status, 404);

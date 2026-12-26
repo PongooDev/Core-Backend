@@ -1313,8 +1313,10 @@ export function adminRoutes(context) {
   router.post("/admin/api/accounts/:accountId/reset", (req, res) => {
     const account = accounts.get(req.params.accountId);
     if (!account) return notFound(res, req.originalUrl);
-    const wanted = req.body?.profiles === "all" ? profiles.ids(account.id) : req.body?.profiles;
-    if (!Array.isArray(wanted) || !wanted.length || !wanted.every((profileId) => profileIds.includes(profileId))) {
+    // "all" is every profile the account has: athena, collections, creative and the other theaters too.
+    const everything = req.body?.profiles === "all";
+    const wanted = everything ? profiles.ids(account.id) : req.body?.profiles;
+    if (!everything && (!Array.isArray(wanted) || !wanted.length || !wanted.every((profileId) => profileIds.includes(profileId)))) {
       return invalid(res, `Choose profiles from ${profileIds.join(", ")} or "all"`);
     }
     kick(account);
