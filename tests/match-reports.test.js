@@ -297,3 +297,59 @@ test("one player's file that can't be read or saved doesn't keep the rest of a m
     backend.close();
   }
 });
+
+// A failed save is answered with a 500 and the report is sent again; the backend may have been restarted in between.
+test("a report sent again after a failed save, over a restart, gives each player their XP, quests, V-Bucks, stats and MMR once", async () => {
+  let backend = await startBackend();
+  try {
+    await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/admin/api/settings", headers: { "Content-Type": "application/json" } }, JSON.stringify({ battleRoyaleVbucks: true,
+      battleRoyaleRewards: { solo: { perKill: 10, perWin: 0, placements: [] } } }));
+    const names = ["Fine", "StatsHeld", "AthenaHeld", "AccountHeld"];
+    const players = [];
+    for (const name of names) {
+      const player = await userLogin(backend.port, `Again${name}`);
+      for (const profileId of ["athena", "profile0"]) await command(backend, player.token, player.accountId, "client", "QueryProfile", profileId, {}, agent18);
+      const session = openSession(createProfileStore(backend.dataDir), player.accountId);
+      grantAthenaQuest(session.profile("athena"), "athenadailyquest_playerelimination");
+      session.commit();
+      players.push(player.accountId);
+    }
+    const [fine, statsHeld, athenaHeld, accountHeld] = players;
+    const fileOf = (accountId, ...rest) => path.join(backend.dataDir, "accounts", accountId, ...rest);
+    const read = (...file) => (fs.existsSync(fileOf(...file)) ? JSON.parse(fs.readFileSync(fileOf(...file), "utf8")) : {});
+    const stateOf = (accountId) => {
+      const athena = read(accountId, "profiles", "athena.json");
+      const { playlists = {}, mmr } = read(accountId, "stats.json");
+      const { level, xp } = athena.stats.attributes;
+      return { level, xp,
+        quest: Object.values(athena.items).find(({ templateId }) => /athenadailyquest_playerelimination$/i.test(templateId)).attributes.completion_athena_daily_kill_players_v2 ?? null,
+        vbucks: Object.values(read(accountId, "profiles", "profile0.json").items).filter(({ templateId }) => /^currency:mtx/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0),
+        played: playlists[2]?.matchesplayed ?? 0, kills: playlists[2]?.kills ?? 0, rated: mmr?.matches ?? 0, rating: mmr?.rating ?? null };
+    };
+    const report = async () => send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/game/v2/battleroyale/recordresults",
+      headers: { "User-Agent": coreV2, Authorization: `bearer ${await dedicatedServerToken(backend.port)}`, "Content-Type": "application/json" } },
+    JSON.stringify({ playlistId: 2, matchId: "again", build: 3724489, results: players.map((accountId) => ({ accountId, place: 20, kills: 2, secondsAlive: 600 })) }));
+    const before = stateOf(fine);
+
+    const held = [fileOf(statsHeld, "stats.json.tmp"), fileOf(athenaHeld, "profiles", "athena.json.tmp"), fileOf(accountHeld, "profiles", "profile0.json.tmp")];
+    for (const file of held) fs.mkdirSync(file);
+    assert.equal((await report()).status, 500);
+    const once = stateOf(fine);
+    assert.ok(once.xp > before.xp);
+    assert.deepEqual([once.quest, once.vbucks - before.vbucks, once.played, once.kills, once.rated], [2, 20, 1, 2, 1]);
+    assert.deepEqual([stateOf(athenaHeld), stateOf(accountHeld)], [before, before], "nothing of a player whose files can't all be saved");
+    assert.equal((await report()).status, 500, "still held");
+
+    for (const file of held) fs.rmdirSync(file);
+    backend = await backend.restart();
+    for (let sent = 0; sent < 2; sent++) {
+      const answer = await report();
+      assert.equal(answer.status, 200);
+      assert.deepEqual(answer.body.results.map(({ accountId }) => accountId), players);
+      assert.equal(new Set(answer.body.results.map(({ totalSeasonXpGained }) => totalSeasonXpGained)).size, 1, "each is told what the match gave them");
+      for (const [index, accountId] of players.entries()) assert.deepEqual(stateOf(accountId), once, names[index]);
+    }
+  } finally {
+    backend.close();
+  }
+});

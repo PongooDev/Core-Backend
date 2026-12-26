@@ -110,17 +110,16 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
         }));
         profile.coreViews = views;
       }
+      const changed = [];
       for (const { tracker } of opened.values()) {
-        if (!tracker.changes.length) {
-          if (tracker.noted) profiles.save(tracker.profile);
-          continue;
-        }
-        if (newRevision) {
+        if (tracker.changes.length && newRevision) {
           tracker.profile.rvn += 1;
           tracker.profile.commandRevision += 1;
         }
-        profiles.save(tracker.profile);
+        if (tracker.changes.length || tracker.noted) changed.push(tracker.profile);
       }
+      if (changed.length > 1 && profiles.saveAll) profiles.saveAll(changed);
+      else for (const profile of changed) profiles.save(profile);
     },
 
     // The profiles this command changed, as MCP's profile notifications carry them (FProfileUpdateNotification).

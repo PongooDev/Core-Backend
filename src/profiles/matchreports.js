@@ -6,6 +6,19 @@ const keptMs = 2 * 24 * 60 * 60 * 1000;
 const keptCount = 500;
 const isKept = (at, now) => now - Date.parse(at) < keptMs;
 
+// The matches whose XP and challenge progress the athena profile holds, saved with them. The match's stats are another file
+// (stats/store.js): a backend that stopped, or couldn't save, between the two is sent the report again, and gives only the rest.
+const heldMatches = 50;
+export function matchHeld(profile, matchId) {
+  return matchId && Object.hasOwn(profile.coreMatches ?? {}, matchId) ? { answer: profile.coreMatches[matchId].answer ?? null } : undefined;
+}
+export function holdMatch(tracker, matchId, answer, now = Date.now()) {
+  if (!matchId) return;
+  const held = Object.entries(tracker.profile.coreMatches ?? {}).filter(([, { at }]) => isKept(at, now));
+  tracker.profile.coreMatches = Object.fromEntries([...held, [matchId, { at: new Date(now).toISOString(), answer }]].slice(-heldMatches));
+  tracker.noted = true;
+}
+
 // BulkUpdateCollections' reportId, the same in every sending of a report. Whether the report is new; one without an id always is.
 const reportIdPattern = /^[0-9a-f]{32}$/i;
 export function isNewCatchReport(tracker, reportId, now = Date.now()) {

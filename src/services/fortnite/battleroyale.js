@@ -20,6 +20,7 @@ import { addFactionXp } from "../../profiles/playerperks.js";
 import { lootEntry } from "../../profiles/items.js";
 import { boostedMatchXp, inProfileSeason, matchXpBoosts, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
 import { grant } from "../../profiles/progress.js";
+import { holdMatch, matchHeld } from "../../profiles/matchreports.js";
 import { openSession } from "../../profiles/session.js";
 import { advanceRandomAthenaLoadout } from "../../profiles/cosmeticlocker.js";
 import { rewardModes } from "../../settings/store.js";
@@ -356,7 +357,8 @@ export function battleRoyaleRoutes(context) {
     const medals = accolades.map((accolade) => String(accolade?.templateId ?? "")).join(", ");
     const day = session.profile("athena").profile.coreCreativePlaytimeDay;
     const ids = day ? [matchId, `creative:${day}:${medals}`] : [matchId];
-    if (ids.some((id) => stats.countedMatch(accountId, id))) {
+    const athena = session.profile("athena");
+    if (ids.some((id) => stats.countedMatch(accountId, id) || matchHeld(athena.profile, id))) {
       log("Battle Royale", `${accountId}'s Creative XP ${matchId} (${medals}) was counted already`);
       return;
     }
@@ -369,6 +371,7 @@ export function battleRoyaleRoutes(context) {
     };
     if (build) inBuild(build, give);
     else inProfileSeason(session.profile("athena").profile, give);
+    for (const id of ids) holdMatch(athena, id, null);
     session.commit();
     for (const id of ids) stats.rememberMatch(accountId, id, null);
     notifyProfiles(context, session);
@@ -435,7 +438,8 @@ export function battleRoyaleRoutes(context) {
       const teamsOn = (on) => resultTeamsOf(playlistNameOf(req.body, result.accountId, source), playlistId, on);
       const teams = fieldTeams(place, teamsOn(build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId, build, source));
       const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
-      const moveMmr = () => log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`
+      const recordStats = (told, counts = true) => log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.recordMatch(result.accountId, { matchId, playlistId: statsPlaylist,
+        result: counts ? { place, kills, secondsAlive, playersOutlived, score, win, season } : null, mmrChange: mmrChanged, answer: told })} (place ${place} of ${teams}, ${kills} kills,`
         + ` the match's MMR ${matchMmr ?? "unknown"})`);
       recordRecentPlayers(playlistId, results, result);
       // A tournament event's points (Core-Backend #263, tournaments/store.js): Solo Showdown's placement (and, by the
@@ -490,12 +494,18 @@ export function battleRoyaleRoutes(context) {
         const answer = session.hasProfile("athena") ? nothingGained(result.accountId) : null;
         session.commit();
         // Its stats still count, as they did before the rewards.
-        stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
-        moveMmr();
         for (const note of prizeNotes) note();
         const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
+        recordStats(told);
         if (told) answered.push(told);
-        stats.rememberMatch(result.accountId, matchId, told);
+        return;
+      }
+      // The report's first sending saved the player's profiles but not the stats.
+      const held = session.hasProfile("athena") ? matchHeld(session.profile("athena").profile, matchId) : undefined;
+      if (held) {
+        const told = held.answer ? { ...held.answer, profileRevision: session.revision("athena") } : null;
+        recordStats(told, !rules.noStats);
+        if (told) answered.push(told);
         return;
       }
       const vbucks = payMatchVbucks(session, rewards, matchId, playlistId, { place, kills });
@@ -526,6 +536,7 @@ export function battleRoyaleRoutes(context) {
         if (build) inBuild(build, progress);
         // A report naming no build is read in the season the player's profile is in (profiles/seasons.js).
         else inProfileSeason(session.profile("athena").profile, progress);
+        holdMatch(session.profile("athena"), matchId, answer);
       }
       // A live event's playlist can keep out of the stats (events/ltms.js noStats: The Device).
       // Saved after the profile's progress, so a win the profile is set up for the first time by this report doesn't
@@ -533,12 +544,10 @@ export function battleRoyaleRoutes(context) {
       // can answer them as the end-of-match screen's FirstWin items (#373). And after the profile is saved: a profile that can't be
       // saved leaves nothing counted, so the report sent again doesn't count the match a second time.
       session.commit();
-      if (!rules.noStats) stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
-      moveMmr();
       for (const note of prizeNotes) note();
       const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
+      recordStats(told, !rules.noStats);
       if (told) answered.push(told);
-      stats.rememberMatch(result.accountId, matchId, told);
       notifyProfiles(context, session);
     };
     // One player whose files can't be read or saved doesn't keep the others of the report from their match. The report is answered

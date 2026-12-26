@@ -42,11 +42,38 @@ export function replaceFile(temp, file) {
   fs.renameSync(temp, file);
 }
 
-export function writeJson(file, value) {
+function writeTemp(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temp = `${file}.tmp`;
   fs.writeFileSync(temp, isPretty ? JSON.stringify(value, null, 2) : JSON.stringify(value));
-  replaceFile(temp, file);
+  return temp;
+}
+
+export function writeJson(file, value) {
+  replaceFile(writeTemp(file, value), file);
+}
+
+// Several files that belong together ([[file, value]]): all of them are saved, or, when one can't be, none.
+export function writeJsonFiles(files) {
+  const temps = files.map(([file, value]) => writeTemp(file, value));
+  const replaced = [];
+  try {
+    for (const [index, [file]] of files.entries()) {
+      const old = index < files.length - 1 && fs.existsSync(file) ? fs.readFileSync(file) : null;
+      replaceFile(temps[index], file);
+      replaced.push([file, old]);
+    }
+  } catch (error) {
+    for (const [file, old] of replaced) {
+      if (!old) {
+        fs.rmSync(file, { force: true });
+        continue;
+      }
+      fs.writeFileSync(`${file}.tmp`, old);
+      replaceFile(`${file}.tmp`, file);
+    }
+    throw error;
+  }
 }
 
 // A state file written a moment after the last change (several changes in a row write once): snapshot() gives what to

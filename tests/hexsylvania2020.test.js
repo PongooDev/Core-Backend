@@ -247,7 +247,7 @@ test("an account from before the seasons were kept, and one whose backpack wasn'
     const first = openSession(profiles, "hexer");
     setUp(first);
     first.commit();
-    const half = openSession({ ...profiles, settings: {}, load: profiles.load, exists: profiles.exists,
+    const half = openSession({ ...profiles, saveAll: undefined, settings: {}, load: profiles.load, exists: profiles.exists,
       save: (profile) => { if (profile.profileId === venturesTheaterProfile) throw new Error("disk full"); return profiles.save(profile); } }, "hexer");
     login(half);
     assert.throws(() => inBuild(v1410, () => half.commit()), /disk full/);

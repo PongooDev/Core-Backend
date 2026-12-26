@@ -106,6 +106,16 @@ export function createStatsStore(dataDir) {
     return cache.get(id);
   }
 
+  // A record that couldn't be saved is read again from its file: counted here only, the report sent again would count it twice.
+  function save(accountId, stats) {
+    try {
+      writeJson(file(accountId), stats);
+    } catch (error) {
+      cache.delete(accountId);
+      throw error;
+    }
+  }
+
   const add = (counts, stat, amount) => { counts[stat] = (counts[stat] ?? 0) + amount; };
 
   // Counts added to a record ({playlists, days}): the career's, or a later season's.
@@ -121,11 +131,39 @@ export function createStatsStore(dataDir) {
     for (const date of Object.keys(record.days)) if (date < oldest) delete record.days[date];
   }
 
-  function change(accountId, playlistId, counts, now = new Date(), season = firstSeason) {
-    const stats = load(accountId);
+  function addCounts(stats, playlistId, counts, now, season) {
     addTo(stats, playlistId, counts, now);
     if (season > firstSeason) addTo((stats.seasons[season] ??= { playlists: {}, days: {} }), playlistId, counts, now);
-    writeJson(file(accountId), stats);
+  }
+
+  function change(accountId, playlistId, counts, now = new Date(), season = firstSeason) {
+    const stats = load(accountId);
+    addCounts(stats, playlistId, counts, now, season);
+    save(accountId, stats);
+  }
+
+  // One match's counts: its place counts toward the playlist's placements below a win, and with win (1.8, whose server has no
+  // recordwin) the win itself; otherwise recordWin counts it. score is the match's (br_score, the lobby leaderboards' Score tab).
+  function resultCounts(playlistId, { place, kills, secondsAlive, playersOutlived = null, score = 0, win = false }) {
+    const counts = { matchesplayed: 1, kills, secondsplayed: secondsAlive, score };
+    // 9.30 CL-7095426: the LTM career tab reads GameplayStat.BR.playersoutlived. Older reports omit it.
+    if (playersOutlived !== null) counts.playersoutlived = playersOutlived;
+    if (win && place === 1) counts.placetop1 = 1;
+    for (const top of placements[playlistId] ?? []) {
+      if (place <= top) counts[`placetop${top}`] = 1;
+    }
+    return counts;
+  }
+
+  function moveMmr(stats, change, now) {
+    const rating = clampMmr((stats.mmr?.rating ?? startingMmr) + Math.round(change));
+    stats.mmr = { rating, matches: (stats.mmr?.matches ?? 0) + 1, lastmodified: Math.floor(now.getTime() / 1000) };
+    return rating;
+  }
+
+  function remember(stats, matchId, answer, now) {
+    stats.matches = { ...Object.fromEntries(Object.entries(stats.matches ?? {}).filter(([, { at }]) => now.getTime() - Date.parse(at) < rememberedMatchMs)),
+      [matchId]: { at: now.toISOString(), answer } };
   }
 
   // A stat as the stats screen and leaderboards name it, in a window: minutesplayed from the seconds recorded.
@@ -227,7 +265,7 @@ export function createStatsStore(dataDir) {
         }
         stats.ingested[name] = name.includes("_bestscore_") && previous !== undefined ? Math.max(previous, value) : value;
       }
-      writeJson(file(accountId), stats);
+      save(accountId, stats);
     },
 
     // The account's matchmaking rating (stats/mmr.js): startingMmr until its first rated match.
@@ -237,9 +275,8 @@ export function createStatsStore(dataDir) {
     changeMmr(accountId, change, now = new Date()) {
       if (!Number.isFinite(change)) return null;
       const stats = load(accountId);
-      const rating = clampMmr((stats.mmr?.rating ?? startingMmr) + Math.round(change));
-      stats.mmr = { rating, matches: (stats.mmr?.matches ?? 0) + 1, lastmodified: Math.floor(now.getTime() / 1000) };
-      writeJson(file(accountId), stats);
+      const rating = moveMmr(stats, change, now);
+      save(accountId, stats);
       return rating;
     },
 
@@ -252,9 +289,8 @@ export function createStatsStore(dataDir) {
     rememberMatch(accountId, matchId, answer, now = new Date()) {
       if (!matchId) return;
       const stats = load(accountId);
-      stats.matches = { ...Object.fromEntries(Object.entries(stats.matches ?? {}).filter(([, { at }]) => now.getTime() - Date.parse(at) < rememberedMatchMs)),
-        [matchId]: { at: now.toISOString(), answer } };
-      writeJson(file(accountId), stats);
+      remember(stats, matchId, answer, now);
+      save(accountId, stats);
     },
 
     // The account's whole record replaced (a moved profile, profiletransfer/account.js); null for none.
@@ -274,18 +310,20 @@ export function createStatsStore(dataDir) {
       change(accountId, playlistId, { placetop1: 1 }, now, season);
     },
 
-    // One match: its place counts toward the playlist's placements below a win, and with win (1.8, whose server has no
-    // recordwin) the win itself; otherwise recordWin counts it. score is the match's (br_score, the lobby leaderboards'
-    // Score tab). season is the match's (Season 1 when none is given).
-    recordResult(accountId, playlistId, { place, kills, secondsAlive, playersOutlived = null, score = 0, win = false, season = firstSeason }, now = new Date()) {
-      const counts = { matchesplayed: 1, kills, secondsplayed: secondsAlive, score };
-      // 9.30 CL-7095426: the LTM career tab reads GameplayStat.BR.playersoutlived. Older reports omit it.
-      if (playersOutlived !== null) counts.playersoutlived = playersOutlived;
-      if (win && place === 1) counts.placetop1 = 1;
-      for (const top of placements[playlistId] ?? []) {
-        if (place <= top) counts[`placetop${top}`] = 1;
-      }
-      change(accountId, playlistId, counts, now, season);
+    // One match (resultCounts). season is the match's (Season 1 when none is given).
+    recordResult(accountId, playlistId, result, now = new Date()) {
+      change(accountId, playlistId, resultCounts(playlistId, result), now, result.season ?? firstSeason);
+    },
+
+    // The whole of a match in one write: its counts (result, null for a mode that keeps none), the rating's change and that it
+    // counted, with its answer. Returns the rating.
+    recordMatch(accountId, { matchId, playlistId, result, mmrChange, answer }, now = new Date()) {
+      const stats = load(accountId);
+      if (result) addCounts(stats, playlistId, resultCounts(playlistId, result), now, result.season ?? firstSeason);
+      const rating = moveMmr(stats, mmrChange, now);
+      if (matchId) remember(stats, matchId, answer, now);
+      save(accountId, stats);
+      return rating;
     }
   };
 }

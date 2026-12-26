@@ -62,7 +62,7 @@ const isBackendStat = (name) => backendStats.includes(name);
 const isCodeItem = (templateId) => /^codetoken:|^consumableaccountitem:foundersfriendcode/i.test(templateId);
 
 // Core's own notes in a profile (never sent to the game) and what each is. coreViews (the views' revisions) and
-// coreEndurancePaid (a match of the backend's) stay behind: tests/profile-transfer.test.js checks each name in src is in one list.
+// coreEndurancePaid and coreMatches (matches of the backend's) stay behind: tests/profile-transfer.test.js checks each name in src is in one list.
 export const coreFields = {
   coreBackBlings: "array",
   coreBattlePassDaily: "object", coreBattlePassSpend: "object", coreBlanketCosmetics: "array", coreCareerFeats: "object",
@@ -74,7 +74,7 @@ export const coreFields = {
   coreSeasonRewards: "object", coreSeasons: "object", coreShopBuilds: "object", coreStormKingDay: "scalar", coreStormKingWeek: "scalar",
   coreVariantTokens: "array", coreVentureSeason: "scalar", coreVentureSeasons: "object", coreWargamesDay: "scalar", coreWeeklyQuestWeek: "scalar", coreXpScale: "number"
 };
-export const coreFieldsLeft = ["coreViews", "coreEndurancePaid"];
+export const coreFieldsLeft = ["coreViews", "coreEndurancePaid", "coreMatches"];
 
 // Item classes whose ids aren't all in the builds' item data (the challenges', the gift boxes', the collections' and so on).
 const openClasses = new Set(["quest", "token", "stat", "outpost", "challengebundle", "challengebundleschedule", "challengebundlecompletiontoken",

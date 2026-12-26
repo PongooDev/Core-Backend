@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readJson, writeJson } from "../json-file.js";
+import { readJson, writeJson, writeJsonFiles } from "../json-file.js";
 import { addMissingItems, addMissingStats, upgradeItems } from "./defaults.js";
 import { addStarterWeapons } from "./ventures.js";
 
@@ -113,6 +113,15 @@ export function createProfileStore(dataDir, settings = {}) {
       const target = file(profile.accountId, profile.profileId);
       writeJson(target, profile);
       remember(cacheKey(profile.accountId, profile.profileId), target, profile);
+    },
+
+    // The profiles one command or match changed: all saved, or none (writeJsonFiles).
+    saveAll(changed) {
+      const updated = new Date().toISOString();
+      for (const profile of changed) profile.updated = updated;
+      const files = changed.map((profile) => [file(profile.accountId, profile.profileId), profile]);
+      writeJsonFiles(files);
+      for (const [target, profile] of files) remember(cacheKey(profile.accountId, profile.profileId), target, profile);
     }
   };
 }
