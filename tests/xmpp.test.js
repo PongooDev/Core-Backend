@@ -62,6 +62,15 @@ test("the stream parser handles split reads, entities, CDATA and a stream restar
   assert.equal(nested(20), 1);
   assert.throws(() => nested(200), /too deep/);
 
+  // Names only as XML has them, and no prefix without its declaration.
+  const named = (stanza) => createStreamParser({ onStreamStart() {}, onStanza() {}, onStreamEnd() {} }).write(`<stream:stream>${stanza}`);
+  for (const good of ["<iq/>", "<ping:ping xmlns:ping='a'/>", "<a-b.c_1 xml:lang='en'/>"]) assert.doesNotThrow(() => named(good), good);
+  for (const bad of ["<a<b/>", "<1a/>", "<a&b/>", "<message><b\"c\"/></message>", "<a b<c='1'/>", "<a 1b='1'/>", "<a:b:c/>", "<:a/>"]) assert.throws(() => named(bad), /bad/, bad);
+  const unbound = [];
+  createStreamParser({ onStreamStart() {}, onStanza: (stanza) => unbound.push(stanza.toString()), onStreamEnd() {} })
+    .write("<stream:stream xmlns:s='urn:s'><message><z:a z:b='1' s:c='2' d='3'/><p:e xmlns:p='urn:p' p:f='4' xml:lang='en' xmlns:q=''><g p:h='5'/></p:e></message>");
+  assert.deepEqual(unbound, [`<message><a d="3"/><e xmlns:p="urn:p" p:f="4" xml:lang="en" xmlns="urn:p"><g p:h="5"/></e></message>`]);
+
   // Prefixes resolve from the element, its ancestors or the stream header; the stream's own elements keep theirs.
   const stanzas = [];
   const prefixed = createStreamParser({ onStreamStart() {}, onStanza: (stanza) => stanzas.push(stanza), onStreamEnd() {} });

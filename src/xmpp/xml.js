@@ -50,9 +50,11 @@ export class Element {
 // xml("iq", {type: "result"}, xml("bind", ...), "text")
 export const xml = (name, attrs = {}, ...children) => new Element(name, attrs, children.flat().filter((child) => child !== undefined && child !== null && child !== false));
 
+// Names as XML with namespaces has them, the ASCII ones: the game's are.
+const xmlName = /^[A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?$/;
 function parseTag(source) {
   const match = source.match(/^<([^\s/>]+)/);
-  if (!match) throw new Error("bad tag");
+  if (!match || !xmlName.test(match[1])) throw new Error("bad tag");
   const attrs = {};
   const pattern = /\s+([^\s=/>]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/y;
   let position = match[0].length;
@@ -60,6 +62,7 @@ function parseTag(source) {
     pattern.lastIndex = position;
     const attr = pattern.exec(source);
     if (!attr) break;
+    if (!xmlName.test(attr[1])) throw new Error("bad attribute");
     attrs[attr[1]] = decode(attr[2] ?? attr[3]);
     position = pattern.lastIndex;
   }
@@ -106,15 +109,26 @@ export function createStreamParser({ onStreamStart, onStanza, onStreamEnd, maxBu
   let streamPrefixes = {};
   const open = []; // {element, rawName, prefixes}
 
-  function namespaced(rawName, attrs) {
-    const prefixes = declaredPrefixes(attrs);
+  // Only what a stanza declares itself goes with it when it is written out again: an attribute of any other prefix is left out.
+  function ownAttributes(attrs, prefixes) {
+    const declared = (prefix) => prefix === "xml" || prefix in prefixes || open.some((entry) => prefix in entry.prefixes);
+    return Object.fromEntries(Object.entries(attrs).filter(([key, value]) => {
+      const [prefix, name] = key.split(":");
+      if (name === undefined) return true;
+      return prefix === "xmlns" ? value !== "" && name !== "xml" && name !== "xmlns" : declared(prefix);
+    }));
+  }
+
+  function namespaced(rawName, given) {
+    const prefixes = declaredPrefixes(given);
+    const attrs = ownAttributes(given, prefixes);
     const colon = rawName.indexOf(":");
     const prefix = colon === -1 ? null : rawName.slice(0, colon);
     if (!prefix || prefix === "stream") return { name: rawName, attrs, prefixes };
     let uri = prefixes[prefix];
     for (let i = open.length - 1; uri === undefined && i >= 0; i--) uri = open[i].prefixes[prefix];
     uri ??= streamPrefixes[prefix];
-    if (uri === undefined) return { name: rawName, attrs, prefixes };
+    if (uri === undefined) return { name: rawName.slice(colon + 1), attrs, prefixes };
     return { name: rawName.slice(colon + 1), attrs: { ...attrs, xmlns: uri }, prefixes };
   }
 
