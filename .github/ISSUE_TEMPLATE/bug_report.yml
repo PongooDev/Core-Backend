@@ -107,6 +107,7 @@ body:
         - "14.40"
         - "14.50"
         - "14.60"
+        - "15.00"
         - Not about a build (admin panel, launcher sign-in...)
         - Other (say which below)
     validations:
