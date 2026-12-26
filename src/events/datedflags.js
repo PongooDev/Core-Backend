@@ -53,6 +53,8 @@ export const birthday941CalendarEvent = "CalendarEvent_Anniversary2019_BR";
 export const birthday1420CalendarEvent = "CalendarEvent_Anniversary2020_BR";
 // 14.40's Season14_Schedule_Event_Fortnightmares (Fortnitemares: Midas' Revenge) the same way.
 export const midasRevengeCalendarEvent = "CalendarEvent_Season14_Fortnitemares2020";
+// 14.40's Apollo_POI_Camp_002 (Camp Cod): BP_CalendarDynamicPOIMultiple_YORK has the barn with the Ghostbusters' covered car in place of its own during it.
+export const ghostbustersCarEvent = "YRK1";
 // The event its cakes' BP_CalendarProps_BDay_* ask for.
 export const birthdayCakesEvent = "BE01";
 // 10.00's Urgent Missions' schedules (Schedule_BR_S10_Daily_Week01 and _Week02) the same way, each its bundle's flag beside it.
@@ -526,6 +528,7 @@ const starkBeaconDays = [["lit", "The beacons around Frenzy Farm light up and hu
 const birthday1420At = Date.parse("2020-09-26T14:00:00.000Z");
 const birthday1420End = Date.parse("2020-10-02T00:00:00.000Z");
 // 14.40's Fortnitemares: Midas' Revenge (events/midasrevenge.js): 21 October to 3 November 2020 (Epic's news of 21 October). 🟡 The hours are Core's.
+// The Ghostbusters' car (YRK1) was found on the update's day; 🟡 that it left with the event is Core's guess.
 const midasRevengeAt = Date.parse("2020-10-21T14:00:00.000Z");
 const midasRevengeEnd = Date.parse("2020-11-04T00:00:00.000Z");
 // 14.20's TE01 (events/nexuswar.js): a house with posters of the Turbo car in place of Fancy View's, and the landmark Boost Pad. 🟡 Taken to be
@@ -1220,7 +1223,7 @@ export const datedEvents = [
   // 14.40's Fortnitemares: Midas' Revenge (events/midasrevenge.js).
   { id: "midasRevenge1440", name: "Fortnitemares: Midas' Revenge (14.40)", season: 14, flag: fortnitemares2020BR, anchor: "challenges", parts: 2,
     challenges: "Season14_Schedule_Event_Fortnightmares", steps: [
-      step("challenges", "The Fortnitemares challenges", [fortnitemares2020BR, midasRevengeCalendarEvent], midasRevengeAt, midasRevengeEnd)
+      step("challenges", "The Fortnitemares challenges, and the Ghostbusters' car at Camp Cod", [fortnitemares2020BR, midasRevengeCalendarEvent, ghostbustersCarEvent], midasRevengeAt, midasRevengeEnd)
     ] },
   // 14.20's Boost Pad (events/nexuswar.js).
   { id: "llamaRama2020", name: "The Boost Pad (14.20)", season: 14, flag: llamaRamaEvent, anchor: "boostPad", parts: 2,

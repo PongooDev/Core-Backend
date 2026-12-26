@@ -20,7 +20,7 @@ import { stationProgramme } from "../src/services/content/radiostations.js";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { tournamentPlaylists } from "../src/tournaments/store.js";
-import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaVariantTokens } from "../src/gamedata/athena.js";
+import { athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaVariantTokens, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { athenaQuestLogin } from "../src/profiles/athena.js";
 import { configureChallenges } from "../src/profiles/challenges.js";
@@ -74,7 +74,7 @@ test("14.40 keeps 14.30's modes but Team Rumble's four variants and Air Royale, 
 
 test("the Fortnitemares challenges' flags are on from 21 October to 3 November, or at the host's choice", () => {
   const flags = (iso, build = v1440) => inBuild(build, () => midasRevengeFlagsNow(at(iso))).sort();
-  const both = ["CalendarEvent_Season14_Fortnitemares2020", "EventFlag.LTE_Fortnitemares_2020"];
+  const both = ["CalendarEvent_Season14_Fortnitemares2020", "EventFlag.LTE_Fortnitemares_2020", "YRK1"];
   withEvents(replay(), () => {
     assert.deepEqual(flags("2020-10-21T12:00:00Z"), []);
     assert.deepEqual([flags("2020-10-21T15:00:00Z"), flags("2020-11-03T12:00:00Z")], [both, both]);
@@ -102,6 +102,11 @@ test("14.40 plays from its own data, its packages' names as the older builds'", 
   assert.equal(cosmetics["AthenaCharacter:cid_919_athena_commando_f_babayaga"].name, "Baba Yaga");
   assert.equal(athenaChallengeSchedules().season14_schedule_event_fortnightmares.eventName, "EventFlag.LTE_Fortnitemares_2020");
   assert.equal(athenaChallengeBundles().questbundle_event_s14_fortnightmares_01.quests.length, 9);
+  // Three of the nine pay an item and their table's XP.
+  const paid = (n) => getAthenaQuest(`quest_s14_fortnightmares_q0${n}`).rewards.map(({ templateId }) => templateId);
+  for (const [n, item] of [[2, "AthenaLoadingScreen:lsid_259_midasrevenge"], [5, "AthenaDance:emoji_s14_fortnitemares2020"], [8, "AthenaDance:spid_230_fortnitemares"]]) {
+    assert.deepEqual(paid(n), [item, "AccountResource:athenaseasonalxp"]);
+  }
 }));
 
 test("Jack Gourdon's, Boxer's, Boxy's and Bushranger's new styles start unlocked in the assets, Party Trooper's second doesn't", () => inBuild(v1440, () => {
@@ -141,11 +146,13 @@ test("Weeks 9 and 10, the Fortnitemares challenges by their days and the three D
 
 test("14.40's shop has the Ghostbusters and Baba Yaga with Auric on their days, 14.30's doesn't", () => {
   const config = { mode: "original", seasonStarts: { 14: "2020-08-27" } };
-  const find = (build, date, id) => inBuild(build, () => Object.values(itemShopOffers(at(`${date}T12:00:00Z`), config)).flat().find((offer) => offer?.templateId === id));
+  const all = (build, date, id) => inBuild(build, () => Object.values(itemShopOffers(at(`${date}T12:00:00Z`), config)).flat().filter((offer) => offer?.templateId === id));
+  const find = (...args) => all(...args)[0];
   const babaYaga = "AthenaCharacter:cid_919_athena_commando_f_babayaga";
   const offer = find(v1440, "2020-10-26", babaYaga);
   assert.equal(offer.price, 1200);
   assert.ok(offer.itemGrants.some(({ templateId }) => templateId === "AthenaBackpack:bid_639_babayaga"));
   assert.equal(find(v1430, "2020-10-26", babaYaga), undefined);
-  assert.equal(find(v1440, "2020-10-25", "AthenaCharacter:cid_905_athena_commando_m_york")?.price, 800);
+  // The Ghostbusters Crew bundle and the outfit alone.
+  assert.deepEqual(all(v1440, "2020-10-25", "AthenaCharacter:cid_905_athena_commando_m_york").map(({ price }) => price).sort((a, b) => a - b), [800, 2000]);
 });

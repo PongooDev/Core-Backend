@@ -168899,6 +168899,10 @@
    ],
    "rewards": [
     {
+     "quantity": 1,
+     "templateId": "AthenaLoadingScreen:lsid_259_midasrevenge"
+    },
+    {
      "quantity": 40000,
      "templateId": "AccountResource:athenaseasonalxp"
     }
@@ -168946,6 +168950,10 @@
     }
    ],
    "rewards": [
+    {
+     "quantity": 1,
+     "templateId": "AthenaDance:emoji_s14_fortnitemares2020"
+    },
     {
      "quantity": 40000,
      "templateId": "AccountResource:athenaseasonalxp"
@@ -169025,6 +169033,10 @@
     }
    ],
    "rewards": [
+    {
+     "quantity": 1,
+     "templateId": "AthenaDance:spid_230_fortnitemares"
+    },
     {
      "quantity": 40000,
      "templateId": "AccountResource:athenaseasonalxp"

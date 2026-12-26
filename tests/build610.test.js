@@ -473,7 +473,7 @@ test("the tournament playlists: 4.2's Solo Showdown and 6.10's three, the in-gam
       // Chapter 2 Season 4's (tests/build1400.test.js), the same four.
       ["tournamentS14Solo", 58082, true], ["tournamentS14Duos", 58083, true], ["tournamentS14Squads", 58084, true], ["tournamentS14Trios", 58085, true],
       // 14.30's Marvel Knockout one (tests/build1430.test.js).
-      ["tournamentS14KnockoutTrios", 1777, true]]);
+      ["tournamentS14KnockoutTrios", 1777, true], ["tournamentS14KnockoutDuos", 1778, true]]);
   const dir = tempDir();
   try {
     const store = createTournamentStore(dir);
@@ -857,7 +857,7 @@ test("a 6.10 client's Events tab end to end: the empty list, an admin's event li
           ["tournamentS11Solo", true], ["tournamentS11Duos", true], ["tournamentS11Squads", true], ["tournamentS11Trios", true],
           ["tournamentS12Solo", true], ["tournamentS12Duos", true], ["tournamentS12Squads", true], ["tournamentS12Trios", true],
           ["tournamentS13Solo", true], ["tournamentS13Duos", true], ["tournamentS13Squads", true], ["tournamentS13Trios", true],
-          ["tournamentS14Solo", true], ["tournamentS14Duos", true], ["tournamentS14Squads", true], ["tournamentS14Trios", true], ["tournamentS14KnockoutTrios", true]]);
+          ["tournamentS14Solo", true], ["tournamentS14Duos", true], ["tournamentS14Squads", true], ["tournamentS14Trios", true], ["tournamentS14KnockoutTrios", true], ["tournamentS14KnockoutDuos", true]]);
       const listed = (await list()).body;
       assert.deepEqual(listed.eventTournaments.map(({ tournamentId, displayDataId }) => [tournamentId, displayDataId]), [[eventId, eventId]]);
       assert.equal(listed.eventTournaments[0].eventWindows[0].eventData.playlistId, "Playlist_Showdown_Solo");

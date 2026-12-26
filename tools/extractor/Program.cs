@@ -2455,7 +2455,14 @@ static void AddTableRewards(SortedDictionary<string, object> quest, DefaultFileP
         else if (row["Hidden"]?.GetValue<bool>() == true) hidden.Add(reward);
         else rewards.Add(reward);
     }
-    if (rewards.Count > 0) quest["rewards"] = rewards;
+    // The quest's own Rewards stand beside its table's: 14.40's quest_s14_fortnightmares_q02, _q05 and _q08 name an item and a table of XP (🟡 both
+    // paid, as nothing else gives the items). Left out: a reward that is a quest (AthenaQuest_CB_Wood_1's follow-up, 13.20 on), and an item the
+    // table has too.
+    if (rewards.Count > 0)
+        quest["rewards"] = (quest.TryGetValue("rewards", out var own) ? ((System.Collections.IEnumerable)own).Cast<SortedDictionary<string, object>>() : [])
+            .Where(reward => !((string)reward["templateId"]).StartsWith("Quest:", StringComparison.OrdinalIgnoreCase)
+                && !rewards.Any(other => string.Equals((string)other["templateId"], (string)reward["templateId"], StringComparison.OrdinalIgnoreCase)))
+            .Concat(rewards).ToList();
     if (hidden.Count > 0) quest["hiddenRewards"] = hidden;
     if (selectable.Count > 0) quest["selectableRewards"] = selectable;
 }
