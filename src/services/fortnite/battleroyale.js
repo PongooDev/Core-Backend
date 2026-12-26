@@ -8,6 +8,7 @@ import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { currentBuild, inBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
+import { DamagedJsonError } from "../../json-file.js";
 import { log } from "../../log.js";
 import { resultRulesOf, sharedIdLtmOf, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, matchBuildOf, matchIdIn, reportSession, rewardlessMatch, sessionMembers, sourceOf } from "../../matchmaking/sessions.js";
@@ -381,10 +382,10 @@ export function battleRoyaleRoutes(context) {
     const rewards = context.settings?.get?.() ?? {};
     const answered = [];
     const source = sourceOf(sessions, req);
-    for (const result of results) {
+    const recordOne = (result) => {
       if (result?.xpOnly === true) {
         recordCreativeXp(req, result, playlistId, matchId, source);
-        continue;
+        return;
       }
       const place = count(result?.place, 1000);
       const kills = count(result?.kills, 1000);
@@ -393,7 +394,7 @@ export function battleRoyaleRoutes(context) {
       const questKills = kills === null ? null : questKillsOf(rewards, kills, result?.botKills);
       if (!place || kills === null || secondsAlive === null || !recordable(req, result.accountId)) {
         log("Battle Royale", `Result skipped: ${JSON.stringify(result)}`);
-        continue;
+        return;
       }
       // The guided tutorial (PongooDev/CoreV2#912) and Playground (events/ltms.js resultRulesOf) count for nothing. The player is
       // answered with nothing gained, as a custom match's is below.
@@ -404,7 +405,7 @@ export function battleRoyaleRoutes(context) {
         // The tutorial has bSaveToRecentGameList false, and is played alone.
         recordRecentPlayers(playlistId, results, result);
         if (session.hasProfile("athena")) answered.push({ ...nothingGained(result.accountId), profileRevision: session.revision("athena") });
-        continue;
+        return;
       }
       // A gameserver that got no answer (this backend stopped, or took too long) sends its report again: a player's match counts
       // once, and is answered as it was. A report without a match id (an older CoreV2) can't be told from the next match's.
@@ -412,7 +413,7 @@ export function battleRoyaleRoutes(context) {
       if (counted) {
         log("Battle Royale", `${result.accountId}'s result in match ${matchId} was counted already: answered again, nothing given`);
         if (counted.answer) answered.push(counted.answer);
-        continue;
+        return;
       }
       const win = countWins && place === 1;
       const bpMultiplier = currentBattlePassConfig()?.xpMultiplier ?? 1.0;
@@ -434,7 +435,7 @@ export function battleRoyaleRoutes(context) {
       const teamsOn = (on) => resultTeamsOf(playlistNameOf(req.body, result.accountId, source), playlistId, on);
       const teams = fieldTeams(place, teamsOn(build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId, build, source));
       const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
-      log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`
+      const moveMmr = () => log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.changeMmr(result.accountId, mmrChanged)} (place ${place} of ${teams}, ${kills} kills,`
         + ` the match's MMR ${matchMmr ?? "unknown"})`);
       recordRecentPlayers(playlistId, results, result);
       // A tournament event's points (Core-Backend #263, tournaments/store.js): Solo Showdown's placement (and, by the
@@ -487,14 +488,15 @@ export function battleRoyaleRoutes(context) {
       if (customMatch || rules.rewardless) {
         log("Battle Royale", `${result.accountId}'s match was ${customMatch ? `a custom match (key ${customKeyOf(sessions, result.accountId, Date.now(), build, source)})` : `in playlist ${playlistId}, which gives no rewards`}: no V-Bucks, XP or challenge progress`);
         const answer = session.hasProfile("athena") ? nothingGained(result.accountId) : null;
+        session.commit();
         // Its stats still count, as they did before the rewards.
         stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
-        session.commit();
+        moveMmr();
         for (const note of prizeNotes) note();
         const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
         if (told) answered.push(told);
         stats.rememberMatch(result.accountId, matchId, told);
-        continue;
+        return;
       }
       const vbucks = payMatchVbucks(session, rewards, matchId, playlistId, { place, kills });
       if (vbucks) log("Battle Royale", `${result.accountId} earned ${vbucks} V-Bucks in match ${matchId}`);
@@ -528,15 +530,29 @@ export function battleRoyaleRoutes(context) {
       // A live event's playlist can keep out of the stats (events/ltms.js noStats: The Device).
       // Saved after the profile's progress, so a win the profile is set up for the first time by this report doesn't
       // reach it as an earlier won season: that would grant its umbrellas while the profile loads, before awardVictory
-      // can answer them as the end-of-match screen's FirstWin items (#373).
-      if (!rules.noStats) stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
+      // can answer them as the end-of-match screen's FirstWin items (#373). And after the profile is saved: a profile that can't be
+      // saved leaves nothing counted, so the report sent again doesn't count the match a second time.
       session.commit();
+      if (!rules.noStats) stats.recordResult(result.accountId, statsPlaylist, { place, kills, secondsAlive, playersOutlived, score, win, season });
+      moveMmr();
       for (const note of prizeNotes) note();
       const told = answer ? { ...answer, profileRevision: session.revision("athena") } : null;
       if (told) answered.push(told);
       stats.rememberMatch(result.accountId, matchId, told);
       notifyProfiles(context, session);
+    };
+    // One player whose files can't be read or saved doesn't keep the others of the report from their match. The report is answered
+    // as failed, and so sent again, only when another try can help: a damaged file stays damaged.
+    let failed = null;
+    for (const result of results) {
+      try {
+        recordOne(result);
+      } catch (error) {
+        console.error(`${result?.accountId}'s result in match ${matchId} couldn't be recorded: ${error.stack}`);
+        if (!(error instanceof DamagedJsonError)) failed = error;
+      }
     }
+    if (failed) throw failed;
     res.json({ results: answered });
   });
 

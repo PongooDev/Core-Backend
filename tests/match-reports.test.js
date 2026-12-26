@@ -258,3 +258,42 @@ test("a custom match is the one of the player's match, by the report's build whe
   delete next.joined;
   assert.equal(rewardlessMatch({ list }, {}, "p"), true, "sessions kept from before that was known: the one heard from last, as before");
 });
+
+test("one player's file that can't be read or saved doesn't keep the rest of a match's report, and nothing counts twice", async () => {
+  const backend = await startBackend();
+  try {
+    const { port } = backend;
+    await send({ host: "127.0.0.1", port, method: "POST", path: "/admin/api/settings", headers: { "Content-Type": "application/json" } }, JSON.stringify({ battleRoyaleVbucks: true,
+      battleRoyaleRewards: { solo: { perKill: 10, perWin: 0, placements: [] } } }));
+    const [broken, fine] = [await userLogin(port, "BrokenFile"), await userLogin(port, "FineFile")];
+    const fileOf = ({ accountId }, ...rest) => path.join(backend.dataDir, "accounts", accountId, ...rest);
+    for (const player of [broken, fine]) for (const profileId of ["athena", "profile0"]) await command(backend, player.token, player.accountId, "client", "QueryProfile", profileId, {}, agent18);
+    const dedicated = await dedicatedServerToken(port);
+    const report = (matchId) => send({ host: "127.0.0.1", port, method: "POST", path: "/fortnite/api/game/v2/battleroyale/recordresults",
+      headers: { "User-Agent": coreV2, Authorization: `bearer ${dedicated}`, "Content-Type": "application/json" } },
+    JSON.stringify({ playlistId: 2, matchId, build: 3724489, results: [broken, fine].map(({ accountId }) => ({ accountId, place: 20, kills: 2, secondsAlive: 600 })) }));
+    const counted = (player) => {
+      const { playlists = {}, mmr } = fs.existsSync(fileOf(player, "stats.json")) ? JSON.parse(fs.readFileSync(fileOf(player, "stats.json"), "utf8")) : {};
+      return [playlists[2]?.matchesplayed ?? 0, mmr?.matches ?? 0];
+    };
+
+    // The save fails for now: the others count, the report is asked for again, and then the player counts once.
+    fs.mkdirSync(fileOf(broken, "profiles", "athena.json.tmp"));
+    assert.equal((await report("busy")).status, 500);
+    assert.deepEqual([counted(broken), counted(fine)], [[0, 0], [1, 1]]);
+    fs.rmdirSync(fileOf(broken, "profiles", "athena.json.tmp"));
+    const answer = await report("busy");
+    assert.equal(answer.status, 200);
+    assert.deepEqual(answer.body.results.map(({ accountId }) => accountId), [broken.accountId, fine.accountId]);
+    assert.deepEqual([counted(broken), counted(fine)], [[1, 1], [1, 1]]);
+
+    // A damaged file stays damaged: sending the report again helps no one.
+    fs.writeFileSync(fileOf(broken, "profiles", "athena.json"), "\0".repeat(64));
+    const second = await report("damaged");
+    assert.equal(second.status, 200);
+    assert.deepEqual(second.body.results.map(({ accountId }) => accountId), [fine.accountId]);
+    assert.deepEqual([counted(broken), counted(fine)], [[1, 1], [2, 2]]);
+  } finally {
+    backend.close();
+  }
+});
