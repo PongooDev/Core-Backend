@@ -432,7 +432,7 @@ const tileFrom940Of = (name, build) => (Number(build) >= 7315705 && Number(build
 const standInOf = { Playlist_GRD_Solo: "Playlist_DefaultSolo", Playlist_GRD_Duos: "Playlist_DefaultDuo", Playlist_GRD_Squads: "Playlist_DefaultSquad",
   Playlist_SkySupply: "Playlist_DefaultSolo", Playlist_SkySupply_Duos: "Playlist_DefaultDuo", Playlist_SkySupply_Squads: "Playlist_DefaultSquad",
   Playlist_Impact_Solo: "Playlist_DefaultSolo", Playlist_Impact_Duos: "Playlist_DefaultDuo", Playlist_Impact_Squads: "Playlist_DefaultSquad",
-  Playlist_Music_Highest: "Playlist_DefaultSquad" };
+  Playlist_Music_Highest: "Playlist_DefaultSquad", Playlist_Junior_32: "Playlist_DefaultSquad" };
 const newestBuild = Object.keys(buildVersions).sort((a, b) => a - b).at(-1);
 const fallbackTile = (name, build) => (standInOf[name] ? expectedTile(standInOf[name], build) : epicPlaylistImageOf(name, newestBuild));
 const expectedTile = (name, build) => tileFrom1440Of(name, build) ?? tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom940Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
