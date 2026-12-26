@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTokenStore } from "../src/accounts/tokens.js";
 import { createSnapshotWriter, DamagedJsonError, readJson } from "../src/json-file.js";
+import { createSettingsStore } from "../src/settings/store.js";
 
 // What a crash or power cut can leave behind a temp-file-and-rename write (Core-Launcher #34): the rename, but not the
 // data, so the file is empty or all zero bytes.
@@ -78,6 +79,23 @@ test("a state file that can't be written for a moment is written later, and the 
     fs.rmdirSync(file);
     await until(() => fs.existsSync(file));
     assert.ok(readJson(file).value >= 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a damaged settings.json stops the start and is left as it is", () => {
+  const dir = tempData();
+  try {
+    const file = path.join(dir, "settings.json");
+    for (const content of [...damaged, "{\"requirePassword\":true,"]) {
+      fs.writeFileSync(file, content);
+      assert.throws(() => createSettingsStore(dir), DamagedJsonError);
+      assert.equal(fs.readFileSync(file, "utf8"), content);
+    }
+    // A file from another version with one unusable value still opens.
+    fs.writeFileSync(file, JSON.stringify({ requirePassword: true, events: { rotationHour: "late" } }));
+    assert.equal(createSettingsStore(dir).get().requirePassword, true);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

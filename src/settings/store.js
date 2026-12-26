@@ -1085,8 +1085,10 @@ export function createSettingsStore(dataDir) {
   };
 
   if (file && fs.existsSync(file)) {
+    // A file that can't be read stops the start and says so (json-file.js), as the accounts' do: the defaults in its place would be
+    // saved over the host's own settings with the first season a player opens (recordSeasonStart).
+    const loaded = readJson(file);
     try {
-      const loaded = readJson(file);
       Object.assign(settings, loaded);
       if (typeof loaded.battleRoyaleVbucks !== "boolean") settings.battleRoyaleVbucks = defaults.battleRoyaleVbucks;
       if (typeof loaded.battleRoyaleNewsEnabled === "boolean") settings.battleRoyaleNewsEnabled = loaded.battleRoyaleNewsEnabled;
@@ -1225,8 +1227,8 @@ export function createSettingsStore(dataDir) {
       if (loaded.seasonalEvents === false && !loaded.events?.mode) {
         settings.events.mode = "off";
       }
-    } catch {
-      // Corrupt file falls back to defaults
+    } catch (error) {
+      console.error(`${file} holds a value that can't be used (${error.message}): what comes after it has its default`);
     }
   }
 
