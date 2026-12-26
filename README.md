@@ -195,7 +195,8 @@ other sites). Other PCs get a sign-in page only once remote admin is on with an 
 - **Dashboard:** accounts, who is online, game sessions, uptime and version, recent logins, unanswered requests.
   Press the pin next to a setting on any page to keep it here too, in **Pinned**: it works the same in both places. Drag
   the pinned ones into your order. Each admin has their own.
-- **Players:** search accounts, then per player:
+- **Players:** search accounts, then per player (with what they last played on: PC, PS4 or PS4 Pro; the Pro is known from Core-PS4 or a bug
+  report, and a Slim counts as PS4):
   - **Overview:** set the level, V-Bucks, skill points, research points, hero/survivor/schematic XP, boost XP,
     llama vouchers and training manuals; refill rest XP; reset today's mission alerts.
   - **Inventory:** the account, backpack, storage and collection book items by kind, with level, quantity and remove,

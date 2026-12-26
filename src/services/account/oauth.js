@@ -3,6 +3,7 @@ import { requireAuth } from "../../accounts/auth.js";
 import { dedicatedServerClient } from "../../accounts/clients.js";
 import { isContactEmailLogin } from "../../accounts/email.js";
 import { isServerAccountName, validatePassword, verifyPassword } from "../../accounts/password.js";
+import { platformOf } from "../../accounts/platforms.js";
 import { allowsBuild, buildName, buildNotAllowed } from "../../builds/allowed.js";
 import { ownBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
@@ -86,7 +87,7 @@ function refusesBuild(req, res, settings, login) {
   return true;
 }
 
-export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exchangeCodes }) {
+export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exchangeCodes, consoles }) {
   const router = express.Router();
 
   // The request's machine: the salted hash of the hardware id Core's launcher sends (accounts/bans.js), or null.
@@ -97,7 +98,10 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
   const banOf = (req, account) => playerBan({ accounts, bans, account, address: requestAddress(req), hardwareHash: requestHardware(req) });
   const requiresHardware = (req, account) => settings?.get?.().requireHardwareId === true && !requestHardware(req) && !account?.hardware?.hash;
   // A player's request that got through: the address and machine it came from, kept on the account.
-  const recordAccess = (req, account) => accounts.recordAccess?.(account, { address: requestAddress(req), hardwareHash: requestHardware(req) });
+  const recordAccess = (req, account) => {
+    accounts.recordAccess?.(account, { address: requestAddress(req), hardwareHash: requestHardware(req) });
+    accounts.recordPlatform?.(account, platformOf(req, consoles));
+  };
   const failureTracker = createFailureTracker({ windowMs: 5 * 60 * 1000, maxFailures: 10 });
 
   router.post("/account/api/oauth/token", async (req, res) => {

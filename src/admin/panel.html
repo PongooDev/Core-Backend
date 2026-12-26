@@ -4844,7 +4844,7 @@
           el("span", { class: "avatar", text: initial(a.displayName) }),
           el("span", { class: "name", text: a.displayName }),
           a.banned ? chip("Banned", "bad") : a.damaged ? chip("Damaged profile", "bad") : el("span", { class: `dot ${a.online ? "on" : ""}`, title: a.online ? "Online" : "Offline" }),
-          el("span", { class: "sub", text: `Lv ${a.level ?? "—"} · ${fmt(a.vbucks)} V-Bucks · ${ago(a.lastLogin)}` })))) : [el("li", { class: "empty", text: state.accounts.length ? "No matches" : "No accounts yet. They appear after a first login." })]));
+          el("span", { class: "sub", text: `Lv ${a.level ?? "—"} · ${fmt(a.vbucks)} V-Bucks · ${a.platform ? `${a.platform} · ` : ""}${ago(a.lastLogin)}` })))) : [el("li", { class: "empty", text: state.accounts.length ? "No matches" : "No accounts yet. They appear after a first login." })]));
       };
       search.addEventListener("input", render);
       render();
@@ -4906,6 +4906,7 @@
                 a.online ? chip("Online", "good") : chip("Offline"),
                 chip(a.tutorialCompleted ? "Tutorial done" : "In tutorial", a.tutorialCompleted ? "sky" : "warn"),
                 a.sessions.length ? chip(`In ${a.sessions.length} session${a.sessions.length > 1 ? "s" : ""}`, "yellow") : null,
+                a.platform ? chip(a.platform) : null,
                 chip(`Last login ${ago(a.lastLogin)}`))),
             el("div", { class: "actions" },
               btn("Refresh", async () => setAccount(await act(api(`/admin/api/accounts/${a.id}`))), "ghost"),

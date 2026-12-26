@@ -148,6 +148,7 @@ button.on{background:#2f67e8;border-color:#2f67e8}button.risky{background:#4a1f2
       var held = 0, i, card = make("div", "card"), level = player.battleRoyale;
       for (i = 0; i < player.currencies.length; i++) if (player.currencies[i].key === "vbucks") held = player.currencies[i].quantity;
       put(page, button("Back to players", function () { show("Players"); }), make("p", "big", player.displayName));
+      if (player.platform) put(card, make("p", "soft", "Plays on " + player.platform));
       put(card, make("h2", "", "V-Bucks: " + held));
       // The balance is set, not added to, so it is read again first: the player may have spent some since this page was drawn.
       function give(amount) {

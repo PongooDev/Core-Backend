@@ -172,6 +172,14 @@ export function createAccountStore(dataDir) {
       save(account);
     },
 
+    // What the player plays on (accounts/platforms.js). A PS4 whose model isn't known (sure: false) leaves a "PS4 Pro" be.
+    recordPlatform(account, played) {
+      if (!played || account.platform === played.platform) return;
+      if (!played.sure && played.platform === "PS4" && account.platform === "PS4 Pro") return;
+      account.platform = played.platform;
+      save(account);
+    },
+
     // Where a player's login or token request came from (Core-Backend #390, accounts/bans.js): lastAddress, the address
     // an IP ban from the admin panel's player page bans, and hardware {hash, at}, the salted hash of the machine id Core's
     // launcher sent (never the id itself), which the game's own logins, sending none, are checked by. Saved on a change.

@@ -204,3 +204,56 @@ test("the build kept about a PS4 player is PS4's own, read with PC's game data",
     backend.close();
   }
 });
+
+// What the game sends of its console: the same "PS4" on a Pro, but for the address Core-PS4 writes and a bug report's survey.
+test("a PS4 Pro is told from a PS4 by the content page's address and by a report's hardware survey", async () => {
+  const backend = await startBackend();
+  const own = { host: "127.0.0.1", port: backend.port };
+  try {
+    const page = (query) => send({ ...own, path: `/content/api/pages/fortnite-game${query}`, headers: { "User-Agent": "Fortnite" } });
+    const login = (name, agent) => send({ ...own, method: "POST", path: "/account/api/oauth/token", headers: { "User-Agent": agent,
+      Authorization: `basic ${Buffer.from("ec684b8c687f479fadea3cb2ad83f5c6:e1f31c211f28413186262d37a13fc84d").toString("base64")}`,
+      "Content-Type": "application/x-www-form-urlencoded" } }, new URLSearchParams({ grant_type: "password", username: name, password: "secret-pass" }).toString());
+    const players = async () => Object.fromEntries((await send({ ...own, path: "/admin/api/accounts" })).body.map(({ displayName, platform }) => [displayName, platform]));
+    const survey = async ({ body }, profile, kind = "Bug") => {
+      const form = new FormData();
+      for (const [key, value] of Object.entries({ feedbacktype: kind, platform: "PS4", subject: `on ${profile}`, feedbackbody: "x" })) form.set(key, value);
+      if (profile) form.set("hardwaresurvey", new Blob([`Platform: ${profile}`]), "hardwaresurvey.txt");
+      const request = new Request("http://x/", { method: "POST", body: form });
+      assert.ok((await send({ ...own, method: "POST", path: "/fortnite/api/feedback/usertext", headers: { "User-Agent": ps4Agent,
+        Authorization: `bearer ${body.access_token}`, "Content-Type": request.headers.get("content-type") } }, Buffer.from(await request.arrayBuffer()))).status < 300);
+    };
+    const reports = async () => (await send({ ...own, path: "/admin/api/reports" })).body;
+    const listed = async () => { const list = await reports(); return (list.reports ?? list).map(({ subject, platform }) => `${subject}: ${platform}`); };
+
+    const plain = await login("PlainPs4", ps4Agent);
+    assert.equal(plain.status, 200);
+    await login("OnPc", pcAgent);
+    assert.deepEqual(await players(), { PlainPs4: "PS4", OnPc: "PC" });
+
+    // Core-PS4 names the console in the first request, before the sign-in.
+    assert.equal((await page("?build=CL-4052178&console=pro")).status, 200);
+    const onPro = await login("OnPro", ps4Agent);
+    assert.equal((await players()).OnPro, "PS4 Pro");
+    assert.equal((await players()).PlainPs4, "PS4");
+    // A PC at the same address stays one, and a name Core doesn't know says nothing.
+    await login("OnPc", pcAgent);
+    await page("?console=constructor");
+    assert.equal((await players()).OnPc, "PC");
+
+    // Both consoles from one address: neither is guessed, and what was known of a player stays.
+    await page("?console=ps4");
+    await login("Either", ps4Agent);
+    await login("OnPro", ps4Agent);
+    assert.deepEqual([(await players()).Either, (await players()).OnPro], ["PS4", "PS4 Pro"]);
+
+    // A report's survey names it, and is kept for the reports without one.
+    await survey(plain, "PS4_Neo");
+    await survey(plain, "");
+    await survey(onPro, "PS4");
+    assert.deepEqual((await listed()).sort(), ["on PS4: PS4", "on PS4_Neo: PS4 Pro", "on: PS4 Pro"]);
+    assert.deepEqual([(await players()).PlainPs4, (await players()).OnPro], ["PS4 Pro", "PS4"]);
+  } finally {
+    await backend.close();
+  }
+});

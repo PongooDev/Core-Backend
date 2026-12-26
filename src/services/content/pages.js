@@ -667,6 +667,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
 export function contentRoutes(context, config = {}) {
   const router = express.Router();
   router.get("/content/api/pages/fortnite-game", (req, res) => {
+    context?.consoles?.see(req);
     const settings = context?.settings?.get?.() ?? {};
     const brNewsEnabled = (typeof settings.battleRoyaleNewsEnabled === "boolean")
       ? settings.battleRoyaleNewsEnabled

@@ -324,6 +324,8 @@ export function adminRoutes(context) {
       contactEmail: account.contactEmail ?? null,
       created: account.created,
       lastLogin: account.lastLogin ?? null,
+      // "PC", "PS4" or "PS4 Pro" (accounts/platforms.js); null until the player signs in from the game again.
+      platform: account.platform ?? null,
       ...profileSummary(account.id),
       online: online(account.id),
       banned: isActiveBan(account.banned) ? account.banned : null,

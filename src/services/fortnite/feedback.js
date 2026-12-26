@@ -1,6 +1,7 @@
 import express from "express";
 import { Transform } from "node:stream";
 import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
+import { reportPlatform, surveyPlatform } from "../../accounts/platforms.js";
 import { ownBuild, versionOf } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
@@ -131,6 +132,10 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
         reportedAccount = accounts.findByName?.(reportedPlayer) || accounts.get?.(reportedPlayer) || null;
       }
 
+      // The survey is the game's own word on the console: kept on the account for the reports that carry none.
+      const survey = surveyPlatform(attachments);
+      if (account && survey) accounts.recordPlatform?.(account, { platform: survey, sure: true });
+
       if (reports?.add) {
         await reports.add({
           kind: req.params.kind,
@@ -142,7 +147,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
           claimedAccountId: fields.accountid && fields.accountid !== accountId ? fields.accountid : undefined,
           claimedDisplayName: fields.displayname && fields.displayname !== displayName ? fields.displayname : undefined,
           email: fields.email,
-          platform: fields.platform,
+          platform: reportPlatform(fields.platform, account, survey),
           engineVersion: fields.engineversion,
           gameName: fields.gamename,
           subGameName: fields.subgamename,
@@ -198,7 +203,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
         subject: file,
         accountId,
         displayName: account?.displayName || req.session?.displayName || accountId,
-        platform: typeof req.query.platform === "string" ? req.query.platform : undefined
+        platform: typeof req.query.platform === "string" ? reportPlatform(req.query.platform, account) : undefined
       }, [{ name: file || "log.gz", type: req.headers["content-type"] || "application/x-gzip", buffer }]);
       log("Feedback", `${accountId ?? "someone"} sent the log ${file} (${buffer.length} bytes)`);
     }
@@ -247,7 +252,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
       body: text("details", 4096, true),
       accountId,
       displayName: reporter.displayName,
-      platform: text("reporterPlatform", 32),
+      platform: reportPlatform(text("reporterPlatform", 32), reporter),
       engineVersion: versionOf(build) ? `${versionOf(build)} (CL-${build})` : undefined,
       subGameName: text("subGameName", 64),
       reportedPlayer: offender.displayName,
@@ -260,7 +265,7 @@ export function feedbackRoutes({ tokens, reports, accounts }) {
       creativeIslandSharingLink: text("creativeIslandSharingLink"),
       creativeIslandGuid: text("creativeIslandGuid"),
       creativeIslandOwnerAccountId: text("creativeIslandOwnerAccountId", 64),
-      reportedPlatform: text("offenderPlatform", 32),
+      reportedPlatform: reportPlatform(text("offenderPlatform", 32), offender),
       blockRequested: sent.get("bblockuserrequested") === true || undefined,
       markedAsKnown: sent.get("busermarkedasknown") === true || undefined
     });

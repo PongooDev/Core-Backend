@@ -50,6 +50,7 @@ import { createMatchmaker, parseBucket } from "./matchmaking/service.js";
 import { createSessionStore } from "./matchmaking/sessions.js";
 import { createStatsStore, isMainPlaylist } from "./stats/store.js";
 import { createNetwork, requestAddress } from "./network.js";
+import { createConsoles } from "./accounts/platforms.js";
 import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.js";
 import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
 import { creativeVideoShow } from "./services/content/creativevideos.js";
@@ -199,6 +200,8 @@ export function createContext(config) {
     bans,
     tokens,
     settings,
+    // Which PS4 plays from an address (accounts/platforms.js).
+    consoles: createConsoles(requestAddress),
     adminAuth,
     // Host names another device may open the admin panel by (admin/local.js parseAdminHosts, Core-Backend #500).
     adminHosts: parseAdminHosts(config.adminHosts),
