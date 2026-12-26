@@ -4,7 +4,7 @@ import path from "node:path";
 import { currentBuild } from "../builds/context.js";
 import { McpError } from "../errors.js";
 import { athenaCosmetics } from "../gamedata/athena.js";
-import { readJson, writeJson } from "../json-file.js";
+import { readJsonOrSetAside, writeJson } from "../json-file.js";
 import { bundleLimits, currentShopConfig, featuredDisplayAsset, itemShopOffers, seasonMoment, seasonOfBuild, seasonStart, shopDay, soldBefore } from "./itemshop.js";
 
 // Community Choice, the item shop's vote (Core-Backend #592): three outfits, "ONE VOTE EVERY DAY" that can't be undone, and the winner
@@ -80,7 +80,7 @@ export function configureCommunityVotes({ mode, outfits, store } = {}) {
 export function createCommunityVoteStore(dataDir) {
   const file = dataDir ? path.join(dataDir, "communityvotes.json") : null;
   let data = null;
-  const load = () => (data ??= file && fs.existsSync(file) ? readJson(file) : {});
+  const load = () => (data ??= file ? readJsonOrSetAside(file, "the votes cast so far are gone") : {});
   return {
     of: (electionId, accountId) => load()[electionId]?.accounts?.[accountId] ?? {},
     counts(electionId) {

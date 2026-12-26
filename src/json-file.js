@@ -23,6 +23,21 @@ export function readJson(file, { without } = {}) {
   }
 }
 
+// For a file whose loss costs less than the errors of every request that reads it: a damaged one counts as empty, and is kept beside
+// the new one, for the host to repair.
+export function readJsonOrSetAside(file, lost) {
+  if (!fs.existsSync(file)) return {};
+  try {
+    return readJson(file) ?? {};
+  } catch (error) {
+    if (!(error instanceof DamagedJsonError)) throw error;
+    const kept = `${file}.damaged-${Date.now()}`;
+    fs.renameSync(file, kept);
+    console.error(`${file} is damaged (${error.reason}): ${lost}, the damaged file is kept as ${path.basename(kept)}`);
+    return {};
+  }
+}
+
 // Puts the new file (temp) in the place of file. Windows refuses a rename while another program (a virus scanner, a backup) has either
 // open, mostly for a few milliseconds, and the player's change was then lost with an HTTP 500 (profiles/store.js saves a copy). So
 // it is tried again after each of these waits, asleep, and then reports the error as before. The callers are synchronous: the waits hold

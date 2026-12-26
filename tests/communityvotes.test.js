@@ -1,5 +1,7 @@
 import { mock, test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
 import { stateFiles } from "../src/backup/archive.js";
 import { inBuild } from "../src/builds/context.js";
 import { athenaCosmetics } from "../src/gamedata/athena.js";
@@ -160,6 +162,24 @@ test("a client votes once a day, the vote is counted and kept, and the most vote
 const bandolier = ["AthenaCharacter:cid_131_athena_commando_m_warpaint", 1111];
 const flytrap = ["AthenaCharacter:cid_132_athena_commando_m_venus", 900];
 const riley = ["AthenaCharacter:cid_612_athena_commando_f_streetopspink", 1200];
+
+test("a damaged communityvotes.json costs the votes, not the shop and the profiles", () => atMoment("2019-11-06T10:00:00Z", async () => {
+  let backend = await startBackend({ events: { seasonStarts } });
+  try {
+    const file = path.join(backend.dataDir, "communityvotes.json");
+    backend = await backend.restart({ beforeStart: () => fs.writeFileSync(file, "\0".repeat(64)) });
+    const { accountId, token } = await userLogin(backend.port, "VoteDamaged");
+    const call = (method, url, body) => send({ host: "127.0.0.1", port: backend.port, method, path: url, headers: { Authorization: `bearer ${token}`,
+      "User-Agent": `game=Fortnite, engine=UE4, build=++Fortnite+Release-11.21-CL-${versions["11.21"]}`, "Content-Type": "application/json" } }, body);
+    const profile = await call("POST", `/fortnite/api/game/v2/profile/${accountId}/client/QueryProfile?profileId=athena&rvn=-1`, "{}");
+    assert.equal(profile.status, 200, JSON.stringify(profile.body));
+    assert.equal(profile.body.profileChanges[0].profile.stats.attributes.vote_data.votesRemaining, 1);
+    assert.equal((await call("GET", "/fortnite/api/storefront/v2/catalog")).status, 200);
+    assert.equal(fs.readdirSync(backend.dataDir).filter((name) => name.startsWith("communityvotes.json.damaged-")).length, 1);
+  } finally {
+    backend.close();
+  }
+}));
 
 test("the host's outfits are voted on, filled up to three; a build that lacks one draws all three, and Epic's votes stay Epic's", () => {
   const always = (since) => [{ since, outfits: [bandolier, flytrap] }];
