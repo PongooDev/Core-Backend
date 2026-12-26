@@ -1,4 +1,5 @@
 import { getAthenaQuest } from "../gamedata/athena.js";
+import { changeTemplate } from "./changes.js";
 import { profileSeason } from "./seasons.js";
 
 // Chapter 2's map discovery (11.00, Season 11) is kept in the athena profile as two hidden quests:
@@ -71,6 +72,26 @@ export function settleMapDiscovery(session, grantQuest, questOf = getAthenaQuest
     granted.push({ questId, carried });
   }
   return granted;
+}
+
+// At the client's own quest login: one of the season's discovery quests is sent again as it stands when the login changed no
+// quest. The client's UFortControllerComponent_MapDiscoverability fogs the map and takes a live discovery only once the
+// quest manager has loaded (14.40 CL-14550713 0x1FE24C0 reads its +0x9FC), and InitQuests (0x2C1F150) sets that only from
+// the manager's profile-changed handler (0x2C22C60, 13.00's 0x2885810), for a change that names a Quest item. The manager
+// binds to athena after the profile has loaded (UFortRegisteredPlayerInfo::BindToPlayerController 0x271ED30), and a full
+// update only names items that differ, so a login without a quest change left the first match of a session without grey
+// and with "???" on the places it visited (#599). An itemAttrChanged always names its item (0x14156D0).
+// 🟡 What Epic's login changed isn't known: this is a best guess. 13.00 to 14.50 only, the builds whose handler was compared.
+const waitsForQuestChange = (changelist) => Number(changelist) >= 13649278 && Number(changelist) <= 14643651;
+
+export function sendMapDiscoveryQuest(session, changelist) {
+  if (!waitsForQuestChange(changelist)) return;
+  const tracker = session.profile("athena");
+  if (tracker.changes.some((change) => changeTemplate(change)?.toLowerCase().startsWith("quest:"))) return;
+  const [held] = questItems(tracker.profile, mapDiscoveryQuests[profileSeason(tracker.profile)] ?? []);
+  if (!held) return;
+  const [itemId, { attributes }] = held;
+  tracker.setItemAttribute(itemId, "last_state_change_time", attributes.last_state_change_time ?? new Date().toISOString());
 }
 
 // The season's map back to fully fogged: every discovery objective to 0 and its quest Active again, the week 1

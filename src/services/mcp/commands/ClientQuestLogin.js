@@ -1,3 +1,4 @@
+import { currentBuild } from "../../../builds/context.js";
 import { activeEventFlags } from "../../../events/events.js";
 import { eventQuests } from "../../../events/fortnitemares.js";
 import { settleFounderHeroes2018 } from "../../../events/fortnitemares2018.js";
@@ -15,6 +16,7 @@ import { startingQuests } from "../../../gamedata/quests.js";
 import { athenaQuestLogin } from "../../../profiles/athena.js";
 import { refreshDailyQuests } from "../../../profiles/dailies.js";
 import { stormShieldFirstOpenQuests } from "../../../profiles/outposts.js";
+import { sendMapDiscoveryQuest } from "../../../profiles/mapdiscovery.js";
 import { grant, refreshHeldItems, restartRepeatingQuests, revertHeldProgress } from "../../../profiles/progress.js";
 import { settleQuestLine } from "../../../profiles/questline.js";
 import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
@@ -98,5 +100,7 @@ export function clientQuestLoginFromClient(args) {
   if (args.profileId !== "athena") {
     for (const abandoned of args.context?.primaryMissions?.abandon(args.req.params.accountId) ?? []) revertHeldProgress(args.session, abandoned);
   }
-  return clientQuestLogin(args);
+  clientQuestLogin(args);
+  // 13.00's map waits for a quest change (profiles/mapdiscovery.js).
+  if (args.profileId === "athena") sendMapDiscoveryQuest(args.session, currentBuild());
 }
