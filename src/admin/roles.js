@@ -190,7 +190,7 @@ export function hideInLog(text) {
     .replace(/(?<![\w:])(?:[0-9a-f]{1,4}:){1,7}(?::[0-9a-f]{1,4}){1,7}(?![\w:])/gi, "(address)")
     .replace(/([?&](?:token|code|key|password|exchange\w*)=)[^&#\s]*/gi, "$1(hidden)")
     // A gameserver's log writes them as "EncryptionToken=..." or "key: ...".
-    .replace(/(\w*(?:token|secret|password|\bkey)\w*["']?\s*[=:]\s*["']?)[\w+/=.~-]{8,}/gi, "$1(hidden)")
+    .replace(/((?:token|secret|password|\bkey)\w{0,40}["']?\s*[=:]\s*["']?)[\w+/=.~-]{8,}/gi, "$1(hidden)")
     .replace(/(?<![\w+/])(?=[\w+/]*\d)(?=[\w+/]*[A-Z])(?=[\w+/]*[a-z])[A-Za-z0-9+/]{40,}={0,2}/g, "(hidden)")
     .replace(/\b[0-9a-f]{24,}\b/gi, "(id)")
     .replace(/\beyJ[\w.-]{10,}|\beg1~[\w.~-]+/gi, "(token)");

@@ -232,6 +232,23 @@ test("a log line's folders, emails and addresses are hidden, and the text around
   ]) assert.equal(hideInLog(line), shown);
 });
 
+test("a log line's tokens are hidden whatever their name begins with, and long lines are read in good time", () => {
+  for (const [line, shown] of [
+    ["accessToken=abcdefgh12345 sent", "accessToken=(hidden) sent"],
+    ["encryption_token: abcdefgh12345, next", "encryption_token: (hidden), next"],
+    ["\"client_secret_key\": \"abcdefgh12345\"", "\"client_secret_key\": \"(hidden)\""]
+  ]) assert.equal(hideInLog(line), shown);
+
+  const started = performance.now();
+  for (const word of ["token", "password", "key ", "word", "a.b/"]) {
+    const long = word.repeat(Math.ceil(8000 / word.length));
+    assert.equal(hideInLog(long), long);
+    assert.equal(hideInLog(`${long} accessToken=abcdefgh12345`), `${long} accessToken=(hidden)`);
+  }
+  // Milliseconds here; the limit leaves room for a busy machine.
+  assert.ok(performance.now() - started < 5000);
+});
+
 test("a player's own email and address and the host's folders stay with the host", async () => {
   const core = await start();
   try {
