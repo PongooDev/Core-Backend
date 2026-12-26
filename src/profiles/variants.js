@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { currentBuild } from "../builds/context.js";
 import { athenaCosmetics, athenaVariantTokens } from "../gamedata/athena.js";
 import { log } from "../log.js";
+import { pickedStyle } from "./pickedstyles.js";
 
 // 4.0's (CL-4039451) cosmetic styles (Core-Backend: Season 4's progressive outfits): Carbide and Omega
 // (CID_115_Athena_Commando_M_CarbideBlue, CID_116_..._CarbideBlack) have ItemVariants, a FortCosmeticCharacterPartVariant
@@ -295,15 +296,24 @@ export function setRichColor(session, itemId, channel, style) {
 
 // EquipBattleRoyaleCustomization's variantUpdates on the slotted item: each channel's active style, when the item owns it.
 // A RichColor channel the item has takes any colour and nothing else, as the locker sends the one it read back with owned []
-// (see isRichColorChannel): "RichColor." for a channel without a colour yet.
+// (see isRichColorChannel): "RichColor." for a channel without a colour yet. A channel whose style is a value the player sets
+// (profiles/pickedstyles.js: the Boundless heroes' colours and sticker, a jersey number) is the item's from the first pick.
 export function applyVariantUpdates(session, itemId, updates) {
   if (!itemId || !Array.isArray(updates) || !updates.length) return;
   const tracker = session.profile("athena");
   const item = tracker.profile.items[itemId];
   if (!item) return;
+  const cosmetic = athenaCosmetics()[cosmeticKey(item.templateId)];
+  const picked = new Map();
+  for (const update of updates) {
+    const entry = pickedStyle(item.templateId, cosmetic, update ?? {});
+    if (entry) picked.set(entry.channel, entry);
+  }
   const variants = variantsOf(item);
+  for (const entry of picked.values()) if (!variants.some((held) => held.channel === entry.channel)) variants.push(entry);
   if (!variants.length) return;
   const updated = variants.map((entry) => {
+    if (picked.has(entry.channel)) return picked.get(entry.channel);
     const update = updates.find((candidate) => candidate?.channel === entry.channel);
     if (update && isRichColorChannel(entry.channel)) {
       return isRichColorStyle(update.active) ? withRichColor(entry.channel, entry.owned, update.active) : entry;

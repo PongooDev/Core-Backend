@@ -1767,6 +1767,26 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
     if (properties["ItemVariants"] is JsonArray { Count: > 0 })
     {
         var channels = new List<object>();
+        // The channels whose style is a value the player sets, channel -> kind (src/profiles/pickedstyles.js): one definition in place
+        // of options (a locked one, Maya's colour, names bStartUnlocked false), or none for a number or a slider.
+        var pickedChannels = new SortedDictionary<string, object>(StringComparer.Ordinal);
+        foreach (var variantExport in package.GetExports().Where(e => e.ExportType is "FortCosmeticRichColorVariant" or "FortCosmeticItemTexture"
+            or "FortCosmeticNumericalVariant" or "FortCosmeticFloatSliderVariant"))
+        {
+            var variant = JsonNode.Parse(JsonConvert.SerializeObject(variantExport))!["Properties"] ?? new JsonObject();
+            if ((variant["InlineVariant"] ?? variant["ItemTextureVar"])?["bStartUnlocked"]?.GetValue<bool>() == false) continue;
+            var kind = variantExport.ExportType switch
+            {
+                "FortCosmeticRichColorVariant" => "RichColor",
+                "FortCosmeticItemTexture" => "ItemTexture",
+                "FortCosmeticNumericalVariant" => "Numeric",
+                _ => "FloatSlider"
+            };
+            // A colour's channel left out is its class's default, RichColor.
+            var channel = variant["VariantChannelTag"] is null && kind == "RichColor" ? kind : VariantTagName(variant["VariantChannelTag"]);
+            if (channel != "None") pickedChannels[channel] = kind;
+        }
+        if (pickedChannels.Count > 0) ((SortedDictionary<string, object>)athenaCosmetics[cosmeticId])["pickedVariants"] = pickedChannels;
         foreach (var variantExport in package.GetExports().Where(e => e != export && e.ExportType.StartsWith("FortCosmetic") && e.ExportType.EndsWith("Variant")))
         {
             var variant = JsonNode.Parse(JsonConvert.SerializeObject(variantExport))!["Properties"] ?? new JsonObject();
