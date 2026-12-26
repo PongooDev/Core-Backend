@@ -93,7 +93,7 @@ export function createAdminAuthStore(dataDir) {
     if (cachedUsers !== null) return cachedUsers;
     if (file && fs.existsSync(file)) {
       // A damaged file stops the start: an empty list would let the next admin added replace everyone in it.
-      const data = readJson(file);
+      const data = readJson(file, { without: "move it away and add the admins again" });
       if (data && Array.isArray(data.users)) {
         cachedUsers = data.users;
         return cachedUsers;

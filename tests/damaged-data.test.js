@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTokenStore } from "../src/accounts/tokens.js";
-import { createSnapshotWriter, DamagedJsonError, readJson } from "../src/json-file.js";
+import { createSnapshotWriter, DamagedJsonError, readJson, writeJson, writeJsonFiles } from "../src/json-file.js";
 import { createAdminAuthStore } from "../src/admin/auth.js";
 import { createSettingsStore } from "../src/settings/store.js";
 
@@ -80,6 +80,57 @@ test("a state file that can't be written for a moment is written later, and the 
     fs.rmdirSync(file);
     await until(() => fs.existsSync(file));
     assert.ok(readJson(file).value >= 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("the reason and the way out reach the launcher's window, which shows a message's first 300 characters", () => {
+  const dir = tempData();
+  try {
+    for (const [name, open, way] of [["settings.json", createSettingsStore, "move it away to start with the default settings"],
+      ["admin-users.json", createAdminAuthStore, "move it away and add the admins again"]]) {
+      const file = path.join(dir, name);
+      for (const content of ["\0".repeat(64), `{"a":${"x".repeat(500)}`]) {
+        fs.writeFileSync(file, content);
+        assert.throws(() => open(dir), (error) => {
+          const shown = error.message.slice(0, 300);
+          return shown.startsWith(`${file} is damaged`) && shown.includes("Put it back from a backup (the data folder's backups folder)") && shown.includes(way);
+        });
+      }
+      fs.rmSync(file);
+    }
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a saved file is on the disk before it takes the old one's place", (t) => {
+  const dir = tempData();
+  try {
+    const order = [];
+    const write = fs.writeFileSync;
+    const rename = fs.renameSync;
+    t.mock.method(fs, "writeFileSync", (file, data, options) => { order.push(`${path.basename(file)} ${options?.flush === true ? "flushed" : "cached"}`); return write(file, data, options); });
+    t.mock.method(fs, "renameSync", (from, to) => { order.push(`-> ${path.basename(to)}`); return rename(from, to); });
+    writeJson(path.join(dir, "settings.json"), { a: 1 });
+    writeJsonFiles([[path.join(dir, "a.json"), 1], [path.join(dir, "b.json"), 2]]);
+    assert.deepEqual(order, ["settings.json.tmp flushed", "-> settings.json", "a.json.tmp flushed", "b.json.tmp flushed", "-> a.json", "-> b.json"]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("files saved together are all saved, or none", () => {
+  const dir = tempData();
+  try {
+    const [a, b, c] = ["a", "b", "c"].map((name) => path.join(dir, `${name}.json`));
+    writeJson(a, "old");
+    fs.mkdirSync(path.join(c, "in the way"), { recursive: true });
+    assert.throws(() => writeJsonFiles([[a, "new"], [b, "new"], [c, "new"]]));
+    assert.deepEqual([readJson(a), fs.existsSync(b)], ["old", false]);
+    writeJsonFiles([[a, "new"], [b, "new"]]);
+    assert.deepEqual([readJson(a), readJson(b)], ["new", "new"]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
