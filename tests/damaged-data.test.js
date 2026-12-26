@@ -9,6 +9,8 @@ import { createTokenStore } from "../src/accounts/tokens.js";
 import { createSnapshotWriter, DamagedJsonError, readJson, writeJson, writeJsonFiles } from "../src/json-file.js";
 import { createAdminAuthStore } from "../src/admin/auth.js";
 import { createSettingsStore } from "../src/settings/store.js";
+import { createStatsStore } from "../src/stats/store.js";
+import { createArenaStore } from "../src/tournaments/arena.js";
 
 // What a crash or power cut can leave behind a temp-file-and-rename write (Core-Launcher #34): the rename, but not the
 // data, so the file is empty or all zero bytes.
@@ -131,6 +133,23 @@ test("files saved together are all saved, or none", () => {
     assert.deepEqual([readJson(a), fs.existsSync(b)], ["old", false]);
     writeJsonFiles([[a, "new"], [b, "new"]]);
     assert.deepEqual([readJson(a), readJson(b)], ["new", "new"]);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("one account's damaged stats or Hype costs that account's, not every leaderboard", async () => {
+  const dir = tempData();
+  try {
+    createArenaStore(dir).set("good", 40);
+    for (const name of ["stats.json", "arena.json"]) {
+      fs.mkdirSync(path.join(dir, "accounts", "bad"), { recursive: true });
+      fs.writeFileSync(path.join(dir, "accounts", "bad", name), "\0".repeat(64));
+    }
+    assert.deepEqual((await createArenaStore(dir).list()).map(({ accountId, hype }) => [accountId, hype]), [["good", 40]]);
+    assert.doesNotThrow(() => createStatsStore(dir).mmr("bad"));
+    const kept = fs.readdirSync(path.join(dir, "accounts", "bad")).map((name) => name.replace(/\d+$/, "")).sort();
+    assert.deepEqual(kept, ["arena.json.damaged-", "stats.json.damaged-"]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

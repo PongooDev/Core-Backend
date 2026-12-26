@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readJson, writeJson } from "../json-file.js";
+import { readJsonOrSetAside, writeJson } from "../json-file.js";
 import { clampMmr, startingMmr } from "./mmr.js";
 
 // Battle Royale's career stats (Core-Backend #59), one file per account (accounts/<id>/stats.json):
@@ -96,7 +96,8 @@ export function createStatsStore(dataDir) {
 
   function load(id) {
     if (!cache.has(id)) {
-      const saved = fs.existsSync(file(id)) ? readJson(file(id)) : {};
+      // Every leaderboard reads every account's.
+      const saved = readJsonOrSetAside(file(id), "the account starts with no stats");
       const stats = { playlists: saved.playlists ?? {}, days: saved.days ?? {}, seasons: saved.seasons ?? {}, ingested: saved.ingested ?? {},
         ...(saved.mmr ? { mmr: saved.mmr } : {}), ...(saved.matches && typeof saved.matches === "object" ? { matches: saved.matches } : {}) };
       withScores(stats.playlists);

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { versionOf } from "../builds/detect.js";
 import { currentSettings, hasLtm, ltms } from "../events/ltms.js";
-import { readJson, writeJson } from "../json-file.js";
+import { readJsonOrSetAside, writeJson } from "../json-file.js";
 import { arenaDivisionHypeValue, arenaScoringValue, defaultArenaDivisionHype, defaultArenaScoring } from "../settings/store.js";
 import { inSlices } from "../slices.js";
 import { eliminationsStat, placementStat, showdownColors, showdownImagePath, showdownImageSlots } from "./showdown.js";
@@ -224,8 +224,7 @@ export function createArenaStore(dataDir, thresholds = (season) => seasonThresho
   const empty = () => ({ hype: 0, division: 0, matches: [] });
   const load = (accountId) => {
     if (!/^[A-Za-z0-9_-]{1,64}$/.test(String(accountId))) return { seasons: {} };
-    const at = file(accountId);
-    return fs.existsSync(at) ? readJson(at) : { seasons: {} };
+    return { seasons: {}, ...readJsonOrSetAside(file(accountId), "the account starts with no Hype") };
   };
   return {
     // The division is the one the Hype reaches by the thresholds of now, where that is higher: they may have changed since the last match.
