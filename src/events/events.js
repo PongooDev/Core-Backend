@@ -1283,6 +1283,8 @@ const build1460 = 14786821;
 // and Party Royale's stage. Epic's Homebase Status Report of 2 December 2020 goes on with the winter: the Ventures season to 24 January 2021, Frostnite
 // with new challenges from 4 and 11 December (events/frostnite2019.js). 🟡 So 15.00 has 14.60's Save the World events, for the whole build.
 const build1500 = 14835335;
+export const theMandalorian = "theMandalorian";
+const mandalorianFlags = ["NewFire1", "NewFire2", "NewFire3", "NewFire4", "NewFire5", "OldFire1", "OldFire2", "OldFire3", "OldFire4"];
 
 const events = [
   { name: hordeBash, flag: hordeFlag, firstBuild: 3700114, lastBuild: 3700114 },
@@ -1425,6 +1427,8 @@ const events = [
   // 11.50's quests and world data are 11.40's).
   { name: hollyJollyRansom, flag: season11WinterFest1, firstBuild: build1130, lastBuild: build1150 },
   // Both again in 2020 on 14.60 (its comment above). Season's Hauntings and Misfit Toys aren't in the report.
+  // 15.00's Mandalorian (events/mandalorian.js), at one of his places.
+  ...mandalorianFlags.map((flag) => ({ name: theMandalorian, flag, firstBuild: build1500, lastBuild: build1500 })),
   { name: hollyJollyRansom, flag: season11WinterFest1, firstBuild: build1460, lastBuild: build1500 },
   { name: frostnite2019, flag: season11Frostnite, firstBuild: build1460, lastBuild: build1500 },
   // 11.31's Season's Hauntings, from its content update's day (events/hollyjollyransom.js).

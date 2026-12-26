@@ -361,6 +361,10 @@ export const eventCards = [
   { id: "battleBus1460", kind: "choice", choice: "battleBus", group: "build1460", seasons: [14], name: "Battle Bus", builds: "14.60", ranges: [[14786821, 14786821]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the bus Tony Stark improved, and its third stage from its day (its own card). The third stage also changes the bus on the Helicarrier's helipad. The second stage and the Halloween Battle Bus are in the build too, but no date serves them: they fly only when chosen here. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BusUpgrade2", "EventFlag.BusUpgrade3", "BBMS3", "EventFlag.BirthdayBattleBus3rd", "EventFlag.HalloweenBattleBus"] },
+  // 15.00's Mandalorian (events/mandalorian.js).
+  { id: "mandalorian", kind: "choice", choice: "mandalorian", seasons: [15], name: "The Mandalorian (Battle Royale)", builds: "15.00", ranges: [[14835335, 14835335]],
+    about: "The Mandalorian on the island, on by default: he walks around his ship, the Razor Crest, and drops the Amban Sniper Rifle and his Jetpack when he is eliminated. 15.00's map also has four later camps for him, with his campfire; he is only ever at one place, and the camps he left stay behind burnt out. Off takes him off the island. Restart the game server after a change.",
+    flags: ["NewFire1", "NewFire2", "NewFire3", "NewFire4", "NewFire5", "OldFire1", "OldFire2", "OldFire3", "OldFire4"] },
   { id: "battleBus1500", kind: "choice", choice: "battleBus", group: "build1500", seasons: [15], name: "Battle Bus", builds: "15.00", ranges: [[14835335, 14835335]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the standard one. Season 4's three stages by Tony Stark, the 3rd Birthday's and the Halloween Battle Bus are in the build too, but no date serves them: they fly only when chosen here. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BusUpgrade2", "EventFlag.BusUpgrade3", "EventFlag.BirthdayBattleBus3rd", "EventFlag.HalloweenBattleBus"] },
@@ -791,6 +795,8 @@ const modeLabels = { off: "Off", before: "Before the event", dates: "Epic's date
   season: "Epic's dates", all: "All on" };
 export const meteorStrikePhases = [["none", "Comet only"], ["broadcast", "TVs show static"], ["meteors", "Meteors"], ["impact", "Meteors at their most"]];
 export const iceKingSnowPhases = [["event", "Follows the storm"], ["none", "Season 7's own snow"], ["full", "Island under snow"]];
+export const mandalorianPhases = [["razorCrest", "At the Razor Crest"], ["camp2", "At his second camp"], ["camp3", "At his third camp"],
+  ["camp4", "At his fourth camp"], ["camp5", "At his fifth camp"], ["off", "Off"]];
 export const siphonPhases = [["build", "As Epic ran it"], ["on", "On"], ["off", "Off"]];
 export const spring2019Phases = [["dates", "Epic's dates"], ["on", "On"], ["off", "Off"]];
 export const hexsylvania2019Phases = [["dates", "Epic's dates"], ["on", "On"], ["off", "Off"]];
@@ -800,7 +806,7 @@ export const unvaultedItemPhases = [["vote", "The servers' vote (the Drum Gun un
   ["GW.Grappler", "Grappler"], ["GW.Bouncer", "Bouncer"], ["GW.Sword", "Infinity Blade"], ["Plane", "Planes"]];
 // The choice cards' settings: the events config's key, its phases and its default.
 const choices = { meteorStrike: { phases: meteorStrikePhases, fallback: "meteors" }, iceKingSnow: { phases: iceKingSnowPhases, fallback: "event" },
-  siphon: { phases: siphonPhases, fallback: "build" }, spring2019: { phases: spring2019Phases, fallback: "dates" },
+  mandalorian: { phases: mandalorianPhases, fallback: "razorCrest" }, siphon: { phases: siphonPhases, fallback: "build" }, spring2019: { phases: spring2019Phases, fallback: "dates" },
   hexsylvania2019: { phases: hexsylvania2019Phases, fallback: "dates" }, donutShop: { phases: donutShopPhases, fallback: "off" },
   unvaultedItem: { phases: unvaultedItemPhases, fallback: "vote" }, fortbytes: { phases: fortbytesPhases, fallback: "dates" } };
 // The Battle Bus cards' phases are their group's buses (events/battlebus.js), kept per group in the events config's battleBus.
@@ -860,6 +866,9 @@ export function eventSchedules({ now = new Date(), config = {}, seasonalEvents =
       if (key === "battleBus") {
         return phase[0] === "dates" ? { tone: "dates", text: "Follows Epic's dates: the bus the build's events fly" }
           : { tone: "on", nowLabel: phase[1].toLowerCase(), text: `On now: ${phase[1]}, whatever the events` };
+      }
+      if (key === "mandalorian") {
+        return phase[0] === "off" ? { tone: "off", text: "Off: he isn't on the island" } : { tone: "on", nowLabel: "on", text: `On now: ${phase[1].toLowerCase()}` };
       }
       if (key === "siphon") {
         return phase[0] === "build" ? { tone: "dates", nowLabel: "on", onRanges: [[5046157, 5203069]], text: "Follows Epic's: on in 7.40 and 8.00, off in 8.20 (Update v8.20 took it out of the core modes)" }

@@ -6,6 +6,7 @@ import { defaultBattlePass, sanitizeBattlePass } from "../battlepass/season1.js"
 import { defaultContentUpdates, sanitizeContentUpdates } from "../events/contentupdates.js";
 import { defaultMeteorStrikePhase, sanitizeMeteorStrike } from "../events/meteorstrike.js";
 import { defaultIceKingSnow, sanitizeIceKingSnow } from "../events/icestorm.js";
+import { defaultMandalorianPlace, sanitizeMandalorianPlace } from "../events/mandalorian.js";
 import { defaultSiphon, sanitizeSiphon } from "../events/siphon.js";
 import { defaultSpring2019, sanitizeSpring2019 } from "../events/spring2019.js";
 import { defaultHexsylvania2019, sanitizeHexsylvania2019 } from "../events/hexsylvania2019.js";
@@ -487,6 +488,8 @@ const defaults = {
     meteorStrike: defaultMeteorStrikePhase,
     // 7.20's Ice Storm snow (events/icestorm.js): "event" (SP by the Ice King's storm), "none" or "full".
     iceKingSnow: defaultIceKingSnow,
+    // 15.00's Mandalorian (events/mandalorian.js): "razorCrest", "camp2" to "camp5" or "off".
+    mandalorian: defaultMandalorianPlace,
     unvaultedItem: "vote",
     // 7.40 to 8.20's siphon and material changes in Solo, Duos and Squads (events/siphon.js, PongooDev/CoreV2#557): "build"
     // (as Epic ran each build), "on" or "off".
@@ -735,6 +738,7 @@ function sanitizeEvents(input, current = defaults.events) {
   }
 
   if (input.meteorStrike !== undefined) result.meteorStrike = sanitizeMeteorStrike(input.meteorStrike, result.meteorStrike ?? defaultMeteorStrikePhase);
+  if (input.mandalorian !== undefined) result.mandalorian = sanitizeMandalorianPlace(input.mandalorian, result.mandalorian ?? defaultMandalorianPlace);
   if (input.iceKingSnow !== undefined) result.iceKingSnow = sanitizeIceKingSnow(input.iceKingSnow, result.iceKingSnow ?? defaultIceKingSnow);
   // 8.51's Unvaulting's item (events/unvaulting.js unvaultedItems): "vote" (the servers' vote) or one of the pillars' names.
   if (input.unvaultedItem !== undefined) result.unvaultedItem = ["vote", "GW.Tac", "GW.Grappler", "GW.DrumGun", "GW.Bouncer", "Plane", "GW.Sword"].includes(input.unvaultedItem)

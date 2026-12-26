@@ -1,10 +1,10 @@
 import { mock, test } from "node:test";
 import assert from "node:assert/strict";
-import { eventCard } from "../src/admin/eventschedules.js";
+import { eventCard, scheduleEventPatch } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { battleBusEvents, battleBusGroupOf } from "../src/events/battlebus.js";
-import { configureEvents } from "../src/events/events.js";
+import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
@@ -77,6 +77,27 @@ test("the Legendary Quests run a week each, and the standard Battle Bus flies", 
   assert.equal(battleBusGroupOf(v1500).id, "build1500");
   assert.deepEqual(battleBusEvents([], v1500, replay), []);
 }));
+
+test("the Mandalorian is at the Razor Crest unless the host moves him or takes him off", async () => {
+  const fires = (config, build = v1500) => withEvents(config, () => activeEventFlags(build)).filter((flag) => /Fire\d$/.test(flag));
+  assert.deepEqual(fires(replay), ["NewFire1"]);
+  assert.deepEqual(fires({ ...replay, mandalorian: "camp3" }), ["NewFire3", "OldFire1", "OldFire2"]);
+  assert.deepEqual(fires({ ...replay, mandalorian: "off" }), []);
+  assert.deepEqual(fires(replay, v1460), []);
+  assert.deepEqual(scheduleEventPatch({ event: "mandalorian", mode: "off" }, {}, new Date()), { patch: { mandalorian: "off" } });
+  assert.deepEqual(eventCard("mandalorian").ranges, [[14835335, 14835335]]);
+  // The game server's own request gets it as the player's does.
+  await withPlayer("Fire1500", async ({ port, player, server }) => {
+    for (const token of [player.token, server]) {
+      const { body } = await call(port, "GET", "/fortnite/api/calendar/v1/timeline", token);
+      const [state] = body.channels["client-events"].states;
+      assert.deepEqual(state.activeEvents.map(({ eventType }) => eventType).filter((name) => /Fire\d$/.test(name)), ["NewFire1"]);
+      assert.ok(state.state.activeEventFlags.includes("NewFire1"));
+    }
+    const older = await call(port, "GET", "/fortnite/api/calendar/v1/timeline", server, undefined, { "User-Agent": agent(v1460, "14.60") });
+    assert.ok(!JSON.stringify(older.body).includes("NewFire"));
+  });
+});
 
 test("the item shop has Kratos and the Master Chief on their days", () => {
   const config = { mode: "original", seasonStarts: { 15: "2020-12-02" } };
