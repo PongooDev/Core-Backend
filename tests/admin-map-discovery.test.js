@@ -52,22 +52,26 @@ test("the panel resets an 11.00 player's map discovery: the Discover objectives 
   }
 });
 
+// The requests of a 14.40 start (FortniteGame.log, #599), each with the rvn the client sends: the last profileCommandRevision
+// from 12.40, the last profileRevision before.
 test("13.00 to 14.50: every client quest login changes a quest, which the map's discovery waits for", async () => {
   const backend = await startBackend();
   try {
-    const logins = async (name, build) => {
+    const logins = async (name, build, revision = "profileCommandRevision") => {
       const player = await userLogin(backend.port, name);
       const go = async (command, rvn) => (await send({ host: "127.0.0.1", port: backend.port, method: "POST",
         path: `/fortnite/api/game/v2/profile/${player.accountId}/client/${command}?profileId=athena&rvn=${rvn}`,
         headers: { "User-Agent": `Fortnite/++Fortnite+Release-${build} Windows/10.0.19045.1.256.64bit`, Authorization: `bearer ${player.token}`, "Content-Type": "application/json" } }, "{}")).body;
       await go("ClientQuestLogin", -1);
       const before = await go("QueryProfile", -1);
-      const login = await go("ClientQuestLogin", before.profileRevision);
+      const login = await go("ClientQuestLogin", before[revision]);
+      const hardcore = await go("SetHardcoreModifier", login[revision]);
       const after = await go("QueryProfile", -1);
-      return { before, login, after };
+      return { before, login, hardcore, after };
     };
     for (const [name, build] of [["Fog1300", "13.00-CL-13649278"], ["Fog1440", "14.40-CL-14550713"], ["Fog1450", "14.50-CL-14643651"]]) {
-      const { before, login, after } = await logins(name, build);
+      const { before, login, hardcore, after } = await logins(name, build);
+      assert.equal(before.profileCommandRevision, before.profileRevision - 1, build);
       const { items } = before.profileChanges[0].profile;
       assert.equal(login.profileChanges.length, 1, build);
       const [change] = login.profileChanges;
@@ -75,10 +79,12 @@ test("13.00 to 14.50: every client quest login changes a quest, which the map's 
       assert.match(items[change.itemId].templateId, /^Quest:quest_s11_discover_/i, build);
       assert.equal(change.attributeValue, items[change.itemId].attributes[change.attributeName], build);
       assert.equal(login.profileRevision, before.profileRevision + 1, `${build}: the client skips a response at its own revision`);
+      assert.equal(login.profileChangesBaseRevision, before.profileRevision, build);
+      assert.ok(hardcore.profileChanges.every(({ changeType }) => changeType !== "fullProfileUpdate"), build);
       assert.deepEqual(after.profileChanges[0].profile.items, items, `${build}: nothing in the profile differs`);
     }
     // Other builds' logins are as before.
-    assert.deepEqual((await logins("Fog1100", "11.00-CL-9603448")).login.profileChanges, []);
+    assert.deepEqual((await logins("Fog1100", "11.00-CL-9603448", "profileRevision")).login.profileChanges, []);
   } finally {
     backend.close();
   }

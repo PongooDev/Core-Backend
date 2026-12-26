@@ -1,3 +1,4 @@
+import { currentBuild } from "../builds/context.js";
 import { changeTemplate, fullProfile, trackChanges, visibleChanges } from "./changes.js";
 import { accountViews, isAccountView, usesCommonProfiles, viewChanges, viewProfile, viewRevision } from "./common.js";
 import { needsSetUp, setUpProfile } from "./setup.js";
@@ -7,6 +8,13 @@ import { settleVault } from "./vault.js";
 // (profiles/common.js).
 export const storedProfileId = (profileId) => (isAccountView(profileId) ? "profile0" : profileId);
 
+// Which of a profile's two revisions a request's rvn is. Up to 12.21 (CL-12353830) the client sends the profile's own, the
+// profileRevision it was last given (12.21 0x101BAFA, 12.00 0xF8CD0A, 1.7.2 and 4.1 the same). From 12.40 (CL-12837456) it
+// sends the profile state's command revision, the profileCommandRevision (14.40 0x141B320 reads the state's +0xF8, which
+// 0x14168F0 sets from the response; the same in 12.50, 12.61 and 13.00 to 14.50). Compared with the wrong one, every
+// command was answered with the whole profile. 12.30 isn't checked and keeps the older rule.
+export const sendsCommandRevision = (changelist) => Number(changelist) >= 12837456;
+
 // One command's view of an account's profiles: loads each on first use and saves the changed ones together.
 export function openSession(profiles, accountId, { setUp = true } = {}) {
   const opened = new Map();
@@ -14,16 +22,28 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
   // profile0's changes that are one view's.
   const changesOf = (tracker, viewId) => viewChanges(visibleChanges(tracker.changes), viewId, tracker.profile, changeTemplate);
 
-  function update(profileId, clientRevision) {
-    const { baseRevision, viewBases, tracker } = opened.get(storedProfileId(profileId));
+  // The revisions a profile had when this command began: {rvn, commandRevision}.
+  const baseOf = (profileId) => {
+    const { base, viewBases } = opened.get(storedProfileId(profileId));
+    return isAccountView(profileId) ? viewBases[profileId] : base;
+  };
+
+  const clientHasBase = (profileId, clientRevision) => {
+    const { rvn, commandRevision } = baseOf(profileId);
+    return clientRevision === (sendsCommandRevision(currentBuild()) ? commandRevision : rvn);
+  };
+
+  // incremental: only this command's changes, for a client that has the profile as it was before it.
+  function update(profileId, incremental) {
+    const { tracker } = opened.get(storedProfileId(profileId));
+    const base = baseOf(profileId).rvn;
     const { profile } = tracker;
     if (isAccountView(profileId)) {
-      const base = viewBases[profileId];
       return {
         profileRevision: viewRevision(profile, profileId).rvn,
         profileId,
         profileChangesBaseRevision: base,
-        profileChanges: clientRevision === base
+        profileChanges: incremental
           ? changesOf(tracker, profileId)
           : [{ changeType: "fullProfileUpdate", profile: viewProfile(fullProfile(profile), profileId) }],
         profileCommandRevision: viewRevision(profile, profileId).commandRevision
@@ -32,8 +52,8 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
     return {
       profileRevision: profile.rvn,
       profileId,
-      profileChangesBaseRevision: baseRevision,
-      profileChanges: clientRevision === baseRevision
+      profileChangesBaseRevision: base,
+      profileChanges: incremental
         ? visibleChanges(tracker.changes)
         : [{ changeType: "fullProfileUpdate", profile: fullProfile(profile) }],
       profileCommandRevision: profile.commandRevision
@@ -81,9 +101,9 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
           profile = profiles.load(accountId, profileId);
         }
         const viewBases = profileId === "profile0"
-          ? Object.fromEntries(accountViews.map((viewId) => [viewId, viewRevision(profile, viewId).rvn]))
+          ? Object.fromEntries(accountViews.map((viewId) => [viewId, { ...viewRevision(profile, viewId) }]))
           : null;
-        opened.set(profileId, { baseRevision: profile.rvn, viewBases, tracker: trackChanges(profile) });
+        opened.set(profileId, { base: { rvn: profile.rvn, commandRevision: profile.commandRevision }, viewBases, tracker: trackChanges(profile) });
       }
       return opened.get(profileId).tracker;
     },
@@ -104,7 +124,7 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
         // a 3.5 client's copy stays right while its account plays on an earlier build too.
         const { profile } = account.tracker;
         const views = Object.fromEntries(accountViews.map((viewId) => {
-          const { rvn, commandRevision } = profile.coreViews?.[viewId] ?? { rvn: account.viewBases[viewId], commandRevision: profile.commandRevision };
+          const { rvn, commandRevision } = profile.coreViews?.[viewId] ?? account.viewBases[viewId];
           const changed = newRevision && changesOf(account.tracker, viewId).length > 0;
           return [viewId, { rvn: rvn + (changed ? 1 : 0), commandRevision: commandRevision + (changed ? 1 : 0) }];
         }));
@@ -142,18 +162,18 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
     // as its changes alone would start from a revision the client never had (Core-Backend #564: a pack's cosmetics given on the
     // purchase page, then its challenges at VerifyRealMoneyPurchase).
     response(profileId, clientRevision, notifications = [], whole = [], behind = []) {
-      const result = { ...update(profileId, clientRevision), serverTime: new Date().toISOString() };
+      const result = { ...update(profileId, clientHasBase(profileId, clientRevision)), serverTime: new Date().toISOString() };
       const others = [...opened]
         .flatMap(([storedId, { tracker }]) => changedIds(storedId, tracker))
         .filter((id) => id !== profileId)
-        .map((id) => update(id, isAccountView(id) ? opened.get("profile0").viewBases[id] : opened.get(id).baseRevision));
+        .map((id) => update(id, true));
       for (const id of whole) {
         if (id === profileId || !this.hasProfile(id)) continue;
         const changed = others.findIndex((other) => other.profileId === id);
         if (changed >= 0 && !behind.includes(id)) continue;
         this.profile(id);
-        if (changed >= 0) others[changed] = update(id, null);
-        else others.push(update(id, null));
+        if (changed >= 0) others[changed] = update(id, false);
+        else others.push(update(id, false));
       }
       if (others.length) result.multiUpdate = others;
       if (notifications.length) result.notifications = notifications;

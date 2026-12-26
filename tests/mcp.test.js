@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { trackChanges } from "../src/profiles/changes.js";
-import { post, startBackend, userLogin } from "./helpers.js";
+import { post, send, startBackend, userLogin } from "./helpers.js";
 
 const command = (accountId, name, profileId, rvn = -1) =>
   `/fortnite/api/game/v2/profile/${accountId}/client/${name}?profileId=${profileId}&rvn=${rvn}`;
@@ -36,6 +36,49 @@ test("QueryProfile returns an FProfileUpdate with a full profile the client can 
 
     const current = await post(backend.port, command(accountId, "QueryProfile", "profile0", 1), token, {});
     assert.deepEqual(current.body.profileChanges, []);
+  } finally {
+    backend.close();
+  }
+});
+
+// The rvn a client sends: its profileRevision up to 12.21, its profileCommandRevision from 12.40 (profiles/session.js).
+test("a client whose profile is current gets only the changes, on the revision its build sends", async () => {
+  const backend = await startBackend();
+  try {
+    const builds = [["8.51-CL-6165369", "profileRevision"], ["12.21-CL-12353830", "profileRevision"],
+      ["12.40-CL-12837456", "profileCommandRevision"], ["12.61-CL-13498980", "profileCommandRevision"], ["14.40-CL-14550713", "profileCommandRevision"]];
+    for (const [build, revision] of builds) {
+      const { token, accountId } = await userLogin(backend.port, `Rvn${build.replace(/\W/g, "")}`);
+      const go = async (name, profileId, rvn, body = {}) => {
+        const response = await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: command(accountId, name, profileId, rvn),
+          headers: { "User-Agent": `Fortnite/++Fortnite+Release-${build} Windows/10.0.19045.1.256.64bit`, Authorization: `bearer ${token}`, "Content-Type": "application/json" } }, JSON.stringify(body));
+        assert.equal(response.status, 200, `${build} ${name}`);
+        return response.body;
+      };
+      const isFull = (update) => update.profileChanges.some(({ changeType }) => changeType === "fullProfileUpdate");
+      for (const profileId of ["athena", "common_core", "campaign"]) {
+        const first = await go("QueryProfile", profileId, -1);
+        assert.ok(isFull(first), `${build} ${profileId}`);
+        assert.deepEqual((await go("QueryProfile", profileId, first[revision])).profileChanges, [], `${build} ${profileId}`);
+        assert.ok(isFull(await go("QueryProfile", profileId, first[revision] - 1)), `${build} ${profileId}: a client that is behind`);
+      }
+      const athena = await go("QueryProfile", "athena", -1);
+      const [itemId] = Object.entries(athena.profileChanges[0].profile.items).find(([, { templateId }]) => /^Athena/.test(templateId));
+      const marked = await go("SetItemFavoriteStatus", "athena", athena[revision], { targetItemId: itemId, bFavorite: true });
+      assert.deepEqual(marked.profileChanges.map(({ changeType, itemId: id, attributeName }) => [changeType, id, attributeName]), [["itemAttrChanged", itemId, "favorite"]], build);
+      assert.equal(marked.profileChangesBaseRevision, athena.profileRevision, build);
+      assert.equal(marked.profileRevision, athena.profileRevision + 1, build);
+      assert.equal(marked.profileCommandRevision, athena.profileCommandRevision + 1, build);
+
+      // Items the store adds as it loads the profile count on both revisions: the client gets the whole profile.
+      const file = path.join(backend.dataDir, "accounts", accountId, "profiles", "athena.json");
+      const stored = JSON.parse(fs.readFileSync(file, "utf8"));
+      const starter = Object.keys(stored.items).filter((id) => /^AthenaPickaxe:defaultpickaxe$/i.test(stored.items[id].templateId));
+      assert.ok(starter.length, build);
+      for (const id of starter) delete stored.items[id];
+      fs.writeFileSync(file, JSON.stringify(stored));
+      assert.ok(isFull(await go("QueryProfile", "athena", marked[revision])), `${build}: the starter pickaxe came back`);
+    }
   } finally {
     backend.close();
   }

@@ -41,7 +41,7 @@ function client(backend, problems, build, { accountId, token }, name) {
     const held = profiles.get(update.profileId);
     const [full] = update.profileChanges.filter(({ changeType }) => changeType === "fullProfileUpdate");
     if (held && update.profileRevision < held.revision) note(`${command}: ${update.profileId} went back from ${held.revision} to ${update.profileRevision}`);
-    if (full) return profiles.set(update.profileId, { revision: update.profileRevision, items: structuredClone(full.profile.items), stats: structuredClone(full.profile.stats.attributes) });
+    if (full) return profiles.set(update.profileId, { revision: update.profileRevision, commandRevision: update.profileCommandRevision, items: structuredClone(full.profile.items), stats: structuredClone(full.profile.stats.attributes) });
     // Changes of a profile it hasn't loaded (Battle Royale's lobby has no campaign) are left.
     if (!held) return;
     if (update.profileChanges.length && update.profileChangesBaseRevision !== held.revision) note(`${command}: ${update.profileId} changes from ${update.profileChangesBaseRevision}, held ${held.revision}`);
@@ -56,9 +56,11 @@ function client(backend, problems, build, { accountId, token }, name) {
       else note(`${command}: change type ${change.changeType}`);
     }
     held.revision = update.profileRevision;
+    held.commandRevision = update.profileCommandRevision;
   }
 
-  async function command(name, profileId, body = {}, { rvn = profiles.get(profileId)?.revision ?? -1, allow } = {}) {
+  // From 12.40 the rvn is the profile's command revision (profiles/session.js).
+  async function command(name, profileId, body = {}, { rvn = profiles.get(profileId)?.commandRevision ?? -1, allow } = {}) {
     const response = await call("POST", `/fortnite/api/game/v2/profile/${accountId}/client/${name}?profileId=${profileId}&rvn=${rvn}`, body, { allow });
     if (response.status !== 200) return response;
     for (const update of [response.body, ...(response.body.multiUpdate ?? [])]) apply(name, update);

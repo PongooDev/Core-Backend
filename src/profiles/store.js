@@ -65,6 +65,7 @@ export function createProfileStore(dataDir, settings = {}) {
         const changed = [addMissingStats(existing), addMissingItems(existing), upgradeItems(existing)];
         if (changed.some(Boolean)) {
           existing.rvn += 1;
+          existing.commandRevision = (existing.commandRevision ?? 0) + 1;
           writeJson(target, existing);
           remember(key, target, existing);
         } else if (!cached || cached.mtimeMs !== stat.mtimeMs) {

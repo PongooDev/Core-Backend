@@ -40,7 +40,7 @@ test("a 13.00 lobby's first collections query makes the account's empty profile,
     assert.deepEqual(change.profile.stats.attributes, {});
     assert.ok(fs.existsSync(profileFile(backend, player)), "kept like the account's other profiles");
 
-    const again = await query(backend.port, player, first.body.profileRevision);
+    const again = await query(backend.port, player, first.body.profileCommandRevision);
     assert.equal(again.status, 200);
     assert.equal(again.body.profileRevision, 1);
     assert.deepEqual(again.body.profileChanges, [], "a client at the profile's revision gets no changes");
@@ -71,14 +71,14 @@ test("13.00's collections query answers the fish the account's profile holds", a
     const later = new Date(Date.now() + 5000);
     fs.utimesSync(file, later, later);
 
-    const behind = await query(backend.port, player, first.body.profileRevision);
+    const behind = await query(backend.port, player, first.body.profileCommandRevision);
     assert.equal(behind.status, 200);
     assert.equal(behind.body.profileRevision, 2);
     const [change] = behind.body.profileChanges;
     assert.equal(change.changeType, "fullProfileUpdate", "a client behind the profile gets it whole");
     assert.deepEqual(Object.values(change.profile.items), [fish]);
 
-    const current = await query(backend.port, player, 2);
+    const current = await query(backend.port, player, behind.body.profileCommandRevision);
     assert.deepEqual(current.body.profileChanges, []);
   } finally {
     backend.close();
