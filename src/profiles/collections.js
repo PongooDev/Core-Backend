@@ -95,6 +95,19 @@ export function recordCatches({ session, tracker, profileId }, entries) {
   }
 }
 
+// The DefaultRuntimeOptions hotfix's line for a catch's popup (UAthenaCollectionItemToast), 14.00 (CL-14211474) and later: the client first asks
+// for the friends' bests of the collection, and for an account without a friend its popup shows once in a match and never again
+// (PongooDev/CoreV2#1237: "Querying collection stats for 0 friends"). 14.40 (CL-14550713): UFortCollectionsTaskManager::StartQuery (0x290A020)
+// queues a stats task, whose StartTask (0x290AB20) answers "done" at once for an empty friends list, and FFortCollectionsTaskBase::Start
+// (0x2909D40; 21.40's is the same) then leaves it as the manager's ActiveTask, so StartNextPendingTask (0x2909F50) starts no later one and
+// their popups wait forever. Epic's own switch, bDisableCollectionStatsDownload (+0x32D), has StartQuery answer without a task. There is
+// nothing to download then; with a friend it stays off, as shipped, and the popup and the Collection's screen show the friends' bests.
+// The client's first check of the hotfix is before its login, with the client's token (0xFC8570), so of no account: true, then the lobby's
+// check, the player's own, brings the account's value. Both values are written out, so that a change of either kind reaches the client.
+const collectionStatsBuild = 14211474;
+export const collectionRuntimeOptions = (changelist, hasFriends) => (Number(changelist) >= collectionStatsBuild
+  ? [`bDisableCollectionStatsDownload=${!hasFriends}`] : []);
+
 // The friends' bests the 14.00 screen asks stats v2 for: br_{type}_{category}_{variant}_{metric}_s{season} (0x5B4C00, filled in 0x2773BC0:
 // type "collection_fish", the species, the kind's last tag part, "length", "14"), the length in thousandths.
 const fishStat = /^br_collection_fish_(.+)_length_s(\d+)$/i;

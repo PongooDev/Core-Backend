@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { inBuild } from "../src/builds/context.js";
 import { isKnownProfile } from "../src/profiles/ids.js";
-import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import { clientToken, dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
 // 13.00's (CL-13649278) collections profile (profiles/ids.js): its lobby load sends QueryProfile?profileId=collections.
 const v1300 = "13649278";
@@ -231,6 +231,39 @@ test("the friends' bests of the 14.00 screen are the longest of each kind, in th
     assert.equal(answer.status, 200);
     assert.deepEqual(answer.body.map((owner) => owner.stats), [{}, { [stats[0]]: 41234 }]);
     assert.ok(!fs.existsSync(profileFile(backend, player)), "asking makes no profile");
+  } finally {
+    backend.close();
+  }
+});
+
+// PongooDev/CoreV2#1237: from 14.00 the popup of a caught fish waits for the friends' bests, which a client without a friend asks for only once.
+test("the 14.x hotfix has an account without a friend skip the friends' bests its catch popup waits for (CoreV2#1237)", async () => {
+  const backend = await startBackend();
+  try {
+    const [one, two] = [await userLogin(backend.port, "LoneFisher"), await userLogin(backend.port, "FishingFriend")];
+    const as = (player, method, url, agent = agentOf("14550713", "14.40")) => send({ host: "127.0.0.1", port: backend.port, method, path: url,
+      headers: { "User-Agent": agent, Authorization: `bearer ${player.token}`, "Content-Type": "application/json" } });
+    const file = "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini";
+    const lines = async (player, agent) => String((await as(player, "GET", file, agent)).body).split("\r\n").filter((line) => line.startsWith("bDisableCollectionStatsDownload"));
+    const listedHash = async (player) => (await as(player, "GET", "/fortnite/api/cloudstorage/system")).body
+      .find(({ filename }) => filename === "DefaultRuntimeOptions.ini").hash;
+
+    assert.deepEqual(await lines({ token: await clientToken(backend.port) }), ["bDisableCollectionStatsDownload=true"], "before the login");
+    assert.deepEqual(await lines(one), ["bDisableCollectionStatsDownload=true"]);
+    assert.deepEqual(await lines(one, agentOf("14211474", "14.00")), ["bDisableCollectionStatsDownload=true"]);
+    assert.deepEqual(await lines(one, agentOf("13649278", "13.00")), [], "earlier builds' file is as it was");
+    const alone = await listedHash(one);
+
+    const befriend = (from, to) => as(from, "POST", `/friends/api/public/friends/${from.accountId}/${to.accountId}`);
+    await befriend(one, two);
+    assert.deepEqual(await lines(one), ["bDisableCollectionStatsDownload=true"], "a request isn't a friend yet");
+    await befriend(two, one);
+    assert.deepEqual(await lines(one), ["bDisableCollectionStatsDownload=false"]);
+    assert.deepEqual(await lines(two), ["bDisableCollectionStatsDownload=false"]);
+    assert.notEqual(await listedHash(one), alone, "listed anew, so the client's next check takes it");
+
+    await as(one, "DELETE", `/friends/api/public/friends/${one.accountId}/${two.accountId}`);
+    assert.deepEqual(await lines(one), ["bDisableCollectionStatsDownload=true"]);
   } finally {
     backend.close();
   }

@@ -47,6 +47,7 @@ import { update1120Rows } from "../../events/update1120.js";
 import { update1260PluginSection } from "../../events/update1260.js";
 import { dailyRuntimeOptions } from "../../profiles/athena.js";
 import { featRuntimeOptions } from "../../profiles/challenges.js";
+import { collectionRuntimeOptions } from "../../profiles/collections.js";
 import { createNetwork, httpsProxied, sentToHost } from "../../network.js";
 import { purchaseFlowSection } from "./purchase.js";
 import { keychain } from "./storefront.js";
@@ -271,6 +272,7 @@ const chatSection = (build) => ["[/Script/FortniteGame.FortOnlineAccount]", "bIs
 // 11.00's (CL-9603448) Chapter 2 intro: bEnableApolloIntro (events/apollointro.js apolloIntroRuntimeOptions), and the Career
 // screen's feats: bShowFeatsOnClient (profiles/challenges.js featRuntimeOptions). 10.40's (CL-9380822) and later first-run prompt
 // for the tutorial: bEnableGuidedTutorial (events/tutorial.js). 11.20's (CL-10297577) daily challenges: bShowAthenaDailyQuests (profiles/athena.js).
+// 14.00's (CL-14211474) popup of a caught fish, by whether the account has a friend: bDisableCollectionStatsDownload (profiles/collections.js).
 // Chapter 2's end-of-match Item Shop button: experiment 500's ExperimentalCohortPercent (store/itemshop.js, PongooDev/CoreV2#1015).
 const replaysBuild = 4000805;
 // Save the World's zone hoverboards (Core-Backend #509): from 8.30 (CL-5793395) the zones place Jackal hoverboards
@@ -289,7 +291,7 @@ const creatorsUrl = (req, network) => {
 };
 // 7.10's (CL-4667333) and later Creative island switches and the hub's featured islands (services/links/islands.js,
 // PongooDev/CoreV2#488).
-const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks = null) => (Number(changelist) >= replaysBuild ? {
+const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks = null, hasFriends = false) => (Number(changelist) >= replaysBuild ? {
   "DefaultRuntimeOptions.ini": Buffer.from(["[/Script/FortniteGame.FortRuntimeOptions]", "bEnableReplayBrowser=true",
     "bEnableReplayRecording=true", "bEnableLargeTeamReplayRecording=true", ...affiliateRuntimeOptions(changelist, settingsValue, { creatorsUrl: url }),
     ...showdownRuntimeOptions(changelist, settingsValue), ...giftingRuntimeOptions(changelist, settingsValue),
@@ -297,7 +299,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     ...standaloneRuntimeOptions(changelist), ...itemShopRuntimeOptions(changelist), ...communityVoteRuntimeOptions(),
     ...theEndRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
     ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist),
-    ...campaignJackalRuntimeOptions(changelist), ""].join("\r\n"), "utf8")
+    ...campaignJackalRuntimeOptions(changelist), ...collectionRuntimeOptions(changelist, hasFriends), ""].join("\r\n"), "utf8")
 } : {});
 // 7.00's (CL-4629139) and later Creative servers keep their islands in the DSS through the sidecar service
 // (services/dss/dss.js, PongooDev/CoreV2#471): USidecarSys's base URL is the "MCP" online subsystem's
@@ -375,7 +377,7 @@ const hotfixedLootWeightsSection = (weights) => (weights.length
 // the game's own Vivox at Core's emulator. Nothing for older builds (their URL is in the exe) or while the admin panel's
 // Voice chat (Vivox) switch is off, which leaves the file as it was. 8.20 and later read [VoiceChat.Vivox] from the
 // engine ini instead, so theirs goes in DefaultEngine.ini (vivox/service.js engineSection).
-function systemFiles(req, network = defaultNetwork, settings = null, vivox = null, islandLinks = null, gameserver = false, unvaulting = null) {
+function systemFiles(req, network = defaultNetwork, settings = null, vivox = null, islandLinks = null, gameserver = false, unvaulting = null, hasFriends = false) {
   const address = network.reachableAddress(req);
   const port = req.socket.localPort;
   const proxied = httpsProxied(req);
@@ -412,7 +414,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   const engine = engineNetwork + stormDestructionEngineSection(build) + (qos.length ? [...qos, ""].join("\r\n") : "")
     + (vivox?.engineSection?.(req, build) ?? "");
   return { "DefaultEngine.ini": Buffer.from(engine, "utf8"), "DefaultGame.ini": Buffer.from(game, "utf8"), ...newModeFiles(build),
-    ...runtimeOptionsFiles(build, settings?.get?.(), creatorsUrl(req, network), islandLinks) };
+    ...runtimeOptionsFiles(build, settings?.get?.(), creatorsUrl(req, network), islandLinks, hasFriends) };
 }
 
 // What the client reads per file (OnlineTitleFileMcp, sub_37C8D10): hash (SHA-1 hex, also its cache key), hash256,
@@ -425,18 +427,20 @@ const header = (filename, data) => ({
   length: data.length
 });
 
-export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox, islandLinks, unvaulting }) {
+export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox, islandLinks, unvaulting, friends }) {
   const router = express.Router();
   // A gameserver logs in as its server account (CoreServer{n}) or takes the dedicated server client's token.
   const isGameserver = (session) => isDedicatedServerToken(session)
     || Boolean(session?.accountId && isServerAccountName(accounts?.get?.(session.accountId)?.displayName));
 
+  const hasFriends = ({ accountId } = {}) => Boolean(accountId && friends?.accepted(accountId).length);
+
   router.get("/fortnite/api/cloudstorage/system", requireAuth(tokens), (req, res) => {
-    res.json(Object.entries(systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting)).map(([filename, data]) => header(filename, data)));
+    res.json(Object.entries(systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session))).map(([filename, data]) => header(filename, data)));
   });
 
   router.get("/fortnite/api/cloudstorage/system/:filename", requireAuth(tokens), (req, res) => {
-    const data = systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting)[req.params.filename];
+    const data = systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session))[req.params.filename];
     if (!data) return sendError(res, 404, "errors.com.epicgames.cloudstorage.file_not_found", `${req.params.filename} not found`);
     res.type("application/octet-stream").send(data);
   });
