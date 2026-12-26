@@ -44,7 +44,7 @@ import { notifyProfiles } from "../services/mcp/profile.js";
 import { catalogEntry, categories, currencies, describeCosmetics, describeItem, isSingleItem, isWorldType, knownTemplate, prepareTemplateIndex,
   searchCatalog, stormShields, templateIndexReady } from "./describe.js";
 import { createAdminGate } from "./local.js";
-import { areas, defaultRole, hideInLog, ownerRole } from "./roles.js";
+import { areas, defaultRole, hideFromRole, hideInLog, ownerRole } from "./roles.js";
 import { clearSessionCookie, extractAdminToken } from "./auth.js";
 import { createRateLimiter, getClientIp } from "../services/portal/ratelimit.js";
 import {
@@ -521,6 +521,8 @@ export function adminRoutes(context) {
   // Admin sign-in (Core-Backend #134). createAdminGate (local.js) has already let the request in: this PC always, and
   // another device only with remote admin on and, past these sign-in routes, a session.
   const remoteAdminOn = () => settings?.get?.().remoteAdmin === true && Boolean(adminAuth?.hasUsers());
+  // This PC and the owner's credential read everything; a role, what roles.js leaves in.
+  const readsAll = (req) => Boolean(req.adminLocal) || req.adminUser?.role === ownerRole;
   const localOnly = (req, res) => {
     if (req.adminLocal) return false;
     sendError(res, 403, "errors.com.epicgames.common.missing_permission", "Admin credentials are managed on the backend's own PC");
@@ -536,7 +538,7 @@ export function adminRoutes(context) {
       hasUsers: adminAuth ? adminAuth.hasUsers() : false,
       remoteAdmin: remoteAdminOn(),
       isLoopback: local,
-      user: signedIn ? req.adminUser : (local ? { username: "Local", isLocal: true } : null),
+      user: signedIn ? (readsAll(req) ? req.adminUser : hideFromRole(req.adminUser)) : (local ? { username: "Local", isLocal: true } : null),
       // What a signed-in device may do (roles.js); null for this PC, which may do everything.
       role: !local && signedIn ? adminAuth.roleOf(adminAuth.getUserById(req.adminSession.userId)) : null,
       // A visitor may sign in with a password alone.
@@ -750,7 +752,7 @@ export function adminRoutes(context) {
     const list = await summaries(accounts.list()
       .filter(isPlayer)
       .filter((account) => !query || account.displayName.toLowerCase().includes(query) || account.id.includes(query)
-        || account.contactEmail?.includes(query)));
+        || (readsAll(req) && account.contactEmail?.includes(query))));
     list.sort((a, b) => (b.lastLogin ?? b.created).localeCompare(a.lastLogin ?? a.created));
     res.json(list);
   });
@@ -3648,7 +3650,7 @@ export function adminRoutes(context) {
     if (!report) return notFound(res, req.originalUrl);
     // The form's email is the one the game knows, always the account's <name>@core.com (accounts/email.js). The host sees the
     // player's own linked email in its place, as on the player's page; looked up here, so reports from before are right too.
-    const email = accounts?.get?.(report.accountId)?.contactEmail ?? report.email;
+    const email = (readsAll(req) ? accounts?.get?.(report.accountId)?.contactEmail : null) ?? report.email;
     res.json({ ...resolveReportedPlayer(report), email });
   });
 

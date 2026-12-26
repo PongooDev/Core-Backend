@@ -31,7 +31,7 @@ async function start(files = {}) {
   const port = server.address().port;
   const as = (address, bearer) => (method, route, body, headers = {}) => {
     from = address;
-    return send({ host: pc, port, method, path: /^\/admin($|[/?])/.test(route) ? route : `/admin/api${route}`, agent: false,
+    return send({ host: pc, port, method, path: /^\/(admin|api|account)($|[/?])/.test(route) ? route : `/admin/api${route}`, agent: false,
       headers: { "Content-Type": "application/json", ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}), ...headers } }, body && JSON.stringify(body));
   };
   const signIn = async (credentials) => {
@@ -214,6 +214,70 @@ test("roles of the host's own, and the credentials that were there before", asyn
     assert.equal(other.roleOf(other.getUserByUsername("before")).id, "viewer");
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("a log line's folders, emails and addresses are hidden, and the text around them stays", () => {
+  for (const [line, shown] of [
+    [String.raw`Ignoring C:\Users\Some One\AppData\Local\Core\x.json: it is empty`, "Ignoring (folder) it is empty"],
+    [String.raw`Moved C:\Some One\a.json to D:\My Data\b.json and went on`, "Moved (folder) to (folder) and went on"],
+    [String.raw`Moved C:\Some One\a.json to \\nas\some one\b.json then 4/5 done`, "Moved (folder) to (folder) then 4/5 done"],
+    [String.raw`Read \\nas\some one\b.json from C:\Some One\a.json and/or the default`, "Read (folder) from (folder) and/or the default"],
+    ["Read C:/data/x.json and GET /fortnite/api/calendar", "Read (folder) and GET /fortnite/api/calendar"],
+    ["Ignoring /home/someone/core/x.json and /Users/someone/y.json today", "Ignoring (folder) and (folder) today"],
+    ["GET example.com:5595/home/news, http://example.com/Users/list and /homebase/x", "GET example.com:5595/home/news, http://example.com/Users/list and /homebase/x"],
+    ["200 GET /account/email/someone%40example.com?x=1", "200 GET /account/email/(email)?x=1"],
+    ["from 2001:db8::5, 2001:db8:0:1::7 and 192.0.2.7", "from (address), (address) and (address)"],
+    ["at 5:12:33 PM, 10:20 and 1/2: 3 players", "at 5:12:33 PM, 10:20 and 1/2: 3 players"]
+  ]) assert.equal(hideInLog(line), shown);
+});
+
+test("a player's own email and address and the host's folders stay with the host", async () => {
+  const core = await start();
+  try {
+    const { host } = core;
+    const home = "192.168.1.60";
+    const account = { username: "Reporter", password };
+    const { id } = (await core.as(home)("POST", "/api/register", { ...account, email: "own.name@example.com" })).body;
+    const login = await core.as(home)("POST", "/account/api/oauth/token", { grant_type: "password", ...account },
+      { Authorization: `basic ${Buffer.from("ec684b8c687f479fadea3cb2ad83f5c6:secret").toString("base64")}` });
+    assert.equal(login.status, 200);
+    const report = "1700000000000_0a1b2c3d";
+    fs.mkdirSync(path.join(core.dataDir, "reports", report), { recursive: true });
+    fs.writeFileSync(path.join(core.dataDir, "reports", report, "report.json"),
+      JSON.stringify({ id: report, accountId: id, displayName: "Reporter", email: "Reporter@core.com", subject: "x", body: "y", attachments: [] }));
+
+    await host("POST", "/remote-admin", { on: true, password, role: "helper" });
+    const friend = await core.signIn({ password });
+
+    assert.equal((await host("GET", `/reports/${report}`)).body.email, "own.name@example.com");
+    assert.equal((await friend("GET", `/reports/${report}`)).body.email, "Reporter@core.com");
+
+    const found = async (as, search) => (await as("GET", `/accounts?search=${encodeURIComponent(search)}`)).body.map(({ displayName }) => displayName);
+    assert.deepEqual(await found(host, "own.name@"), ["Reporter"]);
+    assert.deepEqual(await found(friend, "own.name@"), []);
+    assert.deepEqual(await found(friend, "report"), ["Reporter"]);
+
+    const ban = (as) => as("POST", `/accounts/${id}/ban`, { type: "ip" });
+    const [asked, told] = [await ban(host), await ban(friend)];
+    assert.deepEqual([asked.status, told.status], [409, 409]);
+    assert.match(asked.body.errorMessage, /^192\.168\.1\.60 is a private address/);
+    assert.match(told.body.errorMessage, /^\(address\) is a private address/);
+
+    // The shared password's last visitor is the host's to see.
+    const seen = (await friend("GET", "/auth/me")).body;
+    assert.deepEqual([seen.user.shared, seen.user.lastIp, seen.role.name], [true, "", "Helper"]);
+    assert.equal((await host("GET", "/admin-users")).body.users[0].lastIp, visitor);
+
+    const profiles = path.join(core.dataDir, "accounts", id, "profiles");
+    fs.mkdirSync(profiles, { recursive: true });
+    fs.writeFileSync(path.join(profiles, "profile0.json"), "{");
+    const damaged = async (as) => (await as("GET", "/accounts")).body.find((entry) => entry.id === id).damaged;
+    assert.ok((await damaged(host)).includes(core.dataDir));
+    assert.equal(hideFromRole({ damaged: String.raw`C:\Some One\data\x.json is damaged` }).damaged, "(folder) is damaged");
+    if (process.platform === "win32") assert.match(await damaged(friend), /^\(folder\) is damaged/);
+  } finally {
+    core.close();
   }
 });
 

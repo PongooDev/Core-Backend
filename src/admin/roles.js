@@ -157,6 +157,8 @@ export function refusal(role, method, path, body) {
 // own emails. Emptied rather than removed, so the page that shows them still works.
 const hiddenKeys = new Set(["dataDir", "node", "contactEmail", "lastAddress", "hardware", "lastIp", "allowedIp", "publicAddress", "serverAddress", "portalUrl",
   "allowedHostingIps", "regionHostingIps", "regionPingServers", "customMatchServers", "serverGameModes", "partyRoyaleShows", "creativeVideos", "cheatAccounts"]);
+// Sentences that can name an address or a file.
+const spokenKeys = new Set(["errorMessage", "warning", "damaged"]);
 const emptied = (value) => (Array.isArray(value) ? [] : typeof value === "string" ? "" : value && typeof value === "object" ? {} : value);
 
 export function hideFromRole(value) {
@@ -165,6 +167,7 @@ export function hideFromRole(value) {
   const copy = {};
   for (const [key, held] of Object.entries(value)) {
     if (key === "hardware") copy[key] = null;
+    else if (spokenKeys.has(key) && typeof held === "string") copy[key] = hideInLog(held);
     else copy[key] = hiddenKeys.has(key) ? emptied(held) : hideFromRole(held);
   }
   // An IP or hardware ban names the address or machine.
@@ -175,10 +178,14 @@ export function hideFromRole(value) {
 // A log line as a role reads it: no addresses, folders, emails, or anything as long as an account id, token or key.
 export function hideInLog(text) {
   return String(text)
-    .replace(/\b[A-Z]:[\\/][^\s"'`|<>]*/gi, "(folder)")
-    .replace(/[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}/gi, "(email)")
+    // A Windows folder's name may have spaces: the path runs to its last backslash, then to the next space.
+    .replace(/(?<![\w:\\])\\\\[^\\/\s"'`|<>]+\\(?:[^\\/:*?"<>|\r\n]+\\)*[^\s"'`|<>]*/g, "(folder)")
+    .replace(/\b[A-Z]:(?:\\+(?:[^\\/:*?"<>|\r\n]+\\+)*|\/)[^\s"'`|<>]*/gi, "(folder)")
+    .replace(/(?<![\w.:/-])\/(?:home|Users)\/[^\s"'`|<>]+/g, "(folder)")
+    .replace(/(?<![^\s@"'<>/?&=])[^\s@"'<>/?&=]{1,200}(?:@|%40)[^\s@"'<>/?&=]{1,253}\.[a-z]{2,}/gi, "(email)")
     .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "(address)")
     .replace(/(?<![\w:])(?:[0-9a-f]{0,4}:){3,7}[0-9a-f]{0,4}(?![\w:])/gi, "(address)")
+    .replace(/(?<![\w:])(?:[0-9a-f]{1,4}:){1,7}(?::[0-9a-f]{1,4}){1,7}(?![\w:])/gi, "(address)")
     .replace(/([?&](?:token|code|key|password|exchange\w*)=)[^&#\s]*/gi, "$1(hidden)")
     .replace(/\b[0-9a-f]{24,}\b/gi, "(id)")
     .replace(/\beyJ[\w.-]{10,}|\beg1~[\w.~-]+/gi, "(token)");

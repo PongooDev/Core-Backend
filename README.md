@@ -275,6 +275,7 @@ themselves, and none can start a server. Logs are shown without addresses, folde
 A credential made before roles, or by `CORE_ADMIN_USERNAME`, stays the owner's until you give it a role.
 
 The panel is plain http: over the internet, put it behind an https reverse proxy or a VPN such as Tailscale.
+What a proxy or tunnel on the host's own PC has to send is under [Remote admin with Docker](#remote-admin-with-docker), and goes for any host.
 
 #### Remote admin with Docker
 
