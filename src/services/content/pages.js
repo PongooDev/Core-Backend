@@ -216,11 +216,11 @@ const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(chan
 // The builds whose code was read for the Website entry: the parser takes websiteURL and websiteButtonText (12.00 CL-11556442
 // 0xFFFF8008933F5C70, 12.61 CL-13498980 0xFFFF80099DCFF6D0, 13.00 CL-13649278 0xFFFF8008CD8DDF60, 13.20 CL-13777676
 // 0xFFFF800881963A40, 13.30 CL-13884634 0xFFFF80094CBFD730, 13.40 CL-14113327
-// 0xFFFF80093E58CF10, 14.00 CL-14211474 0xFFFF80099E7CA940, 14.10 CL-14312695 0xFFFF80086629DD60, 14.20 CL-14354056 0xFFFF8009305991E0, 14.30 CL-14456520 0xFFFF8009911595D0, 14.40 CL-14550713 RVA 0x57EB949, 14.50 CL-14643651 RVA 0x596A11D), and the screen's button passes the URL to
+// 0xFFFF80093E58CF10, 14.00 CL-14211474 0xFFFF80099E7CA940, 14.10 CL-14312695 0xFFFF80086629DD60, 14.20 CL-14354056 0xFFFF8009305991E0, 14.30 CL-14456520 0xFFFF8009911595D0, 14.40 CL-14550713 RVA 0x57EB949, 14.50 CL-14643651 RVA 0x596A11D, 14.60 CL-14786821 RVA 0x5978640), and the screen's button passes the URL to
 // FPlatformProcess::LaunchURL, the PC's own browser (12.00 0xFFFF80089368A920, 12.61 0xFFFF80099DFC1EE0, 13.00
 // 0xFFFF8008CDBA3020, 13.20 0xFFFF800881C4F620, 13.30 0xFFFF80094CEF8960, 13.40 0xFFFF80093E842510, 14.00 0xFFFF80099EA8F480). Every other build keeps the Text entry: 11.31's
 // parser reads both fields, but its button wasn't read.
-export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651]);
+export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651, 14786821]);
 const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
 
 function motdOf({ title, body, image, adspace }, screenImage = image) {
@@ -561,11 +561,11 @@ const fortnitemares2019Backgrounds = { stage: "fortnitemares", activeDate: "2019
 // main pak isn't readable here). Served while the Lodge is (EventFlag.LTE_WinterFest, events/winterfest2019.js: its dates, the
 // admin's times or its switch). 🟡 Epic's December 2019 section isn't in a capture read here: its activeDate is the event's start.
 const winterfest2019Backgrounds = { stage: "winter19", activeDate: "2019-12-18T14:00:00.000Z", lastModified: "2026-12-07T00:00:00.000Z" };
-// 14.40 (CL-14550713) and 14.50 (CL-14643651): Fortnitemares 2020's lobby, "halloween2020" (Core-Backend #596): both builds'
+// 14.40 (CL-14550713), 14.50 (CL-14643651) and 14.60 (CL-14786821): Fortnitemares 2020's lobby, "halloween2020" (Core-Backend #596): all three builds'
 // Frontend_Lobby_Background shows T_Halloween_S14 for it (their bytecode), next to "season14". BP_Frontend_ShopBG has no case for it, so the
 // shop keeps its default backdrop, as with "season14". Served while EventFlag.LTE_Fortnitemares_2020 is: on 14.40 by the event's dates or the
-// admin's times (events/midasrevenge.js), on both by the Custom event mode's list. 14.50 came out as the event ended, so it has no dates of
-// its own. 🟡 Epic's section of those days isn't in a capture held here: the vault's stage is Core's.
+// admin's times (events/midasrevenge.js), on all by the Custom event mode's list. 14.50 came out as the event ended, so it and 14.60 have no dates of
+// their own. 🟡 Epic's section of those days isn't in a capture held here: the vault's stage is Core's.
 const fortnitemares2020Backgrounds = { stage: "halloween2020", activeDate: "2020-10-21T14:00:00.000Z", lastModified: "2026-12-26T00:00:00.000Z" };
 // 12.30 to 12.41 (Core-Backend #572): Deadpool's shop takeover while the admin's switch is on (events/donutshop.js), the vault's
 // stage alone; the lobby keeps the season's. Its own lastModified, so the director re-reads the section when it turns on or off.

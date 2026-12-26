@@ -694,8 +694,9 @@ export function rollContents(templateId) {
   if (group === "cardpack_event_2019_season10" && radLlama2019Items("vr").length) return radLlama2019();
   if (group === "cardpack_event_2019_season10_inner") return pickOne(radLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   if (["cardpack_event_2019_season11", "cardpack_event_persistent_fortnitemares"].includes(group)) return fortnitemaresLlama2019();
-  if (group === "cardpack_event_2019_winter") return winterLlama2019();
-  if (group === "cardpack_event_2019_winter_inner") return pickOne(winterLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
+  // 14.60's Holiday Llama: the same toy weapons and holiday heroes.
+  if (["cardpack_event_2019_winter", "cardpack_event_persistent_holiday"].includes(group)) return winterLlama2019();
+  if (["cardpack_event_2019_winter_inner", "cardpack_event_persistent_holiday_inner"].includes(group)) return pickOne(winterLlama2019Items(/_(vr|sr)$/.exec(templateId.toLowerCase())?.[1] ?? "vr"));
   const scavenger = scavengerPack(group);
   if (scavenger.length) return scavenger;
   if (eventLlamaPages[group]) return eventLlama(eventLlamaPages[group]);

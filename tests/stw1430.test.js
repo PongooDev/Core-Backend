@@ -105,12 +105,11 @@ test("Cram Session comes back from 31 October to 20 November on 14.30's replay",
   assert.ok(items("2020-10-20").some((id) => id.includes("zcp_mtx_")));
 });
 
-test("14.50 has Cram Session too: four lines of ten stages, each with its rewards", () => {
-  const v1450 = "14643651";
-  const given = (day) => onSeason14(day, () => inBuild(v1450, () => eventQuests().filter((id) => id.startsWith("autumnquest_")).sort()));
+for (const [version, build] of [["14.50", "14643651"], ["14.60", "14786821"]]) test(`${version} has Cram Session too: four lines of ten stages, each with its rewards`, () => {
+  const given = (day) => onSeason14(day, () => inBuild(build, () => eventQuests().filter((id) => id.startsWith("autumnquest_")).sort()));
   for (const day of ["2020-11-05", "2020-11-19"]) assert.deepEqual(given(day), [...cramSession2020Quests].sort(), day);
   assert.deepEqual(given("2020-11-22"), []);
-  inBuild(v1450, () => {
+  inBuild(build, () => {
     for (const first of cramSession2020Quests) {
       const stages = [];
       for (let id = first; id; ) {

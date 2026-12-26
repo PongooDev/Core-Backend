@@ -1002,7 +1002,8 @@ const season13Now = () => storeEventNow() === lobbySeason13;
 // 14.30 (CL-14456520), the report of 13 October: Dire and the Ghost Pistol from October 16, Raven and Bloodfinder A.C. from October 23, "Arrlene" Izza and
 // the Spectral Blade from October 30, all 8 PM ET. Raven and Bloodfinder A.C. came two days after 14.40 (CL-14550713), so 🟡 it has them at once.
 // 14.50 (CL-14643651), the report of 3 November: the Candy Corn LMG from November 6 and the Metal Marauder from November 13, 7 PM ET. It names no end.
-// 🟡 The report of 18 November could not be read.
+// 14.60 (CL-14786821), the report of 18 November: Subzero Zenith from November 20 and Lynx Kassandra from November 27, 7 PM ET, no end named. Zenith came
+// two days after the build, so 🟡 it has him at once.
 const season14StoreBuild = 14211474;
 const season14Store = "Season14";
 export const season14EventItems = [...season13EventItems,
@@ -1021,7 +1022,9 @@ export const season14EventItems = [...season13EventItems,
   s13Item("Hero:hid_constructor_031_halloweenconstructor_sr_t01", 2800, "2020-10-31T00:00:00.000Z", null, 14456520),
   s13Item("Schematic:sid_edged_sword_halloween_sr_ore_t01", 1680, "2020-10-31T00:00:00.000Z", null, 14456520),
   s13Item("Schematic:sid_assault_lmg_halloween_sr_ore_t01", 1680, "2020-11-07T00:00:00.000Z", null, 14643651),
-  s13Item("Schematic:sid_explosive_blackmetal_sr_ore_t01", 1680, "2020-11-14T00:00:00.000Z", null, 14643651)];
+  s13Item("Schematic:sid_explosive_blackmetal_sr_ore_t01", 1680, "2020-11-14T00:00:00.000Z", null, 14643651),
+  { ...s13Item("Hero:hid_outlander_022_sr_t01", 3200, "2020-11-21T00:00:00.000Z", null, 14786821), withBuild: 14786821 },
+  s13Item("Hero:hid_ninja_023_sr_t01", 3200, "2020-11-28T00:00:00.000Z", null, 14786821)];
 const season14Items = (now) => datedItems(season14EventItems, 14, now, releasedOn(currentBuild()) ?? 0);
 export const season14StoreEnd = "2020-12-02T00:00:00.000Z";
 const season14Now = () => storeEventNow() === season14Store;

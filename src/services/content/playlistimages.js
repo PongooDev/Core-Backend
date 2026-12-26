@@ -627,7 +627,8 @@ const playlistImages1261Build = 13498980;
 const epicPlaylistImagesFrom1261 = {
   Playlist_Fritter_40: `${tiles}/12BR_In-Game_Fritter_PlaylistTile_ModeTile-2-1024x512-7018ebb7618041fdd21160e03e150f92cd8226dc.jpg`
 };
-const playlistViolatorsFrom1261 = { Playlist_Fritter_40: "LIVE EVENT" };
+// 14.60's The Devourer of Worlds too (events/galactus.js). 🟡 Epic's page of its days wasn't found, so its tile is the Squads' (defaultModeTileOf).
+const playlistViolatorsFrom1261 = { Playlist_Fritter_40: "LIVE EVENT", Playlist_Junior_32: "LIVE EVENT" };
 const playlistTextsFrom1261 = { Playlist_Fritter_40: { display_name: "The Device" } };
 // Chapter 2 Season 3's page (13.00, CL-13649278): the Wayback Machine's capture of fortnitecontent-website-prod07's pages/fortnite-game
 // of 2020-07-15 (lastModified 2020-07-14, playlistinformation's 2020-07-11; 176 entries) gives the default modes and Trios Season 13's
@@ -745,12 +746,12 @@ const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playli
   && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
   : laterPages.find((page) => page[playlistName])?.[playlistName]);
 // 🟡 Modes no page or capture has a tile for show the build's own Solo, Duos or Squads tile by their team size (Sky Supply and Impact never
-// ran, 6.10's glider redeploy modes are the default ones, and 7.30's Party at Pleasant Park and 8.51's Unvaulting are squads), and a Creative
+// ran, 6.10's glider redeploy modes are the default ones, and 7.30's Party at Pleasant Park, 8.51's Unvaulting and 14.60's The Devourer of Worlds are squads), and a Creative
 // playlist shows Creative's.
 const defaultModeTileOf = {
   ...Object.fromEntries(["Playlist_GRD_Solo", "Playlist_SkySupply", "Playlist_Impact_Solo"].map((name) => [name, "Playlist_DefaultSolo"])),
   ...Object.fromEntries(["Playlist_GRD_Duos", "Playlist_SkySupply_Duos", "Playlist_Impact_Duos"].map((name) => [name, "Playlist_DefaultDuo"])),
-  ...Object.fromEntries(["Playlist_GRD_Squads", "Playlist_SkySupply_Squads", "Playlist_Impact_Squads", "Playlist_Music_Highest"].map((name) => [name, "Playlist_DefaultSquad"]))
+  ...Object.fromEntries(["Playlist_GRD_Squads", "Playlist_SkySupply_Squads", "Playlist_Impact_Squads", "Playlist_Music_Highest", "Playlist_Junior_32"].map((name) => [name, "Playlist_DefaultSquad"]))
 };
 const standInTileOf = (playlistName, changelist) => (defaultModeTileOf[playlistName] ? epicPlaylistImageOf(defaultModeTileOf[playlistName], changelist)
   : playlistName.startsWith("Playlist_Creative_") ? creativeTile : null);

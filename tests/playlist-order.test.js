@@ -9,7 +9,7 @@ import { clientToken, post, send, startBackend } from "./helpers.js";
 // The mode screen while All game modes is on (Core-Backend #591): Solo, Duos, Trios and Squads, then the lasting modes, then
 // the limited-time ones by family; from 8.51 each group in a row of its own.
 const builds = { "7.40": 5046157, "8.51": 6165369, "11.31": 10800459, "12.41": 12905909, "13.40": 14113327, "14.20": 14354056 };
-const eventBuilds = { "14.30": 14456520, "14.40": 14550713, "14.50": 14643651 };
+const eventBuilds = { "14.30": 14456520, "14.40": 14550713, "14.50": 14643651, "14.60": 14786821 };
 const entryOf = (line) => ({
   name: /PlaylistName=(\w+)/.exec(line)[1],
   enabled: line.includes("bEnabled=true"),

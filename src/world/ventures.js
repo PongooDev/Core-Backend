@@ -66,6 +66,10 @@ const hexsylvaniaFirst = [
 const doorToDarknessMissions = hauntedHotelMissions.map(({ generator, zoneTheme, laterZoneTheme, quests }) => (
   { from: 0, name: generator.split(".").pop().replace(/_C$/, ""), themes: [zoneTheme, laterZoneTheme].filter(Boolean), quests }));
 const hexsylvaniaGroup = groupGenerators.map(([from, name]) => ({ from, name, ...(name === "MissionGen_4Gates_Group" && { daily: 42 }) }));
+// Winterfest's (14.60). Winter_Seasonal_Mission_01 to 12 ask for Hexsylvania's missions at the same difficulties, with Deliver the Bomb (34+) in the
+// place of Survive the Night.
+const winterfestSolo = [...hexsylvaniaSolo.filter(({ themes, name }) => !themes && name !== "MissionGen_T2_DtB"),
+  { from: 30, name: "MissionGen_T2_DtB", daily: 34 }];
 
 // Each season's theater, by its name (events/ventures.js). color is its PhoenixDisplayInfo's; modifiers are its own in every one of its
 // missions, as the mission's own: the zone registers its details' ZoneModifiers (services/fortnite/world.js).
@@ -101,6 +105,28 @@ const seasonTheaters = {
     group: hexsylvaniaGroup,
     first: hexsylvaniaFirst,
     door: doorToDarknessMissions
+  },
+  Winterfest: {
+    tag: "Stat.Theater.Phoenix.Winterfest",
+    title: "Flannel Falls",
+    // Phoenix_Winter_QuestData's callout.
+    description: "Bundle up for a lakeside storm battle in the chilliest Venture yet!",
+    pin: "/Game/Environments/WorldMap/Blueprints/WM_PinHoliday.WM_PinHoliday_C",
+    image: "/Game/UI/Foundation/Textures/LoadingScreens/Zones/Autumn/T_Autumn_Lakeside.T_Autumn_Lakeside",
+    color: { r: 0.052083, g: 0.02352, b: 0, a: 1 },
+    // 🟡 The callout's lakeside: 14.60's one free zone theme named "Lakeside". Its data doesn't say which the season's is.
+    themes: ["/Game/World/ZoneThemes/AD/BP_ZT_AD_Lakeside.BP_ZT_AD_Lakeside_C"],
+    // "Super Heroic" (the Homebase Status Report of 18 November 2020): one a class, the first with the husks' resistance too.
+    modifiers: ["GameplayModifier:gm_phoenix_superheroic", "GameplayModifier:gm_phoenix_superconstructor", "GameplayModifier:gm_phoenix_superninja",
+      "GameplayModifier:gm_phoenix_superoutlander"],
+    // The season's quests ask for the holiday husks. Their pawn variants need these tags of the encounter, which the game mode takes from the theater:
+    // its own, and each eventDependentTheaterTags entry whose flag is active on the gameserver (14.60 AFortGameMode::OnInitWorldRecordComplete,
+    // 0x2645FE0; FEventDependentTag).
+    variants: ["BaseHusk", "Sploder", "Elf", "Lobber", "Krampus"].map((husk) => ({ requiredEventFlag: "EventFlag.Phoenix.Winterfest",
+      relatedTag: { tagName: `SpecialEvent.Variant.Holiday.${husk}` } })),
+    solo: winterfestSolo,
+    group: hexsylvaniaGroup,
+    first: []
   }
 };
 
@@ -187,6 +213,7 @@ export function venturesTheater(now = new Date()) {
       runtimeInfo: {
         theaterType: "Standard",
         theaterTags: tagged(theater.tag),
+        ...(theater.variants && { eventDependentTheaterTags: theater.variants }),
         theaterVisibilityRequirements: noRequirements(),
         requirements: { ...noRequirements(), ...(unlock && { questDefinition: unlock }) },
         worldMapPinClass: theater.pin,

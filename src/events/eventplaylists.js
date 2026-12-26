@@ -1,5 +1,5 @@
 import { seasonMoment } from "../store/itemshop.js";
-import { datedEvent, datedSettings, datedWindows } from "./datedflags.js";
+import { datedEvent, datedSettings, datedWindows, galactusJoinMs, galactusLeadUp, galactusShow } from "./datedflags.js";
 import { currentEventsConfig, festivusShow, fritterEvent, fritterLevel, galileoShow, jerkyEvent, seasonalEventsOn, theEndEvent, theEndLevel, unvaultingEvent, unvaultingLevel } from "./events.js";
 import { theEndBlackHoleWindow } from "./theend.js";
 
@@ -34,6 +34,9 @@ import { theEndBlackHoleWindow } from "./theend.js";
 // - The Device (12.61, Playlist_Fritter_40, events/thedevice.js): Epic asked players to join 30 minutes before the one show; the
 //   lock opens with the "level" step (FLL01, the show's 30 minutes before) and ends with the show (FSCN01). Playlist_Fritter_40 is
 //   the one of the five (all "The Device", 2 teams of 16 to 32) Epic's Season 12 page names.
+// - The Devourer of Worlds (14.60, Playlist_Junior_32, events/galactus.js), off until the host turns it on: Epic's post of 21 November 2020 opened its
+//   playlist 30 minutes before the one show; the lock opens with the "lead" step (CVD1) and ends 500 s into the show (JSE01CN),
+//   openMs: a later player would only see its end.
 export const eventLeadMs = 30 * 60000;
 // events/unvaulting.js unvaultingBuild and events/festivus.js festivusBuild, not imported: both load events/ltms.js, which
 // loads this file.
@@ -47,13 +50,16 @@ const galileoLiveBuild = 10708866;
 const astronomicalBuild = 12905909;
 // events/thedevice.js theDeviceBuild, not imported for the same reason.
 const theDeviceBuild = 13498980;
+// events/galactus.js galactusEventBuild, not imported for the same reason.
+const galactusEventBuild = 14786821;
 export const eventPlaylistEvents = [
   { event: "unvaulting", build: unvaultingBuild, ltm: "unvaulting", flag: unvaultingEvent, leadFlag: unvaultingLevel },
   { event: "festivus", build: festivusBuild, ltm: "partyAtPleasantPark", flag: festivusShow, leadFlag: null },
   { event: "theEnd", build: theEndBuild, ltm: "theEnd", flag: theEndEvent, leadFlag: theEndLevel },
   { event: "galileoLive1130", build: galileoLiveBuild, ltm: "galileoLive", flag: galileoShow, leadFlag: null },
   { event: "astronomical1241", build: astronomicalBuild, ltm: "astronomical", flag: jerkyEvent, leadFlag: null },
-  { event: "theDevice1261", build: theDeviceBuild, ltm: "theDevice", flag: fritterEvent, leadFlag: fritterLevel }
+  { event: "theDevice1261", build: theDeviceBuild, ltm: "theDevice", flag: fritterEvent, leadFlag: fritterLevel },
+  { event: "galactusEvent1460", build: galactusEventBuild, ltm: "galactusEvent", flag: galactusShow, leadFlag: galactusLeadUp, openMs: galactusJoinMs }
 ];
 
 // The admin panel's switch (settings lockEventPlaylists), on unless false, as Epic's lobby was.
@@ -74,7 +80,8 @@ export function eventPlaylistLock(build, settingsValue, now = new Date(), config
     const lead = windows.filter(({ eventType, since, until }) => entry.leadFlag && eventType === entry.leadFlag && since <= show.since && until > show.since)
       .sort((a, b) => b.since - a.since)[0];
     const since = lead ? lead.since : show.since - eventLeadMs;
-    if (since <= nowMs && nowMs < show.until) return { event: entry.event, ltm: entry.ltm, since, until: show.until };
+    const until = Math.min(show.until, show.since + (entry.openMs ?? Infinity));
+    if (since <= nowMs && nowMs < until) return { event: entry.event, ltm: entry.ltm, since, until };
   }
   return null;
 }

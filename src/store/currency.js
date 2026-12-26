@@ -5,7 +5,7 @@ import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
 import { athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
-import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesPack, metalTeamLeaderPackQuest, packSeriesBuild, samuraiScrapperPackBuild, samuraiScrapperPackQuest, setFoundersEdition } from "../profiles/founders.js";
+import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesPack, metalTeamLeaderPackQuest, packSeriesBuild, powerhousePackBuild, powerhousePackQuest, samuraiScrapperPackBuild, samuraiScrapperPackQuest, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
 import { buildOfSeason, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { seasonMoment } from "./itemshop.js";
@@ -738,16 +738,33 @@ const samuraiScrapperPack = {
   displayAssetPath: displayAsset("DA_Featured_JunkSamuraiBundle"),
   metaInfo: {},
   packSeries: { build: samuraiScrapperPackBuild, quest: samuraiScrapperPackQuest },
+  replacedBy: "core_stw_powerhouse",
   season: 14,
   sold: [{ season: 14, from: Date.UTC(2020, 8, 8) }],
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_838_Athena_Commando_M_JunkSamurai", "AthenaBackpack:BID_592_JunkSamurai"]
 };
 
+// The Powerhouse Pack, the third: Epic's news of 18 November 2020, on sale from the 19th in the Samurai Scrapper Pack's place, with the outfit and the
+// Power Pack back bling. 🟡 No source found has its price: the last pack's. 🟡 On all of 14.60, which came out the day before.
+const powerhousePack = {
+  ...pack(0, 0, 1599),
+  offerId: "core_stw_powerhouse",
+  title: "Powerhouse Pack",
+  description: "Save the World with the Powerhouse hero, the Lectro Shock Rifle schematic, the Powerhouse outfit, the Power Pack back bling and the Powerhouse Challenges",
+  displayAssetPath: displayAsset("DA_Featured_VindertechSoldierPack"),
+  metaInfo: {},
+  packSeries: { build: powerhousePackBuild, quest: powerhousePackQuest },
+  season: 14,
+  firstBuild: powerhousePackBuild,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_932_Athena_Commando_M_Shockwave", "AthenaBackpack:BID_649_Shockwave"]
+};
+
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
-  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, ...foundersPackOffers];
+  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
@@ -943,7 +960,7 @@ export const extraPackBuilds = (offer, changelists) => changelists.filter((chang
 // none without an account.
 export function foundersOffers(accountId, profile0, now = new Date()) {
   if (!accountId || Number(currentBuild()) < foundersSaleBuild) return [];
-  return [...foundersPackOffers, metalTeamLeaderPack, samuraiScrapperPack].filter((offer) => isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
+  return [...foundersPackOffers, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack].filter((offer) => isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
 }
 
 // A one-per-account offer's requirements (Core-Backend #248): DenyOnFulfillment of its own offer id, as Epic's starter

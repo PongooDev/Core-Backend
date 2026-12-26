@@ -69,7 +69,7 @@ test("13.00 to 14.50: every client quest login changes a quest, which the map's 
       const after = await go("QueryProfile", -1);
       return { before, login, hardcore, after };
     };
-    for (const [name, build] of [["Fog1300", "13.00-CL-13649278"], ["Fog1440", "14.40-CL-14550713"], ["Fog1450", "14.50-CL-14643651"]]) {
+    for (const [name, build] of [["Fog1300", "13.00-CL-13649278"], ["Fog1440", "14.40-CL-14550713"], ["Fog1450", "14.50-CL-14643651"], ["Fog1460", "14.60-CL-14786821"]]) {
       const { before, login, hardcore, after } = await logins(name, build);
       assert.equal(before.profileCommandRevision, before.profileRevision - 1, build);
       const { items } = before.profileChanges[0].profile;

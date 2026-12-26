@@ -1,6 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { bifrostMarkEvent, datedEvent, datedParts, datedSettings, datedWindows, landmarkEvent, landmarkRiftEvent, skyRiftEvent } from "./datedflags.js";
+import { galactusEventOn } from "./galactus.js";
 import { currentEventsConfig, eventsActiveUntil, seasonalEventsOn } from "./events.js";
 
 export { bifrostMarkEvent, landmarkEvent, landmarkRiftEvent, skyRiftEvent };
@@ -39,11 +40,11 @@ const marvelLandmarks = new Map([[14211474, marvelLandmarks1400Event]]);
 // FortPoi_DiscoverableComponent's EventDrivenBitIds in Apollo_LocationVolumes.
 export const beforeLandmarksEvent = "LS_PRE";
 const isLandmark = ({ eventType }) => /^LS\d$/.test(eventType);
-// 14.10's (CL-14312695), 14.20's (CL-14354056), 14.30's (CL-14456520), 14.40's (CL-14550713) and 14.50's (CL-14643651) Apollo_POI_Foundations select no landmark by the calendar:
+// 14.10's (CL-14312695), 14.20's (CL-14354056), 14.30's (CL-14456520), 14.40's (CL-14550713), 14.50's (CL-14643651) and 14.60's (CL-14786821) Apollo_POI_Foundations select no landmark by the calendar:
 // all four and their rifts always stand. Their volumes still hold only during their old LS event or LS_POST, so that one is on in every
 // events mode. LS_PRE and LS0 to LS2 would move the map's reveal areas back to the days before the landmarks.
 export const landmarksStayEvent = "LS_POST";
-const landmarksStayBuilds = new Set([14312695, 14354056, 14456520, 14550713, 14643651]);
+const landmarksStayBuilds = new Set([14312695, 14354056, 14456520, 14550713, 14643651, 14786821]);
 
 export function marvelLandmarkStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   if (landmarksStayBuilds.has(Number(changelist))) return [{ validFrom: -Infinity, events: [{ eventType: landmarksStayEvent, activeUntil: eventsActiveUntil }] }];
@@ -87,10 +88,12 @@ export function starkWhiteboardStates(now = new Date(), changelist = currentBuil
 // Galactus in 14.00's to 14.20's sky (BP_Sky_DistantObject in Apollo_POI_Foundations, P_DistantObject2: a light, not his figure yet). The server
 // watches SPJ01 and replicates how far through it the calendar is, which grows the light to five times its size; SPJ02 keeps it there.
 // 14.30's (CL-14456520), 14.40's (CL-14550713) and 14.50's (CL-14643651) show his figure (Plane) too and ask for SPJ02 and SPJ03 instead; 14.50's has a
-// second, larger shape (DistantObject2) and grows the same way.
+// second, larger shape (DistantObject2) and grows the same way. 14.60's (CL-14786821) asks for SPJ03 and SPJ04.
 export const galactusSky1400Event = datedEvent("galactusSky1400");
 export const galactusSky1430Event = datedEvent("galactusSky1430");
-const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14354056, galactusSky1400Event], [14456520, galactusSky1430Event], [14550713, galactusSky1430Event], [14643651, galactusSky1430Event]]);
+export const galactusSky1460Event = datedEvent("galactusSky1460");
+const galactusSky = new Map([[14211474, galactusSky1400Event], [14312695, galactusSky1400Event], [14354056, galactusSky1400Event], [14456520, galactusSky1430Event], [14550713, galactusSky1430Event], [14643651, galactusSky1430Event],
+  [14786821, galactusSky1460Event]]);
 
 export function galactusSkyStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = galactusSky.get(Number(changelist));
@@ -124,11 +127,22 @@ export function turboStates(now = new Date(), changelist = currentBuild(), confi
 
 // 14.50's countdown to the season's event: Apollo_POI_Foundations' BP_Generic_TimerManager and the Helicarrier's hologram (BP_JCountdown_InGame, in
 // Apollo_POI_Hightower_HC_LobbyEvent) watch JSE02 on the server and count its time to the end down (GetCalendarEventInformation's TimeUntilEnd), so it
-// ends as the event begins. 14.40's timer still asks for 11.30's GALCD.
+// ends as the event begins. 14.40's timer still asks for 11.30's GALCD. 14.60's (CL-14786821) are the same, with the lobby's own countdown (FSE01);
+// while its live event is on, that brings the countdown to its own start (events/galactus.js).
 export const galactusCountdown1450Event = datedEvent("galactusCountdown1450");
-const galactusCountdown = new Map([[14643651, galactusCountdown1450Event]]);
+export const galactusCountdown1460Event = datedEvent("galactusCountdown1460");
+const galactusCountdown = new Map([[14643651, galactusCountdown1450Event], [14786821, galactusCountdown1460Event]]);
 
 export function galactusCountdownStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const event = galactusCountdown.get(Number(changelist));
+  return event && scheduled(config) && !galactusEventOn(changelist, config) ? partsOf(event, now, config) : [];
+}
+
+// 14.60's Battle Bus with its third stage (events/datedflags.js helipadBus3Event).
+export const starkBus1460Event = datedEvent("starkBus1460");
+const starkBus = new Map([[14786821, starkBus1460Event]]);
+
+export function starkBusStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  const event = starkBus.get(Number(changelist));
   return event && scheduled(config) ? partsOf(event, now, config) : [];
 }

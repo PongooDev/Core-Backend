@@ -175,7 +175,7 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   // 12.60's (CL-13315662) Operation: Infiltration.
   "operationInfiltration",
   // 12.61's (CL-13498980) The Device, the live event's playlist (events/thedevice.js).
-  "theDevice",
+  "theDevice", "galactusEvent",
   // 10.40's and 11.10's Creative island LTMs (Core-Backend #466), off by default and offered only with an island code.
   ...creativeIslandLtms.map(({ id }) => id)];
 // Rally Royale's two came with events/ltms.js's defaultOn but without this list's, so files saved at revision 1 hold them
@@ -209,7 +209,7 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   // 10.40's The End, the live event's playlist, as 8.51's Unvaulting.
   "theEnd",
   // 11.30's Live at Risky Reels, 12.41's Astronomical and 12.61's The Device, the same.
-  "galileoLive", "astronomical", "theDevice",
+  "galileoLive", "astronomical", "theDevice", "galactusEvent",
   // 9.00's 50v50, the mode its shipped lobby offers, 9.21's Horde Rush, the update's event playlist, and 9.30's 14 Days of
   // Summer modes, as 7.10's 14 Days of Fortnite's.
   "fiftyFiftySeason9", "hordeRush",
@@ -423,7 +423,7 @@ const defaults = {
   creativeEarlyAccess: true,
   // 13.40's car radio (services/content/radiostations.js): Radio Yonder and Power Play play Epic's older streams.
   radioOlderStreams: true,
-  // What Party Royale's screens show on 12.50 to 14.50 (services/content/partyroyale.js): their own programmes.
+  // What Party Royale's screens show on 12.50 to 14.60 (services/content/partyroyale.js): their own programmes.
   partyRoyaleShows: defaultPartyRoyaleShows,
   // The host's own videos for Creative's TV: [{ id, video }] (services/content/creativevideos.js).
   creativeVideos: [],

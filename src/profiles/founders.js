@@ -138,6 +138,10 @@ export const metalTeamLeaderPackQuest = "Quest:stwstarterbundle01_getrewards";
 // Royale outfit and back bling as the first's does, so the offer gives them (store/currency.js).
 export const samuraiScrapperPackQuest = "Quest:stwstarterbundle02_getrewards";
 export const samuraiScrapperPackBuild = 14113327;
+// The third, the Powerhouse Pack: STWStarterBundle03_GetRewards, the same with the Powerhouse hero, the Lectro Shock Rifle and its four challenges
+// (1,000 V-Bucks and 1,000 X-Ray Tickets). In the data from 14.50, sold from 14.60 (CL-14786821), the first with its store art.
+export const powerhousePackQuest = "Quest:stwstarterbundle03_getrewards";
+export const powerhousePackBuild = 14786821;
 export const hasPackSeriesPack = (profile, quest) => Boolean(findItem(profile, quest));
 export function givePackSeriesPack(session, quest) {
   const { profile } = session.profile("profile0");

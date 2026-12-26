@@ -1,8 +1,8 @@
 import { getQuest } from "../gamedata/quests.js";
 import { findQuestItem, isDone } from "../profiles/quests.js";
-import { hexsylvaniaVentureFlag, isEventActive, ventures, venturesFlag } from "./events.js";
+import { hexsylvaniaVentureFlag, isEventActive, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
 
-export { hexsylvaniaVentureFlag, ventures, venturesFlag };
+export { hexsylvaniaVentureFlag, ventures, venturesFlag, winterfestVentureFlag };
 
 // The theater's slot and so its world profile, the venture's own backpack (world/ventures.js).
 export const venturesTheaterSlot = 2;
@@ -20,6 +20,8 @@ export const venturesTheaterProfile = `theater${venturesTheaterSlot}`;
 // 14.10 (CL-14312695, and 14.20, CL-14354056, 14.30, CL-14456520, and 14.40, CL-14550713, after it) came out with that season, Hexsylvania, so it runs it for the whole build (🟡 as 13.30 its own): its difficulty rows and
 // level table (both seasons' rows in one, keyed on the flag) are in its paks, and the 60 Fall_Seasonal quests have its tag,
 // Stat.Theater.Phoenix.Fortnitemares. Epic's ended with Fortnitemares, on 20 November.
+// 14.60 (CL-14786821, 18 November 2020) came out two days before the next one, Winterfest's (Epic's Homebase Status Report of that day: 20 November,
+// 7 PM ET, "Super Heroic", less XP a level), so it runs that for the whole build (🟡 as 14.10 its own).
 // 13.00's and 13.20's paks have the difficulty rows and the XP packs already, but no quest, flag or level table: not on there.
 //
 // The theater is world/ventures.js, the level track and the season's start profiles/ventures.js.
@@ -45,10 +47,21 @@ export const hexsylvaniaVentureQuests = [
   "fall_seasonal_locating_01"
 ];
 
+// Winterfest's: five of twelve again, and the one beside them (two alert missions; its category is the season's).
+export const winterfestVentureQuests = [
+  "winter_seasonal_mission_01",
+  "winter_seasonal_monster_01",
+  "winter_seasonal_weapon_01",
+  "winter_seasonal_destroy_01",
+  "winter_seasonal_locating_01",
+  "winter_phoenix_quest_side_01"
+];
+
 // The seasons, by their flag's last part (the name profiles/ventures.js notes on an account, and gamedata/ventures.json's).
 const seasons = [
   { name: "RoadTrip", flag: venturesFlag, quests: venturesQuests },
-  { name: "Fortnitemares", flag: hexsylvaniaVentureFlag, quests: hexsylvaniaVentureQuests }
+  { name: "Fortnitemares", flag: hexsylvaniaVentureFlag, quests: hexsylvaniaVentureQuests },
+  { name: "Winterfest", flag: winterfestVentureFlag, quests: winterfestVentureQuests }
 ];
 export const venturesSeasonNow = () => seasons.find(({ flag }) => isEventActive(flag)) ?? null;
 

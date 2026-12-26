@@ -1034,7 +1034,11 @@ export const bundledBackBlings = {
   // were sold on their own, the eight first defaults have none.
   "AthenaCharacter:cid_924_athena_commando_m_embers": "AthenaBackpack:bid_642_embers",
   "AthenaCharacter:cid_891_athena_commando_m_lunchbox": "AthenaBackpack:bid_629_lunchbox",
-  "AthenaCharacter:cid_925_athena_commando_f_tapdance": "AthenaBackpack:bid_643_tapdance"
+  "AthenaCharacter:cid_925_athena_commando_f_tapdance": "AthenaBackpack:bid_643_tapdance",
+  // 14.60's (CL-14786821), by their sets: Venom's Tendril Tote, Heart-Stopper's Heart Target, Mincemeat's Stir-Baby. Cobb has none.
+  "AthenaCharacter:cid_934_athena_commando_m_vertigo": "AthenaBackpack:bid_650_vertigo",
+  "AthenaCharacter:cid_957_athena_commando_f_ponytail": "AthenaBackpack:bid_654_ponytail",
+  "AthenaCharacter:cid_958_athena_commando_m_pieman": "AthenaBackpack:bid_655_pieman"
 };
 
 // The back bling the list pages (28 January 2020 on) name right after an outfit ({backBling} in itemshop-season11/12.json,

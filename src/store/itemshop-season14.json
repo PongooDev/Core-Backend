@@ -1,5 +1,5 @@
 {
- "source": "Made by tools/itemshop from tools/itemshop/raw/season14.json (fnbr.co's page of each day, 27 August to 1 December 2020), matched to 14.20 (CL-14354056)'s data. 14.30 (CL-14456520) added 123 offers (tools/itemshop). 14.30 (CL-14456520) added 41 offers (tools/itemshop). 14.40 (CL-14550713) added 173 offers (tools/itemshop). 14.40 (CL-14550713) added 6 offers (tools/itemshop). 14.50 (CL-14643651) added 294 offers (tools/itemshop).",
+ "source": "Made by tools/itemshop from tools/itemshop/raw/season14.json (fnbr.co's page of each day, 27 August to 1 December 2020), matched to 14.20 (CL-14354056)'s data. 14.30 (CL-14456520) added 123 offers (tools/itemshop). 14.30 (CL-14456520) added 41 offers (tools/itemshop). 14.40 (CL-14550713) added 173 offers (tools/itemshop). 14.40 (CL-14550713) added 6 offers (tools/itemshop). 14.50 (CL-14643651) added 294 offers (tools/itemshop). 14.60 (CL-14786821) added 113 offers (tools/itemshop).",
  "days": [
   {
    "date": "2020-08-27",
@@ -11054,6 +11054,10 @@
      800
     ],
     [
+     "AthenaItemWrap:wrap_296_beats",
+     500
+    ],
+    [
      "AthenaCharacter:cid_328_athena_commando_f_tennis",
      1200
     ],
@@ -15695,6 +15699,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -16080,6 +16088,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -16453,6 +16465,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -16480,6 +16496,10 @@
      {
       "tile": 9
      }
+    ],
+    [
+     "AthenaCharacter:cid_957_athena_commando_f_ponytail",
+     1200
     ],
     [
      "AthenaPickaxe:pickaxe_id_450_valet",
@@ -16530,6 +16550,10 @@
     [
      "AthenaDance:eid_jammin",
      500
+    ],
+    [
+     "AthenaItemWrap:wrap_304_toonstars",
+     300
     ],
     [
      "AthenaCharacter:cid_013_athena_commando_f",
@@ -16792,6 +16816,10 @@
      {
       "tile": 3
      }
+    ],
+    [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
     ],
     [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
@@ -17136,6 +17164,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -17150,14 +17182,39 @@
      }
     ],
     [
-     "AthenaCharacter:cid_618_athena_commando_m_forestdweller",
+     "AthenaCharacter:cid_959_athena_commando_m_corny",
+     2000,
+     {
+      "bundle": "harvestsbounty"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_958_athena_commando_m_pieman",
      1500,
      {
       "tile": 9
      }
     ],
     [
+     "AthenaCharacter:cid_618_athena_commando_m_forestdweller",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_320_forestdwellermale",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_959_athena_commando_m_corny",
+     1200
+    ],
+    [
+     "AthenaGlider:glider_id_252_piemanmale",
      800,
      {
       "tile": 9
@@ -17167,12 +17224,19 @@
      "AthenaPickaxe:pickaxe_id_321_forestqueenfemale1h",
      800,
      {
-      "tile": 9
+      "tile": 10
      }
     ],
     [
      "AthenaCharacter:cid_617_athena_commando_f_forestqueen",
      1200,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_502_piemanmale1h",
+     500,
      {
       "tile": 9
      }
@@ -17458,6 +17522,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -17472,7 +17540,84 @@
      }
     ],
     [
+     "AthenaCharacter:cid_939_athena_commando_m_football20_c_9op0f",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_944_athena_commando_f_football20_c_fo6iy",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_942_athena_commando_f_football20_yqupk",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_958_athena_commando_m_pieman",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_937_athena_commando_m_football20_uic2q",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_943_athena_commando_f_football20_b_gr3wn",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_940_athena_commando_m_football20_d_zid7q",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_938_athena_commando_m_football20_b_i18w6",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_945_athena_commando_f_football20_d_g1uyt",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_941_athena_commando_m_football20_e_knwuy",
+     1500,
+     {
+      "tile": 9
+     }
+    ],
+    [
      "AthenaCharacter:cid_618_athena_commando_m_forestdweller",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_946_athena_commando_f_football20_e_efkp3",
      1500,
      {
       "tile": 9
@@ -17482,14 +17627,32 @@
      "AthenaPickaxe:pickaxe_id_320_forestdwellermale",
      800,
      {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_959_athena_commando_m_corny",
+     1200
+    ],
+    [
+     "AthenaBackpack:bid_653_football20_1bs75",
+     400,
+     {
       "tile": 9
+     }
+    ],
+    [
+     "AthenaGlider:glider_id_252_piemanmale",
+     800,
+     {
+      "tile": 10
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_321_forestqueenfemale1h",
      800,
      {
-      "tile": 9
+      "tile": 11
      }
     ],
     [
@@ -17500,14 +17663,14 @@
      "AthenaCharacter:cid_617_athena_commando_f_forestqueen",
      1200,
      {
-      "tile": 9
+      "tile": 11
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_094_football",
      800,
      {
-      "tile": 10
+      "tile": 12
      }
     ],
     [
@@ -17515,17 +17678,81 @@
      200
     ],
     [
+     "AthenaCharacter:cid_951_athena_commando_m_football20referee_e_qbiba",
+     800,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_953_athena_commando_f_football20referee_b_5sv7q",
+     800,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_947_athena_commando_m_football20referee_in7ey",
+     800,
+     {
+      "tile": 9
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_096_footballreferee",
      500,
      {
-      "tile": 10
+      "tile": 12
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_095_footballtrophy",
      500,
      {
+      "tile": 12
+     }
+    ],
+    [
+     "AthenaCharacter:cid_952_athena_commando_f_football20referee_zx4ic",
+     800,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaDance:eid_footballtd_u2hzi",
+     200
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_502_piemanmale1h",
+     500,
+     {
       "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_955_athena_commando_f_football20referee_d_ofzil",
+     800,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_949_athena_commando_m_football20referee_c_smmey",
+     800,
+     {
+      "tile": 9
+     }
+    ],
+    [
+     "AthenaDance:eid_football20flag_c3qee",
+     300
+    ],
+    [
+     "AthenaCharacter:cid_956_athena_commando_f_football20referee_e_dqtp6",
+     800,
+     {
+      "tile": 9
      }
     ],
     [
@@ -17537,10 +17764,17 @@
      200
     ],
     [
+     "AthenaCharacter:cid_950_athena_commando_m_football20referee_d_mihme",
+     800,
+     {
+      "tile": 9
+     }
+    ],
+    [
      "AthenaGlider:glider_id_071_football",
      500,
      {
-      "tile": 10
+      "tile": 12
      }
     ],
     [
@@ -17810,6 +18044,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -17824,14 +18062,70 @@
      }
     ],
     [
+     "AthenaCharacter:cid_939_athena_commando_m_football20_c_9op0f",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_944_athena_commando_f_football20_c_fo6iy",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaGlider:glider_id_087_guanyu",
      1200,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_942_athena_commando_f_football20_yqupk",
+     1500,
      {
       "tile": 10
      }
     ],
     [
      "AthenaCharacter:cid_247_athena_commando_m_guanyu",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_937_athena_commando_m_football20_uic2q",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_943_athena_commando_f_football20_b_gr3wn",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_940_athena_commando_m_football20_d_zid7q",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_938_athena_commando_m_football20_b_i18w6",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_945_athena_commando_f_football20_d_g1uyt",
      1500,
      {
       "tile": 10
@@ -17845,6 +18139,20 @@
      }
     ],
     [
+     "AthenaCharacter:cid_941_athena_commando_m_football20_e_knwuy",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_946_athena_commando_f_football20_e_efkp3",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaGlider:glider_id_228_celestialfemale",
      800,
      {
@@ -17854,6 +18162,13 @@
     [
      "AthenaPickaxe:pickaxe_id_112_guanyu",
      800,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaBackpack:bid_653_football20_1bs75",
+     400,
      {
       "tile": 10
      }
@@ -17873,7 +18188,7 @@
      "AthenaPickaxe:pickaxe_id_094_football",
      800,
      {
-      "tile": 11
+      "tile": 12
      }
     ],
     [
@@ -17881,17 +18196,74 @@
      200
     ],
     [
+     "AthenaCharacter:cid_951_athena_commando_m_football20referee_e_qbiba",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_953_athena_commando_f_football20referee_b_5sv7q",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_947_athena_commando_m_football20referee_in7ey",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_096_footballreferee",
      500,
      {
-      "tile": 11
+      "tile": 12
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_095_footballtrophy",
      500,
      {
-      "tile": 11
+      "tile": 12
+     }
+    ],
+    [
+     "AthenaCharacter:cid_952_athena_commando_f_football20referee_zx4ic",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaDance:eid_footballtd_u2hzi",
+     200
+    ],
+    [
+     "AthenaCharacter:cid_955_athena_commando_f_football20referee_d_ofzil",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_949_athena_commando_m_football20referee_c_smmey",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaDance:eid_football20flag_c3qee",
+     300
+    ],
+    [
+     "AthenaCharacter:cid_956_athena_commando_f_football20referee_e_dqtp6",
+     800,
+     {
+      "tile": 10
      }
     ],
     [
@@ -17903,10 +18275,17 @@
      200
     ],
     [
+     "AthenaCharacter:cid_950_athena_commando_m_football20referee_d_mihme",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaGlider:glider_id_071_football",
      500,
      {
-      "tile": 11
+      "tile": 12
      }
     ],
     [
@@ -18194,6 +18573,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -18257,6 +18640,83 @@
      }
     ],
     [
+     "AthenaCharacter:cid_939_athena_commando_m_football20_c_9op0f",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_944_athena_commando_f_football20_c_fo6iy",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_942_athena_commando_f_football20_yqupk",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_937_athena_commando_m_football20_uic2q",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_943_athena_commando_f_football20_b_gr3wn",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_940_athena_commando_m_football20_d_zid7q",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_938_athena_commando_m_football20_b_i18w6",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_945_athena_commando_f_football20_d_g1uyt",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_941_athena_commando_m_football20_e_knwuy",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_946_athena_commando_f_football20_e_efkp3",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaBackpack:bid_653_football20_1bs75",
+     400,
+     {
+      "tile": 11
+     }
+    ],
+    [
      "AthenaDance:eid_touchdown",
      500
     ],
@@ -18264,7 +18724,7 @@
      "AthenaPickaxe:pickaxe_id_094_football",
      800,
      {
-      "tile": 11
+      "tile": 12
      }
     ],
     [
@@ -18272,15 +18732,72 @@
      200
     ],
     [
-     "AthenaPickaxe:pickaxe_id_096_footballreferee",
-     500,
+     "AthenaCharacter:cid_951_athena_commando_m_football20referee_e_qbiba",
+     800,
      {
       "tile": 11
      }
     ],
     [
+     "AthenaCharacter:cid_953_athena_commando_f_football20referee_b_5sv7q",
+     800,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_947_athena_commando_m_football20referee_in7ey",
+     800,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_096_footballreferee",
+     500,
+     {
+      "tile": 12
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_095_footballtrophy",
      500,
+     {
+      "tile": 12
+     }
+    ],
+    [
+     "AthenaCharacter:cid_952_athena_commando_f_football20referee_zx4ic",
+     800,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaDance:eid_footballtd_u2hzi",
+     200
+    ],
+    [
+     "AthenaCharacter:cid_955_athena_commando_f_football20referee_d_ofzil",
+     800,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_949_athena_commando_m_football20referee_c_smmey",
+     800,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaDance:eid_football20flag_c3qee",
+     300
+    ],
+    [
+     "AthenaCharacter:cid_956_athena_commando_f_football20referee_e_dqtp6",
+     800,
      {
       "tile": 11
      }
@@ -18294,10 +18811,17 @@
      200
     ],
     [
+     "AthenaCharacter:cid_950_athena_commando_m_football20referee_d_mihme",
+     800,
+     {
+      "tile": 11
+     }
+    ],
+    [
      "AthenaGlider:glider_id_071_football",
      500,
      {
-      "tile": 11
+      "tile": 12
      }
     ],
     [
@@ -18325,6 +18849,10 @@
     [
      "AthenaDance:eid_sillyjumps",
      500
+    ],
+    [
+     "AthenaItemWrap:wrap_302_frozenlake",
+     300
     ],
     [
      "AthenaDance:eid_jazzhands",
@@ -18546,6 +19074,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -18609,7 +19141,77 @@
      }
     ],
     [
+     "AthenaCharacter:cid_939_athena_commando_m_football20_c_9op0f",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_944_athena_commando_f_football20_c_fo6iy",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_942_athena_commando_f_football20_yqupk",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaCharacter:cid_899_athena_commando_f_poison",
+     1500,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaCharacter:cid_937_athena_commando_m_football20_uic2q",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_943_athena_commando_f_football20_b_gr3wn",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_940_athena_commando_m_football20_d_zid7q",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_938_athena_commando_m_football20_b_i18w6",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_945_athena_commando_f_football20_d_g1uyt",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_941_athena_commando_m_football20_e_knwuy",
+     1500,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_946_athena_commando_f_football20_e_efkp3",
      1500,
      {
       "tile": 10
@@ -18619,12 +19221,19 @@
      "AthenaCharacter:cid_824_athena_commando_f_raiderpink",
      1200,
      {
-      "tile": 11
+      "tile": 12
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_480_poisonfemale",
      800,
+     {
+      "tile": 11
+     }
+    ],
+    [
+     "AthenaBackpack:bid_653_football20_1bs75",
+     400,
      {
       "tile": 10
      }
@@ -18637,7 +19246,7 @@
      "AthenaPickaxe:pickaxe_id_094_football",
      800,
      {
-      "tile": 12
+      "tile": 13
      }
     ],
     [
@@ -18645,24 +19254,81 @@
      200
     ],
     [
+     "AthenaCharacter:cid_951_athena_commando_m_football20referee_e_qbiba",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_953_athena_commando_f_football20referee_b_5sv7q",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_947_athena_commando_m_football20referee_in7ey",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_096_footballreferee",
      500,
      {
-      "tile": 12
+      "tile": 13
      }
     ],
     [
      "AthenaPickaxe:pickaxe_id_095_footballtrophy",
      500,
      {
-      "tile": 12
+      "tile": 13
      }
+    ],
+    [
+     "AthenaCharacter:cid_952_athena_commando_f_football20referee_zx4ic",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaDance:eid_footballtd_u2hzi",
+     200
+    ],
+    [
+     "AthenaCharacter:cid_955_athena_commando_f_football20referee_d_ofzil",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaCharacter:cid_949_athena_commando_m_football20referee_c_smmey",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
+     "AthenaDance:eid_football20flag_c3qee",
+     300
     ],
     [
      "AthenaPickaxe:pickaxe_id_445_raiderpinkfemale1h",
      500,
      {
-      "tile": 11
+      "tile": 12
+     }
+    ],
+    [
+     "AthenaCharacter:cid_956_athena_commando_f_football20referee_e_dqtp6",
+     800,
+     {
+      "tile": 10
      }
     ],
     [
@@ -18674,10 +19340,17 @@
      200
     ],
     [
+     "AthenaCharacter:cid_950_athena_commando_m_football20referee_d_mihme",
+     800,
+     {
+      "tile": 10
+     }
+    ],
+    [
      "AthenaGlider:glider_id_071_football",
      500,
      {
-      "tile": 12
+      "tile": 13
      }
     ],
     [
@@ -18720,6 +19393,10 @@
     ],
     [
      "AthenaDance:eid_nevergonna",
+     500
+    ],
+    [
+     "AthenaDance:eid_dontsneeze",
      500
     ],
     [
@@ -18997,6 +19674,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -19129,6 +19810,14 @@
     ]
    ],
    "daily": [
+    [
+     "AthenaMusicPack:musicpack_066_comicbooktrack",
+     200
+    ],
+    [
+     "AthenaDance:eid_dontsneeze",
+     500
+    ],
     [
      "AthenaCharacter:cid_642_athena_commando_f_constellationstar",
      1500
@@ -19407,6 +20096,10 @@
      }
     ],
     [
+     "AthenaCharacter:cid_934_athena_commando_m_vertigo",
+     2000
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h",
      800,
      {
@@ -19490,6 +20183,13 @@
      800
     ],
     [
+     "AthenaBackpack:bid_645_nauticalpajamas",
+     200,
+     {
+      "tile": 9
+     }
+    ],
+    [
      "AthenaBackpack:bid_646_nauticalpajamasnight",
      200,
      {
@@ -19512,6 +20212,10 @@
     ]
    ],
    "daily": [
+    [
+     "AthenaMusicPack:musicpack_066_comicbooktrack",
+     200
+    ],
     [
      "AthenaCharacter:cid_317_athena_commando_m_winterghoul",
      1500

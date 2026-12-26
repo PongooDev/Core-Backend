@@ -1,3 +1,4 @@
+import { currentBuild } from "../builds/context.js";
 import { getQuest } from "../gamedata/quests.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
 import { frostnite2019, isEventActive, scheduleEventFlags, season11Frostnite } from "./events.js";
@@ -20,6 +21,8 @@ export { frostnite2019, season11Frostnite };
 //   the build (profiles/dailies.js), while the event runs (🟡 how Epic's servers picked them isn't recorded);
 // - the weekly challenges' (frostnite2019Weeks), each from its week.
 // The Fortnite Wiki: back on 12 December 2019 with Holly Jolly Ransom (events/hollyjollyransom.js), on the same day here.
+// 14.60 (CL-14786821) runs it again (Epic's Homebase Status Report of 18 November 2020: from 20 November, 7 PM ET), its quests paying the campaign's
+// event tickets and the same heroes and more; 🟡 for the whole build, as the winter's other events (events/events.js). A finished quest stays finished.
 scheduleEventFlags(frostnite2019, () => onSeason11Replay(hollyJollyRansomFrom));
 
 export const frostnite2019Quests = [
@@ -59,7 +62,10 @@ export const frostnite2019Weeks = [
 
 // The week the requesting build runs now (null before the first), of those its world data has the mission of
 // (hasGenerator: world/frostnite.js passes its data's check).
+// 2020's report names one, Frosty Turf from 27 November, 7 PM ET, and 14.60's season ended four days after: 🟡 14.60 has it for the whole build.
+const frostyTurfAloneBuild = 14786821;
 export function frostnite2019WeekNow(now = new Date(), hasGenerator = () => true) {
+  if (Number(currentBuild()) >= frostyTurfAloneBuild) return frostnite2019Weeks.slice(0, 1).find(({ generator, quests }) => quests.every((questId) => getQuest(questId)) && hasGenerator(generator)) ?? null;
   const moment = withoutSeasonStartRecording(() => seasonMoment(now, null, 11)).getTime();
   return [...frostnite2019Weeks].reverse().find(({ from, generator, quests }) => moment >= Date.parse(from) && quests.length
     && quests.every((questId) => getQuest(questId)) && hasGenerator(generator)) ?? null;

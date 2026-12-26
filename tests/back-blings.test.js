@@ -57,7 +57,7 @@ function buyFlutterAlone(session, { noted = true, listed = true } = {}) {
   assert.deepEqual([count(session, flutter), count(session, wings)], [1, 0]);
 }
 
-test("every pair's back bling is in 14.50's data and belongs to one outfit", () => inBuild("14643651", () => {
+test("every pair's back bling is in 14.60's data and belongs to one outfit", () => inBuild("14786821", () => {
   const backBlings = Object.values(bundledBackBlings);
   // 11.01's eight Dead Ball outfits share two.
   const single = Object.entries(bundledBackBlings).filter(([outfit]) => !outfit.includes("soccerzombie")).map(([, backBling]) => backBling);

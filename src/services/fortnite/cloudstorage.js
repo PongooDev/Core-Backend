@@ -145,7 +145,7 @@ const forcedQueueGlobals = (changelist) => ltmForcedQueues(changelist).map((queu
 // content (header below), so the list the backend serves at that moment is the one the lobby gets.
 // While 14.40's Fortnitemares is on (events/midasrevenge.js fortnitemares2020Served), its Midas' Revenge modes that are on are the mode
 // screen's first row (CategoryIndex 0) and what is there otherwise, Solo, Duos, Squads and 50v50, starts the second (1), where the other
-// modes are. 14.40 (list 0x26E9BE0, rows 0x5841C56) and 14.50 have the rows of events/playlistorder.js; each scrolls sideways, so none has a
+// modes are. 14.40 (list 0x26E9BE0, rows 0x5841C56), 14.50 and 14.60 (list 0x27090C0) have the rows of events/playlistorder.js; each scrolls sideways, so none has a
 // most, and its tiles' size goes by their number (SetTileSize). The Arena's and the tournaments' tiles, the events service's, are in the
 // second row by themselves. bIsDefaultPlaylist stays the regular modes', so a player without a pick still opens on Solo. 🟡 Which rows
 // Epic's hotfix named in the event isn't recorded.

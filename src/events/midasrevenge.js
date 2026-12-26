@@ -27,8 +27,8 @@ export const midasRevengeFlagsNow = (now = new Date(), changelist = currentBuild
   (midasRevengeStates(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
 
 // Whether EventFlag.LTE_Fortnitemares_2020 is served to a build that shows the event in its lobby (the background, services/content/pages.js, and the
-// mode screen's rows, services/fortnite/cloudstorage.js): on 14.40 by the event's dates or the admin's times, on both by the Custom event mode's list.
-const fortnitemares2020Builds = [midasRevengeBuild, 14643651];
+// mode screen's rows, services/fortnite/cloudstorage.js): on 14.40 by the event's dates or the admin's times, on 14.50 and 14.60 too by the Custom event mode's list.
+const fortnitemares2020Builds = [midasRevengeBuild, 14643651, 14786821];
 export const fortnitemares2020Served = (changelist = currentBuild(), now = new Date()) => fortnitemares2020Builds.includes(Number(changelist))
   && [...midasRevengeFlagsNow(now, changelist), ...activeEventFlags(changelist)].some((name) => name.toLowerCase() === fortnitemares2020BR.toLowerCase());
 

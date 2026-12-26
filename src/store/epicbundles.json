@@ -134,7 +134,10 @@
       "items": ["AthenaCharacter:cid_891_athena_commando_m_lunchbox", "AthenaBackpack:bid_629_lunchbox", "AthenaPickaxe:pickaxe_id_479_lunchbox1h", "AthenaDance:eid_lunchbox"] },
     "blackwidowsnowsuit": { "title": "Black Widow (Snow Suit) Bundle", "price": 2200, "firstBuild": 14643651, "displayAsset": "DA_Featured_TapDanceBundle",
       "note": "first sold on 15 November 2020 (14.50)",
-      "items": ["AthenaCharacter:cid_925_athena_commando_f_tapdance", "AthenaBackpack:bid_643_tapdance", "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h", "AthenaGlider:glider_id_251_tapdancefemale"] }
+      "items": ["AthenaCharacter:cid_925_athena_commando_f_tapdance", "AthenaBackpack:bid_643_tapdance", "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h", "AthenaGlider:glider_id_251_tapdancefemale"] },
+    "harvestsbounty": { "title": "Harvest's Bounty Bundle", "price": 2000, "firstBuild": 14786821, "displayAsset": "DA_Featured_HarvestBountyBundle",
+      "note": "first sold on 25 November 2020 (14.60); no list of its items was found: the two outfits are known, Mincemeat's back bling and pickaxe are Core's best guess",
+      "items": ["AthenaCharacter:cid_959_athena_commando_m_corny", "AthenaCharacter:cid_958_athena_commando_m_pieman", "AthenaBackpack:bid_655_pieman", "AthenaPickaxe:pickaxe_id_502_piemanmale1h"] }
   },
   "notListed": {
     "Sinister Striker": "an outfit sold with its back bling, its offer the season history's (tools/itemshop/rules.mjs bundles)",
@@ -148,8 +151,7 @@
     "Bundles": "Winterfest 2019's outfit of that name, not a bundle",
     "Battle Bundle": "the Battle Pass with 25 tiers, not an item shop bundle",
     "Ninja Bundle": "Update v12.60's (22 May 2020): no build Core supports has its items",
-    "NickEh30's Locker": "sold in November 2020; what was in it wasn't found",
-    "Harvest's Bounty": "sold in November 2020; what was in it wasn't found",
-    "Benjyfishy's Locker": "sold in November 2020; what was in it wasn't found"
+    "NickEh30's Locker": "sold from 22 November 2020; 14.60 has its picture, but what was in it wasn't found",
+    "Benjyfishy's Locker": "sold from 30 November 2020; 14.60 has its picture, but what was in it wasn't found"
   }
 }

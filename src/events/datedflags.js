@@ -3,7 +3,7 @@ import { anniversary2018BR, blockLanded, blockRiskyReels, blockSlab, cubeDestina
   festivusCountdown, festivusLevel, festivusShow, iceKingClock, iceKingCountdown, iceKingCountdownCheck, iceKingIceLegion, iceKingLeadUp, iceKingLoadLevel, iceKingLoadSequence, iceKingStorm, iceKingStormPast,
   iceKingVisible, iceKingWarning, iceStormSnowMelt, islandCrack, islandDrain, islandMoveTo, islandPoi, islandRune, ltm14DaysOfFortnite, ltmHeist, lteFestivus, ltm14DaysOfSummer,
   lteBootyBay, lteS7Overtime, lteS8ExtraCredit, ltmAshton, ltmGoose, ltmHighStakes, ltmMash, ltmVigilante, ltmWax, ltmWinterDeimos, riftCorrupt, s8Burnt, s8Cracked, s8Cracks, s8Heat, s8Tremors, tomatoRiftEvent, tomatoRiftTell, unvaultingAfter, unvaultingCountdown, unvaultingEvent,
-  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd, anniversary2020BR, fortnitemares2020BR, birthdayBattleBus3rd, starkBattleBus,
+  unvaultingDay, jetpackFlag, unvaultingLevel, unvaultingRune, unvaultingRuneWarmup, lteS9Overtime, anniversary2019BR, birthdayBattleBus2nd, anniversary2020BR, fortnitemares2020BR, birthdayBattleBus3rd, starkBattleBus, starkBattleBus3,
   finalShowdownAfter, finalShowdownCountdown, finalShowdownEvent, finalShowdownLeadUp, finalShowdownLevel, urgentMission1, urgentMission2, urgentMission3, urgentMission4,
   urgentMission5, urgentMission6, urgentMission7, urgentMission8, urgentMission9, urgentMission10, s10Oak, s10Mystery, lteBlackMonday, lteS10Overtime,
   halloween2019, lteFortnitemares2019, ltmHyena, ltmZebraWallet, theEndEvent, theEndKlaxons, theEndLeadUp, theEndLevel, theEndRocket, starWarsShip, galileoRisky, galileoPosters,
@@ -544,7 +544,7 @@ const starkBusAt = Date.parse("2020-10-10T14:00:00.000Z");
 // Galactus, a light in 14.00's and 14.10's sky that grows: seen from Update v14.30, 13 October 2020 (Upcomer, Dexerto), to the season's event, 1 December
 // 2020, 4 PM ET. 🟡 The first day's hour is Core's.
 const galactusStart = Date.parse("2020-10-13T14:00:00.000Z");
-const galactusEventAt = Date.parse("2020-12-01T21:00:00.000Z");
+export const galactusEventAt = Date.parse("2020-12-01T21:00:00.000Z");
 // 14.30's to 14.50's BP_Sky_DistantObject (CL-14456520, CL-14550713, CL-14643651) grows during SPJ02, from half its size to four times it, and stays during SPJ03.
 const galactus1430Event = "SPJ02";
 const galactusClose1430Event = "SPJ03";
@@ -552,6 +552,26 @@ const galactusClose1430Event = "SPJ03";
 // 🟡 The hour is Core's.
 export const galactusCountdownEvent = "JSE02";
 const galactusCountdownAt = Date.parse("2020-11-21T14:00:00.000Z");
+// 14.60's (CL-14786821) sky asks for SPJ03 while Galactus grows and SPJ04 for him at his largest, where 14.50's asks for SPJ02 and SPJ03.
+const galactus1460Event = "SPJ03";
+const galactusClose1460Event = "SPJ04";
+// 14.60's lobby has a countdown and what it shows with it on FSE01 (Frontend_Lobby_Background, Frontend_BP14_Room_A_Scripting). 🟡 With the
+// island's: neither its own days nor its end are in the files.
+export const lobbyGalactusCountdown = "FSE01";
+// 14.60's live event (events/galactus.js). BP_Junior_Scripting's names: JSE01CN is the show, whose start is the event's own (a late joiner comes in
+// at the time since it), and CVD1 the lead-up, whose end is the show's start and which acts in its last 30 minutes alone. Epic's post of 21
+// November 2020: 1 December, 4 PM ET, the event's playlist from 30 minutes before. 🟡 The show's end is Core's: 10 minutes (its sequence,
+// Junior_Master, runs 549.5 s).
+export const galactusShow = "JSE01CN";
+export const galactusLeadUp = "CVD1";
+export const galactusShowMs = 10 * 60000;
+export const galactusDoorsMs = 30 * 60000;
+// BP_Junior_Scripting sends whoever joins from here on in the show straight to its end: the lobby offers the event's playlist until then.
+export const galactusJoinMs = 500 * 1000;
+// 14.60's Helicarrier has the Battle Bus's first stage on its helipad, and the third while BBMS3 is on (Apollo_POI_Hightower_HC_01's
+// BP_CalendarDynamicPOISelect: Apollo_3x3_Hightower_HC_Helipad and _b); BR_Decor_BusUpgrade3 is the bus in the air (events/battlebus.js).
+// 🟡 No source gives Epic's day: Core has the countdown's.
+export const helipadBus3Event = "BBMS3";
 // 14.10's whiteboards at Stark Industries (events/nexuswar.js): the first ones from Update v14.10's day, 10 September 2020, the Battle Bus's by
 // 23 September 2020 (Sportskeeda's report on them shows a post of that day; Dexerto has the upgraded bus from the 24th). 🟡 No source gives
 // either board's first day, and the hour is Core's.
@@ -1215,6 +1235,23 @@ export const datedEvents = [
     steps: [step("coming", "Galactus in the sky, growing until the event", [galactus1430Event], galactusStart, galactusEventAt),
       step("close", "Galactus at his largest", [galactusClose1430Event], galactusEventAt, null)] },
   // 14.50's countdown to the season's event (events/nexuswar.js).
+  { id: "galactusSky1460", name: "Galactus in the sky (14.60)", season: 14, flag: galactus1460Event, anchor: "coming", parts: 3,
+    steps: [step("coming", "Galactus in the sky, growing until the event", [galactus1460Event], galactusStart, galactusEventAt),
+      step("close", "Galactus at his largest", [galactusClose1460Event], galactusEventAt, null)] },
+  // 14.60's Battle Bus, third stage (events/nexuswar.js, events/battlebus.js).
+  { id: "starkBus1460", name: "The Battle Bus's third stage (14.60)", season: 14, flag: starkBattleBus3, anchor: "ready", parts: 2,
+    steps: [step("ready", "The third stage on the Helicarrier's helipad, and in the air", [helipadBus3Event, starkBattleBus3], galactusCountdownAt, season14EndDay)] },
+  // 14.60's countdown, on the island and in the lobby. It is the event's own (below) while that is on.
+  { id: "galactusCountdown1460", name: "The countdown to Galactus (14.60)", season: 14, flag: galactusCountdownEvent, anchor: "countdown", parts: 2,
+    steps: [step("countdown", "The countdown to the season's event", [galactusCountdownEvent, lobbyGalactusCountdown], galactusCountdownAt, galactusEventAt)] },
+  // 14.60's The Devourer of Worlds (events/galactus.js), off until the host turns it on: its show locks the lobby to its playlist, and it plays
+  // only on a gameserver that runs it.
+  { id: "galactusEvent1460", name: "The Devourer of Worlds (14.60)", season: 14, flag: galactusShow, anchor: "show", parts: 4,
+    modes: ["off", "dates", "custom"], defaultMode: "off", steps: [
+      step("countdown", "The countdown to the event, on the island and in the lobby", [galactusCountdownEvent, lobbyGalactusCountdown], galactusCountdownAt, galactusEventAt),
+      step("lead", "The event's last 30 minutes: its playlist alone in the lobby", [galactusLeadUp], galactusEventAt - galactusDoorsMs, galactusEventAt),
+      step("show", "The Devourer of Worlds", [galactusShow], galactusEventAt, galactusEventAt + galactusShowMs)
+    ] },
   { id: "galactusCountdown1450", name: "The countdown to Galactus (14.50)", season: 14, flag: galactusCountdownEvent, anchor: "countdown", parts: 2,
     steps: [step("countdown", "The countdown to the season's event", [galactusCountdownEvent], galactusCountdownAt, galactusEventAt)] },
   // 14.10's whiteboards at Stark Industries (events/nexuswar.js).

@@ -65,7 +65,7 @@ test("Fortnitemares is over on 14.50: 14.40's modes without Midas' Revenge, and 
   }
   // Lachlan's Pickaxe Frenzy is a cup's playlist: never a lobby mode, a host's tournament can have it.
   const frenzy = tournamentPlaylists.find(({ id }) => id === "tournamentS14PickaxeFrenzy");
-  assert.deepEqual([frenzy.playlistId, frenzy.builds.map(String), frenzy.inGame], [1086, [v1450, v1450], true]);
+  assert.deepEqual([frenzy.playlistId, frenzy.builds.map(String), frenzy.inGame], [1086, [v1450, "14786821"], true]);
   assert.equal(ltmOn("tournamentS14PickaxeFrenzy", v1450, { allGameModes: true }), false);
   // The settings store saves each default as a switch.
   const saved = { matchmakingModes: { midasRevengeSolo: true, midasRevengeDuos: true, midasRevengeSquads: true } };

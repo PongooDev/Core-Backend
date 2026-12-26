@@ -388,3 +388,5 @@ buildPlaylists[14456520] = buildPlaylists[14354056];
 buildPlaylists[14550713] = Object.fromEntries(Object.entries(buildPlaylists[14456520]).filter(([name]) => name !== "Playlist_Goose_Duos"));
 // 14.50 (CL-14643651): 14.40's, with the same ids and sizes (both builds' assets compared).
 buildPlaylists[14643651] = buildPlaylists[14550713];
+// 14.60 (CL-14786821): 14.50's, with the same ids and sizes (both builds' assets compared), but Playlist_Crucible_Solo, gone.
+buildPlaylists[14786821] = Object.fromEntries(Object.entries(buildPlaylists[14643651]).filter(([name]) => name !== "Playlist_Crucible_Solo"));

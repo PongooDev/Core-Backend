@@ -24,6 +24,11 @@ export { hollyJollyRansom, season11WinterFest1, season11WinterFest2 };
 // 11.31's first content update: Epic's Homebase Status Report of 25 December 2019 (its text on devtrackers.gg) has the questline
 // unlock the Shark Attack Launcher (Schematic:SID_Explosive_Shark_SR, G7's reward). Nothing in the data grants G1. 🟡 The report gives
 // no hour: from 26 December, 00:00 UTC, the turn of the same update's weekly store, and to the season's end, as Holly Jolly Ransom.
+// 14.60 (CL-14786821) has Holly Jolly Ransom again (Epic's Homebase Status Report of 18 November 2020: from 20 November, 7 PM ET): F7 pays Crackshot
+// himself there. 🟡 For the whole build (events/events.js); whoever finished it in 2019 keeps it finished. With it the Holiday Llama in the Winter
+// Llama's place, for the same tickets and 🟡 price.
+export const holidayLlama2020 = "CardPack:cardpack_event_persistent_holiday";
+export const holidayLlama2020Build = 14786821;
 export const hollyJollyRansomFrom = "2019-12-12T00:00:00.000Z";
 export const seasonsHauntingsFrom = "2019-12-26T00:00:00.000Z";
 

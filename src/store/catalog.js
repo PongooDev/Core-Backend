@@ -16,7 +16,7 @@ import { intoTheStormLlama } from "../events/storm2018.js";
 import { wildWestLlama, wildWestLlamaPrice } from "../events/doortodarkness.js";
 import { fortnitemaresLlama2019, fortnitemaresLlama2019Price, hexsylvania2019 } from "../events/hexsylvania2019.js";
 import { frostnite2019 } from "../events/frostnite2019.js";
-import { hollyJollyRansom, onSeason11Replay, winterLlama2019, winterLlama2019Price } from "../events/hollyjollyransom.js";
+import { holidayLlama2020, holidayLlama2020Build, hollyJollyRansom, onSeason11Replay, winterLlama2019, winterLlama2019Price } from "../events/hollyjollyransom.js";
 import { militaryLlama, sciFiLlama, stellarHorizon, summerTickets, talesOfBeyond } from "../events/talesofbeyond.js";
 import { hitTheRoad2020Build, hitTheRoadFlag, hitTheRoadTickets, radLlama, radLlamaBuild, radLlamaPrice, trollStashEventLlama, trollStashEventLlamaPrice } from "../events/hittheroad.js";
 import { holidayLlama, snowflakeTickets } from "../events/winter2017.js";
@@ -241,12 +241,15 @@ const eventOffers = [
     currencySubType: candy, price: fortnitemaresLlama2019Price, always: true, event: hexsylvania2019, replaces: "core_event_wildwest2019_llama" },
   // 11.30's Winter Llama (events/hollyjollyransom.js), for Snowflake Tickets while Holly Jolly Ransom or Frostnite runs.
   { offerId: "core_event_winter2019_llama", templateId: winterLlama2019, title: "Winter Llama", currencyType: "GameItem",
-    currencySubType: snowflakeTickets, price: winterLlama2019Price, always: true, event: [hollyJollyRansom, frostnite2019] },
+    currencySubType: snowflakeTickets, price: winterLlama2019Price, always: true, event: [hollyJollyRansom, frostnite2019], beforeBuild: holidayLlama2020Build },
+  // 14.60's Holiday Llama, in its place.
+  { offerId: "core_event_winter2020_llama", templateId: holidayLlama2020, title: "Holiday Llama", currencyType: "GameItem",
+    currencySubType: snowflakeTickets, price: winterLlama2019Price, always: true, event: [hollyJollyRansom, frostnite2019], fromBuild: holidayLlama2020Build },
   // 11.40's Lunar Llama, 7.30's again, beside it: Epic's Homebase Status Report of 21 January 2020, "The might of the Dragon weapons and
   // Chinese New Year Heroes ... Available January 24 at 7PM ET". 🟡 At 7.30's 500 Snowflake Tickets: the report gives no price, and Misfit
   // Toys and Frostnite pay those.
   { offerId: "core_event_lunar1140_llama", templateId: lunarLlama2019, title: "Lunar Llama", currencyType: "GameItem",
-    currencySubType: snowflakeTickets, price: 500, always: true, event: [misfitToys, frostnite2019], fromBuild: 11039906, from: lunarNewYear2020From },
+    currencySubType: snowflakeTickets, price: 500, always: true, event: [misfitToys, frostnite2019], fromBuild: 11039906, beforeBuild: holidayLlama2020Build, from: lunarNewYear2020From },
   // Season 12's llamas for 500 Lunar Tickets (profiles/progress.js), before the Pirate Llama's: Epic's Homebase status report of 20
   // February 2020 has the Lunar Llama leave with v12.10 and a new one take its place at the same price, 12.10's Spy Llama ("[PH] Llama"
   // in 12.00's data).
@@ -260,12 +263,12 @@ const eventOffers = [
   // 14.00's Fortnitemares Llama (events/dungeons.js), for the Dungeons' Candy. From 14.10 Fortnitemares itself runs (events/fortnitemares2020.js),
   // without the earlier years' llamas (unless).
   { offerId: "core_event_fortnitemares2020_llama", templateId: persistentFortnitemaresLlama, title: "Fortnitemares Llama", currencyType: "GameItem",
-    currencySubType: candy, price: persistentFortnitemaresLlamaPrice, always: true, event: dungeonsAutumn2020 }
+    currencySubType: candy, price: persistentFortnitemaresLlamaPrice, always: true, event: dungeonsAutumn2020, unless: [hollyJollyRansom, frostnite2019] }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,
 // but not one a later llama of the same event on sale replaces. One with a day (Season 11's) waits for it on the season's replay.
-const onSaleAlone = (offer) => !offer.event || (!(offer.unless && isEventActive(offer.unless)) && !(Number(currentBuild()) < (offer.fromBuild ?? 0)) && !(Number(currentBuild()) >= offer.beforeBuild)
+const onSaleAlone = (offer) => !offer.event || (![offer.unless ?? []].flat().some((event) => isEventActive(event)) && !(Number(currentBuild()) < (offer.fromBuild ?? 0)) && !(Number(currentBuild()) >= offer.beforeBuild)
   && (!offer.from || onSeason11Replay(offer.from)) && [offer.event].flat().some((event) => isEventActive(event)) && Boolean(getCardPack(offer.templateId)));
 const onSale = (offer) => onSaleAlone(offer) && !eventOffers.some((other) => other.replaces === offer.offerId && onSaleAlone(other));
 
