@@ -5,7 +5,7 @@ import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
 import { athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
-import { foundersEditionOf, foundersEditions, giveMetalTeamLeaderPack, hasMetalTeamLeaderPack, packSeriesBuild, setFoundersEdition } from "../profiles/founders.js";
+import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesPack, metalTeamLeaderPackQuest, packSeriesBuild, samuraiScrapperPackBuild, samuraiScrapperPackQuest, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
 import { buildOfSeason, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { seasonMoment } from "./itemshop.js";
@@ -704,7 +704,7 @@ const polarLegendsPack = {
 };
 
 // The Metal Team Leader Pack (13.20, CL-13777676; $19.99): Save the World with the pack's hero, weapon, outfit, back bling and
-// challenges (profiles/founders.js giveMetalTeamLeaderPack), bought by whoever wants it as the other packs. With the end of early
+// challenges (profiles/founders.js givePackSeriesPack), bought by whoever wants it as the other packs. With the end of early
 // access (30 June 2020) the Founder's Packs left the store and the Pack Series was the only way to buy Save the World, so from 13.20
 // this storefront sells it in their place. 🟡 On all of 13.20 (Epic's report says from "Thursday").
 // FoundersPack is in Save the World's Store tab alone: 13.20's and 13.30's StoreDisplayData lists FoundersPack and
@@ -722,14 +722,32 @@ const metalTeamLeaderPack = {
   description: "Save the World with the Metal Team Leader hero, the Papa Bear weapon schematic, the Metal Team Leader outfit, the Warning Bow back bling and the Metal Team Leader Challenges",
   displayAssetPath: displayAsset("DA_Featured_FuzzyBearTeddyBundle"),
   metaInfo: {},
-  packSeries: true,
+  packSeries: { build: packSeriesBuild, quest: metalTeamLeaderPackQuest },
+  replacedBy: "core_stw_samuraiscrapper",
   oncePerAccount: true
+};
+
+// The Samurai Scrapper Pack, the second of the Pack Series: on sale from 8 September 2020 (the Fortnite Wiki, Dexerto) for $15.99 (the Fortnite
+// Wiki, Pro Game Guides; one site says $19.99), in the Metal Team Leader Pack's place. Epic's news of 18 November 2020 replaced it with the
+// Powerhouse Pack from 19 November, after 14.50 (CL-14643651): 14.50 has that pack's hero, weapon and quests (STWStarterBundle03), but no store art for it.
+const samuraiScrapperPack = {
+  ...pack(0, 0, 1599),
+  offerId: "core_stw_samuraiscrapper",
+  title: "Samurai Scrapper Pack",
+  description: "Save the World with the Samurai Scrapper hero, the Scrapper Spear weapon schematic, the Samurai Scrapper outfit, the Scrapper Sashimono back bling and the Samurai Scrapper Challenges",
+  displayAssetPath: displayAsset("DA_Featured_JunkSamuraiBundle"),
+  metaInfo: {},
+  packSeries: { build: samuraiScrapperPackBuild, quest: samuraiScrapperPackQuest },
+  season: 14,
+  sold: [{ season: 14, from: Date.UTC(2020, 8, 8) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_838_Athena_Commando_M_JunkSamurai", "AthenaBackpack:BID_592_JunkSamurai"]
 };
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
-  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, ...foundersPackOffers];
+  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
@@ -781,7 +799,8 @@ const onSale = (offer, now) => {
 export const isOffered = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
   && hasCosmetics(offer)
   && (!offer.foundersEdition || (Number(currentBuild()) >= foundersSaleBuild && Number(currentBuild()) < packSeriesBuild))
-  && (!offer.packSeries || Number(currentBuild()) >= packSeriesBuild)
+  && (!offer.packSeries || Number(currentBuild()) >= offer.packSeries.build)
+  && !(offer.replacedBy && onSale(findRealMoneyOffer(offer.replacedBy), now))
   && !offerBlocked(offer, profile0);
 
 // Why the account can't buy the offer now, whatever the build (the purchase page has none), else null: a one-per-account
@@ -789,7 +808,7 @@ export const isOffered = (offer, profile0, now = new Date()) => (onSale(offer, n
 export function offerBlocked(offer, profile0) {
   if (offer.oncePerAccount && purchaseCount(profile0, offer.offerId) > 0) return "This offer can be bought once per account.";
   // 13.20 gave it to Ultimate founders (profiles/founders.js setUpFounderUpgrade).
-  if (offer.packSeries && hasMetalTeamLeaderPack(profile0 ?? { items: {} })) return "Your account already has this pack.";
+  if (offer.packSeries && hasPackSeriesPack(profile0 ?? { items: {} }, offer.packSeries.quest)) return "Your account already has this pack.";
   if (offer.foundersEdition && foundersEditionOf(profile0 ?? { items: {} }) !== offer.foundersFrom) {
     return "This Founder's Pack is for another edition than your account's.";
   }
@@ -922,9 +941,9 @@ export const extraPackBuilds = (offer, changelists) => changelists.filter((chang
 
 // The FoundersPack storefront's offers for the account: the founder's packs on sale (5.0 to 13.00), the Pack Series' from 13.20;
 // none without an account.
-export function foundersOffers(accountId, profile0) {
+export function foundersOffers(accountId, profile0, now = new Date()) {
   if (!accountId || Number(currentBuild()) < foundersSaleBuild) return [];
-  return [...foundersPackOffers, metalTeamLeaderPack].filter((offer) => isOffered(offer, profile0)).map((offer) => catalogEntry(offer, accountId));
+  return [...foundersPackOffers, metalTeamLeaderPack, samuraiScrapperPack].filter((offer) => isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
 }
 
 // A one-per-account offer's requirements (Core-Backend #248): DenyOnFulfillment of its own offer id, as Epic's starter
@@ -1011,7 +1030,7 @@ function giveRealMoneyOffer(session, offer) {
     if (result.error) throw new Error(result.error);
     granted.push(...result.granted.map((templateId) => ({ templateId, quantity: 1 })));
   }
-  if (offer.packSeries) granted.push(...inBuild(String(packSeriesBuild), () => giveMetalTeamLeaderPack(session)));
+  if (offer.packSeries) granted.push(...inBuild(String(offer.packSeries.build), () => givePackSeriesPack(session, offer.packSeries.quest)));
   // Cosmetics go to the athena profile, as the offer's season's newest build spells them (the purchase page has no build).
   if (offer.cosmetics) {
     inBuild(buildOfSeason(offer.season), () => {

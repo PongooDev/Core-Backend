@@ -132,13 +132,18 @@ export function setUpReceiveMtx(session) {
 // (store/currency.js): campaign access and STWStarterBundle01_GetRewards ("Metal Team Leader Pack Rewards!"), which after the first
 // Storm Shield Defense pays the hero, the Papa Bear, the Battle Royale outfit and back bling, and the four Metal Team Leader
 // Challenges (1, 3, 5 and 7 daily quests: 1,000 V-Bucks, 500 X-Ray Tickets, an Upgrade and a Troll Stash Llama ticket).
-const metalTeamLeaderQuest = "Quest:stwstarterbundle01_getrewards";
-export const hasMetalTeamLeaderPack = (profile) => Boolean(findItem(profile, metalTeamLeaderQuest));
-export function giveMetalTeamLeaderPack(session) {
+export const metalTeamLeaderPackQuest = "Quest:stwstarterbundle01_getrewards";
+// The second, the Samurai Scrapper Pack: STWStarterBundle02_GetRewards ("Samurai Scrapper Challenges", in the data from 13.40, CL-14113327),
+// the same with its own hero, the Scrapper Spear and four challenges (1,000 V-Bucks and 1,000 X-Ray Tickets). Its quest doesn't pay the Battle
+// Royale outfit and back bling as the first's does, so the offer gives them (store/currency.js).
+export const samuraiScrapperPackQuest = "Quest:stwstarterbundle02_getrewards";
+export const samuraiScrapperPackBuild = 14113327;
+export const hasPackSeriesPack = (profile, quest) => Boolean(findItem(profile, quest));
+export function givePackSeriesPack(session, quest) {
   const { profile } = session.profile("profile0");
   const granted = [];
   if (campaignAccessMissing(profile)) granted.push(...grant(session, campaignAccessToken, 1));
-  if (!findItem(profile, metalTeamLeaderQuest)) granted.push(...grant(session, metalTeamLeaderQuest, 1));
+  if (!findItem(profile, quest)) granted.push(...grant(session, quest, 1));
   return granted;
 }
 
@@ -289,7 +294,7 @@ export function setUpFounderUpgrade(session) {
   }
   let granted = [];
   if (from === ultimate) {
-    granted = [...giveMetalTeamLeaderPack(session), ...grant(session, "Currency:mtxgiveaway", founderUpgradeVBucks)]
+    granted = [...givePackSeriesPack(session, metalTeamLeaderPackQuest), ...grant(session, "Currency:mtxgiveaway", founderUpgradeVBucks)]
       .map(({ templateId, quantity }) => `${quantity} ${templateId}`);
   } else if (from > 0 && foundersEditionOf(profile) === from) {
     const result = setFoundersEdition(session, from + 1);
