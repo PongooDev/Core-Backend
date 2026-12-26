@@ -300,3 +300,43 @@ test("a PlayStation's browser gets its own page, in JavaScript it knows", async 
     core.close();
   }
 });
+
+test("the servers' logs: sent by this PC alone, read by a role without addresses, ids and tokens", async () => {
+  const backend = await start();
+  try {
+    await backend.host("POST", "/remote-admin", { on: true, password, role: "viewer" });
+    const viewer = await backend.signIn({ password });
+    const secret = "Zm9vYmFyMTIzNDU2Nzg5MGFiY2RlZkdISUpLTE1OT1BRUlM=";
+    const line = `[01:02:03.004] [Info] Join from 203.0.113.9 EncryptionToken=${secret} id 0123456789abcdef0123456789abcdef C:\\Users\\Sam\\game.exe ${secret}`;
+    const servers = [{ id: 2, name: "Server 2", reset: true, lines: ["second"] }, { id: 1, name: "Server 1", reset: true, lines: ["Server ready", line] }];
+
+    const sent = await backend.host("POST", "/server-logs", { servers });
+    assert.equal(sent.status, 200);
+    assert.ok(sent.body.startedAt);
+    assert.equal((await viewer("POST", "/server-logs", { servers })).status, 403);
+    assert.equal((await backend.as(visitor)("GET", "/server-logs")).status, 401);
+
+    assert.deepEqual((await viewer("GET", "/server-logs")).body.map(({ id, name }) => [id, name]), [[1, "Server 1"], [2, "Server 2"]]);
+    const own = (await backend.host("GET", "/server-logs/1")).body;
+    assert.deepEqual(own.map(({ text }) => text), ["Server ready", line]);
+    const read = (await viewer("GET", "/server-logs/1")).body;
+    assert.equal(read[0].text, "Server ready");
+    for (const hidden of ["203.0.113.9", secret, "0123456789abcdef", "Sam"]) assert.ok(!read[1].text.includes(hidden), `${hidden} in ${read[1].text}`);
+    assert.ok(read[1].text.startsWith("[01:02:03.004] [Info] Join from"));
+
+    // More lines follow; a restarted server's replace them. Only the last 2,000 stay, in one large answer from the launcher.
+    await backend.host("POST", "/server-logs", { servers: [{ id: 1, name: "Server 1", lines: ["later"] }] });
+    assert.deepEqual((await viewer("GET", `/server-logs/1?after=${own[1].seq}`)).body.map(({ text }) => text), ["later"]);
+    const many = Array.from({ length: 2500 }, (_, index) => `line ${index} ${"x".repeat(200)}`);
+    assert.equal((await backend.host("POST", "/server-logs", { servers: [{ id: 1, name: "Server 1", reset: true, lines: many }] })).status, 200);
+    const kept = (await backend.host("GET", "/server-logs/1")).body;
+    assert.deepEqual([kept.length, kept[0].text.slice(0, 8), kept.at(-1).text.slice(0, 9)], [2000, "line 500", "line 2499"]);
+
+    for (const servers of [undefined, [{ id: 0, lines: [] }], [{ id: "1", lines: [] }], [{ id: 1, lines: "x" }], [{ id: 1, lines: [1] }], [null]]) {
+      assert.equal((await backend.host("POST", "/server-logs", { servers })).status, 400, JSON.stringify(servers));
+    }
+    assert.equal((await backend.host("GET", "/server-logs/3")).status, 404);
+  } finally {
+    backend.close();
+  }
+});

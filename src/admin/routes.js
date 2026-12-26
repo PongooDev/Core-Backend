@@ -45,6 +45,7 @@ import { catalogEntry, categories, currencies, describeCosmetics, describeItem, 
   searchCatalog, stormShields, templateIndexReady } from "./describe.js";
 import { createAdminGate } from "./local.js";
 import { areas, defaultRole, hideFromRole, hideInLog, ownerRole } from "./roles.js";
+import { createServerLogs } from "./serverlogs.js";
 import { clearSessionCookie, extractAdminToken } from "./auth.js";
 import { createRateLimiter, getClientIp } from "../services/portal/ratelimit.js";
 import {
@@ -3832,6 +3833,23 @@ export function adminRoutes(context) {
     // Another device reads them without addresses, folders, ids and tokens (the owner's credential reads them whole).
     const hide = req.adminRole && req.adminRole.id !== ownerRole;
     res.json(hide ? lines.map((line) => ({ ...line, message: hideInLog(line.message) })) : lines);
+  });
+
+  // The gameservers' logs, from Core Launcher on this PC (serverlogs.js). Only this PC sends them.
+  const serverLogs = createServerLogs();
+  router.post("/admin/api/server-logs", (req, res, next) => (localOnly(req, res) ? undefined : next()), express.json({ limit: "4mb" }), (req, res) => {
+    try {
+      res.json(serverLogs.add(req.body?.servers));
+    } catch (error) {
+      sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", error.message);
+    }
+  });
+  router.get("/admin/api/server-logs", (req, res) => res.json(serverLogs.list()));
+  router.get("/admin/api/server-logs/:id", (req, res) => {
+    const lines = serverLogs.linesOf(Number(req.params.id), Number(req.query.after) || 0, Math.min(Number(req.query.limit) || 2000, 2000));
+    if (!lines) return sendError(res, 404, "errors.com.epicgames.common.not_found", "No log of that server");
+    const hide = req.adminRole && req.adminRole.id !== ownerRole;
+    res.json(hide ? lines.map((line) => ({ ...line, text: hideInLog(line.text) })) : lines);
   });
 
   // The newest requests Core had no answer for (logs/unknown/<build>.jsonl). Each file is appended to, up to 20 MB

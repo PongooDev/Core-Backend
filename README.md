@@ -216,7 +216,8 @@ other sites). Other PCs get a sign-in page only once remote admin is on with an 
 - **Sessions:** registered game servers with their mode, region, players and state; end a session.
 - **Friends:** turn remote access on or off, set the public address, and see what friends enter and which ports to
   forward ([Play with friends](#play-with-friends)).
-- **Logs:** the backend's console live (filter, pause) and the requests nothing answered.
+- **Logs:** the backend's console live (filter, pause), each gameserver's log that Core Launcher on this PC sends (its last 2,000 lines, in
+  memory only), and the requests nothing answered.
 
 Changes save at once; a player who is in the game sees them after the next profile refresh (Kick makes the game
 reload).
@@ -261,7 +262,9 @@ docker compose pull && docker compose up -d
 
 In Core Launcher: Settings, Backend, **Remote admin panel**: set a password and turn it on (remote access has to be on as well). Whoever
 has the password opens `http://<host>:5595/admin` and enters it, without a username; a PlayStation's browser gets a simpler page. In the
-panel's Settings you can also make credentials of their own, each with a role:
+panel's Settings you can also make credentials of their own, each with a role. The name and the password must match exactly, upper and
+lower case too. To see the panel as a helper does, open that address on the backend's own PC, with its network address instead of
+`localhost`, and sign in.
 
 | Role | |
 | --- | --- |

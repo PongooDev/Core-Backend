@@ -405,7 +405,10 @@ export function createAdminAuthStore(dataDir) {
       }
 
       // No name: the shared credential, whose visitors are only told a password.
-      const user = username.trim() ? this.getUserByUsername(username) : loadUsers().find((entry) => entry.shared === true);
+      // A name must match as it was made, upper and lower case too. (getUserByUsername doesn't care, so that "Sam" and "sam"
+      // can't both be made.)
+      const name = username.trim();
+      const user = name ? loadUsers().find((entry) => entry.username === name) : loadUsers().find((entry) => entry.shared === true);
 
       if (!user) {
         // Perform dummy scrypt calculation to resist timing attack

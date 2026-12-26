@@ -64,6 +64,13 @@ test("admin auth store: user CRUD, scrypt hashing, and validation", async () => 
     assert.notEqual(rawUser.hash, "ValidPassword123");
     assert.equal(rawUser.hash.length, 128); // 64 bytes hex
 
+    // Signing in needs the name and the password exactly as made, upper and lower case too.
+    assert.equal((await store.verifyCredentials("admin", "ValidPassword123", "192.168.1.50")).success, true);
+    for (const [name, password] of [["Admin", "ValidPassword123"], ["ADMIN", "ValidPassword123"], ["admin", "validpassword123"], ["admin", "VALIDPASSWORD123"]]) {
+      const refused = await store.verifyCredentials(name, password, "192.168.1.51");
+      assert.deepEqual([refused.success, refused.error], [false, "Invalid username or password"], `${name} / ${password}`);
+    }
+
     // Duplicate username rejection
     await assert.rejects(() => store.addUser({ username: "ADMIN", password: "AnotherPassword123" }), /already exists/);
 

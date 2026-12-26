@@ -2618,7 +2618,7 @@
       view: "dashboard", accounts: [], account: null, accountId: null, tab: "overview", inventoryProfile: "items",
       questSearch: "", questState: "", questType: "", mainQuests: null, mainQuestArc: "",
       inventoryCategory: "", inventorySearch: "", inventoryPage: 0, inventoryGrouped: null, catalog: { search: "", category: "", items: [], categories: [], picked: null, multi: false, sel: [] },
-      logs: [], logAfter: 0, logPaused: false, logFilter: "", logCategory: "", timers: [],
+      logs: [], logAfter: 0, logTab: "backend", serverLogs: { id: 0, after: 0, lines: [] }, logPaused: false, logFilter: "", logCategory: "", timers: [],
       eventsSeason: null, battlePassSeason: null, shopSeason: null,
       activeSeason: (function() { try { return localStorage.getItem("core_admin_active_season") || "1"; } catch { return "1"; } })(),
       codeCreator: { code: "", note: "", maxUses: 1, expiresAt: "", vbucks: 0, foundersEdition: 0, campaignAccess: false, items: [], showForm: false }
@@ -7841,8 +7841,10 @@ Each starts active; quests the account already has are left as they are.`, {
     }
 
     /* ---------- logs ---------- */
+    // "backend", or the number of a gameserver of this PC whose lines Core Launcher sends (admin/serverlogs.js).
     async function pullLogs() {
       if (state.logPaused) return;
+      if (state.logTab !== "backend") return pullServerLog(state.logTab);
       const lines = await api(`/admin/api/logs?after=${state.logAfter}`).catch(() => null);
       if (!lines?.length) return;
       state.logAfter = lines[lines.length - 1].seq;
@@ -7854,13 +7856,36 @@ Each starts active; quests the account already has are left as they are.`, {
       const box = $("log");
       if (!box) return;
       const query = state.logFilter.toLowerCase();
+      if (state.logTab !== "backend") {
+        const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+        const lines = state.serverLogs.lines.filter((line) => !query || line.text.toLowerCase().includes(query)).slice(-800);
+        box.replaceChildren(...(lines.length ? lines.map((line) => el("div", { text: line.text })) : [el("div", { class: "muted", text: "No lines yet." })]));
+        if (atEnd) box.scrollTop = box.scrollHeight;
+        return;
+      }
       const stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
       const shown = state.logs.filter((line) => (!state.logCategory || line.category === state.logCategory) && (!query || line.message.toLowerCase().includes(query)));
       box.replaceChildren(...shown.slice(-800).map((line) => el("div", { class: line.category },
         el("span", { class: "t", text: new Date(line.at).toLocaleTimeString() }), " ", el("span", { class: "c", text: `[${line.category}]` }), " ", line.message)));
       if (stick) box.scrollTop = box.scrollHeight;
     }
+    async function pullServerLog(id) {
+      const held = state.serverLogs;
+      const lines = await api(`/admin/api/server-logs/${id}?after=${held.after}`).catch(() => null);
+      if (!lines?.length || held !== state.serverLogs) return;
+      held.after = lines[lines.length - 1].seq;
+      held.lines.push(...lines);
+      if (held.lines.length > 2000) held.lines.splice(0, held.lines.length - 2000);
+      renderLogLines();
+    }
     async function showLogs() {
+      const servers = await api("/admin/api/server-logs").catch(() => []);
+      if (state.logTab !== "backend" && !servers.some(({ id }) => id === state.logTab)) state.logTab = "backend";
+      const onServer = state.logTab !== "backend";
+      if (onServer && state.serverLogs.id !== state.logTab) state.serverLogs = { id: state.logTab, after: 0, lines: [] };
+      const pick = (id) => () => { state.logTab = id; route(); };
+      const tabs = el("div", { class: "subtabs", role: "tablist", style: "margin: 14px 0 18px;" }, [{ id: "backend", name: "Backend" }, ...servers].map(({ id, name }) =>
+        el("button", { type: "button", role: "tab", "aria-selected": String(id === state.logTab), onclick: pick(id) }, el("span", { text: name }))));
       const categories = ["", "HTTP", "Core", "XMPP", "STOMP", "Matchmaking", "MCP", "World", "Items", "Replay"];
       const filter = el("input", { class: "field", type: "search", placeholder: "Filter messages", value: state.logFilter, style: "flex:1 1 260px" });
       filter.addEventListener("input", () => { state.logFilter = filter.value; renderLogLines(); });
@@ -7870,15 +7895,25 @@ Each starts active; quests the account already has are left as they are.`, {
       const unknown = await act(api("/admin/api/unknown")) ?? [];
       if (state.view !== "logs") return;
       $("view").replaceChildren(
-        el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Logs" }), el("div", { class: "muted", text: "The backend's console since it started (the last 2,000 lines), live." })),
-          el("div", { class: "actions" }, filter, category, pause, btn("Clear view", () => { state.logs = []; renderLogLines(); }, "ghost"))),
+        el("div", { class: "view-head" }, el("div", {}, el("h1", { text: "Logs" }), el("div", { class: "muted", text: onServer ? "What this gameserver writes (the last 2,000 lines), live."
+          : servers.length ? "The backend's console since it started (the last 2,000 lines), live."
+            : "The backend's console since it started (the last 2,000 lines), live. The gameservers of this PC get a tab each once a Core Launcher that sends their logs runs them." })),
+          el("div", { class: "actions" }, filter, onServer ? null : category, pause,
+            btn("Clear view", () => { if (onServer) state.serverLogs.lines = []; else state.logs = []; renderLogLines(); }, "ghost"))),
+        tabs,
         el("section", { class: "panel" }, el("div", { class: "log", id: "log" })),
-        el("section", { class: "panel" }, el("div", { class: "panel-head" }, el("h2", { text: "Unanswered requests" })),
+        onServer ? "" : el("section", { class: "panel" }, el("div", { class: "panel-head" }, el("h2", { text: "Unanswered requests" })),
           table([["When", (u) => `${new Date(u.time).toLocaleString()} (${ago(u.time)})`], ["Kind", (u) => u.kind ?? "route"], ["Method", (u) => u.method],
           ["Host", (u) => u.host ?? "—"], ["Path", (u) => el("span", { class: "mono", text: u.url ?? u.path })]], unknown, "Every request so far had an answer.")));
       renderLogLines();
       await pullLogs();
       every(2000, pullLogs);
+      // A server that starts gets its tab.
+      const shown = servers.map(({ id, name }) => `${id} ${name}`).join();
+      every(5000, async () => {
+        const now = await api("/admin/api/server-logs").catch(() => null);
+        if (now && state.view === "logs" && now.map(({ id, name }) => `${id} ${name}`).join() !== shown) route();
+      });
     }
     /* ---------- backup (Core-Backend #438) ---------- */
     async function showBackup(prefetched) {
@@ -8154,7 +8189,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
       // The lobby notice box (#256)
       const notice = data.lobbyNotice || { enabled: false, title: "", body: "" };
-      const noticeTitle = el("input", { class: "field", value: notice.title ?? "", placeholder: "e.g. Echo Beta", style: "width:100%" });
+      const noticeTitle = el("input", { class: "field", value: notice.title ?? "", placeholder: "e.g. Server Maintenance", style: "width:100%" });
       const noticeBody = el("textarea", {
         class: "field",
         rows: "3",
@@ -8402,7 +8437,7 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(notice.enabled === true, async (checked) => {
               await saveNotice(checked, checked ? "Lobby notice shown" : "Lobby notice hidden");
             }))),
-        el("p", { class: "note", text: "The yellow warning box in the lobby (a warning icon, a title such as \"Echo Beta\", and a body), the page's emergencynotice. Off by default: write it, then turn it on with the switch. Builds from 2.4.2 to 6.21 show it (1.1 to 2.2 have no notice box). Give it a title: 6.10 hides a notice without one. Use {version} for the client version." }),
+        el("p", { class: "note", text: "The yellow warning box in the lobby (a warning icon, a title such as \"Server Maintenance\", and a body), the page's emergencynotice. Off by default: write it, then turn it on with the switch. Builds from 2.4.2 to 6.21 show it (1.1 to 2.2 have no notice box). Give it a title: 6.10 hides a notice without one. Use {version} for the client version." }),
         el("div", { style: "display:flex; flex-direction:column; gap:12px; margin-top:14px;" },
           el("label", { style: "display:flex; flex-direction:column; gap:6px; font-weight:500;" },
             el("span", { text: "Title" }),
@@ -13016,6 +13051,18 @@ Each starts active; quests the account already has are left as they are.`, {
       });
 
       
+      // By its network address this PC is another device to the panel: it asks for a sign-in and applies the role.
+      const tryRemoteAdmin = () => {
+        const note = el("p", { class: "note", style: "margin-top:12px;" });
+        api("/admin/api/remote-admin").then(({ remoteAccess, lanAddresses, port, path }) => {
+          if (!remoteAccess) return note.replaceChildren("Remote access is off, so other devices can't connect yet: turn it on under Friends.");
+          if (!lanAddresses.length) return;
+          const url = `http://${lanAddresses[0]}:${port}${path}`;
+          note.replaceChildren("To see the panel as a helper does, open ", el("a", { href: url, target: "_blank", rel: "noopener", text: url }),
+            " on this PC and sign in with a credential above. Here, on localhost, you always see everything.");
+        }).catch(() => {});
+        return note;
+      };
       const panelAdmin = el("section", { class: "panel" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions", style: "gap:10px; align-items:center;" },
@@ -13080,6 +13127,7 @@ Each starts active; quests the account already has are left as they are.`, {
               if (await adminRoleModal(adminUsersData.areas)) showSettings();
             })) : null,
           adminIsLocal ? el("p", { class: "note", style: "margin-top:12px;", text: "No role reaches backups or files, remote access, hosting IPs, cheats, or players' passwords and emails, and none can start a server: those stay on this PC." }) : null,
+          adminIsLocal && settings.remoteAdmin && adminUsers.length > 0 ? tryRemoteAdmin() : null,
           adminIsLocal && adminRoles.some((role) => !role.builtIn) ? table([
             ["Your Roles", (role) => el("span", { style: "font-weight:600;", text: role.name })],
             ["Can Change", (role) => adminUsersData.areas.filter(({ id }) => role.areas[id] === "edit").map(({ name }) => name).join(", ") || "Nothing"],

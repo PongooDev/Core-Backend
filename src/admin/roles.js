@@ -25,7 +25,7 @@ export const areas = [
   { id: "news", name: "News", detail: "News, notices and mode pictures" },
   { id: "creative", name: "Creative islands", detail: "Players' islands and published ones" },
   { id: "reports", name: "Player reports", detail: "What players reported" },
-  { id: "logs", name: "Logs", detail: "The backend's log, without addresses", viewOnly: true },
+  { id: "logs", name: "Logs", detail: "The backend's and the servers' logs, without addresses", viewOnly: true },
   { id: "settings", name: "Gameplay settings", detail: "Item pictures, building limits and the like" }
 ];
 const areaIds = new Set(areas.map(({ id }) => id));
@@ -86,6 +86,8 @@ const rules = [
   [null, /^\/reports\/[^/]+\/attachment\//, host],
   [null, /^\/news\/image$/, host],
   [null, /^\/tournaments\/[^/]+\/images$/, host],
+  // Core Launcher on this PC sends the servers' logs; reading them is the logs area's (below).
+  ["POST", /^\/server-logs$/, host],
   // It also clears the hosting IPs and the custom matchmaking servers.
   [null, /^\/matchmaking\/actions\/reset-defaults$/, host],
 
@@ -103,7 +105,7 @@ const rules = [
   [null, /^\/news$/, "news"],
   [null, /^\/creative(\/|$)/, "creative"],
   [null, /^\/reports(\/|$)/, "reports"],
-  [get, /^\/(logs|unknown)$/, "logs"]
+  [get, /^\/(logs|unknown|server-logs(\/[^/]+)?)$/, "logs"]
 ];
 
 // Who a request is for: "signed in", "host", an area, or null for a route without a rule. `path` is lower case, without a
@@ -187,6 +189,9 @@ export function hideInLog(text) {
     .replace(/(?<![\w:])(?:[0-9a-f]{0,4}:){3,7}[0-9a-f]{0,4}(?![\w:])/gi, "(address)")
     .replace(/(?<![\w:])(?:[0-9a-f]{1,4}:){1,7}(?::[0-9a-f]{1,4}){1,7}(?![\w:])/gi, "(address)")
     .replace(/([?&](?:token|code|key|password|exchange\w*)=)[^&#\s]*/gi, "$1(hidden)")
+    // A gameserver's log writes them as "EncryptionToken=..." or "key: ...".
+    .replace(/(\w*(?:token|secret|password|\bkey)\w*["']?\s*[=:]\s*["']?)[\w+/=.~-]{8,}/gi, "$1(hidden)")
+    .replace(/(?<![\w+/])(?=[\w+/]*\d)(?=[\w+/]*[A-Z])(?=[\w+/]*[a-z])[A-Za-z0-9+/]{40,}={0,2}/g, "(hidden)")
     .replace(/\b[0-9a-f]{24,}\b/gi, "(id)")
     .replace(/\beyJ[\w.-]{10,}|\beg1~[\w.~-]+/gi, "(token)");
 }

@@ -346,7 +346,7 @@ export function createApp(config, context = createContext(config)) {
   // So does a gameserver's report of its match, after its token (services/fortnite/battleroyale.js).
   // So does the Creative island upload (admin/creative.js, PongooDev/CoreV2#488), and an island file's import, the
   // player's (services/core/islands.js) and the admin's (Core-Launcher #21).
-  const ownBody = (url) => url === "/admin/api/news/image" || url === islandImportPath || url === backupImportPath
+  const ownBody = (url) => url === "/admin/api/news/image" || url === "/admin/api/server-logs" || url === islandImportPath || url === backupImportPath
     || url === recordResultsPath || isProfileUpload(url)
     || /^\/admin\/api\/accounts\/[^/]+\/creative\/([^/]+\/upload|import)$/.test(url);
   app.use((req, res, next) => (ownBody(req.path) ? next() : json(req, res, next)));
