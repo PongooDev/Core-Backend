@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core admin</title>
+<!-- For a console's browser, used with a controller. A PS4's is years old: only old JavaScript (ES5) and CSS here, no flex gap, grid,
+     fetch, arrow functions or let. tests/admin-roles.test.js checks the script. The full panel is /admin?full. -->
+<style>
+body{margin:0;background:#0b0e14;color:#fff;font:26px/1.35 Arial,Helvetica,sans-serif}
+#top{padding:26px 50px 0}
+h1{font-size:38px;margin:0 0 18px}h2{font-size:30px;margin:0 0 14px}
+button{font:bold 26px Arial,Helvetica,sans-serif;color:#fff;background:#232937;border:3px solid #343c4f;border-radius:12px;padding:18px 28px;margin:0 14px 14px 0;cursor:pointer}
+input{font:26px Arial,Helvetica,sans-serif;color:#fff;background:#0b0e14;border:3px solid #343c4f;border-radius:12px;padding:16px 20px;width:560px;max-width:100%;box-sizing:border-box;margin:0 0 16px;display:block}
+input:focus{border-color:#9dbcff;outline:none}
+pre{white-space:pre-wrap;word-wrap:break-word;font:20px/1.4 Consolas,"Courier New",monospace;margin:0 0 12px}
+button:hover,button:focus{background:#2f67e8;border-color:#9dbcff;outline:none}
+button.on{background:#2f67e8;border-color:#2f67e8}button.risky{background:#4a1f27;border-color:#7a2f3c}button.risky:hover,button.risky:focus{background:#c23a4e}
+#page{padding:14px 50px 130px}
+.card{background:#141924;border:2px solid #232b3b;border-radius:14px;padding:22px 26px 10px;margin:0 0 20px}
+.soft{color:#9aa6bd}.big{font-size:44px;font-weight:bold;margin:0 0 14px}
+.row{display:block;width:100%;box-sizing:border-box;text-align:left;margin:0 0 12px}
+.right{float:right;color:#9aa6bd;font-weight:normal}
+#said{position:fixed;left:0;right:0;bottom:0;padding:22px 50px;background:#17301f;border-top:3px solid #2f8f52;display:none}
+#said.bad{background:#3a1a20;border-color:#c23a4e}
+</style>
+</head>
+<body>
+<div id="top"><h1>Core admin</h1><div id="tabs"></div></div>
+<div id="page"></div>
+<div id="said"></div>
+<script>
+(function () {
+  "use strict";
+  var page = document.getElementById("page"), said = document.getElementById("said"), tabs = document.getElementById("tabs");
+  var open = "", asked = 0, hide = 0, busy = false;
+  // The session goes along as a header too, for a browser that keeps no cookies. role is null on the host's own PC.
+  var token = "", role = null;
+  function can(area, level) {
+    return !role || role.id === "owner" || role.areas[area] === "edit" || (level === "view" && role.areas[area] === "view");
+  }
+
+  // Text is always set as text, never as HTML: player names are the players' to choose.
+  function make(tag, name, text) {
+    var node = document.createElement(tag);
+    if (name) node.className = name;
+    if (text !== undefined) node.appendChild(document.createTextNode(String(text)));
+    return node;
+  }
+  function put(parent) {
+    for (var i = 1; i < arguments.length; i++) if (arguments[i]) parent.appendChild(arguments[i]);
+    return parent;
+  }
+  function button(text, work, kind) {
+    var node = make("button", kind, text);
+    node.type = "button";
+    node.onclick = work;
+    return node;
+  }
+  function say(text, bad) {
+    said.className = bad ? "bad" : "";
+    said.textContent = text;
+    said.style.display = "block";
+    clearTimeout(hide);
+    hide = setTimeout(function () { said.style.display = "none"; }, 5000);
+  }
+  function ask(path, body, done) {
+    var request = new XMLHttpRequest();
+    request.open(body ? "POST" : "GET", "/admin/api/" + path);
+    request.timeout = 20000;
+    if (body) request.setRequestHeader("Content-Type", "application/json");
+    if (token) request.setRequestHeader("Authorization", "Bearer " + token);
+    request.onload = function () {
+      var answer = null;
+      try { answer = JSON.parse(request.responseText); } catch (e) { /* answered below */ }
+      if (request.status >= 200 && request.status < 300 && answer) return done(answer);
+      if (request.status === 401 && path !== "auth/login") return signIn("You were signed out. Sign in again.");
+      done(null, (answer && answer.errorMessage) || "Core answered " + request.status + ".");
+    };
+    request.onerror = request.ontimeout = function () { done(null, "Core can't be reached."); };
+    request.send(body ? JSON.stringify(body) : null);
+  }
+  // Runs one change at a time, then says how it went.
+  function change(path, body, text, after) {
+    if (busy) return;
+    busy = true;
+    say("Working...");
+    ask(path, body, function (answer, problem) {
+      busy = false;
+      say(problem || text, Boolean(problem));
+      if (answer && after) after(answer);
+    });
+  }
+  // A change that takes something away needs a second press.
+  function sure(text, work) {
+    var node = button(text, function () {
+      if (node.getAttribute("data-sure")) return work();
+      node.setAttribute("data-sure", "1");
+      node.textContent = "Press again to confirm";
+      setTimeout(function () { node.removeAttribute("data-sure"); node.textContent = text; }, 4000);
+    }, "risky");
+    return node;
+  }
+  // Loads a page's data and draws it, unless another page was opened meanwhile.
+  function load(path, draw) {
+    var mine = ++asked;
+    page.textContent = "";
+    page.appendChild(make("p", "soft", "Loading..."));
+    ask(path, null, function (answer, problem) {
+      if (mine !== asked) return;
+      page.textContent = "";
+      if (problem) return put(page, make("p", "", problem), button("Try again", function () { show(open); }));
+      draw(answer);
+    });
+  }
+
+  function showHome() {
+    load("overview", function (now) {
+      var card = make("div", "card"), names = [];
+      for (var i = 0; i < now.online.length; i++) names.push(now.online[i].displayName);
+      put(card, make("h2", "", "Online now"), make("p", "big", names.length), make("p", "soft", names.join(", ") || "Nobody is online."));
+      put(page, card);
+      card = make("div", "card");
+      put(card, make("h2", "", "Server"), make("p", "soft", "Core-Backend " + (now.version || "") + (now.commit ? " (" + String(now.commit).slice(0, 7) + ")" : "")),
+        role ? make("p", "soft", "Signed in as " + role.name) : null, make("p", "soft", "Running for " + Math.floor(now.uptimeSeconds / 3600) + " h " + Math.floor(now.uptimeSeconds % 3600 / 60) + " min, " + now.accounts + " accounts, " + now.sessions.length + " matches"),
+        button("Refresh", showHome), role ? button("Sign out", signOut) : null);
+      put(page, card);
+    });
+  }
+
+  function showPlayers() {
+    load("accounts", function (list) {
+      if (!list.length) put(page, make("p", "soft", "No players yet."));
+      list.sort(function (a, b) { return Number(Boolean(b.online)) - Number(Boolean(a.online)); });
+      for (var i = 0; i < list.length && i < 50; i++) (function (player) {
+        var row = button("", function () { showPlayer(player.id); }, "row");
+        put(row, make("span", "right", player.banned ? "Banned" : player.online ? "Online" : "Offline"), make("span", "", player.displayName));
+        put(page, row);
+      })(list[i]);
+      if (list.length > 50) put(page, make("p", "soft", "Showing 50 of " + list.length + ". The rest are in the panel on the PC."));
+    });
+  }
+
+  function showPlayer(id) {
+    var base = "accounts/" + encodeURIComponent(id);
+    load(base, function draw(player) {
+      page.textContent = "";
+      var held = 0, i, card = make("div", "card"), level = player.battleRoyale;
+      for (i = 0; i < player.currencies.length; i++) if (player.currencies[i].key === "vbucks") held = player.currencies[i].quantity;
+      put(page, button("Back to players", function () { show("Players"); }), make("p", "big", player.displayName));
+      put(card, make("h2", "", "V-Bucks: " + held));
+      // The balance is set, not added to, so it is read again first: the player may have spent some since this page was drawn.
+      function give(amount) {
+        return button("+" + amount, function () {
+          if (busy) return;
+          busy = true;
+          ask(base, null, function (now, problem) {
+            busy = false;
+            if (problem) return say(problem, true);
+            for (var j = 0, have = 0; j < now.currencies.length; j++) if (now.currencies[j].key === "vbucks") have = now.currencies[j].quantity;
+            change(base + "/currency", { key: "vbucks", quantity: have + amount }, "Gave " + amount + " V-Bucks to " + player.displayName + ".", draw);
+          });
+        });
+      }
+      var edit = can("players", "edit");
+      if (edit) put(card, give(1000), give(2800), give(13500));
+      put(page, card);
+      if (level) {
+        card = make("div", "card");
+        put(card, make("h2", "", "Season " + level.season + " level: " + level.level));
+        var levels = [[-10, "-10"], [-1, "-1"], [1, "+1"], [10, "+10"]];
+        if (edit) for (i = 0; i < levels.length; i++) (function (step) {
+          var next = Math.max(1, Math.min(level.maxLevel, level.level + step[0]));
+          if (next !== level.level) put(card, button(step[1], function () { change(base + "/battle-royale-level", { level: next }, "Season level is now " + next + ".", draw); }));
+        })(levels[i]);
+        put(page, card);
+      }
+      card = make("div", "card");
+      if (edit) put(card, make("h2", "", "Locker"), button("Give everything", function () { change(base + "/locker/grant-all", {}, "Gave the full locker.", draw); }),
+        sure("Take given items back", function () { change(base + "/locker/remove-granted", {}, "Took the given items back.", draw); }));
+      if (edit) put(page, card);
+      card = make("div", "card");
+      put(card, make("h2", "", "Session"), sure("Log out this player", function () { change(base + "/kick", {}, "Logged " + player.displayName + " out.", draw); }));
+      if (can("moderation", "edit")) put(page, card);
+    });
+  }
+
+  function showMatches() {
+    load("sessions", function (list) {
+      if (!list.length) put(page, make("p", "soft", "No matches are running."));
+      for (var i = 0; i < list.length; i++) (function (match) {
+        var card = make("div", "card"), names = [];
+        for (var j = 0; j < match.players.length; j++) names.push(match.players[j].displayName);
+        put(card, make("h2", "", (match.gameMode || "Match") + (match.region ? ", " + match.region : "")),
+          make("p", "soft", (match.started ? "Started, " : "Waiting, ") + match.currentPlayers + " of " + match.maxPlayers + " players" + (names.length ? ": " + names.join(", ") : "")),
+          !can("matches", "edit") ? null : sure("End this match", function () { change("sessions/" + encodeURIComponent(match.id) + "/end", {}, "The match was ended.", showMatches); }));
+        put(page, card);
+      })(list[i]);
+      put(page, button("Refresh", showMatches));
+    });
+  }
+
+  function showBots() {
+    load("matchmaking/overview", function draw(state) {
+      page.textContent = "";
+      var bots = state.bots, card = make("div", "card"), edit = can("matchmaking", "edit");
+      put(card, make("h2", "", "Player bots: " + (bots.enabled ? "on" : "off")),
+        !edit ? null : button(bots.enabled ? "Turn off" : "Turn on", function () { set({ enabled: !bots.enabled }, bots.enabled ? "Bots are off." : "Bots are on."); }));
+      put(page, card);
+      card = make("div", "card");
+      put(card, make("h2", "", "How many: " + bots.count));
+      var steps = [-10, -1, 1, 10];
+      for (var i = 0; i < steps.length; i++) (function (step) {
+        var next = Math.max(0, Math.min(100, bots.count + step));
+        if (edit && next !== bots.count) put(card, button((step > 0 ? "+" : "") + step, function () { set({ count: next }, next + " bots."); }));
+      })(steps[i]);
+      put(card, make("p", "soft", "For the next match."));
+      put(page, card);
+      function set(part, text) { change("matchmaking/config", { bots: part }, text, showBots); }
+    });
+  }
+
+  function showShop() {
+    load("shop", function (shop) {
+      var card = make("div", "card"), mode = shop.mode || (shop.config && shop.config.mode);
+      put(card, make("h2", "", "Item shop: " + ({ fnbr: "Epic's own shop", random: "random items", custom: "custom" }[mode] || "unknown")),
+        !can("shop", "edit") ? null : button("New random shop", function () { change("shop/randomize", {}, "The shop has new random items.", showShop); }),
+        !can("shop", "edit") ? null : sure("Epic's own shop", function () { change("shop/reset", {}, "The shop is Epic's again.", showShop); }),
+        make("p", "soft", "Epic's own shop also clears a custom shop made on the PC."));
+      put(page, card);
+    });
+  }
+
+  function showIslands() {
+    load("creative", function (now) {
+      if (!now.links.length) put(page, make("p", "soft", "No islands are published."));
+      for (var i = 0; i < now.links.length && i < 50; i++) {
+        var link = now.links[i], card = make("div", "card");
+        put(card, make("h2", "", link.title || link.mnemonic), make("p", "soft", link.mnemonic + (link.authorName ? ", by " + link.authorName : "")));
+        put(page, card);
+      }
+    });
+  }
+
+  function showLogs() {
+    load("logs?limit=200", function (lines) {
+      var text = [];
+      for (var i = lines.length - 1; i >= 0; i--) text.push(lines[i].at.slice(11, 19) + "  " + lines[i].category + "  " + lines[i].message);
+      put(page, button("Refresh", showLogs), make("p", "soft", "Newest first."), make("pre", "", text.join("\n") || "Nothing yet."));
+    });
+  }
+
+  // The name is for a host who made this visitor an account of their own; most were only given a password.
+  function signIn(notice) {
+    asked++;
+    token = "";
+    role = null;
+    tabs.textContent = page.textContent = "";
+    var card = make("div", "card"), password = make("input"), name = make("input"), named = false;
+    password.type = "password";
+    password.placeholder = "Password";
+    name.placeholder = "Name";
+    name.style.display = "none";
+    function go() {
+      if (busy) return;
+      if (!password.value) return say("Enter the password first.", true);
+      busy = true;
+      say("Signing in...");
+      ask("auth/login", { username: named ? name.value : "", password: password.value }, function (answer, problem) {
+        busy = false;
+        if (problem) return say(/^Username and password/.test(problem) ? "This host gave out names: press I have a name." : problem, true);
+        token = answer.token;
+        said.style.display = "none";
+        start();
+      });
+    }
+    password.onkeydown = name.onkeydown = function (event) { if (event.keyCode === 13) go(); };
+    var other = button("I have a name", function () {
+      named = !named;
+      name.style.display = named ? "block" : "none";
+      other.textContent = named ? "I only have a password" : "I have a name";
+    });
+    put(card, make("h2", "", "Sign in"), make("p", "soft", notice || "Enter the password the host gave you."), name, password, button("Sign in", go, "on"), other);
+    put(page, card);
+  }
+  function signOut() {
+    ask("auth/logout", {}, function () { signIn("You are signed out."); });
+  }
+
+  var pages = { Home: showHome, Players: showPlayers, Matches: showMatches, Bots: showBots, "Item shop": showShop, Islands: showIslands, Logs: showLogs };
+  var needs = { Players: "players", Matches: "matches", Bots: "matchmaking", "Item shop": "shop", Islands: "creative", Logs: "logs" };
+  function show(name) {
+    open = name;
+    for (var i = 0; i < tabs.children.length; i++) tabs.children[i].className = tabs.children[i].textContent === name ? "on" : "";
+    window.scrollTo(0, 0);
+    pages[name]();
+  }
+  function start() {
+    ask("auth/me", null, function (me, problem) {
+      page.textContent = tabs.textContent = "";
+      if (problem) return put(page, make("p", "", problem), button("Try again", start));
+      if (!me.authenticated) return signIn();
+      role = me.role;
+      for (var name in pages) if (!needs[name] || can(needs[name], "view")) (function (name) { tabs.appendChild(button(name, function () { show(name); })); })(name);
+      show("Home");
+    });
+  }
+  start();
+})();
+</script>
+</body>
+</html>

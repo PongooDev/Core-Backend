@@ -394,7 +394,9 @@ test("admin HTTP routes: no way in for another device without a session", async 
     assert.equal(login.status, 200);
     await request("POST", "/admin/api/auth/logout", { body: { username: "owner" } });
     await request("POST", "/admin/api/auth/logout", { body: {} });
-    assert.equal((await request("GET", "/admin/api/network", { bearer: login.body.token })).status, 200);
+    assert.equal((await request("GET", "/admin/api/overview", { bearer: login.body.token })).status, 200);
+    // The Play with friends page is this PC's, whatever the role (roles.js).
+    assert.equal((await request("GET", "/admin/api/network", { bearer: login.body.token })).status, 403);
 
     // Another site's page can't write through a signed-in browser.
     const crossSite = await request("POST", "/admin/api/settings", { bearer: login.body.token, body: { allowRegistration: true }, headers: { Origin: "http://evil.example" } });

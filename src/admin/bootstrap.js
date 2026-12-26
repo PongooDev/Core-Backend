@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { log } from "../log.js";
+import { ownerRole } from "./roles.js";
 
 // The first admin credential from the environment (Core-Backend #500), so a Docker host can sign in to the panel from
 // another PC without `docker exec`-ing into the container to call POST /admin/api/admin-users on its loopback:
@@ -48,7 +49,7 @@ export async function bootstrapAdmin({ adminAuth, settings, env = {} }) {
 
   let user;
   try {
-    user = await adminAuth.addUser({ username, password });
+    user = await adminAuth.addUser({ username, password, role: ownerRole });
   } catch (error) {
     // addUser's messages are its validation's (accounts/password.js), which never quote the password.
     return skip(error.message);

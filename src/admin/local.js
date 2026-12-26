@@ -1,6 +1,8 @@
 import { sendError } from "../errors.js";
+import { log } from "../log.js";
 import { isForwarded } from "../network.js";
 import { extractAdminToken, clearSessionCookie, isValidIp } from "./auth.js";
+import { hideFromRole, ownerRole, refusal } from "./roles.js";
 
 export const loopbackAddresses = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 export const localHostnames = new Set(["localhost", "127.0.0.1", "[::1]", "::1"]);
@@ -67,12 +69,33 @@ function sameOrigin(req) {
 }
 
 // What another device may reach before signing in: the panel page (to show its login screen) and the sign-in API.
-const signInPaths = new Set(["GET /admin", "POST /admin/api/auth/login", "GET /admin/api/auth/me", "POST /admin/api/auth/logout"]);
+const signInPaths = new Set(["GET /admin", "GET /admin/console", "POST /admin/api/auth/login", "GET /admin/api/auth/me", "POST /admin/api/auth/logout"]);
 
-function requestKey(req) {
-  const method = req.method === "HEAD" ? "GET" : req.method;
-  const path = `${req.baseUrl}${req.path}`.toLowerCase().replace(/\/+$/, "");
-  return `${method} ${path || "/"}`;
+const methodOf = (req) => (req.method === "HEAD" ? "GET" : req.method);
+const pathOf = (req) => `${req.baseUrl}${req.path}`.toLowerCase().replace(/\/+$/, "") || "/";
+const requestKey = (req) => `${methodOf(req)} ${pathOf(req)}`;
+
+// The role of a signed-in device (roles.js): whether it may do this, and what its answers leave out. The gate runs before
+// each admin router, and a request can pass more than one.
+function roleRefuses(req, res, role) {
+  req.adminRole = role;
+  const problem = refusal(role, methodOf(req), pathOf(req), req.body);
+  if (problem) {
+    sendError(res, 403, "errors.com.epicgames.common.missing_permission", problem);
+    return true;
+  }
+  if (res.locals.adminChecked) return false;
+  res.locals.adminChecked = true;
+  if (role.id !== ownerRole) {
+    const json = res.json.bind(res);
+    res.json = (body) => json(hideFromRole(body));
+  }
+  // So the host can see who changed what.
+  if (methodOf(req) !== "GET") {
+    const what = `${req.method} ${pathOf(req).replace("/admin/api", "")}`;
+    res.on("finish", () => log("AdminAuth", `'${req.adminUser.username}' (${role.name}) on another device: ${what}, ${res.statusCode}`));
+  }
+  return false;
 }
 
 // The admin's one gate (Core-Backend #134), in front of every /admin route. This PC is always the admin, as before
@@ -122,7 +145,8 @@ export function createAdminGate({ adminAuth, settings, adminHosts }) {
       req.adminLocal = true;
       return next();
     }
-    if (validated || signInPaths.has(requestKey(req))) return next();
+    if (signInPaths.has(requestKey(req))) return next();
+    if (validated) return roleRefuses(req, res, adminAuth.roleOf(adminAuth.getUserById(validated.user.id))) ? undefined : next();
     return sendError(res, 401, "errors.com.epicgames.common.authentication.authentication_failed",
       token ? "Admin session expired or revoked" : "Admin authentication required");
   };

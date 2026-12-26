@@ -5,6 +5,7 @@ import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
 import { hashPassword, isLoopbackAddress, validatePassword, validateUsername, verifyPassword } from "../accounts/password.js";
 import { log } from "../log.js";
+import { builtInRoles, defaultRole, maxRoles, ownerRole, roleAreas, roleName } from "./roles.js";
 
 export const ADMIN_COOKIE_NAME = "core_admin_session";
 export const SESSION_DURATION_MS = 24 * 60 * 60 * 1000; // 24 hours
@@ -82,6 +83,7 @@ export function clearSessionCookie() {
 export function createAdminAuthStore(dataDir) {
   const file = dataDir ? path.join(dataDir, "admin-users.json") : null;
   let cachedUsers = null;
+  let customRoles = [];
 
   // In-memory rate limiting map: key -> { count, resetAt, lockedUntil }
   const rateLimits = new Map();
@@ -96,6 +98,7 @@ export function createAdminAuthStore(dataDir) {
       const data = readJson(file, { without: "move it away and add the admins again" });
       if (data && Array.isArray(data.users)) {
         cachedUsers = data.users;
+        customRoles = Array.isArray(data.roles) ? data.roles : [];
         return cachedUsers;
       }
     }
@@ -105,7 +108,7 @@ export function createAdminAuthStore(dataDir) {
 
   function saveUsers() {
     if (file && cachedUsers !== null) {
-      writeJson(file, { users: cachedUsers });
+      writeJson(file, { users: cachedUsers, ...(customRoles.length ? { roles: customRoles } : {}) });
     }
   }
 
@@ -114,11 +117,32 @@ export function createAdminAuthStore(dataDir) {
     return {
       id: user.id,
       username: user.username,
+      role: roleOf(user).id,
+      // The one Core Launcher's Remote admin panel makes: signed in to with its password alone.
+      shared: user.shared === true,
       allowedIp: user.allowedIp ?? null,
       created: user.created,
       lastLogin: user.lastLogin ?? null,
       lastIp: user.lastIp ?? null
     };
+  }
+
+  const roles = () => {
+    loadUsers();
+    return [...builtInRoles, ...customRoles];
+  };
+
+  // A credential made before roles has none and stays what it was: the owner's. One whose role is gone gets the least.
+  function roleOf(user) {
+    if (user.role === undefined || user.role === ownerRole) return { id: ownerRole, name: "Owner", builtIn: true, areas: {} };
+    return roles().find((role) => role.id === user.role) ?? builtInRoles[0];
+  }
+
+  // A role a credential can be given; the owner's isn't one.
+  function givenRole(id) {
+    const role = roles().find((entry) => entry.id === id);
+    if (!role) throw new Error("Pick one of the roles");
+    return role.id;
   }
 
   function checkRateLimit(clientIp, username) {
@@ -206,7 +230,70 @@ export function createAdminAuthStore(dataDir) {
       return loadUsers().find((u) => u.username.toLowerCase() === target) ?? null;
     },
 
-    async addUser({ username, password, allowedIp = null }) {
+    roleOf,
+
+    listRoles() {
+      return roles().map((role) => ({ ...role, users: loadUsers().filter((user) => user.role === role.id).length }));
+    },
+
+    // Adds a custom role, or changes the one with this id.
+    saveRole({ id, name, areas }) {
+      loadUsers();
+      const cleanName = roleName(name);
+      const cleanAreas = roleAreas(areas);
+      const kept = id === undefined ? null : customRoles.find((role) => role.id === id);
+      if (id !== undefined && !kept) throw new Error("Core's own roles can't be changed: make one of your own");
+      if (roles().some((role) => role !== kept && role.name.toLowerCase() === cleanName.toLowerCase())) throw new Error("There is a role with that name already");
+      if (!kept && customRoles.length >= maxRoles) throw new Error(`At most ${maxRoles} roles can be made`);
+      const role = kept ?? { id: crypto.randomUUID() };
+      Object.assign(role, { name: cleanName, areas: cleanAreas });
+      if (!kept) customRoles.push(role);
+      saveUsers();
+      log("AdminAuth", `${kept ? "Changed" : "Made"} the admin role '${role.name}'`);
+      return { ...role };
+    },
+
+    deleteRole(id) {
+      const role = loadUsers() && customRoles.find((entry) => entry.id === id);
+      if (!role) throw new Error("Only a role of your own can be removed");
+      const held = loadUsers().filter((user) => user.role === id);
+      if (held.length) throw new Error(`${held.map((user) => user.username).join(", ")} still ${held.length === 1 ? "has" : "have"} this role. Give ${held.length === 1 ? "it" : "them"} another first.`);
+      customRoles = customRoles.filter((entry) => entry !== role);
+      saveUsers();
+      log("AdminAuth", `Removed the admin role '${role.name}'`);
+    },
+
+    // Counts at once, for sessions already open too.
+    setUserRole(id, role) {
+      const user = loadUsers().find((entry) => entry.id === id);
+      if (!user) throw new Error("Admin user not found");
+      user.role = givenRole(role);
+      saveUsers();
+      log("AdminAuth", `'${user.username}' is ${roleOf(user).name} now`);
+      return safeUser(user);
+    },
+
+    sharedUser() {
+      return safeUser(loadUsers().find((user) => user.shared === true));
+    },
+
+    // The shared credential's password and role; the first password makes it.
+    async setShared({ password, role }) {
+      const kept = this.sharedUser();
+      if (role !== undefined) givenRole(role);
+      if (!kept) {
+        if (password === undefined) throw new Error("Set a password first");
+        let username = "remote";
+        for (let next = 2; this.getUserByUsername(username); next++) username = `remote${next}`;
+        return this.addUser({ username, password, role, shared: true });
+      }
+      if (password !== undefined) await this.updatePassword(kept.id, password);
+      if (role !== undefined && role !== kept.role) this.setUserRole(kept.id, role);
+      return this.sharedUser();
+    },
+
+    async addUser({ username, password, allowedIp = null, role = defaultRole, shared = false }) {
+      const cleanRole = role === ownerRole ? ownerRole : givenRole(role);
       const uErr = validateUsername(username);
       if (uErr) throw new Error(uErr);
 
@@ -227,6 +314,8 @@ export function createAdminAuthStore(dataDir) {
       const newUser = {
         id: crypto.randomUUID(),
         username: trimmedName,
+        role: cleanRole,
+        ...(shared ? { shared: true } : {}),
         salt,
         hash,
         allowedIp: cleanIp,
@@ -315,7 +404,8 @@ export function createAdminAuthStore(dataDir) {
         };
       }
 
-      const user = this.getUserByUsername(username);
+      // No name: the shared credential, whose visitors are only told a password.
+      const user = username.trim() ? this.getUserByUsername(username) : loadUsers().find((entry) => entry.shared === true);
 
       if (!user) {
         // Perform dummy scrypt calculation to resist timing attack

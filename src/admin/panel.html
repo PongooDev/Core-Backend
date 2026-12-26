@@ -2421,11 +2421,11 @@
         </div>
         <button type="button" id="login-close-btn" class="btn ghost" style="display:none; min-height:28px; padding:0 8px; font-size:14px; border:none;" title="Close" onclick="hideLoginScreen()">✕</button>
       </div>
-      <p class="login-desc">Sign in with an authorized administrator credential to access this management dashboard.</p>
+      <p class="login-desc" id="login-desc">Sign in with an authorized administrator credential to access this management dashboard.</p>
       <form id="admin-login-form">
         <div id="login-error-banner" class="login-error" style="display: none;"></div>
         <div class="login-form-group">
-          <label for="login-username">Admin Username</label>
+          <label for="login-username" id="login-username-label">Admin Username</label>
           <input type="text" id="login-username" class="field" autocomplete="username" required placeholder="Username" spellcheck="false" style="width:100%;">
         </div>
         <div class="login-form-group">
@@ -2596,7 +2596,10 @@
       </div>
       <div id="sidebar-resizer" class="sidebar-resizer" role="separator" aria-orientation="vertical" title="Drag to resize sidebar (double-click to reset)"></div>
     </aside>
-    <main id="view" aria-live="polite"></main>
+    <div class="main-column" style="min-width:0;">
+      <div id="role-notice" class="note" role="status" style="display:none; margin:16px 24px 0; padding:10px 14px; border:1px solid var(--line, #2a3346); border-radius:8px;"></div>
+      <main id="view" aria-live="polite"></main>
+    </div>
   </div>
   <div id="toast" role="status"></div>
 
@@ -3085,6 +3088,30 @@
     // Whether this panel is open on the backend's own PC, which is always the admin and alone manages credentials.
     let adminIsLocal = true;
     let lockoutTimer = null;
+    // A signed-in device's role (admin/roles.js: { name, areas }); null on this PC and for the owner's credential, which may do everything.
+    let adminRole = null;
+    const mayView = (area) => !adminRole || Boolean(adminRole.areas[area]);
+    const mayEdit = (area) => !adminRole || adminRole.areas[area] === "edit";
+    // Each page's area; null for the pages that are the hosting PC's alone. The backend refuses the same (roles.js).
+    const pageArea = { players: "players", codes: "codes", matchmaking: "matchmaking", news: "news", shop: "shop", battlepass: "events", events: "events", challenges: "events",
+      seasons: "events", tournaments: "tournaments", arena: "tournaments", creative: "creative", reports: "reports", logs: "logs", settings: "settings", friends: null, backup: null };
+    const pageOpen = (view) => !adminRole || pageArea[view] === undefined || (pageArea[view] !== null && mayView(pageArea[view]));
+
+    function applyRole(role) {
+      adminRole = role && role.id !== "owner" ? role : null;
+      for (const link of document.querySelectorAll("nav.nav a")) link.style.display = pageOpen(link.dataset.view) ? "" : "none";
+      const label = $("admin-username-label");
+      if (label && adminRole) label.textContent = `${currentAdmin?.shared ? "Remote admin" : currentAdmin?.username ?? ""} · ${adminRole.name}`;
+    }
+
+    // Says so on a page this role can only look at.
+    function roleNotice(view) {
+      const notice = $("role-notice");
+      const area = pageArea[view];
+      const readOnly = Boolean(adminRole && area && !mayEdit(area) && area !== "logs");
+      notice.textContent = readOnly ? `Your role, ${adminRole.name}, can look at this page but not change it.` : "";
+      notice.style.display = readOnly ? "block" : "none";
+    }
 
     function updateAdminUserBar(user) {
       const bar = $("admin-user-bar");
@@ -3119,7 +3146,16 @@
         err.style.display = "none";
       }
       const uInput = $("login-username");
-      if (uInput) setTimeout(() => uInput.focus(), 60);
+      // With a shared password set, the name is only for a credential of one's own.
+      fetch("/admin/api/auth/me").then((res) => res.json()).then((me) => {
+        if (!uInput || !me.passwordOnly) return;
+        uInput.required = false;
+        uInput.placeholder = "Leave empty if you only have a password";
+        $("login-username-label").textContent = "Username (optional)";
+        $("login-desc").textContent = "Enter the password the host gave you.";
+        $("login-password").focus();
+      }).catch(() => {});
+      if (uInput) setTimeout(() => uInput.required && uInput.focus(), 60);
     }
 
     function hideLoginScreen() {
@@ -3182,6 +3218,8 @@
         }});
         const pwWrapper = el("div", { class: "pw-wrapper", style: "width:100%;" }, pwInput, pwToggle);
         const ipInput = el("input", { class: "field", placeholder: "e.g. 192.168.1.50 (optional)", style: "width:100%; font-family:var(--mono);" });
+        const roleInput = el("select", { class: "field", style: "width:100%;" });
+        api("/admin/api/admin-roles").then(({ roles }) => roleInput.append(...roles.map((role) => el("option", { value: role.id, text: role.name, ...(role.id === "helper" ? { selected: "" } : {}) })))).catch(() => {});
         const errorBanner = el("div", { class: "login-error", style: "display:none; margin-bottom:12px;" });
 
         const cancelBtn = btn("Cancel", () => finish(null), "ghost");
@@ -3206,7 +3244,7 @@
           submitBtn.disabled = true;
           if (submitBtn.firstChild) submitBtn.firstChild.textContent = "Creating…";
           try {
-            const res = await api("/admin/api/admin-users", { username, password, allowedIp });
+            const res = await api("/admin/api/admin-users", { username, password, allowedIp, role: roleInput.value || undefined });
             toast(`Admin credential created for '${username}'`);
             finish(res.user);
           } catch (err) {
@@ -3231,6 +3269,10 @@
               el("label", { class: "muted", style: "display:block; font-size:12px; font-weight:600; margin-bottom:4px;", text: "Password" }),
               pwWrapper),
             el("div", {},
+              el("label", { class: "muted", style: "display:block; font-size:12px; font-weight:600; margin-bottom:4px;", text: "Role" }),
+              roleInput,
+              el("p", { class: "note", style: "margin-top:4px; font-size:12px;", text: "Viewer only looks. Helper changes players, bans, matches and bots. Manager changes every page a role can reach." })),
+            el("div", {},
               el("label", { class: "muted", style: "display:block; font-size:12px; font-weight:600; margin-bottom:4px;", text: "IP Restriction (Optional)" }),
               ipInput,
               el("p", { class: "note", style: "margin-top:4px; font-size:12px;", text: "Only connections from this IP will be permitted for this user. Leave empty to allow logging in from any authorized IP." }))
@@ -3242,6 +3284,44 @@
         document.body.append(backdrop);
         window.addEventListener("keydown", onKeyDown);
         requestAnimationFrame(() => { backdrop.classList.add("show"); userInput.focus(); });
+      });
+    }
+
+    // Makes a role, or edits one: each area closed, to look at, or to change.
+    function adminRoleModal(areas, role = null) {
+      return new Promise((resolve) => {
+        const close = (saved) => {
+          window.removeEventListener("keydown", onKeyDown);
+          backdrop.remove();
+          resolve(saved);
+        };
+        const onKeyDown = (e) => { if (e.key === "Escape") { e.preventDefault(); close(false); } };
+        const nameInput = el("input", { class: "field", value: role?.name ?? "", placeholder: "e.g. Shopkeeper", maxlength: "32", style: "width:100%;" });
+        const picks = areas.map((area) => ({ area, select: el("select", { class: "field" },
+          ...[["none", "Closed"], ["view", "Look"], ...(area.viewOnly ? [] : [["edit", "Change"]])].map(([value, text]) =>
+            el("option", { value, text, ...((role?.areas[area.id] ?? "none") === value ? { selected: "" } : {}) }))) }));
+        const errorBanner = el("div", { class: "login-error", style: "display:none; margin-bottom:12px;" });
+        const save = btn(role ? "Save Role" : "Make Role", async () => {
+          save.disabled = true;
+          try {
+            await api(`/admin/api/admin-roles${role ? `/${role.id}` : ""}`, { name: nameInput.value, areas: Object.fromEntries(picks.map(({ area, select }) => [area.id, select.value])) });
+            toast(`Saved the role ${nameInput.value.trim()}`);
+            close(true);
+          } catch (err) {
+            errorBanner.textContent = err.message || "The role wasn't saved";
+            errorBanner.style.display = "block";
+            save.disabled = false;
+          }
+        }, "primary");
+        const dialog = el("div", { class: "modal-dialog", style: "max-width:560px; max-height:88vh; overflow:auto;", onclick: (e) => e.stopPropagation() },
+          el("h2", { text: role ? `Edit ${role.name}` : "Make a Role" }), errorBanner, nameInput,
+          el("div", { style: "display:grid; grid-template-columns:1fr auto; gap:8px 14px; align-items:center; margin-top:14px;" },
+            ...picks.flatMap(({ area, select }) => [el("div", {}, el("div", { style: "font-weight:600;", text: area.name }), el("div", { class: "note", style: "margin:0; font-size:12px;", text: area.detail })), select])),
+          el("div", { class: "actions", style: "margin-top:20px;" }, btn("Cancel", () => close(false), "ghost"), save));
+        const backdrop = el("div", { class: "modal-backdrop", onclick: (e) => { if (e.target === backdrop) close(false); } }, dialog);
+        document.body.append(backdrop);
+        window.addEventListener("keydown", onKeyDown);
+        requestAnimationFrame(() => { backdrop.classList.add("show"); nameInput.focus(); });
       });
     }
 
@@ -3970,7 +4050,7 @@
       const [mm, settings, network] = await Promise.all([
         api("/admin/api/matchmaking/overview").catch(() => null),
         api("/admin/api/settings").catch(() => null),
-        api("/admin/api/network").catch(() => null)
+        adminRole ? null : api("/admin/api/network").catch(() => null)
       ]);
       return { mm, settings, network };
     }
@@ -4014,7 +4094,8 @@
       };
       const cards = [];
 
-      if (mm) {
+      // A role sees the cards it can change; logins, cheats and remote access are the hosting PC's.
+      if (mm && mayEdit("matchmaking")) {
         const bots = mm.bots ?? {};
         const forced = bots.forcePlayerAIs === true;
         const count = Number.isInteger(bots.count) ? bots.count : 0;
@@ -4070,7 +4151,7 @@
           jump("What friends enter", "Addresses and ports to forward")));
       }
 
-      if (settings) {
+      if (settings && !adminRole) {
         cards.push(card("ess-logins", "Logins",
           settings.requirePassword ? chip("Passwords required", "good") : chip("No passwords", "warn"),
           switchRow("ess-logins-password", "Require passwords", settings.requirePassword === true, (on, input) =>
@@ -4105,7 +4186,7 @@
         settings ? desc(allowed ? `${allowed.length} of ${(settings.knownBuilds ?? []).length} builds may log in.` : "Every build may log in.") : null,
         el("div", { class: "actions", style: "gap:14px; margin-top:auto;" },
           jump("Live servers and game sessions", "Live servers"),
-          settings ? jump("Allowed builds", "Allowed builds") : null)));
+          settings && !adminRole ? jump("Allowed builds", "Allowed builds") : null)));
 
       const findButton = el("button", { type: "button", class: "btn ghost small", onclick: () => openFind(), "aria-keyshortcuts": "Control+K /" },
         el("span", { text: "Search all settings" }), el("kbd", { text: "Ctrl K" }));
@@ -4626,7 +4707,8 @@
       // A view that redraws itself in place for the sidebar's season (matchmaking's LTM dates) sets this; others don't.
       state.onActiveSeason = null;
       const resolvedView = view === "sessions" ? "matchmaking" : view;
-      const next = ["dashboard", "players", "codes", "matchmaking", "friends", "news", "shop", "battlepass", "events", "challenges", "seasons", "tournaments", "arena", "creative", "reports", "logs", "backup", "settings"].includes(resolvedView) ? resolvedView : "dashboard";
+      const next = ["dashboard", "players", "codes", "matchmaking", "friends", "news", "shop", "battlepass", "events", "challenges", "seasons", "tournaments", "arena", "creative", "reports", "logs", "backup", "settings"].includes(resolvedView) && pageOpen(resolvedView) ? resolvedView : "dashboard";
+      roleNotice(next);
       if (next !== state.view || !$("view").childElementCount) $("view").replaceChildren(el("div", { class: "empty", text: "Loading…" }));
       state.view = next;
       for (const link of document.querySelectorAll("nav.nav a")) link.setAttribute("aria-current", link.dataset.view === state.view ? "page" : "false");
@@ -4709,7 +4791,7 @@
     async function showDashboard() {
       const seq = pinsSeq;
       // Loaded together so the page appears once, the Essentials included, without moving.
-      const [overview, unknownList, essentials] = await Promise.all([act(api("/admin/api/overview")), act(api("/admin/api/unknown")), loadEssentials()]);
+      const [overview, unknownList, essentials] = await Promise.all([act(api("/admin/api/overview")), mayView("logs") ? act(api("/admin/api/unknown")) : [], loadEssentials()]);
       const unknown = unknownList ?? [];
       if (!overview || state.view !== "dashboard") return;
       takePins(overview, seq, false);
@@ -4739,7 +4821,7 @@
           el("span", { class: "note", text: "Requests Core had no route for, newest first (data/logs/unknown)." })),
           table([["When", (u) => ago(u.time)], ["Kind", (u) => u.kind ?? "route"], ["Method", (u) => u.method], ["Path", (u) => el("span", { class: "mono", text: u.path })], ["Build", (u) => u.build]],
             unknown.slice(0, 12), "Every request so far had an answer.")),
-        el("p", { class: "note", text: `Data folder: ${overview.dataDir} · Node ${overview.node} · started ${ago(overview.startedAt)}` }));
+        el("p", { class: "note", text: adminRole ? `Started ${ago(overview.startedAt)}` : `Data folder: ${overview.dataDir} · Node ${overview.node} · started ${ago(overview.startedAt)}` }));
     }
 
     /* ---------- players ---------- */
@@ -12907,6 +12989,8 @@ Each starts active; quests the account already has are left as they are.`, {
         api("/admin/api/admin-users").catch(() => ({ users: [] }))
       ]);
       const adminUsers = adminUsersData?.users || [];
+      const adminRoles = adminUsersData?.roles || [];
+      const roleNameOf = (id) => (id === "owner" ? "Owner" : adminRoles.find((role) => role.id === id)?.name ?? (adminRole?.name ?? "Viewer"));
       if (!settings || !showing("settings")) return;
 
       const save = async (changes, msg) => {
@@ -12955,12 +13039,18 @@ Each starts active; quests the account already has are left as they are.`, {
           el("p", { class: "note", text: "This PC always has the admin panel without signing in. Switch this on to let other devices sign in with an admin credential; a credential bound to an IP address works only from that device, and one without works from any device that can reach this backend. Credentials are managed on this PC." }),
 
           adminUsers.length ? table([
-            ["Username", (u) => el("span", { class: "mono", style: "font-weight:600;", text: u.username })],
+            ["Username", (u) => el("span", { class: "mono", style: "font-weight:600;", text: u.username, title: u.shared ? "Core Launcher's Remote admin panel: signs in with the password alone" : "" })],
+            ["Role", (u) => (adminIsLocal ? el("select", { class: "field", title: u.role === "owner" ? "Made before roles: everything this PC has. Pick a role to limit it; it can't be made Owner again." : "What this credential may see and change",
+              onchange: async (e) => {
+                await act(api(`/admin/api/admin-users/${u.id}/role`, { role: e.target.value }), `${u.username} is ${roleNameOf(e.target.value)} now`);
+                showSettings();
+              } }, ...(u.role === "owner" ? [el("option", { value: "owner", text: "Owner" })] : []),
+            ...adminRoles.map((role) => el("option", { value: role.id, text: role.name, ...(role.id === u.role ? { selected: "" } : {}) }))) : el("span", { class: "chip", text: roleNameOf(u.role) }))],
             ["IP Restriction", (u) => u.allowedIp ? el("span", { class: "chip sky", text: u.allowedIp }) : el("span", { class: "chip", text: "Any IP" })],
             ["Created", (u) => ago(u.created)],
             ["Last Login", (u) => u.lastLogin ? `${ago(u.lastLogin)} (${u.lastIp || "—"})` : el("span", { class: "muted", text: "Never" })],
             ["Actions", (u) => el("div", { class: "actions", style: "gap:6px;" },
-              adminIsLocal || currentAdmin?.id === u.id ? btn("Change Password", async () => {
+              adminIsLocal || (currentAdmin?.id === u.id && !u.shared) ? btn("Change Password", async () => {
                 const changed = await changeAdminPasswordModal(u);
                 if (changed) showSettings();
               }, "ghost") : null,
@@ -12985,7 +13075,19 @@ Each starts active; quests the account already has are left as they are.`, {
             btn("+ Add Admin Credential", async () => {
               const created = await addAdminCredentialModal();
               if (created) showSettings();
-            }, "primary")) : null
+            }, "primary"),
+            btn("+ Make a Role", async () => {
+              if (await adminRoleModal(adminUsersData.areas)) showSettings();
+            })) : null,
+          adminIsLocal ? el("p", { class: "note", style: "margin-top:12px;", text: "No role reaches backups or files, remote access, hosting IPs, cheats, or players' passwords and emails, and none can start a server: those stay on this PC." }) : null,
+          adminIsLocal && adminRoles.some((role) => !role.builtIn) ? table([
+            ["Your Roles", (role) => el("span", { style: "font-weight:600;", text: role.name })],
+            ["Can Change", (role) => adminUsersData.areas.filter(({ id }) => role.areas[id] === "edit").map(({ name }) => name).join(", ") || "Nothing"],
+            ["Used By", (role) => String(role.users)],
+            ["Actions", (role) => el("div", { class: "actions", style: "gap:6px;" },
+              btn("Edit", async () => { if (await adminRoleModal(adminUsersData.areas, role)) showSettings(); }, "ghost"),
+              btn("✕ Remove", async () => { await act(api(`/admin/api/admin-roles/${role.id}`, undefined, "DELETE"), `Removed ${role.name}`); showSettings(); }, "danger"))]
+          ], adminRoles.filter((role) => !role.builtIn)) : null
         );
       const panelPassword = el("section", { class: "panel" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
@@ -13382,14 +13484,16 @@ Each starts active; quests the account already has are left as they are.`, {
         ["general", "General & Access"],
         ["auth", "Authentication & Portal"],
         ["gameplay", "Gameplay, STW & Cosmetics"]
-      ];
-      if (!settingsTabs.some(([k]) => k === state.settingsSub)) state.settingsSub = "general";
+      ].filter(([key]) => !adminRole || key === "gameplay");
+      if (!settingsTabs.some(([k]) => k === state.settingsSub)) state.settingsSub = settingsTabs[0][0];
 
       const [settingsSubtabs, settingsContent] = subtabSections(settingsTabs, state.settingsSub, (key) => key === "general"
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio, panelPartyRoyale, panelCreativeVideos, panelVoice], (key) => { state.settingsSub = key; });
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
+            // The videos folder and the voice server are the hosting PC's.
+            ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
 
       viewOf("settings").replaceChildren(
         el("div", { class: "view-head" },
@@ -13409,7 +13513,7 @@ Each starts active; quests the account already has are left as they are.`, {
         const o = await api("/admin/api/overview");
         takePins(o, seq);
         $("pulse").className = "pulse";
-        loadProfileRequests().catch(() => {});
+        if (!adminRole) loadProfileRequests().catch(() => {});
         $("server-line").replaceChildren(`${location.host} · ${o.online.length} online · ${o.sessions.length} sessions · up `, uptime(o.uptimeSeconds));
       } catch {
         $("pulse").className = "pulse down";
@@ -13426,7 +13530,7 @@ Each starts active; quests the account already has are left as they are.`, {
         const errorBanner = $("login-error-banner");
         const submitBtn = $("login-submit-btn");
 
-        if (!username || !password) return;
+        if ((!username && $("login-username").required) || !password) return;
 
         errorBanner.style.display = "none";
         submitBtn.disabled = true;
@@ -13453,8 +13557,9 @@ Each starts active; quests the account already has are left as they are.`, {
 
           currentAdmin = data.user;
           updateAdminUserBar(data.user);
+          applyRole((await fetch("/admin/api/auth/me").then((answer) => answer.json())).role);
           hideLoginScreen();
-          toast(`Signed in as ${data.user.username}`);
+          toast(data.user.shared ? "Signed in" : `Signed in as ${data.user.username}`);
           route();
           heartbeat();
         } catch (err) {
@@ -13514,6 +13619,7 @@ Each starts active; quests the account already has are left as they are.`, {
         if (data.authenticated) {
           currentAdmin = data.user;
           updateAdminUserBar(data.user);
+          applyRole(data.role);
           hideLoginScreen();
           route();
           heartbeat();

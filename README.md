@@ -257,6 +257,25 @@ docker compose pull && docker compose up -d
 
 `docker compose up -d --build` builds the image from this checkout instead of pulling it.
 
+#### Remote admin panel
+
+In Core Launcher: Settings, Backend, **Remote admin panel**: set a password and turn it on (remote access has to be on as well). Whoever
+has the password opens `http://<host>:5595/admin` and enters it, without a username; a PlayStation's browser gets a simpler page. In the
+panel's Settings you can also make credentials of their own, each with a role:
+
+| Role | |
+| --- | --- |
+| Viewer | Looks at every page a role can reach, the logs, matches and Creative islands included. |
+| Helper | Also changes players, bans, matches, matchmaking and bots. |
+| Manager | Changes every page a role can reach. |
+| Your own | Each area closed, to look at, or to change. |
+
+No role reaches backups or any file, remote access, hosting IPs, registration, cheats, players' passwords or emails, or the credentials
+themselves, and none can start a server. Logs are shown without addresses, folders, ids and tokens. What a role changes is in the log.
+A credential made before roles, or by `CORE_ADMIN_USERNAME`, stays the owner's until you give it a role.
+
+The panel is plain http: over the internet, put it behind an https reverse proxy or a VPN such as Tailscale.
+
 #### Remote admin with Docker
 
 The admin panel answers other PCs only once remote admin is on and an admin credential exists; both are normally set

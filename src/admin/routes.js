@@ -14,7 +14,7 @@ import { athenaCosmetics, getAthenaQuest } from "../gamedata/athena.js";
 import { dataBuilds, readGameData } from "../gamedata/read.js";
 import { log, recentLogs } from "../log.js";
 import { sessionSummary } from "../matchmaking/sessions.js";
-import { defaultHostingIps, hostingIp, httpsProxied, invalidIpRanges, maxHostingIps, maxIpRanges } from "../network.js";
+import { defaultHostingIps, hostingIp, httpsProxied, invalidIpRanges, lanAddresses, maxHostingIps, maxIpRanges } from "../network.js";
 import { sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
 import { coreCommit, coreVersion } from "../version.js";
 import { customServerProblem, maxCustomServers } from "../matchmaking/custom-servers.js";
@@ -44,6 +44,7 @@ import { notifyProfiles } from "../services/mcp/profile.js";
 import { catalogEntry, categories, currencies, describeCosmetics, describeItem, isSingleItem, isWorldType, knownTemplate, prepareTemplateIndex,
   searchCatalog, stormShields, templateIndexReady } from "./describe.js";
 import { createAdminGate } from "./local.js";
+import { areas, defaultRole, hideInLog, ownerRole } from "./roles.js";
 import { clearSessionCookie, extractAdminToken } from "./auth.js";
 import { createRateLimiter, getClientIp } from "../services/portal/ratelimit.js";
 import {
@@ -106,6 +107,7 @@ import { createPinStore, localOwner, maxPins, pinValue } from "./pins.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const panel = path.join(here, "panel.html");
+const consolePanel = path.join(here, "console.html");
 const root = path.join(here, "..", "..");
 const startedAt = new Date().toISOString();
 const profileIds = ["profile0", "metadata", "theater0", "outpost0", "collection_book_people0", "collection_book_schematics0"];
@@ -498,7 +500,12 @@ export function adminRoutes(context) {
     return { content: cachedPanel, etag: cachedEtag };
   };
 
+  // A console's browser is too old for the panel's script, and is used with a controller: it gets a small page of its own.
+  router.get("/admin/console", (req, res) => {
+    res.set({ "Cache-Control": "no-cache", "X-Frame-Options": "DENY" }).type("html").send(fs.readFileSync(consolePanel));
+  });
   router.get("/admin", (req, res) => {
+    if (/PlayStation/i.test(req.get("user-agent") ?? "") && req.query.full === undefined) return res.redirect(302, "/admin/console");
     const { content, etag } = getPanelHtml();
     res.setHeader("Cache-Control", "no-cache");
     res.setHeader("ETag", etag);
@@ -530,14 +537,18 @@ export function adminRoutes(context) {
       remoteAdmin: remoteAdminOn(),
       isLoopback: local,
       user: signedIn ? req.adminUser : (local ? { username: "Local", isLocal: true } : null),
+      // What a signed-in device may do (roles.js); null for this PC, which may do everything.
+      role: !local && signedIn ? adminAuth.roleOf(adminAuth.getUserById(req.adminSession.userId)) : null,
+      // A visitor may sign in with a password alone.
+      passwordOnly: Boolean(adminAuth?.sharedUser()),
       // A cookie came but its session is gone (signed out elsewhere, password changed, or a backend restart).
       sessionExpired: !local && !signedIn && Boolean(extractAdminToken(req))
     });
   });
 
   router.post("/admin/api/auth/login", loginLimiter, async (req, res) => {
-    const { username, password } = req.body ?? {};
-    if (typeof username !== "string" || typeof password !== "string" || !username || !password) {
+    const { username = "", password } = req.body ?? {};
+    if (typeof username !== "string" || typeof password !== "string" || !password || (!username.trim() && !adminAuth?.sharedUser())) {
       return sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", "Username and password are required");
     }
     if (!adminAuth) {
@@ -567,12 +578,12 @@ export function adminRoutes(context) {
     res.json({ success: true, token: session.token, user: result.user });
   });
 
-  // Signs this session's credential out everywhere. Only a valid session can do that: who to sign out is never taken
+  // Signs this session's credential out everywhere; the shared one, which several visitors use, only here. Only a valid session can do that: who to sign out is never taken
   // from the body, or anyone who reaches the sign-in page could end every admin's sessions.
   router.post("/admin/api/auth/logout", (req, res) => {
     const token = extractAdminToken(req);
     if (adminAuth && token) {
-      if (req.adminSession?.userId) adminAuth.revokeUserSessions(req.adminSession.userId);
+      if (req.adminSession?.userId && !req.adminUser?.shared) adminAuth.revokeUserSessions(req.adminSession.userId);
       adminAuth.revokeSession(token);
     }
     res.setHeader("Set-Cookie", clearSessionCookie());
@@ -580,17 +591,60 @@ export function adminRoutes(context) {
   });
 
   // Admin credentials: listed to any admin, changed only on this PC (a signed-in device may change its own password).
+  // A role sees only its own.
   router.get("/admin/api/admin-users", (req, res) => {
-    res.json({ users: adminAuth ? adminAuth.listUsers() : [] });
+    const all = req.adminLocal || req.adminRole?.id === ownerRole;
+    res.json({ users: (adminAuth?.listUsers() ?? []).filter((user) => all || user.id === req.adminSession?.userId), roles: all ? adminAuth?.listRoles() ?? [] : [], areas });
   });
+
+  // This PC's change to the credentials or roles, and what went wrong.
+  const onThisPc = (work) => async (req, res) => {
+    if (localOnly(req, res)) return;
+    if (!adminAuth) return sendError(res, 500, "errors.com.epicgames.common.server_error", "Admin auth not configured");
+    try {
+      res.json(await work(req));
+    } catch (error) {
+      return sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", error.message);
+    }
+  };
+  const roleList = () => ({ roles: adminAuth.listRoles(), areas });
+  router.post("/admin/api/admin-users/:id/role", onThisPc((req) => ({ user: adminAuth.setUserRole(req.params.id, req.body?.role) })));
+  router.get("/admin/api/admin-roles", onThisPc(roleList));
+  router.post("/admin/api/admin-roles", onThisPc((req) => ({ role: adminAuth.saveRole({ name: req.body?.name, areas: req.body?.areas }), ...roleList() })));
+  router.post("/admin/api/admin-roles/:id", onThisPc((req) => ({ role: adminAuth.saveRole({ id: req.params.id, name: req.body?.name, areas: req.body?.areas }), ...roleList() })));
+  router.delete("/admin/api/admin-roles/:id", onThisPc((req) => {
+    adminAuth.deleteRole(req.params.id);
+    return roleList();
+  }));
+
+  // Core Launcher's Remote admin panel: on or off, and the one password (with its role) a host gives out.
+  const remoteAdminState = (req) => {
+    const shared = adminAuth.sharedUser();
+    const net = network?.settings?.() ?? {};
+    return {
+      on: remoteAdminOn(), hasPassword: Boolean(shared), role: shared?.role ?? defaultRole, ...roleList(),
+      // Off, the backend drops every other device before the panel's own gate (network.js).
+      remoteAccess: net.remoteAccess === true, publicAddress: net.publicAddress ?? "", lanAddresses: lanAddresses(), port: req.socket.localPort, path: "/admin"
+    };
+  };
+  router.get("/admin/api/remote-admin", onThisPc(remoteAdminState));
+  router.post("/admin/api/remote-admin", onThisPc(async (req) => {
+    const { on, password, role } = req.body ?? {};
+    if (on !== undefined && typeof on !== "boolean") throw new Error("on must be true or false");
+    if (password !== undefined || role !== undefined) await adminAuth.setShared({ password, role });
+    if (on === true && !adminAuth.hasUsers()) throw new Error("Set a password first");
+    if (on !== undefined) settings.update({ remoteAdmin: on });
+    return remoteAdminState(req);
+  }));
 
   router.post("/admin/api/admin-users", async (req, res) => {
     if (localOnly(req, res)) return;
     if (!adminAuth) return sendError(res, 500, "errors.com.epicgames.common.server_error", "Admin auth not configured");
     try {
-      const { username, password, allowedIp } = req.body ?? {};
+      const { username, password, allowedIp, role } = req.body ?? {};
       if (allowedIp !== undefined && allowedIp !== null && typeof allowedIp !== "string") throw new Error("Invalid IP address format");
-      const user = await adminAuth.addUser({ username, password, allowedIp });
+      if (role === ownerRole) throw new Error("Pick one of the roles");
+      const user = await adminAuth.addUser({ username, password, allowedIp, role });
       // A credential alone doesn't open the admin to other devices: remoteAdmin stays as the owner set it.
       res.status(201).json({ success: true, user });
     } catch (error) {
@@ -601,6 +655,9 @@ export function adminRoutes(context) {
   router.post("/admin/api/admin-users/:id/password", async (req, res) => {
     if (!req.adminLocal && req.adminSession?.userId !== req.params.id) {
       return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "Another credential's password is changed on the backend's own PC");
+    }
+    if (!req.adminLocal && req.adminUser?.shared) {
+      return sendError(res, 403, "errors.com.epicgames.common.missing_permission", "This password is shared: only the PC that hosts Core can change it");
     }
     if (!adminAuth) return sendError(res, 500, "errors.com.epicgames.common.server_error", "Admin auth not configured");
     try {
@@ -3769,7 +3826,10 @@ export function adminRoutes(context) {
   });
 
   router.get("/admin/api/logs", (req, res) => {
-    res.json(recentLogs(Number(req.query.after) || 0, Math.min(Number(req.query.limit) || 500, 2000)));
+    const lines = recentLogs(Number(req.query.after) || 0, Math.min(Number(req.query.limit) || 500, 2000));
+    // Another device reads them without addresses, folders, ids and tokens (the owner's credential reads them whole).
+    const hide = req.adminRole && req.adminRole.id !== ownerRole;
+    res.json(hide ? lines.map((line) => ({ ...line, message: hideInLog(line.message) })) : lines);
   });
 
   // The newest requests Core had no answer for (logs/unknown/<build>.jsonl). Each file is appended to, up to 20 MB
@@ -3792,7 +3852,9 @@ export function adminRoutes(context) {
       entries.push(...newest.reverse());
     }
     entries.sort((a, b) => String(b.time).localeCompare(String(a.time)));
-    res.json(entries.slice(0, shownUnknown).map(({ time, build, kind, method, host, path: urlPath, url }) => ({ time, build, kind, method, host, path: urlPath, url })));
+    const hide = req.adminRole && req.adminRole.id !== ownerRole ? hideInLog : (text) => text;
+    res.json(entries.slice(0, shownUnknown).map(({ time, build, kind, method, host, path: urlPath, url }) => ({ time, build, kind, method,
+      host: host && hide(host), path: urlPath && hide(urlPath), url: url && hide(url) })));
   });
 
   return router;
