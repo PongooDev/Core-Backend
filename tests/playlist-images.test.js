@@ -477,7 +477,7 @@ const noEpicTile = ["Playlist_SkySupply", "Playlist_SkySupply_Duos", "Playlist_S
   "Playlist_ShowdownAlt_Trios",
   // One Shot's Duos: from 10.00 on only (tileOfLaterPage).
   "Playlist_Low_Duos",
-  // 14.50's Lachlan's Pickaxe Frenzy was a cup: no lobby tile of Epic's recorded.
+  // 14.50's Lachlan's Pickaxe Frenzy was a cup: its tile is tournamentinformation's.
   "Playlist_Nickel_Trios"];
 test("Season 9 (9.00 to 9.41) shows Epic's launch Solo and Trios tiles; Duos and Squads keep BR_LobbyTileArt; 8.51 and 10.00 as before (#478)", () => {
   for (const build of ["6337466", "6922310", "7609292"]) {
@@ -666,10 +666,9 @@ const withoutPicture = {
   "Sky Supply and Impact, which never ran": ["SkySupply", "SkySupply_Duos", "SkySupply_Squads", "Impact_Solo", "Impact_Duos", "Impact_Squads"],
   "6.10's default modes with glider redeploy": ["GRD_Solo", "GRD_Duos", "GRD_Squads"],
   "7.30's Party at Pleasant Park and 8.51's Unvaulting": ["Music_Highest"],
-  "14.50's Lachlan's Pickaxe Frenzy, a cup": ["Nickel_Trios"],
   "tournaments and Arena, whose tile is tournamentinformation's": ["Showdown_Solo", "Showdown_Duos", "Showdown_Squads", "ShowdownAlt_Solo", "ShowdownAlt_Duos",
     "ShowdownAlt_Trios", "ShowdownAlt_Squads", "ShowdownTournament_Solo", "ShowdownTournament_Duos", "ShowdownTournament_Trios", "ShowdownTournament_Squads",
-    "ShowdownTournament_CobaltHT_Trios", "ShowdownTournament_CobaltHT_Duos", "Deimos_SoloShow", "Deimos_DuoShow", "Deimos_SquadShow", "Deimos_Solo_WinterShow", "Deimos_Duo_WinterShow", "Deimos_Squad_WinterShow"],
+    "ShowdownTournament_CobaltHT_Trios", "ShowdownTournament_CobaltHT_Duos", "Nickel_Trios", "Deimos_SoloShow", "Deimos_DuoShow", "Deimos_SquadShow", "Deimos_Solo_WinterShow", "Deimos_Duo_WinterShow", "Deimos_Squad_WinterShow"],
   "Creative islands no page has a tile for: Echo Point, Vertigo, Retribution, Mansion of Power, Search and Destroy": ["Creative_EpicPanda", "Creative_Splf",
     "Creative_Hyena_Z", "Creative_Hyena_M", "Creative_SourDropper_1_BF", "Creative_SourDropper_2_BF"],
   "10.40's Creative playlists without an island of their own": ["Creative_FFA_v1", "Creative_LTM_v1", "Creative_TDM_v1", "Creative_TDM_v2", "Creative_LTM_16_2v14",

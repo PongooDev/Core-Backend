@@ -924,8 +924,8 @@ const build1430 = 14456520;
 // takes the rest for the AI's); the teams below are the players'.
 const build1440 = 14550713;
 // 14.50 (CL-14643651, Update v14.50, 3 November 2020): 14.40's playlists with the same ids and sizes. Fortnitemares ended with it: Midas' Revenge's playlists
-// are still in the paks, but Epic didn't run them on it (endedFrom). New: Lachlan's Pickaxe Frenzy (Playlist_Nickel_Trios,
-// GameFeatures/LTM/Nickel), and, not served as no one has checked Core's server for it, Score Royale's Playlist_Score_Squads, _Solo and _Duos (100 to 102, GameFeatures/LTM/Score).
+// are still in the paks, but Epic didn't run them on it (endedFrom). New: Lachlan's Pickaxe Frenzy, a cup's
+// (Playlist_Nickel_Trios, GameFeatures/LTM/Nickel), and Score Royale (GameFeatures/LTM/Score, 100 players), whose Squads has PlaylistId 100, not 5.30's 103.
 const build1450 = 14643651;
 // Epic's news of 21 October 2020: from then until 3 November. 🟡 The hours are Core's.
 const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21T14:00:00Z", end: "2020-11-04" }];
@@ -2284,6 +2284,11 @@ export const ltms = [
     teams: "16 Teams × 3", description: "The Marvel Knockout Super Series' playlist, for full trios (Playlist_ShowdownTournament_CobaltHT_Trios, 14.30's)." },
   { id: "tournamentS14KnockoutDuos", name: "Tournament (Marvel Knockout, Duos)", playlistId: 1778, playlistName: "Playlist_ShowdownTournament_CobaltHT_Duos", eventFlag: null, builds: [build1440, build1450], seasons: [14], tournament: true,
     teams: "16 Teams × 2", description: "The Marvel Knockout Super Series' playlist, for full duos (Playlist_ShowdownTournament_CobaltHT_Duos, 14.40's)." },
+  // Lachlan's Pickaxe Frenzy, the cup of 8 November 2020 (GameFeatures/LTM/Nickel): bIsTournament, full parties and the tournaments' loading screen, so
+  // it needs an event of the Compete tab, not a place in the mode list. 🟡 That a tournament's playlist is off there without one was read in 6.10
+  // (tournaments/showdown.js), not in 14.50.
+  { id: "tournamentS14PickaxeFrenzy", name: "Tournament (Lachlan's Pickaxe Frenzy, Trios)", playlistId: 1086, playlistName: "Playlist_Nickel_Trios", eventFlag: null, builds: [build1450, build1450], seasons: [14], tournament: true,
+    teams: "33 Teams × 3", description: "Pickaxes instead of guns: hits siphon health and dancing heals; for full trios (Playlist_Nickel_Trios, 14.50's)." },
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
   // Your rules.": MinPlayers 1, MaxPlayers 16, MaxSocialPartySize 4, bAllowJoinInProgress, bEnableCreativeMode,
@@ -2511,10 +2516,16 @@ export const ltms = [
   { id: "takeover8", name: "Takeover (8 v 8)", playlistId: 892, playlistName: "Playlist_Hydrogen8v8", sharesId: true, eventFlag: null, builds: [build1430, build1450], seasons: [14],
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 8, maxSquadSize: 4 },
     teams: "2 Teams × 8", description: "Two teams capture and hold reactors while the storm moves, respawning (Playlist_Hydrogen8v8, 14.30's)." },
-  // Epic ran it as the cup of 8 November 2020 alone (its asset has bIsTournament), never in the mode list: a host's switch.
-  { id: "pickaxeFrenzy", name: "Lachlan's Pickaxe Frenzy (Trios)", playlistId: 1086, playlistName: "Playlist_Nickel_Trios", eventFlag: null, builds: [build1450, build1450], seasons: [14],
-    playlistTeams: { maxTeamCount: 33, maxTeamSize: 3, maxSquadSize: 3 },
-    teams: "33 Teams × 3", description: "Pickaxes instead of guns: hits siphon health and dancing heals (Playlist_Nickel_Trios, 14.50's)." },
+  // 14.50's Score Royale. No day of it on 14.50 was found: a host's switch.
+  { id: "scoreRoyaleSoloSeason14", name: "Score Royale (Solo, Season 14)", playlistId: 101, playlistName: "Playlist_Score_Solo", eventFlag: null, builds: [build1450, build1450], seasons: [14],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 1, maxSquadSize: 1 },
+    teams: "100 Teams × 1", description: "Points for coins, loot containers, foraged items and eliminations, respawning until storm phase 5; the first to 2,000 wins (Playlist_Score_Solo, 14.50's)." },
+  { id: "scoreRoyaleDuosSeason14", name: "Score Royale (Duos, Season 14)", playlistId: 102, playlistName: "Playlist_Score_Duos", eventFlag: null, builds: [build1450, build1450], seasons: [14],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 2, maxSquadSize: 2 },
+    teams: "100 Teams × 2", description: "Points for coins, loot containers, foraged items and eliminations, respawning until storm phase 5; the first team to 3,000 wins (Playlist_Score_Duos, 14.50's)." },
+  { id: "scoreRoyaleSquadsSeason14", name: "Score Royale (Squads, Season 14)", playlistId: 100, playlistName: "Playlist_Score_Squads", eventFlag: null, builds: [build1450, build1450], seasons: [14],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 },
+    teams: "100 Teams × 4", description: "Points for coins, loot containers, foraged items and eliminations, respawning until storm phase 5; the first team to 4,500 wins (Playlist_Score_Squads, 14.50's)." },
 ];
 // A build range's bounds are changelists or versions ("4.2", "4.4.x"): a version holds only once Core knows the build's.
 const versionParts = (version) => String(version).split(".").map((part) => (part === "x" ? Infinity : Number(part)));

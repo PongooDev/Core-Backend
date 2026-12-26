@@ -27,6 +27,7 @@ import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { season14EventItems } from "../src/store/eventstore.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
+import { tournamentPlaylists } from "../src/tournaments/store.js";
 
 // Fortnite 14.50 (CL-14643651, Update v14.50, 3 November 2020), Chapter 2 Season 4 after Fortnitemares.
 const v1450 = "14643651";
@@ -54,10 +55,18 @@ test("14.50 is a build of Chapter 2 Season 4", () => {
 
 test("Fortnitemares is over on 14.50: 14.40's modes without Midas' Revenge, and none of its flags on any day", () => {
   const on = (build) => ltms.filter(({ id }) => hasLtm(id, build)).map(({ id }) => id);
-  assert.deepEqual(on(v1450), [...on(v1440).filter((id) => !id.startsWith("midasRevenge")), "pickaxeFrenzy"]);
-  const frenzy = ltms.find(({ id }) => id === "pickaxeFrenzy");
-  assert.deepEqual([frenzy.playlistId, frenzy.playlistName, frenzy.playlistTeams.maxTeamCount, frenzy.playlistTeams.maxTeamSize], [1086, "Playlist_Nickel_Trios", 33, 3]);
-  assert.deepEqual([ltmOn("pickaxeFrenzy", v1450, {}), ltmOn("pickaxeFrenzy", v1450, { matchmakingModes: { pickaxeFrenzy: true } })], [false, true], "a host's switch");
+  const added = ["tournamentS14PickaxeFrenzy", "scoreRoyaleSoloSeason14", "scoreRoyaleDuosSeason14", "scoreRoyaleSquadsSeason14"];
+  assert.deepEqual(on(v1450).filter((id) => !added.includes(id)), on(v1440).filter((id) => !id.startsWith("midasRevenge")));
+  for (const [size, playlistId, teamSize] of [["Solo", 101, 1], ["Duos", 102, 2], ["Squads", 100, 4]]) {
+    const id = `scoreRoyale${size}Season14`;
+    const own = ltms.find((ltm) => ltm.id === id);
+    assert.deepEqual([own.playlistName, own.playlistId, own.playlistTeams.maxTeamSize], [`Playlist_Score_${size}`, playlistId, teamSize], id);
+    assert.deepEqual([ltmOn(id, v1450, {}), ltmOn(id, v1450, { matchmakingModes: { [id]: true } })], [false, true], "a host's switch");
+  }
+  // Lachlan's Pickaxe Frenzy is a cup's playlist: never a lobby mode, a host's tournament can have it.
+  const frenzy = tournamentPlaylists.find(({ id }) => id === "tournamentS14PickaxeFrenzy");
+  assert.deepEqual([frenzy.playlistId, frenzy.builds.map(String), frenzy.inGame], [1086, [v1450, v1450], true]);
+  assert.equal(ltmOn("tournamentS14PickaxeFrenzy", v1450, { allGameModes: true }), false);
   // The settings store saves each default as a switch.
   const saved = { matchmakingModes: { midasRevengeSolo: true, midasRevengeDuos: true, midasRevengeSquads: true } };
   for (const id of Object.keys(saved.matchmakingModes)) {

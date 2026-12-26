@@ -146,8 +146,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "rallyRoyaleSolo", "rallyRoyaleDuos", "rallyRoyaleSquads", "rallyRoyaleSolo24", "rallyRoyaleDuos24", "rallyRoyaleSquads24", "takeover12", "takeover8",
   // 14.40's (CL-14550713) Fortnitemares.
   "midasRevengeSolo", "midasRevengeDuos", "midasRevengeSquads",
-  // 14.50's (CL-14643651) Lachlan's Pickaxe Frenzy.
-  "pickaxeFrenzy",
+  // 14.50's (CL-14643651) Score Royale.
+  "scoreRoyaleSoloSeason14", "scoreRoyaleDuosSeason14", "scoreRoyaleSquadsSeason14",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
