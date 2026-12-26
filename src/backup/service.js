@@ -240,7 +240,9 @@ export function createBackupService(dataDir, { now = () => new Date(), timers = 
 // backups/core-prerestore-*.tar.gz first; then the state files and folders are swapped for the staged ones (a state path
 // the archive lacks is removed: a restore is the archive's state, not a merge), tokens.json is dropped (the old sign-ins
 // are for accounts that may not exist), and tls/ is replaced only when the archive carried it. A failure puts the old
-// state back. Returns the pending meta that was applied, or null.
+// state back. A start cut short in between is finished by the next one: until every old path is moved to .restore-old they are put
+// back and the restore begins again; from then on (the staging folder's "placing" file) what is in place is the archive's, and only
+// the rest follows. Returns the pending meta that was applied, or null.
 export async function applyPendingRestore(dataDir, { now = () => new Date(), write = log } = {}) {
   const staging = path.join(dataDir, pendingFolder);
   const metaFile = path.join(staging, "meta.json");
@@ -248,38 +250,55 @@ export async function applyPendingRestore(dataDir, { now = () => new Date(), wri
   for (const name of fs.existsSync(dataDir) ? fs.readdirSync(dataDir) : []) {
     if (name.startsWith(discardedPrefix)) await deleteDiscarded(path.join(dataDir, name), write);
   }
-  if (!fs.existsSync(staging)) return null;
+  const old = path.join(dataDir, ".restore-old");
+  if (!fs.existsSync(staging)) {
+    fs.rmSync(old, { recursive: true, force: true });
+    return null;
+  }
   if (!fs.existsSync(metaFile) || !fs.existsSync(path.join(staging, "data"))) {
     // An import that was cut short: never applied.
     fs.rmSync(staging, { recursive: true, force: true });
     return null;
   }
   const meta = readJson(metaFile);
-  const service = createBackupService(dataDir, { now, write });
-  const before = await service.create({ kind: "prerestore", tls: meta.tls });
-  write("Core", `Restoring ${meta.source} (${meta.files} files); the data before it is in backups/${before.name}`);
-
   const content = path.join(staging, "data");
-  const old = path.join(dataDir, ".restore-old");
-  fs.rmSync(old, { recursive: true, force: true });
-  fs.mkdirSync(old, { recursive: true });
+  const placing = path.join(staging, "placing.json");
+  const resumed = fs.existsSync(placing);
+  const putBack = () => {
+    for (const name of fs.existsSync(old) ? fs.readdirSync(old) : []) {
+      fs.rmSync(path.join(dataDir, name), { recursive: true, force: true });
+      fs.renameSync(path.join(old, name), path.join(dataDir, name));
+    }
+  };
+  if (resumed) {
+    write("Core", `Finishing the restore of ${meta.source}, which the last start didn't`);
+  } else {
+    putBack();
+    const service = createBackupService(dataDir, { now, write });
+    const before = await service.create({ kind: "prerestore", tls: meta.tls });
+    write("Core", `Restoring ${meta.source} (${meta.files} files); the data before it is in backups/${before.name}`);
+    fs.mkdirSync(old, { recursive: true });
+  }
   const names = [...stateFiles, ...stateFolders, ...(meta.tls ? [tlsFolder] : []), "tokens.json"];
-  const moved = [];
   const placed = [];
   try {
-    for (const name of names) {
-      const from = path.join(dataDir, name);
-      if (!fs.existsSync(from)) continue;
-      fs.renameSync(from, path.join(old, name));
-      moved.push(name);
+    if (!resumed) {
+      for (const name of names) {
+        const from = path.join(dataDir, name);
+        if (fs.existsSync(from)) fs.renameSync(from, path.join(old, name));
+      }
+      writeJson(placing, {});
     }
     for (const name of fs.readdirSync(content)) {
       fs.renameSync(path.join(content, name), path.join(dataDir, name));
       placed.push(name);
     }
   } catch (error) {
-    for (const name of placed) fs.rmSync(path.join(dataDir, name), { recursive: true, force: true });
-    for (const name of moved) fs.renameSync(path.join(old, name), path.join(dataDir, name));
+    // What an earlier start placed isn't known any more: stay as it is, for the next start to finish.
+    if (resumed) throw error;
+    for (const name of placed) fs.renameSync(path.join(dataDir, name), path.join(content, name));
+    fs.rmSync(placing, { force: true });
+    putBack();
     fs.rmSync(staging, { recursive: true, force: true });
     fs.rmSync(old, { recursive: true, force: true });
     write("Core", `Restore failed, the data is as it was: ${error.message}`);

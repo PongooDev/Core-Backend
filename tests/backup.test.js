@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -252,6 +253,57 @@ test("a staged restore replaces the state at the next start, after a backup, and
     assert.deepEqual(lines.map((line) => /EBUSY/.test(line)), [true, true]);
     assert.equal(await applyPendingRestore(data), null);
     assert.deepEqual(fs.readdirSync(data).filter((name) => name.startsWith(".restore-")), []);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// Killed at each rename in turn, the next start still ends with the archive's state, and the state before it in a backup.
+test("a restore cut short at any point is finished at the next start", async () => {
+  const root = temp();
+  try {
+    const service = new URL("../src/backup/service.js", import.meta.url).href;
+    const script = `import fs from "node:fs";
+      const { applyPendingRestore } = await import(${JSON.stringify(service)});
+      const [, data, stopAt] = process.argv;
+      const { renameSync } = fs;
+      let count = 0;
+      fs.renameSync = (...args) => { if (++count === Number(stopAt)) process.exit(9); return renameSync(...args); };
+      await applyPendingRestore(data, { write: () => {} });`;
+    let cuts = 0;
+    for (let stopAt = 1; ; stopAt++) {
+      const data = path.join(root, `data${stopAt}`);
+      sampleData(data);
+      const backups = createBackupService(data, { write: () => {} });
+      const made = await backups.create({ kind: "backup" });
+      put(data, "settings.json", "{\"a\":2}");
+      put(data, "accounts/new/account.json", "{\"id\":\"new\"}");
+      await backups.stage(path.join(backups.dir, made.name), { source: made.name });
+      const { status, stderr } = spawnSync(process.execPath, ["--input-type=module", "-e", script, data, String(stopAt)], { encoding: "utf8" });
+      if (status === 0) break;
+      assert.equal(status, 9, stderr);
+      cuts++;
+      await applyPendingRestore(data, { write: () => {} });
+      const at = `cut at rename ${stopAt}`;
+      assert.equal(fs.readFileSync(path.join(data, "settings.json"), "utf8"), "{\"a\":1}", at);
+      const check = path.join(root, `check${stopAt}`);
+      fs.mkdirSync(check);
+      await unpackArchive(path.join(backups.dir, made.name), check);
+      for (const name of fs.readdirSync(check).filter((entry) => entry !== manifestName && entry !== "tokens.json")) {
+        assert.equal(fs.existsSync(path.join(data, name)), true, `${at}: ${name}`);
+      }
+      assert.equal(fs.existsSync(path.join(data, "accounts/new")), false, at);
+      assert.deepEqual(fs.readdirSync(data).filter((name) => name.startsWith(".restore-")), [], at);
+      const kept = [];
+      for (const entry of backups.list().filter(({ kind }) => kind === "prerestore")) {
+        const into = path.join(root, `before${stopAt}-${kept.length}`);
+        fs.mkdirSync(into);
+        await unpackArchive(path.join(backups.dir, entry.name), into);
+        kept.push(fs.existsSync(path.join(into, "accounts/new/account.json")));
+      }
+      assert.ok(kept.includes(true), `${at}: the data before the restore is in a backup`);
+    }
+    assert.ok(cuts > 4, `${cuts}`);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
