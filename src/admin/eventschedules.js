@@ -673,8 +673,8 @@ export const eventCards = [
   // 14.40's Fortnitemares: Midas' Revenge (events/midasrevenge.js).
   { id: "midasRevenge1440", kind: "dated", dated: "midasRevenge1440", seasons: [14], name: "Fortnitemares: Midas' Revenge (challenges)", builds: "14.40", ranges: [[14550713, 14550713]],
     key: "challenges", endOfKey: true, startLabel: "Challenges start", endLabel: "Challenges end",
-    about: "The Fortnitemares challenges, from 21 October to 3 November 2020: nine, three from the start, three more after three days and three after six, for XP, the Shadow Cat Burglar's wrap, a pickaxe and a back bling. The Ghostbusters' car stands under a sheet in a barn at Camp Cod as long. 🟡 The hours, and the day the car goes, are Core's. The mode has its own switches under Matchmaking.",
-    flags: ["EventFlag.LTE_Fortnitemares_2020", "CalendarEvent_Season14_Fortnitemares2020", "YRK1"] },
+    about: "The Fortnitemares challenges, from 21 October to 3 November 2020: nine, three from the start, three more after three days and three after six, for XP, the Shadow Cat Burglar's wrap, a pickaxe and a back bling. The Ghostbusters' car stands under a sheet in a barn at Camp Cod and the lobby has its Fortnitemares background as long. 🟡 The hours, and the day the car goes, are Core's. The mode has its own switches under Matchmaking.",
+    flags: ["EventFlag.LTE_Fortnitemares_2020", "CalendarEvent_Season14_Fortnitemares2020", "YRK1", "dynamicbackgrounds: stage halloween2020"] },
   // 14.20's hangar at Stark Industries (events/nexuswar.js).
   { id: "starkHangar1420", kind: "dated", dated: "starkHangar1420", seasons: [14], name: "Tony Stark's Battle Bus (Battle Royale)", builds: "14.20", ranges: [[14354056, 14354056]],
     key: "building", startLabel: "The bus goes on the lift",

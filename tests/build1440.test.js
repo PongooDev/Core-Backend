@@ -13,7 +13,7 @@ import { eventDaysOf } from "../src/events/fourteendays.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { midasRevengeFlagsNow } from "../src/events/midasrevenge.js";
 import { galactusSkyStates, marvelLandmarkStates } from "../src/events/nexuswar.js";
-import { motdWebsiteBuilds } from "../src/services/content/pages.js";
+import { dynamicBackgroundsFor, motdWebsiteBuilds } from "../src/services/content/pages.js";
 import { hasPartyRoyaleScreens } from "../src/services/content/partyroyale.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { stationProgramme } from "../src/services/content/radiostations.js";
@@ -85,6 +85,24 @@ test("the Fortnitemares challenges' flags are on from 21 October to 3 November, 
   });
   withEvents(replay({ midasRevenge1440: { mode: "off" } }), () => assert.deepEqual(flags("2020-10-25T12:00:00Z"), []));
   assert.deepEqual(eventCard("midasRevenge1440").ranges, [[14550713, 14550713]]);
+});
+
+test("the lobby has its Fortnitemares background while the event's flag is served (Core-Backend #596)", () => {
+  const lobby = (iso, build = v1440) => dynamicBackgroundsFor(build, at(iso)).backgrounds.backgrounds.find(({ key }) => key === "lobby").stage;
+  const during = "2020-10-25T12:00:00Z";
+  withEvents(replay(), () => {
+    assert.deepEqual(["2020-10-21T12:00:00Z", "2020-10-21T15:00:00Z", "2020-11-03T12:00:00Z", "2020-11-04T12:00:00Z"].map((iso) => lobby(iso)),
+      ["season14", "halloween2020", "halloween2020", "season14"]);
+    assert.deepEqual([v1430, "14643651"].map((build) => lobby(during, build)), ["season14", "season14"], "the other builds keep the season's");
+    assert.notEqual(dynamicBackgroundsFor(v1440, at(during)).lastModified, dynamicBackgroundsFor(v1440, at("2020-11-04T12:00:00Z")).lastModified,
+      "the director re-reads the section when the stage changes");
+  });
+  withEvents(replay({ midasRevenge1440: { mode: "off" } }), () => assert.equal(lobby(during), "season14"));
+  withEvents(replay({ midasRevenge1440: { mode: "custom", schedule: [{ step: "challenges", startAt: "2026-12-26T06:00:00.000Z" }] } }), () =>
+    assert.deepEqual([lobby("2026-12-26T05:00:00Z"), lobby("2026-12-26T06:30:00Z")], ["season14", "halloween2020"]));
+  withEvents({ mode: "off" }, () => assert.equal(lobby(during), "season14"));
+  withEvents({ mode: "custom", customFlags: ["EventFlag.LTE_Fortnitemares_2020"] }, () =>
+    assert.deepEqual([v1440, "14643651", v1430].map((build) => lobby("2026-12-26T06:30:00Z", build)), ["halloween2020", "halloween2020", "season14"]));
 });
 
 test("14.30's improved bus, landmarks, Galactus, radio and Party Royale go on", () => withEvents(replay(), () => {

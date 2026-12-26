@@ -4,8 +4,9 @@ import crypto from "node:crypto";
 import express from "express";
 import { inBuild } from "../../builds/context.js";
 import { battleRoyaleSeasons, buildVersions, getBuild, releasedOn, versionOf } from "../../builds/detect.js";
-import { activeEventFlags, halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp } from "../../events/events.js";
+import { activeEventFlags, fortnitemares2020BR, halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp } from "../../events/events.js";
 import { fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
+import { midasRevengeFlagsNow } from "../../events/midasrevenge.js";
 import { onBuild, season4Flag } from "../../events/season4flags.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
 import { winterfestFlagsNow } from "../../events/winterfest2019.js";
@@ -560,6 +561,15 @@ const fortnitemares2019Backgrounds = { stage: "fortnitemares", activeDate: "2019
 // main pak isn't readable here). Served while the Lodge is (EventFlag.LTE_WinterFest, events/winterfest2019.js: its dates, the
 // admin's times or its switch). 🟡 Epic's December 2019 section isn't in a capture read here: its activeDate is the event's start.
 const winterfest2019Backgrounds = { stage: "winter19", activeDate: "2019-12-18T14:00:00.000Z", lastModified: "2026-12-07T00:00:00.000Z" };
+// 14.40 (CL-14550713) and 14.50 (CL-14643651): Fortnitemares 2020's lobby, "halloween2020" (Core-Backend #596): both builds'
+// Frontend_Lobby_Background shows T_Halloween_S14 for it (their bytecode), next to "season14". BP_Frontend_ShopBG has no case for it, so the
+// shop keeps its default backdrop, as with "season14". Served while EventFlag.LTE_Fortnitemares_2020 is: on 14.40 by the event's dates or the
+// admin's times (events/midasrevenge.js), on both by the Custom event mode's list. 14.50 came out as the event ended, so it has no dates of
+// its own. 🟡 Epic's section of those days isn't in a capture held here: the vault's stage is Core's.
+const fortnitemares2020Builds = [14550713, 14643651];
+const fortnitemares2020Backgrounds = { stage: "halloween2020", activeDate: "2020-10-21T14:00:00.000Z", lastModified: "2026-12-26T00:00:00.000Z" };
+const fortnitemares2020Served = (changelist, now) => fortnitemares2020Builds.includes(Number(changelist))
+  && [...midasRevengeFlagsNow(now, changelist), ...activeEventFlags(changelist)].some((name) => name.toLowerCase() === fortnitemares2020BR.toLowerCase());
 // 12.30 to 12.41 (Core-Backend #572): Deadpool's shop takeover while the admin's switch is on (events/donutshop.js), the vault's
 // stage alone; the lobby keeps the season's. Its own lastModified, so the director re-reads the section when it turns on or off.
 const donutShopLastModified = "2026-12-15T00:00:00.000Z";
@@ -576,7 +586,7 @@ export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const entry = !seasonEntry.vault && flagServed(lteBlackMonday, blackMonday1031FlagsNow(now, String(cl)), String(cl))
     ? blackMondayBackgrounds : flagServed(halloween2019, fortnitemares2019FlagsNow(now, String(cl)), String(cl))
       ? fortnitemares2019Backgrounds : flagServed(lteWinterfest, Object.keys(winterfestFlagsNow(now, String(cl))), String(cl))
-        ? winterfest2019Backgrounds : seasonEntry;
+        ? winterfest2019Backgrounds : fortnitemares2020Served(String(cl), now) ? fortnitemares2020Backgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
   const donutShop = cl >= donutShopFirstBuild && seasonOfBuild(cl) === donutShopSeason && donutShopOn(undefined, cl, now);
   const vault = donutShop ? { stage: donutShopStage, _type: "DynamicBackground", key: "vault" }
