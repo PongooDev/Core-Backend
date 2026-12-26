@@ -1,5 +1,6 @@
 import { currentBuild } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
+import { kept } from "./kept.js";
 import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 
 // Creative's island templates a build's paks have (profiles/creative.js; the extractor writes no CreativePlot items):
@@ -62,6 +63,7 @@ const everyPlayersQuest = /^(quest_br_creative_playtimetracker_|athenaquest_cb_(
 // The template ids a build's data has: items, quests, skill tree nodes, banners and Battle Royale's cosmetics, lower-cased;
 // and the old ids its client redirects; not the cosmetics its data never persists (11.11's built-in emotes, profiles/athena.js). cert(name) is Cert's file, read once for every build. Yields
 // after each file read, so prepareForeignTemplates can let requests in between.
+const templateFiles = ["items", "quests", "homebasenodes", "banners", "athena"];
 function* templateIds(build, cert) {
   // Each file read once: athena.json, megabytes from Chapter 2 on, is asked four times.
   const patches = new Map();
@@ -70,7 +72,7 @@ function* templateIds(build, cert) {
     return patches.get(name);
   };
   const keys = (name, field) => [...keysOf(cert, patchOf, name, field)];
-  for (const name of ["items", "quests", "homebasenodes", "banners", "athena"]) {
+  for (const name of templateFiles) {
     patchOf(name);
     yield;
   }
@@ -98,37 +100,59 @@ function* templateIds(build, cert) {
 // definition), so what is sent to it leaves such items out (src/profiles/changes.js) while the profile keeps them.
 // Templates no build has (Core's own, tests') are never hidden. Nothing to do with one data build.
 //
-// idsByBuild: build -> its template ids. Returns build -> the ids other builds have and it hasn't: every build's ids but
-// its own.
-export function foreignTemplateIds(idsByBuild) {
-  const every = everyId(idsByBuild);
-  return new Map([...idsByBuild].map(([build, own]) => [build, idsWithout(every, own)]));
+// A table of them: ids is each id's number, and has a build's bit for each number, set when its data has that id (some 90 builds share
+// most of their ids, so a set for each would be tens of megabytes).
+export function templateTable() {
+  const ids = new Map();
+  const has = new Map();
+  return {
+    ids,
+    has,
+    add(build, own) {
+      for (const id of own) if (!ids.has(id)) ids.set(id, ids.size);
+      const bits = Buffer.alloc((ids.size >> 3) + 1);
+      for (const id of own) bits[ids.get(id) >> 3] |= 1 << (ids.get(id) & 7);
+      has.set(build, bits);
+    },
+    // Whether another build has it and this one hasn't.
+    isForeign(build, id) {
+      const number = ids.get(id);
+      const bits = has.get(build);
+      return number !== undefined && bits !== undefined && !(bits[number >> 3] & (1 << (number & 7)));
+    }
+  };
 }
-function everyId(idsByBuild) {
-  const every = new Set();
-  for (const ids of idsByBuild.values()) for (const id of ids) every.add(id);
-  return every;
-}
-const idsWithout = (every, own) => new Set([...every].filter((id) => !own.has(id)));
 
 // Reading every data build's ids takes seconds (50 data builds by 8.30), and the first profile sent needs them. Made on
 // first use, that held the backend's one thread for about 8 s on a tester's PC: the game gave up on its first
 // QueryProfile, so its first login after the launcher started the backend failed with "Unable to connect to Fortnite
 // servers" and the next one worked (Core-Backend #417). prepareForeignTemplates() reads them once the backend listens, a file per event loop turn;
-// whatever is left when a profile is sent first is read then. A build's foreign ids are made in a
-// turn of their own too, or when it is first asked for.
-const idsByBuild = new Map();
+// whatever is left when a profile is sent first is read then. A later start takes them from the data folder (kept.js).
+let table = templateTable();
+let allRead = false;
 let certFiles = new Map();
 const certFile = (name) => {
   if (!certFiles.has(name)) certFiles.set(name, buildGameData(certBuild, name, {}));
   return certFiles.get(name);
 };
-let every;
-const foreign = new Map();
+
+const keptForm = ({ ids, has }) => ({ ids: [...ids.keys()], has: [...has].map(([build, bits]) => [build, bits.toString("base64")]) });
+export function tableOfKept({ ids, has }) {
+  const kept = templateTable();
+  ids.forEach((id, number) => kept.ids.set(id, number));
+  for (const [build, bits] of has) kept.has.set(build, Buffer.from(bits, "base64"));
+  if (!kept.ids.size || dataBuilds.some((build) => !kept.has.get(build)?.length)) throw new Error("The kept template ids aren't whole");
+  return kept;
+}
 
 function* readTemplateIds() {
-  if (dataBuilds.length > 1) for (const build of dataBuilds) if (!idsByBuild.has(build)) idsByBuild.set(build, yield* templateIds(build, certFile));
-  every = everyId(idsByBuild);
+  if (dataBuilds.length > 1) {
+    const { value, keep } = kept("templates", templateFiles, tableOfKept);
+    if (value) table = value;
+    for (const build of dataBuilds) if (!table.has.has(build)) table.add(build, yield* templateIds(build, certFile));
+    if (!value) keep(keptForm(table));
+  }
+  allRead = true;
   certFiles = new Map();
 }
 // One file more. A file that can't be read throws here, to whoever asked; a generator that threw is finished, so the next
@@ -137,39 +161,25 @@ let reading;
 function readOn() {
   reading ??= readTemplateIds();
   try {
-    if (reading.next().done && !every) throw new Error("The builds' template ids were not all read");
+    if (reading.next().done && !allRead) throw new Error("The builds' template ids were not all read");
   } catch (error) {
     reading = undefined;
     throw error;
   }
 }
 
-function foreignTemplates(build) {
-  while (!every) readOn();
-  if (!foreign.has(build) && idsByBuild.has(build)) {
-    foreign.set(build, idsWithout(every, idsByBuild.get(build)));
-    idsByBuild.delete(build);
-  }
-  return foreign.get(build);
-}
-
 export async function prepareForeignTemplates() {
-  const nextTurn = () => new Promise((resolve) => setImmediate(resolve));
-  while (!every) {
+  while (!allRead) {
     readOn();
-    await nextTurn();
-  }
-  for (const build of [...idsByBuild.keys()]) {
-    foreignTemplates(build);
-    await nextTurn();
+    await new Promise((resolve) => setImmediate(resolve));
   }
 }
 
 // Every build's template ids together, lower-cased (after prepareForeignTemplates(), or read here): what a profile moved in
-// from another backend may hold (profiletransfer/format.js).
+// from another backend may hold (profiletransfer/format.js). Asked with has().
 export function everyTemplateId() {
-  while (!every) readOn();
-  return every;
+  while (!allRead) readOn();
+  return table.ids;
 }
 
 // Templates no build's data has that only a later client knows: 12.00's (CL-11556442) locker item
@@ -183,6 +193,6 @@ export function isForeignTemplate(templateId) {
   if (id.startsWith("itemaccesstoken:")) return !(Number(currentBuild()) >= 14211474);
   const core = coreTemplates.find((entry) => entry.templateId === id);
   if (core) return !(Number(currentBuild()) >= core.firstBuild);
-  const hidden = foreignTemplates(activeBuild());
-  return Boolean(hidden?.size) && hidden.has(id);
+  while (!allRead) readOn();
+  return table.isForeign(activeBuild(), id);
 }

@@ -9,7 +9,7 @@ import { starterBanners } from "../src/gamedata/banners.js";
 import { getItem, itemIds } from "../src/gamedata/items.js";
 import { getQuest, questIds, startingQuests } from "../src/gamedata/quests.js";
 import { activeBuild, buildGameData, certOnlyReads, dataBuild, dataBuilds } from "../src/gamedata/read.js";
-import { foreignTemplateIds, isForeignTemplate } from "../src/gamedata/templates.js";
+import { isForeignTemplate, templateTable } from "../src/gamedata/templates.js";
 import { upgradeData } from "../src/gamedata/upgrades.js";
 import { fullProfile, trackChanges, visibleChanges } from "../src/profiles/changes.js";
 import { isLimited } from "../src/profiles/vault.js";
@@ -110,8 +110,11 @@ test("every file a build overlays is read per build, never as Cert's alone", asy
 });
 
 test("items whose template only another build has are left out of what a client is sent, and kept", () => {
-  assert.deepEqual(foreignTemplateIds(new Map([["a", new Set(["x", "y"])], ["b", new Set(["x", "z"])]])),
-    new Map([["a", new Set(["z"])], ["b", new Set(["y"])]]));
+  const table = templateTable();
+  table.add("a", new Set(["x", "y"]));
+  table.add("b", new Set(["x", "z"]));
+  const foreignOf = (build) => ["x", "y", "z", "nobody's"].filter((id) => table.isForeign(build, id));
+  assert.deepEqual([foreignOf("a"), foreignOf("b"), foreignOf("no data build")], [["z"], ["y"], []]);
 
   const hidden = (templateId) => templateId === "Hero:only_elsewhere";
   const profile = {

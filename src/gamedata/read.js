@@ -77,8 +77,11 @@ export function readGameData(name, fallback) {
   return readFile(path.join(dir, `${name}.json`), fallback);
 }
 
+// A build's own file of a name, there or not.
+export const dataFile = (build, name) => path.join(dir, ...(build === certBuild ? [] : [build]), `${name}.json`);
+
 export function overlay(build, name) {
-  return build === certBuild ? undefined : readFile(path.join(dir, build, `${name}.json`), undefined);
+  return build === certBuild ? undefined : readFile(dataFile(build, name), undefined);
 }
 
 // A build's data: Cert's with the build's overlay applied, freshly read like readGameData.

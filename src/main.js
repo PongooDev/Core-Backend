@@ -1,5 +1,6 @@
 import { loadConfig } from "./config.js";
 import { prepareTemplateIndex } from "./admin/describe.js";
+import { keepGathered } from "./gamedata/kept.js";
 import { prepareGameData } from "./gamedata/prepare.js";
 import { describeHost, listen } from "./listen.js";
 import { log } from "./log.js";
@@ -61,6 +62,7 @@ log("Core", remoteAccess
 // item names and builds the admin panel shows (admin/describe.js prepareTemplateIndex, Core-Backend #580).
 // What couldn't be read is read again by the first request that needs it.
 const notPrepared = (error) => log("Core", `Reading every build's game data at start failed: ${error.message}`);
+keepGathered(config.dataDir);
 prepareGameData().catch(notPrepared).then(prepareTemplateIndex).catch(notPrepared);
 
 // Every write is a temp file plus rename, so a hard kill is safe too; this just closes sockets politely.

@@ -1,6 +1,7 @@
 import { inBuild } from "../builds/context.js";
 import { certBuild, versionOf } from "../builds/detect.js";
 import { athenaCosmetics } from "../gamedata/athena.js";
+import { kept } from "../gamedata/kept.js";
 import { buildGameData, dataBuilds, overlay } from "../gamedata/read.js";
 import { cosmeticRarity, cosmeticType, cosmeticTypeOrder } from "../store/itemshop.js";
 
@@ -55,8 +56,22 @@ const byNumber = (a, b) => Number(a) - Number(b);
 // Display names as the game shows them: some DisplayNames end in spaces ("Grave Digger  ").
 const named = (name) => (typeof name === "string" && name.trim()) || undefined;
 
-// Yields after each file read, so prepareTemplateIndex can let requests in between.
+// Yields after each file read, so prepareTemplateIndex can let requests in between. A later start takes it from the data folder
+// (gamedata/kept.js), an item's builds there as the first and last place of each run of them in all the builds, oldest first.
+const indexFiles = ["items", "cardpacks", "quests", "homebasenodes", "banners"];
+export function indexOfKept({ infos, names, templates }) {
+  const all = [...dataBuilds].sort(byNumber);
+  if (![infos, names, templates].every((list) => Array.isArray(list) && list.length)) throw new Error("The kept item names aren't whole");
+  return { infos: new Map(infos), names: new Map(names), templates: new Map(templates.map(([key, templateId, build, runs]) =>
+    [key, { templateId, builds: runs.flatMap(([first, last]) => all.slice(first, last + 1)), build }])) };
+}
 function* gatherIndex() {
+  const all = [...dataBuilds].sort(byNumber);
+  const { value, keep } = kept("admin-index", indexFiles, indexOfKept);
+  if (value) {
+    index = value;
+    return;
+  }
   const infos = new Map();
   const names = new Map();
   const templates = new Map();
@@ -82,7 +97,7 @@ function* gatherIndex() {
   // Oldest first, so the newest build's stays; Cert's is put over them at the end.
   let certInfos;
   let certNames;
-  for (const build of [...dataBuilds].sort(byNumber)) {
+  for (const build of all) {
     const found = new Map();
     const foundNames = new Map();
     const add = (templateId) => found.set(templateId.toLowerCase(), templateId);
@@ -117,6 +132,13 @@ function* gatherIndex() {
   for (const [id, name] of certNames) names.set(id, name);
   for (const entry of templates.values()) entry.build = entry.builds.includes(certBuild) ? certBuild : entry.builds.at(-1);
   index = { infos, names, templates };
+  const place = new Map(all.map((build, at) => [build, at]));
+  const runsOf = (builds) => builds.map((build) => place.get(build)).reduce((runs, at) => {
+    if (runs.at(-1)?.[1] === at - 1) runs.at(-1)[1] = at;
+    else runs.push([at, at]);
+    return runs;
+  }, []);
+  keep({ infos: [...infos], names: [...names], templates: [...templates].map(([key, { templateId, build, builds }]) => [key, templateId, build, runsOf(builds)]) });
 }
 
 // One file more. A file that can't be read throws here, to whoever asked; a generator that threw is finished, so the next
