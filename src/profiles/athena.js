@@ -19,6 +19,7 @@ import { extraCreditFlagsNow } from "../events/extracredit.js";
 import { overtime941FlagsNow } from "../events/overtime941.js";
 import { birthday941FlagsNow } from "../events/birthday941.js";
 import { birthday1420FlagsNow, giveBirthdayEmote } from "../events/birthday1420.js";
+import { legendaryQuestFlagsNow } from "../events/legendaryquests.js";
 import { midasRevengeFlagsNow } from "../events/midasrevenge.js";
 import { fortnitemares2019FlagsNow } from "../events/fortnitemares2019.js";
 import { galileoChallengesFlagsNow } from "../events/galileo2019.js";
@@ -1562,10 +1563,11 @@ export function claimAthenaQuest(session, itemId) {
   // "unlocked" screen shows; 11.11's (CL-10082788) Quest_BR_Damage_Weapons_Different_AllTypes gives EID_TakeTheElf
   // hidden. Season 4's to 7's cumulative loading screens were shown rewards. The claim gave only a hidden banner, so these
   // completed and the locker never had them.
-  for (const { templateId, quantity } of quest.hiddenRewards ?? []) {
-    if (typeOf(templateId) === "token" && isHeldCountedItem(templateId)) acquireAthenaToken(session, templateId, quantity);
-    else if (typeOf(templateId) === "token") itemObjectives(session, "Acquire", templateId, quantity);
-    else if (isHiddenCosmetic(templateId)) { if (!ownsCosmetic(session, templateId)) grantCosmetic(session, templateId); }
+  giveHiddenTokens(session, quest);
+  giveRarityToken(session, quest);
+  for (const { templateId } of quest.hiddenRewards ?? []) {
+    if (typeOf(templateId) === "token") continue;
+    if (isHiddenCosmetic(templateId)) { if (!ownsCosmetic(session, templateId)) grantCosmetic(session, templateId); }
     else grantQuestBanner(session, templateId, questIdOf(item));
   }
   // Brutus's Final GHOST or SHADOW Mission (12.10): its styles' "Brutus (Shadow)" screen in the lobby (profiles/variants.js
@@ -1578,6 +1580,35 @@ export function claimAthenaQuest(session, itemId) {
   }
   // The stage it leads to (Sentinel's tier 99 one after his 10 Fortbytes) counts the tier and what is held at once.
   settleHeldObjectives(session);
+}
+
+function giveHiddenTokens(session, quest) {
+  for (const { templateId, quantity } of quest.hiddenRewards ?? []) {
+    if (typeOf(templateId) !== "token") continue;
+    if (isHeldCountedItem(templateId)) acquireAthenaToken(session, templateId, quantity);
+    else itemObjectives(session, "Acquire", templateId, quantity);
+  }
+}
+
+// Season 15's Milestones "Complete Common/Uncommon/Rare/Epic/Legendary Quests" (Quest_S15_Milestone_Complete_CQuest to _LQuest) count
+// Token:Athena_S15_Quest_Completed_<rarity>, which no quest gives as a reward: Epic's servers gave it by the finished quest's rarity
+// (UFortQuestItemDefinition's new bAthenaGrantRarityToken, set on no asset, so its default holds). 🟡 Which quests counted is Core's reading: the
+// weekly and Legendary quests, the day's, a match's and the Milestones; not the Feats or the Battle Pass's own.
+const rarityQuestTypes = ["AthenaChallengeBundleQuest", "AthenaDailyQuest", "AthenaTransientQuest"];
+function giveRarityToken(session, quest) {
+  if (athenaSeason()?.seasonNumber !== 15 || quest.feat || quest.hidden || !rarityQuestTypes.includes(quest.type)) return;
+  const rarity = !quest.rarity || quest.rarity === "Ordinary" ? "Uncommon" : quest.rarity;
+  const token = `Token:Athena_S15_Quest_Completed_${rarity}`;
+  const moved = [];
+  for (const { itemId, quest: counting } of activeQuests(session.profile("athena"))) {
+    for (const objective of counting.objectives) {
+      const stat = athenaObjectiveStat(objective.stat ?? "");
+      if (stat?.type !== "NumGameplayEvents" || stat.templateId?.toLowerCase() !== token.toLowerCase()) continue;
+      moveProgress(session, itemId, objective, 1);
+      moved.push(itemId);
+    }
+  }
+  for (const itemId of moved) completeIfDone(session, itemId);
 }
 
 // A banner a challenge gives hidden (the quests' rewards table, Hidden): the secret banners of the loading screens.
@@ -2117,6 +2148,28 @@ export function advanceAthenaObjectives(session, updates) {
   }
 }
 
+// The quests a match gave (EFortQuestType::AthenaTransientQuest: 15.00's characters and bounty boards, UFortControllerComponent_TransientQuests),
+// from the gameserver: UFortMcpProfileAthena::EndBattleRoyaleGameV2's grantedTransientQuests [{templateId, objectives: [{statName, count}],
+// expirationTime, creationTime}]. They never are profile items and the server pays their bars; one done counts here for what its hidden token
+// counts (Token:athena_s15_transientchallenge_token) and for its rarity. The same quest can be done more than once in a match (a bounty).
+const maxTransientQuests = 100;
+export function countTransientQuests(session, granted) {
+  for (const { templateId, objectives } of (Array.isArray(granted) ? granted : []).slice(0, maxTransientQuests).filter(Boolean)) {
+    const questId = String(templateId ?? "").replace(/^Quest:/i, "").toLowerCase();
+    const quest = getAthenaQuest(questId);
+    if (quest?.type !== "AthenaTransientQuest") {
+      log("Battle Royale", `${session.accountId}: ${templateId}, given in a match, is no quest of the build's matches`);
+      continue;
+    }
+    const counts = new Map((Array.isArray(objectives) ? objectives : []).map((entry) => [String(entry?.statName).toLowerCase(), entry?.count]));
+    if (quest.objectives.filter(({ name, count }) => counts.get(name) >= count).length < objectivesNeeded(quest)) continue;
+    log("Battle Royale", `${session.accountId} completed ${questId} in a match`);
+    giveHiddenTokens(session, quest);
+    giveRarityToken(session, quest);
+    settleHeldObjectives(session);
+  }
+}
+
 // UFortMcpProfileSubgame::UpdateQuestClientObjectives {advance: [{statName, count, timestampOffset}]} on athena: the
 // client's own quest manager credits a Client-type objective (its stat row's EFortQuestObjectiveStatEvent::Client) and
 // sends the objective's BackendName. 12.00's Deadpool letter (BP_Donut_Discoverable in the lobby's Deadpool room) calls
@@ -2417,10 +2470,10 @@ const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "
 // in five places). Cleanse Tanks and Escape? (athenaquest_df_gl2, _gl3) have no actor in it yet.
 // 14.40 (CL-14550713) has theirs, the two tanks and the launch in Slurpy Swamp's factory (Apollo_16x16_SwampFactory_a), and the graffiti at Stark
 // Industries; the older ones' are gone still.
-// 14.50 (CL-14643651) has taken all of them away and has one new: Grave mistake (AthenaQuestActor_DF_DbGF_Statue, on Apollo_Terrain_Sub_C6), as has 14.60 (CL-14786821).
+// 14.50 (CL-14643651) has taken all of them away and has one new: Grave mistake (AthenaQuestActor_DF_DbGF_Statue, on Apollo_Terrain_Sub_C6), as has 14.60 (CL-14786821). 15.00 (CL-14835335) has none.
 const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"], 14456520: ["athenaquest_df_gl1"],
   14550713: ["athenaquest_df_gl1", "athenaquest_df_gl2", "athenaquest_df_gl3"], 14643651: ["athenaquest_df_gbgf1"], 14786821: ["athenaquest_df_gbgf1"] };
-const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821]);
+const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335]);
 const discoverableQuestsOf = (build) => (downfallGoneBuilds.has(build) ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");
@@ -2514,7 +2567,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()) && !ownedStyleSchedule(id));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow(), ...legendaryQuestFlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.

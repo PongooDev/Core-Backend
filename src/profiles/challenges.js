@@ -331,6 +331,7 @@ function weeklyEntriesOf(schedule) {
 // 14.40 (CL-14550713) finishes both.
 // 14.50 (CL-14643651) adds Weeks 11 to 14, XP Xtravaganza, and finishes 11 and 12: three of Week 13's six quests are stand-ins, and Week 14 comes after it.
 // 14.60 (CL-14786821) finishes both.
+// 15.00 (CL-14835335): Weeks 1 and 2, the rest are stand-ins.
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -338,7 +339,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the
@@ -395,11 +396,13 @@ export const challengesAllUnlocked = (settingsValue = settingsProvider()) => {
 // Week 5 (32 days) on 16 July (Fortnite Insider), and Week 4 (25) was out on 9 July (Upcomer). On the original dates only the weeks and the seasonBegin the
 // client counts down to them from move; the season's own days (replayDays) stay.
 // Season 14's the same: AthenaSeason14's SeasonStartCalendarOffsetDays is 3, as AthenaSeason13's, so Week 2 (10 days) comes on Thursday 3 September.
+// Season 15's is two: Week 1 comes with its schedule and Week 2 (10 days) on Thursday 10 December, the season's first day being a Wednesday (its
+// SeasonStartCalendarOffsetDays says 3; Epic's news page of 12 December 2020 has the second week).
 // Seasons 5 to 12 count from one to three days before their first too. Day numbers of theirs and the days the press has them on: 5's 8 on
 // 19 July 2018; 6's 17 on 11 October, and Fortnitemares' 32 on 26 October; 7's 9 on 13 December; 8's 9 on 7 March 2019; 9's 9 on 16 May;
 // 10's 9 on 8 August; 11's 3 on 17 October, 52 on 5 December and 87 on 9 January; 12's 10 on 27 February 2020
 // (AthenaSeason12's SeasonStartCalendarOffsetDays is 3 too, 14.00's paks). Seasons 3 and 4 count from their first day.
-const weekClockLead = { 5: 1, 6: 3, 7: 2, 8: 2, 9: 2, 10: 2, 11: 1, 12: 3, 13: 3, 14: 3 };
+const weekClockLead = { 5: 1, 6: 3, 7: 2, 8: 2, 9: 2, 10: 2, 11: 1, 12: 3, 13: 3, 14: 3, 15: 2 };
 function weekClock(now) {
   const { days, epoch } = replayDays(now);
   const lead = weekClockLead[athenaSeason()?.seasonNumber] ?? 0;

@@ -20,7 +20,9 @@ export const mapDiscoveryQuests = {
   // 13.00's (CL-13649278) AthenaSeason13 grants the same two to everyone again.
   13: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"],
   // 14.00's (CL-14211474) AthenaSeason14 the same.
-  14: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]
+  14: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"],
+  // 15.00's (CL-14835335) AthenaSeason15 the same.
+  15: ["quest_s11_discover_namedlocations", "quest_s11_discover_landmarks"]
 };
 
 const mapDiscoveryChallenges = {
@@ -81,8 +83,8 @@ export function settleMapDiscovery(session, grantQuest, questOf = getAthenaQuest
 // binds to athena after the profile has loaded (UFortRegisteredPlayerInfo::BindToPlayerController 0x271ED30), and a full
 // update only names items that differ, so a login without a quest change left the first match of a session without grey
 // and with "???" on the places it visited (#599). An itemAttrChanged always names its item (0x14156D0).
-// 🟡 What Epic's login changed isn't known: this is a best guess. 13.00 to 14.60 only, the builds whose handler was compared.
-const waitsForQuestChange = (changelist) => Number(changelist) >= 13649278 && Number(changelist) <= 14786821;
+// 🟡 What Epic's login changed isn't known: this is a best guess. 13.00 to 14.60, the builds whose handler was compared, and 🟡 15.00.
+const waitsForQuestChange = (changelist) => Number(changelist) >= 13649278 && Number(changelist) <= 14835335;
 
 export function sendMapDiscoveryQuest(session, changelist) {
   if (!waitsForQuestChange(changelist)) return;

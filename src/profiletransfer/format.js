@@ -71,7 +71,7 @@ export const coreFields = {
   coreDurabilityWaits: "array", coreEarnedCosmetics: "array", coreElderQuestWeek: "scalar", coreFortnitemares2018FounderHeroes: "scalar", coreFounders: "object", coreGrantedBanners: "array",
   coreGrantedCosmetics: "array", coreGrantedStyles: "array", coreHitTheRoadDay: "scalar", coreKurohomuraGiven: "scalar", coreMigrations: "array", coreOriginalOwner: "array",
   corePunchCardDay: "scalar", coreQuestAdvances: "array", coreRandomSlots: "object", coreRazorGiven: "scalar", coreSeasonItems: "object", coreSeasonPromises: "array",
-  coreSeasonRewards: "object", coreSeasons: "object", coreShopBuilds: "object", coreStormKingDay: "scalar", coreStormKingWeek: "scalar",
+  coreSeasonRewards: "object", coreSeasons: "object", coreShopBuilds: "object", coreStashes: "object", coreStormKingDay: "scalar", coreStormKingWeek: "scalar",
   coreVariantTokens: "array", coreVentureSeason: "scalar", coreVentureSeasons: "object", coreWargamesDay: "scalar", coreWeeklyQuestWeek: "scalar", coreXpScale: "number"
 };
 export const coreFieldsLeft = ["coreViews", "coreEndurancePaid", "coreMatches"];

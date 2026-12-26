@@ -200,7 +200,8 @@ test("the Battle Bus cards (#458): one per build group with an event bus, Epic's
     battleBus7: ["dates", "dates", "standard", "halloween"], battleBus941: ["dates", "dates", "standard", "worldCup", "birthday2nd"],
     battleBus1420: ["dates", "dates", "standard", "stark", "birthday3rd", "halloween"], battleBus1430: ["dates", "dates", "standard", "stark", "birthday3rd", "halloween"],
     battleBus1450: ["dates", "dates", "standard", "stark", "stark2", "birthday3rd", "halloween"],
-    battleBus1460: ["dates", "dates", "standard", "stark", "stark2", "stark3", "birthday3rd", "halloween"] });
+    battleBus1460: ["dates", "dates", "standard", "stark", "stark2", "stark3", "birthday3rd", "halloween"],
+    battleBus1500: ["dates", "dates", "standard", "stark", "stark2", "stark3", "birthday3rd", "halloween"] });
   assert.deepEqual(scheduleEventPatch({ event: "battleBus6", mode: "halloween" }), { patch: { battleBus: { season6: "halloween" } } });
   assert.ok(scheduleEventPatch({ event: "battleBus6", mode: "winter" }).error, "6.20's paks have no holiday bus");
   assert.deepEqual(sanitizeBattleBus({ season6: "dates", build941: "worldCup", season7: "worldCup", nope: "standard" }, { season6: "halloween" }), { build941: "worldCup" });
@@ -221,7 +222,7 @@ test("the Battle Bus cards (#458): one per build group with an event bus, Epic's
   assert.deepEqual(types("4629139", ["EventFlag.HalloweenBattleBus"], { build700: "winter" }), ["EventFlag.WinterBattleBus"]);
   assert.deepEqual(types("4667333", ["TopSecret", "HLDY_01"], { build710: "halloween" }), ["HLDY_01", "EventFlag.HalloweenBattleBus"]);
   // Season 14's Halloween bus takes the improved bus's place, and only when chosen (#600).
-  for (const [cl, group] of [["14354056", "build1420"], ["14456520", "build1430"], ["14550713", "build1430"], ["14643651", "build1450"], ["14786821", "build1460"]]) {
+  for (const [cl, group] of [["14354056", "build1420"], ["14456520", "build1430"], ["14550713", "build1430"], ["14643651", "build1450"], ["14786821", "build1460"], ["14835335", "build1500"]]) {
     assert.deepEqual(types(cl, ["EventFlag.BusUpgrade1"], { [group]: "halloween" }), ["EventFlag.HalloweenBattleBus"], cl);
     assert.deepEqual(types(cl, ["EventFlag.BusUpgrade1"]), ["EventFlag.BusUpgrade1"], cl);
   }

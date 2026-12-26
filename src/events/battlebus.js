@@ -24,6 +24,7 @@ import { season4Overrides } from "./season4flags.js";
 //   one that flies goes with it. The second stays the admin's choice;
 // - 14.20 to 14.60 also hold BR_Decor_HalloweenBus (EventFlag.HalloweenBattleBus, BBID_HalloweenBus with B_BattleBus_Halloween and the Fortnitemares
 //   bus music). No record of it flying at Fortnitemares 2020 was found (the improved bus was on by then), so no date serves it: the admin's choice (#600).
+// - 15.00 has 14.60's assets. Season 5 starts with the standard bus again, the rest are the admin's choice.
 // Applied to the calendar's client-events (services/fortnite/calendar.js), in the Automatic mode with the seasonal events
 // on, as the switches are (events/season4flags.js).
 const standard = { id: "standard", label: "The standard Battle Bus", flag: null };
@@ -74,7 +75,8 @@ export const battleBusGroups = [
   { id: "build1420", ranges: [[14354056, 14354056]], buses: [standard, stark, birthday3rd, halloween] },
   { id: "build1430", ranges: [[14456520, 14550713]], buses: [standard, stark, birthday3rd, halloween], epic: epicBus1430 },
   { id: "build1450", ranges: [[14643651, 14643651]], buses: [standard, stark, stark2, birthday3rd, halloween], epic: epicBus1430 },
-  { id: "build1460", ranges: [[14786821, 14786821]], buses: [standard, stark, stark2, stark3, birthday3rd, halloween], epic: epicBus1430 }
+  { id: "build1460", ranges: [[14786821, 14786821]], buses: [standard, stark, stark2, stark3, birthday3rd, halloween], epic: epicBus1430 },
+  { id: "build1500", ranges: [[14835335, 14835335]], buses: [standard, stark, stark2, stark3, birthday3rd, halloween] }
 ];
 
 export const battleBusGroupOf = (changelist) => {

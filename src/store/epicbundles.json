@@ -137,7 +137,11 @@
       "items": ["AthenaCharacter:cid_925_athena_commando_f_tapdance", "AthenaBackpack:bid_643_tapdance", "AthenaPickaxe:pickaxe_id_500_tapdancefemale1h", "AthenaGlider:glider_id_251_tapdancefemale"] },
     "harvestsbounty": { "title": "Harvest's Bounty Bundle", "price": 2000, "firstBuild": 14786821, "displayAsset": "DA_Featured_HarvestBountyBundle",
       "note": "first sold on 25 November 2020 (14.60); no list of its items was found: the two outfits are known, Mincemeat's back bling and pickaxe are Core's best guess",
-      "items": ["AthenaCharacter:cid_959_athena_commando_m_corny", "AthenaCharacter:cid_958_athena_commando_m_pieman", "AthenaBackpack:bid_655_pieman", "AthenaPickaxe:pickaxe_id_502_piemanmale1h"] }
+      "items": ["AthenaCharacter:cid_959_athena_commando_m_corny", "AthenaCharacter:cid_958_athena_commando_m_pieman", "AthenaBackpack:bid_655_pieman", "AthenaPickaxe:pickaxe_id_502_piemanmale1h"] },
+    "kratos": { "title": "Kratos Bundle", "price": 2200, "firstBuild": 14835335, "note": "first sold on 3 December 2020 (15.00)",
+      "items": ["AthenaCharacter:cid_964_athena_commando_m_historian_869bc", "AthenaBackpack:bid_658_historian_4rcg3", "AthenaPickaxe:pickaxe_id_508_historianmale_6bqsw", "AthenaGlider:glider_id_257_historian_vs0bj"] },
+    "masterchief": { "title": "Master Chief Bundle", "price": 2600, "firstBuild": 14835335, "note": "first sold on 10 December 2020 (15.00); that the emote is in it is Core's best guess",
+      "items": ["AthenaCharacter:cid_971_athena_commando_m_jupiter_s0z6m", "AthenaBackpack:bid_665_jupiter_xd7ak", "AthenaPickaxe:pickaxe_id_510_jupitermale_g035v", "AthenaGlider:glider_id_258_jupitermale_lb0te", "AthenaDance:eid_jupiter_7jz9r"] }
   },
   "notListed": {
     "Sinister Striker": "an outfit sold with its back bling, its offer the season history's (tools/itemshop/rules.mjs bundles)",
@@ -152,6 +156,26 @@
     "Battle Bundle": "the Battle Pass with 25 tiers, not an item shop bundle",
     "Ninja Bundle": "Update v12.60's (22 May 2020): no build Core supports has its items",
     "NickEh30's Locker": "sold from 22 November 2020; 14.60 has its picture, but what was in it wasn't found",
-    "Benjyfishy's Locker": "sold from 30 November 2020; 14.60 has its picture, but what was in it wasn't found"
+    "Benjyfishy's Locker": "sold from 30 November 2020; 14.60 has its picture, but what was in it wasn't found",
+    "Survivors in Arms Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Gleam Team Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Edge Factor Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "TheGrefg Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Future War Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Tess Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "The Flash Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Britestorm Bomber Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Ryu & Chun-Li Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Ryu & Chun-Li Gear Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Sica Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Ripley & Xenomorph Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Space Gear Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Lazarbeam Bundle": "sold in Season 5 after 15.00, which lacks items of it",
+    "Pizo's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
+    "Loeya's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
+    "SypherPK's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
+    "Fresh's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
+    "EpikWhale's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
+    "Squatingdog's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found"
   }
 }

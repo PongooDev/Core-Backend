@@ -1,0 +1,23 @@
+import { currentBuild } from "../builds/context.js";
+import { seasonMoment } from "../store/itemshop.js";
+import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
+import { currentEventsConfig, seasonalEventsOn } from "./events.js";
+
+// Season 15's Legendary Quests, one set a week for that week only (Season15_Schedule_Legendary_Week_01 to _15: OnScheduleGranted, CalendarEventTag
+// EventFlag.LTQ_S15_Legendary_Week_<nn>, CalendarEventName CalendarEvent_Season15_Legendary_Week_<nn>), each five stages of one count. 15.00
+// (CL-14835335) finishes Weeks 1 to 3 (bounties, damage with Legendary weapons, eliminations from a vehicle); the rest are stand-ins. Epic's news
+// page of 12 December 2020 has Week 2's, so Week 1 began on Thursday 3 December. The schedule is given at the quest login while its flag is served
+// (profiles/athena.js settleEventSchedules).
+export const legendaryQuestsEvent = datedEvent("legendaryQuests1500");
+export const legendaryQuestsBuild = 14835335;
+
+export function legendaryQuestStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
+  if (Number(changelist) !== legendaryQuestsBuild || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
+  const nowMs = now.getTime();
+  const windows = datedWindows(legendaryQuestsEvent, datedSettings(config)[legendaryQuestsEvent.id], nowMs, seasonMoment(now, null, legendaryQuestsEvent.season).getTime());
+  return datedParts(windows, nowMs, legendaryQuestsEvent.parts);
+}
+
+// The flags on now, for the athena profile's event schedules.
+export const legendaryQuestFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
+  (legendaryQuestStates(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);

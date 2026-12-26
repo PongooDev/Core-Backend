@@ -36,9 +36,9 @@ test("13.40 has 13.30's playlists and Tank Battle's Squads, and Arsenal in the S
 });
 
 // A mode of 13.40's own that only a host turns on: off without a switch and with Original dates on, listed and sized by its asset with it.
-const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize) => {
+const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize, lastBuild = 14835335) => {
   const ltm = ltms.find((entry) => entry.id === id);
-  assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, 14786821]], id);
+  assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, lastBuild]], id);
   const on = { matchmakingModes: { [id]: true } };
   for (const build of [v1340, v1400]) {
     assert.deepEqual([ltmOn(id, build, { matchmakingModes: {} }), ltmOn(id, build, { ...on, ltmOriginalDates: true }), ltmOn(id, build, on)], [false, false, true], `${id} ${build}`);
@@ -67,7 +67,7 @@ test("Tank Battle, Rags to Riches and Fishing Frenzy are 13.40's and 14.00's, fo
 
 test("Buckle Up!, the Joy Ride taxi mode, is 13.40's and 14.00's, for a host to turn on", () => {
   for (const mode of [["joyRideSolo", "Playlist_Nitrogen_Solo", 10312, 16, 1], ["joyRideDuos12", "Playlist_Nitrogen12_Duos", 10316, 6, 2],
-    ["joyRideDuos14", "Playlist_Nitrogen14_Duos", 10319, 7, 2], ["joyRideTrios", "Playlist_Nitrogen12_Trios", 10317, 4, 3]]) hostMode(...mode);
+    ["joyRideDuos14", "Playlist_Nitrogen14_Duos", 10319, 7, 2], ["joyRideTrios", "Playlist_Nitrogen12_Trios", 10317, 4, 3]]) hostMode(...mode, 14786821);
 });
 
 test("13.40's Battle Royale objectives carry their stats themselves, as 13.30's rows have them", () => {

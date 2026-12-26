@@ -1,0 +1,168 @@
+import { mock, test } from "node:test";
+import assert from "node:assert/strict";
+import { eventCard } from "../src/admin/eventschedules.js";
+import { inBuild } from "../src/builds/context.js";
+import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
+import { battleBusEvents, battleBusGroupOf } from "../src/events/battlebus.js";
+import { configureEvents } from "../src/events/events.js";
+import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
+import { hasLtm, ltms } from "../src/events/ltms.js";
+import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { itemShopOffers } from "../src/store/itemshop.js";
+import { arenaSeasonOf } from "../src/tournaments/arena.js";
+import { atMoment, dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+
+// Fortnite 15.00 (CL-14835335, Update v15.00, 2 December 2020), the first build of Chapter 2 Season 5.
+const v1500 = "14835335";
+const v1460 = "14786821";
+const agent = (build = v1500, version = "15.00") => `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10.0.19041.1.256.64bit`;
+const at = (iso) => new Date(iso);
+const replay = { mode: "auto", seasonStarts: { 15: "2020-12-02" } };
+const withEvents = (config, run) => {
+  configureEvents(config);
+  try {
+    return run();
+  } finally {
+    configureEvents(null);
+  }
+};
+
+const call = (port, method, path, token, body, headers = {}) => {
+  const text = body === undefined ? undefined : JSON.stringify(body);
+  return send({ host: "127.0.0.1", port, method, path, headers: { "User-Agent": agent(), ...(token ? { Authorization: `bearer ${token}` } : {}),
+    ...(text === undefined ? {} : { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) }), ...headers } }, text);
+};
+const mcp = (port, token, accountId, side, command, profileId, body = {}) =>
+  call(port, "POST", `/fortnite/api/game/v2/profile/${accountId}/${side}/${command}?profileId=${profileId}&rvn=-1`, token, body);
+
+async function withPlayer(name, run) {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, name);
+    const server = await dedicatedServerToken(backend.port);
+    const { port } = backend;
+    const profileOf = async (profileId) => (await mcp(port, player.token, player.accountId, "client", "QueryProfile", profileId)).body.profileChanges[0].profile;
+    const login = () => mcp(port, player.token, player.accountId, "client", "ClientQuestLogin", "athena");
+    const asServer = (command, profileId, body) => mcp(port, server, player.accountId, "dedicated_server", command, profileId, body);
+    return await run({ port, player, server, profileOf, login, asServer });
+  } finally {
+    backend.close();
+  }
+}
+const held = (profile, id) => Object.values(profile.items).find(({ templateId }) => templateId.toLowerCase() === id.toLowerCase());
+const stateOf = (profile, quest) => held(profile, `Quest:${quest}`)?.attributes.quest_state ?? null;
+
+test("15.00 is a build of Chapter 2 Season 5, on data of its own", () => {
+  assert.equal(getBuild({ get: () => agent() }), v1500);
+  assert.equal(versionOf(v1500), "15.00");
+  assert.equal(new Date(releasedOn(v1500)).toISOString().slice(0, 10), "2020-12-02");
+  assert.equal(arenaSeasonOf(v1500), 15);
+  inBuild(v1500, () => {
+    assert.equal(dataBuild(v1500), v1500);
+    assert.equal(athenaSeason().seasonNumber, 15);
+    assert.ok(athenaCosmetics()["AthenaCharacter:cid_960_athena_commando_m_cosmos"] && athenaChallengeBundles().missionbundle_s15_week_01);
+    assert.equal(getAthenaQuest("quest_s15_w1_vr_q01").rarity, "Epic");
+  });
+  const { playlistTeams } = ltms.find(({ id }) => id === "teamRumbleSeason15");
+  assert.deepEqual([hasLtm("teamRumbleSeason15", v1500), hasLtm("teamRumbleSeason14", v1500), playlistTeams.maxTeamSize], [true, false, 16]);
+});
+
+test("the Legendary Quests run a week each, and the standard Battle Bus flies", () => withEvents(replay, () => {
+  const flags = (iso, build = v1500) => legendaryQuestFlagsNow(at(iso), build).filter((name) => name.startsWith("EventFlag."));
+  assert.deepEqual([flags("2020-12-02T12:00:00Z"), flags("2020-12-04T12:00:00Z"), flags("2020-12-12T12:00:00Z"), flags("2020-12-20T12:00:00Z"), flags("2020-12-25T12:00:00Z")],
+    [[], ["EventFlag.LTQ_S15_Legendary_Week_01"], ["EventFlag.LTQ_S15_Legendary_Week_02"], ["EventFlag.LTQ_S15_Legendary_Week_03"], []]);
+  assert.deepEqual(flags("2020-12-04T12:00:00Z", v1460), []);
+  assert.deepEqual(eventCard("legendaryQuests1500").ranges, [[14835335, 14835335]]);
+  assert.equal(battleBusGroupOf(v1500).id, "build1500");
+  assert.deepEqual(battleBusEvents([], v1500, replay), []);
+}));
+
+test("the item shop has Kratos and the Master Chief on their days", () => {
+  const config = { mode: "original", seasonStarts: { 15: "2020-12-02" } };
+  const prices = (date, id) => inBuild(v1500, () => Object.values(itemShopOffers(at(`${date}T12:00:00Z`), config)).flat()
+    .filter((offer) => offer?.templateId === id).map(({ price }) => price).sort((a, b) => a - b));
+  assert.deepEqual(prices("2020-12-05", "AthenaCharacter:cid_964_athena_commando_m_historian_869bc"), [1500, 2200]);
+  assert.deepEqual(prices("2020-12-12", "AthenaCharacter:cid_971_athena_commando_m_jupiter_s0z6m"), [1500, 2600]);
+});
+
+test("the Battle Pass costs 950 and gives the Mandalorian and the first Beskar Quest; the lobby and the Crew's page are Season 5's", () => withPlayer("Mando1500", async ({ port, player, profileOf, login }) => {
+  await login();
+  assert.equal((await call(port, "POST", `/admin/api/accounts/${player.accountId}/currency`, undefined, { key: "vbucks", quantity: 1000 })).status, 200);
+  const catalog = (await call(port, "GET", "/fortnite/api/storefront/v2/catalog", player.token)).body;
+  const offers = catalog.storefronts.find(({ name }) => name === "BRSeason15").catalogEntries;
+  const pass = offers.find(({ offerId }) => offerId === "73EBC6CE41D5BDB460059EB324D07A00");
+  assert.equal(pass.prices[0].finalPrice, 950);
+  assert.equal(offers.find(({ devName }) => devName === "BR.Season15.BattleBundle.01").prices[0].finalPrice, 2800);
+  const page = (await call(port, "GET", "/content/api/pages/fortnite-game")).body;
+  assert.equal(page.dynamicbackgrounds.backgrounds.backgrounds.find(({ key }) => key === "lobby").stage, "season15");
+  assert.equal(page.subscription.currentRewards._type, "SubscriptionMonthlyReward");
+  const bought = await mcp(port, player.token, player.accountId, "client", "PurchaseCatalogEntry", "common_core",
+    { offerId: pass.offerId, purchaseQuantity: 1, currency: "MtxCurrency", currencySubType: "", expectedTotalPrice: 950, gameContext: "" });
+  assert.equal(bought.status, 200, JSON.stringify(bought.body).slice(0, 300));
+  const athena = await profileOf("athena");
+  assert.equal(athena.stats.attributes.book_purchased, true);
+  assert.ok(held(athena, "AthenaCharacter:cid_960_athena_commando_m_cosmos"));
+  assert.equal(stateOf(athena, "quest_s15_cosmos_q01b"), "Active");
+}));
+
+test("a week's quests come one after the other, count by their objective names and give the Milestones their rarity", () => atMoment("2020-12-02T23:00:00Z", () =>
+  withPlayer("Quests1500", async ({ profileOf, login, asServer }) => {
+    await login();
+    assert.equal(stateOf(await profileOf("athena"), "quest_s15_w1_sr_q02a"), null, "the Legendary Quests come on 3 December");
+    mock.timers.setTime(Date.parse("2020-12-03T01:00:00Z"));
+    await login();
+    let athena = await profileOf("athena");
+    assert.deepEqual(["q01", "q02", "q04", "q05"].map((id) => stateOf(athena, `quest_s15_w1_vr_${id}`)), ["Active", null, "Active", null]);
+    assert.equal(stateOf(athena, "quest_s15_w2_vr_q01"), null, "Week 2 is a week later");
+    assert.equal(stateOf(athena, "quest_s15_w1_sr_q02a"), "Active");
+    assert.equal(stateOf(athena, "quest_s15_w2_sr_q01a"), null);
+    const dailies = Object.values(athena.items).filter(({ templateId, attributes }) => /^quest:quest_(s15_)?repeatable_/i.test(templateId) && attributes.quest_state === "Active");
+    assert.equal(dailies.length, 3);
+    assert.equal(Object.values(athena.items).filter(({ templateId }) => /^quest:quest_s1[1-4]_(daily|repeatable)/i.test(templateId)).length, 0);
+
+    const done = await asServer("UpdateQuests", "athena", { advance: [{ statName: "Quest_S15_W1_VR_Q04_obj0", count: 3 }] });
+    assert.equal(done.status, 200);
+    athena = await profileOf("athena");
+    assert.deepEqual([stateOf(athena, "quest_s15_w1_vr_q04"), stateOf(athena, "quest_s15_w1_vr_q05")], ["Claimed", "Active"]);
+    const count = (profile, quest, name) => held(profile, `Quest:${quest}`).attributes[`completion_${name}`] ?? 0;
+    assert.equal(count(athena, "quest_s15_milestone_complete_equest_q01", "quest_s15_milestone_complete_equest"), 1);
+
+    // A quest a character gave in the match, done, and one not done.
+    await asServer("UpdateQuests", "athena", { advance: [], grantedTransientQuests: [
+      { templateId: "Quest:quest_s15_transient_bigchuggus_q01", objectives: [{ statName: "quest_s15_transient_bigchuggus_q01_obj0", count: 50 }] },
+      { templateId: "Quest:quest_s15_transient_bigchuggus_q02", objectives: [{ statName: "quest_s15_transient_bigchuggus_q02_obj0", count: 0 }] }] });
+    athena = await profileOf("athena");
+    assert.equal(count(athena, "quest_s15_milestone_complete_cquest_q01", "quest_s15_milestone_complete_cquest"), 1);
+    assert.equal(stateOf(athena, "quest_s15_transient_bigchuggus_q01"), null, "never a profile item");
+    await asServer("EndBattleRoyaleGameV2", "athena", { advance: [{ statName: "Quest_S15_W1_VR_Q05_obj0", count: 100 }], grantedTransientQuests: [] });
+    assert.equal(count(await profileOf("athena"), "quest_s15_w1_vr_q05", "quest_s15_w1_vr_q05_obj0"), 100);
+  })));
+
+test("the characters met are a collection beside the fish", () => withPlayer("Characters1500", async ({ asServer, profileOf }) => {
+  const meet = (contextTags, properties, extra = {}) => asServer("BulkUpdateCollections", "collections", { items: [{ category: "CollectableCharacter:Tandem", variant: "AISpawnerData.Type.Tandem.Guide",
+    contextTags, properties, count: 1, ...extra }] });
+  await meet(["Athena.Location.POI.CattyCorner"], { questsGiven: 0, questsCompleted: 0 });
+  const tag = "AISpawnerData.Type.Tandem.Guide";
+  const guide = async () => held(await profileOf("collections"), "CollectableCharacter:Tandem").attributes.collected.find(({ variantTag }) => variantTag === tag);
+  assert.deepEqual(await guide(), { variantTag: tag, contextTags: ["Athena.Location.POI.CattyCorner"], properties: { questsGiven: 0, questsCompleted: 0 }, seenState: "NewlyCollected", count: 1 });
+  await meet(["Athena.Location.POI.Carl"], { questsGiven: 2, questsCompleted: 1 });
+  const again = await guide();
+  assert.deepEqual([again.contextTags.length, again.properties, again.seenState, again.count], [2, { questsGiven: 2, questsCompleted: 1 }, "NewLocation", 2]);
+}));
+
+test("bars are kept between matches in the inventory service's stash, for the server that holds it", () => withPlayer("Bars1500", async ({ port, player, server }) => {
+  const stash = (method, end = "", body, machine = "one", token = server, separator = "/") =>
+    call(port, method, `/api/inventory/v1/${player.accountId}${separator}stash${end}`, token, body, { "X-Epic-MachineID": machine, "X-Epic-ProcessID": "1" });
+  assert.deepEqual((await stash("POST", "/lock")).body, { id: `${player.accountId}/stash`, contents: { globalcash: 0 } });
+  assert.equal((await stash("POST", "/update", { updates: { "/globalcash": 150 } })).body.contents.globalcash, 150);
+  assert.equal((await stash("GET", "", undefined, "one", server, "%2F")).body.contents.globalcash, 150);
+  assert.equal((await stash("GET", "", undefined, "one", player.token)).status, 403, "the gameserver's alone");
+  await stash("POST", "/lock", undefined, "two");
+  const late = await stash("POST", "/update", { updates: { "/globalcash": 0 } });
+  assert.deepEqual([late.status, late.body.errorCode], [409, "errors.com.epicgames.ogf.sidecar.inventory.invalid_state"]);
+  assert.equal((await stash("DELETE", "/lock", undefined, "two")).status, 204);
+  assert.equal((await call(port, "DELETE", "/api/inventory/v1/*/release-all", server, undefined, { "X-Epic-MachineID": "two", "X-Epic-ProcessID": "1" })).status, 204);
+  assert.equal((await stash("POST", "/update", { updates: { "/globalcash": -1 } })).status, 400);
+  assert.equal((await stash("GET")).body.contents.globalcash, 150);
+}));

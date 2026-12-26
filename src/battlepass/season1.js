@@ -71,6 +71,8 @@ export function sanitizeBattlePass(input, current = defaultBattlePass) {
   if (input.season13 !== undefined) result.season13 = sanitizeSeasonPrices(input.season13, result.season13, defaultSeasonPrices[13]);
   // Chapter 2 Season 4's (14.00).
   if (input.season14 !== undefined) result.season14 = sanitizeSeasonPrices(input.season14, result.season14, defaultSeasonPrices[14]);
+  // Chapter 2 Season 5's (15.00).
+  if (input.season15 !== undefined) result.season15 = sanitizeSeasonPrices(input.season15, result.season15, defaultSeasonPrices[15]);
 
   if (Array.isArray(input.milestones)) {
     const sanitized = [];

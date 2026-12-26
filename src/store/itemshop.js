@@ -323,12 +323,16 @@ const seasonHistories = { 1: readHistory("itemshop.json"), 2: readHistory("items
 // later. A day that leaves a build fewer than three featured offers, one panel of them (2 November on 14.10), or fewer than five daily ones, has the day of Season 13's in its place
 // in the order beside them ({fill}); 26 November's page lists no daily ones at all. The new items' prices are the pages'; 🟡 an older item's
 // is the one its earlier days had, or its rarity's usual one.
-const season14Days = readHistory("itemshop-season14.json").days.map((day, index) => {
-  const other = seasonHistories[13].days[index % seasonHistories[13].days.length];
+const withFill = (days, season) => days.map((day, index) => {
+  const other = seasonHistories[season].days[index % seasonHistories[season].days.length];
   // Their tiles are numbered after the day's own, so the two never share a panel.
   return { ...day, fill: { featured: other.featured.map(([id, price, tile]) => [id, price, { ...tile, ...(tile?.tile ? { tile: tile.tile + 30 } : {}) }]), daily: other.daily } };
 });
-seasonHistories[14] = { days: season14Days, firstDay: Date.parse(`${season14Days[0].date}T00:00:00Z`) };
+const historyWithDays = (days) => ({ days, firstDay: Date.parse(`${days[0].date}T00:00:00Z`) });
+seasonHistories[14] = historyWithDays(withFill(readHistory("itemshop-season14.json").days, 13));
+// Chapter 2 Season 5's 104 days, 2 December 2020 to 15 March 2021 (events/datedflags.js season15FirstDay), made the same way
+// (tools/itemshop/raw/season15.json): what 15.00 (CL-14835335) lacks came with a later update, and Season 14's days fill in.
+seasonHistories[15] = historyWithDays(withFill(readHistory("itemshop-season15.json").days, 14));
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
@@ -353,7 +357,7 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // 3.0 is first served, Season 4 on the day 4.0 is, Season 5 on the day 5.0 is, Season 6 on the day 6.00 is, Season 7
 // on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, Season X on the day 10.00 is, and
 // Chapter 2 Season 1 on the day 11.00 is, Chapter 2 Season 2 on the day 12.00 is, Chapter 2 Season 3 on the day 13.00 is, and Chapter 2 Season 4 on the day 14.00 is.
-const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 let seasonStartRecorder = null;
 let recordSeasonStarts = true;
 export function configureSeasonStarts(recorder) {

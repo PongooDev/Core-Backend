@@ -32,7 +32,7 @@ const v1340 = "14113327";
 const v1410 = "14312695";
 const v1420 = "14354056";
 const v1430 = "14456520";
-const v1460 = "14786821"; // the last build with 14.00's modes and events
+const v1460 = "14786821"; // Season 4's last
 
 test("14.00 is the first build of Chapter 2 Season 4", () => {
   assert.equal(versionOf(v1400), "14.00");
@@ -55,7 +55,7 @@ test("14.00 has 13.40's playlists; its modes are on, 13.40's summer ones aren't"
   const settings = { matchmakingModes: {} };
   for (const id of ["teamRumbleSeason14", "creative", "partyRoyale"]) assert.equal(ltmOn(id, v1400, settings), true, id);
   const lastBuildOf = (id) => ltms.find((entry) => entry.id === id).builds[1];
-  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), Number(v1460), id);
+  for (const id of ["arenaSolo", "arenaSquads", "tournamentS14Trios", "tutorial", "battleLab"]) assert.equal(lastBuildOf(id), id === "tournamentS14Trios" ? Number(v1460) : 14835335, id);
   for (const id of ["teamRumbleSeason13", "tournamentS13Solo", "arsenalSummerSplash", "blitzSummerSplash"]) assert.equal(lastBuildOf(id), Number(v1340), id);
   assert.equal(ltmOn("teamRumbleSeason14", v1340, { matchmakingModes: { teamRumbleSeason14: true } }), false);
   assert.equal(playlistTeamsOf(`${v1400}:0:NA:280`, v1400)?.maxTeamSize, 20);
@@ -102,7 +102,7 @@ test("14.00's Save the World goes on with the summer's Hit the Road, Yarrr's Ret
     if (llama) assert.deepEqual([llama.templateId, llama.price, llama.currencySubType], ["CardPack:cardpack_event_persistent_fortnitemares", 500, "AccountResource:eventcurrency_candy"]);
   }
   assert.ok(!inBuild(v1340, () => activeEventFlags(v1340)).includes("EventFlag.Starlight"));
-  for (const [id, last] of Object.entries({ ventures: v1400, hitTheRoad2020: v1400, yarrrsReturn: "14786821", dungeonsAutumn2020: "14786821" })) assert.equal(eventCard(id).ranges.at(-1)[1], Number(last), id);
+  for (const [id, last] of Object.entries({ ventures: v1400, hitTheRoad2020: v1400, yarrrsReturn: "14835335", dungeonsAutumn2020: "14835335" })) assert.equal(eventCard(id).ranges.at(-1)[1], Number(last), id);
 });
 
 test("14.00's Fortnitemares Llama always has a Fortnitemares weapon or hero, Epic or better, and a survivor", () => inBuild(v1400, () => {

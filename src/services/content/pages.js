@@ -13,6 +13,7 @@ import { winterfestFlagsNow } from "../../events/winterfest2019.js";
 import { donutShopFirstBuild, donutShopOn, donutShopSeason, donutShopStage } from "../../events/donutshop.js";
 import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
+import { subscriptionFor } from "./crew.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
 import { playlistImagePath, playlistImagesFor, playlistInformationFor, servePlaylistImage } from "./playlistimages.js";
 import { seasonNewsImagesFor, seasonNewsPath, serveSeasonNewsImage } from "./seasonnews.js";
@@ -218,9 +219,9 @@ const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(chan
 // 0xFFFF800881963A40, 13.30 CL-13884634 0xFFFF80094CBFD730, 13.40 CL-14113327
 // 0xFFFF80093E58CF10, 14.00 CL-14211474 0xFFFF80099E7CA940, 14.10 CL-14312695 0xFFFF80086629DD60, 14.20 CL-14354056 0xFFFF8009305991E0, 14.30 CL-14456520 0xFFFF8009911595D0, 14.40 CL-14550713 RVA 0x57EB949, 14.50 CL-14643651 RVA 0x596A11D, 14.60 CL-14786821 RVA 0x5978640), and the screen's button passes the URL to
 // FPlatformProcess::LaunchURL, the PC's own browser (12.00 0xFFFF80089368A920, 12.61 0xFFFF80099DFC1EE0, 13.00
-// 0xFFFF8008CDBA3020, 13.20 0xFFFF800881C4F620, 13.30 0xFFFF80094CEF8960, 13.40 0xFFFF80093E842510, 14.00 0xFFFF80099EA8F480). Every other build keeps the Text entry: 11.31's
+// 0xFFFF8008CDBA3020, 13.20 0xFFFF800881C4F620, 13.30 0xFFFF80094CEF8960, 13.40 0xFFFF80093E842510, 14.00 0xFFFF80099EA8F480). 15.00 CL-14835335 has both fields' names in its exe, and its screen is taken as 14.60's. Every other build keeps the Text entry: 11.31's
 // parser reads both fields, but its button wasn't read.
-export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651, 14786821]);
+export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651, 14786821, 14835335]);
 const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
 
 function motdOf({ title, body, image, adspace }, screenImage = image) {
@@ -540,7 +541,9 @@ const dynamicBackgroundBuilds = [
 // with "season13" for the lobby and the vault, _activeDate 2019-08-21T15:59:59.342Z, lastModified 2020-06-17T06:30:03.608Z, the
 // launch day's; 13.00's Frontend_Lobby_Background has the season13 case).
 const chapter2Served = { 11: { activeDate: "2019-10-15T08:00:00.000Z", lastModified: "2026-12-01T00:00:00.000Z" },
-  13: { activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2020-06-17T06:30:03.608Z" } };
+  13: { activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2020-06-17T06:30:03.608Z" },
+  // 15.00 (CL-14835335): the Wayback Machine's capture of Epic's page of 12 December 2020: "season15" for the lobby, "default" for the vault.
+  15: { activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2020-12-02T05:46:59.847Z", vault: { stage: "default" } } };
 const chapter2Backgrounds = (changelist) => {
   const season = seasonOfBuild(changelist);
   if (chapter2Served[season]) return { stage: `season${season}`, ...chapter2Served[season] };
@@ -587,7 +590,7 @@ export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
   const donutShop = cl >= donutShopFirstBuild && seasonOfBuild(cl) === donutShopSeason && donutShopOn(undefined, cl, now);
   const vault = donutShop ? { stage: donutShopStage, _type: "DynamicBackground", key: "vault" }
-    : entry.vault ? { backgroundimage: entry.vault.backgroundimage, stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
+    : entry.vault ? { ...(entry.vault.backgroundimage ? { backgroundimage: entry.vault.backgroundimage } : {}), stage: entry.vault.stage, _type: "DynamicBackground", key: "vault" }
       : background("vault");
   return {
     backgrounds: { backgrounds: [background("lobby"), vault], _type: "DynamicBackgroundList" },
@@ -608,6 +611,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
   const creativeFeaturesSection = creativeFeaturesFor(changelist, creativeFeatures, imageOrigin);
   const lobby = lobbyFor(changelist);
   const dynamicbackgrounds = dynamicBackgroundsFor(changelist);
+  const subscription = subscriptionFor(changelist);
   const battleRoyaleNews = battleRoyaleNewsFor(news, changelist, imageOrigin);
   // The mode select tiles (playlistimages.js): 4.0's to 5.30's playlistimages (Core-Backend #260, #319) and 5.40's
   // playlistinformation (#321), whose pictures the CMS cache keeps as the news one.
@@ -653,7 +657,9 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     // Season X's lobby background.
     ...(lobby ? { lobby } : {}),
     // 10.30's lobby and shop backgrounds.
-    ...(dynamicbackgrounds ? { dynamicbackgrounds } : {})
+    ...(dynamicbackgrounds ? { dynamicbackgrounds } : {}),
+    // 15.00's Fortnite Crew.
+    ...(subscription ? { subscription } : {})
   };
   if (loginMessage) {
     page.loginmessage = { loginmessage: { message: messageOf(isDefaultLoginMessage(loginMessage) ? undefined : loginMessage, defaultLoginMessage, changelist) } };

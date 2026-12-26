@@ -27,6 +27,7 @@ import { fortnitemaresDecorStates, holidayDecorStates } from "../../events/holid
 import { iceKingStates, iceStormMeltStates, iceStormStates } from "../../events/icestorm.js";
 import { festivusStates, showtimeStates } from "../../events/festivus.js";
 import { overtimeStates } from "../../events/overtime.js";
+import { legendaryQuestStates } from "../../events/legendaryquests.js";
 import { highStakes2019States } from "../../events/highstakes2019.js";
 import { buccaneersBountyStates } from "../../events/buccaneersbounty.js";
 import { airRoyaleStates } from "../../events/airroyale.js";
@@ -191,7 +192,7 @@ export function calendarRoutes({ tokens, settings }) {
       fortnitemares2019States(now), creativeCurse2019States(now), starWarsShipStates(now), galileoStates(now), galileo1130States(now), galileoChallenges1130States(now), galileoLive1130States(now), starWarsDayStates(now),
       winterfestStates(now), loveAndWarStates(now), goldLodge1150States(now), spyGamesStates(now), oroStates(now), deadpoolTakeoverStates(now), astronomicalStates(now), astronomicalChallengesStates(now), theDeviceStates(now), stormTheAgencyStates(now),
       floodWaterStates(now), giantWhirlpoolStates(now), nexusWarTeaserStates(now), marvelLandmarkStates(now), starkBeaconStates(now), starkWhiteboardStates(now), starkHangarStates(now), turboStates(now), galactusSkyStates(now), galactusCountdownStates(now), galactusEventStates(now), starkBusStates(now), birthday1420States(now), midasRevengeStates(now),
-      earthquakesStates(now), s8HeatStates(now));
+      earthquakesStates(now), s8HeatStates(now), legendaryQuestStates(now));
     const rocketChange = rocket[1]?.validFrom ?? null;
     const cacheExpire = new Date(Math.min(now.getTime() + cacheMinutes * 60000, weeklyEnd?.getTime() ?? Infinity, dailyEnd?.getTime() ?? Infinity, rocketChange ?? Infinity,
       seasonEnds?.getTime() ?? Infinity, ltmChange?.getTime() ?? Infinity, challengeChange?.getTime() ?? Infinity, ...Object.values(stwEnds).map((end) => end.getTime()))).toISOString();

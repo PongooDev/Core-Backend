@@ -735,6 +735,16 @@ const playlistImages1460Build = 14786821;
 const epicPlaylistImagesFrom1460 = { Playlist_Junior_32: `${tiles}/14BR_Galactus_Is_Here-1024x512-eaaafab10925f7a6d7be8c8075cd05d301583ac3.jpg` };
 const playlistViolatorsFrom1460 = { Playlist_Junior_32: "LIVE EVENT" };
 const playlistTextsFrom1460 = { Playlist_Junior_32: { display_name: "THE DEVOURER OF WORLDS", description: "Defend the Island to save all Reality!" } };
+// Chapter 2 Season 5's page (15.00, CL-14835335), the same capture: Season 15's launch tiles (15br-launch-modetiles-solo, -duos, -squad and -trios) and
+// Team Rumble's. Fetched from Epic's CDN 2026-12-26 (200, image/jpeg, 1024x512), each kept under its SHA-1.
+const playlistImages1500Build = 14835335;
+const epicPlaylistImagesFrom1500 = {
+  Playlist_DefaultSolo: `${tiles}/15BR_Launch_ModeTiles_Solo-1024x512-c6425e9ea8aa2339a48e7d45267c4ccaa3ab3427.jpg`,
+  Playlist_DefaultDuo: `${tiles}/15BR_Launch_ModeTiles_Duos-1024x512-b4bc0856997692494632e2d995e4db9d8d9db186.jpg`,
+  Playlist_DefaultSquad: `${tiles}/15BR_Launch_ModeTiles_Squad-1024x512-20fe58ad619d03e16668ec3cfd7d2480c4da4e5b.jpg`,
+  Playlist_Trios: `${tiles}/15BR_Launch_ModeTiles_Trios-1024x512-11fd4178f6f989e2fa15320b04f684f1dedf25fa.jpg`,
+  Playlist_Respawn_24: `${tiles}/15BR_Team_Rumble-1024x512-da2554c164f5c860d4e5740d60f23d06ebb52bf7.jpg`
+};
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -772,7 +782,8 @@ const playlistTextsOf = (playlistName, changelist) =>
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1460Build ? epicPlaylistImagesFrom1460[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1500Build ? epicPlaylistImagesFrom1500[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1460Build ? epicPlaylistImagesFrom1460[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1440Build ? epicPlaylistImagesFrom1440[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1430Build ? epicPlaylistImagesFrom1430[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1420Build ? epicPlaylistImagesFrom1420[playlistName] : undefined)

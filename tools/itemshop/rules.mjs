@@ -55,7 +55,8 @@ export const seasons = {
       "AthenaCharacter:cid_864_athena_commando_f_elastic_e": ["AthenaDance:emoji_s14_elastic_disguise"],
       "AthenaBackpack:bid_609_elasticcape": ["AthenaDance:emoji_s14_elastic_water"],
       "AthenaBackpack:bid_610_elastichologram": ["AthenaDance:emoji_s14_elastic_cupcake"]
-    } }
+    } },
+  15: { start: "2020-12-02", end: "2021-03-15", epicBundles: true, specialOffers: true, pricesLast: true }
 };
 
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page

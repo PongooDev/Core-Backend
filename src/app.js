@@ -118,6 +118,7 @@ import { createLocalTls } from "./tls/service.js";
 import { createAdminAuthStore } from "./admin/auth.js";
 import { parseAdminHosts } from "./admin/local.js";
 import { coreVivoxRoutes } from "./services/core/vivox.js";
+import { inventoryRoutes } from "./services/inventory/inventory.js";
 import { voiceRoutes } from "./services/fortnite/voice.js";
 import { createVivoxService } from "./vivox/service.js";
 import { vivoxWebRoutes } from "./vivox/web.js";
@@ -386,6 +387,7 @@ export function createApp(config, context = createContext(config)) {
   // The lobby's party voice tokens (services/fortnite/voice.js) and the gameservers' Vivox signing (services/core/vivox.js).
   app.use(voiceRoutes(context));
   app.use(coreVivoxRoutes(context));
+  app.use(inventoryRoutes(context));
   // 7.00's Creative island codes (services/links/links.js).
   app.use(linksRoutes(context));
   app.use(statsRoutes(context));

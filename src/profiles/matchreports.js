@@ -39,6 +39,10 @@ const isArrivalOf = (sent, arrived) => arrived >= sent - earlyMs && arrived <= s
 export const isRepeat = (sentSecondsAgo) => Number.isFinite(sentSecondsAgo) && sentSecondsAgo >= 0;
 export const sentAt = (sentSecondsAgo, now = Date.now()) => (isRepeat(sentSecondsAgo) ? now - sentSecondsAgo * 1000 : now);
 
+// 15.00's quests given in the match are part of the report: the same advance with another list is another report.
+const transientList = (granted) => (Array.isArray(granted) ? granted : []).filter((entry) => typeof entry?.templateId === "string")
+  .map(({ templateId, objectives }) => ({ statName: `${templateId}:${JSON.stringify(objectives ?? [])}`, count: 1 }));
+
 function listKey(advance) {
   const list = (Array.isArray(advance) ? advance : []).filter((entry) => typeof entry?.statName === "string" && Number.isInteger(entry.count) && entry.count > 0)
     .map(({ statName, count }) => `${statName.toLowerCase()}:${count}`).sort();
@@ -48,8 +52,8 @@ function listKey(advance) {
 // Whether the list is new. Two firsts with one list are two matches' (or two saves'), so a first is only held against a repeat, and each
 // repeat stands for one first. from: the game session and match it names (matchmaking/sessions.js sourceOf), either null: another's is another list.
 const isOther = (one, two) => Boolean(one && two && one !== two);
-export function isNewAdvance(tracker, { advance, sentSecondsAgo } = {}, now = Date.now(), { sessionId = null, matchId = null } = {}) {
-  const key = listKey(advance);
+export function isNewAdvance(tracker, { advance, grantedTransientQuests, sentSecondsAgo } = {}, now = Date.now(), { sessionId = null, matchId = null } = {}) {
+  const key = listKey([...(Array.isArray(advance) ? advance : []), ...transientList(grantedTransientQuests)]);
   if (!key) return true;
   const repeat = isRepeat(sentSecondsAgo);
   const sent = sentAt(sentSecondsAgo, now);

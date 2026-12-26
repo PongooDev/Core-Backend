@@ -5,7 +5,7 @@ import { log } from "../../../log.js";
 import { getDifficulty } from "../../../gamedata/world.js";
 import { completeMissionAlert } from "../../../profiles/alerts.js";
 import { addDifficultyIncreaseRewards } from "../../../profiles/difficultyincrease.js";
-import { advanceAthenaObjectives, settleCreativePlaytime, settleDailyPunchCard } from "../../../profiles/athena.js";
+import { advanceAthenaObjectives, countTransientQuests, settleCreativePlaytime, settleDailyPunchCard } from "../../../profiles/athena.js";
 import { recordCatches } from "../../../profiles/collections.js";
 import { isNewAdvance, isNewCatchReport, sentAt } from "../../../profiles/matchreports.js";
 import { settleStwCosmeticLocker } from "../../../profiles/cosmeticlocker.js";
@@ -286,6 +286,11 @@ function queryServerProfile(context) {
   if (context.profileId === "profile0") settleStwCosmeticLocker(context.session);
 }
 
+const advanceMatchQuests = (session, body) => {
+  advanceAthenaObjectives(session, body?.advance);
+  countTransientQuests(session, body?.grantedTransientQuests);
+};
+
 export const serverCommands = {
   // The gameserver reads and locks a player's world profiles when it registers them (profiles/locks.js); a Frostnite run
   // that ended leaves its backpack (theater1) to be emptied at the first of the two (events/frostnite2018.js).
@@ -387,7 +392,7 @@ export const serverCommands = {
     if (profileId === "athena") {
       // Before the custom match rule: a repeat can come after the match's session, which names the key, is gone.
       if (!isNewAdvance(session.profile("athena"), req.body, Date.now(), { sessionId: sessionIdIn(req), matchId: matchIdIn(req) })) return log("MCP", `${req.params.accountId}'s challenge progress of that match was counted already`);
-      return customMatchSkips(context, req, "UpdateQuests", sentAt(req.body?.sentSecondsAgo)) || advanceAthenaObjectives(session, req.body?.advance);
+      return customMatchSkips(context, req, "UpdateQuests", sentAt(req.body?.sentSecondsAgo)) || advanceMatchQuests(session, req.body);
     }
     advance(session, req.body?.advance, context.primaryMissions.heldOrStart(req.params.accountId, savedFrom(context, req)));
   },
@@ -399,6 +404,13 @@ export const serverCommands = {
   EndBattleRoyaleGame({ req, session, context, profileId }) {
     log("MCP", `EndBattleRoyaleGame for ${req.params.accountId}: ${JSON.stringify({ ...req.body, advance: undefined })}`);
     if (profileId === "athena" && !customMatchSkips(context, req, "EndBattleRoyaleGame")) advanceAthenaObjectives(session, req.body?.advance);
+  },
+
+  // 15.00's (CL-14835335) name for it, with grantedTransientQuests: the quests characters and bounty boards gave in the match. Core's server sends
+  // that list with UpdateQuests.
+  EndBattleRoyaleGameV2({ req, session, context, profileId }) {
+    log("MCP", `EndBattleRoyaleGameV2 for ${req.params.accountId}: ${JSON.stringify({ ...req.body, advance: undefined })}`);
+    if (profileId === "athena" && !customMatchSkips(context, req, "EndBattleRoyaleGameV2")) advanceMatchQuests(session, req.body);
   },
 
   // UFortMcpProfileAthena::ReportConsumableUsed {usedQuantity, itemType}: Battle Royale's consumables aren't kept in a

@@ -12,7 +12,13 @@ import { log } from "../log.js";
 // A count of 0 is a kind only looked at in the match (MarkCollectionItemSeen, a player controller's function, 0x6FA5630): its seenState alone is
 // taken. The client names no command of its own that marks a kind seen in the lobby, only the two above.
 const fishCategory = "CollectableFish";
-const seenStates = ["Unknown", "New", "Known", "NewlyCollected", "Collected", "NewBest", "NewRecord"];
+const seenStates = ["Unknown", "New", "Known", "NewlyCollected", "Collected", "NewBest", "NewRecord", "NewLocation", "NewlyCompleted", "Complete"];
+// 15.00 (CL-14835335) adds the characters met (CollectionDataCharacter, 40 of them), UFortMcpCollectableCharacter::AddToPlayerCollection (0x28F7610)
+// and SavePlayerQuestUpdate (0x2918F40): templateId and variantTag as a fish's, from the character's tag (0x28F0680: its last part the kind, the
+// one before it the species, so AISpawnerData.Type.Tandem.Guide is a kind of CollectableCharacter:Tandem), contextTags the places it was met,
+// added to the ones held, and properties {questsGiven, questsCompleted}, totals. The server sends it as it does a fish.
+const characterCategory = "CollectableCharacter";
+const characterTag = /^AISpawnerData\.Type\.(\w{1,40})\.\w{1,60}$/i;
 
 // What a request may hold: a fish tag (Fish.<species>.<kind>) and its species' template id, and numbers and lists no match comes near; and the
 // kinds a season's collection may (14.00 has 40).
@@ -49,8 +55,31 @@ export function settleCollections(session, season = collectionSeasonOf()) {
   for (const [itemId, item] of Object.entries(own)) tracker.addItem(itemId, item);
 }
 
+const contextTagsOf = (entry) => (Array.isArray(entry.contextTags) ? entry.contextTags
+  .filter((tag) => typeof tag === "string" && tag.length <= limits.tagLength).slice(0, limits.tags) : []);
+
+function characterOf(entry, variantTag) {
+  const templateId = `${characterCategory}:${characterTag.exec(variantTag)[1]}`;
+  const count = entry.count ?? 1;
+  const total = (value) => (Number.isInteger(value) && value > 0 ? Math.min(value, limits.count) : 0);
+  if (!same(entry.category, templateId) || !Number.isInteger(count) || count < 0 || count > limits.count) return null;
+  return { templateId, count, character: true, seenState: seenStates.find((state) => same(state, entry.seenState)),
+    kind: { variantTag, contextTags: contextTagsOf(entry),
+      properties: { questsGiven: total(entry.properties?.questsGiven), questsCompleted: total(entry.properties?.questsCompleted) } } };
+}
+
+// A character met again: its new places are added, and its quest totals never go down.
+function metAgain(before, kind) {
+  const held = before.contextTags ?? [];
+  const added = kind.contextTags.filter((tag) => !held.some((own) => same(own, tag)));
+  const higher = (name) => Math.max(Number(before.properties?.[name] ?? 0), kind.properties[name]);
+  return { newPlace: added.length > 0, entry: { ...before, contextTags: [...held, ...added].slice(0, limits.tags),
+    properties: { questsGiven: higher("questsGiven"), questsCompleted: higher("questsCompleted") } } };
+}
+
 function catchOf(entry) {
   const variant = String(entry?.variant ?? "");
+  if (characterTag.test(variant)) return characterOf(entry, variant);
   const [, species] = fishTag.exec(variant) ?? [];
   const templateId = `${fishCategory}:${species}`;
   const length = sizeOf(entry?.properties?.length);
@@ -63,8 +92,7 @@ function catchOf(entry) {
     seenState: seenStates.find((state) => same(state, entry.seenState)),
     kind: {
       variantTag: variant,
-      contextTags: Array.isArray(entry.contextTags) ? entry.contextTags
-        .filter((tag) => typeof tag === "string" && tag.length <= limits.tagLength).slice(0, limits.tags) : [],
+      contextTags: contextTagsOf(entry),
       properties: { length, ...(weight === null ? {} : { weight }) }
     }
   };
@@ -78,16 +106,17 @@ export function recordCatches({ session, tracker, profileId }, entries) {
       log("MCP", `A catch of ${session.accountId}'s left out: ${JSON.stringify(entry)?.slice(0, 200)}`);
       continue;
     }
-    const { templateId, count, seenState, kind } = caught;
+    const { templateId, count, seenState, kind, character } = caught;
     const [itemId, item] = Object.entries(tracker.profile.items).find(([, held]) => same(held.templateId, templateId)) ?? [];
     const collected = collectedOf(item);
     const before = collected.find(({ variantTag }) => same(variantTag, kind.variantTag));
     if (!before && (count === 0 || kindsHeld(tracker.profile) >= limits.kinds)) continue;
-    const best = !before || (count > 0 && kind.properties.length > Number(before.properties?.length ?? 0));
+    const again = character && before ? metAgain(before, kind) : null;
+    const best = !before || (!again && count > 0 && kind.properties.length > Number(before.properties?.length ?? 0));
     const after = {
-      ...(best ? kind : before),
+      ...(again?.entry ?? (best ? kind : before)),
       variantTag: before?.variantTag ?? kind.variantTag,
-      seenState: seenState ?? (!before ? "NewlyCollected" : best ? "NewBest" : before.seenState ?? "Collected"),
+      seenState: seenState ?? (!before ? "NewlyCollected" : best ? "NewBest" : again?.newPlace ? "NewLocation" : before.seenState ?? "Collected"),
       count: (before?.count ?? 0) + count
     };
     if (!item) tracker.addItem(crypto.randomUUID(), { templateId, attributes: { collected: [after] }, quantity: 1 });

@@ -196,10 +196,17 @@ export const season13EndDay = Date.parse("2020-08-27T00:00:00.000Z");
 // Chapter 2 Season 4's replay: its 97 days, 27 August to 1 December 2020 (Chapter 2 Season 5 began 2 December).
 export const season14FirstDay = Date.parse("2020-08-27T00:00:00.000Z");
 export const season14EndDay = Date.parse("2020-12-02T00:00:00.000Z");
+// Chapter 2 Season 5's replay: its 104 days, 2 December 2020 to 15 March 2021 (Chapter 2 Season 6 began 16 March).
+export const season15FirstDay = Date.parse("2020-12-02T00:00:00.000Z");
+export const season15EndDay = Date.parse("2021-03-16T00:00:00.000Z");
+const legendaryWeekMs = 7 * 24 * 60 * 60 * 1000;
+const legendaryQuestsAt = Date.parse("2020-12-03T00:00:00.000Z");
+export const legendaryWeekFlag = (week) => `EventFlag.LTQ_S15_Legendary_Week_${String(week).padStart(2, "0")}`;
 const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, season6EndDay], 7: [season7FirstDay, season7EndDay],
   8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay],
   11: [season11FirstDay, season11EndDay], 12: [season12FirstDay, season12EndDay],
-  13: [season13FirstDay, season13EndDay], 14: [season14FirstDay, season14EndDay] };
+  13: [season13FirstDay, season13EndDay], 14: [season14FirstDay, season14EndDay],
+  15: [season15FirstDay, season15EndDay] };
 export const datedSeasonOf = (event) => event.season ?? 5;
 const daysOf = (event) => seasonDays[datedSeasonOf(event)];
 // The replay's moment now for an event's season: momentNowMs is that moment (ms), or a function of the season that gives it.
@@ -1269,6 +1276,10 @@ export const datedEvents = [
     challenges: "Season14_Schedule_Event_Fortnightmares", steps: [
       step("challenges", "The Fortnitemares challenges, and the Ghostbusters' car at Camp Cod", [fortnitemares2020BR, midasRevengeCalendarEvent, ghostbustersCarEvent], midasRevengeAt, midasRevengeEnd)
     ] },
+  // 15.00's Legendary Quests (events/legendaryquests.js): a week each.
+  { id: "legendaryQuests1500", name: "the Legendary Quests (15.00)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
+    steps: [1, 2, 3].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_0${week}`],
+      legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
   // 14.20's Boost Pad (events/nexuswar.js).
   { id: "llamaRama2020", name: "The Boost Pad (14.20)", season: 14, flag: llamaRamaEvent, anchor: "boostPad", parts: 2,
     steps: [step("boostPad", "The Boost Pad, in place of Fancy View", [llamaRamaEvent], llamaRamaAt, llamaRamaEnd)] },
