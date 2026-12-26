@@ -7,6 +7,7 @@ import { inBuild } from "../src/builds/context.js";
 import { cramSession2020Quests } from "../src/events/cramsession2018.js";
 import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { eventQuests } from "../src/events/fortnitemares.js";
+import { getQuest } from "../src/gamedata/quests.js";
 import { claimQuest, completeQuest, grant } from "../src/profiles/progress.js";
 import { findQuestItem } from "../src/profiles/quests.js";
 import { openSession } from "../src/profiles/session.js";
@@ -102,4 +103,24 @@ test("Cram Session comes back from 31 October to 20 November on 14.30's replay",
     .filter(({ categoryName }) => categoryName === "MiniBossCategory").flatMap(({ missionAlertRewards }) => missionAlertRewards.items.map(({ itemType }) => itemType))));
   assert.ok(!items("2020-11-05").some((id) => id.includes("zcp_mtx_")));
   assert.ok(items("2020-10-20").some((id) => id.includes("zcp_mtx_")));
+});
+
+test("14.50 has Cram Session too: four lines of ten stages, each with its rewards", () => {
+  const v1450 = "14643651";
+  const given = (day) => onSeason14(day, () => inBuild(v1450, () => eventQuests().filter((id) => id.startsWith("autumnquest_")).sort()));
+  for (const day of ["2020-11-05", "2020-11-19"]) assert.deepEqual(given(day), [...cramSession2020Quests].sort(), day);
+  assert.deepEqual(given("2020-11-22"), []);
+  inBuild(v1450, () => {
+    for (const first of cramSession2020Quests) {
+      const stages = [];
+      for (let id = first; id; ) {
+        const quest = getQuest(id);
+        assert.ok(quest, id);
+        stages.push(quest);
+        id = (quest.hiddenRewards ?? []).find(({ templateId }) => /^Quest:/i.test(templateId))?.templateId.slice("Quest:".length);
+      }
+      assert.equal(stages.length, 10, first);
+      assert.ok(stages.every(({ rewards }) => rewards.length > 0), first);
+    }
+  });
 });
