@@ -197,7 +197,7 @@ test("the purchase flow's page is at the backend address the game used, on 1.8 t
       path: `http://${host}/fortnite/api/cloudstorage/system/DefaultGame.ini`, headers: { Host: host, "User-Agent": agent31, Authorization: `bearer ${token}` } })).body))?.[1];
     assert.equal(await viaProxy("play.example.com:40123"), "http:///play.example.com:40123/purchase");
     assert.equal(await viaProxy("fortnite-public-service-prod11.ol.epicgames.com"), `http:///127.0.0.1:${backend.port}/purchase`, "no CoreRedirect");
-    assert.equal(await viaProxy("api.echofn.org"), `http:///127.0.0.1:${backend.port}/purchase`, "a build's own backend (#261)");
+    assert.equal(await viaProxy("api.example.org"), `http:///127.0.0.1:${backend.port}/purchase`, "a build's own backend (#261)");
 
     // The page, and its Complete purchase, answer for that address.
     const player = await userLogin(backend.port, "RemotePageBuyer");

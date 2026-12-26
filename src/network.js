@@ -221,7 +221,7 @@ function hostHeaderAddress(req) {
 
 // A request the game's -httpproxy carried (Core-Backend #261): in absolute form ("GET http://host/path", proxy.js
 // originForm) or through one of its CONNECT tunnels (proxy.js). Its Host is the name the game asked for (an Epic host,
-// or another backend's such as api.echofn.org), not an address of this backend: what the game reaches without HTTP
+// or another backend's such as api.example.org), not an address of this backend: what the game reaches without HTTP
 // (the matchmaking WebSocket, libwebsockets, which goes through neither CoreRedirect nor, before 12.00, the proxy, and the
 // purchase flow's browser) looks that name up itself, and "getaddrinfo failed" when the PC can't. Those are handed
 // the address the connection came in on instead (network.directHost).
@@ -246,7 +246,7 @@ export function requestHost(req) {
 // flow's page (services/fortnite/purchase.js). Null for a CONNECT tunnel's request (an https:// host), an Epic host (no
 // CoreRedirect), or one that isn't a plain host and port. Through the proxy the host must also name its port: the
 // launcher's backend address always does ("http://<host>:<port>", Core-Launcher BackendEndpoint.Url), where a build's
-// own other backend (#261's api.echofn.org) doesn't, and is no address of this backend.
+// own other backend (#261's api.example.org) doesn't, and is no address of this backend.
 export function sentToHost(req) {
   if (req?.socket?.httpProxyTunnel) return null;
   const host = plainHost(req);

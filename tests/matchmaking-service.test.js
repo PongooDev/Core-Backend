@@ -403,15 +403,15 @@ test("a ticket the -httpproxy carried names the address the connection came in o
     const headers = (host) => ({ Host: host, "User-Agent": certUserAgent, Authorization: `bearer ${player.token}` });
     const direct = `ws://127.0.0.1:${backend.port}`;
 
-    // https://api.echofn.org through the proxy's CONNECT tunnel: the WebSocket, outside the proxy, couldn't look it up.
-    const tunnel = await openTunnel(backend.port, "api.echofn.org");
-    const tunnelled = await send({ createConnection: () => tunnel, path, headers: headers("api.echofn.org") });
+    // https://api.example.org through the proxy's CONNECT tunnel: the WebSocket, outside the proxy, couldn't look it up.
+    const tunnel = await openTunnel(backend.port, "api.example.org");
+    const tunnelled = await send({ createConnection: () => tunnel, path, headers: headers("api.example.org") });
     assert.equal(tunnelled.status, 200);
     assert.equal(tunnelled.body.serviceUrl, direct);
     tunnel.destroy();
 
     // http:// in absolute form, as the proxy carries plain HTTP.
-    const absolute = await send({ host: "127.0.0.1", port: backend.port, path: `http://api.echofn.org${path}`, headers: headers("api.echofn.org") });
+    const absolute = await send({ host: "127.0.0.1", port: backend.port, path: `http://api.example.org${path}`, headers: headers("api.example.org") });
     assert.equal(absolute.body.serviceUrl, direct);
 
     // A direct request keeps its Host (CoreRedirect's backend address), and an https reverse proxy its forwarded host.

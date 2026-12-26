@@ -97,8 +97,8 @@ test("a request an https reverse proxy forwarded is answered with the proxy's ho
 test("a request the -httpproxy carried is answered with the address its connection came in on (Core-Backend #261)", () => {
   const request = (socket, headers, extra = {}) => ({ socket: { localPort: 5595, ...socket }, headers, ...extra });
   const local = { remoteAddress: "::ffff:127.0.0.1", localAddress: "::ffff:127.0.0.1" };
-  const tunnelled = request({ ...local, httpProxyTunnel: "api.echofn.org:443" }, { host: "api.echofn.org" });
-  const absolute = request(local, { host: "api.echofn.org" }, { viaHttpProxy: true });
+  const tunnelled = request({ ...local, httpProxyTunnel: "api.example.org:443" }, { host: "api.example.org" });
+  const absolute = request(local, { host: "api.example.org" }, { viaHttpProxy: true });
   const direct = request(local, { host: "play.example.com:40123" });
   assert.deepEqual([viaHttpProxy(tunnelled), viaHttpProxy(absolute), viaHttpProxy(direct)], [true, true, false]);
   assert.equal(requestHost(tunnelled), null);
@@ -111,7 +111,7 @@ test("a request the -httpproxy carried is answered with the address its connecti
   assert.equal(sentToHost(request(local, { host: "fortnite-public-service-prod11.ol.epicgames.com:80" }, { viaHttpProxy: true })), null);
   assert.equal(createNetwork().directHost(tunnelled), "127.0.0.1:5595");
   // A friend on the internet whose -httpproxy names this PC: the public address; on its network, the address it used.
-  const friend = request({ remoteAddress: "198.51.100.20", localAddress: "192.168.1.10", httpProxyTunnel: "api.echofn.org:443" }, { host: "api.echofn.org" });
+  const friend = request({ remoteAddress: "198.51.100.20", localAddress: "192.168.1.10", httpProxyTunnel: "api.example.org:443" }, { host: "api.example.org" });
   assert.equal(createNetwork({ publicAddress: "203.0.113.7" }).directHost(friend), "203.0.113.7:5595");
   assert.equal(createNetwork().directHost(request({ remoteAddress: "192.168.1.30", localAddress: "192.168.1.10" }, {}, { viaHttpProxy: true })), "192.168.1.10:5595");
   assert.equal(createNetwork().directHost(request({ remoteAddress: "fd00::30", localAddress: "fd00::10" }, {}, { viaHttpProxy: true })), "[fd00::10]:5595");
