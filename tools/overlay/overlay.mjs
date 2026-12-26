@@ -23,12 +23,17 @@ const read = (file) => JSON.parse(fs.readFileSync(file, "utf8"));
 const out = path.join(root, "gamedata", changelist);
 const written = [];
 // tools/githooks/pre-commit takes no file over 5 MB but items.json and upgrades.json: another that is over it (14.00's athena.json, 5.3 MB)
-// is written with one space a level.
+// is written with one space a level, and one that is over it still (15.00's athena.json) with each entry of its sections on a line of its own.
 const maxCommitted = 5 * 1024 * 1024;
 const jsonText = (name, value) => {
   const text = JSON.stringify(value, null, 2) + "\n";
-  return Buffer.byteLength(text) <= maxCommitted || ["items.json", "upgrades.json"].includes(name) ? text : JSON.stringify(value, null, 1) + "\n";
+  if (Buffer.byteLength(text) <= maxCommitted || ["items.json", "upgrades.json"].includes(name)) return text;
+  const narrow = JSON.stringify(value, null, 1) + "\n";
+  return Buffer.byteLength(narrow) <= maxCommitted ? narrow : entryLines(value);
 };
+const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+const entryLines = (value) => `{\n${Object.entries(value).map(([section, entries]) => ` ${JSON.stringify(section)}: ${!isObject(entries) ? JSON.stringify(entries)
+  : `{\n${Object.entries(entries).map(([key, entry]) => `  ${JSON.stringify(key)}: ${JSON.stringify(entry)}`).join(",\n")}\n }`}`).join(",\n")}\n}\n`;
 for (const name of fs.readdirSync(buildDir).filter((file) => file.endsWith(".json")).sort()) {
   const certFile = path.join(certDir, name);
   if (!fs.existsSync(certFile)) throw new Error(`${name} is missing from ${certDir}`);

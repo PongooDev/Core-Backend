@@ -195,7 +195,7 @@ var schematicRecipes = new Dictionary<string, (int Produced, List<(string Templa
 var craftingRecipes = new SortedDictionary<string, object>(StringComparer.Ordinal);
 foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && assetTypes.IsItemPath(f.Path)))
 {
-    var gamePath = "/Game/" + file.PathWithoutExtension["FortniteGame/Content/".Length..];
+    var gamePath = ContentPaths.ToGame(file.PathWithoutExtension);
     var assetName = gamePath.Split('/').Last();
     if (!provider.TryLoadPackage(file, out var package)) continue;
     var export = package.GetExports().FirstOrDefault(e => e.Name.Equals(assetName, StringComparison.OrdinalIgnoreCase));
@@ -1494,7 +1494,8 @@ var variantTokens = new SortedDictionary<string, object>(StringComparer.Ordinal)
 var testCosmetics = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "DynamicsTestGlider", "Glider_ProxyTest", "Glider_TestStaticParts", "Pickaxe_ID_zzz_StatDebugger", "Dev_Test_Pickaxe_StatDebugger",
     "Dev_Test_Pickaxe", "SPID_000_TestSpray", "TOY_000_TestToy" };
 var cosmeticKeys = new List<(string TemplateId, string Class, string AssetName, string? Hero, string? Icon, string DisplayName)>();
-foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Athena/Items/", StringComparison.OrdinalIgnoreCase)))
+foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset"
+    && (f.Path.StartsWith("FortniteGame/Content/Athena/Items/", StringComparison.OrdinalIgnoreCase) || ContentPaths.IsSeasonItem(f.Path))))
 {
     // The test characters: 00_TestAssets, and from 3.2 (CL-3935073) Characters/Dev_TestAsset. 3.5 (CL-4000805) adds test
     // gliders (DynamicsTestGlider, Glider_ProxyTest, Glider_TestStaticParts: "Glider", Handmade) and a debug harvesting tool
@@ -1504,7 +1505,7 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
     // (CL-4214610) a test toy (TOY_000_TestToy).
     if (file.Path.Contains("/00_TestAssets/", StringComparison.OrdinalIgnoreCase) || file.Path.Contains("/Dev_TestAsset.", StringComparison.OrdinalIgnoreCase)) continue;
     if (testCosmetics.Contains(Path.GetFileNameWithoutExtension(file.Path))) continue;
-    var gamePath = "/Game/" + file.PathWithoutExtension["FortniteGame/Content/".Length..];
+    var gamePath = ContentPaths.ToGame(file.PathWithoutExtension);
     var assetName = gamePath.Split('/').Last();
     if (!provider.TryLoadPackage(file, out var package)) continue;
     var export = package.GetExports().FirstOrDefault(e => e.Name.Equals(assetName, StringComparison.OrdinalIgnoreCase));
@@ -1529,6 +1530,8 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
     {
         var quest = (SortedDictionary<string, object>)Quest(properties, assetTypes);
         if (export.ExportType == "FortFeatItemDefinition") quest["feat"] = true;
+        // Season 15's Milestones count the finished quests by rarity (profiles/athena.js giveRarityToken).
+        if (ContentPaths.IsSeasonItem(file.Path) && Enum(properties["Rarity"]) is { } rarity) quest["rarity"] = rarity;
         if (properties["Category"]?["RowName"]?.GetValue<string>() is { } category and not "None") quest["category"] = category;
         if (properties["Weight"]?.GetValue<float>() is float weight) quest["weight"] = weight;
         // 3.0's (CL 3901517) challenge bundles' quests (EFortQuestType::AthenaChallengeBundleQuest) can be done by some of
@@ -1544,7 +1547,7 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
         // 5.40's "in different matches" challenges (bAthenaUpdateObjectiveOncePerMatch): a match moves each objective once.
         if (properties["bAthenaUpdateObjectiveOncePerMatch"]?.GetValue<bool>() == true)
             quest["oncePerMatch"] = true;
-        AddTableRewards(quest, provider, properties, export.Name, rewardTables);
+        AddTableRewards(quest, provider, properties, export.Name, rewardTables, ContentPaths.IsSeasonItem(file.Path));
         athenaQuests[export.Name.ToLowerInvariant()] = quest;
         continue;
     }
@@ -1864,7 +1867,7 @@ var unmatchedDisplayAssets = new List<string>();
 var displayAssetOwners = new Dictionary<string, string>(StringComparer.Ordinal);
 foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Catalog/DisplayAssets/", StringComparison.OrdinalIgnoreCase)))
 {
-    var gamePath = "/Game/" + file.PathWithoutExtension["FortniteGame/Content/".Length..];
+    var gamePath = ContentPaths.ToGame(file.PathWithoutExtension);
     var assetName = gamePath.Split('/').Last();
     if (!provider.TryLoadPackage(file, out var package)) continue;
     var export = package.GetExports().FirstOrDefault(e => e.ExportType == "FortMtxOfferData" && e.Name.Equals(assetName, StringComparison.OrdinalIgnoreCase));
@@ -1927,7 +1930,7 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
     // BRSeason3 storefront. A season whose curves an earlier season already names is such a stand-in, not the build's
     // season, so the newest season with curves of its own is taken; earlier builds have no stand-in.
     var seasons = athenaData!["SeasonXpLevelsTable"] is not null ? [] : provider.Files.Values
-        .Where(f => f.Extension == "uasset" && Regex.IsMatch(f.Path, @"^FortniteGame/Content/Athena/Items/Seasons/AthenaSeason\d+\.uasset$", RegexOptions.IgnoreCase))
+        .Where(f => f.Extension == "uasset" && Regex.IsMatch(f.Path, @"^FortniteGame/(Content/Athena/Items/Seasons|Plugins/GameFeatures/BattlepassS\d+/Content/SeasonData)/AthenaSeason\d+\.uasset$", RegexOptions.IgnoreCase))
         .OrderByDescending(f => int.Parse(Regex.Match(f.Path, @"(\d+)\.uasset$").Groups[1].Value))
         .Select(f => LoadExport(provider, f.Path, "AthenaSeasonItemDefinition")["Properties"])
         .Where(properties => properties?["SeasonXpCurve"] is not null)
@@ -2375,7 +2378,7 @@ static SortedDictionary<string, object> Objective(JsonNode o, AssetTypes assetTy
 static string GamePath(string objectPath)
 {
     var package = objectPath.Split('.')[0];
-    if (package.StartsWith("FortniteGame/Content/")) package = "/Game/" + package["FortniteGame/Content/".Length..];
+    package = ContentPaths.ToGame(package);
     return $"{package}.{package.Split('/').Last()}";
 }
 
@@ -2403,8 +2406,7 @@ static string PackageFile(JsonNode? reference)
         _ => reference!.GetValue<string>()
     };
     path = path.Split('.')[0];
-    if (path.StartsWith("/Game/")) path = "FortniteGame/Content/" + path["/Game/".Length..];
-    return path + ".uasset";
+    return ContentPaths.ToFile(path) + ".uasset";
 }
 
 // The Backpack-type parts (EFortCustomPartType::Backpack) of a hero's specializations, as lower-case part names.
@@ -2453,7 +2455,7 @@ static JsonObject LoadRows(DefaultFileProvider provider, JsonNode? reference)
 // Battle Royale mission names one of two one-row tables for every quest (QuestTemplateId "*"): Athena/Items/Quests/
 // AthenaChallengeRewardS11Std (52,000 season XP) and AthenaChallengeRewardS11Low (14,000).
 static void AddTableRewards(SortedDictionary<string, object> quest, DefaultFileProvider provider, JsonNode properties, string questName,
-    Dictionary<string, JsonObject> tables)
+    Dictionary<string, JsonObject> tables, bool nextStage = false)
 {
     if (properties["RewardsTable"] is not JsonObject reference || reference["ObjectPath"] is null) return;
     var key = PackageFile(reference);
@@ -2476,11 +2478,12 @@ static void AddTableRewards(SortedDictionary<string, object> quest, DefaultFileP
         else rewards.Add(reward);
     }
     // The quest's own Rewards stand beside its table's: 14.40's quest_s14_fortnightmares_q02, _q05 and _q08 name an item and a table of XP (🟡 both
-    // paid, as nothing else gives the items). Left out: a reward that is a quest (AthenaQuest_CB_Wood_1's follow-up, 13.20 on), an item the
+    // paid, as nothing else gives the items). Left out: a reward that is a quest (AthenaQuest_CB_Wood_1's follow-up, 13.20 on) but Season 15's
+    // next stages (nextStage: Quest_S15_W1_VR_Q01 gives Q02, which nothing else gives), an item the
     // table has too, and the five Battle Stars some templates still carry (quest_s12_daily_*), which no season from 11 on has.
     if (rewards.Count > 0)
         quest["rewards"] = (quest.TryGetValue("rewards", out var own) ? ((System.Collections.IEnumerable)own).Cast<SortedDictionary<string, object>>() : [])
-            .Where(reward => !((string)reward["templateId"]).StartsWith("Quest:", StringComparison.OrdinalIgnoreCase)
+            .Where(reward => (nextStage || !((string)reward["templateId"]).StartsWith("Quest:", StringComparison.OrdinalIgnoreCase))
                 && !string.Equals((string)reward["templateId"], "AccountResource:athenabattlestar", StringComparison.OrdinalIgnoreCase)
                 && !rewards.Any(other => string.Equals((string)other["templateId"], (string)reward["templateId"], StringComparison.OrdinalIgnoreCase)))
             .Concat(rewards).ToList();
@@ -2777,6 +2780,30 @@ static class ItemClasses
         Lineage(itemClass).Where(ConstructorMaxStackSize.ContainsKey).Select(c => ConstructorMaxStackSize[c]).First();
 }
 
+// The game's paths ("/Game/Dir/Name", and "/BattlepassS15/Dir/Name" for a game feature plugin's) and the files they are.
+static class ContentPaths
+{
+    const string Game = "FortniteGame/Content/", Features = "FortniteGame/Plugins/GameFeatures/";
+
+    public static string ToGame(string file)
+    {
+        if (file.StartsWith(Game, StringComparison.OrdinalIgnoreCase)) return "/Game/" + file[Game.Length..];
+        var feature = Regex.Match(file, $"^{Features}([^/]+)/Content/(.*)$", RegexOptions.IgnoreCase);
+        return feature.Success ? $"/{feature.Groups[1].Value}/{feature.Groups[2].Value}" : file;
+    }
+
+    public static string ToFile(string path)
+    {
+        if (path.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)) return Game + path["/Game/".Length..];
+        var feature = Regex.Match(path, "^/(?!Script/|Engine/)([^/]+)/(.*)$", RegexOptions.IgnoreCase);
+        return feature.Success ? $"{Features}{feature.Groups[1].Value}/Content/{feature.Groups[2].Value}" : path;
+    }
+
+    // The season's plugin, whose quests, bundles, schedules and tokens are the season's own.
+    public static bool IsSeasonFeature(string file) => Regex.IsMatch(file, $@"^{Features}BattlepassS\d+/", RegexOptions.IgnoreCase);
+    public static bool IsSeasonItem(string file) => Regex.IsMatch(file, $@"^{Features}BattlepassS\d+/Content/Items/", RegexOptions.IgnoreCase);
+}
+
 sealed class AssetTypes
 {
     private readonly DefaultFileProvider provider;
@@ -2795,12 +2822,24 @@ sealed class AssetTypes
             var directories = Regex.Matches(body, "Path=\"([^\"]+)\"").Select(m => m.Groups[1].Value.TrimEnd('/') + "/").ToArray();
             if (type.Length > 0 && directories.Length > 0) rules.Add((type, baseClass, directories));
         }
+        // 15.00 (CL 14835335): the season is a game feature plugin (BattlepassS15), whose GameFeatureData names its own folders to scan.
+        foreach (var data in provider.Files.Values.Where(f => ContentPaths.IsSeasonFeature(f.Path) && f.Path.EndsWith("/Content/GameFeatureData.uasset", StringComparison.OrdinalIgnoreCase)))
+        {
+            var root = ContentPaths.ToGame(data.Path)[..^"GameFeatureData.uasset".Length];
+            if (!provider.TryLoadPackage(data.Path, out var package)) continue;
+            var scans = JsonNode.Parse(JsonConvert.SerializeObject(package.GetExports().First()))!["Properties"]?["PrimaryAssetTypesToScan"]?.AsArray() ?? [];
+            foreach (var scan in scans)
+            {
+                var directories = scan!["Directories"]!.AsArray().Select(d => root + d!["Path"]!.GetValue<string>().Trim('/') + "/").ToArray();
+                rules.Add((scan["PrimaryAssetType"]!.GetValue<string>(), scan["AssetBaseClass"]!["AssetPathName"]!.GetValue<string>().Split('.').Last(), directories));
+            }
+        }
     }
 
     public bool IsItemPath(string filePath)
     {
-        if (!filePath.StartsWith("FortniteGame/Content/", StringComparison.OrdinalIgnoreCase)) return false;
-        var gamePath = "/Game/" + filePath["FortniteGame/Content/".Length..];
+        var gamePath = ContentPaths.ToGame(filePath);
+        if (gamePath == filePath) return false;
         return rules.Any(rule => rule.Directories.Any(d => gamePath.StartsWith(d, StringComparison.OrdinalIgnoreCase)));
     }
 
@@ -2811,7 +2850,7 @@ sealed class AssetTypes
         if (cache.TryGetValue(objectPath, out var known)) return known;
         // 4.4 (CL 4132537, a Battle Royale only archive): MetaRecipes rows name item definitions as "None" when their
         // package isn't in these paks; they are no item (Items leaves "None" out).
-        if (!objectPath.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase))
+        if (ContentPaths.ToFile(objectPath) == objectPath)
         {
             Console.Error.WriteLine($"not an item path: \"{objectPath}\"");
             return "None";
@@ -2819,7 +2858,7 @@ sealed class AssetTypes
 
         var packagePath = objectPath.Split('.')[0];
         var assetName = packagePath.Split('/').Last();
-        var file = "FortniteGame/Content/" + packagePath["/Game/".Length..] + ".uasset";
+        var file = ContentPaths.ToFile(packagePath) + ".uasset";
         exportClass ??= provider.TryLoadPackage(file, out var package)
             ? package.GetExports().FirstOrDefault(e => e.Name.Equals(assetName, StringComparison.OrdinalIgnoreCase))?.ExportType
             : null;
@@ -2863,7 +2902,7 @@ static class Missing
         if (path is not null)
         {
             path = path.Split('.')[0];
-            if (path.StartsWith("/Game/")) path = "FortniteGame/Content/" + path["/Game/".Length..];
+            path = ContentPaths.ToFile(path);
             if (provider.TryLoadPackage(path + ".uasset", out var package) && package.GetExports().Any(e => e.ExportType.EndsWith(type))) return true;
         }
         var missing = $"{type} {path ?? "(no reference)"}, asked for at line {new System.Diagnostics.StackTrace(true).GetFrame(2)?.GetFileLineNumber()}";
