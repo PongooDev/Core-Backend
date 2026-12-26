@@ -148,6 +148,11 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "rallyRoyaleSolo", "rallyRoyaleDuos", "rallyRoyaleSquads", "rallyRoyaleSolo24", "rallyRoyaleDuos24", "rallyRoyaleSquads24", "takeover12", "takeover8",
   // 14.40's (CL-14550713) Fortnitemares.
   "midasRevengeSolo", "midasRevengeDuos", "midasRevengeSquads",
+  // 14.40's fog playlists of the mode, and Battle Lab's Fortnitemares ones, off by default (#598).
+  "midasRevengeSoloThinFog", "midasRevengeSoloThickFog",
+  "midasRevengeDuosThinFog", "midasRevengeDuosThickFog",
+  "midasRevengeSquadsThinFog", "midasRevengeSquadsThickFog",
+  "battleLabFortnitemaresThinFog", "battleLabFortnitemares", "battleLabFortnitemaresThickFog",
   // 14.50's (CL-14643651) Score Royale.
   "scoreRoyaleSoloSeason14", "scoreRoyaleDuosSeason14", "scoreRoyaleSquadsSeason14",
   // 14.20's variants of Team Rumble.

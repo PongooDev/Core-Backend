@@ -13,7 +13,8 @@
 export const playlistRowsBuild = 6165369;
 
 // The game modes that stay from season to season, in the order of their row. Playlist_Respawn_24 is the default Team Rumble.
-const lastingPlaylists = ["Playlist_Playground", "Playlist_BattleLab", "Playlist_PlaygroundV2", "Playlist_Papaya", "Playlist_Respawn_24", "Playlist_Tutorial_1"];
+const lastingPlaylists = ["Playlist_Playground", "Playlist_BattleLab", "Playlist_BattleLab_Fortnitemares_MinFog",
+  "Playlist_BattleLab_Fortnitemares_MedFog", "Playlist_BattleLab_Fortnitemares_MaxFog", "Playlist_PlaygroundV2", "Playlist_Papaya", "Playlist_Respawn_24", "Playlist_Tutorial_1"];
 const lower = (value) => String(value ?? "").toLowerCase();
 const lastingRank = new Map(lastingPlaylists.map((name, index) => [lower(name), index]));
 const isLastingPlaylist = (playlistName) => lastingRank.has(lower(playlistName));

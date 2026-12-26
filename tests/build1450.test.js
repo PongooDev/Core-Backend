@@ -56,7 +56,7 @@ test("14.50 is a build of Chapter 2 Season 4", () => {
 test("Fortnitemares is over on 14.50: 14.40's modes without Midas' Revenge, and none of its flags on any day", () => {
   const on = (build) => ltms.filter(({ id }) => hasLtm(id, build)).map(({ id }) => id);
   const added = ["tournamentS14PickaxeFrenzy", "scoreRoyaleSoloSeason14", "scoreRoyaleDuosSeason14", "scoreRoyaleSquadsSeason14"];
-  assert.deepEqual(on(v1450).filter((id) => !added.includes(id)), on(v1440).filter((id) => !id.startsWith("midasRevenge")));
+  assert.deepEqual(on(v1450).filter((id) => !added.includes(id)), on(v1440).filter((id) => !/^midasRevenge(Solo|Duos|Squads)$/.test(id)));
   for (const [size, playlistId, teamSize] of [["Solo", 101, 1], ["Duos", 102, 2], ["Squads", 100, 4]]) {
     const id = `scoreRoyale${size}Season14`;
     const own = ltms.find((ltm) => ltm.id === id);

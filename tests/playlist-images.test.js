@@ -350,7 +350,7 @@ const tileFiles = [
   [["Playlist_DADBRO_Squads"], "playlistinformation/v94/11BR_LTM_ModeTile-1024x512-aae4d5b5eb1ea4eeb31f852c8b98516681bfe769.jpg"],
   [["Playlist_Creative_Hyena_G"], "playlistinformation/v94/11BR_2v2_GunFright_LTM-1024x512-f3b0f0157e8652a23db8abc23814d97893179e20.jpg"],
   // 11.31's Battle Lab (#1017).
-  [["Playlist_BattleLab"], "playlistinformation/v94/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg"]
+  [["Playlist_BattleLab", "Playlist_BattleLab_Fortnitemares_MinFog", "Playlist_BattleLab_Fortnitemares_MedFog", "Playlist_BattleLab_Fortnitemares_MaxFog"], "playlistinformation/v94/11BR_BattleLabs_PlaylistTile-(2)-1024x512-ca5f4e84a2941264f787239caa5458d0eabd39e3.jpg"]
 ];
 const tileOf = Object.fromEntries(tileFiles.flatMap(([names, file]) => names.map((name) => [name, epicTile(file)])));
 // 7.10 on: the 14 Days of Fortnite's own tiles for two playlists the earlier pages show with another.

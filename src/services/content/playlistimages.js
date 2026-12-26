@@ -423,7 +423,11 @@ export const epicPlaylistImages = {
   Playlist_Tutorial_1: tutorialTile,
   Playlist_DADBRO_Squads: stormKingTile,
   Playlist_Creative_Hyena_G: gunFrightTile,
-  Playlist_BattleLab: battleLabTile
+  Playlist_BattleLab: battleLabTile,
+  // 14.40's under Fortnitemares' sky (#598): the mode's own tile.
+  Playlist_BattleLab_Fortnitemares_MinFog: battleLabTile,
+  Playlist_BattleLab_Fortnitemares_MedFog: battleLabTile,
+  Playlist_BattleLab_Fortnitemares_MaxFog: battleLabTile
 };
 // The 14 Days of Fortnite's own tiles for playlists an earlier build's page already shows with another (7.10, CL-4667333,
 // and later): Disco Domination's holiday rerun (Playlist_Disco_32_Alt, BR_LTM_HolidayDisco) and Wild West's Squads
@@ -709,6 +713,21 @@ const epicPlaylistImagesFrom1440 = {
   Playlist_ArsenicCore_Duos: `${tiles}/14BR_Fortnitemares_Duos-1024x512-2eb9fb581c9e87acb74910a87114d73a075c1b94.jpg`,
   Playlist_ArsenicCore_Squads: `${tiles}/14BR_Fortnitemares_Squad-1024x512-d2a6ad83cb9baddd5515af383476d9718eae5ac7.jpg`
 };
+// The mode's fog playlists (events/ltms.js midasRevengeVariants, #598) have the same tiles, by their size. Epic's page (the Wayback Machine's capture of
+// 8 November 2020) names them for the _MaxFog playlists alone: 14br-fortnitemares-solo-1024x512-326832464, -duos-1024x512-326842571 and
+// -squad-1024x512-326850231, checked on Epic's CDN 2026-12-26 to be these files; it has no texts for them and no Fortnitemares tile for Battle Lab.
+// The assets are all named "Fortnitemares", and Battle Lab's "Battle Lab", so each has a name here (🟡 Core's words).
+const playlistTextsFrom1440 = {
+  Playlist_BattleLab_Fortnitemares_MinFog: { display_name: "Battle Lab: Thin Fog" },
+  Playlist_BattleLab_Fortnitemares_MedFog: { display_name: "Battle Lab: Fortnitemares" },
+  Playlist_BattleLab_Fortnitemares_MaxFog: { display_name: "Battle Lab: Thick Fog" }
+};
+for (const size of ["Solo", "Duos", "Squads"]) {
+  for (const [fog, text] of [["MinFog", "Thin Fog"], ["MaxFog", "Thick Fog"]]) {
+    epicPlaylistImagesFrom1440[`Playlist_ArsenicCore_${size}_${fog}`] = epicPlaylistImagesFrom1440[`Playlist_ArsenicCore_${size}`];
+    playlistTextsFrom1440[`Playlist_ArsenicCore_${size}_${fog}`] = { display_name: `Fortnitemares: ${text}` };
+  }
+}
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -738,7 +757,8 @@ const standInTileOf = (playlistName, changelist) => (defaultModeTileOf[playlistN
 
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1440Build ? playlistTextsFrom1440[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for

@@ -920,9 +920,9 @@ const build1420 = 14354056;
 // the asset too), and Rally Royale (GameFeatures/LTM/Argon, twelve playlists): 24, 20 or 16 players, and 24 without the Marvel powers.
 const build1430 = 14456520;
 // 14.40 (CL-14550713, Update v14.40, 21 October 2020): 14.30's playlists with the same ids and sizes, but Team Rumble's four variants, which are gone, and
-// Fortnitemares: Midas' Revenge (GameFeatures/LTM/ArsenicCore, 100 players). Its _MinFog and _MaxFog playlists differ in the time of day alone, and
-// Squads_MinFog_MaxFog is not for use (Epic's own name for it): none of them is served. Their assets have MaxTeamCount 103 (more teams than players: Core
-// takes the rest for the AI's); the teams below are the players'.
+// Fortnitemares: Midas' Revenge (GameFeatures/LTM/ArsenicCore, 100 players), with its _MinFog and _MaxFog playlists
+// (midasRevengeVariants below, a host's switches); Squads_MinFog_MaxFog isn't served (Epic's own PlaylistName for it ends in _DONOTUSE).
+// Their assets have MaxTeamCount 103 (more teams than players: Core takes the rest for the AI's); the teams below are the players'.
 const build1440 = 14550713;
 // 14.50 (CL-14643651, Update v14.50, 3 November 2020): 14.40's playlists with the same ids and sizes. Fortnitemares ended with it: Midas' Revenge's playlists
 // are still in the paks, but Epic didn't run them on it (endedFrom). New: Lachlan's Pickaxe Frenzy, a cup's
@@ -930,6 +930,27 @@ const build1440 = 14550713;
 const build1450 = 14643651;
 // Epic's news of 21 October 2020: from then until 3 November. 🟡 The hours are Core's.
 const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21T14:00:00Z", end: "2020-11-04" }];
+// The mode's fog playlists in 14.40's paks, still in 14.50's (Core-Backend #598), each a host's switch, off by default and listed on those two alone
+// (ownBuildsOnly). _MinFog and _MaxFog differ from the mode's three in the TimeOfDayManager alone, TODM_BR_s14_Fortnitemares_Thin and _Thick (volumetric
+// fog extinction 0.1 and 0.5, the mode's own 0.15 to 0.2; _Thick's fog also starts nearer, from 5250 against 10000). All are named "Fortnitemares";
+// services/content/playlistimages.js tells them apart.
+// Epic's page (the Wayback Machine's capture of 8 November 2020, playlistinformation lastModified 2020-10-16, before the event) names its tiles for the
+// _MaxFog playlists and none for the plain ones, so _MaxFog is very likely what Epic ran. 🟡 No source for the days themselves. Its Trios
+// (playlist_arseniccore_trios_maxfog) is in neither build's paks.
+// Not served: Playlist_Bots_ArsenicCore_* (the plain ones' BotVersionPlaylistName): the same mode for one party (MaxPlayers 1, 2 and 4) with the rest of
+// the 100 bots (14.40 0x21DB5F0 fills to MaxHumanAndBotParticipants), which the mode already does with few players in the queue.
+const midasRevengeVariants = [["Solo", 1], ["Duos", 2], ["Squads", 4]].flatMap(([size, players], index) =>
+  [["ThinFog", "_MinFog", "thin fog", 1165], ["ThickFog", "_MaxFog", "thick fog", 1265]].map(([id, fog, what, firstId]) => (
+    { id: `midasRevenge${size}${id}`, name: `Fortnitemares: Midas' Revenge, ${what} (${size})`, playlistId: firstId + index, playlistName: `Playlist_ArsenicCore_${size}${fog}`,
+      playlistTag: "Athena.Playlist.ArsenicCore", eventFlag: null, builds: [build1440, build1450], seasons: [14], ownBuildsOnly: true,
+      playlistTeams: { maxTeamCount: 100 / players, maxTeamSize: players, maxSquadSize: players }, teams: `${100 / players} Teams × ${players}`,
+      description: `Midas' Revenge with ${id === "ThinFog" ? "thinner" : "thicker"} fog than the mode's own (Playlist_ArsenicCore_${size}${fog}, 14.40's).` })));
+// 14.40's Battle Lab with the event's sky and fog, still in 14.50's paks: Playlist_BattleLab's settings but for the TimeOfDayManager (the mode's three above)
+// and an own MissionGen. None of Midas' Revenge's rules (no ArsenicCore modifier).
+const battleLabFortnitemares = [["ThinFog", "MinFog", "thin fog", 6655], ["", "MedFog", "normal fog", 6645], ["ThickFog", "MaxFog", "thick fog", 6665]].map(([id, fog, what, playlistId]) => (
+  { id: `battleLabFortnitemares${id}`, name: `Battle Lab: Fortnitemares sky, ${what}`, playlistId, playlistName: `Playlist_BattleLab_Fortnitemares_${fog}`, eventFlag: null,
+    builds: [build1440, build1450], seasons: [14], ownBuildsOnly: true, limitedTime: false, partyOnly: true, rewardless: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
+    teams: "Party only, up to 16 players", description: `Battle Lab under Fortnitemares' sky, ${what}; without Midas' Shadows (Playlist_BattleLab_Fortnitemares_${fog}, 14.40's).` }));
 // Epic's page of 16 October 2020 lists the 16 player Solo and Duos. Its post on the mode is of 15 October; 🟡 no source has its last day: Core has it
 // to Update v14.40 (21 October).
 const rallyRoyaleWindow = [{ builds: [build1430, build1430], start: "2020-10-15", end: "2020-10-21" }];
@@ -2339,6 +2360,7 @@ export const ltms = [
   { id: "battleLab", name: "Battle Lab", playlistId: 6635, playlistName: "Playlist_BattleLab", eventFlag: null, builds: [build1131, build1450], seasons: [11, 12, 13, 14],
     limitedTime: false, partyOnly: true, rewardless: true, playlistTeams: { maxTeamCount: 16, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "Party only, up to 16 players", description: "A Battle Royale sandbox on the Chapter 2 island: you and your friends set the storm, the loot, the vehicles and the respawns, without the bus (Playlist_BattleLab, 11.31's)." },
+  ...battleLabFortnitemares,
   // 12.50's Party Royale (above, code name Papaya): its own island (Apollo_Papaya), no weapons, building or eliminations, the hub's
   // mini-games and stage shows; one team of 48 (Playlist_Papaya; _PapayaSmall and _PapayaBig aren't served). It takes no player bots
   // (matchmaking/botmodes.js noBotModes). Not a limited-time mode: 12.50's DefaultGame.ini lists it as a default playlist with no
@@ -2519,6 +2541,7 @@ export const ltms = [
   { id: "midasRevengeSquads", name: "Fortnitemares: Midas' Revenge (Squads)", playlistId: 1067, playlistName: "Playlist_ArsenicCore_Squads", playlistTag: "Athena.Playlist.ArsenicCore", eventFlag: null, builds: [build1440, build1440], endedFrom: build1450, seasons: [14], defaultOn: true,
     original: midasRevengeWindow, playlistTeams: { maxTeamCount: 25, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "25 Teams × 4", description: "Squad up against Midas' Shadow army. The eliminated come back as Shadows and hunt the survivors (Playlist_ArsenicCore_Squads, 14.40's)." },
+  ...midasRevengeVariants,
   { id: "takeover12", name: "Takeover (12 v 12)", playlistId: 897, playlistName: "Playlist_Hydrogen", eventFlag: null, builds: [build1430, build1450], seasons: [14],
     playlistTeams: { maxTeamCount: 2, maxTeamSize: 12, maxSquadSize: 4 },
     teams: "2 Teams × 12", description: "Two teams capture and hold reactors while the storm moves, respawning (Playlist_Hydrogen, 14.30's)." },
@@ -2771,8 +2794,8 @@ export const currentSettings = () => settingsProvider();
 // switched off.
 // Kept to their own builds: the tournament and Arena playlists (their events decide, with each season's own scoring), the
 // island's story modes (the Leaky Lake's, the Ice Storm's) and a live event's playlist (Party at Pleasant Park, the
-// Unvaulting, The End, Risky Reels: its event's own times, events/eventplaylists.js; the Final Showdown's: ownBuildsOnly), as the held
-// playlists are.
+// Unvaulting, The End, Risky Reels: its event's own times, events/eventplaylists.js; the Final Showdown's and
+// Fortnitemares 2020's variants: ownBuildsOnly), as the held playlists are.
 // Read when asked: events/eventplaylists.js can load this file before its own list exists (a cycle through events/events.js).
 const ownBuildsOnly = (ltm) => ltm.ownBuildsOnly || ltm.tournament || ltm.arena || ltm.untilButterfly || ltm.fromIceStorm
   || eventPlaylistEvents.some((event) => event.ltm === ltm.id);

@@ -10,12 +10,12 @@ import { buildPlaylists } from "../src/events/buildplaylists.js";
 import { sanitizeDatedFlags } from "../src/events/datedflags.js";
 import { configureEvents, starkBattleBus } from "../src/events/events.js";
 import { eventDaysOf } from "../src/events/fourteendays.js";
-import { hasLtm, ltms } from "../src/events/ltms.js";
+import { hasLtm, ltmOn, ltmPlaylistTag, ltms } from "../src/events/ltms.js";
 import { midasRevengeFlagsNow } from "../src/events/midasrevenge.js";
 import { galactusSkyStates, marvelLandmarkStates } from "../src/events/nexuswar.js";
 import { dynamicBackgroundsFor, motdWebsiteBuilds } from "../src/services/content/pages.js";
 import { hasPartyRoyaleScreens } from "../src/services/content/partyroyale.js";
-import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { epicPlaylistImageOf, playlistInformationFor } from "../src/services/content/playlistimages.js";
 import { stationProgramme } from "../src/services/content/radiostations.js";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
@@ -61,11 +61,37 @@ test("Fortnitemares: Midas' Revenge is on by default in its three sizes, on 14.4
     assert.deepEqual([hasLtm(own.id, v1440), hasLtm(own.id, v1430)], [true, false], size);
     assert.match(epicPlaylistImageOf(own.playlistName, v1440), /14BR_Fortnitemares_/, size);
   }
-  assert.ok(!ltms.some(({ playlistName }) => /ArsenicCore.*Fog/.test(playlistName ?? "")));
+  assert.ok(!ltms.some(({ playlistName }) => /DONOTUSE|MinFog_MaxFog|Bots_ArsenicCore/.test(playlistName ?? "")));
+});
+
+test("Midas' Revenge's fog playlists and Battle Lab's Fortnitemares ones are a host's switches on 14.40 and 14.50, each with a name and a tile (Core-Backend #598)", () => {
+  const variants = [];
+  for (const [index, size, team] of [[0, "Solo", 1], [1, "Duos", 2], [2, "Squads", 4]]) {
+    for (const [fog, id, firstId, title] of [["MinFog", "ThinFog", 1165, "Thin Fog"], ["MaxFog", "ThickFog", 1265, "Thick Fog"]]) {
+      const own = ltm(`midasRevenge${size}${id}`);
+      variants.push(own);
+      assert.deepEqual([own.playlistName, own.playlistId, own.playlistTeams], [`Playlist_ArsenicCore_${size}_${fog}`, firstId + index, { maxTeamCount: 100 / team, maxTeamSize: team, maxSquadSize: team }], own.id);
+      for (const build of [v1440, "14643651"]) {
+        assert.equal(ltmPlaylistTag(own.playlistId, build), "Athena.Playlist.ArsenicCore", own.id);
+        const entry = playlistInformationFor(build).playlist_info.playlists.find(({ playlist_name: name }) => name === own.playlistName);
+        assert.deepEqual([entry.display_name, entry.image], [`Fortnitemares: ${title}`, epicPlaylistImageOf(`Playlist_ArsenicCore_${size}`, build)], own.id);
+      }
+    }
+  }
+  for (const [id, fog, playlistId] of [["ThinFog", "MinFog", 6655], ["", "MedFog", 6645], ["ThickFog", "MaxFog", 6665]]) {
+    const own = ltm(`battleLabFortnitemares${id}`);
+    variants.push(own);
+    assert.deepEqual([own.playlistName, own.playlistId, own.partyOnly, own.rewardless], [`Playlist_BattleLab_Fortnitemares_${fog}`, playlistId, true, true]);
+    assert.equal(epicPlaylistImageOf(own.playlistName, v1440), epicPlaylistImageOf("Playlist_BattleLab", v1440));
+  }
+  assert.equal(new Set(variants.map(({ name }) => name)).size, 9, "a host can tell them apart");
+  for (const { id } of variants) {
+    for (const build of [v1440, "14643651"]) assert.deepEqual([ltmOn(id, build, {}), ltmOn(id, build, { matchmakingModes: { [id]: true } })], [false, true], id);
+  }
 });
 
 test("14.40 keeps 14.30's modes but Team Rumble's four variants and Air Royale, which its paks have lost", () => {
-  const on = (build) => ltms.filter(({ id }) => hasLtm(id, build)).map(({ id }) => id).filter((id) => !/^midasRevenge|^tournamentS14KnockoutDuos$/.test(id));
+  const on = (build) => ltms.filter(({ id }) => hasLtm(id, build)).map(({ id }) => id).filter((id) => !/^midasRevenge|^battleLabFortnitemares|^tournamentS14KnockoutDuos$/.test(id));
   const gone = ["teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14", "airRoyaleDuos"];
   assert.deepEqual(on(v1430).filter((id) => !on(v1440).includes(id)).sort(), [...gone].sort());
   assert.deepEqual(on(v1440).filter((id) => !on(v1430).includes(id)), []);

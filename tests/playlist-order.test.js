@@ -102,6 +102,12 @@ test("14.40's Fortnitemares: Midas' Revenge is the first row and the regular mod
 
     await modes(true, { midasRevengeDuos: false });
     assert.deepEqual((await rowsOf("14.40")).rows[0], ["ArsenicCore_Solo", "ArsenicCore_Squads"]);
+    // The mode's fog playlists are in its row (#598); Battle Lab's stay in the second.
+    await modes(true, { midasRevengeSoloThickFog: true, midasRevengeDuosThinFog: true, battleLabFortnitemares: true });
+    const variants = await rowsOf("14.40");
+    assert.deepEqual([...variants.rows[0]].sort(), [...midas, "ArsenicCore_Solo_MaxFog", "ArsenicCore_Duos_MinFog"].sort());
+    assert.ok(variants.rows[1].includes("BattleLab_Fortnitemares_MedFog"));
+    await modes(true, { midasRevengeSoloThickFog: false, midasRevengeDuosThinFog: false, battleLabFortnitemares: false });
 
     await modes(false);
     const without = await rowsOf("14.40");
@@ -113,8 +119,10 @@ test("14.40's Fortnitemares: Midas' Revenge is the first row and the regular mod
     const all = await rowsOf("14.40");
     event("on");
     const allOn = await rowsOf("14.40");
-    assert.deepEqual(allOn.rows[0], midas);
-    assert.deepEqual(allOn.rows[1], [...all.rows[0], ...all.rows[1]]);
+    assert.deepEqual(allOn.rows[0].slice(0, 3), midas);
+    assert.equal(allOn.rows[0].length, 9, "with its fog playlists (#598)");
+    assert.ok(allOn.rows[0].every((name) => /^ArsenicCore_/.test(name)));
+    assert.deepEqual(allOn.rows[1], [...all.rows[0], ...all.rows[1]].filter((name) => !name.includes("ArsenicCore_")));
     assert.deepEqual(allOn.on, all.on);
   } finally {
     configureEvents(null);
