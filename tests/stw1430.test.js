@@ -48,7 +48,7 @@ const unlockVentures = (session) => {
   finish(session, "outpostquest_t1_l3");
 };
 
-test("the callout's flag is 14.30's alone", () => {
+test("the callout's flag comes with 14.30", () => {
   assert.ok(activeEventFlags(v1430).includes(flag));
   assert.ok(!activeEventFlags(v1420).includes(flag));
 });

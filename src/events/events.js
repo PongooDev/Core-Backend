@@ -1402,7 +1402,7 @@ const events = [
   // Adventure Tickets keep buying the Pirate Llama (store/catalog.js).
   { name: dungeons2020, flag: dungeonsFlag, firstBuild: build1230Earlier, lastBuild: build1300 },
   // 14.00's Dungeons, from their day (events/dungeons.js dungeonsAutumn2020From), and 14.10's: Epic's Fortnitemares ended on 20 November.
-  { name: dungeonsAutumn2020, flag: dungeonsFlag, firstBuild: build1400, lastBuild: build1430 },
+  { name: dungeonsAutumn2020, flag: dungeonsFlag, firstBuild: build1400, lastBuild: build1440 },
   // 11.30's Holly Jolly Ransom and Frostnite (above), each from its day (events/hollyjollyransom.js, events/frostnite2019.js); on
   // 11.31 to 11.50 too, whose paks keep their quests and callouts (11.31's Frosty Turf week is Frostnite's, events/frostnite2019.js;
   // 11.50's quests and world data are 11.40's).
@@ -1426,14 +1426,14 @@ const events = [
   // 13.20's Hit the Road of 2020 (events/hittheroad.js), each flag from its evening of Season 13's replay, and Yarrr's Return.
   { name: hitTheRoad2020, flag: hitTheRoadFlag, firstBuild: build1320, lastBuild: build1400 },
   ...Array.from({ length: 10 }, (_, index) => ({ name: hitTheRoad2020, flag: hitTheRoadPhase(index + 1), firstBuild: build1320, lastBuild: build1400 })),
-  { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1430 },
+  { name: yarrrsReturn, flag: yarrrsReturnFlag, firstBuild: build1320, lastBuild: build1440 },
   { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1400 },
   // 14.10 came out as the season changed, and Hit the Road's last week ended (events/ventures.js, events/fortnitemares2020.js).
-  { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1430 },
-  ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1430 })),
-  { name: doorToDarkness2020, flag: season11Fortnitemares1, firstBuild: build1420, lastBuild: build1430 },
-  { name: clipsNightmare, flag: clipsNightmareFlag, firstBuild: build1430, lastBuild: build1430 },
-  { name: cramSessionAutumn2020, flag: activeMiniBosses, firstBuild: build1430, lastBuild: build1430 },
+  { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1440 },
+  ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1440 })),
+  { name: doorToDarkness2020, flag: season11Fortnitemares1, firstBuild: build1420, lastBuild: build1440 },
+  { name: clipsNightmare, flag: clipsNightmareFlag, firstBuild: build1430, lastBuild: build1440 },
+  { name: cramSessionAutumn2020, flag: activeMiniBosses, firstBuild: build1430, lastBuild: build1440 },
   // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
   { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.

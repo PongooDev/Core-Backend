@@ -55,7 +55,7 @@ export const cramSessionQuests = ["autumnquest_explorezones_1", "autumnquest_tre
 export const cramSession2020Quests = cramSessionQuests.filter((questId) => questId.startsWith("autumnquest_"));
 scheduleEventFlags(cramSession2020, () => beforeDungeons2020());
 
-// And in the autumn, on 14.30 (CL-14456520): Epic's Homebase Status Report of 13 October 2020 has the same Mini-Boss alerts and four lines from
+// And in the autumn, on 14.30 (CL-14456520) and 14.40 (CL-14550713): Epic's Homebase Status Report of 13 October 2020 has the same Mini-Boss alerts and four lines from
 // 30 October, 8 PM ET, to 20 November, on Season 14's replay here. 🟡 The hour of the end is Core's.
 const cramSessionAutumn2020From = "2020-10-31T00:00:00.000Z";
 const cramSessionAutumn2020End = "2020-11-21T00:00:00.000Z";

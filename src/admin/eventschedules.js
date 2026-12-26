@@ -316,7 +316,7 @@ export const eventCards = [
   { id: "cramSession2020", kind: "build", seasons: [12], name: "Cram Session returns (Save the World)", builds: "12.21 – 12.30", ranges: [[12353830, 12624643]],
     about: "Epic's mini-event of 17 March to 3 April 2020: Mini-Boss alerts with two XP, evolution or perk rewards and event tickets, and the four quest lines of ten stages. The lines start over once for an account that played 2018's. On 12.30 until 4 April on Season 12's replay.",
     flags: ["EventFlag.ActiveMiniBosses"] },
-  { id: "cramSessionAutumn2020", kind: "build", seasons: [14], name: "Cram Session, autumn 2020 (Save the World)", builds: "14.30", ranges: [[14456520, 14456520]],
+  { id: "cramSessionAutumn2020", kind: "build", seasons: [14], name: "Cram Session, autumn 2020 (Save the World)", builds: "14.30 – 14.40", ranges: [[14456520, 14550713]],
     about: "Epic's mini-event of 30 October to 20 November 2020, on those days of Season 14's replay: Mini-Boss alerts with two XP, evolution or perk rewards and event tickets, and the four quest lines of ten stages, which start over once for an account that played an earlier one.",
     flags: ["EventFlag.ActiveMiniBosses"] },
   // 9.00's Save the World Tales of Beyond (events/talesofbeyond.js, Core-Backend #435).
@@ -368,10 +368,10 @@ export const eventCards = [
     about: "Hit the Road's return in the summer of 2020, with weekly modifiers: the Hit the Road theater on the world map, its quests and each week's escort, from 3 July 2020, 8 PM ET, of Chapter 2 Season 3's replay, a week each (Quinn, Crackshot, Penny, Cloaked Star, then their second runs). Each week's modifiers are the mission's own, two or more stacked from the fifth week. It pays Hit the Road Tickets, which buy the Rad Llama (500). The quest line starts over once for an account that played 2019's. 🟡 The theater's layout, the objectives' tickets and the Rad Llama's first day are Core's; the last two weeks fall on 14.00's days, whose replay starts in the eighth.",
     flags: ["EventFlag.Mayday (from 4 July 2020, 00:00 UTC)", "EventFlag.Mayday.Quests.Phase1"] },
   // 14.20's (events/doortodarkness.js doorToDarkness2020).
-  { id: "doorToDarkness2020", kind: "build", seasons: [14], name: "The Door to Darkness (Save the World, 14.20 – 14.30)", builds: "14.20 – 14.30", ranges: [[14354056, 14456520]],
+  { id: "doorToDarkness2020", kind: "build", seasons: [14], name: "The Door to Darkness (Save the World, 14.20 – 14.40)", builds: "14.20 – 14.40", ranges: [[14354056, 14550713]],
     about: "The Haunted Hotel quest line of 2019 again, on the quest map's The Door to Darkness pages: eight quests from Night 1 to The Door To Darkness, paying Candy, Gold and at the end the Legendary Outlander Willow. Its three missions are in the lowest zone of the Hexsylvania Venture, so it opens with the Ventures (Stonewood's third Storm Shield Defense). Whoever finished it on 11.01 to 11.21 keeps it finished. Off, unfinished quests go and the missions close.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase1"] },
-  { id: "yarrrsReturn", kind: "build", seasons: [13, 14], name: "Yarrr's Return (Save the World)", builds: "13.20 – 14.30", ranges: [[13777676, 14456520]],
+  { id: "yarrrsReturn", kind: "build", seasons: [13, 14], name: "Yarrr's Return (Save the World)", builds: "13.20 – 14.40", ranges: [[13777676, 14550713]],
     about: "Update v13.20's Save the World questline: Blakebeard's ghost haunts Homebase. Eleven quests on the quest map's Yarrr's Return pages, from a landmark mission on the tropical island, each opening the next, paying Hit the Road Tickets and Gold, with the Legendary hero Director Riggs on the tenth. 🟡 Epic's last day isn't recorded: on from 13.20 on; the landmark's place on the map is Core's.",
     flags: ["EventFlag.YarrrTwo"] },
   // 13.30's to 14.00's Save the World Ventures (events/ventures.js).
@@ -379,15 +379,15 @@ export const eventCards = [
     about: "Ventures' first season: the Blasted Badlands theater, open from Stonewood's third Storm Shield Defense, with zones from 3 to 140 power, the Rage Meter and a backpack of its own. Missions, alerts and the season's quests pay Venture XP; each of the 50 venture levels gives a reward and power in the zone. The Imposter! questline pays the Legendary hero Dennis. Epic opened it on 27 July 2020, 8 PM ET, to 3 September; here it is on for all of 13.30 to 14.00. 🟡 The zones' missions, the alerts and the XP a mission pays are Core's: Epic's service had them.",
     flags: ["EventFlag.Phoenix.RoadTrip"] },
   // 14.10's: the second season and the Fortnitemares quest line played in it (events/fortnitemares2020.js).
-  { id: "venturesHexsylvania", kind: "build", seasons: [14], name: "Ventures: Hexsylvania (Save the World)", builds: "14.10 – 14.30", ranges: [[14312695, 14456520]],
+  { id: "venturesHexsylvania", kind: "build", seasons: [14], name: "Ventures: Hexsylvania (Save the World)", builds: "14.10 – 14.40", ranges: [[14312695, 14550713]],
     about: "Ventures' second season: the Hexsylvania theater on the haunted forest and hotel maps, with zones from 3 to 140 power, the Short Range modifier, Trap the Storm and Survive the Night. A new season starts at venture level 1 with an empty backpack and the starter weapons; the last season's level, power and backpack are kept and come back on its builds. Five season chains of twelve quests and 50 venture levels, with Superchargers from level 25. Epic opened it on 10 September 2020 and ended it with Fortnitemares; here it is on for all of 14.10. 🟡 The zones' missions, the alerts and the XP a mission pays are Core's.",
     flags: ["EventFlag.Phoenix.Fortnitemares"] },
-  { id: "fortnitemares2020", kind: "build", seasons: [14], name: "Fortnitemares 2020 (Save the World)", builds: "14.10 – 14.30", ranges: [[14312695, 14456520]],
+  { id: "fortnitemares2020", kind: "build", seasons: [14], name: "Fortnitemares 2020 (Save the World)", builds: "14.10 – 14.40", ranges: [[14312695, 14550713]],
     about: "The Fortnitemares quest line's return, played in the Hexsylvania Venture from Stonewood's third Storm Shield Defense on: from Explore the Mist and the first Trap the Storm to Vlad Moonrise, who gives Sanguine Dusk, and two heroes to choose. It pays Candy (500 for a Fortnitemares Llama) and Gold. The line starts over once for an account that did an earlier year's. The Event Store sells Plague Doctor Igor (2,800 Gold). 🟡 Both parts are open at once.",
     flags: ["EventFlag.Fortnitemares", "EventFlag.FortnitemaresPhase1", "EventFlag.FortnitemaresPhase2"] },
   // 14.30's (events/fortnitemares2020.js clipsNightmare).
-  { id: "clipsNightmare", kind: "build", seasons: [14], name: "Clip's Nightmare (Save the World)", builds: "14.30", ranges: [[14456520, 14456520]],
-    about: "Clip, the gunsmith, is haunted by a figure from her past: nine quests in the Hexsylvania Venture on the quest map's Clip's Nightmare page, each opening the next, paying Candy and Gold and at the end the Legendary Outlander Clip. It opens with the Ventures (Stonewood's third Storm Shield Defense). Epic opened it on 16 October 2020, 8 PM ET; 🟡 here it is on for all of 14.30. Off, unfinished quests go.",
+  { id: "clipsNightmare", kind: "build", seasons: [14], name: "Clip's Nightmare (Save the World)", builds: "14.30 – 14.40", ranges: [[14456520, 14550713]],
+    about: "Clip, the gunsmith, is haunted by a figure from her past: nine quests in the Hexsylvania Venture on the quest map's Clip's Nightmare page, each opening the next, paying Candy and Gold and at the end the Legendary Outlander Clip. It opens with the Ventures (Stonewood's third Storm Shield Defense). Epic opened it on 16 October 2020, 8 PM ET; 🟡 here it is on for all of 14.30 and 14.40. Off, unfinished quests go.",
     flags: ["EventFlag.Phoenix.Fortnitemares.Clip"] },
   // 10.20's Save the World The Long Road Home (events/longroadhome.js).
   { id: "longRoadHome", kind: "build", seasons: [10], name: "The Long Road Home (Save the World)", builds: "10.20 – 10.40", ranges: [[8456527, 9380822]],
@@ -562,7 +562,7 @@ export const eventCards = [
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater. 🟡 On all of 12.40 too: no source found says they left when Blockbuster came back.",
     flags: ["EventFlag.Starlight (from 3 April 2020, 00:00 UTC)"] },
   // 14.00's and 14.10's Dungeons (events/dungeons.js dungeonsAutumn2020).
-  { id: "dungeonsAutumn2020", kind: "build", seasons: [14], name: "Dungeons (Save the World, 14.00)", builds: "14.00 – 14.30", ranges: [[14211474, 14456520]],
+  { id: "dungeonsAutumn2020", kind: "build", seasons: [14], name: "Dungeons (Save the World, 14.00)", builds: "14.00 – 14.40", ranges: [[14211474, 14550713]],
     about: "The Dungeons return on 4 September 2020, 8 PM ET, of Chapter 2 Season 4's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Candy and Gold, and the Fortnitemares Llama in the store for 500 Candy. 🟡 On to the season's end; the melee and timed runs aren't in Core's theater.",
     flags: ["EventFlag.Starlight (from 5 September 2020, 00:00 UTC)"] },
   // 12.40's Blockbuster (events/events.js blockbuster2020).

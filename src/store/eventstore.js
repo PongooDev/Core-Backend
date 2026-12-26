@@ -1000,7 +1000,7 @@ const season13Now = () => storeEventNow() === lobbySeason13;
 // (SID_Assault_Auto_Halloween), from October 9, all 8 PM ET in the Event Store. It takes none of the others off: 🟡 they stay to the
 // season's end. The two weapons came out within the build's first days, so 🟡 it has them at once, as 14.10 has Igor.
 // 14.30 (CL-14456520), the report of 13 October: Dire and the Ghost Pistol from October 16, Raven and Bloodfinder A.C. from October 23, "Arrlene" Izza and
-// the Spectral Blade from October 30, all 8 PM ET.
+// the Spectral Blade from October 30, all 8 PM ET. Raven and Bloodfinder A.C. came two days after 14.40 (CL-14550713), so 🟡 it has them at once.
 const season14StoreBuild = 14211474;
 const season14Store = "Season14";
 export const season14EventItems = [...season13EventItems,
@@ -1014,8 +1014,8 @@ export const season14EventItems = [...season13EventItems,
   s13Item("Schematic:sid_assault_auto_halloween_sr_ore_t01", 1680, "2020-10-10T00:00:00.000Z", null, 14354056),
   s13Item("Hero:hid_ninja_019_sr_t01", 3200, "2020-10-17T00:00:00.000Z", null, 14456520),
   s13Item("Schematic:sid_pistol_halloween_handcannon_sr_ore_t01", 1680, "2020-10-17T00:00:00.000Z", null, 14456520),
-  s13Item("Hero:hid_commando_myth02_sr_t01", 2800, "2020-10-24T00:00:00.000Z", null, 14456520),
-  s13Item("Hero:hid_outlander_zoneharvesthw_sr_t01", 2800, "2020-10-24T00:00:00.000Z", null, 14456520),
+  { ...s13Item("Hero:hid_commando_myth02_sr_t01", 2800, "2020-10-24T00:00:00.000Z", null, 14456520), withBuild: 14550713 },
+  { ...s13Item("Hero:hid_outlander_zoneharvesthw_sr_t01", 2800, "2020-10-24T00:00:00.000Z", null, 14456520), withBuild: 14550713 },
   s13Item("Hero:hid_constructor_031_halloweenconstructor_sr_t01", 2800, "2020-10-31T00:00:00.000Z", null, 14456520),
   s13Item("Schematic:sid_edged_sword_halloween_sr_ore_t01", 1680, "2020-10-31T00:00:00.000Z", null, 14456520)];
 const season14Items = (now) => datedItems(season14EventItems, 14, now, releasedOn(currentBuild()) ?? 0);
