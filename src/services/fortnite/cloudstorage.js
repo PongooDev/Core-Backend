@@ -21,6 +21,7 @@ import { creativeInventoryTables } from "../../events/creativeinventory.js";
 import { fortnitemares2019Rows } from "../../events/fortnitemares2019.js";
 import { galileoLootRows, starWarsDayLootWeights } from "../../events/galileo2019.js";
 import { blackMondayLootWeights } from "../../events/seasonx.js";
+import { fortnitemares2020Served } from "../../events/midasrevenge.js";
 import { meteorStrikeRows } from "../../events/meteorstrike.js";
 import { unvaultingRows } from "../../events/unvaulting.js";
 import { siphonRows } from "../../events/siphon.js";
@@ -142,6 +143,13 @@ const forcedQueueGlobals = (changelist) => ltmForcedQueues(changelist).map((queu
 // files it applied ("Returned hotfix data is the same as last application, skipping the apply phase", seen in Core's
 // client logs on every return to the lobby) and downloads and applies the changed ones; the listing hashes each file's
 // content (header below), so the list the backend serves at that moment is the one the lobby gets.
+// While 14.40's Fortnitemares is on (events/midasrevenge.js fortnitemares2020Served), its Midas' Revenge modes that are on are the mode
+// screen's first row (CategoryIndex 0) and what is there otherwise, Solo, Duos, Squads and 50v50, starts the second (1), where the other
+// modes are. 14.40 (list 0x26E9BE0, rows 0x5841C56) and 14.50 have the rows of events/playlistorder.js; each scrolls sideways, so none has a
+// most, and its tiles' size goes by their number (SetTileSize). The Arena's and the tournaments' tiles, the events service's, are in the
+// second row by themselves. bIsDefaultPlaylist stays the regular modes', so a player without a pick still opens on Solo. 🟡 Which rows
+// Epic's hotfix named in the event isn't recorded.
+const midasRevengeTag = "Athena.Playlist.ArsenicCore";
 const frontEndDefaults = [["Playlist_DefaultDuo", 1], ["Playlist_DefaultSquad", 2], ["Playlist_DefaultSolo", 0]];
 const advertiseTypeBuild = 4225813;
 const defaultFiftyFiftyBuild = 4464155;
@@ -153,7 +161,9 @@ function frontEndPlaylistLines(changelist) {
   const lock = ltmEventLock(changelist);
   const replaced = lock ? {} : defaultReplacements(changelist);
   const arranged = modesArranged(changelist);
-  const rows = arranged && Number(changelist) >= playlistRowsBuild;
+  const eventFirst = !lock && fortnitemares2020Served(changelist) && playlists.some(({ enabled, ltm }) => enabled && ltm.playlistTag === midasRevengeTag);
+  const rows = (arranged || eventFirst) && Number(changelist) >= playlistRowsBuild;
+  const firstRow = eventFirst ? 1 : 0;
   const defaults = frontEndDefaults.map(([name, priority]) => [name, arranged ? arrangedDefaults[name] : priority]);
   const inRow = (category) => (rows && category !== null ? `, CategoryIndex=${category}` : "");
   const priorityOf = Object.fromEntries(defaults);
@@ -161,8 +171,9 @@ function frontEndPlaylistLines(changelist) {
   return ["!FrontEndPlaylistData=ClearArray",
     ...defaults.map(([name, priority]) => entry(name, lock || replaced[name]
       ? `bEnabled=false, bIsDefaultPlaylist=true, bVisibleWhenDisabled=false, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}`
-      : `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}${inRow(0)}`)),
-    ...playlists.map(({ name, enabled, priority, category, ltm }, index) => {
+      : `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}${inRow(firstRow)}`)),
+    ...playlists.map(({ name, enabled, priority, category: ownRow, ltm }, index) => {
+      const category = eventFirst && ltm.playlistTag === midasRevengeTag ? 0 : ownRow === 0 ? firstRow : ownRow;
       if (lock && ltm.id === lock.ltm) {
         return entry(name, `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise(ltm.advertise ?? "None")}, ` +
           `bDisplayAsLimitedTime=${ltm.limitedTime !== false}, DisplayPriority=0`);
@@ -170,14 +181,14 @@ function frontEndPlaylistLines(changelist) {
       if (lock) return entry(name, `bEnabled=false, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${priority}`);
       if (replacing.has(name)) {
         return entry(name, `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise("None")}, bDisplayAsLimitedTime=false, ` +
-          `DisplayPriority=${replacing.get(name)}${inRow(0)}`);
+          `DisplayPriority=${replacing.get(name)}${inRow(firstRow)}`);
       }
       if (ltm.tournament) {
         return entry(name, `bEnabled=false, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false, ${advertise("None")}, bDisplayAsLimitedTime=false, ` +
           `DisplayPriority=${50 + playlists.slice(0, index).filter((other) => other.ltm.tournament).length}`);
       }
       if (name === "Playlist_50v50" && Number(changelist) >= defaultFiftyFiftyBuild) {
-        return entry(name, `bEnabled=${enabled}, bIsDefaultPlaylist=true, bVisibleWhenDisabled=${enabled}, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${arranged ? priority : 3}${inRow(category)}`);
+        return entry(name, `bEnabled=${enabled}, bIsDefaultPlaylist=true, bVisibleWhenDisabled=${enabled}, ${advertise("None")}, bDisplayAsLimitedTime=false, DisplayPriority=${arranged ? priority : 3}${inRow(category ?? firstRow)}`);
       }
       return entry(name, `bEnabled=${enabled}, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false, ` +
         `${advertise(ltm.id === "playgroundV2" ? "Updated" : ltm.advertise ?? "None")}, bDisplayAsLimitedTime=${ltm.limitedTime !== false}, DisplayPriority=${priority}${inRow(category)}`);

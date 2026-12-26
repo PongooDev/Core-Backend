@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { configureEvents } from "../src/events/events.js";
 import { ltmFrontEndPlaylists, ltms, ltmSchedule } from "../src/events/ltms.js";
 import { orderPlaylists } from "../src/events/playlistorder.js";
 import { textHotfixSection } from "../src/services/fortnite/texthotfix.js";
@@ -8,6 +9,7 @@ import { clientToken, post, send, startBackend } from "./helpers.js";
 // The mode screen while All game modes is on (Core-Backend #591): Solo, Duos, Trios and Squads, then the lasting modes, then
 // the limited-time ones by family; from 8.51 each group in a row of its own.
 const builds = { "7.40": 5046157, "8.51": 6165369, "11.31": 10800459, "12.41": 12905909, "13.40": 14113327, "14.20": 14354056 };
+const eventBuilds = { "14.30": 14456520, "14.40": 14550713, "14.50": 14643651 };
 const entryOf = (line) => ({
   name: /PlaylistName=(\w+)/.exec(line)[1],
   enabled: line.includes("bEnabled=true"),
@@ -17,7 +19,7 @@ const entryOf = (line) => ({
 const listOf = async (backend, version) => {
   const token = await clientToken(backend.port);
   const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini",
-    headers: { authorization: `bearer ${token}`, "user-agent": `Fortnite/++Fortnite+Release-${version}-CL-${builds[version]} Windows/10.0.19045.1.256.64bit` } });
+    headers: { authorization: `bearer ${token}`, "user-agent": `Fortnite/++Fortnite+Release-${version}-CL-${builds[version] ?? eventBuilds[version]} Windows/10.0.19045.1.256.64bit` } });
   return ini.body.split(/\r?\n/).filter((line) => line.startsWith("+FrontEndPlaylistData=")).map(entryOf);
 };
 const shown = (list) => list.filter(({ enabled }) => enabled).sort((a, b) => a.priority - b.priority);
@@ -55,6 +57,67 @@ test("All game modes: each build's list is in order, in three rows from 8.51, an
       assert.deepEqual(names(shown(before[version])).slice(0, 3), ["DefaultSolo", "DefaultDuo", "DefaultSquad"], version);
     }
   } finally {
+    backend.close();
+  }
+});
+
+test("14.40's Fortnitemares: Midas' Revenge is the first row and the regular modes the second, while the event and a mode of it are on", async () => {
+  const backend = await startBackend();
+  const midas = ["ArsenicCore_Solo", "ArsenicCore_Duos", "ArsenicCore_Squads"];
+  const modes = (on, more = {}) => post(backend.port, "/admin/api/matchmaking/config", undefined,
+    { modes: { midasRevengeSolo: on, midasRevengeDuos: on, midasRevengeSquads: on, ...more } });
+  const event = (mode) => configureEvents(mode === "on" ? { mode: "custom", customFlags: ["EventFlag.LTE_Fortnitemares_2020"] } : { mode: "off" });
+  // The client's rule: CategoryIndex, else the first row for a default playlist and the second for the rest.
+  const rowsOf = async (version) => {
+    const token = await clientToken(backend.port);
+    const ini = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini",
+      headers: { authorization: `bearer ${token}`, "user-agent": `Fortnite/++Fortnite+Release-${version}-CL-${eventBuilds[version]} Windows/10.0.19045.1.256.64bit` } });
+    const lines = ini.body.split(/\r?\n/).filter((line) => line.startsWith("+FrontEndPlaylistData="));
+    const row = (line) => entryOf(line).row ?? (line.includes("bIsDefaultPlaylist=true") ? 0 : 1);
+    const on = lines.filter((line) => entryOf(line).enabled);
+    return { lines, on: names(shown(on.map(entryOf))).sort(), rows: [0, 1, 2].map((index) => names(shown(on.filter((line) => row(line) === index).map(entryOf)))),
+      defaults: names(on.filter((line) => line.includes("bIsDefaultPlaylist=true")).map(entryOf)) };
+  };
+  try {
+    await modes(true);
+    event("off");
+    const off = await rowsOf("14.40");
+    const other = await rowsOf("14.30");
+    const next = await rowsOf("14.50");
+    assert.deepEqual(off.rows[0], ["DefaultSolo", "DefaultDuo", "DefaultSquad", "50v50"]);
+    assert.ok(off.lines.every((line) => !line.includes("CategoryIndex")), "event off: the client's own rows");
+    assert.ok(midas.every((name) => off.rows[1].includes(name)));
+
+    event("on");
+    const on = await rowsOf("14.40");
+    assert.deepEqual(on.rows[0], midas);
+    assert.deepEqual(on.rows[1].slice(0, 4), ["DefaultSolo", "DefaultDuo", "DefaultSquad", "50v50"]);
+    assert.deepEqual(on.rows[1].slice(4), off.rows[1].filter((name) => !midas.includes(name)), "the other modes stay, in their order");
+    assert.deepEqual(on.on, off.on, "no mode comes or goes");
+    assert.deepEqual(on.defaults, off.defaults, "the lobby still opens on Solo");
+    assert.deepEqual(on.lines.map((line) => line.replace(/, CategoryIndex=\d/, "")), off.lines, "the rows are all that changes");
+    assert.deepEqual((await rowsOf("14.30")).lines, other.lines, "another build");
+    // 14.50 lists the modes only once the host switches them on.
+    assert.deepEqual((await rowsOf("14.50")).rows[0], next.on.includes(midas[0]) ? midas : next.rows[0]);
+
+    await modes(true, { midasRevengeDuos: false });
+    assert.deepEqual((await rowsOf("14.40")).rows[0], ["ArsenicCore_Solo", "ArsenicCore_Squads"]);
+
+    await modes(false);
+    const without = await rowsOf("14.40");
+    event("off");
+    assert.deepEqual(without.lines, (await rowsOf("14.40")).lines, "none of its modes on: as with the event off");
+    assert.deepEqual(without.rows[0], ["DefaultSolo", "DefaultDuo", "DefaultSquad", "50v50"]);
+
+    await post(backend.port, "/admin/api/matchmaking/config", undefined, { allGameModes: true });
+    const all = await rowsOf("14.40");
+    event("on");
+    const allOn = await rowsOf("14.40");
+    assert.deepEqual(allOn.rows[0], midas);
+    assert.deepEqual(allOn.rows[1], [...all.rows[0], ...all.rows[1]]);
+    assert.deepEqual(allOn.on, all.on);
+  } finally {
+    configureEvents(null);
     backend.close();
   }
 });

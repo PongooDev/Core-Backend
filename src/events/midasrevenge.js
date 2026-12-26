@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { seasonMoment } from "../store/itemshop.js";
 import { datedEvent, datedParts, datedSettings, datedWindows } from "./datedflags.js";
-import { currentEventsConfig, fortnitemares2020BR, seasonalEventsOn } from "./events.js";
+import { activeEventFlags, currentEventsConfig, fortnitemares2020BR, seasonalEventsOn } from "./events.js";
 
 // Fortnitemares: Midas' Revenge in Battle Royale (14.40, CL-14550713), 21 October to 3 November 2020 (Epic's news of 21 October). 14.40's paks have
 // Season14_Schedule_Event_Fortnightmares (CalendarEventTag EventFlag.LTE_Fortnitemares_2020, CalendarEventName CalendarEvent_Season14_Fortnitemares2020),
@@ -25,6 +25,12 @@ export function midasRevengeStates(now = new Date(), changelist = currentBuild()
 // The flags on now, for the athena profile's event schedules.
 export const midasRevengeFlagsNow = (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) =>
   (midasRevengeStates(now, changelist, config)[0]?.events ?? []).map(({ eventType }) => eventType);
+
+// Whether EventFlag.LTE_Fortnitemares_2020 is served to a build that shows the event in its lobby (the background, services/content/pages.js, and the
+// mode screen's rows, services/fortnite/cloudstorage.js): on 14.40 by the event's dates or the admin's times, on both by the Custom event mode's list.
+const fortnitemares2020Builds = [midasRevengeBuild, 14643651];
+export const fortnitemares2020Served = (changelist = currentBuild(), now = new Date()) => fortnitemares2020Builds.includes(Number(changelist))
+  && [...midasRevengeFlagsNow(now, changelist), ...activeEventFlags(changelist)].some((name) => name.toLowerCase() === fortnitemares2020BR.toLowerCase());
 
 // How many whole days the challenges have run, for the six that unlock DaysFromEventStart: from their step's start on the season's replay (the admin's
 // own start in the custom mode), null while the flag isn't served.
