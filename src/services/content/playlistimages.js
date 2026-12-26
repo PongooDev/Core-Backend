@@ -627,8 +627,7 @@ const playlistImages1261Build = 13498980;
 const epicPlaylistImagesFrom1261 = {
   Playlist_Fritter_40: `${tiles}/12BR_In-Game_Fritter_PlaylistTile_ModeTile-2-1024x512-7018ebb7618041fdd21160e03e150f92cd8226dc.jpg`
 };
-// 14.60's The Devourer of Worlds too (events/galactus.js). 🟡 Epic's page of its days wasn't found, so its tile is the Squads' (defaultModeTileOf).
-const playlistViolatorsFrom1261 = { Playlist_Fritter_40: "LIVE EVENT", Playlist_Junior_32: "LIVE EVENT" };
+const playlistViolatorsFrom1261 = { Playlist_Fritter_40: "LIVE EVENT" };
 const playlistTextsFrom1261 = { Playlist_Fritter_40: { display_name: "The Device" } };
 // Chapter 2 Season 3's page (13.00, CL-13649278): the Wayback Machine's capture of fortnitecontent-website-prod07's pages/fortnite-game
 // of 2020-07-15 (lastModified 2020-07-14, playlistinformation's 2020-07-11; 176 entries) gives the default modes and Trios Season 13's
@@ -729,6 +728,13 @@ for (const size of ["Solo", "Duos", "Squads"]) {
     playlistTextsFrom1440[`Playlist_ArsenicCore_${size}_${fog}`] = { display_name: `Fortnitemares: ${text}` };
   }
 }
+// 14.60 (CL-14786821): The Devourer of Worlds (events/galactus.js). The Wayback Machine's capture of Epic's page of 12 December 2020 (its playlistinformation of
+// 1 December, the event's day) has the tile, the violator, the name and the description. Fetched from Epic's CDN 2026-12-26 (galactus-is-here-1024x512-615573933.jpg:
+// 200, image/jpeg, 1024x512, 156,166 bytes), kept under its SHA-1.
+const playlistImages1460Build = 14786821;
+const epicPlaylistImagesFrom1460 = { Playlist_Junior_32: `${tiles}/14BR_Galactus_Is_Here-1024x512-eaaafab10925f7a6d7be8c8075cd05d301583ac3.jpg` };
+const playlistViolatorsFrom1460 = { Playlist_Junior_32: "LIVE EVENT" };
+const playlistTextsFrom1460 = { Playlist_Junior_32: { display_name: "THE DEVOURER OF WORLDS", description: "Defend the Island to save all Reality!" } };
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -746,26 +752,28 @@ const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playli
   && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
   : laterPages.find((page) => page[playlistName])?.[playlistName]);
 // 🟡 Modes no page or capture has a tile for show the build's own Solo, Duos or Squads tile by their team size (Sky Supply and Impact never
-// ran, 6.10's glider redeploy modes are the default ones, and 7.30's Party at Pleasant Park, 8.51's Unvaulting and 14.60's The Devourer of Worlds are squads), and a Creative
+// ran, 6.10's glider redeploy modes are the default ones, and 7.30's Party at Pleasant Park and 8.51's Unvaulting are squads), and a Creative
 // playlist shows Creative's.
 const defaultModeTileOf = {
   ...Object.fromEntries(["Playlist_GRD_Solo", "Playlist_SkySupply", "Playlist_Impact_Solo"].map((name) => [name, "Playlist_DefaultSolo"])),
   ...Object.fromEntries(["Playlist_GRD_Duos", "Playlist_SkySupply_Duos", "Playlist_Impact_Duos"].map((name) => [name, "Playlist_DefaultDuo"])),
-  ...Object.fromEntries(["Playlist_GRD_Squads", "Playlist_SkySupply_Squads", "Playlist_Impact_Squads", "Playlist_Music_Highest", "Playlist_Junior_32"].map((name) => [name, "Playlist_DefaultSquad"]))
+  ...Object.fromEntries(["Playlist_GRD_Squads", "Playlist_SkySupply_Squads", "Playlist_Impact_Squads", "Playlist_Music_Highest"].map((name) => [name, "Playlist_DefaultSquad"]))
 };
 const standInTileOf = (playlistName, changelist) => (defaultModeTileOf[playlistName] ? epicPlaylistImageOf(defaultModeTileOf[playlistName], changelist)
   : playlistName.startsWith("Playlist_Creative_") ? creativeTile : null);
 
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1440Build ? playlistTextsFrom1440[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1460Build ? playlistTextsFrom1460[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1440Build ? playlistTextsFrom1440[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistTextsFrom1241[playlistName] : undefined) ?? {};
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1440Build ? epicPlaylistImagesFrom1440[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1460Build ? epicPlaylistImagesFrom1460[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1440Build ? epicPlaylistImagesFrom1440[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1430Build ? epicPlaylistImagesFrom1430[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1420Build ? epicPlaylistImagesFrom1420[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1410Build ? epicPlaylistImagesFrom1410[playlistName] : undefined)
@@ -805,7 +813,8 @@ export const playlistViolators = {
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1261Build ? playlistViolatorsFrom1261[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1460Build ? playlistViolatorsFrom1460[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1261Build ? playlistViolatorsFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistViolatorsFrom1241[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages940Build && epicPlaylistImagesFrom940[playlistName] ? "LIVE EVENT!" : undefined) ?? playlistViolators[playlistName];

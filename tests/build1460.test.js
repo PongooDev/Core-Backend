@@ -58,7 +58,7 @@ test("14.60 has 14.50's modes and the event's, and nothing of Midas' Revenge or 
   assert.deepEqual(on(v1460).filter((id) => id !== "galactusEvent"), on(v1450).filter((id) => !/^midasRevenge/.test(id) && id !== "theCombineHalloween"));
   const { playlistName, playlistId, playlistTeams } = ltms.find(({ id }) => id === "galactusEvent");
   assert.deepEqual([playlistName, playlistId, playlistTeams], ["Playlist_Junior_32", 322, { maxTeamCount: 2, maxTeamSize: 24, maxSquadSize: 4 }]);
-  assert.equal(epicPlaylistImageOf("Playlist_Junior_32", v1460), epicPlaylistImageOf("Playlist_DefaultSquad", v1460), "no tile of Epic's was found");
+  assert.match(epicPlaylistImageOf("Playlist_Junior_32", v1460), /14BR_Galactus_Is_Here-1024x512-eaaafab10925f7a6d7be8c8075cd05d301583ac3\.jpg$/, "Epic's tile of 1 December 2020");
 });
 
 test("the live event is off until the host turns it on; the countdown runs without it", () => withEvents(replay(), () => {

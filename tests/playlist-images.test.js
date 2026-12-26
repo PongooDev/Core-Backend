@@ -136,7 +136,7 @@ test("the admin panel sets, validates and resets a playlist's picture, and keeps
 // Core-Backend #319, #591: every LTM has a picture. The panel's list has none only for the playlists whose tile is tournamentinformation's.
 test("every LTM of 4.0 on has a tile picture but the tournaments' and the Arena's (#319, #591)", () => {
   const without = playlistImageModes().filter(({ epic }) => !epic).map(({ playlistName }) => playlistName);
-  assert.deepEqual(without.filter((name) => !eventPlaylists.has(name)), ["Playlist_Fritter_40"], "The Device's is 12.61's page's only");
+  assert.deepEqual(without.filter((name) => !eventPlaylists.has(name)), ["Playlist_Fritter_40", "Playlist_Junior_32"], "The Device's is 12.61's page's only, The Devourer of Worlds' 14.60's");
   const score = "/content/api/playlist-images/BR05_LobbyTile_LTM_ScoreRoyale-1024x512-b608aaf7840cdf6b7a702c5cbe1848a2247516d6.jpg";
   for (const name of ["Playlist_Score_Solo", "Playlist_Score_Duos", "Playlist_Score_Squads"]) assert.equal(epicPlaylistImages[name], score, name);
   // Season 5's others, as Epic's page of 28 August 2018 named them.
@@ -432,7 +432,7 @@ const tileFrom940Of = (name, build) => (Number(build) >= 7315705 && Number(build
 const standInOf = { Playlist_GRD_Solo: "Playlist_DefaultSolo", Playlist_GRD_Duos: "Playlist_DefaultDuo", Playlist_GRD_Squads: "Playlist_DefaultSquad",
   Playlist_SkySupply: "Playlist_DefaultSolo", Playlist_SkySupply_Duos: "Playlist_DefaultDuo", Playlist_SkySupply_Squads: "Playlist_DefaultSquad",
   Playlist_Impact_Solo: "Playlist_DefaultSolo", Playlist_Impact_Duos: "Playlist_DefaultDuo", Playlist_Impact_Squads: "Playlist_DefaultSquad",
-  Playlist_Music_Highest: "Playlist_DefaultSquad", Playlist_Junior_32: "Playlist_DefaultSquad" };
+  Playlist_Music_Highest: "Playlist_DefaultSquad" };
 const newestBuild = Object.keys(buildVersions).sort((a, b) => a - b).at(-1);
 const fallbackTile = (name, build) => (standInOf[name] ? expectedTile(standInOf[name], build) : epicPlaylistImageOf(name, newestBuild));
 const expectedTile = (name, build) => tileFrom1440Of(name, build) ?? tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom940Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
