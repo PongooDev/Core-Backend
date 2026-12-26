@@ -7,6 +7,7 @@ import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { currentBuild } from "../../builds/context.js";
 import { versionOf } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
+import { replaceFile } from "../../json-file.js";
 import { log } from "../../log.js";
 import { sessionMembers } from "../../matchmaking/sessions.js";
 import { plotItem } from "../../profiles/creative.js";
@@ -115,7 +116,7 @@ export function metaOf(req) {
 function writeAtomic(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(`${file}.tmp`, data);
-  fs.renameSync(`${file}.tmp`, file);
+  replaceFile(`${file}.tmp`, file);
 }
 
 // An island file's record beside it (<file>.json: its meta, lock, size, last write), and the version before its last write

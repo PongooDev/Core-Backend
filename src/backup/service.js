@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pipeline } from "node:stream/promises";
-import { readJson, writeJson } from "../json-file.js";
+import { readJson, replaceFile, writeJson } from "../json-file.js";
 import { log } from "../log.js";
 import { ArchiveError, createArchiveStream, limits, stateFiles, stateFolders, tlsFolder, unpackArchive } from "./archive.js";
 
@@ -82,7 +82,7 @@ export function createBackupService(dataDir, { now = () => new Date(), timers = 
     const temp = path.join(dir, `${name}.tmp`);
     try {
       await pipeline(createArchiveStream(dataDir, { tls }, at), fs.createWriteStream(temp));
-      fs.renameSync(temp, path.join(dir, name));
+      replaceFile(temp, path.join(dir, name));
     } catch (error) {
       fs.rmSync(temp, { force: true });
       throw error;

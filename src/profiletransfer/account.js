@@ -4,7 +4,7 @@ import { isServerAccountName } from "../accounts/password.js";
 import { isActiveBan } from "../accounts/bans.js";
 import { onTheServer } from "../builds/context.js";
 import { prepareForeignTemplates } from "../gamedata/templates.js";
-import { readJson, writeJson } from "../json-file.js";
+import { readJson, replaceFile, writeJson } from "../json-file.js";
 import { log } from "../log.js";
 import { openSession } from "../profiles/session.js";
 import { backendStats, isMovedFile, isMovedProfile, readDocument, refuse, writeDocument } from "./format.js";
@@ -149,7 +149,7 @@ function put({ profiles, stats, dataDir }, account, next) {
     const target = path.join(folder, area, name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(`${target}.tmp`, data);
-    fs.renameSync(`${target}.tmp`, target);
+    replaceFile(`${target}.tmp`, target);
     if (at) fs.utimesSync(target, at, at);
   }
 }

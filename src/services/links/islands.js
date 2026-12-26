@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { readJson, writeJson } from "../../json-file.js";
+import { readJson, replaceFile, writeJson } from "../../json-file.js";
 import { creativeIslandLtms, creativeLtmCodes, hasLtm, ltmOn } from "../../events/ltms.js";
 import { log } from "../../log.js";
 
@@ -125,7 +125,7 @@ export function createIslandLinkStore(dataDir) {
     const target = fileOf(link);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(`${target}.tmp`, contents);
-    fs.renameSync(`${target}.tmp`, target);
+    replaceFile(`${target}.tmp`, target);
     load().links[link.mnemonic] = link;
     save();
     log("Creative", `${accountId}'s island ${plotItemId ?? "(admin copy)"} published as ${link.mnemonic} version ${link.version} ("${link.title}", by ${by})`);

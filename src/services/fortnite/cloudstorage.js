@@ -27,6 +27,7 @@ import { siphonRows } from "../../events/siphon.js";
 import { theDeviceRows } from "../../events/thedevice.js";
 import { shootingTestGlobals, shootingTestHotfixTables } from "../../events/shootingtest.js";
 import { stormDestructionEngineSection } from "../../events/stormdestruction.js";
+import { replaceFile } from "../../json-file.js";
 import { firstServedRegion, qosEngineLines, qosPingPort } from "../../matchmaking/qos.js";
 import { sessionMembers } from "../../matchmaking/sessions.js";
 import { creativeAccessGlobals } from "../../profiles/creative.js";
@@ -498,7 +499,7 @@ const fileBuilder = (file) => clientSettingsBuilder(fs.readFileSync(file));
 function writeFile(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(`${file}.tmp`, data);
-  fs.renameSync(`${file}.tmp`, file);
+  replaceFile(`${file}.tmp`, file);
 }
 
 export function userCloudStorageRoutes({ tokens, accounts, sessions, dataDir }) {

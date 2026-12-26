@@ -23,11 +23,30 @@ export function readJson(file) {
   }
 }
 
+// Puts the new file (temp) in the place of file. Windows refuses a rename while another program (a virus scanner, a backup) has either
+// open, mostly for a few milliseconds, and the player's change was then lost with an HTTP 500 (profiles/store.js saves a copy). So
+// it is tried again after each of these waits, asleep, and then reports the error as before. The callers are synchronous: the waits hold
+// the whole backend, so they stay short.
+const renameWaitsMs = [10, 20, 40, 80];
+const heldOpen = new Set(["EPERM", "EACCES", "EBUSY"]);
+const sleeper = new Int32Array(new SharedArrayBuffer(4));
+export function replaceFile(temp, file) {
+  for (const wait of renameWaitsMs) {
+    try {
+      return fs.renameSync(temp, file);
+    } catch (error) {
+      if (!heldOpen.has(error.code)) throw error;
+      Atomics.wait(sleeper, 0, 0, wait);
+    }
+  }
+  fs.renameSync(temp, file);
+}
+
 export function writeJson(file, value) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temp = `${file}.tmp`;
   fs.writeFileSync(temp, isPretty ? JSON.stringify(value, null, 2) : JSON.stringify(value));
-  fs.renameSync(temp, file);
+  replaceFile(temp, file);
 }
 
 // A state file written a moment after the last change (several changes in a row write once): snapshot() gives what to

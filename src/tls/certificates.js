@@ -5,6 +5,7 @@ import {
   AuthorityKeyIdentifierExtension, BasicConstraintsExtension, ExtendedKeyUsage, ExtendedKeyUsageExtension, Extension,
   KeyUsageFlags, KeyUsagesExtension, SubjectAlternativeNameExtension, SubjectKeyIdentifierExtension, X509CertificateGenerator
 } from "@peculiar/x509";
+import { replaceFile } from "../json-file.js";
 
 // The backend's local https certificate (Core-Backend #377). 7.00 turns the http:// service addresses in its config into
 // https:// while it loads them, and 7.10 won't log in unless the identity service's Protocol is https, so the purchase
@@ -132,7 +133,7 @@ export function usable({ key, cert, rootCert }, now = new Date()) {
 function writeFile(file, text, mode) {
   const temp = `${file}.tmp`;
   fs.writeFileSync(temp, text, { mode });
-  fs.renameSync(temp, file);
+  replaceFile(temp, file);
 }
 
 function readSet(files) {
