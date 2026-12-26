@@ -92,14 +92,11 @@ export function createAdminAuthStore(dataDir) {
   function loadUsers() {
     if (cachedUsers !== null) return cachedUsers;
     if (file && fs.existsSync(file)) {
-      try {
-        const data = readJson(file);
-        if (data && Array.isArray(data.users)) {
-          cachedUsers = data.users;
-          return cachedUsers;
-        }
-      } catch {
-        // Fallback to empty list on corrupt file
+      // A damaged file stops the start: an empty list would let the next admin added replace everyone in it.
+      const data = readJson(file);
+      if (data && Array.isArray(data.users)) {
+        cachedUsers = data.users;
+        return cachedUsers;
       }
     }
     cachedUsers = [];
@@ -187,6 +184,8 @@ export function createAdminAuthStore(dataDir) {
       }
     }
   }
+
+  loadUsers();
 
   return {
     hasUsers() {

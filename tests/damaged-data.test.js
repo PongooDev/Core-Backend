@@ -7,6 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTokenStore } from "../src/accounts/tokens.js";
 import { createSnapshotWriter, DamagedJsonError, readJson } from "../src/json-file.js";
+import { createAdminAuthStore } from "../src/admin/auth.js";
 import { createSettingsStore } from "../src/settings/store.js";
 
 // What a crash or power cut can leave behind a temp-file-and-rename write (Core-Launcher #34): the rename, but not the
@@ -79,6 +80,22 @@ test("a state file that can't be written for a moment is written later, and the 
     fs.rmdirSync(file);
     await until(() => fs.existsSync(file));
     assert.ok(readJson(file).value >= 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a damaged admin-users.json stops the start and is left as it is", () => {
+  const dir = tempData();
+  try {
+    const file = path.join(dir, "admin-users.json");
+    for (const content of [...damaged, "{\"users\":["]) {
+      fs.writeFileSync(file, content);
+      assert.throws(() => createAdminAuthStore(dir), DamagedJsonError);
+      assert.equal(fs.readFileSync(file, "utf8"), content);
+    }
+    fs.rmSync(file);
+    assert.equal(createAdminAuthStore(dir).hasUsers(), false);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
