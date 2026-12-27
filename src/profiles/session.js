@@ -1,6 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { changeTemplate, fullProfile, trackChanges, visibleChanges } from "./changes.js";
 import { accountViews, isAccountView, usesCommonProfiles, viewChanges, viewProfile, viewRevision } from "./common.js";
+import { questRarityChanges, questRarityProfile } from "./questrarity.js";
 import { needsSetUp, setUpProfile } from "./setup.js";
 import { settleVault } from "./vault.js";
 
@@ -21,6 +22,9 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
 
   // profile0's changes that are one view's.
   const changesOf = (tracker, viewId) => viewChanges(visibleChanges(tracker.changes), viewId, tracker.profile, changeTemplate);
+
+  // A profile's changes that isn't one of the views.
+  const ownChangesOf = (tracker, profileId) => (profileId === "athena" ? questRarityChanges(visibleChanges(tracker.changes)) : visibleChanges(tracker.changes));
 
   // The revisions a profile had when this command began: {rvn, commandRevision}.
   const baseOf = (profileId) => {
@@ -54,8 +58,8 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
       profileId,
       profileChangesBaseRevision: base,
       profileChanges: incremental
-        ? visibleChanges(tracker.changes)
-        : [{ changeType: "fullProfileUpdate", profile: fullProfile(profile) }],
+        ? ownChangesOf(tracker, profileId)
+        : [{ changeType: "fullProfileUpdate", profile: profileId === "athena" ? questRarityProfile(fullProfile(profile)) : fullProfile(profile) }],
       profileCommandRevision: profile.commandRevision
     };
   }
@@ -149,7 +153,7 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
         const { rvn, commandRevision } = view ? viewRevision(tracker.profile, profileId) : tracker.profile;
         return {
           profileId,
-          changes: view ? changesOf(tracker, profileId) : visibleChanges(tracker.changes),
+          changes: view ? changesOf(tracker, profileId) : ownChangesOf(tracker, profileId),
           revision: rvn,
           commandRevision
         };

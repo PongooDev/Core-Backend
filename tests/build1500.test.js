@@ -341,6 +341,7 @@ test("a week's quests come one after the other, count by their objective names a
     assert.deepEqual(["q01", "q02", "q04", "q05"].map((id) => stateOf(athena, `quest_s15_w1_vr_${id}`)), ["Active", null, "Active", null]);
     assert.equal(stateOf(athena, "quest_s15_w2_vr_q01"), null, "Week 2 is a week later");
     assert.equal(stateOf(athena, "quest_s15_w1_sr_q02a"), "Active");
+    assert.equal(Object.values(athena.items).find(({ templateId }) => templateId === "Quest:quest_s15_w1_sr_q02a").attributes.quest_rarity, "legendary");
     assert.equal(stateOf(athena, "quest_s15_w2_sr_q01a"), null);
     const dailies = Object.values(athena.items).filter(({ templateId, attributes }) => /^quest:quest_(s15_)?repeatable_/i.test(templateId) && attributes.quest_state === "Active");
     assert.equal(dailies.length, 3);
