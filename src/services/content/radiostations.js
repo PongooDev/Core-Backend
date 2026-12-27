@@ -22,6 +22,31 @@ const olderStreams = [
   { station: "PcQCHxHkBsmjSneR", master: "master_en_US.m3u8", builds: ["14113327", "14211474", "14312695", "14354056", "14456520", "14550713", "14643651", "14786821", "14835335", "14937640", "15014719"] }
 ];
 
+// 15.10 (CL-14937640, CL-15014719) no longer takes its stations from the build: UStreamingRadioPlayerComponent fills RadioStationList from the
+// fortnite-game page (0xFC2AE0: radioStations.radioStationList.stations[], each an FAthenaRadioStation {Title, StationImage, ResourceID}), and
+// without that section the list is its FallbackSource alone, Party Royale, so Next Station chose Party Royale again. 13.40 to 15.00 have no such
+// reader. The section is Epic's own (the Wayback Machine's capture of the page of 12 December 2020), the four stations of the build's
+// StationID_* items in their order; the pictures are on Epic's CDN (checked 2026-12-27).
+const contentPageStationsBuild = 14937640;
+const stationImage = (name) => `https://cdn2.unrealengine.com/s13-radio-${name}.png`;
+const pageStations = [
+  { resourceID: partyRoyaleStation, stationImage: stationImage("party-royale-256x256-256x256-41b6d427e012"), title: "Party Royale" },
+  { resourceID: "GEviYjIhzVVzJufW", stationImage: stationImage("radio-yonder-256x256-256x256-f9a05292b87c"), title: "Radio Yonder" },
+  { resourceID: "BXrDueZkosvNvxtx", stationImage: stationImage("beat-box-256x256-256x256-19277d48c502"), title: "Beat Box" },
+  { resourceID: "PcQCHxHkBsmjSneR", stationImage: stationImage("power-play-256x256-256x256-2f3bacc8ecbf"), title: "Power Play" }
+];
+export function radioStationsFor(changelist) {
+  if (!(Number(changelist) >= contentPageStationsBuild)) return null;
+  return {
+    _title: "radio-stations",
+    radioStationList: { _type: "RadioStationList", stations: pageStations.map((station) => ({ ...station, _type: "RadioStationItem" })) },
+    _noIndex: false,
+    _activeDate: "2020-11-12T19:45:42.399Z",
+    lastModified: "2020-12-10T18:36:33.286Z",
+    _locale: "en-US"
+  };
+}
+
 export const isRadioStation = (vuid) => [...programmes, ...olderStreams].some(({ station }) => station === vuid);
 
 export function olderStream(vuid, changelists) {

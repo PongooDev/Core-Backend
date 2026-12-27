@@ -147,7 +147,8 @@ const quicksilverBlurl = /^\/[A-Za-z0-9]{16}\/master\.blurl$/;
 // 15.00 (CL-14835335) asks Epic's Quicksilver CDN first (https://cdn-0001.qstv.on.epicgames.com, the second host of its built-in list 0x2736ED0),
 // three times before fortnite-vod. That is an Epic host, so CoreRedirect sends the request to the backend's own address, and its 404s kept the
 // lobby's trailer black for 7 seconds. Both CDNs have the same master.blurl, so a well-formed one asked for here by such a build is answered as
-// fortnite-vod's (quicksilverBlurl). Earlier builds' stay a 404.
+// fortnite-vod's (quicksilverBlurl). Earlier builds' stay a 404. The -httpproxy carries that redirected request as it carries any http:// one, in
+// absolute form with the backend's own address (told by its port): 15.10's (CL-15014719) car radio asked this CDN for every second try and got the routes' 404.
 // partyRoyale: { show(vuid, builds, hostname), file(path) }, the videos the admin panel set: Party Royale's screens and
 // Creative's TV (services/content/partyroyale.js, creativevideos.js).
 export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)], partyRoyale = null } = {}) {
@@ -157,6 +158,7 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     let hostname;
     let path = req.url;
+    let ownAddress = true;
     if (req.url.startsWith("/")) {
       hostname = String(req.headers.host ?? "").toLowerCase().replace(/:\d{1,5}$/, "").replace(/\.$/, "");
     } else {
@@ -169,9 +171,10 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
       if (url.protocol !== "http:") return next();
       hostname = url.hostname.toLowerCase().replace(/\.$/, "");
       path = url.pathname + url.search;
+      ownAddress = Number(url.port || 80) === req.socket.localPort;
     }
     if (!hosts.has(hostname)) {
-      if (!req.url.startsWith("/") || !quicksilverBlurl.test(path) || !builds.some((build) => Number(build) >= firstQuicksilverBuild)) return next();
+      if (!ownAddress || !quicksilverBlurl.test(path) || !builds.some((build) => Number(build) >= firstQuicksilverBuild)) return next();
       [hostname] = hosts;
     }
     const target = upstream(hostname);

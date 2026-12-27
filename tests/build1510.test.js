@@ -13,7 +13,7 @@ import { athenaCosmetics, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { brokenChallenges, challengeWeekCount } from "../src/profiles/challenges.js";
 import { questRarityOf } from "../src/profiles/questrarity.js";
-import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
+import { contentPage, dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { starterKitsOffers } from "../src/store/currency.js";
 import { epicBundleData } from "../src/store/itemshop.js";
@@ -155,4 +155,15 @@ test("15.10's packs come on their days, and its bundles and event store items ar
     }
   });
   assert.deepEqual(season15EventItems.filter(({ fromBuild }) => fromBuild === 14937640).map(({ from }) => from), ["2020-12-19T00:00:00.000Z", "2020-12-19T00:00:00.000Z"]);
+});
+
+test("15.10's car radio has its four stations from the content page, 15.00's from its own paks", () => {
+  const stationsOf = (changelist) => contentPage(undefined, undefined, changelist).radioStations;
+  for (const changelist of ["14937640", "15014719"]) {
+    const { stations } = stationsOf(changelist).radioStationList;
+    assert.deepEqual(stations.map(({ resourceID, title }) => [resourceID, title]),
+      [["DGeVaWdcXtfpbAaP", "Party Royale"], ["GEviYjIhzVVzJufW", "Radio Yonder"], ["BXrDueZkosvNvxtx", "Beat Box"], ["PcQCHxHkBsmjSneR", "Power Play"]]);
+    assert.ok(stations.every(({ stationImage }) => stationImage.startsWith("https://cdn2.unrealengine.com/s13-radio-")));
+  }
+  for (const changelist of ["14835335", "14113327", undefined]) assert.equal(stationsOf(changelist), undefined);
 });

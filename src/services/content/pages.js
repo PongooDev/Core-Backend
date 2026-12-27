@@ -17,6 +17,7 @@ import { athenaSeason } from "../../gamedata/athena.js";
 import { subscriptionFor } from "./crew.js";
 import { newsImageOrigin, newsImagePath, newsImageUrl, serveNewsImage } from "./images.js";
 import { playlistImagePath, playlistImagesFor, playlistInformationFor, servePlaylistImage } from "./playlistimages.js";
+import { radioStationsFor } from "./radiostations.js";
 import { seasonNewsImagesFor, seasonNewsPath, serveSeasonNewsImage } from "./seasonnews.js";
 
 // The EpicContentService page ([EpicContentService] in DefaultGame.ini), fetched before login. The CMS cache
@@ -617,6 +618,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
   const lobby = lobbyFor(changelist);
   const dynamicbackgrounds = dynamicBackgroundsFor(changelist);
   const subscription = subscriptionFor(changelist);
+  const radioStations = radioStationsFor(changelist);
   const battleRoyaleNews = battleRoyaleNewsFor(news, changelist, imageOrigin);
   // The mode select tiles (playlistimages.js): 4.0's to 5.30's playlistimages (Core-Backend #260, #319) and 5.40's
   // playlistinformation (#321), whose pictures the CMS cache keeps as the news one.
@@ -664,7 +666,9 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     // 10.30's lobby and shop backgrounds.
     ...(dynamicbackgrounds ? { dynamicbackgrounds } : {}),
     // 15.00's Fortnite Crew.
-    ...(subscription ? { subscription } : {})
+    ...(subscription ? { subscription } : {}),
+    // 15.10's car radio.
+    ...(radioStations ? { radioStations } : {})
   };
   if (loginMessage) {
     page.loginmessage = { loginmessage: { message: messageOf(isDefaultLoginMessage(loginMessage) ? undefined : loginMessage, defaultLoginMessage, changelist) } };

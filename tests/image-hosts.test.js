@@ -458,6 +458,13 @@ test("13.40's car radio through the backend: each station's blurl, master and va
     // A request that does name its build has that one's answer.
     assert.equal(await playlist("DGeVaWdcXtfpbAaP", agentOf("12.00", "11556442")), `${cdnUrl}/DGeVaWdcXtfpbAaP/master.mpd`);
 
+    // Epic's other CDN, which 15.00 on asks too: CoreRedirect sends it to the backend's own address, and the -httpproxy carries that in absolute form.
+    const redirected = `http://127.0.0.1:${backend.port}/GEviYjIhzVVzJufW/master.blurl`;
+    assert.equal((await fetch(redirected)).status, 404, "no build that asks it");
+    await asks("15.10", "15014719");
+    const { body } = await fetch(redirected);
+    assert.equal(JSON.parse(zlib.inflateSync(body.subarray(8)).toString("utf8")).playlists[0].url, `${cdnUrl}/GEviYjIhzVVzJufW/master_en_US.m3u8`);
+
     await switchTo(false);
     assert.equal(await playlist("GEviYjIhzVVzJufW"), `${cdnUrl}/GEviYjIhzVVzJufW/master.mpd`);
     assert.equal(await plays("DGeVaWdcXtfpbAaP"), `${cdnUrl}/fTpbbVJbTHfGrFnH/master.m3u8?core=audioonly`);
