@@ -75,7 +75,8 @@ async function nextOf(connection, name) {
 }
 
 test("on 10.40 a match is Playground by its bucket's playlist; one the backend can't name counts as before", async () => {
-  const backend = await startBackend({ matchmakingGatherMs: 100 });
+  // The End alone is offered around its show, and nothing in its black hole after it, at whatever hour of the day the season replay puts them.
+  const backend = await startBackend({ matchmakingGatherMs: 100, events: { theEndBlackHole: "off", datedFlags: { theEnd: { mode: "off" } } } });
   const connections = [];
   try {
     const as = async (method, path, token, body) => (await send({ host: "127.0.0.1", port: backend.port, method, path,
