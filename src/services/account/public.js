@@ -1,6 +1,8 @@
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
+import { currentBuild } from "../../builds/context.js";
 import { sendError } from "../../errors.js";
+import { requestCountry } from "../../store/regionprices.js";
 import { chatService } from "../fortnite/chat.js";
 
 export function publicAccountRoutes({ accounts, tokens }) {
@@ -46,10 +48,18 @@ export function publicAccountRoutes({ accounts, tokens }) {
     res.json({ ...accountJson(account), externalAuths: {} });
   });
 
+  // The country of the player's account. 15.00's catalog service takes it from this answer (0x13FDC20; every field but
+  // id, lastLogin and headless becomes an attribute of the user, 0x13C1300) and drops every real-money offer without
+  // one: an offer counts when the country isn't in its countriesBlacklist (0x131D000, called by the bulk answer's handler
+  // 0x132B6A0), and an empty country never does. No offer left, no price is asked for and the shop has no packs
+  // (CoreV2 #1245). 14.60 has no such check (0xEA8D20), so older builds' answer stays as it was.
+  const countryBuild = 14835335;
+  const country = (req) => (Number(currentBuild()) >= countryBuild ? { country: requestCountry(req) } : {});
+
   // A player's own account info also has its email (#64), as Epic's did; other players' never do.
   router.get("/account/api/public/account/:accountId", requireAuth(tokens), findAccount, (req, res) => {
     const own = req.session.accountId === req.account.id;
-    res.json(own ? { ...accountJson(req.account), email: req.account.email, emailVerified: true } : accountJson(req.account));
+    res.json(own ? { ...accountJson(req.account), email: req.account.email, emailVerified: true, ...country(req) } : accountJson(req.account));
   });
 
   router.get("/account/api/public/account/:accountId/externalAuths", requireAuth(tokens), findAccount, (req, res) => {

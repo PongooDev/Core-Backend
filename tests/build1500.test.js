@@ -183,6 +183,44 @@ test("Fortnite Crew is the offer the client's shop names, and gives December's C
     assert.notEqual((await buy(port, player, crewId, "RealMoney")).status, 200, "once per account");
   }));
 
+// The bulk answer's handler (0x132B6A0) keeps an offer that parses (0x1339DE0), has an id and may be sold in the player's
+// country (0x131D000), which is the account's: without one it keeps none. The shop then lists the offers with a price.
+test("every real-money offer has what the client's catalog service asks of it (CoreV2 #1245)", () => withPlayer("Offers1500", async ({ port, player, login }) => {
+  const account = `/account/api/public/account/${player.accountId}`;
+  const { body: own } = await call(port, "GET", account, player.token);
+  assert.equal(own.country, "US");
+  assert.equal((await call(port, "GET", account, player.token, undefined, { "Accept-Language": "de-DE" })).body.country, "DE");
+  const other = await userLogin(port, "Other1500");
+  assert.equal((await call(port, "GET", account, other.token)).body.country, undefined, "another player's isn't given");
+  assert.equal((await call(port, "GET", account, player.token, undefined, { "User-Agent": agent(v1460, "14.60") })).body.country, undefined);
+
+  await login();
+  const { body: catalog } = await call(port, "GET", "/fortnite/api/storefront/v2/catalog", player.token);
+  const sold = catalog.storefronts.flatMap(({ catalogEntries }) => catalogEntries).filter(({ prices }) => prices.some(({ currencyType }) => currencyType === "RealMoney"));
+  const names = sold.map(({ offerId }) => offerId);
+  for (const id of ["AE1A98314BFD6F057A4D5785916058DD", "core_bundle_br_lastlaugh"]) assert.ok(names.includes(id), id);
+  assert.ok(names.filter((id) => id.startsWith("core_mtx_")).length >= 4, names.join());
+  // An offer of two storefronts is asked for once.
+  const ids = [...new Set(sold.map(({ appStoreId }) => appStoreId[1]))];
+  assert.equal(ids.length, new Set(names).size);
+  const { body: offers } = await call(port, "GET",
+    `/catalog/api/shared/bulk/offers?${ids.map((id) => `id=${id}`).join("&")}&returnItemDetails=false&country=${own.country}&locale=en`, player.token);
+  assert.deepEqual(Object.keys(offers).toSorted(), ids.toSorted());
+  for (const id of ids) {
+    const offer = offers[id];
+    assert.deepEqual([offer.id, offer.namespace, offer.currencyCode, offer.status], [id, "fn", "USD", "ACTIVE"]);
+    for (const field of ["price", "basePrice"]) assert.ok(Number.isInteger(offer[field]) && offer[field] > 0, `${id} ${field}`);
+    for (const field of ["recurringPrice", "freeDays", "maxBillingCycles"]) assert.equal(offer[field], 0);
+    assert.equal(offer.vatIncluded, false);
+    assert.ok(!(offer.countriesBlacklist ?? []).includes(own.country));
+    // Dates, when given, must be ones the offer is on sale between.
+    assert.ok(!(Date.parse(offer.effectiveDate) > Date.now()) && !(Date.parse(offer.expiryDate) < Date.now()));
+  }
+  const { status, body } = await call(port, "POST", "/priceengine/api/shared/offers/price", player.token,
+    { accountId: player.accountId, calculateTax: false, lineOffers: ids.map((offerId) => ({ offerId, quantity: 1 })), country: own.country });
+  assert.deepEqual([status, body], [200, { lineOffers: [] }]);
+}));
+
 test("Fortnite Crew gives a Battle Pass holder its 950 V-Bucks, and The Last Laugh Bundle its three outfits", () => withPlayer("CrewPass1500", async ({ port, player, profileOf, login }) => {
   await login();
   await rich(port, player, 950);

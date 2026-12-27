@@ -6,7 +6,7 @@ import path from "node:path";
 import { battlePassOffers } from "../src/battlepass/season2.js";
 import { inBuild } from "../src/builds/context.js";
 import { agreement, eulaLanguage } from "../src/services/eulatracking/eula.js";
-import { priceIn, requestCurrency } from "../src/store/regionprices.js";
+import { priceIn, requestCountry, requestCurrency } from "../src/store/regionprices.js";
 import { get, startBackend, userLogin } from "./helpers.js";
 
 const v1241 = "12905909";
@@ -23,6 +23,11 @@ test("Real-money prices follow the player's region, or the host's currency", () 
   assert.equal(requestCurrency(request({}, { "accept-language": "de-DE,de;q=0.9" })), "EUR");
   assert.equal(requestCurrency(request({ locale: "en-GB" })), "GBP");
   assert.equal(requestCurrency(request({ country: "DE" }), "USD"), "USD");
+  // The country Core gives an account (services/account/public.js) leaves the language's currency.
+  assert.equal(requestCurrency(request({ country: "US", locale: "de" })), "EUR");
+  assert.equal(requestCurrency(request({ country: "US", locale: "en" })), "USD");
+  assert.deepEqual([request(), request({ locale: "de" }), request({}, { "accept-language": "en-GB" }), request({ locale: "ko-KR" }), request({ locale: "es-419" })].map(requestCountry),
+    ["US", "DE", "GB", "US", "US"]);
   assert.deepEqual([priceIn(999, "EUR"), priceIn(999, "GBP")], [999, 799]);
 });
 
