@@ -10,6 +10,7 @@ import { grantItem } from "../profiles/items.js";
 import { battlePassPurchaseGiftBox, giveGiftBox } from "../profiles/giftboxes.js";
 import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { hasCrew, startCrewMembership, subscriptionsStat } from "./crew.js";
+import { crewOfferId, crewSetNow, crewSets } from "./crewsets.js";
 import { seasonMoment } from "./itemshop.js";
 
 // The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs, which a player "buys" in a simulated
@@ -805,37 +806,41 @@ const lastLaughBundle = {
 // 15.00) whichever storefront has it, and shows Crew nowhere without it; metaInfo IsSubscription (UFortStoreFrontOfferInfo::IsSubscriptionOffer 0x5E2EFC0)
 // makes the item shop's tile open the Crew screen, whose text is the page's "subscription" section (services/content/crew.js). It sits in
 // BRStarterKits: the season's own storefront takes any other offer for the Battle Bundle (0x5D5EA70). Core takes no money and renews nothing, so
-// it gives December 2020's Crew Pack once per account: Galaxia, her back bling and pickaxe, 1,000 V-Bucks, and the season's Battle Pass, or 950
+// it gives each month's Crew Pack (store/crewsets.js) once per account: its cosmetics, 1,000 V-Bucks, and the season's Battle Pass, or 950
 // V-Bucks for a player who has it. The purchase starts a month's membership that doesn't renew (store/crew.js). The catalog lists the offer all season, bought or not: the
 // Battle Pass tab shows its Fortnite Crew button (UBattlePassScreen 0x5D630C0) only while the catalog has the offer with a price (0xFE1DE0 asks 0xFE1280
 // to keep one whose DenyOnFulfillment is met; the item shop's lister, 0x5A55720, leaves that one out). A client fetches the catalog before
-// ClientQuestLogin, so what it lists can't wait for the membership record (settleCrewMembership). A second purchase is refused.
-const crewPack = {
-  ...pack(1000, 0, 1199),
-  offerId: "AE1A98314BFD6F057A4D5785916058DD",
+// ClientQuestLogin, so what it lists can't wait for the membership record (settleCrewMembership). A second purchase of a set is refused.
+export const crewPackOf = (set) => ({
+  ...pack(set.vbucks, 0, 1199),
+  offerId: set.offerId,
+  catalogOfferId: crewOfferId,
   title: "Fortnite Crew",
-  description: "The Galaxia outfit, the Fractured World back bling, the Cosmic Llamacorn pickaxe, 1,000 V-Bucks and the season's Battle Pass",
-  displayAssetPath: displayAsset("DA_Featured_EternitySub_Bundle"),
-  displayAssetFrom: 14835335,
+  description: set.description,
+  displayAssetPath: displayAsset(set.displayAsset),
+  displayAssetFrom: set.displayAssetFrom,
   metaInfo: { IsSubscription: "true" },
-  subscription: { battlePassRefund: 950 },
-  season: 15,
+  subscription: { battlePassRefund: set.battlePassRefund },
+  season: set.season,
   oncePerAccount: true,
-  cosmetics: ["AthenaCharacter:CID_935_Athena_Commando_F_Eternity", "AthenaBackpack:BID_651_EternityFemale", "AthenaPickaxe:Pickaxe_ID_501_EternityFemale"]
-};
+  cosmetics: set.cosmetics
+});
+const crewPacks = crewSets.map(crewPackOf);
 
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack,
-  crewPack, diamondDivaPack, lastLaughBundle, ...foundersPackOffers];
+  ...crewPacks, diamondDivaPack, lastLaughBundle, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
+// By the offer id the requesting build's catalog has: Crew's is the same every month.
+export const findCatalogRealMoneyOffer = (offerId, now = new Date()) => findRealMoneyOffer(offerId === crewOfferId ? crewSetNow(now)?.offerId ?? offerId : offerId);
 
 const key = crypto.randomBytes(32);
 const signature = (offerId, accountId) => crypto.createHmac("sha256", key).update(`${offerId}\n${accountId}`).digest("base64url").slice(0, 32);
-// The offer id is Core's own, or the client's (crewPack).
+// The offer id is Core's own, or the client's (store/crewsets.js crewOfferId).
 const tokenPattern = /^(core_[a-z0-9_]+|[0-9A-F]{32})\.([A-Za-z0-9-]{1,64})\.([A-Za-z0-9_-]{32})$/;
 
 // The offer's app store id for an account: "<offerId>.<accountId>.<signature>", URL-safe as it goes into the purchase
@@ -880,6 +885,7 @@ const onSale = (offer, now) => {
 };
 const isListed = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
   && hasCosmetics(offer)
+  && (!offer.subscription || crewSetNow(now)?.offerId === offer.offerId)
   && (!offer.foundersEdition || (Number(currentBuild()) >= foundersSaleBuild && Number(currentBuild()) < packSeriesBuild))
   && (!offer.packSeries || Number(currentBuild()) >= offer.packSeries.build)
   && !(offer.replacedBy && onSale(findRealMoneyOffer(offer.replacedBy), now))
@@ -1060,7 +1066,7 @@ const shortDescriptionOf = (offer) => offer.shortDescription ?? "";
 function catalogEntry(offer, accountId) {
   const { title, description } = packText(offer);
   return {
-    offerId: offer.offerId,
+    offerId: offer.catalogOfferId ?? offer.offerId,
     devName: offer.title,
     templateId: "",
     title,
@@ -1120,7 +1126,7 @@ function giveSubscriptionPass(session, offer) {
 export function settleCrewMembership(session) {
   if (!hasCrew()) return;
   const { profile } = session.profile("profile0");
-  if (profile.stats.attributes[subscriptionsStat] === undefined && purchaseCount(profile, crewPack.offerId) > 0) startCrewMembership(session);
+  if (profile.stats.attributes[subscriptionsStat] === undefined && crewPacks.some(({ offerId }) => purchaseCount(profile, offerId) > 0)) startCrewMembership(session);
 }
 
 function giveRealMoneyOffer(session, offer) {

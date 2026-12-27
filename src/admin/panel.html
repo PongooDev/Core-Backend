@@ -9093,6 +9093,23 @@ Each starts active; quests the account already has are left as they are.`, {
             return select;
           })()));
 
+      // Fortnite Crew's set (store/crewsets.js): the month of the season's calendar, or a fixed one.
+      const crewSection = el("section", { class: "panel" },
+        el("div", { class: "panel-head", style: "margin-bottom:6px;" }, el("h2", { text: "Fortnite Crew" })),
+        el("p", { class: "note", style: "margin:0;", text: `From 15.00, the item shop offers the month's Crew Pack: its cosmetics, 1,000 V-Bucks and the season's Battle Pass, free, each set once per account. A month whose set isn't in the game's files keeps the set before it.${shop.crewSetNow ? ` This season's shop has ${shop.crewSetNow}'s set now.` : ""}` }),
+        el("label", { style: "display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:600; color:var(--muted);" },
+          el("span", { text: "Crew Pack" }),
+          (() => {
+            const select = el("select", {}, ...[["calendar", "Follow the season's calendar"], ...(shop.crewSets ?? []).map(({ month, name }) => [month, `Always ${name}`])]
+              .map(([value, text]) => el("option", { value, text })));
+            select.value = shop.crewMonth || "calendar";
+            select.addEventListener("change", async () => {
+              const res = await act(api("/admin/api/settings", { crewMonth: select.value }), "Fortnite Crew setting saved");
+              if (res) showShop();
+            });
+            return select;
+          })()));
+
       // Extra packs (Core-Backend #563, store/currency.js): a season's packs and bundles offered on later builds, each switched
       // here; a pack shows only on the builds the backend lists for it (its season or later, with its cosmetics and art).
       const extraPackBuildsText = (builds) => (builds.length
@@ -9921,6 +9938,7 @@ Each starts active; quests the account already has are left as they are.`, {
             btn("Refresh", showShop, "ghost"))),
         timingSettingsSection,
         vbuckPacksSection,
+        crewSection,
         extraPacksSection,
         giftingSection,
         purchaseCodesSection,

@@ -8,7 +8,7 @@ import { noteShopPurchase } from "../../../profiles/origins.js";
 import { grant, itemEvent } from "../../../profiles/progress.js";
 import { log } from "../../../log.js";
 import { findOffer } from "../../../store/catalog.js";
-import { findRealMoneyOffer, grantRealMoneyOffer, isOffered } from "../../../store/currency.js";
+import { findCatalogRealMoneyOffer, grantRealMoneyOffer, isOffered } from "../../../store/currency.js";
 import { buyBattlePassGiftToken } from "../../../store/gifting.js";
 import { payCreator } from "../../../store/creatorpayouts.js";
 import { offerOwned, offerPriceFor } from "../../../store/itemshop.js";
@@ -70,7 +70,7 @@ function purchasePack({ offer, req, session, notifications, settings, checkouts 
 // it got as CatalogPurchase {lootResult} (FCatalogPurchaseNotification).
 export function purchaseCatalogEntry({ req, session, notifications, sessionFor, context }) {
   const { offerId, purchaseQuantity = 1, currency, currencySubType, expectedPrice } = req.body ?? {};
-  const pack = findRealMoneyOffer(offerId);
+  const pack = findCatalogRealMoneyOffer(offerId);
   if (pack) return purchasePack({ offer: pack, req, session, notifications, settings: context?.settings?.get?.(), checkouts: context?.checkouts });
   const offer = findOffer(offerId);
   if (!offer) throw new McpError("errors.com.epicgames.modules.gamesubcatalog.catalog_out_of_date", `Offer ${offerId} isn't in the store`);

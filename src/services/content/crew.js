@@ -1,48 +1,50 @@
-// The Fortnite Crew's page section, "subscription" (Epic's page of 12 December 2020, the Wayback Machine's capture): 15.00 (CL-14835335) is the
-// first build with its shop tile and screen, December 2020's Crew Pack is Galaxia. Core gives it once and takes no money (store/currency.js
-// crewPack), so the terms, the payment lines and the stores' cancellation steps of Epic's section are left out and the disclaimer says so.
-const crewBuild = 14835335;
-const image = (name) => `https://cdn2.unrealengine.com/${name}`;
-const shopTile = image("ui-itemshoptile-subscription-galaxia-fix-2048x1124-fc632eda06ba.png");
+import { inBuild } from "../../builds/context.js";
+import { crewSetNow } from "../../store/crewsets.js";
 
-export function subscriptionFor(changelist) {
-  if (Number(changelist) !== crewBuild) return undefined;
+// The Fortnite Crew's page section, "subscription" (Epic's page of 12 December 2020, the Wayback Machine's capture), for the set the build's shop
+// has now (store/crewsets.js). Core gives each set once and takes no money (store/currency.js crewPackOf), so the terms, the payment lines and the
+// stores' cancellation steps of Epic's section are left out and the disclaimer says so.
+export function subscriptionFor(changelist, now = new Date()) {
+  const set = changelist ? inBuild(String(changelist), () => crewSetNow(now)) : undefined;
+  if (!set) return undefined;
+  const { page } = set;
+  const vbucks = `${set.vbucks.toLocaleString("en-US")} V-Bucks`;
   return {
     _title: "Subscription",
     _noIndex: false,
-    _activeDate: "2020-12-01T00:00:00.000Z",
-    lastModified: "2020-12-02T00:00:00.000Z",
+    _activeDate: page.activeDate,
+    lastModified: page.lastModified,
     _locale: "en-US",
-    subscriptionDisclaimer: "Core takes no money for Fortnite Crew: you get December 2020's Crew Pack once, and nothing renews.",
+    subscriptionDisclaimer: `Core takes no money for Fortnite Crew: you get ${set.name}'s Crew Pack once, and nothing renews.`,
     purchaseSubscriptionDetails: {
       _type: "SubscriptionPurchaseDetails",
-      battlepassRefund: 950,
+      battlepassRefund: set.battlePassRefund,
       battlepassTitle: "BATTLE PASS INCLUDED",
       battlepassDescription: "The current season's Battle Pass.",
-      mtxTitle: "1,000 V-BUCKS",
-      mtxDescription: "1,000 V-Bucks.",
+      mtxTitle: vbucks.toUpperCase(),
+      mtxDescription: `${vbucks}.`,
       skinTitle: "MONTHLY CREW PACK",
-      skinDescription: "December 2020: the Galaxia outfit with its style, back bling and pickaxe."
+      skinDescription: `${set.name}: ${page.skinDescription}.`
     },
     currentRewards: {
       _type: "SubscriptionMonthlyReward",
-      colorA: "180A40", colorB: "C74FE7", colorC: "C74FE7",
+      ...page.colors,
       skinTitle: "EXCLUSIVE CREW PACK",
-      skinImageURL: image("t-ui-testsubscriptionskinreward-season15-1920x1080-1920x1080-512754626.png"),
+      skinImageURL: page.skinImageURL,
       battlepassTitle: "BATTLE PASS",
-      battlepassDescription: "Chapter 2 Season 5",
-      battlepassImageURL: image("t-ui-subs-bp-rewardimage-season15-1024x1024-b0299347e570.png"),
-      mtxTitle: "1,000 V-BUCKS",
-      itemShopTileImageURL: shopTile
+      battlepassDescription: page.seasonName,
+      battlepassImageURL: page.battlepassImageURL,
+      mtxTitle: vbucks.toUpperCase(),
+      itemShopTileImageURL: page.itemShopTileImageURL
     },
     nextRewards: {
       _type: "SubscriptionMonthlyReward",
       colorA: "00040EFF", colorB: "05ABECFF", colorC: "00040EFF",
       skinTitle: "EXCLUSIVE CREW PACK",
       battlepassTitle: "BATTLE PASS",
-      battlepassDescription: "Next Battle Pass on Chapter 2 Season 6",
-      mtxTitle: "NEXT 1,000 V-BUCKS",
-      itemShopTileImageURL: shopTile
+      battlepassDescription: `Next Battle Pass on ${page.nextSeasonName}`,
+      mtxTitle: `NEXT ${vbucks.toUpperCase()}`,
+      itemShopTileImageURL: page.itemShopTileImageURL
     }
   };
 }

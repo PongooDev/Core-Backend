@@ -20,6 +20,7 @@ import { defaultDatedFlags, sanitizeDatedFlags } from "../events/datedflags.js";
 import { defaultStormDestruction, sanitizeStormDestruction } from "../events/stormdestruction.js";
 import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, sanitizePublishAccounts, withLegacyNames } from "../store/creators.js";
 import { changeCommunityVoteOutfits, communityVoteModeValue, communityVoteOutfitsValue, defaultCommunityVoteMode, loadCommunityVoteOutfits } from "../store/communityvotes.js";
+import { crewMonthValue } from "../store/crewsets.js";
 import { storeCurrencyValue } from "../store/regionprices.js";
 import { defaultGiftingDailyLimit, defaultGiftingFriendDays, giftingDailyLimitValue, giftingFriendDaysValue } from "../store/gifting.js";
 import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
@@ -342,6 +343,8 @@ const defaults = {
   giftingYourself: false,
   // The currency of the Store tab's real-money prices (store/currency.js): "auto" follows the player's region.
   storeCurrency: "auto",
+  // Fortnite Crew's set (store/crewsets.js): "calendar", the month of the season's replay, or a set's month ("2020-12").
+  crewMonth: "calendar",
   giftingOriginalDates: false,
   // How those offers are paid (Core-Backend #248, services/fortnite/purchase.js): "free", the purchase page's Complete purchase
   // button, or "code", a purchase code (store/purchasecodes.js) the page asks for and the admin panel hands out.
@@ -1160,6 +1163,7 @@ export function createSettingsStore(dataDir) {
       settings.giftingBattlePass = loaded.giftingBattlePass === true;
       settings.giftingYourself = loaded.giftingYourself === true;
       settings.storeCurrency = storeCurrencyValue(loaded.storeCurrency) ?? "auto";
+      settings.crewMonth = crewMonthValue(loaded.crewMonth) ?? "calendar";
       settings.giftingOriginalDates = loaded.giftingOriginalDates === true;
       settings.giftingFriendDays = giftingFriendDaysValue(loaded.giftingFriendDays) ?? defaultGiftingFriendDays;
       settings.giftingDailyLimit = giftingDailyLimitValue(loaded.giftingDailyLimit) ?? defaultGiftingDailyLimit;
@@ -1383,6 +1387,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.giftingBattlePass === "boolean") settings.giftingBattlePass = partial.giftingBattlePass;
       if (typeof partial.giftingYourself === "boolean") settings.giftingYourself = partial.giftingYourself;
       if (storeCurrencyValue(partial.storeCurrency)) settings.storeCurrency = partial.storeCurrency;
+      if (crewMonthValue(partial.crewMonth)) settings.crewMonth = partial.crewMonth;
       if (typeof partial.giftingOriginalDates === "boolean") settings.giftingOriginalDates = partial.giftingOriginalDates;
       if (giftingFriendDaysValue(partial.giftingFriendDays) !== undefined) settings.giftingFriendDays = giftingFriendDaysValue(partial.giftingFriendDays);
       settings.giftingDailyLimit = giftingDailyLimitValue(partial.giftingDailyLimit) ?? settings.giftingDailyLimit ?? defaultGiftingDailyLimit;

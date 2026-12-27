@@ -94,6 +94,7 @@ import { EmailError } from "../accounts/store.js";
 import { rewardItem } from "../friendcodes/rewards.js";
 import { communityVoteOutfitsValue, communityVoteStatus, defaultCommunityVoteMode, maxCommunityVoteOutfits, pickedOutfitsState } from "../store/communityvotes.js";
 import { creatorCodePattern, creatorList, creatorNames, maxCreators, payoutPercent, payoutPercentValue } from "../store/creators.js";
+import { crewMonthValue, crewSetNow, crewSets } from "../store/crewsets.js";
 import { extraPackBuilds, extraPacks } from "../store/currency.js";
 import { defaultGiftingDailyLimit, giftingDailyLimitValue, giftingFriendDays, giftingStateOf, maxGiftingDailyLimit } from "../store/gifting.js";
 import { showItemImages } from "../services/portal/images.js";
@@ -1721,6 +1722,9 @@ export function adminRoutes(context) {
     if (req.body?.giftingDailyLimit !== undefined && giftingDailyLimitValue(req.body.giftingDailyLimit) === undefined) {
       return invalid(res, `giftingDailyLimit must be "epic", "none" or a whole number from 1 to ${maxGiftingDailyLimit}`);
     }
+    if (req.body?.crewMonth !== undefined && !crewMonthValue(req.body.crewMonth)) {
+      return invalid(res, `crewMonth must be "calendar" or the month of a set: ${crewSets.map(({ month }) => month).join(", ")}`);
+    }
     // Extra packs (#563): { offerId: true or false } of known packs, or null for none.
     const extra = req.body?.extraPacks;
     if (extra !== undefined && extra !== null) {
@@ -1761,6 +1765,7 @@ export function adminRoutes(context) {
       giftingBattlePass: req.body?.giftingBattlePass,
       giftingYourself: req.body?.giftingYourself,
       storeCurrency: req.body?.storeCurrency,
+      crewMonth: req.body?.crewMonth,
       giftingOriginalDates: req.body?.giftingOriginalDates,
       purchaseMode: req.body?.purchaseMode,
       communityVote: req.body?.communityVote,
@@ -1951,6 +1956,10 @@ export function adminRoutes(context) {
       giftingBattlePass: settings?.get?.()?.giftingBattlePass === true,
       giftingYourself: settings?.get?.()?.giftingYourself === true,
       storeCurrency: settings?.get?.()?.storeCurrency ?? "auto",
+      // Fortnite Crew's set (store/crewsets.js), switched with /admin/api/settings, and the one the shown season has now.
+      crewMonth: settings?.get?.()?.crewMonth ?? "calendar",
+      crewSets: crewSets.map(({ month, name }) => ({ month, name })),
+      crewSetNow: withoutSeasonStartRecording(() => inBuild(build, () => crewSetNow(now)?.name ?? null)),
       giftingOriginalDates: settings?.get?.()?.giftingOriginalDates === true,
       giftingNow: withoutSeasonStartRecording(() => giftingStateOf(s, settings?.get?.() ?? {}, now)),
       purchaseMode: settings?.get?.()?.purchaseMode === "code" ? "code" : "free",
