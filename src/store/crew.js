@@ -12,21 +12,27 @@ export const hasCrew = (build = currentBuild()) => Number(build) >= crewBuild;
 
 // The date the Crew screen shows, for a membership that ends too, is nextRenewalRewardDate (UFortSubscriptionScreenBase::GetSubscriptionNextBillingDateAsText
 // 0x5E95480 reads the struct's +0x8), not subscriptionEndDate: without it "1 January 1". A record from before it was kept gets its end's here.
+// The date below the screen's "1,000 V-BUCKS" is lastRenewalRewardDate (USubscriptionDetailsWidget's, 0x5EAC8E9 reads the struct's +0x10): the day the running
+// month's V-Bucks came, a month before the next ones.
 export const activeSubscriptions = (subscriptions, now = new Date()) => (Array.isArray(subscriptions) ? subscriptions : [])
   .filter(({ subscriptionEndDate }) => Date.parse(subscriptionEndDate) > now.getTime())
-  .map((subscription) => ({ nextRenewalRewardDate: subscription.subscriptionEndDate, ...subscription }));
+  .map((subscription) => ({
+    nextRenewalRewardDate: subscription.subscriptionEndDate,
+    lastRenewalRewardDate: monthsFrom(new Date(subscription.subscriptionEndDate), -1).toISOString(),
+    ...subscription
+  }));
 export const isCrewMember = (profile0, now = new Date()) => activeSubscriptions(profile0?.stats?.attributes?.[subscriptionsStat], now).length > 0;
 
-// A month from now, on the same day (31 January's ends on the last of February).
-function monthAfter(date) {
+// So many months from a date, on the same day (31 January's month ends on the last of February).
+function monthsFrom(date, months) {
   const end = new Date(date);
-  end.setUTCMonth(end.getUTCMonth() + 1);
+  end.setUTCMonth(end.getUTCMonth() + months);
   if (end.getUTCDate() !== date.getUTCDate()) end.setUTCDate(0);
   return end;
 }
 
 export function startCrewMembership(session, now = new Date()) {
-  const end = monthAfter(now).toISOString();
+  const end = monthsFrom(now, 1).toISOString();
   session.profile("profile0").setStat(subscriptionsStat, [{
     uniqueSubscriptionId: crypto.randomUUID().replaceAll("-", ""),
     appStore: "EpicPurchasingService",
@@ -34,6 +40,7 @@ export function startCrewMembership(session, now = new Date()) {
     isRetryingRenewal: false,
     subscriptionEndDate: end,
     nextRenewalRewardDate: end,
+    lastRenewalRewardDate: now.toISOString(),
     lastStatusRefresh: now.toISOString()
   }]);
 }

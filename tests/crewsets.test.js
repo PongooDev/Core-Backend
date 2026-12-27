@@ -92,7 +92,7 @@ test("the admin panel sets the Crew month", async () => {
   }
 });
 
-test("the date the Crew screen reads is the membership's end, for a record from before it was kept too", () => {
+test("the dates the Crew screen reads are the membership's end and, for the V-Bucks, its start, for a record from before they were kept too", () => {
   const subscriptionEndDate = "2027-01-27T08:10:00.000Z";
   const old = { uniqueSubscriptionId: "a", subscriptionEndDate };
   const profile = { version: "x", wipeNumber: 1, stats: { attributes: { [subscriptionsStat]: [old] } }, items: {} };
@@ -102,11 +102,13 @@ test("the date the Crew screen reads is the membership's end, for a record from 
   try {
     const [shown] = inBuild(v1500, () => viewProfile(profile, "common_core")).stats.attributes[subscriptionsStat];
     assert.equal(shown.nextRenewalRewardDate, subscriptionEndDate);
+    assert.equal(shown.lastRenewalRewardDate, "2026-12-27T08:10:00.000Z");
   } finally {
     mock.timers.reset();
   }
   const kept = {};
   startCrewMembership({ profile: () => ({ setStat: (name, value) => { kept[name] = value; } }) }, new Date("2026-12-27T08:10:00Z"));
   const [membership] = kept[subscriptionsStat];
-  assert.deepEqual([membership.subscriptionEndDate, membership.nextRenewalRewardDate], [subscriptionEndDate, subscriptionEndDate]);
+  assert.deepEqual([membership.subscriptionEndDate, membership.nextRenewalRewardDate, membership.lastRenewalRewardDate],
+    [subscriptionEndDate, subscriptionEndDate, "2026-12-27T08:10:00.000Z"]);
 });
