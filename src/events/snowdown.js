@@ -10,6 +10,10 @@ import { ltmOn } from "./ltms.js";
 //   and twelve of them. Apollo_POI_Foundations' BP_CalendarDynamicPOISelect actors put up the Snowmando outposts (HE01 four of them and, in
 //   Apollo_Terrain_LevelOverlay_Islanders, the snowmen's patrols; HE02 the fifth), the holiday trees (Wtr20Tree2, Wtr20Tree3) and the decorated
 //   buildings (Wtr20Dec1, Wtr20Dec2). Its quests ask for all five outposts' doors and for five of the trees.
+// - The snow in the south-east: BP_ApolloSnowSetup (Apollo_Terrain_LS_Parent) reads the calendar on the server alone, once, when the match starts
+//   (FortAsyncAction_AuthorityMatchReady, off AFortGameModeZone::HandleMatchHasStarted), and replicates its SnowAmount; the client draws the ground, the map and
+//   the places' names from it. WSL1 raises it over the event's window, WSL2 is all of it, WSL3 lowers it, none is 0: snow on the mountain tops only. 15.10 reads
+//   none of 11.31's other names (WSL0, WP1, WSFX2, WSFX3F), and keeps the snow to 89000 units round (-94848, 84352).
 // - Wakanda Forever (Season15_Schedule_Event_PlumRetro): three quests for the Wakanda Forever emote.
 // - New Year's Eve (NYE): BP_NewYearTimer's countdown and fireworks at each full hour before the event's end, for every time zone's midnight.
 // - The Spy Within (Season15_Schedule_Event_HiddenRole): its quests count matches of its seven Creative playlists, whose islands came from Epic's

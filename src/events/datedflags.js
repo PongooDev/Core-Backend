@@ -546,6 +546,10 @@ const midasRevengeEnd = Date.parse("2020-11-04T00:00:00.000Z");
 // 15.10's Operation: Snowdown (events/snowdown.js): 18 December 2020 to 5 January 2021, 9 AM ET (Epic's news).
 const snowdownAt = Date.parse("2020-12-18T14:00:00.000Z");
 const snowdownEnd = Date.parse("2021-01-05T14:00:00.000Z");
+// Its snow in the south-east came with Update v15.10 (15 December 2020: patch notes, and the press on that day). 🟡 When it went isn't in a source read here,
+// and 15.10's BP_ApolloSnowSetup has no dates in it any more: it melts in the week after the event, as long as Winterfest 2019's took.
+const snowdownSnowAt = Date.parse("2020-12-15T00:00:00.000Z");
+const snowdownSnowMelted = Date.parse("2021-01-12T14:00:00.000Z");
 // Wakanda Forever: 21 December 2020 to 12 January 2021. 🟡 The hours are Core's.
 const wakandaForeverAt = Date.parse("2020-12-21T14:00:00.000Z");
 const wakandaForeverEnd = Date.parse("2021-01-12T14:00:00.000Z");
@@ -1300,10 +1304,13 @@ export const datedEvents = [
     steps: [1, 2, 3, 4, 5, 6].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_0${week}`],
       legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
   // 15.10's Operation: Snowdown, Wakanda Forever and New Year's Eve (events/snowdown.js).
-  { id: "operationSnowdown1510", name: "Operation: Snowdown (15.10)", season: 15, flag: operationSnowdownFlag, anchor: "snowdown", parts: 3,
+  { id: "operationSnowdown1510", name: "Operation: Snowdown (15.10)", season: 15, flag: operationSnowdownFlag, anchor: "snowdown", parts: 4,
     challenges: "Season15_Schedule_Event_OperationSnowdown", steps: [
-      step("snowdown", "Operation: Snowdown: its quests, the Snowmando outposts and the holiday backgrounds",
-        [operationSnowdownFlag, "CalendarEvent_Season15_OperationSnowdown", "HE01", "HE02"], snowdownAt, snowdownEnd),
+      // First, events/snowdown.js counts its days. WSL2 is in it too, so a schedule set before the snow had steps has the snow.
+      step("snowdown", "Operation: Snowdown: its quests, the Snowmando outposts, the snow in the south-east and the holiday backgrounds",
+        [operationSnowdownFlag, "CalendarEvent_Season15_OperationSnowdown", "HE01", "HE02", "WSL2"], snowdownAt, snowdownEnd),
+      step("snowCover", "The south-east under snow before the event, from the update's day", ["WSL2"], snowdownSnowAt, snowdownAt),
+      step("snowMelt", "The snow in the south-east melts", ["WSL3"], snowdownEnd, snowdownSnowMelted),
       // 🟡 Epic's days for the trees' and buildings' stages aren't known: all with the event.
       step("holidayTrees", "The holiday trees and decorated buildings on the island", ["Wtr20Tree2", "Wtr20Tree3", "Wtr20Dec1", "Wtr20Dec2"], snowdownAt, snowdownEnd),
       // 🟡 The build has both assets, as Winterfest 2019's had; that they flew this winter isn't in a source read here.

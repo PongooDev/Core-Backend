@@ -5,6 +5,7 @@ import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { battleBusGroupOf } from "../src/events/battlebus.js";
 import { configureEvents } from "../src/events/events.js";
+import { datedEvent, shiftedDatedSchedule } from "../src/events/datedflags.js";
 import { frostnite2019WeekNow } from "../src/events/frostnite2019.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { hasLtm, ltmFrontEndPlaylists, ltmOn, ltms, shuffleMatchBucket, shuffleTakes } from "../src/events/ltms.js";
@@ -51,12 +52,12 @@ test("both of 15.10's builds are known, on its game data, with the season's buil
 
 test("Operation: Snowdown runs on Epic's days: its quests' schedule, the outposts, the backgrounds, the loot and a quest a day", () => onItsDays(() => {
   const flags = (iso, build = v1510) => events1510FlagsNow(at(iso), build);
-  assert.deepEqual(flags("2020-12-18T13:59:00Z"), []);
+  assert.deepEqual(flags("2020-12-18T13:59:00Z"), ["WSL2"]);
   assert.ok(flags("2020-12-18T14:01:00Z").includes("EventFlag.Event_OperationSnowdown"));
   for (const flag of ["HE01", "HE02", "Wtr20Tree2", "Wtr20Dec2", "TopSecret"]) assert.ok(flags("2020-12-20T00:00:00Z", first1510).includes(flag), flag);
   assert.ok(!flags("2020-12-20T00:00:00Z").includes("EventFlag.Event_PlumRetro"));
   assert.ok(flags("2020-12-22T00:00:00Z").includes("EventFlag.Event_PlumRetro"));
-  assert.deepEqual(flags("2021-01-05T14:01:00Z"), ["EventFlag.Event_PlumRetro", "CalendarEvent_Season15_PlumRetro"]);
+  assert.deepEqual(flags("2021-01-05T14:01:00Z"), ["WSL3", "EventFlag.Event_PlumRetro", "CalendarEvent_Season15_PlumRetro"]);
   assert.deepEqual(flags("2020-12-20T00:00:00Z", v1500), [], "15.00 has none of it");
   assert.equal(snowdownStates(at("2020-12-20T00:00:00Z"), v1510)[0].events[0].activeUntil, "2021-01-05T14:00:00.000Z");
   assert.deepEqual(["2020-12-18T15:00:00Z", "2020-12-19T15:00:00Z", "2020-12-30T15:00:00Z", "2021-01-06T00:00:00Z"].map((iso) => snowdownDay(at(iso), v1510)), [0, 1, 12, null]);
@@ -68,6 +69,22 @@ test("Operation: Snowdown runs on Epic's days: its quests' schedule, the outpost
   assert.deepEqual(snowdownLootRows(v1510, at("2020-12-16T00:00:00Z")), []);
   assert.deepEqual(newYear2021States(at("2020-12-31T12:00:00Z"), v1510)[0].events.map(({ eventType, activeUntil }) => [eventType, activeUntil]), [["NYE", "2021-01-01T12:00:00.000Z"]]);
 }));
+
+test("the south-east is under snow from the update's day, whole through Operation: Snowdown, and melts after it", () => {
+  const snow = (iso, build = v1510) => (snowdownStates(at(iso), build)[0]?.events ?? []).filter(({ eventType }) => eventType.startsWith("WSL"));
+  const names = (...args) => snow(...args).map(({ eventType }) => eventType);
+  onItsDays(() => {
+    for (const iso of ["2020-12-15T10:00:00Z", "2020-12-18T14:01:00Z", "2021-01-05T13:59:00Z"]) assert.deepEqual(names(iso), ["WSL2"], iso);
+    // The Blueprint melts it by the event's own window.
+    assert.deepEqual(snow("2021-01-08T00:00:00Z", first1510), [{ eventType: "WSL3", activeSince: "2021-01-05T14:00:00.000Z", activeUntil: "2021-01-12T14:00:00.000Z" }]);
+    assert.deepEqual(names("2021-01-12T14:01:00Z"), []);
+    assert.deepEqual(names("2020-12-20T00:00:00Z", v1500), []);
+  });
+  // A host's own time, and one saved before the snow had steps.
+  const custom = (schedule) => withEvents({ mode: "auto", datedFlags: { operationSnowdown1510: { mode: "custom", schedule } } }, () => names("2026-12-27T20:00:00Z"));
+  assert.deepEqual(custom(shiftedDatedSchedule(datedEvent("operationSnowdown1510"), { startAt: "2026-12-27T19:51:00.000Z" })), ["WSL2"]);
+  assert.deepEqual(custom([{ step: "snowdown", startAt: "2026-12-27T19:51:00.000Z", endAt: "2027-01-14T19:51:00.000Z" }]), ["WSL2"]);
+});
 
 test("15.10's Legendary Quests go on to Week 6 and Frostnite to Final Frost, 15.00's as before", () => onItsDays(() => {
   const week = (iso, build) => legendaryQuestFlagsNow(at(iso), build).filter((name) => name.startsWith("EventFlag."));
