@@ -184,3 +184,40 @@ test("15.10's car radio has its four stations from the content page, 15.00's fro
   }
   for (const changelist of ["14835335", "14113327", undefined]) assert.equal(stationsOf(changelist), undefined);
 });
+
+test("15.10's item shop has its sections on the content page and each offer in one, 15.00's neither", async () => {
+  const backend = await startBackend();
+  try {
+    const user = await userLogin(backend.port, "ShopSections");
+    const get = async (version, build, path) => (await send({ host: "127.0.0.1", port: backend.port, method: "GET", path,
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10.0.19045.1.256.64bit`, Authorization: `bearer ${user.token}` } })).body;
+    const metaOf = (offer, name) => offer.metaInfo.find(({ key }) => key === name)?.value;
+    const shopOf = async (version, build) => ({
+      page: await get(version, build, "/content/api/pages/fortnite-game"),
+      state: (await get(version, build, "/fortnite/api/calendar/v1/timeline")).channels["client-events"].states[0].state,
+      storefronts: (await get(version, build, "/fortnite/api/storefront/v2/catalog")).storefronts
+    });
+    for (const build of [first1510, v1510]) {
+      const { page, state, storefronts } = await shopOf("15.10", build);
+      const listed = page.shopSections.sectionList.sections.map(({ sectionId }) => sectionId);
+      const row = (name) => storefronts.find((storefront) => storefront.name === name)?.catalogEntries ?? [];
+      for (const [name, sectionId] of [["BRWeeklyStorefront", "Featured"], ["BRDailyStorefront", "Daily"]]) {
+        assert.ok(row(name).length, name);
+        for (const offer of row(name)) {
+          assert.equal(metaOf(offer, "SectionId"), sectionId, offer.offerId);
+          assert.match(metaOf(offer, "TileSize"), /^(Small|Normal)$/);
+        }
+      }
+      const placed = storefronts.flatMap(({ catalogEntries }) => catalogEntries).map((offer) => metaOf(offer, "SectionId")).filter(Boolean);
+      assert.ok(placed.includes("Battlepass"));
+      assert.ok(placed.every((sectionId) => listed.includes(sectionId)));
+      assert.equal(state.sectionStoreEnds.Daily, state.dailyStoreEnd);
+      assert.equal(state.sectionStoreEnds.Featured, state.weeklyStoreEnd);
+    }
+    const old = await shopOf("15.00", v1500);
+    assert.equal(old.page.shopSections, undefined);
+    assert.equal(old.state.sectionStoreEnds, undefined);
+    assert.ok(old.storefronts.flatMap(({ catalogEntries }) => catalogEntries)
+      .every((offer) => !["SectionId", "TileSize", "NewDisplayAssetPath"].some((name) => metaOf(offer, name))));
+  } finally { await backend.close(); }
+});

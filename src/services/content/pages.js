@@ -12,6 +12,7 @@ import { onBuild, season4Flag } from "../../events/season4flags.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
 import { winterfestFlagsNow } from "../../events/winterfest2019.js";
 import { donutShopFirstBuild, donutShopOn, donutShopSeason, donutShopStage } from "../../events/donutshop.js";
+import { shopSectionsFor } from "../../store/shopsections.js";
 import { theEndBuild, theEndStates } from "../../events/theend.js";
 import { athenaSeason } from "../../gamedata/athena.js";
 import { subscriptionFor } from "./crew.js";
@@ -619,6 +620,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
   const dynamicbackgrounds = dynamicBackgroundsFor(changelist);
   const subscription = subscriptionFor(changelist);
   const radioStations = radioStationsFor(changelist);
+  const shopSections = shopSectionsFor(changelist);
   const battleRoyaleNews = battleRoyaleNewsFor(news, changelist, imageOrigin);
   // The mode select tiles (playlistimages.js): 4.0's to 5.30's playlistimages (Core-Backend #260, #319) and 5.40's
   // playlistinformation (#321), whose pictures the CMS cache keeps as the news one.
@@ -668,7 +670,9 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     // 15.00's Fortnite Crew.
     ...(subscription ? { subscription } : {}),
     // 15.10's car radio.
-    ...(radioStations ? { radioStations } : {})
+    ...(radioStations ? { radioStations } : {}),
+    // 15.10's item shop.
+    ...(shopSections ? { shopSections } : {})
   };
   if (loginMessage) {
     page.loginmessage = { loginmessage: { message: messageOf(isDefaultLoginMessage(loginMessage) ? undefined : loginMessage, defaultLoginMessage, changelist) } };

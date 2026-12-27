@@ -31,6 +31,7 @@ import { withCommunityWinner } from "./communityvotes.js";
 import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
 import { seasonShopOffers, seasonStorefront } from "./seasonshop.js";
+import { sectionMetaInfo } from "./shopsections.js";
 
 // The llama store. The client's store reads the CardPackStore and CardPackStorePromo storefronts (FortStorefront);
 // each offer is FCatalogOffer, its card pack art and featured items coming from metaAssetInfo FortCatalogMeta
@@ -406,6 +407,12 @@ const hasXray = () => Number(currentBuild()) >= xrayBuild;
 export const prerollOffers = () => (hasXray() ? xrayOffers.filter((offer) => getCardPack(offer.templateId)) : []);
 const soldAsXray = new Set(["core_cardpack_bronze", "core_cardpack_bronze_x10", "core_voucher_cardpack_bronze"]);
 
+// An offer of the item shop, with its section and tile from 15.10 (store/shopsections.js).
+function shopOfferJson(storefront, offer, index) {
+  const entry = offerJson(offer, -index);
+  return { ...entry, metaInfo: [...entry.metaInfo, ...sectionMetaInfo(storefront, offer)] };
+}
+
 const holds = (profile, templateId) => Object.values(profile?.items ?? {})
   .some((item) => item.templateId.toLowerCase() === templateId.toLowerCase() && item.quantity > 0);
 
@@ -419,7 +426,7 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
     || listedVouchers.some((voucher) => voucher.toLowerCase() === offer.currencySubType.toLowerCase())
     || holds(profile, offer.currencySubType));
   const itemShop = Object.entries(withCommunityWinner(itemShopOffers(now), now))
-    .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => offerJson(offer, -index)) }));
+    .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => shopOfferJson(name, offer, index)) }));
   const seasonShop = { name: seasonStorefront, catalogEntries: seasonShopOffers().map((offer, index) => offerJson(offer, -index)) };
   const eventStore = Object.entries(eventStoreOffers(now))
     .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => offerJson(offer, -index)) }));
@@ -439,7 +446,7 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   const afterPass = passOffers.findIndex(({ battlePass }) => battlePass !== "pass");
   passOffers.splice(afterPass < 0 ? passOffers.length : afterPass, 0, ...giftOffers.filter(({ seasonGift }) => seasonGift));
   const battlePass = [
-    ...(passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => offerJson(offer, -index)) }] : []),
+    ...(passOffers.length ? [{ name: passOffers[0].storefront, catalogEntries: passOffers.map((offer, index) => shopOfferJson(offer.storefront, offer, index)) }] : []),
     ...giftOffers.filter(({ seasonGift }) => !seasonGift).map((offer) => ({ name: offer.storefront, catalogEntries: [offerJson(offer, 0)] }))
   ];
   // The Store tab's V-Bucks packs, while the admin panel has them on (store/currency.js).
@@ -447,7 +454,7 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
   // 11.20's item shop Limited Time Offers section (BRStarterKits): the real-money packs and bundles with cosmetics, and the limited
   // time bundles priced in V-Bucks, sold whether the real-money packs are on or not (store/currency.js).
   const starterKits = { name: starterKitsStorefront, catalogEntries: [...(vbuckPacks ? starterKitsOffers(accountId, profile) : []), ...starterKitsMtxOffers(now)]
-    .map((offer, index) => offerJson(offer, -index)) };
+    .map((offer, index) => shopOfferJson(starterKitsStorefront, offer, index)) };
   // 5.0's Founder's Packs sale (store/currency.js), bought through the same purchase flow.
   const founders = { name: foundersStorefront, catalogEntries: (vbuckPacks ? foundersOffers(accountId, profile) : []).map((offer, index) => offerJson(offer, -index)) };
   const cardPacks = shown.map((offer, index) => offerJson(offer, -index));

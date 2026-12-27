@@ -13,6 +13,7 @@ import { offerJson } from "../../store/catalog.js";
 import { communityVotesState } from "../../store/communityvotes.js";
 import { hasItemShop, nextRotation, seasonEnd, weeklyStoreEnd } from "../../store/itemshop.js";
 import { hasSeasonShop } from "../../store/seasonshop.js";
+import { sectionStoreEnds } from "../../store/shopsections.js";
 import { athenaChallengeSchedules, athenaSeason } from "../../gamedata/athena.js";
 import { challengeSeasonBegin, seasonEventStart, weekPlan } from "../../profiles/challenges.js";
 import { seasonTemplateId } from "../../profiles/seasons.js";
@@ -157,6 +158,7 @@ export function calendarRoutes({ tokens, settings }) {
     const now = new Date();
     const weeklyEnd = hasItemShop() ? weeklyStoreEnd(now) : undefined;
     const dailyEnd = hasItemShop() && Number(currentBuild()) >= dailyStoreEndBuild ? nextRotation(now) : undefined;
+    const sectionEnds = sectionStoreEnds(now);
     const season = athenaSeason();
     const seasonEnds = hasSeasonShop() || season ? seasonEnd(now) : undefined;
     const stwEnds = eventStoreEnds(now);
@@ -237,6 +239,8 @@ export function calendarRoutes({ tokens, settings }) {
       ...(seasonEnds ? { seasonEnd: seasonEnds.toISOString() } : {}),
       ...(weeklyEnd ? { weeklyStoreEnd: weeklyEnd.toISOString() } : {}),
       ...(dailyEnd ? { dailyStoreEnd: dailyEnd.toISOString() } : {}),
+      // 15.10's item shop (store/shopsections.js).
+      ...(sectionEnds ? { sectionStoreEnds: sectionEnds } : {}),
       ...Object.fromEntries(Object.entries(stwEnds).map(([name, end]) => [name, end.toISOString()]))
     };
     const validFrom = "2017-01-01T00:00:00.000Z";
