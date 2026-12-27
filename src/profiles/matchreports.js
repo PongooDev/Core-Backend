@@ -19,19 +19,22 @@ export function holdMatch(tracker, matchId, answer, now = Date.now()) {
   tracker.noted = true;
 }
 
-// BulkUpdateCollections' reportId, the same in every sending of a report. Whether the report is new; one without an id always is.
+// CoreV2's reportId, the same in every sending of a report. Whether the report is new, its id kept in the profile's own field.
 const reportIdPattern = /^[0-9a-f]{32}$/i;
-export function isNewCatchReport(tracker, reportId, now = Date.now()) {
-  if (typeof reportId !== "string" || !reportIdPattern.test(reportId)) return true;
+const hasReportId = (reportId) => typeof reportId === "string" && reportIdPattern.test(reportId);
+function isNewReportId(tracker, field, reportId, now) {
   const id = reportId.toLowerCase();
-  const held = Object.entries(tracker.profile.coreCatchReports ?? {}).filter(([, at]) => isKept(at, now));
+  const held = Object.entries(tracker.profile[field] ?? {}).filter(([, at]) => isKept(at, now));
   if (held.some(([known]) => known === id)) return false;
-  tracker.profile.coreCatchReports = Object.fromEntries([...held, [id, new Date(now).toISOString()]].slice(-keptCount));
+  tracker.profile[field] = Object.fromEntries([...held, [id, new Date(now).toISOString()]].slice(-keptCount));
   tracker.noted = true;
   return true;
 }
 
-// UpdateQuests' advance: the game sends the first itself, without an id, so a report is known by its list and the moment it was sent. A
+// BulkUpdateCollections' reports: one without an id always is new.
+export const isNewCatchReport = (tracker, reportId, now = Date.now()) => !hasReportId(reportId) || isNewReportId(tracker, "coreCatchReports", reportId, now);
+
+// UpdateQuests' advance: a report with a reportId (15.00's quests given in the match) is known by it alone. The game sends the first itself, without an id, so a report is known by its list and the moment it was sent. A
 // repeat (CoreV2's) says how long ago that was, sentSecondsAgo. The first can take a while to arrive, even until after a repeat counted.
 const earlyMs = 5 * 1000;
 const lateMs = 180 * 1000;
@@ -52,7 +55,8 @@ function listKey(advance) {
 // Whether the list is new. Two firsts with one list are two matches' (or two saves'), so a first is only held against a repeat, and each
 // repeat stands for one first. from: the game session and match it names (matchmaking/sessions.js sourceOf), either null: another's is another list.
 const isOther = (one, two) => Boolean(one && two && one !== two);
-export function isNewAdvance(tracker, { advance, grantedTransientQuests, sentSecondsAgo } = {}, now = Date.now(), { sessionId = null, matchId = null } = {}) {
+export function isNewAdvance(tracker, { advance, grantedTransientQuests, sentSecondsAgo, reportId } = {}, now = Date.now(), { sessionId = null, matchId = null } = {}) {
+  if (hasReportId(reportId)) return isNewReportId(tracker, "coreQuestReports", reportId, now);
   const key = listKey([...(Array.isArray(advance) ? advance : []), ...transientList(grantedTransientQuests)]);
   if (!key) return true;
   const repeat = isRepeat(sentSecondsAgo);

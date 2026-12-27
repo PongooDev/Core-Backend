@@ -156,7 +156,21 @@ test("a week's quests come one after the other, count by their objective names a
     athena = await profileOf("athena");
     assert.equal(count(athena, "quest_s15_milestone_complete_cquest_q01", "quest_s15_milestone_complete_cquest"), 1);
     assert.equal(stateOf(athena, "quest_s15_transient_bigchuggus_q01"), null, "never a profile item");
-    await asServer("EndBattleRoyaleGameV2", "athena", { advance: [{ statName: "Quest_S15_W1_VR_Q05_obj0", count: 100 }], grantedTransientQuests: [] });
+
+    // The game server sends a report until it is answered: its reportId counts once, both lists alike; another id is another quest done.
+    const report = (reportId, extra = {}) => asServer("UpdateQuests", "athena", { reportId, advance: [{ statName: "Quest_S15_W1_VR_Q05_obj0", count: 10 }], ...extra,
+      grantedTransientQuests: [{ templateId: "Quest:quest_s15_transient_bigchuggus_q01", objectives: [{ statName: "quest_s15_transient_bigchuggus_q01_obj0", count: 50 }] }] });
+    const counts = async () => {
+      const profile = await profileOf("athena");
+      return [count(profile, "quest_s15_w1_vr_q05", "quest_s15_w1_vr_q05_obj0"), count(profile, "quest_s15_milestone_complete_cquest_q01", "quest_s15_milestone_complete_cquest")];
+    };
+    const id = "0123456789ABCDEF0123456789ABCDEF";
+    for (const extra of [{}, {}, { sentSecondsAgo: 600 }]) assert.equal((await report(id, extra)).status, 200);
+    assert.deepEqual(await counts(), [10, 2]);
+    await report(id.replace("0", "1"));
+    assert.deepEqual(await counts(), [20, 3]);
+    assert.ok(!JSON.stringify(await profileOf("athena")).includes("coreQuestReports"));
+    await asServer("EndBattleRoyaleGameV2", "athena", { advance: [{ statName: "Quest_S15_W1_VR_Q05_obj0", count: 80 }], grantedTransientQuests: [] });
     assert.equal(count(await profileOf("athena"), "quest_s15_w1_vr_q05", "quest_s15_w1_vr_q05_obj0"), 100);
   })));
 
