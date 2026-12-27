@@ -211,7 +211,7 @@ test("#563: DionVF's missing packs are listed, each from the first build whose d
 
 // The details panel (StoreMain_RMT_OfferDetails, 11.20+) reads its text, rows and colours from the pack's display asset only
 // (Core-Backend #563c). These are the packs whose own asset has them (ShortDescription, DetailsAttributes, DisclaimerText and the
-// Upsell colours) in 12.41's paks (CUE4Parse dump of each pack's FortMtxOfferData), with the asset's own heading text.
+// Upsell colours) in 12.41's paks (Season 15's: 15.00's), CUE4Parse dumps of each pack's FortMtxOfferData, with the asset's own heading text.
 const panelTexts = {
   core_starter_br_s11: "Crash through waves of enemies with the Wavebreaker Pack.",
   core_bundle_br_darkfire: "Embrace your dark side, heat up the battle and slip into the shadows with the Darkfire Bundle.",
@@ -224,7 +224,9 @@ const panelTexts = {
   core_bundle_br_frozenlegends: "Stay frosty this season with the Frozen Legends pack!",
   core_bundle_br_fallenloveranger: "Take on the challenges issued by the Fallen Love Ranger and earn up to 2,000 V-Bucks! ",
   core_bundle_br_lavalegends: "Bring the heat this season with the Lava Legends pack!",
-  core_bundle_br_polarlegends: "Put the competition on ice with the Polar legends pack."
+  core_bundle_br_polarlegends: "Put the competition on ice with the Polar legends pack.",
+  core_starter_br_s15: "Shine like a diamond with the Diamond Diva pack.",
+  core_bundle_br_lastlaugh: "Genius comes in many forms - "
 };
 test("#563c: every real-money pack whose own display asset has the details panel's text carries it, and no other pack invents one", () => {
   const packs = extraPacks().filter((offer) => offer.displayAssetPath);

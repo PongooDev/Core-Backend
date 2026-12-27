@@ -9,6 +9,7 @@ import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
+import { starterKitsOffers } from "../src/store/currency.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { atMoment, dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
@@ -158,6 +159,49 @@ test("the Battle Bundle and the level bundle say that they add 25 levels, and ad
   assert.notEqual((await buy(port, player, levelBundle)).status, 200, "once per account");
   assert.equal(vbucksOf(await profileOf("common_core")), 10000 - 2800 - 1850 + 700, "the 51 levels give 700");
 }));
+
+test("Fortnite Crew is the offer the client's shop names, and gives December's Crew Pack once with the Battle Pass (CoreV2 #1245)", () =>
+  withPlayer("Crew1500", async ({ port, player, profileOf, login }) => {
+    const crewId = "AE1A98314BFD6F057A4D5785916058DD";
+    await login();
+    const kits = await storefront(port, player, "BRStarterKits");
+    const crew = kits.find(({ offerId }) => offerId === crewId);
+    assert.equal(metaOf(crew).IsSubscription, "true");
+    assert.ok(kits.some(({ offerId }) => offerId === "core_bundle_br_lastlaugh"));
+    const storeId = crew.appStoreId[1];
+    const { body: priced } = await call(port, "GET", `/catalog/api/shared/bulk/offers?id=${storeId}&returnItemDetails=false`, player.token);
+    assert.equal(priced[storeId].price, 1199);
+    const before = vbucksOf(await profileOf("common_core"));
+    const bought = await buy(port, player, crewId, "RealMoney");
+    assert.equal(bought.status, 200, JSON.stringify(bought.body).slice(0, 300));
+    const athena = await profileOf("athena");
+    assert.equal(athena.stats.attributes.book_purchased, true);
+    for (const id of ["AthenaCharacter:cid_935_athena_commando_f_eternity", "AthenaBackpack:bid_651_eternityfemale", "AthenaPickaxe:pickaxe_id_501_eternityfemale",
+      "AthenaCharacter:cid_960_athena_commando_m_cosmos"]) assert.ok(held(athena, id), id);
+    assert.equal(vbucksOf(await profileOf("common_core")), before + 1000);
+    assert.ok(!(await storefront(port, player, "BRStarterKits")).some(({ offerId }) => offerId === crewId));
+    assert.notEqual((await buy(port, player, crewId, "RealMoney")).status, 200, "once per account");
+  }));
+
+test("Fortnite Crew gives a Battle Pass holder its 950 V-Bucks, and The Last Laugh Bundle its three outfits", () => withPlayer("CrewPass1500", async ({ port, player, profileOf, login }) => {
+  await login();
+  await rich(port, player, 950);
+  assert.equal((await buy(port, player, "73EBC6CE41D5BDB460059EB324D07A00")).status, 200);
+  const before = vbucksOf(await profileOf("common_core"));
+  assert.equal((await buy(port, player, "AE1A98314BFD6F057A4D5785916058DD", "RealMoney")).status, 200);
+  assert.equal(vbucksOf(await profileOf("common_core")), before + 1950);
+  assert.equal((await buy(port, player, "core_bundle_br_lastlaugh", "RealMoney")).status, 200);
+  assert.equal(vbucksOf(await profileOf("common_core")), before + 2950);
+  const athena = await profileOf("athena");
+  for (const id of ["cid_921_athena_commando_f_parcelpetal", "cid_922_athena_commando_m_parcelprank", "cid_923_athena_commando_m_parcelgold"]) assert.ok(held(athena, `AthenaCharacter:${id}`), id);
+  assert.ok(held(athena, "AthenaSkyDiveContrail:trails_id_101_parcelprank"));
+}));
+
+test("The Diamond Diva Pack is sold from 8 December", () => {
+  const sold = (iso) => withEvents(replay, () => inBuild(v1500, () => starterKitsOffers("acc", { stats: { attributes: {} }, items: {} }, at(iso)).map(({ offerId }) => offerId)));
+  assert.ok(!sold("2020-12-05T12:00:00Z").includes("core_starter_br_s15"));
+  assert.ok(sold("2020-12-09T12:00:00Z").includes("core_starter_br_s15"));
+});
 
 test("a week's quests come one after the other, count by their objective names and give the Milestones their rarity", () => atMoment("2020-12-02T23:00:00Z", () =>
   withPlayer("Quests1500", async ({ profileOf, login, asServer }) => {

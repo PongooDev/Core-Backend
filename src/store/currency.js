@@ -4,10 +4,11 @@ import { releasedOn } from "../builds/detect.js";
 import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
 import { athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
-import { grantCosmetic, lockerCosmeticId } from "../profiles/athena.js";
+import { grantCosmetic, lockerCosmeticId, seasonRewardFunctions } from "../profiles/athena.js";
 import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesPack, metalTeamLeaderPackQuest, packSeriesBuild, powerhousePackBuild, powerhousePackQuest, samuraiScrapperPackBuild, samuraiScrapperPackQuest, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
-import { buildOfSeason, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
+import { battlePassPurchaseGiftBox, giveGiftBox } from "../profiles/giftboxes.js";
+import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { seasonMoment } from "./itemshop.js";
 
 // The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs, which a player "buys" in a simulated
@@ -761,17 +762,77 @@ const powerhousePack = {
   cosmetics: ["AthenaCharacter:CID_932_Athena_Commando_M_Shockwave", "AthenaBackpack:BID_649_Shockwave"]
 };
 
+// The Diamond Diva Pack (Chapter 2 Season 5, 8 December 2020, $3.99; Fortnite.GG): 600 V-Bucks, the Diamond Diva outfit, the Shine Pack back
+// bling and the 6-Carat Cutter pickaxe. Its own DA_Featured_IceRaiderPack, new in 15.00, has that list and the text. 🟡 The day it left isn't recorded.
+const diamondDivaPack = {
+  ...pack(600, 100, 399),
+  offerId: "core_starter_br_s15",
+  title: "The Diamond Diva Pack",
+  description: "Diamond Diva outfit, Shine Pack back bling, 6-Carat Cutter pickaxe and 600 V-Bucks",
+  shortDescription: offerHeading("Shine like a diamond with the Diamond Diva pack.", "Includes the following:"),
+  displayAssetPath: displayAsset("DA_Featured_IceRaiderPack"),
+  displayAssetDetails: true,
+  displayAssetFrom: 14835335,
+  metaInfo: {},
+  season: 15,
+  sold: [{ season: 15, from: Date.UTC(2020, 11, 8) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_936_Athena_Commando_F_RaiderSilver", "AthenaBackpack:BID_652_RaiderSilverFemale", "AthenaPickaxe:Pickaxe_ID_503_RaiderSilverFemale"]
+};
+// The Last Laugh Bundle (17 November 2020 in stores, $29.99): The Joker, Poison Ivy and Midas Rex with their items and 1,000 V-Bucks. 15.00's
+// paks are the first with its own asset, DA_Featured_LastLaughBundle, which has the text and the list, so Season 15 sells it. 🟡 The day it left
+// isn't recorded.
+const lastLaughBundle = {
+  ...pack(1000, 0, 2999),
+  offerId: "core_bundle_br_lastlaugh",
+  title: "The Last Laugh Bundle",
+  description: "The Joker, Poison Ivy and Midas Rex outfits with their back blings and pickaxes, the Pick a Card contrail and 1,000 V-Bucks",
+  shortDescription: offerHeading("Genius comes in many forms - whether you're dangerously funny, creating havoc with wild plants, or flooding the island with "
+    + "your best intentions; it often comes along with a companion: madness. Become everyone’s nemesis with The Last Laugh bundle!", "Includes:"),
+  displayAssetPath: displayAsset("DA_Featured_LastLaughBundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 14835335,
+  metaInfo: {},
+  season: 15,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_922_Athena_Commando_M_ParcelPrank", "AthenaBackpack:BID_581_ParcelPrankSurprise",
+    "AthenaPickaxe:Pickaxe_ID_498_ParcelPrankHammerMale", "AthenaPickaxe:Pickaxe_ID_499_ParcelPrankMale", "AthenaSkyDiveContrail:Trails_ID_101_ParcelPrank",
+    "AthenaCharacter:CID_921_Athena_Commando_F_ParcelPetal", "AthenaBackpack:BID_580_ParcelPetal", "AthenaPickaxe:Pickaxe_ID_497_ParcelPetalFemale",
+    "AthenaCharacter:CID_923_Athena_Commando_M_ParcelGold", "AthenaBackpack:BID_582_ParcelGold", "AthenaPickaxe:Pickaxe_ID_496_ParcelGoldMale1H"]
+};
+// Fortnite Crew (CoreV2 #1245), $11.99 a month from 2 December 2020. The client finds it by the id in its ItemShopConfiguration (SubscriptionOfferId, new in
+// 15.00) whichever storefront has it, and shows Crew nowhere without it; metaInfo IsSubscription (UFortStoreFrontOfferInfo::IsSubscriptionOffer 0x5E2EFC0)
+// makes the item shop's tile open the Crew screen, whose text is the page's "subscription" section (services/content/crew.js). It sits in
+// BRStarterKits: the season's own storefront takes any other offer for the Battle Bundle (0x5D5EA70). Core takes no money and renews nothing, so
+// it gives December 2020's Crew Pack once per account: Galaxia, her back bling and pickaxe, 1,000 V-Bucks, and the season's Battle Pass, or 950
+// V-Bucks for a player who has it. 🟡 No active subscription is shown afterwards; the offer goes, as a bought pack's does.
+const crewPack = {
+  ...pack(1000, 0, 1199),
+  offerId: "AE1A98314BFD6F057A4D5785916058DD",
+  title: "Fortnite Crew",
+  description: "The Galaxia outfit, the Fractured World back bling, the Cosmic Llamacorn pickaxe, 1,000 V-Bucks and the season's Battle Pass",
+  displayAssetPath: displayAsset("DA_Featured_EternitySub_Bundle"),
+  displayAssetFrom: 14835335,
+  metaInfo: { IsSubscription: "true" },
+  subscription: { battlePassRefund: 950 },
+  season: 15,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_935_Athena_Commando_F_Eternity", "AthenaBackpack:BID_651_EternityFemale", "AthenaPickaxe:Pickaxe_ID_501_EternityFemale"]
+};
+
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
-  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack, ...foundersPackOffers];
+  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack,
+  crewPack, diamondDivaPack, lastLaughBundle, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
 
 const key = crypto.randomBytes(32);
 const signature = (offerId, accountId) => crypto.createHmac("sha256", key).update(`${offerId}\n${accountId}`).digest("base64url").slice(0, 32);
-const tokenPattern = /^(core_[a-z0-9_]+)\.([A-Za-z0-9-]{1,64})\.([A-Za-z0-9_-]{32})$/;
+// The offer id is Core's own, or the client's (crewPack).
+const tokenPattern = /^(core_[a-z0-9_]+|[0-9A-F]{32})\.([A-Za-z0-9-]{1,64})\.([A-Za-z0-9_-]{32})$/;
 
 // The offer's app store id for an account: "<offerId>.<accountId>.<signature>", URL-safe as it goes into the purchase
 // page's address unescaped ("&offers=%s").
@@ -917,7 +978,7 @@ export const configureExtraPacks = (get) => {
   extraPacksSetting = get;
 };
 // Every pack the panel can switch on: the seasons' real-money packs and bundles with cosmetics, and the V-Bucks bundles.
-export const extraPacks = () => [...realMoneyOffers.filter((offer) => offer.season && offer.cosmetics), ...starterKitsMtxBundles];
+export const extraPacks = () => [...realMoneyOffers.filter((offer) => offer.season && offer.cosmetics && !offer.subscription), ...starterKitsMtxBundles];
 const extraPackOn = (offer) => extraPacksSetting()?.[offer.offerId] === true;
 const displayAssetPaths = perBuild(() => new Set(Object.values(athenaDisplayAssets()).filter(Boolean).map((assetPath) => assetPath.toLowerCase())));
 const hasDisplayAsset = (assetPath) => displayAssetPaths().has(assetPath.toLowerCase());
@@ -1039,6 +1100,16 @@ export function catalogServiceOffer(appStoreId, { offer }, currency = offer.curr
 // builds leave the profiles' season as it is (builds/context.js onTheServer).
 export const grantRealMoneyOffer = (session, offer) => onTheServer(() => giveRealMoneyOffer(session, offer));
 
+// The season's Battle Pass with Fortnite Crew, as its own purchase gives it, or its price in V-Bucks to a player who has it (or whose profile
+// is in another season by now).
+function giveSubscriptionPass(session, offer) {
+  const { season_num: season, book_purchased: owns } = session.profile("athena").profile.stats.attributes;
+  if (owns || season !== offer.season) return grantItem(session, "Currency:MtxGiveaway", offer.subscription.battlePassRefund);
+  const items = buyBattlePass(session, seasonRewardFunctions());
+  giveGiftBox(session, battlePassPurchaseGiftBox(), items);
+  return items;
+}
+
 function giveRealMoneyOffer(session, offer) {
   const granted = offer.grants.flatMap(({ templateId, quantity }) => grantItem(session, templateId, quantity));
   // A founder's pack raises the account's edition, with 5.0's founders quests.
@@ -1057,6 +1128,7 @@ function giveRealMoneyOffer(session, offer) {
       }
     });
   }
+  if (offer.subscription) granted.push(...inBuild(buildOfSeason(offer.season), () => giveSubscriptionPass(session, offer)));
   const tracker = session.profile("profile0");
   const current = tracker.profile.stats.attributes.in_app_purchases ?? {};
   const fulfillmentCounts = { ...(current.fulfillmentCounts ?? {}) };
