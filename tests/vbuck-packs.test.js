@@ -150,11 +150,13 @@ test("the game config clears the purchase flow's other domains, so 6.20's flow g
   try {
     const { token } = await userLogin(backend.port, "AltDomains");
     for (const build of ["Release-1.8-CL-3724489", "Release-3.1-CL-3915963", "Release-5.41-CL-4363240", "Release-6.02-CL-4461277",
-      "Release-6.10-CL-4480234", "Release-6.20-CL-4497486", "Release-6.21-CL-4526925"]) {
+      "Release-6.10-CL-4480234", "Release-6.20-CL-4497486", "Release-6.21-CL-4526925", "Release-15.00-CL-14835335"]) {
       const userAgent = `game=Fortnite, engine=UE4, build=++Fortnite+${build}`;
       const body = (await as(backend.port, "/fortnite/api/cloudstorage/system/DefaultGame.ini", token, userAgent)).body;
       const section = /\[EpicPurchaseFlow\]\r\n((?:[^[\r\n][^\r\n]*\r\n)*)/.exec(body)?.[1].split("\r\n").filter(Boolean);
-      assert.deepEqual(section, [`Prod="http:///127.0.0.1:${backend.port}/purchase"`, "!ProdAltDomains=ClearArray"], build);
+      assert.deepEqual(section, [`Prod="http:///127.0.0.1:${backend.port}/purchase"`, "!ProdAltDomains=ClearArray",
+        // 15.00 would check out on Epic's payment site (CoreV2 #1245).
+        ...(build.includes("15.00") ? ["bUsePaymentWeb=false"] : [])], build);
       // The page's domain as the flow takes it is empty, which is why no other domain may follow.
       assert.equal(urlDomain(section[0].slice("Prod=\"".length, -1)), "", build);
     }

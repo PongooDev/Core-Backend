@@ -70,9 +70,13 @@ export const iniQuoted = (value) => `"${String(value).replace(/\\/g, "\\\\").rep
 // once, when the UIManager widget is built on the login screen (6.30 UIManager_C::BindDelegates ->
 // RegisterForEpicPurchasingDisplay, 0x118E1E0), before this file arrives, so this only matches what the launcher writes
 // (its NoRedist\DefaultGame.ini, and from 6.01 a pak with it, as 6.20 and later read no loose .ini: Core-Backend #355).
+// 15.00's (CL-14835335) DefaultGame.ini adds bUsePaymentWeb=true (read at 0x29E8880), which checks out on Epic's payment site
+// (payment-website-pci.ol.epicgames.com, 0x176FD90) in place of Prod's page. As Prod, it is read before this file arrives: the launcher's file sets it too.
+const paymentWebBuild = 14835335;
 export function purchaseFlowSection(req, network, { build, enabled }) {
   if (!enabled || !hasCurrencyStore(build)) return "";
-  return ["[EpicPurchaseFlow]", `Prod=${iniQuoted(purchaseFlowUrl(req, network))}`, altDomainsKey, ""].join("\r\n");
+  return ["[EpicPurchaseFlow]", `Prod=${iniQuoted(purchaseFlowUrl(req, network))}`, altDomainsKey,
+    ...(Number(build) >= paymentWebBuild ? ["bUsePaymentWeb=false"] : []), ""].join("\r\n");
 }
 
 const pageMinutes = 15;
