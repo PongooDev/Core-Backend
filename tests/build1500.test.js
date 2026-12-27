@@ -237,21 +237,21 @@ test("Fortnite Crew's purchase comes in Crew's own gift box and starts a month's
     assert.ok(held(await profileOf("common_core"), "GiftBox:GB_RMTOffer"));
   }));
 
-test("Crew's membership ends after its month, and its offer goes with it (CoreV2 #1245)", () => {
+test("Crew's membership ends after its month, and its offer is listed with and without one (CoreV2 #1245)", () => {
   const crewId = "AE1A98314BFD6F057A4D5785916058DD";
   const attributes = { in_app_purchases: { fulfillmentCounts: { [crewId]: 1 } } };
   const session = { profile: () => ({ profile: { stats: { attributes }, items: {} }, setStat: (name, value) => { attributes[name] = value; } }) };
   const offered = (now) => starterKitsOffers("player", session.profile().profile, now).some(({ offerId }) => offerId === crewId);
   inBuild(v1500, () => {
-    assert.equal(offered(new Date()), false);
-    // A member from before Core kept the membership.
+    // The catalog comes before ClientQuestLogin, which makes the record of a member from before Core kept the membership.
+    assert.equal(offered(new Date()), true);
     settleCrewMembership(session);
     const [{ subscriptionEndDate, uniqueSubscriptionId }] = attributes.subscriptions;
     assert.equal(offered(new Date()), true);
     settleCrewMembership(session);
     assert.equal(attributes.subscriptions[0].uniqueSubscriptionId, uniqueSubscriptionId);
     const after = new Date(Date.parse(subscriptionEndDate) + 1000);
-    assert.equal(offered(after), false);
+    assert.equal(offered(after), true);
     assert.deepEqual(activeSubscriptions(attributes.subscriptions, after), []);
   });
   startCrewMembership(session, at("2021-01-31T12:00:00Z"));

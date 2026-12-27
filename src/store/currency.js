@@ -9,7 +9,7 @@ import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesP
 import { grantItem } from "../profiles/items.js";
 import { battlePassPurchaseGiftBox, giveGiftBox } from "../profiles/giftboxes.js";
 import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
-import { isCrewMember, hasCrew, startCrewMembership, subscriptionsStat } from "./crew.js";
+import { hasCrew, startCrewMembership, subscriptionsStat } from "./crew.js";
 import { seasonMoment } from "./itemshop.js";
 
 // The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs, which a player "buys" in a simulated
@@ -806,9 +806,10 @@ const lastLaughBundle = {
 // makes the item shop's tile open the Crew screen, whose text is the page's "subscription" section (services/content/crew.js). It sits in
 // BRStarterKits: the season's own storefront takes any other offer for the Battle Bundle (0x5D5EA70). Core takes no money and renews nothing, so
 // it gives December 2020's Crew Pack once per account: Galaxia, her back bling and pickaxe, 1,000 V-Bucks, and the season's Battle Pass, or 950
-// V-Bucks for a player who has it. The purchase starts a month's membership that doesn't renew (store/crew.js). The catalog keeps the offer while it lasts: the
-// Battle Pass tab shows its Fortnite Crew button (UBattlePassScreen 0x5D630C0) only while the catalog has the offer, bought
-// or not (the lookup, 0xFE1DE0, keeps one whose DenyOnFulfillment is met). A second purchase is refused.
+// V-Bucks for a player who has it. The purchase starts a month's membership that doesn't renew (store/crew.js). The catalog lists the offer all season, bought or not: the
+// Battle Pass tab shows its Fortnite Crew button (UBattlePassScreen 0x5D630C0) only while the catalog has the offer with a price (0xFE1DE0 asks 0xFE1280
+// to keep one whose DenyOnFulfillment is met; the item shop's lister, 0x5A55720, leaves that one out). A client fetches the catalog before
+// ClientQuestLogin, so what it lists can't wait for the membership record (settleCrewMembership). A second purchase is refused.
 const crewPack = {
   ...pack(1000, 0, 1199),
   offerId: "AE1A98314BFD6F057A4D5785916058DD",
@@ -882,7 +883,7 @@ const isListed = (offer, profile0, now = new Date()) => (onSale(offer, now) || e
   && (!offer.foundersEdition || (Number(currentBuild()) >= foundersSaleBuild && Number(currentBuild()) < packSeriesBuild))
   && (!offer.packSeries || Number(currentBuild()) >= offer.packSeries.build)
   && !(offer.replacedBy && onSale(findRealMoneyOffer(offer.replacedBy), now))
-  && (!offerBlocked(offer, profile0) || (Boolean(offer.subscription) && isCrewMember(profile0, now)));
+  && (!offerBlocked(offer, profile0) || Boolean(offer.subscription));
 export const isOffered = (offer, profile0, now = new Date()) => isListed(offer, profile0, now) && !offerBlocked(offer, profile0);
 
 // Why the account can't buy the offer now, whatever the build (the purchase page has none), else null: a one-per-account
