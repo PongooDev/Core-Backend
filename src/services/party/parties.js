@@ -91,6 +91,8 @@ const defaultAbsenceGraceMs = 5 * 60_000;
 const defaultRestoreGraceMs = 90_000;
 // setTimeout runs a longer one at once.
 const maxTimerMs = 2 ** 31 - 1;
+// The captain's own copy of its party update, after the answer (PATCH parties/:partyId, below).
+const captainCopyDelayMs = 1000;
 // How often the kept parties say that the backend still runs (alive_at).
 const aliveStampMs = 60_000;
 // The most invites and pings that stand at once: far above an evening's, so that they can't grow without end.
@@ -284,8 +286,12 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     for (const accountId of new Set(recipients)) xmpp?.notifyRaw?.(accountId, body);
   }
 
-  function changed(party) {
-    party.revision += 1;
+  // A party's revision counts its captain's updates alone. The client learns it from PARTY_UPDATED, sends the one it has with an
+  // update, has that plus 1 once the update succeeded, and drops a PARTY_UPDATED that is no newer (14.60 CL-14786821: OnPartyUpdated
+  // 0xFFFF800974898B50, SendPartyConfigUpdate 0xFFFF8009748BDF40, OnUpdatePartyComplete 0xFFFF8009748A0570; 8.51 0xFFFF8008A57099A0,
+  // 0xFFFF8008A570F390). The handlers of a join, a leave and a new captain (8.51 and 14.60) and of a member's connection (14.60) are
+  // given no revision, so those changes mustn't count: the captain's game would be behind.
+  function touched(party) {
     party.updated_at = now();
   }
 
@@ -305,7 +311,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     if (type === "MEMBER_KICKED") party.formerMembers.delete(member.account_id);
     else party.formerMembers.add(member.account_id);
     party.absences.delete(member.account_id);
-    changed(party);
+    touched(party);
     notify(party, type, { account_id: member.account_id, revision: party.revision, member_state_updated: {} }, recipients);
     if (!party.members.length) {
       parties.parties.delete(party.id);
@@ -315,7 +321,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     if (member.role === "CAPTAIN") {
       const next = party.members.find((entry) => !party.absences.has(entry.account_id)) ?? party.members[0];
       next.role = "CAPTAIN";
-      changed(party);
+      touched(party);
       notify(party, "MEMBER_NEW_CAPTAIN", { account_id: next.account_id, revision: party.revision, member_state_updated: {} });
     }
   }
@@ -424,16 +430,23 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
 
   router.get(`${base}/parties/:partyId`, auth, findParty, (req, res) => res.json(req.party));
 
-  // The captain's change to the party: its config and meta (PARTY_UPDATED to everyone in it).
+  // The captain's change to the party: its config and meta (PARTY_UPDATED to everyone in it). The captain's own copy must not be read
+  // before the answer: OnPartyUpdated ends with ClearDirty on all the party's data, so what the captain changed since and hasn't sent
+  // yet, as a queue started meanwhile, never reached the party and its members stayed in the lobby (CoreV2 #1247). It goes out
+  // captainCopyDelayMs after the answer, with the revision the captain's game has by then, so 8.51 and 14.60 drop it: their answer sets
+  // the config and fires ConfigChanged itself. Only the party data's DataReceived comes from OnPartyUpdated alone, so a build that
+  // doesn't drop the copy still gets it. 🟡 The delay is Core's.
   router.patch(`${base}/parties/:partyId`, auth, findParty, captain, (req, res) => {
     const party = req.party;
     const body = isObject(req.body) ? req.body : {};
     party.config = cleanConfig(body.config, party.config);
     const { updated, deleted } = applyMeta(party.meta, isObject(body.meta) ? body.meta : {});
-    changed(party);
+    party.revision += 1;
+    touched(party);
     logUpdate(party, req.session.accountId, "Party", party.revision, body,
       { updated, deleted, config: isObject(body.config) ? configKeys.filter((key) => key in body.config) : [] });
-    notify(party, "PARTY_UPDATED", {
+    const captainId = req.session.accountId;
+    const notice = {
       captain_id: captainOf(party)?.account_id,
       party_state_updated: updated,
       party_state_removed: deleted,
@@ -446,7 +459,12 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       created_at: party.created_at,
       updated_at: party.updated_at,
       revision: party.revision
-    });
+    };
+    notify(party, "PARTY_UPDATED", notice, party.members.map((member) => member.account_id).filter((accountId) => accountId !== captainId));
+    const copy = { ...notice, revision: Number.isInteger(body.revision) ? body.revision + 1 : party.revision };
+    res.on("finish", () => setTimeout(() => {
+      if (parties.get(party.id) === party && captainOf(party)?.account_id === captainId) notify(party, "PARTY_UPDATED", copy, [captainId]);
+    }, captainCopyDelayMs).unref?.());
     res.status(204).end();
   });
 
@@ -457,7 +475,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     const { updated, deleted } = applyMeta(member.meta, isObject(req.body) ? req.body : {});
     member.revision += 1;
     member.updated_at = now();
-    changed(party);
+    touched(party);
     logUpdate(party, member.account_id, "Member", member.revision, req.body, { updated, deleted });
     notify(party, "MEMBER_STATE_UPDATED", {
       account_id: member.account_id,
@@ -482,7 +500,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     }
     member.revision += 1;
     member.updated_at = at;
-    changed(party);
+    touched(party);
     notify(party, "MEMBER_DISCONNECTED", {
       account_id: member.account_id,
       account_dn: member.meta["urn:epic:member:dn_s"] ?? displayName(member.account_id),
@@ -540,7 +558,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     member.connections = connections;
     member.revision += 1;
     member.updated_at = now();
-    changed(party);
+    touched(party);
     notify(party, "MEMBER_CONNECTED", joinedNotice(party, member));
   }
 
@@ -630,7 +648,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
       party.members.push(member);
       lostMembers.delete(expiryKey(party, accountId));
       party.invites = party.invites.filter((invite) => invite.sent_to !== accountId);
-      changed(party);
+      touched(party);
       notify(party, "MEMBER_JOINED", joinedNotice(party, member));
     } else {
       // A member back after a disconnect (above) joins again on its new connection: MEMBER_CONNECTED. So does one whose new
@@ -732,7 +750,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     const next = memberOf(party, req.params.accountId);
     if (!next) return partyError(res, 404, "member_not_found", `${req.params.accountId} is not in party ${party.id}`, [req.params.accountId]);
     for (const member of party.members) member.role = member === next ? "CAPTAIN" : "MEMBER";
-    changed(party);
+    touched(party);
     notify(party, "MEMBER_NEW_CAPTAIN", { account_id: next.account_id, revision: party.revision, member_state_updated: {} });
     res.status(204).end();
   });

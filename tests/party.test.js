@@ -653,3 +653,37 @@ test("CoreV2 #1247: one log line per party or member update, none for an empty o
     await backend.close();
   }
 });
+
+test("CoreV2 #1247: only the captain's updates count as the party's, and its own copy comes after the answer", async () => {
+  const backend = await startBackend();
+  try {
+    const { one, two, party } = await partyOfTwo(backend.port, ["QueueCaptain", "QueueGuest"]);
+    const patch = async (player, route, body) => assert.equal((await request(backend.port, "PATCH", `${base}/parties/${party.id}${route}`, player.token, body)).status, 204);
+    const current = async () => (await get(backend.port, `${base}/parties/${party.id}`, one.token)).body.revision;
+    // The joins and the members' updates (getting ready) don't count.
+    for (const player of [two, one]) await patch(player, `/members/${player.accountId}/meta`, { update: { "Default:LobbyState_j": "{}" }, delete: [], revision: 0 });
+    assert.equal(await current(), party.revision);
+    // The game sends the revision it has, and has the next one once answered.
+    let revision = party.revision;
+    const states = [["Default:PartyState_s", "Matchmaking"], ["Default:PartyMatchmakingInfo_j", "{}"]];
+    for (const [key, value] of states) {
+      await patch(one, "", { revision, config: {}, meta: { update: { [key]: value }, delete: [] } });
+      revision += 1;
+      const updated = await notification(two.client, "PARTY_UPDATED", (body) => key in body.party_state_updated);
+      assert.equal(updated.revision, revision);
+      assert.deepEqual(updated.party_state_updated, { [key]: value });
+    }
+    await one.client.nothing((stanza) => stanza.name === "message" && stanza.child("body")?.text().includes(type("PARTY_UPDATED")));
+    for (const [index, [key]] of states.entries()) {
+      const copy = await notification(one.client, "PARTY_UPDATED", (body) => key in body.party_state_updated);
+      assert.equal(copy.revision, party.revision + index + 1);
+    }
+    // A new captain's game has the same count.
+    assert.equal((await post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/promote`, one.token, {})).status, 204);
+    assert.equal((await notification(one.client, "MEMBER_NEW_CAPTAIN")).account_id, two.accountId);
+    assert.equal(await current(), revision);
+    for (const client of [one.client, two.client]) client.close();
+  } finally {
+    await backend.close();
+  }
+});
