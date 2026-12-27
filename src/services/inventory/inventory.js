@@ -1,5 +1,5 @@
 import express from "express";
-import { requireAuth, requireDedicatedServer } from "../../accounts/auth.js";
+import { requireAuth, requireDedicatedServer, requireOwnAccount } from "../../accounts/auth.js";
 import { currentBuild } from "../../builds/context.js";
 import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
@@ -9,7 +9,7 @@ import { collectionSeasonOf } from "../../profiles/collections.js";
 import { openSession } from "../../profiles/session.js";
 
 // Epic's inventory service, which keeps the gold bars (globalcash) between matches from 15.00 (CL-14835335) on. Only the gameserver talks to
-// it: 15.00's client has no route of its own for it. UFortControllerComponent_InventoryService::RequestGlobalCurrencyStash (0x1FCB660) asks for
+// it: 15.00's client has no route of its own for it, 15.10's one to look at its own. UFortControllerComponent_InventoryService::RequestGlobalCurrencyStash (0x1FCB660) asks for
 // the player's "stash" inventory, whose name is "<account id>/stash" ("%s/%s", 0x27DCA60), and its balance is the item "/globalcash" (0x1FBBD80).
 // USidecarInventorySys's routes (0xFFACC0): /api/inventory/v1/`inventory_name, .../lock and .../update, and .../*/release-all.
 // - checkout: .../lock, then GET (0xFFDAD0), whose answer is {id: the name asked for, contents: {globalcash: n}} (0x1009790: another id is refused)
@@ -64,6 +64,10 @@ export function inventoryRoutes({ tokens, accounts, profiles, sessions }) {
   });
 
   router.get(paths(), guard, withStash(({ res, name, stash }) => res.json(answer(name, stash))));
+
+  // 15.10's client reads its own bars (DefaultGame.ini's InventorySnapshotUrl, new in it, FortInventorySnapshot {Stash: FJsonObjectWrapper}).
+  // 🟡 No answer of Epic's is known: the stash's contents as the game server reads them.
+  router.get("/fortnite/api/game/v2/br-inventory/account/:accountId", requireAuth(tokens), requireOwnAccount, withStash(({ res, stash }) => res.json({ stash })));
 
   const lock = withStash(({ req, res, name, stash }) => {
     const holder = holderOf(req);

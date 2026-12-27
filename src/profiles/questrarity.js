@@ -7,12 +7,15 @@ import { getAthenaQuest } from "../gamedata/athena.js";
 // The data leaves out the definition's default, Uncommon: 15.00's "_uc_" quests have none written, its "_c_" ones Common.
 // 🟡 The extractor writes no rarity for quests outside the season's own folders, which go out as Uncommon too.
 const firstBuild = 14835335;
+// The data has a definition's rarity by its earlier name (tools/extractor RarityNames; 15.00's own season quests by the name of now).
+const rarityNames = { Handmade: "Common", Ordinary: "Uncommon", Sturdy: "Rare", Quality: "Epic", Fine: "Legendary" };
+export const questRarityOf = ({ rarity }) => rarityNames[rarity] ?? rarity ?? "Uncommon";
 const hasQuestRarity = () => Number(currentBuild()) >= firstBuild;
 
 function withRarity(item) {
   const [type, id] = String(item?.templateId ?? "").split(":");
   const quest = type.toLowerCase() === "quest" ? getAthenaQuest(id ?? "") : undefined;
-  return quest ? { ...item, attributes: { ...item.attributes, quest_rarity: (quest.rarity ?? "Uncommon").toLowerCase() } } : item;
+  return quest ? { ...item, attributes: { ...item.attributes, quest_rarity: questRarityOf(quest).toLowerCase() } } : item;
 }
 
 // athena as fullProfile gives it, and its changes, as the requesting build reads them.
