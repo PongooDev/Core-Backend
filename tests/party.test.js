@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { createPartyStore, partyRoutes } from "../src/services/party/parties.js";
+import { createPartyStore, describeUpdate, partyRoutes } from "../src/services/party/parties.js";
 import { once } from "node:events";
 import express from "express";
 import os from "node:os";
@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { dedicatedServerToken, get, post, request, startBackend, userLogin } from "./helpers.js";
 import { login } from "./xmpp-client.js";
+import { recentLogs } from "../src/log.js";
 
 const base = "/party/api/v1/Fortnite";
 const type = (name) => `com.epicgames.social.party.notification.v0.${name}`;
@@ -612,5 +613,43 @@ test("the kept parties have no invite or ping whose time is up", () => {
     assert.deepEqual([...parties.pings.keys()], ["p2"]);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
+
+test("CoreV2 #1247: a party update's log line has field names, states, playlists and numbers, and nothing private", () => {
+  const id = "0123456789abcdef0123456789abcdef";
+  const line = describeUpdate({ what: "Party", leader: true, members: 2, revision: 7, sentRevision: 6, deleted: ["Default:LFGTime_s", `x${id}`],
+    updated: {
+      "Default:PartyState_s": "Matchmaking",
+      "Default:PartyMatchmakingInfo_j": JSON.stringify({ PartyMatchmakingInfo: { buildId: 14786821, regionId: "10.1.2.3", playlistName: "Playlist_DefaultDuo", linkCode: "secret-link" } }),
+      "Default:PrimaryGameSessionId_s": id,
+      "Default:GameSessionKey_s": "secret-key",
+      "Default:CustomMatchKey_s": "secret-match",
+      "Default:MatchmakingState_U": id,
+      "urn:epic:member:dn_s": "SecretName"
+    } });
+  assert.equal(line, "Party update by the leader (party of 2), revision 7 (sent 6); changed: PartyState_s, PartyMatchmakingInfo_j, PrimaryGameSessionId_s, "
+    + "GameSessionKey_s, CustomMatchKey_s, MatchmakingState_U, member:dn_s; removed: LFGTime_s, ?; "
+    + "partystate Matchmaking, buildid 14786821, playlistname Playlist_DefaultDuo, primarygamesessionid set, matchmakingstate ?");
+  assert.equal(describeUpdate({ what: "Member", leader: false, members: 2, revision: 1, updated: {}, deleted: [] }), null);
+});
+
+test("CoreV2 #1247: one log line per party or member update, none for an empty one", async () => {
+  const backend = await startBackend();
+  try {
+    const one = await player(backend.port, "PartyLogOne");
+    const party = (await post(backend.port, `${base}/parties`, one.token, createBody(one.jid, "PartyLogOne"))).body;
+    const before = recentLogs().at(-1)?.seq ?? 0;
+    const patch = async (route, body) => assert.equal((await request(backend.port, "PATCH", `${base}/parties/${party.id}${route}`, one.token, body)).status, 204);
+    await patch("", { revision: party.revision, config: { joinability: "INVITE_ONLY" }, meta: { update: { "Default:PartyState_s": "Matchmaking" }, delete: [] } });
+    await patch(`/members/${one.accountId}/meta`, { update: { "Default:LobbyState_j": JSON.stringify({ LobbyState: { gameReadiness: "Ready" } }) } });
+    await patch(`/members/${one.accountId}/meta`, { update: {}, delete: [] });
+    const lines = recentLogs(before).filter((line) => line.category === "Party").map((line) => line.message);
+    assert.equal(lines.length, 2, lines.join("\n"));
+    assert.match(lines[0], /^Party update by the leader \(party of 1\), revision \d+ \(sent \d+\); changed: PartyState_s; config: joinability; partystate Matchmaking$/);
+    assert.match(lines[1], /^Member update by the leader \(party of 1\), revision \d+; changed: LobbyState_j; gamereadiness Ready$/);
+    for (const line of lines) assert.ok(!line.includes(one.accountId) && !line.includes(party.id) && !line.includes("PartyLogOne"));
+  } finally {
+    await backend.close();
   }
 });

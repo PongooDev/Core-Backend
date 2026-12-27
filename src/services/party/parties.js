@@ -6,6 +6,7 @@ import { requireAuth } from "../../accounts/auth.js";
 import { getBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { createSnapshotWriter, readJson } from "../../json-file.js";
+import { log } from "../../log.js";
 import { accountUri, channelUri, describeToken } from "../../vivox/tokens.js";
 
 // Epic's party service (/party/api/v1/{namespace}), which OnlineSubsystemMcp's FOnlinePartySystemMcpV2 uses when
@@ -120,6 +121,51 @@ function applyMeta(meta, { update, delete: removed }) {
   for (const key of deleted) delete meta[key];
   Object.assign(meta, updated);
   return { updated, deleted };
+}
+
+// The log line of a party or member update (CoreV2 #1247: a member stayed behind when the captain's client never sent the
+// update its matchmaking starts on, and the log didn't say what an update held). Field names, and values only of the
+// fields below (14.60's FFortPartyRepData, FFortPartyMatchmakingInfo and FFortPartyMemberRepData), and only a state, a playlist or
+// a number: never an id, a name, a key or an address. The session's id is only "set" or "empty".
+const loggedValues = new Set(["partystate", "matchmakingstate", "matchmakingresult", "playlistname", "playlistrevision", "buildid",
+  "hotfixversion", "partyisjoinedinprogress", "allowjoininprogress", "athenasquadfill", "lobbyconnectionstarted",
+  "gamereadiness", "haspreloadedathena", "location"]);
+const loggedAsSet = new Set(["primarygamesessionid"]);
+const maxLoggedFields = 40;
+const plainValue = /^(?:-?\d{1,10}|[A-Za-z][A-Za-z0-9_]{0,63})$/;
+const looksLikeId = /[0-9a-f]{16}|\d{11}/i;
+
+function fieldName(key) {
+  const name = key.replace(/^Default:/, "").replace(/^urn:epic:/, "");
+  return /^[\w:.-]{1,64}$/.test(name) && !looksLikeId.test(name) ? name : "?";
+}
+
+function valuesOf(name, value, found = [], depth = 0) {
+  const field = name.replace(/_[a-z]+$/i, "").toLowerCase();
+  if (isObject(value)) {
+    if (depth < 3) for (const [key, item] of Object.entries(value)) valuesOf(key, item, found, depth + 1);
+    return found;
+  }
+  const text = String(value);
+  if (loggedAsSet.has(field)) found.push(`${field} ${text ? "set" : "empty"}`);
+  else if (loggedValues.has(field)) found.push(`${field} ${!text ? "empty" : plainValue.test(text) && !looksLikeId.test(text) ? text : "?"}`);
+  else if (depth === 0 && text.startsWith("{")) {
+    try {
+      valuesOf(name, JSON.parse(text), found, depth);
+    } catch { /* not JSON */ }
+  }
+  return found;
+}
+
+// null when nothing was sent.
+export function describeUpdate({ what, leader, members, revision, sentRevision, config = [], updated, deleted }) {
+  const list = (keys) => [...keys.slice(0, maxLoggedFields).map(fieldName), ...(keys.length > maxLoggedFields ? [`${keys.length - maxLoggedFields} more`] : [])].join(", ");
+  const keys = Object.keys(updated);
+  if (!keys.length && !deleted.length && !config.length) return null;
+  const values = keys.flatMap((key) => valuesOf(fieldName(key), updated[key])).slice(0, maxLoggedFields);
+  return `${what} update by ${leader ? "the leader" : "a member"} (party of ${members}), revision ${revision}${Number.isInteger(sentRevision) ? ` (sent ${sentRevision})` : ""}`
+    + `${keys.length ? `; changed: ${list(keys)}` : ""}${deleted.length ? `; removed: ${list(deleted)}` : ""}${config.length ? `; config: ${list(config)}` : ""}`
+    + `${values.length ? `; ${values.join(", ")}` : ""}`;
 }
 
 function cleanConfig(value, base = defaultConfig) {
@@ -241,6 +287,12 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   function changed(party) {
     party.revision += 1;
     party.updated_at = now();
+  }
+
+  function logUpdate(party, accountId, what, revision, body, changes) {
+    const line = describeUpdate({ what, leader: captainOf(party)?.account_id === accountId, members: party.members.length, revision,
+      sentRevision: body?.revision, ...changes });
+    if (line) log("Party", line);
   }
 
   // Takes a member out: the others (and the member) hear why; the first one left who is there becomes captain if the captain went,
@@ -379,6 +431,8 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     party.config = cleanConfig(body.config, party.config);
     const { updated, deleted } = applyMeta(party.meta, isObject(body.meta) ? body.meta : {});
     changed(party);
+    logUpdate(party, req.session.accountId, "Party", party.revision, body,
+      { updated, deleted, config: isObject(body.config) ? configKeys.filter((key) => key in body.config) : [] });
     notify(party, "PARTY_UPDATED", {
       captain_id: captainOf(party)?.account_id,
       party_state_updated: updated,
@@ -404,6 +458,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     member.revision += 1;
     member.updated_at = now();
     changed(party);
+    logUpdate(party, member.account_id, "Member", member.revision, req.body, { updated, deleted });
     notify(party, "MEMBER_STATE_UPDATED", {
       account_id: member.account_id,
       account_dn: member.meta["urn:epic:member:dn_s"] ?? displayName(member.account_id),
