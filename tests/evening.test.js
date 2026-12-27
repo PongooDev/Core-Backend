@@ -181,7 +181,8 @@ async function shop(player, friend) {
   await buyVbucks(player);
   await openGiftBoxes(player);
 
-  const front = [...offersOf(player, "BRWeeklyStorefront"), ...offersOf(player, "BRDailyStorefront")].filter((offer) => priceOf(offer).finalPrice > 0);
+  // Single items: a bundle (15.00's first day has Frozen Gear) lists no price, the client works it out of its dynamicBundleInfo.
+  const front = [...offersOf(player, "BRWeeklyStorefront"), ...offersOf(player, "BRDailyStorefront")].filter((offer) => priceOf(offer)?.finalPrice > 0);
   const missingFrom = (someone) => ({ itemGrants }) => itemGrants.length > 0 && !itemGrants.some(({ templateId }) => holds(someone, templateId));
   const item = front.find(missingFrom(player));
   if (!item) note("the shop has nothing it doesn't own");
@@ -350,10 +351,10 @@ const progressOf = (quests) => quests.flatMap(({ attributes }) => Object.keys(at
   .map((name) => ({ statName: name.slice("completion_".length), count: 100000, timestampOffset: 0 })));
 const activeQuests = (player, profileId, pattern = /^quest:/i) => player.items(profileId, pattern).filter(({ attributes }) => attributes.quest_state === "Active");
 
-// A Victory Royale that levels the players up, catches a fish and finishes a Quick Challenge and a punch card.
+// A Victory Royale that levels the players up, catches a fish and finishes a Quick Challenge and a punch card (from Season 15 a Milestone).
 async function winDuos(players) {
   const evenings = players.map((player) => {
-    const quests = [/^quest:.*_repeatable_/i, /^quest:.*punchcard/i].flatMap((pattern) => activeQuests(player, "athena", pattern).slice(0, 1));
+    const quests = [/^quest:.*_repeatable_/i, /^quest:.*(punchcard|_milestone_)/i].flatMap((pattern) => activeQuests(player, "athena", pattern).slice(0, 1));
     assert.ok(quests.length === 2 || !hasQuickChallenges(player.build), `${player.version}: a Quick Challenge and a punch card are open`);
     const { level, book_level: tier } = player.stats("athena");
     return { player, quests, level, tier };
