@@ -157,6 +157,12 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "battleLabFortnitemaresThinFog", "battleLabFortnitemares", "battleLabFortnitemaresThickFog",
   // 14.50's (CL-14643651) Score Royale.
   "scoreRoyaleSoloSeason14", "scoreRoyaleDuosSeason14", "scoreRoyaleSquadsSeason14",
+  // 15.10's (CL-15014719) Snowdown Shuffle and its modes, and The Spy Within.
+  "snowdownShuffleDuos", "snowdownShuffleSolo", "snowdownShuffleSquads",
+  "airRoyaleSolo16", "airRoyaleDuos16", "airRoyaleSquads16", "pickaxeFrenzySolo", "pickaxeFrenzyDuos", "pickaxeFrenzySquads",
+  "rallyRoyaleSoloSeason15", "rallyRoyaleDuosSeason15", "rallyRoyaleSquadsSeason15", "tiltedTaxisSolo12", "tiltedTaxisSquads12",
+  "creativeSpyWithinGold", "creativeSpyWithinShopper", "creativeSpyWithinGilded", "creativeSpyWithinSanta", "creativeSpyWithinSteam",
+  "creativeSpyWithinCrystal", "creativeSpyWithinMidas",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -224,6 +230,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14", "teamRumbleSeason15",
   // 14.40's Fortnitemares: Midas' Revenge, the update's mode.
   "midasRevengeSolo", "midasRevengeDuos", "midasRevengeSquads",
+  // 15.10's Snowdown Shuffle, its event's mode.
+  "snowdownShuffleDuos",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.

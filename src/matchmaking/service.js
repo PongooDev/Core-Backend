@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { heldPlaylistTeams, iceStormMatchBucket, ltmOfBucketPlaylist, ltms, ltmTeamsOn, ownPlaylistTeams, playlistIdOfName } from "../events/ltms.js";
+import { heldPlaylistTeams, iceStormMatchBucket, shuffleMatchBucket, ltmOfBucketPlaylist, ltms, ltmTeamsOn, ownPlaylistTeams, playlistIdOfName } from "../events/ltms.js";
 import { isPortalPlaylist } from "../services/links/islands.js";
 import { shootingTestPlaylist, shootingTestTeams } from "../events/shootingtest.js";
 import { log } from "../log.js";
@@ -1437,8 +1437,9 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       ...(custom ? { [customMatchOptionsKey]: customMatchOptionsText(custom) } : {}),
       ...(islandCode ? { "match.option.creative.islandCode": islandCode } : {}),
       ...(Number.isFinite(matchMmr) ? { [averageMmrOption]: String(matchMmr) } : {}) };
-    const matchBucket = iceStormMatchBucket(forming.bucketId, build);
-    if (matchBucket !== forming.bucketId) say(`Match ${forming.matchId} plays bucket ${matchBucket}, the Ice Storm's, for ${forming.bucketId}: the Ice Storm comes within the half hour`);
+    const matchBucket = shuffleMatchBucket(iceStormMatchBucket(forming.bucketId, build));
+    if (matchBucket !== iceStormMatchBucket(forming.bucketId, build)) say(`Match ${forming.matchId} plays bucket ${matchBucket}, a mode of ${forming.bucketId}`);
+    else if (matchBucket !== forming.bucketId) say(`Match ${forming.matchId} plays bucket ${matchBucket}, the Ice Storm's, for ${forming.bucketId}: the Ice Storm comes within the half hour`);
     // matchOptionsV2 (CoreV2 #674): the AssignMatch parser of 8.30 (CL-5793395, the field's name is in its exe) to 9.00
     // (CL-6337466 0x90DA20, 8.51 0x932FF0, 8.50 0x9533A0) reads matchId, bucketId, teams, matchOptionsV2 and spectators,
     // no matchOptions, and OnGivenMatchAssignment (9.00 0x137C760) takes customKey, customMatchOptions and the rest from

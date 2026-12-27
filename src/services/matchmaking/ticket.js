@@ -4,7 +4,7 @@ import { allowsBuild, buildName, buildNotAllowed } from "../../builds/allowed.js
 import { currentBuild } from "../../builds/context.js";
 import { ownBuild, versionOf } from "../../builds/detect.js";
 import { notFound, sendError } from "../../errors.js";
-import { hasLtm, isHeldLtm, ltmEventLock, ltmModes, ltmOfBucketPlaylist, ltmOn } from "../../events/ltms.js";
+import { hasLtm, isHeldLtm, ltmEventLock, ltmModes, ltmOfBucketPlaylist, ltmOn, shuffleTakes } from "../../events/ltms.js";
 import { log } from "../../log.js";
 import { creativeEntitled, creativePartyHosts, earlyAccessMessage, settleCreativePlots } from "../../profiles/creative.js";
 import { openSession } from "../../profiles/session.js";
@@ -166,7 +166,8 @@ export function ticketRoutes({ tokens, accounts, sessions, matchmaker, settings,
     // 7.00's Creative is always on (#375): a matchmaking setting saved for it before changes nothing. An earlier season's
     // playlist the build's paks hold (#440), or any LTM of other builds (no build range gates a playlist, owner 2026-12-11),
     // is on only by its switch (events/ltms.js heldLtmOn).
-    const off = portalDirect || tournamentEvent || arenaDivision !== null || ltm?.alwaysOn ? false
+    // 15.10's Snowdown Shuffle queues for one of its modes, whatever that mode's own switch says.
+    const off = portalDirect || tournamentEvent || arenaDivision !== null || ltm?.alwaysOn || shuffleTakes(bucket.playlistName, currentBuild(), settingsValue) ? false
       : ltm && (!ltm.defaultOn || ltm.eventOnly || ltm.untilButterfly || ltm.fromIceStorm || isHeldLtm(ltm.id, currentBuild()) || !hasLtm(ltm.id, currentBuild()))
         ? !ltmOn(ltm.id, currentBuild(), settingsValue)
       : modes && modes[mode] === false;

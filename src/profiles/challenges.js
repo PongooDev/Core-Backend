@@ -179,7 +179,16 @@ export const brokenChallenges = [
     reason: "15.00 has two of the season's fifteen weeks: 23 Epic quests, and past them only Longshot's match quest, again and again." })),
   ...[["quest_s15_milestone_complete_lquest_q03", 20], ["quest_s15_milestone_complete_lquest_q04", 40], ["quest_s15_milestone_complete_lquest_q05", 60]
   ].map(([quest, goal]) => ({ quest, title: `Complete Legendary Quests (${goal})`, builds: ["14835335"],
-    reason: "15.00 has three weeks of Legendary Quests, 15 quests, and no other Legendary one." }))
+    reason: "15.00 has three weeks of Legendary Quests, 15 quests, and no other Legendary one." })),
+  // 15.10 (CL-14937640 and CL-15014719) finishes six weeks of each: 54 Epic quests (42 weekly, the Mandalorian's 9, Snowdown's 2, Wakanda Forever's) and
+  // 30 Legendary ones.
+  ...[["quest_s15_milestone_complete_equest_q05", 75], ["quest_s15_style_alternatestyles_08_q01", 59], ["quest_s15_style_alternatestyles_09_q02", 66],
+    ["quest_s15_style_alternatestyles_10_q01", 73], ["quest_s15_style_alternatestyles_11_q02", 80]
+  ].map(([quest, goal]) => ({ quest, title: `Complete Epic Quests (${goal})`, builds: ["14937640", "15014719"],
+    reason: "15.10 has six of the season's fifteen weeks: 54 Epic quests, and past them only a match's own, again and again." })),
+  ...[["quest_s15_milestone_complete_lquest_q04", 40], ["quest_s15_milestone_complete_lquest_q05", 60]
+  ].map(([quest, goal]) => ({ quest, title: `Complete Legendary Quests (${goal})`, builds: ["14937640", "15014719"],
+    reason: "15.10 has six weeks of Legendary Quests, 30 quests, and no other Legendary one." }))
 ];
 export const completeBrokenChallenges = (settingsValue = settingsProvider()) => settingsValue?.completeBrokenChallenges === true;
 // The list entry for a challenge on a build, when it is one of the broken ones there.
@@ -343,7 +352,7 @@ function weeklyEntriesOf(schedule) {
 // 14.40 (CL-14550713) finishes both.
 // 14.50 (CL-14643651) adds Weeks 11 to 14, XP Xtravaganza, and finishes 11 and 12: three of Week 13's six quests are stand-ins, and Week 14 comes after it.
 // 14.60 (CL-14786821) finishes both.
-// 15.00 (CL-14835335): Weeks 1 and 2, the rest are stand-ins.
+// 15.00 (CL-14835335): Weeks 1 and 2, the rest are stand-ins. 15.10 (CL-14937640 and CL-15014719) finishes Weeks 3 to 6.
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -351,7 +360,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the

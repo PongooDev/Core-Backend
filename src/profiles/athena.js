@@ -21,6 +21,7 @@ import { birthday941FlagsNow } from "../events/birthday941.js";
 import { birthday1420FlagsNow, giveBirthdayEmote } from "../events/birthday1420.js";
 import { legendaryQuestFlagsNow } from "../events/legendaryquests.js";
 import { midasRevengeFlagsNow } from "../events/midasrevenge.js";
+import { events1510FlagsNow } from "../events/snowdown.js";
 import { fortnitemares2019FlagsNow } from "../events/fortnitemares2019.js";
 import { galileoChallengesFlagsNow } from "../events/galileo2019.js";
 import { winterfestFlagsNow } from "../events/winterfest2019.js";
@@ -62,6 +63,7 @@ import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countB
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, grantAccessToken, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
   seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, settleWinStats, switchSeason, winStatsNeedSettling } from "./seasons.js";
 import { mapDiscoveryQuests, settleMapDiscovery } from "./mapdiscovery.js";
+import { questRarityOf } from "./questrarity.js";
 
 // Battle Royale's profile from 1.8, athena (UFortMcpProfileAthena, a quest profile): its cosmetics, the loadout the
 // locker equips, the banner, the season level and the daily challenges.
@@ -1601,7 +1603,7 @@ const rarityTokenSeason = 15;
 function rarityTokenOf(quest, questId) {
   if (athenaSeason()?.seasonNumber !== rarityTokenSeason || quest.feat || quest.hidden || !rarityQuestTypes.includes(quest.type)) return null;
   if (!quest.rarity && isStyleQuest(questId)) return null;
-  return `Token:Athena_S15_Quest_Completed_${!quest.rarity || quest.rarity === "Ordinary" ? "Uncommon" : quest.rarity}`;
+  return `Token:Athena_S15_Quest_Completed_${questRarityOf(quest)}`;
 }
 function giveRarityToken(session, quest, questId) {
   const token = rarityTokenOf(quest, questId);
@@ -2514,7 +2516,7 @@ const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "
 // 14.50 (CL-14643651) has taken all of them away and has one new: Grave mistake (AthenaQuestActor_DF_DbGF_Statue, on Apollo_Terrain_Sub_C6), as has 14.60 (CL-14786821). 15.00 (CL-14835335) has none.
 const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"], 14456520: ["athenaquest_df_gl1"],
   14550713: ["athenaquest_df_gl1", "athenaquest_df_gl2", "athenaquest_df_gl3"], 14643651: ["athenaquest_df_gbgf1"], 14786821: ["athenaquest_df_gbgf1"] };
-const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335]);
+const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719]);
 const discoverableQuestsOf = (build) => (downfallGoneBuilds.has(build) ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");
@@ -2608,7 +2610,7 @@ function settleEventSchedules(session) {
   const fromBattlePass = battlePassSchedules();
   const event = Object.keys(schedules).filter((id) => schedules[id].eventName && !fromBattlePass.has(id.toLowerCase()) && !ownedStyleSchedule(id));
   if (!event.length) return;
-  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow(), ...legendaryQuestFlagsNow()].map((flag) => flag.toLowerCase());
+  const flags = [...activeEventFlags(), ...highStakesFlagsNow(), ...birthdayChallengeFlagsNow(), ...fourteenDaysFlagsNow(), ...iceStormFlagsNow(), ...showtimeFlagsNow(), ...overtimeFlagsNow(), ...highStakes2019FlagsNow(), ...buccaneersBountyFlagsNow(), ...airRoyaleFlagsNow(), ...endgameFlagsNow(), ...extraCreditFlagsNow(), ...wicksBountyFlagsNow(), ...downtownDropFlagsNow(), ...hordeRushFlagsNow(), ...fourteenDaysSummerFlagsNow(), ...overtime941FlagsNow(), ...birthday941FlagsNow(), ...urgentMissionsFlagsNow(), ...pandora1020FlagsNow(), ...mystery1030FlagsNow(), ...blackMonday1031FlagsNow(), ...overtime1040FlagsNow(), ...zoneWars1040FlagsNow(), ...fortnitemares2019FlagsNow(), ...galileoChallengesFlagsNow(), ...Object.keys(winterfestFlagsNow()), ...loveAndWarFlagsNow(), ...spyGamesFlagsNow(), ...oroFlagsNow(), ...astronomicalChallengesFlagsNow(), ...stormTheAgencyFlagsNow(), ...birthday1420FlagsNow(), ...midasRevengeFlagsNow(), ...legendaryQuestFlagsNow(), ...events1510FlagsNow()].map((flag) => flag.toLowerCase());
   const { profile } = session.profile("athena");
   for (const id of event) {
     // One completed and cleaned up (profiles/challenges.js settleCompletedSchedules) doesn't start over while its event runs.

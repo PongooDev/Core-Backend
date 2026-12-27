@@ -745,6 +745,36 @@ const epicPlaylistImagesFrom1500 = {
   Playlist_Trios: `${tiles}/15BR_Launch_ModeTiles_Trios-1024x512-11fd4178f6f989e2fa15320b04f684f1dedf25fa.jpg`,
   Playlist_Respawn_24: `${tiles}/15BR_Team_Rumble-1024x512-da2554c164f5c860d4e5740d60f23d06ebb52bf7.jpg`
 };
+// 15.10 (CL-14937640 and CL-15014719): the tiles of Snowdown Shuffle, its modes and The Spy Within's seven maps, from the Wayback Machine's capture of Epic's
+// page of 7 November 2021, which still has them. Fetched from Epic's CDN 2026-12-22 (200, image/jpeg, 1024x512), each kept under its SHA-1. 🟡 Shockwave's
+// is a tile of Season 16, and Score Royale's Season 5's. The maps' text is Core's, with the creators Epic's page names.
+const playlistImages1510Build = 14937640;
+const snowdownTile = `${tiles}/15BR_Snowdown_Rotating-1024x512-40397fa23779be5f34230fec92c07ab13aa14658.jpg`;
+const snowdownAirRoyaleTile = `${tiles}/15BR_Snowdown_AirRoyale-1024x512-448b1fccdad60f91fdc177d9831508deba524702.jpg`;
+const pickaxeFrenzyTile = `${tiles}/15BR_Snowdown_PickaxeFrenzy-1024x512-54998706e17e571cb964606dfdca84989398ae66.jpg`;
+const shockwaveTile = `${tiles}/16BR_Shockwave-1024x512-f559ce85adf9a1f4a7d994f6f56aa8fbf36105ce.jpg`;
+const catch1110Tile = `${tiles}/11BR_Catch_LTM_ModeTile_1024x512-1024x512-c082fbf692a53d713da02592e9de69faeefd587c.jpg`;
+const tiltedTaxiTile = `${tiles}/14BR_TiltedTaxi_MOTD-1024x512-843b836b6b55c279d4acf175ae4ee820ab2352ff.jpg`;
+const spyWithinCreators = { "Gold": "DolphinDom, Bunni_, and KKSlider", "Shopper": "Ritual, MackJack, and Snownymous", "Gilded": "DolphinDom, Bunni_, KKSlider, Wert, Ritual, MackJack, Snownymous, jstKamui, and Blanky", "Santa": "DolphinDom, Bunni_, and KKSlider", "Steam": "Wert", "Crystal": "DolphinDom, Bunni_, KKSlider, Wert, Ritual, MackJack, Snownymous, jstKamui, and Blanky", "Midas": "Blanky, jstKamui" };
+const epicPlaylistImagesFrom1510 = {
+  ...Object.fromEntries(["Solo", "Duos", "Squads"].flatMap((size) => [[`Playlist_WinterArena_${size}`, snowdownTile], [`Playlist_Argon_${size}`, rallyRoyaleTile],
+    [`Playlist_Goose_${size}_16`, snowdownAirRoyaleTile], [`Playlist_Nickel_Evergreen_${size}`, pickaxeFrenzyTile], [`Playlist_PhosphorusWipeout_${size}`, shockwaveTile],
+    [`Playlist_Nitrogen12_${size}`, tiltedTaxiTile]])),
+  Playlist_Argon_Duos_SP: rallyRoyaleTile, Playlist_Goose_Duos_16_SP: snowdownAirRoyaleTile, Playlist_Goose_Duos_12_SP: snowdownAirRoyaleTile, Playlist_Goose_Duos_24_SP: snowdownAirRoyaleTile, Playlist_Nickel_Evergreen_Duos_SP: pickaxeFrenzyTile,
+  Playlist_PhosphorusWipeout_Duos_SP: shockwaveTile, Playlist_Nitrogen12_Duos_SP: tiltedTaxiTile, Playlist_Toss_Duos_SP: catch1110Tile,
+  Playlist_Score_Duos_SP: `${tiles}/BR05_ScoreRoyale-1024x512-e5b2a9be5f745d82d629ece103ba1ac9e12b126c.jpg`,
+  Playlist_Creative_LTM_Spy_Gold: `${tiles}/15CM_SpyWithin_goldmansion-1024x512-2d1464773ede45acde62e45e658d64e6d886d38a.jpg`,
+  Playlist_Creative_LTM_Spy_Shopper: `${tiles}/15CM_SpyWithin_shoppersdelight-1024x512-ec8f2e7c773ec1eccb378dda07a8744331201af0.jpg`,
+  Playlist_Creative_LTM_Spy_Gilded: `${tiles}/15CM_SpyWithin_gildedgalaxy-1024x512-8c3822fa961b023be51345af2f6446e67a42b01f.jpg`,
+  Playlist_Creative_LTM_Spy_Santa: `${tiles}/15CM_SpyWithin_holidayworkshop-1024x512-cbec07b5df449f34b908f260dba926a3daa5662b.jpg`,
+  Playlist_Creative_LTM_Spy_Steam: `${tiles}/15CM_SpyWithin_steamboat-1024x512-bc22901ca53fa469e5dc9302ea98aecf53b3d95c.jpg`,
+  Playlist_Creative_LTM_Spy_Crystal: `${tiles}/15CM_SpyWithin_midnightcity-1024x512-26b2f6021e46d07e85a5e88e67629addaafc56b2.jpg`,
+  Playlist_Creative_LTM_Spy_Midas: `${tiles}/15CM_SpyWithin_midasmuseum-1024x512-4d0f98258d1844bc6928d7c636f87b9a83b9037d.jpg`,
+};
+const playlistViolatorsFrom1510 = { Playlist_WinterArena_Duos: "DUOS",
+  ...Object.fromEntries(Object.keys(spyWithinCreators).map((map) => [`Playlist_Creative_LTM_Spy_${map}`, "COMMUNITY CREATION"])) };
+const playlistTextsFrom1510 = Object.fromEntries(Object.entries(spyWithinCreators).map(([map, creators]) => [`Playlist_Creative_LTM_Spy_${map}`,
+  { description: `Created by: ${creators}\n\nFind the Spies among you and vote them off, or complete the objectives before they eliminate you.` }]));
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -774,7 +804,8 @@ const standInTileOf = (playlistName, changelist) => (defaultModeTileOf[playlistN
 
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1460Build ? playlistTextsFrom1460[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1510Build ? playlistTextsFrom1510[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1460Build ? playlistTextsFrom1460[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1440Build ? playlistTextsFrom1440[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1250Build ? playlistTextsFrom1250[playlistName] : undefined)
@@ -782,7 +813,8 @@ const playlistTextsOf = (playlistName, changelist) =>
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1500Build ? epicPlaylistImagesFrom1500[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1510Build ? epicPlaylistImagesFrom1510[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1500Build ? epicPlaylistImagesFrom1500[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1460Build ? epicPlaylistImagesFrom1460[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1440Build ? epicPlaylistImagesFrom1440[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1430Build ? epicPlaylistImagesFrom1430[playlistName] : undefined)
@@ -805,7 +837,7 @@ export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   ?? (changelistOf(changelist) >= playlistImages800Build && changelistOf(changelist) < playlistImages900Build
     ? epicPlaylistImagesSeason8[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName]
-  ?? laterTileOf(playlistName, changelist) ?? standInTileOf(playlistName, changelist);
+  ?? epicPlaylistImagesFrom1510[playlistName] ?? laterTileOf(playlistName, changelist) ?? standInTileOf(playlistName, changelist);
 
 // The border Epic's page gave a playlist's tile (playlistinformation special_border, 5.40 on): The Getaway's High Stakes one.
 export const playlistBorders = {
@@ -824,7 +856,8 @@ export const playlistViolators = {
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1460Build ? playlistViolatorsFrom1460[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1510Build ? playlistViolatorsFrom1510[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1460Build ? playlistViolatorsFrom1460[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1261Build ? playlistViolatorsFrom1261[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1241Build ? playlistViolatorsFrom1241[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1200Build ? playlistViolatorsFrom1200[playlistName] : undefined)

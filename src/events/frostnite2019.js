@@ -65,12 +65,16 @@ export const frostnite2019Weeks = [
 // 2020's report names one, Frosty Turf from 27 November, 7 PM ET, and 14.60's season ended four days after: 🟡 14.60 has it for the whole build.
 const frostyTurfAloneBuild = 14786821;
 // 15.00 (CL-14835335): the report of 2 December 2020 has Merry Melee from 4 December and New Wave Holiday from 11 December, 7 PM ET, on Season 15's
-// replay; Frosty Turf until then. The report of 15 December (Update v15.10) goes on.
+// replay; Frosty Turf until then. The report of 15 December (Update v15.10) goes on: Superheated,
+// Special Delivery, Top It Off and Final Frost from 18 and 25 December and 1 and 8 January, for 15.10 (CL-14937640 and CL-15014719).
 const frostnite2020Build = 14835335;
+const frostnite1510Build = 14937640;
 const frostnite2020Weeks = [["2020-11-28T00:00:00.000Z", 1], ["2020-12-05T00:00:00.000Z", 2], ["2020-12-12T00:00:00.000Z", 3]];
+const frostnite1510Weeks = [...frostnite2020Weeks, ["2020-12-19T00:00:00.000Z", 4], ["2020-12-26T00:00:00.000Z", 5], ["2021-01-02T00:00:00.000Z", 6], ["2021-01-09T00:00:00.000Z", 7]];
 function frostnite2020WeekNow(now, hasGenerator) {
   const moment = withoutSeasonStartRecording(() => seasonMoment(now, null, 15)).getTime();
-  const [, week] = frostnite2020Weeks.findLast(([from]) => moment >= Date.parse(from)) ?? frostnite2020Weeks[0];
+  const weeks = Number(currentBuild()) >= frostnite1510Build ? frostnite1510Weeks : frostnite2020Weeks;
+  const [, week] = weeks.findLast(([from]) => moment >= Date.parse(from)) ?? weeks[0];
   return frostnite2019Weeks.find((entry) => entry.week === week && entry.quests.every((questId) => getQuest(questId)) && hasGenerator(entry.generator)) ?? null;
 }
 export function frostnite2019WeekNow(now = new Date(), hasGenerator = () => true) {

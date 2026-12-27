@@ -392,3 +392,7 @@ buildPlaylists[14643651] = buildPlaylists[14550713];
 buildPlaylists[14786821] = Object.fromEntries(Object.entries(buildPlaylists[14643651]).filter(([name]) => name !== "Playlist_Crucible_Solo"));
 // 15.00 (CL-14835335): 14.60's, with the same ids and sizes (its assets read).
 buildPlaylists[14835335] = buildPlaylists[14786821];
+// 15.10 (CL-14937640 and CL-15014719): 15.00's, with the same ids and sizes (both builds' assets compared), and Air Royale and four of Tilted Taxis' are back.
+buildPlaylists[15014719] = { ...buildPlaylists[14835335], Playlist_Goose_Duos: [301, 16, 2, 2], Playlist_Nitrogen_Solo: [10312, 16, 1, 1],
+  Playlist_Nitrogen12_Duos: [10316, 6, 2, 2], Playlist_Nitrogen12_Trios: [10317, 4, 3, 3], Playlist_Nitrogen14_Duos: [10319, 7, 2, 2] };
+buildPlaylists[14937640] = buildPlaylists[15014719];

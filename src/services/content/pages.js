@@ -7,6 +7,7 @@ import { battleRoyaleSeasons, buildVersions, getBuild, releasedOn, versionOf } f
 import { activeEventFlags, halloween2019, lteBlackMonday, lteWinterfest, theEndEvent, theEndLeadUp } from "../../events/events.js";
 import { fortnitemares2019FlagsNow } from "../../events/fortnitemares2019.js";
 import { fortnitemares2020Served } from "../../events/midasrevenge.js";
+import { snowdownServed } from "../../events/snowdown.js";
 import { onBuild, season4Flag } from "../../events/season4flags.js";
 import { blackMonday1031FlagsNow } from "../../events/seasonx.js";
 import { winterfestFlagsNow } from "../../events/winterfest2019.js";
@@ -221,7 +222,7 @@ const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(chan
 // FPlatformProcess::LaunchURL, the PC's own browser (12.00 0xFFFF80089368A920, 12.61 0xFFFF80099DFC1EE0, 13.00
 // 0xFFFF8008CDBA3020, 13.20 0xFFFF800881C4F620, 13.30 0xFFFF80094CEF8960, 13.40 0xFFFF80093E842510, 14.00 0xFFFF80099EA8F480). 15.00 CL-14835335 has both fields' names in its exe, and its screen is taken as 14.60's. Every other build keeps the Text entry: 11.31's
 // parser reads both fields, but its button wasn't read.
-export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651, 14786821, 14835335]);
+export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719]);
 const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
 
 function motdOf({ title, body, image, adspace }, screenImage = image) {
@@ -570,6 +571,9 @@ const winterfest2019Backgrounds = { stage: "winter19", activeDate: "2019-12-18T1
 // admin's times (events/midasrevenge.js), on all by the Custom event mode's list. 14.50 came out as the event ended, so it and 14.60 have no dates of
 // their own. 🟡 Epic's section of those days isn't in a capture held here: the vault's stage is Core's.
 const fortnitemares2020Backgrounds = { stage: "halloween2020", activeDate: "2020-10-21T14:00:00.000Z", lastModified: "2026-12-26T00:00:00.000Z" };
+// 15.10: Operation: Snowdown's (events/snowdown.js): Frontend_Lobby_Background shows T_BP15_Lobby_Xmas for "season15xmas", and BP_Frontend_ShopBG its
+// winter backdrop and snowfall for "XmasStore2020" (their bytecode). 🟡 Epic's section of those days isn't in a capture read here.
+const snowdownBackgrounds = { stage: "season15xmas", activeDate: "2020-12-18T14:00:00.000Z", lastModified: "2026-12-27T00:00:00.000Z", vault: { stage: "XmasStore2020" } };
 // 12.30 to 12.41 (Core-Backend #572): Deadpool's shop takeover while the admin's switch is on (events/donutshop.js), the vault's
 // stage alone; the lobby keeps the season's. Its own lastModified, so the director re-reads the section when it turns on or off.
 const donutShopLastModified = "2026-12-15T00:00:00.000Z";
@@ -586,7 +590,8 @@ export function dynamicBackgroundsFor(changelist, now = new Date()) {
   const entry = !seasonEntry.vault && flagServed(lteBlackMonday, blackMonday1031FlagsNow(now, String(cl)), String(cl))
     ? blackMondayBackgrounds : flagServed(halloween2019, fortnitemares2019FlagsNow(now, String(cl)), String(cl))
       ? fortnitemares2019Backgrounds : flagServed(lteWinterfest, Object.keys(winterfestFlagsNow(now, String(cl))), String(cl))
-        ? winterfest2019Backgrounds : fortnitemares2020Served(String(cl), now) ? fortnitemares2020Backgrounds : seasonEntry;
+        ? winterfest2019Backgrounds : fortnitemares2020Served(String(cl), now) ? fortnitemares2020Backgrounds
+          : snowdownServed(String(cl), now) ? snowdownBackgrounds : seasonEntry;
   const background = (key) => ({ stage: entry.stage, _type: "DynamicBackground", key });
   const donutShop = cl >= donutShopFirstBuild && seasonOfBuild(cl) === donutShopSeason && donutShopOn(undefined, cl, now);
   const vault = donutShop ? { stage: donutShopStage, _type: "DynamicBackground", key: "vault" }

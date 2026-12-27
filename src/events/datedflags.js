@@ -53,6 +53,11 @@ export const birthday941CalendarEvent = "CalendarEvent_Anniversary2019_BR";
 export const birthday1420CalendarEvent = "CalendarEvent_Anniversary2020_BR";
 // 14.40's Season14_Schedule_Event_Fortnightmares (Fortnitemares: Midas' Revenge) the same way.
 export const midasRevengeCalendarEvent = "CalendarEvent_Season14_Fortnitemares2020";
+// 15.10's Operation: Snowdown, Wakanda Forever and The Spy Within (events/snowdown.js) the same way: Season15_Schedule_Event_<name>.
+export const operationSnowdownFlag = "EventFlag.Event_OperationSnowdown";
+const wakandaForeverFlag = "EventFlag.Event_PlumRetro";
+export const hiddenRoleFlag = "EventFlag.Event_HiddenRole";
+export const hiddenRoleCalendarEvent = "CalendarEvent_Season15_HiddenRole";
 // 14.40's Apollo_POI_Camp_002 (Camp Cod): BP_CalendarDynamicPOIMultiple_YORK has the barn with the Ghostbusters' covered car in place of its own during it.
 export const ghostbustersCarEvent = "YRK1";
 // The event its cakes' BP_CalendarProps_BDay_* ask for.
@@ -538,6 +543,16 @@ const birthday1420End = Date.parse("2020-10-02T00:00:00.000Z");
 // The Ghostbusters' car (YRK1) was found on the update's day; 🟡 that it left with the event is Core's guess.
 const midasRevengeAt = Date.parse("2020-10-21T14:00:00.000Z");
 const midasRevengeEnd = Date.parse("2020-11-04T00:00:00.000Z");
+// 15.10's Operation: Snowdown (events/snowdown.js): 18 December 2020 to 5 January 2021, 9 AM ET (Epic's news).
+const snowdownAt = Date.parse("2020-12-18T14:00:00.000Z");
+const snowdownEnd = Date.parse("2021-01-05T14:00:00.000Z");
+// Wakanda Forever: 21 December 2020 to 12 January 2021. 🟡 The hours are Core's.
+const wakandaForeverAt = Date.parse("2020-12-21T14:00:00.000Z");
+const wakandaForeverEnd = Date.parse("2021-01-12T14:00:00.000Z");
+// New Year's Eve 2020. 🟡 Epic's times aren't known: from the world's first midnight (UTC+14) to its last (UTC-12); the countdown runs to each full
+// hour before the end, the first of them at the start plus one hour, so the event begins an hour before that midnight.
+const newYear2021At = Date.parse("2020-12-31T09:00:00.000Z");
+const newYear2021End = Date.parse("2021-01-01T12:00:00.000Z");
 // 14.20's TE01 (events/nexuswar.js): a house with posters of the Turbo car in place of Fancy View's, and the landmark Boost Pad. 🟡 Taken to be
 // Llama-Rama's, the Rocket League event of 26 September to 12 October 2020: nothing in the paks says so. The hours are Core's.
 export const llamaRamaEvent = "TE01";
@@ -1280,6 +1295,26 @@ export const datedEvents = [
   { id: "legendaryQuests1500", name: "the Legendary Quests (15.00)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
     steps: [1, 2, 3].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_0${week}`],
       legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
+  // 15.10's: six weeks.
+  { id: "legendaryQuests1510", name: "the Legendary Quests (15.10)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
+    steps: [1, 2, 3, 4, 5, 6].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_0${week}`],
+      legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
+  // 15.10's Operation: Snowdown, Wakanda Forever and New Year's Eve (events/snowdown.js).
+  { id: "operationSnowdown1510", name: "Operation: Snowdown (15.10)", season: 15, flag: operationSnowdownFlag, anchor: "snowdown", parts: 3,
+    challenges: "Season15_Schedule_Event_OperationSnowdown", steps: [
+      step("snowdown", "Operation: Snowdown: its quests, the Snowmando outposts and the holiday backgrounds",
+        [operationSnowdownFlag, "CalendarEvent_Season15_OperationSnowdown", "HE01", "HE02"], snowdownAt, snowdownEnd),
+      // 🟡 Epic's days for the trees' and buildings' stages aren't known: all with the event.
+      step("holidayTrees", "The holiday trees and decorated buildings on the island", ["Wtr20Tree2", "Wtr20Tree3", "Wtr20Dec1", "Wtr20Dec2"], snowdownAt, snowdownEnd),
+      // 🟡 The build has both assets, as Winterfest 2019's had; that they flew this winter isn't in a source read here.
+      step("holidayBus", "The Winter Bus and the holiday supply drops (BR_Decor_WinterBus, BR_Decor_SupplyDropHoliday)", [winterfestHolidayDecor1131], snowdownAt, snowdownEnd)
+    ] },
+  { id: "wakandaForever1510", name: "the Wakanda Forever quests (15.10)", season: 15, flag: wakandaForeverFlag, anchor: "quests", parts: 2,
+    challenges: "Season15_Schedule_Event_PlumRetro", steps: [
+      step("quests", "The Wakanda Forever quests", [wakandaForeverFlag, "CalendarEvent_Season15_PlumRetro"], wakandaForeverAt, wakandaForeverEnd)
+    ] },
+  { id: "newYear2021", name: "New Year's Eve (15.10)", season: 15, flag: "NYE", anchor: "newYear", parts: 2,
+    steps: [step("newYear", "The countdown and the fireworks at each full hour", ["NYE"], newYear2021At, newYear2021End)] },
   // 14.20's Boost Pad (events/nexuswar.js).
   { id: "llamaRama2020", name: "The Boost Pad (14.20)", season: 14, flag: llamaRamaEvent, anchor: "boostPad", parts: 2,
     steps: [step("boostPad", "The Boost Pad, in place of Fancy View", [llamaRamaEvent], llamaRamaAt, llamaRamaEnd)] },
