@@ -133,6 +133,9 @@ export function forwardImageRequests(isImageHost = () => false) {
   };
 }
 
+const firstQuicksilverBuild = 14835335;
+const quicksilverBlurl = /^\/[A-Za-z0-9]{16}\/master\.blurl$/;
+
 // A GET or HEAD that reached the backend straight, with Host naming Epic's video CDN (services/content/imagehosts.js
 // epicVideoHosts, Core-Backend #494): a client whose CDN requests come to the backend without the -httpproxy's CONNECT
 // (11.21's master.blurl arrived as Host: fortnite-vod.akamaized.net:5595). Fetched from Epic's CDN over https and passed
@@ -141,6 +144,10 @@ export function forwardImageRequests(isImageHost = () => false) {
 // The same for the absolute-form http:// request the -httpproxy carries as is: 12.00's (CL-11556442) season trailer asks
 // for http://fortnite-vod.akamaized.net/<vuid>/master.blurl that way (its "Requesting BLURL video playlists from :
 // http://..."), and its playlists' https:// segments then come through the tunnel.
+// 15.00 (CL-14835335) asks Epic's Quicksilver CDN first (https://cdn-0001.qstv.on.epicgames.com, the second host of its built-in list 0x2736ED0),
+// three times before fortnite-vod. That is an Epic host, so CoreRedirect sends the request to the backend's own address, and its 404s kept the
+// lobby's trailer black for 7 seconds. Both CDNs have the same master.blurl, so a well-formed one asked for here by such a build is answered as
+// fortnite-vod's (quicksilverBlurl). Earlier builds' stay a 404.
 // partyRoyale: { show(vuid, builds, hostname), file(path) }, the videos the admin panel set: Party Royale's screens and
 // Creative's TV (services/content/partyroyale.js, creativevideos.js).
 export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)], partyRoyale = null } = {}) {
@@ -163,7 +170,10 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
       hostname = url.hostname.toLowerCase().replace(/\.$/, "");
       path = url.pathname + url.search;
     }
-    if (!hosts.has(hostname)) return next();
+    if (!hosts.has(hostname)) {
+      if (!req.url.startsWith("/") || !quicksilverBlurl.test(path) || !builds.some((build) => Number(build) >= firstQuicksilverBuild)) return next();
+      [hostname] = hosts;
+    }
     const target = upstream(hostname);
     const to = { host: target.host, port: target.port, path, hostHeader: hostname };
     const [file, query] = path.split("?");

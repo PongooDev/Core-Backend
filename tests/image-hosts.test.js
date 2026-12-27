@@ -503,3 +503,48 @@ test("a picture host the admin panel sets is tunnelled from then on, and no long
     backend.close();
   }
 });
+
+test("15.00's request to the Quicksilver CDN, which reaches the backend's own host, is answered as the video CDN's (CoreV2 #1245)", async () => {
+  const vuid = "wmrRlrlseRakAmMe";
+  const asked = [];
+  const json = JSON.stringify({ playlists: [{ type: "master", language: "en", url: `https://fortnite-vod.akamaized.net/${vuid}/master_en.m3u8` }] });
+  const header = Buffer.from("blul\0\0\0\0", "latin1");
+  header.writeUInt32BE(Buffer.byteLength(json), 4);
+  const cdn = http.createServer((req, res) => {
+    asked.push(`${req.headers.host}${req.url}`);
+    res.end(Buffer.concat([header, zlib.deflateSync(Buffer.from(json))]));
+  });
+  const cdnPort = await listen(cdn);
+  const app = express();
+  let builds = ["14835335"];
+  app.use(forwardVideoRequests(epicVideoHosts, () => ({ request: http.request, host: "127.0.0.1", port: cdnPort }), { buildsOf: () => builds }));
+  app.use((req, res) => res.status(404).end("backend"));
+  const server = http.createServer(app);
+  const port = await listen(server);
+  const fetchRaw = (path, host = "127.0.0.1:5595") => new Promise((resolve, reject) => {
+    http.get({ host: "127.0.0.1", port, path, headers: { Host: host, "User-Agent": "X-UnrealEngine-Agent" } }, (response) => {
+      const chunks = [];
+      response.on("data", (chunk) => chunks.push(chunk));
+      response.on("end", () => resolve({ status: response.statusCode, body: Buffer.concat(chunks) }));
+    }).on("error", reject);
+  });
+  try {
+    const answer = await fetchRaw(`/${vuid}/master.blurl`);
+    assert.equal(answer.status, 200);
+    assert.equal(JSON.parse(zlib.inflateSync(answer.body.subarray(8))).playlists[0].url, `http://fortnite-vod.akamaized.net/${vuid}/master_en.m3u8`);
+    assert.deepEqual(asked, [`fortnite-vod.akamaized.net/${vuid}/master.blurl`]);
+    // Nothing else is fetched for a caller: another file, a malformed id, another site, a query.
+    for (const path of [`/${vuid}/master.json`, "/x/master.blurl", `/${vuid}/../master.blurl`, `/a/${vuid}/master.blurl`, `/${vuid}/master.blurl?a=b`, `http://example.com/${vuid}/master.blurl`]) {
+      assert.equal((await fetchRaw(path)).body.toString(), "backend", path);
+    }
+    // Earlier builds, and a caller whose build isn't known.
+    for (const other of [["14786821"], [], ["unknown"]]) {
+      builds = other;
+      assert.equal((await fetchRaw(`/${vuid}/master.blurl`)).status, 404);
+    }
+    assert.equal(asked.length, 1);
+  } finally {
+    server.close();
+    cdn.close();
+  }
+});
