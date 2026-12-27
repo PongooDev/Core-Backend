@@ -1,5 +1,8 @@
 import { mock, test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eventCard, scheduleEventPatch } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
@@ -7,8 +10,12 @@ import { battleBusEvents, battleBusGroupOf } from "../src/events/battlebus.js";
 import { activeEventFlags, configureEvents } from "../src/events/events.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
-import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, heldItemsOf } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
+import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
+import { buyBattlePass } from "../src/profiles/seasons.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { activeSubscriptions, startCrewMembership } from "../src/store/crew.js";
 import { settleCrewMembership, starterKitsOffers } from "../src/store/currency.js";
 import { battlePassGiftOffers } from "../src/store/gifting.js";
@@ -384,6 +391,75 @@ test("a week's quests come one after the other, count by their objective names a
     await asServer("EndBattleRoyaleGameV2", "athena", { advance: [{ statName: "Quest_S15_W1_VR_Q05_obj0", count: 80 }], grantedTransientQuests: [] });
     assert.equal(count(await profileOf("athena"), "quest_s15_w1_vr_q05", "quest_s15_w1_vr_q05_obj0"), 100);
   })));
+
+// Quest_S15_Milestone_Complete_EQuest counts Token:Athena_S15_Quest_Completed_Epic as it comes, Quest_S15_Style_AlternateStyles_* the ones held.
+test("an Epic quest done moves its Milestone and every Epic Quest Reward, and earlier ones count once at the login (CoreV2 #1245)", () => atMoment("2020-12-03T12:00:00Z", () => {
+  const epicToken = "token:athena_s15_quest_completed_epic";
+  const rewards = inBuild(v1500, () => {
+    const bundles = athenaChallengeBundles();
+    const quests = Object.keys(bundles).filter((id) => id.startsWith("questbundle_s15_alternatestyles_")).flatMap((id) => bundles[id].quests.map(({ quest }) => quest));
+    // Each of the page's quests counts the token or the season level.
+    const epic = [...new Set(quests)].filter((id) => heldItemsOf(getAthenaQuest(id).objectives[0]).includes(epicToken));
+    assert.deepEqual([...new Set(quests)].filter((id) => !epic.includes(id)).map((id) => getAthenaQuest(id).objectives[0].itemEvent), Array(6).fill("HasLeveledUpAthenaSeason"));
+    return epic;
+  });
+  assert.equal(rewards.length, 12);
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-epic-"));
+  try {
+    inBuild(v1500, () => {
+      const session = openSession(createProfileStore(dataDir), "epic");
+      setUpAthena(session);
+      buyBattlePass(session, seasonRewardFunctions());
+      athenaQuestLogin(session);
+      const { profile } = session.profile("athena");
+      const progress = (id) => held(profile, `Quest:${id}`)?.attributes[`completion_${getAthenaQuest(id).objectives[0].name}`] ?? 0;
+      const [first, second] = [1, 2].map((stage) => `quest_s15_milestone_complete_equest_q0${stage}`);
+      const uncommon = () => progress("quest_s15_milestone_complete_ucquest_q01");
+      const tokens = () => held(profile, epicToken)?.quantity ?? 0;
+      const finish = () => {
+        const [, item] = Object.entries(profile.items).find(([, { templateId, attributes }]) => /^quest:quest_s15_w1_vr_/i.test(templateId) && attributes.quest_state === "Active");
+        const id = item.templateId.split(":")[1];
+        advanceAthenaObjectives(session, getAthenaQuest(id).objectives.map(({ name, count }) => ({ statName: name, count })));
+        assert.equal(item.attributes.quest_state, "Claimed", id);
+      };
+      const together = (count) => {
+        assert.equal(tokens(), count);
+        for (const id of rewards) assert.equal(progress(id), Math.min(count, getAthenaQuest(id).objectives[0].count), id);
+      };
+      together(0);
+      for (let done = 1; done <= 4; done++) {
+        finish();
+        assert.equal(progress(first), done);
+        together(done);
+      }
+      const before = uncommon();
+      finish();
+      assert.deepEqual([progress(first), progress(second)], [5, 5]);
+      together(5);
+      assert.equal(stateOf(profile, rewards[0]), "Claimed", "the banner's prerequisite");
+      assert.equal(uncommon(), before, "a style's quest is no Uncommon one");
+
+      // As a profile from before: no token held, the page at 0, the Milestone at 5.
+      const [tokenId] = Object.entries(profile.items).find(([, { templateId }]) => templateId.toLowerCase() === epicToken);
+      delete profile.items[tokenId];
+      for (const id of rewards) {
+        const { attributes } = held(profile, `Quest:${id}`);
+        attributes.quest_state = "Active";
+        attributes[`completion_${getAthenaQuest(id).objectives[0].name}`] = 0;
+      }
+      for (let login = 0; login < 2; login++) {
+        athenaQuestLogin(session);
+        together(5);
+        assert.equal(progress(second), 5);
+      }
+      finish();
+      assert.equal(progress(second), 6);
+      together(6);
+    });
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+}));
 
 test("the characters met are a collection beside the fish", () => withPlayer("Characters1500", async ({ asServer, profileOf }) => {
   const meet = (contextTags, properties, extra = {}) => asServer("BulkUpdateCollections", "collections", { items: [{ category: "CollectableCharacter:Tandem", variant: "AISpawnerData.Type.Tandem.Guide",

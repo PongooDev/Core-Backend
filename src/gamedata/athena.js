@@ -43,6 +43,9 @@ const data = perBuild((read) => {
     creativePlaytime: Object.keys(quests).filter((id) => /^quest_br_creative_playtimetracker_[0-9]+$/.test(id)),
     // The items an objective counts as held (ItemEvent HasItem, and from 7.00 HasAccumulatedItem), lowercase.
     heldCountedItems: new Set(Object.values(quests).flatMap((quest) => quest?.objectives ?? []).flatMap((objective) => heldItemsIn(objectiveStats, objective))),
+    // The quests of the style schedules (ChallengeCategory.Style): the Battle Pass's styles, the Mandalorian's armor, an outfit's own.
+    styleQuests: new Set(Object.values(challengeSchedules).filter(({ category }) => category === "ChallengeCategory.Style").flatMap(({ bundles }) => bundles ?? [])
+      .flatMap(({ bundle }) => challengeBundles[bundle]?.quests ?? []).map(({ quest }) => quest)),
     // Every item an objective names, whatever its event (Acquire too): 12.00's Quest_AB_Skulldude_Grant counts 18 Acquire of
     // Token:AthenaBattlePass_SkulldudeBundle_Token, which the weekly mission bundles' completion steps give.
     objectiveItems: new Set(Object.values(quests).flatMap((quest) => quest.objectives ?? []).filter((objective) => objective.item)
@@ -122,6 +125,7 @@ export const athenaBattlePassDailyIds = () => data().battlePassDailies;
 export const athenaCreativePlaytimeIds = () => data().creativePlaytime;
 
 export const isHeldCountedItem = (templateId) => data().heldCountedItems.has(String(templateId).toLowerCase());
+export const isStyleQuest = (questId) => data().styleQuests.has(String(questId).toLowerCase());
 export const isObjectiveItem = (templateId) => data().objectiveItems.has(String(templateId).toLowerCase());
 export const isRewardGraphKey = (templateId) => data().rewardGraphKeys.has(String(templateId).toLowerCase());
 

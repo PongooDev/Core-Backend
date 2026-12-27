@@ -38,7 +38,7 @@ import { grantMakeGoodCosmetics } from "../events/makegood2018.js";
 import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaCreativePlaytimeIds, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
-  getAthenaQuest, heldItemsOf, isHeldCountedItem, isSeasonDaily, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
+  getAthenaQuest, heldItemsOf, isHeldCountedItem, isSeasonDaily, isStyleQuest, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
 import { getQuest, objectivesNeeded } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
@@ -1564,7 +1564,7 @@ export function claimAthenaQuest(session, itemId) {
   // hidden. Season 4's to 7's cumulative loading screens were shown rewards. The claim gave only a hidden banner, so these
   // completed and the locker never had them.
   giveHiddenTokens(session, quest);
-  giveRarityToken(session, quest);
+  giveRarityToken(session, quest, questIdOf(item));
   for (const { templateId } of quest.hiddenRewards ?? []) {
     if (typeOf(templateId) === "token") continue;
     if (isHiddenCosmetic(templateId)) { if (!ownsCosmetic(session, templateId)) grantCosmetic(session, templateId); }
@@ -1593,12 +1593,19 @@ function giveHiddenTokens(session, quest) {
 // Season 15's Milestones "Complete Common/Uncommon/Rare/Epic/Legendary Quests" (Quest_S15_Milestone_Complete_CQuest to _LQuest) count
 // Token:Athena_S15_Quest_Completed_<rarity>, which no quest gives as a reward: Epic's servers gave it by the finished quest's rarity
 // (UFortQuestItemDefinition's new bAthenaGrantRarityToken, set on no asset, so its default holds). 🟡 Which quests counted is Core's reading: the
-// weekly and Legendary quests, the day's, a match's and the Milestones; not the Feats or the Battle Pass's own.
+// weekly and Legendary quests, the day's, a match's and the Milestones; not the Feats or the Battle Pass's own (its styles', which name no rarity; the Mandalorian's armor quests are Epic and count).
+// The Battle Pass tab's Epic Quest Rewards (Quest_S15_Style_AlternateStyles_00 to _11, 5 to 80 "Complete Epic Quests", CoreV2 #1245) count the Epic token
+// held instead (HasAccumulatedItem), so it goes to athena.
 const rarityQuestTypes = ["AthenaChallengeBundleQuest", "AthenaDailyQuest", "AthenaTransientQuest"];
-function giveRarityToken(session, quest) {
-  if (athenaSeason()?.seasonNumber !== 15 || quest.feat || quest.hidden || !rarityQuestTypes.includes(quest.type)) return;
-  const rarity = !quest.rarity || quest.rarity === "Ordinary" ? "Uncommon" : quest.rarity;
-  const token = `Token:Athena_S15_Quest_Completed_${rarity}`;
+const rarityTokenSeason = 15;
+function rarityTokenOf(quest, questId) {
+  if (athenaSeason()?.seasonNumber !== rarityTokenSeason || quest.feat || quest.hidden || !rarityQuestTypes.includes(quest.type)) return null;
+  if (!quest.rarity && isStyleQuest(questId)) return null;
+  return `Token:Athena_S15_Quest_Completed_${!quest.rarity || quest.rarity === "Ordinary" ? "Uncommon" : quest.rarity}`;
+}
+function giveRarityToken(session, quest, questId) {
+  const token = rarityTokenOf(quest, questId);
+  if (!token) return;
   const moved = [];
   for (const { itemId, quest: counting } of activeQuests(session.profile("athena"))) {
     for (const objective of counting.objectives) {
@@ -1609,6 +1616,34 @@ function giveRarityToken(session, quest) {
     }
   }
   for (const itemId of moved) completeIfDone(session, itemId);
+  if (isHeldCountedItem(token)) acquireAthenaToken(session, token, 1);
+}
+
+// The Epic tokens of quests done before athena held them, topped up at the quest login: as many as the season's Milestone counted, which saw a
+// match's quests too, or the Claimed quests of that rarity the profile holds, whichever is more.
+function settleRarityTokens(session) {
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  if (athenaSeason()?.seasonNumber !== rarityTokenSeason || profileSeason(profile) !== rarityTokenSeason) return;
+  const claimed = new Map();
+  const counted = new Map();
+  for (const item of Object.values(profile.items)) {
+    const quest = typeOf(item.templateId) === "quest" && athenaQuestOf(item);
+    if (!quest || itemSeason(profile, item) !== rarityTokenSeason) continue;
+    const isDone = ["Completed", "Claimed"].includes(item.attributes?.quest_state);
+    const token = isDone && rarityTokenOf(quest, questIdOf(item));
+    if (token && isHeldCountedItem(token)) claimed.set(token, (claimed.get(token) ?? 0) + 1);
+    for (const { name, stat, count } of quest.objectives) {
+      const row = athenaObjectiveStat(stat ?? "");
+      if (row?.type !== "NumGameplayEvents" || !row.templateId || !isHeldCountedItem(row.templateId)) continue;
+      counted.set(row.templateId, Math.max(counted.get(row.templateId) ?? 0, isDone ? count : item.attributes?.[`completion_${name}`] ?? 0));
+    }
+  }
+  const held = heldQuantities(profile);
+  for (const token of new Set([...claimed.keys(), ...counted.keys()])) {
+    const missing = Math.max(claimed.get(token) ?? 0, counted.get(token) ?? 0) - (held.get(token.toLowerCase()) ?? 0);
+    if (missing > 0) acquireAthenaToken(session, token, missing);
+  }
 }
 
 // A banner a challenge gives hidden (the quests' rewards table, Hidden): the secret banners of the loading screens.
@@ -2171,7 +2206,7 @@ export function countTransientQuests(session, granted) {
     if (quest.objectives.filter(({ name, count }) => counts.get(name) >= count).length < objectivesNeeded(quest)) continue;
     log("Battle Royale", `${session.accountId} completed ${questId} in a match`);
     giveHiddenTokens(session, quest);
-    giveRarityToken(session, quest);
+    giveRarityToken(session, quest, questId);
     settleHeldObjectives(session);
   }
 }
@@ -2646,6 +2681,7 @@ export function athenaQuestLogin(session) {
   settleBrokenChallenges(session);
   settleLevelObjectives(session);
   settleHiddenTokens(session);
+  settleRarityTokens(session);
   settleSeasonGrantTokens(session);
   settleHeldObjectives(session);
   settleAthenaEventQuests(session);
