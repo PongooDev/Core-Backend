@@ -1,7 +1,9 @@
-import test from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import { inBuild } from "../src/builds/context.js";
+import { viewProfile } from "../src/profiles/common.js";
 import { subscriptionFor } from "../src/services/content/crew.js";
+import { activeSubscriptions, startCrewMembership, subscriptionsStat } from "../src/store/crew.js";
 import { configureCrewMonth, crewMonthValue, crewOfferId, crewSetNow, crewSets } from "../src/store/crewsets.js";
 import { crewPackOf, findCatalogRealMoneyOffer, offerBlocked, offerRequirements, starterKitsOffers } from "../src/store/currency.js";
 import { configureItemShop } from "../src/store/itemshop.js";
@@ -76,4 +78,23 @@ test("the admin panel sets the Crew month", async () => {
   } finally {
     backend.close();
   }
+});
+
+test("the date the Crew screen reads is the membership's end, for a record from before it was kept too", () => {
+  const subscriptionEndDate = "2027-01-27T08:10:00.000Z";
+  const old = { uniqueSubscriptionId: "a", subscriptionEndDate };
+  const profile = { version: "x", wipeNumber: 1, stats: { attributes: { [subscriptionsStat]: [old] } }, items: {} };
+  const at = new Date("2027-01-01T00:00:00Z");
+  assert.equal(activeSubscriptions([old], at)[0].nextRenewalRewardDate, subscriptionEndDate);
+  mock.timers.enable({ apis: ["Date"], now: at });
+  try {
+    const [shown] = inBuild(v1500, () => viewProfile(profile, "common_core")).stats.attributes[subscriptionsStat];
+    assert.equal(shown.nextRenewalRewardDate, subscriptionEndDate);
+  } finally {
+    mock.timers.reset();
+  }
+  const kept = {};
+  startCrewMembership({ profile: () => ({ setStat: (name, value) => { kept[name] = value; } }) }, new Date("2026-12-27T08:10:00Z"));
+  const [membership] = kept[subscriptionsStat];
+  assert.deepEqual([membership.subscriptionEndDate, membership.nextRenewalRewardDate], [subscriptionEndDate, subscriptionEndDate]);
 });

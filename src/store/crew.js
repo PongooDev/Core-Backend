@@ -10,8 +10,11 @@ export const crewBuild = 14835335;
 export const subscriptionsStat = "subscriptions";
 export const hasCrew = (build = currentBuild()) => Number(build) >= crewBuild;
 
+// The date the Crew screen shows, for a membership that ends too, is nextRenewalRewardDate (UFortSubscriptionScreenBase::GetSubscriptionNextBillingDateAsText
+// 0x5E95480 reads the struct's +0x8), not subscriptionEndDate: without it "1 January 1". A record from before it was kept gets its end's here.
 export const activeSubscriptions = (subscriptions, now = new Date()) => (Array.isArray(subscriptions) ? subscriptions : [])
-  .filter(({ subscriptionEndDate }) => Date.parse(subscriptionEndDate) > now.getTime());
+  .filter(({ subscriptionEndDate }) => Date.parse(subscriptionEndDate) > now.getTime())
+  .map((subscription) => ({ nextRenewalRewardDate: subscription.subscriptionEndDate, ...subscription }));
 export const isCrewMember = (profile0, now = new Date()) => activeSubscriptions(profile0?.stats?.attributes?.[subscriptionsStat], now).length > 0;
 
 // A month from now, on the same day (31 January's ends on the last of February).
@@ -23,12 +26,14 @@ function monthAfter(date) {
 }
 
 export function startCrewMembership(session, now = new Date()) {
+  const end = monthAfter(now).toISOString();
   session.profile("profile0").setStat(subscriptionsStat, [{
     uniqueSubscriptionId: crypto.randomUUID().replaceAll("-", ""),
     appStore: "EpicPurchasingService",
     willAutoRenew: false,
     isRetryingRenewal: false,
-    subscriptionEndDate: monthAfter(now).toISOString(),
+    subscriptionEndDate: end,
+    nextRenewalRewardDate: end,
     lastStatusRefresh: now.toISOString()
   }]);
 }

@@ -1,4 +1,4 @@
-import { hasCrew, isCrewMember, subscriptionsStat } from "../../../store/crew.js";
+import { activeSubscriptions, hasCrew, isCrewMember, subscriptionsStat } from "../../../store/crew.js";
 import { McpError } from "../../../errors.js";
 
 const requireCrew = (name) => {
@@ -13,7 +13,7 @@ export function claimSubscriptionRewards({ session }) {
   const tracker = session.profile("profile0");
   if (!isCrewMember(tracker.profile)) return;
   const lastStatusRefresh = new Date().toISOString();
-  tracker.setStat(subscriptionsStat, tracker.profile.stats.attributes[subscriptionsStat].map((subscription) => ({ ...subscription, lastStatusRefresh })));
+  tracker.setStat(subscriptionsStat, activeSubscriptions(tracker.profile.stats.attributes[subscriptionsStat]).map((subscription) => ({ ...subscription, lastStatusRefresh })));
 }
 
 // CancelOrResumeSubscription {uniqueSubscriptionId, willAutoRenew} (the Crew screen's Rejoin): Core's membership can't renew.
