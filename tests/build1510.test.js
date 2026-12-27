@@ -102,11 +102,11 @@ test("Snowdown Shuffle is offered, and its modes' tickets are taken without the 
   assert.equal(ltmOn("snowdownShuffleDuos", v1500, settings), false);
   const listed = new Map(ltmFrontEndPlaylists(v1510, settings).map(({ name, enabled }) => [name, enabled]));
   assert.equal(listed.get("Playlist_WinterArena_Duos"), true);
-  for (const name of ["Goose_Duos_16_SP", "Nickel_Evergreen_Duos_SP", "Argon_Duos_SP", "Nitrogen12_Duos_SP", "Score_Duos_SP", "Toss_Duos_SP"]) {
+  for (const name of ["Goose_Duos_16_SP", "Nickel_Evergreen_Duos_SP", "Argon_Duos_SP", "Nitrogen12_Duos_SP", "Score_Duos_SP", "Toss_Duos_SP", "PhosphorusWipeout_Duos_SP"]) {
     assert.equal(listed.has(`Playlist_${name}`), false, name);
     assert.equal(shuffleTakes(`playlist_${name.toLowerCase()}`, v1510, settings), true, name);
   }
-  for (const name of ["PhosphorusWipeout_Duos_SP", "Goose_Duos_12_SP", "Goose_Duos_24_SP"]) {
+  for (const name of ["Goose_Duos_12_SP", "Goose_Duos_24_SP"]) {
     assert.equal(listed.get(`Playlist_${name}`), false, name);
     assert.equal(shuffleTakes(`Playlist_${name}`, v1510, settings), false, name);
   }
@@ -116,7 +116,8 @@ test("Snowdown Shuffle is offered, and its modes' tickets are taken without the 
   const solo = new Map(ltmFrontEndPlaylists(v1510, off).map(({ name, enabled }) => [name, enabled]));
   assert.equal(solo.has("Playlist_Argon_Solo"), false);
   assert.equal(solo.get("Playlist_Argon_Duos_SP"), false);
-  assert.equal(solo.get("Playlist_PhosphorusWipeout_Solo"), false);
+  assert.equal(solo.has("Playlist_PhosphorusWipeout_Solo"), false);
+  assert.equal(shuffleTakes("Playlist_PhosphorusWipeout_Solo", v1510, off), true);
   for (const pick of [0, 0.5, 0.999]) assert.match(shuffleMatchBucket("15014719:0:NAE:playlist_winterarena_duos", pick), /_sp$/);
   assert.equal(shuffleMatchBucket("15014719:0:NAE:playlist_defaultsolo"), "15014719:0:NAE:playlist_defaultsolo");
   for (const ltm of ltms.filter(({ id }) => id.startsWith("snowdownShuffle") || id.startsWith("creativeSpyWithin"))) assert.ok(epicPlaylistImageOf(ltm.playlistName, v1510), ltm.id);

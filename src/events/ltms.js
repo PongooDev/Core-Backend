@@ -955,14 +955,13 @@ const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21
 // - shuffledBy: the shuffle a playlist belongs to. While it is on the playlist's tickets are taken, and the lobby's list leaves a playlist that is off by
 //   itself out instead of disabling it (ltmFrontEndPlaylists);
 // - shuffleOnly: the _SP copies, which have no switch of their own;
-// - heldBack: disabled in the list, so no client picks it: Shockwave, whose rounds and pods the game server doesn't play yet, and Air Royale's _12_SP and
-//   _24_SP, which stand beside the _16_SP Epic's page has a tile for.
+// - heldBack: disabled in the list, so no client picks it: Air Royale's _12_SP and _24_SP, which stand beside the _16_SP Epic's page has a tile for.
 // Epic's page (the Wayback Machine's capture of 7 November 2021) has the Duos' tile alone: it is on by default, the other two are a host's.
 const snowdownWindow = [{ builds: [build1510First, build1510], start: Date.parse("2020-12-18T14:00:00Z"), end: Date.parse("2021-01-05T14:00:00Z") }];
 const snowdownMode = (id, name, playlistId, suffix, maxTeamCount, maxTeamSize, description, more = {}) => ({ id, name, playlistId, playlistName: `Playlist_${suffix}`,
   resultsByName: true, eventFlag: null, builds: [build1510First, build1510], seasons: [15], playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize },
   teams: `${maxTeamCount} Teams × ${maxTeamSize}`, description: `${description} (Playlist_${suffix}, 15.10's).`, ...more });
-const shuffleText = "One of seven modes at random: Air Royale, Catch!, Pickaxe Frenzy, Rally Royale, Score Royale, Shockwave (not yet) and Tilted Taxis";
+const shuffleText = "One of seven modes at random: Air Royale, Catch!, Pickaxe Frenzy, Rally Royale, Score Royale, Shockwave and Tilted Taxis";
 const airRoyaleText = "In X-4 Stormwings with three lives: touch the ground and you're out";
 const pickaxeFrenzyText = "Pickaxes and mobility only";
 const rallyRoyaleText = "Collect Golden Tickets from Supply Drops and drive to the finish line, respawning";
@@ -983,11 +982,11 @@ const snowdownModes = [
   snowdownMode("shufflePickaxeFrenzyDuos", "Pickaxe Frenzy (Snowdown Shuffle, Duos)", 10189, "Nickel_Evergreen_Duos_SP", 100, 2, pickaxeFrenzyText, duosOnly),
   snowdownMode("shuffleRallyRoyaleDuos", "Rally Royale (Snowdown Shuffle, Duos)", 10111, "Argon_Duos_SP", 8, 2, rallyRoyaleText, { ...duosOnly, playlistTag: "Athena.Playlist.Argon" }),
   snowdownMode("shuffleScoreRoyaleDuos", "Score Royale (Snowdown Shuffle, Duos)", 1012, "Score_Duos_SP", 100, 2, "The first team to the target score wins", duosOnly),
-  snowdownMode("shuffleShockwaveDuos", "Shockwave (Snowdown Shuffle, Duos)", 10127, "PhosphorusWipeout_Duos_SP", 5, 2, shockwaveText, { ...duosOnly, ...heldBack }),
+  snowdownMode("shuffleShockwaveDuos", "Shockwave (Snowdown Shuffle, Duos)", 10127, "PhosphorusWipeout_Duos_SP", 5, 2, shockwaveText, duosOnly),
   snowdownMode("shuffleTiltedTaxisDuos", "Tilted Taxis (Snowdown Shuffle, Duos)", 10416, "Nitrogen12_Duos_SP", 6, 2, tiltedTaxisText, duosOnly),
-  snowdownMode("shuffleShockwaveSolo", "Shockwave (Snowdown Shuffle, Solo)", 10026, "PhosphorusWipeout_Solo", 5, 1, shockwaveText, { ...inSolo, ...heldBack }),
-  snowdownMode("shuffleShockwaveSquads", "Shockwave (Snowdown Shuffle, Squads)", 10028, "PhosphorusWipeout_Squads", 5, 4, shockwaveText, { ...inSquads, ...heldBack }),
   // The same modes by themselves, off by default.
+  snowdownMode("shockwaveSolo", "Shockwave (Solo)", 10026, "PhosphorusWipeout_Solo", 5, 1, shockwaveText, inSolo),
+  snowdownMode("shockwaveSquads", "Shockwave (Squads)", 10028, "PhosphorusWipeout_Squads", 5, 4, shockwaveText, inSquads),
   snowdownMode("airRoyaleSolo16", "Air Royale (Solo, 16 players)", 307, "Goose_Solo_16", 9, 1, airRoyaleText, inSolo),
   snowdownMode("airRoyaleDuos16", "Air Royale (Duos, 16 players)", 305, "Goose_Duos_16", 8, 2, airRoyaleText),
   snowdownMode("airRoyaleSquads16", "Air Royale (Squads, 16 players)", 306, "Goose_Squads_16", 4, 4, airRoyaleText, inSquads),

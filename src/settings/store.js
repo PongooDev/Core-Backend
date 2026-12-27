@@ -160,7 +160,7 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "scoreRoyaleSoloSeason14", "scoreRoyaleDuosSeason14", "scoreRoyaleSquadsSeason14",
   // 15.10's (CL-15014719) Snowdown Shuffle and its modes, and The Spy Within.
   "snowdownShuffleDuos", "snowdownShuffleSolo", "snowdownShuffleSquads",
-  "airRoyaleSolo16", "airRoyaleDuos16", "airRoyaleSquads16", "pickaxeFrenzySolo", "pickaxeFrenzyDuos", "pickaxeFrenzySquads",
+  "shockwaveSolo", "shockwaveSquads", "airRoyaleSolo16", "airRoyaleDuos16", "airRoyaleSquads16", "pickaxeFrenzySolo", "pickaxeFrenzyDuos", "pickaxeFrenzySquads",
   "rallyRoyaleSoloSeason15", "rallyRoyaleDuosSeason15", "rallyRoyaleSquadsSeason15", "tiltedTaxisSolo12", "tiltedTaxisSquads12",
   "creativeSpyWithinGold", "creativeSpyWithinShopper", "creativeSpyWithinGilded", "creativeSpyWithinSanta", "creativeSpyWithinSteam",
   "creativeSpyWithinCrystal", "creativeSpyWithinMidas",
