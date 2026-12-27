@@ -11118,11 +11118,17 @@
     ],
     [
      "AthenaCharacter:cid_214_athena_commando_f_footballreferee",
-     800
+     800,
+     {
+      "tile": 5
+     }
     ],
     [
      "AthenaCharacter:cid_215_athena_commando_m_footballreferee",
-     800
+     800,
+     {
+      "tile": 5
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_096_footballreferee",
@@ -11297,11 +11303,17 @@
     ],
     [
      "AthenaCharacter:cid_214_athena_commando_f_footballreferee",
-     800
+     800,
+     {
+      "tile": 4
+     }
     ],
     [
      "AthenaCharacter:cid_215_athena_commando_m_footballreferee",
-     800
+     800,
+     {
+      "tile": 4
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_094_football",
@@ -11512,11 +11524,17 @@
     ],
     [
      "AthenaCharacter:cid_214_athena_commando_f_footballreferee",
-     800
+     800,
+     {
+      "tile": 5
+     }
     ],
     [
      "AthenaCharacter:cid_215_athena_commando_m_footballreferee",
-     800
+     800,
+     {
+      "tile": 5
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_094_football",
@@ -11764,11 +11782,17 @@
     ],
     [
      "AthenaCharacter:cid_214_athena_commando_f_footballreferee",
-     800
+     800,
+     {
+      "tile": 4
+     }
     ],
     [
      "AthenaCharacter:cid_215_athena_commando_m_footballreferee",
-     800
+     800,
+     {
+      "tile": 4
+     }
     ],
     [
      "AthenaPickaxe:pickaxe_id_094_football",

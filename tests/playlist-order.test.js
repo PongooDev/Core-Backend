@@ -173,6 +173,6 @@ test("ordering drops and repeats nothing, and the panel's list has the same orde
   assert.equal(ordered.length, ltms.length);
   assert.equal(new Set(ordered).size, ltms.length);
   const panel = ltmSchedule({}).list.map(({ id }) => id);
-  assert.deepEqual(panel, orderPlaylists(ltms.filter((ltm) => !ltm.tournament && !ltm.alwaysOn)).map(({ id }) => id));
+  assert.deepEqual(panel, orderPlaylists(ltms.filter((ltm) => !ltm.tournament && !ltm.alwaysOn && !ltm.shuffleOnly)).map(({ id }) => id));
   assert.equal(panel[0], "playground");
 });

@@ -54,7 +54,7 @@ const byText = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 // stem, or when one is another's variant ("Team Rumble: Siphon" goes with Siphon, as "Team Rumble: Lava" with Floor is
 // Lava). Spy Games' Operations are one family by their first word alone: Operation: Knockout
 // (Playlist_Cobalt_Squads_P_Respawn) goes with Dropzone, Infiltration and Payload, not with 13.40's Knockout or Marvel
-// Knockout (Playlist_Cobalt_HT_*). In a family each mode's own sizes are together, Solo to the biggest, the mode most of
+// Knockout (Playlist_Cobalt_HT_*), and Knockout: Shuffle isn't one of 15.10's Snowdown Shuffle. In a family each mode's own sizes are together, Solo to the biggest, the mode most of
 // the family is first.
 export function orderPlaylists(modes) {
   const entries = modes.map((mode, index) => ({ mode, index, ...titleOf(mode.name), stem: stemOf(mode.playlistName), size: sizeRankOf(mode) }));
@@ -75,7 +75,7 @@ export function orderPlaylists(modes) {
   const heads = [...new Set(others.map(({ head }) => head))].sort(byText);
   const isOperation = ({ head }) => head === "operation";
   for (const entry of others) {
-    const own = entry.sub && !isOperation(entry) && (heads.find((head) => head === entry.sub) ?? heads.find((head) => head.endsWith(` ${entry.sub}`)));
+    const own = entry.sub && entry.sub !== "shuffle" && !isOperation(entry) && (heads.find((head) => head === entry.sub) ?? heads.find((head) => head.endsWith(` ${entry.sub}`)));
     entry.key = `title ${own || entry.head}`;
     entry.title = tidy(`${entry.head} ${entry.sub}`);
   }
