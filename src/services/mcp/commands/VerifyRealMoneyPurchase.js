@@ -1,6 +1,8 @@
 import { seasonRewardFunctions } from "../../../profiles/athena.js";
 import { settleStyleSchedules } from "../../../profiles/challenges.js";
-import { giveGiftBox, rmtOfferGiftBox, showsRmtOfferGiftBox } from "../../../profiles/giftboxes.js";
+import { crewGiftBox, giveGiftBox, rmtOfferGiftBox, showsRmtOfferGiftBox } from "../../../profiles/giftboxes.js";
+import { hasCrew } from "../../../store/crew.js";
+import { findRealMoneyOffer } from "../../../store/currency.js";
 
 // The client's check of a real-money purchase's receipt (FMcpCatalogHelper, 3.1 0x7D0670: {appStore, appStoreId,
 // receiptId, receiptInfo} for each receipt its purchase interface holds), after the purchase flow completed. The Store
@@ -16,6 +18,7 @@ import { giveGiftBox, rmtOfferGiftBox, showsRmtOfferGiftBox } from "../../../pro
 // P-1000's, Inferno's, the Fallen Love Ranger's), while Core gave it only at the athena quest login, so the challenges showed after a
 // restart. Settled here, on the requesting build's data, athena changes, and this command's response brings athena along whole to a
 // Battle Royale client that has it (services/mcp/profile.js mtxCatchUp), as the pack's cosmetics are brought (#294).
+// Fortnite Crew's items come in Crew's own box (CoreV2 #1245), from the build that has it.
 export function verifyRealMoneyPurchase({ req, session, context }) {
   const receiptId = String(req.body?.receiptId ?? "");
   const found = receiptId && context.receipts?.find(session.accountId, receiptId);
@@ -26,6 +29,8 @@ export function verifyRealMoneyPurchase({ req, session, context }) {
   if ((current.receipts ?? []).includes(receipt)) return;
   tracker.setStat("in_app_purchases", { ...current, receipts: [...(current.receipts ?? []), receipt] });
   const loot = (found.granted ?? []).filter(({ itemId, profileId }) => itemId && profileId);
-  if (loot.length && showsRmtOfferGiftBox()) giveGiftBox(session, rmtOfferGiftBox, loot, { userMessage: "" });
+  const isCrew = Boolean(findRealMoneyOffer(String(found.appStoreId ?? "").split(".")[0])?.subscription);
+  if (loot.length && isCrew && hasCrew()) giveGiftBox(session, crewGiftBox, loot);
+  else if (loot.length && showsRmtOfferGiftBox()) giveGiftBox(session, rmtOfferGiftBox, loot, { userMessage: "" });
   if (loot.some(({ profileId }) => profileId === "athena")) settleStyleSchedules(session, seasonRewardFunctions());
 }

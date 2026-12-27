@@ -1,3 +1,4 @@
+import { activeSubscriptions, hasCrew, subscriptionsStat } from "../store/crew.js";
 import { currentBuild } from "../builds/context.js";
 import { introGamePlayedStat, keepsIntroGamePlayed } from "../events/apollointro.js";
 import { giftBoxUnlockAttribute, unlockedGiftBoxOf } from "./giftboxes.js";
@@ -82,7 +83,7 @@ export function itemView(templateId) {
 // 0x7ff6f9ed9e90 reads it.
 const coreStats = new Set(["current_mtx_platform", "in_app_purchases", "daily_purchases", "weekly_purchases", "monthly_purchases",
   "mtx_purchase_history", "mtx_affiliate", "mtx_affiliate_set_time", "gift_history", "allowed_to_receive_gifts", "allowed_to_send_gifts",
-  "import_friends_claimed", "mfa_enabled", "ban_status", "undo_timeout", "undo_cooldowns", introGamePlayedStat]);
+  "import_friends_claimed", "mfa_enabled", "ban_status", subscriptionsStat, "undo_timeout", "undo_cooldowns", introGamePlayedStat]);
 
 export const statView = (name) => (coreStats.has(name) ? "common_core" : "campaign");
 
@@ -112,6 +113,11 @@ export function viewProfile({ version, wipeNumber, stats, items }, viewId) {
   const attributes = Object.fromEntries(Object.entries(stats.attributes).filter(([name]) => statView(name) === viewId));
   // With the admin panel's Chapter 2 intro on every launch, no account has seen it (events/apollointro.js).
   if (!keepsIntroGamePlayed()) delete attributes[introGamePlayedStat];
+  // Fortnite Crew's membership (store/crew.js), for a build that has Crew, while it lasts.
+  if (attributes[subscriptionsStat]) {
+    if (hasCrew()) attributes[subscriptionsStat] = activeSubscriptions(attributes[subscriptionsStat]);
+    else delete attributes[subscriptionsStat];
+  }
   // 3.6's purchase history (store/refunds.js) reads mtx_purchase_history's refundCredits as the returns left: an account
   // that has bought nothing since has its three.
   if (viewId === "common_core" && !attributes.mtx_purchase_history && Number(currentBuild()) >= refundsBuild) {

@@ -55,7 +55,7 @@ const badKeys = new Set(["__proto__", "constructor", "prototype"]);
 
 // profile0's stats that are the backend's, not the player's progress: a moved profile leaves the receiving account's own.
 export const backendStats = ["mtx_purchase_history", "mtx_affiliate", "mtx_affiliate_set_time", "gift_history", "daily_purchases",
-  "weekly_purchases", "monthly_purchases", "undo_timeout", "undo_cooldowns", "ban_status", "import_friends_claimed"];
+  "weekly_purchases", "monthly_purchases", "undo_timeout", "undo_cooldowns", "ban_status", "import_friends_claimed", "subscriptions"];
 const isBackendStat = (name) => backendStats.includes(name);
 
 // Codes the backend keeps a list of (friendcodes/store.js), so an item of them is worth nothing on another.

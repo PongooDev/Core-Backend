@@ -1,0 +1,34 @@
+import crypto from "node:crypto";
+import { currentBuild } from "../builds/context.js";
+
+// Fortnite Crew's membership as 15.00 (CL-14835335), the first build with Crew, reads it (CoreV2 #1245): common_core's stat "subscriptions", a list
+// of FortActiveSubscription (0x29D7220). The client's state (0x29D7490) is Active for one that renews, Canceled for one that doesn't and is still
+// listed, Inactive for none: a month that ended is therefore left out of the view. Core takes no money and renews nothing, so a member is always Canceled:
+// the Crew screen says when the membership ends (SubscriptionManagementScreen's OnScreenStateSet). The reward dates and labels are the client's own
+// reckoning (0x29DC970). mustRefreshAuthBy is for a store that signs its receipts: without one it is never asked for.
+export const crewBuild = 14835335;
+export const subscriptionsStat = "subscriptions";
+export const hasCrew = (build = currentBuild()) => Number(build) >= crewBuild;
+
+export const activeSubscriptions = (subscriptions, now = new Date()) => (Array.isArray(subscriptions) ? subscriptions : [])
+  .filter(({ subscriptionEndDate }) => Date.parse(subscriptionEndDate) > now.getTime());
+export const isCrewMember = (profile0, now = new Date()) => activeSubscriptions(profile0?.stats?.attributes?.[subscriptionsStat], now).length > 0;
+
+// A month from now, on the same day (31 January's ends on the last of February).
+function monthAfter(date) {
+  const end = new Date(date);
+  end.setUTCMonth(end.getUTCMonth() + 1);
+  if (end.getUTCDate() !== date.getUTCDate()) end.setUTCDate(0);
+  return end;
+}
+
+export function startCrewMembership(session, now = new Date()) {
+  session.profile("profile0").setStat(subscriptionsStat, [{
+    uniqueSubscriptionId: crypto.randomUUID().replaceAll("-", ""),
+    appStore: "EpicPurchasingService",
+    willAutoRenew: false,
+    isRetryingRenewal: false,
+    subscriptionEndDate: monthAfter(now).toISOString(),
+    lastStatusRefresh: now.toISOString()
+  }]);
+}

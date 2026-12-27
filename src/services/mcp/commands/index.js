@@ -10,6 +10,7 @@ import { claimDifficultyIncreaseRewards } from "./ClaimDifficultyIncreaseRewards
 import { claimImportFriendsReward } from "./ClaimImportFriendsReward.js";
 import { claimLoginReward } from "./ClaimLoginReward.js";
 import { claimMfaEnabled } from "./ClaimMfaEnabled.js";
+import { cancelOrResumeSubscription, claimSubscriptionRewards } from "./Subscriptions.js";
 import { claimMissionAlertRewards } from "./ClaimMissionAlertRewards.js";
 import { claimQuestReward } from "./ClaimQuestReward.js";
 import { craftWorldItem } from "./CraftWorldItem.js";
@@ -170,6 +171,7 @@ export const clientCommands = {
   AssignWorkerToSquad: assignWorkerToSquad,
   AssignWorkerToSquadBatch: assignWorkerToSquadBatch,
   BulkEquipBattleRoyaleCustomization: bulkEquipBattleRoyaleCustomization,
+  CancelOrResumeSubscription: cancelOrResumeSubscription,
   ChallengeBundleLevelUp: challengeBundleLevelUp,
   ClaimCollectionBookPageRewards: claimCollectionBookPageRewards,
   ClaimCollectionBookRewards: claimCollectionBookRewards,
@@ -178,6 +180,7 @@ export const clientCommands = {
   ClaimImportFriendsReward: claimImportFriendsReward,
   ClaimLoginReward: claimLoginReward,
   ClaimMfaEnabled: claimMfaEnabled,
+  ClaimSubscriptionRewards: claimSubscriptionRewards,
   ClaimMissionAlertRewards: claimMissionAlertRewards,
   ClaimQuestReward: claimQuestReward,
   ClearHeroLoadout: clearHeroLoadoutCommand,

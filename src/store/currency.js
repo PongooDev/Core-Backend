@@ -9,6 +9,7 @@ import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesP
 import { grantItem } from "../profiles/items.js";
 import { battlePassPurchaseGiftBox, giveGiftBox } from "../profiles/giftboxes.js";
 import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
+import { isCrewMember, hasCrew, startCrewMembership, subscriptionsStat } from "./crew.js";
 import { seasonMoment } from "./itemshop.js";
 
 // The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs, which a player "buys" in a simulated
@@ -805,7 +806,9 @@ const lastLaughBundle = {
 // makes the item shop's tile open the Crew screen, whose text is the page's "subscription" section (services/content/crew.js). It sits in
 // BRStarterKits: the season's own storefront takes any other offer for the Battle Bundle (0x5D5EA70). Core takes no money and renews nothing, so
 // it gives December 2020's Crew Pack once per account: Galaxia, her back bling and pickaxe, 1,000 V-Bucks, and the season's Battle Pass, or 950
-// V-Bucks for a player who has it. 🟡 No active subscription is shown afterwards; the offer goes, as a bought pack's does.
+// V-Bucks for a player who has it. The purchase starts a month's membership that doesn't renew (store/crew.js). The catalog keeps the offer while it lasts: the
+// Battle Pass tab shows its Fortnite Crew button (UBattlePassScreen 0x5D630C0) only while the catalog has the offer, bought
+// or not (the lookup, 0xFE1DE0, keeps one whose DenyOnFulfillment is met). A second purchase is refused.
 const crewPack = {
   ...pack(1000, 0, 1199),
   offerId: "AE1A98314BFD6F057A4D5785916058DD",
@@ -874,12 +877,13 @@ const onSale = (offer, now) => {
     return started && (window.until === undefined || moment < window.until);
   });
 };
-export const isOffered = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
+const isListed = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
   && hasCosmetics(offer)
   && (!offer.foundersEdition || (Number(currentBuild()) >= foundersSaleBuild && Number(currentBuild()) < packSeriesBuild))
   && (!offer.packSeries || Number(currentBuild()) >= offer.packSeries.build)
   && !(offer.replacedBy && onSale(findRealMoneyOffer(offer.replacedBy), now))
-  && !offerBlocked(offer, profile0);
+  && (!offerBlocked(offer, profile0) || (Boolean(offer.subscription) && isCrewMember(profile0, now)));
+export const isOffered = (offer, profile0, now = new Date()) => isListed(offer, profile0, now) && !offerBlocked(offer, profile0);
 
 // Why the account can't buy the offer now, whatever the build (the purchase page has none), else null: a one-per-account
 // offer it bought, a Pack Series pack it was given, a founder's pack whose edition it no longer starts from.
@@ -905,7 +909,7 @@ export function currencyOffers(accountId, profile0, now = new Date()) {
 // the Pack Series' from 13.20 among them, as in the FoundersPack storefront (metalTeamLeaderPack).
 export function starterKitsOffers(accountId, profile0, now = new Date()) {
   if (!hasStandaloneStorefront() || !accountId) return [];
-  return realMoneyOffers.filter((offer) => (isStarterKitsOffer(offer) || offer.packSeries) && isOffered(offer, profile0, now))
+  return realMoneyOffers.filter((offer) => (isStarterKitsOffer(offer) || offer.packSeries) && isListed(offer, profile0, now))
     .map((offer) => catalogEntry(shownOffer(offer, now), accountId));
 }
 
@@ -1107,7 +1111,15 @@ function giveSubscriptionPass(session, offer) {
   if (owns || season !== offer.season) return grantItem(session, "Currency:MtxGiveaway", offer.subscription.battlePassRefund);
   const items = buyBattlePass(session, seasonRewardFunctions());
   giveGiftBox(session, battlePassPurchaseGiftBox(), items);
-  return items;
+  // Not in the Crew box's loot: its own box has them. 🟡 Whether Epic's Crew gave the pass in one isn't known from the client.
+  return [];
+}
+
+// A member who bought Crew before Core kept the membership: its month counts from now, as the purchase's day wasn't kept.
+export function settleCrewMembership(session) {
+  if (!hasCrew()) return;
+  const { profile } = session.profile("profile0");
+  if (profile.stats.attributes[subscriptionsStat] === undefined && purchaseCount(profile, crewPack.offerId) > 0) startCrewMembership(session);
 }
 
 function giveRealMoneyOffer(session, offer) {
@@ -1138,5 +1150,6 @@ function giveRealMoneyOffer(session, offer) {
     ignoredReceipts: current.ignoredReceipts ?? [],
     fulfillmentCounts
   });
+  if (offer.subscription) startCrewMembership(session);
   return granted;
 }

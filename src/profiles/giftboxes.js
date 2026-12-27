@@ -67,6 +67,9 @@ export const showsVictoryRoyaleGiftBox = () => Number(currentBuild()) >= firstVi
 const firstRmtOfferGiftBoxBuild = 10297577;
 export const rmtOfferGiftBox = "GiftBox:GB_RMTOffer";
 export const showsRmtOfferGiftBox = () => Number(currentBuild()) >= firstRmtOfferGiftBoxBuild;
+// Fortnite Crew's own box (CoreV2 #1245; 15.00's Items/GiftBoxes/GB_Subscription_Purchased: header "Fortnite Crew", "Membership has its perks!",
+// first shown over BP_SubscriptionWelcomeAnim), the build's only one for Crew. store/crew.js hasCrew gates it.
+export const crewGiftBox = "GiftBox:GB_Subscription_Purchased";
 
 // Epic's box for a one-time grant from Epic itself (Core-Backend #573, Season X's Pony Up for Ride the Pony's owners):
 // GiftBox:GB_MakeGood (Items/GiftBoxes; in 10.00's paks, CL-7704164's file list; 26.20's: RestrictToSubgame Athena,

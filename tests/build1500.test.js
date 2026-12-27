@@ -9,7 +9,9 @@ import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
-import { starterKitsOffers } from "../src/store/currency.js";
+import { activeSubscriptions, startCrewMembership } from "../src/store/crew.js";
+import { settleCrewMembership, starterKitsOffers } from "../src/store/currency.js";
+import { battlePassGiftOffers } from "../src/store/gifting.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
 import { arenaSeasonOf } from "../src/tournaments/arena.js";
 import { atMoment, dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
@@ -179,9 +181,90 @@ test("Fortnite Crew is the offer the client's shop names, and gives December's C
     for (const id of ["AthenaCharacter:cid_935_athena_commando_f_eternity", "AthenaBackpack:bid_651_eternityfemale", "AthenaPickaxe:pickaxe_id_501_eternityfemale",
       "AthenaCharacter:cid_960_athena_commando_m_cosmos"]) assert.ok(held(athena, id), id);
     assert.equal(vbucksOf(await profileOf("common_core")), before + 1000);
-    assert.ok(!(await storefront(port, player, "BRStarterKits")).some(({ offerId }) => offerId === crewId));
+    // The Battle Pass tab's Fortnite Crew button asks for the offer alone, priced, so a member's catalog keeps it.
+    const kept = (await storefront(port, player, "BRStarterKits")).find(({ offerId }) => offerId === crewId);
+    assert.deepEqual(kept.requirements, [{ requirementType: "DenyOnFulfillment", requiredId: crewId, minQuantity: 1 }]);
+    const { body: again } = await call(port, "GET", `/catalog/api/shared/bulk/offers?id=${kept.appStoreId[1]}&returnItemDetails=false`, player.token);
+    assert.equal(again[kept.appStoreId[1]].price, 1199);
     assert.notEqual((await buy(port, player, crewId, "RealMoney")).status, 200, "once per account");
+    assert.equal((await call(port, "GET", `/purchase?offers=${encodeURIComponent(kept.appStoreId[1])}`)).status, 409);
   }));
+
+test("Fortnite Crew's purchase comes in Crew's own gift box and starts a month's membership that doesn't renew (CoreV2 #1245)", () =>
+  withPlayer("Member1500", async ({ port, player, profileOf, login }) => {
+    const command = (name, body, headers) => call(port, "POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/${name}?profileId=common_core&rvn=-1`,
+      player.token, body, headers);
+    const buyOnPage = async (offerId) => {
+      const appStoreId = (await storefront(port, player, "BRStarterKits")).find((offer) => offer.offerId === offerId).appStoreId[1];
+      const page = await call(port, "GET", `/purchase?offers=${encodeURIComponent(appStoreId)}`);
+      const [, purchaseId] = /name="purchaseId" value="([^"]+)"/.exec(page.body) ?? [];
+      const form = `purchaseId=${encodeURIComponent(purchaseId)}`;
+      const done = await send({ host: "127.0.0.1", port, method: "POST", path: "/purchase/complete", headers: {
+        "Content-Type": "application/x-www-form-urlencoded", "Content-Length": Buffer.byteLength(form), Origin: `http://127.0.0.1:${port}` } }, form);
+      assert.equal(done.status, 200, JSON.stringify(done.body).slice(0, 300));
+      const receiptId = done.body.receipt.TransactionId;
+      assert.equal((await command("VerifyRealMoneyPurchase", { appStore: "EpicPurchasingService", appStoreId, receiptId, receiptInfo: receiptId })).status, 200);
+    };
+    const lootOf = (box) => box.attributes.lootList.map(({ itemType }) => itemType.toLowerCase());
+    await login();
+    assert.equal((await profileOf("common_core")).stats.attributes.subscriptions, undefined);
+    await buyOnPage("AE1A98314BFD6F057A4D5785916058DD");
+    let core = await profileOf("common_core");
+    assert.equal(held(core, "GiftBox:GB_RMTOffer"), undefined);
+    const loot = lootOf(held(core, "GiftBox:GB_Subscription_Purchased"));
+    for (const id of ["athenacharacter:cid_935_athena_commando_f_eternity", "athenabackpack:bid_651_eternityfemale", "athenapickaxe:pickaxe_id_501_eternityfemale"]) {
+      assert.ok(loot.includes(id), id);
+    }
+    // The Battle Pass keeps its own box, and its items are in that one only.
+    const pass = lootOf(held(core, "GiftBox:GB_BattlePassPurchased"));
+    assert.ok(pass.includes("athenacharacter:cid_960_athena_commando_m_cosmos") && !loot.includes("athenacharacter:cid_960_athena_commando_m_cosmos"));
+
+    const [membership, ...others] = core.stats.attributes.subscriptions;
+    assert.equal(others.length, 0);
+    assert.deepEqual([membership.appStore, membership.willAutoRenew, membership.isRetryingRenewal], ["EpicPurchasingService", false, false]);
+    const days = (Date.parse(membership.subscriptionEndDate) - Date.now()) / 86_400_000;
+    assert.ok(days > 27 && days <= 31, String(days));
+    assert.equal((await command("ClaimSubscriptionRewards", {})).status, 200);
+    core = await profileOf("common_core");
+    assert.equal(core.stats.attributes.subscriptions[0].subscriptionEndDate, membership.subscriptionEndDate);
+    assert.ok(core.stats.attributes.subscriptions[0].lastStatusRefresh >= membership.lastStatusRefresh);
+    assert.equal((await command("CancelOrResumeSubscription", { uniqueSubscriptionId: membership.uniqueSubscriptionId, willAutoRenew: true })).status, 400);
+    const older = await command("QueryProfile", {}, { "User-Agent": agent(v1460, "14.60") });
+    assert.equal(older.body.profileChanges[0].profile.stats.attributes.subscriptions, undefined);
+
+    // Any other pack keeps its box.
+    await buyOnPage("core_bundle_br_lastlaugh");
+    assert.ok(held(await profileOf("common_core"), "GiftBox:GB_RMTOffer"));
+  }));
+
+test("Crew's membership ends after its month, and its offer goes with it (CoreV2 #1245)", () => {
+  const crewId = "AE1A98314BFD6F057A4D5785916058DD";
+  const attributes = { in_app_purchases: { fulfillmentCounts: { [crewId]: 1 } } };
+  const session = { profile: () => ({ profile: { stats: { attributes }, items: {} }, setStat: (name, value) => { attributes[name] = value; } }) };
+  const offered = (now) => starterKitsOffers("player", session.profile().profile, now).some(({ offerId }) => offerId === crewId);
+  inBuild(v1500, () => {
+    assert.equal(offered(new Date()), false);
+    // A member from before Core kept the membership.
+    settleCrewMembership(session);
+    const [{ subscriptionEndDate, uniqueSubscriptionId }] = attributes.subscriptions;
+    assert.equal(offered(new Date()), true);
+    settleCrewMembership(session);
+    assert.equal(attributes.subscriptions[0].uniqueSubscriptionId, uniqueSubscriptionId);
+    const after = new Date(Date.parse(subscriptionEndDate) + 1000);
+    assert.equal(offered(after), false);
+    assert.deepEqual(activeSubscriptions(attributes.subscriptions, after), []);
+  });
+  startCrewMembership(session, at("2021-01-31T12:00:00Z"));
+  assert.equal(attributes.subscriptions[0].subscriptionEndDate, "2021-02-28T12:00:00.000Z");
+});
+
+// CanGiftBattlePass (0x20CB240) asks for a SeasonGift offer with gifting on in the season's storefront and the token's offer in BPGifting.
+test("15.00's Battle Pass tab has its Gift button's offers while Battle Pass gifting is on (CoreV2 #1245)", () => inBuild(v1500, () => {
+  assert.deepEqual(battlePassGiftOffers(v1500, { giftingBattlePass: false }), []);
+  const offers = battlePassGiftOffers(v1500, { giftingBattlePass: true });
+  assert.deepEqual(offers.map(({ storefront: name }) => name), [athenaSeason().storefront, "BPGifting"]);
+  assert.equal(offers[0].metaInfo.SeasonGift, "true");
+}));
 
 // The bulk answer's handler (0x132B6A0) keeps an offer that parses (0x1339DE0), has an id and may be sold in the player's
 // country (0x131D000), which is the account's: without one it keeps none. The shop then lists the offers with a price.

@@ -23,6 +23,7 @@ import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
 import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
 import { settleVentures } from "../../../profiles/ventures.js";
 import { giveMissedBackBlings } from "../../../store/refunds.js";
+import { settleCrewMembership } from "../../../store/currency.js";
 import { giveMfaReward } from "./ClaimMfaEnabled.js";
 import { eventFlagsNotification } from "./RequestEventFlags.js";
 
@@ -58,6 +59,7 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     giveMissedBackBlings(session);
     giveCuddleHearts(session);
     giveMfaReward(session);
+    settleCrewMembership(session);
   } else {
     startEventRuns(session);
     removeEndedEventQuests(session);
