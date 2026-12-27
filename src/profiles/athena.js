@@ -1880,11 +1880,17 @@ function settleHeldItemObjectives(session) {
 // All of them move before any completes: a completed one settles the counts of the items held (settleHeldItemObjectives),
 // which a challenge not yet moved would then have the same token added to again. 13.00's punch cards count one token with
 // up to six tiers at once, so the 5th Legacy left the later tiers at 6.
+// 15.00's (CL-14835335) Quest_S15_Cosmos_Q07b, "Complete a Legendary Quest", names its tokens in its stat row instead (Acquire, any of
+// Token:athena_sr_s15_w01 to _w15, which the week's Legendary Quests give hidden).
+const countsItemEvent = ({ itemEvent, item, stat }, event, templateId) => {
+  if (item) return itemEvent === event && item.toLowerCase() === templateId.toLowerCase();
+  const row = stat && athenaObjectiveStat(stat);
+  return row?.type === event && (row.templateId ?? "").toLowerCase().split(",").some((id) => id.trim() === templateId.toLowerCase());
+};
 function itemObjectives(session, event, templateId, count) {
   const moved = [];
   for (const { itemId, quest } of activeQuests(session.profile("athena"))) {
-    for (const objective of quest.objectives.filter((candidate) => candidate.itemEvent === event && candidate.item
-      && candidate.item.toLowerCase() === templateId.toLowerCase())) {
+    for (const objective of quest.objectives.filter((candidate) => countsItemEvent(candidate, event, templateId))) {
       moveProgress(session, itemId, objective, count);
       moved.push(itemId);
     }
