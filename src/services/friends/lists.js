@@ -131,13 +131,14 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
   // QueryLastInteractions, LastInteractionsUrl /api/v1/`namespace/get, 12.21 0x...5E328C10; the account is the token's).
   // The reply is {interactions: [{fromAccountId, toAccountId, interactionType, happenedAt}]}, each with the player on one
   // side (HandleJSONResponse 0x...5E308CF0 drops one that isn't). The interactions Core records are the matches played
-  // together (friends/store.js recentPlayers). 🟡 Epic's interactionType names aren't in the client (it keeps the string):
-  // "GamePlayed".
+  // together (friends/store.js recentPlayers). happenedAt is a number, ms since 1970 (14.60 0xFB0110,
+  // 15.00 0x142FF30 read it as one; a date string there reads 0, and the friends list says "played together -662,543,104s ago", CoreV2 #1245).
+  // interactionType: the client's own names (15.00 0x1410540), GamePlayed for a match. 🟡 12.x's and 13.x's readers weren't checked.
   router.get("/api/v1/:namespace/get", requireAuth(tokens), (req, res) => {
     const owner = req.session.accountId;
     const played = owner ? friends.recentPlayers(owner).filter(({ accountId }) => !friends.isBlocked(owner, accountId)) : [];
     res.json({ interactions: played.map(({ accountId, lastPlayed }) => ({
-      fromAccountId: owner, toAccountId: accountId, interactionType: "GamePlayed", happenedAt: lastPlayed
+      fromAccountId: owner, toAccountId: accountId, interactionType: "GamePlayed", happenedAt: Date.parse(lastPlayed)
     })) });
   });
 
