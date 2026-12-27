@@ -1,12 +1,13 @@
 import crypto from "node:crypto";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
+import { currentBuild } from "../../builds/context.js";
 import { isActiveBan } from "../../accounts/bans.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
 import { httpsProxied, requestAddress, sentToHost } from "../../network.js";
 import { openSession } from "../../profiles/session.js";
-import { catalogServiceOffer, grantRealMoneyOffer, hasCurrencyStore, offerBlocked, parseAppStoreId } from "../../store/currency.js";
+import { catalogServiceOffer, grantRealMoneyOffer, hasCurrencyStore, offerBlocked, offerPrice, parseAppStoreId } from "../../store/currency.js";
 import { codeProblems } from "../../store/purchasecodes.js";
 import { priceIn, requestCurrency } from "../../store/regionprices.js";
 import { notifyProfiles } from "../mcp/profile.js";
@@ -174,6 +175,7 @@ export function purchaseRoutes(context) {
   const router = express.Router();
   const pending = new Map();
   const shownCurrency = new Map();
+  const shownBuild = new Map();
   const enabled = () => settings?.get?.()?.vbuckPacks !== false;
   // Whether the admin panel has purchases need a code (purchaseMode "code", store/purchasecodes.js) rather than the free button.
   const needsCode = () => settings?.get?.()?.purchaseMode === "code";
@@ -218,6 +220,7 @@ export function purchaseRoutes(context) {
       const currency = requestCurrency(req, settings?.get?.()?.storeCurrency);
       // The purchase page is another browser with its own headers: it shows what the Store tab was told.
       shownCurrency.set(parsed.accountId, currency);
+      shownBuild.set(parsed.accountId, currentBuild());
       offers[id] = catalogServiceOffer(id, parsed, currency);
     }
     res.json(offers);
@@ -265,7 +268,7 @@ export function purchaseRoutes(context) {
     const nonce = crypto.randomBytes(16).toString("base64");
     const { offer } = parsed;
     const currency = shownCurrency.get(parsed.accountId) ?? requestCurrency(req, settings?.get?.()?.storeCurrency);
-    const shownPrice = dollars(priceIn(offer.price, currency), currency);
+    const shownPrice = dollars(priceIn(offerPrice(offer, shownBuild.get(parsed.accountId) ?? currentBuild()), currency), currency);
     // With purchases needing a code the page asks for one, and has no free button.
     const byCode = needsCode();
     const purchase = byCode

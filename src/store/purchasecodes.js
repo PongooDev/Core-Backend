@@ -135,7 +135,9 @@ export function createPurchaseCodeStore(dataDir) {
       if (!entry) return { problem: "invalid" };
       if (entry.revokedAt) return { problem: "revoked" };
       if (entry.expiresAt && Date.parse(entry.expiresAt) <= now) return { problem: "expired" };
-      if (entry.offerId !== anyOffer && entry.offerId !== offerId) return { problem: "wrong_offer" };
+      // A code for the 7,500 V-Bucks pack also pays for the 5,000 one, which took its place from 6.21 (store/currency.js packBuilds).
+      const pays = entry.offerId === anyOffer || entry.offerId === offerId || (entry.offerId === "core_mtx_7500" && offerId === "core_mtx_5000");
+      if (!pays) return { problem: "wrong_offer" };
       if (entry.uses.length >= entry.maxUses) return { problem: "used_up" };
       if (!entry.multiplePerAccount && entry.uses.some((use) => use.accountId === accountId)) return { problem: "used_by_account" };
       entry.uses.push({ accountId, offerId, at: new Date(now).toISOString() });

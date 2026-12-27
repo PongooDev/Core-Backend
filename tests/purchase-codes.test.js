@@ -276,6 +276,26 @@ test("a code pays on 3.5.1, whose V-Bucks are common_core's", async () => {
   }
 });
 
+test("a code for the 7,500 pack pays for the 5,000 one that took its place from 6.21, not the other way round", async () => {
+  const backend = await startBackend();
+  try {
+    const agent621 = "game=Fortnite, engine=UE4, build=++Fortnite+Release-6.21-CL-4526925";
+    const player = await userLogin(backend.port, "OldPackCode");
+    await codeMode(backend);
+    const newer = await makeCode(backend, { offerId: "core_mtx_5000" });
+    const oldPage = await open(backend.port, await offerOf(backend.port, player, "core_mtx_7500"));
+    assert.notEqual((await redeem(backend.port, purchaseIdOf(oldPage.body), newer.code)).status, 200);
+    const older = await makeCode(backend, { offerId: "core_mtx_7500" });
+    const page = await open(backend.port, await offerOf(backend.port, player, "core_mtx_5000", agent621), agent621);
+    assert.equal((await redeem(backend.port, purchaseIdOf(page.body), older.code)).status, 200);
+    const profile = await profileOf(backend.port, player, "common_core", agent621);
+    assert.equal(vbucks(profile), 5000);
+    assert.deepEqual(profile.stats.attributes.in_app_purchases.fulfillmentCounts, { core_mtx_5000: 1 });
+  } finally {
+    backend.close();
+  }
+});
+
 test("the panel's settings and codes need the admin, and the mode is validated", async () => {
   const backend = await startBackend();
   try {

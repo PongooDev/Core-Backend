@@ -77,12 +77,12 @@ test("from Season 12 the V-Bucks packs carry Epic's title and description; earli
       const packs = currencyOf(await catalog(backend.port, player.token, userAgent)).catalogEntries
         .filter((offer) => offer.offerId.startsWith("core_mtx_"));
       assert.deepEqual(packs.map((offer) => [offer.title, offer.description]),
-        [epic("1,000"), epic("2,800"), epic("7,500"), epic("13,500")], build);
+        [epic("1,000"), epic("2,800"), epic("5,000"), epic("13,500")], build);
       assert.ok(packs.every((offer) => offer.shortDescription === ""), build);
       // The catalog service names them the same.
       const ids = packs.map((offer) => offer.appStoreId[1]);
       const priced = (await as(backend.port, `/catalog/api/shared/bulk/offers?${ids.map((id) => `id=${id}`).join("&")}`, client, userAgent)).body;
-      assert.deepEqual(Object.values(priced).map((offer) => [offer.title, offer.longDescription]), [epic("1,000"), epic("2,800"), epic("7,500"), epic("13,500")], build);
+      assert.deepEqual(Object.values(priced).map((offer) => [offer.title, offer.longDescription]), [epic("1,000"), epic("2,800"), epic("5,000"), epic("13,500")], build);
     }
     // Before Season 12 (and for the starter packs) nothing changes.
     const older = currencyOf(await catalog(backend.port, player.token, "game=Fortnite, engine=UE4, build=++Fortnite+Release-11.20-CL-10297577")).catalogEntries;
@@ -1029,6 +1029,34 @@ test("#549: verifying a real-money pack's receipt gives one GB_RMTOffer of its g
     const wave = await buy(early, "core_starter_br_s11", agent1111);
     assert.equal((await verify(early, wave, agent1111)).status, 200);
     assert.equal(boxes(await query(backend.port, early.accountId, early.token, "common_core", agent1111)).length, 0);
+  } finally {
+    backend.close();
+  }
+});
+
+// CoreV2 #1250: the 5,000 pack took the 7,500 one's place on 30 October 2018; the Mega Drop of August 2020 took 20% off.
+test("each build sells the V-Bucks packs of its time at their price", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "PacksByBuild");
+    const client = await clientToken(backend.port);
+    const before = [[1000, 0, 999], [2800, 300, 2499], [7500, 1500, 5999], [13500, 3500, 9999]];
+    const after = [[1000, 0, 999], [2800, 300, 2499], [5000, 1000, 3999], [13500, 3500, 9999]];
+    const megaDrop = [[1000, 0, 799], [2800, 300, 1999], [5000, 1000, 3199], [13500, 3500, 7999]];
+    for (const [build, packs] of [["6.20-CL-4497486", before], ["6.21-CL-4526925", after], ["13.30-CL-13884634", after],
+      ["13.40-CL-14113327", megaDrop], ["15.10-CL-14937640", megaDrop]]) {
+      const userAgent = `game=Fortnite, engine=UE4, build=++Fortnite+Release-${build}`;
+      const sold = currencyOf(await catalog(backend.port, player.token, userAgent)).catalogEntries.filter((offer) => offer.offerId.startsWith("core_mtx_"));
+      assert.deepEqual(sold.map((offer) => offer.offerId), packs.map(([total]) => `core_mtx_${total}`), build);
+      assert.deepEqual(sold.map((offer) => offer.metaInfo.map(({ value }) => Number(value))), packs.map(([total, bonus]) => [total, bonus]), build);
+      assert.deepEqual(sold.map((offer) => offer.displayAssetPath), packs.map(([total]) => `/Game/Catalog/DisplayAssets/DA_MtxPack${total}.DA_MtxPack${total}`), build);
+      const ids = sold.map((offer) => offer.appStoreId[1]);
+      const priced = (await as(backend.port, `/catalog/api/shared/bulk/offers?${ids.map((id) => `id=${id}`).join("&")}`, client, userAgent)).body;
+      assert.deepEqual(ids.map((id) => priced[id].price), packs.map(([, , price]) => price), build);
+      // The purchase page, whose browser names no build, shows the Store tab's price.
+      const page = await as(backend.port, `/purchase?showNavigation=true&namespace=fn&offers=${ids[2]}`, undefined, "Mozilla/5.0");
+      assert.ok(page.body.includes(`<s>${(packs[2][2] / 100).toFixed(2)} USD</s>`), build);
+    }
   } finally {
     backend.close();
   }

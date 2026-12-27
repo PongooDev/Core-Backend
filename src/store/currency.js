@@ -13,7 +13,7 @@ import { hasCrew, startCrewMembership, subscriptionsStat } from "./crew.js";
 import { crewOfferId, crewSetNow, crewSets } from "./crewsets.js";
 import { seasonMoment } from "./itemshop.js";
 
-// The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs, which a player "buys" in a simulated
+// The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs of the build's time, which a player "buys" in a simulated
 // purchase that gives the pack's V-Bucks for nothing. From 1.8 the lobby's Store tab is StoreMain_Root
 // (UFortMtxStoreRootBase), whose StorefrontNames are ["FoundersPack", "CurrencyStorefront"] (2.5's and 3.1's alike).
 // UFortMcpContext::ListMtxPackages (3.1 0xD39180) freshens the catalog and makes an FMtxPackage of each offer of those
@@ -93,6 +93,27 @@ const pack = (total, bonus, price) => ({
   grants: [{ templateId: "Currency:MtxPurchased", quantity: total - bonus }, { templateId: "Currency:MtxPurchaseBonus", quantity: bonus }]
     .filter(({ quantity }) => quantity > 0)
 });
+// The V-Bucks packs by build (CoreV2 #1250). The 7,500 pack (6,000 + 1,500, $59.99) made way for the 5,000 one (4,000 + 1,000,
+// $39.99) on 30 October 2018: that is the 5,000 pack's release date on both the PlayStation Store and the Microsoft Store (archived
+// pages), PlayStation's archived pages show $59.99 beside the other packs on 7 October 2018 and $39.99 on 3 December, and the Microsoft Store's
+// 7,500 page of August 2019 reads "currently not available". 6.20 (24 October) had the 7,500 pack for most of its run, so the 5,000
+// one is sold from 6.21 (1 November). 🟡 That the 7,500 pack went on that very day is inferred: no page of the day shows it go.
+// Both have a display asset in 14.00's and 14.40's paks (DA_MtxPack5000, DA_MtxPack7500); earlier paks weren't read for DA_MtxPack5000.
+const fiveThousandPackBuild = 4526925;
+const packBuilds = { core_mtx_5000: { from: fiveThousandPackBuild }, core_mtx_7500: { until: fiveThousandPackBuild } };
+const inPackBuilds = ({ offerId }) => {
+  const { from = 0, until = Infinity } = packBuilds[offerId] ?? {};
+  const changelist = Number(currentBuild());
+  return changelist >= from && changelist < until;
+};
+// The Mega Drop (13 August 2020) took 20% off the packs for good: $7.99 (the news of the day), $19.99 and $31.99 (the PlayStation
+// Store's archived pages of 15 August and 22 October 2020) and $79.99 (the price Epic's rise of October 2023 started from). It
+// came eight days into 13.40, which has it from the start here.
+const megaDropBuild = 14113327;
+const megaDropPrices = { core_mtx_1000: 799, core_mtx_2800: 1999, core_mtx_5000: 3199, core_mtx_13500: 7999 };
+// The offer's price in US cents on a build.
+export const offerPrice = (offer, changelist = currentBuild()) =>
+  (Number(changelist) >= megaDropBuild ? megaDropPrices[offer.offerId] : undefined) ?? offer.price;
 // A V-Bucks pack's own text (Core-Backend #548). The Store tab's details panel (StoreMain_OfferDetails, UFortRealMoneyOfferDetails)
 // shows the offer's name (GetName: the catalog entry's title) as its heading and its description below; the pack's display asset
 // (DA_MtxPack<total>, FortMtxOfferData) has only art and colours (12.30's paks), so Epic's text was the catalog's. MrPodge6's 12.10
@@ -865,7 +886,7 @@ export const crewPackOf = (set) => ({
 });
 const crewPacks = crewSets.map(crewPackOf);
 
-export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
+export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(5000, 1000, 3999), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack,
@@ -922,6 +943,7 @@ const onSale = (offer, now) => {
   });
 };
 const isListed = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
+  && inPackBuilds(offer)
   && hasCosmetics(offer)
   && (!offer.subscription || crewSetNow(now)?.offerId === offer.offerId)
   && (!offer.foundersEdition || (Number(currentBuild()) >= foundersSaleBuild && Number(currentBuild()) < packSeriesBuild))
@@ -1133,8 +1155,8 @@ export function catalogServiceOffer(appStoreId, { offer }, currency = offer.curr
     longDescription: description,
     technicalDetails: "",
     currencyCode: currency,
-    price: priceIn(offer.price, currency),
-    basePrice: priceIn(offer.price, currency),
+    price: priceIn(offerPrice(offer), currency),
+    basePrice: priceIn(offerPrice(offer), currency),
     recurringPrice: 0,
     freeDays: 0,
     maxBillingCycles: 0,
