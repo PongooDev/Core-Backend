@@ -215,7 +215,7 @@ const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, s
 export const datedSeasonOf = (event) => event.season ?? 5;
 const daysOf = (event) => seasonDays[datedSeasonOf(event)];
 // The replay's moment now for an event's season: momentNowMs is that moment (ms), or a function of the season that gives it.
-const momentOf = (momentNowMs, event) => (typeof momentNowMs === "function" ? momentNowMs(datedSeasonOf(event)) : momentNowMs);
+const momentOf = (momentNowMs, event) => (typeof momentNowMs === "function" ? momentNowMs(datedSeasonOf(event), event) : momentNowMs);
 
 // The Cube's steps in Epic's time (events/cube.js has the sources): every change at 21:00 UTC, the purple crack from Update
 // v5.30's morning; each leg to a rune runs BR_S5_Cube_StartMove alongside its MoveTo. 5.40's CUBE names the leg to the
@@ -1791,7 +1791,7 @@ export function datedSpawnStatus(event, steps, nowMs) {
 
 // The admin panel's view of each event: its mode and each step's Epic date, its times on the replay's lap now, the
 // admin's own times and the times it runs at now (by the mode); the Cube's place and its appearing too. momentNowMs is
-// Season 5's replay moment now, or a function of the season that gives its replay's (the floating island's is Season 6's).
+// Season 5's replay moment now, or a function of the season (and the event) that gives its replay's (the floating island's is Season 6's).
 export function datedFlagsStatus(nowMs, momentNowMs, config) {
   const settings = datedSettings(config);
   return {

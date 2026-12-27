@@ -11119,6 +11119,7 @@ Each starts active; quests the account already has are left as they are.`, {
         el("div", { class: "muted font-semibold", style: "font-size:11px;", text: seasonClock(s)
           ? `${label}: day 1 ${seasonClock(s).start}${seasonClock(s).started ? "" : " (not started yet)"}, today ${seasonClock(s).shopDay}'s shop, ends ${new Date(seasonClock(s).end).toLocaleDateString()}`
           : label }),
+        ...(seasonClock(s)?.builds ?? []).map(({ text, end }) => el("div", { class: "muted", style: "font-size:11px;", text: `${text} Its season ends ${new Date(end).toLocaleDateString()}.` })),
         el("div", { style: "display:flex; align-items:center; gap:6px; flex-wrap:wrap;" },
           seasonStartInputs[s],
           btn("Reset", () => {

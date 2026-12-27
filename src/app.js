@@ -147,6 +147,9 @@ export function createContext(config) {
   configureSeasonStarts((season, date) => {
     settings.recordSeasonStart(season, date);
     releaseHeldEvents();
+  }, (id, date) => {
+    settings.recordBuildStart(id, date);
+    releaseHeldEvents();
   });
   configureBattlePass(() => settings.get().battlepass);
   if (config.requirePassword !== undefined) settings.update({ requirePassword: config.requirePassword });

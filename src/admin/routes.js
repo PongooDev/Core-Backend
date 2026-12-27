@@ -60,7 +60,7 @@ import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
 import { battleRoyaleBuilds, battleRoyaleSeasons, buildVersions, certBuild, seasonName, seasonVersions, versionOf } from "../builds/detect.js";
 import { contentUpdateStates, defaultContentUpdates } from "../events/contentupdates.js";
-import { bundleLimits, cosmeticRarity, cosmeticType, customShopBundles, customShopCosmetics, customShopItemId, dynamicBundleBuild, epicBundles, generateRandomShop, itemShopOffers, nextRotation, seasonEnd, seasonOfBuild, seasonMoment, seasonStart, shopDay, soldCosmeticIds, specialStorefront, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
+import { buildReplayClocks, bundleLimits, cosmeticRarity, cosmeticType, customShopBundles, customShopCosmetics, customShopItemId, dynamicBundleBuild, epicBundles, generateRandomShop, hasBuildReplay, itemShopOffers, nextRotation, onSeasonPage, seasonEnd, seasonMoment, seasonOfBuild, seasonStart, shopDay, soldCosmeticIds, specialStorefront, weeklyStoreEnd, withoutSeasonStartRecording } from "../store/itemshop.js";
 import { activeEventFlags, fortnitemares, mutantStorms, withEventsHeld } from "../events/events.js";
 import { season4FlagsStatus } from "../events/oddities.js";
 import { tomatoRiftStates } from "../events/tomatorift.js";
@@ -74,7 +74,7 @@ import { odditiesModes, odditySchedulePatch, season4Flag } from "../events/seaso
 import { convertLeftoverCandy } from "../events/candyllamas.js";
 import { ltmIds, ltmSchedule, replacesDefaultsOn } from "../events/ltms.js";
 import { launchSequenceSeconds, rocketLaunchStatus, sanitizeRocketLaunch } from "../events/rocketlaunch.js";
-import { buildsNow, eventSchedules, scheduleEventPatch } from "./eventschedules.js";
+import { eventCards, buildsNow, eventSchedules, scheduleEventPatch } from "./eventschedules.js";
 import { changeMainQuest, mainQuests } from "./mainquests.js";
 import { stormDestructionStatus } from "../events/stormdestruction.js";
 import { playlistTeamsOf } from "../matchmaking/service.js";
@@ -263,7 +263,8 @@ const eventBuilds = [
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin
 // panel shows them: each step's times by Epic's dates on its season's replay lap now, the admin's own and the ones served now.
-const datedStatus = (now, config) => withoutSeasonStartRecording(() => datedFlagsStatus(now.getTime(), (season) => seasonMoment(now, null, season).getTime(), config));
+const datedStatus = (now, config) => withoutSeasonStartRecording(() => datedFlagsStatus(now.getTime(),
+  (season, event) => seasonMoment(now, null, season, eventCards.find((card) => card.dated === event.id)?.ranges?.[0]?.[0]).getTime(), config));
 
 export function adminRoutes(context) {
   const { accounts, bans, profiles, tokens, sessions, matchmaker, xmpp, stomp, settings, network, dataDir, resetTokens, reports, adminAuth, adminHosts } = context;
@@ -1896,14 +1897,16 @@ export function adminRoutes(context) {
     // (Skully, Heartbreaker, Lil Whip, Revolt, Rebel...). Season 8 and later: the season's newest data build
     // (profiles/seasons.js buildOfSeason), 8.40's for Season 8; without it the panel read Season 1's data and listed no offer.
     const build = { 1: "3724489", 2: "3807424", 3: "4019403", 4: "4166199", 5: "4363240", 6: "4573279", 7: "5046157" }[s] ?? buildOfSeason(s);
-    const offers = inBuild(build, () => itemShopOffers(now, config, s));
+    // A season whose newest build has a replay start of its own shows that build's clock once it has been played.
+    const onClock = (fn) => (hasBuildReplay(s) ? onSeasonPage(() => inBuild(build, fn)) : fn());
+    const offers = onClock(() => inBuild(build, () => itemShopOffers(now, config, s)));
     const cosmetics = inBuild(build, () => customShopCosmetics());
     const bundles = inBuild(build, () => customShopBundles()).map((bundle) => ({ ...bundle, from: versionOf(String(bundle.firstBuild)) }));
     // What the season's clients make of a bundle (store/itemshop.js dynamicBundleBuild): "static" before 6.20, "dynamic" from it,
     // "mixed" for Season 6, which has both.
     const firstSeasonBuild = battleRoyaleBuilds.find((cl) => versionOf(cl) === battleRoyaleSeasons.find((entry) => entry.season === s)?.firstVersion);
     const bundleSupport = Number(build) < dynamicBundleBuild ? "static" : Number(firstSeasonBuild) < dynamicBundleBuild ? "mixed" : "dynamic";
-    const currentDay = shopDay(now, config, s);
+    const currentDay = onClock(() => shopDay(now, config, s));
     // Without the day's bundle (store/itemshop.js dayBundles), whose entry is the outfit again. A custom shop started from the
     // day keeps it, as a bundle of its own.
     const dayFeatured = currentDay.featured.filter(([, , tile]) => !tile?.bundle);
@@ -1960,15 +1963,15 @@ export function adminRoutes(context) {
       // Fortnite Crew's set (store/crewsets.js), switched with /admin/api/settings, and the one the shown season has now.
       crewMonth: settings?.get?.()?.crewMonth ?? "calendar",
       crewSets: crewSets.map(({ month, name }) => ({ month, name })),
-      crewSetNow: withoutSeasonStartRecording(() => inBuild(build, () => crewSetNow(now)?.name ?? null)),
+      crewSetNow: onSeasonPage(() => inBuild(build, () => crewSetNow(now)?.name ?? null)),
       giftingOriginalDates: settings?.get?.()?.giftingOriginalDates === true,
-      giftingNow: withoutSeasonStartRecording(() => giftingStateOf(s, settings?.get?.() ?? {}, now)),
+      giftingNow: onSeasonPage(() => giftingStateOf(s, settings?.get?.() ?? {}, now)),
       purchaseMode: settings?.get?.()?.purchaseMode === "code" ? "code" : "free",
       // Community Choice (store/communityvotes.js), switched with /admin/api/settings, and the shown season's vote now.
       communityVote: settings?.get?.()?.communityVote ?? defaultCommunityVoteMode,
       communityVoteOutfits: settings?.get?.()?.communityVoteOutfits?.at(-1)?.outfits ?? [],
-      communityVoteNow: withoutSeasonStartRecording(() => inBuild(build, () => communityVoteStatus(now, config, s))),
-      communityVoteOwn: withoutSeasonStartRecording(() => inBuild(build, () => pickedOutfitsState(now, config, s))),
+      communityVoteNow: onSeasonPage(() => inBuild(build, () => communityVoteStatus(now, config, s))),
+      communityVoteOwn: onSeasonPage(() => inBuild(build, () => pickedOutfitsState(now, config, s))),
       // Support-A-Creator's enabled codes (store/creators.js), set with /admin/api/creators.
       creatorNames: creatorNames(settings?.get?.() ?? {}),
       currentShop: {
@@ -1986,8 +1989,8 @@ export function adminRoutes(context) {
       },
       random: config.random ?? null,
       nextRotation: nextRotation(now, config).toISOString(),
-      weeklyStoreEnd: weeklyStoreEnd(now, config, s).toISOString(),
-      seasonEnd: seasonEnd(now, config, s).toISOString(),
+      weeklyStoreEnd: onClock(() => weeklyStoreEnd(now, config, s)).toISOString(),
+      seasonEnd: onClock(() => seasonEnd(now, config, s)).toISOString(),
       availableCosmetics: cosmetics,
       availableBundles: bundles,
       // Every season's, for a listed one this season's builds don't have.
@@ -2031,7 +2034,7 @@ export function adminRoutes(context) {
 
     const sampleBuilds = eventBuilds.map((b) => ({
       ...b,
-      flags: inBuild(String(b.cl), () => activeEventFlags())
+      flags: withoutSeasonStartRecording(() => inBuild(String(b.cl), () => activeEventFlags()))
     }));
 
     const weeklyEnd = weeklyStoreEnd(now, shopConfig);
@@ -2043,7 +2046,8 @@ export function adminRoutes(context) {
       start: new Date(seasonStart(season, now, shopConfig)).toISOString().slice(0, 10),
       started: Boolean(eventsConfig.seasonStarts?.[season]) || season === 1,
       end: seasonEnd(now, shopConfig, season).toISOString(),
-      shopDay: shopDay(now, shopConfig, season).date
+      shopDay: shopDay(now, shopConfig, season).date,
+      builds: buildReplayClocks(season, now, shopConfig)
     }])));
 
     // Season 2's content updates (events/contentupdates.js): each one's state on 1.11 and on 2.1, without starting the
@@ -2494,11 +2498,12 @@ export function adminRoutes(context) {
     const bpConfig = s.battlepass ?? defaultBattlePass;
     const now = new Date();
     const shopConfig = s.itemShop ?? { mode: "fnbr", rotationHour: 0, weeklyDurationDays: 7 };
-    const seasonEnds = (season) => withoutSeasonStartRecording(() => seasonEnd(now, shopConfig, season).toISOString());
+    const seasonEnds = (season) => onSeasonPage(() => seasonEnd(now, shopConfig, season).toISOString());
 
     const passSeason = requestedSeasonOf(req.query.season);
     if (passSeason >= 2) {
-      return res.json(inBuild(buildOfSeason(passSeason), () => ({
+      // Looking at a season's page starts nothing.
+      return res.json(onSeasonPage(() => inBuild(buildOfSeason(passSeason), () => ({
         season: passSeason,
         seasonName: seasonName(passSeason),
         availableSeasons,
@@ -2507,13 +2512,13 @@ export function adminRoutes(context) {
         tiers: seasonTiers(),
         // The season's weekly challenges (Core-Backend #207, #219, profiles/challenges.js): how they unlock and each week's
         // date, for a season with weekly bundles (Season 3; Season 2's were dailies and the pass).
-        ...(challengeWeekCount() ? { challengesAllUnlocked: challengesAllUnlocked(s), challenges: withoutSeasonStartRecording(() => weekPlan(now, s)) } : {}),
+        ...(challengeWeekCount() ? { challengesAllUnlocked: challengesAllUnlocked(s), challenges: onSeasonPage(() => weekPlan(now, s)) } : {}),
         // The season's event challenges that unlock by days (Core-Backend #345, Season 6's Fortnitemares Challenges): how
         // their parts unlock and each part's day.
         ...(eventDaySchedules().length ? { eventChallenges: withoutSeasonStartRecording(() => eventDaySchedules().map((id) => eventPlan(id, now, s))) } : {}),
         // The challenges that cannot be completed on the season's builds and the option to complete them (Core-Backend #269).
         ...(brokenOfSeason().length ? { brokenChallenges: { enabled: completeBrokenChallenges(s), list: brokenOfSeason() } } : {})
-      })));
+      }))));
     }
     res.json({
       season: 1,
@@ -2596,7 +2601,7 @@ export function adminRoutes(context) {
       if (!total) return invalid(`${seasonName(season)} has no weekly challenges`);
       const parsed = challengeEntryOf(query, total);
       if (parsed.error) return invalid(parsed.error);
-      res.json({ now: new Date().toISOString(), challenges: withoutSeasonStartRecording(() => previewPlan(parsed.entry, new Date(), settings?.get?.())) });
+      res.json({ now: new Date().toISOString(), challenges: onSeasonPage(() => previewPlan(parsed.entry, new Date(), settings?.get?.())) });
     });
   });
 
@@ -2621,7 +2626,7 @@ export function adminRoutes(context) {
         entry = parsed.entry;
       }
       const updated = settings.update({ challengesAllUnlocked: false, challengeUnlock: { [`season${season}`]: entry } });
-      res.json({ success: true, challengesAllUnlocked: challengesAllUnlocked(updated), challenges: withoutSeasonStartRecording(() => weekPlan(new Date(), updated)) });
+      res.json({ success: true, challengesAllUnlocked: challengesAllUnlocked(updated), challenges: onSeasonPage(() => weekPlan(new Date(), updated)) });
     });
   });
 

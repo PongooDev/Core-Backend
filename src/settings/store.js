@@ -21,6 +21,7 @@ import { defaultStormDestruction, sanitizeStormDestruction } from "../events/sto
 import { defaultPayoutPercent, payoutPercentValue, sanitizeCreatorNames, sanitizeCreators, sanitizePublishAccounts, withLegacyNames } from "../store/creators.js";
 import { changeCommunityVoteOutfits, communityVoteModeValue, communityVoteOutfitsValue, defaultCommunityVoteMode, loadCommunityVoteOutfits } from "../store/communityvotes.js";
 import { crewMonthValue } from "../store/crewsets.js";
+import { buildReplayIds } from "../store/itemshop.js";
 import { storeCurrencyValue } from "../store/regionprices.js";
 import { defaultGiftingDailyLimit, defaultGiftingFriendDays, giftingDailyLimitValue, giftingFriendDaysValue } from "../store/gifting.js";
 import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
@@ -491,6 +492,10 @@ const defaults = {
     // Each season's replay start, its day 1 ("YYYY-MM-DD", store/itemshop.js seasonStart): Season 2's is set the first
     // day the backend serves it, and Season 3's and 4's; null is the default start.
     seasonStarts: defaultSeasonStarts(),
+    // The seasons whose start the host set himself, and the day the backend first served a build with a replay start of its own
+    // ({"15.10": "YYYY-MM-DD"}, store/itemshop.js buildReplays). A new season start, or none, starts its season's builds again.
+    seasonStartsSet: [],
+    buildStarts: {},
     calendarCacheMinutes: 60,
     // Season 2's content updates (events/contentupdates.js): "season" by their dates on its replay, or "all"; and
     // per-update "on" / "off" overrides.
@@ -652,6 +657,14 @@ export const defaultEvents = defaults.events;
 
 export const eventModes = ["auto", "force_fortnitemares", "force_mutantstorms", "force_winter2017", "custom", "off"];
 
+// Events settings the host saved over before: a season start he changed is his own, one he took away starts again when it is next served.
+function withSeasonStartsSet(events, before) {
+  const changed = Object.keys(events.seasonStarts ?? {}).filter((season) => events.seasonStarts[season] !== (before.seasonStarts?.[season] ?? null));
+  return { ...events,
+    seasonStartsSet: [...(events.seasonStartsSet ?? []).filter((season) => !changed.includes(season)), ...changed.filter((season) => events.seasonStarts[season])],
+    buildStarts: Object.fromEntries(Object.entries(events.buildStarts ?? {}).filter(([id]) => !changed.includes(String(buildReplayIds[id])))) };
+}
+
 function sanitizeEvents(input, current = defaults.events) {
   if (!input || typeof input !== "object" || Array.isArray(input)) return JSON.parse(JSON.stringify(current));
   const result = JSON.parse(JSON.stringify(current));
@@ -737,6 +750,13 @@ function sanitizeEvents(input, current = defaults.events) {
       if (value === null || value === "") result.seasonStarts[season] = null;
       else if (typeof value === "string" && !isNaN(Date.parse(value))) result.seasonStarts[season] = new Date(Date.parse(value)).toISOString().slice(0, 10);
     }
+  }
+
+  if (Array.isArray(input.seasonStartsSet)) result.seasonStartsSet = input.seasonStartsSet.map(String).filter((season) => result.seasonStarts?.[season]);
+  if (input.buildStarts && typeof input.buildStarts === "object" && !Array.isArray(input.buildStarts)) {
+    result.buildStarts = { ...result.buildStarts, ...Object.fromEntries(Object.entries(input.buildStarts)
+      .filter(([id, day]) => Object.hasOwn(buildReplayIds, id) && typeof day === "string" && !isNaN(Date.parse(day)))
+      .map(([id, day]) => [id, new Date(Date.parse(day)).toISOString().slice(0, 10)])) };
   }
 
   if (input.contentUpdates !== undefined) {
@@ -1322,7 +1342,8 @@ export function createSettingsStore(dataDir) {
         settings.battlepass = sanitizeBattlePass(partial.battlepass, settings.battlepass ?? defaults.battlepass);
       }
       if (partial.events && typeof partial.events === "object") {
-        settings.events = sanitizeEvents(partial.events, settings.events ?? defaults.events);
+        const { seasonStartsSet, buildStarts, ...input } = partial.events;
+        settings.events = withSeasonStartsSet(sanitizeEvents(input, settings.events ?? defaults.events), settings.events ?? defaults.events);
         settings.seasonalEvents = settings.events.mode !== "off";
         if (partial.events.rotationHour !== undefined || partial.events.weeklyDurationDays !== undefined) shopFollowsEvents();
       }
@@ -1554,6 +1575,13 @@ export function createSettingsStore(dataDir) {
     recordSeasonStart(season, date) {
       const events = settings.events ?? JSON.parse(JSON.stringify(defaults.events));
       settings.events = { ...events, seasonStarts: sanitizeEvents({ seasonStarts: { [season]: date } }, events).seasonStarts };
+      save();
+    },
+
+    // Keeps the day a build with a replay start of its own was first served, the same way.
+    recordBuildStart(id, date) {
+      const events = settings.events ?? JSON.parse(JSON.stringify(defaults.events));
+      settings.events = { ...events, buildStarts: sanitizeEvents({ buildStarts: { [id]: date } }, events).buildStarts };
       save();
     }
   };

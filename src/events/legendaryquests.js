@@ -15,7 +15,7 @@ export function legendaryQuestStates(now = new Date(), changelist = currentBuild
   const legendaryQuestsEvent = legendaryQuestEvents[Number(changelist)];
   if (!legendaryQuestsEvent || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
-  const windows = datedWindows(legendaryQuestsEvent, datedSettings(config)[legendaryQuestsEvent.id], nowMs, seasonMoment(now, null, legendaryQuestsEvent.season).getTime());
+  const windows = datedWindows(legendaryQuestsEvent, datedSettings(config)[legendaryQuestsEvent.id], nowMs, seasonMoment(now, null, legendaryQuestsEvent.season, changelist).getTime());
   return datedParts(windows, nowMs, legendaryQuestsEvent.parts);
 }
 

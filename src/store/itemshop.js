@@ -359,10 +359,20 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // Chapter 2 Season 1 on the day 11.00 is, Chapter 2 Season 2 on the day 12.00 is, Chapter 2 Season 3 on the day 13.00 is, and Chapter 2 Season 4 on the day 14.00 is.
 const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
 let seasonStartRecorder = null;
+let buildStartRecorder = null;
 let recordSeasonStarts = true;
-export function configureSeasonStarts(recorder) {
+let servedBuildsOnly = false;
+export function configureSeasonStarts(recorder, buildRecorder) {
   seasonStartRecorder = typeof recorder === "function" ? recorder : null;
+  buildStartRecorder = typeof buildRecorder === "function" ? buildRecorder : null;
 }
+// The builds whose replay starts on the day they came out, not on the season's first (owner, 2026-12-27: Operation: Snowdown, 18 December, comes
+// three days after a host first plays 15.10, not sixteen). Such a build stands at the later of the season's replay and its {day} plus the time
+// since the backend first served it (settings events.buildStarts, by {id}), so a host past that day keeps his place. It is a season start of the
+// build's own, moved back whole days, so its shop, weeks, countdown and events agree. Later laps are the season's whole ones, as every build's.
+const buildReplays = [{ id: "15.10", season: 15, builds: [14937640, 15014719], day: "2020-12-15" }];
+export const hasBuildReplay = (season) => buildReplays.some((entry) => entry.season === Number(season));
+export const buildReplayIds = Object.fromEntries(buildReplays.map(({ id, season }) => [id, season]));
 // The admin panel's previews: a season not started yet shows as starting today, without starting it.
 export function withoutSeasonStartRecording(fn) {
   const was = recordSeasonStarts;
@@ -373,15 +383,60 @@ export function withoutSeasonStartRecording(fn) {
     recordSeasonStarts = was;
   }
 }
-export function seasonStart(season = seasonOfBuild(), now = new Date(), overrideConfig = null) {
+// The same for a page of a whole season, which shows its newest build: a build of buildReplays the host hasn't played yet has the season's start there.
+export function onSeasonPage(fn) {
+  const was = servedBuildsOnly;
+  servedBuildsOnly = true;
+  try {
+    return withoutSeasonStartRecording(fn);
+  } finally {
+    servedBuildsOnly = was;
+  }
+}
+const startOf = (day) => (day ? Date.parse(`${String(day).slice(0, 10)}T00:00:00Z`) : NaN);
+const dayText = (ms) => new Date(ms).toISOString().slice(0, 10);
+export function seasonStart(season = seasonOfBuild(), now = new Date(), overrideConfig = null, build = currentBuild()) {
   const config = overrideConfig ?? currentShopConfig();
-  const set = config?.seasonStarts?.[season] ?? currentEventsConfig()?.seasonStarts?.[season];
-  const parsed = set ? Date.parse(`${String(set).slice(0, 10)}T00:00:00Z`) : NaN;
-  if (!isNaN(parsed)) return parsed;
-  if (!anchoredSeasons.includes(Number(season)) || !seasonStartRecorder) return historyOf(season).firstDay;
+  const events = currentEventsConfig();
+  const parsed = startOf(config?.seasonStarts?.[season] ?? events?.seasonStarts?.[season]);
   const today = Math.floor((now.getTime() - rotationMsOf(config)) / dayMs) * dayMs;
-  if (recordSeasonStarts) seasonStartRecorder(Number(season), new Date(today).toISOString().slice(0, 10));
-  return today;
+  let start = parsed;
+  if (isNaN(parsed)) {
+    if (!anchoredSeasons.includes(Number(season)) || !seasonStartRecorder) return historyOf(season).firstDay;
+    if (recordSeasonStarts) seasonStartRecorder(Number(season), dayText(today));
+    start = today;
+  }
+  const replay = buildReplays.find((entry) => entry.season === Number(season) && entry.builds.includes(Number(build)));
+  // A start the host set himself is every build's.
+  if (!replay || !buildStartRecorder || config?.seasonStarts?.[season] || events?.seasonStartsSet?.includes(String(season))) return start;
+  let first = startOf(events?.buildStarts?.[replay.id]);
+  if (isNaN(first)) {
+    if (servedBuildsOnly) return start;
+    if (recordSeasonStarts) buildStartRecorder(replay.id, dayText(today));
+    first = today;
+  }
+  const ahead = startOf(replay.day) - historyOf(season).firstDay;
+  const cycle = cycleOf(season);
+  return (((first - start) % cycle) + cycle) % cycle >= ahead ? start : first - ahead;
+}
+// The builds of a season with a replay start of their own, for the admin panel's Events page: the day of the season each one's players have now, its
+// end, and why in one line.
+const longDay = (ms) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+export function buildReplayClocks(season, now = new Date(), overrideConfig = null) {
+  const events = currentEventsConfig();
+  return withoutSeasonStartRecording(() => buildReplays.filter((entry) => entry.season === Number(season)).map(({ id, builds, day }) => {
+    const build = builds.at(-1);
+    const start = seasonStart(season, now, overrideConfig, build);
+    const moment = seasonMoment(now, overrideConfig, season, build).getTime();
+    const since = events?.buildStarts?.[id] ?? null;
+    const released = longDay(startOf(day));
+    const why = events?.seasonStartsSet?.includes(String(season)) ? "it follows the season start you set"
+      : !since ? `when it is first played it starts on ${released}, the day it came out, or stays with the season if that is further`
+        : start === seasonStart(season, now, overrideConfig, null) ? `it follows the season, which was already past ${released}, the day ${id} came out, when you first played it`
+          : `it started on ${released}, the day it came out, when you first played it on ${longDay(startOf(since))}`;
+    return { version: id, start: dayText(start), since, day: dayText(moment), end: seasonEnd(now, overrideConfig, season, build).toISOString(),
+      text: since || events?.seasonStartsSet?.includes(String(season)) ? `${id} is at ${longDay(moment)} today: ${why}.` : `${id} hasn't been played yet: ${why}.` };
+  }));
 }
 
 const firstBuild = 3724489;
@@ -692,7 +747,7 @@ export function weeklyStoreEnd(now = new Date(), overrideConfig = null, season =
 // the shop's first recorded day). Season 2 (1.11 to 2.5) ran from 14 December 2017 to its last day, 21 February 2018 (Season 3
 // launched on 22 February): 70 days. Season 3 (3.0 on) ran from 22 February to its last day, 30 April 2018 (Season 4
 // launched on 1 May): 68 days. An admin's customSeasonEnd overrides them all, in every shop mode.
-export function seasonEnd(now = new Date(), overrideConfig = null, season = seasonOfBuild()) {
+export function seasonEnd(now = new Date(), overrideConfig = null, season = seasonOfBuild(), build = currentBuild()) {
   const custom = overrideConfig?.customSeasonEnd ?? currentEventsConfig()?.customSeasonEnd;
   if (custom) {
     const parsed = new Date(custom);
@@ -701,7 +756,7 @@ export function seasonEnd(now = new Date(), overrideConfig = null, season = seas
   const config = overrideConfig ?? currentShopConfig();
   const rotationMs = Math.max(0, Math.min(23, Number(config?.rotationHour ?? 0))) * 60 * 60 * 1000;
   const { days: history } = historyOf(season);
-  const firstDay = seasonStart(season, now, config);
+  const firstDay = seasonStart(season, now, config, build);
   const days = Math.floor((now.getTime() - rotationMs - firstDay) / dayMs);
   const cycle = Math.floor(days / history.length);
   return new Date(firstDay + (cycle + 1) * history.length * dayMs + rotationMs);
@@ -710,11 +765,11 @@ export function seasonEnd(now = new Date(), overrideConfig = null, season = seas
 // The moment of Epic's season now stands for on the season's replay (UTC, from seasonStart at the rotation hour, cycling
 // with the shop's history): Season 2's day 1 is 14 December 2017, so day 6 at 13:00 is 19 December 2017 13:00 GMT. The
 // content updates of a season run on it (events/contentupdates.js).
-export function seasonMoment(now = new Date(), overrideConfig = null, season = seasonOfBuild()) {
+export function seasonMoment(now = new Date(), overrideConfig = null, season = seasonOfBuild(), build = currentBuild()) {
   const config = overrideConfig ?? currentShopConfig();
   const { firstDay: historyFirstDay } = historyOf(season);
   const cycle = cycleOf(season);
-  const elapsed = now.getTime() - rotationMsOf(config) - seasonStart(season, now, config);
+  const elapsed = now.getTime() - rotationMsOf(config) - seasonStart(season, now, config, build);
   return new Date(historyFirstDay + ((elapsed % cycle) + cycle) % cycle);
 }
 

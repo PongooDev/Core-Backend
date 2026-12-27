@@ -25,7 +25,7 @@ const spyWithinModes = ["Gold", "Shopper", "Gilded", "Santa", "Steam", "Crystal"
 const statesOf = (event) => (now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) => {
   if (!builds1510.includes(Number(changelist)) || !seasonalEventsOn() || (config?.mode ?? "auto") !== "auto") return [];
   const nowMs = now.getTime();
-  const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season).getTime());
+  const windows = datedWindows(event, datedSettings(config)[event.id], nowMs, seasonMoment(now, null, event.season, changelist).getTime());
   return datedParts(windows, nowMs, event.parts);
 };
 export const snowdownStates = statesOf(snowdownEvent);
@@ -65,6 +65,6 @@ export function snowdownDay(now = new Date(), changelist = currentBuild(), confi
   const setting = datedSettings(config)[snowdownEvent.id];
   const [own] = snowdownEvent.steps;
   const start = setting.mode === "custom" ? Date.parse(setting.schedule.find(({ step }) => step === own.id)?.startAt ?? "") : null;
-  const days = Math.floor((start === null ? seasonMoment(now, null, snowdownEvent.season).getTime() - own.start : now.getTime() - start) / dayMs);
+  const days = Math.floor((start === null ? seasonMoment(now, null, snowdownEvent.season, changelist).getTime() - own.start : now.getTime() - start) / dayMs);
   return Number.isFinite(days) && days >= 0 ? days : null;
 }

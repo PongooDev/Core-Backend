@@ -958,7 +958,7 @@ const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21
 // - heldBack: disabled in the list, so no client picks it: Shockwave, whose rounds and pods the game server doesn't play yet, and Air Royale's _12_SP and
 //   _24_SP, which stand beside the _16_SP Epic's page has a tile for.
 // Epic's page (the Wayback Machine's capture of 7 November 2021) has the Duos' tile alone: it is on by default, the other two are a host's.
-const snowdownWindow = [{ builds: [build1510First, build1510], start: "2020-12-18T14:00:00Z", end: "2021-01-05T14:00:00Z" }];
+const snowdownWindow = [{ builds: [build1510First, build1510], start: Date.parse("2020-12-18T14:00:00Z"), end: Date.parse("2021-01-05T14:00:00Z") }];
 const snowdownMode = (id, name, playlistId, suffix, maxTeamCount, maxTeamSize, description, more = {}) => ({ id, name, playlistId, playlistName: `Playlist_${suffix}`,
   resultsByName: true, eventFlag: null, builds: [build1510First, build1510], seasons: [15], playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize },
   teams: `${maxTeamCount} Teams × ${maxTeamSize}`, description: `${description} (Playlist_${suffix}, 15.10's).`, ...more });
@@ -2843,7 +2843,8 @@ export function inOriginalWindow(id, build, now = new Date(), settingsValue = se
   const ltm = byId.get(id);
   const windows = ltm ? windowsOf(ltm, settingsValue).filter((window) => inRange(window.builds, build)) : [];
   if (!windows.length) return false;
-  const moment = seasonMoment(now, null, seasonOf(build)).getTime();
+  // seasonOf stops at Season 12, so Original dates reads that season's replay for 13.00 to 15.00 too.
+  const moment = seasonMoment(now, null, Number(build) >= build1510First ? 15 : seasonOf(build), build).getTime();
   return windows.some(({ start, end }) => moment >= start && moment < end);
 }
 
