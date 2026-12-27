@@ -4,7 +4,7 @@ import { seasonMoment, seasonOfBuild } from "./itemshop.js";
 
 // Fortnite Crew's sets by month (CoreV2 #1245). A month's entry holds what it gives, its art and its text on the Crew screen
 // (services/content/crew.js); add one only with cosmetics a supported build's files have. 15.00 (CL-14835335) has December 2020's
-// alone: its cosmetics end at CID_972, BID_666 and Pickaxe_ID_516, none of them a later month's.
+// alone: its cosmetics end at CID_972, BID_666 and Pickaxe_ID_516, none of them a later month's. 15.10 (CL-14937640) has January 2021's too.
 // offerId is the set's own: its purchases are counted by it and its app store id names it, so a purchase begun before the month
 // changes gives the set it showed. The client knows one offer (crewOfferId, its ItemShopConfiguration's SubscriptionOfferId),
 // which was December's count before there were months, and stays it.
@@ -31,6 +31,30 @@ export const crewSets = [{
     skinImageURL: image("t-ui-testsubscriptionskinreward-season15-1920x1080-1920x1080-512754626.png"),
     battlepassImageURL: image("t-ui-subs-bp-rewardimage-season15-1024x1024-b0299347e570.png"),
     itemShopTileImageURL: image("ui-itemshoptile-subscription-galaxia-fix-2048x1124-fc632eda06ba.png")
+  }
+}, {
+  // 🟡 The game page's January pictures weren't found: both are the one Epic's website had for the set. The paks have no display asset for it either, so
+  // the tile keeps December's, whose picture the page's itemShopTileImageURL replaces.
+  month: "2021-01",
+  name: "January 2021",
+  offerId: "core_crew_2021_01",
+  season: 15,
+  vbucks: 1000,
+  battlePassRefund: 950,
+  description: "The Green Arrow outfit, the Tactical Quiver back bling, the Boxing Glove Arrow pickaxe, 1,000 V-Bucks and the season's Battle Pass",
+  displayAsset: "DA_Featured_EternitySub_Bundle",
+  displayAssetFrom: 14937640,
+  cosmetics: ["AthenaCharacter:CID_985_Athena_Commando_M_TipToe_5L424", "AthenaBackpack:BID_585_TipToe_V1T3M", "AthenaPickaxe:Pickaxe_ID_529_TiptoeMale_MQ5UM"],
+  page: {
+    activeDate: "2021-01-01T00:00:00.000Z",
+    lastModified: "2021-01-01T00:00:00.000Z",
+    skinDescription: "the Green Arrow outfit with its back bling and pickaxe",
+    seasonName: "Chapter 2 Season 5",
+    nextSeasonName: "Chapter 2 Season 6",
+    colors: { colorA: "1C1F00", colorB: "00A870", colorC: "00A870" },
+    skinImageURL: image("15br-subs-web-greenarrowheroimage-1920x1088-a073aaae6112.jpg"),
+    battlepassImageURL: image("t-ui-subs-bp-rewardimage-season15-1024x1024-b0299347e570.png"),
+    itemShopTileImageURL: image("15br-subs-web-greenarrowheroimage-1920x1088-a073aaae6112.jpg")
   }
 }];
 

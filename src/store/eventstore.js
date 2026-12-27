@@ -1034,7 +1034,10 @@ const season15Store = "Season15";
 export const season15EventItems = [...season14EventItems,
   s13Item("Hero:hid_constructor_018_sr_t01", 2800, "2020-12-05T00:00:00.000Z", null, 14835335),
   s13Item("Hero:hid_outlander_023_sr_t01", 2800, "2020-12-12T00:00:00.000Z", null, 14835335),
-  s13Item("Schematic:sid_pistol_silenced_christmas_sr_ore_t01", 1680, "2020-12-12T00:00:00.000Z", null, 14835335)];
+  s13Item("Schematic:sid_pistol_silenced_christmas_sr_ore_t01", 1680, "2020-12-12T00:00:00.000Z", null, 14835335),
+  // 15.10's (CL-14937640), its Save the World report's Misfit Toys from 18 December, 7 PM ET: Jilly Teacup and the Pain Train.
+  s13Item("Hero:hid_outlander_032_toyoutlander_sr_t01", 2800, "2020-12-19T00:00:00.000Z", null, 14937640),
+  s13Item("Schematic:sid_assault_winter_sr_ore_t01", 1680, "2020-12-19T00:00:00.000Z", null, 14937640)];
 const season15Items = (now) => datedItems(season15EventItems, 15, now, releasedOn(currentBuild()) ?? 0);
 export const season15StoreEnd = "2021-03-16T00:00:00.000Z";
 const season15Now = () => storeEventNow() === season15Store;

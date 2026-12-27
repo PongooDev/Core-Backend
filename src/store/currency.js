@@ -699,7 +699,8 @@ const polarLegendsPack = {
   displayAssetFrom: 10708866,
   metaInfo: {},
   season: 11,
-  sold: [{ season: 11, from: Date.UTC(2019, 11, 24) }],
+  // Its return in Season 15: the Fortnite Wiki's shop pages of 16 December 2020 to 5 January 2021.
+  sold: [{ season: 11, from: Date.UTC(2019, 11, 24) }, { season: 15, from: Date.UTC(2020, 11, 16), until: Date.UTC(2021, 0, 6) }],
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_653_Athena_Commando_F_UglySweaterFrozen", "AthenaCharacter:CID_656_Athena_Commando_M_TeriyakiFishFreezerBurn",
     "AthenaCharacter:CID_051_Athena_Commando_M_HolidayElf", "AthenaBackpack:BID_445_Elf", "AthenaCharacter:CID_644_Athena_Commando_M_Cattus",
@@ -802,6 +803,43 @@ const lastLaughBundle = {
     "AthenaCharacter:CID_921_Athena_Commando_F_ParcelPetal", "AthenaBackpack:BID_580_ParcelPetal", "AthenaPickaxe:Pickaxe_ID_497_ParcelPetalFemale",
     "AthenaCharacter:CID_923_Athena_Commando_M_ParcelGold", "AthenaBackpack:BID_582_ParcelGold", "AthenaPickaxe:Pickaxe_ID_496_ParcelGoldMale1H"]
 };
+// 15.10's (CL-14937640) two packs, their text and lists from their own assets, their first days from the Fortnite Wiki's shop pages. 🟡 Their prices: no
+// source read gives December 2020's (the wiki has today's), so both have the Polar Legends Pack's $24.99.
+const royaltyAndWarriorsPack = {
+  ...pack(0, 0, 2499),
+  offerId: "core_bundle_br_royaltywarriors",
+  title: "Marvel: Royalty & Warriors Pack",
+  description: "Black Panther, Captain Marvel and Taskmaster outfits with their back blings, pickaxes and gliders",
+  shortDescription: offerHeading("Warriors can be formed for any reason, whether it be a king's responsibility, a soldier's duty or a hired gun's price.", "Includes the following cosmetics:"),
+  displayAssetPath: displayAsset("DA_Featured_RoyaltyAndWarriors_RMT"),
+  displayAssetDetails: true,
+  displayAssetFrom: 14937640,
+  metaInfo: {},
+  season: 15,
+  sold: [{ season: 15, from: Date.UTC(2020, 11, 22) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_986_Athena_Commando_M_PlumRetro_4AJA2", "AthenaBackpack:BID_685_PlumRetro_EY7ZM", "AthenaPickaxe:Pickaxe_ID_525_PlumRetro1H_3FBV3",
+    "AthenaGlider:Glider_ID_267_PlumRetro_R2CYE", "AthenaCharacter:CID_975_Athena_Commando_F_Cherry_B8XN5", "AthenaBackpack:BID_682_CherryFemale_RXEIW",
+    "AthenaPickaxe:Pickaxe_ID_517_CherryFemale_Z0S97", "AthenaGlider:Glider_ID_262_Cherry_Y3GIU", "AthenaCharacter:CID_988_Athena_Commando_M_Tiramisu_5KHZP",
+    "AthenaBackpack:BID_686_TiramisuMale_1YMN4", "AthenaPickaxe:Pickaxe_ID_530_TiramisuMale1H_R94F2"]
+};
+const frostLegendsPack = {
+  ...pack(0, 0, 2499),
+  offerId: "core_bundle_br_frostlegends",
+  title: "Frost Legends Pack",
+  description: "Snow Drift, Snowheart and Frost Broker outfits, the Ice Kitsune, Frosty Fox and Wings of Frost back blings and three pickaxes",
+  shortDescription: offerHeading("Winter's frostiest crew drifts into battle with the Frost Legends bundle.", "Includes the following cosmetics:"),
+  displayAssetPath: displayAsset("DA_Featured_FrozenLegends3Bundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 14937640,
+  metaInfo: {},
+  season: 15,
+  sold: [{ season: 15, from: Date.UTC(2020, 11, 25) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_982_Athena_Commando_M_DriftWinter", "AthenaBackpack:BID_680_DriftWinter", "AthenaBackpack:BID_681_DriftWinterFox",
+    "AthenaPickaxe:Pickaxe_ID_519_DriftWinterMale1H", "AthenaCharacter:CID_983_Athena_Commando_F_CupidWinter", "AthenaBackpack:BID_683_CupidWinterFemale",
+    "AthenaPickaxe:Pickaxe_ID_518_CupidWinterFemale1H", "AthenaCharacter:CID_987_Athena_Commando_M_Frostbyte", "AthenaPickaxe:Pickaxe_ID_522_FrostbyteMale"]
+};
 // Fortnite Crew (CoreV2 #1245), $11.99 a month from 2 December 2020. The client finds it by the id in its ItemShopConfiguration (SubscriptionOfferId, new in
 // 15.00) whichever storefront has it, and shows Crew nowhere without it; metaInfo IsSubscription (UFortStoreFrontOfferInfo::IsSubscriptionOffer 0x5E2EFC0)
 // makes the item shop's tile open the Crew screen, whose text is the page's "subscription" section (services/content/crew.js). It sits in
@@ -831,7 +869,7 @@ export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack,
-  ...crewPacks, diamondDivaPack, lastLaughBundle, ...foundersPackOffers];
+  ...crewPacks, diamondDivaPack, lastLaughBundle, royaltyAndWarriorsPack, frostLegendsPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);

@@ -141,7 +141,16 @@
     "kratos": { "title": "Kratos Bundle", "price": 2200, "firstBuild": 14835335, "note": "first sold on 3 December 2020 (15.00)",
       "items": ["AthenaCharacter:cid_964_athena_commando_m_historian_869bc", "AthenaBackpack:bid_658_historian_4rcg3", "AthenaPickaxe:pickaxe_id_508_historianmale_6bqsw", "AthenaGlider:glider_id_257_historian_vs0bj"] },
     "masterchief": { "title": "Master Chief Bundle", "price": 2600, "firstBuild": 14835335, "note": "first sold on 10 December 2020 (15.00); that the emote is in it is Core's best guess",
-      "items": ["AthenaCharacter:cid_971_athena_commando_m_jupiter_s0z6m", "AthenaBackpack:bid_665_jupiter_xd7ak", "AthenaPickaxe:pickaxe_id_510_jupitermale_g035v", "AthenaGlider:glider_id_258_jupitermale_lb0te", "AthenaDance:eid_jupiter_7jz9r"] }
+      "items": ["AthenaCharacter:cid_971_athena_commando_m_jupiter_s0z6m", "AthenaBackpack:bid_665_jupiter_xd7ak", "AthenaPickaxe:pickaxe_id_510_jupitermale_g035v", "AthenaGlider:glider_id_258_jupitermale_lb0te", "AthenaDance:eid_jupiter_7jz9r"] },
+    "survivorsinarms": { "title": "Survivors In Arms", "price": 2500, "firstBuild": 14937640, "displayAsset": "DA_Featured_wombatbundle",
+      "note": "first sold on 17 December 2020 (15.10); no list of its items was found: all six of its section that day are Core's best guess",
+      "items": ["AthenaCharacter:cid_977_athena_commando_m_wombat_r7q8k", "AthenaBackpack:bid_675_wombatmale_x18u5", "AthenaPickaxe:pickaxe_id_533_wombatmale_l7qpq", "AthenaCharacter:cid_976_athena_commando_f_wombat_0grtq", "AthenaBackpack:bid_676_wombatfemale_6pejz", "AthenaPickaxe:pickaxe_id_532_wombatfemale_cwe2d"] },
+    "gleamteam": { "title": "Gleam Team", "price": 2500, "firstBuild": 14937640, "displayAsset": "DA_Featured_NeonBundle",
+      "note": "first sold on 31 December 2020 (15.10); no list of its items was found: its set, all seven of them in that day's shop, is Core's best guess",
+      "items": ["AthenaCharacter:cid_729_athena_commando_m_neon", "AthenaBackpack:bid_669_neonmale", "AthenaCharacter:cid_731_athena_commando_f_neon", "AthenaBackpack:bid_670_neonfemale", "AthenaPickaxe:pickaxe_id_524_neon", "AthenaGlider:glider_id_266_neon", "AthenaItemWrap:wrap_314_neon"] },
+    "edgefactor": { "title": "Edge Factor Bundle", "price": 2300, "firstBuild": 14937640, "displayAsset": "DA_Featured_StarsBundle",
+      "note": "first sold on 7 January 2021 (15.10)",
+      "items": ["AthenaCharacter:cid_730_athena_commando_m_stars", "AthenaBackpack:bid_667_starsmale", "AthenaCharacter:cid_732_athena_commando_f_stars", "AthenaBackpack:bid_668_starsfemale", "AthenaPickaxe:pickaxe_id_527_stars", "AthenaGlider:glider_id_269_stars"] }
   },
   "notListed": {
     "Sinister Striker": "an outfit sold with its back bling, its offer the season history's (tools/itemshop/rules.mjs bundles)",

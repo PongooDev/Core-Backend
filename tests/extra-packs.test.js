@@ -226,7 +226,9 @@ const panelTexts = {
   core_bundle_br_lavalegends: "Bring the heat this season with the Lava Legends pack!",
   core_bundle_br_polarlegends: "Put the competition on ice with the Polar legends pack.",
   core_starter_br_s15: "Shine like a diamond with the Diamond Diva pack.",
-  core_bundle_br_lastlaugh: "Genius comes in many forms - "
+  core_bundle_br_lastlaugh: "Genius comes in many forms - ",
+  core_bundle_br_royaltywarriors: "Warriors can be formed for any reason, ",
+  core_bundle_br_frostlegends: "Winter's frostiest crew drifts into battle with the Frost Legends bundle."
 };
 test("#563c: every real-money pack whose own display asset has the details panel's text carries it, and no other pack invents one", () => {
   const packs = extraPacks().filter((offer) => offer.displayAssetPath);
