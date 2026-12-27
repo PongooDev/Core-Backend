@@ -12,6 +12,7 @@ import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest, heldItemsOf } from "../src/gamedata/athena.js";
 import { dataBuild } from "../src/gamedata/read.js";
+import { brokenChallenges, configureChallenges } from "../src/profiles/challenges.js";
 import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
 import { buyBattlePass } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
@@ -461,6 +462,57 @@ test("an Epic quest done moves its Milestone and every Epic Quest Reward, and ea
     fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 }));
+
+// The paks hold Weeks 3 to 15 and the Legendary Weeks 4 to 15 as stand-ins ("[PH] Placeholder", Athena.Quests.Blank), which no event can count.
+test("no day of the season gives a stand-in week, and the goals past the quests 15.00 has are on the list of what can't be completed", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-weeks-"));
+  configureEvents(replay);
+  try {
+    let session;
+    const done = { Epic: new Set(), Legendary: new Set() };
+    const goals = {};
+    for (let day = 0; day <= 100; day++) {
+      await atMoment(new Date(Date.parse("2020-12-02T15:00:00Z") + day * 24 * 60 * 60 * 1000).toISOString(), () => inBuild(v1500, () => {
+        if (!session) {
+          session = openSession(createProfileStore(dataDir), "weeks");
+          setUpAthena(session);
+          buyBattlePass(session, seasonRewardFunctions());
+        }
+        for (let advance = null; !advance || advance.length;) {
+          athenaQuestLogin(session);
+          advance = [];
+          for (const { templateId, attributes } of Object.values(session.profile("athena").profile.items)) {
+            const id = templateId.toLowerCase().replace("quest:", "");
+            const goal = /complete_[el]quest|alternatestyles/.test(id) && getAthenaQuest(id)?.objectives[0];
+            if (goal && goal.itemEvent !== "HasLeveledUpAthenaSeason") goals[id] = goal.count;
+            const week = Number(/^quest_s15_w(\d+)_(vr|sr)_/.exec(id)?.[1] ?? 0);
+            if (!week && !/^quest_s15_cosmos_/.test(id)) continue;
+            assert.ok(week <= (id.includes("_sr_") ? 3 : 2), `${id} on day ${day}`);
+            done[getAthenaQuest(id).rarity].add(id);
+            if (week && attributes.quest_state === "Active") advance.push(...getAthenaQuest(id).objectives.map(({ name, count }) => ({ statName: name, count })));
+          }
+          if (advance.length) advanceAthenaObjectives(session, advance);
+        }
+      }));
+    }
+    // The Mandalorian's quests come one with another's reward: all nine, not only those begun here.
+    const cosmos = inBuild(v1500, () => Object.keys(athenaChallengeBundles()).filter((id) => id.startsWith("questbundle_s15_cosmos_")).length);
+    const epic = [...done.Epic].filter((id) => !id.includes("cosmos")).length + cosmos;
+    assert.deepEqual([epic, done.Legendary.size], [23, 15]);
+    assert.equal(Object.keys(goals).length, 22);
+    const past = Object.keys(goals).filter((id) => goals[id] > (id.includes("lquest") ? done.Legendary.size : epic));
+    assert.deepEqual(past.sort(), brokenChallenges.filter(({ builds }) => builds.includes(v1500)).map(({ quest }) => quest).sort());
+
+    // The host's switch completes them.
+    configureChallenges({ completeBrokenChallenges: true });
+    await atMoment("2020-12-20T12:00:00Z", () => inBuild(v1500, () => athenaQuestLogin(session)));
+    for (const id of ["quest_s15_milestone_complete_equest_q05", "quest_s15_milestone_complete_lquest_q05"]) assert.equal(stateOf(session.profile("athena").profile, id), "Claimed", id);
+  } finally {
+    configureChallenges(null);
+    configureEvents(null);
+    fs.rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+  }
+});
 
 test("the characters met are a collection beside the fish", () => withPlayer("Characters1500", async ({ asServer, profileOf }) => {
   const meet = (contextTags, properties, extra = {}) => asServer("BulkUpdateCollections", "collections", { items: [{ category: "CollectableCharacter:Tandem", variant: "AISpawnerData.Type.Tandem.Guide",

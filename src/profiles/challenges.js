@@ -167,7 +167,19 @@ export const brokenChallenges = [
   { quest: "quest_s13_w6_xpcoins_gold", title: "Collect Gold XP Coins (Week 6)", builds: ["14113327"],
     reason: "13.40's own map places none of its three coins." },
   { quest: "quest_s13_w7_xpcoins_gold", title: "Collect Gold XP Coins (Week 7)", builds: ["14113327"],
-    reason: "13.40's own map places none of its three coins." }
+    reason: "13.40's own map places none of its three coins." },
+  // 15.00 (CL-14835335) finishes two of Season 5's fifteen weeks and three of its weeks of Legendary Quests (lastFinishedWeek), so it gives 23 Epic
+  // quests (14 weekly, the Mandalorian's 9) and 15 Legendary ones for goals of up to 80 and 60. Only one other Epic quest comes, Longshot's match quest
+  // (Quest_Transient_Longshot_VR_Q01, a headshot from 150 m), and it counts each time it is done: it can carry an Epic goal on, by dozens of matches.
+  ...[["quest_s15_milestone_complete_equest_q03", 25], ["quest_s15_milestone_complete_equest_q04", 50], ["quest_s15_milestone_complete_equest_q05", 75],
+    ["quest_s15_style_alternatestyles_03_q02", 26], ["quest_s15_style_alternatestyles_04_q01", 33], ["quest_s15_style_alternatestyles_05_q02", 40],
+    ["quest_s15_style_alternatestyles_06_q01", 45], ["quest_s15_style_alternatestyles_07_q02", 52], ["quest_s15_style_alternatestyles_08_q01", 59],
+    ["quest_s15_style_alternatestyles_09_q02", 66], ["quest_s15_style_alternatestyles_10_q01", 73], ["quest_s15_style_alternatestyles_11_q02", 80]
+  ].map(([quest, goal]) => ({ quest, title: `Complete Epic Quests (${goal})`, builds: ["14835335"],
+    reason: "15.00 has two of the season's fifteen weeks: 23 Epic quests, and past them only Longshot's match quest, again and again." })),
+  ...[["quest_s15_milestone_complete_lquest_q03", 20], ["quest_s15_milestone_complete_lquest_q04", 40], ["quest_s15_milestone_complete_lquest_q05", 60]
+  ].map(([quest, goal]) => ({ quest, title: `Complete Legendary Quests (${goal})`, builds: ["14835335"],
+    reason: "15.00 has three weeks of Legendary Quests, 15 quests, and no other Legendary one." }))
 ];
 export const completeBrokenChallenges = (settingsValue = settingsProvider()) => settingsValue?.completeBrokenChallenges === true;
 // The list entry for a challenge on a build, when it is one of the broken ones there.

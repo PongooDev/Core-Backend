@@ -40,18 +40,25 @@ function withSession(build, settings, run) {
 const held = (session, questId) => Object.values(session.profile("athena").profile.items).find((item) => item.templateId.toLowerCase() === `quest:${questId}`);
 const stars = (session) => { const stats = session.profile("athena").profile.stats.attributes; return (stats.book_level ?? 1) * 1000 + (stats.book_xp ?? 0) + (stats.xp ?? 0) + (stats.level ?? 1) * 100000; };
 
+// 15.00's goals for more Epic and Legendary quests than it gives (tests/build1500.test.js counts them).
+const unreachable1500 = ["complete_equest_q03", "complete_equest_q04", "complete_equest_q05"].map((id) => `quest_s15_milestone_${id}`)
+  .concat(["03_q02", "04_q01", "05_q02", "06_q01", "07_q02", "08_q01", "09_q02", "10_q01", "11_q02"].map((id) => `quest_s15_style_alternatestyles_${id}`))
+  .concat(["q03", "q04", "q05"].map((id) => `quest_s15_milestone_complete_lquest_${id}`));
+
 test("the list: each confirmed challenge has its issue and builds", () => {
   assert.deepEqual(brokenChallenges.map((entry) => entry.quest), [
     "quest_br_watch_replay", "quest_br_visit_scavengerhunt_stormcircles",
     "quest_br_eliminate_weapon_minigunlmg", "quest_br_eliminate_weapon_minigun", "quest_br_damage_minigun",
     "quest_br_score_goals", "quest_br_destroy_specifictargets", "quest_fnm_damage_monsterspawners",
     "quest_s11_alterego_05c", "quest_s13_w6_q04", "quest_s13_w7_xpcoins_blue",
-    "quest_s13_w7_xpcoins_blue", "quest_s13_w5_xpcoins_green", "quest_s13_w6_xpcoins_gold", "quest_s13_w7_xpcoins_gold"
+    "quest_s13_w7_xpcoins_blue", "quest_s13_w5_xpcoins_green", "quest_s13_w6_xpcoins_gold", "quest_s13_w7_xpcoins_gold",
+    ...unreachable1500
   ]);
   // 11.10's, 13.30's two and 13.40's four coin quests have no issue, only the reason.
   assert.deepEqual(brokenChallenges[8].builds, ["9901083"]);
   assert.ok(brokenChallenges[8].reason && !brokenChallenges[8].url && !brokenChallenges[8].issue);
-  for (const [i, entry] of brokenChallenges.slice(9).entries()) { assert.deepEqual(entry.builds, [i < 2 ? "13884634" : "14113327"]); assert.ok(entry.reason && !entry.url && !entry.issue); }
+  for (const [i, entry] of brokenChallenges.slice(9, 15).entries()) { assert.deepEqual(entry.builds, [i < 2 ? "13884634" : "14113327"]); assert.ok(entry.reason && !entry.url && !entry.issue); }
+  for (const entry of brokenChallenges.slice(15)) { assert.deepEqual(entry.builds, ["14835335"]); assert.ok(entry.reason && entry.title); }
   for (const entry of brokenChallenges.slice(0, 8)) {
     // An issue, or the commit that found it where no one opened one.
     assert.match(entry.url, /^https:\/\/github\.com\/PongooDev\/.+\/(issues\/\d+|commit\/[0-9a-f]{7,40})$/);
