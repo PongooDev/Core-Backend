@@ -2799,9 +2799,10 @@ static class ContentPaths
         return feature.Success ? $"{Features}{feature.Groups[1].Value}/Content/{feature.Groups[2].Value}" : path;
     }
 
-    // The season's plugin, whose quests, bundles, schedules and tokens are the season's own.
+    // The season's plugin, whose quests, bundles, schedules and tokens are the season's own. 15.00's bounties have a plugin
+    // of their own (Bounties), with the quests a match gives the hunter, the target and the target's squad.
     public static bool IsSeasonFeature(string file) => Regex.IsMatch(file, $@"^{Features}BattlepassS\d+/", RegexOptions.IgnoreCase);
-    public static bool IsSeasonItem(string file) => Regex.IsMatch(file, $@"^{Features}BattlepassS\d+/Content/Items/", RegexOptions.IgnoreCase);
+    public static bool IsSeasonItem(string file) => Regex.IsMatch(file, $@"^{Features}(BattlepassS\d+/Content/Items|Bounties/Content/HuntingPlayer/Quests/Items)/", RegexOptions.IgnoreCase);
 }
 
 sealed class AssetTypes

@@ -271,6 +271,20 @@ test("a week's quests come one after the other, count by their objective names a
     assert.equal(count(athena, "quest_s15_milestone_complete_cquest_q01", "quest_s15_milestone_complete_cquest"), 1);
     assert.equal(stateOf(athena, "quest_s15_transient_bigchuggus_q01"), null, "never a profile item");
 
+    // The bounties' own quests (GameFeatures/Bounties) name no rarity, as Brutus' uncommon ones, and count as them.
+    const bounties = { hunter_ind: 70, hunter_ind_poached: 30, protector_ind: 50, target_ind: 50 };
+    for (const [bounty, bars] of Object.entries(bounties)) {
+      const quest = inBuild(v1500, () => getAthenaQuest(`quest_bounty_${bounty}`));
+      assert.deepEqual([quest?.type, quest?.rewards], ["AthenaTransientQuest", [{ quantity: bars, templateId: "WorldItem:athena_wadsitemdata" }]], bounty);
+    }
+    const uncommon = (profile) => count(profile, "quest_s15_milestone_complete_ucquest_q01", "quest_s15_milestone_complete_ucquest");
+    const before = uncommon(athena);
+    const bounty = (reached) => ({ templateId: "Quest:quest_bounty_hunter_ind", objectives: [{ statName: "quest_bounty_hunter_ind_obj0", count: reached }] });
+    await asServer("UpdateQuests", "athena", { advance: [], grantedTransientQuests: [bounty(1), bounty(0)] });
+    athena = await profileOf("athena");
+    assert.equal(uncommon(athena), before + 1);
+    assert.equal(stateOf(athena, "quest_bounty_hunter_ind"), null, "never a profile item");
+
     // The game server sends a report until it is answered: its reportId counts once, both lists alike; another id is another quest done.
     const report = (reportId, extra = {}) => asServer("UpdateQuests", "athena", { reportId, advance: [{ statName: "Quest_S15_W1_VR_Q05_obj0", count: 10 }], ...extra,
       grantedTransientQuests: [{ templateId: "Quest:quest_s15_transient_bigchuggus_q01", objectives: [{ statName: "quest_s15_transient_bigchuggus_q01_obj0", count: 50 }] }] });
