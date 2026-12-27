@@ -2,7 +2,7 @@ import { McpError } from "../../../errors.js";
 import { bundleTiers } from "../../../battlepass/season2.js";
 import { grantCosmetic, isLentCosmetic, ownsCosmetic, seasonRewardFunctions } from "../../../profiles/athena.js";
 import { battlePassGiftBox, battlePassPurchaseGiftBox, giveGiftBox } from "../../../profiles/giftboxes.js";
-import { buyBattlePass, buyTiers, recordBattlePassSpend, tiersLeft } from "../../../profiles/seasons.js";
+import { buyBattlePass, buyTiers, countFulfillment, fulfillmentsOf, recordBattlePassSpend, tiersLeft } from "../../../profiles/seasons.js";
 import { lootEntry, spendMtx } from "../../../profiles/items.js";
 import { noteShopPurchase } from "../../../profiles/origins.js";
 import { grant, itemEvent } from "../../../profiles/progress.js";
@@ -117,6 +117,13 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
     if (offer.battlePass !== "tier" && owns) {
       throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", "You already own the Battle Pass");
     }
+    // Season 15's level bundle: 25 levels once per account, for a holder of the pass (battlepass/season2.js levelBundleOfferIds).
+    if (offer.levelBundle && !owns) {
+      throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", "You need the Battle Pass to buy its levels");
+    }
+    if (offer.levelBundle && fulfillmentsOf(session, offer.offerId) > 0) {
+      throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed", "The level bundle can be bought once per account");
+    }
     const tiers = offer.battlePass === "tier" ? purchaseQuantity * (offer.tiers ?? 1) : offer.battlePass === "bundle" ? bundleTiers : 0;
     if (tiers > tiersLeft(athena)) {
       throw new McpError("errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed",
@@ -135,6 +142,7 @@ export function purchaseCatalogEntry({ req, session, notifications, sessionFor, 
     for (const { requiredId, minQuantity } of tokenRequirements) spendItem(athenaTracker, requiredId, minQuantity);
     const items = [];
     if (offer.battlePass !== "tier") items.push(...buyBattlePass(session, seasonRewardFunctions()));
+    if (offer.levelBundle) countFulfillment(session, offer.offerId);
     if (tiers) items.push(...buyTiers(session, tiers, seasonRewardFunctions()));
     // 3.0's purchase screen (Core-Backend #202): a GiftBox:GB_BattlePass of what the purchase gave (profiles/giftboxes.js);
     // from 5.0 the pass's own purchase is a GiftBox:GB_BattlePassPurchased, whose animation plays first (#326).

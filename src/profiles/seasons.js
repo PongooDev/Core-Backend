@@ -790,8 +790,11 @@ export const tiersLeft = (profile) => Math.max(0, lastTier() - (profile.stats.at
 
 // The pass counted in profile0's in_app_purchases.fulfillmentCounts, which the bundle offer's DenyOnFulfillment reads
 // (battlepass/season2.js passFulfillmentId).
-function countPassFulfillment(session) {
-  const offerId = passFulfillmentId();
+const countPassFulfillment = (session) => countFulfillment(session, passFulfillmentId());
+
+// A purchase counted in profile0's in_app_purchases.fulfillmentCounts, and how many there are.
+export const fulfillmentsOf = (session, offerId) => session.profile("profile0").profile.stats.attributes.in_app_purchases?.fulfillmentCounts?.[offerId] ?? 0;
+export function countFulfillment(session, offerId) {
   if (!offerId) return;
   const tracker = session.profile("profile0");
   const current = tracker.profile.stats.attributes.in_app_purchases ?? {};

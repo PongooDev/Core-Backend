@@ -436,6 +436,16 @@ export const passFulfillmentId = () => {
 // struck-through price isn't recorded.
 const bundleValue = (seasonNumber, passPrice) => (seasonNumber >= 12 ? passPrice + bundleTiers * tierPrice : 0);
 
+// Season 15's screens read how many levels an offer adds from its metaInfo: LevelsToGrant ("Confirm & Add {0} Levels", 15.00 0x5D64420, -1
+// without it: CoreV2 #1245), which the bundle carries from then on.
+const levelsToGrantSeason = 15;
+// Season 15's screen no longer sells the bundle alone: "Looking for the Battle Bundle? You can now add 25 levels to your battle pass at any
+// time!" is AthenaSeason15's BattlePassLevelBundleOfferID, found by that id (0x5D5EA70) and named "25 Levels" from LevelsToGrant and
+// IsLevelBundle (0x5E25AB0), "(Limit 1)" (0x58F2CC0): once per account, for a holder of the pass. The extractor doesn't read that id. 🟡 Its
+// price isn't in the client: the bundle's less the pass's. It is listed before the bundle, as the screen takes the storefront's last other
+// offer for the bundle.
+const levelBundleOfferIds = { 15: "EA30D13B4D3F33BBB351C78BBCC763E1" };
+
 const seasonOffers = () => {
   const season = athenaSeason();
   if (!season) return [];
@@ -461,12 +471,23 @@ const seasonOffers = () => {
   ] : [];
   const denied = freeToken ? requiring("DenyOnItemOwnership") : {};
   const bundleDenied = { requirements: [...(denied.requirements ?? []), heldPass] };
+  const levels = season.seasonNumber >= levelsToGrantSeason ? { metaInfo: { LevelsToGrant: String(bundleTiers) } } : {};
+  const levelBundleId = levelBundleOfferIds[season.seasonNumber];
+  const levelBundle = levelBundleId ? [
+    offer({ offerId: levelBundleId, devName: `BR.Season${season.seasonNumber}.LevelBundle.01`, battlePass: "tier", tiers: bundleTiers, levelBundle: true,
+      title: "Levels", shortDescription: name, description: `Adds ${bundleTiers} levels to your Battle Pass.`,
+      price: bundlePrice - battlePassPrice, displayAssetPath: asset(texts.bundleAsset),
+      metaInfo: { LevelsToGrant: String(bundleTiers), IsLevelBundle: "true" },
+      requirements: [{ requiredId: passFulfillmentId(), requirementType: "RequireFulfillment", minQuantity: 1 },
+        { requiredId: levelBundleId, requirementType: "DenyOnFulfillment", minQuantity: 1 }] })
+  ] : [];
   return [
     ...discounted,
     offer({ ...pass, offerId: season.battlePassOfferId || texts.passOfferId, devName: `BR.Season${season.seasonNumber}.BattlePass.01`,
       price: battlePassPrice, regularPrice: Math.max(battlePassPrice, passRegularPrice), ...denied }),
+    ...levelBundle,
     offer({ ...bundle, offerId: `core_br_season${season.seasonNumber}_battlebundle`, devName: `BR.Season${season.seasonNumber}.BattleBundle.01`,
-      price: bundlePrice, regularPrice: Math.max(bundlePrice, bundleValue(season.seasonNumber, battlePassPrice)), ...bundleDenied }),
+      price: bundlePrice, regularPrice: Math.max(bundlePrice, bundleValue(season.seasonNumber, battlePassPrice)), ...levels, ...bundleDenied }),
     offer({ offerId: seasonTierOfferId(season), devName: `BR.Season${season.seasonNumber}.SingleTier.01`, battlePass: "tier",
       title: "Battle Pass Level", shortDescription: "Get great rewards now!", description: "Get great rewards now!", price: tierPrice, displayAssetPath: "" })
   ];
@@ -512,7 +533,7 @@ export const battlePassOffers = ({ ownsPass = false } = {}) => seasonOffers()
 
 // Every Battle Pass offer, owned or not, for a purchase.
 export const anyBattlePassOffer = (offerId) => seasonOffers().find((offer) => offer.offerId === offerId)
-  ?? (offerId === tierOfferId ? seasonOffers().find((offer) => offer.battlePass === "tier") : undefined);
+  ?? (offerId === tierOfferId ? seasonOffers().find((offer) => offer.battlePass === "tier" && !offer.levelBundle) : undefined);
 
 // The admin panel's view of the season's tiers: each tier's free and Battle Pass rewards, by name.
 export function seasonTiers() {

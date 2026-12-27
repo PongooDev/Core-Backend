@@ -127,6 +127,38 @@ test("the Battle Pass costs 950 and gives the Mandalorian and the first Beskar Q
   assert.equal(stateOf(athena, "quest_s15_cosmos_q01b"), "Active");
 }));
 
+const rich = (port, player, quantity) => call(port, "POST", `/admin/api/accounts/${player.accountId}/currency`, undefined, { key: "vbucks", quantity });
+const buy = (port, player, offerId, currency = "MtxCurrency") => mcp(port, player.token, player.accountId, "client", "PurchaseCatalogEntry", "common_core",
+  { offerId, purchaseQuantity: 1, currency, currencySubType: "", expectedTotalPrice: 0, gameContext: "" });
+const storefront = async (port, player, wanted) => (await call(port, "GET", "/fortnite/api/storefront/v2/catalog", player.token)).body.storefronts
+  .find(({ name }) => name === wanted).catalogEntries;
+const metaOf = (offer) => Object.fromEntries(offer.metaInfo.map(({ key, value }) => [key, value]));
+const vbucksOf = (profile) => Object.values(profile.items).filter(({ templateId }) => /^currency:mtx/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0);
+
+test("the Battle Bundle and the level bundle say that they add 25 levels, and add them (CoreV2 #1245)", () => withPlayer("Bundle1500", async ({ port, player, profileOf, login }) => {
+  const levelBundle = "EA30D13B4D3F33BBB351C78BBCC763E1";
+  await login();
+  await rich(port, player, 10000);
+  let offers = await storefront(port, player, "BRSeason15");
+  const bundle = offers.find(({ devName }) => devName === "BR.Season15.BattleBundle.01");
+  assert.equal(metaOf(bundle).LevelsToGrant, "25");
+  // The screen takes the last offer that is neither the pass nor a level for the bundle.
+  const ids = offers.toSorted((one, other) => other.sortPriority - one.sortPriority).map(({ offerId }) => offerId);
+  assert.ok(ids.indexOf(levelBundle) < ids.indexOf(bundle.offerId));
+  const levels = offers.find(({ offerId }) => offerId === levelBundle);
+  assert.deepEqual([metaOf(levels), levels.title, levels.prices[0].finalPrice], [{ LevelsToGrant: "25", IsLevelBundle: "true" }, "Levels", 1850]);
+  assert.notEqual((await buy(port, player, levelBundle)).status, 200, "only with the pass");
+
+  assert.equal((await buy(port, player, bundle.offerId)).status, 200);
+  let athena = await profileOf("athena");
+  assert.deepEqual([athena.stats.attributes.book_purchased, athena.stats.attributes.book_level, athena.stats.attributes.level], [true, 26, 26]);
+  assert.equal((await buy(port, player, levelBundle)).status, 200);
+  athena = await profileOf("athena");
+  assert.deepEqual([athena.stats.attributes.book_level, athena.stats.attributes.level], [51, 51]);
+  assert.notEqual((await buy(port, player, levelBundle)).status, 200, "once per account");
+  assert.equal(vbucksOf(await profileOf("common_core")), 10000 - 2800 - 1850 + 700, "the 51 levels give 700");
+}));
+
 test("a week's quests come one after the other, count by their objective names and give the Milestones their rarity", () => atMoment("2020-12-02T23:00:00Z", () =>
   withPlayer("Quests1500", async ({ profileOf, login, asServer }) => {
     await login();
