@@ -7,9 +7,10 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { imageHosts } from "../src/services/content/imagehosts.js";
 import { partyRoyaleRevisions, partyRoyaleShow, partyRoyaleShowsValue, partyRoyaleVideoFile, partyRoyaleVideoValue } from "../src/services/content/partyroyale.js";
+import { videoAddressProblem } from "../src/proxy.js";
 import { get, post, send, startBackend } from "./helpers.js";
 
-// PongooDev/CoreV2#1162: what plays on Party Royale's screens (12.50 to 14.10, services/content/partyroyale.js). The files here are
+// PongooDev/CoreV2#1162: what plays on Party Royale's screens (12.50 to 15.10, services/content/partyroyale.js). The files here are
 // boxes alone, with no picture or sound in them.
 const theatre = "zVEuFPigBeWeAVTu";
 const stage = "fTpbbVJbTHfGrFnH";
@@ -73,6 +74,39 @@ test("only the builds with the screens are given a show, and only a shown addres
   assert.deepEqual(Object.keys(before), ["Papaya1", "Papaya2"]);
   assert.equal(before.Papaya1, after.Papaya1);
   assert.notEqual(before.Papaya2, after.Papaya2);
+});
+
+test("an address is refused when its site doesn't send the video in parts, as the game asks for it (CoreV2#1162)", async () => {
+  const problem = (...answers) => videoAddressProblem("https://media.example.com/show.mp4", async () => {
+    const answer = answers.shift();
+    if (!answer) throw new Error("no answer");
+    return answer;
+  });
+  assert.equal(await problem({ status: 206, contentRange: "bytes 1-16/900" }), null);
+  assert.match(await problem({ status: 200 }), /only sends a video whole/);
+  assert.match(await problem({ status: 206 }), /only sends a video whole/);
+  assert.match(await problem({ status: 404 }), /answers 404/);
+  assert.equal(await problem({ status: 302, location: "/files/show.mp4" }, { status: 206, contentRange: "bytes 1-16/900" }), null);
+  assert.match(await problem({ status: 302, location: "https://other.example.com/show.mp4" }), /another site \(other\.example\.com\)/);
+  for (const unknown of [undefined, { status: 503 }, { status: 429 }]) assert.equal(await problem(unknown), null, "left to the players' games");
+
+  const asked = [];
+  const backend = await startBackend({ askVideoSite: async (url) => {
+    asked.push(url.href);
+    return url.pathname === "/parts.mp4" ? { status: 206, contentRange: "bytes 1-16/900" } : { status: 200 };
+  } });
+  try {
+    const save = (body) => post(backend.port, "/admin/api/settings", undefined, body);
+    const stageShows = (video) => save({ partyRoyaleShows: { stage: { show: "video", video } } });
+    assert.equal((await stageShows("https://media.example.com/whole.mp4")).status, 400);
+    assert.equal((await save({ creativeVideos: [{ id: "myVideo", video: "https://media.example.com/whole.mp4" }] })).status, 400);
+    assert.equal((await stageShows("https://media.example.com/parts.mp4")).status, 200);
+    assert.equal(asked.length, 3);
+    assert.equal((await stageShows("https://media.example.com/live.m3u8")).status, 200);
+    assert.equal(asked.length, 3, "a playlist's parts are files of their own");
+  } finally {
+    backend.close();
+  }
 });
 
 test("the admin panel's choice is what each screen's programme answers, and a file is served in parts", async () => {
@@ -146,7 +180,7 @@ test("the admin panel's choice is what each screen's programme answers, and a fi
     const count = asked.length;
     const late = readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "14312695")).body);
     assert.equal(late.partysync, true);
-    assert.deepEqual(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "14354056")).body), late);
+    for (const build of ["14354056", "14550713", "14786821", "15014719"]) assert.deepEqual(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, build)).body), late, build);
     assert.equal(late.duration, 90);
     assert.match(late.playlists[0].url, /^http:\/\/fortnite-vod\.akamaized\.net\/core-party-royale\/[0-9a-f]{24}\.mp4$/);
     assert.equal(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "13137020")).body).partysync, false);

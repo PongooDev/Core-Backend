@@ -92,7 +92,8 @@ test("the admin panel's list answers a TV's Custom Video ID, and every other id 
   });
   upstream.listen(0, "127.0.0.1");
   await once(upstream, "listening");
-  const backend = await startBackend({ videoUpstream: () => ({ request: http.request, host: "127.0.0.1", port: upstream.address().port }) });
+  const backend = await startBackend({ askVideoSite: async () => ({ status: 206, contentRange: "bytes 1-16/900" }),
+    videoUpstream: () => ({ request: http.request, host: "127.0.0.1", port: upstream.address().port }) });
   const fetch = (url, changelist = "14354056") => new Promise((resolve, reject) => {
     http.get({ host: "127.0.0.1", port: backend.port, path: url,
       headers: { Host: new URL(url).host, "User-Agent": `Fortnite/++Fortnite+Release-14.20-CL-${changelist} Windows/10.0.19045.1.768.64bit` } }, (response) => {

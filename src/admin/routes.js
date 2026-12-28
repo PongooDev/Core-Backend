@@ -56,6 +56,7 @@ import {
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
 import { creativeVideosProblem, creativeVideosValue } from "../services/content/creativevideos.js";
+import { videoAddressProblem } from "../proxy.js";
 import { checkPartyRoyaleVideo, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
 import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
@@ -1662,8 +1663,14 @@ export function adminRoutes(context) {
     res.json({ screens: partyRoyaleScreens.map(({ id, name }) => ({ id, name })), shows: settings?.get?.().partyRoyaleShows ?? null, videos: partyRoyaleVideos(dataDir) });
   });
 
+  // Why the game can't play a host's video, or null. An .m3u8's parts are files of their own.
+  const videoProblem = async (video) => {
+    if (!/^https?:/i.test(video)) return checkPartyRoyaleVideo(dataDir, video).problem;
+    return /\.mp4$/.test(new URL(video).pathname) ? videoAddressProblem(video, context.config?.askVideoSite) : null;
+  };
+
   // Update server settings
-  router.post("/admin/api/settings", (req, res) => {
+  router.post("/admin/api/settings", async (req, res) => {
     if (!settings?.update) return invalid(res, "Settings store not available");
     if (req.body?.remoteAdmin !== undefined) {
       // Opening the admin to other devices, or closing it, is this PC's call alone.
@@ -1693,7 +1700,7 @@ export function adminRoutes(context) {
       if (!shows) return invalid(res, "Pick a file of the videos folder, or give an http:// or https:// address on the internet that ends in .mp4 or .m3u8 (small letters)");
       for (const { id, name } of partyRoyaleScreens) {
         const { show, video } = req.body.partyRoyaleShows[id] === undefined || shows[id].show !== "video" ? {} : shows[id];
-        const problem = show && !/^https?:/i.test(video) ? checkPartyRoyaleVideo(dataDir, video).problem : null;
+        const problem = show ? await videoProblem(video) : null;
         if (problem) return invalid(res, `${name}: ${problem}`);
       }
     }
@@ -1706,7 +1713,7 @@ export function adminRoutes(context) {
       // One whose file is gone since doesn't keep the others from being saved.
       const known = new Set((settings.get().creativeVideos ?? []).map(({ id, video }) => `${id} ${video}`));
       for (const { id, video } of videos.filter((entry) => !known.has(`${entry.id} ${entry.video}`))) {
-        const problem = /^https?:/i.test(video) ? null : checkPartyRoyaleVideo(dataDir, video).problem;
+        const problem = await videoProblem(video);
         if (problem) return invalid(res, `${id}: ${problem}`);
       }
     }

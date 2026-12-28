@@ -25,6 +25,36 @@ export const publicLookup = (hostname, options, callback, resolve = dns.lookup) 
 const epicHosts = new Set([...epicImageHosts, ...epicVideoHosts]);
 export const lookupOf = (host) => (epicHosts.has(host.toLowerCase().replace(/\.$/, "")) ? dns.lookup : publicLookup);
 
+// Why the game can't play the .mp4 at this address, or null. Its player reads the file's index with one plain request and every
+// part of the video with a range request, which it takes only as a 206 with a Content-Range ("Did not receive
+// HTTP 206 for range request"): from a site that sends the whole file instead, a screen stays dark and starts over every 20
+// seconds (PongooDev/CoreV2#1162). A site this PC can't ask just now is left to the players' games. ask: tests give their own.
+export async function videoAddressProblem(address, ask = askForPart) {
+  const inFolder = "Put the file in the videos folder instead";
+  let url = new URL(address);
+  for (let hop = 0; hop < 4; hop += 1) {
+    const { status, contentRange, location } = await ask(url).catch(() => ({}));
+    if (status === 206 && contentRange) return null;
+    if (status >= 200 && status < 300) return `This site only sends a video whole, and the game asks for it in parts. ${inFolder}`;
+    if (status >= 400 && status < 500 && status !== 429) return `This site answers ${status} when it is asked for the video. ${inFolder}`;
+    if (!(status >= 300 && status < 400) || !location || !URL.canParse(location, url)) return null;
+    const next = new URL(location, url);
+    // The players' proxy lets them reach the address's own site only (imagehosts.js).
+    if (next.host !== url.host || next.protocol !== url.protocol) return `This address leads on to another site (${next.host}), which the game can't follow. ${inFolder}`;
+    url = next;
+  }
+  return "This address only leads on to other addresses";
+}
+
+const askForPart = (url) => new Promise((resolve, reject) => {
+  const request = (url.protocol === "https:" ? https : http).get(url, { agent: false, lookup: publicLookup, signal: AbortSignal.timeout(10_000),
+    headers: { Range: "bytes=1-16", "User-Agent": "Mozilla/5.0", "Accept-Encoding": "identity" } }, (response) => {
+    resolve({ status: response.statusCode, contentRange: response.headers["content-range"], location: response.headers.location });
+    response.destroy();
+  });
+  request.on("error", reject);
+});
+
 // isImageHost(target): whether a CONNECT target or an absolute-form request's "host:port" is a picture host that is
 // tunnelled or forwarded to the real site (services/content/imagehosts.js, Core-Backend #260). Every other host is the
 // backend's own, as before.
