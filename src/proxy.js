@@ -8,7 +8,7 @@ import selfsigned from "selfsigned";
 import { getBuild } from "./builds/detect.js";
 import { log } from "./log.js";
 import { isLocalTarget } from "./network.js";
-import { epicImageHosts, epicVideoHosts } from "./services/content/imagehosts.js";
+import { epicImageHosts, epicVideoHosts, imageHostOf } from "./services/content/imagehosts.js";
 import { audioOnlyMaster, audioOnlyQuery, firstVariant, olderStream, playlistSeconds, stationBlurl, stationProgramme } from "./services/content/radiostations.js";
 
 // The lookup for a name an admin gave (a picture's or a video's address, imagehosts.js): one that leads to this PC or its
@@ -39,8 +39,8 @@ export async function videoAddressProblem(address, ask = askForPart) {
     if (status >= 400 && status < 500 && status !== 429) return `This site answers ${status} when it is asked for the video. ${inFolder}`;
     if (!(status >= 300 && status < 400) || !location || !URL.canParse(location, url)) return null;
     const next = new URL(location, url);
-    // The players' proxy lets them reach the address's own site only (imagehosts.js).
-    if (next.host !== url.host || next.protocol !== url.protocol) return `This address leads on to another site (${next.host}), which the game can't follow. ${inFolder}`;
+    // The game's player follows it, to another site too (14.60 0x54258C0, CURLOPT_FOLLOWLOCATION). This backend asks no local address.
+    if (!imageHostOf(next.href)) return null;
     url = next;
   }
   return "This address only leads on to other addresses";
@@ -158,8 +158,6 @@ export function forwardImageRequests(isImageHost = () => false) {
     }
     const port = url.port || "80";
     if (!isImageHost(`${url.hostname}:${port}`)) return next();
-    // A host's own video at an http:// address: the game's log only has "error 5" for a refusal or a redirect.
-    if (/\.(mp4|m3u8)$/i.test(url.pathname)) res.once("finish", () => log("Video", `${url.host}: ${req.method} ${req.headers.range ?? "all of it"}, its answer was ${res.statusCode}`));
     relay(http.request, { host: url.hostname.replace(/^\[(.*)\]$/, "$1"), port: Number(port), path: url.pathname + url.search, hostHeader: url.host, lookup: lookupOf(url.hostname) },
       req, res);
   };
@@ -181,12 +179,16 @@ const quicksilverBlurl = /^\/[A-Za-z0-9]{16}\/master\.blurl$/;
 // lobby's trailer black for 7 seconds. Both CDNs have the same master.blurl, so a well-formed one asked for here by such a build is answered as
 // fortnite-vod's (quicksilverBlurl). Earlier builds' stay a 404. The -httpproxy carries that redirected request as it carries any http:// one, in
 // absolute form with the backend's own address (told by its port): 15.10's (CL-15014719) car radio asked this CDN for every second try and got the routes' 404.
-// partyRoyale: { show(vuid, builds, hostname), file(path) }, the videos the admin panel set: Party Royale's screens and
-// Creative's TV (services/content/partyroyale.js, creativevideos.js).
-export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)], partyRoyale = null } = {}) {
+// partyRoyale: { show(vuid, builds, backend), file(path) }, the videos the admin panel set: Party Royale's screens and
+// Creative's TV (services/content/partyroyale.js, creativevideos.js). backendOf(req): the address the client reaches this backend at, which
+// sees every request too. A file of the host's is named there: the game asks for the blurl through the -httpproxy, but its player opens
+// what the blurl names with a libcurl of its own that has no proxy (14.60 0x54258C0), so a name on the CDN's host went to the
+// CDN itself, which answers 403 (PongooDev/CoreV2#1162).
+export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 }), { olderStreams = () => true, buildsOf = (req) => [getBuild(req)], partyRoyale = null, backendOf = (req) => req.headers.host } = {}) {
   const hosts = new Set(videoHosts.map((host) => host.toLowerCase()));
   return (req, res, next) => {
     const builds = buildsOf(req);
+    const backend = backendOf(req);
     if (req.method !== "GET" && req.method !== "HEAD") return next();
     let hostname;
     let path = req.url;
@@ -205,12 +207,6 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
       path = url.pathname + url.search;
       ownAddress = Number(url.port || 80) === req.socket.localPort;
     }
-    if (!hosts.has(hostname)) {
-      if (!ownAddress || !quicksilverBlurl.test(path) || !builds.some((build) => Number(build) >= firstQuicksilverBuild)) return next();
-      [hostname] = hosts;
-    }
-    const target = upstream(hostname);
-    const to = { host: target.host, port: target.port, path, hostHeader: hostname };
     const [file, query] = path.split("?");
     const own = partyRoyale?.file(file);
     if (own === null) {
@@ -224,10 +220,16 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
         if (error && !res.headersSent) res.status(404).end();
       });
     }
+    if (!hosts.has(hostname)) {
+      if (!ownAddress || !quicksilverBlurl.test(path) || !builds.some((build) => Number(build) >= firstQuicksilverBuild)) return next();
+      [hostname] = hosts;
+    }
+    const target = upstream(hostname);
+    const to = { host: target.host, port: target.port, path, hostHeader: hostname };
     if (/\.blurl$/i.test(file)) {
-      const show = partyRoyale?.show(file.split("/")[1], builds, hostname);
+      const show = partyRoyale?.show(file.split("/")[1], builds, backend);
       // These answers never reach the request log (app.js), and a player whose screen stays black has no other sign of them.
-      const answer = show?.blurl ? "the host's own video" : show ? `the programme ${show.programme}` : "not in the admin panel's lists, asked for at Epic";
+      const answer = show?.blurl ? `the host's own video, ${new URL(show.blurl.playlists[0].url).host === backend?.toLowerCase() ? "from this backend" : "from another site"}` : show ? `the programme ${show.programme}` : "not in the admin panel's lists, asked for at Epic";
       log("Video", `${file.split("/")[1]} (${builds.join(", ") || "unknown build"}): ${answer}`);
       if (show?.blurl) {
         res.type("application/octet-stream");

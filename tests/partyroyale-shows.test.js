@@ -87,7 +87,8 @@ test("an address is refused when its site doesn't send the video in parts, as th
   assert.match(await problem({ status: 206 }), /only sends a video whole/);
   assert.match(await problem({ status: 404 }), /answers 404/);
   assert.equal(await problem({ status: 302, location: "/files/show.mp4" }, { status: 206, contentRange: "bytes 1-16/900" }), null);
-  assert.match(await problem({ status: 302, location: "https://other.example.com/show.mp4" }), /another site \(other\.example\.com\)/);
+  assert.match(await problem({ status: 302, location: "https://other.example.com/show.mp4" }, { status: 200 }), /only sends a video whole/);
+  assert.equal(await problem({ status: 302, location: "http://127.0.0.1/show.mp4" }, { status: 200 }), null, "a local address isn't asked");
   for (const unknown of [undefined, { status: 503 }, { status: 429 }]) assert.equal(await problem(unknown), null, "left to the players' games");
 
   const asked = [];
@@ -188,7 +189,13 @@ test("the admin panel's choice is what each screen's programme answers, and a fi
     assert.equal(late.partysync, true);
     for (const build of ["14354056", "14550713", "14786821", "15014719"]) assert.deepEqual(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, build)).body), late, build);
     assert.equal(late.duration, 90);
-    assert.match(late.playlists[0].url, /^http:\/\/fortnite-vod\.akamaized\.net\/core-party-royale\/[0-9a-f]{24}\.mp4$/);
+    // On the backend itself, as the game's player goes round the proxy: by the connection's own address until the game has named one.
+    assert.match(late.playlists[0].url, new RegExp(`^http://127\\.0\\.0\\.1:${backend.port}/core-party-royale/[0-9a-f]{24}\\.mp4$`));
+    const straight = await globalThis.fetch(late.playlists[0].url, { headers: { Range: "bytes=4-7" } });
+    assert.deepEqual([straight.status, straight.headers.get("content-range"), await straight.text()], [206, `bytes 4-7/${goodVideo.length}`, "ftyp"]);
+    // CoreRedirect's requests name the address the launcher has.
+    await fetch("http://play.example.com:40123/lightswitch/api/service/bulk/status", "14312695");
+    assert.match(await urlOf(stage, "14312695"), /^http:\/\/play\.example\.com:40123\/core-party-royale\//);
     assert.equal(readBlurl((await fetch(`${cdn}/${stage}/master.blurl`, "13137020")).body).partysync, false);
     const whole = await fetch(late.playlists[0].url, "14312695");
     assert.equal(whole.status, 200);

@@ -74,11 +74,11 @@ const ownVideos = ({ partyRoyaleShows: shows, creativeVideos } = {}) => [
 // The addresses the players' games fetch through the -httpproxy (imagehosts.js), each only while it is set.
 export const partyRoyaleAddresses = (settings = {}) => ownVideos(settings).filter(isAddress);
 
-// A file's address for the players: on the video CDN's own name, so its requests reach the backend as the blurl's did, and
-// without the file's name, whose characters the game would have to take as they are.
+// A file's address for the players: on the backend itself (host, "1.2.3.4:5595"), as the game's player uses no proxy (proxy.js
+// forwardVideoRequests), and without the file's name, whose characters the game would have to take as they are.
 const videoPath = "core-party-royale";
 const fileKey = (name) => `${crypto.createHash("sha256").update(name).digest("hex").slice(0, 24)}.mp4`;
-export const videoAddress = (video, hostname) => (isAddress(video) ? video : `http://${hostname}/${videoPath}/${fileKey(video)}`);
+export const videoAddress = (video, host) => (isAddress(video) ? video : `http://${host}/${videoPath}/${fileKey(video)}`);
 
 // The file set under this path: undefined for a path of the CDN's, null for one here that isn't set (or that
 // is gone or damaged since), otherwise { name, root }. The path only picks among the names in the settings, and
@@ -92,7 +92,7 @@ export function partyRoyaleVideoFile(requestPath, settings = {}, dataDir = null)
 
 // What a screen's programme stands for on one of these builds: null for itself, { programme } for another screen's, or
 // { blurl } for the host's own video.
-export function partyRoyaleShow(vuid, changelists, settings = {}, dataDir = null, hostname = "") {
+export function partyRoyaleShow(vuid, changelists, settings = {}, dataDir = null, host = "") {
   const screen = partyRoyaleScreens.find(({ programme }) => programme === vuid);
   const builds = screen ? changelists.filter(hasPartyRoyaleScreens) : [];
   const chosen = builds.length > 0 ? settings.partyRoyaleShows?.[screen.id] : null;
@@ -104,7 +104,7 @@ export function partyRoyaleShow(vuid, changelists, settings = {}, dataDir = null
   // isn't known here, and the earlier builds' servers give a new time every half minute, so there it starts from its beginning.
   const seconds = file && builds.every((changelist) => Number(changelist) >= firstSyncedBuild) ? checkPartyRoyaleVideo(dataDir, file).seconds : null;
   return { blurl: { partysync: Boolean(seconds), ...(seconds ? { duration: seconds } : {}),
-    playlists: [{ type: "master", language: "en", url: videoAddress(chosen.video, hostname) }] } };
+    playlists: [{ type: "master", language: "en", url: videoAddress(chosen.video, host) }] } };
 }
 
 // What each screen shows, for the calendar's revision answer: Core opens a screen again for everyone in the match when its

@@ -7,7 +7,7 @@ import path from "node:path";
 import { loadConfig } from "../src/config.js";
 import { listen } from "../src/listen.js";
 import { createSessionStore, sessionJson } from "../src/matchmaking/sessions.js";
-import { createNetwork, httpsProxied, isPrivate, lanAddresses, requestHost, sentToHost, validPublicAddress, viaHttpProxy } from "../src/network.js";
+import { createClientHosts, createNetwork, httpsProxied, isPrivate, lanAddresses, requestHost, sentToHost, validPublicAddress, viaHttpProxy } from "../src/network.js";
 import { createServer } from "../src/server.js";
 import { buildVersions } from "../src/builds/detect.js";
 import { coreCommit } from "../src/version.js";
@@ -254,4 +254,21 @@ test("the admin panel reads and changes the network settings; the status route n
   } finally {
     backend.close();
   }
+});
+
+test("a client's own address for this backend is remembered for the requests it sends for another site (CoreV2#1162)", () => {
+  let time = 0;
+  const hostOf = createClientHosts((req) => req.from, () => time);
+  const ask = (from, host, url = "/") => hostOf({ from, url, headers: { host }, socket: {} });
+  const cdn = ["fortnite-vod.akamaized.net", "http://fortnite-vod.akamaized.net/a/master.blurl"];
+  assert.equal(ask("1.1.1.1", ...cdn), null);
+  assert.equal(ask("1.1.1.1", "fortnite-vod.akamaized.net:5595"), null);
+  assert.equal(ask("1.1.1.1", "play.example.com:4000", "http://play.example.com:4000/x"), "play.example.com:4000");
+  assert.equal(ask("1.1.1.1", ...cdn), "play.example.com:4000");
+  assert.equal(ask("2.2.2.2", ...cdn), null, "each client has its own");
+  // Behind a tunnel agent the players share this PC's address with its own game.
+  ask("127.0.0.1", "tunnel.example.com:4000");
+  assert.equal(ask("127.0.0.1", "127.0.0.1:5595"), "tunnel.example.com:4000");
+  time = 31 * 60_000;
+  assert.equal(ask("127.0.0.1", "127.0.0.1:5595"), "127.0.0.1:5595");
 });

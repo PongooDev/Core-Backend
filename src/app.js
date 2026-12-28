@@ -51,7 +51,7 @@ import { requestLog, unknownRoute } from "./log.js";
 import { createMatchmaker, parseBucket } from "./matchmaking/service.js";
 import { createSessionStore } from "./matchmaking/sessions.js";
 import { createStatsStore, isMainPlaylist } from "./stats/store.js";
-import { createNetwork, requestAddress } from "./network.js";
+import { createClientHosts, createNetwork, requestAddress } from "./network.js";
 import { createConsoles } from "./accounts/platforms.js";
 import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.js";
 import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
@@ -312,13 +312,15 @@ export function createApp(config, context = createContext(config)) {
   // the tournaments' pictures too, #336).
   app.use(forwardImageRequests((target) => isImageHost(target, context.settings?.get?.() ?? {}, config, customShowdownImages(context.tournaments))));
   // A video from Epic's video CDN that came here straight, not through the -httpproxy's tunnel, goes to Epic's CDN too (#494).
+  const backendHosts = createClientHosts((req) => context.network?.clientAddress?.(req) ?? requestAddress(req));
   app.use(forwardVideoRequests(epicVideoHosts, config.videoUpstream, {
     olderStreams: () => context.settings?.get?.()?.radioOlderStreams !== false,
     buildsOf: createClientBuilds((req) => context.network?.clientAddress?.(req) ?? requestAddress(req)),
+    backendOf: (req) => backendHosts(req) ?? context.network?.directHost?.(req) ?? req.headers.host,
     // What the admin panel put on Party Royale's screens (PongooDev/CoreV2#1162) and Creative's TV (PongooDev/CoreV2#1226).
     partyRoyale: {
-      show: (vuid, builds, hostname) => partyRoyaleShow(vuid, builds, context.settings?.get?.() ?? {}, config.dataDir, hostname)
-        ?? creativeVideoShow(vuid, builds, context.settings?.get?.() ?? {}, hostname),
+      show: (vuid, builds, backend) => partyRoyaleShow(vuid, builds, context.settings?.get?.() ?? {}, config.dataDir, backend)
+        ?? creativeVideoShow(vuid, builds, context.settings?.get?.() ?? {}, backend),
       file: (path) => partyRoyaleVideoFile(path, context.settings?.get?.() ?? {}, config.dataDir)
     }
   }));

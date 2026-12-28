@@ -121,7 +121,7 @@ test("the admin panel's list answers a TV's Custom Video ID, and every other id 
     assert.equal(answer.headers["content-type"], "application/octet-stream");
     const blurl = readBlurl(answer.body);
     assert.equal(blurl.partysync, false);
-    assert.match(blurl.playlists[0].url, /^http:\/\/fortnite-vod\.akamaized\.net\/core-party-royale\/[0-9a-f]{24}\.mp4$/);
+    assert.match(blurl.playlists[0].url, new RegExp(`^http://127\\.0\\.0\\.1:${backend.port}/core-party-royale/[0-9a-f]{24}\\.mp4$`));
     const video = await fetch(blurl.playlists[0].url);
     assert.deepEqual([video.status, video.headers["content-type"]], [200, "video/mp4"]);
     assert.deepEqual(video.body, goodVideo);
@@ -129,7 +129,7 @@ test("the admin panel's list answers a TV's Custom Video ID, and every other id 
     assert.equal(asked.length, count, "Epic isn't asked for the host's own videos");
     const lines = recentLogs(0, 2000).filter(({ category }) => category === "Video").map(({ message }) => message);
     assert.ok(lines.includes(`${id} (14354056): not in the admin panel's lists, asked for at Epic`), "asked for before it was added");
-    assert.ok(lines.includes(`${id} (14354056): the host's own video`));
+    assert.ok(lines.includes(`${id} (14354056): the host's own video, from this backend`));
     assert.ok(lines.includes("own.mp4: GET all of it"));
 
     // A file that is gone since doesn't keep the rest from being saved; a new entry with it is refused.

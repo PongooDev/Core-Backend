@@ -254,6 +254,33 @@ export function sentToHost(req) {
   return host;
 }
 
+// createClientHosts(addressOf)(req): the address a client last reached this backend at (sentToHost), for a request whose own Host is another site's:
+// Epic's video CDN, asked through the -httpproxy (proxy.js forwardVideoRequests). It has to see every request. Null for a client not
+// heard from. Behind a local tunnel agent every player comes from 127.0.0.1, as this PC's own game and servers do, so an
+// address the others reach goes before this PC's own.
+const hostHeardForMs = 30 * 60_000;
+const clientsKept = 2000;
+export function createClientHosts(addressOf, now = Date.now) {
+  const heard = new Map();
+  return (req) => {
+    const address = addressOf(req);
+    const host = sentToHost({ headers: req.headers, socket: req.socket, viaHttpProxy: viaHttpProxy(req) || !req.url.startsWith("/") });
+    // Some builds send the CDN's requests here with its name as their Host (11.21: "fortnite-vod.akamaized.net:5595").
+    if (host && !/\.akamaized\.net(:|$)/i.test(host)) {
+      const hosts = heard.get(address) ?? new Map();
+      hosts.delete(host);
+      hosts.set(host, now()); // the last heard last
+      if (hosts.size > 8) hosts.delete(hosts.keys().next().value);
+      heard.delete(address);
+      heard.set(address, hosts);
+      if (heard.size > clientsKept) heard.delete(heard.keys().next().value);
+    }
+    const recent = [...(heard.get(address) ?? [])].filter(([, at]) => now() - at < hostHeardForMs).map(([name]) => name).reverse();
+    const own = (name) => ["localhost", "127.0.0.1", "[::1]"].includes(new URL(`http://${name}`).hostname);
+    return recent.find((name) => !own(name)) ?? recent[0] ?? null;
+  };
+}
+
 function plainHost(req) {
   const host = String(req?.headers?.host ?? "").trim();
   if (!host || !/^(\[[0-9a-fA-F:.]+\]|[A-Za-z0-9.-]+)(:\d{1,5})?$/.test(host)) return null;

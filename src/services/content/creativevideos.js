@@ -46,7 +46,7 @@ export function creativeVideosProblem(value) {
 
 // { blurl } for an id of the list on a build with the option, or null. No partysync: the device's own clock
 // (CreativeStreamingManagerComponent Get Seek Time) brings every player to the same moment.
-export function creativeVideoShow(vuid, changelists, settings = {}, hostname = "") {
+export function creativeVideoShow(vuid, changelists, settings = {}, host = "") {
   const own = changelists.some(hasCustomVideoId) ? settings.creativeVideos?.find(({ id }) => id === vuid) : null;
-  return own ? { blurl: { partysync: false, playlists: [{ type: "master", language: "en", url: videoAddress(own.video, hostname) }] } } : null;
+  return own ? { blurl: { partysync: false, playlists: [{ type: "master", language: "en", url: videoAddress(own.video, host) }] } } : null;
 }
