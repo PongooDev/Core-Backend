@@ -744,6 +744,33 @@ test("a storm shield is found by the critical mission tile only while its owner 
   }
 });
 
+test("a match closed to new players is in no search until it opens again; by its id and the rejoin check it stays", async () => {
+  const backend = await startBackend();
+  try {
+    const host = await userLogin(backend.port, "CoreServer1");
+    const inside = await userLogin(backend.port, "HordePlayer");
+    const other = await userLogin(backend.port, "HordeStranger");
+    const { body: { id } } = await post(backend.port, base, host.token, certCreate);
+    const zone = (open) => request(backend.port, "PUT", `${base}/${id}`, host.token, { ...runningZone({ GATHERABLE_b: open }), shouldAdvertise: open });
+    await zone(true);
+    await post(backend.port, `${base}/${id}/players`, host.token, { publicPlayers: [inside.accountId], privatePlayers: [] });
+    await post(backend.port, `${base}/${id}/start`, host.token);
+    const find = async () => (await post(backend.port, `${base}/matchMakingRequest`, other.token, criticalSearch())).body.map((session) => session.id);
+    assert.deepEqual(await find(), [id]);
+
+    // AFortGameModeZone::SetJoinability(false), as a tier of Challenge the Horde starts.
+    assert.equal((await zone(false)).body.shouldAdvertise, false);
+    assert.deepEqual(await find(), []);
+    assert.deepEqual((await get(backend.port, `${base}/findPlayer/${inside.accountId}`, inside.token)).body.map((session) => session.id), [id]);
+    for (const { token } of [inside, other]) assert.equal((await get(backend.port, `${base}/${id}`, token)).body.id, id);
+
+    await zone(true);
+    assert.deepEqual(await find(), [id]);
+  } finally {
+    backend.close();
+  }
+});
+
 test("a build whose players find no empty server is listed for the launcher until one comes up (Core-Launcher #18)", async () => {
   const backend = await startBackend();
   try {

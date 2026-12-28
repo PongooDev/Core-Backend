@@ -499,6 +499,12 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       const results = live().filter((session) => {
         if (request?.requireDedicated && !session.isDedicated) return false;
         if (!searchable(session)) return false;
+        // A session its server doesn't advertise is in no search (FOnlineSessionSettings' bShouldAdvertise): one closed to new players
+        // (AFortGameModeZone::SetJoinability(false), 15.10 CL-15014719 0x26E0840: this, GATHERABLE and the invite and presence joins)
+        // and Battle Royale's, which the matchmaking service places (its settings, 0x2A8EFC0, turn it off; the empty server's and the
+        // zone's, 0x2A8F070 and 0x2A8F120, leave it on). The gather and join in progress searches ask for GATHERABLE themselves
+        // (0x2DC7709), the others don't. Who was in it, and their party, come by its id (get) or the rejoin check (rejoinable).
+        if (session.shouldAdvertise === false) return false;
         if (request?.buildUniqueId !== undefined && String(request.buildUniqueId) !== session.buildUniqueId) return false;
         const current = currentPlayers(session);
         if (Number.isFinite(request?.maxCurrentPlayers) && current > request.maxCurrentPlayers) return false;
