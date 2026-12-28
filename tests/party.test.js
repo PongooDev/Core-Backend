@@ -229,6 +229,41 @@ test("the inviter hears of a declined invite, from 9.41 on (15.10's OnPartyInvit
   }
 });
 
+test("an invite is taken back when its sender leaves or the party is gone, and the one invited hears it, from 9.41 on", async () => {
+  const backend = await startBackend();
+  try {
+    const [one, two, guest] = [await player(backend.port, "LeavesFirst"), await player(backend.port, "StaysOn"), await player(backend.port, "InvitedGuest")];
+    const as = (agent, who, method, path) => send({ host: "127.0.0.1", port: backend.port, method, path: `${base}/${path}`,
+      headers: { "User-Agent": `Fortnite/++Fortnite+Release-${agent} Windows/10.0.19041.1.256.64bit`, Authorization: `bearer ${who.token}`, ...(method === "POST" ? { "Content-Type": "application/json" } : {}) } }, method === "POST" ? "{}" : undefined);
+    const waiting = async () => (await get(backend.port, `${base}/user/${guest.accountId}`, guest.token)).body.invites.map((invite) => invite.sent_by);
+    const newParty = async () => (await post(backend.port, `${base}/parties`, one.token, createBody(one.jid, "LeavesFirst"))).body;
+    // 8.51 doesn't know the message: the first one that comes is 15.10's.
+    let party = await newParty();
+    await as("8.51-CL-6165369", one, "POST", `parties/${party.id}/invites/${guest.accountId}`);
+    assert.equal((await as("8.51-CL-6165369", one, "DELETE", `parties/${party.id}/members/${one.accountId}`)).status, 204);
+    assert.deepEqual(await waiting(), []);
+
+    // The sender leaves a party that goes on: their invite goes, the other member's stays.
+    party = await newParty();
+    await post(backend.port, `${base}/parties/${party.id}/members/${two.accountId}/join`, two.token, { connection: { id: two.jid, meta: {} }, meta: {} });
+    const other = await player(backend.port, "OtherGuest");
+    await as("15.10-CL-15014719", one, "POST", `parties/${party.id}/invites/${guest.accountId}`);
+    await as("15.10-CL-15014719", two, "POST", `parties/${party.id}/invites/${other.accountId}`);
+    await as("15.10-CL-15014719", one, "DELETE", `parties/${party.id}/members/${one.accountId}`);
+    let told = await notification(guest.client, "INVITE_CANCELLED");
+    assert.deepEqual([told.party_id, told.inviter_id, told.invitee_id], [party.id, one.accountId, guest.accountId]);
+    assert.deepEqual(await waiting(), []);
+
+    // The party is gone with its last member.
+    await as("15.10-CL-15014719", two, "DELETE", `parties/${party.id}/members/${two.accountId}`);
+    told = await notification(other.client, "INVITE_CANCELLED");
+    assert.deepEqual([told.party_id, told.inviter_id, told.invitee_id], [party.id, two.accountId, other.accountId]);
+    for (const who of [one, two, guest, other]) who.client.close();
+  } finally {
+    await backend.close();
+  }
+});
+
 // A party of two where the guest joined with the given connection fields (12.00's FConnectionInfo has offline_ttl).
 async function partyOfTwo(port, names, connection = {}) {
   const one = await player(port, names[0]);

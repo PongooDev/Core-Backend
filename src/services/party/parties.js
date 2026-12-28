@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
+import { currentBuild } from "../../builds/context.js";
 import { getBuild } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { createSnapshotWriter, readJson } from "../../json-file.js";
@@ -98,7 +99,7 @@ const aliveStampMs = 60_000;
 // The most invites and pings that stand at once: far above an evening's, so that they can't grow without end.
 const maxPartyInvites = 500;
 const maxSentInvites = 200;
-// 9.41 (CL-7609292).
+// The first exe read with INVITE_DECLINED and INVITE_CANCELLED: 9.41 (CL-7609292); 8.51's has neither.
 const inviteDeclinedBuild = 7609292;
 const maxSentPings = 200;
 // An invite's life in seconds, a day at most. The builds send none (8.30's request), so it is nearly always the default below.
@@ -303,6 +304,20 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     if (line) log("Party", line);
   }
 
+  // The build an invite was sent from, which its receiver's is too. Not kept over a restart.
+  const inviteBuilds = new WeakMap();
+
+  // Takes back the invites a member who goes had open, or all of a party that is gone: INVITE_CANCELLED to each one invited, whose
+  // client drops that inviter's invites to the party (15.10 CL-15014719 OnPartyInviteCancelled 0x130293E, for the invitee alone).
+  // 🟡 When Epic's service sent it isn't known: the client has no request that takes an invite back, so its going is the best guess.
+  function cancelInvites(party, inviter) {
+    const cancelled = party.invites.filter((invite) => (inviter === null || invite.sent_by === inviter) && inviteStands(invite));
+    party.invites = party.invites.filter((invite) => !cancelled.includes(invite));
+    for (const invite of cancelled) {
+      if (Number(inviteBuilds.get(invite) ?? currentBuild()) >= inviteDeclinedBuild) notify(party, "INVITE_CANCELLED", inviteNotice(invite), [invite.sent_to]);
+    }
+  }
+
   // Takes a member out: the others (and the member) hear why; the first one left who is there becomes captain if the captain went,
   // and a party nobody is in is gone.
   function removeMember(party, member, type) {
@@ -315,6 +330,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     party.absences.delete(member.account_id);
     touched(party);
     notify(party, type, { account_id: member.account_id, revision: party.revision, member_state_updated: {} }, recipients);
+    cancelInvites(party, party.members.length ? member.account_id : null);
     if (!party.members.length) {
       parties.parties.delete(party.id);
       for (const key of lostMembers) if (key.startsWith(`${party.id} `)) lostMembers.delete(key);
@@ -801,6 +817,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     };
     party.invites = party.invites.filter((entry) => entry.sent_to !== invite.sent_to);
     party.invites.push(invite);
+    inviteBuilds.set(invite, getBuild(req));
     notify(party, "INITIAL_INVITE", { ...inviteNotice(invite), friends_ids: [], members_count: party.members.length }, [invite.sent_to]);
     // 11.11 (CL-10082788) sends its invite and ping as one request, this one with ?sendPing=true (bSendCombinedInvitesAndPings, true
     // in its DefaultEngine.ini; the exe's "sendPing", new beside 11.10's).
