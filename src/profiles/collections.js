@@ -10,7 +10,7 @@ import { log } from "../log.js";
 // [{category, variant, contextTags, properties, seenState, count}]} or AddToCollection (one, at the top level): the client has both names
 // (0x6AB960, 0x6AB980) and no code that sends them. 🟡 The merge is Core's: count adds up, the longest catch keeps its length, weight and tags.
 // A count of 0 is a kind only looked at in the match (MarkCollectionItemSeen, a player controller's function, 0x6FA5630): its seenState alone is
-// taken. The client names no command of its own that marks a kind seen in the lobby, only the two above.
+// taken. 14.00's client names no command of its own that marks a kind seen in the lobby, only the two above; 15.00's has one (markCollectedSeen).
 const fishCategory = "CollectableFish";
 const seenStates = ["Unknown", "New", "Known", "NewlyCollected", "Collected", "NewBest", "NewRecord", "NewLocation", "NewlyCompleted", "Complete"];
 // 15.00 (CL-14835335) adds the characters met (CollectionDataCharacter, 40 of them), UFortMcpCollectableCharacter::AddToPlayerCollection (0x28F7610)
@@ -19,6 +19,11 @@ const seenStates = ["Unknown", "New", "Known", "NewlyCollected", "Collected", "N
 // added to the ones held, and properties {questsGiven, questsCompleted}, totals. The server sends it as it does a fish.
 const characterCategory = "CollectableCharacter";
 const characterTag = /^AISpawnerData\.Type\.(\w{1,40})\.\w{1,60}$/i;
+
+// A kind's state once looked at: 15.10's (CL-15014719) MarkSeen of a fish (0x299C820: New to Known, any other to Collected) and of a character
+// (0x299C7F0: New to Known, NewLocation to Collected, NewlyCompleted to Complete). 0x299CC70 asks only for one not seen yet (seenAlready).
+const seenAlready = new Set(["Unknown", "Known", "Collected", "Complete"]);
+const seenStateOf = (state) => (seenAlready.has(state) ? state : state === "New" ? "Known" : state === "NewlyCompleted" ? "Complete" : "Collected");
 
 // What a request may hold: a fish tag (Fish.<species>.<kind>) and its species' template id, and numbers and lists no match comes near; and the
 // kinds a season's collection may (14.00 has 40).
@@ -98,6 +103,16 @@ function catchOf(entry) {
   };
 }
 
+// MarkCollectedItemsSeen's variants, [{category, variant}]: a kind is found by its tag, which names its species too.
+export function markCollectedSeen(tracker, variants) {
+  const tags = (Array.isArray(variants) ? variants.slice(0, limits.kinds) : []).map((entry) => entry?.variant).filter((tag) => typeof tag === "string" && tag);
+  const looked = (kind) => tags.some((tag) => same(tag, kind.variantTag)) && !seenAlready.has(kind.seenState);
+  for (const [itemId, item] of Object.entries(tracker.profile.items)) {
+    const collected = collectedOf(item);
+    if (collected.some(looked)) tracker.setItemAttribute(itemId, "collected", collected.map((kind) => (looked(kind) ? { ...kind, seenState: seenStateOf(kind.seenState) } : kind)));
+  }
+}
+
 export function recordCatches({ session, tracker, profileId }, entries) {
   if (profileId !== "collections") return;
   for (const entry of Array.isArray(entries) ? entries.slice(0, limits.catches) : []) {
@@ -116,7 +131,8 @@ export function recordCatches({ session, tracker, profileId }, entries) {
     const after = {
       ...(again?.entry ?? (best ? kind : before)),
       variantTag: before?.variantTag ?? kind.variantTag,
-      seenState: seenState ?? (!before ? "NewlyCollected" : best ? "NewBest" : again?.newPlace ? "NewLocation" : before.seenState ?? "Collected"),
+      // A character first met is at a new place, not newly collected (15.10 0x29ABCE0; a fish's 0x29ABD50), a state its MarkSeen leaves alone.
+      seenState: seenState ?? (!before ? (character ? "NewLocation" : "NewlyCollected") : best ? "NewBest" : again?.newPlace ? "NewLocation" : before.seenState ?? "Collected"),
       count: (before?.count ?? 0) + count
     };
     if (!item) tracker.addItem(crypto.randomUUID(), { templateId, attributes: { collected: [after] }, quantity: 1 });

@@ -27,6 +27,7 @@ import { assignGadgetToLoadoutCommand, assignHeroToLoadoutCommand, assignTeamPer
 import { incrementNamedCounterStat } from "./IncrementNamedCounterStat.js";
 import { issueFriendCode } from "./IssueFriendCode.js";
 import { setHeroModeLoadout, setModeLoadout } from "./Loadouts.js";
+import { markCollectedItemsSeen } from "./MarkCollectedItemsSeen.js";
 import { markItemSeen } from "./MarkItemSeen.js";
 import { markNewQuestNotificationSent } from "./MarkNewQuestNotificationSent.js";
 import { modifyQuickbar } from "./ModifyQuickbar.js";
@@ -201,6 +202,7 @@ export const clientCommands = {
   GiftCatalogEntry: giftCatalogEntry,
   IncrementNamedCounterStat: incrementNamedCounterStat,
   IssueFriendCode: issueFriendCode,
+  MarkCollectedItemsSeen: markCollectedItemsSeen,
   MarkItemSeen: markItemSeen,
   MarkNewQuestNotificationSent: markNewQuestNotificationSent,
   ModifyQuickbar: modifyQuickbar,

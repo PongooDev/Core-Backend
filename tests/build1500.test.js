@@ -514,16 +514,27 @@ test("no day of the season gives a stand-in week, and the goals past the quests 
   }
 });
 
-test("the characters met are a collection beside the fish", () => withPlayer("Characters1500", async ({ asServer, profileOf }) => {
+test("the characters met are a collection beside the fish", () => withPlayer("Characters1500", async ({ port, player, asServer, profileOf }) => {
   const meet = (contextTags, properties, extra = {}) => asServer("BulkUpdateCollections", "collections", { items: [{ category: "CollectableCharacter:Tandem", variant: "AISpawnerData.Type.Tandem.Guide",
     contextTags, properties, count: 1, ...extra }] });
   await meet(["Athena.Location.POI.CattyCorner"], { questsGiven: 0, questsCompleted: 0 });
   const tag = "AISpawnerData.Type.Tandem.Guide";
   const guide = async () => held(await profileOf("collections"), "CollectableCharacter:Tandem").attributes.collected.find(({ variantTag }) => variantTag === tag);
-  assert.deepEqual(await guide(), { variantTag: tag, contextTags: ["Athena.Location.POI.CattyCorner"], properties: { questsGiven: 0, questsCompleted: 0 }, seenState: "NewlyCollected", count: 1 });
+  assert.deepEqual(await guide(), { variantTag: tag, contextTags: ["Athena.Location.POI.CattyCorner"], properties: { questsGiven: 0, questsCompleted: 0 }, seenState: "NewLocation", count: 1 });
   await meet(["Athena.Location.POI.Carl"], { questsGiven: 2, questsCompleted: 1 });
   const again = await guide();
   assert.deepEqual([again.contextTags.length, again.properties, again.seenState, again.count], [2, { questsGiven: 2, questsCompleted: 1 }, "NewLocation", 2]);
+
+  // Looked at in the lobby: its state alone changes, once. Another kind, or none, changes nothing.
+  const seen = (variants) => mcp(port, player.token, player.accountId, "client", "MarkCollectedItemsSeen", "collections", { variants });
+  const looked = { category: "CollectableCharacter:Tandem", variant: tag };
+  assert.equal((await seen([looked])).status, 200);
+  assert.deepEqual(await guide(), { ...again, seenState: "Collected" });
+  const answer = await seen([looked, { ...looked, variant: "AISpawnerData.Type.Tandem.Bandolette" }, null]);
+  assert.deepEqual([answer.status, (await seen(null)).body.profileRevision, await guide()], [200, answer.body.profileRevision, { ...again, seenState: "Collected" }]);
+  await meet([], { questsGiven: 2, questsCompleted: 1 }, { seenState: "NewlyCompleted" });
+  await seen([looked]);
+  assert.equal((await guide()).seenState, "Complete");
 }));
 
 test("bars are kept between matches in the inventory service's stash, for the server that holds it", () => withPlayer("Bars1500", async ({ port, player, server }) => {
