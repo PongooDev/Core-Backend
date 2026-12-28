@@ -38,8 +38,8 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 // - The answer (OnGiftComplete, 0x982BC0): a profile update is success, "All gifts were delivered successfully."
 //   errors.com.epicgames.modules.gamesubcatalog.gift_recipient_not_eligible reads messageVars[0], the receivers turned
 //   down, and messageVars[1], one error code each (split at spaces, commas and brackets, 0x983970); the screen
-//   (0x300C890) words each: gift_recipient_is_not_eligible_friend (errors.com.epicgames.fortnite.) "has not been your
-//   friend for long enough", receiver_will_not_accept_gifts (errors.com.epicgames.modules.gamesubcatalog.) "has opted-out",
+//   (0x300C890) words each: gift_recipient_is_not_eligible_friend (errors.com.epicgames.fortnite. up to 9.41, from Season X
+//   errors.com.epicgames.modules.gamesubcatalog., 15.10 0x5BE4B00) "has not been your friend for long enough", receiver_will_not_accept_gifts (errors.com.epicgames.modules.gamesubcatalog.) "has opted-out",
 //   purchase_not_allowed (the same module) "already owns this item", gift_recipient_has_reached_limit and
 //   gift_recipient_on_different_platform (errors.com.epicgames.fortnite.); any other refusal is "An unexpected error
 //   occurred ... you were not charged."
@@ -85,6 +85,7 @@ import { hasSeasonHistory, offerPriceFor, seasonMoment, seasonOfBuild } from "./
 // have it.
 export const giftingBuild = 4573279;
 const fiveGiftsBuild = 10708866;
+const seasonXBuild = 7658179;
 // The gifts a player can send in 24 hours (Core-Backend #594): "epic", Epic's 3 or 5; a number; or "none", for which the
 // client is told a number nobody reaches.
 export const defaultGiftingDailyLimit = "epic";
@@ -199,7 +200,12 @@ const maxMessageLength = 100;
 
 export const notEligibleError = "errors.com.epicgames.modules.gamesubcatalog.gift_recipient_not_eligible";
 export const receiverErrors = {
-  notFriend: "errors.com.epicgames.fortnite.gift_recipient_is_not_eligible_friend",
+  // The clients of 9.41 (CL-7609292) and before hold only the first, those of 10.40 (CL-9380822) and after only the second (their
+  // strings, 7.40 to 15.10). 🟡 10.00 to 10.31 weren't looked at: the change is taken to be Season X's.
+  get notFriend() {
+    return Number(currentBuild()) >= seasonXBuild ? "errors.com.epicgames.modules.gamesubcatalog.gift_recipient_is_not_eligible_friend"
+      : "errors.com.epicgames.fortnite.gift_recipient_is_not_eligible_friend";
+  },
   optedOut: "errors.com.epicgames.modules.gamesubcatalog.receiver_will_not_accept_gifts",
   owned: "errors.com.epicgames.modules.gamesubcatalog.purchase_not_allowed"
 };

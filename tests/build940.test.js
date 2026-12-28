@@ -168,12 +168,17 @@ test("9.40's gift recipient check: 404 for no Fortnite account, the gift's refus
     assert.deepEqual(giftEligibility({ senderId: "s", receiverId: "r", receiver: receiver(false, false), friends: friends(3), offer, settingsValue: {} }),
       { status: 404 });
     assert.deepEqual(giftEligibility({ senderId: "s", receiverId: "r", receiver: receiver(), friends: friends(1), offer, settingsValue: {} }),
-      { status: 400, code: receiverErrors.notFriend });
+      { status: 400, code: "errors.com.epicgames.fortnite.gift_recipient_is_not_eligible_friend" });
     const ok = giftEligibility({ senderId: "s", receiverId: "r", receiver: receiver(), friends: friends(3), offer, settingsValue: {} });
     assert.equal(ok.status, 200);
     assert.deepEqual([ok.body.price.finalPrice, ok.body.items[0].itemType], [800, "AthenaCharacter:cid_x"]);
     assert.equal(giftEligibility({ senderId: "s", receiverId: "r", receiver: receiver(), friends: friends(3), offer, settingsValue: { gifting: false } }), null);
   });
+  // From Season X the client words the module's code.
+  for (const build of ["9380822", "15014719"]) {
+    assert.deepEqual(inBuild(build, () => giftEligibility({ senderId: "s", receiverId: "r", receiver: receiver(), friends: friends(1), offer, settingsValue: {} })),
+      { status: 400, code: "errors.com.epicgames.modules.gamesubcatalog.gift_recipient_is_not_eligible_friend" });
+  }
 });
 
 test("9.40's endpoints: the career flag's setSubgroup and the team tokens, the gift check, a party member's disconnect", async () => {
