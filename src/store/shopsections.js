@@ -50,10 +50,11 @@ const storefrontSections = {
 };
 
 // Epic's catalog of these days wasn't found, so which section an offer is in is 🟡 the old shop's row it was in. The Crew's own section finds its offer by
-// id (CatabaConfig SubscriptionOfferId) and every other leaves it out (0x59640B0). The Battle Pass's has the pass alone.
+// id (CatabaConfig SubscriptionOfferId) and every other leaves it out (0x59640B0). The Battle Pass's has the pass, and for its holder the 25 levels (#605):
+// it shows no ineligible offers, and the pass's fulfillment is what both offers' requirements ask.
 function sectionOf(storefront, offer) {
   if (offer.subscription) return "Subscription";
-  if (offer.battlePass) return offer.battlePass === "pass" && !offer.seasonGift ? "Battlepass" : undefined;
+  if (offer.battlePass) return offer.levelBundle || (offer.battlePass === "pass" && !offer.seasonGift) ? "Battlepass" : undefined;
   return storefrontSections[storefront];
 }
 
@@ -63,7 +64,7 @@ const newDisplayAssets = JSON.parse(readFileSync(new URL("./newdisplayassets.jso
 const outfitOf = (offer) => (offer.itemGrants ?? offer.bundleItems).map((item) => item.templateId ?? item.item?.templateId ?? item).find((id) => /^AthenaCharacter:/i.test(id));
 function newDisplayAssetOf(offer) {
   const old = (offer.displayAssetPath ?? "").split(".").pop().toLowerCase();
-  const name = newDisplayAssets.assets[old] ?? newDisplayAssets.cosmetics[`athenacharacter:${old.replace(/^da_featured_/, "")}`]
+  const name = offer.levelBundle ? "DAv2_BR_BattlePass_Tiers25Levels" : newDisplayAssets.assets[old] ?? newDisplayAssets.cosmetics[`athenacharacter:${old.replace(/^da_featured_/, "")}`]
     ?? newDisplayAssets.cosmetics[(offer.bundleItems ? outfitOf(offer) : offer.templateId)?.toLowerCase()];
   return name && `/Game/Catalog/NewDisplayAssets/${name}.${name}`;
 }
@@ -87,16 +88,28 @@ export function sectionMetaInfo(storefront, offer) {
 
 // A row fills left to right, by category (the sets' "Panel NN", offers without one first) and then by sortPriority; a Small tile is half a column and
 // shares it only with a Small one right after it (seen on 15.10, Core-Backend #604), of the same set or the next. So a set has its Normal tiles first and its Small ones in pairs, and a set with one left
-// over is followed by the next such set, which starts with a Small one.
+// over is followed by the next such set, which starts with a Small one. When their number is odd, the last such set ends the row (#605).
 export function layOutTiles(offers) {
   if (!hasShopSections()) return offers;
   const sets = new Map();
   for (const offer of offers) sets.set(offer.category ?? "", [...(sets.get(offer.category ?? "") ?? []), offer]);
+  const isOdd = (name) => sets.get(name).filter(isSmallTile).length % 2 === 1;
   const waiting = [...sets.keys()].sort();
+  const odd = waiting.filter(isOdd);
+  if (odd.length % 2 === 1) {
+    // The offers without a set always come first, so only their last Small one can end the row, as a set of its own.
+    let last = odd.at(-1);
+    if (last === "") {
+      const loose = sets.get("").findLast(isSmallTile);
+      sets.set("", sets.get("").filter((offer) => offer !== loose));
+      last = "last";
+      sets.set(last, [loose]);
+    } else waiting.splice(waiting.indexOf(last), 1);
+    waiting.push(last);
+  }
   const laidOut = [];
   let open = false;
   for (let panel = 0; waiting.length;) {
-    const isOdd = (name) => sets.get(name).filter(isSmallTile).length % 2 === 1;
     const next = open && waiting[0] !== "" ? Math.max(0, waiting.findIndex(isOdd)) : 0;
     const [name] = waiting.splice(next, 1);
     const small = sets.get(name).filter(isSmallTile);

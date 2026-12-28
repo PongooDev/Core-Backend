@@ -17,7 +17,8 @@ import { questRarityOf } from "../src/profiles/questrarity.js";
 import { contentPage, dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { starterKitsOffers } from "../src/store/currency.js";
-import { epicBundleData } from "../src/store/itemshop.js";
+import { epicBundleData, itemShopOffers } from "../src/store/itemshop.js";
+import { layOutTiles, sectionMetaInfo } from "../src/store/shopsections.js";
 import { season15EventItems } from "../src/store/eventstore.js";
 import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
 
@@ -226,6 +227,10 @@ test("15.10's item shop has its sections on the content page and each offer in o
       if (crew) assert.equal(metaOf(crew, "TileSize"), "TripleWide");
       const placed = storefronts.flatMap(({ catalogEntries }) => catalogEntries).map((offer) => metaOf(offer, "SectionId")).filter(Boolean);
       assert.ok(placed.includes("Battlepass"));
+      // The pass's holder has the 25 levels there, with the paks' tile (Core-Backend #605).
+      const levels = row("BRSeason15").find((offer) => metaOf(offer, "IsLevelBundle") === "true");
+      assert.deepEqual([metaOf(levels, "SectionId"), levels.prices[0].finalPrice, levels.prices[0].regularPrice], ["Battlepass", 1850, 3750]);
+      assert.match(metaOf(levels, "NewDisplayAssetPath"), /DAv2_BR_BattlePass_Tiers25Levels/);
       assert.ok(placed.every((sectionId) => listed.includes(sectionId)));
       assert.equal(state.sectionStoreEnds.Daily, state.dailyStoreEnd);
       assert.equal(state.sectionStoreEnds.Featured, state.weeklyStoreEnd);
@@ -237,3 +242,20 @@ test("15.10's item shop has its sections on the content page and each offer in o
       .every((offer) => !["SectionId", "TileSize", "NewDisplayAssetPath"].some((name) => metaOf(offer, name))));
   } finally { await backend.close(); }
 });
+
+test("no day of Season 15's shop has a half-empty column before a row's end on 15.10 (Core-Backend #605)", () => inBuild(v1510, () => {
+  let alone = 0;
+  for (let day = 0; day < 90; ++day) {
+    const now = new Date(Date.parse("2020-12-02T12:00:00Z") + day * 86400000);
+    for (const [name, offers] of Object.entries(itemShopOffers(now, { mode: "fnbr", seasonStarts: { 15: "2020-12-02" } }))) {
+      const laidOut = layOutTiles(offers);
+      assert.deepEqual(laidOut.map(({ offerId }) => offerId).sort(), offers.map(({ offerId }) => offerId).sort());
+      // The client's order: by category, then as listed.
+      const columns = laidOut.toSorted((one, other) => (one.category ?? "").localeCompare(other.category ?? ""))
+        .map((offer) => sectionMetaInfo(name, offer).find(({ key }) => key === "TileSize").value).join(" ").replaceAll("Small Small", "Pair");
+      assert.ok(!/Small (Normal|Pair)/.test(columns), `day ${day + 1}, ${name}: ${columns}`);
+      if (/Small$/.test(columns)) ++alone;
+    }
+  }
+  assert.ok(alone > 0);
+}));

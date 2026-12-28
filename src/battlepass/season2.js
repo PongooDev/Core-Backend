@@ -441,8 +441,8 @@ const bundleValue = (seasonNumber, passPrice) => (seasonNumber >= 12 ? passPrice
 const levelsToGrantSeason = 15;
 // Season 15's screen no longer sells the bundle alone: "Looking for the Battle Bundle? You can now add 25 levels to your battle pass at any
 // time!" is AthenaSeason15's BattlePassLevelBundleOfferID, found by that id (0x5D5EA70) and named "25 Levels" from LevelsToGrant and
-// IsLevelBundle (0x5E25AB0), "(Limit 1)" (0x58F2CC0): once per account, for a holder of the pass. The extractor doesn't read that id. 🟡 Its
-// price isn't in the client: the bundle's less the pass's. It is listed before the bundle, as the screen takes the storefront's last other
+// IsLevelBundle (0x5E25AB0), "(Limit 1)" (0x58F2CC0): once per account, for a holder of the pass. The extractor doesn't read that id. Its
+// price isn't in the client: the bundle's less the pass's, 1,850, with the 25 levels' own 3,750 struck through (Core-Backend #605's picture). It is listed before the bundle, as the screen takes the storefront's last other
 // offer for the bundle.
 const levelBundleOfferIds = { 15: "EA30D13B4D3F33BBB351C78BBCC763E1" };
 
@@ -476,7 +476,7 @@ const seasonOffers = () => {
   const levelBundle = levelBundleId ? [
     offer({ offerId: levelBundleId, devName: `BR.Season${season.seasonNumber}.LevelBundle.01`, battlePass: "tier", tiers: bundleTiers, levelBundle: true,
       title: "Levels", shortDescription: name, description: `Adds ${bundleTiers} levels to your Battle Pass.`,
-      price: bundlePrice - battlePassPrice, displayAssetPath: asset(texts.bundleAsset),
+      price: bundlePrice - battlePassPrice, regularPrice: bundleTiers * tierPrice, displayAssetPath: asset(texts.bundleAsset),
       metaInfo: { LevelsToGrant: String(bundleTiers), IsLevelBundle: "true" },
       requirements: [{ requiredId: passFulfillmentId(), requirementType: "RequireFulfillment", minQuantity: 1 },
         { requiredId: levelBundleId, requirementType: "DenyOnFulfillment", minQuantity: 1 }] })
