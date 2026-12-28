@@ -31,7 +31,7 @@ import { withCommunityWinner } from "./communityvotes.js";
 import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
 import { seasonShopOffers, seasonStorefront } from "./seasonshop.js";
-import { sectionMetaInfo } from "./shopsections.js";
+import { layOutTiles, sectionMetaInfo } from "./shopsections.js";
 
 // The llama store. The client's store reads the CardPackStore and CardPackStorePromo storefronts (FortStorefront);
 // each offer is FCatalogOffer, its card pack art and featured items coming from metaAssetInfo FortCatalogMeta
@@ -426,7 +426,7 @@ export function storefronts(profile, now = new Date(), { athena, accountId, vbuc
     || listedVouchers.some((voucher) => voucher.toLowerCase() === offer.currencySubType.toLowerCase())
     || holds(profile, offer.currencySubType));
   const itemShop = Object.entries(withCommunityWinner(itemShopOffers(now), now))
-    .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => shopOfferJson(name, offer, index)) }));
+    .map(([name, offers]) => ({ name, catalogEntries: layOutTiles(offers).map((offer, index) => shopOfferJson(name, offer, index)) }));
   const seasonShop = { name: seasonStorefront, catalogEntries: seasonShopOffers().map((offer, index) => offerJson(offer, -index)) };
   const eventStore = Object.entries(eventStoreOffers(now))
     .map(([name, offers]) => ({ name, catalogEntries: offers.map((offer, index) => offerJson(offer, -index)) }));

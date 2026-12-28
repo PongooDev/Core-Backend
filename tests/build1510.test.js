@@ -209,6 +209,21 @@ test("15.10's item shop has its sections on the content page and each offer in o
           assert.match(metaOf(offer, "TileSize"), /^(Small|Normal)$/);
         }
       }
+      // The row as the client fills it: a Small tile alone in its column is only at the row's end.
+      for (const name of ["BRWeeklyStorefront", "BRDailyStorefront"]) {
+        const sizes = row(name).toSorted((one, other) => (one.categories[0] ?? "").localeCompare(other.categories[0] ?? "") || other.sortPriority - one.sortPriority)
+          .map((offer) => metaOf(offer, "TileSize"));
+        const columns = sizes.join(" ").replaceAll("Small Small", "Pair");
+        assert.ok(!/Small Normal/.test(columns), `${name}: ${columns}`);
+      }
+      for (const offer of row("BRStarterKits").filter(({ prices }) => prices.some(({ currencyType }) => currencyType === "RealMoney"))) {
+        if (!metaOf(offer, "IsSubscription")) assert.equal(metaOf(offer, "TileSize"), "DoubleWide", offer.title);
+      }
+      const crew = storefronts.flatMap(({ catalogEntries }) => catalogEntries).find((offer) => metaOf(offer, "IsSubscription") === "true");
+      const chief = row("BRWeeklyStorefront").find(({ offerId }) => offerId === "core_br_bundle_masterchief");
+      if (chief) assert.match(metaOf(chief, "NewDisplayAssetPath"), /DAv2_CID_971_M_Jupiter/);
+      assert.equal(Boolean(crew), row("BRStarterKits").length > 0);
+      if (crew) assert.equal(metaOf(crew, "TileSize"), "TripleWide");
       const placed = storefronts.flatMap(({ catalogEntries }) => catalogEntries).map((offer) => metaOf(offer, "SectionId")).filter(Boolean);
       assert.ok(placed.includes("Battlepass"));
       assert.ok(placed.every((sectionId) => listed.includes(sectionId)));

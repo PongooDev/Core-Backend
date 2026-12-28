@@ -58,27 +58,55 @@ function sectionOf(storefront, offer) {
 }
 
 // The paks' pictures for the new tiles (Content/Catalog/NewDisplayAssets, FortShopOfferDisplayData), by the old display asset or the cosmetic they are
-// named after. The tile of an offer without one shows the item itself.
+// named after. The tile of an offer without one shows the item itself; a bundle without its own (Master Chief's, #604) has its outfit's.
 const newDisplayAssets = JSON.parse(readFileSync(new URL("./newdisplayassets.json", import.meta.url), "utf8"));
+const outfitOf = (offer) => (offer.itemGrants ?? offer.bundleItems).map((item) => item.templateId ?? item.item?.templateId ?? item).find((id) => /^AthenaCharacter:/i.test(id));
 function newDisplayAssetOf(offer) {
   const old = (offer.displayAssetPath ?? "").split(".").pop().toLowerCase();
   const name = newDisplayAssets.assets[old] ?? newDisplayAssets.cosmetics[`athenacharacter:${old.replace(/^da_featured_/, "")}`]
-    ?? (offer.bundleItems ? undefined : newDisplayAssets.cosmetics[offer.templateId?.toLowerCase()]);
+    ?? newDisplayAssets.cosmetics[(offer.bundleItems ? outfitOf(offer) : offer.templateId)?.toLowerCase()];
   return name && `/Game/Catalog/NewDisplayAssets/${name}.${name}`;
 }
 
+const isSmallTile = (offer) => Boolean(offer.athena && !offer.bundleItems && !/^AthenaCharacter:/i.test(offer.templateId ?? ""));
+
 // What an offer's metaInfo has for the new shop. 🟡 TileSize (EItemShopTileSize, read at 0x599C910): an outfit, bundle or pass is Normal, any other
-// cosmetic Small.
+// cosmetic Small. The Crew's is TripleWide: its picture (the page's itemShopTileImageURL) is 2048x1124, three Normal tiles' shape, and a Normal
+// tile squeezes it. A real-money pack's is DoubleWide: a Normal tile cuts its picture off at both sides.
 export function sectionMetaInfo(storefront, offer) {
   const sectionId = hasShopSections() ? sectionOf(storefront, offer) : undefined;
   if (!sectionId) return [];
   const asset = newDisplayAssetOf(offer);
-  const small = offer.athena && !offer.bundleItems && !/^AthenaCharacter:/i.test(offer.templateId ?? "");
+  const small = isSmallTile(offer);
   return [
     ...(asset ? [{ key: "NewDisplayAssetPath", value: asset }] : []),
     { key: "SectionId", value: sectionId },
-    { key: "TileSize", value: small ? "Small" : "Normal" }
+    { key: "TileSize", value: offer.metaInfo?.IsSubscription ? "TripleWide" : offer.realMoney ? "DoubleWide" : small ? "Small" : "Normal" }
   ];
+}
+
+// A row fills left to right, by category (the sets' "Panel NN", offers without one first) and then by sortPriority; a Small tile is half a column and
+// shares it only with a Small one right after it (seen on 15.10, Core-Backend #604), of the same set or the next. So a set has its Normal tiles first and its Small ones in pairs, and a set with one left
+// over is followed by the next such set, which starts with a Small one.
+export function layOutTiles(offers) {
+  if (!hasShopSections()) return offers;
+  const sets = new Map();
+  for (const offer of offers) sets.set(offer.category ?? "", [...(sets.get(offer.category ?? "") ?? []), offer]);
+  const waiting = [...sets.keys()].sort();
+  const laidOut = [];
+  let open = false;
+  for (let panel = 0; waiting.length;) {
+    const isOdd = (name) => sets.get(name).filter(isSmallTile).length % 2 === 1;
+    const next = open && waiting[0] !== "" ? Math.max(0, waiting.findIndex(isOdd)) : 0;
+    const [name] = waiting.splice(next, 1);
+    const small = sets.get(name).filter(isSmallTile);
+    const normal = sets.get(name).filter((offer) => !isSmallTile(offer));
+    const first = open && small.length % 2 === 1 ? small.splice(0, 1) : [];
+    open = small.length % 2 === 1;
+    const category = name && `Panel ${String(++panel).padStart(2, "0")}`;
+    laidOut.push(...[...first, ...normal, ...small].map((offer) => (category ? { ...offer, category } : offer)));
+  }
+  return laidOut;
 }
 
 // The timeline's sectionStoreEnds (0x2AE0830), which a section with bShowTimer counts down to: the old rows' ends.
