@@ -5,6 +5,7 @@ import { sendError } from "../../errors.js";
 import { stormDestructionPercent } from "../../events/stormdestruction.js";
 import { matchIdIn, sessionIdIn, sourceOf } from "../../matchmaking/sessions.js";
 import { botModeFor, botsInMode, matchBots, noBotsInCustomMatch } from "../../matchmaking/botmodes.js";
+import { botLevel } from "../../stats/mmr.js";
 
 // Core's: a CoreV2 Battle Royale gameserver's warmup (Core-Backend #122, the admin panel's Matchmaking settings).
 //   POST /fortnite/api/game/v2/matchmakingservice/warmup
@@ -103,7 +104,8 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
     const mode = botModeFor(current.bots, match?.playlistName ?? match?.playlistId ?? (Number.isInteger(reported) && reported > 0 ? reported
       : typeof req.body?.playlistName === "string" && req.body.playlistName.length <= 128 ? req.body.playlistName : null), match?.build ?? undefined);
     // The match's custom matchmaking key (#186, the session's), for "No bots in custom matchmaking matches" (#352).
-    const customKey = match?.sessionId ? sessions.get(match.sessionId)?.customKey ?? null : null;
+    const session = match?.sessionId ? sessions.get(match.sessionId) : null;
+    const customKey = session?.customKey ?? null;
     const bots = matchBots(current.bots, event, mode, customKey);
     const forced = bots?.forcePlayerAIs === true && bots.count > 0;
     const teams = bots?.fillPlayerTeams === true;
@@ -119,7 +121,7 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
       parties: match?.parties ?? [],
       noFill: match?.noFill ?? [],
       bots: forced || teams
-        ? { count: forced ? bots.count : 0, level: bots.level, health: bots.startingHealth, shield: bots.startingShield, quests: bots.eliminationsCountForQuests,
+        ? { count: forced ? bots.count : 0, level: botLevel(bots, (source?.session ?? session)?.hostBuild), health: bots.startingHealth, shield: bots.startingShield, quests: bots.eliminationsCountForQuests,
           fights: bots.botFightChance ?? 30, teams, noFill: match?.noFill ?? [] }
         : null,
       botsMode: mode === null ? null : { id: mode, enabled: event ? true : !noBotsInCustomMatch(current.bots, customKey) && botsInMode(current.bots, mode) },

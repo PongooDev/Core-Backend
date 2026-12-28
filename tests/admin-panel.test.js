@@ -296,7 +296,7 @@ test("the Dashboard's Essentials use each setting's own route, and the search fi
     assert.match(essentials, /"\/admin\/api\/matchmaking\/config", \{ bots: \{ count: value \} \}/);
     assert.match(essentials, /"\/admin\/api\/settings", \{ requirePassword: on \}/);
     assert.match(essentials, /"\/admin\/api\/network", \{ remoteAccess: on \}/);
-    // Bot skill (Chapter 2): the same four choices on the Dashboard and first on the rules subtab.
+    // Bot skill: the same four choices on the Dashboard and first on the rules subtab.
     assert.match(essentials, /"\/admin\/api\/matchmaking\/config", \{ bots: \{ skill: value \} \}/);
     assert.match(body, /\[sectionBotSkill, sectionLimits, /);
     for (const value of Object.keys(botSkills)) assert.match(body, new RegExp(`\\["${value}", "${botSkills[value]}", "`));

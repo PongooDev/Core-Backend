@@ -31,7 +31,7 @@ import { customMatchServers } from "../matchmaking/custom-servers.js";
 import { serverModeRules } from "../matchmaking/server-modes.js";
 import { allowedBuildList } from "../builds/allowed.js";
 import { defaultBotModes, sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
-import { botSkillValue, defaultBotSkill } from "../stats/mmr.js";
+import { botSkillValue, defaultBotLevel, defaultBotSkill } from "../stats/mmr.js";
 import { battleRoyaleSeasons } from "../builds/detect.js";
 import { creativeIslandLtms, ltmIds } from "../events/ltms.js";
 import { creativeVideosValue } from "../services/content/creativevideos.js";
@@ -413,9 +413,9 @@ const defaults = {
   // the teams of players whose party fills, in duos and squads; unlike forcePlayerAIs it isn't tied to the backport.
   // modes: the game modes they play in (Core-Backend #352, matchmaking/botmodes.js), every one by default; fillLobby: the
   // modes whose lobbies bots fill to the match's size, none by default. noCustomMatchBots ("No bots in custom matchmaking
-  // matches", #352): a match with a custom matchmaking key plays without the panel's bots; on by default. skill: Bot skill
-  // (Chapter 2), how good Epic's own bots of 11.00 on are (stats/mmr.js botSkills).
-  bots: { forcePlayerAIs: false, count: 0, level: 5, startingHealth: 100, startingShield: 0, eliminationsCountForQuests: true, botFightChance: 30, fillPlayerTeams: false,
+  // matches", #352): a match with a custom matchmaking key plays without the panel's bots; on by default. skill: Bot skill,
+  // how good Epic's own bots of 11.00 on are (stats/mmr.js botSkills), and Core's up to 10.40 while level is its default (botLevel).
+  bots: { forcePlayerAIs: false, count: 0, level: defaultBotLevel, startingHealth: 100, startingShield: 0, eliminationsCountForQuests: true, botFightChance: 30, fillPlayerTeams: false,
     modes: defaultBotModes(), modeCounts: {}, fillLobby: {}, noCustomMatchBots: true, skill: defaultBotSkill },
   // 1.7.2 to 2.4.2's match start countdown (Core-Backend #160, matchmaking/service.js showsMatchStart): while a match
   // forms, the matchmaking panel shows "Match starting in 0:25... / Players Connected: 4", as Epic's service had it.

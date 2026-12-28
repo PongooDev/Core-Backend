@@ -29,7 +29,7 @@ export const minMmr = 0;
 export const maxMmr = 10000;
 export const clampMmr = (rating) => Math.min(maxMmr, Math.max(minMmr, Math.round(rating)));
 
-// Bot skill (Chapter 2), the panel's setting (bots.skill): the MMR a match's bots are picked by.
+// Bot skill, the panel's setting (bots.skill): the MMR a Chapter 2 match's bots are picked by (a Chapter 1 match's: botLevel).
 //   auto      the players' adaptive ratings, from hardMmr up to adaptiveMaxMmr, by their results. The default.
 //   epic      the players' ratings above, from startingMmr: easy bots for a new player.
 //   hard, veryHard   the same for everyone.
@@ -55,6 +55,12 @@ export const adaptiveMaxMmr = veryHardMmr + 99;
 export const botSkills = { auto: "Automatic", epic: "As Epic", hard: "Hard", veryHard: "Very hard" };
 export const defaultBotSkill = "auto";
 export const botSkillValue = (value, base = defaultBotSkill) => (typeof value === "string" && Object.hasOwn(botSkills, value) ? value : base ?? defaultBotSkill);
+// Core's own bots, up to 10.40, have a level (bots.level, 1 to 10) instead. One that isn't the default was set by the host and
+// stays; at the default Hard and Very hard pick it, and Automatic and As Epic leave it. 🟡 A host's own 5 can't be told from the default.
+export const defaultBotLevel = 5;
+const lastLevelBuild = 9380822;
+const skillLevels = { hard: 5, veryHard: 6 };
+export const botLevel = (bots, build) => (bots.level === defaultBotLevel && build && Number(build) <= lastLevelBuild ? skillLevels[bots.skill] ?? bots.level : bots.level);
 export const clampAdaptive = (rating) => Math.min(adaptiveMaxMmr, Math.max(hardMmr, Math.round(rating)));
 // The most a match moves the adaptive rating (twice what a result against an equal field does): up to a bracket in each of
 // the first adaptiveFirstMatches, half of one later.

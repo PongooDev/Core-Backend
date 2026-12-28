@@ -4,13 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { averageMmrOption } from "../src/matchmaking/service.js";
-import { adaptiveFirstMatches, adaptiveK, adaptiveMaxMmr, botsMmr, bracketName, fieldTeams, hardMmr, veryHardMmr, maxMmr, minMmr, mmrChange, mmrK, startingMmr } from "../src/stats/mmr.js";
+import { adaptiveFirstMatches, adaptiveK, adaptiveMaxMmr, botLevel, botsMmr, bracketName, fieldTeams, hardMmr, veryHardMmr, maxMmr, minMmr, mmrChange, mmrK, startingMmr } from "../src/stats/mmr.js";
 import { createStatsStore } from "../src/stats/store.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
 
 // Each account's MMR (src/stats/mmr.js): kept with its stats, changed by every reported match, and the match's MMR, its
-// players' average by the panel's Bot skill (Chapter 2), sent to Chapter 2 servers with AssignMatch.
+// players' average by the panel's Bot skill, sent to Chapter 2 servers with AssignMatch.
 
 const agentOf = (version, build) => `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10.0.19045.1.256.64bit`;
 const v1200 = 11556442;
@@ -57,6 +57,13 @@ test("a result's MMR change: up for a good place and kills, down for an early ex
   }
   // Without the match's MMR the player's own: E is 0.5.
   assert.equal(mmrChange({ rating: 900, place: 1, teams: 100, kills: 10 }), mmrK / 2);
+});
+
+test("Bot skill sets the level of Core's bots up to 10.40, unless the host changed it", () => {
+  const levels = (level, build) => ["auto", "epic", "hard", "veryHard"].map((skill) => botLevel({ level, skill }, build));
+  for (const build of ["3700114", "6428087", "9380822"]) assert.deepEqual(levels(5, build), [5, 5, 5, 6], build);
+  for (const level of [1, 6, 8]) assert.deepEqual(levels(level, "6428087"), [level, level, level, level]);
+  for (const build of ["9562734", "15014719", "", undefined]) assert.deepEqual(levels(5, build), [5, 5, 5, 5]);
 });
 
 test("Bot skill: Automatic starts at Hard, rises in a few good matches, falls again and stays between Hard and Very hard", () => {
@@ -210,6 +217,17 @@ test("AssignMatch gives a Chapter 2 server its match's MMR by the Bot skill, its
     const old = await assignParty(backend, "9.01", v901, { leader: players.OldMember, member: players.Old });
     assert.equal(old.matchOptionsV2[averageMmrOption], undefined);
     assert.equal(old.matchOptions[averageMmrOption], undefined);
+    const body = JSON.stringify({ serverPort: 7777, maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: v901, attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: "NAE" } });
+    const session = (await send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/matchmaking/session",
+      headers: { "User-Agent": agentOf("9.01", v901), Authorization: `bearer ${await dedicatedServerToken(backend.port)}`, "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } }, body)).body;
+    const warmupLevel = async (bots) => {
+      await post(backend.port, "/admin/api/matchmaking/config", undefined, { bots: { forcePlayerAIs: true, count: 5, ...bots } });
+      return (await post(backend.port, "/fortnite/api/game/v2/matchmakingservice/warmup", await dedicatedServerToken(backend.port),
+        { phase: "Warmup", accountIds: [players.Old.accountId], secondsLeft: 60, sessionId: session.id })).body.bots.level;
+    };
+    assert.equal(await warmupLevel({ skill: "veryHard" }), 6);
+    assert.equal(await warmupLevel({ level: 8 }), 8);
+    assert.equal(await warmupLevel({ skill: "epic", level: 5 }), 5);
 
     // The member's change goes against the match's MMR (the two's average), not their own 520.
     const dedicated = await dedicatedServerToken(backend.port);

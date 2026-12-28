@@ -2048,7 +2048,7 @@
       }
     }
 
-    /* Bot skill (Chapter 2): the four choices, on the Dashboard and the Matchmaking page */
+    /* Bot skill: the four choices, on the Dashboard and the Matchmaking page */
     .bot-skill-choices {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
@@ -3826,7 +3826,7 @@
     const page = (hash, where) => ({ hash, where });
     const findIndex = [
       { ...page("#/dashboard", "Dashboard"), title: "Essentials", find: "essentials", keys: "home quick main important start overview switches", desc: "Player bots, game modes, friends, passwords, cheats and servers in one place." },
-      { ...mmRules, title: "Bot skill (Chapter 2)", find: "bot-skill", top: true, keys: "bots bot difficulty skill level hard harder easy easier smart aim automatic epic phoebe chapter 2", desc: "How good Epic's bots are from 11.00 on: Automatic, Hard, Very hard or As Epic." },
+      { ...mmRules, title: "Bot skill", find: "bot-skill", top: true, keys: "bots bot difficulty skill level hard harder easy easier smart aim automatic epic phoebe chapter 1 chapter 2", desc: "How good the bots are: Automatic, Hard, Very hard or As Epic." },
       { ...mmRules, title: "Player bots (Force player AIs)", find: "bots", top: true, keys: "bots bot ai ais npc computer players force enable disable phoebe fake", desc: "Turn Core's player bots on or off; from 11.00 puts Epic's bots in every mode." },
       { ...mmRules, title: "Bot count", find: "bots", control: 'input[aria-label="Bot count"]', keys: "bots number how many amount ai players fill", desc: "How many bots join a match (0 to 100). Force player AIs needs a count above 0." },
       { ...mmRules, title: "Fill players' teams with bots", find: "bots", control: 'input[aria-label="Fill players\' teams with bots"]', keys: "bots squad duo teammates fill team ai partner", desc: "Bots take the empty places on teams in duos and squads." },
@@ -4115,7 +4115,7 @@
     });
     const findEntry = (title) => findIndex.find((entry) => entry.title === title);
 
-    /* ---------- bot skill (Chapter 2) ---------- */
+    /* ---------- bot skill ---------- */
     // stats/mmr.js botSkills: each choice, its line and what the bots play at while it is picked.
     const botSkillChoices = [
       ["auto", "Automatic", "Starts at Hard and gets harder as your players do well, up to Very hard. Eases off again after bad matches, never below Hard.",
@@ -4124,13 +4124,14 @@
       ["veryHard", "Very hard", "The same for everyone. Quicker still, with shorter pauses between shots. For players who win a lot.", "Very hard, for everyone"],
       ["epic", "As Epic", "Fortnite's own rule: new players get easy bots, and they get harder slowly over many matches.", "Epic's rule: easy for new players, slowly getting harder"]
     ];
+    const botSkillChapter1 = "Up to 10.40, Hard is bot level 5 and Very hard is level 6. The other two leave the level as it is, and a Bot level you changed from 5 wins.";
     const botSkillNow = (skill) => (botSkillChoices.find(([value]) => value === skill) ?? botSkillChoices[0])[3];
     // group: the radios' name, one per place it is drawn.
     const botSkillPicker = (group, skill, onpick) => {
       const now = el("strong", { text: botSkillNow(skill) });
       return el("div", {},
         el("p", { class: "bot-skill-now", role: "status" }, "Bots now play at: ", now),
-        el("div", { class: "bot-skill-choices", role: "radiogroup", "aria-label": "Bot skill (Chapter 2)" },
+        el("div", { class: "bot-skill-choices", role: "radiogroup", "aria-label": "Bot skill" },
           botSkillChoices.map(([value, name, line]) => el("label", { class: "bot-skill-choice" },
             el("input", { type: "radio", name: group, id: `${group}-${value}`, value, checked: value === (skill ?? "auto"), onchange: (e) => onpick(value, name, e.target, now) }),
             el("span", { class: "bot-skill-name" }, name, value === "auto" ? chip("Recommended", "good") : null),
@@ -4204,9 +4205,9 @@
             if (value !== count) save(e.target, "/admin/api/matchmaking/config", { bots: { count: value } }, `Bot count: ${value}`);
           }
         });
-        const skillCard = card("ess-skill", "Bot skill (Chapter 2)", chip(botSkillChoices.find(([value]) => value === (bots.skill ?? "auto"))[1], "good"),
+        const skillCard = card("ess-skill", "Bot skill", chip(botSkillChoices.find(([value]) => value === (bots.skill ?? "auto"))[1], "good"),
           botSkillPicker("ess-skill", bots.skill, (value, name, input) => save(input, "/admin/api/matchmaking/config", { bots: { skill: value } }, `Bot skill: ${name}`)),
-          desc("How good Epic's own bots are, on 11.00 and later. Applies from the next match."));
+          desc("How good the bots are, from the next match."), desc(botSkillChapter1));
         skillCard.classList.add("ess-bot-skill");
         cards.push(skillCard);
         cards.push(card("ess-bots", "Player bots",
@@ -7199,12 +7200,13 @@ Each starts active; quests the account already has are left as they are.`, {
         form.bots.eliminationsCountForQuests = checked;
       }, false, "", "Bot eliminations count for quests");
       const sectionBotSkill = el("section", { class: "panel", "data-find": "bot-skill", style: "margin-top:16px" },
-        el("div", { class: "panel-head", style: "margin-bottom:8px" }, el("h2", { text: "Bot skill (Chapter 2)" })),
+        el("div", { class: "panel-head", style: "margin-bottom:8px" }, el("h2", { text: "Bot skill" })),
         botSkillPicker("mm-skill", form.bots.skill, (value, name, input, now) => {
           form.bots.skill = value;
           now.textContent = `${botSkillNow(value)}${value === loadedForm.bots.skill ? "" : " (once saved)"}`;
         }),
-        el("p", { class: "note", text: "For Epic's own bots, on 11.00 and later, from the next match. Bosses and guards follow it too where Epic tied them to it. Core's bots up to 10.40 have their own Bot level below." }));
+        el("p", { class: "note", text: "Applies from the next match. From 11.00 on, bosses and guards follow it too where Epic tied them to it." }),
+        el("p", { class: "note", text: botSkillChapter1 }));
       const botNumber = (key, min, max, label) => el("input", {
         class: "field num",
         type: "number",
