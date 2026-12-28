@@ -42,11 +42,29 @@ const staleAfterMs = 5 * 60 * 1000;
 //   such match ("Can't join game, match isn't ready!"), or nobody's: the client sat on its loading screen until the
 //   travel failed and was offered the same session again;
 // - a match that has ended (EndInternetSession, the session's stop) isn't rejoined (the client's
-//   NoMatchToRejoin_MatchEnded): its players are only still registered until they leave the end screen.
+//   NoMatchToRejoin_MatchEnded): its players are only still registered until they leave the end screen;
+// - a Battle Royale match whose bus has left takes nobody back (busHasLeft).
 // Its players leave it when the server unregisters them (they left, or abandoned the rejoin, which the client tells the
 // server) or the session ends.
 const heartbeatIntervalMs = 30_000;
 export const rejoinSilenceMs = 2 * heartbeatIntervalMs + 15_000;
+
+// Whether the session's server turns everyone but spectators away ("Match has started", AFortGameModeAthena::PreLogin, 15.10
+// CL-15014719 0x20D9FF0) as its StartAircraftPhase set bBlockingNewPlayers when the bus left. What keeps the flag off:
+// - to 6.00 nothing (1.7.2 0x3FFB8B, 5.41 0xC02DC6, 6.00 0xC37296);
+// - to 11.31 the session's bAllowJoinInProgress (7.40 0xD5C6D5, 8.51 0xFB8114, 9.41 0x115FD92, 10.40 0x11E4D52, 11.31 0x154E13E);
+// - later also the playlist's bAllowBackfill (12.61 0x195AB99, 13.40 0x1ED5819, 14.60 0x207C719, 15.00 0x20796D9, 15.10 0x20EE079),
+//   which the gameserver tells with its warmup (allowBackfill, services/matchmaking/warmup.js). Untold, the match is offered.
+// 🟡 A party's own match (Creative, Playground) after 6.00 is always offered.
+const alwaysBlocksBuild = 4402180;
+const lastWithoutBackfillBuild = 10800459;
+function busHasLeft({ match, allowJoinInProgress, attributes, hostBuild }) {
+  const build = Number(hostBuild);
+  if (attributes?.GAMEMODE_s !== battleRoyaleGameMode || match?.started !== true || !build) return false;
+  if (build <= alwaysBlocksBuild) return true;
+  if (allowJoinInProgress !== false || match.partyOnly) return false;
+  return build <= lastWithoutBackfillBuild || match.allowBackfill === false;
+}
 
 const compare = {
   EQUAL: (actual, value) => actual === value,
@@ -554,6 +572,7 @@ export function createSessionStore({ regionFallback: fallsBack = () => true, ser
       return this.findPlayer(accountId).filter((session) => {
         const silentMs = now - Date.parse(session.lastUpdated);
         if (session.ended) withheld(session, "its match has ended");
+        else if (busHasLeft(session)) withheld(session, "its bus has left, so its server takes nobody back");
         else if (silentMs > rejoinSilenceMs) withheld(session, `its server hasn't been heard from for ${Math.round(silentMs / 1000)} s`);
         else return true;
         return false;

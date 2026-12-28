@@ -9,9 +9,11 @@ import { botModeFor, botsInMode, matchBots, noBotsInCustomMatch } from "../../ma
 // Core's: a CoreV2 Battle Royale gameserver's warmup (Core-Backend #122, the admin panel's Matchmaking settings).
 //   POST /fortnite/api/game/v2/matchmakingservice/warmup
 //   {phase: "Setup"|"Warmup"|"Aircraft"|..., accountIds: [the players connected], secondsLeft: <the warmup's>,
-//    playlistId, playlistName, sessionId, sessionMatchId}
+//    playlistId, playlistName, sessionId, sessionMatchId, allowBackfill}
 //   -> {warmupSeconds, lateJoin, sessionId, open, maxPlayers, parties: [[accountId]], noFill: [accountId], bots,
 //       botsMode: {id, enabled}, stormDestructionPercent[, takenBotNames]}
+// allowBackfill (optional): the playlist's bAllowBackfill, with which the server takes players back once the bus has left
+// (matchmaking/sessions.js busHasLeft).
 // botNames (CoreV2 #446, optional): the names the server's player bots may take this match. The answer's takenBotNames
 // is those a registered account has as its display name, compared without case as accounts are, so no bot plays under a
 // player's name; it is there only when the report has botNames (a server from before it sends none and gets none), and
@@ -86,7 +88,8 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
     const open = lateJoin && req.body?.phase === "Warmup" && Number.isFinite(secondsLeft) && secondsLeft > 0;
     const started = startedPhases.includes(req.body?.phase);
     const source = sourceOf(sessions, req);
-    const match = accountIds.length && (!source || source.session) ? matchmaker.warmup({ accountIds, open, secondsLeft, started, sessionId: source?.session?.id ?? null }) : null;
+    const match = accountIds.length && (!source || source.session) ? matchmaker.warmup({ accountIds, open, secondsLeft, started,
+      allowBackfill: typeof req.body?.allowBackfill === "boolean" ? req.body.allowBackfill : null, sessionId: source?.session?.id ?? null }) : null;
     if (accountIds.length && source?.session && sessionIdIn(req) && matchIdIn(req)) {
       const { id, hostBuild, maxPublicPlayers, maxPrivatePlayers, customKey } = source.session;
       sessions.noteMatch(matchIdIn(req), { sessionId: id, build: hostBuild, playlistName: match?.playlistName ?? null, customKey: match ? customKey ?? null : null,

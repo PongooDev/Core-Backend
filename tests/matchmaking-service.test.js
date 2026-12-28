@@ -1226,7 +1226,12 @@ test("a player who queues again goes back to their match during its warmup, and 
     connections.push(again);
     assert.equal((await nextOf(again, "Play")).payload.sessionId, first.session.id);
 
+    // allowBackfill is the playlist's, kept with the match for the rejoin check; a report without it leaves it.
+    await reportWarmup(backend, token, { phase: "Warmup", accountIds: [player.accountId], secondsLeft: 60, allowBackfill: false });
     await reportWarmup(backend, token, { phase: "Aircraft", accountIds: [player.accountId], secondsLeft: 0 });
+    const savedMatch = () => JSON.parse(fs.readFileSync(path.join(backend.dataDir, "matchmaking", "sessions.json"), "utf8")).sessions.find(({ id }) => id === first.session.id).match;
+    for (let tries = 0; tries < 100 && savedMatch().started !== true; tries++) await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.deepEqual([savedMatch().started, savedMatch().allowBackfill], [true, false]);
     connections.push(await queueParty(backend, player));
     assert.deepEqual((await nextOf(second.connection, "AssignMatch")).payload.teams, [[[player.accountId]]]);
   } finally {

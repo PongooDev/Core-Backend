@@ -827,7 +827,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // Assigned matches by session id, oldest first, each until its session goes (the server limits count them, and the server's
   // warmup report asks for its match's players and playlist): {matchId, bucketId, build, assigned, parties, players, noFill, maxPlayers, started}. noFill:
   // the players whose party doesn't fill (Squad Fill on No Fill), late parties' too, whose teams get no bots (CoreV2 #233).
-  // started: its bus has left. Saved with the session, for the matches that run on while the backend restarts.
+  // started: its bus has left; allowBackfill: its playlist's, once its server has told it. Saved with the session, for the matches that run on while the backend restarts.
   const matches = new Map((sessions.savedMatches?.() ?? []).map(([sessionId, match]) => [sessionId,
     { ...match, parties: new Set(match.parties), players: new Set(match.players), noFill: new Set(match.noFill) }]));
   const saveMatch = (sessionId) => {
@@ -1545,12 +1545,13 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // for the server to keep each party on one team, and noFill: the match's players whose party doesn't fill, CoreV2 #233),
   // or null for a match this service doesn't know. reportedSessionId: the session the server says it is; one that names none is found by
   // its players.
-  function warmup({ accountIds, open, secondsLeft, started = false, sessionId: reportedSessionId = null }) {
+  function warmup({ accountIds, open, secondsLeft, started = false, allowBackfill = null, sessionId: reportedSessionId = null }) {
     const sessionId = reportedSessionId ?? matchSessionOf(accountIds);
     if (!sessionId || !sessions.get(sessionId) || (reportedSessionId && !matches.has(sessionId))) return null;
     const match = matches.get(sessionId);
-    if (match && started && !match.started) {
-      match.started = true;
+    if (match && ((started && !match.started) || (allowBackfill !== null && match.allowBackfill !== allowBackfill))) {
+      if (started) match.started = true;
+      if (allowBackfill !== null) match.allowBackfill = allowBackfill;
       saveMatch(sessionId);
     }
     let entry = lateJoins.get(sessionId);

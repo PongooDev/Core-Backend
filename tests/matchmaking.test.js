@@ -872,6 +872,31 @@ test("a session whose server stopped heartbeating isn't offered for rejoin, thou
   assert.deepEqual(sessions.rejoinable("player1").map((found) => found.id), [session.id]);
 });
 
+test("a Battle Royale match isn't offered for rejoin once its bus has left, unless its server takes players back", () => {
+  const sessions = createSessionStore();
+  const offered = (build, change = {}, match = {}) => {
+    const session = sessions.create({ ...emptyServer, allowJoinInProgress: false, ...change, attributes: { ...emptyServer.attributes, GAMEMODE_s: "FORTATHENA", ...change.attributes } }, "127.0.0.1", "", { build });
+    sessions.addPlayers(session.id, { publicPlayers: ["player1"] });
+    sessions.setStarted(session.id, true);
+    sessions.setMatch(session.id, { bucketId: `${build}:0:NAE:playlist_defaultsolo`, partyOnly: false, started: true, ...match });
+    const found = sessions.rejoinable("player1").some(({ id }) => id === session.id);
+    sessions.remove(session.id);
+    return found;
+  };
+  for (const build of [3700114, 4363240, 4402180, 5046157, 9380822, 10800459, 13498980, 15014719]) {
+    assert.equal(offered(build, {}, { started: false, allowBackfill: false }), true, `${build}'s warmup`);
+    assert.equal(offered(build, {}, { allowBackfill: false }), false, `${build}'s bus has left`);
+    assert.equal(offered(build, { attributes: { GAMEMODE_s: "FORTPVE" } }, { allowBackfill: false }), true, `${build}'s Save the World`);
+    // To 6.00 the server blocks new players whatever the session and the match are.
+    assert.equal(offered(build, { allowJoinInProgress: true }, { allowBackfill: false }), build > 4402180, `${build}'s join in progress`);
+    assert.equal(offered(build, {}, { allowBackfill: false, partyOnly: true }), build > 4402180, `${build}'s party match`);
+    // After 11.31 the playlist's bAllowBackfill decides, and a server that hasn't told it may take players back.
+    assert.equal(offered(build, {}, { allowBackfill: true }), build > 10800459, `${build}'s backfill`);
+    assert.equal(offered(build), build > 10800459, `${build}'s untold backfill`);
+  }
+  assert.equal(offered(""), true, "a server whose build isn't known");
+});
+
 // A backend restart keeps the gameservers' sessions: a running server keeps its session id and goes on updating it (the
 // live backend's 404s were all sessions made before a restart).
 test("a session survives a backend restart: the server's update, heartbeat, players, stop and end still find it", async () => {
