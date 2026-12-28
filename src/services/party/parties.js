@@ -98,6 +98,8 @@ const aliveStampMs = 60_000;
 // The most invites and pings that stand at once: far above an evening's, so that they can't grow without end.
 const maxPartyInvites = 500;
 const maxSentInvites = 200;
+// 9.41 (CL-7609292).
+const inviteDeclinedBuild = 7609292;
 const maxSentPings = 200;
 // An invite's life in seconds, a day at most. The builds send none (8.30's request), so it is nearly always the default below.
 const maxInviteTtl = 24 * 3600;
@@ -760,6 +762,26 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     router.post(`${base}/parties/:partyId/members/:accountId/${action}`, auth, findParty, captain, (req, res) => res.status(204).end());
   }
 
+  const inviteNotice = (invite) => ({
+    inviter_id: invite.sent_by,
+    inviter_dn: displayName(invite.sent_by),
+    invitee_id: invite.sent_to,
+    meta: invite.meta,
+    sent_at: invite.sent_at,
+    updated_at: invite.updated_at,
+    expires_at: invite.expires_at
+  });
+
+  // The inviter hears of it as INVITE_DECLINED: their client has no other sign of the answer (15.10 CL-15014719 0x13012D0
+  // OnPartyInviteDeclined, for the user who is the inviter alone: the invite's response, denied). It is in 9.41's exe and later
+  // ones', not in 8.51's (🟡 9.00 to 9.40 weren't looked at).
+  function declineInvites(req, declined) {
+    const { party } = req;
+    const invites = party.invites.filter((invite) => declined(invite) && inviteStands(invite));
+    party.invites = party.invites.filter((invite) => !declined(invite));
+    if (Number(getBuild(req)) >= inviteDeclinedBuild) for (const invite of invites) notify(party, "INVITE_DECLINED", inviteNotice(invite), [invite.sent_by]);
+  }
+
   router.post(`${base}/parties/:partyId/invites/:accountId`, auth, findParty, inParty, (req, res) => {
     const party = req.party;
     if (!isAccount(req.params.accountId)) return noAccount(res, req.params.accountId);
@@ -779,17 +801,7 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
     };
     party.invites = party.invites.filter((entry) => entry.sent_to !== invite.sent_to);
     party.invites.push(invite);
-    notify(party, "INITIAL_INVITE", {
-      inviter_id: invite.sent_by,
-      inviter_dn: displayName(invite.sent_by),
-      invitee_id: invite.sent_to,
-      meta: invite.meta,
-      sent_at: invite.sent_at,
-      updated_at: invite.updated_at,
-      expires_at: invite.expires_at,
-      friends_ids: [],
-      members_count: party.members.length
-    }, [invite.sent_to]);
+    notify(party, "INITIAL_INVITE", { ...inviteNotice(invite), friends_ids: [], members_count: party.members.length }, [invite.sent_to]);
     // 11.11 (CL-10082788) sends its invite and ping as one request, this one with ?sendPing=true (bSendCombinedInvitesAndPings, true
     // in its DefaultEngine.ini; the exe's "sendPing", new beside 11.10's).
     if (String(req.query.sendPing).toLowerCase() === "true" && pingFits(invite.sent_by, invite.sent_to)) sendPing(req.params.namespace, invite.sent_by, invite.sent_to, req.body);
@@ -807,14 +819,14 @@ export function partyRoutes({ tokens, accounts, xmpp, vivox, parties = createPar
   });
 
   router.post(`${base}/parties/:partyId/invites/:accountId/decline`, auth, own, findParty, (req, res) => {
-    req.party.invites = req.party.invites.filter((invite) => invite.sent_to !== req.params.accountId);
+    declineInvites(req, (invite) => invite.sent_to === req.params.accountId);
     res.status(204).end();
   });
 
   // 12.30's DeclineSingleInvite (Core-Backend #564): /api/v1/{namespace}/parties/{partyId}/invites/{accountId}/{fromAccountId}/decline
   // (12.30's exe, beside SendInvite's URL) declines only the invite fromAccountId sent; DeclineInvite above declines them all.
   router.post(`${base}/parties/:partyId/invites/:accountId/:fromAccountId/decline`, auth, own, findParty, (req, res) => {
-    req.party.invites = req.party.invites.filter((invite) => invite.sent_to !== req.params.accountId || invite.sent_by !== req.params.fromAccountId);
+    declineInvites(req, (invite) => invite.sent_to === req.params.accountId && invite.sent_by === req.params.fromAccountId);
     res.status(204).end();
   });
 

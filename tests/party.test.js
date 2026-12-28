@@ -6,7 +6,7 @@ import express from "express";
 import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
-import { dedicatedServerToken, get, post, request, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, get, post, request, send, startBackend, userLogin } from "./helpers.js";
 import { login } from "./xmpp-client.js";
 import { recentLogs } from "../src/log.js";
 
@@ -197,6 +197,33 @@ test("12.30's single invite decline drops the invite from that sender only", asy
     assert.equal((await post(backend.port, `${base}/parties/${first.id}/invites/${two.accountId}/${one.accountId}/decline`, one.token, {})).status, 403);
     assert.equal((await post(backend.port, `${base}/parties/${first.id}/invites/${two.accountId}/${one.accountId}/decline`, two.token, {})).status, 204);
     assert.deepEqual(await invites(), [three.accountId]);
+  } finally {
+    await backend.close();
+  }
+});
+
+test("the inviter hears of a declined invite, from 9.41 on (15.10's OnPartyInviteDeclined)", async () => {
+  const backend = await startBackend();
+  try {
+    const one = await player(backend.port, "ToldCaptain");
+    const two = await player(backend.port, "ToldGuest");
+    const party = (await post(backend.port, `${base}/parties`, one.token, createBody(one.jid, "ToldCaptain"))).body;
+    const invite = () => post(backend.port, `${base}/parties/${party.id}/invites/${two.accountId}`, one.token, {});
+    const decline = (agent, from = "") => send({ host: "127.0.0.1", port: backend.port, method: "POST", path: `${base}/parties/${party.id}/invites/${two.accountId}${from}/decline`,
+      headers: { "User-Agent": agent, Authorization: `bearer ${two.token}`, "Content-Type": "application/json" } }, "{}");
+    // 8.51's client doesn't know the message: the first one that comes is 15.10's.
+    await invite();
+    assert.equal((await decline("Fortnite/++Fortnite+Release-8.51-CL-6165369 Windows/10.0.19041.1.256.64bit")).status, 204);
+    for (const from of ["", `/${one.accountId}`]) {
+      await invite();
+      const sent = await notification(two.client, "INITIAL_INVITE");
+      assert.equal((await decline("Fortnite/++Fortnite+Release-15.10-CL-15014719 Windows/10.0.19041.1.256.64bit", from)).status, 204);
+      const told = await notification(one.client, "INVITE_DECLINED");
+      assert.deepEqual([told.party_id, told.inviter_id, told.invitee_id], [party.id, one.accountId, two.accountId]);
+      assert.ok(sent.sent_at <= told.sent_at);
+    }
+    one.client.close();
+    two.client.close();
   } finally {
     await backend.close();
   }
