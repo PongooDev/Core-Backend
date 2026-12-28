@@ -31,7 +31,7 @@ import { customMatchServers } from "../matchmaking/custom-servers.js";
 import { serverModeRules } from "../matchmaking/server-modes.js";
 import { allowedBuildList } from "../builds/allowed.js";
 import { defaultBotModes, sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
-import { botSkillValue, defaultBotLevel, defaultBotSkill } from "../stats/mmr.js";
+import { botSkillValue, customMmrMax, defaultBotLevel, defaultBotSkill, hardMmr } from "../stats/mmr.js";
 import { battleRoyaleSeasons } from "../builds/detect.js";
 import { creativeIslandLtms, ltmIds } from "../events/ltms.js";
 import { creativeVideosValue } from "../services/content/creativevideos.js";
@@ -416,7 +416,7 @@ const defaults = {
   // matches", #352): a match with a custom matchmaking key plays without the panel's bots; on by default. skill: Bot skill,
   // how good Epic's own bots of 11.00 on are (stats/mmr.js botSkills), and Core's up to 10.40 while level is its default (botLevel).
   bots: { forcePlayerAIs: false, count: 0, level: defaultBotLevel, startingHealth: 100, startingShield: 0, eliminationsCountForQuests: true, botFightChance: 30, fillPlayerTeams: false,
-    modes: defaultBotModes(), modeCounts: {}, fillLobby: {}, noCustomMatchBots: true, skill: defaultBotSkill },
+    modes: defaultBotModes(), modeCounts: {}, fillLobby: {}, noCustomMatchBots: true, skill: defaultBotSkill, mmr: hardMmr },
   // 1.7.2 to 2.4.2's match start countdown (Core-Backend #160, matchmaking/service.js showsMatchStart): while a match
   // forms, the matchmaking panel shows "Match starting in 0:25... / Players Connected: 4", as Epic's service had it.
   matchStartCountdown: true,
@@ -1022,7 +1022,9 @@ function botsValue(value, base) {
     fillLobby: sanitizeBotFillLobby(given.fillLobby, base.fillLobby),
     // No bots in custom matchmaking matches (#352), on unless turned off.
     noCustomMatchBots: typeof given.noCustomMatchBots === "boolean" ? given.noCustomMatchBots : base.noCustomMatchBots !== false,
-    skill: botSkillValue(given.skill, base.skill)
+    skill: botSkillValue(given.skill, base.skill),
+    // Bot skill "custom": the MMR every match's bots are picked by.
+    mmr: botInteger(given.mmr, 0, customMmrMax, base.mmr ?? hardMmr)
   };
 }
 function warmupSecondsValue(value) {
@@ -1124,7 +1126,7 @@ export function createSettingsStore(dataDir) {
     arenaDivisionHype: [...defaultArenaDivisionHype],
     arenaScoring: arenaScoringValue(defaultArenaScoring),
     serverLimits: JSON.parse(JSON.stringify(defaults.serverLimits)),
-    bots: { ...defaults.bots, modes: defaultBotModes(), modeCounts: {}, fillLobby: {}, noCustomMatchBots: true, skill: defaultBotSkill },
+    bots: { ...defaults.bots, modes: defaultBotModes(), modeCounts: {}, fillLobby: {}, noCustomMatchBots: true, skill: defaultBotSkill, mmr: hardMmr },
     creators: [],
     creativePublishAccounts: []
   };

@@ -33,6 +33,7 @@ export const clampMmr = (rating) => Math.min(maxMmr, Math.max(minMmr, Math.round
 //   auto      the players' adaptive ratings, from hardMmr up to adaptiveMaxMmr, by their results. The default.
 //   epic      the players' ratings above, from startingMmr: easy bots for a new player.
 //   hard, veryHard   the same for everyone.
+//   custom    the host's own number (bots.mmr), the same for everyone.
 // The brackets are PhoebeMMRSpawning's, the same in 14.10, 14.40, 14.50 and 15.10; every bot of a bracket is a skill of
 // Phoebe_SkillSets. Before this, 14.20 on had 1400 for every bot, 11.00 to 14.10 1000 to 1300 (rating 600). By skill:
 //                                     1400   1800 (1600's middle)   2000 (1800's)   2200 (2000's)
@@ -52,7 +53,9 @@ export const clampMmr = (rating) => Math.min(maxMmr, Math.max(minMmr, Math.round
 export const hardMmr = 1600;
 export const veryHardMmr = 1800;
 export const adaptiveMaxMmr = veryHardMmr + 99;
-export const botSkills = { auto: "Automatic", epic: "As Epic", hard: "Hard", veryHard: "Very hard" };
+export const botSkills = { auto: "Automatic", epic: "As Epic", hard: "Hard", veryHard: "Very hard", custom: "Your own MMR" };
+// A host's own MMR: from 2200 every value is the table's last bracket.
+export const customMmrMax = 2200;
 export const defaultBotSkill = "auto";
 export const botSkillValue = (value, base = defaultBotSkill) => (typeof value === "string" && Object.hasOwn(botSkills, value) ? value : base ?? defaultBotSkill);
 // Core's own bots, up to 10.40, have a level (bots.level, 1 to 10) instead. One that isn't the default was set by the host and
@@ -69,7 +72,8 @@ export const adaptiveK = (matches) => (matches < adaptiveFirstMatches ? 200 : 10
 
 // The MMR a match's bots are picked by. playersMmr: the match's average rating (null without one), of the kind the skill
 // uses (stats/store.js mmr).
-export function botsMmr(playersMmr, skill) {
+export function botsMmr(playersMmr, skill, customMmr = hardMmr) {
+  if (skill === "custom") return customMmr;
   if (skill === "hard") return hardMmr;
   if (skill === "veryHard") return veryHardMmr;
   if (skill === "auto") return Number.isFinite(playersMmr) ? clampAdaptive(playersMmr) : hardMmr;

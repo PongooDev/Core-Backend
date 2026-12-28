@@ -2048,7 +2048,7 @@
       }
     }
 
-    /* Bot skill: the four choices, on the Dashboard and the Matchmaking page */
+    /* Bot skill: the choices, on the Dashboard and the Matchmaking page */
     .bot-skill-choices {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
@@ -2106,6 +2106,14 @@
       font-size: 13px;
       line-height: 1.45;
       color: var(--muted);
+    }
+
+    .bot-skill-mmr {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
     }
 
     .bot-skill-now {
@@ -3826,7 +3834,7 @@
     const page = (hash, where) => ({ hash, where });
     const findIndex = [
       { ...page("#/dashboard", "Dashboard"), title: "Essentials", find: "essentials", keys: "home quick main important start overview switches", desc: "Player bots, game modes, friends, passwords, cheats and servers in one place." },
-      { ...mmRules, title: "Bot skill", find: "bot-skill", top: true, keys: "bots bot difficulty skill level hard harder easy easier smart aim automatic epic phoebe chapter 1 chapter 2", desc: "How good the bots are: Automatic, Hard, Very hard or As Epic." },
+      { ...mmRules, title: "Bot skill", find: "bot-skill", top: true, keys: "bots bot difficulty skill level mmr rating number custom hard harder easy easier smart aim automatic epic phoebe chapter 1 chapter 2", desc: "How good the bots are: Automatic, Hard, Very hard, As Epic or your own MMR." },
       { ...mmRules, title: "Player bots (Force player AIs)", find: "bots", top: true, keys: "bots bot ai ais npc computer players force enable disable phoebe fake", desc: "Turn Core's player bots on or off; from 11.00 puts Epic's bots in every mode." },
       { ...mmRules, title: "Bot count", find: "bots", control: 'input[aria-label="Bot count"]', keys: "bots number how many amount ai players fill", desc: "How many bots join a match (0 to 100). Force player AIs needs a count above 0." },
       { ...mmRules, title: "Fill players' teams with bots", find: "bots", control: 'input[aria-label="Fill players\' teams with bots"]', keys: "bots squad duo teammates fill team ai partner", desc: "Bots take the empty places on teams in duos and squads." },
@@ -4122,12 +4130,14 @@
         "Hard at first, rising to Very hard for players who do well"],
       ["hard", "Hard", "The same for everyone. Bots aim and shoot quicker, fire longer bursts, see further, dodge and build more.", "Hard, for everyone"],
       ["veryHard", "Very hard", "The same for everyone. Quicker still, with shorter pauses between shots. For players who win a lot.", "Very hard, for everyone"],
-      ["epic", "As Epic", "Fortnite's own rule: new players get easy bots, and they get harder slowly over many matches.", "Epic's rule: easy for new players, slowly getting harder"]
+      ["epic", "As Epic", "Fortnite's own rule: new players get easy bots, and they get harder slowly over many matches.", "Epic's rule: easy for new players, slowly getting harder"],
+      ["custom", "Your own MMR", "The same for everyone, at the number you set. Higher is harder.", "Your own MMR, for everyone"]
     ];
-    const botSkillChapter1 = "Up to 10.40, Hard is bot level 5 and Very hard is level 6. The other two leave the level as it is, and a Bot level you changed from 5 wins.";
+    const botSkillChapter1 = "Up to 10.40, Hard is bot level 5 and Very hard is level 6. The others leave the level as it is, and a Bot level you changed from 5 wins.";
     const botSkillNow = (skill) => (botSkillChoices.find(([value]) => value === skill) ?? botSkillChoices[0])[3];
     // group: the radios' name, one per place it is drawn.
-    const botSkillPicker = (group, skill, onpick) => {
+    // onmmr: a new number of the host's own; it picks "Your own MMR" too.
+    const botSkillPicker = (group, skill, onpick, mmr, onmmr) => {
       const now = el("strong", { text: botSkillNow(skill) });
       return el("div", {},
         el("p", { class: "bot-skill-now", role: "status" }, "Bots now play at: ", now),
@@ -4135,7 +4145,22 @@
           botSkillChoices.map(([value, name, line]) => el("label", { class: "bot-skill-choice" },
             el("input", { type: "radio", name: group, id: `${group}-${value}`, value, checked: value === (skill ?? "auto"), onchange: (e) => onpick(value, name, e.target, now) }),
             el("span", { class: "bot-skill-name" }, name, value === "auto" ? chip("Recommended", "good") : null),
-            el("span", { class: "bot-skill-line", text: line })))));
+            el("span", { class: "bot-skill-line", text: line })))),
+        el("div", { class: "bot-skill-mmr" },
+          el("label", { for: `${group}-mmr`, text: "Your own MMR (0 – 2200)" }),
+          el("input", {
+            class: "field num", type: "number", id: `${group}-mmr`, min: 0, max: 2200, step: 1, value: String(mmr ?? 1600), style: "width:110px;",
+            onchange: (e) => {
+              const value = Number(e.target.value);
+              if (e.target.value.trim() === "" || !Number.isInteger(value) || value < 0 || value > 2200) {
+                e.target.value = String(mmr ?? 1600);
+                return toast("MMR must be a whole number from 0 to 2200", true);
+              }
+              $(`${group}-custom`).checked = true;
+              onmmr(value, e.target, now);
+            }
+          }),
+          el("span", { class: "bot-skill-line", text: "Easiest up to 699, Hard is 1600, Very hard is 1800, hardest at 2200. Only for 11.00 and up." })));
     };
 
     /* ---------- dashboard essentials ---------- */
@@ -4206,7 +4231,8 @@
           }
         });
         const skillCard = card("ess-skill", "Bot skill", chip(botSkillChoices.find(([value]) => value === (bots.skill ?? "auto"))[1], "good"),
-          botSkillPicker("ess-skill", bots.skill, (value, name, input) => save(input, "/admin/api/matchmaking/config", { bots: { skill: value } }, `Bot skill: ${name}`)),
+          botSkillPicker("ess-skill", bots.skill, (value, name, input) => save(input, "/admin/api/matchmaking/config", { bots: { skill: value } }, `Bot skill: ${name}`),
+            bots.mmr, (value, input) => save(input, "/admin/api/matchmaking/config", { bots: { skill: "custom", mmr: value } }, `Bot skill: your own MMR, ${value}`)),
           desc("How good the bots are, from the next match."), desc(botSkillChapter1));
         skillCard.classList.add("ess-bot-skill");
         cards.push(skillCard);
@@ -7204,6 +7230,10 @@ Each starts active; quests the account already has are left as they are.`, {
         botSkillPicker("mm-skill", form.bots.skill, (value, name, input, now) => {
           form.bots.skill = value;
           now.textContent = `${botSkillNow(value)}${value === loadedForm.bots.skill ? "" : " (once saved)"}`;
+        }, form.bots.mmr, (value, input, now) => {
+          form.bots.skill = "custom";
+          form.bots.mmr = value;
+          now.textContent = `${botSkillNow("custom")} (once saved)`;
         }),
         el("p", { class: "note", text: "Applies from the next match. From 11.00 on, bosses and guards follow it too where Epic tied them to it." }),
         el("p", { class: "note", text: botSkillChapter1 }));

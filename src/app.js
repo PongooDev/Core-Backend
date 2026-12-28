@@ -262,6 +262,7 @@ export function createContext(config) {
       // The match's MMR is its players' average, by the panel's Bot skill (stats/mmr.js).
       mmrOf: (accountId, skill) => stats.mmr(accountId, skill),
       botSkill: () => botSkillValue(settings.get().bots?.skill),
+      customMmr: () => settings.get().bots?.mmr,
       partyMemberMs: config.matchmakingPartyMemberMs, quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 and later, while the admin panel's switch is on.

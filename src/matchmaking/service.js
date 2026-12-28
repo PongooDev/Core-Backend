@@ -811,7 +811,7 @@ const newId = () => crypto.randomUUID().replaceAll("-", "");
 export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoin = () => false, regionFallback = () => true, serverRegions = () => [], serverLimits = () => ({}), matchmakingModes = () => ({}),
   matchStartCountdown = () => false, warmupSeconds = () => null, matchStartBuffer = () => defaultMatchStartBufferSec, playerBots = () => false,
   regionHostingIps = () => ({}), customServers = () => [], customFallback = () => false, tournamentServers = () => [], serverModes = () => [],
-  mmrOf = null, botSkill = () => "epic", partyMemberMs = defaultPartyMemberMs, quiet = false }) {
+  mmrOf = null, botSkill = () => "epic", customMmr = () => undefined, partyMemberMs = defaultPartyMemberMs, quiet = false }) {
   const say = quiet ? () => {} : (text) => log("Matchmaking", text);
   const gatherOf = () => {
     const value = typeof gatherMs === "function" ? gatherMs() : gatherMs;
@@ -1427,7 +1427,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       for (const [accountId, entry] of matchMmrs) if (now - entry.at > matchMmrMs) matchMmrs.delete(accountId);
       for (const accountId of players) matchMmrs.set(accountId, { mmr: forming.mmr, at: now });
     }
-    const optionMmr = takesMmr ? botsMmr(forming.mmr, skill) : null;
+    const optionMmr = takesMmr ? botsMmr(forming.mmr, skill, customMmr()) : null;
     if (Number.isFinite(optionMmr)) {
       say(`Match ${forming.matchId}: bot skill ${botSkills[skill]}, rating ${optionMmr} (${bracketName(optionMmr)}); its ${players.length} player${players.length === 1 ? "" : "s"} average ${forming.mmr ?? "unknown"}`);
     }

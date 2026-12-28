@@ -15,7 +15,7 @@ import { dataBuilds, readGameData } from "../gamedata/read.js";
 import { log, recentLogs } from "../log.js";
 import { sessionSummary } from "../matchmaking/sessions.js";
 import { defaultHostingIps, hostingIp, httpsProxied, invalidIpRanges, lanAddresses, maxHostingIps, maxIpRanges } from "../network.js";
-import { botSkillValue } from "../stats/mmr.js";
+import { botSkillValue, hardMmr } from "../stats/mmr.js";
 import { sanitizeBotFillLobby, sanitizeBotModeCounts, sanitizeBotModes } from "../matchmaking/botmodes.js";
 import { coreCommit, coreVersion } from "../version.js";
 import { customServerProblem, maxCustomServers } from "../matchmaking/custom-servers.js";
@@ -2819,7 +2819,7 @@ export function adminRoutes(context) {
       // the modes whose lobbies bots fill to the match's size, {<id>: true}.
       bots: { ...s.bots, modes: sanitizeBotModes(s.bots?.modes), modeCounts: sanitizeBotModeCounts(s.bots?.modeCounts),
         fillLobby: sanitizeBotFillLobby(s.bots?.fillLobby), noCustomMatchBots: s.bots?.noCustomMatchBots !== false,
-        skill: botSkillValue(s.bots?.skill) },
+        skill: botSkillValue(s.bots?.skill), mmr: s.bots?.mmr ?? hardMmr },
       rewards: {
         enabled: s.battleRoyaleVbucks === true,
         modes: s.battleRoyaleRewards ?? {}

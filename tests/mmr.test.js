@@ -101,6 +101,7 @@ test("Bot skill: Automatic starts at Hard, rises in a few good matches, falls ag
   assert.deepEqual([null, 600, 5000].map((mmr) => botsMmr(mmr, "epic")), [null, 600, 5000]);
   assert.deepEqual([null, 600, 5000].map((mmr) => botsMmr(mmr, "hard")), [hardMmr, hardMmr, hardMmr]);
   assert.deepEqual([null, 600, 5000].map((mmr) => botsMmr(mmr, "veryHard")), [veryHardMmr, veryHardMmr, veryHardMmr]);
+  assert.deepEqual([null, 600, 5000].map((mmr) => botsMmr(mmr, "custom", 2150)), [2150, 2150, 2150]);
   assert.deepEqual([-5, 600, 700, 1600, 1899, 2200, 9000].map(bracketName), [1, 1, 2, 11, 13, 17, 17].map((row) => `phoebe.mmr.${row}`));
 });
 
