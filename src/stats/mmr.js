@@ -1,5 +1,5 @@
 // Each account's matchmaking rating (MMR), kept with its stats (stats/store.js, accounts/<id>/stats.json:
-// mmr {rating, matches, lastmodified}). Epic's matchmaking held a skill rating per player on its side and gave the
+// mmr {rating, matches, lastmodified, adaptive {rating, matches}}). Epic's matchmaking held a skill rating per player on its side and gave the
 // gameserver the match's average with the assignment; from Chapter 2 the bots' skill comes from it: the bots mutator's
 // InitializeMMRInfos (12.00 CL-11556442 0x18FDCF0, 12.10 0x...F18AE60, 11.50 0x1713360) picks the row of its
 // MMRSpawnSpec table (Athena/AI/Phoebe/PhoebeSpawningTables/PhoebeMMRSpawning) whose MMRBracketLow..MMRBracketHigh holds
@@ -29,6 +29,50 @@ export const minMmr = 0;
 export const maxMmr = 10000;
 export const clampMmr = (rating) => Math.min(maxMmr, Math.max(minMmr, Math.round(rating)));
 
+// Bot skill (Chapter 2), the panel's setting (bots.skill): the MMR a match's bots are picked by.
+//   auto      the players' adaptive ratings, from hardMmr up to adaptiveMaxMmr, by their results. The default.
+//   epic      the players' ratings above, from startingMmr: easy bots for a new player.
+//   hard, veryHard   the same for everyone.
+// The brackets are PhoebeMMRSpawning's, the same in 14.10, 14.40, 14.50 and 15.10; every bot of a bracket is a skill of
+// Phoebe_SkillSets. Before this, 14.20 on had 1400 for every bot, 11.00 to 14.10 1000 to 1300 (rating 600). By skill:
+//                                     1400   1800 (1600's middle)   2000 (1800's)   2200 (2000's)
+//   aim follows a target after        0.35 s   0.25                   0.18            0.10
+//   first shot after                  1.0 s    0.75                   0.63            0.50
+//   between rifle shots               1.25 s   0.5                    0.35            0.2
+//   between shotgun shots             1.25 s   0.6                    0.4             0.2
+//   a full-auto burst                 1.5 s    3                      3               3
+//   sees an enemy, unaware            180 m    400                    400             400
+//   jumps in a fight (weight)         0.1      0.4                    0.5             0.6
+//   aims in the inner third of its    28 %     48                     48              80
+//   weapon's error (Phoebe_AimingAccuracy, weights of its skill level 4, 5, 5 and 6)
+//   defensive walls, at least apart   15 s     10                     9               8
+// Healing thresholds are the same at every skill. The adaptive rating ends at veryHardMmr's bracket, whose best bots are
+// 2100: from 2200 they aim at Epic's top level and follow a target faster than a person can.
+// Characters whose spawner takes the match's MMR have their own tables, whose top bracket starts at 1600.
+export const hardMmr = 1600;
+export const veryHardMmr = 1800;
+export const adaptiveMaxMmr = veryHardMmr + 99;
+export const botSkills = { auto: "Automatic", epic: "As Epic", hard: "Hard", veryHard: "Very hard" };
+export const defaultBotSkill = "auto";
+export const botSkillValue = (value, base = defaultBotSkill) => (typeof value === "string" && Object.hasOwn(botSkills, value) ? value : base ?? defaultBotSkill);
+export const clampAdaptive = (rating) => Math.min(adaptiveMaxMmr, Math.max(hardMmr, Math.round(rating)));
+// The most a match moves the adaptive rating (twice what a result against an equal field does): up to a bracket in each of
+// the first adaptiveFirstMatches, half of one later.
+export const adaptiveFirstMatches = 5;
+export const adaptiveK = (matches) => (matches < adaptiveFirstMatches ? 200 : 100);
+
+// The MMR a match's bots are picked by. playersMmr: the match's average rating (null without one), of the kind the skill
+// uses (stats/store.js mmr).
+export function botsMmr(playersMmr, skill) {
+  if (skill === "hard") return hardMmr;
+  if (skill === "veryHard") return veryHardMmr;
+  if (skill === "auto") return Number.isFinite(playersMmr) ? clampAdaptive(playersMmr) : hardMmr;
+  return playersMmr;
+}
+
+// PhoebeMMRSpawning's row for an MMR: phoebe.mmr.1 up to 699, then one per 100, phoebe.mmr.17 from 2200.
+export const bracketName = (mmr) => `phoebe.mmr.${Math.min(17, Math.max(1, Math.floor(mmr / 100) - 5))}`;
+
 // The Battle Royale lobby's player count when the player's session names none (a server's MaxPlayers is 100 on every
 // Battle Royale playlist Core's matchmaking assigns; the report itself names no count).
 export const defaultMatchPlayers = 100;
@@ -42,11 +86,11 @@ export function fieldTeams(place, { maxTeamCount = null, maxTeamSize = 1 } = {},
 }
 
 // The rating change of one result (see above). matchMmr is the MMR the match was assigned with; without one (a match
-// assigned before a restart, or by a backend from before) the player's own rating, so E is 0.5.
-export function mmrChange({ rating, matchMmr = null, place, teams, kills = 0 }) {
+// assigned before a restart, or by a backend from before) the player's own rating, so E is 0.5. k: the most it moves.
+export function mmrChange({ rating, matchMmr = null, place, teams, kills = 0, k = mmrK }) {
   const placement = (teams - Math.min(place, teams)) / Math.max(1, teams - 1);
   const score = 0.75 * placement + 0.25 * Math.min(Math.max(kills, 0), 10) / 10;
   const field = Number.isFinite(matchMmr) ? matchMmr : rating;
   const expected = 1 / (1 + 10 ** ((field - rating) / 400));
-  return Math.round(mmrK * (score - expected));
+  return Math.round(k * (score - expected));
 }

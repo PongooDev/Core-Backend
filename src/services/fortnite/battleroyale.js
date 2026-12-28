@@ -25,7 +25,7 @@ import { openSession } from "../../profiles/session.js";
 import { advanceRandomAthenaLoadout } from "../../profiles/cosmeticlocker.js";
 import { rewardModes } from "../../settings/store.js";
 import { isMainPlaylist } from "../../stats/store.js";
-import { defaultMatchPlayers, fieldTeams, mmrChange } from "../../stats/mmr.js";
+import { adaptiveK, botSkillValue, defaultMatchPlayers, fieldTeams, mmrChange } from "../../stats/mmr.js";
 import { notifyProfiles } from "../mcp/profile.js";
 import { currentBattlePassConfig } from "../../battlepass/season1.js";
 
@@ -430,16 +430,17 @@ export function battleRoyaleRoutes(context) {
       log("Battle Royale", `${result.accountId} placed ${place} in playlist ${playlistId} with ${kills} kills, ${secondsAlive} s alive,`
         + ` score ${score}` + (win ? " (a win)" : "") + ` in Season ${season}`);
       // The player's MMR (stats/mmr.js) moves with their own result, in every match the server reports (members of a party
-      // too, against the match's MMR, their leader's), the tutorial's and Playground's excepted (above).
-      const rating = stats.mmr(result.accountId);
+      // too, against the match's MMR), the tutorial's and Playground's excepted (above): the rating Bot skill (Chapter 2) uses.
+      const skill = botSkillValue(context.settings?.get().bots?.skill);
+      const rating = stats.mmr(result.accountId, skill);
       const matchMmr = matchMmrOf(result.accountId, source);
       const shared = sharedModeOf(req.body, result.accountId, source);
       const statsPlaylist = statsPlaylistOf(shared, playlistId);
       const teamsOn = (on) => resultTeamsOf(playlistNameOf(req.body, result.accountId, source), playlistId, on);
       const teams = fieldTeams(place, teamsOn(build ?? currentBuild()) ?? undefined, matchPlayersOf(result.accountId, build, source));
-      const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills });
+      const mmrChanged = mmrChange({ rating, matchMmr, place, teams, kills, ...(skill === "auto" ? { k: adaptiveK(stats.adaptiveMatches(result.accountId)) } : {}) });
       const recordStats = (told, counts = true) => log("Battle Royale", `${result.accountId}'s MMR ${rating} -> ${stats.recordMatch(result.accountId, { matchId, playlistId: statsPlaylist,
-        result: counts ? { place, kills, secondsAlive, playersOutlived, score, win, season } : null, mmrChange: mmrChanged, answer: told })} (place ${place} of ${teams}, ${kills} kills,`
+        result: counts ? { place, kills, secondsAlive, playersOutlived, score, win, season } : null, mmrChange: mmrChanged, skill, answer: told })} (place ${place} of ${teams}, ${kills} kills,`
         + ` the match's MMR ${matchMmr ?? "unknown"})`);
       recordRecentPlayers(playlistId, results, result);
       // A tournament event's points (Core-Backend #263, tournaments/store.js): Solo Showdown's placement (and, by the

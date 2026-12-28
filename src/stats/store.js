@@ -1,14 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readJsonOrSetAside, writeJson } from "../json-file.js";
-import { clampMmr, startingMmr } from "./mmr.js";
+import { clampAdaptive, clampMmr, startingMmr } from "./mmr.js";
 
 // Battle Royale's career stats (Core-Backend #59), one file per account (accounts/<id>/stats.json):
 //   {playlists: {<playlistId>: {placetop1, placetop<n>..., kills, matchesplayed, secondsplayed, score, lastmodified}},
 //    days: {<YYYY-MM-DD>: {<playlistId>: {<stat>: count}}},
 //    seasons: {<season>: {playlists, days}},
 //    ingested: {<stat>: value},
-//    mmr: {rating, matches, lastmodified}} (stats/mmr.js; absent until the account's first match)
+//    mmr: {rating, matches, lastmodified, adaptive: {rating, matches}}} (stats/mmr.js; each absent until its first match)
 // days holds what each UTC day added, for 1.8's leaderboards, which rank by day, week and month as well as all time;
 // days older than the longest of those go. playlists and days are the career's, every season's matches; seasons holds
 // the matches of each season after the first (1.11's Season 2 on, Core-Backend #151) again, so a season's leaderboards
@@ -156,9 +156,22 @@ export function createStatsStore(dataDir) {
     return counts;
   }
 
-  function moveMmr(stats, change, now) {
-    const rating = clampMmr((stats.mmr?.rating ?? startingMmr) + Math.round(change));
-    stats.mmr = { rating, matches: (stats.mmr?.matches ?? 0) + 1, lastmodified: Math.floor(now.getTime() / 1000) };
+  // The rating Bot skill (Chapter 2) goes by: Automatic has its own, which starts from the account's other one (at least
+  // Hard, clampAdaptive), so "As Epic" keeps Epic's scale.
+  function ratingOf(stats, skill) {
+    const rating = stats.mmr?.rating ?? startingMmr;
+    return skill === "auto" ? clampAdaptive(stats.mmr?.adaptive?.rating ?? rating) : rating;
+  }
+
+  function moveMmr(stats, change, now, skill) {
+    const lastmodified = Math.floor(now.getTime() / 1000);
+    if (skill === "auto") {
+      const rating = clampAdaptive(ratingOf(stats, skill) + change);
+      stats.mmr = { ...stats.mmr, lastmodified, adaptive: { rating, matches: (stats.mmr?.adaptive?.matches ?? 0) + 1 } };
+      return rating;
+    }
+    const rating = clampMmr(ratingOf(stats) + Math.round(change));
+    stats.mmr = { ...stats.mmr, rating, matches: (stats.mmr?.matches ?? 0) + 1, lastmodified };
     return rating;
   }
 
@@ -269,14 +282,16 @@ export function createStatsStore(dataDir) {
       save(accountId, stats);
     },
 
-    // The account's matchmaking rating (stats/mmr.js): startingMmr until its first rated match.
-    mmr: (accountId) => load(accountId).mmr?.rating ?? startingMmr,
+    // The account's matchmaking rating (stats/mmr.js): startingMmr until its first rated match. skill "auto": its adaptive one.
+    mmr: (accountId, skill) => ratingOf(load(accountId), skill),
+    // How many matches moved the adaptive rating.
+    adaptiveMatches: (accountId) => load(accountId).mmr?.adaptive?.matches ?? 0,
 
     // A match's change to it, and the rating it leaves; null for a change that isn't a number.
-    changeMmr(accountId, change, now = new Date()) {
+    changeMmr(accountId, change, now = new Date(), skill = undefined) {
       if (!Number.isFinite(change)) return null;
       const stats = load(accountId);
-      const rating = moveMmr(stats, change, now);
+      const rating = moveMmr(stats, change, now, skill);
       save(accountId, stats);
       return rating;
     },
@@ -318,10 +333,10 @@ export function createStatsStore(dataDir) {
 
     // The whole of a match in one write: its counts (result, null for a mode that keeps none), the rating's change and that it
     // counted, with its answer. Returns the rating.
-    recordMatch(accountId, { matchId, playlistId, result, mmrChange, answer }, now = new Date()) {
+    recordMatch(accountId, { matchId, playlistId, result, mmrChange, skill, answer }, now = new Date()) {
       const stats = load(accountId);
       if (result) addCounts(stats, playlistId, resultCounts(playlistId, result), now, result.season ?? firstSeason);
-      const rating = moveMmr(stats, mmrChange, now);
+      const rating = moveMmr(stats, mmrChange, now, skill);
       if (matchId) remember(stats, matchId, answer, now);
       save(accountId, stats);
       return rating;

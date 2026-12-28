@@ -88,7 +88,7 @@ test("a profile is retrieved from a friend's backend after the host's yes, repla
   profile0.items["mine-1"] = { templateId: hero, quantity: 1, attributes: { level: 3, owner: there.accountId } };
   profile0.coreShopBuilds = { "athenacharacter:cid_028_athena_commando_f": "3724489" };
   fs.writeFileSync(account(friend, there, "profiles", "profile0.json"), JSON.stringify(profile0));
-  fs.writeFileSync(account(friend, there, "stats.json"), JSON.stringify({ playlists: { 2: { placetop1: 7, kills: 90 } }, days: {}, seasons: {}, ingested: {}, matches: { m1: { at: "2020-01-01T00:00:00Z" } } }));
+  fs.writeFileSync(account(friend, there, "stats.json"), JSON.stringify({ playlists: { 2: { placetop1: 7, kills: 90 } }, days: {}, seasons: {}, ingested: {}, mmr: { lastmodified: 5, adaptive: { rating: 1750, matches: 6 } }, matches: { m1: { at: "2020-01-01T00:00:00Z" } } }));
   fs.writeFileSync(account(friend, there, "arena.json"), JSON.stringify({ seasons: { 8: { hype: 300, division: 4, matches: ["secret-match"] } } }));
   fs.mkdirSync(account(friend, there, "cloudstorage"), { recursive: true });
   fs.writeFileSync(account(friend, there, "cloudstorage", "ClientSettings.Sav"), settingsSave(3724489));
@@ -142,6 +142,7 @@ test("a profile is retrieved from a friend's backend after the host's yes, repla
   assert.deepEqual(saved.coreShopBuilds, { "athenacharacter:cid_028_athena_commando_f": "3724489" });
   assert.equal((await get(own.port, `/admin/api/accounts/${here.accountId}`)).body.displayName, "MoverHere");
   assert.equal(JSON.parse(fs.readFileSync(account(own, here, "stats.json"), "utf8")).playlists[2].kills, 90);
+  assert.deepEqual(JSON.parse(fs.readFileSync(account(own, here, "stats.json"), "utf8")).mmr, { lastmodified: 5, adaptive: { rating: 1750, matches: 6 } });
   assert.equal(JSON.parse(fs.readFileSync(account(own, here, "arena.json"), "utf8")).seasons[8].hype, 300);
   assert.deepEqual(fs.readdirSync(account(own, here, "cloudstorage")), ["ClientSettings.Sav"]);
 

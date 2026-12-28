@@ -27,7 +27,7 @@ export function createTournamentEntries({ tournaments, captainOf = () => null })
     enteredWindowOf(accountId, playlistId, build, now, tournaments, undefined, undefined, { team, eventId });
   return {
     // A ticket for a tournament's playlist. eventId: the event it names, or null. The party's leader is its captain, else
-    // the player who asked first, as the match's MMR has it (matchmaking/service.js leaderOf); the others' tickets, which
+    // the player who asked first (a party's leader asks first: profiles/creative.js); the others' tickets, which
     // come after, change nothing.
     ticketed(accountId, party, playlistId, eventId, now = new Date()) {
       const captain = captainOf(accountId);

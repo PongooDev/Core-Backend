@@ -4,17 +4,19 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { averageMmrOption } from "../src/matchmaking/service.js";
-import { fieldTeams, maxMmr, minMmr, mmrChange, mmrK, startingMmr } from "../src/stats/mmr.js";
+import { adaptiveFirstMatches, adaptiveK, adaptiveMaxMmr, botsMmr, bracketName, fieldTeams, hardMmr, veryHardMmr, maxMmr, minMmr, mmrChange, mmrK, startingMmr } from "../src/stats/mmr.js";
 import { createStatsStore } from "../src/stats/store.js";
 import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
 
 // Each account's MMR (src/stats/mmr.js): kept with its stats, changed by every reported match, and the match's MMR, its
-// party leader's, sent to Chapter 2 servers with AssignMatch.
+// players' average by the panel's Bot skill (Chapter 2), sent to Chapter 2 servers with AssignMatch.
 
 const agentOf = (version, build) => `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10.0.19045.1.256.64bit`;
 const v1200 = 11556442;
 const v901 = 6428087;
+const setSkill = async (backend, skill) =>
+  assert.equal((await post(backend.port, "/admin/api/matchmaking/config", undefined, { bots: { skill } })).body.bots.skill, skill);
 
 test("a new account starts inside PhoebeMMRSpawning's lowest bracket, and its rating is kept with its stats", () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-mmr-"));
@@ -57,9 +59,48 @@ test("a result's MMR change: up for a good place and kills, down for an early ex
   assert.equal(mmrChange({ rating: 900, place: 1, teams: 100, kills: 10 }), mmrK / 2);
 });
 
+test("Bot skill: Automatic starts at Hard, rises in a few good matches, falls again and stays between Hard and Very hard", () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-mmr-"));
+  try {
+    const stats = createStatsStore(dataDir);
+    const play = (place, kills) => {
+      const rating = stats.mmr("acc", "auto");
+      return stats.recordMatch("acc", { matchId: null, playlistId: 2, result: null, skill: "auto", answer: null,
+        mmrChange: mmrChange({ rating, matchMmr: rating, place, teams: 100, kills, k: adaptiveK(stats.adaptiveMatches("acc")) }) });
+    };
+    assert.equal(stats.mmr("acc", "auto"), hardMmr, "a new account starts at Hard");
+    assert.equal(play(100, 0), hardMmr, "never under it");
+    const curve = [play(1, 8), play(3, 5), play(1, 8), play(1, 10)];
+    assert.ok(curve[0] - hardMmr >= 80 && curve[0] - hardMmr <= 100, "a win moves it most of a bracket, never more than one");
+    assert.ok(curve[2] >= veryHardMmr, `three good matches reach Very hard's bracket: ${curve}`);
+    for (let i = 0; i < 20; ++i) play(1, 30);
+    assert.equal(stats.mmr("acc", "auto"), adaptiveMaxMmr, "a win streak ends in Very hard's bracket");
+    assert.equal(play(100, 0), adaptiveMaxMmr - 50, "one bad match later takes half a bracket off");
+    for (let i = 0; i < 10; ++i) play(100, 0);
+    assert.equal(stats.mmr("acc", "auto"), hardMmr);
+    assert.ok(adaptiveK(adaptiveFirstMatches - 1) > adaptiveK(adaptiveFirstMatches));
+
+    // As Epic's rating is its own; an account Epic's rule already rated higher starts Automatic there.
+    assert.equal(stats.mmr("acc"), startingMmr);
+    assert.equal(stats.changeMmr("good", 1100), 1700);
+    assert.equal(stats.mmr("good", "auto"), 1700);
+    stats.recordMatch("good", { matchId: null, playlistId: 2, result: null, mmrChange: 100, skill: "auto", answer: null });
+    assert.deepEqual([createStatsStore(dataDir).mmr("good", "auto"), createStatsStore(dataDir).mmr("good")], [1800, 1700]);
+  } finally {
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  }
+
+  assert.deepEqual([null, 600, 1750, 5000].map((mmr) => botsMmr(mmr, "auto")), [hardMmr, hardMmr, 1750, adaptiveMaxMmr]);
+  assert.deepEqual([null, 600, 5000].map((mmr) => botsMmr(mmr, "epic")), [null, 600, 5000]);
+  assert.deepEqual([null, 600, 5000].map((mmr) => botsMmr(mmr, "hard")), [hardMmr, hardMmr, hardMmr]);
+  assert.deepEqual([null, 600, 5000].map((mmr) => botsMmr(mmr, "veryHard")), [veryHardMmr, veryHardMmr, veryHardMmr]);
+  assert.deepEqual([-5, 600, 700, 1600, 1899, 2200, 9000].map(bracketName), [1, 1, 2, 11, 13, 17, 17].map((row) => `phoebe.mmr.${row}`));
+});
+
 test("recordresults moves each player's MMR by their own result", async () => {
   const backend = await startBackend();
   try {
+    await setSkill(backend, "epic");
     const good = await userLogin(backend.port, "MmrGood");
     const bad = await userLogin(backend.port, "MmrBad");
     const dedicated = await dedicatedServerToken(backend.port);
@@ -136,11 +177,11 @@ async function assignParty(backend, version, build, { leader, member, party = fa
   }
 }
 
-test("AssignMatch gives a Chapter 2 server its match's MMR, the party leader's; older builds' AssignMatch is unchanged", async () => {
+test("AssignMatch gives a Chapter 2 server its match's MMR by the Bot skill, its players' average; older builds' AssignMatch is unchanged", async () => {
   const backend = await startBackend({ matchmakingGatherMs: 300 });
   try {
     const players = {};
-    for (const name of ["Captain", "Member", "First", "Second", "Old", "OldMember"]) players[name] = await userLogin(backend.port, `Mmr${name}`);
+    for (const name of ["Captain", "Member", "First", "Second", "Old", "OldMember", "Auto", "AutoMember", "Hard", "HardMember", "Best", "BestMember"]) players[name] = await userLogin(backend.port, `Mmr${name}`);
     // Ratings from earlier matches.
     const rate = (player, rating) => {
       const folder = path.join(backend.dataDir, "accounts", player.accountId);
@@ -152,26 +193,30 @@ test("AssignMatch gives a Chapter 2 server its match's MMR, the party leader's; 
     rate(players.First, 760);
     rate(players.Second, 610);
 
-    // The party service's captain leads, though the member asked first.
+    rate(players.AutoMember, 1700);
+    const sent = async (leader, member) => (await assignParty(backend, "12.00", v1200, { leader: players[leader], member: players[member] })).matchOptionsV2[averageMmrOption];
+    assert.equal(await sent("Auto", "AutoMember"), "1650", "Automatic, the default: a new player's 1600 and the other's 1700");
+    await setSkill(backend, "hard");
+    assert.equal(await sent("Hard", "HardMember"), String(hardMmr));
+    await setSkill(backend, "veryHard");
+    assert.equal(await sent("Best", "BestMember"), String(veryHardMmr));
+    await setSkill(backend, "epic");
     const led = await assignParty(backend, "12.00", v1200, { leader: players.Captain, member: players.Member, party: true });
-    assert.equal(led.matchOptionsV2[averageMmrOption], "840");
-    assert.equal(led.matchOptions[averageMmrOption], "840");
-
-    // Without a party service party, the party's first ticket is its leader's.
-    const first = await assignParty(backend, "12.00", v1200, { leader: players.Second, member: players.First });
-    assert.equal(first.matchOptionsV2[averageMmrOption], "760");
+    assert.equal(led.matchOptionsV2[averageMmrOption], "680");
+    assert.equal(led.matchOptions[averageMmrOption], "680");
+    assert.equal(await sent("Second", "First"), "685");
 
     // A Chapter 1 server's AssignMatch has no MMR.
     const old = await assignParty(backend, "9.01", v901, { leader: players.OldMember, member: players.Old });
     assert.equal(old.matchOptionsV2[averageMmrOption], undefined);
     assert.equal(old.matchOptions[averageMmrOption], undefined);
 
-    // The member's change goes against the match's MMR (their leader's 840), not their own 520.
+    // The member's change goes against the match's MMR (the two's average), not their own 520.
     const dedicated = await dedicatedServerToken(backend.port);
     assert.equal((await post(backend.port, "/fortnite/api/game/v2/battleroyale/recordresults", dedicated, { playlistId: 10, matchId: "mmrduo", countWins: true,
       results: [{ accountId: players.Member.accountId, place: 3, kills: 2, botKills: 2, secondsAlive: 1100 }] })).status, 200);
     const rating = JSON.parse(fs.readFileSync(path.join(backend.dataDir, "accounts", players.Member.accountId, "stats.json"), "utf8")).mmr.rating;
-    assert.equal(rating, 520 + mmrChange({ rating: 520, matchMmr: 840, place: 3, teams: 50, kills: 2 }));
+    assert.equal(rating, 520 + mmrChange({ rating: 520, matchMmr: 680, place: 3, teams: 50, kills: 2 }));
   } finally {
     backend.close();
   }

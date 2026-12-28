@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { heldPlaylistTeams, iceStormMatchBucket, shuffleMatchBucket, ltmOfBucketPlaylist, ltms, ltmTeamsOn, ownPlaylistTeams, playlistIdOfName } from "../events/ltms.js";
 import { isPortalPlaylist } from "../services/links/islands.js";
 import { shootingTestPlaylist, shootingTestTeams } from "../events/shootingtest.js";
+import { botSkills, botsMmr, bracketName } from "../stats/mmr.js";
 import { log } from "../log.js";
 import { inIpRanges } from "../network.js";
 import { acceptWebSocket } from "../stomp/websocket.js";
@@ -555,9 +556,8 @@ export function assignmentBucket(bucketId, build) {
 // is compiled out of every client build (no MMR key is left in 12.10's exe; 21.40 keeps the game state's GetAvgPlayerMMR),
 // so CoreV2 reads this option itself (AFortGameModeAthena::OnGivenMatchAssignment). Only builds whose bots pick their
 // skill bracket from it are sent it, Chapter 2's (11.00 CL-9562734 on); older servers' AssignMatch stays as it was.
-// The value is the match's party leader's rating (owner's rule, 2026-12-10): of the party that opened the match, its
-// leader's (leaderOf), when other parties fill it too. A string, as every match option is (1.x to 8.20 read matchOptions
-// as strings).
+// The value is the average rating of the match's players, or what the panel's Bot skill (Chapter 2) makes of it (botsMmr).
+// A string, as every match option is (1.x to 8.20 read matchOptions as strings).
 export const averageMmrOption = "match.option.averageMMR";
 export const averageMmrBuild = 9562734;
 
@@ -811,7 +811,7 @@ const newId = () => crypto.randomUUID().replaceAll("-", "");
 export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoin = () => false, regionFallback = () => true, serverRegions = () => [], serverLimits = () => ({}), matchmakingModes = () => ({}),
   matchStartCountdown = () => false, warmupSeconds = () => null, matchStartBuffer = () => defaultMatchStartBufferSec, playerBots = () => false,
   regionHostingIps = () => ({}), customServers = () => [], customFallback = () => false, tournamentServers = () => [], serverModes = () => [],
-  mmrOf = null, captainOf = () => null, partyMemberMs = defaultPartyMemberMs, quiet = false }) {
+  mmrOf = null, botSkill = () => "epic", partyMemberMs = defaultPartyMemberMs, quiet = false }) {
   const say = quiet ? () => {} : (text) => log("Matchmaking", text);
   const gatherOf = () => {
     const value = typeof gatherMs === "function" ? gatherMs() : gatherMs;
@@ -996,13 +996,6 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   }
 
   const sizeOf = (ticket) => Math.max(1, ticket.partyPlayerIds.length);
-  // A party's leader: the party service's captain (8.30 on, services/party/parties.js) when they are one of the ticket's
-  // players, else the player of the party's first ticket (a party's leader asks first, the others follow:
-  // profiles/creative.js).
-  const leaderOf = (party) => {
-    const captain = captainOf(party.ticket.accountId);
-    return captain && party.ticket.partyPlayerIds.includes(captain) ? captain : party.ticket.accountId;
-  };
   // The MMR each player's latest match was assigned with, for their rating's change once it is reported
   // (services/fortnite/battleroyale.js): accountId -> {mmr, at}. Kept a day; lost on a restart (the change then goes
   // by the player's own rating).
@@ -1422,21 +1415,27 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // 7.20's default modes in the half hour before the Ice Storm are its Ice Storm playlists' matches (CoreV2 #490,
     // events/ltms.js iceStormMatchBucket): the server plays the one AssignMatch names.
     const build = forming.parties.find((party) => party.ticket.build)?.ticket.build ?? server.build;
-    // The match's MMR (averageMmrOption): the leader of the party that opened it.
-    const leader = mmrOf && Number(server.build ?? build) >= averageMmrBuild ? leaderOf(forming.parties[0]) : null;
-    const matchMmr = leader ? mmrOf(leader) : null;
-    forming.mmr = Number.isFinite(matchMmr) ? matchMmr : null;
-    if (Number.isFinite(matchMmr)) {
+    // The match's MMR (averageMmrOption): its players' average. Their ratings' change goes by it, the bots by what the
+    // panel's Bot skill makes of it.
+    const takesMmr = Number(server.build ?? build) >= averageMmrBuild;
+    const skill = botSkill();
+    const players = [...new Set(forming.parties.flatMap((party) => party.ticket.partyPlayerIds))];
+    const ratings = mmrOf && takesMmr ? players.map((accountId) => mmrOf(accountId, skill)).filter(Number.isFinite) : [];
+    forming.mmr = ratings.length ? Math.round(ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length) : null;
+    if (forming.mmr !== null) {
       const now = Date.now();
       for (const [accountId, entry] of matchMmrs) if (now - entry.at > matchMmrMs) matchMmrs.delete(accountId);
-      for (const party of forming.parties) for (const accountId of party.ticket.partyPlayerIds) matchMmrs.set(accountId, { mmr: matchMmr, at: now });
-      say(`Match ${forming.matchId} has MMR ${matchMmr}, its party leader ${leader}'s`);
+      for (const accountId of players) matchMmrs.set(accountId, { mmr: forming.mmr, at: now });
+    }
+    const optionMmr = takesMmr ? botsMmr(forming.mmr, skill) : null;
+    if (Number.isFinite(optionMmr)) {
+      say(`Match ${forming.matchId}: bot skill ${botSkills[skill]}, rating ${optionMmr} (${bracketName(optionMmr)}); its ${players.length} player${players.length === 1 ? "" : "s"} average ${forming.mmr ?? "unknown"}`);
     }
     const options = { ...matchOptions, ...(forming.customKey ? { "match.option.customKey": forming.customKey } : {}),
       ...(teams.squads ? { "match.option.squads": teams.squads } : {}),
       ...(custom ? { [customMatchOptionsKey]: customMatchOptionsText(custom) } : {}),
       ...(islandCode ? { "match.option.creative.islandCode": islandCode } : {}),
-      ...(Number.isFinite(matchMmr) ? { [averageMmrOption]: String(matchMmr) } : {}) };
+      ...(Number.isFinite(optionMmr) ? { [averageMmrOption]: String(optionMmr) } : {}) };
     const matchBucket = shuffleMatchBucket(iceStormMatchBucket(forming.bucketId, build));
     if (matchBucket !== iceStormMatchBucket(forming.bucketId, build)) say(`Match ${forming.matchId} plays bucket ${matchBucket}, a mode of ${forming.bucketId}`);
     else if (matchBucket !== forming.bucketId) say(`Match ${forming.matchId} plays bucket ${matchBucket}, the Ice Storm's, for ${forming.bucketId}: the Ice Storm comes within the half hour`);

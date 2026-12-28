@@ -274,7 +274,7 @@ test("one player's file that can't be read or saved doesn't keep the rest of a m
     JSON.stringify({ playlistId: 2, matchId, build: 3724489, results: [broken, fine].map(({ accountId }) => ({ accountId, place: 20, kills: 2, secondsAlive: 600 })) }));
     const counted = (player) => {
       const { playlists = {}, mmr } = fs.existsSync(fileOf(player, "stats.json")) ? JSON.parse(fs.readFileSync(fileOf(player, "stats.json"), "utf8")) : {};
-      return [playlists[2]?.matchesplayed ?? 0, mmr?.matches ?? 0];
+      return [playlists[2]?.matchesplayed ?? 0, mmr?.adaptive?.matches ?? 0];
     };
 
     // The save fails for now: the others count, the report is asked for again, and then the player counts once.
@@ -324,7 +324,7 @@ test("a report sent again after a failed save, over a restart, gives each player
       return { level, xp,
         quest: Object.values(athena.items).find(({ templateId }) => /athenadailyquest_playerelimination$/i.test(templateId)).attributes.completion_athena_daily_kill_players_v2 ?? null,
         vbucks: Object.values(read(accountId, "profiles", "profile0.json").items).filter(({ templateId }) => /^currency:mtx/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0),
-        played: playlists[2]?.matchesplayed ?? 0, kills: playlists[2]?.kills ?? 0, rated: mmr?.matches ?? 0, rating: mmr?.rating ?? null };
+        played: playlists[2]?.matchesplayed ?? 0, kills: playlists[2]?.kills ?? 0, rated: mmr?.adaptive?.matches ?? 0, rating: mmr?.adaptive?.rating ?? null };
     };
     const report = async () => send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/game/v2/battleroyale/recordresults",
       headers: { "User-Agent": coreV2, Authorization: `bearer ${await dedicatedServerToken(backend.port)}`, "Content-Type": "application/json" } },

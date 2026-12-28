@@ -25,7 +25,7 @@ import { createProfileStore } from "../src/profiles/store.js";
 import { findOffer } from "../src/store/catalog.js";
 import { eventStoreInstanceNow } from "../src/store/eventstore.js";
 import { configureItemShop } from "../src/store/itemshop.js";
-import { dedicatedServerToken, send, startBackend, userLogin } from "./helpers.js";
+import { dedicatedServerToken, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 12.40 (CL-12837456, Update v12.40, 15 April 2020), Chapter 2 Season 2's last build, on its own data
 // (gamedata/12837456).
@@ -209,6 +209,7 @@ test("Knockout's squads and duos, both 24524, keep their own stats; a report wit
     assert.deepEqual(await wins("14312695"), [2, 1], "and on 14.10, whose paks still have both");
     assert.deepEqual(resultRulesOf(24524, "14312695", "Playlist_Cobalt_Duos_P_Respawn"), { unrecorded: false, rewardless: false, noStats: false });
 
+    assert.equal((await post(backend.port, "/admin/api/matchmaking/config", undefined, { bots: { skill: "epic" } })).status, 200);
     const file = path.join(backend.dataDir, "accounts", player.accountId, "stats.json");
     const mmr = () => JSON.parse(fs.readFileSync(file, "utf8")).mmr.rating;
     const before = mmr();

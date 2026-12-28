@@ -251,9 +251,13 @@ function moveStats(stats) {
     seasons[season] = { playlists: numbers(record.playlists ?? {}, 1), days: numbers(record.days ?? {}, 2) };
   }
   // The rating the backend finds matches by (stats/mmr.js).
-  const { rating, matches, lastmodified } = isObject(stats.mmr) ? stats.mmr : {};
+  const mmr = isObject(stats.mmr) ? stats.mmr : {};
+  const rated = (of) => (isObject(of) && Number.isFinite(of.rating) && Number.isInteger(of.matches)
+    ? { rating: Math.min(Math.max(of.rating, 0), 100000), matches: Math.max(of.matches, 0) } : null);
+  const own = rated(mmr);
+  const adaptive = rated(mmr.adaptive);
   return { playlists: numbers(stats.playlists ?? {}, 1), days, seasons, ingested: numbers(stats.ingested ?? {}, 2),
-    ...(Number.isFinite(rating) && Number.isInteger(matches) ? { mmr: { rating: Math.min(Math.max(rating, 0), 100000), matches, lastmodified: Number.isFinite(lastmodified) ? lastmodified : 0 } } : {}) };
+    ...(own || adaptive ? { mmr: { ...own, lastmodified: Number.isFinite(mmr.lastmodified) ? mmr.lastmodified : 0, ...(adaptive ? { adaptive } : {}) } } : {}) };
 }
 function moveArena(arena, text) {
   if (arena === null || arena === undefined) return null;

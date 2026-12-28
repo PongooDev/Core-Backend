@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import fs from "node:fs";
 import { clientToken, get, post, requestToken, startBackend, userLogin } from "./helpers.js";
+import { botSkills } from "../src/stats/mmr.js";
 
 const admin = (backend, path, body) => (body === undefined ? get(backend.port, `/admin/api${path}`) : post(backend.port, `/admin/api${path}`, undefined, body));
 const profileOf = async (backend, player) => (await post(backend.port,
@@ -295,6 +296,10 @@ test("the Dashboard's Essentials use each setting's own route, and the search fi
     assert.match(essentials, /"\/admin\/api\/matchmaking\/config", \{ bots: \{ count: value \} \}/);
     assert.match(essentials, /"\/admin\/api\/settings", \{ requirePassword: on \}/);
     assert.match(essentials, /"\/admin\/api\/network", \{ remoteAccess: on \}/);
+    // Bot skill (Chapter 2): the same four choices on the Dashboard and first on the rules subtab.
+    assert.match(essentials, /"\/admin\/api\/matchmaking\/config", \{ bots: \{ skill: value \} \}/);
+    assert.match(body, /\[sectionBotSkill, sectionLimits, /);
+    for (const value of Object.keys(botSkills)) assert.match(body, new RegExp(`\\["${value}", "${botSkills[value]}", "`));
     // The bots card the search and the Essentials jump to, on the subtab that now names it.
     const mmScript = body.slice(body.indexOf("async function showMatchmaking"), body.indexOf("async function showFriends"));
     assert.match(mmScript, /"data-find": "bots"/);

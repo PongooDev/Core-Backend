@@ -33,6 +33,7 @@ import { botsOn, createTournamentStore } from "./tournaments/store.js";
 import { createArenaStore } from "./tournaments/arena.js";
 import { configureArena } from "./tournaments/eventsservice.js";
 import { botModeFor, matchBots } from "./matchmaking/botmodes.js";
+import { botSkillValue } from "./stats/mmr.js";
 import { configureShowdown, createShowdownRefresh, customShowdownImages } from "./tournaments/showdown.js";
 import { createPayoutSettler } from "./tournaments/payouts.js";
 import { eventRoutes } from "./services/fortnite/events.js";
@@ -258,9 +259,9 @@ export function createContext(config) {
       serverRegions, serverLimits: () => settings.get().serverLimits, matchmakingModes: () => settings.get().matchmakingModes,
       regionHostingIps, customServers, customFallback: () => settings.get().customMatchFallback === true,
       tournamentServers: () => tournaments.runningServers(), serverModes,
-      // The match's MMR is its party leader's (stats/mmr.js): the party service's captain where the build has one.
-      mmrOf: (accountId) => stats.mmr(accountId),
-      captainOf,
+      // The match's MMR is its players' average, by the panel's Bot skill (stats/mmr.js).
+      mmrOf: (accountId, skill) => stats.mmr(accountId, skill),
+      botSkill: () => botSkillValue(settings.get().bots?.skill),
       partyMemberMs: config.matchmakingPartyMemberMs, quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 and later, while the admin panel's switch is on.
