@@ -117,7 +117,7 @@ export function partyRoyaleRevisions(settings, changelist) {
 
 // The most of a file that is read into memory: its index, here only. The file itself is sent as a stream (proxy.js).
 const maxMoovBytes = 32 * 1024 * 1024;
-const remux = "Convert it with ffmpeg: ffmpeg -i in.mp4 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart out.mp4";
+const remux = "Convert it with ffmpeg: ffmpeg -i in.mp4 -map 0:v:0 -map 0:a:0? -map_metadata -1 -map_chapters -1 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart out.mp4";
 
 // Whether the game's player can open one of the folder's files, from its boxes alone: { seconds, problem } with problem null
 // when it can. Kept until the file changes.
@@ -154,23 +154,30 @@ function readVideo(file, size) {
   try {
     const header = Buffer.alloc(16);
     let moov = null;
+    let mdat = false;
     for (let at = 0, box = 0; at + 8 <= size && box < 64; box += 1) {
       const read = fs.readSync(fd, header, 0, 16, at);
       const type = header.toString("latin1", 4, 8);
       let length = header.readUInt32BE(0);
       if (length === 1 && read === 16) length = Number(header.readBigUInt64BE(8));
+      if (length === 0 && type === "mdat") return refuse("The video doesn't say how long its data is, which the game can't read");
       if (length === 0) length = size - at;
       if (length < 8 || (box === 0 && type !== "ftyp")) return refuse("This is no MP4 file");
-      if (type === "mdat") break;
+      if (type === "mdat") {
+        mdat = true;
+        if (moov && at + length > size) return refuse("The file isn't complete: its end is missing");
+        break;
+      }
       if (type === "moov") {
         if (length > maxMoovBytes || at + length > size) return refuse("The file's index is damaged or too large");
         moov = Buffer.alloc(length);
         fs.readSync(fd, moov, 0, length, at);
-        break;
       }
       at += length;
     }
     if (!moov) return refuse("The video's index is at its end, where the game doesn't look for it");
+    // The player reads on to the mdat; where the file ends before it, it gives up ("error 5", 14.60).
+    if (!mdat) return refuse("The file isn't complete: it has an index but no video data");
     const children = new Map();
     for (let at = 8; at + 8 <= moov.length;) {
       const length = moov.readUInt32BE(at);

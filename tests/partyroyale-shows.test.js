@@ -147,6 +147,9 @@ test("the admin panel's choice is what each screen's programme answers, and a fi
     fs.writeFileSync(path.join(folder, "late.mp4"), Buffer.concat([ftyp, mdat, movie("avc1", "mp4a")]));
     fs.writeFileSync(path.join(folder, "hevc.mp4"), Buffer.concat([ftyp, movie("hvc1", "mp4a"), mdat]));
     fs.writeFileSync(path.join(folder, "text.mp4"), "not a video at all, only text");
+    fs.writeFileSync(path.join(folder, "empty.mp4"), goodVideo.subarray(0, goodVideo.length - mdat.length));
+    fs.writeFileSync(path.join(folder, "cut.mp4"), goodVideo.subarray(0, goodVideo.length - 1));
+    fs.writeFileSync(path.join(folder, "open.mp4"), Buffer.concat([goodVideo.subarray(0, goodVideo.length - mdat.length), Buffer.from([0, 0, 0, 0]), mdat.subarray(4)]));
     fs.writeFileSync(path.join(folder, "notes.txt"), "x");
     fs.writeFileSync(path.join(backend.dataDir, "outside.mp4"), goodVideo);
     // A link needs rights a Windows user may not have.
@@ -161,11 +164,14 @@ test("the admin panel's choice is what each screen's programme answers, and a fi
       assert.match(videos["link.mp4"].problem, /no such file/);
       delete videos["link.mp4"];
     }
-    assert.deepEqual(Object.keys(videos).sort(), ["My show é.mp4", "hevc.mp4", "late.mp4", "text.mp4"].sort());
+    assert.deepEqual(Object.keys(videos).sort(), ["My show é.mp4", "cut.mp4", "empty.mp4", "hevc.mp4", "late.mp4", "open.mp4", "text.mp4"].sort());
     assert.deepEqual([videos["My show é.mp4"].seconds, videos["My show é.mp4"].problem], [90, null]);
     assert.match(videos["late.mp4"].problem, /index is at its end/);
     assert.match(videos["hevc.mp4"].problem, /isn't H\.264/);
     assert.match(videos["text.mp4"].problem, /no MP4 file/);
+    assert.match(videos["empty.mp4"].problem, /no video data/);
+    assert.match(videos["cut.mp4"].problem, /its end is missing/);
+    assert.match(videos["open.mp4"].problem, /how long its data is/);
 
     for (const video of ["late.mp4", "missing.mp4", "link.mp4", "../outside.mp4", "..\\outside.mp4", path.join(backend.dataDir, "outside.mp4"), "notes.txt",
       "file:///C:/a.mp4", "http://10.0.0.1/a.mp4"]) assert.equal((await choose({ stage: { show: "video", video } })).status, 400, video);
@@ -187,11 +193,20 @@ test("the admin panel's choice is what each screen's programme answers, and a fi
     const whole = await fetch(late.playlists[0].url, "14312695");
     assert.equal(whole.status, 200);
     assert.equal(whole.headers["content-type"], "video/mp4");
+    assert.deepEqual([whole.headers["content-length"], whole.headers["content-encoding"]], [String(goodVideo.length), undefined]);
     assert.deepEqual(whole.body, goodVideo);
     const part = await fetch(late.playlists[0].url, "14312695", { Range: "bytes=4-7" });
     assert.equal(part.status, 206);
     assert.equal(part.body.toString("latin1"), "ftyp");
     assert.equal(asked.length, count, "the CDN isn't asked for the host's own video");
+
+    // Names a URL would change.
+    for (const name of ["100% a#b & c+d;e.mp4", "a..b %20.mp4"]) {
+      fs.writeFileSync(path.join(folder, name), goodVideo);
+      assert.equal((await choose({ theatre: { show: "video", video: name } })).status, 200, name);
+      assert.deepEqual((await fetch(await urlOf(theatre, "14550713"), "14550713")).body, goodVideo, name);
+      fs.rmSync(path.join(folder, name));
+    }
 
     // A large file: any part of it alone.
     fs.writeFileSync(path.join(folder, "large.mp4"), Buffer.concat([goodVideo.subarray(0, goodVideo.length - mdat.length), box("mdat", Buffer.alloc(32 * 1024 * 1024, 7), Buffer.from("last"))]));

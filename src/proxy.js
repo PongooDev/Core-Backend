@@ -158,6 +158,8 @@ export function forwardImageRequests(isImageHost = () => false) {
     }
     const port = url.port || "80";
     if (!isImageHost(`${url.hostname}:${port}`)) return next();
+    // A host's own video at an http:// address: the game's log only has "error 5" for a refusal or a redirect.
+    if (/\.(mp4|m3u8)$/i.test(url.pathname)) res.once("finish", () => log("Video", `${url.host}: ${req.method} ${req.headers.range ?? "all of it"}, its answer was ${res.statusCode}`));
     relay(http.request, { host: url.hostname.replace(/^\[(.*)\]$/, "$1"), port: Number(port), path: url.pathname + url.search, hostHeader: url.host, lookup: lookupOf(url.hostname) },
       req, res);
   };
@@ -211,7 +213,11 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     const to = { host: target.host, port: target.port, path, hostHeader: hostname };
     const [file, query] = path.split("?");
     const own = partyRoyale?.file(file);
-    if (own === null) return res.status(404).end();
+    if (own === null) {
+      // Without a body the player ends with "Failed to parse mp4 ... with error 5", the end of the stream (14.60).
+      log("Video", "A player asked for a file of the videos folder that is no longer chosen, is gone or can't be played: 404");
+      return res.status(404).end();
+    }
     if (own) {
       log("Video", `${own.name}: ${req.method} ${req.headers.range ?? "all of it"}`);
       return res.sendFile(own.name, { root: own.root, headers: { "Content-Type": "video/mp4" } }, (error) => {
