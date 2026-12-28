@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { imageHostOf } from "./imagehosts.js";
+import { loopVideo } from "./videoloop.js";
 
 // What plays on Party Royale's screens (PongooDev/CoreV2#1162). Each screen of its map (Apollo_Papaya, 12.50 to 15.00) asks
 // for http://fortnite-vod.akamaized.net/<programme>/master.blurl whenever it opens (UFortStreamMediaSource keeps no copy),
@@ -87,7 +88,10 @@ export function partyRoyaleVideoFile(requestPath, settings = {}, dataDir = null)
   const [, folder, key, ...rest] = String(requestPath).split("/");
   if (folder !== videoPath) return undefined;
   const name = rest.length > 0 ? null : ownVideos(settings).find((video) => !isAddress(video) && fileKey(video) === key);
-  return name && !checkPartyRoyaleVideo(dataDir, name).problem ? { name, root: videoDir(dataDir) } : null;
+  if (!name || checkPartyRoyaleVideo(dataDir, name).problem) return null;
+  // Creative's TV plays it as it is.
+  const onScreen = partyRoyaleScreens.some(({ id }) => settings.partyRoyaleShows?.[id]?.show === "video" && settings.partyRoyaleShows[id].video === name);
+  return { name, root: videoDir(dataDir), loop: onScreen ? partyRoyaleLoop(dataDir, name) : null };
 }
 
 // What a screen's programme stands for on one of these builds: null for itself, { programme } for another screen's, or
@@ -102,7 +106,7 @@ export function partyRoyaleShow(vuid, changelists, settings = {}, dataDir = null
   // From 14.10 the server says since when a screen has been playing (CoreV2's CorePapayaMeshRoot.cpp), and with partysync the player
   // starts there, the remainder of duration (SeekAndStart 0x2B2D110): everyone sees the same moment. An address's length
   // isn't known here, and the earlier builds' servers give a new time every half minute, so there it starts from its beginning.
-  const seconds = file && builds.every((changelist) => Number(changelist) >= firstSyncedBuild) ? checkPartyRoyaleVideo(dataDir, file).seconds : null;
+  const seconds = file && builds.every((changelist) => Number(changelist) >= firstSyncedBuild) ? partyRoyaleLoop(dataDir, file)?.seconds ?? checkPartyRoyaleVideo(dataDir, file).seconds : null;
   return { blurl: { partysync: Boolean(seconds), ...(seconds ? { duration: seconds } : {}),
     playlists: [{ type: "master", language: "en", url: videoAddress(chosen.video, host) }] } };
 }
@@ -146,6 +150,21 @@ export function checkPartyRoyaleVideo(dataDir, name) {
   }
   checked.set(file, { stamp, result });
   return result;
+}
+
+// The video over and over (videoloop.js), or null for one that plays once. The last few are kept until their file changes.
+const loops = new Map();
+function partyRoyaleLoop(dataDir, name) {
+  if (checkPartyRoyaleVideo(dataDir, name).problem) return null;
+  const file = path.join(videoDir(dataDir), name);
+  const { stamp } = checked.get(file);
+  const known = loops.get(file);
+  if (known?.stamp === stamp) return known.loop;
+  const loop = loopVideo(file);
+  loops.delete(file);
+  loops.set(file, { stamp, loop });
+  if (loops.size > 4) loops.delete(loops.keys().next().value);
+  return loop;
 }
 
 function readVideo(file, size) {

@@ -2,6 +2,8 @@ import dns from "node:dns";
 import http from "node:http";
 import https from "node:https";
 import net from "node:net";
+import { join } from "node:path";
+import { pipeline } from "node:stream";
 import tls from "node:tls";
 import zlib from "node:zlib";
 import selfsigned from "selfsigned";
@@ -9,6 +11,7 @@ import { getBuild } from "./builds/detect.js";
 import { log } from "./log.js";
 import { isLocalTarget } from "./network.js";
 import { epicImageHosts, epicVideoHosts, imageHostOf } from "./services/content/imagehosts.js";
+import { loopLength, loopStream } from "./services/content/videoloop.js";
 import { audioOnlyMaster, audioOnlyQuery, firstVariant, olderStream, playlistSeconds, stationBlurl, stationProgramme } from "./services/content/radiostations.js";
 
 // The lookup for a name an admin gave (a picture's or a video's address, imagehosts.js): one that leads to this PC or its
@@ -163,6 +166,20 @@ export function forwardImageRequests(isImageHost = () => false) {
   };
 }
 
+// A video of the host's that repeats (services/content/videoloop.js), with the one range the game's player asks for.
+function sendLoop(file, loop, req, res) {
+  const length = loopLength(loop);
+  res.set({ "Content-Type": "video/mp4", "Accept-Ranges": "bytes" });
+  const range = req.headers.range ? req.range(length) : undefined;
+  if (range === -1) return res.status(416).set("Content-Range", `bytes */${length}`).end();
+  const { start, end } = Array.isArray(range) && range.type === "bytes" && range.length === 1 ? range[0] : { start: 0, end: length - 1 };
+  if (Array.isArray(range) && range.type === "bytes" && range.length === 1) res.status(206).set("Content-Range", `bytes ${start}-${end}/${length}`);
+  res.set("Content-Length", String(end - start + 1));
+  if (req.method === "HEAD") return res.end();
+  // A player that leaves mid-way ends the stream too.
+  pipeline(loopStream(file, loop, start, end), res, () => {});
+}
+
 const firstQuicksilverBuild = 14835335;
 const quicksilverBlurl = /^\/[A-Za-z0-9]{16}\/master\.blurl$/;
 
@@ -216,6 +233,7 @@ export function forwardVideoRequests(videoHosts = [], upstream = (hostname) => (
     }
     if (own) {
       log("Video", `${own.name}: ${req.method} ${req.headers.range ?? "all of it"}`);
+      if (own.loop) return sendLoop(join(own.root, own.name), own.loop, req, res);
       return res.sendFile(own.name, { root: own.root, headers: { "Content-Type": "video/mp4" } }, (error) => {
         if (error && !res.headersSent) res.status(404).end();
       });
