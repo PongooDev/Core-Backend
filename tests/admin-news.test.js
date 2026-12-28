@@ -208,6 +208,24 @@ test("config.json's loginMessageEnabled turns the login message off until the pa
   }
 });
 
+test("14.10 reads the lobby's and Creative's news from the v2 sections, and 15.10 the notice too", () => {
+  const news = { title: "Hello", body: "There", image: "" };
+  const page = (changelist) => contentPage(news, undefined, changelist, undefined, undefined, undefined,
+    { enabled: true, title: "Beta", body: "Expect bugs" }, undefined, undefined, undefined, [{ title: "Islands", body: "Build", image: "" }]);
+  const v2 = ["battleroyalenewsv2", "creativenewsv2", "emergencynoticev2"];
+  for (const [changelist, sections] of [["3757339", []], ["14211474", []], ["14312695", v2.slice(0, 2)], ["14835335", v2.slice(0, 2)], ["15014719", v2]]) {
+    const served = page(changelist);
+    assert.deepEqual(v2.filter((name) => name in served), sections, changelist);
+    for (const [name, old] of [["battleroyalenewsv2", "battleRoyaleNews"], ["creativenewsv2", "creativenews"], ["emergencynoticev2", "emergencynotice"]]) {
+      if (sections.includes(name)) assert.deepEqual(served[name], { ...served[old], _title: name });
+    }
+  }
+  const latest = page("15014719");
+  assert.equal(latest.battleroyalenewsv2.news.motds[0].title, "Hello");
+  assert.equal(latest.creativenewsv2.news.motds[0].title, "Islands");
+  assert.equal(latest.emergencynoticev2.news.messages[0].title, "Beta");
+});
+
 test("1.9 gets the lobby news as battleRoyaleNews.news.messages[], earlier builds keep news.message, and the panel's text reaches both (#117)", async () => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "core-news-19-test-"));
   const backend = await startBackend({ dataDir });

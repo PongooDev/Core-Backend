@@ -233,6 +233,16 @@ function motdOf({ title, body, image, adspace }, screenImage = image) {
     sortingPriority: 100, _type: "CommonUI Simple Message MOTD" };
 }
 
+// The sections' later names, with the same contents. 14.10's exe (CL-14312695) has "battleroyalenewsv2" and "creativenewsv2" and no
+// longer the names without v2, up to 15.10's (14.00's has only the old ones): GetLatestNews takes them from its static list
+// (15.10 RVA 0x91BBE0, read at 0x5AA7CE3). 15.10's has "emergencynoticev2" instead of "emergencynotice", 15.00's still the old one
+// (GetLatestEmergencyNotice, RVA 0x5AA74A0: news.region_messages, platform_messages and messages as before; 16.40's
+// emergencynotices[] isn't in it). Both names are served, as Epic's one page had both.
+// 🟡 The first build with "emergencynoticev2" is 15.10's first (CL-14937640), whose exe wasn't looked at.
+const newsV2Build = 14312695;
+const emergencyNoticeV2Build = 14937640;
+const v2Section = (section, title, changelist, first) => (section && Number(changelist) >= first ? { [title]: { ...section, _title: title } } : {});
+
 // The panel's news entries (Core-Backend #542): Epic's battleroyalenews had several messages, each with its own picture and
 // an optional "adspace" tag ("NEW!", "EXCLUSIVE!": the tile's corner label; 6.10's reader sub_2E49170 and 11.31's
 // 0x7FF6BCBB5690 read adSpace, FJsonObject keys match case-insensitively). Settings keep either the old single
@@ -636,6 +646,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
       lastModified: "2026-11-24T00:00:00.000Z", _locale: "en-US" }),
     tournament_info: { _type: "Tournaments Info", tournaments: [...(showdownInformation?.tournament_info.tournaments ?? []), ...arenaEntries] }
   };
+  const emergencynotice = emergencyNoticeFor(lobbyNotice, changelist);
   const page = {
     _title: "Fortnite Game",
     lastModified: "2026-10-27T16:30:00.000Z",
@@ -650,8 +661,10 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
       ...(creativeads?.ad_info.ads ?? []).map((ad) => ad.image),
       ...(creativeFeaturesSection?.ad_info.ads ?? []).map((ad) => ad.image)].filter(Boolean))],
     battleRoyaleNews,
+    ...v2Section(battleRoyaleNews, "battleroyalenewsv2", changelist, newsV2Build),
     subgameselectdata,
-    emergencynotice: emergencyNoticeFor(lobbyNotice, changelist),
+    emergencynotice,
+    ...v2Section(emergencynotice, "emergencynoticev2", changelist, emergencyNoticeV2Build),
     ...saveTheWorldNewsFor(saveTheWorldNews, changelist),
     ...(playlistimages ? { playlistimages } : {}),
     ...(playlistinformation ? { playlistinformation } : {}),
@@ -659,6 +672,7 @@ export function contentPage(news = defaultBattleRoyaleNews, loginMessage = defau
     ...(tournamentinformation ? { tournamentinformation } : {}),
     // The Creative lobby's news.
     ...(creativenews ? { creativenews } : {}),
+    ...v2Section(creativenews, "creativenewsv2", changelist, newsV2Build),
     // 7.00's Creative hub's ads.
     ...(creativeads ? { creativeads } : {}),
     // 7.40's Creative lobby's featured creations.
