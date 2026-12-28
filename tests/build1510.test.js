@@ -231,6 +231,11 @@ test("15.10's item shop has its sections on the content page and each offer in o
       const levels = row("BRSeason15").find((offer) => metaOf(offer, "IsLevelBundle") === "true");
       assert.deepEqual([metaOf(levels, "SectionId"), levels.prices[0].finalPrice, levels.prices[0].regularPrice], ["Battlepass", 1850, 3750]);
       assert.match(metaOf(levels, "NewDisplayAssetPath"), /DAv2_BR_BattlePass_Tiers25Levels/);
+      // A click on the pass opens its purchase screen; the levels' details page needs an item (0x597FD80).
+      const pass = row("BRSeason15").find(({ devName }) => devName === "BR.Season15.BattlePass.01");
+      assert.deepEqual([metaOf(pass, "SectionId"), metaOf(pass, "ShouldShowBattlePassPurchase")], ["Battlepass", "true"]);
+      assert.equal(metaOf(levels, "ShouldShowBattlePassPurchase"), undefined);
+      assert.deepEqual([levels.title, levels.itemGrants], ["", [{ templateId: "Token:AthenaBattlePassTier", quantity: 1 }]]);
       assert.ok(placed.every((sectionId) => listed.includes(sectionId)));
       assert.equal(state.sectionStoreEnds.Daily, state.dailyStoreEnd);
       assert.equal(state.sectionStoreEnds.Featured, state.weeklyStoreEnd);
@@ -239,7 +244,7 @@ test("15.10's item shop has its sections on the content page and each offer in o
     assert.equal(old.page.shopSections, undefined);
     assert.equal(old.state.sectionStoreEnds, undefined);
     assert.ok(old.storefronts.flatMap(({ catalogEntries }) => catalogEntries)
-      .every((offer) => !["SectionId", "TileSize", "NewDisplayAssetPath"].some((name) => metaOf(offer, name))));
+      .every((offer) => !["SectionId", "TileSize", "NewDisplayAssetPath", "ShouldShowBattlePassPurchase"].some((name) => metaOf(offer, name))));
   } finally { await backend.close(); }
 });
 

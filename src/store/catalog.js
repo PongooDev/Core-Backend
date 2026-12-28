@@ -31,7 +31,7 @@ import { withCommunityWinner } from "./communityvotes.js";
 import { bundleDisplayTypeBuild, itemShopOffers } from "./itemshop.js";
 import { hasRefunds } from "./refunds.js";
 import { seasonShopOffers, seasonStorefront } from "./seasonshop.js";
-import { layOutTiles, sectionMetaInfo } from "./shopsections.js";
+import { layOutTiles, levelBundleEntry, sectionMetaInfo } from "./shopsections.js";
 
 // The llama store. The client's store reads the CardPackStore and CardPackStorePromo storefronts (FortStorefront);
 // each offer is FCatalogOffer, its card pack art and featured items coming from metaAssetInfo FortCatalogMeta
@@ -410,7 +410,7 @@ const soldAsXray = new Set(["core_cardpack_bronze", "core_cardpack_bronze_x10", 
 // An offer of the item shop, with its section and tile from 15.10 (store/shopsections.js).
 function shopOfferJson(storefront, offer, index) {
   const entry = offerJson(offer, -index);
-  return { ...entry, metaInfo: [...entry.metaInfo, ...sectionMetaInfo(storefront, offer)] };
+  return { ...entry, ...levelBundleEntry(offer), metaInfo: [...entry.metaInfo, ...sectionMetaInfo(storefront, offer)] };
 }
 
 const holds = (profile, templateId) => Object.values(profile?.items ?? {})

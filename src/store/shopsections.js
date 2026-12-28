@@ -74,6 +74,10 @@ const isSmallTile = (offer) => Boolean(offer.athena && !offer.bundleItems && !/^
 // What an offer's metaInfo has for the new shop. 🟡 TileSize (EItemShopTileSize, read at 0x599C910): an outfit, bundle or pass is Normal, any other
 // cosmetic Small. The Crew's is TripleWide: its picture (the page's itemShopTileImageURL) is 2048x1124, three Normal tiles' shape, and a Normal
 // tile squeezes it. A real-money pack's is DoubleWide: a Normal tile cuts its picture off at both sides.
+// A click on a tile (0x597FD80) opens the Battle Pass purchase screen (BattlePassPurchaseScreenSelector) only for an offer of the BattlePass section
+// (ItemShopConfiguration's default, 0x5FEB0C0) whose metaInfo has ShouldShowBattlePassPurchase; any other opens a details page, which is the real-money
+// one (StoreMain_RMT_OfferDetails), empty for a V-Bucks offer, when the offer has no items (0x5EC8700): Core-Backend #605. So the pass has the key, and
+// the 25 levels have an item (levelBundleEntry).
 export function sectionMetaInfo(storefront, offer) {
   const sectionId = hasShopSections() ? sectionOf(storefront, offer) : undefined;
   if (!sectionId) return [];
@@ -82,9 +86,16 @@ export function sectionMetaInfo(storefront, offer) {
   return [
     ...(asset ? [{ key: "NewDisplayAssetPath", value: asset }] : []),
     { key: "SectionId", value: sectionId },
+    ...(offer.battlePass === "pass" ? [{ key: "ShouldShowBattlePassPurchase", value: "true" }] : []),
     { key: "TileSize", value: offer.metaInfo?.IsSubscription ? "TripleWide" : offer.realMoney ? "DoubleWide" : small ? "Small" : "Normal" }
   ];
 }
+
+// The 25 levels' tile opens the item details page: its ShouldDisplayOfferPurchasedOverlay (0x5EEAC10) leaves a level bundle out. The page needs an
+// item, 🟡 the paks' Token:AthenaBattlePassTier ("Battle Pass Levels", "Special offer to level up your Battle Pass."), and without a title of its own
+// the offer is named "25 Battle Pass Levels" after it (0x5EC7F80). The purchase gives the levels, never the token (PurchaseCatalogEntry.js).
+export const levelBundleEntry = (offer) => (hasShopSections() && offer.levelBundle
+  ? { title: "", itemGrants: [{ templateId: "Token:AthenaBattlePassTier", quantity: 1 }] } : {});
 
 // A row fills left to right, by category (the sets' "Panel NN", offers without one first) and then by sortPriority; a Small tile is half a column and
 // shares it only with a Small one right after it (seen on 15.10, Core-Backend #604), of the same set or the next. So a set has its Normal tiles first and its Small ones in pairs, and a set with one left
