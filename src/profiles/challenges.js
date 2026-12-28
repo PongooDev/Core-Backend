@@ -595,6 +595,10 @@ export function recordCareerQuest(session, questItemId, now = new Date()) {
   }
   const [tokenId, { attributes }] = token;
   const bits = Array.from({ length: Math.ceil(count / 32) }, (_, word) => attributes.completion_bits?.[word] ?? 0);
+  // From 14.00 a feat done keeps its quest, which every quest login settles again (athena.js settleFinishedChallenges).
+  const doneBefore = bundle.careerQuests.filter((_, at) => (bits[at >> 5] & (1 << (at & 31))) !== 0).length;
+  if (!bundle.deleteQuestsOnCompletion && (bits[index >> 5] & (1 << (index & 31))) !== 0 && attributes.completion_times?.[index] > 0
+    && bundleItem.attributes.num_quests_completed === doneBefore && bundleItem.attributes.num_progress_quests_completed === doneBefore) return true;
   bits[index >> 5] = (bits[index >> 5] | (1 << (index & 31))) | 0;
   const times = Array.from({ length: count }, (_, at) => attributes.completion_times?.[at] ?? 0);
   if (!(times[index] > 0)) times[index] = Math.floor(now.getTime() / 60_000);

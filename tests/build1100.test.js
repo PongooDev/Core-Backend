@@ -23,6 +23,7 @@ import { dynamicBackgroundsFor } from "../src/services/content/pages.js";
 import { superchargedXpValue } from "../src/settings/store.js";
 import { hasSeasonHistory } from "../src/store/itemshop.js";
 import { serverCommands } from "../src/services/mcp/commands/server.js";
+import { recentLogs } from "../src/log.js";
 import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 11.00 (Update v11.00, 15 October 2019), Chapter 2 Season 1: CL-9603448 on its own data (gamedata/9603448) and
@@ -209,6 +210,29 @@ test("11.00's Feats: everyone's feat bundle, a done feat kept in the progress to
   withSession(v1040, (session) => {
     athenaQuestLogin(session);
     assert.equal(Object.values(session.profile("athena").profile.items).some(({ templateId }) => /feat/i.test(templateId)), false);
+  });
+});
+
+test("15.10's Feats: a feat done keeps its quest, and later logins don't record it again", () => {
+  const v1510 = "15014719";
+  withSession(v1510, (session) => {
+    athenaQuestLogin(session);
+    const tracker = session.profile("athena");
+    const [itemId, item] = Object.entries(tracker.profile.items).find(([, { templateId, attributes }]) => /^quest:quest_s15_feat_/i.test(templateId)
+      && /season15_feat_bundle/i.test(tracker.profile.items[attributes.challenge_bundle_id]?.templateId));
+    const { objectives } = inBuild(v1510, () => getAthenaQuest(item.templateId.split(":")[1].toLowerCase()));
+    advanceAthenaObjectives(session, objectives.map(({ name, count }) => ({ statName: name, count })));
+    const token = () => Object.values(tracker.profile.items).find(({ templateId, attributes }) => /^challengebundlecompletiontoken:/i.test(templateId) && /season15_feat_bundle/i.test(attributes.bundle_template));
+    assert.equal(tracker.profile.items[itemId]?.attributes.quest_state, "Claimed");
+    const recorded = structuredClone(token().attributes);
+    assert.equal(recorded.completion_times.filter((time) => time > 0).length, 1);
+    const from = tracker.changes.length;
+    const said = recentLogs().at(-1)?.seq ?? 0;
+    athenaQuestLogin(session);
+    assert.deepEqual(token().attributes, recorded);
+    assert.equal(recentLogs(said).some((line) => JSON.stringify(line).includes("completed the feat")), false);
+    const tokenId = Object.keys(tracker.profile.items).find((id) => tracker.profile.items[id] === token());
+    assert.deepEqual(tracker.changes.slice(from).filter((change) => [tokenId, item.attributes.challenge_bundle_id].includes(change.itemId)), []);
   });
 });
 
