@@ -96,6 +96,7 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
       sessions.noteMatch(matchIdIn(req), { sessionId: id, build: hostBuild, playlistName: match?.playlistName ?? null, customKey: match ? customKey ?? null : null,
         mmr: match ? matchmaker.matchMmrOf?.(null, id) ?? null : null, room: maxPublicPlayers + maxPrivatePlayers, started });
     }
+    const assigned = match ? null : matchmaker.assignedTo?.(source?.session?.id) ?? null;
     const event = match?.playlistId !== null && match?.playlistId !== undefined ? tournaments?.botsFor?.(match.playlistId) ?? null : null;
     const reported = Number(req.body?.playlistId);
     // On the match's build (its bucket's changelist), else the request's: CoreV2's own requests name none ("Core V2"),
@@ -118,7 +119,9 @@ export function warmupRoutes({ tokens, sessions, settings, matchmaker, tournamen
       sessionId: match?.sessionId ?? null,
       open: match?.open ?? false,
       maxPlayers: match?.maxPlayers ?? null,
-      parties: match?.parties ?? [],
+      parties: match?.parties ?? assigned?.parties ?? [],
+      // The match's assigned squads, the server's squad 1 first: a player whose place was dropped before they joined gets it back.
+      squads: match?.squads ?? assigned?.squads ?? [],
       noFill: match?.noFill ?? [],
       bots: forced || teams
         ? { count: forced ? bots.count : 0, level: botLevel(bots, (source?.session ?? session)?.hostBuild), health: bots.startingHealth, shield: bots.startingShield, quests: bots.eliminationsCountForQuests,

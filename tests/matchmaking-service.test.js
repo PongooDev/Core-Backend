@@ -7,7 +7,7 @@ import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, createMatchmaker, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, queuedPlayersFor, recentWaitMs, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
+import { assignmentBucket, bucketKey, bucketMatches, canStartMatch, createMatchmaker, customScopeOf, estimatedWaitSec, fillSquadReservationBuild, assignedSquads, formTeams, isPartyOnlyBucket, namesPlaylist, parseBucket, playlistTeamsOf, queuedPlayersFor, recentWaitMs, serverRegion, showsMatchStart, withRegion } from "../src/matchmaking/service.js";
 import { regionGroup, regionList, regionMembers, regionOf, regionsOverlap, servedRegions } from "../src/matchmaking/regions.js";
 import { ltms } from "../src/events/ltms.js";
 import { rejoinSilenceMs } from "../src/matchmaking/sessions.js";
@@ -1133,7 +1133,7 @@ test("only a gameserver reports its warmup, and hears the warmup time (#122)", a
     assert.equal((await reportWarmup(backend, undefined, { phase: "Setup" })).status, 401);
     const token = await dedicatedServerToken(backend.port);
     assert.deepEqual((await reportWarmup(backend, token, { phase: "Setup", accountIds: [] })).body,
-      { warmupSeconds: 120, lateJoin: false, sessionId: null, open: false, maxPlayers: null, parties: [], noFill: [], bots: null, botsMode: null, stormDestructionPercent: 10, resultsOnce: true, progressOnce: true });
+      { warmupSeconds: 120, lateJoin: false, sessionId: null, open: false, maxPlayers: null, parties: [], squads: [], noFill: [], bots: null, botsMode: null, stormDestructionPercent: 10, resultsOnce: true, progressOnce: true });
     await settingsOf(backend, { warmupSeconds: 300 });
     assert.equal((await reportWarmup(backend, token, { phase: "Setup", accountIds: [] })).body.warmupSeconds, 300);
     await settingsOf(backend, { warmupSeconds: "" });
@@ -1184,7 +1184,8 @@ test("with late joining on, a match in its warmup takes the parties that queue a
     assert.equal((await nextOf(mateConnection, "Play")).payload.sessionId, na.session.id);
     await settingsOf(backend, { lateJoin: true });
     answer = (await reportWarmup(backend, token, { phase: "Warmup", accountIds: [first.accountId, waiter.accountId], secondsLeft: 50 })).body;
-    assert.deepEqual(answer.parties, [[waiter.accountId], [leader.accountId, mate.accountId]]);
+    assert.deepEqual(answer.parties, [[first.accountId], [waiter.accountId], [leader.accountId, mate.accountId]]);
+    assert.deepEqual(answer.squads, [[first.accountId]]);
 
     // Too little of the warmup left to load in: a party waits for a new match.
     await reportWarmup(backend, token, { phase: "Warmup", accountIds: [first.accountId, waiter.accountId, leader.accountId], secondsLeft: 10 });
@@ -1203,6 +1204,58 @@ test("with late joining on, a match in its warmup takes the parties that queue a
     for (const connection of connections) connection.close();
     backend.close();
   }
+});
+
+// A lobby party of the party service (services/party/parties.js): its captain's, joined by the others.
+async function lobbyParty(backend, [captain, ...others]) {
+  const joinInfo = ({ accountId }) => ({ connection: { id: `${accountId}@prod.ol.epicgames.com/V2:Fortnite:WIN::${accountId}`, meta: {} }, meta: {} });
+  const party = (await post(backend.port, "/party/api/v1/Fortnite/parties", captain.token, { config: { joinability: "OPEN", max_size: 16 }, join_info: joinInfo(captain), meta: {} })).body;
+  for (const other of others) {
+    const joined = await post(backend.port, `/party/api/v1/Fortnite/parties/${party.id}/members/${other.accountId}/join`, other.token, joinInfo(other));
+    assert.equal(joined.body.status, "JOINED");
+  }
+}
+
+test("friends in one lobby party are one party in the match, though their tickets name only themselves (Core-Launcher #36)", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 300, lateJoin: true });
+  const connections = [];
+  try {
+    const token = await dedicatedServerToken(backend.port);
+    const na = await regionServer(backend, "CoreServer1", "NA");
+    connections.push(na.connection);
+    const [one, two, three, four] = [await userLogin(backend.port, "LobbyOne"), await userLogin(backend.port, "LobbyTwo"),
+      await userLogin(backend.port, "LobbyThree"), await userLogin(backend.port, "LobbyFour")];
+    await lobbyParty(backend, [one, two]);
+    await lobbyParty(backend, [three, four]);
+    // Queued together: one party, on one team (Duos).
+    connections.push(await queueParty(backend, one), await queueParty(backend, two), await queueParty(backend, three));
+    const assign = await nextOf(na.connection, "AssignMatch");
+    assert.deepEqual(assign.payload.teams, [[[one.accountId, two.accountId]], [[three.accountId]]]);
+
+    // Their friend queues while the match goes to its server, with another one free: they hold for the friend's.
+    const other = await regionServer(backend, "CoreServer2", "NA");
+    connections.push(other.connection);
+    const late = await queueParty(backend, four);
+    connections.push(late);
+    assert.equal(JSON.parse(await late.next()).payload.state, "Queued");
+    na.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    assert.equal(await na.connection.next(), null);
+    await reportWarmup(backend, token, { phase: "Warmup", accountIds: [one.accountId], secondsLeft: 60 });
+    assert.equal((await nextOf(late, "Play")).payload.sessionId, na.session.id);
+    const answer = (await reportWarmup(backend, token, { phase: "Warmup", accountIds: [one.accountId], secondsLeft: 59 })).body;
+    assert.deepEqual(answer.parties, [[one.accountId, two.accountId], [three.accountId, four.accountId]]);
+    assert.deepEqual(answer.squads, [[one.accountId, two.accountId], [three.accountId]]);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
+test("the assigned squads count up across a large team game's teams", () => {
+  const parties = [["a", "b", "c", "d"], ["e", "f"], ["g"]].map((players) => ({ players, fill: false }));
+  const teams = formTeams(parties, { maxTeamCount: 2, maxTeamSize: 50, maxSquadSize: 4 }, { teamsAreSquads: false });
+  assert.deepEqual(assignedSquads(teams), [["a", "b", "c", "d"], ["e", "f"], ["g"]]);
+  assert.deepEqual(assignedSquads(formTeams(parties, { maxTeamCount: 100, maxTeamSize: 4, maxSquadSize: 4 }, { teamsAreSquads: false })), [["a", "b", "c", "d"], ["e", "f"], ["g"]]);
 });
 
 test("a player who queues again goes back to their match during its warmup, and to a new one once its bus has left", async () => {

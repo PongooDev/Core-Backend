@@ -40,6 +40,8 @@ const ticketTypes = { player: "mms-player", session: "mms-session" };
 export const defaultGatherMs = 10_000;
 // How long a party's other members (each with their own ticket) are sent after the first.
 const defaultPartyMemberMs = 2 * 60 * 1000;
+// How long a player holds for the match their lobby party's others were just sent to, until its server reports its warmup.
+const mateMatchMs = 45 * 1000;
 const playDelayMs = 1000;
 // The server's warmup starts with its first player, the others join during it (WarmupRequiredPlayerCount, read by
 // OnGivenMatchAssignment 0x3F3CD0).
@@ -732,6 +734,16 @@ export function formTeams(parties, teams, { teamsAreSquads = true, preferLastTea
   return result;
 }
 
+// The squads formTeams' teams make, in the order the server numbers them from 1 ([[accountId]]): a team is one squad, or
+// match.option.squads counts the parties of each (an empty team, "0", has none).
+export function assignedSquads(teams) {
+  if (!teams.squads) return teams.map((team) => team.flat());
+  return teams.squads.split(";").flatMap((counts, index) => {
+    let from = 0;
+    return counts.split(",").map(Number).filter((count) => count > 0).map((count) => teams[index].slice(from, from += count).flat());
+  });
+}
+
 // A server's bucket pattern ("858118782:0:NA:*") against a player's bucket ("858118782:0:NA:10"): field by field, "*"
 // matching anything, with the same number of fields. A last field of "**" matches whatever fields are left: 1.8's
 // servers register one pattern, "<netcl>:0:NA:**", where 1.7.2's registered "...:*" and "...:*:*:*" (Core-Backend #74:
@@ -811,7 +823,7 @@ const newId = () => crypto.randomUUID().replaceAll("-", "");
 export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoin = () => false, regionFallback = () => true, serverRegions = () => [], serverLimits = () => ({}), matchmakingModes = () => ({}),
   matchStartCountdown = () => false, warmupSeconds = () => null, matchStartBuffer = () => defaultMatchStartBufferSec, playerBots = () => false,
   regionHostingIps = () => ({}), customServers = () => [], customFallback = () => false, tournamentServers = () => [], serverModes = () => [],
-  mmrOf = null, botSkill = () => "epic", customMmr = () => undefined, partyMemberMs = defaultPartyMemberMs, quiet = false }) {
+  mmrOf = null, botSkill = () => "epic", customMmr = () => undefined, partyMemberMs = defaultPartyMemberMs, partyOf = () => [], quiet = false }) {
   const say = quiet ? () => {} : (text) => log("Matchmaking", text);
   const gatherOf = () => {
     const value = typeof gatherMs === "function" ? gatherMs() : gatherMs;
@@ -1019,11 +1031,29 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const isEndgameAssignment = (serverCl === playlistTeams850Build || serverCl === endgame851Build)
       && Object.hasOwn(playlistTeamsFrom850, playlistId);
     const preferLastTeamOnTie = isEndgameAssignment && crypto.randomInt(2) === 1;
-    return formTeams(parties.map((party) => ({ players: party.ticket.partyPlayerIds, fill: fills(party) })),
-      ownTeamsOf(parseBucket(bucketId, build), build) ?? teamsOfPlaylist(playlistId, build),
+    const teams = ownTeamsOf(parseBucket(bucketId, build), build) ?? teamsOfPlaylist(playlistId, build);
+    return formTeams(joinLobbyParties(parties.map((party) => ({ players: party.ticket.partyPlayerIds, fill: fills(party) })), teams?.maxSquadSize ?? 1), teams,
       { teamsAreSquads: Number(serverBuild ?? build) < teamSquadsOptionBuild, preferLastTeamOnTie,
         fillSquadsAsOneParty: Number(serverBuild ?? build) >= fillSquadReservationBuild });
   };
+
+  // The other players of a party's lobby party now (partyOf: the party service's), whom its tickets may not name: a friend who
+  // joined after the leader queued, or whose own ticket named only themselves (Core-Launcher #36).
+  const lobbyMates = (party) => new Set(party.ticket.partyPlayerIds.concat(party.ticket.accountId).flatMap((id) => partyOf(id))
+    .filter((id) => id !== party.ticket.accountId && !party.ticket.partyPlayerIds.includes(id)));
+  const holdsMate = (mates, ids) => mates.size > 0 && [...ids].some((id) => mates.has(id));
+  // [{players, fill}] with those that share a player or a lobby party as one, up to a squad's size.
+  function joinLobbyParties(parties, maxSquadSize) {
+    const joined = [];
+    for (const { players, fill } of parties) {
+      const mates = new Set(players.flatMap((id) => [id, ...partyOf(id)]));
+      const other = joined.find((entry) => entry.players.some((id) => mates.has(id)) && new Set([...entry.players, ...players]).size <= maxSquadSize);
+      if (other) other.players = [...new Set([...other.players, ...players])];
+      else joined.push({ players: [...players], fill });
+    }
+    return joined;
+  }
+  const squadSizeOf = (bucketId, build) => (ownTeamsOf(parseBucket(bucketId, build), build) ?? teamsOfPlaylist(parseBucket(bucketId, build).playlistId, build))?.maxSquadSize ?? 1;
 
   function issueTicket(kind, fields) {
     const ticket = { ...fields, kind, ticketId: newId(), issued: Date.now() };
@@ -1118,13 +1148,18 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const partyOnly = isPartyOnlyBucket(bucketId, party.ticket.build)
       || portalCodeOf(party.ticket) !== null;
     // A match still in its warmup takes the party, unless the party's other members are already in a forming match.
-    const late = !partyOnly && ![...servers].some((server) => server.forming?.parties.some((entry) => entry.key === party.key)) && lateJoinFor(party, key, anyRegion);
+    // So do the players of its lobby party (lobbyMates).
+    const mates = partyOnly ? new Set() : lobbyMates(party);
+    const formingWithMate = (server) => server.forming && !server.forming.sent && holdsMate(mates, server.forming.parties.flatMap((entry) => entry.ticket.partyPlayerIds));
+    const late = !partyOnly && ![...servers].some((server) => server.forming?.parties.some((entry) => entry.key === party.key) || formingWithMate(server))
+      && lateJoinFor(party, key, anyRegion, mates);
     if (late) {
       joinLate(party, ...late);
       return true;
     }
+    if (waitsForMate(party, mates)) return false;
 
-    for (const server of servers) {
+    for (const server of [...servers].sort((a, b) => Boolean(formingWithMate(b)) - Boolean(formingWithMate(a)))) {
       const forming = server.forming;
       // The party's other members' tickets join the party already in the match.
       const same = forming?.parties.find((entry) => entry.key === party.key);
@@ -1181,6 +1216,28 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       return true;
     }
     return false;
+  }
+
+  // Whether a party holds for the match its lobby party's other players were just sent to: it takes late parties once its
+  // server reports its warmup, and until then the party would get a match of its own on another free server.
+  function waitsForMate(party, mates) {
+    if (!lateJoin() || !mates.size) return false;
+    const now = Date.now();
+    const queue = bucketKey(party.ticket.bucketId, { anyRegion: true });
+    const sent = [...servers].some(({ forming }) => forming?.sent && !forming.partyOnly && bucketKey(forming.bucketId, { anyRegion: true }) === queue
+      && holdsMate(mates, forming.parties.flatMap((entry) => entry.ticket.partyPlayerIds)));
+    const match = [...matches].find(([sessionId, entry]) => sessions.get(sessionId) && !sessions.get(sessionId).ended && !entry.started && !entry.partyOnly
+      && !lateJoins.has(sessionId) && now - entry.assigned < mateMatchMs && bucketKey(entry.bucketId, { anyRegion: true }) === queue && holdsMate(mates, entry.players))?.[1];
+    if (!sent && !match) return false;
+    if (!party.mateTimer) {
+      say(`${party.ticket.accountId} waits for the match of their party, sent there just now`);
+      party.mateTimer = setTimeout(() => {
+        party.mateTimer = null;
+        placeWaiting();
+      }, mateMatchMs);
+      party.mateTimer.unref?.();
+    }
+    return true;
   }
 
   // A forming match is assigned once its gather time is up.
@@ -1404,6 +1461,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const custom = forming.partyOnly ? forming.parties.flatMap((party) => [party, ...party.members])
       .map((member) => member.ticket.customMatchOptions).find((given) => given && Object.keys(given).length) : null;
     forming.customOptions = custom ?? null;
+    forming.squads = assignedSquads(teams);
     if (custom) say(`Match ${forming.matchId} takes its party's custom options: ${customMatchOptionsText(custom)}`);
     // A match queued by link code (a Matchmaking Portal's published island, services/links/playlistlinks.js): the code
     // rides AssignMatch in Epic's own option, which the game mode's OnGivenMatchAssignment reads ("Got match assignment
@@ -1469,6 +1527,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       parties: new Set(forming.parties.map((party) => party.key)), players: new Set(forming.parties.flatMap((party) => party.ticket.partyPlayerIds)),
       noFill: new Set(forming.parties.filter((party) => !fills(party)).flatMap((party) => party.ticket.partyPlayerIds)),
       // A Playground match's room is its party (#299).
+      assignedParties: forming.parties.map((party) => [...party.ticket.partyPlayerIds]), squads: forming.squads ?? [],
       partyOnly: Boolean(forming.partyOnly), maxPlayers: forming.partyOnly ? partyRoomOf(forming, server) : server.maxPlayers });
     saveMatch(server.sessionId);
     // The session keeps its match's custom key, which its players' results and quest progress are counted by (#186,
@@ -1486,14 +1545,16 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
 
   // The match in its warmup a party goes to: the one its party's earlier member was sent to, else (late joining on) one
   // for the party's queue with room and enough of its warmup left. [sessionId, open] or null.
-  function lateJoinFor(party, key, anyRegion) {
+  function lateJoinFor(party, key, anyRegion, mates = new Set()) {
     const now = Date.now();
     for (const [sessionId, open] of lateJoins) {
       if (!sessions.get(sessionId) || now - open.heard > lateJoinStaleMs) lateJoins.delete(sessionId);
       else if (open.parties.some((entry) => entry.key === party.key)) return [sessionId, open];
     }
     if (!lateJoin()) return null;
-    for (const [sessionId, open] of lateJoins) {
+    // The match its lobby party's other players are in comes first.
+    const withMate = ([sessionId, open]) => holdsMate(mates, [...open.players, ...open.parties.flatMap((entry) => entry.players), ...(matches.get(sessionId)?.players ?? [])]);
+    for (const [sessionId, open] of [...lateJoins].sort((a, b) => withMate(b) - withMate(a))) {
       const pending = pendingOf(open, now);
       // The match's server (a host until its session goes) takes its server regions' parties (Core-Backend #142), and
       // only while its game modes take the playlist (#227: the admin panel may have changed them since the match began).
@@ -1540,6 +1601,20 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     return null;
   }
 
+  // A match's parties for its server, which keeps each on one team: the assigned ones and the late ones, a lobby party's
+  // tickets as one party (Core-Launcher #36: a friend who came in the warmup played on another team).
+  function partiesIn(match, entry) {
+    const groups = [...(match?.assignedParties ?? []), ...(entry?.parties.map((party) => party.players) ?? [])].map((players) => ({ players, fill: true }));
+    const bucketId = match?.bucketId ?? entry?.bucketId;
+    return bucketId ? joinLobbyParties(groups, squadSizeOf(bucketId, match?.build ?? parseBucket(bucketId).netcl)).map(({ players }) => players) : [];
+  }
+
+  // The parties and squads assigned to a session's match, for a report before any of its players has connected.
+  function assignedTo(sessionId) {
+    const match = matches.get(sessionId);
+    return match && !match.partyOnly ? { parties: partiesIn(match, lateJoins.get(sessionId)), squads: match.squads ?? [] } : null;
+  }
+
   // A Core gameserver's report during its match's warmup: the accounts connected to it, whether it takes late parties
   // and how long its warmup has left. {sessionId, open, maxPlayers, parties: [[accountId]]} (the late parties sent there,
   // for the server to keep each party on one team, and noFill: the match's players whose party doesn't fill, CoreV2 #233),
@@ -1576,7 +1651,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     }
     if (!open || !lateJoin() || !(secondsLeft > 0)) {
       if (lateJoins.delete(sessionId)) say(`Match ${entry.matchId} (session ${sessionId}) takes no more parties`);
-      return { sessionId, playlistId, playlistName, build, open: false, maxPlayers: entry?.maxPlayers ?? match?.maxPlayers ?? null, parties: entry?.parties.map((party) => party.players) ?? [], noFill };
+      return { sessionId, playlistId, playlistName, build, open: false, maxPlayers: entry?.maxPlayers ?? match?.maxPlayers ?? null, parties: partiesIn(match, entry), squads: match?.squads ?? [], noFill };
     }
     if (!entry) {
       if (!match) return { sessionId, playlistId, playlistName, build, open: false, maxPlayers: null, parties: [], noFill };
@@ -1591,7 +1666,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     entry.heard = now;
     entry.until = now + secondsLeft * 1000;
     placeWaiting();
-    return { sessionId, playlistId, playlistName, build, open: true, maxPlayers: entry.maxPlayers, parties: entry.parties.map((party) => party.players), noFill };
+    return { sessionId, playlistId, playlistName, build, open: true, maxPlayers: entry.maxPlayers, parties: partiesIn(match, entry), squads: match?.squads ?? [], noFill };
   }
 
   // Whether a ticket's custom key is open (#186) in its mode and region (customScopeOf): a party allowed to use keys queues
@@ -1763,6 +1838,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     isMatchmakingUpgrade: (req) => String(req.headers.authorization ?? "").startsWith("Epic-Signed "),
     handleUpgrade,
     warmup,
+    assignedTo,
     // The servers playing or forming a match of a mode in a region: the admin panel's Regional Server Allocation Limits
     // show them against each limit (#123).
     activeServersCount,

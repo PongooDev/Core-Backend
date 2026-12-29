@@ -263,6 +263,7 @@ export function createContext(config) {
       mmrOf: (accountId, skill) => stats.mmr(accountId, skill),
       botSkill: () => botSkillValue(settings.get().bots?.skill),
       customMmr: () => settings.get().bots?.mmr,
+      partyOf: (accountId) => parties.of(accountId)?.members.map((member) => member.account_id) ?? [],
       partyMemberMs: config.matchmakingPartyMemberMs, quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 and later, while the admin panel's switch is on.
