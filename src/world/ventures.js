@@ -127,6 +127,23 @@ const seasonTheaters = {
     solo: winterfestSolo,
     group: hexsylvaniaGroup,
     first: []
+  },
+  NewBeginnings: {
+    tag: "Stat.Theater.Phoenix.NewBeginnings",
+    title: "Mild Meadows",
+    // Phoenix_NewBeginningsQuestData's callout.
+    description: "Tame the mildly meadowy wilderness in a fresh new Ventures adventure.",
+    pin: "/Game/Environments/WorldMap/Blueprints/WM_PinTemperate.WM_PinTemperate_C",
+    image: "/Game/UI/Foundation/Textures/LoadingScreens/Zones/Temperate/T_Temperate_Grasslands.T_Temperate_Grasslands",
+    color: { r: 0.005182, g: 0.130136, b: 0.304987, a: 1 },
+    // 🟡 The press's list (Suburbs, The City, Forest, Industrial Park and Grasslands); the data doesn't say which the season's are.
+    themes: ["TheGrasslands", "TheSuburbs", "TheForest", "TheCity", "TheIndustrialPark"].map((name) => `/Game/World/ZoneThemes/ZT_${name}/BP_ZT_${name}.BP_ZT_${name}_C`),
+    // "Escalation" (the Homebase Status Report of 21 January 2021).
+    modifiers: ["GameplayModifier:gm_phoenix_escalation"],
+    // Beginnings_Seasonal_Mission_01 to 12 ask for Winterfest's missions at the same difficulties.
+    solo: winterfestSolo,
+    group: hexsylvaniaGroup,
+    first: []
   }
 };
 

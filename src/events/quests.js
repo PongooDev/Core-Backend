@@ -26,7 +26,7 @@ import { bladeyAcresQuests, matchMakerQuests, season11Fortnitemares2, season11Fo
   wolfyBusinessQuests } from "./hexsylvania2019.js";
 import { longRoadHomeQuests, season10Phase2, season10Phase3, timelessQuests } from "./longroadhome.js";
 import { yarrrsReturnFlag, yarrrsReturnQuests } from "./yarrrsreturn.js";
-import { hexsylvaniaVentureFlag, hexsylvaniaVentureQuests, redWillowsEveQuests, venturesFlag, venturesQuests, winterfestVentureFlag, winterfestVentureQuests } from "./ventures.js";
+import { hexsylvaniaVentureFlag, hexsylvaniaVentureQuests, newBeginningsVentureFlag, newBeginningsVentureQuests, redWillowsEveQuests, venturesFlag, venturesQuests, winterfestVentureFlag, winterfestVentureQuests } from "./ventures.js";
 import { hitTheRoad, hitTheRoad2020, hitTheRoadDaily, hitTheRoadFlag, hitTheRoadPhase, hitTheRoadQuests, hitTheRoadWeeklyQuests } from "./hittheroad.js";
 import { wargames, wargames2020, wargamesFlag, wargamesLineQuests } from "./wargames.js";
 import { winterQuests } from "./winter2017.js";
@@ -83,7 +83,7 @@ const questLines = () => [{ flag: fortnitemares, starting: [...fortnitemaresQues
   { flag: season11WinterFest3, starting: misfitToysQuests }, { flag: yarrrsReturnFlag, starting: yarrrsReturnQuests },
   { flag: season12NoDancing, starting: noDancingQuests }, { flag: season12Spies, starting: hardKnoxQuests },
   { flag: venturesFlag, starting: venturesQuests }, { flag: hexsylvaniaVentureFlag, starting: hexsylvaniaVentureQuests },
-  { flag: winterfestVentureFlag, starting: winterfestVentureQuests }, { flag: redWillowsEveFlag, starting: redWillowsEveQuests }];
+  { flag: winterfestVentureFlag, starting: winterfestVentureQuests }, { flag: newBeginningsVentureFlag, starting: newBeginningsVentureQuests }, { flag: redWillowsEveFlag, starting: redWillowsEveQuests }];
 
 const questRewards = (quest) => [...(quest?.rewards ?? []), ...(quest?.hiddenRewards ?? []), ...(quest?.selectableRewards ?? []).flat()]
   .filter((reward) => reward.templateId.toLowerCase().startsWith("quest:"))

@@ -1,8 +1,9 @@
+import { currentBuild } from "../builds/context.js";
 import { getQuest } from "../gamedata/quests.js";
 import { findQuestItem, isDone } from "../profiles/quests.js";
-import { hexsylvaniaVentureFlag, isEventActive, redWillowsEveFlag, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
+import { hexsylvaniaVentureFlag, isEventActive, newBeginningsVentureFlag, redWillowsEveFlag, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
 
-export { hexsylvaniaVentureFlag, ventures, venturesFlag, winterfestVentureFlag };
+export { hexsylvaniaVentureFlag, newBeginningsVentureFlag, ventures, venturesFlag, winterfestVentureFlag };
 
 // The theater's slot and so its world profile, the venture's own backpack (world/ventures.js).
 export const venturesTheaterSlot = 2;
@@ -23,7 +24,9 @@ export const venturesTheaterProfile = `theater${venturesTheaterSlot}`;
 // 14.60 (CL-14786821, 18 November 2020) came out two days before the next one, Winterfest's (Epic's Homebase Status Report of that day: 20 November,
 // 7 PM ET, "Super Heroic", less XP a level), so it runs that for the whole build (🟡 as 14.10 its own).
 // 15.20 (CL-15070882, 13 January 2021) runs it on, and its paks have the season after it already: New Beginnings (EventFlag.Phoenix.NewBeginnings, the 60
-// Beginnings_Seasonal quests), which began with a later update.
+// Beginnings_Seasonal quests).
+// That is Mild Meadows: 24 January 2021, 7 PM ET, to 3 April, 7 PM ET (Epic's Homebase Status Report of 21 January 2021), so 15.30 (CL-15341163, 2 February)
+// and 15.50 (CL-15526472, 2 March) are in it from their first day to their last. 15.21 (20 January) came out four days before it and stays in the winter.
 // 13.00's and 13.20's paks have the difficulty rows and the XP packs already, but no quest, flag or level table: not on there.
 //
 // The theater is world/ventures.js, the level track and the season's start profiles/ventures.js.
@@ -59,6 +62,15 @@ export const winterfestVentureQuests = [
   "winter_phoenix_quest_side_01"
 ];
 
+// Mild Meadows': five of twelve.
+export const newBeginningsVentureQuests = [
+  "beginnings_seasonal_mission_01",
+  "beginnings_seasonal_monster_01",
+  "beginnings_seasonal_weapon_01",
+  "beginnings_seasonal_destroy_01",
+  "beginnings_seasonal_locating_01"
+];
+
 // 15.20's Red Willow's Eve, ten quests in the winter's Venture with Ray, each paying the next as a hidden reward: from Let It Slush
 // (Phoenix_Fetch_Quest_C1) to Silent Light, which pays the Legendary hero Red Willow. Its callout asks for the Ventures' unlock too
 // (Phoenix_Winter_QuestData). 🟡 It is on for the whole build, as Clip's Nightmare was (events/fortnitemares2020.js).
@@ -73,9 +85,20 @@ export function redWillowsEveEventQuests(profile) {
 const seasons = [
   { name: "RoadTrip", flag: venturesFlag, quests: venturesQuests },
   { name: "Fortnitemares", flag: hexsylvaniaVentureFlag, quests: hexsylvaniaVentureQuests },
-  { name: "Winterfest", flag: winterfestVentureFlag, quests: winterfestVentureQuests }
+  { name: "Winterfest", flag: winterfestVentureFlag, quests: winterfestVentureQuests },
+  { name: "NewBeginnings", flag: newBeginningsVentureFlag, quests: newBeginningsVentureQuests }
 ];
 export const venturesSeasonNow = () => seasons.find(({ flag }) => isEventActive(flag)) ?? null;
+
+// PhoenixSeasonDisplayInfoMap keys the season's look (the level bar and power colours of PhoenixDisplayInfo_NewBeginnings, row 5) on RoadTrip's flag in both
+// 15.30's and 15.50's paks, so Mild Meadows would show Blasted Badlands' (row 1, the one without a flag). 🟡 Epic's fix for it isn't recorded; Core
+// gives the row its season's flag as Epic's hotfixes changed rows. 15.50 has the table in the SaveTheWorld plugin.
+const seasonLookTables = { 15341163: "/Game/UI/Frontend/TopBar/PhoenixSeasonData/PhoenixSeasonDisplayInfoMap",
+  15526472: "/SaveTheWorld/UI/Frontend/TopBar/PhoenixSeasonData/PhoenixSeasonDisplayInfoMap" };
+export function venturesLookRows(changelist = currentBuild()) {
+  const table = seasonLookTables[Number(changelist)];
+  return table && isEventActive(newBeginningsVentureFlag) ? [{ table, dataTable: true, row: "5", column: "EventFlagName", value: newBeginningsVentureFlag }] : [];
+}
 
 // Stonewood's third Storm Shield Defense opens Ventures: it is the quest that grants the theater's hidden tutorial.
 export const venturesUnlockQuest = "outpostquest_t1_l3";

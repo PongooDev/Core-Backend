@@ -807,6 +807,8 @@ export const venturesFlag = "EventFlag.Phoenix.RoadTrip";
 export const hexsylvaniaVentureFlag = "EventFlag.Phoenix.Fortnitemares";
 // 14.60's, the third season.
 export const winterfestVentureFlag = "EventFlag.Phoenix.Winterfest";
+// 15.30's, the fourth.
+export const newBeginningsVentureFlag = "EventFlag.Phoenix.NewBeginnings";
 // 15.20's Red Willow's Eve (events/ventures.js): QuestMap2's Phoenix_Winter_QuestData callout (EventCalloutQuestFlag), on its three pages too.
 export const redWillowsEve = "RedWillowsEve";
 export const redWillowsEveFlag = "EventFlag.Phoenix.Winterfest.GhostOfChristmas";
@@ -1295,6 +1297,7 @@ const build1520 = 15070882;
 // 15.21 (CL-15083856, Update v15.21, 20 January 2021): 15.20's, its paks lose none of them.
 const build1521 = 15083856;
 // 15.30 (CL-15341163, Update v15.30, 2 February 2021): no event name of 15.21's is gone or new.
+// The Ventures' next season, Mild Meadows, began on 24 January, between the two.
 const build1530 = 15341163;
 // 15.50 (CL-15526472, Update v15.50, 2 March 2021).
 const build1550 = 15526472;
@@ -1469,8 +1472,9 @@ const events = [
   { name: ventures, flag: venturesFlag, firstBuild: build1330, lastBuild: build1400 },
   // 14.10 came out as the season changed, and Hit the Road's last week ended (events/ventures.js, events/fortnitemares2020.js).
   { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1450 },
-  { name: ventures, flag: winterfestVentureFlag, firstBuild: build1460, lastBuild: build1550 },
-  { name: redWillowsEve, flag: redWillowsEveFlag, firstBuild: build1520, lastBuild: build1550 },
+  { name: ventures, flag: winterfestVentureFlag, firstBuild: build1460, lastBuild: build1521 },
+  { name: ventures, flag: newBeginningsVentureFlag, firstBuild: build1530, lastBuild: build1550 },
+  { name: redWillowsEve, flag: redWillowsEveFlag, firstBuild: build1520, lastBuild: build1521 },
   ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1450 })),
   { name: doorToDarkness2020, flag: season11Fortnitemares1, firstBuild: build1420, lastBuild: build1450 },
   { name: clipsNightmare, flag: clipsNightmareFlag, firstBuild: build1430, lastBuild: build1450 },
