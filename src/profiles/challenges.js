@@ -188,7 +188,16 @@ export const brokenChallenges = [
     reason: "15.10 has six of the season's fifteen weeks: 54 Epic quests, and past them only a match's own, again and again." })),
   ...[["quest_s15_milestone_complete_lquest_q04", 40], ["quest_s15_milestone_complete_lquest_q05", 60]
   ].map(([quest, goal]) => ({ quest, title: `Complete Legendary Quests (${goal})`, builds: ["14937640", "15014719"],
-    reason: "15.10 has six weeks of Legendary Quests, 30 quests, and no other Legendary one." }))
+    reason: "15.10 has six weeks of Legendary Quests, 30 quests, and no other Legendary one." })),
+  // 15.20 (CL-15070882) finishes seven: 64 Epic quests at most (49 weekly, the Mandalorian's 9, the Predator's first 3, and Snowdown's 2 and Wakanda
+  // Forever's for a player who did them on 15.10) and 35 Legendary ones.
+  ...[["quest_s15_milestone_complete_equest_q05", 75], ["quest_s15_style_alternatestyles_09_q02", 66], ["quest_s15_style_alternatestyles_10_q01", 73],
+    ["quest_s15_style_alternatestyles_11_q02", 80]
+  ].map(([quest, goal]) => ({ quest, title: `Complete Epic Quests (${goal})`, builds: ["15070882"],
+    reason: "15.20 has seven of the season's fifteen weeks: 64 Epic quests at most, and past them only a match's own, again and again." })),
+  ...[["quest_s15_milestone_complete_lquest_q04", 40], ["quest_s15_milestone_complete_lquest_q05", 60]
+  ].map(([quest, goal]) => ({ quest, title: `Complete Legendary Quests (${goal})`, builds: ["15070882"],
+    reason: "15.20 has seven weeks of Legendary Quests, 35 quests, and no other Legendary one." }))
 ];
 export const completeBrokenChallenges = (settingsValue = settingsProvider()) => settingsValue?.completeBrokenChallenges === true;
 // The list entry for a challenge on a build, when it is one of the broken ones there.
@@ -353,6 +362,8 @@ function weeklyEntriesOf(schedule) {
 // 14.50 (CL-14643651) adds Weeks 11 to 14, XP Xtravaganza, and finishes 11 and 12: three of Week 13's six quests are stand-ins, and Week 14 comes after it.
 // 14.60 (CL-14786821) finishes both.
 // 15.00 (CL-14835335): Weeks 1 and 2, the rest are stand-ins. 15.10 (CL-14937640 and CL-15014719) finishes Weeks 3 to 6.
+// 15.20 (CL-15070882) finishes Week 7 and the Predator's first three quests, of its days; Weeks 8 to 15 are stand-ins (a few of Week 9's quests are real), and so
+// are the Predator's other six.
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -360,7 +371,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 6 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 7 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the
@@ -374,13 +385,26 @@ const weeklyEntries = () => weeklyEntriesOf(mainWeeklySchedule()).slice(0, lastF
 // The week (0 for Week 1) a weekly schedule's bundle is, -1 for none.
 // 14.00 (CL-14211474) gives Wolverine's weeks a schedule each, with one bundle by the season's days (Season14_Wasabi_Schedule_02 to _09: 10 to
 // 38 days): with no entry of its own for Week 1, a schedule's bundle is the week of the season's schedule that has its days.
+// 15.20 (CL-15070882) has schedules that begin in the season's middle: the XP coins' first is Week 7's (Season15_Schedule_Event_CoinCollect, given with
+// the schedule, its UnlockValue 45), and the Predator's nine (Season15_Nightmare_Schedule_01 to _09) come on days 44 and 51, a day before Weeks 7
+// and 8 (45 and 52). Their first bundle is the first week from its days on, and the rest follow it.
 const weekOfEntry = (schedule, bundle) => {
-  const index = weeklyEntriesOf(schedule).findIndex((week) => week.bundles.includes(bundle));
-  if (index < 0 || !schedule.bundles.every(bySeasonDays)) return index;
-  const { unlockValue } = weeklyEntriesOf(schedule)[index];
-  const week = weeklyEntriesOf(mainWeeklySchedule()).findIndex((entry) => bySeasonDays(entry) && entry.unlockValue === unlockValue);
-  return week < 0 ? index : week;
+  const entries = weeklyEntriesOf(schedule);
+  const index = entries.findIndex((week) => week.bundles.includes(bundle));
+  if (index < 0) return index;
+  const season = weeklyEntriesOf(mainWeeklySchedule());
+  if (schedule.bundles.every(bySeasonDays)) {
+    const week = season.findIndex((entry) => bySeasonDays(entry) && entry.unlockValue === entries[index].unlockValue);
+    if (week >= 0) return week;
+  }
+  const firstDay = Math.min(...schedule.bundles.filter((entry) => !manually(entry)).map(({ unlockValue }) => unlockValue ?? 0));
+  if (!(firstDay > season[1]?.unlockValue)) return index;
+  const first = season.findIndex((entry) => entry.unlockValue >= firstDay);
+  return first < 0 ? index : first + index;
 };
+// A bundle whose own day comes before its week's (15.20's Predator, above) opens on it, on the season's own days.
+const openOnItsDay = (schedule, entry, plan, now) => plan.mode === "original" && bySeasonDays(entry) && weekOfEntry(schedule, entry.bundle) < Math.min(plan.weeksAvailable, plan.weeks.length)
+  && now.getTime() >= Date.parse(plan.begin) + entry.unlockValue * dayMs;
 export const challengeWeekCount = () => weeklyEntries().length;
 
 const dateOnly = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) ? value : null);
@@ -832,7 +856,7 @@ function settleSchedule(session, scheduleItemId, athena, now, plan = weekPlan(no
   if (item.attributes.unlock_epoch !== plan.begin) tracker.setItemAttribute(scheduleItemId, "unlock_epoch", plan.begin);
   const granted = [...(item.attributes.granted_bundles ?? [])];
   for (const entry of schedule.bundles) {
-    const open = manually(entry) ? false : isWeekly(schedule) ? plan.weeks[weekOfEntry(schedule, entry.bundle)]?.unlocked === true
+    const open = manually(entry) ? false : isWeekly(schedule) ? plan.weeks[weekOfEntry(schedule, entry.bundle)]?.unlocked === true || openOnItsDay(schedule, entry, plan, now)
       : isEventByDays(schedule) ? eventOpen(entry.bundle) : !bySeasonDays(entry);
     const held = heldBundle(tracker.profile, entry.bundle);
     if (held) topUpBundle(session, held[0], entry.bundle, athena);
@@ -945,6 +969,18 @@ export function grantChallengeSchedule(session, templateId, athena, now = new Da
   });
   log("Battle Royale", `${session.accountId} got the challenge schedule ${scheduleId}`);
   settleSchedule(session, scheduleItemId, athena, now);
+}
+
+// A schedule taken back with its bundles and their quests that aren't done (an update's Removals, profiles/athena.js settleMidSeasonUpdates).
+// Returns whether one was held.
+export function takeBackSchedule(session, templateId) {
+  const tracker = session.profile("athena");
+  const held = heldSchedule(tracker.profile, idOf(templateId));
+  if (!held) return false;
+  for (const bundleItemId of [...(held[1].attributes.granted_bundles ?? [])]) if (tracker.profile.items[bundleItemId]) takeBackBundle(tracker, bundleItemId);
+  tracker.removeItem(held[0]);
+  log("Battle Royale", `${session.accountId}: ${idOf(templateId)} is taken back`);
+  return true;
 }
 
 // An outfit's own challenges (athena.json's challengeSchedules of category "Styles", tools/extractor): a schedule no

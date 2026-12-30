@@ -239,7 +239,8 @@ function seasonChallenges(season) {
       // Later seasons' files keep them (Season 11's still have Season9_Fortbyte_Schedule, which AthenaSeason9 takes back at
       // its end): an event schedule is the first season's whose data has it.
       const schedules = athenaChallengeSchedules() ?? {};
-      const rewards = [...(pass.seasonRewards ?? []), ...(pass.bookFreeRewards ?? []), ...(pass.bookPaidRewards ?? []), { rewards: pass.grantsToEveryone }]
+      const rewards = [...(pass.seasonRewards ?? []), ...(pass.bookFreeRewards ?? []), ...(pass.bookPaidRewards ?? []), { rewards: pass.grantsToEveryone },
+        ...(pass.midSeasonUpdates ?? []).map(({ grants }) => ({ rewards: grants }))]
         .flatMap((entry) => entry.rewards ?? []).map(({ templateId }) => templateId).concat(pass.removedAtSeasonEnd ?? [])
         .concat(Object.keys(schedules).filter((id) => schedules[id].eventName && !isEarlierSeasons(season, id)).map((id) => `ChallengeBundleSchedule:${id}`));
       const bundles = athenaChallengeBundles() ?? {};

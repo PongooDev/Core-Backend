@@ -1,18 +1,42 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { battleBusGroupOf } from "../src/events/battlebus.js";
 import { configureEvents } from "../src/events/events.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
+import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { events1510FlagsNow } from "../src/events/snowdown.js";
+import { redWillowsEveEventQuests, redWillowsEveQuests } from "../src/events/ventures.js";
+import { athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { getQuest } from "../src/gamedata/quests.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { athenaQuestLogin, seasonRewardFunctions, setUpAthena } from "../src/profiles/athena.js";
+import { brokenChallenges, challengeWeekCount } from "../src/profiles/challenges.js";
+import { buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
+import { openSession } from "../src/profiles/session.js";
+import { createProfileStore } from "../src/profiles/store.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 15.20 (CL-15070882, Update v15.20, 13 January 2021).
 const v1520 = "15070882";
 const v1510 = "15014719";
+const at = (iso) => new Date(iso);
+const withEvents = (config, run) => {
+  configureEvents(config);
+  try { return run(); } finally { configureEvents(null); }
+};
+// Season 15's replay on its own days.
+const onItsDays = (run) => withEvents({ mode: "auto", seasonStarts: { 15: "2020-12-02" } }, run);
+const withStore = (run) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-build1520-"));
+  try { return run(createProfileStore(dir)); } finally { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+};
 const userAgent = `Fortnite/++Fortnite+Release-15.20-CL-${v1520} Windows/10.0.19041.1.256.64bit`;
 
 test("15.20 is known, with the season's builds and cards", () => {
@@ -30,6 +54,71 @@ test("15.20 is known, with the season's builds and cards", () => {
   } finally {
     configureEvents(null);
   }
+});
+
+test("15.20 has its own game data: seven weeks, its broken challenges and Week 7's Legendary Quest", () => {
+  inBuild(v1520, () => {
+    assert.equal(dataBuild(v1520), v1520);
+    assert.equal(challengeWeekCount(), 7);
+    for (const { quest } of brokenChallenges.filter(({ builds }) => builds.includes(v1520))) assert.ok(getAthenaQuest(quest), quest);
+  });
+  assert.equal(brokenChallenges.filter(({ builds }) => builds.includes(v1520)).length, 6);
+  onItsDays(() => {
+    const week = (iso, build) => legendaryQuestFlagsNow(at(iso), build).filter((name) => name.startsWith("EventFlag."));
+    assert.deepEqual(week("2021-01-15T00:00:00Z", v1520), ["EventFlag.LTQ_S15_Legendary_Week_07"]);
+  });
+});
+
+test("the update in the season's middle puts the Predator's schedules in the mystery ones' place for the pass, and gives everyone the XP coins'", () => withStore((store) => {
+  const known = new Set();
+  const heldOn = (build, account, pass) => inBuild(build, () => {
+    const session = openSession(store, account);
+    if (!known.has(account)) {
+      known.add(account);
+      setUpAthena(session);
+      if (pass) {
+        buyBattlePass(session, seasonRewardFunctions());
+        buyTiers(session, 1, seasonRewardFunctions());
+      }
+    }
+    athenaQuestLogin(session);
+    session.commit();
+    return Object.values(session.profile("athena").profile.items).map(({ templateId }) => templateId.toLowerCase())
+      .filter((id) => /^challengebundleschedule:season15_(mystery|nightmare|schedule_event_coincollect)/.test(id)).map((id) => id.split("season15_")[1].split("_")[0]);
+  });
+  const count = (names) => ({ mystery: names.filter((name) => name === "mystery").length, nightmare: names.filter((name) => name === "nightmare").length, coins: names.filter((name) => name === "schedule").length });
+  assert.equal(inBuild(v1520, () => athenaSeason().midSeasonUpdates.length), 2);
+  assert.deepEqual(count(heldOn(v1510, "holder", true)), { mystery: 9, nightmare: 0, coins: 0 });
+  assert.deepEqual(count(heldOn(v1520, "holder", true)), { mystery: 0, nightmare: 9, coins: 1 });
+  assert.equal(count(heldOn(v1510, "holder", true)).mystery, 9, "back on the earlier build, where they are the pass's");
+  assert.deepEqual(count(heldOn(v1520, "free", false)), { mystery: 0, nightmare: 0, coins: 1 });
+}));
+
+test("the Predator's first three open on the update's day, Week 7 and its XP coins a day later, and no stand-in week does", () => {
+  const openOn = (seasonDay) => withStore((store) => {
+    const start = new Date(Date.now() - (seasonDay - 1) * 86400000).toISOString().slice(0, 10);
+    return withEvents({ mode: "auto", seasonStarts: { 15: start } }, () => inBuild(v1520, () => {
+      const session = openSession(store, "days");
+      setUpAthena(session);
+      buyBattlePass(session, seasonRewardFunctions());
+      buyTiers(session, 1, seasonRewardFunctions());
+      athenaQuestLogin(session);
+      return Object.values(session.profile("athena").profile.items).map(({ templateId }) => templateId.toLowerCase())
+        .filter((id) => /^challengebundle:.*(nightmare|coincollect|mission.*week_0[7-9])/.test(id)).map((id) => id.split(":")[1]).sort();
+    }));
+  });
+  const predator = ["questbundle_s15_nightmare_01", "questbundle_s15_nightmare_02", "questbundle_s15_nightmare_03"];
+  assert.deepEqual([openOn(42), openOn(43)], [[], predator]);
+  const week7 = ["missionbundle_s15_week_07", "questbundle_event_s15_coincollectxp_week_07", ...predator];
+  assert.deepEqual([openOn(44), openOn(52)], [week7, week7], "Week 8 is a stand-in");
+});
+
+test("Red Willow's Eve is 15.20's", () => {
+  inBuild(v1520, () => {
+    for (const quest of redWillowsEveQuests) assert.ok(getQuest(quest), quest);
+    assert.deepEqual(redWillowsEveEventQuests({ items: {} }), [], "not before the Ventures are unlocked");
+  });
+  inBuild(v1510, () => assert.equal(getQuest(redWillowsEveQuests[0]), undefined));
 });
 
 test("15.20's new playlists are a host's switches, and the ones gone from its paks aren't offered", () => {

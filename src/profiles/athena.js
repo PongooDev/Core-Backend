@@ -59,7 +59,7 @@ import { announcesVariantToken, applyHeldVariantTokens, applyVariantUpdates, def
   grantVariantToken, heldVariantTokenItem, holdEarnedVariantTokens, itemsMissingVariants, missingVariantTokens, ownsTokenStyle, takeBackVariantToken, takeStyles,
   unheldVariantTokens, variantTokenGiftBox } from "./variants.js";
 import { ownedStyleSchedule, brokenChallengeOf, completeBrokenChallenges, countBundleQuest, grantLinkedQuest, grantChallengeSchedule as grantSchedule, inUnfinishedWeek, originalOwnerStyles, originalOwnerTokens,
-  challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle } from "./challenges.js";
+  challengeSeasonBegin, recordCareerQuest, scheduleCleanedUp, settleChallengeSchedules, settleCompletedSchedules, settleOriginalOwnerStyles, settleStyleSchedules, grantRewardBundle, takeBackSchedule } from "./challenges.js";
 import { accountLevelOf, addBookXp, giveSeasonReward, givenVariantTokens, grantAccessToken, isBattleStars, itemSeason, namesAthenaBuild, profileSeason, seasonNeedsSwitch,
   seasonNumber, settleFreeBattlePassToken, settleSeasonPromise, settleSeasonRewards, settleWinStats, switchSeason, winStatsNeedSettling } from "./seasons.js";
 import { mapDiscoveryQuests, settleMapDiscovery } from "./mapdiscovery.js";
@@ -2566,6 +2566,35 @@ function settleSeasonGrants(session) {
   }
 }
 
+// What an update in the season's middle gives and takes back (UAthenaSeasonItemDefinition's MidSeasonUpdates, athena.json season.midSeasonUpdates),
+// for the players who began the season before it. 15.20's (CL-15070882): with the Battle Pass the Predator's nine schedules
+// (Season15_Nightmare_Schedule_01 to _09, tier 2's rewards from this build on) come in place of the nine mystery ones, and everyone gets the XP
+// coins' (Season15_Schedule_Event_CoinCollect), which nothing else gives. The mystery ones come back on an earlier build of the season
+// (profile.coreMidSeasonRemoved): there they are still the pass's.
+function settleMidSeasonUpdates(session) {
+  const season = athenaSeason();
+  const tracker = session.profile("athena");
+  const { profile } = tracker;
+  if (!season || profileSeason(profile) !== season.seasonNumber) return;
+  const { attributes } = profile.stats;
+  const removedHere = new Set();
+  for (const { seasonLevel, bookLevel, seasonPurchased, grants, removals } of season.midSeasonUpdates ?? []) {
+    for (const templateId of removals) removedHere.add(templateId.toLowerCase());
+    if ((attributes.level ?? 1) < seasonLevel || (attributes.book_level ?? 1) < bookLevel || (seasonPurchased && attributes.book_purchased !== true)) continue;
+    for (const templateId of removals) {
+      if (typeOf(templateId) !== "challengebundleschedule" || !takeBackSchedule(session, templateId)) continue;
+      profile.coreMidSeasonRemoved = [...new Set([...(profile.coreMidSeasonRemoved ?? []), templateId])];
+    }
+    for (const { templateId } of grants) {
+      if (typeOf(templateId) === "challengebundleschedule" && !scheduleCleanedUp(profile, templateId.split(":")[1])) grantSchedule(session, templateId, seasonFunctions);
+    }
+  }
+  const back = (profile.coreMidSeasonRemoved ?? []).filter((templateId) => !removedHere.has(templateId.toLowerCase()) && athenaChallengeSchedules()?.[templateId.split(":")[1].toLowerCase()]);
+  if (!back.length) return;
+  for (const templateId of back) grantSchedule(session, templateId, seasonFunctions);
+  profile.coreMidSeasonRemoved = profile.coreMidSeasonRemoved.filter((templateId) => !back.includes(templateId));
+}
+
 // An event's challenges (5.10's Schedule_Birthday2018_BR, the Birthday Challenges: "Complete three birthday event
 // challenges to unlock a new emote, spray, and Backbling"): a schedule naming an event flag (its EventName,
 // EventFlag.Anniversary2018_BR) is given once, at the quest login, while the requesting build serves that flag
@@ -2671,6 +2700,7 @@ export function athenaQuestLogin(session) {
   refreshAthenaDailies(session);
   settleBattlePassDaily(session);
   settleSeasonGrants(session);
+  settleMidSeasonUpdates(session);
   settleCompletedSchedules(session, seasonFunctions);
   settleEventSchedules(session);
   settleRewardGraphs(session, winterfestFlagsNow());

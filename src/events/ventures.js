@@ -1,6 +1,6 @@
 import { getQuest } from "../gamedata/quests.js";
 import { findQuestItem, isDone } from "../profiles/quests.js";
-import { hexsylvaniaVentureFlag, isEventActive, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
+import { hexsylvaniaVentureFlag, isEventActive, redWillowsEveFlag, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
 
 export { hexsylvaniaVentureFlag, ventures, venturesFlag, winterfestVentureFlag };
 
@@ -22,6 +22,8 @@ export const venturesTheaterProfile = `theater${venturesTheaterSlot}`;
 // Stat.Theater.Phoenix.Fortnitemares. Epic's ended with Fortnitemares, on 20 November.
 // 14.60 (CL-14786821, 18 November 2020) came out two days before the next one, Winterfest's (Epic's Homebase Status Report of that day: 20 November,
 // 7 PM ET, "Super Heroic", less XP a level), so it runs that for the whole build (🟡 as 14.10 its own).
+// 15.20 (CL-15070882, 13 January 2021) runs it on, and its paks have the season after it already: New Beginnings (EventFlag.Phoenix.NewBeginnings, the 60
+// Beginnings_Seasonal quests), which began with a later update.
 // 13.00's and 13.20's paks have the difficulty rows and the XP packs already, but no quest, flag or level table: not on there.
 //
 // The theater is world/ventures.js, the level track and the season's start profiles/ventures.js.
@@ -56,6 +58,16 @@ export const winterfestVentureQuests = [
   "winter_seasonal_locating_01",
   "winter_phoenix_quest_side_01"
 ];
+
+// 15.20's Red Willow's Eve, ten quests in the winter's Venture with Ray, each paying the next as a hidden reward: from Let It Slush
+// (Phoenix_Fetch_Quest_C1) to Silent Light, which pays the Legendary hero Red Willow. Its callout asks for the Ventures' unlock too
+// (Phoenix_Winter_QuestData). 🟡 It is on for the whole build, as Clip's Nightmare was (events/fortnitemares2020.js).
+export const redWillowsEveQuests = ["phoenix_fetch_quest_c1"];
+
+export function redWillowsEveEventQuests(profile) {
+  if (!isEventActive(redWillowsEveFlag) || !venturesUnlocked(profile)) return [];
+  return redWillowsEveQuests.filter((questId) => getQuest(questId));
+}
 
 // The seasons, by their flag's last part (the name profiles/ventures.js notes on an account, and gamedata/ventures.json's).
 const seasons = [

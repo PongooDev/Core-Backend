@@ -406,6 +406,10 @@ export const eventCards = [
   { id: "venturesWinterfest", kind: "build", seasons: [14, 15], name: "Ventures: Winterfest (Save the World)", builds: "14.60 – 15.20", ranges: [[14786821, 15070882]],
     about: "Ventures' third season, Flannel Falls: a lakeside theater with zones from 3 to 140 power and the Super Heroic modifiers, one for each class (Soldiers' headshots, Constructors' building, Ninjas' abilities and eliminations, Outlanders' fragments), against husks that resist more. A new season starts at venture level 1 with an empty backpack and the starter weapons; the last season's level, power and backpack are kept and come back on its builds. Five season chains of twelve quests and 50 venture levels, which take less XP than the last season's. Epic opened it on 20 November 2020, 7 PM ET; 🟡 here it is on for all of 14.60, and Hexsylvania with the Fortnitemares quests is over. 🟡 The zones' map, missions, alerts and the XP a mission pays are Core's.",
     flags: ["EventFlag.Phoenix.Winterfest"] },
+  // 15.20's (events/ventures.js redWillowsEve).
+  { id: "redWillowsEve", kind: "build", seasons: [15], name: "Red Willow's Eve (Save the World)", builds: "15.20", ranges: [[15070882, 15070882]],
+    about: "Help Ray with an antidote for the holidays: ten quests in the winter Venture on the quest map's Red Willow's Eve page, each opening the next, paying event tickets and Gold and at the end the Legendary Outlander Red Willow. It opens with the Ventures (Stonewood's third Storm Shield Defense). 🟡 It is on for all of 15.20; Epic's hour isn't recorded. Off, unfinished quests go.",
+    flags: ["EventFlag.Phoenix.Winterfest.GhostOfChristmas"] },
   { id: "hollyJollyRansom2020", kind: "build", seasons: [14, 15], name: "Holly Jolly Ransom (Save the World)", builds: "14.60 – 15.20", ranges: [[14786821, 15070882]],
     about: "The questline of 2019 again: rescue Crackshot, from the Kidnapped landmark to the Protect the Presents missions, in Crackshot's Neighborhood on the world map. The quests pay Snowflake Tickets and at the end Crackshot himself; the tickets buy the Holiday Llama (a Toy weapon or Holiday hero). Whoever finished it on 11.30 to 11.50 keeps it finished. Epic opened it on 20 November 2020, 7 PM ET; 🟡 here it is on for all of 14.60. 🟡 The theater's layout and the llama's price are Core's.",
     flags: ["EventFlag.Season11.WinterFest.Quests.Phase1"] },
@@ -716,6 +720,10 @@ export const eventCards = [
     key: "week1", startLabel: "Week 1's quests start",
     about: "Season 5's Legendary Quests, a set of five a week that lasts that week only, six of them from 3 December 2020 to 13 January 2021 (55,000 XP for the first stage). A player gets the week's quests at their next login.",
     flags: [1, 2, 3, 4, 5, 6].map((week) => `EventFlag.LTQ_S15_Legendary_Week_0${week}`) },
+  { id: "legendaryQuests1520", kind: "dated", dated: "legendaryQuests1520", seasons: [15], name: "Legendary Quests", builds: "15.20", ranges: [[15070882, 15070882]],
+    key: "week1", startLabel: "Week 1's quests start",
+    about: "Season 5's Legendary Quests, a set of five a week that lasts that week only, seven of them from 3 December 2020 to 20 January 2021: the seventh, from 14 January, is damage to players in vehicles (55,000 XP for the first stage). A player gets the week's quests at their next login.",
+    flags: [1, 2, 3, 4, 5, 6, 7].map((week) => `EventFlag.LTQ_S15_Legendary_Week_0${week}`) },
   // 15.10's events (events/snowdown.js).
   { id: "operationSnowdown1510", kind: "dated", dated: "operationSnowdown1510", seasons: [15], name: "Operation: Snowdown (Battle Royale)", builds: "15.10", ranges: [[14937640, 15014719]],
     key: "snowdown", startLabel: "Operation: Snowdown starts",

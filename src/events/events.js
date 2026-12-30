@@ -807,6 +807,9 @@ export const venturesFlag = "EventFlag.Phoenix.RoadTrip";
 export const hexsylvaniaVentureFlag = "EventFlag.Phoenix.Fortnitemares";
 // 14.60's, the third season.
 export const winterfestVentureFlag = "EventFlag.Phoenix.Winterfest";
+// 15.20's Red Willow's Eve (events/ventures.js): QuestMap2's Phoenix_Winter_QuestData callout (EventCalloutQuestFlag), on its three pages too.
+export const redWillowsEve = "RedWillowsEve";
+export const redWillowsEveFlag = "EventFlag.Phoenix.Winterfest.GhostOfChristmas";
 export const yarrrsReturn = "YarrrsReturn";
 export const yarrrsReturnFlag = "EventFlag.YarrrTwo";
 export const season10Phase3 = "EventFlag.Season10.Phase3";
@@ -1460,6 +1463,7 @@ const events = [
   // 14.10 came out as the season changed, and Hit the Road's last week ended (events/ventures.js, events/fortnitemares2020.js).
   { name: ventures, flag: hexsylvaniaVentureFlag, firstBuild: build1410, lastBuild: build1450 },
   { name: ventures, flag: winterfestVentureFlag, firstBuild: build1460, lastBuild: build1520 },
+  { name: redWillowsEve, flag: redWillowsEveFlag, firstBuild: build1520, lastBuild: build1520 },
   ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1450 })),
   { name: doorToDarkness2020, flag: season11Fortnitemares1, firstBuild: build1420, lastBuild: build1450 },
   { name: clipsNightmare, flag: clipsNightmareFlag, firstBuild: build1430, lastBuild: build1450 },

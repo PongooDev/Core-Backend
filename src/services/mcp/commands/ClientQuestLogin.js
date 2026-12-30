@@ -22,6 +22,7 @@ import { settleQuestLine } from "../../../profiles/questline.js";
 import { grantStwPickaxeQuests } from "../../../profiles/stwpickaxes.js";
 import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
 import { settleVentures } from "../../../profiles/ventures.js";
+import { redWillowsEveEventQuests } from "../../../events/ventures.js";
 import { giveMissedBackBlings } from "../../../store/refunds.js";
 import { settleCrewMembership } from "../../../store/currency.js";
 import { giveMfaReward } from "./ClaimMfaEnabled.js";
@@ -70,9 +71,10 @@ export function clientQuestLogin({ session, notifications, profileId }) {
     settleQuestLine(session);
     // 13.30's Ventures: a season's start and its first quests (profiles/ventures.js), once the settled quest line has its unlock.
     settleVentures(session, grant);
-    // 14.10's Fortnitemares, 14.20's The Door to Darkness and 14.30's Clip's Nightmare, played in the season's zone (events/fortnitemares2020.js, doortodarkness.js).
+    // 14.10's Fortnitemares, 14.20's The Door to Darkness, 14.30's Clip's Nightmare and 15.20's Red Willow's Eve, played in the season's zone (events/fortnitemares2020.js, doortodarkness.js,
+    // ventures.js).
     const { profile } = session.profile("profile0");
-    for (const questId of [...fortnitemares2020EventQuests(profile), ...doorToDarkness2020EventQuests(profile), ...clipsNightmareEventQuests(profile)]) grant(session, `Quest:${questId}`, 1);
+    for (const questId of [...fortnitemares2020EventQuests(profile), ...doorToDarkness2020EventQuests(profile), ...clipsNightmareEventQuests(profile), ...redWillowsEveEventQuests(profile)]) grant(session, `Quest:${questId}`, 1);
     // 6.20's Fortnitemares: a founder's two heroes (events/fortnitemares2018.js).
     settleFounderHeroes2018(session, grant);
     refreshDailyQuests(session);
