@@ -57,6 +57,7 @@ import { forwardImageRequests, forwardVideoRequests, originForm } from "./proxy.
 import { epicVideoHosts, isImageHost } from "./services/content/imagehosts.js";
 import { creativeVideoShow } from "./services/content/creativevideos.js";
 import { partyRoyaleShow, partyRoyaleVideoFile } from "./services/content/partyroyale.js";
+import { radioMusicShow } from "./services/content/radiostations.js";
 import { ipDataRoutes } from "./services/ipdata/region.js";
 import { oauthRoutes } from "./services/account/oauth.js";
 import { publicAccountRoutes } from "./services/account/public.js";
@@ -159,7 +160,7 @@ export function createContext(config) {
   if (config.allowAutoRegistration !== undefined) settings.update({ allowAutoRegistration: config.allowAutoRegistration });
   if (config.seasonalEvents !== undefined) settings.update({ seasonalEvents: config.seasonalEvents });
   for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
-    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
+    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "radioMusic", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
     if (config[key] !== undefined) settings.update({ [key]: config[key] });
   }
   const friends = createFriendStore(config.dataDir);
@@ -320,9 +321,10 @@ export function createApp(config, context = createContext(config)) {
     olderStreams: () => context.settings?.get?.()?.radioOlderStreams !== false,
     buildsOf: createClientBuilds((req) => context.network?.clientAddress?.(req) ?? requestAddress(req)),
     backendOf: (req) => backendHosts(req) ?? context.network?.directHost?.(req) ?? req.headers.host,
-    // What the admin panel put on Party Royale's screens (PongooDev/CoreV2#1162) and Creative's TV (PongooDev/CoreV2#1226).
+    // What the admin panel put on Party Royale's screens (PongooDev/CoreV2#1162), the car radio (#606) and Creative's TV (PongooDev/CoreV2#1226).
     partyRoyale: {
       show: (vuid, builds, backend) => partyRoyaleShow(vuid, builds, context.settings?.get?.() ?? {}, config.dataDir, backend)
+        ?? radioMusicShow(vuid, builds, context.settings?.get?.() ?? {}, config.dataDir, backend)
         ?? creativeVideoShow(vuid, builds, context.settings?.get?.() ?? {}, backend),
       file: (path) => partyRoyaleVideoFile(path, context.settings?.get?.() ?? {}, config.dataDir)
     }

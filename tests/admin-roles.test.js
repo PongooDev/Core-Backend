@@ -77,7 +77,7 @@ test("no role reaches files, connections, passwords or the credentials, and none
     ["GET", "/admin-roles"], ["POST", "/admin-roles"], ["GET", "/remote-admin"], ["POST", "/remote-admin"], ["POST", "/matchmaking/actions/reset-defaults"]
   ]) assert.match(refusal(manager, method, `/admin/api${route}`, {}) ?? "allowed", /Only the PC/, `${method} ${route}`);
   for (const key of ["remoteAdmin", "allowedHostingIps", "cheats", "cheatAccounts", "requirePassword", "allowRegistration", "allowedBuilds", "vivoxVoice",
-    "partyRoyaleShows", "creativeVideos", "anythingNew"]) {
+    "partyRoyaleShows", "radioMusic", "creativeVideos", "anythingNew"]) {
     assert.match(refusal(manager, "POST", "/admin/api/settings", { [key]: true }) ?? "allowed", /Only the PC/, key);
   }
   for (const key of ["serverLimits", "serverRegions", "regionHostingIps", "regionPingServers", "customMatchServers", "serverGameModes"]) {

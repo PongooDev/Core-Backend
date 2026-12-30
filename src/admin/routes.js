@@ -57,7 +57,8 @@ import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, 
 import { playlistImageModes } from "../services/content/playlistimages.js";
 import { creativeVideosProblem, creativeVideosValue, epicVideoEntry, epicVideoId } from "../services/content/creativevideos.js";
 import { epicVideoThere, videoAddressProblem } from "../proxy.js";
-import { checkPartyRoyaleVideo, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
+import { checkMusicFile, checkPartyRoyaleVideo, musicFiles, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
+import { radioMusicValue, radioStations } from "../services/content/radiostations.js";
 import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
 import { battleRoyaleBuilds, battleRoyaleSeasons, buildVersions, certBuild, seasonName, seasonVersions, versionOf } from "../builds/detect.js";
@@ -1661,9 +1662,10 @@ export function adminRoutes(context) {
     });
   });
 
-  // What may play on Party Royale's screens: the build's programmes and the videos folder's files.
+  // What may play on Party Royale's screens: the build's programmes and the videos folder's files; and the car radio's stations and music.
   router.get("/admin/api/party-royale", (req, res) => {
-    res.json({ screens: partyRoyaleScreens.map(({ id, name }) => ({ id, name })), shows: settings?.get?.().partyRoyaleShows ?? null, videos: partyRoyaleVideos(dataDir) });
+    res.json({ screens: partyRoyaleScreens.map(({ id, name }) => ({ id, name })), shows: settings?.get?.().partyRoyaleShows ?? null, videos: partyRoyaleVideos(dataDir),
+      stations: radioStations, music: musicFiles(dataDir) });
   });
 
   // One of Epic's videos for Creative's TV, from what the admin pasted (?text=, its id or a link to it): what the panel fills in, and whether Epic's CDN has it.
@@ -1674,8 +1676,8 @@ export function adminRoutes(context) {
   });
 
   // Why the game can't play a host's video, or null. An .m3u8's parts are files of their own.
-  const videoProblem = async (video) => {
-    if (!/^https?:/i.test(video)) return checkPartyRoyaleVideo(dataDir, video).problem;
+  const videoProblem = async (video, check = checkPartyRoyaleVideo) => {
+    if (!/^https?:/i.test(video)) return check(dataDir, video).problem;
     return /\.mp4$/.test(new URL(video).pathname) ? videoAddressProblem(video, context.config?.askVideoSite) : null;
   };
 
@@ -1712,6 +1714,14 @@ export function adminRoutes(context) {
         const { show, video } = req.body.partyRoyaleShows[id] === undefined || shows[id].show !== "video" ? {} : shows[id];
         const problem = show ? await videoProblem(video) : null;
         if (problem) return invalid(res, `${name}: ${problem}`);
+      }
+    }
+    // The host's own music on the car radio (#606, services/content/radiostations.js).
+    if (req.body?.radioMusic !== undefined) {
+      if (!radioMusicValue(req.body.radioMusic)) return invalid(res, "Pick a file of the videos folder, or give an http:// or https:// address on the internet that ends in .mp4 or .m3u8 (small letters)");
+      for (const [id, music] of Object.entries(radioMusicValue(req.body.radioMusic))) {
+        const problem = await videoProblem(music, checkMusicFile);
+        if (problem) return invalid(res, `${radioStations.find((station) => station.id === id).name}: ${problem}`);
       }
     }
     // Creative's TV (PongooDev/CoreV2#1226, services/content/creativevideos.js).
@@ -1797,6 +1807,7 @@ export function adminRoutes(context) {
       superchargedXp: req.body?.superchargedXp,
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
       radioOlderStreams: req.body?.radioOlderStreams,
+      radioMusic: req.body?.radioMusic,
       partyRoyaleShows: req.body?.partyRoyaleShows,
       creativeVideos: req.body?.creativeVideos,
       matchStartCountdown: req.body?.matchStartCountdown,

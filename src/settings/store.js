@@ -36,6 +36,7 @@ import { battleRoyaleSeasons } from "../builds/detect.js";
 import { creativeIslandLtms, ltmIds } from "../events/ltms.js";
 import { creativeVideosValue } from "../services/content/creativevideos.js";
 import { defaultPartyRoyaleShows, loadPartyRoyaleShows, partyRoyaleShowsValue } from "../services/content/partyroyale.js";
+import { loadRadioMusic, radioMusicValue } from "../services/content/radiostations.js";
 
 // The Battle Royale modes a region's server limits (serverLimits) hold from the start, each 0 (no limit). The panel's other
 // modes (events/ltms.js ltmIds) are kept there once a host gives them a limit.
@@ -450,6 +451,8 @@ const defaults = {
   creativeEarlyAccess: true,
   // 13.40's car radio (services/content/radiostations.js): Radio Yonder and Power Play play Epic's older streams.
   radioOlderStreams: true,
+  // The host's own music on its stations: { <station's id>: file or address } (Core-Backend #606).
+  radioMusic: {},
   // What Party Royale's screens show on 12.50 to 15.10 (services/content/partyroyale.js): their own programmes.
   partyRoyaleShows: defaultPartyRoyaleShows,
   // The host's own videos for Creative's TV: [{ id, video }] (services/content/creativevideos.js).
@@ -1223,6 +1226,7 @@ export function createSettingsStore(dataDir) {
       settings.superchargedXp = superchargedXpValue(loaded.superchargedXp);
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
       settings.radioOlderStreams = loaded.radioOlderStreams !== false;
+      settings.radioMusic = loadRadioMusic(loaded.radioMusic);
       settings.partyRoyaleShows = loadPartyRoyaleShows(loaded.partyRoyaleShows);
       settings.creativeVideos = creativeVideosValue(loaded.creativeVideos) ?? [];
       settings.matchStartCountdown = loaded.matchStartCountdown !== false;
@@ -1451,6 +1455,7 @@ export function createSettingsStore(dataDir) {
       if (partial.superchargedXp !== undefined) settings.superchargedXp = superchargedXpValue(partial.superchargedXp, settings.superchargedXp);
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;
       if (typeof partial.radioOlderStreams === "boolean") settings.radioOlderStreams = partial.radioOlderStreams;
+      if (partial.radioMusic !== undefined) settings.radioMusic = radioMusicValue(partial.radioMusic, settings.radioMusic) ?? settings.radioMusic;
       if (partial.partyRoyaleShows !== undefined) settings.partyRoyaleShows = partyRoyaleShowsValue(partial.partyRoyaleShows, settings.partyRoyaleShows) ?? settings.partyRoyaleShows;
       if (partial.creativeVideos !== undefined) settings.creativeVideos = creativeVideosValue(partial.creativeVideos) ?? settings.creativeVideos;
       if (typeof partial.matchStartCountdown === "boolean") settings.matchStartCountdown = partial.matchStartCountdown;

@@ -27,7 +27,10 @@ export const defaultPartyRoyaleShows = Object.fromEntries(partyRoyaleScreens.map
 export const videoDir = (dataDir) => (dataDir ? path.join(dataDir, "party-royale-videos") : null);
 const maxVideoText = 1000;
 const isAddress = (video) => /^https?:\/\//i.test(video);
-const isFileName = (video) => /^[^\\/:*?"<>|\p{Cc}]{1,200}\.mp4$/iu.test(video) && !video.startsWith(".");
+const isNameOf = (endings) => (name) => new RegExp(`^[^\\\\/:*?"<>|\\p{Cc}]{1,200}\\.(${endings})$`, "iu").test(name) && !name.startsWith(".");
+const isFileName = isNameOf("mp4");
+// The car radio's music (radiostations.js): the same MP4, with or without a picture.
+export const isMusicFileName = isNameOf("mp4|m4a");
 
 // A video as the settings keep it (an address as its URL's own spelling, which has no quotes, spaces or control characters),
 // or null when it is no .mp4 name or address the game could play or this backend's proxy would pass on.
@@ -66,11 +69,12 @@ export function loadPartyRoyaleShows(saved) {
   return Object.fromEntries(partyRoyaleScreens.map(({ id }) => [id, partyRoyaleShowsValue({ [id]: saved?.[id] ?? {} })?.[id] ?? defaultPartyRoyaleShows[id]]));
 }
 
-// Every video of the host's that a screen shows or an id of Creative's TV stands for (creativevideos.js).
-const ownVideos = ({ partyRoyaleShows: shows, creativeVideos } = {}) => [
+// Every video of the host's that a screen shows or an id of Creative's TV stands for (creativevideos.js), and the car radio's music (radiostations.js).
+const ownMusic = ({ radioMusic } = {}) => Object.values(radioMusic ?? {});
+const ownVideos = ({ partyRoyaleShows: shows, creativeVideos, radioMusic } = {}) => [
   ...partyRoyaleScreens.map(({ id }) => shows?.[id]).filter((show) => show?.show === "video" && show.video),
   ...(creativeVideos ?? [])
-].map(({ video }) => video);
+].map(({ video }) => video).concat(ownMusic({ radioMusic }));
 
 // The addresses the players' games fetch through the -httpproxy (imagehosts.js), each only while it is set.
 export const partyRoyaleAddresses = (settings = {}) => ownVideos(settings).filter(isAddress);
@@ -88,10 +92,11 @@ export function partyRoyaleVideoFile(requestPath, settings = {}, dataDir = null)
   const [, folder, key, ...rest] = String(requestPath).split("/");
   if (folder !== videoPath) return undefined;
   const name = rest.length > 0 ? null : ownVideos(settings).find((video) => !isAddress(video) && fileKey(video) === key);
-  if (!name || checkPartyRoyaleVideo(dataDir, name).problem) return null;
+  const onRadio = ownMusic(settings).includes(name);
+  if (!name || (checkPartyRoyaleVideo(dataDir, name).problem && !(onRadio && !checkMusicFile(dataDir, name).problem))) return null;
   // Creative's TV plays it as it is.
   const onScreen = partyRoyaleScreens.some(({ id }) => settings.partyRoyaleShows?.[id]?.show === "video" && settings.partyRoyaleShows[id].video === name);
-  return { name, root: videoDir(dataDir), loop: onScreen ? partyRoyaleLoop(dataDir, name) : null };
+  return { name, root: videoDir(dataDir), loop: onScreen || onRadio ? partyRoyaleLoop(dataDir, name) : null };
 }
 
 // What a screen's programme stands for on one of these builds: null for itself, { programme } for another screen's, or
@@ -121,14 +126,18 @@ export function partyRoyaleRevisions(settings, changelist) {
 
 // The most of a file that is read into memory: its index, here only. The file itself is sent as a stream (proxy.js).
 const maxMoovBytes = 32 * 1024 * 1024;
+// An .m4a's cover is a picture track, which -vn leaves out.
+const remuxMusic = "Convert it with ffmpeg: ffmpeg -i in.mp3 -vn -map_metadata -1 -map_chapters -1 -c:a aac -b:a 192k -movflags +faststart out.m4a";
 const remux = "Convert it with ffmpeg: ffmpeg -i in.mp4 -map 0:v:0 -map 0:a:0? -map_metadata -1 -map_chapters -1 -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart out.mp4";
 
 // Whether the game's player can open one of the folder's files, from its boxes alone: { seconds, problem } with problem null
-// when it can. Kept until the file changes.
+// when it can, and the same as music (music). Kept until the file changes.
+const noFile = "There is no such file in the videos folder";
+const refused = (problem) => ({ seconds: null, problem, music: { seconds: null, problem } });
 const checked = new Map();
 export function checkPartyRoyaleVideo(dataDir, name) {
   const dir = videoDir(dataDir);
-  if (!dir || !isFileName(String(name))) return { seconds: null, problem: "There is no such file in the videos folder" };
+  if (!dir || !isMusicFileName(String(name))) return refused(noFile);
   const file = path.join(dir, name);
   let stat;
   try {
@@ -138,7 +147,7 @@ export function checkPartyRoyaleVideo(dataDir, name) {
   } catch {
     stat = null;
   }
-  if (!stat?.isFile()) return { seconds: null, problem: "There is no such file in the videos folder" };
+  if (!stat?.isFile()) return refused(noFile);
   const stamp = `${stat.size} ${stat.mtimeMs}`;
   const known = checked.get(file);
   if (known?.stamp === stamp) return known.result;
@@ -146,16 +155,19 @@ export function checkPartyRoyaleVideo(dataDir, name) {
   try {
     result = readVideo(file, stat.size);
   } catch {
-    result = { seconds: null, problem: "The file can't be read" };
+    result = refused("The file can't be read");
   }
   checked.set(file, { stamp, result });
   return result;
 }
 
+export const checkMusicFile = (dataDir, name) => checkPartyRoyaleVideo(dataDir, name).music;
+
 // The video over and over (videoloop.js), or null for one that plays once. The last few are kept until their file changes.
 const loops = new Map();
-function partyRoyaleLoop(dataDir, name) {
-  if (checkPartyRoyaleVideo(dataDir, name).problem) return null;
+export function partyRoyaleLoop(dataDir, name) {
+  const { problem, music } = checkPartyRoyaleVideo(dataDir, name);
+  if (problem && music.problem) return null;
   const file = path.join(videoDir(dataDir), name);
   const { stamp } = checked.get(file);
   const known = loops.get(file);
@@ -163,12 +175,31 @@ function partyRoyaleLoop(dataDir, name) {
   const loop = loopVideo(file);
   loops.delete(file);
   loops.set(file, { stamp, loop });
-  if (loops.size > 4) loops.delete(loops.keys().next().value);
+  if (loops.size > 8) loops.delete(loops.keys().next().value);
   return loop;
 }
 
+// An MP4 that an MP3 was copied into calls its sound mp4a too; the esds box says what it is (ISO 14496-1 ES_Descriptor,
+// DecoderConfigDescriptor's objectTypeIndication: 0x40 and 0x66 to 0x68 are AAC). A file without a readable one is left to the game.
+function isAac(moov) {
+  const esds = moov.indexOf("esds", 0, "latin1");
+  if (esds < 0) return true;
+  let at = esds + 8;
+  const enter = (tag) => {
+    if (moov[at] !== tag) return false;
+    at += 1;
+    for (let more = 0; more < 3 && moov[at] & 0x80; more += 1) at += 1;
+    at += 1;
+    return true;
+  };
+  // ES_ID and the flags, which the usual tools leave 0.
+  if (!enter(3) || moov[at + 2] !== 0) return true;
+  at += 3;
+  return !enter(4) || moov[at] === undefined || [0x40, 0x66, 0x67, 0x68].includes(moov[at]);
+}
+
 function readVideo(file, size) {
-  const refuse = (problem) => ({ seconds: null, problem: `${problem}. ${remux}` });
+  const refuse = (problem) => ({ seconds: null, problem: `${problem}. ${remux}`, music: { seconds: null, problem: `${problem}. ${remuxMusic}` } });
   const fd = fs.openSync(file, "r");
   try {
     const header = Buffer.alloc(16);
@@ -179,7 +210,7 @@ function readVideo(file, size) {
       const type = header.toString("latin1", 4, 8);
       let length = header.readUInt32BE(0);
       if (length === 1 && read === 16) length = Number(header.readBigUInt64BE(8));
-      if (length === 0 && type === "mdat") return refuse("The video doesn't say how long its data is, which the game can't read");
+      if (length === 0 && type === "mdat") return refuse("The file doesn't say how long its data is, which the game can't read");
       if (length === 0) length = size - at;
       if (length < 8 || (box === 0 && type !== "ftyp")) return refuse("This is no MP4 file");
       if (type === "mdat") {
@@ -194,9 +225,9 @@ function readVideo(file, size) {
       }
       at += length;
     }
-    if (!moov) return refuse("The video's index is at its end, where the game doesn't look for it");
+    if (!moov) return refuse("The file's index is at its end, where the game doesn't look for it");
     // The player reads on to the mdat; where the file ends before it, it gives up ("error 5", 14.60).
-    if (!mdat) return refuse("The file isn't complete: it has an index but no video data");
+    if (!mdat) return refuse("The file isn't complete: it has an index but no video data or sound");
     const children = new Map();
     for (let at = 8; at + 8 <= moov.length;) {
       const length = moov.readUInt32BE(at);
@@ -204,32 +235,44 @@ function readVideo(file, size) {
       if (length < 8) break;
       at += length;
     }
-    if (children.has("mvex")) return refuse("The video is a fragmented MP4, which the game can't play");
+    if (children.has("mvex")) return refuse("The file is a fragmented MP4, which the game can't play");
     const codecs = [];
     for (let at = moov.indexOf("stsd", 0, "latin1"); at >= 0 && at + 20 <= moov.length; at = moov.indexOf("stsd", at + 4, "latin1")) {
       codecs.push(moov.toString("latin1", at + 16, at + 20));
     }
-    if (!codecs.some((codec) => codec === "avc1" || codec === "avc3")) return refuse("The video isn't H.264");
-    if (codecs.some((codec) => ["hvc1", "hev1", "av01", "vp09", "ac-3", "ec-3", "Opus", ".mp3", "fLaC"].includes(codec))) return refuse("The sound isn't AAC, or there is a second video the game can't play");
+    const unknown = codecs.some((codec) => ["hvc1", "hev1", "av01", "vp09", "ac-3", "ec-3", "Opus", ".mp3", "fLaC"].includes(codec));
+    let problem = null;
+    if (!codecs.some((codec) => codec === "avc1" || codec === "avc3")) problem = "The video isn't H.264";
+    else if (unknown) problem = "The sound isn't AAC, or there is a second video the game can't play";
+    const musicProblem = !codecs.includes("mp4a") || !isAac(moov) || codecs.some((codec) => ["alac", "drms"].includes(codec)) ? "The sound isn't AAC"
+      : unknown ? "There is a picture or a second sound in the file that the game can't play" : null;
     // mvhd: version and flags, the created and modified times, the units a second, the length in them (64-bit times and
     // length in version 1).
     const mvhd = children.get("mvhd") ?? -1;
     const long = mvhd >= 0 && moov[mvhd + 8] === 1;
     const scale = mvhd >= 0 ? moov.readUInt32BE(mvhd + (long ? 28 : 20)) : 0;
     const units = mvhd >= 0 ? (long ? Number(moov.readBigUInt64BE(mvhd + 32)) : moov.readUInt32BE(mvhd + 24)) : 0;
-    return { seconds: scale > 0 && units > 0 ? units / scale : null, problem: null };
+    const seconds = scale > 0 && units > 0 ? units / scale : null;
+    return { ...(problem ? refuse(problem) : { seconds, problem }), music: musicProblem ? refuse(musicProblem).music : { seconds, problem: null } };
   } finally {
     fs.closeSync(fd);
   }
 }
 
 // The videos folder's files for the admin panel, made when missing so the host has somewhere to put them.
-export function partyRoyaleVideos(dataDir) {
+export const partyRoyaleVideos = (dataDir) => folderFiles(dataDir, isFileName, (name) => {
+  const { seconds, problem } = checkPartyRoyaleVideo(dataDir, name);
+  return { seconds, problem };
+});
+// The same folder's for the car radio.
+export const musicFiles = (dataDir) => folderFiles(dataDir, isMusicFileName, (name) => checkMusicFile(dataDir, name));
+
+function folderFiles(dataDir, isWanted, check) {
   const dir = videoDir(dataDir);
   if (!dir) return [];
   try {
     fs.mkdirSync(dir, { recursive: true });
-    return fs.readdirSync(dir).filter(isFileName).sort().slice(0, 200).map((name) => ({ name, ...checkPartyRoyaleVideo(dataDir, name) }));
+    return fs.readdirSync(dir).filter(isWanted).sort().slice(0, 200).map((name) => ({ name, ...check(name) }));
   } catch {
     return [];
   }

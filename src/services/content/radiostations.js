@@ -1,3 +1,5 @@
+import { checkMusicFile, isMusicFileName, partyRoyaleLoop, partyRoyaleVideoValue, videoAddress } from "./partyroyale.js";
+
 // 13.40's (CL-14113327) car radio, Party Royale's station (SrirachaRanch's StationID_000_PartyStage). The id is in the
 // build's paks, and what Epic's CDN serves under it today is a later encoding: MPEG-DASH only, its samples encrypted.
 // 13.40's Electra player reads HLS only (its exe has the EXT-X-* tags, and no .mpd, SegmentTemplate or ContentProtection),
@@ -45,6 +47,39 @@ export function radioStationsFor(changelist) {
     lastModified: "2020-12-10T18:36:33.286Z",
     _locale: "en-US"
   };
+}
+
+// The host's own music on a station (Core-Backend #606, the setting radioMusic): { <station's id>: a file of Party Royale's videos
+// folder or an address, as the screens take them (partyroyale.js) }. A station that isn't there has Epic's own.
+export const radioStations = pageStations.map(({ resourceID, title }) => ({ id: resourceID, name: title }));
+const musicValue = (value) => {
+  const text = typeof value === "string" ? value.trim() : "";
+  return isMusicFileName(text) ? text : partyRoyaleVideoValue(text);
+};
+
+// The setting with value's stations changed, "" being Epic's own again; undefined when something in value isn't valid.
+export function radioMusicValue(value, current = {}) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const wanted = Object.entries(value);
+  if (!wanted.every(([id, music]) => radioStations.some((station) => station.id === id) && (music === "" || musicValue(music)))) return undefined;
+  const changed = { ...current, ...Object.fromEntries(wanted.map(([id, music]) => [id, musicValue(music)])) };
+  return Object.fromEntries(Object.entries(changed).filter(([, music]) => music));
+}
+
+// Saved settings: a station whose saved music isn't valid has Epic's own.
+export const loadRadioMusic = (saved) => Object.assign({}, ...Object.entries(saved ?? {}).map(([id, music]) => radioMusicValue({ [id]: music }) ?? {}));
+
+// { blurl } for a station with the host's music on a build with the radio, or null. A file's length is known, so every car hears the same
+// moment of it, as of Epic's (stationBlurl below); an address's isn't, so it starts from its beginning in each car.
+// ucp "a" is licensed audio, as Epic's music stations have it: a player who switched that off (a streamer) hears Party Royale's station
+// instead (13.40 0x12B8920). That one is the fallback itself, so its music has none.
+// 🟡 Read, not yet heard in a game: Epic's own stations are HLS, and an .mp4 is so far only seen playing on the screens.
+export function radioMusicShow(vuid, changelists, settings = {}, dataDir = null, host = "") {
+  const music = settings.radioMusic?.[vuid];
+  if (!music || !changelists.some((changelist) => programmes[0].builds.includes(changelist))) return null;
+  const seconds = isMusicFileName(music) ? partyRoyaleLoop(dataDir, music)?.seconds ?? checkMusicFile(dataDir, music).seconds : null;
+  return { blurl: { ...(vuid === partyRoyaleStation ? {} : { ucp: "a" }), audioonly: true, partysync: Boolean(seconds), ...(seconds ? { duration: seconds } : {}),
+    playlists: [{ type: "master", language: "en", url: videoAddress(music, host) }] } };
 }
 
 export const isRadioStation = (vuid) => [...programmes, ...olderStreams].some(({ station }) => station === vuid);
