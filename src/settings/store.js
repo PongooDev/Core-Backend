@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { readJson, writeJson } from "../json-file.js";
 import { defaultHostingIps, hostingIp, hostingIps } from "../network.js";
+import { battlePassRewardsValue } from "../battlepass/rewards.js";
 import { defaultBattlePass, sanitizeBattlePass } from "../battlepass/season1.js";
 import { defaultContentUpdates, sanitizeContentUpdates } from "../events/contentupdates.js";
 import { defaultMeteorStrikePhase, sanitizeMeteorStrike } from "../events/meteorstrike.js";
@@ -438,6 +439,8 @@ const defaults = {
   // Season 3's Twitch Prime pack (Core-Backend #229, profiles/athena.js twitchPrimeCosmetics): the Sub Commander outfit and
   // the Slipstream glider, given to a player whose athena profile loads on a 3.x build. Off by default.
   twitchPrimePack: false,
+  // The host's own Battle Pass rewards by season (Core-Backend #586, battlepass/rewards.js). None by default.
+  battlePassRewards: {},
   // Extra packs (Core-Backend #563, store/currency.js): a season's packs and bundles offered on later builds, { offerId: true }
   // for each one the admin panel switched on. None by default.
   extraPacks: {},
@@ -1221,6 +1224,7 @@ export function createSettingsStore(dataDir) {
       settings.communityVote = communityVoteModeValue(loaded.communityVote) ?? defaultCommunityVoteMode;
       settings.communityVoteOutfits = loadCommunityVoteOutfits(loaded.communityVoteOutfits);
       settings.twitchPrimePack = loaded.twitchPrimePack === true;
+      settings.battlePassRewards = battlePassRewardsValue(loaded.battlePassRewards);
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
       settings.superchargedXp = superchargedXpValue(loaded.superchargedXp);
@@ -1350,6 +1354,7 @@ export function createSettingsStore(dataDir) {
         itemShop: settings.itemShop ? JSON.parse(JSON.stringify(settings.itemShop)) : { mode: "fnbr", rotationHour: 0, weeklyDurationDays: 7 },
         events: JSON.parse(JSON.stringify(settings.events ?? defaults.events)),
         battlepass: JSON.parse(JSON.stringify(settings.battlepass ?? defaults.battlepass)),
+        battlePassRewards: structuredClone(settings.battlePassRewards ?? {}),
         challengeUnlock: JSON.parse(JSON.stringify(settings.challengeUnlock ?? {})),
         eventChallengeUnlock: JSON.parse(JSON.stringify(settings.eventChallengeUnlock ?? {}))
       };
@@ -1450,6 +1455,7 @@ export function createSettingsStore(dataDir) {
       if (voteOutfits || voteSwitchedOn) settings.communityVoteOutfits = changeCommunityVoteOutfits(settings.communityVoteOutfits, voteOutfits && structuredClone(voteOutfits), voteSwitchedOn);
       if (communityVoteModeValue(partial.communityVote)) settings.communityVote = partial.communityVote;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
+      if (partial.battlePassRewards !== undefined) settings.battlePassRewards = battlePassRewardsValue(partial.battlePassRewards, settings.battlePassRewards);
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;
       if (partial.superchargedXp !== undefined) settings.superchargedXp = superchargedXpValue(partial.superchargedXp, settings.superchargedXp);

@@ -10,7 +10,7 @@ import { DamagedJsonError } from "../json-file.js";
 import { getNode } from "../gamedata/homebase.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest, questName } from "../gamedata/quests.js";
-import { athenaCosmetics, getAthenaQuest } from "../gamedata/athena.js";
+import { athenaCosmetics, athenaSeason, getAthenaQuest } from "../gamedata/athena.js";
 import { dataBuilds, readGameData } from "../gamedata/read.js";
 import { log, recentLogs } from "../log.js";
 import { sessionSummary } from "../matchmaking/sessions.js";
@@ -23,7 +23,7 @@ import { maxServerModeRules, serverModeLabel, serverModeOptions, serverModeRuleP
 import { invalidPingServers, maxPingServers } from "../matchmaking/qos.js";
 import { regionLabels, regionList, serverRegionCodes } from "../matchmaking/regions.js";
 import { alertsRemaining, clearedAlertRecord, emptyAlertRecord, withQuotaSlots } from "../profiles/alerts.js";
-import { fullLockerState, grantCosmetic, grantFullLocker, grantLockerStyles, grantShopCosmetics, lockerCosmeticId, lockerCosmetics, maxSeasonLevel, ownsCosmetic, removeFullLocker,
+import { fullLockerState, grantCosmetic, grantFullLocker, grantLockerStyles, grantShopCosmetics, isStockCosmetic, lockerCosmeticId, lockerCosmetics, maxSeasonLevel, ownsCosmetic, removeFullLocker,
   removeLockerCosmetic, removeLockerStyles, setSeasonLevel, settleOriginalOwnerMark } from "../profiles/athena.js";
 import { levelRest, restBalance, restValue } from "../profiles/boosts.js";
 import { hasOriginalOwnerStyles, originalOwnerStyles, originalOwnerTokens } from "../profiles/challenges.js";
@@ -87,6 +87,7 @@ import { calendarCacheMinutes } from "../services/fortnite/calendar.js";
 import { defaultBattlePass, enrichedMilestones } from "../battlepass/season1.js";
 import { bundleTiers, seasonPassConfig, seasonTiers, tierPrice } from "../battlepass/season2.js";
 import { battlePassSeasons, resetBattlePass } from "../battlepass/reset.js";
+import { addedReward, isReplaceable, rewardTracks, tierKey, withChanges } from "../battlepass/rewards.js";
 import { addSeasonBoost, buildOfSeason, givenVariantTokens, inProfileSeason, profileSeason, seasonBoostStat, seasonBoostTemplateIds } from "../profiles/seasons.js";
 import { brokenChallenges, challengeModes, challengesAllUnlocked, challengeWeekCount, completeBrokenChallenges, eventChallengeModes, eventDaySchedules, eventPlan,
   previewPlan, timeOnly, weekPlan } from "../profiles/challenges.js";
@@ -2539,7 +2540,7 @@ export function adminRoutes(context) {
         availableSeasons,
         seasonEnd: seasonEnds(passSeason),
         config: { ...seasonPassConfig(passSeason), tierPrice, bundleTiers, xpMultiplier: bpConfig.xpMultiplier ?? 1 },
-        tiers: seasonTiers(),
+        ...passTiers(passSeason, s),
         // The season's weekly challenges (Core-Backend #207, #219, profiles/challenges.js): how they unlock and each week's
         // date, for a season with weekly bundles (Season 3; Season 2's were dailies and the pass).
         ...(challengeWeekCount() ? { challengesAllUnlocked: challengesAllUnlocked(s), challenges: onSeasonPage(() => weekPlan(now, s)) } : {}),
@@ -2557,6 +2558,63 @@ export function adminRoutes(context) {
       seasonEnd: seasonEnds(1),
       config: bpConfig,
       milestones: enrichedMilestones(bpConfig)
+    });
+  });
+
+  // A season's tiers with the host's own rewards (Core-Backend #586, battlepass/rewards.js) and how many those are (call inside inBuild).
+  const passTiers = (season, value) => {
+    const changes = value.battlePassRewards?.[season];
+    return { tiers: seasonTiers(changes), changedRewards: Object.values(changes ?? {}).reduce((sum, rewards) => sum + Object.keys(rewards).length, 0) };
+  };
+  // The cosmetics a season's tiers can give: its newest build's, but for what every locker holds.
+  const passCosmetics = () => lockerCosmetics().filter((templateId) => !isStockCosmetic(templateId));
+  const passSeasonOf = (value) => (battlePassSeasons().includes(Number(value)) ? Number(value) : null);
+
+  router.get("/admin/api/battlepass/cosmetics", (req, res) => {
+    const season = passSeasonOf(req.query.season);
+    if (!season) return sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", `season must be one of ${battlePassSeasons().join(", ")}`);
+    res.json({ season, showItemImages: showItemImages(settings), cosmetics: inBuild(buildOfSeason(season), () => describeCosmetics(passCosmetics())) });
+  });
+
+  // The host's own reward for a tier: {season, track: "free" | "paid", tier, reward: Epic's reward (its template id) or "+" for one
+  // more, templateId: the cosmetic, or null for Epic's again}, or {season, original: true} for Epic's whole Battle Pass.
+  router.post("/admin/api/battlepass/rewards", (req, res) => {
+    const { season: asked, original, track, tier, reward, templateId } = req.body ?? {};
+    const invalid = (message) => sendError(res, 400, "errors.com.epicgames.common.invalid_parameter", message);
+    const season = passSeasonOf(asked);
+    if (!season) return invalid(`season must be one of ${battlePassSeasons().join(", ")}`);
+    return inBuild(buildOfSeason(season), () => {
+      const saved = (changes) => {
+        const updated = settings.update({ battlePassRewards: { [season]: changes } });
+        res.json({ success: true, ...passTiers(season, updated) });
+      };
+      if (original === true) return saved({});
+      const pass = athenaSeason();
+      if (!rewardTracks.includes(track)) return invalid(`track must be ${rewardTracks.join(" or ")}`);
+      if (!Number.isInteger(tier) || tier < 1 || tier > pass.numBookLevels) return invalid(`tier must be 1 to ${pass.numBookLevels}`);
+      const schedules = { free: pass.bookFreeRewards, paid: pass.bookPaidRewards };
+      const epic = String(reward ?? "").toLowerCase();
+      if (epic !== addedReward && !(isReplaceable(epic)
+        && schedules[track].some((entry) => entry.level === tier && entry.rewards.some((given) => given.templateId.toLowerCase() === epic)))) {
+        return invalid(`${seasonName(season)}'s tier ${tier} has no reward ${reward} that can be changed`);
+      }
+      const changes = structuredClone(settings.get().battlePassRewards?.[season] ?? {});
+      const key = tierKey(track, tier);
+      if (changes[key]) delete changes[key][epic];
+      if (templateId === null) {
+        const elsewhere = Object.entries(changes).find(([, rewards]) => Object.values(rewards).some((id) => id.toLowerCase() === epic));
+        if (elsewhere) return invalid(`Tier ${elsewhere[0].split(":")[1]} gives that reward now: change that tier first`);
+      }
+      if (templateId !== null) {
+        const cosmetic = lockerCosmeticId(String(templateId ?? ""));
+        if (!cosmetic || isStockCosmetic(cosmetic)) return invalid(`${seasonName(season)}'s newest version has no cosmetic ${templateId} a tier can give`);
+        // Held once, a cosmetic two tiers give would leave the second tier empty.
+        const other = rewardTracks.flatMap((of) => withChanges(schedules[of], of, changes)
+          .map((entry) => ({ ...entry, of }))).find((entry) => entry.rewards.some((given) => given.templateId.toLowerCase() === cosmetic.toLowerCase()));
+        if (other) return invalid(`Tier ${other.level} already gives ${describeCosmetics([cosmetic])[0].name}`);
+        changes[key] = { ...changes[key], [epic]: cosmetic };
+      }
+      return saved(changes);
     });
   });
 

@@ -6,12 +6,14 @@ import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedu
 import { bannerTemplateId } from "../gamedata/banners.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds } from "../gamedata/read.js";
+import { isForeignTemplate } from "../gamedata/templates.js";
 import { log } from "../log.js";
 import { findItem } from "./items.js";
 import { battlePassGiftBox, giveGiftBox } from "./giftboxes.js";
 import { grant } from "./progress.js";
 import { grantVariantToken } from "./variants.js";
 import { passFulfillmentId, seasonFreeToken } from "../battlepass/season2.js";
+import { changesBetween, withChanges } from "../battlepass/rewards.js";
 
 // Battle Royale's seasons (Core-Backend #145). 1.8 to 1.10 are Season 1; 1.11 (CL-3807424) is Season 2, which starts every
 // player again at level 1 with a Battle Pass, as Epic's did when Season 1 ended on 13 December 2017. 2.1 (CL-3825894, 10
@@ -539,7 +541,7 @@ export function takeUpSeason(session) {
 
 // What the season's rewards have given so far (profile.coreSeasonRewards, Core's): {<season>: {seasonLevel, free, paid}},
 // the highest season level whose Battle Stars and the highest tiers whose free and Battle Pass rewards were given, so
-// each is given once.
+// each is given once. changed: the host's own rewards those tiers gave (battlepass/rewards.js), when they gave any.
 function givenSoFar(profile) {
   const season = String(seasonNumber());
   profile.coreSeasonRewards ??= {};
@@ -557,8 +559,9 @@ export function givenVariantTokens(profile) {
   if (!season || profileSeason(profile) !== season.seasonNumber) return [];
   const given = profile.coreSeasonRewards?.[String(season.seasonNumber)];
   if (!given) return [];
-  return [...rewardsUpTo(season.seasonRewards, 1, given.seasonLevel ?? 1), ...rewardsUpTo(season.bookFreeRewards, 0, given.free ?? 0),
-    ...rewardsUpTo(season.bookPaidRewards, 0, given.paid ?? 0)]
+  return [...rewardsUpTo(season.seasonRewards, 1, given.seasonLevel ?? 1),
+    ...rewardsUpTo(withChanges(season.bookFreeRewards, "free", given.changed), 0, given.free ?? 0),
+    ...rewardsUpTo(withChanges(season.bookPaidRewards, "paid", given.changed), 0, given.paid ?? 0)]
     .map(({ templateId }) => templateId).filter((templateId) => typeOfTemplate(templateId) === "cosmeticvarianttoken");
 }
 
@@ -604,8 +607,14 @@ export function grantAccessToken(session, templateId) {
 // A season reward: Battle Stars to the Battle Pass, season XP to the level, the boosts to their stats, banners to profile0
 // (where the banner editor finds them), V-Bucks to profile0, the Battle Pass challenges' trigger quest to athena and
 // cosmetics to the locker. Returns what went to the locker or profile0, as loot.
-function giveReward(session, { templateId, quantity }, athena) {
+function giveReward(session, { templateId, quantity, epic }, athena) {
   const id = templateId.toLowerCase();
+  // The host's own reward (battlepass/rewards.js), a cosmetic of the season's newest build. An earlier build of the season may not
+  // have it: the locker holds it all the same, and that build's client isn't told.
+  if (epic) {
+    const item = athena.grantCosmetic(session, templateId, { force: true });
+    return item && !isForeignTemplate(item.templateId) ? [item] : [];
+  }
   const tracker = session.profile("athena");
   if (isBattleStars(id)) return addBookXp(session, quantity, athena), [];
   if (id === "accountresource:athenaseasonalxp") return athena.addSeasonXp(session, quantity), [];
@@ -670,6 +679,12 @@ export function settleSeasonRewards(session, athena, { giftBox = true } = {}) {
   if (!season || profileSeason(session.profile("athena").profile) !== season.seasonNumber) return [];
   const { profile } = session.profile("athena");
   const given = givenSoFar(profile);
+  const changes = session.settings?.battlePassRewards?.()?.[String(season.seasonNumber)];
+  const tierRewards = (schedule, track, tier) => {
+    const changed = changesBetween(changes, track, given[track], tier);
+    if (Object.keys(changed).length) given.changed = { ...given.changed, ...changed };
+    return rewardsUpTo(withChanges(schedule, track, changed), given[track], tier);
+  };
   const outer = settling === null;
   if (outer) settling = [];
   const loot = settling;
@@ -685,11 +700,11 @@ export function settleSeasonRewards(session, athena, { giftBox = true } = {}) {
         given.seasonLevel = level;
       }
       if (tier > given.free) {
-        rewards.push(...rewardsUpTo(season.bookFreeRewards, given.free, tier));
+        rewards.push(...tierRewards(season.bookFreeRewards, "free", tier));
         given.free = tier;
       }
       if (attributes.book_purchased === true && tier > given.paid) {
-        rewards.push(...rewardsUpTo(season.bookPaidRewards, given.paid, tier));
+        rewards.push(...tierRewards(season.bookPaidRewards, "paid", tier));
         given.paid = tier;
       }
       if (!rewards.length) break;

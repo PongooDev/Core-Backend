@@ -193,6 +193,8 @@ export function createContext(config) {
     wonSeasons: (accountId) => stats.wonSeasons(accountId, (playlistId) => isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)),
     // The admin panel's Twitch Prime pack for Season 3 players (Core-Backend #229, profiles/athena.js).
     twitchPrimePack: () => settings.get().twitchPrimePack === true,
+    // The host's own Battle Pass rewards (Core-Backend #586, battlepass/rewards.js).
+    battlePassRewards: () => settings.get().battlePassRewards,
     // Support-A-Creator's Twitch Prime packs (Core-Backend #349, profiles/athena.js): whether the account is given them, an
     // enabled creator while the panel's switch is on.
     creatorTwitchPrimePacks: (accountId) => settings.get().creatorTwitchPrimePacks !== false && isEnabledCreator(accountId, settings.get()),

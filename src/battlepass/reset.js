@@ -13,6 +13,7 @@ import { forgetEarned, shopBuildOf } from "../profiles/origins.js";
 import { grant } from "../profiles/progress.js";
 import { accountLevelOf, buildOfSeason, profileSeason, settleSeasonRewards } from "../profiles/seasons.js";
 import { takeBackVariantToken } from "../profiles/variants.js";
+import { withChanges } from "./rewards.js";
 
 // The admin panel's Battle Pass reset (Core-Backend #201): a season's pass back to before the player bought it. The pass
 // isn't bought (book_purchased), its tiers and Battle Stars start over (book_level 1, book_xp 0) and its boosts go
@@ -92,7 +93,9 @@ export function resetBattlePass(session, season) {
     const tier = record.book_level ?? 1;
     const purchased = record.book_purchased === true;
     const given = profile.coreSeasonRewards?.[String(season)];
-    const rewards = [...rewardsUpTo(pass.bookFreeRewards, given?.free ?? tier), ...rewardsUpTo(pass.bookPaidRewards, given?.paid ?? (purchased ? tier : 0))];
+    // With the host's own rewards those tiers gave this account (battlepass/rewards.js).
+    const rewards = [...rewardsUpTo(withChanges(pass.bookFreeRewards, "free", given?.changed), given?.free ?? tier),
+      ...rewardsUpTo(withChanges(pass.bookPaidRewards, "paid", given?.changed), given?.paid ?? (purchased ? tier : 0))];
     const result = { season, wasPurchased: purchased, tier, cosmetics: [], keptCosmetics: [], styles: [], banners: [], vbucksTaken: 0,
       seasonXpTaken: 0, challenges: 0, refunded: 0 };
 

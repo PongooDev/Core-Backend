@@ -2697,7 +2697,7 @@
       questSearch: "", questState: "", questType: "", mainQuests: null, mainQuestArc: "",
       inventoryCategory: "", inventorySearch: "", inventoryPage: 0, inventoryGrouped: null, catalog: { search: "", category: "", items: [], categories: [], picked: null, multi: false, sel: [] },
       logs: [], logAfter: 0, logTab: "backend", serverLogs: { id: 0, after: 0, lines: [] }, logPaused: false, logFilter: "", logCategory: "", timers: [],
-      eventsSeason: null, battlePassSeason: null, shopSeason: null,
+      eventsSeason: null, battlePassSeason: null, battlePassEdit: false, shopSeason: null,
       activeSeason: (function() { try { return localStorage.getItem("core_admin_active_season") || "1"; } catch { return "1"; } })(),
       codeCreator: { code: "", note: "", maxUses: 1, expiresAt: "", vbucks: 0, foundersEdition: 0, campaignAccess: false, items: [], showForm: false }
     };
@@ -3899,6 +3899,7 @@
       { ...page("#/seasons", "Season › Overview"), title: "Season workspace", keys: "season seasons overview" },
       { ...page("#/shop", "Season › Shop"), title: "Item shop", keys: "shop store items rotation vbucks gifting creator" },
       { ...page("#/battlepass", "Season › Battle Pass"), title: "Battle pass", keys: "battle pass tiers rewards levels" },
+      { ...page("#/battlepass", "Season › Battle Pass"), title: "Battle pass: change the rewards", text: "Tier Rewards", keys: "battle pass own custom contents rewards tiers skins edit replace" },
       { ...page("#/events", "Season › Events"), title: "Events and live events", keys: "events event live rocket cube calendar season start timeline flags" },
       { ...page("#/challenges", "Season › Challenges"), title: "Challenges", keys: "challenges quests weekly missions" },
       { ...newsTab("motd", "Lobby News & MOTD"), title: "Lobby news", keys: "news motd message lobby" },
@@ -9558,7 +9559,7 @@ Each starts active; quests the account already has are left as they are.`, {
             epic: "One of Epic's own votes is on or about to open. The votes on your outfits go on after it."
           }[shop.communityVoteOwn] ?? "Your outfits are used once Community Choice is set to \"Always\"." }) : null,
           ...voteOutfits.map(voteOutfitRow),
-          voteOutfits.length < 3 ? el("div", { class: "actions", style: "margin-top:10px;" }, btn("+ Add Outfit", () => openCosmeticPicker((c, price) => {
+          voteOutfits.length < 3 ? el("div", { class: "actions", style: "margin-top:10px;" }, btn("+ Add Outfit", () => openCosmeticPicker(shop, (c, price) => {
             if (voteOutfits.some(([id]) => id.toLowerCase() === c.templateId.toLowerCase())) return toast(`${c.name} is picked already`, true);
             saveVoteOutfits([...voteOutfits, [c.templateId, price]]);
           }, null, "Outfit"), "ghost small")) : null));
@@ -9587,208 +9588,6 @@ Each starts active; quests the account already has are left as they are.`, {
           onclick: () => switchMode(key)
         }, el("span", { text: label })))
       );
-
-      // Modal cosmetic picker with colored cards
-      // multi: {name, items, price} of a bundle being made or changed (CoreV2 #913); the cards then toggle, and onSelect gets the bundle.
-      // only: the one type to pick from.
-      function openCosmeticPicker(onSelect, multi = null, only = "") {
-        const picked = multi ? [...multi.items] : [];
-        const cosmeticOf = (templateId) => (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
-        let filterCategory = only;
-        let searchQuery = "";
-        // "" for both, "sold" for what Epic's shop sold, "never" for the rest (store/itemshop.js neverSold).
-        let filterSold = "";
-        // Later seasons have over a thousand cosmetics: the cards are made a page at a time.
-        const pageSize = 120;
-        let shown = pageSize;
-
-        const existing = document.getElementById("cosmetic-picker-modal");
-        if (existing) existing.remove();
-
-        const searchInput = el("input", {
-          class: "field",
-          placeholder: "Search cosmetics by name or ID…",
-          style: "width:100%;"
-        });
-
-        const listContainer = el("div", {
-          class: "grid",
-          style: "grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; grid-auto-rows:max-content; align-content:start; max-height:60vh; min-height:min(360px, 32vh); overflow-y:auto; margin-top:14px; padding-right:4px;"
-        });
-
-        const renderList = () => {
-          const query = searchQuery.trim().toLowerCase();
-          const items = (shop.availableCosmetics || []).filter((c) => {
-            if (filterCategory && c.type !== filterCategory) return false;
-            if (filterSold && Boolean(c.neverSold) !== (filterSold === "never")) return false;
-            if (query && !c.name.toLowerCase().includes(query) && !c.templateId.toLowerCase().includes(query)) return false;
-            return true;
-          });
-
-          listContainer.replaceChildren(
-            ...items.slice(0, shown).map((c) => {
-              const code = c.rarityCode || toRarityCode(c.rarity, c.rarityCode);
-              return el("button", {
-                type: "button",
-                class: `card ${code}`,
-                "aria-pressed": multi ? String(picked.includes(c.templateId)) : null,
-                style: `cursor:pointer; padding:16px 18px; min-height:115px; display:flex; flex-direction:column; justify-content:space-between; text-align:left; background:var(--surface-2);${picked.includes(c.templateId) ? " outline:2px solid var(--amber); outline-offset:-2px;" : ""}`,
-                onclick: () => {
-                  if (multi) {
-                    togglePicked(c.templateId);
-                    return;
-                  }
-                  close();
-                  onSelect(c, c.defaultPrice);
-                }
-              },
-                el("div", { style: "display:flex; gap:12px; align-items:center;" },
-                  itemIcon(c.templateId, shop.showItemImages, 48),
-                  el("div", { style: "min-width:0; flex:1;" },
-                    el("div", { class: "k", text: c.type || "Cosmetic" }),
-                    el("div", { class: "t", style: "font-weight:700; font-size:15px; line-height:1.3; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: c.name }),
-                    el("div", { style: "display:flex; align-items:center; gap:6px; margin-top:4px;" },
-                      c.neverSold ? el("span", { class: "chip", style: "flex:none; font-size:10px; padding:1px 6px;", text: "Never sold" }) : null,
-                      el("div", { class: "s mono muted", style: "font-size:11px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: c.templateId }))
-                  )
-                ),
-                el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-top:12px; border-top:1px solid var(--line); padding-top:8px;" },
-                  chip(c.rarity, code),
-                  el("span", { class: "mono", style: "color:var(--amber); font-weight:700; font-size:13px;", text: `${fmt(c.defaultPrice)} V-Bucks` })
-                )
-              );
-            })
-          );
-          if (!items.length) {
-            listContainer.replaceChildren(el("div", { class: "empty", text: "No cosmetics match." }));
-          }
-          if (items.length > shown) {
-            listContainer.append(el("div", { class: "actions", style: "grid-column:1 / -1; justify-content:center;" },
-              btn(`Show more (${fmt(items.length - shown)} left)`, () => {
-                const top = listContainer.scrollTop;
-                shown += pageSize;
-                renderList();
-                listContainer.scrollTop = top;
-              }, "ghost small")));
-          }
-        };
-
-        searchInput.addEventListener("input", (e) => {
-          searchQuery = e.target.value;
-          shown = pageSize;
-          renderList();
-          listContainer.scrollTop = 0;
-        });
-
-        const categories = ["", ...Array.from(new Set((shop.availableCosmetics || []).map((c) => c.type).filter(Boolean)))];
-        const filterChips = el("div", { class: "actions", style: "gap:6px; margin-top:10px; flex-wrap:wrap;" },
-          categories.map((cat) => el("button", {
-            type: "button",
-            class: `chip ${filterCategory === cat ? "good" : ""}`,
-            style: "cursor:pointer; border:none; outline:none; box-shadow:none;",
-            onclick: () => {
-              filterCategory = cat;
-              shown = pageSize;
-              renderList();
-              listContainer.scrollTop = 0;
-              for (const b of filterChips.children) {
-                b.className = `chip ${b.dataset.cat === filterCategory ? "good" : ""}`;
-              }
-            },
-            "data-cat": cat,
-            text: cat || "All"
-          }))
-        );
-
-        const soldSelect = el("select", { class: "field", style: "flex:none; width:auto;", "aria-label": "Sold by Epic's shop" },
-          [["", "Sold and never sold"], ["sold", "Sold by Epic's shop"], ["never", "Never sold"]].map(([value, text]) => el("option", { value, text })));
-        soldSelect.addEventListener("change", () => {
-          filterSold = soldSelect.value;
-          shown = pageSize;
-          renderList();
-          listContainer.scrollTop = 0;
-        });
-
-        // The bundle's own part: its name, what is in it (the first item gives the tile its picture) and its price, suggested at a
-        // quarter off the items' prices, as Epic's Major Lazer Bundle was, until the host sets one.
-        const limits = shop.bundleLimits || { name: 50, minItems: 2, maxItems: 12, maxPrice: 100000 };
-        const bundleName = el("input", { class: "field", placeholder: "Bundle name", maxlength: String(limits.name), value: multi?.name ?? "", "aria-label": "Bundle name", style: "flex:1 1 220px;" });
-        const bundlePrice = el("input", { class: "field num", type: "number", min: "1", max: String(limits.maxPrice), value: multi?.price ? String(multi.price) : "", "aria-label": "Bundle price in V-Bucks", style: "width:120px;" });
-        let priceSet = Boolean(multi?.price);
-        bundlePrice.addEventListener("input", () => { priceSet = bundlePrice.value !== ""; });
-        const bundleWorth = el("span", { class: "muted", style: "font-size:12px;" });
-        const bundleChips = el("div", { class: "actions", style: "gap:6px; flex-wrap:wrap; margin-top:8px;" });
-        const renderPicked = () => {
-          const worth = picked.reduce((sum, id) => sum + (cosmeticOf(id)?.defaultPrice ?? 0), 0);
-          const suggested = Math.max(100, Math.round(worth * 0.75 / 100) * 100);
-          if (!priceSet) bundlePrice.value = picked.length ? String(suggested) : "";
-          bundleWorth.textContent = picked.length ? `${fmt(worth)} V-Bucks apart, ${fmt(suggested)} suggested` : "";
-          bundleChips.replaceChildren(...(picked.length
-            ? picked.map((id, i) => el("button", { type: "button", class: "chip", style: "cursor:pointer; border:none;", title: i ? "Remove from the bundle" : "Remove from the bundle. The first item gives the tile its picture",
-                onclick: () => togglePicked(id), text: `${cosmeticOf(id)?.name ?? id.split(":")[1]} ✕` }))
-            : [el("span", { class: "muted", style: "font-size:12px;", text: `Pick ${limits.minItems} to ${limits.maxItems} cosmetics below. The first one gives the tile its picture.` })]));
-        };
-        const togglePicked = (templateId) => {
-          const at = picked.indexOf(templateId);
-          if (at >= 0) picked.splice(at, 1);
-          else if (picked.length >= limits.maxItems) return toast(`A bundle holds up to ${limits.maxItems} items`, true);
-          else picked.push(templateId);
-          renderPicked();
-          const top = listContainer.scrollTop;
-          renderList();
-          listContainer.scrollTop = top;
-        };
-        const saveBundle = btn(multi?.items.length ? "Keep bundle" : "Add bundle", () => {
-          const name = bundleName.value.trim();
-          const price = Number(bundlePrice.value);
-          if (!name) return toast("Give the bundle a name", true);
-          if (picked.length < limits.minItems) return toast(`A bundle needs ${limits.minItems} items or more`, true);
-          if (!Number.isInteger(price) || price < 1 || price > limits.maxPrice) return toast(`The price is a whole number from 1 to ${fmt(limits.maxPrice)}`, true);
-          close();
-          onSelect({ name, items: picked, price });
-        }, "primary");
-        const bundleBar = multi ? el("div", { style: "margin-bottom:10px;" },
-          el("div", { class: "actions", style: "gap:10px; align-items:center; flex-wrap:wrap;" }, bundleName, bundlePrice, el("span", { class: "muted", style: "font-size:12px;", text: "V-Bucks" }), saveBundle),
-          bundleChips, bundleWorth) : null;
-        if (multi) renderPicked();
-
-        const onKeyDown = (e) => {
-          if (e.key === "Escape") {
-            e.preventDefault();
-            close();
-          }
-        };
-        const close = () => {
-          window.removeEventListener("keydown", onKeyDown);
-          backdrop.classList.remove("show");
-          setTimeout(() => backdrop.remove(), 150);
-        };
-
-        const dialog = el("div", { class: "modal-dialog", style: "max-width:960px; width:92vw; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column;", onclick: (e) => e.stopPropagation() },
-          el("div", { class: "panel-head", style: "margin-bottom:8px;" },
-            el("h2", { text: multi ? "Make a Bundle" : "Choose a Cosmetic" }),
-            el("button", { type: "button", class: "btn ghost", style: "min-height:28px; padding:0 8px; border:none;", text: "✕", onclick: close })),
-          bundleBar,
-          el("p", { class: "note", text: "Select a cosmetic item to add to the shop. Never sold: Epic's item shop didn't sell it (Battle Pass rewards, umbrellas, event and founder items, and types it never had)." }),
-          el("div", { style: "display:flex; gap:10px;" }, searchInput, soldSelect),
-          only ? null : filterChips,
-          listContainer
-        );
-
-        const backdrop = el("div", {
-          id: "cosmetic-picker-modal",
-          class: "modal-backdrop",
-          onclick: (e) => { if (e.target === backdrop) close(); }
-        }, dialog);
-
-        document.body.append(backdrop);
-        window.addEventListener("keydown", onKeyDown);
-        requestAnimationFrame(() => {
-          backdrop.classList.add("show");
-          (multi ? bundleName : searchInput).focus();
-          renderList();
-        });
-      }
 
       // Epic's V-Bucks bundles the season's builds have (store/itemshop.js epicBundles).
       function openBundlePicker(listed, onSelect) {
@@ -9933,7 +9732,7 @@ Each starts active; quests the account already has are left as they are.`, {
                   ? `Not sold in ${seasonTitle(currentShopSeason)}: its builds lack ${missing.map((id) => id.split(":")[1]).join(", ")}`
                   : `Not sold in ${seasonTitle(currentShopSeason)}: its builds don't have this bundle` }) : null)),
             el("div", { class: "actions", style: "flex:none;" },
-              own ? btn("Edit", () => openCosmeticPicker(({ name, items, price }) => {
+              own ? btn("Edit", () => openCosmeticPicker(shop, ({ name, items, price }) => {
                 entry[0] = items[0];
                 entry[1] = price;
                 entry[2] = { ...entry[2], own: { ...own, name, items } };
@@ -9953,20 +9752,20 @@ Each starts active; quests the account already has are left as they are.`, {
         };
 
         const addFeaturedBtn = btn("+ Add Featured Item", () => {
-          openCosmeticPicker((c, price) => {
+          openCosmeticPicker(shop, (c, price) => {
             custom.featured.push([c.templateId, price ?? c.defaultPrice]);
             showShop();
           });
         }, "ghost small");
 
         const addDailyBtn = btn("+ Add Daily Item", () => {
-          openCosmeticPicker((c, price) => {
+          openCosmeticPicker(shop, (c, price) => {
             custom.daily.push([c.templateId, price ?? c.defaultPrice]);
             showShop();
           });
         }, "ghost small");
 
-        const addBundleBtn = (list) => btn("+ Make a Bundle", () => openCosmeticPicker(({ name, items, price }) => {
+        const addBundleBtn = (list) => btn("+ Make a Bundle", () => openCosmeticPicker(shop, ({ name, items, price }) => {
           list.push([items[0], price, { own: { name, items } }]);
           showShop();
         }, { name: "", items: [], price: 0 }), "ghost small");
@@ -10087,6 +9886,209 @@ Each starts active; quests the account already has are left as they are.`, {
         configSection,
         previewSection
       );
+    }
+
+    // Modal cosmetic picker with colored cards
+    // multi: {name, items, price} of a bundle being made or changed (CoreV2 #913); the cards then toggle, and onSelect gets the bundle.
+    // only: the one type to pick from.
+    // shop: the shop page's data; another page's gives {availableCosmetics, showItemImages, pickNote: its own explanation} without prices.
+    function openCosmeticPicker(shop, onSelect, multi = null, only = "") {
+      const picked = multi ? [...multi.items] : [];
+      const cosmeticOf = (templateId) => (shop.availableCosmetics || []).find((c) => c.templateId.toLowerCase() === templateId.toLowerCase());
+      let filterCategory = only;
+      let searchQuery = "";
+      // "" for both, "sold" for what Epic's shop sold, "never" for the rest (store/itemshop.js neverSold).
+      let filterSold = "";
+      // Later seasons have over a thousand cosmetics: the cards are made a page at a time.
+      const pageSize = 120;
+      let shown = pageSize;
+
+      const existing = document.getElementById("cosmetic-picker-modal");
+      if (existing) existing.remove();
+
+      const searchInput = el("input", {
+        class: "field",
+        placeholder: "Search cosmetics by name or ID…",
+        style: "width:100%;"
+      });
+
+      const listContainer = el("div", {
+        class: "grid",
+        style: "grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:14px; grid-auto-rows:max-content; align-content:start; max-height:60vh; min-height:min(360px, 32vh); overflow-y:auto; margin-top:14px; padding-right:4px;"
+      });
+
+      const renderList = () => {
+        const query = searchQuery.trim().toLowerCase();
+        const items = (shop.availableCosmetics || []).filter((c) => {
+          if (filterCategory && c.type !== filterCategory) return false;
+          if (filterSold && Boolean(c.neverSold) !== (filterSold === "never")) return false;
+          if (query && !c.name.toLowerCase().includes(query) && !c.templateId.toLowerCase().includes(query)) return false;
+          return true;
+        });
+
+        listContainer.replaceChildren(
+          ...items.slice(0, shown).map((c) => {
+            const code = c.rarityCode || toRarityCode(c.rarity, c.rarityCode);
+            return el("button", {
+              type: "button",
+              class: `card ${code}`,
+              "aria-pressed": multi ? String(picked.includes(c.templateId)) : null,
+              style: `cursor:pointer; padding:16px 18px; min-height:115px; display:flex; flex-direction:column; justify-content:space-between; text-align:left; background:var(--surface-2);${picked.includes(c.templateId) ? " outline:2px solid var(--amber); outline-offset:-2px;" : ""}`,
+              onclick: () => {
+                if (multi) {
+                  togglePicked(c.templateId);
+                  return;
+                }
+                close();
+                onSelect(c, c.defaultPrice);
+              }
+            },
+              el("div", { style: "display:flex; gap:12px; align-items:center;" },
+                itemIcon(c.templateId, shop.showItemImages, 48),
+                el("div", { style: "min-width:0; flex:1;" },
+                  el("div", { class: "k", text: c.type || "Cosmetic" }),
+                  el("div", { class: "t", style: "font-weight:700; font-size:15px; line-height:1.3; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: c.name }),
+                  el("div", { style: "display:flex; align-items:center; gap:6px; margin-top:4px;" },
+                    c.neverSold ? el("span", { class: "chip", style: "flex:none; font-size:10px; padding:1px 6px;", text: "Never sold" }) : null,
+                    el("div", { class: "s mono muted", style: "font-size:11px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;", text: c.templateId }))
+                )
+              ),
+              el("div", { style: "display:flex; justify-content:space-between; align-items:center; margin-top:12px; border-top:1px solid var(--line); padding-top:8px;" },
+                chip(c.rarity, code),
+                c.defaultPrice === undefined ? null : el("span", { class: "mono", style: "color:var(--amber); font-weight:700; font-size:13px;", text: `${fmt(c.defaultPrice)} V-Bucks` })
+              )
+            );
+          })
+        );
+        if (!items.length) {
+          listContainer.replaceChildren(el("div", { class: "empty", text: "No cosmetics match." }));
+        }
+        if (items.length > shown) {
+          listContainer.append(el("div", { class: "actions", style: "grid-column:1 / -1; justify-content:center;" },
+            btn(`Show more (${fmt(items.length - shown)} left)`, () => {
+              const top = listContainer.scrollTop;
+              shown += pageSize;
+              renderList();
+              listContainer.scrollTop = top;
+            }, "ghost small")));
+        }
+      };
+
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        shown = pageSize;
+        renderList();
+        listContainer.scrollTop = 0;
+      });
+
+      const categories = ["", ...Array.from(new Set((shop.availableCosmetics || []).map((c) => c.type).filter(Boolean)))];
+      const filterChips = el("div", { class: "actions", style: "gap:6px; margin-top:10px; flex-wrap:wrap;" },
+        categories.map((cat) => el("button", {
+          type: "button",
+          class: `chip ${filterCategory === cat ? "good" : ""}`,
+          style: "cursor:pointer; border:none; outline:none; box-shadow:none;",
+          onclick: () => {
+            filterCategory = cat;
+            shown = pageSize;
+            renderList();
+            listContainer.scrollTop = 0;
+            for (const b of filterChips.children) {
+              b.className = `chip ${b.dataset.cat === filterCategory ? "good" : ""}`;
+            }
+          },
+          "data-cat": cat,
+          text: cat || "All"
+        }))
+      );
+
+      const soldSelect = el("select", { class: "field", style: "flex:none; width:auto;", "aria-label": "Sold by Epic's shop" },
+        [["", "Sold and never sold"], ["sold", "Sold by Epic's shop"], ["never", "Never sold"]].map(([value, text]) => el("option", { value, text })));
+      soldSelect.addEventListener("change", () => {
+        filterSold = soldSelect.value;
+        shown = pageSize;
+        renderList();
+        listContainer.scrollTop = 0;
+      });
+
+      // The bundle's own part: its name, what is in it (the first item gives the tile its picture) and its price, suggested at a
+      // quarter off the items' prices, as Epic's Major Lazer Bundle was, until the host sets one.
+      const limits = shop.bundleLimits || { name: 50, minItems: 2, maxItems: 12, maxPrice: 100000 };
+      const bundleName = el("input", { class: "field", placeholder: "Bundle name", maxlength: String(limits.name), value: multi?.name ?? "", "aria-label": "Bundle name", style: "flex:1 1 220px;" });
+      const bundlePrice = el("input", { class: "field num", type: "number", min: "1", max: String(limits.maxPrice), value: multi?.price ? String(multi.price) : "", "aria-label": "Bundle price in V-Bucks", style: "width:120px;" });
+      let priceSet = Boolean(multi?.price);
+      bundlePrice.addEventListener("input", () => { priceSet = bundlePrice.value !== ""; });
+      const bundleWorth = el("span", { class: "muted", style: "font-size:12px;" });
+      const bundleChips = el("div", { class: "actions", style: "gap:6px; flex-wrap:wrap; margin-top:8px;" });
+      const renderPicked = () => {
+        const worth = picked.reduce((sum, id) => sum + (cosmeticOf(id)?.defaultPrice ?? 0), 0);
+        const suggested = Math.max(100, Math.round(worth * 0.75 / 100) * 100);
+        if (!priceSet) bundlePrice.value = picked.length ? String(suggested) : "";
+        bundleWorth.textContent = picked.length ? `${fmt(worth)} V-Bucks apart, ${fmt(suggested)} suggested` : "";
+        bundleChips.replaceChildren(...(picked.length
+          ? picked.map((id, i) => el("button", { type: "button", class: "chip", style: "cursor:pointer; border:none;", title: i ? "Remove from the bundle" : "Remove from the bundle. The first item gives the tile its picture",
+              onclick: () => togglePicked(id), text: `${cosmeticOf(id)?.name ?? id.split(":")[1]} ✕` }))
+          : [el("span", { class: "muted", style: "font-size:12px;", text: `Pick ${limits.minItems} to ${limits.maxItems} cosmetics below. The first one gives the tile its picture.` })]));
+      };
+      const togglePicked = (templateId) => {
+        const at = picked.indexOf(templateId);
+        if (at >= 0) picked.splice(at, 1);
+        else if (picked.length >= limits.maxItems) return toast(`A bundle holds up to ${limits.maxItems} items`, true);
+        else picked.push(templateId);
+        renderPicked();
+        const top = listContainer.scrollTop;
+        renderList();
+        listContainer.scrollTop = top;
+      };
+      const saveBundle = btn(multi?.items.length ? "Keep bundle" : "Add bundle", () => {
+        const name = bundleName.value.trim();
+        const price = Number(bundlePrice.value);
+        if (!name) return toast("Give the bundle a name", true);
+        if (picked.length < limits.minItems) return toast(`A bundle needs ${limits.minItems} items or more`, true);
+        if (!Number.isInteger(price) || price < 1 || price > limits.maxPrice) return toast(`The price is a whole number from 1 to ${fmt(limits.maxPrice)}`, true);
+        close();
+        onSelect({ name, items: picked, price });
+      }, "primary");
+      const bundleBar = multi ? el("div", { style: "margin-bottom:10px;" },
+        el("div", { class: "actions", style: "gap:10px; align-items:center; flex-wrap:wrap;" }, bundleName, bundlePrice, el("span", { class: "muted", style: "font-size:12px;", text: "V-Bucks" }), saveBundle),
+        bundleChips, bundleWorth) : null;
+      if (multi) renderPicked();
+
+      const onKeyDown = (e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          close();
+        }
+      };
+      const close = () => {
+        window.removeEventListener("keydown", onKeyDown);
+        backdrop.classList.remove("show");
+        setTimeout(() => backdrop.remove(), 150);
+      };
+
+      const dialog = el("div", { class: "modal-dialog", style: "max-width:960px; width:92vw; max-height:90vh; overflow-y:auto; display:flex; flex-direction:column;", onclick: (e) => e.stopPropagation() },
+        el("div", { class: "panel-head", style: "margin-bottom:8px;" },
+          el("h2", { text: multi ? "Make a Bundle" : "Choose a Cosmetic" }),
+          el("button", { type: "button", class: "btn ghost", style: "min-height:28px; padding:0 8px; border:none;", text: "✕", onclick: close })),
+        bundleBar,
+        el("p", { class: "note", text: shop.pickNote ?? "Select a cosmetic item to add to the shop. Never sold: Epic's item shop didn't sell it (Battle Pass rewards, umbrellas, event and founder items, and types it never had)." }),
+        el("div", { style: "display:flex; gap:10px;" }, searchInput, shop.pickNote ? null : soldSelect),
+        only ? null : filterChips,
+        listContainer
+      );
+
+      const backdrop = el("div", {
+        id: "cosmetic-picker-modal",
+        class: "modal-backdrop",
+        onclick: (e) => { if (e.target === backdrop) close(); }
+      }, dialog);
+
+      document.body.append(backdrop);
+      window.addEventListener("keydown", onKeyDown);
+      requestAnimationFrame(() => {
+        backdrop.classList.add("show");
+        (multi ? bundleName : searchInput).focus();
+        renderList();
+      });
     }
 
     /* ---------- battle pass (season 1's Season Shop, season 2's Battle Pass) ---------- */
@@ -10292,9 +10294,36 @@ Each starts active; quests the account already has are left as they are.`, {
         class: "field num", type: "number", min: "0", max: "100000", value: String(form[key]), style: "width:110px;",
         oninput: (e) => { form[key] = Math.max(0, Math.min(100000, parseInt(e.target.value, 10) || 0)); }
       });
-      const rewardList = (rewards) => rewards.length
-        ? el("span", {}, rewards.map((r) => (r.quantity > 1 ? `${r.quantity}× ${r.name}` : r.name)).join(", "))
-        : el("span", { class: "muted", text: "—" });
+      // The host's own rewards (Core-Backend #586, battlepass/rewards.js): changeTiers shows the buttons beside the rewards.
+      const saveReward = async (body, message) => {
+        if (await act(api("/admin/api/battlepass/rewards", { season: Number(season), ...body }), message)) showBattlePass();
+      };
+      const pickReward = async (track, tier, reward) => {
+        const choice = await act(api(`/admin/api/battlepass/cosmetics?season=${season}`));
+        if (!choice) return;
+        openCosmeticPicker({ availableCosmetics: choice.cosmetics, showItemImages: choice.showItemImages,
+          pickNote: `Pick what tier ${tier} gives${track === "free" ? " every player" : " players with the Battle Pass"}.` },
+        (c) => saveReward({ track, tier, reward, templateId: c.templateId }, `Tier ${tier} gives ${c.name}`));
+      };
+      const rewardLabel = (r) => (r.quantity > 1 ? `${r.quantity}× ${r.name}` : r.name);
+      const rewardRow = (track, tier) => (r) => {
+        const reward = r.epic ?? r.templateId;
+        return el("div", { style: "display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:2px 0;" },
+          el("span", { text: rewardLabel(r) }),
+          r.epic ? chip(r.epicName ? `Yours, instead of ${r.epicName}` : "Yours, added", "good") : null,
+          state.battlePassEdit && r.canChange ? btn("Change", () => pickReward(track, tier, reward), "ghost small") : null,
+          state.battlePassEdit && r.epic ? btn(r.epicName ? "Epic's again" : "Remove", () => saveReward({ track, tier, reward, templateId: null }, `Tier ${tier} is Epic's again`), "ghost small") : null);
+      };
+      const rewardList = (track) => (t) => {
+        const rewards = t[track];
+        const addable = state.battlePassEdit && !rewards.some((r) => r.epic === "+");
+        if (!rewards.length && !addable) return el("span", { class: "muted", text: "—" });
+        if (!state.battlePassEdit && !rewards.some((r) => r.epic)) return el("span", { text: rewards.map(rewardLabel).join(", ") });
+        const plain = rewards.filter((r) => !r.canChange);
+        return el("div", {}, rewards.filter((r) => r.canChange).map(rewardRow(track, t.tier)),
+          plain.length ? el("div", { class: "muted", text: plain.map(rewardLabel).join(", ") }) : null,
+          addable ? btn("+ Add a reward", () => pickReward(track, t.tier, "+"), "ghost small") : null);
+      };
       const tiers = data.tiers || [];
       viewOf("battlepass").replaceChildren(
         seasonBreadcrumb("#/battlepass", "Battle Pass", seasonLabel),
@@ -10317,7 +10346,11 @@ Each starts active; quests the account already has are left as they are.`, {
             el("label", { style: "display:flex; align-items:center; gap:8px;" }, el("span", { class: "muted font-semibold", text: "Battle Pass" }), priceInput("battlePassPrice")),
             el("label", { style: "display:flex; align-items:center; gap:8px;" }, el("span", { class: "muted font-semibold", text: "Bundle" }), priceInput("bundlePrice")))),
         el("section", { class: "panel", style: "margin-top:16px" },
-          el("div", { class: "panel-head", style: "margin-bottom:8px" }, el("h2", { text: "Tier Rewards" }), chip(`${tiers.length} tiers`, "accent")),
+          el("div", { class: "panel-head", style: "margin-bottom:8px" }, el("h2", { text: "Tier Rewards" }), chip(`${tiers.length} tiers`, "accent"),
+            data.changedRewards ? chip(`${data.changedRewards} changed`, "good") : null,
+            btn(state.battlePassEdit ? "Done changing" : "Change rewards", () => { state.battlePassEdit = !state.battlePassEdit; showBattlePass(); }, "ghost small"),
+            data.changedRewards ? btn("All Epic's again", () => saveReward({ original: true }, `${seasonTitle(season)}'s Battle Pass is Epic's again`), "ghost small") : null),
+          state.battlePassEdit || data.changedRewards ? el("p", { class: "note", text: "The game's own Battle Pass page keeps showing Epic's reward, because the game draws it from its own files. Players get yours: it is in their locker once they reach the tier. A tier a player already reached keeps what it gave." }) : null,
           el("p", { class: "note", text: season === "6"
             ? "From 6.00's AthenaSeason6 (100 tiers): the free rewards every player gets and the Battle Pass rewards, given as each tier is reached. Battle Stars (10 a tier) come from season levels and challenges; past tier 100 a challenge's stars are 100 season XP each. Every player gets each week's first three challenges; the Battle Pass's tier 1 gives the other four, the Hunting Party and Calamity's challenges, tier 100 Dire's. Its pets (Bonesy, Camo, Scales) are back blings, and its music (Squeaky Clean, Eerie, OG (Remix)) goes in the locker's music slot."
             : season === "5"
@@ -10327,7 +10360,7 @@ Each starts active; quests the account already has are left as they are.`, {
             : season === "3"
             ? "From 3.0's AthenaSeason3 (100 tiers): the free rewards every player gets and the Battle Pass rewards, given as each tier is reached. Battle Stars (10 a tier) come from season levels and challenges. The Battle Pass's tier 1 gives the weekly challenges instead of a daily one."
             : "From 1.11's AthenaSeason2: the free rewards every player gets and the Battle Pass rewards, given as each tier is reached. Battle Stars (10 a tier) come from season levels and challenges." }),
-          table([["Tier", (t) => String(t.tier), "mono"], ["Free", (t) => rewardList(t.free)], ["Battle Pass", (t) => rewardList(t.paid)]], tiers)));
+          table([["Tier", (t) => String(t.tier), "mono"], ["Free", rewardList("free")], ["Battle Pass", rewardList("paid")]], tiers)));
     }
 
     async function showBattlePass() {

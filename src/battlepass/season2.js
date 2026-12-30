@@ -1,5 +1,6 @@
 import { athenaCosmetics, athenaSeason } from "../gamedata/athena.js";
 import { getItem } from "../gamedata/items.js";
+import { addedReward, isReplaceable, withChanges } from "./rewards.js";
 import { currentBattlePassConfig } from "./season1.js";
 
 // Season 2's Battle Pass (1.11, CL-3807424; Core-Backend #145). 1.11's Battle Pass tab is AthenaSeasonTab
@@ -535,15 +536,22 @@ export const battlePassOffers = ({ ownsPass = false } = {}) => seasonOffers()
 export const anyBattlePassOffer = (offerId) => seasonOffers().find((offer) => offer.offerId === offerId)
   ?? (offerId === tierOfferId ? seasonOffers().find((offer) => offer.battlePass === "tier" && !offer.levelBundle) : undefined);
 
-// The admin panel's view of the season's tiers: each tier's free and Battle Pass rewards, by name.
-export function seasonTiers() {
+// The admin panel's view of the season's tiers: each tier's free and Battle Pass rewards, by name, with the host's own in place
+// (changes, battlepass/rewards.js: epic, the reward it stands for or "+", and epicName); canChange, whether the host may replace it.
+export function seasonTiers(changes) {
   const season = athenaSeason();
   if (!season) return [];
   const cosmetics = athenaCosmetics();
-  const named = (rewards) => rewards.map(({ templateId, quantity }) => ({
-    templateId, quantity, name: (cosmetics[templateId]?.name ?? getItem(templateId)?.name)?.trim() || templateId.split(":")[1]
+  const nameOf = (templateId) => (cosmetics[templateId]?.name ?? getItem(templateId)?.name)?.trim() || templateId.split(":")[1];
+  const named = (rewards) => rewards.map(({ templateId, quantity, epic }) => ({
+    templateId, quantity, name: nameOf(templateId), canChange: Boolean(epic) || isReplaceable(templateId),
+    ...(epic ? { epic, epicName: epic === addedReward ? null : nameOf(epicSpelling.get(epic) ?? epic) } : {})
   }));
+  const epicSpelling = new Map([...season.bookFreeRewards ?? [], ...season.bookPaidRewards ?? []].flatMap(({ rewards }) => rewards)
+    .map(({ templateId }) => [templateId.toLowerCase(), templateId]));
+  const free = withChanges(season.bookFreeRewards, "free", changes);
+  const paid = withChanges(season.bookPaidRewards, "paid", changes);
   const at = (schedule, tier) => named(schedule.find(({ level }) => level === tier)?.rewards ?? []);
   return Array.from({ length: season.numBookLevels }, (_, index) => index + 1)
-    .map((tier) => ({ tier, free: at(season.bookFreeRewards, tier), paid: at(season.bookPaidRewards, tier) }));
+    .map((tier) => ({ tier, free: at(free, tier), paid: at(paid, tier) }));
 }
