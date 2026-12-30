@@ -245,7 +245,14 @@ export const playerPlotTypes = [
   // build's names and pictures. Their playset is PID_Playset_105x105_Arena_01_Island (_02_), whose level is in each build's paks: 13.30's
   // Arena_Fortilla2_P, 13.40's Fortilla_Island_105x105_P. 13.00's and 13.20's paks have neither island, playset nor level. 🟡 12.10's to 12.61's weren't read.
   { templateId: "CreativePlot:arena_large_01", count: 0, firstBuild: 13884634, name: "Fortilla Island" },
-  { templateId: "CreativePlot:arena_large_02", count: 0, firstBuild: 14113327, name: "Debris Island" }
+  { templateId: "CreativePlot:arena_large_02", count: 0, firstBuild: 14113327, name: "Debris Island" },
+  // 15.50's Island Select (the same list, CL-15526472's paks; 15.30's has none of them) adds the Large Islands, FlatGrid_Giant ("Large Grid Island
+  // {islandIndex}") and Oasis_Giant ("Oasis Island {islandIndex}"), 151 x 151, the XL island with the Spatial Thermometer's beta, 235 x 235, and two hubs, 65 x 65.
+  { templateId: "CreativePlot:flatgrid_giant", count: 0, firstBuild: 15526472, name: "Large Grid Island" },
+  { templateId: "CreativePlot:oasis_giant", count: 0, firstBuild: 15526472, name: "Oasis Island" },
+  { templateId: "CreativePlot:flatgridbetathermometer_xl", count: 0, firstBuild: 15526472, name: "[Beta] Spatial Thermometer - XL Grid Island" },
+  { templateId: "CreativePlot:thehub_flatgrid_02", count: 0, firstBuild: 15526472, name: "Flat Grid Hub V2" },
+  { templateId: "CreativePlot:thehub_floatingisland_02", count: 0, firstBuild: 15526472, name: "Floating Island Hub V2" }
 ];
 // The island type of a plot template id (any case), or null.
 export const playerPlotType = (templateId) => playerPlotTypes.find((type) => type.templateId.toLowerCase() === String(templateId ?? "").toLowerCase()) ?? null;
