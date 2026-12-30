@@ -1289,7 +1289,8 @@ const build1500 = 14835335;
 // 15.10 (CL-14937640 and CL-15014719, Update v15.10, 15 December 2020) keeps all of these: its paks have the lobbies, the Frostnite missions, the
 // Winterfest Venture and BP_CalendarProvider still, and Homebase's report of 15 December goes on with Frostnite's weeks.
 const build1510 = 15014719;
-// 🟡 15.20 (CL-15070882, Update v15.20, 13 January 2021) too: its paks still have the lobbies, Party Royale's stage and BP_CalendarProvider.
+// 🟡 15.20 (CL-15070882, Update v15.20, 13 January 2021) too: its paks still have the lobbies, Party Royale's stage and BP_CalendarProvider. None of
+// its packages listens to an event name 15.10's don't; the island's snow and winter decorations are gone, and so is the name Wtr20Dec2.
 const build1520 = 15070882;
 export const theMandalorian = "theMandalorian";
 const mandalorianFlags = ["NewFire1", "NewFire2", "NewFire3", "NewFire4", "NewFire5", "OldFire1", "OldFire2", "OldFire3", "OldFire4"];

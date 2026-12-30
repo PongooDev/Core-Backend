@@ -10,6 +10,8 @@ import { hasItemShop, nextRotation, specialStorefront, weeklyStoreEnd } from "./
 // - EstablishSections (0x5972FF0) makes a section for each entry of the content page's shopSections.sectionList.sections (0x5A905B0);
 // - an offer is in the section its metaInfo SectionId names, whatever its storefront (0x596A290);
 // - a section without offers is left out, and without any section the screen is "NO OFFERS AVAILABLE" (0x596E960).
+// 15.20 (CL-15070882) renames it to UAthenaItemShopScreen and has no old screen or switches left (its ItemShopConfiguration has no storefront
+// sections either), so it always needs this list. It reads it as 15.10 does (0x5ACC860), and is empty by the same rule (0x59AEB70).
 export const shopSectionsBuild = 14937640;
 export const hasShopSections = (changelist = currentBuild()) => Number(changelist) >= shopSectionsBuild;
 

@@ -4,6 +4,8 @@ import { crewSetNow } from "../../store/crewsets.js";
 // The Fortnite Crew's page section, "subscription" (Epic's page of 12 December 2020, the Wayback Machine's capture), for the set the build's shop
 // has now (store/crewsets.js). Core gives each set once and takes no money (store/currency.js crewPackOf), so the terms, the payment lines and the
 // stores' cancellation steps of Epic's section are left out and the disclaimer says so.
+// 🟡 15.20's AthenaSubscriptionMonthlyRewards also has ItemShopTileViolatorText, ItemShopTileViolatorIntensity and CrewPackDateOverride. Epic's
+// values for them weren't found, so they are left out, and the build has their defaults.
 export function subscriptionFor(changelist, now = new Date()) {
   const set = changelist ? inBuild(String(changelist), () => crewSetNow(now)) : undefined;
   if (!set) return undefined;
