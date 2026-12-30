@@ -1040,7 +1040,21 @@ export const season15EventItems = [...season14EventItems,
   s13Item("Schematic:sid_assault_winter_sr_ore_t01", 1680, "2020-12-19T00:00:00.000Z", null, 14937640),
   // 15.20's (CL-15070882, 13 January 2021), its Save the World report's Snowball Launcher from 15 January, 7 PM ET: two days after the
   // build, so 🟡 it has it at once, as 14.60 has Subzero Zenith.
-  { ...s13Item("Schematic:sid_launcher_grenade_winter_sr_ore_t01", 1680, "2021-01-16T00:00:00.000Z", null, 15070882), withBuild: 15070882 }];
+  { ...s13Item("Schematic:sid_launcher_grenade_winter_sr_ore_t01", 1680, "2021-01-16T00:00:00.000Z", null, 15070882), withBuild: 15070882 },
+  // Mild Meadows' (events/ventures.js), by its reports, 7 PM ET. 15.21's of 21 January: Stoneheart Farrah from January 24 and Snuggle Specialist Sarah from
+  // January 31. 15.30's of 3 and 16 February: Love Ranger Jonesy and the Heartbreaker from February 7, Anti-Cuddle Sarah from the 14th, Dashing Hawk and the
+  // Love Song from the 21st, Fallen Love Ranger Jonesy from the 27th. 15.50's of 2 March: Battle Hound Jonesy from March 6 and Staredown Southie from the
+  // 13th. All of them to April 3, past the season's end.
+  s13Item("Hero:hid_ninja_035_f_cupid_sr_t01", 2800, "2021-01-25T00:00:00.000Z", null, 15083856),
+  s13Item("Hero:hid_ninja_009_f_valentine_sr_t01", 2800, "2021-02-01T00:00:00.000Z", null, 15083856),
+  s13Item("Hero:hid_commando_guntough_valentine_sr_t01", 2800, "2021-02-08T00:00:00.000Z", null, 15341163),
+  s13Item("Schematic:sid_sniper_crossbow_sr_ore_t01", 1680, "2021-02-08T00:00:00.000Z", null, 15341163),
+  s13Item("Hero:hid_ninja_024_sr_t01", 2800, "2021-02-15T00:00:00.000Z", null, 15341163),
+  s13Item("Hero:hid_commando_035_caped_valentine_sr_t01", 2800, "2021-02-22T00:00:00.000Z", null, 15341163),
+  s13Item("Schematic:sid_sniper_valentine_bow_sr_ore_t01", 1680, "2021-02-22T00:00:00.000Z", null, 15341163),
+  s13Item("Hero:hid_commando_026_sr_t01", 2800, "2021-02-28T00:00:00.000Z", null, 15341163),
+  s13Item("Hero:hid_commando_013_stpatricks_m_sr_t01", 2800, "2021-03-07T00:00:00.000Z", null, 15526472),
+  s13Item("Hero:hid_outlander_013_stpatricks_sr_t01", 2800, "2021-03-14T00:00:00.000Z", null, 15526472)];
 const season15Items = (now) => datedItems(season15EventItems, 15, now, releasedOn(currentBuild()) ?? 0);
 export const season15StoreEnd = "2021-03-16T00:00:00.000Z";
 const season15Now = () => storeEventNow() === season15Store;
