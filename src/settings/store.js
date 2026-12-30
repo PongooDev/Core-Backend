@@ -169,6 +169,10 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "floorIsLavaSoloSeason15", "floorIsLavaDuosSeason15", "floorIsLavaSquadsSeason15", "knockoutShuffleTrios",
   "creativeLtm1V1BF", "creativeLtm2XZoneWars", "creativeLtmBoltBash", "creativeLtmClixBF", "creativeLtmLoadoutWarfare", "creativeLtmMystery", "creativeLtmOneShot",
   "creativeLtmPRO100", "creativeLtmSkydock", "creativeLtmTumble", "creativeLtmWaterpark", "creativeLtmZWBF", "creativeLtmZodiacGG", "creativeLtmZoneWarsP",
+  // 15.30's (CL-15341163): Mando's Bounty, NFL Rumble, Team Rumble's variants, Siphon and The Floor Is Lava's Trios.
+  "mandosBountySolo", "mandosBountyDuos", "mandosBountyTrios", "mandosBountySquads", "nflRumble2021",
+  "teamRumbleOneShotSeason15", "teamRumbleSolidGoldSeason15", "teamRumbleUnvaultedSeason15", "teamRumbleSiphonSeason15",
+  "siphonRumbleSolo", "siphonRumbleDuos", "floorIsLavaTriosSeason15",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -238,6 +242,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "midasRevengeSolo", "midasRevengeDuos", "midasRevengeSquads",
   // 15.10's Snowdown Shuffle, its event's mode.
   "snowdownShuffleDuos",
+  // 15.30's Mando's Bounty, the update's mode, and NFL Rumble, its Super Bowl one.
+  "mandosBountySolo", "mandosBountyDuos", "mandosBountyTrios", "mandosBountySquads", "nflRumble2021",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.
