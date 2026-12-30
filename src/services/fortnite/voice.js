@@ -12,7 +12,7 @@ import { describeToken, partyChannel } from "../../vivox/tokens.js";
 // The answer's parser (0x1175FB0) takes {"token": "<Vivox access token>"}; errors are errors.com.epicgames.fortmcputils.
 // VoiceChatLoginTokenReturned (0x13EE740) then connects FVivox if needed and logs in as ".<accountId>." with the token,
 // then asks for the join token; the party's channel is confctl-g-Party-<partyId> (vivox/tokens.js partyChannel).
-// Answered only for the builds the backend points at its Vivox emulator (5.10 and later, while the admin panel's Voice
+// Answered only for the builds the backend points at its Vivox emulator (5.10 to 14.40, while the admin panel's Voice
 // chat (Vivox) switch is on: vivox/service.js servesBuild); any other build gets what it got before, the unknown route.
 const partyIdPattern = /^[A-Za-z0-9_-]{1,64}$/;
 // 8.20 and later (UE 4.23's VoiceChatManager, vivox/service.js vivoxVoiceChatBuild) POST for their own tokens:

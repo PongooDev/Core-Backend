@@ -342,9 +342,9 @@ const defaults = {
   // The Store tab's V-Bucks packs (Core-Backend #223, store/currency.js): a simulated real-money purchase that gives the
   // pack's V-Bucks for free. On by default: the issue asked for them, and the admin panel can already give any amount.
   vbuckPacks: true,
-  // Fortnite's own Vivox voice chat against Core's emulator (vivox/service.js): 5.10 and later are pointed at it by the
+  // Fortnite's own Vivox voice chat against Core's emulator (vivox/service.js): 5.10 to 14.40 are pointed at it by the
   // DefaultGame.ini hotfix, and the lobby's voice token routes answer them. On by default; off, every build keeps what it
-  // had before (5.10 and later their shipped Vivox address, which doesn't answer).
+  // had before (5.10 to 14.40 their shipped Vivox address, which doesn't answer).
   vivoxVoice: true,
   // Item shop gifting (store/gifting.js): on for the builds that shipped it (6.31 and later), and the days a receiver must
   // have been the sender's friend, Epic's 2 by default.

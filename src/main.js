@@ -45,11 +45,11 @@ log("Core", tlsStatusLine(await server.tls.ready(), port));
 const qosPing = config.qosPingPort ? await startQosPingServer(network, config.qosPingPort) : null;
 network.qosPing = { port: qosPing?.port ?? null };
 if (qosPing?.port) log("Core", `Answering the game's region pings on UDP port ${qosPing.port} (admin panel: Matchmaking, Auto Region)`);
-// Fortnite's own Vivox voice chat (5.10 and later) against Core's emulator (vivox/service.js): its SIP server, UDP and
+// Fortnite's own Vivox voice chat (5.10 to 14.40) against Core's emulator (vivox/service.js): its SIP server, UDP and
 // TCP config vivoxSipPort (5060; 0 for none), where the backend listens.
 const vivoxPort = config.vivoxSipPort ?? defaultSipPort;
 const vivoxSip = vivoxPort ? await server.vivox.start(vivoxPort) : null;
-if (vivoxSip?.port) log("Core", `Vivox voice chat for 5.10 and later: SIP on UDP and TCP port ${vivoxSip.port} (admin panel: Settings, Gameplay, Voice chat (Vivox))`);
+if (vivoxSip?.port) log("Core", `Vivox voice chat for 5.10 to 14.40: SIP on UDP and TCP port ${vivoxSip.port} (admin panel: Settings, Gameplay, Voice chat (Vivox))`);
 log("Core", `Admin panel: http://127.0.0.1:${port}/admin`);
 log("Core", "Made by Core. Help, news and other players: https://discord.gg/coreuni");
 const { remoteAccess, publicAddress } = network.settings();

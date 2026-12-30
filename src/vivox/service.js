@@ -26,7 +26,15 @@ import { createVivoxKeys, tokenPattern } from "./tokens.js";
 // Everything the emulator sees and says is logged under [Vivox], and kept in <data>/logs/vivox.log.
 
 export const vivoxIniBuild = 4225813;
-// 14.50 (CL-14643651) makes only GVoice and EOS voice chat: its exe has no Vivox implementation (14.40's has), so it gets no Vivox settings and routes. 14.60 (CL-14786821) too.
+// From 14.50 (CL-14643651) the exe has no Vivox implementation (14.40's is the last with one), so those builds get no Vivox settings or routes
+// (Core-Backend #608, 15.10). No hotfix or answer brings it back; 15.20's addresses from the image base, the same strings in 14.50 to 15.21:
+// - FVoiceChatManager::GetVoiceChatInterface (0x1983840) loads "EOSVoiceChat" for implementation 3 and "GVoiceChat" for 2 and returns null for
+//   1, "VivoxVoiceChat" ("Failed to Initialize: GetVoiceChatInterface failed"). [VoiceChatManager] VoiceChatImplementation and the party's
+//   VoiceChat:implementation_s still take the name. The only plugin the exe has is EOSVoiceChat.
+// - The party service's conferences/connection answer has providers.gvoice, .rtcp and .vivox, each optional (0x11E2280). EOS voice needs
+//   rtcp {participant_token, client_base_url}: a room of EOSSDK-Win64-Shipping.dll's LibRTC, JSON messages (join_res, publish_res,
+//   subscribe_res, stream_created...) over a WebSocket and WebRTC audio (ICE, DTLS-SRTP, Opus) to a media server. Core has none, so the route
+//   stays unknown rather than name a server that isn't there.
 const noVivoxBuild = 14643651;
 // 8.20 (CL-5625478) to 8.51 replaced FVivox with UE 4.23's VivoxVoiceChat and VoiceChatManager plugins (8.30 CL-5793395):
 // - FVivoxVoiceChat::Initialize (8.30 0xBCDCE0) reads [VoiceChat.Vivox] ServerUrl, Domain, Issuer and Namespace from the
@@ -74,7 +82,7 @@ export function createVivoxService({ dataDir, network, settings, config = {}, ac
     // A message as it came or went, every line of it.
     raw: (title, text) => say(`${title}\n${String(text).replace(/\r/g, "").replace(/\n+$/, "").split("\n").map((line) => `    ${line}`).join("\n")}`),
     enabled: () => settings?.get?.()?.vivoxVoice !== false,
-    // Whether a build's client is pointed at the emulator: 5.10 and later, while the switch is on.
+    // Whether a build's client is pointed at the emulator: 5.10 to 14.40, while the switch is on.
     servesBuild: (build) => service.enabled() && Number(build) >= vivoxIniBuild && Number(build) < noVivoxBuild,
     sipPort: () => sip?.port ?? null,
     // config.vivoxSipProxy: the prelogin's DefaultSIPProxy, "{host}:{port}" as OpenSimulator's FreeSwitchVoiceModule
@@ -121,7 +129,7 @@ export function createVivoxService({ dataDir, network, settings, config = {}, ac
         lastSeen: (accountId) => tokens?.lastSeen(accountId) ?? null });
       if (sip.port !== null) {
         say(`SIP server on UDP and TCP port ${sip.port}, RTP on UDP ports ${rtpPorts.min}-${rtpPorts.max}${config.vivoxEcho === true ? ", echo on (a player alone in a channel hears themselves)" : ""}; ` +
-          `issuer ${keys.issuer}, domain ${keys.domain}; clients from 5.10 are pointed here while the admin panel's Voice chat (Vivox) is on (now ${service.enabled() ? "on" : "off"})`);
+          `issuer ${keys.issuer}, domain ${keys.domain}; clients from 5.10 to 14.40 are pointed here while the admin panel's Voice chat (Vivox) is on (now ${service.enabled() ? "on" : "off"})`);
       }
       return sip;
     },
