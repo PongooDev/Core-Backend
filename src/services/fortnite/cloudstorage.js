@@ -30,6 +30,7 @@ import { siphonRows } from "../../events/siphon.js";
 import { theDeviceRows } from "../../events/thedevice.js";
 import { shootingTestGlobals, shootingTestHotfixTables } from "../../events/shootingtest.js";
 import { stormDestructionEngineSection } from "../../events/stormdestruction.js";
+import { update1520EngineSection } from "../../events/update1520.js";
 import { replaceFile } from "../../json-file.js";
 import { firstServedRegion, qosEngineLines, qosPingPort } from "../../matchmaking/qos.js";
 import { sessionMembers } from "../../matchmaking/sessions.js";
@@ -426,7 +427,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   // region and first region pick pings.
   const qos = qosEngineLines(build, settings?.get?.()?.regionPingServers,
     { region: firstServedRegion(settings?.get?.()?.serverRegions), address, port: network.qosPing?.port ?? qosPingPort });
-  const engine = engineNetwork + stormDestructionEngineSection(build) + (qos.length ? [...qos, ""].join("\r\n") : "")
+  const engine = engineNetwork + stormDestructionEngineSection(build) + update1520EngineSection(build) + (qos.length ? [...qos, ""].join("\r\n") : "")
     + (vivox?.engineSection?.(req, build) ?? "");
   return { "DefaultEngine.ini": Buffer.from(engine, "utf8"), "DefaultGame.ini": Buffer.from(game, "utf8"), ...newModeFiles(build),
     ...runtimeOptionsFiles(build, settings?.get?.(), creatorsUrl(req, network), islandLinks, hasFriends) };

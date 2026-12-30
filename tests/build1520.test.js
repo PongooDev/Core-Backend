@@ -11,6 +11,7 @@ import { configureEvents } from "../src/events/events.js";
 import { hasLtm, ltms } from "../src/events/ltms.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { events1510FlagsNow } from "../src/events/snowdown.js";
+import { update1520EngineSection } from "../src/events/update1520.js";
 import { redWillowsEveEventQuests, redWillowsEveQuests } from "../src/events/ventures.js";
 import { athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getQuest } from "../src/gamedata/quests.js";
@@ -172,6 +173,21 @@ test("a 15.20 client logs in on a fresh backend: every request of its start is a
     assert.ok(page.battleroyalenewsv2 && page.radiostations !== null);
     await request("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini");
     await request("GET", "/fortnite/api/storefront/v2/keychain?numKeysDownloaded=0");
+  } finally {
+    backend.close();
+  }
+});
+
+test("15.20 and 15.21 get 15.10's p.UseAsyncInterpolation back, so a motorboat doesn't bounce on the water", async () => {
+  for (const build of [v1520, "15083856"]) assert.equal(update1520EngineSection(build), "[ConsoleVariables]\r\np.UseAsyncInterpolation=0\r\n", build);
+  for (const build of [v1510, "4352937", null]) assert.equal(update1520EngineSection(build), "", String(build));
+  const backend = await startBackend();
+  try {
+    const { token } = await userLogin(backend.port, "Boatswain");
+    const answer = await fetch(`http://127.0.0.1:${backend.port}/fortnite/api/cloudstorage/system/DefaultEngine.ini`,
+      { headers: { Authorization: `bearer ${token}`, "User-Agent": userAgent } });
+    const ini = await answer.text();
+    assert.ok(ini.split("\r\n").includes("p.UseAsyncInterpolation=0"), ini);
   } finally {
     backend.close();
   }
