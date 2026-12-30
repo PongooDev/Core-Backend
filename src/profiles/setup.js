@@ -10,6 +10,7 @@ import { collectorsNeedSetUp, setUpCollectors } from "../research/collector.js";
 import { migratePurchaseHistory, purchaseHistoryNeedsMigration } from "../store/refunds.js";
 import { startingQuests } from "../gamedata/quests.js";
 import { athenaNeedsSetUp, setUpAthena } from "./athena.js";
+import { bannerPacksNeedSetUp, setUpBannerPacks } from "./bannerpacks.js";
 import { founderUpgradeNeedsSetUp, foundersNeedSetUp, foundersTokensNeedSetUp, receiveMtxNeedsSetUp, setUpFounders, setUpFoundersTokens, setUpFounderUpgrade,
   setUpReceiveMtx } from "./founders.js";
 import { friendCodesNeedSetUp, setUpFriendCodes } from "./friendcodes.js";
@@ -119,7 +120,8 @@ export function needsSetUp(profile, settings = {}) {
     || collectorsNeedSetUp(profile) || expeditionsNeedSetUp(profile) || foundersNeedSetUp(profile, settings)
     || friendCodesNeedSetUp(profile) || lootLlamaVoucherMissing(profile) || purchaseHistoryNeedsMigration(profile)
     || goldKeptNeedsNote(profile) || foundersTokensNeedSetUp(profile) || receiveMtxNeedsSetUp(profile) || founderUpgradeNeedsSetUp(profile) || respecTokensNeedSetUp(profile) || heroVouchersNeedSetUp(profile)
-    || skillTreeUnlocksNeedSetUp(profile) || heroLoadoutsNeedSetUp(profile);
+    || skillTreeUnlocksNeedSetUp(profile) || heroLoadoutsNeedSetUp(profile)
+    || bannerPacksNeedSetUp(profile);
 }
 
 // The gameserver's world profiles: each theater slot's backpack (theater0, theater1 for the event theaters, theater2 for
@@ -233,4 +235,6 @@ export function setUpProfile(session, profileId = "profile0") {
   // From 8.00, the Hero Loadout's loadouts and the active one, with the lead hero as the first one's commander, once
   // (profiles/heroloadouts.js, Core-Backend #399).
   setUpHeroLoadouts(session);
+  // From 3.5, held Founders Banners packs turn into their banners (profiles/bannerpacks.js).
+  setUpBannerPacks(session, grant);
 }

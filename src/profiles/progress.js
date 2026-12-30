@@ -6,6 +6,7 @@ import { slottedItems } from "../collectionbook/pages.js";
 import { getObjectiveStat } from "../gamedata/homebase.js";
 import { getCharacter, getItem } from "../gamedata/items.js";
 import { getQuest, objectivesNeeded, startingQuests } from "../gamedata/quests.js";
+import { givesBannersDirectly, grantBannersOf } from "./bannerpacks.js";
 import { isMtxSwap, swapCurrencyOf } from "./founders.js";
 import { consumedInto } from "./friendcodes.js";
 import { giveTeamPerks } from "./heroloadouts.js";
@@ -141,6 +142,8 @@ export function grant(session, templateId, quantity, options = {}) {
   templateId = consumedInto(templateId) ?? eventCurrencyOf(templateId) ?? swapCurrencyOf(session, templateId, quantity) ?? templateId;
   // 13.30's Venture XP pays the venture levels it reaches (profiles/ventures.js).
   if (isVentureXp(templateId)) return grantVentureXp(session, quantity, options, grant);
+  // From 3.5 a Founders Banners pack is given as its banners (profiles/bannerpacks.js).
+  if (givesBannersDirectly(templateId, session.accountId)) return grantBannersOf(session, templateId, options, grant);
   // From 10.20 a Battle Royale cosmetic reward goes to the athena profile (profiles/stwpickaxes.js).
   const cosmetic = stwCosmeticReward(session, templateId);
   if (cosmetic) return cosmetic;
