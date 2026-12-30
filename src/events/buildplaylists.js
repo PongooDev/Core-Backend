@@ -400,15 +400,16 @@ buildPlaylists[14937640] = buildPlaylists[15014719];
 buildPlaylists[15070882] = buildPlaylists[15014719];
 // 15.21 (CL-15083856): 15.20's, no playlist asset of the two paks differs but in its game data curves.
 buildPlaylists[15083856] = buildPlaylists[15070882];
-// 15.30 (CL-15341163): 15.21's (both builds' assets compared), but NFL Rumble, sixteen a team there.
-buildPlaylists[15341163] = { ...buildPlaylists[15083856], Playlist_Omaha: [285, 2, 16, 4] };
-// 15.50 (CL-15526472): 15.30's (both builds' assets compared) without the 46 whose assets are gone. Mando's Bounty and NFL Rumble are still there, Rally Royale is
+// 15.30 (CL-15341163): 15.21's (both builds' assets compared) without the six whose assets are gone, and NFL Rumble is sixteen a team there.
+const goneFrom1530 = new Set(["Barrier", "Barrier_12", "Barrier_16", "Barrier_16_B_Lava", "Vamp_Duo", "Infiltration"].map((name) => `Playlist_${name}`));
+buildPlaylists[15341163] = { ...Object.fromEntries(Object.entries(buildPlaylists[15083856]).filter(([name]) => !goneFrom1530.has(name))), Playlist_Omaha: [285, 2, 16, 4] };
+// 15.50 (CL-15526472): 15.30's (both builds' assets compared) without the 40 whose assets are gone. Mando's Bounty and NFL Rumble are still there, Rally Royale is
 // back, its Squads six teams, and Air Royale's three of 16 players have other ids.
-const goneFrom1550 = new Set(["33", "50v50HE", "50v50SAU", "5x20", "Barrier", "Barrier_12", "Barrier_16", "Barrier_16_B_Lava", "Close_50", "Deimos_50", "Disco_32", "Disco_32_Alt",
+const goneFrom1550 = new Set(["33", "50v50HE", "50v50SAU", "5x20", "Close_50", "Deimos_50", "Disco_32", "Disco_32_Alt",
   "Ground_Squads", "Hard_Squads", "Hover", "Hover_48", "Hover_64", "Slide_Duos", "Slide_Solo", "Soaring_Duos", "Soaring_Solo", "Soaring_Squads",
-  "Steady_Duos", "Steady_Solo", "Steady_Squads", "Vamp_Duo", "Beagles_Duos", "Behind_Duos", "Care_Duos", "Mash_Squads", "Paradise_Squads",
+  "Steady_Duos", "Steady_Solo", "Steady_Squads", "Beagles_Duos", "Behind_Duos", "Care_Duos", "Mash_Squads", "Paradise_Squads",
   "Respawn_20_Lava", "Respawn_20_Sif", "Respawn_Squads", "Strategic_Squads", "Swap_Squads_Respawn", "DADBRO_Squads", "Wax_Solo", "Pow_Solo",
-  "RespawnPB_Duos", "Uranium_P", "Wax_Duos", "Wax_Squads", "Race", "Infiltration", "Goose_Duos"].map((name) => `Playlist_${name}`));
+  "RespawnPB_Duos", "Uranium_P", "Wax_Duos", "Wax_Squads", "Race", "Goose_Duos"].map((name) => `Playlist_${name}`));
 buildPlaylists[15526472] = { ...Object.fromEntries(Object.entries(buildPlaylists[15341163]).filter(([name]) => !goneFrom1550.has(name))),
   Playlist_Vendetta_Solo: [1101, 48, 1, 1], Playlist_Vendetta_Duos: [1102, 48, 2, 2], Playlist_Vendetta_Trios: [1104, 48, 3, 3], Playlist_Vendetta_Squads: [1103, 48, 4, 4],
   Playlist_Argon_Solo: [10012, 16, 1, 1], Playlist_Argon_Duos: [10011, 8, 2, 2], Playlist_Argon_Squads: [10013, 6, 4, 4],
