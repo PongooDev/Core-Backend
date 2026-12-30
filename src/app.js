@@ -72,6 +72,7 @@ import { eulaRoutes } from "./services/eulatracking/agreements.js";
 import { contentControlsRoutes } from "./services/contentcontrols/users.js";
 import { socialBanRoutes } from "./services/socialban/bans.js";
 import { accessRoutes } from "./services/fortnite/access.js";
+import { assetDirectoryRoutes } from "./services/assets/directory.js";
 import { distributionPointRoutes } from "./services/launcher/distributionpoints.js";
 import { chatRoutes, chatWelcome, generalChatRooms } from "./services/fortnite/chat.js";
 import { linksRoutes } from "./services/links/links.js";
@@ -383,6 +384,8 @@ export function createApp(config, context = createContext(config)) {
   app.use(eulaRoutes(context));
   app.use(accessRoutes(context));
   app.use(distributionPointRoutes());
+  // 15.10's data asset directory (services/assets/directory.js).
+  app.use(assetDirectoryRoutes(context));
   app.use(profileRoutes(context));
   app.use(worldRoutes(context));
   app.use(structureLimitRoutes(context));

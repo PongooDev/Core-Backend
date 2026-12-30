@@ -441,6 +441,21 @@ const header = (filename, data) => ({
   length: data.length
 });
 
+// The config of the title files' second version, which 14.60 (CL-14786821), 15.00 and 15.10 ask for before each hotfix check and 15.20
+// (CL-15070882) too: FOnlineTitleFileMcpDispatcher (ctor 0xFFFF8008FE7D8820) GETs its ConfigUrl /api/cloudstorage/system/config. Without a
+// config the client turns V2 off and asks again at the next check; with one it keeps it for its ConfigCheckIntervalSeconds. The fields are the
+// parser's (0xFFFF8008FE8366C0; a transport's 0xFFFF8008FE836F50: ProxyStreamingFile, ProxySignatory, DirectDss, DirectS3). V2 downloads the
+// files through those transports, none of which Core has, so V2 is off and the client lists and downloads them as every build before.
+// isAuthenticated false makes the client ask once more; this route only answers a login. No system file is called "config" (they are .ini).
+const titleFileConfigUpdated = new Date().toISOString();
+const titleFileConfig = () => ({
+  lastUpdated: titleFileConfigUpdated,
+  disableV2: true,
+  isAuthenticated: true,
+  enumerateFilesPath: "/api/cloudstorage/system",
+  transports: {}
+});
+
 export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox, islandLinks, unvaulting, friends }) {
   const router = express.Router();
   // A gameserver logs in as its server account (CoreServer{n}) or takes the dedicated server client's token.
@@ -452,6 +467,8 @@ export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox,
   router.get("/fortnite/api/cloudstorage/system", requireAuth(tokens), (req, res) => {
     res.json(Object.entries(systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session))).map(([filename, data]) => header(filename, data)));
   });
+
+  router.get("/fortnite/api/cloudstorage/system/config", requireAuth(tokens), (req, res) => res.json(titleFileConfig()));
 
   router.get("/fortnite/api/cloudstorage/system/:filename", requireAuth(tokens), (req, res) => {
     const data = systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session))[req.params.filename];
