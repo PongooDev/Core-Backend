@@ -273,6 +273,13 @@ function everyTokenStyle() {
 // VTID_300_RustRemix_BackBling_ColorD both name BID_320_RustLordRemix's Material Mat3 (its paks; Mat4 has no token), so the
 // full locker gives the second token nothing new.
 const distinctStyles = (tokens) => new Set([...tokens.values()].map(({ cosmetic, channel, variant }) => `${cosmetic.toLowerCase()}|${channel}|${variant}`)).size;
+// Those of them the full locker gives: 15.20 (CL-15070882) starts BID_530's Parts Stage2 unlocked, which 13.00 to 15.10 lock behind
+// VTID_719, so the back bling has it from 15.20's data already, before that token's turn.
+const givenStyles = (tokens) => {
+  const unlocked = inBuild("15070882", () => athenaCosmetics()["AthenaBackpack:bid_530_blackknightfemale"]).variants.find(({ channel }) => channel === "Parts").unlocked;
+  assert.ok(unlocked.includes("Stage2") && tokens.has("cosmeticvarianttoken:vtid_719_blackknight_backbling_styled"));
+  return distinctStyles(tokens) - 1;
+};
 const ownsStyle = (profile, token) => (Object.values(profile.items).find((item) => item.templateId.toLowerCase() === token.cosmetic.toLowerCase())?.attributes.variants ?? [])
   .some((entry) => entry.channel === token.channel && entry.owned.includes(token.variant));
 
@@ -286,10 +293,10 @@ test("the full locker's styles: every style of every build's cosmetics, taken ba
     // The panel names no build.
     const session = openSession(store, name);
     grantFullLocker(session);
-    assert.equal(grantLockerStyles(session), distinctStyles(tokens), name);
+    assert.equal(grantLockerStyles(session), givenStyles(tokens), name);
     const { profile } = session.profile("athena");
     for (const [id, token] of tokens) assert.equal(ownsStyle(profile, token), true, `${name} ${id}`);
-    assert.equal(profile.coreGrantedStyles.length, distinctStyles(tokens));
+    assert.equal(profile.coreGrantedStyles.length, givenStyles(tokens));
     assert.deepEqual(fullLockerState(profile, session.profile("profile0").profile).styles, { owned: tokens.size, total: tokens.size });
     assert.equal(grantLockerStyles(session), 0, "once");
     // The style worn doesn't change, and no token waits for a cosmetic.
@@ -379,7 +386,7 @@ test("the admin panel's Grant full locker unlocks every style, counts them, and 
 
     const given = await admin("grant-all");
     assert.equal(given.status, 200);
-    assert.equal(given.body.granted.styles, distinctStyles(everyTokenStyle()));
+    assert.equal(given.body.granted.styles, givenStyles(everyTokenStyle()));
     assert.deepEqual(given.body.locker.styles, { owned: total, total });
     assert.equal(given.body.locker.granted, given.body.granted.cosmetics + given.body.granted.banners + given.body.granted.styles);
     assert.deepEqual((await admin("grant-all")).body.granted, { cosmetics: 0, banners: 0, styles: 0 });
