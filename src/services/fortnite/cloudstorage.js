@@ -504,8 +504,13 @@ export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox,
 // request) is served as before. Unlike before, a build with a copy keeps it when an older build saves after it: the older
 // build's file lacks the newer one's own bindings (3.3's has none of 4.1's emote keys), which the newer build would set to
 // their defaults again.
-const clientSettingsName = "clientsettings.sav";
-const isClientSettings = (filename) => filename.toLowerCase() === clientSettingsName;
+//
+// Each platform's game names its own file (Core-Backend #607): PC's is ClientSettings.Sav, 7.30's (CL-4834550) are
+// ClientSettingsAndroid.Sav on Android and ClientSettingsXboxOne.sav on Xbox One, and iOS and PS4 have theirs. All of the above goes
+// for each platform's file by itself: PC's copies are <changelist>.Sav, another platform's <changelist>-<platform>.Sav.
+//
+// The platform a settings file's name gives, in lower case ("" for PC's), or null for any other file.
+export const settingsPlatform = (filename) => /^clientsettings([a-z0-9]{0,32})\.sav$/i.exec(filename)?.[1].toLowerCase() ?? null;
 // From 10.31 at the latest (10.10's file is still plain; 10.31's, CL-8723043, isn't) the user cloud OSS compresses the
 // file before it uploads it ("MCP: File compression: 251.32kB => 9.17kB", 11.00 CL-9562734): the magic "ECFD", 63001,
 // 1, the record's size, then the record as one zlib stream. The record's header is read through it, or the file names no
@@ -544,21 +549,28 @@ export function userCloudStorageRoutes({ tokens, accounts, sessions, dataDir }) 
   const base = "/fortnite/api/cloudstorage/user/:accountId";
   const folder = (accountId) => path.join(dataDir, "accounts", accountId, "cloudstorage");
   const buildCopies = (accountId) => path.join(dataDir, "accounts", accountId, "clientsettings");
-  const buildCopy = (accountId, changelist) => path.join(buildCopies(accountId), `${changelist}.Sav`);
-  const requestBuild = (req) => (/^\d+$/.test(getBuild(req)) ? Number(getBuild(req)) : null);
+  const buildCopy = (accountId, platform, changelist) => path.join(buildCopies(accountId), `${changelist}${platform && `-${platform}`}.Sav`);
+  // The builds' copies of a platform's settings file: [{builder, file}].
+  function platformCopies(accountId, platform) {
+    const dir = buildCopies(accountId);
+    return (fs.existsSync(dir) ? fs.readdirSync(dir) : []).map((name) => /^(\d+)(?:-([a-z0-9]+))?\.Sav$/.exec(name))
+      .filter((match) => match && (match[2] ?? "") === platform)
+      .map((match) => ({ builder: Number(match[1]), file: path.join(dir, match[0]) }));
+  }
+  // The build by its own number, which its file's header has too: a console's differs from PC's (builds/detect.js).
+  const requestBuild = (req) => (/^\d+$/.test(ownBuild(req)) ? Number(ownBuild(req)) : null);
 
-  // The file of a user file's name the requesting build is given: the stored one, but ClientSettings.Sav's as above.
+  // The file of a user file's name the requesting build is given: the stored one, but a settings file's as above.
   // Null when there is none for it.
   function servedFile(req, filename) {
     const stored = path.join(folder(req.params.accountId), filename);
     if (!fs.existsSync(stored)) return null;
     const build = requestBuild(req);
-    if (!isClientSettings(filename) || build === null) return stored;
+    const platform = settingsPlatform(filename);
+    if (platform === null || build === null) return stored;
     const builder = fileBuilder(stored);
     if (builder === null || builder === build) return stored;
-    const dir = buildCopies(req.params.accountId);
-    const copies = (fs.existsSync(dir) ? fs.readdirSync(dir) : []).map((name) => /^(\d+)\.Sav$/.exec(name)).filter(Boolean)
-      .map((match) => ({ builder: Number(match[1]), file: path.join(dir, match[0]) }));
+    const copies = platformCopies(req.params.accountId, platform);
     const own = copies.find((copy) => copy.builder === build);
     if (own) return own.file;
     const older = [{ builder, file: stored }, ...copies].filter((copy) => copy.builder < build)
@@ -621,29 +633,32 @@ export function userCloudStorageRoutes({ tokens, accounts, sessions, dataDir }) 
     res.type("application/octet-stream").send(fs.readFileSync(file));
   });
 
-  // The body is read before any refusal, so the answer never cuts off an upload in progress. A ClientSettings.Sav is also
+  // The body is read before any refusal, so the answer never cuts off an upload in progress. A settings file is also
   // kept as its builder's copy; the one it replaces is kept as its own builder's first when that has none yet (a file
   // saved before Core kept copies), with its upload time.
   router.put(`${base}/:filename`, express.raw({ type: () => true, limit: "16mb" }), requireOwnerOrHost, checkFilename, (req, res) => {
     const data = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
-    if (isClientSettings(req.params.filename)) {
+    const platform = settingsPlatform(req.params.filename);
+    if (platform !== null) {
+      const copyOf = (changelist) => buildCopy(req.params.accountId, platform, changelist);
       const previous = fs.existsSync(req.file) ? fileBuilder(req.file) : null;
-      if (previous !== null && !fs.existsSync(buildCopy(req.params.accountId, previous))) {
+      if (previous !== null && !fs.existsSync(copyOf(previous))) {
         const { atime, mtime } = fs.statSync(req.file);
-        writeFile(buildCopy(req.params.accountId, previous), fs.readFileSync(req.file));
-        fs.utimesSync(buildCopy(req.params.accountId, previous), atime, mtime);
+        writeFile(copyOf(previous), fs.readFileSync(req.file));
+        fs.utimesSync(copyOf(previous), atime, mtime);
       }
       const builder = clientSettingsBuilder(data) ?? requestBuild(req);
-      if (builder !== null) writeFile(buildCopy(req.params.accountId, builder), data);
+      if (builder !== null) writeFile(copyOf(builder), data);
     }
     writeFile(req.file, data);
     res.status(204).end();
   });
 
-  // ClientSettings.Sav goes for every build, its copies with it.
+  // A platform's settings file goes for every build, its copies with it; the other platforms' stay.
   router.delete(`${base}/:filename`, requireOwnAccount, checkFilename, (req, res) => {
     fs.rmSync(req.file, { force: true });
-    if (isClientSettings(req.params.filename)) fs.rmSync(buildCopies(req.params.accountId), { recursive: true, force: true });
+    const platform = settingsPlatform(req.params.filename);
+    if (platform !== null) for (const { file } of platformCopies(req.params.accountId, platform)) fs.rmSync(file, { force: true });
     res.status(204).end();
   });
 

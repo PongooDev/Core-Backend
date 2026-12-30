@@ -298,6 +298,74 @@ test("a compressed ClientSettings.Sav names its build too, so 11.00 and 10.40 ea
   }
 });
 
+test("each platform's settings file is kept apart, per build too (Core-Backend #607)", async () => {
+  const backend = await startBackend();
+  try {
+    const { token, accountId } = await userLogin(backend.port, "TwoDevices");
+    const base = `/fortnite/api/cloudstorage/user/${accountId}`;
+    const copies = () => fs.readdirSync(path.join(backend.dataDir, "accounts", accountId, "clientsettings")).sort();
+    const on = (version, changelist, platform) => `Fortnite/++Fortnite+Release-${version}-CL-${changelist} ${platform}`;
+    const pc = on("7.30", 4834550, "Windows/10.0.19041.1.256.64bit");
+    const android = on("7.30", 4834550, "Android/9");
+    const put = async (agent, name, data) => assert.equal((await raw(backend.port, "PUT", `${base}/${name}`, token, data, agent)).status, 204);
+    async function served(agent, name, data) {
+      const listed = (await listAs(backend.port, base, token, agent)).find((file) => file.filename === name);
+      const read = await raw(backend.port, "GET", `${base}/${name}`, token, undefined, agent);
+      if (!data) {
+        assert.equal(listed, undefined);
+        assert.equal(read.status, 404);
+        return;
+      }
+      assert.equal(listed.hash, crypto.createHash("sha1").update(data).digest("hex"));
+      assert.ok(read.body.equals(data));
+    }
+    const of = (changelist, marker) => settingsOf(changelist, "++Fortnite+Release", marker);
+
+    // The reporter's order on 7.30: a setting on Android, then the game on PC, which saves its own and reads it back.
+    const [ofAndroid, ofPc, ofPc2] = [of(4834550, "Android"), of(4834550, "PC"), of(4834550, "PC again")];
+    await put(pc, "ClientSettings.Sav", ofPc);
+    await put(android, "ClientSettingsAndroid.Sav", ofAndroid);
+    await served(pc, "ClientSettings.Sav", ofPc);
+    await put(pc, "ClientSettings.Sav", ofPc2);
+    await served(pc, "ClientSettings.Sav", ofPc2);
+    await served(android, "ClientSettingsAndroid.Sav", ofAndroid);
+    assert.deepEqual(copies(), ["4834550-android.Sav", "4834550.Sav"]);
+
+    // A newer build's Android file isn't given to 7.30, whose own stays; an older build with none gets none, not PC's.
+    const newer = of(5046157, "Android 7.40");
+    await put(on("7.40", 5046157, "Android/9"), "ClientSettingsAndroid.Sav", newer);
+    await served(android, "ClientSettingsAndroid.Sav", ofAndroid);
+    await served(on("7.40", 5046157, "Android/9"), "ClientSettingsAndroid.Sav", newer);
+    await served(on("7.20", 4727874, "Android/9"), "ClientSettingsAndroid.Sav", null);
+    await served(on("7.40", 5046157, "Windows/10"), "ClientSettings.Sav", ofPc2);
+
+    // Xbox One's, iOS's and PS4's names. PS4's 4.1 has a changelist of its own, which its file's header holds.
+    for (const [name, platform] of [["ClientSettingsXboxOne.sav", "XboxOne/10"], ["ClientSettingsIOS.sav", "IOS/12.1"], ["ClientSettingsPS4.sav", "PS4/"]]) {
+      const [own, later] = [of(4052178, name), of(4834550, name)];
+      await put(on("4.1", 4052178, platform), name, own);
+      await put(on("7.30", 4834550, platform), name, later);
+      await served(on("4.1", 4052178, platform), name, own);
+      await served(on("7.30", 4834550, platform), name, later);
+    }
+
+    // Deleting one platform's file leaves the others and their copies.
+    assert.equal((await raw(backend.port, "DELETE", `${base}/ClientSettings.Sav`, token, undefined, pc)).status, 204);
+    await served(pc, "ClientSettings.Sav", null);
+    await served(android, "ClientSettingsAndroid.Sav", ofAndroid);
+    assert.equal((await raw(backend.port, "DELETE", `${base}/ClientSettingsAndroid.Sav`, token, undefined, android)).status, 204);
+    await served(android, "ClientSettingsAndroid.Sav", null);
+    await served(on("4.1", 4052178, "PS4/"), "ClientSettingsPS4.sav", of(4052178, "ClientSettingsPS4.sav"));
+
+    // Only letters and digits name a platform: any other name is a plain user file with no copies.
+    const before = copies();
+    for (const name of ["ClientSettings..Sav", "ClientSettings-x.Sav", "ClientSettings_r0.Sav", `ClientSettings${"a".repeat(33)}.Sav`]) await put(pc, name, ofPc);
+    assert.equal((await raw(backend.port, "PUT", `${base}/ClientSettings..%2F..%2Fx.Sav`, token, ofPc, pc)).status, 400);
+    assert.deepEqual(copies(), before);
+  } finally {
+    backend.close();
+  }
+});
+
 test("user files stay private and file names cannot leave the folder", async () => {
   const backend = await startBackend();
   try {

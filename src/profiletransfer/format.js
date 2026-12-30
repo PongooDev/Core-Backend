@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import zlib from "node:zlib";
 import { everyTemplateId } from "../gamedata/templates.js";
 import { defaultStats } from "../profiles/defaults.js";
-import { clientSettingsBuilder } from "../services/fortnite/cloudstorage.js";
+import { clientSettingsBuilder, settingsPlatform } from "../services/fortnite/cloudstorage.js";
 
 // 🟡 Core's own: an account's progress as one document, to move it between two Core backends (Core-Launcher's Move
 // profile page, services/core/profiletransfer.js). JSON:
@@ -271,11 +271,11 @@ function moveArena(arena, text) {
   return { seasons, ...(isObject(arena.subgroups) ? { subgroups: plain(arena.subgroups, text) } : {}) };
 }
 
-// The save files that are moved: the game's settings, one a build (services/fortnite/cloudstorage.js), and the storm
+// The save files that are moved: the game's settings, one a platform and build (services/fortnite/cloudstorage.js), and the storm
 // shields' builds, <core item id>_r<zone>_a<0|1>.sav.
-export const isMovedFile = (area, name) => (area === "clientsettings" ? /^\d{7,9}\.Sav$/.test(name)
-  : area === "cloudstorage" && (/^ClientSettings\.Sav$/i.test(name) || /^[A-Za-z0-9-]{1,64}_r\d{1,3}_a[01]\.sav$/i.test(name)));
-const isSettings = (area, name) => area === "clientsettings" || /^ClientSettings\.Sav$/i.test(name);
+export const isMovedFile = (area, name) => (area === "clientsettings" ? /^\d{7,9}(-[a-z0-9]{1,32})?\.Sav$/.test(name)
+  : area === "cloudstorage" && (settingsPlatform(name) !== null || /^[A-Za-z0-9-]{1,64}_r\d{1,3}_a[01]\.sav$/i.test(name)));
+const isSettings = (area, name) => area === "clientsettings" || settingsPlatform(name) !== null;
 
 function readFile(file) {
   if (!isObject(file) || typeof file.name !== "string" || !isMovedFile(file.area, file.name)) return null;

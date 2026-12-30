@@ -7,6 +7,7 @@ import { prepareForeignTemplates } from "../gamedata/templates.js";
 import { readJson, replaceFile, writeJson } from "../json-file.js";
 import { log } from "../log.js";
 import { openSession } from "../profiles/session.js";
+import { settingsPlatform } from "../services/fortnite/cloudstorage.js";
 import { backendStats, isMovedFile, isMovedProfile, readDocument, refuse, writeDocument } from "./format.js";
 
 // 🟡 Core's own: an account's progress read as a document, replaced by one, and put back from the backup every replacement
@@ -41,11 +42,17 @@ export function requireOutOfGame(context, account) {
   }
 }
 
+// PC's settings first, then the other platforms', then every other file.
+function settingsOrder(name) {
+  const platform = settingsPlatform(name);
+  return platform === null ? 2 : Number(platform !== "");
+}
+
 function moveableFiles(dataDir, accountId) {
   return fileAreas.flatMap((area) => names(path.join(folderOf(dataDir, accountId), area)).filter((name) => isMovedFile(area, name)).map((name) => {
     const file = path.join(folderOf(dataDir, accountId), area, name);
     return { area, name, file, at: fs.statSync(file).mtimeMs };
-  })).sort((a, b) => Number(/^ClientSettings\.Sav$/i.test(b.name)) - Number(/^ClientSettings\.Sav$/i.test(a.name))
+  })).sort((a, b) => settingsOrder(a.name) - settingsOrder(b.name)
     || fileAreas.indexOf(a.area) - fileAreas.indexOf(b.area) || b.at - a.at);
 }
 

@@ -92,6 +92,10 @@ test("a profile is retrieved from a friend's backend after the host's yes, repla
   fs.writeFileSync(account(friend, there, "arena.json"), JSON.stringify({ seasons: { 8: { hype: 300, division: 4, matches: ["secret-match"] } } }));
   fs.mkdirSync(account(friend, there, "cloudstorage"), { recursive: true });
   fs.writeFileSync(account(friend, there, "cloudstorage", "ClientSettings.Sav"), settingsSave(3724489));
+  // Another platform's settings come along as PC's do (Core-Backend #607).
+  fs.writeFileSync(account(friend, there, "cloudstorage", "ClientSettingsAndroid.Sav"), settingsSave(4834550));
+  fs.mkdirSync(account(friend, there, "clientsettings"), { recursive: true });
+  for (const name of ["3724489.Sav", "4834550-android.Sav"]) fs.writeFileSync(account(friend, there, "clientsettings", name), settingsSave(Number.parseInt(name, 10)));
   fs.writeFileSync(account(friend, there, "cloudstorage", "notes.txt"), "not a save");
   const before = stored(own, here, "profile0");
 
@@ -144,7 +148,8 @@ test("a profile is retrieved from a friend's backend after the host's yes, repla
   assert.equal(JSON.parse(fs.readFileSync(account(own, here, "stats.json"), "utf8")).playlists[2].kills, 90);
   assert.deepEqual(JSON.parse(fs.readFileSync(account(own, here, "stats.json"), "utf8")).mmr, { lastmodified: 5, adaptive: { rating: 1750, matches: 6 } });
   assert.equal(JSON.parse(fs.readFileSync(account(own, here, "arena.json"), "utf8")).seasons[8].hype, 300);
-  assert.deepEqual(fs.readdirSync(account(own, here, "cloudstorage")), ["ClientSettings.Sav"]);
+  assert.deepEqual(fs.readdirSync(account(own, here, "cloudstorage")).sort(), ["ClientSettings.Sav", "ClientSettingsAndroid.Sav"]);
+  assert.deepEqual(fs.readdirSync(account(own, here, "clientsettings")).sort(), ["3724489.Sav", "4834550-android.Sav"]);
 
   // One click puts the old one back, and that can be undone too.
   const { backups } = (await call(own.port, "GET", `${api}/own`, { token: here.token })).body;
