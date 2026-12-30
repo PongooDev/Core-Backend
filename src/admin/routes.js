@@ -1757,6 +1757,7 @@ export function adminRoutes(context) {
       showItemImages: req.body?.showItemImages,
       allowAutoRegistration: req.body?.allowAutoRegistration,
       requireHardwareId: req.body?.requireHardwareId,
+      requireNewLauncher: req.body?.requireNewLauncher,
       defaultFoundersAccess: req.body?.defaultFoundersAccess,
       remoteAdmin: req.body?.remoteAdmin,
       seasonalEvents: req.body?.seasonalEvents,

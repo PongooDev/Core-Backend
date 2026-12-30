@@ -2,6 +2,7 @@ import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { dedicatedServerClient } from "../../accounts/clients.js";
 import { isContactEmailLogin } from "../../accounts/email.js";
+import { isOldLauncher, oldLauncherText } from "../../accounts/launchers.js";
 import { isServerAccountName, validatePassword, verifyPassword } from "../../accounts/password.js";
 import { platformOf } from "../../accounts/platforms.js";
 import { allowsBuild, buildName, buildNotAllowed } from "../../builds/allowed.js";
@@ -33,6 +34,13 @@ function hardwareIdRequired(res, req, who) {
   log("Core", `Refused ${who}'s login from ${requestAddress(req)}: no hardware ID (admin panel, Require hardware ID)`);
   sendError(res, 403, "errors.com.epicgames.account.hardware_id_required",
     "This server requires Core's launcher: log in through an up-to-date Core launcher.");
+}
+
+// 🟡 Core's own: a launcher from before 2.0 (accounts/launchers.js). A 403, whose errorMessage those launchers show as it is for every
+// account; for one without a password they leave any other status to the game's own login.
+function oldLauncher(res, req, who) {
+  log("Core", `Refused ${who}'s login from ${requestAddress(req)}: an old Core launcher (admin panel, Require Core Launcher 2.0)`);
+  sendError(res, 403, "errors.com.epicgames.account.launcher_outdated", oldLauncherText);
 }
 
 // A refused sign-in's reason in the log (Core-Backend #491: the request log has only the 400, and a mobile client's
@@ -159,6 +167,9 @@ export function oauthRoutes({ accounts, bans, tokens, settings, resetTokens, exc
           log("Core", `Refused ${displayName}'s login from ${requestAddress(req)}: ${bans.describe(earlyBan.ban)}`);
           return refuseBan(res, earlyBan);
         }
+
+        // Before the password is checked, so it never counts as a failed one.
+        if (config.requireNewLauncher !== false && isOldLauncher(req, clientId)) return oldLauncher(res, req, displayName);
 
         // Regular player account: check IP failure tracker
         if (failureTracker.isBlocked(req)) {

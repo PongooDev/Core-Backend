@@ -328,6 +328,8 @@ const defaults = {
   // Core's launcher sent its machine id with it or the account has one from an earlier launcher login. Off by default, so
   // older launchers and players without the launcher still log in.
   requireHardwareId: false,
+  // The admin panel's "Require Core Launcher 2.0" (accounts/launchers.js): a player's sign-in from an older Core launcher is refused.
+  requireNewLauncher: true,
   sidebarWidth: 240,
   // Whether the seasonal events (events/events.js) run on the builds that shipped them (the admin panel's switch).
   seasonalEvents: true,
@@ -1347,6 +1349,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.showItemImages === "boolean") settings.showItemImages = partial.showItemImages;
       if (typeof partial.allowAutoRegistration === "boolean") settings.allowAutoRegistration = partial.allowAutoRegistration;
       if (typeof partial.requireHardwareId === "boolean") settings.requireHardwareId = partial.requireHardwareId;
+      if (typeof partial.requireNewLauncher === "boolean") settings.requireNewLauncher = partial.requireNewLauncher;
       if (partial.battlepass && typeof partial.battlepass === "object") {
         settings.battlepass = sanitizeBattlePass(partial.battlepass, settings.battlepass ?? defaults.battlepass);
       }

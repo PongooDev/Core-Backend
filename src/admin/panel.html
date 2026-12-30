@@ -3870,6 +3870,7 @@
       { ...friendsPage, title: "Behind a reverse proxy", text: "Behind a reverse proxy", keys: "proxy nginx caddy cloudflare tunnel" },
       { ...setAuth, title: "Password authentication", text: "Password Authentication", top: true, keys: "password passwords login logins security auth require", desc: "Make players log in with their own password." },
       { ...setAuth, title: "Require hardware ID", text: "Require Hardware ID", keys: "hardware hwid launcher ban login" },
+      { ...setAuth, title: "Require Core Launcher 2.0", text: "Require Core Launcher 2.0", keys: "launcher update version old outdated login" },
       { ...setAuth, title: "Web portal registration", text: "Web Portal Registration", keys: "register registration signup accounts portal" },
       { ...setAuth, title: "In-game auto-creation", text: "In-Game Auto-Creation", keys: "accounts create auto register login" },
       { ...setAuth, title: "Player web portal link", text: "Player Web Portal", keys: "portal link register password url" },
@@ -13319,6 +13320,14 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.requireHardwareId === true, (checked) =>
               save({ requireHardwareId: checked }, checked ? "Hardware ID required" : "Hardware ID no longer required"))),
           el("p", { class: "note", text: "Core's launcher (v1.0.74 and later) sends a hash of the player's PC with its login; the backend keeps only a salted hash of it, which hardware bans use. On, a player's login is refused unless it came through such a launcher, or the account logged in through one before (the game's own login sends no hash). Off, older launchers and players without the launcher log in as before." }));
+      const panelNewLauncher = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "Require Core Launcher 2.0" }),
+              settings.requireNewLauncher !== false ? chip("Required", "good") : chip("Not required")),
+            toggleSwitch(settings.requireNewLauncher !== false, (checked) =>
+              save({ requireNewLauncher: checked }, checked ? "Core Launcher 2.0 required" : "Older Core launchers may sign in"))),
+          el("p", { class: "note", text: "On, a player who signs in with a Core launcher older than 2.0 is told to press Update first. Players already in a game, the game itself, gameservers and other launchers aren't affected. Launchers older than v1.0.74 can't be told from other clients, so they still get in." }));
       const panelBuilds = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const builds = settings.knownBuilds ?? [];
@@ -13720,7 +13729,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const [settingsSubtabs, settingsContent] = subtabSections(settingsTabs, state.settingsSub, (key) => key === "general"
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
-          ? [panelPassword, panelHardwareId, panelPortalReg, panelPortal]
+          ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
           : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
