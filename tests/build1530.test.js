@@ -18,7 +18,7 @@ import { dataBuild } from "../src/gamedata/read.js";
 import { toBuildPaths } from "../src/gamedata/world.js";
 import { awardVictory, setUpAthena } from "../src/profiles/athena.js";
 import { brokenChallenges, challengeWeekCount } from "../src/profiles/challenges.js";
-import { fullProfile } from "../src/profiles/changes.js";
+import { changeTemplate, fullProfile, trackChanges, visibleChanges } from "../src/profiles/changes.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { rollWorkerAttributes } from "../src/profiles/workers.js";
@@ -103,6 +103,13 @@ test("Save the World's map keeps its answers, with the packages 15.30 moved to i
   assert.match(survivor.attributes.portrait, /^\/Game\/UI\/Icons\//);
   const sent = (build) => inBuild(build, () => fullProfile({ stats: {}, items: { one: survivor } })).items.one.attributes.portrait;
   assert.deepEqual([sent(v1521), sent(v1530)], [survivor.attributes.portrait, survivor.attributes.portrait.replace("/Game/", "/SaveTheWorld/")]);
+  // As a change too, each still known by its template: without it the views of profile0 leave the item out.
+  const tracker = trackChanges({ items: {}, stats: { attributes: {} } });
+  tracker.addItem("one", survivor);
+  tracker.addItem("two", { templateId: "Currency:mtxgiveaway", quantity: 1, attributes: {} });
+  const changes = inBuild(v1530, () => visibleChanges(tracker.changes));
+  assert.deepEqual(changes.map(changeTemplate), ["Worker:workerbasic_sr_t01", "Currency:mtxgiveaway"]);
+  assert.match(changes[0].item.attributes.portrait, /^\/SaveTheWorld\//);
 });
 
 test("the Boundless outfits are out of competitive modes on 15.30 alone; Arena's loot needs no hotfix there", () => {

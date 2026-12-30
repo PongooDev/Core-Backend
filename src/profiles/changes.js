@@ -100,7 +100,14 @@ export const changeTemplate = (change) => changeTemplates.get(change);
 export function visibleChanges(changes, isHidden = isForeignTemplate) {
   return changes.filter((change) => !(changeTemplates.has(change) && isHidden(changeTemplates.get(change))))
     .map((change) => {
-      if (change.changeType === "itemAdded" && hasMovedPackages()) return { ...change, item: withBuildPortrait(change.item) };
+      if (change.changeType === "itemAdded" && hasMovedPackages()) {
+        const item = withBuildPortrait(change.item);
+        if (item === change.item) return change;
+        // The copy keeps its template: the views of profile0 sort the changes by it (profiles/session.js).
+        const sent = { ...change, item };
+        changeTemplates.set(sent, changeTemplates.get(change));
+        return sent;
+      }
       if (change.changeType !== "statModified" || change.name !== alertRecord) return change;
       const value = readableAlertRecord(change.value);
       return value === change.value ? change : { ...change, value };
