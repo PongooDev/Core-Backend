@@ -159,7 +159,16 @@
       "items": ["AthenaCharacter:cid_992_athena_commando_f_typhoon_lpfu6", "AthenaBackpack:bid_690_typhoonfemale_1nbfz", "AthenaPickaxe:pickaxe_id_542_typhoonfemale1h_ctevq", "AthenaCharacter:cid_993_athena_commando_m_typhoonrobot_2yrgv", "AthenaBackpack:bid_689_typhoonrobot_smlz7", "AthenaPickaxe:pickaxe_id_543_typhoonrobotmale_s4b4m", "AthenaDance:eid_typhoon_vo9of"] },
     "tess": { "title": "Tess Bundle", "price": 1800, "firstBuild": 15070882, "displayAsset": "DA_Featured_DollfaceBundle",
       "note": "first sold on 7 February 2021 (after 15.20, whose paks have all of it); the history pages say 1,200, the outfit's own price, the news of its first days 1,800",
-      "items": ["AthenaCharacter:cid_a_008_athena_commando_f_combatdoll", "AthenaBackpack:bid_696_combatdoll", "AthenaPickaxe:pickaxe_id_534_combatdollfemale", "AthenaGlider:glider_id_271_combatdoll", "AthenaItemWrap:wrap_316_combatdoll"] }
+      "items": ["AthenaCharacter:cid_a_008_athena_commando_f_combatdoll", "AthenaBackpack:bid_696_combatdoll", "AthenaPickaxe:pickaxe_id_534_combatdollfemale", "AthenaGlider:glider_id_271_combatdoll", "AthenaItemWrap:wrap_316_combatdoll"] },
+    "theflash": { "title": "The Flash Bundle", "price": 2200, "firstBuild": 15341163, "displayAsset": "DA_Featured_TarBundle",
+      "note": "first sold on 14 February 2021 (15.30)",
+      "items": ["AthenaCharacter:cid_a_010_athena_commando_m_tar_46fmc", "AthenaBackpack:bid_586_tar_dijgh", "AthenaPickaxe:pickaxe_id_548_tarmale_8x3by", "AthenaDance:eid_tar_s9yve", "AthenaLoadingScreen:lsid_273_tar_itj9s"] },
+    "loeyaslocker": { "title": "Loeya's Locker Bundle", "price": 2200, "firstBuild": 15341163, "displayAsset": "DA_Featured_Architect_FemaleCupid_Bundle",
+      "note": "sold on 10 February 2021 (15.30); its items are one guide's list (afkgaming.com), all in that day's shop",
+      "items": ["AthenaCharacter:cid_523_athena_commando_f_cupid", "AthenaBackpack:bid_352_cupidfemale", "AthenaPickaxe:pickaxe_id_057_jailbird", "AthenaDance:eid_discofever", "AthenaItemWrap:wrap_113_zeropointfloor"] },
+    "squatingdogslocker": { "title": "Squatingdog's Locker Bundle", "price": 2500, "firstBuild": 15341163, "displayAsset": "DA_Featured_Architect_MaleExercise_Bundle",
+      "note": "15.30's files have its name and picture; its items are the Fortnite Archive wiki's list",
+      "items": ["AthenaCharacter:cid_186_athena_commando_m_exercise", "AthenaBackpack:bid_087_exercisemale", "AthenaPickaxe:pickaxe_flamingo", "AthenaGlider:glider_id_068_garageband", "AthenaDance:eid_jazzdance"] }
   },
   "notListed": {
     "Sinister Striker": "an outfit sold with its back bling, its offer the season history's (tools/itemshop/rules.mjs bundles)",
@@ -190,10 +199,8 @@
     "Space Gear Bundle": "sold in Season 5 after 15.00, which lacks items of it",
     "Lazarbeam Bundle": "sold in Season 5 after 15.00, which lacks items of it",
     "Pizo's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
-    "Loeya's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
     "SypherPK's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
     "Fresh's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
-    "EpikWhale's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found",
-    "Squatingdog's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found"
+    "EpikWhale's Locker Bundle": "sold in Season 5 after 15.00; what was in it wasn't found"
   }
 }
