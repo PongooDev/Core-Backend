@@ -65,6 +65,7 @@ test("a longer id of Epic's is found by the 16 characters the TV keeps, the host
   const [long] = epicVideoIds;
   const cut = long.slice(0, 16);
   assert.deepEqual(creativeVideoShow(cut, ["15070882"], {}), { programme: long });
+  for (const each of epicVideoIds) assert.deepEqual(creativeVideoShow(each.slice(0, 16), ["15070882"], {}), { programme: each });
   assert.equal(creativeVideoShow(cut, ["11371844"], {}), null);
   assert.equal(creativeVideoShow(cut, ["15070882"], { creativeVideos: [{ id: cut, video: address }] }).blurl.playlists[0].url, address);
   assert.deepEqual([...longVideoIds(["ABCDEFGHIJKLMNOPQ", "ABCDEFGHIJKLMNOPR", "ZBCDEFGHIJKLMNOPQ", "short"])], [["ZBCDEFGHIJKLMNOP", "ZBCDEFGHIJKLMNOPQ"]], "a shared beginning names neither");
@@ -93,6 +94,41 @@ test("the admin panel fills in one of Epic's videos from its id or link, and say
     upstream.close();
     upstream.closeAllConnections();
     assert.equal((await ask(long)).body.there, null, "the CDN can't be asked");
+  } finally {
+    backend.close();
+    upstream.close();
+  }
+});
+
+test("an id of Epic's that Core doesn't know plays with the 16 letters the panel gives for it", async () => {
+  const unknown = "ZyXwVuTsRqPoNmLkJi";
+  const asked = [];
+  const upstream = http.createServer((req, res) => {
+    asked.push(req.url);
+    res.statusCode = req.url.startsWith(`/${unknown}/`) ? 200 : 404;
+    res.end("epic");
+  });
+  upstream.listen(0, "127.0.0.1");
+  await once(upstream, "listening");
+  const backend = await startBackend({ videoUpstream: () => ({ request: http.request, host: "127.0.0.1", port: upstream.address().port }) });
+  const tv = (vuid) => new Promise((resolve, reject) => {
+    http.get({ host: "127.0.0.1", port: backend.port, path: `${cdn}/${vuid}/master.blurl`,
+      headers: { Host: new URL(cdn).host, "User-Agent": "Fortnite/++Fortnite+Release-15.20-CL-15070882 Windows/10.0.19045.1.768.64bit" } }, (response) => {
+      response.resume();
+      response.on("end", () => resolve(response.statusCode));
+    }).on("error", reject);
+  });
+  try {
+    assert.ok(!epicVideoIds.includes(unknown));
+    assert.equal(await tv(unknown.slice(0, 16)), 404, "cut, Epic doesn't know it");
+    const { body: found } = await get(backend.port, `/admin/api/party-royale/epic-video?text=${unknown}`);
+    assert.deepEqual(found, { id: unknown, video: `https://fortnite-vod.akamaized.net/${unknown}/master.m3u8`, tvId: unknown.slice(0, 16), there: true });
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { creativeVideos: [{ id: found.tvId, video: found.video }] })).status, 200);
+    asked.length = 0;
+    assert.equal(await tv(found.tvId), 200);
+    assert.deepEqual(asked, [`/${unknown}/master.blurl`]);
+    // The whole id, as "cheat tvvideo" sets it on the TV, needs no entry.
+    assert.equal(await tv(unknown), 200);
   } finally {
     backend.close();
     upstream.close();

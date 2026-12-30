@@ -19,8 +19,12 @@ const isVideoId = (id) => typeof id === "string" && /^[A-Za-z0-9]{1,16}$/.test(i
 const isTaken = (id) => partyRoyaleScreens.some(({ programme }) => programme === id) || isRadioStation(id);
 
 // Epic's videos whose id is longer than the option takes, on every host, whatever island: the TV asks for the first 16 characters. Ids alone; the videos
-// stay on Epic's CDN. Two with the same beginning are both left out.
-export const epicVideoIds = ["nVlEThTTKRNJGQdSXr"];
+// stay on Epic's CDN. Two with the same beginning are both left out. The first four are players' (PongooDev/CoreV2#1226), the others Epic's content pages name
+// (videoUID); each was there on 2026-12-30.
+export const epicVideoIds = [
+  "nVlEThTTKRNJGQdSXr", "onTKmMCXlcMVUuLkVO", "cYkcLnxmpgTPinOHHH", "KbenSdBSAVcxajRMEP",
+  "EQgTsHSOVUyiYSBXXT", "LwftzrskCAwXgBKFzw", "eRjHgPkwSFByXTBEBm"
+];
 const tvIdOf = (id) => id.slice(0, 16);
 export const longVideoIds = (ids) => new Map(ids.filter((id) => id.length > 16 && ids.every((other) => other === id || tvIdOf(other) !== tvIdOf(id))).map((id) => [tvIdOf(id), id]));
 const epicLongIds = longVideoIds(epicVideoIds);
