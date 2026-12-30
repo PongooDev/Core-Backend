@@ -74,6 +74,10 @@ test("codes, paths and the link's shape", () => {
   // 8.51's hub rifts by the bus (PongooDev/CoreV2#654): its PlaylistConditionalFlags, which 8.50 doesn't have.
   assert.doesNotMatch(creativeRuntimeOptions(6058028, null).join(" "), /PlaylistConditionalFlags/);
   assert.deepEqual(creativeRuntimeOptions(6165369, null).slice(-2), ["!PlaylistConditionalFlags=ClearArray", "+PlaylistConditionalFlags=BR_Portals_Enabled"]);
+  // From 13.00 the build's own ini closes them (PongooDev/CoreV2#1255).
+  assert.match(creativeRuntimeOptions(13498980, null).join(" "), /BR_Portals_Enabled/);
+  assert.doesNotMatch(creativeRuntimeOptions(13649278, null).join(" "), /PlaylistConditionalFlags/);
+  assert.doesNotMatch(creativeRuntimeOptions(15070882, null).join(" "), /PlaylistConditionalFlags/);
 });
 
 test("a creator's server publishes their island; its code, its file, its author's list, favorites and the featured rifts follow", async () => {

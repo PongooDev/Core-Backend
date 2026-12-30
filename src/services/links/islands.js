@@ -381,6 +381,10 @@ export function sanitizeFeatured(list) {
 export const creativeLinksBuild = 4667333;
 const playlistCuratedContentBuild = 6573057;
 export const playlistConditionalFlagsBuild = 6165369;
+// From 13.00 (CL-13649278) to 15.20 the build's own DefaultRuntimeOptions.ini has +PlaylistConditionalFlags=BR_No_Portals_Enabled:
+// Epic had closed those rifts (the Creative map has no Battle Royale island under them), so the line stays the build's and the pads empty
+// (PongooDev/CoreV2#1255: rifts that led nowhere).
+export const noBattleRoyalePortalsBuild = 13649278;
 const quoted = (text) => `"${text}"`;
 // The play-only Creative playlist a Matchmaking Portal's published island is queued as (playlistlinks.js
 // bucketForLinkCode). Epic's Playlist_Creative_MMS_* load BP_FortVolumeDirectMatch_MMS, whose level save component has
@@ -445,7 +449,7 @@ export function playlistCuratedHub(build, islandLinks, settingsValue) {
 export function creativeRuntimeOptions(build, islandLinks, settingsValue = undefined) {
   if (Number(build) < creativeLinksBuild) return [];
   const featured = islandLinks?.activeFeatured?.() ?? [];
-  const conditional = Number(build) >= playlistConditionalFlagsBuild ? ["!PlaylistConditionalFlags=ClearArray", "+PlaylistConditionalFlags=BR_Portals_Enabled"] : [];
+  const conditional = Number(build) >= playlistConditionalFlagsBuild && Number(build) < noBattleRoyalePortalsBuild ? ["!PlaylistConditionalFlags=ClearArray", "+PlaylistConditionalFlags=BR_Portals_Enabled"] : [];
   return ["PublishingEnabledForWhitelistedAccounts=true", "bEnableIslandCheckpoints=true", "bEnableIslandCodeEntryOnCuratedPortal=true",
     "!CuratedLinkCodes=ClearArray", ...featured.map((code) => `+CuratedLinkCodes=${code}`), ...conditional,
     ...playlistCuratedContent(build, islandLinks, settingsValue), ...playlistCuratedHub(build, islandLinks, settingsValue)];
