@@ -150,7 +150,16 @@
       "items": ["AthenaCharacter:cid_729_athena_commando_m_neon", "AthenaBackpack:bid_669_neonmale", "AthenaCharacter:cid_731_athena_commando_f_neon", "AthenaBackpack:bid_670_neonfemale", "AthenaPickaxe:pickaxe_id_524_neon", "AthenaGlider:glider_id_266_neon", "AthenaItemWrap:wrap_314_neon"] },
     "edgefactor": { "title": "Edge Factor Bundle", "price": 2300, "firstBuild": 14937640, "displayAsset": "DA_Featured_StarsBundle",
       "note": "first sold on 7 January 2021 (15.10)",
-      "items": ["AthenaCharacter:cid_730_athena_commando_m_stars", "AthenaBackpack:bid_667_starsmale", "AthenaCharacter:cid_732_athena_commando_f_stars", "AthenaBackpack:bid_668_starsfemale", "AthenaPickaxe:pickaxe_id_527_stars", "AthenaGlider:glider_id_269_stars"] }
+      "items": ["AthenaCharacter:cid_730_athena_commando_m_stars", "AthenaBackpack:bid_667_starsmale", "AthenaCharacter:cid_732_athena_commando_f_stars", "AthenaBackpack:bid_668_starsfemale", "AthenaPickaxe:pickaxe_id_527_stars", "AthenaGlider:glider_id_269_stars"] },
+    "thegrefg": { "title": "TheGrefg Bundle", "price": 1800, "firstBuild": 15070882, "displayAsset": "DA_Featured_GrilledCheese_Bundle",
+      "note": "first sold on 16 January 2021 (15.20)",
+      "items": ["AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k", "AthenaBackpack:bid_687_grilledcheese_c9fb6", "AthenaPickaxe:pickaxe_id_538_grilledcheesemale_z7ymw", "AthenaDance:eid_grilledcheese_n31c9"] },
+    "futurewar": { "title": "Future War Bundle", "price": 2800, "firstBuild": 15070882, "displayAsset": "DA_Featured_TyphoonBundle",
+      "note": "first sold on 21 January 2021 (15.20)",
+      "items": ["AthenaCharacter:cid_992_athena_commando_f_typhoon_lpfu6", "AthenaBackpack:bid_690_typhoonfemale_1nbfz", "AthenaPickaxe:pickaxe_id_542_typhoonfemale1h_ctevq", "AthenaCharacter:cid_993_athena_commando_m_typhoonrobot_2yrgv", "AthenaBackpack:bid_689_typhoonrobot_smlz7", "AthenaPickaxe:pickaxe_id_543_typhoonrobotmale_s4b4m", "AthenaDance:eid_typhoon_vo9of"] },
+    "tess": { "title": "Tess Bundle", "price": 1800, "firstBuild": 15070882, "displayAsset": "DA_Featured_DollfaceBundle",
+      "note": "first sold on 7 February 2021 (after 15.20, whose paks have all of it)",
+      "items": ["AthenaCharacter:cid_a_008_athena_commando_f_combatdoll", "AthenaBackpack:bid_696_combatdoll", "AthenaPickaxe:pickaxe_id_534_combatdollfemale", "AthenaGlider:glider_id_271_combatdoll", "AthenaItemWrap:wrap_316_combatdoll"] }
   },
   "notListed": {
     "Sinister Striker": "an outfit sold with its back bling, its offer the season history's (tools/itemshop/rules.mjs bundles)",
