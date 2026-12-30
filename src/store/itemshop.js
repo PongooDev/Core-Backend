@@ -373,7 +373,8 @@ export function configureSeasonStarts(recorder, buildRecorder) {
 const buildReplays = [{ id: "15.10", season: 15, builds: [14937640, 15014719], day: "2020-12-15" },
   { id: "15.20", season: 15, builds: [15070882], day: "2021-01-13" },
   { id: "15.21", season: 15, builds: [15083856], day: "2021-01-20" },
-  { id: "15.30", season: 15, builds: [15341163], day: "2021-02-02" }];
+  { id: "15.30", season: 15, builds: [15341163], day: "2021-02-02" },
+  { id: "15.50", season: 15, builds: [15526472], day: "2021-03-02" }];
 export const hasBuildReplay = (season) => buildReplays.some((entry) => entry.season === Number(season));
 export const buildReplayIds = Object.fromEntries(buildReplays.map(({ id, season }) => [id, season]));
 // The admin panel's previews: a season not started yet shows as starting today, without starting it.

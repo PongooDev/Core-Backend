@@ -2561,7 +2561,7 @@ const discoverableQuests = ["athenaquest_cb_wood_1", "athenaquest_cb_stone_1", "
 // 14.50 (CL-14643651) has taken all of them away and has one new: Grave mistake (AthenaQuestActor_DF_DbGF_Statue, on Apollo_Terrain_Sub_C6), as has 14.60 (CL-14786821). 15.00 (CL-14835335) has none.
 const discoverableQuestsOn = { 14312695: ["athenaquest_df_bb2"], 14456520: ["athenaquest_df_gl1"],
   14550713: ["athenaquest_df_gl1", "athenaquest_df_gl2", "athenaquest_df_gl3"], 14643651: ["athenaquest_df_gbgf1"], 14786821: ["athenaquest_df_gbgf1"] };
-const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163]);
+const downfallGoneBuilds = new Set([14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163, 15526472]);
 const discoverableQuestsOf = (build) => (downfallGoneBuilds.has(build) ? discoverableQuests.filter((id) => !id.startsWith("athenaquest_df_")) : discoverableQuests);
 function settleDiscoverableQuests(session) {
   const tracker = session.profile("athena");

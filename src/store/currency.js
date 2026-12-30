@@ -1224,7 +1224,7 @@ export function settleCrewMembership(session) {
 // A member's Crew Pack of the set the build's shop has now (Core-Backend #609): Epic's subscribers got each month's without buying it. It is the
 // purchase's own, with its count, so each set comes once however it was got, an earlier month's too when the host goes back to it. None while the
 // host's packs are off, or before the account's Battle Royale profile is in the build's season (ClientQuestLogin brings it there).
-// 🟡 15.00 to 15.30 have one gift box for Crew, the purchase's.
+// 🟡 15.00 to 15.50 have one gift box for Crew, the purchase's.
 export function giveCrewPack(session, settings, now = new Date()) {
   if (!hasCrew() || settings?.vbuckPacks === false) return;
   const { profile } = session.profile("profile0");
