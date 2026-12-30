@@ -1999,6 +1999,18 @@ if (hasAthenaGameData || provider.TryLoadPackage("FortniteGame/Content/Balance/D
         var removedAtEnd = (newestSeason["TokensToRemoveAtSeasonEnd"]?.AsArray() ?? []).Select(entry => assetTypes.TemplateId(ObjectPath(AssetPath(entry))))
             .Where(templateId => templateId is not (null or "" or "None")).Cast<object>().ToList();
         if (removedAtEnd.Count > 0) athenaSeason["removedAtSeasonEnd"] = removedAtEnd;
+        // What an update in the season's middle gives and takes back (MidSeasonUpdates, 15.20's AthenaSeason15 the first Core has read: the Predator's
+        // schedules for the mystery ones with the Battle Pass, and the XP coins' for everyone), each with the levels it asks for.
+        var midSeason = (newestSeason["MidSeasonUpdates"]?.AsArray() ?? []).OfType<JsonObject>().Select(update => (object)new SortedDictionary<string, object>(StringComparer.Ordinal)
+        {
+            ["seasonLevel"] = update["SeasonLevelRequirement"]?.GetValue<int>() ?? 0,
+            ["bookLevel"] = update["BookLevelRequirement"]?.GetValue<int>() ?? 0,
+            ["seasonPurchased"] = update["SeasonPurchasedRequirement"]?.GetValue<bool>() ?? false,
+            ["grants"] = RewardList(update["Grants"]?["Rewards"], assetTypes),
+            ["removals"] = (update["Removals"]?.AsArray() ?? []).Select(entry => assetTypes.TemplateId(ObjectPath(AssetPath(entry))))
+                .Where(templateId => templateId is not (null or "" or "None")).Cast<object>().ToList()
+        }).ToList();
+        if (midSeason.Count > 0) athenaSeason["midSeasonUpdates"] = midSeason;
         // From 11.00 (CL 9603448, Chapter 2 Season 1) a season can be XP only (bXpOnlySeason): no Battle Stars, the
         // tiers on the season levels' own curve (BookXpCurve is SeasonXpCurve, Athena_Season11_XP), the levels going on
         // past NumSeasonLevels on SeasonXpOnlyExtendedCurve (FAthenaExtendedXPCurveEntry rows keyed by level: XpPerLevel
@@ -2246,6 +2258,11 @@ if (athenaSeason is not null && athenaSeason.ContainsKey("challengeSchedulesAlwa
         // and the ones the season gives everyone (SeasonGrantsToEveryone: 11.00's Season11_Feat_BundleSchedule, which
         // nothing else names; the others it gives are in challengeSchedulesAlwaysShown too).
         .Concat((athenaSeason.TryGetValue("grantsToEveryone", out var everyone) ? (List<object>)everyone : [])
+            .Select(reward => (string)((SortedDictionary<string, object>)reward)["templateId"]).Where(templateId => templateId.StartsWith("ChallengeBundleSchedule:", StringComparison.OrdinalIgnoreCase))
+            .Select(templateId => templateId.Split(':')[1].ToLowerInvariant()))
+        // and an update's in the season's middle (MidSeasonUpdates: 15.20's Season15_Schedule_Event_CoinCollect, which nothing else names).
+        .Concat((athenaSeason.TryGetValue("midSeasonUpdates", out var updates) ? (List<object>)updates : [])
+            .SelectMany(update => (List<object>)((SortedDictionary<string, object>)update)["grants"])
             .Select(reward => (string)((SortedDictionary<string, object>)reward)["templateId"]).Where(templateId => templateId.StartsWith("ChallengeBundleSchedule:", StringComparison.OrdinalIgnoreCase))
             .Select(templateId => templateId.Split(':')[1].ToLowerInvariant()))
         // and the event schedules (5.10's Schedule_Birthday2018_BR, given while its event flag runs).

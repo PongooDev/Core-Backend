@@ -300,6 +300,8 @@ test("the admin panel gives the full locker and takes back only what it gave", a
       ...inBuild("14835335", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("14786821", athenaCosmetics)[id] && !inBuild("14835335", athenaCosmetics)[id].neverPersisted),
       // 15.10's (Black Panther, Captain Marvel, Taskmaster, Green Arrow, the Frost Legends...).
       ...inBuild("15014719", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("14835335", athenaCosmetics)[id] && !inBuild("15014719", athenaCosmetics)[id].neverPersisted),
+      // 15.20's (TheGrefg, Sarah Connor and the T-800, Snake Eyes, the football set, Orin, Tess...).
+      ...inBuild("15070882", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("15014719", athenaCosmetics)[id] && !inBuild("15070882", athenaCosmetics)[id].neverPersisted),
       // 13.00's (Chapter 2 Season 3's Battle Pass and shop sets).
       ...inBuild("13649278", () => Object.keys(athenaCosmetics())).filter((id) => !inBuild("13498980", athenaCosmetics)[id] && !inBuild("13649278", athenaCosmetics)[id].neverPersisted),
       // 1.11's Winter Bus (back in 7.10's data), 3.5.2's Smooth Ride and 3.6's Ride the Lightning.
@@ -422,13 +424,13 @@ test("what giveAllCosmetics gave stays once the panel gives the full locker", ()
   // Season 3's Battle Pass and shop sets) and its eight banners, and 13.20's sixty-three (Captain America, the Chomps set...; OtherBanner28, gone from its data, still earlier builds'), and 13.30's forty-four (Galaxy Scout, Dummy, Unpeely...; no new banner), and
   // 13.40's fifty-three (Derby Dynamo, Axo, Bryne...) and its banner (BRS13_Yonezu), and 14.00's ninety-eight (Season 14's Battle Pass...) and its nine banners (BRS14_HighTower...),
   // 14.10's fifty-one (the Boundless set...) and its banner (BRS14_PSPlusPack11), 14.20's thirty-eight (Blade, Hyacinth and Morro...; no new banner), 14.30's forty-two, 14.40's seventy-one (the Ghostbusters, Baba Yaga...; no new banner), and 14.50's sixty-eight (the first defaults, Ghost Rider...).
-  assert.deepEqual(grantFullLocker(session), { cosmetics: 3684, banners: inBuild("15014719", bannerIds).length + 1 - held });
+  assert.deepEqual(grantFullLocker(session), { cosmetics: 3731, banners: inBuild("15070882", bannerIds).length + 1 - held });
   session.commit();
   for (const profileId of ["athena", "profile0"]) createProfileStore(dataDir).save(session.profile(profileId).profile);
 
   session = locker({});
-  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 3684);
-  assert.equal(removeFullLocker(session).cosmetics, total + 3684 - 6);
+  assert.equal(Object.keys(session.profile("athena").profile.items).length, total + 3731);
+  assert.equal(removeFullLocker(session).cosmetics, total + 3731 - 6);
 })));
 
 // Core-Backend #161: the full locker gave Cert's EID_GunShow, a consumable emote no one was given, which 1.11's emote

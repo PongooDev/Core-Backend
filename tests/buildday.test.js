@@ -110,6 +110,11 @@ test("the host's own season start is every build's, and one he takes away starts
   assert.deepEqual([host.saved().seasonStartsSet, host.saved().buildStarts], [[], { "15.10": dayAgo(0) }]);
 }));
 
+test("a season's page, which shows 15.20's data, stays on 15.10's day for a host who hasn't played 15.20", () => onBackend({ seasonStarts: { 15: dayAgo(5) } }, async () => {
+  assert.equal(momentDay(v1510), "2020-12-15");
+  assert.equal(onSeasonPage(() => inBuild(v1520, () => new Date(seasonStart()).toISOString().slice(0, 10))), dayAgo(13));
+}));
+
 test("a season's page keeps the season's days until 15.10 has been played", () => onBackend({ seasonStarts: { 15: dayAgo(5) } }, async () => {
   const start = () => onSeasonPage(() => inBuild(v1510, () => new Date(seasonStart()).toISOString().slice(0, 10)));
   assert.equal(start(), dayAgo(5));

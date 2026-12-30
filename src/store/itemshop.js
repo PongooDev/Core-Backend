@@ -384,7 +384,8 @@ export function withoutSeasonStartRecording(fn) {
     recordSeasonStarts = was;
   }
 }
-// The same for a page of a whole season, which shows its newest build: a build of buildReplays the host hasn't played yet has the season's start there.
+// The same for a page of a whole season, which shows its newest build: a build of buildReplays the host hasn't played yet has the start of
+// the one before it that he has there, else the season's.
 export function onSeasonPage(fn) {
   const was = servedBuildsOnly;
   servedBuildsOnly = true;
@@ -412,7 +413,10 @@ export function seasonStart(season = seasonOfBuild(), now = new Date(), override
   if (!replay || !buildStartRecorder || config?.seasonStarts?.[season] || events?.seasonStartsSet?.includes(String(season))) return start;
   let first = startOf(events?.buildStarts?.[replay.id]);
   if (isNaN(first)) {
-    if (servedBuildsOnly) return start;
+    if (servedBuildsOnly) {
+      const played = buildReplays.slice(0, buildReplays.indexOf(replay)).findLast((entry) => entry.season === replay.season && events?.buildStarts?.[entry.id]);
+      return played ? seasonStart(season, now, overrideConfig, played.builds.at(-1)) : start;
+    }
     if (recordSeasonStarts) buildStartRecorder(replay.id, dayText(today));
     first = today;
   }

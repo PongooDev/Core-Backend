@@ -161,7 +161,9 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   `BundleCompletionRewards` [{CompletionCount, Rewards}], written as `completionSteps` [{count, rewards}] (count -1: every
   quest; a NonExportedFakeReward, the Road Trip bundle's Mystery Item, is only shown and left out); and AthenaSeason5 names
   what it gives every player (`SeasonGrantsToEveryone`: Season5_Free_Schedule, written as `season.grantsToEveryone`) and
-  what goes at its end (`TokensToRemoveAtSeasonEnd`, written as `season.removedAtSeasonEnd`). Earlier builds' bundles have
+  what goes at its end (`TokensToRemoveAtSeasonEnd`, written as `season.removedAtSeasonEnd`). 15.20's (CL-15070882) AthenaSeason15 also names
+  what an update in the season's middle gives and takes back (`MidSeasonUpdates`, written as `season.midSeasonUpdates`
+  [{seasonLevel, bookLevel, seasonPurchased, grants, removals}]; the schedules it grants are extracted). Earlier builds' bundles have
   neither bundle property and their seasons no SeasonGrantsToEveryone; AthenaSeason4 already names
   TokensToRemoveAtSeasonEnd (its schedules), so a fresh 4.x extraction adds `removedAtSeasonEnd` to the committed 4.x
   overlays, which predate it (the schedules it names are the ones its tier rewards give, so nothing reads it differently). The earlier 5.0, CL-4204761, isn't extracted (Core has
