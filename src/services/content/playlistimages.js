@@ -664,7 +664,7 @@ const epicPlaylistImagesFrom1330 = { Playlist_RespawnPB_Duos: teamRumbleTile };
 // recorded; a mode's team sizes the page doesn't name take the tile of those it does.
 const playlistImages1340Build = 14113327;
 const epicPlaylistImagesFrom1340 = {
-  ...sameTile(`${tiles}/13BR_SummerSplash_LTM_KnockoutShuffle_MOTD-1024x512-2fc868dc8f9eb0c42986134020f43f30c9aba538.jpg`, "Mira_Squads", "Mira_Duos"),
+  ...sameTile(`${tiles}/13BR_SummerSplash_LTM_KnockoutShuffle_MOTD-1024x512-2fc868dc8f9eb0c42986134020f43f30c9aba538.jpg`, "Mira_Squads", "Mira_Duos", "Mira_Trios"),
   ...sameTile(`${tiles}/13BR_SummerSplash_LTM_KnockoutAirRaid_MOTD-1024x512-7ecab1bc386c87d5aac177ef2be73fea9723bb27.jpg`, "Antares_Squads", "Antares_Duos"),
   ...sameTile(`${tiles}/13BR_SummerSplash_LTM_TankBattle_MOTD-1024x512-ba0b1a6cd2d569927cdaee51be5e424640f17458.jpg`, "Tank_Solo", "Tank_Duos"),
   ...sameTile(`${tiles}/13BR_SummerSplash_LTM_RagsToRiches_MOTD-1024x512-662689f92df3b9802bfe705f22ce2a801b05449e.jpg`, "Titanium_Solo", "Titanium_Duos", "Titanium_Squads"),
@@ -775,6 +775,12 @@ const playlistViolatorsFrom1510 = { Playlist_WinterArena_Duos: "DUOS",
   ...Object.fromEntries(Object.keys(spyWithinCreators).map((map) => [`Playlist_Creative_LTM_Spy_${map}`, "COMMUNITY CREATION"])) };
 const playlistTextsFrom1510 = Object.fromEntries(Object.entries(spyWithinCreators).map(([map, creators]) => [`Playlist_Creative_LTM_Spy_${map}`,
   { description: `Created by: ${creators}\n\nFind the Spies among you and vote them off, or complete the objectives before they eliminate you.` }]));
+// 15.20 (CL-15070882): The Floor Is Lava's (Playlist_Melt_*) names and text are its assets' without their "[PH]"; 🟡 the tile is the mode's of 8.20.
+const playlistImages1520Build = 15070882;
+const meltPlaylists = ["Playlist_Melt_Solo", "Playlist_Melt_Duos", "Playlist_Melt_Squads"];
+const epicPlaylistImagesFrom1520 = Object.fromEntries(meltPlaylists.map((name) => [name, floorIsLavaTile]));
+const playlistTextsFrom1520 = Object.fromEntries(meltPlaylists.map((name) => [name, { display_name: "The Floor Is Lava",
+  description: "Dangerous lava rises gradually from the lowest parts of the map. Quickly loot, gather materials, and then start building up to stay away from the lava!" }]));
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -804,7 +810,8 @@ const standInTileOf = (playlistName, changelist) => (defaultModeTileOf[playlistN
 
 // The display_name and description Epic's page gave a playlist on a build's page ({} for none).
 const playlistTextsOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1510Build ? playlistTextsFrom1510[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1520Build ? playlistTextsFrom1520[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1510Build ? playlistTextsFrom1510[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1460Build ? playlistTextsFrom1460[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1440Build ? playlistTextsFrom1440[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1261Build ? playlistTextsFrom1261[playlistName] : undefined)
@@ -813,7 +820,8 @@ const playlistTextsOf = (playlistName, changelist) =>
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1510Build ? epicPlaylistImagesFrom1510[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1520Build ? epicPlaylistImagesFrom1520[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1510Build ? epicPlaylistImagesFrom1510[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1500Build ? epicPlaylistImagesFrom1500[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1460Build ? epicPlaylistImagesFrom1460[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1440Build ? epicPlaylistImagesFrom1440[playlistName] : undefined)
@@ -837,7 +845,7 @@ export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
   ?? (changelistOf(changelist) >= playlistImages800Build && changelistOf(changelist) < playlistImages900Build
     ? epicPlaylistImagesSeason8[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages710Build ? epicPlaylistImagesFrom710[playlistName] : undefined) ?? epicPlaylistImages[playlistName]
-  ?? epicPlaylistImagesFrom1510[playlistName] ?? laterTileOf(playlistName, changelist) ?? standInTileOf(playlistName, changelist);
+  ?? epicPlaylistImagesFrom1510[playlistName] ?? epicPlaylistImagesFrom1520[playlistName] ?? laterTileOf(playlistName, changelist) ?? standInTileOf(playlistName, changelist);
 
 // The border Epic's page gave a playlist's tile (playlistinformation special_border, 5.40 on): The Getaway's High Stakes one.
 export const playlistBorders = {

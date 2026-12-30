@@ -938,7 +938,9 @@ const build1500 = 14835335;
 // 15.10 (CL-14937640 and CL-15014719, Update v15.10, 15 December 2020) keeps all of 15.00's.
 const build1510First = 14937640;
 const build1510 = 15014719;
-// 15.20 (CL-15070882, Update v15.20, 13 January 2021): 15.10's but Operation: Snowdown's (WinterArena and the _SP copies) and Rally Royale (Argon), gone from its paks.
+// 15.20 (CL-15070882, Update v15.20, 13 January 2021): 15.10's but Operation: Snowdown's (WinterArena and the _SP copies) and Rally Royale (Argon), gone from its paks;
+// the shuffle's other modes are still there, each a host's switch. New: The Floor Is Lava (Playlist_Melt_*, named "[PH]Melt": 🟡 a later update's, as the notes
+// don't have it), Knockout: Shuffle's Trios and fourteen Creative LTMs.
 const build1520 = 15070882;
 // Epic's news of 21 October 2020: from then until 3 November. 🟡 The hours are Core's.
 const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21T14:00:00Z", end: "2020-11-04" }];
@@ -961,7 +963,7 @@ const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21
 // Epic's page (the Wayback Machine's capture of 7 November 2021) has the Duos' tile alone: it is on by default, the other two are a host's.
 const snowdownWindow = [{ builds: [build1510First, build1510], start: Date.parse("2020-12-18T14:00:00Z"), end: Date.parse("2021-01-05T14:00:00Z") }];
 const snowdownMode = (id, name, playlistId, suffix, maxTeamCount, maxTeamSize, description, more = {}) => ({ id, name, playlistId, playlistName: `Playlist_${suffix}`,
-  resultsByName: true, eventFlag: null, builds: [build1510First, build1510], seasons: [15], playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize },
+  resultsByName: true, eventFlag: null, builds: [build1510First, /WinterArena|_SP$|Argon/.test(suffix) ? build1510 : build1520], seasons: [15], playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize },
   teams: `${maxTeamCount} Teams × ${maxTeamSize}`, description: `${description} (Playlist_${suffix}, 15.10's).`, ...more });
 const shuffleText = "One of seven modes at random: Air Royale, Catch!, Pickaxe Frenzy, Rally Royale, Score Royale, Shockwave and Tilted Taxis";
 const airRoyaleText = "In X-4 Stormwings with three lives: touch the ground and you're out";
@@ -1160,8 +1162,26 @@ export const creativeIslandLtms1510 = [["Gold", "Gold Mansion"], ["Shopper", "Sh
   ["Steam", "Steamboat"], ["Crystal", "Midnight City"], ["Midas", "Midas' Museum"]
 ].map(([map, name]) => [`LTM_Spy_${map}`, `creativeSpyWithin${map}`, `The Spy Within: ${name} (Creative)`, 10, 10, 4,
   "Agents complete objectives and vote out the Spies among them; the Spies stop them unseen."])
-  .map(creativeIslandLtmOn(build1510First, 15, "15.10")).map((ltm) => ({ ...ltm, builds: [build1510First, build1510], playlistTag: "Athena.Playlist.HiddenRole" }));
-export const creativeIslandLtms = [...creativeIslandLtms1040, ...creativeIslandLtms1110, ...creativeIslandLtms1150, ...creativeIslandLtms1510];
+  .map(creativeIslandLtmOn(build1510First, 15, "15.10")).map((ltm) => ({ ...ltm, builds: [build1510First, build1520], playlistTag: "Athena.Playlist.HiddenRole" }));
+// 15.20's fourteen (their assets' UIDisplayName and sizes), each needing a host's island too. Its fifteenth new asset, Playlist_Creative_LTM_Squad_Battle_16_A, is a
+// soccer tournament's.
+export const creativeIslandLtms1520 = [["1V1BF", "BHE 1v1 Build Fights", 10, 4, 4, "Build fights against others in a closed arena."],
+  ["2XZoneWars", "2x Zone Wars", 16, 4, 4, "Zone Wars for 16: placement, eliminations and wins count."],
+  ["BoltBash", "Bolt Bash", 16, 4, 4, "Seven of over 20 small games."],
+  ["ClixBF", "Clix Box Fights", 2, 4, 4, "Close range box fights in duos."],
+  ["LoadoutWarfare", "Loadout Warfare", 2, 8, 8, "Two teams attack and defend points in phases."],
+  ["Mystery", "Dark Mines: Murder Mystery", 16, 4, 4, "A slayer, a detective and the innocent."],
+  ["OneShot", "Sniper Noscope Map", 16, 4, 4, "Snipers only in low gravity, free for all."],
+  ["PRO100", "Pro 100", 2, 8, 8, "Two teams of eight."],
+  ["Skydock", "Ritual's Skydock Boxfights", 16, 4, 4, "Close quarters box fights."],
+  ["Tumble", "Tumble Lads", 16, 4, 4, "A race over seven courses."],
+  ["Waterpark", "Zone Wars: Water Park", 16, 4, 4, "An end-game storm over a water park."],
+  ["ZWBF", "3:2 Zone Wars + Box Fight", 16, 4, 4, "Zone Wars and box fights by turns."],
+  ["ZodiacGG", "Zodiac Library: Gun Game", 16, 4, 4, "A new weapon with each elimination."],
+  ["ZoneWarsP", "Zone Wars: Purgatory", 16, 4, 4, "An end-game storm in Purgatory."]
+].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
+  .map(creativeIslandLtmOn(build1520, 15, "15.20")).map((ltm) => ({ ...ltm, builds: [build1520, build1520] }));
+export const creativeIslandLtms = [...creativeIslandLtms1040, ...creativeIslandLtms1110, ...creativeIslandLtms1150, ...creativeIslandLtms1510, ...creativeIslandLtms1520];
 // A Creative island LTM's codes as the admin set them (settings creativeLtmIslands: {<PlaylistName>: [codes]}), [] for none.
 export const creativeLtmCodes = (playlistName, settingsValue) => {
   const codes = settingsValue?.creativeLtmIslands?.[playlistName];
@@ -2522,6 +2542,13 @@ export const ltms = [
   { id: "knockoutShuffleDuos", name: "Knockout: Shuffle (Duos)", playlistId: 24533, playlistName: "Playlist_Mira_Duos", eventFlag: null, builds: [build1340, build1520], seasons: [13, 14, 15],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 2, maxSquadSize: 2 },
     teams: "16 Teams × 2", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira_Duos, 13.40's)." },
+  { id: "knockoutShuffleTrios", name: "Knockout: Shuffle (Trios)", playlistId: 24542, playlistName: "Playlist_Mira_Trios", eventFlag: null, builds: [build1520, build1520], seasons: [15],
+    playlistTeams: { maxTeamCount: 16, maxTeamSize: 3, maxSquadSize: 3 },
+    teams: "16 Teams × 3", description: "Four rounds against another team, the most eliminations moving on, respawning; both teams get the same random loadout each round, looting off (Playlist_Mira_Trios, 15.20's)." },
+  ...[["Solo", 10091, 1], ["Duos", 10191, 2], ["Squads", 10291, 4]].map(([size, playlistId, players]) => (
+    { id: `floorIsLava${size}Season15`, name: `The Floor Is Lava (Chapter 2 Season 5, ${size})`, playlistId, playlistName: `Playlist_Melt_${size}`, eventFlag: null, builds: [build1520, build1520], seasons: [15],
+      playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_${size}, 15.20's; unfinished texts, so Epic very likely ran it later).` })),
   { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1520], seasons: [13, 14, 15],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares, 13.40's)." },

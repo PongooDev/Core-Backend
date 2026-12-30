@@ -396,5 +396,5 @@ buildPlaylists[14835335] = buildPlaylists[14786821];
 buildPlaylists[15014719] = { ...buildPlaylists[14835335], Playlist_Goose_Duos: [301, 16, 2, 2], Playlist_Nitrogen_Solo: [10312, 16, 1, 1],
   Playlist_Nitrogen12_Duos: [10316, 6, 2, 2], Playlist_Nitrogen12_Trios: [10317, 4, 3, 3], Playlist_Nitrogen14_Duos: [10319, 7, 2, 2] };
 buildPlaylists[14937640] = buildPlaylists[15014719];
-// 15.20 (CL-15070882): 🟡 15.10's: its paks have the same ones of these. Their ids and sizes aren't compared yet.
+// 15.20 (CL-15070882): 15.10's, with the same ids and sizes (its assets read; the nine whose file has another name than the playlist are still there).
 buildPlaylists[15070882] = buildPlaylists[15014719];

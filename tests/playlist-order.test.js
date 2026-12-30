@@ -136,10 +136,10 @@ test("a mode's versions are beside each other, Solo to the biggest teams, its Te
   const together = (...expected) => assert.deepEqual(listed.slice(listed.indexOf(expected[0]), listed.indexOf(expected[0]) + expected.length), expected);
   together("SolidGold_Solo", "SolidGold_Duos", "SolidGold_Squads", "50v50SAU", "Respawn_24_SolidGold");
   together("Cobalt_Duos_P_Respawn", "Cobalt_Squads_P_Respawn", "Rumble_Op", "Infiltration", "Uranium_P");
-  together("Antares_Duos", "Antares_Squads", "Mira_Duos", "Mira_Squads");
+  together("Mira_Duos", "Mira_Trios", "Mira_Squads", "Antares_Duos", "Antares_Squads");
   together("Cobalt_HT_Duos", "Cobalt_HT_Trios", "Cobalt_HT_Squads", "Hightower_12", "Hightower", "HighTower_Hydro", "HighTower_Hydro_12v12");
   together("Low_Solo", "Low_Duos", "Low_Squads", "Respawn_24_Low");
-  together("Fill_Solo", "Fill_Duos", "Fill_Squads", "Respawn_20_Lava");
+  together("Fill_Solo", "Melt_Solo", "Fill_Duos", "Melt_Duos", "Fill_Squads", "Melt_Squads", "Respawn_20_Lava");
   together("Soaring_Solo", "Soaring_Duos", "Soaring_Squads", "Soaring_50s");
   together("Hightower_12", "Hightower", "HighTower_Hydro", "HighTower_Hydro_12v12");
   together("Nitrogen_Solo", "Nitrogen12_Duos", "Nitrogen14_Duos", "Nitrogen12_Trios");

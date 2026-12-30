@@ -5,8 +5,9 @@ import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { battleBusGroupOf } from "../src/events/battlebus.js";
 import { configureEvents } from "../src/events/events.js";
-import { hasLtm } from "../src/events/ltms.js";
+import { hasLtm, ltms } from "../src/events/ltms.js";
 import { events1510FlagsNow } from "../src/events/snowdown.js";
+import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 15.20 (CL-15070882, Update v15.20, 13 January 2021).
@@ -29,6 +30,16 @@ test("15.20 is known, with the season's builds and cards", () => {
   } finally {
     configureEvents(null);
   }
+});
+
+test("15.20's new playlists are a host's switches, and the ones gone from its paks aren't offered", () => {
+  for (const id of ["floorIsLavaSoloSeason15", "floorIsLavaDuosSeason15", "floorIsLavaSquadsSeason15", "knockoutShuffleTrios", "creativeLtmBoltBash"]) {
+    assert.deepEqual([hasLtm(id, v1520), hasLtm(id, v1510)], [true, false], id);
+    const { defaultOn, playlistName } = ltms.find((ltm) => ltm.id === id);
+    assert.ok(!defaultOn && epicPlaylistImageOf(playlistName, v1520), id);
+  }
+  for (const id of ["shockwaveSolo", "airRoyaleDuos16", "tiltedTaxisSquads12", "creativeSpyWithinGold"]) assert.ok(hasLtm(id, v1520), id);
+  for (const id of ["rallyRoyaleSoloSeason15", "shuffleShockwaveDuos"]) assert.ok(!hasLtm(id, v1520), id);
 });
 
 test("a 15.20 client logs in on a fresh backend: every request of its start is answered, on the day the build came out", async () => {

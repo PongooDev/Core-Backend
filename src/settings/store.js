@@ -165,6 +165,10 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "rallyRoyaleSoloSeason15", "rallyRoyaleDuosSeason15", "rallyRoyaleSquadsSeason15", "tiltedTaxisSolo12", "tiltedTaxisSquads12",
   "creativeSpyWithinGold", "creativeSpyWithinShopper", "creativeSpyWithinGilded", "creativeSpyWithinSanta", "creativeSpyWithinSteam",
   "creativeSpyWithinCrystal", "creativeSpyWithinMidas",
+  // 15.20's (CL-15070882): The Floor Is Lava, Knockout: Shuffle's Trios and the Creative LTMs.
+  "floorIsLavaSoloSeason15", "floorIsLavaDuosSeason15", "floorIsLavaSquadsSeason15", "knockoutShuffleTrios",
+  "creativeLtm1V1BF", "creativeLtm2XZoneWars", "creativeLtmBoltBash", "creativeLtmClixBF", "creativeLtmLoadoutWarfare", "creativeLtmMystery", "creativeLtmOneShot",
+  "creativeLtmPRO100", "creativeLtmSkydock", "creativeLtmTumble", "creativeLtmWaterpark", "creativeLtmZWBF", "creativeLtmZodiacGG", "creativeLtmZoneWarsP",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
