@@ -796,6 +796,32 @@ const epicPlaylistImagesFrom1530 = {
   Playlist_Respawn_Vamp_Solo: siphonTile, Playlist_Respawn_Vamp_Duos: siphonTile
 };
 const playlistViolatorsFrom1530 = Object.fromEntries(mandosBountyPlaylists.map((name) => [name, "NEW"]));
+// 15.50 (CL-15526472): Bodyguard's, Comeback's and the twelve Creative LTMs' tiles, as Epic's own playlistinformation page still names them (read 2026-12-30), fetched
+// from Epic's CDN the same day (200, 1024x512), each kept under its SHA-1. Heavy Metal and Classic Loot have their earlier tiles on it, The Floor Is Lava: Disarmed
+// that mode's.
+const playlistImages1550Build = 15526472;
+const creativeTiles1550 = {
+    "200LevelRun": `${tiles}/15CM_200LevelDefaultDeathrun-1024x512-cac35f26463a14b69570855488c008188d2b7642.jpg`,
+    BIOSZWTrio: `${tiles}/15CM_BIOSZoneWars-1024x512-f35bb4580fe643d13501da98dfc7bd64a6e2f63f.jpg`,
+    CageFGG: `${tiles}/15CM_Fireball-1024x512-e09f7997cfd2263633c94e61cd27332bcfde032c.png`,
+    Containment: `${tiles}/15CM_Containment-1024x512-d6860bd0b0dcf84f106f5ac7c3a91ddbe89a32d7.png`,
+    FinestYTReal2v2: `${tiles}/15CM_FinestRealistic2v2-1024x512-762ff35c639e0eff7f9e906ebe4bbba0295b0918.jpg`,
+    FortniteJB: `${tiles}/15CM_PrisonBreakout-1024x512-a373c17ebf53baef6b3f0405d785ce7bf366a725.jpg`,
+    GoGoated3v3: `${tiles}/15CM_GoGoated-1024x512-515be563d63bfe0dd15c6bfa1e3650ca6318d392.png`,
+    JDuth100: `${tiles}/15CM_JDuth100Level-1024x512-d602bffe16671e66ec30ebf2c5d8bd0d40443971.jpg`,
+    Pararoyale: `${tiles}/15CM_Pararoyale-1024x512-64cdab7e39126dfa479ec3ecc451667351865850.png`,
+    SurvivalSim: `${tiles}/15CM_SurvivalSimulator-1024x512-45b412fad33383082cd4082947d7aae232b7996e.png`,
+    Tycoon: `${tiles}/15CM_MillionaireTycoon-1024x512-5a660fd5be8f5d7ccf5f42c94394172257e5cb98.png`,
+    WallWars: `${tiles}/15CM_WallWars-1024x512-899fc053ade4ec1cf66bb4ae8939b14f7bcf785a.png`
+};
+const epicPlaylistImagesFrom1550 = {
+  ...Object.fromEntries(["Duos", "Trios", "Squads"].map((size) => [`Playlist_Bodyguard_${size}`, `${tiles}/15BR_Bodyguard_LTM_PlaylistTile-1024x512-851040f3e10a59b50d9fe940616b336454f8a5b2.jpg`])),
+  ...Object.fromEntries(["Solo", "Duos", "Trios", "Squads"].flatMap((size) => [[`Playlist_Rebirth_${size}`, `${tiles}/15BR_ComebackLTM_ModeTile-1024x512-266f5d65d00017f565a1fc6c8caafb221c1526d1.jpg`],
+    [`Playlist_MeltDisarmed_${size}`, floorIsLavaTile]])),
+  ...Object.fromEntries(["Solo", "Duos", "Squads"].map((size) => [`Playlist_Heavy_${size}`, heavyMetalTile])),
+  ...Object.fromEntries(Object.entries(creativeTiles1550).map(([suffix, tile]) => [`Playlist_Creative_LTM_${suffix}`, tile]))
+};
+const playlistViolatorsFrom1550 = Object.fromEntries(Object.keys(creativeTiles1550).map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"]));
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -807,7 +833,7 @@ const epicPlaylistImagesFrom940 = { Playlist_Music_Highest: `${tiles}/09BR_Robot
 // Playlist_Music_* are another event on each build.
 const laterPages = [epicPlaylistImagesFromLaterPage, epicPlaylistImagesFrom1200, epicPlaylistImagesFrom1250, epicPlaylistImagesFrom1260,
   epicPlaylistImagesFrom1300, epicPlaylistImagesFrom1320, epicPlaylistImagesFrom1330, epicPlaylistImagesFrom1340, epicPlaylistImagesFrom1410,
-  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530];
+  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530, epicPlaylistImagesFrom1550];
 // Nor on a build whose own asset of that name is another mode (12.50's Playlist_Infiltration is Operation: Grotto).
 const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playlistName === playlistName && ltm.otherModeOn
   && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
@@ -835,7 +861,8 @@ const playlistTextsOf = (playlistName, changelist) =>
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1530Build ? epicPlaylistImagesFrom1530[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1550Build ? epicPlaylistImagesFrom1550[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1530Build ? epicPlaylistImagesFrom1530[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1520Build ? epicPlaylistImagesFrom1520[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1510Build ? epicPlaylistImagesFrom1510[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1500Build ? epicPlaylistImagesFrom1500[playlistName] : undefined)
@@ -880,7 +907,8 @@ export const playlistViolators = {
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1530Build ? playlistViolatorsFrom1530[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1550Build ? playlistViolatorsFrom1550[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1530Build ? playlistViolatorsFrom1530[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1510Build ? playlistViolatorsFrom1510[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1460Build ? playlistViolatorsFrom1460[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1261Build ? playlistViolatorsFrom1261[playlistName] : undefined)

@@ -970,7 +970,7 @@ const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21
 // Epic's page (the Wayback Machine's capture of 7 November 2021) has the Duos' tile alone: it is on by default, the other two are a host's.
 const snowdownWindow = [{ builds: [build1510First, build1510], start: Date.parse("2020-12-18T14:00:00Z"), end: Date.parse("2021-01-05T14:00:00Z") }];
 const snowdownMode = (id, name, playlistId, suffix, maxTeamCount, maxTeamSize, description, more = {}) => ({ id, name, playlistId, playlistName: `Playlist_${suffix}`,
-  resultsByName: true, eventFlag: null, builds: [build1510First, /WinterArena|_SP$|Argon/.test(suffix) ? build1510 : build1550], seasons: [15], playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize },
+  resultsByName: true, eventFlag: null, builds: [build1510First, /WinterArena|_SP$|Argon/.test(suffix) ? build1510 : /^Goose_/.test(suffix) ? build1530 : build1550], seasons: [15], playlistTeams: { maxTeamCount, maxTeamSize, maxSquadSize: maxTeamSize },
   teams: `${maxTeamCount} Teams × ${maxTeamSize}`, description: `${description} (Playlist_${suffix}, 15.10's).`, ...more });
 const shuffleText = "One of seven modes at random: Air Royale, Catch!, Pickaxe Frenzy, Rally Royale, Score Royale, Shockwave and Tilted Taxis";
 const airRoyaleText = "In X-4 Stormwings with three lives: touch the ground and you're out";
@@ -1045,6 +1045,9 @@ const mandosBountyWindow = [{ builds: [build1530, build1530], start: Date.parse(
 // NFL Rumble for Super Bowl LV (7 February 2021), Tampa Bay against Kansas City: Epic's news of 1 February has it from 4 February. 🟡 No source found has its
 // last day: the morning after the game.
 const nflRumble2021Window = [{ builds: [build1530, build1530], start: Date.parse("2021-02-04T14:00:00Z"), end: Date.parse("2021-02-08T14:00:00Z") }];
+// 15.50's rotation: Epic's v15.50 notes name Bodyguard, Heavy Metal and Classic Loot, and Epic had Bodyguard on 12 March 2021. 🟡 No source found has the days: Core's guess
+// is Heavy Metal from the update's day, Classic Loot after it and Bodyguard from 12 March to the season's end.
+const rotation1550Window = (start, end) => [{ builds: [build1550, build1550], start: `${start}T14:00:00Z`, end: `${end}T14:00:00Z` }];
 const season15Window = [{ builds: [build1500, build1550], start: "2020-12-02", end: "2021-03-16" }];
 // 🟡 Until Operation: Payload's 29 April 2020 (Epic's post, Update v12.50): no source recorded the rotation's days in between.
 const operations1240Window = [{ builds: [build1240, build1241], start: "2020-04-15", end: "2020-04-29" }];
@@ -1194,7 +1197,22 @@ export const creativeIslandLtms1520 = [["1V1BF", "BHE 1v1 Build Fights", 10, 4, 
   ["ZoneWarsP", "Zone Wars: Purgatory", 16, 4, 4, "An end-game storm in Purgatory."]
 ].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
   .map(creativeIslandLtmOn(build1520, 15, "15.20")).map((ltm) => ({ ...ltm, builds: [build1520, build1550] }));
-export const creativeIslandLtms = [...creativeIslandLtms1040, ...creativeIslandLtms1110, ...creativeIslandLtms1150, ...creativeIslandLtms1510, ...creativeIslandLtms1520];
+// 15.50's twelve (their assets' UIDisplayName and sizes), each needing a host's island too.
+export const creativeIslandLtms1550 = [["200LevelRun", "200 Level Default Deathrun", 16, 16, 4, "Two hundred easy levels, alone or with friends."],
+  ["BIOSZWTrio", "BIOS Zone Wars Trio 1.0", 16, 15, 15, "Zone Wars in trios with the latest arena weapons."],
+  ["CageFGG", "Fireball: Cagefight and Gun Game", 16, 4, 4, "From Legendary weapons down to Common ones inside a giant fireball, over three rounds."],
+  ["Containment", "Containment", 1, 4, 4, "Up to four players against endless waves of creatures in a destroyed city."],
+  ["FinestYTReal2v2", "Finest's Realistic 2v2", 16, 4, 4, "Eight rounds of two against two in places of the island."],
+  ["FortniteJB", "Prison Breakout", 3, 16, 4, "Prisoners break out and rob the city, guards stop them."],
+  ["GoGoated3v3", "3v3v3v3! Go Goated", 16, 4, 4, "Zone Wars of four teams with secret weapons."],
+  ["JDuth100", "JDuth 100 Level Default Deathrun", 16, 4, 4, "One hundred levels and a boss fight."],
+  ["Pararoyale", "Pararoyale", 16, 16, 16, "A small battle royale of sixteen."],
+  ["SurvivalSim", "Survival Simulator", 5, 5, 4, "Stranded in the wild: gather, craft and survive."],
+  ["Tycoon", "Millionaire Tycoon", 16, 4, 4, "Build a tycoon, hire workers and rob the others."],
+  ["WallWars", "Wall Wars", 4, 4, 4, "Gather behind the walls, then Zone Wars of four teams."]
+].map(([suffix, name, ...rest]) => [`LTM_${suffix}`, `creativeLtm${suffix}`, `${name} (Creative)`, ...rest])
+  .map(creativeIslandLtmOn(build1550, 15, "15.50"));
+export const creativeIslandLtms = [...creativeIslandLtms1040, ...creativeIslandLtms1110, ...creativeIslandLtms1150, ...creativeIslandLtms1510, ...creativeIslandLtms1520, ...creativeIslandLtms1550];
 // A Creative island LTM's codes as the admin set them (settings creativeLtmIslands: {<PlaylistName>: [codes]}), [] for none.
 export const creativeLtmCodes = (playlistName, settingsValue) => {
   const codes = settingsValue?.creativeLtmIslands?.[playlistName];
@@ -2172,6 +2190,30 @@ export const ltms = [
     { id: `siphonRumble${size}`, name: `${size === "Duos" ? "Duo" : size} Rumble: Siphon`, playlistId, playlistName: `Playlist_Respawn_Vamp_${size}`, eventFlag: null, builds: [build1530, build1550], seasons: [15],
       playlistTeams: { maxTeamCount: 48, maxTeamSize: players, maxSquadSize: players },
       teams: `48 players, teams of ${players}`, description: `Eliminations heal, respawning, the first ${players === 1 ? "player" : "duo"} to the eliminations goal wins (Playlist_Respawn_Vamp_${size}, 15.30's).` })),
+  // 15.50's Bodyguard. Duos and Trios have one PlaylistId, 1179, so they are told apart by name.
+  // Not listed, their texts still "[PH]" and in no source: Playlist_Bodyguard_Rumble and _Squads_Respawn, Playlist_Phosphorus_* (Shockwave's other rules) and
+  // Playlist_ShowdownAlt_BlueFlatline16_1v1. Nor Playlist_Fluoride_* ("Standing on the ground heals you!"), whose ids 26, 27 and 34 were Solid Gold's.
+  ...[["Duos", 1179, 2], ["Trios", 1179, 3], ["Squads", 1177, 4]].map(([size, playlistId, players]) => (
+    { id: `bodyguard${size}`, name: `Bodyguard (${size})`, playlistId, playlistName: `Playlist_Bodyguard_${size}`, resultsByName: true, eventFlag: null, builds: [build1550, build1550], seasons: [15],
+      advertise: "New", defaultOn: true, original: rotation1550Window("2021-03-12", "2021-03-16"), playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 players, teams of ${players}`, description: `Each team has a VIP: once theirs is eliminated the whole team is out (Playlist_Bodyguard_${size}, 15.50's).` })),
+  ...[["Solo", 370, 1], ["Duos", 371, 2], ["Squads", 372, 4]].map(([size, playlistId, players]) => (
+    { id: `heavyMetal${size}Season15`, name: `Heavy Metal (Chapter 2 Season 5, ${size})`, playlistId, playlistName: `Playlist_Heavy_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15],
+      original: rotation1550Window("2021-03-02", "2021-03-07"), playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Only the heavy weapon variants in the loot (Playlist_Heavy_${size}, 15.50's).` })),
+  ...[["Solo", 214, 1], ["Duos", 215, 2], ["Squads", 216, 4]].map(([size, playlistId, players]) => (
+    { id: `classicLoot${size}`, name: `Classic Loot (${size})`, playlistId, playlistName: `Playlist_Classic_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15],
+      original: rotation1550Window("2021-03-07", "2021-03-12"), playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Classic Battle Royale loot on the new island (Playlist_Classic_${size}, 15.50's).` })),
+  // Finished in 15.50's paks, but no source has them out before Season 6: a host's switch. Comeback's Trios and Squads have one PlaylistId, 10059.
+  ...[["Solo", 10058, 40, 1], ["Duos", 10060, 40, 2], ["Trios", 10059, 39, 3], ["Squads", 10059, 40, 4]].map(([size, playlistId, players, teamSize]) => (
+    { id: `comeback${size}`, name: `Comeback (${size})`, playlistId, playlistName: `Playlist_Rebirth_${size}`, resultsByName: true, eventFlag: null, builds: [build1550, build1550], seasons: [15],
+      playlistTeams: { maxTeamCount: players, maxTeamSize: teamSize, maxSquadSize: teamSize },
+      teams: `${players} players, teams of ${teamSize}`, description: `Five lives, and better loot with each respawn, from Common up (Playlist_Rebirth_${size}, 15.50's).` })),
+  ...[["Solo", 10092, 1], ["Duos", 10192, 2], ["Trios", 10792, 3], ["Squads", 10292, 4]].map(([size, playlistId, players]) => (
+    { id: `floorIsLavaDisarmed${size}`, name: `The Floor Is Lava: Disarmed (${size})`, playlistId, playlistName: `Playlist_MeltDisarmed_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15],
+      playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Rising lava, and no guns in the loot (Playlist_MeltDisarmed_${size}, 15.50's).` })),
   // 13.20's Summer Splash (above): a mode at a time, off by default as every rotation.
   { id: "fogOfWarSummerSplash", name: "Fog of War (Summer Splash, Solo)", playlistId: 260, playlistName: "Playlist_Sneaky_Solo", eventFlag: null, builds: [build1320, build1340], seasons: [13],
     original: summerSplashWindow("2020-07-06", "2020-07-08"),
@@ -2468,6 +2510,14 @@ export const ltms = [
     teams: "100 Teams × 4", description: "Chapter 2 Season 5's in-game tournaments' Squads playlist, for full squads (Playlist_ShowdownTournament_Squads, 15.00's)." },
   { id: "tournamentS15Trios", name: "Tournament (Chapter 2 Season 5, Trios)", playlistId: 58085, playlistName: "Playlist_ShowdownTournament_Trios", eventFlag: null, builds: [build1500, build1550], seasons: [15], tournament: true,
     teams: "33 Teams × 3", description: "Chapter 2 Season 5's in-game tournaments' Trios playlist, for full trios (Playlist_ShowdownTournament_Trios, 15.00's)." },
+  // Lazar & Fresh's Super Knockback, the cup of 3 March 2021 in Duos; the other sizes are in the paks alone. The _Test copies have the same rules.
+  ...[["Duos", 1275, 2], ["Solo", 1277, 1], ["Squads", 1279, 4], ["Trios", 1281, 3]].map(([size, playlistId, players]) => (
+    { id: `tournamentSuperKnockback${size}`, name: `Tournament (Super Knockback, ${size})`, playlistId, playlistName: `Playlist_ShowdownTournament_Builder_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15], tournament: true,
+      teams: `100 Teams × ${players}`, description: `Lazar & Fresh's Super Knockback: impact-powered weapons and flight (Playlist_ShowdownTournament_Builder_${size}, 15.50's).` })),
+  // 🟡 No source has a cup on these in March 2021.
+  ...[["Solo", 100911, 1], ["Duos", 101911, 2], ["Squads", 102911, 4], ["Trios", 107911, 3]].map(([size, playlistId, players]) => (
+    { id: `tournamentFloorIsLava${size}`, name: `Tournament (The Floor Is Lava, ${size})`, playlistId, playlistName: `Playlist_ShowdownTournament_MeltBase_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15], tournament: true,
+      teams: `100 Teams × ${players}`, description: `The Floor Is Lava's in-game tournament playlist (Playlist_ShowdownTournament_MeltBase_${size}, 15.50's).` })),
   // 7.00's Creative (PongooDev/CoreV2#471): Athena/Playlists/Creative/Playlist_PlaygroundV2 (PlaylistId 35, as Playground's,
   // "Creative", "Design games with friends, race around your island or build your dream Fortnite. Your island. Your friends.
   // Your rules.": MinPlayers 1, MaxPlayers 16, MaxSocialPartySize 4, bAllowJoinInProgress, bEnableCreativeMode,

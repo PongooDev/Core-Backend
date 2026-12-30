@@ -31,7 +31,8 @@ export const tournamentPlaylists = ["soloShowdown", "showdownSolo", "showdownDuo
   "tournamentS13Solo", "tournamentS13Duos", "tournamentS13Squads", "tournamentS13Trios",
   "tournamentS14Solo", "tournamentS14Duos", "tournamentS14Squads", "tournamentS14Trios",
   "tournamentS15Solo", "tournamentS15Duos", "tournamentS15Squads", "tournamentS15Trios",
-  "tournamentS14KnockoutTrios", "tournamentS14KnockoutDuos", "tournamentS14PickaxeFrenzy"].map((id) => {
+  "tournamentS14KnockoutTrios", "tournamentS14KnockoutDuos", "tournamentS14PickaxeFrenzy",
+  "tournamentSuperKnockbackDuos", "tournamentSuperKnockbackSolo", "tournamentSuperKnockbackSquads", "tournamentSuperKnockbackTrios"].map((id) => {
   const ltm = ltms.find((entry) => entry.id === id);
   return { id, name: ltm.name, playlistId: ltm.playlistId, builds: ltm.builds, seasons: ltm.seasons, teams: ltm.teams, inGame: ltm.tournament === true };
 });

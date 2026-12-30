@@ -175,6 +175,11 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "mandosBountySolo", "mandosBountyDuos", "mandosBountyTrios", "mandosBountySquads", "nflRumble2021",
   "teamRumbleOneShotSeason15", "teamRumbleSolidGoldSeason15", "teamRumbleUnvaultedSeason15", "teamRumbleSiphonSeason15",
   "siphonRumbleSolo", "siphonRumbleDuos", "floorIsLavaTriosSeason15",
+  // 15.50's (CL-15526472): Bodyguard, Heavy Metal, Classic Loot, Comeback, The Floor Is Lava: Disarmed and the Creative LTMs.
+  "bodyguardDuos", "bodyguardTrios", "bodyguardSquads", "heavyMetalSoloSeason15", "heavyMetalDuosSeason15", "heavyMetalSquadsSeason15", "classicLootSolo", "classicLootDuos", "classicLootSquads",
+  "comebackSolo", "comebackDuos", "comebackTrios", "comebackSquads", "floorIsLavaDisarmedSolo", "floorIsLavaDisarmedDuos", "floorIsLavaDisarmedTrios", "floorIsLavaDisarmedSquads",
+  "creativeLtm200LevelRun", "creativeLtmBIOSZWTrio", "creativeLtmCageFGG", "creativeLtmContainment", "creativeLtmFinestYTReal2v2", "creativeLtmFortniteJB", "creativeLtmGoGoated3v3",
+  "creativeLtmJDuth100", "creativeLtmPararoyale", "creativeLtmSurvivalSim", "creativeLtmTycoon", "creativeLtmWallWars",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -246,6 +251,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "snowdownShuffleDuos",
   // 15.30's Mando's Bounty, the update's mode, and NFL Rumble, its Super Bowl one.
   "mandosBountySolo", "mandosBountyDuos", "mandosBountyTrios", "mandosBountySquads", "nflRumble2021",
+  // 15.50's Bodyguard, the update's mode.
+  "bodyguardDuos", "bodyguardTrios", "bodyguardSquads",
   // 11.10's Fortnitemares modes.
   "stormKing", "theCombineHalloween",
   // 12.21's Spy Games Operations, the update's event playlists.
