@@ -303,7 +303,7 @@ export const eventCards = [
     flags: ["CDTime", "CVD1", "CVDL", "CVD0", "PCVD"] },
   // Save the World's mission alerts from 8.00 (events/events.js mutantStormSeason and miniBossSeason).
   { id: "missionAlertSeasons", kind: "build", seasons: [8, 9, 11, 12, 13, 14, 15], name: "Mutant Storm and Mini-Boss alerts (Save the World)", builds: "8.00 – 15.20",
-    ranges: [[5203069, 7609292], [9562734, 15083856]],
+    ranges: [[5203069, 7609292], [9562734, 15341163]],
     about: "Save the World's timed mission alerts: in Seasons 8 and 13 the Mutant Storms are numerous and give the season's event tickets beside a few Mini-Bosses, in Seasons 9, 11, 12 and 14 the Mini-Bosses do beside a few storms. Mini-Boss alerts are the ones that pay V-Bucks. Season X's are Hit the Road's. Epic's notes and reports name Seasons 8, 9 and 12; 🟡 the other seasons and every ticket amount are Core's choice.",
     flags: ["EventFlag.ActiveStorms", "EventFlag.PassiveMiniBosses", "EventFlag.ActiveMiniBosses", "EventFlag.PassiveStorms"] },
   // 9.00's Save the World Wargames (events/wargames.js, PongooDev/CoreV2#655).
@@ -316,7 +316,7 @@ export const eventCards = [
   { id: "cramSession2020", kind: "build", seasons: [12], name: "Cram Session returns (Save the World)", builds: "12.21 – 12.30", ranges: [[12353830, 12624643]],
     about: "Epic's mini-event of 17 March to 3 April 2020: Mini-Boss alerts with two XP, evolution or perk rewards and event tickets, and the four quest lines of ten stages. The lines start over once for an account that played 2018's. On 12.30 until 4 April on Season 12's replay.",
     flags: ["EventFlag.ActiveMiniBosses"] },
-  { id: "cramSessionAutumn2020", kind: "build", seasons: [14, 15], name: "Cram Session, autumn 2020 (Save the World)", builds: "14.30 – 15.21", ranges: [[14456520, 15083856]],
+  { id: "cramSessionAutumn2020", kind: "build", seasons: [14, 15], name: "Cram Session, autumn 2020 (Save the World)", builds: "14.30 – 15.30", ranges: [[14456520, 15341163]],
     about: "Epic's mini-event of 30 October to 20 November 2020, on those days of Season 14's replay: Mini-Boss alerts with two XP, evolution or perk rewards and event tickets, and the four quest lines of ten stages, which start over once for an account that played an earlier one.",
     flags: ["EventFlag.ActiveMiniBosses"] },
   // 9.00's Save the World Tales of Beyond (events/talesofbeyond.js, Core-Backend #435).
@@ -362,10 +362,10 @@ export const eventCards = [
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the bus Tony Stark improved, and its third stage from its day (its own card). The third stage also changes the bus on the Helicarrier's helipad. The second stage and the Halloween Battle Bus are in the build too, but no date serves them: they fly only when chosen here. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BusUpgrade2", "EventFlag.BusUpgrade3", "BBMS3", "EventFlag.BirthdayBattleBus3rd", "EventFlag.HalloweenBattleBus"] },
   // 15.00's Mandalorian (events/mandalorian.js).
-  { id: "mandalorian", kind: "choice", choice: "mandalorian", seasons: [15], name: "The Mandalorian (Battle Royale)", builds: "15.00 – 15.21", ranges: [[14835335, 15083856]],
+  { id: "mandalorian", kind: "choice", choice: "mandalorian", seasons: [15], name: "The Mandalorian (Battle Royale)", builds: "15.00 – 15.30", ranges: [[14835335, 15341163]],
     about: "The Mandalorian on the island, on by default: he walks around his ship, the Razor Crest, and drops the Amban Sniper Rifle and his Jetpack when he is eliminated. 15.00's map also has four later camps for him, with his campfire; he is only ever at one place, and the camps he left stay behind burnt out. Off takes him off the island. Restart the game server after a change.",
     flags: ["NewFire1", "NewFire2", "NewFire3", "NewFire4", "NewFire5", "OldFire1", "OldFire2", "OldFire3", "OldFire4"] },
-  { id: "battleBus1500", kind: "choice", choice: "battleBus", group: "build1500", seasons: [15], name: "Battle Bus", builds: "15.00 – 15.21", ranges: [[14835335, 15083856]],
+  { id: "battleBus1500", kind: "choice", choice: "battleBus", group: "build1500", seasons: [15], name: "Battle Bus", builds: "15.00 – 15.30", ranges: [[14835335, 15341163]],
     about: "The Battle Bus Battle Royale matches fly. Epic's dates: the standard one. Season 4's three stages by Tony Stark, the 3rd Birthday's and the Halloween Battle Bus are in the build too, but no date serves them: they fly only when chosen here. Restart the game server after a change.",
     flags: ["EventFlag.BusUpgrade1", "EventFlag.BusUpgrade2", "EventFlag.BusUpgrade3", "EventFlag.BirthdayBattleBus3rd", "EventFlag.HalloweenBattleBus"] },
   // 10.00's Season X lobby (events/events.js).
@@ -384,7 +384,7 @@ export const eventCards = [
   { id: "doorToDarkness2020", kind: "build", seasons: [14], name: "The Door to Darkness (Save the World, 14.20 – 14.50)", builds: "14.20 – 14.50", ranges: [[14354056, 14643651]],
     about: "The Haunted Hotel quest line of 2019 again, on the quest map's The Door to Darkness pages: eight quests from Night 1 to The Door To Darkness, paying Candy, Gold and at the end the Legendary Outlander Willow. Its three missions are in the lowest zone of the Hexsylvania Venture, so it opens with the Ventures (Stonewood's third Storm Shield Defense). Whoever finished it on 11.01 to 11.21 keeps it finished. Off, unfinished quests go and the missions close.",
     flags: ["EventFlag.Season11.Fortnitemares.Quests.Phase1"] },
-  { id: "yarrrsReturn", kind: "build", seasons: [13, 14, 15], name: "Yarrr's Return (Save the World)", builds: "13.20 – 15.21", ranges: [[13777676, 15083856]],
+  { id: "yarrrsReturn", kind: "build", seasons: [13, 14, 15], name: "Yarrr's Return (Save the World)", builds: "13.20 – 15.30", ranges: [[13777676, 15341163]],
     about: "Update v13.20's Save the World questline: Blakebeard's ghost haunts Homebase. Eleven quests on the quest map's Yarrr's Return pages, from a landmark mission on the tropical island, each opening the next, paying Hit the Road Tickets and Gold, with the Legendary hero Director Riggs on the tenth. 🟡 Epic's last day isn't recorded: on from 13.20 on; the landmark's place on the map is Core's.",
     flags: ["EventFlag.YarrrTwo"] },
   // 13.30's to 14.00's Save the World Ventures (events/ventures.js).
@@ -403,17 +403,17 @@ export const eventCards = [
     about: "Clip, the gunsmith, is haunted by a figure from her past: nine quests in the Hexsylvania Venture on the quest map's Clip's Nightmare page, each opening the next, paying Candy and Gold and at the end the Legendary Outlander Clip. It opens with the Ventures (Stonewood's third Storm Shield Defense). Epic opened it on 16 October 2020, 8 PM ET; 🟡 here it is on for all of 14.30 and 14.40. Off, unfinished quests go.",
     flags: ["EventFlag.Phoenix.Fortnitemares.Clip"] },
   // 14.60's winter (events/ventures.js, events/hollyjollyransom.js, events/frostnite2019.js).
-  { id: "venturesWinterfest", kind: "build", seasons: [14, 15], name: "Ventures: Winterfest (Save the World)", builds: "14.60 – 15.21", ranges: [[14786821, 15083856]],
+  { id: "venturesWinterfest", kind: "build", seasons: [14, 15], name: "Ventures: Winterfest (Save the World)", builds: "14.60 – 15.30", ranges: [[14786821, 15341163]],
     about: "Ventures' third season, Flannel Falls: a lakeside theater with zones from 3 to 140 power and the Super Heroic modifiers, one for each class (Soldiers' headshots, Constructors' building, Ninjas' abilities and eliminations, Outlanders' fragments), against husks that resist more. A new season starts at venture level 1 with an empty backpack and the starter weapons; the last season's level, power and backpack are kept and come back on its builds. Five season chains of twelve quests and 50 venture levels, which take less XP than the last season's. Epic opened it on 20 November 2020, 7 PM ET; 🟡 here it is on for all of 14.60, and Hexsylvania with the Fortnitemares quests is over. 🟡 The zones' map, missions, alerts and the XP a mission pays are Core's.",
     flags: ["EventFlag.Phoenix.Winterfest"] },
   // 15.20's (events/ventures.js redWillowsEve).
-  { id: "redWillowsEve", kind: "build", seasons: [15], name: "Red Willow's Eve (Save the World)", builds: "15.20 – 15.21", ranges: [[15070882, 15083856]],
-    about: "Help Ray with an antidote for the holidays: ten quests in the winter Venture on the quest map's Red Willow's Eve page, each opening the next, paying event tickets and Gold and at the end the Legendary Outlander Red Willow. It opens with the Ventures (Stonewood's third Storm Shield Defense). 🟡 It is on for all of 15.20 and 15.21; Epic's hour isn't recorded. Off, unfinished quests go.",
+  { id: "redWillowsEve", kind: "build", seasons: [15], name: "Red Willow's Eve (Save the World)", builds: "15.20 – 15.30", ranges: [[15070882, 15341163]],
+    about: "Help Ray with an antidote for the holidays: ten quests in the winter Venture on the quest map's Red Willow's Eve page, each opening the next, paying event tickets and Gold and at the end the Legendary Outlander Red Willow. It opens with the Ventures (Stonewood's third Storm Shield Defense). 🟡 It is on for all of 15.20 to 15.30; Epic's hour isn't recorded. Off, unfinished quests go.",
     flags: ["EventFlag.Phoenix.Winterfest.GhostOfChristmas"] },
-  { id: "hollyJollyRansom2020", kind: "build", seasons: [14, 15], name: "Holly Jolly Ransom (Save the World)", builds: "14.60 – 15.21", ranges: [[14786821, 15083856]],
+  { id: "hollyJollyRansom2020", kind: "build", seasons: [14, 15], name: "Holly Jolly Ransom (Save the World)", builds: "14.60 – 15.30", ranges: [[14786821, 15341163]],
     about: "The questline of 2019 again: rescue Crackshot, from the Kidnapped landmark to the Protect the Presents missions, in Crackshot's Neighborhood on the world map. The quests pay Snowflake Tickets and at the end Crackshot himself; the tickets buy the Holiday Llama (a Toy weapon or Holiday hero). Whoever finished it on 11.30 to 11.50 keeps it finished. Epic opened it on 20 November 2020, 7 PM ET; 🟡 here it is on for all of 14.60. 🟡 The theater's layout and the llama's price are Core's.",
     flags: ["EventFlag.Season11.WinterFest.Quests.Phase1"] },
-  { id: "frostnite2020", kind: "build", seasons: [14, 15], name: "Frostnite 2020 (Save the World)", builds: "14.60 – 15.21", ranges: [[14786821, 15083856]],
+  { id: "frostnite2020", kind: "build", seasons: [14, 15], name: "Frostnite 2020 (Save the World)", builds: "14.60 – 15.30", ranges: [[14786821, 15341163]],
     about: "Frostnite again: survive the endless winter with the starting gear, 20 waves, in Frostnite's place on the world map, with its season, elite, repeatable and daily quests. They pay Snowflake Tickets and Gold, the Ice King, the Paper Shredder, a Sentry Gunner Krampus, a loading screen and music. Of the weekly challenges Epic's report names Frosty Turf alone, for the hero Tank, from 27 November 2020, 7 PM ET. 🟡 Here Frostnite and Frosty Turf are on for all of 14.60.",
     flags: ["EventFlag.Season11.Frostnite"] },
   // 10.20's Save the World The Long Road Home (events/longroadhome.js).
@@ -519,7 +519,7 @@ export const eventCards = [
       "EventFlag.Season10_UrgentMission_7", "CalendarEvent_Season10_UrgentMission_7", "EventFlag.Season10_UrgentMission_8", "CalendarEvent_Season10_UrgentMission_8",
       "EventFlag.Season10_UrgentMission_9", "CalendarEvent_Season10_UrgentMission_9", "EventFlag.Season10_UrgentMission_10", "CalendarEvent_Season10_UrgentMission_10"] },
   // 11.00's Chapter 2 Season 1 lobby (events/events.js).
-  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14, 15], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 15.21", ranges: [[9562734, 15083856]],
+  { id: "season11Lobby", kind: "build", seasons: [11, 12, 13, 14, 15], name: "Chapter 2 Season 1 lobby", builds: "11.00 (both CLs) – 15.30", ranges: [[9562734, 15341163]],
     about: "Battle Royale's Chapter 2 Season 1 lobby: EventFlag.LobbySeason11 turns on the lobby background takeover (Items/Events/Shared/LobbyBG_Season11), Battle Royale's on Maps/UI/Frontend_Lobby_Background and Save the World's on Frontend_Lobby_StW_Season11. 12.00 to 14.00 keep it for Battle Royale (their lobby has no backplate of its own; 13.00's shows Chapter 2 Season 3's through the content pages' season13 stage). The Chapter 2 intro (a new account's first launch) is the Gameplay settings' Chapter 2 Intro, not an event.",
     flags: ["EventFlag.LobbySeason11"] },
   // 12.00's Chapter 2 Season 2 (events/events.js lobbySeason12, season12).
@@ -535,7 +535,7 @@ export const eventCards = [
     about: "Save the World keeps Chapter 2 Season 2's lobby (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW), the newest 14.00's and 14.10's paks have. Battle Royale's is the Chapter 2 Season 1 lobby card's.",
     flags: ["EventFlag.LobbyStW.Season12"] },
   // 15.00's Chapter 2 Season 5.
-  { id: "season15", kind: "build", seasons: [15], name: "Chapter 2 Season 5 (Save the World's lobby)", builds: "15.00 – 15.21", ranges: [[14835335, 15083856]],
+  { id: "season15", kind: "build", seasons: [15], name: "Chapter 2 Season 5 (Save the World's lobby)", builds: "15.00 – 15.30", ranges: [[14835335, 15341163]],
     about: "Save the World keeps Chapter 2 Season 2's lobby (EventFlag.LobbyStW.Season12, LobbyBG_Season12_STW), the newest 15.00's paks have. Battle Royale's is the season's own picture, sent with the content pages.",
     flags: ["EventFlag.LobbyStW.Season12"] },
   // 11.01's Save the World The Door to Darkness (events/doortodarkness.js).
@@ -578,7 +578,7 @@ export const eventCards = [
     about: "Update v12.30's change to the henchmen: Deadpool and his henchmen hold The Yacht (Apollo_POI_MANG_HDP) and Meowscles' henchmen the Box Factory (Apollo_POI_MANG_HMW), as Epic had it from 12.30 to the season's end. Off, Meowscles stays on The Yacht as in 12.21 and the Box Factory has no henchmen.",
     flags: ["DPY01"] },
   // 12.50's Party Royale main stage (events/events.js partyRoyaleStage1250).
-  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14, 15], name: "Party Royale main stage video", builds: "12.50 – 15.21", ranges: [[13137020, 15083856]],
+  { id: "partyRoyaleStage1250", kind: "build", seasons: [12, 13, 14, 15], name: "Party Royale main stage video", builds: "12.50 – 15.30", ranges: [[13137020, 15341163]],
     about: "The calendar event the Party Royale main stage's screen waits for: while it is on, the screen plays the build's own stream (with its sound) for everyone on the island. 🟡 Epic's days for it in 12.50 and 12.60 aren't recorded, so it is on for all of both; Epic's live shows sent from their own servers can't be played. Off, the stage screen stays dark.",
     flags: ["GalPromo"] },
   // 12.30's Deadpool shop takeover (events/donutshop.js, Core-Backend #572): the content page's vault background.
@@ -593,7 +593,7 @@ export const eventCards = [
     about: "The Dungeons return on 3 April 2020 of Chapter 2 Season 2's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Adventure Tickets and Gold, and the Pirate Llama in the store for 500 Adventure Tickets. 🟡 The hour is Core's (00:00 UTC); the melee and timed runs aren't in Core's theater. 🟡 On all of 12.40 too: no source found says they left when Blockbuster came back.",
     flags: ["EventFlag.Starlight (from 3 April 2020, 00:00 UTC)"] },
   // 14.00's and 14.10's Dungeons (events/dungeons.js dungeonsAutumn2020).
-  { id: "dungeonsAutumn2020", kind: "build", seasons: [14, 15], name: "Dungeons (Save the World, 14.00)", builds: "14.00 – 15.21", ranges: [[14211474, 15083856]],
+  { id: "dungeonsAutumn2020", kind: "build", seasons: [14, 15], name: "Dungeons (Save the World, 14.00)", builds: "14.00 – 15.30", ranges: [[14211474, 15341163]],
     about: "The Dungeons return on 4 September 2020, 8 PM ET, of Chapter 2 Season 4's replay: their pin on the world map with The Crypts, Inferno, The Grotto and The Labyrinth, their quests, paying Candy and Gold, and the Fortnitemares Llama in the store for 500 Candy. 🟡 On to the season's end; the melee and timed runs aren't in Core's theater.",
     flags: ["EventFlag.Starlight (from 5 September 2020, 00:00 UTC)"] },
   // 12.40's Blockbuster (events/events.js blockbuster2020).

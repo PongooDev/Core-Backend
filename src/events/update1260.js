@@ -15,7 +15,7 @@
 // back in Chapter 2 Season 3, so the hotfix keeps it vaulted there as well. 13.20 (CL-13777676) and 13.30 (CL-13884634) ship both the same way, and 13.40 (CL-14113327).
 // 14.00 (CL-14211474), 14.10 (CL-14312695), 14.20 (CL-14354056), 14.30 (CL-14456520), 14.40 (CL-14550713), 14.50 (CL-14643651), 14.60 (CL-14786821) and 15.00 (CL-14835335) still ship the plugin.
 export const update1260Build = 13315662;
-const lastKingsmanVaultedBuild = 15083856;
+const lastKingsmanVaultedBuild = 15341163;
 export const gameFeaturePluginManagerClass = "/Script/FortniteGame.FortGameFeaturePluginManager";
 export const kingsmanPlugin = "Mantis";
 
