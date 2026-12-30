@@ -156,6 +156,15 @@ test("Playground's tile has its own name on the builds that call it Creative, in
     for (const text of ['("en","Playground")', '("de","Spielwiese")', '("ja","プレイグラウンド")', '("zh-CN","创造场")']) assert.ok(line.includes(text), text);
     assert.equal(line.match(/\("[\w-]+","[^"]+"\)/g).length, 15);
     assert.ok(!textHotfixSection(build).includes("F98FE95A467ADC16FD7C86819BEDA448"), "Creative keeps its name");
+    // Its loading screen: the name and the description.
+    for (const [own, native, english] of [["7015F99A4E701EA3B03B19982A4DF4DB", "Creative", "Playground"],
+      ["D15545C1484E6F982566289FB8E70EE2", "Creative mode is all about friends hanging out and having fun on the Battle Royale island. ",
+        "Playground mode is all about friends hanging out and having fun on the Battle Royale island."]]) {
+      const loading = textHotfixSection(build).split("\r\n").filter((text) => text.includes(own));
+      assert.equal(loading.length, 1);
+      assert.ok(loading[0].includes(`NativeString="${native}"`) && loading[0].includes(`("en","${english}")`), own);
+      assert.equal(loading[0].match(/\("[\w-]+","[^"]+"\)/g).length, 15);
+    }
   }
   const backend = await startBackend();
   try {

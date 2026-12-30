@@ -35,6 +35,25 @@ const playgroundName = { key: "C8B4A3D94BCDD2A9F12C3BAC30759357", native: "Creat
   ar: "ساحة اللعب", de: "Spielwiese", en: "Playground", es: "Patio de juegos", "es-419": "Patio de juegos", fr: "Terrain de jeu",
   it: "Parco giochi", ja: "プレイグラウンド", ko: "포린이 놀이터", pl: "Plac zabaw", "pt-BR": "Parquinho", ru: "Песочница",
   tr: "Oyun Alanı", "zh-CN": "创造场", "zh-Hant": "創造場" } };
+// Its loading screen has a name and a description of its own (the reporter's keys and texts of #591, the texts 10.40's own).
+// 🟡 Not looked up in a pak here; a build with other texts under these keys keeps them (NativeString).
+const playgroundLoadingName = { ...playgroundName, key: "7015F99A4E701EA3B03B19982A4DF4DB" };
+const playgroundLoadingText = { key: "D15545C1484E6F982566289FB8E70EE2", native: "Creative mode is all about friends hanging out and having fun on the Battle Royale island. ", text: {
+  ar: "وضع الملعب يركز على خروج الأصدقاء سويًا وقضاء وقت ممتع على جزيرة Battle Royale.",
+  en: "Playground mode is all about friends hanging out and having fun on the Battle Royale island.",
+  de: "Im Modus „Spielwiese“ können Freunde zusammen abhängen und auf der Battle-Royale-Insel Spaß haben.",
+  es: "El modo Patio de juegos consiste en juntarse con amigos y pasárselo en grande en la isla de Battle Royale.",
+  "es-419": "El modo Patio de juegos está hecho para jugar con amigos y divertirse en la isla de Batalla campal.",
+  fr: "Le mode Terrain de jeu permet de s'amuser entre amis sur l'île de Battle Royale.",
+  it: "La modalità Parco giochi prevede che gli amici socializzino e si divertano sull'isola di Battaglia reale.",
+  ja: "プレイグラウンドモードでは、仲間と一緒に「バトルロイヤル」の島で自由に楽しめる。",
+  ko: "포린이 놀이터 모드에서 친구와 함께 어울리면서 재미있는 시간을 보내세요.",
+  pl: "Plac zabaw istnieje po to, by zapewnić tobie i twoim znajomym możliwość wspólnej zabawy na wyspie z Battle Royale.",
+  "pt-BR": "O modo Parquinho se resume a amigos se reunindo e se divertindo na ilha do Battle Royale.",
+  ru: "В режиме «Песочница» друзья отдыхают и развлекаются на острове «Королевской битвы».",
+  tr: "Oyun Bahçesi modu arkadaşların Battle Royale adasında istedikleri gibi takılması ve eğlenmesi üzerine kuruludur.",
+  "zh-CN": "创造场模式专为好友们一起在空降行动小岛上游玩所准备。",
+  "zh-Hant": "遊樂場模式專為好友們一起在空降行動小島上遊玩所準備。" } };
 const texts = {
   10082788: [
     { key: "8AA886B74513D82F0F22D195673F7BE5", native: "Set_01_AA", text: "Imperial Stormtrooper", item: "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe" },
@@ -56,7 +75,7 @@ const texts = {
   14211474: marvelLandmarkNames,
   14312695: marvelLandmarkNames
 };
-const textsOf = (build) => [...(texts[Number(build)] ?? []), ...(Number(build) >= playgroundNameFrom ? [playgroundName] : [])];
+const textsOf = (build) => [...(texts[Number(build)] ?? []), ...(Number(build) >= playgroundNameFrom ? [playgroundName, playgroundLoadingName, playgroundLoadingText] : [])];
 
 // A build the host doesn't allow (Core-Backend #164, builds/allowed.js): its login's failure text says so, as the client has one text for
 // every refusal it has no error code for (FailedLoginMsg), and Core Launcher's -SkipPatchCheck makes it pass over the version check's
