@@ -239,6 +239,9 @@ export function createStatsStore(dataDir) {
         .some(([playlistId, counts]) => isWinPlaylist(playlistId) && (counts.placetop1 ?? 0) > 0));
     },
 
+    // The playlists with a win, whose own first-win rewards are the player's (events/ltms.js playlistFirstWinRewards).
+    wonPlaylists: (accountId) => Object.entries(load(accountId).playlists).filter(([, playlist]) => (playlist.placetop1 ?? 0) > 0).map(([playlistId]) => playlistId),
+
     // Each season's {numWins, numHighBracket, numLowBracket} in solo, duo and squad, as past_seasons has them
     // (profiles/seasons.js): {<season>: record}. 🟡 The brackets are taken as each playlist's two placements (solo's top 10
     // and 25, duo's 5 and 12, squad's 3 and 6), which count a win too; the client only names them.

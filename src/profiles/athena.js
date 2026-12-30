@@ -36,7 +36,7 @@ import { blackMonday1031FlagsNow, mystery1030FlagsNow, mysterySchedule, overtime
 import { birthdayChallengeFlagsNow } from "../events/birthday2018.js";
 import { athenaEventQuestsOf } from "../events/fiftyfifty.js";
 import { grantMakeGoodCosmetics } from "../events/makegood2018.js";
-import { eventTagOfPlaylist, ltmPlaylistTag } from "../events/ltms.js";
+import { allPlaylistFirstWinRewards, eventTagOfPlaylist, ltmPlaylistTag, playlistFirstWinRewards } from "../events/ltms.js";
 import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaCreativePlaytimeIds, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
   getAthenaQuest, heldItemsOf, isHeldCountedItem, isSeasonDaily, isStyleQuest, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
@@ -303,6 +303,7 @@ export const nonShopCosmeticIds = () => [
   ...chaseRewardIds(),
   ...victoryUmbrellas(),
   ...unusedUmbrellas,
+  ...allPlaylistFirstWinRewards(),
   ...notShopGliders,
   defaultContrail,
   ...randomCharacters
@@ -318,7 +319,8 @@ function earnedCosmetics(profile, settings) {
   const level = profile.stats.attributes.level ?? 1;
   const rewards = seasonLevels().filter((entry) => entry.level <= level && entry.chaseReward).map((entry) => entry.chaseReward);
   const umbrellas = (settings.wonSeasons?.(profile.accountId) ?? []).flatMap((season) => victoryUmbrellasOf(profile.accountId, settings, season));
-  return [...new Set([...rewards, ...umbrellas].map(cosmeticId).filter(Boolean))];
+  const ofModes = (settings.wonPlaylists?.(profile.accountId) ?? []).flatMap(playlistFirstWinRewards);
+  return [...new Set([...rewards, ...umbrellas, ...ofModes].map(cosmeticId).filter(Boolean))];
 }
 
 // profile.coreBlanketCosmetics (Core's, never sent to the client) lists what giveAllCosmetics put in the locker that the
@@ -836,8 +838,10 @@ export function removeFullLocker(session) {
 // A win in solo, duo or squad (1.8's on, reported by the gameserver), run in the match's build: the victory umbrellas a
 // win in its season gives, those the player lacks. From 5.21 they also come in a GB_VictoryRoyale box (profiles/giftboxes.js,
 // Core-Backend #373), the lobby's "You earned a Victory Royale!" screen the player sees on coming back from the match.
-export function awardVictory(session) {
-  const granted = victoryUmbrellasOf(session.accountId, session.settings, seasonNumber())
+// A mode with FirstWinRewards of its own (events/ltms.js playlistFirstWinRewards: Mando's Bounty's Beskar Umbrella) gives those; mainMode: whether the win
+// counts for the season's.
+export function awardVictory(session, playlistId = undefined, mainMode = true) {
+  const granted = [...(mainMode ? victoryUmbrellasOf(session.accountId, session.settings, seasonNumber()) : []), ...playlistFirstWinRewards(playlistId)]
     .map((templateId) => grantCosmetic(session, templateId)).filter(Boolean);
   if (granted.length && showsVictoryRoyaleGiftBox()) giveGiftBox(session, victoryRoyaleGiftBox, granted);
   return granted;

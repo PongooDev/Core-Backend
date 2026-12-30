@@ -400,3 +400,5 @@ buildPlaylists[14937640] = buildPlaylists[15014719];
 buildPlaylists[15070882] = buildPlaylists[15014719];
 // 15.21 (CL-15083856): 15.20's, no playlist asset of the two paks differs but in its game data curves.
 buildPlaylists[15083856] = buildPlaylists[15070882];
+// 15.30 (CL-15341163): 15.21's (both builds' assets compared), but NFL Rumble, sixteen a team there.
+buildPlaylists[15341163] = { ...buildPlaylists[15083856], Playlist_Omaha: [285, 2, 16, 4] };

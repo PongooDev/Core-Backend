@@ -534,7 +534,8 @@ export function battleRoyaleRoutes(context) {
         advanceRandomAthenaLoadout(session);
         // The umbrellas a first win in the season gives, for the end-of-match screen to show as unlocked (#373); a playlist
         // in a default's place (Fortnitemares, the Ice Storm: events/ltms.js takesDefaultsPlace, #464) gives them too.
-        const victory = place === 1 && (isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)) ? awardVictory(session) : [];
+        // A mode's own first-win reward (Mando's Bounty's Beskar Umbrella) comes the same way.
+        const victory = place === 1 ? awardVictory(session, playlistId, isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)) : [];
         const sources = rewardSources();
         const awards = accoladeXp === null ? matchXpAwards(playlistId, { place, kills, secondsAlive })
           : [{ rewardSource: sources.MatchXP ?? sources.Medals, xp: seasonXp - medalXp }, { rewardSource: sources.Medals, xp: medalXp }].filter(({ xp }) => xp > 0);

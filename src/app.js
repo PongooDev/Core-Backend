@@ -188,6 +188,7 @@ export function createContext(config) {
   const profiles = createProfileStore(config.dataDir, {
     giveAllCosmetics: config.giveAllCosmetics === true,
     defaultFoundersAccess: () => settings.get().defaultFoundersAccess === true,
+    wonPlaylists: (accountId) => stats.wonPlaylists(accountId),
     wonSeasons: (accountId) => stats.wonSeasons(accountId, (playlistId) => isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)),
     // The admin panel's Twitch Prime pack for Season 3 players (Core-Backend #229, profiles/athena.js).
     twitchPrimePack: () => settings.get().twitchPrimePack === true,

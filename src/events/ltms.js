@@ -946,6 +946,7 @@ const build1520 = 15070882;
 const build1521 = 15083856;
 // 15.30 (CL-15341163, Update v15.30, 2 February 2021): 15.21's playlists, all kept, and 25 new ones.
 const build1530 = 15341163;
+const beskarUmbrella = "AthenaGlider:umbrella_vendetta";
 // Epic's news of 21 October 2020: from then until 3 November. 🟡 The hours are Core's.
 const midasRevengeWindow = [{ builds: [build1440, build1440], start: "2020-10-21T14:00:00Z", end: "2020-11-04" }];
 // The mode's fog playlists in 14.40's paks, still in 14.50's (Core-Backend #598), each a host's switch, off by default and listed on those two alone
@@ -1036,6 +1037,12 @@ const summerSplash1340Window = (start, end) => [{ builds: [build1340, build1340]
 const season13Window = [{ builds: [build1300, build1340], start: "2020-06-17", end: "2020-08-27" }];
 const marvelKnockoutWindow = [{ builds: [build1410, build1410], start: "2020-09-10", end: "2020-09-24" }];
 const season14Window = [{ builds: [build1400, build1460], start: "2020-08-27", end: "2020-12-02" }];
+// 15.30's Mando's Bounty: Epic's news of 2 February 2021 has it until 9 February, 9 AM ET, "Solo or with others"; Epic's playlistinformation page (read
+// from its content service 2026-12-30) still lists all four sizes with the violator "NEW".
+const mandosBountyWindow = [{ builds: [build1530, build1530], start: "2021-02-02T14:00:00Z", end: "2021-02-09T14:00:00Z" }];
+// NFL Rumble for Super Bowl LV (7 February 2021), Tampa Bay against Kansas City: Epic's news of 1 February has it from 4 February. 🟡 No source found has its
+// last day: the morning after the game.
+const nflRumble2021Window = [{ builds: [build1530, build1530], start: "2021-02-04T14:00:00Z", end: "2021-02-08T14:00:00Z" }];
 const season15Window = [{ builds: [build1500, build1530], start: "2020-12-02", end: "2021-03-16" }];
 // 🟡 Until Operation: Payload's 29 April 2020 (Epic's post, Update v12.50): no source recorded the rotation's days in between.
 const operations1240Window = [{ builds: [build1240, build1241], start: "2020-04-15", end: "2020-04-29" }];
@@ -2140,6 +2147,29 @@ export const ltms = [
   { id: "teamRumbleSeason15", name: "Team Rumble (Chapter 2 Season 5)", playlistId: 280, playlistName: "Playlist_Respawn_24", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1500, build1530], seasons: [15], defaultOn: true,
     original: season15Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
     teams: "2 Teams × 16", description: "Two teams of sixteen, respawning, the first to the eliminations goal wins: 15.00's lobby keeps it beside Solo, Duos and Squads (Playlist_Respawn_24, 11.00's)." },
+  // 15.30's Mando's Bounty (the Vendetta plugin's playlists, 48 players): the asset's FirstWinRewards is the Beskar Umbrella.
+  ...[["Solo", 1101, 1], ["Duos", 1102, 2], ["Trios", 1104, 3], ["Squads", 1103, 4]].map(([size, playlistId, players]) => (
+    { id: `mandosBounty${size}`, name: `Mando's Bounty (${size})`, playlistId, playlistName: `Playlist_Vendetta_${size}`, playlistTag: "Athena.Playlist.Vendetta", eventFlag: null, builds: [build1530, build1530], seasons: [15],
+      advertise: "New", defaultOn: true, original: mandosBountyWindow, firstWinRewards: [beskarUmbrella], playlistTeams: { maxTeamCount: 48, maxTeamSize: players, maxSquadSize: players },
+      teams: `48 players, teams of ${players}`, description: `Collect credits by eliminating your target or anyone else, with three lives; the Mandalorian hunts the leader. A win gives the Beskar Umbrella (Playlist_Vendetta_${size}, 15.30's).` })),
+  // Its tournament playlists, which no source has Epic running in February 2021. 🟡 A host's switch.
+  ...[["Solo", 1201, 48, 1], ["Duos", 1202, 24, 2], ["Trios", 1204, 16, 3], ["Squads", 1203, 12, 4]].map(([size, playlistId, maxTeamCount, players]) => (
+    { id: `tournamentMandosBounty${size}`, name: `Tournament (Mando's Bounty, ${size})`, playlistId, playlistName: `Playlist_ShowdownTournament_Vendetta_${size}`, playlistTag: "Athena.Playlist.Vendetta", eventFlag: null,
+      builds: [build1530, build1530], seasons: [15], tournament: true, firstWinRewards: [beskarUmbrella], playlistTeams: { maxTeamCount, maxTeamSize: players, maxSquadSize: players },
+      teams: `${maxTeamCount} Teams × ${players}`, description: `Mando's Bounty's in-game tournament playlist (Playlist_ShowdownTournament_Vendetta_${size}, 15.30's).` })),
+  { id: "nflRumble2021", name: "NFL Rumble (2021)", playlistId: 285, playlistName: "Playlist_Omaha", playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1530, build1530], seasons: [15],
+    advertise: "New", defaultOn: true, original: nflRumble2021Window, playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
+    teams: "2 Teams × 16", description: "Team Rumble for the Big Game, Tampa Bay against Kansas City (Playlist_Omaha, 15.30's: sixteen a team)." },
+  // 14.20's variants of Team Rumble are back in 15.30's paks, sixteen a team, with two smaller ones of Siphon. 🟡 No day of theirs was found: a host's switch.
+  ...[["OneShot", "One Shot", 10040, "Low", "low gravity and little health"], ["SolidGold", "Solid Gold", 10043, "SolidGold", "only Legendary weapons"],
+    ["Unvaulted", "Unvaulted", 10046, "Unvaulted", "weapons back from the vault"], ["Siphon", "Siphon", 10049, "Vamp", "health and shield for eliminations"]].map(([id, name, playlistId, asset, what]) => (
+    { id: `teamRumble${id}Season15`, name: `Team Rumble: ${name} (Chapter 2 Season 5)`, playlistId, playlistName: `Playlist_Respawn_24_${asset}`, playlistTag: "Athena.Playlist.TeamRumble", eventFlag: null, builds: [build1530, build1530], seasons: [15],
+      playlistTeams: { maxTeamCount: 2, maxTeamSize: 16, maxSquadSize: 4 },
+      teams: "2 Teams × 16", description: `Team Rumble with ${what} (Playlist_Respawn_24_${asset}, 15.30's).` })),
+  ...[["Solo", 10051, 1], ["Duos", 10050, 2]].map(([size, playlistId, players]) => (
+    { id: `siphonRumble${size}`, name: `${size === "Duos" ? "Duo" : size} Rumble: Siphon`, playlistId, playlistName: `Playlist_Respawn_Vamp_${size}`, eventFlag: null, builds: [build1530, build1530], seasons: [15],
+      playlistTeams: { maxTeamCount: 48, maxTeamSize: players, maxSquadSize: players },
+      teams: `48 players, teams of ${players}`, description: `Eliminations heal, respawning, the first ${players === 1 ? "player" : "duo"} to the eliminations goal wins (Playlist_Respawn_Vamp_${size}, 15.30's).` })),
   // 13.20's Summer Splash (above): a mode at a time, off by default as every rotation.
   { id: "fogOfWarSummerSplash", name: "Fog of War (Summer Splash, Solo)", playlistId: 260, playlistName: "Playlist_Sneaky_Solo", eventFlag: null, builds: [build1320, build1340], seasons: [13],
     original: summerSplashWindow("2020-07-06", "2020-07-08"),
@@ -2553,6 +2583,9 @@ export const ltms = [
     { id: `floorIsLava${size}Season15`, name: `The Floor Is Lava (Chapter 2 Season 5, ${size})`, playlistId, playlistName: `Playlist_Melt_${size}`, eventFlag: null, builds: [build1520, build1530], seasons: [15],
       playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
       teams: `100 Teams × ${players}`, description: `Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_${size}, 15.20's; unfinished texts, so Epic very likely ran it later).` })),
+  { id: "floorIsLavaTriosSeason15", name: "The Floor Is Lava (Chapter 2 Season 5, Trios)", playlistId: 10791, playlistName: "Playlist_Melt_Trios", eventFlag: null, builds: [build1530, build1530], seasons: [15],
+    playlistTeams: { maxTeamCount: 100, maxTeamSize: 3, maxSquadSize: 3 },
+    teams: "100 Teams × 3", description: "Lava rises from the lowest parts of the island: loot, gather materials and build up to stay above it (Playlist_Melt_Trios, 15.30's, whose texts are finished)." },
   { id: "knockoutAirRaidSquads", name: "Knockout: Air Raid (Squads)", playlistId: 24537, playlistName: "Playlist_Antares_Squads", eventFlag: null, builds: [build1340, build1530], seasons: [13, 14, 15],
     playlistTeams: { maxTeamCount: 16, maxTeamSize: 4, maxSquadSize: 4 },
     teams: "16 Teams × 4", description: "Four rounds against another team, the most eliminations moving on, respawning, with a jetpack in low gravity; looting on (Playlist_Antares, 13.40's)." },
@@ -3051,6 +3084,11 @@ export function ltmFrontEndPlaylists(build, settingsValue = settingsProvider(), 
     priority: arranged?.get(ltm.playlistName)?.priority ?? shippedPriority[ltm.playlistName] ?? 20 + index,
     category: Number(build) >= playlistRowsBuild ? arranged?.get(ltm.playlistName)?.category ?? null : null, ltm }));
 }
+
+// What the asset of a mode gives for a first win in it (UFortPlaylistAthena::FirstWinRewards), beside the season's own: a mode's `firstWinRewards`.
+// 9.01's Wick's Bounty has it too (Umbrella_AssassinSuit), which its own challenge gives (events/wicksbounty.js).
+export const playlistFirstWinRewards = (playlistId) => ltms.find((ltm) => ltm.firstWinRewards && ltm.playlistId === Number(playlistId))?.firstWinRewards ?? [];
+export const allPlaylistFirstWinRewards = () => [...new Set(ltms.flatMap((ltm) => ltm.firstWinRewards ?? []))];
 
 // A playlist Epic's lobby put in a default mode's place (`replaces`: 6.20's and 6.21's Fortnitemares, 47 to 49; 7.20's Ice
 // Storm, 282 to 284): while it ran it was the season's Solo, Duos or Squads, so its win is a main-mode win for the victory
