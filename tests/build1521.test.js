@@ -41,7 +41,8 @@ test("15.21 is known, with the season's builds and cards and every playlist 15.2
   assert.equal(battleBusGroupOf(v1521).id, "build1500");
   const held = (build) => ltms.filter(({ id }) => hasLtm(id, build)).map(({ id }) => id);
   assert.deepEqual(held(v1521), held(v1520));
-  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1521"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1521), card);
+  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250"]) assert.ok(eventCard(card).ranges.at(-1)[1] >= Number(v1521), card);
+  assert.equal(eventCard("legendaryQuests1521").ranges.at(-1)[1], Number(v1521));
 });
 
 test("15.21 has its own game data: nine weeks, one challenge out of reach and the Legendary Quests of Weeks 8 and 9", () => {

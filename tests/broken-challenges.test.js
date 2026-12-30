@@ -57,14 +57,14 @@ test("the list: each confirmed challenge has its issue and builds", () => {
     "quest_s13_w7_xpcoins_blue", "quest_s13_w5_xpcoins_green", "quest_s13_w6_xpcoins_gold", "quest_s13_w7_xpcoins_gold",
     ...unreachable1500, "quest_s15_milestone_complete_equest_q05", "quest_s15_style_alternatestyles_08_q01", "quest_s15_style_alternatestyles_09_q02",
     "quest_s15_style_alternatestyles_10_q01", "quest_s15_style_alternatestyles_11_q02", "quest_s15_milestone_complete_lquest_q04", "quest_s15_milestone_complete_lquest_q05",
-    ...unreachable1520, "quest_s15_milestone_complete_lquest_q05"
+    ...unreachable1520, "quest_s15_milestone_complete_lquest_q05", "quest_s15_milestone_complete_lquest_q05"
   ]);
   // 11.10's, 13.30's two and 13.40's four coin quests have no issue, only the reason.
   assert.deepEqual(brokenChallenges[8].builds, ["9901083"]);
   assert.ok(brokenChallenges[8].reason && !brokenChallenges[8].url && !brokenChallenges[8].issue);
   for (const [i, entry] of brokenChallenges.slice(9, 15).entries()) { assert.deepEqual(entry.builds, [i < 2 ? "13884634" : "14113327"]); assert.ok(entry.reason && !entry.url && !entry.issue); }
   for (const [i, entry] of brokenChallenges.slice(15).entries()) { assert.deepEqual(entry.builds, i < unreachable1500.length ? ["14835335"] : i < unreachable1500.length + 7 ? ["14937640", "15014719"] // 15.21's one, with 81 Epic and 45 Legendary quests.
-      : i < unreachable1500.length + 7 + unreachable1520.length ? ["15070882"] : ["15083856"]); assert.ok(entry.reason && entry.title); }
+      : i < unreachable1500.length + 7 + unreachable1520.length ? ["15070882"] : i < unreachable1500.length + 8 + unreachable1520.length ? ["15083856"] : ["15341163"]); assert.ok(entry.reason && entry.title); }
   for (const entry of brokenChallenges.slice(0, 8)) {
     // An issue, or the commit that found it where no one opened one.
     assert.match(entry.url, /^https:\/\/github\.com\/PongooDev\/.+\/(issues\/\d+|commit\/[0-9a-f]{7,40})$/);

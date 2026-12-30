@@ -425,6 +425,7 @@ const tileFrom1430Of = (name, build) => (Number(build) >= 14456520 && /^Playlist
 // 14.40: Fortnitemares: Midas' Revenge's.
 const tileFrom1440Of = (name, build) => (Number(build) >= 14550713 && /^Playlist_ArsenicCore_/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
 // 9.40 to 12.40: the Final Showdown's playlist (#591).
+const tileFrom1530Of = (name, build) => (Number(build) >= 15341163 && /^Playlist_(Vendetta_|Omaha$)/.test(name) ? epicPlaylistImageOf(name, build) : undefined);
 const tileFrom940Of = (name, build) => (Number(build) >= 7315705 && Number(build) < 12905909 && name === "Playlist_Music_Highest"
   ? epicTile("playlistinformation/v94/09BR_RobotFight_ModeTile-1024x512-2a5383ab45d733d276100a14092da01c5db66fb7.jpg") : undefined);
 // #591: a mode no page of the build's day names a tile for has a later build's, a mode without any the build's own default mode's of its size, and
@@ -434,8 +435,9 @@ const standInOf = { Playlist_GRD_Solo: "Playlist_DefaultSolo", Playlist_GRD_Duos
   Playlist_Impact_Solo: "Playlist_DefaultSolo", Playlist_Impact_Duos: "Playlist_DefaultDuo", Playlist_Impact_Squads: "Playlist_DefaultSquad",
   Playlist_Music_Highest: "Playlist_DefaultSquad" };
 const newestBuild = Object.keys(buildVersions).sort((a, b) => a - b).at(-1);
-const fallbackTile = (name, build) => (standInOf[name] ? expectedTile(standInOf[name], build) : epicPlaylistImageOf(name, newestBuild));
-const expectedTile = (name, build) => tileFrom1440Of(name, build) ?? tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom940Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
+// The first later page's: 14.20 has Team Rumble's variants before 15.30.
+const fallbackTile = (name, build) => (/^Playlist_Respawn_24_(?!$)/.test(name) ? epicPlaylistImageOf(name, "14354056") : standInOf[name] ? expectedTile(standInOf[name], build) : epicPlaylistImageOf(name, newestBuild));
+const expectedTile = (name, build) => tileFrom1530Of(name, build) ?? tileFrom1440Of(name, build) ?? tileFrom1430Of(name, build) ?? tileFrom1420Of(name, build) ?? tileFrom1410Of(name, build) ?? tileFrom1400Of(name, build) ?? tileFrom1340Of(name, build) ?? tileFrom1330Of(name, build) ?? tileFrom1320Of(name, build) ?? tileFrom1300Of(name, build) ?? tileFrom940Of(name, build) ?? tileFrom1261Of(name, build) ?? tileFrom1260Of(name, build) ?? tileFrom1250Of(name, build) ?? (tileFrom1241Of(name, build)
   ? "/content/api/playlist-images/12BR_Cyclone_Astronomical_PlaylistTile_Main-1024x512-ab95f8d30d0742ba1759403320a08e4ea6f0faa0.jpg" : undefined)
   ?? (Number(build) >= 11556442 && tileFrom1200Of.has(name) ? epicPlaylistImageOf(name, build) : undefined)
   ?? (Number(build) >= 9562734 && tileFrom1100Of[name] ? epicPlaylistImageOf(name, build) : undefined)
@@ -500,7 +502,7 @@ const pageTiles = (build) => {
 };
 
 test("every build from 4.0 on gives every playlist it serves its tile, and names no other", () => {
-  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "15083856"]);
+  assert.deepEqual([tileBuilds[0], tileBuilds.at(-1)], ["4039451", "15341163"]);
   assert.deepEqual(Object.keys(tileOf).sort(), Object.keys(epicPlaylistImages).sort(), "the table covers every Epic tile Core serves");
   for (const build of tileBuilds) {
     const { page, entries, byName } = pageTiles(build);
