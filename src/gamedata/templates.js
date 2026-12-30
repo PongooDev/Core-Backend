@@ -3,6 +3,7 @@ import { certBuild } from "../builds/detect.js";
 import { athenaCosmetics } from "./athena.js";
 import { buildIndex, templateFiles } from "./buildindex.js";
 import { buildHasEmote, isBuiltInEmote } from "./builtinemotes.js";
+import { offersUnreleasedPlot } from "./creativeplots.js";
 import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 
 // Creative's island templates a build's paks have (profiles/creative.js; the extractor writes no CreativePlot items):
@@ -29,6 +30,9 @@ const creativePlotTemplates = (build) => [...(Number(build) >= 4629139 ? ["Creat
     "CreativePlot:thehub_flatgrid", "CreativePlot:thehub_floatingisland"] : []),
   ...(Number(build) >= 13884634 ? ["CreativePlot:arena_large_01"] : []),
   ...(Number(build) >= 14113327 ? ["CreativePlot:arena_large_02"] : [])];
+
+// Every island type some build's Island Select or profile gives.
+const releasedPlots = new Set(creativePlotTemplates(Infinity).map((id) => id.toLowerCase()));
 
 // Template ids a build's client still loads under an id of its own: its DefaultGame.ini's PrimaryAssetIdRedirects (the
 // asset manager's Old to New, at load). 7.30 (CL-4834550) renames Jumpshot and Triple Threat (the basketball outfits of
@@ -196,6 +200,9 @@ const coreTemplates = [{ templateId: "cosmeticlocker:cosmeticlocker_athena", fir
 export function isForeignTemplate(templateId, builtInEmotes) {
   const id = String(templateId).toLowerCase();
   if (builtInEmotes && Object.hasOwn(builtInEmotes, id) && isBuiltInEmote(id)) return !buildHasEmote(id);
+  // An island no build lists is only sent while the host's switch offers it on this build (gamedata/creativeplots.js); with the
+  // switch off the account keeps it, and what was built on it.
+  if (id.startsWith("creativeplot:") && !releasedPlots.has(id)) return !offersUnreleasedPlot(id);
   // 14.00's (CL-14211474) item class (profiles/seasons.js grantAccessToken); no build's data lists its items.
   if (id.startsWith("itemaccesstoken:")) return !(Number(currentBuild()) >= 14211474);
   const core = coreTemplates.find((entry) => entry.templateId === id);

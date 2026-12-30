@@ -3,6 +3,7 @@ import { currentBuild } from "../builds/context.js";
 import { releasedOn } from "../builds/detect.js";
 import { McpError } from "../errors.js";
 import { log } from "../log.js";
+import { offersUnreleasedPlot, unreleasedPlots } from "../gamedata/creativeplots.js";
 import { nextReplayOf, seasonMoment } from "../store/itemshop.js";
 import { creativeProfileBuild } from "./ids.js";
 
@@ -281,10 +282,13 @@ export const freeIslandIndex = (profile, templateId) => {
   while (used.has(index)) index++;
   return index;
 };
+// The host's extra islands (gamedata/creativeplots.js), of no released type: they count for no limit of the player's own.
+const isExtraPlot = (item) => !playerPlotType(item.templateId);
+
 // The deleted islands that are lost now: past deletedIslandDays, then the oldest beyond what `room` leaves (the plots kept
 // at most, less any about to be made). Each goes from the profile and onLost({plotItemId, item}) removes its files.
 export function loseDeletedIslands(tracker, { now = new Date(), room = maxIslandPlots + maxDeletedIslands, onLost = () => {}, accountId = "" } = {}) {
-  const plots = plotsOf(tracker.profile);
+  const plots = plotsOf(tracker.profile).filter(([, item]) => !isExtraPlot(item));
   const deleted = plots.filter(([, item]) => isDeletedPlot(item))
     .sort(([, a], [, b]) => String(a.attributes.deleted_at).localeCompare(String(b.attributes.deleted_at)));
   const expired = deleted.filter(([, item]) => now.getTime() - Date.parse(item.attributes.deleted_at) > deletedIslandDays * 86_400_000);
@@ -303,6 +307,19 @@ export function loseDeletedIslands(tracker, { now = new Date(), room = maxIsland
   return lost.size;
 }
 
+// One of each extra island the host's switch offers on this build; returns how many it offers. One the player deleted isn't
+// given again (it can be restored).
+function settleExtraIslands(tracker, accountId) {
+  const offered = unreleasedPlots();
+  const held = new Set(plotsOf(tracker.profile).map(([, item]) => String(item.templateId).toLowerCase()));
+  const missing = offered.filter((templateId) => !held.has(templateId.toLowerCase()));
+  for (const templateId of missing) {
+    tracker.addItem(crypto.randomUUID(), { templateId, attributes: { islandIndex: 1, item_seen: false }, quantity: 1 });
+  }
+  if (missing.length) log("Creative", `${accountId}: ${missing.length} unreleased island${missing.length === 1 ? "" : "s"} given (the admin panel's switch)`);
+  return offered.length;
+}
+
 // The account's islands, once it is entitled, on 7.00 and later: four, from 7.10 four Arctic islands and two Blocks, from
 // 7.20 a Frosty Fortress, from 8.20 a Sandbar, a Volcano and a Black Glass island, from 8.30 a Tropical and a Rivers Edge
 // island, from 9.00 a Meadow island, and from 9.20 a Canyon island. From 10.10 the player makes their own (above): the
@@ -313,9 +330,11 @@ export function settleCreativePlots(session, now = new Date(), { onLost } = {}) 
   if (!hasCreative() || !creativeEntitled(session, now)) return 0;
   const tracker = session.profile("creative");
   if (hasIslandSelect()) {
-    if (tracker.profile.stats.attributes.max_island_plots !== maxIslandPlots) tracker.setStat("max_island_plots", maxIslandPlots);
+    // The gameserver counts every island it is sent against max_island_plots, so the host's extra ones raise it.
+    const extras = settleExtraIslands(tracker, session.accountId);
+    if (tracker.profile.stats.attributes.max_island_plots !== maxIslandPlots + extras) tracker.setStat("max_island_plots", maxIslandPlots + extras);
     loseDeletedIslands(tracker, { now, onLost, accountId: session.accountId });
-    if (plotsOf(tracker.profile).length) return 0;
+    if (plotsOf(tracker.profile).some(([, item]) => !isExtraPlot(item))) return 0;
     tracker.addItem(crypto.randomUUID(), { templateId: plotTemplateId, attributes: { islandIndex: 1, item_seen: false }, quantity: 1 });
     log("Creative", `${session.accountId}: their first Creative island given (10.10's Island Select makes the others)`);
     return 1;
@@ -431,7 +450,8 @@ export function setPlotMetadata({ req, tracker }) {
 
 // 10.10's Island Select commands (dedicated server; see islandSelectBuild). onLost removes a lost island's files.
 const islandRefused = (code, message, vars = []) => new McpError(`errors.com.epicgames.fortnite.${code}`, message, vars);
-export const activePlots = (profile) => plotsOf(profile).filter(([, item]) => !isDeletedPlot(item));
+// Without the extra ones that aren't sent now (the switch off, or another build's).
+export const activePlots = (profile) => plotsOf(profile).filter(([, item]) => !isDeletedPlot(item) && (!isExtraPlot(item) || offersUnreleasedPlot(item.templateId)));
 export const maxPlotsOf = (profile) => Number(profile.stats.attributes.max_island_plots ?? 1);
 // A plot template id as the server sends it (UFortCreativeRealEstatePlotItemDefinition's template id, "CreativePlot:<name>",
 // or the bare name), if it is a player island type of this build.

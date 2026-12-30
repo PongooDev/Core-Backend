@@ -59,6 +59,8 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
 - `cardpacks.json`: each card pack's loot tier group, tier, choice flag and display level.
 - `objectivestats.json`: the quest objective stat table (type, target tags, condition, and source and context tags
   when a row has them).
+- `creativeplots.json`: the Creative islands that are in the build but not in its Island Select (Creative_CreateIsland_UI),
+  whose playset has a level in the paks or actors of its own.
 - `xprates.json`: what a match's score is worth in Commander XP, DefaultGameData's ScoreToXPLinearRate and LinearEnd
   (Cert 0.612901, 1.7.2 0.410644, 2.2 on 4.106437; from 10.10 in DefaultGameDataSTW).
 - `xpconning.json`: XP conning, DefaultGameData's XPConningTable rows (1.7.2 ConningTables by total skill points, 11.40

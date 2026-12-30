@@ -31,6 +31,7 @@ import { theDeviceRows } from "../../events/thedevice.js";
 import { shootingTestGlobals, shootingTestHotfixTables } from "../../events/shootingtest.js";
 import { stormDestructionEngineSection } from "../../events/stormdestruction.js";
 import { update1520EngineSection } from "../../events/update1520.js";
+import { exclusiveItemsEngineSection } from "../../events/exclusiveitems.js";
 import { competitiveCosmeticsLines } from "../../events/update1530.js";
 import { replaceFile } from "../../json-file.js";
 import { firstServedRegion, qosEngineLines, qosPingPort } from "../../matchmaking/qos.js";
@@ -430,10 +431,17 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   // region and first region pick pings.
   const qos = qosEngineLines(build, settings?.get?.()?.regionPingServers,
     { region: firstServedRegion(settings?.get?.()?.serverRegions), address, port: network.qosPing?.port ?? qosPingPort });
-  const engine = engineNetwork + stormDestructionEngineSection(build) + update1520EngineSection(build) + (qos.length ? [...qos, ""].join("\r\n") : "")
+  const engine = engineNetwork + oneConsoleVariablesSection(stormDestructionEngineSection(build), update1520EngineSection(build),
+    exclusiveItemsEngineSection(build, settings?.get?.()?.exclusiveItems)) + (qos.length ? [...qos, ""].join("\r\n") : "")
     + (vivox?.engineSection?.(req, build) ?? "");
   return { "DefaultEngine.ini": Buffer.from(engine, "utf8"), "DefaultGame.ini": Buffer.from(game, "utf8"), ...newModeFiles(build),
     ...runtimeOptionsFiles(build, settings?.get?.(), creatorsUrl(req, network), islandLinks, hasFriends) };
+}
+
+// The [ConsoleVariables] sections as one, since a build may have several.
+function oneConsoleVariablesSection(...sections) {
+  const lines = sections.flatMap((section) => section.split("\r\n")).filter((line) => line && line !== "[ConsoleVariables]");
+  return lines.length ? ["[ConsoleVariables]", ...lines, ""].join("\r\n") : "";
 }
 
 // What the client reads per file (OnlineTitleFileMcp, sub_37C8D10): hash (SHA-1 hex, also its cache key), hash256,

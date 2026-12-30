@@ -1377,8 +1377,35 @@ if (GameDataTable("AlterationSlotsLoadouts") is { } loadoutRows)
         row => row.Key, row => (object)(row.Value!["NewAlteration"]?.GetValue<string>() ?? "")), StringComparer.Ordinal);
 }
 
+// The Creative islands that are in the build but not in its Island Select (src/gamedata/creativeplots.js): the plots its
+// Creative_CreateIsland_UI doesn't name whose playset brings something, a level that is in the paks (PlaysetToSpawn) or
+// actors of its own record (ActorClassCount). Not the featured rifts' (bNeverPersisted). {} on a build without that list.
+var creativePlots = new SortedDictionary<string, object>(StringComparer.Ordinal);
+if (provider.TryLoadPackage("FortniteGame/Content/Playgrounds/Items/Portals/UI/Creative_CreateIsland_UI.uasset", out var islandSelect))
+{
+    var listed = JsonConvert.SerializeObject(islandSelect.GetExports());
+    foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Playgrounds/Items/Plots/", StringComparison.OrdinalIgnoreCase)))
+    {
+        if (listed.Contains($"/Plots/{file.NameWithoutExtension}.", StringComparison.OrdinalIgnoreCase) || !provider.TryLoadPackage(file.Path, out var package)) continue;
+        foreach (var export in package.GetExports().Where(e => e.ExportType == "FortCreativeRealEstatePlotItemDefinition"))
+        {
+            var plot = JsonNode.Parse(JsonConvert.SerializeObject(export))!["Properties"];
+            if (plot?["BasePlayset"] is not JsonObject basePlayset || plot["bNeverPersisted"]?.GetValue<bool>() == true
+                || !provider.TryLoadPackage(PackageFile(basePlayset), out var playsetPackage)) continue;
+            var playset = playsetPackage.GetExports().Where(e => e.ExportType == "FortPlaysetItemDefinition").Select(e => JsonNode.Parse(JsonConvert.SerializeObject(e))!["Properties"]).FirstOrDefault();
+            var level = playset?["PlaysetToSpawn"]?["AssetPathName"]?.GetValue<string>() is { Length: > 0 } path and not "None" ? ContentPaths.ToFile(path.Split('.')[0]) + ".umap" : null;
+            if (level is not null ? !provider.Files.ContainsKey(level) : playset?["ActorClassCount"] is not JsonArray { Count: > 0 }) continue;
+            creativePlots[$"CreativePlot:{export.Name.ToLowerInvariant()}"] = new SortedDictionary<string, object>(StringComparer.Ordinal)
+            {
+                ["name"] = (plot["UIDisplayName"]?["SourceString"]?.GetValue<string>() ?? export.Name).Replace("{islandIndex}", "").Trim()
+            };
+        }
+    }
+}
+
 Directory.CreateDirectory(output);
 var options = new JsonSerializerOptions { WriteIndented = true };
+File.WriteAllText(Path.Combine(output, "creativeplots.json"), JsonSerializer.Serialize(creativePlots, options) + "\n");
 File.WriteAllText(Path.Combine(output, "alterations.json"), JsonSerializer.Serialize(alterationTables, options) + "\n");
 File.WriteAllText(Path.Combine(output, "accountlevels.json"), JsonSerializer.Serialize(accountLevels, options) + "\n");
 // What a match's score is worth in Commander XP (src/profiles/xp.js): Cert 0.612901, 1.7.2 0.410644, 2.2+ 4.106437.

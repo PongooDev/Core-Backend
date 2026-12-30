@@ -1804,6 +1804,8 @@ export function adminRoutes(context) {
       communityVoteOutfits: voteOutfits,
       twitchPrimePack: req.body?.twitchPrimePack,
       builtInEmotes: req.body?.builtInEmotes,
+      exclusiveItems: req.body?.exclusiveItems,
+      unreleasedIslands: req.body?.unreleasedIslands,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
       superchargedXp: req.body?.superchargedXp,

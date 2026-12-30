@@ -441,6 +441,10 @@ const defaults = {
   twitchPrimePack: false,
   // Built-in emotes with any outfit (Core-Backend #586, profiles/athena.js builtInEmotes). Off by default.
   builtInEmotes: false,
+  // Emotes, gliders and pickaxes tied to an outfit or a win, without that (#586, events/exclusiveitems.js). Off by default.
+  exclusiveItems: false,
+  // The Creative islands a build has but doesn't list (#586, gamedata/creativeplots.js). Off by default.
+  unreleasedIslands: false,
   // The host's own Battle Pass rewards by season (Core-Backend #586, battlepass/rewards.js). None by default.
   battlePassRewards: {},
   // Extra packs (Core-Backend #563, store/currency.js): a season's packs and bundles offered on later builds, { offerId: true }
@@ -1227,6 +1231,8 @@ export function createSettingsStore(dataDir) {
       settings.communityVoteOutfits = loadCommunityVoteOutfits(loaded.communityVoteOutfits);
       settings.twitchPrimePack = loaded.twitchPrimePack === true;
       settings.builtInEmotes = loaded.builtInEmotes === true;
+      settings.exclusiveItems = loaded.exclusiveItems === true;
+      settings.unreleasedIslands = loaded.unreleasedIslands === true;
       settings.battlePassRewards = battlePassRewardsValue(loaded.battlePassRewards);
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
@@ -1459,6 +1465,8 @@ export function createSettingsStore(dataDir) {
       if (communityVoteModeValue(partial.communityVote)) settings.communityVote = partial.communityVote;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
       if (typeof partial.builtInEmotes === "boolean") settings.builtInEmotes = partial.builtInEmotes;
+      if (typeof partial.exclusiveItems === "boolean") settings.exclusiveItems = partial.exclusiveItems;
+      if (typeof partial.unreleasedIslands === "boolean") settings.unreleasedIslands = partial.unreleasedIslands;
       if (partial.battlePassRewards !== undefined) settings.battlePassRewards = battlePassRewardsValue(partial.battlePassRewards, settings.battlePassRewards);
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;

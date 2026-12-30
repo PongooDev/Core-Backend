@@ -13452,6 +13452,22 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.builtInEmotes === true, (checked) =>
               save({ builtInEmotes: checked }, checked ? "Built-in emotes go with any outfit" : "Built-in emotes need their own outfit"))),
           el("p", { class: "note", text: "Some outfits bring an emote only they can use. When enabled, a player who owns such an outfit also has its emote in the locker, to use with any outfit. Turning it off takes those emotes back; the outfits keep theirs. Players see the change the next time they log in." }));
+      const panelExclusiveItems = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "Exclusive Items with Any Outfit (14.00+)" }),
+              settings.exclusiveItems ? chip("On", "good") : chip("Off")),
+            toggleSwitch(settings.exclusiveItems === true, (checked) =>
+              save({ exclusiveItems: checked }, checked ? "Exclusive items work with any outfit" : "Exclusive items need their outfit"))),
+          el("p", { class: "note", text: "Some gliders and pickaxes, such as Doctor Doom's glider and Thor's hammer, only work with their own outfit. When enabled, a player who owns and equips one has it in matches with any outfit; the lobby still shows the default one. Emotes that need a Victory Royale first, such as Doctor Doom's throne, can be used at any time. Restart your game servers after a change; players see it the next time they start the game." }));
+      const panelUnreleasedIslands = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "Unreleased Creative Islands (13.00+)" }),
+              settings.unreleasedIslands ? chip("On", "good") : chip("Off")),
+            toggleSwitch(settings.unreleasedIslands === true, (checked) =>
+              save({ unreleasedIslands: checked }, checked ? "Players get the unreleased Creative islands" : "The unreleased Creative islands are hidden"))),
+          el("p", { class: "note", text: "When enabled, each player's Creative islands also have the ones that are in the game but were never offered. One of them is the Battle Royale map. It only loads on a game server you start with the option -CoreCreativeBattleRoyaleIsland; that server runs nothing else, and one player's island at a time. Only what players place is saved, not changes to the map's own buildings. Turning this off hides the islands and keeps what was built on them." }));
       const panelChapterTwoIntro = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const modes = [["once", "Once per account"], ["always", "Every launch"], ["off", "Off"]];
@@ -13805,7 +13821,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInEmotes, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInEmotes, panelExclusiveItems, panelUnreleasedIslands, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
 
