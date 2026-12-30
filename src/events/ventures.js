@@ -1,7 +1,7 @@
 import { currentBuild } from "../builds/context.js";
 import { getQuest } from "../gamedata/quests.js";
 import { findQuestItem, isDone } from "../profiles/quests.js";
-import { hexsylvaniaVentureFlag, isEventActive, newBeginningsVentureFlag, redWillowsEveFlag, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
+import { hexsylvaniaVentureFlag, isEventActive, newBeginningsVentureFlag, redWillowsEveFlag, valorFlag, ventures, venturesFlag, winterfestVentureFlag } from "./events.js";
 
 export { hexsylvaniaVentureFlag, newBeginningsVentureFlag, ventures, venturesFlag, winterfestVentureFlag };
 
@@ -79,6 +79,16 @@ export const redWillowsEveQuests = ["phoenix_fetch_quest_c1"];
 export function redWillowsEveEventQuests(profile) {
   if (!isEventActive(redWillowsEveFlag) || !venturesUnlocked(profile)) return [];
   return redWillowsEveQuests.filter((questId) => getQuest(questId));
+}
+
+// 15.50's Valor, seven quests in Mild Meadows with Major Oswald, who has lost his cool, each paying the next as a hidden reward: from V_Eliminate_Quest_A1
+// to V_Fetch_Quest_A7, which pays the Legendary hero Major Oswald. It asks for the Ventures' unlock too (Phoenix_Spring_QuestData). It was live from
+// 27 February 2021, before 15.50, so it is on for the whole build.
+export const valorQuests = ["v_eliminate_quest_a1"];
+
+export function valorEventQuests(profile) {
+  if (!isEventActive(valorFlag) || !venturesUnlocked(profile)) return [];
+  return valorQuests.filter((questId) => getQuest(questId));
 }
 
 // The seasons, by their flag's last part (the name profiles/ventures.js notes on an account, and gamedata/ventures.json's).
