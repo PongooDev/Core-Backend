@@ -158,7 +158,7 @@
       "note": "first sold on 21 January 2021 (15.20)",
       "items": ["AthenaCharacter:cid_992_athena_commando_f_typhoon_lpfu6", "AthenaBackpack:bid_690_typhoonfemale_1nbfz", "AthenaPickaxe:pickaxe_id_542_typhoonfemale1h_ctevq", "AthenaCharacter:cid_993_athena_commando_m_typhoonrobot_2yrgv", "AthenaBackpack:bid_689_typhoonrobot_smlz7", "AthenaPickaxe:pickaxe_id_543_typhoonrobotmale_s4b4m", "AthenaDance:eid_typhoon_vo9of"] },
     "tess": { "title": "Tess Bundle", "price": 1800, "firstBuild": 15070882, "displayAsset": "DA_Featured_DollfaceBundle",
-      "note": "first sold on 7 February 2021 (after 15.20, whose paks have all of it)",
+      "note": "first sold on 7 February 2021 (after 15.20, whose paks have all of it); the history pages say 1,200, the outfit's own price, the news of its first days 1,800",
       "items": ["AthenaCharacter:cid_a_008_athena_commando_f_combatdoll", "AthenaBackpack:bid_696_combatdoll", "AthenaPickaxe:pickaxe_id_534_combatdollfemale", "AthenaGlider:glider_id_271_combatdoll", "AthenaItemWrap:wrap_316_combatdoll"] }
   },
   "notListed": {

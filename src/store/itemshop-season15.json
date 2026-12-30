@@ -1,5 +1,5 @@
 {
- "source": " 15.00 (CL-14835335) added 3118 offers (tools/itemshop). 15.00 (CL-14835335) added 56 offers (tools/itemshop). 15.10 (CL-15014719) added 210 offers (tools/itemshop). 15.20 (CL-15070882) added 217 offers (tools/itemshop).",
+ "source": " 15.00 (CL-14835335) added 3118 offers (tools/itemshop). 15.00 (CL-14835335) added 56 offers (tools/itemshop). 15.10 (CL-15014719) added 210 offers (tools/itemshop). 15.20 (CL-15070882) added 217 offers (tools/itemshop). 15.20 (CL-15070882) added 23 offers (tools/itemshop).",
  "days": [
   {
    "date": "2020-12-02",
@@ -10244,6 +10244,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
+     }
+    ],
+    [
      "AthenaCharacter:cid_265_athena_commando_f_animaljackets",
      1500,
      {
@@ -10370,6 +10377,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
+     }
+    ],
+    [
      "AthenaCharacter:cid_185_athena_commando_m_durrburgerhero",
      1500,
      {
@@ -10480,6 +10494,13 @@
      1500,
      {
       "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
      }
     ],
     [
@@ -10610,6 +10631,13 @@
      1500,
      {
       "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
      }
     ],
     [
@@ -10746,6 +10774,13 @@
      1500,
      {
       "tile": 2
+     }
+    ],
+    [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
      }
     ],
     [
@@ -10899,10 +10934,24 @@
      }
     ],
     [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
+     }
+    ],
+    [
      "AthenaDance:eid_typhoon_vo9of",
      300,
      {
       "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_992_athena_commando_f_typhoon_lpfu6",
+     2800,
+     {
+      "bundle": "futurewar"
      }
     ],
     [
@@ -11035,6 +11084,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
+     }
+    ],
+    [
      "AthenaDance:eid_artgiant",
      800
     ],
@@ -11148,6 +11204,13 @@
      1500,
      {
       "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
      }
     ],
     [
@@ -13849,6 +13912,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_094_football",
      800,
      {
@@ -14200,6 +14270,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_094_football",
      800,
      {
@@ -14462,6 +14539,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_161_lovellama",
      500,
      {
@@ -14643,6 +14727,13 @@
      1200,
      {
       "tile": 5
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
      }
     ],
     [
@@ -14978,6 +15069,13 @@
      1200,
      {
       "tile": 9
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
      }
     ],
     [
@@ -15354,6 +15452,13 @@
      1200,
      {
       "tile": 8
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
      }
     ],
     [
@@ -15745,6 +15850,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_351_tigerfashionfemale1h",
      800,
      {
@@ -16094,6 +16206,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
+     }
+    ],
+    [
      "AthenaPickaxe:pickaxe_id_144_angel",
      800,
      {
@@ -16334,6 +16453,13 @@
      1200,
      {
       "tile": 5
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
      }
     ],
     [
@@ -16611,6 +16737,13 @@
      1200,
      {
       "tile": 5
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_008_athena_commando_f_combatdoll",
+     1800,
+     {
+      "bundle": "tess"
      }
     ],
     [
@@ -21143,6 +21276,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
+     }
+    ],
+    [
      "AthenaCharacter:cid_813_athena_commando_m_teriyakiatlantis",
      1200,
      {
@@ -21397,6 +21537,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
+     }
+    ],
+    [
      "AthenaGlider:glider_id_086_blackwidow",
      1200,
      {
@@ -21645,6 +21792,13 @@
      1500,
      {
       "tile": 5
+     }
+    ],
+    [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
      }
     ],
     [
@@ -22058,6 +22212,13 @@
      1500,
      {
       "tile": 5
+     }
+    ],
+    [
+     "AthenaCharacter:cid_990_athena_commando_m_grilledcheese_snx4k",
+     1800,
+     {
+      "bundle": "thegrefg"
      }
     ],
     [
