@@ -7,9 +7,11 @@ import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId, seasonRewardFunctions } from "../profiles/athena.js";
 import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesPack, machinistMinaPackBuild, machinistMinaPackQuest, metalTeamLeaderPackQuest, packSeriesBuild, powerhousePackBuild, powerhousePackQuest, samuraiScrapperPackBuild, samuraiScrapperPackQuest, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
-import { battlePassPurchaseGiftBox, giveGiftBox } from "../profiles/giftboxes.js";
+import { battlePassPurchaseGiftBox, crewGiftBox, giveGiftBox } from "../profiles/giftboxes.js";
+import { settleStyleSchedules } from "../profiles/challenges.js";
+import { log } from "../log.js";
 import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
-import { hasCrew, startCrewMembership, subscriptionsStat } from "./crew.js";
+import { currentSubscriptions, hasCrew, isCrewMember, startCrewMembership, subscriptionsStat } from "./crew.js";
 import { crewOfferId, crewSetNow, crewSets } from "./crewsets.js";
 import { seasonMoment } from "./itemshop.js";
 
@@ -885,9 +887,9 @@ const frostLegendsPack = {
 // Fortnite Crew (CoreV2 #1245), $11.99 a month from 2 December 2020. The client finds it by the id in its ItemShopConfiguration (SubscriptionOfferId, new in
 // 15.00) whichever storefront has it, and shows Crew nowhere without it; metaInfo IsSubscription (UFortStoreFrontOfferInfo::IsSubscriptionOffer 0x5E2EFC0)
 // makes the item shop's tile open the Crew screen, whose text is the page's "subscription" section (services/content/crew.js). It sits in
-// BRStarterKits: the season's own storefront takes any other offer for the Battle Bundle (0x5D5EA70). Core takes no money and renews nothing, so
-// it gives each month's Crew Pack (store/crewsets.js) once per account: its cosmetics, 1,000 V-Bucks, and the season's Battle Pass, or 950
-// V-Bucks for a player who has it. The purchase starts a month's membership that doesn't renew (store/crew.js). The catalog lists the offer all season, bought or not: the
+// BRStarterKits: the season's own storefront takes any other offer for the Battle Bundle (0x5D5EA70). Core takes no money.
+// It gives each month's Crew Pack (store/crewsets.js) once per account: its cosmetics, 1,000 V-Bucks, and the season's Battle Pass, or 950
+// V-Bucks for a player who has it. The purchase starts a membership (store/crew.js), whose member gets the later sets without buying them (giveCrewPack). The catalog lists the offer all season, bought or not: the
 // Battle Pass tab shows its Fortnite Crew button (UBattlePassScreen 0x5D630C0) only while the catalog has the offer with a price (0xFE1DE0 asks 0xFE1280
 // to keep one whose DenyOnFulfillment is met; the item shop's lister, 0x5A55720, leaves that one out). A client fetches the catalog before
 // ClientQuestLogin, so what it lists can't wait for the membership record (settleCrewMembership). A second purchase of a set is refused.
@@ -1213,6 +1215,26 @@ export function settleCrewMembership(session) {
   if (!hasCrew()) return;
   const { profile } = session.profile("profile0");
   if (profile.stats.attributes[subscriptionsStat] === undefined && crewPacks.some(({ offerId }) => purchaseCount(profile, offerId) > 0)) startCrewMembership(session);
+  const kept = profile.stats.attributes[subscriptionsStat];
+  // A month that went by, or a record from before memberships renewed.
+  const current = currentSubscriptions(kept);
+  if (current.length && JSON.stringify(current) !== JSON.stringify(kept)) session.profile("profile0").setStat(subscriptionsStat, current);
+}
+
+// A member's Crew Pack of the set the build's shop has now (Core-Backend #609): Epic's subscribers got each month's without buying it. It is the
+// purchase's own, with its count, so each set comes once however it was got, an earlier month's too when the host goes back to it. None while the
+// host's packs are off, or before the account's Battle Royale profile is in the build's season (ClientQuestLogin brings it there).
+// 🟡 15.00 to 15.30 have one gift box for Crew, the purchase's.
+export function giveCrewPack(session, settings, now = new Date()) {
+  if (!hasCrew() || settings?.vbuckPacks === false) return;
+  const { profile } = session.profile("profile0");
+  if (!isCrewMember(profile, now)) return;
+  const offer = crewPacks.find((crewPack) => isOffered(crewPack, profile, now));
+  if (!offer || session.profile("athena").profile.stats.attributes.season_num !== offer.season) return;
+  const granted = grantRealMoneyOffer(session, offer);
+  giveGiftBox(session, crewGiftBox, granted.filter(({ itemId, profileId }) => itemId && profileId));
+  settleStyleSchedules(session, seasonRewardFunctions());
+  log("Store", `${session.accountId} got ${offer.offerId} as a Fortnite Crew member`);
 }
 
 function giveRealMoneyOffer(session, offer) {
@@ -1243,6 +1265,7 @@ function giveRealMoneyOffer(session, offer) {
     ignoredReceipts: current.ignoredReceipts ?? [],
     fulfillmentCounts
   });
-  if (offer.subscription) startCrewMembership(session);
+  // A member's own membership goes on with its dates; one who cancelled and gets a set stays cancelled.
+  if (offer.subscription && !isCrewMember(tracker.profile)) startCrewMembership(session);
   return granted;
 }

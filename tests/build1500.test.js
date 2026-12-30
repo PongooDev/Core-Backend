@@ -17,7 +17,7 @@ import { advanceAthenaObjectives, athenaQuestLogin, seasonRewardFunctions, setUp
 import { buyBattlePass } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
-import { activeSubscriptions, startCrewMembership } from "../src/store/crew.js";
+import { activeSubscriptions, setAutoRenew, startCrewMembership } from "../src/store/crew.js";
 import { settleCrewMembership, starterKitsOffers } from "../src/store/currency.js";
 import { battlePassGiftOffers } from "../src/store/gifting.js";
 import { itemShopOffers } from "../src/store/itemshop.js";
@@ -198,7 +198,7 @@ test("Fortnite Crew is the offer the client's shop names, and gives December's C
     assert.equal((await call(port, "GET", `/purchase?offers=${encodeURIComponent(kept.appStoreId[1])}`)).status, 409);
   }));
 
-test("Fortnite Crew's purchase comes in Crew's own gift box and starts a month's membership that doesn't renew (CoreV2 #1245)", () =>
+test("Fortnite Crew's purchase comes in Crew's own gift box and starts a membership that renews (CoreV2 #1245, Core-Backend #609)", () =>
   withPlayer("Member1500", async ({ port, player, profileOf, login }) => {
     const command = (name, body, headers) => call(port, "POST", `/fortnite/api/game/v2/profile/${player.accountId}/client/${name}?profileId=common_core&rvn=-1`,
       player.token, body, headers);
@@ -229,14 +229,21 @@ test("Fortnite Crew's purchase comes in Crew's own gift box and starts a month's
 
     const [membership, ...others] = core.stats.attributes.subscriptions;
     assert.equal(others.length, 0);
-    assert.deepEqual([membership.appStore, membership.willAutoRenew, membership.isRetryingRenewal], ["EpicPurchasingService", false, false]);
+    assert.deepEqual([membership.appStore, membership.willAutoRenew, membership.isRetryingRenewal], ["EpicPurchasingService", true, false]);
     const days = (Date.parse(membership.subscriptionEndDate) - Date.now()) / 86_400_000;
     assert.ok(days > 27 && days <= 31, String(days));
     assert.equal((await command("ClaimSubscriptionRewards", {})).status, 200);
     core = await profileOf("common_core");
     assert.equal(core.stats.attributes.subscriptions[0].subscriptionEndDate, membership.subscriptionEndDate);
     assert.ok(core.stats.attributes.subscriptions[0].lastStatusRefresh >= membership.lastStatusRefresh);
-    assert.equal((await command("CancelOrResumeSubscription", { uniqueSubscriptionId: membership.uniqueSubscriptionId, willAutoRenew: true })).status, 400);
+    // The Crew screen's Cancel and Rejoin: only whether it renews changes.
+    for (const willAutoRenew of [false, true]) {
+      assert.equal((await command("CancelOrResumeSubscription", { uniqueSubscriptionId: membership.uniqueSubscriptionId, willAutoRenew })).status, 200);
+      const { lastStatusRefresh, ...now } = (await profileOf("common_core")).stats.attributes.subscriptions[0];
+      const { lastStatusRefresh: first, ...before } = membership;
+      assert.deepEqual(now, { ...before, willAutoRenew });
+    }
+    assert.equal((await command("CancelOrResumeSubscription", { uniqueSubscriptionId: "another", willAutoRenew: false })).status, 400);
     const older = await command("QueryProfile", {}, { "User-Agent": agent(v1460, "14.60") });
     assert.equal(older.body.profileChanges[0].profile.stats.attributes.subscriptions, undefined);
 
@@ -245,7 +252,7 @@ test("Fortnite Crew's purchase comes in Crew's own gift box and starts a month's
     assert.ok(held(await profileOf("common_core"), "GiftBox:GB_RMTOffer"));
   }));
 
-test("Crew's membership ends after its month, and its offer is listed with and without one (CoreV2 #1245)", () => {
+test("Crew's membership renews after its month, ends when cancelled, and its offer is listed with and without one (CoreV2 #1245)", () => {
   const crewId = "AE1A98314BFD6F057A4D5785916058DD";
   const attributes = { in_app_purchases: { fulfillmentCounts: { [crewId]: 1 } } };
   const session = { profile: () => ({ profile: { stats: { attributes }, items: {} }, setStat: (name, value) => { attributes[name] = value; } }) };
@@ -260,6 +267,8 @@ test("Crew's membership ends after its month, and its offer is listed with and w
     assert.equal(attributes.subscriptions[0].uniqueSubscriptionId, uniqueSubscriptionId);
     const after = new Date(Date.parse(subscriptionEndDate) + 1000);
     assert.equal(offered(after), true);
+    assert.equal(activeSubscriptions(attributes.subscriptions, after)[0].lastRenewalRewardDate, subscriptionEndDate);
+    setAutoRenew(session, false);
     assert.deepEqual(activeSubscriptions(attributes.subscriptions, after), []);
   });
   startCrewMembership(session, at("2021-01-31T12:00:00Z"));

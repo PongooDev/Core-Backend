@@ -24,7 +24,7 @@ import { refreshWeeklyQuest } from "../../../profiles/weeklies.js";
 import { settleVentures } from "../../../profiles/ventures.js";
 import { redWillowsEveEventQuests } from "../../../events/ventures.js";
 import { giveMissedBackBlings } from "../../../store/refunds.js";
-import { settleCrewMembership } from "../../../store/currency.js";
+import { giveCrewPack, settleCrewMembership } from "../../../store/currency.js";
 import { giveMfaReward } from "./ClaimMfaEnabled.js";
 import { eventFlagsNotification } from "./RequestEventFlags.js";
 
@@ -105,6 +105,8 @@ export function clientQuestLoginFromClient(args) {
     for (const abandoned of args.context?.primaryMissions?.abandon(args.req.params.accountId) ?? []) revertHeldProgress(args.session, abandoned);
   }
   clientQuestLogin(args);
+  // A Fortnite Crew member's new Crew Pack, on each return to the lobby (Core-Backend #609).
+  if (args.profileId === "athena") giveCrewPack(args.session, args.context?.settings?.get?.());
   // 13.00's map waits for a quest change (profiles/mapdiscovery.js).
   if (args.profileId === "athena") sendMapDiscoveryQuest(args.session, currentBuild());
 }

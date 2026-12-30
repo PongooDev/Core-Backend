@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { inBuild } from "../src/builds/context.js";
 import { viewProfile } from "../src/profiles/common.js";
 import { subscriptionFor } from "../src/services/content/crew.js";
-import { activeSubscriptions, startCrewMembership, subscriptionsStat } from "../src/store/crew.js";
+import { activeSubscriptions, currentSubscriptions, startCrewMembership, subscriptionsStat } from "../src/store/crew.js";
 import { configureCrewMonth, crewMonthValue, crewOfferId, crewSetNow, crewSets } from "../src/store/crewsets.js";
-import { crewPackOf, findCatalogRealMoneyOffer, offerBlocked, offerRequirements, starterKitsOffers } from "../src/store/currency.js";
+import { crewPackOf, giveCrewPack, findCatalogRealMoneyOffer, offerBlocked, offerRequirements, starterKitsOffers } from "../src/store/currency.js";
 import { configureItemShop } from "../src/store/itemshop.js";
-import { post, request, startBackend } from "./helpers.js";
+import { post, request, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite Crew's sets by the month of the season's calendar (CoreV2 #1245).
 const v1500 = "14835335";
@@ -125,3 +125,129 @@ test("the dates the Crew screen reads are the membership's end and, for the V-Bu
   assert.deepEqual([membership.subscriptionEndDate, membership.nextRenewalRewardDate, membership.lastRenewalRewardDate],
     [subscriptionEndDate, subscriptionEndDate, "2026-12-27T08:10:00.000Z"]);
 });
+
+test("a membership renews by the month from the same day, a cancelled one ends, and one from before renewals goes on only if it still runs (#609)", () => {
+  const record = { uniqueSubscriptionId: "a", willAutoRenew: true, subscriptionEndDate: "2027-01-31T08:00:00.000Z" };
+  const at = (iso, change = {}) => activeSubscriptions([{ ...record, ...change }], new Date(iso))[0];
+  assert.equal(at("2027-01-30T00:00:00Z").subscriptionEndDate, record.subscriptionEndDate);
+  const renewed = at("2027-03-05T00:00:00Z");
+  assert.deepEqual([renewed.subscriptionEndDate, renewed.nextRenewalRewardDate, renewed.lastRenewalRewardDate, renewed.willAutoRenew],
+    ["2027-03-31T08:00:00.000Z", "2027-03-31T08:00:00.000Z", "2027-02-28T08:00:00.000Z", true]);
+  const canceled = { willAutoRenew: false, canceledAt: "2027-01-10T00:00:00.000Z" };
+  assert.deepEqual([at("2027-01-30T00:00:00Z", canceled).willAutoRenew, at("2027-01-30T00:00:00Z", canceled).canceledAt], [false, undefined]);
+  assert.equal(currentSubscriptions([{ ...record, ...canceled }], new Date("2027-01-30T00:00:00Z"))[0].canceledAt, canceled.canceledAt);
+  assert.equal(at("2027-02-01T00:00:00Z", canceled), undefined);
+  assert.equal(at("2027-01-30T00:00:00Z", { willAutoRenew: false }).willAutoRenew, true);
+  assert.equal(at("2027-02-01T00:00:00Z", { willAutoRenew: false }), undefined);
+});
+
+// A player on 15.21, whose files have all three sets.
+const agentOf = (version, build) => ({ "User-Agent": `Fortnite/++Fortnite+Release-${version}-CL-${build} Windows/10.0.19041.1.256.64bit` });
+async function withMember(run) {
+  const backend = await startBackend();
+  try {
+    const { port } = backend;
+    const player = await userLogin(port, "CrewMonths");
+    const command = async (name, profileId, body = {}, headers = agentOf("15.21", v1521)) => {
+      const answer = await send({ host: "127.0.0.1", port, method: "POST", path: `/fortnite/api/game/v2/profile/${player.accountId}/client/${name}?profileId=${profileId}&rvn=-1`,
+        headers: { Authorization: `bearer ${player.token}`, "Content-Type": "application/json", ...headers } }, JSON.stringify(body));
+      assert.equal(answer.status, 200, `${name} ${JSON.stringify(answer.body).slice(0, 300)}`);
+      return answer.body;
+    };
+    const profileOf = async (profileId) => (await command("QueryProfile", profileId)).profileChanges[0].profile;
+    return await run({
+      port, command, profileOf,
+      login: (headers) => command("ClientQuestLogin", "athena", {}, headers),
+      setting: async (change) => assert.equal((await post(port, "/admin/api/settings", undefined, change)).status, 200),
+      buy: () => command("PurchaseCatalogEntry", "common_core", { offerId: crewOfferId, purchaseQuantity: 1, currency: "RealMoney", currencySubType: "", expectedTotalPrice: 0, gameContext: "" }),
+      has: async (set) => {
+        const held = Object.values((await profileOf("athena")).items).map(({ templateId }) => templateId.toLowerCase());
+        const count = set.cosmetics.filter((id) => held.includes(id.toLowerCase())).length;
+        assert.ok(count === 0 || count === set.cosmetics.length, `${set.name}: ${count}`);
+        return count > 0;
+      },
+      core: async () => {
+        const { items, stats: { attributes } } = await profileOf("common_core");
+        const all = Object.values(items);
+        return {
+          vbucks: all.filter(({ templateId }) => /^currency:mtx/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0),
+          boxes: all.filter(({ templateId }) => templateId === "GiftBox:GB_Subscription_Purchased"),
+          counts: attributes.in_app_purchases?.fulfillmentCounts ?? {},
+          membership: attributes.subscriptions?.[0]
+        };
+      }
+    });
+  } finally {
+    backend.close();
+  }
+}
+
+test("a member gets the set of the month the host changes to, once, an earlier one too, and the membership stays as it is (#609)", () => withMember(async ({ command, login, setting, buy, has, core }) => {
+  await setting({ crewMonth: "2021-01" });
+  await login();
+  await buy();
+  const joined = await core();
+  assert.deepEqual([joined.vbucks, joined.boxes.length], [1000, 0], "the pass came with the first set");
+  await login();
+  assert.deepEqual((await core()).counts, joined.counts, "the set bought isn't given again");
+
+  await setting({ crewMonth: "2020-12" });
+  assert.equal(await has(december), false);
+  const answer = await login();
+  assert.ok(answer.multiUpdate.some(({ profileId }) => profileId === "common_core"), "the lobby hears of it at once");
+  assert.deepEqual([await has(december), await has(january), await has(february)], [true, true, false]);
+  const given = await core();
+  // The pass is held by now, so its price comes with the set's V-Bucks.
+  assert.deepEqual([given.vbucks, given.boxes.length, given.counts[december.offerId]], [2950, 1, 1]);
+  const loot = given.boxes[0].attributes.lootList.map(({ itemType }) => itemType.toLowerCase());
+  for (const id of december.cosmetics) assert.ok(loot.includes(id.toLowerCase()), id);
+  const { lastStatusRefresh: first, ...before } = joined.membership;
+  const { lastStatusRefresh: second, ...after } = given.membership;
+  assert.deepEqual(after, before);
+
+  // The client's own claim gives a set as well, and neither gives one twice.
+  await setting({ crewMonth: "2021-02" });
+  await command("ClaimSubscriptionRewards", "common_core");
+  assert.equal(await has(february), true);
+  for (const crewMonth of ["2021-01", "2020-12", "2021-02"]) {
+    await setting({ crewMonth });
+    await login();
+    await command("ClaimSubscriptionRewards", "common_core");
+  }
+  const last = await core();
+  assert.deepEqual([last.vbucks, last.boxes.length], [4900, 2]);
+  assert.deepEqual(crewSets.map(({ offerId }) => last.counts[offerId]), [1, 1, 1]);
+  for (const set of crewSets) assert.equal(await has(set), true);
+}));
+
+test("no set without a membership or after it ended, while the host's packs are off, or on a build without its cosmetics (#609)", () => withMember(async ({ command, login, setting, buy, has, core }) => {
+  await setting({ crewMonth: "2020-12" });
+  await login();
+  await command("ClaimSubscriptionRewards", "common_core");
+  assert.equal(await has(december), false);
+  await buy();
+
+  await setting({ crewMonth: "2021-02", vbuckPacks: false });
+  await login();
+  assert.equal(await has(february), false);
+  await setting({ vbuckPacks: true });
+  // 15.00 has December's set alone, and 14.60 no Crew.
+  await login(agentOf("15.00", v1500));
+  assert.deepEqual([await has(january), await has(february)], [false, false]);
+
+  const { membership } = await core();
+  await command("CancelOrResumeSubscription", "common_core", { uniqueSubscriptionId: membership.uniqueSubscriptionId, willAutoRenew: false });
+  mock.timers.enable({ apis: ["Date"], now: Date.parse(membership.subscriptionEndDate) + 1000 });
+  try {
+    const kept = { stats: { attributes: { [subscriptionsStat]: [{ ...membership, willAutoRenew: false, canceledAt: "2026-01-01T00:00:00.000Z" }] } }, items: {} };
+    const session = { profile: () => ({ profile: kept }) };
+    inBuild(v1521, () => giveCrewPack(session));
+    assert.equal(kept.stats.attributes.in_app_purchases, undefined);
+  } finally {
+    mock.timers.reset();
+  }
+  // Cancelled, the month still runs: its set comes, and it stays cancelled.
+  await login();
+  assert.equal(await has(february), true);
+  assert.equal((await core()).membership.willAutoRenew, false);
+}));

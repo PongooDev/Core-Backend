@@ -9237,7 +9237,7 @@ Each starts active; quests the account already has are left as they are.`, {
       // Fortnite Crew's set (store/crewsets.js): the month of the season's calendar, or a fixed one.
       const crewSection = el("section", { class: "panel" },
         el("div", { class: "panel-head", style: "margin-bottom:6px;" }, el("h2", { text: "Fortnite Crew" })),
-        el("p", { class: "note", style: "margin:0;", text: `From 15.00, the item shop offers the month's Crew Pack: its cosmetics, 1,000 V-Bucks and the season's Battle Pass, free, each set once per account. A month whose set isn't in the game's files keeps the set before it.${shop.crewSetNow ? ` This season's shop has ${shop.crewSetNow}'s set now.` : ""}` }),
+        el("p", { class: "note", style: "margin:0;", text: `From 15.00, the item shop offers the month's Crew Pack: its cosmetics, 1,000 V-Bucks and the season's Battle Pass, free, each set once per account. Members get a new set, or an earlier one they never had, by themselves the next time they come to the lobby; changing it never takes a set away. A month whose set isn't in the game's files keeps the set before it.${shop.crewSetNow ? ` This season's shop has ${shop.crewSetNow}'s set now.` : ""}` }),
         el("label", { style: "display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:600; color:var(--muted);" },
           el("span", { text: "Crew Pack" }),
           (() => {
