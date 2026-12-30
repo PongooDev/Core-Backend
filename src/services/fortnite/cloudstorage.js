@@ -31,6 +31,7 @@ import { theDeviceRows } from "../../events/thedevice.js";
 import { shootingTestGlobals, shootingTestHotfixTables } from "../../events/shootingtest.js";
 import { stormDestructionEngineSection } from "../../events/stormdestruction.js";
 import { update1520EngineSection } from "../../events/update1520.js";
+import { competitiveCosmeticsSection } from "../../events/update1530.js";
 import { replaceFile } from "../../json-file.js";
 import { firstServedRegion, qosEngineLines, qosPingPort } from "../../matchmaking/qos.js";
 import { sessionMembers } from "../../matchmaking/sessions.js";
@@ -415,6 +416,8 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + theEndPvESection(build)
     // 12.60's Kingsman vault: the Mantis game-feature plugin disabled (events/update1260.js).
     + update1260PluginSection(build)
+    // 15.30's superhero outfits, out of Arena and tournaments (events/update1530.js).
+    + competitiveCosmeticsSection(build)
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),
