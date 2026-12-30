@@ -3884,7 +3884,7 @@
       { ...setPlay, title: "Twitch Prime pack (Season 3)", text: "Twitch Prime Pack for Season 3 Players", keys: "twitch prime skin" },
       { ...setPlay, title: "Chapter 2 intro (11.00 – 11.50)", text: "Chapter 2 Intro (11.00 – 11.50)", keys: "chapter 2 intro trailer movie" },
       { ...setPlay, title: "Supercharged XP (11.00+)", text: "Supercharged XP (11.00+)", keys: "xp supercharged level boost" },
-      { ...setPlay, title: "Car radio (13.40)", text: "Car radio (13.40)", keys: "radio stations use epic's older streams car vehicle music yonder power play" },
+      { ...setPlay, title: "Car radio (13.40 - 15.30)", text: "Car radio (13.40 - 15.30)", keys: "radio stations use epic's older streams car vehicle music yonder power play beat box party royale own custom song songs mp3 m4a audio playlist" },
       { ...setPlay, title: "Voice chat (Vivox)", text: "Voice chat (Vivox)", keys: "voice chat vivox mic microphone" },
       { ...playersPage, title: "Players: find a player", focus: 'input[aria-label="Search players"]', top: true, keys: "players player account accounts user search", desc: "Then their page: items, V-Bucks, level, ban." },
       { ...playersPage, title: "Ban, kick, reset or delete a player", focus: 'input[aria-label="Search players"]', keys: "ban kick unban reset delete punish block", desc: "Pick the player, then their Manage tab." },
@@ -13461,14 +13461,20 @@ Each starts active; quests the account already has are left as they are.`, {
                 }, "primary"),
                 btn("Use Epic's", () => save({ superchargedXp: { multiplier: null, maxAccrue: null, medalXp: null } }, "Supercharged XP uses Epic's values"), "ghost")));
           })());
+      // The car radio's stations (#606): Epic's own, or the host's own music.
+      const radioMusicBox = el("div", {});
       const panelRadio = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },
-              el("h2", { text: "Car radio (13.40)" }),
+              el("h2", { text: "Car radio (13.40 - 15.30)" }),
               settings.radioOlderStreams !== false ? chip("On", "good") : chip("Off")),
             toggleSwitch(settings.radioOlderStreams !== false, (checked) =>
               save({ radioOlderStreams: checked }, checked ? "Radio stations use Epic's older streams" : "Radio stations no longer use Epic's older streams"))),
-          el("p", { class: "note", text: "Radio stations use Epic's older streams: Radio Yonder and Power Play play the 2020 recordings that are still on Epic's servers, because Fortnite 13.40 can't play the newer ones. Players hear them straight from Epic; nothing is saved here. Off, those two stations are silent, as Beat Box is. Players who turned licensed audio off in the game's settings hear Party Royale's station in their place." }));
+          el("p", { class: "note", text: "Radio stations use Epic's older streams: Radio Yonder and Power Play play the 2020 recordings that are still on Epic's servers, because Fortnite 13.40 can't play the newer ones. Players hear them straight from Epic; nothing is saved here. Off, those two stations are silent, as Beat Box is. Players who turned licensed audio off in the game's settings hear Party Royale's station in their place." }),
+          el("div", { class: "actions", style: "margin-top:16px; justify-content:space-between;" },
+            el("h3", { text: "Your own music", style: "margin:0;" }), btn("Reload files", () => loadPartyRoyale(), "ghost small")),
+          el("p", { class: "note", text: "Each station plays Epic's own until you pick something else. For your own music, put a sound file (.m4a or .mp4, AAC sound, saved for streaming) in the folder party-royale-videos of this backend's data folder and press Reload files. The game can't play an .mp3: convert it first, for example with ffmpeg -i in.mp3 -vn -c:a aac -b:a 192k -movflags +faststart out.m4a. A station plays one file over and over; for several songs, join them into one long file. Every car hears the same moment of it. An address must end in .mp4 or .m3u8 and be on the internet; players' games load it, and it starts from its beginning in each car. A change is heard the next time a radio is switched to the station. Only play music you have the right to: Twitch and YouTube can mute your players' streams for music you don't. Players who turned licensed audio off hear Party Royale's station instead, so put nothing there that could be muted." }),
+          radioMusicBox);
       // Party Royale's screens (PongooDev/CoreV2#1162): the build's own programmes, or the host's own video.
       const partyRoyaleBox = el("div", {});
       const drawPartyRoyale = ({ screens, shows, videos }) => {
@@ -13499,6 +13505,31 @@ Each starts active; quests the account already has are left as they are.`, {
         });
         const problems = videos.filter((video) => video.problem).map((video) => el("p", { class: "note", text: `${video.name}: ${video.problem}` }));
         partyRoyaleBox.replaceChildren(...rows, ...problems);
+      };
+      const drawRadioMusic = ({ stations, music }) => {
+        const rows = stations.map((station) => {
+          const own = settings.radioMusic?.[station.id] ?? "";
+          const address = /^https?:/i.test(own) ? own : "";
+          const chosen = !own ? "epic" : address ? "address" : `file:${own}`;
+          const choices = [
+            ["epic", "Epic's own"],
+            ...music.map((file) => [`file:${file.name}`, `Your file: ${file.name}${file.problem ? " (can't play)" : ""}`]),
+            ...(chosen.startsWith("file:") && !music.some((file) => `file:${file.name}` === chosen) ? [[chosen, `Your file: ${own} (missing)`]] : []),
+            ["address", "Your music at an address"]
+          ];
+          const link = el("input", { class: "field", type: "text", maxlength: 1000, value: address, placeholder: "https://example.com/music.mp4", "aria-label": `Music address for ${station.name}`, style: "min-width:280px;" });
+          const warning = el("span", { class: "muted", text: "Every player's game will load this address." });
+          const showLink = (on) => { link.hidden = !on; warning.hidden = !on; };
+          const select = el("select", { class: "field", "aria-label": `Music on ${station.name}`, onchange: () => showLink(select.value === "address") },
+            choices.map(([value, label]) => el("option", { value, text: label, selected: value === chosen })));
+          showLink(chosen === "address");
+          return el("div", { class: "actions", style: "margin-top:12px; align-items:center; gap:8px; flex-wrap:wrap;" },
+            el("span", { class: "muted", style: "min-width:180px;", text: station.name }), select, link, warning,
+            btn("Save", () => save({ radioMusic: { [station.id]: select.value === "epic" ? "" : select.value === "address" ? link.value.trim() : select.value.slice(5) } },
+              `${station.name}: saved. It is heard the next time a radio is switched to it.`), "primary"));
+        });
+        const problems = music.filter((file) => file.problem).map((file) => el("p", { class: "note", text: `${file.name}: ${file.problem}` }));
+        radioMusicBox.replaceChildren(...rows, ...problems);
       };
       // Creative's TV device (PongooDev/CoreV2#1226): the host's own videos by the ID a player types into it.
       const creativeVideosBox = el("div", {});
@@ -13560,8 +13591,8 @@ Each starts active; quests the account already has are left as they are.`, {
         };
         creativeVideosBox.replaceChildren(...[...entries, { id: newId(), video: "" }].map(row));
       };
-      const loadPartyRoyale = () => api("/admin/api/party-royale").then((answer) => { drawPartyRoyale(answer); drawCreativeVideos(answer); })
-        .catch((error) => [partyRoyaleBox, creativeVideosBox].forEach((box) => box.replaceChildren(el("p", { class: "note", text: error.message }))));
+      const loadPartyRoyale = () => api("/admin/api/party-royale").then((answer) => { drawPartyRoyale(answer); drawRadioMusic(answer); drawCreativeVideos(answer); })
+        .catch((error) => [partyRoyaleBox, radioMusicBox, creativeVideosBox].forEach((box) => box.replaceChildren(el("p", { class: "note", text: error.message }))));
       loadPartyRoyale();
       const panelCreativeVideos = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
