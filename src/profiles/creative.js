@@ -395,7 +395,16 @@ export function modifyPlotPermissions({ req, tracker }) {
 // 1024, a locale up to 10), which are the limits here; the tagline and video are the plot's own, which the server sends
 // back unchanged.
 const metadataLimits = { locale: [0, 10], title: [3, 40], tagline: [0, 1024], youtubeVideoId: [0, 64], introduction: [0, 1024] };
+// On builds with island tags (in 14.50 to 15.30) the command also has descriptionTags: the tag
+// names My Island's Description tab picked (AFortPlayerControllerAthena::UpdateCreativeIslandDescriptionTags, intact: only
+// for the player's own island), which the item loader (15.21 0x28B9500) reads from the attribute of the same name. That
+// command carries the island's own title, "" for one never named, so a title that doesn't change is always taken.
 const metadataAttributes = { locale: "locale", title: "title", tagline: "tagline", youtubeVideoId: "youtube_video_id", introduction: "introduction" };
+// An island's tags as they are kept: names, each once. A name is the game's own text ("Hide & Seek", "Difficulty: Easy", even
+// "Economy " with its space), so nothing is trimmed; the game drops any that its CreativeIslandDescriptionTagsWhitelist lacks.
+const maxDescriptionTags = 16;
+export const descriptionTagsOf = (value) => [...new Set((Array.isArray(value) ? value : [])
+  .filter((tag) => typeof tag === "string" && /^[^"\\\u0000-\u001f\u007f]{1,64}$/.test(tag)))].slice(0, maxDescriptionTags);
 export function setPlotMetadata({ req, tracker }) {
   const plotItemId = String(req.body?.plotItemId ?? "");
   const plot = plotItem(tracker.profile, plotItemId);
@@ -403,13 +412,18 @@ export function setPlotMetadata({ req, tracker }) {
   const values = {};
   for (const [field, [min, max]] of Object.entries(metadataLimits)) {
     const value = String(req.body?.[field] ?? "");
-    if (value.length < min || value.length > max) {
+    const unchanged = value === String(plot.attributes?.[metadataAttributes[field]] ?? "");
+    if (!unchanged && (value.length < min || value.length > max)) {
       throw new McpError("errors.com.epicgames.validation.validation_failed", `${field} is ${min} to ${max} characters`, [field]);
     }
     values[metadataAttributes[field]] = value;
   }
   for (const [attribute, value] of Object.entries(values)) {
     if (plot.attributes?.[attribute] !== value) tracker.setItemAttribute(plotItemId, attribute, value);
+  }
+  if (Array.isArray(req.body?.descriptionTags)) {
+    const tags = descriptionTagsOf(req.body.descriptionTags);
+    if (JSON.stringify(tags) !== JSON.stringify(plot.attributes?.descriptionTags ?? [])) tracker.setItemAttribute(plotItemId, "descriptionTags", tags);
   }
 }
 // The profile's third command, SetCreativePlotIslandName {plotItemId, islandName} (client), has no sender in 7.00 (only its
@@ -475,6 +489,7 @@ export function duplicateIsland({ req, tracker, session }, { onLost, copySave = 
   if (!type) throw islandRefused("item_not_found", `${source.templateId} isn't an island type`, [String(source.templateId)]);
   const copied = Object.fromEntries(["tagline", "youtube_video_id", "introduction"].filter((name) => typeof source.attributes?.[name] === "string")
     .map((name) => [name, source.attributes[name]]));
+  if (Array.isArray(source.attributes?.descriptionTags)) copied.descriptionTags = [...source.attributes.descriptionTags];
   const { plotItemId, islandIndex } = makeIsland(tracker, session, type, { ...copied, ...titleAttributes(req.body?.locale, req.body?.newTitle) }, { onLost });
   copySave({ from: sourceId, to: plotItemId });
   log("Creative", `${session?.accountId ?? ""} duplicated their island ${sourceId} as ${type.name} ${islandIndex} (${plotItemId})`);

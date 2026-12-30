@@ -5,7 +5,7 @@ import { requireAuth, requireDedicatedServer } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { sendError } from "../../errors.js";
 import { log } from "../../log.js";
-import { plotItem } from "../../profiles/creative.js";
+import { descriptionTagsOf, plotItem } from "../../profiles/creative.js";
 import { enabledCreators } from "../../store/creators.js";
 import { readIslandSave } from "../dss/dss.js";
 import { isLoopback } from "../../network.js";
@@ -126,11 +126,14 @@ export function linksRoutes({ tokens, settings, profiles, islandLinks, dataDir, 
     // The publish menu's video (FCreativePublishOptions::UserYoutubeVideoId, which Core's server sends as
     // youtube_video_id), else the one the island's description holds (SetCreativePlotMetadata's youtube_video_id).
     const youtubeVideoId = youtubeVideoIdOf(metadata.youtube_video_id) || youtubeVideoIdOf(plot.attributes?.youtube_video_id);
+    const givenTags = descriptionTagsOf(body.descriptionTags);
     const link = islandLinks.publish({
       accountId, creatorName: creatorNameOf(publisher), plotItemId: source[2], islandType: String(metadata.islandType || plot.templateId),
       title, tagline: String(metadata.tagline ?? "").slice(0, maxTagline), locale: String(metadata.locale ?? ""), youtubeVideoId,
       // The publish sends no introduction: the plot has the one its owner wrote.
-      introduction: metadata.introduction ?? plot.attributes?.introduction, contents
+      introduction: metadata.introduction ?? plot.attributes?.introduction,
+      // The publish menu's tags (FCreativePublishOptions::DescriptionTags), else the plot's own.
+      descriptionTags: givenTags.length ? givenTags : descriptionTagsOf(plot.attributes?.descriptionTags), contents
     });
     res.json(islandLinkJson(link, link.version, imageUrlFor(req)));
   });

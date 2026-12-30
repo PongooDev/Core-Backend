@@ -109,7 +109,7 @@ export function createIslandLinkStore(dataDir) {
 
   // Publishes an island: `contents` (the island's file as saved) becomes the new version of the island's link, made if the
   // island has none yet. {accountId, creatorName, plotItemId, islandType, title, tagline, locale, contents, by}.
-  function publish({ accountId, creatorName, plotItemId, islandType, title, tagline = "", locale = "", youtubeVideoId = "", introduction = "", contents, by = "player" }) {
+  function publish({ accountId, creatorName, plotItemId, islandType, title, tagline = "", locale = "", youtubeVideoId = "", introduction = "", descriptionTags = [], contents, by = "player" }) {
     if (!Buffer.isBuffer(contents) || !contents.length) throw new Error("The island has no save to publish yet");
     const now = new Date().toISOString();
     const existing = plotItemId ? ofIsland(accountId, plotItemId) : null;
@@ -122,6 +122,7 @@ export function createIslandLinkStore(dataDir) {
     // A republish keeps the admin's picture; the video is the one published with.
     link.youtubeVideoId = youtubeVideoIdOf(youtubeVideoId) || undefined;
     link.introduction = clean(introduction, maxIntroduction) || undefined;
+    link.descriptionTags = descriptionTags.length ? [...descriptionTags] : undefined;
     const target = fileOf(link);
     fs.mkdirSync(path.dirname(target), { recursive: true });
     fs.writeFileSync(`${target}.tmp`, contents);
@@ -328,7 +329,8 @@ export function linkJson(link, version = link.version, imageUrl = (value) => val
     disabled: link.active === false,
     created: link.created,
     published: link.published,
-    descriptionTags: [],
+    // The island's tags, beside the metadata (15.21's parser 0x12A3F20).
+    descriptionTags: link.descriptionTags ?? [],
     moderationStatus: "Approved"
   };
 }

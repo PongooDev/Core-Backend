@@ -330,6 +330,17 @@ test("7.40's SetCreativePlotMetadata (the server's, PongooDev/CoreV2#545) writes
     const attributes = profileOf(await mcp(backend.port, player, "QueryProfile", "creative")).items[plots[1]].attributes;
     assert.deepEqual([attributes.title, attributes.locale, attributes.introduction, attributes.tagline, attributes.youtube_video_id],
       ["My Island", "en", "Line one\nLine two", "", ""]);
+    // An island's tags (PongooDev/CoreV2#1268): the game's own tag command on an island never named, whose title is "".
+    const plotAttributes = async (id) => profileOf(await mcp(backend.port, player, "QueryProfile", "creative")).items[id].attributes;
+    const tags = { plotItemId: plots[0], locale: "en", title: "", tagline: "", descriptionTags: ["Economy ", "Hide & Seek", "Economy ", 7, "a\"b", ""], youtubeVideoId: "", introduction: "" };
+    const tagged = await mcp(backend.port, server, "SetCreativePlotMetadata", "creative", tags, "dedicated_server");
+    assert.equal(tagged.status, 200, JSON.stringify(tagged.body));
+    assert.deepEqual((await plotAttributes(plots[0])).descriptionTags, ["Economy ", "Hide & Seek"]);
+    assert.equal((await mcp(backend.port, server, "SetCreativePlotMetadata", "creative", { ...tags, descriptionTags: undefined }, "dedicated_server")).status, 200);
+    assert.equal((await plotAttributes(plots[0])).descriptionTags.length, 2, "a build without tags leaves them");
+    assert.equal((await mcp(backend.port, server, "SetCreativePlotMetadata", "creative", { ...tags, descriptionTags: [] }, "dedicated_server")).status, 200);
+    assert.deepEqual((await plotAttributes(plots[0])).descriptionTags, []);
+    assert.equal((await mcp(backend.port, server, "SetCreativePlotMetadata", "creative", { ...body, title: "" }, "dedicated_server")).status, 400, "a named island keeps a name");
     const short = await mcp(backend.port, server, "SetCreativePlotMetadata", "creative", { ...body, title: "ab" }, "dedicated_server");
     assert.deepEqual([short.status, short.body.errorCode], [400, "errors.com.epicgames.validation.validation_failed"]);
     const unknownPlot = await mcp(backend.port, server, "SetCreativePlotMetadata", "creative", { ...body, plotItemId: "nope" }, "dedicated_server");

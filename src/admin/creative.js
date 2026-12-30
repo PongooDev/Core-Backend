@@ -6,7 +6,7 @@ import { versionOf } from "../builds/detect.js";
 import { creativeIslandLtms, creativeLtmCodes } from "../events/ltms.js";
 import { sendError } from "../errors.js";
 import { log } from "../log.js";
-import { creativeReplayDay, daysUntilIslandsForEveryone, plotItem, plotsOf, setPublishInfo } from "../profiles/creative.js";
+import { creativeReplayDay, daysUntilIslandsForEveryone, descriptionTagsOf, plotItem, plotsOf, setPublishInfo } from "../profiles/creative.js";
 import { openSession } from "../profiles/session.js";
 import { islandFileOf, islandFolder, lockIdleMs, maxIslandBytes, readIslandInfo, saveIslandInfo, storeIsland } from "../services/dss/dss.js";
 import { newsImageValue } from "../services/content/images.js";
@@ -227,7 +227,8 @@ export function creativeAdminRoutes(context) {
     const file = islandFileOf(dataDir, { owner: account.id, plotItemId });
     if (!fs.existsSync(file)) return invalid(res, "That island has never been saved");
     const link = islandLinks.publish({ accountId: account.id, creatorName: publisherOf(account.id, settings.get())?.code ?? account.displayName,
-      plotItemId, islandType: plot.templateId, title, tagline, introduction: plot.attributes?.introduction, contents: fs.readFileSync(file), by: "admin" });
+      plotItemId, islandType: plot.templateId, title, tagline, introduction: plot.attributes?.introduction,
+      descriptionTags: descriptionTagsOf(plot.attributes?.descriptionTags), contents: fs.readFileSync(file), by: "admin" });
     // The plot's code and version, as the server's UpdatePlotPublishInfo sets them after a player's publish (10.10's
     // Island Select shows them).
     const session = openSession(profiles, account.id, { setUp: false });

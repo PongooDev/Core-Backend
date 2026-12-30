@@ -123,11 +123,17 @@ test("a creator's server publishes their island; its code, its file, its author'
     assert.equal("introduction" in made.body.metadata, false);
     const described = await as(backend.port, server, "POST", `/fortnite/api/game/v2/profile/${player.accountId}/dedicated_server/SetCreativePlotMetadata?profileId=creative&rvn=-1`,
       { agent: agentOf(5046157, "7.40"), headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plotItemId, locale: "en", title: "Edit Course",
-        tagline: "", youtubeVideoId: "", introduction: "Build, edit and \"reset\"." }) });
+        tagline: "", descriptionTags: ["Edit Course", "Hide & Seek"], youtubeVideoId: "", introduction: "Build, edit and \"reset\"." }) });
     assert.equal(described.status, 200, JSON.stringify(described.body));
     const again = await create(server, { title: "Edit Course 2" });
     assert.deepEqual([again.body.mnemonic, again.body.version], [code, 2]);
     assert.equal((await as(backend.port, server, "GET", `/links/api/fn/mnemonic/${code}`)).body.metadata.introduction, "Build, edit and \"reset\".");
+    // The island's tags (PongooDev/CoreV2#1268): none at first, then the plot's own, then those the publish menu sends.
+    assert.deepEqual([made.body.descriptionTags, again.body.descriptionTags], [[], ["Edit Course", "Hide & Seek"]]);
+    const tagged = await as(backend.port, server, "POST", `/links/api/fn/author/${player.accountId}`, { headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ linkType: "Creative:Island", descriptionTags: ["Race"], metadata: { title: "Edit Course 2", tagline: "", locale: "en",
+        islandType: "CreativePlot:temperate_medium", _sourcePath: `islands/personal/${player.accountId}/${plotItemId}.island` } }) });
+    assert.deepEqual([tagged.body.version, tagged.body.descriptionTags], [3, ["Race"]]);
 
     // Favorites (7.10's island code screen).
     const favorites = `/fortnite/api/game/v2/creative/favorites/${other.accountId}`;

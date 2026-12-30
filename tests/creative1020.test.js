@@ -44,7 +44,7 @@ test("10.20's CreateNewIsland takes a title; DuplicateIsland copies an island's 
     assert.deepEqual([arid.attributes.islandIndex, arid.attributes.title, arid.attributes.locale], [1, "Canyon Run", "en"]);
 
     const meta = await mcp(backend.port, server, "SetCreativePlotMetadata", { plotItemId: sourceId, locale: "en", title: "Box Fights",
-      tagline: "", youtubeVideoId: "", introduction: "Build and fight" }, "dedicated_server");
+      tagline: "", descriptionTags: ["Boxfight"], youtubeVideoId: "", introduction: "Build and fight" }, "dedicated_server");
     assert.equal(meta.status, 200, JSON.stringify(meta.body));
     const owner = player.accountId;
     const sourceFile = islandFileOf(backend.dataDir, { owner, plotItemId: sourceId });
@@ -57,6 +57,7 @@ test("10.20's CreateNewIsland takes a title; DuplicateIsland copies an island's 
     const items = (await queryCreative(backend.port, player)).items;
     const [copyId, copy] = Object.entries(items).find(([id, item]) => id !== sourceId && item.templateId === "CreativePlot:temperate_medium");
     assert.deepEqual([copy.attributes.islandIndex, copy.attributes.title, copy.attributes.introduction], [2, "Box Fights 2", "Build and fight"]);
+    assert.deepEqual(copy.attributes.descriptionTags, ["Boxfight"]);
     assert.ok(!Number.isNaN(Date.parse(copy.attributes.last_used_date)), "the copy is the most recently used: the Island Select loads it");
     assert.equal(fs.readFileSync(islandFileOf(backend.dataDir, { owner, plotItemId: copyId }), "utf8"), "island record");
     const info = readIslandInfo(backend.dataDir, { owner, plotItemId: copyId });
