@@ -73,7 +73,9 @@ const isSmallTile = (offer) => Boolean(offer.athena && !offer.bundleItems && !/^
 
 // What an offer's metaInfo has for the new shop. 🟡 TileSize (EItemShopTileSize, read at 0x599C910): an outfit, bundle or pass is Normal, any other
 // cosmetic Small. The Crew's is TripleWide: its picture (the page's itemShopTileImageURL) is 2048x1124, three Normal tiles' shape, and a Normal
-// tile squeezes it. A real-money pack's is DoubleWide: a Normal tile cuts its picture off at both sides.
+// tile squeezes it. A real-money pack's is DoubleWide: a Normal tile cuts its picture off at both sides, and the paks' RMT pictures that go up to
+// their edges are zoomed 45 to 50 %, which fills a DoubleWide one. A pack needs its NewDisplayAssetPath: without it the tile draws the old asset's
+// TileImage, often a 512x1024 cut-out, stretched to a square with its edges showing (Core-Launcher #35).
 // A click on a tile (0x597FD80) opens the Battle Pass purchase screen (BattlePassPurchaseScreenSelector) only for an offer of the BattlePass section
 // (ItemShopConfiguration's default, 0x5FEB0C0) whose metaInfo has ShouldShowBattlePassPurchase; any other opens a details page, which is the real-money
 // one (StoreMain_RMT_OfferDetails), empty for a V-Bucks offer, when the offer has no items (0x5EC8700): Core-Backend #605. So the pass has the key, and
