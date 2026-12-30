@@ -4,7 +4,8 @@ import { seasonMoment, seasonOfBuild } from "./itemshop.js";
 
 // Fortnite Crew's sets by month (CoreV2 #1245). A month's entry holds what it gives, its art and its text on the Crew screen
 // (services/content/crew.js); add one only with cosmetics a supported build's files have. 15.00 (CL-14835335) has December 2020's
-// alone: its cosmetics end at CID_972, BID_666 and Pickaxe_ID_516, none of them a later month's. 15.10 (CL-14937640) has January 2021's too.
+// alone: its cosmetics end at CID_972, BID_666 and Pickaxe_ID_516, none of them a later month's. 15.10 (CL-14937640) has January 2021's too,
+// 15.21 (CL-15083856) February's.
 // offerId is the set's own: its purchases are counted by it and its app store id names it, so a purchase begun before the month
 // changes gives the set it showed. The client knows one offer (crewOfferId, its ItemShopConfiguration's SubscriptionOfferId),
 // which was December's count before there were months, and stays it.
@@ -55,6 +56,31 @@ export const crewSets = [{
     skinImageURL: image("15br-subs-web-greenarrowheroimage-1920x1088-a073aaae6112.jpg"),
     battlepassImageURL: image("t-ui-subs-bp-rewardimage-season15-1024x1024-b0299347e570.png"),
     itemShopTileImageURL: image("15br-subs-web-greenarrowheroimage-1920x1088-a073aaae6112.jpg")
+  }
+}, {
+  // 🟡 The game page's February pictures weren't found: both are the one Epic announced the set with (25 January 2021). Its colours are Core's
+  // guess. The paks have no display asset for the set, so the offer names December's, as January's does.
+  month: "2021-02",
+  name: "February 2021",
+  offerId: "core_crew_2021_02",
+  season: 15,
+  vbucks: 1000,
+  battlePassRefund: 950,
+  description: "The Vi outfit, the Foxbow Quiver back bling, the Crooked Claw pickaxe, the Drift Shift wrap, the Kitsune's Pursuit loading screen, 1,000 V-Bucks and the season's Battle Pass",
+  displayAsset: "DA_Featured_EternitySub_Bundle",
+  displayAssetFrom: 15083856,
+  cosmetics: ["AthenaCharacter:CID_A_009_Athena_Commando_F_FoxWarrior_21B9R", "AthenaBackpack:BID_697_FoxWarrior_G0YTR", "AthenaPickaxe:Pickaxe_ID_544_FoxWarriorFemale_BYVM8",
+    "AthenaItemWrap:Wrap_321_FoxWarrior_IH2A5", "AthenaLoadingScreen:LSID_272_FoxWarrior_6DFA1"],
+  page: {
+    activeDate: "2021-02-01T00:00:00.000Z",
+    lastModified: "2021-02-01T00:00:00.000Z",
+    skinDescription: "the Vi outfit with its back bling, pickaxe, wrap and loading screen",
+    seasonName: "Chapter 2 Season 5",
+    nextSeasonName: "Chapter 2 Season 6",
+    colors: { colorA: "180A40", colorB: "C74FE7", colorC: "C74FE7" },
+    skinImageURL: image("en-15br-social-subs-announce-foxwarrior-social-cosmetic-1920x1080-e913e2984213.jpg"),
+    battlepassImageURL: image("t-ui-subs-bp-rewardimage-season15-1024x1024-b0299347e570.png"),
+    itemShopTileImageURL: image("en-15br-social-subs-announce-foxwarrior-social-cosmetic-1920x1080-e913e2984213.jpg")
   }
 }];
 
