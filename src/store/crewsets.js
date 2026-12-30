@@ -5,7 +5,7 @@ import { seasonMoment, seasonOfBuild } from "./itemshop.js";
 // Fortnite Crew's sets by month (CoreV2 #1245). A month's entry holds what it gives, its art and its text on the Crew screen
 // (services/content/crew.js); add one only with cosmetics a supported build's files have. 15.00 (CL-14835335) has December 2020's
 // alone: its cosmetics end at CID_972, BID_666 and Pickaxe_ID_516, none of them a later month's. 15.10 (CL-14937640) has January 2021's too,
-// 15.21 (CL-15083856) February's.
+// 15.21 (CL-15083856) February's, 15.50 (CL-15526472) March's.
 // offerId is the set's own: its purchases are counted by it and its app store id names it, so a purchase begun before the month
 // changes gives the set it showed. The client knows one offer (crewOfferId, its ItemShopConfiguration's SubscriptionOfferId),
 // which was December's count before there were months, and stays it.
@@ -81,6 +81,31 @@ export const crewSets = [{
     skinImageURL: image("en-15br-social-subs-announce-foxwarrior-social-cosmetic-1920x1080-e913e2984213.jpg"),
     battlepassImageURL: image("t-ui-subs-bp-rewardimage-season15-1024x1024-b0299347e570.png"),
     itemShopTileImageURL: image("en-15br-social-subs-announce-foxwarrior-social-cosmetic-1920x1080-e913e2984213.jpg")
+  }
+}, {
+  // 🟡 As February's: both pictures are the one Epic announced the set with (22 February 2021), the colours Core's guess. Its later bonus, the
+  // Blister Pack back bling (for March's members, given at the end of the month), is in no file of 15.50's.
+  month: "2021-03",
+  name: "March 2021",
+  offerId: "core_crew_2021_03",
+  season: 15,
+  vbucks: 1000,
+  battlePassRefund: 950,
+  description: "The Llambro outfit, the Up North back bling, the Puffcorn Pick pickaxe, The Llegend wrap, 1,000 V-Bucks and the season's Battle Pass",
+  displayAsset: "DA_Featured_EternitySub_Bundle",
+  displayAssetFrom: 15526472,
+  cosmetics: ["AthenaCharacter:CID_A_029_Athena_Commando_M_LlamaHeroWinter_C83TZ", "AthenaBackpack:BID_707_LlamaHeroWinter_3OQ1V",
+    "AthenaPickaxe:Pickaxe_ID_552_LlamaHeroWinterMale_S9MDN", "AthenaItemWrap:Wrap_329_LlamaHeroWinter_XZTGC"],
+  page: {
+    activeDate: "2021-03-01T00:00:00.000Z",
+    lastModified: "2021-03-01T00:00:00.000Z",
+    skinDescription: "the Llambro outfit with its back bling, pickaxe and wrap",
+    seasonName: "Chapter 2 Season 5",
+    nextSeasonName: "Chapter 2 Season 6",
+    colors: { colorA: "0A2340", colorB: "4FB4E7", colorC: "4FB4E7" },
+    skinImageURL: image("fortnite-march-crew-pack-llambro-1920x1080-4b27013d9643.jpg"),
+    battlepassImageURL: image("t-ui-subs-bp-rewardimage-season15-1024x1024-b0299347e570.png"),
+    itemShopTileImageURL: image("fortnite-march-crew-pack-llambro-1920x1080-4b27013d9643.jpg")
   }
 }];
 

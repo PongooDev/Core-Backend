@@ -884,6 +884,28 @@ const frostLegendsPack = {
     "AthenaPickaxe:Pickaxe_ID_519_DriftWinterMale1H", "AthenaCharacter:CID_983_Athena_Commando_F_CupidWinter", "AthenaBackpack:BID_683_CupidWinterFemale",
     "AthenaPickaxe:Pickaxe_ID_518_CupidWinterFemale1H", "AthenaCharacter:CID_987_Athena_Commando_M_Frostbyte", "AthenaPickaxe:Pickaxe_ID_522_FrostbyteMale"]
 };
+// The Golden Touch Quest Pack is Update v15.50's: the Marigold outfit, the Golden Gambit back bling and the Golden Daggers pickaxe, with quests
+// that earn up to 1,500 V-Bucks (BundleSchedule_Styles_CatBurglar, profiles/challenges.js styleSchedules). Its contents and text are its own
+// display asset's in 15.50's (CL-15526472) paks, DA_Featured_CatBurglar_Bundle (a FortMtxOfferData), which calls it a Challenge Pack; the Epic
+// Games Store has it as Quest Pack. $11.99, out on 8 March 2021 (its consoles' store pages; Epic's post on 9 March UTC). Its later loading
+// screen, The Golden Hour, is in no file of 15.50's.
+const goldenTouchPack = {
+  ...pack(0, 0, 1199),
+  offerId: "core_bundle_br_goldentouch",
+  title: "Golden Touch Quest Pack",
+  description: "Marigold outfit, Golden Gambit back bling and Golden Daggers pickaxe",
+  shortDescription: offerHeading("The femme fatale that fortune favored. Includes Outfit, Back Bling, Pickaxe, and Quests to earn up to 1,500 V-Bucks!",
+    "This pack contains:"),
+  displayAssetPath: displayAsset("DA_Featured_CatBurglar_Bundle"),
+  displayAssetDetails: true,
+  displayAssetFrom: 15526472,
+  metaInfo: {},
+  season: 15,
+  firstBuild: 15526472,
+  sold: [{ season: 15, from: Date.UTC(2021, 2, 9) }],
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_A_034_Athena_Commando_F_CatBurglar", "AthenaBackpack:BID_711_CatBurglarFemale", "AthenaPickaxe:Pickaxe_ID_556_CatBurglarFemale1H"]
+};
 // Fortnite Crew (CoreV2 #1245), $11.99 a month from 2 December 2020. The client finds it by the id in its ItemShopConfiguration (SubscriptionOfferId, new in
 // 15.00) whichever storefront has it, and shows Crew nowhere without it; metaInfo IsSubscription (UFortStoreFrontOfferInfo::IsSubscriptionOffer 0x5E2EFC0)
 // makes the item shop's tile open the Crew screen, whose text is the page's "subscription" section (services/content/crew.js). It sits in
@@ -913,7 +935,7 @@ export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
   shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack, machinistMinaPack,
-  ...crewPacks, diamondDivaPack, lastLaughBundle, royaltyAndWarriorsPack, frostLegendsPack, ...foundersPackOffers];
+  ...crewPacks, diamondDivaPack, lastLaughBundle, royaltyAndWarriorsPack, frostLegendsPack, goldenTouchPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
 export const findRealMoneyOffer = (offerId) => realMoneyOffers.find((offer) => offer.offerId === offerId);
