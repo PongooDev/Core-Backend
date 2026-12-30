@@ -2,7 +2,7 @@ import express from "express";
 import { requireAuth } from "../../accounts/auth.js";
 import { isDedicatedServerToken } from "../../accounts/clients.js";
 import { sendError } from "../../errors.js";
-import { zoneOutpost } from "../../gamedata/world.js";
+import { toBuildPaths, zoneOutpost } from "../../gamedata/world.js";
 import { log } from "../../log.js";
 import { difficultyIncreaseMissionRewards } from "../../profiles/difficultyincrease.js";
 import { outpostDifficulty } from "../../profiles/outposts.js";
@@ -42,7 +42,7 @@ export function worldRoutes({ tokens, sessions, profiles }) {
   const router = express.Router();
 
   router.get("/fortnite/api/game/v2/world/info", requireAuth(tokens), (req, res) => {
-    res.json(worldInfo());
+    res.json(toBuildPaths(worldInfo()));
   });
 
   // The homebase naming screen (Core-Backend #292): before SetHomebaseName the client asks which characters a name may
@@ -79,7 +79,7 @@ export function worldRoutes({ tokens, sessions, profiles }) {
     // Only the gameserver's DedicatedServer token sets it, so a player's own token can't move a session's rewards.
     if (isDedicatedServerToken(req.session)) sessions.setZoneDifficulty(String(req.query.sessionId ?? ""), zoneDifficultyInfo.rowName);
     const info = req.body ?? {};
-    res.json({
+    res.json(toBuildPaths({
       worldId: String(info.worldId ?? ""),
       theaterId: String(info.theaterId ?? mission.theaterId ?? ""),
       theaterMissionId: String(info.theaterMissionId ?? mission.missionGuid ?? ""),
@@ -92,7 +92,7 @@ export function worldRoutes({ tokens, sessions, profiles }) {
       difficultyIncreaseMissionRewards: difficultyIncreaseMissionRewards(mission.missionRewards),
       ...alertDetails(mission),
       tileIndex: mission.tileIndex
-    });
+    }));
   });
 
   return router;

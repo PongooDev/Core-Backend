@@ -126,6 +126,7 @@ if (File.Exists(keychainFile) && provider.RequiredKeys.Count > 0)
     if (unread.Count > 0) Console.WriteLine($"Not read, on a key neither given nor in the keychain: {string.Join(", ", unread)}");
 }
 provider.PostMount();
+ContentPaths.Exists = provider.Files.ContainsKey;
 
 var assetTypes = new AssetTypes(provider);
 
@@ -137,7 +138,7 @@ var rewardTables = new Dictionary<string, JsonObject>(StringComparer.OrdinalIgno
 // Each quest's object path ("/Game/Quests/.../Name.Name"), as world info names quests (theater and region Requirements,
 // tiles' LinkedQuests).
 var questPaths = new SortedDictionary<string, object>(StringComparer.Ordinal);
-foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Quests/", StringComparison.OrdinalIgnoreCase)))
+foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && ContentPaths.IsContent(f.Path, "Quests/")))
 {
     foreach (var export in provider.LoadPackage(file).GetExports())
     {
@@ -152,9 +153,9 @@ foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
             quest["objectiveCompletionCount"] = completionCount;
         quests[export.Name.ToLowerInvariant()] = quest;
         // A container's export can be spelled otherwise than its file (one name for both, whatever the case): the file's then.
-        var questFile = file.PathWithoutExtension["FortniteGame/Content/".Length..];
+        var questFile = ContentPaths.ToGame(file.PathWithoutExtension);
         var questName = questFile[(questFile.LastIndexOf('/') + 1)..];
-        questPaths[export.Name.ToLowerInvariant()] = "/Game/" + questFile + "." + (containers && questName.Equals(export.Name, StringComparison.OrdinalIgnoreCase) ? questName : export.Name);
+        questPaths[export.Name.ToLowerInvariant()] = questFile + "." + (containers && questName.Equals(export.Name, StringComparison.OrdinalIgnoreCase) ? questName : export.Name);
     }
 }
 
@@ -576,7 +577,7 @@ else
     var splitProperties = new JsonObject();
     foreach (var (name, type) in new[] { ("DefaultGameDataCommon", "FortGameData"), ("DefaultGameDataCosmetics", "GameDataCosmetics"), ("DefaultGameDataSTW", "GameDataSTW"), ("DefaultGameDataBR", "GameDataBR") })
     {
-        if (!provider.TryLoadPackage($"FortniteGame/Content/Balance/{name}.uasset", out var splitPackage))
+        if (!provider.TryLoadPackage(ContentPaths.ToFile($"/Game/Balance/{name}") + ".uasset", out var splitPackage))
             throw new InvalidOperationException($"neither DefaultGameData nor {name} found");
         var split = JsonNode.Parse(JsonConvert.SerializeObject(splitPackage.GetExports().First(e => e.ExportType == type)))!;
         foreach (var (key, value) in split["Properties"]?.AsObject() ?? new JsonObject())
@@ -660,7 +661,7 @@ var manager = LoadExport(provider, gameData["Properties"]!["HomebaseManager"], "
 SortedDictionary<string, string> BannerIconItems()
 {
     var icons = new SortedDictionary<string, string>(StringComparer.Ordinal);
-    foreach (var file in provider.Files.Values.Where(f => f.Path.StartsWith("FortniteGame/Content/Items/BannerIcons/", StringComparison.OrdinalIgnoreCase)
+    foreach (var file in provider.Files.Values.Where(f => ContentPaths.IsContent(f.Path, "Items/BannerIcons/")
         && f.Extension.Equals("uasset", StringComparison.OrdinalIgnoreCase)))
     {
         if (!provider.TryLoadPackage(file.Path, out var package)) continue;
@@ -712,7 +713,7 @@ if (manager["HomebaseNodeDataTable"] is not null)
 }
 else
 {
-    foreach (var file in provider.Files.Values.Where(f => f.Path.StartsWith("FortniteGame/Content/Items/HomebaseNodes/", StringComparison.OrdinalIgnoreCase)
+    foreach (var file in provider.Files.Values.Where(f => ContentPaths.IsContent(f.Path, "Items/HomebaseNodes/")
         && f.Extension.Equals("uasset", StringComparison.OrdinalIgnoreCase)).OrderBy(f => f.Path, StringComparer.Ordinal))
     {
         if (!provider.TryLoadPackage(file.Path, out var package)) continue;
@@ -947,15 +948,15 @@ var athenaObjectiveStats = provider.Files.ContainsKey("FortniteGame/Content/Athe
 var zoneThemes = new SortedDictionary<string, object>(StringComparer.Ordinal);
 var missionGenerators = new SortedDictionary<string, object>(StringComparer.Ordinal);
 foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" &&
-    (f.Path.StartsWith("FortniteGame/Content/World/ZoneThemes/", StringComparison.OrdinalIgnoreCase) ||
-     f.Path.StartsWith("FortniteGame/Content/World/MissionGens/", StringComparison.OrdinalIgnoreCase))))
+    (ContentPaths.IsContent(f.Path, "World/ZoneThemes/") ||
+     ContentPaths.IsContent(f.Path, "World/MissionGens/"))))
 {
     if (!provider.TryLoadPackage(file, out var package)) continue;
     var exports = package.GetExports().ToList();
     var generated = exports.FirstOrDefault(e => e.ExportType == "BlueprintGeneratedClass");
     var defaults = exports.FirstOrDefault(e => e.Name.StartsWith("Default__"));
     if (generated is null || defaults is null) continue;
-    var classPath = "/Game/" + file.PathWithoutExtension["FortniteGame/Content/".Length..] + "." + generated.Name;
+    var classPath = ContentPaths.ToGame(file.PathWithoutExtension) + "." + generated.Name;
     var props = JsonNode.Parse(JsonConvert.SerializeObject(defaults))!["Properties"] ?? new JsonObject();
     // A container's class names its parent as Super alone, a pak's as SuperStruct too.
     var generatedClass = JsonNode.Parse(JsonConvert.SerializeObject(generated))!;
@@ -1001,10 +1002,10 @@ foreach (var missionPath in missionGenerators.Values.Cast<SortedDictionary<strin
     .Select(generator => generator.TryGetValue("primaryMission", out var primary) ? primary as string : null)
     .OfType<string>().Distinct())
 {
-    var packagePath = "FortniteGame/Content/" + missionPath["/Game/".Length..].Split('.')[0] + ".uasset";
+    var packagePath = ContentPaths.ToFile(missionPath.Split('.')[0]) + ".uasset";
     if (!provider.TryLoadPackage(packagePath, out var missionPackage))
     {
-        if (earlierPrimaryMissions?[missionPath]?["tags"] is JsonArray earlierTags)
+        if ((earlierPrimaryMissions?[missionPath] ?? earlierPrimaryMissions?[ContentPaths.BeforePlugin(missionPath)])?["tags"] is JsonArray earlierTags)
         {
             primaryMissions[missionPath] = new SortedDictionary<string, object>(StringComparer.Ordinal) { ["tags"] = earlierTags.Select(tag => tag!.GetValue<string>()).ToList() };
             missionsFromEarlier.Add(missionPath);
@@ -1019,9 +1020,9 @@ foreach (var missionPath in missionGenerators.Values.Cast<SortedDictionary<strin
 
 // The world map: theaters sit on sockets of the globe mesh and spawn a pin class there.
 var mapPins = provider.Files.Values
-    .Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Environments/WorldMap/Blueprints/WM_Pin", StringComparison.OrdinalIgnoreCase))
+    .Where(f => f.Extension == "uasset" && ContentPaths.IsContent(f.Path, "Environments/WorldMap/Blueprints/WM_Pin"))
     .Select(f => provider.TryLoadPackage(f, out var package)
-        ? package.GetExports().Where(e => e.ExportType == "BlueprintGeneratedClass").Select(e => "/Game/" + f.PathWithoutExtension["FortniteGame/Content/".Length..] + "." + e.Name).FirstOrDefault()
+        ? package.GetExports().Where(e => e.ExportType == "BlueprintGeneratedClass").Select(e => ContentPaths.ToGame(f.PathWithoutExtension) + "." + e.Name).FirstOrDefault()
         : null)
     .OfType<string>().OrderBy(path => path, StringComparer.Ordinal).ToList();
 var globeSockets = new List<string>();
@@ -1408,8 +1409,8 @@ if (gameData["Properties"]?["XPConningTable"] is JsonNode conningReference && pr
     {
         var buckets = JsonNode.Parse(JsonConvert.SerializeObject(bucketsPackage.GetExports().First(e => e.ExportType == "CurveTable")))!;
         xpConning["parSkillPoints"] = ConningKeys(buckets["Rows"]!["YellowMedian"]!);
-        var skillPointFile = PackageFile(gameData["Properties"]!["SkillPointItemDef"])["FortniteGame/Content/".Length..^".uasset".Length];
-        xpConning["skillPointItem"] = assetTypes.TemplateId($"/Game/{skillPointFile}.{Path.GetFileName(skillPointFile)}");
+        var skillPointFile = ContentPaths.ToGame(PackageFile(gameData["Properties"]!["SkillPointItemDef"])[..^".uasset".Length]);
+        xpConning["skillPointItem"] = assetTypes.TemplateId($"{skillPointFile}.{Path.GetFileName(skillPointFile)}");
     }
 }
 File.WriteAllText(Path.Combine(output, "xpconning.json"), JsonSerializer.Serialize(xpConning, options) + "\n");
@@ -1454,7 +1455,7 @@ File.WriteAllText(Path.Combine(output, "objectivestats.json"), JsonSerializer.Se
 // The Theater.* gameplay tags the build defines (Balance/GameplayTags tables): 1.7.2's ActivitiesTags adds
 // Theater.MainProgression, which its quest driven missions (SharedMissionLists TheaterTagQuery) need on a theater.
 var theaterTags = new SortedSet<string>(StringComparer.Ordinal);
-foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && f.Path.StartsWith("FortniteGame/Content/Balance/GameplayTags/", StringComparison.OrdinalIgnoreCase)))
+foreach (var file in provider.Files.Values.Where(f => f.Extension == "uasset" && ContentPaths.IsContent(f.Path, "Balance/GameplayTags/")))
 {
     if (!provider.TryLoadPackage(file, out var tagPackage)) continue;
     var tagTable = tagPackage.GetExports().FirstOrDefault(e => e.ExportType.EndsWith("DataTable"));
@@ -1473,7 +1474,12 @@ var world = new SortedDictionary<string, object>(StringComparer.Ordinal)
     ["missionAlertSpreads"] = missionAlertSpreads
 };
 if (theaterTags.Count > 0) world["theaterTags"] = theaterTags;
-File.WriteAllText(Path.Combine(output, "world.json"), JsonSerializer.Serialize(world, options) + "\n");
+// The packages of world info's kinds that 15.30 has in the plugin alone, by their old names, which world.json keeps: the backend's own zones
+// (src/world) are written with them on every build, and src/gamedata/world.js toBuildPaths sends the build its names.
+var movedPackages = ContentPaths.Moved(provider.Files.Values.Where(f => f.Extension == "uasset").Select(f => f.PathWithoutExtension),
+    "World/ZoneThemes/", "World/MissionGens/", "Environments/WorldMap/Blueprints/", "UI/Frontend/", "UI/Icons/", "UI/Foundation/Textures/Buttons/", "Quests/");
+if (movedPackages.Count > 0) world["movedPackages"] = movedPackages;
+File.WriteAllText(Path.Combine(output, "world.json"), ContentPaths.OldNames(JsonSerializer.Serialize(world, options)) + "\n");
 
 // Battle Royale's (athena.json), from 1.8 (CL 3724489), the first build with an athena profile; earlier builds write it
 // empty. Its cosmetics (Athena/Items/Cosmetics, the test characters of 00_TestAssets left out), its quests
@@ -2801,6 +2807,24 @@ static class ItemClasses
 static class ContentPaths
 {
     const string Game = "FortniteGame/Content/", Features = "FortniteGame/Plugins/GameFeatures/";
+    // 15.30 (CL 15341163) moves Save the World's content out of the game's folder into a game feature plugin of its own, each package under
+    // its old path there ("/Game/Quests/..." is "/SaveTheWorld/Quests/..."). A few tables stayed (Quests/ObjectiveStatTable), so both are read.
+    const string SaveTheWorldGame = "/SaveTheWorld/", SaveTheWorld = Features + "SaveTheWorld/Content/";
+    public static Func<string, bool> Exists = _ => false;
+
+    // A file of the game's content under a folder, wherever the build keeps Save the World's.
+    public static bool IsContent(string file, string folder) =>
+        file.StartsWith(Game + folder, StringComparison.OrdinalIgnoreCase) || file.StartsWith(SaveTheWorld + folder, StringComparison.OrdinalIgnoreCase);
+    // The path a package of the plugin had before 15.30.
+    public static string BeforePlugin(string path) =>
+        path.StartsWith(SaveTheWorldGame, StringComparison.OrdinalIgnoreCase) ? "/Game/" + path[SaveTheWorldGame.Length..] : path;
+    public static string OldNames(string json) => json.Replace($"\"{SaveTheWorldGame}", "\"/Game/");
+    public static List<string> Moved(IEnumerable<string> files, params string[] folders) =>
+        files.Where(file => folders.Any(folder => file.StartsWith(SaveTheWorld + folder, StringComparison.OrdinalIgnoreCase)))
+            .Select(file => "/Game/" + file[SaveTheWorld.Length..]).Where(path => !Exists(ToFile(path).Replace(SaveTheWorld, Game, StringComparison.OrdinalIgnoreCase) + ".uasset"))
+            .Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(path => path, StringComparer.Ordinal).ToList();
+    // An export's json with its references into the plugin as files, as the ones into /Game are.
+    public static string PluginFiles(string json) => json.Replace($"\"ObjectPath\":\"{SaveTheWorldGame}", $"\"ObjectPath\":\"{SaveTheWorld}");
 
     public static string ToGame(string file)
     {
@@ -2811,7 +2835,11 @@ static class ContentPaths
 
     public static string ToFile(string path)
     {
-        if (path.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)) return Game + path["/Game/".Length..];
+        if (path.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase))
+        {
+            var (inGame, inPlugin) = (Game + path["/Game/".Length..], SaveTheWorld + path["/Game/".Length..]);
+            return !Exists(inGame.Split('.')[0] + ".uasset") && Exists(inPlugin.Split('.')[0] + ".uasset") ? inPlugin : inGame;
+        }
         var feature = Regex.Match(path, "^/(?!Script/|Engine/)([^/]+)/(.*)$", RegexOptions.IgnoreCase);
         return feature.Success ? $"{Features}{feature.Groups[1].Value}/Content/{feature.Groups[2].Value}" : path;
     }
@@ -2819,6 +2847,8 @@ static class ContentPaths
     // The season's plugin, whose quests, bundles, schedules and tokens are the season's own. 15.00's bounties have a plugin
     // of their own (Bounties), with the quests a match gives the hunter, the target and the target's squad.
     public static bool IsSeasonFeature(string file) => Regex.IsMatch(file, $@"^{Features}BattlepassS\d+/", RegexOptions.IgnoreCase);
+    // Whether a plugin's GameFeatureData names the folders of items the backend's data has.
+    public static bool HasItems(string file) => IsSeasonFeature(file) || file.StartsWith(SaveTheWorld, StringComparison.OrdinalIgnoreCase);
     public static bool IsSeasonItem(string file) => Regex.IsMatch(file, $@"^{Features}(BattlepassS\d+/Content/Items|Bounties/Content/HuntingPlayer/Quests/Items)/", RegexOptions.IgnoreCase);
 }
 
@@ -2841,7 +2871,7 @@ sealed class AssetTypes
             if (type.Length > 0 && directories.Length > 0) rules.Add((type, baseClass, directories));
         }
         // 15.00 (CL 14835335): the season is a game feature plugin (BattlepassS15), whose GameFeatureData names its own folders to scan.
-        foreach (var data in provider.Files.Values.Where(f => ContentPaths.IsSeasonFeature(f.Path) && f.Path.EndsWith("/Content/GameFeatureData.uasset", StringComparison.OrdinalIgnoreCase)))
+        foreach (var data in provider.Files.Values.Where(f => ContentPaths.HasItems(f.Path) && f.Path.EndsWith("/Content/GameFeatureData.uasset", StringComparison.OrdinalIgnoreCase)))
         {
             var root = ContentPaths.ToGame(data.Path)[..^"GameFeatureData.uasset".Length];
             if (!provider.TryLoadPackage(data.Path, out var package)) continue;
@@ -2874,7 +2904,7 @@ sealed class AssetTypes
             return "None";
         }
 
-        var packagePath = objectPath.Split('.')[0];
+        var packagePath = ContentPaths.ToGame(ContentPaths.ToFile(objectPath.Split('.')[0]));
         var assetName = packagePath.Split('/').Last();
         var file = ContentPaths.ToFile(packagePath) + ".uasset";
         exportClass ??= provider.TryLoadPackage(file, out var package)
@@ -2953,6 +2983,6 @@ static class JsonConvert
     public static string SerializeObject(object? value)
     {
         var json = Newtonsoft.Json.JsonConvert.SerializeObject(value);
-        return PackagePaths ? json.Replace("\"ObjectPath\":\"/Game/", "\"ObjectPath\":\"FortniteGame/Content/") : json;
+        return PackagePaths ? ContentPaths.PluginFiles(json.Replace("\"ObjectPath\":\"/Game/", "\"ObjectPath\":\"FortniteGame/Content/")) : json;
     }
 }

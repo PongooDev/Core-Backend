@@ -68,6 +68,22 @@ const data = perBuild((read) => {
   return upToElder(added.length ? { ...world, missionAlerts: [...world.missionAlerts, ...added] } : world);
 });
 
+// 15.30 (CL-15341163) has Save the World's content in a game feature plugin, each package under its old path there: "/Game/World/..." is
+// "/SaveTheWorld/World/...". The world's data and Core's own zones keep the old names on every build, and what the client and the gameserver are sent
+// has the build's (world.json movedPackages: the packages the build has in the plugin alone).
+const movedPackages = perBuild((read) => new Set((read("world", {}).movedPackages ?? []).map((path) => path.toLowerCase())));
+export function toBuildPaths(value) {
+  const moved = movedPackages();
+  if (!moved.size) return value;
+  const rename = (path) => (path.startsWith("/Game/") && moved.has(path.split(".")[0].toLowerCase()) ? `/SaveTheWorld/${path.slice("/Game/".length)}` : path);
+  const walk = (node) => {
+    if (typeof node === "string") return rename(node);
+    if (Array.isArray(node)) return node.map(walk);
+    return node && typeof node === "object" ? Object.fromEntries(Object.entries(node).map(([key, entry]) => [key, walk(entry)])) : node;
+  };
+  return walk(value);
+}
+
 export function getDifficulty(rowName) {
   return data().difficulties[rowName];
 }
