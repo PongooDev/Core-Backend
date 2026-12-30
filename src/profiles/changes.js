@@ -84,7 +84,7 @@ function withBuildPortrait(item) {
 
 // What a client of the requesting build is sent: everything but the items whose template only other builds have
 // (src/gamedata/templates.js) and the alert claims it can't read; the saved profile keeps them.
-export function fullProfile({ version, wipeNumber, stats, items }, isHidden = isForeignTemplate) {
+export function fullProfile({ version, wipeNumber, stats, items, coreBuiltInEmotes }, isHidden = (templateId) => isForeignTemplate(templateId, coreBuiltInEmotes)) {
   const hidden = Object.keys(items).filter((itemId) => isHidden(items[itemId].templateId));
   if (hidden.length) {
     items = { ...items };

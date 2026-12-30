@@ -160,7 +160,7 @@ export function createContext(config) {
   if (config.allowAutoRegistration !== undefined) settings.update({ allowAutoRegistration: config.allowAutoRegistration });
   if (config.seasonalEvents !== undefined) settings.update({ seasonalEvents: config.seasonalEvents });
   for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
-    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "radioMusic", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
+    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "builtInEmotes", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "radioMusic", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
     if (config[key] !== undefined) settings.update({ [key]: config[key] });
   }
   const friends = createFriendStore(config.dataDir);
@@ -193,6 +193,8 @@ export function createContext(config) {
     wonSeasons: (accountId) => stats.wonSeasons(accountId, (playlistId) => isMainPlaylist(playlistId) || takesDefaultsPlace(playlistId)),
     // The admin panel's Twitch Prime pack for Season 3 players (Core-Backend #229, profiles/athena.js).
     twitchPrimePack: () => settings.get().twitchPrimePack === true,
+    // Built-in emotes with any outfit (Core-Backend #586, profiles/athena.js).
+    builtInEmotes: () => settings.get().builtInEmotes === true,
     // The host's own Battle Pass rewards (Core-Backend #586, battlepass/rewards.js).
     battlePassRewards: () => settings.get().battlePassRewards,
     // Support-A-Creator's Twitch Prime packs (Core-Backend #349, profiles/athena.js): whether the account is given them, an

@@ -1,6 +1,8 @@
 import { currentBuild } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
+import { athenaCosmetics } from "./athena.js";
 import { buildIndex, templateFiles } from "./buildindex.js";
+import { buildHasEmote, isBuiltInEmote } from "./builtinemotes.js";
 import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 
 // Creative's island templates a build's paks have (profiles/creative.js; the extractor writes no CreativePlot items):
@@ -189,9 +191,11 @@ export function everyTemplateId() {
 // (profiles/cosmeticlocker.js), which only 12.00's profile reads (the stat loadouts).
 const coreTemplates = [{ templateId: "cosmeticlocker:cosmeticlocker_athena", firstBuild: 11556442 }];
 
-// Whether the requesting build lacks a template another build has.
-export function isForeignTemplate(templateId) {
+// Whether the requesting build lacks a template another build has. builtInEmotes: the profile's coreBuiltInEmotes
+// (profiles/athena.js), the outfits' built-in emotes to send although the build's data never persists them.
+export function isForeignTemplate(templateId, builtInEmotes) {
   const id = String(templateId).toLowerCase();
+  if (builtInEmotes && Object.hasOwn(builtInEmotes, id) && isBuiltInEmote(id)) return !buildHasEmote(id);
   // 14.00's (CL-14211474) item class (profiles/seasons.js grantAccessToken); no build's data lists its items.
   if (id.startsWith("itemaccesstoken:")) return !(Number(currentBuild()) >= 14211474);
   const core = coreTemplates.find((entry) => entry.templateId === id);

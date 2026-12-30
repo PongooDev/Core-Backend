@@ -41,6 +41,7 @@ import { currentBuild } from "../builds/context.js";
 import { athenaBattlePassDailyIds, athenaChallengeBundles, athenaChallengeSchedules, athenaCosmetics, athenaCreativePlaytimeIds, athenaDailyIds, athenaObjectiveStat, athenaSeason, athenaVariantTokens, dailyWeight,
   getAthenaQuest, heldItemsOf, isHeldCountedItem, isSeasonDaily, isStyleQuest, seasonDailyIds, seasonLevels, splitOffBackpacks } from "../gamedata/athena.js";
 import { bannerIds, bannerTemplateId } from "../gamedata/banners.js";
+import { builtInEmotesOf } from "../gamedata/builtinemotes.js";
 import { getQuest, objectivesNeeded } from "../gamedata/quests.js";
 import { dataBuilds } from "../gamedata/read.js";
 import { isRedirectTarget } from "../gamedata/templates.js";
@@ -211,7 +212,7 @@ const isRandomSelectorId = (templateId) => /^athena[a-z]+:[a-z]+_random$/i.test(
 const isLockerItem = (templateId) => !notLockerItems.some((id) => id.toLowerCase() === String(templateId).toLowerCase())
   && !neverGivenTemplate(templateId) && !isRandomSelectorId(templateId);
 const heldNonLockerItems = (profile) => Object.entries(profile.items)
-  .filter(([, item]) => !isLockerItem(item.templateId)).map(([itemId]) => itemId);
+  .filter(([, item]) => !isLockerItem(item.templateId) && !lentBuiltInEmotes(profile).includes(item.templateId.toLowerCase())).map(([itemId]) => itemId);
 // The build's locker cosmetics, as its game data spells them.
 // A redirect's new id (gamedata/templates.js assetIdRedirects: 7.30's Jumpshot and Triple Threat) isn't one of them: the
 // old id, which the earlier builds' data has, is the same outfit there.
@@ -383,6 +384,42 @@ function settlePonyUp(session) {
   if (granted) giveGiftBox(session, makeGoodGiftBox, [granted], { assetString: newCollectionItemText });
 }
 
+// Built-in emotes with any outfit (Core-Backend #586, the admin panel's switch builtInEmotes, off by default): the emotes the
+// outfits an account owns bring (gamedata/builtinemotes.js) are in its locker too, so they go in an emote slot whatever is worn.
+// Nothing else keeps them to the outfit: the locker takes any emote the account holds (lockerSlotItem), CoreV2's
+// ServerPlayEmoteItem plays the emote it is asked for, and the client loads a profile's emote without asking for its
+// bNeverPersisted (15.30 0x28FBDE0). Not seen in a client yet: that its locker lists one.
+// profile.coreBuiltInEmotes (Core's, never sent): {<emote, lower-cased>: whether the locker got it from here}; false is one the
+// account holds anyway, as a locker item of the builds before 11.11, which from 11.11 on is only sent while it is listed here
+// (profiles/changes.js). They leave with the switch or the outfit, and are the builds' whose data has them.
+const builtInEmotes = (profile) => profile.coreBuiltInEmotes ?? {};
+const lentBuiltInEmotes = (profile) => Object.keys(builtInEmotes(profile)).filter((id) => builtInEmotes(profile)[id]);
+const ownedBuiltInEmotes = (profile, settings) => (settings.builtInEmotes?.() === true
+  ? [...new Set(Object.values(profile.items).filter(({ templateId }) => typeOf(templateId) === "athenacharacter").flatMap(({ templateId }) => builtInEmotesOf(templateId)))] : []);
+const comingBuiltInEmotes = (profile, settings) => ownedBuiltInEmotes(profile, settings).filter((id) => !(Object.hasOwn(builtInEmotes(profile), id) && findItem(profile, id)) && cosmeticId(id));
+function leavingBuiltInEmotes(profile, settings) {
+  const listed = Object.keys(builtInEmotes(profile));
+  if (!listed.length) return listed;
+  const owned = ownedBuiltInEmotes(profile, settings);
+  return listed.filter((id) => !owned.includes(id));
+}
+function settleBuiltInEmotes(tracker, settings) {
+  const { profile } = tracker;
+  if (!leavingBuiltInEmotes(profile, settings).length && !comingBuiltInEmotes(profile, settings).length) return;
+  for (const id of leavingBuiltInEmotes(profile, settings)) {
+    const itemId = profile.coreBuiltInEmotes[id] && findItem(profile, id);
+    if (itemId) removeCosmetic(tracker, itemId);
+    delete profile.coreBuiltInEmotes[id];
+  }
+  for (const id of comingBuiltInEmotes(profile, settings)) {
+    const lent = !findItem(profile, id);
+    if (lent) addCosmetic(tracker, cosmeticId(id), true);
+    profile.coreBuiltInEmotes = { ...profile.coreBuiltInEmotes, [id]: lent };
+  }
+  if (profile.coreBuiltInEmotes && !Object.keys(profile.coreBuiltInEmotes).length) delete profile.coreBuiltInEmotes;
+  tracker.noted = true;
+}
+
 export function athenaNeedsSetUp(profile, settings = {}) {
   return !migrated(profile, "athenaLocker") || !migrated(profile, freeStylesMigration) || ponyUpNeedsSettling(profile) || missing(profile, starterIds(profile, settings)).length > 0
     || missingSplitBackpacks(profile).length > 0
@@ -390,6 +427,7 @@ export function athenaNeedsSetUp(profile, settings = {}) {
     || missing(profile, creatorPackCosmetics(profile, settings)).length > 0
     || missing(profile, earnedCosmetics(profile, settings)).length > 0
     || (settings.giveAllCosmetics ? missing(profile, lockerCosmetics()).length > 0 : blanket(profile).length > 0)
+    || leavingBuiltInEmotes(profile, settings).length > 0 || comingBuiltInEmotes(profile, settings).length > 0
     || emptyDefaultSlots(profile).length > 0 || heldNonLockerItems(profile).length > 0
     || seasonNeedsSwitch(profile) || danceSlotsNeedSettling(profile) || randomSlotsNeedSettling(profile) || heldGiftBoxes(profile).length > 0
     || itemsMissingVariants(profile).length > 0 || missingVariantTokens(profile, givenVariantTokens(profile)).length > 0
@@ -423,6 +461,7 @@ export function grantCosmetic(session, templateId, { force = false } = {}) {
   const { profile } = tracker;
   if (blanket(profile).some((held) => sameId(held, id))) profile.coreBlanketCosmetics = blanket(profile).filter((held) => !sameId(held, id));
   if (adminGranted(profile).some((held) => sameId(held, id))) profile.coreGrantedCosmetics = adminGranted(profile).filter((held) => !sameId(held, id));
+  if (lentBuiltInEmotes(profile).includes(id.toLowerCase())) profile.coreBuiltInEmotes = { ...profile.coreBuiltInEmotes, [id.toLowerCase()]: false };
   if (findItem(profile, id)) {
     noteEarned(tracker, id);
     return null;
@@ -438,7 +477,7 @@ export function grantCosmetic(session, templateId, { force = false } = {}) {
 
 export const ownsCosmetic = (session, templateId) => Boolean(findItem(session.profile("athena").profile, templateId));
 // Whether the player's copy is only lent: giveAllCosmetics' or the admin panel's full locker's, which goes when they do.
-export const isLentCosmetic = (profile, templateId) => [...blanket(profile), ...adminGranted(profile)].some((held) => sameId(held, templateId));
+export const isLentCosmetic = (profile, templateId) => [...blanket(profile), ...adminGranted(profile), ...lentBuiltInEmotes(profile)].some((held) => sameId(held, templateId));
 
 // A slot holding an item that leaves the locker goes back to its default (the default glider and pickaxe, "" elsewhere:
 // slotDefaults).
@@ -495,6 +534,7 @@ function keptCosmeticReason(profile, settings, templateId) {
   if (starterIds(profile, settings).some((id) => sameId(id, templateId))) return "a starter cosmetic every account is given back";
   if (Object.values(profile.items).some((item) => typeOf(item.templateId) === "athenacharacter"
     && splitOffBackpacks(item.templateId).some((id) => sameId(id, templateId)))) return "the back bling of an outfit the account owns";
+  if (ownedBuiltInEmotes(profile, settings).some((id) => sameId(id, templateId))) return "a built-in emote of an outfit the account owns";
   if (!earnedCosmetics(profile, settings).some((id) => sameId(id, templateId))) return null;
   return chaseRewardIds().some((id) => sameId(id, templateId)) ? "a season level reward the account has reached" : "a victory umbrella of a recorded win";
 }
@@ -547,6 +587,7 @@ export function setUpAthena(session) {
     }
     profile.coreBlanketCosmetics = [];
   }
+  settleBuiltInEmotes(tracker, settings);
   for (const slot of emptyDefaultSlots(profile)) {
     tracker.setStat(slots[slot][1], defaultItemId(profile, slot));
   }

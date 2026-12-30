@@ -119,7 +119,7 @@ export function ruleOf(method, path) {
 // The keys a role may write with POST /settings and /matchmaking/config, each with its area. Any other key is this PC's.
 const settingsKeys = {
   shop: ["vbuckPacks", "storeCurrency", "crewMonth", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates",
-    "purchaseMode", "communityVote", "communityVoteOutfits", "twitchPrimePack", "extraPacks", "creatorPayoutPercent", "creatorTwitchPrimePacks"],
+    "purchaseMode", "communityVote", "communityVoteOutfits", "twitchPrimePack", "builtInEmotes", "extraPacks", "creatorPayoutPercent", "creatorTwitchPrimePacks"],
   events: ["seasonalEvents", "hideEmptyEventsTab", "superchargedXp", "chapterTwoIntro"],
   matchmaking: ["battleRoyaleVbucks", "battleRoyaleRewards", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback",
     "matchStartCountdown", "matchStartBufferSeconds"],

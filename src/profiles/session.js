@@ -1,4 +1,5 @@
 import { currentBuild } from "../builds/context.js";
+import { isForeignTemplate } from "../gamedata/templates.js";
 import { changeTemplate, fullProfile, trackChanges, visibleChanges } from "./changes.js";
 import { accountViews, isAccountView, usesCommonProfiles, viewChanges, viewProfile, viewRevision } from "./common.js";
 import { questRarityChanges, questRarityProfile } from "./questrarity.js";
@@ -24,7 +25,10 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
   const changesOf = (tracker, viewId) => viewChanges(visibleChanges(tracker.changes), viewId, tracker.profile, changeTemplate);
 
   // A profile's changes that isn't one of the views.
-  const ownChangesOf = (tracker, profileId) => (profileId === "athena" ? questRarityChanges(visibleChanges(tracker.changes)) : visibleChanges(tracker.changes));
+  const ownChangesOf = (tracker, profileId) => {
+    const changes = visibleChanges(tracker.changes, (templateId) => isForeignTemplate(templateId, tracker.profile.coreBuiltInEmotes));
+    return profileId === "athena" ? questRarityChanges(changes) : changes;
+  };
 
   // The revisions a profile had when this command began: {rvn, commandRevision}.
   const baseOf = (profileId) => {

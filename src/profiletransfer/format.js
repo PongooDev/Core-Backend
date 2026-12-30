@@ -65,7 +65,7 @@ const isCodeItem = (templateId) => /^codetoken:|^consumableaccountitem:foundersf
 // coreEndurancePaid and coreMatches (matches of the backend's) stay behind: tests/profile-transfer.test.js checks each name in src is in one list.
 export const coreFields = {
   coreBackBlings: "array",
-  coreBattlePassDaily: "object", coreBattlePassSpend: "object", coreBlanketCosmetics: "array", coreCareerFeats: "object",
+  coreBattlePassDaily: "object", coreBattlePassSpend: "object", coreBlanketCosmetics: "array", coreBuiltInEmotes: "object", coreCareerFeats: "object",
   coreCatchReports: "object", coreCollections: "object", coreCollectionSeason: "scalar",
   coreCleanedUpSchedules: "array", coreCreativePlaytimeDay: "scalar", coreDailyPool: "scalar", coreDailyPools: "object", coreDances: "array", coreDungeonsDay: "scalar",
   coreDurabilityWaits: "array", coreEarnedCosmetics: "array", coreElderQuestWeek: "scalar", coreFortnitemares2018FounderHeroes: "scalar", coreFounders: "object", coreGrantedBanners: "array",

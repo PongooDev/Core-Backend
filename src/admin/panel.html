@@ -3882,6 +3882,7 @@
       { ...setPlay, title: "Storm Shield structure limit", text: "Storm Shield Structure Limit", keys: "stw build limit structures storm shield" },
       { ...setPlay, title: "Item images", text: "Item Images", keys: "images icons cosmetics pictures" },
       { ...setPlay, title: "Twitch Prime pack (Season 3)", text: "Twitch Prime Pack for Season 3 Players", keys: "twitch prime skin" },
+      { ...setPlay, title: "Built-in emotes with any outfit", text: "Built-in Emotes with Any Outfit", keys: "built-in builtin emote dance skin outfit locker original" },
       { ...setPlay, title: "Chapter 2 intro (11.00 – 11.50)", text: "Chapter 2 Intro (11.00 – 11.50)", keys: "chapter 2 intro trailer movie" },
       { ...setPlay, title: "Supercharged XP (11.00+)", text: "Supercharged XP (11.00+)", keys: "xp supercharged level boost" },
       { ...setPlay, title: "Car radio (13.40 - 15.30)", text: "Car radio (13.40 - 15.30)", keys: "radio stations use epic's older streams car vehicle music yonder power play beat box party royale own custom song songs mp3 m4a audio playlist" },
@@ -13443,6 +13444,14 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.twitchPrimePack === true, (checked) =>
               save({ twitchPrimePack: checked }, checked ? "Season 3 players get the Twitch Prime pack" : "The Twitch Prime pack is off"))),
           el("p", { class: "note", text: "When enabled, a player whose locker loads on a Season 3 build (3.0 and later) is given Twitch Prime Pack #1's Sub Commander outfit and Slipstream glider, if they lack them. Its four sprays aren't in Season 3's builds, so they are not given. Turning it off doesn't take back what was given. Creators (Item Shop, Support-A-Creator) get both full Twitch Prime packs with a switch of their own there." }));
+      const panelBuiltInEmotes = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "Built-in Emotes with Any Outfit" }),
+              settings.builtInEmotes ? chip("On", "good") : chip("Off")),
+            toggleSwitch(settings.builtInEmotes === true, (checked) =>
+              save({ builtInEmotes: checked }, checked ? "Built-in emotes go with any outfit" : "Built-in emotes need their own outfit"))),
+          el("p", { class: "note", text: "Some outfits bring an emote only they can use. When enabled, a player who owns such an outfit also has its emote in the locker, to use with any outfit. Turning it off takes those emotes back; the outfits keep theirs. Players see the change the next time they log in." }));
       const panelChapterTwoIntro = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const modes = [["once", "Once per account"], ["always", "Every launch"], ["off", "Off"]];
@@ -13796,7 +13805,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInEmotes, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
 

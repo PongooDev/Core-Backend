@@ -439,6 +439,8 @@ const defaults = {
   // Season 3's Twitch Prime pack (Core-Backend #229, profiles/athena.js twitchPrimeCosmetics): the Sub Commander outfit and
   // the Slipstream glider, given to a player whose athena profile loads on a 3.x build. Off by default.
   twitchPrimePack: false,
+  // Built-in emotes with any outfit (Core-Backend #586, profiles/athena.js builtInEmotes). Off by default.
+  builtInEmotes: false,
   // The host's own Battle Pass rewards by season (Core-Backend #586, battlepass/rewards.js). None by default.
   battlePassRewards: {},
   // Extra packs (Core-Backend #563, store/currency.js): a season's packs and bundles offered on later builds, { offerId: true }
@@ -1224,6 +1226,7 @@ export function createSettingsStore(dataDir) {
       settings.communityVote = communityVoteModeValue(loaded.communityVote) ?? defaultCommunityVoteMode;
       settings.communityVoteOutfits = loadCommunityVoteOutfits(loaded.communityVoteOutfits);
       settings.twitchPrimePack = loaded.twitchPrimePack === true;
+      settings.builtInEmotes = loaded.builtInEmotes === true;
       settings.battlePassRewards = battlePassRewardsValue(loaded.battlePassRewards);
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
@@ -1455,6 +1458,7 @@ export function createSettingsStore(dataDir) {
       if (voteOutfits || voteSwitchedOn) settings.communityVoteOutfits = changeCommunityVoteOutfits(settings.communityVoteOutfits, voteOutfits && structuredClone(voteOutfits), voteSwitchedOn);
       if (communityVoteModeValue(partial.communityVote)) settings.communityVote = partial.communityVote;
       if (typeof partial.twitchPrimePack === "boolean") settings.twitchPrimePack = partial.twitchPrimePack;
+      if (typeof partial.builtInEmotes === "boolean") settings.builtInEmotes = partial.builtInEmotes;
       if (partial.battlePassRewards !== undefined) settings.battlePassRewards = battlePassRewardsValue(partial.battlePassRewards, settings.battlePassRewards);
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;

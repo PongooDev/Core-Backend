@@ -1803,6 +1803,7 @@ export function adminRoutes(context) {
       communityVote: req.body?.communityVote,
       communityVoteOutfits: voteOutfits,
       twitchPrimePack: req.body?.twitchPrimePack,
+      builtInEmotes: req.body?.builtInEmotes,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
       superchargedXp: req.body?.superchargedXp,
