@@ -2935,12 +2935,12 @@ export function eventTagOfPlaylist(playlistId, build = currentBuild()) {
   return ltm && inRange(ltm.builds, build) ? ltm.tag351 ?? ltm.playlistId : undefined;
 }
 
-// Season 12 (12.00 on) was missing, so its windows (the Operations, Payload) replayed on Season 11's calendar.
-const seasonOf = (build) => (Number(build) >= build1200 ? 12 : Number(build) >= build11000 ? 11 : Number(build) >= build10000 ? 10 : Number(build) >= build900 ? 9 : Number(build) >= build800 ? 8 : Number(build) >= build700 ? 7 : Number(build) >= build6000 ? 6 : Number(build) >= build500 ? 5 : Number(build) >= build40 ? 4 : Number(build) >= build30 ? 3
+// Season 12 (12.00 on) was missing, so its windows (the Operations, Payload) replayed on Season 11's calendar. Seasons 13 to 15 replayed on Season 12's.
+const seasonOf = (build) => (Number(build) >= build1500 ? 15 : Number(build) >= build1400 ? 14 : Number(build) >= build1300 ? 13 : Number(build) >= build1200 ? 12 : Number(build) >= build11000 ? 11 : Number(build) >= build10000 ? 10 : Number(build) >= build900 ? 9 : Number(build) >= build800 ? 8 : Number(build) >= build700 ? 7 : Number(build) >= build6000 ? 6 : Number(build) >= build500 ? 5 : Number(build) >= build40 ? 4 : Number(build) >= build30 ? 3
   : Number(build) >= build111 ? 2 : 1);
-const day = (date) => Date.parse(`${date}T00:00:00Z`);
+const day = (date) => Date.parse(date.includes("T") ? date : `${date}T00:00:00Z`);
 // An LTM's original windows ([] for none): {builds, start, end, season}, start and end in ms of Epic's calendar (UTC), end
-// the moment after it. A window's start or end is a day ("YYYY-MM-DD") or a function of the settings (Close Encounters'
+// the moment after it. A window's start or end is a day ("YYYY-MM-DD"), an ISO time or a function of the settings (Close Encounters'
 // hour, Solid Gold v2 around it).
 const momentOf = (value, settingsValue) => {
   const resolved = typeof value === "function" ? value(settingsValue) : value;
@@ -2960,8 +2960,7 @@ export function inOriginalWindow(id, build, now = new Date(), settingsValue = se
   const ltm = byId.get(id);
   const windows = ltm ? windowsOf(ltm, settingsValue).filter((window) => inRange(window.builds, build)) : [];
   if (!windows.length) return false;
-  // seasonOf stops at Season 12, so Original dates reads that season's replay for 13.00 to 15.00 too.
-  const moment = seasonMoment(now, null, Number(build) >= build1510First ? 15 : seasonOf(build), build).getTime();
+  const moment = seasonMoment(now, null, seasonOf(build), build).getTime();
   return windows.some(({ start, end }) => moment >= start && moment < end);
 }
 
