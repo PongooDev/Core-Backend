@@ -228,6 +228,7 @@ const panelTexts = {
   core_starter_br_s15: "Shine like a diamond with the Diamond Diva pack.",
   core_bundle_br_lastlaugh: "Genius comes in many forms - ",
   core_bundle_br_royaltywarriors: "Warriors can be formed for any reason, ",
+  core_bundle_br_goldentouch: "The femme fatale that fortune favored.",
   core_bundle_br_frostlegends: "Winter's frostiest crew drifts into battle with the Frost Legends bundle."
 };
 test("#563c: every real-money pack whose own display asset has the details panel's text carries it, and no other pack invents one", () => {

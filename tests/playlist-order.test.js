@@ -139,7 +139,8 @@ test("a mode's versions are beside each other, Solo to the biggest teams, its Te
   together("Mira_Duos", "Mira_Trios", "Mira_Squads", "Antares_Duos", "Antares_Squads");
   together("Cobalt_HT_Duos", "Cobalt_HT_Trios", "Cobalt_HT_Squads", "Hightower_12", "Hightower", "HighTower_Hydro", "HighTower_Hydro_12v12");
   together("Low_Solo", "Low_Duos", "Low_Squads", "Respawn_24_Low");
-  together("Fill_Solo", "Melt_Solo", "Fill_Duos", "Melt_Duos", "Melt_Trios", "Fill_Squads", "Melt_Squads", "Respawn_20_Lava");
+  together("Fill_Solo", "Melt_Solo", "Fill_Duos", "Melt_Duos", "Melt_Trios", "Fill_Squads", "Melt_Squads",
+    "MeltDisarmed_Solo", "MeltDisarmed_Duos", "MeltDisarmed_Trios", "MeltDisarmed_Squads", "Respawn_20_Lava");
   together("Soaring_Solo", "Soaring_Duos", "Soaring_Squads", "Soaring_50s");
   together("Hightower_12", "Hightower", "HighTower_Hydro", "HighTower_Hydro_12v12");
   together("Nitrogen_Solo", "Nitrogen12_Duos", "Nitrogen14_Duos", "Nitrogen12_Trios");

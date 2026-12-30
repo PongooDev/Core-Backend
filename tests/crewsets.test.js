@@ -65,7 +65,7 @@ test("15.21 has February 2021's set, Vi's, from 1 February, and 15.10 keeps Janu
 test("the host's fixed month holds, unless the build lacks its set", () => {
   assert.equal(onCalendar(() => now("2021-01-10T00:00:00Z"), "2020-12"), "2020-12");
   assert.equal(onCalendar(() => now("2020-12-10T00:00:00Z"), "2021-02"), "2020-12");
-  assert.deepEqual(["calendar", "2020-12", "2021-02", "2021-03"].map(crewMonthValue), ["calendar", "2020-12", "2021-02", undefined]);
+  assert.deepEqual(["calendar", "2020-12", "2021-02", "2021-03", "2021-04"].map(crewMonthValue), ["calendar", "2020-12", "2021-02", "2021-03", undefined]);
 });
 
 test("each set is bought once, and December's purchase leaves a later one open", () => {
@@ -95,10 +95,10 @@ test("the admin panel sets the Crew month", async () => {
   try {
     const shop = async () => (await request(backend.port, "GET", "/admin/api/shop?season=15")).body;
     const first = await shop();
-    assert.deepEqual([first.crewMonth, first.crewSets, first.crewSetNow], ["calendar", [{ month: "2020-12", name: "December 2020" }, { month: "2021-01", name: "January 2021" }, { month: "2021-02", name: "February 2021" }], "December 2020"]);
+    assert.deepEqual([first.crewMonth, first.crewSets, first.crewSetNow], ["calendar", [{ month: "2020-12", name: "December 2020" }, { month: "2021-01", name: "January 2021" }, { month: "2021-02", name: "February 2021" }, { month: "2021-03", name: "March 2021" }], "December 2020"]);
     assert.equal((await post(backend.port, "/admin/api/settings", undefined, { crewMonth: "2020-12" })).status, 200);
     assert.equal((await shop()).crewMonth, "2020-12");
-    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { crewMonth: "2021-03" })).status, 400);
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { crewMonth: "2021-04" })).status, 400);
     assert.equal((await request(backend.port, "GET", "/admin/api/shop?season=14")).body.crewSetNow, null);
   } finally {
     backend.close();
@@ -216,8 +216,9 @@ test("a member gets the set of the month the host changes to, once, an earlier o
   }
   const last = await core();
   assert.deepEqual([last.vbucks, last.boxes.length], [4900, 2]);
-  assert.deepEqual(crewSets.map(({ offerId }) => last.counts[offerId]), [1, 1, 1]);
-  for (const set of crewSets) assert.equal(await has(set), true);
+  const sets = [december, january, february];
+  assert.deepEqual(sets.map(({ offerId }) => last.counts[offerId]), [1, 1, 1]);
+  for (const set of sets) assert.equal(await has(set), true);
 }));
 
 test("no set without a membership or after it ended, while the host's packs are off, or on a build without its cosmetics (#609)", () => withMember(async ({ command, login, setting, buy, has, core }) => {

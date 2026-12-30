@@ -44,9 +44,10 @@ test("15.30 is known, with the season's builds and cards and every playlist 15.2
   assert.equal(battleBusGroupOf(v1530).id, "build1500");
   const held = (build) => ltms.filter(({ id }) => hasLtm(id, build)).map(({ id }) => id);
   const now = held(v1530);
-  assert.deepEqual(held(v1521).filter((id) => !now.includes(id)), ["nflRumble"], "its own dates and picture on 15.30");
+  assert.deepEqual(held(v1521).filter((id) => !now.includes(id)), ["foodFight", "foodFight12", "siphonDuos", "foodFight16", "nflRumble", "foodFightDeepFried", "operationInfiltration"],
+    "NFL Rumble has its own dates and picture on 15.30, and the others' playlists are not in its files");
   for (const id of [...bounty, "nflRumble2021"]) assert.ok(now.includes(id) && !held(v1521).includes(id), id);
-  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1530"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1530), card);
+  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1530"]) assert.ok(eventCard(card).ranges.some(([first, last]) => first <= Number(v1530) && Number(v1530) <= last), card);
 });
 
 test("Mando's Bounty is on from 2 to 9 February and NFL Rumble from the 4th, each with Epic's own tile", () => {

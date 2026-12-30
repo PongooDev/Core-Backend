@@ -179,7 +179,7 @@ test("a 15.20 client logs in on a fresh backend: every request of its start is a
 });
 
 test("15.20 and 15.21 get 15.10's p.UseAsyncInterpolation back, so a motorboat doesn't bounce on the water", async () => {
-  for (const build of [v1520, "15083856", "15341163"]) assert.equal(update1520EngineSection(build), "[ConsoleVariables]\r\np.UseAsyncInterpolation=0\r\n", build);
+  for (const build of [v1520, "15083856", "15341163", "15526472"]) assert.equal(update1520EngineSection(build), "[ConsoleVariables]\r\np.UseAsyncInterpolation=0\r\n", build);
   for (const build of [v1510, "4352937", null]) assert.equal(update1520EngineSection(build), "", String(build));
   const backend = await startBackend();
   try {

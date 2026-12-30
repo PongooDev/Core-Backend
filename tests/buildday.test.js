@@ -38,7 +38,7 @@ async function onBackend(events, run) {
 test("a fresh backend's 15.10 starts on 15 December, three days before Snowdown, and everything stands on that day", () => onBackend(null, async (host) => {
   // The panel's pages start nothing.
   const before = await host.clock();
-  assert.deepEqual([before.started, before.builds.length, before.builds[0].day, before.builds[0].since], [false, 4, "2020-12-15", null]);
+  assert.deepEqual([before.started, before.builds.length, before.builds[0].day, before.builds[0].since], [false, 5, "2020-12-15", null]);
   assert.match(before.builds[0].text, /^15\.10 hasn't been played yet: when it is first played it starts on 15 December 2020/);
   for (const page of ["/admin/api/shop?season=15", "/admin/api/battlepass/overview?season=15"]) assert.equal((await request(host.backend.port, "GET", page)).status, 200);
   const looked = await host.clock();
