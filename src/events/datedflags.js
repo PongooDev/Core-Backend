@@ -1315,6 +1315,10 @@ export const datedEvents = [
   { id: "legendaryQuests1530", name: "the Legendary Quests (15.30)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
     steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_${String(week).padStart(2, "0")}`],
       legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
+  // 15.50's: all fifteen weeks.
+  { id: "legendaryQuests1550", name: "the Legendary Quests (15.50)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
+    steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_${String(week).padStart(2, "0")}`],
+      legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
   // 15.10's Operation: Snowdown, Wakanda Forever and New Year's Eve (events/snowdown.js).
   { id: "operationSnowdown1510", name: "Operation: Snowdown (15.10)", season: 15, flag: operationSnowdownFlag, anchor: "snowdown", parts: 4,
     challenges: "Season15_Schedule_Event_OperationSnowdown", steps: [

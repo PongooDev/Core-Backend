@@ -373,6 +373,7 @@ function weeklyEntriesOf(schedule) {
 // are the Predator's other six.
 // 15.21 (CL-15083856) finishes Weeks 8 and 9, with their XP coins and Legendary Quests, and the Predator's other six; Weeks 10 to 15 are stand-ins.
 // 15.30 (CL-15341163) finishes Weeks 10 and 11 (Valentine's Day); Weeks 12 to 15 are stand-ins (one of Week 13's quests is real).
+// 15.50 (CL-15526472) finishes all fifteen.
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -380,7 +381,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 7, 15083856: 9, 15341163: 11 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 7, 15083856: 9, 15341163: 11, 15526472: 15 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the
@@ -1082,6 +1083,8 @@ export const styleSchedules = {
   // only the outfit's owners get it (ownedStyleSchedule, athena.js settleEventSchedules).
   bundleschedule_styles_phantom: "AthenaCharacter:cid_599_athena_commando_m_phantom",
   bundleschedule_styles_agentfishstick: "AthenaCharacter:cid_722_athena_commando_m_teriyakifishassassin",
+  // 15.50's, the Golden Touch Quest Pack's (store/currency.js): 6, 12, 18, 24 and 30 daily quests for 100 to 500 V-Bucks.
+  bundleschedule_styles_catburglar: "AthenaCharacter:cid_a_034_athena_commando_f_catburglar",
   // 13.40's, the Derby Dynamo Challenge Pack's (store/currency.js).
   bundleschedule_styles_triplescoop: "AthenaCharacter:cid_833_athena_commando_f_triplescoop"
 };
