@@ -64,7 +64,7 @@ test("14.60 runs the winter in Fortnitemares' place, 14.50 none of it", () => {
   for (const flag of winter) assert.ok(now.includes(flag) && !before.includes(flag), flag);
   for (const flag of over) assert.ok(!now.includes(flag) && before.includes(flag), flag);
   for (const flag of ["EventFlag.Starlight", "EventFlag.YarrrTwo"]) assert.ok(now.includes(flag), flag);
-  for (const id of ["venturesWinterfest", "hollyJollyRansom2020", "frostnite2020"]) assert.deepEqual(eventCard(id).ranges, [[14786821, 15014719]], id);
+  for (const id of ["venturesWinterfest", "hollyJollyRansom2020", "frostnite2020"]) assert.deepEqual(eventCard(id).ranges, [[14786821, 15070882]], id);
 });
 
 test("Flannel Falls: the season's tag, the lakeside, a Super Heroic modifier for each class, thirteen zones", () => {

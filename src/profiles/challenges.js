@@ -360,7 +360,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 6 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the

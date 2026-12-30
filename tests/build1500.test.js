@@ -96,7 +96,7 @@ test("the Mandalorian is at the Razor Crest unless the host moves him or takes h
   assert.deepEqual(fires({ ...replay, mandalorian: "off" }), []);
   assert.deepEqual(fires(replay, v1460), []);
   assert.deepEqual(scheduleEventPatch({ event: "mandalorian", mode: "off" }, {}, new Date()), { patch: { mandalorian: "off" } });
-  assert.deepEqual(eventCard("mandalorian").ranges, [[14835335, 15014719]]);
+  assert.deepEqual(eventCard("mandalorian").ranges, [[14835335, 15070882]]);
   // The game server's own request gets it as the player's does.
   await withPlayer("Fire1500", async ({ port, player, server }) => {
     for (const token of [player.token, server]) {

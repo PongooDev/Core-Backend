@@ -16,6 +16,7 @@ import { post, request, send, startBackend, userLogin } from "./helpers.js";
 const v1500 = "14835335";
 const v1510 = "15014719";
 const first1510 = "14937640";
+const v1520 = "15070882";
 const dayMs = 86400000;
 const midnight = Math.floor(Date.now() / dayMs) * dayMs;
 const dayAgo = (days) => new Date(midnight - days * dayMs).toISOString().slice(0, 10);
@@ -36,7 +37,7 @@ async function onBackend(events, run) {
 test("a fresh backend's 15.10 starts on 15 December, three days before Snowdown, and everything stands on that day", () => onBackend(null, async (host) => {
   // The panel's pages start nothing.
   const before = await host.clock();
-  assert.deepEqual([before.started, before.builds.length, before.builds[0].day, before.builds[0].since], [false, 1, "2020-12-15", null]);
+  assert.deepEqual([before.started, before.builds.length, before.builds[0].day, before.builds[0].since], [false, 2, "2020-12-15", null]);
   assert.match(before.builds[0].text, /^15\.10 hasn't been played yet: when it is first played it starts on 15 December 2020/);
   for (const page of ["/admin/api/shop?season=15", "/admin/api/battlepass/overview?season=15"]) assert.equal((await request(host.backend.port, "GET", page)).status, 200);
   const looked = await host.clock();
@@ -81,6 +82,11 @@ test("a host 5 days into Season 15 moves on to 15 December on 15.10 alone, and a
 test("a host 30 days into Season 15 keeps his place on 15.10, and one 15.10 day later nothing has moved", () => onBackend({ seasonStarts: { 15: dayAgo(30) } }, async (host) => {
   assert.deepEqual([momentDay(v1500), momentDay(v1510), momentDay(v1510, 1)], ["2021-01-01", "2021-01-01", "2021-01-02"]);
   assert.match((await host.clock()).builds[0].text, /it follows the season, which was already past 15 December 2020/);
+}));
+
+test("15.20 starts on 13 January 2021, the day it came out, and 15.10 keeps its own day beside it", () => onBackend(null, async (host) => {
+  assert.deepEqual([momentDay(v1520), momentDay(v1510), momentDay(v1500)], ["2021-01-13", "2020-12-15", "2020-12-02"]);
+  assert.deepEqual(host.saved().buildStarts, { "15.10": dayAgo(0), "15.20": dayAgo(0) });
 }));
 
 test("a day the build was first served stays its day: 15 December is behind it, not under it", () =>

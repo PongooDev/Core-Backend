@@ -48,7 +48,7 @@ test("both of 15.10's builds are known, on its game data, with the season's buil
     assert.equal(brokenChallenges.filter(({ builds }) => builds.includes(build)).length, 7);
   }
   assert.equal(getBuild({ get: () => `Fortnite/++Fortnite+Release-15.10-CL-${v1510} Windows/10.0.19041.1.256.64bit` }), v1510);
-  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1510), card);
+  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1] >= Number(v1510), true, card);
 });
 
 test("Operation: Snowdown runs on Epic's days: its quests' schedule, the outposts, the backgrounds, the loot and a quest a day", () => onItsDays(() => {
