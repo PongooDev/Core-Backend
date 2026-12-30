@@ -1037,7 +1037,10 @@ export const season15EventItems = [...season14EventItems,
   s13Item("Schematic:sid_pistol_silenced_christmas_sr_ore_t01", 1680, "2020-12-12T00:00:00.000Z", null, 14835335),
   // 15.10's (CL-14937640), its Save the World report's Misfit Toys from 18 December, 7 PM ET: Jilly Teacup and the Pain Train.
   s13Item("Hero:hid_outlander_032_toyoutlander_sr_t01", 2800, "2020-12-19T00:00:00.000Z", null, 14937640),
-  s13Item("Schematic:sid_assault_winter_sr_ore_t01", 1680, "2020-12-19T00:00:00.000Z", null, 14937640)];
+  s13Item("Schematic:sid_assault_winter_sr_ore_t01", 1680, "2020-12-19T00:00:00.000Z", null, 14937640),
+  // 15.20's (CL-15070882, 13 January 2021), its Save the World report's Snowball Launcher from 15 January, 7 PM ET: two days after the
+  // build, so 🟡 it has it at once, as 14.60 has Subzero Zenith.
+  { ...s13Item("Schematic:sid_launcher_grenade_winter_sr_ore_t01", 1680, "2021-01-16T00:00:00.000Z", null, 15070882), withBuild: 15070882 }];
 const season15Items = (now) => datedItems(season15EventItems, 15, now, releasedOn(currentBuild()) ?? 0);
 export const season15StoreEnd = "2021-03-16T00:00:00.000Z";
 const season15Now = () => storeEventNow() === season15Store;
