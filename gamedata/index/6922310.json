@@ -1,0 +1,5 @@
+{
+"sources": {"items":[4608990,157918],"quests":[678733,29305],"homebasenodes":[120435,4479],"banners":[9715,243],"athena":[2689239,86983]},
+"templates": {"added":[],"removed":[]},
+"athena": {"of":{"quests":{"of":{"quest_br_s9_rooster_collectglyphs_01_a":{"out":["hiddenRewards"],"of":{"rewards":{"to":[{"quantity":1,"templateId":"AthenaBackpack:bid_261_rooster"},{"quantity":1,"templateId":"Quest:quest_br_s9_rooster_collectglyphs_01_b"}]}}}}}}}
+}

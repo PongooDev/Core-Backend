@@ -56,3 +56,6 @@ for (const name of fs.existsSync(out) ? fs.readdirSync(out) : []) {
 }
 if (fs.existsSync(out) && !fs.readdirSync(out).length) fs.rmdirSync(out);
 console.log(written.length ? `gamedata/${changelist}: ${written.join(", ")}` : `${changelist} has Cert's data; no overlay`);
+// What a start reads of every build (src/gamedata/buildindex.js), now that this one's data is there.
+const { writeBuildIndexes } = await import("./buildindex.mjs");
+console.log(`gamedata/index: ${writeBuildIndexes().join(", ") || "up to date"}`);

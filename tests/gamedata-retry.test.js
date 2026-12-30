@@ -13,9 +13,10 @@ import { isForeignTemplate } from "../src/gamedata/templates.js";
 test("a game data file that can't be read once fails one reading, and the next one succeeds", async (t) => {
   const file = dataBuilds.slice(1).map((build) => path.join("gamedata", build, "quests.json")).find((name) => fs.existsSync(name));
   const readFileSync = fs.readFileSync;
+  const index = path.join("gamedata", "index", `${dataBuilds[1]}.json`);
   let failing = false;
   t.mock.method(fs, "readFileSync", (name, ...rest) => {
-    if (failing && String(name).endsWith(file)) {
+    if (failing && (String(name).endsWith(file) || String(name).endsWith(index))) {
       failing = false;
       throw new Error("locked by another program");
     }

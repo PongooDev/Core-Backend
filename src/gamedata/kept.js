@@ -6,7 +6,7 @@ import { writeJson } from "../json-file.js";
 import { coreCommit, coreVersion } from "../version.js";
 import { dataBuilds, dataFile } from "./read.js";
 
-// What a start gathers from every build's data (templates.js, admin/describe.js: a gigabyte of JSON for a few megabytes), kept in
+// What a start gathers from every build's data (admin/describe.js: half a gigabyte of JSON for a few megabytes), kept in
 // the data folder's cache/ for the next start. It is used only while every file it could depend on is the one it was: the data files
 // it was made from, and all of src, so no change of the code has to be listed here. A file's change time (ctime) is part of that:
 // the system sets it when the file is written, where its modified time comes with it (Core-Launcher unpacks GitHub's zip, whose

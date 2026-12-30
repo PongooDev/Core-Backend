@@ -1,5 +1,7 @@
 import { inBuild } from "../builds/context.js";
-import { activeBuild, dataBuilds, perBuild, shareWith } from "./read.js";
+import { certBuild } from "../builds/detect.js";
+import { buildIndex, changed } from "./buildindex.js";
+import { activeBuild, buildGameData, dataBuilds, perBuild, shareWith } from "./read.js";
 
 // The item events of objectives that count an item the athena profile holds (EFortQuestObjectiveItemEvent HasItem; 7.00,
 // CL-4629139, adds HasAccumulatedItem = 16 after it, and its data names that for the quests that were HasItem on 6.31).
@@ -21,12 +23,25 @@ export const heldItemsOf = (objective) => heldItemsIn(data().objectiveStats, obj
 // than 1.8's overlay: CoreV2's own match reports (battleroyale/recordresults, User-Agent "Core V2") name no build, so
 // they are read with Cert's data, and they need the season levels and challenges. A later build whose data differs
 // overlays it as usual.
-// Every build's is kept (prepareAthenaData), so each shares what it has in common with the one read before it (read.js shareWith).
-let readBefore;
-const data = perBuild((read) => {
-  readBefore = shareWith(readBefore, read("athena", {}));
+// Every build's is kept (prepareAthenaData), so each shares what it has in common with the one before it: made from that one with the
+// build's index (buildindex.js), as reading every build's own file took a start 6 s; from the file itself where the index doesn't match it.
+const files = new Map();
+let indexed;
+let noIndex = false;
+function readNext() {
+  const build = dataBuilds[files.size];
+  const index = noIndex ? undefined : buildIndex(build, ["athena"]);
+  const without = !index || (build === certBuild && index.stale);
+  const next = without || build === certBuild ? undefined : changed(indexed, index.athena);
+  const file = next && !index.stale ? next : shareWith(next ?? indexed, buildGameData(build, "athena", {}));
+  noIndex = without;
+  indexed = next ?? file;
+  files.set(build, file);
+}
+const data = perBuild(() => {
+  while (!files.has(activeBuild())) readNext();
   const { cosmetics = {}, displayAssets = {}, quests = {}, levels = [], objectiveStats = {}, season, loot = {}, challengeSchedules = {},
-    challengeBundles = {}, variantTokens = {}, creativeInventory, rewardGraphs = {}, playerPerks = {} } = readBefore;
+    challengeBundles = {}, variantTokens = {}, creativeInventory, rewardGraphs = {}, playerPerks = {} } = files.get(activeBuild());
   return {
     cosmetics,
     season,

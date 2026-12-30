@@ -8,7 +8,6 @@ import { indexOfKept } from "../src/admin/describe.js";
 import { keepGathered, kept as keptWith } from "../src/gamedata/kept.js";
 import { certBuild } from "../src/builds/detect.js";
 import { dataBuilds, dataFile } from "../src/gamedata/read.js";
-import { tableOfKept } from "../src/gamedata/templates.js";
 
 const kept = (id, names, read = (gathered) => gathered) => keptWith(id, names, read);
 
@@ -47,8 +46,7 @@ test("what a start gathered is used again only while the files it came from are 
 
   // The right stamp with something else in it.
   kept("whole", ["quests"]).keep({ other: 1 });
-  for (const read of [tableOfKept, indexOfKept]) assert.equal(kept("whole", ["quests"], read).value, undefined);
-  for (const gathered of [{}, null, { ids: [], has: [] }, { ids: ["a"], has: [[certBuild, "AA=="]] }]) assert.throws(() => tableOfKept(gathered));
+  assert.equal(kept("whole", ["quests"], indexOfKept).value, undefined);
   for (const gathered of [{}, null, { infos: [], names: [], templates: [] }]) assert.throws(() => indexOfKept(gathered));
 
   fs.writeFileSync(file, "{\"stamp\":");

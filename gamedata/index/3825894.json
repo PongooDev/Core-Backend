@@ -1,0 +1,5 @@
+{
+"sources": {"items":[1677355,59647],"quests":[182171,8016],"homebasenodes":[40107,1951],"banners":[1676,46],"athena":[244290,8610]},
+"templates": {"added":["cardpack:cardpack_trap_walllauncher_fix"],"removed":[]},
+"athena": {"of":{"loot":{"of":{"/Game/Items/Datatables/AthenaLootPackages_Client.AthenaLootPackages_Client":{"of":{"WorldList.AthenaHighConsumables.03":{"of":{"Count":{"to":1}}},"WorldList.AthenaConsumables.03":{"of":{"Count":{"to":1}}}}}}}}}
+}

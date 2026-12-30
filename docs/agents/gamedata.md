@@ -31,6 +31,9 @@ dotnet run -c Release --project tools/extractor -- "<build folder>" <aes key> <b
 node tools/overlay/overlay.mjs <cert output folder> <build output folder> <CL>
 ```
 
+- The overlay tool also writes `gamedata/index/<CL>.json` for every build: what a backend start needs of all of them
+  (`src/gamedata/buildindex.js`). Commit those it changed with the data. After changing a data file any other way, or
+  `templateIds` in `src/gamedata/templates.js`, run `node tools/overlay/buildindex.mjs`; `tests/buildindex.test.js` checks it.
 - The engine version and CL come from the build's `Engine/Build/Build.version`; a build without one takes them as
   the fourth argument in its User-Agent form (`4.19.0-3790078+++Fortnite+Release-Cert`).
 - **AES keys:** the extractor needs the build's pak key. **Never** print, paste into chat, log, write to a file or

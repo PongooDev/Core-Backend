@@ -19,6 +19,7 @@ appearing in output, stop and write it in `D:\CoreWork\HANDOFF.md` for the owner
    dotnet run -c Release --project tools/extractor -- "<build folder>" <aes key> <scratch>\<CL>
    node tools/overlay/overlay.mjs <scratch>\cert <scratch>\<CL> <CL>
    ```
+   Commit the `gamedata/index/` files it writes too (`docs/agents/gamedata.md`).
    A new UE version needs its mapping in `tools/extractor` first.
 4. `src/builds/detect.js`: add the CL to `buildVersions` (the name Core-Launcher's `KnownBuilds` uses) and to
    `buildReleases` (release day, UTC) when its season's events are dated; extend the season comment.

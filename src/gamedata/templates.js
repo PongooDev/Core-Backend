@@ -1,6 +1,6 @@
 import { currentBuild } from "../builds/context.js";
 import { certBuild } from "../builds/detect.js";
-import { kept } from "./kept.js";
+import { buildIndex, templateFiles } from "./buildindex.js";
 import { activeBuild, buildGameData, dataBuilds, overlay } from "./read.js";
 
 // Creative's island templates a build's paks have (profiles/creative.js; the extractor writes no CreativePlot items):
@@ -61,10 +61,10 @@ function keysOf(cert, patchOf, name, field) {
 const everyPlayersQuest = /^(quest_br_creative_playtimetracker_|athenaquest_cb_(wood|stone)_|athenaquest_aa|athenaquest_df_(bb|ls))[0-9]+$/;
 
 // The template ids a build's data has: items, quests, skill tree nodes, banners and Battle Royale's cosmetics, lower-cased;
-// and the old ids its client redirects; not the cosmetics its data never persists (11.11's built-in emotes, profiles/athena.js). cert(name) is Cert's file, read once for every build. Yields
-// after each file read, so prepareForeignTemplates can let requests in between.
-const templateFiles = ["items", "quests", "homebasenodes", "banners", "athena"];
-function* templateIds(build, cert) {
+// not the cosmetics its data never persists (11.11's built-in emotes, profiles/athena.js). cert(name) is Cert's file, read once for every
+// build. Yields after each file read, so prepareForeignTemplates can let requests in between. What the build's index is made of
+// (buildindex.js), so a change here needs them made again (tools/overlay/buildindex.mjs).
+export function* templateIds(build, cert) {
   // Each file read once: athena.json, megabytes from Chapter 2 on, is asked four times.
   const patches = new Map();
   const patchOf = (name) => {
@@ -88,11 +88,11 @@ function* templateIds(build, cert) {
     ...keys("athena", "variantTokens"),
     // 12.20's Spy Games faction items (profiles/playerperks.js, Core-Backend #518).
     ...keys("athena", "playerPerks"),
-    ...keys("athena", "quests").filter((id) => everyPlayersQuest.test(id)).map((id) => `Quest:${id}`),
-    ...creativePlotTemplates(build),
-    ...redirectsOf(build).map(({ from }) => from)
+    ...keys("athena", "quests").filter((id) => everyPlayersQuest.test(id)).map((id) => `Quest:${id}`)
   ].map((id) => id.toLowerCase()));
 }
+// Those its data doesn't list: its Creative islands and the old ids its client redirects.
+const otherTemplateIds = (build) => [...creativePlotTemplates(build), ...redirectsOf(build).map(({ from }) => from)].map((id) => id.toLowerCase());
 
 // Accounts are shared by every build, so a profile can hold an item granted on a build whose data has a template
 // another build's lacks. That build's client would load it without a definition (the Cert client only logs "Failed to
@@ -123,12 +123,13 @@ export function templateTable() {
   };
 }
 
-// Reading every data build's ids takes seconds (50 data builds by 8.30), and the first profile sent needs them. Made on
+// The first profile sent needs every data build's ids, and reading them from the data takes seconds (50 data builds by 8.30). Made on
 // first use, that held the backend's one thread for about 8 s on a tester's PC: the game gave up on its first
 // QueryProfile, so its first login after the launcher started the backend failed with "Unable to connect to Fortnite
-// servers" and the next one worked (Core-Backend #417). prepareForeignTemplates() reads them once the backend listens, a file per event loop turn;
-// whatever is left when a profile is sent first is read then. A later start takes them from the data folder (kept.js).
-let table = templateTable();
+// servers" and the next one worked (Core-Backend #417). prepareForeignTemplates() reads them once the backend listens, a build per event loop turn;
+// whatever is left when a profile is sent first is read then. They come from the builds' indexes (buildindex.js); a build whose index
+// doesn't match its data is read itself, a file per turn.
+const table = templateTable();
 let allRead = false;
 let certFiles = new Map();
 const certFile = (name) => {
@@ -136,26 +137,28 @@ const certFile = (name) => {
   return certFiles.get(name);
 };
 
-const keptForm = ({ ids, has }) => ({ ids: [...ids.keys()], has: [...has].map(([build, bits]) => [build, bits.toString("base64")]) });
-export function tableOfKept({ ids, has }) {
-  const kept = templateTable();
-  ids.forEach((id, number) => kept.ids.set(id, number));
-  for (const [build, bits] of has) kept.has.set(build, Buffer.from(bits, "base64"));
-  if (!kept.ids.size || dataBuilds.some((build) => !kept.has.get(build)?.length)) throw new Error("The kept template ids aren't whole");
-  return kept;
-}
+// The ids of the last build whose index was read, which the next one's changes.
+let indexed = new Set();
+let noIndex = false;
 
 function* readTemplateIds() {
   if (dataBuilds.length > 1) {
-    const { value, keep } = kept("templates", templateFiles, tableOfKept);
-    if (value) table = value;
-    for (const build of dataBuilds) if (!table.has.has(build)) table.add(build, yield* templateIds(build, certFile));
-    if (!value) keep(keptForm(table));
+    for (const build of dataBuilds) {
+      if (table.has.has(build)) continue;
+      const index = noIndex ? undefined : buildIndex(build, templateFiles);
+      noIndex = !index;
+      for (const id of index?.templates.removed ?? []) indexed.delete(id);
+      for (const id of index?.templates.added ?? []) indexed.add(id);
+      const ids = index && !index.stale ? indexed : yield* templateIds(build, certFile);
+      table.add(build, [...ids, ...otherTemplateIds(build)]);
+      yield;
+    }
   }
   allRead = true;
   certFiles = new Map();
+  indexed = undefined;
 }
-// One file more. A file that can't be read throws here, to whoever asked; a generator that threw is finished, so the next
+// One build more. A file that can't be read throws here, to whoever asked; a generator that threw is finished, so the next
 // call goes on with a new one, from the build that failed.
 let reading;
 function readOn() {
