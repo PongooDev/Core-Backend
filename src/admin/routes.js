@@ -55,8 +55,8 @@ import {
 } from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
-import { creativeVideosProblem, creativeVideosValue } from "../services/content/creativevideos.js";
-import { videoAddressProblem } from "../proxy.js";
+import { creativeVideosProblem, creativeVideosValue, epicVideoEntry, epicVideoId } from "../services/content/creativevideos.js";
+import { epicVideoThere, videoAddressProblem } from "../proxy.js";
 import { checkPartyRoyaleVideo, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
 import { inBuild, onTheServer } from "../builds/context.js";
 import { allowedBuildList, otherBuilds } from "../builds/allowed.js";
@@ -1662,6 +1662,13 @@ export function adminRoutes(context) {
   // What may play on Party Royale's screens: the build's programmes and the videos folder's files.
   router.get("/admin/api/party-royale", (req, res) => {
     res.json({ screens: partyRoyaleScreens.map(({ id, name }) => ({ id, name })), shows: settings?.get?.().partyRoyaleShows ?? null, videos: partyRoyaleVideos(dataDir) });
+  });
+
+  // One of Epic's videos for Creative's TV, from what the admin pasted (?text=, its id or a link to it): what the panel fills in, and whether Epic's CDN has it.
+  router.get("/admin/api/party-royale/epic-video", async (req, res) => {
+    const id = epicVideoId(req.query.text);
+    if (!id) return invalid(res, "This is neither a video ID nor a link to Epic's video site");
+    res.json({ ...epicVideoEntry(id), there: await epicVideoThere(id, context.config?.videoUpstream) });
   });
 
   // Why the game can't play a host's video, or null. An .m3u8's parts are files of their own.

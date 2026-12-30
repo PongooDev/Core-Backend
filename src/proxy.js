@@ -49,6 +49,17 @@ export async function videoAddressProblem(address, ask = askForPart) {
   return "This address only leads on to other addresses";
 }
 
+// Whether Epic's CDN has the video: true, false, or null when it can't be asked just now.
+export const epicVideoThere = (id, upstream = (hostname) => ({ request: https.request, host: hostname, port: 443 })) => new Promise((resolve) => {
+  const [hostname] = epicVideoHosts;
+  const { request, host, port } = upstream(hostname);
+  request({ host, port, path: `/${id}/master.blurl`, headers: { Host: hostname }, agent: false, signal: AbortSignal.timeout(10_000) }, (response) => {
+    const { statusCode: status } = response;
+    response.destroy();
+    resolve(status === 200 ? true : status === 404 || status === 403 ? false : null);
+  }).on("error", () => resolve(null)).end();
+});
+
 const askForPart = (url) => new Promise((resolve, reject) => {
   const request = (url.protocol === "https:" ? https : http).get(url, { agent: false, lookup: publicLookup, signal: AbortSignal.timeout(10_000),
     headers: { Range: "bytes=1-16", "User-Agent": "Mozilla/5.0", "Accept-Encoding": "identity" } }, (response) => {

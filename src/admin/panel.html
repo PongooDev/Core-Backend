@@ -13521,10 +13521,31 @@ Each starts active; quests the account already has are left as they are.`, {
             ...(chosen.startsWith("file:") && !videos.some((video) => `file:${video.name}` === chosen) ? [[chosen, `Your file: ${entry.video} (missing)`]] : [])
           ].map(([value, label]) => el("option", { value, text: label, selected: value === chosen })));
           link.hidden = chosen !== "address";
+          // One of Epic's own, pasted as its id or a link to it: the address and the TV's id (its first 16 characters) come by themselves.
+          const epicNote = el("p", { class: "note", role: "status", style: "flex-basis:100%; margin:0;" });
+          const isEpics = (text) => /^[A-Za-z0-9]{1,64}$/.test(text) || /^(https?:\/\/)?fortnite-vod\.akamaized\.net\//.test(text);
+          const fillEpics = async (text) => {
+            epicNote.textContent = "Asking Epic's video site...";
+            const found = await api(`/admin/api/party-royale/epic-video?text=${encodeURIComponent(text)}`).catch((error) => ({ error: error.message }));
+            if (found.error) { epicNote.textContent = found.error; return; }
+            select.value = "address";
+            link.hidden = false;
+            link.value = found.video;
+            if (found.tvId) id.value = found.tvId;
+            epicNote.textContent = (found.there ? "Epic's video site has this video." : found.there === false ? "Epic's video site doesn't have this video (any more)."
+              : "Epic's video site can't be reached just now, so the video wasn't checked.") + (found.tvId ? ` Players type or paste ${found.tvId}.` : " Its ID is taken by Party Royale or the car radio: keep another one.");
+          };
+          link.addEventListener("change", () => { const text = link.value.trim(); if (isEpics(text)) fillEpics(text); });
+          id.addEventListener("paste", (event) => {
+            const text = (event.clipboardData?.getData("text") ?? "").trim();
+            if (!isEpics(text) || text.length <= 16) return;
+            event.preventDefault();
+            fillEpics(text);
+          });
           typed[index] = () => ({ id: id.value.trim(), video: select.value === "address" ? link.value.trim() : select.value.slice(5) });
           return el("div", { class: "actions", style: "margin-top:12px; align-items:center; gap:8px; flex-wrap:wrap;" }, id, select, link,
             btn(isNew ? "Add" : "Save", () => saveRows((at) => isNew || at < entries.length, isNew ? "Video added" : "Video saved"), "primary"),
-            isNew ? null : btn("Remove", () => saveRows((at) => at !== index && at < entries.length, "Video removed"), "ghost"));
+            isNew ? null : btn("Remove", () => saveRows((at) => at !== index && at < entries.length, "Video removed"), "ghost"), epicNote);
         };
         creativeVideosBox.replaceChildren(...[...entries, { id: newId(), video: "" }].map(row));
       };
@@ -13535,7 +13556,7 @@ Each starts active; quests the account already has are left as they are.`, {
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("h2", { text: "Creative TV videos (12.41 - 15.20)" }),
             btn("Reload files", loadPartyRoyale, "ghost small")),
-          el("p", { class: "note", text: "Your own videos for Creative's TV device. Add a video with an ID, and players type that ID into the TV's Custom Video ID option (capital and small letters matter). Files come from the folder party-royale-videos of this backend's data folder: .mp4, H.264 video, AAC sound, saved for streaming. An address must end in .mp4 or .m3u8, be on the internet and have all of its parts on the same site; players' games load it, and an old game may refuse a site's https certificate. IDs that aren't in this list are asked for at Epic, as before. A TV that already plays, or tried to, changes when it is turned off and on again, or when you walk out of its view distance and back. Only add videos you have the right to show." }),
+          el("p", { class: "note", text: "Your own videos for Creative's TV device. Add a video with an ID, and players type that ID into the TV's Custom Video ID option (capital and small letters matter). For one of Epic's own videos, paste its ID or its link as the address. Files come from the folder party-royale-videos of this backend's data folder: .mp4, H.264 video, AAC sound, saved for streaming. An address must end in .mp4 or .m3u8, be on the internet and have all of its parts on the same site; players' games load it, and an old game may refuse a site's https certificate. IDs that aren't in this list are asked for at Epic, as before. A TV that already plays, or tried to, changes when it is turned off and on again, or when you walk out of its view distance and back. Only add videos you have the right to show." }),
           creativeVideosBox);
       const panelPartyRoyale = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },

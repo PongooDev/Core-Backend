@@ -9,7 +9,7 @@ import zlib from "node:zlib";
 import { isLocalTarget } from "../src/network.js";
 import { recentLogs } from "../src/log.js";
 import { lookupOf, publicLookup } from "../src/proxy.js";
-import { creativeVideoShow, creativeVideosProblem, creativeVideosValue } from "../src/services/content/creativevideos.js";
+import { creativeVideoShow, creativeVideosProblem, creativeVideosValue, epicVideoId, epicVideoIds, longVideoIds } from "../src/services/content/creativevideos.js";
 import { imageHostOf, imageHosts } from "../src/services/content/imagehosts.js";
 import { get, post, startBackend } from "./helpers.js";
 
@@ -59,6 +59,44 @@ test("only a build whose TV has the option is given a video, and only the exact 
   assert.equal(creativeVideoShow(id, ["14354056"], {}), null);
   assert.ok(imageHosts(settings).has("media.example.com:443"));
   assert.ok(!imageHosts({ creativeVideos: [] }).has("media.example.com:443"));
+});
+
+test("a longer id of Epic's is found by the 16 characters the TV keeps, the host's own list first", () => {
+  const [long] = epicVideoIds;
+  const cut = long.slice(0, 16);
+  assert.deepEqual(creativeVideoShow(cut, ["15070882"], {}), { programme: long });
+  assert.equal(creativeVideoShow(cut, ["11371844"], {}), null);
+  assert.equal(creativeVideoShow(cut, ["15070882"], { creativeVideos: [{ id: cut, video: address }] }).blurl.playlists[0].url, address);
+  assert.deepEqual([...longVideoIds(["ABCDEFGHIJKLMNOPQ", "ABCDEFGHIJKLMNOPR", "ZBCDEFGHIJKLMNOPQ", "short"])], [["ZBCDEFGHIJKLMNOP", "ZBCDEFGHIJKLMNOPQ"]], "a shared beginning names neither");
+  // An entry with a link to Epic's video is passed on as Epic's.
+  assert.deepEqual(creativeVideoShow("mine", ["15070882"], { creativeVideos: [{ id: "mine", video: `https://fortnite-vod.akamaized.net/${long}/master.m3u8` }] }), { programme: long });
+  for (const text of [long, ` ${long} `, `${cdn}/${long}/master.blurl`, `https://fortnite-vod.akamaized.net/${long}/master.m3u8?a=1`, `fortnite-vod.akamaized.net/${long}`]) assert.equal(epicVideoId(text), long, text);
+  for (const text of ["", undefined, "a b", "../x", address, `https://fortnite-vod.akamaized.net.example.com/${long}/a.m3u8`]) assert.equal(epicVideoId(text), null, String(text));
+});
+
+test("the admin panel fills in one of Epic's videos from its id or link, and says whether the CDN has it", async () => {
+  const [long] = epicVideoIds;
+  const upstream = http.createServer((req, res) => {
+    res.statusCode = req.url === `/${long}/master.blurl` ? 200 : 404;
+    res.end();
+  });
+  upstream.listen(0, "127.0.0.1");
+  await once(upstream, "listening");
+  const { port } = upstream.address();
+  const backend = await startBackend({ videoUpstream: () => ({ request: http.request, host: "127.0.0.1", port }) });
+  const ask = (text) => get(backend.port, `/admin/api/party-royale/epic-video?text=${encodeURIComponent(text)}`);
+  try {
+    assert.deepEqual((await ask(`${cdn}/${long}/master.blurl`)).body, { id: long, video: `https://fortnite-vod.akamaized.net/${long}/master.m3u8`, tvId: long.slice(0, 16), there: true });
+    assert.equal((await ask("AnotherVideo")).body.there, false);
+    assert.equal((await ask("fTpbbVJbTHfGrFnH")).body.tvId, null, "a screen's of Party Royale");
+    assert.equal((await ask("https://example.com/a.mp4")).status, 400);
+    upstream.close();
+    upstream.closeAllConnections();
+    assert.equal((await ask(long)).body.there, null, "the CDN can't be asked");
+  } finally {
+    backend.close();
+    upstream.close();
+  }
 });
 
 test("no address leads to this PC or its network, by its IP or by what its name stands for", async () => {
