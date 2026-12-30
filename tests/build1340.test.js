@@ -36,7 +36,7 @@ test("13.40 has 13.30's playlists and Tank Battle's Squads, and Arsenal in the S
 });
 
 // A mode of 13.40's own that only a host turns on: off without a switch and with Original dates on, listed and sized by its asset with it.
-const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize, lastBuild = 15070882) => {
+const hostMode = (id, playlistName, playlistId, maxTeamCount, maxTeamSize, lastBuild = 15083856) => {
   const ltm = ltms.find((entry) => entry.id === id);
   assert.deepEqual([ltm?.playlistName, ltm?.playlistId, ltm?.builds], [playlistName, playlistId, [14113327, lastBuild]], id);
   const on = { matchmakingModes: { [id]: true } };

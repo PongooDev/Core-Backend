@@ -398,3 +398,5 @@ buildPlaylists[15014719] = { ...buildPlaylists[14835335], Playlist_Goose_Duos: [
 buildPlaylists[14937640] = buildPlaylists[15014719];
 // 15.20 (CL-15070882): 15.10's, with the same ids and sizes (its assets read; the nine whose file has another name than the playlist are still there).
 buildPlaylists[15070882] = buildPlaylists[15014719];
+// 15.21 (CL-15083856): 15.20's, no playlist asset of the two paks differs but in its game data curves.
+buildPlaylists[15083856] = buildPlaylists[15070882];

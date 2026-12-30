@@ -7,10 +7,11 @@ import { currentEventsConfig, seasonalEventsOn } from "./events.js";
 // EventFlag.LTQ_S15_Legendary_Week_<nn>, CalendarEventName CalendarEvent_Season15_Legendary_Week_<nn>), each five stages of one count. 15.00
 // (CL-14835335) finishes Weeks 1 to 3 (bounties, damage with Legendary weapons, eliminations from a vehicle); the rest are stand-ins. Epic's news
 // page of 12 December 2020 has Week 2's, so Week 1 began on Thursday 3 December. 15.10 (CL-14937640 and CL-15014719) finishes Weeks 4 to 6 too, and 15.20 (CL-15070882) Week 7
-// (damage to players in vehicles). The schedule is given at
+// (damage to players in vehicles). 15.21 (CL-15083856) finishes Weeks 8 and 9 (fish eaten, opponents shaken down). The schedule is given at
 // the quest login while its flag is served (profiles/athena.js settleEventSchedules).
 const legendaryQuests1510 = datedEvent("legendaryQuests1510");
-const legendaryQuestEvents = { 14835335: datedEvent("legendaryQuests1500"), 14937640: legendaryQuests1510, 15014719: legendaryQuests1510, 15070882: datedEvent("legendaryQuests1520") };
+const legendaryQuestEvents = { 14835335: datedEvent("legendaryQuests1500"), 14937640: legendaryQuests1510, 15014719: legendaryQuests1510, 15070882: datedEvent("legendaryQuests1520"),
+  15083856: datedEvent("legendaryQuests1521") };
 
 export function legendaryQuestStates(now = new Date(), changelist = currentBuild(), config = currentEventsConfig()) {
   const legendaryQuestsEvent = legendaryQuestEvents[Number(changelist)];

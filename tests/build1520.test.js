@@ -48,7 +48,7 @@ test("15.20 is known, with the season's builds and cards", () => {
   assert.equal(battleBusGroupOf(v1520).id, "build1500");
   for (const id of ["teamRumbleSeason15", "tournamentS15Solo", "arenaSolo", "creative", "battleLab", "partyRoyale"]) assert.equal(hasLtm(id, v1520), true, id);
   for (const id of ["snowdownShuffleDuos", "shuffleTiltedTaxisDuos"]) assert.deepEqual([hasLtm(id, v1520), hasLtm(id, v1510)], [false, true], id);
-  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1520), card);
+  for (const card of ["season15", "mandalorian", "frostnite2020", "season11Lobby", "partyRoyaleStage1250"]) assert.ok(eventCard(card).ranges.some(([first, last]) => first <= Number(v1520) && Number(v1520) <= last), card);
   assert.equal(eventCard("operationSnowdown1510").ranges.at(-1)[1], Number(v1510));
   configureEvents({ mode: "auto", seasonStarts: { 15: "2020-12-02" } });
   try {

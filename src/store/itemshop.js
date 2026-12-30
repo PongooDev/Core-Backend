@@ -371,7 +371,8 @@ export function configureSeasonStarts(recorder, buildRecorder) {
 // since the backend first served it (settings events.buildStarts, by {id}), so a host past that day keeps his place. It is a season start of the
 // build's own, moved back whole days, so its shop, weeks, countdown and events agree. Later laps are the season's whole ones, as every build's.
 const buildReplays = [{ id: "15.10", season: 15, builds: [14937640, 15014719], day: "2020-12-15" },
-  { id: "15.20", season: 15, builds: [15070882], day: "2021-01-13" }];
+  { id: "15.20", season: 15, builds: [15070882], day: "2021-01-13" },
+  { id: "15.21", season: 15, builds: [15083856], day: "2021-01-20" }];
 export const hasBuildReplay = (season) => buildReplays.some((entry) => entry.season === Number(season));
 export const buildReplayIds = Object.fromEntries(buildReplays.map(({ id, season }) => [id, season]));
 // The admin panel's previews: a season not started yet shows as starting today, without starting it.

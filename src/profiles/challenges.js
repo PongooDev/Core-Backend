@@ -197,7 +197,11 @@ export const brokenChallenges = [
     reason: "15.20 has seven of the season's fifteen weeks: 64 Epic quests at most, and past them only a match's own, again and again." })),
   ...[["quest_s15_milestone_complete_lquest_q04", 40], ["quest_s15_milestone_complete_lquest_q05", 60]
   ].map(([quest, goal]) => ({ quest, title: `Complete Legendary Quests (${goal})`, builds: ["15070882"],
-    reason: "15.20 has seven weeks of Legendary Quests, 35 quests, and no other Legendary one." }))
+    reason: "15.20 has seven weeks of Legendary Quests, 35 quests, and no other Legendary one." })),
+  // 15.21 (CL-15083856) finishes nine and the Predator's nine quests: 81 Epic quests (63 weekly, the Mandalorian's 9, the Predator's 9), enough for every
+  // goal, and 45 Legendary ones.
+  { quest: "quest_s15_milestone_complete_lquest_q05", title: "Complete Legendary Quests (60)", builds: ["15083856"],
+    reason: "15.21 has nine weeks of Legendary Quests, 45 quests, and no other Legendary one." }
 ];
 export const completeBrokenChallenges = (settingsValue = settingsProvider()) => settingsValue?.completeBrokenChallenges === true;
 // The list entry for a challenge on a build, when it is one of the broken ones there.
@@ -364,6 +368,7 @@ function weeklyEntriesOf(schedule) {
 // 15.00 (CL-14835335): Weeks 1 and 2, the rest are stand-ins. 15.10 (CL-14937640 and CL-15014719) finishes Weeks 3 to 6.
 // 15.20 (CL-15070882) finishes Week 7 and the Predator's first three quests, of its days; Weeks 8 to 15 are stand-ins (a few of Week 9's quests are real), and so
 // are the Predator's other six.
+// 15.21 (CL-15083856) finishes Weeks 8 and 9, with their XP coins and Legendary Quests, and the Predator's other six; Weeks 10 to 15 are stand-ins.
 // Chapter 2 Season 1 (Week 1 has two entries, 01a and 01b, so Week 2 is the third): 11.00's and 11.01's Weeks 3 to 8 are one quest each, which
 // wants a Token:wip_quest_token that nothing gives. 11.10 and 11.11 (29 October 2019) finish Weeks 3 to 5; their Weeks 7 and 8 want the token
 // still. Their Week 6 can't be finished either: eight of its eleven quests have no stat to count (the shotgun's, the pistol's and the hidden
@@ -371,7 +376,7 @@ function weeklyEntriesOf(schedule) {
 // them by mistake. 11.20 (20 November) has the week for real, two days before its day.
 // Season 10: 10.30's and 10.31's Week 9 (MissionBundle_S10_09) lists fourteen quests the paks don't have; 10.40 has them, three days before its day.
 const lastFinishedWeek = { 8569414: 8, 8723043: 8, 9562734: 3, 9603448: 3, 9728272: 3, 9901083: 6, 10082788: 6,
-  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 7 };
+  13649278: 2, 13777676: 5, 13884634: 7, 14211474: 2, 14312695: 5, 14354056: 7, 14456520: 8, 14550713: 10, 14643651: 12, 14786821: 14, 14835335: 2, 14937640: 6, 15014719: 6, 15070882: 7, 15083856: 9 };
 const standInBundles = { 14312695: ["questbundle_s14_wasabi_05"] };
 // Season 12's stand-ins do show in the data: every quest of the week counts the stat "blank" (Athena.Quests.Blank). 12.00 (CL-11556442) has
 // them from Week 3 on, 12.10 (CL-11883027) from Week 5, 12.21 (CL-12353830) from Week 7, 12.30 (CL-12624643) Weeks 9 and 10; each time the
