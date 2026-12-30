@@ -1047,9 +1047,10 @@ function rewardAmount(value) {
 }
 
 // The Battle Royale modes that pay V-Bucks, by their playlist: the stats' main playlists (stats/store.js) and 1.10's
-// 50v50 (events/fiftyfifty.js), whose two teams place 1st and 2nd; no other playlist pays. A placement tier is "top"
+// 50v50 (events/fiftyfifty.js), whose two teams place 1st and 2nd; and every limited-time mode together (ltms, null: any
+// playlist of events/ltms.js, services/fortnite/battleroyale.js rewardModeOf). A placement tier is "top"
 // places 1 to maxPlacementTop, at most maxPlacementTiers of them a mode.
-export const rewardModes = { solo: 2, duos: 10, squads: 9, fiftyFifty: 11 };
+export const rewardModes = { solo: 2, duos: 10, squads: 9, fiftyFifty: 11, ltms: null };
 export const maxPlacementTop = 100;
 export const maxPlacementTiers = 10;
 const noRewards = () => Object.fromEntries(Object.keys(rewardModes).map((mode) => [mode, { perKill: 0, perWin: 0, placements: [] }]));
@@ -1083,7 +1084,8 @@ function battleRoyaleRewards(rewards, current = noRewards()) {
   return result;
 }
 
-// #100's amounts, one kill and win amount for every playlist (vbucksPerKill, vbucksPerWin), as the same for each mode:
+// #100's amounts, one kill and win amount for every playlist (vbucksPerKill, vbucksPerWin), as the same for each mode but
+// the LTMs (they paid nothing under #124):
 // what a settings.json from before #124 that had them on, or a config.json that still names them, means.
 function legacyRewards(source, current) {
   const amounts = {};
@@ -1092,7 +1094,7 @@ function legacyRewards(source, current) {
     if (amount !== undefined) amounts[name] = amount;
   }
   return Object.keys(amounts).length
-    ? battleRoyaleRewards(Object.fromEntries(Object.keys(rewardModes).map((mode) => [mode, amounts])), current)
+    ? battleRoyaleRewards(Object.fromEntries(Object.keys(rewardModes).filter((mode) => mode !== "ltms").map((mode) => [mode, amounts])), current)
     : current;
 }
 

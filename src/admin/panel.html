@@ -6641,7 +6641,9 @@ Each starts active; quests the account already has are left as they are.`, {
         { rewardKey: "solo", modeKey: "solo", name: "Solo" },
         { rewardKey: "duos", modeKey: "duo", name: "Duos" },
         { rewardKey: "squads", modeKey: "squad", name: "Squads" },
-        { rewardKey: "fiftyFifty", modeKey: "fiftyFifty", name: "50v50" }
+        { rewardKey: "fiftyFifty", modeKey: "fiftyFifty", name: "50v50" },
+        // Every limited-time mode, with one set of amounts; no switch of its own.
+        { rewardKey: "ltms", modeKey: null, name: "LTMs" }
       ];
       form.rewards.modes = form.rewards.modes || {};
 
@@ -6792,7 +6794,7 @@ Each starts active; quests the account already has are left as they are.`, {
           return;
         }
 
-        const activeRewardModes = rewardModesList.filter((m) => form.modes[m.modeKey] !== false);
+        const activeRewardModes = rewardModesList.filter((m) => m.modeKey === null || form.modes[m.modeKey] !== false);
         if (!activeRewardModes.length) {
           rewardsGridBox.replaceChildren(
             el("div", {
@@ -7580,7 +7582,7 @@ Each starts active; quests the account already has are left as they are.`, {
               el("h2", { text: "Battle Royale V-Bucks Rewards" }),
               rewardsChip),
             rewardsMasterToggle),
-          el("p", { class: "note", text: "Pays V-Bucks in solo, duos, squads and 50v50 when the match's gameserver reports a player's result: an amount for every kill, one for a win, and one for the placement. Only enabled modes are displayed." }),
+          el("p", { class: "note", text: "Pays V-Bucks in solo, duos, squads, 50v50 and LTMs when the match's gameserver reports a player's result: an amount for every kill, one for a win, and one for the placement. The LTMs column counts for every limited-time mode, but not for the Arena, tournaments, Creative or Playground. Only enabled modes are displayed." }),
           rewardsGridBox);
 
       // Section 5: Live Game Sessions & Servers

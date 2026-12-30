@@ -10,7 +10,7 @@ import { buildVersions } from "../../builds/detect.js";
 import { sendError } from "../../errors.js";
 import { DamagedJsonError } from "../../json-file.js";
 import { log } from "../../log.js";
-import { resultRulesOf, sharedIdLtmOf, takesDefaultsPlace } from "../../events/ltms.js";
+import { ltmOfPlaylist, resultRulesOf, sharedIdLtmOf, takesDefaultsPlace } from "../../events/ltms.js";
 import { customKeyOf, matchBuildOf, matchIdIn, reportSession, rewardlessMatch, sessionMembers, sourceOf } from "../../matchmaking/sessions.js";
 import { resultTeamsOf } from "../../matchmaking/service.js";
 import { athenaSeason, seasonLevels } from "../../gamedata/athena.js";
@@ -65,10 +65,10 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   component's OnMatchResultsReported (HasBRMatchReportCompletedProfileVer), without which the end-of-match screen's
 //   Ready Up button stays hidden (UAthenaMatchXPScreenWidget::IsMatchMakingButtonEnabled).
 //   With battleRoyaleVbucks on (Core-Backend #100, #124, the admin panel's Settings), each result in solo, duos,
-//   squads or 1.10's 50v50 also pays V-Bucks, from that mode's battleRoyaleRewards: perKill a kill, perWin for a place 1
+//   squads, 1.10's 50v50 or a limited-time mode (its own amounts, 0 until the host sets them) also pays V-Bucks, from that mode's battleRoyaleRewards: perKill a kill, perWin for a place 1
 //   (a team's every player, as CoreV2 places them all), and the best of its placement tiers the place is within (top
-//   25 = 100 and top 10 = 250 pay 250 for a 5th place, not 350), all three added up. Only those modes pay: a limited-time
-//   playlist, Playground, a tournament or a custom match earns nothing from them (#124), whatever its teams. A 50v50 result counts
+//   25 = 100 and top 10 = 250 pay 250 for a 5th place, not 350), all three added up. Only those modes pay: Playground,
+//   Creative, Battle Lab, the Arena, a tournament or a custom match earns nothing from them (#124), whatever its teams. A 50v50 result counts
 //   toward its event challenge (profiles/athena.js), not the victory umbrellas.
 //   They go to profile0, the balance the game shows, as Currency:mtxgiveaway, the way the admin panel's and the llamas'
 //   V-Bucks do. A result pays once per match: the report's matchId (CoreV2's, one id for the whole match) is kept in the player's profile0 with the V-Bucks it paid
@@ -117,17 +117,24 @@ export function questKillsOf(settings, kills, botKills) {
 }
 
 // The reward mode a playlist pays as: only the card's own modes, by their playlists (settings/store.js rewardModes: the main
-// modes Playlist_DefaultSolo, Playlist_DefaultDuo and Playlist_DefaultSquad, ids 2, 10 and 9 on every build, and 1.10's
-// 50v50's own column), null for any other: a limited-time mode, Playground, a tournament (Core-Backend #124).
-export function rewardModeOf(playlistId) {
+// modes Playlist_DefaultSolo, Playlist_DefaultDuo and Playlist_DefaultSquad, ids 2, 10 and 9 on every build, 1.10's
+// 50v50's own column, and one for every limited-time mode, owner 2026-12-30), null for any other: a tournament and the Arena
+// (their own prizes), and what is no match for a win (35 is Playground, Creative and the creators' islands; Battle Lab,
+// Party Royale, the tutorial).
+const sandboxPlaylist = 35;
+export function rewardModeOf(playlistId, build = currentBuild()) {
   const id = Number(playlistId);
-  return Object.keys(rewardModes).find((name) => rewardModes[name] === id) ?? null;
+  const own = Object.keys(rewardModes).find((name) => rewardModes[name] !== null && rewardModes[name] === id);
+  if (own) return own;
+  if (!Number.isInteger(id) || id <= 0 || id === sandboxPlaylist || isShowdownPlaylist(id)) return null;
+  const ltm = ltmOfPlaylist(id, build);
+  return ltm && !ltm.arena && !ltm.creativeIsland && !ltm.unrecorded && !ltm.rewardless ? "ltms" : null;
 }
 
 // What a result earns in its playlist's mode (settings.battleRoyaleRewards): its kills, its win and its best placement
 // tier; nothing in a playlist that pays as none of the modes.
-export function matchVbucks(rewards, playlistId, { place, kills }) {
-  const mode = rewardModeOf(playlistId);
+export function matchVbucks(rewards, playlistId, { place, kills }, build = currentBuild()) {
+  const mode = rewardModeOf(playlistId, build);
   const amounts = mode && rewards?.[mode];
   if (!amounts) return 0;
   const placement = Math.max(0, ...(amounts.placements ?? []).filter(({ top }) => place <= top).map(({ vbucks }) => vbucks));
@@ -136,9 +143,9 @@ export function matchVbucks(rewards, playlistId, { place, kills }) {
 
 // The V-Bucks a result pays (settings, battleRoyaleVbucks), granted into the session's profile0: 0 when off, when it
 // earns nothing, without a match id, or when this match already paid the player.
-function payMatchVbucks(session, settings, matchId, playlistId, result, now = new Date()) {
+function payMatchVbucks(session, settings, matchId, playlistId, result, build, now = new Date()) {
   if (settings.battleRoyaleVbucks !== true) return 0;
-  const amount = matchVbucks(settings.battleRoyaleRewards, playlistId, result);
+  const amount = matchVbucks(settings.battleRoyaleRewards, playlistId, result, build);
   if (amount <= 0) return 0;
   if (!matchId) {
     log("Battle Royale", `No V-Bucks for ${session.accountId}: the result has no matchId, so a replay of it couldn't be told apart`);
@@ -509,7 +516,7 @@ export function battleRoyaleRoutes(context) {
         if (told) answered.push(told);
         return;
       }
-      const vbucks = payMatchVbucks(session, rewards, matchId, playlistId, { place, kills });
+      const vbucks = payMatchVbucks(session, rewards, matchId, playlistId, { place, kills }, build ?? undefined);
       if (vbucks) log("Battle Royale", `${result.accountId} earned ${vbucks} V-Bucks in match ${matchId}`);
       let answer = null;
       const progress = () => {

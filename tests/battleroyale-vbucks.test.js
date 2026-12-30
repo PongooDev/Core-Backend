@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createFrameParser, encodeFrame } from "../src/stomp/service.js";
 import { matchVbucks, questKillsOf, rewardModeOf } from "../src/services/fortnite/battleroyale.js";
+import { arenaLtms } from "../src/tournaments/arena.js";
 import { dedicatedServerToken, get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Core-Backend #100, #124: V-Bucks for Battle Royale kills, wins and placements in solo, duos, squads and 1.10's 50v50 (#135), off unless the
@@ -21,13 +22,14 @@ const vbucks = (profile) => Object.values(profile.items)
 const balance = async (backend, player) => vbucks((await queryProfile(backend, player)).profileChanges[0].profile);
 
 const none = { perKill: 0, perWin: 0, placements: [] };
-const noRewards = { solo: none, duos: none, squads: none, fiftyFifty: none };
+const noRewards = { solo: none, duos: none, squads: none, fiftyFifty: none, ltms: none };
 // The issue's example amounts.
 const example = {
   solo: { perKill: 10, perWin: 100, placements: [{ top: 10, vbucks: 100 }, { top: 25, vbucks: 250 }] },
   duos: { perKill: 20, perWin: 200, placements: [{ top: 5, vbucks: 50 }, { top: 12, vbucks: 120 }] },
   squads: { perKill: 40, perWin: 400, placements: [{ top: 3, vbucks: 30 }, { top: 6, vbucks: 60 }] },
-  fiftyFifty: { perKill: 5, perWin: 500, placements: [] }
+  fiftyFifty: { perKill: 5, perWin: 500, placements: [] },
+  ltms: none
 };
 
 // What CoreV2 sends when a team is out or has won, with its match's id.
@@ -223,21 +225,28 @@ test("a placement pays its best tier, not their sum, and kills, a win and the pl
 });
 
 // Core-Backend #124: the card pays the main modes' playlists (and 50v50's own column) only; CoreV2 #294's LTM pay-by-teams is gone.
-test("only the main playlists pay: an LTM, Playground and a tournament earn nothing, whatever their teams", () => {
+// Since 2026-12-30 (owner) every LTM pays the ltms column's own amounts, 0 until the host sets them.
+test("an LTM pays by the LTMs' own amounts whatever its teams; Playground, the Arena and a tournament earn nothing", () => {
   assert.equal(rewardModeOf(2), "solo");
   assert.equal(rewardModeOf(10), "duos");
   assert.equal(rewardModeOf("9"), "squads");
   assert.equal(rewardModeOf(11), "fiftyFifty");
+  const withLtms = { ...example, ltms: { perKill: 7, perWin: 70, placements: [{ top: 10, vbucks: 3 }] } };
   for (const [id, what] of [[33, "4.1's Infinity Gauntlet, 100 teams of 1"], [27, "Solid Gold, 100 teams of 4"], [40, "Sniper Shootout duos"],
-    [22, "Teams of 20"], [50, "50v50 v2"], [35, "Playground"], [16, "Take To The Skies"], [12, "Sneaky Silencers"], [47, "Fortnitemares Solo"],
+    [22, "Teams of 20"], [50, "50v50 v2"], [16, "Take To The Skies"], [12, "Sneaky Silencers"], [47, "Fortnitemares Solo"]]) {
+    assert.equal(rewardModeOf(id), "ltms", what);
+    assert.equal(matchVbucks(example, id, { place: 1, kills: 2 }), 0, `${what}, no amounts set`);
+    assert.equal(matchVbucks(withLtms, id, { place: 1, kills: 2 }), 2 * 7 + 70 + 3, what);
+  }
+  for (const [id, what] of [[35, "Playground"], [6635, "Battle Lab"], [288, "Party Royale"], [1061, "the tutorial"], [arenaLtms[0].playlistId, "the Arena"],
     [58073, "a tournament's Squads"], [99, "unknown"], [0, "none"], [NaN, "not a number"]]) {
     assert.equal(rewardModeOf(id), null, what);
-    assert.equal(matchVbucks(example, id, { place: 1, kills: 2 }), 0, what);
+    assert.equal(matchVbucks(withLtms, id, { place: 1, kills: 2 }), 0, what);
   }
   assert.equal(matchVbucks(example, 2, { place: 1, kills: 2 }), 2 * 10 + 100 + 250, "solo still pays");
 });
 
-test("an LTM's report pays nothing, a main playlist's report on the same build pays", async () => {
+test("an LTM's report pays nothing until the host sets the LTMs' amounts, then once a match", async () => {
   const backend = await startBackend();
   try {
     const player = await userLogin(backend.port, "RewardsLtm");
@@ -250,6 +259,10 @@ test("an LTM's report pays nothing, a main playlist's report on the same build p
     assert.equal(await balance(backend, player), before);
     await results(backend, dedicated, { ...body, playlistId: 9, matchId: "main124" });
     assert.equal(await balance(backend, player), before + 3 * 40 + 60);
+    const saved = (await settings(backend, { battleRoyaleRewards: { ltms: { perKill: 15, perWin: 150 } } })).body.battleRoyaleRewards;
+    assert.deepEqual([saved.ltms, saved.squads], [{ perKill: 15, perWin: 150, placements: [] }, example.squads]);
+    for (let sent = 0; sent < 2; ++sent) await results(backend, dedicated, { ...body, matchId: "ltm-paid", results: [{ ...body.results[0], place: 1 }] });
+    assert.equal(await balance(backend, player), before + 3 * 40 + 60 + 3 * 15 + 150);
   } finally {
     backend.close();
   }
@@ -281,7 +294,7 @@ test("a settings.json from before per-mode rewards keeps #100's amounts where th
     try {
       const current = (await settings(backend)).body;
       assert.equal(current.battleRoyaleVbucks, on);
-      assert.deepEqual(current.battleRoyaleRewards, { solo: expected, duos: expected, squads: expected, fiftyFifty: expected });
+      assert.deepEqual(current.battleRoyaleRewards, { solo: expected, duos: expected, squads: expected, fiftyFifty: expected, ltms: none });
       assert.equal("vbucksPerKill" in current, false);
     } finally {
       backend.close();
