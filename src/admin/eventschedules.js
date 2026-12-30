@@ -728,6 +728,10 @@ export const eventCards = [
     key: "week1", startLabel: "Week 1's quests start",
     about: "Season 5's Legendary Quests, a set of five a week that lasts that week only, nine of them from 3 December 2020 to 3 February 2021: the eighth, from 21 January, is fish eaten, the ninth, from 28 January, opponents shaken down (55,000 XP for the first stage). A player gets the week's quests at their next login.",
     flags: [1, 2, 3, 4, 5, 6, 7, 8, 9].map((week) => `EventFlag.LTQ_S15_Legendary_Week_0${week}`) },
+  { id: "legendaryQuests1530", kind: "dated", dated: "legendaryQuests1530", seasons: [15], name: "Legendary Quests", builds: "15.30", ranges: [[15341163, 15341163]],
+    key: "week1", startLabel: "Week 1's quests start",
+    about: "Season 5's Legendary Quests, a set of five a week that lasts that week only, eleven of them from 3 December 2020 to 17 February 2021: the tenth, from 4 February, is sofas, beds and chairs destroyed, the eleventh, from 11 February, damage with the Valentine's crossbow (55,000 XP for the first stage). A player gets the week's quests at their next login.",
+    flags: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((week) => `EventFlag.LTQ_S15_Legendary_Week_${String(week).padStart(2, "0")}`) },
   // 15.10's events (events/snowdown.js).
   { id: "operationSnowdown1510", kind: "dated", dated: "operationSnowdown1510", seasons: [15], name: "Operation: Snowdown (Battle Royale)", builds: "15.10", ranges: [[14937640, 15014719]],
     key: "snowdown", startLabel: "Operation: Snowdown starts",
