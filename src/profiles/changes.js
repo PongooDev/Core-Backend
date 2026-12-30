@@ -1,5 +1,5 @@
 import { isForeignTemplate } from "../gamedata/templates.js";
-import { alertCategoryNames } from "../gamedata/world.js";
+import { alertCategoryNames, hasMovedPackages, toBuildPaths } from "../gamedata/world.js";
 
 // The template of the item each item change is about, kept off the change itself (which goes to the client as is).
 const changeTemplates = new WeakMap();
@@ -75,6 +75,13 @@ function readableStats(stats) {
   return readable === record ? stats : { ...stats, attributes: { ...stats.attributes, [alertRecord]: readable } };
 }
 
+// A survivor as the requesting build finds its portrait: the profile keeps the name every build before 15.30 has, and 15.30's is in its
+// Save the World plugin (gamedata/world.js toBuildPaths).
+function withBuildPortrait(item) {
+  const portrait = item?.attributes?.portrait;
+  return typeof portrait === "string" && portrait ? { ...item, attributes: { ...item.attributes, portrait: toBuildPaths(portrait) } } : item;
+}
+
 // What a client of the requesting build is sent: everything but the items whose template only other builds have
 // (src/gamedata/templates.js) and the alert claims it can't read; the saved profile keeps them.
 export function fullProfile({ version, wipeNumber, stats, items }, isHidden = isForeignTemplate) {
@@ -83,6 +90,7 @@ export function fullProfile({ version, wipeNumber, stats, items }, isHidden = is
     items = { ...items };
     for (const itemId of hidden) delete items[itemId];
   }
+  if (hasMovedPackages()) items = Object.fromEntries(Object.entries(items).map(([itemId, item]) => [itemId, withBuildPortrait(item)]));
   return { version, wipeNumber, stats: readableStats(stats), items };
 }
 
@@ -92,6 +100,7 @@ export const changeTemplate = (change) => changeTemplates.get(change);
 export function visibleChanges(changes, isHidden = isForeignTemplate) {
   return changes.filter((change) => !(changeTemplates.has(change) && isHidden(changeTemplates.get(change))))
     .map((change) => {
+      if (change.changeType === "itemAdded" && hasMovedPackages()) return { ...change, item: withBuildPortrait(change.item) };
       if (change.changeType !== "statModified" || change.name !== alertRecord) return change;
       const value = readableAlertRecord(change.value);
       return value === change.value ? change : { ...change, value };

@@ -72,6 +72,7 @@ const data = perBuild((read) => {
 // "/SaveTheWorld/World/...". The world's data and Core's own zones keep the old names on every build, and what the client and the gameserver are sent
 // has the build's (world.json movedPackages: the packages the build has in the plugin alone).
 const movedPackages = perBuild((read) => new Set((read("world", {}).movedPackages ?? []).map((path) => path.toLowerCase())));
+export const hasMovedPackages = () => movedPackages().size > 0;
 export function toBuildPaths(value) {
   const moved = movedPackages();
   if (!moved.size) return value;

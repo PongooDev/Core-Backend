@@ -22547,366 +22547,6 @@
       "Homebase.Class.IsCommando.Headshot"
     ]
   },
-  "Worker:managerdoctor_sr_kingsly_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-kingsly.IconDef-ManagerPortrait-SR-Doctor-kingsly"
-  },
-  "Worker:managerdoctor_sr_kingsly_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-kingsly.IconDef-ManagerPortrait-SR-Doctor-kingsly"
-  },
-  "Worker:managerdoctor_sr_kingsly_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-kingsly.IconDef-ManagerPortrait-SR-Doctor-kingsly"
-  },
-  "Worker:managerdoctor_sr_kingsly_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-kingsly.IconDef-ManagerPortrait-SR-Doctor-kingsly"
-  },
-  "Worker:managerdoctor_sr_kingsly_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-kingsly.IconDef-ManagerPortrait-SR-Doctor-kingsly"
-  },
-  "Worker:managerdoctor_sr_noctor_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-Noctor.IconDef-ManagerPortrait-SR-Doctor-Noctor"
-  },
-  "Worker:managerdoctor_sr_noctor_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-Noctor.IconDef-ManagerPortrait-SR-Doctor-Noctor"
-  },
-  "Worker:managerdoctor_sr_noctor_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-Noctor.IconDef-ManagerPortrait-SR-Doctor-Noctor"
-  },
-  "Worker:managerdoctor_sr_noctor_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-Noctor.IconDef-ManagerPortrait-SR-Doctor-Noctor"
-  },
-  "Worker:managerdoctor_sr_noctor_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-Noctor.IconDef-ManagerPortrait-SR-Doctor-Noctor"
-  },
-  "Worker:managerdoctor_sr_treky_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-treky.IconDef-ManagerPortrait-SR-Doctor-treky"
-  },
-  "Worker:managerdoctor_sr_treky_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-treky.IconDef-ManagerPortrait-SR-Doctor-treky"
-  },
-  "Worker:managerdoctor_sr_treky_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-treky.IconDef-ManagerPortrait-SR-Doctor-treky"
-  },
-  "Worker:managerdoctor_sr_treky_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-treky.IconDef-ManagerPortrait-SR-Doctor-treky"
-  },
-  "Worker:managerdoctor_sr_treky_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Doctor-treky.IconDef-ManagerPortrait-SR-Doctor-treky"
-  },
-  "Worker:managerengineer_sr_countess_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-countess.IconDef-ManagerPortrait-SR-Engineer-countess"
-  },
-  "Worker:managerengineer_sr_countess_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-countess.IconDef-ManagerPortrait-SR-Engineer-countess"
-  },
-  "Worker:managerengineer_sr_countess_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-countess.IconDef-ManagerPortrait-SR-Engineer-countess"
-  },
-  "Worker:managerengineer_sr_countess_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-countess.IconDef-ManagerPortrait-SR-Engineer-countess"
-  },
-  "Worker:managerengineer_sr_countess_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-countess.IconDef-ManagerPortrait-SR-Engineer-countess"
-  },
-  "Worker:managerengineer_sr_maths_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-maths.IconDef-ManagerPortrait-SR-Engineer-maths"
-  },
-  "Worker:managerengineer_sr_maths_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-maths.IconDef-ManagerPortrait-SR-Engineer-maths"
-  },
-  "Worker:managerengineer_sr_maths_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-maths.IconDef-ManagerPortrait-SR-Engineer-maths"
-  },
-  "Worker:managerengineer_sr_maths_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-maths.IconDef-ManagerPortrait-SR-Engineer-maths"
-  },
-  "Worker:managerengineer_sr_maths_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-maths.IconDef-ManagerPortrait-SR-Engineer-maths"
-  },
-  "Worker:managerengineer_sr_sobs_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-sobs.IconDef-ManagerPortrait-SR-Engineer-sobs"
-  },
-  "Worker:managerengineer_sr_sobs_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-sobs.IconDef-ManagerPortrait-SR-Engineer-sobs"
-  },
-  "Worker:managerengineer_sr_sobs_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-sobs.IconDef-ManagerPortrait-SR-Engineer-sobs"
-  },
-  "Worker:managerengineer_sr_sobs_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-sobs.IconDef-ManagerPortrait-SR-Engineer-sobs"
-  },
-  "Worker:managerengineer_sr_sobs_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Engineer-sobs.IconDef-ManagerPortrait-SR-Engineer-sobs"
-  },
-  "Worker:managerexplorer_sr_birdie_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-birdie.IconDef-ManagerPortrait-SR-Explorer-birdie"
-  },
-  "Worker:managerexplorer_sr_birdie_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-birdie.IconDef-ManagerPortrait-SR-Explorer-birdie"
-  },
-  "Worker:managerexplorer_sr_birdie_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-birdie.IconDef-ManagerPortrait-SR-Explorer-birdie"
-  },
-  "Worker:managerexplorer_sr_birdie_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-birdie.IconDef-ManagerPortrait-SR-Explorer-birdie"
-  },
-  "Worker:managerexplorer_sr_birdie_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-birdie.IconDef-ManagerPortrait-SR-Explorer-birdie"
-  },
-  "Worker:managerexplorer_sr_eagle_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-eagle.IconDef-ManagerPortrait-SR-Explorer-eagle"
-  },
-  "Worker:managerexplorer_sr_eagle_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-eagle.IconDef-ManagerPortrait-SR-Explorer-eagle"
-  },
-  "Worker:managerexplorer_sr_eagle_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-eagle.IconDef-ManagerPortrait-SR-Explorer-eagle"
-  },
-  "Worker:managerexplorer_sr_eagle_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-eagle.IconDef-ManagerPortrait-SR-Explorer-eagle"
-  },
-  "Worker:managerexplorer_sr_eagle_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-eagle.IconDef-ManagerPortrait-SR-Explorer-eagle"
-  },
-  "Worker:managerexplorer_sr_spacebound_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-spacebound.IconDef-ManagerPortrait-SR-Explorer-spacebound"
-  },
-  "Worker:managerexplorer_sr_spacebound_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-spacebound.IconDef-ManagerPortrait-SR-Explorer-spacebound"
-  },
-  "Worker:managerexplorer_sr_spacebound_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-spacebound.IconDef-ManagerPortrait-SR-Explorer-spacebound"
-  },
-  "Worker:managerexplorer_sr_spacebound_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-spacebound.IconDef-ManagerPortrait-SR-Explorer-spacebound"
-  },
-  "Worker:managerexplorer_sr_spacebound_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Explorer-spacebound.IconDef-ManagerPortrait-SR-Explorer-spacebound"
-  },
-  "Worker:managergadgeteer_sr_fixer_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-fixer.IconDef-ManagerPortrait-SR-Gadgeteer-fixer"
-  },
-  "Worker:managergadgeteer_sr_fixer_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-fixer.IconDef-ManagerPortrait-SR-Gadgeteer-fixer"
-  },
-  "Worker:managergadgeteer_sr_fixer_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-fixer.IconDef-ManagerPortrait-SR-Gadgeteer-fixer"
-  },
-  "Worker:managergadgeteer_sr_fixer_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-fixer.IconDef-ManagerPortrait-SR-Gadgeteer-fixer"
-  },
-  "Worker:managergadgeteer_sr_fixer_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-fixer.IconDef-ManagerPortrait-SR-Gadgeteer-fixer"
-  },
-  "Worker:managergadgeteer_sr_flak_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-flak.IconDef-ManagerPortrait-SR-Gadgeteer-flak"
-  },
-  "Worker:managergadgeteer_sr_flak_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-flak.IconDef-ManagerPortrait-SR-Gadgeteer-flak"
-  },
-  "Worker:managergadgeteer_sr_flak_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-flak.IconDef-ManagerPortrait-SR-Gadgeteer-flak"
-  },
-  "Worker:managergadgeteer_sr_flak_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-flak.IconDef-ManagerPortrait-SR-Gadgeteer-flak"
-  },
-  "Worker:managergadgeteer_sr_flak_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-flak.IconDef-ManagerPortrait-SR-Gadgeteer-flak"
-  },
-  "Worker:managergadgeteer_sr_zapps_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-zapps.IconDef-ManagerPortrait-SR-Gadgeteer-zapps"
-  },
-  "Worker:managergadgeteer_sr_zapps_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-zapps.IconDef-ManagerPortrait-SR-Gadgeteer-zapps"
-  },
-  "Worker:managergadgeteer_sr_zapps_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-zapps.IconDef-ManagerPortrait-SR-Gadgeteer-zapps"
-  },
-  "Worker:managergadgeteer_sr_zapps_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-zapps.IconDef-ManagerPortrait-SR-Gadgeteer-zapps"
-  },
-  "Worker:managergadgeteer_sr_zapps_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Gadgeteer-zapps.IconDef-ManagerPortrait-SR-Gadgeteer-zapps"
-  },
-  "Worker:managerinventor_sr_frequency_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-frequency.IconDef-ManagerPortrait-SR-Inventor-frequency"
-  },
-  "Worker:managerinventor_sr_frequency_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-frequency.IconDef-ManagerPortrait-SR-Inventor-frequency"
-  },
-  "Worker:managerinventor_sr_frequency_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-frequency.IconDef-ManagerPortrait-SR-Inventor-frequency"
-  },
-  "Worker:managerinventor_sr_frequency_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-frequency.IconDef-ManagerPortrait-SR-Inventor-frequency"
-  },
-  "Worker:managerinventor_sr_frequency_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-frequency.IconDef-ManagerPortrait-SR-Inventor-frequency"
-  },
-  "Worker:managerinventor_sr_rad_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-rad.IconDef-ManagerPortrait-SR-Inventor-rad"
-  },
-  "Worker:managerinventor_sr_rad_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-rad.IconDef-ManagerPortrait-SR-Inventor-rad"
-  },
-  "Worker:managerinventor_sr_rad_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-rad.IconDef-ManagerPortrait-SR-Inventor-rad"
-  },
-  "Worker:managerinventor_sr_rad_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-rad.IconDef-ManagerPortrait-SR-Inventor-rad"
-  },
-  "Worker:managerinventor_sr_rad_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-rad.IconDef-ManagerPortrait-SR-Inventor-rad"
-  },
-  "Worker:managerinventor_sr_square_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-square.IconDef-ManagerPortrait-SR-Inventor-square"
-  },
-  "Worker:managerinventor_sr_square_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-square.IconDef-ManagerPortrait-SR-Inventor-square"
-  },
-  "Worker:managerinventor_sr_square_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-square.IconDef-ManagerPortrait-SR-Inventor-square"
-  },
-  "Worker:managerinventor_sr_square_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-square.IconDef-ManagerPortrait-SR-Inventor-square"
-  },
-  "Worker:managerinventor_sr_square_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Inventor-square.IconDef-ManagerPortrait-SR-Inventor-square"
-  },
-  "Worker:managermartialartist_sr_dragon_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-dragon.IconDef-ManagerPortrait-SR-MartialArtist-dragon"
-  },
-  "Worker:managermartialartist_sr_dragon_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-dragon.IconDef-ManagerPortrait-SR-MartialArtist-dragon"
-  },
-  "Worker:managermartialartist_sr_dragon_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-dragon.IconDef-ManagerPortrait-SR-MartialArtist-dragon"
-  },
-  "Worker:managermartialartist_sr_dragon_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-dragon.IconDef-ManagerPortrait-SR-MartialArtist-dragon"
-  },
-  "Worker:managermartialartist_sr_dragon_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-dragon.IconDef-ManagerPortrait-SR-MartialArtist-dragon"
-  },
-  "Worker:managermartialartist_sr_samurai_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-samurai.IconDef-ManagerPortrait-SR-MartialArtist-samurai"
-  },
-  "Worker:managermartialartist_sr_samurai_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-samurai.IconDef-ManagerPortrait-SR-MartialArtist-samurai"
-  },
-  "Worker:managermartialartist_sr_samurai_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-samurai.IconDef-ManagerPortrait-SR-MartialArtist-samurai"
-  },
-  "Worker:managermartialartist_sr_samurai_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-samurai.IconDef-ManagerPortrait-SR-MartialArtist-samurai"
-  },
-  "Worker:managermartialartist_sr_samurai_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-samurai.IconDef-ManagerPortrait-SR-MartialArtist-samurai"
-  },
-  "Worker:managermartialartist_sr_tiger_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-tiger.IconDef-ManagerPortrait-SR-MartialArtist-tiger"
-  },
-  "Worker:managermartialartist_sr_tiger_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-tiger.IconDef-ManagerPortrait-SR-MartialArtist-tiger"
-  },
-  "Worker:managermartialartist_sr_tiger_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-tiger.IconDef-ManagerPortrait-SR-MartialArtist-tiger"
-  },
-  "Worker:managermartialartist_sr_tiger_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-tiger.IconDef-ManagerPortrait-SR-MartialArtist-tiger"
-  },
-  "Worker:managermartialartist_sr_tiger_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-MartialArtist-tiger.IconDef-ManagerPortrait-SR-MartialArtist-tiger"
-  },
-  "Worker:managersoldier_sr_malcolm_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-malcolm.IconDef-ManagerPortrait-SR-Soldier-malcolm"
-  },
-  "Worker:managersoldier_sr_malcolm_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-malcolm.IconDef-ManagerPortrait-SR-Soldier-malcolm"
-  },
-  "Worker:managersoldier_sr_malcolm_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-malcolm.IconDef-ManagerPortrait-SR-Soldier-malcolm"
-  },
-  "Worker:managersoldier_sr_malcolm_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-malcolm.IconDef-ManagerPortrait-SR-Soldier-malcolm"
-  },
-  "Worker:managersoldier_sr_malcolm_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-malcolm.IconDef-ManagerPortrait-SR-Soldier-malcolm"
-  },
-  "Worker:managersoldier_sr_princess_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-princess.IconDef-ManagerPortrait-SR-Soldier-princess"
-  },
-  "Worker:managersoldier_sr_princess_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-princess.IconDef-ManagerPortrait-SR-Soldier-princess"
-  },
-  "Worker:managersoldier_sr_princess_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-princess.IconDef-ManagerPortrait-SR-Soldier-princess"
-  },
-  "Worker:managersoldier_sr_princess_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-princess.IconDef-ManagerPortrait-SR-Soldier-princess"
-  },
-  "Worker:managersoldier_sr_princess_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-princess.IconDef-ManagerPortrait-SR-Soldier-princess"
-  },
-  "Worker:managersoldier_sr_ramsie_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-ramsie.IconDef-ManagerPortrait-SR-Soldier-ramsie"
-  },
-  "Worker:managersoldier_sr_ramsie_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-ramsie.IconDef-ManagerPortrait-SR-Soldier-ramsie"
-  },
-  "Worker:managersoldier_sr_ramsie_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-ramsie.IconDef-ManagerPortrait-SR-Soldier-ramsie"
-  },
-  "Worker:managersoldier_sr_ramsie_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-ramsie.IconDef-ManagerPortrait-SR-Soldier-ramsie"
-  },
-  "Worker:managersoldier_sr_ramsie_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-Soldier-ramsie.IconDef-ManagerPortrait-SR-Soldier-ramsie"
-  },
-  "Worker:managertrainer_sr_jumpy_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy.IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy"
-  },
-  "Worker:managertrainer_sr_jumpy_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy.IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy"
-  },
-  "Worker:managertrainer_sr_jumpy_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy.IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy"
-  },
-  "Worker:managertrainer_sr_jumpy_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy.IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy"
-  },
-  "Worker:managertrainer_sr_jumpy_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy.IconDef-ManagerPortrait-SR-PersonalTrainer-jumpy"
-  },
-  "Worker:managertrainer_sr_raider_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-raider.IconDef-ManagerPortrait-SR-PersonalTrainer-raider"
-  },
-  "Worker:managertrainer_sr_raider_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-raider.IconDef-ManagerPortrait-SR-PersonalTrainer-raider"
-  },
-  "Worker:managertrainer_sr_raider_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-raider.IconDef-ManagerPortrait-SR-PersonalTrainer-raider"
-  },
-  "Worker:managertrainer_sr_raider_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-raider.IconDef-ManagerPortrait-SR-PersonalTrainer-raider"
-  },
-  "Worker:managertrainer_sr_raider_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-raider.IconDef-ManagerPortrait-SR-PersonalTrainer-raider"
-  },
-  "Worker:managertrainer_sr_yoglattes_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes.IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes"
-  },
-  "Worker:managertrainer_sr_yoglattes_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes.IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes"
-  },
-  "Worker:managertrainer_sr_yoglattes_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes.IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes"
-  },
-  "Worker:managertrainer_sr_yoglattes_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes.IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes"
-  },
-  "Worker:managertrainer_sr_yoglattes_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes.IconDef-ManagerPortrait-SR-PersonalTrainer-yoglattes"
-  },
   "Worker:nid_trainer_director": {
     "gender": "Male",
     "tags": []
@@ -22925,7 +22565,7 @@
   },
   "Worker:worker_halloween_husk_c_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22933,7 +22573,7 @@
   },
   "Worker:worker_halloween_husk_c_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22941,7 +22581,7 @@
   },
   "Worker:worker_halloween_husk_uc_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22949,7 +22589,7 @@
   },
   "Worker:worker_halloween_husk_uc_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22957,7 +22597,7 @@
   },
   "Worker:worker_halloween_husk_uc_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22965,7 +22605,7 @@
   },
   "Worker:worker_halloween_husky_c_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22973,7 +22613,7 @@
   },
   "Worker:worker_halloween_husky_c_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22981,7 +22621,7 @@
   },
   "Worker:worker_halloween_husky_r_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22989,7 +22629,7 @@
   },
   "Worker:worker_halloween_husky_r_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -22997,7 +22637,7 @@
   },
   "Worker:worker_halloween_husky_r_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23005,7 +22645,7 @@
   },
   "Worker:worker_halloween_husky_r_t04": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23013,7 +22653,7 @@
   },
   "Worker:worker_halloween_husky_uc_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23021,7 +22661,7 @@
   },
   "Worker:worker_halloween_husky_uc_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23029,42 +22669,42 @@
   },
   "Worker:worker_halloween_husky_uc_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_husky_vr_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_husky_vr_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_husky_vr_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_husky_vr_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_husky_vr_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23072,7 +22712,7 @@
   },
   "Worker:worker_halloween_lobber_r_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23080,7 +22720,7 @@
   },
   "Worker:worker_halloween_lobber_r_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23088,7 +22728,7 @@
   },
   "Worker:worker_halloween_lobber_r_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23096,7 +22736,7 @@
   },
   "Worker:worker_halloween_lobber_r_t04": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23104,7 +22744,7 @@
   },
   "Worker:worker_halloween_lobber_sr_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23112,7 +22752,7 @@
   },
   "Worker:worker_halloween_lobber_sr_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23120,7 +22760,7 @@
   },
   "Worker:worker_halloween_lobber_sr_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23128,7 +22768,7 @@
   },
   "Worker:worker_halloween_lobber_sr_t04": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23136,42 +22776,42 @@
   },
   "Worker:worker_halloween_lobber_sr_t05": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_lobber_vr_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_lobber_vr_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_lobber_vr_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_lobber_vr_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_lobber_vr_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23179,7 +22819,7 @@
   },
   "Worker:worker_halloween_pitcher_c_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23187,7 +22827,7 @@
   },
   "Worker:worker_halloween_pitcher_c_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23195,7 +22835,7 @@
   },
   "Worker:worker_halloween_pitcher_r_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23203,7 +22843,7 @@
   },
   "Worker:worker_halloween_pitcher_r_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23211,7 +22851,7 @@
   },
   "Worker:worker_halloween_pitcher_r_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23219,7 +22859,7 @@
   },
   "Worker:worker_halloween_pitcher_r_t04": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23227,7 +22867,7 @@
   },
   "Worker:worker_halloween_pitcher_uc_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23235,7 +22875,7 @@
   },
   "Worker:worker_halloween_pitcher_uc_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23243,7 +22883,7 @@
   },
   "Worker:worker_halloween_pitcher_uc_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23251,7 +22891,7 @@
   },
   "Worker:worker_halloween_smasher_sr_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23259,7 +22899,7 @@
   },
   "Worker:worker_halloween_smasher_sr_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23267,7 +22907,7 @@
   },
   "Worker:worker_halloween_smasher_sr_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23275,7 +22915,7 @@
   },
   "Worker:worker_halloween_smasher_sr_t04": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23283,7 +22923,7 @@
   },
   "Worker:worker_halloween_smasher_sr_t05": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23291,7 +22931,7 @@
   },
   "Worker:worker_halloween_troll_sr_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23299,7 +22939,7 @@
   },
   "Worker:worker_halloween_troll_sr_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23307,7 +22947,7 @@
   },
   "Worker:worker_halloween_troll_sr_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23315,7 +22955,7 @@
   },
   "Worker:worker_halloween_troll_sr_t04": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23323,42 +22963,42 @@
   },
   "Worker:worker_halloween_troll_sr_t05": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_troll_vr_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_troll_vr_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_troll_vr_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_troll_vr_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
   },
   "Worker:worker_halloween_troll_vr_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23441,7 +23081,7 @@
   },
   "Worker:worker_leprechaun_vr_t01": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23449,7 +23089,7 @@
   },
   "Worker:worker_leprechaun_vr_t02": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23457,7 +23097,7 @@
   },
   "Worker:worker_leprechaun_vr_t03": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23465,7 +23105,7 @@
   },
   "Worker:worker_leprechaun_vr_t04": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
@@ -23473,82 +23113,10 @@
   },
   "Worker:worker_leprechaun_vr_t05": {
     "gender": "Male",
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
+    "portrait": "/Game/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Leprechaun.IconDef-WorkerPortrait-Leprechaun",
     "tags": [
       "Homebase.Worker.IsWorker",
       "Homebase.Worker.IsBasicWorker"
     ]
-  },
-  "Worker:workerhalloween_alt_sr_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll"
-  },
-  "Worker:workerhalloween_alt_sr_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll"
-  },
-  "Worker:workerhalloween_alt_sr_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll"
-  },
-  "Worker:workerhalloween_alt_sr_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll"
-  },
-  "Worker:workerhalloween_alt_sr_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Troll.IconDef-WorkerPortrait-Troll"
-  },
-  "Worker:workerhalloween_c_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk"
-  },
-  "Worker:workerhalloween_c_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husk.IconDef-WorkerPortrait-Husk"
-  },
-  "Worker:workerhalloween_r_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher"
-  },
-  "Worker:workerhalloween_r_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher"
-  },
-  "Worker:workerhalloween_r_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher"
-  },
-  "Worker:workerhalloween_r_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Pitcher.IconDef-WorkerPortrait-Pitcher"
-  },
-  "Worker:workerhalloween_sr_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher"
-  },
-  "Worker:workerhalloween_sr_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher"
-  },
-  "Worker:workerhalloween_sr_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher"
-  },
-  "Worker:workerhalloween_sr_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher"
-  },
-  "Worker:workerhalloween_sr_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Smasher.IconDef-WorkerPortrait-Smasher"
-  },
-  "Worker:workerhalloween_uc_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky"
-  },
-  "Worker:workerhalloween_uc_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky"
-  },
-  "Worker:workerhalloween_uc_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Husky.IconDef-WorkerPortrait-Husky"
-  },
-  "Worker:workerhalloween_vr_t01": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber"
-  },
-  "Worker:workerhalloween_vr_t02": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber"
-  },
-  "Worker:workerhalloween_vr_t03": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber"
-  },
-  "Worker:workerhalloween_vr_t04": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber"
-  },
-  "Worker:workerhalloween_vr_t05": {
-    "portrait": "/SaveTheWorld/UI/Icons/Icon-Worker/IconDefinitions/IconDef-WorkerPortrait-Lobber.IconDef-WorkerPortrait-Lobber"
   }
 }
