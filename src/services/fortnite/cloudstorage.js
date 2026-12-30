@@ -31,7 +31,7 @@ import { theDeviceRows } from "../../events/thedevice.js";
 import { shootingTestGlobals, shootingTestHotfixTables } from "../../events/shootingtest.js";
 import { stormDestructionEngineSection } from "../../events/stormdestruction.js";
 import { update1520EngineSection } from "../../events/update1520.js";
-import { competitiveCosmeticsSection } from "../../events/update1530.js";
+import { competitiveCosmeticsLines } from "../../events/update1530.js";
 import { replaceFile } from "../../json-file.js";
 import { firstServedRegion, qosEngineLines, qosPingPort } from "../../matchmaking/qos.js";
 import { sessionMembers } from "../../matchmaking/sessions.js";
@@ -199,14 +199,16 @@ function frontEndPlaylistLines(changelist) {
         `${advertise(ltm.id === "playgroundV2" ? "Updated" : ltm.advertise ?? "None")}, bDisplayAsLimitedTime=${ltm.limitedTime !== false}, DisplayPriority=${priority}${inRow(category)}`);
     })];
 }
-// The FortGameInstance section: the event queues' globals (3.0), the playlist overrides (3.5.1) and the lobby's playlists (5.0).
+// The FortGameInstance section: the event queues' globals (3.0), the playlist overrides (3.5.1), the lobby's playlists (5.0)
+// and 15.30's superhero outfits, out of Arena and tournaments (events/update1530.js).
 function forcedQueueSection(changelist) {
   const queues = ltmForcedQueues(changelist);
   const playlists = ltmPlaylistOverrides(changelist);
   const frontEnd = frontEndPlaylistLines(changelist);
-  if (!queues.length && !playlists.length && !frontEnd.length) return "";
+  const competitive = competitiveCosmeticsLines(changelist);
+  if (!queues.length && !playlists.length && !frontEnd.length && !competitive.length) return "";
   return ["[/Script/FortniteGame.FortGameInstance]", ...queues.map((queue) => `!RegionsWithBattleRoyaleEvent${queue}QueueDisabled=ClearArray`),
-    ...playlists.map((name) => `+PlaylistOverrides=(PlaylistName=${name},bEnabled=true)`), ...frontEnd, ""].join("\r\n");
+    ...playlists.map((name) => `+PlaylistOverrides=(PlaylistName=${name},bEnabled=true)`), ...frontEnd, ...competitive, ""].join("\r\n");
 }
 // The Store tab's V-Bucks packs (Core-Backend #223) buy through the purchase flow, whose page is the game config's
 // [EpicPurchaseFlow] Prod= (services/fortnite/purchase.js; the key is the MCP environment, "Prod" without -epicenv). This
@@ -416,8 +418,6 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     + theEndPvESection(build)
     // 12.60's Kingsman vault: the Mantis game-feature plugin disabled (events/update1260.js).
     + update1260PluginSection(build)
-    // 15.30's superhero outfits, out of Arena and tournaments (events/update1530.js).
-    + competitiveCosmeticsSection(build)
     + purchaseFlowSection(req, network, { build, enabled: settings?.get?.()?.vbuckPacks !== false })
     + (vivox?.gameSection?.(req, build) ?? "")
     + lootHotfixSection(new Date(), null, [...shootingTestHotfixTables(build), ...creativeInventoryTables(build)], [...meteorStrikeRows(build), ...finalFightRows(build), ...siphonRows(build), ...unvaultingRows(unvaulting, build),

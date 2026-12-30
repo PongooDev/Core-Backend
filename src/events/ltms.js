@@ -1039,10 +1039,10 @@ const marvelKnockoutWindow = [{ builds: [build1410, build1410], start: "2020-09-
 const season14Window = [{ builds: [build1400, build1460], start: "2020-08-27", end: "2020-12-02" }];
 // 15.30's Mando's Bounty: Epic's news of 2 February 2021 has it until 9 February, 9 AM ET, "Solo or with others"; Epic's playlistinformation page (read
 // from its content service 2026-12-30) still lists all four sizes with the violator "NEW".
-const mandosBountyWindow = [{ builds: [build1530, build1530], start: "2021-02-02T14:00:00Z", end: "2021-02-09T14:00:00Z" }];
+const mandosBountyWindow = [{ builds: [build1530, build1530], start: Date.parse("2021-02-02T14:00:00Z"), end: Date.parse("2021-02-09T14:00:00Z") }];
 // NFL Rumble for Super Bowl LV (7 February 2021), Tampa Bay against Kansas City: Epic's news of 1 February has it from 4 February. 🟡 No source found has its
 // last day: the morning after the game.
-const nflRumble2021Window = [{ builds: [build1530, build1530], start: "2021-02-04T14:00:00Z", end: "2021-02-08T14:00:00Z" }];
+const nflRumble2021Window = [{ builds: [build1530, build1530], start: Date.parse("2021-02-04T14:00:00Z"), end: Date.parse("2021-02-08T14:00:00Z") }];
 const season15Window = [{ builds: [build1500, build1530], start: "2020-12-02", end: "2021-03-16" }];
 // 🟡 Until Operation: Payload's 29 April 2020 (Epic's post, Update v12.50): no source recorded the rotation's days in between.
 const operations1240Window = [{ builds: [build1240, build1241], start: "2020-04-15", end: "2020-04-29" }];

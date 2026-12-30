@@ -8,6 +8,6 @@ const boundlessOutfits = ["CID_855_Athena_Commando_M_Elastic", "CID_856_Athena_C
   "CID_859_Athena_Commando_M_Elastic_E", "CID_860_Athena_Commando_F_Elastic", "CID_861_Athena_Commando_F_Elastic_B", "CID_862_Athena_Commando_F_Elastic_C",
   "CID_863_Athena_Commando_F_Elastic_D", "CID_864_Athena_Commando_F_Elastic_E"].map((name) => `AthenaCharacter:${name}`);
 
-// DefaultGame.ini's section for the build, "" elsewhere.
-export const competitiveCosmeticsSection = (changelist) => (Number(changelist) === update1530Build
-  ? ["[/Script/FortniteGame.FortGameInstance]", `CosmeticsBlacklistedByHotfixInCompetitive=(${boundlessOutfits.map((id) => `"${id}"`).join(",")})`, ""].join("\r\n") : "");
+// The lines of DefaultGame.ini's FortGameInstance section for the build, none elsewhere.
+export const competitiveCosmeticsLines = (changelist) => (Number(changelist) === update1530Build
+  ? [`CosmeticsBlacklistedByHotfixInCompetitive=(${boundlessOutfits.map((id) => `"${id}"`).join(",")})`] : []);
