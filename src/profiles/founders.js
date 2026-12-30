@@ -142,6 +142,10 @@ export const samuraiScrapperPackBuild = 14113327;
 // (1,000 V-Bucks and 1,000 X-Ray Tickets). In the data from 14.50, sold from 14.60 (CL-14786821), the first with its store art.
 export const powerhousePackQuest = "Quest:stwstarterbundle03_getrewards";
 export const powerhousePackBuild = 14786821;
+// The fourth, the Machinist Mina Pack: STWStarterBundle04_GetRewards, the same with the Machinist Mina hero, the Zap-O-Max wall trap and its four challenges
+// (1,000 V-Bucks and 1,000 X-Ray Tickets). In the data from 15.10, sold from 15.20 (CL-15070882), the first with its store art.
+export const machinistMinaPackQuest = "Quest:stwstarterbundle04_getrewards";
+export const machinistMinaPackBuild = 15070882;
 export const hasPackSeriesPack = (profile, quest) => Boolean(findItem(profile, quest));
 export function givePackSeriesPack(session, quest) {
   const { profile } = session.profile("profile0");

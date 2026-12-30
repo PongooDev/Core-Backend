@@ -218,13 +218,13 @@ test("15.10's item shop has its sections on the content page and each offer in o
         assert.ok(!/Small Normal/.test(columns), `${name}: ${columns}`);
       }
       for (const offer of row("BRStarterKits").filter(({ prices }) => prices.some(({ currencyType }) => currencyType === "RealMoney"))) {
-        if (!metaOf(offer, "IsSubscription")) assert.equal(metaOf(offer, "TileSize"), "DoubleWide", offer.title);
-        // Without one the tile draws the old asset's cut-out (Core-Launcher #35).
-        assert.ok(metaOf(offer, "NewDisplayAssetPath"), offer.title);
+        // Without a picture the tile draws the old asset's (Core-Launcher #35); the paks have none for the Powerhouse Pack.
+        const pictured = offer.title !== "Powerhouse Pack";
+        if (!metaOf(offer, "IsSubscription")) assert.equal(metaOf(offer, "TileSize"), pictured ? "DoubleWide" : "Normal", offer.title);
+        assert.equal(Boolean(metaOf(offer, "NewDisplayAssetPath")), pictured, offer.title);
       }
       const crew = storefronts.flatMap(({ catalogEntries }) => catalogEntries).find((offer) => metaOf(offer, "IsSubscription") === "true");
-      const metal = row("BRStarterKits").find(({ title }) => title === "Metal Team Leader Pack");
-      assert.match(metaOf(metal, "NewDisplayAssetPath"), /DAv2_CID_781_F_FuzzyBearTeddy/);
+      if (row("BRStarterKits").length) assert.deepEqual(row("BRStarterKits").map(({ title }) => title).filter((title) => /Powerhouse|Metal Team|Samurai|Machinist/.test(title)), ["Powerhouse Pack"]);
       const chief = row("BRWeeklyStorefront").find(({ offerId }) => offerId === "core_br_bundle_masterchief");
       if (chief) assert.match(metaOf(chief, "NewDisplayAssetPath"), /DAv2_CID_971_M_Jupiter/);
       assert.equal(Boolean(crew), row("BRStarterKits").length > 0);

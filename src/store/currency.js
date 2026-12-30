@@ -5,7 +5,7 @@ import { currentBuild, inBuild, onTheServer } from "../builds/context.js";
 import { athenaDisplayAssets } from "../gamedata/athena.js";
 import { perBuild } from "../gamedata/read.js";
 import { grantCosmetic, lockerCosmeticId, seasonRewardFunctions } from "../profiles/athena.js";
-import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesPack, metalTeamLeaderPackQuest, packSeriesBuild, powerhousePackBuild, powerhousePackQuest, samuraiScrapperPackBuild, samuraiScrapperPackQuest, setFoundersEdition } from "../profiles/founders.js";
+import { foundersEditionOf, foundersEditions, givePackSeriesPack, hasPackSeriesPack, machinistMinaPackBuild, machinistMinaPackQuest, metalTeamLeaderPackQuest, packSeriesBuild, powerhousePackBuild, powerhousePackQuest, samuraiScrapperPackBuild, samuraiScrapperPackQuest, setFoundersEdition } from "../profiles/founders.js";
 import { grantItem } from "../profiles/items.js";
 import { battlePassPurchaseGiftBox, giveGiftBox } from "../profiles/giftboxes.js";
 import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
@@ -772,6 +772,8 @@ const samuraiScrapperPack = {
 
 // The Powerhouse Pack, the third: Epic's news of 18 November 2020, on sale from the 19th in the Samurai Scrapper Pack's place, with the outfit and the
 // Power Pack back bling. 🟡 No source found has its price: the last pack's. 🟡 On all of 14.60, which came out the day before.
+// Season 15 goes on with it: 15.00's and 15.10's paks have no later pack's store art, only the fourth's quests (STWStarterBundle04, from 15.10), and that one
+// came on 25 January 2021.
 const powerhousePack = {
   ...pack(0, 0, 1599),
   offerId: "core_stw_powerhouse",
@@ -781,9 +783,28 @@ const powerhousePack = {
   metaInfo: {},
   packSeries: { build: powerhousePackBuild, quest: powerhousePackQuest },
   season: 14,
+  sold: [{ season: 14 }, { season: 15 }],
+  replacedBy: "core_stw_machinistmina",
   firstBuild: powerhousePackBuild,
   oncePerAccount: true,
   cosmetics: ["AthenaCharacter:CID_932_Athena_Commando_M_Shockwave", "AthenaBackpack:BID_649_Shockwave"]
+};
+
+// The Machinist Mina Pack, the fourth: Epic's news of 21 January 2021, on sale from Monday, 25 January, 7 PM ET, for $15.99 (the Fortnite Wiki, Sportskeeda), in
+// the Powerhouse Pack's place, with the outfit and the Tankbuilt Loader back bling.
+const machinistMinaPack = {
+  ...pack(0, 0, 1599),
+  offerId: "core_stw_machinistmina",
+  title: "Machinist Mina Pack",
+  description: "Save the World with the Machinist Mina hero, the Zap-O-Max trap schematic, the Machinist Mina outfit, the Tankbuilt Loader back bling and the Machinist Mina Challenges",
+  displayAssetPath: displayAsset("DA_Featured_MechaConstructorBundle"),
+  metaInfo: {},
+  packSeries: { build: machinistMinaPackBuild, quest: machinistMinaPackQuest },
+  season: 15,
+  sold: [{ season: 15, from: Date.UTC(2021, 0, 26) }],
+  firstBuild: machinistMinaPackBuild,
+  oncePerAccount: true,
+  cosmetics: ["AthenaCharacter:CID_973_Athena_Commando_F_Mechstructor", "AthenaBackpack:BID_671_Mechstructor"]
 };
 
 // The Diamond Diva Pack (Chapter 2 Season 5, 8 December 2020, $3.99; Fortnite.GG): 600 V-Bucks, the Diamond Diva outfit, the Shine Pack back
@@ -889,7 +910,7 @@ const crewPacks = crewSets.map(crewPackOf);
 export const realMoneyOffers = [pack(1000, 0, 999), pack(2800, 300, 2499), pack(5000, 1000, 3999), pack(7500, 1500, 5999), pack(13500, 3500, 9999), starterPack,
   wingmanPack, acePack, summitStrikerPack, cobaltPack, lagunaPack, wildePack, breakpointPack, redStrikePack, wavebreakerPack, deepFreezeBundle,
   finalReckoningPack, darkfireBundle, irisPack, yellowjacketPack, summerLegendsPack, derbyDynamoPack, corruptedLegendsPack, bassassinPack, frozenLegendsPack, fallenLoveRangerPack, lavaLegendsPack, infernoPack,
-  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack,
+  shadowsRisingPack, darkReflectionsPack, batmanPack, p1000Pack, polarLegendsPack, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack, machinistMinaPack,
   ...crewPacks, diamondDivaPack, lastLaughBundle, royaltyAndWarriorsPack, frostLegendsPack, ...foundersPackOffers];
 
 export const hasCurrencyStore = (changelist = currentBuild()) => Number(changelist) >= firstBuild;
@@ -942,13 +963,18 @@ const onSale = (offer, now) => {
     return started && (window.until === undefined || moment < window.until);
   });
 };
+// The Pack Series sells one pack at a time: a pack is gone once the next, or any after that, is on sale.
+const isReplaced = (offer, now) => {
+  const next = offer.replacedBy && findRealMoneyOffer(offer.replacedBy);
+  return Boolean(next) && (onSale(next, now) || isReplaced(next, now));
+};
 const isListed = (offer, profile0, now = new Date()) => (onSale(offer, now) || extraPackOffered(offer))
   && inPackBuilds(offer)
   && hasCosmetics(offer)
   && (!offer.subscription || crewSetNow(now)?.offerId === offer.offerId)
   && (!offer.foundersEdition || (Number(currentBuild()) >= foundersSaleBuild && Number(currentBuild()) < packSeriesBuild))
   && (!offer.packSeries || Number(currentBuild()) >= offer.packSeries.build)
-  && !(offer.replacedBy && onSale(findRealMoneyOffer(offer.replacedBy), now))
+  && !isReplaced(offer, now)
   && (!offerBlocked(offer, profile0) || Boolean(offer.subscription));
 export const isOffered = (offer, profile0, now = new Date()) => isListed(offer, profile0, now) && !offerBlocked(offer, profile0);
 
@@ -1092,7 +1118,7 @@ export const extraPackBuilds = (offer, changelists) => changelists.filter((chang
 // none without an account.
 export function foundersOffers(accountId, profile0, now = new Date()) {
   if (!accountId || Number(currentBuild()) < foundersSaleBuild) return [];
-  return [...foundersPackOffers, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack].filter((offer) => isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
+  return [...foundersPackOffers, metalTeamLeaderPack, samuraiScrapperPack, powerhousePack, machinistMinaPack].filter((offer) => isOffered(offer, profile0, now)).map((offer) => catalogEntry(offer, accountId));
 }
 
 // A one-per-account offer's requirements (Core-Backend #248): DenyOnFulfillment of its own offer id, as Epic's starter

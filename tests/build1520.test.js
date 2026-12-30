@@ -21,6 +21,8 @@ import { buyBattlePass, buyTiers } from "../src/profiles/seasons.js";
 import { openSession } from "../src/profiles/session.js";
 import { createProfileStore } from "../src/profiles/store.js";
 import { epicPlaylistImageOf } from "../src/services/content/playlistimages.js";
+import { foundersOffers, starterKitsOffers } from "../src/store/currency.js";
+import { sectionMetaInfo } from "../src/store/shopsections.js";
 import { send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 15.20 (CL-15070882, Update v15.20, 13 January 2021).
@@ -121,6 +123,14 @@ test("Red Willow's Eve is 15.20's", () => {
   inBuild(v1510, () => assert.equal(getQuest(redWillowsEveQuests[0]), undefined));
 });
 
+test("the Machinist Mina Pack takes the Powerhouse Pack's place on 25 January, 7 PM ET, 15.20 alone", () => onItsDays(() => {
+  const packs = (build, iso) => inBuild(build, () => [...foundersOffers("buyer", { items: {} }, at(iso)), ...starterKitsOffers("buyer", { items: {} }, at(iso))]
+    .map(({ offerId }) => offerId).filter((id) => /^core_stw_(powerhouse|machinistmina)$/.test(id)));
+  assert.deepEqual([...new Set(packs(v1520, "2021-01-25T23:00:00Z"))], ["core_stw_powerhouse"]);
+  assert.deepEqual([...new Set(packs(v1520, "2021-01-26T01:00:00Z"))], ["core_stw_machinistmina"]);
+  assert.deepEqual([...new Set(packs(v1510, "2021-01-26T01:00:00Z"))], ["core_stw_powerhouse"]);
+}));
+
 test("15.20's new playlists are a host's switches, and the ones gone from its paks aren't offered", () => {
   for (const id of ["floorIsLavaSoloSeason15", "floorIsLavaDuosSeason15", "floorIsLavaSquadsSeason15", "knockoutShuffleTrios", "creativeLtmBoltBash"]) {
     assert.deepEqual([hasLtm(id, v1520), hasLtm(id, v1510)], [true, false], id);
@@ -129,6 +139,12 @@ test("15.20's new playlists are a host's switches, and the ones gone from its pa
   }
   for (const id of ["shockwaveSolo", "airRoyaleDuos16", "tiltedTaxisSquads12", "creativeSpyWithinGold"]) assert.ok(hasLtm(id, v1520), id);
   for (const id of ["rallyRoyaleSoloSeason15", "shuffleShockwaveDuos"]) assert.ok(!hasLtm(id, v1520), id);
+});
+
+test("a tile picture 15.20 added is not named to 15.10", () => {
+  const picture = (build) => inBuild(build, () => JSON.stringify(sectionMetaInfo("BRWeeklyStorefront", { offerId: "one", templateId: "AthenaCharacter:CID_994_Athena_Commando_M_Lexa", prices: [] })));
+  assert.match(picture(v1520), /DAv2_CID_994_M_Lexa/);
+  assert.doesNotMatch(picture(v1510), /DAv2_CID_994_M_Lexa/);
 });
 
 test("a 15.20 client logs in on a fresh backend: every request of its start is answered, on the day the build came out", async () => {
