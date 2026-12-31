@@ -834,5 +834,51 @@
   "PID_PG_WinterVillage_Gallery_c": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_c",
   "PID_PG_WinterVillage_Gallery_d": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_d",
   "PID_PG_WinterVillage_Gallery_e": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_e"
+ },
+ "Plugins": {
+  "HighTower": {
+   "AthenaGadget": [
+    "AGID_HighTower_Date_BallLightning",
+    "AGID_HighTower_Date_ChainLightning",
+    "AGID_HighTower_Date_ChainLightning_Jump",
+    "AGID_HighTower_Grape_BrambleShield",
+    "AGID_HighTower_HoneyDew_Fist",
+    "AGID_HighTower_HoneyDew_JumpSmash",
+    "AGID_HighTower_Plum_KineticAbs",
+    "AGID_HighTower_Soy_Boarding",
+    "AGID_HighTower_Squash_TornadoJump",
+    "AGID_HighTower_Squash_WhirlwindBlast",
+    "AGID_HighTower_Tapas_SkyStrike",
+    "AGID_HighTower_Tomato_RepulsorCannon",
+    "AGID_HighTower_Tomato_Repulsors",
+    "AGID_HighTower_Tomato_Repulsors_Jump",
+    "AGID_HighTower_Vertigo_Punch",
+    "AGID_HighTower_Wasabi_Claws",
+    "AGID_HighTower_Wasabi_Claws_Jump"
+   ],
+   "Consumable": [
+    "WID_HighTower_Date_BallLightning_CoreBR",
+    "WID_HighTower_Date_ChainLightning_CoreBR",
+    "WID_HighTower_Grape_BrambleShield_CoreBR",
+    "WID_HighTower_HoneyDew_Fists_CoreBR",
+    "WID_HighTower_Plum_KineticAbs_CoreBR",
+    "WID_HighTower_Soy_Boarding_CoreBR",
+    "WID_HighTower_Squash_WhirlwindBlast_CoreBR",
+    "WID_HighTower_Tapas_SkyStrike_CoreBR",
+    "WID_HighTower_Tomato_Repulsor_CoreBR",
+    "WID_HighTower_Tomato_RepulsorCannon_CoreBR",
+    "WID_HighTower_Wasabi_Claws_CoreBR"
+   ],
+   "Weapon": [
+    "WID_Assault_Stark_Athena_R_Ore_T03",
+    "WID_Assault_Stark_Athena_SR_Ore_T03",
+    "WID_Assault_Stark_Athena_VR_Ore_T03",
+    "WID_HighTower_Date_ChainLightning",
+    "WID_HighTower_HoneyDew_Fists",
+    "WID_HighTower_Mango_DualPistol_Auto_Heavy_Athena",
+    "WID_HighTower_Tomato_Repulsor",
+    "WID_HighTower_Wasabi_Claws"
+   ]
+  }
  }
 }

@@ -51,7 +51,7 @@ export function configureOwnCreativeItems(provider) {
 
 const assetName = ({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName;
 const weaponCategories = ["ECreativeItemCategory::Weapons", "ECreativeItemCategory::Consumables"];
-// A hidden weapon or consumable the game can find: 15.21's WID_UncleBrolly lies in no folder its asset manager scans, and has no item data here.
+// A hidden weapon or consumable with item data here. WID_UncleBrolly, the vaulted Kingsman of the plugin Mantis, has none and stays hidden.
 const isHiddenWeapon = ({ Category, ItemPrimaryAssetId }) => weaponCategories.includes(Category)
   && (!["Weapon", "Consumable"].includes(ItemPrimaryAssetId.PrimaryAssetType.Name) || getItem(`Weapon:${ItemPrimaryAssetId.PrimaryAssetName}`) !== undefined);
 // The traps of creativeitems.json that are Battle Royale's; the others are Creative's devices.

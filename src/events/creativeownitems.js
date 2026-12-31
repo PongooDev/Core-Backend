@@ -2,7 +2,7 @@ import { inBuild } from "../builds/context.js";
 import { versionOf } from "../builds/detect.js";
 import { getItem } from "../gamedata/items.js";
 import { buildGameData, dataBuilds, perBuild } from "../gamedata/read.js";
-import { ammoRow, isCarried } from "./creativeweapons.js";
+import { ammoRow, isCarried, pluginItems } from "./creativeweapons.js";
 
 // The host's own items in the Creative inventory (Core-Backend #612, the admin panel's list creativeItems, empty by default).
 // creativeinventory.js makes the rows; only names of the build's own data get one, spelled as the data does.
@@ -12,21 +12,24 @@ import { ammoRow, isCarried } from "./creativeweapons.js";
 // traps, ammunition and world items; creativeassets.json (tools/extractor) what it lacks: the gadgets (AGID_), the Consumable ones,
 // the item that places each playset (PID_), and Unknown, the items of items.json whose type isn't known. 🟡 11.11 to 12.61 have only
 // the Consumable ones of it, and theirs are typed as 15.21's to 16.00's assets are, as every row of the thirty tables is.
-// Left out: what is in a game feature plugin (14.00's HighTower with the Marvel powers, EventMode, Mantis), which is only scanned
-// while its plugin runs; single props (PPID_, FortPlaysetPropItemDefinition), which are no FortWorldItemDefinition, and the
-// gameserver's ServerGiveCreativeItem gives nothing else.
+// The game feature plugins' own are creativeweapons.js pluginItems. Single props (PPID_, FortPlaysetPropItemDefinition) are left out:
+// they are no FortWorldItemDefinition, and the gameserver's ServerGiveCreativeItem gives nothing else.
+const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem"];
 const assets = perBuild((read) => {
   const data = read("creativeassets", {});
   const named = (names = []) => new Map(names.map((name) => [name.toLowerCase(), name]));
+  const plugins = pluginItems();
+  const ofPlugins = (wanted) => plugins.filter(({ type }) => type === wanted).map(({ name }) => name);
   return data.Consumable && {
-    AthenaGadget: named(data.AthenaGadget), Consumable: named([...(data.Consumable ?? []), ...Object.values(data.Playsets ?? {})]),
+    AthenaGadget: named([...(data.AthenaGadget ?? []), ...ofPlugins("AthenaGadget")]),
+    Consumable: named([...data.Consumable, ...ofPlugins("Consumable"), ...Object.values(data.Playsets ?? {})]),
+    plugins: new Map(plugins.filter(({ type }) => itemKinds.includes(type)).map((item) => [item.name.toLowerCase(), item])),
     playsets: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [playset.toLowerCase(), name])),
     unknown: new Set(data.Unknown ?? [])
   };
 });
 
 export const maxOwnItems = 200;
-const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem"];
 
 // "WID_X", "Weapon:WID_X", "/Game/Folder/WID_X.WID_X" or "FortWeaponRangedItemDefinition'/Game/Folder/WID_X.WID_X'" as WID_X; undefined
 // for anything else. The + is in a few of the game's own names.
@@ -54,6 +57,7 @@ export function ownItem(text, rows) {
   if (placed && /_PlaysetGrenade_Instance_/i.test(placed)) return { type: "Consumable", category: placedCategory(placed), name: placed, count: 1 };
   if (placed) return { type: "Consumable", category: "Consumables", name: placed, count: 1 };
   if (known.AthenaGadget.has(id)) return { type: "AthenaGadget", category: "Consumables", name: known.AthenaGadget.get(id), count: 1 };
+  if (known.plugins.has(id)) return known.plugins.get(id);
   const type = itemKinds.find((kind) => getItem(`${kind}:${id}`));
   if (!type) return undefined;
   const item = getItem(`${type}:${id}`);
@@ -71,6 +75,7 @@ let versions = null;
 async function readVersions() {
   const byName = new Map();
   const listed = new Map();
+  const unscanned = new Map();
   const builds = [];
   const add = (to, name, at) => {
     const id = name.toLowerCase();
@@ -90,12 +95,13 @@ async function readVersions() {
       const [kind, name] = id.split(":");
       if (itemKinds.includes(kind) && !known.unknown.has(name.toLowerCase())) add(byName, name, at);
     }
-    for (const names of [known.AthenaGadget, known.Consumable, known.playsets]) for (const id of names.keys()) add(byName, id, at);
+    for (const id of known.unknown) add(unscanned, id, at);
+    for (const names of [known.AthenaGadget, known.Consumable, known.playsets, known.plugins]) for (const id of names.keys()) add(byName, id, at);
     const shown = new Set(Object.values(rows).filter(({ bIncluded }) => bIncluded).map(({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName.toLowerCase()));
     for (const id of shown) add(listed, id, at);
     for (const [playset, name] of known.playsets) if (shown.has(name.toLowerCase())) add(listed, playset, at);
   }
-  return { byName, listed, builds };
+  return { byName, listed, unscanned, builds };
 }
 
 // "11.11, 13.00 – 16.00": neighbours in the list of supported versions as one range.
@@ -108,16 +114,27 @@ function ranges(at, builds) {
   return groups.map((group) => (group.length === 1 ? builds[group[0]] : `${builds[group[0]]} – ${builds[group.at(-1)]}`)).join(", ");
 }
 
-// [{ name, versions, listed, prop }]: the versions it is added on, and those whose Creative lists it anyway, "" for none.
+// Why no version can add a name: a single prop, something of the locker, a plugin's item pluginItems leaves out, an item the files
+// have but the game can't find by its id, or a name no version has.
+function reasonOf(id, unscanned) {
+  if (id.startsWith("ppid_")) return "prop";
+  if (/^(cid|bid|eid|lsid|glider|pickaxe|trails|musicpack|spid|wrap)_/.test(id)) return "cosmetic";
+  if (/^wid_(unclebrolly|eventmode)/.test(id)) return "leftOut";
+  return unscanned.has(id) ? "unscanned" : "unknown";
+}
+
+// [{ name, versions, listed, reason }]: the versions it is added on, and those whose Creative lists it anyway, "" for none; reason only
+// for a name that has neither.
 export async function ownItemVersions(names) {
   versions ??= readVersions().catch((error) => {
     versions = null;
     throw error;
   });
-  const { byName, listed, builds } = await versions;
+  const { byName, listed, unscanned, builds } = await versions;
   return names.map((name) => {
     const id = name.toLowerCase();
     const already = listed.get(id) ?? new Set();
-    return { name, versions: ranges([...(byName.get(id) ?? [])].filter((at) => !already.has(at)), builds), listed: ranges(already, builds), prop: id.startsWith("ppid_") };
+    const added = [...(byName.get(id) ?? [])].filter((at) => !already.has(at));
+    return { name, versions: ranges(added, builds), listed: ranges(already, builds), ...(added.length || already.size ? {} : { reason: reasonOf(id, unscanned) }) };
   });
 }

@@ -1466,7 +1466,30 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
     }
     var unknown = items.Keys.Select(id => id.Split(':')).Where(id => id[0] is "Weapon" or "Trap" or "Ammo" or "WorldItem"
         && !creativeAssets["Consumable"].Contains(id[1]) && !(primary.TryGetValue(id[1], out var types) && types.Contains(id[0]))).Select(id => id[1]).ToList();
-    foreach (var (key, names) in new (string, object)[] { ("AthenaGadget", creativeAssets["AthenaGadget"]), ("Consumable", creativeAssets["Consumable"]), ("Playsets", playsets), ("Unknown", unknown) })
+    // Plugins: by game feature plugin and type, what the folders its own GameFeatureData scans have (creativeweapons.js pluginItems).
+    // Left out: the Kingsman's (switched off by a hotfix), what no player holds, a mode's skin, Creative's own, Save the World.
+    var leftOut = new System.Text.RegularExpressions.Regex("^(Game|Mantis|EventMode|Yogurt|Goose|Hoagie|Melt|Argon|Nitrogen|SaveTheWorld|CR[DGP]_.*)$");
+    var pluginTypes = new[] { "Ammo", "AthenaGadget", "Consumable", "Trap", "Weapon", "WorldItem" };
+    var pluginAssets = new SortedDictionary<string, object>(StringComparer.Ordinal);
+    foreach (var plugin in registry.PreallocatedAssetDataBuffers.GroupBy(asset => asset.PackageName.Text.Split('/').ElementAtOrDefault(1) ?? "").Where(group => group.Key.Length > 0 && !leftOut.IsMatch(group.Key)))
+    {
+        var file = provider.Files.Values.FirstOrDefault(f => f.Path.Contains("/GameFeatures/") && f.Path.EndsWith($"/{plugin.Key}/Content/GameFeatureData.uasset", StringComparison.OrdinalIgnoreCase));
+        if (file is null || !provider.TryLoadPackage(file.Path, out var featurePackage)) continue;
+        var feature = JsonNode.Parse(JsonConvert.SerializeObject(featurePackage.GetExports().First()))!;
+        var scans = (feature["Properties"]?["PrimaryAssetTypesToScan"] as JsonArray ?? []).SelectMany(scan => (scan!["Directories"] as JsonArray ?? [])
+            .Select(directory => (Type: scan["PrimaryAssetType"]?.ToString(), Path: $"/{plugin.Key}/{directory!["Path"]!.ToString().Trim('/')}".TrimEnd('/') + "/"))).ToList();
+        var byType = new SortedDictionary<string, SortedSet<string>>(StringComparer.Ordinal);
+        foreach (var asset in plugin)
+        {
+            var tags = asset.TagsAndValues.ToDictionary(tag => tag.Key.Text, tag => tag.Value);
+            if (!tags.TryGetValue("PrimaryAssetType", out var type) || !tags.TryGetValue("PrimaryAssetName", out var name) || !pluginTypes.Contains(type)
+                || !scans.Any(scan => scan.Type == type && asset.PackageName.Text.StartsWith(scan.Path, StringComparison.OrdinalIgnoreCase))) continue;
+            if (!byType.TryGetValue(type, out var names)) byType[type] = names = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
+            names.Add(name);
+        }
+        if (byType.Count > 0) pluginAssets[plugin.Key] = byType;
+    }
+    foreach (var (key, names) in new (string, object)[] { ("AthenaGadget", creativeAssets["AthenaGadget"]), ("Consumable", creativeAssets["Consumable"]), ("Playsets", playsets), ("Unknown", unknown), ("Plugins", pluginAssets) })
         ownItems[key] = names;
 }
 

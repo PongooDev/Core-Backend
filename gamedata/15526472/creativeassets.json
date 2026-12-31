@@ -879,5 +879,50 @@
   "PID_PG_WinterVillage_Gallery_c": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_c",
   "PID_PG_WinterVillage_Gallery_d": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_d",
   "PID_PG_WinterVillage_Gallery_e": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_e"
+ },
+ "Plugins": {
+  "Bodyguard": {
+   "AthenaGadget": [
+    "AGID_BodyguardPack_Bodyguard",
+    "AGID_BodyguardPack_VIP",
+    "AGID_BodyguardPack_VIP_Respawn"
+   ],
+   "Consumable": [
+    "Bodyguard_ReviveGrenade"
+   ]
+  },
+  "Builder": {
+   "Weapon": [
+    "Builder_WID_YEETknock_UR"
+   ]
+  },
+  "CosmosGameplay": {
+   "AthenaGadget": [
+    "AGID_Cosmos_Jelly"
+   ],
+   "Weapon": [
+    "WID_Cosmos_AR_Athena_UC",
+    "WID_Sniper_Cosmos_Athena_VR"
+   ]
+  },
+  "NightmareGameplay": {
+   "Consumable": [
+    "WID_Nightmare_Cloak"
+   ],
+   "Weapon": [
+    "WID_Nightmare_Melee"
+   ]
+  },
+  "Rebirth": {
+   "Weapon": [
+    "WID_Sniper_Cowboy_Rebirth_C"
+   ]
+  },
+  "Vendetta": {
+   "Weapon": [
+    "AGID_VendettaBountyPuck",
+    "VendettaBountyPuckWeaponItemDef"
+   ]
+  }
  }
 }

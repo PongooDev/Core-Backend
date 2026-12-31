@@ -1,4 +1,5 @@
 import { getItem, itemIds } from "../gamedata/items.js";
+import { perBuild } from "../gamedata/read.js";
 
 // The Battle Royale and Save the World weapons, items and traps the Creative inventory has no row for (Core-Backend #612, the admin
 // panel's switch creativeWeapons, off by default), from the build's own item data. creativeinventory.js makes the rows.
@@ -91,8 +92,31 @@ export const ammoRow = (id) => (saveTheWorldAmmo.find(({ name }) => name.toLower
 // For the build of the request: [{ type, name, like }].
 export const unlistedAmmo = () => saveTheWorldAmmo.filter(({ name }) => getItem(`Ammo:${name}`)).map((ammo) => ({ type: "Ammo", ...ammo }));
 
-// For the build of the request (inBuild): [{ type, category, name }], in the order they are listed. listed: the lowercase names that have a row.
+// The items of the build's game feature plugins (creativeassets.json Plugins, by plugin and primary asset type; none are in items.json),
+// [{ plugin, type, category, name, count }]: 14.00 to 14.60's HighTower (the Marvel powers), 15.00's CosmosGameplay (the
+// Mandalorian's), 15.21's NightmareGameplay (the Predator's), 16.00's PrimalGameplay (Primal and Makeshift weapons, the bows).
+// A plugin's GameFeatureData scans folders of its own. Client and server register every built-in plugin as they start, whatever the
+// playlist (15.21 0x2849DB0), and that adds those folders to the asset manager (0x28591C0, 0x26336D0). Epic's table counts on it:
+// 15.10's Player Reference device is only in the plugin CRD_PlayerRef. A headless 15.21 server had none of them in the second the
+// hotfix came, and found and loaded every one a minute later. 🟡 The types up to 14.60 are read from the items' ItemType.
+// Not in it: Mantis (the Kingsman, vaulted: update1260.js), EventMode, vehicles' weapons, placeholders.
+const arrows = 12; // AthenaAmmoDataArrows' DropCount.
+export const pluginItems = perBuild((read) => Object.entries(read("creativeassets", {}).Plugins ?? {}).flatMap(([plugin, types]) => Object.entries(types)
+  .flatMap(([type, names]) => names.map((name) => ({ plugin, type, category: type === "Weapon" ? "Weapons" : "Consumables", name, count: type === "Ammo" ? arrows : 1 })))));
+
+// Those a Battle Royale player finds. HighTower's others are Marvel Knockout's copies of the powers, for its own loadouts.
+const found = {
+  HighTower: /^WID_(HighTower_.*_CoreBR|Assault_Stark_Athena_.*)$/i,
+  CosmosGameplay: /^WID_/i,
+  NightmareGameplay: /^WID_Nightmare_Cloak$/i,
+  PrimalGameplay: /^(WID_|AthenaAmmoData)/i
+};
+const unlistedPluginItems = (listed) => pluginItems().filter(({ plugin, name }) => found[plugin]?.test(name) && !listed.has(name.toLowerCase()))
+  .map(({ type, category, name, count }) => ({ type, category, name, count }));
+
+// For the build of the request (inBuild): [{ type, category, name, count }], in the order they are listed. listed: the lowercase names that have a row.
 export function unlistedWeapons(listed) {
   const ids = itemIds();
-  return [...battleRoyale(ids, listed), ...saveTheWorld(ids, listed)].map(({ id, type, category }) => ({ type, category, name: id }));
+  const own = (items) => items.map(({ id, type, category }) => ({ type, category, name: id }));
+  return [...own(battleRoyale(ids, listed)), ...unlistedPluginItems(listed), ...own(saveTheWorld(ids, listed))];
 }

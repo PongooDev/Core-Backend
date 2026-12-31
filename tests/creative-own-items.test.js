@@ -58,13 +58,23 @@ test("a playset is added as the item that places it, and one Creative lists adds
 });
 
 test("what the build doesn't have, or the game can't find, never gets a row", () => {
-  // Mistyped; a single prop; a game feature plugin's items; the lightsabers, which only 12.50 of the builds with a table has.
+  // Mistyped; a single prop; plugins that are left out; the lightsabers, which only 12.50 of the builds with a table has.
   const names = ["WID_Boss_Midass", "PPID_Prop_Fence", "WID_EventMode_Activator", "WID_UncleBrolly", "WID_Athena_Galileo_Lobster_Limo", "Hero_X", "WeaponData_KnockKnock"];
   const [{ rows }] = withItems(names, () => creativeInventoryTables("15083856"));
   assert.deepEqual(rows.map(({ Name, ...row }) => [Name, row]), Object.entries(shippedRows("15083856")));
   assert.deepEqual(added("13137020", names).map(shape), [["Weapon", "wid_athena_galileo_lobster_limo", "Weapons", 1, true]]);
   // Without a table of its own a build gets none.
   for (const build of ["10800459", "14937640", "9603448"]) assert.deepEqual(withItems(names, () => creativeInventoryTables(build)), [], build);
+});
+
+test("a game feature plugin's items are added on the versions that have them", () => {
+  const names = ["AGID_HighTower_Date_BallLightning", "wid_hightower_date_balllightning_corebr", "WID_Assault_Stark_Athena_SR_Ore_T03", "WID_HighTower_Vertigo_Punch_CoreBR", "AthenaAmmoDataArrows"];
+  assert.deepEqual(added("14550713", names).map(shape), [
+    ["AthenaGadget", "AGID_HighTower_Date_BallLightning", "Consumables", 1, true],
+    ["Consumable", "WID_HighTower_Date_BallLightning_CoreBR", "Consumables", 1, true],
+    ["Weapon", "WID_Assault_Stark_Athena_SR_Ore_T03", "Weapons", 1, true]]);
+  assert.deepEqual(added("15685441", names).map(shape), [["Ammo", "AthenaAmmoDataArrows", "Consumables", 12, true]]);
+  assert.deepEqual(added("13884634", names), []);
 });
 
 test("every build with a table knows its items' types, and agrees with the table on them", () => {
@@ -90,11 +100,17 @@ test("beside More Weapons in Creative an item is listed once", () => {
 
 test("the panel is told the versions of each name", async () => {
   assert.deepEqual(await ownItemVersions(["WID_Athena_Galileo_Lobster_Limo", "AGID_SpookyMist", "AGID_Sword", "WID_Boss_Midass", "PPID_Prop_Fence"]), [
-    { name: "WID_Athena_Galileo_Lobster_Limo", versions: "12.50", listed: "", prop: false },
-    { name: "AGID_SpookyMist", versions: "13.00 – 16.00", listed: "", prop: false },
-    { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.00", prop: false },
-    { name: "WID_Boss_Midass", versions: "", listed: "", prop: false },
-    { name: "PPID_Prop_Fence", versions: "", listed: "", prop: true }]);
+    { name: "WID_Athena_Galileo_Lobster_Limo", versions: "12.50", listed: "" },
+    { name: "AGID_SpookyMist", versions: "13.00 – 16.00", listed: "" },
+    { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.00" },
+    { name: "WID_Boss_Midass", versions: "", listed: "", reason: "unknown" },
+    { name: "PPID_Prop_Fence", versions: "", listed: "", reason: "prop" }]);
+  assert.deepEqual(await ownItemVersions(["WID_HighTower_Vertigo_Punch_CoreBR", "wid_hightower_wasabi_claws_corebr", "AGID_HighTower_Tapas_SkyStrike", "WID_UncleBrolly", "CID_028_Athena_Commando_F"]), [
+    { name: "WID_HighTower_Vertigo_Punch_CoreBR", versions: "14.60", listed: "" },
+    { name: "wid_hightower_wasabi_claws_corebr", versions: "14.30 – 14.60", listed: "" },
+    { name: "AGID_HighTower_Tapas_SkyStrike", versions: "14.10 – 14.60", listed: "" },
+    { name: "WID_UncleBrolly", versions: "", listed: "", reason: "leftOut" },
+    { name: "CID_028_Athena_Commando_F", versions: "", listed: "", reason: "cosmetic" }]);
 });
 
 test("the list is saved, refused when it isn't names, and changes the file a client gets", async () => {

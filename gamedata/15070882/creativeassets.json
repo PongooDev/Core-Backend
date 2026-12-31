@@ -880,5 +880,16 @@
   "PID_PG_WinterVillage_Gallery_c": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_c",
   "PID_PG_WinterVillage_Gallery_d": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_d",
   "PID_PG_WinterVillage_Gallery_e": "PG_PlaysetGrenade_Instance_WinterVillage_Gallery_e"
+ },
+ "Plugins": {
+  "CosmosGameplay": {
+   "AthenaGadget": [
+    "AGID_Cosmos_Jelly"
+   ],
+   "Weapon": [
+    "WID_Cosmos_AR_Athena_UC",
+    "WID_Sniper_Cosmos_Athena_VR"
+   ]
+  }
  }
 }
