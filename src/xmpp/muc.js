@@ -43,12 +43,13 @@ export function createRooms({ reply, replyError, stanzaError, isPublic = () => f
         codes.map((code) => xml("status", { code: String(code) }))));
   }
 
-  function leave(room, occupant, why = "left") {
+  // codes: more status codes for the one who leaves (307: the server took them out).
+  function leave(room, occupant, why = "left", codes = []) {
     note("leave", room, occupant.nick, occupant.connection, why);
     room.occupants.delete(occupant.nick);
     occupant.connection.rooms.delete(room.key);
     for (const other of [...room.occupants.values(), occupant]) {
-      other.connection.send(occupantPresence(room, occupant, other.connection.jid, other === occupant ? [110] : [], "unavailable"));
+      other.connection.send(occupantPresence(room, occupant, other.connection.jid, other === occupant ? [110, ...codes] : [], "unavailable"));
     }
     if (!room.occupants.size) rooms.delete(room.key);
     onLeave(occupant.connection, room);
@@ -197,6 +198,14 @@ export function createRooms({ reply, replyError, stanzaError, isPublic = () => f
         if (occupant) leave(room, occupant, "disconnected");
       }
       connection.rooms.clear();
+    },
+
+    // Takes a connection out of a room, by its name on any muc domain. Returns whether it was in it.
+    eject(connection, name, why) {
+      const room = rooms.get([...connection.rooms].find((roomKey) => roomKey.startsWith(`${name.toLowerCase()}@`)));
+      const occupant = room && occupantOf(room, connection);
+      if (occupant) leave(room, occupant, why, [307]);
+      return Boolean(occupant);
     },
 
     // Whether a connection is in a room, by its name on any muc domain.

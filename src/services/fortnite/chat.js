@@ -1,5 +1,6 @@
 import express from "express";
 import { requireAuth, requireOwnAccount } from "../../accounts/auth.js";
+import { currentBuild } from "../../builds/context.js";
 import { hasFounderChat } from "../../profiles/founders.js";
 
 // General chat (UFortOnlineAccount, sub_692330): with bShouldJoinGlobalChat (DefaultGame.ini) the client joins one of
@@ -32,10 +33,26 @@ export const chatWelcome = {
 const leftRoomsTimeoutMs = 3000;
 const afterLeaveMs = 1000;
 
-async function afterGlobalRoomLeft(xmpp, accountId) {
+// A chat that left and rejoined Global every few minutes (4.1, after the backend restarted with the game open): the client's
+// chat goes back into every room it was in as soon as it is connected again (Global, Founders and Battle Royale's), but
+// the Founders tab only counts a room it asked for itself (4.1 RVA 0x72DC90). At the next answer it joins Founders again,
+// JoinPublicRoom fails with "already joined room" (0x27D6E30), and a failed join asks for rooms again after up to 9
+// minutes (0xE769C0: RecommendChatFailureDelay, BackoffMultiplier and RandomWindow in DefaultGame.ini), each time leaving
+// Global first and each time failing again. So before the answer the client is taken out of the rooms it rejoined by
+// itself, which it handles as any exit ("Server initiated room exit", 0x27CB060), and the answer's joins work.
+// 6.20 moved general chat to UFortChatManager (cloudstorage.js), whose rejoining hasn't been read: left as it was.
+const chatManagerBuild = 4497486;
+
+async function afterGlobalRoomLeft(xmpp, accountId, target) {
   const globalRooms = [generalChatRooms.global, generalChatRooms.athena];
+  const allRooms = Object.values(generalChatRooms);
+  const ejects = Number(currentBuild()) < chatManagerBuild;
+  let ejected = ejects && xmpp.leaveRejoined(accountId, allRooms.filter((name) => name !== target));
   await xmpp.leftRooms(accountId, globalRooms, leftRoomsTimeoutMs);
-  const wait = xmpp.lastLeftRoom(accountId, globalRooms) + afterLeaveMs - Date.now();
+  // The Global tab leaves its own room; one it doesn't count as its own is still there now.
+  if (ejects && xmpp.leaveRejoined(accountId, [target])) ejected = true;
+  xmpp.askedForRooms(accountId);
+  const wait = xmpp.lastLeftRoom(accountId, ejected ? allRooms : globalRooms) + afterLeaveMs - Date.now();
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
 }
 
@@ -50,7 +67,7 @@ export function chatRoutes({ tokens, xmpp, profiles }) {
   // Everyone who played the 1.x builds before Battle Royale bought a founder's pack (paid early access); a Core account
   // without one gets no founders room (bHasFounderChat false), as Epic's answer to a Battle Royale-only account.
   router.post("/fortnite/api/game/v2/chat/:accountId/recommendGeneralChatRooms/:platform", requireAuth(tokens), requireOwnAccount, async (req, res) => {
-    await afterGlobalRoomLeft(xmpp, req.params.accountId);
+    await afterGlobalRoomLeft(xmpp, req.params.accountId, generalChatRooms.global);
     const founder = isFounder(req.params.accountId);
     res.json({
       elderChatRooms: [room(generalChatRooms.global)],
@@ -82,8 +99,8 @@ export function chatRoutes({ tokens, xmpp, profiles }) {
   // ("Purchase required to access founder chat."), where an empty list with bIsFounderChatDisabled would read as the
   // backend having founder chat switched off.
   const generalChatRoomsOfSubGame = async (req, res) => {
-    await afterGlobalRoomLeft(xmpp, req.params.accountId);
     const athena = req.params.subGame.toLowerCase() === "athena";
+    await afterGlobalRoomLeft(xmpp, req.params.accountId, athena ? generalChatRooms.athena : generalChatRooms.global);
     const shard = (roomName) => ({ ...room(roomName), publicFacingShardName: "" });
     const founder = isFounder(req.params.accountId);
     res.json({

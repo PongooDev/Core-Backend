@@ -623,6 +623,54 @@ test("3.2 keeps global chat through Battle Royale, Save the World and back to Ba
   }
 });
 
+// 4.1 on PS4, the backend restarted with the game open: the client goes back into all its rooms by itself, its Founders tab doesn't
+// count that room, and joining one it is in fails ("already joined room"), which asks for rooms again every few minutes.
+test("after a reconnect 4.1's chat settles: the rooms it rejoined by itself are left before the answer, and once", async () => {
+  const backend = await startBackend();
+  try {
+    const { accountId, token } = await userLogin(backend.port, "ChatRejoin");
+    const { client } = await login(backend.port, accountId, token);
+    const jid = (name) => `${name.toLowerCase()}@muc.${domain}/${accountId}`;
+    const inside = new Set(); // the client's own list of rooms: JoinPublicRoom refuses one that is in it
+    const join = async (name) => {
+      if (inside.has(name)) return false;
+      client.send(`<presence to="${jid(name)}"><x xmlns="http://jabber.org/protocol/muc"/></presence>`);
+      const self = await client.next((stanza) => stanza.name === "presence" && stanza.attrs.from === jid(name));
+      assert.equal(self.attrs.type, undefined, name);
+      inside.add(name);
+      return true;
+    };
+    const gone = async (name) => {
+      const left = await client.next((stanza) => stanza.name === "presence" && stanza.attrs.type === "unavailable" && stanza.attrs.from === jid(name));
+      inside.delete(name);
+      return left.child("x", "http://jabber.org/protocol/muc#user").elements.filter((element) => element.name === "status").map((element) => element.attrs.code);
+    };
+    const ask = () => send({ host: "127.0.0.1", port: backend.port, method: "POST", path: `/fortnite/api/game/v2/chat/${accountId}/recommendGeneralChatRooms/Campaign/psn`,
+      headers: { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-4.1-CL-4053532", Authorization: `bearer ${token}` } });
+
+    for (const name of ["GlobalBattleRoyale", "Founders", "Global"]) await join(name);
+    client.send(`<presence to="${jid("Global")}" type="unavailable"/>`);
+    const started = Date.now();
+    const answer = ask();
+    assert.deepEqual(await gone("Global"), ["110"]);
+    assert.deepEqual(await gone("Founders"), ["110", "307"]);
+    assert.deepEqual(await gone("GlobalBattleRoyale"), ["110", "307"]);
+    const { body } = await answer;
+    assert.ok(Date.now() - started >= 900 && Date.now() - started < 2500, "a moment after the exits, without running out the wait");
+    assert.equal(await join(body.globalChatRooms[0].roomName), true);
+    assert.equal(await join(body.founderChatRooms[0].roomName), true, "no failed join, so no more asking");
+
+    // The rooms of an answer are kept: a later request (another sub game) only leaves what the client leaves.
+    client.send(`<presence to="${jid("Global")}" type="unavailable"/>`);
+    assert.deepEqual(await gone("Global"), ["110"]);
+    await ask();
+    await client.nothing((stanza) => stanza.name === "presence" && stanza.attrs.type === "unavailable");
+    client.close();
+  } finally {
+    backend.close();
+  }
+});
+
 // Core-Backend #344: 6.20's Founders tab, in Battle Royale's lobby. 6.20 moved general chat to UFortChatManager, which
 // keeps bIsAthenaGlobalChatEnabled itself (+0x1F3). 6.x starts in Battle Royale, so the first sub game entered is Athena,
 // and UFortChatManager::AttemptJoinRecommendedChatRooms (0x10D2C80) then asks for rooms only with that setting, or with

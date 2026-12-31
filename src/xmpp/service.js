@@ -108,8 +108,12 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
   }
 
   const rooms = createRooms({ reply, replyError, stanzaError, isPublic: (name) => serverRooms.has(name.toLowerCase()), log: say, maxRooms,
-    onJoin: sendWelcome,
+    onJoin: (connection, room) => {
+      if (serverRooms.has(roomName(room)) && !connection.askedForRooms) connection.rejoined.add(roomName(room));
+      sendWelcome(connection, room);
+    },
     onLeave: (connection, room) => {
+      connection.rejoined.delete(roomName(room));
       if (serverRooms.has(roomName(room)) && connection.accountId) {
         let leaves = serverRoomLeaves.get(connection.accountId);
         if (!leaves) serverRoomLeaves.set(connection.accountId, (leaves = new Map()));
@@ -269,7 +273,7 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
   function handle(socket) {
     const connection = {
       socket, accountId: null, session: null, resource: null, jid: null, bare: null, domain: defaultDomain, mucDomain: `muc.${defaultDomain}`,
-      available: false, shown: false, presence: null, rooms: new Set(), closed: false, streamed: false, authFailed: false,
+      available: false, shown: false, presence: null, rooms: new Set(), askedForRooms: false, rejoined: new Set(), closed: false, streamed: false, authFailed: false,
       send(stanza) {
         if (this.closed || !socket.writable) return;
         socket.write(String(stanza));
@@ -389,6 +393,21 @@ export function createXmppService({ tokens, contactsOf = () => [], publicRooms =
         const timer = setTimeout(() => done(false), timeoutMs);
         leaveWaiters.add(check);
       });
+    },
+    // The client asked for general chat rooms (services/fortnite/chat.js): what it joins from here on is an answer's.
+    askedForRooms(accountId) {
+      for (const connection of resourcesOf(accountId)) connection.askedForRooms = true;
+    },
+    // Takes an account out of those of these server rooms (names before @muc.) its client went back into by itself, on a
+    // stream that hadn't asked for rooms yet. Returns whether it was in any.
+    leaveRejoined(accountId, names) {
+      let any = false;
+      for (const connection of resourcesOf(accountId)) {
+        for (const name of names) {
+          if (connection.rejoined.has(name.toLowerCase()) && rooms.eject(connection, name, "taken out: rejoined by itself, now asking for rooms")) any = true;
+        }
+      }
+      return any;
     },
     // When an account last left one of these server rooms (names before @muc.), or -Infinity if it hasn't while online.
     lastLeftRoom(accountId, names) {
