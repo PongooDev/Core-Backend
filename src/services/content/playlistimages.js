@@ -823,10 +823,15 @@ const epicPlaylistImagesFrom1550 = {
 };
 const playlistViolatorsFrom1550 = Object.fromEntries(Object.keys(creativeTiles1550).map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"]));
 // 16.00 (CL-15685441): the Zero Crisis Finale's and the three Creative LTMs' tiles, as Epic's own playlistinformation page still names them (read 2026-12-31, when the
-// finale had the violator LEAVING SOON), fetched from Epic's CDN the same day (200, 1024x512), each kept under its SHA-1. 🟡 Season 6's own Solo, Duos, Trios and
-// Squads tiles weren't found (that page has a later season's), so 16.00 keeps Season 5's.
+// finale had the violator LEAVING SOON), fetched from Epic's CDN the same day (200, 1024x512), each kept under its SHA-1. That page has a later season's
+// Solo, Duos, Trios and Squads tiles: Season 6's are the project's own copies of them, the middle of each at 500x500, put on a 1024x512 tile with its background carried
+// on to both sides (the mode menu shows a tile's middle).
 const playlistImages1600Build = 15685441;
 const epicPlaylistImagesFrom1600 = {
+  Playlist_DefaultSolo: `${tiles}/16BR_ModeTiles_Solo-1024x512-2a4eac5921cfd5666e4fa7a993cdf8d37cb7df77.jpg`,
+  Playlist_DefaultDuo: `${tiles}/16BR_ModeTiles_Duos-1024x512-e395e29e6062cb927b24c589014f85621f9dcfdf.jpg`,
+  Playlist_DefaultSquad: `${tiles}/16BR_ModeTiles_Squads-1024x512-6cf2d2dc5ad4e3ba33eed26acc3733f619348234.jpg`,
+  Playlist_Trios: `${tiles}/16BR_ModeTiles_Trios-1024x512-261e893829aceee64d8fa2c1580a0a5b3cf23f3c.jpg`,
   Playlist_Yogurt: `${tiles}/16BR_YogurtEvent_PlaylistTile-1024x512-7b21cd35971c2772107157be75517b8b83aa9706.png`,
   Playlist_Creative_LTM_CM: `${tiles}/16CM_LaraCroftManor-1024x512-3338d3b9ea65f09f5ae5d3e08f5fe4be2fa3ecd0.jpg`,
   Playlist_Creative_LTM_GVP: `${tiles}/CommunityCLTM_GreenVsPurpleGoGoated-1024x512-b929e0560ded29a31bbfc31bf2735b66a771b8d3.jpg`,
