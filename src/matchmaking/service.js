@@ -392,6 +392,11 @@ export const fillSquadReservationBuild = 6822798;
 const lateJoinMarginMs = 15_000;
 const lateJoinStaleMs = 5_000;
 const lateArrivalMs = 60_000;
+// A match whose playlist lets players join in progress (Party Royale's bAllowJoinInProgress and bSkipWarmup: it has no warmup) takes
+// parties the same way for as long as it runs, up to the playlist's players, whatever the panel's late joining says. Its
+// server says so in its reports (joinInProgress), which then come every 5 s; the places of the players who left are free again.
+// Epic's service sent such a server a BackfillMatch on its backfill connection (acceptBackfill).
+const joinInProgressStaleMs = 15_000;
 
 // The match start countdown (Core-Backend #160): from 1.7.2 to 2.4.2 the matchmaking panel showed "Match starting in
 // 1:48... / Players Connected: 87" while a match formed. Queued's status map ({ticketId, queuedPlayers,
@@ -853,7 +858,9 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     if (match) sessions.setMatch?.(sessionId, { ...match, parties: [...match.parties], players: [...match.players], noFill: [...match.noFill] });
   };
   // Matches in their warmup that take late parties, by session id: {matchId, bucketId, maxPlayers, players (the
-  // accounts connected, as the server reported them), heard, until, parties: [{key, players, size, sent}]}.
+  // accounts connected, as the server reported them), heard, until, parties: [{key, players, size, sent}]}. A running match that
+  // is joined in progress has joinInProgress, no end (until Infinity), assigned (the first players, on their way too) and arrived
+  // (everyone its server has reported).
   const lateJoins = new Map();
   // Every server whose region counts as having a server, by session id: the registered ones and those hosting a match
   // (they register again once it ends), until their session goes.
@@ -1124,7 +1131,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       if (!session) matches.delete(sessionId);
       // Once its bus has left the server turns everyone away ("Match has started", AFortGameModeAthena::PreLogin): a player who
       // didn't get in, or who left and queues again, gets a new match. A party's own match (Playground, Creative) stays theirs.
-      else if (session.ended || (match.started && !match.partyOnly)) continue;
+      else if (session.ended || (match.started && !match.partyOnly) || hasLeft(lateJoins.get(sessionId), party)) continue;
       else if (now - match.assigned <= partyMemberMs && match.parties.has(party.key)) return [sessionId, match];
     }
     return null;
@@ -1559,28 +1566,34 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   }
 
   // The players sent to a match in its warmup who haven't connected yet (for lateArrivalMs).
-  const pendingOf = (open, now) => open.parties.filter((entry) => now - entry.sent < lateArrivalMs).flatMap((entry) => entry.players).filter((id) => !open.players.has(id)).length;
+  const pendingOf = (open, now) => new Set([...(open.assigned ? [open.assigned] : []), ...open.parties].filter((entry) => now - entry.sent < lateArrivalMs)
+    .flatMap((entry) => entry.players).filter((id) => !open.players.has(id) && !open.arrived?.has(id))).size;
+  // Whether a player was in a match joined in progress and left it: they queue for it as anyone else, if it still has room.
+  const hasLeft = (open, { ticket }) => open?.joinInProgress === true && open.arrived.has(ticket.accountId) && !open.players.has(ticket.accountId);
+  const isStale = (open, now) => now - open.heard > (open.joinInProgress ? joinInProgressStaleMs : lateJoinStaleMs);
 
   // The match in its warmup a party goes to: the one its party's earlier member was sent to, else (late joining on) one
   // for the party's queue with room and enough of its warmup left. [sessionId, open] or null.
   function lateJoinFor(party, key, anyRegion, mates = new Set()) {
     const now = Date.now();
     for (const [sessionId, open] of lateJoins) {
-      if (!sessions.get(sessionId) || now - open.heard > lateJoinStaleMs) lateJoins.delete(sessionId);
-      else if (open.parties.some((entry) => entry.key === party.key)) return [sessionId, open];
+      if (!sessions.get(sessionId) || isStale(open, now)) lateJoins.delete(sessionId);
+      else if (open.parties.some((entry) => entry.key === party.key) && !hasLeft(open, party)) return [sessionId, open];
     }
-    if (!lateJoin()) return null;
     // The match its lobby party's other players are in comes first.
     const withMate = ([sessionId, open]) => holdsMate(mates, [...open.players, ...open.parties.flatMap((entry) => entry.players), ...(matches.get(sessionId)?.players ?? [])]);
     for (const [sessionId, open] of [...lateJoins].sort((a, b) => withMate(b) - withMate(a))) {
+      if (!lateJoin() && !open.joinInProgress) continue;
       const pending = pendingOf(open, now);
+      // A player coming back to their party counts alone, as the others are in the match.
+      const size = open.joinInProgress ? Math.max(1, party.size - party.ticket.partyPlayerIds.filter((id) => open.players.has(id)).length) : party.size;
       // The match's server (a host until its session goes) takes its server regions' parties (Core-Backend #142), and
       // only while its game modes take the playlist (#227: the admin panel may have changed them since the match began).
       const host = hosts.get(sessionId);
       const wanted = host ? bucketKey(inServerRegion(host, party.ticket.bucketId), { anyRegion }) : key;
       if (host && !hostsMode(host, party.ticket.bucketId, party.ticket.build)) continue;
       if (open.until - now >= lateJoinMarginMs && (open.customKey ?? null) === party.customKey && (open.customScope ?? null) === customScopeOf(party.ticket) && bucketKey(open.bucketId, { anyRegion }) === wanted
-        && open.players.size + pending + party.size <= open.maxPlayers) {
+        && open.players.size + pending + size <= open.maxPlayers) {
         return [sessionId, open];
       }
     }
@@ -1588,11 +1601,17 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   }
 
   function joinLate(party, sessionId, open) {
+    const when = open.joinInProgress ? "while it runs" : "in its warmup";
+    if (hasLeft(open, party)) {
+      open.parties = open.parties.filter((entry) => entry.key !== party.key);
+      for (const id of party.ticket.partyPlayerIds) if (!open.players.has(id)) open.arrived.delete(id);
+    }
     if (open.parties.some((entry) => entry.key === party.key)) {
-      say(`${party.ticket.accountId} follows their party to match ${open.matchId} in its warmup (session ${sessionId})`);
+      say(`${party.ticket.accountId} follows their party to match ${open.matchId} ${when} (session ${sessionId})`);
     } else {
       open.parties.push({ key: party.key, players: [...party.ticket.partyPlayerIds], size: party.size, sent: Date.now() });
-      say(`${party.ticket.accountId} (party of ${party.size}) joins match ${open.matchId} in its warmup, ${Math.round((open.until - Date.now()) / 1000)} s left (session ${sessionId})`);
+      say(`${party.ticket.accountId} (party of ${party.size}) joins match ${open.matchId} ${when}, ${open.joinInProgress ? `${open.players.size} of ${open.maxPlayers} players in it`
+        : `${Math.round((open.until - Date.now()) / 1000)} s left`} (session ${sessionId})`);
     }
     matches.get(sessionId)?.parties.add(party.key);
     if (!fills(party)) {
@@ -1603,7 +1622,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // (#160). Its players connected are the match's and those on their way, this party among them.
     const now = Date.now();
     recordWait(party);
-    play(party, sessionId, open.matchId, { players: open.players.size + pendingOf(open, now), delaySec: (open.until - now) / 1000 });
+    play(party, sessionId, open.matchId, open.joinInProgress ? null : { players: open.players.size + pendingOf(open, now), delaySec: (open.until - now) / 1000 });
   }
 
   // The session of the match whose players these are: one taking late parties, else the last one this service assigned
@@ -1636,9 +1655,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
   // A Core gameserver's report during its match's warmup: the accounts connected to it, whether it takes late parties
   // and how long its warmup has left. {sessionId, open, maxPlayers, parties: [[accountId]]} (the late parties sent there,
   // for the server to keep each party on one team, and noFill: the match's players whose party doesn't fill, CoreV2 #233),
-  // or null for a match this service doesn't know. reportedSessionId: the session the server says it is; one that names none is found by
+  // or null for a match this service doesn't know. joinInProgress: the most players of the playlist of a match that runs without a
+  // warmup and takes players all along (null for any other). reportedSessionId: the session the server says it is; one that names none is found by
   // its players.
-  function warmup({ accountIds, open, secondsLeft, started = false, allowBackfill = null, sessionId: reportedSessionId = null }) {
+  function warmup({ accountIds, open, secondsLeft, started = false, allowBackfill = null, joinInProgress = null, sessionId: reportedSessionId = null }) {
     const sessionId = reportedSessionId ?? matchSessionOf(accountIds);
     if (!sessionId || !sessions.get(sessionId) || (reportedSessionId && !matches.has(sessionId))) return null;
     const match = matches.get(sessionId);
@@ -1667,7 +1687,7 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       if (lateJoins.delete(sessionId)) say(`Match ${match.matchId} (session ${sessionId}) takes no more parties`);
       return { sessionId, playlistId, playlistName, build, open: false, partyOnly: true, maxPlayers: match.maxPlayers, parties: [], noFill };
     }
-    if (!open || !lateJoin() || !(secondsLeft > 0)) {
+    if (!joinInProgress && (!open || !lateJoin() || !(secondsLeft > 0))) {
       if (lateJoins.delete(sessionId)) say(`Match ${entry.matchId} (session ${sessionId}) takes no more parties`);
       return { sessionId, playlistId, playlistName, build, open: false, maxPlayers: entry?.maxPlayers ?? match?.maxPlayers ?? null, parties: partiesIn(match, entry), squads: match?.squads ?? [], noFill };
     }
@@ -1676,13 +1696,22 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const session = sessions.get(sessionId);
       entry = { matchId: match.matchId, bucketId: match.bucketId, customKey: match.customKey ?? null, customScope: match.customScope ?? null, maxPlayers: match.maxPlayers || session.maxPublicPlayers + session.maxPrivatePlayers,
         parties: [] };
+      if (joinInProgress) {
+        Object.assign(entry, { joinInProgress: true, room: entry.maxPlayers, maxPlayers: Math.min(entry.maxPlayers, joinInProgress), arrived: new Set(),
+          assigned: { players: (match.assignedParties ?? []).flat(), sent: match.assigned } });
+      }
       lateJoins.set(sessionId, entry);
-      say(`Match ${entry.matchId} (session ${sessionId}, bucket ${entry.bucketId}) takes late parties during its warmup, up to ${entry.maxPlayers} players`);
+      say(`Match ${entry.matchId} (session ${sessionId}, bucket ${entry.bucketId}) takes late parties ${joinInProgress ? "for as long as it runs" : "during its warmup"}, up to ${entry.maxPlayers} players`);
     }
     const now = Date.now();
     entry.players = new Set(accountIds);
     entry.heard = now;
-    entry.until = now + secondsLeft * 1000;
+    entry.until = entry.joinInProgress ? Infinity : now + secondsLeft * 1000;
+    if (entry.joinInProgress) {
+      entry.maxPlayers = Math.min(entry.room, joinInProgress ?? entry.maxPlayers);
+      for (const id of accountIds) entry.arrived.add(id);
+      entry.parties = entry.parties.filter((party) => now - party.sent < lateArrivalMs || party.players.some((id) => entry.players.has(id)));
+    }
     placeWaiting();
     return { sessionId, playlistId, playlistName, build, open: true, maxPlayers: entry.maxPlayers, parties: partiesIn(match, entry), squads: match?.squads ?? [], noFill };
   }
@@ -1694,8 +1723,8 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     const forming = [...servers].flatMap((server) => (server.forming && !server.forming.sent ? server.forming.parties : []));
     if ([...waiting, ...forming].some((party) => !party.ws.closed && party.ticket.customKeyHost && customScopeOf(party.ticket) === scope)) return true;
     const now = Date.now();
-    return lateJoin() && [...lateJoins].some(([sessionId, open]) => (open.customScope ?? null) === scope && sessions.get(sessionId)
-      && now - open.heard <= lateJoinStaleMs && open.until - now >= lateJoinMarginMs);
+    return [...lateJoins].some(([sessionId, open]) => (lateJoin() || open.joinInProgress) && (open.customScope ?? null) === scope && sessions.get(sessionId)
+      && !isStale(open, now) && open.until - now >= lateJoinMarginMs);
   }
 
   function acceptPlayer(ws, ticket) {
@@ -1880,6 +1909,6 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     state: () => ({ servers: [...servers].map(({ sessionId, maxPlayers, forming, region }) => ({ sessionId, region, maxPlayers, forming: forming?.matchId ?? null })),
       waiting: waiting.length, matches: [...matches].map(([sessionId, { matchId, bucketId, customKey }]) => ({ sessionId, matchId, bucketId, customKey })),
       lateJoin: [...lateJoins].map(([sessionId, { matchId, players, maxPlayers, until }]) => ({ sessionId, matchId, players: players.size, maxPlayers,
-        secondsLeft: Math.max(0, Math.round((until - Date.now()) / 1000)) })) })
+        secondsLeft: Number.isFinite(until) ? Math.max(0, Math.round((until - Date.now()) / 1000)) : null })) })
   };
 }

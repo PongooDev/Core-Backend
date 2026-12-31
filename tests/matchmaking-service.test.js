@@ -1206,6 +1206,100 @@ test("with late joining on, a match in its warmup takes the parties that queue a
   }
 });
 
+// Party Royale: no warmup, and its playlist has bAllowJoinInProgress and bSkipWarmup (15.50's Playlist_Papaya, MaxPlayers 48).
+test("a running match that is joined in progress takes parties up to its playlist's players, with late joining off", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 0, lateJoin: false });
+  const connections = [];
+  try {
+    const token = await dedicatedServerToken(backend.port);
+    const server = await regionServer(backend, "CoreServer1", "NA");
+    connections.push(server.connection);
+    const [first, second, third, fourth, fifth, mateOne, mateTwo] = await Promise.all(["JipOne", "JipTwo", "JipThree", "JipFour", "JipFive", "JipMateOne", "JipMateTwo"]
+      .map((name) => userLogin(backend.port, name)));
+    connections.push(await queueParty(backend, first, [first, second]));
+    const assign = await nextOf(server.connection, "AssignMatch");
+    server.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    assert.equal(await server.connection.next(), null);
+    const report = async (players, extra = { joinInProgress: true, playlistMaxPlayers: 4 }) => (await reportWarmup(backend, token,
+      { phase: "None", accountIds: players.map(({ accountId }) => accountId), secondsLeft: 0, sessionId: server.session.id, ...extra })).body;
+    const queue = async (player, party) => {
+      const connection = await queueParty(backend, player, party);
+      connections.push(connection);
+      return connection;
+    };
+    const joins = async (connection) => assert.equal((await nextOf(connection, "Play")).payload.sessionId, server.session.id);
+    const waits = async (connection) => assert.equal(JSON.parse(await connection.next()).payload.state, "Queued");
+    // The answer names the parties sent to the match.
+    const wasSent = ({ accountId }) => answer.parties.some((party) => party[0] === accountId);
+
+    // A server from before it names no joinInProgress: closed, as any match without a warmup was.
+    let answer = await report([first, second], {});
+    assert.deepEqual([answer.sessionId, answer.open], [server.session.id, false]);
+    const early = await queue(third);
+    await waits(early);
+
+    // The playlist takes players: the waiting one goes in. The first two count while they load.
+    answer = await report([]);
+    assert.deepEqual([answer.open, answer.maxPlayers, answer.lateJoin], [true, 4, false]);
+    await joins(early);
+    // One place left: a party of two waits together, and one player takes it.
+    const pair = await queue(mateOne, [mateOne, mateTwo]);
+    await waits(pair);
+    await joins(await queue(fourth));
+    answer = await report([first, second, third, fourth]);
+    assert.deepEqual([wasSent(fourth), wasSent(mateOne)], [true, false]);
+
+    // One leaves: the pair still doesn't fit, a player alone takes the place, and who left has no claim to it.
+    await report([second, third, fourth]);
+    await joins(await queue(fifth));
+    const back = await queue(first);
+    await waits(back);
+    answer = await report([second, third, fourth]);
+    assert.deepEqual([wasSent(fifth), wasSent(mateOne), answer.parties.some((party) => party.length === 1 && party[0] === first.accountId)], [true, false, false]);
+    back.close();
+
+    // Two have left: the pair goes in, on one team.
+    answer = await report([second, fifth]);
+    await joins(pair);
+    answer = await report([second, fifth]);
+    assert.ok(answer.parties.some((party) => party.length === 2 && party.includes(mateOne.accountId) && party.includes(mateTwo.accountId)));
+
+    // Everybody has left: the match still takes players, those who were in it too.
+    await report([second, fifth, mateOne, mateTwo]);
+    answer = await report([]);
+    assert.deepEqual([answer.sessionId, answer.open], [server.session.id, true]);
+    await joins(await queue(third));
+    // Its end: nobody more.
+    answer = await report([third], {});
+    assert.equal(answer.open, false);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
+test("a match joined in progress takes no more players than its server, and a Battle Royale one stays closed", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 0, lateJoin: false });
+  const connections = [];
+  try {
+    const token = await dedicatedServerToken(backend.port);
+    const server = await regionServer(backend, "CoreServer1", "NA");
+    const player = await regionPlayer(backend, "JipRoom", "NA");
+    connections.push(server.connection, player.connection);
+    const assign = await nextOf(server.connection, "AssignMatch");
+    server.connection.send(JSON.stringify({ name: "AssignMatchResult", payload: { matchId: assign.payload.matchId, result: "ready" } }));
+    await nextOf(player.connection, "Play");
+    const report = async (body) => (await reportWarmup(backend, token, { phase: "None", accountIds: [player.accountId], secondsLeft: 0, sessionId: server.session.id, ...body })).body;
+    for (const phase of ["None", "Warmup", "Aircraft", "SafeZones"]) assert.equal((await report({ phase, secondsLeft: 30 })).open, false, phase);
+    assert.equal((await report({ joinInProgress: true })).open, false, "without the playlist's players");
+    const answer = await report({ joinInProgress: true, playlistMaxPlayers: 150 });
+    assert.deepEqual([answer.open, answer.maxPlayers], [true, 100]);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
 // A lobby party of the party service (services/party/parties.js): its captain's, joined by the others.
 async function lobbyParty(backend, [captain, ...others]) {
   const joinInfo = ({ accountId }) => ({ connection: { id: `${accountId}@prod.ol.epicgames.com/V2:Fortnite:WIN::${accountId}`, meta: {} }, meta: {} });
