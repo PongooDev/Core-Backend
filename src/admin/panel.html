@@ -13479,6 +13479,14 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.hiddenCreativeItems === true, (checked) =>
               save({ hiddenCreativeItems: checked }, checked ? "Creative shows its hidden items" : "Creative's hidden items stay hidden"))),
           el("p", { class: "note", text: "When enabled, the Creative inventory also has the prefabs, galleries, devices and items that are in the game but were hidden, and a few island settings the menus leave out. Some are unfinished: a name, a picture or a setting can be missing. Restart your game servers after a change; players see it the next time they start the game. After you turn this off, what was already placed on an island stays there." }));
+      const panelCreativeWeapons = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "More Weapons in Creative (11.11+)" }),
+              settings.creativeWeapons ? chip("On", "good") : chip("Off")),
+            toggleSwitch(settings.creativeWeapons === true, (checked) =>
+              save({ creativeWeapons: checked }, checked ? "Creative also has Battle Royale and Save the World weapons" : "Creative has only its own weapons"))),
+          el("p", { class: "note", text: "When enabled, the Creative inventory also has the Battle Royale weapons and items it leaves out, like mythic, exotic and vaulted ones, and Save the World's weapons and traps, one of each rarity. Some may miss a picture or not work in Creative. Restart your game servers after a change; players see it the next time they start the game." }));
       const panelChapterTwoIntro = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const modes = [["once", "Once per account"], ["always", "Every launch"], ["off", "Off"]];
@@ -13832,7 +13840,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInCosmetics, panelUnreleasedIslands, panelHiddenCreativeItems, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInCosmetics, panelUnreleasedIslands, panelHiddenCreativeItems, panelCreativeWeapons, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
 

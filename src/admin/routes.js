@@ -1808,6 +1808,7 @@ export function adminRoutes(context) {
       exclusiveItems: req.body?.exclusiveItems,
       unreleasedIslands: req.body?.unreleasedIslands,
       hiddenCreativeItems: req.body?.hiddenCreativeItems,
+      creativeWeapons: req.body?.creativeWeapons,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
       superchargedXp: req.body?.superchargedXp,

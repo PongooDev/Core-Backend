@@ -1,6 +1,8 @@
 import { currentBuild, inBuild } from "../builds/context.js";
 import { athenaCreativeInventory } from "../gamedata/athena.js";
+import { getItem } from "../gamedata/items.js";
 import { dataBuilds, perBuild } from "../gamedata/read.js";
+import { unlistedWeapons } from "./creativeweapons.js";
 
 // Update v11.11's Creative note, "Added the Legendary Tactical Submachine Gun" (13 November 2019). 11.11's (CL-10082788) paks have
 // the weapon, WID_Pistol_Scavenger_Athena_SR_Ore_T03, but the Creative inventory's list (DefaultGameDataBR's CreativeInventoryTable,
@@ -34,25 +36,49 @@ export function configureHiddenCreativeItems(provider) {
   enabled = typeof provider === "function" ? provider : () => provider === true;
 }
 
-const assetName = ({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName;
+// The Battle Royale and Save the World weapons, items and traps Creative leaves out (#612, creativeweapons.js), a switch of its own.
+let weaponsEnabled = () => false;
+export function configureCreativeWeapons(provider) {
+  weaponsEnabled = typeof provider === "function" ? provider : () => provider === true;
+}
 
-function withHiddenItems(rows, unlisted) {
-  const shown = Object.fromEntries(Object.entries(rows).map(([name, row]) => [name, assetName(row) === "None" ? row : { ...row, bIncluded: true }]));
+const assetName = ({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName;
+const weaponCategories = ["ECreativeItemCategory::Weapons", "ECreativeItemCategory::Consumables"];
+// A hidden weapon or consumable the game can find: 15.21's WID_UncleBrolly lies in no folder its asset manager scans, and has no item data here.
+const isHiddenWeapon = ({ Category, ItemPrimaryAssetId }) => weaponCategories.includes(Category)
+  && (!["Weapon", "Consumable"].includes(ItemPrimaryAssetId.PrimaryAssetType.Name) || getItem(`Weapon:${ItemPrimaryAssetId.PrimaryAssetName}`) !== undefined);
+// The traps of creativeitems.json that are Battle Royale's; the others are Creative's devices.
+const battleRoyaleTrap = /_Athena$|^TID_ZippyTrout/i;
+
+const showRows = (rows, which) => Object.fromEntries(Object.entries(rows).map(([name, row]) => [name, assetName(row) !== "None" && which(row) ? { ...row, bIncluded: true } : row]));
+
+// Rows for the items that have none, [{ type, category, name }], each at the end of its category.
+function addRows(rows, items) {
+  const all = { ...rows };
   const listed = new Set(Object.values(rows).map((row) => assetName(row).toLowerCase()));
   let next = Math.max(-1, ...Object.keys(rows).map(Number).filter(Number.isInteger)) + 1;
-  for (const [type, categories] of Object.entries(unlisted)) {
-    for (const [category, names] of Object.entries(categories)) {
-      const Category = `ECreativeItemCategory::${category}`;
-      let last = Math.max(0, ...Object.values(shown).filter((row) => row.Category === Category).map(({ SortPriority }) => SortPriority));
-      for (const name of names.filter((one) => !listed.has(one.toLowerCase()))) {
-        last += 1;
-        shown[next] = { Category, ItemPrimaryAssetId: { PrimaryAssetType: { Name: type }, PrimaryAssetName: name },
-          Count: type === "Trap" ? 5 : 1, SortPriority: last, bIncluded: true };
-        next += 1;
-      }
-    }
+  const last = {};
+  for (const { Category, SortPriority } of Object.values(rows)) last[Category] = Math.max(last[Category] ?? 0, SortPriority);
+  for (const { type, category, name } of items) {
+    if (listed.has(name.toLowerCase())) continue;
+    const Category = `ECreativeItemCategory::${category}`;
+    last[Category] = (last[Category] ?? 0) + 1;
+    all[next] = { Category, ItemPrimaryAssetId: { PrimaryAssetType: { Name: type }, PrimaryAssetName: name },
+      Count: type === "Trap" ? 5 : 1, SortPriority: last[Category], bIncluded: true };
+    next += 1;
   }
-  return shown;
+  return all;
+}
+
+const listOf = (unlisted) => Object.entries(unlisted).flatMap(([type, categories]) => Object.entries(categories)
+  .flatMap(([category, names]) => names.map((name) => ({ type, category, name }))));
+
+const withHiddenItems = (rows) => addRows(showRows(rows, () => true), listOf(unlistedItems()));
+
+function withWeapons(rows) {
+  const shown = addRows(showRows(rows, isHiddenWeapon),
+    listOf(unlistedItems()).filter(({ type, name }) => type === "Trap" && battleRoyaleTrap.test(name)));
+  return addRows(shown, unlistedWeapons(new Set(Object.values(shown).map((row) => assetName(row).toLowerCase()))));
 }
 
 // FortRuntimeOptions' lists of Creative island settings the client's menus leave out. DisabledMatchmakingKnobs is in the images from
@@ -69,12 +95,16 @@ export function creativeInventoryTables(changelist = currentBuild()) {
   const build = String(changelist);
   const smg = Number(changelist) === legendaryTacticalSmgBuild;
   const hidden = enabled() === true && dataBuilds.includes(build);
-  if (!smg && !hidden) return [];
+  const weapons = weaponsEnabled() === true && dataBuilds.includes(build);
+  if (!smg && !hidden && !weapons) return [];
   const { table, rows } = inBuild(build, athenaCreativeInventory) ?? {};
   if (!table || !rows) return [];
   const own = smg ? withLegendaryTacticalSmg(rows) : null;
-  if (!hidden) return own ? tableUpdate(table, own) : [];
-  return tableUpdate(table, withHiddenItems(own ?? rows, inBuild(build, unlistedItems)));
+  if (!hidden && !weapons) return own ? tableUpdate(table, own) : [];
+  return tableUpdate(table, inBuild(build, () => {
+    const items = hidden ? withHiddenItems(own ?? rows) : own ?? rows;
+    return weapons ? withWeapons(items) : items;
+  }));
 }
 
 function withLegendaryTacticalSmg(rows) {

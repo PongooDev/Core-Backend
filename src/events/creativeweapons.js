@@ -1,0 +1,74 @@
+import { getItem, itemIds } from "../gamedata/items.js";
+
+// The Battle Royale and Save the World weapons, items and traps the Creative inventory has no row for (Core-Backend #612, the admin
+// panel's switch creativeWeapons, off by default), from the build's own item data. creativeinventory.js makes the rows.
+// The client's menu takes a row of any item its asset manager finds (15.21 UFortCreativeItemListPanelData::GetAssetsToLoadFromDataTable
+// 0x5B9BB20: every bIncluded row, no limit) and finds the row of an item again by comparing ids (FindItemInListTable 0x5BBE940), so the
+// row needs the item's own primary asset id. DefaultGame.ini scans Save the World's folders (/Game/Items/Weapons, /Game/Items/Traps)
+// for the same types as Battle Royale's, so its items resolve there too: a headless 15.21 server (Battle Royale) found and loaded every row added here.
+
+// That id's type is the item's ItemType, not its folder: items.json has every one of these as Weapon. The items the lists below take
+// that are EFortItemType::Consumable, from 15.21's assets (🟡 the same on the other builds).
+const consumables = new Set(["athena_chillbronco_vr", "athena_dishfries", "athena_silverblazer_v2_vr", "wid_athena_apple", "wid_athena_applesun",
+  "wid_athena_applesun_r", "wid_athena_banana", "wid_athena_battleflopper", "wid_athena_bottomlesschugjug", "wid_athena_cabbage",
+  "wid_athena_candycorn", "wid_athena_coconut", "wid_athena_corn", "wid_athena_dangergrape", "wid_athena_dangergrape_vr",
+  "wid_athena_flopper_fireflopper", "wid_athena_flopper_hopflopper", "wid_athena_flopper_jellyfish", "wid_athena_flopper_rift",
+  "wid_athena_flopper_shield", "wid_athena_flopper_snowman", "wid_athena_flopper_thermal", "wid_athena_flopper_zero",
+  "wid_athena_frenchyedoc_jwfriendly", "wid_athena_frenchyedoc_jwunfriendly", "wid_athena_hopdrop", "wid_athena_jellybean",
+  "wid_athena_mechanicflopper", "wid_athena_pepper", "wid_athena_peppermint", "wid_athena_shieldmushroom", "wid_athena_slurpmushroom",
+  "wid_athena_thermaltaffy", "wid_athena_witchbroom"]);
+
+// Left out: test items; and what no player holds as an item of its own: pickaxes, the weapons of vehicles, of a gadget (Creepin'
+// Cardboard, Sneaky Snowman and Bandage Bazooka are AthenaGadgets) and of a mode (the flag, the phone, the bench), and two unfinished
+// ones still called by their codenames.
+const testId = /test|debug|proto|tbd|placeholder|(^|_)(dev|wip)(_|$)/;
+const testName = /\b(test|debug|tbd|placeholder)\b/i;
+const notAnItem = new RegExp(["(^|_)harvest_", "^(ferret|meatball|shipcannon)_weapon", "^athena_(coolcarpet|sneakysnowmanv2)$", "^wid_athena_sneakysnowmanv3$",
+  "^wid_(lotus_mustache|octopus_weapon|galileo_weapon|petrol_pump)$", "^wid_(flag_melee|creativetool|athena_wumba)$", "^wid_(tinstack|battlelab_elephantgarlic)$"].join("|"));
+
+const rarities = ["Handmade", "Ordinary", "Sturdy", "Quality", "Fine", "Elegant", "Masterwork"];
+const idOf = (templateId) => templateId.slice(templateId.indexOf(":") + 1).toLowerCase();
+const sameWeapon = ({ name, rarity }) => `${(name ?? "").trim().toLowerCase()}|${rarity}`;
+const family = (id) => id.replace(/_(c|uc|r|vr|sr|ur)(?=_|$)/, "");
+const byWeapon = (a, b) => family(a.id).localeCompare(family(b.id), "en") || rarities.indexOf(a.item.rarity) - rarities.indexOf(b.item.rarity) || a.id.localeCompare(b.id, "en");
+const usable = (id, item) => Boolean(item?.name?.trim()) && !testId.test(id) && !testName.test(item.name);
+
+// Battle Royale's: weapon items with its tags (Save the World's have none of them). One of each name and rarity, also against what
+// Creative lists: the others are a boss's, a vault's or a mode's copy.
+function battleRoyale(ids, listed) {
+  const weapons = ids.filter((templateId) => templateId.startsWith("Weapon:")).map((templateId) => ({ id: idOf(templateId), item: getItem(templateId) }));
+  const taken = new Set(weapons.filter(({ id }) => listed.has(id)).map(({ item }) => sameWeapon(item)));
+  const found = [];
+  for (const { id, item } of weapons.sort((a, b) => a.id.length - b.id.length || a.id.localeCompare(b.id, "en"))) {
+    const tags = item.tags ?? [];
+    if (listed.has(id) || !tags.some((tag) => /^(Rarity|Item\.(Weapon|Consumable))\./i.test(tag)) || !usable(id, item) || notAnItem.test(id) || taken.has(sameWeapon(item))) continue;
+    taken.add(sameWeapon(item));
+    const carried = consumables.has(id) || (tags.some((tag) => /^(Item\.Consumable|Athena\.ItemAction)(\.|$)/i.test(tag)) && !tags.some((tag) => /^Item\.Weapon\./i.test(tag)));
+    found.push({ id, item, type: consumables.has(id) ? "Consumable" : "Weapon", category: carried ? "Consumables" : "Weapons" });
+  }
+  return found.sort(byWeapon);
+}
+
+// Save the World's: what its schematics craft (Schematic:sid_<x> makes Weapon:wid_<x> or Trap:tid_<x>), which leaves out everything a
+// player can't have. One of each weapon and rarity: the highest level's, of ore rather than crystal.
+function saveTheWorld(ids, listed) {
+  const best = new Map();
+  for (const schematic of ids.filter((templateId) => templateId.startsWith("Schematic:sid_"))) {
+    const made = schematic.slice("Schematic:sid_".length).toLowerCase();
+    const [type, id] = [["Weapon", `wid_${made}`], ["Trap", `tid_${made}`]].find(([kind, name]) => getItem(`${kind}:${name}`)) ?? [];
+    if (!type || listed.has(id) || made.includes("athena")) continue;
+    const item = getItem(`${type}:${id}`);
+    if (!usable(id, item)) continue;
+    const [, weapon, material, level] = /^(.*?)(?:_(ore|crystal))?(?:_t(\d+))?$/.exec(id);
+    const rank = Number(level ?? 0) * 2 + (material === "crystal" ? 0 : 1);
+    const key = `${weapon}|${item.rarity}`;
+    if (!best.has(key) || best.get(key).rank < rank) best.set(key, { id, item, type, category: type === "Trap" ? "Devices" : "Weapons", rank });
+  }
+  return [...best.values()].sort(byWeapon);
+}
+
+// For the build of the request (inBuild): [{ type, category, name }], in the order they are listed. listed: the lowercase names that have a row.
+export function unlistedWeapons(listed) {
+  const ids = itemIds();
+  return [...battleRoyale(ids, listed), ...saveTheWorld(ids, listed)].map(({ id, type, category }) => ({ type, category, name: id }));
+}
