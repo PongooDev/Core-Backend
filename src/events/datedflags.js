@@ -204,8 +204,12 @@ export const season14EndDay = Date.parse("2020-12-02T00:00:00.000Z");
 // Chapter 2 Season 5's replay: its 104 days, 2 December 2020 to 15 March 2021 (Chapter 2 Season 6 began 16 March).
 export const season15FirstDay = Date.parse("2020-12-02T00:00:00.000Z");
 export const season15EndDay = Date.parse("2021-03-16T00:00:00.000Z");
+// Chapter 2 Season 6's replay: its 84 days, 16 March to 7 June 2021 (Chapter 2 Season 7 began 8 June).
+export const season16FirstDay = Date.parse("2021-03-16T00:00:00.000Z");
+export const season16EndDay = Date.parse("2021-06-08T00:00:00.000Z");
 const legendaryWeekMs = 7 * 24 * 60 * 60 * 1000;
 const legendaryQuestsAt = Date.parse("2020-12-03T00:00:00.000Z");
+const season16LegendaryQuestsAt = Date.parse("2021-03-18T00:00:00.000Z");
 // Season 15's portals to the hunters' worlds (events/hunterportals.js): each one's two calendar names, its place, and the day it was first seen, by the
 // Fortnite Wiki's map log of the season. 🟡 The hours are Core's, and so is that a portal takes a day to open; the log has them all closed with the season.
 const hunterPortals = {
@@ -227,11 +231,12 @@ const hunterPortalSteps = (ids) => ids.flatMap((id) => {
     step(`${id}Open`, `The ${world} portal is open`, [`${code}02`], start + hunterPortalOpeningMs, null)];
 });
 export const legendaryWeekFlag = (week) => `EventFlag.LTQ_S15_Legendary_Week_${String(week).padStart(2, "0")}`;
+export const season16LegendaryFlag = (week) => `EventFlag.LTQ_S16_Legendary_Week_${String(week).padStart(2, "0")}`;
 const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, season6EndDay], 7: [season7FirstDay, season7EndDay],
   8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay],
   11: [season11FirstDay, season11EndDay], 12: [season12FirstDay, season12EndDay],
   13: [season13FirstDay, season13EndDay], 14: [season14FirstDay, season14EndDay],
-  15: [season15FirstDay, season15EndDay] };
+  15: [season15FirstDay, season15EndDay], 16: [season16FirstDay, season16EndDay] };
 export const datedSeasonOf = (event) => event.season ?? 5;
 const daysOf = (event) => seasonDays[datedSeasonOf(event)];
 // The replay's moment now for an event's season: momentNowMs is that moment (ms), or a function of the season that gives it.
@@ -1339,6 +1344,10 @@ export const datedEvents = [
   { id: "legendaryQuests1550", name: "the Legendary Quests (15.50)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
     steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_${String(week).padStart(2, "0")}`],
       legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
+  // 16.00's (Chapter 2 Season 6): the four weeks it finishes, from Thursday 18 March 2021.
+  { id: "legendaryQuests1600", name: "the Legendary Quests (16.00)", season: 16, flag: season16LegendaryFlag(1), anchor: "week1", parts: 3,
+    steps: [1, 2, 3, 4].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [season16LegendaryFlag(week), `CalendarEvent_Season16_Legendary_Week_0${week}`],
+      season16LegendaryQuestsAt + (week - 1) * legendaryWeekMs, season16LegendaryQuestsAt + week * legendaryWeekMs)) },
   // The hunters' portals (events/hunterportals.js), those each build's island has.
   ...[["hunterPortals1520", "15.20, 15.21", []], ["hunterPortals1530", "15.30", ["mainframe"]], ["hunterPortals1550", "15.50", ["mainframe", "skirmish", "kepler", "smallFry"]]]
     .map(([id, versions, more]) => ({ id, name: `the hunters' portals (${versions})`, season: 15, flag: "WPICK01", anchor: "wombatOpening", parts: 3,

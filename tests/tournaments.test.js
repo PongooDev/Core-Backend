@@ -25,7 +25,7 @@ test("Solo Showdown's placement table, and July 2018's 6 points an elimination (
     ["tournamentS12Solo", 58082], ["tournamentS12Duos", 58083], ["tournamentS12Squads", 58084], ["tournamentS12Trios", 58085],
     ["tournamentS13Solo", 58082], ["tournamentS13Duos", 58083], ["tournamentS13Squads", 58084], ["tournamentS13Trios", 58085],
     ["tournamentS14Solo", 58082], ["tournamentS14Duos", 58083], ["tournamentS14Squads", 58084], ["tournamentS14Trios", 58085],
-    ["tournamentS15Solo", 58082], ["tournamentS15Duos", 58083], ["tournamentS15Squads", 58084], ["tournamentS15Trios", 58085],
+    ["tournamentS15Solo", 58082], ["tournamentS15Duos", 58083], ["tournamentS15Squads", 58084], ["tournamentS15Trios", 58085], ["tournamentS16Solo", 58082], ["tournamentS16Duos", 58083], ["tournamentS16Squads", 58084], ["tournamentS16Trios", 58085],
     ["tournamentS14KnockoutTrios", 1777], ["tournamentS14KnockoutDuos", 1778], ["tournamentS14PickaxeFrenzy", 1086],
     ["tournamentSuperKnockbackDuos", 1275], ["tournamentSuperKnockbackSolo", 1277], ["tournamentSuperKnockbackSquads", 1279], ["tournamentSuperKnockbackTrios", 1281]]);
   for (const [place, points] of [[1, 100], [2, 94], [3, 91], [4, 88], [5, 85], [6, 80], [7, 75], [8, 70], [9, 65], [10, 60],

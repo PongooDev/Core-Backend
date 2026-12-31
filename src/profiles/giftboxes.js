@@ -140,7 +140,8 @@ export const giftBoxUnlocks = {
   "giftboxunlock:s12battlepassgb": "GiftBox:GB_S12_Gifter",
   "giftboxunlock:s13battlepassgb": "GiftBox:GB_S13_Gifter",
   "giftboxunlock:s14battlepassgb": "GiftBox:GB_S14_Gifter",
-  "giftboxunlock:s15battlepassgb": "GiftBox:GB_S15_Gifter"
+  "giftboxunlock:s15battlepassgb": "GiftBox:GB_S15_Gifter",
+  "giftboxunlock:s16battlepassgb": "GiftBox:GB_S16_Gifter"
 };
 export const unlockedGiftBoxOf = (templateId) => giftBoxUnlocks[String(templateId).toLowerCase()];
 // An unlock as common_core holds it.

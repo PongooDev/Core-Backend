@@ -1,0 +1,140 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { eventCard } from "../src/admin/eventschedules.js";
+import { inBuild } from "../src/builds/context.js";
+import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
+import { battleBusGroupOf } from "../src/events/battlebus.js";
+import { configureEvents } from "../src/events/events.js";
+import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
+import { livingWorldRows } from "../src/events/livingworld.js";
+import { hasLtm, ltmFrontEndPlaylists, ltmOn } from "../src/events/ltms.js";
+import { asyncInterpolationBuilds } from "../src/events/update1520.js";
+import { keepsForcedIntroPlayed, zeroCrisisRuntimeOptions } from "../src/events/zerocrisis.js";
+import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { dataBuild } from "../src/gamedata/read.js";
+import { playlistTeamsOf } from "../src/matchmaking/service.js";
+import { challengeWeekCount, weekPlan } from "../src/profiles/challenges.js";
+import { get, post, send, startBackend, userLogin } from "./helpers.js";
+
+// Fortnite 16.00 (CL-15685441, Update v16.00, 16 March 2021), the first of Chapter 2 Season 6.
+const v1600 = "15685441";
+const v1550 = "15526472";
+const at = (iso) => new Date(iso);
+const withEvents = (config, run) => {
+  configureEvents(config);
+  try { return run(); } finally { configureEvents(null); }
+};
+const userAgent = `Fortnite/++Fortnite+Release-16.00-CL-${v1600} Windows/10.0.19041.1.256.64bit`;
+const season = { mode: "auto", seasonStarts: { 15: "2020-12-02", 16: "2021-03-16" } };
+const clientOf = (backend, { token, accountId }) => {
+  const request = async (method, path, body) => {
+    const text = body === undefined ? undefined : JSON.stringify(body);
+    return send({ host: "127.0.0.1", port: backend.port, method, path, headers: { "User-Agent": userAgent, Authorization: `bearer ${token}`,
+      ...(text ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(text) } : {}) } }, text);
+  };
+  return { request, mcp: (command, profile, body = {}) => request("POST", `/fortnite/api/game/v2/profile/${accountId}/client/${command}?profileId=${profile}&rvn=-1`, body) };
+};
+
+test("16.00 is known, with its own game data, Season 6 and its Battle Pass", () => {
+  assert.equal(versionOf(v1600), "16.00");
+  assert.equal(new Date(releasedOn(v1600)).toISOString().slice(0, 10), "2021-03-16");
+  assert.equal(getBuild({ get: () => userAgent }), v1600);
+  assert.equal(battleBusGroupOf(v1600).id, "build1500");
+  assert.ok(asyncInterpolationBuilds.includes(Number(v1600)));
+  assert.equal(livingWorldRows(v1600).length, 1);
+  assert.equal(eventCard("legendaryQuests1600").ranges.at(-1)[1], Number(v1600));
+  inBuild(v1600, () => {
+    assert.equal(dataBuild(v1600), v1600);
+    assert.equal(athenaSeason().seasonNumber, 16);
+    assert.equal(athenaSeason().battlePassOfferId, "7A973F444663B3A522172FAE32751346");
+    const held = new Set(Object.keys(athenaCosmetics()).map((id) => id.toLowerCase()));
+    assert.ok([...held].some((id) => id.endsWith(":umbrella_season_16")));
+  });
+  inBuild(v1550, () => assert.equal(athenaSeason().seasonNumber, 15));
+});
+
+test("Weeks 1 to 4 are finished; Week 2 comes on Thursday 25 March", () => {
+  inBuild(v1600, () => {
+    assert.equal(challengeWeekCount(), 4);
+    for (const week of ["01", "02", "03", "04"]) for (const { quest } of athenaChallengeBundles()[`missionbundle_s16_week_${week}`].quests) assert.ok(getAthenaQuest(quest), quest);
+  });
+  withEvents(season, () => {
+    const open = (iso) => inBuild(v1600, () => weekPlan(at(iso)).weeks.filter(({ unlocked }) => unlocked).length);
+    assert.deepEqual(["2021-03-16T12:00:00Z", "2021-03-24T12:00:00Z", "2021-03-25T12:00:00Z"].map(open), [1, 1, 2]);
+    const week = (iso, build = v1600) => legendaryQuestFlagsNow(at(iso), build).filter((name) => name.startsWith("EventFlag."));
+    assert.deepEqual(week("2021-03-17T12:00:00Z"), []);
+    assert.deepEqual(week("2021-03-18T12:00:00Z"), ["EventFlag.LTQ_S16_Legendary_Week_01"]);
+    assert.deepEqual(week("2021-04-10T12:00:00Z"), ["EventFlag.LTQ_S16_Legendary_Week_04"]);
+    assert.deepEqual(week("2021-03-12T00:00:00Z", v1550), ["EventFlag.LTQ_S15_Legendary_Week_15"]);
+  });
+});
+
+test("the modes are those 16.00's files have: Bodyguard went with 15.50, Season 6's Team Rumble is new", () => {
+  assert.ok(hasLtm("bodyguardDuos", v1550) && !hasLtm("bodyguardDuos", v1600) && !ltmOn("bodyguardDuos", v1600, {}));
+  assert.ok(hasLtm("teamRumbleSeason16", v1600) && !hasLtm("teamRumbleSeason16", v1550));
+  assert.ok(ltmOn("teamRumbleSeason16", v1600, {}));
+});
+
+test("the Zero Crisis Finale is off until the host turns it on, and on 16.00 alone", () => {
+  const listed = (build, settings) => ltmFrontEndPlaylists(build, settings).find(({ name }) => name === "Playlist_Yogurt");
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}), ["bShouldAllowForcedIntro=false"]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, { zeroCrisisIntro: "once" }), ["bShouldAllowForcedIntro=true", "ForcedIntroName=Yogurt"]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1550, { zeroCrisisIntro: "once" }), []);
+  assert.equal(listed(v1600, {}).enabled, false);
+  assert.equal(listed(v1600, { zeroCrisisIntro: "once" }).enabled, true);
+  assert.equal(listed(v1600, { ltmMode: "all" }).enabled, false, "All game modes doesn't turn it on");
+  assert.equal(listed(v1550, { zeroCrisisIntro: "once" }), undefined);
+  assert.equal(keepsForcedIntroPlayed({ zeroCrisisIntro: "always" }), false);
+  assert.deepEqual(playlistTeamsOf(`${v1600}:0:NAE:playlist_yogurt`, v1600), { maxTeamCount: 48, maxTeamSize: 1, maxSquadSize: 1 });
+  assert.deepEqual(playlistTeamsOf("14786821:0:NAE:playlist_junior_32", "14786821"), { maxTeamCount: 2, maxTeamSize: 24, maxSquadSize: 4 });
+});
+
+test("a first launch plays the finale: the hotfix, the ticket, and SetForcedIntroPlayed ends it until the admin's replay", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "Player1600Intro");
+    const { request, mcp } = clientOf(backend, player);
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { zeroCrisisIntro: "once" })).status, 200);
+    assert.match(String((await request("GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini")).body), /bShouldAllowForcedIntro=true\r\nForcedIntroName=Yogurt/);
+    assert.match(String((await request("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).body),
+      /\+FrontEndPlaylistData=\(PlaylistName=Playlist_Yogurt, PlaylistAccess=\(bEnabled=true, bIsDefaultPlaylist=false, bInvisibleWhenEnabled=true\)\)/);
+    const ticket = await request("GET", `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}&bucketId=${v1600}:0:NAE:playlist_yogurt&player.platform=Windows&player.subregions=VA&player.option.crossplayOptOut=false&party.WIN=true&input.KBM=true`);
+    assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
+
+    const seen = async () => (await mcp("QueryProfile", "common_core")).body.profileChanges[0].profile.stats.attributes.forced_intro_played;
+    assert.equal(await seen(), undefined);
+    assert.equal((await mcp("SetForcedIntroPlayed", "common_core", { forcedIntroName: "Nothing" })).status, 400);
+    assert.equal((await mcp("SetForcedIntroPlayed", "common_core", { forcedIntroName: "Yogurt" })).status, 200);
+    assert.equal(await seen(), "Yogurt");
+    assert.equal((await get(backend.port, `/admin/api/accounts/${player.accountId}`)).body.zeroCrisisPlayed, true);
+    assert.equal((await post(backend.port, `/admin/api/accounts/${player.accountId}/zero-crisis/reset`, undefined, {})).body.zeroCrisisPlayed, false);
+    assert.equal(await seen(), "");
+
+    await post(backend.port, "/admin/api/settings", undefined, { zeroCrisisIntro: "always" });
+    await mcp("SetForcedIntroPlayed", "common_core", { forcedIntroName: "Yogurt" });
+    assert.equal(await seen(), undefined);
+  } finally { await backend.close(); }
+});
+
+test("a 16.00 client logs in on a fresh backend: every request of its start is answered", async () => {
+  const backend = await startBackend();
+  try {
+    const { request: ask, mcp } = clientOf(backend, await userLogin(backend.port, "Player1600"));
+    const request = async (method, path, body) => {
+      const answer = await ask(method, path, body);
+      assert.ok(answer.status < 300, `${method} ${path}: ${answer.status} ${JSON.stringify(answer.body).slice(0, 200)}`);
+      return answer.body;
+    };
+    await request("GET", `/fortnite/api/v2/versioncheck/Windows?version=${encodeURIComponent(`++Fortnite+Release-16.00-CL-${v1600}-Windows`)}`);
+    const timeline = await request("GET", "/fortnite/api/calendar/v1/timeline");
+    assert.equal(timeline.channels["client-events"].states[0].state.seasonNumber, 16);
+    for (const [command, profile] of [["QueryProfile", "common_core"], ["ClientQuestLogin", "athena"], ["ClientQuestLogin", "campaign"], ["QueryProfile", "creative"],
+      ["QueryProfile", "collections"], ["QueryProfile", "theater0"]]) assert.ok((await mcp(command, profile)).body.profileChanges.length, `${command} ${profile}`);
+    const { storefronts } = await request("GET", "/fortnite/api/storefront/v2/catalog");
+    assert.ok(storefronts.find(({ name }) => name === "BRWeeklyStorefront").catalogEntries.length > 0);
+    assert.ok(storefronts.find(({ name }) => name === "BRSeason16").catalogEntries.length >= 2);
+    const world = await request("GET", "/fortnite/api/game/v2/world/info");
+    assert.ok(world.theaters.some(({ displayName }) => displayName.en === "Mild Meadows"));
+    assert.match(String(await request("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")), /PhoenixSeasonDisplayInfoMap;RowUpdate;5;EventFlagName;EventFlag\.Phoenix\.NewBeginnings/);
+  } finally { await backend.close(); }
+});

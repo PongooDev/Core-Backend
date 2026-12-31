@@ -1,6 +1,7 @@
 import { activeSubscriptions, hasCrew, subscriptionsStat } from "../store/crew.js";
 import { currentBuild } from "../builds/context.js";
 import { introGamePlayedStat, keepsIntroGamePlayed } from "../events/apollointro.js";
+import { forcedIntroPlayedStat, keepsForcedIntroPlayed } from "../events/zerocrisis.js";
 import { giftBoxUnlockAttribute, unlockedGiftBoxOf } from "./giftboxes.js";
 import { isMtxCurrency } from "./items.js";
 
@@ -80,10 +81,10 @@ export function itemView(templateId) {
 // from AFortPlayerController's CommonCoreMcpProfile (0x19C8; 9.21 0xffff80085C7798A0 and 0xffff80085C77F110). Sent with
 // campaign's, the screen found no window and hid Undo on its first one-second tick (Core-Backend #445).
 // 11.00's intro_game_played (events/apollointro.js) is common_core's: UFortMcpProfileCommonCore's stats are where
-// 0x7ff6f9ed9e90 reads it.
+// 0x7ff6f9ed9e90 reads it. 16.00's forced_intro_played (events/zerocrisis.js) too.
 const coreStats = new Set(["current_mtx_platform", "in_app_purchases", "daily_purchases", "weekly_purchases", "monthly_purchases",
   "mtx_purchase_history", "mtx_affiliate", "mtx_affiliate_set_time", "gift_history", "allowed_to_receive_gifts", "allowed_to_send_gifts",
-  "import_friends_claimed", "mfa_enabled", "ban_status", subscriptionsStat, "undo_timeout", "undo_cooldowns", introGamePlayedStat]);
+  "import_friends_claimed", "mfa_enabled", "ban_status", subscriptionsStat, "undo_timeout", "undo_cooldowns", introGamePlayedStat, forcedIntroPlayedStat]);
 
 export const statView = (name) => (coreStats.has(name) ? "common_core" : "campaign");
 
@@ -113,6 +114,8 @@ export function viewProfile({ version, wipeNumber, stats, items }, viewId) {
   const attributes = Object.fromEntries(Object.entries(stats.attributes).filter(([name]) => statView(name) === viewId));
   // With the admin panel's Chapter 2 intro on every launch, no account has seen it (events/apollointro.js).
   if (!keepsIntroGamePlayed()) delete attributes[introGamePlayedStat];
+  // The same for the Zero Crisis Finale (events/zerocrisis.js).
+  if (!keepsForcedIntroPlayed()) delete attributes[forcedIntroPlayedStat];
   // Fortnite Crew's membership (store/crew.js), for a build that has Crew, while it lasts.
   if (attributes[subscriptionsStat]) {
     if (hasCrew()) attributes[subscriptionsStat] = activeSubscriptions(attributes[subscriptionsStat]);

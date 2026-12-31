@@ -52,6 +52,7 @@ import { creativeRuntimeOptions } from "../links/islands.js";
 import { galactusRuntimeOptions } from "../../events/galactus.js";
 import { theEndPvESection, theEndRuntimeOptions } from "../../events/theend.js";
 import { apolloIntroRuntimeOptions } from "../../events/apollointro.js";
+import { zeroCrisisRuntimeOptions } from "../../events/zerocrisis.js";
 import { tutorialRuntimeOptions } from "../../events/tutorial.js";
 import { update1120Rows } from "../../events/update1120.js";
 import { update1260PluginSection } from "../../events/update1260.js";
@@ -192,6 +193,8 @@ function frontEndPlaylistLines(changelist) {
         return entry(name, `bEnabled=true, bIsDefaultPlaylist=true, bVisibleWhenDisabled=true, ${advertise("None")}, bDisplayAsLimitedTime=false, ` +
           `DisplayPriority=${replacing.get(name)}${inRow(firstRow)}`);
       }
+      // 16.00's Zero Crisis Finale, as its plugin's YogurtFrontEndUIGame.ini lists it: the client queues for it by itself.
+      if (ltm.introOnly) return entry(name, `bEnabled=${enabled}, bIsDefaultPlaylist=false, bInvisibleWhenEnabled=true`);
       if (ltm.tournament) {
         return entry(name, `bEnabled=false, bIsDefaultPlaylist=false, bVisibleWhenDisabled=false, ${advertise("None")}, bDisplayAsLimitedTime=false, ` +
           `DisplayPriority=${50 + playlists.slice(0, index).filter((other) => other.ltm.tournament).length}`);
@@ -291,6 +294,7 @@ const chatSection = (build) => ["[/Script/FortniteGame.FortOnlineAccount]", "bIs
 // 9.20's (CL-6822798) Undo (store/refunds.js) is off in it as shipped (bEnableUndoPurchase, in the client since 9.10): the
 // file turns it on from 9.20, Update v9.20's.
 // 10.40's (CL-9380822) black hole after The End: RockyRidgeMode and RockyRidgeFlags, always both (events/theend.js theEndRuntimeOptions).
+// 16.00's (CL-15685441) Zero Crisis Finale before the first lobby: bShouldAllowForcedIntro and ForcedIntroName (events/zerocrisis.js).
 // 14.60's (CL-14786821) screen after the live event: bShouldAllowNightNightMode (events/galactus.js galactusRuntimeOptions).
 // 11.00's (CL-9603448) Chapter 2 intro: bEnableApolloIntro (events/apollointro.js apolloIntroRuntimeOptions), and the Career
 // screen's feats: bShowFeatsOnClient (profiles/challenges.js featRuntimeOptions). 10.40's (CL-9380822) and later first-run prompt
@@ -320,7 +324,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     ...showdownRuntimeOptions(changelist, settingsValue), ...giftingRuntimeOptions(changelist, settingsValue),
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
     ...standaloneRuntimeOptions(changelist), ...itemShopRuntimeOptions(changelist), ...communityVoteRuntimeOptions(),
-    ...theEndRuntimeOptions(changelist), ...galactusRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
+    ...theEndRuntimeOptions(changelist), ...galactusRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...zeroCrisisRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
     ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist),
     ...campaignJackalRuntimeOptions(changelist), ...collectionRuntimeOptions(changelist, hasFriends), ...hiddenCreativeSettingsOptions(changelist), ""].join("\r\n"), "utf8")
 } : {});

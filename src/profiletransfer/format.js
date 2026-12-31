@@ -104,7 +104,7 @@ const laterStats = {
   rested_xp: "number", rested_xp_overflow: "number", accountLevel: "number", book_level: "number", book_xp: "number", book_purchased: "boolean",
   season_num: "number", season_match_boost: "number", season_friend_match_boost: "number", lifetime_wins: "number", past_seasons: "array",
   loadouts: "array", active_loadout_index: "number", last_applied_loadout: "string", use_random_loadout: "boolean", research_levels: "object",
-  selected_hero_loadout: "string", difficulty_increase_rewards_record: "object", intro_game_played: "boolean", unlock_epochs: "array"
+  selected_hero_loadout: "string", difficulty_increase_rewards_record: "object", intro_game_played: "boolean", forced_intro_played: "string", unlock_epochs: "array"
 };
 function statKind(profileId, name) {
   if (name.startsWith("favorite_")) return "text";

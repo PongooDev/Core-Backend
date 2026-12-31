@@ -31,6 +31,7 @@ export const tournamentPlaylists = ["soloShowdown", "showdownSolo", "showdownDuo
   "tournamentS13Solo", "tournamentS13Duos", "tournamentS13Squads", "tournamentS13Trios",
   "tournamentS14Solo", "tournamentS14Duos", "tournamentS14Squads", "tournamentS14Trios",
   "tournamentS15Solo", "tournamentS15Duos", "tournamentS15Squads", "tournamentS15Trios",
+  "tournamentS16Solo", "tournamentS16Duos", "tournamentS16Squads", "tournamentS16Trios",
   "tournamentS14KnockoutTrios", "tournamentS14KnockoutDuos", "tournamentS14PickaxeFrenzy",
   "tournamentSuperKnockbackDuos", "tournamentSuperKnockbackSolo", "tournamentSuperKnockbackSquads", "tournamentSuperKnockbackTrios"].map((id) => {
   const ltm = ltms.find((entry) => entry.id === id);

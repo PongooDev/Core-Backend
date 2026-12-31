@@ -822,6 +822,17 @@ const epicPlaylistImagesFrom1550 = {
   ...Object.fromEntries(Object.entries(creativeTiles1550).map(([suffix, tile]) => [`Playlist_Creative_LTM_${suffix}`, tile]))
 };
 const playlistViolatorsFrom1550 = Object.fromEntries(Object.keys(creativeTiles1550).map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"]));
+// 16.00 (CL-15685441): the Zero Crisis Finale's and the three Creative LTMs' tiles, as Epic's own playlistinformation page still names them (read 2026-12-31, when the
+// finale had the violator LEAVING SOON), fetched from Epic's CDN the same day (200, 1024x512), each kept under its SHA-1. 🟡 Season 6's own Solo, Duos, Trios and
+// Squads tiles weren't found (that page has a later season's), so 16.00 keeps Season 5's.
+const playlistImages1600Build = 15685441;
+const epicPlaylistImagesFrom1600 = {
+  Playlist_Yogurt: `${tiles}/16BR_YogurtEvent_PlaylistTile-1024x512-7b21cd35971c2772107157be75517b8b83aa9706.png`,
+  Playlist_Creative_LTM_CM: `${tiles}/16CM_LaraCroftManor-1024x512-3338d3b9ea65f09f5ae5d3e08f5fe4be2fa3ecd0.jpg`,
+  Playlist_Creative_LTM_GVP: `${tiles}/CommunityCLTM_GreenVsPurpleGoGoated-1024x512-b929e0560ded29a31bbfc31bf2735b66a771b8d3.jpg`,
+  Playlist_Creative_LTM_MIG8v8: `${tiles}/MIG8v8-1024x512-d23b68e295cf1bbad4095782e6c424ba4621d92c.png`
+};
+const playlistViolatorsFrom1600 = Object.fromEntries(["CM", "GVP", "MIG8v8"].map((suffix) => [`Playlist_Creative_LTM_${suffix}`, "COMMUNITY CREATION"]));
 // 9.40's and 9.41's Final Showdown (events/ltms.js finalShowdown): Epic's page of 29 October 2019 still names 09BR_RobotFight_ModeTile
 // and the violator "LIVE EVENT!" for Playlist_Music_Highest, _Higher, _Med and _Low. On Epic's CDN, checked 2026-12-26: 200, image/jpeg,
 // 100,867 bytes, the hash in its name the file's SHA-1.
@@ -833,7 +844,7 @@ const epicPlaylistImagesFrom940 = { Playlist_Music_Highest: `${tiles}/09BR_Robot
 // Playlist_Music_* are another event on each build.
 const laterPages = [epicPlaylistImagesFromLaterPage, epicPlaylistImagesFrom1200, epicPlaylistImagesFrom1250, epicPlaylistImagesFrom1260,
   epicPlaylistImagesFrom1300, epicPlaylistImagesFrom1320, epicPlaylistImagesFrom1330, epicPlaylistImagesFrom1340, epicPlaylistImagesFrom1410,
-  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530, epicPlaylistImagesFrom1550];
+  epicPlaylistImagesFrom1420, epicPlaylistImagesFrom1430, epicPlaylistImagesFrom1440, epicPlaylistImagesFrom1530, epicPlaylistImagesFrom1550, epicPlaylistImagesFrom1600];
 // Nor on a build whose own asset of that name is another mode (12.50's Playlist_Infiltration is Operation: Grotto).
 const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playlistName === playlistName && ltm.otherModeOn
   && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
@@ -861,7 +872,8 @@ const playlistTextsOf = (playlistName, changelist) =>
 // Epic's picture of a playlist on a build's page (any build's for none): its path on this backend (playlistImagePath). null only for
 // the tournaments' and the Arena's playlists, whose tile is tournamentinformation's, and The Device's before 12.61.
 export const epicPlaylistImageOf = (playlistName, changelist = undefined) =>
-  (changelistOf(changelist) >= playlistImages1550Build ? epicPlaylistImagesFrom1550[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1600Build ? epicPlaylistImagesFrom1600[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1550Build ? epicPlaylistImagesFrom1550[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1530Build ? epicPlaylistImagesFrom1530[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1520Build ? epicPlaylistImagesFrom1520[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1510Build ? epicPlaylistImagesFrom1510[playlistName] : undefined)
@@ -907,7 +919,8 @@ export const playlistViolators = {
   Playlist_Creative_Hyena_G: "COMMUNITY CREATED"
 };
 const violatorOf = (playlistName, changelist) =>
-  (changelistOf(changelist) >= playlistImages1550Build ? playlistViolatorsFrom1550[playlistName] : undefined)
+  (changelistOf(changelist) >= playlistImages1600Build ? playlistViolatorsFrom1600[playlistName] : undefined)
+  ?? (changelistOf(changelist) >= playlistImages1550Build ? playlistViolatorsFrom1550[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1530Build ? playlistViolatorsFrom1530[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1510Build ? playlistViolatorsFrom1510[playlistName] : undefined)
   ?? (changelistOf(changelist) >= playlistImages1460Build ? playlistViolatorsFrom1460[playlistName] : undefined)

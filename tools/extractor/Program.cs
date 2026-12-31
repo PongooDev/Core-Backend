@@ -2949,7 +2949,9 @@ sealed class AssetTypes
         {
             var root = ContentPaths.ToGame(data.Path)[..^"GameFeatureData.uasset".Length];
             if (!provider.TryLoadPackage(data.Path, out var package)) continue;
-            var scans = JsonNode.Parse(JsonConvert.SerializeObject(package.GetExports().First()))!["Properties"]?["PrimaryAssetTypesToScan"]?.AsArray() ?? [];
+            // 16.00 (CL 15685441): the first export of BattlepassS16's is one of its Actions, so it is picked by name.
+            var feature = package.GetExports().FirstOrDefault(e => e.Name == "GameFeatureData") ?? package.GetExports().First();
+            var scans = JsonNode.Parse(JsonConvert.SerializeObject(feature))!["Properties"]?["PrimaryAssetTypesToScan"]?.AsArray() ?? [];
             foreach (var scan in scans)
             {
                 var directories = scan!["Directories"]!.AsArray().Select(d => root + d!["Path"]!.GetValue<string>().Trim('/') + "/").ToArray();

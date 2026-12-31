@@ -38,7 +38,7 @@ test("every build with its own Creative inventory gets that table with the hidde
     // The config merge would cut a value with one of its own characters: the line is written.
     assert.match(lootHotfixSection(new Date(), null, [update], [], build), /CreativeItemDefList[^;]*;TableUpdate;"/);
   }
-  assert.deepEqual([added[10082788], added[13498980], added[13649278], added[14211474], added[15014719], added[15083856], added[15341163], added[15526472]], [0, 0, 53, 54, 56, 58, 54, 54]);
+  assert.deepEqual([added[10082788], added[13498980], added[13649278], added[14211474], added[15014719], added[15083856], added[15341163], added[15526472], added[15685441]], [0, 0, 53, 54, 56, 58, 54, 54, 54]);
   for (const build of Object.keys(added)) assert.equal(added[build] > 0, Number(build) >= 13649278, `${build}: a creativeitems.json of its own`);
 }));
 

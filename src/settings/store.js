@@ -26,6 +26,7 @@ import { buildReplayIds } from "../store/itemshop.js";
 import { storeCurrencyValue } from "../store/regionprices.js";
 import { defaultGiftingDailyLimit, defaultGiftingFriendDays, giftingDailyLimitValue, giftingFriendDaysValue } from "../store/gifting.js";
 import { apolloIntroModeValue, defaultApolloIntro } from "../events/apollointro.js";
+import { defaultZeroCrisisIntro, zeroCrisisModeValue } from "../events/zerocrisis.js";
 import { regionPingServers } from "../matchmaking/qos.js";
 import { regionHostingIps, regionList, serverRegionCodes } from "../matchmaking/regions.js";
 import { customMatchServers } from "../matchmaking/custom-servers.js";
@@ -135,8 +136,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "galileoLive",
   // 12.41's (CL-12905909) Travis Scott's Astronomical, the live event's playlist (events/astronomical.js).
   "astronomical",
-  // 11.00's (CL-9603448), 12.00's (CL-11556442), 13.00's (CL-13649278), 14.00's (CL-14211474) and 15.00's Team Rumble.
-  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14", "teamRumbleSeason15",
+  // 11.00's (CL-9603448), 12.00's (CL-11556442), 13.00's (CL-13649278), 14.00's (CL-14211474), 15.00's and 16.00's Team Rumble.
+  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14", "teamRumbleSeason15", "teamRumbleSeason16",
   // 13.20's (CL-13777676) Summer Splash, off by default as every rotation (events/ltms.js).
   "fogOfWarSummerSplash", "highExplosivesSummerSplash", "closeEncountersSummerSplashDuos", "closeEncountersSummerSplashSquads",
   "sniperShootoutSummerSplashSolo", "sniperShootoutSummerSplashDuos", "unvaultedSummerSplashDuos", "unvaultedSummerSplashSquads", "blitzSummerSplash",
@@ -180,6 +181,8 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "comebackSolo", "comebackDuos", "comebackTrios", "comebackSquads", "floorIsLavaDisarmedSolo", "floorIsLavaDisarmedDuos", "floorIsLavaDisarmedTrios", "floorIsLavaDisarmedSquads",
   "creativeLtm200LevelRun", "creativeLtmBIOSZWTrio", "creativeLtmCageFGG", "creativeLtmContainment", "creativeLtmFinestYTReal2v2", "creativeLtmFortniteJB", "creativeLtmGoGoated3v3",
   "creativeLtmJDuth100", "creativeLtmPararoyale", "creativeLtmSurvivalSim", "creativeLtmTycoon", "creativeLtmWallWars",
+  // 16.00's (CL-15685441) Creative LTMs.
+  "creativeLtmCM", "creativeLtmGVP", "creativeLtmMIG8v8",
   // 14.20's variants of Team Rumble.
   "teamRumbleOneShotSeason14", "teamRumbleSolidGoldSeason14", "teamRumbleUnvaultedSeason14", "teamRumbleSiphonSeason14",
   // 11.10's (CL-9901083) Storm King and Halloween Combine.
@@ -243,8 +246,8 @@ const defaultOnPlaylistLtms = ["fiftyFiftySeason5", "playgroundV2", "getaway", "
   "stormChasers", "tankBattleSquads",
   // 10.00's Team Rumble, the large team mode its shipped lobby offers.
   "teamRumbleSeasonX",
-  // 11.00's, 12.00's, 13.00's, 14.00's and 15.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in their shipped lobbies.
-  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14", "teamRumbleSeason15",
+  // 11.00's, 12.00's, 13.00's, 14.00's, 15.00's and 16.00's Team Rumble, as 10.00's beside Solo, Duos and Squads in their shipped lobbies.
+  "teamRumbleSeason11", "teamRumbleSeason12", "teamRumbleSeason13", "teamRumbleSeason14", "teamRumbleSeason15", "teamRumbleSeason16",
   // 14.40's Fortnitemares: Midas' Revenge, the update's mode.
   "midasRevengeSolo", "midasRevengeDuos", "midasRevengeSquads",
   // 15.10's Snowdown Shuffle, its event's mode.
@@ -463,6 +466,8 @@ const defaults = {
   extraPacks: {},
   // 11.00's Chapter 2 intro (events/apollointro.js): "once" per account (Epic's), "always" or "off".
   chapterTwoIntro: defaultApolloIntro,
+  // 16.00's Zero Crisis Finale before the first lobby (events/zerocrisis.js): "once" per account (Epic's), "always" or "off".
+  zeroCrisisIntro: defaultZeroCrisisIntro,
   // Chapter 2's Supercharged XP (11.00+, profiles/athena.js superchargedXp): on, as Epic had it. multiplier, maxAccrue
   // and medalXp null are the season's own (AthenaSeason11 RestedXpMultiplier 3.75, RestedXpMaxAccrue 55,540,
   // DailyPunchCard PunchCardRestXp 2,777 a punch).
@@ -1249,6 +1254,7 @@ export function createSettingsStore(dataDir) {
       settings.battlePassRewards = battlePassRewardsValue(loaded.battlePassRewards);
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
+      settings.zeroCrisisIntro = zeroCrisisModeValue(loaded.zeroCrisisIntro) ?? defaultZeroCrisisIntro;
       settings.superchargedXp = superchargedXpValue(loaded.superchargedXp);
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
       settings.radioOlderStreams = loaded.radioOlderStreams !== false;
@@ -1485,6 +1491,7 @@ export function createSettingsStore(dataDir) {
       if (partial.battlePassRewards !== undefined) settings.battlePassRewards = battlePassRewardsValue(partial.battlePassRewards, settings.battlePassRewards);
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;
+      settings.zeroCrisisIntro = zeroCrisisModeValue(partial.zeroCrisisIntro) ?? settings.zeroCrisisIntro ?? defaultZeroCrisisIntro;
       if (partial.superchargedXp !== undefined) settings.superchargedXp = superchargedXpValue(partial.superchargedXp, settings.superchargedXp);
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;
       if (typeof partial.radioOlderStreams === "boolean") settings.radioOlderStreams = partial.radioOlderStreams;

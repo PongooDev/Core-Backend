@@ -120,7 +120,7 @@ export function ruleOf(method, path) {
 const settingsKeys = {
   shop: ["vbuckPacks", "storeCurrency", "crewMonth", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates",
     "purchaseMode", "communityVote", "communityVoteOutfits", "twitchPrimePack", "builtInEmotes", "exclusiveItems", "unreleasedIslands", "hiddenCreativeItems", "creativeWeapons", "extraPacks", "creatorPayoutPercent", "creatorTwitchPrimePacks"],
-  events: ["seasonalEvents", "hideEmptyEventsTab", "superchargedXp", "chapterTwoIntro"],
+  events: ["seasonalEvents", "hideEmptyEventsTab", "superchargedXp", "chapterTwoIntro", "zeroCrisisIntro"],
   matchmaking: ["battleRoyaleVbucks", "battleRoyaleRewards", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback",
     "matchStartCountdown", "matchStartBufferSeconds"],
   creative: ["creativeEarlyAccess"],

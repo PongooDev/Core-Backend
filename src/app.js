@@ -16,6 +16,7 @@ import { configureChallenges } from "./profiles/challenges.js";
 import { affiliateRoutes, configureCreators, isEnabledCreator } from "./store/creators.js";
 import { configureGifting } from "./store/gifting.js";
 import { configureApolloIntro } from "./events/apollointro.js";
+import { configureZeroCrisis } from "./events/zerocrisis.js";
 import { configureCreativeEarlyAccess, plotItem } from "./profiles/creative.js";
 import { battleRoyalePlot, configureUnreleasedIslands } from "./gamedata/creativeplots.js";
 import { configureCreativeWeapons, configureHiddenCreativeItems } from "./events/creativeinventory.js";
@@ -147,6 +148,7 @@ export function createContext(config) {
   configureCreators(() => settings.get());
   configureGifting(() => settings.get());
   configureApolloIntro(() => settings.get());
+  configureZeroCrisis(() => settings.get());
   configureCreativeEarlyAccess(() => settings.get().creativeEarlyAccess !== false);
   configureUnreleasedIslands(() => settings.get().unreleasedIslands === true);
   configureHiddenCreativeItems(() => settings.get().hiddenCreativeItems === true);

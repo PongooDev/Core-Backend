@@ -102,9 +102,10 @@ export const venturesSeasonNow = () => seasons.find(({ flag }) => isEventActive(
 
 // PhoenixSeasonDisplayInfoMap keys the season's look (the level bar and power colours of PhoenixDisplayInfo_NewBeginnings, row 5) on RoadTrip's flag in both
 // 15.30's and 15.50's paks, so Mild Meadows would show Blasted Badlands' (row 1, the one without a flag). 🟡 Epic's fix for it isn't recorded; Core
-// gives the row its season's flag as Epic's hotfixes changed rows. 15.50 has the table in the SaveTheWorld plugin.
+// gives the row its season's flag as Epic's hotfixes changed rows. 15.50 and 16.00 have the table in the SaveTheWorld plugin.
 const seasonLookTables = { 15341163: "/Game/UI/Frontend/TopBar/PhoenixSeasonData/PhoenixSeasonDisplayInfoMap",
-  15526472: "/SaveTheWorld/UI/Frontend/TopBar/PhoenixSeasonData/PhoenixSeasonDisplayInfoMap" };
+  15526472: "/SaveTheWorld/UI/Frontend/TopBar/PhoenixSeasonData/PhoenixSeasonDisplayInfoMap",
+  15685441: "/SaveTheWorld/UI/Frontend/TopBar/PhoenixSeasonData/PhoenixSeasonDisplayInfoMap" };
 export function venturesLookRows(changelist = currentBuild()) {
   const table = seasonLookTables[Number(changelist)];
   return table && isEventActive(newBeginningsVentureFlag) ? [{ table, dataTable: true, row: "5", column: "EventFlagName", value: newBeginningsVentureFlag }] : [];

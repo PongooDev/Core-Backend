@@ -224,7 +224,7 @@ const readsMotds = (changelist) => /^\d+$/.test(changelist ?? "") && Number(chan
 // FPlatformProcess::LaunchURL, the PC's own browser (12.00 0xFFFF80089368A920, 12.61 0xFFFF80099DFC1EE0, 13.00
 // 0xFFFF8008CDBA3020, 13.20 0xFFFF800881C4F620, 13.30 0xFFFF80094CEF8960, 13.40 0xFFFF80093E842510, 14.00 0xFFFF80099EA8F480). 15.00 CL-14835335 has both fields' names in its exe, and its screen is taken as 14.60's. Every other build keeps the Text entry: 11.31's
 // parser reads both fields, but its button wasn't read.
-export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163, 15526472]);
+export const motdWebsiteBuilds = new Set([11556442, 13498980, 13649278, 13777676, 13884634, 14113327, 14211474, 14312695, 14354056, 14456520, 14550713, 14643651, 14786821, 14835335, 14937640, 15014719, 15070882, 15083856, 15341163, 15526472, 15685441]);
 const discordButton = { entryType: "Website", websiteURL: "https://discord.gg/coreuni", websiteButtonText: "Join Discord" };
 
 function motdOf({ title, body, image, adspace }, screenImage = image) {
@@ -556,7 +556,9 @@ const dynamicBackgroundBuilds = [
 const chapter2Served = { 11: { activeDate: "2019-10-15T08:00:00.000Z", lastModified: "2026-12-01T00:00:00.000Z" },
   13: { activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2020-06-17T06:30:03.608Z" },
   // 15.00 (CL-14835335): the Wayback Machine's capture of Epic's page of 12 December 2020: "season15" for the lobby, "default" for the vault.
-  15: { activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2020-12-02T05:46:59.847Z", vault: { stage: "default" } } };
+  15: { activeDate: "2019-08-21T15:59:59.342Z", lastModified: "2020-12-02T05:46:59.847Z", vault: { stage: "default" } },
+  // 16.00 (CL-15685441): its Frontend_Lobby_Background has the season16 case, its shop's backdrop no case of the season. 🟡 The dates are the update's day.
+  16: { activeDate: "2021-03-16T08:00:00.000Z", lastModified: "2021-03-16T08:00:00.000Z", vault: { stage: "default" } } };
 const chapter2Backgrounds = (changelist) => {
   const season = seasonOfBuild(changelist);
   if (chapter2Served[season]) return { stage: `season${season}`, ...chapter2Served[season] };

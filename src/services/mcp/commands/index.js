@@ -56,6 +56,7 @@ import { setGameplayStats } from "./SetGameplayStats.js";
 import { setHeroCosmeticVariants } from "./SetHeroCosmeticVariants.js";
 import { setHomebaseBanner } from "./SetHomebaseBanner.js";
 import { setHomebaseMeta } from "./SetHomebaseMeta.js";
+import { setForcedIntroPlayed } from "./SetForcedIntroPlayed.js";
 import { setIntroGamePlayed } from "./SetIntroGamePlayed.js";
 import { setHomebaseName } from "./SetHomebaseName.js";
 import { setHardcoreModifier } from "./SetHardcoreModifier.js";
@@ -248,6 +249,7 @@ export const clientCommands = {
   SetHomebaseBanner: setHomebaseBanner,
   SetHomebaseMeta: setHomebaseMeta,
   SetHomebaseName: setHomebaseName,
+  SetForcedIntroPlayed: setForcedIntroPlayed,
   SetIntroGamePlayed: setIntroGamePlayed,
   SetItemFavoriteStatus: setItemFavoriteStatus,
   SetItemFavoriteStatusBatch: setItemFavoriteStatusBatch,

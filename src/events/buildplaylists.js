@@ -414,3 +414,7 @@ buildPlaylists[15526472] = { ...Object.fromEntries(Object.entries(buildPlaylists
   Playlist_Vendetta_Solo: [1101, 48, 1, 1], Playlist_Vendetta_Duos: [1102, 48, 2, 2], Playlist_Vendetta_Trios: [1104, 48, 3, 3], Playlist_Vendetta_Squads: [1103, 48, 4, 4],
   Playlist_Argon_Solo: [10012, 16, 1, 1], Playlist_Argon_Duos: [10011, 8, 2, 2], Playlist_Argon_Squads: [10013, 6, 4, 4],
   Playlist_Goose_Solo_16: [309, 16, 1, 1], Playlist_Goose_Duos_16: [306, 8, 2, 2], Playlist_Goose_Squads_16: [310, 4, 4, 4] };
+// 16.00 (CL-15685441): 15.50's, with the same ids and sizes (both builds' assets compared), without the 11 whose assets are gone.
+const goneFrom1600 = new Set(["Nitrogen_Solo", "Nitrogen12_Duos", "Nitrogen12_Trios", "Nitrogen14_Duos", "Vendetta_Solo", "Vendetta_Duos", "Vendetta_Trios", "Vendetta_Squads",
+  "Goose_Solo_16", "Goose_Duos_16", "Goose_Squads_16"].map((name) => `Playlist_${name}`));
+buildPlaylists[15685441] = Object.fromEntries(Object.entries(buildPlaylists[15526472]).filter(([name]) => !goneFrom1600.has(name)));

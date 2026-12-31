@@ -35,6 +35,7 @@ import { isOriginalOwner, markOriginalOwner, markedOriginalOwner, shopBuildOf, s
 import { createOutpost, storedCloudSaveProfile } from "../profiles/outposts.js";
 import { questIdOf, tutorialCompleted } from "../profiles/quests.js";
 import { introGamePlayedStat } from "../events/apollointro.js";
+import { forcedIntroPlayedStat } from "../events/zerocrisis.js";
 import { mapDiscoverySeasons, mapDiscoveryState, resetMapDiscovery } from "../profiles/mapdiscovery.js";
 import { openSession } from "../profiles/session.js";
 import { inSlices } from "../slices.js";
@@ -266,7 +267,8 @@ const eventBuilds = [
   { version: "15.20", cl: 15070882, event: "Chapter 2 Season 5 (the Mandalorian, bars and bounties), Save the World's Winterfest Venture, Holly Jolly Ransom, Frostnite, Yarrr's Return, the Dungeons, Party Royale, Chapter 2 Season 1 lobby, saved locker loadouts, the Chapter 2 intro (Settings), Team Rumble" },
   { version: "15.21", cl: 15083856, event: "Chapter 2 Season 5 (the Mandalorian, bars and bounties), the Jungle Hunter quests, the Legendary Quests, Save the World's Winterfest Venture, Holly Jolly Ransom, Frostnite, Yarrr's Return, the Dungeons, Party Royale, Chapter 2 Season 1 lobby, saved locker loadouts, the Chapter 2 intro (Settings), Team Rumble" },
   { version: "15.30", cl: 15341163, event: "Chapter 2 Season 5 (the Mandalorian, bars and bounties), Mando's Bounty, the Jungle Hunter quests, the Legendary Quests, Save the World's Mild Meadows Venture, Holly Jolly Ransom, Frostnite, Yarrr's Return, the Dungeons, Party Royale, Chapter 2 Season 1 lobby, saved locker loadouts, the Chapter 2 intro (Settings), Team Rumble" },
-  { version: "15.50", cl: 15526472, event: "Chapter 2 Season 5 (the Mandalorian, bars and bounties), Bodyguard, Heavy Metal and Classic Loot, the Jungle Hunter quests, the Legendary Quests, Save the World's Mild Meadows Venture, Holly Jolly Ransom, Frostnite, Yarrr's Return, the Dungeons, Party Royale, Chapter 2 Season 1 lobby, saved locker loadouts, the Chapter 2 intro (Settings), Team Rumble" }
+  { version: "15.50", cl: 15526472, event: "Chapter 2 Season 5 (the Mandalorian, bars and bounties), Bodyguard, Heavy Metal and Classic Loot, the Jungle Hunter quests, the Legendary Quests, Save the World's Mild Meadows Venture, Holly Jolly Ransom, Frostnite, Yarrr's Return, the Dungeons, Party Royale, Chapter 2 Season 1 lobby, saved locker loadouts, the Chapter 2 intro (Settings), Team Rumble" },
+  { version: "16.00", cl: 15685441, event: "Chapter 2 Season 6 (crafting, the wildlife and the Spire), the Zero Crisis Finale, Save the World's Mild Meadows Venture, the Cram Session, Yarrr's Return, the Dungeons, Party Royale" }
 ];
 
 // Season 5's dated event-flag events (events/datedflags.js, Core-Backend #311) and Season 6's floating island as the admin
@@ -310,14 +312,16 @@ export function adminRoutes(context) {
       // One damaged file doesn't keep the dashboard and the list of every other player from opening.
       if (!(error instanceof DamagedJsonError)) throw error;
       profileSummaries.delete(accountId);
-      return { level: null, vbucks: 0, tutorialCompleted: false, chapterTwoIntroPlayed: false, damaged: error.message };
+      return { level: null, vbucks: 0, tutorialCompleted: false, chapterTwoIntroPlayed: false, zeroCrisisPlayed: false, damaged: error.message };
     }
     const found = {
       level: profile?.stats.attributes.level ?? null,
       vbucks: profile ? sum(profile, currencies[0].templates) : 0,
       tutorialCompleted: profile ? tutorialCompleted(profile) : false,
       // 11.00's Chapter 2 intro seen (events/apollointro.js).
-      chapterTwoIntroPlayed: profile?.stats.attributes[introGamePlayedStat] === true
+      chapterTwoIntroPlayed: profile?.stats.attributes[introGamePlayedStat] === true,
+      // 16.00's Zero Crisis Finale seen (events/zerocrisis.js).
+      zeroCrisisPlayed: Boolean(profile?.stats.attributes[forcedIntroPlayedStat])
     };
     // The load itself may have written the profile (its upgrades), so its stamp is taken after it.
     if (profile) profileSummaries.set(accountId, { stamp: profiles.stamp(accountId, "profile0"), summary: found });
@@ -1363,6 +1367,12 @@ export function adminRoutes(context) {
     if (tracker.profile.stats.attributes[introGamePlayedStat] === true) tracker.setStat(introGamePlayedStat, false);
   }));
 
+  // 16.00's Zero Crisis Finale plays again at the account's next launch (events/zerocrisis.js): common_core's forced_intro_played cleared.
+  router.post("/admin/api/accounts/:accountId/zero-crisis/reset", change(({ session }) => {
+    const tracker = session.profile("profile0");
+    if (tracker.profile.stats.attributes[forcedIntroPlayedStat]) tracker.setStat(forcedIntroPlayedStat, "");
+  }));
+
   // {season}: Chapter 2's map discovery fogged again (profiles/mapdiscovery.js), the profile's own season when none is
   // named. Answers with how many discovered places were cleared.
   router.post("/admin/api/accounts/:accountId/map-discovery/reset", change(({ req, res, session, account }) => {
@@ -1811,6 +1821,7 @@ export function adminRoutes(context) {
       creativeWeapons: req.body?.creativeWeapons,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
+      zeroCrisisIntro: req.body?.zeroCrisisIntro,
       superchargedXp: req.body?.superchargedXp,
       creativeEarlyAccess: req.body?.creativeEarlyAccess,
       radioOlderStreams: req.body?.radioOlderStreams,

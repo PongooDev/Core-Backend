@@ -104,7 +104,7 @@ import { currentBattlePassConfig } from "./season1.js";
 // Unfused challenges. The season is XP only (profiles/athena.js): tiers come with the season levels, no Battle Stars. The
 // offers' texts are Core's again, in Season X's form, from what AthenaSeason11's pass and its first 25 tiers give.
 // The admin panel's Battle Pass tab sets each season's pass and bundle prices (battlepass.season2, .season3, .season4,
-// .season5, .season6, .season7, .season8, .season9, .season10, .season11, .season12, .season13, .season14, .season15).
+// .season5, .season6, .season7, .season8, .season9, .season10, .season11, .season12, .season13, .season14, .season15, .season16).
 export const tierOfferId = "F86AC2ED4B3EA4B2D65EF1B2629572A0";
 export const tierPrice = 150;
 export const bundleTiers = 25;
@@ -115,7 +115,7 @@ export const defaultSeasonPrices = { 2: defaultSeasonTwo, 3: { battlePassPrice: 
   5: { battlePassPrice: 950, bundlePrice: 2800 }, 6: { battlePassPrice: 950, bundlePrice: 2800 }, 7: { battlePassPrice: 950, bundlePrice: 2800 },
   8: { battlePassPrice: 950, bundlePrice: 2800 }, 9: { battlePassPrice: 950, bundlePrice: 2800 }, 10: { battlePassPrice: 950, bundlePrice: 2800 },
   11: { battlePassPrice: 950, bundlePrice: 2800 }, 12: { battlePassPrice: 950, bundlePrice: 2800 }, 13: { battlePassPrice: 950, bundlePrice: 2800 },
-  14: { battlePassPrice: 950, bundlePrice: 2800 }, 15: { battlePassPrice: 950, bundlePrice: 2800 } };
+  14: { battlePassPrice: 950, bundlePrice: 2800 }, 15: { battlePassPrice: 950, bundlePrice: 2800 }, 16: { battlePassPrice: 950, bundlePrice: 2800 } };
 
 export function sanitizeSeasonPrices(input, current, defaults = defaultSeasonTwo) {
   const result = { ...defaults, ...(current ?? {}) };
@@ -377,6 +377,23 @@ const season15BundleDescription = [
   "  • The Mandalorian Outfit", "  • Reese Outfit", "  • Beskar Quests", "  • 300 V-Bucks", "  • and more!", "",
   "Play to level up your Battle Pass the rest of the way, up to The Child at level 100. Want it all faster? You can use V-Bucks to buy levels any time!"
 ].join("\r\n");
+// 16.00's (CL-15685441) AthenaSeason16: its tier 1 Battle Pass rewards give Agent Jones (CID_989 ProgressiveJonesy) and the season's hidden style and
+// Neymar Jr schedules; Lara Croft (CID_A_040 Temple) at tier 15, Tarana at 29, Raz at 50, Cluck at 61, Rebirth Raven at 77 and the Spire Assassin at
+// 100; 1,200 V-Bucks in the paid tiers and 300 in the free ones. Core's texts, in Season 13's form.
+const season16PassDescription = [
+  "Chapter 2 - Season 6", "",
+  "Instantly get these items:",
+  "  • Agent Jones Outfit", "  • Neymar Jr Quests (later in the season)", "",
+  "Play to level up your Battle Pass, unlocking up to 100 levels of rewards. Earn XP in every match. Want it all faster? You can use V-Bucks to buy levels any time!",
+  "  • Spire Assassin plus 5 other outfits", "  • 1500 V-Bucks",
+  "  • Sprays, Emotes and Emoticons", "  • and more!"
+].join("\r\n");
+const season16BundleDescription = [
+  "Chapter 2 - Season 6", "",
+  `Instantly get the Battle Pass and ${bundleTiers} levels.`,
+  "  • Agent Jones Outfit", "  • Lara Croft Outfit", "  • 300 V-Bucks", "  • and more!", "",
+  "Play to level up your Battle Pass the rest of the way, up to the Spire Assassin at level 100. Want it all faster? You can use V-Bucks to buy levels any time!"
+].join("\r\n");
 const seasonTexts = {
   2: { passOfferId: battlePassOfferId, pass: passDescription, bundle: bundleDescription, bundleAsset: "BattlePass" },
   3: { passOfferId: "core_br_season3_battlepass", pass: season3PassDescription, bundle: season3BundleDescription, bundleAsset: "BattlePassWithLevels" },
@@ -391,7 +408,8 @@ const seasonTexts = {
   12: { passOfferId: "core_br_season12_battlepass", pass: season12PassDescription, bundle: season12BundleDescription, bundleAsset: "BattlePassWithLevels" },
   13: { passOfferId: "core_br_season13_battlepass", pass: season13PassDescription, bundle: season13BundleDescription, bundleAsset: "BattlePassWithLevels" },
   14: { passOfferId: "core_br_season14_battlepass", pass: season14PassDescription, bundle: season14BundleDescription, bundleAsset: "BattlePassWithLevels" },
-  15: { passOfferId: "core_br_season15_battlepass", pass: season15PassDescription, bundle: season15BundleDescription, bundleAsset: "BattlePassWithLevels" }
+  15: { passOfferId: "core_br_season15_battlepass", pass: season15PassDescription, bundle: season15BundleDescription, bundleAsset: "BattlePassWithLevels" },
+  16: { passOfferId: "core_br_season16_battlepass", pass: season16PassDescription, bundle: season16BundleDescription, bundleAsset: "BattlePassWithLevels" }
 };
 
 // The free Season 8 Battle Pass (CoreV2 #757). 7.40's (CL-5046157) Overtime Challenges give Token:Athena_FreeBattlePassToken
@@ -445,7 +463,7 @@ const levelsToGrantSeason = 15;
 // IsLevelBundle (0x5E25AB0), "(Limit 1)" (0x58F2CC0): once per account, for a holder of the pass. The extractor doesn't read that id. Its
 // price isn't in the client: the bundle's less the pass's, 1,850, with the 25 levels' own 3,750 struck through (Core-Backend #605's picture). It is listed before the bundle, as the screen takes the storefront's last other
 // offer for the bundle.
-const levelBundleOfferIds = { 15: "EA30D13B4D3F33BBB351C78BBCC763E1" };
+const levelBundleOfferIds = { 15: "EA30D13B4D3F33BBB351C78BBCC763E1", 16: "87C3990F72DB42C2A6116D2F5C8CAC57" };
 
 const seasonOffers = () => {
   const season = athenaSeason();
