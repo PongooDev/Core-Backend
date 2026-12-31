@@ -206,6 +206,26 @@ export const season15FirstDay = Date.parse("2020-12-02T00:00:00.000Z");
 export const season15EndDay = Date.parse("2021-03-16T00:00:00.000Z");
 const legendaryWeekMs = 7 * 24 * 60 * 60 * 1000;
 const legendaryQuestsAt = Date.parse("2020-12-03T00:00:00.000Z");
+// Season 15's portals to the hunters' worlds (events/hunterportals.js): each one's two calendar names, its place, and the day it was first seen, by the
+// Fortnite Wiki's map log of the season. 🟡 The hours are Core's, and so is that a portal takes a day to open; the log has them all closed with the season.
+const hunterPortals = {
+  wombat: ["WPICK", "The Walking Dead", "north of Weeping Woods", "2020-12-12T14:00:00.000Z"],
+  cherry: ["CPICK", "Captain Marvel", "west of Misty Meadows", "2020-12-19T14:00:00.000Z"],
+  nightmare: ["NPICK", "Predator", "by Stealthy Stronghold", "2021-01-19T14:00:00.000Z"],
+  typhoon: ["TPICK", "Terminator", "at Steamy Stacks", "2021-01-20T14:00:00.000Z"],
+  // Its class has the Predator's names, the one on the island its own.
+  mainframe: ["MPICK", "Tron", "north of Lake Canoe", "2021-02-10T14:00:00.000Z"],
+  skirmish: ["SKPICK", "Street Fighter", "between Sweaty Sands and Holly Hedges", "2021-02-17T14:00:00.000Z"],
+  kepler: ["KPICK", "Alien", "by Slurpy Swamp", "2021-02-24T14:00:00.000Z"],
+  smallFry: ["SFPICK", "Ant-Man", "at Gorgeous Gorge", "2021-03-05T14:00:00.000Z"]
+};
+const hunterPortalOpeningMs = 24 * 60 * 60 * 1000;
+const hunterPortalSteps = (ids) => ids.flatMap((id) => {
+  const [code, world, place, day] = hunterPortals[id];
+  const start = Date.parse(day);
+  return [step(`${id}Opening`, `The ${world} portal opens, ${place}`, [`${code}01`], start, start + hunterPortalOpeningMs),
+    step(`${id}Open`, `The ${world} portal is open`, [`${code}02`], start + hunterPortalOpeningMs, null)];
+});
 export const legendaryWeekFlag = (week) => `EventFlag.LTQ_S15_Legendary_Week_${String(week).padStart(2, "0")}`;
 const seasonDays = { 5: [season5FirstDay, season5EndDay], 6: [season6FirstDay, season6EndDay], 7: [season7FirstDay, season7EndDay],
   8: [season8FirstDay, season8EndDay], 9: [season9FirstDay, season9EndDay], 10: [season10FirstDay, season10EndDay],
@@ -1319,6 +1339,10 @@ export const datedEvents = [
   { id: "legendaryQuests1550", name: "the Legendary Quests (15.50)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
     steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_${String(week).padStart(2, "0")}`],
       legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
+  // The hunters' portals (events/hunterportals.js), those each build's island has.
+  ...[["hunterPortals1520", "15.20, 15.21", []], ["hunterPortals1530", "15.30", ["mainframe"]], ["hunterPortals1550", "15.50", ["mainframe", "skirmish", "kepler", "smallFry"]]]
+    .map(([id, versions, more]) => ({ id, name: `the hunters' portals (${versions})`, season: 15, flag: "WPICK01", anchor: "wombatOpening", parts: 3,
+      steps: hunterPortalSteps(["wombat", "cherry", "nightmare", "typhoon", ...more]) })),
   // 15.10's Operation: Snowdown, Wakanda Forever and New Year's Eve (events/snowdown.js).
   { id: "operationSnowdown1510", name: "Operation: Snowdown (15.10)", season: 15, flag: operationSnowdownFlag, anchor: "snowdown", parts: 4,
     challenges: "Season15_Schedule_Event_OperationSnowdown", steps: [

@@ -5,6 +5,7 @@ import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { battleBusGroupOf } from "../src/events/battlebus.js";
 import { configureEvents, isEventActive, newBeginningsVentureFlag, redWillowsEveFlag, valorFlag, winterfestVentureFlag } from "../src/events/events.js";
+import { hunterPortalStates } from "../src/events/hunterportals.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { hasLtm, ltmOn, ltms } from "../src/events/ltms.js";
@@ -40,10 +41,22 @@ test("15.50 is known, with its own game data and the season's cards", () => {
   assert.equal(getBuild({ get: () => userAgent }), v1550);
   assert.equal(battleBusGroupOf(v1550).id, "build1500");
   inBuild(v1550, () => assert.equal(dataBuild(v1550), v1550));
-  for (const card of ["season15", "mandalorian", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1550", "venturesNewBeginnings", "valor"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1550), card);
+  for (const card of ["season15", "mandalorian", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1550", "hunterPortals1550", "venturesNewBeginnings", "valor"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1550), card);
   assert.ok(asyncInterpolationBuilds.includes(Number(v1550)));
   assert.equal(livingWorldRows(v1550).length, 1);
 });
+
+test("the hunters' portals open on their days, those each build's island has", () => withEvents(season, () => {
+  const names = (build, iso) => (hunterPortalStates(at(iso), build)[0]?.events ?? []).map(({ eventType }) => eventType);
+  assert.deepEqual(names(v1550, "2020-12-05T00:00:00Z"), []);
+  assert.deepEqual(names(v1550, "2021-02-17T20:00:00Z"), ["WPICK02", "CPICK02", "NPICK02", "TPICK02", "MPICK02", "SKPICK01"]);
+  assert.deepEqual(names(v1550, "2021-03-07T00:00:00Z"), ["W", "C", "N", "T", "M", "SK", "K", "SF"].map((code) => `${code}PICK02`));
+  assert.deepEqual(names(v1530, "2021-03-07T00:00:00Z"), ["W", "C", "N", "T", "M"].map((code) => `${code}PICK02`));
+  assert.deepEqual(names(v1521, "2021-01-20T20:00:00Z"), ["WPICK02", "CPICK02", "NPICK02", "TPICK01"]);
+  assert.deepEqual(names("14835335", "2021-03-07T00:00:00Z"), []);
+  const [{ events: [opening] }] = hunterPortalStates(at("2020-12-12T20:00:00Z"), v1550);
+  assert.deepEqual([opening.eventType, opening.activeSince, opening.activeUntil], ["WPICK01", "2020-12-12T14:00:00.000Z", "2020-12-13T14:00:00.000Z"]);
+}));
 
 test("Heavy Metal, Classic Loot and Bodyguard are on one after the other, each with its tile", () => {
   const modes = { heavyMetal: ["heavyMetalSoloSeason15", "2021-03-03T15:00:00Z"], classicLoot: ["classicLootSolo", "2021-03-09T15:00:00Z"], bodyguard: ["bodyguardDuos", "2021-03-13T15:00:00Z"] };
