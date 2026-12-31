@@ -10,8 +10,10 @@ import { ammoRow, isCarried, pluginItems } from "./creativeweapons.js";
 // A row works when the asset manager knows its primary asset id: the asset's own type, in a folder DefaultGame.ini scans for that
 // type. That rule names every row of 15.21's table a headless server couldn't find, and no other. items.json has the scanned weapons,
 // traps, ammunition and world items; creativeassets.json (tools/extractor) what it lacks: the gadgets (AGID_), the Consumable ones,
-// the item that places each playset (PID_), and Unknown, the items of items.json whose type isn't known. 🟡 11.11 to 12.61 have only
-// the Consumable ones of it, and theirs are typed as 15.21's to 16.00's assets are, as every row of the thirty tables is.
+// the item that places each playset (PID_), the weapons and traps of the three classes items.json leaves out (Core-Backend #621: the
+// pickaxes held in both hands (dual wield) from 10.30 on, the Spiky Stadium grenade from 9.30 on, the context traps), and Unknown, what the files have but the
+// game can't find: items of items.json whose type isn't known, and items outside the scanned folders. 🟡 11.11 to 12.61 have only
+// the Consumable ones and Unknown (no file list of theirs was read), and theirs are typed as 15.21's to 16.00's assets are, as every row of the thirty tables is.
 // The game feature plugins' own are creativeweapons.js pluginItems. Single props (PPID_, FortPlaysetPropItemDefinition) are left out:
 // they are no FortWorldItemDefinition, and the gameserver's ServerGiveCreativeItem gives nothing else.
 const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem"];
@@ -24,6 +26,7 @@ const assets = perBuild((read) => {
     AthenaGadget: named([...(data.AthenaGadget ?? []), ...ofPlugins("AthenaGadget")]),
     Consumable: named([...data.Consumable, ...ofPlugins("Consumable"), ...Object.values(data.Playsets ?? {})]),
     plugins: new Map(plugins.filter(({ type }) => itemKinds.includes(type)).map((item) => [item.name.toLowerCase(), item])),
+    scanned: new Map(itemKinds.flatMap((type) => (data[type] ?? []).map((name) => [name.toLowerCase(), { type, name }]))),
     playsets: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [playset.toLowerCase(), name])),
     unknown: new Set(data.Unknown ?? [])
   };
@@ -58,6 +61,11 @@ export function ownItem(text, rows) {
   if (placed) return { type: "Consumable", category: "Consumables", name: placed, count: 1 };
   if (known.AthenaGadget.has(id)) return { type: "AthenaGadget", category: "Consumables", name: known.AthenaGadget.get(id), count: 1 };
   if (known.plugins.has(id)) return known.plugins.get(id);
+  if (known.scanned.has(id)) {
+    const { type, name } = known.scanned.get(id);
+    return type === "Trap" ? { type, category: "Devices", name, count: 5 }
+      : { type, category: type === "Weapon" && !/_Grenade$/i.test(name) ? "Weapons" : "Consumables", name, count: 1 };
+  }
   const type = itemKinds.find((kind) => getItem(`${kind}:${id}`));
   if (!type) return undefined;
   const item = getItem(`${type}:${id}`);
@@ -96,7 +104,7 @@ async function readVersions() {
       if (itemKinds.includes(kind) && !known.unknown.has(name.toLowerCase())) add(byName, name, at);
     }
     for (const id of known.unknown) add(unscanned, id, at);
-    for (const names of [known.AthenaGadget, known.Consumable, known.playsets, known.plugins]) for (const id of names.keys()) add(byName, id, at);
+    for (const names of [known.AthenaGadget, known.Consumable, known.playsets, known.plugins, known.scanned]) for (const id of names.keys()) add(byName, id, at);
     const shown = new Set(Object.values(rows).filter(({ bIncluded }) => bIncluded).map(({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName.toLowerCase()));
     for (const id of shown) add(listed, id, at);
     for (const [playset, name] of known.playsets) if (shown.has(name.toLowerCase())) add(listed, playset, at);

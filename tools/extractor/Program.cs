@@ -1455,6 +1455,11 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
     // creativeassets.json, for src/events/creativeownitems.js: from the cooked asset registry's PrimaryAssetType and PrimaryAssetName.
     var primary = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
     var creativeAssets = new[] { "AthenaGadget", "Consumable" }.ToDictionary(type => type, _ => new SortedSet<string>(StringComparer.OrdinalIgnoreCase));
+    // What the game finds by its id but items.json leaves out: a class ItemClasses.Parents lacks (FortPlaysetGrenadeItemDefinition,
+    // FortWeaponMeleeDualWieldItemDefinition, FortContextTrapItemDefinition). And what lies outside the scanned folders, for Unknown.
+    var leftOutItems = new[] { "Ammo", "Trap", "Weapon", "WorldItem" }.ToDictionary(type => type, _ => new SortedSet<string>(StringComparer.OrdinalIgnoreCase));
+    var found = new HashSet<string>(items.Keys.Select(id => id.Split(':')[1]).Concat(playsets.Values), StringComparer.OrdinalIgnoreCase);
+    var unscanned = new SortedSet<string>(StringComparer.Ordinal);
     var registry = new CUE4Parse.UE4.AssetRegistry.FAssetRegistryState(new CUE4Parse.UE4.Readers.FByteArchive("AssetRegistry", provider.SaveAsset("FortniteGame/AssetRegistry.bin"), provider.Versions));
     foreach (var asset in registry.PreallocatedAssetDataBuffers)
     {
@@ -1462,10 +1467,16 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
         if (!tags.TryGetValue("PrimaryAssetType", out var type) || !tags.TryGetValue("PrimaryAssetName", out var name)) continue;
         if (!primary.TryGetValue(name, out var types)) primary[name] = types = [];
         types.Add(type);
-        if (creativeAssets.TryGetValue(type, out var names) && assetTypes.Scans(type, ContentPaths.ToFile(asset.PackageName.Text) + ".uasset") && !playsets.ContainsValue(name)) names.Add(name);
+        if (!creativeAssets.TryGetValue(type, out var names) && !leftOutItems.TryGetValue(type, out names)) continue;
+        if (!asset.PackageName.Text.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)) continue;
+        if (!assetTypes.Scans(type, ContentPaths.ToFile(asset.PackageName.Text) + ".uasset")) { unscanned.Add(name.ToLowerInvariant()); continue; }
+        found.Add(name);
+        if (!playsets.ContainsValue(name) && (creativeAssets.ContainsKey(type) || !items.ContainsKey($"{type}:{name.ToLowerInvariant()}"))) names.Add(name);
     }
+    foreach (var names in leftOutItems.Values) names.ExceptWith(creativeAssets.Values.SelectMany(own => own));
     var unknown = items.Keys.Select(id => id.Split(':')).Where(id => id[0] is "Weapon" or "Trap" or "Ammo" or "WorldItem"
-        && !creativeAssets["Consumable"].Contains(id[1]) && !(primary.TryGetValue(id[1], out var types) && types.Contains(id[0]))).Select(id => id[1]).ToList();
+        && !creativeAssets["Consumable"].Contains(id[1]) && !(primary.TryGetValue(id[1], out var types) && types.Contains(id[0]))).Select(id => id[1])
+        .Union(unscanned.Where(name => !found.Contains(name))).Order(StringComparer.Ordinal).ToList();
     // Plugins: by game feature plugin and type, what the folders its own GameFeatureData scans have (creativeweapons.js pluginItems).
     // Left out: the Kingsman's (switched off by a hotfix), what no player holds, a mode's skin, Creative's own, Save the World.
     var leftOut = new System.Text.RegularExpressions.Regex("^(Game|Mantis|EventMode|Yogurt|Goose|Hoagie|Melt|Argon|Nitrogen|SaveTheWorld|CR[DGP]_.*)$");
@@ -1489,7 +1500,7 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
         }
         if (byType.Count > 0) pluginAssets[plugin.Key] = byType;
     }
-    foreach (var (key, names) in new (string, object)[] { ("AthenaGadget", creativeAssets["AthenaGadget"]), ("Consumable", creativeAssets["Consumable"]), ("Playsets", playsets), ("Unknown", unknown), ("Plugins", pluginAssets) })
+    foreach (var (key, names) in new (string, object)[] { ("AthenaGadget", creativeAssets["AthenaGadget"]), ("Consumable", creativeAssets["Consumable"]), ("Ammo", leftOutItems["Ammo"]), ("Trap", leftOutItems["Trap"]), ("Weapon", leftOutItems["Weapon"]), ("WorldItem", leftOutItems["WorldItem"]), ("Playsets", playsets), ("Unknown", unknown), ("Plugins", pluginAssets) })
         ownItems[key] = names;
 }
 
