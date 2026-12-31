@@ -1,19 +1,24 @@
-import { test } from "node:test";
+import { mock, test } from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
 import { battleBusGroupOf } from "../src/events/battlebus.js";
-import { configureEvents } from "../src/events/events.js";
+import { configureEvents, cramSession2021, cramSessionAutumn2020, isEventActive, wargames2021 } from "../src/events/events.js";
+import { eventQuests } from "../src/events/fortnitemares.js";
 import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { hasLtm, ltmFrontEndPlaylists, ltmOn } from "../src/events/ltms.js";
 import { asyncInterpolationBuilds } from "../src/events/update1520.js";
 import { keepsForcedIntroPlayed, zeroCrisisRuntimeOptions } from "../src/events/zerocrisis.js";
 import { athenaChallengeBundles, athenaCosmetics, athenaSeason, getAthenaQuest } from "../src/gamedata/athena.js";
+import { getItem } from "../src/gamedata/items.js";
 import { dataBuild } from "../src/gamedata/read.js";
 import { playlistTeamsOf } from "../src/matchmaking/service.js";
 import { challengeWeekCount, weekPlan } from "../src/profiles/challenges.js";
+import { eventStoreEnds, eventStoreInstanceNow, eventStoreOffers, eventStorefront, season16EventItems } from "../src/store/eventstore.js";
+import { configureItemShop } from "../src/store/itemshop.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite 16.00 (CL-15685441, Update v16.00, 16 March 2021), the first of Chapter 2 Season 6.
@@ -117,6 +122,48 @@ test("a first launch plays the finale: the hotfix, the ticket, and SetForcedIntr
     await mcp("SetForcedIntroPlayed", "common_core", { forcedIntroName: "Yogurt" });
     assert.equal(await seen(), undefined);
   } finally { await backend.close(); }
+});
+
+const onSeason16 = (day, run) => {
+  configureItemShop({ mode: "fnbr", seasonStarts: { 16: "2021-03-16" } });
+  mock.timers.enable({ apis: ["Date"], now: Date.parse(day) });
+  try { return inBuild(v1600, run); } finally { mock.timers.reset(); configureItemShop(null); }
+};
+
+test("Save the World's Event Store has the Wildcats of Epic's report, each from its day, to the season's end", () => {
+  const wildcats = (day) => onSeason16(day, () => season16EventItems.filter(({ fromBuild }) => fromBuild === Number(v1600)).map(({ templateId }) => {
+    assert.ok(getItem(templateId), templateId);
+    return eventStoreOffers()[eventStorefront].some((offer) => offer.templateId.toLowerCase() === templateId.toLowerCase());
+  }));
+  assert.deepEqual(wildcats("2021-03-20T12:00:00Z"), [false, false]);
+  assert.deepEqual(wildcats("2021-03-21T12:00:00Z"), [true, false]);
+  assert.deepEqual(wildcats("2021-03-28T12:00:00Z"), [true, true]);
+  assert.deepEqual(wildcats("2021-05-28T12:00:00Z"), [true, true]);
+  onSeason16("2021-03-28T00:00:00Z", () => {
+    assert.equal(eventStoreEnds().stwEventStoreEnd.toISOString(), "2021-06-08T00:00:00.000Z");
+    assert.equal(eventStoreInstanceNow(), "Season16.STWSpecialEventStoreFront");
+  });
+});
+
+test("Cram Session and Wargames run, with Double Trouble from 20 March, 8 PM ET", () => {
+  const simulations = (day) => onSeason16(day, () => eventQuests().flatMap((id) => /^wargames_quest_wargame_([a-z]+)$/.exec(id)?.[1] ?? []));
+  assert.deepEqual([simulations("2021-03-20T12:00:00Z").length, simulations("2021-03-21T12:00:00Z").length], [11, 12]);
+  assert.ok(simulations("2021-03-21T12:00:00Z").includes("riotcity"));
+  onSeason16("2021-03-17T12:00:00Z", () => {
+    assert.ok(isEventActive(cramSession2021) && isEventActive(wargames2021) && !isEventActive(cramSessionAutumn2020));
+    assert.equal(eventQuests().filter((id) => /^autumnquest_/.test(id)).length, 4);
+  });
+  const on1550 = (day) => { configureItemShop({ mode: "fnbr", seasonStarts: { 15: "2020-12-02" } }); mock.timers.enable({ apis: ["Date"], now: Date.parse(day) });
+    try { return inBuild(v1550, () => [isEventActive(cramSession2021), isEventActive(wargames2021)]); } finally { mock.timers.reset(); configureItemShop(null); } };
+  assert.deepEqual([on1550("2021-03-10T12:00:00Z"), on1550("2021-03-14T12:00:00Z")], [[false, true], [true, true]]);
+  assert.ok(!inBuild("15083856", () => isEventActive(wargames2021)));
+});
+
+test("the shop's new pictures are only named on builds whose files have them", () => {
+  const { from, assets, cosmetics } = JSON.parse(fs.readFileSync(new URL("../src/store/newdisplayassets.json", import.meta.url), "utf8"));
+  const pictures = new Set([...Object.values(assets), ...Object.values(cosmetics)]);
+  for (const name of Object.values(from).flat()) assert.ok(pictures.has(name), name);
+  assert.ok(from[v1600].includes("DAv2_BR_Season16_BattlePass"));
 });
 
 test("a 16.00 client logs in on a fresh backend: every request of its start is answered", async () => {

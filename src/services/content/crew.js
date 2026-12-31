@@ -1,5 +1,6 @@
 import { inBuild } from "../../builds/context.js";
-import { crewSetNow } from "../../store/crewsets.js";
+import { crewSeasons, crewSetNow } from "../../store/crewsets.js";
+import { seasonOfBuild } from "../../store/itemshop.js";
 
 // The Fortnite Crew's page section, "subscription" (Epic's page of 12 December 2020, the Wayback Machine's capture), for the set the build's shop
 // has now (store/crewsets.js). Core gives each set once per account and takes no money (store/currency.js crewPackOf), so the terms, the payment lines and the
@@ -11,6 +12,7 @@ export function subscriptionFor(changelist, now = new Date()) {
   const set = changelist ? inBuild(String(changelist), () => crewSetNow(now)) : undefined;
   if (!set) return undefined;
   const { page } = set;
+  const season = crewSeasons[inBuild(String(changelist), () => seasonOfBuild())];
   const vbucks = `${set.vbucks.toLocaleString("en-US")} V-Bucks`;
   return {
     _title: "Subscription",
@@ -35,8 +37,8 @@ export function subscriptionFor(changelist, now = new Date()) {
       skinTitle: "EXCLUSIVE CREW PACK",
       skinImageURL: page.skinImageURL,
       battlepassTitle: "BATTLE PASS",
-      battlepassDescription: page.seasonName,
-      battlepassImageURL: page.battlepassImageURL,
+      battlepassDescription: season.seasonName,
+      battlepassImageURL: season.battlepassImageURL,
       mtxTitle: vbucks.toUpperCase(),
       itemShopTileImageURL: page.itemShopTileImageURL
     },
@@ -45,7 +47,7 @@ export function subscriptionFor(changelist, now = new Date()) {
       colorA: "00040EFF", colorB: "05ABECFF", colorC: "00040EFF",
       skinTitle: "EXCLUSIVE CREW PACK",
       battlepassTitle: "BATTLE PASS",
-      battlepassDescription: `Next Battle Pass on ${page.nextSeasonName}`,
+      battlepassDescription: `Next Battle Pass on ${season.nextSeasonName}`,
       mtxTitle: `NEXT ${vbucks.toUpperCase()}`,
       itemShopTileImageURL: page.itemShopTileImageURL
     }

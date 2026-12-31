@@ -41,7 +41,8 @@ test("14.40 serves every Save the World flag 14.30 does", () => {
   for (const id of ["venturesHexsylvania", "fortnitemares2020", "doorToDarkness2020", "clipsNightmare", "yarrrsReturn", "dungeonsAutumn2020", "cramSessionAutumn2020"]) {
     // Fortnitemares and its theater end with 14.50.
     const fall = ["venturesHexsylvania", "fortnitemares2020", "doorToDarkness2020", "clipsNightmare"].includes(id);
-    assert.equal(eventCard(id).ranges.at(-1)[1], fall ? 14643651 : 15685441, id);
+    // Spring 2021's Cram Session takes over from 15.50 on.
+    assert.equal(eventCard(id).ranges.at(-1)[1], fall ? 14643651 : id === "cramSessionAutumn2020" ? 15526472 : 15685441, id);
   }
 });
 

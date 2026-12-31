@@ -5,8 +5,9 @@ import { viewProfile } from "../src/profiles/common.js";
 import { subscriptionFor } from "../src/services/content/crew.js";
 import { activeSubscriptions, currentSubscriptions, startCrewMembership, subscriptionsStat } from "../src/store/crew.js";
 import { configureCrewMonth, crewMonthValue, crewOfferId, crewSetNow, crewSets } from "../src/store/crewsets.js";
-import { crewPackOf, giveCrewPack, findCatalogRealMoneyOffer, offerBlocked, offerRequirements, starterKitsOffers } from "../src/store/currency.js";
+import { crewPackOf, giveCrewPack, findCatalogRealMoneyOffer, offerBlocked, offerRequirements, starterKitsOffers, starterKitsStorefront } from "../src/store/currency.js";
 import { configureItemShop } from "../src/store/itemshop.js";
+import { sectionMetaInfo } from "../src/store/shopsections.js";
 import { post, request, send, startBackend, userLogin } from "./helpers.js";
 
 // Fortnite Crew's sets by the month of the season's calendar (CoreV2 #1245).
@@ -62,10 +63,31 @@ test("15.21 has February 2021's set, Vi's, from 1 February, and 15.10 keeps Janu
   assert.equal(inBuild(v1510, () => now("2021-02-10T00:00:00Z", crewSets)), "2021-01");
 }));
 
+test("16.00 has March 2021's set with Season 6's Battle Pass until 31 March, then April's, Alli's (#1245)", () => {
+  configureItemShop({ mode: "fnbr", seasonStarts: { 16: "2021-03-16" } });
+  try {
+    inBuild("15685441", () => {
+      const shown = (iso) => {
+        const at = new Date(iso);
+        const [crew, ...others] = starterKitsOffers("player", undefined, at).filter(({ metaInfo }) => metaInfo?.IsSubscription);
+        assert.equal(others.length, 0);
+        const { currentRewards, nextRewards, purchaseSubscriptionDetails } = subscriptionFor("15685441", at);
+        assert.deepEqual([currentRewards.battlepassDescription, nextRewards.battlepassDescription], ["Chapter 2 Season 6", "Next Battle Pass on Chapter 2 Season 7"]);
+        return [now(iso, crewSets), sectionMetaInfo(starterKitsStorefront, crew).find(({ key }) => key === "TileSize").value, purchaseSubscriptionDetails.skinDescription.split(":")[0], Boolean(currentRewards.skinImageURL)];
+      };
+      assert.deepEqual(shown("2021-03-16T12:00:00Z"), ["2021-03", "TripleWide", "March 2021", true]);
+      assert.deepEqual(shown("2021-03-31T23:59:59Z"), ["2021-03", "TripleWide", "March 2021", true]);
+      assert.deepEqual(shown("2021-04-01T00:00:00Z"), ["2021-04", "Normal", "April 2021", false]);
+      assert.equal(now("2021-06-01T00:00:00Z", crewSets), "2021-04");
+    });
+  } finally { configureItemShop(null); }
+  assert.equal(subscriptionFor("15526472").currentRewards.battlepassDescription, "Chapter 2 Season 5");
+});
+
 test("the host's fixed month holds, unless the build lacks its set", () => {
   assert.equal(onCalendar(() => now("2021-01-10T00:00:00Z"), "2020-12"), "2020-12");
   assert.equal(onCalendar(() => now("2020-12-10T00:00:00Z"), "2021-02"), "2020-12");
-  assert.deepEqual(["calendar", "2020-12", "2021-02", "2021-03", "2021-04"].map(crewMonthValue), ["calendar", "2020-12", "2021-02", "2021-03", undefined]);
+  assert.deepEqual(["calendar", "2020-12", "2021-02", "2021-04", "2021-05"].map(crewMonthValue), ["calendar", "2020-12", "2021-02", "2021-04", undefined]);
 });
 
 test("each set is bought once, and December's purchase leaves a later one open", () => {
@@ -95,10 +117,10 @@ test("the admin panel sets the Crew month", async () => {
   try {
     const shop = async () => (await request(backend.port, "GET", "/admin/api/shop?season=15")).body;
     const first = await shop();
-    assert.deepEqual([first.crewMonth, first.crewSets, first.crewSetNow], ["calendar", [{ month: "2020-12", name: "December 2020" }, { month: "2021-01", name: "January 2021" }, { month: "2021-02", name: "February 2021" }, { month: "2021-03", name: "March 2021" }], "December 2020"]);
+    assert.deepEqual([first.crewMonth, first.crewSets, first.crewSetNow], ["calendar", [{ month: "2020-12", name: "December 2020" }, { month: "2021-01", name: "January 2021" }, { month: "2021-02", name: "February 2021" }, { month: "2021-03", name: "March 2021" }, { month: "2021-04", name: "April 2021" }], "December 2020"]);
     assert.equal((await post(backend.port, "/admin/api/settings", undefined, { crewMonth: "2020-12" })).status, 200);
     assert.equal((await shop()).crewMonth, "2020-12");
-    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { crewMonth: "2021-04" })).status, 400);
+    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { crewMonth: "2021-05" })).status, 400);
     assert.equal((await request(backend.port, "GET", "/admin/api/shop?season=14")).body.crewSetNow, null);
   } finally {
     backend.close();
@@ -219,6 +241,26 @@ test("a member gets the set of the month the host changes to, once, an earlier o
   const sets = [december, january, february];
   assert.deepEqual(sets.map(({ offerId }) => last.counts[offerId]), [1, 1, 1]);
   for (const set of sets) assert.equal(await has(set), true);
+}));
+
+test("on 16.00 March's set gives Season 6's Battle Pass, and April's its price to a player who has it", () => withMember(async ({ command, login, setting }) => {
+  const headers = agentOf("16.00", "15685441");
+  const [, , , march, april] = crewSets;
+  // The helpers' own questions are 15.21's, which would take the profile back to Season 5.
+  const held = async (set) => {
+    const [athena, core] = [await command("QueryProfile", "athena", {}, headers), await command("QueryProfile", "common_core", {}, headers)].map(({ profileChanges }) => profileChanges[0].profile);
+    const ids = Object.values(athena.items).map(({ templateId }) => templateId.toLowerCase());
+    const { season_num: season, book_purchased: owns } = athena.stats.attributes;
+    const vbucks = Object.values(core.items).filter(({ templateId }) => /^currency:mtx/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0);
+    return { season, owns, vbucks, all: set.cosmetics.every((id) => ids.includes(id.toLowerCase())) };
+  };
+  await setting({ crewMonth: "2021-03" });
+  await login(headers);
+  await command("PurchaseCatalogEntry", "common_core", { offerId: crewOfferId, purchaseQuantity: 1, currency: "RealMoney", currencySubType: "", expectedTotalPrice: 0, gameContext: "" }, headers);
+  assert.deepEqual(await held(march), { season: 16, owns: true, vbucks: 1000, all: true });
+  await setting({ crewMonth: "2021-04" });
+  await login(headers);
+  assert.deepEqual(await held(april), { season: 16, owns: true, vbucks: 2950, all: true });
 }));
 
 test("no set without a membership or after it ended, while the host's packs are off, or on a build without its cosmetics (#609)", () => withMember(async ({ command, login, setting, buy, has, core }) => {

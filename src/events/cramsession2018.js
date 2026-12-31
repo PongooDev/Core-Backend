@@ -1,10 +1,12 @@
+import { currentBuild } from "../builds/context.js";
+import { outWithBuild } from "../builds/detect.js";
 import { getItem } from "../gamedata/items.js";
 import { getQuest } from "../gamedata/quests.js";
 import { beforeDungeons2020 } from "./dungeons.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
-import { cramSession2018, cramSession2020, cramSessionAutumn2020, isEventActive, scheduleEventFlags } from "./events.js";
+import { cramSession2018, cramSession2020, cramSession2021, cramSessionAutumn2020, isEventActive, scheduleEventFlags } from "./events.js";
 
-export { cramSession2018, cramSession2020, cramSessionAutumn2020 };
+export { cramSession2018, cramSession2020, cramSession2021, cramSessionAutumn2020 };
 
 // Cram Session (6.00, CL-4395664 and CL-4402180; events.js cramSession2018), Save the World's Season 6 mini-event, Update
 // v6.00: "Level-up and evolve your favorite items during the Cram Session mini event! Mini-Boss Mission Alerts are active,
@@ -63,8 +65,13 @@ scheduleEventFlags(cramSessionAutumn2020, () => {
   const now = withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 14)).getTime();
   return now >= Date.parse(cramSessionAutumn2020From) && now < Date.parse(cramSessionAutumn2020End);
 });
-// Either of 2020's runs.
-export const cramSessionReturns = () => isEventActive(cramSession2020) || isEventActive(cramSessionAutumn2020);
+// And in spring 2021, 13 March (7 PM ET) to 3 April (Epic's Homebase Status Reports of 2 and 16 March 2021): from its day of Season 15's replay on 15.50
+// (CL-15526472), and on 16.00 (CL-15685441), which came out within it, for the whole build, as Mild Meadows (events/ventures.js).
+const cramSession2021From = "2021-03-14T00:00:00.000Z";
+scheduleEventFlags(cramSession2021, () => outWithBuild(currentBuild(), cramSession2021From)
+  || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, 15)).getTime() >= Date.parse(cramSession2021From));
+// Any run after 2018's.
+export const cramSessionReturns = () => [cramSession2020, cramSessionAutumn2020, cramSession2021].some((name) => isEventActive(name));
 
 // The requesting build's Cram Session quests, when the event runs there.
 export const cramSessionEventQuests = () => (isEventActive(cramSession2018) ? cramSessionQuests : cramSessionReturns() ? cramSession2020Quests : [])

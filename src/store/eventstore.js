@@ -656,6 +656,7 @@ function storeEventNow() {
   if (isEventActive(spring2019Phase2) || (Number(currentBuild()) < yarrrBuild && isEventActive(spring2019))) return spring2019;
   if (Number(currentBuild()) >= season9StoreBuild && isEventActive(talesOfBeyond)) return talesOfBeyond;
   if (hitTheRoad2019Active()) return hitTheRoad;
+  if (Number(currentBuild()) >= season16StoreBuild) return season16Store;
   if (Number(currentBuild()) >= season15StoreBuild) return season15Store;
   if (Number(currentBuild()) >= season14StoreBuild) return season14Store;
   if (Number(currentBuild()) >= season13StoreBuild && isEventActive(lobbySeason13)) return lobbySeason13;
@@ -1153,6 +1154,17 @@ export const season15EventItems = [...season14EventItems,
   s13Item("Hero:hid_commando_026_sr_t01", 2800, "2021-02-28T00:00:00.000Z", null, 15341163),
   s13Item("Hero:hid_commando_013_stpatricks_m_sr_t01", 2800, "2021-03-07T00:00:00.000Z", null, 15526472),
   s13Item("Hero:hid_outlander_013_stpatricks_sr_t01", 2800, "2021-03-14T00:00:00.000Z", null, 15526472)];
+// 16.00's (CL-15685441), on Season 16's replay: Mild Meadows' items run on, and the report of 16 March has the Wildcats, 8 PM ET: Four Leaf
+// Wildcat from March 20 and Highland Warrior Wildcat from March 27, 2,800 Gold each as Season 12's. The report ends them all on April 3; what came
+// after is the report of 30 March's, Update v16.10's day, so 🟡 16.00 keeps them to its countdown, the season's end (8 June 2021), rather than an empty store.
+const season16StoreBuild = 15685441;
+const season16Store = "Season16";
+export const season16EventItems = [...season15EventItems,
+  s13Item("Hero:hid_commando_013_stpatricks_f_v1_sr_t01", 2800, "2021-03-21T00:00:00.000Z", null, 15685441),
+  s13Item("Hero:hid_commando_013_stpatricks_f_v2_sr_t01", 2800, "2021-03-28T00:00:00.000Z", null, 15685441)];
+const season16Items = (now) => datedItems(season16EventItems, 16, now, releasedOn(currentBuild()) ?? 0);
+export const season16StoreEnd = "2021-06-08T00:00:00.000Z";
+const season16Now = () => storeEventNow() === season16Store;
 const season15Items = (now) => datedItems(season15EventItems, 15, now, releasedOn(currentBuild()) ?? 0);
 export const season15StoreEnd = "2021-03-16T00:00:00.000Z";
 const season15Now = () => storeEventNow() === season15Store;
@@ -1166,7 +1178,7 @@ const runningEventItems = (now) => (storms2018() ? stormsEventItems : springNow(
   : roadTripNow() ? roadTripEventItems(now) : cramSessionNow() ? cramSessionItems(now) : fortnitemaresNow() ? fortnitemaresItems(now)
     : frostniteNow() ? frostniteItems(now) : yarrrNow() ? yarrrItems() : season9Now() ? season9Items(now) : season10Now() ? season10Items(now)
       : season11Now() ? season11Items(now) : season12Now() ? season12Items(now) : season13Now() ? season13Items(now)
-        : season14Now() ? season14Items(now) : season15Now() ? season15Items(now) : season7Now() || persistentOnlyNow() ? [] : eventItems);
+        : season14Now() ? season14Items(now) : season15Now() ? season15Items(now) : season16Now() ? season16Items(now) : season7Now() || persistentOnlyNow() ? [] : eventItems);
 const eventItemsNow = (now = new Date()) => [...runningEventItems(now), ...season7Items(now)];
 export const eventStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWSpecialEventStoreFront"
   : springNow() ? "Spring2018.STWSpecialEventStoreFront" : blockbusterNow() ? "Blockbuster2018.STWSpecialEventStoreFront"
@@ -1175,7 +1187,8 @@ export const eventStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STW
         : yarrrNow() ? "Spring2019.STWSpecialEventStoreFront" : season9Now() ? "Season9.STWSpecialEventStoreFront"
           : season10Now() ? "Season10.STWSpecialEventStoreFront" : season11Now() ? "Season11.STWSpecialEventStoreFront"
             : season12Now() ? "Season12.STWSpecialEventStoreFront" : season13Now() ? "Season13.STWSpecialEventStoreFront"
-              : season14Now() ? "Season14.STWSpecialEventStoreFront" : season15Now() ? "Season15.STWSpecialEventStoreFront" : eventStoreInstance);
+              : season14Now() ? "Season14.STWSpecialEventStoreFront" : season15Now() ? "Season15.STWSpecialEventStoreFront"
+                : season16Now() ? "Season16.STWSpecialEventStoreFront" : eventStoreInstance);
 export const weeklyStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.STWRotationalEventStorefront"
   : springNow() ? "Spring2018.STWRotationalEventStorefront" : blockbusterNow() ? "Blockbuster2018.STWRotationalEventStorefront"
     : roadTripNow() ? "RoadTrip2018.STWRotationalEventStorefront" : cramSessionNow() ? "CramSession2018.STWRotationalEventStorefront"
@@ -1183,7 +1196,8 @@ export const weeklyStoreInstanceNow = () => (storms2018() ? "MutantStorms2018.ST
         : yarrrNow() ? "Spring2019.STWRotationalEventStorefront" : season9Now() ? "Season9.STWRotationalEventStorefront"
           : season10Now() ? "Season10.STWRotationalEventStorefront" : season11Now() ? "Season11.STWRotationalEventStorefront"
             : season12Now() ? "Season12.STWRotationalEventStorefront" : season13Now() ? "Season13.STWRotationalEventStorefront"
-              : season14Now() ? "Season14.STWRotationalEventStorefront" : season15Now() ? "Season15.STWRotationalEventStorefront" : weeklyStoreInstance);
+              : season14Now() ? "Season14.STWRotationalEventStorefront" : season15Now() ? "Season15.STWRotationalEventStorefront"
+                : season16Now() ? "Season16.STWRotationalEventStorefront" : weeklyStoreInstance);
 
 // The store is open while the requesting build runs Survive the Holidays (or 2.3's to 2.4.2's storms, 2.5's Spring It
 // On!, 3.5.1's Into the Storm, 4.0's to 4.2's Blockbuster, 5.0's Road Trip or 6.00's Cram Session) and its data has
@@ -1206,7 +1220,8 @@ export function eventStoreEnds(now = new Date()) {
     : roadTripNow() ? roadTrip2018End : cramSessionNow() ? cramSession2018End : fortnitemaresNow() ? fortnitemares2018StoreEnd
       : frostniteNow() || season7Now() ? frostnite2018StoreEnd : yarrrNow() ? spring2019StoreEnd : season9Now() ? season9StoreEnd
         : season10Now() ? season10StoreEnd : season11Now() ? season11StoreEnd : season12Now() ? season12StoreEnd
-          : season13Now() ? season13StoreEnd : season14Now() ? season14StoreEnd : season15Now() ? season15StoreEnd : persistentOnlyNow() ? null : winter2017End;
+          : season13Now() ? season13StoreEnd : season14Now() ? season14StoreEnd : season15Now() ? season15StoreEnd
+            : season16Now() ? season16StoreEnd : persistentOnlyNow() ? null : winter2017End;
   if (!end) return { stwEventStoreEnd: weeklyStoreEnd(now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
   return { stwEventStoreEnd: nextReplayOf(end, now), stwWeeklyStoreEnd: weeklyStoreEnd(now) };
 }

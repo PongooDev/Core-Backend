@@ -6,10 +6,10 @@ import { grant } from "../profiles/progress.js";
 import { findQuestItem, isDone, questIdOf } from "../profiles/quests.js";
 import { seasonMoment, withoutSeasonStartRecording } from "../store/itemshop.js";
 import { beforeDungeons2020 } from "./dungeons.js";
-import { isEventActive, scheduleEventFlags, wargames, wargames2020, wargamesFlag } from "./events.js";
+import { isEventActive, scheduleEventFlags, wargames, wargames2020, wargames2021, wargamesFlag } from "./events.js";
 import { removeQuests } from "./quests.js";
 
-export { wargames, wargames2020, wargamesFlag };
+export { wargames, wargames2020, wargames2021, wargamesFlag };
 
 // Save the World's Wargames (9.00, CL-6337466, PongooDev/CoreV2#655). Update v9.00: "Revisit your Storm Shield bases and
 // test your defenses against some destructive and challenging simulations", "apply one of nine new challenge modifiers
@@ -89,7 +89,15 @@ export const mistPodsBuild = 6428087;
 export const spaceRocksBuild = 6573057;
 export const hexedBuild = 6639283;
 export const invasionBuild = 6822798;
-const isOn = ({ name, build }, changelist) => Number(changelist) >= build && (!isEventActive(wargames2020, changelist) || outIn2020(name));
+// Mild Meadows' (events/ventures.js), so from 15.30 (CL-15341163): "Major Oswald's Wargames drills are back" from 24 January 2021 (Epic's Homebase Status
+// Report of 21 January), a simulation more a week by it and those of 3 and 16 February and 2 and 16 March, 7 PM ET (8 PM from 14 March): 00:00 UTC. It is
+// their third run. 🟡 The days before the first are 9.00's four again, and 16.00 (CL-15685441) runs it for the whole build, as Mild Meadows.
+const weeks2021 = { pods: "2021-02-01", meteor: "2021-02-08", tiki: "2021-02-15", saucer: "2021-02-22", telebomb: "2021-02-28", tprifts: "2021-03-07",
+  overload: "2021-03-14", riotcity: "2021-03-21" };
+const outIn2021 = (name) => outWithBuild(currentBuild(), weeks2021[name])
+  || withoutSeasonStartRecording(() => seasonMoment(new Date(), null, Number(currentBuild()) >= 15685441 ? 16 : 15)).getTime() >= Date.parse(weeks2021[name]);
+const isOn = ({ name, build }, changelist) => Number(changelist) >= build && (!isEventActive(wargames2020, changelist) || outIn2020(name))
+  && (!isEventActive(wargames2021, changelist) || outIn2021(name));
 const laterOn = (changelist = currentBuild()) => laterSimulations.filter((simulation) => isOn(simulation, changelist));
 const laterOff = (changelist = currentBuild()) => laterSimulations.filter((simulation) => !isOn(simulation, changelist));
 const simulationsOn = () => [...simulations, ...laterOn().map(({ name }) => name)];

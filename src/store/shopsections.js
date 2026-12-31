@@ -64,7 +64,7 @@ function sectionOf(storefront, offer) {
 // named after. The tile of an offer without one shows the item itself; a bundle without its own (Master Chief's, #604) has its outfit's.
 const newDisplayAssets = JSON.parse(readFileSync(new URL("./newdisplayassets.json", import.meta.url), "utf8"));
 const outfitOf = (offer) => (offer.itemGrants ?? offer.bundleItems).map((item) => item.templateId ?? item.item?.templateId ?? item).find((id) => /^AthenaCharacter:/i.test(id));
-// "from": the pictures a later build added (15.20's 56), which an earlier one doesn't have.
+// "from": the pictures a later build added (15.20's 56, 15.30's 72, 15.50's 78, 16.00's 33), which an earlier one doesn't have.
 const picturesFrom = new Map(Object.entries(newDisplayAssets.from ?? {}).flatMap(([build, names]) => names.map((name) => [name, Number(build)])));
 function newDisplayAssetOf(offer) {
   const old = (offer.displayAssetPath ?? "").split(".").pop().toLowerCase();
@@ -79,7 +79,7 @@ const isSmallTile = (offer) => Boolean(offer.athena && !offer.bundleItems && !/^
 
 // What an offer's metaInfo has for the new shop. 🟡 TileSize (EItemShopTileSize, read at 0x599C910): an outfit, bundle or pass is Normal, any other
 // cosmetic Small. The Crew's is TripleWide: its picture (the page's itemShopTileImageURL) is 2048x1124, three Normal tiles' shape, and a Normal
-// tile squeezes it. A real-money pack's is DoubleWide: a Normal tile cuts its picture off at both sides, and the paks' RMT pictures that go up to
+// tile squeezes it (a month without one is Normal). A real-money pack's is DoubleWide: a Normal tile cuts its picture off at both sides, and the paks' RMT pictures that go up to
 // their edges are zoomed 45 to 50 %, which fills a DoubleWide one. A pack needs its NewDisplayAssetPath: without it the tile draws the old asset's
 // TileImage, often a 512x1024 cut-out, stretched to a square with its edges showing (Core-Launcher #35). The Powerhouse and Machinist Mina packs have none in
 // 15.10's or 15.20's paks, so theirs are Normal tiles: Mina's TileImage is a square of 1024.
@@ -96,7 +96,7 @@ export function sectionMetaInfo(storefront, offer) {
     ...(asset ? [{ key: "NewDisplayAssetPath", value: asset }] : []),
     { key: "SectionId", value: sectionId },
     ...(offer.battlePass === "pass" ? [{ key: "ShouldShowBattlePassPurchase", value: "true" }] : []),
-    { key: "TileSize", value: offer.metaInfo?.IsSubscription ? "TripleWide" : offer.realMoney && asset ? "DoubleWide" : small ? "Small" : "Normal" }
+    { key: "TileSize", value: offer.metaInfo?.IsSubscription ? (offer.tilePicture ? "TripleWide" : "Normal") : offer.realMoney && asset ? "DoubleWide" : small ? "Small" : "Normal" }
   ];
 }
 

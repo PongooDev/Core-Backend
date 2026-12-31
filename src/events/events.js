@@ -999,6 +999,8 @@ export const wargames = "Wargames";
 export const wargamesFlag = "EventFlag.Outpost";
 // 12.00's run of them (events/wargames.js).
 export const wargames2020 = "Wargames2020";
+// Mild Meadows' (events/wargames.js).
+export const wargames2021 = "Wargames2021";
 // Save the World's Tales of Beyond (9.00, Core-Backend #435, events/talesofbeyond.js): QuestMapData's "TALES OF BEYOND"
 // event callout and Season9AQuestMap's four pages (EventCalloutQuestFlag and every page's QuestEventFlag
 // EventFlag.Season9.Phase1), with Season 9's own flag, as Spring 2019's.
@@ -1050,6 +1052,8 @@ export const cramSession2018 = "CramSession2018";
 export const cramSession2020 = "CramSession2020";
 // Its third, from 30 October 2020 on 14.30.
 export const cramSessionAutumn2020 = "CramSessionAutumn2020";
+// And of 13 March to 3 April 2021.
+export const cramSession2021 = "CramSession2021";
 export const roadTrip2018 = "RoadTrip2018";
 export const roadTrip2018Flag = "EventFlag.RoadTrip2018";
 export const hordeFlag = "EventFlag.Horde";
@@ -1305,7 +1309,7 @@ const build1530 = 15341163;
 // 15.50 (CL-15526472, Update v15.50, 2 March 2021).
 const build1550 = 15526472;
 // 16.00 (CL-15685441, Update v16.00, 16 March 2021), Chapter 2 Season 6's first. Epic's Homebase Status Report of that day goes on with Mild Meadows and the
-// Cram Session, both to 3 April 2021 (🟡 so 16.00 has them for the whole build), and has Double Trouble in Wargames from 20 March, 8 PM ET. It names no
+// Cram Session, both to 3 April 2021 (🟡 so 16.00 has them for the whole build), and with Wargames: Double Trouble from 20 March, 8 PM ET. It names no
 // winter questline and no Valor, so those end with Season 15.
 const build1600 = 15685441;
 export const theMandalorian = "theMandalorian";
@@ -1380,6 +1384,7 @@ const events = [
   { name: wargames, flag: wargamesFlag, firstBuild: build900, lastBuild: build941 },
   // Season 12's Wargames and Cram Session, to the Dungeons' day on 12.30 (events/wargames.js, events/cramsession2018.js).
   { name: wargames2020, flag: wargamesFlag, firstBuild: build1200, lastBuild: build1230 },
+  { name: wargames2021, flag: wargamesFlag, firstBuild: build1530, lastBuild: build1600 },
   { name: cramSession2020, flag: activeMiniBosses, firstBuild: build1221, lastBuild: build1230 },
   // 9.00's Tales of Beyond (events/talesofbeyond.js), on 9.01 to 9.30 too; 9.20's paks no longer name EventFlag.Season9.
   { name: talesOfBeyond, flag: season9Flag, firstBuild: build900, lastBuild: build910 },
@@ -1486,7 +1491,8 @@ const events = [
   ...[fortnitemares, fortnitemaresPhase1, fortnitemaresPhase2].map((flag) => ({ name: fortnitemares2020, flag, firstBuild: build1410, lastBuild: build1450 })),
   { name: doorToDarkness2020, flag: season11Fortnitemares1, firstBuild: build1420, lastBuild: build1450 },
   { name: clipsNightmare, flag: clipsNightmareFlag, firstBuild: build1430, lastBuild: build1450 },
-  { name: cramSessionAutumn2020, flag: activeMiniBosses, firstBuild: build1430, lastBuild: build1600 },
+  { name: cramSessionAutumn2020, flag: activeMiniBosses, firstBuild: build1430, lastBuild: build1550 },
+  { name: cramSession2021, flag: activeMiniBosses, firstBuild: build1550, lastBuild: build1600 },
   // 13.30's 3rd Birthday (events/birthday2020.js): its paks have no flag of its own, so it runs with Ventures', as 9.40's with its season's.
   { name: birthday2020, flag: venturesFlag, firstBuild: build1330, lastBuild: build1340 },
   // 10.20's The Long Road Home (events/longroadhome.js), beside Hit the Road, on 10.30 to 10.40 too.

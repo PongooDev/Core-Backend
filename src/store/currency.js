@@ -12,7 +12,7 @@ import { settleStyleSchedules } from "../profiles/challenges.js";
 import { log } from "../log.js";
 import { buildOfSeason, buyBattlePass, namesAthenaBuild, seasonNumber } from "../profiles/seasons.js";
 import { currentSubscriptions, hasCrew, isCrewMember, startCrewMembership, subscriptionsStat } from "./crew.js";
-import { crewOfferId, crewSetNow, crewSets } from "./crewsets.js";
+import { crewOfferId, crewSetNow, crewSets, crewSetSeasons } from "./crewsets.js";
 import { seasonMoment } from "./itemshop.js";
 
 // The Store tab's V-Bucks packs (Core-Backend #223): Epic's four real-money packs of the build's time, which a player "buys" in a simulated
@@ -924,8 +924,9 @@ export const crewPackOf = (set) => ({
   displayAssetPath: displayAsset(set.displayAsset),
   displayAssetFrom: set.displayAssetFrom,
   metaInfo: { IsSubscription: "true" },
-  subscription: { battlePassRefund: set.battlePassRefund },
+  subscription: { battlePassRefund: set.battlePassRefund, tilePicture: Boolean(set.page.itemShopTileImageURL) },
   season: set.season,
+  sold: crewSetSeasons(set).map((season) => ({ season })),
   oncePerAccount: true,
   cosmetics: set.cosmetics
 });
@@ -1188,6 +1189,7 @@ function catalogEntry(offer, accountId) {
     realMoney: true,
     appStoreId: ["", appStoreIdOf(offer.offerId, accountId), "", "", "", "", "", ""],
     metaInfo: offer.metaInfo,
+    ...(offer.subscription ? { tilePicture: offer.subscription.tilePicture } : {}),
     displayAssetPath: offer.displayAssetPath,
     itemGrants: offer.showsGrants ? offer.cosmetics.map((templateId) => ({ templateId: lockerCosmeticId(templateId), quantity: 1 })) : [],
     requirements: offerRequirements(offer)
@@ -1221,13 +1223,13 @@ export function catalogServiceOffer(appStoreId, { offer }, currency = offer.curr
 // builds leave the profiles' season as it is (builds/context.js onTheServer).
 export const grantRealMoneyOffer = (session, offer) => onTheServer(() => giveRealMoneyOffer(session, offer));
 
+const soldInSeason = (offer, season) => offer.sold.some((window) => window.season === season);
 // The season's Battle Pass with Fortnite Crew, as its own purchase gives it, or its price in V-Bucks to a player who has it (or whose profile
 // is in another season by now).
 function giveSubscriptionPass(session, offer) {
   const { season_num: season, book_purchased: owns } = session.profile("athena").profile.stats.attributes;
-  if (owns || season !== offer.season) return grantItem(session, "Currency:MtxGiveaway", offer.subscription.battlePassRefund);
-  const items = buyBattlePass(session, seasonRewardFunctions());
-  giveGiftBox(session, battlePassPurchaseGiftBox(), items);
+  if (owns || !soldInSeason(offer, season)) return grantItem(session, "Currency:MtxGiveaway", offer.subscription.battlePassRefund);
+  inBuild(buildOfSeason(season), () => giveGiftBox(session, battlePassPurchaseGiftBox(), buyBattlePass(session, seasonRewardFunctions())));
   // Not in the Crew box's loot: its own box has them. 🟡 Whether Epic's Crew gave the pass in one isn't known from the client.
   return [];
 }
@@ -1246,13 +1248,13 @@ export function settleCrewMembership(session) {
 // A member's Crew Pack of the set the build's shop has now (Core-Backend #609): Epic's subscribers got each month's without buying it. It is the
 // purchase's own, with its count, so each set comes once however it was got, an earlier month's too when the host goes back to it. None while the
 // host's packs are off, or before the account's Battle Royale profile is in the build's season (ClientQuestLogin brings it there).
-// 🟡 15.00 to 15.50 have one gift box for Crew, the purchase's.
+// 🟡 15.00 to 16.00 have one gift box for Crew, the purchase's.
 export function giveCrewPack(session, settings, now = new Date()) {
   if (!hasCrew() || settings?.vbuckPacks === false) return;
   const { profile } = session.profile("profile0");
   if (!isCrewMember(profile, now)) return;
   const offer = crewPacks.find((crewPack) => isOffered(crewPack, profile, now));
-  if (!offer || session.profile("athena").profile.stats.attributes.season_num !== offer.season) return;
+  if (!offer || !soldInSeason(offer, session.profile("athena").profile.stats.attributes.season_num)) return;
   const granted = grantRealMoneyOffer(session, offer);
   giveGiftBox(session, crewGiftBox, granted.filter(({ itemId, profileId }) => itemId && profileId));
   settleStyleSchedules(session, seasonRewardFunctions());
@@ -1277,7 +1279,7 @@ function giveRealMoneyOffer(session, offer) {
       }
     });
   }
-  if (offer.subscription) granted.push(...inBuild(buildOfSeason(offer.season), () => giveSubscriptionPass(session, offer)));
+  if (offer.subscription) granted.push(...giveSubscriptionPass(session, offer));
   const tracker = session.profile("profile0");
   const current = tracker.profile.stats.attributes.in_app_purchases ?? {};
   const fulfillmentCounts = { ...(current.fulfillmentCounts ?? {}) };
