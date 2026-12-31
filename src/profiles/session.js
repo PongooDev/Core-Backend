@@ -2,6 +2,7 @@ import { currentBuild } from "../builds/context.js";
 import { isForeignTemplate } from "../gamedata/templates.js";
 import { changeTemplate, fullProfile, trackChanges, visibleChanges } from "./changes.js";
 import { accountViews, isAccountView, usesCommonProfiles, viewChanges, viewProfile, viewRevision } from "./common.js";
+import { withLastMatchEnd } from "./matchreports.js";
 import { questRarityChanges, questRarityProfile } from "./questrarity.js";
 import { needsSetUp, setUpProfile } from "./setup.js";
 import { settleVault } from "./vault.js";
@@ -63,7 +64,7 @@ export function openSession(profiles, accountId, { setUp = true } = {}) {
       profileChangesBaseRevision: base,
       profileChanges: incremental
         ? ownChangesOf(tracker, profileId)
-        : [{ changeType: "fullProfileUpdate", profile: profileId === "athena" ? questRarityProfile(fullProfile(profile)) : fullProfile(profile) }],
+        : [{ changeType: "fullProfileUpdate", profile: profileId === "athena" ? withLastMatchEnd(questRarityProfile(fullProfile(profile)), profile) : fullProfile(profile) }],
       profileCommandRevision: profile.commandRevision
     };
   }

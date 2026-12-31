@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { currentBuild } from "../builds/context.js";
 
 // What a gameserver's match reports have given already, so one that CoreV2 sends again (its answer never came) counts once. Kept in the
 // profile the report changes, saved with the change, so a backend that restarts still knows. CoreV2 sends for 12 hours at most.
@@ -18,6 +19,19 @@ export function holdMatch(tracker, matchId, answer, now = Date.now()) {
   tracker.profile.coreMatches = Object.fromEntries([...held, [matchId, { at: new Date(now).toISOString(), answer }]].slice(-heldMatches));
   tracker.noted = true;
 }
+
+// The athena stat last_match_end_datetime, first read by 16.00 (CL-15685441 0x456666C, UFortControllerRequirement_CheckTimeSinceLastPlayedMatch, on
+// the gameserver: characters greet a player who was away for some time; 15.50's exe doesn't have the name). The time is when the player's result
+// came: their team was out, or had won. Kept in a field of Core's own for a match of any build, and shown to the builds that read it, in a whole
+// profile only: a gameserver asks for that when the player joins.
+const lastMatchEndStat = "last_match_end_datetime";
+const firstLastMatchEndBuild = 15685441;
+export function noteMatchEnd(tracker, now = Date.now()) {
+  tracker.profile.coreLastMatchEnd = new Date(now).toISOString();
+  tracker.noted = true;
+}
+export const withLastMatchEnd = (view, { coreLastMatchEnd }) => (coreLastMatchEnd && Number(currentBuild()) >= firstLastMatchEndBuild
+  ? { ...view, stats: { ...view.stats, attributes: { ...view.stats.attributes, [lastMatchEndStat]: coreLastMatchEnd } } } : view);
 
 // CoreV2's reportId, the same in every sending of a report. Whether the report is new, its id kept in the profile's own field.
 const reportIdPattern = /^[0-9a-f]{32}$/i;

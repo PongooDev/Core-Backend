@@ -353,3 +353,33 @@ test("a report sent again after a failed save, over a restart, gives each player
     backend.close();
   }
 });
+
+test("16.00's gameserver is told when the player's last match ended, an older build isn't", async () => {
+  const backend = await startBackend();
+  try {
+    const player = await userLogin(backend.port, "LastMatch1600");
+    const agent1600 = agentOf("15685441", "16.00");
+    const agent1550 = agentOf("15526472", "15.50");
+    const server = await dedicatedServerToken(backend.port);
+    const stat = async (agent) => profileOf(await command(backend, server, player.accountId, "dedicated_server", "QueryProfile", "athena", {}, agent)).stats.attributes.last_match_end_datetime;
+    await command(backend, player.token, player.accountId, "client", "ClientQuestLogin", "athena", {}, agent1600);
+    assert.equal(await stat(agent1600), undefined, "no match yet");
+
+    const report = (matchId, playlistId = 2) => send({ host: "127.0.0.1", port: backend.port, method: "POST", path: "/fortnite/api/game/v2/battleroyale/recordresults",
+      headers: { "User-Agent": coreV2, Authorization: `bearer ${server}`, "Content-Type": "application/json" } },
+    JSON.stringify({ playlistId, build: 15526472, matchId, countWins: true, results: [{ accountId: player.accountId, place: 40, kills: 0, secondsAlive: 60 }] }));
+    const before = Date.now();
+    assert.equal((await report("last-match-1")).status, 200);
+    const ended = await stat(agent1600);
+    assert.match(ended, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
+    assert.ok(Date.parse(ended) >= before && Date.parse(ended) <= Date.now(), "a match of any build");
+    assert.equal(await stat(agent1550), undefined);
+
+    await report("last-match-1");
+    assert.equal(await stat(agent1600), ended, "a report sent again is the same match");
+    await report("last-match-2");
+    assert.ok(Date.parse(await stat(agent1600)) > Date.parse(ended));
+  } finally {
+    backend.close();
+  }
+});

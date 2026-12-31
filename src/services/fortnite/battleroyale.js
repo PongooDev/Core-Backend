@@ -20,7 +20,7 @@ import { addFactionXp } from "../../profiles/playerperks.js";
 import { lootEntry } from "../../profiles/items.js";
 import { boostedMatchXp, inProfileSeason, matchXpBoosts, namesAthenaBuild, profileSeason, seasonNumber, takeUpSeason } from "../../profiles/seasons.js";
 import { grant } from "../../profiles/progress.js";
-import { holdMatch, matchHeld } from "../../profiles/matchreports.js";
+import { holdMatch, matchHeld, noteMatchEnd } from "../../profiles/matchreports.js";
 import { openSession } from "../../profiles/session.js";
 import { advanceRandomAthenaLoadout } from "../../profiles/cosmeticlocker.js";
 import { rewardModes } from "../../settings/store.js";
@@ -503,6 +503,7 @@ export function battleRoyaleRoutes(context) {
       if (customMatch || rules.rewardless) {
         log("Battle Royale", `${result.accountId}'s match was ${customMatch ? `a custom match (key ${customKeyOf(sessions, result.accountId, Date.now(), build, source)})` : `in playlist ${playlistId}, which gives no rewards`}: no V-Bucks, XP or challenge progress`);
         const answer = session.hasProfile("athena") ? nothingGained(result.accountId) : null;
+        if (answer) noteMatchEnd(session.profile("athena"));
         session.commit();
         // Its stats still count, as they did before the rewards.
         for (const note of prizeNotes) note();
@@ -549,6 +550,7 @@ export function battleRoyaleRoutes(context) {
         // A report naming no build is read in the season the player's profile is in (profiles/seasons.js).
         else inProfileSeason(session.profile("athena").profile, progress);
         holdMatch(session.profile("athena"), matchId, answer);
+        noteMatchEnd(session.profile("athena"));
       }
       // A live event's playlist can keep out of the stats (events/ltms.js noStats: The Device).
       // Saved after the profile's progress, so a win the profile is set up for the first time by this report doesn't
