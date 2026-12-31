@@ -142,6 +142,17 @@ export function friendsRoutes({ accounts, tokens, friends, xmpp }) {
     })) });
   });
 
+  // 16.00 asks for the same as /api/v2/interactions/aggregated/`namespace/`id (its URL at 0x6D45480) and reads another body
+  // (HandleJSONResponse 0x18D4730): {aggregatedInteractions: [{fromAccountId, toAccountId, latestInteraction:
+  // {interactionType, happenedAt}}]}, happenedAt in milliseconds since 1970 (0x18D4630).
+  router.get("/api/v2/interactions/aggregated/:namespace/:accountId", requireAuth(tokens), requireOwnAccount, (req, res) => {
+    const owner = req.params.accountId;
+    const played = friends.recentPlayers(owner).filter(({ accountId }) => !friends.isBlocked(owner, accountId));
+    res.json({ aggregatedInteractions: played.map(({ accountId, lastPlayed }) => ({
+      fromAccountId: owner, toAccountId: accountId, latestInteraction: { interactionType: "GamePlayed", happenedAt: Date.parse(lastPlayed) }
+    })) });
+  });
+
   // 11.10 (CL-9901083) moves the friends service to its v1 API: its exe no longer has 11.01's /api/public/friends, blocklist and
   // list routes but /api/v1/<id>/summary, /friends, /friends/<friend>, /friends/<friend>/alias, /blocklist, /blocklist/<block>
   // and /recent/<namespace> (FOnlineFriendsMcp's URLs, 0x62C120). ReadFriendsList is the summary (0x68D9C0): the arrays friends,

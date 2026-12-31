@@ -385,6 +385,12 @@ test("12.x last interactions are the token's account's matches played together",
     // Milliseconds since 1970: a date string read as 0, "played together -662,543,104s ago" (CoreV2 #1245).
     assert.equal(typeof entry.happenedAt, "number");
     assert.ok(Math.abs(Date.now() - entry.happenedAt) < 600000);
+
+    // 16.00's body for the same.
+    const latest = `/api/v2/interactions/aggregated/Fortnite/${one.accountId}`;
+    assert.deepEqual((await get(port, latest, one.token)).body, { aggregatedInteractions: [{ fromAccountId: one.accountId, toAccountId: two.accountId,
+      latestInteraction: { interactionType: "GamePlayed", happenedAt: entry.happenedAt } }] });
+    assert.equal((await get(port, latest, two.token)).status, 403);
   } finally {
     backend.close();
   }
