@@ -48,7 +48,7 @@ import { currentBattlePassConfig } from "../../battlepass/season1.js";
 //   enter), both ids null when the playlist has no event for them. The gameserver hands them to the player's
 //   client (ClientNotifyMatchEntered), whose 9.40 and later scoring HUD shows only with them.
 // - recordresults: Core's (CoreV2's server; the 1.7.2 server reports nothing else), POST {playlistId, results:
-//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, restedXp?, accolades?, sourceTags?}], countWins, matchId, build?, contextTags?}, when a team is out of the match or has won: its
+//   [{accountId, place, kills, botKills, secondsAlive, playersOutlived?, side, accoladeXp?, restedXp?, accolades?, sourceTags?, leftAlive?}], countWins, matchId, build?, contextTags?}, when a team is out of the match or has won: its
 //   players' match, place, kills and time alive. 1.8 has neither winners nor recordwin (Core-Backend #81: no
 //   "battleroyale/recordwin" in its exe), so CoreV2 sends countWins: true from a build without it and a place 1 there
 //   is the win too; without countWins (1.7.2, or a CoreV2 from before) recordwin counts it, so a win isn't counted
@@ -488,9 +488,12 @@ export function battleRoyaleRoutes(context) {
         const teamKills = mates.reduce((total, other) => total + (count(other.kills, 1000) ?? 0), 0);
         const arenaSeason = arenaSeasonOf(arenaBuild);
         const { division } = context.arena.get(result.accountId, arenaSeason);
-        const hype = arenaMatchPoints(arenaMode, division, { place, teamKills }, undefined, arenaSeason);
+        // A player who left the match alive (leftAlive) earns none, as they lose its XP and challenge progress (the owner's rule);
+        // their bus fare is still paid, and their team keeps its place and all its eliminations.
+        const leftAlive = result.leftAlive === true;
+        const hype = arenaMatchPoints(arenaMode, division, leftAlive ? { place: Infinity, teamKills: 0 } : { place, teamKills }, undefined, arenaSeason);
         const record = context.arena.record(result.accountId, { matchId, points: hype }, arenaSeason);
-        if (record) log("Battle Royale", `${result.accountId} earned ${hype} Hype in Season ${arenaSeason}'s Arena ${arenaMode} (division ${division + 1}): ${record.hype} Hype, division ${record.division + 1}`);
+        if (record) log("Battle Royale", `${result.accountId} earned ${hype} Hype in Season ${arenaSeason}'s Arena ${arenaMode} (division ${division + 1}): ${record.hype} Hype, division ${record.division + 1}${leftAlive ? " (left the match alive)" : ""}`);
       }
       // A custom matchmaking key's match (Core-Backend #186) gives no V-Bucks, season XP or challenge progress while the
       // admin panel's "Custom matches give no challenge progress or rewards" is on (its default), as Epic's custom matches

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { hasLtm, ltmFrontEndPlaylists, ltmOfBucketPlaylist, ltmOn } from "../src/events/ltms.js";
-import { arenaEvents, arenaPlayerOf, arenaSeasonOf, arenaTicket, arenaTournamentInformation, arenaWindowHours, arenaWindowHoursOf,
+import { arenaEvents, arenaMatchPoints, arenaPlayerOf, arenaSeasonOf, arenaTicket, arenaTournamentInformation, arenaWindowHours, arenaWindowHoursOf,
   createArenaStore, hasArena } from "../src/tournaments/arena.js";
 import { eventsAccountHistory, eventsDownload, eventsPlayerOf } from "../src/tournaments/eventsservice.js";
 import { hasShowdown, showdownRuntimeOptions, showdownTicket } from "../src/tournaments/showdown.js";
@@ -180,6 +180,20 @@ test("9.01 over HTTP: the download, an Arena ticket and a match's Hype go to Sea
     assert.deepEqual([player9.body.persistentScores, player9.body.tokens], [{ Hype: 3 + 2 + 2 + 20 }, ["ARENA_S9_Division2"]]);
     const player8 = await ask("GET", `/api/v1/players/Fortnite/${ann.accountId}`, ann.token, agent830);
     assert.deepEqual([player8.body.persistentScores, player8.body.tokens.length], [{ Hype: 130 }, 3]);
+
+    // Who leaves alive earns no Hype for the team's place and eliminations; the bus fare of their division is still paid.
+    const leave = async (matchId, extra) => assert.ok((await ask("POST", "/fortnite/api/game/v2/battleroyale/recordresults", serverToken, agent901,
+      { playlistId: 58074, matchId, results: [{ accountId: ann.accountId, place: 1, kills: 5, secondsAlive: 11, accoladeXp: 0, ...extra }] })).status < 300);
+    const hype9 = async () => (await ask("GET", `/api/v1/players/Fortnite/${ann.accountId}`, ann.token, agent901)).body.persistentScores.Hype;
+    await leave("0123456789abcdef0123456789abcde1", { leftAlive: true });
+    assert.equal(await hype9(), 27 + Math.min(0, arenaMatchPoints("Solo", 1, { place: 100, teamKills: 0 }, undefined, 9)));
+    createArenaStore(backend.dataDir).set(ann.accountId, 1000, 9);
+    const { division } = createArenaStore(backend.dataDir).get(ann.accountId, 9);
+    const fare = arenaMatchPoints("Solo", division, { place: 100, teamKills: 0 }, undefined, 9);
+    assert.ok(fare < 0, "a high division has a bus fare");
+    await leave("0123456789abcdef0123456789abcde2", { leftAlive: true });
+    assert.equal(await hype9(), 1000 + fare);
+    createArenaStore(backend.dataDir).set(ann.accountId, 27, 9);
 
     // The admin Arena tab lists and resets a season's players.
     const tab9 = await get(backend.port, "/admin/api/arena?season=9");
