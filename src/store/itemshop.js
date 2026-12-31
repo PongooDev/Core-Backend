@@ -333,6 +333,9 @@ seasonHistories[14] = historyWithDays(withFill(readHistory("itemshop-season14.js
 // Chapter 2 Season 5's 104 days, 2 December 2020 to 15 March 2021 (events/datedflags.js season15FirstDay), made the same way
 // (tools/itemshop/raw/season15.json): what 15.00 (CL-14835335) lacks came with a later update, and Season 14's days fill in.
 seasonHistories[15] = historyWithDays(withFill(readHistory("itemshop-season15.json").days, 14));
+// Chapter 2 Season 6's 84 days, 16 March to 7 June 2021 (events/datedflags.js season16FirstDay), made the same way (tools/itemshop/raw/season16.json):
+// what 16.00 (CL-15685441) lacks came with a later update, and Season 15's days fill in.
+seasonHistories[16] = historyWithDays(withFill(readHistory("itemshop-season16.json").days, 15));
 export const seasonOfBuild = () => athenaSeason()?.seasonNumber ?? 1;
 const historyOf = (season) => seasonHistories[season] ?? seasonHistories[1];
 // A season's replay is as long as its recorded history (Season 8's 70 days, 28 February to 8 May 2019).
@@ -357,7 +360,7 @@ const rotationMsOf = (config) => Math.max(0, Math.min(23, Number(config?.rotatio
 // 3.0 is first served, Season 4 on the day 4.0 is, Season 5 on the day 5.0 is, Season 6 on the day 6.00 is, Season 7
 // on the day 7.00 is, Season 8 on the day 8.00 is, Season 9 on the day 9.00 is, Season X on the day 10.00 is, and
 // Chapter 2 Season 1 on the day 11.00 is, Chapter 2 Season 2 on the day 12.00 is, Chapter 2 Season 3 on the day 13.00 is, and Chapter 2 Season 4 on the day 14.00 is.
-const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+const anchoredSeasons = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 let seasonStartRecorder = null;
 let buildStartRecorder = null;
 let recordSeasonStarts = true;

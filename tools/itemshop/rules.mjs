@@ -56,7 +56,8 @@ export const seasons = {
       "AthenaBackpack:bid_609_elasticcape": ["AthenaDance:emoji_s14_elastic_water"],
       "AthenaBackpack:bid_610_elastichologram": ["AthenaDance:emoji_s14_elastic_cupcake"]
     } },
-  15: { start: "2020-12-02", end: "2021-03-15", epicBundles: true, specialOffers: true, pricesLast: true }
+  15: { start: "2020-12-02", end: "2021-03-15", epicBundles: true, specialOffers: true, pricesLast: true },
+  16: { start: "2021-03-16", end: "2021-06-07", epicBundles: true, specialOffers: true, pricesLast: true }
 };
 
 // Cosmetics whose names in the build's data are placeholders (Set_0n_*) or another's, by the asset the item's wiki page
@@ -101,7 +102,12 @@ export const names = {
   "AthenaCharacter|Imperial Stormtrooper": "AthenaCharacter:cid_613_athena_commando_m_columbus_7y4qe",
   // The Stranger Things set's wrap (Cosmetics.Set.WeirdObjects), sold with Chief Hopper and Demogorgon: Vines on the pages, Tendrils in
   // every build's data.
-  "AthenaItemWrap|Vines": "AthenaItemWrap:wrap_095_weirdobjects"
+  "AthenaItemWrap|Vines": "AthenaItemWrap:wrap_095_weirdobjects",
+  // 16.00's (CL-15685441): Grave Feather is Dread Knight in its data, and three older ones have other names on the pages (each page's own asset).
+  "AthenaCharacter|Grave Feather": "AthenaCharacter:cid_a_043_athena_commando_m_darkminion",
+  "AthenaDance|Amazing Cube": "AthenaDance:eid_puzzlebox",
+  "AthenaPetCarrier|Empress": "AthenaBackpack:petcarrier_009_cat",
+  "AthenaCharacter|Lil' Whip": "AthenaCharacter:cid_344_athena_commando_m_icecream"
 };
 
 // Tiles that sell more than one cosmetic, listed under their outfit: "<type on the page>|<name>", or "*|<name>" whatever
