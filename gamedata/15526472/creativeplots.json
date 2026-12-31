@@ -1,0 +1,32 @@
+{
+  "CreativePlot:arena_aftermath": {
+    "name": "Arena Aftermath"
+  },
+  "CreativePlot:lagoon_large": {
+    "name": "Lagoon Island"
+  },
+  "CreativePlot:loki_large": {
+    "name": "Loki Island"
+  },
+  "CreativePlot:loki_large_02": {
+    "name": "Loki Dock"
+  },
+  "CreativePlot:loki_large_03": {
+    "name": "Loki Forest"
+  },
+  "CreativePlot:loki_large_04": {
+    "name": "Loki Snow"
+  },
+  "CreativePlot:loki_large_06": {
+    "name": "StrayKite Mall Heist"
+  },
+  "CreativePlot:powerplant_large": {
+    "name": "Power Plant Island"
+  },
+  "CreativePlot:razor_medium": {
+    "name": "Razor Island"
+  },
+  "CreativePlot:s11_hub_01": {
+    "name": "Temperate Hub 001"
+  }
+}

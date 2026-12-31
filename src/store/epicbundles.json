@@ -202,8 +202,8 @@
     "epikwhaleslocker": { "title": "EpikWhale's Locker Bundle", "price": 1900, "firstBuild": 15526472, "displayAsset": "DA_Featured_architect_femalestreetracerwhiteBundle",
       "note": "sold on 10 March 2021 (15.50); two outfits with their back blings and an emote (the press), named by the Fortnite Archive wiki's sets and that day's shop",
       "items": ["AthenaCharacter:cid_188_athena_commando_f_streetracerwhite", "AthenaBackpack:bid_089_streetracerwhitefemale", "AthenaCharacter:cid_395_athena_commando_f_shatterfly", "AthenaBackpack:bid_256_shatterfly", "AthenaDance:eid_chairtime"] },
-    "ninja": { "title": "Ninja Bundle", "price": 2000, "firstBuild": 13315662, "displayAsset": "DA_Featured_NinjaBundle",
-      "note": "sold on 12 March 2021 at this price (15.50); its display asset is in 12.60's files already",
+    "ninja": { "title": "Ninja Bundle", "price": 2000, "firstBuild": 15526472, "displayAsset": "DA_Featured_NinjaBundle",
+      "note": "sold on 12 March 2021 at this price (15.50); it was in May and November 2020's shops too (12.60 on has its display asset), but its price then wasn't found, so earlier builds don't have it",
       "items": ["AthenaCharacter:cid_605_athena_commando_m_tourbus", "AthenaBackpack:bid_402_tourbus", "AthenaPickaxe:pickaxe_id_302_tourbus1h", "AthenaDance:eid_tourbus"] }
   },
   "notListed": {

@@ -1,5 +1,5 @@
 {
- "source": " 15.00 (CL-14835335) added 3118 offers (tools/itemshop). 15.00 (CL-14835335) added 56 offers (tools/itemshop). 15.10 (CL-15014719) added 210 offers (tools/itemshop). 15.20 (CL-15070882) added 217 offers (tools/itemshop). 15.20 (CL-15070882) added 23 offers (tools/itemshop). 15.30 (CL-15341163) added 162 offers (tools/itemshop). 15.50 (CL-15526472) added 173 offers (tools/itemshop).",
+ "source": " 15.00 (CL-14835335) added 3118 offers (tools/itemshop). 15.00 (CL-14835335) added 56 offers (tools/itemshop). 15.10 (CL-15014719) added 210 offers (tools/itemshop). 15.20 (CL-15070882) added 217 offers (tools/itemshop). 15.20 (CL-15070882) added 23 offers (tools/itemshop). 15.30 (CL-15341163) added 162 offers (tools/itemshop). 15.50 (CL-15526472) added 173 offers (tools/itemshop). 15.50 (CL-15526472) added 27 offers (tools/itemshop).",
  "days": [
   {
    "date": "2020-12-02",
@@ -17525,6 +17525,13 @@
     [
      "AthenaCharacter:cid_546_athena_commando_f_tacticalred",
      800
+    ],
+    [
+     "AthenaCharacter:cid_546_athena_commando_f_tacticalred",
+     2300,
+     {
+      "bundle": "sypherpkslocker"
+     }
     ]
    ],
    "daily": [
@@ -17737,6 +17744,13 @@
      {
       "tile": 4
      }
+    ],
+    [
+     "AthenaCharacter:cid_546_athena_commando_f_tacticalred",
+     2300,
+     {
+      "bundle": "sypherpkslocker"
+     }
     ]
    ],
    "daily": [
@@ -17830,6 +17844,13 @@
      1500,
      {
       "tile": 4
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_027_athena_commando_f_casualbomberlight",
+     1500,
+     {
+      "bundle": "britestormbomber"
      }
     ],
     [
@@ -17983,6 +18004,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_027_athena_commando_f_casualbomberlight",
+     1500,
+     {
+      "bundle": "britestormbomber"
+     }
+    ],
+    [
      "AthenaCharacter:cid_834_athena_commando_m_axl",
      1200,
      {
@@ -18117,6 +18145,20 @@
      1600,
      {
       "tile": 3
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_023_athena_commando_m_skirmish_w1n7h",
+     2200,
+     {
+      "bundle": "ryuchunli"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_554_skirmishmale_ml78q",
+     1800,
+     {
+      "bundle": "ryuchunligear"
      }
     ],
     [
@@ -18467,6 +18509,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_028_athena_commando_f_ancientgladiator",
+     2100,
+     {
+      "bundle": "sica"
+     }
+    ],
+    [
      "AthenaCharacter:cid_624_athena_commando_m_teriyakiwarrior",
      1200,
      {
@@ -18678,6 +18727,13 @@
      1200,
      {
       "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_028_athena_commando_f_ancientgladiator",
+     2100,
+     {
+      "bundle": "sica"
      }
     ],
     [
@@ -19179,6 +19235,20 @@
      1200,
      {
       "tile": 6
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_026_athena_commando_f_kepler_2g59m",
+     2200,
+     {
+      "bundle": "ripleyxenomorph"
+     }
+    ],
+    [
+     "AthenaPickaxe:pickaxe_id_551_keplerfemale_aoyi5",
+     1500,
+     {
+      "bundle": "spacegear"
      }
     ],
     [
@@ -20130,6 +20200,13 @@
     ],
     [
      "AthenaCharacter:cid_260_athena_commando_f_streetops",
+     1900,
+     {
+      "bundle": "freshslocker"
+     }
+    ],
+    [
+     "AthenaCharacter:cid_260_athena_commando_f_streetops",
      1200
     ],
     [
@@ -20391,6 +20468,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaDance:eid_builders",
      300,
      {
@@ -20556,6 +20640,13 @@
      1200,
      {
       "tile": 1
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
      }
     ],
     [
@@ -21030,6 +21121,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaDance:eid_builders",
      300,
      {
@@ -21477,6 +21575,13 @@
      1500,
      {
       "tile": 13
+     }
+    ],
+    [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
      }
     ],
     [
@@ -21944,6 +22049,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaDance:eid_builders",
      300,
      {
@@ -22379,6 +22491,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaDance:eid_builders",
      300,
      {
@@ -22446,6 +22565,13 @@
      1500,
      {
       "tile": 13
+     }
+    ],
+    [
+     "AthenaCharacter:cid_188_athena_commando_f_streetracerwhite",
+     1900,
+     {
+      "bundle": "epikwhaleslocker"
      }
     ],
     [
@@ -22924,6 +23050,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaDance:eid_builders",
      300,
      {
@@ -23128,6 +23261,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaCharacter:cid_764_athena_commando_f_loofah",
      1800,
      {
@@ -23153,6 +23293,13 @@
      1500,
      {
       "tile": 5
+     }
+    ],
+    [
+     "AthenaCharacter:cid_605_athena_commando_m_tourbus",
+     2000,
+     {
+      "bundle": "ninja"
      }
     ],
     [
@@ -23410,6 +23557,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaCharacter:cid_764_athena_commando_f_loofah",
      1800,
      {
@@ -23435,6 +23589,13 @@
      1500,
      {
       "tile": 6
+     }
+    ],
+    [
+     "AthenaCharacter:cid_605_athena_commando_m_tourbus",
+     2000,
+     {
+      "bundle": "ninja"
      }
     ],
     [
@@ -23753,6 +23914,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaCharacter:cid_764_athena_commando_f_loofah",
      1800,
      {
@@ -23778,6 +23946,13 @@
      1500,
      {
       "tile": 7
+     }
+    ],
+    [
+     "AthenaCharacter:cid_605_athena_commando_m_tourbus",
+     2000,
+     {
+      "bundle": "ninja"
      }
     ],
     [
@@ -24272,6 +24447,13 @@
      }
     ],
     [
+     "AthenaCharacter:cid_a_031_athena_commando_m_builder",
+     1800,
+     {
+      "bundle": "lazarbeam"
+     }
+    ],
+    [
      "AthenaCharacter:cid_764_athena_commando_f_loofah",
      1800,
      {
@@ -24297,6 +24479,13 @@
      1500,
      {
       "tile": 7
+     }
+    ],
+    [
+     "AthenaCharacter:cid_605_athena_commando_m_tourbus",
+     2000,
+     {
+      "bundle": "ninja"
      }
     ],
     [
