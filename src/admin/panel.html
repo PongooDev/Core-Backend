@@ -3882,7 +3882,7 @@
       { ...setPlay, title: "Storm Shield structure limit", text: "Storm Shield Structure Limit", keys: "stw build limit structures storm shield" },
       { ...setPlay, title: "Item images", text: "Item Images", keys: "images icons cosmetics pictures" },
       { ...setPlay, title: "Twitch Prime pack (Season 3)", text: "Twitch Prime Pack for Season 3 Players", keys: "twitch prime skin" },
-      { ...setPlay, title: "Built-in emotes with any outfit", text: "Built-in Emotes with Any Outfit", keys: "built-in builtin emote dance skin outfit locker original" },
+      { ...setPlay, title: "Built-in cosmetics with any outfit", text: "Built-in Cosmetics with Any Outfit", keys: "built-in builtin exclusive emote dance glider pickaxe skin outfit locker original" },
       { ...setPlay, title: "Chapter 2 intro (11.00 – 11.50)", text: "Chapter 2 Intro (11.00 – 11.50)", keys: "chapter 2 intro trailer movie" },
       { ...setPlay, title: "Supercharged XP (11.00+)", text: "Supercharged XP (11.00+)", keys: "xp supercharged level boost" },
       { ...setPlay, title: "Car radio (13.40 - 15.50)", text: "Car radio (13.40 - 15.50)", keys: "radio stations use epic's older streams car vehicle music yonder power play beat box party royale own custom song songs mp3 m4a audio playlist" },
@@ -13444,22 +13444,25 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.twitchPrimePack === true, (checked) =>
               save({ twitchPrimePack: checked }, checked ? "Season 3 players get the Twitch Prime pack" : "The Twitch Prime pack is off"))),
           el("p", { class: "note", text: "When enabled, a player whose locker loads on a Season 3 build (3.0 and later) is given Twitch Prime Pack #1's Sub Commander outfit and Slipstream glider, if they lack them. Its four sprays aren't in Season 3's builds, so they are not given. Turning it off doesn't take back what was given. Creators (Item Shop, Support-A-Creator) get both full Twitch Prime packs with a switch of their own there." }));
-      const panelBuiltInEmotes = el("section", { class: "panel", style: "margin-top:16px" },
-          el("div", { class: "panel-head", style: "margin-bottom:8px" },
-            el("div", { class: "actions" },
-              el("h2", { text: "Built-in Emotes with Any Outfit" }),
-              settings.builtInEmotes ? chip("On", "good") : chip("Off")),
-            toggleSwitch(settings.builtInEmotes === true, (checked) =>
-              save({ builtInEmotes: checked }, checked ? "Built-in emotes go with any outfit" : "Built-in emotes need their own outfit"))),
-          el("p", { class: "note", text: "Some outfits bring an emote only they can use. When enabled, a player who owns such an outfit also has its emote in the locker, to use with any outfit. Turning it off takes those emotes back; the outfits keep theirs. Players see the change the next time they log in." }));
-      const panelExclusiveItems = el("section", { class: "panel", style: "margin-top:16px" },
-          el("div", { class: "panel-head", style: "margin-bottom:8px" },
-            el("div", { class: "actions" },
-              el("h2", { text: "Exclusive Items with Any Outfit (14.00+)" }),
-              settings.exclusiveItems ? chip("On", "good") : chip("Off")),
-            toggleSwitch(settings.exclusiveItems === true, (checked) =>
-              save({ exclusiveItems: checked }, checked ? "Exclusive items work with any outfit" : "Exclusive items need their outfit"))),
-          el("p", { class: "note", text: "Some gliders and pickaxes, such as Doctor Doom's glider and Thor's hammer, only work with their own outfit. When enabled, a player who owns and equips one has it in matches with any outfit; the lobby still shows the default one. Emotes that need a Victory Royale first, such as Doctor Doom's throne, can be used at any time. Restart your game servers after a change; players see it the next time they start the game." }));
+      const panelBuiltInCosmetics = el("section", { class: "panel", style: "margin-top:16px" },
+          (() => {
+            // Two settings: builtInEmotes, and exclusiveItems for the gliders and pickaxes. A host who saved the second alone keeps it.
+            const current = settings.exclusiveItems ? (settings.builtInEmotes ? "all" : "exclusive") : (settings.builtInEmotes ? "emotes" : "off");
+            const choices = [["off", "Off"], ["emotes", "Emotes only"], ["all", "All built-in cosmetics"],
+              ...(current === "exclusive" ? [["exclusive", "Gliders, pickaxes and the Throne"]] : [])];
+            const choice = el("select", { class: "field", "aria-label": "Built-in cosmetics with any outfit",
+              onchange: () => save({ builtInEmotes: choice.value === "emotes" || choice.value === "all", exclusiveItems: choice.value === "all" || choice.value === "exclusive" },
+                `Built-in cosmetics with any outfit: ${choices.find(([value]) => value === choice.value)[1]}`) },
+              choices.map(([value, label]) => el("option", { value, text: label })));
+            choice.value = current;
+            return el("div", { class: "panel-head", style: "margin-bottom:8px" },
+              el("div", { class: "actions" },
+                el("h2", { text: "Built-in Cosmetics with Any Outfit" }),
+                current === "off" ? chip("Off") : chip("On", "good")),
+              choice);
+          })(),
+          el("p", { class: "note", text: "Some outfits bring an emote only they can use. With \"Emotes only\", a player who owns such an outfit also has its emote in the locker, to use with any outfit, and emotes that need a Victory Royale first, such as Doctor Doom's Throne (14.00 and later), can be used at any time. Turning it off takes the outfits' emotes back." }),
+          el("p", { class: "note", text: "\"All built-in cosmetics\" adds the gliders and pickaxes that only work with their own outfit, such as Doctor Doom's glider and Thor's hammer (14.00 and later): a player who equips one has it in matches with any outfit. The lobby still shows the default one, and the locker can still say that the outfit is needed. Restart your game servers after a change; players see it the next time they start the game." }));
       const panelUnreleasedIslands = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },
@@ -13829,7 +13832,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInEmotes, panelExclusiveItems, panelUnreleasedIslands, panelHiddenCreativeItems, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInCosmetics, panelUnreleasedIslands, panelHiddenCreativeItems, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
 

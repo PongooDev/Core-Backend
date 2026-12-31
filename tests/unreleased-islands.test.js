@@ -59,9 +59,13 @@ const engineIni = (port, token, build) => new Promise((resolve, reject) => {
 });
 
 test("the exclusive items' variable is sent from 14.00 with the switch on, in one section with the build's others", async () => {
-  assert.equal(exclusiveItemsEngineSection("14211474", true), "[ConsoleVariables]\r\nItemAccess.ForcedMontageAccess=1\r\n");
-  assert.equal(exclusiveItemsEngineSection("14113327", true), "");
-  assert.equal(exclusiveItemsEngineSection("15341163", false), "");
+  const all = { builtInEmotes: true, exclusiveItems: true };
+  assert.equal(exclusiveItemsEngineSection("14211474", all), "[ConsoleVariables]\r\nItemAccess.ForcedMontageAccess=1\r\n");
+  assert.equal(exclusiveItemsEngineSection("15341163", { exclusiveItems: true }), "[ConsoleVariables]\r\nItemAccess.ForcedMontageAccess=1\r\nCustomizationPicker.ShowTileAlertIcons=0\r\n");
+  // The emotes alone: on for the game, and not the value the server keeps the gliders and pickaxes for.
+  assert.equal(exclusiveItemsEngineSection("15341163", { builtInEmotes: true }), "[ConsoleVariables]\r\nItemAccess.ForcedMontageAccess=2\r\n");
+  assert.equal(exclusiveItemsEngineSection("14113327", all), "");
+  assert.equal(exclusiveItemsEngineSection("15341163", {}), "");
   const backend = await startBackend();
   const { port } = backend;
   try {

@@ -433,7 +433,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
   const qos = qosEngineLines(build, settings?.get?.()?.regionPingServers,
     { region: firstServedRegion(settings?.get?.()?.serverRegions), address, port: network.qosPing?.port ?? qosPingPort });
   const engine = engineNetwork + oneConsoleVariablesSection(stormDestructionEngineSection(build), update1520EngineSection(build),
-    exclusiveItemsEngineSection(build, settings?.get?.()?.exclusiveItems)) + (qos.length ? [...qos, ""].join("\r\n") : "")
+    exclusiveItemsEngineSection(build, settings?.get?.())) + (qos.length ? [...qos, ""].join("\r\n") : "")
     + (vivox?.engineSection?.(req, build) ?? "");
   return { "DefaultEngine.ini": Buffer.from(engine, "utf8"), "DefaultGame.ini": Buffer.from(game, "utf8"), ...newModeFiles(build),
     ...runtimeOptionsFiles(build, settings?.get?.(), creatorsUrl(req, network), islandLinks, hasFriends) };
