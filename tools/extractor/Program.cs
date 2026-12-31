@@ -1409,6 +1409,7 @@ if (provider.TryLoadPackage("FortniteGame/Content/Playgrounds/Items/Portals/UI/C
 //   playset. Left out by name: the Bouncer's ceiling piece, which its context trap doesn't use, the first Prop-O-Matic Manager and spikes, which listed items replaced, and the dots and rings the
 //   Waypoint Dispenser drops.
 var creativeItems = new SortedDictionary<string, object>(StringComparer.Ordinal);
+var ownItems = new SortedDictionary<string, object>(StringComparer.Ordinal);
 if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineData/CreativeItemDefList.uasset"))
 {
     var itemList = new JsonObject { ["AssetPathName"] = "/Game/Playgrounds/VendingMachineData/CreativeItemDefList.CreativeItemDefList" };
@@ -1421,11 +1422,14 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
     bool InPaks(string path) => path.StartsWith("/Script/", StringComparison.Ordinal) || provider.Files.ContainsKey(ContentPaths.ToFile(path) + ".uasset");
     var definitions = provider.Files.Values.Where(f => f.Extension == "uasset").ToList();
     var consumables = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+    // The item that places each playset, for creativeassets.json: the scanned ones only.
+    var playsets = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
     var placedClasses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     foreach (var file in definitions.Where(f => f.NameWithoutExtension.Contains("_PlaysetGrenade_Instance_", StringComparison.OrdinalIgnoreCase)))
     {
         if (Definition(file.Path, type => type == "FortPlaysetGrenadeItemDefinition") is not { } item) continue;
         var playsetPath = System.Text.RegularExpressions.Regex.Match(item.ToJsonString(), "\"(/[^\"]*/PID_[^\".]*)").Groups[1].Value;
+        if (playsetPath.Length > 0 && assetTypes.Scans("Consumable", file.Path)) playsets[playsetPath.Split('/').Last()] = file.NameWithoutExtension;
         if (playsetPath.Length == 0 || Definition(ContentPaths.ToFile(playsetPath) + ".uasset", type => type == "FortPlaysetItemDefinition")?["ActorClassCount"] is not JsonArray { Count: > 0 } counts) continue;
         var classes = counts.Select(count => ClassPath(count?["Key"])).OfType<string>().ToList();
         var name = file.NameWithoutExtension;
@@ -1447,11 +1451,29 @@ if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineD
             && ClassPath(trap.Item["BlueprintClass"]) is { } blueprint && InPaks(blueprint) && !placedClasses.Contains(blueprint))
         .Select(trap => trap.Name).Order(StringComparer.Ordinal).ToList();
     if (devices.Count > 0) creativeItems["Trap"] = new SortedDictionary<string, List<string>>(StringComparer.Ordinal) { ["Devices"] = devices };
+
+    // creativeassets.json, for src/events/creativeownitems.js: from the cooked asset registry's PrimaryAssetType and PrimaryAssetName.
+    var primary = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
+    var creativeAssets = new[] { "AthenaGadget", "Consumable" }.ToDictionary(type => type, _ => new SortedSet<string>(StringComparer.OrdinalIgnoreCase));
+    var registry = new CUE4Parse.UE4.AssetRegistry.FAssetRegistryState(new CUE4Parse.UE4.Readers.FByteArchive("AssetRegistry", provider.SaveAsset("FortniteGame/AssetRegistry.bin"), provider.Versions));
+    foreach (var asset in registry.PreallocatedAssetDataBuffers)
+    {
+        var tags = asset.TagsAndValues.ToDictionary(tag => tag.Key.Text, tag => tag.Value);
+        if (!tags.TryGetValue("PrimaryAssetType", out var type) || !tags.TryGetValue("PrimaryAssetName", out var name)) continue;
+        if (!primary.TryGetValue(name, out var types)) primary[name] = types = [];
+        types.Add(type);
+        if (creativeAssets.TryGetValue(type, out var names) && assetTypes.Scans(type, ContentPaths.ToFile(asset.PackageName.Text) + ".uasset") && !playsets.ContainsValue(name)) names.Add(name);
+    }
+    var unknown = items.Keys.Select(id => id.Split(':')).Where(id => id[0] is "Weapon" or "Trap" or "Ammo" or "WorldItem"
+        && !creativeAssets["Consumable"].Contains(id[1]) && !(primary.TryGetValue(id[1], out var types) && types.Contains(id[0]))).Select(id => id[1]).ToList();
+    foreach (var (key, names) in new (string, object)[] { ("AthenaGadget", creativeAssets["AthenaGadget"]), ("Consumable", creativeAssets["Consumable"]), ("Playsets", playsets), ("Unknown", unknown) })
+        ownItems[key] = names;
 }
 
 Directory.CreateDirectory(output);
 var options = new JsonSerializerOptions { WriteIndented = true };
 File.WriteAllText(Path.Combine(output, "creativeitems.json"), JsonSerializer.Serialize(creativeItems, options) + "\n");
+File.WriteAllText(Path.Combine(output, "creativeassets.json"), JsonSerializer.Serialize(ownItems, options) + "\n");
 File.WriteAllText(Path.Combine(output, "creativeplots.json"), JsonSerializer.Serialize(creativePlots, options) + "\n");
 File.WriteAllText(Path.Combine(output, "alterations.json"), JsonSerializer.Serialize(alterationTables, options) + "\n");
 File.WriteAllText(Path.Combine(output, "accountlevels.json"), JsonSerializer.Serialize(accountLevels, options) + "\n");
@@ -2958,6 +2980,14 @@ sealed class AssetTypes
                 rules.Add((scan["PrimaryAssetType"]!.GetValue<string>(), scan["AssetBaseClass"]!["AssetPathName"]!.GetValue<string>().Split('.').Last(), directories));
             }
         }
+    }
+
+    // Whether the game's own folders (not a plugin's) that are scanned for the type have the file.
+    public bool Scans(string type, string filePath)
+    {
+        var gamePath = ContentPaths.ToGame(filePath);
+        return gamePath.StartsWith("/Game/", StringComparison.OrdinalIgnoreCase)
+            && rules.Any(rule => rule.Type == type && rule.Directories.Any(d => gamePath.StartsWith(d, StringComparison.OrdinalIgnoreCase)));
     }
 
     public bool IsItemPath(string filePath)

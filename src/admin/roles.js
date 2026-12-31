@@ -99,6 +99,8 @@ const rules = [
   [null, /^\/sessions(\/[^/]+\/end)?$/, "matches"],
   ["POST", /^\/matchmaking\/config$/, "matchmaking"],
   [null, /^\/(shop|creators)(\/|$)/, "shop"],
+  // Beside its setting, creativeItems.
+  [get, /^\/creative-items$/, "shop"],
   [null, /^\/(codes|purchase-codes|code-folders|friend-codes)(\/|$)/, "codes"],
   [null, /^\/(events|battlepass)(\/|$)/, "events"],
   [null, /^\/(arena|tournaments|tournament-presets|epic-events)(\/|$)/, "tournaments"],
@@ -119,7 +121,7 @@ export function ruleOf(method, path) {
 // The keys a role may write with POST /settings and /matchmaking/config, each with its area. Any other key is this PC's.
 const settingsKeys = {
   shop: ["vbuckPacks", "storeCurrency", "crewMonth", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates",
-    "purchaseMode", "communityVote", "communityVoteOutfits", "twitchPrimePack", "builtInEmotes", "exclusiveItems", "unreleasedIslands", "hiddenCreativeItems", "creativeWeapons", "extraPacks", "creatorPayoutPercent", "creatorTwitchPrimePacks"],
+    "purchaseMode", "communityVote", "communityVoteOutfits", "twitchPrimePack", "builtInEmotes", "exclusiveItems", "unreleasedIslands", "hiddenCreativeItems", "creativeWeapons", "creativeItems", "extraPacks", "creatorPayoutPercent", "creatorTwitchPrimePacks"],
   events: ["seasonalEvents", "hideEmptyEventsTab", "superchargedXp", "chapterTwoIntro", "zeroCrisisIntro"],
   matchmaking: ["battleRoyaleVbucks", "battleRoyaleRewards", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback",
     "matchStartCountdown", "matchStartBufferSeconds"],

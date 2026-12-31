@@ -34,6 +34,10 @@ const family = (id) => id.replace(/_(c|uc|r|vr|sr|ur)(?=_|$)/, "");
 const byWeapon = (a, b) => family(a.id).localeCompare(family(b.id), "en") || rarities.indexOf(a.item.rarity) - rarities.indexOf(b.item.rarity) || a.id.localeCompare(b.id, "en");
 const usable = (id, item) => Boolean(item?.name?.trim()) && !testId.test(id) && !testName.test(item.name);
 
+// What a player carries to use rather than to fire: Creative's Consumables.
+export const isCarried = (id, { tags = [] }) => consumables.has(id)
+  || (tags.some((tag) => /^(Item\.Consumable|Athena\.ItemAction)(\.|$)/i.test(tag)) && !tags.some((tag) => /^Item\.Weapon\./i.test(tag)));
+
 // Battle Royale's: weapon items with its tags (Save the World's have none of them). One of each name and rarity, also against what
 // Creative lists: the others are a boss's, a vault's or a mode's copy.
 function battleRoyale(ids, listed) {
@@ -44,8 +48,7 @@ function battleRoyale(ids, listed) {
     const tags = item.tags ?? [];
     if (listed.has(id) || !tags.some((tag) => /^(Rarity|Item\.(Weapon|Consumable))\./i.test(tag)) || !usable(id, item) || notAnItem.test(id) || taken.has(sameWeapon(item))) continue;
     taken.add(sameWeapon(item));
-    const carried = consumables.has(id) || (tags.some((tag) => /^(Item\.Consumable|Athena\.ItemAction)(\.|$)/i.test(tag)) && !tags.some((tag) => /^Item\.Weapon\./i.test(tag)));
-    found.push({ id, item, type: consumables.has(id) ? "Consumable" : "Weapon", category: carried ? "Consumables" : "Weapons" });
+    found.push({ id, item, type: consumables.has(id) ? "Consumable" : "Weapon", category: isCarried(id, item) ? "Consumables" : "Weapons" });
   }
   return found.sort(byWeapon);
 }
@@ -81,6 +84,9 @@ const saveTheWorldAmmo = [
   { name: "AmmoDataExplosive", like: "AmmoDataRockets" },
   { name: "AmmoDataEnergyCell", like: "AthenaAmmoDataBulletsMedium" },
 ];
+
+// The build's own row, lower case, that ammunition is listed like: any other's is the bullets'.
+export const ammoRow = (id) => (saveTheWorldAmmo.find(({ name }) => name.toLowerCase() === id)?.like ?? "AthenaAmmoDataBulletsMedium").toLowerCase();
 
 // For the build of the request: [{ type, name, like }].
 export const unlistedAmmo = () => saveTheWorldAmmo.filter(({ name }) => getItem(`Ammo:${name}`)).map((ammo) => ({ type: "Ammo", ...ammo }));

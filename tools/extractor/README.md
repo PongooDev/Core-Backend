@@ -64,6 +64,11 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
 - `creativeitems.json`: what the Creative inventory (CreativeItemDefList) has no row for, by primary asset type and
   category: playset items whose playset places actors that are all in the paks, and device traps with a name and an icon
   that no listed item places.
+- `creativeassets.json`: what a host's own item in Creative (src/events/creativeownitems.js) is looked up in beside `items.json`, by
+  the asset registry's primary asset types and DefaultGame.ini's scanned folders: the AthenaGadgets, the Consumables, the item that
+  places each playset, and `items.json`'s items of another or no type; {} on a build without CreativeItemDefList. The files of 11.11 to
+  16.00 were made beside the extractor: 15.21's, 15.50's and 16.00's asset registries, and for 13.00 on each build's file list (13.40 and
+  14.10 to 14.30 from the builds around them; 11.11 to 12.61 have only the Consumables of `items.json`).
 - `xprates.json`: what a match's score is worth in Commander XP, DefaultGameData's ScoreToXPLinearRate and LinearEnd
   (Cert 0.612901, 1.7.2 0.410644, 2.2 on 4.106437; from 10.10 in DefaultGameDataSTW).
 - `xpconning.json`: XP conning, DefaultGameData's XPConningTable rows (1.7.2 ConningTables by total skill points, 11.40

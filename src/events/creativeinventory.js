@@ -2,6 +2,7 @@ import { currentBuild, inBuild } from "../builds/context.js";
 import { athenaCreativeInventory } from "../gamedata/athena.js";
 import { getItem } from "../gamedata/items.js";
 import { dataBuilds, perBuild } from "../gamedata/read.js";
+import { ownItem } from "./creativeownitems.js";
 import { unlistedAmmo, unlistedWeapons } from "./creativeweapons.js";
 
 // Update v11.11's Creative note, "Added the Legendary Tactical Submachine Gun" (13 November 2019). 11.11's (CL-10082788) paks have
@@ -40,6 +41,12 @@ export function configureHiddenCreativeItems(provider) {
 let weaponsEnabled = () => false;
 export function configureCreativeWeapons(provider) {
   weaponsEnabled = typeof provider === "function" ? provider : () => provider === true;
+}
+
+// The host's own items (#612, creativeownitems.js): names, saved as the panel's creativeItems.
+let ownItems = () => [];
+export function configureOwnCreativeItems(provider) {
+  ownItems = provider;
 }
 
 const assetName = ({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName;
@@ -86,6 +93,13 @@ function withWeapons(rows) {
   return addRows(shown, [...unlistedWeapons(own), ...ammo]);
 }
 
+// A name the build doesn't have, or can't find, gets no row. One with a hidden row has that one shown.
+function withOwnItems(rows, names) {
+  const items = names.map((name) => ownItem(name, rows)).filter(Boolean);
+  const wanted = new Set(items.map(({ name }) => name.toLowerCase()));
+  return addRows(showRows(rows, (row) => row.bIncluded || wanted.has(assetName(row).toLowerCase())), items);
+}
+
 // FortRuntimeOptions' lists of Creative island settings the client's menus leave out. DisabledMatchmakingKnobs is in the images from
 // 7.40 (CL-5046157) on, HiddenMatchmakingKnobs from 10.40 (CL-9380822) on.
 const disabledKnobsBuild = 5046157;
@@ -101,14 +115,17 @@ export function creativeInventoryTables(changelist = currentBuild()) {
   const smg = Number(changelist) === legendaryTacticalSmgBuild;
   const hidden = enabled() === true && dataBuilds.includes(build);
   const weapons = weaponsEnabled() === true && dataBuilds.includes(build);
-  if (!smg && !hidden && !weapons) return [];
+  const own = dataBuilds.includes(build) ? ownItems() ?? [] : [];
+  if (!smg && !hidden && !weapons && !own.length) return [];
   const { table, rows } = inBuild(build, athenaCreativeInventory) ?? {};
   if (!table || !rows) return [];
-  const own = smg ? withLegendaryTacticalSmg(rows) : null;
-  if (!hidden && !weapons) return own ? tableUpdate(table, own) : [];
+  const hotfixed = smg ? withLegendaryTacticalSmg(rows) : null;
+  if (!hidden && !weapons && !own.length) return hotfixed ? tableUpdate(table, hotfixed) : [];
   return tableUpdate(table, inBuild(build, () => {
-    const items = hidden ? withHiddenItems(own ?? rows) : own ?? rows;
-    return weapons ? withWeapons(items) : items;
+    let items = hotfixed ?? rows;
+    if (hidden) items = withHiddenItems(items);
+    if (weapons) items = withWeapons(items);
+    return own.length ? withOwnItems(items, own) : items;
   }));
 }
 

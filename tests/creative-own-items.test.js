@@ -1,0 +1,124 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { inBuild } from "../src/builds/context.js";
+import { configureCreativeWeapons, configureOwnCreativeItems, creativeInventoryTables } from "../src/events/creativeinventory.js";
+import { maxOwnItems, ownItemName, ownItemsValue, ownItemVersions } from "../src/events/creativeownitems.js";
+import { athenaCreativeInventory } from "../src/gamedata/athena.js";
+import { dataBuilds, overlay } from "../src/gamedata/read.js";
+import { clientToken, get, post, send, startBackend } from "./helpers.js";
+
+// Core-Backend #612: the host's own items in the Creative inventory (events/creativeownitems.js).
+const nameOf = ({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName;
+const typeOf = ({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetType.Name;
+const shippedRows = (build) => inBuild(build, athenaCreativeInventory)?.rows;
+const withItems = (names, check) => {
+  configureOwnCreativeItems(() => names);
+  try {
+    return check();
+  } finally {
+    configureOwnCreativeItems(() => []);
+  }
+};
+const added = (build, names) => withItems(names, () => (creativeInventoryTables(build)[0]?.rows ?? []).filter(({ Name }) => !shippedRows(build)[Name]));
+const shape = (row) => [typeOf(row), nameOf(row), row.Category.split("::")[1], row.Count, row.bIncluded];
+
+test("a name is taken with or without its type or folder, and nothing else is a name", () => {
+  for (const text of ["WID_Boss_Midas", " Weapon:WID_Boss_Midas ", "/Game/Athena/Items/Weapons/Boss/WID_Boss_Midas", "/Game/Athena/WID_Boss_Midas.WID_Boss_Midas",
+    "FortWeaponRangedItemDefinition'/Game/Athena/WID_Boss_Midas.WID_Boss_Midas'"]) assert.equal(ownItemName(text), "WID_Boss_Midas", text);
+  assert.equal(ownItemName("AGID_Lotus_MustacheSpyTech+"), "AGID_Lotus_MustacheSpyTech+");
+  for (const text of ["", "ab", "<b>WID</b>", "WID Boss", "WID_A\"", "WID_A;B", "WID_A\n+X=1", "../WID_A", "http://a/WID_A", `W${"x".repeat(80)}`, null, 5, {}, ["WID_A"]]) {
+    assert.equal(ownItemName(text), undefined, String(text));
+  }
+  assert.deepEqual(ownItemsValue(["WID_A1", "wid_a1", "Weapon:WID_B1"]), ["WID_A1", "WID_B1"]);
+  assert.equal(ownItemsValue(["WID_A1", "no good"]), undefined);
+  assert.equal(ownItemsValue("WID_A1"), undefined);
+  assert.equal(ownItemsValue(Array.from({ length: maxOwnItems + 1 }, (_, at) => `WID_${at}`)), undefined);
+});
+
+test("15.21: each kind gets the type, category and count of the build's own rows", () => {
+  const rows = added("15083856", ["wid_BOSS_midas", "AGID_SpookyMist", "WID_Athena_AppleSun", "TID_Ceiling_Electric_AoE_SR_T05",
+    "AmmoDataShells", "AmmoDataPetrol", "AthenaAmmoDataEnergyCell"]);
+  assert.deepEqual(rows.map(shape), [
+    ["Weapon", "wid_boss_midas", "Weapons", 1, true],
+    ["AthenaGadget", "AGID_SpookyMist", "Consumables", 1, true],
+    ["Consumable", "WID_Athena_AppleSun", "Consumables", 1, true],
+    ["Trap", "tid_ceiling_electric_aoe_sr_t05", "Devices", 5, true],
+    ["Ammo", "ammodatashells", "Consumables", 20, true],
+    ["Ammo", "ammodatapetrol", "Consumables", 1, true],
+    ["Ammo", "athenaammodataenergycell", "Consumables", 100, true]]);
+});
+
+test("a playset is added as the item that places it, and one Creative lists adds nothing", () => {
+  const listed = new Set(Object.values(shippedRows("15083856")).filter(({ bIncluded }) => bIncluded).map((row) => nameOf(row).toLowerCase()));
+  const playsets = Object.entries(overlay("15083856", "creativeassets").Playsets);
+  const [playset, item] = playsets.find(([, name]) => !listed.has(name.toLowerCase()));
+  assert.deepEqual(added("15083856", [playset]).map((row) => [typeOf(row), nameOf(row), row.Count]), [["Consumable", item, 1]]);
+  const [known] = playsets.find(([, name]) => listed.has(name.toLowerCase()));
+  assert.deepEqual(added("15083856", [known, "AGID_Sword"]), []);
+});
+
+test("what the build doesn't have, or the game can't find, never gets a row", () => {
+  // Mistyped; a single prop; a game feature plugin's items; the lightsabers, which only 12.50 of the builds with a table has.
+  const names = ["WID_Boss_Midass", "PPID_Prop_Fence", "WID_EventMode_Activator", "WID_UncleBrolly", "WID_Athena_Galileo_Lobster_Limo", "Hero_X", "WeaponData_KnockKnock"];
+  const [{ rows }] = withItems(names, () => creativeInventoryTables("15083856"));
+  assert.deepEqual(rows.map(({ Name, ...row }) => [Name, row]), Object.entries(shippedRows("15083856")));
+  assert.deepEqual(added("13137020", names).map(shape), [["Weapon", "wid_athena_galileo_lobster_limo", "Weapons", 1, true]]);
+  // Without a table of its own a build gets none.
+  for (const build of ["10800459", "14937640", "9603448"]) assert.deepEqual(withItems(names, () => creativeInventoryTables(build)), [], build);
+});
+
+test("every build with a table knows its items' types, and agrees with the table on them", () => {
+  for (const build of dataBuilds.filter(shippedRows)) {
+    const assets = overlay(build, "creativeassets");
+    assert.ok(assets.Consumable.length, build);
+    const types = new Map([...["AthenaGadget", "Consumable"].flatMap((type) => (assets[type] ?? []).map((name) => [name.toLowerCase(), type])),
+      ...Object.values(assets.Playsets ?? {}).map((name) => [name.toLowerCase(), "Consumable"])]);
+    for (const row of Object.values(shippedRows(build))) assert.equal(types.get(nameOf(row).toLowerCase()) ?? typeOf(row), typeOf(row), `${build} ${nameOf(row)}`);
+  }
+});
+
+test("beside More Weapons in Creative an item is listed once", () => {
+  configureCreativeWeapons(true);
+  try {
+    const names = added("15083856", ["WID_Boss_Midas", "AGID_SpookyMist"]).map((row) => nameOf(row).toLowerCase());
+    assert.equal(new Set(names).size, names.length);
+    assert.ok(names.includes("agid_spookymist") && names.includes("wid_boss_midas"));
+  } finally {
+    configureCreativeWeapons(false);
+  }
+});
+
+test("the panel is told the versions of each name", async () => {
+  assert.deepEqual(await ownItemVersions(["WID_Athena_Galileo_Lobster_Limo", "AGID_SpookyMist", "AGID_Sword", "WID_Boss_Midass", "PPID_Prop_Fence"]), [
+    { name: "WID_Athena_Galileo_Lobster_Limo", versions: "12.50", listed: "", prop: false },
+    { name: "AGID_SpookyMist", versions: "13.00 – 16.00", listed: "", prop: false },
+    { name: "AGID_Sword", versions: "", listed: "11.11, 11.40 – 16.00", prop: false },
+    { name: "WID_Boss_Midass", versions: "", listed: "", prop: false },
+    { name: "PPID_Prop_Fence", versions: "", listed: "", prop: true }]);
+});
+
+test("the list is saved, refused when it isn't names, and changes the file a client gets", async () => {
+  const backend = await startBackend();
+  const { port } = backend;
+  try {
+    const token = await clientToken(port);
+    const file = async () => String((await send({ host: "127.0.0.1", port, method: "GET", path: "/fortnite/api/cloudstorage/system/DefaultGame.ini",
+      headers: { "User-Agent": "game=Fortnite, engine=UE4, build=++Fortnite+Release-15.21-CL-15083856", Authorization: `bearer ${token}` } })).body);
+    const set = (creativeItems) => post(port, "/admin/api/settings", undefined, { creativeItems });
+    assert.deepEqual((await get(port, "/admin/api/settings")).body.creativeItems, []);
+    assert.doesNotMatch(await file(), /CreativeItemDefList/);
+    const refused = await set(["WID_Boss_Midas", "<img src=x>"]);
+    assert.equal(refused.status, 400);
+    assert.deepEqual((await get(port, "/admin/api/settings")).body.creativeItems, []);
+    assert.deepEqual((await set(["Weapon:WID_Boss_Midas", "WID_NotThere"])).body.creativeItems, ["WID_Boss_Midas", "WID_NotThere"]);
+    const text = await file();
+    assert.match(text, /CreativeItemDefList[^;]*;TableUpdate;.*wid_boss_midas/i);
+    assert.doesNotMatch(text, /WID_NotThere/i);
+    const { items, max } = (await get(port, "/admin/api/creative-items")).body;
+    assert.deepEqual([max, items.map(({ name }) => name)], [maxOwnItems, ["WID_Boss_Midas", "WID_NotThere"]]);
+    assert.deepEqual((await set([])).body.creativeItems, []);
+    assert.doesNotMatch(await file(), /CreativeItemDefList/);
+  } finally {
+    await backend.close();
+  }
+});

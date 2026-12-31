@@ -13499,6 +13499,46 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.creativeWeapons === true, (checked) =>
               save({ creativeWeapons: checked }, checked ? "Creative also has Battle Royale and Save the World weapons" : "Creative has only its own weapons"))),
           el("p", { class: "note", text: "When enabled, the Creative inventory also has the Battle Royale weapons and items it leaves out, like mythic, exotic and vaulted ones, and Save the World's weapons and traps, one of each rarity. Some may miss a picture or not work in Creative. Restart your game servers after a change; players see it the next time they start the game." }));
+      // The host's own items (Core-Backend #612): a list of names, each with the versions that have it.
+      const panelCreativeItems = (() => {
+        const names = settings.creativeItems ?? [];
+        const input = el("textarea", { class: "field mono", rows: "3", spellcheck: "false", "aria-label": "Items to add to Creative",
+          placeholder: "WID_Boss_Midas\nAGID_SpookyMist", style: "width:100%; min-height:64px; resize:vertical;" });
+        const rows = el("div", {});
+        const show = (items) => rows.replaceChildren(...names.map((name) => {
+          const item = items?.find((entry) => entry.name === name);
+          const says = [];
+          if (item?.versions) says.push(el("span", { class: "muted", text: `Added on ${item.versions}` }));
+          if (item?.listed) says.push(el("span", { class: "muted", text: `Creative already has it on ${item.listed}` }));
+          if (item && !says.length) {
+            says.push(chip("Not added", "warn"), el("span", { class: "muted", text: item.prop
+              ? "A single prop can't go in this menu. Add its gallery instead (PID_...)."
+              : "No supported version can add this. Check the spelling." }));
+          }
+          return el("div", { style: "display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; padding:8px 0; border-top:1px solid var(--line);" },
+            el("span", { class: "mono", style: "flex:1 1 240px; overflow-wrap:anywhere;", text: name }),
+            el("span", { style: "flex:2 1 280px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;" }, says.length ? says : el("span", { class: "muted", text: "Checking versions..." })),
+            btn("Remove", () => save({ creativeItems: names.filter((other) => other !== name) }, `${name} removed`), "ghost small", { "aria-label": `Remove ${name}` }));
+        }));
+        show(null);
+        if (names.length) {
+          api("/admin/api/creative-items").then(({ items }) => show(items))
+            .catch(() => rows.append(el("p", { class: "note", text: "The versions couldn't be checked. Open this page again to retry." })));
+        }
+        return el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "Your Own Items in Creative (11.11+)" }),
+              names.length ? chip(String(names.length), "good") : chip("None"))),
+          el("p", { class: "note", text: "Add items to the Creative inventory by name, one on each line. Capitals don't matter. Some have no picture or don't work in Creative. Restart your game servers after a change, then the game." }),
+          input,
+          el("div", { style: "margin:8px 0 12px;" }, btn("Add Items", () => {
+            const added = splitList(input.value);
+            if (!added.length) return toast("Enter an item name", true);
+            return save({ creativeItems: [...names, ...added] }, "Creative's items saved");
+          }, "primary")),
+          rows);
+      })();
       const panelChapterTwoIntro = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const modes = [["once", "Once per account"], ["always", "Every launch"], ["off", "Off"]];
@@ -13866,7 +13906,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInCosmetics, panelUnreleasedIslands, panelHiddenCreativeItems, panelCreativeWeapons, panelChapterTwoIntro, panelZeroCrisis, panelSuperchargedXp, panelRadio,
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInCosmetics, panelUnreleasedIslands, panelHiddenCreativeItems, panelCreativeWeapons, panelCreativeItems, panelChapterTwoIntro, panelZeroCrisis, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
 

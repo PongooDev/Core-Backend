@@ -5,6 +5,7 @@ import { defaultHostingIps, hostingIp, hostingIps } from "../network.js";
 import { battlePassRewardsValue } from "../battlepass/rewards.js";
 import { defaultBattlePass, sanitizeBattlePass } from "../battlepass/season1.js";
 import { defaultContentUpdates, sanitizeContentUpdates } from "../events/contentupdates.js";
+import { ownItemsValue } from "../events/creativeownitems.js";
 import { defaultMeteorStrikePhase, sanitizeMeteorStrike } from "../events/meteorstrike.js";
 import { defaultIceKingSnow, sanitizeIceKingSnow } from "../events/icestorm.js";
 import { defaultMandalorianPlace, sanitizeMandalorianPlace } from "../events/mandalorian.js";
@@ -459,6 +460,8 @@ const defaults = {
   hiddenCreativeItems: false,
   // Battle Royale's and Save the World's weapons in the Creative inventory (#612, events/creativeweapons.js). Off by default.
   creativeWeapons: false,
+  // The host's own items in the Creative inventory (#612, events/creativeownitems.js): names, at most maxOwnItems.
+  creativeItems: [],
   // The host's own Battle Pass rewards by season (Core-Backend #586, battlepass/rewards.js). None by default.
   battlePassRewards: {},
   // Extra packs (Core-Backend #563, store/currency.js): a season's packs and bundles offered on later builds, { offerId: true }
@@ -1251,6 +1254,7 @@ export function createSettingsStore(dataDir) {
       settings.unreleasedIslands = loaded.unreleasedIslands === true;
       settings.hiddenCreativeItems = loaded.hiddenCreativeItems === true;
       settings.creativeWeapons = loaded.creativeWeapons === true;
+      settings.creativeItems = ownItemsValue(loaded.creativeItems) ?? [];
       settings.battlePassRewards = battlePassRewardsValue(loaded.battlePassRewards);
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
@@ -1488,6 +1492,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.unreleasedIslands === "boolean") settings.unreleasedIslands = partial.unreleasedIslands;
       if (typeof partial.hiddenCreativeItems === "boolean") settings.hiddenCreativeItems = partial.hiddenCreativeItems;
       if (typeof partial.creativeWeapons === "boolean") settings.creativeWeapons = partial.creativeWeapons;
+      settings.creativeItems = ownItemsValue(partial.creativeItems) ?? settings.creativeItems ?? [];
       if (partial.battlePassRewards !== undefined) settings.battlePassRewards = battlePassRewardsValue(partial.battlePassRewards, settings.battlePassRewards);
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;

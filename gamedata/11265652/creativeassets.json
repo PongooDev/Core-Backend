@@ -1,0 +1,30 @@
+{
+ "Consumable": [
+  "Athena_AppleSauce",
+  "Athena_Balloons_Consumable",
+  "Athena_Bandage",
+  "Athena_Bush",
+  "Athena_ChillBronco",
+  "Athena_DogSweater",
+  "Athena_Medkit",
+  "Athena_PurpleStuff",
+  "Athena_Rift_Item",
+  "Athena_Shields",
+  "Athena_ShieldSmall",
+  "Athena_SilverBlazer_V2",
+  "Athena_SmokeBomb",
+  "Athena_SneakySnowmanV2",
+  "Athena_SuperMedkit",
+  "Athena_ZippyTrout",
+  "WID_Athena_Flopper",
+  "WID_Athena_Flopper_Effective",
+  "WID_Athena_FlopperSmall",
+  "WID_Athena_FrenchYedoc_JWFriendly",
+  "WID_Athena_FrenchYedoc_JWUnfriendly",
+  "WID_Athena_JollyRascal"
+ ],
+ "Unknown": [
+  "tid_floor_creative_control_panel",
+  "weapondata_knockknock"
+ ]
+}

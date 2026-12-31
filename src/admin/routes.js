@@ -56,6 +56,7 @@ import {
 } from "../services/content/pages.js";
 import { maxNewsImageBytes, maxNewsImagePixels, newsImageSizes, newsImageValue, pruneNewsImages, saveNewsImage } from "../services/content/images.js";
 import { playlistImageModes } from "../services/content/playlistimages.js";
+import { maxOwnItems, ownItemName, ownItemsValue, ownItemVersions } from "../events/creativeownitems.js";
 import { creativeVideosProblem, creativeVideosValue, epicVideoEntry, epicVideoId } from "../services/content/creativevideos.js";
 import { epicVideoThere, videoAddressProblem } from "../proxy.js";
 import { checkMusicFile, checkPartyRoyaleVideo, musicFiles, partyRoyaleScreens, partyRoyaleShowsValue, partyRoyaleVideos } from "../services/content/partyroyale.js";
@@ -1749,6 +1750,12 @@ export function adminRoutes(context) {
         if (problem) return invalid(res, `${id}: ${problem}`);
       }
     }
+    // The host's own items in Creative (#612, events/creativeownitems.js).
+    const ownItems = req.body?.creativeItems;
+    if (ownItems !== undefined && !ownItemsValue(ownItems)) {
+      const wrong = Array.isArray(ownItems) && ownItems.length <= maxOwnItems ? ownItems.find((name) => !ownItemName(name)) : undefined;
+      return invalid(res, typeof wrong === "string" ? `"${wrong.slice(0, 80)}" isn't an item name. One looks like WID_Boss_Midas` : `creativeItems must be a list of at most ${maxOwnItems} item names`);
+    }
     // The creators themselves change through /admin/api/creators.
     if (req.body?.creators !== undefined) return invalid(res, "Change the creators with /admin/api/creators");
     // Community Choice's outfits (store/communityvotes.js): what the custom shop can sell, spelled as the data does.
@@ -1819,6 +1826,7 @@ export function adminRoutes(context) {
       unreleasedIslands: req.body?.unreleasedIslands,
       hiddenCreativeItems: req.body?.hiddenCreativeItems,
       creativeWeapons: req.body?.creativeWeapons,
+      creativeItems: req.body?.creativeItems,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
       zeroCrisisIntro: req.body?.zeroCrisisIntro,
@@ -1843,6 +1851,11 @@ export function adminRoutes(context) {
       publicAddress: net.publicAddress ? (resInfo.address || net.publicAddress) : (resInfo.address || null),
       portalUrl: portalUrl(req)
     });
+  });
+
+  // The host's own items in Creative (#612): the versions that have each.
+  router.get("/admin/api/creative-items", async (req, res) => {
+    res.json({ items: await ownItemVersions(settings.get().creativeItems ?? []), max: maxOwnItems });
   });
 
   function getNewsPayload() {

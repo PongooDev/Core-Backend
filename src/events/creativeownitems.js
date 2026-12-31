@@ -1,0 +1,123 @@
+import { inBuild } from "../builds/context.js";
+import { versionOf } from "../builds/detect.js";
+import { getItem } from "../gamedata/items.js";
+import { buildGameData, dataBuilds, perBuild } from "../gamedata/read.js";
+import { ammoRow, isCarried } from "./creativeweapons.js";
+
+// The host's own items in the Creative inventory (Core-Backend #612, the admin panel's list creativeItems, empty by default).
+// creativeinventory.js makes the rows; only names of the build's own data get one, spelled as the data does.
+//
+// A row works when the asset manager knows its primary asset id: the asset's own type, in a folder DefaultGame.ini scans for that
+// type. That rule names every row of 15.21's table a headless server couldn't find, and no other. items.json has the scanned weapons,
+// traps, ammunition and world items; creativeassets.json (tools/extractor) what it lacks: the gadgets (AGID_), the Consumable ones,
+// the item that places each playset (PID_), and Unknown, the items of items.json whose type isn't known. 🟡 11.11 to 12.61 have only
+// the Consumable ones of it, and theirs are typed as 15.21's to 16.00's assets are, as every row of the thirty tables is.
+// Left out: what is in a game feature plugin (14.00's HighTower with the Marvel powers, EventMode, Mantis), which is only scanned
+// while its plugin runs; single props (PPID_, FortPlaysetPropItemDefinition), which are no FortWorldItemDefinition, and the
+// gameserver's ServerGiveCreativeItem gives nothing else.
+const assets = perBuild((read) => {
+  const data = read("creativeassets", {});
+  const named = (names = []) => new Map(names.map((name) => [name.toLowerCase(), name]));
+  return data.Consumable && {
+    AthenaGadget: named(data.AthenaGadget), Consumable: named([...(data.Consumable ?? []), ...Object.values(data.Playsets ?? {})]),
+    playsets: new Map(Object.entries(data.Playsets ?? {}).map(([playset, name]) => [playset.toLowerCase(), name])),
+    unknown: new Set(data.Unknown ?? [])
+  };
+});
+
+export const maxOwnItems = 200;
+const itemKinds = ["Weapon", "Trap", "Ammo", "WorldItem"];
+
+// "WID_X", "Weapon:WID_X", "/Game/Folder/WID_X.WID_X" or "FortWeaponRangedItemDefinition'/Game/Folder/WID_X.WID_X'" as WID_X; undefined
+// for anything else. The + is in a few of the game's own names.
+export function ownItemName(text) {
+  if (typeof text !== "string" || text.length > 400) return undefined;
+  const [, name] = /^(?:\w{1,80}:|(?:\w{1,80}')?\/[\w/+-]{1,250}\/)?(\w[\w+]{2,79})(?:\.[\w+]{1,80})?'?$/.exec(text.trim()) ?? [];
+  return name;
+}
+
+// A list as it is saved: each name once, whatever its capitals. undefined for a list with anything that isn't a name, or too long a one.
+export function ownItemsValue(list) {
+  if (!Array.isArray(list) || list.length > maxOwnItems) return undefined;
+  const names = list.map(ownItemName);
+  return names.includes(undefined) ? undefined : [...new Map(names.map((name) => [name.toLowerCase(), name]).reverse()).values()].reverse();
+}
+
+const placedCategory = (name) => (/_Devices?_/i.test(name) ? "Devices" : /Gallery|_Props_|ShootingTargets|_G$/i.test(name) ? "Gallery" : "Prefabs");
+
+// For the build of the request (inBuild): { type, category, name, count } of an item the game can find, or undefined. rows: the build's own.
+export function ownItem(text, rows) {
+  const known = assets();
+  const id = text.toLowerCase();
+  if (!known || known.unknown.has(id)) return undefined;
+  const placed = known.playsets.get(id) ?? known.Consumable.get(id);
+  if (placed && /_PlaysetGrenade_Instance_/i.test(placed)) return { type: "Consumable", category: placedCategory(placed), name: placed, count: 1 };
+  if (placed) return { type: "Consumable", category: "Consumables", name: placed, count: 1 };
+  if (known.AthenaGadget.has(id)) return { type: "AthenaGadget", category: "Consumables", name: known.AthenaGadget.get(id), count: 1 };
+  const type = itemKinds.find((kind) => getItem(`${kind}:${id}`));
+  if (!type) return undefined;
+  const item = getItem(`${type}:${id}`);
+  if (type === "Weapon") return { type, category: isCarried(id, item) ? "Consumables" : "Weapons", name: id, count: 1 };
+  if (type === "Trap") return { type, category: "Devices", name: id, count: 5 };
+  // As many as the build's rows of ammunition and of materials give, and no more than a stack.
+  const alike = Object.values(rows).find(({ ItemPrimaryAssetId: { PrimaryAssetType, PrimaryAssetName } }) => (type === "Ammo"
+    ? PrimaryAssetName.toLowerCase() === ammoRow(id) : item.class === "FortResourceItemDefinition" && PrimaryAssetType.Name === "WorldItem"));
+  return { type, category: "Consumables", name: id, count: Math.max(1, Math.min(alike?.Count ?? 1, item.maxStackSize ?? 1)) };
+}
+
+// The panel's: which versions have each name. Every build's data is read once for it, a build at a time so that requests are answered
+// in between, and only the names are kept.
+let versions = null;
+async function readVersions() {
+  const byName = new Map();
+  const listed = new Map();
+  const builds = [];
+  const add = (to, name, at) => {
+    const id = name.toLowerCase();
+    if (!to.has(id)) to.set(id, new Set());
+    to.get(id).add(at);
+  };
+  for (const build of dataBuilds) {
+    if (!inBuild(build, assets)) continue;
+    await new Promise((done) => setImmediate(done));
+    // 11.20 to 11.31 have no table, so no rows, and a range doesn't go over them.
+    const at = builds.push(versionOf(build) ?? build) - 1;
+    const rows = buildGameData(build, "athena", {}).creativeInventory?.rows;
+    if (!rows) continue;
+    await new Promise((done) => setImmediate(done));
+    const known = inBuild(build, assets);
+    for (const id of Object.keys(buildGameData(build, "items", {}))) {
+      const [kind, name] = id.split(":");
+      if (itemKinds.includes(kind) && !known.unknown.has(name.toLowerCase())) add(byName, name, at);
+    }
+    for (const names of [known.AthenaGadget, known.Consumable, known.playsets]) for (const id of names.keys()) add(byName, id, at);
+    const shown = new Set(Object.values(rows).filter(({ bIncluded }) => bIncluded).map(({ ItemPrimaryAssetId }) => ItemPrimaryAssetId.PrimaryAssetName.toLowerCase()));
+    for (const id of shown) add(listed, id, at);
+    for (const [playset, name] of known.playsets) if (shown.has(name.toLowerCase())) add(listed, playset, at);
+  }
+  return { byName, listed, builds };
+}
+
+// "11.11, 13.00 – 16.00": neighbours in the list of supported versions as one range.
+function ranges(at, builds) {
+  const groups = [];
+  for (const index of [...at].sort((a, b) => a - b)) {
+    if (groups.at(-1)?.at(-1) === index - 1) groups.at(-1).push(index);
+    else groups.push([index]);
+  }
+  return groups.map((group) => (group.length === 1 ? builds[group[0]] : `${builds[group[0]]} – ${builds[group.at(-1)]}`)).join(", ");
+}
+
+// [{ name, versions, listed, prop }]: the versions it is added on, and those whose Creative lists it anyway, "" for none.
+export async function ownItemVersions(names) {
+  versions ??= readVersions().catch((error) => {
+    versions = null;
+    throw error;
+  });
+  const { byName, listed, builds } = await versions;
+  return names.map((name) => {
+    const id = name.toLowerCase();
+    const already = listed.get(id) ?? new Set();
+    return { name, versions: ranges([...(byName.get(id) ?? [])].filter((at) => !already.has(at)), builds), listed: ranges(already, builds), prop: id.startsWith("ppid_") };
+  });
+}
