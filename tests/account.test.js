@@ -157,3 +157,30 @@ test("two-factor authentication counts as enabled everywhere (#310)", async () =
     backend.close();
   }
 });
+
+test("the account service answers a match's bots, which the gameserver reports, and only those", async () => {
+  const backend = await startBackend();
+  try {
+    const { token, accountId } = await userLogin(backend.port, "CoreTest");
+    const server = await dedicatedServerToken(backend.port);
+    const bot = { id: "0123456789ABCDEF0123456789abcdef", displayName: "BotOne" };
+    const other = { id: "CoreBot2BotTwo", displayName: "BotTwo" };
+    const path = (...ids) => `/account/api/public/account?${ids.map((id) => `accountId=${id}`).join("&")}`;
+
+    assert.equal((await post(backend.port, "/core/api/bots/accounts", token, { bots: [bot] })).status, 403);
+    assert.equal((await post(backend.port, "/core/api/bots/accounts", server, { bots: [{ id: bot.id }] })).status, 400);
+    assert.deepEqual((await get(backend.port, path(bot.id), token)).body, []);
+
+    // Asked for before the report is here: answered once it is.
+    const early = get(backend.port, path(bot.id.toLowerCase(), accountId), token);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal((await post(backend.port, "/core/api/bots/accounts", server, { bots: [bot, other] })).status, 204);
+    assert.deepEqual((await early).body.map(({ displayName }) => displayName), ["BotOne", "CoreTest"]);
+    assert.deepEqual((await get(backend.port, path(other.id), token)).body.map(({ id, displayName }) => ({ id, displayName })), [other]);
+
+    // It is no account: nobody finds it by name.
+    assert.equal((await get(backend.port, "/account/api/public/account/displayName/BotOne", token)).status, 404);
+  } finally {
+    backend.close();
+  }
+});

@@ -5,10 +5,13 @@ import { sendError } from "../../errors.js";
 import { requestCountry } from "../../store/regionprices.js";
 import { chatService } from "../fortnite/chat.js";
 
-export function publicAccountRoutes({ accounts, tokens }) {
+// How long QueryUserInfo waits for a gameserver to report an id it doesn't know (accounts/bots.js).
+const botReportWaitMs = 1000;
+
+export function publicAccountRoutes({ accounts, tokens, botAccounts }) {
   const router = express.Router();
 
-  const find = (id) => accounts.get(id) ?? (id === chatService.id ? chatService : undefined);
+  const find = (id) => accounts.get(id) ?? (id === chatService.id ? chatService : botAccounts.get(id));
 
   function findAccount(req, res, next) {
     req.account = find(req.params.accountId);
@@ -22,8 +25,10 @@ export function publicAccountRoutes({ accounts, tokens }) {
   const accountJson = ({ id, displayName, lastLogin }) => ({ id, displayName, lastLogin, headless: false, tfaEnabled: true });
 
   // QueryUserInfo (sub_37F0AC0): ?accountId=a&accountId=b, an array of accounts; unknown ids are left out.
-  router.get("/account/api/public/account", requireAuth(tokens), (req, res) => {
+  // A client asks for each squadmate's, a bot's too.
+  router.get("/account/api/public/account", requireAuth(tokens), async (req, res) => {
     const ids = [req.query.accountId ?? []].flat().map(String);
+    await botAccounts.waitFor(ids.filter((id) => !find(id)), botReportWaitMs);
     res.json(ids.map(find).filter(Boolean).map((account) => ({ ...accountJson(account), externalAuths: {} })));
   });
 

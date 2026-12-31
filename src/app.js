@@ -43,6 +43,7 @@ import { eventsServiceRoutes } from "./services/events/events.js";
 import { networkAdminRoutes } from "./admin/network.js";
 import { adminRoutes } from "./admin/routes.js";
 import { createTokenStore } from "./accounts/tokens.js";
+import { createBotAccounts } from "./accounts/bots.js";
 import { createProfileLocks } from "./profiles/locks.js";
 import { createMailbox } from "./profiles/mailbox.js";
 import { createPrimaryMissions } from "./profiles/missions.js";
@@ -124,6 +125,7 @@ import { createLocalTls } from "./tls/service.js";
 import { createAdminAuthStore } from "./admin/auth.js";
 import { parseAdminHosts } from "./admin/local.js";
 import { coreVivoxRoutes } from "./services/core/vivox.js";
+import { coreBotRoutes } from "./services/core/bots.js";
 import { inventoryRoutes } from "./services/inventory/inventory.js";
 import { voiceRoutes } from "./services/fortnite/voice.js";
 import { createVivoxService } from "./vivox/service.js";
@@ -285,6 +287,8 @@ export function createContext(config) {
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 to 14.40, while the admin panel's switch is on.
     vivox: createVivoxService({ dataDir: config.dataDir, network, settings, config, accounts, tokens, quiet: config.requestLog === false }),
+    // The bots the gameservers report, answered by the account service.
+    botAccounts: createBotAccounts(),
     emptyServerWaitMs: config.emptyServerWaitMs,
     presenceWaitMs: config.presenceWaitMs,
     partyAbsenceGraceMs: config.partyAbsenceGraceMs,
@@ -417,6 +421,7 @@ export function createApp(config, context = createContext(config)) {
   // The lobby's party voice tokens (services/fortnite/voice.js) and the gameservers' Vivox signing (services/core/vivox.js).
   app.use(voiceRoutes(context));
   app.use(coreVivoxRoutes(context));
+  app.use(coreBotRoutes(context));
   app.use(inventoryRoutes(context));
   // 7.00's Creative island codes (services/links/links.js).
   app.use(linksRoutes(context));
