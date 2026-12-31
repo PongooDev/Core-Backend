@@ -78,6 +78,10 @@ test("codes, paths and the link's shape", () => {
   assert.match(creativeRuntimeOptions(13498980, null).join(" "), /BR_Portals_Enabled/);
   assert.doesNotMatch(creativeRuntimeOptions(13649278, null).join(" "), /PlaylistConditionalFlags/);
   assert.doesNotMatch(creativeRuntimeOptions(15070882, null).join(" "), /PlaylistConditionalFlags/);
+  // 13.40's checks of a device's text by services Core doesn't have (Core-Backend #613); 13.30 has no such options.
+  assert.doesNotMatch(creativeRuntimeOptions(13884634, null).join(" "), /TextSanitization/);
+  for (const build of [14113327, 14550713]) assert.deepEqual(creativeRuntimeOptions(build, null).slice(-2),
+    ["bEnableCreativeUserTextSanitizationWithToxicityService=false", "bEnableCreativeUserTextSanitizationWithPlatformSanitizer=false"]);
 });
 
 test("a creator's server publishes their island; its code, its file, its author's list, favorites and the featured rifts follow", async () => {

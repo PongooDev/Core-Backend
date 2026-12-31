@@ -448,11 +448,23 @@ export function playlistCuratedHub(build, islandLinks, settingsValue) {
   if (!link || link.active === false || !fs.existsSync(islandLinks.fileOf(link))) return [];
   return [`PlaylistCuratedHub=(${creativeHubPlaylists.map((name) => `(${quoted(name)},${quoted(link.mnemonic)})`).join(",")})`];
 }
+// A Creative device's text option (13.40 CL-14113327 and later; 13.30 has none of this): the client has each change checked
+// before it takes it (UFortEditableFilteredCountedTextBox, 14.40 CL-14550713 +0x58DC0D0). The constructor of the runtime
+// options (0x2EE3760) turns three checks on:
+// - WithToxicityService (+0xA48) asks the game server (ServerSanitizeString, 0x24576F0), which asks Epic's toxicity
+//   service (toxicity-public-service, /toxicity/api/public/v1/filter/text);
+// - WithPlatformSanitizer (+0xA49) asks the platform's online service;
+// - WithChatSanitizer runs in the client, and stays on.
+// Core has neither service, and a check nobody answers counts as failed ("Sanitization failed for String", Core-Backend
+// #613). With both off the client answers at once (0x58CCA70: no check queued).
+export const creativeTextChecksBuild = 14113327;
+const creativeTextChecks = (build) => Number(build) >= creativeTextChecksBuild
+  ? ["bEnableCreativeUserTextSanitizationWithToxicityService=false", "bEnableCreativeUserTextSanitizationWithPlatformSanitizer=false"] : [];
 export function creativeRuntimeOptions(build, islandLinks, settingsValue = undefined) {
   if (Number(build) < creativeLinksBuild) return [];
   const featured = islandLinks?.activeFeatured?.() ?? [];
   const conditional = Number(build) >= playlistConditionalFlagsBuild && Number(build) < noBattleRoyalePortalsBuild ? ["!PlaylistConditionalFlags=ClearArray", "+PlaylistConditionalFlags=BR_Portals_Enabled"] : [];
   return ["PublishingEnabledForWhitelistedAccounts=true", "bEnableIslandCheckpoints=true", "bEnableIslandCodeEntryOnCuratedPortal=true",
     "!CuratedLinkCodes=ClearArray", ...featured.map((code) => `+CuratedLinkCodes=${code}`), ...conditional,
-    ...playlistCuratedContent(build, islandLinks, settingsValue), ...playlistCuratedHub(build, islandLinks, settingsValue)];
+    ...playlistCuratedContent(build, islandLinks, settingsValue), ...playlistCuratedHub(build, islandLinks, settingsValue), ...creativeTextChecks(build)];
 }
