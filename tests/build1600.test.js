@@ -41,7 +41,8 @@ test("16.00 is known, with its own game data, Season 6 and its Battle Pass", () 
   assert.equal(getBuild({ get: () => userAgent }), v1600);
   assert.equal(battleBusGroupOf(v1600).id, "build1500");
   assert.ok(asyncInterpolationBuilds.includes(Number(v1600)));
-  assert.equal(livingWorldRows(v1600).length, 1);
+  // The one row of the wildlife, the Guardians and the characters that 16.00's files have at 0.
+  assert.deepEqual(livingWorldRows(v1600).map(({ row, value }) => [row, value]), [["Default.Lager.Enable", 1]]);
   assert.equal(eventCard("legendaryQuests1600").ranges.at(-1)[1], Number(v1600));
   inBuild(v1600, () => {
     assert.equal(dataBuild(v1600), v1600);
@@ -64,6 +65,8 @@ test("Weeks 1 to 4 are finished; Week 2 comes on Thursday 25 March", () => {
     const week = (iso, build = v1600) => legendaryQuestFlagsNow(at(iso), build).filter((name) => name.startsWith("EventFlag."));
     assert.deepEqual(week("2021-03-17T12:00:00Z"), []);
     assert.deepEqual(week("2021-03-18T12:00:00Z"), ["EventFlag.LTQ_S16_Legendary_Week_01"]);
+    // Week 3's asks for colored eggs, which 16.00 doesn't have.
+    assert.deepEqual(week("2021-04-03T12:00:00Z"), []);
     assert.deepEqual(week("2021-04-10T12:00:00Z"), ["EventFlag.LTQ_S16_Legendary_Week_04"]);
     assert.deepEqual(week("2021-03-12T00:00:00Z", v1550), ["EventFlag.LTQ_S15_Legendary_Week_15"]);
   });

@@ -1344,9 +1344,10 @@ export const datedEvents = [
   { id: "legendaryQuests1550", name: "the Legendary Quests (15.50)", season: 15, flag: legendaryWeekFlag(1), anchor: "week1", parts: 3,
     steps: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [legendaryWeekFlag(week), `CalendarEvent_Season15_Legendary_Week_${String(week).padStart(2, "0")}`],
       legendaryQuestsAt + (week - 1) * legendaryWeekMs, legendaryQuestsAt + week * legendaryWeekMs)) },
-  // 16.00's (Chapter 2 Season 6): the four weeks it finishes, from Thursday 18 March 2021.
+  // 16.00's (Chapter 2 Season 6): the four weeks it finishes, from Thursday 18 March 2021, but for Week 3's: it asks for ten colored eggs
+  // (ForagedItem.ShieldHops), and 16.00 has no such item yet: its WorldList.ForagedItems.ShieldHops gives a bandage at weight 0. 🟡 They came with the next update.
   { id: "legendaryQuests1600", name: "the Legendary Quests (16.00)", season: 16, flag: season16LegendaryFlag(1), anchor: "week1", parts: 3,
-    steps: [1, 2, 3, 4].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [season16LegendaryFlag(week), `CalendarEvent_Season16_Legendary_Week_0${week}`],
+    steps: [1, 2, 4].map((week) => step(`week${week}`, `Week ${week}'s Legendary Quests`, [season16LegendaryFlag(week), `CalendarEvent_Season16_Legendary_Week_0${week}`],
       season16LegendaryQuestsAt + (week - 1) * legendaryWeekMs, season16LegendaryQuestsAt + week * legendaryWeekMs)) },
   // The hunters' portals (events/hunterportals.js), those each build's island has.
   ...[["hunterPortals1520", "15.20, 15.21", []], ["hunterPortals1530", "15.30", ["mainframe"]], ["hunterPortals1550", "15.50", ["mainframe", "skirmish", "kepler", "smallFry"]]]
