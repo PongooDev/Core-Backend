@@ -2938,12 +2938,13 @@
         headers: { "Content-Type": "application/json" },
         body: body !== undefined && method !== "GET" && method !== "DELETE" ? JSON.stringify(body) : undefined
       };
+      const signIn = signIns;
       const response = await fetch(path, options);
       const data = await response.json().catch(() => ({}));
       if (options && options.method !== "GET") pinsAfterWrite(path);
       if (!response.ok) {
         if (response.status === 401 && !path.startsWith("/admin/api/auth/")) {
-          handleUnauthorized();
+          handleUnauthorized(signIn);
         }
         throw new Error(data.errorMessage ?? `${response.status} ${response.statusText}`);
       }
@@ -3222,7 +3223,12 @@
       }
     }
 
+    // How many times this page was signed in to, and whether it waits for a sign-in now. Nothing asks the server for data while it
+    // waits: the 10-second heartbeat did, and its refusal put "Session expired" over a sign-in screen that had just opened.
+    let signIns = 0;
+    let waitsForSignIn = false;
     function showLoginScreen(notice, canClose = false) {
+      waitsForSignIn = true;
       const screen = $("admin-login-screen");
       const err = $("login-error-banner");
       const closeBtn = $("login-close-btn");
@@ -3251,6 +3257,8 @@
     }
 
     function hideLoginScreen() {
+      waitsForSignIn = false;
+      signIns++;
       const screen = $("admin-login-screen");
       if (screen) screen.style.display = "none";
       const err = $("login-error-banner");
@@ -3259,7 +3267,9 @@
       if (pw) pw.value = "";
     }
 
-    function handleUnauthorized() {
+    // `signIn` is the sign-in the refused request was sent under. One from before the current sign-in says nothing about it.
+    function handleUnauthorized(signIn) {
+      if (waitsForSignIn || signIn !== signIns) return;
       currentAdmin = null;
       updateAdminUserBar(null);
       showLoginScreen("Session expired. Please sign in again.");
@@ -12976,10 +12986,11 @@ Each starts active; quests the account already has are left as they are.`, {
         importFile.value = "";
         if (!file) return;
         const result = await act((async () => {
+          const signIn = signIns;
           const response = await fetch(`/admin/api/accounts/${a.id}/creative/import`, { method: "POST", headers: { "Content-Type": "application/json" }, body: await file.text() });
           const data = await response.json().catch(() => ({}));
           if (!response.ok) {
-            if (response.status === 401) handleUnauthorized();
+            if (response.status === 401) handleUnauthorized(signIn);
             throw new Error(data.errorMessage ?? `${response.status} ${response.statusText}`);
           }
           return data;
@@ -13937,6 +13948,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
     /* ---------- header status ---------- */
     async function heartbeat() {
+      if (waitsForSignIn) return;
       try {
         const seq = pinsSeq;
         const o = await api("/admin/api/overview");
@@ -14084,6 +14096,7 @@ Each starts active; quests the account already has are left as they are.`, {
           syncRemoteSidebarWidth();
         }
       } catch {
+        waitsForSignIn = false;
         route();
         heartbeat();
         syncRemoteSidebarWidth();
@@ -14191,6 +14204,7 @@ Each starts active; quests the account already has are left as they are.`, {
 
     initSidebarResizer();
     initSidebarSeasonSelect();
+    waitsForSignIn = true;
     setInterval(heartbeat, 10000);
     initAuthAndStart();
   </script>
