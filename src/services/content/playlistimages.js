@@ -849,13 +849,14 @@ const laterPages = [epicPlaylistImagesFromLaterPage, epicPlaylistImagesFrom1200,
 const laterTileOf = (playlistName, changelist) => (ltms.some((ltm) => ltm.playlistName === playlistName && ltm.otherModeOn
   && changelistOf(changelist) >= ltm.otherModeOn[0] && changelistOf(changelist) <= ltm.otherModeOn[1]) ? undefined
   : laterPages.find((page) => page[playlistName])?.[playlistName]);
-// 🟡 Modes no page or capture has a tile for show the build's own Solo, Duos or Squads tile by their team size (Sky Supply and Impact never
-// ran, 6.10's glider redeploy modes are the default ones, and 7.30's Party at Pleasant Park and 8.51's Unvaulting are squads), and a Creative
-// playlist shows Creative's.
+// 🟡 Modes no page or capture has a tile for show the build's own Solo, Duos, Trios or Squads tile by their team size (Sky Supply and Impact never
+// ran, 6.10's glider redeploy modes are the default ones, 7.30's Party at Pleasant Park and 8.51's Unvaulting are squads, and
+// 15.50's Super Knockback was a cup's), and a Creative playlist shows Creative's.
 const defaultModeTileOf = {
-  ...Object.fromEntries(["Playlist_GRD_Solo", "Playlist_SkySupply", "Playlist_Impact_Solo"].map((name) => [name, "Playlist_DefaultSolo"])),
-  ...Object.fromEntries(["Playlist_GRD_Duos", "Playlist_SkySupply_Duos", "Playlist_Impact_Duos"].map((name) => [name, "Playlist_DefaultDuo"])),
-  ...Object.fromEntries(["Playlist_GRD_Squads", "Playlist_SkySupply_Squads", "Playlist_Impact_Squads", "Playlist_Music_Highest"].map((name) => [name, "Playlist_DefaultSquad"]))
+  ...Object.fromEntries(["Playlist_GRD_Solo", "Playlist_SkySupply", "Playlist_Impact_Solo", "Playlist_ShowdownTournament_Builder_Solo_Test"].map((name) => [name, "Playlist_DefaultSolo"])),
+  ...Object.fromEntries(["Playlist_GRD_Duos", "Playlist_SkySupply_Duos", "Playlist_Impact_Duos", "Playlist_ShowdownTournament_Builder_Duos_Test"].map((name) => [name, "Playlist_DefaultDuo"])),
+  Playlist_ShowdownTournament_Builder_Trios_Test: "Playlist_Trios",
+  ...Object.fromEntries(["Playlist_GRD_Squads", "Playlist_SkySupply_Squads", "Playlist_Impact_Squads", "Playlist_Music_Highest", "Playlist_ShowdownTournament_Builder_Squads_Test"].map((name) => [name, "Playlist_DefaultSquad"]))
 };
 const standInTileOf = (playlistName, changelist) => (defaultModeTileOf[playlistName] ? epicPlaylistImageOf(defaultModeTileOf[playlistName], changelist)
   : playlistName.startsWith("Playlist_Creative_") ? creativeTile : null);

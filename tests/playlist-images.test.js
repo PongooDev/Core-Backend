@@ -430,7 +430,9 @@ const tileFrom940Of = (name, build) => (Number(build) >= 7315705 && Number(build
   ? epicTile("playlistinformation/v94/09BR_RobotFight_ModeTile-1024x512-2a5383ab45d733d276100a14092da01c5db66fb7.jpg") : undefined);
 // #591: a mode no page of the build's day names a tile for has a later build's, a mode without any the build's own default mode's of its size, and
 // a Creative playlist Creative's.
-const standInOf = { Playlist_GRD_Solo: "Playlist_DefaultSolo", Playlist_GRD_Duos: "Playlist_DefaultDuo", Playlist_GRD_Squads: "Playlist_DefaultSquad",
+const standInOf = { Playlist_ShowdownTournament_Builder_Solo_Test: "Playlist_DefaultSolo", Playlist_ShowdownTournament_Builder_Duos_Test: "Playlist_DefaultDuo",
+  Playlist_ShowdownTournament_Builder_Trios_Test: "Playlist_Trios", Playlist_ShowdownTournament_Builder_Squads_Test: "Playlist_DefaultSquad",
+  Playlist_GRD_Solo: "Playlist_DefaultSolo", Playlist_GRD_Duos: "Playlist_DefaultDuo", Playlist_GRD_Squads: "Playlist_DefaultSquad",
   Playlist_SkySupply: "Playlist_DefaultSolo", Playlist_SkySupply_Duos: "Playlist_DefaultDuo", Playlist_SkySupply_Squads: "Playlist_DefaultSquad",
   Playlist_Impact_Solo: "Playlist_DefaultSolo", Playlist_Impact_Duos: "Playlist_DefaultDuo", Playlist_Impact_Squads: "Playlist_DefaultSquad",
   Playlist_Music_Highest: "Playlist_DefaultSquad" };

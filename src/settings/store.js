@@ -177,9 +177,10 @@ const playlistAssetLtms = ["fiftyFiftyV2", "highExplosivesSolo", "highExplosives
   "mandosBountySolo", "mandosBountyDuos", "mandosBountyTrios", "mandosBountySquads", "nflRumble2021",
   "teamRumbleOneShotSeason15", "teamRumbleSolidGoldSeason15", "teamRumbleUnvaultedSeason15", "teamRumbleSiphonSeason15",
   "siphonRumbleSolo", "siphonRumbleDuos", "floorIsLavaTriosSeason15",
-  // 15.50's (CL-15526472): Bodyguard, Heavy Metal, Classic Loot, Comeback, The Floor Is Lava: Disarmed and the Creative LTMs.
+  // 15.50's (CL-15526472): Bodyguard, Heavy Metal, Classic Loot, Comeback, The Floor Is Lava: Disarmed, Super Knockback and the Creative LTMs.
   "bodyguardDuos", "bodyguardTrios", "bodyguardSquads", "heavyMetalSoloSeason15", "heavyMetalDuosSeason15", "heavyMetalSquadsSeason15", "classicLootSolo", "classicLootDuos", "classicLootSquads",
   "comebackSolo", "comebackDuos", "comebackTrios", "comebackSquads", "floorIsLavaDisarmedSolo", "floorIsLavaDisarmedDuos", "floorIsLavaDisarmedTrios", "floorIsLavaDisarmedSquads",
+  "superKnockbackSolo", "superKnockbackDuos", "superKnockbackTrios", "superKnockbackSquads",
   "creativeLtm200LevelRun", "creativeLtmBIOSZWTrio", "creativeLtmCageFGG", "creativeLtmContainment", "creativeLtmFinestYTReal2v2", "creativeLtmFortniteJB", "creativeLtmGoGoated3v3",
   "creativeLtmJDuth100", "creativeLtmPararoyale", "creativeLtmSurvivalSim", "creativeLtmTycoon", "creativeLtmWallWars",
   // 16.00's (CL-15685441) Creative LTMs.

@@ -76,6 +76,20 @@ test("Heavy Metal, Classic Loot and Bodyguard are on one after the other, each w
   }
 });
 
+test("Super Knockback is a host's switch of 15.50 alone, on the playlists that need no tournament", () => {
+  const sizes = { Solo: [1278, 1], Duos: [1276, 2], Trios: [1282, 3], Squads: [1280, 4] };
+  for (const [size, [playlistId, players]] of Object.entries(sizes)) {
+    const id = `superKnockback${size}`;
+    const ltm = ltms.find((entry) => entry.id === id);
+    assert.deepEqual([ltm.playlistName, ltm.playlistId, ltm.playlistTeams.maxTeamSize, ltm.tournament], [`Playlist_ShowdownTournament_Builder_${size}_Test`, playlistId, players, undefined]);
+    assert.deepEqual([v1530, v1550, "15685441"].map((build) => hasLtm(id, build)), [false, true, false], id);
+    withEvents(season, () => inBuild(v1550, () => {
+      assert.equal(ltmOn(id, v1550, {}, at("2021-03-03T18:00:00Z")), false);
+      assert.equal(ltmOn(id, v1550, { matchmakingModes: { [id]: true } }, at("2021-03-03T18:00:00Z")), true);
+    }));
+  }
+});
+
 test("every mode's Original dates can be read: a day or a time of day (13.20's Summer Splash and 14.40's Midas' Revenge were never on)", () => {
   const splash = (id, build, iso) => withEvents({ mode: "auto", seasonStarts: { 13: "2020-06-17", 14: "2020-08-27" } }, () => inBuild(build, () => ltmOn(id, build, { ltmOriginalDates: true }, at(iso))));
   assert.equal(ltms.flatMap(({ original }) => original ?? []).flatMap(({ start, end }) => [start, end]).filter((bound) => typeof bound === "string" && !/^\d{4}-\d\d-\d\d(T\d\d:\d\d:\d\dZ)?$/.test(bound)).length, 0);

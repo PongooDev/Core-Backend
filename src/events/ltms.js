@@ -2234,6 +2234,13 @@ export const ltms = [
     { id: `floorIsLavaDisarmed${size}`, name: `The Floor Is Lava: Disarmed (${size})`, playlistId, playlistName: `Playlist_MeltDisarmed_${size}`, eventFlag: null, builds: [build1550, build1550], seasons: [15],
       playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
       teams: `100 Teams × ${players}`, description: `Rising lava, and no guns in the loot (Playlist_MeltDisarmed_${size}, 15.50's).` })),
+  // Lazar & Fresh's Super Knockback as a mode of the lobby. The cup's own playlists (tournamentSuperKnockback* below) need an event; the paks' _Test copies are the
+  // same but for GameType BRLTM instead of BRArena and no bIsTournament. Epic ran the cup alone, and its page has no tile: a host's switch. The assets set
+  // bEnforceFullSquadInUI, so a party must be full.
+  ...[["Solo", 1278, 1], ["Duos", 1276, 2], ["Trios", 1282, 3], ["Squads", 1280, 4]].map(([size, playlistId, players]) => (
+    { id: `superKnockback${size}`, name: `Lazar & Fresh's Super Knockback (${size})`, playlistId, playlistName: `Playlist_ShowdownTournament_Builder_${size}_Test`, playlistTag: "Athena.Playlist.Builder", eventFlag: null,
+      builds: [build1550, build1550], seasons: [15], playlistTeams: { maxTeamCount: 100, maxTeamSize: players, maxSquadSize: players },
+      teams: `100 Teams × ${players}`, description: `Weapons that launch and knock back, no fall damage and emotes that heal${players > 1 ? `; for full ${size.toLowerCase()}` : ""} (Playlist_ShowdownTournament_Builder_${size}_Test, 15.50's).` })),
   // 13.20's Summer Splash (above): a mode at a time, off by default as every rotation.
   { id: "fogOfWarSummerSplash", name: "Fog of War (Summer Splash, Solo)", playlistId: 260, playlistName: "Playlist_Sneaky_Solo", eventFlag: null, builds: [build1320, build1340], seasons: [13],
     original: summerSplashWindow("2020-07-06", "2020-07-08"),
