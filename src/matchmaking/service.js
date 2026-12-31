@@ -1868,6 +1868,15 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       const party = { customKey, ticket: { accountId, partyPlayerIds, build } };
       return hasServerFor(bucketId, party) || (regionFallback() && hasServerFor(bucketId, party, { anyRegion: true }));
     },
+    // Whether a public server of the build that was started for the playlist (namesPlaylist) is up, free or in a match, in any region: which one
+    // the player will ask for isn't known yet.
+    servesPlaylist(playlistName, build) {
+      return [...hosts].some(([sessionId, server]) => sessions.get(sessionId) && server.build === Number(build) && !reserved(server) && server.patterns.some((pattern) => {
+        const [netcl, , region] = pattern.split(":");
+        const bucketId = `${netcl}:0:${region === "*" ? "NA" : region}:${playlistName.toLowerCase()}`;
+        return namesPlaylist(pattern, bucketId) && takesBucket(server, bucketId) && hostsMode(server, bucketId, build);
+      }));
+    },
     // The MMR a player's latest match was assigned with (a day at most), or null. sessionId: that session's match instead.
     matchMmrOf(accountId, sessionId = null) {
       if (sessionId) return matches.get(sessionId)?.mmr ?? null;

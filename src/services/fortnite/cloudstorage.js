@@ -52,7 +52,7 @@ import { creativeRuntimeOptions } from "../links/islands.js";
 import { galactusRuntimeOptions } from "../../events/galactus.js";
 import { theEndPvESection, theEndRuntimeOptions } from "../../events/theend.js";
 import { apolloIntroRuntimeOptions } from "../../events/apollointro.js";
-import { zeroCrisisRuntimeOptions } from "../../events/zerocrisis.js";
+import { zeroCrisisOn, zeroCrisisPlaylist, zeroCrisisRuntimeOptions } from "../../events/zerocrisis.js";
 import { tutorialRuntimeOptions } from "../../events/tutorial.js";
 import { update1120Rows } from "../../events/update1120.js";
 import { update1260PluginSection } from "../../events/update1260.js";
@@ -318,13 +318,13 @@ const creatorsUrl = (req, network) => {
 };
 // 7.10's (CL-4667333) and later Creative island switches and the hub's featured islands (services/links/islands.js,
 // PongooDev/CoreV2#488).
-const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks = null, hasFriends = false) => (Number(changelist) >= replaysBuild ? {
+const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks = null, hasFriends = false, hasFinaleServer = true) => (Number(changelist) >= replaysBuild ? {
   "DefaultRuntimeOptions.ini": Buffer.from(["[/Script/FortniteGame.FortRuntimeOptions]", "bEnableReplayBrowser=true",
     "bEnableReplayRecording=true", "bEnableLargeTeamReplayRecording=true", ...affiliateRuntimeOptions(changelist, settingsValue, { creatorsUrl: url }),
     ...showdownRuntimeOptions(changelist, settingsValue), ...giftingRuntimeOptions(changelist, settingsValue),
     ...creativeRuntimeOptions(changelist, islandLinks, settingsValue), ...(hasUndo(changelist) ? ["bEnableUndoPurchase=true"] : []),
     ...standaloneRuntimeOptions(changelist), ...itemShopRuntimeOptions(changelist), ...communityVoteRuntimeOptions(),
-    ...theEndRuntimeOptions(changelist), ...galactusRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...zeroCrisisRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
+    ...theEndRuntimeOptions(changelist), ...galactusRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...zeroCrisisRuntimeOptions(changelist, settingsValue, hasFinaleServer), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
     ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist),
     ...campaignJackalRuntimeOptions(changelist), ...collectionRuntimeOptions(changelist, hasFriends), ...hiddenCreativeSettingsOptions(changelist), ""].join("\r\n"), "utf8")
 } : {});
@@ -404,7 +404,7 @@ const hotfixedLootWeightsSection = (weights) => (weights.length
 // the game's own Vivox at Core's emulator. Nothing for older builds (their URL is in the exe) or while the admin panel's
 // Voice chat (Vivox) switch is off, which leaves the file as it was. 8.20 and later read [VoiceChat.Vivox] from the
 // engine ini instead, so theirs goes in DefaultEngine.ini (vivox/service.js engineSection).
-function systemFiles(req, network = defaultNetwork, settings = null, vivox = null, islandLinks = null, gameserver = false, unvaulting = null, hasFriends = false) {
+function systemFiles(req, network = defaultNetwork, settings = null, vivox = null, islandLinks = null, gameserver = false, unvaulting = null, hasFriends = false, hasFinaleServer = true) {
   const address = network.reachableAddress(req);
   const port = req.socket.localPort;
   const proxied = httpsProxied(req);
@@ -442,7 +442,7 @@ function systemFiles(req, network = defaultNetwork, settings = null, vivox = nul
     exclusiveItemsEngineSection(build, settings?.get?.())) + (qos.length ? [...qos, ""].join("\r\n") : "")
     + (vivox?.engineSection?.(req, build) ?? "");
   return { "DefaultEngine.ini": Buffer.from(engine, "utf8"), "DefaultGame.ini": Buffer.from(game, "utf8"), ...newModeFiles(build),
-    ...runtimeOptionsFiles(build, settings?.get?.(), creatorsUrl(req, network), islandLinks, hasFriends) };
+    ...runtimeOptionsFiles(build, settings?.get?.(), creatorsUrl(req, network), islandLinks, hasFriends, hasFinaleServer) };
 }
 
 // The [ConsoleVariables] sections as one, since a build may have several.
@@ -476,7 +476,7 @@ const titleFileConfig = () => ({
   transports: {}
 });
 
-export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox, islandLinks, unvaulting, friends }) {
+export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox, islandLinks, unvaulting, friends, matchmaker }) {
   const router = express.Router();
   // A gameserver logs in as its server account (CoreServer{n}) or takes the dedicated server client's token.
   const isGameserver = (session) => isDedicatedServerToken(session)
@@ -484,14 +484,19 @@ export function cloudStorageRoutes({ tokens, accounts, network, settings, vivox,
 
   const hasFriends = ({ accountId } = {}) => Boolean(accountId && friends?.accepted(accountId).length);
 
+  // A player only gets 16.00's Zero Crisis Finale while a gameserver for it runs (events/zerocrisis.js); a gameserver gets the setting as it is.
+  const hasFinaleServer = (req) => isGameserver(req.session) || !zeroCrisisOn(getBuild(req), settings?.get?.())
+    || Boolean(matchmaker?.servesPlaylist(zeroCrisisPlaylist, getBuild(req)));
+  const filesOf = (req) => systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session), hasFinaleServer(req));
+
   router.get("/fortnite/api/cloudstorage/system", requireAuth(tokens), (req, res) => {
-    res.json(Object.entries(systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session))).map(([filename, data]) => header(filename, data)));
+    res.json(Object.entries(filesOf(req)).map(([filename, data]) => header(filename, data)));
   });
 
   router.get("/fortnite/api/cloudstorage/system/config", requireAuth(tokens), (req, res) => res.json(titleFileConfig()));
 
   router.get("/fortnite/api/cloudstorage/system/:filename", requireAuth(tokens), (req, res) => {
-    const data = systemFiles(req, network, settings, vivox, islandLinks, isGameserver(req.session), unvaulting, hasFriends(req.session))[req.params.filename];
+    const data = filesOf(req)[req.params.filename];
     if (!data) return sendError(res, 404, "errors.com.epicgames.cloudstorage.file_not_found", `${req.params.filename} not found`);
     res.type("application/octet-stream").send(data);
   });

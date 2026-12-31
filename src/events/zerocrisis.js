@@ -12,11 +12,11 @@ import { currentBuild } from "../builds/context.js";
 // - Seen: common_core's stat forced_intro_played, a string, is ForcedIntroName. USpecialEventHelpers::MarkAccountAsHavingSeenForcedIntro (0x442B5C4)
 //   sends UFortMcpProfileCommonCore::SetForcedIntroPlayed {ForcedIntroName} (0x4DC2D88), which 16.00 is the first to have.
 // The admin panel's Zero Crisis Finale (settings zeroCrisisIntro): "once" per account (Epic's), "always" (🟡 Core's: the stat is never served or set) or
-// "off". 🟡 Off by default until the gameserver plays the match to its end: a client that gets no match stays in front of the widget.
+// "off". Whichever it is, a player only gets the finale while a gameserver for it runs (zeroCrisisRuntimeOptions).
 export const zeroCrisisBuild = 15685441;
 export const zeroCrisisIntroName = "Yogurt";
 export const zeroCrisisModes = ["once", "always", "off"];
-export const defaultZeroCrisisIntro = "off";
+export const defaultZeroCrisisIntro = "once";
 export const forcedIntroPlayedStat = "forced_intro_played";
 
 let settingsProvider = () => undefined;
@@ -28,10 +28,15 @@ export const zeroCrisisModeValue = (value) => (zeroCrisisModes.includes(value) ?
 export const zeroCrisisMode = (settingsValue = settingsProvider()) => zeroCrisisModeValue(settingsValue?.zeroCrisisIntro) ?? defaultZeroCrisisIntro;
 export const zeroCrisisOn = (build = currentBuild(), settingsValue = settingsProvider()) => Number(build) === zeroCrisisBuild && zeroCrisisMode(settingsValue) !== "off";
 
+// The match needs a gameserver started on its map: every other 16.00 server excludes the playlist (CoreV2's AFortGameMode::SetPlaylistsToServe).
+export const zeroCrisisPlaylist = "Playlist_Yogurt";
+
 // The DefaultRuntimeOptions hotfix's lines ([/Script/FortniteGame.FortRuntimeOptions]).
-export function zeroCrisisRuntimeOptions(build, settingsValue = settingsProvider()) {
+// 🟡 hasServer: whether such a server runs (matchmaker.servesPlaylist). Without one the client gets the lobby: the widget has no way out, and its
+// matchmaking no time limit (0x64A50E8: Fort.Event.MMTimeoutTime, 0 as shipped), so a player would stay on "Matchmaking...".
+export function zeroCrisisRuntimeOptions(build, settingsValue = settingsProvider(), hasServer = true) {
   if (Number(build) !== zeroCrisisBuild) return [];
-  return zeroCrisisOn(build, settingsValue) ? ["bShouldAllowForcedIntro=true", `ForcedIntroName=${zeroCrisisIntroName}`] : ["bShouldAllowForcedIntro=false"];
+  return hasServer && zeroCrisisOn(build, settingsValue) ? ["bShouldAllowForcedIntro=true", `ForcedIntroName=${zeroCrisisIntroName}`] : ["bShouldAllowForcedIntro=false"];
 }
 
 // Whether common_core serves and SetForcedIntroPlayed keeps forced_intro_played: not while every launch plays the finale.

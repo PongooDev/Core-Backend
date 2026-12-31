@@ -1,6 +1,8 @@
 import { mock, test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eventCard } from "../src/admin/eventschedules.js";
 import { inBuild } from "../src/builds/context.js";
 import { getBuild, releasedOn, versionOf } from "../src/builds/detect.js";
@@ -22,7 +24,9 @@ import { configureItemShop } from "../src/store/itemshop.js";
 import { arenaEvents, arenaMatchPoints, arenaTileFiles, arenaTournamentInformation } from "../src/tournaments/arena.js";
 import { createdPlotType, playerPlotTypes } from "../src/profiles/creative.js";
 import { isForeignTemplate } from "../src/gamedata/templates.js";
+import { createSettingsStore } from "../src/settings/store.js";
 import { get, post, send, startBackend, userLogin } from "./helpers.js";
+import { authorizationOf, matchmakingClient } from "./matchmaking-client.js";
 
 // Fortnite 16.00 (CL-15685441, Update v16.00, 16 March 2021), the first of Chapter 2 Season 6.
 const v1600 = "15685441";
@@ -86,27 +90,69 @@ test("the modes are those 16.00's files have: Bodyguard went with 15.50, Season 
   assert.ok(ltmOn("teamRumbleSeason16", v1600, {}));
 });
 
-test("the Zero Crisis Finale is off until the host turns it on, and on 16.00 alone", () => {
+async function nextOf(connection, name) {
+  let message;
+  do message = JSON.parse(await connection.next()); while (message.name !== name);
+  return message.payload;
+}
+
+test("the Zero Crisis Finale is on by default while a server for it runs, and on 16.00 alone", () => {
   const listed = (build, settings) => ltmFrontEndPlaylists(build, settings).find(({ name }) => name === "Playlist_Yogurt");
-  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}), ["bShouldAllowForcedIntro=false"]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}), ["bShouldAllowForcedIntro=true", "ForcedIntroName=Yogurt"]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, {}, false), ["bShouldAllowForcedIntro=false"]);
+  assert.deepEqual(zeroCrisisRuntimeOptions(v1600, { zeroCrisisIntro: "off" }), ["bShouldAllowForcedIntro=false"]);
   assert.deepEqual(zeroCrisisRuntimeOptions(v1600, { zeroCrisisIntro: "once" }), ["bShouldAllowForcedIntro=true", "ForcedIntroName=Yogurt"]);
   assert.deepEqual(zeroCrisisRuntimeOptions(v1550, { zeroCrisisIntro: "once" }), []);
-  assert.equal(listed(v1600, {}).enabled, false);
+  assert.equal(listed(v1600, {}).enabled, true);
+  assert.equal(listed(v1600, { zeroCrisisIntro: "off" }).enabled, false);
   assert.equal(listed(v1600, { zeroCrisisIntro: "once" }).enabled, true);
-  assert.equal(listed(v1600, { ltmMode: "all" }).enabled, false, "All game modes doesn't turn it on");
+  assert.equal(listed(v1600, { ltmMode: "all", zeroCrisisIntro: "off" }).enabled, false, "All game modes doesn't turn it on");
   assert.equal(listed(v1550, { zeroCrisisIntro: "once" }), undefined);
   assert.equal(keepsForcedIntroPlayed({ zeroCrisisIntro: "always" }), false);
   assert.deepEqual(playlistTeamsOf(`${v1600}:0:NAE:playlist_yogurt`, v1600), { maxTeamCount: 48, maxTeamSize: 1, maxSquadSize: 1 });
   assert.deepEqual(playlistTeamsOf("14786821:0:NAE:playlist_junior_32", "14786821"), { maxTeamCount: 2, maxTeamSize: 24, maxSquadSize: 4 });
 });
 
+test("an off saved when it was the default gives way to the new one, and the host's own off stays", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "core-finale-"));
+  const file = path.join(dir, "settings.json");
+  try {
+    fs.writeFileSync(file, JSON.stringify({ zeroCrisisIntro: "off" }));
+    const settings = createSettingsStore(dir);
+    assert.equal(settings.get().zeroCrisisIntro, "once");
+    settings.update({ zeroCrisisIntro: "off" });
+    assert.equal(createSettingsStore(dir).get().zeroCrisisIntro, "off");
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 test("a first launch plays the finale: the hotfix, the ticket, and SetForcedIntroPlayed ends it until the admin's replay", async () => {
   const backend = await startBackend();
+  const connections = [];
   try {
     const player = await userLogin(backend.port, "Player1600Intro");
     const { request, mcp } = clientOf(backend, player);
-    assert.equal((await post(backend.port, "/admin/api/settings", undefined, { zeroCrisisIntro: "once" })).status, 200);
-    assert.match(String((await request("GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini")).body), /bShouldAllowForcedIntro=true\r\nForcedIntroName=Yogurt/);
+    const runtimeOptions = async () => String((await request("GET", "/fortnite/api/cloudstorage/system/DefaultRuntimeOptions.ini")).body);
+    const hash = async () => (await request("GET", "/fortnite/api/cloudstorage/system")).body.find(({ filename }) => filename === "DefaultRuntimeOptions.ini").hash;
+    const host = async (name, buckets) => {
+      const account = await userLogin(backend.port, name);
+      const as = clientOf(backend, account).request;
+      const session = (await as("POST", "/fortnite/api/matchmaking/session", { ownerId: account.accountId, ownerName: name, serverName: name, serverAddress: "127.0.0.1",
+        serverPort: 7777, maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: v1600, attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: "NA" } })).body;
+      const answer = await as("GET", `/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}?${buckets}&minPlayers=1&maxPlayers=100`);
+      assert.equal(answer.status, 200, JSON.stringify(answer.body));
+      const connection = await matchmakingClient(backend.port, authorizationOf(answer.body));
+      connections.push(connection);
+      await nextOf(connection, "Registered");
+      return connection;
+    };
+    // No server for it, then only an ordinary one: the lobby.
+    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=false/);
+    await host("Ordinary1600", "bucketIds=15555257:*:NA:**&excludedBucketIds=15555257:*:NA:playlist_yogurt:**");
+    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=false/);
+    const without = await hash();
+    const finale = await host("Finale1600", "bucketIds=15555257:*:NA:playlist_yogurt:**");
+    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=true\r\nForcedIntroName=Yogurt/);
+    assert.notEqual(await hash(), without);
     assert.match(String((await request("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini")).body),
       /\+FrontEndPlaylistData=\(PlaylistName=Playlist_Yogurt, PlaylistAccess=\(bEnabled=true, bIsDefaultPlaylist=false, bInvisibleWhenEnabled=true\)\)/);
     const ticket = await request("GET", `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}&bucketId=${v1600}:0:NAE:playlist_yogurt&player.platform=Windows&player.subregions=VA&player.option.crossplayOptOut=false&party.WIN=true&input.KBM=true`);
@@ -124,7 +170,18 @@ test("a first launch plays the finale: the hotfix, the ticket, and SetForcedIntr
     await post(backend.port, "/admin/api/settings", undefined, { zeroCrisisIntro: "always" });
     await mcp("SetForcedIntroPlayed", "common_core", { forcedIntroName: "Yogurt" });
     assert.equal(await seen(), undefined);
-  } finally { await backend.close(); }
+
+    await post(backend.port, "/admin/api/settings", undefined, { zeroCrisisIntro: "off" });
+    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=false/);
+    await post(backend.port, "/admin/api/settings", undefined, { zeroCrisisIntro: "once" });
+    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=true/);
+    finale.close();
+    for (let i = 0; i < 40 && /bShouldAllowForcedIntro=true/.test(await runtimeOptions()); i++) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.match(await runtimeOptions(), /bShouldAllowForcedIntro=false/);
+  } finally {
+    for (const connection of connections) connection.close();
+    await backend.close();
+  }
 });
 
 const onSeason16 = (day, run) => {

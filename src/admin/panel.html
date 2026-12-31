@@ -13558,7 +13558,7 @@ Each starts active; quests the account already has are left as they are.`, {
       const panelZeroCrisis = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const modes = [["once", "Once per account"], ["always", "Every launch"], ["off", "Off"]];
-            const mode = settings.zeroCrisisIntro ?? "off";
+            const mode = settings.zeroCrisisIntro ?? "once";
             const labelOf = (wanted) => modes.find(([value]) => value === wanted)?.[1] ?? wanted;
             return el("div", { class: "panel-head", style: "margin-bottom:8px" },
               el("div", { class: "actions" },
@@ -13568,7 +13568,7 @@ Each starts active; quests the account already has are left as they are.`, {
                 onchange: (e) => save({ zeroCrisisIntro: e.target.value }, `Zero Crisis Finale: ${labelOf(e.target.value)}`) },
                 modes.map(([value, label]) => el("option", { value, text: label, selected: value === mode }))));
           })(),
-          el("p", { class: "note", text: "On Fortnite 16.00 a player's first launch plays the Zero Crisis Finale, the story mission that opens Chapter 2 Season 6, as a match of its own before the lobby. Once per account is Epic's: the game marks it as seen, and Replay Zero Crisis Finale on an account plays it again. It needs a free game server, and players stay on its loading screen until one takes them." }));
+          el("p", { class: "note", text: "On Fortnite 16.00 a player's first launch plays the Zero Crisis Finale, the story mission that opens Chapter 2 Season 6, as a match of its own before the lobby. Once per account is Epic's: the game marks it as seen, and Replay Zero Crisis Finale on an account plays it again. It needs a game server of its own, started on the Finale's map: a normal Battle Royale server never takes it. In the launcher that is the Zero Crisis Finale server on the Servers page. While no such server is running, players skip the Finale and go straight to the lobby, and get it at a later launch. If the server goes away while a player is already waiting, they stay on Matchmaking... until one is back: switch this off and have them restart the game." }));
       const panelSuperchargedXp = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const own = settings.superchargedXp ?? {};

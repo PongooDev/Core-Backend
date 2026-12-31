@@ -1259,7 +1259,8 @@ export function createSettingsStore(dataDir) {
       settings.battlePassRewards = battlePassRewardsValue(loaded.battlePassRewards);
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
-      settings.zeroCrisisIntro = zeroCrisisModeValue(loaded.zeroCrisisIntro) ?? defaultZeroCrisisIntro;
+      // "off" was the default at first and was saved with everything else, so it only counts as the host's own choice with the mark update() sets.
+      settings.zeroCrisisIntro = (loaded.zeroCrisisIntro === "off" && loaded.zeroCrisisIntroChosen !== true ? null : zeroCrisisModeValue(loaded.zeroCrisisIntro)) ?? defaultZeroCrisisIntro;
       settings.superchargedXp = superchargedXpValue(loaded.superchargedXp);
       settings.creativeEarlyAccess = loaded.creativeEarlyAccess !== false;
       settings.radioOlderStreams = loaded.radioOlderStreams !== false;
@@ -1497,6 +1498,7 @@ export function createSettingsStore(dataDir) {
       if (partial.battlePassRewards !== undefined) settings.battlePassRewards = battlePassRewardsValue(partial.battlePassRewards, settings.battlePassRewards);
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;
+      if (zeroCrisisModeValue(partial.zeroCrisisIntro)) settings.zeroCrisisIntroChosen = true;
       settings.zeroCrisisIntro = zeroCrisisModeValue(partial.zeroCrisisIntro) ?? settings.zeroCrisisIntro ?? defaultZeroCrisisIntro;
       if (partial.superchargedXp !== undefined) settings.superchargedXp = superchargedXpValue(partial.superchargedXp, settings.superchargedXp);
       if (typeof partial.creativeEarlyAccess === "boolean") settings.creativeEarlyAccess = partial.creativeEarlyAccess;
