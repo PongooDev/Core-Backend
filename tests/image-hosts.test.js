@@ -540,8 +540,11 @@ test("15.00's request to the Quicksilver CDN, which reaches the backend's own ho
     assert.equal(answer.status, 200);
     assert.equal(JSON.parse(zlib.inflateSync(answer.body.subarray(8))).playlists[0].url, `http://fortnite-vod.akamaized.net/${vuid}/master_en.m3u8`);
     assert.deepEqual(asked, [`fortnite-vod.akamaized.net/${vuid}/master.blurl`]);
+    // 16.00's Battle Pass trailer has an id of 18.
+    assert.equal((await fetchRaw("/Lt54JatLSVwSUDtwdT/master.blurl")).status, 200);
+    assert.equal(asked.pop(), "fortnite-vod.akamaized.net/Lt54JatLSVwSUDtwdT/master.blurl");
     // Nothing else is fetched for a caller: another file, a malformed id, another site, a query.
-    for (const path of [`/${vuid}/master.json`, "/x/master.blurl", `/${vuid}/../master.blurl`, `/a/${vuid}/master.blurl`, `/${vuid}/master.blurl?a=b`, `http://example.com/${vuid}/master.blurl`]) {
+    for (const path of [`/${vuid}/master.json`, "/x/master.blurl", `/${"a".repeat(65)}/master.blurl`, "/Lt54JatLSVw-UDtwdT/master.blurl", `/${vuid}/../master.blurl`, `/a/${vuid}/master.blurl`, `/${vuid}/master.blurl?a=b`, `http://example.com/${vuid}/master.blurl`]) {
       assert.equal((await fetchRaw(path)).body.toString(), "backend", path);
     }
     // Earlier builds, and a caller whose build isn't known.

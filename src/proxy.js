@@ -192,7 +192,9 @@ function sendLoop(file, loop, req, res) {
 }
 
 const firstQuicksilverBuild = 14835335;
-const quicksilverBlurl = /^\/[A-Za-z0-9]{16}\/master\.blurl$/;
+// A video's id has 16 letters and digits up to 15.50; 16.00's (CL-15685441) Battle Pass trailer has 18 (Lt54JatLSVwSUDtwdT), and its two 404s
+// kept the lobby white for three seconds. So any length an id may have, and nothing but letters and digits.
+const quicksilverBlurl = /^\/[A-Za-z0-9]{8,64}\/master\.blurl$/;
 
 // A GET or HEAD that reached the backend straight, with Host naming Epic's video CDN (services/content/imagehosts.js
 // epicVideoHosts, Core-Backend #494): a client whose CDN requests come to the backend without the -httpproxy's CONNECT
