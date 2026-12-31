@@ -10,6 +10,7 @@ import { legendaryQuestFlagsNow } from "../src/events/legendaryquests.js";
 import { livingWorldRows } from "../src/events/livingworld.js";
 import { hasLtm, ltmOn, ltms } from "../src/events/ltms.js";
 import { asyncInterpolationBuilds } from "../src/events/update1520.js";
+import { rapidFireSmgRows } from "../src/events/update1550.js";
 import { newBeginningsVentureQuests, valorQuests, venturesLookRows, venturesSeasonNow } from "../src/events/ventures.js";
 import { athenaChallengeBundles, athenaCosmetics, getAthenaQuest } from "../src/gamedata/athena.js";
 import { getItem } from "../src/gamedata/items.js";
@@ -44,6 +45,13 @@ test("15.50 is known, with its own game data and the season's cards", () => {
   for (const card of ["season15", "mandalorian", "season11Lobby", "partyRoyaleStage1250", "legendaryQuests1550", "hunterPortals1550", "venturesNewBeginnings", "valor"]) assert.equal(eventCard(card).ranges.at(-1)[1], Number(v1550), card);
   assert.ok(asyncInterpolationBuilds.includes(Number(v1550)));
   assert.equal(livingWorldRows(v1550).length, 1);
+});
+
+test("the Rapid Fire SMG is in floor loot and chests on 15.50 alone, in the default table and the default modes' own copy", () => {
+  for (const build of ["15014719", v1521, v1530]) assert.deepEqual(rapidFireSmgRows(build), [], build);
+  const rows = rapidFireSmgRows(v1550);
+  assert.equal(rows.length, 18);
+  assert.ok(rows.every(({ row, column, value }) => /^WorldList\.(AthenaLoot\.Weapon\.(High)?SMG|ApolloLoot\.Weapon\.SMG)\.\d\d$/.test(row) && column === "Weight" && value > 0));
 });
 
 test("the hunters' portals open on their days, those each build's island has", () => withEvents(season, () => {
@@ -141,5 +149,9 @@ test("a 15.50 client logs in on a fresh backend: every request of its start is a
     assert.equal(new Set(meadows.tiles.map(({ zoneTheme }) => zoneTheme).filter((theme) => /ZT_The/.test(theme))).size, 5);
     const game = String(await request("GET", "/fortnite/api/cloudstorage/system/DefaultGame.ini"));
     assert.match(game, /PhoenixSeasonDisplayInfoMap;RowUpdate;5;EventFlagName;EventFlag\.Phoenix\.NewBeginnings/);
+    const smg = game.split(/\r?\n/).filter((line) => /SMG/.test(line));
+    assert.equal(smg.length, 18);
+    assert.equal(smg[0], "+DataTable=/Game/Items/Datatables/AthenaLootPackages_Client;RowUpdate;WorldList.AthenaLoot.Weapon.SMG.28;Weight;1");
+    assert.equal(smg[9], "+DataTable=/Game/Athena/Playlists/AthenaCompositeLP;RowUpdate;WorldList.AthenaLoot.Weapon.SMG.28;Weight;1");
   } finally { await backend.close(); }
 });
