@@ -113,9 +113,12 @@ test("4.0's event flags: Blockbuster Part 1, active Mini-Bosses, passive storms 
   assert.ok(!activeEventFlags(v40).some((flag) => /Meteor|Comet|Crater/i.test(flag)), "no flag drives Season 4's map");
 });
 
-// Blockbuster's Event Store (#265): Raven, a legendary Survivor and the Military weapons. 4.0's data has three more heroes and the Quad
-// Launcher, released later (tests/heroreleases.test.js).
-const blockbusterStoreIds = ["Hero:hid_commando_myth02_sr_t01", "Worker:workerbasic_sr_t01"];
+// Blockbuster's Event Store as 4.0's to 4.2's recordings show it (store/eventstore.js): [item, price, limit]. 4.0's data has three more
+// heroes and the Quad Launcher, released later (tests/heroreleases.test.js).
+const blockbusterStore = [["Hero:hid_commando_myth02_sr_t01", 3200, 1], ["Token:accountinventorybonus", 25, 100],
+  ["Schematic:sid_edged_axe_medium_laser_sr_ore_t01", 1680, 2], ["Schematic:sid_pistol_handcannon_semi_sr_ore_t01", 1680, 2],
+  ["Hero:hid_commando_010_sr_t01", 2800, 1], ["Schematic:sid_floor_campfire_sr_t01", 1680, 1], ["Defender:did_defendershotgun_basic_f_sr_t01", 1680, 1],
+  ["Worker:workerbasic_sr_t01", 700, 1], ["CardPack:cardpack_schematic_r", 400, undefined]];
 test("4.0's Blockbuster: its quests, llama, Mini-Boss tickets, Event Store and book pages", () => {
   assert.deepEqual(inBuild(v40, blockbusterEventQuests), blockbusterQuests);
   assert.ok(inBuild(v40, eventQuests).includes("blockbusterquest_2018_reactive_cometshards"));
@@ -136,9 +139,8 @@ test("4.0's Blockbuster: its quests, llama, Mini-Boss tickets, Event Store and b
   assert.equal(inBuild(v40, hasEventStore), true);
   assert.equal(inBuild(v40, eventStoreInstanceNow), "Blockbuster2018.STWSpecialEventStoreFront");
   const store = inBuild(v40, () => eventStoreOffers(now)).STWSpecialEventStoreFront;
-  assert.deepEqual(store.map(({ templateId }) => templateId), blockbusterStoreIds);
-  assert.deepEqual(store.map(({ templateId, price }) => [templateId, price]).slice(0, 2), [["Hero:hid_commando_myth02_sr_t01", 2800], ["Worker:workerbasic_sr_t01", 700]]);
-  assert.ok(store.every(({ eventLimit, currencySubType }) => eventLimit === 1 && currencySubType === "AccountResource:eventcurrency_scaling"));
+  assert.deepEqual(store.map(({ templateId, price, eventLimit }) => [templateId, price, eventLimit]), blockbusterStore);
+  assert.ok(store.every(({ currencySubType }) => currencySubType === "AccountResource:eventcurrency_scaling"));
   assert.ok(!store.some(({ templateId }) => templateId === "Schematic:sid_assault_lmg_military_sr_ore_t01"), "the HackSAW is 4.1's");
   assert.ok(inBuild(v40, specialBookPages).includes("PageSpecial_Blockbuster2018_Heroes"));
 });

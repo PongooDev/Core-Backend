@@ -208,7 +208,7 @@ test("a 12.61 client's timeline, stats proxy route and DefaultGame.ini hotfix (t
   }
 });
 
-test("a ticket for The Device's playlist is taken while its show is on and refused after it; Start now puts the show 5 minutes ahead", async () => {
+test("a ticket for The Device's playlist is taken while its show is on and refused after it; Start now begins it at once, Start in 5 minutes after 5 minutes", async () => {
   const backend = await startBackend();
   try {
     const player = await userLogin(backend.port, "Device1261b");
@@ -216,12 +216,15 @@ test("a ticket for The Device's playlist is taken while its show is on and refus
     const ticket = (playlist) => send({ host: "127.0.0.1", port: backend.port, method: "GET", headers,
       path: `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}&bucketId=13498980:0:NAE:${playlist}&player.platform=Windows` });
     const disabled = "errors.com.epicgames.fortnite.matchmaking_disabled";
-    const before = Date.now();
-    assert.equal((await post(backend.port, "/admin/api/events/schedule", null, { event: "theDevice1261", mode: "now" })).status, 200);
-    const status = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/admin/api/events/overview" });
-    const show = status.body.datedFlags.events.find(({ id }) => id === "theDevice1261").schedule.find(({ step }) => step === "show");
-    const lead = Date.parse(show.startAt) - before;
-    assert.ok(lead >= 299000 && lead <= 310000, `the show ${lead} ms after Start now`);
+    let show;
+    for (const [mode, seconds] of [["now", 0], ["soon", 300]]) {
+      const before = Date.now();
+      assert.equal((await post(backend.port, "/admin/api/events/schedule", null, { event: "theDevice1261", mode })).status, 200);
+      const status = await send({ host: "127.0.0.1", port: backend.port, method: "GET", path: "/admin/api/events/overview" });
+      show = status.body.datedFlags.events.find(({ id }) => id === "theDevice1261").schedule.find(({ step }) => step === "show");
+      const lead = Date.parse(show.startAt) - before;
+      assert.ok(lead >= seconds * 1000 - 1000 && lead <= seconds * 1000 + 10000, `${mode}: the show after ${lead} ms`);
+    }
     assert.notEqual((await ticket("playlist_fritter_40")).body?.errorCode, disabled, "taken in the lock");
     // The lobby asks again for the timeline by the show's next boundary, so it hears of the show's end in time.
     const timeline = await send({ host: "127.0.0.1", port: backend.port, method: "GET", headers, path: "/fortnite/api/calendar/v1/timeline" });

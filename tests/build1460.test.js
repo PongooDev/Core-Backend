@@ -91,10 +91,15 @@ test("on Epic's dates: the countdown, the last 30 minutes with the event's playl
   assert.deepEqual(galactusEventStates(at("2020-12-01T21:05:00Z"), v1450), [], "14.60's alone");
 }));
 
-test("Start now puts the show 5 minutes ahead, with its countdown and lead-up on at once", () => {
+test("Start in 5 minutes has its countdown and lead-up on at once, Start now the show itself", () => {
   assert.deepEqual(eventCard("galactusEvent1460").ranges, [[14786821, 14786821]]);
   const now = at("2026-12-26T12:00:00Z");
-  const { patch } = scheduleEventPatch({ event: "galactusEvent1460", mode: "now" }, replay(), now);
+  const started = scheduleEventPatch({ event: "galactusEvent1460", mode: "now" }, replay(), now).patch;
+  withEvents({ ...replay(), datedFlags: sanitizeDatedFlags(started.datedFlags) }, () => {
+    assert.deepEqual(names(galactusEventStates(now, v1460)), ["JSE01CN"]);
+    assert.equal(eventPlaylistLock(v1460, {}, now)?.ltm, "galactusEvent");
+  });
+  const { patch } = scheduleEventPatch({ event: "galactusEvent1460", mode: "soon" }, replay(), now);
   withEvents({ ...replay(), datedFlags: sanitizeDatedFlags(patch.datedFlags) }, () => {
     assert.deepEqual(names(galactusEventStates(now, v1460)), ["CVD1", "FSE01", "JSE02"]);
     assert.equal(eventPlaylistLock(v1460, {}, now)?.ltm, "galactusEvent");
@@ -115,7 +120,7 @@ test("the screen after the show: its option from the countdown to an hour after 
     assert.deepEqual(galactusRuntimeOptions(v1450, at("2020-12-01T21:05:00Z")), [], "14.50 has the widget too, and doesn't get it");
   });
   withEvents({ ...replay({ galactusEvent1460: { mode: "dates" } }), mode: "off" }, () => assert.deepEqual(options("2020-12-01T21:05:00Z"), off, "all events off"));
-  const { patch } = scheduleEventPatch({ event: "galactusEvent1460", mode: "now" }, replay(), at("2026-12-26T12:00:00Z"));
+  const { patch } = scheduleEventPatch({ event: "galactusEvent1460", mode: "soon" }, replay(), at("2026-12-26T12:00:00Z"));
   withEvents({ ...replay(), datedFlags: sanitizeDatedFlags(patch.datedFlags) }, () => {
     for (const iso of ["2026-12-26T12:00:00Z", "2026-12-26T12:14:00Z", "2026-12-26T13:14:59Z"]) {
       assert.deepEqual(options(iso), ["bShouldAllowNightNightMode=true", "RockyRidgeStart=2026.12.26-20.05.00"], iso);

@@ -253,11 +253,28 @@ test("4.1's Event Store trackers are common_core's, where its \"N left\" counts 
     // A purchase (through common_core, as 3.5's store buys) counts in common_core's tracker.
     const raven = entriesOf(v41, eventStorefront).find((entry) => grantOf(entry).templateId === "Hero:hid_commando_myth02_sr_t01");
     const bought = await query("common_core", "PurchaseCatalogEntry", { offerId: raven.offerId, purchaseQuantity: 1, currency: "GameItem",
-      currencySubType: seasonalGold, expectedPrice: 2800 });
+      currencySubType: seasonalGold, expectedPrice: 3200 });
     assert.equal(bought.status, 200, JSON.stringify(bought.body));
     const counted = trackersOf(full(await query("common_core"), "common_core"))
       .find((item) => item.attributes.event_instance_id === "Blockbuster2018.STWSpecialEventStoreFront");
     assert.deepEqual(counted.attributes.event_purchases, { [raven.offerId]: 1 });
+    // The other kinds Season 4's store sells: a pack without a limit, which gives a schematic, Armory Slots and a defender.
+    const buy = async (templateId, purchaseQuantity) => {
+      const entry = [eventStorefront, weeklyStorefront].flatMap((name) => entriesOf(v41, name)).find((found) => grantOf(found).templateId === templateId);
+      const held = JSON.parse(fs.readFileSync(file, "utf8"));
+      held.items.core_test_gold = { templateId: seasonalGold, attributes: {}, quantity: 5000 };
+      fs.writeFileSync(file, JSON.stringify(held));
+      const answer = await query("common_core", "PurchaseCatalogEntry", { offerId: entry.offerId, purchaseQuantity, currency: "GameItem", currencySubType: seasonalGold,
+        expectedPrice: entry.prices[0].finalPrice * purchaseQuantity });
+      assert.equal(answer.status, 200, JSON.stringify(answer.body));
+      const { items } = answer.body.notifications.find(({ type }) => type === "CatalogPurchase").lootResult;
+      return { meta: meta(entry), items: items.map(({ itemType, quantity }) => [itemType.toLowerCase(), quantity]) };
+    };
+    const pack = await buy("CardPack:cardpack_schematic_r", 2);
+    assert.deepEqual(pack.meta, {}, "Unlimited");
+    assert.ok(pack.items.length > 0);
+    assert.deepEqual((await buy("Token:accountinventorybonus", 3)).items, [["token:accountinventorybonus", 3]]);
+    assert.deepEqual((await buy("Defender:did_defendershotgun_basic_f_sr_t01", 1)).items, [["defender:did_defendershotgun_basic_f_sr_t01", 1]]);
   } finally {
     backend.close();
   }

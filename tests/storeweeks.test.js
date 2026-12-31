@@ -85,12 +85,13 @@ test("Season 7's Mythic heroes come on their own days, for 3,200 Gold", () => {
   assert.deepEqual(sold("5046157", "2019-02-15"), ["Lynx Kassandra", "Subzero Zenith", "Wukong"]);
 });
 
-test("Flux: five Epic and ten Rare a week and no Legendary before 4.3's notes, ten, twenty and ten Legendary after", () => {
+test("Flux: five Epic and ten Rare a week before 4.3's notes, with five Legendary on Season 4's, ten, twenty and ten Legendary after", () => {
   const limits = (build) => inBuild(build, () => {
     const weekly = eventStoreOffers(new Date(start)).STWRotationalEventStorefront;
     return ["vr", "r", "sr"].map((rarity) => weekly.filter(({ templateId }) => templateId === `AccountResource:reagent_evolverarity_${rarity}`).map(({ eventLimit }) => eventLimit));
   });
-  for (const build of ["3807424", "4019403", "4053532", "4072250"]) assert.deepEqual(limits(build), [[5], [10], []], build);
+  for (const build of ["3807424", "4019403"]) assert.deepEqual(limits(build), [[5], [10], []], build);
+  for (const build of ["4039451", "4053532", "4072250"]) assert.deepEqual(limits(build), [[5], [10], [5]], build);
   for (const build of ["4117433", "4166199", "4214610", "5046157", "7609292"]) assert.deepEqual(limits(build), [[10], [20], [10]], build);
 });
 

@@ -69,14 +69,14 @@ test("5.0 ends Blockbuster: its tickets become Blockbuster Llamas, one a 500 and
 const weeklyIds = (build) => inBuild(build, () => eventStoreOffers(now)[weeklyStorefront].map(({ templateId }) => templateId));
 const perkUps = ["AccountResource:reagent_alteration_generic", "AccountResource:reagent_alteration_upgrade_uc", "AccountResource:reagent_alteration_upgrade_r"];
 
-test("5.0's persistent Weekly Store offers RE-PERK!, Uncommon and Rare PERK-UP!; 4.2 to 4.5 keep all five", () => {
+test("5.0's persistent Weekly Store offers RE-PERK!, Uncommon and Rare PERK-UP!; 4.2 to 4.5 have all five as Event Items", () => {
   for (const build of [v500, v50]) {
     const ids = weeklyIds(build);
     for (const templateId of perkUps) assert.ok(ids.includes(templateId), `${build} ${templateId}`);
     assert.ok(!ids.includes("AccountResource:reagent_alteration_upgrade_vr") && !ids.includes("AccountResource:reagent_alteration_upgrade_sr"), build);
   }
   for (const build of [v42, v45]) {
-    const ids = weeklyIds(build);
+    const ids = inBuild(build, () => eventStoreOffers(now))[eventStorefront].map(({ templateId }) => templateId);
     for (const templateId of [...perkUps, "AccountResource:reagent_alteration_upgrade_vr", "AccountResource:reagent_alteration_upgrade_sr"]) {
       assert.ok(ids.includes(templateId), `${build} ${templateId}`);
     }

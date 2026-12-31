@@ -108,7 +108,7 @@ test("4.2's event flags are 4.1's and the group missions': Blockbuster Part 1, a
   assert.equal(inBuild(v42, () => isEventActive(blockbuster2018)), true);
 });
 
-test("4.2's Event Store: the Quad Launcher in the Weekly Store, no Military weapon in the event items, perk resources weekly", () => {
+test("4.2's Event Store: the Quad Launcher in the Weekly Store, no Military weapon in the event items, perk resources in them", () => {
   const quad = "Schematic:sid_explosive_launcher_military_sr_ore_t01";
   const hackSaw = "Schematic:sid_assault_lmg_military_sr_ore_t01";
   assert.equal(inBuild(v42, hasEventStore), true);
@@ -121,13 +121,19 @@ test("4.2's Event Store: the Quad Launcher in the Weekly Store, no Military weap
   assert.deepEqual([weekly[0].price, weekly[0].eventLimit], [1680, 1]);
   assert.ok(!ids(o42.STWSpecialEventStoreFront).includes(quad));
   assert.ok(!ids(o42.STWSpecialEventStoreFront).includes(hackSaw));
-  assert.equal(o42.STWSpecialEventStoreFront.length, 3, "Raven, Archaeolo-Jess and a Survivor");
   const perks = ["AccountResource:reagent_alteration_generic", "AccountResource:reagent_alteration_upgrade_uc", "AccountResource:reagent_alteration_upgrade_r",
     "AccountResource:reagent_alteration_upgrade_vr", "AccountResource:reagent_alteration_upgrade_sr"];
-  for (const id of perks) assert.ok(ids(weekly).includes(id), id);
-  const weekly41 = ids(offers(v41).STWRotationalEventStorefront);
-  assert.ok(weekly41.includes(hackSaw) && !weekly41.includes(quad));
-  for (const id of perks) assert.ok(!weekly41.includes(id), `4.1 sells no ${id}`);
+  const events = o42.STWSpecialEventStoreFront;
+  assert.deepEqual(events.slice(0, 5).map(({ templateId, quantity, price, eventLimit }) => [templateId, quantity, price, eventLimit]),
+    [[perks[0], 200, 50, 25], [perks[1], 50, 50, 20], [perks[2], 50, 60, 25], [perks[3], 50, 75, 25], [perks[4], 50, 100, 35]]);
+  assert.deepEqual(ids(events).slice(5).filter((id) => id !== "Hero:hid_outlander_zoneharvest_blockbuster_sr_t01"), ids(offers(v41).STWSpecialEventStoreFront), "then 4.1's");
+  for (const id of perks) assert.ok(!ids(weekly).includes(id), id);
+  assert.deepEqual(ids(weekly).filter((id) => !/reagent|accountinventory|cardpack|workerbasic/.test(id)).slice(1), ["Schematic:sid_piercing_spear_vr_ore_t01",
+    "Defender:did_defenderassault_basic_m_vr_t01", "Hero:hid_constructor_hammertank_r_t01", "Hero:hid_outlander_zoneharvest_uc_t01",
+    "Schematic:sid_blunt_light_rocketbat_sr_ore_t01", "Schematic:sid_floor_freeze_sr_t01"]);
+  const all41 = Object.values(offers(v41)).flatMap(ids);
+  assert.ok(all41.includes(hackSaw) && !all41.includes(quad));
+  for (const id of perks) assert.ok(!all41.includes(id), `4.1 sells no ${id}`);
 });
 
 test("4.2's LTMs: 4.1's but Impact, and Solo Showdown, Close Encounters and Solid Gold v2 Duos; no new mode", () => {

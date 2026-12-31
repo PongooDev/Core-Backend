@@ -85,7 +85,8 @@ const weeklyStaples = [
 ];
 // Content Update v4.20 (22 May 2018): "Doubled the Weekly Limit for Flux in the Weekly Store"; Update v4.3 (30 May): "Added Legendary
 // Flux to the Event Store". 4.4 (CL-4117433) is Core's first build after both, so from it the Epic and Rare Flux are ten and twenty a week,
-// the Fortnite Wiki's stock, and Legendary Flux is there every week (5 for 75, ten a week by the wiki); before it no store sells it.
+// the Fortnite Wiki's stock, and Legendary Flux is there every week (5 for 75, ten a week by the wiki). Season 4's weeks had it from
+// the start, five a week (season4Weekly); no earlier recording shows it.
 const legendaryFluxBuild = 4117433;
 const weeklyStaplesNow = () => (Number(currentBuild()) >= legendaryFluxBuild
   ? [...weeklyStaples.map((item) => (item.templateId.includes("reagent_evolverarity") ? { ...item, limit: item.limit * 2 } : item)),
@@ -95,9 +96,9 @@ const weeklyStaplesNow = () => (Number(currentBuild()) >= legendaryFluxBuild
 // so from 4.2 every week also sells RE-PERK! (AccountResource:reagent_alteration_generic, which changes a perk and pays
 // part of every upgrade) and the four PERK-UP! (reagent_alteration_upgrade_uc to _sr, a perk's next rarity). The
 // elemental ones (FIRE-UP!, AMP-UP!, FROST-UP!) are the Elemental Storm alerts' rewards and the elemental husk quests'.
-// The amounts and prices are the Weekly Store's as players recorded them (200 RE-PERK! for 100 Gold, ten a week; 60 Uncommon for
+// On Season 4 they were Event Items (blockbusterPerks). From 5.0 the amounts and prices are the Weekly Store's as players recorded them (200 RE-PERK! for 100 Gold, ten a week; 60 Uncommon for
 // 125 and 90 Rare for 200, five a week; 150 Epic for 450, eight; 230 Legendary for 920, four: the Fortnite Wiki's Exchange). 🟡 Those
-// records have no date, so 4.2's own may have differed.
+// records have no date.
 // 4.1's paks have the same resources unnamed (PP.Generic, PP.Upgrade.*), so they are gated on 4.2's build, not the data.
 export const perkResourcesBuild = 4072250;
 const perkResources = [
@@ -117,13 +118,52 @@ const persistentPerks = ["AccountResource:reagent_alteration_generic", "AccountR
   "AccountResource:reagent_alteration_upgrade_r"];
 const perksNow = () => (Number(currentBuild()) >= persistentWeeklyBuild
   ? perkResources.filter(({ templateId }) => persistentPerks.includes(templateId))
-  : Number(currentBuild()) >= perkResourcesBuild ? perkResources : []);
+  : []);
 const weeklyResources = [
   { templateId: "AccountResource:reagent_c_t01", quantity: 10, price: 50, limit: 10 },
   { templateId: "AccountResource:reagent_c_t02", quantity: 10, price: 100, limit: 5 },
   { templateId: "AccountResource:reagent_c_t03", quantity: 10, price: 150, limit: 3 },
   { templateId: "AccountResource:reagent_c_t04", quantity: 10, price: 200, limit: 2 }
 ];
+// Season 4's week, from recordings of the store: 4.1's (youtu.be/i4fVm14c96g, 9 May 2018, "7 Days" left) and 4.2's
+// (youtu.be/8sTQnduP9Ck, 16 May). Both list, under the featured weapon: an Epic Schematic pack, Legendary Flux, Armory Slots, two
+// epics for 600 (three each), an epic Survivor, all four evolution materials, Epic and Rare Flux, a rare hero, an uncommon one, and a
+// legendary weapon and trap for Daily Coins. The Epic Schematic is "Unlimited": it has no limit. 4.0's (youtu.be/E1xd1k7l-ps, 1 May) has
+// the same first rows. Content Update v4.20 doubled Flux after these weeks, so from 4.4 it is twice as many.
+// 4.1 and 4.2 were each out for the one week recorded, so they always sell it; 4.0 and 4.4 to 4.5 pick theirs (🟡 only the kinds are known).
+const season4Weekly = (picks) => {
+  const flux = Number(currentBuild()) >= legendaryFluxBuild ? 2 : 1;
+  return [
+    { templateId: "CardPack:cardpack_schematic_vr", price: 1000 },
+    { templateId: "AccountResource:reagent_evolverarity_sr", quantity: 5, price: 75, limit: 5 * flux },
+    { templateId: "Token:accountinventorybonus", price: 25, limit: 10 },
+    ...picks.epics.map((templateId) => ({ templateId, price: 600, limit: 3 })),
+    { templateId: "Worker:workerbasic_vr_t01", price: 250, limit: 2 },
+    { templateId: "AccountResource:reagent_c_t04", quantity: 10, price: 200, limit: 1 },
+    { templateId: "AccountResource:reagent_c_t03", quantity: 10, price: 150, limit: 2 },
+    { templateId: "AccountResource:reagent_c_t02", quantity: 10, price: 100, limit: 3 },
+    { templateId: "AccountResource:reagent_evolverarity_vr", quantity: 10, price: 75, limit: 5 * flux },
+    { templateId: "AccountResource:reagent_c_t01", quantity: 10, price: 50, limit: 4 },
+    { templateId: picks.rareHero, price: 400, limit: 1 },
+    { templateId: "AccountResource:reagent_evolverarity_r", quantity: 10, price: 30, limit: 10 * flux },
+    { templateId: picks.uncommonHero, price: 160, limit: 1 },
+    ...picks.coins.map((templateId) => ({ templateId, price: 700, limit: 1, currency: dailyCoins }))
+  ];
+};
+const season4Recorded = {
+  4053532: {
+    epics: ["Schematic:sid_piercing_spear_military_vr_ore_t01", "Schematic:sid_assault_semiauto_vr_ore_t01"],
+    rareHero: "Hero:hid_outlander_zonepistol_r_t01",
+    uncommonHero: "Hero:hid_outlander_zoneharvest_uc_t01",
+    coins: ["Schematic:sid_shotgun_heavy_sr_ore_t01", "Schematic:sid_floor_flamegrill_sr_t01"]
+  },
+  4072250: {
+    epics: ["Schematic:sid_piercing_spear_vr_ore_t01", "Defender:did_defenderassault_basic_m_vr_t01"],
+    rareHero: "Hero:hid_constructor_hammertank_r_t01",
+    uncommonHero: "Hero:hid_outlander_zoneharvest_uc_t01",
+    coins: ["Schematic:sid_blunt_light_rocketbat_sr_ore_t01", "Schematic:sid_floor_freeze_sr_t01"]
+  }
+};
 // The core heroes and weapons: no founders', platform, Halloween, holiday, Scavenger or Vindertech ones.
 const coreHeroes = [
   "commando_007", "commando_008", "commando_009", "commando_010", "commando_gcgrenade", "commando_grenadegun",
@@ -704,7 +744,7 @@ const springItemsNow = () => [...springEventItems,
 // capped at 5,000 by its MaxStackSize), its trackers Blockbuster2018.*, and its one named item is the Mythic Soldier
 // Raven ("[New] Mythic Soldier "Raven" - Subclass: Nevermore"; the Fortnite Wiki's Blockbuster: "Raven ... was
 // introduced with Blockbuster in 2018 and was sold in the Event Store"), HID_Commando_Myth02_SR_T01, at a legendary
-// hero's 2,800, one (🟡: Epic's price and limit aren't recorded, as Wukong's). Spring It On!'s and Into the Storm's
+// hero's 3,200, one. Spring It On!'s and Into the Storm's
 // items leave with them. Its event items count down to the end of Season 4's replay (blockbuster2018End, 12 July 2018;
 // 🟡: Blockbuster ran on to Part 4, 27 June, and Core's countdown is the season's).
 // Raven was not alone (Core-Backend #265's screenshot showed the Event Items list with him only, sold out). The Fortnite Wiki's
@@ -712,9 +752,7 @@ const springItemsNow = () => [...springEventItems,
 // Diecast Jonesy, Old Glory A.C. and Patriot Penny too, which 4.0's and 4.1's data hasn't, so they stay out) and its Military
 // Weapons set, the Blockbuster Llama's: the Military Auto, Surgical and Silenced SMG assault weapons, the Military LMG
 // (the HackSAW), Pistol, Shotgun, Sniper, Crossbow, Spear and Launcher, which 4.0's data has as legendary schematics. So the
-// event items are the four heroes, a legendary Survivor and the weapons, at a legendary hero's 2,800, a legendary
-// Survivor's 700 and a legendary schematic's 1,680, one each (🟡: Epic's prices and limits aren't recorded, except Raven's
-// 2,800 Gold). 4.1 moves the HackSAW to the Weekly Store (weeklyFeaturedByBuild), so there it leaves the event items; 4.2
+// event items are the heroes and what the recordings below show. 4.1 moves the HackSAW to the Weekly Store (weeklyFeaturedByBuild), so there it leaves the event items; 4.2
 // moves the Quad Launcher there instead. 4.5 (v4.5's Content Update) has the two Stars and Stripes heroes, Penny and A.C. (later
 // renamed Patriot Penny and Old Glory A.C.), "available July 4 at 8pm ET": on Season 4's replay from 5 July 00:00 UTC, at "a
 // discounted price of 1,600" Gold (the Fortnite Wiki's Patriot Penny; 🟡 A.C.'s as hers, and the limits).
@@ -723,20 +761,39 @@ const springItemsNow = () => [...springEventItems,
 // 4.5's put the HackSAW, Quad Launcher, Tiger, Obliterator, Bobcat and Lynx in the Weekly Store, one week each (weeklyFeaturedByBuild).
 // Content Update v4.30's Diecast Jonesy and Chromium Ramirez were in the Event Store from 6 June 2018, 8 PM ET; the first data with
 // them is 4.4.2's (CL-4132537), so they are sold from there, 🟡 at a legendary hero's price, one each.
+// Recordings of the store show the whole list: 4.0's (youtu.be/E1xd1k7l-ps, 1 May 2018), 4.1's (youtu.be/i4fVm14c96g, 9 May, and
+// youtu.be/5cTDQuwiOSU, 10 May) and 4.2's (youtu.be/8sTQnduP9Ck, 16 May), the same items on each: Raven at 3,200, Armory Slots (25
+// Gold, a hundred), the Falcon and Armaggeddon (two each), Sergeant Jonesy, the Cozy Campfire, a legendary Shotgunner, a legendary
+// Survivor and a Rare Schematic pack for 400, "Unlimited". 4.2's has RE-PERK! and PERK-UP! before them. 🟡 They stay to Season 4's end:
+// no recording of a later week was read.
+const blockbusterPerks = [
+  { templateId: "AccountResource:reagent_alteration_generic", quantity: 200, price: 50, limit: 25 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_uc", quantity: 50, price: 50, limit: 20 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_r", quantity: 50, price: 60, limit: 25 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_vr", quantity: 50, price: 75, limit: 25 },
+  { templateId: "AccountResource:reagent_alteration_upgrade_sr", quantity: 50, price: 100, limit: 35 }
+];
 const blockbusterEventItems = [
-  { templateId: "Hero:hid_commando_myth02_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Hero:hid_commando_myth02_sr_t01", price: 3200, limit: 1 },
   { templateId: "Hero:hid_ninja_myth02_sr_t01", price: 2800, limit: 1 },
   // "8-Bit Demo can now be purchased from the Event Store for 3,200 Gold" in June 2018; 2,800 from November (the Fortnite Wiki's history).
   { templateId: "Hero:hid_constructor_016_m_v1_blockbuster_sr_t01", price: 3200, limit: 1 },
   { templateId: "Hero:hid_outlander_zoneharvest_blockbuster_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_commando_015_m_v1_blockbuster_sr_t01", price: 2800, limit: 1 },
   { templateId: "Hero:hid_commando_015_f_v1_blockbuster_sr_t01", price: 2800, limit: 1 },
-  { templateId: "Worker:workerbasic_sr_t01", price: 700, limit: 1 }
+  { templateId: "Token:accountinventorybonus", price: 25, limit: 100 },
+  { templateId: "Schematic:sid_edged_axe_medium_laser_sr_ore_t01", price: 1680, limit: 2 },
+  { templateId: "Schematic:sid_pistol_handcannon_semi_sr_ore_t01", price: 1680, limit: 2 },
+  { templateId: "Hero:hid_commando_010_sr_t01", price: 2800, limit: 1 },
+  { templateId: "Schematic:sid_floor_campfire_sr_t01", price: 1680, limit: 1 },
+  { templateId: "Defender:did_defendershotgun_basic_f_sr_t01", price: 1680, limit: 1 },
+  { templateId: "Worker:workerbasic_sr_t01", price: 700, limit: 1 },
+  { templateId: "CardPack:cardpack_schematic_r", price: 400 }
 ];
 const starsAndStripesHeroes = ["Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", "Hero:hid_outlander_010_m_4thjuly_sr_t01"]
   .map((templateId) => ({ templateId, price: 1600, limit: 1 }));
 const starsAndStripesFrom = Date.parse("2018-07-05T00:00:00.000Z");
-const blockbusterItems = (now) => [...blockbusterEventItems,
+const blockbusterItems = (now) => [...(Number(currentBuild()) >= perkResourcesBuild ? blockbusterPerks : []), ...blockbusterEventItems,
   ...(Number(currentBuild()) >= 4159770 && seasonMoment(now, null, 4).getTime() >= starsAndStripesFrom ? starsAndStripesHeroes : [])]
   .filter(({ templateId }) => isReleased(templateId)
     && !weeklyFeatured(now).some((item) => item.templateId === templateId));
@@ -1245,6 +1302,25 @@ function weekRandom(week, index) {
 // The event's own items aren't picked; they are worked out once (each event check reads the events settings).
 function weeklyItems(week, now = new Date()) {
   const eventItems = new Set(eventItemsNow(now).map(({ templateId }) => templateId));
+  if (blockbusterNow()) {
+    const featured = weeklyFeatured(now).filter(has);
+    const taken = new Set([...eventItems, ...featured.map(({ templateId }) => templateId)]);
+    let index = 0;
+    const pick = (names, id) => {
+      const offered = names.map(id).filter((templateId) => getItem(templateId) && !taken.has(templateId));
+      const chosen = offered[Math.floor(weekRandom(week, index++) * offered.length)];
+      taken.add(chosen);
+      return chosen;
+    };
+    const epic = (name) => `Schematic:sid_${name}_vr_ore_t01`;
+    const picks = season4Recorded[currentBuild()] ?? {
+      epics: [pick(coreWeapons, epic), pick(coreWeapons, epic)],
+      rareHero: pick(coreHeroes, (name) => `Hero:hid_${name}_r_t01`),
+      uncommonHero: pick(coreHeroes, (name) => `Hero:hid_${name}_uc_t01`),
+      coins: [pick(coreWeapons, (name) => `Schematic:sid_${name}_sr_ore_t01`), pick(coreTraps, (name) => `Schematic:sid_${name}_sr_t01`)]
+    };
+    return [...featured, ...season4Weekly(picks).filter(({ templateId }) => templateId && getItem(templateId))];
+  }
   const picks = weeklyPicks.map(({ pool, price, limit }, index) => {
     const offered = pool.filter((templateId) => getItem(templateId) && !eventItems.has(templateId));
     return offered.length ? { templateId: offered[Math.floor(weekRandom(week, index) * offered.length)], price, limit } : undefined;

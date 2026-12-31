@@ -86,7 +86,17 @@ test("4.1's Save the World: Blockbuster's quests, llama, Mini-Bosses, Event Stor
   assert.equal(inBuild(v41, eventStoreInstanceNow), "Blockbuster2018.STWSpecialEventStoreFront");
   const offers41 = inBuild(v41, () => eventStoreOffers(now));
   const events41 = offers41.STWSpecialEventStoreFront.map(({ templateId }) => templateId);
-  assert.deepEqual([...events41].sort(), ["Hero:hid_commando_myth02_sr_t01", "Worker:workerbasic_sr_t01"], "the Military weapons are Blockbuster Llamas' and the Weekly Store's");
+  assert.deepEqual(events41, inBuild(v40, () => eventStoreOffers(now)).STWSpecialEventStoreFront.map(({ templateId }) => templateId), "4.0's (build40.test.js)");
+  // The week of 9 May 2018 as it was recorded, whatever today's week is.
+  for (const day of [now, new Date("2027-02-03T12:00:00Z")]) {
+    assert.deepEqual(inBuild(v41, () => eventStoreOffers(day)).STWRotationalEventStorefront.map(({ templateId, quantity, price, eventLimit }) => [templateId.split(":")[1], quantity, price, eventLimit]), [
+      ["sid_assault_lmg_military_sr_ore_t01", 1, 1680, 1], ["cardpack_schematic_vr", 1, 1000, undefined], ["reagent_evolverarity_sr", 5, 75, 5],
+      ["accountinventorybonus", 1, 25, 10], ["sid_piercing_spear_military_vr_ore_t01", 1, 600, 3], ["sid_assault_semiauto_vr_ore_t01", 1, 600, 3],
+      ["workerbasic_vr_t01", 1, 250, 2], ["reagent_c_t04", 10, 200, 1], ["reagent_c_t03", 10, 150, 2], ["reagent_c_t02", 10, 100, 3],
+      ["reagent_evolverarity_vr", 10, 75, 5], ["reagent_c_t01", 10, 50, 4], ["hid_outlander_zonepistol_r_t01", 1, 400, 1],
+      ["reagent_evolverarity_r", 10, 30, 10], ["hid_outlander_zoneharvest_uc_t01", 1, 160, 1], ["sid_shotgun_heavy_sr_ore_t01", 1, 700, 1],
+      ["sid_floor_flamegrill_sr_t01", 1, 700, 1]]);
+  }
   assert.ok(!events41.includes(hackSaw));
   assert.equal(new Set(events41).size, events41.length);
   const saw = offers41.STWRotationalEventStorefront.find(({ templateId }) => templateId === hackSaw);
