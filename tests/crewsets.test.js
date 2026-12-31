@@ -263,6 +263,25 @@ test("on 16.00 March's set gives Season 6's Battle Pass, and April's its price t
   assert.deepEqual(await held(april), { season: 16, owns: true, vbucks: 2950, all: true });
 }));
 
+test("a member whose set came in Season 5 gets Season 6's Battle Pass at the first login on 16.00, once", () => withMember(async ({ command, login, setting }) => {
+  const [on1550, on1600] = [agentOf("15.50", "15526472"), agentOf("16.00", "15685441")];
+  const held = async (headers) => {
+    const [athena, core] = [await command("QueryProfile", "athena", {}, headers), await command("QueryProfile", "common_core", {}, headers)].map(({ profileChanges }) => profileChanges[0].profile);
+    const { season_num: season, book_purchased: owns } = athena.stats.attributes;
+    return { season, owns, vbucks: Object.values(core.items).filter(({ templateId }) => /^currency:mtx/i.test(templateId)).reduce((sum, { quantity }) => sum + quantity, 0) };
+  };
+  await setting({ crewMonth: "2021-03" });
+  await login(on1600);
+  assert.equal((await held(on1600)).owns, false, "no membership, no pass");
+  await login(on1550);
+  await command("PurchaseCatalogEntry", "common_core", { offerId: crewOfferId, purchaseQuantity: 1, currency: "RealMoney", currencySubType: "", expectedTotalPrice: 0, gameContext: "" }, on1550);
+  assert.deepEqual(await held(on1550), { season: 15, owns: true, vbucks: 1000 });
+  for (let i = 0; i < 2; i++) {
+    await login(on1600);
+    assert.deepEqual(await held(on1600), { season: 16, owns: true, vbucks: 1000 });
+  }
+}));
+
 test("no set without a membership or after it ended, while the host's packs are off, or on a build without its cosmetics (#609)", () => withMember(async ({ command, login, setting, buy, has, core }) => {
   await setting({ crewMonth: "2020-12" });
   await login();

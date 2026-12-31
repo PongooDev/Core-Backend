@@ -1229,10 +1229,13 @@ const soldInSeason = (offer, season) => offer.sold.some((window) => window.seaso
 function giveSubscriptionPass(session, offer) {
   const { season_num: season, book_purchased: owns } = session.profile("athena").profile.stats.attributes;
   if (owns || !soldInSeason(offer, season)) return grantItem(session, "Currency:MtxGiveaway", offer.subscription.battlePassRefund);
-  inBuild(buildOfSeason(season), () => giveGiftBox(session, battlePassPurchaseGiftBox(), buyBattlePass(session, seasonRewardFunctions())));
+  giveCrewSeasonPass(session, season);
   // Not in the Crew box's loot: its own box has them. 🟡 Whether Epic's Crew gave the pass in one isn't known from the client.
   return [];
 }
+
+const giveCrewSeasonPass = (session, season) => inBuild(buildOfSeason(season),
+  () => giveGiftBox(session, battlePassPurchaseGiftBox(), buyBattlePass(session, seasonRewardFunctions())));
 
 // A member who bought Crew before Core kept the membership: its month counts from now, as the purchase's day wasn't kept.
 export function settleCrewMembership(session) {
@@ -1249,12 +1252,24 @@ export function settleCrewMembership(session) {
 // purchase's own, with its count, so each set comes once however it was got, an earlier month's too when the host goes back to it. None while the
 // host's packs are off, or before the account's Battle Royale profile is in the build's season (ClientQuestLogin brings it there).
 // 🟡 15.00 to 16.00 have one gift box for Crew, the purchase's.
+// A member has the running season's Battle Pass too, also when the month's set came in the season before (March 2021's, sold in both): the client claims
+// again while it isn't owned (ClaimSubscriptionRewards), and offers a member no purchase of it.
 export function giveCrewPack(session, settings, now = new Date()) {
   if (!hasCrew() || settings?.vbuckPacks === false) return;
   const { profile } = session.profile("profile0");
   if (!isCrewMember(profile, now)) return;
+  const { attributes } = session.profile("athena").profile.stats;
+  if (attributes.season_num !== seasonNumber()) return;
   const offer = crewPacks.find((crewPack) => isOffered(crewPack, profile, now));
-  if (!offer || !soldInSeason(offer, session.profile("athena").profile.stats.attributes.season_num)) return;
+  if (offer && soldInSeason(offer, attributes.season_num)) giveCrewSet(session, offer);
+  if (!session.profile("athena").profile.stats.attributes.book_purchased) {
+    giveCrewSeasonPass(session, attributes.season_num);
+    settleStyleSchedules(session, seasonRewardFunctions());
+    log("Store", `${session.accountId} got Season ${attributes.season_num}'s Battle Pass as a Fortnite Crew member`);
+  }
+}
+
+function giveCrewSet(session, offer) {
   const granted = grantRealMoneyOffer(session, offer);
   giveGiftBox(session, crewGiftBox, granted.filter(({ itemId, profileId }) => itemId && profileId));
   settleStyleSchedules(session, seasonRewardFunctions());
