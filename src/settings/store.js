@@ -452,6 +452,8 @@ const defaults = {
   exclusiveItems: false,
   // The Creative islands a build has but doesn't list (#586, gamedata/creativeplots.js). Off by default.
   unreleasedIslands: false,
+  // The items and island settings Creative hides or doesn't list (#610, events/creativeinventory.js). Off by default.
+  hiddenCreativeItems: false,
   // The host's own Battle Pass rewards by season (Core-Backend #586, battlepass/rewards.js). None by default.
   battlePassRewards: {},
   // Extra packs (Core-Backend #563, store/currency.js): a season's packs and bundles offered on later builds, { offerId: true }
@@ -1240,6 +1242,7 @@ export function createSettingsStore(dataDir) {
       settings.builtInEmotes = loaded.builtInEmotes === true;
       settings.exclusiveItems = loaded.exclusiveItems === true;
       settings.unreleasedIslands = loaded.unreleasedIslands === true;
+      settings.hiddenCreativeItems = loaded.hiddenCreativeItems === true;
       settings.battlePassRewards = battlePassRewardsValue(loaded.battlePassRewards);
       settings.extraPacks = extraPacksValue(loaded.extraPacks, {});
       settings.chapterTwoIntro = apolloIntroModeValue(loaded.chapterTwoIntro) ?? defaultApolloIntro;
@@ -1474,6 +1477,7 @@ export function createSettingsStore(dataDir) {
       if (typeof partial.builtInEmotes === "boolean") settings.builtInEmotes = partial.builtInEmotes;
       if (typeof partial.exclusiveItems === "boolean") settings.exclusiveItems = partial.exclusiveItems;
       if (typeof partial.unreleasedIslands === "boolean") settings.unreleasedIslands = partial.unreleasedIslands;
+      if (typeof partial.hiddenCreativeItems === "boolean") settings.hiddenCreativeItems = partial.hiddenCreativeItems;
       if (partial.battlePassRewards !== undefined) settings.battlePassRewards = battlePassRewardsValue(partial.battlePassRewards, settings.battlePassRewards);
       if (partial.extraPacks !== undefined) settings.extraPacks = extraPacksValue(partial.extraPacks, settings.extraPacks ?? {});
       settings.chapterTwoIntro = apolloIntroModeValue(partial.chapterTwoIntro) ?? settings.chapterTwoIntro ?? defaultApolloIntro;

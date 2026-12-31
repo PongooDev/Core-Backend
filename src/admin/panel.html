@@ -13468,6 +13468,14 @@ Each starts active; quests the account already has are left as they are.`, {
             toggleSwitch(settings.unreleasedIslands === true, (checked) =>
               save({ unreleasedIslands: checked }, checked ? "Players get the unreleased Creative islands" : "The unreleased Creative islands are hidden"))),
           el("p", { class: "note", text: "When enabled, each player's Creative islands also have the ones that are in the game but were never offered. One of them is the Battle Royale map. It only loads on a game server you start with the option -CoreCreativeBattleRoyaleIsland; that server runs nothing else, and one player's island at a time. Only what players place is saved, not changes to the map's own buildings. Turning this off hides the islands and keeps what was built on them." }));
+      const panelHiddenCreativeItems = el("section", { class: "panel", style: "margin-top:16px" },
+          el("div", { class: "panel-head", style: "margin-bottom:8px" },
+            el("div", { class: "actions" },
+              el("h2", { text: "Hidden Creative Items (11.11+)" }),
+              settings.hiddenCreativeItems ? chip("On", "good") : chip("Off")),
+            toggleSwitch(settings.hiddenCreativeItems === true, (checked) =>
+              save({ hiddenCreativeItems: checked }, checked ? "Creative shows its hidden items" : "Creative's hidden items stay hidden"))),
+          el("p", { class: "note", text: "When enabled, the Creative inventory also has the prefabs, galleries, devices and items that are in the game but were hidden, and a few island settings the menus leave out. Some are unfinished: a name, a picture or a setting can be missing. Restart your game servers after a change; players see it the next time they start the game. After you turn this off, what was already placed on an island stays there." }));
       const panelChapterTwoIntro = el("section", { class: "panel", style: "margin-top:16px" },
           (() => {
             const modes = [["once", "Once per account"], ["always", "Every launch"], ["off", "Off"]];
@@ -13821,7 +13829,7 @@ Each starts active; quests the account already has are left as they are.`, {
         ? [panelAdmin, panelHosting, panelBuilds, panelCheats]
         : key === "auth"
           ? [panelPassword, panelHardwareId, panelNewLauncher, panelPortalReg, panelPortal]
-          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInEmotes, panelExclusiveItems, panelUnreleasedIslands, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
+          : [panelFounder, panelStormShield, panelTimeline, panelItemImages, panelTwitch, panelBuiltInEmotes, panelExclusiveItems, panelUnreleasedIslands, panelHiddenCreativeItems, panelChapterTwoIntro, panelSuperchargedXp, panelRadio,
             // The videos folder and the voice server are the hosting PC's.
             ...(adminRole ? [] : [panelPartyRoyale, panelCreativeVideos, panelVoice])], (key) => { state.settingsSub = key; });
 

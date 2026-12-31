@@ -18,6 +18,7 @@ import { configureGifting } from "./store/gifting.js";
 import { configureApolloIntro } from "./events/apollointro.js";
 import { configureCreativeEarlyAccess } from "./profiles/creative.js";
 import { configureUnreleasedIslands } from "./gamedata/creativeplots.js";
+import { configureHiddenCreativeItems } from "./events/creativeinventory.js";
 import { configureSuperchargedXp } from "./profiles/athena.js";
 import { configureCrewMonth } from "./store/crewsets.js";
 import { configureExtraPacks } from "./store/currency.js";
@@ -146,6 +147,7 @@ export function createContext(config) {
   configureApolloIntro(() => settings.get());
   configureCreativeEarlyAccess(() => settings.get().creativeEarlyAccess !== false);
   configureUnreleasedIslands(() => settings.get().unreleasedIslands === true);
+  configureHiddenCreativeItems(() => settings.get().hiddenCreativeItems === true);
   configureSuperchargedXp(() => settings.get().superchargedXp);
   configureExtraPacks(() => settings.get().extraPacks);
   configureCrewMonth(() => settings.get().crewMonth);
@@ -162,7 +164,7 @@ export function createContext(config) {
   if (config.allowAutoRegistration !== undefined) settings.update({ allowAutoRegistration: config.allowAutoRegistration });
   if (config.seasonalEvents !== undefined) settings.update({ seasonalEvents: config.seasonalEvents });
   for (const key of ["battleRoyaleVbucks", "battleRoyaleRewards", "vbucksPerKill", "vbucksPerWin", "structureLimit", "structureLimits", "cheats", "cheatAccounts", "creatorNames", "creators", "creatorPayoutPercent", "creatorTwitchPrimePacks", "creativePublishAccounts", "hideEmptyEventsTab",
-    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "builtInEmotes", "exclusiveItems", "unreleasedIslands", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "radioMusic", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
+    "vivoxVoice", "matchmakingGatherSeconds", "warmupSeconds", "lateJoin", "bots", "regionFallback", "vbuckPacks", "crewMonth", "purchaseMode", "communityVote", "twitchPrimePack", "builtInEmotes", "exclusiveItems", "unreleasedIslands", "hiddenCreativeItems", "extraPacks", "superchargedXp", "creativeEarlyAccess", "radioOlderStreams", "radioMusic", "partyRoyaleShows", "matchStartCountdown", "matchStartBufferSeconds", "serverRegions", "allowedBuilds", "defaultFoundersAccess", "remoteAdmin", "events", "battlepass", "matchmakingModes", "ltmOriginalDates", "allGameModes", "ltmCloseEncounters", "fortnitemaresReplacesDefaults", "fortnitemaresOutage", "lockEventPlaylists", "serverLimits", "regionHostingIps", "regionPingServers", "customMatchServers", "customMatchFallback", "customMatchNoRewards", "serverGameModes", "gifting", "giftingFriendDays", "giftingDailyLimit", "giftingBattlePass", "giftingYourself", "giftingOriginalDates"]) {
     if (config[key] !== undefined) settings.update({ [key]: config[key] });
   }
   const friends = createFriendStore(config.dataDir);

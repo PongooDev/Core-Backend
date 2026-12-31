@@ -1403,8 +1403,55 @@ if (provider.TryLoadPackage("FortniteGame/Content/Playgrounds/Items/Portals/UI/C
     }
 }
 
+// What the Creative inventory has no row for (src/events/creativeinventory.js), {} on a build without CreativeItemDefList:
+// - playset items whose playset places actors, every one of whose classes is in the paks;
+// - device traps with a name, an icon and a class in the paks, that aren't one side of a context trap or placed by a listed
+//   playset. Left out by name: the first Prop-O-Matic Manager and spikes, which listed items replaced, and the dots and rings the
+//   Waypoint Dispenser drops.
+var creativeItems = new SortedDictionary<string, object>(StringComparer.Ordinal);
+if (provider.Files.ContainsKey("FortniteGame/Content/Playgrounds/VendingMachineData/CreativeItemDefList.uasset"))
+{
+    var itemList = new JsonObject { ["AssetPathName"] = "/Game/Playgrounds/VendingMachineData/CreativeItemDefList.CreativeItemDefList" };
+    var listedItems = LoadRows(provider, itemList).Select(row => row.Value?["ItemPrimaryAssetId"]?["PrimaryAssetName"]?.ToString() ?? "")
+        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+    // The first export of these types' properties, or null for a package that can't be read.
+    JsonNode? Definition(string path, Func<string, bool> type) => provider.TryLoadPackage(path, out var package)
+        ? package.GetExports().Where(e => type(e.ExportType)).Select(e => JsonNode.Parse(JsonConvert.SerializeObject(e))!["Properties"]).FirstOrDefault() : null;
+    static string? ClassPath(JsonNode? node) => (node is JsonObject ? node["AssetPathName"] : node)?.ToString() is { Length: > 0 } path && path[0] == '/' ? path.Split('.')[0] : null;
+    bool InPaks(string path) => path.StartsWith("/Script/", StringComparison.Ordinal) || provider.Files.ContainsKey(ContentPaths.ToFile(path) + ".uasset");
+    var definitions = provider.Files.Values.Where(f => f.Extension == "uasset").ToList();
+    var consumables = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);
+    var placedClasses = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    foreach (var file in definitions.Where(f => f.NameWithoutExtension.Contains("_PlaysetGrenade_Instance_", StringComparison.OrdinalIgnoreCase)))
+    {
+        if (Definition(file.Path, type => type == "FortPlaysetGrenadeItemDefinition") is not { } item) continue;
+        var playsetPath = System.Text.RegularExpressions.Regex.Match(item.ToJsonString(), "\"(/[^\"]*/PID_[^\".]*)").Groups[1].Value;
+        if (playsetPath.Length == 0 || Definition(ContentPaths.ToFile(playsetPath) + ".uasset", type => type == "FortPlaysetItemDefinition")?["ActorClassCount"] is not JsonArray { Count: > 0 } counts) continue;
+        var classes = counts.Select(count => ClassPath(count?["Key"])).OfType<string>().ToList();
+        var name = file.NameWithoutExtension;
+        if (listedItems.Contains(name)) { placedClasses.UnionWith(classes); continue; }
+        if (!classes.All(InPaks)) continue;
+        var category = name.Contains("_Devices_", StringComparison.OrdinalIgnoreCase) ? "Devices"
+            : new[] { "Gallery", "_Props_", "ShootingTargets" }.Any(part => name.Contains(part, StringComparison.OrdinalIgnoreCase)) || name.EndsWith("_G", StringComparison.OrdinalIgnoreCase) ? "Gallery" : "Prefabs";
+        if (!consumables.TryGetValue(category, out var names)) consumables[category] = names = [];
+        names.Add(name);
+    }
+    if (consumables.Count > 0) creativeItems["Consumable"] = consumables;
+    var replacedTraps = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "TID_Creative_PropPossessorConfig", "TID_Floor_Spikes_Athena_R_T03", "TID_Floor_WaypointDot", "TID_Floor_WaypointRing" };
+    var traps = definitions.Where(f => f.NameWithoutExtension.StartsWith("TID_", StringComparison.OrdinalIgnoreCase)
+            && (f.Path.StartsWith("FortniteGame/Content/Athena/Items/Traps/", StringComparison.OrdinalIgnoreCase) || f.Path.StartsWith("FortniteGame/Content/Creative/Devices/", StringComparison.OrdinalIgnoreCase)))
+        .Select(f => (Name: f.NameWithoutExtension, Item: Definition(f.Path, type => type.EndsWith("TrapItemDefinition", StringComparison.Ordinal)))).Where(trap => trap.Item is not null).ToList();
+    var sides = string.Join(' ', traps.SelectMany(trap => new[] { "FloorTrap", "WallTrap", "CeilingTrap" }.Select(side => trap.Item![side]?["ObjectName"]?.ToString() ?? "")));
+    var devices = traps.Where(trap => !listedItems.Contains(trap.Name) && !replacedTraps.Contains(trap.Name) && !sides.Contains($"'{trap.Name}'", StringComparison.OrdinalIgnoreCase)
+            && trap.Item!["DisplayName"]?["SourceString"] is not null && ClassPath(trap.Item["SmallPreviewImage"]) is not null
+            && ClassPath(trap.Item["BlueprintClass"]) is { } blueprint && InPaks(blueprint) && !placedClasses.Contains(blueprint))
+        .Select(trap => trap.Name).Order(StringComparer.Ordinal).ToList();
+    if (devices.Count > 0) creativeItems["Trap"] = new SortedDictionary<string, List<string>>(StringComparer.Ordinal) { ["Devices"] = devices };
+}
+
 Directory.CreateDirectory(output);
 var options = new JsonSerializerOptions { WriteIndented = true };
+File.WriteAllText(Path.Combine(output, "creativeitems.json"), JsonSerializer.Serialize(creativeItems, options) + "\n");
 File.WriteAllText(Path.Combine(output, "creativeplots.json"), JsonSerializer.Serialize(creativePlots, options) + "\n");
 File.WriteAllText(Path.Combine(output, "alterations.json"), JsonSerializer.Serialize(alterationTables, options) + "\n");
 File.WriteAllText(Path.Combine(output, "accountlevels.json"), JsonSerializer.Serialize(accountLevels, options) + "\n");

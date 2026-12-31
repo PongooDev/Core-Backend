@@ -20,7 +20,7 @@ import { arrangedDefaults, playlistRowsBuild } from "../../events/playlistorder.
 import { arena1521Rows } from "../../events/arena1521.js";
 import { finalFightRows } from "../../events/finalfight.js";
 import { textHotfixSection } from "./texthotfix.js";
-import { creativeInventoryTables } from "../../events/creativeinventory.js";
+import { creativeInventoryTables, hiddenCreativeSettingsOptions } from "../../events/creativeinventory.js";
 import { fortnitemares2019Rows } from "../../events/fortnitemares2019.js";
 import { galileoLootRows, starWarsDayLootWeights } from "../../events/galileo2019.js";
 import { blackMondayLootWeights } from "../../events/seasonx.js";
@@ -320,7 +320,7 @@ const runtimeOptionsFiles = (changelist, settingsValue, url = null, islandLinks 
     ...standaloneRuntimeOptions(changelist), ...itemShopRuntimeOptions(changelist), ...communityVoteRuntimeOptions(),
     ...theEndRuntimeOptions(changelist), ...galactusRuntimeOptions(changelist), ...apolloIntroRuntimeOptions(changelist, settingsValue), ...featRuntimeOptions(changelist), ...dailyRuntimeOptions(changelist),
     ...tutorialRuntimeOptions(changelist, settingsValue), ...itemShopButtonRuntimeOptions(changelist),
-    ...campaignJackalRuntimeOptions(changelist), ...collectionRuntimeOptions(changelist, hasFriends), ""].join("\r\n"), "utf8")
+    ...campaignJackalRuntimeOptions(changelist), ...collectionRuntimeOptions(changelist, hasFriends), ...hiddenCreativeSettingsOptions(changelist), ""].join("\r\n"), "utf8")
 } : {});
 // 7.00's (CL-4629139) and later Creative servers keep their islands in the DSS through the sidecar service
 // (services/dss/dss.js, PongooDev/CoreV2#471): USidecarSys's base URL is the "MCP" online subsystem's

@@ -61,6 +61,9 @@ Item template ids are resolved with the build's own asset manager rules (`Primar
   when a row has them).
 - `creativeplots.json`: the Creative islands that are in the build but not in its Island Select (Creative_CreateIsland_UI),
   whose playset has a level in the paks or actors of its own.
+- `creativeitems.json`: what the Creative inventory (CreativeItemDefList) has no row for, by primary asset type and
+  category: playset items whose playset places actors that are all in the paks, and device traps with a name and an icon
+  that no listed item places.
 - `xprates.json`: what a match's score is worth in Commander XP, DefaultGameData's ScoreToXPLinearRate and LinearEnd
   (Cert 0.612901, 1.7.2 0.410644, 2.2 on 4.106437; from 10.10 in DefaultGameDataSTW).
 - `xpconning.json`: XP conning, DefaultGameData's XPConningTable rows (1.7.2 ConningTables by total skill points, 11.40

@@ -1807,6 +1807,7 @@ export function adminRoutes(context) {
       builtInEmotes: req.body?.builtInEmotes,
       exclusiveItems: req.body?.exclusiveItems,
       unreleasedIslands: req.body?.unreleasedIslands,
+      hiddenCreativeItems: req.body?.hiddenCreativeItems,
       extraPacks: req.body?.extraPacks,
       chapterTwoIntro: req.body?.chapterTwoIntro,
       superchargedXp: req.body?.superchargedXp,

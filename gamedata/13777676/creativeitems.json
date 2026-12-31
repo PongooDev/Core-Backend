@@ -1,0 +1,67 @@
+{
+  "Consumable": {
+    "Gallery": [
+      "Athena_PlaysetGrenade_Instance_Obstacle_Gallery",
+      "Athena_PlaysetGrenade_Instance_PG_IceCastle_S_Ice_Gallery",
+      "Athena_PlaysetGrenade_Instance_PG_S_ShootingTargets",
+      "Athena_PlaysetGrenade_Instance_Props_S_Disco_a",
+      "Athena_PlaysetGrenade_Instance_Tilted_M_Apartment_k_G",
+      "Athena_PlaysetGrenade_Instance_Tilted_S_Commercial_a_G",
+      "Athena_PlaysetGrenade_Instance_WVillage_L_Church_A_G",
+      "CP_PlaysetGrenade_Instance_Props_S_Troy_a"
+    ],
+    "Prefabs": [
+      "Athena_PlaysetGrenade_Instance_Tilted_M_Apartment_k",
+      "Athena_PlaysetGrenade_Instance_Tilted_S_Commercial_a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_1a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_1b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_1c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_2a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_2b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_2c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_3a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_3b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_3c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_4a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_4b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_4c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_5a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_5b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_5c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_6a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_6b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_6c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_7a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_7b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_7c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_8a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_9a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_10a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_10b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_10c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_11a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_11b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_11c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_12a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_12b",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_Build_12c",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_L_Ramp_a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_M_Straight_a",
+      "CP_PlaysetGrenade_Instance_CP_Nuke_M_Turn_a"
+    ],
+    "Devices": [
+      "Creative_PlaysetGrenade_Instance_CP_Devices_ScreenshotCam"
+    ]
+  },
+  "Trap": {
+    "Devices": [
+      "TID_Floor_Minigame_Start_Plate",
+      "TID_Floor_Minigame_Trigger_Plate",
+      "TID_Floor_Player_Jump_Pad_Athena",
+      "TID_Floor_Player_Jump_Pad_Free_Direction_Athena",
+      "TID_Floor_VehicleSpawner",
+      "TID_Floor_WaypointDispenser",
+      "TID_ZippyTroutTrap_Context"
+    ]
+  }
+}
