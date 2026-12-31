@@ -353,8 +353,8 @@ export const spring2018End = "2018-02-22T00:00:00.000Z";
 // "Ralphie's Revenge" in its weapons' names) and Content Update v7.10 #1's "The Cocoa .45 Pistol will be available on the
 // Weekly Store ... from December 26 at 7 PM ET until January 2 at 7 PM ET" (SID_Pistol_Silenced_Christmas_SR_Ore_T01, new in
 // 7.10's data, "Cocoa .45"): from 13 and 27 December 00:00 UTC on Season 7's replay, 7.00's Frostbite before them, at a
-// legendary schematic's 1,680 Gold, one each (🟡 Epic's prices and limits aren't recorded; Core keeps the Cocoa .45 after 2
-// January). Update v7.10's own Weekly Store names nothing (its Cloaked Shadow is the Event Store's, its Winter Llama the
+// legendary schematic's 1,680 Gold, one each (🟡 Epic's prices and limits aren't recorded; the weeks after it are
+// weeks710's). Update v7.10's own Weekly Store names nothing (its Cloaked Shadow is the Event Store's, its Winter Llama the
 // llamas', neither offered yet).
 // 9.20's (CL-6822798): Update v9.20's "Archeolo-Jess returns to the Weekly Store! ... Start Date: June 5 at 8 PM Eastern
 // Time, End Date: June 12 at 8 PM Eastern Time" (Hero:HID_Outlander_ZoneHarvest_BlockBuster_SR_T01, Blockbuster's
@@ -491,9 +491,13 @@ const weeks440 = [weekOf("2018-06-14", "sniper_military"), weekOf("2018-05-31", 
 const weeks500 = [weekOf("2018-07-19", "assault_autodrum"), weekOf(null)];
 // 7.10's three; 7.30's Jabberwocky (30 January to 6 February 2019); 7.40's Yeoman (13 to 20 February) and, by its content update, the
 // Dragonfire (20 to 27 February).
-const weeks710 = [weekOf("2018-12-27", "pistol_silenced_christmas"), weekOf("2018-12-13", "sniper_bbgun"), weekOf(null, "sniper_standard_winter")];
-const weeks720 = [weekOf("2019-01-17"), ...weeks710];
-const weeks730 = [weekOf("2019-02-07"), weekOf("2019-01-31", "explosive_medieval"), ...weeks720];
+// 7.10's content updates #2 and #3, for the weeks after the Cocoa .45's: "The Pain Train Assault Rifle will be available on the Weekly
+// Store ... from January 2 at 7 PM ET until January 9 at 7 PM ET" (SID_Assault_Winter_SR_Ore_T01) and "Santa's Little Helper will be
+// available in the Weekly Store ... from January 9 at 7 PM ET until January 16 at 7 PM ET" (SID_Explosive_Rocket_Winter_SR_Ore_T01),
+// both in 7.10's data.
+const weeks710 = [weekOf("2019-01-17"), weekOf("2019-01-10", "explosive_rocket_winter"), weekOf("2019-01-03", "assault_winter"),
+  weekOf("2018-12-27", "pistol_silenced_christmas"), weekOf("2018-12-13", "sniper_bbgun"), weekOf(null, "sniper_standard_winter")];
+const weeks730 = [weekOf("2019-02-07"), weekOf("2019-01-31", "explosive_medieval"), ...weeks710];
 // Season 8, each from its own notes: 8.00's Heartbreaker (to 6 March 2019), 8.01's Highland Warrior Wildcat (6 March, "while it's available
 // in the Weekly Store"), 8.10's Staredown Southie and Four Leaf Wildcat (13 to 20 March), 8.11's Battle Hound Jonesy and Sir Lancelot (20 to
 // 27 March), Content Update v8.20's Cannonade (3 to 10 April), 8.30's Double Boiler (10 to 17 April), 8.40's Easter Egg Launcher (17 to 24
@@ -509,6 +513,12 @@ const weeks850 = [weekOf("2019-05-03"), weekOf("2019-04-26", "launcher_flintlock
 // 9.00's Steam Skewer: "Available in the Weekly Store from May 9th at 8PM ET until May 16th at 8PM ET". 9.01's, 9.10's and Content Update
 // v9.10's notes name no weekly item, so there is none until 9.20's.
 const weeks900 = [weekOf("2019-05-17"), weekOf("2019-05-10", "piercing_spear_steampunk"), weekOf(null)];
+// 9.30's content update #3: "De-Atomizer 9000 launches into the Weekly Store! ... Available from July 10 at 8 PM Eastern Time until July
+// 17 at 8 PM Eastern Time" (SID_Explosive_RetroSciFi_SR_Ore_T01, in 9.30's to 9.41's data).
+// Update v10.40.1: "The Surround Pound hammer smashes into the Weekly Store ... from Wednesday, October 2 at 8 PM ET until Wednesday,
+// October 9 at 8 PM ET" (SID_Blunt_Hammer_Boombox_SR_Ore_T01, new in 10.40's data), then "The Six Feet Under shovel digs back into the
+// Weekly Store ... from Wednesday, October 9 at 8 PM ET until Wednesday, October 16 at 8 PM ET" (SID_Blunt_Shovel_Halloween_SR_Ore_T01),
+// past Season X's last day.
 const weeklyFeaturedByBuild = [
   { firstBuild: 12493283, season: 12, weeks: [{ from: "2020-04-09T00:00:00.000Z", items: [] },
     weaponWeek1110("2020-04-02T00:00:00.000Z", "sniper_medieval_bow"), ...weeks1221.slice(1)] },
@@ -534,7 +544,8 @@ const weeklyFeaturedByBuild = [
   ] },
   { firstBuild: 9562734, season: 11, weeks: [{ from: null, items: [] }] },
   { firstBuild: 9380822, season: 10, weeks: [
-    { from: "2019-10-03T00:00:00.000Z", items: [] },
+    weekOf("2019-10-10", "blunt_shovel_halloween"),
+    weekOf("2019-10-03", "blunt_hammer_boombox"),
     { from: "2019-09-26T00:00:00.000Z", items: [{ templateId: "Schematic:sid_shotgun_boombox_drum_sr_ore_t01", price: 1680, limit: 1 }] },
     ...deciblasterWeeks1031.slice(1)
   ] },
@@ -551,7 +562,8 @@ const weeklyFeaturedByBuild = [
   { firstBuild: 7658179, season: 10, weeks: [{ from: null, items: [] }] },
   { firstBuild: 7609292, season: 9, weeks: [
     { from: "2019-07-25T00:00:00.000Z", items: [{ templateId: "Schematic:sid_shotgun_retroscifi_sr_ore_t01", price: 1680, limit: 1 }] },
-    { from: "2019-07-11T00:00:00.000Z", items: [] },
+    weekOf("2019-07-18"),
+    weekOf("2019-07-11", "explosive_retroscifi"),
     { from: "2019-07-04T00:00:00.000Z", items: [{ templateId: "Hero:hid_commando_guntough_f_4thjuly_sr_t01", price: 2800, limit: 1 },
       { templateId: "Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", price: 2800, limit: 1 },
       { templateId: "Hero:hid_outlander_010_m_4thjuly_sr_t01", price: 2800, limit: 1 }] },
@@ -562,7 +574,8 @@ const weeklyFeaturedByBuild = [
     ...weeks900
   ] },
   { firstBuild: 7095426, season: 9, weeks: [
-    { from: "2019-07-11T00:00:00.000Z", items: [] },
+    weekOf("2019-07-18"),
+    weekOf("2019-07-11", "explosive_retroscifi"),
     { from: "2019-07-04T00:00:00.000Z", items: [{ templateId: "Hero:hid_commando_guntough_f_4thjuly_sr_t01", price: 2800, limit: 1 },
       { templateId: "Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", price: 2800, limit: 1 },
       { templateId: "Hero:hid_outlander_010_m_4thjuly_sr_t01", price: 2800, limit: 1 }] },
@@ -593,7 +606,7 @@ const weeklyFeaturedByBuild = [
   { firstBuild: 5046157, season: 7, weeks: [weekOf("2019-02-28"), weekOf("2019-02-21", "shotgun_dragon_drum"),
     itemsFrom("2019-02-14", "sniper_medieval", "blunt_hammer_heavy_dragon"), ...weeks730] },
   { firstBuild: 4834550, season: 7, weeks: weeks730 },
-  { firstBuild: 4727874, season: 7, weeks: weeks720 },
+  { firstBuild: 4727874, season: 7, weeks: weeks710 },
   { firstBuild: 4667333, season: 7, weeks: weeks710 },
   { firstBuild: 4629139, season: 7, weeks: [
     { from: null, items: [{ templateId: "Schematic:sid_sniper_standard_winter_sr_ore_t01", price: 1680, limit: 1 }] }
@@ -755,7 +768,7 @@ const springItemsNow = () => [...springEventItems,
 // event items are the heroes and what the recordings below show. 4.1 moves the HackSAW to the Weekly Store (weeklyFeaturedByBuild), so there it leaves the event items; 4.2
 // moves the Quad Launcher there instead. 4.5 (v4.5's Content Update) has the two Stars and Stripes heroes, Penny and A.C. (later
 // renamed Patriot Penny and Old Glory A.C.), "available July 4 at 8pm ET": on Season 4's replay from 5 July 00:00 UTC, at "a
-// discounted price of 1,600" Gold (the Fortnite Wiki's Patriot Penny; 🟡 A.C.'s as hers, and the limits).
+// discounted price of 1,600" Gold (the Fortnite Wiki's Patriot Penny; 🟡 the limits), A.C. at 2,800 (the wiki's Old Glory A.C., "July 4th 2018").
 // Raven is the only hero of the four that was out with 4.0; the other three join on the builds they came with
 // (gamedata/heroreleases.js). No Military weapon is an event item: 4.0's notes have the set "available via Blockbuster Llamas", and 4.1's to
 // 4.5's put the HackSAW, Quad Launcher, Tiger, Obliterator, Bobcat and Lynx in the Weekly Store, one week each (weeklyFeaturedByBuild).
@@ -790,8 +803,8 @@ const blockbusterEventItems = [
   { templateId: "Worker:workerbasic_sr_t01", price: 700, limit: 1 },
   { templateId: "CardPack:cardpack_schematic_r", price: 400 }
 ];
-const starsAndStripesHeroes = ["Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", "Hero:hid_outlander_010_m_4thjuly_sr_t01"]
-  .map((templateId) => ({ templateId, price: 1600, limit: 1 }));
+const starsAndStripesHeroes = [{ templateId: "Hero:hid_constructor_hammerplasma_4thjuly_sr_t01", price: 1600, limit: 1 },
+  { templateId: "Hero:hid_outlander_010_m_4thjuly_sr_t01", price: 2800, limit: 1 }];
 const starsAndStripesFrom = Date.parse("2018-07-05T00:00:00.000Z");
 const blockbusterItems = (now) => [...(Number(currentBuild()) >= perkResourcesBuild ? blockbusterPerks : []), ...blockbusterEventItems,
   ...(Number(currentBuild()) >= 4159770 && seasonMoment(now, null, 4).getTime() >= starsAndStripesFrom ? starsAndStripesHeroes : [])]
@@ -1197,10 +1210,17 @@ export const season15EventItems = [...season14EventItems,
   // 15.20's (CL-15070882, 13 January 2021), its Save the World report's Snowball Launcher from 15 January, 7 PM ET: two days after the
   // build, so 🟡 it has it at once, as 14.60 has Subzero Zenith.
   { ...s13Item("Schematic:sid_launcher_grenade_winter_sr_ore_t01", 1680, "2021-01-16T00:00:00.000Z", null, 15070882), withBuild: 15070882 },
-  // Mild Meadows' (events/ventures.js), by its reports, 7 PM ET. 15.21's of 21 January: Stoneheart Farrah from January 24 and Snuggle Specialist Sarah from
-  // January 31. 15.30's of 3 and 16 February: Love Ranger Jonesy and the Heartbreaker from February 7, Anti-Cuddle Sarah from the 14th, Dashing Hawk and the
+  // The same report (15 December 2020), 7 PM ET: Santa's Little Helper from December 25, Monks from January 1 and Cloaked Shadow from January 8. Jilly
+  // Teacup is its Misfit Toys' reward, not the store's: 🟡 Core sells her as those quests don't run on these builds.
+  s13Item("Schematic:sid_explosive_rocket_winter_sr_ore_t01", 1680, "2020-12-26T00:00:00.000Z", null, 14937640),
+  s13Item("Hero:hid_ninja_034_toymonkey_sr_t01", 2800, "2021-01-02T00:00:00.000Z", null, 14937640),
+  s13Item("Hero:hid_ninja_020_sr_t01", 2800, "2021-01-09T00:00:00.000Z", null, 14937640),
+  // Mild Meadows' (events/ventures.js), by its reports, 7 PM ET. 15.21's of 21 January: Wukong and the Dragon's Fist from January 24, and Snuggle
+  // Specialist Sarah from January 31. Stoneheart Farrah is its No Dancing quests' reward (🟡 sold here for Jilly's reason), from January 24. 15.30's of 3 and 16 February: Love Ranger Jonesy and the Heartbreaker from February 7, Anti-Cuddle Sarah from the 14th, Dashing Hawk and the
   // Love Song from the 21st, Fallen Love Ranger Jonesy from the 27th. 15.50's of 2 March: Battle Hound Jonesy from March 6 and Staredown Southie from the
   // 13th. All of them to April 3, past the season's end.
+  s13Item("Hero:hid_commando_014_wukong_sr_t01", 3200, "2021-01-25T00:00:00.000Z", null, 15083856),
+  s13Item("Schematic:sid_blunt_hammer_heavy_dragon_sr_ore_t01", 1680, "2021-01-25T00:00:00.000Z", null, 15083856),
   s13Item("Hero:hid_ninja_035_f_cupid_sr_t01", 2800, "2021-01-25T00:00:00.000Z", null, 15083856),
   s13Item("Hero:hid_ninja_009_f_valentine_sr_t01", 2800, "2021-02-01T00:00:00.000Z", null, 15083856),
   s13Item("Hero:hid_commando_guntough_valentine_sr_t01", 2800, "2021-02-08T00:00:00.000Z", null, 15341163),

@@ -294,7 +294,7 @@ test("4.5's Event Store: Stars and Stripes Penny and A.C., and the Weekly Store'
       const july = build !== v442 && seasonMoment(at, null, 4).getTime() >= Date.parse("2018-07-05T00:00:00.000Z");
       const { STWSpecialEventStoreFront: events, STWRotationalEventStorefront: weekly } = eventStoreOffers(at);
       const priceIn = (store, id) => store.filter(({ templateId }) => templateId === id).map(({ price }) => price);
-      for (const id of heroes) assert.deepEqual(priceIn(events, id), july ? [1600] : [], `${build} ${at.toISOString()} ${id}`);
+      heroes.forEach((id, index) => assert.deepEqual(priceIn(events, id), july ? [[1600, 2800][index]] : [], `${build} ${at.toISOString()} ${id}`));
       for (const id of weapons) assert.equal(priceIn(weekly.slice(0, 2), id).length, july ? 1 : 0, `${build} ${at.toISOString()} ${id}`);
       const day = seasonMoment(at, null, 4).toISOString().slice(0, 10);
       const expected = july ? "pistol_firecracker" : build !== v442 && day >= "2018-06-28" ? "assault_military_auto"

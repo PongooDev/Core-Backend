@@ -173,7 +173,8 @@ test("15.10's packs come on their days, and its bundles and event store items ar
       for (const id of items) assert.ok(ids.has(id.toLowerCase()), `${name} ${id}`);
     }
   });
-  assert.deepEqual(season15EventItems.filter(({ fromBuild }) => fromBuild === 14937640).map(({ from }) => from), ["2020-12-19T00:00:00.000Z", "2020-12-19T00:00:00.000Z"]);
+  assert.deepEqual(season15EventItems.filter(({ fromBuild }) => fromBuild === 14937640).map(({ from }) => from), ["2020-12-19T00:00:00.000Z", "2020-12-19T00:00:00.000Z",
+    "2020-12-26T00:00:00.000Z", "2021-01-02T00:00:00.000Z", "2021-01-09T00:00:00.000Z"]);
 });
 
 test("15.10's car radio has its four stations from the content page, 15.00's from its own paks", () => {

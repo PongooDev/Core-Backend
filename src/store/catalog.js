@@ -2,7 +2,7 @@ import { anyBattlePassOffer, battlePassOffers } from "../battlepass/season2.js";
 import { currentBuild } from "../builds/context.js";
 import { dailyLimitOf, upgradeLlamaDailyLimit } from "./dailylimit.js";
 import { blockbuster2018, blockbusterLlama, blockbusterTickets } from "../events/blockbuster2018.js";
-import { currentEventsConfig, fortnitemares, fortnitemares2020, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, spring2018, spring2019, spring2019Phase2, yarrr2021, storm2018, wargames, winter2017 } from "../events/events.js";
+import { currentEventsConfig, fortnitemares, fortnitemares2020, isEventActive, lobbySeason7, lobbySeason11, lobbySeason12, misfitToys, mutantStorms, mutantStorms2018, newBeginningsVentureFlag, spring2018, spring2019, spring2019Phase2, yarrr2021, storm2018, wargames, winter2017 } from "../events/events.js";
 import { candy } from "../events/fortnitemares.js";
 import { stormLlama2018, stormTickets } from "../events/mutantstorms.js";
 import { hordeBash, scavengerLlama, scavengerLlamaPrice, scavengerTickets } from "../events/hordebash.js";
@@ -176,6 +176,7 @@ const lunarTickets = "AccountResource:eventcurrency_lunar";
 const spyLlamaBuild = 11883027;
 const lunarLlama2019 = "CardPack:cardpack_event_2019_spring";
 const lunarLlamaBuild = 4834550;
+const winterLlama2019Build = 10708866; // 11.30
 const eventOffers = [
   // Update v1.5 (29 August 2017) ended it: "For every 100 unspent Founder's Coins still in possession, each player will automatically receive a
   // Founder's Llama". The price is the Fortnite Wiki's 100. Core's first build after 1.5 is 1.7.2.
@@ -241,9 +242,10 @@ const eventOffers = [
   // sells it alone: Epic's report of 30 June 2020 brings it back for 500 Hit the Road Tickets "next week" (🟡 from the event's first day).
   { offerId: "core_event_season10_llama", templateId: radLlama, title: "Rad Llama",
     currencyType: "GameItem", currencySubType: hitTheRoadTickets, price: radLlamaPrice, always: true, event: hitTheRoadFlag, fromBuild: radLlamaBuild },
-  // 11.00's Wild West Llama (events/doortodarkness.js), on 11.01 too.
+  // 11.00's Wild West Llama (events/doortodarkness.js), on 11.01 too, until 11.10's takes its place (or with a host's Hexsylvania
+  // off). Not from 11.30, the Winter Llama's: the season's lobby stays on later builds, the llama doesn't.
   { offerId: "core_event_wildwest2019_llama", templateId: wildWestLlama, title: "Wild West Llama",
-    currencyType: "GameItem", currencySubType: candy, price: wildWestLlamaPrice, always: true, event: lobbySeason11 },
+    currencyType: "GameItem", currencySubType: candy, price: wildWestLlamaPrice, always: true, event: lobbySeason11, beforeBuild: winterLlama2019Build },
   // 11.10's Fortnitemares Llama (events/hexsylvania2019.js), in its place.
   { offerId: "core_event_fortnitemares2019_llama", templateId: fortnitemaresLlama2019, title: "Fortnitemares Llama", currencyType: "GameItem",
     currencySubType: candy, price: fortnitemaresLlama2019Price, always: true, event: hexsylvania2019, replaces: "core_event_wildwest2019_llama" },
@@ -271,7 +273,12 @@ const eventOffers = [
   // 14.00's Fortnitemares Llama (events/dungeons.js), for the Dungeons' Candy. From 14.10 Fortnitemares itself runs (events/fortnitemares2020.js),
   // without the earlier years' llamas (unless).
   { offerId: "core_event_fortnitemares2020_llama", templateId: persistentFortnitemaresLlama, title: "Fortnitemares Llama", currencyType: "GameItem",
-    currencySubType: candy, price: persistentFortnitemaresLlamaPrice, always: true, event: dungeonsAutumn2020, unless: [hollyJollyRansom, frostnite2019] }
+    currencySubType: candy, price: persistentFortnitemaresLlamaPrice, always: true, event: dungeonsAutumn2020, unless: [hollyJollyRansom, frostnite2019, newBeginningsVentureFlag] },
+  // Mild Meadows' Lunar Llama, 12.00's again: Epic's Homebase Status Report of 21 January 2021, "The might of the Dragon weapons and Chinese New Year
+  // Heroes ... Grab this llama starting January 24 at 7PM ET", for the Venture season (events/ventures.js). 🟡 At 12.00's 500 Lunar Tickets, which the
+  // event quests pay with it (events/eventtickets.js); beside the Holiday Llama on 15.30 and 15.50, where Frostnite still pays Snowflake Tickets.
+  { offerId: "core_event_lunar2021_llama", templateId: "CardPack:cardpack_event_persistent_lunar", title: "Lunar Llama", currencyType: "GameItem",
+    currencySubType: lunarTickets, price: 500, always: true, event: newBeginningsVentureFlag }
 ];
 
 // An event's offers are on sale while the requesting build runs the event (one of them, for a list) and has their llama,

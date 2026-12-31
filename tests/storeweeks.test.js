@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { inBuild } from "../src/builds/context.js";
 import { getItem } from "../src/gamedata/items.js";
-import { findOffer } from "../src/store/catalog.js";
+import { findOffer, storefronts } from "../src/store/catalog.js";
 import { dailyCoins, eventStoreOffers } from "../src/store/eventstore.js";
+import { eventCurrencyOf } from "../src/events/eventtickets.js";
 import { seasonMoment } from "../src/store/itemshop.js";
 
 // The Weekly Store's featured item by the day of the season's replay, as Epic's notes date them (store/eventstore.js weeklyFeaturedByBuild).
@@ -12,7 +13,8 @@ const weeks = {
   4166199: [4, { "2018-06-15": "sniper_military", "2018-06-29": "assault_military_auto", "2018-07-06": "pistol_firecracker" }],
   4214610: [5, { "2018-07-14": null, "2018-07-20": "assault_autodrum" }],
   4240749: [5, { "2018-07-20": "assault_autodrum", "2018-08-03": "sniper_flintlock_scope" }],
-  4727874: [7, { "2019-01-02": "pistol_silenced_christmas", "2019-01-20": null }],
+  4667333: [7, { "2019-01-02": "pistol_silenced_christmas", "2019-01-04": "assault_winter", "2019-01-11": "explosive_rocket_winter", "2019-01-20": null }],
+  4727874: [7, { "2019-01-02": "pistol_silenced_christmas", "2019-01-04": "assault_winter", "2019-01-11": "explosive_rocket_winter", "2019-01-20": null }],
   4834550: [7, { "2019-01-20": null, "2019-02-01": "explosive_medieval", "2019-02-10": null }],
   5046157: [7, { "2019-02-01": "explosive_medieval", "2019-02-15": "sniper_medieval", "2019-02-22": "shotgun_dragon_drum" }],
   5203069: [8, { "2019-03-02": "sniper_crossbow", "2019-03-08": "hid_commando_013_stpatricks_f_v2", "2019-03-22": null }],
@@ -22,7 +24,10 @@ const weeks = {
   6058028: [8, { "2019-04-26": "launcher_flintlock", "2019-05-03": null }],
   6165369: [8, { "2019-04-26": "launcher_flintlock", "2019-05-03": "assault_steampunk_drum" }],
   6337466: [9, { "2019-05-12": "piercing_spear_steampunk", "2019-05-18": null }],
-  6639283: [9, { "2019-05-25": null }]
+  6639283: [9, { "2019-05-25": null }],
+  7095426: [9, { "2019-07-05": "hid_commando_guntough_f_4thjuly", "2019-07-12": "explosive_retroscifi", "2019-07-19": null }],
+  7609292: [9, { "2019-07-12": "explosive_retroscifi", "2019-07-19": null, "2019-07-26": "shotgun_retroscifi" }],
+  9380822: [10, { "2019-09-27": "shotgun_boombox_drum", "2019-10-04": "blunt_hammer_boombox", "2019-10-11": "blunt_shovel_halloween" }]
 };
 // Every week-dated weapon above: outside its week the featured slot holds none of them.
 const dated = new Set(Object.values(weeks).flatMap(([, days]) => Object.values(days)).filter(Boolean));
@@ -36,7 +41,7 @@ const momentOn = (day, season) => {
 };
 const nameOf = ({ templateId }) => templateId.split(":")[1].replace(/^sid_/, "").replace(/_sr(_ore)?_t01$/, "");
 
-test("each Season 4 to 9 build features the week's own weapon", () => {
+test("each Season 4 to 10 build features the week's own weapon", () => {
   for (const [build, [season, days]] of Object.entries(weeks)) inBuild(build, () => {
     for (const [day, name] of Object.entries(days)) {
       const [first] = eventStoreOffers(momentOn(day, season)).STWRotationalEventStorefront;
@@ -109,4 +114,27 @@ test("8.00 ends Daily Coins: its weekly legendary weapon and trap cost 1,680 Gol
 test("Founder's Coins buy a Founder's Llama only before Update v1.5", () => {
   const sold = (build) => inBuild(build, () => Boolean(findOffer("core_event_founders_llama")));
   assert.deepEqual(["3541083", "3700114", "3807424", "4053532"].map(sold), [true, false, false, false]);
+});
+
+// Epic's Homebase Status Reports of 15 December 2020 and 21 January 2021 (store/eventstore.js season15EventItems).
+test("Season 15's store has its reports' items, each from its day", () => {
+  const sold = (build, day, templateId) => inBuild(build, () => eventStoreOffers(momentOn(day, 15)).STWSpecialEventStoreFront.find((offer) => offer.templateId === templateId)?.price);
+  const added = [["14937640", "2020-12-26", "Schematic:sid_explosive_rocket_winter_sr_ore_t01", 1680], ["14937640", "2021-01-02", "Hero:hid_ninja_034_toymonkey_sr_t01", 2800],
+    ["14937640", "2021-01-09", "Hero:hid_ninja_020_sr_t01", 2800], ["15083856", "2021-01-25", "Hero:hid_commando_014_wukong_sr_t01", 3200],
+    ["15083856", "2021-01-25", "Schematic:sid_blunt_hammer_heavy_dragon_sr_ore_t01", 1680]];
+  for (const [build, from, templateId, price] of added) {
+    const before = new Date(Date.parse(from) - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    assert.deepEqual([sold(build, before, templateId), sold(build, from, templateId)], [undefined, price], templateId);
+  }
+});
+
+test("the llamas for event tickets leave with their events: the Wild West Llama with 11.10, the Fortnitemares Llama for Mild Meadows' Lunar Llama", () => {
+  const llamas = (build) => inBuild(build, () => storefronts({ items: {} }).find(({ name }) => name === "CardPackStoreGameplay").catalogEntries.map(({ offerId }) => offerId));
+  assert.ok(llamas("9562734").includes("core_event_wildwest2019_llama"));
+  for (const build of ["9901083", "10708866", "11556442", "14786821", "15685441"]) assert.ok(!llamas(build).includes("core_event_wildwest2019_llama"), build);
+  for (const build of ["15341163", "15526472", "15685441"]) {
+    assert.ok(llamas(build).includes("core_event_lunar2021_llama") && !llamas(build).includes("core_event_fortnitemares2020_llama"), build);
+    assert.equal(inBuild(build, () => eventCurrencyOf("AccountResource:Campaign_Event_Currency")), "AccountResource:eventcurrency_lunar", build);
+  }
+  assert.ok(!llamas("15083856").includes("core_event_lunar2021_llama"));
 });
