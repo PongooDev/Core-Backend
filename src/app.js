@@ -16,8 +16,8 @@ import { configureChallenges } from "./profiles/challenges.js";
 import { affiliateRoutes, configureCreators, isEnabledCreator } from "./store/creators.js";
 import { configureGifting } from "./store/gifting.js";
 import { configureApolloIntro } from "./events/apollointro.js";
-import { configureCreativeEarlyAccess } from "./profiles/creative.js";
-import { configureUnreleasedIslands } from "./gamedata/creativeplots.js";
+import { configureCreativeEarlyAccess, plotItem } from "./profiles/creative.js";
+import { battleRoyalePlot, configureUnreleasedIslands } from "./gamedata/creativeplots.js";
 import { configureHiddenCreativeItems } from "./events/creativeinventory.js";
 import { configureSuperchargedXp } from "./profiles/athena.js";
 import { configureCrewMonth } from "./store/crewsets.js";
@@ -275,6 +275,12 @@ export function createContext(config) {
       botSkill: () => botSkillValue(settings.get().bots?.skill),
       customMmr: () => settings.get().bots?.mmr,
       partyOf: (accountId) => parties.of(accountId)?.members.map((member) => member.account_id) ?? [],
+      // Whether the leader of the player's party last used the Battle Royale island (profiles/creative.js).
+      wantsBattleRoyaleIsland: (accountId) => {
+        const profile = profiles.read(captainOf(accountId) ?? accountId, "creative");
+        const plot = profile && plotItem(profile, profile.stats?.attributes?.last_used_plot);
+        return String(plot?.templateId ?? "").toLowerCase() === battleRoyalePlot.toLowerCase();
+      },
       partyMemberMs: config.matchmakingPartyMemberMs, quiet: config.requestLog === false }),
     network,
     // Fortnite's own Vivox voice chat against Core (vivox/service.js): 5.10 to 14.40, while the admin panel's switch is on.

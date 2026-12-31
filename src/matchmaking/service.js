@@ -466,6 +466,12 @@ const portalCodeOf = (ticket) => (ticket.islandCode && isPortalPlaylist(parseBuc
 export const creativePlaylistName = "playlist_playgroundv2";
 export const creativeMaxPlayers = 16;
 export const isCreativeBucket = (bucketId) => String(parseBucket(bucketId).playlistName ?? "").toLowerCase() === creativePlaylistName;
+// Creative on the Battle Royale map: a gameserver started with -CoreCreativeBattleRoyaleIsland, whose rift loads that island
+// and no other. It says so as it registers, by excluding Battle Lab's playlist, whose levels it runs on (CoreV2's
+// AFortGameMode::SetPlaylistsToServe): it takes Creative's parties alone, so the exclusion keeps nobody away.
+const battleLabPlaylistName = "playlist_battlelab";
+export const hasBattleRoyaleIsland = ({ patterns, excluded }) => patterns.some(isCreativeBucket)
+  && excluded.some((pattern) => String(parseBucket(pattern).playlistName ?? "").toLowerCase() === battleLabPlaylistName);
 const partyRoomOf = (forming, server) => (isCreativeBucket(forming.bucketId) ? Math.max(forming.players, Math.min(creativeMaxPlayers, server.maxPlayers ?? creativeMaxPlayers))
   : forming.players);
 
@@ -823,7 +829,7 @@ const newId = () => crypto.randomUUID().replaceAll("-", "");
 export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoin = () => false, regionFallback = () => true, serverRegions = () => [], serverLimits = () => ({}), matchmakingModes = () => ({}),
   matchStartCountdown = () => false, warmupSeconds = () => null, matchStartBuffer = () => defaultMatchStartBufferSec, playerBots = () => false,
   regionHostingIps = () => ({}), customServers = () => [], customFallback = () => false, tournamentServers = () => [], serverModes = () => [],
-  mmrOf = null, botSkill = () => "epic", customMmr = () => undefined, partyMemberMs = defaultPartyMemberMs, partyOf = () => [], quiet = false }) {
+  mmrOf = null, botSkill = () => "epic", customMmr = () => undefined, partyMemberMs = defaultPartyMemberMs, partyOf = () => [], wantsBattleRoyaleIsland = () => false, quiet = false }) {
   const say = quiet ? () => {} : (text) => log("Matchmaking", text);
   const gatherOf = () => {
     const value = typeof gatherMs === "function" ? gatherMs() : gatherMs;
@@ -1005,6 +1011,16 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
       else if (canHost(host, party, bucketId, options)) return true;
     }
     return false;
+  }
+
+  // The kind of Creative server a party goes to, with the hub or with the Battle Royale island: the island only when its
+  // leader last used it, the other for everyone else, a first visit too. Null when it may take any: another playlist's
+  // party, or no server of its kind runs, free or in a match.
+  function creativeKindFor(party, bucketId, options) {
+    if (!isCreativeBucket(bucketId)) return null;
+    const running = [...hosts].filter(([sessionId, host]) => sessions.get(sessionId) && canHost(host, party, bucketId, options)).map(([, host]) => hasBattleRoyaleIsland(host));
+    if (!running.includes(true) || !running.includes(false)) return null;
+    return wantsBattleRoyaleIsland(party.ticket.accountId) === true;
   }
 
   const sizeOf = (ticket) => Math.max(1, ticket.partyPlayerIds.length);
@@ -1192,8 +1208,10 @@ export function createMatchmaker({ sessions, gatherMs = defaultGatherMs, lateJoi
     // Battle Royale's map). Otherwise they keep the order they registered in.
     const serves = (server) => server.patterns.some((pattern) => namesPlaylist(pattern, bucketId));
     const free = [...servers].sort((a, b) => (party.customKey ? reserved(b) - reserved(a) : 0) || serves(b) - serves(a));
+    const kind = creativeKindFor(party, bucketId, { anyRegion });
     for (const server of free) {
       if (server.forming || party.size > server.maxPlayers) continue;
+      if (kind !== null && hasBattleRoyaleIsland(server) !== kind) continue;
       if (!canHost(server, party, bucketId, { anyRegion })) continue;
       // The match is the server's region's: AssignMatch's bucketId names it as the server does (the server takes its
       // MatchmakingRegionId from it, 1.7.2 0x6D78E0), and its region's players join it.

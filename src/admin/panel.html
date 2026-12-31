@@ -13470,7 +13470,7 @@ Each starts active; quests the account already has are left as they are.`, {
               settings.unreleasedIslands ? chip("On", "good") : chip("Off")),
             toggleSwitch(settings.unreleasedIslands === true, (checked) =>
               save({ unreleasedIslands: checked }, checked ? "Players get the unreleased Creative islands" : "The unreleased Creative islands are hidden"))),
-          el("p", { class: "note", text: "When enabled, each player's Creative islands also have the ones that are in the game but were never offered. One of them is the Battle Royale map. It only loads on a game server you start with the option -CoreCreativeBattleRoyaleIsland; that server runs nothing else, and one player's island at a time. Only what players place is saved, not changes to the map's own buildings. Turning this off hides the islands and keeps what was built on them." }));
+          el("p", { class: "note", text: "When enabled, each player's Creative islands also have the ones that are in the game but were never offered. One of them is the Battle Royale map. It only loads on a game server you start with the option -CoreCreativeBattleRoyaleIsland; that server runs nothing else, and one player's island at a time. With a normal Creative server running too, a party goes to the map's server when its leader picked that island last, and to the normal one otherwise. Only what players place is saved, not changes to the map's own buildings. Turning this off hides the islands and keeps what was built on them." }));
       const panelHiddenCreativeItems = el("section", { class: "panel", style: "margin-top:16px" },
           el("div", { class: "panel-head", style: "margin-bottom:8px" },
             el("div", { class: "actions" },

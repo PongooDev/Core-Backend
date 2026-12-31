@@ -669,14 +669,14 @@ test("regions compare in any spelling: a server's -McpRegion against the client'
 });
 
 // A Battle Royale gameserver of build 858118782 in a region: its session, then its matchmaking connection, Registered.
-async function regionServer(backend, name, region, buckets = `858118782:0:${region}:*,858118782:0:${region}:*:*:*`) {
+async function regionServer(backend, name, region, buckets = `858118782:0:${region}:*,858118782:0:${region}:*:*:*`, excluded = "") {
   const server = await userLogin(backend.port, name);
   const session = (await post(backend.port, "/fortnite/api/matchmaking/session", server.token, {
     ownerId: server.accountId, ownerName: name, serverName: name, serverAddress: "127.0.0.1", serverPort: 7777,
     maxPublicPlayers: 100, maxPrivatePlayers: 0, buildUniqueId: "858118782", attributes: { GAMEMODE_s: "FORTATHENA", REGION_s: region }
   })).body;
   const patterns = encodeURIComponent(buckets);
-  const ticket = await get(backend.port, `/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}?bucketIds=${patterns}&minPlayers=1&maxPlayers=100`, server.token);
+  const ticket = await get(backend.port, `/fortnite/api/game/v2/matchmakingservice/ticket/session/${session.id}?bucketIds=${patterns}&excludedBucketIds=${encodeURIComponent(excluded)}&minPlayers=1&maxPlayers=100`, server.token);
   const connection = await matchmakingClient(backend.port, authorizationOf(ticket.body));
   assert.equal(JSON.parse(await connection.next()).name, "Registered");
   return { ...server, session, connection };
@@ -2242,6 +2242,53 @@ test("7.00's Creative is its party's own match, its room the playlist's 16 playe
     assert.equal((await nextOf(connection, "Play")).payload.sessionId, server.session.id);
     const answer = (await reportWarmup(backend, token, { phase: "Warmup", accountIds: [leader.accountId], secondsLeft: 60 })).body;
     assert.deepEqual([answer.open, answer.lateJoin, answer.maxPlayers, answer.bots, answer.botsMode], [false, false, 16, null, { id: "creative", enabled: false }]);
+  } finally {
+    for (const connection of connections) connection.close();
+    backend.close();
+  }
+});
+
+// Creative on the Battle Royale map (Core-Backend #586, CoreV2's -CoreCreativeBattleRoyaleIsland): its server registers for
+// Creative's playlist as one with the hub does, and excludes Battle Lab's.
+test("Creative's Battle Royale island server takes the parties whose leader last used that island, the hub's the others", async () => {
+  const backend = await startBackend({ matchmakingGatherMs: 5000 });
+  const connections = [];
+  const creative = "15341163:0:NA:playlist_playgroundv2";
+  const papaya = "15341163:0:NA:playlist_papaya:**";
+  const startServer = async (name, island) => {
+    const server = await regionServer(backend, name, "NA", `${creative}:**`, island ? `${papaya},15341163:0:NA:playlist_battlelab:**` : papaya);
+    connections.push(server.connection);
+    return server;
+  };
+  const queue = async (name, lastUsed = null) => {
+    const player = await userLogin(backend.port, name);
+    if (lastUsed) {
+      const profile = { profileId: "creative", accountId: player.accountId, rvn: 1, items: { plot: { templateId: lastUsed, attributes: {}, quantity: 1 } }, stats: { attributes: { last_used_plot: "plot" } } };
+      const folder = path.join(backend.dataDir, "accounts", player.accountId, "profiles");
+      fs.mkdirSync(folder, { recursive: true });
+      fs.writeFileSync(path.join(folder, "creative.json"), JSON.stringify(profile));
+    }
+    const ticket = await send({ host: "127.0.0.1", port: backend.port, method: "GET",
+      path: `/fortnite/api/game/v2/matchmakingservice/ticket/player/${player.accountId}?partyPlayerIds=${player.accountId}&bucketId=${creative}&player.platform=Windows`,
+      headers: { "User-Agent": "Fortnite/++Fortnite+Release-15.30-CL-15341163 Windows/10.0.19045.1.256.64bit", Authorization: `bearer ${player.token}` } });
+    assert.equal(ticket.status, 200, JSON.stringify(ticket.body));
+    connections.push(await matchmakingClient(backend.port, authorizationOf(ticket.body)));
+    return player;
+  };
+  const takes = async (server, player) => assert.deepEqual((await nextOf(server.connection, "AssignMatch")).payload.teams.flat(2), [player.accountId]);
+  try {
+    // One kind alone takes everybody: a first visit on the island's server.
+    const island1 = await startServer("IslandServer1", true);
+    await takes(island1, await queue("FirstVisit"));
+
+    // Both kinds: each player's own, whichever registered first.
+    const island2 = await startServer("IslandServer2", true);
+    const hub1 = await startServer("HubServer1", false);
+    await takes(hub1, await queue("NewPlayer"));
+    // The hub's server is in a match: its next player waits for one and doesn't take the island's.
+    const grid = await queue("GridPlayer", "CreativePlot:flatgrid_large");
+    await takes(island2, await queue("MapPlayer", "CreativePlot:brisland_mega"));
+    await takes(await startServer("HubServer2", false), grid);
   } finally {
     for (const connection of connections) connection.close();
     backend.close();
